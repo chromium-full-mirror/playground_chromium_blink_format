@@ -277,8 +277,14 @@ void PlatformContextSkia::clipPathAntiAliased(const SkPath& clipPath) {
 
   if (!haveLayerOutstanding) {
     SkRect bounds = clipPath.getBounds();
+    // If we are doing a clip outside of clipPath our layer needs to be for the
+    // whole
+    // canvas, otherwise we can create a smaller layer.
+    SkRect* layerBounds = 0;
+    if (!clipPath.isInverseFillType())
+      layerBounds = &bounds;
     canvas()->saveLayerAlpha(
-        &bounds, 255,
+        layerBounds, 255,
         static_cast<SkCanvas::SaveFlags>(SkCanvas::kHasAlphaLayer_SaveFlag |
                                          SkCanvas::kFullColorLayer_SaveFlag |
                                          SkCanvas::kClipToLayer_SaveFlag));
