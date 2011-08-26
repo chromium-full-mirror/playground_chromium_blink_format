@@ -31,7 +31,6 @@
 #include "WKAPICast.h"
 #include "WebBackForwardList.h"
 #include "WebData.h"
-#include "WebImage.h"
 #include "WebPageProxy.h"
 #include "WebProcessProxy.h"
 
@@ -575,7 +574,6 @@ void WKPageDrawPagesToPDF(WKPageRef page,
 }
 #endif
 
-WKImageRef WKPageCreateSnapshotOfVisibleContent(WKPageRef page) {
-  RefPtr<WebImage> webImage = toImpl(page)->createSnapshotOfVisibleContent();
-  return toAPI(webImage.release().leakRef());
+WKImageRef WKPageCreateSnapshotOfVisibleContent(WKPageRef) {
+  return 0;
 }

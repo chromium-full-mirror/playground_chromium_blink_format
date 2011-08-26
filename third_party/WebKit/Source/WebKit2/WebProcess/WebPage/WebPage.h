@@ -321,7 +321,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
       const WebCore::IntRect&,
       double scaleFactor,
       ImageOptions);
-  void createSnapshotOfVisibleContent(ShareableBitmap::Handle&);
 
   static const WebEvent* currentEvent();
 

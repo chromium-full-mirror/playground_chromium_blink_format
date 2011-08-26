@@ -94,9 +94,7 @@ WK_EXPORT void WKPageDrawPagesToPDF(WKPageRef page,
                                     WKPageDrawToPDFFunction callback,
                                     void* context);
 
-// FIXME: This is in violation of the no synchronous messages to the Web Process
-// policy and should
-// be removed as soon as possible.
+// FIXME https://bugs.webkit.org/show_bug.cgi?id=66979: Remove this sync call.
 WK_EXPORT WKImageRef WKPageCreateSnapshotOfVisibleContent(WKPageRef page);
 
 #ifdef __cplusplus
