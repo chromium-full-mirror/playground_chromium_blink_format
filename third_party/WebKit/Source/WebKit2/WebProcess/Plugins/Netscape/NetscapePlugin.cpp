@@ -83,7 +83,7 @@ NetscapePlugin::NetscapePlugin(PassRefPtr<NetscapePluginModule> pluginModule)
       m_pluginWantsLegacyCocoaTextInput(true),
       m_isComplexTextInputEnabled(false),
       m_hasHandledAKeyDownEvent(false),
-      m_ignoreNextKeyUpEvent(false)
+      m_ignoreNextKeyUpEventCounter(0)
 #ifndef NP_NO_CARBON
       ,
       m_nullEventTimer(RunLoop::main(),
