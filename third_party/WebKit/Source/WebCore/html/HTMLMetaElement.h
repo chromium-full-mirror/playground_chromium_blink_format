@@ -42,9 +42,6 @@ class HTMLMetaElement : public HTMLElement {
   virtual void insertedIntoDocument();
 
   void process();
-
-  String m_equiv;
-  String m_content;
 };
 
 }  // namespace
