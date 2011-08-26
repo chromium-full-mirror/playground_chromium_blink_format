@@ -308,6 +308,7 @@ enum { kWKPageResourceLoadClientCurrentVersion = 0 };
 
 // UI Client
 typedef WKPageRef (*WKPageCreateNewPageCallback)(WKPageRef page,
+                                                 WKURLRequestRef urlRequest,
                                                  WKDictionaryRef features,
                                                  WKEventModifiers modifiers,
                                                  WKEventMouseButton mouseButton,
@@ -435,10 +436,21 @@ typedef void (*WKPageSaveDataToFileInDownloadsFolderCallback)(
 typedef bool (*WKPageShouldInterruptJavaScriptCallback)(WKPageRef page,
                                                         const void* clientInfo);
 
+// Deprecated
+typedef WKPageRef (*WKPageCreateNewPageCallback_deprecatedForUseWithV0)(
+    WKPageRef page,
+    WKDictionaryRef features,
+    WKEventModifiers modifiers,
+    WKEventMouseButton mouseButton,
+    const void* clientInfo);
+
 struct WKPageUIClient {
   int version;
   const void* clientInfo;
-  WKPageCreateNewPageCallback createNewPage;
+
+  // Version 0
+  WKPageCreateNewPageCallback_deprecatedForUseWithV0
+      createNewPage_deprecatedForUseWithV0;
   WKPageCallback showPage;
   WKPageCallback close;
   WKPageTakeFocusCallback takeFocus;
@@ -479,10 +491,13 @@ struct WKPageUIClient {
       didCompleteRubberBandForMainFrame;
   WKPageSaveDataToFileInDownloadsFolderCallback saveDataToFileInDownloadsFolder;
   WKPageShouldInterruptJavaScriptCallback shouldInterruptJavaScript;
+
+  // Version 1
+  WKPageCreateNewPageCallback createNewPage;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 
-enum { kWKPageUIClientCurrentVersion = 0 };
+enum { kWKPageUIClientCurrentVersion = 1 };
 
 // Find client.
 typedef void (*WKPageDidFindStringCallback)(WKPageRef page,

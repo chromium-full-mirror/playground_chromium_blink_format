@@ -777,7 +777,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                               const WebCore::ResourceError&);
 
   // UI client
-  void createNewPage(const WebCore::WindowFeatures&,
+  void createNewPage(const WebCore::ResourceRequest&,
+                     const WebCore::WindowFeatures&,
                      uint32_t modifiers,
                      int32_t mouseButton,
                      uint64_t& newPageID,

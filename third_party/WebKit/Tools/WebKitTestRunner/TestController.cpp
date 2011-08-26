@@ -140,6 +140,7 @@ static void closeOtherPage(WKPageRef page, const void* clientInfo) {
 }
 
 WKPageRef TestController::createOtherPage(WKPageRef oldPage,
+                                          WKURLRequestRef,
                                           WKDictionaryRef,
                                           WKEventModifiers,
                                           WKEventMouseButton,
@@ -153,7 +154,7 @@ WKPageRef TestController::createOtherPage(WKPageRef oldPage,
   WKPageUIClient otherPageUIClient = {
       kWKPageUIClientCurrentVersion,
       view,
-      createOtherPage,
+      0,  // createNewPage_deprecatedForUseWithV0
       0,  // showPage
       closeOtherPage,
       0,  // takeFocus
@@ -192,6 +193,7 @@ WKPageRef TestController::createOtherPage(WKPageRef oldPage,
       0,  // didCompleteRubberBandForMainFrame
       0,  // saveDataToFileInDownloadsFolder
       0,  // shouldInterruptJavaScript
+      createOtherPage,
   };
   WKPageSetPageUIClient(newPage, &otherPageUIClient);
 
@@ -297,7 +299,7 @@ void TestController::initialize(int argc, const char* argv[]) {
   WKPageUIClient pageUIClient = {
       kWKPageUIClientCurrentVersion,
       this,
-      createOtherPage,
+      0,  // createNewPage_deprecatedForUseWithV0
       0,  // showPage
       0,  // close
       0,  // takeFocus
@@ -336,6 +338,7 @@ void TestController::initialize(int argc, const char* argv[]) {
       0,  // didCompleteRubberBandForMainFrame
       0,  // saveDataToFileInDownloadsFolder
       0,  // shouldInterruptJavaScript
+      createOtherPage,
   };
   WKPageSetPageUIClient(m_mainWebView->page(), &pageUIClient);
 

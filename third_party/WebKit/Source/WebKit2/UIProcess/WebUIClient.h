@@ -36,6 +36,7 @@
 namespace WebCore {
 class FloatRect;
 class IntSize;
+class ResourceRequest;
 struct WindowFeatures;
 }
 
@@ -55,6 +56,7 @@ class WebUIClient
     : public APIClient<WKPageUIClient, kWKPageUIClientCurrentVersion> {
  public:
   PassRefPtr<WebPageProxy> createNewPage(WebPageProxy*,
+                                         const WebCore::ResourceRequest&,
                                          const WebCore::WindowFeatures&,
                                          WebEvent::Modifiers,
                                          WebMouseEvent::Button);

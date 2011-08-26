@@ -105,6 +105,7 @@ class TestController {
   void processDidCrash();
 
   static WKPageRef createOtherPage(WKPageRef oldPage,
+                                   WKURLRequestRef,
                                    WKDictionaryRef,
                                    WKEventModifiers,
                                    WKEventMouseButton,

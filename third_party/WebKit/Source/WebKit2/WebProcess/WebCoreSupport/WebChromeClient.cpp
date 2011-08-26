@@ -49,6 +49,7 @@
 #include <WebCore/FileChooser.h>
 #include <WebCore/FileIconLoader.h>
 #include <WebCore/Frame.h>
+#include <WebCore/FrameLoadRequest.h>
 #include <WebCore/FrameLoader.h>
 #include <WebCore/FrameView.h>
 #include <WebCore/HTMLNames.h>
@@ -154,7 +155,7 @@ void WebChromeClient::focusedFrameChanged(Frame* frame) {
 }
 
 Page* WebChromeClient::createWindow(Frame*,
-                                    const FrameLoadRequest&,
+                                    const FrameLoadRequest& request,
                                     const WindowFeatures& windowFeatures,
                                     const NavigationAction& navigationAction) {
   uint32_t modifiers = static_cast<uint32_t>(
@@ -167,7 +168,8 @@ Page* WebChromeClient::createWindow(Frame*,
   uint64_t newPageID = 0;
   WebPageCreationParameters parameters;
   if (!WebProcess::shared().connection()->sendSync(
-          Messages::WebPageProxy::CreateNewPage(windowFeatures, modifiers,
+          Messages::WebPageProxy::CreateNewPage(request.resourceRequest(),
+                                                windowFeatures, modifiers,
                                                 mouseButton),
           Messages::WebPageProxy::CreateNewPage::Reply(newPageID, parameters),
           m_page->pageID()))
