@@ -100,16 +100,16 @@ bool isOnAccessControlResponseHeaderWhitelist(const String& name) {
 
 void updateRequestForAccessControl(ResourceRequest& request,
                                    SecurityOrigin* securityOrigin,
-                                   bool allowCredentials) {
+                                   StoredCredentials allowCredentials) {
   request.removeCredentials();
-  request.setAllowCookies(allowCredentials);
+  request.setAllowCookies(allowCredentials == AllowStoredCredentials);
   request.setHTTPOrigin(securityOrigin->toString());
 }
 
 ResourceRequest createAccessControlPreflightRequest(
     const ResourceRequest& request,
     SecurityOrigin* securityOrigin,
-    bool allowCredentials) {
+    StoredCredentials allowCredentials) {
   ResourceRequest preflightRequest(request.url());
   updateRequestForAccessControl(preflightRequest, securityOrigin,
                                 allowCredentials);
@@ -141,7 +141,7 @@ ResourceRequest createAccessControlPreflightRequest(
 }
 
 bool passesAccessControlCheck(const ResourceResponse& response,
-                              bool includeCredentials,
+                              StoredCredentials includeCredentials,
                               SecurityOrigin* securityOrigin,
                               String& errorDescription) {
   // A wildcard Access-Control-Allow-Origin can not be used if credentials are
@@ -149,7 +149,8 @@ bool passesAccessControlCheck(const ResourceResponse& response,
   // even with Access-Control-Allow-Credentials set to true.
   const String& accessControlOriginString =
       response.httpHeaderField("Access-Control-Allow-Origin");
-  if (accessControlOriginString == "*" && !includeCredentials)
+  if (accessControlOriginString == "*" &&
+      includeCredentials == DoNotAllowStoredCredentials)
     return true;
 
   if (securityOrigin->isUnique()) {
@@ -172,7 +173,7 @@ bool passesAccessControlCheck(const ResourceResponse& response,
     return false;
   }
 
-  if (includeCredentials) {
+  if (includeCredentials == AllowStoredCredentials) {
     const String& accessControlCredentialsString =
         response.httpHeaderField("Access-Control-Allow-Credentials");
     if (accessControlCredentialsString != "true") {

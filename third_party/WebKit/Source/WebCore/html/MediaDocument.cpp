@@ -101,7 +101,7 @@ void MediaDocumentParser::createDocumentStructure() {
   frame->loader()
       ->activeDocumentLoader()
       ->mainResourceLoader()
-      ->setShouldBufferData(false);
+      ->setShouldBufferData(DoNotBufferData);
 }
 
 void MediaDocumentParser::appendBytes(DocumentWriter*, const char*, size_t) {

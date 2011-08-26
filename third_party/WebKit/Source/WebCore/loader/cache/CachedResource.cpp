@@ -181,7 +181,9 @@ void CachedResource::finish() {
 bool CachedResource::passesAccessControlCheck(SecurityOrigin* securityOrigin) {
   String errorDescription;
   return WebCore::passesAccessControlCheck(m_response,
-                                           resourceRequest().allowCookies(),
+                                           resourceRequest().allowCookies()
+                                               ? AllowStoredCredentials
+                                               : DoNotAllowStoredCredentials,
                                            securityOrigin, errorDescription);
 }
 

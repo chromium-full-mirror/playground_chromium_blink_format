@@ -137,7 +137,9 @@ PassOwnPtr<CachedResourceRequest> CachedResourceRequest::load(
       resourceLoadScheduler()->scheduleSubresourceLoad(
           cachedResourceLoader->document()->frame(), request.get(),
           resourceRequest, priority, securityCheck,
-          ResourceLoaderOptions(sendResourceLoadCallbacks, true, true));
+          ResourceLoaderOptions(
+              sendResourceLoadCallbacks ? SendCallbacks : DoNotSendCallbacks,
+              SniffContent, BufferData));
   if (!loader || loader->reachedTerminalState()) {
     // FIXME: What if resources in other frames were waiting for this
     // revalidation?

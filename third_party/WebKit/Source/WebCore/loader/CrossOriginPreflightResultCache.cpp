@@ -155,13 +155,14 @@ bool CrossOriginPreflightResultCacheItem::allowsCrossOriginHeaders(
 }
 
 bool CrossOriginPreflightResultCacheItem::allowsRequest(
-    bool includeCredentials,
+    StoredCredentials includeCredentials,
     const String& method,
     const HTTPHeaderMap& requestHeaders) const {
   String ignoredExplanation;
   if (m_absoluteExpiryTime < currentTime())
     return false;
-  if (includeCredentials && !m_credentials)
+  if (includeCredentials == AllowStoredCredentials &&
+      m_credentials == DoNotAllowStoredCredentials)
     return false;
   if (!allowsCrossOriginMethod(method, ignoredExplanation))
     return false;
@@ -193,7 +194,7 @@ void CrossOriginPreflightResultCache::appendEntry(
 bool CrossOriginPreflightResultCache::canSkipPreflight(
     const String& origin,
     const KURL& url,
-    bool includeCredentials,
+    StoredCredentials includeCredentials,
     const String& method,
     const HTTPHeaderMap& requestHeaders) {
   ASSERT(isMainThread());

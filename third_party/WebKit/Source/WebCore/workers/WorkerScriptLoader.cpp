@@ -73,9 +73,9 @@ void WorkerScriptLoader::loadSynchronously(
   ASSERT(scriptExecutionContext->isWorkerContext());
 
   ThreadableLoaderOptions options;
-  options.allowCredentials = true;
+  options.allowCredentials = AllowStoredCredentials;
   options.crossOriginRequestPolicy = crossOriginRequestPolicy;
-  options.sendLoadCallbacks = true;
+  options.sendLoadCallbacks = SendCallbacks;
 
   WorkerThreadableLoader::loadResourceSynchronously(
       static_cast<WorkerContext*>(scriptExecutionContext), *request, *this,
@@ -96,9 +96,9 @@ void WorkerScriptLoader::loadAsynchronously(
     return;
 
   ThreadableLoaderOptions options;
-  options.allowCredentials = true;
+  options.allowCredentials = AllowStoredCredentials;
   options.crossOriginRequestPolicy = crossOriginRequestPolicy;
-  options.sendLoadCallbacks = true;
+  options.sendLoadCallbacks = SendCallbacks;
 
   // During create, callbacks may happen which remove the last reference to this
   // object.

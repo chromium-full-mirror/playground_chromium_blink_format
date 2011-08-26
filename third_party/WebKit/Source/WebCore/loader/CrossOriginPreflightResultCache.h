@@ -28,6 +28,7 @@
 #define CrossOriginPreflightResultCache_h
 
 #include "KURLHash.h"
+#include "ResourceHandle.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/PassOwnPtr.h>
@@ -43,14 +44,14 @@ class CrossOriginPreflightResultCacheItem {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  CrossOriginPreflightResultCacheItem(bool credentials)
+  CrossOriginPreflightResultCacheItem(StoredCredentials credentials)
       : m_absoluteExpiryTime(0), m_credentials(credentials) {}
 
   bool parse(const ResourceResponse&, String& errorDescription);
   bool allowsCrossOriginMethod(const String&, String& errorDescription) const;
   bool allowsCrossOriginHeaders(const HTTPHeaderMap&,
                                 String& errorDescription) const;
-  bool allowsRequest(bool includeCredentials,
+  bool allowsRequest(StoredCredentials,
                      const String& method,
                      const HTTPHeaderMap& requestHeaders) const;
 
@@ -63,7 +64,7 @@ class CrossOriginPreflightResultCacheItem {
   // when
   // it fires.
   double m_absoluteExpiryTime;
-  bool m_credentials;
+  StoredCredentials m_credentials;
   HashSet<String> m_methods;
   HeadersSet m_headers;
 };
@@ -80,7 +81,7 @@ class CrossOriginPreflightResultCache {
                    PassOwnPtr<CrossOriginPreflightResultCacheItem>);
   bool canSkipPreflight(const String& origin,
                         const KURL&,
-                        bool includeCredentials,
+                        StoredCredentials,
                         const String& method,
                         const HTTPHeaderMap& requestHeaders);
 
