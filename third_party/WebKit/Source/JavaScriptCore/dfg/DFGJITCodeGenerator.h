@@ -341,7 +341,6 @@ class JITCodeGenerator {
     return m_jit.unboxDouble(gpr, fpr);
   }
   GPRReg boxDouble(FPRReg fpr) { return boxDouble(fpr, allocate()); }
-  FPRReg unboxDouble(GPRReg gpr) { return unboxDouble(gpr, fprAllocate()); }
 
   // Spill a VirtualRegister to the RegisterFile.
   void spill(VirtualRegister spillMe) {
