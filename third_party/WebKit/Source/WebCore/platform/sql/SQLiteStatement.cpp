@@ -342,7 +342,8 @@ String SQLiteStatement::getColumnText(int col) {
   if (columnCount() <= col)
     return String();
   return String(
-      reinterpret_cast<const UChar*>(sqlite3_column_text16(m_statement, col)));
+      reinterpret_cast<const UChar*>(sqlite3_column_text16(m_statement, col)),
+      sqlite3_column_bytes16(m_statement, col) / sizeof(UChar));
 }
 
 double SQLiteStatement::getColumnDouble(int col) {
