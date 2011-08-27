@@ -62,10 +62,8 @@ class ExecutableBase : public JSCell {
 
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
-#if ENABLE(JIT)
     Weak<ExecutableBase> finalizer(globalData, this, executableFinalizer());
     finalizer.leakHandle();
-#endif
   }
 
  public:
@@ -94,6 +92,8 @@ class ExecutableBase : public JSCell {
   }
 
   static const ClassInfo s_info;
+
+  virtual void clearCode();
 
  protected:
   static const unsigned StructureFlags = 0;
@@ -152,20 +152,15 @@ class ExecutableBase : public JSCell {
     return hasJITCodeForConstruct();
   }
 
-  void clearExecutableCode() {
-    m_jitCodeForCall.clear();
-    m_jitCodeForConstruct.clear();
-  }
-
  protected:
   JITCode m_jitCodeForCall;
   JITCode m_jitCodeForConstruct;
   MacroAssemblerCodePtr m_jitCodeForCallWithArityCheck;
   MacroAssemblerCodePtr m_jitCodeForConstructWithArityCheck;
+#endif
 
  private:
   static WeakHandleOwner* executableFinalizer();
-#endif
 };
 
 class NativeExecutable : public ExecutableBase {
@@ -369,6 +364,9 @@ class EvalExecutable : public ScriptExecutable {
 
   static const ClassInfo s_info;
 
+ protected:
+  virtual void clearCode();
+
  private:
   static const unsigned StructureFlags =
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
@@ -419,6 +417,9 @@ class ProgramExecutable : public ScriptExecutable {
   }
 
   static const ClassInfo s_info;
+
+ protected:
+  virtual void clearCode();
 
  private:
   static const unsigned StructureFlags =
@@ -566,6 +567,8 @@ class FunctionExecutable : public ScriptExecutable {
   static const ClassInfo s_info;
 
  protected:
+  virtual void clearCode();
+
   void finishCreation(JSGlobalData& globalData,
                       const Identifier& name,
                       int firstLine,
