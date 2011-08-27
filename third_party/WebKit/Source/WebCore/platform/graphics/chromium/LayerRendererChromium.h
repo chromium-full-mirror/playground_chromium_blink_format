@@ -166,6 +166,8 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   typedef Vector<RefPtr<LayerChromium>> LayerList;
   typedef Vector<RefPtr<CCLayerImpl>> CCLayerList;
 
+  void clearRootCCLayerImpl();
+
  private:
   // FIXME: This needs to be moved to the CCLayerTreeHostImpl when that class
   // exists.
@@ -204,6 +206,8 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
 
   bool initializeSharedObjects();
   void cleanupSharedObjects();
+
+  void clearRenderSurfacesOnCCLayerImplRecursive(CCLayerImpl*);
 
   // FIXME: Change this to CCLayerTreeHostImpl
   CCLayerTreeHost* m_owner;
