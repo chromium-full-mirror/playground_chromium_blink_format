@@ -35,6 +35,13 @@ namespace WebCore {
 class EventTarget;
 class EventDispatcher;
 
+struct EventInit {
+  EventInit();
+
+  bool bubbles;
+  bool cancelable;
+};
+
 class Event : public RefCounted<Event> {
  public:
   enum PhaseType { CAPTURING_PHASE = 1, AT_TARGET = 2, BUBBLING_PHASE = 3 };
@@ -64,6 +71,12 @@ class Event : public RefCounted<Event> {
                                   bool cancelable) {
     return adoptRef(new Event(type, canBubble, cancelable));
   }
+
+  static PassRefPtr<Event> create(const AtomicString& type,
+                                  const EventInit& initializer) {
+    return adoptRef(new Event(type, initializer));
+  }
+
   virtual ~Event();
 
   void initEvent(const AtomicString& type, bool canBubble, bool cancelable);
@@ -186,6 +199,7 @@ class Event : public RefCounted<Event> {
  protected:
   Event();
   Event(const AtomicString& type, bool canBubble, bool cancelable);
+  Event(const AtomicString& type, const EventInit&);
 
   virtual void receivedTarget();
   bool dispatched() const { return m_target; }
