@@ -123,20 +123,28 @@ class CachedResourceLoader {
   bool checkInsecureContent(CachedResource::Type, const KURL&) const;
 
  private:
+  // FIXME: The default value for ResourceLoaderOptions will always be used
+  // currently.
+  // It is plumbed for http://bugs.webkit.org/show_bug.cgi?id=61225 .
   CachedResource* requestResource(
       CachedResource::Type,
       ResourceRequest&,
       const String& charset,
       ResourceLoadPriority = ResourceLoadPriorityUnresolved,
-      bool isPreload = false);
-  CachedResource* revalidateResource(CachedResource*,
-                                     ResourceLoadPriority priority);
+      bool isPreload = false,
+      const ResourceLoaderOptions& =
+          ResourceLoaderOptions(SendCallbacks,
+                                SniffContent,
+                                BufferData,
+                                AllowStoredCredentials));
+  CachedResource* revalidateResource(CachedResource*, ResourceLoadPriority);
   CachedResource* loadResource(CachedResource::Type,
                                ResourceRequest&,
                                const String& charset,
-                               ResourceLoadPriority);
+                               ResourceLoadPriority,
+                               const ResourceLoaderOptions&);
   void requestPreload(CachedResource::Type,
-                      ResourceRequest& url,
+                      ResourceRequest&,
                       const String& charset);
 
   enum RevalidationPolicy { Use, Revalidate, Reload, Load };

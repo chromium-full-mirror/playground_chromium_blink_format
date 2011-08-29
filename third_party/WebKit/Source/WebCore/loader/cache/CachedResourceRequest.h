@@ -23,6 +23,8 @@
 #define CachedResourceRequest_h
 
 #include "FrameLoaderTypes.h"
+#include "ResourceHandle.h"
+#include "ResourceLoaderOptions.h"
 #include "SubresourceLoaderClient.h"
 #include <wtf/HashMap.h>
 #include <wtf/Noncopyable.h>
@@ -45,7 +47,7 @@ class CachedResourceRequest : private SubresourceLoaderClient {
                                                 CachedResource*,
                                                 bool incremental,
                                                 SecurityCheckPolicy,
-                                                bool sendResourceLoadCallbacks);
+                                                const ResourceLoaderOptions&);
   ~CachedResourceRequest();
 
   CachedResourceLoader* cachedResourceLoader() const {

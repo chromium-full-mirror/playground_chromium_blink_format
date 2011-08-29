@@ -91,7 +91,7 @@ PassOwnPtr<CachedResourceRequest> CachedResourceRequest::load(
     CachedResource* resource,
     bool incremental,
     SecurityCheckPolicy securityCheck,
-    bool sendResourceLoadCallbacks) {
+    const ResourceLoaderOptions& options) {
   OwnPtr<CachedResourceRequest> request = adoptPtr(
       new CachedResourceRequest(cachedResourceLoader, resource, incremental));
 
@@ -136,10 +136,7 @@ PassOwnPtr<CachedResourceRequest> CachedResourceRequest::load(
   RefPtr<SubresourceLoader> loader =
       resourceLoadScheduler()->scheduleSubresourceLoad(
           cachedResourceLoader->document()->frame(), request.get(),
-          resourceRequest, priority, securityCheck,
-          ResourceLoaderOptions(
-              sendResourceLoadCallbacks ? SendCallbacks : DoNotSendCallbacks,
-              SniffContent, BufferData, AllowStoredCredentials));
+          resourceRequest, priority, securityCheck, options);
   if (!loader || loader->reachedTerminalState()) {
     // FIXME: What if resources in other frames were waiting for this
     // revalidation?

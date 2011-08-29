@@ -179,8 +179,9 @@ CachedCSSStyleSheet* CachedResourceLoader::requestUserCSSStyleSheet(
   if (!inCache)
     userSheet->setInCache(true);
 
-  userSheet->load(this, /*incremental*/ false, SkipSecurityCheck,
-                  /*sendResourceLoadCallbacks*/ false);
+  userSheet->setResourceLoaderOptions(ResourceLoaderOptions(
+      DoNotSendCallbacks, SniffContent, BufferData, AllowStoredCredentials));
+  userSheet->load(this, /*incremental*/ false, SkipSecurityCheck);
 
   if (!inCache)
     userSheet->setInCache(false);
@@ -336,7 +337,8 @@ CachedResource* CachedResourceLoader::requestResource(
     ResourceRequest& request,
     const String& charset,
     ResourceLoadPriority priority,
-    bool forPreload) {
+    bool forPreload,
+    const ResourceLoaderOptions& options) {
   KURL url = request.url();
 
   LOG(ResourceLoading,
@@ -370,11 +372,11 @@ CachedResource* CachedResourceLoader::requestResource(
 
   switch (determineRevalidationPolicy(type, request, forPreload, resource)) {
     case Load:
-      resource = loadResource(type, request, charset, priority);
+      resource = loadResource(type, request, charset, priority, options);
       break;
     case Reload:
       memoryCache()->remove(resource);
-      resource = loadResource(type, request, charset, priority);
+      resource = loadResource(type, request, charset, priority, options);
       break;
     case Revalidate:
       resource = revalidateResource(resource, priority);
@@ -429,7 +431,8 @@ CachedResource* CachedResourceLoader::loadResource(
     CachedResource::Type type,
     ResourceRequest& request,
     const String& charset,
-    ResourceLoadPriority priority) {
+    ResourceLoadPriority priority,
+    const ResourceLoaderOptions& options) {
   ASSERT(!memoryCache()->resourceForURL(request.url()));
 
   LOG(ResourceLoading, "Loading CachedResource for '%s'.",
@@ -446,6 +449,7 @@ CachedResource* CachedResourceLoader::loadResource(
     resource->setInCache(true);
 
   resource->setLoadPriority(priority);
+  resource->setResourceLoaderOptions(options);
   resource->load(this);
 
   if (!inCache) {

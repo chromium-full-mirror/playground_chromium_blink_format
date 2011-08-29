@@ -27,6 +27,7 @@
 #include "FrameLoaderTypes.h"
 #include "PlatformString.h"
 #include "PurgePriority.h"
+#include "ResourceLoaderOptions.h"
 #include "ResourceLoadPriority.h"
 #include "ResourceRequest.h"
 #include "ResourceResponse.h"
@@ -92,12 +93,9 @@ class CachedResource {
   virtual ~CachedResource();
 
   virtual void load(CachedResourceLoader* cachedResourceLoader) {
-    load(cachedResourceLoader, false, DoSecurityCheck, true);
+    load(cachedResourceLoader, false, DoSecurityCheck);
   }
-  void load(CachedResourceLoader*,
-            bool incremental,
-            SecurityCheckPolicy,
-            bool sendResourceLoadCallbacks);
+  void load(CachedResourceLoader*, bool incremental, SecurityCheckPolicy);
 
   virtual void setEncoding(const String&) {}
   virtual String encoding() const { return String(); }
@@ -223,7 +221,12 @@ class CachedResource {
     return (m_status == LoadError || m_status == DecodeError);
   }
 
-  bool sendResourceLoadCallbacks() const { return m_sendResourceLoadCallbacks; }
+  void setResourceLoaderOptions(const ResourceLoaderOptions& options) {
+    m_options = options;
+  }
+  bool sendResourceLoadCallbacks() const {
+    return m_options.sendLoadCallbacks == SendCallbacks;
+  }
 
   virtual void destroyDecodedData() {}
 
@@ -308,13 +311,14 @@ class CachedResource {
 
   bool m_inLiveDecodedResourcesList : 1;
   bool m_requestedFromNetworkingLayer : 1;
-  bool m_sendResourceLoadCallbacks : 1;
 
   bool m_inCache : 1;
   bool m_loading : 1;
 
   unsigned m_type : 3;    // Type
   unsigned m_status : 3;  // Status
+
+  ResourceLoaderOptions m_options;
 
 #ifndef NDEBUG
   bool m_deleted;
