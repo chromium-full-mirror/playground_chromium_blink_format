@@ -195,10 +195,6 @@ void WKBundleSetPrivateBrowsingEnabled(WKBundleRef bundleRef,
   toImpl(bundleRef)->setPrivateBrowsingEnabled(toImpl(pageGroupRef), enabled);
 }
 
-void WKBundleSwitchNetworkLoaderToNewTestingSession(WKBundleRef bundleRef) {
-  toImpl(bundleRef)->switchNetworkLoaderToNewTestingSession();
-}
-
 void WKBundleSetAuthorAndUserStylesEnabled(WKBundleRef bundleRef,
                                            WKBundlePageGroupRef pageGroupRef,
                                            bool enabled) {
