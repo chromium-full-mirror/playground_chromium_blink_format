@@ -1102,6 +1102,7 @@ bool RenderThemeQt::paintSearchFieldResultsDecoration(RenderObject* o,
   return RenderTheme::paintSearchFieldResultsDecoration(o, pi, r);
 }
 
+#ifndef QT_NO_SPINBOX
 void RenderThemeQt::adjustInnerSpinButtonStyle(CSSStyleSelector* selector,
                                                RenderStyle* style,
                                                Element* e) const {
@@ -1155,6 +1156,7 @@ bool RenderThemeQt::paintInnerSpinButton(RenderObject* o,
   p.drawComplexControl(QStyle::CC_SpinBox, option);
   return false;
 }
+#endif
 
 bool RenderThemeQt::supportsFocus(ControlPart appearance) const {
   switch (appearance) {
