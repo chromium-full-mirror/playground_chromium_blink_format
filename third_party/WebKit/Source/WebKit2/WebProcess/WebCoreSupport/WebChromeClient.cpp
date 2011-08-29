@@ -730,6 +730,10 @@ void WebChromeClient::setCursorHiddenUntilMouseMoves(
       hiddenUntilMouseMoves));
 }
 
+void WebChromeClient::scheduleAnimation() {
+  m_page->scheduleAnimation();
+}
+
 void WebChromeClient::formStateDidChange(const Node*) {
   notImplemented();
 }
