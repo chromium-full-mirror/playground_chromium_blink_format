@@ -334,10 +334,14 @@ inline bool CSSSelector::isSiblingSelector() const {
 inline void CSSSelector::setValue(const AtomicString& value) {
   // Need to do ref counting manually for the union.
   if (m_hasRareData) {
+    if (m_data.m_rareData->m_value)
+      m_data.m_rareData->m_value->deref();
     m_data.m_rareData->m_value = value.impl();
     m_data.m_rareData->m_value->ref();
     return;
   }
+  if (m_data.m_value)
+    m_data.m_value->deref();
   m_data.m_value = value.impl();
   m_data.m_value->ref();
 }
