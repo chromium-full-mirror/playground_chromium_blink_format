@@ -395,6 +395,16 @@ void RenderLayer::clearRepaintRects() {
 }
 
 void RenderLayer::updateLayerPositionsAfterScroll(bool fixed) {
+  ASSERT(!m_visibleContentStatusDirty);
+
+  // If we have no visible content, there is no point recomputing our rectangles
+  // as
+  // they will be empty. If our visibility changes, we are expected to recompute
+  // all
+  // our positions anyway.
+  if (!m_hasVisibleContent)
+    return;
+
   updateLayerPosition();
 
   if (fixed || renderer()->style()->position() == FixedPosition) {
