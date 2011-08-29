@@ -561,7 +561,8 @@ class HashTable {
     return m_keyCount * m_minLoad < m_tableSize * 2;
   }
   bool shouldShrink() const {
-    return m_keyCount * m_minLoad < m_tableSize && m_tableSize > m_minTableSize;
+    return m_keyCount * m_minLoad < m_tableSize &&
+           m_tableSize > KeyTraits::minimumTableSize;
   }
   void expand();
   void shrink() { rehash(m_tableSize / 2); }
@@ -597,7 +598,7 @@ class HashTable {
   }
 
 #if !ASSERT_DISABLED
-  void checkTableConsistencyExceptSize() const;
+  void checkTableConsistenmcyExceptSize() const;
 #else
   static void checkTableConsistencyExceptSize() {}
 #endif
@@ -608,7 +609,6 @@ class HashTable {
   static void invalidateIterators() {}
 #endif
 
-  static const int m_minTableSize = 64;
   static const int m_maxLoad = 2;
   static const int m_minLoad = 6;
 
@@ -1256,7 +1256,7 @@ void HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
     expand() {
   int newSize;
   if (m_tableSize == 0)
-    newSize = m_minTableSize;
+    newSize = KeyTraits::minimumTableSize;
   else if (mustRehashInPlace())
     newSize = m_tableSize;
   else
@@ -1433,7 +1433,7 @@ void HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
 
   ASSERT(count == m_keyCount);
   ASSERT(deletedCount == m_deletedCount);
-  ASSERT(m_tableSize >= m_minTableSize);
+  ASSERT(m_tableSize >= KeyTraits::minimumTableSize);
   ASSERT(m_tableSizeMask);
   ASSERT(m_tableSize == m_tableSizeMask + 1);
 }
