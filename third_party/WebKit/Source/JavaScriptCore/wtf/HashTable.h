@@ -598,7 +598,7 @@ class HashTable {
   }
 
 #if !ASSERT_DISABLED
-  void checkTableConsistenmcyExceptSize() const;
+  void checkTableConsistencyExceptSize() const;
 #else
   static void checkTableConsistencyExceptSize() {}
 #endif
