@@ -244,7 +244,6 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 #endif
 
   bool lastChangeWasUserEdit() const;
-  void notifyFormStateChanged();
 
   static const int maximumLength;
 

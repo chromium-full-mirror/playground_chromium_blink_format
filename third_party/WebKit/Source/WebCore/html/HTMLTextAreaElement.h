@@ -123,7 +123,7 @@ class HTMLTextAreaElement : public HTMLTextFormControlElement {
   RefPtr<HTMLElement> m_placeholder;
   mutable String m_value;
   mutable bool m_isDirty;
-  bool m_wasModifiedByUser;
+  mutable bool m_wasModifiedByUser;
 };
 
 }  // namespace
