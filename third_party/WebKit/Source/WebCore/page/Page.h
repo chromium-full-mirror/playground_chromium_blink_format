@@ -76,6 +76,7 @@ class Node;
 class PageGroup;
 class PluginData;
 class ProgressTracker;
+class Range;
 class RenderTheme;
 class VisibleSelection;
 class ScrollableArea;
@@ -248,6 +249,9 @@ class Page {
                   TextCaseSensitivity,
                   FindDirection,
                   bool shouldWrap);
+
+  PassRefPtr<Range> rangeOfString(const String&, Range*, FindOptions);
+
   unsigned markAllMatchesForText(const String&,
                                  FindOptions,
                                  bool shouldHighlight,
