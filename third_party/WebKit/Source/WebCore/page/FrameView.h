@@ -331,6 +331,8 @@ class FrameView : public ScrollView {
 
   RenderBox* embeddedContentBox() const;
 
+  void clearOwningRendererForCustomScrollbars(RenderBox*);
+
  protected:
   virtual bool scrollContentsFastPath(const IntSize& scrollDelta,
                                       const LayoutRect& rectToScroll,
