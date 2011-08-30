@@ -145,7 +145,8 @@ void setCookies(Document* document, const KURL& url, const String& value) {
   if (value.isEmpty())
     return;
 
-  CFHTTPCookieStorageRef cookieStorage = currentCookieStorage();
+  RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
+      currentCFHTTPCookieStorage();
   if (!cookieStorage)
     return;
 
@@ -169,13 +170,14 @@ void setCookies(Document* document, const KURL& url, const String& value) {
       AdoptCF, CFHTTPCookieCreateWithResponseHeaderFields(
                    kCFAllocatorDefault, headerFieldsCF.get(), urlCF.get()));
 
-  CFHTTPCookieStorageSetCookies(cookieStorage,
+  CFHTTPCookieStorageSetCookies(cookieStorage.get(),
                                 filterCookies(cookiesCF.get()).get(),
                                 urlCF.get(), firstPartyForCookiesCF.get());
 }
 
 String cookies(const Document* /*document*/, const KURL& url) {
-  CFHTTPCookieStorageRef cookieStorage = currentCookieStorage();
+  RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
+      currentCFHTTPCookieStorage();
   if (!cookieStorage)
     return String();
 
@@ -183,8 +185,8 @@ String cookies(const Document* /*document*/, const KURL& url) {
 
   bool secure = url.protocolIs("https");
   RetainPtr<CFArrayRef> cookiesCF(
-      AdoptCF,
-      CFHTTPCookieStorageCopyCookiesForURL(cookieStorage, urlCF.get(), secure));
+      AdoptCF, CFHTTPCookieStorageCopyCookiesForURL(cookieStorage.get(),
+                                                    urlCF.get(), secure));
   RetainPtr<CFDictionaryRef> headerCF(
       AdoptCF, CFHTTPCookieCopyRequestHeaderFields(
                    kCFAllocatorDefault, filterCookies(cookiesCF.get()).get()));
@@ -193,7 +195,8 @@ String cookies(const Document* /*document*/, const KURL& url) {
 
 String cookieRequestHeaderFieldValue(const Document* /*document*/,
                                      const KURL& url) {
-  CFHTTPCookieStorageRef cookieStorage = currentCookieStorage();
+  RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
+      currentCFHTTPCookieStorage();
   if (!cookieStorage)
     return String();
 
@@ -201,8 +204,8 @@ String cookieRequestHeaderFieldValue(const Document* /*document*/,
 
   bool secure = url.protocolIs("https");
   RetainPtr<CFArrayRef> cookiesCF(
-      AdoptCF,
-      CFHTTPCookieStorageCopyCookiesForURL(cookieStorage, urlCF.get(), secure));
+      AdoptCF, CFHTTPCookieStorageCopyCookiesForURL(cookieStorage.get(),
+                                                    urlCF.get(), secure));
   RetainPtr<CFDictionaryRef> headerCF(
       AdoptCF, CFHTTPCookieCopyRequestHeaderFields(kCFAllocatorDefault,
                                                    cookiesCF.get()));
@@ -212,8 +215,9 @@ String cookieRequestHeaderFieldValue(const Document* /*document*/,
 bool cookiesEnabled(const Document* /*document*/) {
   CFHTTPCookieStorageAcceptPolicy policy =
       CFHTTPCookieStorageAcceptPolicyOnlyFromMainDocumentDomain;
-  if (CFHTTPCookieStorageRef cookieStorage = currentCookieStorage())
-    policy = CFHTTPCookieStorageGetCookieAcceptPolicy(cookieStorage);
+  if (RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
+          currentCFHTTPCookieStorage())
+    policy = CFHTTPCookieStorageGetCookieAcceptPolicy(cookieStorage.get());
   return policy == CFHTTPCookieStorageAcceptPolicyOnlyFromMainDocumentDomain ||
          policy == CFHTTPCookieStorageAcceptPolicyAlways;
 }
@@ -222,7 +226,8 @@ bool getRawCookies(const Document*,
                    const KURL& url,
                    Vector<Cookie>& rawCookies) {
   rawCookies.clear();
-  CFHTTPCookieStorageRef cookieStorage = currentCookieStorage();
+  RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
+      currentCFHTTPCookieStorage();
   if (!cookieStorage)
     return false;
 
@@ -230,8 +235,8 @@ bool getRawCookies(const Document*,
 
   bool sendSecureCookies = url.protocolIs("https");
   RetainPtr<CFArrayRef> cookiesCF(
-      AdoptCF, CFHTTPCookieStorageCopyCookiesForURL(cookieStorage, urlCF.get(),
-                                                    sendSecureCookies));
+      AdoptCF, CFHTTPCookieStorageCopyCookiesForURL(
+                   cookieStorage.get(), urlCF.get(), sendSecureCookies));
 
   CFIndex count = CFArrayGetCount(cookiesCF.get());
   rawCookies.reserveCapacity(count);
@@ -261,7 +266,8 @@ bool getRawCookies(const Document*,
 }
 
 void deleteCookie(const Document*, const KURL& url, const String& name) {
-  CFHTTPCookieStorageRef cookieStorage = currentCookieStorage();
+  RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
+      currentCFHTTPCookieStorage();
   if (!cookieStorage)
     return;
 
@@ -269,27 +275,28 @@ void deleteCookie(const Document*, const KURL& url, const String& name) {
 
   bool sendSecureCookies = url.protocolIs("https");
   RetainPtr<CFArrayRef> cookiesCF(
-      AdoptCF, CFHTTPCookieStorageCopyCookiesForURL(cookieStorage, urlCF.get(),
-                                                    sendSecureCookies));
+      AdoptCF, CFHTTPCookieStorageCopyCookiesForURL(
+                   cookieStorage.get(), urlCF.get(), sendSecureCookies));
 
   CFIndex count = CFArrayGetCount(cookiesCF.get());
   for (CFIndex i = 0; i < count; i++) {
     CFHTTPCookieRef cookie =
         (CFHTTPCookieRef)CFArrayGetValueAtIndex(cookiesCF.get(), i);
     if (String(cookieName(cookie).get()) == name) {
-      CFHTTPCookieStorageDeleteCookie(cookieStorage, cookie);
+      CFHTTPCookieStorageDeleteCookie(cookieStorage.get(), cookie);
       break;
     }
   }
 }
 
 void getHostnamesWithCookies(HashSet<String>& hostnames) {
-  CFHTTPCookieStorageRef cookieStorage = currentCookieStorage();
+  RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
+      currentCFHTTPCookieStorage();
   if (!cookieStorage)
     return;
 
   RetainPtr<CFArrayRef> cookiesCF(
-      AdoptCF, CFHTTPCookieStorageCopyCookies(cookieStorage));
+      AdoptCF, CFHTTPCookieStorageCopyCookies(cookieStorage.get()));
   if (!cookiesCF)
     return;
 
@@ -303,12 +310,13 @@ void getHostnamesWithCookies(HashSet<String>& hostnames) {
 }
 
 void deleteCookiesForHostname(const String& hostname) {
-  CFHTTPCookieStorageRef cookieStorage = currentCookieStorage();
+  RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
+      currentCFHTTPCookieStorage();
   if (!cookieStorage)
     return;
 
   RetainPtr<CFArrayRef> cookiesCF(
-      AdoptCF, CFHTTPCookieStorageCopyCookies(cookieStorage));
+      AdoptCF, CFHTTPCookieStorageCopyCookies(cookieStorage.get()));
   if (!cookiesCF)
     return;
 
@@ -318,16 +326,17 @@ void deleteCookiesForHostname(const String& hostname) {
         const_cast<void*>(CFArrayGetValueAtIndex(cookiesCF.get(), i)));
     RetainPtr<CFStringRef> domain = cookieDomain(cookie);
     if (String(domain.get()) == hostname)
-      CFHTTPCookieStorageDeleteCookie(cookieStorage, cookie);
+      CFHTTPCookieStorageDeleteCookie(cookieStorage.get(), cookie);
   }
 }
 
 void deleteAllCookies() {
-  CFHTTPCookieStorageRef cookieStorage = currentCookieStorage();
+  RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
+      currentCFHTTPCookieStorage();
   if (!cookieStorage)
     return;
 
-  CFHTTPCookieStorageDeleteAllCookies(cookieStorage);
+  CFHTTPCookieStorageDeleteAllCookies(cookieStorage.get());
 }
 
 }  // namespace WebCore

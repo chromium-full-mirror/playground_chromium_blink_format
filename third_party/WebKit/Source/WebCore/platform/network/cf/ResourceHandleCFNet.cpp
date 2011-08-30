@@ -51,11 +51,13 @@
 #include <wtf/Threading.h>
 #include <wtf/text/CString.h>
 
-#if PLATFORM(MAC) && USE(CFNETWORK)
+#if PLATFORM(MAC)
 #include "WebCoreSystemInterface.h"
+#if USE(CFNETWORK)
 #include "WebCoreURLResponse.h"
 #include <CFNetwork/CFURLConnectionPriv.h>
 #include <CFNetwork/CFURLRequestPriv.h>
+#endif
 #endif
 
 #if PLATFORM(WIN)
@@ -498,10 +500,11 @@ static CFURLRequestRef makeFinalRequest(const ResourceRequest& request,
   if (sslProps)
     CFURLRequestSetSSLProperties(newRequest, sslProps.get());
 
-  if (CFHTTPCookieStorageRef cookieStorage = currentCookieStorage()) {
-    CFURLRequestSetHTTPCookieStorage(newRequest, cookieStorage);
+  if (RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
+          currentCFHTTPCookieStorage()) {
+    CFURLRequestSetHTTPCookieStorage(newRequest, cookieStorage.get());
     CFHTTPCookieStorageAcceptPolicy policy =
-        CFHTTPCookieStorageGetCookieAcceptPolicy(cookieStorage);
+        CFHTTPCookieStorageGetCookieAcceptPolicy(cookieStorage.get());
     CFURLRequestSetHTTPCookieStorageAcceptPolicy(newRequest, policy);
 
     // If a URL already has cookies, then we'll relax the 3rd party cookie
@@ -509,8 +512,8 @@ static CFURLRequestRef makeFinalRequest(const ResourceRequest& request,
     if (policy == CFHTTPCookieStorageAcceptPolicyOnlyFromMainDocumentDomain) {
       CFURLRef url = CFURLRequestGetURL(newRequest);
       RetainPtr<CFArrayRef> cookies(
-          AdoptCF,
-          CFHTTPCookieStorageCopyCookiesForURL(cookieStorage, url, false));
+          AdoptCF, CFHTTPCookieStorageCopyCookiesForURL(cookieStorage.get(),
+                                                        url, false));
       if (CFArrayGetCount(cookies.get()))
         CFURLRequestSetMainDocumentURL(newRequest, url);
     }
@@ -996,57 +999,6 @@ bool ResourceHandle::willLoadFromCache(ResourceRequest& request, Frame*) {
   return cached;
 }
 
-#if USE(CFURLSTORAGESESSIONS)
-
-RetainPtr<CFURLStorageSessionRef>
-ResourceHandle::createPrivateBrowsingStorageSession(CFStringRef identifier) {
-#if PLATFORM(WIN)
-  return RetainPtr<CFURLStorageSessionRef>(
-      AdoptCF,
-      wkCreatePrivateStorageSession(identifier, defaultStorageSession()));
-#else
-  return RetainPtr<CFURLStorageSessionRef>(
-      AdoptCF, wkCreatePrivateStorageSession(identifier));
-#endif
-}
-
-String ResourceHandle::privateBrowsingStorageSessionIdentifierDefaultBase() {
-  return String(
-      reinterpret_cast<CFStringRef>(CFBundleGetValueForInfoDictionaryKey(
-          CFBundleGetMainBundle(), kCFBundleIdentifierKey)));
-}
-
-CFURLStorageSessionRef ResourceHandle::currentStorageSession() {
-  if (CFURLStorageSessionRef privateStorageSession =
-          privateBrowsingStorageSession())
-    return privateStorageSession;
-#if PLATFORM(WIN)
-  return defaultStorageSession();
-#else
-  return 0;
-#endif
-}
-
-#if PLATFORM(WIN)
-
-static RetainPtr<CFURLStorageSessionRef>& defaultCFURLStorageSession() {
-  DEFINE_STATIC_LOCAL(RetainPtr<CFURLStorageSessionRef>, storageSession, ());
-  return storageSession;
-}
-
-void ResourceHandle::setDefaultStorageSession(
-    CFURLStorageSessionRef storageSession) {
-  defaultCFURLStorageSession().adoptCF(storageSession);
-}
-
-CFURLStorageSessionRef ResourceHandle::defaultStorageSession() {
-  return defaultCFURLStorageSession().get();
-}
-
-#endif  // PLATFORM(WIN)
-
-#endif  // USE(CFURLSTORAGESESSIONS)
-
 #if PLATFORM(MAC)
 void ResourceHandle::schedule(SchedulePair* pair) {
   CFRunLoopRef runLoop = pair->runLoop();
@@ -1139,8 +1091,6 @@ bool WebCoreSynchronousLoaderClient::canAuthenticateAgainstProtectionSpace(
 }
 #endif
 
-#endif  // USE(CFNETWORK)
-
 #if HAVE(CFNETWORK_DATA_ARRAY_CALLBACK)
 void ResourceHandle::handleDataArray(CFArrayRef dataArray) {
   ASSERT(client());
@@ -1181,5 +1131,92 @@ void ResourceHandle::handleDataArray(CFArrayRef dataArray) {
       totalSize, static_cast<int>(totalSize));
 }
 #endif
+
+#endif  // USE(CFNETWORK)
+
+#if USE(CFURLSTORAGESESSIONS)
+
+RetainPtr<CFURLStorageSessionRef>
+ResourceHandle::createPrivateBrowsingStorageSession(CFStringRef identifier) {
+#if PLATFORM(WIN)
+  return RetainPtr<CFURLStorageSessionRef>(
+      AdoptCF,
+      wkCreatePrivateStorageSession(identifier, defaultStorageSession()));
+#else
+  return RetainPtr<CFURLStorageSessionRef>(
+      AdoptCF, wkCreatePrivateStorageSession(identifier));
+#endif
+}
+
+CFURLStorageSessionRef ResourceHandle::currentStorageSession() {
+  if (CFURLStorageSessionRef privateStorageSession =
+          privateBrowsingStorageSession())
+    return privateStorageSession;
+  return defaultStorageSession();
+}
+
+static RetainPtr<CFURLStorageSessionRef>& defaultCFURLStorageSession() {
+  DEFINE_STATIC_LOCAL(RetainPtr<CFURLStorageSessionRef>, storageSession, ());
+  return storageSession;
+}
+
+void ResourceHandle::setDefaultStorageSession(
+    CFURLStorageSessionRef storageSession) {
+  defaultCFURLStorageSession() = storageSession;
+}
+
+CFURLStorageSessionRef ResourceHandle::defaultStorageSession() {
+  return defaultCFURLStorageSession().get();
+}
+
+static RetainPtr<CFURLStorageSessionRef>& privateStorageSession() {
+  DEFINE_STATIC_LOCAL(RetainPtr<CFURLStorageSessionRef>, storageSession, ());
+  return storageSession;
+}
+
+static String& privateBrowsingStorageSessionIdentifierBase() {
+  DEFINE_STATIC_LOCAL(String, base, ());
+  return base;
+}
+
+void ResourceHandle::setPrivateBrowsingEnabled(bool enabled) {
+  if (!enabled) {
+    privateStorageSession() = nullptr;
+    return;
+  }
+
+  if (privateStorageSession())
+    return;
+
+  String base = privateBrowsingStorageSessionIdentifierBase().isNull()
+                    ? privateBrowsingStorageSessionIdentifierDefaultBase()
+                    : privateBrowsingStorageSessionIdentifierBase();
+  RetainPtr<CFStringRef> cfIdentifier(
+      AdoptCF, String(base + ".PrivateBrowsing").createCFString());
+
+  privateStorageSession() =
+      createPrivateBrowsingStorageSession(cfIdentifier.get());
+}
+
+CFURLStorageSessionRef ResourceHandle::privateBrowsingStorageSession() {
+  return privateStorageSession().get();
+}
+
+void ResourceHandle::setPrivateBrowsingStorageSessionIdentifierBase(
+    const String& identifier) {
+  privateBrowsingStorageSessionIdentifierBase() = identifier;
+}
+
+#if PLATFORM(WIN)
+
+String ResourceHandle::privateBrowsingStorageSessionIdentifierDefaultBase() {
+  return String(
+      reinterpret_cast<CFStringRef>(CFBundleGetValueForInfoDictionaryKey(
+          CFBundleGetMainBundle(), kCFBundleIdentifierKey)));
+}
+
+#endif  // PLATFORM(WIN)
+
+#endif  // USE(CFURLSTORAGESESSIONS)
 
 }  // namespace WebCore
