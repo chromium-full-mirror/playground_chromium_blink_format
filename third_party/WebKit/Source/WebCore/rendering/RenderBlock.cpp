@@ -7301,7 +7301,8 @@ int RenderBlock::applyAfterBreak(RenderBox* child,
 LayoutUnit RenderBlock::adjustForUnsplittableChild(RenderBox* child,
                                                    LayoutUnit logicalOffset,
                                                    bool includeMargins) {
-  bool isUnsplittable = child->isReplaced() || child->scrollsOverflow() ||
+  bool isUnsplittable = child->isReplaced() ||
+                        child->hasUnsplittableScrollingOverflow() ||
                         child->style()->columnBreakInside() == PBAVOID;
   if (!isUnsplittable)
     return logicalOffset;
