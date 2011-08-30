@@ -172,6 +172,13 @@ class MediaPlayerClient {
   // availability of the platformLayer().
   virtual void mediaPlayerRenderingModeChanged(MediaPlayer*) {}
 #endif
+
+#if ENABLE(MEDIA_SOURCE)
+  virtual void mediaPlayerSourceOpened() {}
+  virtual String mediaPlayerSourceURL() const {
+    return "x-media-source-unsupported:";
+  }
+#endif
 };
 
 class MediaPlayer {
@@ -220,6 +227,12 @@ class MediaPlayer {
   void prepareToPlay();
   void play();
   void pause();
+
+#if ENABLE(MEDIA_SOURCE)
+  bool sourceAppend(const unsigned char* data, unsigned length);
+  enum EndOfStreamStatus { EosNoError, EosNetworkError, EosDecodeError };
+  void sourceEndOfStream(EndOfStreamStatus);
+#endif
 
   bool paused() const;
   bool seeking() const;
@@ -337,6 +350,11 @@ class MediaPlayer {
 
 #if ENABLE(WEB_AUDIO)
   AudioSourceProvider* audioSourceProvider();
+#endif
+
+#if ENABLE(MEDIA_SOURCE)
+  void sourceOpened();
+  String sourceURL() const;
 #endif
 
  private:
