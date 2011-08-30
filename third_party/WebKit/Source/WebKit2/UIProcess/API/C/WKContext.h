@@ -233,6 +233,13 @@ WKContextGetPluginSiteDataManager(WKContextRef context);
 WK_EXPORT WKResourceCacheManagerRef
 WKContextGetResourceCacheManager(WKContextRef context);
 
+typedef void (*WKContextGetStatisticsFunction)(WKDictionaryRef statistics,
+                                               WKErrorRef error,
+                                               void* functionContext);
+WK_EXPORT void WKContextGetStatistics(WKContextRef context,
+                                      void* functionContext,
+                                      WKContextGetStatisticsFunction function);
+
 #ifdef __cplusplus
 }
 #endif

@@ -27,6 +27,7 @@
 #define WebContext_h
 
 #include "APIObject.h"
+#include "GenericCallback.h"
 #include "PluginInfoStore.h"
 #include "ProcessModel.h"
 #include "VisitedLinkProvider.h"
@@ -55,7 +56,10 @@ class WebMediaCacheManagerProxy;
 class WebPageGroup;
 class WebPageProxy;
 class WebResourceCacheManagerProxy;
+struct StatisticsData;
 struct WebProcessCreationParameters;
+
+typedef GenericCallback<WKDictionaryRef> DictionaryCallback;
 
 class WebContext : public APIObject {
  public:
@@ -213,6 +217,8 @@ class WebContext : public APIObject {
   void setHTTPPipeliningEnabled(bool);
   bool httpPipeliningEnabled();
 
+  void getWebCoreStatistics(PassRefPtr<DictionaryCallback>);
+
  private:
   WebContext(ProcessModel, const String& injectedBundlePath);
 
@@ -248,6 +254,8 @@ class WebContext : public APIObject {
                                  uint64_t callbackID);
   void didClearPluginSiteData(uint64_t callbackID);
 #endif
+
+  void didGetWebCoreStatistics(const StatisticsData&, uint64_t callbackID);
 
   // Implemented in generated WebContextMessageReceiver.cpp
   void didReceiveWebContextMessage(CoreIPC::Connection*,
@@ -327,6 +335,8 @@ class WebContext : public APIObject {
   String m_overrideLocalStorageDirectory;
 
   bool m_processTerminationEnabled;
+
+  HashMap<uint64_t, RefPtr<DictionaryCallback>> m_dictionaryCallbacks;
 };
 
 template <typename U>

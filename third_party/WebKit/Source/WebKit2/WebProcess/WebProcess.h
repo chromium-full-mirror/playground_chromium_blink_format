@@ -209,6 +209,8 @@ class WebProcess : public ChildProcess,
 
   void setTextCheckerState(const TextCheckerState&);
 
+  void getWebCoreStatistics(uint64_t callbackID);
+
   // ChildProcess
   virtual bool shouldTerminate();
   virtual void terminate();
