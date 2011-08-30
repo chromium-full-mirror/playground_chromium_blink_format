@@ -86,6 +86,8 @@ class Internals : public RefCounted<Internals> {
                                         double durationInSeconds,
                                         ExceptionCode&);
 
+  bool wasLastChangeUserEdit(Element* textField, ExceptionCode&);
+
   static const char* internalsId;
 
  private:
