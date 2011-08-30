@@ -38,6 +38,7 @@
 #include "WebSocketChannelClient.h"
 #include <wtf/Forward.h>
 #include <wtf/OwnPtr.h>
+#include <wtf/PassOwnPtr.h>
 #include <wtf/Threading.h>
 #include <wtf/Vector.h>
 
@@ -76,6 +77,7 @@ class ThreadableWebSocketChannelClientWrapper
 
   void didConnect();
   void didReceiveMessage(const String& message);
+  void didReceiveBinaryData(PassOwnPtr<Vector<char>>);
   void didStartClosingHandshake();
   void didClose(unsigned long unhandledBufferedAmount,
                 WebSocketChannelClient::ClosingHandshakeCompletionStatus,
@@ -95,6 +97,10 @@ class ThreadableWebSocketChannelClientWrapper
       ScriptExecutionContext*,
       ThreadableWebSocketChannelClientWrapper*,
       const String& message);
+  static void didReceiveBinaryDataCallback(
+      ScriptExecutionContext*,
+      ThreadableWebSocketChannelClientWrapper*,
+      PassOwnPtr<Vector<char>>);
   static void didStartClosingHandshakeCallback(
       ScriptExecutionContext*,
       ThreadableWebSocketChannelClientWrapper*);

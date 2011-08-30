@@ -126,6 +126,15 @@ void ThreadableWebSocketChannelClientWrapper::didReceiveMessage(
     processPendingTasks();
 }
 
+void ThreadableWebSocketChannelClientWrapper::didReceiveBinaryData(
+    PassOwnPtr<Vector<char>> binaryData) {
+  m_pendingTasks.append(createCallbackTask(
+      &ThreadableWebSocketChannelClientWrapper::didReceiveBinaryDataCallback,
+      AllowCrossThreadAccess(this), binaryData));
+  if (!m_suspended)
+    processPendingTasks();
+}
+
 void ThreadableWebSocketChannelClientWrapper::didStartClosingHandshake() {
   m_pendingTasks.append(
       createCallbackTask(&ThreadableWebSocketChannelClientWrapper::
@@ -183,6 +192,15 @@ void ThreadableWebSocketChannelClientWrapper::didReceiveMessageCallback(
   ASSERT_UNUSED(context, !context);
   if (wrapper->m_client)
     wrapper->m_client->didReceiveMessage(message);
+}
+
+void ThreadableWebSocketChannelClientWrapper::didReceiveBinaryDataCallback(
+    ScriptExecutionContext* context,
+    ThreadableWebSocketChannelClientWrapper* wrapper,
+    PassOwnPtr<Vector<char>> binaryData) {
+  ASSERT_UNUSED(context, !context);
+  if (wrapper->m_client)
+    wrapper->m_client->didReceiveBinaryData(binaryData);
 }
 
 void ThreadableWebSocketChannelClientWrapper::didStartClosingHandshakeCallback(
