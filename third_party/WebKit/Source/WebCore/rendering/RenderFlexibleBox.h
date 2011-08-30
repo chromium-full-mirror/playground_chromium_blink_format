@@ -65,7 +65,12 @@ class RenderFlexibleBox : public RenderBlock {
       LayoutUnit& availableFreeSpace,
       float& totalPositiveFlexibility,
       float& totalNegativeFlexibility,
-      InflexibleFlexItemSize&);
+      InflexibleFlexItemSize&,
+      WTF::Vector<LayoutUnit>& childSizes);
+  void layoutAndPlaceChildrenHorizontal(
+      const WTF::Vector<LayoutUnit>& childSizes,
+      LayoutUnit availableFreeSpace,
+      float totalPositiveFlexibility);
 };
 
 }  // namespace WebCore
