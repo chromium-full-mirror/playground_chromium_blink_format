@@ -4383,15 +4383,15 @@ void RenderBlock::markLinesDirtyInBlockRange(LayoutUnit logicalTop,
   RootInlineBox* lowestDirtyLine = lastRootBox();
   RootInlineBox* afterLowest = lowestDirtyLine;
   while (lowestDirtyLine &&
-         lowestDirtyLine->blockLogicalHeight() >= logicalBottom &&
+         lowestDirtyLine->lineBottomWithLeading() >= logicalBottom &&
          logicalBottom < numeric_limits<LayoutUnit>::max()) {
     afterLowest = lowestDirtyLine;
     lowestDirtyLine = lowestDirtyLine->prevRootBox();
   }
 
   while (afterLowest && afterLowest != highest &&
-         (afterLowest->blockLogicalHeight() >= logicalTop ||
-          afterLowest->blockLogicalHeight() < 0)) {
+         (afterLowest->lineBottomWithLeading() >= logicalTop ||
+          afterLowest->lineBottomWithLeading() < 0)) {
     afterLowest->markDirty();
     afterLowest = afterLowest->prevRootBox();
   }
@@ -7336,8 +7336,8 @@ void RenderBlock::adjustLinePositionForPagination(RootInlineBox* lineBox,
   // the same kind of line at the top
   // of the first column.
   //
-  // The rendering we would like to see is one where the lineTop is at the top
-  // of the column, and any line overflow
+  // The rendering we would like to see is one where the lineTopWithLeading is
+  // at the top of the column, and any line overflow
   // simply spills out above the top of the column.  This effect would match
   // what happens at the top of the first column.
   // We can't achieve this rendering, however, until we stop columns from
@@ -7350,6 +7350,10 @@ void RenderBlock::adjustLinePositionForPagination(RootInlineBox* lineBox,
   // content that paints in a previous column (and content that paints in the
   // following column).
   //
+  // For now we'll at least honor the lineTopWithLeading when paginating if it
+  // is above the logical top overflow. This will
+  // at least make positive leading work in typical cases.
+  //
   // FIXME: Another problem with simply moving lines is that the available line
   // width may change (because of floats).
   // Technically if the location we move the line to has a different line width
@@ -7359,8 +7363,11 @@ void RenderBlock::adjustLinePositionForPagination(RootInlineBox* lineBox,
   LayoutUnit pageLogicalHeight = layoutState->m_pageLogicalHeight;
   LayoutRect logicalVisualOverflow = lineBox->logicalVisualOverflowRect(
       lineBox->lineTop(), lineBox->lineBottom());
-  LayoutUnit logicalOffset = logicalVisualOverflow.y();
-  LayoutUnit lineHeight = logicalVisualOverflow.maxY() - logicalOffset;
+  LayoutUnit logicalOffset =
+      min(lineBox->lineTopWithLeading(), logicalVisualOverflow.y());
+  LayoutUnit lineHeight =
+      max(lineBox->lineBottomWithLeading(), logicalVisualOverflow.maxY()) -
+      logicalOffset;
   if (layoutState->m_columnInfo)
     layoutState->m_columnInfo->updateMinimumColumnHeight(lineHeight);
   logicalOffset += delta;
