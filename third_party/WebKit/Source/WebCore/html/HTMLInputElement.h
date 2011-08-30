@@ -243,8 +243,6 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   bool isConformToInputMask(const String&) const;
 #endif
 
-  bool lastChangeWasUserEdit() const;
-
   static const int maximumLength;
 
  protected:

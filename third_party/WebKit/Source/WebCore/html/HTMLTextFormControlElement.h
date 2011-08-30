@@ -83,6 +83,8 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
 
   void selectionChanged(bool userTriggered);
   void notifyFormStateChanged();
+  bool lastChangeWasUserEdit() const;
+  void setInnerTextValue(const String&);
 
  protected:
   HTMLTextFormControlElement(const QualifiedName&, Document*, HTMLFormElement*);
@@ -107,6 +109,8 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
 
   virtual void defaultEventHandler(Event*);
   virtual void subtreeHasChanged();
+
+  void setLastChangeWasNotUserEdit() { m_lastChangeWasUserEdit = false; }
 
  private:
   int computeSelectionStart() const;
@@ -134,6 +138,7 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   RenderTextControl* textRendererAfterUpdateLayout();
 
   String m_textAsOfLastFormControlChangeEvent;
+  bool m_lastChangeWasUserEdit;
 
   int m_cachedSelectionStart;
   int m_cachedSelectionEnd;
