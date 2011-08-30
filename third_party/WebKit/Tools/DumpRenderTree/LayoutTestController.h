@@ -241,6 +241,13 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
     m_dumpFrameLoadCallbacks = dumpFrameLoadCallbacks;
   }
 
+  bool dumpProgressFinishedCallback() const {
+    return m_dumpProgressFinishedCallback;
+  }
+  void setDumpProgressFinishedCallback(bool dumpProgressFinishedCallback) {
+    m_dumpProgressFinishedCallback = dumpProgressFinishedCallback;
+  }
+
   bool dumpUserGestureInFrameLoadCallbacks() const {
     return m_dumpUserGestureInFrameLoadCallbacks;
   }
@@ -538,6 +545,7 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   bool m_dumpDatabaseCallbacks;
   bool m_dumpEditingCallbacks;
   bool m_dumpFrameLoadCallbacks;
+  bool m_dumpProgressFinishedCallback;
   bool m_dumpUserGestureInFrameLoadCallbacks;
   bool m_dumpHistoryDelegateCallbacks;
   bool m_dumpResourceLoadCallbacks;

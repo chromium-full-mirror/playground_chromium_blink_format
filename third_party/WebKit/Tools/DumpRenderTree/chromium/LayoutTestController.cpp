@@ -110,6 +110,8 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::dumpEditingCallbacks);
   bindMethod("dumpFrameLoadCallbacks",
              &LayoutTestController::dumpFrameLoadCallbacks);
+  bindMethod("dumpProgressFinishedCallback",
+             &LayoutTestController::dumpProgressFinishedCallback);
   bindMethod("dumpUserGestureInFrameLoadCallbacks",
              &LayoutTestController::dumpUserGestureInFrameLoadCallbacks);
   bindMethod("dumpResourceLoadCallbacks",
@@ -401,6 +403,12 @@ void LayoutTestController::dumpFrameLoadCallbacks(const CppArgumentList&,
   result->setNull();
 }
 
+void LayoutTestController::dumpProgressFinishedCallback(const CppArgumentList&,
+                                                        CppVariant* result) {
+  m_dumpProgressFinishedCallback = true;
+  result->setNull();
+}
+
 void LayoutTestController::dumpUserGestureInFrameLoadCallbacks(
     const CppArgumentList&,
     CppVariant* result) {
@@ -655,6 +663,7 @@ void LayoutTestController::reset() {
   m_dumpAsAudio = false;
   m_dumpEditingCallbacks = false;
   m_dumpFrameLoadCallbacks = false;
+  m_dumpProgressFinishedCallback = false;
   m_dumpUserGestureInFrameLoadCallbacks = false;
   m_dumpResourceLoadCallbacks = false;
   m_dumpResourceResponseMIMETypes = false;
