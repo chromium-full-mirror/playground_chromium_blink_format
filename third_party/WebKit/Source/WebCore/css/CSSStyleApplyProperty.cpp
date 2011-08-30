@@ -1687,6 +1687,10 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
           &RenderStyle::columnWidth, &RenderStyle::setColumnWidth,
           &RenderStyle::hasAutoColumnWidth,
           &RenderStyle::setHasAutoColumnWidth));
+  setPropertyHandler(CSSPropertyWebkitColumns,
+                     new ApplyPropertyExpanding<SuppressValue>(
+                         propertyHandler(CSSPropertyWebkitColumnWidth),
+                         propertyHandler(CSSPropertyWebkitColumnCount)));
 
   setPropertyHandler(CSSPropertyWebkitHighlight,
                      new ApplyPropertyString<MapNoneToNull>(
