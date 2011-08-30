@@ -609,8 +609,6 @@ void HTMLInputElement::subtreeHasChanged() {
   RenderTextControlSingleLine* renderTextControl =
       toRenderTextControlSingleLine(renderer());
 
-  HTMLTextFormControlElement::subtreeHasChanged();
-
   bool wasChanged = wasChangedSinceLastFormControlChangeEvent();
   setChangedSinceLastFormControlChangeEvent(true);
 
