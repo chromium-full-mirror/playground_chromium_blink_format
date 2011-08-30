@@ -64,7 +64,7 @@ v8::Local<v8::Value> V8WindowErrorHandler::callListenerFunction(
     tryCatch.SetVerbose(true);
     returnValue = callFunction->Call(thisValue, 3, parameters);
     if (!tryCatch.HasCaught() && !returnValue.IsEmpty() &&
-        returnValue->IsBoolean() && !returnValue->BooleanValue())
+        returnValue->IsBoolean() && returnValue->BooleanValue())
       event->preventDefault();
   }
   return returnValue;

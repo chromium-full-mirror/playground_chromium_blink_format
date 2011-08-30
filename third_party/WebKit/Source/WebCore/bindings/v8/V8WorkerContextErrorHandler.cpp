@@ -62,7 +62,7 @@ v8::Local<v8::Value> V8WorkerContextErrorHandler::callListenerFunction(
         v8::Integer::New(errorEvent->lineno())};
     returnValue = callFunction->Call(thisValue, 3, parameters);
     if (!returnValue.IsEmpty() && returnValue->IsBoolean() &&
-        !returnValue->BooleanValue())
+        returnValue->BooleanValue())
       event->preventDefault();
   }
   return returnValue;
