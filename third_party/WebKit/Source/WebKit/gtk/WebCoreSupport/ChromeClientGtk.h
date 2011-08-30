@@ -153,8 +153,7 @@ class ChromeClient : public WebCore::ChromeClient {
   virtual void setCursor(const WebCore::Cursor&);
   virtual void setCursorHiddenUntilMouseMoves(bool);
 
-  virtual void scrollRectIntoView(const WebCore::IntRect&,
-                                  const WebCore::ScrollView*) const {}
+  virtual void scrollRectIntoView(const WebCore::IntRect&) const {}
   virtual void requestGeolocationPermissionForFrame(WebCore::Frame*,
                                                     WebCore::Geolocation*);
   virtual void cancelGeolocationPermissionRequestForFrame(

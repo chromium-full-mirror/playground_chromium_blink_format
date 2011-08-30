@@ -511,8 +511,7 @@ void WebChromeClient::contentsSizeChanged(Frame* frame,
   }
 }
 
-void WebChromeClient::scrollRectIntoView(const IntRect&,
-                                         const ScrollView*) const {
+void WebChromeClient::scrollRectIntoView(const IntRect&) const {
   notImplemented();
 }
 

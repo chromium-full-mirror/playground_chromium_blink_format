@@ -132,8 +132,7 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual PlatformPageClient platformPageClient() const;
   virtual void contentsSizeChanged(WebCore::Frame*,
                                    const WebCore::IntSize&) const;
-  virtual void scrollRectIntoView(const WebCore::IntRect&,
-                                  const WebCore::ScrollView*)
+  virtual void scrollRectIntoView(const WebCore::IntRect&)
       const;  // Currently only Mac has a non empty implementation.
   // End methods used by HostWindow.
 

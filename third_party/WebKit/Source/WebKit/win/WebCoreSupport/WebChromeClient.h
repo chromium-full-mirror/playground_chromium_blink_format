@@ -180,8 +180,7 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual void scheduleCompositingLayerSync();
 #endif
 
-  virtual void scrollRectIntoView(const WebCore::IntRect&,
-                                  const WebCore::ScrollView*) const {}
+  virtual void scrollRectIntoView(const WebCore::IntRect&) const {}
 
   // FIXME: Remove once all ports are using client-based geolocation.
   // https://bugs.webkit.org/show_bug.cgi?id=40373
