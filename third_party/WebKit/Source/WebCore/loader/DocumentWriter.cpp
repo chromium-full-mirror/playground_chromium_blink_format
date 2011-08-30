@@ -104,12 +104,17 @@ PassRefPtr<Document> DocumentWriter::createDocument(const KURL& url) {
                                            m_frame->inViewSourceMode());
 }
 
-void DocumentWriter::begin(const KURL& url,
+void DocumentWriter::begin(const KURL& urlReference,
                            bool dispatch,
                            SecurityOrigin* origin) {
   // We need to take a reference to the security origin because |clear|
   // might destroy the document that owns it.
   RefPtr<SecurityOrigin> forcedSecurityOrigin = origin;
+
+  // We grab a local copy of the URL because it's easy for callers to supply
+  // a URL that will be deallocated during the execution of this function.
+  // For example, see <https://bugs.webkit.org/show_bug.cgi?id=66360>.
+  KURL url = urlReference;
 
   // Create a new document before clearing the frame, because it may need to
   // inherit an aliased security context.
