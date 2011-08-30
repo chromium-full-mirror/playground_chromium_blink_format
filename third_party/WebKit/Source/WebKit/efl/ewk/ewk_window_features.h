@@ -68,7 +68,7 @@ EAPI void ewk_window_features_ref(Ewk_Window_Features* window_features);
  * @see ewk_window_features_int_property_get
  */
 EAPI void ewk_window_features_bool_property_get(
-    Ewk_Window_Features* window_features,
+    const Ewk_Window_Features* window_features,
     Eina_Bool* toolbar_visible,
     Eina_Bool* statusbar_visible,
     Eina_Bool* scrollbars_visible,
@@ -95,7 +95,7 @@ EAPI void ewk_window_features_bool_property_get(
  * @see ewk_window_features_bool_property_get
  */
 EAPI void ewk_window_features_int_property_get(
-    Ewk_Window_Features* window_features,
+    const Ewk_Window_Features* window_features,
     int* x,
     int* y,
     int* w,
