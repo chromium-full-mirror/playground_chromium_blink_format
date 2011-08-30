@@ -479,9 +479,7 @@ class JSNonFinalObject : public JSObject {
       : JSObject(VPtrStealingHack, m_inlineStorage) {}
 
   explicit JSNonFinalObject(JSGlobalData& globalData, Structure* structure)
-      : JSObject(globalData, structure, m_inlineStorage) {
-    finishCreation(globalData);
-  }
+      : JSObject(globalData, structure, m_inlineStorage) {}
 
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData, m_inlineStorage);

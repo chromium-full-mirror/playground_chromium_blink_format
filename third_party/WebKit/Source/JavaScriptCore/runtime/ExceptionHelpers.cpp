@@ -45,7 +45,9 @@ class InterruptedExecutionError : public JSNonFinalObject {
  private:
   InterruptedExecutionError(JSGlobalData& globalData)
       : JSNonFinalObject(globalData,
-                         globalData.interruptedExecutionErrorStructure.get()) {}
+                         globalData.interruptedExecutionErrorStructure.get()) {
+    finishCreation(globalData);
+  }
 
  public:
   typedef JSNonFinalObject Base;
@@ -70,7 +72,9 @@ class TerminatedExecutionError : public JSNonFinalObject {
  private:
   TerminatedExecutionError(JSGlobalData& globalData)
       : JSNonFinalObject(globalData,
-                         globalData.terminatedExecutionErrorStructure.get()) {}
+                         globalData.terminatedExecutionErrorStructure.get()) {
+    finishCreation(globalData);
+  }
 
  public:
   typedef JSNonFinalObject Base;

@@ -40,7 +40,9 @@ class JSNotAnObject : public JSNonFinalObject {
  private:
   JSNotAnObject(ExecState* exec)
       : JSNonFinalObject(exec->globalData(),
-                         exec->globalData().notAnObjectStructure.get()) {}
+                         exec->globalData().notAnObjectStructure.get()) {
+    finishCreation(exec->globalData());
+  }
 
  public:
   typedef JSNonFinalObject Base;

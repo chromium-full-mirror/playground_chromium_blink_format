@@ -63,13 +63,16 @@ class Arguments : public JSNonFinalObject {
   typedef JSNonFinalObject Base;
 
   static Arguments* create(JSGlobalData& globalData, CallFrame* callFrame) {
-    return new (allocateCell<Arguments>(globalData.heap)) Arguments(callFrame);
+    Arguments* arguments =
+        new (allocateCell<Arguments>(globalData.heap)) Arguments(callFrame);
+    return arguments;
   }
 
   static Arguments* createNoParameters(JSGlobalData& globalData,
                                        CallFrame* callFrame) {
-    return new (allocateCell<Arguments>(globalData.heap))
+    Arguments* arguments = new (allocateCell<Arguments>(globalData.heap))
         Arguments(callFrame, NoParameters);
+    return arguments;
   }
 
   // Use an enum because otherwise gcc insists on doing a memory
@@ -117,6 +120,9 @@ class Arguments : public JSNonFinalObject {
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | OverridesVisitChildren |
       OverridesGetPropertyNames | JSObject::StructureFlags;
+
+  void finishCreation(CallFrame*);
+  void finishCreation(CallFrame*, NoParametersType);
 
  private:
   void getArgumentsData(CallFrame*,
@@ -184,6 +190,18 @@ inline Arguments::Arguments(CallFrame* callFrame)
     : JSNonFinalObject(callFrame->globalData(),
                        callFrame->lexicalGlobalObject()->argumentsStructure()),
       d(adoptPtr(new ArgumentsData)) {
+  finishCreation(callFrame);
+}
+
+inline Arguments::Arguments(CallFrame* callFrame, NoParametersType)
+    : JSNonFinalObject(callFrame->globalData(),
+                       callFrame->lexicalGlobalObject()->argumentsStructure()),
+      d(adoptPtr(new ArgumentsData)) {
+  finishCreation(callFrame, NoParameters);
+}
+
+inline void Arguments::finishCreation(CallFrame* callFrame) {
+  Base::finishCreation(callFrame->globalData());
   ASSERT(inherits(&s_info));
 
   JSFunction* callee;
@@ -225,10 +243,8 @@ inline Arguments::Arguments(CallFrame* callFrame)
     copyRegisters(callFrame->globalData());
 }
 
-inline Arguments::Arguments(CallFrame* callFrame, NoParametersType)
-    : JSNonFinalObject(callFrame->globalData(),
-                       callFrame->lexicalGlobalObject()->argumentsStructure()),
-      d(adoptPtr(new ArgumentsData)) {
+inline void Arguments::finishCreation(CallFrame* callFrame, NoParametersType) {
+  Base::finishCreation(callFrame->globalData());
   ASSERT(inherits(&s_info));
   ASSERT(!asFunction(callFrame->callee())->jsExecutable()->parameterCount());
 

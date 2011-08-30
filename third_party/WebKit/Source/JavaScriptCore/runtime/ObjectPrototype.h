@@ -52,6 +52,8 @@ class ObjectPrototype : public JSNonFinalObject {
   static const unsigned AnonymousSlotCount =
       JSNonFinalObject::AnonymousSlotCount + 1;
 
+  void finishCreation(JSGlobalData&, JSGlobalObject*);
+
  private:
   ObjectPrototype(ExecState*, JSGlobalObject*, Structure*);
   virtual void put(ExecState*, const Identifier&, JSValue, PutPropertySlot&);

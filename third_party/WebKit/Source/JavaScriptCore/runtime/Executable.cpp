@@ -143,7 +143,9 @@ EvalExecutable::EvalExecutable(ExecState* exec,
     : ScriptExecutable(exec->globalData().evalExecutableStructure.get(),
                        exec,
                        source,
-                       inStrictContext) {}
+                       inStrictContext) {
+  finishCreation(exec->globalData());
+}
 
 EvalExecutable::~EvalExecutable() {}
 
@@ -154,7 +156,9 @@ ProgramExecutable::ProgramExecutable(ExecState* exec, const SourceCode& source)
     : ScriptExecutable(exec->globalData().programExecutableStructure.get(),
                        exec,
                        source,
-                       false) {}
+                       false) {
+  finishCreation(exec->globalData());
+}
 
 ProgramExecutable::~ProgramExecutable() {}
 
@@ -198,8 +202,6 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
       m_parameters(parameters),
       m_name(name),
       m_symbolTable(0) {
-  m_firstLine = firstLine;
-  m_lastLine = lastLine;
   finishCreation(exec->globalData(), name, firstLine, lastLine);
 }
 

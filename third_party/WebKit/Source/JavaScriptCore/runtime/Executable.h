@@ -266,9 +266,7 @@ class ScriptExecutable : public ExecutableBase {
                    bool isInStrictContext)
       : ExecutableBase(globalData, structure, NUM_PARAMETERS_NOT_COMPILED),
         m_source(source),
-        m_features(isInStrictContext ? StrictModeFeature : 0) {
-    finishCreation(globalData);
-  }
+        m_features(isInStrictContext ? StrictModeFeature : 0) {}
 
   ScriptExecutable(Structure* structure,
                    ExecState* exec,
@@ -278,9 +276,7 @@ class ScriptExecutable : public ExecutableBase {
                        structure,
                        NUM_PARAMETERS_NOT_COMPILED),
         m_source(source),
-        m_features(isInStrictContext ? StrictModeFeature : 0) {
-    finishCreation(exec->globalData());
-  }
+        m_features(isInStrictContext ? StrictModeFeature : 0) {}
 
   const SourceCode& source() { return m_source; }
   intptr_t sourceID() const { return m_source.provider()->asID(); }
@@ -349,8 +345,10 @@ class EvalExecutable : public ScriptExecutable {
   static EvalExecutable* create(ExecState* exec,
                                 const SourceCode& source,
                                 bool isInStrictContext) {
-    return new (allocateCell<EvalExecutable>(*exec->heap()))
-        EvalExecutable(exec, source, isInStrictContext);
+    EvalExecutable* executable =
+        new (allocateCell<EvalExecutable>(*exec->heap()))
+            EvalExecutable(exec, source, isInStrictContext);
+    return executable;
   }
 
 #if ENABLE(JIT)
@@ -384,8 +382,10 @@ class ProgramExecutable : public ScriptExecutable {
   typedef ScriptExecutable Base;
 
   static ProgramExecutable* create(ExecState* exec, const SourceCode& source) {
-    return new (allocateCell<ProgramExecutable>(*exec->heap()))
-        ProgramExecutable(exec, source);
+    ProgramExecutable* executable =
+        new (allocateCell<ProgramExecutable>(*exec->heap()))
+            ProgramExecutable(exec, source);
+    return executable;
   }
 
   ~ProgramExecutable();
@@ -447,9 +447,12 @@ class FunctionExecutable : public ScriptExecutable {
                                     bool isInStrictContext,
                                     int firstLine,
                                     int lastLine) {
-    return new (allocateCell<FunctionExecutable>(*exec->heap()))
-        FunctionExecutable(exec, name, source, forceUsesArguments, parameters,
-                           isInStrictContext, firstLine, lastLine);
+    FunctionExecutable* executable =
+        new (allocateCell<FunctionExecutable>(*exec->heap()))
+            FunctionExecutable(exec, name, source, forceUsesArguments,
+                               parameters, isInStrictContext, firstLine,
+                               lastLine);
+    return executable;
   }
 
   static FunctionExecutable* create(JSGlobalData& globalData,
@@ -460,9 +463,12 @@ class FunctionExecutable : public ScriptExecutable {
                                     bool isInStrictContext,
                                     int firstLine,
                                     int lastLine) {
-    return new (allocateCell<FunctionExecutable>(globalData.heap))
-        FunctionExecutable(globalData, name, source, forceUsesArguments,
-                           parameters, isInStrictContext, firstLine, lastLine);
+    FunctionExecutable* executable =
+        new (allocateCell<FunctionExecutable>(globalData.heap))
+            FunctionExecutable(globalData, name, source, forceUsesArguments,
+                               parameters, isInStrictContext, firstLine,
+                               lastLine);
+    return executable;
   }
 
   JSFunction* make(ExecState* exec, ScopeChainNode* scopeChain) {
@@ -573,6 +579,7 @@ class FunctionExecutable : public ScriptExecutable {
                       const Identifier& name,
                       int firstLine,
                       int lastLine) {
+    Base::finishCreation(globalData);
     m_firstLine = firstLine;
     m_lastLine = lastLine;
     m_nameValue.set(globalData, this, jsString(&globalData, name.ustring()));
