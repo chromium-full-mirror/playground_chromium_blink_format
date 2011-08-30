@@ -181,7 +181,8 @@ static HashSet<String>* protocolWhitelist;
 static void initProtocolHandlerWhitelist() {
   protocolWhitelist = new HashSet<String>;
   static const char* protocols[] = {
-      "mailto", "mms", "nntp", "rtsp", "webcal",
+      "irc", "mailto", "mms", "news", "nntp",
+      "sms", "smsto",  "tel", "urn",  "webcal",
   };
   for (size_t i = 0; i < WTF_ARRAY_LENGTH(protocols); ++i)
     protocolWhitelist->add(protocols[i]);
