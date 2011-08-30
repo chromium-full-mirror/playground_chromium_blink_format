@@ -124,6 +124,9 @@ bool AudioNode::connect(AudioNode* destination,
     return true;
   }
 
+  if (context() != destination->context())
+    return false;
+
   AudioNodeInput* input = destination->input(inputIndex);
   input->connect(output);
 
