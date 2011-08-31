@@ -68,8 +68,6 @@
 #include <windows.h>
 #elif OS(DARWIN)
 #include <libkern/OSAtomic.h>
-#elif OS(ANDROID)
-#include <cutils/atomic.h>
 #elif OS(QNX)
 #include <atomic.h>
 #elif COMPILER(GCC) && !OS(SYMBIAN)
@@ -125,15 +123,6 @@ inline int atomicDecrement(int volatile* addend) {
   return static_cast<int>(atomic_sub_value(
              reinterpret_cast<unsigned volatile*>(addend), 1)) -
          1;
-}
-
-#elif OS(ANDROID)
-
-inline int atomicIncrement(int volatile* addend) {
-  return android_atomic_inc(addend);
-}
-inline int atomicDecrement(int volatile* addend) {
-  return android_atomic_dec(addend);
 }
 
 #elif COMPILER(GCC) && !CPU(SPARC64) && \
