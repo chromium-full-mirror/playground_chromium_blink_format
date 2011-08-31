@@ -224,8 +224,12 @@ class RenderLayer : public ScrollableArea {
 
   void panScrollFromPoint(const LayoutPoint&);
 
+  enum ScrollOffsetClamping { ScrollOffsetUnclamped, ScrollOffsetClamped };
+
   // Scrolling methods for layers that can scroll their overflow.
-  void scrollByRecursively(LayoutUnit xDelta, LayoutUnit yDelta);
+  void scrollByRecursively(LayoutUnit xDelta,
+                           LayoutUnit yDelta,
+                           ScrollOffsetClamping = ScrollOffsetUnclamped);
 
   LayoutSize scrolledContentOffset() const {
     return scrollOffset() + m_scrollOverflow;
@@ -241,7 +245,6 @@ class RenderLayer : public ScrollableArea {
     return LayoutSize(scrollXOffset(), scrollYOffset());
   }
 
-  enum ScrollOffsetClamping { ScrollOffsetUnclamped, ScrollOffsetClamped };
   void scrollToOffset(LayoutUnit,
                       LayoutUnit,
                       ScrollOffsetClamping = ScrollOffsetUnclamped);
