@@ -116,7 +116,10 @@ ImageBuffer::ImageBuffer(const IntSize& size,
   success = true;
 }
 
-ImageBuffer::~ImageBuffer() {}
+ImageBuffer::~ImageBuffer() {
+  // This is so that the SkGpuDevice destructor has the correct context.
+  m_context->platformContext()->makeGrContextCurrent();
+}
 
 GraphicsContext* ImageBuffer::context() const {
   return m_context.get();
