@@ -1496,6 +1496,7 @@ static const BatchedAttribute TestObjAttrs[] = {
      static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
 };
+
 static const BatchedCallback TestObjCallbacks[] = {
     {"voidMethod", TestObjInternal::voidMethodCallback},
     {"intMethod", TestObjInternal::intMethodCallback},
@@ -1536,6 +1537,7 @@ static const BatchedCallback TestObjCallbacks[] = {
      TestObjInternal::methodWithCallbackAndOptionalArgCallback},
     {"overloadedMethod", TestObjInternal::overloadedMethodCallback},
 };
+
 static const BatchedConstant TestObjConsts[] = {
     {"CONST_VALUE_0", static_cast<signed int>(0)},
     {"CONST_VALUE_1", static_cast<signed int>(1)},
@@ -1572,6 +1574,23 @@ COMPILE_ASSERT(0X20 == TestObj::CONST_VALUE_13,
                TestObjEnumCONST_VALUE_13IsWrongUseDontCheckEnums);
 COMPILE_ASSERT(0x1abc == TestObj::CONST_VALUE_14,
                TestObjEnumCONST_VALUE_14IsWrongUseDontCheckEnums);
+
+v8::Handle<v8::Value> V8TestObj::constructorCallback(
+    const v8::Arguments& args) {
+  INC_STATS("DOM.TestObj.Constructor");
+
+  if (!args.IsConstructCall())
+    return throwError("DOM object constructor cannot be called as a function.",
+                      V8Proxy::TypeError);
+
+  RefPtr<TestObj> obj = TestObj::create();
+
+  V8DOMWrapper::setDOMWrapper(args.Holder(), &info, obj.get());
+  obj->ref();
+  V8DOMWrapper::setJSWrapperForDOMObject(
+      obj.get(), v8::Persistent<v8::Object>::New(args.Holder()));
+  return args.Holder();
+}
 
 static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
     v8::Persistent<v8::FunctionTemplate> desc) {
