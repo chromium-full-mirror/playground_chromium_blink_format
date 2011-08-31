@@ -127,8 +127,13 @@ GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
     GraphicsContext3D::Attributes attrs,
     HostWindow* hostWindow,
     GraphicsContext3D::RenderStyle renderStyle) {
+  Chrome* chrome = static_cast<Chrome*>(hostWindow);
+  WebKit::WebViewImpl* webViewImpl =
+      chrome ? static_cast<WebKit::WebViewImpl*>(chrome->client()->webView())
+             : 0;
+
   OwnPtr<GraphicsContext3DPrivate> priv =
-      GraphicsContext3DPrivate::create(0, webContext);
+      GraphicsContext3DPrivate::create(webViewImpl, webContext);
   if (!priv)
     return 0;
 
