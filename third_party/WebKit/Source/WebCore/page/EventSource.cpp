@@ -66,7 +66,6 @@ inline EventSource::EventSource(const KURL& url,
       m_decoder(TextResourceDecoder::create("text/plain", "UTF-8")),
       m_reconnectTimer(this, &EventSource::reconnectTimerFired),
       m_discardTrailingNewline(false),
-      m_failSilently(false),
       m_requestInFlight(false),
       m_reconnectDelay(defaultReconnectDelay),
       m_origin(context->securityOrigin()->toString()) {}
@@ -99,9 +98,15 @@ PassRefPtr<EventSource> EventSource::create(const String& url,
   return source.release();
 }
 
-EventSource::~EventSource() {}
+EventSource::~EventSource() {
+  ASSERT(m_state == CLOSED);
+  ASSERT(!m_requestInFlight);
+}
 
 void EventSource::connect() {
+  ASSERT(m_state == CONNECTING);
+  ASSERT(!m_requestInFlight);
+
   ResourceRequest request(m_url);
   request.setHTTPMethod("GET");
   request.setHTTPHeaderField("Accept", "text/event-stream");
@@ -122,14 +127,11 @@ void EventSource::connect() {
     m_requestInFlight = true;
 }
 
-void EventSource::endRequest() {
+void EventSource::networkRequestEnded() {
   if (!m_requestInFlight)
     return;
 
   m_requestInFlight = false;
-
-  if (!m_failSilently)
-    dispatchEvent(Event::create(eventNames().errorEvent, false, false));
 
   if (m_state != CLOSED)
     scheduleReconnect();
@@ -140,6 +142,7 @@ void EventSource::endRequest() {
 void EventSource::scheduleReconnect() {
   m_state = CONNECTING;
   m_reconnectTimer.startOneShot(m_reconnectDelay / 1000);
+  dispatchEvent(Event::create(eventNames().errorEvent, false, false));
 }
 
 void EventSource::reconnectTimerFired(Timer<EventSource>*) {
@@ -155,19 +158,22 @@ EventSource::State EventSource::readyState() const {
 }
 
 void EventSource::close() {
-  if (m_state == CLOSED)
+  if (m_state == CLOSED) {
+    ASSERT(!m_requestInFlight);
     return;
+  }
 
+  // Stop trying to reconnect if EventSource was explicitly closed or if
+  // ActiveDOMObject::stop() was called.
   if (m_reconnectTimer.isActive()) {
     m_reconnectTimer.stop();
     unsetPendingActivity(this);
   }
 
-  m_state = CLOSED;
-  m_failSilently = true;
-
   if (m_requestInFlight)
     m_loader->cancel();
+
+  m_state = CLOSED;
 }
 
 ScriptExecutionContext* EventSource::scriptExecutionContext() const {
@@ -176,14 +182,15 @@ ScriptExecutionContext* EventSource::scriptExecutionContext() const {
 
 void EventSource::didReceiveResponse(unsigned long,
                                      const ResourceResponse& response) {
+  ASSERT(m_state == CONNECTING);
+  ASSERT(m_requestInFlight);
+
   int statusCode = response.httpStatusCode();
   bool mimeTypeIsValid = response.mimeType() == "text/event-stream";
   bool responseIsValid = statusCode == 200 && mimeTypeIsValid;
   if (responseIsValid) {
     const String& charset = response.textEncodingName();
     // If we have a charset, the only allowed value is UTF-8 (case-insensitive).
-    // This should match
-    // the updated EventSource standard.
     responseIsValid = charset.isEmpty() || equalIgnoringCase(charset, "UTF-8");
     if (!responseIsValid) {
       String message = "EventSource's response has a charset (\"";
@@ -213,36 +220,47 @@ void EventSource::didReceiveResponse(unsigned long,
     m_state = OPEN;
     dispatchEvent(Event::create(eventNames().openEvent, false, false));
   } else {
-    if (statusCode <= 200 || statusCode > 299)
-      m_state = CLOSED;
     m_loader->cancel();
+    dispatchEvent(Event::create(eventNames().errorEvent, false, false));
   }
 }
 
 void EventSource::didReceiveData(const char* data, int length) {
+  ASSERT(m_state == OPEN);
+  ASSERT(m_requestInFlight);
+
   append(m_receiveBuf, m_decoder->decode(data, length));
   parseEventStream();
 }
 
 void EventSource::didFinishLoading(unsigned long, double) {
+  ASSERT(m_state == OPEN);
+  ASSERT(m_requestInFlight);
+
   if (m_receiveBuf.size() > 0 || m_data.size() > 0) {
     append(m_receiveBuf, "\n\n");
     parseEventStream();
   }
-  m_state = CONNECTING;
-  endRequest();
+  networkRequestEnded();
 }
 
 void EventSource::didFail(const ResourceError& error) {
-  int canceled = error.isCancellation();
-  if (((m_state == CONNECTING) && !canceled) || ((m_state == OPEN) && canceled))
+  ASSERT(m_state != CLOSED);
+  ASSERT(m_requestInFlight);
+
+  if (error.isCancellation())
     m_state = CLOSED;
-  endRequest();
+  networkRequestEnded();
 }
 
 void EventSource::didFailRedirectCheck() {
-  m_state = CLOSED;
+  ASSERT(m_state == CONNECTING);
+  ASSERT(m_requestInFlight);
+
   m_loader->cancel();
+
+  ASSERT(m_state == CLOSED);
+  dispatchEvent(Event::create(eventNames().errorEvent, false, false));
 }
 
 void EventSource::parseEventStream() {
