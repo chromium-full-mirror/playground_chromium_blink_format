@@ -34,7 +34,7 @@
 #include "SecurityOrigin.h"
 #include "StorageAreaProxy.h"
 #include "WebKit.h"
-#include "WebKitClient.h"
+#include "WebKitPlatformSupport.h"
 #include "WebStorageNamespace.h"
 #include "WebString.h"
 #include "WebViewClient.h"
@@ -46,7 +46,7 @@ PassRefPtr<StorageNamespace> StorageNamespace::localStorageNamespace(
     const String& path,
     unsigned quota) {
   return adoptRef(new StorageNamespaceProxy(
-      WebKit::webKitClient()->createLocalStorageNamespace(path, quota),
+      WebKit::webKitPlatformSupport()->createLocalStorageNamespace(path, quota),
       LocalStorage));
 }
 

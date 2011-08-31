@@ -30,7 +30,7 @@
 #include "WebFrameClient.h"
 #include "WebFrameImpl.h"
 #include "WebKit.h"
-#include "WebKitClient.h"
+#include "WebKitPlatformSupport.h"
 #include "WebMediaElement.h"
 #include "WebMediaPlayer.h"
 #include "WebMimeRegistry.h"
@@ -575,7 +575,8 @@ MediaPlayer::SupportsType WebMediaPlayerClientImpl::supportsType(
     const String& type,
     const String& codecs) {
   WebMimeRegistry::SupportsType supportsType =
-      webKitClient()->mimeRegistry()->supportsMediaMIMEType(type, codecs);
+      webKitPlatformSupport()->mimeRegistry()->supportsMediaMIMEType(type,
+                                                                     codecs);
 
   switch (supportsType) {
     default:

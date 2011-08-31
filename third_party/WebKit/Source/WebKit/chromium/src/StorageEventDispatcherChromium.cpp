@@ -37,7 +37,7 @@
 #include "StorageArea.h"
 
 #include "WebKit.h"
-#include "WebKitClient.h"
+#include "WebKitPlatformSupport.h"
 #include "WebString.h"
 #include "WebURL.h"
 
@@ -50,7 +50,7 @@ void StorageEventDispatcher::dispatch(const String& key,
                                       SecurityOrigin* origin,
                                       Frame* sourceFrame) {
   ASSERT(!sourceFrame);  // Sad, but true.
-  WebKit::webKitClient()->dispatchStorageEvent(
+  WebKit::webKitPlatformSupport()->dispatchStorageEvent(
       key, oldValue, newValue, origin->toString(), WebKit::WebURL(),
       storageType == LocalStorage);
 }
