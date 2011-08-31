@@ -165,8 +165,8 @@ HTMLMediaElement::HTMLMediaElement(const QualifiedName& tagName,
       m_proxyWidget(0)
 #endif
       ,
-      m_restrictions(RequireUserGestureForFullScreenRestriction |
-                     RequirePageConsentToLoadMedia),
+      m_restrictions(RequireUserGestureForFullscreenRestriction |
+                     RequirePageConsentToLoadMediaRestriction),
       m_preload(MediaPlayer::Auto),
       m_displayMode(Unknown),
       m_processingMediaPlayerCallback(0)
@@ -214,7 +214,7 @@ HTMLMediaElement::HTMLMediaElement(const QualifiedName& tagName,
 
   if (document->settings() &&
       document->settings()->mediaPlaybackRequiresUserGesture())
-    m_restrictions |= RequireUserGestureForRateChangeRestriction;
+    addBehaviorRestriction(RequireUserGestureForRateChangeRestriction);
 
 #if ENABLE(MEDIA_SOURCE)
   m_mediaSourceURL.setProtocol(mediaSourceURLProtocol);
@@ -538,7 +538,7 @@ String HTMLMediaElement::canPlayType(const String& mimeType) const {
 void HTMLMediaElement::load(ExceptionCode& ec) {
   LOG(Media, "HTMLMediaElement::load()");
 
-  if (m_restrictions & RequireUserGestureForLoadRestriction &&
+  if (userGestureRequiredForLoad() &&
       !ScriptController::processingUserGesture())
     ec = INVALID_STATE_ERR;
   else {
@@ -641,7 +641,7 @@ void HTMLMediaElement::prepareForLoad() {
 void HTMLMediaElement::loadInternal() {
   // If we can't start a load right away, start it later.
   Page* page = document()->page();
-  if (requirePageConsentToLoadMedia() && page && !page->canStartMedia()) {
+  if (pageConsentRequiredForLoad() && page && !page->canStartMedia()) {
     if (m_isWaitingUntilMediaCanStart)
       return;
     document()->addMediaCanStartListener(this);
@@ -654,7 +654,7 @@ void HTMLMediaElement::loadInternal() {
   // playlist that starts in a foreground tab to continue automatically if the
   // tab is subsequently
   // put in the the background.
-  removeBehaviorRestriction(RequirePageConsentToLoadMedia);
+  removeBehaviorRestriction(RequirePageConsentToLoadMediaRestriction);
 
   selectMediaResource();
 #if ENABLE(VIDEO_TRACK)
@@ -1649,7 +1649,7 @@ void HTMLMediaElement::setPreload(const String& preload) {
 void HTMLMediaElement::play() {
   LOG(Media, "HTMLMediaElement::play()");
 
-  if (m_restrictions & RequireUserGestureForRateChangeRestriction &&
+  if (userGestureRequiredForRateChange() &&
       !ScriptController::processingUserGesture())
     return;
 
@@ -1698,7 +1698,7 @@ void HTMLMediaElement::playInternal() {
 void HTMLMediaElement::pause() {
   LOG(Media, "HTMLMediaElement::pause()");
 
-  if (m_restrictions & RequireUserGestureForRateChangeRestriction &&
+  if (userGestureRequiredForRateChange() &&
       !ScriptController::processingUserGesture())
     return;
 
