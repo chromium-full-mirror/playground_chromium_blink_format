@@ -33,6 +33,7 @@
 
 #if ENABLE(WEB_SOCKETS)
 
+#include "FileReaderLoaderClient.h"
 #include "SocketStreamHandleClient.h"
 #include "ThreadableWebSocketChannel.h"
 #include "Timer.h"
@@ -44,6 +45,8 @@
 
 namespace WebCore {
 
+class Blob;
+class FileReaderLoader;
 class ScriptExecutionContext;
 class SocketStreamHandle;
 class SocketStreamError;
@@ -51,7 +54,12 @@ class WebSocketChannelClient;
 
 class WebSocketChannel : public RefCounted<WebSocketChannel>,
                          public SocketStreamHandleClient,
-                         public ThreadableWebSocketChannel {
+                         public ThreadableWebSocketChannel
+#if ENABLE(BLOB)
+                         ,
+                         public FileReaderLoaderClient
+#endif
+{
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
@@ -97,6 +105,14 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
     CloseEventCodeAbnormalClosure = 1006,
     CloseEventCodeInvalidUTF8 = 1007
   };
+
+#if ENABLE(BLOB)
+  // FileReaderLoaderClient functions.
+  virtual void didStartLoading();
+  virtual void didReceiveData();
+  virtual void didFinishLoading();
+  virtual void didFail(int errorCode);
+#endif
 
   using RefCounted<WebSocketChannel>::ref;
   using RefCounted<WebSocketChannel>::deref;
@@ -174,8 +190,8 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   // sent directly.
   enum QueuedFrameType {
     QueuedFrameTypeString,
-    QueuedFrameTypeVector
-    // FIXME: Add QueuedFrameTypeBlob.
+    QueuedFrameTypeVector,
+    QueuedFrameTypeBlob
   };
   struct QueuedFrame {
     OpCode opCode;
@@ -184,11 +200,11 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
     // frameType.
     String stringData;
     Vector<char> vectorData;
-    // FIXME: Add blobData.
+    RefPtr<Blob> blobData;
   };
   void enqueueTextFrame(const String&);
   void enqueueRawFrame(OpCode, const char* data, size_t dataLength);
-  // FIXME: Add enqueueBlobFrame().
+  void enqueueBlobFrame(OpCode, const Blob&);
 
   void processOutgoingFrameQueue();
   void abortOutgoingFrameQueue();
@@ -213,6 +229,15 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   // instead of call sendFrame() directly.
   bool sendFrame(OpCode, const char* data, size_t dataLength);
   bool sendFrameHixie76(const char* data, size_t dataLength);
+
+#if ENABLE(BLOB)
+  enum BlobLoaderStatus {
+    BlobLoaderNotStarted,
+    BlobLoaderStarted,
+    BlobLoaderFinished,
+    BlobLoaderFailed
+  };
+#endif
 
   ScriptExecutionContext* m_context;
   WebSocketChannelClient* m_client;
@@ -244,6 +269,12 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
 
   Deque<OwnPtr<QueuedFrame>> m_outgoingFrameQueue;
   OutgoingFrameQueueStatus m_outgoingFrameQueueStatus;
+
+#if ENABLE(BLOB)
+  // FIXME: Load two or more Blobs simultaneously for better performance.
+  OwnPtr<FileReaderLoader> m_blobLoader;
+  BlobLoaderStatus m_blobLoaderStatus;
+#endif
 };
 
 }  // namespace WebCore
