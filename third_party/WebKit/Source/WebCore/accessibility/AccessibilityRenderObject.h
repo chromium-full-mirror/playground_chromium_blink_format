@@ -1,4 +1,3 @@
-
 /*
  * Copyright (C) 2008 Apple Inc. All rights reserved.
  *
@@ -284,6 +283,8 @@ class AccessibilityRenderObject : public AccessibilityObject {
   bool hasTextAlternative() const;
   String positionalDescriptionForMSAA() const;
   PlainTextRange ariaSelectedTextRange() const;
+  Element* rootEditableElementForPosition(const Position&) const;
+  bool nodeIsTextControl(const Node*) const;
 
   Element* menuElementForMenuButton() const;
   Element* menuItemElementForMenu() const;
