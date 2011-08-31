@@ -235,13 +235,13 @@ double WKPageGetTextZoomFactor(WKPageRef pageRef) {
   return toImpl(pageRef)->textZoomFactor();
 }
 
-double WKPageGetOverrideBackingScaleFactor(WKPageRef pageRef) {
-  return toImpl(pageRef)->overrideBackingScaleFactor();
+double WKPageGetBackingScaleFactor(WKPageRef pageRef) {
+  return toImpl(pageRef)->deviceScaleFactor();
 }
 
-void WKPageSetOverrideBackingScaleFactor(WKPageRef pageRef,
-                                         double overrideScaleFactor) {
-  toImpl(pageRef)->setOverrideBackingScaleFactor(overrideScaleFactor);
+void WKPageSetCustomBackingScaleFactor(WKPageRef pageRef,
+                                       double customScaleFactor) {
+  toImpl(pageRef)->setCustomDeviceScaleFactor(customScaleFactor);
 }
 
 bool WKPageSupportsTextZoom(WKPageRef pageRef) {
