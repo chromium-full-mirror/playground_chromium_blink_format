@@ -28,15 +28,25 @@
 
 #include "Event.h"
 #include "ScriptValue.h"
-#include <wtf/text/AtomicString.h>
 
 namespace WebCore {
+
+struct CustomEventInit : public EventInit {
+  CustomEventInit();
+
+  ScriptValue detail;
+};
 
 class CustomEvent : public Event {
  public:
   virtual ~CustomEvent();
 
   static PassRefPtr<CustomEvent> create() { return adoptRef(new CustomEvent); }
+
+  static PassRefPtr<CustomEvent> create(const AtomicString& type,
+                                        const CustomEventInit& initializer) {
+    return adoptRef(new CustomEvent(type, initializer));
+  }
 
   void initCustomEvent(const AtomicString& type,
                        bool canBubble,
@@ -49,6 +59,7 @@ class CustomEvent : public Event {
 
  private:
   CustomEvent();
+  CustomEvent(const AtomicString& type, const CustomEventInit& initializer);
 
   ScriptValue m_detail;
 };
