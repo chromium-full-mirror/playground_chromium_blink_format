@@ -1579,7 +1579,7 @@ class ByteCompiler {
   void atomPatternCharacter(UChar ch,
                             int inputPosition,
                             unsigned frameLocation,
-                            unsigned quantityCount,
+                            Checked<unsigned> quantityCount,
                             QuantifierType quantityType) {
     if (m_pattern.m_ignoreCase) {
       UChar lo = Unicode::toLower(ch);
@@ -1600,13 +1600,13 @@ class ByteCompiler {
                           bool invert,
                           int inputPosition,
                           unsigned frameLocation,
-                          unsigned quantityCount,
+                          Checked<unsigned> quantityCount,
                           QuantifierType quantityType) {
     m_bodyDisjunction->terms.append(
         ByteTerm(characterClass, invert, inputPosition));
 
     m_bodyDisjunction->terms[m_bodyDisjunction->terms.size() - 1]
-        .atom.quantityCount = quantityCount;
+        .atom.quantityCount = quantityCount.unsafeGet();
     m_bodyDisjunction->terms[m_bodyDisjunction->terms.size() - 1]
         .atom.quantityType = quantityType;
     m_bodyDisjunction->terms[m_bodyDisjunction->terms.size() - 1]
@@ -1616,7 +1616,7 @@ class ByteCompiler {
   void atomBackReference(unsigned subpatternId,
                          int inputPosition,
                          unsigned frameLocation,
-                         unsigned quantityCount,
+                         Checked<unsigned> quantityCount,
                          QuantifierType quantityType) {
     ASSERT(subpatternId);
 
@@ -1624,7 +1624,7 @@ class ByteCompiler {
         ByteTerm::BackReference(subpatternId, inputPosition));
 
     m_bodyDisjunction->terms[m_bodyDisjunction->terms.size() - 1]
-        .atom.quantityCount = quantityCount;
+        .atom.quantityCount = quantityCount.unsafeGet();
     m_bodyDisjunction->terms[m_bodyDisjunction->terms.size() - 1]
         .atom.quantityType = quantityType;
     m_bodyDisjunction->terms[m_bodyDisjunction->terms.size() - 1]
@@ -1722,7 +1722,7 @@ class ByteCompiler {
 
   void atomParentheticalAssertionEnd(int inputPosition,
                                      unsigned frameLocation,
-                                     unsigned quantityCount,
+                                     Checked<unsigned> quantityCount,
                                      QuantifierType quantityType) {
     unsigned beginTerm = popParenthesesStack();
     closeAlternative(beginTerm + 1);
@@ -1744,9 +1744,11 @@ class ByteCompiler {
         endTerm - beginTerm;
     m_bodyDisjunction->terms[endTerm].frameLocation = frameLocation;
 
-    m_bodyDisjunction->terms[beginTerm].atom.quantityCount = quantityCount;
+    m_bodyDisjunction->terms[beginTerm].atom.quantityCount =
+        quantityCount.unsafeGet();
     m_bodyDisjunction->terms[beginTerm].atom.quantityType = quantityType;
-    m_bodyDisjunction->terms[endTerm].atom.quantityCount = quantityCount;
+    m_bodyDisjunction->terms[endTerm].atom.quantityCount =
+        quantityCount.unsafeGet();
     m_bodyDisjunction->terms[endTerm].atom.quantityType = quantityType;
   }
 
@@ -1834,7 +1836,7 @@ class ByteCompiler {
   void atomParenthesesSubpatternEnd(unsigned lastSubpatternId,
                                     int inputPosition,
                                     unsigned frameLocation,
-                                    unsigned quantityCount,
+                                    Checked<unsigned> quantityCount,
                                     QuantifierType quantityType,
                                     unsigned callFrameSize = 0) {
     unsigned beginTerm = popParenthesesStack();
@@ -1867,14 +1869,15 @@ class ByteCompiler {
         ByteTerm(ByteTerm::TypeParenthesesSubpattern, subpatternId,
                  parenthesesDisjunction, capture, inputPosition));
 
-    m_bodyDisjunction->terms[beginTerm].atom.quantityCount = quantityCount;
+    m_bodyDisjunction->terms[beginTerm].atom.quantityCount =
+        quantityCount.unsafeGet();
     m_bodyDisjunction->terms[beginTerm].atom.quantityType = quantityType;
     m_bodyDisjunction->terms[beginTerm].frameLocation = frameLocation;
   }
 
   void atomParenthesesOnceEnd(int inputPosition,
                               unsigned frameLocation,
-                              unsigned quantityCount,
+                              Checked<unsigned> quantityCount,
                               QuantifierType quantityType) {
     unsigned beginTerm = popParenthesesStack();
     closeAlternative(beginTerm + 1);
@@ -1896,15 +1899,17 @@ class ByteCompiler {
         endTerm - beginTerm;
     m_bodyDisjunction->terms[endTerm].frameLocation = frameLocation;
 
-    m_bodyDisjunction->terms[beginTerm].atom.quantityCount = quantityCount;
+    m_bodyDisjunction->terms[beginTerm].atom.quantityCount =
+        quantityCount.unsafeGet();
     m_bodyDisjunction->terms[beginTerm].atom.quantityType = quantityType;
-    m_bodyDisjunction->terms[endTerm].atom.quantityCount = quantityCount;
+    m_bodyDisjunction->terms[endTerm].atom.quantityCount =
+        quantityCount.unsafeGet();
     m_bodyDisjunction->terms[endTerm].atom.quantityType = quantityType;
   }
 
   void atomParenthesesTerminalEnd(int inputPosition,
                                   unsigned frameLocation,
-                                  unsigned quantityCount,
+                                  Checked<unsigned> quantityCount,
                                   QuantifierType quantityType) {
     unsigned beginTerm = popParenthesesStack();
     closeAlternative(beginTerm + 1);
@@ -1926,9 +1931,11 @@ class ByteCompiler {
         endTerm - beginTerm;
     m_bodyDisjunction->terms[endTerm].frameLocation = frameLocation;
 
-    m_bodyDisjunction->terms[beginTerm].atom.quantityCount = quantityCount;
+    m_bodyDisjunction->terms[beginTerm].atom.quantityCount =
+        quantityCount.unsafeGet();
     m_bodyDisjunction->terms[beginTerm].atom.quantityType = quantityType;
-    m_bodyDisjunction->terms[endTerm].atom.quantityCount = quantityCount;
+    m_bodyDisjunction->terms[endTerm].atom.quantityCount =
+        quantityCount.unsafeGet();
     m_bodyDisjunction->terms[endTerm].atom.quantityType = quantityType;
   }
 

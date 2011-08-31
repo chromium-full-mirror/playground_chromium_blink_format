@@ -530,7 +530,7 @@ class YarrPatternConstructor {
                                    unsigned currentCallFrameSize,
                                    unsigned initialInputPosition) {
     alternative->m_hasFixedSize = true;
-    unsigned currentInputPosition = initialInputPosition;
+    Checked<unsigned> currentInputPosition = initialInputPosition;
 
     for (unsigned i = 0; i < alternative->m_terms.size(); ++i) {
       PatternTerm& term = alternative->m_terms[i];
@@ -539,11 +539,11 @@ class YarrPatternConstructor {
         case PatternTerm::TypeAssertionBOL:
         case PatternTerm::TypeAssertionEOL:
         case PatternTerm::TypeAssertionWordBoundary:
-          term.inputPosition = currentInputPosition;
+          term.inputPosition = currentInputPosition.unsafeGet();
           break;
 
         case PatternTerm::TypeBackReference:
-          term.inputPosition = currentInputPosition;
+          term.inputPosition = currentInputPosition.unsafeGet();
           term.frameLocation = currentCallFrameSize;
           currentCallFrameSize += YarrStackSpaceForBackTrackInfoBackReference;
           alternative->m_hasFixedSize = false;
@@ -553,7 +553,7 @@ class YarrPatternConstructor {
           break;
 
         case PatternTerm::TypePatternCharacter:
-          term.inputPosition = currentInputPosition;
+          term.inputPosition = currentInputPosition.unsafeGet();
           if (term.quantityType != QuantifierFixedCount) {
             term.frameLocation = currentCallFrameSize;
             currentCallFrameSize +=
@@ -564,7 +564,7 @@ class YarrPatternConstructor {
           break;
 
         case PatternTerm::TypeCharacterClass:
-          term.inputPosition = currentInputPosition;
+          term.inputPosition = currentInputPosition.unsafeGet();
           if (term.quantityType != QuantifierFixedCount) {
             term.frameLocation = currentCallFrameSize;
             currentCallFrameSize +=
@@ -584,23 +584,23 @@ class YarrPatternConstructor {
                   YarrStackSpaceForBackTrackInfoParenthesesOnce;
             currentCallFrameSize = setupDisjunctionOffsets(
                 term.parentheses.disjunction, currentCallFrameSize,
-                currentInputPosition);
+                currentInputPosition.unsafeGet());
             // If quantity is fixed, then pre-check its minimum size.
             if (term.quantityType == QuantifierFixedCount)
               currentInputPosition +=
                   term.parentheses.disjunction->m_minimumSize;
-            term.inputPosition = currentInputPosition;
+            term.inputPosition = currentInputPosition.unsafeGet();
           } else if (term.parentheses.isTerminal) {
             currentCallFrameSize +=
                 YarrStackSpaceForBackTrackInfoParenthesesTerminal;
             currentCallFrameSize = setupDisjunctionOffsets(
                 term.parentheses.disjunction, currentCallFrameSize,
-                currentInputPosition);
-            term.inputPosition = currentInputPosition;
+                currentInputPosition.unsafeGet());
+            term.inputPosition = currentInputPosition.unsafeGet();
           } else {
-            term.inputPosition = currentInputPosition;
+            term.inputPosition = currentInputPosition.unsafeGet();
             setupDisjunctionOffsets(term.parentheses.disjunction, 0,
-                                    currentInputPosition);
+                                    currentInputPosition.unsafeGet());
             currentCallFrameSize += YarrStackSpaceForBackTrackInfoParentheses;
           }
           // Fixed count of 1 could be accepted, if they have a fixed size *AND*
@@ -609,13 +609,13 @@ class YarrPatternConstructor {
           break;
 
         case PatternTerm::TypeParentheticalAssertion:
-          term.inputPosition = currentInputPosition;
+          term.inputPosition = currentInputPosition.unsafeGet();
           term.frameLocation = currentCallFrameSize;
           currentCallFrameSize = setupDisjunctionOffsets(
               term.parentheses.disjunction,
               currentCallFrameSize +
                   YarrStackSpaceForBackTrackInfoParentheticalAssertion,
-              currentInputPosition);
+              currentInputPosition.unsafeGet());
           break;
 
         case PatternTerm::TypeDotStarEnclosure:
@@ -625,7 +625,8 @@ class YarrPatternConstructor {
       }
     }
 
-    alternative->m_minimumSize = currentInputPosition - initialInputPosition;
+    alternative->m_minimumSize =
+        (currentInputPosition - initialInputPosition).unsafeGet();
     return currentCallFrameSize;
   }
 

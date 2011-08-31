@@ -111,7 +111,7 @@ struct ByteTerm {
   ByteTerm(UChar ch,
            int inputPos,
            unsigned frameLocation,
-           unsigned quantityCount,
+           Checked<unsigned> quantityCount,
            QuantifierType quantityType)
       : frameLocation(frameLocation), m_capture(false), m_invert(false) {
     switch (quantityType) {
@@ -129,7 +129,7 @@ struct ByteTerm {
 
     atom.patternCharacter = ch;
     atom.quantityType = quantityType;
-    atom.quantityCount = quantityCount;
+    atom.quantityCount = quantityCount.unsafeGet();
     inputPosition = inputPos;
   }
 
@@ -137,7 +137,7 @@ struct ByteTerm {
            UChar hi,
            int inputPos,
            unsigned frameLocation,
-           unsigned quantityCount,
+           Checked<unsigned> quantityCount,
            QuantifierType quantityType)
       : frameLocation(frameLocation), m_capture(false), m_invert(false) {
     switch (quantityType) {
@@ -156,7 +156,7 @@ struct ByteTerm {
     atom.casedCharacter.lo = lo;
     atom.casedCharacter.hi = hi;
     atom.quantityType = quantityType;
-    atom.quantityCount = quantityCount;
+    atom.quantityCount = quantityCount.unsafeGet();
     inputPosition = inputPos;
   }
 
@@ -205,15 +205,15 @@ struct ByteTerm {
     return term;
   }
 
-  static ByteTerm CheckInput(unsigned count) {
+  static ByteTerm CheckInput(Checked<unsigned> count) {
     ByteTerm term(TypeCheckInput);
-    term.checkInputCount = count;
+    term.checkInputCount = count.unsafeGet();
     return term;
   }
 
-  static ByteTerm UncheckInput(unsigned count) {
+  static ByteTerm UncheckInput(Checked<unsigned> count) {
     ByteTerm term(TypeUncheckInput);
-    term.checkInputCount = count;
+    term.checkInputCount = count.unsafeGet();
     return term;
   }
 
