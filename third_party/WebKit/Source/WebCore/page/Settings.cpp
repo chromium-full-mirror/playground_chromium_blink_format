@@ -225,7 +225,7 @@ Settings::Settings(Page* page)
       m_allowRunningOfInsecureContent(true)
 #if ENABLE(SMOOTH_SCROLLING)
       ,
-      m_scrollAnimatorEnabled(false)
+      m_scrollAnimatorEnabled(true)
 #endif
 #if ENABLE(WEB_SOCKETS)
       ,
