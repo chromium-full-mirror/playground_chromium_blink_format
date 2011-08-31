@@ -62,6 +62,11 @@ class Internals : public RefCounted<Internals> {
                                       ExceptionCode&);
   void disableMemoryCache(bool disabled);
 
+#if ENABLE(INPUT_COLOR)
+  bool connectColorChooserClient(Element*);
+  void selectColorInColorChooser(const String& colorValue);
+#endif
+
 #if ENABLE(INSPECTOR)
   void setInspectorResourcesDataSizeLimits(Document*,
                                            int maximumResourcesContentSize,
