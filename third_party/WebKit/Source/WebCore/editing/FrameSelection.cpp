@@ -1668,7 +1668,7 @@ bool FrameSelection::setSelectedRange(Range* range,
 bool FrameSelection::isInPasswordField() const {
   HTMLTextFormControlElement* textControl = enclosingTextFormControl(start());
   return textControl && textControl->hasTagName(inputTag) &&
-         static_cast<HTMLInputElement*>(textControl)->isPasswordField();
+         toHTMLInputElement(textControl)->isPasswordField();
 }
 
 void FrameSelection::focusedOrActiveStateChanged() {

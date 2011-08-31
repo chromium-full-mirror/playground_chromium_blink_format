@@ -77,7 +77,7 @@ RenderTextControlSingleLine::RenderTextControlSingleLine(Node* node)
       m_desiredInnerTextHeight(-1),
       m_searchPopup(0) {
   ASSERT(node->isHTMLElement());
-  ASSERT(node->toInputElement());
+  ASSERT(node->hasTagName(inputTag));
 }
 
 RenderTextControlSingleLine::~RenderTextControlSingleLine() {
@@ -816,6 +816,6 @@ PassRefPtr<Scrollbar> RenderTextControlSingleLine::createScrollbar(
 }
 
 HTMLInputElement* RenderTextControlSingleLine::inputElement() const {
-  return node()->toInputElement();
+  return toHTMLInputElement(node());
 }
 }

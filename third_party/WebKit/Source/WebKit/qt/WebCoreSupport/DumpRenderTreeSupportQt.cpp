@@ -56,6 +56,7 @@
 #include "GeolocationPosition.h"
 #include "HistoryItem.h"
 #include "HTMLInputElement.h"
+#include "HTMLNames.h"
 #include "InspectorController.h"
 #include "NodeList.h"
 #include "NotificationPresenterClientQt.h"
@@ -212,13 +213,10 @@ bool DumpRenderTreeSupportQt::hasDocumentElement(QWebFrame* frame) {
 void DumpRenderTreeSupportQt::setAutofilled(const QWebElement& element,
                                             bool isAutofilled) {
   WebCore::Element* webElement = element.m_element;
-  if (!webElement)
-    return;
-  HTMLInputElement* inputElement = webElement->toInputElement();
-  if (!inputElement)
+  if (!webElement || !webElement->hasTagName(HTMLNames::inputTag))
     return;
 
-  inputElement->setAutofilled(isAutofilled);
+  toHTMLInputElement(webElement)->setAutofilled(isAutofilled);
 }
 
 void DumpRenderTreeSupportQt::setJavaScriptProfilingEnabled(QWebFrame* frame,
@@ -238,13 +236,10 @@ void DumpRenderTreeSupportQt::setJavaScriptProfilingEnabled(QWebFrame* frame,
 void DumpRenderTreeSupportQt::setValueForUser(const QWebElement& element,
                                               const QString& value) {
   WebCore::Element* webElement = element.m_element;
-  if (!webElement)
-    return;
-  HTMLInputElement* inputElement = webElement->toInputElement();
-  if (!inputElement)
+  if (!webElement || !webElement->hasTagName(HTMLNames::inputTag))
     return;
 
-  inputElement->setValueForUser(value);
+  toHTMLInputElement(webElement)->setValueForUser(value);
 }
 
 // Pause a given CSS animation or transition on the target node at a specific
@@ -662,7 +657,7 @@ bool DumpRenderTreeSupportQt::elementDoesAutoCompleteForElementWithId(
   if (!coreNode || !coreNode->renderer())
     return false;
 
-  HTMLInputElement* inputElement = static_cast<HTMLInputElement*>(coreNode);
+  HTMLInputElement* inputElement = toHTMLInputElement(coreNode);
 
   return inputElement->isTextField() && !inputElement->isPasswordField() &&
          inputElement->shouldAutocomplete();
