@@ -626,9 +626,11 @@ void AXObjectCache::textMarkerDataForVisiblePosition(
   if (!domNode)
     return;
 
-  if (domNode->isHTMLElement() && domNode->hasTagName(inputTag) &&
-      toHTMLInputElement(domNode)->isPasswordField())
-    return;
+  if (domNode->isHTMLElement()) {
+    HTMLInputElement* inputElement = domNode->toInputElement();
+    if (inputElement && inputElement->isPasswordField())
+      return;
+  }
 
   // locate the renderer, which must exist for a visible dom node
   RenderObject* renderer = domNode->renderer();

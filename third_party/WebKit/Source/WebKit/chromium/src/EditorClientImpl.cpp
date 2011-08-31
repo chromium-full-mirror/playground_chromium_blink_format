@@ -600,7 +600,7 @@ void EditorClientImpl::handleInputMethodKeydown(KeyboardEvent* keyEvent) {
 void EditorClientImpl::textFieldDidBeginEditing(Element* element) {}
 
 void EditorClientImpl::textFieldDidEndEditing(Element* element) {
-  HTMLInputElement* inputElement = WebCore::toHTMLInputElement(element);
+  HTMLInputElement* inputElement = toHTMLInputElement(element);
   if (m_webView->autofillClient() && inputElement)
     m_webView->autofillClient()->textFieldDidEndEditing(
         WebInputElement(inputElement));
@@ -622,7 +622,7 @@ void EditorClientImpl::textDidChangeInTextField(Element* element) {
 
 bool EditorClientImpl::doTextFieldCommandFromEvent(Element* element,
                                                    KeyboardEvent* event) {
-  HTMLInputElement* inputElement = WebCore::toHTMLInputElement(element);
+  HTMLInputElement* inputElement = toHTMLInputElement(element);
   if (m_webView->autofillClient() && inputElement) {
     m_webView->autofillClient()->textFieldDidReceiveKeyDown(
         WebInputElement(inputElement), WebKeyboardEventBuilder(*event));
