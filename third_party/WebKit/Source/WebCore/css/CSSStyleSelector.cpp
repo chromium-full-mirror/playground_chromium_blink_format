@@ -4107,6 +4107,18 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       m_style->setListStyleImage(styleImage(CSSPropertyListStyleImage, value));
       return;
     }
+    case CSSPropertyBorderImageSource: {
+      HANDLE_INHERIT_AND_INITIAL(borderImageSource, BorderImageSource)
+      m_style->setBorderImageSource(
+          styleImage(CSSPropertyBorderImageSource, value));
+      return;
+    }
+    case CSSPropertyWebkitMaskBoxImageSource: {
+      HANDLE_INHERIT_AND_INITIAL(maskBoxImageSource, MaskBoxImageSource)
+      m_style->setMaskBoxImageSource(
+          styleImage(CSSPropertyWebkitMaskBoxImageSource, value));
+      return;
+    }
     case CSSPropertyWordBreak:
       HANDLE_INHERIT_AND_INITIAL_AND_PRIMITIVE(wordBreak, WordBreak)
       return;
@@ -6262,7 +6274,14 @@ void CSSStyleSelector::mapNinePieceImage(CSSPropertyID property,
   CSSBorderImageValue* borderImage = static_cast<CSSBorderImageValue*>(value);
 
   // Set the image (this kicks off the load).
-  image.setImage(styleImage(property, borderImage->imageValue()));
+  CSSPropertyID imageProperty;
+  if (property == CSSPropertyWebkitBorderImage)
+    imageProperty = CSSPropertyBorderImageSource;
+  else if (property == CSSPropertyWebkitMaskBoxImage)
+    imageProperty = CSSPropertyWebkitMaskBoxImageSource;
+  else
+    imageProperty = property;
+  image.setImage(styleImage(imageProperty, borderImage->imageValue()));
 
   // Set up a length box to represent our image slices.
   LengthBox l;
@@ -7178,16 +7197,14 @@ void CSSStyleSelector::loadPendingImages() {
         break;
       }
 
-      case CSSPropertyWebkitBorderImage: {
-        const NinePieceImage& borderImage = m_style->borderImage();
-        if (borderImage.image() && borderImage.image()->isPendingImage()) {
+      case CSSPropertyBorderImageSource: {
+        if (m_style->borderImageSource() &&
+            m_style->borderImageSource()->isPendingImage()) {
           CSSImageValue* imageValue =
-              static_cast<StylePendingImage*>(borderImage.image())
+              static_cast<StylePendingImage*>(m_style->borderImageSource())
                   ->cssImageValue();
-          m_style->setBorderImage(
-              NinePieceImage(imageValue->cachedImage(cachedResourceLoader),
-                             borderImage.slices(), borderImage.horizontalRule(),
-                             borderImage.verticalRule()));
+          m_style->setBorderImageSource(
+              imageValue->cachedImage(cachedResourceLoader));
         }
         break;
       }
@@ -7208,16 +7225,14 @@ void CSSStyleSelector::loadPendingImages() {
         break;
       }
 
-      case CSSPropertyWebkitMaskBoxImage: {
-        const NinePieceImage& maskBoxImage = m_style->maskBoxImage();
-        if (maskBoxImage.image() && maskBoxImage.image()->isPendingImage()) {
+      case CSSPropertyWebkitMaskBoxImageSource: {
+        if (m_style->maskBoxImageSource() &&
+            m_style->maskBoxImageSource()->isPendingImage()) {
           CSSImageValue* imageValue =
-              static_cast<StylePendingImage*>(maskBoxImage.image())
+              static_cast<StylePendingImage*>(m_style->maskBoxImageSource())
                   ->cssImageValue();
-          m_style->setMaskBoxImage(NinePieceImage(
-              imageValue->cachedImage(cachedResourceLoader),
-              maskBoxImage.slices(), maskBoxImage.horizontalRule(),
-              maskBoxImage.verticalRule()));
+          m_style->setMaskBoxImageSource(
+              imageValue->cachedImage(cachedResourceLoader));
         }
         break;
       }

@@ -52,7 +52,7 @@ class NinePieceImage {
 
   bool hasImage() const { return m_image != 0; }
   StyleImage* image() const { return m_image.get(); }
-  void setImage(StyleImage* image) { m_image = image; }
+  void setImage(PassRefPtr<StyleImage> image) { m_image = image; }
 
   const LengthBox& slices() const { return m_slices; }
   void setSlices(const LengthBox& l) { m_slices = l; }
@@ -66,6 +66,8 @@ class NinePieceImage {
     return static_cast<ENinePieceImageRule>(m_verticalRule);
   }
   void setVerticalRule(ENinePieceImageRule rule) { m_verticalRule = rule; }
+
+  friend class RenderStyle;
 
  private:
   RefPtr<StyleImage> m_image;

@@ -69,19 +69,19 @@ static const int computedProperties[] = {
     CSSPropertyBorderBottomColor, CSSPropertyBorderBottomLeftRadius,
     CSSPropertyBorderBottomRightRadius, CSSPropertyBorderBottomStyle,
     CSSPropertyBorderBottomWidth, CSSPropertyBorderCollapse,
-    CSSPropertyBorderLeftColor, CSSPropertyBorderLeftStyle,
-    CSSPropertyBorderLeftWidth, CSSPropertyBorderRightColor,
-    CSSPropertyBorderRightStyle, CSSPropertyBorderRightWidth,
-    CSSPropertyBorderTopColor, CSSPropertyBorderTopLeftRadius,
-    CSSPropertyBorderTopRightRadius, CSSPropertyBorderTopStyle,
-    CSSPropertyBorderTopWidth, CSSPropertyBottom, CSSPropertyBoxShadow,
-    CSSPropertyBoxSizing, CSSPropertyCaptionSide, CSSPropertyClear,
-    CSSPropertyClip, CSSPropertyColor, CSSPropertyCursor, CSSPropertyDirection,
-    CSSPropertyDisplay, CSSPropertyEmptyCells, CSSPropertyFloat,
-    CSSPropertyFontFamily, CSSPropertyFontSize, CSSPropertyFontStyle,
-    CSSPropertyFontVariant, CSSPropertyFontWeight, CSSPropertyHeight,
-    CSSPropertyImageRendering, CSSPropertyLeft, CSSPropertyLetterSpacing,
-    CSSPropertyLineHeight, CSSPropertyListStyleImage,
+    CSSPropertyBorderImageSource, CSSPropertyBorderLeftColor,
+    CSSPropertyBorderLeftStyle, CSSPropertyBorderLeftWidth,
+    CSSPropertyBorderRightColor, CSSPropertyBorderRightStyle,
+    CSSPropertyBorderRightWidth, CSSPropertyBorderTopColor,
+    CSSPropertyBorderTopLeftRadius, CSSPropertyBorderTopRightRadius,
+    CSSPropertyBorderTopStyle, CSSPropertyBorderTopWidth, CSSPropertyBottom,
+    CSSPropertyBoxShadow, CSSPropertyBoxSizing, CSSPropertyCaptionSide,
+    CSSPropertyClear, CSSPropertyClip, CSSPropertyColor, CSSPropertyCursor,
+    CSSPropertyDirection, CSSPropertyDisplay, CSSPropertyEmptyCells,
+    CSSPropertyFloat, CSSPropertyFontFamily, CSSPropertyFontSize,
+    CSSPropertyFontStyle, CSSPropertyFontVariant, CSSPropertyFontWeight,
+    CSSPropertyHeight, CSSPropertyImageRendering, CSSPropertyLeft,
+    CSSPropertyLetterSpacing, CSSPropertyLineHeight, CSSPropertyListStyleImage,
     CSSPropertyListStylePosition, CSSPropertyListStyleType,
     CSSPropertyMarginBottom, CSSPropertyMarginLeft, CSSPropertyMarginRight,
     CSSPropertyMarginTop, CSSPropertyMaxHeight, CSSPropertyMaxWidth,
@@ -137,13 +137,13 @@ static const int computedProperties[] = {
     CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
     CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
     CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskBoxImage,
-    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
-    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
-    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
-    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
-    CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
-    CSSPropertyWebkitRtlOrdering, CSSPropertyWebkitTextCombine,
-    CSSPropertyWebkitTextDecorationsInEffect,
+    CSSPropertyWebkitMaskBoxImageSource, CSSPropertyWebkitMaskClip,
+    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
+    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
+    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
+    CSSPropertyWebkitNbspMode, CSSPropertyWebkitPerspective,
+    CSSPropertyWebkitPerspectiveOrigin, CSSPropertyWebkitRtlOrdering,
+    CSSPropertyWebkitTextCombine, CSSPropertyWebkitTextDecorationsInEffect,
     CSSPropertyWebkitTextEmphasisColor, CSSPropertyWebkitTextEmphasisPosition,
     CSSPropertyWebkitTextEmphasisStyle, CSSPropertyWebkitTextFillColor,
     CSSPropertyWebkitTextOrientation, CSSPropertyWebkitTextSecurity,
@@ -1040,6 +1040,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitBorderVerticalSpacing:
       return zoomAdjustedPixelValue(style->verticalBorderSpacing(), style.get(),
                                     primitiveValueCache);
+    case CSSPropertyBorderImageSource:
+      if (style->borderImageSource())
+        return style->borderImageSource()->cssValue();
+      return primitiveValueCache->createIdentifierValue(CSSValueNone);
     case CSSPropertyBorderTopColor:
       return m_allowVisitedStyle
                  ? primitiveValueCache->createColorValue(
@@ -1760,6 +1764,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return valueForNinePieceImage(style->borderImage(), primitiveValueCache);
     case CSSPropertyWebkitMaskBoxImage:
       return valueForNinePieceImage(style->maskBoxImage(), primitiveValueCache);
+    case CSSPropertyWebkitMaskBoxImageSource:
+      if (style->maskBoxImageSource())
+        return style->maskBoxImageSource()->cssValue();
+      return primitiveValueCache->createIdentifierValue(CSSValueNone);
     case CSSPropertyWebkitFontSizeDelta:
       // Not a real style property -- used by the editing engine -- so has no
       // computed value.

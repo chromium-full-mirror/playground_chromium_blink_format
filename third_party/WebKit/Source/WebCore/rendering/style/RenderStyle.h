@@ -489,6 +489,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   const BorderValue& borderEnd() const;
 
   const NinePieceImage& borderImage() const { return surround->border.image(); }
+  StyleImage* borderImageSource() const {
+    return surround->border.image().image();
+  }
 
   LengthSize borderTopLeftRadius() const { return surround->border.topLeft(); }
   LengthSize borderTopRightRadius() const {
@@ -760,6 +763,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   const NinePieceImage& maskBoxImage() const {
     return rareNonInheritedData->m_maskBoxImage;
+  }
+  StyleImage* maskBoxImageSource() const {
+    return rareNonInheritedData->m_maskBoxImage.image();
   }
 
   EBorderCollapse borderCollapse() const {
@@ -1353,6 +1359,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setBorderImage(const NinePieceImage& b) {
     SET_VAR(surround, border.m_image, b)
   }
+  void setBorderImageSource(PassRefPtr<StyleImage> v) {
+    surround.access()->border.m_image.setImage(v);
+  }
 
   void setBorderTopLeftRadius(LengthSize s) {
     SET_VAR(surround, border.m_topLeft, s)
@@ -1534,6 +1543,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   void setMaskBoxImage(const NinePieceImage& b) {
     SET_VAR(rareNonInheritedData, m_maskBoxImage, b)
+  }
+  void setMaskBoxImageSource(PassRefPtr<StyleImage> v) {
+    rareNonInheritedData.access()->m_maskBoxImage.setImage(v);
   }
   void setMaskXPosition(Length l) {
     SET_VAR(rareNonInheritedData, m_mask.m_xPosition, l)
@@ -2277,6 +2289,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return LineBoxContainBlock | LineBoxContainInline | LineBoxContainReplaced;
   }
   static EImageRendering initialImageRendering() { return ImageRenderingAuto; }
+  static StyleImage* initialBorderImageSource() { return 0; }
+  static StyleImage* initialMaskBoxImageSource() { return 0; }
 
   static const AtomicString& initialFlowThread() { return nullAtom; }
   static const AtomicString& initialRegionThread() { return nullAtom; }
