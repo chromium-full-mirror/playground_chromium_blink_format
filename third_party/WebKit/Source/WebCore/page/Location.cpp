@@ -81,8 +81,8 @@ String Location::host() const {
   // "The hostname property is the concatenation of the host and port
   // properties, separated by a colon."
   const KURL& url = this->url();
-  return url.port() ? url.host() + ":" + String::number(url.port())
-                    : url.host();
+  return url.hasPort() ? url.host() + ":" + String::number(url.port())
+                       : url.host();
 }
 
 String Location::hostname() const {
@@ -97,7 +97,7 @@ String Location::port() const {
     return String();
 
   const KURL& url = this->url();
-  return url.port() ? String::number(url.port()) : "";
+  return url.hasPort() ? String::number(url.port()) : "";
 }
 
 String Location::pathname() const {
@@ -199,7 +199,7 @@ void Location::setPort(const String& portString,
     return;
   KURL url = m_frame->document()->url();
   int port = portString.toInt();
-  if (port < 0 || port > 0xFFFF)
+  if (port < 0 || port > 0xFFFF || portString.isEmpty())
     url.removePort();
   else
     url.setPort(port);
