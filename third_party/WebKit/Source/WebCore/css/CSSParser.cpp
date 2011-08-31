@@ -6125,6 +6125,8 @@ bool CSSParser::parseRadialGradient(RefPtr<CSSValue>& gradient,
   // parseFillPosition advances the args next pointer.
   parseFillPosition(args, centerX, centerY);
   a = args->current();
+  if (!a)
+    return false;
 
   if (centerX || centerY) {
     // Comma
