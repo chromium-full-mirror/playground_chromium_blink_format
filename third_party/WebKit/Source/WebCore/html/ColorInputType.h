@@ -58,7 +58,7 @@ class ColorInputType : public InputType, public ColorChooserClient {
   virtual void detach();
 
   // ColorChooserClient implementation.
-  virtual void colorSelected(const Color&);
+  virtual void didChooseColor(const Color&);
   virtual bool isColorInputType() const;
 
   void cleanupColorChooserIfCurrentClient() const;
