@@ -55,7 +55,7 @@ class TextureManager {
   void releaseToken(TextureToken);
   bool hasTexture(TextureToken);
 
-  bool requestTexture(TextureToken, IntSize, unsigned textureFormat);
+  bool requestTexture(TextureToken, IntSize, GC3Denum textureFormat);
 
   void protectTexture(TextureToken);
   void unprotectTexture(TextureToken);
@@ -82,7 +82,7 @@ class TextureManager {
 
   struct TextureInfo {
     IntSize size;
-    unsigned format;
+    GC3Denum format;
     unsigned textureId;
     bool isProtected;
   };
