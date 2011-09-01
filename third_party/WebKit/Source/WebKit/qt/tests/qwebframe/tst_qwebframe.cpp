@@ -625,15 +625,6 @@ class tst_QWebFrame : public QObject {
     evalJS("delete retvalue; delete typevalue");
     return ret;
   }
-  QObject* firstChildByClassName(QObject* parent, const char* className) {
-    const QObjectList& children = parent->children();
-    foreach (QObject* child, children) {
-      if (!strcmp(child->metaObject()->className(), className)) {
-        return child;
-      }
-    }
-    return 0;
-  }
 
   const QString sTrue;
   const QString sFalse;
@@ -2802,8 +2793,8 @@ void tst_QWebFrame::popupFocus() {
       view.page()->mainFrame()->documentElement().findFirst(
           QLatin1String("select[name=select]"));
   QTest::mouseClick(&view, Qt::LeftButton, 0, webCombo.geometry().center());
-  QObject* webpopup = firstChildByClassName(&view, "QComboBox");
-  QComboBox* combo = qobject_cast<QComboBox*>(webpopup);
+
+  QComboBox* combo = view.findChild<QComboBox*>();
   QVERIFY(combo != 0);
   QTRY_VERIFY(!view.hasFocus() &&
               combo->view()->hasFocus());  // Focus should be on the popup
