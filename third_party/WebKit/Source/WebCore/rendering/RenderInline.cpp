@@ -1442,7 +1442,7 @@ void RenderInline::mapAbsoluteToLocalPoint(
                                          ? TransformState::AccumulateTransform
                                          : TransformState::FlattenTransform);
   } else
-    transformState.move(-containerOffset.width(), -containerOffset.height(),
+    transformState.move(containerOffset.width(), containerOffset.height(),
                         preserve3D ? TransformState::AccumulateTransform
                                    : TransformState::FlattenTransform);
 }
