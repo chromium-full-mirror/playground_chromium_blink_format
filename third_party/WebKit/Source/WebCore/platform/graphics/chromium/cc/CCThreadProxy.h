@@ -25,58 +25,57 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef CCLayerTreeHostImplProxy_h
-#define CCLayerTreeHostImplProxy_h
+#ifndef CCThreadProxy_h
+#define CCThreadProxy_h
 
 #include "cc/CCCompletionEvent.h"
 #include "cc/CCLayerTreeHostImpl.h"
+#include "cc/CCProxy.h"
 #include <wtf/OwnPtr.h>
 
 namespace WebCore {
 
 class CCLayerTreeHost;
-class CCLayerTreeHostCommitter;
 
-class CCLayerTreeHostImplProxy : public CCLayerTreeHostImplClient {
-  WTF_MAKE_NONCOPYABLE(CCLayerTreeHostImplProxy);
-
+class CCThreadProxy : public CCProxy {
  public:
-  virtual ~CCLayerTreeHostImplProxy();
+  static PassOwnPtr<CCProxy> create(CCLayerTreeHost*);
 
-  bool isStarted() const;
+  virtual ~CCThreadProxy();
 
-  void setNeedsCommitAndRedraw();
-  void setNeedsRedraw();
+  // CCProxy implementation
+  virtual bool compositeAndReadback(void* pixels, const IntRect&);
+  virtual GraphicsContext3D* context();
+  virtual void finishAllRendering();
+  virtual bool isStarted() const;
+  virtual bool initializeLayerRenderer(CCLayerTreeHost* ownerHack);
+  virtual const LayerRendererCapabilities& layerRendererCapabilities() const;
+  virtual void loseCompositorContext();
+  virtual void setNeedsCommitAndRedraw();
+  virtual void setNeedsRedraw();
+  virtual void start();
+  virtual void stop();
 
-  void start();  // Must be called before using the proxy.
-  void stop();   // Must be called before deleting the proxy.
-
-  // CCLayerTreeHostImplCient -- called on CCThread
-  virtual void postDrawLayersTaskOnCCThread();
-  virtual void requestFrameAndCommitOnCCThread(double frameBeginTime);
-
-#ifndef NDEBUG
-  static bool isMainThread();
-  static bool isImplThread();
-#if !USE(THREADED_COMPOSITING)
-  // Fake threaded compositing so we can catch incorrect usage.
-  static void setImplThread(bool);
-#endif
-#endif
-
- protected:
-  explicit CCLayerTreeHostImplProxy(CCLayerTreeHost*);
-  virtual PassOwnPtr<CCLayerTreeHostImpl> createLayerTreeHostImpl() = 0;
-  CCLayerTreeHost* host() const { return m_layerTreeHost; }
+  // Temporary hack while LayerChromiums hold references to
+  // LayerRendererChromiums
+  virtual TextureManager* contentsTextureManager();
 
  private:
+  explicit CCThreadProxy(CCLayerTreeHost*);
+
   // Called on CCMainThread
-  void requestFrameAndCommit(double frameBeginTime);
+  void beginFrameAndCommit(double frameBeginTime);
 
   // Called on CCThread
-  void commitOnCCThread(CCLayerTreeHostCommitter*, CCCompletionEvent*);
+  void beginFrameAndCommitOnCCThread();
+  void commitOnCCThread(CCCompletionEvent*);
   void drawLayersOnCCThread();
-  void initImplOnCCThread(CCCompletionEvent*);
+  void initializeImplOnCCThread(CCCompletionEvent*);
+  void initializeLayerRendererOnCCThread(CCLayerTreeHost*,
+                                         GraphicsContext3D*,
+                                         CCCompletionEvent*,
+                                         bool* initializeSucceeded,
+                                         LayerRendererCapabilities*);
   void setNeedsCommitAndRedrawOnCCThread();
   void setNeedsRedrawOnCCThread();
   void layerTreeHostClosedOnCCThread(CCCompletionEvent*);
@@ -86,6 +85,7 @@ class CCLayerTreeHostImplProxy : public CCLayerTreeHostImplClient {
 
   // Accessed on main thread only.
   CCLayerTreeHost* m_layerTreeHost;
+  LayerRendererCapabilities m_layerRendererCapabilitiesMainThreadCopy;
 
   // Used on the CCThread, but checked on main thread during
   // initialization/shutdown.

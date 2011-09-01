@@ -31,7 +31,7 @@
 
 #include "GraphicsContext3D.h"
 #include "LayerRendererChromium.h"
-#include "cc/CCLayerTreeHostImplProxy.h"
+#include "cc/CCProxy.h"
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
@@ -42,7 +42,7 @@ CCPluginLayerImpl::CCPluginLayerImpl(int id)
 CCPluginLayerImpl::~CCPluginLayerImpl() {}
 
 void CCPluginLayerImpl::draw() {
-  ASSERT(CCLayerTreeHostImplProxy::isImplThread());
+  ASSERT(CCProxy::isImplThread());
   ASSERT(layerRenderer());
   const CCPluginLayerImpl::Program* program =
       layerRenderer()->pluginLayerProgram();

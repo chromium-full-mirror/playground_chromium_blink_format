@@ -25,30 +25,41 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef CCLayerTreeHostCommitter_h
-#define CCLayerTreeHostCommitter_h
+#include "config.h"
 
-#include <wtf/Noncopyable.h>
-#include <wtf/PassOwnPtr.h>
+#include "cc/CCProxy.h"
+
+#include "TraceEvent.h"
+#include "cc/CCLayerTreeHost.h"
+#include "cc/CCMainThreadTask.h"
+#include "cc/CCThreadTask.h"
+#include <wtf/MainThread.h>
+
+using namespace WTF;
 
 namespace WebCore {
 
-class CCLayerTreeHost;
-class CCLayerTreeHostImpl;
-
-// FIXME: merge in TreeSynchronizer code into here
-class CCLayerTreeHostCommitter {
-  WTF_MAKE_NONCOPYABLE(CCLayerTreeHostCommitter);
-
- public:
-  static PassOwnPtr<CCLayerTreeHostCommitter> create();
-  virtual ~CCLayerTreeHostCommitter() {}
-
-  virtual void commit(CCLayerTreeHost*, CCLayerTreeHostImpl*);
-
- protected:
-  CCLayerTreeHostCommitter() {}
-};
+#ifndef NDEBUG
+bool CCProxy::isMainThread() {
+  return ::isMainThread();
 }
 
-#endif
+namespace {
+bool fakeImplThread = false;
+static WTF::ThreadIdentifier implThreadID;
+}
+
+bool CCProxy::isImplThread() {
+  return fakeImplThread || currentThread() == implThreadID;
+}
+
+void CCProxy::setImplThread(bool isImplThread) {
+  fakeImplThread = isImplThread;
+}
+
+void CCProxy::setImplThread(WTF::ThreadIdentifier id) {
+  implThreadID = id;
+}
+
+#endif  // !NDEBUG
+}

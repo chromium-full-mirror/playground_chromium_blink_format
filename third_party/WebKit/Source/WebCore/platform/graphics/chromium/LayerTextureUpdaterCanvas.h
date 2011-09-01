@@ -90,7 +90,6 @@ class LayerTextureUpdaterBitmap : public LayerTextureUpdaterCanvas {
   LayerTextureSubImage m_texSubImage;
 };
 
-#if !USE(THREADED_COMPOSITING)
 #if USE(SKIA)
 class LayerTextureUpdaterSkPicture : public LayerTextureUpdaterCanvas {
   WTF_MAKE_NONCOPYABLE(LayerTextureUpdaterSkPicture);
@@ -128,7 +127,6 @@ class LayerTextureUpdaterSkPicture : public LayerTextureUpdaterCanvas {
   OwnPtr<SkCanvas> m_canvas;  // GPU accelerated canvas.
 };
 #endif  // SKIA
-#endif  // !THREADED_COMPOSITING
 
 }  // namespace WebCore
 #endif  // USE(ACCELERATED_COMPOSITING)
