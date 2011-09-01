@@ -49,6 +49,8 @@ class WorkerScriptDebugServer : public ScriptDebugServer {
   void addListener(ScriptDebugListener*, WorkerContext*);
   void removeListener(ScriptDebugListener*, WorkerContext*);
 
+  static const char* debuggerTaskMode;
+
  private:
   virtual void recompileAllJSFunctions(Timer<ScriptDebugServer>*) {}
   virtual ListenerSet* getListenersForGlobalObject(JSC::JSGlobalObject*) {
