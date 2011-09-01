@@ -272,7 +272,7 @@ static void didReceiveResponse(CFURLConnectionRef conn,
   handle->client()->didReceiveResponse(handle, cfResponse);
 }
 
-#if HAVE(CFNETWORK_DATA_ARRAY_CALLBACK)
+#if HAVE(NETWORK_CFDATA_ARRAY_CALLBACK)
 static void didReceiveDataArray(CFURLConnectionRef conn,
                                 CFArrayRef dataArray,
                                 const void* clientInfo) {
@@ -595,7 +595,7 @@ void ResourceHandle::createCFURLConnection(bool shouldUseCredentialStorage,
   RetainPtr<CFURLRequestRef> request(
       AdoptCF, makeFinalRequest(firstRequest(), shouldContentSniff));
 
-#if HAVE(CFNETWORK_DATA_ARRAY_CALLBACK) && USE(PROTECTION_SPACE_AUTH_CALLBACK)
+#if HAVE(NETWORK_CFDATA_ARRAY_CALLBACK) && USE(PROTECTION_SPACE_AUTH_CALLBACK)
   CFURLConnectionClient_V6 client = {6,
                                      this,
                                      0,
@@ -1097,7 +1097,7 @@ bool WebCoreSynchronousLoaderClient::canAuthenticateAgainstProtectionSpace(
 
 #endif  // USE(CFNETWORK)
 
-#if HAVE(CFNETWORK_DATA_ARRAY_CALLBACK)
+#if HAVE(NETWORK_CFDATA_ARRAY_CALLBACK)
 void ResourceHandle::handleDataArray(CFArrayRef dataArray) {
   ASSERT(client());
   if (client()->supportsDataArray()) {

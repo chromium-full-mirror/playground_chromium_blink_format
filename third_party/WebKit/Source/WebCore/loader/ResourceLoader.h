@@ -90,7 +90,7 @@ class ResourceLoader : public RefCounted<ResourceLoader>,
   void willStopBufferingData(const char*, int);
   virtual void didFinishLoading(double finishTime);
   virtual void didFail(const ResourceError&);
-#if HAVE(CFNETWORK_DATA_ARRAY_CALLBACK)
+#if HAVE(NETWORK_CFDATA_ARRAY_CALLBACK)
   virtual void didReceiveDataArray(CFArrayRef dataArray);
 #endif
 
@@ -142,7 +142,7 @@ class ResourceLoader : public RefCounted<ResourceLoader>,
       const AuthenticationChallenge& challenge) {
     didCancelAuthenticationChallenge(challenge);
   }
-#if HAVE(CFNETWORK_DATA_ARRAY_CALLBACK)
+#if HAVE(NETWORK_CFDATA_ARRAY_CALLBACK)
   virtual void didReceiveDataArray(ResourceHandle*, CFArrayRef dataArray);
 #endif
 #if USE(PROTECTION_SPACE_AUTH_CALLBACK)
