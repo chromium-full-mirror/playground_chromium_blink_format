@@ -206,6 +206,16 @@ CGContextRef WKIOSurfaceContextCreate(IOSurfaceRef,
 CGImageRef WKIOSurfaceContextCreateImage(CGContextRef context);
 #endif
 
+typedef enum {
+  WKPatternTilingNoDistortion,
+  WKPatternTilingConstantSpacingMinimalDistortion,
+  WKPatternTilingConstantSpacing
+} WKPatternTiling;
+
+CGPatternRef WKCGPatternCreateWithImageAndTransform(CGImageRef image,
+                                                    CGAffineTransform transform,
+                                                    int tiling);
+
 #ifndef __LP64__
 NSEvent* WKCreateNSEventWithCarbonEvent(EventRef eventRef);
 NSEvent* WKCreateNSEventWithCarbonMouseMoveEvent(EventRef inEvent,
