@@ -56,7 +56,7 @@
 #include "Node.h"
 #include "NotificationPresenterImpl.h"
 #include "Page.h"
-#include "PlatformBridge.h"
+#include "PlatformSupport.h"
 #include "PopupContainer.h"
 #include "PopupMenuChromium.h"
 #include "RenderWidget.h"
@@ -920,7 +920,7 @@ bool ChromeClientImpl::shouldRunModalDialogDuringPageDismissal(
   ASSERT(0 <= dismissal &&
          dismissal < static_cast<int>(arraysize(kDismissals)));
 
-  PlatformBridge::histogramEnumeration(
+  PlatformSupport::histogramEnumeration(
       "Renderer.ModalDialogsDuringPageDismissal",
       dismissal * arraysize(kDialogs) + dialog,
       arraysize(kDialogs) * arraysize(kDismissals));

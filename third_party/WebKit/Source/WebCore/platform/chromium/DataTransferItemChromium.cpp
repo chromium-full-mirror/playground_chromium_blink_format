@@ -37,7 +37,7 @@
 #include "Clipboard.h"
 #include "ClipboardChromium.h"
 #include "ClipboardMimeTypes.h"
-#include "PlatformBridge.h"
+#include "PlatformSupport.h"
 #include "SharedBuffer.h"
 #include "StringCallback.h"
 
@@ -104,15 +104,15 @@ void DataTransferItemChromium::getAsString(
   // This is ugly but there's no real alternative.
   if (type() == mimeTypeTextPlain) {
     callback->scheduleCallback(m_context,
-                               PlatformBridge::clipboardReadPlainText(
+                               PlatformSupport::clipboardReadPlainText(
                                    PasteboardPrivate::StandardBuffer));
     return;
   }
   if (type() == mimeTypeTextHTML) {
     String html;
     KURL ignoredSourceURL;
-    PlatformBridge::clipboardReadHTML(PasteboardPrivate::StandardBuffer, &html,
-                                      &ignoredSourceURL);
+    PlatformSupport::clipboardReadHTML(PasteboardPrivate::StandardBuffer, &html,
+                                       &ignoredSourceURL);
     callback->scheduleCallback(m_context, html);
     return;
   }
@@ -138,7 +138,7 @@ PassRefPtr<Blob> DataTransferItemChromium::getAsFile() {
     // into the renderer when it's actually read, not when the blob is
     // initially constructed).
     RefPtr<SharedBuffer> data =
-        PlatformBridge::clipboardReadImage(PasteboardPrivate::StandardBuffer);
+        PlatformSupport::clipboardReadImage(PasteboardPrivate::StandardBuffer);
     RefPtr<RawData> rawData = RawData::create();
     rawData->mutableData()->append(data->data(), data->size());
     OwnPtr<BlobData> blobData = BlobData::create();

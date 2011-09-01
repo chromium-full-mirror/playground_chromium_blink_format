@@ -37,7 +37,7 @@
 #include "LayerPainterChromium.h"
 #include "LayerRendererChromium.h"
 #include "LayerTextureUpdaterCanvas.h"
-#include "PlatformBridge.h"
+#include "PlatformSupport.h"
 #include "cc/CCLayerTreeHost.h"
 #include <wtf/CurrentTime.h>
 
@@ -59,10 +59,10 @@ class ContentLayerPainter : public LayerPainterChromium {
     double paintEnd = currentTime();
     double pixelsPerSec =
         (contentRect.width() * contentRect.height()) / (paintEnd - paintStart);
-    PlatformBridge::histogramCustomCounts(
+    PlatformSupport::histogramCustomCounts(
         "Renderer4.AccelContentPaintDurationMS", (paintEnd - paintStart) * 1000,
         0, 120, 30);
-    PlatformBridge::histogramCustomCounts(
+    PlatformSupport::histogramCustomCounts(
         "Renderer4.AccelContentPaintMegapixPerSecond", pixelsPerSec / 1000000,
         10, 210, 30);
   }
