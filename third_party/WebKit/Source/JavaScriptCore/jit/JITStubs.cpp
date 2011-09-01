@@ -3703,7 +3703,7 @@ DEFINE_STUB_FUNCTION(void*, op_switch_char) {
     StringImpl* value = asString(scrutinee)->value(callFrame).impl();
     if (value->length() == 1)
       result = codeBlock->characterSwitchJumpTable(tableIndex)
-                   .ctiForValue(value->characters()[0])
+                   .ctiForValue((*value)[0])
                    .executableAddress();
   }
 

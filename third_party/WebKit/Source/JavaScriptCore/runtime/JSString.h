@@ -588,7 +588,7 @@ inline JSString* jsSingleCharacterSubstring(ExecState* exec,
                                             unsigned offset) {
   JSGlobalData* globalData = &exec->globalData();
   ASSERT(offset < static_cast<unsigned>(s.length()));
-  UChar c = s.characters()[offset];
+  UChar c = s[offset];
   if (c <= maxSingleCharacterString)
     return globalData->smallStrings.singleCharacterString(globalData, c);
   return fixupVPtr(globalData,
@@ -622,7 +622,7 @@ inline JSString* jsString(JSGlobalData* globalData, const UString& s) {
   if (!size)
     return globalData->smallStrings.emptyString(globalData);
   if (size == 1) {
-    UChar c = s.characters()[0];
+    UChar c = s[0];
     if (c <= maxSingleCharacterString)
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }
@@ -654,7 +654,7 @@ inline JSString* jsSubstring(JSGlobalData* globalData,
   if (!length)
     return globalData->smallStrings.emptyString(globalData);
   if (length == 1) {
-    UChar c = s.characters()[offset];
+    UChar c = s[offset];
     if (c <= maxSingleCharacterString)
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }
@@ -669,7 +669,7 @@ inline JSString* jsOwnedString(JSGlobalData* globalData, const UString& s) {
   if (!size)
     return globalData->smallStrings.emptyString(globalData);
   if (size == 1) {
-    UChar c = s.characters()[0];
+    UChar c = s[0];
     if (c <= maxSingleCharacterString)
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }

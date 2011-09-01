@@ -4471,7 +4471,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
           vPC += defaultOffset;
         else
           vPC += codeBlock->characterSwitchJumpTable(tableIndex)
-                     .offsetForValue(value->characters()[0], defaultOffset);
+                     .offsetForValue((*value)[0], defaultOffset);
       }
       NEXT_INSTRUCTION();
     }
