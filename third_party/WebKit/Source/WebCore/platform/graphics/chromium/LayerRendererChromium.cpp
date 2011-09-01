@@ -298,8 +298,7 @@ void calculateDrawTransformsAndVisibility(
 
     if (layer->masksToBounds()) {
       IntRect scissor = transformedLayerRect;
-      if (!layer->scissorRect().isEmpty())
-        scissor.intersect(layer->scissorRect());
+      scissor.intersect(layer->scissorRect());
       layer->setScissorRect(scissor);
       layer->setUsesLayerScissor(true);
     }
