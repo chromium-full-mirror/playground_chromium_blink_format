@@ -473,7 +473,7 @@ class Checked : public OverflowHandler {
   Checked(const Checked<U, OverflowHandler>& rhs) : OverflowHandler(rhs) {
     if (!isInBounds<T>(rhs.m_value))
       this->overflowed();
-    m_value = rhs.m_value;
+    m_value = static_cast<T>(rhs.m_value);
   }
 
   template <typename U, typename V>
@@ -482,14 +482,14 @@ class Checked : public OverflowHandler {
       this->overflowed();
     if (!isInBounds<T>(rhs.m_value))
       this->overflowed();
-    m_value = rhs.m_value;
+    m_value = static_cast<T>(rhs.m_value);
   }
 
   const Checked& operator=(Checked rhs) {
     this->clearOverflow();
     if (rhs.hasOverflowed())
       this->overflowed();
-    m_value = rhs.m_value;
+    m_value = static_cast<T>(rhs.m_value);
     return *this;
   }
 
