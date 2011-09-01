@@ -150,6 +150,10 @@ static void applyBasicAuthorizationHeader(ResourceRequest& request,
       "Basic " +
       base64Encode(
           String(credential.user() + ":" + credential.password()).utf8());
+  request.clearHTTPAuthorization();  // FIXME: Should addHTTPHeaderField be
+                                     // smart enough to not build
+                                     // comma-separated lists in headers like
+                                     // Authorization?
   request.addHTTPHeaderField("Authorization", authenticationHeader);
 }
 
