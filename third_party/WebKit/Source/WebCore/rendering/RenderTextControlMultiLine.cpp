@@ -89,13 +89,6 @@ LayoutUnit RenderTextControlMultiLine::baselinePosition(
                                      linePositionMode);
 }
 
-void RenderTextControlMultiLine::updateFromElement() {
-  RenderTextControl::updateFromElement();
-
-  textFormControlElement()->setInnerTextValue(
-      static_cast<HTMLTextAreaElement*>(node())->value());
-}
-
 PassRefPtr<RenderStyle> RenderTextControlMultiLine::createInnerTextStyle(
     const RenderStyle* startStyle) const {
   RefPtr<RenderStyle> textBlockStyle = RenderStyle::create();
