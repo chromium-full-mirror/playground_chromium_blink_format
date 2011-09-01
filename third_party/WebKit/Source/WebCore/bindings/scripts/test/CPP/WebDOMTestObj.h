@@ -176,6 +176,9 @@ class WebDOMTestObj : public WebDOMObject {
   void methodWithNonOptionalArgAndTwoOptionalArgs(int nonOpt,
                                                   int opt1,
                                                   int opt2);
+  WebDOMString conditionalMethod1();
+  void conditionalMethod2();
+  void conditionalMethod3();
   void classMethod();
   int classMethodWithOptional(int arg);
 

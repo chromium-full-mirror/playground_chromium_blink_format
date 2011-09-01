@@ -172,6 +172,9 @@ enum {
 - (void)methodWithNonOptionalArgAndTwoOptionalArgs:(int)nonOpt
                                               opt1:(int)opt1
                                               opt2:(int)opt2;
+- (NSString*)conditionalMethod1;
+- (void)conditionalMethod2;
+- (void)conditionalMethod3;
 - (void)classMethod;
 - (int)classMethodWithOptional:(int)arg;
 @end
