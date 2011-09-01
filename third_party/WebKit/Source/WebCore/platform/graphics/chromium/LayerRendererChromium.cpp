@@ -1248,7 +1248,7 @@ const LayerChromium::BorderProgram* LayerRendererChromium::borderProgram() {
         adoptPtr(new LayerChromium::BorderProgram(m_context.get()));
   if (!m_borderProgram->initialized()) {
     TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
-    m_borderProgram->initialize();
+    m_borderProgram->initialize(m_context.get());
   }
   return m_borderProgram.get();
 }
@@ -1260,7 +1260,7 @@ LayerRendererChromium::headsUpDisplayProgram() {
         adoptPtr(new CCHeadsUpDisplay::Program(m_context.get()));
   if (!m_headsUpDisplayProgram->initialized()) {
     TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
-    m_headsUpDisplayProgram->initialize();
+    m_headsUpDisplayProgram->initialize(m_context.get());
   }
   return m_headsUpDisplayProgram.get();
 }
@@ -1269,7 +1269,7 @@ const CCRenderSurface::Program* LayerRendererChromium::renderSurfaceProgram() {
   ASSERT(m_renderSurfaceProgram);
   if (!m_renderSurfaceProgram->initialized()) {
     TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
-    m_renderSurfaceProgram->initialize();
+    m_renderSurfaceProgram->initialize(m_context.get());
   }
   return m_renderSurfaceProgram.get();
 }
@@ -1281,7 +1281,7 @@ LayerRendererChromium::renderSurfaceMaskProgram() {
         adoptPtr(new CCRenderSurface::MaskProgram(m_context.get()));
   if (!m_renderSurfaceMaskProgram->initialized()) {
     TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
-    m_renderSurfaceMaskProgram->initialize();
+    m_renderSurfaceMaskProgram->initialize(m_context.get());
   }
   return m_renderSurfaceMaskProgram.get();
 }
@@ -1290,7 +1290,7 @@ const CCTiledLayerImpl::Program* LayerRendererChromium::tilerProgram() {
   ASSERT(m_tilerProgram);
   if (!m_tilerProgram->initialized()) {
     TRACE_EVENT("LayerRendererChromium::tilerProgram::initialize", this, 0);
-    m_tilerProgram->initialize();
+    m_tilerProgram->initialize(m_context.get());
   }
   return m_tilerProgram.get();
 }
@@ -1303,7 +1303,7 @@ LayerRendererChromium::tilerProgramSwizzle() {
   if (!m_tilerProgramSwizzle->initialized()) {
     TRACE_EVENT("LayerRendererChromium::tilerProgramSwizzle::initialize", this,
                 0);
-    m_tilerProgramSwizzle->initialize();
+    m_tilerProgramSwizzle->initialize(m_context.get());
   }
   return m_tilerProgramSwizzle.get();
 }
@@ -1314,7 +1314,7 @@ const CCTiledLayerImpl::ProgramAA* LayerRendererChromium::tilerProgramAA() {
         adoptPtr(new CCTiledLayerImpl::ProgramAA(m_context.get()));
   if (!m_tilerProgramAA->initialized()) {
     TRACE_EVENT("LayerRendererChromium::tilerProgramAA::initialize", this, 0);
-    m_tilerProgramAA->initialize();
+    m_tilerProgramAA->initialize(m_context.get());
   }
   return m_tilerProgramAA.get();
 }
@@ -1327,7 +1327,7 @@ LayerRendererChromium::tilerProgramSwizzleAA() {
   if (!m_tilerProgramSwizzleAA->initialized()) {
     TRACE_EVENT("LayerRendererChromium::tilerProgramSwizzleAA::initialize",
                 this, 0);
-    m_tilerProgramSwizzleAA->initialize();
+    m_tilerProgramSwizzleAA->initialize(m_context.get());
   }
   return m_tilerProgramSwizzleAA.get();
 }
@@ -1338,7 +1338,7 @@ const CCCanvasLayerImpl::Program* LayerRendererChromium::canvasLayerProgram() {
         adoptPtr(new CCCanvasLayerImpl::Program(m_context.get()));
   if (!m_canvasLayerProgram->initialized()) {
     TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
-    m_canvasLayerProgram->initialize();
+    m_canvasLayerProgram->initialize(m_context.get());
   }
   return m_canvasLayerProgram.get();
 }
@@ -1349,7 +1349,7 @@ const CCPluginLayerImpl::Program* LayerRendererChromium::pluginLayerProgram() {
         adoptPtr(new CCPluginLayerImpl::Program(m_context.get()));
   if (!m_pluginLayerProgram->initialized()) {
     TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
-    m_pluginLayerProgram->initialize();
+    m_pluginLayerProgram->initialize(m_context.get());
   }
   return m_pluginLayerProgram.get();
 }
@@ -1361,7 +1361,7 @@ LayerRendererChromium::videoLayerRGBAProgram() {
         adoptPtr(new CCVideoLayerImpl::RGBAProgram(m_context.get()));
   if (!m_videoLayerRGBAProgram->initialized()) {
     TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
-    m_videoLayerRGBAProgram->initialize();
+    m_videoLayerRGBAProgram->initialize(m_context.get());
   }
   return m_videoLayerRGBAProgram.get();
 }
@@ -1373,7 +1373,7 @@ LayerRendererChromium::videoLayerYUVProgram() {
         adoptPtr(new CCVideoLayerImpl::YUVProgram(m_context.get()));
   if (!m_videoLayerYUVProgram->initialized()) {
     TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
-    m_videoLayerYUVProgram->initialize();
+    m_videoLayerYUVProgram->initialize(m_context.get());
   }
   return m_videoLayerYUVProgram.get();
 }
@@ -1382,6 +1382,32 @@ void LayerRendererChromium::cleanupSharedObjects() {
   makeContextCurrent();
 
   m_sharedGeometry.clear();
+
+  if (m_borderProgram)
+    m_borderProgram->cleanup(m_context.get());
+  if (m_headsUpDisplayProgram)
+    m_headsUpDisplayProgram->cleanup(m_context.get());
+  if (m_tilerProgram)
+    m_tilerProgram->cleanup(m_context.get());
+  if (m_tilerProgramSwizzle)
+    m_tilerProgramSwizzle->cleanup(m_context.get());
+  if (m_tilerProgramAA)
+    m_tilerProgramAA->cleanup(m_context.get());
+  if (m_tilerProgramSwizzleAA)
+    m_tilerProgramSwizzleAA->cleanup(m_context.get());
+  if (m_canvasLayerProgram)
+    m_canvasLayerProgram->cleanup(m_context.get());
+  if (m_pluginLayerProgram)
+    m_pluginLayerProgram->cleanup(m_context.get());
+  if (m_renderSurfaceMaskProgram)
+    m_renderSurfaceMaskProgram->cleanup(m_context.get());
+  if (m_renderSurfaceProgram)
+    m_renderSurfaceProgram->cleanup(m_context.get());
+  if (m_videoLayerRGBAProgram)
+    m_videoLayerRGBAProgram->cleanup(m_context.get());
+  if (m_videoLayerYUVProgram)
+    m_videoLayerYUVProgram->cleanup(m_context.get());
+
   m_borderProgram.clear();
   m_headsUpDisplayProgram.clear();
   m_tilerProgram.clear();
