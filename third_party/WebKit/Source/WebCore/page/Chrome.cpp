@@ -461,8 +461,8 @@ void Chrome::openColorChooser(ColorChooser* colorChooser,
   m_client->openColorChooser(colorChooser, initialColor);
 }
 
-void Chrome::closeColorChooser() {
-  m_client->closeColorChooser();
+void Chrome::cleanupColorChooser() {
+  m_client->cleanupColorChooser();
 }
 
 void Chrome::setSelectedColorInColorChooser(const Color& color) {
