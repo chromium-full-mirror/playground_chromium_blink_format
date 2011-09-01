@@ -124,12 +124,14 @@ bool RenderSVGResourcePattern::applyResource(RenderObject* object,
                                  tileBoundaries, tileImageTransform))
       return false;
 
-    AffineTransform absoluteTransform;
+    AffineTransform absoluteTransformIgnoringRotation;
     SVGImageBufferTools::calculateTransformationToOutermostSVGCoordinateSystem(
-        object, absoluteTransform);
+        object, absoluteTransformIgnoringRotation);
 
+    // Ignore 2D rotation, as it doesn't affect the size of the tile.
+    SVGImageBufferTools::clear2DRotation(absoluteTransformIgnoringRotation);
     FloatRect absoluteTileBoundaries =
-        absoluteTransform.mapRect(tileBoundaries);
+        absoluteTransformIgnoringRotation.mapRect(tileBoundaries);
 
     // Build tile image.
     OwnPtr<ImageBuffer> tileImage =

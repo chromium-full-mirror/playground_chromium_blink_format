@@ -55,6 +55,7 @@ class SVGImageBufferTools {
       const RenderObject*,
       const FloatRect& absoluteTargetRect);
   static IntSize roundedImageBufferSize(const FloatSize&);
+  static void clear2DRotation(AffineTransform&);
 
  private:
   SVGImageBufferTools() {}
