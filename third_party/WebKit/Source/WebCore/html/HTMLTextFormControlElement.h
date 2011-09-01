@@ -85,6 +85,7 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   void notifyFormStateChanged();
   bool lastChangeWasUserEdit() const;
   void setInnerTextValue(const String&);
+  String innerTextValue() const;
 
  protected:
   HTMLTextFormControlElement(const QualifiedName&, Document*, HTMLFormElement*);
@@ -111,6 +112,8 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   virtual void subtreeHasChanged() = 0;
 
   void setLastChangeWasNotUserEdit() { m_lastChangeWasUserEdit = false; }
+
+  String valueWithHardLineBreaks() const;
 
  private:
   int computeSelectionStart() const;

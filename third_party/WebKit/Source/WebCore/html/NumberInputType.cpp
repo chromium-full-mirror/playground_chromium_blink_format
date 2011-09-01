@@ -310,7 +310,7 @@ String NumberInputType::sanitizeValue(const String& proposedValue) {
 
 bool NumberInputType::hasUnacceptableValue() {
   return element()->renderer() &&
-         !isAcceptableValue(toRenderTextControl(element()->renderer())->text());
+         !isAcceptableValue(element()->innerTextValue());
 }
 
 bool NumberInputType::shouldRespectSpeechAttribute() {
