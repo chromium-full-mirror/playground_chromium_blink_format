@@ -120,8 +120,7 @@ void ContentLayerChromium::createTextureUpdater(const CCLayerTreeHost* host) {
 #if USE(SKIA)
   if (host->settings().acceleratePainting) {
     m_textureUpdater = LayerTextureUpdaterSkPicture::create(
-        ContentLayerPainter::create(m_owner),
-        host->layerRenderer()->skiaContext());
+        ContentLayerPainter::create(m_owner));
     return;
   }
 #endif  // SKIA

@@ -97,8 +97,7 @@ class LayerTextureUpdaterSkPicture : public LayerTextureUpdaterCanvas {
 
  public:
   static PassOwnPtr<LayerTextureUpdaterSkPicture> create(
-      PassOwnPtr<LayerPainterChromium>,
-      GrContext*);
+      PassOwnPtr<LayerPainterChromium>);
   virtual ~LayerTextureUpdaterSkPicture();
 
   virtual Orientation orientation() {
@@ -114,12 +113,11 @@ class LayerTextureUpdaterSkPicture : public LayerTextureUpdaterCanvas {
                                  const IntRect& destRect);
 
  private:
-  LayerTextureUpdaterSkPicture(PassOwnPtr<LayerPainterChromium>, GrContext*);
+  explicit LayerTextureUpdaterSkPicture(PassOwnPtr<LayerPainterChromium>);
   void deleteFrameBuffer();
   bool createFrameBuffer();
   GraphicsContext3D* context() { return m_context; }
 
-  GrContext* m_skiaContext;  // SKIA graphics context.
   GraphicsContext3D* m_context;
 
   bool m_createFrameBuffer;  // Need to create FBO if true.

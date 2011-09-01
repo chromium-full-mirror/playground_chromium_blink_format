@@ -109,16 +109,13 @@ void LayerTextureUpdaterBitmap::updateTextureRect(GraphicsContext3D* context,
 #if !USE(THREADED_COMPOSITING)
 #if USE(SKIA)
 PassOwnPtr<LayerTextureUpdaterSkPicture> LayerTextureUpdaterSkPicture::create(
-    PassOwnPtr<LayerPainterChromium> painter,
-    GrContext* skiaContext) {
-  return adoptPtr(new LayerTextureUpdaterSkPicture(painter, skiaContext));
+    PassOwnPtr<LayerPainterChromium> painter) {
+  return adoptPtr(new LayerTextureUpdaterSkPicture(painter));
 }
 
 LayerTextureUpdaterSkPicture::LayerTextureUpdaterSkPicture(
-    PassOwnPtr<LayerPainterChromium> painter,
-    GrContext* skiaContext)
+    PassOwnPtr<LayerPainterChromium> painter)
     : LayerTextureUpdaterCanvas(painter),
-      m_skiaContext(skiaContext),
       m_context(0),
       m_createFrameBuffer(false),
       m_fbo(0),
@@ -180,8 +177,9 @@ void LayerTextureUpdaterSkPicture::updateTextureRect(
   // Make sure SKIA uses the correct GL context.
   context()->makeContextCurrent();
 
+  GrContext* skiaContext = m_context->grContext();
   // Notify SKIA to sync its internal GL state.
-  m_skiaContext->resetContext();
+  skiaContext->resetContext();
   m_canvas->save();
   m_canvas->clipRect(SkRect(destRect));
   // Translate the origin of contentRect to that of destRect.
@@ -191,7 +189,7 @@ void LayerTextureUpdaterSkPicture::updateTextureRect(
   m_canvas->drawPicture(m_picture);
   m_canvas->restore();
   // Flush SKIA context so that all the rendered stuff appears on the texture.
-  m_skiaContext->flush();
+  skiaContext->flush();
 
   // Unbind texture.
   context()->framebufferTexture2D(GraphicsContext3D::FRAMEBUFFER,
@@ -257,6 +255,7 @@ bool LayerTextureUpdaterSkPicture::createFrameBuffer() {
       GraphicsContext3D::RENDERBUFFER, m_depthStencilBuffer);
 
   // Create a skia gpu canvas.
+  GrContext* skiaContext = m_context->grContext();
   GrPlatformSurfaceDesc targetDesc;
   targetDesc.reset();
   targetDesc.fSurfaceType = kRenderTarget_GrPlatformSurfaceType;
@@ -267,8 +266,8 @@ bool LayerTextureUpdaterSkPicture::createFrameBuffer() {
   targetDesc.fStencilBits = 8;
   targetDesc.fPlatformRenderTarget = m_fbo;
   SkAutoTUnref<GrRenderTarget> target(static_cast<GrRenderTarget*>(
-      m_skiaContext->createPlatformSurface(targetDesc)));
-  SkAutoTUnref<SkDevice> device(new SkGpuDevice(m_skiaContext, target.get()));
+      skiaContext->createPlatformSurface(targetDesc)));
+  SkAutoTUnref<SkDevice> device(new SkGpuDevice(skiaContext, target.get()));
   m_canvas = adoptPtr(new SkCanvas(device.get()));
 
   context()->bindFramebuffer(GraphicsContext3D::FRAMEBUFFER, 0);
