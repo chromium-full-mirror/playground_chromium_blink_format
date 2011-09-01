@@ -49,4 +49,8 @@ void WebGLContextEvent::initEvent(const AtomicString& type,
   m_statusMessage = statusMessage;
 }
 
+bool WebGLContextEvent::isWebGLContextEvent() const {
+  return true;
+}
+
 }  // namespace WebCore
