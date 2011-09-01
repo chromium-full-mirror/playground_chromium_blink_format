@@ -136,6 +136,10 @@ PassRefPtr<Image> ImageBuffer::copyImage(BackingStoreCopy copyBehavior) const {
                                             true);
 }
 
+PlatformLayer* ImageBuffer::platformLayer() const {
+  return m_data.m_platformLayer.get();
+}
+
 void ImageBuffer::clip(GraphicsContext* context, const FloatRect& rect) const {
   context->platformContext()->beginLayerClippedToImage(rect, this);
 }
@@ -425,10 +429,6 @@ String ImageBuffer::toDataURL(const String& mimeType,
   m_context->platformContext()->makeGrContextCurrent();
   SkDevice* device = context()->platformContext()->canvas()->getDevice();
   return ImageToDataURL(device->accessBitmap(false), mimeType, quality);
-}
-
-PlatformLayer* ImageBuffer::platformLayer() const {
-  return m_data.m_platformLayer.get();
 }
 
 String ImageDataToDataURL(const ImageData& source,
