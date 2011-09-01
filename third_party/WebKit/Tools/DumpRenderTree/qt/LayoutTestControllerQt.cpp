@@ -875,6 +875,11 @@ void LayoutTestController::addMockSpeechInputResult(const QString& result,
   // See https://bugs.webkit.org/show_bug.cgi?id=39485.
 }
 
+void LayoutTestController::startSpeechInput(const QString& inputElement) {
+  // FIXME: Implement for speech input layout tests.
+  // See https://bugs.webkit.org/show_bug.cgi?id=39485.
+}
+
 void LayoutTestController::evaluateScriptInIsolatedWorld(
     int worldID,
     const QString& script) {

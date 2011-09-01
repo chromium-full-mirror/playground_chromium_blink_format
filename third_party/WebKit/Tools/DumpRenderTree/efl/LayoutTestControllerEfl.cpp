@@ -371,6 +371,12 @@ void LayoutTestController::addMockSpeechInputResult(JSStringRef,
   notImplemented();
 }
 
+void LayoutTestController::startSpeechInput(JSContextRef inputElement) {
+  // FIXME: Implement for speech input layout tests.
+  // See https://bugs.webkit.org/show_bug.cgi?id=39485.
+  notImplemented();
+}
+
 void LayoutTestController::setIconDatabaseEnabled(bool enabled) {
   if (!enabled) {
     ewk_settings_icon_database_path_set(0);

@@ -108,12 +108,6 @@ inline HTMLElement* RenderTextControlSingleLine::cancelButtonElement() const {
   return inputElement()->cancelButtonElement();
 }
 
-#if ENABLE(INPUT_SPEECH)
-inline HTMLElement* RenderTextControlSingleLine::speechButtonElement() const {
-  return inputElement()->speechButtonElement();
-}
-#endif
-
 RenderStyle* RenderTextControlSingleLine::textBaseStyle() const {
   HTMLElement* innerBlock = innerBlockElement();
   return innerBlock ? innerBlock->renderer()->style() : style();
@@ -381,6 +375,12 @@ void RenderTextControlSingleLine::capsLockStateMayHaveChanged() {
     repaint();
   }
 }
+
+#if ENABLE(INPUT_SPEECH)
+HTMLElement* RenderTextControlSingleLine::speechButtonElement() const {
+  return inputElement()->speechButtonElement();
+}
+#endif
 
 bool RenderTextControlSingleLine::hasControlClip() const {
   // Apply control clip for text fields with decorations.
