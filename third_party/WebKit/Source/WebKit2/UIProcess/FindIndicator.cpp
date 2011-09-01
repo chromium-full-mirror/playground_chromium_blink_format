@@ -200,8 +200,11 @@ void FindIndicator::draw(GraphicsContext& graphicsContext,
       GraphicsContextStateSaver stateSaver(graphicsContext);
       graphicsContext.translate(
           FloatSize(roundf(leftBorderThickness), roundf(topBorderThickness)));
+
+      IntRect contentImageRect =
+          enclosingIntRect(m_textRectsInSelectionRectCoordinates[i]);
       m_contentImage->paint(graphicsContext, m_contentImageScaleFactor,
-                            IntPoint(0, 0), m_contentImage->bounds());
+                            contentImageRect.location(), contentImageRect);
     }
   }
 }
