@@ -669,7 +669,7 @@ void HTMLMediaElement::selectMediaResource() {
   Mode mode = attribute;
 
   // 3 - ... the media element has neither a src attribute ...
-  if (!hasAttribute(srcAttr)) {
+  if (!fastHasAttribute(srcAttr)) {
     // ... nor a source element child: ...
     Node* node;
     for (node = firstChild(); node; node = node->nextSibling()) {
@@ -862,7 +862,7 @@ void HTMLMediaElement::loadResource(const KURL& initialURL,
     m_player->setPreload(m_preload);
   m_player->setPreservesPitch(m_webkitPreservesPitch);
 
-  if (hasAttribute(mutedAttr))
+  if (fastHasAttribute(mutedAttr))
     m_muted = true;
   updateVolume();
 
@@ -1619,7 +1619,7 @@ bool HTMLMediaElement::ended() const {
 }
 
 bool HTMLMediaElement::autoplay() const {
-  return hasAttribute(autoplayAttr);
+  return fastHasAttribute(autoplayAttr);
 }
 
 void HTMLMediaElement::setAutoplay(bool b) {
@@ -1799,7 +1799,7 @@ void HTMLMediaElement::setSourceState(SourceState state) {
 #endif
 
 bool HTMLMediaElement::loop() const {
-  return hasAttribute(loopAttr);
+  return fastHasAttribute(loopAttr);
 }
 
 void HTMLMediaElement::setLoop(bool b) {
@@ -1823,7 +1823,7 @@ bool HTMLMediaElement::controls() const {
   if (isFullscreen())
     return true;
 
-  return hasAttribute(controlsAttr);
+  return fastHasAttribute(controlsAttr);
 }
 
 void HTMLMediaElement::setControls(bool b) {
@@ -2047,7 +2047,7 @@ KURL HTMLMediaElement::selectNextSourceChild(
     if (mediaURL.isEmpty())
       goto check_again;
 
-    if (source->hasAttribute(mediaAttr)) {
+    if (source->fastHasAttribute(mediaAttr)) {
       MediaQueryEvaluator screenEval("screen", document()->frame(),
                                      renderer() ? renderer()->style() : 0);
       RefPtr<MediaList> media =
@@ -2061,7 +2061,7 @@ KURL HTMLMediaElement::selectNextSourceChild(
         goto check_again;
     }
 
-    if (source->hasAttribute(typeAttr)) {
+    if (source->fastHasAttribute(typeAttr)) {
 #if !LOG_DISABLED
       if (shouldLog)
         LOG(Media, "HTMLMediaElement::selectNextSourceChild - 'type' is %s",
@@ -2118,7 +2118,7 @@ void HTMLMediaElement::sourceWasAdded(HTMLSourceElement* source) {
 
   // We should only consider a <source> element when there is not src attribute
   // at all.
-  if (hasAttribute(srcAttr))
+  if (fastHasAttribute(srcAttr))
     return;
 
   // 4.8.8 - If a source element is inserted as a child of a media element that
