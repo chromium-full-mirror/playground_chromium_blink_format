@@ -175,6 +175,7 @@ class HTMLMediaElement : public HTMLElement,
   void setVolume(float, ExceptionCode&);
   bool muted() const;
   void setMuted(bool);
+
   void togglePlayState();
   void beginScrubbing();
   void endScrubbing();
