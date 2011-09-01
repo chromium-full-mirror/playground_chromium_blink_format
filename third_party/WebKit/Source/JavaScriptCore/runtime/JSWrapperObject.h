@@ -55,9 +55,7 @@ class JSWrapperObject : public JSNonFinalObject {
 
 inline JSWrapperObject::JSWrapperObject(JSGlobalData& globalData,
                                         Structure* structure)
-    : JSNonFinalObject(globalData, structure) {
-  finishCreation(globalData);
-}
+    : JSNonFinalObject(globalData, structure) {}
 
 inline JSValue JSWrapperObject::internalValue() const {
   return m_internalValue.get();

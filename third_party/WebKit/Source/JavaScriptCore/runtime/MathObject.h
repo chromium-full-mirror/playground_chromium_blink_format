@@ -54,6 +54,7 @@ class MathObject : public JSObjectWithGlobalObject {
   }
 
  protected:
+  void finishCreation(ExecState*, JSGlobalObject*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | JSObject::StructureFlags;
 };

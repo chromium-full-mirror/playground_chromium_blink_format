@@ -65,6 +65,7 @@ class JSDOMWrapper : public JSC::JSObjectWithGlobalObject {
     // needing to reach through the frame to get to the Document*.  See bug
     // 27640.
     // ASSERT(globalObject->scriptExecutionContext());
+    finishCreation(globalObject->globalData(), globalObject);
   }
 };
 

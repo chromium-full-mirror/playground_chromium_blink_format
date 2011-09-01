@@ -89,6 +89,11 @@ MathObject::MathObject(ExecState* exec,
                        JSGlobalObject* globalObject,
                        Structure* structure)
     : JSObjectWithGlobalObject(globalObject, structure) {
+  finishCreation(exec, globalObject);
+}
+
+void MathObject::finishCreation(ExecState* exec, JSGlobalObject* globalObject) {
+  Base::finishCreation(globalObject->globalData(), globalObject);
   ASSERT(inherits(&s_info));
 
   putDirectWithoutTransition(exec->globalData(), Identifier(exec, "E"),

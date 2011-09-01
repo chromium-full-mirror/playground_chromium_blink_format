@@ -88,6 +88,8 @@ class RuntimeArray : public JSArray {
   }
 
  protected:
+  void finishCreation(JSGlobalData&, Bindings::Array*);
+
   static const unsigned StructureFlags = OverridesGetOwnPropertySlot |
                                          OverridesGetPropertyNames |
                                          JSArray::StructureFlags;

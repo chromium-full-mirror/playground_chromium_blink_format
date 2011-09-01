@@ -39,9 +39,7 @@ UserObjectImp::UserObjectImp(JSGlobalData& globalData,
                              Structure* structure,
                              JSUserObject* userObject)
     : JSNonFinalObject(globalData, structure),
-      fJSUserObject((JSUserObject*)userObject->Retain()) {
-  finishCreation(globalData);
-}
+      fJSUserObject((JSUserObject*)userObject->Retain()) {}
 
 UserObjectImp::~UserObjectImp() {
   if (fJSUserObject)

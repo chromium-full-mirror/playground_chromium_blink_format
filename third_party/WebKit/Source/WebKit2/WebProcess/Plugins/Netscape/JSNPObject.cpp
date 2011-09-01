@@ -58,6 +58,11 @@ JSNPObject::JSNPObject(JSGlobalObject* globalObject,
     : JSObjectWithGlobalObject(globalObject, structure),
       m_objectMap(objectMap),
       m_npObject(npObject) {
+  finishCreation(globalObject);
+}
+
+void JSNPObject::finishCreation(JSGlobalObject* globalObject) {
+  Base::finishCreation(globalObject->globalData(), globalObject);
   ASSERT(inherits(&s_info));
 
   // We should never have an NPJSObject inside a JSNPObject.

@@ -61,6 +61,7 @@ class JSCallbackConstructor : public JSObjectWithGlobalObject {
                         Structure*,
                         JSClassRef,
                         JSObjectCallAsConstructorCallback);
+  void finishCreation(JSGlobalObject*, JSClassRef);
   static const unsigned StructureFlags =
       ImplementsHasInstance | JSObject::StructureFlags;
 

@@ -55,7 +55,9 @@ class JSDOMWindowShell : public JSC::JSNonFinalObject {
 
   DOMWindow* impl() const;
 
-  void* operator new(size_t);
+  static JSDOMWindowShell* create(PassRefPtr<DOMWindow>,
+                                  JSC::Structure*,
+                                  DOMWrapperWorld*);
 
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSValue prototype) {
@@ -67,9 +69,11 @@ class JSDOMWindowShell : public JSC::JSNonFinalObject {
   DOMWrapperWorld* world() { return m_world.get(); }
 
  protected:
+  JSDOMWindowShell(JSC::Structure*, DOMWrapperWorld*);
   void finishCreation(JSC::JSGlobalData&, PassRefPtr<DOMWindow>);
 
  private:
+  void* operator new(size_t);
   static const unsigned StructureFlags =
       JSC::OverridesGetOwnPropertySlot | JSC::OverridesVisitChildren |
       JSC::OverridesGetPropertyNames | Base::StructureFlags;

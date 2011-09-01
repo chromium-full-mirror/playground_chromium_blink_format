@@ -79,6 +79,7 @@ class StringObject : public JSWrapperObject {
   }
 
  protected:
+  void finishCreation(JSGlobalData&, JSString*);
   static const unsigned StructureFlags = OverridesGetOwnPropertySlot |
                                          OverridesGetPropertyNames |
                                          JSWrapperObject::StructureFlags;

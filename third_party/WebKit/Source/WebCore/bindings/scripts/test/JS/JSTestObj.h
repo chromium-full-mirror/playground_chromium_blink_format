@@ -111,7 +111,9 @@ class JSTestObjPrototype : public JSC::JSObjectWithGlobalObject {
   JSTestObjPrototype(JSC::JSGlobalData& globalData,
                      JSC::JSGlobalObject* globalObject,
                      JSC::Structure* structure)
-      : JSC::JSObjectWithGlobalObject(globalData, globalObject, structure) {}
+      : JSC::JSObjectWithGlobalObject(globalData, structure) {
+    finishCreation(globalData, globalObject);
+  }
 
  protected:
   static const unsigned StructureFlags =

@@ -38,16 +38,7 @@ const ClassInfo JSByteArray::s_defaultInfo = {"ByteArray", &Base::s_info, 0, 0};
 JSByteArray::JSByteArray(ExecState* exec,
                          Structure* structure,
                          ByteArray* storage)
-    : JSNonFinalObject(exec->globalData(), structure), m_storage(storage) {
-  finishCreation(exec);
-}
-
-JSByteArray* JSByteArray::create(ExecState* exec,
-                                 Structure* structure,
-                                 ByteArray* storage) {
-  return new (allocateCell<JSByteArray>(*exec->heap()))
-      JSByteArray(exec, structure, storage);
-}
+    : JSNonFinalObject(exec->globalData(), structure), m_storage(storage) {}
 
 #if !ASSERT_DISABLED
 JSByteArray::~JSByteArray() {

@@ -143,9 +143,7 @@ EvalExecutable::EvalExecutable(ExecState* exec,
     : ScriptExecutable(exec->globalData().evalExecutableStructure.get(),
                        exec,
                        source,
-                       inStrictContext) {
-  finishCreation(exec->globalData());
-}
+                       inStrictContext) {}
 
 EvalExecutable::~EvalExecutable() {}
 
@@ -156,9 +154,7 @@ ProgramExecutable::ProgramExecutable(ExecState* exec, const SourceCode& source)
     : ScriptExecutable(exec->globalData().programExecutableStructure.get(),
                        exec,
                        source,
-                       false) {
-  finishCreation(exec->globalData());
-}
+                       false) {}
 
 ProgramExecutable::~ProgramExecutable() {}
 
@@ -170,9 +166,7 @@ FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
                                        const SourceCode& source,
                                        bool forceUsesArguments,
                                        FunctionParameters* parameters,
-                                       bool inStrictContext,
-                                       int firstLine,
-                                       int lastLine)
+                                       bool inStrictContext)
     : ScriptExecutable(globalData.functionExecutableStructure.get(),
                        globalData,
                        source,
@@ -181,18 +175,14 @@ FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
       m_forceUsesArguments(forceUsesArguments),
       m_parameters(parameters),
       m_name(name),
-      m_symbolTable(0) {
-  finishCreation(globalData, name, firstLine, lastLine);
-}
+      m_symbolTable(0) {}
 
 FunctionExecutable::FunctionExecutable(ExecState* exec,
                                        const Identifier& name,
                                        const SourceCode& source,
                                        bool forceUsesArguments,
                                        FunctionParameters* parameters,
-                                       bool inStrictContext,
-                                       int firstLine,
-                                       int lastLine)
+                                       bool inStrictContext)
     : ScriptExecutable(exec->globalData().functionExecutableStructure.get(),
                        exec,
                        source,
@@ -201,9 +191,7 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
       m_forceUsesArguments(forceUsesArguments),
       m_parameters(parameters),
       m_name(name),
-      m_symbolTable(0) {
-  finishCreation(exec->globalData(), name, firstLine, lastLine);
-}
+      m_symbolTable(0) {}
 
 JSObject* EvalExecutable::compileInternal(ExecState* exec,
                                           ScopeChainNode* scopeChainNode) {

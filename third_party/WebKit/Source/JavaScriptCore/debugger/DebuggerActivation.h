@@ -34,14 +34,7 @@ class DebuggerActivation : public JSNonFinalObject {
  public:
   typedef JSNonFinalObject Base;
 
-  static DebuggerActivation* create(JSGlobalData& globalData,
-                                    JSObject* object) {
-    DebuggerActivation* activation =
-        new (allocateCell<DebuggerActivation>(globalData.heap))
-            DebuggerActivation(globalData, object);
-    return activation;
-  }
-
+  static DebuggerActivation* create(JSGlobalData&, JSObject*);
   virtual void visitChildren(SlotVisitor&);
   virtual UString className() const;
   virtual bool getOwnPropertySlot(ExecState*,
@@ -89,7 +82,7 @@ class DebuggerActivation : public JSNonFinalObject {
   void finishCreation(JSGlobalData&, JSObject* activation);
 
  private:
-  DebuggerActivation(JSGlobalData&, JSObject*);
+  DebuggerActivation(JSGlobalData&);
   WriteBarrier<JSActivation> m_activation;
 };
 

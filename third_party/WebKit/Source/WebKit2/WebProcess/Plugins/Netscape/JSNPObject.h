@@ -59,6 +59,9 @@ class JSNPObject : public JSC::JSObjectWithGlobalObject {
 
   NPObject* npObject() const { return m_npObject; }
 
+ protected:
+  void finishCreation(JSC::JSGlobalObject*);
+
  private:
   JSNPObject(JSC::JSGlobalObject*,
              NPRuntimeObjectMap*,

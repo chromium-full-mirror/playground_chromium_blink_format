@@ -88,6 +88,7 @@ class JSActivation : public JSVariableObject {
   }
 
  protected:
+  void finishCreation(CallFrame*);
   static const unsigned StructureFlags =
       IsEnvironmentRecord | OverridesGetOwnPropertySlot |
       OverridesVisitChildren | OverridesGetPropertyNames |

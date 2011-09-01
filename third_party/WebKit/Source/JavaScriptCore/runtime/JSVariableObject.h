@@ -90,9 +90,7 @@ class JSVariableObject : public JSNonFinalObject {
                    Register* registers)
       : JSNonFinalObject(globalData, structure),
         m_symbolTable(symbolTable),
-        m_registers(reinterpret_cast<WriteBarrier<Unknown>*>(registers)) {
-    finishCreation(globalData);
-  }
+        m_registers(reinterpret_cast<WriteBarrier<Unknown>*>(registers)) {}
 
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);

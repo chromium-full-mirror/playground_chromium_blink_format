@@ -130,6 +130,9 @@ class ObjcFallbackObjectImp : public JSObjectWithGlobalObject {
                              AnonymousSlotCount, &s_info);
   }
 
+ protected:
+  void finishCreation(JSGlobalObject*);
+
  private:
   ObjcFallbackObjectImp(JSGlobalObject*,
                         Structure*,

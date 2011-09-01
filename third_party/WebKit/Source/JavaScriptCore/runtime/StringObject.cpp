@@ -35,6 +35,11 @@ StringObject::StringObject(JSGlobalData& globalData,
                            Structure* structure,
                            JSString* string)
     : JSWrapperObject(globalData, structure) {
+  finishCreation(globalData, string);
+}
+
+void StringObject::finishCreation(JSGlobalData& globalData, JSString* string) {
+  Base::finishCreation(globalData);
   ASSERT(inherits(&s_info));
   setInternalValue(globalData, string);
 }

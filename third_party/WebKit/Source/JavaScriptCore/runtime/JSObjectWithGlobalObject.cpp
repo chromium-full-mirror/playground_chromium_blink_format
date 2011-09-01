@@ -32,16 +32,11 @@ namespace JSC {
 
 JSObjectWithGlobalObject::JSObjectWithGlobalObject(JSGlobalObject* globalObject,
                                                    Structure* structure)
-    : JSNonFinalObject(globalObject->globalData(), structure) {
-  finishCreation(globalObject->globalData(), globalObject);
-}
+    : JSNonFinalObject(globalObject->globalData(), structure) {}
 
 JSObjectWithGlobalObject::JSObjectWithGlobalObject(JSGlobalData& globalData,
-                                                   JSGlobalObject* globalObject,
                                                    Structure* structure)
-    : JSNonFinalObject(globalData, structure) {
-  finishCreation(globalData, globalObject);
-}
+    : JSNonFinalObject(globalData, structure) {}
 
 void JSObjectWithGlobalObject::finishCreation(JSGlobalData& globalData,
                                               JSGlobalObject* globalObject) {

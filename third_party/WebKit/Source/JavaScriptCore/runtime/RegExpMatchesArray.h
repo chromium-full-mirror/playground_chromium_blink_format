@@ -39,6 +39,9 @@ class RegExpMatchesArray : public JSArray {
   }
   virtual ~RegExpMatchesArray();
 
+ protected:
+  void finishCreation(JSGlobalData&, RegExpConstructorPrivate* data);
+
  private:
   virtual bool getOwnPropertySlot(ExecState* exec,
                                   const Identifier& propertyName,

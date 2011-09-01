@@ -46,18 +46,7 @@ class JSFunction : public JSObjectWithGlobalObject {
   friend class DFG::JITCodeGenerator;
   friend class JSGlobalData;
 
-  JSFunction(ExecState*,
-             JSGlobalObject*,
-             Structure*,
-             int length,
-             const Identifier&,
-             NativeFunction);
-  JSFunction(ExecState*,
-             JSGlobalObject*,
-             Structure*,
-             int length,
-             const Identifier&,
-             NativeExecutable*);
+  JSFunction(ExecState*, JSGlobalObject*, Structure*);
   JSFunction(ExecState*, FunctionExecutable*, ScopeChainNode*);
 
  public:
@@ -67,25 +56,39 @@ class JSFunction : public JSObjectWithGlobalObject {
                             JSGlobalObject* globalObject,
                             Structure* structure,
                             int length,
-                            const Identifier& ident,
-                            NativeFunction nativeFunc) {
-    return new (allocateCell<JSFunction>(*exec->heap()))
-        JSFunction(exec, globalObject, structure, length, ident, nativeFunc);
+                            const Identifier& name,
+                            NativeFunction nativeFunction) {
+    ExecutableBase* executable =
+        (ExecutableBase*)exec->globalData().getHostFunction(nativeFunction);
+    JSFunction* function = new (allocateCell<JSFunction>(*exec->heap()))
+        JSFunction(exec, globalObject, structure);
+    // Can't do this during initialization because getHostFunction might do a GC
+    // allocation.
+    function->finishCreation(exec, globalObject, length, name, executable);
+    return function;
   }
+
   static JSFunction* create(ExecState* exec,
                             JSGlobalObject* globalObject,
                             Structure* structure,
                             int length,
-                            const Identifier& ident,
-                            NativeExecutable* nativeExec) {
-    return new (allocateCell<JSFunction>(*exec->heap()))
-        JSFunction(exec, globalObject, structure, length, ident, nativeExec);
+                            const Identifier& name,
+                            NativeExecutable* nativeExecutable) {
+    JSFunction* function = new (allocateCell<JSFunction>(*exec->heap()))
+        JSFunction(exec, globalObject, structure);
+    function->finishCreation(exec, globalObject, length, name,
+                             (ExecutableBase*)nativeExecutable);
+    return function;
   }
+
   static JSFunction* create(ExecState* exec,
-                            FunctionExecutable* funcExec,
+                            FunctionExecutable* executable,
                             ScopeChainNode* scopeChain) {
-    return new (allocateCell<JSFunction>(*exec->heap()))
-        JSFunction(exec, funcExec, scopeChain);
+    JSFunction* function = new (allocateCell<JSFunction>(*exec->heap()))
+        JSFunction(exec, executable, scopeChain);
+    function->finishCreation(exec, scopeChain->globalObject.get(), executable,
+                             scopeChain);
+    return function;
   }
 
   virtual ~JSFunction();
@@ -143,10 +146,15 @@ class JSFunction : public JSObjectWithGlobalObject {
       OverridesVisitChildren | OverridesGetPropertyNames |
       JSObject::StructureFlags;
 
-  void constructorBody(ExecState*,
-                       int length,
-                       const Identifier& name,
-                       ExecutableBase*);
+  void finishCreation(ExecState*,
+                      JSGlobalObject*,
+                      int length,
+                      const Identifier& name,
+                      ExecutableBase*);
+  void finishCreation(ExecState*,
+                      JSGlobalObject*,
+                      FunctionExecutable*,
+                      ScopeChainNode*);
 
  private:
   explicit JSFunction(VPtrStealingHackType);

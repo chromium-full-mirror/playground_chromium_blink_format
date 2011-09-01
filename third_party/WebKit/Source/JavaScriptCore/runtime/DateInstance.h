@@ -34,6 +34,8 @@ class DateInstance : public JSWrapperObject {
  protected:
   DateInstance(ExecState*, Structure*, double);
   DateInstance(ExecState*, Structure*);
+  void finishCreation(JSGlobalData&);
+  void finishCreation(JSGlobalData&, double);
 
  public:
   typedef JSWrapperObject Base;

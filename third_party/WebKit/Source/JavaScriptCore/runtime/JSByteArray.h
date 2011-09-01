@@ -76,7 +76,14 @@ class JSByteArray : public JSNonFinalObject {
   JSByteArray(ExecState*, Structure*, ByteArray* storage);
 
  public:
-  static JSByteArray* create(ExecState*, Structure*, ByteArray*);
+  static JSByteArray* create(ExecState* exec,
+                             Structure* structure,
+                             ByteArray* storage) {
+    JSByteArray* array = new (allocateCell<JSByteArray>(*exec->heap()))
+        JSByteArray(exec, structure, storage);
+    array->finishCreation(exec);
+    return array;
+  }
 
   static Structure* createStructure(JSGlobalData&,
                                     JSValue prototype,

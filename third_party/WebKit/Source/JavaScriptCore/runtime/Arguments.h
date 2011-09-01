@@ -65,6 +65,7 @@ class Arguments : public JSNonFinalObject {
   static Arguments* create(JSGlobalData& globalData, CallFrame* callFrame) {
     Arguments* arguments =
         new (allocateCell<Arguments>(globalData.heap)) Arguments(callFrame);
+    arguments->finishCreation(callFrame);
     return arguments;
   }
 
@@ -72,6 +73,7 @@ class Arguments : public JSNonFinalObject {
                                        CallFrame* callFrame) {
     Arguments* arguments = new (allocateCell<Arguments>(globalData.heap))
         Arguments(callFrame, NoParameters);
+    arguments->finishCreation(callFrame, NoParameters);
     return arguments;
   }
 
@@ -189,16 +191,12 @@ ALWAYS_INLINE void Arguments::getArgumentsData(CallFrame* callFrame,
 inline Arguments::Arguments(CallFrame* callFrame)
     : JSNonFinalObject(callFrame->globalData(),
                        callFrame->lexicalGlobalObject()->argumentsStructure()),
-      d(adoptPtr(new ArgumentsData)) {
-  finishCreation(callFrame);
-}
+      d(adoptPtr(new ArgumentsData)) {}
 
 inline Arguments::Arguments(CallFrame* callFrame, NoParametersType)
     : JSNonFinalObject(callFrame->globalData(),
                        callFrame->lexicalGlobalObject()->argumentsStructure()),
-      d(adoptPtr(new ArgumentsData)) {
-  finishCreation(callFrame, NoParameters);
-}
+      d(adoptPtr(new ArgumentsData)) {}
 
 inline void Arguments::finishCreation(CallFrame* callFrame) {
   Base::finishCreation(callFrame->globalData());

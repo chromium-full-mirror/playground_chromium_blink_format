@@ -35,8 +35,11 @@ class StrictEvalActivation : public JSNonFinalObject {
   typedef JSNonFinalObject Base;
 
   static StrictEvalActivation* create(ExecState* exec) {
-    return new (allocateCell<StrictEvalActivation>(*exec->heap()))
-        StrictEvalActivation(exec);
+    StrictEvalActivation* activation =
+        new (allocateCell<StrictEvalActivation>(*exec->heap()))
+            StrictEvalActivation(exec);
+    activation->finishCreation(exec->globalData());
+    return activation;
   }
 
   virtual bool deleteProperty(ExecState*, const Identifier&);

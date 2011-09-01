@@ -40,15 +40,16 @@ class JSNotAnObject : public JSNonFinalObject {
  private:
   JSNotAnObject(ExecState* exec)
       : JSNonFinalObject(exec->globalData(),
-                         exec->globalData().notAnObjectStructure.get()) {
-    finishCreation(exec->globalData());
-  }
+                         exec->globalData().notAnObjectStructure.get()) {}
 
  public:
   typedef JSNonFinalObject Base;
 
   static JSNotAnObject* create(ExecState* exec) {
-    return new (allocateCell<JSNotAnObject>(*exec->heap())) JSNotAnObject(exec);
+    JSNotAnObject* object =
+        new (allocateCell<JSNotAnObject>(*exec->heap())) JSNotAnObject(exec);
+    object->finishCreation(exec->globalData());
+    return object;
   }
 
   static Structure* createStructure(JSGlobalData& globalData,

@@ -87,6 +87,7 @@ class RegExpObject : public JSObjectWithGlobalObject {
 
  protected:
   RegExpObject(JSGlobalObject*, Structure*, RegExp*);
+  void finishCreation(JSGlobalObject*);
   static const unsigned StructureFlags =
       OverridesVisitChildren | OverridesGetOwnPropertySlot |
       JSObjectWithGlobalObject::StructureFlags;

@@ -56,6 +56,8 @@ class ArrayPrototype : public JSArray {
   }
 
  protected:
+  void finishCreation(JSGlobalObject*);
+
   static const unsigned AnonymousSlotCount = JSArray::AnonymousSlotCount + 1;
 };
 
