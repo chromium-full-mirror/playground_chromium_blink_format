@@ -1091,6 +1091,8 @@ bool WebCoreSynchronousLoaderClient::canAuthenticateAgainstProtectionSpace(
 }
 #endif
 
+#endif  // USE(CFNETWORK)
+
 #if HAVE(CFNETWORK_DATA_ARRAY_CALLBACK)
 void ResourceHandle::handleDataArray(CFArrayRef dataArray) {
   ASSERT(client());
@@ -1131,8 +1133,6 @@ void ResourceHandle::handleDataArray(CFArrayRef dataArray) {
       totalSize, static_cast<int>(totalSize));
 }
 #endif
-
-#endif  // USE(CFNETWORK)
 
 #if USE(CFURLSTORAGESESSIONS)
 
