@@ -28,6 +28,8 @@
 #ifndef MediaElementAudioSourceNode_h
 #define MediaElementAudioSourceNode_h
 
+#if ENABLE(VIDEO)
+
 #include "AudioSourceNode.h"
 #include "HTMLMediaElement.h"
 #include <wtf/PassRefPtr.h>
@@ -61,5 +63,7 @@ class MediaElementAudioSourceNode : public AudioSourceNode {
 };
 
 }  // namespace WebCore
+
+#endif  // ENABLE(VIDEO)
 
 #endif  // MediaElementAudioSourceNode_h
