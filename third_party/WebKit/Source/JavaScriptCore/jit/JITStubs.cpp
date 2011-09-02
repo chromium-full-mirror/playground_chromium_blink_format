@@ -1576,7 +1576,7 @@ DEFINE_STUB_FUNCTION(JSObject*, op_put_by_id_transition_realloc) {
 
   ASSERT(baseValue.isObject());
   JSObject* base = asObject(baseValue);
-  base->allocatePropertyStorage(oldSize, newSize);
+  base->allocatePropertyStorage(*stackFrame.globalData, oldSize, newSize);
 
   return base;
 }
