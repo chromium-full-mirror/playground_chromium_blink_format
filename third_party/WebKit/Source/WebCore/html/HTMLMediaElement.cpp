@@ -259,7 +259,7 @@ void HTMLMediaElement::attributeChanged(Attribute* attr, bool preserveDecls) {
   const QualifiedName& attrName = attr->name();
   if (attrName == srcAttr) {
     // Trigger a reload, as long as the 'src' attribute is present.
-    if (!fastGetAttribute(srcAttr).isEmpty())
+    if (!getAttribute(srcAttr).isEmpty())
       scheduleLoad();
   } else if (attrName == controlsAttr) {
 #if !ENABLE(PLUGIN_PROXY_FOR_VIDEO)
@@ -406,7 +406,7 @@ RenderObject* HTMLMediaElement::createRenderer(RenderArena* arena,
 void HTMLMediaElement::insertedIntoDocument() {
   LOG(Media, "HTMLMediaElement::removedFromDocument");
   HTMLElement::insertedIntoDocument();
-  if (!fastGetAttribute(srcAttr).isEmpty() && m_networkState == NETWORK_EMPTY)
+  if (!getAttribute(srcAttr).isEmpty() && m_networkState == NETWORK_EMPTY)
     scheduleLoad();
 }
 

@@ -674,11 +674,11 @@ PassRefPtr<HTMLCollection> HTMLTableElement::tBodies() {
 }
 
 String HTMLTableElement::rules() const {
-  return fastGetAttribute(rulesAttr);
+  return getAttribute(rulesAttr);
 }
 
 String HTMLTableElement::summary() const {
-  return fastGetAttribute(summaryAttr);
+  return getAttribute(summaryAttr);
 }
 
 void HTMLTableElement::addSubresourceAttributeURLs(
@@ -686,6 +686,6 @@ void HTMLTableElement::addSubresourceAttributeURLs(
   HTMLElement::addSubresourceAttributeURLs(urls);
 
   addSubresourceURL(urls,
-                    document()->completeURL(fastGetAttribute(backgroundAttr)));
+                    document()->completeURL(getAttribute(backgroundAttr)));
 }
 }

@@ -43,9 +43,7 @@ void RenderDetails::styleDidChange(StyleDifference diff,
 
 bool RenderDetails::isOpen() const {
   return node() && node()->isElementNode()
-             ? !static_cast<Element*>(node())
-                    ->fastGetAttribute(openAttr)
-                    .isNull()
+             ? !static_cast<Element*>(node())->getAttribute(openAttr).isNull()
              : false;
 }
 

@@ -258,17 +258,17 @@ bool HTMLAnchorElement::canStartSelection() const {
 
 bool HTMLAnchorElement::draggable() const {
   // Should be draggable if we have an href attribute.
-  const AtomicString& value = fastGetAttribute(draggableAttr);
+  const AtomicString& value = getAttribute(draggableAttr);
   if (equalIgnoringCase(value, "true"))
     return true;
   if (equalIgnoringCase(value, "false"))
     return false;
-  return fastHasAttribute(hrefAttr);
+  return hasAttribute(hrefAttr);
 }
 
 KURL HTMLAnchorElement::href() const {
   return document()->completeURL(
-      stripLeadingAndTrailingHTMLSpaces(fastGetAttribute(hrefAttr)));
+      stripLeadingAndTrailingHTMLSpaces(getAttribute(hrefAttr)));
 }
 
 void HTMLAnchorElement::setHref(const AtomicString& value) {
@@ -288,7 +288,7 @@ void HTMLAnchorElement::setRel(const String& value) {
 }
 
 const AtomicString& HTMLAnchorElement::name() const {
-  return fastGetAttribute(nameAttr);
+  return getAttribute(nameAttr);
 }
 
 short HTMLAnchorElement::tabIndex() const {
@@ -297,7 +297,7 @@ short HTMLAnchorElement::tabIndex() const {
 }
 
 String HTMLAnchorElement::target() const {
-  return fastGetAttribute(targetAttr);
+  return getAttribute(targetAttr);
 }
 
 String HTMLAnchorElement::hash() const {
@@ -470,11 +470,11 @@ bool HTMLAnchorElement::isLiveLink() const {
 }
 
 void HTMLAnchorElement::sendPings(const KURL& destinationURL) {
-  if (!fastHasAttribute(pingAttr) ||
+  if (!hasAttribute(pingAttr) ||
       !document()->settings()->hyperlinkAuditingEnabled())
     return;
 
-  SpaceSplitString pingURLs(fastGetAttribute(pingAttr), true);
+  SpaceSplitString pingURLs(getAttribute(pingAttr), true);
   for (unsigned i = 0; i < pingURLs.size(); i++)
     PingLoader::sendPing(document()->frame(),
                          document()->completeURL(pingURLs[i]), destinationURL);
@@ -492,7 +492,7 @@ void HTMLAnchorElement::handleClick(Event* event) {
   KURL kurl = document()->completeURL(url);
 
 #if ENABLE(DOWNLOAD_ATTRIBUTE)
-  if (fastHasAttribute(downloadAttr)) {
+  if (hasAttribute(downloadAttr)) {
     ResourceRequest request(kurl);
 
     if (!hasRel(RelationNoReferrer)) {

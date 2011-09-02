@@ -111,7 +111,7 @@ RenderStyle* HTMLOptGroupElement::nonRendererRenderStyle() const {
 
 String HTMLOptGroupElement::groupLabelText() const {
   String itemText =
-      document()->displayStringModifiedByEncoding(fastGetAttribute(labelAttr));
+      document()->displayStringModifiedByEncoding(getAttribute(labelAttr));
 
   // In WinIE, leading and trailing whitespace is ignored in options and
   // optgroups. We match this behavior.

@@ -639,7 +639,7 @@ void Document::buildAccessKeyMap(TreeScope* root) {
     if (!n->isElementNode())
       continue;
     Element* element = static_cast<Element*>(n);
-    const AtomicString& accessKey = element->fastGetAttribute(accesskeyAttr);
+    const AtomicString& accessKey = element->getAttribute(accesskeyAttr);
     if (!accessKey.isEmpty())
       m_elementsByAccessKey.set(accessKey.impl(), element);
     buildAccessKeyMap(element->shadowRoot());
@@ -3020,7 +3020,7 @@ void Document::recalcStyleSelector() {
 #endif
                    ) {
       Element* e = static_cast<Element*>(n);
-      AtomicString title = e->fastGetAttribute(titleAttr);
+      AtomicString title = e->getAttribute(titleAttr);
       bool enabledViaScript = false;
       if (e->hasLocalName(linkTag)) {
         // <LINK> element
@@ -3033,7 +3033,7 @@ void Document::recalcStyleSelector() {
           // use
           if (!enabledViaScript && !title.isEmpty() &&
               m_preferredStylesheetSet.isEmpty()) {
-            const AtomicString& rel = e->fastGetAttribute(relAttr);
+            const AtomicString& rel = e->getAttribute(relAttr);
             if (!rel.contains("alternate")) {
               m_preferredStylesheetSet = title;
               m_selectedStylesheetSet = title;
@@ -3068,7 +3068,7 @@ void Document::recalcStyleSelector() {
           // we are NOT an alternate sheet, then establish
           // us as the preferred set.  Otherwise, just ignore
           // this sheet.
-          AtomicString rel = e->fastGetAttribute(relAttr);
+          AtomicString rel = e->getAttribute(relAttr);
           if (e->hasLocalName(styleTag) || !rel.contains("alternate"))
             m_preferredStylesheetSet = m_selectedStylesheetSet = title;
         }

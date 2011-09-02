@@ -231,7 +231,7 @@ static void writeImageToDataObject(ChromiumDataObject* dataObject,
   if (filename.isEmpty())
     filename = url.lastPathComponent();
   if (filename.isEmpty())
-    filename = element->fastGetAttribute(altAttr);
+    filename = element->getAttribute(altAttr);
   else {
     // Strip any existing extension. Assume that alt text is usually not a
     // filename.

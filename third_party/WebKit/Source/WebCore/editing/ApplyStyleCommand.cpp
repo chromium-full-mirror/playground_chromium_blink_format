@@ -554,7 +554,7 @@ void ApplyStyleCommand::removeEmbeddingUpToEnclosingBlock(
     // For now, it assumes that if the 'dir' attribute is present, then removing
     // it will suffice, and
     // otherwise it sets the property in the inline style declaration.
-    if (element->fastHasAttribute(dirAttr)) {
+    if (element->hasAttribute(dirAttr)) {
       // FIXME: If this is a BDO element, we should probably just remove it if
       // it has no
       // other attributes, like we (should) do with B and I elements.

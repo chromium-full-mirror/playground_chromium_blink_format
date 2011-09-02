@@ -88,7 +88,7 @@ HTMLImageElement* HTMLMapElement::imageElement() {
     // which has to be stripped off.
     HTMLImageElement* imageElement = static_cast<HTMLImageElement*>(curr);
     String useMapName =
-        imageElement->fastGetAttribute(usemapAttr).string().substring(1);
+        imageElement->getAttribute(usemapAttr).string().substring(1);
     if (equalIgnoringCase(useMapName, m_name))
       return imageElement;
   }

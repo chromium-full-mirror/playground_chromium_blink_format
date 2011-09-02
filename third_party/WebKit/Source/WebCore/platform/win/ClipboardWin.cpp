@@ -682,7 +682,7 @@ static void writeImageToDataObject(IDataObject* dataObject,
     return;
 
   HGLOBAL imageFileDescriptor = createGlobalImageFileDescriptor(
-      url.string(), element->fastGetAttribute(altAttr), cachedImage);
+      url.string(), element->getAttribute(altAttr), cachedImage);
   if (!imageFileDescriptor)
     return;
 
@@ -714,7 +714,7 @@ void ClipboardWin::declareAndWriteDragImage(Element* element,
 
   writeImageToDataObject(m_writableDataObject.get(), element, url);
 
-  AtomicString imageURL = element->fastGetAttribute(srcAttr);
+  AtomicString imageURL = element->getAttribute(srcAttr);
   if (imageURL.isEmpty())
     return;
 
