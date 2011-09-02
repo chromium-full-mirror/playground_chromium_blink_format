@@ -21,16 +21,13 @@
 #ifndef WTF_dtoa_h
 #define WTF_dtoa_h
 
+#include <wtf/dtoa/double-conversion.h>
 #include <wtf/unicode/Unicode.h>
 
 namespace WTF {
 class Mutex;
 
 extern WTF::Mutex* s_dtoaP5Mutex;
-
-// s00: input string. Must not be 0 and must be terminated by 0.
-// se: *se will have the last consumed character position + 1.
-double strtod(const char* s00, char** se);
 
 typedef char DtoaBuffer[80];
 
@@ -52,15 +49,21 @@ void dtoaRoundDP(DtoaBuffer result,
                  int& exponent,
                  unsigned& precision);
 
+// s00: input string. Must not be 0 and must be terminated by 0.
+// se: *se will have the last consumed character position + 1.
+double strtod(const char* s00, char** se);
+
 // Size = 80 for sizeof(DtoaBuffer) + some sign bits, decimal point, 'e',
 // exponent digits.
 const unsigned NumberToStringBufferLength = 96;
-typedef UChar NumberToStringBuffer[NumberToStringBufferLength];
-unsigned numberToString(double, NumberToStringBuffer);
+typedef char NumberToStringBuffer[NumberToStringBufferLength];
+typedef UChar NumberToUStringBuffer[NumberToStringBufferLength];
+const char* numberToString(double, NumberToStringBuffer);
 
 }  // namespace WTF
 
 using WTF::NumberToStringBuffer;
+using WTF::NumberToUStringBuffer;
 using WTF::numberToString;
 
 #endif  // WTF_dtoa_h
