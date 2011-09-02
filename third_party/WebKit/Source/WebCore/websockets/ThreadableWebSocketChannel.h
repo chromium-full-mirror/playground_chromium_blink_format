@@ -39,6 +39,7 @@
 
 namespace WebCore {
 
+class Blob;
 class KURL;
 class ScriptExecutionContext;
 class WebSocketChannelClient;
@@ -56,6 +57,7 @@ class ThreadableWebSocketChannel {
   virtual String subprotocol() = 0;  // Will be available after didConnect()
                                      // callback is invoked.
   virtual bool send(const String& message) = 0;
+  virtual bool send(const Blob&) = 0;
   virtual unsigned long bufferedAmount() const = 0;
   virtual void close(int code, const String& reason) = 0;
   // Log the reason text and close the connection. Will call didClose().
