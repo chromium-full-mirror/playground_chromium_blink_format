@@ -220,6 +220,8 @@ HTMLMediaElement::HTMLMediaElement(const QualifiedName& tagName,
   m_mediaSourceURL.setProtocol(mediaSourceURLProtocol);
   m_mediaSourceURL.setPath(createCanonicalUUIDString());
 #endif
+
+  setHasCustomWillOrDidRecalcStyle();
 }
 
 HTMLMediaElement::~HTMLMediaElement() {
@@ -437,9 +439,7 @@ void HTMLMediaElement::attach() {
 #endif
 }
 
-void HTMLMediaElement::recalcStyle(StyleChange change) {
-  HTMLElement::recalcStyle(change);
-
+void HTMLMediaElement::didRecalcStyle(StyleChange) {
   if (renderer())
     renderer()->updateFromElement();
 }

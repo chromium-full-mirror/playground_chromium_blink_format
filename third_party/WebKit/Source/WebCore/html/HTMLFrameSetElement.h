@@ -78,7 +78,7 @@ class HTMLFrameSetElement : public HTMLElement {
 
   virtual void defaultEventHandler(Event*);
 
-  virtual void recalcStyle(StyleChange);
+  virtual bool willRecalcStyle(StyleChange);
 
   virtual void insertedIntoDocument();
   virtual void removedFromDocument();

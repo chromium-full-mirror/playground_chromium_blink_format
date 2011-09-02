@@ -47,7 +47,9 @@ HTMLPlugInImageElement::HTMLPlugInImageElement(
       ,
       m_needsWidgetUpdate(!createdByParser),
       m_shouldPreferPlugInsForImages(preferPlugInsForImagesOption ==
-                                     ShouldPreferPlugInsForImages) {}
+                                     ShouldPreferPlugInsForImages) {
+  setHasCustomWillOrDidRecalcStyle();
+}
 
 RenderEmbeddedObject* HTMLPlugInImageElement::renderEmbeddedObject() const {
   // HTMLObjectElement and HTMLEmbedElement may return arbitrary renderers
@@ -130,12 +132,12 @@ RenderObject* HTMLPlugInImageElement::createRenderer(RenderArena* arena,
   return new (arena) RenderEmbeddedObject(this);
 }
 
-void HTMLPlugInImageElement::recalcStyle(StyleChange ch) {
+bool HTMLPlugInImageElement::willRecalcStyle(StyleChange) {
   // FIXME: Why is this necessary?  Manual re-attach is almost always wrong.
   if (!useFallbackContent() && needsWidgetUpdate() && renderer() &&
       !isImageType())
     reattach();
-  HTMLPlugInElement::recalcStyle(ch);
+  return true;
 }
 
 void HTMLPlugInImageElement::attach() {

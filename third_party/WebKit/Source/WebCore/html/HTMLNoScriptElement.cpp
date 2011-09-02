@@ -36,6 +36,8 @@ inline HTMLNoScriptElement::HTMLNoScriptElement(const QualifiedName& tagName,
                                                 Document* document)
     : HTMLElement(tagName, document) {
   ASSERT(hasTagName(noscriptTag));
+
+  setHasCustomWillOrDidRecalcStyle();
 }
 
 PassRefPtr<HTMLNoScriptElement> HTMLNoScriptElement::create(
@@ -56,10 +58,10 @@ void HTMLNoScriptElement::attach() {
   }
 }
 
-void HTMLNoScriptElement::recalcStyle(StyleChange change) {
+bool HTMLNoScriptElement::willRecalcStyle(StyleChange) {
   if (!document()->shouldProcessNoscriptElement() || !renderer() ||
       !renderer()->style())
-    return;
+    return false;
 
   // If <noscript> needs processing, we make it visiable here, including its
   // visible children
@@ -74,6 +76,7 @@ void HTMLNoScriptElement::recalcStyle(StyleChange change) {
           n->createRendererIfNeeded();
     }
   }
+  return false;
 }
 
 bool HTMLNoScriptElement::childShouldCreateRenderer(Node*) const {

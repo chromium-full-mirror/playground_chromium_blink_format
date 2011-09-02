@@ -55,6 +55,8 @@ HTMLFrameSetElement::HTMLFrameSetElement(const QualifiedName& tagName,
       m_frameborderSet(false),
       m_noresize(false) {
   ASSERT(hasTagName(framesetTag));
+
+  setHasCustomWillOrDidRecalcStyle();
 }
 
 PassRefPtr<HTMLFrameSetElement> HTMLFrameSetElement::create(
@@ -228,12 +230,12 @@ void HTMLFrameSetElement::defaultEventHandler(Event* evt) {
   HTMLElement::defaultEventHandler(evt);
 }
 
-void HTMLFrameSetElement::recalcStyle(StyleChange ch) {
+bool HTMLFrameSetElement::willRecalcStyle(StyleChange) {
   if (needsStyleRecalc() && renderer()) {
     renderer()->setNeedsLayout(true);
     clearNeedsStyleRecalc();
   }
-  HTMLElement::recalcStyle(ch);
+  return true;
 }
 
 void HTMLFrameSetElement::insertedIntoDocument() {

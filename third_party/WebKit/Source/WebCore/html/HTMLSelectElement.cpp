@@ -62,10 +62,6 @@ PassRefPtr<HTMLSelectElement> HTMLSelectElement::create(
   return adoptRef(new HTMLSelectElement(tagName, document, form));
 }
 
-void HTMLSelectElement::recalcStyle(StyleChange change) {
-  HTMLFormControlElementWithState::recalcStyle(change);
-}
-
 const AtomicString& HTMLSelectElement::formControlType() const {
   DEFINE_STATIC_LOCAL(const AtomicString, selectMultiple, ("select-multiple"));
   DEFINE_STATIC_LOCAL(const AtomicString, selectOne, ("select-one"));

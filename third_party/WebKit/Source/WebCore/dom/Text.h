@@ -46,6 +46,8 @@ class Text : public CharacterData {
   String wholeText() const;
   PassRefPtr<Text> replaceWholeText(const String&, ExceptionCode&);
 
+  void recalcTextStyle(StyleChange);
+
   virtual void attach();
 
   virtual bool canContainRangeEndPoint() const { return true; }
@@ -53,8 +55,6 @@ class Text : public CharacterData {
  protected:
   Text(Document* document, const String& data)
       : CharacterData(document, data, CreateText) {}
-
-  virtual void recalcStyle(StyleChange = NoChange);
 
  private:
   virtual String nodeName() const;

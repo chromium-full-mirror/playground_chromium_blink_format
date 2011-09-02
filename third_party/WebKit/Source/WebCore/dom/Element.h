@@ -258,7 +258,7 @@ class Element : public ContainerNode {
   virtual void attach();
   virtual void detach();
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  virtual void recalcStyle(StyleChange = NoChange);
+  void recalcStyle(StyleChange = NoChange);
 
   ShadowRoot* shadowRoot() const;
   void setShadowRoot(PassRefPtr<ShadowRoot>, ExceptionCode&);
@@ -413,6 +413,8 @@ class Element : public ContainerNode {
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
                                int childCountDelta = 0);
+  virtual bool willRecalcStyle(StyleChange) { return true; }
+  virtual void didRecalcStyle(StyleChange) {}
 
   // The implementation of Element::attributeChanged() calls the following two
   // functions.

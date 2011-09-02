@@ -390,8 +390,6 @@ class Node : public EventTarget,
   // Note: This method only works properly after layout has occurred.
   bool hasNonEmptyBoundingBox() const;
 
-  virtual void recalcStyle(StyleChange = NoChange) {}
-
   unsigned nodeIndex() const;
 
   // Returns the DOM ownerDocument attribute. This method never returns NULL,
@@ -706,6 +704,7 @@ class Node : public EventTarget,
         1 << nodeStyleChangeShift | 1 << (nodeStyleChangeShift + 1),
 
     SelfOrAncestorHasDirAutoFlag = 1 << 27,
+    HasCustomWillOrDidRecalcStyle = 1 << 28,
 
 #if ENABLE(SVG)
     DefaultNodeFlags = IsParsingChildrenFinishedFlag |
@@ -716,7 +715,7 @@ class Node : public EventTarget,
 #endif
   };
 
-  // 4 bits remaining
+  // 3 bits remaining
 
   bool getFlag(NodeFlags mask) const { return m_nodeFlags & mask; }
   void setFlag(bool f, NodeFlags mask) const {
@@ -750,6 +749,13 @@ class Node : public EventTarget,
   NodeRareData* rareData() const;
   NodeRareData* ensureRareData();
   void clearRareData();
+
+  bool hasCustomWillOrDidRecalcStyle() const {
+    return getFlag(HasCustomWillOrDidRecalcStyle);
+  }
+  void setHasCustomWillOrDidRecalcStyle() {
+    setFlag(true, HasCustomWillOrDidRecalcStyle);
+  }
 
  private:
   // Do not use this method to change the document of a node until after the
