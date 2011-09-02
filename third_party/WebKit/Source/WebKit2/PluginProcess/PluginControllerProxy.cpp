@@ -640,6 +640,8 @@ void PluginControllerProxy::getPluginScriptableNPObject(
 
 void PluginControllerProxy::privateBrowsingStateChanged(
     bool isPrivateBrowsingEnabled) {
+  m_isPrivateBrowsingEnabled = isPrivateBrowsingEnabled;
+
   m_plugin->privateBrowsingStateChanged(isPrivateBrowsingEnabled);
 }
 
