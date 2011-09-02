@@ -165,7 +165,8 @@ bool SVGFontData::applySVGGlyphSelection(WidthIterator& iterator,
         parentRenderObject->style()->svgStyle()->isVerticalWritingMode();
     if (Element* parentRenderObjectElement =
             toElement(parentRenderObject->node())) {
-      language = parentRenderObjectElement->getAttribute(XMLNames::langAttr);
+      language =
+          parentRenderObjectElement->fastGetAttribute(XMLNames::langAttr);
 
       if (parentRenderObjectElement->hasTagName(SVGNames::altGlyphTag)) {
         SVGAltGlyphElement* altGlyph =

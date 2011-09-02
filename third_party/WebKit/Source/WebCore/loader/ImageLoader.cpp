@@ -154,7 +154,7 @@ void ImageLoader::updateFromElement() {
     return;
 
   AtomicString attr =
-      m_element->getAttribute(m_element->imageSourceAttributeName());
+      m_element->fastGetAttribute(m_element->imageSourceAttributeName());
 
   if (attr == m_failedLoadURL)
     return;

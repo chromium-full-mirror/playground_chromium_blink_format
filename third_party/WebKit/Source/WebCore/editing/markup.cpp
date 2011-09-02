@@ -584,7 +584,8 @@ static bool isElementPresentational(const Node* node) {
 
 static bool shouldIncludeWrapperForFullySelectedRoot(Node* fullySelectedRoot) {
   if (fullySelectedRoot->isElementNode() &&
-      static_cast<Element*>(fullySelectedRoot)->hasAttribute(backgroundAttr))
+      static_cast<Element*>(fullySelectedRoot)
+          ->fastHasAttribute(backgroundAttr))
     return true;
 
   RefPtr<EditingStyle> style =
@@ -756,12 +757,12 @@ String createMarkup(const Range* range,
              !fullySelectedRootStyle->style()->getPropertyCSSValue(
                  CSSPropertyBackgroundImage)) &&
             static_cast<Element*>(fullySelectedRoot)
-                ->hasAttribute(backgroundAttr))
+                ->fastHasAttribute(backgroundAttr))
           fullySelectedRootStyle->style()->setProperty(
               CSSPropertyBackgroundImage,
               "url('" +
                   static_cast<Element*>(fullySelectedRoot)
-                      ->getAttribute(backgroundAttr) +
+                      ->fastGetAttribute(backgroundAttr) +
                   "')");
 
         if (fullySelectedRootStyle->style()) {

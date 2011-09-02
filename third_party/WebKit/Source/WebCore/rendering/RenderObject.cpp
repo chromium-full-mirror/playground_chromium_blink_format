@@ -1116,7 +1116,8 @@ void RenderObject::addPDFURLRect(GraphicsContext* context,
   Node* n = node();
   if (!n || !n->isLink() || !n->isElementNode())
     return;
-  const AtomicString& href = static_cast<Element*>(n)->getAttribute(hrefAttr);
+  const AtomicString& href =
+      static_cast<Element*>(n)->fastGetAttribute(hrefAttr);
   if (href.isNull())
     return;
   context->setURLForRect(n->document()->completeURL(href), rect);

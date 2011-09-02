@@ -66,7 +66,7 @@ bool HTMLLabelElement::isFocusable() const {
 }
 
 HTMLFormControlElement* HTMLLabelElement::control() {
-  const AtomicString& controlId = getAttribute(forAttr);
+  const AtomicString& controlId = fastGetAttribute(forAttr);
   if (controlId.isNull()) {
     // Search the children and descendants of the label element for a form
     // element.

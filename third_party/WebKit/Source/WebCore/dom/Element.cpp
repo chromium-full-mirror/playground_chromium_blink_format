@@ -881,7 +881,7 @@ void Element::setPrefix(const AtomicString& prefix, ExceptionCode& ec) {
 }
 
 KURL Element::baseURI() const {
-  const AtomicString& baseAttribute = getAttribute(baseAttr);
+  const AtomicString& baseAttribute = fastGetAttribute(baseAttr);
   KURL base(KURL(), baseAttribute);
   if (!base.protocol().isEmpty())
     return base;
@@ -2062,7 +2062,7 @@ void Element::setContainsFullScreenElementOnAncestorsCrossingFrameBoundaries(
 #endif
 
 SpellcheckAttributeState Element::spellcheckAttributeState() const {
-  const AtomicString& value = getAttribute(HTMLNames::spellcheckAttr);
+  const AtomicString& value = fastGetAttribute(spellcheckAttr);
   if (value == nullAtom)
     return SpellcheckAttributeDefault;
   if (equalIgnoringCase(value, "true") || equalIgnoringCase(value, ""))

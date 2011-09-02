@@ -72,7 +72,7 @@ void HTMLTrackElement::willRemove() {
 }
 
 KURL HTMLTrackElement::src() const {
-  return document()->completeURL(getAttribute(srcAttr));
+  return document()->completeURL(fastGetAttribute(srcAttr));
 }
 
 void HTMLTrackElement::setSrc(const String& url) {
@@ -80,7 +80,7 @@ void HTMLTrackElement::setSrc(const String& url) {
 }
 
 String HTMLTrackElement::kind() const {
-  return getAttribute(kindAttr);
+  return fastGetAttribute(kindAttr);
 }
 
 void HTMLTrackElement::setKind(const String& kind) {
@@ -88,7 +88,7 @@ void HTMLTrackElement::setKind(const String& kind) {
 }
 
 String HTMLTrackElement::srclang() const {
-  return getAttribute(srclangAttr);
+  return fastGetAttribute(srclangAttr);
 }
 
 void HTMLTrackElement::setSrclang(const String& srclang) {
@@ -96,7 +96,7 @@ void HTMLTrackElement::setSrclang(const String& srclang) {
 }
 
 String HTMLTrackElement::label() const {
-  return getAttribute(labelAttr);
+  return fastGetAttribute(labelAttr);
 }
 
 void HTMLTrackElement::setLabel(const String& label) {
@@ -104,7 +104,7 @@ void HTMLTrackElement::setLabel(const String& label) {
 }
 
 bool HTMLTrackElement::isDefault() const {
-  return hasAttribute(defaultAttr);
+  return fastHasAttribute(defaultAttr);
 }
 
 void HTMLTrackElement::setIsDefault(bool isDefault) {
@@ -118,7 +118,7 @@ bool HTMLTrackElement::isURLAttribute(Attribute* attribute) const {
 void HTMLTrackElement::load(ScriptExecutionContext* context) {
   m_track = LoadableTextTrack::create(kind(), label(), srclang(), isDefault());
 
-  if (hasAttribute(srcAttr))
+  if (fastHasAttribute(srcAttr))
     m_track->load(getNonEmptyURLAttribute(srcAttr), context);
 }
 }

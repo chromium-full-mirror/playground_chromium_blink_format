@@ -34,9 +34,10 @@ namespace WebCore {
 using namespace HTMLNames;
 
 StepRange::StepRange(const HTMLInputElement* element) {
-  if (element->hasAttribute(precisionAttr)) {
+  const AtomicString& precisionValue = element->fastGetAttribute(precisionAttr);
+  if (!precisionValue.isNull()) {
     step = 1.0;
-    hasStep = !equalIgnoringCase(element->getAttribute(precisionAttr), "float");
+    hasStep = !equalIgnoringCase(precisionValue.string(), "float");
   } else
     hasStep = element->getAllowedValueStep(&step);
 

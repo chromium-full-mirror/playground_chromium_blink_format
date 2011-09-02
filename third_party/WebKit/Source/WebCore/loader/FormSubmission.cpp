@@ -156,14 +156,17 @@ PassRefPtr<FormSubmission> FormSubmission::create(
   copiedAttributes.copyFrom(attributes);
   if (submitButton) {
     String attributeValue;
-    if (!(attributeValue = submitButton->getAttribute(formactionAttr)).isNull())
+    if (!(attributeValue = submitButton->fastGetAttribute(formactionAttr))
+             .isNull())
       copiedAttributes.parseAction(attributeValue);
-    if (!(attributeValue = submitButton->getAttribute(formenctypeAttr))
+    if (!(attributeValue = submitButton->fastGetAttribute(formenctypeAttr))
              .isNull())
       copiedAttributes.parseEncodingType(attributeValue);
-    if (!(attributeValue = submitButton->getAttribute(formmethodAttr)).isNull())
+    if (!(attributeValue = submitButton->fastGetAttribute(formmethodAttr))
+             .isNull())
       copiedAttributes.parseMethodType(attributeValue);
-    if (!(attributeValue = submitButton->getAttribute(formtargetAttr)).isNull())
+    if (!(attributeValue = submitButton->fastGetAttribute(formtargetAttr))
+             .isNull())
       copiedAttributes.setTarget(attributeValue);
   }
 

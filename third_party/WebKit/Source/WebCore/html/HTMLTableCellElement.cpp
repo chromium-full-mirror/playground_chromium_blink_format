@@ -123,11 +123,11 @@ bool HTMLTableCellElement::isURLAttribute(Attribute* attr) const {
 }
 
 String HTMLTableCellElement::abbr() const {
-  return getAttribute(abbrAttr);
+  return fastGetAttribute(abbrAttr);
 }
 
 String HTMLTableCellElement::axis() const {
-  return getAttribute(axisAttr);
+  return fastGetAttribute(axisAttr);
 }
 
 void HTMLTableCellElement::setColSpan(int n) {
@@ -135,7 +135,7 @@ void HTMLTableCellElement::setColSpan(int n) {
 }
 
 String HTMLTableCellElement::headers() const {
-  return getAttribute(headersAttr);
+  return fastGetAttribute(headersAttr);
 }
 
 void HTMLTableCellElement::setRowSpan(int n) {
@@ -143,7 +143,7 @@ void HTMLTableCellElement::setRowSpan(int n) {
 }
 
 String HTMLTableCellElement::scope() const {
-  return getAttribute(scopeAttr);
+  return fastGetAttribute(scopeAttr);
 }
 
 void HTMLTableCellElement::addSubresourceAttributeURLs(
@@ -151,7 +151,7 @@ void HTMLTableCellElement::addSubresourceAttributeURLs(
   HTMLTablePartElement::addSubresourceAttributeURLs(urls);
 
   addSubresourceURL(urls,
-                    document()->completeURL(getAttribute(backgroundAttr)));
+                    document()->completeURL(fastGetAttribute(backgroundAttr)));
 }
 
 HTMLTableCellElement* HTMLTableCellElement::cellAbove() const {

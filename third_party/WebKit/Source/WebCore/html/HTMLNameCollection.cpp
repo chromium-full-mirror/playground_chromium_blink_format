@@ -60,7 +60,7 @@ Element* HTMLNameCollection::itemAfter(Element* previous) const {
         if (e->hasTagName(imgTag) || e->hasTagName(formTag) ||
             e->hasTagName(appletTag) || e->hasTagName(embedTag) ||
             e->hasTagName(objectTag))
-          if (e->getAttribute(nameAttr) == m_name)
+          if (e->fastGetAttribute(nameAttr) == m_name)
             return e;
         if (e->getIdAttribute() == m_name)
           return e;
@@ -71,20 +71,20 @@ Element* HTMLNameCollection::itemAfter(Element* previous) const {
         // a name attribute (this very strange rule matches IE)
         if (e->hasTagName(formTag) || e->hasTagName(embedTag) ||
             e->hasTagName(iframeTag)) {
-          if (e->getAttribute(nameAttr) == m_name)
+          if (e->fastGetAttribute(nameAttr) == m_name)
             return e;
         } else if (e->hasTagName(appletTag)) {
-          if (e->getAttribute(nameAttr) == m_name ||
+          if (e->fastGetAttribute(nameAttr) == m_name ||
               e->getIdAttribute() == m_name)
             return e;
         } else if (e->hasTagName(objectTag)) {
-          if ((e->getAttribute(nameAttr) == m_name ||
+          if ((e->fastGetAttribute(nameAttr) == m_name ||
                e->getIdAttribute() == m_name) &&
               static_cast<HTMLObjectElement*>(e)->isDocNamedItem())
             return e;
         } else if (e->hasTagName(imgTag)) {
-          if (e->getAttribute(nameAttr) == m_name ||
-              (e->getIdAttribute() == m_name && e->hasAttribute(nameAttr)))
+          if (e->fastGetAttribute(nameAttr) == m_name ||
+              (e->getIdAttribute() == m_name && e->fastHasAttribute(nameAttr)))
             return e;
         }
         break;

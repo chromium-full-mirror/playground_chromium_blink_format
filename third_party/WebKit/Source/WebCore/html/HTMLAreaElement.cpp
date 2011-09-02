@@ -238,6 +238,6 @@ bool HTMLAreaElement::supportsFocus() const {
 }
 
 String HTMLAreaElement::target() const {
-  return getAttribute(targetAttr);
+  return fastGetAttribute(targetAttr);
 }
 }

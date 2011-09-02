@@ -93,7 +93,8 @@ static KURL getURLForImageNode(Node* node) {
   AtomicString urlString;
   if (node->hasTagName(HTMLNames::imgTag) ||
       node->hasTagName(HTMLNames::inputTag))
-    urlString = static_cast<Element*>(node)->getAttribute(HTMLNames::srcAttr);
+    urlString =
+        static_cast<Element*>(node)->fastGetAttribute(HTMLNames::srcAttr);
 #if ENABLE(SVG)
   else if (node->hasTagName(SVGNames::imageTag))
     urlString = static_cast<Element*>(node)->getAttribute(XLinkNames::hrefAttr);
@@ -101,7 +102,7 @@ static KURL getURLForImageNode(Node* node) {
   else if (node->hasTagName(HTMLNames::embedTag) ||
            node->hasTagName(HTMLNames::objectTag)) {
     Element* element = static_cast<Element*>(node);
-    urlString = element->getAttribute(element->imageSourceAttributeName());
+    urlString = element->fastGetAttribute(element->imageSourceAttributeName());
   }
   return urlString.isEmpty()
              ? KURL()
