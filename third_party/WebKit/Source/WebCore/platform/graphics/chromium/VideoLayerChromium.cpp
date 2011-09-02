@@ -57,7 +57,6 @@ VideoLayerChromium::VideoLayerChromium(GraphicsLayerChromium* owner,
       m_skipsDraw(true),
       m_frameFormat(VideoFrameChromium::Invalid),
       m_provider(provider),
-      m_layerTreeHost(0),
       m_currentFrame(0) {}
 
 VideoLayerChromium::~VideoLayerChromium() {
@@ -70,6 +69,8 @@ PassRefPtr<CCLayerImpl> VideoLayerChromium::createCCLayerImpl() {
 
 void VideoLayerChromium::cleanupResources() {
   LayerChromium::cleanupResources();
+  for (size_t i = 0; i < 3; ++i)
+    m_textures[i].m_texture.clear();
   releaseCurrentFrame();
 }
 
@@ -142,18 +143,16 @@ void VideoLayerChromium::pushPropertiesTo(CCLayerImpl* layer) {
   }
 }
 
-void VideoLayerChromium::setLayerTreeHost(CCLayerTreeHost* layerTreeHost) {
-  LayerChromium::setLayerTreeHost(layerTreeHost);
-  if (m_layerTreeHost == layerTreeHost)
-    return;
-
-  m_layerTreeHost = layerTreeHost;
-
-  for (size_t i = 0; i < 3; ++i) {
-    m_textures[i].m_visibleSize = IntSize();
-    m_textures[i].m_texture =
-        ManagedTexture::create(layerTreeHost->contentsTextureManager());
+void VideoLayerChromium::setLayerTreeHost(CCLayerTreeHost* host) {
+  if (layerTreeHost() != host) {
+    for (size_t i = 0; i < 3; ++i) {
+      m_textures[i].m_visibleSize = IntSize();
+      m_textures[i].m_texture =
+          ManagedTexture::create(host->contentsTextureManager());
+    }
   }
+
+  LayerChromium::setLayerTreeHost(host);
 }
 
 GC3Denum VideoLayerChromium::determineTextureFormat(
@@ -172,12 +171,12 @@ GC3Denum VideoLayerChromium::determineTextureFormat(
 
 bool VideoLayerChromium::reserveTextures(const VideoFrameChromium* frame,
                                          GC3Denum textureFormat) {
-  ASSERT(m_layerTreeHost);
+  ASSERT(layerTreeHost());
   ASSERT(frame);
   ASSERT(textureFormat != GraphicsContext3D::INVALID_VALUE);
 
   int maxTextureSize =
-      m_layerTreeHost->layerRendererCapabilities().maxTextureSize;
+      layerTreeHost()->layerRendererCapabilities().maxTextureSize;
 
   for (unsigned plane = 0; plane < frame->planes(); plane++) {
     IntSize requiredTextureSize = frame->requiredTextureSize(plane);
