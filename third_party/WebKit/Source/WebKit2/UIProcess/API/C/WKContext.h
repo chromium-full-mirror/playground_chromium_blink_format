@@ -240,6 +240,8 @@ WK_EXPORT void WKContextGetStatistics(WKContextRef context,
                                       void* functionContext,
                                       WKContextGetStatisticsFunction function);
 
+WK_EXPORT void WKContextGarbageCollectJavaScriptObjects(WKContextRef context);
+
 #ifdef __cplusplus
 }
 #endif

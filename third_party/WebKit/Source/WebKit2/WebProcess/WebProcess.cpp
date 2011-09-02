@@ -1011,6 +1011,10 @@ void WebProcess::getWebCoreStatistics(uint64_t callbackID) {
       Messages::WebContext::DidGetWebCoreStatistics(data, callbackID), 0);
 }
 
+void WebProcess::garbageCollectJavaScriptObjects() {
+  gcController().garbageCollectNow();
+}
+
 #if ENABLE(PLUGIN_PROCESS)
 void WebProcess::pluginProcessCrashed(const String& pluginPath) {
   m_pluginProcessConnectionManager.pluginProcessCrashed(pluginPath);
