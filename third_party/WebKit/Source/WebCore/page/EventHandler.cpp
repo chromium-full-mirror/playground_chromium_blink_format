@@ -2437,10 +2437,11 @@ bool EventHandler::handleGestureEvent(
       const float tickDivisor = (float)WheelEvent::tickMultiplier;
       // FIXME: Replace this interim implementation once the above fixme has
       // been addressed.
-      IntPoint point(gestureEvent.position().x() + gestureEvent.deltaX(),
-                     gestureEvent.position().y() + gestureEvent.deltaY());
+      IntPoint point(gestureEvent.position().x(), gestureEvent.position().y());
+      IntPoint globalPoint(gestureEvent.globalPosition().x(),
+                           gestureEvent.globalPosition().y());
       PlatformWheelEvent syntheticWheelEvent(
-          point, point, gestureEvent.deltaX(), gestureEvent.deltaY(),
+          point, globalPoint, gestureEvent.deltaX(), gestureEvent.deltaY(),
           gestureEvent.deltaX() / tickDivisor,
           gestureEvent.deltaY() / tickDivisor, ScrollByPixelWheelEvent,
           /* isAccepted */ false, gestureEvent.shiftKey(),
