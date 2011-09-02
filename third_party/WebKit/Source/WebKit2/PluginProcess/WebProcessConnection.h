@@ -54,6 +54,8 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
 
   void removePluginControllerProxy(PluginControllerProxy*, Plugin*);
 
+  static void setGlobalException(const String&);
+
  private:
   WebProcessConnection(CoreIPC::Connection::Identifier);
 
