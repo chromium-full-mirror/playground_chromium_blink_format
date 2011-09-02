@@ -45,6 +45,7 @@
 #include "ExceptionCode.h"
 #include "FontFeatureSettings.h"
 #include "FontFeatureValue.h"
+#include "Pair.h"
 #include "Rect.h"
 #include "RenderBox.h"
 #include "RenderLayer.h"
@@ -69,20 +70,20 @@ static const int computedProperties[] = {
     CSSPropertyBorderBottomColor, CSSPropertyBorderBottomLeftRadius,
     CSSPropertyBorderBottomRightRadius, CSSPropertyBorderBottomStyle,
     CSSPropertyBorderBottomWidth, CSSPropertyBorderCollapse,
-    CSSPropertyBorderImageSlice, CSSPropertyBorderImageSource,
-    CSSPropertyBorderLeftColor, CSSPropertyBorderLeftStyle,
-    CSSPropertyBorderLeftWidth, CSSPropertyBorderRightColor,
-    CSSPropertyBorderRightStyle, CSSPropertyBorderRightWidth,
-    CSSPropertyBorderTopColor, CSSPropertyBorderTopLeftRadius,
-    CSSPropertyBorderTopRightRadius, CSSPropertyBorderTopStyle,
-    CSSPropertyBorderTopWidth, CSSPropertyBottom, CSSPropertyBoxShadow,
-    CSSPropertyBoxSizing, CSSPropertyCaptionSide, CSSPropertyClear,
-    CSSPropertyClip, CSSPropertyColor, CSSPropertyCursor, CSSPropertyDirection,
-    CSSPropertyDisplay, CSSPropertyEmptyCells, CSSPropertyFloat,
-    CSSPropertyFontFamily, CSSPropertyFontSize, CSSPropertyFontStyle,
-    CSSPropertyFontVariant, CSSPropertyFontWeight, CSSPropertyHeight,
-    CSSPropertyImageRendering, CSSPropertyLeft, CSSPropertyLetterSpacing,
-    CSSPropertyLineHeight, CSSPropertyListStyleImage,
+    CSSPropertyBorderImageRepeat, CSSPropertyBorderImageSlice,
+    CSSPropertyBorderImageSource, CSSPropertyBorderLeftColor,
+    CSSPropertyBorderLeftStyle, CSSPropertyBorderLeftWidth,
+    CSSPropertyBorderRightColor, CSSPropertyBorderRightStyle,
+    CSSPropertyBorderRightWidth, CSSPropertyBorderTopColor,
+    CSSPropertyBorderTopLeftRadius, CSSPropertyBorderTopRightRadius,
+    CSSPropertyBorderTopStyle, CSSPropertyBorderTopWidth, CSSPropertyBottom,
+    CSSPropertyBoxShadow, CSSPropertyBoxSizing, CSSPropertyCaptionSide,
+    CSSPropertyClear, CSSPropertyClip, CSSPropertyColor, CSSPropertyCursor,
+    CSSPropertyDirection, CSSPropertyDisplay, CSSPropertyEmptyCells,
+    CSSPropertyFloat, CSSPropertyFontFamily, CSSPropertyFontSize,
+    CSSPropertyFontStyle, CSSPropertyFontVariant, CSSPropertyFontWeight,
+    CSSPropertyHeight, CSSPropertyImageRendering, CSSPropertyLeft,
+    CSSPropertyLetterSpacing, CSSPropertyLineHeight, CSSPropertyListStyleImage,
     CSSPropertyListStylePosition, CSSPropertyListStyleType,
     CSSPropertyMarginBottom, CSSPropertyMarginLeft, CSSPropertyMarginRight,
     CSSPropertyMarginTop, CSSPropertyMaxHeight, CSSPropertyMaxWidth,
@@ -138,14 +139,14 @@ static const int computedProperties[] = {
     CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
     CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
     CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskBoxImage,
-    CSSPropertyWebkitMaskBoxImageSlice, CSSPropertyWebkitMaskBoxImageSource,
-    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
-    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
-    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
-    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
-    CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
-    CSSPropertyWebkitRtlOrdering, CSSPropertyWebkitTextCombine,
-    CSSPropertyWebkitTextDecorationsInEffect,
+    CSSPropertyWebkitMaskBoxImageRepeat, CSSPropertyWebkitMaskBoxImageSlice,
+    CSSPropertyWebkitMaskBoxImageSource, CSSPropertyWebkitMaskClip,
+    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
+    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
+    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
+    CSSPropertyWebkitNbspMode, CSSPropertyWebkitPerspective,
+    CSSPropertyWebkitPerspectiveOrigin, CSSPropertyWebkitRtlOrdering,
+    CSSPropertyWebkitTextCombine, CSSPropertyWebkitTextDecorationsInEffect,
     CSSPropertyWebkitTextEmphasisColor, CSSPropertyWebkitTextEmphasisPosition,
     CSSPropertyWebkitTextEmphasisStyle, CSSPropertyWebkitTextFillColor,
     CSSPropertyWebkitTextOrientation, CSSPropertyWebkitTextSecurity,
@@ -187,6 +188,8 @@ static int valueForRepeatRule(int rule) {
       return CSSValueRepeat;
     case RoundImageRule:
       return CSSValueRound;
+    case SpaceImageRule:
+      return CSSValueSpace;
     default:
       return CSSValueStretch;
   }
@@ -237,6 +240,16 @@ static PassRefPtr<CSSBorderImageSliceValue> valueForNinePieceImageSlice(
   return CSSBorderImageSliceValue::create(rect, image.fill());
 }
 
+static PassRefPtr<CSSValue> valueForNinePieceImageRepeat(
+    const NinePieceImage& image,
+    CSSPrimitiveValueCache* primitiveValueCache) {
+  return primitiveValueCache->createValue(
+      Pair::create(primitiveValueCache->createIdentifierValue(
+                       valueForRepeatRule(image.horizontalRule())),
+                   primitiveValueCache->createIdentifierValue(
+                       valueForRepeatRule(image.verticalRule()))));
+}
+
 static PassRefPtr<CSSValue> valueForNinePieceImage(
     const NinePieceImage& image,
     CSSPrimitiveValueCache* primitiveValueCache) {
@@ -251,9 +264,12 @@ static PassRefPtr<CSSValue> valueForNinePieceImage(
   // Create the slices.
   RefPtr<CSSBorderImageSliceValue> slice =
       valueForNinePieceImageSlice(image, primitiveValueCache);
-  return CSSBorderImageValue::create(imageValue, slice,
-                                     valueForRepeatRule(image.horizontalRule()),
-                                     valueForRepeatRule(image.verticalRule()));
+
+  // Create the repeat rules.
+  RefPtr<CSSValue> repeat =
+      valueForNinePieceImageRepeat(image, primitiveValueCache);
+
+  return CSSBorderImageValue::create(imageValue, slice, repeat);
 }
 
 inline static PassRefPtr<CSSPrimitiveValue> zoomAdjustedPixelValue(
@@ -1773,11 +1789,17 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
               : CSSValueVisible);
     case CSSPropertyWebkitBorderImage:
       return valueForNinePieceImage(style->borderImage(), primitiveValueCache);
+    case CSSPropertyBorderImageRepeat:
+      return valueForNinePieceImageRepeat(style->borderImage(),
+                                          primitiveValueCache);
     case CSSPropertyBorderImageSlice:
       return valueForNinePieceImageSlice(style->borderImage(),
                                          primitiveValueCache);
     case CSSPropertyWebkitMaskBoxImage:
       return valueForNinePieceImage(style->maskBoxImage(), primitiveValueCache);
+    case CSSPropertyWebkitMaskBoxImageRepeat:
+      return valueForNinePieceImageRepeat(style->maskBoxImage(),
+                                          primitiveValueCache);
     case CSSPropertyWebkitMaskBoxImageSlice:
       return valueForNinePieceImageSlice(style->maskBoxImage(),
                                          primitiveValueCache);

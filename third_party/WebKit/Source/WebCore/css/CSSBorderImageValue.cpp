@@ -29,12 +29,8 @@ namespace WebCore {
 CSSBorderImageValue::CSSBorderImageValue(
     PassRefPtr<CSSValue> image,
     PassRefPtr<CSSBorderImageSliceValue> slice,
-    int horizontalRule,
-    int verticalRule)
-    : m_image(image),
-      m_slice(slice),
-      m_horizontalSizeRule(horizontalRule),
-      m_verticalSizeRule(verticalRule) {}
+    PassRefPtr<CSSValue> repeat)
+    : m_image(image), m_slice(slice), m_repeat(repeat) {}
 
 CSSBorderImageValue::~CSSBorderImageValue() {}
 
@@ -48,9 +44,7 @@ String CSSBorderImageValue::cssText() const {
 
   // Now the keywords.
   text += " ";
-  text += CSSPrimitiveValue::createIdentifier(m_horizontalSizeRule)->cssText();
-  text += " ";
-  text += CSSPrimitiveValue::createIdentifier(m_verticalSizeRule)->cssText();
+  text += m_repeat->cssText();
 
   return text;
 }
