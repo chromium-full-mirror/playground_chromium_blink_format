@@ -101,7 +101,7 @@ class HTMLElement : public StyledElement {
   virtual bool mapToEntry(const QualifiedName& attrName,
                           MappedAttributeEntry& result) const;
   virtual void parseMappedAttribute(Attribute*);
-  unsigned parseBorderWidthAttribute(Attribute*);
+  void applyBorderAttribute(Attribute*);
 
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
