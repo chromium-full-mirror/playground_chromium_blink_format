@@ -48,6 +48,10 @@ bool FloatSize::isZero() const {
          fabs(m_height) < numeric_limits<float>::epsilon();
 }
 
+bool FloatSize::isExpressibleAsIntSize() const {
+  return isWithinIntRange(m_width) && isWithinIntRange(m_height);
+}
+
 FloatSize FloatSize::narrowPrecision(double width, double height) {
   return FloatSize(narrowPrecisionToFloat(width),
                    narrowPrecisionToFloat(height));

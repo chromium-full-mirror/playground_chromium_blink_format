@@ -26,6 +26,7 @@
 
 #include "Image.h"
 #include <wtf/ByteArray.h>
+#include <wtf/CheckedArithmetic.h>
 #include <wtf/RefPtr.h>
 #include <wtf/RetainPtr.h>
 
@@ -51,7 +52,7 @@ class ImageBufferData {
 
   RetainPtr<CGDataProviderRef> m_dataProvider;
   CGBitmapInfo m_bitmapInfo;
-  unsigned m_bytesPerRow;
+  Checked<unsigned, RecordOverflow> m_bytesPerRow;
   CGColorSpaceRef m_colorSpace;
   RetainPtr<IOSurfaceRef> m_surface;
 

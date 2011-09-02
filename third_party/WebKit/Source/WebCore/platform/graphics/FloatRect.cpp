@@ -50,6 +50,12 @@ FloatRect FloatRect::narrowPrecision(double x,
                    narrowPrecisionToFloat(height));
 }
 
+bool FloatRect::isExpressibleAsIntRect() const {
+  return isWithinIntRange(x()) && isWithinIntRange(y()) &&
+         isWithinIntRange(width()) && isWithinIntRange(height()) &&
+         isWithinIntRange(maxX()) && isWithinIntRange(maxY());
+}
+
 bool FloatRect::intersects(const FloatRect& other) const {
   // Checking emptiness handles negative widths as well as zero.
   return !isEmpty() && !other.isEmpty() && x() < other.maxX() &&
