@@ -63,7 +63,8 @@ class PrivateBrowsing : public PluginTest {
 
    private:
     PrivateBrowsing* pluginTest() const {
-      return static_cast<PrivateBrowsing*>(Object::pluginTest());
+      return static_cast<PrivateBrowsing*>(
+          Object<ScriptableObject>::pluginTest());
     }
   };
 
