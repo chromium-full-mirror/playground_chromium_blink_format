@@ -240,9 +240,6 @@ class Element : public ContainerNode {
   // convenience methods which ignore exceptions
   void setAttribute(const QualifiedName&, const AtomicString& value);
   void setBooleanAttribute(const QualifiedName& name, bool);
-  // Please don't use setCStringAttribute in performance-sensitive code;
-  // use a static AtomicString value instead to avoid the conversion overhead.
-  void setCStringAttribute(const QualifiedName&, const char* cStringValue);
 
   NamedNodeMap* attributes(bool readonly = false) const;
 
@@ -297,8 +294,6 @@ class Element : public ContainerNode {
   String outerText();
 
   virtual String title() const;
-
-  String openTagStartToString() const;
 
   void updateId(const AtomicString& oldId, const AtomicString& newId);
 
