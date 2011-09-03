@@ -137,9 +137,16 @@ class Graph : public Vector<Node, 64> {
                           RegisterFile::CallFrameHeaderSize;
       mergePrediction(m_argumentPredictions[argument].m_value,
                       makePrediction(prediction, source));
-    } else if ((unsigned)operand < m_variablePredictions.size())
-      mergePrediction(m_variablePredictions[operand].m_value,
-                      makePrediction(prediction, source));
+      return;
+    }
+
+    if ((unsigned)operand >= m_variablePredictions.size()) {
+      ASSERT(operand >= 0);
+      m_variablePredictions.resize(operand + 1);
+    }
+
+    mergePrediction(m_variablePredictions[operand].m_value,
+                    makePrediction(prediction, source));
   }
 
   void predictGlobalVar(unsigned varNumber,
