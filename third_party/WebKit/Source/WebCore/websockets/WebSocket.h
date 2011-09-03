@@ -46,6 +46,7 @@
 
 namespace WebCore {
 
+class ArrayBuffer;
 class Blob;
 class ThreadableWebSocketChannel;
 
@@ -70,6 +71,7 @@ class WebSocket : public RefCounted<WebSocket>,
                ExceptionCode&);
 
   bool send(const String& message, ExceptionCode&);
+  bool send(ArrayBuffer*, ExceptionCode&);
   bool send(Blob*, ExceptionCode&);
 
   void close(int code, const String& reason, ExceptionCode&);
