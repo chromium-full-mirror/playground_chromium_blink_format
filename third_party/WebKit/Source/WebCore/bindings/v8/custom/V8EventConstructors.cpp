@@ -31,6 +31,7 @@
 #include "config.h"
 #include "EventConstructors.h"
 
+#include "CustomEvent.h"
 #include "Document.h"
 #include "DocumentFragment.h"
 #include "Node.h"
@@ -38,6 +39,7 @@
 #include "OptionsObject.h"
 #include "V8Binding.h"
 #include "V8BindingMacros.h"
+#include "V8CustomEvent.h"
 #include "V8Document.h"
 #include "V8Event.h"
 #include "V8Node.h"
@@ -78,8 +80,8 @@ static v8::Handle<v8::Value> constructV8Event(
   return toV8(event.release(), args.Holder());
 }
 
-#define DICTIONARY_START(EventType)                         \
-  static bool fill##EventType##Init(Event##Init& eventInit, \
+#define DICTIONARY_START(EventType)                             \
+  static bool fill##EventType##Init(EventType##Init& eventInit, \
                                     const OptionsObject& options) {
 #define DICTIONARY_END(EventType)                           \
   return true;                                              \
@@ -91,8 +93,8 @@ static v8::Handle<v8::Value> constructV8Event(
         args, fill##EventType##Init, &info);                \
   }
 
-#define FILL_PARENT_PROPERTIES(parentEventType) \
-  if (!fill##parentEventType##Init(eventInit))  \
+#define FILL_PARENT_PROPERTIES(parentEventType)         \
+  if (!fill##parentEventType##Init(eventInit, options)) \
     return false;
 
 #define FILL_PROPERTY(propertyName)  \
@@ -103,5 +105,9 @@ INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_EVENT(DICTIONARY_START,
                                                DICTIONARY_END,
                                                FILL_PARENT_PROPERTIES,
                                                FILL_PROPERTY)
+INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_CUSTOM_EVENT(DICTIONARY_START,
+                                                      DICTIONARY_END,
+                                                      FILL_PARENT_PROPERTIES,
+                                                      FILL_PROPERTY)
 
 }  // namespace WebCore
