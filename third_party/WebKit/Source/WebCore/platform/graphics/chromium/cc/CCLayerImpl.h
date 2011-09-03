@@ -39,6 +39,7 @@
 
 namespace WebCore {
 
+class CCLayerSorter;
 class LayerChromium;
 class LayerRendererChromium;
 
@@ -279,6 +280,10 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   // Points to the layer renderer that updates and draws this layer.
   RefPtr<LayerRendererChromium> m_layerRenderer;
 };
+
+void sortLayers(Vector<RefPtr<CCLayerImpl>>::iterator first,
+                Vector<RefPtr<CCLayerImpl>>::iterator end,
+                CCLayerSorter*);
 }
 
 #endif  // CCLayerImpl_h

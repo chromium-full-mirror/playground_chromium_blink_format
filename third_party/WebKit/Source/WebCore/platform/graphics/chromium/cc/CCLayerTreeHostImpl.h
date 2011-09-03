@@ -81,8 +81,6 @@ class CCLayerTreeHostImpl {
     m_sourceFrameNumber = frameNumber;
   }
 
-  void updateLayers();
-
   void setViewport(const IntSize& viewportSize);
   const IntSize& viewportSize() const { return m_viewportSize; }
 
