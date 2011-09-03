@@ -35,6 +35,7 @@ class SlotVisitor : public MarkStack {
   SlotVisitor(void* jsArrayVPtr);
 
   void drain();
+  void harvestWeakReferences();
 
  private:
   void visitChildren(JSCell*);
