@@ -132,6 +132,9 @@ class ResourceHandleClient {
     return true;
   }
 #endif
+#if PLATFORM(CHROMIUM)
+  virtual void didDownloadData(ResourceHandle*, int /*dataLength*/) {}
+#endif
 #if ENABLE(BLOB)
   virtual AsyncFileStream* createAsyncFileStream(FileStreamClient*) {
     return 0;

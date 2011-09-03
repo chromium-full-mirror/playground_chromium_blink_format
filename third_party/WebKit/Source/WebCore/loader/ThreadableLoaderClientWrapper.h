@@ -99,6 +99,13 @@ class ThreadableLoaderClientWrapper
       m_client->didReceiveResponse(identifier, response);
   }
 
+#if PLATFORM(CHROMIUM)
+  void didDownloadData(int dataLength) {
+    if (m_client)
+      m_client->didDownloadData(dataLength);
+  }
+#endif
+
  protected:
   ThreadableLoaderClientWrapper(ThreadableLoaderClient* client)
       : m_client(client), m_done(false) {}

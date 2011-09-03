@@ -61,6 +61,7 @@ class ResourceHandleInternal : public WebKit::WebURLLoaderClient {
                            unsigned long long totalBytesToBeSent);
   virtual void didReceiveResponse(WebKit::WebURLLoader*,
                                   const WebKit::WebURLResponse&);
+  virtual void didDownloadData(WebKit::WebURLLoader*, int dataLength);
   virtual void didReceiveData(WebKit::WebURLLoader*,
                               const char* data,
                               int dataLength,

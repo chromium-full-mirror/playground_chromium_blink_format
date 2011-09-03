@@ -63,6 +63,10 @@ class SubresourceLoaderClient {
   virtual void didReceiveAuthenticationChallenge(
       SubresourceLoader*,
       const AuthenticationChallenge&) {}
+
+#if PLATFORM(CHROMIUM)
+  virtual void didDownloadData(SubresourceLoader*, int /*dataLength*/) {}
+#endif
 };
 
 }  // namespace WebCore
