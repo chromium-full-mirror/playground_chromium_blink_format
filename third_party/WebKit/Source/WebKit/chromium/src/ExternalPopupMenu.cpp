@@ -141,7 +141,12 @@ void ExternalPopupMenu::getPopupMenuInfo(WebPopupMenuInfo* info) {
   info->selectedIndex = m_popupMenuClient->selectedIndex();
   info->rightAligned =
       m_popupMenuClient->menuStyle().textDirection() == WebCore::RTL;
+#if ENABLE(NO_LISTBOX_RENDERING)
+  // FIXME: Why is this cast safe?
+  ListPopupMenuClient* client =
+      static_cast<ListPopupMenuClient*>(m_popupMenuClient);
+  info->allowMultipleSelection = client->multiple();
+#endif
   info->items.swap(items);
 }
-
-}  // namespace WebKit
+}
