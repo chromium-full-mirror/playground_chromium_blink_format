@@ -75,7 +75,7 @@ using namespace Gdiplus;
 class GraphicsHDC {
  public:
   GraphicsHDC(wxDC* dc) {
-#if wxUSE_GRAPHICS_CONTEXT
+#if wxUSE_GRAPHICS_CONTEXT && (!defined(wxUSE_CAIRO) || !wxUSE_CAIRO)
     m_graphics = NULL;
     wxGCDC* gcdc = wxDynamicCast(dc, wxGCDC);
     if (gcdc) {
@@ -87,7 +87,7 @@ class GraphicsHDC {
   }
 
   ~GraphicsHDC() {
-#if wxUSE_GRAPHICS_CONTEXT
+#if wxUSE_GRAPHICS_CONTEXT && (!defined(wxUSE_CAIRO) || !wxUSE_CAIRO)
     if (m_graphics)
       m_graphics->ReleaseHDC(m_hdc);
 #endif
@@ -97,7 +97,7 @@ class GraphicsHDC {
 
  private:
   HDC m_hdc;
-#if wxUSE_GRAPHICS_CONTEXT
+#if wxUSE_GRAPHICS_CONTEXT && (!defined(wxUSE_CAIRO) || !wxUSE_CAIRO)
   Graphics* m_graphics;
 #endif
 };
@@ -140,7 +140,7 @@ void wxRenderer_DrawScrollbar(wxWindow* window,
   int xpState = TS_NORMAL;
   wxRect transRect = rect;
 
-#if USE(WXGC)
+#if USE(WXGC) && !defined(wxUSE_CAIRO) || !wxUSE_CAIRO
   // when going from GdiPlus -> Gdi, any GdiPlus transformations are lost
   // so we need to alter the coordinates to reflect their transformed point.
   double xtrans = 0;
@@ -152,6 +152,8 @@ void wxRenderer_DrawScrollbar(wxWindow* window,
 
   transRect.x += (int)xtrans;
   transRect.y += (int)ytrans;
+#else
+
 #endif
 
   RECT r;

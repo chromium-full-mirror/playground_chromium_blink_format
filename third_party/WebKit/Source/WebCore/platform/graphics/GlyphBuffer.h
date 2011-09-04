@@ -43,7 +43,7 @@
 #include <ApplicationServices/ApplicationServices.h>
 #endif
 
-#if USE(CAIRO) || (PLATFORM(WX) && defined(__WXGTK__))
+#if USE(CAIRO) || (PLATFORM(WX) && defined(wxUSE_CAIRO) && wxUSE_CAIRO)
 #include <cairo.h>
 #endif
 
@@ -51,7 +51,7 @@ namespace WebCore {
 
 class SimpleFontData;
 
-#if USE(CAIRO)
+#if USE(CAIRO) || (PLATFORM(WX) && defined(wxUSE_CAIRO) && wxUSE_CAIRO)
 // FIXME: Why does Cairo use such a huge struct instead of just an offset into
 // an array?
 typedef cairo_glyph_t GlyphBufferGlyph;
@@ -121,7 +121,7 @@ class GlyphBuffer {
   }
 
   Glyph glyphAt(int index) const {
-#if USE(CAIRO)
+#if USE(CAIRO) || (PLATFORM(WX) && defined(wxUSE_CAIRO) && wxUSE_CAIRO)
     return m_glyphs[index].index;
 #else
     return m_glyphs[index];
@@ -153,7 +153,7 @@ class GlyphBuffer {
            const FloatSize* offset = 0) {
     m_fontData.append(font);
 
-#if USE(CAIRO)
+#if USE(CAIRO) || (PLATFORM(WX) && defined(wxUSE_CAIRO) && wxUSE_CAIRO)
     cairo_glyph_t cairoGlyph;
     cairoGlyph.index = glyph;
     m_glyphs.append(cairoGlyph);
@@ -185,7 +185,7 @@ class GlyphBuffer {
            const SimpleFontData* font,
            GlyphBufferAdvance advance) {
     m_fontData.append(font);
-#if USE(CAIRO)
+#if USE(CAIRO) || (PLATFORM(WX) && defined(wxUSE_CAIRO) && wxUSE_CAIRO)
     cairo_glyph_t cairoGlyph;
     cairoGlyph.index = glyph;
     m_glyphs.append(cairoGlyph);
