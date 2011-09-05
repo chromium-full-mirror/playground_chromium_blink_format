@@ -83,6 +83,7 @@ class EntityReference;
 class Event;
 class EventListener;
 class EventQueue;
+class FontData;
 class FormAssociatedElement;
 class Frame;
 class FrameView;
@@ -613,6 +614,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
   void updateLayoutIgnorePendingStylesheets();
   PassRefPtr<RenderStyle> styleForElementIgnoringPendingStylesheets(Element*);
   PassRefPtr<RenderStyle> styleForPage(int pageIndex);
+
+  void retireCustomFont(FontData*);
 
   // Returns true if page box (margin boxes and page borders) is visible.
   bool isPageBoxVisible(int pageIndex);
@@ -1303,6 +1306,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   void createStyleSelector();
 
+  void deleteRetiredCustomFonts();
+
   PassRefPtr<NodeList> handleZeroPadding(const HitTestRequest&,
                                          HitTestResult&) const;
 
@@ -1317,6 +1322,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   OwnPtr<CSSStyleSelector> m_styleSelector;
   bool m_didCalculateStyleSelector;
   bool m_hasDirtyStyleSelector;
+  Vector<OwnPtr<FontData>> m_retiredCustomFonts;
 
   mutable RefPtr<CSSPrimitiveValueCache> m_cssPrimitiveValueCache;
 

@@ -68,6 +68,7 @@ class CSSFontFace : public RefCounted<CSSFontFace> {
   void addSource(CSSFontFaceSource*);
 
   void fontLoaded(CSSFontFaceSource*);
+  void retireCustomFont(SimpleFontData*);
 
   SimpleFontData* getFontData(const FontDescription&,
                               bool syntheticBold,
