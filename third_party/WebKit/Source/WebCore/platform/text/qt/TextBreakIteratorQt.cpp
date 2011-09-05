@@ -39,6 +39,8 @@ using namespace std;
 
 namespace WebCore {
 
+#if !USE(ICU_UNICODE)
+
 class TextBreakIterator : public QTextBoundaryFinder {
  public:
   TextBreakIterator(QTextBoundaryFinder::BoundaryType type,
@@ -151,4 +153,6 @@ int textBreakCurrent(TextBreakIterator* bi) {
 bool isTextBreak(TextBreakIterator*, int) {
   return true;
 }
+
+#endif
 }

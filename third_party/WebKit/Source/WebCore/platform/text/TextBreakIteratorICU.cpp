@@ -29,6 +29,8 @@ using namespace std;
 
 namespace WebCore {
 
+#if USE(ICU_UNICODE)
+
 static TextBreakIterator* setUpIterator(bool& createdIterator,
                                         TextBreakIterator*& iterator,
                                         UBreakIteratorType type,
@@ -261,4 +263,6 @@ TextBreakIterator* cursorMovementIterator(const UChar* string, int length) {
                                 staticCursorMovementIterator, kRules, string,
                                 length);
 }
+
+#endif
 }
