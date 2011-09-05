@@ -58,7 +58,7 @@ int startOfLastWordBoundaryContext(const UChar* characters, int length) {
   return 0;
 }
 
-#if !PLATFORM(BREWMP) && !PLATFORM(MAC) && USE(ICU_UNICODE)
+#if !PLATFORM(BREWMP) && !PLATFORM(MAC) && !PLATFORM(QT)
 
 int findNextWordFromIndex(const UChar* chars,
                           int len,

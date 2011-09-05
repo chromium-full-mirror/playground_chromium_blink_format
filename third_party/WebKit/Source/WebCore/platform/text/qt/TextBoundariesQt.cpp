@@ -33,11 +33,12 @@
 #include <QString>
 #include <QChar>
 
+#include <QDebug>
+#include <stdio.h>
+
 #include <qtextboundaryfinder.h>
 
 namespace WebCore {
-
-#if !USE(ICU_UNICODE)
 
 int findNextWordFromIndex(UChar const* buffer,
                           int len,
@@ -76,6 +77,4 @@ void findWordBoundary(UChar const* buffer,
   *start = position > 0 ? iterator.toPreviousBoundary() : 0;
   *end = position == len ? len : iterator.toNextBoundary();
 }
-
-#endif
 }
