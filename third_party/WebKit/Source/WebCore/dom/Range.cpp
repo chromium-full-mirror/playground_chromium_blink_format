@@ -59,8 +59,6 @@ using namespace std;
 static WTF::RefCountedLeakCounter rangeCounter("Range");
 #endif
 
-typedef Vector<RefPtr<Node>> NodeVector;
-
 inline Range::Range(PassRefPtr<Document> ownerDocument)
     : m_ownerDocument(ownerDocument),
       m_start(m_ownerDocument),
@@ -697,6 +695,8 @@ static inline unsigned lengthOfContentsInNode(Node* node) {
 
 PassRefPtr<DocumentFragment> Range::processContents(ActionType action,
                                                     ExceptionCode& ec) {
+  typedef Vector<RefPtr<Node>> NodeVector;
+
   RefPtr<DocumentFragment> fragment;
   if (action == EXTRACT_CONTENTS || action == CLONE_CONTENTS)
     fragment = DocumentFragment::create(m_ownerDocument.get());
@@ -935,6 +935,8 @@ PassRefPtr<Node> Range::processAncestorsAndTheirSiblings(
     PassRefPtr<Node> passedClonedContainer,
     Node* commonRoot,
     ExceptionCode& ec) {
+  typedef Vector<RefPtr<Node>> NodeVector;
+
   RefPtr<Node> clonedContainer = passedClonedContainer;
   Vector<RefPtr<Node>> ancestors;
   for (ContainerNode* n = container->parentNode(); n && n != commonRoot;
