@@ -594,8 +594,6 @@ double StringToDoubleConverter::StringToDouble(
   int significant_digits = 0;
   int insignificant_digits = 0;
   bool nonzero_digit_dropped = false;
-  bool fractional_part = false;
-
   bool sign = false;
 
   if (*current == '+' || *current == '-') {
@@ -739,9 +737,6 @@ double StringToDoubleConverter::StringToDouble(
         exponent--;  // Move this 0 into the exponent.
       }
     }
-
-    // We don't emit a '.', but adjust the exponent instead.
-    fractional_part = true;
 
     // There is a fractional part.
     while (*current >= '0' && *current <= '9') {
