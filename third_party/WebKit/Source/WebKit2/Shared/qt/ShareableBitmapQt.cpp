@@ -43,12 +43,10 @@ QImage ShareableBitmap::createQImage() {
                                         : QImage::Format_RGB32);
 }
 
-#if PLATFORM(QT)
 PassRefPtr<Image> ShareableBitmap::createImage() {
   QPixmap* pixmap = new QPixmap(QPixmap::fromImage(createQImage()));
   return BitmapImage::create(pixmap);
 }
-#endif
 
 PassOwnPtr<GraphicsContext> ShareableBitmap::createGraphicsContext() {
   // FIXME: Should this be OwnPtr<QImage>?
