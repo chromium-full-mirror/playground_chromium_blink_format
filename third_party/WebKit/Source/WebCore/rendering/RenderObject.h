@@ -993,7 +993,7 @@ class RenderObject : public CachedResourceClient {
   virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);
   // Overrides should call the superclass at the start
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
-  void propagateStyleToAnonymousChildren();
+  void propagateStyleToAnonymousChildren(bool blockChildrenOnly = false);
 
   void drawLineForBoxSide(GraphicsContext*,
                           int x1,
