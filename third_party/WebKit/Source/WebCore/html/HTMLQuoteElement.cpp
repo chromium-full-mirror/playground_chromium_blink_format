@@ -33,7 +33,7 @@ using namespace HTMLNames;
 inline HTMLQuoteElement::HTMLQuoteElement(const QualifiedName& tagName,
                                           Document* document)
     : HTMLElement(tagName, document) {
-  ASSERT(hasTagName(qTag));
+  ASSERT(hasTagName(qTag) || hasTagName(blockquoteTag));
 }
 
 PassRefPtr<HTMLQuoteElement> HTMLQuoteElement::create(
@@ -43,7 +43,8 @@ PassRefPtr<HTMLQuoteElement> HTMLQuoteElement::create(
 }
 
 void HTMLQuoteElement::insertedIntoDocument() {
-  document()->setUsesBeforeAfterRules(true);
+  if (hasTagName(qTag))
+    document()->setUsesBeforeAfterRules(true);
 
   HTMLElement::insertedIntoDocument();
 }
