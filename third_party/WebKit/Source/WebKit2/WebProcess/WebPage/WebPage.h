@@ -400,7 +400,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                       uint64_t replacementRangeEnd,
                       EditorState& newState);
   void confirmComposition(EditorState& newState);
-  void confirmCompositionWithoutDisturbingSelection(EditorState& newState);
+  void cancelComposition(EditorState& newState);
   void insertText(const String& text,
                   uint64_t replacementRangeStart,
                   uint64_t replacementRangeEnd,
