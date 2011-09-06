@@ -329,6 +329,7 @@ class RenderThemeEfl : public RenderTheme {
                       FormType,
                       const PaintInfo&,
                       const IntRect&);
+  bool isFormElementTooLargeToDisplay(const IntSize&);
 
 #if ENABLE(VIDEO)
   bool emitMediaButtonSignal(FormType, MediaControlElementType, const IntRect&);
