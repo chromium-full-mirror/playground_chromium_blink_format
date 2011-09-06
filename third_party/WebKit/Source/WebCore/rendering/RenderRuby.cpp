@@ -105,6 +105,12 @@ RenderRubyAsInline::RenderRubyAsInline(Node* node) : RenderInline(node) {}
 
 RenderRubyAsInline::~RenderRubyAsInline() {}
 
+void RenderRubyAsInline::styleDidChange(StyleDifference diff,
+                                        const RenderStyle* oldStyle) {
+  RenderInline::styleDidChange(diff, oldStyle);
+  propagateStyleToAnonymousChildren();
+}
+
 void RenderRubyAsInline::addChild(RenderObject* child,
                                   RenderObject* beforeChild) {
   // Insert :before and :after content before/after the RenderRubyRun(s)
@@ -202,6 +208,12 @@ void RenderRubyAsInline::removeChild(RenderObject* child) {
 RenderRubyAsBlock::RenderRubyAsBlock(Node* node) : RenderBlock(node) {}
 
 RenderRubyAsBlock::~RenderRubyAsBlock() {}
+
+void RenderRubyAsBlock::styleDidChange(StyleDifference diff,
+                                       const RenderStyle* oldStyle) {
+  RenderBlock::styleDidChange(diff, oldStyle);
+  propagateStyleToAnonymousChildren();
+}
 
 void RenderRubyAsBlock::addChild(RenderObject* child,
                                  RenderObject* beforeChild) {
