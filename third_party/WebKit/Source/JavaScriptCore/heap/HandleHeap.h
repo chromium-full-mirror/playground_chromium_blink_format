@@ -213,10 +213,18 @@ inline bool HandleHeap::hasFinalizer(HandleSlot handle) {
 #endif
 
 inline HandleHeap::Node::Node(HandleHeap* handleHeap)
-    : m_handleHeap(handleHeap), m_weakOwner(0), m_weakOwnerContext(0) {}
+    : m_handleHeap(handleHeap),
+      m_weakOwner(0),
+      m_weakOwnerContext(0),
+      m_prev(0),
+      m_next(0) {}
 
 inline HandleHeap::Node::Node(WTF::SentinelTag)
-    : m_handleHeap(0), m_weakOwner(0), m_weakOwnerContext(0) {}
+    : m_handleHeap(0),
+      m_weakOwner(0),
+      m_weakOwnerContext(0),
+      m_prev(0),
+      m_next(0) {}
 
 inline HandleSlot HandleHeap::Node::slot() {
   return &m_value;

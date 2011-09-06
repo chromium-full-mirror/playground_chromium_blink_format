@@ -27,24 +27,45 @@
 #define JITCode_h
 
 #if ENABLE(JIT)
-
 #include "CallFrame.h"
 #include "JSValue.h"
 #include "MacroAssemblerCodeRef.h"
 #include "Profiler.h"
+#endif
 
 namespace JSC {
 
+#if ENABLE(JIT)
 class JSGlobalData;
 class RegisterFile;
+#endif
 
 class JITCode {
+#if ENABLE(JIT)
   typedef MacroAssemblerCodeRef CodeRef;
   typedef MacroAssemblerCodePtr CodePtr;
-
+#else
+  JITCode() {}
+#endif
  public:
   enum JITType { HostCallThunk, BaselineJIT, DFGJIT };
 
+  static JITType bottomTierJIT() {
+#if ENABLE(TIERED_COMPILATION)
+    return BaselineJIT;
+#else
+    return DFGJIT;
+#endif
+  }
+
+  static JITType topTierJIT() { return DFGJIT; }
+
+  static JITType nextTierJIT(JITType jitType) {
+    ASSERT_UNUSED(jitType, jitType == BaselineJIT || jitType == DFGJIT);
+    return DFGJIT;
+  }
+
+#if ENABLE(JIT)
   JITCode() {}
 
   JITCode(const CodeRef ref, JITType jitType)
@@ -106,9 +127,8 @@ class JITCode {
 
   CodeRef m_ref;
   JITType m_jitType;
+#endif  // ENABLE(JIT)
 };
 };
-
-#endif
 
 #endif

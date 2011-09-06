@@ -1290,6 +1290,13 @@ class JIT : private JSInterfaceJIT {
                                RegisterID dst,
                                JumpList& failures);
 
+  enum OptimizationCheckKind { LoopOptimizationCheck, RetOptimizationCheck };
+#if ENABLE(TIERED_COMPILATION)
+  void emitOptimizationCheck(OptimizationCheckKind);
+#else
+  void emitOptimizationCheck(OptimizationCheckKind) {}
+#endif
+
   void emitTimeoutCheck();
 #ifndef NDEBUG
   void printBytecodeOperandTypes(unsigned src1, unsigned src2);

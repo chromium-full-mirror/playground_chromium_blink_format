@@ -330,10 +330,12 @@ class EvalExecutable : public ScriptExecutable {
     ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_evalCodeBlock)
-      error = compileInternal(exec, scopeChainNode);
+      error = compileInternal(exec, scopeChainNode, JITCode::bottomTierJIT());
     ASSERT(!error == !!m_evalCodeBlock);
     return error;
   }
+
+  JSObject* compileOptimized(ExecState*, ScopeChainNode*);
 
   EvalCodeBlock& generatedBytecode() {
     ASSERT(m_evalCodeBlock);
@@ -369,7 +371,7 @@ class EvalExecutable : public ScriptExecutable {
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
   EvalExecutable(ExecState*, const SourceCode&, bool);
 
-  JSObject* compileInternal(ExecState*, ScopeChainNode*);
+  JSObject* compileInternal(ExecState*, ScopeChainNode*, JITCode::JITType);
   virtual void visitChildren(SlotVisitor&);
   void unlinkCalls();
 
@@ -394,10 +396,12 @@ class ProgramExecutable : public ScriptExecutable {
     ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_programCodeBlock)
-      error = compileInternal(exec, scopeChainNode);
+      error = compileInternal(exec, scopeChainNode, JITCode::bottomTierJIT());
     ASSERT(!error == !!m_programCodeBlock);
     return error;
   }
+
+  JSObject* compileOptimized(ExecState*, ScopeChainNode*);
 
   ProgramCodeBlock& generatedBytecode() {
     ASSERT(m_programCodeBlock);
@@ -426,7 +430,7 @@ class ProgramExecutable : public ScriptExecutable {
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
   ProgramExecutable(ExecState*, const SourceCode&);
 
-  JSObject* compileInternal(ExecState*, ScopeChainNode*);
+  JSObject* compileInternal(ExecState*, ScopeChainNode*, JITCode::JITType);
   virtual void visitChildren(SlotVisitor&);
   void unlinkCalls();
 
@@ -491,10 +495,15 @@ class FunctionExecutable : public ScriptExecutable {
     ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_codeBlockForCall)
-      error = compileForCallInternal(exec, scopeChainNode, calleeArgsExec);
+      error = compileForCallInternal(exec, scopeChainNode, calleeArgsExec,
+                                     JITCode::bottomTierJIT());
     ASSERT(!error == !!m_codeBlockForCall);
     return error;
   }
+
+  JSObject* compileOptimizedForCall(ExecState*,
+                                    ScopeChainNode*,
+                                    ExecState* calleeArgsExec = 0);
 
   bool isGeneratedForCall() const { return m_codeBlockForCall; }
 
@@ -508,10 +517,13 @@ class FunctionExecutable : public ScriptExecutable {
     ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_codeBlockForConstruct)
-      error = compileForConstructInternal(exec, scopeChainNode);
+      error = compileForConstructInternal(exec, scopeChainNode,
+                                          JITCode::bottomTierJIT());
     ASSERT(!error == !!m_codeBlockForConstruct);
     return error;
   }
+
+  JSObject* compileOptimizedForConstruct(ExecState*, ScopeChainNode*);
 
   bool isGeneratedForConstruct() const { return m_codeBlockForConstruct; }
 
@@ -534,6 +546,22 @@ class FunctionExecutable : public ScriptExecutable {
       return compileForCall(exec, scopeChainNode, exec);
     ASSERT(kind == CodeForConstruct);
     return compileForConstruct(exec, scopeChainNode);
+  }
+
+  JSObject* compileOptimizedFor(ExecState* exec,
+                                ScopeChainNode* scopeChainNode,
+                                CodeSpecializationKind kind) {
+    // compileOptimizedFor should only be called with a callframe set up to call
+    // this function,
+    // since we will make speculative optimizations based on the arguments.
+    ASSERT(exec->callee());
+    ASSERT(exec->callee()->inherits(&JSFunction::s_info));
+    ASSERT(asFunction(exec->callee())->jsExecutable() == this);
+
+    if (kind == CodeForCall)
+      return compileOptimizedForCall(exec, scopeChainNode, exec);
+    ASSERT(kind == CodeForConstruct);
+    return compileOptimizedForConstruct(exec, scopeChainNode);
   }
 
   bool isGeneratedFor(CodeSpecializationKind kind) {
@@ -601,8 +629,11 @@ class FunctionExecutable : public ScriptExecutable {
 
   JSObject* compileForCallInternal(ExecState*,
                                    ScopeChainNode*,
-                                   ExecState* calleeArgsExec);
-  JSObject* compileForConstructInternal(ExecState*, ScopeChainNode*);
+                                   ExecState* calleeArgsExec,
+                                   JITCode::JITType);
+  JSObject* compileForConstructInternal(ExecState*,
+                                        ScopeChainNode*,
+                                        JITCode::JITType);
 
   static const unsigned StructureFlags =
       OverridesVisitChildren | ScriptExecutable::StructureFlags;

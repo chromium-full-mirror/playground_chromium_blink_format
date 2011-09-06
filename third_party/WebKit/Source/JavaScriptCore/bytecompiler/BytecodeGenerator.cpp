@@ -202,7 +202,8 @@ void BytecodeGenerator::preserveLastVar() {
 BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
                                      ScopeChainNode* scopeChain,
                                      SymbolTable* symbolTable,
-                                     ProgramCodeBlock* codeBlock)
+                                     ProgramCodeBlock* codeBlock,
+                                     CompilationKind compilationKind)
     : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
       m_shouldEmitProfileHooks(scopeChain->globalObject->supportsProfiling()),
       m_shouldEmitRichSourceInfo(
@@ -242,6 +243,9 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
   m_codeBlock->m_numParameters = 1;  // Allocate space for "this"
   codeBlock->m_numCapturedVars = codeBlock->m_numVars;
 
+  if (compilationKind == OptimizingCompilation)
+    return;
+
   JSGlobalObject* globalObject = scopeChain->globalObject.get();
   ExecState* exec = globalObject->globalExec();
 
@@ -278,7 +282,8 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
 BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
                                      ScopeChainNode* scopeChain,
                                      SymbolTable* symbolTable,
-                                     CodeBlock* codeBlock)
+                                     CodeBlock* codeBlock,
+                                     CompilationKind)
     : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
       m_shouldEmitProfileHooks(scopeChain->globalObject->supportsProfiling()),
       m_shouldEmitRichSourceInfo(
@@ -462,7 +467,8 @@ BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
 BytecodeGenerator::BytecodeGenerator(EvalNode* evalNode,
                                      ScopeChainNode* scopeChain,
                                      SymbolTable* symbolTable,
-                                     EvalCodeBlock* codeBlock)
+                                     EvalCodeBlock* codeBlock,
+                                     CompilationKind)
     : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
       m_shouldEmitProfileHooks(scopeChain->globalObject->supportsProfiling()),
       m_shouldEmitRichSourceInfo(

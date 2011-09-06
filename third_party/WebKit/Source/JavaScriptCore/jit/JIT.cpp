@@ -102,6 +102,19 @@ JIT::JIT(JSGlobalData* globalData, CodeBlock* codeBlock)
 {
 }
 
+#if ENABLE(TIERED_COMPILATION)
+void JIT::emitOptimizationCheck(OptimizationCheckKind kind) {
+  Jump skipOptimize =
+      branchAdd32(Signed, TrustedImm32(kind == LoopOptimizationCheck ? 1 : 30),
+                  AbsoluteAddress(&m_codeBlock->m_executeCounter));
+  JITStubCall stubCall(this, kind == LoopOptimizationCheck
+                                 ? cti_optimize_from_loop
+                                 : cti_optimize_from_ret);
+  stubCall.call();
+  skipOptimize.link(this);
+}
+#endif
+
 #if USE(JSVALUE32_64)
 void JIT::emitTimeoutCheck() {
   Jump skipTimeout =
@@ -111,6 +124,8 @@ void JIT::emitTimeoutCheck() {
   stubCall.call(timeoutCheckRegister);
   stubCall.getArgument(0, regT1, regT0);  // reload last result registers.
   skipTimeout.link(this);
+
+  emitOptimizationCheck(LoopOptimizationCheck);
 }
 #else
 void JIT::emitTimeoutCheck() {
@@ -120,6 +135,8 @@ void JIT::emitTimeoutCheck() {
   skipTimeout.link(this);
 
   killLastResultRegister();
+
+  emitOptimizationCheck(LoopOptimizationCheck);
 }
 #endif
 
@@ -708,6 +725,9 @@ void JIT::linkFor(JSFunction* callee,
     callLinkInfo->callee.set(*globalData, callLinkInfo->hotPathBegin,
                              callerCodeBlock->ownerExecutable(), callee);
     repatchBuffer.relink(callLinkInfo->hotPathOther, code);
+
+    if (calleeCodeBlock)
+      calleeCodeBlock->linkIncomingCall(callLinkInfo);
   }
 
   // patch the call so we do not continue to try to link.

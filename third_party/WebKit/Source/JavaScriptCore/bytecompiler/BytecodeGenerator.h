@@ -96,15 +96,23 @@ class BytecodeGenerator {
   JS_EXPORT_PRIVATE static void setDumpsGeneratedCode(bool dumpsGeneratedCode);
   static bool dumpsGeneratedCode();
 
+  enum CompilationKind { FirstCompilation, OptimizingCompilation };
+
   BytecodeGenerator(ProgramNode*,
                     ScopeChainNode*,
                     SymbolTable*,
-                    ProgramCodeBlock*);
+                    ProgramCodeBlock*,
+                    CompilationKind);
   BytecodeGenerator(FunctionBodyNode*,
                     ScopeChainNode*,
                     SymbolTable*,
-                    CodeBlock*);
-  BytecodeGenerator(EvalNode*, ScopeChainNode*, SymbolTable*, EvalCodeBlock*);
+                    CodeBlock*,
+                    CompilationKind);
+  BytecodeGenerator(EvalNode*,
+                    ScopeChainNode*,
+                    SymbolTable*,
+                    EvalCodeBlock*,
+                    CompilationKind);
 
   JSGlobalData* globalData() const { return m_globalData; }
   const CommonIdentifiers& propertyNames() const {

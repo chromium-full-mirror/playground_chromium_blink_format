@@ -783,6 +783,9 @@ void dfgLinkFor(ExecState* exec,
                             callLinkInfo.hotPathBegin,
                             callerCodeBlock->ownerExecutable(), callee);
     repatchBuffer.relink(callLinkInfo.hotPathOther, codePtr);
+
+    if (calleeCodeBlock)
+      calleeCodeBlock->linkIncomingCall(&callLinkInfo);
   }
 
   if (kind == CodeForCall) {

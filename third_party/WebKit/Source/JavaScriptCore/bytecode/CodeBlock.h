@@ -45,6 +45,7 @@
 #include <wtf/PassOwnPtr.h>
 #include <wtf/RefPtr.h>
 #include <wtf/SegmentedVector.h>
+#include <wtf/SentinelLinkedList.h>
 #include <wtf/Vector.h>
 
 #if ENABLE(JIT)
@@ -101,8 +102,13 @@ struct LineInfo {
 };
 
 #if ENABLE(JIT)
-struct CallLinkInfo {
-  CallLinkInfo() : hasSeenShouldRepatch(false), isCall(false) {}
+struct CallLinkInfo : public BasicRawSentinelNode<CallLinkInfo> {
+  CallLinkInfo() : hasSeenShouldRepatch(false), isCall(false), isDFG(false) {}
+
+  ~CallLinkInfo() {
+    if (isOnList())
+      remove();
+  }
 
   CodeLocationLabel callReturnLocation;  // it's a near call in the old JIT, or
                                          // a normal call in DFG
@@ -111,12 +117,10 @@ struct CallLinkInfo {
   JITWriteBarrier<JSFunction> callee;
   bool hasSeenShouldRepatch : 1;
   bool isCall : 1;
+  bool isDFG : 1;
 
   bool isLinked() { return callee; }
-  void unlink() {
-    hasSeenShouldRepatch = false;
-    callee.clear();
-  }
+  void unlink(JSGlobalData&, RepatchBuffer&);
 
   bool seenOnce() { return hasSeenShouldRepatch; }
 
@@ -194,14 +198,18 @@ class CodeBlock : public WeakReferenceHarvester {
             JSGlobalObject*,
             PassRefPtr<SourceProvider>,
             unsigned sourceOffset,
-            SymbolTable* symbolTable,
-            bool isConstructor);
+            SymbolTable*,
+            bool isConstructor,
+            PassOwnPtr<CodeBlock> alternative);
 
   WriteBarrier<JSGlobalObject> m_globalObject;
   Heap* m_heap;
 
  public:
   virtual ~CodeBlock();
+
+  CodeBlock* alternative() { return m_alternative.get(); }
+  PassOwnPtr<CodeBlock> releaseAlternative() { return m_alternative.release(); }
 
   void visitAggregate(SlotVisitor&);
   void visitWeakReferences(SlotVisitor&);
@@ -274,6 +282,16 @@ class CodeBlock : public WeakReferenceHarvester {
   }
 
   void unlinkCalls();
+
+  bool hasIncomingCalls() {
+    return m_incomingCalls.begin() != m_incomingCalls.end();
+  }
+
+  void linkIncomingCall(CallLinkInfo* incoming) {
+    m_incomingCalls.push(incoming);
+  }
+
+  void unlinkIncomingCalls();
 #endif
 
 #if ENABLE(INTERPRETER)
@@ -298,11 +316,18 @@ class CodeBlock : public WeakReferenceHarvester {
 #endif
 
 #if ENABLE(JIT)
-  JITCode& getJITCode() {
-    return m_isConstructor ? ownerExecutable()->generatedJITCodeForConstruct()
-                           : ownerExecutable()->generatedJITCodeForCall();
+  void setJITCode(const JITCode& code,
+                  MacroAssemblerCodePtr codeWithArityCheck) {
+    m_jitCode = code;
+    m_jitCodeWithArityCheck = codeWithArityCheck;
   }
+  JITCode& getJITCode() { return m_jitCode; }
+  JITCode::JITType getJITType() { return m_jitCode.jitType(); }
   ExecutablePool* executablePool() { return getJITCode().getExecutablePool(); }
+  virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*) = 0;
+  virtual CodeBlock* replacement() = 0;
+#else
+  JITCode::JITType getJITType() { return JITCode::BaselineJIT; }
 #endif
 
   ScriptExecutable* ownerExecutable() const { return m_ownerExecutable.get(); }
@@ -406,6 +431,15 @@ class CodeBlock : public WeakReferenceHarvester {
     return WTF::genericBinarySearch<ValueProfile, int,
                                     getValueProfileBytecodeOffset>(
         m_valueProfiles, m_valueProfiles.size(), bytecodeOffset);
+  }
+  ValueProfile* valueProfileForArgument(int argumentIndex) {
+    int index = argumentIndex - 1;
+    if (static_cast<unsigned>(index) >= m_valueProfiles.size())
+      return 0;
+    ValueProfile* result = valueProfile(argumentIndex - 1);
+    if (result->bytecodeOffset != -1)
+      return 0;
+    return result;
   }
 #endif
 
@@ -596,6 +630,16 @@ class CodeBlock : public WeakReferenceHarvester {
 
   void shrinkToFit();
 
+  void copyDataFromAlternative();
+
+  void optimizeNextInvocation() { m_executeCounter = 0; }
+
+  void dontOptimizeAnytimeSoon() {
+    m_executeCounter = std::numeric_limits<int32_t>::min();
+  }
+
+  int32_t m_executeCounter;
+
   // FIXME: Make these remaining members private.
 
   int m_numCalleeRegisters;
@@ -671,6 +715,10 @@ class CodeBlock : public WeakReferenceHarvester {
   Vector<GlobalResolveInfo> m_globalResolveInfos;
   Vector<CallLinkInfo> m_callLinkInfos;
   Vector<MethodCallLinkInfo> m_methodCallLinkInfos;
+  JITCode m_jitCode;
+  MacroAssemblerCodePtr m_jitCodeWithArityCheck;
+  SentinelLinkedList<CallLinkInfo, BasicRawSentinelNode<CallLinkInfo>>
+      m_incomingCalls;
 #endif
 #if ENABLE(VALUE_PROFILER)
   SegmentedVector<ValueProfile, 8> m_valueProfiles;
@@ -687,6 +735,8 @@ class CodeBlock : public WeakReferenceHarvester {
   Vector<WriteBarrier<FunctionExecutable>> m_functionExprs;
 
   SymbolTable* m_symbolTable;
+
+  OwnPtr<CodeBlock> m_alternative;  // FIXME make this do something
 
   struct RareData {
     WTF_MAKE_FAST_ALLOCATED;
@@ -725,19 +775,21 @@ class CodeBlock : public WeakReferenceHarvester {
 // responsible for marking it.
 
 class GlobalCodeBlock : public CodeBlock {
- public:
+ protected:
   GlobalCodeBlock(ScriptExecutable* ownerExecutable,
                   CodeType codeType,
                   JSGlobalObject* globalObject,
                   PassRefPtr<SourceProvider> sourceProvider,
-                  unsigned sourceOffset)
+                  unsigned sourceOffset,
+                  PassOwnPtr<CodeBlock> alternative)
       : CodeBlock(ownerExecutable,
                   codeType,
                   globalObject,
                   sourceProvider,
                   sourceOffset,
                   &m_unsharedSymbolTable,
-                  false) {}
+                  false,
+                  alternative) {}
 
  private:
   SymbolTable m_unsharedSymbolTable;
@@ -748,12 +800,20 @@ class ProgramCodeBlock : public GlobalCodeBlock {
   ProgramCodeBlock(ProgramExecutable* ownerExecutable,
                    CodeType codeType,
                    JSGlobalObject* globalObject,
-                   PassRefPtr<SourceProvider> sourceProvider)
+                   PassRefPtr<SourceProvider> sourceProvider,
+                   PassOwnPtr<CodeBlock> alternative)
       : GlobalCodeBlock(ownerExecutable,
                         codeType,
                         globalObject,
                         sourceProvider,
-                        0) {}
+                        0,
+                        alternative) {}
+
+#if ENABLE(JIT)
+ protected:
+  virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
+  virtual CodeBlock* replacement();
+#endif
 };
 
 class EvalCodeBlock : public GlobalCodeBlock {
@@ -761,12 +821,14 @@ class EvalCodeBlock : public GlobalCodeBlock {
   EvalCodeBlock(EvalExecutable* ownerExecutable,
                 JSGlobalObject* globalObject,
                 PassRefPtr<SourceProvider> sourceProvider,
-                int baseScopeDepth)
+                int baseScopeDepth,
+                PassOwnPtr<CodeBlock> alternative)
       : GlobalCodeBlock(ownerExecutable,
                         EvalCode,
                         globalObject,
                         sourceProvider,
-                        0),
+                        0,
+                        alternative),
         m_baseScopeDepth(baseScopeDepth) {}
 
   int baseScopeDepth() const { return m_baseScopeDepth; }
@@ -777,6 +839,12 @@ class EvalCodeBlock : public GlobalCodeBlock {
     ASSERT(m_variables.isEmpty());
     m_variables.swap(variables);
   }
+
+#if ENABLE(JIT)
+ protected:
+  virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
+  virtual CodeBlock* replacement();
+#endif
 
  private:
   int m_baseScopeDepth;
@@ -797,15 +865,23 @@ class FunctionCodeBlock : public CodeBlock {
                     JSGlobalObject* globalObject,
                     PassRefPtr<SourceProvider> sourceProvider,
                     unsigned sourceOffset,
-                    bool isConstructor)
+                    bool isConstructor,
+                    PassOwnPtr<CodeBlock> alternative)
       : CodeBlock(ownerExecutable,
                   codeType,
                   globalObject,
                   sourceProvider,
                   sourceOffset,
                   SharedSymbolTable::create().leakRef(),
-                  isConstructor) {}
+                  isConstructor,
+                  alternative) {}
   ~FunctionCodeBlock() { sharedSymbolTable()->deref(); }
+
+#if ENABLE(JIT)
+ protected:
+  virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
+  virtual CodeBlock* replacement();
+#endif
 };
 
 inline Register& ExecState::r(int index) {
