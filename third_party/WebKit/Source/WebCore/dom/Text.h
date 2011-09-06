@@ -56,6 +56,8 @@ class Text : public CharacterData {
   Text(Document* document, const String& data)
       : CharacterData(document, data, CreateText) {}
 
+  virtual void willRecalcTextStyle(StyleChange) { ASSERT_NOT_REACHED(); }
+
  private:
   virtual String nodeName() const;
   virtual NodeType nodeType() const;

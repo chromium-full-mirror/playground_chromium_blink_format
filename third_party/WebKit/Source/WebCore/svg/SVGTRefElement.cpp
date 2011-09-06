@@ -52,8 +52,6 @@ inline SVGTRefElement::SVGTRefElement(const QualifiedName& tagName,
     : SVGTextPositioningElement(tagName, document) {
   ASSERT(hasTagName(SVGNames::trefTag));
   registerAnimatedPropertiesForSVGTRefElement();
-
-  setHasCustomWillOrDidRecalcStyle();
 }
 
 PassRefPtr<SVGTRefElement> SVGTRefElement::create(const QualifiedName& tagName,
@@ -121,22 +119,22 @@ class SVGShadowText : public Text {
   }
 
  private:
-  SVGShadowText(Document* document, const String& data)
-      : Text(document, data) {}
+  SVGShadowText(Document* document, const String& data) : Text(document, data) {
+    setHasCustomWillOrDidRecalcStyle();
+  }
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  virtual bool willRecalcStyle(StyleChange);
+  virtual void willRecalcTextStyle(StyleChange);
 };
 
 RenderObject* SVGShadowText::createRenderer(RenderArena* arena, RenderStyle*) {
   return new (arena) RenderSVGInlineText(this, dataImpl());
 }
 
-bool SVGShadowText::willRecalcStyle(StyleChange change) {
+void SVGShadowText::willRecalcTextStyle(StyleChange change) {
   if (change != NoChange && parentNode()->shadowHost()) {
     if (renderer())
       renderer()->setStyle(parentNode()->shadowHost()->renderer()->style());
   }
-  return true;
 }
 
 void SVGTRefElement::updateReferencedText() {
