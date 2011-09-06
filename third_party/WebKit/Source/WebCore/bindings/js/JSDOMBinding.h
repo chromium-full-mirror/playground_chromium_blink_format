@@ -48,10 +48,12 @@ typedef int ExceptionCode;
 class DOMConstructorObject : public JSDOMWrapper {
  public:
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
+                                         JSC::JSGlobalObject* globalObject,
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
-        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount, &s_info);
+        globalData, globalObject, prototype,
+        JSC::TypeInfo(JSC::ObjectType, StructureFlags), AnonymousSlotCount,
+        &s_info);
   }
 
  protected:
@@ -103,7 +105,7 @@ inline JSC::Structure* getDOMStructure(JSC::ExecState* exec,
     return structure;
   return cacheDOMStructure(
       globalObject, WrapperClass::createStructure(
-                        exec->globalData(),
+                        exec->globalData(), globalObject,
                         WrapperClass::createPrototype(exec, globalObject)),
       &WrapperClass::s_info);
 }

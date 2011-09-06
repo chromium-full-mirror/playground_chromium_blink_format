@@ -55,8 +55,9 @@ class StructureChain : public JSCell {
   void visitChildren(SlotVisitor&);
 
   static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
                                     JSValue prototype) {
-    return Structure::create(globalData, prototype,
+    return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(CompoundType, OverridesVisitChildren), 0,
                              &s_info);
   }

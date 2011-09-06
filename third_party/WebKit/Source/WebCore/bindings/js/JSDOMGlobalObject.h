@@ -78,8 +78,9 @@ class JSDOMGlobalObject : public JSC::JSGlobalObject {
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
-        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount, &s_info);
+        globalData, 0, prototype,
+        JSC::TypeInfo(JSC::ObjectType, StructureFlags), AnonymousSlotCount,
+        &s_info);
   }
 
  protected:
@@ -100,8 +101,10 @@ inline JSC::JSObject* getDOMConstructor(JSC::ExecState* exec,
                                        .get())
     return constructor;
   JSC::JSObject* constructor = ConstructorClass::create(
-      exec, ConstructorClass::createStructure(exec->globalData(),
-                                              globalObject->objectPrototype()),
+      exec,
+      ConstructorClass::createStructure(
+          exec->globalData(), const_cast<JSDOMGlobalObject*>(globalObject),
+          globalObject->objectPrototype()),
       const_cast<JSDOMGlobalObject*>(globalObject));
   ASSERT(!const_cast<JSDOMGlobalObject*>(globalObject)
               ->constructors()

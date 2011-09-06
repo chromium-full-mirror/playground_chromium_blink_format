@@ -64,8 +64,9 @@ class GetterSetter : public JSCell {
     m_setter.set(globalData, this, setter);
   }
   static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
                                     JSValue prototype) {
-    return Structure::create(globalData, prototype,
+    return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(GetterSetterType, OverridesVisitChildren),
                              AnonymousSlotCount, &s_info);
   }

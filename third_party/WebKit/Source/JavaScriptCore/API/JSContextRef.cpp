@@ -106,7 +106,8 @@ JSGlobalContextRef JSGlobalContextCreateInGroup(JSContextGroupRef group,
 
   JSGlobalObject* globalObject = JSCallbackObject<JSGlobalObject>::create(
       *globalData, globalObjectClass,
-      JSCallbackObject<JSGlobalObject>::createStructure(*globalData, jsNull()));
+      JSCallbackObject<JSGlobalObject>::createStructure(*globalData, 0,
+                                                        jsNull()));
   ExecState* exec = globalObject->globalExec();
   JSValue prototype = globalObjectClass->prototype(exec);
   if (!prototype)

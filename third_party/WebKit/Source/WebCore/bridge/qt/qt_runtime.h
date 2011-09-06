@@ -133,8 +133,9 @@ class QtRuntimeMethod : public InternalFunction {
   }
 
   static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
                                     JSValue prototype) {
-    return Structure::create(globalData, prototype,
+    return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }

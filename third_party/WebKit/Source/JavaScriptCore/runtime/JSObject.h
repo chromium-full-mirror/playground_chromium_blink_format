@@ -376,8 +376,9 @@ class JSObject : public JSCell {
   }
 
   static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
                                     JSValue prototype) {
-    return Structure::create(globalData, prototype,
+    return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
@@ -468,8 +469,9 @@ class JSNonFinalObject : public JSObject {
   typedef JSObject Base;
 
   static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
                                     JSValue prototype) {
-    return Structure::create(globalData, prototype,
+    return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
@@ -513,8 +515,9 @@ class JSFinalObject : public JSObject {
   }
 
   static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
                                     JSValue prototype) {
-    return Structure::create(globalData, prototype,
+    return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
@@ -557,8 +560,9 @@ inline JSObject* constructEmptyObject(ExecState* exec, Structure* structure) {
 }
 
 inline Structure* createEmptyObjectStructure(JSGlobalData& globalData,
+                                             JSGlobalObject* globalObject,
                                              JSValue prototype) {
-  return JSFinalObject::createStructure(globalData, prototype);
+  return JSFinalObject::createStructure(globalData, globalObject, prototype);
 }
 
 inline JSObject* asObject(JSCell* cell) {

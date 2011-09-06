@@ -86,6 +86,7 @@ class JSByteArray : public JSNonFinalObject {
   }
 
   static Structure* createStructure(JSGlobalData&,
+                                    JSGlobalObject*,
                                     JSValue prototype,
                                     const JSC::ClassInfo* = &s_defaultInfo);
 

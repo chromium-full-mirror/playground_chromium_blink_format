@@ -48,8 +48,9 @@ class NativeErrorConstructor : public InternalFunction {
   static const ClassInfo s_info;
 
   static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
                                     JSValue prototype) {
-    return Structure::create(globalData, prototype,
+    return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
@@ -70,9 +71,9 @@ class NativeErrorConstructor : public InternalFunction {
               DontDelete | ReadOnly | DontEnum);  // ECMA 15.11.7.5
     putDirect(exec->globalData(), exec->propertyNames().prototype, prototype,
               DontDelete | ReadOnly | DontEnum);
-    m_errorStructure.set(
-        exec->globalData(), this,
-        ErrorInstance::createStructure(exec->globalData(), prototype));
+    m_errorStructure.set(exec->globalData(), this,
+                         ErrorInstance::createStructure(
+                             exec->globalData(), globalObject, prototype));
     ASSERT(m_errorStructure);
     ASSERT(m_errorStructure->typeInfo().type() == ObjectType);
   }

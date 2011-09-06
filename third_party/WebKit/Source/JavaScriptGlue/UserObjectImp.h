@@ -77,9 +77,10 @@ class UserObjectImp : public JSNonFinalObject {
   JSUserObject* GetJSUserObject() const;
 
   static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(
-        globalData, prototype,
+        globalData, globalObject, prototype,
         TypeInfo(ObjectType, OverridesGetOwnPropertySlot |
                                  OverridesVisitChildren |
                                  OverridesGetPropertyNames),

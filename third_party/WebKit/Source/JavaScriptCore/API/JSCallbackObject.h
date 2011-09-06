@@ -162,8 +162,10 @@ class JSCallbackObject : public Parent {
   JSClassRef classRef() const { return m_callbackObjectData->jsClass; }
   bool inherits(JSClassRef) const;
 
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
-    return Structure::create(globalData, proto,
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
+                                    JSValue proto) {
+    return Structure::create(globalData, globalObject, proto,
                              TypeInfo(ObjectType, StructureFlags),
                              Parent::AnonymousSlotCount, &s_info);
   }

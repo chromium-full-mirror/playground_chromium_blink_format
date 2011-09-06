@@ -196,16 +196,17 @@ void JSGlobalObject::reset(JSValue prototype) {
 
   m_functionPrototype.set(
       exec->globalData(), this,
-      FunctionPrototype::create(
-          exec, this, FunctionPrototype::createStructure(
-                          exec->globalData(), jsNull())));  // The real
-                                                            // prototype will be
-                                                            // set once
-                                                            // ObjectPrototype
-                                                            // is created.
-  m_functionStructure.set(exec->globalData(), this,
-                          JSFunction::createStructure(
-                              exec->globalData(), m_functionPrototype.get()));
+      FunctionPrototype::create(exec, this, FunctionPrototype::createStructure(
+                                                exec->globalData(), this,
+                                                jsNull())));  // The real
+                                                              // prototype will
+                                                              // be set once
+                                                              // ObjectPrototype
+                                                              // is created.
+  m_functionStructure.set(
+      exec->globalData(), this,
+      JSFunction::createStructure(exec->globalData(), this,
+                                  m_functionPrototype.get()));
   m_namedFunctionStructure.set(
       exec->globalData(), this,
       Structure::addPropertyTransition(
@@ -214,7 +215,7 @@ void JSGlobalObject::reset(JSValue prototype) {
           DontDelete | ReadOnly | DontEnum, 0, m_functionNameOffset));
   m_internalFunctionStructure.set(
       exec->globalData(), this,
-      InternalFunction::createStructure(exec->globalData(),
+      InternalFunction::createStructure(exec->globalData(), this,
                                         m_functionPrototype.get()));
   JSFunction* callFunction = 0;
   JSFunction* applyFunction = 0;
@@ -224,8 +225,9 @@ void JSGlobalObject::reset(JSValue prototype) {
   m_applyFunction.set(exec->globalData(), this, applyFunction);
   m_objectPrototype.set(
       exec->globalData(), this,
-      ObjectPrototype::create(exec, this, ObjectPrototype::createStructure(
-                                              exec->globalData(), jsNull())));
+      ObjectPrototype::create(
+          exec, this, ObjectPrototype::createStructure(exec->globalData(), this,
+                                                       jsNull())));
   m_functionPrototype->structure()->setPrototypeWithoutTransition(
       exec->globalData(), m_objectPrototype.get());
 
@@ -234,123 +236,125 @@ void JSGlobalObject::reset(JSValue prototype) {
       m_objectPrototype->inheritorID(exec->globalData()));
   m_nullPrototypeObjectStructure.set(
       exec->globalData(), this,
-      createEmptyObjectStructure(exec->globalData(), jsNull()));
+      createEmptyObjectStructure(exec->globalData(), this, jsNull()));
 
   m_callbackFunctionStructure.set(
       exec->globalData(), this,
-      JSCallbackFunction::createStructure(exec->globalData(),
+      JSCallbackFunction::createStructure(exec->globalData(), this,
                                           m_functionPrototype.get()));
-  m_argumentsStructure.set(
-      exec->globalData(), this,
-      Arguments::createStructure(exec->globalData(), m_objectPrototype.get()));
+  m_argumentsStructure.set(exec->globalData(), this,
+                           Arguments::createStructure(exec->globalData(), this,
+                                                      m_objectPrototype.get()));
   m_callbackConstructorStructure.set(
       exec->globalData(), this,
-      JSCallbackConstructor::createStructure(exec->globalData(),
+      JSCallbackConstructor::createStructure(exec->globalData(), this,
                                              m_objectPrototype.get()));
   m_callbackObjectStructure.set(
       exec->globalData(), this,
       JSCallbackObject<JSObjectWithGlobalObject>::createStructure(
-          exec->globalData(), m_objectPrototype.get()));
+          exec->globalData(), this, m_objectPrototype.get()));
 
   m_arrayPrototype.set(
       exec->globalData(), this,
-      ArrayPrototype::create(exec, this,
-                             ArrayPrototype::createStructure(
-                                 exec->globalData(), m_objectPrototype.get())));
-  m_arrayStructure.set(
-      exec->globalData(), this,
-      JSArray::createStructure(exec->globalData(), m_arrayPrototype.get()));
+      ArrayPrototype::create(
+          exec, this, ArrayPrototype::createStructure(
+                          exec->globalData(), this, m_objectPrototype.get())));
+  m_arrayStructure.set(exec->globalData(), this,
+                       JSArray::createStructure(exec->globalData(), this,
+                                                m_arrayPrototype.get()));
   m_regExpMatchesArrayStructure.set(
       exec->globalData(), this,
-      RegExpMatchesArray::createStructure(exec->globalData(),
+      RegExpMatchesArray::createStructure(exec->globalData(), this,
                                           m_arrayPrototype.get()));
 
   m_stringPrototype.set(
       exec->globalData(), this,
       StringPrototype::create(
           exec, this, StringPrototype::createStructure(
-                          exec->globalData(), m_objectPrototype.get())));
-  m_stringObjectStructure.set(exec->globalData(), this,
-                              StringObject::createStructure(
-                                  exec->globalData(), m_stringPrototype.get()));
+                          exec->globalData(), this, m_objectPrototype.get())));
+  m_stringObjectStructure.set(
+      exec->globalData(), this,
+      StringObject::createStructure(exec->globalData(), this,
+                                    m_stringPrototype.get()));
 
   m_booleanPrototype.set(
       exec->globalData(), this,
       BooleanPrototype::create(
           exec, this, BooleanPrototype::createStructure(
-                          exec->globalData(), m_objectPrototype.get())));
+                          exec->globalData(), this, m_objectPrototype.get())));
   m_booleanObjectStructure.set(
       exec->globalData(), this,
-      BooleanObject::createStructure(exec->globalData(),
+      BooleanObject::createStructure(exec->globalData(), this,
                                      m_booleanPrototype.get()));
 
   m_numberPrototype.set(
       exec->globalData(), this,
       NumberPrototype::create(
           exec, this, NumberPrototype::createStructure(
-                          exec->globalData(), m_objectPrototype.get())));
-  m_numberObjectStructure.set(exec->globalData(), this,
-                              NumberObject::createStructure(
-                                  exec->globalData(), m_numberPrototype.get()));
+                          exec->globalData(), this, m_objectPrototype.get())));
+  m_numberObjectStructure.set(
+      exec->globalData(), this,
+      NumberObject::createStructure(exec->globalData(), this,
+                                    m_numberPrototype.get()));
 
   m_datePrototype.set(
       exec->globalData(), this,
       DatePrototype::create(
-          exec, this, DatePrototype::createStructure(exec->globalData(),
+          exec, this, DatePrototype::createStructure(exec->globalData(), this,
                                                      m_objectPrototype.get())));
-  m_dateStructure.set(
-      exec->globalData(), this,
-      DateInstance::createStructure(exec->globalData(), m_datePrototype.get()));
+  m_dateStructure.set(exec->globalData(), this,
+                      DateInstance::createStructure(exec->globalData(), this,
+                                                    m_datePrototype.get()));
 
   RegExp* emptyRegex = RegExp::create(exec->globalData(), "", NoFlags);
 
   m_regExpPrototype.set(
       exec->globalData(), this,
-      RegExpPrototype::create(exec, this,
-                              RegExpPrototype::createStructure(
-                                  exec->globalData(), m_objectPrototype.get()),
-                              emptyRegex));
+      RegExpPrototype::create(
+          exec, this, RegExpPrototype::createStructure(exec->globalData(), this,
+                                                       m_objectPrototype.get()),
+          emptyRegex));
   m_regExpStructure.set(exec->globalData(), this,
-                        RegExpObject::createStructure(exec->globalData(),
+                        RegExpObject::createStructure(exec->globalData(), this,
                                                       m_regExpPrototype.get()));
 
   m_methodCallDummy.set(exec->globalData(), this, constructEmptyObject(exec));
 
   ErrorPrototype* errorPrototype = ErrorPrototype::create(
-      exec, this, ErrorPrototype::createStructure(exec->globalData(),
+      exec, this, ErrorPrototype::createStructure(exec->globalData(), this,
                                                   m_objectPrototype.get()));
   m_errorStructure.set(
       exec->globalData(), this,
-      ErrorInstance::createStructure(exec->globalData(), errorPrototype));
+      ErrorInstance::createStructure(exec->globalData(), this, errorPrototype));
 
   // Constructors
 
   JSCell* objectConstructor = ObjectConstructor::create(
-      exec, this, ObjectConstructor::createStructure(exec->globalData(),
+      exec, this, ObjectConstructor::createStructure(exec->globalData(), this,
                                                      m_functionPrototype.get()),
       m_objectPrototype.get());
   JSCell* functionConstructor = FunctionConstructor::create(
       exec, this, FunctionConstructor::createStructure(
-                      exec->globalData(), m_functionPrototype.get()),
+                      exec->globalData(), this, m_functionPrototype.get()),
       m_functionPrototype.get());
   JSCell* arrayConstructor = ArrayConstructor::create(
-      exec, this, ArrayConstructor::createStructure(exec->globalData(),
+      exec, this, ArrayConstructor::createStructure(exec->globalData(), this,
                                                     m_functionPrototype.get()),
       m_arrayPrototype.get());
   JSCell* stringConstructor = StringConstructor::create(
-      exec, this, StringConstructor::createStructure(exec->globalData(),
+      exec, this, StringConstructor::createStructure(exec->globalData(), this,
                                                      m_functionPrototype.get()),
       m_stringPrototype.get());
   JSCell* booleanConstructor = BooleanConstructor::create(
       exec, this, BooleanConstructor::createStructure(
-                      exec->globalData(), m_functionPrototype.get()),
+                      exec->globalData(), this, m_functionPrototype.get()),
       m_booleanPrototype.get());
   JSCell* numberConstructor = NumberConstructor::create(
-      exec, this, NumberConstructor::createStructure(exec->globalData(),
+      exec, this, NumberConstructor::createStructure(exec->globalData(), this,
                                                      m_functionPrototype.get()),
       m_numberPrototype.get());
   JSCell* dateConstructor = DateConstructor::create(
-      exec, this, DateConstructor::createStructure(exec->globalData(),
+      exec, this, DateConstructor::createStructure(exec->globalData(), this,
                                                    m_functionPrototype.get()),
       m_datePrototype.get());
 
@@ -358,20 +362,21 @@ void JSGlobalObject::reset(JSValue prototype) {
       exec->globalData(), this,
       RegExpConstructor::create(
           exec, this, RegExpConstructor::createStructure(
-                          exec->globalData(), m_functionPrototype.get()),
+                          exec->globalData(), this, m_functionPrototype.get()),
           m_regExpPrototype.get()));
 
   m_errorConstructor.set(
       exec->globalData(), this,
       ErrorConstructor::create(
           exec, this, ErrorConstructor::createStructure(
-                          exec->globalData(), m_functionPrototype.get()),
+                          exec->globalData(), this, m_functionPrototype.get()),
           errorPrototype));
 
   Structure* nativeErrorPrototypeStructure =
-      NativeErrorPrototype::createStructure(exec->globalData(), errorPrototype);
+      NativeErrorPrototype::createStructure(exec->globalData(), this,
+                                            errorPrototype);
   Structure* nativeErrorStructure = NativeErrorConstructor::createStructure(
-      exec->globalData(), m_functionPrototype.get());
+      exec->globalData(), this, m_functionPrototype.get());
   m_evalErrorConstructor.set(exec->globalData(), this,
                              NativeErrorConstructor::create(
                                  exec, this, nativeErrorStructure,
@@ -482,7 +487,7 @@ void JSGlobalObject::reset(JSValue prototype) {
       GlobalPropertyInfo(
           Identifier(exec, "Math"),
           MathObject::create(
-              exec, this, MathObject::createStructure(exec->globalData(),
+              exec, this, MathObject::createStructure(exec->globalData(), this,
                                                       m_objectPrototype.get())),
           DontEnum | DontDelete),
       GlobalPropertyInfo(Identifier(exec, "NaN"), jsNaN(),
@@ -495,7 +500,7 @@ void JSGlobalObject::reset(JSValue prototype) {
       GlobalPropertyInfo(
           Identifier(exec, "JSON"),
           JSONObject::create(
-              exec, this, JSONObject::createStructure(exec->globalData(),
+              exec, this, JSONObject::createStructure(exec->globalData(), this,
                                                       m_objectPrototype.get())),
           DontEnum | DontDelete)};
   addStaticGlobals(staticGlobals, WTF_ARRAY_LENGTH(staticGlobals));

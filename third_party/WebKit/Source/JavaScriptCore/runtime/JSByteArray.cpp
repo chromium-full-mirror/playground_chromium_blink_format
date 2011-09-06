@@ -47,9 +47,10 @@ JSByteArray::~JSByteArray() {
 #endif
 
 Structure* JSByteArray::createStructure(JSGlobalData& globalData,
+                                        JSGlobalObject* globalObject,
                                         JSValue prototype,
                                         const JSC::ClassInfo* classInfo) {
-  return Structure::create(globalData, prototype,
+  return Structure::create(globalData, globalObject, prototype,
                            TypeInfo(ObjectType, StructureFlags),
                            AnonymousSlotCount, classInfo);
 }

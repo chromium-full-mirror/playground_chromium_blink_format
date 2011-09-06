@@ -85,8 +85,10 @@ class ExecutableBase : public JSCell {
     return m_numParametersForCall == NUM_PARAMETERS_IS_HOST;
   }
 
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
-    return Structure::create(globalData, proto,
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
+                                    JSValue proto) {
+    return Structure::create(globalData, globalObject, proto,
                              TypeInfo(CompoundType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
@@ -204,8 +206,10 @@ class NativeExecutable : public ExecutableBase {
 
   NativeFunction function() { return m_function; }
 
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
-    return Structure::create(globalData, proto,
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
+                                    JSValue proto) {
+    return Structure::create(globalData, globalObject, proto,
                              TypeInfo(LeafType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
@@ -355,8 +359,10 @@ class EvalExecutable : public ScriptExecutable {
 #if ENABLE(JIT)
   JITCode& generatedJITCode() { return generatedJITCodeForCall(); }
 #endif
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
-    return Structure::create(globalData, proto,
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
+                                    JSValue proto) {
+    return Structure::create(globalData, globalObject, proto,
                              TypeInfo(CompoundType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
@@ -414,8 +420,10 @@ class ProgramExecutable : public ScriptExecutable {
   JITCode& generatedJITCode() { return generatedJITCodeForCall(); }
 #endif
 
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
-    return Structure::create(globalData, proto,
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
+                                    JSValue proto) {
+    return Structure::create(globalData, globalObject, proto,
                              TypeInfo(CompoundType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
@@ -592,8 +600,10 @@ class FunctionExecutable : public ScriptExecutable {
                                             Debugger*,
                                             const SourceCode&,
                                             JSObject** exception);
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
-    return Structure::create(globalData, proto,
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
+                                    JSValue proto) {
+    return Structure::create(globalData, globalObject, proto,
                              TypeInfo(CompoundType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }

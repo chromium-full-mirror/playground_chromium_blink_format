@@ -65,16 +65,18 @@ void JSDOMWindowShell::setWindow(PassRefPtr<DOMWindow> domWindow) {
   // when we allocate the global object. (Once the global object is fully
   // constructed, it can mark its own prototype.)
   Structure* prototypeStructure = JSDOMWindowPrototype::createStructure(
-      *JSDOMWindow::commonJSGlobalData(), jsNull());
+      *JSDOMWindow::commonJSGlobalData(), 0, jsNull());
   Strong<JSDOMWindowPrototype> prototype(
       *JSDOMWindow::commonJSGlobalData(),
       JSDOMWindowPrototype::create(*JSDOMWindow::commonJSGlobalData(), 0,
                                    prototypeStructure));
 
   Structure* structure = JSDOMWindow::createStructure(
-      *JSDOMWindow::commonJSGlobalData(), prototype.get());
+      *JSDOMWindow::commonJSGlobalData(), 0, prototype.get());
   JSDOMWindow* jsDOMWindow = JSDOMWindow::create(
       *JSDOMWindow::commonJSGlobalData(), structure, domWindow, this);
+  prototypeStructure->setGlobalObject(*JSDOMWindow::commonJSGlobalData(),
+                                      jsDOMWindow);
   prototype->putAnonymousValue(*JSDOMWindow::commonJSGlobalData(), 0,
                                jsDOMWindow);
   setWindow(*JSDOMWindow::commonJSGlobalData(), jsDOMWindow);

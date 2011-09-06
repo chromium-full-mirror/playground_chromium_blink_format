@@ -234,41 +234,41 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
   JSLock lock(SilenceAssertionsOnly);
   structureStructure.set(*this, Structure::createStructure(*this));
   debuggerActivationStructure.set(
-      *this, DebuggerActivation::createStructure(*this, jsNull()));
+      *this, DebuggerActivation::createStructure(*this, 0, jsNull()));
   activationStructure.set(*this,
-                          JSActivation::createStructure(*this, jsNull()));
+                          JSActivation::createStructure(*this, 0, jsNull()));
   interruptedExecutionErrorStructure.set(
-      *this, JSNonFinalObject::createStructure(*this, jsNull()));
+      *this, JSNonFinalObject::createStructure(*this, 0, jsNull()));
   terminatedExecutionErrorStructure.set(
-      *this, JSNonFinalObject::createStructure(*this, jsNull()));
+      *this, JSNonFinalObject::createStructure(*this, 0, jsNull()));
   staticScopeStructure.set(
-      *this, JSStaticScopeObject::createStructure(*this, jsNull()));
+      *this, JSStaticScopeObject::createStructure(*this, 0, jsNull()));
   strictEvalActivationStructure.set(
-      *this, StrictEvalActivation::createStructure(*this, jsNull()));
-  stringStructure.set(*this, JSString::createStructure(*this, jsNull()));
+      *this, StrictEvalActivation::createStructure(*this, 0, jsNull()));
+  stringStructure.set(*this, JSString::createStructure(*this, 0, jsNull()));
   notAnObjectStructure.set(*this,
-                           JSNotAnObject::createStructure(*this, jsNull()));
+                           JSNotAnObject::createStructure(*this, 0, jsNull()));
   propertyNameIteratorStructure.set(
-      *this, JSPropertyNameIterator::createStructure(*this, jsNull()));
+      *this, JSPropertyNameIterator::createStructure(*this, 0, jsNull()));
   getterSetterStructure.set(*this,
-                            GetterSetter::createStructure(*this, jsNull()));
-  apiWrapperStructure.set(*this,
-                          JSAPIValueWrapper::createStructure(*this, jsNull()));
-  scopeChainNodeStructure.set(*this,
-                              ScopeChainNode::createStructure(*this, jsNull()));
+                            GetterSetter::createStructure(*this, 0, jsNull()));
+  apiWrapperStructure.set(
+      *this, JSAPIValueWrapper::createStructure(*this, 0, jsNull()));
+  scopeChainNodeStructure.set(
+      *this, ScopeChainNode::createStructure(*this, 0, jsNull()));
   executableStructure.set(*this,
-                          ExecutableBase::createStructure(*this, jsNull()));
+                          ExecutableBase::createStructure(*this, 0, jsNull()));
   nativeExecutableStructure.set(
-      *this, NativeExecutable::createStructure(*this, jsNull()));
-  evalExecutableStructure.set(*this,
-                              EvalExecutable::createStructure(*this, jsNull()));
+      *this, NativeExecutable::createStructure(*this, 0, jsNull()));
+  evalExecutableStructure.set(
+      *this, EvalExecutable::createStructure(*this, 0, jsNull()));
   programExecutableStructure.set(
-      *this, ProgramExecutable::createStructure(*this, jsNull()));
+      *this, ProgramExecutable::createStructure(*this, 0, jsNull()));
   functionExecutableStructure.set(
-      *this, FunctionExecutable::createStructure(*this, jsNull()));
-  regExpStructure.set(*this, RegExp::createStructure(*this, jsNull()));
-  structureChainStructure.set(*this,
-                              StructureChain::createStructure(*this, jsNull()));
+      *this, FunctionExecutable::createStructure(*this, 0, jsNull()));
+  regExpStructure.set(*this, RegExp::createStructure(*this, 0, jsNull()));
+  structureChainStructure.set(
+      *this, StructureChain::createStructure(*this, 0, jsNull()));
 
   wtfThreadData().setCurrentIdentifierTable(existingEntryIdentifierTable);
 

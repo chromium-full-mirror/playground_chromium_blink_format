@@ -53,8 +53,9 @@ JSValue toJS(ExecState* exec,
   Structure* cpaStructure = getCachedDOMStructure(globalObject, &cpaClassInfo);
   if (!cpaStructure)
     cpaStructure = cacheDOMStructure(
-        globalObject, JSByteArray::createStructure(exec->globalData(), jsNull(),
-                                                   &cpaClassInfo),
+        globalObject,
+        JSByteArray::createStructure(exec->globalData(), globalObject, jsNull(),
+                                     &cpaClassInfo),
         &cpaClassInfo);
   wrapper->putDirect(
       exec->globalData(), dataName,

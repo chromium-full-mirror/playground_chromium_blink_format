@@ -62,8 +62,9 @@ class JSDOMWindowShell : public JSC::JSNonFinalObject {
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
-        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount, &s_info);
+        globalData, 0, prototype,
+        JSC::TypeInfo(JSC::ObjectType, StructureFlags), AnonymousSlotCount,
+        &s_info);
   }
 
   DOMWrapperWorld* world() { return m_world.get(); }

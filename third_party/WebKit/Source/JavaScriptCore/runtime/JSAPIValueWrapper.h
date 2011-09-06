@@ -41,9 +41,10 @@ class JSAPIValueWrapper : public JSCell {
   virtual bool isAPIValueWrapper() const { return true; }
 
   static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(
-        globalData, prototype,
+        globalData, globalObject, prototype,
         TypeInfo(CompoundType,
                  OverridesVisitChildren | OverridesGetPropertyNames),
         AnonymousSlotCount, &s_info);

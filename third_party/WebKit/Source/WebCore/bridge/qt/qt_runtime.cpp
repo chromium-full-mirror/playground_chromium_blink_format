@@ -969,7 +969,8 @@ JSValue convertQVariantToValue(ExecState* exec,
         WTF::ByteArray::create(qtByteArray.length());
     memcpy(wtfByteArray->data(), qtByteArray.constData(), qtByteArray.length());
     return JSC::JSByteArray::create(
-        exec, JSC::JSByteArray::createStructure(exec->globalData(), jsNull()),
+        exec, JSC::JSByteArray::createStructure(
+                  exec->globalData(), exec->lexicalGlobalObject(), jsNull()),
         wtfByteArray.get());
   }
 
