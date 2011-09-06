@@ -234,6 +234,9 @@ void PlatformContextSkia::beginLayerClippedToImage(
                    SkFloatToScalar(rect.maxX()), SkFloatToScalar(rect.maxY())};
 
   canvas()->clipRect(bounds);
+  if (imageBuffer->size().isEmpty())
+    return;
+
   canvas()->saveLayerAlpha(
       &bounds, 255,
       static_cast<SkCanvas::SaveFlags>(SkCanvas::kHasAlphaLayer_SaveFlag |
