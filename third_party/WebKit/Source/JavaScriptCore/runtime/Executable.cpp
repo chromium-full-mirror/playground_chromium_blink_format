@@ -144,6 +144,9 @@ JSObject* EvalExecutable::compileOptimized(ExecState* exec,
 JSObject* EvalExecutable::compileInternal(ExecState* exec,
                                           ScopeChainNode* scopeChainNode,
                                           JITCode::JITType jitType) {
+#if !ENABLE(JIT)
+  UNUSED_PARAM(jitType);
+#endif
   JSObject* exception = 0;
   JSGlobalData* globalData = &exec->globalData();
   JSGlobalObject* lexicalGlobalObject = exec->lexicalGlobalObject();
@@ -282,6 +285,9 @@ JSObject* ProgramExecutable::compileOptimized(ExecState* exec,
 JSObject* ProgramExecutable::compileInternal(ExecState* exec,
                                              ScopeChainNode* scopeChainNode,
                                              JITCode::JITType jitType) {
+#if !ENABLE(JIT)
+  UNUSED_PARAM(jitType);
+#endif
   JSObject* exception = 0;
   JSGlobalData* globalData = &exec->globalData();
   JSGlobalObject* lexicalGlobalObject = exec->lexicalGlobalObject();
@@ -420,6 +426,9 @@ JSObject* FunctionExecutable::compileForCallInternal(
     ScopeChainNode* scopeChainNode,
     ExecState* calleeArgsExec,
     JITCode::JITType jitType) {
+#if !ENABLE(JIT)
+  UNUSED_PARAM(jitType);
+#endif
   JSObject* exception = 0;
   JSGlobalData* globalData = scopeChainNode->globalData;
   RefPtr<FunctionBodyNode> body = globalData->parser->parse<FunctionBodyNode>(

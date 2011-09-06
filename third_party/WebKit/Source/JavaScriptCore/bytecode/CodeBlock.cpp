@@ -2118,6 +2118,7 @@ void CodeBlock::copyDataFromAlternative() {
   replaceExistingEntries(m_functionExprs, m_alternative->m_functionExprs);
 }
 
+#if ENABLE(JIT)
 // FIXME: Implement OSR. If compileOptimized() is called from somewhere other
 // than the
 // epilogue, do OSR from the old code block to the new one.
@@ -2184,5 +2185,6 @@ JSObject* FunctionCodeBlock::compileOptimized(ExecState* exec,
                             m_isConstructor ? CodeForConstruct : CodeForCall);
   return error;
 }
+#endif
 
 }  // namespace JSC
