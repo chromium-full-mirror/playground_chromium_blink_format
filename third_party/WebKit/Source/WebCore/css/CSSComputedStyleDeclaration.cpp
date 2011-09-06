@@ -71,19 +71,20 @@ static const int computedProperties[] = {
     CSSPropertyBorderBottomRightRadius, CSSPropertyBorderBottomStyle,
     CSSPropertyBorderBottomWidth, CSSPropertyBorderCollapse,
     CSSPropertyBorderImageRepeat, CSSPropertyBorderImageSlice,
-    CSSPropertyBorderImageSource, CSSPropertyBorderLeftColor,
-    CSSPropertyBorderLeftStyle, CSSPropertyBorderLeftWidth,
-    CSSPropertyBorderRightColor, CSSPropertyBorderRightStyle,
-    CSSPropertyBorderRightWidth, CSSPropertyBorderTopColor,
-    CSSPropertyBorderTopLeftRadius, CSSPropertyBorderTopRightRadius,
-    CSSPropertyBorderTopStyle, CSSPropertyBorderTopWidth, CSSPropertyBottom,
-    CSSPropertyBoxShadow, CSSPropertyBoxSizing, CSSPropertyCaptionSide,
-    CSSPropertyClear, CSSPropertyClip, CSSPropertyColor, CSSPropertyCursor,
-    CSSPropertyDirection, CSSPropertyDisplay, CSSPropertyEmptyCells,
-    CSSPropertyFloat, CSSPropertyFontFamily, CSSPropertyFontSize,
-    CSSPropertyFontStyle, CSSPropertyFontVariant, CSSPropertyFontWeight,
-    CSSPropertyHeight, CSSPropertyImageRendering, CSSPropertyLeft,
-    CSSPropertyLetterSpacing, CSSPropertyLineHeight, CSSPropertyListStyleImage,
+    CSSPropertyBorderImageSource, CSSPropertyBorderImageWidth,
+    CSSPropertyBorderLeftColor, CSSPropertyBorderLeftStyle,
+    CSSPropertyBorderLeftWidth, CSSPropertyBorderRightColor,
+    CSSPropertyBorderRightStyle, CSSPropertyBorderRightWidth,
+    CSSPropertyBorderTopColor, CSSPropertyBorderTopLeftRadius,
+    CSSPropertyBorderTopRightRadius, CSSPropertyBorderTopStyle,
+    CSSPropertyBorderTopWidth, CSSPropertyBottom, CSSPropertyBoxShadow,
+    CSSPropertyBoxSizing, CSSPropertyCaptionSide, CSSPropertyClear,
+    CSSPropertyClip, CSSPropertyColor, CSSPropertyCursor, CSSPropertyDirection,
+    CSSPropertyDisplay, CSSPropertyEmptyCells, CSSPropertyFloat,
+    CSSPropertyFontFamily, CSSPropertyFontSize, CSSPropertyFontStyle,
+    CSSPropertyFontVariant, CSSPropertyFontWeight, CSSPropertyHeight,
+    CSSPropertyImageRendering, CSSPropertyLeft, CSSPropertyLetterSpacing,
+    CSSPropertyLineHeight, CSSPropertyListStyleImage,
     CSSPropertyListStylePosition, CSSPropertyListStyleType,
     CSSPropertyMarginBottom, CSSPropertyMarginLeft, CSSPropertyMarginRight,
     CSSPropertyMarginTop, CSSPropertyMaxHeight, CSSPropertyMaxWidth,
@@ -140,13 +141,14 @@ static const int computedProperties[] = {
     CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
     CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskBoxImage,
     CSSPropertyWebkitMaskBoxImageRepeat, CSSPropertyWebkitMaskBoxImageSlice,
-    CSSPropertyWebkitMaskBoxImageSource, CSSPropertyWebkitMaskClip,
-    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
-    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
-    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
-    CSSPropertyWebkitNbspMode, CSSPropertyWebkitPerspective,
-    CSSPropertyWebkitPerspectiveOrigin, CSSPropertyWebkitRtlOrdering,
-    CSSPropertyWebkitTextCombine, CSSPropertyWebkitTextDecorationsInEffect,
+    CSSPropertyWebkitMaskBoxImageSource, CSSPropertyWebkitMaskBoxImageWidth,
+    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
+    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
+    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
+    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
+    CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
+    CSSPropertyWebkitRtlOrdering, CSSPropertyWebkitTextCombine,
+    CSSPropertyWebkitTextDecorationsInEffect,
     CSSPropertyWebkitTextEmphasisColor, CSSPropertyWebkitTextEmphasisPosition,
     CSSPropertyWebkitTextEmphasisStyle, CSSPropertyWebkitTextFillColor,
     CSSPropertyWebkitTextOrientation, CSSPropertyWebkitTextSecurity,
@@ -200,54 +202,149 @@ static PassRefPtr<CSSBorderImageSliceValue> valueForNinePieceImageSlice(
     CSSPrimitiveValueCache* primitiveValueCache) {
   // Create the slices.
   RefPtr<CSSPrimitiveValue> top;
-  if (image.slices().top().isPercent())
-    top = primitiveValueCache->createValue(image.slices().top().value(),
+  RefPtr<CSSPrimitiveValue> right;
+  RefPtr<CSSPrimitiveValue> bottom;
+  RefPtr<CSSPrimitiveValue> left;
+
+  if (image.imageSlices().top().isPercent())
+    top = primitiveValueCache->createValue(image.imageSlices().top().value(),
                                            CSSPrimitiveValue::CSS_PERCENTAGE);
   else
-    top = primitiveValueCache->createValue(image.slices().top().value(),
+    top = primitiveValueCache->createValue(image.imageSlices().top().value(),
                                            CSSPrimitiveValue::CSS_NUMBER);
 
+  if (image.imageSlices().right() == image.imageSlices().top() &&
+      image.imageSlices().bottom() == image.imageSlices().top() &&
+      image.imageSlices().left() == image.imageSlices().top()) {
+    right = top;
+    bottom = top;
+    left = top;
+  } else {
+    if (image.imageSlices().right().isPercent())
+      right =
+          primitiveValueCache->createValue(image.imageSlices().right().value(),
+                                           CSSPrimitiveValue::CSS_PERCENTAGE);
+    else
+      right = primitiveValueCache->createValue(
+          image.imageSlices().right().value(), CSSPrimitiveValue::CSS_NUMBER);
+
+    if (image.imageSlices().bottom() == image.imageSlices().top() &&
+        image.imageSlices().right() == image.imageSlices().left()) {
+      bottom = top;
+      right = left;
+    } else {
+      if (image.imageSlices().bottom().isPercent())
+        bottom = primitiveValueCache->createValue(
+            image.imageSlices().bottom().value(),
+            CSSPrimitiveValue::CSS_PERCENTAGE);
+      else
+        bottom = primitiveValueCache->createValue(
+            image.imageSlices().bottom().value(),
+            CSSPrimitiveValue::CSS_NUMBER);
+
+      if (image.imageSlices().left() == image.imageSlices().right())
+        left = right;
+      else {
+        if (image.imageSlices().left().isPercent())
+          left = primitiveValueCache->createValue(
+              image.imageSlices().left().value(),
+              CSSPrimitiveValue::CSS_PERCENTAGE);
+        else
+          left = primitiveValueCache->createValue(
+              image.imageSlices().left().value(),
+              CSSPrimitiveValue::CSS_NUMBER);
+      }
+    }
+  }
+
+  RefPtr<Quad> quad = Quad::create();
+  quad->setTop(top);
+  quad->setRight(right);
+  quad->setBottom(bottom);
+  quad->setLeft(left);
+
+  return CSSBorderImageSliceValue::create(
+      primitiveValueCache->createValue(quad.release()), image.fill());
+}
+
+static PassRefPtr<CSSPrimitiveValue> valueForNinePieceImageWidth(
+    const NinePieceImage& image,
+    CSSPrimitiveValueCache* primitiveValueCache) {
+  // Create the slices.
+  RefPtr<CSSPrimitiveValue> top;
   RefPtr<CSSPrimitiveValue> right;
-  if (image.slices().right().isPercent())
-    right = primitiveValueCache->createValue(image.slices().right().value(),
-                                             CSSPrimitiveValue::CSS_PERCENTAGE);
-  else
-    right = primitiveValueCache->createValue(image.slices().right().value(),
-                                             CSSPrimitiveValue::CSS_NUMBER);
-
   RefPtr<CSSPrimitiveValue> bottom;
-  if (image.slices().bottom().isPercent())
-    bottom = primitiveValueCache->createValue(
-        image.slices().bottom().value(), CSSPrimitiveValue::CSS_PERCENTAGE);
-  else
-    bottom = primitiveValueCache->createValue(image.slices().bottom().value(),
-                                              CSSPrimitiveValue::CSS_NUMBER);
-
   RefPtr<CSSPrimitiveValue> left;
-  if (image.slices().left().isPercent())
-    left = primitiveValueCache->createValue(image.slices().left().value(),
-                                            CSSPrimitiveValue::CSS_PERCENTAGE);
+
+  if (image.borderSlices().top().isRelative())
+    top = primitiveValueCache->createValue(image.borderSlices().top().value(),
+                                           CSSPrimitiveValue::CSS_NUMBER);
   else
-    left = primitiveValueCache->createValue(image.slices().left().value(),
-                                            CSSPrimitiveValue::CSS_NUMBER);
+    top = primitiveValueCache->createValue(image.borderSlices().top());
 
-  RefPtr<Rect> rect = Rect::create();
-  rect->setTop(top);
-  rect->setRight(right);
-  rect->setBottom(bottom);
-  rect->setLeft(left);
+  if (image.borderSlices().right() == image.borderSlices().top() &&
+      image.borderSlices().bottom() == image.borderSlices().top() &&
+      image.borderSlices().left() == image.borderSlices().top()) {
+    right = top;
+    bottom = top;
+    left = top;
+  } else {
+    if (image.borderSlices().right().isRelative())
+      right = primitiveValueCache->createValue(
+          image.borderSlices().right().value(), CSSPrimitiveValue::CSS_NUMBER);
+    else
+      right = primitiveValueCache->createValue(image.borderSlices().right());
 
-  return CSSBorderImageSliceValue::create(rect, image.fill());
+    if (image.borderSlices().bottom() == image.borderSlices().top() &&
+        image.borderSlices().right() == image.borderSlices().left()) {
+      bottom = top;
+      right = left;
+    } else {
+      if (image.borderSlices().bottom().isRelative())
+        bottom = primitiveValueCache->createValue(
+            image.borderSlices().bottom().value(),
+            CSSPrimitiveValue::CSS_NUMBER);
+      else
+        bottom =
+            primitiveValueCache->createValue(image.borderSlices().bottom());
+
+      if (image.borderSlices().left() == image.borderSlices().right())
+        left = right;
+      else {
+        if (image.borderSlices().left().isRelative())
+          left = primitiveValueCache->createValue(
+              image.borderSlices().left().value(),
+              CSSPrimitiveValue::CSS_NUMBER);
+        else
+          left = primitiveValueCache->createValue(image.borderSlices().left());
+      }
+    }
+  }
+
+  RefPtr<Quad> quad = Quad::create();
+  quad->setTop(top);
+  quad->setRight(right);
+  quad->setBottom(bottom);
+  quad->setLeft(left);
+
+  return primitiveValueCache->createValue(quad.release());
 }
 
 static PassRefPtr<CSSValue> valueForNinePieceImageRepeat(
     const NinePieceImage& image,
     CSSPrimitiveValueCache* primitiveValueCache) {
+  RefPtr<CSSPrimitiveValue> horizontalRepeat;
+  RefPtr<CSSPrimitiveValue> verticalRepeat;
+
+  horizontalRepeat = primitiveValueCache->createIdentifierValue(
+      valueForRepeatRule(image.horizontalRule()));
+  if (image.horizontalRule() == image.verticalRule())
+    verticalRepeat = horizontalRepeat;
+  else
+    verticalRepeat = primitiveValueCache->createIdentifierValue(
+        valueForRepeatRule(image.verticalRule()));
   return primitiveValueCache->createValue(
-      Pair::create(primitiveValueCache->createIdentifierValue(
-                       valueForRepeatRule(image.horizontalRule())),
-                   primitiveValueCache->createIdentifierValue(
-                       valueForRepeatRule(image.verticalRule()))));
+      Pair::create(horizontalRepeat.release(), verticalRepeat.release()));
 }
 
 static PassRefPtr<CSSValue> valueForNinePieceImage(
@@ -261,15 +358,21 @@ static PassRefPtr<CSSValue> valueForNinePieceImage(
   if (image.image())
     imageValue = image.image()->cssValue();
 
-  // Create the slices.
-  RefPtr<CSSBorderImageSliceValue> slice =
+  // Create the image slice.
+  RefPtr<CSSBorderImageSliceValue> imageSlices =
       valueForNinePieceImageSlice(image, primitiveValueCache);
+
+  // Create the border area slices.
+  RefPtr<CSSValue> borderSlices =
+      valueForNinePieceImageWidth(image, primitiveValueCache);
 
   // Create the repeat rules.
   RefPtr<CSSValue> repeat =
       valueForNinePieceImageRepeat(image, primitiveValueCache);
 
-  return CSSBorderImageValue::create(imageValue, slice, repeat);
+  return CSSBorderImageValue::create(imageValue.release(),
+                                     imageSlices.release(),
+                                     borderSlices.release(), repeat);
 }
 
 inline static PassRefPtr<CSSPrimitiveValue> zoomAdjustedPixelValue(
@@ -1795,6 +1898,9 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyBorderImageSlice:
       return valueForNinePieceImageSlice(style->borderImage(),
                                          primitiveValueCache);
+    case CSSPropertyBorderImageWidth:
+      return valueForNinePieceImageWidth(style->borderImage(),
+                                         primitiveValueCache);
     case CSSPropertyWebkitMaskBoxImage:
       return valueForNinePieceImage(style->maskBoxImage(), primitiveValueCache);
     case CSSPropertyWebkitMaskBoxImageRepeat:
@@ -1802,6 +1908,9 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
                                           primitiveValueCache);
     case CSSPropertyWebkitMaskBoxImageSlice:
       return valueForNinePieceImageSlice(style->maskBoxImage(),
+                                         primitiveValueCache);
+    case CSSPropertyWebkitMaskBoxImageWidth:
+      return valueForNinePieceImageWidth(style->maskBoxImage(),
                                          primitiveValueCache);
     case CSSPropertyWebkitMaskBoxImageSource:
       if (style->maskBoxImageSource())

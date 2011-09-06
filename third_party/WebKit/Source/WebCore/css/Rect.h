@@ -57,6 +57,14 @@ class Rect : public RectBase, public RefCounted<Rect> {
   Rect() {}
 };
 
+class Quad : public RectBase, public RefCounted<Quad> {
+ public:
+  static PassRefPtr<Quad> create() { return adoptRef(new Quad); }
+
+ private:
+  Quad() {}
+};
+
 }  // namespace WebCore
 
 #endif  // Rect_h
