@@ -219,8 +219,6 @@ bool CCSingleThreadProxy::recreateContextIfNeeded() {
 
 void CCSingleThreadProxy::commitIfNeeded() {
   // Update
-  double frameBeginTime = currentTime();
-  m_layerTreeHost->animateAndLayout(frameBeginTime);
   m_layerTreeHost->updateLayers();
 
   // Commit
