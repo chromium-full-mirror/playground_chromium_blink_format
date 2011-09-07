@@ -507,7 +507,6 @@ class Node : public EventTarget,
 
   virtual void willRemove();
   void createRendererIfNeeded();
-  virtual PassRefPtr<RenderStyle> styleForRenderer(const NodeRenderingContext&);
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
   virtual bool childShouldCreateRenderer(Node*) const { return true; }
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
@@ -704,7 +703,8 @@ class Node : public EventTarget,
         1 << nodeStyleChangeShift | 1 << (nodeStyleChangeShift + 1),
 
     SelfOrAncestorHasDirAutoFlag = 1 << 27,
-    HasCustomWillOrDidRecalcStyle = 1 << 28,
+    HasCustomWillOrDidRecalcStyleFlag = 1 << 28,
+    HasCustomStyleForRendererFlag = 1 << 29,
 
 #if ENABLE(SVG)
     DefaultNodeFlags = IsParsingChildrenFinishedFlag |
@@ -715,7 +715,7 @@ class Node : public EventTarget,
 #endif
   };
 
-  // 3 bits remaining
+  // 2 bits remaining
 
   bool getFlag(NodeFlags mask) const { return m_nodeFlags & mask; }
   void setFlag(bool f, NodeFlags mask) const {
@@ -751,10 +751,17 @@ class Node : public EventTarget,
   void clearRareData();
 
   bool hasCustomWillOrDidRecalcStyle() const {
-    return getFlag(HasCustomWillOrDidRecalcStyle);
+    return getFlag(HasCustomWillOrDidRecalcStyleFlag);
   }
   void setHasCustomWillOrDidRecalcStyle() {
-    setFlag(true, HasCustomWillOrDidRecalcStyle);
+    setFlag(true, HasCustomWillOrDidRecalcStyleFlag);
+  }
+
+  bool hasCustomStyleForRenderer() const {
+    return getFlag(HasCustomStyleForRendererFlag);
+  }
+  void setHasCustomStyleForRenderer() {
+    setFlag(true, HasCustomStyleForRendererFlag);
   }
 
  private:

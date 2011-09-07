@@ -389,6 +389,8 @@ class Element : public ContainerNode {
 
   PassRefPtr<WebKitAnimationList> webkitGetAnimations() const;
 
+  PassRefPtr<RenderStyle> styleForRenderer();
+
  protected:
   Element(const QualifiedName& tagName,
           Document* document,
@@ -406,6 +408,7 @@ class Element : public ContainerNode {
                                int childCountDelta = 0);
   virtual bool willRecalcStyle(StyleChange) { return true; }
   virtual void didRecalcStyle(StyleChange) {}
+  virtual PassRefPtr<RenderStyle> customStyleForRenderer();
 
   // The implementation of Element::attributeChanged() calls the following two
   // functions.

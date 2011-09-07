@@ -89,7 +89,7 @@ PassRefPtr<HTMLOptionElement> HTMLOptionElement::createForJSConstructor(
 
 void HTMLOptionElement::attach() {
   if (parentNode()->renderStyle())
-    setRenderStyle(styleForRenderer(NodeRenderingContext(this, 0)));
+    setRenderStyle(styleForRenderer());
   HTMLFormControlElement::attach();
 }
 

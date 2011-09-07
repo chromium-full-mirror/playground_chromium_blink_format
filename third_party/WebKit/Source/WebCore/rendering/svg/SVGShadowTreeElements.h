@@ -41,7 +41,7 @@ class SVGShadowTreeContainerElement : public SVGGElement {
     m_containerOffsetChanged = containerOffsetChanged;
   }
 
-  virtual PassRefPtr<RenderStyle> styleForRenderer(const NodeRenderingContext&);
+  virtual PassRefPtr<RenderStyle> customStyleForRenderer();
 
  protected:
   SVGShadowTreeContainerElement(Document*);

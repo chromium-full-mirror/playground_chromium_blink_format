@@ -49,15 +49,16 @@ namespace WebCore {
 using namespace HTMLNames;
 
 TextControlInnerElement::TextControlInnerElement(Document* document)
-    : HTMLDivElement(divTag, document) {}
+    : HTMLDivElement(divTag, document) {
+  setHasCustomStyleForRenderer();
+}
 
 PassRefPtr<TextControlInnerElement> TextControlInnerElement::create(
     Document* document) {
   return adoptRef(new TextControlInnerElement(document));
 }
 
-PassRefPtr<RenderStyle> TextControlInnerElement::styleForRenderer(
-    const NodeRenderingContext&) {
+PassRefPtr<RenderStyle> TextControlInnerElement::customStyleForRenderer() {
   RenderTextControlSingleLine* parentRenderer =
       toRenderTextControlSingleLine(shadowAncestorNode()->renderer());
   return parentRenderer->createInnerBlockStyle(parentRenderer->style());
@@ -67,7 +68,9 @@ PassRefPtr<RenderStyle> TextControlInnerElement::styleForRenderer(
 
 inline TextControlInnerTextElement::TextControlInnerTextElement(
     Document* document)
-    : HTMLDivElement(divTag, document) {}
+    : HTMLDivElement(divTag, document) {
+  setHasCustomStyleForRenderer();
+}
 
 PassRefPtr<TextControlInnerTextElement> TextControlInnerTextElement::create(
     Document* document) {
@@ -107,8 +110,7 @@ RenderObject* TextControlInnerTextElement::createRenderer(RenderArena* arena,
   return new (arena) RenderTextControlInnerBlock(this, multiLine);
 }
 
-PassRefPtr<RenderStyle> TextControlInnerTextElement::styleForRenderer(
-    const NodeRenderingContext&) {
+PassRefPtr<RenderStyle> TextControlInnerTextElement::customStyleForRenderer() {
   RenderTextControl* parentRenderer =
       toRenderTextControl(shadowAncestorNode()->renderer());
   return parentRenderer->createInnerTextStyle(parentRenderer->style());
