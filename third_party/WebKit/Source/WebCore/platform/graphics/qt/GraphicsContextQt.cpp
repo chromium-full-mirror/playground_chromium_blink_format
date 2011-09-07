@@ -184,7 +184,7 @@ class GraphicsContextPlatformPrivate {
   bool antiAliasingForRectsAndLines;
 
   QStack<TransparencyLayer*> layers;
-  // Counting real layers. Required by isInTransparencyLayer() calls
+  // Counting real layers. Required by inTransparencyLayer() calls
   // For example, layers with valid alphaMask are not real layers
   int layerCount;
 
@@ -804,7 +804,7 @@ void GraphicsContext::fillRoundedRect(const IntRect& rect,
   p->fillPath(path.platformPath(), QColor(color));
 }
 
-bool GraphicsContext::isInTransparencyLayer() const {
+bool GraphicsContext::inTransparencyLayer() const {
   return m_data->layerCount;
 }
 
@@ -1128,7 +1128,7 @@ void GraphicsContext::pushTransparencyLayerInternal(const QRect& rect,
   m_data->layers.push(new TransparencyLayer(p, deviceClip, 1.0, alphaMask));
 }
 
-void GraphicsContext::beginPlatformTransparencyLayer(float opacity) {
+void GraphicsContext::beginTransparencyLayer(float opacity) {
   if (paintingDisabled())
     return;
 
@@ -1152,7 +1152,7 @@ void GraphicsContext::beginPlatformTransparencyLayer(float opacity) {
   ++m_data->layerCount;
 }
 
-void GraphicsContext::endPlatformTransparencyLayer() {
+void GraphicsContext::endTransparencyLayer() {
   if (paintingDisabled())
     return;
 
@@ -1173,10 +1173,6 @@ void GraphicsContext::endPlatformTransparencyLayer() {
   p->restore();
 
   delete layer;
-}
-
-bool GraphicsContext::supportsTransparencyLayers() {
-  return true;
 }
 
 void GraphicsContext::clearRect(const FloatRect& rect) {

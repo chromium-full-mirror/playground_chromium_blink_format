@@ -696,7 +696,7 @@ static void drawControl(GraphicsContext* context,
   }
 
 #if !OS(WINCE)
-  if (!alphaBlend && !context->isInTransparencyLayer())
+  if (!alphaBlend && !context->inTransparencyLayer())
     DIBPixelData::setRGBABitmapAlpha(windowsContext.hdc(), r, 255);
 #endif
 }

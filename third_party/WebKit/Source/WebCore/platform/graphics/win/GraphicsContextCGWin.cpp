@@ -94,7 +94,7 @@ void GraphicsContext::releaseWindowsContext(HDC hdc,
                                             bool supportAlphaBlend,
                                             bool mayCreateBitmap) {
   bool createdBitmap =
-      mayCreateBitmap && (!m_data->m_hdc || isInTransparencyLayer());
+      mayCreateBitmap && (!m_data->m_hdc || inTransparencyLayer());
   if (!createdBitmap) {
     m_data->restore();
     return;

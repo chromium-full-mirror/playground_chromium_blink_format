@@ -652,7 +652,7 @@ void PluginView::paint(GraphicsContext* context, const IntRect& rect) {
 // preserve
 // the translation set in getWindowsContext.
 #if !PLATFORM(QT) && !OS(WINCE)
-  if (!context->isInTransparencyLayer()) {
+  if (!context->inTransparencyLayer()) {
     XFORM transform;
     GetWorldTransform(windowsContext.hdc(), &transform);
     transform.eDx = 0;
