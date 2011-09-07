@@ -37,8 +37,8 @@ TouchViewInterface::TouchViewInterface(QTouchWebView* viewportView,
 
 void TouchViewInterface::didFindZoomableArea(const QPoint&, const QRect&) {}
 
-SGAgent* TouchViewInterface::sceneGraphAgent() const {
-  return &m_pageView->d->sgAgent;
+SGUpdateQueue* TouchViewInterface::sceneGraphUpdateQueue() const {
+  return &m_pageView->d->sgUpdateQueue;
 }
 
 void TouchViewInterface::setViewNeedsDisplay(const QRect&) {}
