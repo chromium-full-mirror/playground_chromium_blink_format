@@ -43,9 +43,30 @@ class Propagator {
         m_globalData(globalData),
         m_codeBlock(codeBlock),
         m_profiledBlock(profiledBlock) {
+    // Predictions is a forward flow property that propagates the values seen at
+    // a particular value source to their various uses, ensuring that uses
+    // perform
+    // speculation that does not contravene the expected values.
     m_predictions.resize(m_graph.size());
-    for (NodeIndex i = 0; i < m_graph.size(); ++i)
+
+    // Uses is a backward flow property that propagates the hard expectations at
+    // certain uses to their value sources, ensuring that predictions about
+    // values do not contravene the code itself. This comes up only in the
+    // cases of obvious cell uses, like GetById and friends as well as Call.
+    // We're essentially statically speculating that if the value profile
+    // indicates
+    // that only booleans (for example) flow into a GetById, then the value
+    // profile is simply wrong due to insufficient coverage and needs to be
+    // adjusted accordingly. The alternatives would be to assume either
+    // that the GetById never executes, or always executes on a boolean leading
+    // to whatever bizarre behavior that's supposed to cause.
+    m_uses.resize(m_graph.size());
+    m_variableUses.initializeSimilarTo(m_graph.predictions());
+
+    for (unsigned i = 0; i < m_graph.size(); ++i) {
       m_predictions[i] = PredictNone;
+      m_uses[i] = PredictNone;
+    }
   }
 
   void fixpoint() {
@@ -53,9 +74,10 @@ class Propagator {
     m_count = 0;
 #endif
     do {
+      m_changed = false;
+
       // Forward propagation is near-optimal for both topologically-sorted and
       // DFS-sorted code.
-      m_changed = false;
       propagateForward();
       if (!m_changed)
         break;
@@ -66,28 +88,30 @@ class Propagator {
       // found a sound solution and (2) short-circuits backward flow.
       m_changed = false;
       propagateBackward();
-      if (!m_changed)
-        break;
-
-      // Do another forward pass because forward passes are on average more
-      // profitable.
-      m_changed = false;
-      propagateForward();
     } while (m_changed);
   }
 
  private:
-  void setPrediction(PredictedType prediction) {
+  bool setPrediction(PredictedType prediction) {
+    ASSERT(m_graph[m_compileIndex].hasResult());
+
     if (m_predictions[m_compileIndex] == prediction)
-      return;
+      return false;
 
     m_predictions[m_compileIndex] = prediction;
-    m_changed = true;
+    return true;
   }
 
-  void mergePrediction(PredictedType prediction) {
-    if (DFG::mergePrediction(m_predictions[m_compileIndex], prediction))
-      m_changed = true;
+  bool mergeUse(NodeIndex nodeIndex, PredictedType prediction) {
+    ASSERT(m_graph[nodeIndex].hasResult());
+
+    return DFG::mergePrediction(m_uses[nodeIndex], prediction);
+  }
+
+  bool mergePrediction(PredictedType prediction) {
+    ASSERT(m_graph[m_compileIndex].hasResult());
+
+    return DFG::mergePrediction(m_predictions[m_compileIndex], prediction);
   }
 
   void propagateNode(Node& node) {
@@ -95,35 +119,59 @@ class Propagator {
       return;
 
     NodeType op = node.op;
+
+#if DFG_DEBUG_VERBOSE
+    printf("   %s[%u]: ", Graph::opName(op), m_compileIndex);
+#endif
+
+    bool changed = false;
+
     switch (op) {
       case JSConstant: {
         JSValue value = node.valueOfJSConstant(m_codeBlock);
         if (value.isInt32())
-          setPrediction(makePrediction(PredictInt32, StrongPrediction));
+          changed |=
+              setPrediction(makePrediction(PredictInt32, StrongPrediction));
         else if (value.isDouble())
-          setPrediction(makePrediction(PredictDouble, StrongPrediction));
+          changed |=
+              setPrediction(makePrediction(PredictDouble, StrongPrediction));
         else if (value.isCell()) {
           JSCell* cell = value.asCell();
           if (isJSArray(&m_globalData, cell))
-            setPrediction(makePrediction(PredictArray, StrongPrediction));
+            changed |=
+                setPrediction(makePrediction(PredictArray, StrongPrediction));
           else
-            setPrediction(makePrediction(PredictCell, StrongPrediction));
-        } else
-          setPrediction(makePrediction(PredictTop, StrongPrediction));
+            changed |=
+                setPrediction(makePrediction(PredictCell, StrongPrediction));
+        } else if (value.isBoolean())
+          changed |=
+              setPrediction(makePrediction(PredictBoolean, StrongPrediction));
+        else
+          changed |=
+              setPrediction(makePrediction(PredictTop, StrongPrediction));
         break;
       }
 
       case GetLocal: {
+        changed |= m_graph.predict(node.local(),
+                                   m_uses[m_compileIndex] & ~PredictionTagMask,
+                                   StrongPrediction);
+        changed |= m_variableUses.predict(
+            node.local(), m_uses[m_compileIndex] & ~PredictionTagMask,
+            StrongPrediction);
+
         PredictedType prediction = m_graph.getPrediction(node.local());
         if (isStrongPrediction(prediction))
-          mergePrediction(prediction);
+          changed |= mergePrediction(prediction);
         break;
       }
 
       case SetLocal: {
-        m_changed |= m_graph.predict(
+        changed |= m_graph.predict(
             node.local(), m_predictions[node.child1()] & ~PredictionTagMask,
             StrongPrediction);
+        changed |=
+            mergeUse(node.child1(), m_variableUses.getPrediction(node.local()));
         break;
       }
 
@@ -136,7 +184,8 @@ class Propagator {
       case UInt32ToNumber:
       case ValueToInt32:
       case ArithMod: {
-        setPrediction(makePrediction(PredictInt32, StrongPrediction));
+        changed |=
+            setPrediction(makePrediction(PredictInt32, StrongPrediction));
         break;
       }
 
@@ -145,10 +194,12 @@ class Propagator {
 
         if (isStrongPrediction(prediction)) {
           if (isNumberPrediction(prediction))
-            mergePrediction(prediction);
+            changed |= mergePrediction(prediction);
           else
-            mergePrediction(makePrediction(PredictNumber, StrongPrediction));
+            changed |= mergePrediction(
+                makePrediction(PredictNumber, StrongPrediction));
         }
+
         break;
       }
 
@@ -159,11 +210,14 @@ class Propagator {
         if (isStrongPrediction(left) && isStrongPrediction(right)) {
           if (isNumberPrediction(left) && isNumberPrediction(right)) {
             if (isInt32Prediction(mergePredictions(left, right)))
-              mergePrediction(makePrediction(PredictInt32, StrongPrediction));
+              changed |= mergePrediction(
+                  makePrediction(PredictInt32, StrongPrediction));
             else
-              mergePrediction(makePrediction(PredictDouble, StrongPrediction));
+              changed |= mergePrediction(
+                  makePrediction(PredictDouble, StrongPrediction));
           } else
-            mergePrediction(makePrediction(PredictTop, StrongPrediction));
+            changed |=
+                mergePrediction(makePrediction(PredictTop, StrongPrediction));
         }
         break;
       }
@@ -176,15 +230,18 @@ class Propagator {
 
         if (isStrongPrediction(left) && isStrongPrediction(right)) {
           if (isInt32Prediction(mergePredictions(left, right)))
-            mergePrediction(makePrediction(PredictInt32, StrongPrediction));
+            changed |=
+                mergePrediction(makePrediction(PredictInt32, StrongPrediction));
           else
-            mergePrediction(makePrediction(PredictDouble, StrongPrediction));
+            changed |= mergePrediction(
+                makePrediction(PredictDouble, StrongPrediction));
         }
         break;
       }
 
       case ArithDiv: {
-        setPrediction(makePrediction(PredictDouble, StrongPrediction));
+        changed |=
+            setPrediction(makePrediction(PredictDouble, StrongPrediction));
         break;
       }
 
@@ -196,52 +253,71 @@ class Propagator {
       case CompareEq:
       case CompareStrictEq:
       case InstanceOf: {
-        // This is sad, as we don't have a boolean prediction, even though we
-        // easily
-        // could.
-        setPrediction(makePrediction(PredictTop, StrongPrediction));
+        changed |=
+            setPrediction(makePrediction(PredictBoolean, StrongPrediction));
         break;
       }
 
       case GetById:
       case GetMethod:
-      case GetByVal:
+      case GetByVal: {
+        changed |= mergeUse(node.child1(), PredictCell | StrongPredictionTag);
+        changed |= node.predict(m_uses[m_compileIndex] & ~PredictionTagMask,
+                                StrongPrediction);
+        if (isStrongPrediction(node.getPrediction()))
+          changed |= setPrediction(node.getPrediction());
+        break;
+      }
+
       case Call:
       case Construct: {
+        changed |= mergeUse(m_graph.m_varArgChildren[node.firstChild()],
+                            PredictCell | StrongPredictionTag);
+        changed |= node.predict(m_uses[m_compileIndex] & ~PredictionTagMask,
+                                StrongPrediction);
         if (isStrongPrediction(node.getPrediction()))
-          setPrediction(node.getPrediction());
+          changed |= setPrediction(node.getPrediction());
         break;
       }
 
       case ConvertThis: {
-        setPrediction(makePrediction(PredictCell, StrongPrediction));
+        changed |= setPrediction(makePrediction(PredictCell, StrongPrediction));
         break;
       }
 
       case GetGlobalVar: {
+        changed |= m_variableUses.predictGlobalVar(
+            node.varNumber(), m_uses[m_compileIndex] & ~PredictionTagMask,
+            StrongPrediction);
         PredictedType prediction =
             m_graph.getGlobalVarPrediction(node.varNumber());
         if (isStrongPrediction(prediction))
-          mergePrediction(prediction);
+          changed |= mergePrediction(prediction);
         break;
       }
 
       case PutGlobalVar: {
-        m_changed |= m_graph.predictGlobalVar(
+        changed |= m_graph.predictGlobalVar(
             node.varNumber(), m_predictions[node.child1()] & ~PredictionTagMask,
             StrongPrediction);
+        changed |=
+            mergeUse(node.child1(),
+                     m_variableUses.getGlobalVarPrediction(node.varNumber()));
         break;
       }
 
-#ifndef NDEBUG
-      // These get ignored because they don't return anything.
       case PutByVal:
       case PutByValAlias:
+      case PutById:
+      case PutByIdDirect:
+        changed |= mergeUse(node.child1(), PredictCell | StrongPredictionTag);
+        break;
+
+#ifndef NDEBUG
+      // These get ignored because they don't return anything.
       case DFG::Jump:
       case Branch:
       case Return:
-      case PutById:
-      case PutByIdDirect:
       case CheckHasInstance:
       case Phi:
         break;
@@ -260,6 +336,15 @@ class Propagator {
         break;
 #endif
     }
+
+#if DFG_DEBUG_VERBOSE
+    printf("expect(%s) use(%s) %s\n",
+           predictionToString(m_predictions[m_compileIndex]),
+           predictionToString(m_uses[m_compileIndex]),
+           changed ? "CHANGED" : "");
+#endif
+
+    m_changed |= changed;
   }
 
   void propagateForward() {
@@ -286,6 +371,9 @@ class Propagator {
   NodeIndex m_compileIndex;
 
   Vector<PredictedType, 16> m_predictions;
+  Vector<PredictedType, 16> m_uses;
+
+  PredictionTracker m_variableUses;
 
 #if DFG_DEBUG_VERBOSE
   unsigned m_count;
