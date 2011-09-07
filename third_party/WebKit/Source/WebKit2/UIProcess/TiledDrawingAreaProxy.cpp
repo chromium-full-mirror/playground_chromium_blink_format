@@ -54,22 +54,11 @@ TiledDrawingAreaProxy::TiledDrawingAreaProxy(PlatformWebView* webView,
 
 TiledDrawingAreaProxy::~TiledDrawingAreaProxy() {}
 
-void TiledDrawingAreaProxy::setVisibleContentRect(
-    const WebCore::IntRect& visibleContentsRect) {
-  // FIXME: Throttle those message enough not to flood the IPC queue and get a
-  // good tile creation responsiveness.
-  page()->process()->send(
-      Messages::DrawingArea::SetVisibleContentRect(visibleContentsRect),
-      page()->pageID());
-}
-
-void TiledDrawingAreaProxy::setContentsScale(float scale) {
-  // FIXME: Since the visibleContentRect size depends on the scale, they should
-  // get to the web process in
-  // one single message to avoid unecessary tile rendering because of a possibly
-  // very
-  // oversized calculated visible rect.
-  page()->process()->send(Messages::DrawingArea::SetContentsScale(scale),
+void TiledDrawingAreaProxy::setVisibleContentRectAndScale(
+    const WebCore::IntRect& visibleContentRect,
+    float scale) {
+  page()->process()->send(Messages::DrawingArea::SetVisibleContentRectAndScale(
+                              visibleContentRect, scale),
                           page()->pageID());
 }
 
