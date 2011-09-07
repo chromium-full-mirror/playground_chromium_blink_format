@@ -27,6 +27,7 @@
 #include "LinkHash.h"
 #include "MediaQueryExp.h"
 #include "RenderStyle.h"
+#include "SelectorChecker.h"
 #include <wtf/BloomFilter.h>
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
@@ -90,7 +91,6 @@ class MediaQueryResult {
 // This class selects a RenderStyle for a given element based on a collection of
 // stylesheets.
 class CSSStyleSelector {
-  friend class CSSStyleApplyProperty;
   WTF_MAKE_NONCOPYABLE(CSSStyleSelector);
   WTF_MAKE_FAST_ALLOCATED;
 
@@ -110,19 +110,17 @@ class CSSStyleSelector {
   void pushParent(Element* parent);
   void popParent(Element* parent);
 
-  PassRefPtr<RenderStyle> styleForElement(Element* e,
+  PassRefPtr<RenderStyle> styleForElement(Element*,
                                           RenderStyle* parentStyle = 0,
                                           bool allowSharing = true,
                                           bool resolveForRootDefault = false,
                                           bool matchVisitedPseudoClass = false);
 
-  void keyframeStylesForAnimation(Element*,
-                                  const RenderStyle*,
-                                  KeyframeList& list);
+  void keyframeStylesForAnimation(Element*, const RenderStyle*, KeyframeList&);
 
   PassRefPtr<RenderStyle> pseudoStyleForElement(
-      PseudoId pseudo,
-      Element* e,
+      PseudoId,
+      Element*,
       RenderStyle* parentStyle = 0,
       bool matchVisitedPseudoClass = false);
 
@@ -250,7 +248,7 @@ class CSSStyleSelector {
     m_checker.visitedStateChanged(visitedHash);
   }
 
-  void addKeyframeStyle(PassRefPtr<WebKitCSSKeyframesRule> rule);
+  void addKeyframeStyle(PassRefPtr<WebKitCSSKeyframesRule>);
   void addPageStyle(PassRefPtr<CSSPageRule>);
 
   bool usesSiblingRules() const { return m_features.siblingRules; }
@@ -275,12 +273,6 @@ class CSSStyleSelector {
   };
 
  private:
-  enum SelectorMatch {
-    SelectorMatches,
-    SelectorFailsLocally,
-    SelectorFailsCompletely
-  };
-
   // This function fixes up the default font size if it detects that the current
   // generic font family has changed. -dwh
   void checkForGenericFamilyChange(RenderStyle*, RenderStyle* parentStyle);
@@ -292,7 +284,7 @@ class CSSStyleSelector {
                          Element*);
 
   void addMatchedRule(const RuleData* rule) { m_matchedRules.append(rule); }
-  void addMatchedDeclaration(CSSMutableStyleDeclaration* decl);
+  void addMatchedDeclaration(CSSMutableStyleDeclaration*);
 
   void matchRules(RuleSet*,
                   int& firstRuleIndex,
@@ -353,49 +345,6 @@ class CSSStyleSelector {
  public:
   static RenderStyle* styleNotYetAvailable() { return s_styleNotYetAvailable; }
 
-  class SelectorChecker {
-    WTF_MAKE_NONCOPYABLE(SelectorChecker);
-
-   public:
-    SelectorChecker(Document*, bool strictParsing);
-
-    bool checkSelector(CSSSelector*,
-                       Element*,
-                       bool isFastCheckableSelector = false) const;
-    SelectorMatch checkSelector(CSSSelector*,
-                                Element*,
-                                PseudoId& dynamicPseudo,
-                                bool isSubSelector,
-                                bool encounteredLink,
-                                RenderStyle* = 0,
-                                RenderStyle* elementParentStyle = 0) const;
-    bool checkOneSelector(CSSSelector*,
-                          Element*,
-                          PseudoId& dynamicPseudo,
-                          bool isSubSelector,
-                          bool encounteredLink,
-                          RenderStyle*,
-                          RenderStyle* elementParentStyle) const;
-    bool checkScrollbarPseudoClass(CSSSelector*, PseudoId& dynamicPseudo) const;
-    static bool isFastCheckableSelector(const CSSSelector*);
-    static bool fastCheckSelector(const CSSSelector*, const Element*);
-
-    EInsideLink determineLinkState(Element* element) const;
-    EInsideLink determineLinkStateSlowCase(Element* element) const;
-    void allVisitedStateChanged();
-    void visitedStateChanged(LinkHash visitedHash);
-
-    Document* m_document;
-    bool m_strictParsing;
-    bool m_collectRulesOnly;
-    bool m_sameOriginOnly;
-    PseudoId m_pseudoStyle;
-    bool m_documentIsHTML;
-    mutable bool m_hasUnknownPseudoElements;
-    mutable bool m_matchVisitedPseudoClass;
-    mutable HashSet<LinkHash, LinkHashHash> m_linksCheckedForVisitedState;
-  };
-
   StyleImage* styleImage(CSSPropertyID, CSSValue*);
   StyleImage* cachedOrPendingFromValue(CSSPropertyID, CSSImageValue*);
 
@@ -448,11 +397,11 @@ class CSSStyleSelector {
 
   void loadPendingImages();
 
-  // We collect the set of decls that match in |m_matchedDecls|.  We then walk
+  // We collect the set of decls that match in |m_matchedDecls|. We then walk
   // the
   // set of matched decls four times, once for those properties that others
   // depend on (like font-size),
-  // and then a second time for all the remaining properties.  We then do the
+  // and then a second time for all the remaining properties. We then do the
   // same two passes
   // for any !important rules.
   Vector<CSSMutableStyleDeclaration*, 64> m_matchedDecls;
@@ -483,12 +432,15 @@ class CSSStyleSelector {
   CSSValue* m_lineHeightValue;
   bool m_fontDirty;
   bool m_matchAuthorAndUserStyles;
+  bool m_sameOriginOnly;
 
   RefPtr<CSSFontSelector> m_fontSelector;
   Vector<CSSMutableStyleDeclaration*> m_additionalAttributeStyleDecls;
   Vector<MediaQueryResult*> m_viewportDependentMediaQueryResults;
 
   const CSSStyleApplyProperty& m_applyProperty;
+
+  friend class CSSStyleApplyProperty;
 };
 
 }  // namespace WebCore

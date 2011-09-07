@@ -41,8 +41,7 @@ SelectorQuery::SelectorQuery(Node* rootNode,
   for (CSSSelector* selector = selectorList.first(); selector;
        selector = CSSSelectorList::next(selector))
     m_selectors.append(SelectorData(
-        selector,
-        CSSStyleSelector::SelectorChecker::isFastCheckableSelector(selector)));
+        selector, SelectorChecker::isFastCheckableSelector(selector)));
 }
 
 PassRefPtr<NodeList> SelectorQuery::queryAll() const {
