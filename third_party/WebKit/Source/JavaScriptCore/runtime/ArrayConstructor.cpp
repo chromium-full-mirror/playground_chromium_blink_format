@@ -55,11 +55,16 @@ ArrayConstructor::ArrayConstructor(ExecState* exec,
                                    JSGlobalObject* globalObject,
                                    Structure* structure,
                                    ArrayPrototype* arrayPrototype)
-    : InternalFunction(
-          &exec->globalData(),
-          globalObject,
-          structure,
-          Identifier(exec, arrayPrototype->classInfo()->className)) {
+    : InternalFunction(globalObject, structure) {
+  finishCreation(exec, globalObject, arrayPrototype);
+}
+
+void ArrayConstructor::finishCreation(ExecState* exec,
+                                      JSGlobalObject* globalObject,
+                                      ArrayPrototype* arrayPrototype) {
+  Base::finishCreation(
+      exec->globalData(), globalObject,
+      Identifier(exec, arrayPrototype->classInfo()->className));
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, arrayPrototype,
                              DontEnum | DontDelete | ReadOnly);

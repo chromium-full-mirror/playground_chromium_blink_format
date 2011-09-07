@@ -50,9 +50,7 @@ JSActivation::JSActivation(CallFrame* callFrame,
       m_numCapturedVars(functionExecutable->capturedVariableCount()),
       m_requiresDynamicChecks(functionExecutable->usesEval()),
       m_argumentsRegister(
-          functionExecutable->generatedBytecode().argumentsRegister()) {
-  finishCreation(callFrame);
-}
+          functionExecutable->generatedBytecode().argumentsRegister()) {}
 
 void JSActivation::finishCreation(CallFrame* callFrame) {
   Base::finishCreation(callFrame->globalData());

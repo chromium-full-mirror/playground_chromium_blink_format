@@ -56,10 +56,7 @@ class InternalFunction : public JSObjectWithGlobalObject {
   // Only used to allow us to determine the JSFunction vptr
   InternalFunction(VPtrStealingHackType);
 
-  InternalFunction(JSGlobalData*,
-                   JSGlobalObject*,
-                   Structure*,
-                   const Identifier&);
+  InternalFunction(JSGlobalObject*, Structure*);
 
   void finishCreation(JSGlobalData&, JSGlobalObject*, const Identifier& name);
 

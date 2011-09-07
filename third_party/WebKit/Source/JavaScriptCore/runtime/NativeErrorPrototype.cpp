@@ -34,20 +34,22 @@ ASSERT_CLASS_FITS_IN_CELL(NativeErrorPrototype);
 NativeErrorPrototype::NativeErrorPrototype(ExecState* exec,
                                            JSGlobalObject* globalObject,
                                            Structure* structure,
-                                           const UString& name,
+                                           const UString& nameAndMessage,
                                            NativeErrorConstructor* constructor)
-    : ErrorPrototype(exec, globalObject, structure) {
-  constructorBody(exec, name, constructor);
+    : ErrorPrototype(exec, structure) {
+  finishCreation(exec, globalObject, nameAndMessage, constructor);
 }
 
-inline void NativeErrorPrototype::constructorBody(
+inline void NativeErrorPrototype::finishCreation(
     ExecState* exec,
-    const UString& name,
+    JSGlobalObject* globalObject,
+    const UString& nameAndMessage,
     NativeErrorConstructor* constructor) {
+  Base::finishCreation(exec, globalObject);
   putDirect(exec->globalData(), exec->propertyNames().name,
-            jsString(exec, name), DontEnum);
+            jsString(exec, nameAndMessage), DontEnum);
   putDirect(exec->globalData(), exec->propertyNames().message,
-            jsEmptyString(exec), DontEnum);
+            jsString(exec, nameAndMessage), DontEnum);
   putDirect(exec->globalData(), exec->propertyNames().constructor, constructor,
             DontEnum);
 }

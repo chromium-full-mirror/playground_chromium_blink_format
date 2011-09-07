@@ -34,15 +34,6 @@ DebuggerActivation::DebuggerActivation(JSGlobalData& globalData)
     : JSNonFinalObject(globalData,
                        globalData.debuggerActivationStructure.get()) {}
 
-DebuggerActivation* DebuggerActivation::create(JSGlobalData& globalData,
-                                               JSObject* object) {
-  DebuggerActivation* activation =
-      new (allocateCell<DebuggerActivation>(globalData.heap))
-          DebuggerActivation(globalData);
-  activation->finishCreation(globalData, object);
-  return activation;
-}
-
 void DebuggerActivation::finishCreation(JSGlobalData& globalData,
                                         JSObject* activation) {
   Base::finishCreation(globalData);

@@ -58,10 +58,12 @@ class NativeErrorConstructor : public InternalFunction {
   Structure* errorStructure() { return m_errorStructure.get(); }
 
  protected:
-  void constructorBody(ExecState* exec,
-                       JSGlobalObject* globalObject,
-                       Structure* prototypeStructure,
-                       const UString& name) {
+  void finishCreation(ExecState* exec,
+                      JSGlobalObject* globalObject,
+                      Structure* prototypeStructure,
+                      const UString& name) {
+    Base::finishCreation(exec->globalData(), globalObject,
+                         Identifier(exec, name));
     ASSERT(inherits(&s_info));
 
     NativeErrorPrototype* prototype = NativeErrorPrototype::create(

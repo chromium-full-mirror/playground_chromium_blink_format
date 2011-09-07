@@ -51,6 +51,7 @@ class StringConstructor : public InternalFunction {
   }
 
  protected:
+  void finishCreation(ExecState*, JSGlobalObject*, StringPrototype*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
 

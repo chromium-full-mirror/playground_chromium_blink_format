@@ -59,6 +59,7 @@ class NumberConstructor : public InternalFunction {
   enum { NaNValue, NegInfinity, PosInfinity, MaxValue, MinValue };
 
  protected:
+  void finishCreation(ExecState*, JSGlobalObject*, NumberPrototype*);
   static const unsigned StructureFlags = OverridesGetOwnPropertySlot |
                                          ImplementsHasInstance |
                                          InternalFunction::StructureFlags;

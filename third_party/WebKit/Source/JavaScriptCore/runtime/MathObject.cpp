@@ -85,12 +85,8 @@ const ClassInfo MathObject::s_info = {"Math", &JSObjectWithGlobalObject::s_info,
 @end
 */
 
-MathObject::MathObject(ExecState* exec,
-                       JSGlobalObject* globalObject,
-                       Structure* structure)
-    : JSObjectWithGlobalObject(globalObject, structure) {
-  finishCreation(exec, globalObject);
-}
+MathObject::MathObject(JSGlobalObject* globalObject, Structure* structure)
+    : JSObjectWithGlobalObject(globalObject, structure) {}
 
 void MathObject::finishCreation(ExecState* exec, JSGlobalObject* globalObject) {
   Base::finishCreation(globalObject->globalData(), globalObject);

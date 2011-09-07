@@ -38,8 +38,11 @@ class JSStaticScopeObject : public JSVariableObject {
                                      const Identifier& identifier,
                                      JSValue value,
                                      unsigned attributes) {
-    return new (allocateCell<JSStaticScopeObject>(*exec->heap()))
-        JSStaticScopeObject(exec, identifier, value, attributes);
+    JSStaticScopeObject* scopeObject =
+        new (allocateCell<JSStaticScopeObject>(*exec->heap()))
+            JSStaticScopeObject(exec);
+    scopeObject->finishCreation(exec, identifier, value, attributes);
+    return scopeObject;
   }
 
   virtual void visitChildren(SlotVisitor&);
@@ -76,16 +79,11 @@ class JSStaticScopeObject : public JSVariableObject {
       JSVariableObject::StructureFlags;
 
  private:
-  JSStaticScopeObject(ExecState* exec,
-                      const Identifier& identifier,
-                      JSValue value,
-                      unsigned attributes)
+  JSStaticScopeObject(ExecState* exec)
       : JSVariableObject(exec->globalData(),
                          exec->globalData().staticScopeStructure.get(),
                          &m_symbolTable,
-                         reinterpret_cast<Register*>(&m_registerStore + 1)) {
-    finishCreation(exec, identifier, value, attributes);
-  }
+                         reinterpret_cast<Register*>(&m_registerStore + 1)) {}
 
   SymbolTable m_symbolTable;
   WriteBarrier<Unknown> m_registerStore;

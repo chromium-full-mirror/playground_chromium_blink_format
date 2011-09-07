@@ -42,8 +42,10 @@ class RuntimeArray : public JSArray {
     // We need to pass in the right global object for "array".
     Structure* domStructure =
         WebCore::deprecatedGetDOMStructure<RuntimeArray>(exec);
-    return new (allocateCell<RuntimeArray>(*exec->heap()))
-        RuntimeArray(exec, domStructure, array);
+    RuntimeArray* runtimeArray = new (allocateCell<RuntimeArray>(*exec->heap()))
+        RuntimeArray(exec, domStructure);
+    runtimeArray->finishCreation(exec->globalData(), array);
+    return runtimeArray;
   }
 
   typedef Bindings::Array BindingsArray;
@@ -96,7 +98,7 @@ class RuntimeArray : public JSArray {
                                          JSArray::StructureFlags;
 
  private:
-  RuntimeArray(ExecState*, Structure*, Bindings::Array*);
+  RuntimeArray(ExecState*, Structure*);
   static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
   static JSValue indexGetter(ExecState*, JSValue, unsigned);
 };

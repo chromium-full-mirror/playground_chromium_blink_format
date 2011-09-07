@@ -53,11 +53,16 @@ StringConstructor::StringConstructor(ExecState* exec,
                                      JSGlobalObject* globalObject,
                                      Structure* structure,
                                      StringPrototype* stringPrototype)
-    : InternalFunction(
-          &exec->globalData(),
-          globalObject,
-          structure,
-          Identifier(exec, stringPrototype->classInfo()->className)) {
+    : InternalFunction(globalObject, structure) {
+  finishCreation(exec, globalObject, stringPrototype);
+}
+
+void StringConstructor::finishCreation(ExecState* exec,
+                                       JSGlobalObject* globalObject,
+                                       StringPrototype* stringPrototype) {
+  Base::finishCreation(
+      exec->globalData(), globalObject,
+      Identifier(exec, stringPrototype->classInfo()->className));
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, stringPrototype,
                              ReadOnly | DontEnum | DontDelete);

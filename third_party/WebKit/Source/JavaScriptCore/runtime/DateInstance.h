@@ -32,7 +32,6 @@ namespace JSC {
 
 class DateInstance : public JSWrapperObject {
  protected:
-  DateInstance(ExecState*, Structure*, double);
   DateInstance(ExecState*, Structure*);
   void finishCreation(JSGlobalData&);
   void finishCreation(JSGlobalData&, double);
@@ -43,12 +42,17 @@ class DateInstance : public JSWrapperObject {
   static DateInstance* create(ExecState* exec,
                               Structure* structure,
                               double date) {
-    return new (allocateCell<DateInstance>(*exec->heap()))
-        DateInstance(exec, structure, date);
-  }
-  static DateInstance* create(ExecState* exec, Structure* structure) {
-    return new (allocateCell<DateInstance>(*exec->heap()))
+    DateInstance* instance = new (allocateCell<DateInstance>(*exec->heap()))
         DateInstance(exec, structure);
+    instance->finishCreation(exec->globalData(), date);
+    return instance;
+  }
+
+  static DateInstance* create(ExecState* exec, Structure* structure) {
+    DateInstance* instance = new (allocateCell<DateInstance>(*exec->heap()))
+        DateInstance(exec, structure);
+    instance->finishCreation(exec->globalData());
+    return instance;
   }
 
   double internalNumber() const { return internalValue().uncheckedGetNumber(); }

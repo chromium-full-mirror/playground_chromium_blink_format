@@ -35,16 +35,20 @@ class RegExpObject : public JSObjectWithGlobalObject {
                               JSGlobalObject* globalObject,
                               Structure* structure,
                               RegExp* regExp) {
-    return new (allocateCell<RegExpObject>(*exec->heap()))
+    RegExpObject* object = new (allocateCell<RegExpObject>(*exec->heap()))
         RegExpObject(globalObject, structure, regExp);
+    object->finishCreation(globalObject);
+    return object;
   }
 
   static RegExpObject* create(JSGlobalData& globalData,
                               JSGlobalObject* globalObject,
                               Structure* structure,
                               RegExp* regExp) {
-    return new (allocateCell<RegExpObject>(globalData.heap))
+    RegExpObject* object = new (allocateCell<RegExpObject>(globalData.heap))
         RegExpObject(globalObject, structure, regExp);
+    object->finishCreation(globalObject);
+    return object;
   }
 
   virtual ~RegExpObject();

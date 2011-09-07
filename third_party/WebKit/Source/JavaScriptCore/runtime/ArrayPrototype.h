@@ -37,8 +37,11 @@ class ArrayPrototype : public JSArray {
   static ArrayPrototype* create(ExecState* exec,
                                 JSGlobalObject* globalObject,
                                 Structure* structure) {
-    return new (allocateCell<ArrayPrototype>(*exec->heap()))
-        ArrayPrototype(globalObject, structure);
+    ArrayPrototype* prototype =
+        new (allocateCell<ArrayPrototype>(*exec->heap()))
+            ArrayPrototype(globalObject, structure);
+    prototype->finishCreation(globalObject);
+    return prototype;
   }
 
   bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);

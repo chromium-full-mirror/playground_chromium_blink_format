@@ -39,8 +39,10 @@ class JSONObject : public JSObjectWithGlobalObject {
   static JSONObject* create(ExecState* exec,
                             JSGlobalObject* globalObject,
                             Structure* structure) {
-    return new (allocateCell<JSONObject>(*exec->heap()))
+    JSONObject* object = new (allocateCell<JSONObject>(*exec->heap()))
         JSONObject(globalObject, structure);
+    object->finishCreation(globalObject);
+    return object;
   }
 
   static Structure* createStructure(JSGlobalData& globalData,

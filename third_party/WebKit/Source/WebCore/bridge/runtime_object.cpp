@@ -42,9 +42,7 @@ RuntimeObject::RuntimeObject(ExecState*,
                              JSGlobalObject* globalObject,
                              Structure* structure,
                              PassRefPtr<Instance> instance)
-    : JSObjectWithGlobalObject(globalObject, structure), m_instance(instance) {
-  finishCreation(globalObject);
-}
+    : JSObjectWithGlobalObject(globalObject, structure), m_instance(instance) {}
 
 void RuntimeObject::finishCreation(JSGlobalObject* globalObject) {
   Base::finishCreation(globalObject->globalData(), globalObject);

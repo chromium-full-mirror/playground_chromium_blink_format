@@ -48,9 +48,10 @@ class NativeErrorPrototype : public ErrorPrototype {
   }
 
  protected:
-  void constructorBody(ExecState*,
-                       const UString& name,
-                       NativeErrorConstructor*);
+  void finishCreation(ExecState*,
+                      JSGlobalObject*,
+                      const UString& nameAndMessage,
+                      NativeErrorConstructor*);
 };
 
 }  // namespace JSC

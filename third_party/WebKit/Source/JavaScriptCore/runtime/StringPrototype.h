@@ -60,6 +60,7 @@ class StringPrototype : public StringObject {
   static const ClassInfo s_info;
 
  protected:
+  void finishCreation(ExecState*, JSGlobalObject*, JSString*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | StringObject::StructureFlags;
 

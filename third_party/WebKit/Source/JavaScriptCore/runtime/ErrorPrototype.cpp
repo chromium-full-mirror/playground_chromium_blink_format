@@ -51,12 +51,8 @@ const ClassInfo ErrorPrototype::s_info = {"Error", &ErrorInstance::s_info, 0,
 
 ASSERT_CLASS_FITS_IN_CELL(ErrorPrototype);
 
-ErrorPrototype::ErrorPrototype(ExecState* exec,
-                               JSGlobalObject* globalObject,
-                               Structure* structure)
-    : ErrorInstance(exec->globalData(), structure) {
-  finishCreation(exec, globalObject);
-}
+ErrorPrototype::ErrorPrototype(ExecState* exec, Structure* structure)
+    : ErrorInstance(exec->globalData(), structure) {}
 
 void ErrorPrototype::finishCreation(ExecState* exec,
                                     JSGlobalObject* globalObject) {

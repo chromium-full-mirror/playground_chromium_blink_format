@@ -78,11 +78,15 @@ DateConstructor::DateConstructor(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  Structure* structure,
                                  DatePrototype* datePrototype)
-    : InternalFunction(
-          &exec->globalData(),
-          globalObject,
-          structure,
-          Identifier(exec, datePrototype->classInfo()->className)) {
+    : InternalFunction(globalObject, structure) {
+  finishCreation(exec, globalObject, datePrototype);
+}
+
+void DateConstructor::finishCreation(ExecState* exec,
+                                     JSGlobalObject* globalObject,
+                                     DatePrototype* datePrototype) {
+  Base::finishCreation(exec->globalData(), globalObject,
+                       Identifier(exec, datePrototype->classInfo()->className));
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, datePrototype,
                              DontEnum | DontDelete | ReadOnly);

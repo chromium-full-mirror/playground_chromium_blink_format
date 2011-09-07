@@ -53,9 +53,7 @@ static EncodedJSValue JSC_HOST_CALL JSONProtoFuncStringify(ExecState*);
 namespace JSC {
 
 JSONObject::JSONObject(JSGlobalObject* globalObject, Structure* structure)
-    : JSObjectWithGlobalObject(globalObject, structure) {
-  finishCreation(globalObject);
-}
+    : JSObjectWithGlobalObject(globalObject, structure) {}
 
 void JSONObject::finishCreation(JSGlobalObject* globalObject) {
   Base::finishCreation(globalObject->globalData(), globalObject);

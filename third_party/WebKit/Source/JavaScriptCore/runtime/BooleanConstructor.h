@@ -40,6 +40,9 @@ class BooleanConstructor : public InternalFunction {
         BooleanConstructor(exec, globalObject, structure, boolPrototype);
   }
 
+ protected:
+  void finishCreation(ExecState*, JSGlobalObject*, BooleanPrototype*);
+
  private:
   BooleanConstructor(ExecState*,
                      JSGlobalObject*,

@@ -68,6 +68,7 @@ class ObjCRuntimeObject : public RuntimeObject {
                     JSGlobalObject*,
                     PassRefPtr<ObjcInstance>,
                     Structure*);
+  void finishCreation(JSGlobalObject*);
 };
 }
 }
