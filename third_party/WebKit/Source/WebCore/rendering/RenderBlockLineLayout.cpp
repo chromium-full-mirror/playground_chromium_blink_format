@@ -1145,6 +1145,13 @@ void RenderBlock::layoutRunsAndFloats(LineLayoutState& layoutState,
   InlineBidiResolver resolver;
   RootInlineBox* startLine = determineStartPosition(layoutState, resolver);
 
+  unsigned consecutiveHyphenatedLines = 0;
+  if (startLine) {
+    for (RootInlineBox* line = startLine->prevRootBox();
+         line && line->isHyphenated(); line = line->prevRootBox())
+      consecutiveHyphenatedLines++;
+  }
+
   // FIXME: This would make more sense outside of this function, but since
   // determineStartPosition can change the fullLayout flag we have to do this
   // here. Failure to call
@@ -1205,7 +1212,7 @@ void RenderBlock::layoutRunsAndFloats(LineLayoutState& layoutState,
   }
 
   layoutRunsAndFloatsInRange(layoutState, resolver, cleanLineStart,
-                             cleanLineBidiStatus);
+                             cleanLineBidiStatus, consecutiveHyphenatedLines);
   linkToEndLineIfNeeded(layoutState);
   repaintDirtyFloats(layoutState.floats());
 }
@@ -1214,7 +1221,8 @@ void RenderBlock::layoutRunsAndFloatsInRange(
     LineLayoutState& layoutState,
     InlineBidiResolver& resolver,
     const InlineIterator& cleanLineStart,
-    const BidiStatus& cleanLineBidiStatus) {
+    const BidiStatus& cleanLineBidiStatus,
+    unsigned consecutiveHyphenatedLines) {
   bool paginated =
       view()->layoutState() && view()->layoutState()->isPaginated();
   LineMidpointState& lineMidpointState = resolver.midpointState();
@@ -1245,9 +1253,9 @@ void RenderBlock::layoutRunsAndFloatsInRange(
         (m_floatingObjects && !m_floatingObjects->set().isEmpty())
             ? m_floatingObjects->set().last()
             : 0;
-    end = lineBreaker.nextLineBreak(resolver, layoutState.lineInfo(),
-                                    lineBreakIteratorInfo,
-                                    lastFloatFromPreviousLine);
+    end = lineBreaker.nextLineBreak(
+        resolver, layoutState.lineInfo(), lineBreakIteratorInfo,
+        lastFloatFromPreviousLine, consecutiveHyphenatedLines);
     if (resolver.position().atEnd()) {
       // FIXME: We shouldn't be creating any runs in findNextLineBreak to begin
       // with!
@@ -1292,8 +1300,11 @@ void RenderBlock::layoutRunsAndFloatsInRange(
               ? handleTrailingSpaces(bidiRuns, resolver.context())
               : 0;
 
-      if (bidiRuns.runCount() && lineBreaker.lineWasHyphenated())
+      if (bidiRuns.runCount() && lineBreaker.lineWasHyphenated()) {
         bidiRuns.logicallyLastRun()->m_hasHyphen = true;
+        consecutiveHyphenatedLines++;
+      } else
+        consecutiveHyphenatedLines = 0;
 
       // Now that the runs have been ordered, we create the line boxes.
       // At the same time we figure out where border/padding/margin should be
@@ -2069,6 +2080,8 @@ static inline float textWidth(RenderText* text,
 static void tryHyphenating(RenderText* text,
                            const Font& font,
                            const AtomicString& localeIdentifier,
+                           unsigned consecutiveHyphenatedLines,
+                           int consecutiveHyphenatedLinesLimit,
                            int minimumPrefixLength,
                            int minimumSuffixLength,
                            int lastSpace,
@@ -2089,6 +2102,11 @@ static void tryHyphenating(RenderText* text,
     minimumSuffixLength = 2;
 
   if (pos - lastSpace <= minimumSuffixLength)
+    return;
+
+  if (consecutiveHyphenatedLinesLimit >= 0 &&
+      consecutiveHyphenatedLines >=
+          static_cast<unsigned>(consecutiveHyphenatedLinesLimit))
     return;
 
   const AtomicString& hyphenString = text->style()->hyphenString();
@@ -2385,7 +2403,8 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
     InlineBidiResolver& resolver,
     LineInfo& lineInfo,
     LineBreakIteratorInfo& lineBreakIteratorInfo,
-    FloatingObject* lastFloatFromPreviousLine) {
+    FloatingObject* lastFloatFromPreviousLine,
+    unsigned consecutiveHyphenatedLines) {
   reset();
 
   ASSERT(resolver.position().root() == m_block);
@@ -2781,7 +2800,9 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
             if (lineWasTooWide || !width.fitsOnLine()) {
               if (canHyphenate && !width.fitsOnLine()) {
                 tryHyphenating(
-                    t, f, style->locale(), style->hyphenationLimitBefore(),
+                    t, f, style->locale(), consecutiveHyphenatedLines,
+                    m_block->style()->hyphenationLimitLines(),
+                    style->hyphenationLimitBefore(),
                     style->hyphenationLimitAfter(), lastSpace, current.m_pos,
                     width.currentWidth() - additionalTmpW,
                     width.availableWidth(), isFixedPitch, collapseWhiteSpace,
@@ -2942,7 +2963,9 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
 
       if (!width.fitsOnLine()) {
         if (canHyphenate)
-          tryHyphenating(t, f, style->locale(), style->hyphenationLimitBefore(),
+          tryHyphenating(t, f, style->locale(), consecutiveHyphenatedLines,
+                         m_block->style()->hyphenationLimitLines(),
+                         style->hyphenationLimitBefore(),
                          style->hyphenationLimitAfter(), lastSpace,
                          current.m_pos, width.currentWidth() - additionalTmpW,
                          width.availableWidth(), isFixedPitch,

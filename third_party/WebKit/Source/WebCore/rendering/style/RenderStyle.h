@@ -1035,6 +1035,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   short hyphenationLimitAfter() const {
     return rareInheritedData->hyphenationLimitAfter;
   }
+  short hyphenationLimitLines() const {
+    return rareInheritedData->hyphenationLimitLines;
+  }
   const AtomicString& hyphenationString() const {
     return rareInheritedData->hyphenationString;
   }
@@ -1778,6 +1781,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setHyphenationLimitAfter(short limit) {
     SET_VAR(rareInheritedData, hyphenationLimitAfter, limit);
   }
+  void setHyphenationLimitLines(short limit) {
+    SET_VAR(rareInheritedData, hyphenationLimitLines, limit);
+  }
   void setHyphenationString(const AtomicString& h) {
     SET_VAR(rareInheritedData, hyphenationString, h);
   }
@@ -2245,6 +2251,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static Hyphens initialHyphens() { return HyphensManual; }
   static short initialHyphenationLimitBefore() { return -1; }
   static short initialHyphenationLimitAfter() { return -1; }
+  static short initialHyphenationLimitLines() { return -1; }
   static const AtomicString& initialHyphenationString() { return nullAtom; }
   static const AtomicString& initialLocale() { return nullAtom; }
   static EBorderFit initialBorderFit() { return BorderFitBorder; }

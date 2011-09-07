@@ -800,7 +800,8 @@ class RenderBlock : public RenderBox {
     InlineIterator nextLineBreak(InlineBidiResolver&,
                                  LineInfo&,
                                  LineBreakIteratorInfo&,
-                                 FloatingObject* lastFloatFromPreviousLine);
+                                 FloatingObject* lastFloatFromPreviousLine,
+                                 unsigned consecutiveHyphenatedLines);
 
     bool lineWasHyphenated() { return m_hyphenated; }
     const Vector<RenderBox*>& positionedObjects() {
@@ -1181,7 +1182,8 @@ class RenderBlock : public RenderBox {
   void layoutRunsAndFloatsInRange(LineLayoutState&,
                                   InlineBidiResolver&,
                                   const InlineIterator& cleanLineStart,
-                                  const BidiStatus& cleanLineBidiStatus);
+                                  const BidiStatus& cleanLineBidiStatus,
+                                  unsigned consecutiveHyphenatedLines);
   void linkToEndLineIfNeeded(LineLayoutState&);
   static void repaintDirtyFloats(Vector<FloatWithRect>& floats);
 

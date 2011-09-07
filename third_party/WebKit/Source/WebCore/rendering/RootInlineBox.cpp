@@ -82,6 +82,17 @@ void RootInlineBox::clearTruncation() {
   }
 }
 
+bool RootInlineBox::isHyphenated() const {
+  for (InlineBox* box = firstLeafChild(); box; box = box->nextLeafChild()) {
+    if (box->isInlineTextBox()) {
+      if (toInlineTextBox(box)->hasHyphen())
+        return true;
+    }
+  }
+
+  return false;
+}
+
 bool RootInlineBox::lineCanAccommodateEllipsis(bool ltr,
                                                int blockEdge,
                                                int lineBoxEdge,

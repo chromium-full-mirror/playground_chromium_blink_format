@@ -98,6 +98,7 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
   AtomicString hyphenationString;
   short hyphenationLimitBefore;
   short hyphenationLimitAfter;
+  short hyphenationLimitLines;
 
   AtomicString locale;
 

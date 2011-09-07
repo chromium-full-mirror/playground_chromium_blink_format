@@ -123,6 +123,8 @@ class RootInlineBox : public InlineFlowBox {
 
   virtual void clearTruncation();
 
+  bool isHyphenated() const;
+
   virtual int baselinePosition(FontBaseline baselineType) const {
     return boxModelObject()->baselinePosition(
         baselineType, m_firstLine,
