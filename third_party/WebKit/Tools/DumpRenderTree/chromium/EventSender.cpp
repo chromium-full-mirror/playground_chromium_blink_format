@@ -972,7 +972,7 @@ void EventSender::cancelTouchPoint(const CppArgumentList& arguments,
 }
 
 void EventSender::sendCurrentTouchEvent(const WebInputEvent::Type type) {
-  ASSERT(static_cast<unsigned>(WebTouchEvent::touchesLengthCap) >
+  ASSERT(static_cast<unsigned>(WebTouchEvent::touchPointsLengthCap) >
          touchPoints.size());
   webview()->layout();
 
@@ -980,9 +980,9 @@ void EventSender::sendCurrentTouchEvent(const WebInputEvent::Type type) {
   touchEvent.type = type;
   touchEvent.modifiers = touchModifiers;
   touchEvent.timeStampSeconds = getCurrentEventTimeSec();
-  touchEvent.touchesLength = touchPoints.size();
+  touchEvent.touchPointsLength = touchPoints.size();
   for (unsigned i = 0; i < touchPoints.size(); ++i)
-    touchEvent.touches[i] = touchPoints[i];
+    touchEvent.touchPoints[i] = touchPoints[i];
   webview()->handleInputEvent(touchEvent);
 
   for (unsigned i = 0; i < touchPoints.size(); ++i) {
