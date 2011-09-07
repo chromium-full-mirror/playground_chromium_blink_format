@@ -73,6 +73,7 @@ class TiledDrawingAreaProxy : public DrawingAreaProxy {
   virtual ~TiledDrawingAreaProxy();
 
   void setVisibleContentRectAndScale(const WebCore::IntRect&, float);
+  void setVisibleContentRectTrajectoryVector(const WebCore::FloatPoint&);
   void renderNextFrame();
 
 #if USE(ACCELERATED_COMPOSITING)

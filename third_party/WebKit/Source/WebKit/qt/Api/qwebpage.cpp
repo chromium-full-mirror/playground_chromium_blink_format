@@ -1273,13 +1273,15 @@ void QWebPagePrivate::dynamicPropertyChangeEvent(
     WebCore::Frame* frame = QWebFramePrivate::core(q->mainFrame());
     if (!frame->tiledBackingStore())
       return;
-    FloatSize keepMultiplier;
-    FloatSize coverMultiplier;
+    float keepMultiplier;
+    float coverMultiplier;
     frame->tiledBackingStore()->getKeepAndCoverAreaMultipliers(keepMultiplier,
                                                                coverMultiplier);
     QSizeF qSize =
         q->property("_q_TiledBackingStoreKeepAreaMultiplier").toSizeF();
-    keepMultiplier = FloatSize(qSize.width(), qSize.height());
+    // setKeepAndCoverAreaMultipliers do not use FloatSize anymore, keep only
+    // the height part.
+    keepMultiplier = qSize.height();
     frame->tiledBackingStore()->setKeepAndCoverAreaMultipliers(keepMultiplier,
                                                                coverMultiplier);
   } else if (event->propertyName() ==
@@ -1287,13 +1289,15 @@ void QWebPagePrivate::dynamicPropertyChangeEvent(
     WebCore::Frame* frame = QWebFramePrivate::core(q->mainFrame());
     if (!frame->tiledBackingStore())
       return;
-    FloatSize keepMultiplier;
-    FloatSize coverMultiplier;
+    float keepMultiplier;
+    float coverMultiplier;
     frame->tiledBackingStore()->getKeepAndCoverAreaMultipliers(keepMultiplier,
                                                                coverMultiplier);
     QSizeF qSize =
         q->property("_q_TiledBackingStoreCoverAreaMultiplier").toSizeF();
-    coverMultiplier = FloatSize(qSize.width(), qSize.height());
+    // setKeepAndCoverAreaMultipliers do not use FloatSize anymore, keep only
+    // the height part.
+    coverMultiplier = qSize.height();
     frame->tiledBackingStore()->setKeepAndCoverAreaMultipliers(keepMultiplier,
                                                                coverMultiplier);
   }

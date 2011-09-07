@@ -62,6 +62,14 @@ void TiledDrawingAreaProxy::setVisibleContentRectAndScale(
                           page()->pageID());
 }
 
+void TiledDrawingAreaProxy::setVisibleContentRectTrajectoryVector(
+    const WebCore::FloatPoint& trajectoryVector) {
+  page()->process()->send(
+      Messages::DrawingArea::SetVisibleContentRectTrajectoryVector(
+          trajectoryVector),
+      page()->pageID());
+}
+
 void TiledDrawingAreaProxy::renderNextFrame() {
   page()->process()->send(Messages::DrawingArea::RenderNextFrame(),
                           page()->pageID());
