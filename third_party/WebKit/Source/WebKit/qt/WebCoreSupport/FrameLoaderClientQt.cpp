@@ -1361,7 +1361,7 @@ PassRefPtr<Frame> FrameLoaderClientQt::createFrame(
   // from the page already.
   if (!webFrame.data()->d->frame->page()) {
     frameData.frame.release();
-    ASSERT(webFrame.data().isNull());
+    ASSERT(webFrame.isNull());
     return 0;
   }
 
