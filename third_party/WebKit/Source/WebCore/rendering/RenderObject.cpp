@@ -221,7 +221,6 @@ RenderObject::RenderObject(Node* node)
       m_hasOverflowClip(false),
       m_hasTransform(false),
       m_hasReflection(false),
-      m_hasOverrideSize(false),
       m_hasCounterNodeMap(false),
       m_everHadLayout(false),
       m_childrenInline(false),

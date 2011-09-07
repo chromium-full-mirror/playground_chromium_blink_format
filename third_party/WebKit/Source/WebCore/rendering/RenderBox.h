@@ -332,10 +332,12 @@ class RenderBox : public RenderBoxModelObject {
   virtual LayoutUnit minPreferredLogicalWidth() const;
   virtual LayoutUnit maxPreferredLogicalWidth() const;
 
-  LayoutSize overrideSize() const;
   LayoutUnit overrideWidth() const;
   LayoutUnit overrideHeight() const;
-  void setOverrideSize(const LayoutSize&);
+  bool hasOverrideHeight() const;
+  bool hasOverrideWidth() const;
+  void setOverrideHeight(LayoutUnit);
+  void setOverrideWidth(LayoutUnit);
   void clearOverrideSize();
 
   virtual LayoutSize offsetFromContainer(RenderObject*,

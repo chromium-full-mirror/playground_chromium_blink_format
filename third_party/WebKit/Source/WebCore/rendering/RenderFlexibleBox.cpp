@@ -278,7 +278,7 @@ void RenderFlexibleBox::layoutAndPlaceChildrenHorizontal(
                                     childSizes[i] + child->paddingRight() +
                                     child->borderRight();
     // FIXME: Handle vertical writing modes with horizontal flexing.
-    child->setOverrideSize(LayoutSize(childPreferredSize, 0));
+    child->setOverrideWidth(childPreferredSize);
     child->setChildNeedsLayout(true);
     child->layoutIfNeeded();
 
