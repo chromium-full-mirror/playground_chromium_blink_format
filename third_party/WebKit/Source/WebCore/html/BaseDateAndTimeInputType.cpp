@@ -65,8 +65,9 @@ double BaseDateAndTimeInputType::valueAsNumber() const {
 }
 
 void BaseDateAndTimeInputType::setValueAsNumber(double newValue,
+                                                bool sendChangeEvent,
                                                 ExceptionCode&) const {
-  element()->setValue(serialize(newValue));
+  element()->setValue(serialize(newValue), sendChangeEvent);
 }
 
 bool BaseDateAndTimeInputType::typeMismatchFor(const String& value) const {

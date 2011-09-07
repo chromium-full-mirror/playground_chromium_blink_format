@@ -173,7 +173,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   void setValueAsDate(double, ExceptionCode&);
 
   double valueAsNumber() const;
-  void setValueAsNumber(double, ExceptionCode&);
+  void setValueAsNumber(double, ExceptionCode&, bool sendChangeEvent = false);
 
   virtual String placeholder() const;
   virtual void setPlaceholder(const String&);
@@ -352,7 +352,10 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 
   // Helper for stepUp()/stepDown().  Adds step value * count to the current
   // value.
-  void applyStep(double count, AnyStepHandling, ExceptionCode&);
+  void applyStep(double count,
+                 AnyStepHandling,
+                 bool sendChangeEvent,
+                 ExceptionCode&);
   double alignValueForStep(double value,
                            double step,
                            unsigned currentDecimalPlaces,
