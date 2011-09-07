@@ -58,6 +58,7 @@ class V8WorkerContextErrorHandler : public V8WorkerContextEventListener {
       ScriptExecutionContext*,
       v8::Handle<v8::Value> jsEvent,
       Event*);
+  virtual bool shouldPreventDefault(v8::Local<v8::Value> returnValue);
 };
 
 }  // namespace WebCore

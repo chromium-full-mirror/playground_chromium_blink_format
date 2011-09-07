@@ -61,11 +61,13 @@ v8::Local<v8::Value> V8WorkerContextErrorHandler::callListenerFunction(
         v8String(errorEvent->message()), v8String(errorEvent->filename()),
         v8::Integer::New(errorEvent->lineno())};
     returnValue = callFunction->Call(thisValue, 3, parameters);
-    if (!returnValue.IsEmpty() && returnValue->IsBoolean() &&
-        returnValue->BooleanValue())
-      event->preventDefault();
   }
   return returnValue;
+}
+
+bool V8WorkerContextErrorHandler::shouldPreventDefault(
+    v8::Local<v8::Value> returnValue) {
+  return returnValue->IsBoolean() && returnValue->BooleanValue();
 }
 
 }  // namespace WebCore

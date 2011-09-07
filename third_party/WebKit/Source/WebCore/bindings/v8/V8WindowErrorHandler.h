@@ -55,6 +55,7 @@ class V8WindowErrorHandler : public V8EventListener {
       ScriptExecutionContext*,
       v8::Handle<v8::Value> jsEvent,
       Event*);
+  virtual bool shouldPreventDefault(v8::Local<v8::Value> returnValue);
 };
 
 }  // namespace WebCore
