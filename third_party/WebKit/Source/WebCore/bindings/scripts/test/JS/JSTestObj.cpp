@@ -325,10 +325,12 @@ class JSTestObjConstructor : public DOMConstructorObject {
                                         JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
+                                         JSC::JSGlobalObject* globalObject,
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
-        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount, &s_info);
+        globalData, globalObject, prototype,
+        JSC::TypeInfo(JSC::ObjectType, StructureFlags), AnonymousSlotCount,
+        &s_info);
   }
 
  protected:
@@ -617,6 +619,7 @@ JSObject* JSTestObj::createPrototype(ExecState* exec,
   return JSTestObjPrototype::create(
       exec->globalData(), globalObject,
       JSTestObjPrototype::createStructure(globalObject->globalData(),
+                                          globalObject,
                                           globalObject->objectPrototype()));
 }
 

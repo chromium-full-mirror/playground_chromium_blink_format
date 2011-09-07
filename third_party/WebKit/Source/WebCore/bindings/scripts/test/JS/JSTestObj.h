@@ -53,10 +53,12 @@ class JSTestObj : public JSDOMWrapper {
   static const JSC::ClassInfo s_info;
 
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
+                                         JSC::JSGlobalObject* globalObject,
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
-        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount, &s_info);
+        globalData, globalObject, prototype,
+        JSC::TypeInfo(JSC::ObjectType, StructureFlags), AnonymousSlotCount,
+        &s_info);
   }
 
   static JSC::JSValue getConstructor(JSC::ExecState*, JSC::JSGlobalObject*);
@@ -101,10 +103,12 @@ class JSTestObjPrototype : public JSC::JSObjectWithGlobalObject {
                                         const JSC::Identifier&,
                                         JSC::PropertyDescriptor&);
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
+                                         JSC::JSGlobalObject* globalObject,
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
-        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount, &s_info);
+        globalData, globalObject, prototype,
+        JSC::TypeInfo(JSC::ObjectType, StructureFlags), AnonymousSlotCount,
+        &s_info);
   }
 
  private:
