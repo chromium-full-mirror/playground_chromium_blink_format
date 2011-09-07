@@ -61,6 +61,7 @@ class TiledBackingStoreRemoteTile : public WebCore::Tile {
 
   const Coordinate& coordinate() const { return m_coordinate; }
   const WebCore::IntRect& rect() const { return m_rect; }
+  void resize(const WebCore::IntSize&);
 
  private:
   TiledBackingStoreRemoteTile(TiledBackingStoreRemoteTileClient*,
