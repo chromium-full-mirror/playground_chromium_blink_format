@@ -368,7 +368,7 @@ void WebPluginContainerImpl::loadFrameRequest(const WebURLRequest& request,
                                               bool notifyNeeded,
                                               void* notifyData) {
   Frame* frame = m_element->document()->frame();
-  if (!frame)
+  if (!frame || !frame->loader()->documentLoader())
     return;  // FIXME: send a notification in this case?
 
   if (notifyNeeded) {
