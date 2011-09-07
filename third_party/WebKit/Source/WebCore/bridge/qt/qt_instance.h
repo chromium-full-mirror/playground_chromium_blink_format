@@ -24,9 +24,9 @@
 #include "BridgeJSC.h"
 #include "runtime_root.h"
 #include <QStack>
+#include <QWeakPointer>
 #include <QtScript/qscriptengine.h>
 #include <qhash.h>
-#include <qpointer.h>
 #include <qset.h>
 
 namespace JSC {
@@ -61,7 +61,7 @@ class QtInstance : public Instance {
   JSValue numberValue(ExecState* exec) const;
   JSValue booleanValue() const;
 
-  QObject* getObject() const { return m_object; }
+  QObject* getObject() const { return m_object.data(); }
   QObject* hashKey() const { return m_hashkey; }
 
   static PassRefPtr<QtInstance> getQtInstance(
@@ -114,7 +114,7 @@ class QtInstance : public Instance {
       PassRefPtr<RootObject>,
       QScriptEngine::ValueOwnership ownership);  // Factory produced only..
   mutable QtClass* m_class;
-  QPointer<QObject> m_object;
+  QWeakPointer<QObject> m_object;
   QObject* m_hashkey;
   mutable QHash<QByteArray, WriteBarrier<JSObject>> m_methods;
   mutable QHash<QString, QtField*> m_fields;

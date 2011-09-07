@@ -2867,28 +2867,28 @@ void tst_QWebFrame::jsByteArray() {
 void tst_QWebFrame::ownership() {
   // test ownership
   {
-    QPointer<QObject> ptr = new QObject();
+    QWeakPointer<QObject> ptr = new QObject();
     QVERIFY(ptr != 0);
     {
       QWebPage page;
       QWebFrame* frame = page.mainFrame();
-      frame->addToJavaScriptWindowObject("test", ptr,
+      frame->addToJavaScriptWindowObject("test", ptr.data(),
                                          QScriptEngine::ScriptOwnership);
     }
     QVERIFY(ptr == 0);
   }
   {
-    QPointer<QObject> ptr = new QObject();
+    QWeakPointer<QObject> ptr = new QObject();
     QVERIFY(ptr != 0);
-    QObject* before = ptr;
+    QObject* before = ptr.data();
     {
       QWebPage page;
       QWebFrame* frame = page.mainFrame();
-      frame->addToJavaScriptWindowObject("test", ptr,
+      frame->addToJavaScriptWindowObject("test", ptr.data(),
                                          QScriptEngine::QtOwnership);
     }
-    QVERIFY(ptr == before);
-    delete ptr;
+    QVERIFY(ptr.data() == before);
+    delete ptr.data();
   }
   {
     QObject* parent = new QObject();
@@ -2904,12 +2904,12 @@ void tst_QWebFrame::ownership() {
     QCOMPARE(qvariant_cast<QObject*>(v), (QObject*)0);
   }
   {
-    QPointer<QObject> ptr = new QObject();
+    QWeakPointer<QObject> ptr = new QObject();
     QVERIFY(ptr != 0);
     {
       QWebPage page;
       QWebFrame* frame = page.mainFrame();
-      frame->addToJavaScriptWindowObject("test", ptr,
+      frame->addToJavaScriptWindowObject("test", ptr.data(),
                                          QScriptEngine::AutoOwnership);
     }
     // no parent, so it should be like ScriptOwnership
@@ -2917,12 +2917,12 @@ void tst_QWebFrame::ownership() {
   }
   {
     QObject* parent = new QObject();
-    QPointer<QObject> child = new QObject(parent);
+    QWeakPointer<QObject> child = new QObject(parent);
     QVERIFY(child != 0);
     {
       QWebPage page;
       QWebFrame* frame = page.mainFrame();
-      frame->addToJavaScriptWindowObject("test", child,
+      frame->addToJavaScriptWindowObject("test", child.data(),
                                          QScriptEngine::AutoOwnership);
     }
     // has parent, so it should be like QtOwnership

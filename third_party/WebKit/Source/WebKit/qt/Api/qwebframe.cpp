@@ -1949,7 +1949,7 @@ QWebElement QWebHitTestResult::linkElement() const {
 QWebFrame* QWebHitTestResult::linkTargetFrame() const {
   if (!d)
     return 0;
-  return d->linkTargetFrame;
+  return d->linkTargetFrame.data();
 }
 
 /*!
@@ -2019,7 +2019,7 @@ QWebElement QWebHitTestResult::element() const {
 QWebFrame* QWebHitTestResult::frame() const {
   if (!d)
     return 0;
-  return d->frame;
+  return d->frame.data();
 }
 
 #include "moc_qwebframe.cpp"
