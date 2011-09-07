@@ -32,7 +32,7 @@
 namespace WebCore {
 
 bool consumeXMLCharacterReference(SegmentedString&,
-                                  Vector<UChar, 16>& decodedCharacter,
+                                  StringBuilder& decodedCharacter,
                                   bool& notEnoughCharacters);
 }
 

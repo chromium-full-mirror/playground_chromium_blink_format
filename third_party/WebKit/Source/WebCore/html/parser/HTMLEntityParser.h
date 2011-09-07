@@ -32,7 +32,7 @@
 namespace WebCore {
 
 bool consumeHTMLEntity(SegmentedString&,
-                       Vector<UChar, 16>& decodedEntity,
+                       StringBuilder& decodedEntity,
                        bool& notEnoughCharacters,
                        UChar additionalAllowedCharacter = '\0');
 

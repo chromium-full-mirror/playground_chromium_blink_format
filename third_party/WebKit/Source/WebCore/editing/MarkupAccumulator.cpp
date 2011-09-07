@@ -38,13 +38,14 @@
 #include "KURL.h"
 #include "ProcessingInstruction.h"
 #include "XMLNSNames.h"
+#include <wtf/text/StringBuilder.h>
 #include <wtf/unicode/CharacterNames.h>
 
 namespace WebCore {
 
 using namespace HTMLNames;
 
-void appendCharactersReplacingEntities(Vector<UChar>& out,
+void appendCharactersReplacingEntities(StringBuilder& out,
                                        const UChar* content,
                                        size_t length,
                                        EntityMask entityMask) {
@@ -69,7 +70,7 @@ void appendCharactersReplacingEntities(Vector<UChar>& out,
           entityMaps[m].mask & entityMask) {
         out.append(content + positionAfterLastEntity,
                    i - positionAfterLastEntity);
-        append(out, entityMaps[m].reference);
+        out.append(entityMaps[m].reference);
         positionAfterLastEntity = i + 1;
         break;
       }
@@ -89,11 +90,11 @@ MarkupAccumulator::~MarkupAccumulator() {}
 String MarkupAccumulator::serializeNodes(Node* node,
                                          Node* nodeToSkip,
                                          EChildrenOnly childrenOnly) {
-  Vector<UChar> out;
+  StringBuilder out;
   serializeNodesWithNamespaces(node, nodeToSkip, childrenOnly, 0);
-  out.reserveInitialCapacity(length());
+  out.reserveCapacity(length());
   concatenateMarkup(out);
-  return String::adopt(out);
+  return out.toString();
 }
 
 void MarkupAccumulator::serializeNodesWithNamespaces(
@@ -144,17 +145,17 @@ void MarkupAccumulator::appendString(const String& string) {
 }
 
 void MarkupAccumulator::appendStartTag(Node* node, Namespaces* namespaces) {
-  Vector<UChar> markup;
+  StringBuilder markup;
   appendStartMarkup(markup, node, namespaces);
-  appendString(String::adopt(markup));
+  appendString(markup.toString());
   if (m_nodes)
     m_nodes->append(node);
 }
 
 void MarkupAccumulator::appendEndTag(Node* node) {
-  Vector<UChar> markup;
+  StringBuilder markup;
   appendEndMarkup(markup, node);
-  appendString(String::adopt(markup));
+  appendString(markup.toString());
 }
 
 size_t MarkupAccumulator::totalLength(const Vector<String>& strings) {
@@ -166,14 +167,14 @@ size_t MarkupAccumulator::totalLength(const Vector<String>& strings) {
 
 // FIXME: This is a very inefficient way of accumulating the markup.
 // We're converting results of appendStartMarkup and appendEndMarkup from
-// Vector<UChar> to String
-// and then back to Vector<UChar> and again to String here.
-void MarkupAccumulator::concatenateMarkup(Vector<UChar>& out) {
+// StringBuilder to String
+// and then back to StringBuilder and again to String here.
+void MarkupAccumulator::concatenateMarkup(StringBuilder& out) {
   for (size_t i = 0; i < m_succeedingMarkup.size(); ++i)
-    append(out, m_succeedingMarkup[i]);
+    out.append(m_succeedingMarkup[i]);
 }
 
-void MarkupAccumulator::appendAttributeValue(Vector<UChar>& result,
+void MarkupAccumulator::appendAttributeValue(StringBuilder& result,
                                              const String& attribute,
                                              bool documentIsHTML) {
   appendCharactersReplacingEntities(
@@ -182,12 +183,12 @@ void MarkupAccumulator::appendAttributeValue(Vector<UChar>& result,
                      : EntityMaskInAttributeValue);
 }
 
-void MarkupAccumulator::appendCustomAttributes(Vector<UChar>&,
+void MarkupAccumulator::appendCustomAttributes(StringBuilder&,
                                                Element*,
                                                Namespaces*) {}
 
 void MarkupAccumulator::appendQuotedURLAttributeValue(
-    Vector<UChar>& result,
+    StringBuilder& result,
     const Element* element,
     const Attribute& attribute) {
   ASSERT(element->isURLAttribute(const_cast<Attribute*>(&attribute)));
@@ -204,7 +205,7 @@ void MarkupAccumulator::appendQuotedURLAttributeValue(
         quoteChar = '\'';
     }
     result.append(quoteChar);
-    append(result, strippedURLString);
+    result.append(strippedURLString);
     result.append(quoteChar);
     return;
   }
@@ -216,7 +217,7 @@ void MarkupAccumulator::appendQuotedURLAttributeValue(
   result.append(quoteChar);
 }
 
-void MarkupAccumulator::appendNodeValue(Vector<UChar>& out,
+void MarkupAccumulator::appendNodeValue(StringBuilder& out,
                                         const Node* node,
                                         const Range* range,
                                         EntityMask entityMask) {
@@ -268,7 +269,7 @@ bool MarkupAccumulator::shouldAddNamespaceAttribute(const Attribute& attribute,
   return true;
 }
 
-void MarkupAccumulator::appendNamespace(Vector<UChar>& result,
+void MarkupAccumulator::appendNamespace(StringBuilder& result,
                                         const AtomicString& prefix,
                                         const AtomicString& namespaceURI,
                                         Namespaces& namespaces) {
@@ -283,10 +284,10 @@ void MarkupAccumulator::appendNamespace(Vector<UChar>& result,
   if (foundNS != namespaceURI.impl()) {
     namespaces.set(pre, namespaceURI.impl());
     result.append(' ');
-    append(result, xmlnsAtom.string());
+    result.append(xmlnsAtom.string());
     if (!prefix.isEmpty()) {
       result.append(':');
-      append(result, prefix);
+      result.append(prefix);
     }
 
     result.append('=');
@@ -309,61 +310,61 @@ EntityMask MarkupAccumulator::entityMaskForText(Text* text) const {
                                             : EntityMaskInPCDATA;
 }
 
-void MarkupAccumulator::appendText(Vector<UChar>& out, Text* text) {
+void MarkupAccumulator::appendText(StringBuilder& out, Text* text) {
   appendNodeValue(out, text, m_range, entityMaskForText(text));
 }
 
-void MarkupAccumulator::appendComment(Vector<UChar>& out,
+void MarkupAccumulator::appendComment(StringBuilder& out,
                                       const String& comment) {
   // FIXME: Comment content is not escaped, but XMLSerializer (and possibly
   // other callers) should raise an exception if it includes "-->".
-  append(out, "<!--");
-  append(out, comment);
-  append(out, "-->");
+  out.append("<!--");
+  out.append(comment);
+  out.append("-->");
 }
 
-void MarkupAccumulator::appendDocumentType(Vector<UChar>& result,
+void MarkupAccumulator::appendDocumentType(StringBuilder& result,
                                            const DocumentType* n) {
   if (n->name().isEmpty())
     return;
 
-  append(result, "<!DOCTYPE ");
-  append(result, n->name());
+  result.append("<!DOCTYPE ");
+  result.append(n->name());
   if (!n->publicId().isEmpty()) {
-    append(result, " PUBLIC \"");
-    append(result, n->publicId());
-    append(result, "\"");
+    result.append(" PUBLIC \"");
+    result.append(n->publicId());
+    result.append("\"");
     if (!n->systemId().isEmpty()) {
-      append(result, " \"");
-      append(result, n->systemId());
-      append(result, "\"");
+      result.append(" \"");
+      result.append(n->systemId());
+      result.append("\"");
     }
   } else if (!n->systemId().isEmpty()) {
-    append(result, " SYSTEM \"");
-    append(result, n->systemId());
-    append(result, "\"");
+    result.append(" SYSTEM \"");
+    result.append(n->systemId());
+    result.append("\"");
   }
   if (!n->internalSubset().isEmpty()) {
-    append(result, " [");
-    append(result, n->internalSubset());
-    append(result, "]");
+    result.append(" [");
+    result.append(n->internalSubset());
+    result.append("]");
   }
-  append(result, ">");
+  result.append(">");
 }
 
-void MarkupAccumulator::appendProcessingInstruction(Vector<UChar>& out,
+void MarkupAccumulator::appendProcessingInstruction(StringBuilder& out,
                                                     const String& target,
                                                     const String& data) {
   // FIXME: PI data is not escaped, but XMLSerializer (and possibly other
   // callers) this should raise an exception if it includes "?>".
-  append(out, "<?");
-  append(out, target);
-  append(out, " ");
-  append(out, data);
-  append(out, "?>");
+  out.append("<?");
+  out.append(target);
+  out.append(" ");
+  out.append(data);
+  out.append("?>");
 }
 
-void MarkupAccumulator::appendElement(Vector<UChar>& out,
+void MarkupAccumulator::appendElement(StringBuilder& out,
                                       Element* element,
                                       Namespaces* namespaces) {
   appendOpenTag(out, element, namespaces);
@@ -379,18 +380,18 @@ void MarkupAccumulator::appendElement(Vector<UChar>& out,
   appendCloseTag(out, element);
 }
 
-void MarkupAccumulator::appendOpenTag(Vector<UChar>& out,
+void MarkupAccumulator::appendOpenTag(StringBuilder& out,
                                       Element* element,
                                       Namespaces* namespaces) {
   out.append('<');
-  append(out, element->nodeNamePreservingCase());
+  out.append(element->nodeNamePreservingCase());
   if (!element->document()->isHTMLDocument() && namespaces &&
       shouldAddNamespaceElement(element))
     appendNamespace(out, element->prefix(), element->namespaceURI(),
                     *namespaces);
 }
 
-void MarkupAccumulator::appendCloseTag(Vector<UChar>& out, Element* element) {
+void MarkupAccumulator::appendCloseTag(StringBuilder& out, Element* element) {
   if (shouldSelfClose(element)) {
     if (element->isHTMLElement())
       out.append(' ');  // XHTML 1.0 <-> HTML compatibility.
@@ -399,7 +400,7 @@ void MarkupAccumulator::appendCloseTag(Vector<UChar>& out, Element* element) {
   out.append('>');
 }
 
-void MarkupAccumulator::appendAttribute(Vector<UChar>& out,
+void MarkupAccumulator::appendAttribute(StringBuilder& out,
                                         Element* element,
                                         const Attribute& attribute,
                                         Namespaces* namespaces) {
@@ -408,9 +409,9 @@ void MarkupAccumulator::appendAttribute(Vector<UChar>& out,
   out.append(' ');
 
   if (documentIsHTML)
-    append(out, attribute.name().localName());
+    out.append(attribute.name().localName());
   else
-    append(out, attribute.name().toString());
+    out.append(attribute.name().toString());
 
   out.append('=');
 
@@ -428,16 +429,16 @@ void MarkupAccumulator::appendAttribute(Vector<UChar>& out,
                     *namespaces);
 }
 
-void MarkupAccumulator::appendCDATASection(Vector<UChar>& out,
+void MarkupAccumulator::appendCDATASection(StringBuilder& out,
                                            const String& section) {
   // FIXME: CDATA content is not escaped, but XMLSerializer (and possibly other
   // callers) should raise an exception if it includes "]]>".
-  append(out, "<![CDATA[");
-  append(out, section);
-  append(out, "]]>");
+  out.append("<![CDATA[");
+  out.append(section);
+  out.append("]]>");
 }
 
-void MarkupAccumulator::appendStartMarkup(Vector<UChar>& result,
+void MarkupAccumulator::appendStartMarkup(StringBuilder& result,
                                           const Node* node,
                                           Namespaces* namespaces) {
   if (namespaces)
@@ -507,7 +508,7 @@ bool MarkupAccumulator::elementCannotHaveEndTag(const Node* node) {
   return static_cast<const HTMLElement*>(node)->ieForbidsInsertHTML();
 }
 
-void MarkupAccumulator::appendEndMarkup(Vector<UChar>& result,
+void MarkupAccumulator::appendEndMarkup(StringBuilder& result,
                                         const Node* node) {
   if (!node->isElementNode() || shouldSelfClose(node) ||
       (!node->hasChildNodes() && elementCannotHaveEndTag(node)))
@@ -515,7 +516,7 @@ void MarkupAccumulator::appendEndMarkup(Vector<UChar>& result,
 
   result.append('<');
   result.append('/');
-  append(result, static_cast<const Element*>(node)->nodeNamePreservingCase());
+  result.append(static_cast<const Element*>(node)->nodeNamePreservingCase());
   result.append('>');
 }
 }

@@ -46,7 +46,7 @@ class XMLCharacterReferenceParser {
   }
 
   inline static bool convertToUTF16(UChar32 value,
-                                    Vector<UChar, 16>& decodedCharacter) {
+                                    StringBuilder& decodedCharacter) {
     if (U_IS_BMP(value)) {
       UChar character = static_cast<UChar>(value);
       ASSERT(character == value);
@@ -61,7 +61,7 @@ class XMLCharacterReferenceParser {
   inline static bool acceptMalformed() { return false; }
 
   inline static bool consumeNamedEntity(SegmentedString&,
-                                        Vector<UChar, 16>&,
+                                        StringBuilder&,
                                         bool&,
                                         UChar,
                                         UChar&) {
@@ -72,7 +72,7 @@ class XMLCharacterReferenceParser {
 }
 
 bool consumeXMLCharacterReference(SegmentedString& source,
-                                  Vector<UChar, 16>& decodedCharacter,
+                                  StringBuilder& decodedCharacter,
                                   bool& notEnoughCharacters) {
   return consumeCharacterReference<XMLCharacterReferenceParser>(
       source, decodedCharacter, notEnoughCharacters, 0);

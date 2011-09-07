@@ -31,7 +31,7 @@
 #include "CharacterReferenceParserInlineMethods.h"
 #include "HTMLEntitySearch.h"
 #include "HTMLEntityTable.h"
-#include <wtf/Vector.h>
+#include <wtf/text/StringBuilder.h>
 
 using namespace WTF;
 
@@ -69,7 +69,7 @@ class HTMLEntityParser {
   }
 
   inline static bool convertToUTF16(UChar32 value,
-                                    Vector<UChar, 16>& decodedEntity) {
+                                    StringBuilder& decodedEntity) {
     if (U_IS_BMP(value)) {
       UChar character = static_cast<UChar>(value);
       ASSERT(character == value);
@@ -84,11 +84,11 @@ class HTMLEntityParser {
   inline static bool acceptMalformed() { return true; }
 
   inline static bool consumeNamedEntity(SegmentedString& source,
-                                        Vector<UChar, 16>& decodedEntity,
+                                        StringBuilder& decodedEntity,
                                         bool& notEnoughCharacters,
                                         UChar additionalAllowedCharacter,
                                         UChar& cc) {
-    Vector<UChar, 10> consumedCharacters;
+    StringBuilder consumedCharacters;
     HTMLEntitySearch entitySearch;
     while (!source.isEmpty()) {
       cc = *source;
@@ -140,7 +140,7 @@ class HTMLEntityParser {
 }
 
 bool consumeHTMLEntity(SegmentedString& source,
-                       Vector<UChar, 16>& decodedEntity,
+                       StringBuilder& decodedEntity,
                        bool& notEnoughCharacters,
                        UChar additionalAllowedCharacter) {
   return consumeCharacterReference<HTMLEntityParser>(

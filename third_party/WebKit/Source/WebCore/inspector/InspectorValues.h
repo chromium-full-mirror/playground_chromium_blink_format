@@ -86,7 +86,7 @@ class InspectorValue : public RefCounted<InspectorValue> {
   static PassRefPtr<InspectorValue> parseJSON(const String& json);
 
   String toJSONString() const;
-  virtual void writeJSON(Vector<UChar>* output) const;
+  virtual void writeJSON(StringBuilder* output) const;
 
  protected:
   explicit InspectorValue(Type type) : m_type(type) {}
@@ -116,7 +116,7 @@ class InspectorBasicValue : public InspectorValue {
   virtual bool asNumber(unsigned long* output) const;
   virtual bool asNumber(unsigned int* output) const;
 
-  virtual void writeJSON(Vector<UChar>* output) const;
+  virtual void writeJSON(StringBuilder* output) const;
 
  private:
   explicit InspectorBasicValue(bool value)
@@ -144,7 +144,7 @@ class InspectorString : public InspectorValue {
 
   virtual bool asString(String* output) const;
 
-  virtual void writeJSON(Vector<UChar>* output) const;
+  virtual void writeJSON(StringBuilder* output) const;
 
  private:
   explicit InspectorString(const String& value)
@@ -196,7 +196,7 @@ class InspectorObject : public InspectorValue {
 
   void remove(const String& name);
 
-  virtual void writeJSON(Vector<UChar>* output) const;
+  virtual void writeJSON(StringBuilder* output) const;
 
   iterator begin() { return m_data.begin(); }
   iterator end() { return m_data.end(); }
@@ -229,7 +229,7 @@ class InspectorArray : public InspectorValue {
 
   PassRefPtr<InspectorValue> get(size_t index);
 
-  virtual void writeJSON(Vector<UChar>* output) const;
+  virtual void writeJSON(StringBuilder* output) const;
 
  private:
   InspectorArray();
