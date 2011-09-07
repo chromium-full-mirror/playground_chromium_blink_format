@@ -51,13 +51,12 @@ inline JSCallbackObject<Parent>* JSCallbackObject<Parent>::asCallbackObject(
 
 template <class Parent>
 JSCallbackObject<Parent>::JSCallbackObject(ExecState* exec,
-                                           JSGlobalObject* globalObject,
                                            Structure* structure,
                                            JSClassRef jsClass,
                                            void* data)
-    : Parent(globalObject, structure),
+    : Parent(exec->globalData(), structure),
       m_callbackObjectData(adoptPtr(new JSCallbackObjectData(data, jsClass))) {
-  finishCreation(exec, globalObject);
+  finishCreation(exec);
 }
 
 // Global object constructor.
@@ -73,9 +72,8 @@ JSCallbackObject<Parent>::JSCallbackObject(JSGlobalData& globalData,
 }
 
 template <class Parent>
-void JSCallbackObject<Parent>::finishCreation(ExecState* exec,
-                                              JSGlobalObject* globalObject) {
-  Base::finishCreation(globalObject->globalData(), globalObject);
+void JSCallbackObject<Parent>::finishCreation(ExecState* exec) {
+  Base::finishCreation(exec->globalData());
   ASSERT(Parent::inherits(&s_info));
   init(exec);
 }
@@ -631,8 +629,7 @@ JSValue JSCallbackObject<Parent>::staticFunctionGetter(
         if (JSObjectCallAsFunctionCallback callAsFunction =
                 entry->callAsFunction) {
           JSObject* o = JSCallbackFunction::create(
-              exec, asGlobalObject(thisObj->getAnonymousValue(0)),
-              callAsFunction, propertyName);
+              exec, thisObj->globalObject(), callAsFunction, propertyName);
           thisObj->putDirect(exec->globalData(), propertyName, o,
                              entry->attributes);
           return o;

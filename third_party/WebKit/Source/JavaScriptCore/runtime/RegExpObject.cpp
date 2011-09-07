@@ -51,8 +51,8 @@ namespace JSC {
 
 ASSERT_CLASS_FITS_IN_CELL(RegExpObject);
 
-const ClassInfo RegExpObject::s_info = {
-    "RegExp", &JSObjectWithGlobalObject::s_info, 0, ExecState::regExpTable};
+const ClassInfo RegExpObject::s_info = {"RegExp", &JSNonFinalObject::s_info, 0,
+                                        ExecState::regExpTable};
 
 /* Source for RegExpObject.lut.h
 @begin regExpTable
@@ -67,14 +67,14 @@ const ClassInfo RegExpObject::s_info = {
 RegExpObject::RegExpObject(JSGlobalObject* globalObject,
                            Structure* structure,
                            RegExp* regExp)
-    : JSObjectWithGlobalObject(globalObject, structure),
+    : JSNonFinalObject(globalObject->globalData(), structure),
       d(adoptPtr(
           new RegExpObjectData(globalObject->globalData(), this, regExp))) {
   finishCreation(globalObject);
 }
 
 void RegExpObject::finishCreation(JSGlobalObject* globalObject) {
-  Base::finishCreation(globalObject->globalData(), globalObject);
+  Base::finishCreation(globalObject->globalData());
   ASSERT(inherits(&s_info));
 }
 

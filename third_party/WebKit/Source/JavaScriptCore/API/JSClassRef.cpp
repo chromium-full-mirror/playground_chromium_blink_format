@@ -281,7 +281,7 @@ JSObject* OpaqueJSClass::prototype(ExecState* exec) {
     // Recursive, but should be good enough for our purposes
     jsClassData.cachedPrototype.set(
         exec->globalData(),
-        JSCallbackObject<JSObjectWithGlobalObject>::create(
+        JSCallbackObject<JSNonFinalObject>::create(
             exec, exec->lexicalGlobalObject(),
             exec->lexicalGlobalObject()->callbackObjectStructure(),
             prototypeClass, &jsClassData),

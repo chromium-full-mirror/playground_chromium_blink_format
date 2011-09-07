@@ -251,7 +251,7 @@ void JSGlobalObject::reset(JSValue prototype) {
                                              m_objectPrototype.get()));
   m_callbackObjectStructure.set(
       exec->globalData(), this,
-      JSCallbackObject<JSObjectWithGlobalObject>::createStructure(
+      JSCallbackObject<JSNonFinalObject>::createStructure(
           exec->globalData(), this, m_objectPrototype.get()));
 
   m_arrayPrototype.set(

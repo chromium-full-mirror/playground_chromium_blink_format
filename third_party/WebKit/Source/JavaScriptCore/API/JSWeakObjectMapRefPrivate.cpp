@@ -62,7 +62,7 @@ void JSWeakObjectMapSet(JSContextRef ctx,
   if (!obj)
     return;
   ASSERT(obj->inherits(&JSCallbackObject<JSGlobalObject>::s_info) ||
-         obj->inherits(&JSCallbackObject<JSObjectWithGlobalObject>::s_info));
+         obj->inherits(&JSCallbackObject<JSNonFinalObject>::s_info));
   map->map().set(exec->globalData(), key, obj);
 }
 

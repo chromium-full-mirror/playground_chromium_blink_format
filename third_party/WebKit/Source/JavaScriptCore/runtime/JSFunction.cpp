@@ -60,7 +60,7 @@ JSFunction::JSFunction(VPtrStealingHackType) : Base(VPtrStealingHack) {}
 JSFunction::JSFunction(ExecState* exec,
                        JSGlobalObject* globalObject,
                        Structure* structure)
-    : Base(globalObject, structure),
+    : Base(exec->globalData(), structure),
       m_executable(),
       m_scopeChain(exec->globalData(), this, globalObject->globalScopeChain()) {
 }
@@ -68,17 +68,16 @@ JSFunction::JSFunction(ExecState* exec,
 JSFunction::JSFunction(ExecState* exec,
                        FunctionExecutable* executable,
                        ScopeChainNode* scopeChainNode)
-    : Base(scopeChainNode->globalObject.get(),
+    : Base(exec->globalData(),
            scopeChainNode->globalObject->functionStructure()),
       m_executable(exec->globalData(), this, executable),
       m_scopeChain(exec->globalData(), this, scopeChainNode) {}
 
 void JSFunction::finishCreation(ExecState* exec,
-                                JSGlobalObject* globalObject,
                                 int length,
                                 const Identifier& name,
                                 ExecutableBase* executable) {
-  Base::finishCreation(globalObject->globalData(), globalObject);
+  Base::finishCreation(exec->globalData());
   ASSERT(inherits(&s_info));
   m_executable.set(exec->globalData(), this, executable);
   putDirect(exec->globalData(), exec->globalData().propertyNames->name,
@@ -89,10 +88,9 @@ void JSFunction::finishCreation(ExecState* exec,
 }
 
 void JSFunction::finishCreation(ExecState* exec,
-                                JSGlobalObject* globalObject,
                                 FunctionExecutable* executable,
                                 ScopeChainNode* scopeChainNode) {
-  Base::finishCreation(globalObject->globalData(), globalObject);
+  Base::finishCreation(exec->globalData());
   ASSERT(inherits(&s_info));
   setStructure(exec->globalData(),
                scopeChainNode->globalObject->namedFunctionStructure());

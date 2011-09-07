@@ -106,10 +106,6 @@ void WorkerScriptController::initScript() {
         *m_globalData, m_workerContextWrapper.get());
     dedicatedContextPrototype->structure()->setGlobalObject(
         *m_globalData, m_workerContextWrapper.get());
-    workerContextPrototype->putAnonymousValue(*m_globalData, 0,
-                                              m_workerContextWrapper.get());
-    dedicatedContextPrototype->putAnonymousValue(*m_globalData, 0,
-                                                 m_workerContextWrapper.get());
 #if ENABLE(SHARED_WORKERS)
   } else {
     ASSERT(m_workerContext->isSharedWorkerContext());
@@ -126,16 +122,15 @@ void WorkerScriptController::initScript() {
                                JSSharedWorkerContext::create(
                                    *m_globalData, structure,
                                    m_workerContext->toSharedWorkerContext()));
-    m_workerContextWrapper->structure()->setGlobalObject(
+    workerContextPrototype->structure()->setGlobalObject(
         *m_globalData, m_workerContextWrapper.get());
     sharedContextPrototype->structure()->setGlobalObject(
         *m_globalData, m_workerContextWrapper.get());
-    workerContextPrototype->putAnonymousValue(*m_globalData, 0,
-                                              m_workerContextWrapper.get());
-    sharedContextPrototype->putAnonymousValue(*m_globalData, 0,
-                                              m_workerContextWrapper.get());
 #endif
   }
+  ASSERT(m_workerContextWrapper->globalObject() == m_workerContextWrapper);
+  ASSERT(asObject(m_workerContextWrapper->prototype())->globalObject() ==
+         m_workerContextWrapper);
 }
 
 ScriptValue WorkerScriptController::evaluate(

@@ -1291,7 +1291,7 @@ void JIT::testPrototype(JSValue prototype, JumpList& failureCases) {
 void JIT::patchMethodCallProto(JSGlobalData& globalData,
                                CodeBlock* codeBlock,
                                MethodCallLinkInfo& methodCallLinkInfo,
-                               JSObjectWithGlobalObject* callee,
+                               JSObject* callee,
                                Structure* structure,
                                JSObject* proto,
                                ReturnAddressPtr returnAddress) {

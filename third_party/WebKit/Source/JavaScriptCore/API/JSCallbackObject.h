@@ -116,11 +116,7 @@ struct JSCallbackObjectData : WeakHandleOwner {
 template <class Parent>
 class JSCallbackObject : public Parent {
  protected:
-  JSCallbackObject(ExecState*,
-                   JSGlobalObject*,
-                   Structure*,
-                   JSClassRef,
-                   void* data);
+  JSCallbackObject(ExecState*, Structure*, JSClassRef, void* data);
   JSCallbackObject(JSGlobalData&, JSClassRef, Structure*);
   // We'd like to use the placement version of operator new defined in JSCell,
   // but
@@ -129,7 +125,7 @@ class JSCallbackObject : public Parent {
   // functionality here.
   void* operator new(size_t, void* ptr) { return ptr; }
 
-  void finishCreation(ExecState*, JSGlobalObject*);
+  void finishCreation(ExecState*);
   void finishCreation();
 
  public:
@@ -140,9 +136,11 @@ class JSCallbackObject : public Parent {
                                   Structure* structure,
                                   JSClassRef classRef,
                                   void* data) {
+    ASSERT(!structure->globalObject() ||
+           structure->globalObject() == globalObject);
     JSCallbackObject* callbackObject =
         new (allocateCell<JSCallbackObject>(*exec->heap()))
-            JSCallbackObject(exec, globalObject, structure, classRef, data);
+            JSCallbackObject(exec, structure, classRef, data);
     return callbackObject;
   }
   static JSCallbackObject* create(JSGlobalData& globalData,

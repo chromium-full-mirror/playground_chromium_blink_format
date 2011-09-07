@@ -59,16 +59,16 @@ class Structure : public JSCell {
   typedef JSCell Base;
 
   static Structure* create(JSGlobalData& globalData,
-                           JSGlobalObject*,
+                           JSGlobalObject* globalObject,
                            JSValue prototype,
                            const TypeInfo& typeInfo,
                            unsigned anonymousSlotCount,
                            const ClassInfo* classInfo) {
     ASSERT(globalData.structureStructure);
     ASSERT(classInfo);
-    Structure* structure =
-        new (allocateCell<Structure>(globalData.heap)) Structure(
-            globalData, prototype, typeInfo, anonymousSlotCount, classInfo);
+    Structure* structure = new (allocateCell<Structure>(globalData.heap))
+        Structure(globalData, globalObject, prototype, typeInfo,
+                  anonymousSlotCount, classInfo);
     structure->finishCreation(globalData);
     return structure;
   }
@@ -151,7 +151,7 @@ class Structure : public JSCell {
     return m_typeInfo;
   }
 
-  JSGlobalObject* globalObject() { return m_globalObject.get(); }
+  JSGlobalObject* globalObject() const { return m_globalObject.get(); }
   void setGlobalObject(JSGlobalData& globalData, JSGlobalObject* globalObject) {
     m_globalObject.set(globalData, this, globalObject);
   }
@@ -252,6 +252,7 @@ class Structure : public JSCell {
 
  private:
   Structure(JSGlobalData&,
+            JSGlobalObject*,
             JSValue prototype,
             const TypeInfo&,
             unsigned anonymousSlotCount,
