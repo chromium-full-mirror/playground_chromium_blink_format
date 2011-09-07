@@ -168,7 +168,8 @@ LayerRendererChromium::LayerRendererChromium(
       m_currentRenderSurface(0),
       m_offscreenFramebufferId(0),
       m_context(context),
-      m_defaultRenderSurface(0) {}
+      m_defaultRenderSurface(0),
+      m_sharedGeometryQuad(FloatRect(-0.5f, -0.5f, 1.0f, 1.0f)) {}
 
 bool LayerRendererChromium::initialize() {
   m_context->makeContextCurrent();
@@ -693,7 +694,8 @@ LayerRendererChromium::headsUpDisplayProgram() {
     m_headsUpDisplayProgram =
         adoptPtr(new CCHeadsUpDisplay::Program(m_context.get()));
   if (!m_headsUpDisplayProgram->initialized()) {
-    TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
+    TRACE_EVENT("LayerRendererChromium::headsUpDisplayProgram::initialize",
+                this, 0);
     m_headsUpDisplayProgram->initialize(m_context.get());
   }
   return m_headsUpDisplayProgram.get();
@@ -702,10 +704,24 @@ LayerRendererChromium::headsUpDisplayProgram() {
 const CCRenderSurface::Program* LayerRendererChromium::renderSurfaceProgram() {
   ASSERT(m_renderSurfaceProgram);
   if (!m_renderSurfaceProgram->initialized()) {
-    TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
+    TRACE_EVENT("LayerRendererChromium::renderSurfaceProgram::initialize", this,
+                0);
     m_renderSurfaceProgram->initialize(m_context.get());
   }
   return m_renderSurfaceProgram.get();
+}
+
+const CCRenderSurface::ProgramAA*
+LayerRendererChromium::renderSurfaceProgramAA() {
+  if (!m_renderSurfaceProgramAA)
+    m_renderSurfaceProgramAA =
+        adoptPtr(new CCRenderSurface::ProgramAA(m_context.get()));
+  if (!m_renderSurfaceProgramAA->initialized()) {
+    TRACE_EVENT("LayerRendererChromium::renderSurfaceProgramAA::initialize",
+                this, 0);
+    m_renderSurfaceProgramAA->initialize(m_context.get());
+  }
+  return m_renderSurfaceProgramAA.get();
 }
 
 const CCRenderSurface::MaskProgram*
@@ -714,10 +730,24 @@ LayerRendererChromium::renderSurfaceMaskProgram() {
     m_renderSurfaceMaskProgram =
         adoptPtr(new CCRenderSurface::MaskProgram(m_context.get()));
   if (!m_renderSurfaceMaskProgram->initialized()) {
-    TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
+    TRACE_EVENT("LayerRendererChromium::renderSurfaceMaskProgram::initialize",
+                this, 0);
     m_renderSurfaceMaskProgram->initialize(m_context.get());
   }
   return m_renderSurfaceMaskProgram.get();
+}
+
+const CCRenderSurface::MaskProgramAA*
+LayerRendererChromium::renderSurfaceMaskProgramAA() {
+  if (!m_renderSurfaceMaskProgramAA)
+    m_renderSurfaceMaskProgramAA =
+        adoptPtr(new CCRenderSurface::MaskProgramAA(m_context.get()));
+  if (!m_renderSurfaceMaskProgramAA->initialized()) {
+    TRACE_EVENT("LayerRendererChromium::renderSurfaceMaskProgramAA::initialize",
+                this, 0);
+    m_renderSurfaceMaskProgramAA->initialize(m_context.get());
+  }
+  return m_renderSurfaceMaskProgramAA.get();
 }
 
 const CCTiledLayerImpl::Program* LayerRendererChromium::tilerProgram() {
@@ -727,6 +757,17 @@ const CCTiledLayerImpl::Program* LayerRendererChromium::tilerProgram() {
     m_tilerProgram->initialize(m_context.get());
   }
   return m_tilerProgram.get();
+}
+
+const CCTiledLayerImpl::ProgramAA* LayerRendererChromium::tilerProgramAA() {
+  if (!m_tilerProgramAA)
+    m_tilerProgramAA =
+        adoptPtr(new CCTiledLayerImpl::ProgramAA(m_context.get()));
+  if (!m_tilerProgramAA->initialized()) {
+    TRACE_EVENT("LayerRendererChromium::tilerProgramAA::initialize", this, 0);
+    m_tilerProgramAA->initialize(m_context.get());
+  }
+  return m_tilerProgramAA.get();
 }
 
 const CCTiledLayerImpl::ProgramSwizzle*
@@ -740,17 +781,6 @@ LayerRendererChromium::tilerProgramSwizzle() {
     m_tilerProgramSwizzle->initialize(m_context.get());
   }
   return m_tilerProgramSwizzle.get();
-}
-
-const CCTiledLayerImpl::ProgramAA* LayerRendererChromium::tilerProgramAA() {
-  if (!m_tilerProgramAA)
-    m_tilerProgramAA =
-        adoptPtr(new CCTiledLayerImpl::ProgramAA(m_context.get()));
-  if (!m_tilerProgramAA->initialized()) {
-    TRACE_EVENT("LayerRendererChromium::tilerProgramAA::initialize", this, 0);
-    m_tilerProgramAA->initialize(m_context.get());
-  }
-  return m_tilerProgramAA.get();
 }
 
 const CCTiledLayerImpl::ProgramSwizzleAA*
@@ -771,7 +801,8 @@ const CCCanvasLayerImpl::Program* LayerRendererChromium::canvasLayerProgram() {
     m_canvasLayerProgram =
         adoptPtr(new CCCanvasLayerImpl::Program(m_context.get()));
   if (!m_canvasLayerProgram->initialized()) {
-    TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
+    TRACE_EVENT("LayerRendererChromium::canvasLayerProgram::initialize", this,
+                0);
     m_canvasLayerProgram->initialize(m_context.get());
   }
   return m_canvasLayerProgram.get();
@@ -782,7 +813,8 @@ const CCPluginLayerImpl::Program* LayerRendererChromium::pluginLayerProgram() {
     m_pluginLayerProgram =
         adoptPtr(new CCPluginLayerImpl::Program(m_context.get()));
   if (!m_pluginLayerProgram->initialized()) {
-    TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
+    TRACE_EVENT("LayerRendererChromium::pluginLayerProgram::initialize", this,
+                0);
     m_pluginLayerProgram->initialize(m_context.get());
   }
   return m_pluginLayerProgram.get();
@@ -794,7 +826,8 @@ LayerRendererChromium::videoLayerRGBAProgram() {
     m_videoLayerRGBAProgram =
         adoptPtr(new CCVideoLayerImpl::RGBAProgram(m_context.get()));
   if (!m_videoLayerRGBAProgram->initialized()) {
-    TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
+    TRACE_EVENT("LayerRendererChromium::videoLayerRGBAProgram::initialize",
+                this, 0);
     m_videoLayerRGBAProgram->initialize(m_context.get());
   }
   return m_videoLayerRGBAProgram.get();
@@ -806,7 +839,8 @@ LayerRendererChromium::videoLayerYUVProgram() {
     m_videoLayerYUVProgram =
         adoptPtr(new CCVideoLayerImpl::YUVProgram(m_context.get()));
   if (!m_videoLayerYUVProgram->initialized()) {
-    TRACE_EVENT("LayerRendererChromium::borderProgram::initialize", this, 0);
+    TRACE_EVENT("LayerRendererChromium::videoLayerYUVProgram::initialize", this,
+                0);
     m_videoLayerYUVProgram->initialize(m_context.get());
   }
   return m_videoLayerYUVProgram.get();
@@ -823,10 +857,10 @@ void LayerRendererChromium::cleanupSharedObjects() {
     m_headsUpDisplayProgram->cleanup(m_context.get());
   if (m_tilerProgram)
     m_tilerProgram->cleanup(m_context.get());
-  if (m_tilerProgramSwizzle)
-    m_tilerProgramSwizzle->cleanup(m_context.get());
   if (m_tilerProgramAA)
     m_tilerProgramAA->cleanup(m_context.get());
+  if (m_tilerProgramSwizzle)
+    m_tilerProgramSwizzle->cleanup(m_context.get());
   if (m_tilerProgramSwizzleAA)
     m_tilerProgramSwizzleAA->cleanup(m_context.get());
   if (m_canvasLayerProgram)
@@ -835,8 +869,12 @@ void LayerRendererChromium::cleanupSharedObjects() {
     m_pluginLayerProgram->cleanup(m_context.get());
   if (m_renderSurfaceMaskProgram)
     m_renderSurfaceMaskProgram->cleanup(m_context.get());
+  if (m_renderSurfaceMaskProgramAA)
+    m_renderSurfaceMaskProgramAA->cleanup(m_context.get());
   if (m_renderSurfaceProgram)
     m_renderSurfaceProgram->cleanup(m_context.get());
+  if (m_renderSurfaceProgramAA)
+    m_renderSurfaceProgramAA->cleanup(m_context.get());
   if (m_videoLayerRGBAProgram)
     m_videoLayerRGBAProgram->cleanup(m_context.get());
   if (m_videoLayerYUVProgram)
@@ -845,13 +883,15 @@ void LayerRendererChromium::cleanupSharedObjects() {
   m_borderProgram.clear();
   m_headsUpDisplayProgram.clear();
   m_tilerProgram.clear();
-  m_tilerProgramSwizzle.clear();
   m_tilerProgramAA.clear();
+  m_tilerProgramSwizzle.clear();
   m_tilerProgramSwizzleAA.clear();
   m_canvasLayerProgram.clear();
   m_pluginLayerProgram.clear();
   m_renderSurfaceMaskProgram.clear();
+  m_renderSurfaceMaskProgramAA.clear();
   m_renderSurfaceProgram.clear();
+  m_renderSurfaceProgramAA.clear();
   m_videoLayerRGBAProgram.clear();
   m_videoLayerYUVProgram.clear();
   if (m_offscreenFramebufferId)

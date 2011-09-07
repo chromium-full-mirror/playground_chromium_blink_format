@@ -232,8 +232,10 @@ class LayerChromium : public RefCounted<LayerChromium> {
                                float width,
                                float height,
                                float opacity,
+                               const FloatQuad&,
                                int matrixLocation,
-                               int alphaLocation);
+                               int alphaLocation,
+                               int quadLocation);
 
   virtual void pushPropertiesTo(CCLayerImpl*);
 

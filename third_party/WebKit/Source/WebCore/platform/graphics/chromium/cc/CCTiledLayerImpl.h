@@ -69,9 +69,10 @@ class CCTiledLayerImpl : public CCLayerImpl {
       ProgramSwizzle;
 
   // Shader program that produces anti-aliased layer edges.
-  typedef ProgramBinding<VertexShaderTile, FragmentShaderRGBATexAlphaAA>
+  typedef ProgramBinding<VertexShaderTile, FragmentShaderRGBATexClampAlphaAA>
       ProgramAA;
-  typedef ProgramBinding<VertexShaderTile, FragmentShaderRGBATexSwizzleAlphaAA>
+  typedef ProgramBinding<VertexShaderTile,
+                         FragmentShaderRGBATexClampSwizzleAlphaAA>
       ProgramSwizzleAA;
 
  private:
@@ -90,7 +91,9 @@ class CCTiledLayerImpl : public CCLayerImpl {
   template <class T>
   void drawTiles(LayerRendererChromium*,
                  const IntRect& contentRect,
-                 const TransformationMatrix&,
+                 const TransformationMatrix& globalTransform,
+                 const TransformationMatrix& deviceTransform,
+                 const CCLayerQuad&,
                  float opacity,
                  const T* program,
                  int fragmentTexTransformLocation,

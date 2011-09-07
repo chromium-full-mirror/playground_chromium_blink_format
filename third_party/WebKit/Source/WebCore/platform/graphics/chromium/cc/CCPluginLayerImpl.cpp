@@ -71,11 +71,12 @@ void CCPluginLayerImpl::draw() {
   GLC(context, context->useProgram(program->program()));
   GLC(context,
       context->uniform1i(program->fragmentShader().samplerLocation(), 0));
-  LayerChromium::drawTexturedQuad(context, layerRenderer()->projectionMatrix(),
-                                  drawTransform(), bounds().width(),
-                                  bounds().height(), drawOpacity(),
-                                  program->vertexShader().matrixLocation(),
-                                  program->fragmentShader().alphaLocation());
+  LayerChromium::drawTexturedQuad(
+      context, layerRenderer()->projectionMatrix(), drawTransform(),
+      bounds().width(), bounds().height(), drawOpacity(),
+      layerRenderer()->sharedGeometryQuad(),
+      program->vertexShader().matrixLocation(),
+      program->fragmentShader().alphaLocation(), -1);
 }
 
 void CCPluginLayerImpl::dumpLayerProperties(TextStream& ts, int indent) const {
