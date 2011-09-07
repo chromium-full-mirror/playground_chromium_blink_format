@@ -49,6 +49,7 @@ class HiddenInputType : public InputType {
   virtual bool storesValueSeparateFromAttribute();
   virtual bool isHiddenType() const;
   virtual bool shouldRespectHeightAndWidthAttributes();
+  virtual void setValue(const String&, bool);
 };
 
 }  // namespace WebCore
