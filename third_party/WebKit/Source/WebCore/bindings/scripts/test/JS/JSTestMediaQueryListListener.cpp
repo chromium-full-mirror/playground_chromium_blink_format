@@ -196,7 +196,6 @@ JSTestMediaQueryListListener::JSTestMediaQueryListListener(
     JSDOMGlobalObject* globalObject,
     PassRefPtr<TestMediaQueryListListener> impl)
     : JSDOMWrapper(structure, globalObject), m_impl(impl) {
-  finishCreation(globalObject->globalData(), globalObject);
   ASSERT(inherits(&s_info));
 }
 

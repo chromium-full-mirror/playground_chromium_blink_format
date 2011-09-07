@@ -182,7 +182,6 @@ JSTestInterface::JSTestInterface(Structure* structure,
                                  JSDOMGlobalObject* globalObject,
                                  PassRefPtr<TestInterface> impl)
     : JSDOMWrapper(structure, globalObject), m_impl(impl) {
-  finishCreation(globalObject->globalData(), globalObject);
   ASSERT(inherits(&s_info));
 }
 

@@ -71,7 +71,6 @@ class CRuntimeObject : public RuntimeObject {
                  JSGlobalObject*,
                  Structure*,
                  PassRefPtr<CInstance>);
-  void finishCreation(JSGlobalObject*);
 };
 }
 }

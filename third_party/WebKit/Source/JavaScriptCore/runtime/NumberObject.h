@@ -35,10 +35,8 @@ class NumberObject : public JSWrapperObject {
   typedef JSWrapperObject Base;
 
   static NumberObject* create(JSGlobalData& globalData, Structure* structure) {
-    NumberObject* number = new (allocateCell<NumberObject>(globalData.heap))
+    return new (allocateCell<NumberObject>(globalData.heap))
         NumberObject(globalData, structure);
-    number->finishCreation(globalData);
-    return number;
   }
 
   static const ClassInfo s_info;

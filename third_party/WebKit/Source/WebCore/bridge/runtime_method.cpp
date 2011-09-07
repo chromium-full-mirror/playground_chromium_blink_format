@@ -51,15 +51,8 @@ RuntimeMethod::RuntimeMethod(ExecState* exec,
                              Bindings::MethodList& m)
     // Callers will need to pass in the right global object corresponding to
     // this native object "m".
-    : InternalFunction(globalObject, structure),
+    : InternalFunction(&exec->globalData(), globalObject, structure, ident),
       _methodList(adoptPtr(new MethodList(m))) {
-  finishCreation(exec->globalData(), globalObject, ident);
-}
-
-void RuntimeMethod::finishCreation(JSGlobalData& globalData,
-                                   JSGlobalObject* globalObject,
-                                   const Identifier& ident) {
-  Base::finishCreation(globalData, globalObject, ident);
   ASSERT(inherits(&s_info));
 }
 

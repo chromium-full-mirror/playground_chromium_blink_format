@@ -33,16 +33,11 @@ BooleanConstructor::BooleanConstructor(ExecState* exec,
                                        JSGlobalObject* globalObject,
                                        Structure* structure,
                                        BooleanPrototype* booleanPrototype)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, globalObject, booleanPrototype);
-}
-
-void BooleanConstructor::finishCreation(ExecState* exec,
-                                        JSGlobalObject* globalObject,
-                                        BooleanPrototype* booleanPrototype) {
-  Base::finishCreation(
-      exec->globalData(), globalObject,
-      Identifier(exec, booleanPrototype->classInfo()->className));
+    : InternalFunction(
+          &exec->globalData(),
+          globalObject,
+          structure,
+          Identifier(exec, booleanPrototype->classInfo()->className)) {
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, booleanPrototype,
                              DontEnum | DontDelete | ReadOnly);

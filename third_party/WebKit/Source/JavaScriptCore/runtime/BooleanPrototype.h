@@ -48,7 +48,6 @@ class BooleanPrototype : public BooleanObject {
   }
 
  protected:
-  void finishCreation(ExecState*, JSGlobalObject*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | BooleanObject::StructureFlags;
   static const unsigned AnonymousSlotCount =

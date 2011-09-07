@@ -43,16 +43,11 @@ FunctionConstructor::FunctionConstructor(ExecState* exec,
                                          JSGlobalObject* globalObject,
                                          Structure* structure,
                                          FunctionPrototype* functionPrototype)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, globalObject, functionPrototype);
-}
-
-void FunctionConstructor::finishCreation(ExecState* exec,
-                                         JSGlobalObject* globalObject,
-                                         FunctionPrototype* functionPrototype) {
-  Base::finishCreation(
-      exec->globalData(), globalObject,
-      Identifier(exec, functionPrototype->classInfo()->className));
+    : InternalFunction(
+          &exec->globalData(),
+          globalObject,
+          structure,
+          Identifier(exec, functionPrototype->classInfo()->className)) {
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, functionPrototype,
                              DontEnum | DontDelete | ReadOnly);

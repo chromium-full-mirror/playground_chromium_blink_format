@@ -35,10 +35,8 @@ class BooleanObject : public JSWrapperObject {
   typedef JSWrapperObject Base;
 
   static BooleanObject* create(JSGlobalData& globalData, Structure* structure) {
-    BooleanObject* boolean = new (allocateCell<BooleanObject>(globalData.heap))
+    return new (allocateCell<BooleanObject>(globalData.heap))
         BooleanObject(globalData, structure);
-    boolean->finishCreation(globalData);
-    return boolean;
   }
 
   static const ClassInfo s_info;

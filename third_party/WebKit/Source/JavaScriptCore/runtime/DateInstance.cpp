@@ -35,7 +35,14 @@ namespace JSC {
 const ClassInfo DateInstance::s_info = {"Date", &JSWrapperObject::s_info, 0, 0};
 
 DateInstance::DateInstance(ExecState* exec, Structure* structure)
-    : JSWrapperObject(exec->globalData(), structure) {}
+    : JSWrapperObject(exec->globalData(), structure) {
+  finishCreation(exec->globalData());
+}
+
+DateInstance::DateInstance(ExecState* exec, Structure* structure, double time)
+    : JSWrapperObject(exec->globalData(), structure) {
+  finishCreation(exec->globalData(), time);
+}
 
 void DateInstance::finishCreation(JSGlobalData& globalData) {
   Base::finishCreation(globalData);

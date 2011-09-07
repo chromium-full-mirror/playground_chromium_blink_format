@@ -48,7 +48,6 @@ class NumberPrototype : public NumberObject {
   }
 
  protected:
-  void finishCreation(ExecState*, JSGlobalObject*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | NumberObject::StructureFlags;
   static const unsigned AnonymousSlotCount =

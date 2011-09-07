@@ -51,9 +51,6 @@ class FunctionPrototype : public InternalFunction {
                              AnonymousSlotCount, &s_info);
   }
 
- protected:
-  void finishCreation(ExecState*, JSGlobalObject*, const Identifier& name);
-
  private:
   FunctionPrototype(ExecState*, JSGlobalObject*, Structure*);
   virtual CallType getCallData(CallData&);

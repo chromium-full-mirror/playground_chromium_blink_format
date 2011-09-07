@@ -37,7 +37,6 @@ class JSCallbackFunction : public InternalFunction {
                      JSGlobalObject*,
                      JSObjectCallAsFunctionCallback,
                      const Identifier& name);
-  void finishCreation(JSGlobalData&, JSGlobalObject*, const Identifier& name);
 
  public:
   typedef InternalFunction Base;

@@ -34,16 +34,11 @@ ErrorConstructor::ErrorConstructor(ExecState* exec,
                                    JSGlobalObject* globalObject,
                                    Structure* structure,
                                    ErrorPrototype* errorPrototype)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, globalObject, errorPrototype);
-}
-
-void ErrorConstructor::finishCreation(ExecState* exec,
-                                      JSGlobalObject* globalObject,
-                                      ErrorPrototype* errorPrototype) {
-  Base::finishCreation(
-      exec->globalData(), globalObject,
-      Identifier(exec, errorPrototype->classInfo()->className));
+    : InternalFunction(
+          &exec->globalData(),
+          globalObject,
+          structure,
+          Identifier(exec, errorPrototype->classInfo()->className)) {
   // ECMA 15.11.3.1 Error.prototype
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, errorPrototype,

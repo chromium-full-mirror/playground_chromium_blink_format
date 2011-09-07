@@ -53,7 +53,6 @@ class JSDOMGlobalObject : public JSC::JSGlobalObject {
                     JSC::Structure*,
                     PassRefPtr<DOMWrapperWorld>,
                     JSC::JSObject* thisValue);
-  void finishCreation(JSC::JSGlobalData&, JSC::JSObject* thisValue);
 
  public:
   JSDOMStructureMap& structures() { return m_structures; }

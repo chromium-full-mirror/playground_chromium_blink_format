@@ -142,7 +142,6 @@ class QtRuntimeMethod : public InternalFunction {
   }
 
  protected:
-  void finishCreation(ExecState*, const Identifier&, PassRefPtr<QtInstance>);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | OverridesGetPropertyNames |
       InternalFunction::StructureFlags | OverridesVisitChildren;

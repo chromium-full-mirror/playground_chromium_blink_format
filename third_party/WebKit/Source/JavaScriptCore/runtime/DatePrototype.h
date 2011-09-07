@@ -57,7 +57,6 @@ class DatePrototype : public DateInstance {
   }
 
  protected:
-  void finishCreation(ExecState*, JSGlobalObject*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | DateInstance::StructureFlags;
 

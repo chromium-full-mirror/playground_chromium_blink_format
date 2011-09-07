@@ -39,9 +39,7 @@ JSGlueGlobalObject::JSGlueGlobalObject(JSGlobalData& globalData,
                                        JSFlags flags)
     : JSGlobalObject(globalData, structure),
       m_flags(flags),
-      m_userObjectStructure(globalData, userObjectStructure) {
-  finishCreation(globalData, this);
-}
+      m_userObjectStructure(globalData, userObjectStructure) {}
 
 JSRun::JSRun(CFStringRef source, JSFlags inFlags)
     : JSBase(kJSRunTypeID),

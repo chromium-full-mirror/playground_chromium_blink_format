@@ -69,7 +69,6 @@ class JavaRuntimeObject : public RuntimeObject {
                     JSGlobalObject*,
                     Structure*,
                     PassRefPtr<JavaInstance>);
-  void finishCreation(JSGlobalObject*);
 };
 }
 }

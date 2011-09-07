@@ -1079,19 +1079,15 @@ const ClassInfo QtRuntimeMethod::s_info = {"QtRuntimeMethod",
 QtRuntimeMethod::QtRuntimeMethod(QtRuntimeMethodData* dd,
                                  ExecState* exec,
                                  Structure* structure,
-                                 const Identifier& identifier,
-                                 PassRefPtr<QtInstance> instance)
-    : InternalFunction(exec->lexicalGlobalObject(), structure), d_ptr(dd) {
-  finishCreation(exec, identifier, instance);
-}
-
-void QtRuntimeMethod::finishCreation(ExecState* exec,
-                                     const Identifier& identifier,
-                                     PassRefPtr<QtInstance> instance) {
-  Base::finishCreation(exec->globalData(), exec->lexicalGlobalObject(),
-                       identifier);
+                                 const Identifier& ident,
+                                 PassRefPtr<QtInstance> inst)
+    : InternalFunction(&exec->globalData(),
+                       exec->lexicalGlobalObject(),
+                       structure,
+                       ident),
+      d_ptr(dd) {
   QW_D(QtRuntimeMethod);
-  d->m_instance = instance;
+  d->m_instance = inst;
   d->m_finalizer.set(exec->globalData(), this, d);
 }
 

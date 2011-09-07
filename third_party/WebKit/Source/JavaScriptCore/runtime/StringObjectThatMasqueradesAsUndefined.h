@@ -48,9 +48,7 @@ class StringObjectThatMasqueradesAsUndefined : public StringObject {
   StringObjectThatMasqueradesAsUndefined(ExecState* exec,
                                          Structure* structure,
                                          JSString* string)
-      : StringObject(exec->globalData(), structure) {
-    finishCreation(exec->globalData(), string);
-  }
+      : StringObject(exec->globalData(), structure, string) {}
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,

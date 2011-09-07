@@ -62,9 +62,7 @@ class DOMConstructorObject : public JSDOMWrapper {
                                          JSDOMWrapper::StructureFlags;
   DOMConstructorObject(JSC::Structure* structure,
                        JSDOMGlobalObject* globalObject)
-      : JSDOMWrapper(structure, globalObject) {
-    finishCreation(globalObject->globalData(), globalObject);
-  }
+      : JSDOMWrapper(structure, globalObject) {}
 };
 
 // Constructors using this base class depend on being in a Document and

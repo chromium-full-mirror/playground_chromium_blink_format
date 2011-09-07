@@ -47,15 +47,11 @@ JSCallbackFunction::JSCallbackFunction(ExecState* exec,
                                        JSGlobalObject* globalObject,
                                        JSObjectCallAsFunctionCallback callback,
                                        const Identifier& name)
-    : InternalFunction(globalObject, globalObject->callbackFunctionStructure()),
+    : InternalFunction(&exec->globalData(),
+                       globalObject,
+                       globalObject->callbackFunctionStructure(),
+                       name),
       m_callback(callback) {
-  finishCreation(exec->globalData(), globalObject, name);
-}
-
-void JSCallbackFunction::finishCreation(JSGlobalData& globalData,
-                                        JSGlobalObject* globalObject,
-                                        const Identifier& name) {
-  Base::finishCreation(globalData, globalObject, name);
   ASSERT(inherits(&s_info));
 }
 

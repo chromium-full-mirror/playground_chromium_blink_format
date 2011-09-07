@@ -41,11 +41,8 @@ class JSCallbackConstructor : public JSObjectWithGlobalObject {
       Structure* structure,
       JSClassRef classRef,
       JSObjectCallAsConstructorCallback callback) {
-    JSCallbackConstructor* constructor =
-        new (allocateCell<JSCallbackConstructor>(*exec->heap()))
-            JSCallbackConstructor(globalObject, structure, classRef, callback);
-    constructor->finishCreation(globalObject, classRef);
-    return constructor;
+    return new (allocateCell<JSCallbackConstructor>(*exec->heap()))
+        JSCallbackConstructor(globalObject, structure, classRef, callback);
   }
 
   virtual ~JSCallbackConstructor();

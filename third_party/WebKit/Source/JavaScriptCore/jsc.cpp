@@ -150,9 +150,7 @@ class GlobalObject : public JSGlobalObject {
   virtual UString className() const { return "global"; }
 
  protected:
-  void finishCreation(JSGlobalData& globalData,
-                      const Vector<UString>& arguments) {
-    Base::finishCreation(globalData, this);
+  void constructorBody(const Vector<UString>& arguments) {
     putDirectFunction(
         globalExec(),
         JSFunction::create(globalExec(), this, functionStructure(), 1,
@@ -231,7 +229,7 @@ GlobalObject::GlobalObject(JSGlobalData& globalData,
                            Structure* structure,
                            const Vector<UString>& arguments)
     : JSGlobalObject(globalData, structure) {
-  finishCreation(globalData, arguments);
+  constructorBody(arguments);
 }
 
 EncodedJSValue JSC_HOST_CALL functionPrint(ExecState* exec) {

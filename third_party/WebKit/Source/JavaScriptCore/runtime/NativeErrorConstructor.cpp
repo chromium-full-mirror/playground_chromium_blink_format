@@ -39,8 +39,11 @@ NativeErrorConstructor::NativeErrorConstructor(ExecState* exec,
                                                Structure* structure,
                                                Structure* prototypeStructure,
                                                const UString& name)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, globalObject, prototypeStructure, name);
+    : InternalFunction(&exec->globalData(),
+                       globalObject,
+                       structure,
+                       Identifier(exec, name)) {
+  constructorBody(exec, globalObject, prototypeStructure, name);
 }
 
 void NativeErrorConstructor::visitChildren(SlotVisitor& visitor) {

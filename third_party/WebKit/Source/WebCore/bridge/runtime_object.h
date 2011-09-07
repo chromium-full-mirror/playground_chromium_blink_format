@@ -41,10 +41,8 @@ class RuntimeObject : public JSObjectWithGlobalObject {
                                JSGlobalObject* globalObject,
                                Structure* structure,
                                PassRefPtr<Instance> instance) {
-    RuntimeObject* object = new (allocateCell<RuntimeObject>(*exec->heap()))
+    return new (allocateCell<RuntimeObject>(*exec->heap()))
         RuntimeObject(exec, globalObject, structure, instance);
-    object->finishCreation(globalObject);
-    return object;
   }
 
   virtual ~RuntimeObject();

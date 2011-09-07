@@ -51,7 +51,6 @@ class DateConstructor : public InternalFunction {
   }
 
  protected:
-  void finishCreation(ExecState*, JSGlobalObject*, DatePrototype*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
 
