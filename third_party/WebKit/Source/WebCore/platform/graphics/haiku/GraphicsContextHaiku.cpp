@@ -247,18 +247,22 @@ FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& rect) {
   return rect;
 }
 
-void GraphicsContext::beginTransparencyLayer(float opacity) {
+void GraphicsContext::beginPlatformTransparencyLayer(float opacity) {
   if (paintingDisabled())
     return;
 
   notImplemented();
 }
 
-void GraphicsContext::endTransparencyLayer() {
+void GraphicsContext::endPlatformTransparencyLayer() {
   if (paintingDisabled())
     return;
 
   notImplemented();
+}
+
+bool GraphicsContext::supportsTransparencyLayers() {
+  return false;
 }
 
 void GraphicsContext::clearRect(const FloatRect& rect) {

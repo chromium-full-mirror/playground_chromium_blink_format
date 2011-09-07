@@ -454,6 +454,7 @@ class GraphicsContext {
 
   void beginTransparencyLayer(float opacity);
   void endTransparencyLayer();
+  bool isInTransparencyLayer() const;
 
   bool hasShadow() const;
   void setShadow(const FloatSize&, float blur, const Color&, ColorSpace);
@@ -529,7 +530,6 @@ class GraphicsContext {
                          const FloatRect& destRect,
                          const IntSize& origSourceSize);
   void drawIcon(HICON icon, const IntRect& dstRect, UINT flags);
-  bool inTransparencyLayer() const { return false; }
   HDC getWindowsContext(const IntRect&,
                         bool supportAlphaBlend = false,
                         bool mayCreateBitmap = true);  // The passed in rect is
@@ -551,7 +551,6 @@ class GraphicsContext {
                        int height);
 #elif PLATFORM(WIN)
   GraphicsContext(HDC, bool hasAlpha = false);  // FIXME: To be removed.
-  bool inTransparencyLayer() const;
   HDC getWindowsContext(const IntRect&,
                         bool supportAlphaBlend = true,
                         bool mayCreateBitmap = true);  // The passed in rect is
@@ -618,11 +617,9 @@ class GraphicsContext {
   // This is needed because of a bug whereby getting an HDC from a GDI+ context
   // loses the scale operations applied to the context.
   FloatSize currentScale();
-  bool inTransparencyLayer() const { return false; }
 #endif
 
 #if PLATFORM(QT)
-  bool inTransparencyLayer() const;
   void pushTransparencyLayerInternal(const QRect& rect,
                                      qreal opacity,
                                      QPixmap& alphaMask);
@@ -683,11 +680,16 @@ class GraphicsContext {
 
   void setPlatformCompositeOperation(CompositeOperator);
 
+  void beginPlatformTransparencyLayer(float opacity);
+  void endPlatformTransparencyLayer();
+  static bool supportsTransparencyLayers();
+
   GraphicsContextPlatformPrivate* m_data;
 
   GraphicsContextState m_state;
   Vector<GraphicsContextState> m_stack;
   bool m_updatingControlTints;
+  unsigned m_transparencyCount;
 };
 
 class GraphicsContextStateSaver {
