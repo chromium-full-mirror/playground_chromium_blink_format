@@ -222,6 +222,9 @@ class ScrollableArea {
 
   virtual bool scrollAnimatorEnabled() const { return false; }
 
+  // NOTE: Only called from Internals for testing.
+  void setScrollOffsetFromInternals(const IntPoint&);
+
  private:
   // NOTE: Only called from the ScrollAnimator.
   friend class ScrollAnimator;
