@@ -2410,6 +2410,8 @@ bool EventHandler::handleGestureEvent(
   // end gesture as well.
 
   switch (gestureEvent.type()) {
+    case PlatformGestureEvent::TapDownType:
+      break;
     case PlatformGestureEvent::TapType: {
       // FIXME: Refactor this code to not hit test multiple times once hit
       // testing has been corrected as suggested above.

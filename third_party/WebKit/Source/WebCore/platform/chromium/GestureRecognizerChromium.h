@@ -73,6 +73,7 @@ class GestureRecognizerChromium : public PlatformGestureRecognizer {
                        PlatformTouchPoint::State,
                        bool touchHandledByJavaScript,
                        GestureTransitionFunction);
+  void appendTapDownGestureEvent(const PlatformTouchPoint&, Gestures);
   void appendClickGestureEvent(const PlatformTouchPoint&, Gestures);
   void appendScrollGestureBegin(const PlatformTouchPoint&, Gestures);
   void appendScrollGestureEnd(const PlatformTouchPoint&, Gestures);
@@ -94,7 +95,6 @@ class GestureRecognizerChromium : public PlatformGestureRecognizer {
   IntPoint m_firstTouchScreenPosition;
   double m_firstTouchTime;
   State m_state;
-  IntPoint m_lastTouchPosition;
   double m_lastTouchTime;
 
   bool m_ctrlKey;

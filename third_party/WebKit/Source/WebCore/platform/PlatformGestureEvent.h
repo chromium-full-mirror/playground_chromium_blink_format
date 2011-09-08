@@ -34,7 +34,13 @@ namespace WebCore {
 
 class PlatformGestureEvent {
  public:
-  enum Type { ScrollBeginType, ScrollEndType, ScrollUpdateType, TapType };
+  enum Type {
+    ScrollBeginType,
+    ScrollEndType,
+    ScrollUpdateType,
+    TapType,
+    TapDownType,
+  };
 
   PlatformGestureEvent() : m_type(ScrollBeginType), m_timestamp(0) {}
 
