@@ -550,6 +550,12 @@ void RenderBlock::setMarginsForRubyRun(BidiRun* run,
   setMarginEndForChild(renderer, -endOverhang);
 }
 
+static inline float measureHyphenWidth(RenderText* renderer, const Font& font) {
+  RenderStyle* style = renderer->style();
+  return font.width(RenderBlock::constructTextRun(
+      renderer, font, style->hyphenString().string(), style));
+}
+
 static inline void setLogicalWidthForTextRun(
     RootInlineBox* lineBox,
     BidiRun* run,
@@ -598,10 +604,8 @@ static inline void setLogicalWidthForTextRun(
 
   int hyphenWidth = 0;
   if (toInlineTextBox(run->m_box)->hasHyphen()) {
-    const AtomicString& hyphenString = renderer->style()->hyphenString();
     const Font& font = renderer->style(lineInfo.isFirstLine())->font();
-    hyphenWidth = font.width(RenderBlock::constructTextRun(
-        renderer, font, hyphenString.string(), renderer->style()));
+    hyphenWidth = measureHyphenWidth(renderer, font);
   }
   run->m_box->setLogicalWidth(
       renderer->width(run->m_start, run->m_stop - run->m_start, xPos,
@@ -2172,9 +2176,7 @@ static void tryHyphenating(RenderText* text,
           static_cast<unsigned>(consecutiveHyphenatedLinesLimit))
     return;
 
-  const AtomicString& hyphenString = text->style()->hyphenString();
-  int hyphenWidth = font.width(RenderBlock::constructTextRun(
-      text, font, hyphenString.string(), text->style()));
+  int hyphenWidth = measureHyphenWidth(text, font);
 
   float maxPrefixWidth =
       availableWidth - xPos - hyphenWidth - lastSpaceWordSpacing;
@@ -2755,9 +2757,7 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
 
         if (c == softHyphen && autoWrap && !hyphenWidth &&
             style->hyphens() != HyphensNone) {
-          const AtomicString& hyphenString = style->hyphenString();
-          hyphenWidth = f.width(constructTextRun(t, f, hyphenString.string(),
-                                                 current.m_obj->style()));
+          hyphenWidth = measureHyphenWidth(t, f);
           width.addUncommittedWidth(hyphenWidth);
         }
 
