@@ -1159,7 +1159,7 @@ void ReplaceSelectionCommand::doApply() {
   if ((isListElement(refNode.get()) ||
        (isLegacyAppleStyleSpan(refNode.get()) &&
         isListElement(refNode->firstChild()))) &&
-      blockStart->renderer()->isListItem())
+      blockStart && blockStart->renderer()->isListItem())
     refNode = insertAsListItems(refNode, blockStart, insertionPos);
   else
     insertNodeAtAndUpdateNodesInserted(refNode, insertionPos);
