@@ -5579,9 +5579,9 @@ void RenderBlock::adjustRectForColumns(LayoutRect& r) const {
     LayoutRect repaintRect = r;
     if (isHorizontal)
       repaintRect.move(colRect.x() - logicalLeftOffset,
-                       -startColumn * colHeight);
+                       -static_cast<singed>(startColumn) * colHeight);
     else
-      repaintRect.move(-startColumn * colHeight,
+      repaintRect.move(-static_cast<signed>(startColumn) * colHeight,
                        colRect.y() - logicalLeftOffset);
     repaintRect.intersect(colRect);
     result.unite(repaintRect);
