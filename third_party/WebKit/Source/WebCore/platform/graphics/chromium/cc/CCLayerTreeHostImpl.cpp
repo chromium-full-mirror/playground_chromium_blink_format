@@ -142,4 +142,8 @@ void CCLayerTreeHostImpl::setViewport(const IntSize& viewportSize) {
   if (changed)
     m_layerRenderer->viewportChanged();
 }
+
+void CCLayerTreeHostImpl::setZoomAnimatorScale(double zoom) {
+  m_layerRenderer->setZoomAnimatorScale(zoom);
+}
 }

@@ -237,7 +237,8 @@ Settings::Settings(Page* page)
       m_passwordEchoEnabled(false),
       m_loadsImagesAutomaticallyTimer(
           this,
-          &Settings::loadsImagesAutomaticallyTimerFired) {
+          &Settings::loadsImagesAutomaticallyTimerFired),
+      m_zoomAnimatorScale(1) {
   // A Frame may not have been created yet, so we initialize the AtomicString
   // hash before trying to use it.
   AtomicString::init();
