@@ -471,6 +471,9 @@ void WebContext::didPerformClientRedirect(uint64_t pageID,
   if (!page)
     return;
 
+  if (sourceURLString.isEmpty() || destinationURLString.isEmpty())
+    return;
+
   WebFrameProxy* frame = m_process->webFrame(frameID);
   MESSAGE_CHECK(frame);
   MESSAGE_CHECK(frame->page() == page);
@@ -485,6 +488,9 @@ void WebContext::didPerformServerRedirect(uint64_t pageID,
                                           uint64_t frameID) {
   WebPageProxy* page = m_process->webPage(pageID);
   if (!page)
+    return;
+
+  if (sourceURLString.isEmpty() || destinationURLString.isEmpty())
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
