@@ -2645,7 +2645,7 @@ bool RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
     // positioned explicitly) this should not incur a performance penalty.
     if (relayoutChildren ||
         (r->style()->hasStaticBlockPosition(isHorizontalWritingMode()) &&
-         r->parent() != this && r->parent()->isBlockFlow()))
+         r->parent() != this))
       r->setChildNeedsLayout(true, false);
 
     // If relayoutChildren is set and the child has percentage padding or an
