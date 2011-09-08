@@ -40,6 +40,7 @@ class PlatformGestureEvent {
     ScrollUpdateType,
     TapType,
     TapDownType,
+    DoubleTapType,
   };
 
   PlatformGestureEvent() : m_type(ScrollBeginType), m_timestamp(0) {}

@@ -333,6 +333,8 @@ bool PopupContainer::handleGestureEvent(
       handleMouseReleaseEvent(fakeMouseUp);
       return true;
     }
+    case PlatformGestureEvent::DoubleTapType:
+      break;
     case PlatformGestureEvent::ScrollUpdateType: {
       PlatformWheelEvent syntheticWheelEvent(
           gestureEvent.position(), gestureEvent.globalPosition(),
