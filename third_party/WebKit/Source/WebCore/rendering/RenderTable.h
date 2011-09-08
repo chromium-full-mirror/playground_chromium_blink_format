@@ -38,6 +38,8 @@ class RenderTableCell;
 class RenderTableSection;
 class TableLayout;
 
+enum SkipEmptySectionsValue { DoNotSkipEmptySections, SkipEmptySections };
+
 class RenderTable : public RenderBlock {
  public:
   explicit RenderTable(Node*);
@@ -145,6 +147,12 @@ class RenderTable : public RenderBlock {
   RenderTableSection* footer() const { return m_foot; }
   RenderTableSection* firstBody() const { return m_firstBody; }
 
+  // This function returns 0 if the table has no section.
+  RenderTableSection* topSection() const;
+
+  // This function returns 0 if the table has no non-empty sections.
+  RenderTableSection* topNonEmptySection() const;
+
   void splitColumn(int pos, int firstSpan);
   void appendColumn(int span);
   int numEffCols() const { return m_columns.size(); }
@@ -184,10 +192,12 @@ class RenderTable : public RenderBlock {
     setNeedsLayout(true);
   }
 
-  RenderTableSection* sectionAbove(const RenderTableSection*,
-                                   bool skipEmptySections = false) const;
-  RenderTableSection* sectionBelow(const RenderTableSection*,
-                                   bool skipEmptySections = false) const;
+  RenderTableSection* sectionAbove(
+      const RenderTableSection*,
+      SkipEmptySectionsValue = DoNotSkipEmptySections) const;
+  RenderTableSection* sectionBelow(
+      const RenderTableSection*,
+      SkipEmptySectionsValue = DoNotSkipEmptySections) const;
 
   RenderTableCell* cellAbove(const RenderTableCell*) const;
   RenderTableCell* cellBelow(const RenderTableCell*) const;
@@ -270,6 +280,14 @@ class RenderTable : public RenderBlock {
   LayoutUnit m_borderStart;
   LayoutUnit m_borderEnd;
 };
+
+inline RenderTableSection* RenderTable::topSection() const {
+  if (m_head)
+    return m_head;
+  if (m_firstBody)
+    return m_firstBody;
+  return m_foot;
+}
 
 inline RenderTable* toRenderTable(RenderObject* object) {
   ASSERT(!object || object->isTable());
