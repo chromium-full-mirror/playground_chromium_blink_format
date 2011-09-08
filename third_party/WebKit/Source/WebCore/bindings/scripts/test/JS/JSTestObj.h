@@ -24,7 +24,7 @@
 #include "JSDOMBinding.h"
 #include "TestObj.h"
 #include <runtime/JSGlobalObject.h>
-#include <runtime/JSObjectWithGlobalObject.h>
+#include <runtime/JSObject.h>
 #include <runtime/ObjectPrototype.h>
 
 namespace WebCore {
@@ -84,9 +84,9 @@ class JSTestObj : public JSDOMWrapper {
 JSC::JSValue toJS(JSC::ExecState*, JSDOMGlobalObject*, TestObj*);
 TestObj* toTestObj(JSC::JSValue);
 
-class JSTestObjPrototype : public JSC::JSObjectWithGlobalObject {
+class JSTestObjPrototype : public JSC::JSNonFinalObject {
  public:
-  typedef JSC::JSObjectWithGlobalObject Base;
+  typedef JSC::JSNonFinalObject Base;
   static JSC::JSObject* self(JSC::ExecState*, JSC::JSGlobalObject*);
   static JSTestObjPrototype* create(JSC::JSGlobalData& globalData,
                                     JSC::JSGlobalObject* globalObject,
@@ -113,10 +113,10 @@ class JSTestObjPrototype : public JSC::JSObjectWithGlobalObject {
 
  private:
   JSTestObjPrototype(JSC::JSGlobalData& globalData,
-                     JSC::JSGlobalObject* globalObject,
+                     JSC::JSGlobalObject*,
                      JSC::Structure* structure)
-      : JSC::JSObjectWithGlobalObject(globalData, structure) {
-    finishCreation(globalData, globalObject);
+      : JSC::JSNonFinalObject(globalData, structure) {
+    finishCreation(globalData);
   }
 
  protected:

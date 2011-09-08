@@ -24,7 +24,7 @@
 #include "JSDOMBinding.h"
 #include "TestMediaQueryListListener.h"
 #include <runtime/JSGlobalObject.h>
-#include <runtime/JSObjectWithGlobalObject.h>
+#include <runtime/JSObject.h>
 #include <runtime/ObjectPrototype.h>
 
 namespace WebCore {
@@ -78,10 +78,9 @@ JSC::JSValue toJS(JSC::ExecState*,
                   TestMediaQueryListListener*);
 TestMediaQueryListListener* toTestMediaQueryListListener(JSC::JSValue);
 
-class JSTestMediaQueryListListenerPrototype
-    : public JSC::JSObjectWithGlobalObject {
+class JSTestMediaQueryListListenerPrototype : public JSC::JSNonFinalObject {
  public:
-  typedef JSC::JSObjectWithGlobalObject Base;
+  typedef JSC::JSNonFinalObject Base;
   static JSC::JSObject* self(JSC::ExecState*, JSC::JSGlobalObject*);
   static JSTestMediaQueryListListenerPrototype* create(
       JSC::JSGlobalData& globalData,
@@ -111,10 +110,10 @@ class JSTestMediaQueryListListenerPrototype
 
  private:
   JSTestMediaQueryListListenerPrototype(JSC::JSGlobalData& globalData,
-                                        JSC::JSGlobalObject* globalObject,
+                                        JSC::JSGlobalObject*,
                                         JSC::Structure* structure)
-      : JSC::JSObjectWithGlobalObject(globalData, structure) {
-    finishCreation(globalData, globalObject);
+      : JSC::JSNonFinalObject(globalData, structure) {
+    finishCreation(globalData);
   }
 
  protected:

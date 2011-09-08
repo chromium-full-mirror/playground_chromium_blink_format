@@ -26,7 +26,7 @@
 #include "JSDOMBinding.h"
 #include "TestSerializedScriptValueInterface.h"
 #include <runtime/JSGlobalObject.h>
-#include <runtime/JSObjectWithGlobalObject.h>
+#include <runtime/JSObject.h>
 #include <runtime/ObjectPrototype.h>
 
 namespace WebCore {
@@ -83,9 +83,9 @@ TestSerializedScriptValueInterface* toTestSerializedScriptValueInterface(
     JSC::JSValue);
 
 class JSTestSerializedScriptValueInterfacePrototype
-    : public JSC::JSObjectWithGlobalObject {
+    : public JSC::JSNonFinalObject {
  public:
-  typedef JSC::JSObjectWithGlobalObject Base;
+  typedef JSC::JSNonFinalObject Base;
   static JSC::JSObject* self(JSC::ExecState*, JSC::JSGlobalObject*);
   static JSTestSerializedScriptValueInterfacePrototype* create(
       JSC::JSGlobalData& globalData,
@@ -109,12 +109,11 @@ class JSTestSerializedScriptValueInterfacePrototype
   }
 
  private:
-  JSTestSerializedScriptValueInterfacePrototype(
-      JSC::JSGlobalData& globalData,
-      JSC::JSGlobalObject* globalObject,
-      JSC::Structure* structure)
-      : JSC::JSObjectWithGlobalObject(globalData, structure) {
-    finishCreation(globalData, globalObject);
+  JSTestSerializedScriptValueInterfacePrototype(JSC::JSGlobalData& globalData,
+                                                JSC::JSGlobalObject*,
+                                                JSC::Structure* structure)
+      : JSC::JSNonFinalObject(globalData, structure) {
+    finishCreation(globalData);
   }
 
  protected:
