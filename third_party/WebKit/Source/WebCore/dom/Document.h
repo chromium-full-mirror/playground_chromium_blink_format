@@ -399,6 +399,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
   String charset() const { return Document::encoding(); }
   String characterSet() const { return Document::encoding(); }
 
+  String encoding() const;
+
   void setCharset(const String&);
 
   void setContent(const String&);
@@ -1293,8 +1295,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
       const;  // Same as completeURL() for the same reason as above.
 
   virtual double minimumTimerInterval() const;
-
-  String encoding() const;
 
   void updateTitle(const StringWithDirection&);
   void updateFocusAppearanceTimerFired(Timer<Document>*);
