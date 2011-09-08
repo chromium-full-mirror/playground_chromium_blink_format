@@ -739,8 +739,8 @@ class JIT : private JSInterfaceJIT {
   static const int sequenceGetByIdHotPathInstructionSpace = 36;
   static const int sequenceGetByIdHotPathConstantSpace = 5;
   // sequenceGetByIdSlowCase
-  static const int sequenceGetByIdSlowCaseInstructionSpace = 26;
-  static const int sequenceGetByIdSlowCaseConstantSpace = 2;
+  static const int sequenceGetByIdSlowCaseInstructionSpace = 30;
+  static const int sequenceGetByIdSlowCaseConstantSpace = 3;
   // sequencePutById
   static const int sequencePutByIdInstructionSpace = 36;
   static const int sequencePutByIdConstantSpace = 5;
@@ -754,7 +754,7 @@ class JIT : private JSInterfaceJIT {
 #if ENABLE(OPCODE_SAMPLING)
   static const int patchOffsetGetByIdSlowCaseCall = 0;  // FIMXE
 #else
-  static const int patchOffsetGetByIdSlowCaseCall = 22;
+  static const int patchOffsetGetByIdSlowCaseCall = 26;
 #endif
   static const int patchOffsetOpCallCompareToJump = 4;
 
