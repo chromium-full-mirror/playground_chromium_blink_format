@@ -32,6 +32,8 @@
 namespace JSC {
 namespace DFG {
 
+#if ENABLE(DFG_JIT)
+
 bool canCompileOpcodes(CodeBlock* codeBlock) {
   Interpreter* interpreter = codeBlock->globalData()->interpreter;
   Instruction* instructionsBegin = codeBlock->instructions().begin();
@@ -56,5 +58,7 @@ bool canCompileOpcodes(CodeBlock* codeBlock) {
 
   return true;
 }
+
+#endif
 }
 }  // namespace JSC::DFG
