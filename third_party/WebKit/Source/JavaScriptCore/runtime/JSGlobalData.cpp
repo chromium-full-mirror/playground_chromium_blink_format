@@ -238,9 +238,9 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
   activationStructure.set(*this,
                           JSActivation::createStructure(*this, 0, jsNull()));
   interruptedExecutionErrorStructure.set(
-      *this, JSNonFinalObject::createStructure(*this, 0, jsNull()));
+      *this, InterruptedExecutionError::createStructure(*this, 0, jsNull()));
   terminatedExecutionErrorStructure.set(
-      *this, JSNonFinalObject::createStructure(*this, 0, jsNull()));
+      *this, TerminatedExecutionError::createStructure(*this, 0, jsNull()));
   staticScopeStructure.set(
       *this, JSStaticScopeObject::createStructure(*this, 0, jsNull()));
   strictEvalActivationStructure.set(

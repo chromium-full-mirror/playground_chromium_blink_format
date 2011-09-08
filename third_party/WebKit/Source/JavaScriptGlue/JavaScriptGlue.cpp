@@ -259,13 +259,14 @@ JSObjectRef JSRunEvaluate(JSRunRef ref) {
   JSRun* ptr = (JSRun*)ref;
   if (ptr) {
     JSGlueAPIEntry entry;
-    Completion completion = ptr->Evaluate();
-    if (completion.isValueCompletion()) {
-      result = (JSObjectRef)KJSValueToJSObject(
-          completion.value(), ptr->GlobalObject()->globalExec());
-    }
 
-    if (completion.complType() == Throw) {
+    JSValue evaluationException;
+    JSValue returnValue = ptr->Evaluate(&evaluationException);
+
+    if (evaluationException) {
+      result = (JSObjectRef)KJSValueToJSObject(
+          evaluationException, ptr->GlobalObject()->globalExec());
+
       JSFlags flags = ptr->Flags();
       if (flags & kJSFlagDebug) {
         CFTypeRef error = JSObjectCopyCFValue(result);
@@ -274,6 +275,9 @@ JSObjectRef JSRunEvaluate(JSRunRef ref) {
           CFRelease(error);
         }
       }
+    } else {
+      result = (JSObjectRef)KJSValueToJSObject(
+          returnValue, ptr->GlobalObject()->globalExec());
     }
   }
   return result;

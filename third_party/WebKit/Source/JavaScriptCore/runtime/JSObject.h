@@ -27,7 +27,6 @@
 #include "ArgList.h"
 #include "ClassInfo.h"
 #include "CommonIdentifiers.h"
-#include "Completion.h"
 #include "CallFrame.h"
 #include "JSCell.h"
 #include "PropertySlot.h"
@@ -322,8 +321,6 @@ class JSObject : public JSCell {
     return m_structure->isFrozen(globalData);
   }
   bool isExtensible() { return m_structure->isExtensible(); }
-
-  virtual ComplType exceptionType() const { return Throw; }
 
   void allocatePropertyStorage(size_t oldSize, size_t newSize);
   bool isUsingInlineStorage() const {

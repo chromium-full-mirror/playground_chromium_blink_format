@@ -813,8 +813,8 @@ NEVER_INLINE HandlerInfo* Interpreter::throwException(CallFrame*& callFrame,
                    codeBlock->ownerExecutable()->source());
     }
 
-    ComplType exceptionType = exception->exceptionType();
-    isInterrupt = exceptionType == Interrupted || exceptionType == Terminated;
+    isInterrupt = (exception->inherits(&InterruptedExecutionError::s_info) ||
+                   exception->inherits(&TerminatedExecutionError::s_info));
   }
 
   if (Debugger* debugger = callFrame->dynamicGlobalObject()->debugger()) {

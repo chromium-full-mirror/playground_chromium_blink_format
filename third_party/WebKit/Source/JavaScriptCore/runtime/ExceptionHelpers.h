@@ -29,19 +29,9 @@
 #ifndef ExceptionHelpers_h
 #define ExceptionHelpers_h
 
-#include "JSValue.h"
+#include "JSObject.h"
 
 namespace JSC {
-
-class CodeBlock;
-class ExecState;
-class Identifier;
-class JSGlobalData;
-class JSGlobalObject;
-class JSNotAnObjectErrorStub;
-class JSObject;
-class Node;
-struct Instruction;
 
 JSObject* createInterruptedExecutionException(JSGlobalData*);
 JSObject* createTerminatedExecutionException(JSGlobalData*);
@@ -57,6 +47,66 @@ JSObject* createErrorForInvalidGlobalAssignment(ExecState*, const UString&);
 
 JSObject* throwOutOfMemoryError(ExecState*);
 JSObject* throwStackOverflowError(ExecState*);
+
+class InterruptedExecutionError : public JSNonFinalObject {
+ private:
+  InterruptedExecutionError(JSGlobalData& globalData)
+      : JSNonFinalObject(globalData,
+                         globalData.interruptedExecutionErrorStructure.get()) {}
+
+  virtual UString toString(ExecState*) const;
+
+ public:
+  typedef JSNonFinalObject Base;
+
+  static InterruptedExecutionError* create(JSGlobalData& globalData) {
+    InterruptedExecutionError* error =
+        new (allocateCell<InterruptedExecutionError>(globalData.heap))
+            InterruptedExecutionError(globalData);
+    error->finishCreation(globalData);
+    return error;
+  }
+
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
+                                    JSValue prototype) {
+    return Structure::create(globalData, globalObject, prototype,
+                             TypeInfo(ObjectType, StructureFlags),
+                             AnonymousSlotCount, &s_info);
+  }
+
+  static JS_EXPORTDATA const ClassInfo s_info;
+};
+
+class TerminatedExecutionError : public JSNonFinalObject {
+ private:
+  TerminatedExecutionError(JSGlobalData& globalData)
+      : JSNonFinalObject(globalData,
+                         globalData.terminatedExecutionErrorStructure.get()) {}
+
+  virtual UString toString(ExecState*) const;
+
+ public:
+  typedef JSNonFinalObject Base;
+
+  static TerminatedExecutionError* create(JSGlobalData& globalData) {
+    TerminatedExecutionError* error =
+        new (allocateCell<TerminatedExecutionError>(globalData.heap))
+            TerminatedExecutionError(globalData);
+    error->finishCreation(globalData);
+    return error;
+  }
+
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
+                                    JSValue prototype) {
+    return Structure::create(globalData, globalObject, prototype,
+                             TypeInfo(ObjectType, StructureFlags),
+                             AnonymousSlotCount, &s_info);
+  }
+
+  static JS_EXPORTDATA const ClassInfo s_info;
+};
 
 }  // namespace JSC
 
