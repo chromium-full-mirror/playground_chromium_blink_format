@@ -326,6 +326,7 @@ class CodeBlock : public WeakReferenceHarvester {
   ExecutablePool* executablePool() { return getJITCode().getExecutablePool(); }
   virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*) = 0;
   virtual CodeBlock* replacement() = 0;
+  virtual bool canCompileWithDFG() = 0;
 #else
   JITCode::JITType getJITType() { return JITCode::BaselineJIT; }
 #endif
@@ -333,6 +334,7 @@ class CodeBlock : public WeakReferenceHarvester {
   ScriptExecutable* ownerExecutable() const { return m_ownerExecutable.get(); }
 
   void setGlobalData(JSGlobalData* globalData) { m_globalData = globalData; }
+  JSGlobalData* globalData() { return m_globalData; }
 
   void setThisRegister(int thisRegister) { m_thisRegister = thisRegister; }
   int thisRegister() const { return m_thisRegister; }
@@ -813,6 +815,7 @@ class ProgramCodeBlock : public GlobalCodeBlock {
  protected:
   virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
   virtual CodeBlock* replacement();
+  virtual bool canCompileWithDFG();
 #endif
 };
 
@@ -844,6 +847,7 @@ class EvalCodeBlock : public GlobalCodeBlock {
  protected:
   virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
   virtual CodeBlock* replacement();
+  virtual bool canCompileWithDFG();
 #endif
 
  private:
@@ -881,6 +885,7 @@ class FunctionCodeBlock : public CodeBlock {
  protected:
   virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
   virtual CodeBlock* replacement();
+  virtual bool canCompileWithDFG();
 #endif
 };
 
