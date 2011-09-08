@@ -32,6 +32,7 @@
 #include "PropertySlot.h"
 #include "PutPropertySlot.h"
 #include "ScopeChain.h"
+#include "StorageBarrier.h"
 #include "Structure.h"
 #include "JSGlobalData.h"
 #include "JSString.h"
@@ -67,9 +68,6 @@ enum Attribute {
   Getter = 1 << 5,    // property is a getter
   Setter = 1 << 6     // property is a setter
 };
-
-typedef WriteBarrierBase<Unknown>* PropertyStorage;
-typedef const WriteBarrierBase<Unknown>* ConstPropertyStorage;
 
 class JSObject : public JSCell {
   friend class BatchedTransitionOptimizer;
@@ -322,9 +320,9 @@ class JSObject : public JSCell {
   }
   bool isExtensible() { return m_structure->isExtensible(); }
 
-  void allocatePropertyStorage(size_t oldSize, size_t newSize);
+  void allocatePropertyStorage(JSGlobalData&, size_t oldSize, size_t newSize);
   bool isUsingInlineStorage() const {
-    return static_cast<const void*>(m_propertyStorage) ==
+    return static_cast<const void*>(m_propertyStorage.get()) ==
            static_cast<const void*>(this + 1);
   }
 
@@ -397,7 +395,8 @@ class JSObject : public JSCell {
   // To create derived types you likely want JSNonFinalObject, below.
   JSObject(JSGlobalData&, Structure*, PropertyStorage inlineStorage);
   JSObject(VPtrStealingHackType, PropertyStorage inlineStorage)
-      : JSCell(VPtrStealingHack), m_propertyStorage(inlineStorage) {}
+      : JSCell(VPtrStealingHack),
+        m_propertyStorage(inlineStorage, StorageBarrier::Unchecked) {}
 
  private:
   // Nobody should ever ask any of these questions on something already known to
@@ -410,8 +409,10 @@ class JSObject : public JSCell {
   void isObject();
   void isString();
 
-  ConstPropertyStorage propertyStorage() const { return m_propertyStorage; }
-  PropertyStorage propertyStorage() { return m_propertyStorage; }
+  ConstPropertyStorage propertyStorage() const {
+    return m_propertyStorage.get();
+  }
+  PropertyStorage propertyStorage() { return m_propertyStorage.get(); }
 
   const WriteBarrierBase<Unknown>* locationForOffset(size_t offset) const {
     return &propertyStorage()[offset];
@@ -447,7 +448,7 @@ class JSObject : public JSCell {
                                          const Identifier& propertyName) const;
   Structure* createInheritorID(JSGlobalData&);
 
-  PropertyStorage m_propertyStorage;
+  StorageBarrier m_propertyStorage;
   WriteBarrier<Structure> m_inheritorID;
 };
 
@@ -581,11 +582,13 @@ inline JSObject* asObject(JSValue value) {
 inline JSObject::JSObject(JSGlobalData& globalData,
                           Structure* structure,
                           PropertyStorage inlineStorage)
-    : JSCell(globalData, structure), m_propertyStorage(inlineStorage) {}
+    : JSCell(globalData, structure),
+      m_propertyStorage(globalData, this, inlineStorage) {}
 
 inline JSObject::~JSObject() {
-  if (!isUsingInlineStorage())
-    delete[] m_propertyStorage;
+  if (!isUsingInlineStorage() &&
+      !Heap::heap(this)->inPropertyStorageNursery(m_propertyStorage.get()))
+    delete[] m_propertyStorage.get();
 }
 
 inline JSValue JSObject::prototype() const {
@@ -804,7 +807,7 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
     offset = m_structure->addPropertyWithoutTransition(
         globalData, propertyName, attributes, specificFunction);
     if (currentCapacity != m_structure->propertyStorageCapacity())
-      allocatePropertyStorage(currentCapacity,
+      allocatePropertyStorage(globalData, currentCapacity,
                               m_structure->propertyStorageCapacity());
 
     ASSERT(offset < m_structure->propertyStorageCapacity());
@@ -822,7 +825,7 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
               m_structure.get(), propertyName, attributes, specificFunction,
               offset)) {
     if (currentCapacity != structure->propertyStorageCapacity())
-      allocatePropertyStorage(currentCapacity,
+      allocatePropertyStorage(globalData, currentCapacity,
                               structure->propertyStorageCapacity());
 
     ASSERT(offset < structure->propertyStorageCapacity());
@@ -884,7 +887,7 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
       offset);
 
   if (currentCapacity != structure->propertyStorageCapacity())
-    allocatePropertyStorage(currentCapacity,
+    allocatePropertyStorage(globalData, currentCapacity,
                             structure->propertyStorageCapacity());
 
   ASSERT(offset < structure->propertyStorageCapacity());
@@ -976,7 +979,7 @@ inline void JSObject::putDirectWithoutTransition(JSGlobalData& globalData,
   size_t offset = m_structure->addPropertyWithoutTransition(
       globalData, propertyName, attributes, 0);
   if (currentCapacity != m_structure->propertyStorageCapacity())
-    allocatePropertyStorage(currentCapacity,
+    allocatePropertyStorage(globalData, currentCapacity,
                             m_structure->propertyStorageCapacity());
   putDirectOffset(globalData, offset, value);
 }
@@ -990,7 +993,7 @@ inline void JSObject::putDirectFunctionWithoutTransition(
   size_t offset = m_structure->addPropertyWithoutTransition(
       globalData, propertyName, attributes, value);
   if (currentCapacity != m_structure->propertyStorageCapacity())
-    allocatePropertyStorage(currentCapacity,
+    allocatePropertyStorage(globalData, currentCapacity,
                             m_structure->propertyStorageCapacity());
   putDirectOffset(globalData, offset, value);
 }
@@ -999,7 +1002,7 @@ inline void JSObject::transitionTo(JSGlobalData& globalData,
                                    Structure* newStructure) {
   if (m_structure->propertyStorageCapacity() !=
       newStructure->propertyStorageCapacity())
-    allocatePropertyStorage(m_structure->propertyStorageCapacity(),
+    allocatePropertyStorage(globalData, m_structure->propertyStorageCapacity(),
                             newStructure->propertyStorageCapacity());
   setStructure(globalData, newStructure);
 }
@@ -1099,6 +1102,17 @@ ALWAYS_INLINE void JSObject::visitChildrenDirect(SlotVisitor& visitor) {
   JSCell::visitChildren(visitor);
 
   PropertyStorage storage = propertyStorage();
+  if (Heap::heap(this)->inPropertyStorageNursery(storage)) {
+    m_propertyStorage.set(
+        new WriteBarrierBase<Unknown>[structure()->propertyStorageCapacity()],
+        StorageBarrier::Unchecked);
+    if (structure()->propertyStorageCapacity() >
+        m_structure->propertyStorageSize())
+      ASSERT(!storage[m_structure->propertyStorageSize()]);
+    memcpy(
+        m_propertyStorage.get(), storage,
+        m_structure->propertyStorageSize() * sizeof(WriteBarrierBase<Unknown>));
+  }
   size_t storageSize = m_structure->propertyStorageSize();
   visitor.appendValues(storage, storageSize);
   if (m_inheritorID)
