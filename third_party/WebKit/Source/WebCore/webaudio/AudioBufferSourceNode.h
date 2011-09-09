@@ -59,7 +59,8 @@ class AudioBufferSourceNode : public AudioSourceNode {
 
   // setBuffer() is called on the main thread.  This is the buffer we use for
   // playback.
-  void setBuffer(AudioBuffer*);
+  // returns true on success.
+  bool setBuffer(AudioBuffer*);
   AudioBuffer* buffer() { return m_buffer.get(); }
 
   // numberOfChannels() returns the number of output channels.  This value
