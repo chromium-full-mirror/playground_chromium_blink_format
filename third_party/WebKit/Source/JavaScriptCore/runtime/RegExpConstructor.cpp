@@ -112,11 +112,14 @@ RegExpConstructor::RegExpConstructor(ExecState* exec,
                                      JSGlobalObject* globalObject,
                                      Structure* structure,
                                      RegExpPrototype* regExpPrototype)
-    : InternalFunction(&exec->globalData(),
-                       globalObject,
-                       structure,
-                       Identifier(exec, "RegExp")),
+    : InternalFunction(globalObject, structure),
       d(adoptPtr(new RegExpConstructorPrivate)) {
+  finishCreation(exec, regExpPrototype);
+}
+
+void RegExpConstructor::finishCreation(ExecState* exec,
+                                       RegExpPrototype* regExpPrototype) {
+  Base::finishCreation(exec->globalData(), Identifier(exec, "RegExp"));
   ASSERT(inherits(&s_info));
 
   // ECMA 15.10.5.1 RegExp.prototype
@@ -129,12 +132,9 @@ RegExpConstructor::RegExpConstructor(ExecState* exec,
                              jsNumber(2), ReadOnly | DontDelete | DontEnum);
 }
 
-RegExpMatchesArray::RegExpMatchesArray(ExecState* exec,
-                                       RegExpConstructorPrivate* data)
+RegExpMatchesArray::RegExpMatchesArray(ExecState* exec)
     : JSArray(exec->globalData(),
-              exec->lexicalGlobalObject()->regExpMatchesArrayStructure()) {
-  finishCreation(exec->globalData(), data);
-}
+              exec->lexicalGlobalObject()->regExpMatchesArrayStructure()) {}
 
 void RegExpMatchesArray::finishCreation(JSGlobalData& globalData,
                                         RegExpConstructorPrivate* data) {

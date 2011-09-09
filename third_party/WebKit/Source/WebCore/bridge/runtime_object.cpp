@@ -43,10 +43,7 @@ RuntimeObject::RuntimeObject(ExecState*,
                              Structure* structure,
                              PassRefPtr<Instance> instance)
     : JSNonFinalObject(globalObject->globalData(), structure),
-      m_instance(instance) {
-  ASSERT(structure->globalObject() == globalObject);
-  finishCreation(globalObject);
-}
+      m_instance(instance) {}
 
 void RuntimeObject::finishCreation(JSGlobalObject* globalObject) {
   Base::finishCreation(globalObject->globalData());

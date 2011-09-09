@@ -56,6 +56,7 @@ class ObjectConstructor : public InternalFunction {
   }
 
  protected:
+  void finishCreation(ExecState*, ObjectPrototype*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
 

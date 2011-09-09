@@ -42,10 +42,13 @@ static EncodedJSValue JSC_HOST_CALL functionProtoFuncCall(ExecState*);
 FunctionPrototype::FunctionPrototype(ExecState* exec,
                                      JSGlobalObject* globalObject,
                                      Structure* structure)
-    : InternalFunction(&exec->globalData(),
-                       globalObject,
-                       structure,
-                       exec->propertyNames().nullIdentifier) {
+    : InternalFunction(globalObject, structure) {
+  finishCreation(exec, exec->propertyNames().nullIdentifier);
+}
+
+void FunctionPrototype::finishCreation(ExecState* exec,
+                                       const Identifier& name) {
+  Base::finishCreation(exec->globalData(), name);
   putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,
                              jsNumber(0), DontDelete | ReadOnly | DontEnum);
 }

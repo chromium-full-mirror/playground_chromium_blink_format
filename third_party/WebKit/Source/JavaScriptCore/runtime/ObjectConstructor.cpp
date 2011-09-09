@@ -89,10 +89,13 @@ ObjectConstructor::ObjectConstructor(ExecState* exec,
                                      JSGlobalObject* globalObject,
                                      Structure* structure,
                                      ObjectPrototype* objectPrototype)
-    : InternalFunction(&exec->globalData(),
-                       globalObject,
-                       structure,
-                       Identifier(exec, "Object")) {
+    : InternalFunction(globalObject, structure) {
+  finishCreation(exec, objectPrototype);
+}
+
+void ObjectConstructor::finishCreation(ExecState* exec,
+                                       ObjectPrototype* objectPrototype) {
+  Base::finishCreation(exec->globalData(), Identifier(exec, "Object"));
   // ECMA 15.2.3.1
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, objectPrototype,

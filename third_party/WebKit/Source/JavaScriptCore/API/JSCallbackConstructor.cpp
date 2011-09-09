@@ -46,9 +46,7 @@ JSCallbackConstructor::JSCallbackConstructor(
     JSObjectCallAsConstructorCallback callback)
     : JSNonFinalObject(globalObject->globalData(), structure),
       m_class(jsClass),
-      m_callback(callback) {
-  finishCreation(globalObject, jsClass);
-}
+      m_callback(callback) {}
 
 void JSCallbackConstructor::finishCreation(JSGlobalObject* globalObject,
                                            JSClassRef jsClass) {

@@ -41,6 +41,9 @@ class ErrorConstructor : public InternalFunction {
         ErrorConstructor(exec, globalObject, structure, errPrototype);
   }
 
+ protected:
+  void finishCreation(ExecState*, ErrorPrototype*);
+
  private:
   ErrorConstructor(ExecState*, JSGlobalObject*, Structure*, ErrorPrototype*);
   virtual ConstructType getConstructData(ConstructData&);

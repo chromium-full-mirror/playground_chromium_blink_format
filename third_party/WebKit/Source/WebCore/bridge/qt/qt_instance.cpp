@@ -97,7 +97,9 @@ QtRuntimeObject::QtRuntimeObject(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  Structure* structure,
                                  PassRefPtr<Instance> instance)
-    : RuntimeObject(exec, globalObject, structure, instance) {}
+    : RuntimeObject(exec, globalObject, structure, instance) {
+  finishCreation(globalObject);
+}
 
 // QtInstance
 QtInstance::QtInstance(QObject* o,

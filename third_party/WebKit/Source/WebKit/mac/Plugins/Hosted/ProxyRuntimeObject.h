@@ -71,6 +71,7 @@ class ProxyRuntimeObject : public JSC::Bindings::RuntimeObject {
                      JSC::JSGlobalObject*,
                      JSC::Structure*,
                      PassRefPtr<ProxyInstance>);
+  void finishCreation(JSC::JSGlobalObject*);
 };
 }
 

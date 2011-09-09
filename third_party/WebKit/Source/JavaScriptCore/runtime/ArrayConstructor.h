@@ -51,6 +51,7 @@ class ArrayConstructor : public InternalFunction {
   }
 
  protected:
+  void finishCreation(ExecState*, ArrayPrototype*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
 

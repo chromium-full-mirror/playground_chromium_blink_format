@@ -180,11 +180,10 @@ class StrictModeTypeErrorFunction : public InternalFunction {
                               JSGlobalObject* globalObject,
                               Structure* structure,
                               const UString& message)
-      : InternalFunction(&exec->globalData(),
-                         globalObject,
-                         structure,
-                         exec->globalData().propertyNames->emptyIdentifier),
-        m_message(message) {}
+      : InternalFunction(globalObject, structure), m_message(message) {
+    finishCreation(exec->globalData(),
+                   exec->globalData().propertyNames->emptyIdentifier);
+  }
 
  public:
   typedef InternalFunction Base;

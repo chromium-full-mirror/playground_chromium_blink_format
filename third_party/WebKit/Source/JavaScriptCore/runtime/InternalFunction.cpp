@@ -40,13 +40,9 @@ const ClassInfo InternalFunction::s_info = {"Function",
 InternalFunction::InternalFunction(VPtrStealingHackType)
     : JSNonFinalObject(VPtrStealingHack) {}
 
-InternalFunction::InternalFunction(JSGlobalData* globalData,
-                                   JSGlobalObject*,
-                                   Structure* structure,
-                                   const Identifier& name)
-    : JSNonFinalObject(*globalData, structure) {
-  finishCreation(*globalData, name);
-}
+InternalFunction::InternalFunction(JSGlobalObject* globalObject,
+                                   Structure* structure)
+    : JSNonFinalObject(globalObject->globalData(), structure) {}
 
 void InternalFunction::finishCreation(JSGlobalData& globalData,
                                       const Identifier& name) {

@@ -69,9 +69,7 @@ RegExpObject::RegExpObject(JSGlobalObject* globalObject,
                            RegExp* regExp)
     : JSNonFinalObject(globalObject->globalData(), structure),
       d(adoptPtr(
-          new RegExpObjectData(globalObject->globalData(), this, regExp))) {
-  finishCreation(globalObject);
-}
+          new RegExpObjectData(globalObject->globalData(), this, regExp))) {}
 
 void RegExpObject::finishCreation(JSGlobalObject* globalObject) {
   Base::finishCreation(globalObject->globalData());

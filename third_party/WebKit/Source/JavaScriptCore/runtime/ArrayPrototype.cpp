@@ -117,9 +117,7 @@ const ClassInfo ArrayPrototype::s_info = {"Array", &JSArray::s_info, 0,
 // ECMA 15.4.4
 ArrayPrototype::ArrayPrototype(JSGlobalObject* globalObject,
                                Structure* structure)
-    : JSArray(globalObject->globalData(), structure) {
-  finishCreation(globalObject);
-}
+    : JSArray(globalObject->globalData(), structure) {}
 
 void ArrayPrototype::finishCreation(JSGlobalObject* globalObject) {
   Base::finishCreation(globalObject->globalData());
