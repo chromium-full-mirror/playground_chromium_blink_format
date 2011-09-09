@@ -30,6 +30,13 @@
 
 namespace WebCore {
 
+struct WebKitAnimationEventInit : public EventInit {
+  WebKitAnimationEventInit();
+
+  String animationName;
+  double elapsedTime;
+};
+
 class WebKitAnimationEvent : public Event {
  public:
   static PassRefPtr<WebKitAnimationEvent> create() {
@@ -39,6 +46,11 @@ class WebKitAnimationEvent : public Event {
                                                  const String& animationName,
                                                  double elapsedTime) {
     return adoptRef(new WebKitAnimationEvent(type, animationName, elapsedTime));
+  }
+  static PassRefPtr<WebKitAnimationEvent> create(
+      const AtomicString& type,
+      const WebKitAnimationEventInit& initializer) {
+    return adoptRef(new WebKitAnimationEvent(type, initializer));
   }
 
   virtual ~WebKitAnimationEvent();
@@ -59,6 +71,7 @@ class WebKitAnimationEvent : public Event {
   WebKitAnimationEvent(const AtomicString& type,
                        const String& animationName,
                        double elapsedTime);
+  WebKitAnimationEvent(const AtomicString&, const WebKitAnimationEventInit&);
 
   String m_animationName;
   double m_elapsedTime;
