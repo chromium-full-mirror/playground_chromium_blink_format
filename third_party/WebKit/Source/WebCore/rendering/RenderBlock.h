@@ -911,8 +911,6 @@ class RenderBlock : public RenderBox {
                           LayoutUnit xoffset,
                           LayoutUnit yoffset);
   LayoutUnit addOverhangingFloats(RenderBlock* child,
-                                  LayoutUnit xoffset,
-                                  LayoutUnit yoffset,
                                   bool makeChildPaintOtherFloats);
 
   LayoutUnit lowestFloatLogicalBottom() const {

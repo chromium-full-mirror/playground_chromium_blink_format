@@ -1494,8 +1494,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
           if (block->lowestFloatLogicalBottomIncludingPositionedFloats() +
                   block->logicalTop() >
               newHeight)
-            addOverhangingFloats(block, -block->logicalLeft(),
-                                 -block->logicalTop(), false);
+            addOverhangingFloats(block, false);
         }
       }
     }
@@ -2478,8 +2477,7 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
   if (childRenderBlock && childRenderBlock->containsFloats())
     maxFloatLogicalBottom =
         max(maxFloatLogicalBottom,
-            addOverhangingFloats(toRenderBlock(child), -child->logicalLeft(),
-                                 -child->logicalTop(), !childNeededLayout));
+            addOverhangingFloats(toRenderBlock(child), !childNeededLayout));
 
   LayoutSize childOffset(child->x() - oldRect.x(), child->y() - oldRect.y());
   if (childOffset.width() || childOffset.height()) {
@@ -4576,8 +4574,6 @@ void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
 }
 
 LayoutUnit RenderBlock::addOverhangingFloats(RenderBlock* child,
-                                             LayoutUnit logicalLeftOffset,
-                                             LayoutUnit logicalTopOffset,
                                              bool makeChildPaintOtherFloats) {
   // Prevent floats from being added to the canvas by the root element, e.g.,
   // <html>.
@@ -4586,6 +4582,7 @@ LayoutUnit RenderBlock::addOverhangingFloats(RenderBlock* child,
     return 0;
 
   LayoutUnit childLogicalTop = child->logicalTop();
+  LayoutUnit childLogicalLeft = child->logicalLeft();
   LayoutUnit lowestFloatLogicalBottom = 0;
 
   // Floats that will remain the child's responsibility to paint should factor
@@ -4606,9 +4603,9 @@ LayoutUnit RenderBlock::addOverhangingFloats(RenderBlock* child,
       // If the object is not in the list, we add it now.
       if (!containsFloat(r->m_renderer)) {
         LayoutUnit leftOffset =
-            isHorizontalWritingMode() ? logicalLeftOffset : logicalTopOffset;
+            isHorizontalWritingMode() ? -childLogicalLeft : -childLogicalTop;
         LayoutUnit topOffset =
-            isHorizontalWritingMode() ? logicalTopOffset : logicalLeftOffset;
+            isHorizontalWritingMode() ? -childLogicalTop : -childLogicalLeft;
         FloatingObject* floatingObj = new FloatingObject(
             r->type(), LayoutRect(r->x() - leftOffset, r->y() - topOffset,
                                   r->width(), r->height()));
