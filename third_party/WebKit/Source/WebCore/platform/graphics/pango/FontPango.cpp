@@ -374,7 +374,7 @@ float Font::floatWidthForComplexText(
     return floatWidthForSimpleText(run, 0, fallbackFonts, overflow);
 #endif
 
-  if (run.length() == 0)
+  if (!run.length())
     return 0.0f;
 
   PangoLayout* layout = getDefaultPangoLayout(run);
@@ -454,17 +454,17 @@ FloatRect Font::selectionRectForComplexText(const TextRun& run,
   }
 
   PangoLayoutLine* layoutLine = pango_layout_get_line_readonly(layout, 0);
-  int x_pos;
+  int xPos;
 
-  x_pos = 0;
+  xPos = 0;
   if (from < layoutLine->length)
-    pango_layout_line_index_to_x(layoutLine, from, FALSE, &x_pos);
-  float beforeWidth = PANGO_PIXELS_FLOOR(x_pos);
+    pango_layout_line_index_to_x(layoutLine, from, FALSE, &xPos);
+  float beforeWidth = PANGO_PIXELS_FLOOR(xPos);
 
-  x_pos = 0;
+  xPos = 0;
   if (run.ltr() || to < layoutLine->length)
-    pango_layout_line_index_to_x(layoutLine, to, FALSE, &x_pos);
-  float afterWidth = PANGO_PIXELS(x_pos);
+    pango_layout_line_index_to_x(layoutLine, to, FALSE, &xPos);
+  float afterWidth = PANGO_PIXELS(xPos);
 
   g_free(utf8);
   g_object_unref(layout);
