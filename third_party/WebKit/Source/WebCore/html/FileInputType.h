@@ -63,7 +63,7 @@ class FileInputType : public BaseButtonInputType,
                                                // storage or the value
                                                // attribute.
   virtual bool storesValueSeparateFromAttribute();
-  virtual void setValue(const String&, bool sendChangeEvent);
+  virtual void setValue(const String&, bool valueChanged, bool sendChangeEvent);
   virtual void receiveDroppedFiles(const Vector<String>&);
   virtual Icon* icon() const;
   virtual bool isFileUpload() const;

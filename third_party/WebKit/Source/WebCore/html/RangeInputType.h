@@ -68,7 +68,7 @@ class RangeInputType : public InputType {
   virtual String serialize(double) const;
   virtual void accessKeyAction(bool sendToAnyElement);
   virtual void minOrMaxAttributeChanged();
-  virtual void valueChanged();
+  virtual void setValue(const String&, bool valueChanged, bool sendChangeEvent);
   virtual String fallbackValue();
   virtual String sanitizeValue(const String& proposedValue);
   virtual bool shouldRespectListAttribute();
