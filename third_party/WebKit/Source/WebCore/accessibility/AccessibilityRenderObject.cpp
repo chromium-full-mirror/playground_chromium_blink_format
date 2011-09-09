@@ -428,7 +428,7 @@ RenderObject* AccessibilityRenderObject::renderParentObject() const {
     // Get the node's renderer and follow that continuation chain until the
     // first child is found
     RenderObject* nodeRenderFirstChild = firstChild->node()->renderer();
-    if (nodeRenderFirstChild != firstChild) {
+    while (nodeRenderFirstChild != firstChild) {
       for (RenderObject* contsTest = nodeRenderFirstChild; contsTest;
            contsTest = nextContinuation(contsTest)) {
         if (contsTest == firstChild) {
@@ -436,6 +436,10 @@ RenderObject* AccessibilityRenderObject::renderParentObject() const {
           break;
         }
       }
+      if (firstChild == parent->firstChild())
+        break;
+      firstChild = parent->firstChild();
+      nodeRenderFirstChild = firstChild->node()->renderer();
     }
   }
 
