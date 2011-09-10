@@ -215,11 +215,11 @@ void SVGUseElement::svgAttributeChanged(const QualifiedName& attrName) {
                clients->begin();
            it != end; ++it) {
         ASSERT((*it)->hasPendingResources());
-        (*it)->setHasPendingResources(false);
+        (*it)->clearHasPendingResourcesIfPossible();
       }
 
       m_resourceId = String();
-      setHasPendingResources(false);
+      clearHasPendingResourcesIfPossible();
     }
 
     m_targetElementInstance = 0;

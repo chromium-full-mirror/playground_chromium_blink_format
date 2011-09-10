@@ -402,7 +402,7 @@ void SVGStyledElement::buildPendingResourcesIfNeeded() {
        it != end; ++it) {
     ASSERT((*it)->hasPendingResources());
     (*it)->buildPendingResource();
-    (*it)->setHasPendingResources(false);
+    (*it)->clearHasPendingResourcesIfPossible();
   }
 }
 
@@ -473,8 +473,13 @@ bool SVGStyledElement::hasPendingResources() const {
   return hasRareSVGData() && rareSVGData()->hasPendingResources();
 }
 
-void SVGStyledElement::setHasPendingResources(bool value) {
-  ensureRareSVGData()->setHasPendingResources(value);
+void SVGStyledElement::setHasPendingResources() {
+  ensureRareSVGData()->setHasPendingResources(true);
+}
+
+void SVGStyledElement::clearHasPendingResourcesIfPossible() {
+  if (!document()->accessSVGExtensions()->isElementInPendingResources(this))
+    ensureRareSVGData()->setHasPendingResources(false);
 }
 
 AffineTransform SVGStyledElement::localCoordinateSpaceTransform(

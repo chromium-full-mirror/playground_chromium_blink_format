@@ -54,7 +54,8 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
   void setInstanceUpdatesBlocked(bool);
 
   bool hasPendingResources() const;
-  void setHasPendingResources(bool);
+  void setHasPendingResources();
+  void clearHasPendingResourcesIfPossible();
 
   virtual void animatedPropertyTypeForAttribute(const QualifiedName&,
                                                 Vector<AnimatedPropertyType>&);
