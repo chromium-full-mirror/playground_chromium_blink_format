@@ -731,9 +731,10 @@ void DeleteSelectionCommand::mergeParagraphs() {
   // move, so just remove it.
   Element* endBlock =
       static_cast<Element*>(enclosingBlock(m_downstreamEnd.deprecatedNode()));
-  if (!startOfParagraphToMove.deepEquivalent().deprecatedNode() ||
+  if (!endBlock ||
       !endBlock->contains(
-          startOfParagraphToMove.deepEquivalent().deprecatedNode())) {
+          startOfParagraphToMove.deepEquivalent().deprecatedNode()) ||
+      !startOfParagraphToMove.deepEquivalent().deprecatedNode()) {
     removeNode(enclosingBlock(m_downstreamEnd.deprecatedNode()));
     return;
   }
