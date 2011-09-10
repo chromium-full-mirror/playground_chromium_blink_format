@@ -385,6 +385,7 @@ class InlineFlowBox : public InlineBox {
 
  private:
   void addBoxShadowVisualOverflow(LayoutRect& logicalVisualOverflow);
+  void addBorderOutsetVisualOverflow(LayoutRect& logicalVisualOverflow);
   void addTextBoxVisualOverflow(InlineTextBox*,
                                 GlyphOverflowAndFallbackFontsMap&,
                                 LayoutRect& logicalVisualOverflow);

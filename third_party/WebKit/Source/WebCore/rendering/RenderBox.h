@@ -213,7 +213,7 @@ class RenderBox : public RenderBoxModelObject {
   void addLayoutOverflow(const LayoutRect&);
   void addVisualOverflow(const LayoutRect&);
 
-  void addShadowOverflow();
+  void addBoxShadowAndBorderOverflow();
   void addOverflowFromChild(RenderBox* child) {
     addOverflowFromChild(child, child->locationOffset());
   }

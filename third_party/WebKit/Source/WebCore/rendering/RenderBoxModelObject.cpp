@@ -1122,18 +1122,33 @@ bool RenderBoxModelObject::paintNinePieceImage(
   ENinePieceImageRule hRule = ninePieceImage.horizontalRule();
   ENinePieceImageRule vRule = ninePieceImage.verticalRule();
 
-  LayoutUnit topWidth =
-      computeBorderImageSide(ninePieceImage.borderSlices().top(),
-                             style->borderTopWidth(), topSlice, rect.height());
+  LayoutUnit topOutset;
+  LayoutUnit rightOutset;
+  LayoutUnit bottomOutset;
+  LayoutUnit leftOutset;
+  style->getImageOutsets(ninePieceImage, topOutset, rightOutset, bottomOutset,
+                         leftOutset);
+
+  LayoutUnit topWithOutset = rect.y() - topOutset;
+  LayoutUnit bottomWithOutset = rect.maxY() + bottomOutset;
+  LayoutUnit leftWithOutset = rect.x() - leftOutset;
+  LayoutUnit rightWithOutset = rect.maxX() + rightOutset;
+  LayoutRect borderImageRect = LayoutRect(leftWithOutset, topWithOutset,
+                                          rightWithOutset - leftWithOutset,
+                                          bottomWithOutset - topWithOutset);
+
+  LayoutUnit topWidth = computeBorderImageSide(
+      ninePieceImage.borderSlices().top(), style->borderTopWidth(), topSlice,
+      borderImageRect.height());
   LayoutUnit rightWidth = computeBorderImageSide(
       ninePieceImage.borderSlices().right(), style->borderRightWidth(),
-      rightSlice, rect.width());
+      rightSlice, borderImageRect.width());
   LayoutUnit bottomWidth = computeBorderImageSide(
       ninePieceImage.borderSlices().bottom(), style->borderBottomWidth(),
-      bottomSlice, rect.height());
-  LayoutUnit leftWidth =
-      computeBorderImageSide(ninePieceImage.borderSlices().left(),
-                             style->borderLeftWidth(), leftSlice, rect.width());
+      bottomSlice, borderImageRect.height());
+  LayoutUnit leftWidth = computeBorderImageSide(
+      ninePieceImage.borderSlices().left(), style->borderLeftWidth(), leftSlice,
+      borderImageRect.width());
 
   // Reduce the widths if they're too large.
   // The spec says: Given Lwidth as the width of the border image area, Lheight
@@ -1143,8 +1158,9 @@ bool RenderBoxModelObject::paintNinePieceImage(
   // multiplying them by f.
   int borderSideWidth = max(1, leftWidth + rightWidth);
   int borderSideHeight = max(1, topWidth + bottomWidth);
-  float borderSideScaleFactor = min((float)rect.width() / borderSideWidth,
-                                    (float)rect.height() / borderSideHeight);
+  float borderSideScaleFactor =
+      min((float)borderImageRect.width() / borderSideWidth,
+          (float)borderImageRect.height() / borderSideHeight);
   if (borderSideScaleFactor < 1) {
     topWidth *= borderSideScaleFactor;
     rightWidth *= borderSideScaleFactor;
@@ -1158,9 +1174,9 @@ bool RenderBoxModelObject::paintNinePieceImage(
   bool drawBottom = bottomSlice > 0 && bottomWidth > 0;
   bool drawMiddle = ninePieceImage.fill() &&
                     (imageWidth - leftSlice - rightSlice) > 0 &&
-                    (rect.width() - leftWidth - rightWidth) > 0 &&
+                    (borderImageRect.width() - leftWidth - rightWidth) > 0 &&
                     (imageHeight - topSlice - bottomSlice) > 0 &&
-                    (rect.height() - topWidth - bottomWidth) > 0;
+                    (borderImageRect.height() - topWidth - bottomWidth) > 0;
 
   RefPtr<Image> image = styleImage->image(this, imageSize);
   ColorSpace colorSpace = style->colorSpace();
@@ -1172,10 +1188,10 @@ bool RenderBoxModelObject::paintNinePieceImage(
     // The rect to use from within the image is obtained from our slice, and is
     // (0, 0, leftSlice, topSlice)
     if (drawTop)
-      graphicsContext->drawImage(
-          image.get(), colorSpace,
-          LayoutRect(rect.location(), LayoutSize(leftWidth, topWidth)),
-          LayoutRect(0, 0, leftSlice, topSlice), op);
+      graphicsContext->drawImage(image.get(), colorSpace,
+                                 LayoutRect(borderImageRect.location(),
+                                            LayoutSize(leftWidth, topWidth)),
+                                 LayoutRect(0, 0, leftSlice, topSlice), op);
 
     // The bottom left corner rect is (tx, ty + h - bottomWidth, leftWidth,
     // bottomWidth)
@@ -1184,7 +1200,7 @@ bool RenderBoxModelObject::paintNinePieceImage(
     if (drawBottom)
       graphicsContext->drawImage(
           image.get(), colorSpace,
-          LayoutRect(rect.x(), rect.y() + rect.height() - bottomWidth,
+          LayoutRect(borderImageRect.x(), borderImageRect.maxY() - bottomWidth,
                      leftWidth, bottomWidth),
           LayoutRect(0, imageHeight - bottomSlice, leftSlice, bottomSlice), op);
 
@@ -1192,8 +1208,9 @@ bool RenderBoxModelObject::paintNinePieceImage(
     // Have to scale and tile into the border rect.
     graphicsContext->drawTiledImage(
         image.get(), colorSpace,
-        LayoutRect(rect.x(), rect.y() + topWidth, leftWidth,
-                   rect.height() - topWidth - bottomWidth),
+        LayoutRect(borderImageRect.x(), borderImageRect.y() + topWidth,
+                   leftWidth,
+                   borderImageRect.height() - topWidth - bottomWidth),
         LayoutRect(0, topSlice, leftSlice,
                    imageHeight - topSlice - bottomSlice),
         Image::StretchTile, (Image::TileRule)vRule, op);
@@ -1208,8 +1225,8 @@ bool RenderBoxModelObject::paintNinePieceImage(
     if (drawTop)
       graphicsContext->drawImage(
           image.get(), colorSpace,
-          LayoutRect(rect.x() + rect.width() - rightWidth, rect.y(), rightWidth,
-                     topWidth),
+          LayoutRect(borderImageRect.maxX() - rightWidth, borderImageRect.y(),
+                     rightWidth, topWidth),
           LayoutRect(imageWidth - rightSlice, 0, rightSlice, topSlice), op);
 
     // The bottom right corner rect is (tx + w - rightWidth, ty + h -
@@ -1219,8 +1236,8 @@ bool RenderBoxModelObject::paintNinePieceImage(
     if (drawBottom)
       graphicsContext->drawImage(
           image.get(), colorSpace,
-          LayoutRect(rect.x() + rect.width() - rightWidth,
-                     rect.y() + rect.height() - bottomWidth, rightWidth,
+          LayoutRect(borderImageRect.maxX() - rightWidth,
+                     borderImageRect.maxY() - bottomWidth, rightWidth,
                      bottomWidth),
           LayoutRect(imageWidth - rightSlice, imageHeight - bottomSlice,
                      rightSlice, bottomSlice),
@@ -1229,8 +1246,9 @@ bool RenderBoxModelObject::paintNinePieceImage(
     // Paint the right edge.
     graphicsContext->drawTiledImage(
         image.get(), colorSpace,
-        LayoutRect(rect.x() + rect.width() - rightWidth, rect.y() + topWidth,
-                   rightWidth, rect.height() - topWidth - bottomWidth),
+        LayoutRect(borderImageRect.maxX() - rightWidth,
+                   borderImageRect.y() + topWidth, rightWidth,
+                   borderImageRect.height() - topWidth - bottomWidth),
         LayoutRect(imageWidth - rightSlice, topSlice, rightSlice,
                    imageHeight - topSlice - bottomSlice),
         Image::StretchTile, (Image::TileRule)vRule, op);
@@ -1240,8 +1258,8 @@ bool RenderBoxModelObject::paintNinePieceImage(
   if (drawTop)
     graphicsContext->drawTiledImage(
         image.get(), colorSpace,
-        LayoutRect(rect.x() + leftWidth, rect.y(),
-                   rect.width() - leftWidth - rightWidth, topWidth),
+        LayoutRect(borderImageRect.x() + leftWidth, borderImageRect.y(),
+                   borderImageRect.width() - leftWidth - rightWidth, topWidth),
         LayoutRect(leftSlice, 0, imageWidth - rightSlice - leftSlice, topSlice),
         (Image::TileRule)hRule, Image::StretchTile, op);
 
@@ -1249,8 +1267,10 @@ bool RenderBoxModelObject::paintNinePieceImage(
   if (drawBottom)
     graphicsContext->drawTiledImage(
         image.get(), colorSpace,
-        LayoutRect(rect.x() + leftWidth, rect.y() + rect.height() - bottomWidth,
-                   rect.width() - leftWidth - rightWidth, bottomWidth),
+        LayoutRect(borderImageRect.x() + leftWidth,
+                   borderImageRect.maxY() - bottomWidth,
+                   borderImageRect.width() - leftWidth - rightWidth,
+                   bottomWidth),
         LayoutRect(leftSlice, imageHeight - bottomSlice,
                    imageWidth - rightSlice - leftSlice, bottomSlice),
         (Image::TileRule)hRule, Image::StretchTile, op);
@@ -1259,9 +1279,10 @@ bool RenderBoxModelObject::paintNinePieceImage(
   if (drawMiddle)
     graphicsContext->drawTiledImage(
         image.get(), colorSpace,
-        LayoutRect(rect.x() + leftWidth, rect.y() + topWidth,
-                   rect.width() - leftWidth - rightWidth,
-                   rect.height() - topWidth - bottomWidth),
+        LayoutRect(borderImageRect.x() + leftWidth,
+                   borderImageRect.y() + topWidth,
+                   borderImageRect.width() - leftWidth - rightWidth,
+                   borderImageRect.height() - topWidth - bottomWidth),
         LayoutRect(leftSlice, topSlice, imageWidth - rightSlice - leftSlice,
                    imageHeight - topSlice - bottomSlice),
         (Image::TileRule)hRule, (Image::TileRule)vRule, op);

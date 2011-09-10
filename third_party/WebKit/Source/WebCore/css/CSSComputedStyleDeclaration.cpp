@@ -70,21 +70,21 @@ static const int computedProperties[] = {
     CSSPropertyBorderBottomColor, CSSPropertyBorderBottomLeftRadius,
     CSSPropertyBorderBottomRightRadius, CSSPropertyBorderBottomStyle,
     CSSPropertyBorderBottomWidth, CSSPropertyBorderCollapse,
-    CSSPropertyBorderImageRepeat, CSSPropertyBorderImageSlice,
-    CSSPropertyBorderImageSource, CSSPropertyBorderImageWidth,
-    CSSPropertyBorderLeftColor, CSSPropertyBorderLeftStyle,
-    CSSPropertyBorderLeftWidth, CSSPropertyBorderRightColor,
-    CSSPropertyBorderRightStyle, CSSPropertyBorderRightWidth,
-    CSSPropertyBorderTopColor, CSSPropertyBorderTopLeftRadius,
-    CSSPropertyBorderTopRightRadius, CSSPropertyBorderTopStyle,
-    CSSPropertyBorderTopWidth, CSSPropertyBottom, CSSPropertyBoxShadow,
-    CSSPropertyBoxSizing, CSSPropertyCaptionSide, CSSPropertyClear,
-    CSSPropertyClip, CSSPropertyColor, CSSPropertyCursor, CSSPropertyDirection,
-    CSSPropertyDisplay, CSSPropertyEmptyCells, CSSPropertyFloat,
-    CSSPropertyFontFamily, CSSPropertyFontSize, CSSPropertyFontStyle,
-    CSSPropertyFontVariant, CSSPropertyFontWeight, CSSPropertyHeight,
-    CSSPropertyImageRendering, CSSPropertyLeft, CSSPropertyLetterSpacing,
-    CSSPropertyLineHeight, CSSPropertyListStyleImage,
+    CSSPropertyBorderImageOutset, CSSPropertyBorderImageRepeat,
+    CSSPropertyBorderImageSlice, CSSPropertyBorderImageSource,
+    CSSPropertyBorderImageWidth, CSSPropertyBorderLeftColor,
+    CSSPropertyBorderLeftStyle, CSSPropertyBorderLeftWidth,
+    CSSPropertyBorderRightColor, CSSPropertyBorderRightStyle,
+    CSSPropertyBorderRightWidth, CSSPropertyBorderTopColor,
+    CSSPropertyBorderTopLeftRadius, CSSPropertyBorderTopRightRadius,
+    CSSPropertyBorderTopStyle, CSSPropertyBorderTopWidth, CSSPropertyBottom,
+    CSSPropertyBoxShadow, CSSPropertyBoxSizing, CSSPropertyCaptionSide,
+    CSSPropertyClear, CSSPropertyClip, CSSPropertyColor, CSSPropertyCursor,
+    CSSPropertyDirection, CSSPropertyDisplay, CSSPropertyEmptyCells,
+    CSSPropertyFloat, CSSPropertyFontFamily, CSSPropertyFontSize,
+    CSSPropertyFontStyle, CSSPropertyFontVariant, CSSPropertyFontWeight,
+    CSSPropertyHeight, CSSPropertyImageRendering, CSSPropertyLeft,
+    CSSPropertyLetterSpacing, CSSPropertyLineHeight, CSSPropertyListStyleImage,
     CSSPropertyListStylePosition, CSSPropertyListStyleType,
     CSSPropertyMarginBottom, CSSPropertyMarginLeft, CSSPropertyMarginRight,
     CSSPropertyMarginTop, CSSPropertyMaxHeight, CSSPropertyMaxWidth,
@@ -140,15 +140,16 @@ static const int computedProperties[] = {
     CSSPropertyWebkitMarginAfterCollapse, CSSPropertyWebkitMarqueeDirection,
     CSSPropertyWebkitMarqueeIncrement, CSSPropertyWebkitMarqueeRepetition,
     CSSPropertyWebkitMarqueeStyle, CSSPropertyWebkitMaskAttachment,
-    CSSPropertyWebkitMaskBoxImage, CSSPropertyWebkitMaskBoxImageRepeat,
-    CSSPropertyWebkitMaskBoxImageSlice, CSSPropertyWebkitMaskBoxImageSource,
-    CSSPropertyWebkitMaskBoxImageWidth, CSSPropertyWebkitMaskClip,
-    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
-    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
-    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
-    CSSPropertyWebkitNbspMode, CSSPropertyWebkitPerspective,
-    CSSPropertyWebkitPerspectiveOrigin, CSSPropertyWebkitRtlOrdering,
-    CSSPropertyWebkitTextCombine, CSSPropertyWebkitTextDecorationsInEffect,
+    CSSPropertyWebkitMaskBoxImage, CSSPropertyWebkitMaskBoxImageOutset,
+    CSSPropertyWebkitMaskBoxImageRepeat, CSSPropertyWebkitMaskBoxImageSlice,
+    CSSPropertyWebkitMaskBoxImageSource, CSSPropertyWebkitMaskBoxImageWidth,
+    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
+    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
+    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
+    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
+    CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
+    CSSPropertyWebkitRtlOrdering, CSSPropertyWebkitTextCombine,
+    CSSPropertyWebkitTextDecorationsInEffect,
     CSSPropertyWebkitTextEmphasisColor, CSSPropertyWebkitTextEmphasisPosition,
     CSSPropertyWebkitTextEmphasisStyle, CSSPropertyWebkitTextFillColor,
     CSSPropertyWebkitTextOrientation, CSSPropertyWebkitTextSecurity,
@@ -267,8 +268,8 @@ static PassRefPtr<CSSBorderImageSliceValue> valueForNinePieceImageSlice(
       primitiveValueCache->createValue(quad.release()), image.fill());
 }
 
-static PassRefPtr<CSSPrimitiveValue> valueForNinePieceImageWidth(
-    const NinePieceImage& image,
+static PassRefPtr<CSSPrimitiveValue> valueForNinePieceImageQuad(
+    const LengthBox& box,
     CSSPrimitiveValueCache* primitiveValueCache) {
   // Create the slices.
   RefPtr<CSSPrimitiveValue> top;
@@ -276,47 +277,42 @@ static PassRefPtr<CSSPrimitiveValue> valueForNinePieceImageWidth(
   RefPtr<CSSPrimitiveValue> bottom;
   RefPtr<CSSPrimitiveValue> left;
 
-  if (image.borderSlices().top().isRelative())
-    top = primitiveValueCache->createValue(image.borderSlices().top().value(),
+  if (box.top().isRelative())
+    top = primitiveValueCache->createValue(box.top().value(),
                                            CSSPrimitiveValue::CSS_NUMBER);
   else
-    top = primitiveValueCache->createValue(image.borderSlices().top());
+    top = primitiveValueCache->createValue(box.top());
 
-  if (image.borderSlices().right() == image.borderSlices().top() &&
-      image.borderSlices().bottom() == image.borderSlices().top() &&
-      image.borderSlices().left() == image.borderSlices().top()) {
+  if (box.right() == box.top() && box.bottom() == box.top() &&
+      box.left() == box.top()) {
     right = top;
     bottom = top;
     left = top;
   } else {
-    if (image.borderSlices().right().isRelative())
-      right = primitiveValueCache->createValue(
-          image.borderSlices().right().value(), CSSPrimitiveValue::CSS_NUMBER);
+    if (box.right().isRelative())
+      right = primitiveValueCache->createValue(box.right().value(),
+                                               CSSPrimitiveValue::CSS_NUMBER);
     else
-      right = primitiveValueCache->createValue(image.borderSlices().right());
+      right = primitiveValueCache->createValue(box.right());
 
-    if (image.borderSlices().bottom() == image.borderSlices().top() &&
-        image.borderSlices().right() == image.borderSlices().left()) {
+    if (box.bottom() == box.top() && box.right() == box.left()) {
       bottom = top;
       right = left;
     } else {
-      if (image.borderSlices().bottom().isRelative())
+      if (box.bottom().isRelative())
         bottom = primitiveValueCache->createValue(
-            image.borderSlices().bottom().value(),
-            CSSPrimitiveValue::CSS_NUMBER);
+            box.bottom().value(), CSSPrimitiveValue::CSS_NUMBER);
       else
-        bottom =
-            primitiveValueCache->createValue(image.borderSlices().bottom());
+        bottom = primitiveValueCache->createValue(box.bottom());
 
-      if (image.borderSlices().left() == image.borderSlices().right())
+      if (box.left() == box.right())
         left = right;
       else {
-        if (image.borderSlices().left().isRelative())
+        if (box.left().isRelative())
           left = primitiveValueCache->createValue(
-              image.borderSlices().left().value(),
-              CSSPrimitiveValue::CSS_NUMBER);
+              box.left().value(), CSSPrimitiveValue::CSS_NUMBER);
         else
-          left = primitiveValueCache->createValue(image.borderSlices().left());
+          left = primitiveValueCache->createValue(box.left());
       }
     }
   }
@@ -364,15 +360,19 @@ static PassRefPtr<CSSValue> valueForNinePieceImage(
 
   // Create the border area slices.
   RefPtr<CSSValue> borderSlices =
-      valueForNinePieceImageWidth(image, primitiveValueCache);
+      valueForNinePieceImageQuad(image.borderSlices(), primitiveValueCache);
+
+  // Create the border outset.
+  RefPtr<CSSValue> outset =
+      valueForNinePieceImageQuad(image.outset(), primitiveValueCache);
 
   // Create the repeat rules.
   RefPtr<CSSValue> repeat =
       valueForNinePieceImageRepeat(image, primitiveValueCache);
 
-  return CSSBorderImageValue::create(imageValue.release(),
-                                     imageSlices.release(),
-                                     borderSlices.release(), repeat);
+  return CSSBorderImageValue::create(
+      imageValue.release(), imageSlices.release(), borderSlices.release(),
+      outset.release(), repeat);
 }
 
 inline static PassRefPtr<CSSPrimitiveValue> zoomAdjustedPixelValue(
@@ -1900,6 +1900,9 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
               : CSSValueVisible);
     case CSSPropertyWebkitBorderImage:
       return valueForNinePieceImage(style->borderImage(), primitiveValueCache);
+    case CSSPropertyBorderImageOutset:
+      return valueForNinePieceImageQuad(style->borderImage().outset(),
+                                        primitiveValueCache);
     case CSSPropertyBorderImageRepeat:
       return valueForNinePieceImageRepeat(style->borderImage(),
                                           primitiveValueCache);
@@ -1907,10 +1910,13 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return valueForNinePieceImageSlice(style->borderImage(),
                                          primitiveValueCache);
     case CSSPropertyBorderImageWidth:
-      return valueForNinePieceImageWidth(style->borderImage(),
-                                         primitiveValueCache);
+      return valueForNinePieceImageQuad(style->borderImage().borderSlices(),
+                                        primitiveValueCache);
     case CSSPropertyWebkitMaskBoxImage:
       return valueForNinePieceImage(style->maskBoxImage(), primitiveValueCache);
+    case CSSPropertyWebkitMaskBoxImageOutset:
+      return valueForNinePieceImageQuad(style->maskBoxImage().outset(),
+                                        primitiveValueCache);
     case CSSPropertyWebkitMaskBoxImageRepeat:
       return valueForNinePieceImageRepeat(style->maskBoxImage(),
                                           primitiveValueCache);
@@ -1918,8 +1924,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return valueForNinePieceImageSlice(style->maskBoxImage(),
                                          primitiveValueCache);
     case CSSPropertyWebkitMaskBoxImageWidth:
-      return valueForNinePieceImageWidth(style->maskBoxImage(),
-                                         primitiveValueCache);
+      return valueForNinePieceImageQuad(style->maskBoxImage().borderSlices(),
+                                        primitiveValueCache);
     case CSSPropertyWebkitMaskBoxImageSource:
       if (style->maskBoxImageSource())
         return style->maskBoxImageSource()->cssValue();
