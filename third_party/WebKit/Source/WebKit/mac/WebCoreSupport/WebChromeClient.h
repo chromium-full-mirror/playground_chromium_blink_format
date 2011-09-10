@@ -147,10 +147,6 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual void setCursor(const WebCore::Cursor&);
   virtual void setCursorHiddenUntilMouseMoves(bool);
 
-#if ENABLE(REQUEST_ANIMATION_FRAME)
-  virtual void scheduleAnimation();
-#endif
-
   virtual WebCore::FloatRect customHighlightRect(
       WebCore::Node*,
       const WTF::AtomicString& type,

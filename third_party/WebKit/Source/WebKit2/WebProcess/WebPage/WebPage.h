@@ -431,10 +431,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                          bool& result);
   bool performNonEditingBehaviorForSelector(const String&);
 
-#if ENABLE(REQUEST_ANIMATION_FRAME)
-  void scheduleAnimation();
-  void unscheduleAnimation();
-#endif
 #elif PLATFORM(WIN)
   void confirmComposition(const String& compositionString);
   void setComposition(
@@ -767,13 +763,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   RetainPtr<AccessibilityWebPageObject> m_mockAccessibilityElement;
 
   WebCore::KeyboardEvent* m_keyboardEventBeingInterpreted;
-
-#if ENABLE(REQUEST_ANIMATION_FRAME)
-  static void requestAnimationFrameRunLoopObserverCallback(CFRunLoopObserverRef,
-                                                           CFRunLoopActivity,
-                                                           void*);
-  RetainPtr<CFRunLoopObserverRef> m_requestAnimationFrameRunLoopObserver;
-#endif
 
 #elif PLATFORM(WIN)
   // Our view's window (in the UI process).
