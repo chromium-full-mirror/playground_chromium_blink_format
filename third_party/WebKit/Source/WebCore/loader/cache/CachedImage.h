@@ -48,6 +48,8 @@ class CachedImage : public CachedResource, public ImageObserver {
       const;  // Returns the nullImage() if the image is not available yet.
   bool hasImage() const { return m_image.get(); }
 
+  Image* brokenImage(float deviceScaleFactor) const;
+
   bool canRender(float multiplier) const {
     return !errorOccurred() && !imageSize(multiplier).isEmpty();
   }

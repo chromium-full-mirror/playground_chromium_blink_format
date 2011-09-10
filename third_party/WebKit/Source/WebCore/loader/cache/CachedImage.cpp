@@ -107,17 +107,30 @@ void CachedImage::allClientsRemoved() {
     m_decodedDataDeletionTimer.startOneShot(interval);
 }
 
-static Image* brokenImage() {
-  DEFINE_STATIC_LOCAL(RefPtr<Image>, brokenImage,
-                      (Image::loadPlatformResource("missingImage")));
-  return brokenImage.get();
+Image* CachedImage::brokenImage(float deviceScaleFactor) const {
+  if (deviceScaleFactor >= 2) {
+    DEFINE_STATIC_LOCAL(
+        Image*, brokenImageHiRes,
+        (Image::loadPlatformResource("missingImage@2x").leakRef()));
+    return brokenImageHiRes;
+  }
+
+  DEFINE_STATIC_LOCAL(Image*, brokenImageLoRes,
+                      (Image::loadPlatformResource("missingImage").leakRef()));
+  return brokenImageLoRes;
 }
 
 Image* CachedImage::image() const {
   ASSERT(!isPurgeable());
 
-  if (errorOccurred() && m_shouldPaintBrokenImage)
-    return brokenImage();
+  if (errorOccurred() && m_shouldPaintBrokenImage) {
+    // Returning the 1x broken image is non-ideal, but we cannot reliably access
+    // the appropriate
+    // deviceScaleFactor from here. It is critical that callers use
+    // CachedImage::brokenImage()
+    // when they need the real, deviceScaleFactor-appropriate broken image icon.
+    return brokenImage(1);
+  }
 
   if (m_image)
     return m_image.get();
