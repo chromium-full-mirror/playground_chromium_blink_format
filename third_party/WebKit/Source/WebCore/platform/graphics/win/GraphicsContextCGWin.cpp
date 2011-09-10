@@ -70,7 +70,7 @@ static CGContextRef CGContextWithHDC(HDC hdc, bool hasAlpha) {
 }
 
 GraphicsContext::GraphicsContext(HDC hdc, bool hasAlpha)
-    : m_updatingControlTints(false) {
+    : m_updatingControlTints(false), m_transparencyCount(0) {
   platformInit(hdc, hasAlpha);
 }
 
@@ -94,7 +94,7 @@ void GraphicsContext::releaseWindowsContext(HDC hdc,
                                             bool supportAlphaBlend,
                                             bool mayCreateBitmap) {
   bool createdBitmap =
-      mayCreateBitmap && (!m_data->m_hdc || inTransparencyLayer());
+      mayCreateBitmap && (!m_data->m_hdc || isInTransparencyLayer());
   if (!createdBitmap) {
     m_data->restore();
     return;

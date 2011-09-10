@@ -153,7 +153,7 @@ static void drawGDIGlyphs(GraphicsContext* graphicsContext,
       return;
 
     drawIntoBitmap =
-        fillColor.alpha() != 255 || graphicsContext->inTransparencyLayer();
+        fillColor.alpha() != 255 || graphicsContext->isInTransparencyLayer();
     if (!drawIntoBitmap) {
       FloatSize offset;
       float blur;
