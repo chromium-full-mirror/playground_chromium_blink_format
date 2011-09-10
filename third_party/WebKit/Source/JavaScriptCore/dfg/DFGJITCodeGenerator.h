@@ -187,6 +187,8 @@ class JITCodeGenerator {
         m_generationInfo(m_jit.codeBlock()->m_numCalleeRegisters),
         m_blockHeads(jit.graph().m_blocks.size()) {}
 
+  void clearGenerationInfo();
+
   // These methods are used when generating 'unexpected'
   // calls out from JIT code to C++ helper routines -
   // they spill all live values to the appropriate
