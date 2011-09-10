@@ -60,21 +60,14 @@ HRTFDatabaseLoader::createAndLoadAsynchronouslyIfNecessary(double sampleRate) {
 }
 
 HRTFDatabaseLoader::HRTFDatabaseLoader(double sampleRate)
-    : m_databaseLoaderThread(0),
-      m_startedLoadingDatabase(false),
-      m_databaseSampleRate(sampleRate) {
+    : m_databaseLoaderThread(0), m_databaseSampleRate(sampleRate) {
   ASSERT(isMainThread());
 }
 
 HRTFDatabaseLoader::~HRTFDatabaseLoader() {
   ASSERT(isMainThread());
 
-  if (m_startedLoadingDatabase)
-    waitForThreadCompletion(m_databaseLoaderThread, 0);
-
-  m_startedLoadingDatabase = false;
-  m_databaseLoaderThread = 0;
-
+  waitForLoaderThreadCompletion();
   m_hrtfDatabase.clear();
 
   // Clear out singleton.
@@ -103,9 +96,10 @@ void HRTFDatabaseLoader::load() {
 void HRTFDatabaseLoader::loadAsynchronously() {
   ASSERT(isMainThread());
 
-  if (!m_hrtfDatabase.get() && !m_startedLoadingDatabase) {
+  MutexLocker locker(m_threadLock);
+
+  if (!m_hrtfDatabase.get() && !m_databaseLoaderThread) {
     // Start the asynchronous database loading process.
-    m_startedLoadingDatabase = true;
     m_databaseLoaderThread =
         createThread(databaseLoaderEntry, this, "HRTF database loader");
   }
@@ -116,9 +110,12 @@ bool HRTFDatabaseLoader::isLoaded() const {
 }
 
 void HRTFDatabaseLoader::waitForLoaderThreadCompletion() {
-  ASSERT(!isMainThread());
-  ASSERT(m_databaseLoaderThread);
-  waitForThreadCompletion(m_databaseLoaderThread, 0);
+  MutexLocker locker(m_threadLock);
+
+  // waitForThreadCompletion() should not be called twice for the same thread.
+  if (m_databaseLoaderThread)
+    waitForThreadCompletion(m_databaseLoaderThread, 0);
+  m_databaseLoaderThread = 0;
 }
 
 HRTFDatabase* HRTFDatabaseLoader::defaultHRTFDatabase() {
