@@ -74,8 +74,6 @@ class GetterSetter : public JSCell {
   static const ClassInfo s_info;
 
  private:
-  virtual bool isGetterSetter() const;
-
   WriteBarrier<JSObject> m_getter;
   WriteBarrier<JSObject> m_setter;
 };

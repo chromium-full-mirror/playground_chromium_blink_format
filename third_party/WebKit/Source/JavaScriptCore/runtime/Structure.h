@@ -378,6 +378,10 @@ inline bool JSCell::isString() const {
   return m_structure->typeInfo().type() == StringType;
 }
 
+inline bool JSCell::isGetterSetter() const {
+  return m_structure->typeInfo().type() == GetterSetterType;
+}
+
 inline const ClassInfo* JSCell::classInfo() const {
 #if ENABLE(GC_VALIDATION)
   return m_structure.unvalidatedGet()->classInfo();
