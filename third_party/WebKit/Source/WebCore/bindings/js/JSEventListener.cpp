@@ -150,7 +150,7 @@ void JSEventListener::handleEvent(
     if (scriptExecutionContext->isWorkerContext()) {
       bool terminatorCausedException =
           (exec->hadException() &&
-           exec->exception().inherits(&TerminatedExecutionError::s_info));
+           isTerminatedExecutionException(exec->exception()));
       if (terminatorCausedException || globalData.terminator.shouldTerminate())
         static_cast<WorkerContext*>(scriptExecutionContext)
             ->script()
