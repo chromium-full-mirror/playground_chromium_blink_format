@@ -539,13 +539,13 @@ class MIPSAssembler {
 
   size_t codeSize() const { return m_buffer.codeSize(); }
 
-  void* executableCopy(JSGlobalData& globalData, ExecutablePool* allocator) {
-    void* result = m_buffer.executableCopy(globalData, allocator);
+  PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData& globalData) {
+    RefPtr<ExecutableMemoryHandle> result = m_buffer.executableCopy(globalData);
     if (!result)
       return 0;
 
-    relocateJumps(m_buffer.data(), result);
-    return result;
+    relocateJumps(m_buffer.data(), result->start());
+    return result.release();
   }
 
 #ifndef NDEBUG
