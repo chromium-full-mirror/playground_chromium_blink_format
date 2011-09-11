@@ -62,13 +62,11 @@ class Structure : public JSCell {
                            JSGlobalObject* globalObject,
                            JSValue prototype,
                            const TypeInfo& typeInfo,
-                           unsigned anonymousSlotCount,
                            const ClassInfo* classInfo) {
     ASSERT(globalData.structureStructure);
     ASSERT(classInfo);
     Structure* structure = new (allocateCell<Structure>(globalData.heap))
-        Structure(globalData, globalObject, prototype, typeInfo,
-                  anonymousSlotCount, classInfo);
+        Structure(globalData, globalObject, prototype, typeInfo, classInfo);
     structure->finishCreation(globalData);
     return structure;
   }
@@ -173,9 +171,8 @@ class Structure : public JSCell {
   }
   unsigned propertyStorageSize() const {
     ASSERT(structure()->classInfo() == &s_info);
-    return m_anonymousSlotCount + (m_propertyTable
-                                       ? m_propertyTable->propertyStorageSize()
-                                       : static_cast<unsigned>(m_offset + 1));
+    return (m_propertyTable ? m_propertyTable->propertyStorageSize()
+                            : static_cast<unsigned>(m_offset + 1));
   }
   bool isUsingInlineStorage() const;
 
@@ -202,9 +199,6 @@ class Structure : public JSCell {
   bool hasNonEnumerableProperties() const {
     return m_hasNonEnumerableProperties;
   }
-
-  bool hasAnonymousSlots() const { return !!m_anonymousSlotCount; }
-  unsigned anonymousSlotCount() const { return m_anonymousSlotCount; }
 
   bool isEmpty() const {
     return m_propertyTable ? m_propertyTable->isEmpty() : m_offset == noOffset;
@@ -255,7 +249,6 @@ class Structure : public JSCell {
             JSGlobalObject*,
             JSValue prototype,
             const TypeInfo&,
-            unsigned anonymousSlotCount,
             const ClassInfo*);
   Structure(JSGlobalData&);
   Structure(JSGlobalData&, const Structure*);
@@ -351,10 +344,9 @@ class Structure : public JSCell {
   unsigned m_attributesInPrevious : 7;
 #endif
   unsigned m_specificFunctionThrashCount : 2;
-  unsigned m_anonymousSlotCount : 5;
   unsigned m_preventExtensions : 1;
   unsigned m_didTransition : 1;
-  // 3 free bits
+  // 8 free bits
 };
 
 inline size_t Structure::get(JSGlobalData& globalData,
@@ -365,7 +357,6 @@ inline size_t Structure::get(JSGlobalData& globalData,
     return notFound;
 
   PropertyMapEntry* entry = m_propertyTable->find(propertyName.impl()).first;
-  ASSERT(!entry || entry->offset >= m_anonymousSlotCount);
   return entry ? entry->offset : notFound;
 }
 
@@ -376,7 +367,6 @@ inline size_t Structure::get(JSGlobalData& globalData, const UString& name) {
     return notFound;
 
   PropertyMapEntry* entry = m_propertyTable->findWithString(name.impl()).first;
-  ASSERT(!entry || entry->offset >= m_anonymousSlotCount);
   return entry ? entry->offset : notFound;
 }
 

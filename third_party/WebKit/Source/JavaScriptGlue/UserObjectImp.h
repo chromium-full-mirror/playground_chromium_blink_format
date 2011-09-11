@@ -84,7 +84,7 @@ class UserObjectImp : public JSNonFinalObject {
         TypeInfo(ObjectType, OverridesGetOwnPropertySlot |
                                  OverridesVisitChildren |
                                  OverridesGetPropertyNames),
-        AnonymousSlotCount, &s_info);
+        &s_info);
   }
 
  private:

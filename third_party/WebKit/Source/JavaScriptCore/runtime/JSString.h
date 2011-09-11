@@ -454,7 +454,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
                              TypeInfo(StringType, OverridesGetOwnPropertySlot),
-                             AnonymousSlotCount, &s_info);
+                             &s_info);
   }
 
   static const ClassInfo s_info;

@@ -336,21 +336,6 @@ class JSObject : public JSCell {
     m_structure->flattenDictionaryStructure(globalData, this);
   }
 
-  void putAnonymousValue(JSGlobalData& globalData,
-                         unsigned index,
-                         JSValue value) {
-    ASSERT(index < m_structure->anonymousSlotCount());
-    locationForOffset(index)->set(globalData, this, value);
-  }
-  void clearAnonymousValue(unsigned index) {
-    ASSERT(index < m_structure->anonymousSlotCount());
-    locationForOffset(index)->clear();
-  }
-  JSValue getAnonymousValue(unsigned index) const {
-    ASSERT(index < m_structure->anonymousSlotCount());
-    return locationForOffset(index)->get();
-  }
-
   JSGlobalObject* globalObject() const {
     ASSERT(structure()->globalObject());
     ASSERT(!isGlobalObject() ||
@@ -381,8 +366,7 @@ class JSObject : public JSCell {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
   static const unsigned StructureFlags = 0;
@@ -477,8 +461,7 @@ class JSNonFinalObject : public JSObject {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
  protected:
@@ -523,8 +506,7 @@ class JSFinalObject : public JSObject {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
  protected:

@@ -43,16 +43,13 @@ class BooleanPrototype : public BooleanObject {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
  protected:
   void finishCreation(ExecState*, JSGlobalObject*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | BooleanObject::StructureFlags;
-  static const unsigned AnonymousSlotCount =
-      BooleanObject::AnonymousSlotCount + 1;
 
  private:
   BooleanPrototype(ExecState*, JSGlobalObject*, Structure*);

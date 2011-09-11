@@ -48,8 +48,7 @@ class ErrorPrototype : public ErrorInstance {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
  protected:
@@ -58,8 +57,6 @@ class ErrorPrototype : public ErrorInstance {
 
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | ErrorInstance::StructureFlags;
-  static const unsigned AnonymousSlotCount =
-      ErrorInstance::AnonymousSlotCount + 1;
 
  private:
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);

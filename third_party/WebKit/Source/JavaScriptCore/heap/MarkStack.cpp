@@ -171,6 +171,8 @@ void MarkStack::validateValue(JSValue value) {
       cell->structure()->JSCell::classInfo())
     CRASH();
 }
+#else
+void MarkStack::validateValue(JSValue) {}
 #endif
 
 }  // namespace JSC

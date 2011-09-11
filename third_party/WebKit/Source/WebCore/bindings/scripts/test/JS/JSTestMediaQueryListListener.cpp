@@ -95,8 +95,7 @@ class JSTestMediaQueryListListenerConstructor : public DOMConstructorObject {
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, globalObject, prototype,
-        JSC::TypeInfo(JSC::ObjectType, StructureFlags), AnonymousSlotCount,
-        &s_info);
+        JSC::TypeInfo(JSC::ObjectType, StructureFlags), &s_info);
   }
 
  protected:

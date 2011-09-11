@@ -180,7 +180,6 @@ Structure::Structure(JSGlobalData& globalData,
                      JSGlobalObject* globalObject,
                      JSValue prototype,
                      const TypeInfo& typeInfo,
-                     unsigned anonymousSlotCount,
                      const ClassInfo* classInfo)
     : JSCell(globalData, globalData.structureStructure.get()),
       m_typeInfo(typeInfo),
@@ -200,7 +199,6 @@ Structure::Structure(JSGlobalData& globalData,
       m_hasNonEnumerableProperties(false),
       m_attributesInPrevious(0),
       m_specificFunctionThrashCount(0),
-      m_anonymousSlotCount(anonymousSlotCount),
       m_preventExtensions(false),
       m_didTransition(false) {}
 
@@ -219,7 +217,6 @@ Structure::Structure(JSGlobalData& globalData)
       m_hasNonEnumerableProperties(false),
       m_attributesInPrevious(0),
       m_specificFunctionThrashCount(0),
-      m_anonymousSlotCount(0),
       m_preventExtensions(false),
       m_didTransition(false) {}
 
@@ -236,7 +233,6 @@ Structure::Structure(JSGlobalData& globalData, const Structure* previous)
       m_hasNonEnumerableProperties(previous->m_hasNonEnumerableProperties),
       m_attributesInPrevious(0),
       m_specificFunctionThrashCount(previous->m_specificFunctionThrashCount),
-      m_anonymousSlotCount(previous->anonymousSlotCount()),
       m_preventExtensions(previous->m_preventExtensions),
       m_didTransition(true) {
   if (previous->m_globalObject)
@@ -274,7 +270,7 @@ void Structure::materializePropertyMap(JSGlobalData& globalData) {
   for (ptrdiff_t i = structures.size() - 2; i >= 0; --i) {
     structure = structures[i];
     PropertyMapEntry entry(globalData, this, structure->m_nameInPrevious.get(),
-                           m_anonymousSlotCount + structure->m_offset,
+                           structure->m_offset,
                            structure->m_attributesInPrevious,
                            structure->m_specificValueInPrevious.get());
     m_propertyTable->add(entry);
@@ -318,11 +314,7 @@ Structure* Structure::addPropertyTransitionToExistingStructure(
     if (specificValueInPrevious && specificValueInPrevious != specificValue)
       return 0;
     ASSERT(existingTransition->m_offset != noOffset);
-    offset =
-        existingTransition->m_offset + existingTransition->m_anonymousSlotCount;
-    ASSERT(offset >= structure->m_anonymousSlotCount);
-    ASSERT(structure->m_anonymousSlotCount ==
-           existingTransition->m_anonymousSlotCount);
+    offset = existingTransition->m_offset;
     return existingTransition;
   }
 
@@ -361,8 +353,6 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
     ASSERT(structure != transition);
     offset = transition->putSpecificValue(globalData, propertyName, attributes,
                                           specificValue);
-    ASSERT(offset >= structure->m_anonymousSlotCount);
-    ASSERT(structure->m_anonymousSlotCount == transition->m_anonymousSlotCount);
     if (transition->propertyStorageSize() >
         transition->propertyStorageCapacity())
       transition->growPropertyStorageCapacity();
@@ -394,13 +384,10 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
 
   offset = transition->putSpecificValue(globalData, propertyName, attributes,
                                         specificValue);
-  ASSERT(offset >= structure->m_anonymousSlotCount);
-  ASSERT(structure->m_anonymousSlotCount == transition->m_anonymousSlotCount);
   if (transition->propertyStorageSize() > transition->propertyStorageCapacity())
     transition->growPropertyStorageCapacity();
 
-  transition->m_offset = offset - structure->m_anonymousSlotCount;
-  ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
+  transition->m_offset = offset;
   structure->m_transitionTable.add(globalData, transition);
   return transition;
 }
@@ -415,8 +402,6 @@ Structure* Structure::removePropertyTransition(JSGlobalData& globalData,
       toUncacheableDictionaryTransition(globalData, structure);
 
   offset = transition->remove(propertyName);
-  ASSERT(offset >= structure->m_anonymousSlotCount);
-  ASSERT(structure->m_anonymousSlotCount == transition->m_anonymousSlotCount);
 
   return transition;
 }
@@ -435,7 +420,6 @@ Structure* Structure::changePrototypeTransition(JSGlobalData& globalData,
       structure->copyPropertyTable(globalData, transition);
   transition->m_isPinnedPropertyTable = true;
 
-  ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
   return transition;
 }
 
@@ -464,7 +448,6 @@ Structure* Structure::despecifyFunctionTransition(
     ASSERT_UNUSED(removed, removed);
   }
 
-  ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
   return transition;
 }
 
@@ -479,7 +462,6 @@ Structure* Structure::getterSetterTransition(JSGlobalData& globalData,
       structure->copyPropertyTable(globalData, transition);
   transition->m_isPinnedPropertyTable = true;
 
-  ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
   return transition;
 }
 
@@ -496,7 +478,6 @@ Structure* Structure::toDictionaryTransition(JSGlobalData& globalData,
   transition->m_isPinnedPropertyTable = true;
   transition->m_dictionaryKind = kind;
 
-  ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
   return transition;
 }
 
@@ -554,7 +535,6 @@ Structure* Structure::preventExtensionsTransition(JSGlobalData& globalData,
   transition->m_isPinnedPropertyTable = true;
   transition->m_preventExtensions = true;
 
-  ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
   return transition;
 }
 
@@ -600,7 +580,6 @@ Structure* Structure::flattenDictionaryStructure(JSGlobalData& globalData,
   if (isUncacheableDictionary()) {
     ASSERT(m_propertyTable);
 
-    unsigned anonymousSlotCount = m_anonymousSlotCount;
     size_t propertyCount = m_propertyTable->size();
     Vector<JSValue> values(propertyCount);
 
@@ -610,12 +589,12 @@ Structure* Structure::flattenDictionaryStructure(JSGlobalData& globalData,
          ++iter, ++i) {
       values[i] = object->getDirectOffset(iter->offset);
       // Update property table to have the new property offsets
-      iter->offset = anonymousSlotCount + i;
+      iter->offset = i;
     }
 
     // Copy the original property values into their final locations
     for (unsigned i = 0; i < propertyCount; i++)
-      object->putDirectOffset(globalData, anonymousSlotCount + i, values[i]);
+      object->putDirectOffset(globalData, i, values[i]);
 
     m_propertyTable->clearDeletedOffsets();
   }
@@ -639,7 +618,6 @@ size_t Structure::addPropertyWithoutTransition(JSGlobalData& globalData,
 
   size_t offset =
       putSpecificValue(globalData, propertyName, attributes, specificValue);
-  ASSERT(offset >= m_anonymousSlotCount);
   if (propertyStorageSize() > propertyStorageCapacity())
     growPropertyStorageCapacity();
   return offset;
@@ -655,7 +633,6 @@ size_t Structure::removePropertyWithoutTransition(
 
   m_isPinnedPropertyTable = true;
   size_t offset = remove(propertyName);
-  ASSERT(offset >= m_anonymousSlotCount);
   return offset;
 }
 
@@ -705,7 +682,6 @@ size_t Structure::get(JSGlobalData& globalData,
 
   attributes = entry->attributes;
   specificValue = entry->specificValue.get();
-  ASSERT(entry->offset >= m_anonymousSlotCount);
   return entry->offset;
 }
 
@@ -757,8 +733,7 @@ size_t Structure::putSpecificValue(JSGlobalData& globalData,
   if (m_propertyTable->hasDeletedOffset())
     newOffset = m_propertyTable->getDeletedOffset();
   else
-    newOffset = m_propertyTable->size() + m_anonymousSlotCount;
-  ASSERT(newOffset >= m_anonymousSlotCount);
+    newOffset = m_propertyTable->size();
 
   m_propertyTable->add(PropertyMapEntry(globalData, this, rep, newOffset,
                                         attributes, specificValue));
@@ -782,7 +757,6 @@ size_t Structure::remove(const Identifier& propertyName) {
     return notFound;
 
   size_t offset = position.first->offset;
-  ASSERT(offset >= m_anonymousSlotCount);
 
   m_propertyTable->remove(position);
   m_propertyTable->addDeletedOffset(offset);
@@ -914,7 +888,6 @@ void Structure::checkConsistency() {
     for (PropertyTable::iterator iter = m_propertyTable->begin(); iter != end;
          ++iter) {
       ASSERT(!(iter->attributes & DontEnum));
-      ASSERT(iter->offset >= m_anonymousSlotCount);
     }
   }
 

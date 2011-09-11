@@ -89,8 +89,7 @@ class ExecutableBase : public JSCell {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(CompoundType, StructureFlags), &s_info);
   }
 
   static const ClassInfo s_info;
@@ -210,8 +209,7 @@ class NativeExecutable : public ExecutableBase {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(LeafType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(LeafType, StructureFlags), &s_info);
   }
 
   static const ClassInfo s_info;
@@ -363,8 +361,7 @@ class EvalExecutable : public ScriptExecutable {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(CompoundType, StructureFlags), &s_info);
   }
 
   static const ClassInfo s_info;
@@ -424,8 +421,7 @@ class ProgramExecutable : public ScriptExecutable {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(CompoundType, StructureFlags), &s_info);
   }
 
   static const ClassInfo s_info;
@@ -604,8 +600,7 @@ class FunctionExecutable : public ScriptExecutable {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(CompoundType, StructureFlags), &s_info);
   }
 
   static const ClassInfo s_info;

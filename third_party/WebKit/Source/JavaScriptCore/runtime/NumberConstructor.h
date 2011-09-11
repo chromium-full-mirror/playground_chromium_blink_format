@@ -52,8 +52,7 @@ class NumberConstructor : public InternalFunction {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
   enum { NaNValue, NegInfinity, PosInfinity, MaxValue, MinValue };

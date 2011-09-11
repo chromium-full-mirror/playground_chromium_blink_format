@@ -70,10 +70,9 @@ ObjectPrototype::ObjectPrototype(ExecState* exec, Structure* stucture)
       m_hasNoPropertiesWithUInt32Names(true) {}
 
 void ObjectPrototype::finishCreation(JSGlobalData& globalData,
-                                     JSGlobalObject* globalObject) {
+                                     JSGlobalObject*) {
   Base::finishCreation(globalData);
   ASSERT(inherits(&s_info));
-  putAnonymousValue(globalObject->globalData(), 0, globalObject);
 }
 
 void ObjectPrototype::put(ExecState* exec,

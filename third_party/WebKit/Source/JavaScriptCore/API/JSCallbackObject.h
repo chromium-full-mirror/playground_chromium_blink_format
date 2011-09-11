@@ -164,8 +164,7 @@ class JSCallbackObject : public Parent {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(ObjectType, StructureFlags),
-                             Parent::AnonymousSlotCount, &s_info);
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
   JSValue getPrivateProperty(const Identifier& propertyName) const {

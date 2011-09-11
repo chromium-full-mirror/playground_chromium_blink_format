@@ -162,8 +162,6 @@ class JSGlobalObject : public JSVariableObject {
   void finishCreation(JSGlobalData& globalData, JSObject* thisValue) {
     Base::finishCreation(globalData);
     structure()->setGlobalObject(globalData, this);
-    COMPILE_ASSERT(JSGlobalObject::AnonymousSlotCount == 1,
-                   JSGlobalObject_has_only_a_single_slot);
     putThisToAnonymousValue(0);
     init(thisValue);
   }
@@ -326,8 +324,7 @@ class JSGlobalObject : public JSVariableObject {
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSValue prototype) {
     return Structure::create(globalData, 0, prototype,
-                             TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
   void registerWeakMap(OpaqueJSWeakObjectMap* map) {
@@ -346,8 +343,6 @@ class JSGlobalObject : public JSVariableObject {
   double weakRandomNumber() { return m_weakRandom.get(); }
 
  protected:
-  static const unsigned AnonymousSlotCount =
-      JSVariableObject::AnonymousSlotCount + 1;
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | OverridesVisitChildren |
       OverridesGetPropertyNames | JSVariableObject::StructureFlags;

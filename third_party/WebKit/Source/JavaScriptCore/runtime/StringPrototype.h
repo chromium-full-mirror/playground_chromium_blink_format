@@ -53,8 +53,7 @@ class StringPrototype : public StringObject {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
   static const ClassInfo s_info;
@@ -63,10 +62,6 @@ class StringPrototype : public StringObject {
   void finishCreation(ExecState*, JSGlobalObject*, JSString*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | StringObject::StructureFlags;
-
-  COMPILE_ASSERT(!StringObject::AnonymousSlotCount,
-                 StringPrototype_stomps_on_your_anonymous_slot);
-  static const unsigned AnonymousSlotCount = 1;
 };
 
 }  // namespace JSC

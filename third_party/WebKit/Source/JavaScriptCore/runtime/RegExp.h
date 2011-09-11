@@ -73,7 +73,7 @@ class RegExp : public JSCell {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(LeafType, 0), 0, &s_info);
+                             TypeInfo(LeafType, 0), &s_info);
   }
 
   static JS_EXPORTDATA const ClassInfo s_info;

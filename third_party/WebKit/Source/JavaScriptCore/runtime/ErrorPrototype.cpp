@@ -54,13 +54,11 @@ ASSERT_CLASS_FITS_IN_CELL(ErrorPrototype);
 ErrorPrototype::ErrorPrototype(ExecState* exec, Structure* structure)
     : ErrorInstance(exec->globalData(), structure) {}
 
-void ErrorPrototype::finishCreation(ExecState* exec,
-                                    JSGlobalObject* globalObject) {
+void ErrorPrototype::finishCreation(ExecState* exec, JSGlobalObject*) {
   Base::finishCreation(exec->globalData(), "");
   ASSERT(inherits(&s_info));
   putDirect(exec->globalData(), exec->propertyNames().name,
             jsNontrivialString(exec, "Error"), DontEnum);
-  putAnonymousValue(globalObject->globalData(), 0, globalObject);
 }
 
 bool ErrorPrototype::getOwnPropertySlot(ExecState* exec,

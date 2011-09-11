@@ -57,11 +57,13 @@ class JSTestObj : public JSDOMWrapper {
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, globalObject, prototype,
-        JSC::TypeInfo(JSC::ObjectType, StructureFlags), AnonymousSlotCount,
-        &s_info);
+        JSC::TypeInfo(JSC::ObjectType, StructureFlags), &s_info);
   }
 
   static JSC::JSValue getConstructor(JSC::ExecState*, JSC::JSGlobalObject*);
+  JSC::WriteBarrier<JSC::Unknown> m_cachedAttribute1;
+  JSC::WriteBarrier<JSC::Unknown> m_cachedAttribute2;
+  virtual void visitChildren(JSC::SlotVisitor&);
 
   // Custom attributes
   JSC::JSValue customAttr(JSC::ExecState*) const;
@@ -77,8 +79,9 @@ class JSTestObj : public JSDOMWrapper {
 
  protected:
   JSTestObj(JSC::Structure*, JSDOMGlobalObject*, PassRefPtr<TestObj>);
-  static const unsigned StructureFlags =
-      JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
+  static const unsigned StructureFlags = JSC::OverridesGetOwnPropertySlot |
+                                         JSC::OverridesVisitChildren |
+                                         Base::StructureFlags;
 };
 
 JSC::JSValue toJS(JSC::ExecState*, JSDOMGlobalObject*, TestObj*);
@@ -107,8 +110,7 @@ class JSTestObjPrototype : public JSC::JSNonFinalObject {
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, globalObject, prototype,
-        JSC::TypeInfo(JSC::ObjectType, StructureFlags), AnonymousSlotCount,
-        &s_info);
+        JSC::TypeInfo(JSC::ObjectType, StructureFlags), &s_info);
   }
 
  private:
@@ -120,8 +122,9 @@ class JSTestObjPrototype : public JSC::JSNonFinalObject {
   }
 
  protected:
-  static const unsigned StructureFlags =
-      JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
+  static const unsigned StructureFlags = JSC::OverridesGetOwnPropertySlot |
+                                         JSC::OverridesVisitChildren |
+                                         Base::StructureFlags;
 };
 
 // Functions
@@ -391,6 +394,12 @@ JSC::JSValue jsTestObjConditionalAttr6Constructor(JSC::ExecState*,
 void setJSTestObjConditionalAttr6Constructor(JSC::ExecState*,
                                              JSC::JSObject*,
                                              JSC::JSValue);
+JSC::JSValue jsTestObjCachedAttribute1(JSC::ExecState*,
+                                       JSC::JSValue,
+                                       const JSC::Identifier&);
+JSC::JSValue jsTestObjCachedAttribute2(JSC::ExecState*,
+                                       JSC::JSValue,
+                                       const JSC::Identifier&);
 JSC::JSValue jsTestObjDescription(JSC::ExecState*,
                                   JSC::JSValue,
                                   const JSC::Identifier&);

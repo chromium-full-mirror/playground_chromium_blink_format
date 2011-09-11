@@ -58,7 +58,7 @@ class StructureChain : public JSCell {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(CompoundType, OverridesVisitChildren), 0,
+                             TypeInfo(CompoundType, OverridesVisitChildren),
                              &s_info);
   }
 

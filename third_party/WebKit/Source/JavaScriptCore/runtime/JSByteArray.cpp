@@ -51,8 +51,7 @@ Structure* JSByteArray::createStructure(JSGlobalData& globalData,
                                         JSValue prototype,
                                         const JSC::ClassInfo* classInfo) {
   return Structure::create(globalData, globalObject, prototype,
-                           TypeInfo(ObjectType, StructureFlags),
-                           AnonymousSlotCount, classInfo);
+                           TypeInfo(ObjectType, StructureFlags), classInfo);
 }
 
 bool JSByteArray::getOwnPropertySlot(ExecState* exec,

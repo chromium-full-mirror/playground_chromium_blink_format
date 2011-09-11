@@ -51,8 +51,7 @@ class NativeErrorConstructor : public InternalFunction {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
   Structure* errorStructure() { return m_errorStructure.get(); }

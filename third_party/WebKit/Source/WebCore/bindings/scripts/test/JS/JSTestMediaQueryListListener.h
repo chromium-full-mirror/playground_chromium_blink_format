@@ -55,8 +55,7 @@ class JSTestMediaQueryListListener : public JSDOMWrapper {
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, globalObject, prototype,
-        JSC::TypeInfo(JSC::ObjectType, StructureFlags), AnonymousSlotCount,
-        &s_info);
+        JSC::TypeInfo(JSC::ObjectType, StructureFlags), &s_info);
   }
 
   static JSC::JSValue getConstructor(JSC::ExecState*, JSC::JSGlobalObject*);
@@ -104,8 +103,7 @@ class JSTestMediaQueryListListenerPrototype : public JSC::JSNonFinalObject {
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, globalObject, prototype,
-        JSC::TypeInfo(JSC::ObjectType, StructureFlags), AnonymousSlotCount,
-        &s_info);
+        JSC::TypeInfo(JSC::ObjectType, StructureFlags), &s_info);
   }
 
  private:

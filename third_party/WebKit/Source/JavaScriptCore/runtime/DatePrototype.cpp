@@ -466,13 +466,11 @@ DatePrototype::DatePrototype(ExecState* exec,
   finishCreation(exec, globalObject);
 }
 
-void DatePrototype::finishCreation(ExecState* exec,
-                                   JSGlobalObject* globalObject) {
+void DatePrototype::finishCreation(ExecState* exec, JSGlobalObject*) {
   Base::finishCreation(exec->globalData());
   ASSERT(inherits(&s_info));
 
   // The constructor will be added later, after DateConstructor has been built.
-  putAnonymousValue(exec->globalData(), 0, globalObject);
 }
 
 bool DatePrototype::getOwnPropertySlot(ExecState* exec,

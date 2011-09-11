@@ -68,7 +68,7 @@ class GetterSetter : public JSCell {
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(GetterSetterType, OverridesVisitChildren),
-                             AnonymousSlotCount, &s_info);
+                             &s_info);
   }
 
   static const ClassInfo s_info;
