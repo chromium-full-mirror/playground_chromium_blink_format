@@ -197,8 +197,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       emptyList(new MarkedArgumentBuffer)
 #if ENABLE(ASSEMBLER)
       ,
-      executableAllocator(*this),
-      regexAllocator(*this)
+      executableAllocator(*this)
 #endif
       ,
       lexer(new Lexer(this)),
@@ -470,6 +469,9 @@ void JSGlobalData::stopSampling() {
 
 void JSGlobalData::dumpSampleData(ExecState* exec) {
   interpreter->dumpSampleData(exec);
+#if ENABLE(ASSEMBLER)
+  ExecutableAllocator::dumpProfile();
+#endif
 }
 
 void JSGlobalData::recompileAllJSFunctions() {

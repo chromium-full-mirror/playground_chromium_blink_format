@@ -602,8 +602,7 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
 
   ASSERT(m_jmpTable.isEmpty());
 
-  LinkBuffer patchBuffer(*m_globalData, this,
-                         m_globalData->executableAllocator);
+  LinkBuffer patchBuffer(*m_globalData, this);
 
   // Translate vPC offsets into addresses in JIT generated code, for switch
   // tables.

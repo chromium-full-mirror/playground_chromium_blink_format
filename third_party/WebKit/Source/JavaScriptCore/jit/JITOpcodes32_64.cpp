@@ -40,8 +40,7 @@
 
 namespace JSC {
 
-void JIT::privateCompileCTIMachineTrampolines(
-    RefPtr<ExecutablePool>* executablePool,
+PassRefPtr<ExecutableMemoryHandle> JIT::privateCompileCTIMachineTrampolines(
     JSGlobalData* globalData,
     TrampolineStructure* trampolines) {
 #if ENABLE(JIT_USE_SOFT_MODULO)
@@ -175,8 +174,7 @@ void JIT::privateCompileCTIMachineTrampolines(
 
   // All trampolines constructed! copy the code, link up calls, and set the
   // pointers on the Machine object.
-  LinkBuffer patchBuffer(*m_globalData, this,
-                         m_globalData->executableAllocator);
+  LinkBuffer patchBuffer(*m_globalData, this);
 
   patchBuffer.link(string_failureCases1Call,
                    FunctionPtr(cti_op_get_by_id_string_fail));
@@ -192,7 +190,8 @@ void JIT::privateCompileCTIMachineTrampolines(
                    FunctionPtr(cti_op_construct_jitCompile));
 
   CodeRef finalCode = patchBuffer.finalizeCode();
-  *executablePool = finalCode.m_executablePool;
+  RefPtr<ExecutableMemoryHandle> executableMemory =
+      finalCode.executableMemory();
 
   trampolines->ctiVirtualCall = patchBuffer.trampolineAt(virtualCallBegin);
   trampolines->ctiVirtualConstruct =
@@ -209,6 +208,8 @@ void JIT::privateCompileCTIMachineTrampolines(
 #if ENABLE(JIT_USE_SOFT_MODULO)
   trampolines->ctiSoftModulo = patchBuffer.trampolineAt(softModBegin);
 #endif
+
+  return executableMemory.release();
 }
 
 JIT::Label JIT::privateCompileCTINativeCall(JSGlobalData* globalData,
@@ -364,12 +365,9 @@ JIT::Label JIT::privateCompileCTINativeCall(JSGlobalData* globalData,
   return nativeCallThunk;
 }
 
-JIT::CodePtr JIT::privateCompileCTINativeCall(
-    PassRefPtr<ExecutablePool> executablePool,
-    JSGlobalData* globalData,
-    NativeFunction func) {
+JIT::CodeRef JIT::privateCompileCTINativeCall(JSGlobalData* globalData,
+                                              NativeFunction func) {
   Call nativeCall;
-  Label nativeCallThunk = align();
 
   emitPutImmediateToCallFrameHeader(0, RegisterFile::CodeBlock);
 
@@ -518,12 +516,10 @@ JIT::CodePtr JIT::privateCompileCTINativeCall(
 
   // All trampolines constructed! copy the code, link up calls, and set the
   // pointers on the Machine object.
-  LinkBuffer patchBuffer(*m_globalData, this, executablePool);
+  LinkBuffer patchBuffer(*m_globalData, this);
 
   patchBuffer.link(nativeCall, FunctionPtr(func));
-  patchBuffer.finalizeCode();
-
-  return patchBuffer.trampolineAt(nativeCallThunk);
+  return patchBuffer.finalizeCode();
 }
 
 void JIT::emit_op_mov(Instruction* currentInstruction) {

@@ -173,9 +173,9 @@ class NativeExecutable : public ExecutableBase {
 
 #if ENABLE(JIT)
   static NativeExecutable* create(JSGlobalData& globalData,
-                                  MacroAssemblerCodePtr callThunk,
+                                  MacroAssemblerCodeRef callThunk,
                                   NativeFunction function,
-                                  MacroAssemblerCodePtr constructThunk,
+                                  MacroAssemblerCodeRef constructThunk,
                                   NativeFunction constructor) {
     NativeExecutable* executable;
     if (!callThunk) {

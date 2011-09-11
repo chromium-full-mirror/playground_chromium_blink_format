@@ -194,7 +194,6 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
 #if ENABLE(ASSEMBLER)
   ExecutableAllocator executableAllocator;
-  ExecutableAllocator regexAllocator;
 #endif
 
 #if !ENABLE(JIT)
@@ -214,7 +213,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   Interpreter* interpreter;
 #if ENABLE(JIT)
   OwnPtr<JITThunks> jitStubs;
-  MacroAssemblerCodePtr getCTIStub(ThunkGenerator generator) {
+  MacroAssemblerCodeRef getCTIStub(ThunkGenerator generator) {
     return jitStubs->ctiStub(this, generator);
   }
   NativeExecutable* getHostFunction(NativeFunction, ThunkGenerator);

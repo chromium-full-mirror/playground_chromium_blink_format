@@ -1055,7 +1055,7 @@ void JITCompiler::compile(JITCode& entry) {
   // Generate the body of the program.
   compileBody();
   // Link
-  LinkBuffer linkBuffer(*m_globalData, this, m_globalData->executableAllocator);
+  LinkBuffer linkBuffer(*m_globalData, this);
   link(linkBuffer);
   entry = JITCode(linkBuffer.finalizeCode(), JITCode::DFGJIT);
 }
@@ -1126,7 +1126,7 @@ void JITCompiler::compileFunction(JITCode& entry,
   jump(fromArityCheck);
 
   // === Link ===
-  LinkBuffer linkBuffer(*m_globalData, this, m_globalData->executableAllocator);
+  LinkBuffer linkBuffer(*m_globalData, this);
   link(linkBuffer);
 
   // FIXME: switch the register file check & arity check over to DFGOpertaion

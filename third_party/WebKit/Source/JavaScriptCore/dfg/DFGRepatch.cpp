@@ -129,7 +129,7 @@ static void generateProtoChainAccessStub(ExecState* exec,
                                          Structure* structure,
                                          CodeLocationLabel successLabel,
                                          CodeLocationLabel slowCaseLabel,
-                                         CodeLocationLabel& stubRoutine) {
+                                         MacroAssemblerCodeRef& stubRoutine) {
   JSGlobalData* globalData = &exec->globalData();
 
   MacroAssembler stubJit;
@@ -178,13 +178,12 @@ static void generateProtoChainAccessStub(ExecState* exec,
   emitRestoreScratch(stubJit, needToRestoreScratch, scratchGPR, success, fail,
                      failureCases);
 
-  LinkBuffer patchBuffer(*globalData, &stubJit,
-                         exec->codeBlock()->executablePool());
+  LinkBuffer patchBuffer(*globalData, &stubJit);
 
   linkRestoreScratch(patchBuffer, needToRestoreScratch, success, fail,
                      failureCases, successLabel, slowCaseLabel);
 
-  stubRoutine = patchBuffer.finalizeCodeAddendum();
+  stubRoutine = patchBuffer.finalizeCode();
 }
 
 static bool tryCacheGetByID(ExecState* exec,
@@ -234,18 +233,17 @@ static bool tryCacheGetByID(ExecState* exec,
     emitRestoreScratch(stubJit, needToRestoreScratch, scratchGPR, success, fail,
                        failureCases);
 
-    LinkBuffer patchBuffer(*globalData, &stubJit, codeBlock->executablePool());
+    LinkBuffer patchBuffer(*globalData, &stubJit);
 
     linkRestoreScratch(patchBuffer, needToRestoreScratch, stubInfo, success,
                        fail, failureCases);
 
-    CodeLocationLabel entryLabel = patchBuffer.finalizeCodeAddendum();
-    stubInfo.stubRoutine = entryLabel;
+    stubInfo.stubRoutine = patchBuffer.finalizeCode();
 
     RepatchBuffer repatchBuffer(codeBlock);
     repatchBuffer.relink(stubInfo.callReturnLocation.jumpAtOffset(
                              stubInfo.deltaCallToStructCheck),
-                         entryLabel);
+                         CodeLocationLabel(stubInfo.stubRoutine.code()));
     repatchBuffer.relink(stubInfo.callReturnLocation, operationGetById);
 
     return true;
@@ -305,7 +303,7 @@ static bool tryCacheGetByID(ExecState* exec,
   RepatchBuffer repatchBuffer(codeBlock);
   repatchBuffer.relink(
       stubInfo.callReturnLocation.jumpAtOffset(stubInfo.deltaCallToStructCheck),
-      stubInfo.stubRoutine);
+      CodeLocationLabel(stubInfo.stubRoutine.code()));
   repatchBuffer.relink(stubInfo.callReturnLocation,
                        operationGetByIdProtoBuildList);
 
@@ -425,7 +423,9 @@ static bool tryBuildGetByIDList(ExecState* exec,
     ASSERT(!stubInfo.stubRoutine);
     polymorphicStructureList = new PolymorphicAccessStructureList(
         *globalData, codeBlock->ownerExecutable(),
-        stubInfo.callReturnLocation.labelAtOffset(stubInfo.deltaCallToSlowCase),
+        MacroAssemblerCodeRef::createSelfManagedCodeRef(
+            stubInfo.callReturnLocation.labelAtOffset(
+                stubInfo.deltaCallToSlowCase)),
         stubInfo.u.getByIdSelf.baseObjectStructure.get());
     stubInfo.initGetByIdSelfList(polymorphicStructureList, 1);
   } else {
@@ -462,25 +462,25 @@ static bool tryBuildGetByIDList(ExecState* exec,
 
     MacroAssembler::Jump success = stubJit.jump();
 
-    LinkBuffer patchBuffer(*globalData, &stubJit, codeBlock->executablePool());
+    LinkBuffer patchBuffer(*globalData, &stubJit);
 
-    CodeLocationLabel lastProtoBegin =
-        polymorphicStructureList->list[listIndex - 1].stubRoutine;
+    CodeLocationLabel lastProtoBegin = CodeLocationLabel(
+        polymorphicStructureList->list[listIndex - 1].stubRoutine.code());
     ASSERT(!!lastProtoBegin);
 
     patchBuffer.link(wrongStruct, lastProtoBegin);
     patchBuffer.link(success, stubInfo.callReturnLocation.labelAtOffset(
                                   stubInfo.deltaCallToDone));
 
-    CodeLocationLabel entryLabel = patchBuffer.finalizeCodeAddendum();
+    MacroAssemblerCodeRef stubRoutine = patchBuffer.finalizeCode();
 
     polymorphicStructureList->list[listIndex].set(
-        *globalData, codeBlock->ownerExecutable(), entryLabel, structure);
+        *globalData, codeBlock->ownerExecutable(), stubRoutine, structure);
 
     CodeLocationJump jumpLocation = stubInfo.callReturnLocation.jumpAtOffset(
         stubInfo.deltaCallToStructCheck);
     RepatchBuffer repatchBuffer(codeBlock);
-    repatchBuffer.relink(jumpLocation, entryLabel);
+    repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
 
     if (listIndex < (POLYMORPHIC_LIST_CACHE_SIZE - 1))
       return true;
@@ -535,7 +535,7 @@ static bool tryBuildGetByIDProtoList(ExecState* exec,
         *globalData, codeBlock->ownerExecutable(), stubInfo.stubRoutine,
         stubInfo.u.getByIdChain.baseObjectStructure.get(),
         stubInfo.u.getByIdChain.chain.get());
-    stubInfo.stubRoutine = CodeLocationLabel();
+    stubInfo.stubRoutine = MacroAssemblerCodeRef();
     stubInfo.initGetByIdProtoList(polymorphicStructureList, 1);
   } else {
     ASSERT(stubInfo.accessType = access_get_by_id_proto_list);
@@ -546,24 +546,24 @@ static bool tryBuildGetByIDProtoList(ExecState* exec,
   if (listIndex < POLYMORPHIC_LIST_CACHE_SIZE) {
     stubInfo.u.getByIdProtoList.listSize++;
 
-    CodeLocationLabel lastProtoBegin =
-        polymorphicStructureList->list[listIndex - 1].stubRoutine;
+    CodeLocationLabel lastProtoBegin = CodeLocationLabel(
+        polymorphicStructureList->list[listIndex - 1].stubRoutine.code());
     ASSERT(!!lastProtoBegin);
 
-    CodeLocationLabel entryLabel;
+    MacroAssemblerCodeRef stubRoutine;
 
     generateProtoChainAccessStub(
         exec, stubInfo, prototypeChain, count, offset, structure,
         stubInfo.callReturnLocation.labelAtOffset(stubInfo.deltaCallToDone),
-        lastProtoBegin, entryLabel);
+        lastProtoBegin, stubRoutine);
 
     polymorphicStructureList->list[listIndex].set(
-        *globalData, codeBlock->ownerExecutable(), entryLabel, structure);
+        *globalData, codeBlock->ownerExecutable(), stubRoutine, structure);
 
     CodeLocationJump jumpLocation = stubInfo.callReturnLocation.jumpAtOffset(
         stubInfo.deltaCallToStructCheck);
     RepatchBuffer repatchBuffer(codeBlock);
-    repatchBuffer.relink(jumpLocation, entryLabel);
+    repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
 
     if (listIndex < (POLYMORPHIC_LIST_CACHE_SIZE - 1))
       return true;
@@ -712,8 +712,7 @@ static bool tryCachePutByID(ExecState* exec,
       } else
         success = stubJit.jump();
 
-      LinkBuffer patchBuffer(*globalData, &stubJit,
-                             codeBlock->executablePool());
+      LinkBuffer patchBuffer(*globalData, &stubJit);
       patchBuffer.link(success, stubInfo.callReturnLocation.labelAtOffset(
                                     stubInfo.deltaCallToDone));
       if (needToRestoreScratch)
@@ -724,13 +723,12 @@ static bool tryCachePutByID(ExecState* exec,
                          stubInfo.callReturnLocation.labelAtOffset(
                              stubInfo.deltaCallToSlowCase));
 
-      CodeLocationLabel entryLabel = patchBuffer.finalizeCodeAddendum();
-      stubInfo.stubRoutine = entryLabel;
+      stubInfo.stubRoutine = patchBuffer.finalizeCode();
 
       RepatchBuffer repatchBuffer(codeBlock);
       repatchBuffer.relink(stubInfo.callReturnLocation.jumpAtOffset(
                                stubInfo.deltaCallToStructCheck),
-                           entryLabel);
+                           CodeLocationLabel(stubInfo.stubRoutine.code()));
       repatchBuffer.relink(stubInfo.callReturnLocation,
                            appropriatePutByIdFunction(slot, putKind));
 

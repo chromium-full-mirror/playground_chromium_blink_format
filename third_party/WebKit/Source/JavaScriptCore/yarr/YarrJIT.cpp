@@ -2608,7 +2608,7 @@ class YarrGenerator : private MacroAssembler {
     backtrack();
 
     // Link & finalize the code.
-    LinkBuffer linkBuffer(*globalData, this, globalData->regexAllocator);
+    LinkBuffer linkBuffer(*globalData, this);
     m_backtrackingState.linkDataLabels(linkBuffer);
     jitObject.set(linkBuffer.finalizeCode());
     jitObject.setFallBack(m_shouldFallBack);

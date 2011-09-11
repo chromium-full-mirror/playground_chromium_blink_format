@@ -289,24 +289,21 @@ class JIT : private JSInterfaceJIT {
                                         direct);
   }
 
-  static void compileCTIMachineTrampolines(
+  static PassRefPtr<ExecutableMemoryHandle> compileCTIMachineTrampolines(
       JSGlobalData* globalData,
-      RefPtr<ExecutablePool>* executablePool,
       TrampolineStructure* trampolines) {
     if (!globalData->canUseJIT())
-      return;
+      return 0;
     JIT jit(globalData, 0);
-    jit.privateCompileCTIMachineTrampolines(executablePool, globalData,
-                                            trampolines);
+    return jit.privateCompileCTIMachineTrampolines(globalData, trampolines);
   }
 
-  static CodePtr compileCTINativeCall(JSGlobalData* globalData,
-                                      PassRefPtr<ExecutablePool> executablePool,
+  static CodeRef compileCTINativeCall(JSGlobalData* globalData,
                                       NativeFunction func) {
     if (!globalData->canUseJIT())
-      return CodePtr();
+      return CodeRef();
     JIT jit(globalData, 0);
-    return jit.privateCompileCTINativeCall(executablePool, globalData, func);
+    return jit.privateCompileCTINativeCall(globalData, func);
   }
 
   static void patchGetByIdSelf(CodeBlock* codeblock,
@@ -410,14 +407,11 @@ class JIT : private JSInterfaceJIT {
                                        ReturnAddressPtr returnAddress,
                                        bool direct);
 
-  void privateCompileCTIMachineTrampolines(
-      RefPtr<ExecutablePool>* executablePool,
-      JSGlobalData* data,
-      TrampolineStructure* trampolines);
+  PassRefPtr<ExecutableMemoryHandle> privateCompileCTIMachineTrampolines(
+      JSGlobalData*,
+      TrampolineStructure*);
   Label privateCompileCTINativeCall(JSGlobalData*, bool isConstruct = false);
-  CodePtr privateCompileCTINativeCall(PassRefPtr<ExecutablePool> executablePool,
-                                      JSGlobalData* data,
-                                      NativeFunction func);
+  CodeRef privateCompileCTINativeCall(JSGlobalData*, NativeFunction);
   void privateCompilePatchGetArrayLength(ReturnAddressPtr returnAddress);
 
   void addSlowCase(Jump);
@@ -1368,8 +1362,7 @@ class JIT : private JSInterfaceJIT {
 #endif
 #endif
   WeakRandom m_randomGenerator;
-  static CodePtr stringGetByValStubGenerator(JSGlobalData* globalData,
-                                             ExecutablePool* pool);
+  static CodeRef stringGetByValStubGenerator(JSGlobalData*);
 
 #if ENABLE(TIERED_COMPILATION)
   bool m_canBeOptimized;

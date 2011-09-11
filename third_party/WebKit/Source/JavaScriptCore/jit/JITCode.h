@@ -71,9 +71,9 @@ class JITCode {
   JITCode(const CodeRef ref, JITType jitType)
       : m_ref(ref), m_jitType(jitType) {}
 
-  bool operator!() const { return !m_ref.m_code.executableAddress(); }
+  bool operator!() const { return !m_ref; }
 
-  CodePtr addressForCall() { return m_ref.m_code; }
+  CodePtr addressForCall() { return m_ref.code(); }
 
   // This function returns the offset in bytes of 'pointerIntoCode' into
   // this block of code.  The pointer provided must be a pointer into this
@@ -81,7 +81,7 @@ class JITCode {
   unsigned offsetOf(void* pointerIntoCode) {
     intptr_t result =
         reinterpret_cast<intptr_t>(pointerIntoCode) -
-        reinterpret_cast<intptr_t>(m_ref.m_code.executableAddress());
+        reinterpret_cast<intptr_t>(m_ref.code().executableAddress());
     ASSERT(static_cast<intptr_t>(static_cast<unsigned>(result)) == result);
     return static_cast<unsigned>(result);
   }
@@ -91,26 +91,28 @@ class JITCode {
                          CallFrame* callFrame,
                          JSGlobalData* globalData) {
     JSValue result = JSValue::decode(
-        ctiTrampoline(m_ref.m_code.executableAddress(), registerFile, callFrame,
+        ctiTrampoline(m_ref.code().executableAddress(), registerFile, callFrame,
                       0, Profiler::enabledProfilerReference(), globalData));
     return globalData->exception ? jsNull() : result;
   }
 
-  void* start() { return m_ref.m_code.dataLocation(); }
+  void* start() { return m_ref.code().dataLocation(); }
 
   size_t size() {
-    ASSERT(m_ref.m_code.executableAddress());
-    return m_ref.m_size;
+    ASSERT(m_ref.code().executableAddress());
+    return m_ref.size();
   }
 
-  ExecutablePool* getExecutablePool() { return m_ref.m_executablePool.get(); }
+  ExecutableMemoryHandle* getExecutableMemory() {
+    return m_ref.executableMemory();
+  }
 
   JITType jitType() { return m_jitType; }
 
   // Host functions are a bit special; they have a m_code pointer but they
   // do not individully ref the executable pool containing the trampoline.
-  static JITCode HostFunction(CodePtr code) {
-    return JITCode(code.dataLocation(), 0, 0, HostCallThunk);
+  static JITCode HostFunction(CodeRef code) {
+    return JITCode(code, HostCallThunk);
   }
 
   void clear() {
@@ -119,11 +121,8 @@ class JITCode {
   }
 
  private:
-  JITCode(void* code,
-          PassRefPtr<ExecutablePool> executablePool,
-          size_t size,
-          JITType jitType)
-      : m_ref(code, executablePool, size), m_jitType(jitType) {}
+  JITCode(PassRefPtr<ExecutableMemoryHandle> executableMemory, JITType jitType)
+      : m_ref(executableMemory), m_jitType(jitType) {}
 
   CodeRef m_ref;
   JITType m_jitType;
