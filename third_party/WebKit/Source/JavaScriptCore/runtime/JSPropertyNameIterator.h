@@ -65,8 +65,6 @@ class JSPropertyNameIterator : public JSCell {
                              &s_info);
   }
 
-  virtual bool isPropertyNameIterator() const { return true; }
-
   virtual void visitChildren(SlotVisitor&);
 
   bool getOffset(size_t i, int& offset) {
