@@ -431,6 +431,11 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
     return DataLabelCompact(this);
   }
 
+  void load8(BaseIndex address, RegisterID dest) {
+    m_assembler.movzbl_mr(address.offset, address.base, address.index,
+                          address.scale, dest);
+  }
+
   void load16(BaseIndex address, RegisterID dest) {
     m_assembler.movzwl_mr(address.offset, address.base, address.index,
                           address.scale, dest);
@@ -786,6 +791,14 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
     return branch32(cond, left, right);
   }
 
+  Jump branch16(RelationalCondition cond, RegisterID left, TrustedImm32 right) {
+    if (((cond == Equal) || (cond == NotEqual)) && !right.m_value)
+      m_assembler.testw_rr(left, left);
+    else
+      m_assembler.cmpw_ir(right.m_value, left);
+    return Jump(m_assembler.jCC(x86Condition(cond)));
+  }
+
   Jump branch16(RelationalCondition cond, BaseIndex left, RegisterID right) {
     m_assembler.cmpw_rm(right, left.offset, left.base, left.index, left.scale);
     return Jump(m_assembler.jCC(x86Condition(cond)));
@@ -878,6 +891,14 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
     else
       m_assembler.testb_im(mask.m_value, address.offset, address.base,
                            address.index, address.scale);
+    return Jump(m_assembler.jCC(x86Condition(cond)));
+  }
+
+  Jump branch8(RelationalCondition cond, BaseIndex left, TrustedImm32 right) {
+    ASSERT(!(right.m_value & 0xFFFFFF00));
+
+    m_assembler.cmpb_im(right.m_value, left.offset, left.base, left.index,
+                        left.scale);
     return Jump(m_assembler.jCC(x86Condition(cond)));
   }
 

@@ -27,6 +27,7 @@
 #include "ExecutableAllocator.h"
 #include "Structure.h"
 #include "RegExpKey.h"
+#include "yarr/Yarr.h"
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
 
@@ -93,12 +94,8 @@ class RegExp : public JSCell {
 
   enum RegExpState { ParseError, JITCode, ByteCode, NotCompiled } m_state;
 
-  void compile(JSGlobalData*);
-  void compileIfNecessary(JSGlobalData& globalData) {
-    if (m_representation)
-      return;
-    compile(&globalData);
-  }
+  void compile(JSGlobalData*, Yarr::YarrCharSize);
+  void compileIfNecessary(JSGlobalData&, Yarr::YarrCharSize);
 
 #if ENABLE(YARR_JIT_DEBUG)
   void matchCompareWithInterpreter(const UString&,

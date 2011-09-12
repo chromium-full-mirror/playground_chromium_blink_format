@@ -788,7 +788,8 @@ class ARMAssembler {
                            RegisterID base,
                            RegisterID index,
                            int scale,
-                           int32_t offset);
+                           int32_t offset,
+                           bool bytes = false);
   void doubleTransfer(bool isLoad,
                       FPRegisterID srcDst,
                       RegisterID base,

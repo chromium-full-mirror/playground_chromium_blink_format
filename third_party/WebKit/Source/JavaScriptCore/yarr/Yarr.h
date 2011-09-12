@@ -61,9 +61,11 @@ enum JSRegExpResult {
   JSRegExpErrorInternal = -4
 };
 
+enum YarrCharSize { Char8, Char16 };
+
 PassOwnPtr<BytecodePattern> byteCompile(YarrPattern&, BumpPointerAllocator*);
 int interpret(BytecodePattern*,
-              const UChar* input,
+              const UString& input,
               unsigned start,
               unsigned length,
               int* output);
