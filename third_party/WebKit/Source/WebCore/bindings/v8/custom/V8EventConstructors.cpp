@@ -36,6 +36,7 @@
 #include "DocumentFragment.h"
 #include "Node.h"
 #include "ProgressEvent.h"
+#include "WebKitAnimationEvent.h"
 
 #include "OptionsObject.h"
 #include "V8Binding.h"
@@ -46,6 +47,7 @@
 #include "V8Node.h"
 #include "V8ProgressEvent.h"
 #include "V8Proxy.h"
+#include "V8WebKitAnimationEvent.h"
 
 #include <wtf/RefPtr.h>
 
@@ -115,5 +117,10 @@ INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_PROGRESS_EVENT(DICTIONARY_START,
                                                         DICTIONARY_END,
                                                         FILL_PARENT_PROPERTIES,
                                                         FILL_PROPERTY)
+INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_WEBKIT_ANIMATION_EVENT(
+    DICTIONARY_START,
+    DICTIONARY_END,
+    FILL_PARENT_PROPERTIES,
+    FILL_PROPERTY)
 
 }  // namespace WebCore
