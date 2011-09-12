@@ -2095,6 +2095,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyBorderBottom:
     case CSSPropertyBorderColor:
     case CSSPropertyBorderLeft:
+    case CSSPropertyBorderImage:
     case CSSPropertyBorderRadius:
     case CSSPropertyBorderRight:
     case CSSPropertyBorderStyle:
