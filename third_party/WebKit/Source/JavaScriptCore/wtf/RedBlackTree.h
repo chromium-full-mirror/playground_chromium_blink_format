@@ -142,9 +142,6 @@ class RedBlackTree {
     treeInsert(x);
     x->setColor(Red);
 
-    // The node from which to start propagating updates upwards.
-    Node* updateStart = x->parent();
-
     while (x != m_root && x->parent()->color() == Red) {
       if (x->parent() == x->parent()->parent()->left()) {
         Node* y = x->parent()->parent()->right();
@@ -154,7 +151,6 @@ class RedBlackTree {
           y->setColor(Black);
           x->parent()->parent()->setColor(Red);
           x = x->parent()->parent();
-          updateStart = x->parent();
         } else {
           if (x == x->parent()->right()) {
             // Case 2
@@ -164,8 +160,7 @@ class RedBlackTree {
           // Case 3
           x->parent()->setColor(Black);
           x->parent()->parent()->setColor(Red);
-          Node* newSubTreeRoot = rightRotate(x->parent()->parent());
-          updateStart = newSubTreeRoot->parent();
+          rightRotate(x->parent()->parent());
         }
       } else {
         // Same as "then" clause with "right" and "left" exchanged.
@@ -176,7 +171,6 @@ class RedBlackTree {
           y->setColor(Black);
           x->parent()->parent()->setColor(Red);
           x = x->parent()->parent();
-          updateStart = x->parent();
         } else {
           if (x == x->parent()->left()) {
             // Case 2
@@ -186,8 +180,7 @@ class RedBlackTree {
           // Case 3
           x->parent()->setColor(Black);
           x->parent()->parent()->setColor(Red);
-          Node* newSubTreeRoot = leftRotate(x->parent()->parent());
-          updateStart = newSubTreeRoot->parent();
+          leftRotate(x->parent()->parent());
         }
       }
     }
