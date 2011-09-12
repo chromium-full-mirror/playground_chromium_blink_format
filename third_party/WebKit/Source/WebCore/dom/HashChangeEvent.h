@@ -26,6 +26,13 @@
 
 namespace WebCore {
 
+struct HashChangeEventInit : public EventInit {
+  HashChangeEventInit(){};
+
+  String oldURL;
+  String newURL;
+};
+
 class HashChangeEvent : public Event {
  public:
   virtual bool isHashChangeEvent() const { return true; }
@@ -37,6 +44,12 @@ class HashChangeEvent : public Event {
   static PassRefPtr<HashChangeEvent> create(const String& oldURL,
                                             const String& newURL) {
     return adoptRef(new HashChangeEvent(oldURL, newURL));
+  }
+
+  static PassRefPtr<HashChangeEvent> create(
+      const AtomicString& type,
+      const HashChangeEventInit& initializer) {
+    return adoptRef(new HashChangeEvent(type, initializer));
   }
 
   void initHashChangeEvent(const AtomicString& eventType,
@@ -63,6 +76,12 @@ class HashChangeEvent : public Event {
       : Event(eventNames().hashchangeEvent, false, false),
         m_oldURL(oldURL),
         m_newURL(newURL) {}
+
+  HashChangeEvent(const AtomicString& type,
+                  const HashChangeEventInit& initializer)
+      : Event(type, initializer),
+        m_oldURL(initializer.oldURL),
+        m_newURL(initializer.newURL) {}
 
   String m_oldURL;
   String m_newURL;
