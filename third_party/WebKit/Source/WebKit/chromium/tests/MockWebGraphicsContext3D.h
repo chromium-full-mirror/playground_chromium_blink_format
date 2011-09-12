@@ -38,7 +38,7 @@ class MockWebGraphicsContext3D : public WebGraphicsContext3D {
     return false;
   }
 
-  virtual bool makeContextCurrent() { return false; }
+  virtual bool makeContextCurrent() { return true; }
 
   virtual int width() { return 0; }
   virtual int height() { return 0; }
