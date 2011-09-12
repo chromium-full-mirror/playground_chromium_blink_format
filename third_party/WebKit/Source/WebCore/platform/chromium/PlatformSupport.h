@@ -174,7 +174,7 @@ class PlatformSupport {
   static bool ensureFontLoaded(HFONT);
 #endif
 #if OS(DARWIN)
-  static bool loadFont(NSFont* srcFont, ATSFontContainerRef*, uint32_t* fontID);
+  static bool loadFont(NSFont* srcFont, CGFontRef*, uint32_t* fontID);
 #elif OS(UNIX)
   static void getRenderStyleForStrike(const char* family,
                                       int sizeAndStyle,
