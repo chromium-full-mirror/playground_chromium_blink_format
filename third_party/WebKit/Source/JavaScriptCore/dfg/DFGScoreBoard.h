@@ -47,7 +47,7 @@ class ScoreBoard {
   ScoreBoard(Graph& graph, uint32_t firstTemporary)
       : m_graph(graph), m_firstTemporary(firstTemporary) {}
 
-#if DFG_CONSISTENCY_CHECK
+#if ENABLE(DFG_CONSISTENCY_CHECK)
   ~ScoreBoard() {
     // Every VirtualRegister that was allocated should now be free.
     ASSERT(m_used.size() == m_free.size());
