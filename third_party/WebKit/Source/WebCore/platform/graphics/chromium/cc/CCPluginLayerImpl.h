@@ -51,6 +51,8 @@ class CCPluginLayerImpl : public CCLayerImpl {
  private:
   explicit CCPluginLayerImpl(int);
 
+  virtual const char* layerTypeAsString() const;
+
   unsigned m_textureId;
 };
 }

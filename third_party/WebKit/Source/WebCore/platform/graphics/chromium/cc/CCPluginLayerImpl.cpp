@@ -41,6 +41,10 @@ CCPluginLayerImpl::CCPluginLayerImpl(int id)
 
 CCPluginLayerImpl::~CCPluginLayerImpl() {}
 
+const char* CCPluginLayerImpl::layerTypeAsString() const {
+  return "PluginLayer";
+}
+
 void CCPluginLayerImpl::draw() {
   ASSERT(CCProxy::isImplThread());
   ASSERT(layerRenderer());
