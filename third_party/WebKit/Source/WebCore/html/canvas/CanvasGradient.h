@@ -69,7 +69,9 @@ class CanvasGradient : public RefCounted<CanvasGradient> {
                  float r1);
 
   RefPtr<Gradient> m_gradient;
+#if ENABLE(DASHBOARD_SUPPORT)
   bool m_dashbardCompatibilityMode;
+#endif
 };
 
 }  // namespace
