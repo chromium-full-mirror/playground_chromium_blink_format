@@ -196,12 +196,11 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
     m_drawableContentRect = rect;
   }
 
-  String layerTreeAsText() const;
+  virtual void dumpLayerProperties(TextStream&, int indent) const;
 
  protected:
   explicit CCLayerImpl(int);
 
-  virtual void dumpLayerProperties(TextStream&, int indent) const;
   static void writeIndent(TextStream&, int indent);
 
  private:
@@ -210,10 +209,6 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   void clearChildList();  // Warning: This does not preserve tree structure
                           // invariants and so is only exposed to the tree
                           // synchronizer.
-
-  virtual const char* layerTypeAsString() const;
-
-  void dumpLayer(TextStream&, int indent) const;
 
   // Properties internal to CCLayerImpl
   CCLayerImpl* m_parent;

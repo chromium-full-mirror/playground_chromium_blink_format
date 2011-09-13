@@ -61,6 +61,7 @@ class VideoLayerChromium : public LayerChromium {
 
  protected:
   virtual void cleanupResources();
+  virtual const char* layerTypeAsString() const { return "VideoLayer"; }
 
  private:
   struct Texture {
