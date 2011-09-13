@@ -586,3 +586,7 @@ void WKPageDrawPagesToPDF(WKPageRef page,
 WKImageRef WKPageCreateSnapshotOfVisibleContent(WKPageRef) {
   return 0;
 }
+
+void WKPageSetShouldSendKeyboardEventSynchronously(WKPageRef page, bool sync) {
+  toImpl(page)->setShouldSendKeyboardEventSynchronously(sync);
+}

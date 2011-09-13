@@ -189,7 +189,8 @@ WebPageProxy::WebPageProxy(PageClient* pageClient,
       m_mainFrameHasVerticalScrollbar(false),
       m_mainFrameIsPinnedToLeftSide(false),
       m_mainFrameIsPinnedToRightSide(false),
-      m_renderTreeSize(0) {
+      m_renderTreeSize(0),
+      m_shouldSendKeyboardEventSynchronously(false) {
 #ifndef NDEBUG
   webPageProxyCounter.increment();
 #endif
@@ -899,7 +900,14 @@ void WebPageProxy::handleKeyboardEvent(const NativeWebKeyboardEvent& event) {
   m_keyEventQueue.append(event);
 
   process()->responsivenessTimer()->start();
-  process()->send(Messages::WebPage::KeyEvent(event), m_pageID);
+  if (m_shouldSendKeyboardEventSynchronously) {
+    bool handled = false;
+    process()->sendSync(
+        Messages::WebPage::KeyEventSyncForTesting(event),
+        Messages::WebPage::KeyEventSyncForTesting::Reply(handled), m_pageID);
+    didReceiveEvent(event.type(), handled);
+  } else
+    process()->send(Messages::WebPage::KeyEvent(event), m_pageID);
 }
 
 #if ENABLE(GESTURE_EVENTS)

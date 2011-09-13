@@ -650,6 +650,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   uint64_t renderTreeSize() const { return m_renderTreeSize; }
 
+  void setShouldSendKeyboardEventSynchronously(bool sync) {
+    m_shouldSendKeyboardEventSynchronously = sync;
+  };
+
  private:
   WebPageProxy(PageClient*,
                PassRefPtr<WebProcessProxy>,
@@ -1171,6 +1175,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   uint64_t m_renderTreeSize;
 
   static WKPageDebugPaintFlags s_debugPaintFlags;
+
+  bool m_shouldSendKeyboardEventSynchronously;
 };
 
 }  // namespace WebKit
