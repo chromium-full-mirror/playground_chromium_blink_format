@@ -260,7 +260,7 @@ PassRefPtr<ArchiveResource> LegacyWebArchive::createResource(
 
   CFStringRef mimeType = static_cast<CFStringRef>(
       CFDictionaryGetValue(dictionary, LegacyWebArchiveResourceMIMETypeKey));
-  if (!mimeType || CFGetTypeID(mimeType) != CFStringGetTypeID()) {
+  if (mimeType && CFGetTypeID(mimeType) != CFStringGetTypeID()) {
     LOG(Archives,
         "LegacyWebArchive - MIME type is not of type CFString, cannot create "
         "invalid resource");
@@ -423,6 +423,13 @@ bool LegacyWebArchive::extract(CFDictionaryRef dictionary) {
     return false;
   }
 
+  if (mainResource()->mimeType().isNull()) {
+    LOG(Archives,
+        "LegacyWebArchive - Main resource MIME type is required, but was "
+        "null.");
+    return false;
+  }
+
   CFArrayRef subresourceArray = static_cast<CFArrayRef>(
       CFDictionaryGetValue(dictionary, LegacyWebArchiveSubresourcesKey));
   if (subresourceArray && CFGetTypeID(subresourceArray) != CFArrayGetTypeID()) {
@@ -443,7 +450,9 @@ bool LegacyWebArchive::extract(CFDictionaryRef dictionary) {
             "aborting invalid WebArchive");
         return false;
       }
-      addSubresource(createResource(subresourceDict));
+
+      if (RefPtr<ArchiveResource> subresource = createResource(subresourceDict))
+        addSubresource(subresource.release());
     }
   }
 
