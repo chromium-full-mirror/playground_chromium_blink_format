@@ -108,6 +108,11 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
   END_DECLARE_ANIMATED_PROPERTIES
 };
 
+inline SVGStyledElement* toSVGStyledElement(Node* node) {
+  ASSERT(!node || (node->isStyledElement() && node->isSVGElement()));
+  return static_cast<SVGStyledElement*>(node);
+}
+
 }  // namespace WebCore
 
 #endif  // ENABLE(SVG)
