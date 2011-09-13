@@ -1759,7 +1759,7 @@ RegisterID* DoWhileNode::emitBytecode(BytecodeGenerator& generator,
 
   RefPtr<Label> topOfLoop = generator.newLabel();
   generator.emitLabel(topOfLoop.get());
-
+  generator.emitLoopHint();
   generator.emitDebugHook(WillExecuteStatement, firstLine(), lastLine());
 
   RefPtr<RegisterID> result = generator.emitNode(dst, m_statement);
@@ -1789,6 +1789,7 @@ RegisterID* WhileNode::emitBytecode(BytecodeGenerator& generator,
 
   RefPtr<Label> topOfLoop = generator.newLabel();
   generator.emitLabel(topOfLoop.get());
+  generator.emitLoopHint();
 
   generator.emitNode(dst, m_statement);
 
@@ -1827,6 +1828,7 @@ RegisterID* ForNode::emitBytecode(BytecodeGenerator& generator,
 
   RefPtr<Label> topOfLoop = generator.newLabel();
   generator.emitLabel(topOfLoop.get());
+  generator.emitLoopHint();
 
   RefPtr<RegisterID> result = generator.emitNode(dst, m_statement);
 
@@ -1878,6 +1880,7 @@ RegisterID* ForInNode::emitBytecode(BytecodeGenerator& generator,
 
   RefPtr<Label> loopStart = generator.newLabel();
   generator.emitLabel(loopStart.get());
+  generator.emitLoopHint();
 
   RegisterID* propertyName;
   bool optimizedForinAccess = false;

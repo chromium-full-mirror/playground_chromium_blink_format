@@ -28,6 +28,9 @@
 
 #if ENABLE(JIT)
 
+// Verbose logging for OSR-related code.
+#define ENABLE_JIT_VERBOSE_OSR 0
+
 // We've run into some problems where changing the size of the class JIT leads
 // to
 // performance fluctuations.  Try forcing alignment in an attempt to stabalize
@@ -1086,6 +1089,7 @@ class JIT : private JSInterfaceJIT {
   void emit_op_jtrue(Instruction*);
   void emit_op_load_varargs(Instruction*);
   void emit_op_loop(Instruction*);
+  void emit_op_loop_hint(Instruction*);
   void emit_op_loop_if_less(Instruction*);
   void emit_op_loop_if_lesseq(Instruction*);
   void emit_op_loop_if_greater(Instruction*);
@@ -1375,6 +1379,10 @@ class JIT : private JSInterfaceJIT {
 inline void JIT::emit_op_loop(Instruction* currentInstruction) {
   emitTimeoutCheck();
   emit_op_jmp(currentInstruction);
+}
+
+inline void JIT::emit_op_loop_hint(Instruction*) {
+  emitOptimizationCheck(LoopOptimizationCheck);
 }
 
 inline void JIT::emit_op_loop_if_true(Instruction* currentInstruction) {

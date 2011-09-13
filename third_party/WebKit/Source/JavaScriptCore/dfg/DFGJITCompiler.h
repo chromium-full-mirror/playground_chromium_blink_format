@@ -353,6 +353,11 @@ class JITCompiler : public MacroAssembler {
         JSCallRecord(fastCall, slowCall, targetToCheck, isCall, codeOrigin));
   }
 
+  void noticeOSREntry(BasicBlock& basicBlock) {
+    m_jitCodeMapEncoder.append(basicBlock.bytecodeBegin,
+                               differenceBetween(m_startOfCode, label()));
+  }
+
  private:
   // Internal implementation to compile.
   void compileEntry();
@@ -394,6 +399,10 @@ class JITCompiler : public MacroAssembler {
   // Count of the number of CallRecords with exception handlers.
   Vector<CallRecord> m_calls;
   unsigned m_exceptionCheckCount;
+
+  // JIT code map for OSR entrypoints.
+  Label m_startOfCode;
+  CompactJITCodeMap::Encoder m_jitCodeMapEncoder;
 
   struct PropertyAccessRecord {
     PropertyAccessRecord(Call functionCall,

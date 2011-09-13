@@ -200,7 +200,6 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
         // JIT, so we can silently fail.
         m_evalCodeBlock = static_pointer_cast<EvalCodeBlock>(
             m_evalCodeBlock->releaseAlternative());
-        m_evalCodeBlock->dontOptimizeAnytimeSoon();
         return 0;
       }
       m_jitCodeForCall =
@@ -336,7 +335,6 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
       if (m_programCodeBlock->alternative()) {
         m_programCodeBlock = static_pointer_cast<ProgramCodeBlock>(
             m_programCodeBlock->releaseAlternative());
-        m_programCodeBlock->dontOptimizeAnytimeSoon();
         return 0;
       }
       m_jitCodeForCall =
@@ -485,7 +483,6 @@ JSObject* FunctionExecutable::compileForCallInternal(
       if (m_codeBlockForCall->alternative()) {
         m_codeBlockForCall = static_pointer_cast<FunctionCodeBlock>(
             m_codeBlockForCall->releaseAlternative());
-        m_codeBlockForCall->dontOptimizeAnytimeSoon();
         m_symbolTable = m_codeBlockForCall->sharedSymbolTable();
         return 0;
       }
@@ -580,7 +577,6 @@ JSObject* FunctionExecutable::compileForConstructInternal(
       if (m_codeBlockForConstruct->alternative()) {
         m_codeBlockForConstruct = static_pointer_cast<FunctionCodeBlock>(
             m_codeBlockForConstruct->releaseAlternative());
-        m_codeBlockForConstruct->dontOptimizeAnytimeSoon();
         m_symbolTable = m_codeBlockForConstruct->sharedSymbolTable();
         return 0;
       }

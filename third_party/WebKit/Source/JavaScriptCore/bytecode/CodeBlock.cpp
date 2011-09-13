@@ -1257,6 +1257,10 @@ void CodeBlock::dump(ExecState* exec,
              offset, location + offset);
       break;
     }
+    case op_loop_hint: {
+      printf("[%4d] loop_hint\n", location);
+      break;
+    }
     case op_switch_imm: {
       int tableIndex = (++it)->u.operand;
       int defaultTarget = (++it)->u.operand;
@@ -1641,8 +1645,6 @@ CodeBlock::CodeBlock(ScriptExecutable* ownerExecutable,
                      PassOwnPtr<CodeBlock> alternative)
     : m_globalObject(globalObject->globalData(), ownerExecutable, globalObject),
       m_heap(&m_globalObject->globalData().heap),
-      m_executeCounter(-1000)  // trigger optimization when sign bit clears
-      ,
       m_numCalleeRegisters(0),
       m_numVars(0),
       m_numParameters(0),
@@ -1667,6 +1669,8 @@ CodeBlock::CodeBlock(ScriptExecutable* ownerExecutable,
       m_symbolTable(symTab),
       m_alternative(alternative) {
   ASSERT(m_source);
+
+  optimizeAfterWarmUp();
 
 #if DUMP_CODE_BLOCK_STATISTICS
   liveCodeBlockSet.add(this);
@@ -2156,11 +2160,8 @@ CodeBlock* FunctionCodeBlock::replacement() {
 
 JSObject* ProgramCodeBlock::compileOptimized(ExecState* exec,
                                              ScopeChainNode* scopeChainNode) {
-  if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType())) {
-    // No OSR yet, so make sure we don't hit this again anytime soon.
-    dontOptimizeAnytimeSoon();
+  if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType()))
     return 0;
-  }
   JSObject* error = static_cast<ProgramExecutable*>(ownerExecutable())
                         ->compileOptimized(exec, scopeChainNode);
   return error;
@@ -2168,11 +2169,8 @@ JSObject* ProgramCodeBlock::compileOptimized(ExecState* exec,
 
 JSObject* EvalCodeBlock::compileOptimized(ExecState* exec,
                                           ScopeChainNode* scopeChainNode) {
-  if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType())) {
-    // No OSR yet, so make sure we don't hit this again anytime soon.
-    dontOptimizeAnytimeSoon();
+  if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType()))
     return 0;
-  }
   JSObject* error = static_cast<EvalExecutable*>(ownerExecutable())
                         ->compileOptimized(exec, scopeChainNode);
   return error;
@@ -2180,11 +2178,8 @@ JSObject* EvalCodeBlock::compileOptimized(ExecState* exec,
 
 JSObject* FunctionCodeBlock::compileOptimized(ExecState* exec,
                                               ScopeChainNode* scopeChainNode) {
-  if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType())) {
-    // No OSR yet, so make sure we don't hit this again anytime soon.
-    dontOptimizeAnytimeSoon();
+  if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType()))
     return 0;
-  }
   JSObject* error = static_cast<FunctionExecutable*>(ownerExecutable())
                         ->compileOptimizedFor(
                             exec, scopeChainNode,
