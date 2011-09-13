@@ -49,6 +49,7 @@
                       static_cast<int>(expected), static_cast<int>(actual));
 
 #include "CodeBlock.h"
+#include "CompactJITCodeMap.h"
 #include "Interpreter.h"
 #include "JSInterfaceJIT.h"
 #include "Opcode.h"
@@ -1366,6 +1367,8 @@ class JIT : private JSInterfaceJIT {
 
 #if ENABLE(TIERED_COMPILATION)
   bool m_canBeOptimized;
+  Label m_startOfCode;
+  CompactJITCodeMap::Encoder m_jitCodeMapEncoder;
 #endif
 } JIT_CLASS_ALIGNMENT;
 

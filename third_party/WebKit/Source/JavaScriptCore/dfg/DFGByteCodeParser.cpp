@@ -365,6 +365,8 @@ class ByteCodeParser {
     return getJSConstant(m_constant1);
   }
 
+  CodeOrigin currentCodeOrigin() { return CodeOrigin(m_currentIndex); }
+
   // These methods create a node and add it to the graph. If nodes of this type
   // are
   // 'mustGenerate' then the node  will implicitly be ref'ed to ensure
@@ -374,7 +376,7 @@ class ByteCodeParser {
                        NodeIndex child2 = NoNode,
                        NodeIndex child3 = NoNode) {
     NodeIndex resultIndex = (NodeIndex)m_graph.size();
-    m_graph.append(Node(op, m_currentIndex, child1, child2, child3));
+    m_graph.append(Node(op, currentCodeOrigin(), child1, child2, child3));
 
     if (op & NodeMustGenerate)
       m_graph.ref(resultIndex);
@@ -386,7 +388,7 @@ class ByteCodeParser {
                        NodeIndex child2 = NoNode,
                        NodeIndex child3 = NoNode) {
     NodeIndex resultIndex = (NodeIndex)m_graph.size();
-    m_graph.append(Node(op, m_currentIndex, info, child1, child2, child3));
+    m_graph.append(Node(op, currentCodeOrigin(), info, child1, child2, child3));
 
     if (op & NodeMustGenerate)
       m_graph.ref(resultIndex);
@@ -400,7 +402,7 @@ class ByteCodeParser {
                        NodeIndex child3 = NoNode) {
     NodeIndex resultIndex = (NodeIndex)m_graph.size();
     m_graph.append(
-        Node(op, m_currentIndex, info1, info2, child1, child2, child3));
+        Node(op, currentCodeOrigin(), info1, info2, child1, child2, child3));
 
     if (op & NodeMustGenerate)
       m_graph.ref(resultIndex);
@@ -412,7 +414,7 @@ class ByteCodeParser {
                        OpInfo info1,
                        OpInfo info2) {
     NodeIndex resultIndex = (NodeIndex)m_graph.size();
-    m_graph.append(Node(Node::VarArg, op, m_currentIndex, info1, info2,
+    m_graph.append(Node(Node::VarArg, op, currentCodeOrigin(), info1, info2,
                         m_graph.m_varArgChildren.size() - m_numPassedVarArgs,
                         m_numPassedVarArgs));
 

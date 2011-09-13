@@ -53,6 +53,7 @@ class SpeculationRecovery;
 
 struct EntryLocation;
 struct SpeculationCheck;
+struct OSRExit;
 
 #ifndef NDEBUG
 typedef void (*V_DFGDebugOperation_EP)(ExecState*, void*);
@@ -83,27 +84,27 @@ struct CallRecord {
   CallRecord(MacroAssembler::Call call,
              FunctionPtr function,
              MacroAssembler::Jump exceptionCheck,
-             ExceptionInfo exceptionInfo)
+             CodeOrigin codeOrigin)
       : m_call(call),
         m_function(function),
         m_exceptionCheck(exceptionCheck),
-        m_exceptionInfo(exceptionInfo),
+        m_codeOrigin(codeOrigin),
         m_handlesExceptions(true) {}
 
   // Constructor for a call that may cause exceptions, but which are handled
   // through some mechanism other than the in-line exception handler.
   CallRecord(MacroAssembler::Call call,
              FunctionPtr function,
-             ExceptionInfo exceptionInfo)
+             CodeOrigin codeOrigin)
       : m_call(call),
         m_function(function),
-        m_exceptionInfo(exceptionInfo),
+        m_codeOrigin(codeOrigin),
         m_handlesExceptions(true) {}
 
   MacroAssembler::Call m_call;
   FunctionPtr m_function;
   MacroAssembler::Jump m_exceptionCheck;
-  ExceptionInfo m_exceptionInfo;
+  CodeOrigin m_codeOrigin;
   bool m_handlesExceptions;
 };
 
@@ -189,8 +190,8 @@ class JITCompiler : public MacroAssembler {
   }
 
   // Notify the JIT of a call that does not require linking.
-  void notifyCall(Call call, unsigned exceptionInfo) {
-    m_calls.append(CallRecord(call, FunctionPtr(), exceptionInfo));
+  void notifyCall(Call call, CodeOrigin codeOrigin) {
+    m_calls.append(CallRecord(call, FunctionPtr(), codeOrigin));
   }
 
   // Add a call out from JIT code, without an exception check.
@@ -202,23 +203,23 @@ class JITCompiler : public MacroAssembler {
 
   // Add a call out from JIT code, with an exception check.
   Call appendCallWithExceptionCheck(const FunctionPtr& function,
-                                    unsigned exceptionInfo) {
+                                    CodeOrigin codeOrigin) {
     Call functionCall = call();
     Jump exceptionCheck =
         branchTestPtr(NonZero, AbsoluteAddress(&globalData()->exception));
     m_calls.append(
-        CallRecord(functionCall, function, exceptionCheck, exceptionInfo));
+        CallRecord(functionCall, function, exceptionCheck, codeOrigin));
     return functionCall;
   }
 
   // Add a call out from JIT code, with a fast exception check that tests if the
   // return value is zero.
   Call appendCallWithFastExceptionCheck(const FunctionPtr& function,
-                                        unsigned exceptionInfo) {
+                                        CodeOrigin codeOrigin) {
     Call functionCall = call();
     Jump exceptionCheck = branchTestPtr(Zero, GPRInfo::returnValueGPR);
     m_calls.append(
-        CallRecord(functionCall, function, exceptionCheck, exceptionInfo));
+        CallRecord(functionCall, function, exceptionCheck, codeOrigin));
     return functionCall;
   }
 
@@ -347,9 +348,9 @@ class JITCompiler : public MacroAssembler {
                  Call slowCall,
                  DataLabelPtr targetToCheck,
                  bool isCall,
-                 unsigned exceptionInfo) {
+                 CodeOrigin codeOrigin) {
     m_jsCalls.append(
-        JSCallRecord(fastCall, slowCall, targetToCheck, isCall, exceptionInfo));
+        JSCallRecord(fastCall, slowCall, targetToCheck, isCall, codeOrigin));
   }
 
  private:
@@ -363,6 +364,13 @@ class JITCompiler : public MacroAssembler {
   void fillNumericToDouble(NodeIndex, FPRReg, GPRReg temporary);
   void fillInt32ToInteger(NodeIndex, GPRReg);
   void fillToJS(NodeIndex, GPRReg);
+
+#if ENABLE(DFG_OSR_EXIT)
+  void exitSpeculativeWithOSR(const OSRExit&,
+                              SpeculationRecovery*,
+                              Vector<BytecodeAndMachineOffset>& decodedCodeMap);
+  void linkOSRExits(SpeculativeJIT&);
+#else
   void jumpFromSpeculativeToNonSpeculative(
       const SpeculationCheck&,
       const EntryLocation&,
@@ -370,6 +378,7 @@ class JITCompiler : public MacroAssembler {
       NodeToRegisterMap& checkNodeToRegisterMap,
       NodeToRegisterMap& entryNodeToRegisterMap);
   void linkSpeculationChecks(SpeculativeJIT&, NonSpeculativeJIT&);
+#endif
 
   // The globalData, used to access constants such as the vPtrs.
   JSGlobalData* m_globalData;
@@ -441,18 +450,18 @@ class JITCompiler : public MacroAssembler {
                  Call slowCall,
                  DataLabelPtr targetToCheck,
                  bool isCall,
-                 unsigned exceptionInfo)
+                 CodeOrigin codeOrigin)
         : m_fastCall(fastCall),
           m_slowCall(slowCall),
           m_targetToCheck(targetToCheck),
           m_isCall(isCall),
-          m_exceptionInfo(exceptionInfo) {}
+          m_codeOrigin(codeOrigin) {}
 
     Call m_fastCall;
     Call m_slowCall;
     DataLabelPtr m_targetToCheck;
     bool m_isCall;
-    unsigned m_exceptionInfo;
+    CodeOrigin m_codeOrigin;
   };
 
   Vector<PropertyAccessRecord, 4> m_propertyAccesses;
