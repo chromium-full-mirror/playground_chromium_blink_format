@@ -80,4 +80,8 @@ void RenderRubyText::adjustInlineDirectionLineBounds(
   logicalWidth -= inset;
 }
 
+bool RenderRubyText::avoidsFloats() const {
+  return true;
+}
+
 }  // namespace WebCore
