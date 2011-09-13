@@ -60,22 +60,21 @@ void WorkerFileWriterCallbacksBridge::postWriteToMainThread(long long position,
                                                             const KURL& data) {
   ASSERT(!m_operationInProgress);
   m_operationInProgress = true;
-  dispatchTaskToMainThread(createCallbackTask(
-      &writeOnMainThread, AllowCrossThreadAccess(this), position, data));
+  dispatchTaskToMainThread(
+      createCallbackTask(&writeOnMainThread, this, position, data));
 }
 
 void WorkerFileWriterCallbacksBridge::postTruncateToMainThread(
     long long length) {
   ASSERT(!m_operationInProgress);
   m_operationInProgress = true;
-  dispatchTaskToMainThread(createCallbackTask(
-      &truncateOnMainThread, AllowCrossThreadAccess(this), length));
+  dispatchTaskToMainThread(
+      createCallbackTask(&truncateOnMainThread, this, length));
 }
 
 void WorkerFileWriterCallbacksBridge::postAbortToMainThread() {
   ASSERT(m_operationInProgress);
-  dispatchTaskToMainThread(
-      createCallbackTask(&abortOnMainThread, AllowCrossThreadAccess(this)));
+  dispatchTaskToMainThread(createCallbackTask(&abortOnMainThread, this));
 }
 
 void WorkerFileWriterCallbacksBridge::postShutdownToMainThread(
@@ -124,18 +123,18 @@ void WorkerFileWriterCallbacksBridge::shutdownOnMainThread(
 }
 
 void WorkerFileWriterCallbacksBridge::didWrite(long long bytes, bool complete) {
-  dispatchTaskToWorkerThread(createCallbackTask(
-      &didWriteOnWorkerThread, AllowCrossThreadAccess(this), bytes, complete));
+  dispatchTaskToWorkerThread(
+      createCallbackTask(&didWriteOnWorkerThread, this, bytes, complete));
 }
 
 void WorkerFileWriterCallbacksBridge::didFail(WebFileError error) {
-  dispatchTaskToWorkerThread(createCallbackTask(
-      &didFailOnWorkerThread, AllowCrossThreadAccess(this), error));
+  dispatchTaskToWorkerThread(
+      createCallbackTask(&didFailOnWorkerThread, this, error));
 }
 
 void WorkerFileWriterCallbacksBridge::didTruncate() {
-  dispatchTaskToWorkerThread(createCallbackTask(&didTruncateOnWorkerThread,
-                                                AllowCrossThreadAccess(this)));
+  dispatchTaskToWorkerThread(
+      createCallbackTask(&didTruncateOnWorkerThread, this));
 }
 
 static const char fileWriterOperationsMode[] = "fileWriterOperationsMode";
@@ -163,8 +162,7 @@ WorkerFileWriterCallbacksBridge::WorkerFileWriterCallbacksBridge(
 }
 
 void WorkerFileWriterCallbacksBridge::postInitToMainThread(const KURL& path) {
-  dispatchTaskToMainThread(createCallbackTask(
-      &initOnMainThread, AllowCrossThreadAccess(this), path));
+  dispatchTaskToMainThread(createCallbackTask(&initOnMainThread, this, path));
 }
 
 WorkerFileWriterCallbacksBridge::~WorkerFileWriterCallbacksBridge() {
@@ -228,17 +226,15 @@ void WorkerFileWriterCallbacksBridge::runTaskOnWorkerThread(
 void WorkerFileWriterCallbacksBridge::dispatchTaskToMainThread(
     PassOwnPtr<ScriptExecutionContext::Task> task) {
   ASSERT(m_workerContext->isContextThread());
-  WebWorkerBase::dispatchTaskToMainThread(createCallbackTask(
-      &runTaskOnMainThread, AllowCrossThreadAccess(this), task));
+  WebWorkerBase::dispatchTaskToMainThread(
+      createCallbackTask(&runTaskOnMainThread, this, task));
 }
 
 void WorkerFileWriterCallbacksBridge::dispatchTaskToWorkerThread(
     PassOwnPtr<ScriptExecutionContext::Task> task) {
   ASSERT(isMainThread());
   m_proxy->postTaskForModeToWorkerContext(
-      createCallbackTask(&runTaskOnWorkerThread, AllowCrossThreadAccess(this),
-                         task),
-      m_mode);
+      createCallbackTask(&runTaskOnWorkerThread, this, task), m_mode);
 }
 
 bool WorkerFileWriterCallbacksBridge::waitForOperationToComplete() {
