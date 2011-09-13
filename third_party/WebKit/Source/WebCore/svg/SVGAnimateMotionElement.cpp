@@ -82,11 +82,8 @@ bool SVGAnimateMotionElement::hasValidAttributeType() {
       targetElement->hasTagName(polygonTag) ||
       targetElement->hasTagName(textTag) ||
       targetElement->hasTagName(clipPathTag) ||
-      targetElement->hasTagName(maskTag) || targetElement->hasTagName(aTag)
-#if ENABLE(SVG_FOREIGN_OBJECT)
-      || targetElement->hasTagName(foreignObjectTag)
-#endif
-          )
+      targetElement->hasTagName(maskTag) || targetElement->hasTagName(aTag) ||
+      targetElement->hasTagName(foreignObjectTag))
     return true;
   return false;
 }

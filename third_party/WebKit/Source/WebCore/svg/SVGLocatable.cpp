@@ -34,11 +34,9 @@ namespace WebCore {
 
 static bool isViewportElement(Node* node) {
   return (node->hasTagName(SVGNames::svgTag) ||
-          node->hasTagName(SVGNames::symbolTag)
-#if ENABLE(SVG_FOREIGN_OBJECT)
-          || node->hasTagName(SVGNames::foreignObjectTag)
-#endif
-          || node->hasTagName(SVGNames::imageTag));
+          node->hasTagName(SVGNames::symbolTag) ||
+          node->hasTagName(SVGNames::foreignObjectTag) ||
+          node->hasTagName(SVGNames::imageTag));
 }
 
 SVGElement* SVGLocatable::nearestViewportElement(const SVGElement* element) {
