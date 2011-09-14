@@ -167,9 +167,6 @@ struct AlreadyHashed : IntHash<unsigned> {
     return newHash;
   }
 };
-
-template <>
-struct HashTraits<String> : SimpleClassHashTraits<String> {};
 }
 
 using WTF::StringHash;
