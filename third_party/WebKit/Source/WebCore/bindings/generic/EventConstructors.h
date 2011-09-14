@@ -72,6 +72,14 @@ namespace WebCore {
   FILL_PROPERTY(newURL)                                                      \
   DICTIONARY_END(HashChangeEvent)
 
+#define INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_PAGE_TRANSITION_EVENT(      \
+    DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
+                                                                             \
+  DICTIONARY_START(PageTransitionEvent)                                      \
+  FILL_PARENT_PROPERTIES(Event)                                              \
+  FILL_PROPERTY(persisted)                                                   \
+  DICTIONARY_END(PageTransitionEvent)
+
 #define INSTANTIATE_ALL_EVENT_INITIALIZING_CONSTRUCTORS(                       \
     DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY)   \
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_EVENT(                              \
@@ -83,6 +91,8 @@ namespace WebCore {
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_WEBKIT_ANIMATION_EVENT(             \
       DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_HASH_CHANGE_EVENT(                  \
+      DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
+  INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_PAGE_TRANSITION_EVENT(              \
       DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY)
 
 }  // namespace WebCore

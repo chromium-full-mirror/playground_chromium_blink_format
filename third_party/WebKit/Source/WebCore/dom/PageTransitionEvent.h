@@ -30,6 +30,12 @@
 
 namespace WebCore {
 
+struct PageTransitionEventInit : public EventInit {
+  PageTransitionEventInit();
+
+  bool persisted;
+};
+
 class PageTransitionEvent : public Event {
  public:
   static PassRefPtr<PageTransitionEvent> create() {
@@ -38,6 +44,11 @@ class PageTransitionEvent : public Event {
   static PassRefPtr<PageTransitionEvent> create(const AtomicString& type,
                                                 bool persisted) {
     return adoptRef(new PageTransitionEvent(type, persisted));
+  }
+  static PassRefPtr<PageTransitionEvent> create(
+      const AtomicString& type,
+      const PageTransitionEventInit& initializer) {
+    return adoptRef(new PageTransitionEvent(type, initializer));
   }
 
   virtual ~PageTransitionEvent();
@@ -54,6 +65,7 @@ class PageTransitionEvent : public Event {
  private:
   PageTransitionEvent();
   PageTransitionEvent(const AtomicString& type, bool persisted);
+  PageTransitionEvent(const AtomicString&, const PageTransitionEventInit&);
 
   bool m_persisted;
 };
