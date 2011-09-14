@@ -78,6 +78,8 @@ class CCTiledLayerImpl : public CCLayerImpl {
  private:
   explicit CCTiledLayerImpl(int id);
 
+  virtual const char* layerTypeAsString() const { return "ContentLayer"; }
+
   // Draw all tiles that intersect with the content rect.
   void draw(LayerRendererChromium*,
             const IntRect& contentRect,

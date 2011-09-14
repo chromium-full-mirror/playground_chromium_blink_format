@@ -61,8 +61,7 @@ class CCLayerTreeHostImpl {
   void finishAllRendering();
   int frameNumber() const { return m_frameNumber; }
 
-  bool initializeLayerRenderer(CCLayerTreeHost* ownerHack,
-                               PassRefPtr<GraphicsContext3D>);
+  bool initializeLayerRenderer(PassRefPtr<GraphicsContext3D>);
   bool isContextLost();
   LayerRendererChromium* layerRenderer() { return m_layerRenderer.get(); }
   const LayerRendererCapabilities& layerRendererCapabilities() const;
@@ -84,6 +83,8 @@ class CCLayerTreeHostImpl {
   void setViewport(const IntSize& viewportSize);
   const IntSize& viewportSize() const { return m_viewportSize; }
   void setZoomAnimatorScale(double);
+
+  const CCSettings& settings() const { return m_settings; }
 
  protected:
   explicit CCLayerTreeHostImpl(const CCSettings&);

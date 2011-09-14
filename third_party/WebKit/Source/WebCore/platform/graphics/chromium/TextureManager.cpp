@@ -47,6 +47,18 @@ static size_t memoryUseBytes(IntSize size, GC3Denum textureFormat) {
   return size.width() * size.height() * componentsPerPixel * bytesPerComponent;
 }
 
+size_t TextureManager::highLimitBytes() {
+  return 128 * 1024 * 1024;
+}
+
+size_t TextureManager::reclaimLimitBytes() {
+  return 64 * 1024 * 1024;
+}
+
+size_t TextureManager::lowLimitBytes() {
+  return 3 * 1024 * 1024;
+}
+
 TextureManager::TextureManager(size_t memoryLimitBytes, int maxTextureSize)
     : m_memoryLimitBytes(memoryLimitBytes),
       m_memoryUseBytes(0),
@@ -131,12 +143,23 @@ void TextureManager::addTexture(TextureToken token, TextureInfo info) {
 }
 
 void TextureManager::deleteEvictedTextures(GraphicsContext3D* context) {
-  ASSERT(context == m_associatedContextDebugOnly);
-  for (size_t i = 0; i < m_evictedTextureIds.size(); ++i) {
-    if (m_evictedTextureIds[i])
-      GLC(context, context->deleteTexture(m_evictedTextureIds[i]));
+  if (context) {
+    for (size_t i = 0; i < m_evictedTextures.size(); ++i) {
+      if (m_evictedTextures[i].textureId) {
+#ifndef NDEBUG
+        ASSERT(m_evictedTextures[i].allocatingContext == context);
+#endif
+        GLC(context, context->deleteTexture(m_evictedTextures[i].textureId));
+      }
+    }
   }
-  m_evictedTextureIds.clear();
+  m_evictedTextures.clear();
+}
+
+void TextureManager::evictAndDeleteAllTextures(GraphicsContext3D* context) {
+  unprotectAllTextures();
+  reduceMemoryToLimit(0);
+  deleteEvictedTextures(context);
 }
 
 void TextureManager::removeTexture(TextureToken token, TextureInfo info) {
@@ -146,12 +169,16 @@ void TextureManager::removeTexture(TextureToken token, TextureInfo info) {
   m_textures.remove(token);
   ASSERT(m_textureLRUSet.contains(token));
   m_textureLRUSet.remove(token);
-  m_evictedTextureIds.append(info.textureId);
+  EvictionEntry entry;
+  entry.textureId = info.textureId;
+#ifndef NDEBUG
+  entry.allocatingContext = info.allocatingContext;
+#endif
+  m_evictedTextures.append(entry);
 }
 
 unsigned TextureManager::allocateTexture(GraphicsContext3D* context,
                                          TextureToken token) {
-  ASSERT(context == m_associatedContextDebugOnly);
   TextureMap::iterator it = m_textures.find(token);
   ASSERT(it != m_textures.end());
   TextureInfo* info = &it.get()->second;
@@ -180,6 +207,9 @@ unsigned TextureManager::allocateTexture(GraphicsContext3D* context,
                    info->size.width(), info->size.height(), 0, info->format,
                    GraphicsContext3D::UNSIGNED_BYTE));
   info->textureId = textureId;
+#ifndef NDEBUG
+  info->allocatingContext = context;
+#endif
   return textureId;
 }
 
@@ -208,6 +238,9 @@ bool TextureManager::requestTexture(TextureToken token,
   info.format = format;
   info.textureId = 0;
   info.isProtected = true;
+#ifndef NDEBUG
+  info.allocatingContext = 0;
+#endif
   addTexture(token, info);
   return true;
 }

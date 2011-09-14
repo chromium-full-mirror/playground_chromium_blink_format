@@ -66,7 +66,7 @@ GraphicsContext3D* CCLayerTreeHostImpl::context() {
 void CCLayerTreeHostImpl::drawLayers() {
   TRACE_EVENT("CCLayerTreeHostImpl::drawLayers", this, 0);
   ASSERT(m_layerRenderer);
-  if (m_layerRenderer->owner()->rootLayer())
+  if (m_layerRenderer->rootLayer())
     m_layerRenderer->drawLayers();
 
   ++m_frameNumber;
@@ -102,22 +102,13 @@ void CCLayerTreeHostImpl::setRootLayer(PassRefPtr<CCLayerImpl> layer) {
 
 void CCLayerTreeHostImpl::setVisible(bool visible) {
   if (m_layerRenderer && !visible)
-    m_layerRenderer->releaseTextures();
+    m_layerRenderer->releaseRenderSurfaceTextures();
 }
 
 bool CCLayerTreeHostImpl::initializeLayerRenderer(
-    CCLayerTreeHost* implHack,
     PassRefPtr<GraphicsContext3D> context) {
-  // If m_layerRenderer exists, then we are recovering from a lost context
-  bool recreatingRenderer = m_layerRenderer;
-
-  // First time layerRenderer creation
   RefPtr<LayerRendererChromium> layerRenderer;
-  if (!recreatingRenderer)
-    layerRenderer = LayerRendererChromium::create(implHack, this, context);
-  else
-    layerRenderer =
-        LayerRendererChromium::create(m_layerRenderer->owner(), this, context);
+  layerRenderer = LayerRendererChromium::create(this, context);
 
   // If creation failed, and we had asked for accelerated painting, disable
   // accelerated painting
@@ -125,11 +116,15 @@ bool CCLayerTreeHostImpl::initializeLayerRenderer(
   if (!layerRenderer && m_settings.acceleratePainting) {
     m_settings.acceleratePainting = false;
 
-    if (!recreatingRenderer)
-      layerRenderer = LayerRendererChromium::create(implHack, this, context);
-    else
-      layerRenderer = LayerRendererChromium::create(m_layerRenderer->owner(),
-                                                    this, context);
+    layerRenderer = LayerRendererChromium::create(this, context);
+  }
+
+  // If we had a previous layer renderer, then its context must have been lost
+  // along with all of its resources.
+  // Let the old layer renderer known its resources are gone.
+  if (m_layerRenderer) {
+    m_layerRenderer->setContentsTextureMemoryUseBytes(0);
+    m_layerRenderer->close();
   }
 
   m_layerRenderer = layerRenderer;
