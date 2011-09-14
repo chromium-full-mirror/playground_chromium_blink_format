@@ -360,6 +360,7 @@ class GraphicsContext {
                       ColorSpace styleColorSpace,
                       const IntRect& destRect,
                       const IntRect& srcRect,
+                      const FloatSize& tileScaleFactor,
                       Image::TileRule hRule = Image::StretchTile,
                       Image::TileRule vRule = Image::StretchTile,
                       CompositeOperator = CompositeSourceOver,

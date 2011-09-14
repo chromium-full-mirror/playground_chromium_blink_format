@@ -204,6 +204,7 @@ class Image : public RefCounted<Image> {
   void drawTiled(GraphicsContext*,
                  const FloatRect& dstRect,
                  const FloatRect& srcRect,
+                 const FloatSize& tileScaleFactor,
                  TileRule hRule,
                  TileRule vRule,
                  ColorSpace styleColorSpace,
