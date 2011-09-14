@@ -165,6 +165,10 @@ class CodeOrigin {
                                                  */                                                                                 \
       macro(ValueToNumber, NodeResultNumber | NodeMustGenerate)                                                                     \
                                                                                                                                     \
+      /* A variant of ValueToNumber, which a hint that the parents will always                                                      \
+         use this as a double. */                                                                                                   \
+      macro(ValueToDouble, NodeResultNumber | NodeMustGenerate)                                                                     \
+                                                                                                                                    \
       /* Add of values may either be arithmetic, or result in string                                                                \
          concatenation. */                                                                                                          \
       macro(ValueAdd, NodeResultJS | NodeMustGenerate)                                                                              \
