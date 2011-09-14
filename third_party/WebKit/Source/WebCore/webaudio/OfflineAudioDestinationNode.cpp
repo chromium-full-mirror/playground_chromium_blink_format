@@ -48,6 +48,7 @@ OfflineAudioDestinationNode::OfflineAudioDestinationNode(
     AudioBuffer* renderTarget)
     : AudioDestinationNode(context, renderTarget->sampleRate()),
       m_renderTarget(renderTarget),
+      m_renderThread(0),
       m_startedRendering(false) {
   m_renderBus = adoptPtr(
       new AudioBus(renderTarget->numberOfChannels(), renderQuantumSize));
@@ -56,9 +57,6 @@ OfflineAudioDestinationNode::OfflineAudioDestinationNode(
 }
 
 OfflineAudioDestinationNode::~OfflineAudioDestinationNode() {
-  if (m_renderThread)
-    waitForThreadCompletion(m_renderThread, 0);
-
   uninitialize();
 }
 
@@ -84,6 +82,7 @@ void OfflineAudioDestinationNode::startRendering() {
 
   if (!m_startedRendering) {
     m_startedRendering = true;
+    ref();  // See corresponding deref() call in notifyCompleteDispatch().
     m_renderThread = createThread(OfflineAudioDestinationNode::renderEntry,
                                   this, "offline renderer");
   }
@@ -149,8 +148,6 @@ void OfflineAudioDestinationNode::render() {
   }
 
   // Our work is done. Let the AudioContext know.
-  // See corresponding deref() call in notifyCompleteDispatch().
-  ref();
   callOnMainThread(notifyCompleteDispatch, this);
 }
 
