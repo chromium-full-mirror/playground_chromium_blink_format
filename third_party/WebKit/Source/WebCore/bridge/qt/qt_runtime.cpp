@@ -1079,8 +1079,7 @@ const ClassInfo QtRuntimeMethod::s_info = {"QtRuntimeMethod",
 QtRuntimeMethod::QtRuntimeMethod(QtRuntimeMethodData* dd,
                                  ExecState* exec,
                                  Structure* structure,
-                                 const Identifier& identifier,
-                                 PassRefPtr<QtInstance> instance)
+                                 const Identifier& identifier)
     : InternalFunction(exec->lexicalGlobalObject(), structure), d_ptr(dd) {}
 
 void QtRuntimeMethod::finishCreation(ExecState* exec,
@@ -1508,8 +1507,7 @@ QtRuntimeMetaMethod::QtRuntimeMetaMethod(ExecState* exec,
     : QtRuntimeMethod(new QtRuntimeMetaMethodData(),
                       exec,
                       structure,
-                      identifier,
-                      instance) {
+                      identifier) {
   finishCreation(exec, identifier, instance, index, signature, allowPrivate);
 }
 
@@ -1694,8 +1692,7 @@ QtRuntimeConnectionMethod::QtRuntimeConnectionMethod(
     : QtRuntimeMethod(new QtRuntimeConnectionMethodData(),
                       exec,
                       structure,
-                      identifier,
-                      instance) {
+                      identifier) {
   finishCreation(exec, identifier, isConnect, instance, index, signature);
 }
 

@@ -150,8 +150,7 @@ class QtRuntimeMethod : public InternalFunction {
   QtRuntimeMethod(QtRuntimeMethodData* dd,
                   ExecState*,
                   Structure*,
-                  const Identifier& name,
-                  PassRefPtr<QtInstance>);
+                  const Identifier& name);
   QtRuntimeMethodData* d_ptr;
 };
 
