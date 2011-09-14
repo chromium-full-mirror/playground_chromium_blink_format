@@ -154,6 +154,10 @@ class WebFrame : public APIObject {
   }
   LoadListener* loadListener() const { return m_loadListener; }
 
+#if PLATFORM(MAC) || PLATFORM(WIN)
+  RetainPtr<CFDataRef> webArchiveData() const;
+#endif
+
  private:
   static PassRefPtr<WebFrame> create();
   WebFrame();

@@ -92,6 +92,8 @@ WK_EXPORT WKStringRef
 WKBundleFrameCopyMIMETypeForResourceWithURL(WKBundleFrameRef frame,
                                             WKURLRef url);
 
+WK_EXPORT WKDataRef WKBundleFrameCopyWebArchive(WKBundleFrameRef frame);
+
 #ifdef __cplusplus
 }
 #endif
