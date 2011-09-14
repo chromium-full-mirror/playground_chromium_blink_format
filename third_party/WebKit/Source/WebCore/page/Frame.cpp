@@ -251,8 +251,6 @@ Frame::~Frame() {
        it != stop; ++it)
     (*it)->frameDestroyed();
 
-  InspectorInstrumentation::frameDestroyed(this);
-
   if (m_view) {
     m_view->hide();
     m_view->clearFrame();

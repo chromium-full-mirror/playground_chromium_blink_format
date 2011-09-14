@@ -839,14 +839,6 @@ void InspectorInstrumentation::didCommitLoadImpl(
     pageAgent->frameNavigated(loader);
 }
 
-void InspectorInstrumentation::frameDestroyedImpl(
-    InstrumentingAgents* instrumentingAgents,
-    Frame* frame) {
-  if (InspectorPageAgent* inspectorPageAgent =
-          instrumentingAgents->inspectorPageAgent())
-    inspectorPageAgent->frameDestroyed(frame);
-}
-
 void InspectorInstrumentation::loaderDetachedFromFrameImpl(
     InstrumentingAgents* instrumentingAgents,
     DocumentLoader* loader) {
