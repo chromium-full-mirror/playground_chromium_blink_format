@@ -769,14 +769,6 @@ WebApplicationCacheHost* WebViewHost::createApplicationCacheHost(
   return webkit_support::CreateApplicationCacheHost(frame, client);
 }
 
-bool WebViewHost::allowPlugins(WebFrame* frame, bool enabledPerSettings) {
-  return enabledPerSettings;
-}
-
-bool WebViewHost::allowImages(WebFrame* frame, bool enabledPerSettings) {
-  return enabledPerSettings;
-}
-
 void WebViewHost::loadURLExternally(WebFrame* frame,
                                     const WebURLRequest& request,
                                     WebNavigationPolicy policy) {
@@ -1124,10 +1116,6 @@ void WebViewHost::didRunInsecureContent(WebFrame*,
                                         const WebURL& insecureURL) {
   if (m_shell->shouldDumpFrameLoadCallbacks())
     fputs("didRunInsecureContent\n", stdout);
-}
-
-bool WebViewHost::allowScript(WebFrame*, bool enabledPerSettings) {
-  return enabledPerSettings;
 }
 
 void WebViewHost::openFileSystem(WebFrame* frame,

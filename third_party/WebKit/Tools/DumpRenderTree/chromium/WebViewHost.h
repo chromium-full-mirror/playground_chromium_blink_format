@@ -218,8 +218,6 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   virtual WebKit::WebApplicationCacheHost* createApplicationCacheHost(
       WebKit::WebFrame*,
       WebKit::WebApplicationCacheHostClient*);
-  virtual bool allowPlugins(WebKit::WebFrame*, bool enabledPerSettings);
-  virtual bool allowImages(WebKit::WebFrame*, bool enabledPerSettings);
   virtual void loadURLExternally(WebKit::WebFrame*,
                                  const WebKit::WebURLRequest&,
                                  WebKit::WebNavigationPolicy);
@@ -285,7 +283,6 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   virtual void didRunInsecureContent(WebKit::WebFrame*,
                                      const WebKit::WebSecurityOrigin&,
                                      const WebKit::WebURL&);
-  virtual bool allowScript(WebKit::WebFrame*, bool enabledPerSettings);
   virtual void openFileSystem(WebKit::WebFrame*,
                               WebKit::WebFileSystem::Type,
                               long long size,
