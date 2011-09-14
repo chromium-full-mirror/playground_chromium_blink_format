@@ -274,8 +274,11 @@ ScriptValue ScriptDebugServer::currentCallFrame() {
   v8::Handle<v8::Value> argv[] = {m_executionState.get()};
   v8::Handle<v8::Value> currentCallFrameV8 =
       currentCallFrameFunction->Call(m_debuggerScript.get(), 1, argv);
+
+  ASSERT(!currentCallFrameV8.IsEmpty());
   if (!currentCallFrameV8->IsObject())
     return ScriptValue(v8::Null());
+
   RefPtr<JavaScriptCallFrame> currentCallFrame = JavaScriptCallFrame::create(
       v8::Debug::GetDebugContext(),
       v8::Handle<v8::Object>::Cast(currentCallFrameV8));
