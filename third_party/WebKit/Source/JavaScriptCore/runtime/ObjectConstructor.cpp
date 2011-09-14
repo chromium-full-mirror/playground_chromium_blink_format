@@ -85,13 +85,9 @@ DontEnum|Function 1
 @end
 */
 
-ObjectConstructor::ObjectConstructor(ExecState* exec,
-                                     JSGlobalObject* globalObject,
-                                     Structure* structure,
-                                     ObjectPrototype* objectPrototype)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, objectPrototype);
-}
+ObjectConstructor::ObjectConstructor(JSGlobalObject* globalObject,
+                                     Structure* structure)
+    : InternalFunction(globalObject, structure) {}
 
 void ObjectConstructor::finishCreation(ExecState* exec,
                                        ObjectPrototype* objectPrototype) {

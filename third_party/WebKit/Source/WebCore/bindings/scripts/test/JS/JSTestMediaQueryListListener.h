@@ -36,9 +36,12 @@ class JSTestMediaQueryListListener : public JSDOMWrapper {
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject,
       PassRefPtr<TestMediaQueryListListener> impl) {
-    return new (JSC::allocateCell<JSTestMediaQueryListListener>(
-        globalObject->globalData().heap))
-        JSTestMediaQueryListListener(structure, globalObject, impl);
+    JSTestMediaQueryListListener* ptr =
+        new (JSC::allocateCell<JSTestMediaQueryListListener>(
+            globalObject->globalData().heap))
+            JSTestMediaQueryListListener(structure, globalObject, impl);
+    ptr->finishCreation(globalObject->globalData());
+    return ptr;
   }
 
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
@@ -68,6 +71,7 @@ class JSTestMediaQueryListListener : public JSDOMWrapper {
   JSTestMediaQueryListListener(JSC::Structure*,
                                JSDOMGlobalObject*,
                                PassRefPtr<TestMediaQueryListListener>);
+  void finishCreation(JSC::JSGlobalData&);
   static const unsigned StructureFlags =
       JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
 };
@@ -85,10 +89,13 @@ class JSTestMediaQueryListListenerPrototype : public JSC::JSNonFinalObject {
       JSC::JSGlobalData& globalData,
       JSC::JSGlobalObject* globalObject,
       JSC::Structure* structure) {
-    return new (JSC::allocateCell<JSTestMediaQueryListListenerPrototype>(
-        globalData.heap))
-        JSTestMediaQueryListListenerPrototype(globalData, globalObject,
-                                              structure);
+    JSTestMediaQueryListListenerPrototype* ptr =
+        new (JSC::allocateCell<JSTestMediaQueryListListenerPrototype>(
+            globalData.heap))
+            JSTestMediaQueryListListenerPrototype(globalData, globalObject,
+                                                  structure);
+    ptr->finishCreation(globalData);
+    return ptr;
   }
 
   static const JSC::ClassInfo s_info;
@@ -110,9 +117,7 @@ class JSTestMediaQueryListListenerPrototype : public JSC::JSNonFinalObject {
   JSTestMediaQueryListListenerPrototype(JSC::JSGlobalData& globalData,
                                         JSC::JSGlobalObject*,
                                         JSC::Structure* structure)
-      : JSC::JSNonFinalObject(globalData, structure) {
-    finishCreation(globalData);
-  }
+      : JSC::JSNonFinalObject(globalData, structure) {}
 
  protected:
   static const unsigned StructureFlags =

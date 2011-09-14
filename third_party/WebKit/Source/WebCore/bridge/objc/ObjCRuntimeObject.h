@@ -45,8 +45,11 @@ class ObjCRuntimeObject : public RuntimeObject {
     // We need to pass in the right global object for "i".
     Structure* structure =
         WebCore::deprecatedGetDOMStructure<ObjCRuntimeObject>(exec);
-    return new (allocateCell<ObjCRuntimeObject>(*exec->heap()))
-        ObjCRuntimeObject(exec, globalObject, inst, structure);
+    ObjCRuntimeObject* object =
+        new (allocateCell<ObjCRuntimeObject>(*exec->heap()))
+            ObjCRuntimeObject(exec, globalObject, inst, structure);
+    object->finishCreation(globalObject);
+    return object;
   }
 
   virtual ~ObjCRuntimeObject();

@@ -45,11 +45,10 @@ const ClassInfo JSDOMGlobalObject::s_info = {"DOMGlobalObject",
 
 JSDOMGlobalObject::JSDOMGlobalObject(JSGlobalData& globalData,
                                      Structure* structure,
-                                     PassRefPtr<DOMWrapperWorld> world,
-                                     JSObject* thisValue)
-    : JSGlobalObject(globalData, structure), m_currentEvent(0), m_world(world) {
-  finishCreation(globalData, thisValue);
-}
+                                     PassRefPtr<DOMWrapperWorld> world)
+    : JSGlobalObject(globalData, structure),
+      m_currentEvent(0),
+      m_world(world) {}
 
 void JSDOMGlobalObject::finishCreation(JSGlobalData& globalData,
                                        JSObject* thisValue) {

@@ -35,19 +35,19 @@ class BooleanConstructor : public InternalFunction {
   static BooleanConstructor* create(ExecState* exec,
                                     JSGlobalObject* globalObject,
                                     Structure* structure,
-                                    BooleanPrototype* boolPrototype) {
-    return new (allocateCell<BooleanConstructor>(*exec->heap()))
-        BooleanConstructor(exec, globalObject, structure, boolPrototype);
+                                    BooleanPrototype* booleanPrototype) {
+    BooleanConstructor* constructor =
+        new (allocateCell<BooleanConstructor>(*exec->heap()))
+            BooleanConstructor(globalObject, structure);
+    constructor->finishCreation(exec, booleanPrototype);
+    return constructor;
   }
 
  protected:
   void finishCreation(ExecState*, BooleanPrototype*);
 
  private:
-  BooleanConstructor(ExecState*,
-                     JSGlobalObject*,
-                     Structure*,
-                     BooleanPrototype*);
+  BooleanConstructor(JSGlobalObject*, Structure*);
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);
 };

@@ -37,9 +37,11 @@ class JSTestInterface : public JSDOMWrapper {
   static JSTestInterface* create(JSC::Structure* structure,
                                  JSDOMGlobalObject* globalObject,
                                  PassRefPtr<TestInterface> impl) {
-    return new (
+    JSTestInterface* ptr = new (
         JSC::allocateCell<JSTestInterface>(globalObject->globalData().heap))
         JSTestInterface(structure, globalObject, impl);
+    ptr->finishCreation(globalObject->globalData());
+    return ptr;
   }
 
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
@@ -69,6 +71,7 @@ class JSTestInterface : public JSDOMWrapper {
   JSTestInterface(JSC::Structure*,
                   JSDOMGlobalObject*,
                   PassRefPtr<TestInterface>);
+  void finishCreation(JSC::JSGlobalData&);
   static const unsigned StructureFlags =
       JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
 };
@@ -83,8 +86,11 @@ class JSTestInterfacePrototype : public JSC::JSNonFinalObject {
   static JSTestInterfacePrototype* create(JSC::JSGlobalData& globalData,
                                           JSC::JSGlobalObject* globalObject,
                                           JSC::Structure* structure) {
-    return new (JSC::allocateCell<JSTestInterfacePrototype>(globalData.heap))
-        JSTestInterfacePrototype(globalData, globalObject, structure);
+    JSTestInterfacePrototype* ptr =
+        new (JSC::allocateCell<JSTestInterfacePrototype>(globalData.heap))
+            JSTestInterfacePrototype(globalData, globalObject, structure);
+    ptr->finishCreation(globalData);
+    return ptr;
   }
 
   static const JSC::ClassInfo s_info;
@@ -100,9 +106,7 @@ class JSTestInterfacePrototype : public JSC::JSNonFinalObject {
   JSTestInterfacePrototype(JSC::JSGlobalData& globalData,
                            JSC::JSGlobalObject*,
                            JSC::Structure* structure)
-      : JSC::JSNonFinalObject(globalData, structure) {
-    finishCreation(globalData);
-  }
+      : JSC::JSNonFinalObject(globalData, structure) {}
 
  protected:
   static const unsigned StructureFlags = Base::StructureFlags;

@@ -210,8 +210,11 @@ class QtPixmapRuntimeObject : public RuntimeObject {
                                        PassRefPtr<Instance> instance) {
     Structure* domStructure =
         WebCore::deprecatedGetDOMStructure<QtPixmapRuntimeObject>(exec);
-    return new (allocateCell<QtPixmapRuntimeObject>(*exec->heap()))
-        QtPixmapRuntimeObject(exec, globalObject, domStructure, instance);
+    QtPixmapRuntimeObject* object =
+        new (allocateCell<QtPixmapRuntimeObject>(*exec->heap()))
+            QtPixmapRuntimeObject(exec, globalObject, domStructure, instance);
+    object->finishCreation(globalObject);
+    return object;
   }
 
   static const ClassInfo s_info;
@@ -238,9 +241,7 @@ QtPixmapRuntimeObject::QtPixmapRuntimeObject(ExecState* exec,
                                              JSGlobalObject* globalObject,
                                              Structure* structure,
                                              PassRefPtr<Instance> instance)
-    : RuntimeObject(exec, globalObject, structure, instance) {
-  finishCreation(globalObject);
-}
+    : RuntimeObject(exec, globalObject, structure, instance) {}
 
 const ClassInfo QtPixmapRuntimeObject::s_info = {"QtPixmapRuntimeObject",
                                                  &RuntimeObject::s_info, 0, 0};

@@ -176,14 +176,10 @@ JSObject* throwSyntaxError(ExecState* exec) {
 
 class StrictModeTypeErrorFunction : public InternalFunction {
  private:
-  StrictModeTypeErrorFunction(ExecState* exec,
-                              JSGlobalObject* globalObject,
+  StrictModeTypeErrorFunction(JSGlobalObject* globalObject,
                               Structure* structure,
                               const UString& message)
-      : InternalFunction(globalObject, structure), m_message(message) {
-    finishCreation(exec->globalData(),
-                   exec->globalData().propertyNames->emptyIdentifier);
-  }
+      : InternalFunction(globalObject, structure), m_message(message) {}
 
  public:
   typedef InternalFunction Base;
@@ -192,8 +188,12 @@ class StrictModeTypeErrorFunction : public InternalFunction {
                                              JSGlobalObject* globalObject,
                                              Structure* structure,
                                              const UString& message) {
-    return new (allocateCell<StrictModeTypeErrorFunction>(*exec->heap()))
-        StrictModeTypeErrorFunction(exec, globalObject, structure, message);
+    StrictModeTypeErrorFunction* function =
+        new (allocateCell<StrictModeTypeErrorFunction>(*exec->heap()))
+            StrictModeTypeErrorFunction(globalObject, structure, message);
+    function->finishCreation(exec->globalData(),
+                             exec->globalData().propertyNames->emptyIdentifier);
+    return function;
   }
 
   static EncodedJSValue JSC_HOST_CALL constructThrowTypeError(ExecState* exec) {

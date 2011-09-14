@@ -459,12 +459,8 @@ const ClassInfo DatePrototype::s_info = {"Date", &DateInstance::s_info, 0,
 
 // ECMA 15.9.4
 
-DatePrototype::DatePrototype(ExecState* exec,
-                             JSGlobalObject* globalObject,
-                             Structure* structure)
-    : DateInstance(exec, structure) {
-  finishCreation(exec, globalObject);
-}
+DatePrototype::DatePrototype(ExecState* exec, Structure* structure)
+    : DateInstance(exec, structure) {}
 
 void DatePrototype::finishCreation(ExecState* exec, JSGlobalObject*) {
   Base::finishCreation(exec->globalData());

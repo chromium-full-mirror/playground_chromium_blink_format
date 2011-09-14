@@ -30,7 +30,7 @@ class ObjectPrototype;
 
 class StringPrototype : public StringObject {
  private:
-  StringPrototype(ExecState*, JSGlobalObject*, Structure*, JSString*);
+  StringPrototype(ExecState*, Structure*);
 
  public:
   typedef StringObject Base;
@@ -38,8 +38,12 @@ class StringPrototype : public StringObject {
   static StringPrototype* create(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  Structure* structure) {
-    return new (allocateCell<StringPrototype>(*exec->heap()))
-        StringPrototype(exec, globalObject, structure, jsEmptyString(exec));
+    JSString* empty = jsEmptyString(exec);
+    StringPrototype* prototype =
+        new (allocateCell<StringPrototype>(*exec->heap()))
+            StringPrototype(exec, structure);
+    prototype->finishCreation(exec, globalObject, empty);
+    return prototype;
   }
 
   virtual bool getOwnPropertySlot(ExecState*,

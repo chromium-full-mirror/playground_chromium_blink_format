@@ -43,14 +43,10 @@ namespace WebKit {
 const ClassInfo JSNPMethod::s_info = {"NPMethod", &InternalFunction::s_info, 0,
                                       0};
 
-JSNPMethod::JSNPMethod(ExecState* exec,
-                       JSGlobalObject* globalObject,
+JSNPMethod::JSNPMethod(JSGlobalObject* globalObject,
                        Structure* structure,
-                       const Identifier& name,
                        NPIdentifier npIdentifier)
-    : InternalFunction(globalObject, structure), m_npIdentifier(npIdentifier) {
-  finishCreation(exec->globalData(), name);
-}
+    : InternalFunction(globalObject, structure), m_npIdentifier(npIdentifier) {}
 
 void JSNPMethod::finishCreation(JSGlobalData& globalData,
                                 const Identifier& name) {

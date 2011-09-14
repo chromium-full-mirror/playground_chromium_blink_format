@@ -35,9 +35,12 @@ class ArrayConstructor : public InternalFunction {
   static ArrayConstructor* create(ExecState* exec,
                                   JSGlobalObject* globalObject,
                                   Structure* structure,
-                                  ArrayPrototype* arrPrototype) {
-    return new (allocateCell<ArrayConstructor>(*exec->heap()))
-        ArrayConstructor(exec, globalObject, structure, arrPrototype);
+                                  ArrayPrototype* arrayPrototype) {
+    ArrayConstructor* constructor =
+        new (allocateCell<ArrayConstructor>(*exec->heap()))
+            ArrayConstructor(globalObject, structure);
+    constructor->finishCreation(exec, arrayPrototype);
+    return constructor;
   }
 
   static const ClassInfo s_info;
@@ -55,7 +58,7 @@ class ArrayConstructor : public InternalFunction {
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
 
  private:
-  ArrayConstructor(ExecState*, JSGlobalObject*, Structure*, ArrayPrototype*);
+  ArrayConstructor(JSGlobalObject*, Structure*);
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,

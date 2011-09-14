@@ -68,13 +68,9 @@ DontEnum|DontDelete|ReadOnly
 @end
 */
 
-NumberConstructor::NumberConstructor(ExecState* exec,
-                                     JSGlobalObject* globalObject,
-                                     Structure* structure,
-                                     NumberPrototype* numberPrototype)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, numberPrototype);
-}
+NumberConstructor::NumberConstructor(JSGlobalObject* globalObject,
+                                     Structure* structure)
+    : InternalFunction(globalObject, structure) {}
 
 void NumberConstructor::finishCreation(ExecState* exec,
                                        NumberPrototype* numberPrototype) {

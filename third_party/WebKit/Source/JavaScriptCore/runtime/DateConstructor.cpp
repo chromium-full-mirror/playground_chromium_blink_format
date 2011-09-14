@@ -74,13 +74,9 @@ const ClassInfo DateConstructor::s_info = {
 
 ASSERT_CLASS_FITS_IN_CELL(DateConstructor);
 
-DateConstructor::DateConstructor(ExecState* exec,
-                                 JSGlobalObject* globalObject,
-                                 Structure* structure,
-                                 DatePrototype* datePrototype)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, datePrototype);
-}
+DateConstructor::DateConstructor(JSGlobalObject* globalObject,
+                                 Structure* structure)
+    : InternalFunction(globalObject, structure) {}
 
 void DateConstructor::finishCreation(ExecState* exec,
                                      DatePrototype* datePrototype) {

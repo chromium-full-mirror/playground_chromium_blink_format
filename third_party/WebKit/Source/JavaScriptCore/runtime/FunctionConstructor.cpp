@@ -39,13 +39,9 @@ namespace JSC {
 
 ASSERT_CLASS_FITS_IN_CELL(FunctionConstructor);
 
-FunctionConstructor::FunctionConstructor(ExecState* exec,
-                                         JSGlobalObject* globalObject,
-                                         Structure* structure,
-                                         FunctionPrototype* functionPrototype)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, functionPrototype);
-}
+FunctionConstructor::FunctionConstructor(JSGlobalObject* globalObject,
+                                         Structure* structure)
+    : InternalFunction(globalObject, structure) {}
 
 void FunctionConstructor::finishCreation(ExecState* exec,
                                          FunctionPrototype* functionPrototype) {

@@ -314,15 +314,19 @@ COMPILE_ASSERT(0x1abc == TestObj::CONST_VALUE_14,
 
 class JSTestObjConstructor : public DOMConstructorObject {
  private:
-  JSTestObjConstructor(JSC::ExecState*, JSC::Structure*, JSDOMGlobalObject*);
+  JSTestObjConstructor(JSC::Structure*, JSDOMGlobalObject*);
+  void finishCreation(JSC::ExecState*, JSDOMGlobalObject*);
 
  public:
   typedef DOMConstructorObject Base;
   static JSTestObjConstructor* create(JSC::ExecState* exec,
                                       JSC::Structure* structure,
                                       JSDOMGlobalObject* globalObject) {
-    return new (JSC::allocateCell<JSTestObjConstructor>(*exec->heap()))
-        JSTestObjConstructor(exec, structure, globalObject);
+    JSTestObjConstructor* ptr =
+        new (JSC::allocateCell<JSTestObjConstructor>(*exec->heap()))
+            JSTestObjConstructor(structure, globalObject);
+    ptr->finishCreation(exec, globalObject);
+    return ptr;
   }
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
@@ -350,10 +354,13 @@ const ClassInfo JSTestObjConstructor::s_info = {"TestObjConstructor",
                                                 &DOMConstructorObject::s_info,
                                                 &JSTestObjConstructorTable, 0};
 
-JSTestObjConstructor::JSTestObjConstructor(ExecState* exec,
-                                           Structure* structure,
+JSTestObjConstructor::JSTestObjConstructor(Structure* structure,
                                            JSDOMGlobalObject* globalObject)
-    : DOMConstructorObject(structure, globalObject) {
+    : DOMConstructorObject(structure, globalObject) {}
+
+void JSTestObjConstructor::finishCreation(ExecState* exec,
+                                          JSDOMGlobalObject* globalObject) {
+  Base::finishCreation(exec->globalData());
   ASSERT(inherits(&s_info));
   putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSTestObjPrototype::self(exec, globalObject),
@@ -617,8 +624,10 @@ const ClassInfo JSTestObj::s_info = {"TestObj", &JSDOMWrapper::s_info,
 JSTestObj::JSTestObj(Structure* structure,
                      JSDOMGlobalObject* globalObject,
                      PassRefPtr<TestObj> impl)
-    : JSDOMWrapper(structure, globalObject), m_impl(impl) {
-  finishCreation(globalObject->globalData());
+    : JSDOMWrapper(structure, globalObject), m_impl(impl) {}
+
+void JSTestObj::finishCreation(JSGlobalData& globalData) {
+  Base::finishCreation(globalData);
   ASSERT(inherits(&s_info));
 }
 

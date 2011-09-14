@@ -51,8 +51,7 @@ class JSDOMGlobalObject : public JSC::JSGlobalObject {
 
   JSDOMGlobalObject(JSC::JSGlobalData&,
                     JSC::Structure*,
-                    PassRefPtr<DOMWrapperWorld>,
-                    JSC::JSObject* thisValue);
+                    PassRefPtr<DOMWrapperWorld>);
   void finishCreation(JSC::JSGlobalData&, JSC::JSObject* thisValue);
 
  public:

@@ -33,8 +33,11 @@ class BooleanPrototype : public BooleanObject {
   static BooleanPrototype* create(ExecState* exec,
                                   JSGlobalObject* globalObject,
                                   Structure* structure) {
-    return new (allocateCell<BooleanPrototype>(*exec->heap()))
-        BooleanPrototype(exec, globalObject, structure);
+    BooleanPrototype* prototype =
+        new (allocateCell<BooleanPrototype>(*exec->heap()))
+            BooleanPrototype(exec, structure);
+    prototype->finishCreation(exec, globalObject);
+    return prototype;
   }
 
   static const ClassInfo s_info;
@@ -52,7 +55,7 @@ class BooleanPrototype : public BooleanObject {
       OverridesGetOwnPropertySlot | BooleanObject::StructureFlags;
 
  private:
-  BooleanPrototype(ExecState*, JSGlobalObject*, Structure*);
+  BooleanPrototype(ExecState*, Structure*);
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,

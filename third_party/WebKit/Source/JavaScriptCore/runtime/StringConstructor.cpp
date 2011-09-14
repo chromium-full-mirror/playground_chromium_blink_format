@@ -49,13 +49,9 @@ const ClassInfo StringConstructor::s_info = {"Function",
 
 ASSERT_CLASS_FITS_IN_CELL(StringConstructor);
 
-StringConstructor::StringConstructor(ExecState* exec,
-                                     JSGlobalObject* globalObject,
-                                     Structure* structure,
-                                     StringPrototype* stringPrototype)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, stringPrototype);
-}
+StringConstructor::StringConstructor(JSGlobalObject* globalObject,
+                                     Structure* structure)
+    : InternalFunction(globalObject, structure) {}
 
 void StringConstructor::finishCreation(ExecState* exec,
                                        StringPrototype* stringPrototype) {

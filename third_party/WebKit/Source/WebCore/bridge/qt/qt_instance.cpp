@@ -58,8 +58,10 @@ class QtRuntimeObject : public RuntimeObject {
                                  PassRefPtr<Instance> instance) {
     Structure* domStructure =
         WebCore::deprecatedGetDOMStructure<QtRuntimeObject>(exec);
-    return new (allocateCell<QtRuntimeObject>(*exec->heap()))
+    QtRuntimeObject* object = new (allocateCell<QtRuntimeObject>(*exec->heap()))
         QtRuntimeObject(exec, globalObject, domStructure, instance);
+    object->finishCreation(globalObject);
+    return object;
   }
 
   static const ClassInfo s_info;
@@ -96,9 +98,7 @@ QtRuntimeObject::QtRuntimeObject(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  Structure* structure,
                                  PassRefPtr<Instance> instance)
-    : RuntimeObject(exec, globalObject, structure, instance) {
-  finishCreation(globalObject);
-}
+    : RuntimeObject(exec, globalObject, structure, instance) {}
 
 // QtInstance
 QtInstance::QtInstance(QObject* o,

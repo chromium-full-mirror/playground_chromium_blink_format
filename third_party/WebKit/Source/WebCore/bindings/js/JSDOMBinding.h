@@ -46,6 +46,8 @@ typedef int ExceptionCode;
 
 // Base class for all constructor objects in the JSC bindings.
 class DOMConstructorObject : public JSDOMWrapper {
+  typedef JSDOMWrapper Base;
+
  public:
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,
@@ -61,14 +63,14 @@ class DOMConstructorObject : public JSDOMWrapper {
                                          JSDOMWrapper::StructureFlags;
   DOMConstructorObject(JSC::Structure* structure,
                        JSDOMGlobalObject* globalObject)
-      : JSDOMWrapper(structure, globalObject) {
-    finishCreation(globalObject->globalData());
-  }
+      : JSDOMWrapper(structure, globalObject) {}
 };
 
 // Constructors using this base class depend on being in a Document and
 // can never be used from a WorkerContext.
 class DOMConstructorWithDocument : public DOMConstructorObject {
+  typedef DOMConstructorObject Base;
+
  public:
   Document* document() const {
     return static_cast<Document*>(scriptExecutionContext());
@@ -78,6 +80,11 @@ class DOMConstructorWithDocument : public DOMConstructorObject {
   DOMConstructorWithDocument(JSC::Structure* structure,
                              JSDOMGlobalObject* globalObject)
       : DOMConstructorObject(structure, globalObject) {
+    finishCreation(globalObject);
+  }
+
+  void finishCreation(JSDOMGlobalObject* globalObject) {
+    Base::finishCreation(globalObject->globalData());
     ASSERT(globalObject->scriptExecutionContext()->isDocument());
   }
 };

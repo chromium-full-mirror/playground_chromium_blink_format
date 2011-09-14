@@ -68,9 +68,8 @@ static JSC_CONST_HASHTABLE HashTable
         1, 0, JSTestMediaQueryListListenerConstructorTableValues, 0};
 class JSTestMediaQueryListListenerConstructor : public DOMConstructorObject {
  private:
-  JSTestMediaQueryListListenerConstructor(JSC::ExecState*,
-                                          JSC::Structure*,
-                                          JSDOMGlobalObject*);
+  JSTestMediaQueryListListenerConstructor(JSC::Structure*, JSDOMGlobalObject*);
+  void finishCreation(JSC::ExecState*, JSDOMGlobalObject*);
 
  public:
   typedef DOMConstructorObject Base;
@@ -78,9 +77,12 @@ class JSTestMediaQueryListListenerConstructor : public DOMConstructorObject {
       JSC::ExecState* exec,
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject) {
-    return new (JSC::allocateCell<JSTestMediaQueryListListenerConstructor>(
-        *exec->heap()))
-        JSTestMediaQueryListListenerConstructor(exec, structure, globalObject);
+    JSTestMediaQueryListListenerConstructor* ptr =
+        new (JSC::allocateCell<JSTestMediaQueryListListenerConstructor>(
+            *exec->heap()))
+            JSTestMediaQueryListListenerConstructor(structure, globalObject);
+    ptr->finishCreation(exec, globalObject);
+    return ptr;
   }
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
@@ -109,10 +111,14 @@ const ClassInfo JSTestMediaQueryListListenerConstructor::s_info = {
     &JSTestMediaQueryListListenerConstructorTable, 0};
 
 JSTestMediaQueryListListenerConstructor::
-    JSTestMediaQueryListListenerConstructor(ExecState* exec,
-                                            Structure* structure,
+    JSTestMediaQueryListListenerConstructor(Structure* structure,
                                             JSDOMGlobalObject* globalObject)
-    : DOMConstructorObject(structure, globalObject) {
+    : DOMConstructorObject(structure, globalObject) {}
+
+void JSTestMediaQueryListListenerConstructor::finishCreation(
+    ExecState* exec,
+    JSDOMGlobalObject* globalObject) {
+  Base::finishCreation(exec->globalData());
   ASSERT(inherits(&s_info));
   putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSTestMediaQueryListListenerPrototype::self(exec, globalObject),
@@ -193,8 +199,10 @@ JSTestMediaQueryListListener::JSTestMediaQueryListListener(
     Structure* structure,
     JSDOMGlobalObject* globalObject,
     PassRefPtr<TestMediaQueryListListener> impl)
-    : JSDOMWrapper(structure, globalObject), m_impl(impl) {
-  finishCreation(globalObject->globalData());
+    : JSDOMWrapper(structure, globalObject), m_impl(impl) {}
+
+void JSTestMediaQueryListListener::finishCreation(JSGlobalData& globalData) {
+  Base::finishCreation(globalData);
   ASSERT(inherits(&s_info));
 }
 

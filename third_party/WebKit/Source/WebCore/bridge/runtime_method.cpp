@@ -44,17 +44,13 @@ ASSERT_CLASS_FITS_IN_CELL(RuntimeMethod);
 const ClassInfo RuntimeMethod::s_info = {"RuntimeMethod",
                                          &InternalFunction::s_info, 0, 0};
 
-RuntimeMethod::RuntimeMethod(ExecState* exec,
-                             JSGlobalObject* globalObject,
+RuntimeMethod::RuntimeMethod(JSGlobalObject* globalObject,
                              Structure* structure,
-                             const Identifier& ident,
                              Bindings::MethodList& m)
     // Callers will need to pass in the right global object corresponding to
     // this native object "m".
     : InternalFunction(globalObject, structure),
-      _methodList(adoptPtr(new MethodList(m))) {
-  finishCreation(exec->globalData(), ident);
-}
+      _methodList(adoptPtr(new MethodList(m))) {}
 
 void RuntimeMethod::finishCreation(JSGlobalData& globalData,
                                    const Identifier& ident) {

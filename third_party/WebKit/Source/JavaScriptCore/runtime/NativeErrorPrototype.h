@@ -29,11 +29,7 @@ class NativeErrorConstructor;
 
 class NativeErrorPrototype : public ErrorPrototype {
  private:
-  NativeErrorPrototype(ExecState*,
-                       JSGlobalObject*,
-                       Structure*,
-                       const UString&,
-                       NativeErrorConstructor*);
+  NativeErrorPrototype(ExecState*, Structure*);
 
  public:
   typedef ErrorPrototype Base;
@@ -43,8 +39,11 @@ class NativeErrorPrototype : public ErrorPrototype {
                                       Structure* structure,
                                       const UString& name,
                                       NativeErrorConstructor* constructor) {
-    return new (allocateCell<NativeErrorPrototype>(*exec->heap()))
-        NativeErrorPrototype(exec, globalObject, structure, name, constructor);
+    NativeErrorPrototype* prototype =
+        new (allocateCell<NativeErrorPrototype>(*exec->heap()))
+            NativeErrorPrototype(exec, structure);
+    prototype->finishCreation(exec, globalObject, name, constructor);
+    return prototype;
   }
 
  protected:

@@ -42,9 +42,7 @@ CRuntimeObject::CRuntimeObject(ExecState* exec,
                                JSGlobalObject* globalObject,
                                Structure* structure,
                                PassRefPtr<CInstance> instance)
-    : RuntimeObject(exec, globalObject, structure, instance) {
-  finishCreation(globalObject);
-}
+    : RuntimeObject(exec, globalObject, structure, instance) {}
 
 void CRuntimeObject::finishCreation(JSGlobalObject* globalObject) {
   Base::finishCreation(globalObject);

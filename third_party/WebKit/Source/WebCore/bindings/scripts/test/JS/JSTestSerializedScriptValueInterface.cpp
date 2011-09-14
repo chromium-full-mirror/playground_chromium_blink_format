@@ -73,9 +73,9 @@ static JSC_CONST_HASHTABLE HashTable
 class JSTestSerializedScriptValueInterfaceConstructor
     : public DOMConstructorObject {
  private:
-  JSTestSerializedScriptValueInterfaceConstructor(JSC::ExecState*,
-                                                  JSC::Structure*,
+  JSTestSerializedScriptValueInterfaceConstructor(JSC::Structure*,
                                                   JSDOMGlobalObject*);
+  void finishCreation(JSC::ExecState*, JSDOMGlobalObject*);
 
  public:
   typedef DOMConstructorObject Base;
@@ -83,11 +83,13 @@ class JSTestSerializedScriptValueInterfaceConstructor
       JSC::ExecState* exec,
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject) {
-    return new (
-        JSC::allocateCell<JSTestSerializedScriptValueInterfaceConstructor>(
+    JSTestSerializedScriptValueInterfaceConstructor* ptr =
+        new (JSC::allocateCell<JSTestSerializedScriptValueInterfaceConstructor>(
             *exec->heap()))
-        JSTestSerializedScriptValueInterfaceConstructor(exec, structure,
-                                                        globalObject);
+            JSTestSerializedScriptValueInterfaceConstructor(structure,
+                                                            globalObject);
+    ptr->finishCreation(exec, globalObject);
+    return ptr;
   }
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
@@ -118,10 +120,14 @@ const ClassInfo JSTestSerializedScriptValueInterfaceConstructor::s_info = {
 
 JSTestSerializedScriptValueInterfaceConstructor::
     JSTestSerializedScriptValueInterfaceConstructor(
-        ExecState* exec,
         Structure* structure,
         JSDOMGlobalObject* globalObject)
-    : DOMConstructorObject(structure, globalObject) {
+    : DOMConstructorObject(structure, globalObject) {}
+
+void JSTestSerializedScriptValueInterfaceConstructor::finishCreation(
+    ExecState* exec,
+    JSDOMGlobalObject* globalObject) {
+  Base::finishCreation(exec->globalData());
   ASSERT(inherits(&s_info));
   putDirect(
       exec->globalData(), exec->propertyNames().prototype,
@@ -184,8 +190,11 @@ JSTestSerializedScriptValueInterface::JSTestSerializedScriptValueInterface(
     Structure* structure,
     JSDOMGlobalObject* globalObject,
     PassRefPtr<TestSerializedScriptValueInterface> impl)
-    : JSDOMWrapper(structure, globalObject), m_impl(impl) {
-  finishCreation(globalObject->globalData());
+    : JSDOMWrapper(structure, globalObject), m_impl(impl) {}
+
+void JSTestSerializedScriptValueInterface::finishCreation(
+    JSGlobalData& globalData) {
+  Base::finishCreation(globalData);
   ASSERT(inherits(&s_info));
 }
 

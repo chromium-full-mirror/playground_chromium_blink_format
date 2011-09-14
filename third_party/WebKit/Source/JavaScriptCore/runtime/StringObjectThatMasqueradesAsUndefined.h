@@ -39,18 +39,16 @@ class StringObjectThatMasqueradesAsUndefined : public StringObject {
     Structure* structure =
         createStructure(exec->globalData(), exec->lexicalGlobalObject(),
                         exec->lexicalGlobalObject()->stringPrototype());
-    return new (
+    StringObjectThatMasqueradesAsUndefined* object = new (
         allocateCell<StringObjectThatMasqueradesAsUndefined>(*exec->heap()))
-        StringObjectThatMasqueradesAsUndefined(exec, structure, newString);
+        StringObjectThatMasqueradesAsUndefined(exec, structure);
+    object->finishCreation(exec->globalData(), newString);
+    return object;
   }
 
  private:
-  StringObjectThatMasqueradesAsUndefined(ExecState* exec,
-                                         Structure* structure,
-                                         JSString* string)
-      : StringObject(exec->globalData(), structure) {
-    finishCreation(exec->globalData(), string);
-  }
+  StringObjectThatMasqueradesAsUndefined(ExecState* exec, Structure* structure)
+      : StringObject(exec->globalData(), structure) {}
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,

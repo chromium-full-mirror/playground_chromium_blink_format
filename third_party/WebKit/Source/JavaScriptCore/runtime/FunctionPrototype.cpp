@@ -39,12 +39,9 @@ static EncodedJSValue JSC_HOST_CALL functionProtoFuncToString(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionProtoFuncApply(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionProtoFuncCall(ExecState*);
 
-FunctionPrototype::FunctionPrototype(ExecState* exec,
-                                     JSGlobalObject* globalObject,
+FunctionPrototype::FunctionPrototype(JSGlobalObject* globalObject,
                                      Structure* structure)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, exec->propertyNames().nullIdentifier);
-}
+    : InternalFunction(globalObject, structure) {}
 
 void FunctionPrototype::finishCreation(ExecState* exec,
                                        const Identifier& name) {

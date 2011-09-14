@@ -136,7 +136,7 @@ long StopWatch::getElapsedMS() {
 
 class GlobalObject : public JSGlobalObject {
  private:
-  GlobalObject(JSGlobalData&, Structure*, const Vector<UString>& arguments);
+  GlobalObject(JSGlobalData&, Structure*);
 
  public:
   typedef JSGlobalObject Base;
@@ -144,8 +144,10 @@ class GlobalObject : public JSGlobalObject {
   static GlobalObject* create(JSGlobalData& globalData,
                               Structure* structure,
                               const Vector<UString>& arguments) {
-    return new (allocateCell<GlobalObject>(globalData.heap))
-        GlobalObject(globalData, structure, arguments);
+    GlobalObject* object = new (allocateCell<GlobalObject>(globalData.heap))
+        GlobalObject(globalData, structure);
+    object->finishCreation(globalData, arguments);
+    return object;
   }
   virtual UString className() const { return "global"; }
 
@@ -227,12 +229,8 @@ COMPILE_ASSERT(!IsInteger<GlobalObject>::value,
                WTF_IsInteger_GlobalObject_false);
 ASSERT_CLASS_FITS_IN_CELL(GlobalObject);
 
-GlobalObject::GlobalObject(JSGlobalData& globalData,
-                           Structure* structure,
-                           const Vector<UString>& arguments)
-    : JSGlobalObject(globalData, structure) {
-  finishCreation(globalData, arguments);
-}
+GlobalObject::GlobalObject(JSGlobalData& globalData, Structure* structure)
+    : JSGlobalObject(globalData, structure) {}
 
 EncodedJSValue JSC_HOST_CALL functionPrint(ExecState* exec) {
   for (unsigned i = 0; i < exec->argumentCount(); ++i) {

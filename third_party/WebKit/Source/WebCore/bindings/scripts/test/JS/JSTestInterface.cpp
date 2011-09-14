@@ -65,17 +65,19 @@ static JSC_CONST_HASHTABLE HashTable JSTestInterfaceConstructorTable = {
     1, 0, JSTestInterfaceConstructorTableValues, 0};
 class JSTestInterfaceConstructor : public DOMConstructorObject {
  private:
-  JSTestInterfaceConstructor(JSC::ExecState*,
-                             JSC::Structure*,
-                             JSDOMGlobalObject*);
+  JSTestInterfaceConstructor(JSC::Structure*, JSDOMGlobalObject*);
+  void finishCreation(JSC::ExecState*, JSDOMGlobalObject*);
 
  public:
   typedef DOMConstructorObject Base;
   static JSTestInterfaceConstructor* create(JSC::ExecState* exec,
                                             JSC::Structure* structure,
                                             JSDOMGlobalObject* globalObject) {
-    return new (JSC::allocateCell<JSTestInterfaceConstructor>(*exec->heap()))
-        JSTestInterfaceConstructor(exec, structure, globalObject);
+    JSTestInterfaceConstructor* ptr =
+        new (JSC::allocateCell<JSTestInterfaceConstructor>(*exec->heap()))
+            JSTestInterfaceConstructor(structure, globalObject);
+    ptr->finishCreation(exec, globalObject);
+    return ptr;
   }
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
@@ -107,10 +109,14 @@ const ClassInfo JSTestInterfaceConstructor::s_info = {
     &JSTestInterfaceConstructorTable, 0};
 
 JSTestInterfaceConstructor::JSTestInterfaceConstructor(
-    ExecState* exec,
     Structure* structure,
     JSDOMGlobalObject* globalObject)
-    : DOMConstructorObject(structure, globalObject) {
+    : DOMConstructorObject(structure, globalObject) {}
+
+void JSTestInterfaceConstructor::finishCreation(
+    ExecState* exec,
+    JSDOMGlobalObject* globalObject) {
+  Base::finishCreation(exec->globalData());
   ASSERT(inherits(&s_info));
   putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSTestInterfacePrototype::self(exec, globalObject),
@@ -180,8 +186,10 @@ const ClassInfo JSTestInterface::s_info = {
 JSTestInterface::JSTestInterface(Structure* structure,
                                  JSDOMGlobalObject* globalObject,
                                  PassRefPtr<TestInterface> impl)
-    : JSDOMWrapper(structure, globalObject), m_impl(impl) {
-  finishCreation(globalObject->globalData());
+    : JSDOMWrapper(structure, globalObject), m_impl(impl) {}
+
+void JSTestInterface::finishCreation(JSGlobalData& globalData) {
+  Base::finishCreation(globalData);
   ASSERT(inherits(&s_info));
 }
 

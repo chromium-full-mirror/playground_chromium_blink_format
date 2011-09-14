@@ -35,9 +35,12 @@ class NumberConstructor : public InternalFunction {
   static NumberConstructor* create(ExecState* exec,
                                    JSGlobalObject* globalObject,
                                    Structure* structure,
-                                   NumberPrototype* numPrototype) {
-    return new (allocateCell<NumberConstructor>(*exec->heap()))
-        NumberConstructor(exec, globalObject, structure, numPrototype);
+                                   NumberPrototype* numberPrototype) {
+    NumberConstructor* constructor =
+        new (allocateCell<NumberConstructor>(*exec->heap()))
+            NumberConstructor(globalObject, structure);
+    constructor->finishCreation(exec, numberPrototype);
+    return constructor;
   }
 
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
@@ -64,7 +67,7 @@ class NumberConstructor : public InternalFunction {
                                          InternalFunction::StructureFlags;
 
  private:
-  NumberConstructor(ExecState*, JSGlobalObject*, Structure*, NumberPrototype*);
+  NumberConstructor(JSGlobalObject*, Structure*);
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);
 };

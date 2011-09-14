@@ -35,9 +35,12 @@ class StringConstructor : public InternalFunction {
   static StringConstructor* create(ExecState* exec,
                                    JSGlobalObject* globalObject,
                                    Structure* structure,
-                                   StringPrototype* strPrototype) {
-    return new (allocateCell<StringConstructor>(*exec->heap()))
-        StringConstructor(exec, globalObject, structure, strPrototype);
+                                   StringPrototype* stringPrototype) {
+    StringConstructor* constructor =
+        new (allocateCell<StringConstructor>(*exec->heap()))
+            StringConstructor(globalObject, structure);
+    constructor->finishCreation(exec, stringPrototype);
+    return constructor;
   }
 
   static const ClassInfo s_info;
@@ -54,7 +57,7 @@ class StringConstructor : public InternalFunction {
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
 
  private:
-  StringConstructor(ExecState*, JSGlobalObject*, Structure*, StringPrototype*);
+  StringConstructor(JSGlobalObject*, Structure*);
   void finishCreation(ExecState*, StringPrototype*);
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);

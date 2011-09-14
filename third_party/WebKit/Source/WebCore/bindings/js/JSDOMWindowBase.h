@@ -44,6 +44,7 @@ class JSDOMWindowBase : public JSDOMGlobalObject {
                   JSC::Structure*,
                   PassRefPtr<DOMWindow>,
                   JSDOMWindowShell*);
+  void finishCreation(JSC::JSGlobalData&, JSDOMWindowShell*);
 
  public:
   void updateDocument();

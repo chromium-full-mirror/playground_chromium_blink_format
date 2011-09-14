@@ -133,13 +133,8 @@ toLowerCase and toUpperCase
 */
 
 // ECMA 15.5.4
-StringPrototype::StringPrototype(ExecState* exec,
-                                 JSGlobalObject* globalObject,
-                                 Structure* structure,
-                                 JSString* nameAndMessage)
-    : StringObject(exec->globalData(), structure) {
-  finishCreation(exec, globalObject, nameAndMessage);
-}
+StringPrototype::StringPrototype(ExecState* exec, Structure* structure)
+    : StringObject(exec->globalData(), structure) {}
 
 void StringPrototype::finishCreation(ExecState* exec,
                                      JSGlobalObject*,

@@ -43,8 +43,11 @@ class JSGlueGlobalObject : public JSGlobalObject {
                                     JSFlags flags = kJSFlagNone) {
     Structure* userObjectStructure =
         UserObjectImp::createStructure(globalData, 0, jsNull());
-    return new (allocateCell<JSGlueGlobalObject>(globalData.heap))
+    JSGlueGlobalObject* object = new (
+        allocateCell<JSGlueGlobalObject>(globalData.heap))
         JSGlueGlobalObject(globalData, structure, userObjectStructure, flags);
+    object->finishCreation(globalData, object);
+    return object;
   }
 
   JSFlags Flags() const { return m_flags; }

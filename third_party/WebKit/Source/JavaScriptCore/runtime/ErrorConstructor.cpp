@@ -30,13 +30,9 @@ namespace JSC {
 
 ASSERT_CLASS_FITS_IN_CELL(ErrorConstructor);
 
-ErrorConstructor::ErrorConstructor(ExecState* exec,
-                                   JSGlobalObject* globalObject,
-                                   Structure* structure,
-                                   ErrorPrototype* errorPrototype)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, errorPrototype);
-}
+ErrorConstructor::ErrorConstructor(JSGlobalObject* globalObject,
+                                   Structure* structure)
+    : InternalFunction(globalObject, structure) {}
 
 void ErrorConstructor::finishCreation(ExecState* exec,
                                       ErrorPrototype* errorPrototype) {

@@ -30,7 +30,7 @@ class ObjectPrototype;
 
 class DatePrototype : public DateInstance {
  private:
-  DatePrototype(ExecState*, JSGlobalObject*, Structure*);
+  DatePrototype(ExecState*, Structure*);
 
  public:
   typedef DateInstance Base;
@@ -38,8 +38,10 @@ class DatePrototype : public DateInstance {
   static DatePrototype* create(ExecState* exec,
                                JSGlobalObject* globalObject,
                                Structure* structure) {
-    return new (allocateCell<DatePrototype>(*exec->heap()))
-        DatePrototype(exec, globalObject, structure);
+    DatePrototype* prototype = new (allocateCell<DatePrototype>(*exec->heap()))
+        DatePrototype(exec, structure);
+    prototype->finishCreation(exec, globalObject);
+    return prototype;
   }
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,

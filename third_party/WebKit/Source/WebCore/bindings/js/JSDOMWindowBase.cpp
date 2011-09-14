@@ -49,9 +49,15 @@ JSDOMWindowBase::JSDOMWindowBase(JSGlobalData& globalData,
                                  Structure* structure,
                                  PassRefPtr<DOMWindow> window,
                                  JSDOMWindowShell* shell)
-    : JSDOMGlobalObject(globalData, structure, shell->world(), shell),
+    : JSDOMGlobalObject(globalData, structure, shell->world()),
       m_impl(window),
       m_shell(shell) {
+  finishCreation(globalData, shell);
+}
+
+void JSDOMWindowBase::finishCreation(JSGlobalData& globalData,
+                                     JSDOMWindowShell* shell) {
+  Base::finishCreation(globalData, shell);
   ASSERT(inherits(&s_info));
 
   GlobalPropertyInfo staticGlobals[] = {

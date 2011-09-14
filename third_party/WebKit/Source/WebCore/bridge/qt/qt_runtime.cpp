@@ -1081,9 +1081,7 @@ QtRuntimeMethod::QtRuntimeMethod(QtRuntimeMethodData* dd,
                                  Structure* structure,
                                  const Identifier& identifier,
                                  PassRefPtr<QtInstance> instance)
-    : InternalFunction(exec->lexicalGlobalObject(), structure), d_ptr(dd) {
-  finishCreation(exec, identifier, instance);
-}
+    : InternalFunction(exec->lexicalGlobalObject(), structure), d_ptr(dd) {}
 
 void QtRuntimeMethod::finishCreation(ExecState* exec,
                                      const Identifier& identifier,
@@ -1502,16 +1500,26 @@ static int findSignalIndex(const QMetaObject* meta,
 
 QtRuntimeMetaMethod::QtRuntimeMetaMethod(ExecState* exec,
                                          Structure* structure,
-                                         const Identifier& ident,
-                                         PassRefPtr<QtInstance> inst,
+                                         const Identifier& identifier,
+                                         PassRefPtr<QtInstance> instance,
                                          int index,
                                          const QByteArray& signature,
                                          bool allowPrivate)
     : QtRuntimeMethod(new QtRuntimeMetaMethodData(),
                       exec,
                       structure,
-                      ident,
-                      inst) {
+                      identifier,
+                      instance) {
+  finishCreation(exec, identifier, instance, index, signature, allowPrivate);
+}
+
+void QtRuntimeMetaMethod::finishCreation(ExecState* exec,
+                                         const Identifier& identifier,
+                                         PassRefPtr<QtInstance> instance,
+                                         int index,
+                                         const QByteArray& signature,
+                                         bool allowPrivate) {
+  Base::finishCreation(exec, identifier, instance);
   QW_D(QtRuntimeMetaMethod);
   d->m_signature = signature;
   d->m_index = index;
@@ -1678,16 +1686,26 @@ QMultiMap<QObject*, QtConnectionObject*> QtRuntimeConnectionMethod::connections;
 QtRuntimeConnectionMethod::QtRuntimeConnectionMethod(
     ExecState* exec,
     Structure* structure,
-    const Identifier& ident,
+    const Identifier& identifier,
     bool isConnect,
-    PassRefPtr<QtInstance> inst,
+    PassRefPtr<QtInstance> instance,
     int index,
     const QByteArray& signature)
     : QtRuntimeMethod(new QtRuntimeConnectionMethodData(),
                       exec,
                       structure,
-                      ident,
-                      inst) {
+                      identifier,
+                      instance) {
+  finishCreation(exec, identifier, isConnect, instance, index, signature);
+}
+
+void QtRuntimeConnectionMethod::finishCreation(ExecState* exec,
+                                               const Identifier& identifier,
+                                               bool isConnect,
+                                               PassRefPtr<QtInstance> instance,
+                                               int index,
+                                               const QByteArray& signature) {
+  Base::finishCreation(exec, identifier, instance);
   QW_D(QtRuntimeConnectionMethod);
 
   d->m_signature = signature;

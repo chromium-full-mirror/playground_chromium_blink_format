@@ -51,13 +51,9 @@ const ClassInfo ArrayConstructor::s_info = {
 
 ASSERT_CLASS_FITS_IN_CELL(ArrayConstructor);
 
-ArrayConstructor::ArrayConstructor(ExecState* exec,
-                                   JSGlobalObject* globalObject,
-                                   Structure* structure,
-                                   ArrayPrototype* arrayPrototype)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, arrayPrototype);
-}
+ArrayConstructor::ArrayConstructor(JSGlobalObject* globalObject,
+                                   Structure* structure)
+    : InternalFunction(globalObject, structure) {}
 
 void ArrayConstructor::finishCreation(ExecState* exec,
                                       ArrayPrototype* arrayPrototype) {

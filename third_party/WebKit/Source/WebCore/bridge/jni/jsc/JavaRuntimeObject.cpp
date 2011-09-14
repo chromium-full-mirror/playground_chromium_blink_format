@@ -40,9 +40,7 @@ JavaRuntimeObject::JavaRuntimeObject(ExecState* exec,
                                      JSGlobalObject* globalObject,
                                      Structure* structure,
                                      PassRefPtr<JavaInstance> instance)
-    : RuntimeObject(exec, globalObject, structure, instance) {
-  finishCreation(globalObject);
-}
+    : RuntimeObject(exec, globalObject, structure, instance) {}
 
 void JavaRuntimeObject::finishCreation(JSGlobalObject* globalObject) {
   Base::finishCreation(globalObject);

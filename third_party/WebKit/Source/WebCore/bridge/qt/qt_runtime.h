@@ -167,9 +167,11 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
                                      bool allowPrivate) {
     Structure* domStructure =
         WebCore::deprecatedGetDOMStructure<QtRuntimeMethod>(exec);
-    return new (allocateCell<QtRuntimeMetaMethod>(*exec->heap()))
-        QtRuntimeMetaMethod(exec, domStructure, n, inst, index, signature,
-                            allowPrivate);
+    QtRuntimeMetaMethod* method =
+        new (allocateCell<QtRuntimeMetaMethod>(*exec->heap()))
+            QtRuntimeMetaMethod(exec, domStructure, n, inst, index, signature,
+                                allowPrivate);
+    return method;
   }
 
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
@@ -195,6 +197,12 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
                       PassRefPtr<QtInstance>,
                       int index,
                       const QByteArray&,
+                      bool allowPrivate);
+  void finishCreation(ExecState*,
+                      const Identifier&,
+                      PassRefPtr<QtInstance>,
+                      int index,
+                      const QByteArray& signature,
                       bool allowPrivate);
 
   virtual CallType getCallData(CallData&);
@@ -244,6 +252,12 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
                             PassRefPtr<QtInstance>,
                             int index,
                             const QByteArray&);
+  void finishCreation(ExecState*,
+                      const Identifier&,
+                      bool isConnect,
+                      PassRefPtr<QtInstance>,
+                      int index,
+                      const QByteArray& signature);
 
   virtual CallType getCallData(CallData&);
   static EncodedJSValue JSC_HOST_CALL call(ExecState* exec);

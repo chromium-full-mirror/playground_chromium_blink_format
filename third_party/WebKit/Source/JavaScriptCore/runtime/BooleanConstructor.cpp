@@ -29,13 +29,9 @@ namespace JSC {
 
 ASSERT_CLASS_FITS_IN_CELL(BooleanConstructor);
 
-BooleanConstructor::BooleanConstructor(ExecState* exec,
-                                       JSGlobalObject* globalObject,
-                                       Structure* structure,
-                                       BooleanPrototype* booleanPrototype)
-    : InternalFunction(globalObject, structure) {
-  finishCreation(exec, booleanPrototype);
-}
+BooleanConstructor::BooleanConstructor(JSGlobalObject* globalObject,
+                                       Structure* structure)
+    : InternalFunction(globalObject, structure) {}
 
 void BooleanConstructor::finishCreation(ExecState* exec,
                                         BooleanPrototype* booleanPrototype) {
