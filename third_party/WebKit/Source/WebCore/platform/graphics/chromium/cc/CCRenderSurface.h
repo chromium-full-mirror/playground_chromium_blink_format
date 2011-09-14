@@ -50,10 +50,10 @@ class CCRenderSurface {
   explicit CCRenderSurface(CCLayerImpl*);
   ~CCRenderSurface();
 
-  bool prepareContentsTexture();
+  bool prepareContentsTexture(LayerRendererChromium*);
   void releaseContentsTexture();
   void cleanupResources();
-  void draw(const IntRect& targetSurfaceRect);
+  void draw(LayerRendererChromium*, const IntRect& targetSurfaceRect);
 
   String name() const;
   void dumpSurface(TextStream&, int indent) const;
@@ -120,10 +120,12 @@ class CCRenderSurface {
   int owningLayerId() const;
 
  private:
-  LayerRendererChromium* layerRenderer();
-  void drawLayer(CCLayerImpl*, const TransformationMatrix&);
+  void drawLayer(LayerRendererChromium*,
+                 CCLayerImpl*,
+                 const TransformationMatrix&);
   template <class T>
-  void drawSurface(CCLayerImpl*,
+  void drawSurface(LayerRendererChromium*,
+                   CCLayerImpl*,
                    const TransformationMatrix& drawTransform,
                    const TransformationMatrix& deviceTransform,
                    const CCLayerQuad&,

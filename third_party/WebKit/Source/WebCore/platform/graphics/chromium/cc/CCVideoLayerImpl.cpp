@@ -71,25 +71,19 @@ void CCVideoLayerImpl::setTexture(size_t index,
   m_textures[index].visibleSize = visibleSize;
 }
 
-void CCVideoLayerImpl::draw() {
+void CCVideoLayerImpl::draw(LayerRendererChromium* layerRenderer) {
   ASSERT(CCProxy::isImplThread());
 
   if (m_skipsDraw)
     return;
 
-  ASSERT(layerRenderer());
-  const RGBAProgram* rgbaProgram = layerRenderer()->videoLayerRGBAProgram();
-  ASSERT(rgbaProgram && rgbaProgram->initialized());
-  const YUVProgram* yuvProgram = layerRenderer()->videoLayerYUVProgram();
-  ASSERT(yuvProgram && yuvProgram->initialized());
-
   switch (m_frameFormat) {
     case VideoFrameChromium::YV12:
     case VideoFrameChromium::YV16:
-      drawYUV(yuvProgram);
+      drawYUV(layerRenderer);
       break;
     case VideoFrameChromium::RGBA:
-      drawRGBA(rgbaProgram);
+      drawRGBA(layerRenderer);
       break;
     default:
       // FIXME: Implement other paths.
@@ -98,9 +92,11 @@ void CCVideoLayerImpl::draw() {
   }
 }
 
-void CCVideoLayerImpl::drawYUV(
-    const CCVideoLayerImpl::YUVProgram* program) const {
-  GraphicsContext3D* context = layerRenderer()->context();
+void CCVideoLayerImpl::drawYUV(LayerRendererChromium* layerRenderer) const {
+  const YUVProgram* program = layerRenderer->videoLayerYUVProgram();
+  ASSERT(program && program->initialized());
+
+  GraphicsContext3D* context = layerRenderer->context();
   CCVideoLayerImpl::Texture yTexture = m_textures[VideoFrameChromium::yPlane];
   CCVideoLayerImpl::Texture uTexture = m_textures[VideoFrameChromium::uPlane];
   CCVideoLayerImpl::Texture vTexture = m_textures[VideoFrameChromium::vPlane];
@@ -143,7 +139,7 @@ void CCVideoLayerImpl::drawYUV(
                                    const_cast<float*>(yuvAdjust), 1));
 
   LayerChromium::drawTexturedQuad(
-      context, layerRenderer()->projectionMatrix(), drawTransform(),
+      context, layerRenderer->projectionMatrix(), drawTransform(),
       bounds().width(), bounds().height(), drawOpacity(), FloatQuad(),
       program->vertexShader().matrixLocation(),
       program->fragmentShader().alphaLocation(), -1);
@@ -152,9 +148,11 @@ void CCVideoLayerImpl::drawYUV(
   GLC(context, context->activeTexture(GraphicsContext3D::TEXTURE0));
 }
 
-void CCVideoLayerImpl::drawRGBA(
-    const CCVideoLayerImpl::RGBAProgram* program) const {
-  GraphicsContext3D* context = layerRenderer()->context();
+void CCVideoLayerImpl::drawRGBA(LayerRendererChromium* layerRenderer) const {
+  const RGBAProgram* program = layerRenderer->videoLayerRGBAProgram();
+  ASSERT(program && program->initialized());
+
+  GraphicsContext3D* context = layerRenderer->context();
   CCVideoLayerImpl::Texture texture = m_textures[VideoFrameChromium::rgbPlane];
 
   GLC(context, context->activeTexture(GraphicsContext3D::TEXTURE0));
@@ -171,9 +169,9 @@ void CCVideoLayerImpl::drawRGBA(
       context->uniform1i(program->fragmentShader().samplerLocation(), 0));
 
   LayerChromium::drawTexturedQuad(
-      context, layerRenderer()->projectionMatrix(), drawTransform(),
+      context, layerRenderer->projectionMatrix(), drawTransform(),
       bounds().width(), bounds().height(), drawOpacity(),
-      layerRenderer()->sharedGeometryQuad(),
+      layerRenderer->sharedGeometryQuad(),
       program->vertexShader().matrixLocation(),
       program->fragmentShader().alphaLocation(), -1);
 }

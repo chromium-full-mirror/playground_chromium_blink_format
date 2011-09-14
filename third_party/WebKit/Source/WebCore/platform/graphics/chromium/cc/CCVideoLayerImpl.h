@@ -49,7 +49,7 @@ class CCVideoLayerImpl : public CCLayerImpl {
   typedef ProgramBinding<VertexShaderPosTexYUVStretch, FragmentShaderYUVVideo>
       YUVProgram;
 
-  virtual void draw();
+  virtual void draw(LayerRendererChromium*);
 
   virtual void dumpLayerProperties(TextStream&, int indent) const;
 
@@ -73,8 +73,8 @@ class CCVideoLayerImpl : public CCLayerImpl {
     IntSize visibleSize;
   };
 
-  void drawYUV(const YUVProgram*) const;
-  void drawRGBA(const RGBAProgram*) const;
+  void drawYUV(LayerRendererChromium*) const;
+  void drawRGBA(LayerRendererChromium*) const;
 
   static const float yuv2RGB[9];
   static const float yuvAdjust[3];
