@@ -122,6 +122,11 @@ class InspectorTimelineAgent : ScriptGCEventListener {
   void willReceiveResourceData(unsigned long identifier);
   void didReceiveResourceData();
 
+  void didRegisterAnimationFrameCallback(int callbackId);
+  void didCancelAnimationFrameCallback(int callbackId);
+  void willFireAnimationFrameEvent(int callbackId);
+  void didFireAnimationFrameEvent();
+
   virtual void didGC(double, double, size_t);
 
  private:
