@@ -113,7 +113,8 @@ LayoutTestController::LayoutTestController()
       m_testRepaintSweepHorizontally(false),
       m_willSendRequestReturnsNull(false),
       m_policyDelegateEnabled(false),
-      m_policyDelegatePermissive(false) {
+      m_policyDelegatePermissive(false),
+      m_globalFlag(false) {
   platformInitialize();
 }
 
