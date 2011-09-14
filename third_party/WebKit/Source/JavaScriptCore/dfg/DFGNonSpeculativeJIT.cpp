@@ -202,7 +202,7 @@ void NonSpeculativeJIT::knownConstantArithOp(NodeType op,
   }
 
   m_jit.move(MacroAssembler::ImmPtr(reinterpret_cast<void*>(
-                 reinterpretDoubleToIntptr(valueOfDoubleConstant(immChild)))),
+                 reinterpretDoubleToIntptr(valueOfNumberConstant(immChild)))),
              resultGPR);
   m_jit.movePtrToDouble(resultGPR, tmp1FPR);
   switch (op) {
@@ -606,7 +606,7 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
       GenerationInfo& childInfo =
           m_generationInfo[m_jit.graph()[node.child1()].virtualRegister()];
-      if ((childInfo.registerFormat() | DataFormatJS) == DataFormatJSDouble) {
+      if (isJSDouble(childInfo.registerFormat())) {
         DoubleOperand op1(this, node.child1());
         GPRTemporary result(this);
         FPRReg fpr = op1.fpr();
@@ -626,7 +626,7 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
     case ValueToNumber: {
       ASSERT(!isInt32Constant(node.child1()));
-      ASSERT(!isDoubleConstant(node.child1()));
+      ASSERT(!isNumberConstant(node.child1()));
 
       if (isKnownNumeric(node.child1())) {
         JSValueOperand op1(this, node.child1());

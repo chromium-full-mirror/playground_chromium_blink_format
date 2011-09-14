@@ -271,9 +271,9 @@ class JITCodeGenerator {
     ASSERT(info.registerFormat() == DataFormatDouble);
 
     if (node.isConstant()) {
-      ASSERT(isDoubleConstant(nodeIndex));
+      ASSERT(isNumberConstant(nodeIndex));
       m_jit.move(JITCompiler::ImmPtr(
-                     bitwise_cast<void*>(valueOfDoubleConstant(nodeIndex))),
+                     bitwise_cast<void*>(valueOfNumberConstant(nodeIndex))),
                  canTrample);
       m_jit.movePtrToDouble(canTrample, info.fpr());
       return;
@@ -402,14 +402,17 @@ class JITCodeGenerator {
   bool isDoubleConstant(NodeIndex nodeIndex) {
     return m_jit.isDoubleConstant(nodeIndex);
   }
+  bool isNumberConstant(NodeIndex nodeIndex) {
+    return m_jit.isNumberConstant(nodeIndex);
+  }
   bool isBooleanConstant(NodeIndex nodeIndex) {
     return m_jit.isBooleanConstant(nodeIndex);
   }
   int32_t valueOfInt32Constant(NodeIndex nodeIndex) {
     return m_jit.valueOfInt32Constant(nodeIndex);
   }
-  double valueOfDoubleConstant(NodeIndex nodeIndex) {
-    return m_jit.valueOfDoubleConstant(nodeIndex);
+  double valueOfNumberConstant(NodeIndex nodeIndex) {
+    return m_jit.valueOfNumberConstant(nodeIndex);
   }
   JSValue valueOfJSConstant(NodeIndex nodeIndex) {
     return m_jit.valueOfJSConstant(nodeIndex);
@@ -684,7 +687,7 @@ class JITCodeGenerator {
     info.initDouble(nodeIndex, node.refCount(), reg);
   }
   void initConstantInfo(NodeIndex nodeIndex) {
-    ASSERT(isInt32Constant(nodeIndex) || isDoubleConstant(nodeIndex) ||
+    ASSERT(isInt32Constant(nodeIndex) || isNumberConstant(nodeIndex) ||
            isJSConstant(nodeIndex));
     Node& node = m_jit.graph()[nodeIndex];
     m_generationInfo[node.virtualRegister()].initConstant(nodeIndex,

@@ -260,6 +260,9 @@ class JITCompiler : public MacroAssembler {
   bool isDoubleConstant(NodeIndex nodeIndex) {
     return graph().isDoubleConstant(codeBlock(), nodeIndex);
   }
+  bool isNumberConstant(NodeIndex nodeIndex) {
+    return graph().isNumberConstant(codeBlock(), nodeIndex);
+  }
   bool isBooleanConstant(NodeIndex nodeIndex) {
     return graph().isBooleanConstant(codeBlock(), nodeIndex);
   }
@@ -270,8 +273,8 @@ class JITCompiler : public MacroAssembler {
   int32_t valueOfInt32Constant(NodeIndex nodeIndex) {
     return graph().valueOfInt32Constant(codeBlock(), nodeIndex);
   }
-  double valueOfDoubleConstant(NodeIndex nodeIndex) {
-    return graph().valueOfDoubleConstant(codeBlock(), nodeIndex);
+  double valueOfNumberConstant(NodeIndex nodeIndex) {
+    return graph().valueOfNumberConstant(codeBlock(), nodeIndex);
   }
   bool valueOfBooleanConstant(NodeIndex nodeIndex) {
     return graph().valueOfBooleanConstant(codeBlock(), nodeIndex);

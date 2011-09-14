@@ -196,6 +196,9 @@ class Graph : public Vector<Node, 64> {
   bool isDoubleConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
     return at(nodeIndex).isDoubleConstant(codeBlock);
   }
+  bool isNumberConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
+    return at(nodeIndex).isNumberConstant(codeBlock);
+  }
   bool isBooleanConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
     return at(nodeIndex).isBooleanConstant(codeBlock);
   }
@@ -206,8 +209,8 @@ class Graph : public Vector<Node, 64> {
   int32_t valueOfInt32Constant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
     return at(nodeIndex).valueOfInt32Constant(codeBlock);
   }
-  double valueOfDoubleConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
-    return at(nodeIndex).valueOfDoubleConstant(codeBlock);
+  double valueOfNumberConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
+    return at(nodeIndex).valueOfNumberConstant(codeBlock);
   }
   bool valueOfBooleanConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
     return at(nodeIndex).valueOfBooleanConstant(codeBlock);
