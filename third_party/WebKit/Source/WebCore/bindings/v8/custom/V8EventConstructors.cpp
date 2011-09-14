@@ -34,6 +34,7 @@
 #include "CustomEvent.h"
 #include "Document.h"
 #include "DocumentFragment.h"
+#include "HashChangeEvent.h"
 #include "Node.h"
 #include "ProgressEvent.h"
 #include "WebKitAnimationEvent.h"
@@ -44,6 +45,7 @@
 #include "V8CustomEvent.h"
 #include "V8Document.h"
 #include "V8Event.h"
+#include "V8HashChangeEvent.h"
 #include "V8Node.h"
 #include "V8ProgressEvent.h"
 #include "V8Proxy.h"
@@ -118,6 +120,11 @@ INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_PROGRESS_EVENT(DICTIONARY_START,
                                                         FILL_PARENT_PROPERTIES,
                                                         FILL_PROPERTY)
 INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_WEBKIT_ANIMATION_EVENT(
+    DICTIONARY_START,
+    DICTIONARY_END,
+    FILL_PARENT_PROPERTIES,
+    FILL_PROPERTY)
+INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_HASH_CHANGE_EVENT(
     DICTIONARY_START,
     DICTIONARY_END,
     FILL_PARENT_PROPERTIES,
