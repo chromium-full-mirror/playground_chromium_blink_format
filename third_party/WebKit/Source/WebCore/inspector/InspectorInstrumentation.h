@@ -209,7 +209,6 @@ class InspectorInstrumentation {
   static void loadEventFired(Frame*, const KURL&);
   static void frameDetachedFromParent(Frame*);
   static void didCommitLoad(Frame*, DocumentLoader*);
-  static void frameDestroyed(Frame*);
   static void loaderDetachedFromFrame(Frame*, DocumentLoader*);
 
   static InspectorInstrumentationCookie willWriteHTML(Document*,
@@ -472,7 +471,6 @@ class InspectorInstrumentation {
   static void loadEventFiredImpl(InstrumentingAgents*, Frame*, const KURL&);
   static void frameDetachedFromParentImpl(InstrumentingAgents*, Frame*);
   static void didCommitLoadImpl(InstrumentingAgents*, Page*, DocumentLoader*);
-  static void frameDestroyedImpl(InstrumentingAgents*, Frame*);
   static void loaderDetachedFromFrameImpl(InstrumentingAgents*,
                                           DocumentLoader*);
 
@@ -675,8 +673,11 @@ inline void InspectorInstrumentation::frameWindowDiscarded(
     Frame* frame,
     DOMWindow* domWindow) {
 #if ENABLE(INSPECTOR)
+  Page* page = frame->page();
+  if (!page)
+    return;  // Entire page being destroyed.
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForFrame(frame))
+          instrumentingAgentsForPage(page))
     frameWindowDiscardedImpl(instrumentingAgents, domWindow);
 #endif
 }
@@ -1247,8 +1248,11 @@ inline void InspectorInstrumentation::domContentLoadedEventFired(
     Frame* frame,
     const KURL& url) {
 #if ENABLE(INSPECTOR)
+  Page* page = frame->page();
+  if (!page)
+    return;  // DOMContentLoaded event triggered post frame detach.
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForFrame(frame))
+          instrumentingAgentsForPage(page))
     domContentLoadedEventFiredImpl(instrumentingAgents, frame, url);
 #endif
 }
@@ -1256,8 +1260,11 @@ inline void InspectorInstrumentation::domContentLoadedEventFired(
 inline void InspectorInstrumentation::loadEventFired(Frame* frame,
                                                      const KURL& url) {
 #if ENABLE(INSPECTOR)
+  Page* page = frame->page();
+  if (!page)
+    return;  // Load event triggered post frame detach.
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForFrame(frame))
+          instrumentingAgentsForPage(page))
     loadEventFiredImpl(instrumentingAgents, frame, url);
 #endif
 }
@@ -1273,22 +1280,12 @@ inline void InspectorInstrumentation::frameDetachedFromParent(Frame* frame) {
 inline void InspectorInstrumentation::didCommitLoad(Frame* frame,
                                                     DocumentLoader* loader) {
 #if ENABLE(INSPECTOR)
-  if (!frame)
-    return;
   Page* page = frame->page();
   if (!page)
-    return;
+    return;  // Commit load triggered post frame detach.
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     didCommitLoadImpl(instrumentingAgents, page, loader);
-#endif
-}
-
-inline void InspectorInstrumentation::frameDestroyed(Frame* frame) {
-#if ENABLE(INSPECTOR)
-  if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForFrame(frame))
-    frameDestroyedImpl(instrumentingAgents, frame);
 #endif
 }
 

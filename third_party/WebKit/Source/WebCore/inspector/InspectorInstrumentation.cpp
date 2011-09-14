@@ -839,14 +839,6 @@ void InspectorInstrumentation::didCommitLoadImpl(
     pageAgent->frameNavigated(loader);
 }
 
-void InspectorInstrumentation::frameDestroyedImpl(
-    InstrumentingAgents* instrumentingAgents,
-    Frame* frame) {
-  if (InspectorPageAgent* inspectorPageAgent =
-          instrumentingAgents->inspectorPageAgent())
-    inspectorPageAgent->frameDestroyed(frame);
-}
-
 void InspectorInstrumentation::loaderDetachedFromFrameImpl(
     InstrumentingAgents* instrumentingAgents,
     DocumentLoader* loader) {
@@ -1149,6 +1141,9 @@ InspectorTimelineAgent* InspectorInstrumentation::retrieveTimelineAgent(
 
 InstrumentingAgents* InspectorInstrumentation::instrumentingAgentsForPage(
     Page* page) {
+  // We should not be getting 0 page here, but we are not quite ready to remove
+  // the test below.
+  ASSERT(page);
   if (!page)
     return 0;
   return instrumentationForPage(page);
