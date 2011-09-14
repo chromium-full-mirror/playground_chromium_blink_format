@@ -77,12 +77,6 @@ class CSSParserValueList {
     ++m_current;
     return current();
   }
-  CSSParserValue* previous() {
-    if (!m_current)
-      return 0;
-    --m_current;
-    return current();
-  }
 
   CSSParserValue* valueAt(unsigned i) {
     return i < m_values.size() ? &m_values[i] : 0;
