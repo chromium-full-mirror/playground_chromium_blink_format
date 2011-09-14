@@ -496,7 +496,7 @@ class ByteCodeParser {
     profile->dump(stdout);
     printf("\n");
 #endif
-    m_graph[nodeIndex].predict(makePrediction(*m_globalData, *profile),
+    m_graph[nodeIndex].predict(makePrediction(*profile) & ~PredictionTagMask,
                                StrongPrediction);
 #if ENABLE(DFG_DEBUG_VERBOSE)
     printf("    Prediction: %s\n",
