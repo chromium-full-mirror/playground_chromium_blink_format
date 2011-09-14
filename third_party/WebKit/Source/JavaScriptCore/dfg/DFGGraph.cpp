@@ -234,17 +234,12 @@ void Graph::predictArgumentTypes(ExecState* exec, CodeBlock* codeBlock) {
     if (!profile)
       continue;
 
-#if ENABLE(DFG_DEBUG_VERBOSE)
-    printf("Argument profile [%lu]: ", arg);
-    profile->dump(stdout);
-    printf("\n");
-#endif
-
     m_predictions.predictArgument(
-        arg, makePrediction(*profile) & ~PredictionTagMask, StrongPrediction);
+        arg, profile->computeUpdatedPrediction() & ~PredictionTagMask,
+        StrongPrediction);
 
 #if ENABLE(DFG_DEBUG_VERBOSE)
-    printf("    Prediction: %s\n",
+    printf("Argument [%lu] prediction: %s\n", arg,
            predictionToString(m_predictions.getArgumentPrediction(arg)));
 #endif
   }

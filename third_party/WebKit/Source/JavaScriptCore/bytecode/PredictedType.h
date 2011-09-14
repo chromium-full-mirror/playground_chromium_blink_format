@@ -29,7 +29,7 @@
 #ifndef PredictedType_h
 #define PredictedType_h
 
-#include "ValueProfile.h"
+#include "JSValue.h"
 
 namespace JSC {
 
@@ -39,7 +39,7 @@ static const PredictedType PredictFinalObject =
     0x0001;  // It's definitely a JSFinalObject.
 static const PredictedType PredictArray = 0x0002;  // It's definitely a JSArray.
 static const PredictedType PredictObjectOther =
-    0x0010;  // It's definitely an object other than JSFinalObject or JSArray.
+    0x0010;  // It's definitely an object but not JSFinalObject or JSArray.
 static const PredictedType PredictObjectUnknown =
     0x0020;  // It's definitely an object, but we didn't record enough
              // informatin to know more.
@@ -154,10 +154,6 @@ inline PredictedType makePrediction(PredictedType type,
     return PredictNone;
   return type | (source == StrongPrediction ? StrongPredictionTag : 0);
 }
-
-#if ENABLE(VALUE_PROFILER)
-PredictedType makePrediction(const ValueProfile&);
-#endif
 
 PredictedType predictionFromValue(JSValue);
 
