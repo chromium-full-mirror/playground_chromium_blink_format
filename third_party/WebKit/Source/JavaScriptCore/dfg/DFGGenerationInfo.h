@@ -242,6 +242,12 @@ class GenerationInfo {
 
   bool isJSBoolean() { return isJSFormat(DataFormatJSBoolean); }
 
+  bool isUnknownJS() {
+    return registerFormat() == DataFormatNone ||
+           registerFormat() == DataFormatJS ||
+           spillFormat() == DataFormatNone || spillFormat() == DataFormatJS;
+  }
+
   // Get the machine resister currently holding the value.
   GPRReg gpr() {
     ASSERT(m_registerFormat && m_registerFormat != DataFormatDouble);
