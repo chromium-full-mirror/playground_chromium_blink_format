@@ -171,6 +171,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
 #endif
   static bool m_isEnabled;
 
+#if ENABLE(WEB_AUDIO)
   // AudioSourceProviderImpl wraps a WebAudioSourceProvider.
 
   class AudioSourceProviderImpl : public WebCore::AudioSourceProvider {
@@ -189,6 +190,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   };
 
   AudioSourceProviderImpl m_audioSourceProvider;
+#endif
 };
 
 }  // namespace WebKit
