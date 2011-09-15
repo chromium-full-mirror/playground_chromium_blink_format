@@ -45,7 +45,7 @@ class WebViewAbstraction : public QObject {
  Q_SIGNALS:
   void loadStarted();
   void loadSucceeded();
-  void loadFailed(const QWebError&);
+  void loadFailed(const QJSValue&);
   void loadProgressChanged(int);
 
  private Q_SLOTS:
@@ -53,8 +53,8 @@ class WebViewAbstraction : public QObject {
   void desktopViewLoadStarted();
   void touchViewLoadSucceeded();
   void desktopViewLoadSucceeded();
-  void touchViewLoadFailed(const QWebError&);
-  void desktopViewLoadFailed(const QWebError&);
+  void touchViewLoadFailed(const QJSValue&);
+  void desktopViewLoadFailed(const QJSValue&);
   void touchViewLoadProgressChanged(int);
   void desktopViewLoadProgressChanged(int);
 
