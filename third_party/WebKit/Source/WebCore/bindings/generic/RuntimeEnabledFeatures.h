@@ -205,7 +205,7 @@ class RuntimeEnabledFeatures {
     isMediaStreamEnabled = isEnabled;
   }
   static bool webkitGetUserMediaEnabled() { return isMediaStreamEnabled; }
-  static bool peerConnectionEnabled() { return isMediaStreamEnabled; }
+  static bool webkitPeerConnectionEnabled() { return isMediaStreamEnabled; }
 #endif
 
 #if ENABLE(QUOTA)
