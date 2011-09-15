@@ -42,7 +42,6 @@ typedef SVGAnimatedPropertyTearOff<SVGPreserveAspectRatio>
                            DOMAttribute, DOMAttribute.localName(),        \
                            UpperProperty, LowerProperty)
 
-#if ENABLE(SVG_ANIMATION)
 class SVGAnimationElement;
 
 class SVGAnimatedPreserveAspectRatioAnimator : public SVGAnimatedTypeAnimator {
@@ -68,7 +67,6 @@ class SVGAnimatedPreserveAspectRatioAnimator : public SVGAnimatedTypeAnimator {
   virtual float calculateDistance(const String& fromString,
                                   const String& toString);
 };
-#endif  // ENABLE(SVG_ANIMATION)
 
 }  // namespace WebCore
 

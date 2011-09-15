@@ -41,7 +41,6 @@ typedef SVGAnimatedPropertyTearOff<SVGAngle> SVGAnimatedAngle;
                            SVGDOMAttributeIdentifier, UpperProperty,          \
                            LowerProperty)
 
-#if ENABLE(SVG_ANIMATION)
 class SVGAnimationElement;
 
 class SVGAnimatedAngleAnimator : public SVGAnimatedTypeAnimator {
@@ -67,7 +66,6 @@ class SVGAnimatedAngleAnimator : public SVGAnimatedTypeAnimator {
   virtual float calculateDistance(const String& fromString,
                                   const String& toString);
 };
-#endif  // ENABLE(SVG_ANIMATION)
 
 }  // namespace WebCore
 

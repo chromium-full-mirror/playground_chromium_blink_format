@@ -24,7 +24,7 @@
 
 #include "config.h"
 
-#if ENABLE(SVG_ANIMATION)
+#if ENABLE(SVG)
 #include "SVGAnimationElement.h"
 
 #include "Attribute.h"
@@ -643,4 +643,4 @@ void SVGAnimationElement::updateAnimation(float percent,
 
 void SVGAnimationElement::endedActiveInterval() {}
 }
-#endif  // ENABLE(SVG_ANIMATION)
+#endif  // ENABLE(SVG)

@@ -40,7 +40,6 @@ typedef SVGAnimatedPropertyTearOff<SVGLength> SVGAnimatedLength;
                            DOMAttribute.localName(), UpperProperty,    \
                            LowerProperty)
 
-#if ENABLE(SVG_ANIMATION)
 class SVGAnimationElement;
 
 class SVGAnimatedLengthAnimator : public SVGAnimatedTypeAnimator {
@@ -69,7 +68,6 @@ class SVGAnimatedLengthAnimator : public SVGAnimatedTypeAnimator {
  private:
   SVGLengthMode m_lengthMode;
 };
-#endif  // ENABLE(SVG_ANIMATION)
 
 }  // namespace WebCore
 

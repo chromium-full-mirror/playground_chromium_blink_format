@@ -83,10 +83,9 @@ RenderSVGResourceContainer* SVGDocumentExtensions::resourceById(
 }
 
 void SVGDocumentExtensions::startAnimations() {
-// FIXME: Eventually every "Time Container" will need a way to latch on to some
-// global timer
-// starting animations for a document will do this "latching"
-#if ENABLE(SVG_ANIMATION)
+  // FIXME: Eventually every "Time Container" will need a way to latch on to
+  // some global timer
+  // starting animations for a document will do this "latching"
   // FIXME: We hold a ref pointers to prevent a shadow tree from getting removed
   // out from underneath us.
   // In the future we should refactor the use-element to avoid this. See
@@ -97,7 +96,6 @@ void SVGDocumentExtensions::startAnimations() {
   for (Vector<RefPtr<SVGSVGElement>>::iterator itr = timeContainers.begin();
        itr != end; ++itr)
     (*itr)->timeContainer()->begin();
-#endif
 }
 
 void SVGDocumentExtensions::pauseAnimations() {
@@ -117,12 +115,6 @@ void SVGDocumentExtensions::unpauseAnimations() {
 bool SVGDocumentExtensions::sampleAnimationAtTime(const String& elementId,
                                                   SVGSMILElement* element,
                                                   double time) {
-#if !ENABLE(SVG_ANIMATION)
-  UNUSED_PARAM(elementId);
-  UNUSED_PARAM(element);
-  UNUSED_PARAM(time);
-  return false;
-#else
   ASSERT(element);
   SMILTimeContainer* container = element->timeContainer();
   if (!container || container->isPaused())
@@ -130,7 +122,6 @@ bool SVGDocumentExtensions::sampleAnimationAtTime(const String& elementId,
 
   container->sampleAnimationAtTime(elementId, time);
   return true;
-#endif
 }
 
 void SVGDocumentExtensions::addAnimationElementToTarget(
@@ -178,15 +169,11 @@ void SVGDocumentExtensions::removeAllAnimationElementsFromTarget(
       m_animatedElements.take(targetElement);
   if (!animationElementsForTarget)
     return;
-#if ENABLE(SVG_ANIMATION)
   HashSet<SVGSMILElement*>::iterator it = animationElementsForTarget->begin();
   HashSet<SVGSMILElement*>::iterator end = animationElementsForTarget->end();
   for (; it != end; ++it)
     (*it)->resetTargetElement();
   delete animationElementsForTarget;
-#else
-  ASSERT_NOT_REACHED();
-#endif
 }
 
 // FIXME: Callers should probably use ScriptController::eventHandlerLineNumber()

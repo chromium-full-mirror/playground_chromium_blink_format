@@ -19,7 +19,7 @@
 
 #include "config.h"
 
-#if ENABLE(SVG) && ENABLE(SVG_ANIMATION)
+#if ENABLE(SVG)
 #include "SVGAnimatedPointList.h"
 
 #include "SVGAnimateElement.h"
@@ -114,4 +114,4 @@ float SVGAnimatedPointListAnimator::calculateDistance(const String&,
 }
 }
 
-#endif  // ENABLE(SVG) && ENABLE(SVG_ANIMATION)
+#endif  // ENABLE(SVG)

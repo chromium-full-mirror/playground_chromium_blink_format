@@ -39,7 +39,6 @@ typedef SVGAnimatedStaticPropertyTearOff<bool> SVGAnimatedBoolean;
                            DOMAttribute.localName(), UpperProperty,     \
                            LowerProperty)
 
-#if ENABLE(SVG_ANIMATION)
 class SVGAnimationElement;
 
 class SVGAnimatedBooleanAnimator : public SVGAnimatedTypeAnimator {
@@ -65,7 +64,6 @@ class SVGAnimatedBooleanAnimator : public SVGAnimatedTypeAnimator {
   virtual float calculateDistance(const String& fromString,
                                   const String& toString);
 };
-#endif  // ENABLE(SVG_ANIMATION)
 
 }  // namespace WebCore
 

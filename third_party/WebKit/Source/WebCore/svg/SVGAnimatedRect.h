@@ -41,7 +41,6 @@ typedef SVGAnimatedPropertyTearOff<FloatRect> SVGAnimatedRect;
                            DOMAttribute.localName(), UpperProperty,  \
                            LowerProperty)
 
-#if ENABLE(SVG_ANIMATION)
 class SVGAnimationElement;
 
 class SVGAnimatedRectAnimator : public SVGAnimatedTypeAnimator {
@@ -69,7 +68,6 @@ class SVGAnimatedRectAnimator : public SVGAnimatedTypeAnimator {
 
   static bool parseSVGRect(const String&, FloatRect&);
 };
-#endif  // ENABLE(SVG_ANIMATION)
 
 }  // namespace WebCore
 

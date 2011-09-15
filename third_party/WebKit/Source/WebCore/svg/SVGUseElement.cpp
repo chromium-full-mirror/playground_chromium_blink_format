@@ -478,11 +478,8 @@ static bool isDisallowedElement(Node* element) {
   // side effects possible.
   if (element->hasTagName(SVGNames::foreignObjectTag))
     return true;
-#if ENABLE(SVG_ANIMATION)
   if (SVGSMILElement::isSMILElement(element))
     return true;
-#endif
-
   return false;
 }
 
