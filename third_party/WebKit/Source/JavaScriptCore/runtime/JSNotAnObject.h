@@ -67,6 +67,7 @@ class JSNotAnObject : public JSNonFinalObject {
   // JSValue methods
   virtual JSValue toPrimitive(ExecState*, PreferredPrimitiveType) const;
   virtual bool getPrimitiveNumber(ExecState*, double& number, JSValue&);
+  virtual bool toBoolean(ExecState*) const;
   virtual double toNumber(ExecState*) const;
   virtual UString toString(ExecState*) const;
   virtual JSObject* toObject(ExecState*, JSGlobalObject*) const;
