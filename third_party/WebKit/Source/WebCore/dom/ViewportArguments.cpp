@@ -398,7 +398,7 @@ static int parserLineNumber(Document* document) {
   ScriptableDocumentParser* parser = document->scriptableDocumentParser();
   if (!parser)
     return 0;
-  return parser->lineNumber() + 1;
+  return parser->lineNumber().convertAsOneBasedInt();
 }
 
 void reportViewportWarning(Document* document,
