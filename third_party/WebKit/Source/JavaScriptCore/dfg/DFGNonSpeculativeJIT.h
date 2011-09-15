@@ -84,9 +84,6 @@ class NonSpeculativeJIT : public JITCodeGenerator {
 
   // These methods are used to plant calls out to C++
   // helper routines to convert between types.
-  void valueToNumber(JSValueOperand&, GPRReg result);
-  void valueToInt32(JSValueOperand&, GPRReg result);
-  void numberToInt32(FPRReg, GPRReg result);
 
   // Record an entry location into the non-speculative code path;
   // for every bail-out on the speculative path we record information
@@ -94,13 +91,6 @@ class NonSpeculativeJIT : public JITCodeGenerator {
   void trackEntry(MacroAssembler::Label entry) {
     m_entryLocations.append(EntryLocation(entry, this));
   }
-
-  // internal helpers for add/sub/mul operations
-  void knownConstantArithOp(NodeType op,
-                            NodeIndex regChild,
-                            NodeIndex immChild,
-                            bool commute);
-  void basicArithOp(NodeType op, Node&);
 
   EntryLocationVector m_entryLocations;
 };
