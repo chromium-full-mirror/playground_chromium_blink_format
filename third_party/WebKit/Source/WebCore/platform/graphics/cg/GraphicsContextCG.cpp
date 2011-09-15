@@ -1119,21 +1119,22 @@ void GraphicsContext::setPlatformShadow(const FloatSize& offset,
   // so clamp
   blurRadius = min(blurRadius, narrowPrecisionToCGFloat(1000.0));
 
-#if defined(BUILDING_ON_LEOPARD) || defined(BUILDING_ON_SNOW_LEOPARD)
-  // Work around <rdar://problem/5539388> by ensuring that the offsets will get
-  // truncated
-  // to the desired integer.
-  static const CGFloat extraShadowOffset = narrowPrecisionToCGFloat(1.0 / 128);
-  if (xOffset > 0)
-    xOffset += extraShadowOffset;
-  else if (xOffset < 0)
-    xOffset -= extraShadowOffset;
+  if (!isAcceleratedContext()) {
+    // Work around <rdar://problem/5539388> by ensuring that the offsets will
+    // get truncated
+    // to the desired integer. Also see: <rdar://problem/10056277>
+    static const CGFloat extraShadowOffset =
+        narrowPrecisionToCGFloat(1.0 / 128);
+    if (xOffset > 0)
+      xOffset += extraShadowOffset;
+    else if (xOffset < 0)
+      xOffset -= extraShadowOffset;
 
-  if (yOffset > 0)
-    yOffset += extraShadowOffset;
-  else if (yOffset < 0)
-    yOffset -= extraShadowOffset;
-#endif
+    if (yOffset > 0)
+      yOffset += extraShadowOffset;
+    else if (yOffset < 0)
+      yOffset -= extraShadowOffset;
+  }
 
   // Check for an invalid color, as this means that the color was not set for
   // the shadow
