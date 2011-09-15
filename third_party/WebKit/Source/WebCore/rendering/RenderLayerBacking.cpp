@@ -211,7 +211,7 @@ void RenderLayerBacking::updateCompositedBounds() {
 
     if (m_owningLayer != rootLayer)
       clippingBounds.intersect(
-          m_owningLayer->backgroundClipRect(rootLayer, true));
+          m_owningLayer->backgroundClipRect(rootLayer, true).rect());
 
     LayoutPoint delta;
     m_owningLayer->convertToLayerCoords(rootLayer, delta);
@@ -424,7 +424,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
     // normally when computing clip rects
     // for a compositing layer, rootLayer is the layer itself.
     LayoutRect parentClipRect =
-        m_owningLayer->backgroundClipRect(compAncestor, true);
+        m_owningLayer->backgroundClipRect(compAncestor, true).rect();
     ASSERT(parentClipRect != PaintInfo::infiniteRect());
     m_ancestorClippingLayer->setPosition(
         FloatPoint() +
@@ -1141,23 +1141,6 @@ void RenderLayerBacking::setContentsNeedDisplayInRect(const LayoutRect& r) {
   }
 }
 
-static void setClip(GraphicsContext* p,
-                    const LayoutRect& paintDirtyRect,
-                    const LayoutRect& clipRect) {
-  if (paintDirtyRect == clipRect)
-    return;
-  p->save();
-  p->clip(clipRect);
-}
-
-static void restoreClip(GraphicsContext* p,
-                        const LayoutRect& paintDirtyRect,
-                        const LayoutRect& clipRect) {
-  if (paintDirtyRect == clipRect)
-    return;
-  p->restore();
-}
-
 // Share this with RenderLayer::paintLayer, which would have to be educated
 // about GraphicsLayerPaintingPhase?
 void RenderLayerBacking::paintIntoLayer(
@@ -1175,7 +1158,8 @@ void RenderLayerBacking::paintIntoLayer(
   m_owningLayer->updateLayerListsIfNeeded();
 
   // Calculate the clip rects we should use.
-  LayoutRect layerBounds, damageRect, clipRectToApply, outlineRect;
+  LayoutRect layerBounds;
+  ClipRect damageRect, clipRectToApply, outlineRect;
   m_owningLayer->calculateRects(rootLayer, paintDirtyRect, layerBounds,
                                 damageRect, clipRectToApply, outlineRect);
 
@@ -1200,9 +1184,10 @@ void RenderLayerBacking::paintIntoLayer(
   if (shouldPaint && (paintingPhase & GraphicsLayerPaintBackground)) {
     // Paint our background first, before painting any child layers.
     // Establish the clip used to paint our background.
-    setClip(context, paintDirtyRect, damageRect);
+    m_owningLayer->clipToRect(rootLayer, context, paintDirtyRect, damageRect,
+                              DoNotIncludeSelfForBorderRadius);
 
-    PaintInfo info(context, damageRect, PaintPhaseBlockBackground, false,
+    PaintInfo info(context, damageRect.rect(), PaintPhaseBlockBackground, false,
                    paintingRootForRenderer, 0);
     renderer()->paint(info, paintOffset);
 
@@ -1212,10 +1197,10 @@ void RenderLayerBacking::paintIntoLayer(
     // scrollbars will
     // sit above the background/border.
     m_owningLayer->paintOverflowControls(context, layerBounds.location(),
-                                         damageRect);
+                                         damageRect.rect());
 
     // Restore the clip.
-    restoreClip(context, paintDirtyRect, damageRect);
+    m_owningLayer->restoreClip(context, paintDirtyRect, damageRect);
 
     // Now walk the sorted list of children with negative z-indices. Only
     // RenderLayers without compositing layers will paint.
@@ -1228,9 +1213,10 @@ void RenderLayerBacking::paintIntoLayer(
 
   if (shouldPaint && (paintingPhase & GraphicsLayerPaintForeground)) {
     // Set up the clip used when painting our children.
-    setClip(context, paintDirtyRect, clipRectToApply);
+    m_owningLayer->clipToRect(rootLayer, context, paintDirtyRect,
+                              clipRectToApply);
     PaintInfo paintInfo(
-        context, clipRectToApply,
+        context, clipRectToApply.rect(),
         selectionOnly ? PaintPhaseSelection : PaintPhaseChildBlockBackgrounds,
         forceBlackText, paintingRootForRenderer, 0);
     renderer()->paint(paintInfo, paintOffset);
@@ -1247,15 +1233,16 @@ void RenderLayerBacking::paintIntoLayer(
     }
 
     // Now restore our clip.
-    restoreClip(context, paintDirtyRect, clipRectToApply);
+    m_owningLayer->restoreClip(context, paintDirtyRect, clipRectToApply);
 
     if (!outlineRect.isEmpty()) {
       // Paint our own outline
-      PaintInfo paintInfo(context, outlineRect, PaintPhaseSelfOutline, false,
-                          paintingRootForRenderer, 0);
-      setClip(context, paintDirtyRect, outlineRect);
+      PaintInfo paintInfo(context, outlineRect.rect(), PaintPhaseSelfOutline,
+                          false, paintingRootForRenderer, 0);
+      m_owningLayer->clipToRect(rootLayer, context, paintDirtyRect, outlineRect,
+                                DoNotIncludeSelfForBorderRadius);
       renderer()->paint(paintInfo, paintOffset);
-      restoreClip(context, paintDirtyRect, outlineRect);
+      m_owningLayer->restoreClip(context, paintDirtyRect, outlineRect);
     }
 
     // Paint any child layers that have overflow.
@@ -1270,15 +1257,16 @@ void RenderLayerBacking::paintIntoLayer(
 
   if (shouldPaint && (paintingPhase & GraphicsLayerPaintMask)) {
     if (renderer()->hasMask() && !selectionOnly && !damageRect.isEmpty()) {
-      setClip(context, paintDirtyRect, damageRect);
+      m_owningLayer->clipToRect(rootLayer, context, paintDirtyRect, damageRect,
+                                DoNotIncludeSelfForBorderRadius);
 
       // Paint the mask.
-      PaintInfo paintInfo(context, damageRect, PaintPhaseMask, false,
+      PaintInfo paintInfo(context, damageRect.rect(), PaintPhaseMask, false,
                           paintingRootForRenderer, 0);
       renderer()->paint(paintInfo, paintOffset);
 
       // Restore the clip.
-      restoreClip(context, paintDirtyRect, damageRect);
+      m_owningLayer->restoreClip(context, paintDirtyRect, damageRect);
     }
   }
 

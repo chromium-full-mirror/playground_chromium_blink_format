@@ -752,7 +752,8 @@ static void writeLayers(TextStream& ts,
   }
 
   // Calculate the clip rects we should use.
-  IntRect layerBounds, damageRect, clipRectToApply, outlineRect;
+  IntRect layerBounds;
+  ClipRect damageRect, clipRectToApply, outlineRect;
   l->calculateRects(rootLayer, paintDirtyRect, layerBounds, damageRect,
                     clipRectToApply, outlineRect, true);
 
@@ -763,12 +764,12 @@ static void writeLayers(TextStream& ts,
   bool shouldPaint =
       (behavior & RenderAsTextShowAllLayers)
           ? true
-          : l->intersectsDamageRect(layerBounds, damageRect, rootLayer);
+          : l->intersectsDamageRect(layerBounds, damageRect.rect(), rootLayer);
   Vector<RenderLayer*>* negList = l->negZOrderList();
   bool paintsBackgroundSeparately = negList && negList->size() > 0;
   if (shouldPaint && paintsBackgroundSeparately)
-    write(ts, *l, layerBounds, damageRect, clipRectToApply, outlineRect,
-          LayerPaintPhaseBackground, indent, behavior);
+    write(ts, *l, layerBounds, damageRect.rect(), clipRectToApply.rect(),
+          outlineRect.rect(), LayerPaintPhaseBackground, indent, behavior);
 
   if (negList) {
     int currIndent = indent;
@@ -783,7 +784,8 @@ static void writeLayers(TextStream& ts,
   }
 
   if (shouldPaint)
-    write(ts, *l, layerBounds, damageRect, clipRectToApply, outlineRect,
+    write(ts, *l, layerBounds, damageRect.rect(), clipRectToApply.rect(),
+          outlineRect.rect(),
           paintsBackgroundSeparately ? LayerPaintPhaseForeground
                                      : LayerPaintPhaseAll,
           indent, behavior);
