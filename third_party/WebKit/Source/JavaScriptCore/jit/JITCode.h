@@ -50,13 +50,7 @@ class JITCode {
  public:
   enum JITType { HostCallThunk, BaselineJIT, DFGJIT };
 
-  static JITType bottomTierJIT() {
-#if ENABLE(TIERED_COMPILATION)
-    return BaselineJIT;
-#else
-    return DFGJIT;
-#endif
-  }
+  static JITType bottomTierJIT() { return BaselineJIT; }
 
   static JITType topTierJIT() { return DFGJIT; }
 

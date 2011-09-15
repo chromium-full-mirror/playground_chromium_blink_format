@@ -301,7 +301,7 @@ class CodeBlock : public WeakReferenceHarvester {
   void unlinkIncomingCalls();
 #endif
 
-#if ENABLE(TIERED_COMPILATION)
+#if ENABLE(DFG_JIT)
   void setJITCodeMap(PassOwnPtr<CompactJITCodeMap> jitCodeMap) {
     m_jitCodeMap = jitCodeMap;
   }
@@ -825,7 +825,7 @@ class CodeBlock : public WeakReferenceHarvester {
   SentinelLinkedList<CallLinkInfo, BasicRawSentinelNode<CallLinkInfo>>
       m_incomingCalls;
 #endif
-#if ENABLE(TIERED_COMPILATION)
+#if ENABLE(DFG_JIT)
   OwnPtr<CompactJITCodeMap> m_jitCodeMap;
 #endif
 #if ENABLE(VALUE_PROFILER)

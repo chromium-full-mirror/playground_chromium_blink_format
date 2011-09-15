@@ -52,7 +52,6 @@ inline bool compile(CompileMode compileMode,
 
   propagate(dfg, globalData, codeBlock);
 
-#if ENABLE(DYNAMIC_OPTIMIZATION)
   // Save the predictions we've made, so that OSR entry can verify them.
   // Predictions
   // are saved in the CodeBlock from which we will be doing OSR entry, since the
@@ -62,7 +61,6 @@ inline bool compile(CompileMode compileMode,
   ASSERT(codeBlock->alternative());
   ASSERT(codeBlock->alternative()->getJITType() == JITCode::BaselineJIT);
   codeBlock->alternative()->setPredictions(predictions.release());
-#endif
 
   JITCompiler dataFlowJIT(globalData, dfg, codeBlock);
   if (compileMode == CompileFunction) {
