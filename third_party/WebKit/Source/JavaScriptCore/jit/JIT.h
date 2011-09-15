@@ -507,6 +507,11 @@ class JIT : private JSInterfaceJIT {
   void emitStoreInt32(unsigned index,
                       TrustedImm32 payload,
                       bool indexIsInt32 = false);
+  void emitStoreAndMapInt32(unsigned index,
+                            RegisterID tag,
+                            RegisterID payload,
+                            bool indexIsInt32,
+                            size_t opcodeLength);
   void emitStoreCell(unsigned index,
                      RegisterID payload,
                      bool indexIsCell = false);
