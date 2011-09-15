@@ -42,7 +42,7 @@ namespace WebCore {
 // A Layer that contains a Video element.
 class VideoLayerChromium : public LayerChromium {
  public:
-  static PassRefPtr<VideoLayerChromium> create(GraphicsLayerChromium* owner = 0,
+  static PassRefPtr<VideoLayerChromium> create(CCLayerDelegate* = 0,
                                                VideoFrameProvider* = 0);
   virtual ~VideoLayerChromium();
 
@@ -68,7 +68,7 @@ class VideoLayerChromium : public LayerChromium {
     OwnPtr<ManagedTexture> m_texture;
   };
 
-  VideoLayerChromium(GraphicsLayerChromium* owner, VideoFrameProvider*);
+  VideoLayerChromium(CCLayerDelegate*, VideoFrameProvider*);
 
   static GC3Denum determineTextureFormat(const VideoFrameChromium*);
   static IntSize computeVisibleSize(const VideoFrameChromium*, unsigned plane);

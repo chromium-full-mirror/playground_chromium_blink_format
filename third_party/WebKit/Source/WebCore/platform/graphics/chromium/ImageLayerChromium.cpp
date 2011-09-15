@@ -108,12 +108,12 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
 };
 
 PassRefPtr<ImageLayerChromium> ImageLayerChromium::create(
-    GraphicsLayerChromium* owner) {
-  return adoptRef(new ImageLayerChromium(owner));
+    CCLayerDelegate* delegate) {
+  return adoptRef(new ImageLayerChromium(delegate));
 }
 
-ImageLayerChromium::ImageLayerChromium(GraphicsLayerChromium* owner)
-    : TiledLayerChromium(owner), m_imageForCurrentFrame(0) {}
+ImageLayerChromium::ImageLayerChromium(CCLayerDelegate* delegate)
+    : TiledLayerChromium(delegate), m_imageForCurrentFrame(0) {}
 
 ImageLayerChromium::~ImageLayerChromium() {}
 

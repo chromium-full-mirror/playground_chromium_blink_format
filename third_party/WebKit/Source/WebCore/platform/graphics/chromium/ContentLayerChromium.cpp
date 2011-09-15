@@ -47,15 +47,15 @@ class ContentLayerPainter : public LayerPainterChromium {
   WTF_MAKE_NONCOPYABLE(ContentLayerPainter);
 
  public:
-  static PassOwnPtr<ContentLayerPainter> create(GraphicsLayerChromium* owner) {
-    return adoptPtr(new ContentLayerPainter(owner));
+  static PassOwnPtr<ContentLayerPainter> create(CCLayerDelegate* delegate) {
+    return adoptPtr(new ContentLayerPainter(delegate));
   }
 
   virtual void paint(GraphicsContext& context, const IntRect& contentRect) {
     double paintStart = currentTime();
     context.clearRect(contentRect);
     context.clip(contentRect);
-    m_owner->paintGraphicsLayerContents(context, contentRect);
+    m_delegate->paintContents(context, contentRect);
     double paintEnd = currentTime();
     double pixelsPerSec =
         (contentRect.width() * contentRect.height()) / (paintEnd - paintStart);
@@ -68,18 +68,19 @@ class ContentLayerPainter : public LayerPainterChromium {
   }
 
  private:
-  explicit ContentLayerPainter(GraphicsLayerChromium* owner) : m_owner(owner) {}
+  explicit ContentLayerPainter(CCLayerDelegate* delegate)
+      : m_delegate(delegate) {}
 
-  GraphicsLayerChromium* m_owner;
+  CCLayerDelegate* m_delegate;
 };
 
 PassRefPtr<ContentLayerChromium> ContentLayerChromium::create(
-    GraphicsLayerChromium* owner) {
-  return adoptRef(new ContentLayerChromium(owner));
+    CCLayerDelegate* delegate) {
+  return adoptRef(new ContentLayerChromium(delegate));
 }
 
-ContentLayerChromium::ContentLayerChromium(GraphicsLayerChromium* owner)
-    : TiledLayerChromium(owner) {}
+ContentLayerChromium::ContentLayerChromium(CCLayerDelegate* delegate)
+    : TiledLayerChromium(delegate) {}
 
 ContentLayerChromium::~ContentLayerChromium() {
   cleanupResources();
@@ -111,7 +112,7 @@ void ContentLayerChromium::paintContentsIfDirty() {
 }
 
 bool ContentLayerChromium::drawsContent() const {
-  return m_owner && m_owner->drawsContent() &&
+  return m_delegate && m_delegate->drawsContent() &&
          TiledLayerChromium::drawsContent();
 }
 
@@ -122,13 +123,13 @@ void ContentLayerChromium::createTextureUpdater(const CCLayerTreeHost* host) {
   // acceleratePainting to prevent this from crashing.
   if (host->settings().acceleratePainting) {
     m_textureUpdater = LayerTextureUpdaterSkPicture::create(
-        ContentLayerPainter::create(m_owner));
+        ContentLayerPainter::create(m_delegate));
     return;
   }
 #endif  // SKIA
 
   m_textureUpdater = LayerTextureUpdaterBitmap::create(
-      ContentLayerPainter::create(m_owner),
+      ContentLayerPainter::create(m_delegate),
       host->layerRendererCapabilities().usingMapSub);
 }
 }
