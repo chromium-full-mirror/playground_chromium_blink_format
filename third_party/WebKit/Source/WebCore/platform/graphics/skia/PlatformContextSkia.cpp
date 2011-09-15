@@ -259,7 +259,6 @@ void PlatformContextSkia::beginLayerClippedToImage(
 }
 
 void PlatformContextSkia::clipPathAntiAliased(const SkPath& clipPath) {
-  makeGrContextCurrent();
   if (m_canvas->getTopDevice()->getDeviceCapabilities() &
       SkDevice::kVector_Capability) {
     // When the output is a vector device, like PDF, we don't need antialiased
@@ -636,11 +635,6 @@ void PlatformContextSkia::applyAntiAliasedClipPaths(
 
 void PlatformContextSkia::setGraphicsContext3D(GraphicsContext3D* context) {
   m_gpuContext = context;
-}
-
-void PlatformContextSkia::makeGrContextCurrent() {
-  if (m_gpuContext)
-    m_gpuContext->makeContextCurrent();
 }
 
 }  // namespace WebCore

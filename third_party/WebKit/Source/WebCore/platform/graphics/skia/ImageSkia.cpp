@@ -445,8 +445,6 @@ void BitmapImage::draw(GraphicsContext* ctxt,
   if (normSrcRect.isEmpty() || normDstRect.isEmpty())
     return;  // Nothing to draw.
 
-  ctxt->platformContext()->makeGrContextCurrent();
-
   paintSkBitmap(ctxt->platformContext(), *bm, enclosingIntRect(normSrcRect),
                 normDstRect, WebCoreCompositeToSkiaComposite(compositeOp));
 
@@ -466,8 +464,6 @@ void BitmapImageSingleFrameSkia::draw(GraphicsContext* ctxt,
 
   if (normSrcRect.isEmpty() || normDstRect.isEmpty())
     return;  // Nothing to draw.
-
-  ctxt->platformContext()->makeGrContextCurrent();
 
   paintSkBitmap(ctxt->platformContext(), m_nativeImage,
                 enclosingIntRect(normSrcRect), normDstRect,
