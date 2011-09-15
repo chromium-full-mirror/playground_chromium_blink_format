@@ -995,11 +995,12 @@ void RenderBox::paintMaskImages(const PaintInfo& paintInfo,
     if (!allMaskImagesLoaded)
       pushTransparencyLayer = true;
 
-    if (maskBoxImage && maskLayers->hasImage()) {
+    bool hasMaskLayerWithImage = maskLayers->hasImage();
+    if (maskBoxImage && hasMaskLayerWithImage) {
       // We have a mask-box-image and mask-image, so need to composite them
       // together before using the result as a mask.
       pushTransparencyLayer = true;
-    } else {
+    } else if (hasMaskLayerWithImage) {
       // We have to use an extra image buffer to hold the mask. Multiple mask
       // images need
       // to composite together using source-over so that they can then combine
@@ -1014,7 +1015,7 @@ void RenderBox::paintMaskImages(const PaintInfo& paintInfo,
       // before pushing the transparency layer.
       for (const FillLayer* fillLayer = maskLayers->next(); fillLayer;
            fillLayer = fillLayer->next()) {
-        if (fillLayer->hasImage() &&
+        if (fillLayer->image() &&
             fillLayer->image()->canRender(style()->effectiveZoom())) {
           pushTransparencyLayer = true;
           // We found one image that can be used in rendering, exit the loop
