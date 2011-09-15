@@ -382,6 +382,9 @@ class ScrollView : public Widget, public ScrollableArea {
     m_containsScrollableAreaWithOverlayScrollbars = contains;
   }
 
+  void calculateAndPaintOverhangAreas(GraphicsContext*,
+                                      const IntRect& dirtyRect);
+
  protected:
   ScrollView();
 
