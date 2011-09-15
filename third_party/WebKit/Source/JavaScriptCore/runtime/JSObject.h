@@ -311,7 +311,7 @@ class JSObject : public JSCell {
 
   void seal(JSGlobalData&);
   void freeze(JSGlobalData&);
-  virtual void preventExtensions(JSGlobalData&);
+  void preventExtensions(JSGlobalData&);
   bool isSealed(JSGlobalData& globalData) {
     return m_structure->isSealed(globalData);
   }
