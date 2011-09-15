@@ -86,11 +86,13 @@ namespace WebCore {
 
 GraphicsContext3DPrivate::GraphicsContext3DPrivate(
     WebKit::WebViewImpl* webViewImpl,
-    PassOwnPtr<WebKit::WebGraphicsContext3D> webContext)
+    PassOwnPtr<WebKit::WebGraphicsContext3D> webContext,
+    GraphicsContext3D::Attributes attrs)
     : m_impl(webContext),
       m_webViewImpl(webViewImpl),
       m_initializedAvailableExtensions(false),
       m_layerComposited(false),
+      m_preserveDrawingBuffer(attrs.preserveDrawingBuffer),
       m_resourceSafety(ResourceSafetyUnknown)
 #if USE(SKIA)
       ,
@@ -118,8 +120,9 @@ GraphicsContext3DPrivate::~GraphicsContext3DPrivate() {
 
 PassOwnPtr<GraphicsContext3DPrivate> GraphicsContext3DPrivate::create(
     WebKit::WebViewImpl* webViewImpl,
-    PassOwnPtr<WebKit::WebGraphicsContext3D> webContext) {
-  return adoptPtr(new GraphicsContext3DPrivate(webViewImpl, webContext));
+    PassOwnPtr<WebKit::WebGraphicsContext3D> webContext,
+    GraphicsContext3D::Attributes attrs) {
+  return adoptPtr(new GraphicsContext3DPrivate(webViewImpl, webContext, attrs));
 }
 
 PassRefPtr<GraphicsContext3D>
@@ -138,7 +141,7 @@ GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
     return 0;
 
   OwnPtr<GraphicsContext3DPrivate> priv =
-      GraphicsContext3DPrivate::create(webViewImpl, webContext);
+      GraphicsContext3DPrivate::create(webViewImpl, webContext, attrs);
   if (!priv)
     return 0;
 
@@ -653,6 +656,7 @@ GraphicsContext3D::Attributes GraphicsContext3DPrivate::getContextAttributes() {
   attributes.stencil = webAttributes.stencil;
   attributes.antialias = webAttributes.antialias;
   attributes.premultipliedAlpha = webAttributes.premultipliedAlpha;
+  attributes.preserveDrawingBuffer = m_preserveDrawingBuffer;
   return attributes;
 }
 

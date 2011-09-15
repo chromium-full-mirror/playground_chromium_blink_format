@@ -57,7 +57,8 @@ class GraphicsContext3DPrivate {
  public:
   static PassOwnPtr<GraphicsContext3DPrivate> create(
       WebKit::WebViewImpl*,
-      PassOwnPtr<WebKit::WebGraphicsContext3D>);
+      PassOwnPtr<WebKit::WebGraphicsContext3D>,
+      GraphicsContext3D::Attributes);
 
   enum ThreadUsage {
     ForUseOnThisThread,
@@ -84,10 +85,6 @@ class GraphicsContext3DPrivate {
       ThreadUsage);
 
   ~GraphicsContext3DPrivate();
-
-  bool initialize(GraphicsContext3D::Attributes,
-                  HostWindow*,
-                  bool renderDirectlyToHostWindow);
 
   // Helper function to provide access to the lower-level WebGraphicsContext3D,
   // which is needed for subordinate contexts like WebGL's to share resources
@@ -455,7 +452,8 @@ class GraphicsContext3DPrivate {
 
  private:
   GraphicsContext3DPrivate(WebKit::WebViewImpl*,
-                           PassOwnPtr<WebKit::WebGraphicsContext3D>);
+                           PassOwnPtr<WebKit::WebGraphicsContext3D>,
+                           GraphicsContext3D::Attributes);
 
   OwnPtr<WebKit::WebGraphicsContext3D> m_impl;
   OwnPtr<Extensions3DChromium> m_extensions;
@@ -467,6 +465,7 @@ class GraphicsContext3DPrivate {
   HashSet<String> m_enabledExtensions;
   HashSet<String> m_requestableExtensions;
   bool m_layerComposited;
+  bool m_preserveDrawingBuffer;
 
   enum ResourceSafety { ResourceSafetyUnknown, ResourceSafe, ResourceUnsafe };
   ResourceSafety m_resourceSafety;
