@@ -110,10 +110,9 @@ ImageBuffer::ImageBuffer(const IntSize& size,
                          ColorSpace imageColorSpace,
                          RenderingMode renderingMode,
                          bool& success)
-    : m_data(size),
-      m_size(size),
-      m_accelerateRendering(renderingMode == Accelerated) {
+    : m_data(size), m_size(size) {
   success = false;  // Make early return mean failure.
+  bool accelerateRendering = renderingMode == Accelerated;
   if (size.width() <= 0 || size.height() <= 0)
     return;
 
@@ -130,7 +129,7 @@ ImageBuffer::ImageBuffer(const IntSize& size,
   if (width.unsafeGet() >= maxIOSurfaceDimension ||
       height.unsafeGet() >= maxIOSurfaceDimension ||
       (width * height).unsafeGet() < minIOSurfaceArea)
-    m_accelerateRendering = false;
+    accelerateRendering = false;
 #else
   ASSERT(renderingMode == Unaccelerated);
 #endif
@@ -148,7 +147,7 @@ ImageBuffer::ImageBuffer(const IntSize& size,
   }
 
   RetainPtr<CGContextRef> cgContext;
-  if (m_accelerateRendering) {
+  if (accelerateRendering) {
 #if USE(IOSURFACE_CANVAS_BACKING_STORE)
     m_data.m_surface = createIOSurface(size);
     cgContext.adoptCF(
@@ -156,11 +155,11 @@ ImageBuffer::ImageBuffer(const IntSize& size,
                                  height.unsafeGet(), m_data.m_colorSpace));
 #endif
     if (!cgContext)
-      m_accelerateRendering =
+      accelerateRendering =
           false;  // If allocation fails, fall back to non-accelerated path.
   }
 
-  if (!m_accelerateRendering) {
+  if (!accelerateRendering) {
     if (!tryFastCalloc(height.unsafeGet(), m_data.m_bytesPerRow.unsafeGet())
              .getValue(m_data.m_data))
       return;
@@ -182,6 +181,7 @@ ImageBuffer::ImageBuffer(const IntSize& size,
   m_context = adoptPtr(new GraphicsContext(cgContext.get()));
   m_context->scale(FloatSize(1, -1));
   m_context->translate(0, -height.unsafeGet());
+  m_context->setIsAcceleratedContext(accelerateRendering);
   success = true;
 }
 
@@ -207,7 +207,7 @@ PassRefPtr<Image> ImageBuffer::copyImage(BackingStoreCopy copyBehavior) const {
 NativeImagePtr ImageBuffer::copyNativeImage(
     BackingStoreCopy copyBehavior) const {
   CGImageRef image = 0;
-  if (!m_accelerateRendering) {
+  if (!m_context->isAcceleratedContext()) {
     switch (copyBehavior) {
       case DontCopyBackingStore:
         image =
@@ -260,7 +260,7 @@ void ImageBuffer::drawPattern(GraphicsContext* context,
                               ColorSpace styleColorSpace,
                               CompositeOperator op,
                               const FloatRect& destRect) {
-  if (!m_accelerateRendering) {
+  if (!m_context->isAcceleratedContext()) {
     if (context == m_context) {
       RefPtr<Image> copy = copyImage(
           CopyBackingStore);  // Drawing into our own buffer, need to deep copy.
@@ -294,36 +294,36 @@ void ImageBuffer::clip(GraphicsContext* contextToClip,
 
 PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
     const IntRect& rect) const {
-  if (m_accelerateRendering)
+  if (m_context->isAcceleratedContext())
     CGContextFlush(context()->platformContext());
-  return m_data.getData(rect, m_size, m_accelerateRendering, true);
+  return m_data.getData(rect, m_size, m_context->isAcceleratedContext(), true);
 }
 
 PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
     const IntRect& rect) const {
-  if (m_accelerateRendering)
+  if (m_context->isAcceleratedContext())
     CGContextFlush(context()->platformContext());
-  return m_data.getData(rect, m_size, m_accelerateRendering, false);
+  return m_data.getData(rect, m_size, m_context->isAcceleratedContext(), false);
 }
 
 void ImageBuffer::putUnmultipliedImageData(ByteArray* source,
                                            const IntSize& sourceSize,
                                            const IntRect& sourceRect,
                                            const IntPoint& destPoint) {
-  if (m_accelerateRendering)
+  if (m_context->isAcceleratedContext())
     CGContextFlush(context()->platformContext());
   m_data.putData(source, sourceSize, sourceRect, destPoint, m_size,
-                 m_accelerateRendering, true);
+                 m_context->isAcceleratedContext(), true);
 }
 
 void ImageBuffer::putPremultipliedImageData(ByteArray* source,
                                             const IntSize& sourceSize,
                                             const IntRect& sourceRect,
                                             const IntPoint& destPoint) {
-  if (m_accelerateRendering)
+  if (m_context->isAcceleratedContext())
     CGContextFlush(context()->platformContext());
   m_data.putData(source, sourceSize, sourceRect, destPoint, m_size,
-                 m_accelerateRendering, false);
+                 m_context->isAcceleratedContext(), false);
 }
 
 static inline CFStringRef jpegUTI() {

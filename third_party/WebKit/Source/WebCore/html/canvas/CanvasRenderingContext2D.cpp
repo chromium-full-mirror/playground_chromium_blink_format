@@ -150,10 +150,7 @@ CanvasRenderingContext2D::~CanvasRenderingContext2D() {
 }
 
 bool CanvasRenderingContext2D::isAccelerated() const {
-#if USE(IOSURFACE_CANVAS_BACKING_STORE)
-  ImageBuffer* buffer = canvas()->buffer();
-  return buffer ? buffer->isAccelerated() : false;
-#elif ENABLE(ACCELERATED_2D_CANVAS)
+#if USE(IOSURFACE_CANVAS_BACKING_STORE) || ENABLE(ACCELERATED_2D_CANVAS)
   return canvas()->hasCreatedImageBuffer() && drawingContext() &&
          drawingContext()->isAcceleratedContext();
 #else
@@ -1619,8 +1616,7 @@ void CanvasRenderingContext2D::fillAndDisplayTransparencyElsewhere(
   IntRect bufferRect = enclosingIntRect(path.boundingRect());
   path.translate(FloatSize(-bufferRect.x(), -bufferRect.y()));
 
-  RenderingMode renderMode =
-      canvas()->buffer()->isAccelerated() ? Accelerated : Unaccelerated;
+  RenderingMode renderMode = isAccelerated() ? Accelerated : Unaccelerated;
   OwnPtr<ImageBuffer> buffer =
       ImageBuffer::create(bufferRect.size(), ColorSpaceDeviceRGB, renderMode);
   buffer->context()->setCompositeOperation(CompositeSourceOver);
