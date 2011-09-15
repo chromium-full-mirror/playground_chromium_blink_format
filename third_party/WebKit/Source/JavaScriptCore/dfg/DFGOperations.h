@@ -77,6 +77,9 @@ EncodedJSValue operationConvertThis(ExecState*, EncodedJSValue encodedOp1);
 EncodedJSValue operationValueAdd(ExecState*,
                                  EncodedJSValue encodedOp1,
                                  EncodedJSValue encodedOp2);
+EncodedJSValue operationValueAddNotNumber(ExecState*,
+                                          EncodedJSValue encodedOp1,
+                                          EncodedJSValue encodedOp2);
 EncodedJSValue operationArithAdd(EncodedJSValue encodedOp1,
                                  EncodedJSValue encodedOp2);
 EncodedJSValue operationArithSub(EncodedJSValue encodedOp1,

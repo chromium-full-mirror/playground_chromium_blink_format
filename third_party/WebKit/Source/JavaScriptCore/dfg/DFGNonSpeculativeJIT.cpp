@@ -255,7 +255,7 @@ void NonSpeculativeJIT::knownConstantArithOp(NodeType op,
                  GPRInfo::argumentGPR2);
     }
     m_jit.move(GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
-    appendCallWithExceptionCheck(operationValueAdd);
+    appendCallWithExceptionCheck(operationValueAddNotNumber);
     m_jit.move(GPRInfo::returnValueGPR, resultGPR);
     silentFillAllRegisters(resultGPR);
 
@@ -443,7 +443,7 @@ void NonSpeculativeJIT::basicArithOp(NodeType op, Node& node) {
     silentSpillAllRegisters(resultGPR);
     setupStubArguments(arg1GPR, arg2GPR);
     m_jit.move(GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
-    appendCallWithExceptionCheck(operationValueAdd);
+    appendCallWithExceptionCheck(operationValueAddNotNumber);
     m_jit.move(GPRInfo::returnValueGPR, resultGPR);
     silentFillAllRegisters(resultGPR);
 
