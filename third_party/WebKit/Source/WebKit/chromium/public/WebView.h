@@ -169,6 +169,10 @@ class WebView : public WebWidget {
   // Scrolls the node currently in focus into view.
   virtual void scrollFocusedNodeIntoView() = 0;
 
+  // Scrolls the node currently in focus into |rect|, where |rect| is in
+  // screen space.
+  virtual void scrollFocusedNodeIntoRect(const WebRect& rect) {}
+
   // Zoom ----------------------------------------------------------------
 
   // Returns the current zoom level.  0 is "original size", and each increment
