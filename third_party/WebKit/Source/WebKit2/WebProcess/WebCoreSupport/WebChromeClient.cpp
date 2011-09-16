@@ -569,7 +569,7 @@ void WebChromeClient::print(Frame* frame) {
                    Messages::WebPageProxy::PrintFrame::Reply());
 }
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
 void WebChromeClient::exceededDatabaseQuota(Frame* frame,
                                             const String& databaseName) {
   WebFrame* webFrame =

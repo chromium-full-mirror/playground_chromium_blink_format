@@ -820,7 +820,7 @@ void InspectorInstrumentation::didCommitLoadImpl(
 #endif
     if (InspectorCSSAgent* cssAgent = instrumentingAgents->inspectorCSSAgent())
       cssAgent->reset();
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
     if (InspectorDatabaseAgent* databaseAgent =
             instrumentingAgents->inspectorDatabaseAgent())
       databaseAgent->clearResources();
@@ -975,7 +975,7 @@ bool InspectorInstrumentation::profilerEnabledImpl(
 }
 #endif
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
 void InspectorInstrumentation::didOpenDatabaseImpl(
     InstrumentingAgents* instrumentingAgents,
     PassRefPtr<Database> database,

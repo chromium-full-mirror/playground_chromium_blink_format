@@ -132,7 +132,7 @@ int QWebSecurityOrigin::port() const {
     use on the disk.
 */
 qint64 QWebSecurityOrigin::databaseUsage() const {
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   return DatabaseTracker::tracker().usageForOrigin(d->origin.get());
 #else
   return 0;
@@ -143,7 +143,7 @@ qint64 QWebSecurityOrigin::databaseUsage() const {
     Returns the quota for the databases in the security origin.
 */
 qint64 QWebSecurityOrigin::databaseQuota() const {
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   return DatabaseTracker::tracker().quotaForOrigin(d->origin.get());
 #else
   return 0;
@@ -160,7 +160,7 @@ qint64 QWebSecurityOrigin::databaseQuota() const {
     to databases in this origin.
 */
 void QWebSecurityOrigin::setDatabaseQuota(qint64 quota) {
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   DatabaseTracker::tracker().setQuota(d->origin.get(), quota);
 #endif
 }
@@ -188,7 +188,7 @@ QWebSecurityOrigin::QWebSecurityOrigin(QWebSecurityOriginPrivate* priv) {
 QList<QWebSecurityOrigin> QWebSecurityOrigin::allOrigins() {
   QList<QWebSecurityOrigin> webOrigins;
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   Vector<RefPtr<SecurityOrigin>> coreOrigins;
   DatabaseTracker::tracker().origins(coreOrigins);
 
@@ -208,7 +208,7 @@ QList<QWebSecurityOrigin> QWebSecurityOrigin::allOrigins() {
 QList<QWebDatabase> QWebSecurityOrigin::databases() const {
   QList<QWebDatabase> databases;
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   Vector<String> nameVector;
 
   if (!DatabaseTracker::tracker().databaseNamesForOrigin(d->origin.get(),

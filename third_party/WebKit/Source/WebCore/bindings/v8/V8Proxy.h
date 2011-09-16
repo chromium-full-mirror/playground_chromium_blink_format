@@ -331,7 +331,7 @@ class V8Proxy {
   static const char* svgExceptionName(int exceptionCode);
 #endif
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   static const char* sqlExceptionName(int exceptionCode);
 #endif
 

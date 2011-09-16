@@ -29,7 +29,7 @@
 #ifndef AbstractDatabase_h
 #define AbstractDatabase_h
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
 
 #include "ExceptionCode.h"
 #include "PlatformString.h"
@@ -140,6 +140,6 @@ class AbstractDatabase : public ThreadSafeRefCounted<AbstractDatabase> {
 
 }  // namespace WebCore
 
-#endif  // ENABLE(DATABASE)
+#endif  // ENABLE(SQL_DATABASE)
 
 #endif  // AbstractDatabase_h

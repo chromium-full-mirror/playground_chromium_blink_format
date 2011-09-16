@@ -1341,7 +1341,7 @@ double DOMWindow::devicePixelRatio() const {
   return page->deviceScaleFactor();
 }
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
 PassRefPtr<Database> DOMWindow::openDatabase(
     const String& name,
     const String& version,

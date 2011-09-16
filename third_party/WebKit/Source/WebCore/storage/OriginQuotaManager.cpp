@@ -28,7 +28,7 @@
 #include "config.h"
 #include "OriginQuotaManager.h"
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
 
 #include "AbstractDatabase.h"
 #include "OriginUsageRecord.h"
@@ -127,4 +127,4 @@ unsigned long long OriginQuotaManager::diskUsage(SecurityOrigin* origin) const {
 }
 }
 
-#endif  // ENABLE(DATABASE)
+#endif  // ENABLE(SQL_DATABASE)

@@ -28,7 +28,8 @@
 #ifndef DatabaseTask_h
 #define DatabaseTask_h
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
+
 #include "Database.h"
 #include "ExceptionCode.h"
 #include "PlatformString.h"
@@ -192,5 +193,6 @@ class Database::DatabaseTableNamesTask : public DatabaseTask {
 
 }  // namespace WebCore
 
-#endif  // ENABLE(DATABASE)
+#endif  // ENABLE(SQL_DATABASE)
+
 #endif  // DatabaseTask_h

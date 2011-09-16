@@ -122,7 +122,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
   NotificationCenter* webkitNotifications() const;
 #endif
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   // HTML 5 client-side database
   PassRefPtr<Database> openDatabase(
       const String& name,

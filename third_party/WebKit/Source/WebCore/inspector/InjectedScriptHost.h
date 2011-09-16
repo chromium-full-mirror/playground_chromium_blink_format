@@ -59,7 +59,7 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
 
   void init(InspectorAgent* inspectorAgent,
             InspectorConsoleAgent* consoleAgent
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
             ,
             InspectorDatabaseAgent* databaseAgent
 #endif
@@ -70,7 +70,7 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
             ) {
     m_inspectorAgent = inspectorAgent;
     m_consoleAgent = consoleAgent;
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
     m_databaseAgent = databaseAgent;
 #endif
 #if ENABLE(DOM_STORAGE)
@@ -93,7 +93,7 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
   void clearConsoleMessages();
   void copyText(const String& text);
   Node* inspectedNode(unsigned int num);
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   int databaseIdImpl(Database*);
 #endif
 #if ENABLE(DOM_STORAGE)
@@ -110,7 +110,7 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
 
   InspectorAgent* m_inspectorAgent;
   InspectorConsoleAgent* m_consoleAgent;
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   InspectorDatabaseAgent* m_databaseAgent;
 #endif
 #if ENABLE(DOM_STORAGE)

@@ -21,7 +21,7 @@
 #include <glib-object.h>
 #include "config.h"
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
 
 #include <wtf/GetPtr.h>
 #include <wtf/RefPtr.h>
@@ -228,4 +228,4 @@ WebKitDOMTestCallback* wrapTestCallback(WebCore::TestCallback* coreObject) {
       WEBKIT_TYPE_DOM_TEST_CALLBACK, "core-object", coreObject, NULL));
 }
 }  // namespace WebKit
-#endif /* ENABLE(DATABASE) */
+#endif  // ENABLE(SQL_DATABASE)

@@ -39,7 +39,7 @@
 #include "XPathException.h"
 #endif
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
 #include "SQLException.h"
 #endif
 
@@ -159,7 +159,7 @@ static const char* const svgExceptionDescriptions[] = {
     "An attempt was made to invert a matrix that is not invertible."};
 #endif
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
 static const char* const sqlExceptionNames[] = {
     "UNKNOWN_ERR", "DATABASE_ERR", "VERSION_ERR",    "TOO_LARGE_ERR",
     "QUOTA_ERR",   "SYNTAX_ERR",   "CONSTRAINT_ERR", "TIMEOUT_ERR"};
@@ -303,7 +303,7 @@ void getExceptionCodeDescription(ExceptionCode ec,
     nameTableSize = WTF_ARRAY_LENGTH(svgExceptionNames);
     nameTableOffset = SVGException::SVG_WRONG_TYPE_ERR;
 #endif
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   } else if (code >= SQLException::SQLExceptionOffset &&
              code <= SQLException::SQLExceptionMax) {
     type = SQLExceptionType;

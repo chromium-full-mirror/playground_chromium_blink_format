@@ -1673,7 +1673,7 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
   settings->setMediaPlaybackAllowsInline(store.getBoolValueForKey(
       WebPreferencesKey::mediaPlaybackAllowsInlineKey()));
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   AbstractDatabase::setIsAvailable(
       store.getBoolValueForKey(WebPreferencesKey::databasesEnabledKey()));
 #endif

@@ -305,7 +305,7 @@ NotificationCenter* WorkerContext::webkitNotifications() const {
 }
 #endif
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
 PassRefPtr<Database> WorkerContext::openDatabase(
     const String& name,
     const String& version,

@@ -77,7 +77,7 @@ enum ExceptionType {
   ,
   SVGExceptionType
 #endif
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   ,
   SQLExceptionType
 #endif

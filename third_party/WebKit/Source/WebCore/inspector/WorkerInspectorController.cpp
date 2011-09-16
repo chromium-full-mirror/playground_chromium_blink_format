@@ -107,7 +107,7 @@ WorkerInspectorController::WorkerInspectorController(
           adoptPtr(new WorkerRuntimeAgent(m_injectedScriptManager.get(),
                                           workerContext))) {
   m_injectedScriptManager->injectedScriptHost()->init(0, 0
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
                                                       ,
                                                       0
 #endif
@@ -143,7 +143,7 @@ void WorkerInspectorController::connectFrontend() {
 #if ENABLE(DOM_STORAGE)
       0,  // InspectorDOMStorageAgent
 #endif
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
       0,  // InspectorDatabaseAgent
 #endif
 #if ENABLE(JAVASCRIPT_DEBUGGER)

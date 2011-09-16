@@ -402,8 +402,7 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   DOMURL* webkitURL() const;
 #endif
 
-#if ENABLE(DATABASE)
-  // HTML 5 client-side database
+#if ENABLE(SQL_DATABASE)
   PassRefPtr<Database> openDatabase(
       const String& name,
       const String& version,

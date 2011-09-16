@@ -133,7 +133,7 @@ class ChromeClient : public WebCore::ChromeClient {
       const WebCore::ViewportArguments& arguments) const;
 
   virtual void print(WebCore::Frame*);
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   virtual void exceededDatabaseQuota(WebCore::Frame*, const WTF::String&);
 #endif
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)

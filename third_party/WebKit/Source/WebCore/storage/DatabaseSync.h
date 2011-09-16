@@ -31,7 +31,8 @@
 #ifndef DatabaseSync_h
 #define DatabaseSync_h
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
+
 #include "AbstractDatabase.h"
 #include "ExceptionCode.h"
 #include "PlatformString.h"
@@ -85,6 +86,6 @@ class DatabaseSync : public AbstractDatabase {
 
 }  // namespace WebCore
 
-#endif  // ENABLE(DATABASE)
+#endif  // ENABLE(SQL_DATABASE)
 
-#endif  // DatabaseSync_h
+#endif

@@ -20,7 +20,7 @@
 
 #include "config.h"
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
 
 #include "JSTestCallback.h"
 
@@ -124,4 +124,4 @@ bool JSTestCallback::callbackWithStringList(DOMStringList* listParam) {
 }
 }
 
-#endif  // ENABLE(DATABASE)
+#endif  // ENABLE(SQL_DATABASE)

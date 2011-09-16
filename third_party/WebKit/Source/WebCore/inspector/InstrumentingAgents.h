@@ -72,7 +72,7 @@ class InstrumentingAgents {
         ,
         m_inspectorDOMStorageAgent(0)
 #endif
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
         ,
         m_inspectorDatabaseAgent(0)
 #endif
@@ -150,7 +150,7 @@ class InstrumentingAgents {
     m_inspectorDOMStorageAgent = agent;
   }
 #endif
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   InspectorDatabaseAgent* inspectorDatabaseAgent() const {
     return m_inspectorDatabaseAgent;
   }
@@ -210,7 +210,7 @@ class InstrumentingAgents {
 #if ENABLE(DOM_STORAGE)
   InspectorDOMStorageAgent* m_inspectorDOMStorageAgent;
 #endif
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   InspectorDatabaseAgent* m_inspectorDatabaseAgent;
 #endif
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)

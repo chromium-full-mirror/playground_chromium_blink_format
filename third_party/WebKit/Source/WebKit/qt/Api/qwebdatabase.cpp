@@ -92,7 +92,7 @@ QString QWebDatabase::name() const {
    the user.
 */
 QString QWebDatabase::displayName() const {
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   DatabaseDetails details = DatabaseTracker::tracker().detailsForNameAndOrigin(
       d->name, d->origin.get());
   return details.displayName();
@@ -106,7 +106,7 @@ QString QWebDatabase::displayName() const {
    author.
 */
 qint64 QWebDatabase::expectedSize() const {
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   DatabaseDetails details = DatabaseTracker::tracker().detailsForNameAndOrigin(
       d->name, d->origin.get());
   return details.expectedUsage();
@@ -119,7 +119,7 @@ qint64 QWebDatabase::expectedSize() const {
     Returns the current size of the database in bytes.
 */
 qint64 QWebDatabase::size() const {
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   DatabaseDetails details = DatabaseTracker::tracker().detailsForNameAndOrigin(
       d->name, d->origin.get());
   return details.currentUsage();
@@ -154,7 +154,7 @@ QWebDatabase::QWebDatabase(QWebDatabasePrivate* priv) {
     is not very efficient because SQLite is used as WebKit's database backend.
 */
 QString QWebDatabase::fileName() const {
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   return DatabaseTracker::tracker().fullPathForDatabase(d->origin.get(),
                                                         d->name, false);
 #else
@@ -177,7 +177,7 @@ QWebSecurityOrigin QWebDatabase::origin() const {
     database \a db will be destroyed.
 */
 void QWebDatabase::removeDatabase(const QWebDatabase& db) {
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   DatabaseTracker::tracker().deleteDatabase(db.d->origin.get(), db.d->name);
 #endif
 }
@@ -190,7 +190,7 @@ void QWebDatabase::removeDatabase(const QWebDatabase& db) {
   \sa QWebSettings::setOfflineStoragePath()
 */
 void QWebDatabase::removeAllDatabases() {
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   DatabaseTracker::tracker().deleteAllDatabases();
 #endif
 }

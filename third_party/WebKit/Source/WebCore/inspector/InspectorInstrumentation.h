@@ -260,7 +260,7 @@ class InspectorInstrumentation {
   static bool profilerEnabled(Page*);
 #endif
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   static void didOpenDatabase(ScriptExecutionContext*,
                               PassRefPtr<Database>,
                               const String& domain,
@@ -536,7 +536,7 @@ class InspectorInstrumentation {
   static bool profilerEnabledImpl(InstrumentingAgents*);
 #endif
 
-#if ENABLE(DATABASE)
+#if ENABLE(SQL_DATABASE)
   static void didOpenDatabaseImpl(InstrumentingAgents*,
                                   PassRefPtr<Database>,
                                   const String& domain,
