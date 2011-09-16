@@ -337,7 +337,6 @@ typedef void (*WKPageSetStatusTextCallback)(WKPageRef page,
                                             const void* clientInfo);
 typedef void (*WKPageMouseDidMoveOverElementCallback)(
     WKPageRef page,
-    WKHitTestResultRef hitTestResult,
     WKEventModifiers modifiers,
     WKTypeRef userData,
     const void* clientInfo);
