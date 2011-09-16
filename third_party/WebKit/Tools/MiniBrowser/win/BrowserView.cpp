@@ -79,6 +79,7 @@ static void setStatusText(WKPageRef page,
                           const void* clientInfo) {}
 
 static void mouseDidMoveOverElement(WKPageRef page,
+                                    WKHitTestResultRef hitTestResult,
                                     WKEventModifiers modifiers,
                                     WKTypeRef userData,
                                     const void* clientInfo) {}
