@@ -209,7 +209,7 @@ class TestReloadDoesntRedirectWebFrameClient : public WebFrameClient {
       const WebNode& originatingNode,
       WebNavigationPolicy defaultPolicy,
       bool isRedirect) {
-    EXPECT_EQ(false, isRedirect);
+    EXPECT_FALSE(isRedirect);
     return WebNavigationPolicyCurrentTab;
   }
 
