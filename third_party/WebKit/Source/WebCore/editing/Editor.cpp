@@ -3601,4 +3601,8 @@ TextCheckingTypeMask Editor::resolveTextCheckingTypeMask(
   return checkingTypes;
 }
 
+void Editor::deviceScaleFactorChanged() {
+  m_deleteButtonController->deviceScaleFactorChanged();
+}
+
 }  // namespace WebCore
