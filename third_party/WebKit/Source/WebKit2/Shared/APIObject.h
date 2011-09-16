@@ -75,6 +75,7 @@ class APIObject : public RefCounted<APIObject> {
     TypeFullScreenManager,
     TypeGeolocationManager,
     TypeGeolocationPermissionRequest,
+    TypeHitTestResult,
     TypeGeolocationPosition,
     TypeIconDatabase,
     TypeInspector,

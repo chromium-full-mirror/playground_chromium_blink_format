@@ -169,13 +169,16 @@ void WebUIClient::setStatusText(WebPageProxy* page, const String& text) {
 }
 
 void WebUIClient::mouseDidMoveOverElement(WebPageProxy* page,
+                                          const WebHitTestResult::Data& data,
                                           WebEvent::Modifiers modifiers,
                                           APIObject* userData) {
   if (!m_client.mouseDidMoveOverElement)
     return;
 
-  m_client.mouseDidMoveOverElement(toAPI(page), toAPI(modifiers),
-                                   toAPI(userData), m_client.clientInfo);
+  RefPtr<WebHitTestResult> webHitTestResult = WebHitTestResult::create(data);
+  m_client.mouseDidMoveOverElement(toAPI(page), toAPI(webHitTestResult.get()),
+                                   toAPI(modifiers), toAPI(userData),
+                                   m_client.clientInfo);
 }
 
 void WebUIClient::missingPluginButtonClicked(WebPageProxy* page,
