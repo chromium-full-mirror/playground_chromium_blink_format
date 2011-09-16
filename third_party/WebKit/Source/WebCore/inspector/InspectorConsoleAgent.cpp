@@ -102,7 +102,7 @@ void InspectorConsoleAgent::disable(ErrorString*) {
                                false);
 }
 
-void InspectorConsoleAgent::clearConsoleMessages(ErrorString*) {
+void InspectorConsoleAgent::clearMessages(ErrorString*) {
   m_consoleMessages.clear();
   m_expiredConsoleMessageCount = 0;
   m_previousMessage = 0;
@@ -114,7 +114,7 @@ void InspectorConsoleAgent::clearConsoleMessages(ErrorString*) {
 
 void InspectorConsoleAgent::reset() {
   ErrorString error;
-  clearConsoleMessages(&error);
+  clearMessages(&error);
   m_times.clear();
   m_counts.clear();
 }
