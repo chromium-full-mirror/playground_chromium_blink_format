@@ -1211,6 +1211,13 @@ class RenderBlock : public RenderBox {
                                                 // break, then return a new
                                                 // offset that shifts to the top
                                                 // of the next page/column.
+
+  LayoutUnit logicalPageOffset() const;
+  LayoutUnit pageLogicalHeightForOffset(LayoutUnit offset) const;
+  LayoutUnit pageRemainingLogicalHeightForOffset(
+      LayoutUnit offset,
+      bool includeBoundaryPoint = true) const;
+
   LayoutUnit adjustForUnsplittableChild(
       RenderBox* child,
       LayoutUnit logicalOffset,

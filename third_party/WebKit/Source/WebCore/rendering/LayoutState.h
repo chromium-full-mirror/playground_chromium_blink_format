@@ -35,6 +35,7 @@ class ColumnInfo;
 class RenderArena;
 class RenderBox;
 class RenderObject;
+class RenderFlowThread;
 
 class LayoutState {
   WTF_MAKE_NONCOPYABLE(LayoutState);
@@ -42,6 +43,7 @@ class LayoutState {
  public:
   LayoutState()
       : m_clipped(false),
+        m_isPaginated(false),
         m_pageLogicalHeight(0),
         m_pageLogicalHeightChanged(false),
         m_columnInfo(0),
@@ -59,6 +61,7 @@ class LayoutState {
               LayoutUnit pageHeight,
               bool pageHeightChanged,
               ColumnInfo*);
+  LayoutState(LayoutState*, RenderFlowThread*);
   LayoutState(RenderObject*);
 
   void destroy(RenderArena*);
@@ -71,7 +74,7 @@ class LayoutState {
 
   void clearPaginationInformation();
   bool isPaginatingColumns() const { return m_columnInfo; }
-  bool isPaginated() const { return m_pageLogicalHeight || m_columnInfo; }
+  bool isPaginated() const { return m_isPaginated; }
 
   // The page logical offset is the object's offset from the top of the page in
   // the page progression
@@ -90,6 +93,7 @@ class LayoutState {
 
  public:
   bool m_clipped;
+  bool m_isPaginated;
   LayoutRect m_clipRect;
 
   // x/y offset from container. Includes relative positioning and scroll
