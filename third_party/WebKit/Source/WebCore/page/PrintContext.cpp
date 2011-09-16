@@ -189,16 +189,17 @@ void PrintContext::begin(float width, float height) {
   // without going back to screen mode.
   m_isPrinting = true;
 
+  FloatSize originalPageSize = FloatSize(width, height);
   FloatSize minLayoutSize = m_frame->resizePageRectsKeepingRatio(
-      FloatSize(width, height),
-      FloatSize(width * printingMinimumShrinkFactor,
-                height * printingMinimumShrinkFactor));
+      originalPageSize, FloatSize(width * printingMinimumShrinkFactor,
+                                  height * printingMinimumShrinkFactor));
 
   // This changes layout, so callers need to make sure that they don't paint to
   // screen while in printing mode.
-  m_frame->setPrinting(true, minLayoutSize, printingMaximumShrinkFactor /
-                                                printingMinimumShrinkFactor,
-                       AdjustViewSize);
+  m_frame->setPrinting(
+      true, minLayoutSize, originalPageSize,
+      printingMaximumShrinkFactor / printingMinimumShrinkFactor,
+      AdjustViewSize);
 }
 
 float PrintContext::computeAutomaticScaleFactor(
@@ -250,7 +251,7 @@ void PrintContext::spoolRect(GraphicsContext& ctx, const IntRect& rect) {
 void PrintContext::end() {
   ASSERT(m_isPrinting);
   m_isPrinting = false;
-  m_frame->setPrinting(false, FloatSize(), 0, AdjustViewSize);
+  m_frame->setPrinting(false, FloatSize(), FloatSize(), 0, AdjustViewSize);
 }
 
 static RenderBoxModelObject* enclosingBoxModelObject(RenderObject* object) {

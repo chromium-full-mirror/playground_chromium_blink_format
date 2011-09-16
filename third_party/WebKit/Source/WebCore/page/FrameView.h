@@ -252,6 +252,7 @@ class FrameView : public ScrollView {
 
   void forceLayout(bool allowSubtree = false);
   void forceLayoutForPagination(const FloatSize& pageSize,
+                                const FloatSize& originalPageSize,
                                 float maximumShrinkFactor,
                                 AdjustViewSizeOrNot);
 

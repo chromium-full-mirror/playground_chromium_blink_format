@@ -33,6 +33,7 @@
 
 #include "AccessibleDocument.h"
 
+#include <WebCore/AdjustViewSizeOrNot.h>
 #include <WebCore/FrameWin.h>
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/KURL.h>
@@ -47,6 +48,7 @@ namespace WebCore {
 class AuthenticationChallenge;
 class DocumentLoader;
 class Element;
+class FloatSize;
 class Frame;
 class GraphicsContext;
 class HTMLFrameOwnerElement;
@@ -465,10 +467,10 @@ class DECLSPEC_UUID("{A3676398-4485-4a9d-87DC-CB5A40E6351D}") WebFrame
                 BSTR failingURL);
   const Vector<WebCore::IntRect>& computePageRects(HDC printDC);
   void setPrinting(bool printing,
-                   float minPageWidth,
-                   float minPageHeight,
+                   const WebCore::FloatSize& pageSize,
+                   const WebCore::FloatSize& originalPageSize,
                    float maximumShrinkRatio,
-                   bool adjustViewSize);
+                   WebCore::AdjustViewSizeOrNot);
   void headerAndFooterHeights(float*, float*);
   WebCore::IntRect printerMarginRect(HDC);
   void spoolPage(PlatformGraphicsContext* pctx,
