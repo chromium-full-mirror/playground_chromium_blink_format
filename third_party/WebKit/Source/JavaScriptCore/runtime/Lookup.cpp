@@ -100,8 +100,8 @@ void setUpStaticFunctionSlot(ExecState* exec,
           exec, globalObject, globalObject->functionStructure(),
           entry->functionLength(), propertyName, entry->function());
 
-    thisObj->putDirectFunction(exec->globalData(), propertyName, function,
-                               entry->attributes());
+    thisObj->putDirect(exec->globalData(), propertyName, function,
+                       entry->attributes());
     location = thisObj->getDirectLocation(exec->globalData(), propertyName);
   }
 

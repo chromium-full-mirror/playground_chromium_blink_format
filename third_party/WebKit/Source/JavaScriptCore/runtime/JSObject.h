@@ -242,37 +242,10 @@ class JSObject : public JSCell {
                  JSValue,
                  PutPropertySlot&);
 
-  void putDirectFunction(JSGlobalData&,
-                         const Identifier& propertyName,
-                         JSCell*,
-                         unsigned attr = 0);
-  void putDirectFunction(JSGlobalData&,
-                         const Identifier& propertyName,
-                         JSCell*,
-                         unsigned attr,
-                         bool checkReadOnly,
-                         PutPropertySlot&);
-  void putDirectFunction(ExecState* exec,
-                         InternalFunction* function,
-                         unsigned attr = 0);
-  void putDirectFunction(ExecState* exec,
-                         JSFunction* function,
-                         unsigned attr = 0);
-
   void putDirectWithoutTransition(JSGlobalData&,
                                   const Identifier& propertyName,
                                   JSValue,
                                   unsigned attr = 0);
-  void putDirectFunctionWithoutTransition(JSGlobalData&,
-                                          const Identifier& propertyName,
-                                          JSCell* value,
-                                          unsigned attr = 0);
-  void putDirectFunctionWithoutTransition(ExecState* exec,
-                                          InternalFunction* function,
-                                          unsigned attr = 0);
-  void putDirectFunctionWithoutTransition(ExecState* exec,
-                                          JSFunction* function,
-                                          unsigned attr = 0);
 
   // Fast access to known property offsets.
   JSValue getDirectOffset(size_t offset) const {
@@ -413,16 +386,6 @@ class JSObject : public JSCell {
                          bool checkReadOnly,
                          PutPropertySlot&,
                          JSCell*);
-  bool putDirectInternal(JSGlobalData&,
-                         const Identifier& propertyName,
-                         JSValue,
-                         unsigned attr,
-                         bool checkReadOnly,
-                         PutPropertySlot&);
-  void putDirectInternal(JSGlobalData&,
-                         const Identifier& propertyName,
-                         JSValue value,
-                         unsigned attr = 0);
 
   bool inlineGetOwnPropertySlot(ExecState*,
                                 const Identifier& propertyName,
@@ -879,29 +842,6 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
   return true;
 }
 
-inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
-                                        const Identifier& propertyName,
-                                        JSValue value,
-                                        unsigned attributes,
-                                        bool checkReadOnly,
-                                        PutPropertySlot& slot) {
-  ASSERT(value);
-  ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(this));
-
-  return putDirectInternal(globalData, propertyName, value, attributes,
-                           checkReadOnly, slot,
-                           getJSFunction(globalData, value));
-}
-
-inline void JSObject::putDirectInternal(JSGlobalData& globalData,
-                                        const Identifier& propertyName,
-                                        JSValue value,
-                                        unsigned attributes) {
-  PutPropertySlot slot;
-  putDirectInternal(globalData, propertyName, value, attributes, false, slot,
-                    getJSFunction(globalData, value));
-}
-
 inline bool JSObject::putDirect(JSGlobalData& globalData,
                                 const Identifier& propertyName,
                                 JSValue value,
@@ -912,7 +852,8 @@ inline bool JSObject::putDirect(JSGlobalData& globalData,
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(this));
 
   return putDirectInternal(globalData, propertyName, value, attributes,
-                           checkReadOnly, slot, 0);
+                           checkReadOnly, slot,
+                           getJSFunction(globalData, value));
 }
 
 inline void JSObject::putDirect(JSGlobalData& globalData,
@@ -921,32 +862,15 @@ inline void JSObject::putDirect(JSGlobalData& globalData,
                                 unsigned attributes) {
   PutPropertySlot slot;
   putDirectInternal(globalData, propertyName, value, attributes, false, slot,
-                    0);
+                    getJSFunction(globalData, value));
 }
 
 inline bool JSObject::putDirect(JSGlobalData& globalData,
                                 const Identifier& propertyName,
                                 JSValue value,
                                 PutPropertySlot& slot) {
-  return putDirectInternal(globalData, propertyName, value, 0, false, slot, 0);
-}
-
-inline void JSObject::putDirectFunction(JSGlobalData& globalData,
-                                        const Identifier& propertyName,
-                                        JSCell* value,
-                                        unsigned attributes,
-                                        bool checkReadOnly,
-                                        PutPropertySlot& slot) {
-  putDirectInternal(globalData, propertyName, value, attributes, checkReadOnly,
-                    slot, value);
-}
-
-inline void JSObject::putDirectFunction(JSGlobalData& globalData,
-                                        const Identifier& propertyName,
-                                        JSCell* value,
-                                        unsigned attr) {
-  PutPropertySlot slot;
-  putDirectInternal(globalData, propertyName, value, attr, false, slot, value);
+  return putDirectInternal(globalData, propertyName, value, 0, false, slot,
+                           getJSFunction(globalData, value));
 }
 
 inline void JSObject::putDirectWithoutTransition(JSGlobalData& globalData,
@@ -955,21 +879,7 @@ inline void JSObject::putDirectWithoutTransition(JSGlobalData& globalData,
                                                  unsigned attributes) {
   size_t currentCapacity = m_structure->propertyStorageCapacity();
   size_t offset = m_structure->addPropertyWithoutTransition(
-      globalData, propertyName, attributes, 0);
-  if (currentCapacity != m_structure->propertyStorageCapacity())
-    allocatePropertyStorage(globalData, currentCapacity,
-                            m_structure->propertyStorageCapacity());
-  putDirectOffset(globalData, offset, value);
-}
-
-inline void JSObject::putDirectFunctionWithoutTransition(
-    JSGlobalData& globalData,
-    const Identifier& propertyName,
-    JSCell* value,
-    unsigned attributes) {
-  size_t currentCapacity = m_structure->propertyStorageCapacity();
-  size_t offset = m_structure->addPropertyWithoutTransition(
-      globalData, propertyName, attributes, value);
+      globalData, propertyName, attributes, getJSFunction(globalData, value));
   if (currentCapacity != m_structure->propertyStorageCapacity())
     allocatePropertyStorage(globalData, currentCapacity,
                             m_structure->propertyStorageCapacity());
