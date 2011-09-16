@@ -228,4 +228,4 @@ WebKitDOMTestCallback* wrapTestCallback(WebCore::TestCallback* coreObject) {
       WEBKIT_TYPE_DOM_TEST_CALLBACK, "core-object", coreObject, NULL));
 }
 }  // namespace WebKit
-#endif  // ENABLE(SQL_DATABASE)
+#endif /* ENABLE(SQL_DATABASE) */
