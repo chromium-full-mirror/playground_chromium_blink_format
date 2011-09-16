@@ -169,7 +169,7 @@ void SelectorChecker::popParent(Element* parent) {
 
 static inline void collectDescendantSelectorIdentifierHashes(
     const CSSSelector* selector,
-    unsigned* hash,
+    unsigned*& hash,
     const unsigned* end) {
   if ((selector->m_match == CSSSelector::Id ||
        selector->m_match == CSSSelector::Class) &&
