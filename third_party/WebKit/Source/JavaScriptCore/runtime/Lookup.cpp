@@ -52,6 +52,10 @@ void HashTable::createTable(JSGlobalData* globalData) const {
 #if ENABLE(JIT)
                       ,
                       values[i].generator
+#if ENABLE(DFG_JIT)
+                      ,
+                      values[i].intrinsic
+#endif
 #endif
                       );
   }
@@ -85,11 +89,11 @@ void setUpStaticFunctionSlot(ExecState* exec,
     JSGlobalObject* globalObject = thisObj->globalObject();
 #if ENABLE(JIT)
     if (entry->generator())
-      function = JSFunction::create(exec, globalObject,
-                                    globalObject->functionStructure(),
-                                    entry->functionLength(), propertyName,
-                                    exec->globalData().getHostFunction(
-                                        entry->function(), entry->generator()));
+      function = JSFunction::create(
+          exec, globalObject, globalObject->functionStructure(),
+          entry->functionLength(), propertyName,
+          exec->globalData().getHostFunction(
+              entry->function(), entry->generator(), entry->intrinsic()));
     else
 #endif
       function = JSFunction::create(

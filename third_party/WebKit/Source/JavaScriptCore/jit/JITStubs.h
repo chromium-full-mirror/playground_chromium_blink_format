@@ -31,6 +31,7 @@
 #define JITStubs_h
 
 #include "CallData.h"
+#include "DFGIntrinsic.h"
 #include "MacroAssemblerCodeRef.h"
 #include "Register.h"
 #include "ThunkGenerators.h"
@@ -350,7 +351,8 @@ class JITThunks {
   NativeExecutable* hostFunctionStub(JSGlobalData*, NativeFunction);
   NativeExecutable* hostFunctionStub(JSGlobalData*,
                                      NativeFunction,
-                                     ThunkGenerator);
+                                     ThunkGenerator,
+                                     DFG::Intrinsic);
 
   void clearHostFunctionStubs();
 

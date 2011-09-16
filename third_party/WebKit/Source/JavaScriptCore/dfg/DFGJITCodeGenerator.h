@@ -411,6 +411,9 @@ class JITCodeGenerator {
   bool isBooleanConstant(NodeIndex nodeIndex) {
     return m_jit.isBooleanConstant(nodeIndex);
   }
+  bool isFunctionConstant(NodeIndex nodeIndex) {
+    return m_jit.isFunctionConstant(nodeIndex);
+  }
   int32_t valueOfInt32Constant(NodeIndex nodeIndex) {
     return m_jit.valueOfInt32Constant(nodeIndex);
   }
@@ -422,6 +425,9 @@ class JITCodeGenerator {
   }
   bool valueOfBooleanConstant(NodeIndex nodeIndex) {
     return m_jit.valueOfBooleanConstant(nodeIndex);
+  }
+  JSFunction* valueOfFunctionConstant(NodeIndex nodeIndex) {
+    return m_jit.valueOfFunctionConstant(nodeIndex);
   }
   bool isNullConstant(NodeIndex nodeIndex) {
     if (!isConstant(nodeIndex))

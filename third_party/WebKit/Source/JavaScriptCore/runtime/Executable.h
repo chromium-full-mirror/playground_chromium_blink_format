@@ -153,6 +153,10 @@ class ExecutableBase : public JSCell {
     return hasJITCodeForConstruct();
   }
 
+#if ENABLE(DFG_JIT)
+  virtual DFG::Intrinsic intrinsic() const;
+#endif
+
  protected:
   JITCode m_jitCodeForCall;
   JITCode m_jitCodeForConstruct;
@@ -175,17 +179,19 @@ class NativeExecutable : public ExecutableBase {
                                   MacroAssemblerCodeRef callThunk,
                                   NativeFunction function,
                                   MacroAssemblerCodeRef constructThunk,
-                                  NativeFunction constructor) {
+                                  NativeFunction constructor,
+                                  DFG::Intrinsic intrinsic) {
     NativeExecutable* executable;
     if (!callThunk) {
       executable = new (allocateCell<NativeExecutable>(globalData.heap))
           NativeExecutable(globalData, function, constructor);
-      executable->finishCreation(globalData, JITCode(), JITCode());
+      executable->finishCreation(globalData, JITCode(), JITCode(), intrinsic);
     } else {
       executable = new (allocateCell<NativeExecutable>(globalData.heap))
           NativeExecutable(globalData, function, constructor);
       executable->finishCreation(globalData, JITCode::HostFunction(callThunk),
-                                 JITCode::HostFunction(constructThunk));
+                                 JITCode::HostFunction(constructThunk),
+                                 intrinsic);
     }
     return executable;
   }
@@ -218,13 +224,21 @@ class NativeExecutable : public ExecutableBase {
 #if ENABLE(JIT)
   void finishCreation(JSGlobalData& globalData,
                       JITCode callThunk,
-                      JITCode constructThunk) {
+                      JITCode constructThunk,
+                      DFG::Intrinsic intrinsic) {
     Base::finishCreation(globalData);
     m_jitCodeForCall = callThunk;
     m_jitCodeForConstruct = constructThunk;
     m_jitCodeForCallWithArityCheck = callThunk.addressForCall();
     m_jitCodeForConstructWithArityCheck = constructThunk.addressForCall();
+#if ENABLE(DFG_JIT)
+    m_intrinsic = intrinsic;
+#endif
   }
+#endif
+
+#if ENABLE(DFG_JIT)
+  virtual DFG::Intrinsic intrinsic() const;
 #endif
 
  private:
@@ -254,6 +268,8 @@ class NativeExecutable : public ExecutableBase {
   // trampoline. It may be easier to make NativeFunction be passed 'this' as a
   // part of the ArgList.
   NativeFunction m_constructor;
+
+  DFG::Intrinsic m_intrinsic;
 };
 
 class ScriptExecutable : public ExecutableBase {

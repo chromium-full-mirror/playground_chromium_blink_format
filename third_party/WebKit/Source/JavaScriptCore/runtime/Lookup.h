@@ -23,6 +23,7 @@
 #define Lookup_h
 
 #include "CallFrame.h"
+#include "DFGIntrinsic.h"
 #include "Identifier.h"
 #include "JSGlobalObject.h"
 #include "PropertySlot.h"
@@ -45,6 +46,9 @@ struct HashTableValue {
   intptr_t value2;
 #if ENABLE(JIT)
   ThunkGenerator generator;
+#if ENABLE(DFG_JIT)
+  DFG::Intrinsic intrinsic;
+#endif
 #endif
 };
 
@@ -64,6 +68,10 @@ class HashEntry {
 #if ENABLE(JIT)
                   ,
                   ThunkGenerator generator = 0
+#if ENABLE(DFG_JIT)
+                  ,
+                  DFG::Intrinsic intrinsic = DFG::NoIntrinsic
+#endif
 #endif
                   ) {
     m_key = key;
@@ -72,6 +80,9 @@ class HashEntry {
     m_u.store.value2 = v2;
 #if ENABLE(JIT)
     m_u.function.generator = generator;
+#if ENABLE(DFG_JIT)
+    m_u.function.intrinsic = intrinsic;
+#endif
 #endif
     m_next = 0;
   }
@@ -85,6 +96,14 @@ class HashEntry {
   ThunkGenerator generator() const {
     ASSERT(m_attributes & Function);
     return m_u.function.generator;
+  }
+  DFG::Intrinsic intrinsic() const {
+    ASSERT(m_attributes & Function);
+#if ENABLE(DFG_JIT)
+    return m_u.function.intrinsic;
+#else
+    return DFG::NoIntrinsic;
+#endif
   }
 #endif
   NativeFunction function() const {
@@ -127,6 +146,9 @@ class HashEntry {
       intptr_t length;  // number of arguments for function
 #if ENABLE(JIT)
       ThunkGenerator generator;
+#if ENABLE(DFG_JIT)
+      DFG::Intrinsic intrinsic;
+#endif
 #endif
     } function;
     struct {

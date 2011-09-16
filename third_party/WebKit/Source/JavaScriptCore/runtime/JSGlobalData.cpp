@@ -449,8 +449,9 @@ NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function) {
   return jitStubs->hostFunctionStub(this, function);
 }
 NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function,
-                                                ThunkGenerator generator) {
-  return jitStubs->hostFunctionStub(this, function, generator);
+                                                ThunkGenerator generator,
+                                                DFG::Intrinsic intrinsic) {
+  return jitStubs->hostFunctionStub(this, function, generator, intrinsic);
 }
 #else
 NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function) {
