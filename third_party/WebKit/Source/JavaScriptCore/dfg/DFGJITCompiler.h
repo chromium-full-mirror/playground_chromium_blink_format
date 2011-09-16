@@ -182,7 +182,7 @@ class JITCompiler : public MacroAssembler {
   }
 
   Jump branchIfNotObject(GPRReg structureReg) {
-    return branch8(NotEqual,
+    return branch8(Below,
                    Address(structureReg, Structure::typeInfoTypeOffset()),
                    TrustedImm32(ObjectType));
   }

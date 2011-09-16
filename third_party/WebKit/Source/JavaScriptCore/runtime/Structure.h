@@ -144,10 +144,12 @@ class Structure : public JSCell {
     return m_dictionaryKind == UncachedDictionaryKind;
   }
 
+  // Type accessors.
   const TypeInfo& typeInfo() const {
     ASSERT(structure()->classInfo() == &s_info);
     return m_typeInfo;
   }
+  bool isObject() const { return typeInfo().isObject(); }
 
   JSGlobalObject* globalObject() const { return m_globalObject.get(); }
   void setGlobalObject(JSGlobalData& globalData, JSGlobalObject* globalObject) {
@@ -371,7 +373,7 @@ inline size_t Structure::get(JSGlobalData& globalData, const UString& name) {
 }
 
 inline bool JSCell::isObject() const {
-  return m_structure->typeInfo().type() == ObjectType;
+  return m_structure->isObject();
 }
 
 inline bool JSCell::isString() const {

@@ -77,7 +77,7 @@ class NativeErrorConstructor : public InternalFunction {
                          ErrorInstance::createStructure(
                              exec->globalData(), globalObject, prototype));
     ASSERT(m_errorStructure);
-    ASSERT(m_errorStructure->typeInfo().type() == ObjectType);
+    ASSERT(m_errorStructure->isObject());
   }
 
  private:

@@ -61,7 +61,8 @@ class TypeInfo {
       m_flags |= ImplementsDefaultHasInstance;
   }
 
-  JSType type() const { return (JSType)m_type; }
+  JSType type() const { return static_cast<JSType>(m_type); }
+  bool isObject() const { return type() >= ObjectType; }
 
   bool masqueradesAsUndefined() const {
     return m_flags & MasqueradesAsUndefined;
@@ -78,10 +79,11 @@ class TypeInfo {
   bool overridesGetPropertyNames() const {
     return m_flags & OverridesGetPropertyNames;
   }
-  unsigned isFinal() const { return m_flags2 & (IsJSFinalObject >> 8); }
-  unsigned prohibitsPropertyCaching() const {
+  bool isFinal() const { return m_flags2 & (IsJSFinalObject >> 8); }
+  bool prohibitsPropertyCaching() const {
     return m_flags2 & (ProhibitsPropertyCaching >> 8);
   }
+
   unsigned flags() const { return m_flags; }
 
   static ptrdiff_t flagsOffset() { return OBJECT_OFFSETOF(TypeInfo, m_flags); }

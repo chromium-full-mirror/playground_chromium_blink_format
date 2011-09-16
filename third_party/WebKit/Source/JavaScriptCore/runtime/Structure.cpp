@@ -305,7 +305,7 @@ Structure* Structure::addPropertyTransitionToExistingStructure(
     JSCell* specificValue,
     size_t& offset) {
   ASSERT(!structure->isDictionary());
-  ASSERT(structure->typeInfo().type() == ObjectType);
+  ASSERT(structure->isObject());
 
   if (Structure* existingTransition =
           structure->m_transitionTable.get(propertyName.impl(), attributes)) {
@@ -339,7 +339,7 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
     specificValue = 0;
 
   ASSERT(!structure->isDictionary());
-  ASSERT(structure->typeInfo().type() == ObjectType);
+  ASSERT(structure->isObject());
   ASSERT(!Structure::addPropertyTransitionToExistingStructure(
       structure, propertyName, attributes, specificValue, offset));
 
