@@ -337,6 +337,7 @@ typedef void (*WKPageSetStatusTextCallback)(WKPageRef page,
                                             const void* clientInfo);
 typedef void (*WKPageMouseDidMoveOverElementCallback)(
     WKPageRef page,
+    WKHitTestResultRef hitTestResult,
     WKEventModifiers modifiers,
     WKTypeRef userData,
     const void* clientInfo);
@@ -443,6 +444,11 @@ typedef WKPageRef (*WKPageCreateNewPageCallback_deprecatedForUseWithV0)(
     WKEventModifiers modifiers,
     WKEventMouseButton mouseButton,
     const void* clientInfo);
+typedef void (*WKPageMouseDidMoveOverElementCallback_deprecatedForUseWithV0)(
+    WKPageRef page,
+    WKEventModifiers modifiers,
+    WKTypeRef userData,
+    const void* clientInfo);
 
 struct WKPageUIClient {
   int version;
@@ -460,7 +466,8 @@ struct WKPageUIClient {
   WKPageRunJavaScriptConfirmCallback runJavaScriptConfirm;
   WKPageRunJavaScriptPromptCallback runJavaScriptPrompt;
   WKPageSetStatusTextCallback setStatusText;
-  WKPageMouseDidMoveOverElementCallback mouseDidMoveOverElement;
+  WKPageMouseDidMoveOverElementCallback_deprecatedForUseWithV0
+      mouseDidMoveOverElement_deprecatedForUseWithV0;
   WKPageMissingPluginButtonClickedCallback missingPluginButtonClicked;
   WKPageDidNotHandleKeyEventCallback didNotHandleKeyEvent;
   WKPageDidNotHandleWheelEventCallback didNotHandleWheelEvent;
@@ -494,6 +501,7 @@ struct WKPageUIClient {
 
   // Version 1
   WKPageCreateNewPageCallback createNewPage;
+  WKPageMouseDidMoveOverElementCallback mouseDidMoveOverElement;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 
