@@ -132,6 +132,8 @@ struct StructureStubInfo {
 
   void setSeen() { seen = true; }
 
+  unsigned bytecodeIndex;
+
   int8_t accessType;
   int8_t seen;
 

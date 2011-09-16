@@ -155,6 +155,7 @@ inline PredictedType makePrediction(PredictedType type,
   return type | (source == StrongPrediction ? StrongPredictionTag : 0);
 }
 
+PredictedType predictionFromCell(JSCell*);
 PredictedType predictionFromValue(JSValue);
 
 }  // namespace JSC

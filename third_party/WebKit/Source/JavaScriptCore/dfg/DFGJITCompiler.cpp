@@ -46,7 +46,7 @@ void JITCompiler::fillNumericToDouble(NodeIndex nodeIndex,
                                       GPRReg temporary) {
   Node& node = graph()[nodeIndex];
 
-  if (node.isConstant()) {
+  if (node.hasConstant()) {
     ASSERT(isNumberConstant(nodeIndex));
     move(MacroAssembler::ImmPtr(reinterpret_cast<void*>(
              reinterpretDoubleToIntptr(valueOfNumberConstant(nodeIndex)))),
@@ -69,7 +69,7 @@ void JITCompiler::fillNumericToDouble(NodeIndex nodeIndex,
 void JITCompiler::fillInt32ToInteger(NodeIndex nodeIndex, GPRReg gpr) {
   Node& node = graph()[nodeIndex];
 
-  if (node.isConstant()) {
+  if (node.hasConstant()) {
     ASSERT(isInt32Constant(nodeIndex));
     move(MacroAssembler::Imm32(valueOfInt32Constant(nodeIndex)), gpr);
   } else {
@@ -87,7 +87,7 @@ void JITCompiler::fillInt32ToInteger(NodeIndex nodeIndex, GPRReg gpr) {
 void JITCompiler::fillToJS(NodeIndex nodeIndex, GPRReg gpr) {
   Node& node = graph()[nodeIndex];
 
-  if (node.isConstant()) {
+  if (node.hasConstant()) {
     if (isInt32Constant(nodeIndex)) {
       JSValue jsValue = jsNumber(valueOfInt32Constant(nodeIndex));
       move(MacroAssembler::ImmPtr(JSValue::encode(jsValue)), gpr);

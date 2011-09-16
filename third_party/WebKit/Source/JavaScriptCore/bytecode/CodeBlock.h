@@ -136,6 +136,7 @@ struct MethodCallLinkInfo {
 
   void setSeen() { seen = true; }
 
+  unsigned bytecodeIndex;
   CodeLocationCall callReturnLocation;
   JITWriteBarrier<Structure> cachedStructure;
   JITWriteBarrier<Structure> cachedPrototypeStructure;
@@ -176,6 +177,11 @@ inline void* getStructureStubInfoReturnLocation(
   return structureStubInfo->callReturnLocation.executableAddress();
 }
 
+inline unsigned getStructureStubInfoBytecodeIndex(
+    StructureStubInfo* structureStubInfo) {
+  return structureStubInfo->bytecodeIndex;
+}
+
 inline void* getCallLinkInfoReturnLocation(CallLinkInfo* callLinkInfo) {
   return callLinkInfo->callReturnLocation.executableAddress();
 }
@@ -183,6 +189,11 @@ inline void* getCallLinkInfoReturnLocation(CallLinkInfo* callLinkInfo) {
 inline void* getMethodCallLinkInfoReturnLocation(
     MethodCallLinkInfo* methodCallLinkInfo) {
   return methodCallLinkInfo->callReturnLocation.executableAddress();
+}
+
+inline unsigned getMethodCallLinkInfoBytecodeIndex(
+    MethodCallLinkInfo* methodCallLinkInfo) {
+  return methodCallLinkInfo->bytecodeIndex;
 }
 
 inline unsigned getCallReturnOffset(CallReturnOffsetToBytecodeOffset* pc) {
@@ -261,6 +272,13 @@ class CodeBlock : public WeakReferenceHarvester {
         returnAddress.value()));
   }
 
+  StructureStubInfo& getStubInfo(unsigned bytecodeIndex) {
+    return *(binarySearch<StructureStubInfo, unsigned,
+                          getStructureStubInfoBytecodeIndex>(
+        m_structureStubInfos.begin(), m_structureStubInfos.size(),
+        bytecodeIndex));
+  }
+
   CallLinkInfo& getCallLinkInfo(ReturnAddressPtr returnAddress) {
     return *(binarySearch<CallLinkInfo, void*, getCallLinkInfoReturnLocation>(
         m_callLinkInfos.begin(), m_callLinkInfos.size(),
@@ -272,6 +290,13 @@ class CodeBlock : public WeakReferenceHarvester {
                           getMethodCallLinkInfoReturnLocation>(
         m_methodCallLinkInfos.begin(), m_methodCallLinkInfos.size(),
         returnAddress.value()));
+  }
+
+  MethodCallLinkInfo& getMethodCallLinkInfo(unsigned bytecodeIndex) {
+    return *(binarySearch<MethodCallLinkInfo, unsigned,
+                          getMethodCallLinkInfoBytecodeIndex>(
+        m_methodCallLinkInfos.begin(), m_methodCallLinkInfos.size(),
+        bytecodeIndex));
   }
 
   unsigned bytecodeOffset(ReturnAddressPtr returnAddress) {
