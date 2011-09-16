@@ -56,6 +56,8 @@ class RenderSVGInlineText : public RenderText {
   virtual const char* renderName() const { return "RenderSVGInlineText"; }
 
   virtual void willBeDestroyed();
+
+  virtual void setStyle(PassRefPtr<RenderStyle>);
   virtual void styleDidChange(StyleDifference, const RenderStyle*);
 
   // FIXME: We need objectBoundingBox for DRT results and filters at the moment.
