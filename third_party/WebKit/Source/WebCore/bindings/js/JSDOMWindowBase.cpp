@@ -51,9 +51,7 @@ JSDOMWindowBase::JSDOMWindowBase(JSGlobalData& globalData,
                                  JSDOMWindowShell* shell)
     : JSDOMGlobalObject(globalData, structure, shell->world()),
       m_impl(window),
-      m_shell(shell) {
-  finishCreation(globalData, shell);
-}
+      m_shell(shell) {}
 
 void JSDOMWindowBase::finishCreation(JSGlobalData& globalData,
                                      JSDOMWindowShell* shell) {

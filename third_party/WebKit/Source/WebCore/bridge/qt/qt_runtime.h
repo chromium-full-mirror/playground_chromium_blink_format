@@ -159,8 +159,8 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
   typedef QtRuntimeMethod Base;
 
   static QtRuntimeMetaMethod* create(ExecState* exec,
-                                     const Identifier& n,
-                                     PassRefPtr<QtInstance> inst,
+                                     const Identifier& name,
+                                     PassRefPtr<QtInstance> instance,
                                      int index,
                                      const QByteArray& signature,
                                      bool allowPrivate) {
@@ -168,8 +168,9 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
         WebCore::deprecatedGetDOMStructure<QtRuntimeMethod>(exec);
     QtRuntimeMetaMethod* method =
         new (allocateCell<QtRuntimeMetaMethod>(*exec->heap()))
-            QtRuntimeMetaMethod(exec, domStructure, n, inst, index, signature,
-                                allowPrivate);
+            QtRuntimeMetaMethod(exec, domStructure, name);
+    method->finishCreation(exec, name, instance, index, signature,
+                           allowPrivate);
     return method;
   }
 
@@ -190,13 +191,7 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
   }
 
  private:
-  QtRuntimeMetaMethod(ExecState*,
-                      Structure*,
-                      const Identifier&,
-                      PassRefPtr<QtInstance>,
-                      int index,
-                      const QByteArray&,
-                      bool allowPrivate);
+  QtRuntimeMetaMethod(ExecState*, Structure*, const Identifier&);
   void finishCreation(ExecState*,
                       const Identifier&,
                       PassRefPtr<QtInstance>,
@@ -217,16 +212,18 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
   typedef QtRuntimeMethod Base;
 
   static QtRuntimeConnectionMethod* create(ExecState* exec,
-                                           const Identifier& n,
+                                           const Identifier& name,
                                            bool isConnect,
-                                           PassRefPtr<QtInstance> inst,
+                                           PassRefPtr<QtInstance> instance,
                                            int index,
                                            const QByteArray& signature) {
     Structure* domStructure =
         WebCore::deprecatedGetDOMStructure<QtRuntimeMethod>(exec);
-    return new (allocateCell<QtRuntimeConnectionMethod>(*exec->heap()))
-        QtRuntimeConnectionMethod(exec, domStructure, n, isConnect, inst, index,
-                                  signature);
+    QtRuntimeConnectionMethod* method =
+        new (allocateCell<QtRuntimeConnectionMethod>(*exec->heap()))
+            QtRuntimeConnectionMethod(exec, domStructure, name);
+    method->finishCreation(exec, name, isConnect, instance, index, signature);
+    return method;
   }
 
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
@@ -244,13 +241,7 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
   }
 
  private:
-  QtRuntimeConnectionMethod(ExecState*,
-                            Structure*,
-                            const Identifier&,
-                            bool isConnect,
-                            PassRefPtr<QtInstance>,
-                            int index,
-                            const QByteArray&);
+  QtRuntimeConnectionMethod(ExecState*, Structure*, const Identifier&);
   void finishCreation(ExecState*,
                       const Identifier&,
                       bool isConnect,

@@ -114,8 +114,10 @@ class CRuntimeMethod : public RuntimeMethod {
     // We need to pass in the right global object for "i".
     Structure* domStructure =
         WebCore::deprecatedGetDOMStructure<CRuntimeMethod>(exec);
-    return new (allocateCell<CRuntimeMethod>(*exec->heap()))
-        CRuntimeMethod(exec, globalObject, domStructure, name, list);
+    CRuntimeMethod* method = new (allocateCell<CRuntimeMethod>(*exec->heap()))
+        CRuntimeMethod(globalObject, domStructure, list);
+    method->finishCreation(exec->globalData(), name);
+    return method;
   }
 
   static Structure* createStructure(JSGlobalData& globalData,
@@ -128,14 +130,10 @@ class CRuntimeMethod : public RuntimeMethod {
   static const ClassInfo s_info;
 
  private:
-  CRuntimeMethod(ExecState* exec,
-                 JSGlobalObject* globalObject,
+  CRuntimeMethod(JSGlobalObject* globalObject,
                  Structure* structure,
-                 const Identifier& name,
                  Bindings::MethodList& list)
-      : RuntimeMethod(globalObject, structure, list) {
-    finishCreation(exec->globalData(), name);
-  }
+      : RuntimeMethod(globalObject, structure, list) {}
 
   void finishCreation(JSGlobalData& globalData, const Identifier& name) {
     Base::finishCreation(globalData, name);

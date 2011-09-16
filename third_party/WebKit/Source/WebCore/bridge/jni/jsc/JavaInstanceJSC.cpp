@@ -122,8 +122,11 @@ class JavaRuntimeMethod : public RuntimeMethod {
     // We need to pass in the right global object for "i".
     Structure* domStructure =
         WebCore::deprecatedGetDOMStructure<JavaRuntimeMethod>(exec);
-    return new (allocateCell<JavaRuntimeMethod>(*exec->heap()))
-        JavaRuntimeMethod(exec, globalObject, domStructure, name, list);
+    JavaRuntimeMethod* method =
+        new (allocateCell<JavaRuntimeMethod>(*exec->heap()))
+            JavaRuntimeMethod(globalObject, domStructure, list);
+    method->finishCreation(exec->globalData(), name);
+    return method;
   }
 
   static Structure* createStructure(JSGlobalData& globalData,
@@ -136,14 +139,10 @@ class JavaRuntimeMethod : public RuntimeMethod {
   static const ClassInfo s_info;
 
  private:
-  JavaRuntimeMethod(ExecState* exec,
-                    JSGlobalObject* globalObject,
+  JavaRuntimeMethod(JSGlobalObject* globalObject,
                     Structure* structure,
-                    const Identifier& name,
                     Bindings::MethodList& list)
-      : RuntimeMethod(globalObject, structure, list) {
-    finishCreation(exec->globalData(), name);
-  }
+      : RuntimeMethod(globalObject, structure, list) {}
 
   void finishCreation(JSGlobalData& globalData, const Identifier& name) {
     Base::finishCreation(globalData, name);

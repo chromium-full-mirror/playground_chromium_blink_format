@@ -53,9 +53,7 @@ JSWorkerContextBase::JSWorkerContextBase(JSC::JSGlobalData& globalData,
                                          JSC::Structure* structure,
                                          PassRefPtr<WorkerContext> impl)
     : JSDOMGlobalObject(globalData, structure, normalWorld(globalData)),
-      m_impl(impl) {
-  finishCreation(globalData, this);
-}
+      m_impl(impl) {}
 
 void JSWorkerContextBase::finishCreation(JSGlobalData& globalData,
                                          JSWorkerContextBase* thisValue) {

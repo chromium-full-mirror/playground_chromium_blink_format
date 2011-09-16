@@ -1499,17 +1499,11 @@ static int findSignalIndex(const QMetaObject* meta,
 
 QtRuntimeMetaMethod::QtRuntimeMetaMethod(ExecState* exec,
                                          Structure* structure,
-                                         const Identifier& identifier,
-                                         PassRefPtr<QtInstance> instance,
-                                         int index,
-                                         const QByteArray& signature,
-                                         bool allowPrivate)
+                                         const Identifier& identifier)
     : QtRuntimeMethod(new QtRuntimeMetaMethodData(),
                       exec,
                       structure,
-                      identifier) {
-  finishCreation(exec, identifier, instance, index, signature, allowPrivate);
-}
+                      identifier) {}
 
 void QtRuntimeMetaMethod::finishCreation(ExecState* exec,
                                          const Identifier& identifier,
@@ -1684,17 +1678,11 @@ QMultiMap<QObject*, QtConnectionObject*> QtRuntimeConnectionMethod::connections;
 QtRuntimeConnectionMethod::QtRuntimeConnectionMethod(
     ExecState* exec,
     Structure* structure,
-    const Identifier& identifier,
-    bool isConnect,
-    PassRefPtr<QtInstance> instance,
-    int index,
-    const QByteArray& signature)
+    const Identifier& identifier)
     : QtRuntimeMethod(new QtRuntimeConnectionMethodData(),
                       exec,
                       structure,
-                      identifier) {
-  finishCreation(exec, identifier, isConnect, instance, index, signature);
-}
+                      identifier) {}
 
 void QtRuntimeConnectionMethod::finishCreation(ExecState* exec,
                                                const Identifier& identifier,

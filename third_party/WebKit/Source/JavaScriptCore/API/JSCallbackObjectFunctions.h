@@ -55,9 +55,7 @@ JSCallbackObject<Parent>::JSCallbackObject(ExecState* exec,
                                            JSClassRef jsClass,
                                            void* data)
     : Parent(exec->globalData(), structure),
-      m_callbackObjectData(adoptPtr(new JSCallbackObjectData(data, jsClass))) {
-  finishCreation(exec);
-}
+      m_callbackObjectData(adoptPtr(new JSCallbackObjectData(data, jsClass))) {}
 
 // Global object constructor.
 // FIXME: Move this into a separate JSGlobalCallbackObject class derived from
@@ -67,9 +65,7 @@ JSCallbackObject<Parent>::JSCallbackObject(JSGlobalData& globalData,
                                            JSClassRef jsClass,
                                            Structure* structure)
     : Parent(globalData, structure),
-      m_callbackObjectData(adoptPtr(new JSCallbackObjectData(0, jsClass))) {
-  finishCreation(globalData);
-}
+      m_callbackObjectData(adoptPtr(new JSCallbackObjectData(0, jsClass))) {}
 
 template <class Parent>
 void JSCallbackObject<Parent>::finishCreation(ExecState* exec) {

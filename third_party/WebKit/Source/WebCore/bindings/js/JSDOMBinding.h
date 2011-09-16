@@ -79,9 +79,7 @@ class DOMConstructorWithDocument : public DOMConstructorObject {
  protected:
   DOMConstructorWithDocument(JSC::Structure* structure,
                              JSDOMGlobalObject* globalObject)
-      : DOMConstructorObject(structure, globalObject) {
-    finishCreation(globalObject);
-  }
+      : DOMConstructorObject(structure, globalObject) {}
 
   void finishCreation(JSDOMGlobalObject* globalObject) {
     Base::finishCreation(globalObject->globalData());

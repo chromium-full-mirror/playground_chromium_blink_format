@@ -141,6 +141,7 @@ class JSCallbackObject : public Parent {
     JSCallbackObject* callbackObject =
         new (allocateCell<JSCallbackObject>(*exec->heap()))
             JSCallbackObject(exec, structure, classRef, data);
+    callbackObject->finishCreation(exec);
     return callbackObject;
   }
   static JSCallbackObject* create(JSGlobalData& globalData,
@@ -149,6 +150,7 @@ class JSCallbackObject : public Parent {
     JSCallbackObject* callbackObject =
         new (allocateCell<JSCallbackObject>(globalData.heap))
             JSCallbackObject(globalData, classRef, structure);
+    callbackObject->finishCreation(globalData);
     return callbackObject;
   }
 
