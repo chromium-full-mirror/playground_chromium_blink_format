@@ -88,6 +88,16 @@ namespace WebCore {
   FILL_PROPERTY(state)                                                       \
   DICTIONARY_END(PopStateEvent)
 
+#define INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_ERROR_EVENT(                \
+    DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
+                                                                             \
+  DICTIONARY_START(ErrorEvent)                                               \
+  FILL_PARENT_PROPERTIES(Event)                                              \
+  FILL_PROPERTY(message)                                                     \
+  FILL_PROPERTY(filename)                                                    \
+  FILL_PROPERTY(lineno)                                                      \
+  DICTIONARY_END(ErrorEvent)
+
 #define INSTANTIATE_ALL_EVENT_INITIALIZING_CONSTRUCTORS(                       \
     DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY)   \
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_EVENT(                              \
@@ -103,6 +113,8 @@ namespace WebCore {
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_PAGE_TRANSITION_EVENT(              \
       DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_POP_STATE_EVENT(                    \
+      DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
+  INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_ERROR_EVENT(                        \
       DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY)
 
 }  // namespace WebCore

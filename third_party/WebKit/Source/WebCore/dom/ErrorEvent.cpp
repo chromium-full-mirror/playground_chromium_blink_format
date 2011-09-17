@@ -36,7 +36,16 @@
 
 namespace WebCore {
 
+ErrorEventInit::ErrorEventInit() : message(), filename(), lineno(0) {}
+
 ErrorEvent::ErrorEvent() {}
+
+ErrorEvent::ErrorEvent(const AtomicString& type,
+                       const ErrorEventInit& initializer)
+    : Event(type, initializer),
+      m_message(initializer.message),
+      m_fileName(initializer.filename),
+      m_lineNumber(initializer.lineno) {}
 
 ErrorEvent::ErrorEvent(const String& message,
                        const String& fileName,

@@ -36,6 +36,14 @@
 
 namespace WebCore {
 
+struct ErrorEventInit : public EventInit {
+  ErrorEventInit();
+
+  String message;
+  String filename;
+  unsigned lineno;
+};
+
 class ErrorEvent : public Event {
  public:
   static PassRefPtr<ErrorEvent> create() { return adoptRef(new ErrorEvent); }
@@ -43,6 +51,10 @@ class ErrorEvent : public Event {
                                        const String& fileName,
                                        unsigned lineNumber) {
     return adoptRef(new ErrorEvent(message, fileName, lineNumber));
+  }
+  static PassRefPtr<ErrorEvent> create(const AtomicString& type,
+                                       const ErrorEventInit& initializer) {
+    return adoptRef(new ErrorEvent(type, initializer));
   }
   virtual ~ErrorEvent();
 
@@ -64,6 +76,7 @@ class ErrorEvent : public Event {
   ErrorEvent(const String& message,
              const String& fileName,
              unsigned lineNumber);
+  ErrorEvent(const AtomicString&, const ErrorEventInit&);
 
   String m_message;
   String m_fileName;
