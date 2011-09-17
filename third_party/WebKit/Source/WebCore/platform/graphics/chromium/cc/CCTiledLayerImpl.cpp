@@ -349,12 +349,11 @@ void CCTiledLayerImpl::drawTiles(LayerRendererChromium* layerRenderer,
                        vertexTexTranslateX, vertexTexTranslateY,
                        vertexTexScaleX, vertexTexScaleY));
 
-      LayerChromium::drawTexturedQuad(
-          context, layerRenderer->projectionMatrix(), globalTransform,
-          tileRect.width(), tileRect.height(), opacity, quad,
-          program->vertexShader().matrixLocation(),
-          program->fragmentShader().alphaLocation(),
-          program->vertexShader().pointLocation());
+      layerRenderer->drawTexturedQuad(globalTransform, tileRect.width(),
+                                      tileRect.height(), opacity, quad,
+                                      program->vertexShader().matrixLocation(),
+                                      program->fragmentShader().alphaLocation(),
+                                      program->vertexShader().pointLocation());
 
       prevEdgeX = edgeX;
       // Reverse direction.

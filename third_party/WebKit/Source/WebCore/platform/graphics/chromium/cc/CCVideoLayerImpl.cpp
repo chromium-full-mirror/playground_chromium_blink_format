@@ -138,10 +138,9 @@ void CCVideoLayerImpl::drawYUV(LayerRendererChromium* layerRenderer) const {
   GLC(context, context->uniform3fv(program->fragmentShader().yuvAdjLocation(),
                                    const_cast<float*>(yuvAdjust), 1));
 
-  LayerChromium::drawTexturedQuad(
-      context, layerRenderer->projectionMatrix(), drawTransform(),
-      bounds().width(), bounds().height(), drawOpacity(), FloatQuad(),
-      program->vertexShader().matrixLocation(),
+  layerRenderer->drawTexturedQuad(
+      drawTransform(), bounds().width(), bounds().height(), drawOpacity(),
+      FloatQuad(), program->vertexShader().matrixLocation(),
       program->fragmentShader().alphaLocation(), -1);
 
   // Reset active texture back to texture 0.
@@ -168,9 +167,8 @@ void CCVideoLayerImpl::drawRGBA(LayerRendererChromium* layerRenderer) const {
   GLC(context,
       context->uniform1i(program->fragmentShader().samplerLocation(), 0));
 
-  LayerChromium::drawTexturedQuad(
-      context, layerRenderer->projectionMatrix(), drawTransform(),
-      bounds().width(), bounds().height(), drawOpacity(),
+  layerRenderer->drawTexturedQuad(
+      drawTransform(), bounds().width(), bounds().height(), drawOpacity(),
       layerRenderer->sharedGeometryQuad(),
       program->vertexShader().matrixLocation(),
       program->fragmentShader().alphaLocation(), -1);

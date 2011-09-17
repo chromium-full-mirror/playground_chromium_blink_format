@@ -227,8 +227,7 @@ void CCRenderSurface::drawSurface(LayerRendererChromium* layerRenderer,
   // Map device space quad to layer space.
   FloatQuad quad = deviceTransform.inverse().mapQuad(layerQuad.floatQuad());
 
-  LayerChromium::drawTexturedQuad(
-      layerRenderer->context(), layerRenderer->projectionMatrix(),
+  layerRenderer->drawTexturedQuad(
       drawTransform, m_contentRect.width(), m_contentRect.height(),
       m_drawOpacity, quad, program->vertexShader().matrixLocation(),
       program->fragmentShader().alphaLocation(), shaderQuadLocation);
