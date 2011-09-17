@@ -23,9 +23,6 @@
 
 namespace JSC {
 
-/**
- * Primitive types
- */
 enum JSType {
   UnspecifiedType = 0,
   UndefinedType = 1,
@@ -34,12 +31,14 @@ enum JSType {
   NullType = 4,
   StringType = 5,
   LeafType = 6,
-  // The CompoundType value must come before any JSType that may have children
+
+  // The CompoundType value must come before any JSType that may have children.
   CompoundType = 7,
   GetterSetterType = 8,
-  APIValueWrapper = 9,
+  APIValueWrapperType = 9,
+
   // The ObjectType value must come before any JSType that is a subclass of
-  // JSObject
+  // JSObject.
   ObjectType = 10,
   FinalObjectType = 11,
 };

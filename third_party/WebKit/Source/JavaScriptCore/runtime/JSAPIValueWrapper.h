@@ -43,7 +43,7 @@ class JSAPIValueWrapper : public JSCell {
                                     JSValue prototype) {
     return Structure::create(
         globalData, globalObject, prototype,
-        TypeInfo(APIValueWrapper,
+        TypeInfo(APIValueWrapperType,
                  OverridesVisitChildren | OverridesGetPropertyNames),
         &s_info);
   }

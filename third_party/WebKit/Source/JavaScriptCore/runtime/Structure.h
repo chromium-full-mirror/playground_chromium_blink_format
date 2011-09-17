@@ -385,7 +385,7 @@ inline bool JSCell::isGetterSetter() const {
 }
 
 inline bool JSCell::isAPIValueWrapper() const {
-  return m_structure->typeInfo().type() == APIValueWrapper;
+  return m_structure->typeInfo().type() == APIValueWrapperType;
 }
 
 inline const ClassInfo* JSCell::classInfo() const {
