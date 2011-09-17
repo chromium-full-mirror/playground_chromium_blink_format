@@ -70,7 +70,8 @@ class XSSAuditor {
                                 const String& replacementValue = String());
 
   String snippetForRange(const HTMLToken&, int start, int end);
-  String snippetForAttribute(const HTMLToken&, const HTMLToken::Attribute&);
+  String decodedSnippetForAttribute(const HTMLToken&,
+                                    const HTMLToken::Attribute&);
 
   bool isContainedInRequest(const String&);
   bool isSameOriginResource(const String& url);
