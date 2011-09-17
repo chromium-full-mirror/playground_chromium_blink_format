@@ -224,9 +224,9 @@ enum EBoxDirection { BNORMAL, BREVERSE };
 
 enum EFlexPack { PackStart, PackEnd, PackCenter, PackJustify };
 enum EFlexAlign {
-  AlignBefore,
-  AlignAfter,
-  AlignMiddle,
+  AlignStart,
+  AlignEnd,
+  AlignCenter,
   AlignStretch,
   AlignBaseline
 };
