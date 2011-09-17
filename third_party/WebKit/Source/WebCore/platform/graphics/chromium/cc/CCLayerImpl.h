@@ -111,8 +111,10 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   }
   bool usesLayerScissor() const { return m_usesLayerScissor; }
 
-  void setIsRootLayer(bool isRootLayer) { m_isRootLayer = isRootLayer; }
-  bool isRootLayer() const { return m_isRootLayer; }
+  void setIsNonCompositedContent(bool isNonCompositedContent) {
+    m_isNonCompositedContent = isNonCompositedContent;
+  }
+  bool isNonCompositedContent() const { return m_isNonCompositedContent; }
 
   void setSublayerTransform(const TransformationMatrix& sublayerTransform) {
     m_sublayerTransform = sublayerTransform;
@@ -236,7 +238,7 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   TransformationMatrix m_sublayerTransform;
   TransformationMatrix m_transform;
   bool m_usesLayerScissor;
-  bool m_isRootLayer;
+  bool m_isNonCompositedContent;
 
   bool m_drawsContent;
 

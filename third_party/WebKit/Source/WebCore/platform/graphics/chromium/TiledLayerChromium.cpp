@@ -144,7 +144,7 @@ void TiledLayerChromium::setLayerTreeHost(CCLayerTreeHost* host) {
   m_textureOrientation = textureUpdater()->orientation();
   m_sampledTexelFormat = textureUpdater()->sampledTexelFormat(m_textureFormat);
   m_tiler = CCLayerTilingData::create(IntSize(defaultTileSize, defaultTileSize),
-                                      isRootLayer()
+                                      isNonCompositedContent()
                                           ? CCLayerTilingData::NoBorderTexels
                                           : CCLayerTilingData::HasBorderTexels);
 }
