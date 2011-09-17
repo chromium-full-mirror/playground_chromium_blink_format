@@ -4924,6 +4924,9 @@ void Document::webkitWillEnterFullScreenForElement(Element* element) {
   ASSERT(element);
   ASSERT(page() && page()->settings()->fullScreenEnabled());
 
+  if (m_fullScreenRenderer)
+    m_fullScreenRenderer->unwrapRenderer();
+
   m_fullScreenElement = element;
 
   // Create a placeholder block for a the full-screen element, to keep the page
@@ -4941,7 +4944,7 @@ void Document::webkitWillEnterFullScreenForElement(Element* element) {
   }
 
   if (m_fullScreenElement != documentElement())
-    m_fullScreenElement->detach();
+    RenderFullScreen::wrapRenderer(renderer, this);
 
   m_fullScreenElement
       ->setContainsFullScreenElementOnAncestorsCrossingFrameBoundaries(true);
@@ -4997,13 +5000,9 @@ void Document::webkitDidExitFullScreenForElement(Element*) {
   setAnimatingFullScreen(false);
 
   if (m_fullScreenRenderer)
-    m_fullScreenRenderer->remove();
-
-  if (m_fullScreenElement != documentElement())
-    m_fullScreenElement->detach();
+    m_fullScreenRenderer->unwrapRenderer();
 
   m_fullScreenChangeEventTargetQueue.append(m_fullScreenElement.release());
-  setFullScreenRenderer(0);
 #if USE(ACCELERATED_COMPOSITING)
   page()->chrome()->client()->setRootFullScreenLayer(0);
 #endif
