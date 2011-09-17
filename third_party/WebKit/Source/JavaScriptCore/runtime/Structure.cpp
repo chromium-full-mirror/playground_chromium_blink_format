@@ -189,7 +189,7 @@ Structure::Structure(JSGlobalData& globalData,
                      WriteBarrier<JSGlobalObject>::MayBeNull),
       m_prototype(globalData, this, prototype),
       m_classInfo(classInfo),
-      m_propertyStorageCapacity(typeInfo.isFinal()
+      m_propertyStorageCapacity(typeInfo.isFinalObject()
                                     ? JSFinalObject_inlineStorageCapacity
                                     : JSNonFinalObject_inlineStorageCapacity),
       m_offset(noOffset),

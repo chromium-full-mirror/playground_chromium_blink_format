@@ -469,7 +469,8 @@ class JSFinalObject : public JSObject {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags), &s_info);
+                             TypeInfo(FinalObjectType, StructureFlags),
+                             &s_info);
   }
 
  protected:
@@ -484,8 +485,7 @@ class JSFinalObject : public JSObject {
   explicit JSFinalObject(JSGlobalData& globalData, Structure* structure)
       : JSObject(globalData, structure, m_inlineStorage) {}
 
-  static const unsigned StructureFlags =
-      JSObject::StructureFlags | IsJSFinalObject;
+  static const unsigned StructureFlags = JSObject::StructureFlags;
 
   WriteBarrierBase<Unknown>
       m_inlineStorage[JSFinalObject_inlineStorageCapacity];

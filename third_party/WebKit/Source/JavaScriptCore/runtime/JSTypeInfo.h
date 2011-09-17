@@ -44,8 +44,7 @@ static const unsigned IsEnvironmentRecord = 1 << 4;
 static const unsigned OverridesGetOwnPropertySlot = 1 << 5;
 static const unsigned OverridesVisitChildren = 1 << 6;
 static const unsigned OverridesGetPropertyNames = 1 << 7;
-static const unsigned IsJSFinalObject = 1 << 8;
-static const unsigned ProhibitsPropertyCaching = 1 << 9;
+static const unsigned ProhibitsPropertyCaching = 1 << 8;
 
 class TypeInfo {
  public:
@@ -54,6 +53,9 @@ class TypeInfo {
     ASSERT(flags <= 0x3ff);
     ASSERT(type <= 0xff);
     ASSERT(type >= CompoundType || !(flags & OverridesVisitChildren));
+    // No object that doesn't ImplementsHasInstance should override it!
+    ASSERT((m_flags & (ImplementsHasInstance | OverridesHasInstance)) !=
+           OverridesHasInstance);
     // ImplementsDefaultHasInstance means (ImplementsHasInstance &
     // !OverridesHasInstance)
     if ((m_flags & (ImplementsHasInstance | OverridesHasInstance)) ==
@@ -63,34 +65,50 @@ class TypeInfo {
 
   JSType type() const { return static_cast<JSType>(m_type); }
   bool isObject() const { return type() >= ObjectType; }
+  bool isFinalObject() const { return type() == FinalObjectType; }
 
   bool masqueradesAsUndefined() const {
-    return m_flags & MasqueradesAsUndefined;
+    return isSetOnFlags1(MasqueradesAsUndefined);
   }
-  bool implementsHasInstance() const { return m_flags & ImplementsHasInstance; }
-  bool isEnvironmentRecord() const { return m_flags & IsEnvironmentRecord; }
-  bool overridesHasInstance() const { return m_flags & OverridesHasInstance; }
+  bool implementsHasInstance() const {
+    return isSetOnFlags1(ImplementsHasInstance);
+  }
+  bool isEnvironmentRecord() const {
+    return isSetOnFlags1(IsEnvironmentRecord);
+  }
+  bool overridesHasInstance() const {
+    return isSetOnFlags1(OverridesHasInstance);
+  }
+  bool implementsDefaultHasInstance() const {
+    return isSetOnFlags1(ImplementsDefaultHasInstance);
+  }
   bool overridesGetOwnPropertySlot() const {
-    return m_flags & OverridesGetOwnPropertySlot;
+    return isSetOnFlags1(OverridesGetOwnPropertySlot);
   }
   bool overridesVisitChildren() const {
-    return m_flags & OverridesVisitChildren;
+    return isSetOnFlags1(OverridesVisitChildren);
   }
   bool overridesGetPropertyNames() const {
-    return m_flags & OverridesGetPropertyNames;
+    return isSetOnFlags1(OverridesGetPropertyNames);
   }
-  bool isFinal() const { return m_flags2 & (IsJSFinalObject >> 8); }
   bool prohibitsPropertyCaching() const {
-    return m_flags2 & (ProhibitsPropertyCaching >> 8);
+    return isSetOnFlags2(ProhibitsPropertyCaching);
   }
-
-  unsigned flags() const { return m_flags; }
 
   static ptrdiff_t flagsOffset() { return OBJECT_OFFSETOF(TypeInfo, m_flags); }
 
   static ptrdiff_t typeOffset() { return OBJECT_OFFSETOF(TypeInfo, m_type); }
 
  private:
+  bool isSetOnFlags1(unsigned flag) const {
+    ASSERT(flag <= (1 << 7));
+    return m_flags & flag;
+  }
+  bool isSetOnFlags2(unsigned flag) const {
+    ASSERT(flag >= (1 << 8));
+    return m_flags2 & (flag >> 8);
+  }
+
   unsigned char m_type;
   unsigned char m_flags;
   unsigned char m_flags2;
