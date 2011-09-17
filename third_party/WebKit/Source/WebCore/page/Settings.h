@@ -354,13 +354,6 @@ class Settings {
   }
   size_t maximumDecodedImageSize() const { return m_maximumDecodedImageSize; }
 
-#if USE(SAFARI_THEME)
-  // Windows debugging pref (global) for switching between the Aqua look and a
-  // native windows look.
-  static void setShouldPaintNativeControls(bool);
-  static bool shouldPaintNativeControls() { return gShouldPaintNativeControls; }
-#endif
-
   void setAllowScriptsToCloseWindows(bool);
   bool allowScriptsToCloseWindows() const {
     return m_allowScriptsToCloseWindows;
@@ -624,6 +617,16 @@ class Settings {
     return m_passwordEchoDurationInSeconds;
   }
 
+#if USE(SAFARI_THEME)
+  // Windows debugging pref (global) for switching between the Aqua look and a
+  // native windows look.
+  static void setShouldPaintNativeControls(bool);
+  static bool shouldPaintNativeControls() { return gShouldPaintNativeControls; }
+#endif
+
+  static void setMockScrollbarsEnabled(bool flag);
+  static bool mockScrollbarsEnabled();
+
  private:
   Page* m_page;
 
@@ -752,6 +755,7 @@ class Settings {
 #if USE(AVFOUNDATION)
   static bool gAVFoundationEnabled;
 #endif
+  static bool gMockScrollbarsEnabled;
 
   double m_zoomAnimatorScale;
 

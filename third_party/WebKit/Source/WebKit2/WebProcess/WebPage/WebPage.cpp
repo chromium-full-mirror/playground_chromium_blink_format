@@ -1672,6 +1672,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::mediaPlaybackRequiresUserGestureKey()));
   settings->setMediaPlaybackAllowsInline(store.getBoolValueForKey(
       WebPreferencesKey::mediaPlaybackAllowsInlineKey()));
+  settings->setMockScrollbarsEnabled(
+      store.getBoolValueForKey(WebPreferencesKey::mockScrollbarsEnabledKey()));
 
 #if ENABLE(SQL_DATABASE)
   AbstractDatabase::setIsAvailable(

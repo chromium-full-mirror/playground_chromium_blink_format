@@ -193,6 +193,13 @@ WK_EXPORT void WKPreferencesSetShowsToolTipOverTruncatedText(
 WK_EXPORT bool WKPreferencesGetShowsToolTipOverTruncatedText(
     WKPreferencesRef preferencesRef);
 
+// Defaults to false.
+WK_EXPORT void WKPreferencesSetMockScrollbarsEnabled(
+    WKPreferencesRef preferencesRef,
+    bool flag);
+WK_EXPORT bool WKPreferencesGetMockScrollbarsEnabled(
+    WKPreferencesRef preferencesRef);
+
 #ifdef __cplusplus
 }
 #endif
