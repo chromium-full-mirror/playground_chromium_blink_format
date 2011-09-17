@@ -103,7 +103,7 @@ void IDBFactoryBackendImpl::open(const String& name,
 
 // FIXME: Everything from now on should be done on another thread.
 
-#if ENABLE(LEVELDB)
+#if USE(LEVELDB)
   if (backingStoreType == LevelDBBackingStore) {
     bool hasSQLBackingStore = IDBSQLiteBackingStore::backingStoreExists(
         securityOrigin.get(), name, dataDir);
@@ -136,7 +136,7 @@ void IDBFactoryBackendImpl::open(const String& name,
     if (backingStoreType == SQLiteBackingStore)
       backingStore = IDBSQLiteBackingStore::open(
           securityOrigin.get(), dataDir, maximumSize, fileIdentifier, this);
-#if ENABLE(LEVELDB)
+#if USE(LEVELDB)
     else if (backingStoreType == LevelDBBackingStore)
       backingStore = IDBLevelDBBackingStore::open(
           securityOrigin.get(), dataDir, maximumSize, fileIdentifier, this);
@@ -156,7 +156,7 @@ void IDBFactoryBackendImpl::open(const String& name,
   m_databaseBackendMap.set(uniqueIdentifier, databaseBackend.get());
 }
 
-#if ENABLE(LEVELDB)
+#if USE(LEVELDB)
 
 static bool migrateObjectStores(PassRefPtr<IDBBackingStore> fromBackingStore,
                                 int64_t fromDatabaseId,
@@ -234,14 +234,14 @@ static bool migrateObjectStores(PassRefPtr<IDBBackingStore> fromBackingStore,
 
   return true;
 }
-#endif  // #if ENABLE(LEVELDB)
+#endif  // #if USE(LEVELDB)
 
 bool IDBFactoryBackendImpl::migrateFromSQLiteToLevelDB(
     const String& name,
     SecurityOrigin* securityOrigin,
     const String& dataDir,
     int64_t maximumSize) {
-#if ENABLE(LEVELDB)
+#if USE(LEVELDB)
   String fromUniqueIdentifier =
       computeUniqueIdentifier(name, securityOrigin, SQLiteBackingStore);
   String fromFileIdentifier =
@@ -310,7 +310,7 @@ bool IDBFactoryBackendImpl::migrateFromSQLiteToLevelDB(
   return migrateObjectStores(fromBackingStore, fromDatabaseBackend->id(),
                              toBackingStore, toDatabaseId);
 
-#endif  // ENABLE(LEVELDB)
+#endif  // USE(LEVELDB)
   return false;
 }
 

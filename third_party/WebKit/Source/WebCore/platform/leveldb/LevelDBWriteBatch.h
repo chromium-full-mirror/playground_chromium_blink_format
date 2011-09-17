@@ -26,7 +26,7 @@
 #ifndef LevelDBWriteBatch_h
 #define LevelDBWriteBatch_h
 
-#if ENABLE(LEVELDB)
+#if USE(LEVELDB)
 
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -58,5 +58,6 @@ class LevelDBWriteBatch {
 };
 }
 
-#endif  // ENABLE(LEVELDB)
+#endif  // USE(LEVELDB)
+
 #endif  // LevelDBWriteBatch_h
