@@ -139,4 +139,10 @@ v8::Handle<v8::Value> V8MessageEvent::initMessageEventCallback(
   return v8::Undefined();
 }
 
+v8::Handle<v8::Value> V8MessageEvent::webkitInitMessageEventCallback(
+    const v8::Arguments& args) {
+  INC_STATS("DOM.MessageEvent.webkitInitMessageEvent");
+  return initMessageEventCallback(args);
+}
+
 }  // namespace WebCore
