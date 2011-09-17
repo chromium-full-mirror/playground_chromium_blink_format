@@ -32,7 +32,6 @@
 
 #include "FrameLoaderTypes.h"
 #include "IconURL.h"
-#include "ScrollTypes.h"
 #include <wtf/Forward.h>
 #include <wtf/Vector.h>
 
@@ -244,9 +243,6 @@ class FrameLoaderClient {
 
   virtual bool shouldGoToHistoryItem(HistoryItem*) const = 0;
   virtual bool shouldStopLoadingForHistoryItem(HistoryItem*) const = 0;
-  virtual void dispatchDidAddBackForwardItem(HistoryItem*) const = 0;
-  virtual void dispatchDidRemoveBackForwardItem(HistoryItem*) const = 0;
-  virtual void dispatchDidChangeBackForwardIndex() const = 0;
   virtual void updateGlobalHistoryItemForPage() {}
 
   // This frame has displayed inactive content (such as an image) from an
