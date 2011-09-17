@@ -52,6 +52,12 @@ class WebPermissionClient {
   virtual bool allowFileSystem(WebFrame*) { return true; }
 
   // Controls whether images are allowed for this frame.
+  virtual bool allowImage(WebFrame* frame,
+                          bool enabledPerSettings,
+                          const WebURL& imageURL) {
+    return allowImages(frame, enabledPerSettings);
+  }
+  // FIXME: remove once chromium side has landed.
   virtual bool allowImages(WebFrame*, bool enabledPerSettings) {
     return enabledPerSettings;
   }

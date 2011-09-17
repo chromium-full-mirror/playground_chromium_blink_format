@@ -31,14 +31,26 @@
 #include "config.h"
 #include "WebPermissions.h"
 
-WebPermissions::WebPermissions() {
+#include "LayoutTestController.h"
+#include "TestShell.h"
+#include "WebCString.h"
+#include "WebURL.h"
+
+WebPermissions::WebPermissions(TestShell* shell) : m_shell(shell) {
   reset();
 }
 
 WebPermissions::~WebPermissions() {}
 
-bool WebPermissions::allowImages(WebKit::WebFrame*, bool enabledPerSettings) {
-  return enabledPerSettings && m_imagesAllowed;
+bool WebPermissions::allowImage(WebKit::WebFrame*,
+                                bool enabledPerSettings,
+                                const WebKit::WebURL& imageURL) {
+  bool allowed = enabledPerSettings && m_imagesAllowed;
+  if (layoutTestController()->shouldDumpPermissionClientCallbacks())
+    fprintf(stdout, "PERMISSION CLIENT: allowImage(%s): %s\n",
+            m_shell->normalizeLayoutTestURL(imageURL.spec()).c_str(),
+            allowed ? "true" : "false");
+  return allowed;
 }
 
 bool WebPermissions::allowStorage(WebKit::WebFrame*, bool) {
@@ -91,4 +103,10 @@ void WebPermissions::reset() {
   m_pluginsAllowed = true;
   m_displayingInsecureContentAllowed = false;
   m_runningInsecureContentAllowed = false;
+}
+
+// Private functions ----------------------------------------------------------
+
+LayoutTestController* WebPermissions::layoutTestController() const {
+  return m_shell->layoutTestController();
 }

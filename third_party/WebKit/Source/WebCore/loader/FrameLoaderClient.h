@@ -402,7 +402,7 @@ class FrameLoaderClient {
   virtual bool allowPlugins(bool enabledPerSettings) {
     return enabledPerSettings;
   }
-  virtual bool allowImages(bool enabledPerSettings) {
+  virtual bool allowImage(bool enabledPerSettings, const KURL&) {
     return enabledPerSettings;
   }
   virtual bool allowDisplayingInsecureContent(bool enabledPerSettings,
