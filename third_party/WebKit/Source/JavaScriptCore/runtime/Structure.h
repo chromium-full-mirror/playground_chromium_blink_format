@@ -165,6 +165,7 @@ class Structure : public JSCell {
     ASSERT(structure()->classInfo() == &s_info);
     return m_previous.get();
   }
+  bool transitivelyTransitionedFrom(Structure* structureToFind);
 
   void growPropertyStorageCapacity();
   unsigned propertyStorageCapacity() const {
@@ -416,6 +417,15 @@ StructureTransitionTable::keyForWeakGCMapFinalizer(void*,
   // See https://bugs.webkit.org/show_bug.cgi?id=59261 for more details.
   return Hash::Key(structure->m_nameInPrevious.get(),
                    +structure->m_attributesInPrevious);
+}
+
+inline bool Structure::transitivelyTransitionedFrom(
+    Structure* structureToFind) {
+  for (Structure* current = this; current; current = current->previousID()) {
+    if (current == structureToFind)
+      return true;
+  }
+  return false;
 }
 
 }  // namespace JSC
