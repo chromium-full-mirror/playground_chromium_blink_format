@@ -240,6 +240,8 @@ class WebMouseEvent : public WebInputEvent {
   int windowY;
   int globalX;
   int globalY;
+  int movementX;
+  int movementY;
   int clickCount;
 
   WebMouseEvent(unsigned sizeParam = sizeof(WebMouseEvent))
@@ -251,6 +253,8 @@ class WebMouseEvent : public WebInputEvent {
         windowY(0),
         globalX(0),
         globalY(0),
+        movementX(0),
+        movementY(0),
         clickCount(0) {}
 };
 
