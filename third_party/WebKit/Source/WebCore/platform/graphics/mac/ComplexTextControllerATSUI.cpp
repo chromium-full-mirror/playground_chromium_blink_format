@@ -384,7 +384,7 @@ void ComplexTextController::collectComplexTextRunsForCharactersATSUI(
     const SimpleFontData* fontData) {
   ASSERT_ARG(fontData, fontData);
 
-  if (fontData == systemFallbackFont())
+  if (fontData == systemFallbackFontData())
     fontData = m_font.primaryFont();
 
   if (m_fallbackFonts && fontData != m_font.primaryFont())
