@@ -207,7 +207,7 @@ class SimpleFontData : public FontData {
                                         FontOrientation) const;
 #endif
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || (PLATFORM(CHROMIUM) && OS(DARWIN))
   bool canRenderCombiningCharacterSequence(const UChar*, size_t) const;
 #endif
 
@@ -321,7 +321,7 @@ class SimpleFontData : public FontData {
   mutable HashMap<unsigned, RetainPtr<CFDictionaryRef>> m_CFStringAttributes;
 #endif
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || (PLATFORM(CHROMIUM) && OS(DARWIN))
   mutable OwnPtr<HashMap<String, bool>> m_combiningCharacterSequenceSupport;
 #endif
 
