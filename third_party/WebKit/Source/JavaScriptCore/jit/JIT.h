@@ -555,7 +555,6 @@ class JIT : private JSInterfaceJIT {
   void compileGetDirectOffset(RegisterID base,
                               RegisterID resultTag,
                               RegisterID resultPayload,
-                              Structure* structure,
                               size_t cachedOffset);
   void compileGetDirectOffset(JSObject* base,
                               RegisterID resultTag,
@@ -568,7 +567,6 @@ class JIT : private JSInterfaceJIT {
   void compilePutDirectOffset(RegisterID base,
                               RegisterID valueTag,
                               RegisterID valuePayload,
-                              Structure* structure,
                               size_t cachedOffset);
 
   // Arithmetic opcode helpers
@@ -857,7 +855,6 @@ class JIT : private JSInterfaceJIT {
                               bool isMethodCheck = false);
   void compileGetDirectOffset(RegisterID base,
                               RegisterID result,
-                              Structure* structure,
                               size_t cachedOffset);
   void compileGetDirectOffset(JSObject* base,
                               RegisterID result,
@@ -868,7 +865,6 @@ class JIT : private JSInterfaceJIT {
                               RegisterID scratch);
   void compilePutDirectOffset(RegisterID base,
                               RegisterID value,
-                              Structure* structure,
                               size_t cachedOffset);
 
 #if CPU(X86_64)
