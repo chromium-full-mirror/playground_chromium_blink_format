@@ -233,8 +233,9 @@ void ComplexTextController::collectComplexTextRunsForCharactersCoreText(
         AdoptCF, CTFontCreateCopyWithAttributes(
                      fontData->platformData().ctFont(), m_font.pixelSize(), 0,
                      fontDescriptor.get()));
-    CFDictionarySetValue((CFMutableDictionaryRef)stringAttributes.get(),
-                         kCTFontAttributeName, fontWithCascadeList.get());
+    CFDictionarySetValue(
+        const_cast<CFMutableDictionaryRef>(stringAttributes.get()),
+        kCTFontAttributeName, fontWithCascadeList.get());
   } else
     stringAttributes = fontData->getCFStringAttributes(
         m_font.typesettingFeatures(), fontData->platformData().orientation());
