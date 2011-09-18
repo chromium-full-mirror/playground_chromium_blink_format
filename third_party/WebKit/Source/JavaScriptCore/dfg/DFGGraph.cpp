@@ -82,7 +82,7 @@ void Graph::dump(NodeIndex nodeIndex, CodeBlock* codeBlock) {
   printf("% 4d:%s<%c%u:", (int)nodeIndex,
          skipped ? "  skipped  " : "           ", mustGenerate ? '!' : ' ',
          refCount);
-  if (node.hasResult() && !skipped)
+  if (node.hasResult() && !skipped && node.hasVirtualRegister())
     printf("%u", node.virtualRegister());
   else
     printf("-");
