@@ -166,6 +166,12 @@ class Font {
   GlyphData glyphDataForCharacter(UChar32,
                                   bool mirror,
                                   FontDataVariant = AutoVariant) const;
+#if PLATFORM(MAC)
+  const SimpleFontData* fontDataForCombiningCharacterSequence(
+      const UChar*,
+      size_t length,
+      FontDataVariant) const;
+#endif
   std::pair<GlyphData, GlyphPage*> glyphDataAndPageForCharacter(
       UChar32,
       bool mirror,
