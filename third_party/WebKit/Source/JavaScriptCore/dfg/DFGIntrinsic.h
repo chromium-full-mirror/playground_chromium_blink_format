@@ -29,7 +29,13 @@
 namespace JSC {
 namespace DFG {
 
-enum Intrinsic { NoIntrinsic, AbsIntrinsic };
+enum Intrinsic {
+  NoIntrinsic,
+  AbsIntrinsic,
+  MinIntrinsic,
+  MaxIntrinsic,
+  SqrtIntrinsic
+};
 }
 }  // namespace JSC::DFG
 

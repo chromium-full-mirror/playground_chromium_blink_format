@@ -88,7 +88,7 @@ void setUpStaticFunctionSlot(ExecState* exec,
     JSFunction* function;
     JSGlobalObject* globalObject = thisObj->globalObject();
 #if ENABLE(JIT)
-    if (entry->generator())
+    if (entry->generator() || entry->intrinsic() != DFG::NoIntrinsic)
       function = JSFunction::create(
           exec, globalObject, globalObject->functionStructure(),
           entry->functionLength(), propertyName,

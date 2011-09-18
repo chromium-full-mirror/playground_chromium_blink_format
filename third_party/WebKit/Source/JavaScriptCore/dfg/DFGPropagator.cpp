@@ -243,7 +243,9 @@ class Propagator {
 
       case ArithAdd:
       case ArithSub:
-      case ArithMul: {
+      case ArithMul:
+      case ArithMin:
+      case ArithMax: {
         PredictedType left = m_predictions[node.child1()];
         PredictedType right = m_predictions[node.child2()];
 
@@ -258,7 +260,8 @@ class Propagator {
         break;
       }
 
-      case ArithDiv: {
+      case ArithDiv:
+      case ArithSqrt: {
         changed |=
             setPrediction(makePrediction(PredictDouble, StrongPrediction));
         break;
@@ -439,7 +442,9 @@ class Propagator {
 
       case ArithAdd:
       case ArithSub:
-      case ArithMul: {
+      case ArithMul:
+      case ArithMin:
+      case ArithMax: {
         PredictedType left = m_predictions[node.child1()];
         PredictedType right = m_predictions[node.child2()];
 
@@ -455,6 +460,18 @@ class Propagator {
       case ArithDiv: {
         toDouble(node.child1());
         toDouble(node.child2());
+        break;
+      }
+
+      case ArithAbs: {
+        PredictedType prediction = m_predictions[node.child1()];
+        if (isStrongPrediction(prediction) && (prediction & PredictDouble))
+          toDouble(node.child1());
+        break;
+      }
+
+      case ArithSqrt: {
+        toDouble(node.child1());
         break;
       }
 
@@ -758,6 +775,9 @@ class Propagator {
       case ArithMod:
       case ArithDiv:
       case ArithAbs:
+      case ArithMin:
+      case ArithMax:
+      case ArithSqrt:
         setReplacement(pureCSE(node));
         break;
 

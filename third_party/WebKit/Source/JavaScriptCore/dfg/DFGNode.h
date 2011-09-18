@@ -159,9 +159,12 @@ class CodeOrigin {
       macro(ArithAdd, NodeResultNumber) macro(ArithSub, NodeResultNumber)                                                           \
           macro(ArithMul, NodeResultNumber) macro(ArithDiv, NodeResultNumber)                                                       \
               macro(ArithMod, NodeResultNumber) macro(                                                                              \
-                  ArithAbs, NodeResultNumber) /* Arithmetic operators call                                                          \
-                                                 ToNumber on their operands.                                                        \
-                                                 */                                                                                 \
+                  ArithAbs, NodeResultNumber) macro(ArithMin,                                                                       \
+                                                    NodeResultNumber)                                                               \
+                  macro(ArithMax, NodeResultNumber) macro(                                                                          \
+                      ArithSqrt, NodeResultNumber) /* Arithmetic operators                                                          \
+                                                      call ToNumber on their                                                        \
+                                                      operands. */                                                                  \
       macro(ValueToNumber, NodeResultNumber | NodeMustGenerate)                                                                     \
                                                                                                                                     \
       /* A variant of ValueToNumber, which a hint that the parents will always                                                      \
