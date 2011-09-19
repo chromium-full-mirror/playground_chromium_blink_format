@@ -103,7 +103,7 @@ class JSCell {
   virtual ConstructType getConstructData(ConstructData&);
 
   // Basic conversions.
-  JSValue toPrimitive(ExecState*, PreferredPrimitiveType) const;
+  virtual JSValue toPrimitive(ExecState*, PreferredPrimitiveType) const;
   virtual bool getPrimitiveNumber(ExecState*, double& number, JSValue&);
   virtual bool toBoolean(ExecState*) const;
   virtual double toNumber(ExecState*) const;
@@ -279,6 +279,12 @@ ALWAYS_INLINE bool JSValue::getUInt32(uint32_t& v) const {
     return v == d;
   }
   return false;
+}
+
+inline JSValue JSValue::toPrimitive(
+    ExecState* exec,
+    PreferredPrimitiveType preferredType) const {
+  return isCell() ? asCell()->toPrimitive(exec, preferredType) : asValue();
 }
 
 inline bool JSValue::getPrimitiveNumber(ExecState* exec,

@@ -435,7 +435,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
   }
   unsigned length() { return m_length; }
 
-  JSValue toPrimitive(ExecState*, PreferredPrimitiveType) const;
   bool getStringPropertySlot(ExecState*,
                              const Identifier& propertyName,
                              PropertySlot&);
@@ -504,6 +503,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
     }
   }
 
+  virtual JSValue toPrimitive(ExecState*, PreferredPrimitiveType) const;
   virtual bool getPrimitiveNumber(ExecState*, double& number, JSValue& value);
   virtual bool toBoolean(ExecState*) const;
   virtual double toNumber(ExecState*) const;
@@ -738,14 +738,6 @@ inline bool isJSString(JSGlobalData* globalData, JSValue v) {
 }
 
 // --- JSValue inlines ----------------------------
-
-inline JSValue JSValue::toPrimitive(
-    ExecState* exec,
-    PreferredPrimitiveType preferredType) const {
-  if (!isCell())
-    return asValue();
-  return asCell()->toPrimitive(exec, preferredType);
-}
 
 inline UString JSValue::toString(ExecState* exec) const {
   if (isString())
