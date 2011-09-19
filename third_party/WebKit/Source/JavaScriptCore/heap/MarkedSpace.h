@@ -21,8 +21,8 @@
  *
  */
 
-#ifndef NewSpace_h
-#define NewSpace_h
+#ifndef MarkedSpace_h
+#define MarkedSpace_h
 
 #include "MachineStackMarker.h"
 #include "MarkedBlock.h"
@@ -216,4 +216,4 @@ inline void MarkedSpace::SizeClass::canonicalizeBlock() {
 
 }  // namespace JSC
 
-#endif  // NewSpace_h
+#endif  // MarkedSpace_h
