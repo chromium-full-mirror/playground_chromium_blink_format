@@ -23,25 +23,19 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef AccessibilityWebPageObject_h
-#define AccessibilityWebPageObject_h
+#ifndef WKFullKeyboardAccessWatcher_h
+#define WKFullKeyboardAccessWatcher_h
 
-namespace WebKit {
-class WebPage;
+#import <Cocoa/Cocoa.h>
+
+@interface WKFullKeyboardAccessWatcher : NSObject {
+ @private
+  BOOL fullKeyboardAccessEnabled;
 }
 
-@interface AccessibilityWebPageObject : NSObject {
-  WebKit::WebPage* m_page;
-
-  id m_parent;
-  NSArray* m_attributeNames;
-  NSMutableArray* m_accessibilityChildren;
-}
-
-- (void)setWebPage:(WebKit::WebPage*)page;
-
-- (void)setRemoteParent:(id)parent;
++ (BOOL)fullKeyboardAccessEnabled;
 
 @end
+;
 
-#endif  // AccessibilityWebPageObject_h
+#endif  // WKFullKeyboardAccessWatcher_h

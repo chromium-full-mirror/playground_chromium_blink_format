@@ -67,9 +67,9 @@
 #if PLATFORM(MAC)
 #include "DictionaryPopupInfo.h"
 #include <wtf/RetainPtr.h>
-OBJC_CLASS AccessibilityWebPageObject;
 OBJC_CLASS NSDictionary;
 OBJC_CLASS NSObject;
+OBJC_CLASS WKAccessibilityWebPageObject;
 #endif
 
 namespace CoreIPC {
@@ -384,7 +384,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void registerUIProcessAccessibilityTokens(
       const CoreIPC::DataReference& elemenToken,
       const CoreIPC::DataReference& windowToken);
-  AccessibilityWebPageObject* accessibilityRemoteObject();
+  WKAccessibilityWebPageObject* accessibilityRemoteObject();
   WebCore::IntPoint accessibilityPosition() const {
     return m_accessibilityPosition;
   }
@@ -761,7 +761,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   // All plug-in views on this web page.
   HashSet<PluginView*> m_pluginViews;
 
-  RetainPtr<AccessibilityWebPageObject> m_mockAccessibilityElement;
+  RetainPtr<WKAccessibilityWebPageObject> m_mockAccessibilityElement;
 
   WebCore::KeyboardEvent* m_keyboardEventBeingInterpreted;
 

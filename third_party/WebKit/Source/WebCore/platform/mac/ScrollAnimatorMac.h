@@ -36,15 +36,13 @@
 #include <wtf/RetainPtr.h>
 
 #ifdef __OBJC__
-@class ScrollAnimationHelperDelegate;
-@class ScrollbarPainterDelegate;
-@class ScrollbarPainterControllerDelegate;
-@class ScrollbarPainterDelegate;
+@class WebScrollAnimationHelperDelegate;
+@class WebScrollbarPainterControllerDelegate;
+@class WebScrollbarPainterDelegate;
 #else
-class ScrollAnimationHelperDelegate;
-class ScrollbarPainterDelegate;
-class ScrollbarPainterControllerDelegate;
-class ScrollbarPainterDelegate;
+class WebScrollAnimationHelperDelegate;
+class WebScrollbarPainterControllerDelegate;
+class WebScrollbarPainterDelegate;
 #endif
 
 #if USE(SCROLLBAR_PAINTER)
@@ -100,13 +98,13 @@ class ScrollAnimatorMac : public ScrollAnimator {
 
  private:
   RetainPtr<id> m_scrollAnimationHelper;
-  RetainPtr<ScrollAnimationHelperDelegate> m_scrollAnimationHelperDelegate;
+  RetainPtr<WebScrollAnimationHelperDelegate> m_scrollAnimationHelperDelegate;
 
 #if USE(SCROLLBAR_PAINTER)
   RetainPtr<ScrollbarPainterController> m_scrollbarPainterController;
-  RetainPtr<ScrollbarPainterControllerDelegate>
+  RetainPtr<WebScrollbarPainterControllerDelegate>
       m_scrollbarPainterControllerDelegate;
-  RetainPtr<id> m_scrollbarPainterDelegate;
+  RetainPtr<WebScrollbarPainterDelegate> m_scrollbarPainterDelegate;
 
   void initialScrollbarPaintTimerFired(Timer<ScrollAnimatorMac>*);
   Timer<ScrollAnimatorMac> m_initialScrollbarPaintTimer;
