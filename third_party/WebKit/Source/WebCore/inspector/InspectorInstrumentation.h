@@ -104,7 +104,7 @@ class InspectorInstrumentation {
   static void didRemoveTimer(ScriptExecutionContext*, int timerId);
 
   static InspectorInstrumentationCookie
-  willCallFunction(Frame*, const String& scriptName, int scriptLine);
+  willCallFunction(Page*, const String& scriptName, int scriptLine);
   static void didCallFunction(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willChangeXHRReadyState(
       ScriptExecutionContext*,
@@ -239,6 +239,13 @@ class InspectorInstrumentation {
                                 const String& title,
                                 PassRefPtr<ScriptCallStack>);
   static void consoleTimeStamp(Page*, PassRefPtr<ScriptArguments>);
+
+  static void didRegisterAnimationFrameCallback(Document*, int callbackId);
+  static void didCancelAnimationFrameCallback(Document*, int callbackId);
+  static InspectorInstrumentationCookie willFireAnimationFrameEvent(
+      Document*,
+      int callbackId);
+  static void didFireAnimationFrameEvent(const InspectorInstrumentationCookie&);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   static void addStartProfilingMessageToConsole(Page*,
@@ -504,6 +511,16 @@ class InspectorInstrumentation {
                                     PassRefPtr<ScriptCallStack>);
   static void consoleTimeStampImpl(InstrumentingAgents*,
                                    PassRefPtr<ScriptArguments>);
+
+  static void didRegisterAnimationFrameCallbackImpl(InstrumentingAgents*,
+                                                    int callbackId);
+  static void didCancelAnimationFrameCallbackImpl(InstrumentingAgents*,
+                                                  int callbackId);
+  static InspectorInstrumentationCookie willFireAnimationFrameEventImpl(
+      InstrumentingAgents*,
+      int callbackId);
+  static void didFireAnimationFrameEventImpl(
+      const InspectorInstrumentationCookie&);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   static void addStartProfilingMessageToConsoleImpl(InstrumentingAgents*,
@@ -771,13 +788,13 @@ inline void InspectorInstrumentation::didRemoveTimer(
 }
 
 inline InspectorInstrumentationCookie
-InspectorInstrumentation::willCallFunction(Frame* frame,
+InspectorInstrumentation::willCallFunction(Page* page,
                                            const String& scriptName,
                                            int scriptLine) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForFrame(frame))
+          instrumentingAgentsForPage(page))
     return willCallFunctionImpl(instrumentingAgents, scriptName, scriptLine);
 #endif
   return InspectorInstrumentationCookie();
@@ -1447,6 +1464,46 @@ inline void InspectorInstrumentation::updateApplicationCacheStatus(
 #endif
 }
 #endif
+
+inline void InspectorInstrumentation::didRegisterAnimationFrameCallback(
+    Document* document,
+    int callbackId) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForDocument(document))
+    didRegisterAnimationFrameCallbackImpl(instrumentingAgents, callbackId);
+#endif
+}
+
+inline void InspectorInstrumentation::didCancelAnimationFrameCallback(
+    Document* document,
+    int callbackId) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForDocument(document))
+    didCancelAnimationFrameCallbackImpl(instrumentingAgents, callbackId);
+#endif
+}
+
+inline InspectorInstrumentationCookie
+InspectorInstrumentation::willFireAnimationFrameEvent(Document* document,
+                                                      int callbackId) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForDocument(document))
+    return willFireAnimationFrameEventImpl(instrumentingAgents, callbackId);
+#endif
+  return InspectorInstrumentationCookie();
+}
+
+inline void InspectorInstrumentation::didFireAnimationFrameEvent(
+    const InspectorInstrumentationCookie& cookie) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(void());
+  if (cookie.first)
+    didFireAnimationFrameEventImpl(cookie);
+#endif
+}
 
 #if ENABLE(INSPECTOR)
 inline bool InspectorInstrumentation::collectingHTMLParseErrors(Page* page) {
