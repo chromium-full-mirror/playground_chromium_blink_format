@@ -41,12 +41,15 @@ struct WebURLLoaderOptions {
   };
 
   WebURLLoaderOptions()
-      : sniffContent(false),
+      : untrustedHTTP(false),
+        sniffContent(false),
         allowCredentials(false),
         forcePreflight(false),
         crossOriginRequestPolicy(CrossOriginRequestPolicyDeny) {}
 
-  bool sniffContent;      // Whether to sniff content.
+  bool untrustedHTTP;  // Whether to validate the method and headers as if this
+                       // was an XMLHttpRequest.
+  bool sniffContent;   // Whether to sniff content.
   bool allowCredentials;  // Whether to send HTTP credentials and cookies with
                           // the request.
   bool forcePreflight;  // If policy is to use access control, whether to force
