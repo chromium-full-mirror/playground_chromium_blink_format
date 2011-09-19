@@ -47,11 +47,7 @@ class StorageBarrier {
     set(storage, Unchecked);
   }
 
-  void set(JSGlobalData& globalData,
-           JSCell* owner,
-           PropertyStorage newStorage) {
-    if (!globalData.heap.inPropertyStorageNursery(m_storage))
-      globalData.heap.writeBarrier(owner, JSValue());
+  void set(JSGlobalData&, JSCell*, PropertyStorage newStorage) {
     m_storage = newStorage;
   }
 
