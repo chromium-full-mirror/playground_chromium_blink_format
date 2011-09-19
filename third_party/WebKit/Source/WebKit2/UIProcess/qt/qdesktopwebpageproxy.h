@@ -49,6 +49,9 @@ class QDesktopWebPageProxy : public QtWebPageProxy {
                                   bool wasEventHandled);
 #endif
 
+  virtual PassRefPtr<WebKit::WebPopupMenuProxy> createPopupMenuProxy(
+      WebKit::WebPageProxy*);
+
   virtual void timerEvent(QTimerEvent*);
 
   bool handleMouseMoveEvent(QGraphicsSceneMouseEvent*);

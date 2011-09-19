@@ -2477,7 +2477,12 @@ void WebPageProxy::showPopupMenu(const IntRect& rect,
   protectedActivePopupMenu->showPopupMenu(
       rect, static_cast<TextDirection>(textDirection), m_pageScaleFactor, items,
       data, selectedIndex);
+
+// Since Qt doesn't use a nested mainloop the show the popup and get the answer,
+// we need to keep the client pointer valid.
+#if !PLATFORM(QT)
   protectedActivePopupMenu->invalidate();
+#endif
   protectedActivePopupMenu = 0;
 }
 
