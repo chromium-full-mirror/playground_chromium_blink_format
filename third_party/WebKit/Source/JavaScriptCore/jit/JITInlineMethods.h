@@ -418,7 +418,7 @@ inline void JIT::emitAllocateBasicJSObject(StructureType structure,
                                            void* vtable,
                                            RegisterID result,
                                            RegisterID storagePtr) {
-  NewSpace::SizeClass* sizeClass =
+  MarkedSpace::SizeClass* sizeClass =
       &m_globalData->heap.sizeClassFor(sizeof(ClassType));
   loadPtr(&sizeClass->firstFreeCell, result);
   addSlowCase(branchTestPtr(Zero, result));
