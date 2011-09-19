@@ -542,11 +542,12 @@ void JIT::compileGetDirectOffset(JSObject* base,
                                  RegisterID resultTag,
                                  RegisterID resultPayload,
                                  size_t cachedOffset) {
-  load32(reinterpret_cast<char*>(&base->m_propertyStorage[cachedOffset]) +
-             OBJECT_OFFSETOF(JSValue, u.asBits.payload),
-         resultPayload);
-  load32(reinterpret_cast<char*>(&base->m_propertyStorage[cachedOffset]) +
-             OBJECT_OFFSETOF(JSValue, u.asBits.tag),
+  loadPtr(base->addressOfPropertyStorage(), resultTag);
+  load32(Address(resultTag, cachedOffset * sizeof(WriteBarrier<Unknown>) +
+                                OBJECT_OFFSETOF(JSValue, u.asBits.payload)),
+         result);
+  load32(Address(resultTag, cachedOffset * sizeof(WriteBarrier<Unknown>) +
+                                OBJECT_OFFSETOF(JSValue, u.asBits.tag)),
          resultTag);
 }
 

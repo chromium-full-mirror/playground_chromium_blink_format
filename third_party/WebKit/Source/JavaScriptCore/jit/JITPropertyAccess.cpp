@@ -582,7 +582,9 @@ void JIT::compileGetDirectOffset(RegisterID base,
 void JIT::compileGetDirectOffset(JSObject* base,
                                  RegisterID result,
                                  size_t cachedOffset) {
-  loadPtr(static_cast<void*>(&base->m_propertyStorage[cachedOffset]), result);
+  loadPtr(base->addressOfPropertyStorage(), result);
+  loadPtr(Address(result, cachedOffset * sizeof(WriteBarrier<Unknown>)),
+          result);
 }
 
 void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,

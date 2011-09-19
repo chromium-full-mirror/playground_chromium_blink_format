@@ -165,7 +165,10 @@ static void generateProtoChainAccessStub(ExecState* exec,
     currStructure = it->get();
   }
 
-  stubJit.loadPtr(protoObject->addressOfPropertyAtOffset(offset), resultGPR);
+  stubJit.loadPtr(protoObject->addressOfPropertyStorage(), resultGPR);
+  stubJit.loadPtr(MacroAssembler::Address(
+                      resultGPR, offset * sizeof(WriteBarrier<Unknown>)),
+                  resultGPR);
 
   MacroAssembler::Jump success, fail;
 

@@ -298,9 +298,7 @@ class JSObject : public JSCell {
            static_cast<const void*>(this + 1);
   }
 
-  void* addressOfPropertyAtOffset(size_t offset) {
-    return static_cast<void*>(&m_propertyStorage[offset]);
-  }
+  void* addressOfPropertyStorage() { return &m_propertyStorage; }
 
   static const unsigned baseExternalStorageCapacity = 16;
 
