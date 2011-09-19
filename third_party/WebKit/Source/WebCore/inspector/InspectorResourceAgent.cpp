@@ -437,10 +437,9 @@ PassRefPtr<InspectorObject> InspectorResourceAgent::buildInitiatorObject(
     RefPtr<InspectorObject> initiatorObject = InspectorObject::create();
     initiatorObject->setString("type", "parser");
     initiatorObject->setString("url", document->url().string());
-    initiatorObject->setNumber("lineNumber",
-                               document->scriptableDocumentParser()
-                                   ->lineNumber()
-                                   .convertAsOneBasedInt());
+    initiatorObject->setNumber(
+        "lineNumber",
+        document->scriptableDocumentParser()->lineNumber().oneBasedInt());
     return initiatorObject;
   }
 

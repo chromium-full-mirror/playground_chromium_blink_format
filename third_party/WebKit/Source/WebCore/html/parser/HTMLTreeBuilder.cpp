@@ -58,9 +58,9 @@ using namespace HTMLNames;
 
 static const int uninitializedLineNumberValue = -1;
 
-static TextPosition1 uninitializedPositionValue1() {
-  return TextPosition1(WTF::OneBasedNumber::fromOneBasedInt(-1),
-                       WTF::OneBasedNumber::base());
+static TextPosition uninitializedPositionValue1() {
+  return TextPosition(OrdinalNumber::fromOneBasedInt(-1),
+                      OrdinalNumber::first());
 }
 
 namespace {
@@ -260,7 +260,7 @@ HTMLTreeBuilder::HTMLTreeBuilder(HTMLDocumentParser* parser,
       m_originalInsertionMode(InitialMode),
       m_parser(parser),
       m_scriptToProcessStartPosition(uninitializedPositionValue1()),
-      m_lastScriptElementStartPosition(TextPosition0::belowRangePosition()),
+      m_lastScriptElementStartPosition(TextPosition::belowRangePosition()),
       m_usePreHTML5ParserQuirks(usePreHTML5ParserQuirks),
       m_hasPendingForeignInsertionModeSteps(false) {}
 
@@ -284,7 +284,7 @@ HTMLTreeBuilder::HTMLTreeBuilder(
       m_originalInsertionMode(InitialMode),
       m_parser(parser),
       m_scriptToProcessStartPosition(uninitializedPositionValue1()),
-      m_lastScriptElementStartPosition(TextPosition0::belowRangePosition()),
+      m_lastScriptElementStartPosition(TextPosition::belowRangePosition()),
       m_usePreHTML5ParserQuirks(usePreHTML5ParserQuirks),
       m_hasPendingForeignInsertionModeSteps(false) {
   // FIXME: This assertion will become invalid if <http://webkit.org/b/60316> is
@@ -331,7 +331,7 @@ HTMLTreeBuilder::FragmentParsingContext::FragmentParsingContext(
 HTMLTreeBuilder::FragmentParsingContext::~FragmentParsingContext() {}
 
 PassRefPtr<Element> HTMLTreeBuilder::takeScriptToProcess(
-    TextPosition1& scriptStartPosition) {
+    TextPosition& scriptStartPosition) {
   // Unpause ourselves, callers may pause us again when processing the script.
   // The HTML5 spec is written as though scripts are executed inside the tree
   // builder.  We pause the parser to exit the tree builder, and then resume
@@ -2074,8 +2074,7 @@ void HTMLTreeBuilder::processEndTag(AtomicHTMLToken& token) {
         m_isPaused = true;
         ASSERT(m_tree.currentElement()->hasTagName(scriptTag));
         m_scriptToProcess = m_tree.currentElement();
-        m_scriptToProcessStartPosition =
-            WTF::toOneBasedTextPosition(m_lastScriptElementStartPosition);
+        m_scriptToProcessStartPosition = m_lastScriptElementStartPosition;
         m_tree.openElements()->pop();
         if (isParsingFragment() &&
             m_fragmentContext.scriptingPermission() ==
@@ -2666,9 +2665,9 @@ void HTMLTreeBuilder::processScriptStartTag(AtomicHTMLToken& token) {
   m_parser->tokenizer()->setState(HTMLTokenizerState::ScriptDataState);
   m_originalInsertionMode = m_insertionMode;
 
-  TextPosition0 position = m_parser->textPosition();
+  TextPosition position = m_parser->textPosition();
 
-  ASSERT(position.m_line.zeroBasedInt() == m_parser->tokenizer()->lineNumber());
+  ASSERT(position.m_line == m_parser->tokenizer()->lineNumber());
 
   m_lastScriptElementStartPosition = position;
 

@@ -39,7 +39,7 @@ PendingScript::~PendingScript() {
 PassRefPtr<Element> PendingScript::releaseElementAndClear() {
   setCachedScript(0);
   m_watchingForLoad = false;
-  m_startingPosition = TextPosition1::belowRangePosition();
+  m_startingPosition = TextPosition::belowRangePosition();
   return m_element.release();
 }
 

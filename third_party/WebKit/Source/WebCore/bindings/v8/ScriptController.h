@@ -165,7 +165,7 @@ class ScriptController {
 
   void finishedWithEvent(Event*);
 
-  TextPosition0 eventHandlerPosition() const;
+  TextPosition eventHandlerPosition() const;
 
   static bool processingUserGesture();
 

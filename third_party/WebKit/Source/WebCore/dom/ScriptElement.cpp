@@ -168,7 +168,7 @@ bool ScriptElement::isScriptTypeSupported(
 }
 
 // http://dev.w3.org/html5/spec/Overview.html#prepare-a-script
-bool ScriptElement::prepareScript(const TextPosition1& scriptStartPosition,
+bool ScriptElement::prepareScript(const TextPosition& scriptStartPosition,
                                   LegacyTypeSupport supportLegacyTypes) {
   if (m_alreadyStarted)
     return false;

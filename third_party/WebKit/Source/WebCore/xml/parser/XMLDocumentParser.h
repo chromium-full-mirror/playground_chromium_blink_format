@@ -92,7 +92,7 @@ class XMLDocumentParser : public ScriptableDocumentParser,
   ~XMLDocumentParser();
 
   // Exposed for callbacks:
-  void handleError(XMLErrors::ErrorType, const char* message, TextPosition1);
+  void handleError(XMLErrors::ErrorType, const char* message, TextPosition);
 
   void setIsXHTMLDocument(bool isXHTML) { m_isXHTMLDocument = isXHTML; }
   bool isXHTMLDocument() const { return m_isXHTMLDocument; }
@@ -110,7 +110,7 @@ class XMLDocumentParser : public ScriptableDocumentParser,
   // FIXME: This function used to be used by WML. Can we remove it?
   virtual bool wellFormed() const { return !m_sawError; }
 
-  TextPosition0 textPosition() const;
+  TextPosition textPosition() const;
 
   static bool supportsXMLVersion(const String&);
 
@@ -126,8 +126,8 @@ class XMLDocumentParser : public ScriptableDocumentParser,
   virtual bool isWaitingForScripts() const;
   virtual void stopParsing();
   virtual void detach();
-  virtual ZeroBasedNumber lineNumber() const;
-  ZeroBasedNumber columnNumber() const;
+  virtual OrdinalNumber lineNumber() const;
+  OrdinalNumber columnNumber() const;
 
   // from CachedResourceClient
   virtual void notifyFinished(CachedResource*);
@@ -231,7 +231,7 @@ class XMLDocumentParser : public ScriptableDocumentParser,
 
   CachedResourceHandle<CachedScript> m_pendingScript;
   RefPtr<Element> m_scriptElement;
-  TextPosition1 m_scriptStartPosition;
+  TextPosition m_scriptStartPosition;
 
   bool m_parsingFragment;
   AtomicString m_defaultNamespaceURI;

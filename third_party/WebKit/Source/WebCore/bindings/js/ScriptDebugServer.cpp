@@ -105,7 +105,7 @@ void ScriptDebugServer::removeBreakpoint(const String& breakpointId) {
 }
 
 bool ScriptDebugServer::hasBreakpoint(intptr_t sourceID,
-                                      const TextPosition0& position) const {
+                                      const TextPosition& position) const {
   if (!m_breakpointsActivated)
     return false;
 
@@ -113,7 +113,7 @@ bool ScriptDebugServer::hasBreakpoint(intptr_t sourceID,
       m_sourceIdToBreakpoints.find(sourceID);
   if (it == m_sourceIdToBreakpoints.end())
     return false;
-  int lineNumber = position.m_line.convertAsOneBasedInt();
+  int lineNumber = position.m_line.oneBasedInt();
   if (lineNumber <= 0)
     return false;
   LineToBreakpointMap::const_iterator breakIt = it->second.find(lineNumber);
@@ -232,10 +232,8 @@ void ScriptDebugServer::dispatchDidParseSource(const ListenerSet& listeners,
   script.url = ustringToString(sourceProvider->url());
   script.source = ustringToString(
       JSC::UString(sourceProvider->data(), sourceProvider->length()));
-  script.startLine =
-      sourceProvider->startPosition().m_line.convertAsZeroBasedInt();
-  script.startColumn =
-      sourceProvider->startPosition().m_column.convertAsZeroBasedInt();
+  script.startLine = sourceProvider->startPosition().m_line.zeroBasedInt();
+  script.startColumn = sourceProvider->startPosition().m_column.zeroBasedInt();
   script.isContentScript = isContentScript;
 
   int sourceLength = script.source.length();
@@ -349,9 +347,8 @@ void ScriptDebugServer::createCallFrameAndPauseIfNeeded(
     const DebuggerCallFrame& debuggerCallFrame,
     intptr_t sourceID,
     int lineNumber) {
-  TextPosition0 textPosition(
-      WTF::OneBasedNumber::fromOneBasedInt(lineNumber).convertToZeroBased(),
-      WTF::ZeroBasedNumber::base());
+  TextPosition textPosition(OrdinalNumber::fromOneBasedInt(lineNumber),
+                            OrdinalNumber::first());
   m_currentCallFrame = JavaScriptCallFrame::create(
       debuggerCallFrame, m_currentCallFrame, sourceID, textPosition);
   pauseIfNeeded(debuggerCallFrame.dynamicGlobalObject());
@@ -365,9 +362,8 @@ void ScriptDebugServer::updateCallFrameAndPauseIfNeeded(
   if (!m_currentCallFrame)
     return;
 
-  TextPosition0 textPosition(
-      WTF::OneBasedNumber::fromOneBasedInt(lineNumber).convertToZeroBased(),
-      WTF::ZeroBasedNumber::base());
+  TextPosition textPosition(OrdinalNumber::fromOneBasedInt(lineNumber),
+                            OrdinalNumber::first());
   m_currentCallFrame->update(debuggerCallFrame, sourceID, textPosition);
   pauseIfNeeded(debuggerCallFrame.dynamicGlobalObject());
 }

@@ -45,7 +45,7 @@ class ScriptSourceCode {
   ScriptSourceCode(
       const String& source,
       const KURL& url = KURL(),
-      const TextPosition1& startPosition = TextPosition1::minimumPosition())
+      const TextPosition& startPosition = TextPosition::minimumPosition())
       : m_provider(
             StringSourceProvider::create(source,
                                          url.isNull() ? String() : url.string(),

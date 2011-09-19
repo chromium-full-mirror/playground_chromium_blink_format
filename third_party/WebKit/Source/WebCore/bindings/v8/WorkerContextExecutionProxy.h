@@ -68,7 +68,7 @@ class WorkerContextExecutionProxy {
   // Evaluate a script file in the current execution environment.
   ScriptValue evaluate(const String& script,
                        const String& fileName,
-                       const TextPosition0& scriptStartPosition,
+                       const TextPosition& scriptStartPosition,
                        WorkerContextExecutionState*);
 
   // Returns a local handle of the context.

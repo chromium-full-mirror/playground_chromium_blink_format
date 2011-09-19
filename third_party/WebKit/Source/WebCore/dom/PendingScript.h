@@ -45,7 +45,7 @@ class PendingScript : public CachedResourceClient {
  public:
   PendingScript()
       : m_watchingForLoad(false),
-        m_startingPosition(TextPosition1::belowRangePosition()) {}
+        m_startingPosition(TextPosition::belowRangePosition()) {}
 
   PendingScript(Element* element, CachedScript* cachedScript)
       : m_watchingForLoad(false), m_element(element) {
@@ -74,8 +74,8 @@ class PendingScript : public CachedResourceClient {
     return *this;
   }
 
-  TextPosition1 startingPosition() const { return m_startingPosition; }
-  void setStartingPosition(const TextPosition1& position) {
+  TextPosition startingPosition() const { return m_startingPosition; }
+  void setStartingPosition(const TextPosition& position) {
     m_startingPosition = position;
   }
 
@@ -94,7 +94,7 @@ class PendingScript : public CachedResourceClient {
  private:
   bool m_watchingForLoad;
   RefPtr<Element> m_element;
-  TextPosition1 m_startingPosition;  // Only used for inline script tags.
+  TextPosition m_startingPosition;  // Only used for inline script tags.
   CachedResourceHandle<CachedScript> m_cachedScript;
 };
 }

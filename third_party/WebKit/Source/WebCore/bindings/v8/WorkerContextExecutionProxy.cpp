@@ -190,7 +190,7 @@ bool WorkerContextExecutionProxy::forgetV8EventObject(Event* event) {
 ScriptValue WorkerContextExecutionProxy::evaluate(
     const String& script,
     const String& fileName,
-    const TextPosition0& scriptStartPosition,
+    const TextPosition& scriptStartPosition,
     WorkerContextExecutionState* state) {
   v8::HandleScope hs;
 
@@ -243,7 +243,7 @@ v8::Local<v8::Value> WorkerContextExecutionProxy::runScript(
   if (m_recursion >= kMaxRecursionDepth) {
     v8::Local<v8::String> code =
         v8ExternalString("throw RangeError('Recursion too deep')");
-    script = V8Proxy::compileScript(code, "", TextPosition0::minimumPosition());
+    script = V8Proxy::compileScript(code, "", TextPosition::minimumPosition());
   }
 
   if (V8Proxy::handleOutOfMemory())

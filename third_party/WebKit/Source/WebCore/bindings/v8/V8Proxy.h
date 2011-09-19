@@ -262,7 +262,7 @@ class V8Proxy {
   static v8::Handle<v8::Script> compileScript(
       v8::Handle<v8::String> code,
       const String& fileName,
-      const TextPosition0& scriptStartPosition,
+      const TextPosition& scriptStartPosition,
       v8::ScriptData* = 0);
 
   // If the exception code is different from zero, a DOM exception is

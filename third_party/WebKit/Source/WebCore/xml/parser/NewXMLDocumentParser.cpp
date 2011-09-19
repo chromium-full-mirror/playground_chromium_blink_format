@@ -85,10 +85,10 @@ void NewXMLDocumentParser::resumeParsing() {
 
 void NewXMLDocumentParser::processScript(ScriptElement* scriptElement) {
   if (scriptElement->prepareScript(
-          TextPosition1(), ScriptElement::AllowLegacyTypeInTypeAttribute)) {
+          TextPosition(), ScriptElement::AllowLegacyTypeInTypeAttribute)) {
     if (scriptElement->readyToBeParserExecuted())
       scriptElement->executeScript(ScriptSourceCode(
-          scriptElement->scriptContent(), document()->url(), TextPosition1()));
+          scriptElement->scriptContent(), document()->url(), TextPosition()));
     else if (scriptElement->willBeParserExecuted()) {
       m_pendingScript = scriptElement->cachedScript();
       m_scriptElement = scriptElement->element();
@@ -103,13 +103,12 @@ void NewXMLDocumentParser::processScript(ScriptElement* scriptElement) {
   }
 }
 
-TextPosition0 NewXMLDocumentParser::textPosition() const {
-  return TextPosition0(ZeroBasedNumber::fromZeroBasedInt(0),
-                       ZeroBasedNumber::fromZeroBasedInt(0));
+TextPosition NewXMLDocumentParser::textPosition() const {
+  return TextPosition::minimumPosition();
 }
 
-ZeroBasedNumber NewXMLDocumentParser::lineNumber() const {
-  return ZeroBasedNumber::belowBase();
+OrdinalNumber NewXMLDocumentParser::lineNumber() const {
+  return OrdinalNumber::first();
 }
 
 void NewXMLDocumentParser::insert(const SegmentedString&) {

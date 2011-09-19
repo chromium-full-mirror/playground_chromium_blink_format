@@ -52,7 +52,7 @@ class V8LazyEventListener : public V8AbstractEventListener {
       bool isSVGEvent,
       const String& code,
       const String& sourceURL,
-      const TextPosition0& position,
+      const TextPosition& position,
       const WorldContextHandle& worldContext) {
     return adoptRef(new V8LazyEventListener(functionName, isSVGEvent, code,
                                             sourceURL, position, worldContext));
@@ -68,8 +68,8 @@ class V8LazyEventListener : public V8AbstractEventListener {
                       bool isSVGEvent,
                       const String& code,
                       const String sourceURL,
-                      const TextPosition0& position,
-                      const WorldContextHandle& worldContext);
+                      const TextPosition&,
+                      const WorldContextHandle&);
 
   virtual v8::Local<v8::Value> callListenerFunction(
       ScriptExecutionContext*,
@@ -87,7 +87,7 @@ class V8LazyEventListener : public V8AbstractEventListener {
   bool m_isSVGEvent;
   String m_code;
   String m_sourceURL;
-  TextPosition0 m_position;
+  TextPosition m_position;
 };
 
 }  // namespace WebCore

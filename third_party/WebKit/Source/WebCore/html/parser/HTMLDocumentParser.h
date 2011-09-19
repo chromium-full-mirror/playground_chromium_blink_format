@@ -88,8 +88,8 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
   HTMLTokenizer* tokenizer() const { return m_tokenizer.get(); }
   String sourceForToken(const HTMLToken&);
 
-  virtual TextPosition0 textPosition() const;
-  virtual ZeroBasedNumber lineNumber() const;
+  virtual TextPosition textPosition() const;
+  virtual OrdinalNumber lineNumber() const;
 
   virtual void suspendScheduledTasks();
   virtual void resumeScheduledTasks();

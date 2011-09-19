@@ -234,7 +234,7 @@ int ScriptController::eventHandlerLineNumber() const {
   ScriptableDocumentParser* parser =
       m_frame->document()->scriptableDocumentParser();
   if (parser)
-    return parser->lineNumber().convertAsOneBasedInt();
+    return parser->lineNumber().oneBasedInt();
   return 0;
 }
 

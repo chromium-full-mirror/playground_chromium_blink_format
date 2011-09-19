@@ -43,7 +43,7 @@ class JavaScriptCallFrame : public RefCounted<JavaScriptCallFrame> {
       const JSC::DebuggerCallFrame& debuggerCallFrame,
       PassRefPtr<JavaScriptCallFrame> caller,
       intptr_t sourceID,
-      const TextPosition0& textPosition) {
+      const TextPosition& textPosition) {
     return adoptRef(new JavaScriptCallFrame(debuggerCallFrame, caller, sourceID,
                                             textPosition));
   }
@@ -58,13 +58,13 @@ class JavaScriptCallFrame : public RefCounted<JavaScriptCallFrame> {
   JavaScriptCallFrame* caller();
 
   intptr_t sourceID() const { return m_sourceID; }
-  const TextPosition0& position() const { return m_textPosition; }
+  const TextPosition& position() const { return m_textPosition; }
   int line() const { return m_textPosition.m_line.zeroBasedInt(); }
   int column() const { return m_textPosition.m_column.zeroBasedInt(); }
 
   void update(const JSC::DebuggerCallFrame& debuggerCallFrame,
               intptr_t sourceID,
-              const TextPosition0& textPosition) {
+              const TextPosition& textPosition) {
     m_debuggerCallFrame = debuggerCallFrame;
     m_textPosition = textPosition;
     m_sourceID = sourceID;
@@ -84,12 +84,12 @@ class JavaScriptCallFrame : public RefCounted<JavaScriptCallFrame> {
   JavaScriptCallFrame(const JSC::DebuggerCallFrame&,
                       PassRefPtr<JavaScriptCallFrame> caller,
                       intptr_t sourceID,
-                      const TextPosition0&);
+                      const TextPosition&);
 
   JSC::DebuggerCallFrame m_debuggerCallFrame;
   RefPtr<JavaScriptCallFrame> m_caller;
   intptr_t m_sourceID;
-  TextPosition0 m_textPosition;
+  TextPosition m_textPosition;
   bool m_isValid;
 };
 

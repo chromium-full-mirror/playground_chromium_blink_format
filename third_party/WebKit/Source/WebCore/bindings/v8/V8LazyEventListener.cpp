@@ -46,7 +46,7 @@ V8LazyEventListener::V8LazyEventListener(const String& functionName,
                                          bool isSVGEvent,
                                          const String& code,
                                          const String sourceURL,
-                                         const TextPosition0& position,
+                                         const TextPosition& position,
                                          const WorldContextHandle& worldContext)
     : V8AbstractEventListener(true, worldContext),
       m_functionName(functionName),

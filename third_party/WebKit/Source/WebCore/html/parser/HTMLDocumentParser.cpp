@@ -208,7 +208,7 @@ void HTMLDocumentParser::resumeParsingAfterYield() {
 bool HTMLDocumentParser::runScriptsForPausedTreeBuilder() {
   ASSERT(m_treeBuilder->isPaused());
 
-  TextPosition1 scriptStartPosition = TextPosition1::belowRangePosition();
+  TextPosition scriptStartPosition = TextPosition::belowRangePosition();
   RefPtr<Element> scriptElement =
       m_treeBuilder->takeScriptToProcess(scriptStartPosition);
   // We will not have a scriptRunner when parsing a DocumentFragment.
@@ -270,7 +270,8 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode) {
   // much we parsed as part of didWriteHTML instead of willWriteHTML.
   InspectorInstrumentationCookie cookie =
       InspectorInstrumentation::willWriteHTML(
-          document(), m_input.current().length(), m_tokenizer->lineNumber());
+          document(), m_input.current().length(),
+          m_tokenizer->lineNumber().zeroBasedInt());
 
   while (canTakeNextToken(mode, session) && !session.needsYield) {
     if (!isParsingFragment())
@@ -310,7 +311,8 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode) {
     m_preloadScanner->scan();
   }
 
-  InspectorInstrumentation::didWriteHTML(cookie, m_tokenizer->lineNumber());
+  InspectorInstrumentation::didWriteHTML(
+      cookie, m_tokenizer->lineNumber().zeroBasedInt());
 }
 
 bool HTMLDocumentParser::hasInsertionPoint() {
@@ -451,17 +453,17 @@ String HTMLDocumentParser::sourceForToken(const HTMLToken& token) {
   return m_sourceTracker.sourceForToken(token);
 }
 
-ZeroBasedNumber HTMLDocumentParser::lineNumber() const {
-  return ZeroBasedNumber::fromZeroBasedInt(m_tokenizer->lineNumber());
+OrdinalNumber HTMLDocumentParser::lineNumber() const {
+  return m_tokenizer->lineNumber();
 }
 
-TextPosition0 HTMLDocumentParser::textPosition() const {
+TextPosition HTMLDocumentParser::textPosition() const {
   const SegmentedString& currentString = m_input.current();
-  ZeroBasedNumber line = currentString.currentLine();
-  ZeroBasedNumber column = currentString.currentColumn();
-  ASSERT(m_tokenizer->lineNumber() == line.zeroBasedInt());
+  OrdinalNumber line = currentString.currentLine();
+  OrdinalNumber column = currentString.currentColumn();
+  ASSERT(m_tokenizer->lineNumber() == line);
 
-  return TextPosition0(line, column);
+  return TextPosition(line, column);
 }
 
 bool HTMLDocumentParser::isWaitingForScripts() const {
