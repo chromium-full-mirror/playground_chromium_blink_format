@@ -33,11 +33,7 @@ QT_END_NAMESPACE
 
 class QWEBKIT_EXPORT QWebError {
  public:
-  enum Type {
-    EngineError,
-    NetworkError,
-    HttpError,
-  };
+  enum Type { EngineError, NetworkError, HttpError };
 
   Type type() const;
   QUrl url() const;

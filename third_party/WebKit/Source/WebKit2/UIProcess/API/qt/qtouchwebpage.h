@@ -44,11 +44,7 @@ class QWEBKIT_EXPORT QTouchWebPage : public QSGItem {
       QWebNavigationController* navigation READ navigationController CONSTANT)
   Q_ENUMS(ErrorType)
  public:
-  enum ErrorType {
-    EngineError,
-    NetworkError,
-    HttpError,
-  };
+  enum ErrorType { EngineError, NetworkError, HttpError };
 
   QTouchWebPage(QSGItem* parent = 0);
 

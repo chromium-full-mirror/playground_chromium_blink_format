@@ -59,11 +59,7 @@ class QWEBKIT_EXPORT QDesktopWebView : public QSGPaintedItem {
  public:
   enum NavigationPolicy { UsePolicy, DownloadPolicy, IgnorePolicy };
 
-  enum ErrorType {
-    EngineError,
-    NetworkError,
-    HttpError,
-  };
+  enum ErrorType { EngineError, NetworkError, HttpError };
 
   QDesktopWebView(QSGItem* parent = 0);
   virtual ~QDesktopWebView();
