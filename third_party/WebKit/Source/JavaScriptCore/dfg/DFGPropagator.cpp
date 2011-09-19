@@ -243,7 +243,9 @@ class Propagator {
 
       case ArithAdd:
       case ArithSub:
-      case ArithMul:
+      case ArithMulIgnoreZero:
+      case ArithMulPossiblyNegZero:
+      case ArithMulSpecNotNegZero:
       case ArithMin:
       case ArithMax: {
         PredictedType left = m_predictions[node.child1()];
@@ -271,6 +273,35 @@ class Propagator {
         PredictedType child = m_predictions[node.child1()];
         if (isStrongPrediction(child))
           changed |= mergePrediction(child);
+        break;
+      }
+
+      case ArithAddSafe:
+      case ArithSubSafe:
+      case ArithMulSafe:
+      case UInt32ToNumberSafe: {
+        changed |=
+            setPrediction(makePrediction(PredictDouble, StrongPrediction));
+        break;
+      }
+
+      case ValueAddSafe: {
+        PredictedType left = m_predictions[node.child1()];
+        PredictedType right = m_predictions[node.child2()];
+
+        if (isStrongPrediction(left) && isStrongPrediction(right)) {
+          if (isNumberPrediction(left) && isNumberPrediction(right))
+            changed |= mergePrediction(
+                makePrediction(PredictDouble, StrongPrediction));
+          else if (!(left & PredictNumber) || !(right & PredictNumber)) {
+            // left or right is definitely something other than a number.
+            changed |= mergePrediction(
+                makePrediction(PredictString, StrongPrediction));
+          } else
+            changed |= mergePrediction(
+                makePrediction(PredictString | PredictInt32 | PredictDouble,
+                               StrongPrediction));
+        }
         break;
       }
 
@@ -442,7 +473,9 @@ class Propagator {
 
       case ArithAdd:
       case ArithSub:
-      case ArithMul:
+      case ArithMulIgnoreZero:
+      case ArithMulPossiblyNegZero:
+      case ArithMulSpecNotNegZero:
       case ArithMin:
       case ArithMax: {
         PredictedType left = m_predictions[node.child1()];
@@ -472,6 +505,26 @@ class Propagator {
 
       case ArithSqrt: {
         toDouble(node.child1());
+        break;
+      }
+
+      case ArithAddSafe:
+      case ArithSubSafe:
+      case ArithMulSafe: {
+        toDouble(node.child1());
+        toDouble(node.child2());
+        break;
+      }
+
+      case ValueAddSafe: {
+        PredictedType left = m_predictions[node.child1()];
+        PredictedType right = m_predictions[node.child2()];
+
+        if (isStrongPrediction(left) && isStrongPrediction(right) &&
+            isNumberPrediction(left) && isNumberPrediction(right)) {
+          toDouble(node.child2());
+          toDouble(node.child1());
+        }
         break;
       }
 
@@ -624,6 +677,7 @@ class Propagator {
       return false;
     switch (node.op) {
       case ValueAdd:
+      case ValueAddSafe:
       case CompareLess:
       case CompareLessEq:
       case CompareGreater:
@@ -771,13 +825,18 @@ class Propagator {
       case BitURShift:
       case ArithAdd:
       case ArithSub:
-      case ArithMul:
+      case ArithMulIgnoreZero:
+      case ArithMulPossiblyNegZero:
+      case ArithMulSpecNotNegZero:
       case ArithMod:
       case ArithDiv:
       case ArithAbs:
       case ArithMin:
       case ArithMax:
       case ArithSqrt:
+      case ArithAddSafe:
+      case ArithSubSafe:
+      case ArithMulSafe:
         setReplacement(pureCSE(node));
         break;
 

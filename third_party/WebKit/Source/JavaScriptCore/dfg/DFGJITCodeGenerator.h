@@ -69,6 +69,8 @@ class JITCodeGenerator {
 
   enum UseChildrenMode { CallUseChildren, UseChildrenCalledExplicitly };
 
+  static const double twoToThe32;
+
  public:
   GPRReg fillInteger(NodeIndex, DataFormat& returnFormat);
   FPRReg fillDouble(NodeIndex);
@@ -1192,6 +1194,7 @@ class GPRTemporary {
   GPRTemporary(JITCodeGenerator*,
                SpeculateIntegerOperand&,
                SpeculateIntegerOperand&);
+  GPRTemporary(JITCodeGenerator*, SpeculateStrictInt32Operand&);
   GPRTemporary(JITCodeGenerator*, IntegerOperand&);
   GPRTemporary(JITCodeGenerator*, IntegerOperand&, IntegerOperand&);
   GPRTemporary(JITCodeGenerator*, SpeculateCellOperand&);
