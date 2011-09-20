@@ -55,7 +55,7 @@ DisplaySleepDisabler::DisplaySleepDisabler(const char* reason)
 #else
   UNUSED_PARAM(reason);
   IOPMAssertionCreate(kIOPMAssertionTypeNoDisplaySleep, kIOPMAssertionLevelOn,
-                      &_idleDisplaySleepAssertion);
+                      &m_disableDisplaySleepAssertion);
   m_systemActivityTimer.startRepeating(systemActivityInterval);
 #endif
 }
