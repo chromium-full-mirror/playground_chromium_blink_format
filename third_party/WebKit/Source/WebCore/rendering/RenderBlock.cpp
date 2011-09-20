@@ -5107,7 +5107,6 @@ static VisiblePosition positionForPointRespectingEditingBoundaries(
   // If we can't find an ancestor to check editability on, or editability is
   // unchanged, we recur like normal
   if (!ancestor ||
-      (ancestor->hasLayer() && ancestor->parent()->isRenderView()) ||
       ancestor->node()->rendererIsEditable() == childNode->rendererIsEditable())
     return child->positionForPoint(pointInChildCoordinates);
 
