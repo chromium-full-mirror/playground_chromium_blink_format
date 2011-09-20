@@ -24,7 +24,6 @@
 #ifndef Heap_h
 #define Heap_h
 
-#include "AllocationSpace.h"
 #include "HandleHeap.h"
 #include "HandleStack.h"
 #include "MarkedBlock.h"
@@ -40,7 +39,6 @@ namespace JSC {
 
 class GCActivityCallback;
 class GlobalCodeBlock;
-class Heap;
 class HeapRootVisitor;
 class JSCell;
 class JSGlobalData;
@@ -65,7 +63,6 @@ class Heap {
   WTF_MAKE_NONCOPYABLE(Heap);
 
  public:
-  friend class JIT;
   static Heap* heap(JSValue);  // 0 for immediate values
   static Heap* heap(JSCell*);
 
@@ -82,7 +79,7 @@ class Heap {
   void destroy();  // JSGlobalData must call destroy() before ~Heap().
 
   JSGlobalData* globalData() const { return m_globalData; }
-  AllocationSpace& objectSpace() { return m_objectSpace; }
+  MarkedSpace& markedSpace() { return m_markedSpace; }
   MachineThreads& machineThreads() { return m_machineThreads; }
 
   GCActivityCallback* activityCallback();
@@ -91,11 +88,9 @@ class Heap {
   // true if an allocation or collection is in progress
   inline bool isBusy();
 
-  MarkedSpace::SizeClass& sizeClassForObject(size_t bytes) {
-    return m_objectSpace.sizeClassFor(bytes);
-  }
   void* allocate(size_t);
-
+  MarkedSpace::SizeClass& sizeClassFor(size_t);
+  void* allocate(MarkedSpace::SizeClass&);
   void notifyIsSafeToCollect() { m_isSafeToCollect = true; }
   void collectAllGarbage();
 
@@ -126,6 +121,14 @@ class Heap {
   typename Functor::ReturnType forEachProtectedCell(Functor&);
   template <typename Functor>
   typename Functor::ReturnType forEachProtectedCell();
+  template <typename Functor>
+  typename Functor::ReturnType forEachCell(Functor&);
+  template <typename Functor>
+  typename Functor::ReturnType forEachCell();
+  template <typename Functor>
+  typename Functor::ReturnType forEachBlock(Functor&);
+  template <typename Functor>
+  typename Functor::ReturnType forEachBlock();
 
   HandleSlot allocateGlobalHandle() { return m_handleHeap.allocate(); }
   HandleSlot allocateLocalHandle() { return m_handleStack.push(); }
@@ -135,10 +138,13 @@ class Heap {
 
  private:
   friend class MarkedBlock;
-  friend class AllocationSpace;
+
+  typedef HashSet<MarkedBlock*>::iterator BlockIterator;
 
   static const size_t minExtraCost = 256;
   static const size_t maxExtraCost = 1024 * 1024;
+
+  enum AllocationEffort { AllocationMustSucceed, AllocationCanFail };
 
 #if ENABLE(GGC)
   static void writeBarrierFastCase(const JSCell* owner, JSCell*);
@@ -149,6 +155,7 @@ class Heap {
   void canonicalizeBlocks();
   void resetAllocator();
 
+  MarkedBlock* allocateBlock(size_t cellSize, AllocationEffort);
   void freeBlocks(MarkedBlock*);
 
   void clearMarks();
@@ -156,6 +163,9 @@ class Heap {
   void markProtectedObjects(HeapRootVisitor&);
   void markTempSortVectors(HeapRootVisitor&);
   void harvestWeakReferences();
+
+  void* tryAllocate(MarkedSpace::SizeClass&);
+  void* allocateSlowCase(MarkedSpace::SizeClass&);
 
   enum SweepToggle { DoNotSweep, DoSweep };
   void collect(SweepToggle);
@@ -178,7 +188,8 @@ class Heap {
   const size_t m_minBytesPerCycle;
 
   OperationInProgress m_operationInProgress;
-  AllocationSpace m_objectSpace;
+  MarkedSpace m_markedSpace;
+  MarkedBlockSet m_blocks;
 
 #if ENABLE(LAZY_BLOCK_FREEING)
   DoublyLinkedList<MarkedBlock> m_freeBlocks;
@@ -297,9 +308,54 @@ inline typename Functor::ReturnType Heap::forEachProtectedCell() {
   return forEachProtectedCell(functor);
 }
 
+template <typename Functor>
+inline typename Functor::ReturnType Heap::forEachCell(Functor& functor) {
+  canonicalizeBlocks();
+  BlockIterator end = m_blocks.set().end();
+  for (BlockIterator it = m_blocks.set().begin(); it != end; ++it)
+    (*it)->forEachCell(functor);
+  return functor.returnValue();
+}
+
+template <typename Functor>
+inline typename Functor::ReturnType Heap::forEachCell() {
+  Functor functor;
+  return forEachCell(functor);
+}
+
+template <typename Functor>
+inline typename Functor::ReturnType Heap::forEachBlock(Functor& functor) {
+  canonicalizeBlocks();
+  BlockIterator end = m_blocks.set().end();
+  for (BlockIterator it = m_blocks.set().begin(); it != end; ++it)
+    functor(*it);
+  return functor.returnValue();
+}
+
+template <typename Functor>
+inline typename Functor::ReturnType Heap::forEachBlock() {
+  Functor functor;
+  return forEachBlock(functor);
+}
+
+inline MarkedSpace::SizeClass& Heap::sizeClassFor(size_t bytes) {
+  return m_markedSpace.sizeClassFor(bytes);
+}
+
+inline void* Heap::allocate(MarkedSpace::SizeClass& sizeClass) {
+  // This is a light-weight fast path to cover the most common case.
+  MarkedBlock::FreeCell* firstFreeCell = sizeClass.firstFreeCell;
+  if (UNLIKELY(!firstFreeCell))
+    return allocateSlowCase(sizeClass);
+
+  sizeClass.firstFreeCell = firstFreeCell->next;
+  return firstFreeCell;
+}
+
 inline void* Heap::allocate(size_t bytes) {
   ASSERT(isValidAllocation(bytes));
-  return m_objectSpace.allocate(bytes);
+  MarkedSpace::SizeClass& sizeClass = sizeClassFor(bytes);
+  return allocate(sizeClass);
 }
 
 }  // namespace JSC
