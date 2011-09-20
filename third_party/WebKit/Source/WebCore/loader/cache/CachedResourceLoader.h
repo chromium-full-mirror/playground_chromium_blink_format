@@ -120,7 +120,7 @@ class CachedResourceLoader {
                bool referencedFromBody);
   void checkForPendingPreloads();
   void printPreloadStats();
-  bool checkInsecureContent(CachedResource::Type, const KURL&) const;
+  bool canRequest(CachedResource::Type, const KURL&, bool forPreload = false);
 
  private:
   // FIXME: The default value for ResourceLoaderOptions will always be used
@@ -155,7 +155,7 @@ class CachedResourceLoader {
       CachedResource* existingResource) const;
 
   void notifyLoadedFromMemoryCache(CachedResource*);
-  bool canRequest(CachedResource::Type, const KURL&, bool forPreload = false);
+  bool checkInsecureContent(CachedResource::Type, const KURL&) const;
 
   void garbageCollectDocumentResourcesTimerFired(Timer<CachedResourceLoader>*);
   void performPostLoadActions();
