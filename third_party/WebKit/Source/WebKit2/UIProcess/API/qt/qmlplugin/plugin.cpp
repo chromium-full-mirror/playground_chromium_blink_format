@@ -24,6 +24,7 @@
 
 #include <QtDeclarative/qdeclarative.h>
 #include <QtDeclarative/qdeclarativeextensionplugin.h>
+#include <QtNetwork/qnetworkreply.h>
 
 QT_BEGIN_NAMESPACE
 
@@ -41,6 +42,9 @@ class WebKit2QmlPlugin : public QDeclarativeExtensionPlugin {
         uri, 5, 0, "TouchWebPage",
         QObject::tr("Cannot create separate instance of TouchWebPage, use "
                     "TouchWebView"));
+    qmlRegisterUncreatableType<QNetworkReply>(
+        uri, 5, 0, "NetworkReply",
+        QObject::tr("Cannot create separate instance of NetworkReply"));
   }
 };
 
