@@ -93,6 +93,9 @@ void WebProcessCreationParameters::encode(
     CoreIPC::encode(encoder, storageSession);
 #endif  // USE(CFURLSTORAGESESSIONS)
 #endif
+#if PLATFORM(QT)
+  encoder->encode(cookieStorageDirectory);
+#endif
 }
 
 bool WebProcessCreationParameters::decode(
@@ -175,6 +178,11 @@ bool WebProcessCreationParameters::decode(
       !CoreIPC::decode(decoder, parameters.serializedDefaultStorageSession))
     return false;
 #endif  // USE(CFURLSTORAGESESSIONS)
+#endif
+
+#if PLATFORM(QT)
+  if (!decoder->decode(parameters.cookieStorageDirectory))
+    return false;
 #endif
 
   return true;
