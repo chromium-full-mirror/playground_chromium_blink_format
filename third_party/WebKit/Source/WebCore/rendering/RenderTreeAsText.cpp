@@ -244,7 +244,8 @@ void RenderTreeAsText::writeRenderObject(TextStream& ts,
     }
   }
 
-  bool adjustForTableCells = o.containingBlock()->isTableCell();
+  RenderBlock* cb = o.containingBlock();
+  bool adjustForTableCells = cb ? cb->isTableCell() : false;
 
   IntRect r;
   if (o.isText()) {

@@ -335,12 +335,6 @@ void RenderTableCell::styleDidChange(StyleDifference diff,
   setHasBoxDecorations(true);
 }
 
-RenderBlock* RenderTableCell::containingBlock() const {
-  if (parent() && section())
-    return table();
-  return 0;
-}
-
 // The following rules apply for resolving conflicts and figuring out which
 // border
 // to use.
