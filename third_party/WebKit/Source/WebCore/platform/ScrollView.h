@@ -494,7 +494,6 @@ class ScrollView : public Widget, public ScrollableArea {
   void platformSetCanBlitOnScroll(bool);
   bool platformCanBlitOnScroll() const;
   IntRect platformVisibleContentRect(bool includeScrollbars) const;
-  IntSize platformContentsSize() const;
   void platformSetContentsSize();
   IntRect platformContentsToScreen(const IntRect&) const;
   IntPoint platformScreenToContents(const IntPoint&) const;
