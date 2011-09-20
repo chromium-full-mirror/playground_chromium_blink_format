@@ -40,6 +40,9 @@ class RenderMathMLRoot : public RenderMathMLBlock {
 
  protected:
   virtual void layout();
+
+ private:
+  virtual const char* renderName() const { return "RenderMathMLRoot"; }
 };
 }
 

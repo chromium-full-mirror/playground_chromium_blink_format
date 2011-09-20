@@ -46,6 +46,11 @@ class RenderMathMLRow : public RenderMathMLBlock {
 
  protected:
   virtual void layout();
+
+ private:
+  virtual const char* renderName() const {
+    return isAnonymous() ? "RenderMathMLRow (anonymous)" : "RenderMathMLRow";
+  }
 };
 }
 

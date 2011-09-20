@@ -49,6 +49,7 @@ class RenderMathMLFraction : public RenderMathMLBlock {
   virtual void layout();
 
  private:
+  virtual const char* renderName() const { return "RenderMathMLFraction"; }
   float m_lineThickness;
 };
 }

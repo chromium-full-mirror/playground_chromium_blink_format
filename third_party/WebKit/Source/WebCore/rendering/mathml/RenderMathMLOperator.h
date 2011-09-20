@@ -56,6 +56,11 @@ class RenderMathMLOperator : public RenderMathMLBlock {
                                    int topRelative = 0);
 
  private:
+  virtual const char* renderName() const {
+    return isAnonymous() ? "RenderMathMLOperator (anonymous)"
+                         : "RenderMathMLOperator";
+  }
+
   int m_stretchHeight;
   bool m_isStacked;
   UChar m_operator;

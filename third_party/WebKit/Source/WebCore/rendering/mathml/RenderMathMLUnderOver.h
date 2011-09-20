@@ -47,6 +47,8 @@ class RenderMathMLUnderOver : public RenderMathMLBlock {
   virtual void stretchToHeight(int pixelHeight);
 
  private:
+  virtual const char* renderName() const { return "RenderMathMLUnderOver"; }
+
   enum UnderOverType { Under, Over, UnderOver };
   UnderOverType m_kind;
 };
