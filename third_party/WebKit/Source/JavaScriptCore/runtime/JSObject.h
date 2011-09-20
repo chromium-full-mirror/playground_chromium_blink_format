@@ -94,7 +94,6 @@ class JSObject : public JSCell {
   void setPrototype(JSGlobalData&, JSValue prototype);
   bool setPrototypeWithCycleCheck(JSGlobalData&, JSValue prototype);
 
-  void setStructure(JSGlobalData&, Structure*);
   Structure* inheritorID(JSGlobalData&);
 
   virtual UString className() const;
@@ -196,13 +195,13 @@ class JSObject : public JSCell {
   // This get function only looks at the property map.
   JSValue getDirect(JSGlobalData& globalData,
                     const Identifier& propertyName) const {
-    size_t offset = m_structure->get(globalData, propertyName);
+    size_t offset = structure()->get(globalData, propertyName);
     return offset != WTF::notFound ? getDirectOffset(offset) : JSValue();
   }
 
   WriteBarrierBase<Unknown>* getDirectLocation(JSGlobalData& globalData,
                                                const Identifier& propertyName) {
-    size_t offset = m_structure->get(globalData, propertyName);
+    size_t offset = structure()->get(globalData, propertyName);
     return offset != WTF::notFound ? locationForOffset(offset) : 0;
   }
 
@@ -210,7 +209,7 @@ class JSObject : public JSCell {
                                                const Identifier& propertyName,
                                                unsigned& attributes) {
     JSCell* specificFunction;
-    size_t offset = m_structure->get(globalData, propertyName, attributes,
+    size_t offset = structure()->get(globalData, propertyName, attributes,
                                      specificFunction);
     return offset != WTF::notFound ? locationForOffset(offset) : 0;
   }
@@ -222,9 +221,9 @@ class JSObject : public JSCell {
   void transitionTo(JSGlobalData&, Structure*);
 
   void removeDirect(JSGlobalData&, const Identifier& propertyName);
-  bool hasCustomProperties() { return m_structure->didTransition(); }
+  bool hasCustomProperties() { return structure()->didTransition(); }
   bool hasGetterSetterProperties() {
-    return m_structure->hasGetterSetterProperties();
+    return structure()->hasGetterSetterProperties();
   }
 
   bool putDirect(JSGlobalData&,
@@ -285,12 +284,12 @@ class JSObject : public JSCell {
   void freeze(JSGlobalData&);
   void preventExtensions(JSGlobalData&);
   bool isSealed(JSGlobalData& globalData) {
-    return m_structure->isSealed(globalData);
+    return structure()->isSealed(globalData);
   }
   bool isFrozen(JSGlobalData& globalData) {
-    return m_structure->isFrozen(globalData);
+    return structure()->isFrozen(globalData);
   }
-  bool isExtensible() { return m_structure->isExtensible(); }
+  bool isExtensible() { return structure()->isExtensible(); }
 
   void allocatePropertyStorage(JSGlobalData&, size_t oldSize, size_t newSize);
   bool isUsingInlineStorage() const {
@@ -303,7 +302,7 @@ class JSObject : public JSCell {
   static const unsigned baseExternalStorageCapacity = 16;
 
   void flattenDictionaryObject(JSGlobalData& globalData) {
-    m_structure->flattenDictionaryStructure(globalData, this);
+    structure()->flattenDictionaryStructure(globalData, this);
   }
 
   JSGlobalObject* globalObject() const {
@@ -323,13 +322,13 @@ class JSObject : public JSCell {
   void finishCreation(JSGlobalData& globalData, PropertyStorage inlineStorage) {
     Base::finishCreation(globalData);
     ASSERT(inherits(&s_info));
-    ASSERT(m_structure->propertyStorageCapacity() <
+    ASSERT(structure()->propertyStorageCapacity() <
            baseExternalStorageCapacity);
-    ASSERT(m_structure->isEmpty());
+    ASSERT(structure()->isEmpty());
     ASSERT(prototype().isNull() || Heap::heap(this) == Heap::heap(prototype()));
     ASSERT_UNUSED(inlineStorage, static_cast<void*>(inlineStorage) ==
                                      static_cast<void*>(this + 1));
-    ASSERT(m_structure->isObject());
+    ASSERT(structure()->isObject());
   }
 
   static Structure* createStructure(JSGlobalData& globalData,
@@ -533,7 +532,7 @@ inline JSObject::~JSObject() {
 }
 
 inline JSValue JSObject::prototype() const {
-  return m_structure->storedPrototype();
+  return structure()->storedPrototype();
 }
 
 inline bool JSObject::setPrototypeWithCycleCheck(JSGlobalData& globalData,
@@ -553,14 +552,7 @@ inline void JSObject::setPrototype(JSGlobalData& globalData,
                                    JSValue prototype) {
   ASSERT(prototype);
   setStructure(globalData, Structure::changePrototypeTransition(
-                               globalData, m_structure.get(), prototype));
-}
-
-inline void JSObject::setStructure(JSGlobalData& globalData,
-                                   Structure* structure) {
-  ASSERT(structure->typeInfo().overridesVisitChildren() ==
-         m_structure->typeInfo().overridesVisitChildren());
-  m_structure.set(globalData, this, structure);
+                               globalData, structure(), prototype));
 }
 
 inline Structure* JSObject::inheritorID(JSGlobalData& globalData) {
@@ -590,7 +582,7 @@ ALWAYS_INLINE bool JSObject::inlineGetOwnPropertySlot(
     PropertySlot& slot) {
   if (WriteBarrierBase<Unknown>* location =
           getDirectLocation(exec->globalData(), propertyName)) {
-    if (m_structure->hasGetterSetterProperties() && location->isGetterSetter())
+    if (structure()->hasGetterSetterProperties() && location->isGetterSetter())
       fillGetterPropertySlot(slot, location);
     else
       slot.setValue(this, location->get(), offsetForLocation(location));
@@ -635,12 +627,12 @@ ALWAYS_INLINE bool JSCell::fastGetOwnPropertySlot(
 // case by checking whether the hash has yet been set for this string.
 ALWAYS_INLINE JSValue JSCell::fastGetOwnProperty(ExecState* exec,
                                                  const UString& name) {
-  if (!m_structure->typeInfo().overridesGetOwnPropertySlot() &&
-      !m_structure->hasGetterSetterProperties()) {
+  if (!structure()->typeInfo().overridesGetOwnPropertySlot() &&
+      !structure()->hasGetterSetterProperties()) {
     size_t offset =
         name.impl()->hasHash()
-            ? m_structure->get(exec->globalData(), Identifier(exec, name))
-            : m_structure->get(exec->globalData(), name);
+            ? structure()->get(exec->globalData(), Identifier(exec, name))
+            : structure()->get(exec->globalData(), name);
     if (offset != WTF::notFound)
       return asObject(this)->locationForOffset(offset)->get();
   }
@@ -705,17 +697,17 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
   ASSERT(value);
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(this));
 
-  if (m_structure->isDictionary()) {
+  if (structure()->isDictionary()) {
     unsigned currentAttributes;
     JSCell* currentSpecificFunction;
-    size_t offset = m_structure->get(
+    size_t offset = structure()->get(
         globalData, propertyName, currentAttributes, currentSpecificFunction);
     if (offset != WTF::notFound) {
       // If there is currently a specific function, and there now either isn't,
       // or the new value is different, then despecify.
       if (currentSpecificFunction &&
           (specificFunction != currentSpecificFunction))
-        m_structure->despecifyDictionaryFunction(globalData, propertyName);
+        structure()->despecifyDictionaryFunction(globalData, propertyName);
       if (checkReadOnly && currentAttributes & ReadOnly)
         return false;
 
@@ -740,14 +732,14 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
     if (checkReadOnly && !isExtensible())
       return false;
 
-    size_t currentCapacity = m_structure->propertyStorageCapacity();
-    offset = m_structure->addPropertyWithoutTransition(
+    size_t currentCapacity = structure()->propertyStorageCapacity();
+    offset = structure()->addPropertyWithoutTransition(
         globalData, propertyName, attributes, specificFunction);
-    if (currentCapacity != m_structure->propertyStorageCapacity())
+    if (currentCapacity != structure()->propertyStorageCapacity())
       allocatePropertyStorage(globalData, currentCapacity,
-                              m_structure->propertyStorageCapacity());
+                              structure()->propertyStorageCapacity());
 
-    ASSERT(offset < m_structure->propertyStorageCapacity());
+    ASSERT(offset < structure()->propertyStorageCapacity());
     putDirectOffset(globalData, offset, value);
     // See comment on setNewProperty call below.
     if (!specificFunction)
@@ -756,10 +748,10 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
   }
 
   size_t offset;
-  size_t currentCapacity = m_structure->propertyStorageCapacity();
+  size_t currentCapacity = structure()->propertyStorageCapacity();
   if (Structure* structure =
           Structure::addPropertyTransitionToExistingStructure(
-              m_structure.get(), propertyName, attributes, specificFunction,
+              this->structure(), propertyName, attributes, specificFunction,
               offset)) {
     if (currentCapacity != structure->propertyStorageCapacity())
       allocatePropertyStorage(globalData, currentCapacity,
@@ -778,7 +770,7 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
 
   unsigned currentAttributes;
   JSCell* currentSpecificFunction;
-  offset = m_structure->get(globalData, propertyName, currentAttributes,
+  offset = structure()->get(globalData, propertyName, currentAttributes,
                             currentSpecificFunction);
   if (offset != WTF::notFound) {
     if (checkReadOnly && currentAttributes & ReadOnly)
@@ -805,9 +797,8 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
         return true;
       }
       // case (2) Despecify, fall through to (3).
-      setStructure(globalData,
-                   Structure::despecifyFunctionTransition(
-                       globalData, m_structure.get(), propertyName));
+      setStructure(globalData, Structure::despecifyFunctionTransition(
+                                   globalData, structure(), propertyName));
     }
 
     // case (3) set the slot, do the put, return.
@@ -820,7 +811,7 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
     return false;
 
   Structure* structure = Structure::addPropertyTransition(
-      globalData, m_structure.get(), propertyName, attributes, specificFunction,
+      globalData, this->structure(), propertyName, attributes, specificFunction,
       offset);
 
   if (currentCapacity != structure->propertyStorageCapacity())
@@ -873,20 +864,20 @@ inline void JSObject::putDirectWithoutTransition(JSGlobalData& globalData,
                                                  const Identifier& propertyName,
                                                  JSValue value,
                                                  unsigned attributes) {
-  size_t currentCapacity = m_structure->propertyStorageCapacity();
-  size_t offset = m_structure->addPropertyWithoutTransition(
+  size_t currentCapacity = structure()->propertyStorageCapacity();
+  size_t offset = structure()->addPropertyWithoutTransition(
       globalData, propertyName, attributes, getJSFunction(globalData, value));
-  if (currentCapacity != m_structure->propertyStorageCapacity())
+  if (currentCapacity != structure()->propertyStorageCapacity())
     allocatePropertyStorage(globalData, currentCapacity,
-                            m_structure->propertyStorageCapacity());
+                            structure()->propertyStorageCapacity());
   putDirectOffset(globalData, offset, value);
 }
 
 inline void JSObject::transitionTo(JSGlobalData& globalData,
                                    Structure* newStructure) {
-  if (m_structure->propertyStorageCapacity() !=
+  if (structure()->propertyStorageCapacity() !=
       newStructure->propertyStorageCapacity())
-    allocatePropertyStorage(globalData, m_structure->propertyStorageCapacity(),
+    allocatePropertyStorage(globalData, structure()->propertyStorageCapacity(),
                             newStructure->propertyStorageCapacity());
   setStructure(globalData, newStructure);
 }
@@ -986,7 +977,7 @@ ALWAYS_INLINE void JSObject::visitChildrenDirect(SlotVisitor& visitor) {
   JSCell::visitChildren(visitor);
 
   PropertyStorage storage = propertyStorage();
-  size_t storageSize = m_structure->propertyStorageSize();
+  size_t storageSize = structure()->propertyStorageSize();
   visitor.appendValues(storage, storageSize);
   if (m_inheritorID)
     visitor.append(&m_inheritorID);
