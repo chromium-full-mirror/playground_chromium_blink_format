@@ -2777,8 +2777,10 @@ static bool inContainingBlockChain(RenderLayer* startLayer,
   if (startLayer == endLayer)
     return true;
 
+  RenderView* view = startLayer->renderer()->view();
   for (RenderBlock* currentBlock = startLayer->renderer()->containingBlock();
-       currentBlock; currentBlock = currentBlock->containingBlock()) {
+       currentBlock && currentBlock != view;
+       currentBlock = currentBlock->containingBlock()) {
     if (currentBlock->layer() == endLayer)
       return true;
   }
