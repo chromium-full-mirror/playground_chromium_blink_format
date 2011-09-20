@@ -493,8 +493,7 @@ void RenderReplaced::computePreferredLogicalWidths() {
   m_maxPreferredLogicalWidth =
       computeReplacedLogicalWidth(false) + borderAndPadding;
 
-  if (style()->maxWidth().isFixed() &&
-      style()->maxWidth().value() != undefinedLength)
+  if (style()->maxWidth().isFixed())
     m_maxPreferredLogicalWidth =
         min(m_maxPreferredLogicalWidth,
             style()->maxWidth().value() +

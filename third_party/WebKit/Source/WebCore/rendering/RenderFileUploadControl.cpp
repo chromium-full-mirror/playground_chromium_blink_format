@@ -203,8 +203,7 @@ void RenderFileUploadControl::computePreferredLogicalWidths() {
   else
     m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth;
 
-  if (style->maxWidth().isFixed() &&
-      style->maxWidth().value() != undefinedLength) {
+  if (style->maxWidth().isFixed()) {
     m_maxPreferredLogicalWidth =
         min(m_maxPreferredLogicalWidth,
             computeContentBoxLogicalWidth(style->maxWidth().value()));

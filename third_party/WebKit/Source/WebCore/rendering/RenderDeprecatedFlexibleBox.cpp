@@ -211,8 +211,7 @@ void RenderDeprecatedFlexibleBox::computePreferredLogicalWidths() {
             computeContentBoxLogicalWidth(style()->minWidth().value()));
   }
 
-  if (style()->maxWidth().isFixed() &&
-      style()->maxWidth().value() != undefinedLength) {
+  if (style()->maxWidth().isFixed()) {
     m_maxPreferredLogicalWidth =
         min(m_maxPreferredLogicalWidth,
             computeContentBoxLogicalWidth(style()->maxWidth().value()));

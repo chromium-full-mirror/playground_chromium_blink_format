@@ -5722,8 +5722,7 @@ void RenderBlock::computePreferredLogicalWidths() {
             computeContentBoxLogicalWidth(style()->logicalMinWidth().value()));
   }
 
-  if (style()->logicalMaxWidth().isFixed() &&
-      style()->logicalMaxWidth().value() != undefinedLength) {
+  if (style()->logicalMaxWidth().isFixed()) {
     m_maxPreferredLogicalWidth =
         min(m_maxPreferredLogicalWidth,
             computeContentBoxLogicalWidth(style()->logicalMaxWidth().value()));
