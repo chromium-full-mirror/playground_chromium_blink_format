@@ -588,10 +588,6 @@ Document::~Document() {
       (*m_userSheets)[i]->clearOwnerNode();
   }
 
-#if ENABLE(FULLSCREEN_API)
-  m_fullScreenChangeEventTargetQueue.clear();
-#endif
-
   deleteRetiredCustomFonts();
 
   m_weakReference->clear();
@@ -1882,6 +1878,9 @@ void Document::detach() {
   clearAXObjectCache();
   stopActiveDOMObjects();
   m_eventQueue->close();
+#if ENABLE(FULLSCREEN_API)
+  m_fullScreenChangeEventTargetQueue.clear();
+#endif
 
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   // FIXME: consider using ActiveDOMObject.
