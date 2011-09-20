@@ -176,8 +176,7 @@ class JSObject : public JSCell {
       PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
 
-  virtual JSValue toPrimitive(ExecState*,
-                              PreferredPrimitiveType = NoPreference) const;
+  JSValue toPrimitive(ExecState*, PreferredPrimitiveType = NoPreference) const;
   virtual bool getPrimitiveNumber(ExecState*, double& number, JSValue& value);
   virtual bool toBoolean(ExecState*) const;
   virtual double toNumber(ExecState*) const;

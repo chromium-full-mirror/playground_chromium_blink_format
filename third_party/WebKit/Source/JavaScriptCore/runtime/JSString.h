@@ -435,6 +435,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
   }
   unsigned length() { return m_length; }
 
+  JSValue toPrimitive(ExecState*, PreferredPrimitiveType) const;
   bool getStringPropertySlot(ExecState*,
                              const Identifier& propertyName,
                              PropertySlot&);
@@ -503,7 +504,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
     }
   }
 
-  virtual JSValue toPrimitive(ExecState*, PreferredPrimitiveType) const;
   virtual bool getPrimitiveNumber(ExecState*, double& number, JSValue& value);
   virtual bool toBoolean(ExecState*) const;
   virtual double toNumber(ExecState*) const;
