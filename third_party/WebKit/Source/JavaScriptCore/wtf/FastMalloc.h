@@ -245,7 +245,7 @@ using WTF::fastMallocAllow;
 #endif
 
 #if !defined(_CRTDBG_MAP_ALLOC) && \
-    !(defined(USE_SYSTEM_MALLOC) && USE_SYSTEM_MALLOC && !PLATFORM(BREWMP))
+    !(defined(USE_SYSTEM_MALLOC) && USE_SYSTEM_MALLOC)
 
 // The nothrow functions here are actually not all that helpful, because
 // fastMalloc will

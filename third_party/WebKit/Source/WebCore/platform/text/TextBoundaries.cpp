@@ -58,7 +58,7 @@ int startOfLastWordBoundaryContext(const UChar* characters, int length) {
   return 0;
 }
 
-#if !PLATFORM(BREWMP) && !PLATFORM(MAC) && !PLATFORM(QT)
+#if !PLATFORM(MAC) && !PLATFORM(QT)
 
 int findNextWordFromIndex(const UChar* chars,
                           int len,
@@ -105,6 +105,6 @@ void findWordBoundary(const UChar* chars,
   *start = textBreakPrevious(it);
 }
 
-#endif  // !PLATFORM(BREWMP) && !PLATFORM(MAC) && !PLATFORM(QT)
+#endif  // !PLATFORM(MAC) && !PLATFORM(QT)
 
 }  // namespace WebCore
