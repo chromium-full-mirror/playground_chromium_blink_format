@@ -59,10 +59,10 @@ void LayerTextureUpdaterCanvas::paintContents(GraphicsContext& context,
   m_contentRect = contentRect;
 }
 
-PassOwnPtr<LayerTextureUpdaterBitmap> LayerTextureUpdaterBitmap::create(
+PassRefPtr<LayerTextureUpdaterBitmap> LayerTextureUpdaterBitmap::create(
     PassOwnPtr<LayerPainterChromium> painter,
     bool useMapTexSubImage) {
-  return adoptPtr(new LayerTextureUpdaterBitmap(painter, useMapTexSubImage));
+  return adoptRef(new LayerTextureUpdaterBitmap(painter, useMapTexSubImage));
 }
 
 LayerTextureUpdaterBitmap::LayerTextureUpdaterBitmap(
@@ -108,9 +108,9 @@ void LayerTextureUpdaterBitmap::updateTextureRect(GraphicsContext3D* context,
 
 #if !USE(THREADED_COMPOSITING)
 #if USE(SKIA)
-PassOwnPtr<LayerTextureUpdaterSkPicture> LayerTextureUpdaterSkPicture::create(
+PassRefPtr<LayerTextureUpdaterSkPicture> LayerTextureUpdaterSkPicture::create(
     PassOwnPtr<LayerPainterChromium> painter) {
-  return adoptPtr(new LayerTextureUpdaterSkPicture(painter));
+  return adoptRef(new LayerTextureUpdaterSkPicture(painter));
 }
 
 LayerTextureUpdaterSkPicture::LayerTextureUpdaterSkPicture(

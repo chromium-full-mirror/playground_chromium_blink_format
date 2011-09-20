@@ -69,7 +69,7 @@ class ImageLayerChromium : public TiledLayerChromium {
   NativeImagePtr m_imageForCurrentFrame;
   RefPtr<Image> m_contents;
 
-  OwnPtr<ImageLayerTextureUpdater> m_textureUpdater;
+  RefPtr<ImageLayerTextureUpdater> m_textureUpdater;
 };
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

@@ -60,7 +60,7 @@ class ContentLayerChromium : public TiledLayerChromium {
     return m_textureUpdater.get();
   }
 
-  OwnPtr<LayerTextureUpdater> m_textureUpdater;
+  RefPtr<LayerTextureUpdater> m_textureUpdater;
 };
 }
 #endif  // USE(ACCELERATED_COMPOSITING)
