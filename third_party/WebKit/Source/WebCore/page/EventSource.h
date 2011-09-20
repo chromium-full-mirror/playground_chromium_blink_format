@@ -33,8 +33,6 @@
 #ifndef EventSource_h
 #define EventSource_h
 
-#if ENABLE(EVENTSOURCE)
-
 #include "ActiveDOMObject.h"
 #include "EventTarget.h"
 #include "KURL.h"
@@ -130,7 +128,5 @@ class EventSource : public RefCounted<EventSource>,
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(EVENTSOURCE)
 
 #endif  // EventSource_h

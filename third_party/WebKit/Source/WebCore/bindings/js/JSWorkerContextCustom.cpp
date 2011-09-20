@@ -87,11 +87,9 @@ bool JSWorkerContext::getOwnPropertyDescriptorDelegate(
   return false;
 }
 
-#if ENABLE(EVENTSOURCE)
 JSValue JSWorkerContext::eventSource(ExecState* exec) const {
   return getDOMConstructor<JSEventSourceConstructor>(exec, this);
 }
-#endif
 
 JSValue JSWorkerContext::xmlHttpRequest(ExecState* exec) const {
   return getDOMConstructor<JSXMLHttpRequestConstructor>(exec, this);

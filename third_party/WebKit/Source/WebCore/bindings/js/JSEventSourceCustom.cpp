@@ -30,9 +30,6 @@
  */
 
 #include "config.h"
-
-#if ENABLE(EVENTSOURCE)
-
 #include "JSEventSource.h"
 
 #include "EventSource.h"
@@ -76,5 +73,3 @@ JSEventSourceConstructor::constructJSEventSource(ExecState* exec) {
 }
 
 }  // namespace WebCore
-
-#endif  // ENABLE(EVENTSOURCE)
