@@ -248,7 +248,7 @@ void InspectorConsoleAgent::didReceiveResponse(
         response.httpStatusText() + ')';
     String requestId = IdentifiersFactory::requestId(identifier);
     addConsoleMessage(adoptPtr(new ConsoleMessage(
-        OtherMessageSource, NetworkErrorMessageType, ErrorMessageLevel, message,
+        NetworkMessageSource, LogMessageType, ErrorMessageLevel, message,
         response.url().string(), requestId)));
   }
 }
@@ -264,7 +264,7 @@ void InspectorConsoleAgent::didFailLoading(unsigned long identifier,
     message += ": " + error.localizedDescription();
   String requestId = IdentifiersFactory::requestId(identifier);
   addConsoleMessage(adoptPtr(new ConsoleMessage(
-      OtherMessageSource, NetworkErrorMessageType, ErrorMessageLevel, message,
+      NetworkMessageSource, LogMessageType, ErrorMessageLevel, message,
       error.failingURL(), requestId)));
 }
 

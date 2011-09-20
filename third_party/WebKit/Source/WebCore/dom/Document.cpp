@@ -2406,9 +2406,7 @@ void Document::logExceptionToConsole(const String& errorMessage,
                                      int lineNumber,
                                      const String& sourceURL,
                                      PassRefPtr<ScriptCallStack> callStack) {
-  MessageType messageType =
-      callStack ? UncaughtExceptionMessageType : LogMessageType;
-  addMessage(JSMessageSource, messageType, ErrorMessageLevel, errorMessage,
+  addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel, errorMessage,
              lineNumber, sourceURL, callStack);
 }
 

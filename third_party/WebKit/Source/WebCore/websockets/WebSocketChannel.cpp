@@ -340,7 +340,7 @@ void WebSocketChannel::didFailSocketStream(SocketStreamHandle* handle,
     ASSERT(failingURL.isNull() || m_handshake->url().string() == failingURL);
     if (failingURL.isNull())
       failingURL = m_handshake->url().string();
-    m_context->addMessage(OtherMessageSource, NetworkErrorMessageType,
+    m_context->addMessage(NetworkMessageSource, LogMessageType,
                           ErrorMessageLevel, message, 0, failingURL, 0);
   }
   m_shouldDiscardReceivedData = true;
