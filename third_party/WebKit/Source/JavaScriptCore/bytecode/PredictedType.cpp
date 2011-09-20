@@ -81,9 +81,7 @@ const char* predictionToString(PredictedType value) {
 }
 #endif
 
-PredictedType predictionFromCell(JSCell* cell) {
-  const ClassInfo* classInfo = cell->structure()->classInfo();
-
+PredictedType predictionFromClassInfo(const ClassInfo* classInfo) {
   if (classInfo == &JSFinalObject::s_info)
     return PredictFinalObject;
 
@@ -97,6 +95,14 @@ PredictedType predictionFromCell(JSCell* cell) {
     return PredictObjectOther;
 
   return PredictCellOther;
+}
+
+PredictedType predictionFromStructure(Structure* structure) {
+  return predictionFromClassInfo(structure->classInfo());
+}
+
+PredictedType predictionFromCell(JSCell* cell) {
+  return predictionFromStructure(cell->structure());
 }
 
 PredictedType predictionFromValue(JSValue value) {

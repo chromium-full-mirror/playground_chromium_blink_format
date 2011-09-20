@@ -131,6 +131,7 @@ class CodeOrigin {
 #define NodeResultNumber 0x2000
 #define NodeResultInt32 0x3000
 #define NodeResultBoolean 0x4000
+#define NodeResultStorage 0x5000
 
 // This macro defines a set of information about all known node types, used to
 // populate NodeId, NodeType below.
@@ -211,13 +212,16 @@ class CodeOrigin {
           PutByVal, NodeMustGenerate | NodeClobbersWorld)                                                                           \
           macro(PutByValAlias, NodeMustGenerate | NodeClobbersWorld) macro(                                                         \
               GetById, NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                         \
-              macro(PutById, NodeMustGenerate | NodeClobbersWorld)                                                                  \
-                  macro(PutByIdDirect, NodeMustGenerate | NodeClobbersWorld)                                                        \
-                      macro(GetMethod, NodeResultJS | NodeMustGenerate) macro(                                                      \
-                          CheckMethod, NodeResultJS | NodeMustGenerate)                                                             \
-                          macro(GetGlobalVar, NodeResultJS | NodeMustGenerate)                                                      \
-                              macro(PutGlobalVar,                                                                                   \
-                                    NodeMustGenerate | NodeClobbersWorld)                                                           \
+              macro(PutById, NodeMustGenerate | NodeClobbersWorld) macro(                                                           \
+                  PutByIdDirect, NodeMustGenerate | NodeClobbersWorld)                                                              \
+                  macro(CheckStructure, NodeResultStorage | NodeMustGenerate)                                                       \
+                      macro(GetByOffset, NodeResultJS) macro(                                                                       \
+                          GetMethod, NodeResultJS | NodeMustGenerate)                                                               \
+                          macro(CheckMethod, NodeResultJS | NodeMustGenerate)                                                       \
+                              macro(GetGlobalVar,                                                                                   \
+                                    NodeResultJS | NodeMustGenerate)                                                                \
+                                  macro(PutGlobalVar,                                                                               \
+                                        NodeMustGenerate | NodeClobbersWorld)                                                       \
                                                                                                                                     \
       /* Nodes for comparison operations. */                                                                                        \
       macro(CompareLess,                                                                                                            \
@@ -281,8 +285,11 @@ enum NodeType {
 // structure -
 // a constant index, argument, or identifier) from a NodeIndex.
 struct OpInfo {
+  explicit OpInfo(int value) : m_value(value) {}
   explicit OpInfo(unsigned value) : m_value(value) {}
-  unsigned m_value;
+  explicit OpInfo(uintptr_t value) : m_value(value) {}
+  explicit OpInfo(void* value) : m_value(reinterpret_cast<uintptr_t>(value)) {}
+  uintptr_t m_value;
 };
 
 // === Node ===
@@ -338,7 +345,7 @@ struct Node {
         m_virtualRegister(InvalidVirtualRegister),
         m_refCount(0),
         m_opInfo(imm1.m_value),
-        m_opInfo2(imm2.m_value) {
+        m_opInfo2(safeCast<unsigned>(imm2.m_value)) {
     ASSERT(!(op & NodeHasVarArgs));
     children.fixed.child1 = child1;
     children.fixed.child2 = child2;
@@ -359,7 +366,7 @@ struct Node {
         m_virtualRegister(InvalidVirtualRegister),
         m_refCount(0),
         m_opInfo(imm1.m_value),
-        m_opInfo2(imm2.m_value) {
+        m_opInfo2(safeCast<unsigned>(imm2.m_value)) {
     ASSERT(op & NodeHasVarArgs);
     children.variable.firstChild = firstChild;
     children.variable.numChildren = numChildren;
@@ -468,6 +475,7 @@ struct Node {
       case GetByVal:
       case Call:
       case Construct:
+      case GetByOffset:
         return true;
       default:
         return false;
@@ -502,6 +510,14 @@ struct Node {
     ASSERT(hasMethodCheckData());
     return m_opInfo2;
   }
+
+  bool hasStructure() { return op == CheckStructure; }
+
+  Structure* structure() { return reinterpret_cast<Structure*>(m_opInfo); }
+
+  bool hasStorageAccessData() { return op == GetByOffset; }
+
+  unsigned storageAccessDataIndex() { return m_opInfo; }
 
   bool hasVirtualRegister() {
     return m_virtualRegister != InvalidVirtualRegister;
@@ -595,8 +611,11 @@ struct Node {
   // The number of uses of the result of this operation (+1 for 'must generate'
   // nodes, which have side-effects).
   unsigned m_refCount;
-  // Immediate values, accesses type-checked via accessors above.
-  unsigned m_opInfo, m_opInfo2;
+  // Immediate values, accesses type-checked via accessors above. The first one
+  // is
+  // big enough to store a pointer.
+  uintptr_t m_opInfo;
+  unsigned m_opInfo2;
 };
 }
 }  // namespace JSC::DFG
