@@ -54,7 +54,7 @@ class ResourceRequest : public ResourceRequestBase {
 
   ResourceRequest() : ResourceRequestBase(KURL(), UseProtocolCachePolicy) {}
 
-  QNetworkRequest toNetworkRequest(QObject* originatingObject) const;
+  QNetworkRequest toNetworkRequest(QObject* originatingObject = 0) const;
 
  private:
   friend class ResourceRequestBase;
