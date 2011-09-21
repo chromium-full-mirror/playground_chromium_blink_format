@@ -53,6 +53,7 @@ class LinkLoader : public CachedResourceClient {
 
   bool loadLink(const LinkRelAttribute&,
                 const String& type,
+                const String& sizes,
                 const KURL&,
                 Document*);
 

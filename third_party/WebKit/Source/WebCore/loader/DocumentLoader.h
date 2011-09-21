@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2006, 2007, 2008, 2009 Apple Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -32,7 +33,6 @@
 #include "DocumentLoadTiming.h"
 #include "DocumentWriter.h"
 #include "IconDatabaseBase.h"
-#include "IconURL.h"
 #include "NavigationAction.h"
 #include "ResourceError.h"
 #include "ResourceRequest.h"
@@ -132,7 +132,6 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   bool isLoadingInAPISense() const;
   void setPrimaryLoadComplete(bool);
   void setTitle(const StringWithDirection&);
-  void setIconURL(const IconURL&);
   const String& overrideEncoding() const { return m_overrideEncoding; }
 
 #if PLATFORM(MAC)
@@ -189,7 +188,6 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
 
   void stopRecordingResponses();
   const StringWithDirection& title() const { return m_pageTitle; }
-  IconURL iconURL(IconType) const;
 
   KURL urlForHistory() const;
   bool urlForHistoryReflectsFailure() const;
@@ -346,7 +344,6 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   bool m_wasOnloadHandled;
 
   StringWithDirection m_pageTitle;
-  IconURL m_iconURLs[ICON_COUNT];
 
   String m_overrideEncoding;
 
