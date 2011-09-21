@@ -50,6 +50,7 @@ class Frontend;
 class InjectedScriptManager;
 class InspectorArray;
 class InspectorObject;
+class InspectorState;
 class InstrumentingAgents;
 class KURL;
 class Page;
@@ -75,6 +76,7 @@ class InspectorPageAgent {
 
   static PassOwnPtr<InspectorPageAgent> create(InstrumentingAgents*,
                                                Page*,
+                                               InspectorState*,
                                                InjectedScriptManager*);
 
   static bool cachedResourceContent(CachedResource*,
@@ -99,6 +101,8 @@ class InspectorPageAgent {
   static String cachedResourceTypeString(const CachedResource&);
 
   // Page API for InspectorFrontend
+  void enable(ErrorString*);
+  void disable(ErrorString*);
   void addScriptToEvaluateOnLoad(ErrorString*, const String& source);
   void removeAllScriptsToEvaluateOnLoad(ErrorString*);
   void reload(ErrorString*, const bool* const optionalIgnoreCache);
@@ -132,6 +136,7 @@ class InspectorPageAgent {
   // Inspector Controller API
   void setFrontend(InspectorFrontend*);
   void clearFrontend();
+  void restore();
 
   // Cross-agents API
   Frame* mainFrame();
@@ -141,7 +146,10 @@ class InspectorPageAgent {
   String loaderId(DocumentLoader*);
 
  private:
-  InspectorPageAgent(InstrumentingAgents*, Page*, InjectedScriptManager*);
+  InspectorPageAgent(InstrumentingAgents*,
+                     Page*,
+                     InspectorState*,
+                     InjectedScriptManager*);
 
   PassRefPtr<InspectorObject> buildObjectForFrame(Frame*);
   PassRefPtr<InspectorObject> buildObjectForFrameTree(Frame*);
@@ -149,6 +157,7 @@ class InspectorPageAgent {
   InstrumentingAgents* m_instrumentingAgents;
   Page* m_page;
   InjectedScriptManager* m_injectedScriptManager;
+  InspectorState* m_state;
   InspectorFrontend::Page* m_frontend;
   Vector<String> m_scriptsToEvaluateOnLoad;
   HashMap<Frame*, String> m_frameToIdentifier;

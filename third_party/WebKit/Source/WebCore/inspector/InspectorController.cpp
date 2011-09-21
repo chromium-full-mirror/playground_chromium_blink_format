@@ -106,6 +106,7 @@ InspectorController::InspectorController(Page* page,
                                       m_instrumentingAgents.get()))),
       m_pageAgent(InspectorPageAgent::create(m_instrumentingAgents.get(),
                                              page,
+                                             m_state.get(),
                                              m_injectedScriptManager.get())),
       m_domAgent(InspectorDOMAgent::create(m_instrumentingAgents.get(),
                                            m_pageAgent.get(),
@@ -387,6 +388,7 @@ void InspectorController::restoreInspectorStateFromCookie(
   connectFrontend();
   m_state->loadFromCookie(inspectorStateCookie);
 
+  m_pageAgent->restore();
   m_domAgent->restore();
   m_resourceAgent->restore();
   m_timelineAgent->restore();
