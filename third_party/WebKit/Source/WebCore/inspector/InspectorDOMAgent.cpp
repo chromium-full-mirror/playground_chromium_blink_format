@@ -623,10 +623,10 @@ void InspectorDOMAgent::setAttributeValue(ErrorString* errorString,
     *errorString = "Internal error: could not set attribute value.";
 }
 
-void InspectorDOMAgent::setAttributesText(ErrorString* errorString,
-                                          int elementId,
-                                          const String& text,
-                                          const String* const name) {
+void InspectorDOMAgent::setAttributesAsText(ErrorString* errorString,
+                                            int elementId,
+                                            const String& text,
+                                            const String* const name) {
   Element* element = assertElement(errorString, elementId);
   if (!element)
     return;
