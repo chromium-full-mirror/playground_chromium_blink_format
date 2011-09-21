@@ -44,8 +44,8 @@ class Counter : public RefCounted<Counter> {
     return m_separator ? m_separator->getStringValue() : String();
   }
 
-  int listStyleNumber() const {
-    return m_listStyle ? m_listStyle->getIntValue() : 0;
+  int listStyleIdent() const {
+    return m_listStyle ? m_listStyle->getIdent() : 0;
   }
 
   void setIdentifier(PassRefPtr<CSSPrimitiveValue> identifier) {
@@ -67,7 +67,7 @@ class Counter : public RefCounted<Counter> {
         m_separator(separator) {}
 
   RefPtr<CSSPrimitiveValue> m_identifier;  // string
-  RefPtr<CSSPrimitiveValue> m_listStyle;   // int
+  RefPtr<CSSPrimitiveValue> m_listStyle;   // ident
   RefPtr<CSSPrimitiveValue> m_separator;   // string
 };
 
