@@ -81,7 +81,7 @@ void HistoryController::saveScrollPositionAndViewStateToItem(
   else
     item->setScrollPoint(m_frame->view()->scrollPosition());
 
-  item->setPageScaleFactor(m_frame->frameScaleFactor());
+  item->setPageScaleFactor(m_frame->pageScaleFactor());
 
   // FIXME: It would be great to work out a way to put this code in WebCore
   // instead of calling through to the client.

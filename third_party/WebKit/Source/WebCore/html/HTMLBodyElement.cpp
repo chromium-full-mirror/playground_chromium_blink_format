@@ -286,7 +286,7 @@ void HTMLBodyElement::setVLink(const String& value) {
 
 static int adjustForZoom(int value, Document* document) {
   Frame* frame = document->frame();
-  float zoomFactor = frame->pageZoomFactor() * frame->frameScaleFactor();
+  float zoomFactor = frame->pageZoomFactor() * frame->pageScaleFactor();
   if (zoomFactor == 1)
     return value;
   // Needed because of truncation (rather than rounding) when scaling up.
@@ -314,7 +314,7 @@ void HTMLBodyElement::setScrollLeft(int scrollLeft) {
     return;
   view->setScrollPosition(
       IntPoint(static_cast<int>(scrollLeft * frame->pageZoomFactor() *
-                                frame->frameScaleFactor()),
+                                frame->pageScaleFactor()),
                view->scrollY()));
 }
 
@@ -337,7 +337,7 @@ void HTMLBodyElement::setScrollTop(int scrollTop) {
     return;
   view->setScrollPosition(IntPoint(
       view->scrollX(), static_cast<int>(scrollTop * frame->pageZoomFactor() *
-                                        frame->frameScaleFactor())));
+                                        frame->pageScaleFactor())));
 }
 
 int HTMLBodyElement::scrollHeight() {
