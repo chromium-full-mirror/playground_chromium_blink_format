@@ -43,6 +43,7 @@ class ShadowRoot : public TreeScope {
 
   ShadowContentElement* includerFor(Node*) const;
   void hostChildrenChanged();
+  bool isInclusionSelectorActive() const;
 
   virtual void attach();
 
