@@ -97,8 +97,8 @@ WK_EXPORT void WKPageDrawPagesToPDF(WKPageRef page,
 // FIXME https://bugs.webkit.org/show_bug.cgi?id=66979: Remove this sync call.
 WK_EXPORT WKImageRef WKPageCreateSnapshotOfVisibleContent(WKPageRef page);
 
-WK_EXPORT void WKPageSetShouldSendKeyboardEventSynchronously(WKPageRef page,
-                                                             bool sync);
+WK_EXPORT void WKPageSetShouldSendEventsSynchronously(WKPageRef page,
+                                                      bool sync);
 
 #ifdef __cplusplus
 }

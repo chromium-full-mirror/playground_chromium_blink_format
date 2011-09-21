@@ -587,6 +587,6 @@ WKImageRef WKPageCreateSnapshotOfVisibleContent(WKPageRef) {
   return 0;
 }
 
-void WKPageSetShouldSendKeyboardEventSynchronously(WKPageRef page, bool sync) {
-  toImpl(page)->setShouldSendKeyboardEventSynchronously(sync);
+void WKPageSetShouldSendEventsSynchronously(WKPageRef page, bool sync) {
+  toImpl(page)->setShouldSendEventsSynchronously(sync);
 }

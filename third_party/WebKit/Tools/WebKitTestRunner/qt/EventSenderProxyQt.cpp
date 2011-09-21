@@ -29,6 +29,7 @@
 #include "PlatformWebView.h"
 #include "TestController.h"
 #include <QKeyEvent>
+#include <WebCore/NotImplemented.h>
 #include <WebKit2/WKPagePrivate.h>
 #include <WebKit2/WKStringQt.h>
 
@@ -58,11 +59,7 @@ Qt::KeyboardModifiers getModifiers(WKEventModifiers modifiersRef) {
 
 void EventSenderProxy::keyDown(WKStringRef keyRef,
                                WKEventModifiers modifiersRef,
-                               unsigned location,
-                               double timestamp) {
-  WKPageSetShouldSendKeyboardEventSynchronously(
-      m_testController->mainWebView()->page(), true);
-
+                               unsigned location) {
   const QString key = WKStringCopyQString(keyRef);
   QString keyText = key;
 
@@ -193,9 +190,18 @@ void EventSenderProxy::keyDown(WKStringRef keyRef,
   m_testController->mainWebView()->sendEvent(&event);
   QKeyEvent event2(QEvent::KeyRelease, code, modifiers, keyText);
   m_testController->mainWebView()->sendEvent(&event2);
+}
 
-  WKPageSetShouldSendKeyboardEventSynchronously(
-      m_testController->mainWebView()->page(), false);
+void EventSenderProxy::mouseDown(unsigned, WKEventModifiers) {
+  notImplemented();
+}
+
+void EventSenderProxy::mouseUp(unsigned, WKEventModifiers) {
+  notImplemented();
+}
+
+void EventSenderProxy::mouseMoveTo(double, double) {
+  notImplemented();
 }
 
 }  // namespace WTR
