@@ -148,11 +148,11 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   void enable(ErrorString*);
   void disable(ErrorString*);
   void setUserAgentOverride(ErrorString*, const String& userAgent);
-  void setExtraHeaders(ErrorString*, PassRefPtr<InspectorObject>);
-  void getResourceContent(ErrorString*,
-                          const String& requestId,
-                          String* content,
-                          bool* base64Encoded);
+  void setExtraHTTPHeaders(ErrorString*, PassRefPtr<InspectorObject>);
+  void getResponseBody(ErrorString*,
+                       const String& requestId,
+                       String* content,
+                       bool* base64Encoded);
   void clearCache(ErrorString*, const String* const optionalPreservedLoaderId);
 
   void clearBrowserCache(ErrorString*);

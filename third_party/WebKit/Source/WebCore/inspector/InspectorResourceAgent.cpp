@@ -247,7 +247,7 @@ void InspectorResourceAgent::willSendRequest(
 }
 
 void InspectorResourceAgent::markResourceAsCached(unsigned long identifier) {
-  m_frontend->resourceMarkedAsCached(IdentifiersFactory::requestId(identifier));
+  m_frontend->requestServedFromCache(IdentifiersFactory::requestId(identifier));
 }
 
 void InspectorResourceAgent::didReceiveResponse(
@@ -366,7 +366,7 @@ void InspectorResourceAgent::didLoadResourceFromMemoryCache(
   RefPtr<InspectorObject> initiatorObject =
       buildInitiatorObject(loader->frame() ? loader->frame()->document() : 0);
 
-  m_frontend->resourceLoadedFromMemoryCache(
+  m_frontend->requestServedFromMemoryCache(
       requestId, frameId, loaderId, loader->url().string(), currentTime(),
       initiatorObject, buildObjectForCachedResource(*resource));
 }
@@ -538,16 +538,16 @@ void InspectorResourceAgent::setUserAgentOverride(ErrorString*,
   m_userAgentOverride = userAgent;
 }
 
-void InspectorResourceAgent::setExtraHeaders(
+void InspectorResourceAgent::setExtraHTTPHeaders(
     ErrorString*,
     PassRefPtr<InspectorObject> headers) {
   m_state->setObject(ResourceAgentState::extraRequestHeaders, headers);
 }
 
-void InspectorResourceAgent::getResourceContent(ErrorString* errorString,
-                                                const String& requestId,
-                                                String* content,
-                                                bool* base64Encoded) {
+void InspectorResourceAgent::getResponseBody(ErrorString* errorString,
+                                             const String& requestId,
+                                             String* content,
+                                             bool* base64Encoded) {
   NetworkResourcesData::ResourceData const* resourceData =
       m_resourcesData->data(requestId);
   if (!resourceData) {
