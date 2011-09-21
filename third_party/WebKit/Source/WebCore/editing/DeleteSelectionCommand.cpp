@@ -345,7 +345,7 @@ void DeleteSelectionCommand::saveTypingStyleState() {
 
   // Figure out the typing style in effect before the delete is done.
   m_typingStyle = EditingStyle::create(m_selectionToDelete.start());
-  m_typingStyle->removeStyleAddedByNode(
+  m_typingStyle->removeStyleFromRules(
       enclosingAnchorElement(m_selectionToDelete.start()));
 
   // If we're deleting into a Mail blockquote, save the style at end() instead
