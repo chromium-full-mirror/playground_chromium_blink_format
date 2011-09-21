@@ -357,6 +357,8 @@ class EvalExecutable : public ScriptExecutable {
 
   JSObject* compileOptimized(ExecState*, ScopeChainNode*);
 
+  void jettisonOptimizedCode(JSGlobalData&);
+
   EvalCodeBlock& generatedBytecode() {
     ASSERT(m_evalCodeBlock);
     return *m_evalCodeBlock;
@@ -423,6 +425,8 @@ class ProgramExecutable : public ScriptExecutable {
   }
 
   JSObject* compileOptimized(ExecState*, ScopeChainNode*);
+
+  void jettisonOptimizedCode(JSGlobalData&);
 
   ProgramCodeBlock& generatedBytecode() {
     ASSERT(m_programCodeBlock);
@@ -527,6 +531,8 @@ class FunctionExecutable : public ScriptExecutable {
                                     ScopeChainNode*,
                                     ExecState* calleeArgsExec = 0);
 
+  void jettisonOptimizedCodeForCall(JSGlobalData&);
+
   bool isGeneratedForCall() const { return m_codeBlockForCall; }
 
   FunctionCodeBlock& generatedBytecodeForCall() {
@@ -549,6 +555,8 @@ class FunctionExecutable : public ScriptExecutable {
   JSObject* compileOptimizedForConstruct(ExecState*,
                                          ScopeChainNode*,
                                          ExecState* calleeArgsExec = 0);
+
+  void jettisonOptimizedCodeForConstruct(JSGlobalData&);
 
   bool isGeneratedForConstruct() const { return m_codeBlockForConstruct; }
 
@@ -587,6 +595,16 @@ class FunctionExecutable : public ScriptExecutable {
       return compileOptimizedForCall(exec, scopeChainNode, exec);
     ASSERT(kind == CodeForConstruct);
     return compileOptimizedForConstruct(exec, scopeChainNode, exec);
+  }
+
+  void jettisonOptimizedCodeFor(JSGlobalData& globalData,
+                                CodeSpecializationKind kind) {
+    if (kind == CodeForCall)
+      jettisonOptimizedCodeForCall(globalData);
+    else {
+      ASSERT(kind == CodeForConstruct);
+      jettisonOptimizedCodeForConstruct(globalData);
+    }
   }
 
   bool isGeneratedFor(CodeSpecializationKind kind) {

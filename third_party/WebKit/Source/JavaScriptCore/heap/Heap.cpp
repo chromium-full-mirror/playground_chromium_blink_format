@@ -378,6 +378,10 @@ void Heap::markProtectedObjects(HeapRootVisitor& heapRootVisitor) {
     heapRootVisitor.visit(&it->first);
 }
 
+void Heap::addJettisonedCodeBlock(PassOwnPtr<CodeBlock> codeBlock) {
+  m_jettisonedCodeBlocks.addCodeBlock(codeBlock);
+}
+
 void Heap::pushTempSortVector(Vector<ValueStringPair>* tempVector) {
   m_tempSortingVectors.append(tempVector);
 }
@@ -443,7 +447,10 @@ void Heap::markRoots() {
   m_machineThreads.gatherConservativeRoots(machineThreadRoots, &dummy);
 
   ConservativeRoots registerFileRoots(&m_objectSpace.blocks());
-  registerFile().gatherConservativeRoots(registerFileRoots);
+  m_jettisonedCodeBlocks.clearMarks();
+  registerFile().gatherConservativeRoots(registerFileRoots,
+                                         m_jettisonedCodeBlocks);
+  m_jettisonedCodeBlocks.deleteUnmarkedCodeBlocks();
 
   clearMarks();
 
@@ -472,6 +479,9 @@ void Heap::markRoots() {
   visitor.drain();
 
   m_handleStack.visit(heapRootVisitor);
+  visitor.drain();
+
+  m_jettisonedCodeBlocks.traceCodeBlocks(visitor);
   visitor.drain();
 
   // Weak handles must be marked last, because their owners use the set of

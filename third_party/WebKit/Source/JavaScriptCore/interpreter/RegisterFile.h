@@ -38,6 +38,7 @@
 namespace JSC {
 
 class ConservativeRoots;
+class JettisonedCodeBlocks;
 
 class RegisterFile {
   WTF_MAKE_NONCOPYABLE(RegisterFile);
@@ -67,6 +68,7 @@ class RegisterFile {
   ~RegisterFile();
 
   void gatherConservativeRoots(ConservativeRoots&);
+  void gatherConservativeRoots(ConservativeRoots&, JettisonedCodeBlocks&);
 
   Register* begin() const {
     return static_cast<Register*>(m_reservation.base());
