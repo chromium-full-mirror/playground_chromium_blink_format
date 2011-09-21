@@ -3409,7 +3409,9 @@ bool AccessibilityRenderObject::canSetTextRangeAttributes() const {
 }
 
 void AccessibilityRenderObject::contentChanged() {
-  // If this element supports ARIA live regions, then notify the AT of changes.
+  // If this element supports ARIA live regions, or is part of a region with an
+  // ARIA editable role,
+  // then notify the AT of changes.
   AXObjectCache* cache = axObjectCache();
   for (RenderObject* renderParent = m_renderer; renderParent;
        renderParent = renderParent->parent()) {
@@ -3417,14 +3419,14 @@ void AccessibilityRenderObject::contentChanged() {
     if (!parent)
       continue;
 
-    // If we find a parent that has ARIA live region on, send the notification
-    // and stop processing.
-    // The spec does not talk about nested live regions.
-    if (parent->supportsARIALiveRegion()) {
-      axObjectCache()->postNotification(
-          renderParent, AXObjectCache::AXLiveRegionChanged, true);
-      break;
-    }
+    if (parent->supportsARIALiveRegion())
+      cache->postNotification(renderParent, AXObjectCache::AXLiveRegionChanged,
+                              true);
+
+    if (parent->isARIATextControl() && !parent->isNativeTextControl() &&
+        !parent->node()->isContentEditable())
+      cache->postNotification(renderParent, AXObjectCache::AXValueChanged,
+                              true);
   }
 }
 
@@ -3470,6 +3472,12 @@ void AccessibilityRenderObject::childrenChanged() {
       if (axParent->supportsARIALiveRegion())
         axObjectCache()->postNotification(
             axParent->renderer(), AXObjectCache::AXLiveRegionChanged, true);
+
+      // If this element is an ARIA text control, notify the AT of changes.
+      if (axParent->isARIATextControl() && !axParent->isNativeTextControl() &&
+          !axParent->node()->isContentEditable())
+        axObjectCache()->postNotification(axParent->renderer(),
+                                          AXObjectCache::AXValueChanged, true);
     }
   }
 }
