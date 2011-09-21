@@ -70,9 +70,8 @@ class MarkedBlock : public DoublyLinkedListNode<MarkedBlock> {
   // object the heap will commonly allocate is four words.
   static const size_t atomSize = 4 * sizeof(void*);
   static const size_t blockSize = 16 * KB;
-
-  static const size_t atomsPerBlock = blockSize / atomSize;  // ~1.5% overhead
-  static const size_t ownerSetsPerBlock = 8;                 // ~2% overhead.
+  static const size_t atomsPerBlock =
+      blockSize / atomSize;  // ~0.4% overhead for mark bits.
 
   struct FreeCell {
     FreeCell* next;
@@ -116,8 +115,7 @@ class MarkedBlock : public DoublyLinkedListNode<MarkedBlock> {
   // These should be called immediately after a block is created.
   // Blessing for fast path creates a linked list, while blessing for
   // slow path creates dummy cells.
-  FreeCell* blessNewBlockForFastPath();
-  void blessNewBlockForSlowPath();
+  FreeCell* blessNewBlock();
 
   void reset();
 
@@ -161,7 +159,6 @@ class MarkedBlock : public DoublyLinkedListNode<MarkedBlock> {
   Atom* atoms();
 
   size_t atomNumber(const void*);
-  size_t ownerSetNumber(const JSCell*);
 
   template <DestructorState destructorState>
   void callDestructor(JSCell*, void* jsFinalObjectVPtr);
@@ -185,7 +182,7 @@ class MarkedBlock : public DoublyLinkedListNode<MarkedBlock> {
 
   size_t m_endAtom;  // This is a fuzzy end. Always test for < m_endAtom.
   size_t m_atomsPerCell;
-  WTF::Bitmap<blockSize / atomSize> m_marks;
+  WTF::Bitmap<atomsPerBlock> m_marks;
   bool m_inNewSpace;
   int8_t m_destructorState;  // use getters/setters for this, particularly since
                              // we may want to compact this (effectively
@@ -295,11 +292,6 @@ inline void MarkedBlock::forEachCell(Functor& functor) {
       continue;
     functor(reinterpret_cast<JSCell*>(&atoms()[i]));
   }
-}
-
-inline size_t MarkedBlock::ownerSetNumber(const JSCell* cell) {
-  return (reinterpret_cast<Bits>(cell) - reinterpret_cast<Bits>(this)) *
-         ownerSetsPerBlock / blockSize;
 }
 
 }  // namespace JSC
