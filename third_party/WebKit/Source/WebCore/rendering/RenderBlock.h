@@ -1166,7 +1166,9 @@ class RenderBlock : public RenderBox {
                                  int oldTopPosMargin,
                                  int oldTopNegMargin,
                                  int yPos);
-  LayoutUnit estimateLogicalTopPosition(RenderBox* child, const MarginInfo&);
+  LayoutUnit estimateLogicalTopPosition(RenderBox* child,
+                                        const MarginInfo&,
+                                        LayoutUnit& estimateWithoutPagination);
   void determineLogicalLeftPositionForChild(RenderBox* child);
   void handleAfterSideOfBlock(LayoutUnit top, LayoutUnit bottom, MarginInfo&);
   void setCollapsedBottomMargin(const MarginInfo&);
@@ -1231,6 +1233,10 @@ class RenderBlock : public RenderBox {
       LayoutUnit& deltaOffset);  // Computes a deltaOffset value that put a line
                                  // at the top of the next page if it doesn't
                                  // fit on the current page.
+  LayoutUnit adjustBlockChildForPagination(LayoutUnit logicalTopAfterClear,
+                                           LayoutUnit estimateWithoutPagination,
+                                           RenderBox* child,
+                                           bool atBeforeSideOfBlock);
 
   struct FloatingObjectHashFunctions {
     static unsigned hash(FloatingObject* key) {
