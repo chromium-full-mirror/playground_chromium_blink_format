@@ -225,6 +225,8 @@ class InspectorDOMAgent {
   static Node* innerParentNode(Node*);
   static bool isWhitespace(Node*);
 
+  Node* assertNode(ErrorString*, int nodeId);
+
  private:
   InspectorDOMAgent(InstrumentingAgents*,
                     InspectorPageAgent*,
@@ -240,7 +242,6 @@ class InspectorDOMAgent {
   typedef HashMap<RefPtr<Node>, int> NodeToIdMap;
   int bind(Node*, NodeToIdMap*);
   void unbind(Node*, NodeToIdMap*);
-  Node* assertNode(ErrorString*, int nodeId);
   Element* assertElement(ErrorString*, int nodeId);
   HTMLElement* assertHTMLElement(ErrorString*, int nodeId);
 
