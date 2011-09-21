@@ -55,6 +55,7 @@ typedef unsigned long long DOMTimeStamp;
 class FrameView : public ScrollView {
  public:
   friend class RenderView;
+  friend class Internals;
 
   static PassRefPtr<FrameView> create(Frame*);
   static PassRefPtr<FrameView> create(Frame*, const IntSize& initialSize);
@@ -364,6 +365,8 @@ class FrameView : public ScrollView {
                                ScrollbarMode& vMode);
 
   void updateOverflowStatus(bool horizontalOverflow, bool verticalOverflow);
+
+  void paintControlTints();
 
   void forceLayoutParentViewIfNeeded();
   void performPostLayoutTasks();

@@ -100,6 +100,8 @@ class Internals : public RefCounted<Internals> {
 
   static const char* internalsId;
 
+  void paintControlTints(Document*, ExceptionCode&);
+
  private:
   Internals();
 
