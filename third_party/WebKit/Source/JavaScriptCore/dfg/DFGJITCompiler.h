@@ -265,7 +265,7 @@ class JITCompiler : public MacroAssembler {
     return graph().isBooleanConstant(codeBlock(), nodeIndex);
   }
   bool isFunctionConstant(NodeIndex nodeIndex) {
-    return graph().isFunctionConstant(codeBlock(), *globalData(), nodeIndex);
+    return graph().isFunctionConstant(codeBlock(), nodeIndex);
   }
   // Helper methods get constant values from nodes.
   JSValue valueOfJSConstant(NodeIndex nodeIndex) {
@@ -281,8 +281,7 @@ class JITCompiler : public MacroAssembler {
     return graph().valueOfBooleanConstant(codeBlock(), nodeIndex);
   }
   JSFunction* valueOfFunctionConstant(NodeIndex nodeIndex) {
-    return graph().valueOfFunctionConstant(codeBlock(), *globalData(),
-                                           nodeIndex);
+    return graph().valueOfFunctionConstant(codeBlock(), nodeIndex);
   }
 
 // These methods JIT generate dynamic, debug-only checks - akin to ASSERTs.

@@ -4577,7 +4577,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
              callFrame->r(codeBlock->activationRegister()).jsValue());
       JSValue funcVal = callFrame->r(func).jsValue();
 
-      if (isHostFunction(callFrame->globalData(), funcVal, globalFuncEval)) {
+      if (isHostFunction(funcVal, globalFuncEval)) {
         Register* newCallFrame = callFrame->registers() + registerOffset;
         Register* argv =
             newCallFrame - RegisterFile::CallFrameHeaderSize - argCount;

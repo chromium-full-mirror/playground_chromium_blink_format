@@ -139,7 +139,7 @@ void JSObject::put(ExecState* exec,
     prototype = obj->prototype();
     if (prototype.isNull()) {
       if (!putDirectInternal(globalData, propertyName, value, 0, true, slot,
-                             getJSFunction(globalData, value)) &&
+                             getJSFunction(value)) &&
           slot.isStrictMode())
         throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
       return;
@@ -189,7 +189,7 @@ void JSObject::put(ExecState* exec,
   }
 
   if (!putDirectInternal(globalData, propertyName, value, 0, true, slot,
-                         getJSFunction(globalData, value)) &&
+                         getJSFunction(value)) &&
       slot.isStrictMode())
     throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
   return;
@@ -207,7 +207,7 @@ void JSObject::putWithAttributes(JSGlobalData* globalData,
                                  bool checkReadOnly,
                                  PutPropertySlot& slot) {
   putDirectInternal(*globalData, propertyName, value, attributes, checkReadOnly,
-                    slot, getJSFunction(*globalData, value));
+                    slot, getJSFunction(value));
 }
 
 void JSObject::putWithAttributes(JSGlobalData* globalData,
@@ -216,7 +216,7 @@ void JSObject::putWithAttributes(JSGlobalData* globalData,
                                  unsigned attributes) {
   PutPropertySlot slot;
   putDirectInternal(*globalData, propertyName, value, attributes, true, slot,
-                    getJSFunction(*globalData, value));
+                    getJSFunction(value));
 }
 
 void JSObject::putWithAttributes(JSGlobalData* globalData,
@@ -235,7 +235,7 @@ void JSObject::putWithAttributes(ExecState* exec,
                                  PutPropertySlot& slot) {
   JSGlobalData& globalData = exec->globalData();
   putDirectInternal(globalData, propertyName, value, attributes, checkReadOnly,
-                    slot, getJSFunction(globalData, value));
+                    slot, getJSFunction(value));
 }
 
 void JSObject::putWithAttributes(ExecState* exec,
@@ -245,7 +245,7 @@ void JSObject::putWithAttributes(ExecState* exec,
   PutPropertySlot slot;
   JSGlobalData& globalData = exec->globalData();
   putDirectInternal(globalData, propertyName, value, attributes, true, slot,
-                    getJSFunction(globalData, value));
+                    getJSFunction(value));
 }
 
 void JSObject::putWithAttributes(ExecState* exec,

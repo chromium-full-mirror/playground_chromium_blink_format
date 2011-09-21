@@ -687,11 +687,8 @@ inline NativeFunction JSFunction::nativeFunction() {
   return static_cast<NativeExecutable*>(m_executable.get())->function();
 }
 
-inline bool isHostFunction(JSGlobalData& globalData,
-                           JSValue value,
-                           NativeFunction nativeFunction) {
-  JSFunction* function =
-      static_cast<JSFunction*>(getJSFunction(globalData, value));
+inline bool isHostFunction(JSValue value, NativeFunction nativeFunction) {
+  JSFunction* function = static_cast<JSFunction*>(getJSFunction(value));
   if (!function || !function->isHostFunction())
     return false;
   return function->nativeFunction() == nativeFunction;

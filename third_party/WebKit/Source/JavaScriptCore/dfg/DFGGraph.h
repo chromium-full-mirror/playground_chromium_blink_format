@@ -251,12 +251,10 @@ class Graph : public Vector<Node, 64> {
   bool isBooleanConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
     return at(nodeIndex).isBooleanConstant(codeBlock);
   }
-  bool isFunctionConstant(CodeBlock* codeBlock,
-                          JSGlobalData& globalData,
-                          NodeIndex nodeIndex) {
+  bool isFunctionConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
     if (!isJSConstant(nodeIndex))
       return false;
-    if (!getJSFunction(globalData, valueOfJSConstant(codeBlock, nodeIndex)))
+    if (!getJSFunction(valueOfJSConstant(codeBlock, nodeIndex)))
       return false;
     return true;
   }
@@ -277,10 +275,8 @@ class Graph : public Vector<Node, 64> {
     return valueOfJSConstantNode(codeBlock, nodeIndex).getBoolean();
   }
   JSFunction* valueOfFunctionConstant(CodeBlock* codeBlock,
-                                      JSGlobalData& globalData,
                                       NodeIndex nodeIndex) {
-    JSCell* function =
-        getJSFunction(globalData, valueOfJSConstant(codeBlock, nodeIndex));
+    JSCell* function = getJSFunction(valueOfJSConstant(codeBlock, nodeIndex));
     ASSERT(function);
     return asFunction(function);
   }

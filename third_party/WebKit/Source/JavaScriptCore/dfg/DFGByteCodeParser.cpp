@@ -1427,8 +1427,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_call: {
         NodeIndex callTarget = get(currentInstruction[1].u.operand);
-        if (m_graph.isFunctionConstant(m_codeBlock, *m_globalData,
-                                       callTarget)) {
+        if (m_graph.isFunctionConstant(m_codeBlock, callTarget)) {
           int argCount = currentInstruction[2].u.operand;
           int registerOffset = currentInstruction[3].u.operand;
           int firstArg =
@@ -1447,9 +1446,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
           }
 
           DFG::Intrinsic intrinsic =
-              m_graph
-                  .valueOfFunctionConstant(m_codeBlock, *m_globalData,
-                                           callTarget)
+              m_graph.valueOfFunctionConstant(m_codeBlock, callTarget)
                   ->executable()
                   ->intrinsic();
 

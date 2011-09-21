@@ -131,7 +131,7 @@ class JSFunction : public JSNonFinalObject {
                                     JSValue prototype) {
     ASSERT(globalObject);
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags), &s_info);
+                             TypeInfo(JSFunctionType, StructureFlags), &s_info);
   }
 
   NativeFunction nativeFunction();

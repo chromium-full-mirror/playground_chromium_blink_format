@@ -41,6 +41,7 @@ enum JSType {
   // JSObject.
   ObjectType = 10,
   FinalObjectType = 11,
+  JSFunctionType = 12,
 };
 
 }  // namespace JSC
