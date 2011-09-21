@@ -96,4 +96,8 @@ void PlatformWebView::setWindowFrame(WKRect wkRect) {
                         wkRect.size.height);
 }
 
+bool PlatformWebView::sendEvent(QEvent* event) {
+  return QCoreApplication::sendEvent(m_view->wkView(), event);
+}
+
 }  // namespace WTR
