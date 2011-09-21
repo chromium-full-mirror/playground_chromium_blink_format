@@ -672,7 +672,7 @@ void FrameLoaderClientEfl::willChangeTitle(DocumentLoader*) {
   // no need for, dispatchDidReceiveTitle is the right callback
 }
 
-void FrameLoaderClientEfl::didChangeTitle(DocumentLoader* l) {
+void FrameLoaderClientEfl::didChangeTitle(DocumentLoader*) {
   // no need for, dispatchDidReceiveTitle is the right callback
 }
 
