@@ -43,7 +43,12 @@ using namespace WTF;
 
 namespace WebCore {
 
-EventListenerMap::EventListenerMap() {}
+EventListenerMap::EventListenerMap()
+#ifndef NDEBUG
+    : m_activeIteratorCount(0)
+#endif
+{
+}
 
 EventListenerMap::~EventListenerMap() {
   clear();
@@ -62,6 +67,8 @@ bool EventListenerMap::contains(const AtomicString& eventType) const {
 }
 
 void EventListenerMap::clear() {
+  ASSERT(!m_activeIteratorCount);
+
   if (m_hashMap) {
     deleteAllValues(*m_hashMap);
     m_hashMap.clear();
@@ -100,6 +107,8 @@ static bool addListenerToVector(EventListenerVector* vector,
 bool EventListenerMap::add(const AtomicString& eventType,
                            PassRefPtr<EventListener> listener,
                            bool useCapture) {
+  ASSERT(!m_activeIteratorCount);
+
   if (m_singleEventListenerVector && m_singleEventListenerType != eventType) {
     // We already have a single (first) listener vector, and this event is not
     // of that type, so create the hash map and move the first listener vector
@@ -146,6 +155,8 @@ bool EventListenerMap::remove(const AtomicString& eventType,
                               EventListener* listener,
                               bool useCapture,
                               size_t& indexOfRemovedListener) {
+  ASSERT(!m_activeIteratorCount);
+
   if (!m_hashMap) {
     if (m_singleEventListenerType != eventType)
       return false;
@@ -173,6 +184,8 @@ bool EventListenerMap::remove(const AtomicString& eventType,
 }
 
 EventListenerVector* EventListenerMap::find(const AtomicString& eventType) {
+  ASSERT(!m_activeIteratorCount);
+
   if (m_hashMap) {
     EventListenerHashMap::iterator it = m_hashMap->find(eventType);
     if (it == m_hashMap->end())
@@ -205,6 +218,8 @@ static void removeFirstListenerCreatedFromMarkup(
 
 void EventListenerMap::removeFirstEventListenerCreatedFromMarkup(
     const AtomicString& eventType) {
+  ASSERT(!m_activeIteratorCount);
+
   if (m_hashMap) {
     EventListenerHashMap::iterator result = m_hashMap->find(eventType);
     ASSERT(result != m_hashMap->end());
@@ -248,6 +263,8 @@ static void copyListenersNotCreatedFromMarkupToTarget(
 
 void EventListenerMap::copyEventListenersNotCreatedFromMarkupToTarget(
     EventTarget* target) {
+  ASSERT(!m_activeIteratorCount);
+
   if (m_hashMap) {
     EventListenerHashMap::iterator end = m_hashMap->end();
     for (EventListenerHashMap::iterator it = m_hashMap->begin(); it != end;
@@ -277,11 +294,22 @@ EventListenerIterator::EventListenerIterator(EventTarget* target)
 
   m_map = &data->eventListenerMap;
 
+#ifndef NDEBUG
+  m_map->m_activeIteratorCount++;
+#endif
+
   if (m_map->m_hashMap) {
     m_mapIterator = m_map->m_hashMap->begin();
     m_mapEnd = m_map->m_hashMap->end();
   }
 }
+
+#ifndef NDEBUG
+EventListenerIterator::~EventListenerIterator() {
+  if (m_map)
+    m_map->m_activeIteratorCount--;
+}
+#endif
 
 EventListener* EventListenerIterator::nextListener() {
   if (!m_map)
