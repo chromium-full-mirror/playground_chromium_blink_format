@@ -200,6 +200,10 @@ class MacroAssembler : public MacroAssemblerBase {
 
   void orPtr(RegisterID src, RegisterID dest) { or32(src, dest); }
 
+  void orPtr(RegisterID op1, RegisterID op2, RegisterID dest) {
+    or32(op1, op2, dest);
+  }
+
   void orPtr(TrustedImmPtr imm, RegisterID dest) {
     or32(TrustedImm32(imm), dest);
   }
@@ -224,7 +228,7 @@ class MacroAssembler : public MacroAssemblerBase {
 
   void loadPtr(BaseIndex address, RegisterID dest) { load32(address, dest); }
 
-  void loadPtr(void* address, RegisterID dest) { load32(address, dest); }
+  void loadPtr(const void* address, RegisterID dest) { load32(address, dest); }
 
   DataLabel32 loadPtrWithAddressOffsetPatch(Address address, RegisterID dest) {
     return load32WithAddressOffsetPatch(address, dest);
