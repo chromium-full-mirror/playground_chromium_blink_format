@@ -535,17 +535,20 @@ class FunctionExecutable : public ScriptExecutable {
   }
 
   JSObject* compileForConstruct(ExecState* exec,
-                                ScopeChainNode* scopeChainNode) {
+                                ScopeChainNode* scopeChainNode,
+                                ExecState* calleeArgsExec = 0) {
     ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_codeBlockForConstruct)
-      error = compileForConstructInternal(exec, scopeChainNode,
+      error = compileForConstructInternal(exec, scopeChainNode, calleeArgsExec,
                                           JITCode::bottomTierJIT());
     ASSERT(!error == !!m_codeBlockForConstruct);
     return error;
   }
 
-  JSObject* compileOptimizedForConstruct(ExecState*, ScopeChainNode*);
+  JSObject* compileOptimizedForConstruct(ExecState*,
+                                         ScopeChainNode*,
+                                         ExecState* calleeArgsExec = 0);
 
   bool isGeneratedForConstruct() const { return m_codeBlockForConstruct; }
 
@@ -567,7 +570,7 @@ class FunctionExecutable : public ScriptExecutable {
     if (kind == CodeForCall)
       return compileForCall(exec, scopeChainNode, exec);
     ASSERT(kind == CodeForConstruct);
-    return compileForConstruct(exec, scopeChainNode);
+    return compileForConstruct(exec, scopeChainNode, exec);
   }
 
   JSObject* compileOptimizedFor(ExecState* exec,
@@ -583,7 +586,7 @@ class FunctionExecutable : public ScriptExecutable {
     if (kind == CodeForCall)
       return compileOptimizedForCall(exec, scopeChainNode, exec);
     ASSERT(kind == CodeForConstruct);
-    return compileOptimizedForConstruct(exec, scopeChainNode);
+    return compileOptimizedForConstruct(exec, scopeChainNode, exec);
   }
 
   bool isGeneratedFor(CodeSpecializationKind kind) {
@@ -656,6 +659,7 @@ class FunctionExecutable : public ScriptExecutable {
                                    JITCode::JITType);
   JSObject* compileForConstructInternal(ExecState*,
                                         ScopeChainNode*,
+                                        ExecState* calleeArgsExec,
                                         JITCode::JITType);
 
   static const unsigned StructureFlags =
