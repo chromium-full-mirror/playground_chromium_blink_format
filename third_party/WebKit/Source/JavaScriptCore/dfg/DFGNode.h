@@ -275,10 +275,12 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
               GetById, NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                         \
               macro(PutById, NodeMustGenerate | NodeClobbersWorld) macro(                                                           \
                   PutByIdDirect, NodeMustGenerate | NodeClobbersWorld)                                                              \
-                  macro(CheckStructure, NodeResultStorage | NodeMustGenerate)                                                       \
-                      macro(GetByOffset, NodeResultJS) macro(                                                                       \
-                          GetMethod, NodeResultJS | NodeMustGenerate)                                                               \
-                          macro(CheckMethod, NodeResultJS | NodeMustGenerate)                                                       \
+                  macro(CheckStructure,                                                                                             \
+                        NodeResultStorage |                                                                                         \
+                            NodeMustGenerate) macro(GetByOffset, NodeResultJS)                                                      \
+                      macro(GetMethod, NodeResultJS | NodeMustGenerate) macro(                                                      \
+                          CheckMethod, NodeResultJS | NodeMustGenerate)                                                             \
+                          macro(GetScopedVar, NodeResultJS | NodeMustGenerate)                                                      \
                               macro(GetGlobalVar,                                                                                   \
                                     NodeResultJS | NodeMustGenerate)                                                                \
                                   macro(PutGlobalVar,                                                                               \
@@ -554,11 +556,20 @@ struct Node {
     return true;
   }
 
-  bool hasVarNumber() { return op == GetGlobalVar || op == PutGlobalVar; }
+  bool hasVarNumber() {
+    return op == GetGlobalVar || op == PutGlobalVar || op == GetScopedVar;
+  }
 
   unsigned varNumber() {
     ASSERT(hasVarNumber());
     return m_opInfo;
+  }
+
+  bool hasScopeChainDepth() { return op == GetScopedVar; }
+
+  unsigned scopeChainDepth() {
+    ASSERT(hasScopeChainDepth());
+    return m_opInfo2;
   }
 
   bool hasResult() { return op & NodeResultMask; }
