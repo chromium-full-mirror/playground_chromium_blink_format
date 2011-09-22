@@ -1800,6 +1800,11 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
                           : outlineWidth,
         outlineWidth, antialias);
 
+  if (thisline.x() == thisline.maxX())
+    drawLineForBoxSide(graphicsContext, left - outlineWidth, top - outlineWidth,
+                       right + outlineWidth, top, BSTop, outlineColor,
+                       outlineStyle, outlineWidth, outlineWidth, antialias);
+
   // lower edge
   if (thisline.x() < nextline.x())
     drawLineForBoxSide(
@@ -1826,6 +1831,12 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
             ? -outlineWidth
             : outlineWidth,
         outlineWidth, antialias);
+
+  if (thisline.x() == thisline.maxX())
+    drawLineForBoxSide(graphicsContext, left - outlineWidth, bottom,
+                       right + outlineWidth, bottom + outlineWidth, BSBottom,
+                       outlineColor, outlineStyle, outlineWidth, outlineWidth,
+                       antialias);
 }
 
 #if ENABLE(DASHBOARD_SUPPORT)
