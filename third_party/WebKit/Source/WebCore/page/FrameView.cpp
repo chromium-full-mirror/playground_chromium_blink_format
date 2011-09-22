@@ -523,11 +523,11 @@ void FrameView::applyOverflowToViewport(RenderObject* o,
 
   // To combat the inability to scroll on a page with overflow:hidden on the
   // root when scaled, disregard hidden when
-  // there is a pageScaleFactor that is greater than one on the main frame.
+  // there is a frameScaleFactor that is greater than one on the main frame.
 
   bool overrideHidden = m_frame->page() &&
                         m_frame->page()->mainFrame() == m_frame &&
-                        m_frame->pageScaleFactor() > 1;
+                        m_frame->frameScaleFactor() > 1;
 
   switch (o->style()->overflowX()) {
     case OHIDDEN:
@@ -1376,7 +1376,7 @@ LayoutUnit FrameView::scrollXForFixedPosition() const {
   if (!m_frame)
     return x;
 
-  float pageScaleFactor = m_frame->pageScaleFactor();
+  float frameScaleFactor = m_frame->frameScaleFactor();
 
   // When the page is scaled, the scaled "viewport" with respect to which fixed
   // object are positioned
@@ -1385,9 +1385,9 @@ LayoutUnit FrameView::scrollXForFixedPosition() const {
   // end, the bottom of the scaled "viewport" touches the bottom of the real
   // viewport.
   float dragFactor =
-      (contentsWidth() - visibleContentWidth * pageScaleFactor) / maxX;
+      (contentsWidth() - visibleContentWidth * frameScaleFactor) / maxX;
 
-  return x * dragFactor / pageScaleFactor;
+  return x * dragFactor / frameScaleFactor;
 }
 
 LayoutUnit FrameView::scrollYForFixedPosition() const {
@@ -1414,11 +1414,11 @@ LayoutUnit FrameView::scrollYForFixedPosition() const {
   if (!m_frame)
     return y;
 
-  float pageScaleFactor = m_frame->pageScaleFactor();
+  float frameScaleFactor = m_frame->frameScaleFactor();
   float dragFactor =
-      (contentsHeight() - visibleContentHeight * pageScaleFactor) / maxY;
+      (contentsHeight() - visibleContentHeight * frameScaleFactor) / maxY;
 
-  return y * dragFactor / pageScaleFactor;
+  return y * dragFactor / frameScaleFactor;
 }
 
 LayoutSize FrameView::scrollOffsetForFixedPosition() const {
