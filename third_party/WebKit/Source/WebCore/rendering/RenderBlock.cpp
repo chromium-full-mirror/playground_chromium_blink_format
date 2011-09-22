@@ -7529,14 +7529,15 @@ LayoutUnit RenderBlock::adjustBlockChildForPagination(
   return result;
 }
 
-bool RenderBlock::lineWidthForPaginatedLineChanged(
-    RootInlineBox* rootBox) const {
+bool RenderBlock::lineWidthForPaginatedLineChanged(RootInlineBox* rootBox,
+                                                   LayoutUnit lineDelta) const {
   if (!view()->hasRenderFlowThread() ||
       view()->currentRenderFlowThread()->regionsHaveUniformLogicalWidth())
     return false;
 
   return rootBox->paginatedLineWidth() !=
-         availableLogicalWidthForContent(rootBox->lineTopWithLeading());
+         availableLogicalWidthForContent(rootBox->lineTopWithLeading() +
+                                         lineDelta);
 }
 
 LayoutUnit RenderBlock::collapsedMarginBeforeForChild(RenderBox* child) const {
