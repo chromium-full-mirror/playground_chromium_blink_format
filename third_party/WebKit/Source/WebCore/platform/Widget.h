@@ -224,9 +224,6 @@ class Widget : public RefCounted<Widget> {
 #if PLATFORM(MAC)
   NSView* getOuterView() const;
 
-  static void beforeMouseDown(NSView*, Widget*);
-  static void afterMouseDown(NSView*, Widget*);
-
   void removeFromSuperview();
 #endif
 
