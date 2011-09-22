@@ -60,6 +60,11 @@ class APIObject : public RefCounted<APIObject> {
     TypeDouble,
     TypeUInt64,
 
+    // Geometry types
+    TypePoint,
+    TypeSize,
+    TypeRect,
+
     // UIProcess types
     TypeApplicationCacheManager,
     TypeBackForwardList,
