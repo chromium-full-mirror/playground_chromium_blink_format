@@ -3939,6 +3939,54 @@ void RenderBlock::removeFloatingObjectsBelow(FloatingObject* lastFloat,
   }
 }
 
+LayoutPoint RenderBlock::computeLogicalLocationForFloat(
+    const FloatingObject* floatingObject,
+    LayoutUnit logicalTopOffset,
+    LayoutUnit logicalLeftOffset,
+    LayoutUnit logicalRightOffset,
+    LayoutUnit floatLogicalWidth) const {
+  RenderBox* childBox = floatingObject->renderer();
+
+  LayoutUnit floatLogicalLeft;
+
+  if (childBox->style()->floating() == LeftFloat) {
+    LayoutUnit heightRemainingLeft = 1;
+    LayoutUnit heightRemainingRight = 1;
+    floatLogicalLeft = logicalLeftOffsetForLine(
+        logicalTopOffset, logicalLeftOffset, false, &heightRemainingLeft);
+    while (logicalRightOffsetForLine(logicalTopOffset, logicalRightOffset,
+                                     false, &heightRemainingRight) -
+               floatLogicalLeft <
+           floatLogicalWidth) {
+      logicalTopOffset += min(heightRemainingLeft, heightRemainingRight);
+      floatLogicalLeft = logicalLeftOffsetForLine(
+          logicalTopOffset, logicalLeftOffset, false, &heightRemainingLeft);
+    }
+    floatLogicalLeft = max<LayoutUnit>(0, floatLogicalLeft);
+  } else {
+    LayoutUnit heightRemainingLeft = 1;
+    LayoutUnit heightRemainingRight = 1;
+    floatLogicalLeft = logicalRightOffsetForLine(
+        logicalTopOffset, logicalRightOffset, false, &heightRemainingRight);
+    while (floatLogicalLeft - logicalLeftOffsetForLine(logicalTopOffset,
+                                                       logicalLeftOffset, false,
+                                                       &heightRemainingLeft) <
+           floatLogicalWidth) {
+      logicalTopOffset += min(heightRemainingLeft, heightRemainingRight);
+      floatLogicalLeft = logicalRightOffsetForLine(
+          logicalTopOffset, logicalRightOffset, false, &heightRemainingRight);
+    }
+    floatLogicalLeft -=
+        logicalWidthForFloat(floatingObject);  // Use the original width of the
+                                               // float here, since the local
+                                               // variable
+    // |floatLogicalWidth| was capped to the available line width.
+    // See fast/block/float/clamped-right-float.html.
+  }
+
+  return LayoutPoint(floatLogicalLeft, logicalTopOffset);
+}
+
 bool RenderBlock::positionNewFloats() {
   if (!m_floatingObjects)
     return false;
@@ -4014,46 +4062,14 @@ bool RenderBlock::positionNewFloats() {
       logicalTop =
           max(lowestFloatLogicalBottom(FloatingObject::FloatRight), logicalTop);
 
-    LayoutUnit floatLogicalLeft;
-    if (childBox->style()->floating() == LeftFloat) {
-      LayoutUnit heightRemainingLeft = 1;
-      LayoutUnit heightRemainingRight = 1;
-      floatLogicalLeft = logicalLeftOffsetForLine(logicalTop, leftOffset, false,
-                                                  &heightRemainingLeft);
-      while (logicalRightOffsetForLine(logicalTop, rightOffset, false,
-                                       &heightRemainingRight) -
-                 floatLogicalLeft <
-             floatLogicalWidth) {
-        logicalTop += min(heightRemainingLeft, heightRemainingRight);
-        floatLogicalLeft = logicalLeftOffsetForLine(
-            logicalTop, leftOffset, false, &heightRemainingLeft);
-      }
-      floatLogicalLeft = max<LayoutUnit>(0, floatLogicalLeft);
-    } else {
-      LayoutUnit heightRemainingLeft = 1;
-      LayoutUnit heightRemainingRight = 1;
-      floatLogicalLeft = logicalRightOffsetForLine(
-          logicalTop, rightOffset, false, &heightRemainingRight);
-      while (floatLogicalLeft - logicalLeftOffsetForLine(logicalTop, leftOffset,
-                                                         false,
-                                                         &heightRemainingLeft) <
-             floatLogicalWidth) {
-        logicalTop += min(heightRemainingLeft, heightRemainingRight);
-        floatLogicalLeft = logicalRightOffsetForLine(
-            logicalTop, rightOffset, false, &heightRemainingRight);
-      }
-      floatLogicalLeft -=
-          logicalWidthForFloat(floatingObject);  // Use the original width of
-                                                 // the float here, since the
-                                                 // local variable
-      // |floatLogicalWidth| was capped to the available line width.
-      // See fast/block/float/clamped-right-float.html.
-    }
+    LayoutPoint floatLogicalLocation = computeLogicalLocationForFloat(
+        floatingObject, logicalTop, leftOffset, rightOffset, floatLogicalWidth);
 
-    setLogicalLeftForFloat(floatingObject, floatLogicalLeft);
-    setLogicalLeftForChild(childBox, floatLogicalLeft + childLogicalLeftMargin);
-    setLogicalTopForChild(childBox,
-                          logicalTop + marginBeforeForChild(childBox));
+    setLogicalLeftForFloat(floatingObject, floatLogicalLocation.x());
+    setLogicalLeftForChild(childBox,
+                           floatLogicalLocation.x() + childLogicalLeftMargin);
+    setLogicalTopForChild(
+        childBox, floatLogicalLocation.y() + marginBeforeForChild(childBox));
 
     if (view()->layoutState()->isPaginated()) {
       RenderBlock* childBlock =
@@ -4066,7 +4082,7 @@ bool RenderBlock::positionNewFloats() {
       // If we are unsplittable and don't fit, then we need to move down.
       // We include our margins as part of the unsplittable area.
       LayoutUnit newLogicalTop =
-          adjustForUnsplittableChild(childBox, logicalTop, true);
+          adjustForUnsplittableChild(childBox, floatLogicalLocation.y(), true);
 
       // See if we have a pagination strut that is making us move down further.
       // Note that an unsplittable child can't also have a pagination strut, so
@@ -4077,18 +4093,26 @@ bool RenderBlock::positionNewFloats() {
         childBlock->setPaginationStrut(0);
       }
 
-      if (newLogicalTop != logicalTop) {
-        floatingObject->m_paginationStrut = newLogicalTop - logicalTop;
-        logicalTop = newLogicalTop;
-        setLogicalTopForChild(childBox,
-                              logicalTop + marginBeforeForChild(childBox));
+      if (newLogicalTop != floatLogicalLocation.y()) {
+        floatingObject->m_paginationStrut =
+            newLogicalTop - floatLogicalLocation.y();
+
+        floatLogicalLocation = computeLogicalLocationForFloat(
+            floatingObject, newLogicalTop, leftOffset, rightOffset,
+            floatLogicalWidth);
+        setLogicalLeftForFloat(floatingObject, floatLogicalLocation.x());
+        setLogicalLeftForChild(
+            childBox, floatLogicalLocation.x() + childLogicalLeftMargin);
+        setLogicalTopForChild(childBox, floatLogicalLocation.y() +
+                                            marginBeforeForChild(childBox));
+
         if (childBlock)
           childBlock->setChildNeedsLayout(true, false);
         childBox->layoutIfNeeded();
       }
     }
 
-    setLogicalTopForFloat(floatingObject, logicalTop);
+    setLogicalTopForFloat(floatingObject, floatLogicalLocation.y());
     setLogicalHeightForFloat(floatingObject,
                              logicalHeightForChild(childBox) +
                                  marginBeforeForChild(childBox) +
