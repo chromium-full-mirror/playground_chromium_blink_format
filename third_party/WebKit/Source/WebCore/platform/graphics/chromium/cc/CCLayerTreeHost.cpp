@@ -62,7 +62,9 @@ CCLayerTreeHost::CCLayerTreeHost(CCLayerTreeHostClient* client,
       m_rootLayer(rootLayer),
       m_settings(settings),
       m_zoomAnimatorScale(1),
-      m_visible(true) {}
+      m_visible(true) {
+  ASSERT(CCProxy::isMainThread());
+}
 
 bool CCLayerTreeHost::initialize() {
   if (m_settings.enableCompositorThread) {
@@ -112,6 +114,12 @@ void CCLayerTreeHost::animateAndLayout(double frameBeginTime) {
   m_animating = false;
 }
 
+// This function commits the CCLayerTreeHost to an impl tree. When modifying
+// this function, keep in mind that the function *runs* on the impl thread! Any
+// code that is logically a main thread operation, e.g. deletion of a
+// LayerChromium,
+// should be delayed until the CCLayerTreeHost::commitComplete, which will run
+// after the commit, but on the main thread.
 void CCLayerTreeHost::commitTo(CCLayerTreeHostImpl* hostImpl) {
   ASSERT(CCProxy::isImplThread());
   TRACE_EVENT("CCLayerTreeHost::commitTo", this, 0);
@@ -126,7 +134,6 @@ void CCLayerTreeHost::commitTo(CCLayerTreeHostImpl* hostImpl) {
   contentsTextureManager()->deleteEvictedTextures(hostImpl->context());
 
   updateCompositorResources(m_updateList, hostImpl->context());
-  clearPendingUpdate();
 
   hostImpl->setVisible(m_visible);
   hostImpl->setZoomAnimatorScale(m_zoomAnimatorScale);
@@ -134,7 +141,6 @@ void CCLayerTreeHost::commitTo(CCLayerTreeHostImpl* hostImpl) {
 
   hostImpl->layerRenderer()->setContentsTextureMemoryUseBytes(
       m_contentsTextureManager->currentMemoryUseBytes());
-  m_contentsTextureManager->unprotectAllTextures();
 
   // Synchronize trees, if one exists at all...
   if (rootLayer())
@@ -144,6 +150,11 @@ void CCLayerTreeHost::commitTo(CCLayerTreeHostImpl* hostImpl) {
     hostImpl->setRootLayer(0);
 
   m_frameNumber++;
+}
+
+void CCLayerTreeHost::commitComplete() {
+  clearPendingUpdate();
+  m_contentsTextureManager->unprotectAllTextures();
 }
 
 PassOwnPtr<CCThread> CCLayerTreeHost::createCompositorThread() {
@@ -211,7 +222,6 @@ void CCLayerTreeHost::setNeedsCommitAndRedraw() {
 
 void CCLayerTreeHost::setNeedsRedraw() {
 #if USE(THREADED_COMPOSITING)
-  TRACE_EVENT("CCLayerTreeHost::setNeedsRedraw", this, 0);
   m_proxy->setNeedsRedraw();
 #else
   m_client->scheduleComposite();
