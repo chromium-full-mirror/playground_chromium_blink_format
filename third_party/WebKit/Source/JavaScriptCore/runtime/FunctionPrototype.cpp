@@ -74,7 +74,7 @@ void FunctionPrototype::addFunctionProperties(ExecState* exec,
                              *callFunction, DontEnum);
 
   JSFunction* bindFunction = JSFunction::create(
-      exec, globalObject, 0, exec->propertyNames().bind, functionProtoFuncBind);
+      exec, globalObject, 1, exec->propertyNames().bind, functionProtoFuncBind);
   putDirectWithoutTransition(exec->globalData(), exec->propertyNames().bind,
                              bindFunction, DontEnum);
 }
