@@ -135,8 +135,7 @@ RenderWidget::~RenderWidget() {
   clearWidget();
 }
 
-bool RenderWidget::setWidgetGeometry(const IntRect& frame,
-                                     const IntSize& boundsSize) {
+bool RenderWidget::setWidgetGeometry(const IntRect& frame) {
   if (!node())
     return false;
 
@@ -152,9 +151,6 @@ bool RenderWidget::setWidgetGeometry(const IntRect& frame,
   RenderWidgetProtector protector(this);
   RefPtr<Node> protectedNode(node());
   m_widget->setFrameRect(frame);
-  if (m_widget)  // setFrameRect can run arbitrary script, which might clear
-                 // m_widget.
-    m_widget->setBoundsSize(boundsSize);
 
 #if USE(ACCELERATED_COMPOSITING)
   if (hasLayer() && layer()->isComposited())
@@ -187,9 +183,9 @@ void RenderWidget::setWidget(PassRefPtr<Widget> widget) {
             IntRect(localToAbsoluteQuad(FloatQuad(contentBox)).boundingBox());
         if (m_widget->isFrameView()) {
           contentBox.setLocation(absoluteContentBox.location());
-          setWidgetGeometry(contentBox, contentBox.size());
+          setWidgetGeometry(contentBox);
         } else
-          setWidgetGeometry(absoluteContentBox, contentBox.size());
+          setWidgetGeometry(absoluteContentBox);
       }
       if (style()->visibility() != VISIBLE)
         m_widget->hide();
@@ -336,9 +332,9 @@ void RenderWidget::updateWidgetPosition() {
   bool boundsChanged;
   if (m_widget->isFrameView()) {
     contentBox.setLocation(absoluteContentBox.location());
-    boundsChanged = setWidgetGeometry(contentBox, contentBox.size());
+    boundsChanged = setWidgetGeometry(contentBox);
   } else
-    boundsChanged = setWidgetGeometry(absoluteContentBox, contentBox.size());
+    boundsChanged = setWidgetGeometry(absoluteContentBox);
 
   // if the frame bounds got changed, or if view needs layout (possibly
   // indicating
