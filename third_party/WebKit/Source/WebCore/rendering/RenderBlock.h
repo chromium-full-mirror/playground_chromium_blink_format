@@ -159,7 +159,7 @@ class RenderBlock : public RenderBox {
   LayoutUnit startOffsetForLine(LayoutUnit position, bool firstLine) const {
     return style()->isLeftToRightDirection()
                ? logicalLeftOffsetForLine(position, firstLine)
-               : logicalRightOffsetForLine(position, firstLine);
+               : width() - logicalRightOffsetForLine(position, firstLine);
   }
   LayoutUnit startAlignedOffsetForLine(RenderBox* child,
                                        LayoutUnit position,
