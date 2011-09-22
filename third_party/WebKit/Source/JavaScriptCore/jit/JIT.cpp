@@ -779,6 +779,10 @@ void JIT::linkFor(JSFunction* callee,
                        globalData->jitStubs->ctiVirtualConstruct());
 }
 
+#if CPU(X86) && ENABLE(VALUE_PROFILER)
+int bucketCounter = 0;
+#endif
+
 }  // namespace JSC
 
 #endif  // ENABLE(JIT)
