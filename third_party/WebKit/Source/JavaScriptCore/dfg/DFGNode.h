@@ -320,8 +320,12 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
       /* Nodes for misc operations. */                                                                                              \
       macro(Breakpoint, NodeMustGenerate | NodeClobbersWorld)                                                                       \
           macro(CheckHasInstance, NodeMustGenerate)                                                                                 \
-              macro(InstanceOf, NodeResultBoolean)                                                                                  \
-                  macro(LogicalNot, NodeResultBoolean | NodeMightClobber)                                                           \
+              macro(InstanceOf, NodeResultBoolean) macro(                                                                           \
+                  LogicalNot, NodeResultBoolean | NodeMightClobber)                                                                 \
+                  macro(ToPrimitive,                                                                                                \
+                        NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                        \
+                      macro(StrCat, NodeResultJS | NodeMustGenerate |                                                               \
+                                        NodeHasVarArgs | NodeClobbersWorld)                                                         \
                                                                                                                                     \
       /* Block terminals. */                                                                                                        \
       macro(Jump, NodeMustGenerate | NodeIsTerminal | NodeIsJump)                                                                   \

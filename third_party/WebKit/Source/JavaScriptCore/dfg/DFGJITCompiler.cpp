@@ -234,7 +234,7 @@ void JITCompiler::exitSpeculativeWithOSR(
   }
 
   EncodedJSValue* scratchBuffer =
-      static_cast<EncodedJSValue*>(globalData()->osrScratchBufferForSize(
+      static_cast<EncodedJSValue*>(globalData()->scratchBufferForSize(
           sizeof(EncodedJSValue) *
           (numberOfPoisonedVirtualRegisters +
            (numberOfDisplacedVirtualRegisters <= GPRInfo::numberOfRegisters
