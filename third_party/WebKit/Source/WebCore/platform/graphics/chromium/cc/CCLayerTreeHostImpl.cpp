@@ -47,12 +47,9 @@ PassOwnPtr<CCLayerTreeHostImpl> CCLayerTreeHostImpl::create(
 }
 
 CCLayerTreeHostImpl::CCLayerTreeHostImpl(const CCSettings& settings)
-    : m_sourceFrameNumber(-1), m_frameNumber(0), m_settings(settings) {
-  ASSERT(CCProxy::isImplThread());
-}
+    : m_sourceFrameNumber(-1), m_frameNumber(0), m_settings(settings) {}
 
 CCLayerTreeHostImpl::~CCLayerTreeHostImpl() {
-  ASSERT(CCProxy::isImplThread());
   TRACE_EVENT("CCLayerTreeHostImpl::~CCLayerTreeHostImpl()", this, 0);
   if (m_layerRenderer)
     m_layerRenderer->close();
