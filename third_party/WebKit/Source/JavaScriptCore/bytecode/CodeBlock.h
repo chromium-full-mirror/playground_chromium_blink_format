@@ -556,12 +556,26 @@ class CodeBlock : public WeakReferenceHarvester {
         bytecodeOffset);
   }
 
+  bool likelyToTakeSpecialFastCase(int bytecodeOffset) {
+    unsigned specialFastCaseCount =
+        specialFastCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
+    return specialFastCaseCount >= slowCaseThreshold();
+  }
+
   bool likelyToTakeDeepestSlowCase(int bytecodeOffset) {
     unsigned slowCaseCount =
         rareCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
     unsigned specialFastCaseCount =
         specialFastCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
     return (slowCaseCount - specialFastCaseCount) >= slowCaseThreshold();
+  }
+
+  bool likelyToTakeAnySlowCase(int bytecodeOffset) {
+    unsigned slowCaseCount =
+        rareCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
+    unsigned specialFastCaseCount =
+        specialFastCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
+    return (slowCaseCount + specialFastCaseCount) >= slowCaseThreshold();
   }
 
   void resetRareCaseProfiles();
