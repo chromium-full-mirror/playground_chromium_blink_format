@@ -95,6 +95,8 @@ typedef uint64_t LinkHash;
 
 enum FindDirection { FindDirectionForward, FindDirectionBackward };
 
+float deviceScaleFactor(Frame*);
+
 class Page {
   WTF_MAKE_NONCOPYABLE(Page);
   friend class Settings;
@@ -295,7 +297,6 @@ class Page {
 
   float deviceScaleFactor() const { return m_deviceScaleFactor; }
   void setDeviceScaleFactor(float);
-  static float deviceScaleFactor(Frame*);
 
   // Notifications when the Page starts and stops being presented via a native
   // window.

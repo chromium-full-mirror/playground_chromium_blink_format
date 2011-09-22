@@ -84,7 +84,7 @@ IntSize RenderImage::imageSizeForError(CachedImage* newImage) const {
 
   IntSize imageSize;
   if (newImage->willPaintBrokenImage()) {
-    float deviceScaleFactor = Page::deviceScaleFactor(frame());
+    float deviceScaleFactor = WebCore::deviceScaleFactor(frame());
     pair<Image*, float> brokenImageAndImageScaleFactor =
         newImage->brokenImage(deviceScaleFactor);
     imageSize = brokenImageAndImageScaleFactor.first->size();
@@ -287,7 +287,7 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo,
 
       if (m_imageResource->errorOccurred() && !image->isNull() &&
           usableWidth >= image->width() && usableHeight >= image->height()) {
-        float deviceScaleFactor = Page::deviceScaleFactor(frame());
+        float deviceScaleFactor = WebCore::deviceScaleFactor(frame());
         // Call brokenImage() explicitly to ensure we get the broken image icon
         // at the appropriate resolution.
         pair<Image*, float> brokenImageAndImageScaleFactor =
