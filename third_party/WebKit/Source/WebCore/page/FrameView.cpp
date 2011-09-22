@@ -359,7 +359,7 @@ bool FrameView::didFirstLayout() const {
   return !m_firstLayout;
 }
 
-void FrameView::invalidateRect(const LayoutRect& rect) {
+void FrameView::invalidateRect(const IntRect& rect) {
   if (!parent()) {
     if (hostWindow())
       hostWindow()->invalidateContentsAndWindow(rect, false /*immediate*/);
@@ -379,8 +379,8 @@ void FrameView::invalidateRect(const LayoutRect& rect) {
   renderer->repaintRectangle(repaintRect);
 }
 
-void FrameView::setFrameRect(const LayoutRect& newRect) {
-  LayoutRect oldRect = frameRect();
+void FrameView::setFrameRect(const IntRect& newRect) {
+  IntRect oldRect = frameRect();
   if (newRect == oldRect)
     return;
 
