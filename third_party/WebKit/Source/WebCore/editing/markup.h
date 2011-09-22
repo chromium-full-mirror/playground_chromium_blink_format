@@ -55,7 +55,6 @@ PassRefPtr<DocumentFragment> createFragmentFromNodes(Document*,
 
 bool isPlainTextMarkup(Node* node);
 
-bool isBlockNodeToRetainAppearance(const Node*);
 String createMarkup(const Range*,
                     Vector<Node*>* = 0,
                     EAnnotateForInterchange = DoNotAnnotateForInterchange,

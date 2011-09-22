@@ -556,8 +556,7 @@ void ReplaceSelectionCommand::removeRedundantStylesAndKeepStyleSpanInline() {
           isMailPasteAsQuotationNode(context)
               ? context
               : enclosingNodeOfType(firstPositionInNode(context),
-                                    isBlockNodeToRetainAppearance,
-                                    CanCrossEditingBoundary);
+                                    isMailBlockquote, CanCrossEditingBoundary);
       if (blockquoteNode)
         newInlineStyle->removeStyleFromRulesAndContext(
             element, document()->documentElement());

@@ -551,10 +551,7 @@ void EditingStyle::removeBlockProperties() {
   m_mutableStyle->removeBlockProperties();
 }
 
-void EditingStyle::removeStyleFromRules(Node* node) {
-  // FIXME: This should share code with removeStyleFromRulesAndContext
-  // but it's hard to do until we figure out how to compare font-size property
-  // without computed style.
+void EditingStyle::removeStyleAddedByNode(Node* node) {
   if (!node || !node->parentNode())
     return;
   RefPtr<CSSMutableStyleDeclaration> parentStyle =
@@ -562,10 +559,6 @@ void EditingStyle::removeStyleFromRules(Node* node) {
   RefPtr<CSSMutableStyleDeclaration> nodeStyle =
       editingStyleFromComputedStyle(computedStyle(node));
   parentStyle->diff(nodeStyle.get());
-  if (node->isStyledElement() &&
-      static_cast<StyledElement*>(node)->inlineStyleDecl())
-    nodeStyle = getPropertiesNotIn(
-        nodeStyle.get(), static_cast<StyledElement*>(node)->inlineStyleDecl());
   nodeStyle->diff(m_mutableStyle.get());
 }
 
