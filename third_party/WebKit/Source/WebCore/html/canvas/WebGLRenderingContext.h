@@ -212,7 +212,9 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   PassRefPtr<WebGLActiveInfo> getActiveUniform(WebGLProgram*,
                                                GC3Duint index,
                                                ExceptionCode&);
-  bool getAttachedShaders(WebGLProgram*, Vector<WebGLShader*>&, ExceptionCode&);
+  bool getAttachedShaders(WebGLProgram*,
+                          Vector<RefPtr<WebGLShader>>&,
+                          ExceptionCode&);
   GC3Dint getAttribLocation(WebGLProgram*, const String& name);
   WebGLGetInfo getBufferParameter(GC3Denum target,
                                   GC3Denum pname,

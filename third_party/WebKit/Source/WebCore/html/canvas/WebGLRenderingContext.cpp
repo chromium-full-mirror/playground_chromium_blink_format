@@ -2018,7 +2018,7 @@ PassRefPtr<WebGLActiveInfo> WebGLRenderingContext::getActiveUniform(
 
 bool WebGLRenderingContext::getAttachedShaders(
     WebGLProgram* program,
-    Vector<WebGLShader*>& shaderObjects,
+    Vector<RefPtr<WebGLShader>>& shaderObjects,
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   shaderObjects.clear();
