@@ -58,6 +58,15 @@ class WebIDBFactory {
     SQLiteBackingStore
   };
 
+  virtual void getDatabaseNames(WebIDBCallbacks*,
+                                const WebSecurityOrigin&,
+                                WebFrame*,
+                                const WebString& dataDir,
+                                unsigned long long maximumSize,
+                                BackingStoreType) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+
   // The WebKit implementation of open ignores the WebFrame* parameter.
   virtual void open(const WebString& name,
                     WebIDBCallbacks*,

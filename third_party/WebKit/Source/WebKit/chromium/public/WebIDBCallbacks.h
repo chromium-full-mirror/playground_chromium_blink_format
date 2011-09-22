@@ -30,6 +30,7 @@
 
 namespace WebKit {
 
+class WebDOMStringList;
 class WebIDBCursor;
 class WebIDBDatabase;
 class WebIDBDatabaseError;
@@ -46,6 +47,9 @@ class WebIDBCallbacks {
   // For classes that follow the PImpl pattern, pass a const reference.
   // For the rest, pass ownership to the callee via a pointer.
   virtual void onError(const WebIDBDatabaseError&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+  virtual void onSuccess(const WebDOMStringList&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   virtual void onSuccess(WebIDBCursor*) { WEBKIT_ASSERT_NOT_REACHED(); }
