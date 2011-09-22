@@ -51,6 +51,7 @@ RootInlineBox::RootInlineBox(RenderBlock* block)
       m_lineTopWithLeading(0),
       m_lineBottomWithLeading(0),
       m_paginationStrut(0),
+      m_paginatedLineWidth(0),
       m_baselineType(AlphabeticBaseline),
       m_hasAnnotationsBefore(false),
       m_hasAnnotationsAfter(false) {
@@ -317,6 +318,8 @@ LayoutUnit RootInlineBox::alignBoxesInBlockDirection(
 
   setLineTopBottomPositions(lineTop, lineBottom, heightOfBlock,
                             heightOfBlock + maxHeight);
+  setPaginatedLineWidth(
+      block()->availableLogicalWidthForContent(heightOfBlock));
 
   int annotationsAdjustment = beforeAnnotationsAdjustment();
   if (annotationsAdjustment) {

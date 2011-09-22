@@ -1522,6 +1522,8 @@ void RenderBlock::linkToEndLineIfNeeded(LineLayoutState& layoutState) {
       trailingFloatsLineBox->setLineTopBottomPositions(
           blockLogicalHeight, blockLogicalHeight, blockLogicalHeight,
           blockLogicalHeight);
+      trailingFloatsLineBox->setPaginatedLineWidth(
+          availableLogicalWidthForContent(blockLogicalHeight));
       IntRect logicalLayoutOverflow(0, blockLogicalHeight, 1,
                                     bottomLayoutOverflow - blockLogicalHeight);
       IntRect logicalVisualOverflow(0, blockLogicalHeight, 1,
@@ -1730,6 +1732,10 @@ RootInlineBox* RenderBlock::determineStartPosition(
     for (curr = firstRootBox(); curr && !curr->isDirty();
          curr = curr->nextRootBox()) {
       if (paginated) {
+        if (lineWidthForPaginatedLineChanged(curr)) {
+          curr->markDirty();
+          break;
+        }
         paginationDelta -= curr->paginationStrut();
         adjustLinePositionForPagination(curr, paginationDelta);
         if (paginationDelta) {

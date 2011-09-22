@@ -148,13 +148,13 @@ class RenderBlock : public RenderBox {
                                           bool firstLine) const;
   LayoutUnit logicalRightOffsetForLine(LayoutUnit position,
                                        bool firstLine) const {
-    return logicalRightOffsetForLine(position, logicalRightOffsetForContent(),
-                                     firstLine);
+    return logicalRightOffsetForLine(
+        position, logicalRightOffsetForContent(position), firstLine);
   }
   LayoutUnit logicalLeftOffsetForLine(LayoutUnit position,
                                       bool firstLine) const {
-    return logicalLeftOffsetForLine(position, logicalLeftOffsetForContent(),
-                                    firstLine);
+    return logicalLeftOffsetForLine(
+        position, logicalLeftOffsetForContent(position), firstLine);
   }
   LayoutUnit startOffsetForLine(LayoutUnit position, bool firstLine) const {
     return style()->isLeftToRightDirection()
@@ -368,14 +368,21 @@ class RenderBlock : public RenderBox {
   virtual void scrollbarsChanged(bool /*horizontalScrollbarChanged*/,
                                  bool /*verticalScrollbarChanged*/){};
 
-  int logicalRightOffsetForContent() const {
+  LayoutUnit logicalRightOffsetForContent() const {
     return isHorizontalWritingMode()
                ? borderLeft() + paddingLeft() + availableLogicalWidth()
                : borderTop() + paddingTop() + availableLogicalWidth();
   }
-  int logicalLeftOffsetForContent() const {
+  LayoutUnit logicalLeftOffsetForContent() const {
     return isHorizontalWritingMode() ? borderLeft() + paddingLeft()
                                      : borderTop() + paddingTop();
+  }
+
+  LayoutUnit logicalLeftOffsetForContent(LayoutUnit position) const;
+  LayoutUnit logicalRightOffsetForContent(LayoutUnit position) const;
+  LayoutUnit availableLogicalWidthForContent(LayoutUnit position) const {
+    return max(0, logicalRightOffsetForContent(position) -
+                      logicalLeftOffsetForContent(position));
   }
 
 #ifndef NDEBUG
@@ -793,12 +800,8 @@ class RenderBlock : public RenderBox {
       return child->y() + child->renderer()->marginTop();
   }
 
-  LayoutPoint computeLogicalLocationForFloat(
-      const FloatingObject*,
-      LayoutUnit logicalTopOffset,
-      LayoutUnit logicalLeftOffset,
-      LayoutUnit logicalRightOffset,
-      LayoutUnit floatLogicalWidth) const;
+  LayoutPoint computeLogicalLocationForFloat(const FloatingObject*,
+                                             LayoutUnit logicalTopOffset) const;
 
   // The following functions' implementations are in RenderBlockLineLayout.cpp.
   typedef std::pair<RenderText*, LazyLineBreakIterator> LineBreakIteratorInfo;
@@ -1244,6 +1247,13 @@ class RenderBlock : public RenderBox {
                                            LayoutUnit estimateWithoutPagination,
                                            RenderBox* child,
                                            bool atBeforeSideOfBlock);
+
+  // This function is called to test a line box that has moved in the block
+  // direction to see if it has ended up in a new
+  // region/page/column that has a different available line width than the old
+  // one. Used to know when you have to dirty a
+  // line, i.e., that it can't be re-used.
+  bool lineWidthForPaginatedLineChanged(RootInlineBox*) const;
 
   struct FloatingObjectHashFunctions {
     static unsigned hash(FloatingObject* key) {
