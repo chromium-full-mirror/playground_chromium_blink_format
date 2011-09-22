@@ -275,16 +275,20 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
               GetById, NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                         \
               macro(PutById, NodeMustGenerate | NodeClobbersWorld) macro(                                                           \
                   PutByIdDirect, NodeMustGenerate | NodeClobbersWorld)                                                              \
-                  macro(CheckStructure,                                                                                             \
-                        NodeResultStorage |                                                                                         \
-                            NodeMustGenerate) macro(GetByOffset, NodeResultJS)                                                      \
-                      macro(GetMethod, NodeResultJS | NodeMustGenerate) macro(                                                      \
-                          CheckMethod, NodeResultJS | NodeMustGenerate)                                                             \
-                          macro(GetScopedVar, NodeResultJS | NodeMustGenerate)                                                      \
-                              macro(GetGlobalVar,                                                                                   \
-                                    NodeResultJS | NodeMustGenerate)                                                                \
-                                  macro(PutGlobalVar,                                                                               \
+                  macro(CheckStructure, NodeResultStorage | NodeMustGenerate)                                                       \
+                      macro(GetByOffset, NodeResultJS) macro(                                                                       \
+                          GetMethod, NodeResultJS | NodeMustGenerate)                                                               \
+                          macro(CheckMethod, NodeResultJS | NodeMustGenerate)                                                       \
+                              macro(GetScopeChain, NodeResultJS) macro(                                                             \
+                                  GetScopedVar,                                                                                     \
+                                  NodeResultJS | NodeMustGenerate)                                                                  \
+                                  macro(PutScopedVar,                                                                               \
                                         NodeMustGenerate | NodeClobbersWorld)                                                       \
+                                      macro(GetGlobalVar,                                                                           \
+                                            NodeResultJS | NodeMustGenerate)                                                        \
+                                          macro(PutGlobalVar,                                                                       \
+                                                NodeMustGenerate |                                                                  \
+                                                    NodeClobbersWorld)                                                              \
                                                                                                                                     \
       /* Nodes for comparison operations. */                                                                                        \
       macro(CompareLess,                                                                                                            \
@@ -565,11 +569,11 @@ struct Node {
     return m_opInfo;
   }
 
-  bool hasScopeChainDepth() { return op == GetScopedVar; }
+  bool hasScopeChainDepth() { return op == GetScopeChain; }
 
   unsigned scopeChainDepth() {
     ASSERT(hasScopeChainDepth());
-    return m_opInfo2;
+    return m_opInfo;
   }
 
   bool hasResult() { return op & NodeResultMask; }

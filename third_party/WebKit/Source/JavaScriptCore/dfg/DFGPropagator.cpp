@@ -591,6 +591,7 @@ class Propagator {
         break;
       }
 
+      case GetScopeChain:
       case GetCallee: {
         changed |=
             setPrediction(makePrediction(PredictObjectOther, StrongPrediction));
