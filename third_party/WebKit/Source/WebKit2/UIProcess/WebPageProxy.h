@@ -1006,8 +1006,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
     m_pendingAPIRequestURL = pendingAPIRequestURL;
   }
 
-  void initializeSandboxExtensionHandle(const WebCore::KURL&,
-                                        SandboxExtension::Handle&);
+  bool maybeInitializeSandboxExtensionHandle(const WebCore::KURL&,
+                                             SandboxExtension::Handle&);
 
 #if PLATFORM(MAC)
   void substitutionsPanelIsShowing(bool&);

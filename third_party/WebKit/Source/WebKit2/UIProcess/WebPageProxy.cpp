@@ -91,7 +91,10 @@
 #define MERGE_WHEEL_EVENTS 1
 
 #define MESSAGE_CHECK(assertion) \
-  MESSAGE_CHECK_BASE(assertion, process()->connection())
+  MESSAGE_CHECK_BASE(assertion, m_process->connection())
+#define MESSAGE_CHECK_URL(url)                                       \
+  MESSAGE_CHECK_BASE(m_process->checkURLReceivedFromWebProcess(url), \
+                     m_process->connection())
 
 using namespace WebCore;
 
@@ -299,8 +302,10 @@ void WebPageProxy::reattachToWebProcessWithItem(WebBackForwardListItem* item) {
     return;
 
   SandboxExtension::Handle sandboxExtensionHandle;
-  initializeSandboxExtensionHandle(KURL(KURL(), item->url()),
-                                   sandboxExtensionHandle);
+  bool createdExtension = maybeInitializeSandboxExtensionHandle(
+      KURL(KURL(), item->url()), sandboxExtensionHandle);
+  if (createdExtension)
+    process()->willAcquireUniversalFileReadSandboxExtension();
   process()->send(Messages::WebPage::GoToBackForwardItem(
                       item->itemID(), sandboxExtensionHandle),
                   m_pageID);
@@ -400,18 +405,19 @@ bool WebPageProxy::tryClose() {
   return false;
 }
 
-void WebPageProxy::initializeSandboxExtensionHandle(
+bool WebPageProxy::maybeInitializeSandboxExtensionHandle(
     const KURL& url,
     SandboxExtension::Handle& sandboxExtensionHandle) {
   if (!url.isLocalFile())
-    return;
+    return false;
 
   // Don't give the inspector full access to the file system.
   if (WebInspectorProxy::isInspectorPage(this))
-    return;
+    return false;
 
   SandboxExtension::createHandle("/", SandboxExtension::ReadOnly,
                                  sandboxExtensionHandle);
+  return true;
 }
 
 void WebPageProxy::loadURL(const String& url) {
@@ -421,7 +427,10 @@ void WebPageProxy::loadURL(const String& url) {
     reattachToWebProcess();
 
   SandboxExtension::Handle sandboxExtensionHandle;
-  initializeSandboxExtensionHandle(KURL(KURL(), url), sandboxExtensionHandle);
+  bool createdExtension = maybeInitializeSandboxExtensionHandle(
+      KURL(KURL(), url), sandboxExtensionHandle);
+  if (createdExtension)
+    process()->willAcquireUniversalFileReadSandboxExtension();
   process()->send(Messages::WebPage::LoadURL(url, sandboxExtensionHandle),
                   m_pageID);
   process()->responsivenessTimer()->start();
@@ -434,8 +443,10 @@ void WebPageProxy::loadURLRequest(WebURLRequest* urlRequest) {
     reattachToWebProcess();
 
   SandboxExtension::Handle sandboxExtensionHandle;
-  initializeSandboxExtensionHandle(urlRequest->resourceRequest().url(),
-                                   sandboxExtensionHandle);
+  bool createdExtension = maybeInitializeSandboxExtensionHandle(
+      urlRequest->resourceRequest().url(), sandboxExtensionHandle);
+  if (createdExtension)
+    process()->willAcquireUniversalFileReadSandboxExtension();
   process()->send(Messages::WebPage::LoadURLRequest(
                       urlRequest->resourceRequest(), sandboxExtensionHandle),
                   m_pageID);
@@ -447,6 +458,7 @@ void WebPageProxy::loadHTMLString(const String& htmlString,
   if (!isValid())
     reattachToWebProcess();
 
+  process()->willLoadHTMLStringWithBaseURL(baseURL);
   process()->send(Messages::WebPage::LoadHTMLString(htmlString, baseURL),
                   m_pageID);
   process()->responsivenessTimer()->start();
@@ -461,6 +473,7 @@ void WebPageProxy::loadAlternateHTMLString(const String& htmlString,
   if (m_mainFrame)
     m_mainFrame->setUnreachableURL(unreachableURL);
 
+  process()->willLoadHTMLStringWithBaseURL(baseURL);
   process()->send(Messages::WebPage::LoadAlternateHTMLString(
                       htmlString, baseURL, unreachableURL),
                   m_pageID);
@@ -510,8 +523,10 @@ void WebPageProxy::goForward() {
   }
 
   SandboxExtension::Handle sandboxExtensionHandle;
-  initializeSandboxExtensionHandle(KURL(KURL(), forwardItem->url()),
-                                   sandboxExtensionHandle);
+  bool createdExtension = maybeInitializeSandboxExtensionHandle(
+      KURL(KURL(), forwardItem->url()), sandboxExtensionHandle);
+  if (createdExtension)
+    process()->willAcquireUniversalFileReadSandboxExtension();
   process()->send(Messages::WebPage::GoForward(forwardItem->itemID(),
                                                sandboxExtensionHandle),
                   m_pageID);
@@ -536,8 +551,10 @@ void WebPageProxy::goBack() {
   }
 
   SandboxExtension::Handle sandboxExtensionHandle;
-  initializeSandboxExtensionHandle(KURL(KURL(), backItem->url()),
-                                   sandboxExtensionHandle);
+  bool createdExtension = maybeInitializeSandboxExtensionHandle(
+      KURL(KURL(), backItem->url()), sandboxExtensionHandle);
+  if (createdExtension)
+    process()->willAcquireUniversalFileReadSandboxExtension();
   process()->send(
       Messages::WebPage::GoBack(backItem->itemID(), sandboxExtensionHandle),
       m_pageID);
@@ -557,8 +574,10 @@ void WebPageProxy::goToBackForwardItem(WebBackForwardListItem* item) {
   setPendingAPIRequestURL(item->url());
 
   SandboxExtension::Handle sandboxExtensionHandle;
-  initializeSandboxExtensionHandle(KURL(KURL(), item->url()),
-                                   sandboxExtensionHandle);
+  bool createdExtension = maybeInitializeSandboxExtensionHandle(
+      KURL(KURL(), item->url()), sandboxExtensionHandle);
+  if (createdExtension)
+    process()->willAcquireUniversalFileReadSandboxExtension();
   process()->send(Messages::WebPage::GoToBackForwardItem(
                       item->itemID(), sandboxExtensionHandle),
                   m_pageID);
@@ -1598,6 +1617,7 @@ void WebPageProxy::didStartProvisionalLoadForFrame(
 
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
+  MESSAGE_CHECK_URL(url);
 
   frame->setUnreachableURL(unreachableURL);
 
@@ -1616,6 +1636,7 @@ void WebPageProxy::didReceiveServerRedirectForProvisionalLoadForFrame(
 
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
+  MESSAGE_CHECK_URL(url);
 
   frame->didReceiveServerRedirectForProvisionalLoad(url);
 
@@ -1754,6 +1775,7 @@ void WebPageProxy::didSameDocumentNavigationForFrame(
 
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
+  MESSAGE_CHECK_URL(url);
 
   clearPendingAPIRequestURL();
   frame->didSameDocumentNavigation(url);
@@ -1884,6 +1906,7 @@ void WebPageProxy::decidePolicyForNavigationAction(
 
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
+  MESSAGE_CHECK_URL(request.url());
 
   NavigationType navigationType =
       static_cast<NavigationType>(opaqueNavigationType);
@@ -1932,6 +1955,7 @@ void WebPageProxy::decidePolicyForNewWindowAction(
 
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
+  MESSAGE_CHECK_URL(request.url());
 
   NavigationType navigationType =
       static_cast<NavigationType>(opaqueNavigationType);
@@ -1963,6 +1987,8 @@ void WebPageProxy::decidePolicyForResponse(uint64_t frameID,
 
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
+  MESSAGE_CHECK_URL(request.url());
+  MESSAGE_CHECK_URL(response.url());
 
   RefPtr<WebFramePolicyListenerProxy> listener =
       frame->setUpPolicyListenerProxy(listenerID);
@@ -2036,6 +2062,7 @@ void WebPageProxy::didInitiateLoadForResource(uint64_t frameID,
                                               bool pageIsProvisionallyLoading) {
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
+  MESSAGE_CHECK_URL(request.url());
 
   m_resourceLoadClient.didInitiateLoadForResource(
       this, frame, resourceIdentifier, request, pageIsProvisionallyLoading);
@@ -2048,6 +2075,7 @@ void WebPageProxy::didSendRequestForResource(
     const ResourceResponse& redirectResponse) {
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
+  MESSAGE_CHECK_URL(request.url());
 
   m_resourceLoadClient.didSendRequestForResource(
       this, frame, resourceIdentifier, request, redirectResponse);
@@ -2059,6 +2087,7 @@ void WebPageProxy::didReceiveResponseForResource(
     const ResourceResponse& response) {
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
+  MESSAGE_CHECK_URL(response.url());
 
   m_resourceLoadClient.didReceiveResponseForResource(
       this, frame, resourceIdentifier, response);
@@ -2194,6 +2223,9 @@ void WebPageProxy::mouseDidMoveOverElement(
 void WebPageProxy::missingPluginButtonClicked(const String& mimeType,
                                               const String& url,
                                               const String& pluginsPageURL) {
+  MESSAGE_CHECK_URL(url);
+  MESSAGE_CHECK_URL(pluginsPageURL);
+
   m_uiClient.missingPluginButtonClicked(this, mimeType, url, pluginsPageURL);
 }
 
