@@ -112,6 +112,7 @@ class JSGlobalObject : public JSVariableObject {
   WriteBarrier<Structure> m_nullPrototypeObjectStructure;
   WriteBarrier<Structure> m_errorStructure;
   WriteBarrier<Structure> m_functionStructure;
+  WriteBarrier<Structure> m_boundFunctionStructure;
   WriteBarrier<Structure> m_namedFunctionStructure;
   size_t m_functionNameOffset;
   WriteBarrier<Structure> m_numberObjectStructure;
@@ -266,6 +267,9 @@ class JSGlobalObject : public JSVariableObject {
   }
   Structure* errorStructure() const { return m_errorStructure.get(); }
   Structure* functionStructure() const { return m_functionStructure.get(); }
+  Structure* boundFunctionStructure() const {
+    return m_boundFunctionStructure.get();
+  }
   Structure* namedFunctionStructure() const {
     return m_namedFunctionStructure.get();
   }

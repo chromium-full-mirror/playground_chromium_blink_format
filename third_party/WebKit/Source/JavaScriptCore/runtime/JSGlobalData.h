@@ -218,7 +218,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
                                     ThunkGenerator,
                                     DFG::Intrinsic);
 #endif
-  NativeExecutable* getHostFunction(NativeFunction);
+  NativeExecutable* getHostFunction(NativeFunction, NativeFunction constructor);
 
   TimeoutChecker timeoutChecker;
   Terminator terminator;

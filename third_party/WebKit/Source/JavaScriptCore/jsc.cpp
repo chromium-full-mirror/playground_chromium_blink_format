@@ -188,8 +188,8 @@ class GlobalObject : public JSGlobalObject {
                    unsigned arguments) {
     Identifier identifier(globalExec(), name);
     putDirect(globalData, identifier,
-              JSFunction::create(globalExec(), this, functionStructure(),
-                                 arguments, identifier, function));
+              JSFunction::create(globalExec(), this, arguments, identifier,
+                                 function));
   }
 };
 COMPILE_ASSERT(!IsInteger<GlobalObject>::value,

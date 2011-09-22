@@ -435,8 +435,9 @@ JSGlobalData*& JSGlobalData::sharedInstanceInternal() {
 }
 
 #if ENABLE(JIT)
-NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function) {
-  return jitStubs->hostFunctionStub(this, function);
+NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function,
+                                                NativeFunction constructor) {
+  return jitStubs->hostFunctionStub(this, function, constructor);
 }
 NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function,
                                                 ThunkGenerator generator,
@@ -444,9 +445,9 @@ NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function,
   return jitStubs->hostFunctionStub(this, function, generator, intrinsic);
 }
 #else
-NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function) {
-  return NativeExecutable::create(*this, function,
-                                  callHostFunctionAsConstructor);
+NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function,
+                                                NativeFunction constructor) {
+  return NativeExecutable::create(*this, function, constructor);
 }
 #endif
 

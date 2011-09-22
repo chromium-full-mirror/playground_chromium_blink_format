@@ -42,7 +42,6 @@ class FunctionPrototype : public InternalFunction {
 
   void addFunctionProperties(ExecState*,
                              JSGlobalObject*,
-                             Structure* functionStructure,
                              JSFunction** callFunction,
                              JSFunction** applyFunction);
 

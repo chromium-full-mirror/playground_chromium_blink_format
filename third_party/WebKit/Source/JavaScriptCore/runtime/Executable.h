@@ -210,6 +210,7 @@ class NativeExecutable : public ExecutableBase {
   ~NativeExecutable();
 
   NativeFunction function() { return m_function; }
+  NativeFunction constructor() { return m_constructor; }
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
@@ -244,7 +245,6 @@ class NativeExecutable : public ExecutableBase {
 #endif
 
  private:
-#if ENABLE(JIT)
   NativeExecutable(JSGlobalData& globalData,
                    NativeFunction function,
                    NativeFunction constructor)
@@ -253,22 +253,8 @@ class NativeExecutable : public ExecutableBase {
                        NUM_PARAMETERS_IS_HOST),
         m_function(function),
         m_constructor(constructor) {}
-#else
-  NativeExecutable(JSGlobalData& globalData,
-                   NativeFunction function,
-                   NativeFunction constructor)
-      : ExecutableBase(globalData,
-                       globalData.nativeExecutableStructure.get(),
-                       NUM_PARAMETERS_IS_HOST),
-        m_function(function),
-        m_constructor(constructor) {}
-#endif
 
   NativeFunction m_function;
-  // Probably should be a NativeConstructor, but this will currently require
-  // rewriting the JIT
-  // trampoline. It may be easier to make NativeFunction be passed 'this' as a
-  // part of the ArgList.
   NativeFunction m_constructor;
 
   DFG::Intrinsic m_intrinsic;
@@ -707,6 +693,11 @@ inline bool JSFunction::isHostFunction() const {
 inline NativeFunction JSFunction::nativeFunction() {
   ASSERT(isHostFunction());
   return static_cast<NativeExecutable*>(m_executable.get())->function();
+}
+
+inline NativeFunction JSFunction::nativeConstructor() {
+  ASSERT(isHostFunction());
+  return static_cast<NativeExecutable*>(m_executable.get())->constructor();
 }
 
 inline bool isHostFunction(JSValue value, NativeFunction nativeFunction) {

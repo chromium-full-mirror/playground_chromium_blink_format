@@ -348,7 +348,9 @@ class JITThunks {
 
   MacroAssemblerCodeRef ctiStub(JSGlobalData*, ThunkGenerator);
 
-  NativeExecutable* hostFunctionStub(JSGlobalData*, NativeFunction);
+  NativeExecutable* hostFunctionStub(JSGlobalData*,
+                                     NativeFunction,
+                                     NativeFunction constructor);
   NativeExecutable* hostFunctionStub(JSGlobalData*,
                                      NativeFunction,
                                      ThunkGenerator,

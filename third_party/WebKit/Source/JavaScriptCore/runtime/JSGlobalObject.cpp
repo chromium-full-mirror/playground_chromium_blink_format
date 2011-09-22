@@ -46,6 +46,7 @@
 #include "ErrorPrototype.h"
 #include "FunctionConstructor.h"
 #include "FunctionPrototype.h"
+#include "JSBoundFunction.h"
 #include "JSFunction.h"
 #include "JSGlobalObjectFunctions.h"
 #include "JSLock.h"
@@ -207,6 +208,10 @@ void JSGlobalObject::reset(JSValue prototype) {
       exec->globalData(), this,
       JSFunction::createStructure(exec->globalData(), this,
                                   m_functionPrototype.get()));
+  m_boundFunctionStructure.set(
+      exec->globalData(), this,
+      JSBoundFunction::createStructure(exec->globalData(), this,
+                                       m_functionPrototype.get()));
   m_namedFunctionStructure.set(
       exec->globalData(), this,
       Structure::addPropertyTransition(
@@ -219,8 +224,8 @@ void JSGlobalObject::reset(JSValue prototype) {
                                         m_functionPrototype.get()));
   JSFunction* callFunction = 0;
   JSFunction* applyFunction = 0;
-  m_functionPrototype->addFunctionProperties(
-      exec, this, m_functionStructure.get(), &callFunction, &applyFunction);
+  m_functionPrototype->addFunctionProperties(exec, this, &callFunction,
+                                             &applyFunction);
   m_callFunction.set(exec->globalData(), this, callFunction);
   m_applyFunction.set(exec->globalData(), this, applyFunction);
   m_objectPrototype.set(
@@ -467,8 +472,8 @@ void JSGlobalObject::reset(JSValue prototype) {
 
   m_evalFunction.set(
       exec->globalData(), this,
-      JSFunction::create(exec, this, m_functionStructure.get(), 1,
-                         exec->propertyNames().eval, globalFuncEval));
+      JSFunction::create(exec, this, 1, exec->propertyNames().eval,
+                         globalFuncEval));
   putDirectWithoutTransition(exec->globalData(), exec->propertyNames().eval,
                              m_evalFunction.get(), DontEnum);
 
@@ -551,6 +556,7 @@ void JSGlobalObject::visitChildren(SlotVisitor& visitor) {
   visitIfNeeded(visitor, &m_nullPrototypeObjectStructure);
   visitIfNeeded(visitor, &m_errorStructure);
   visitIfNeeded(visitor, &m_functionStructure);
+  visitIfNeeded(visitor, &m_boundFunctionStructure);
   visitIfNeeded(visitor, &m_namedFunctionStructure);
   visitIfNeeded(visitor, &m_numberObjectStructure);
   visitIfNeeded(visitor, &m_regExpMatchesArrayStructure);
