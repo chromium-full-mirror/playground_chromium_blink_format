@@ -125,6 +125,10 @@ class RenderFlowThread : public RenderBlock {
     m_regionFittingDisableCount--;
   }
 
+  bool regionsHaveUniformLogicalWidth() const {
+    return m_regionsHaveUniformLogicalWidth;
+  }
+
   RenderRegion* mapFromFlowToRegion(TransformState&) const;
 
  private:
@@ -161,6 +165,7 @@ class RenderFlowThread : public RenderBlock {
 
   bool m_hasValidRegions;
   bool m_regionsInvalidated;
+  bool m_regionsHaveUniformLogicalWidth;
   unsigned m_regionFittingDisableCount;
 };
 
