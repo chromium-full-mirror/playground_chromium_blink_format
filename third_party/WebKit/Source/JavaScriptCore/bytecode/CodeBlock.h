@@ -946,12 +946,14 @@ class CodeBlock : public WeakReferenceHarvester {
   bool shouldOptimizeNow() { return false; }
 #endif
 
+#if ENABLE(JIT)
   void reoptimize(JSGlobalData& globalData) {
     ASSERT(replacement() != this);
     replacement()->jettison(globalData);
     countReoptimization();
     optimizeAfterWarmUp();
   }
+#endif
 
 #if ENABLE(VERBOSE_VALUE_PROFILE)
   void dumpValueProfiles();
