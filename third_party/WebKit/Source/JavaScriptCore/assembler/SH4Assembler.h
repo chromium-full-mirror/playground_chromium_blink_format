@@ -1378,8 +1378,8 @@ class SH4Assembler {
                                  reinterpret_cast<uint16_t*>(code));
   }
 
-  void* executableCopy(JSGlobalData& globalData, ExecutablePool* allocator) {
-    return m_buffer.executableCopy(globalData, allocator);
+  PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData& globalData) {
+    return m_buffer.executableCopy(globalData);
   }
 
   void prefix(uint16_t pre) { m_buffer.putByte(pre); }
