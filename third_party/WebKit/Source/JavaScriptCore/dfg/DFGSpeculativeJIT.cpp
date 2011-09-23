@@ -2051,6 +2051,7 @@ void SpeculativeJIT::compile(Node& node) {
                                           node.varNumber() * sizeof(Register)));
       writeBarrier(scopeChain.gpr(), value.gpr(), node.child2(),
                    WriteBarrierForVariableAccess, scratchGPR);
+      noResult(m_compileIndex);
       break;
     }
     case GetById: {
