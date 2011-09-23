@@ -58,7 +58,6 @@ class CCLayerDelegate {
  public:
   virtual ~CCLayerDelegate() {}
   virtual bool drawsContent() const = 0;
-  virtual bool preserves3D() const = 0;
   virtual void paintContents(GraphicsContext&, const IntRect& clip) = 0;
   virtual void notifySyncRequired() = 0;
 };
@@ -168,7 +167,8 @@ class LayerChromium : public RefCounted<LayerChromium> {
     setNeedsCommit();
   }
 
-  bool preserves3D() const { return m_delegate && m_delegate->preserves3D(); }
+  void setPreserves3D(bool preserve3D) { m_preserves3D = preserve3D; }
+  bool preserves3D() const { return m_preserves3D; }
 
   void setUsesLayerScissor(bool usesLayerScissor) {
     m_usesLayerScissor = usesLayerScissor;
@@ -297,6 +297,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   bool m_doubleSided;
   bool m_usesLayerScissor;
   bool m_isNonCompositedContent;
+  bool m_preserves3D;
 
   TransformationMatrix m_transform;
   TransformationMatrix m_sublayerTransform;
