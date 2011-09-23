@@ -142,6 +142,7 @@ void CCRenderSurface::drawLayer(LayerRendererChromium* layerRenderer,
     return;
 
   FloatQuad quad = deviceMatrix.mapQuad(layerRenderer->sharedGeometryQuad());
+  CCLayerQuad deviceRect = CCLayerQuad(FloatQuad(quad.boundingBox()));
   CCLayerQuad layerQuad = CCLayerQuad(quad);
 
 #if defined(OS_CHROMEOS)
@@ -153,8 +154,10 @@ void CCRenderSurface::drawLayer(LayerRendererChromium* layerRenderer,
       (!quad.isRectilinear() || !quad.boundingBox().isExpressibleAsIntRect());
 #endif
 
-  if (useAA)
+  if (useAA) {
+    deviceRect.inflateAntiAliasingDistance();
     layerQuad.inflateAntiAliasingDistance();
+  }
 
   bool useMask = false;
   if (maskLayer && maskLayer->drawsContent())
@@ -166,27 +169,27 @@ void CCRenderSurface::drawLayer(LayerRendererChromium* layerRenderer,
       const MaskProgramAA* program =
           layerRenderer->renderSurfaceMaskProgramAA();
       drawSurface(layerRenderer, maskLayer, drawTransform, deviceMatrix,
-                  layerQuad, program,
+                  deviceRect, layerQuad, program,
                   program->fragmentShader().maskSamplerLocation(),
                   program->vertexShader().pointLocation(),
                   program->fragmentShader().edgeLocation());
     } else {
       const MaskProgram* program = layerRenderer->renderSurfaceMaskProgram();
       drawSurface(layerRenderer, maskLayer, drawTransform, deviceMatrix,
-                  layerQuad, program,
+                  deviceRect, layerQuad, program,
                   program->fragmentShader().maskSamplerLocation(), -1, -1);
     }
   } else {
     if (useAA) {
       const ProgramAA* program = layerRenderer->renderSurfaceProgramAA();
       drawSurface(layerRenderer, maskLayer, drawTransform, deviceMatrix,
-                  layerQuad, program, -1,
+                  deviceRect, layerQuad, program, -1,
                   program->vertexShader().pointLocation(),
                   program->fragmentShader().edgeLocation());
     } else {
       const Program* program = layerRenderer->renderSurfaceProgram();
       drawSurface(layerRenderer, maskLayer, drawTransform, deviceMatrix,
-                  layerQuad, program, -1, -1, -1);
+                  deviceRect, layerQuad, program, -1, -1, -1);
     }
   }
 }
@@ -196,6 +199,7 @@ void CCRenderSurface::drawSurface(LayerRendererChromium* layerRenderer,
                                   CCLayerImpl* maskLayer,
                                   const TransformationMatrix& drawTransform,
                                   const TransformationMatrix& deviceTransform,
+                                  const CCLayerQuad& deviceRect,
                                   const CCLayerQuad& layerQuad,
                                   const T* program,
                                   int shaderMaskSamplerLocation,
@@ -219,9 +223,10 @@ void CCRenderSurface::drawSurface(LayerRendererChromium* layerRenderer,
   }
 
   if (shaderEdgeLocation != -1) {
-    float edge[12];
+    float edge[24];
     layerQuad.toFloatArray(edge);
-    GLC(context3D, context3D->uniform3fv(shaderEdgeLocation, edge, 4));
+    deviceRect.toFloatArray(&edge[12]);
+    GLC(context3D, context3D->uniform3fv(shaderEdgeLocation, edge, 8));
   }
 
   // Map device space quad to layer space.

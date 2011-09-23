@@ -128,6 +128,7 @@ class CCRenderSurface {
                    CCLayerImpl*,
                    const TransformationMatrix& drawTransform,
                    const TransformationMatrix& deviceTransform,
+                   const CCLayerQuad& deviceRect,
                    const CCLayerQuad&,
                    const T* program,
                    int shaderMaskSamplerLocation,

@@ -105,6 +105,7 @@ void CCTiledLayerImpl::draw(LayerRendererChromium* layerRenderer) {
     return;
 
   FloatQuad quad = deviceMatrix.mapQuad(FloatQuad(layerRect));
+  CCLayerQuad deviceRect = CCLayerQuad(FloatQuad(quad.boundingBox()));
   CCLayerQuad layerQuad = CCLayerQuad(quad);
 
 #if defined(OS_CHROMEOS)
@@ -117,8 +118,10 @@ void CCTiledLayerImpl::draw(LayerRendererChromium* layerRenderer) {
        (!quad.isRectilinear() || !quad.boundingBox().isExpressibleAsIntRect()));
 #endif
 
-  if (useAA)
+  if (useAA) {
+    deviceRect.inflateAntiAliasingDistance();
     layerQuad.inflateAntiAliasingDistance();
+  }
 
   GraphicsContext3D* context = layerRenderer->context();
   if (isNonCompositedContent()) {
@@ -131,13 +134,13 @@ void CCTiledLayerImpl::draw(LayerRendererChromium* layerRenderer) {
       if (useAA) {
         const ProgramAA* program = layerRenderer->tilerProgramAA();
         drawTiles(layerRenderer, layerRect, m_tilingTransform, deviceMatrix,
-                  layerQuad, drawOpacity(), program,
+                  deviceRect, layerQuad, drawOpacity(), program,
                   program->fragmentShader().fragmentTexTransformLocation(),
                   program->fragmentShader().edgeLocation());
       } else {
         const Program* program = layerRenderer->tilerProgram();
         drawTiles(layerRenderer, layerRect, m_tilingTransform, deviceMatrix,
-                  layerQuad, drawOpacity(), program, -1, -1);
+                  deviceRect, layerQuad, drawOpacity(), program, -1, -1);
       }
       break;
     case LayerTextureUpdater::SampledTexelFormatBGRA:
@@ -145,13 +148,13 @@ void CCTiledLayerImpl::draw(LayerRendererChromium* layerRenderer) {
         const ProgramSwizzleAA* program =
             layerRenderer->tilerProgramSwizzleAA();
         drawTiles(layerRenderer, layerRect, m_tilingTransform, deviceMatrix,
-                  layerQuad, drawOpacity(), program,
+                  deviceRect, layerQuad, drawOpacity(), program,
                   program->fragmentShader().fragmentTexTransformLocation(),
                   program->fragmentShader().edgeLocation());
       } else {
         const ProgramSwizzle* program = layerRenderer->tilerProgramSwizzle();
         drawTiles(layerRenderer, layerRect, m_tilingTransform, deviceMatrix,
-                  layerQuad, drawOpacity(), program, -1, -1);
+                  deviceRect, layerQuad, drawOpacity(), program, -1, -1);
       }
       break;
     default:
@@ -187,6 +190,7 @@ void CCTiledLayerImpl::drawTiles(LayerRendererChromium* layerRenderer,
                                  const IntRect& contentRect,
                                  const TransformationMatrix& globalTransform,
                                  const TransformationMatrix& deviceTransform,
+                                 const CCLayerQuad& deviceRect,
                                  const CCLayerQuad& contentQuad,
                                  float opacity,
                                  const T* program,
@@ -201,9 +205,10 @@ void CCTiledLayerImpl::drawTiles(LayerRendererChromium* layerRenderer,
   TransformationMatrix quadTransform = deviceTransform.inverse();
 
   if (edgeLocation != -1) {
-    float edge[12];
+    float edge[24];
     contentQuad.toFloatArray(edge);
-    GLC(context, context->uniform3fv(edgeLocation, edge, 4));
+    deviceRect.toFloatArray(&edge[12]);
+    GLC(context, context->uniform3fv(edgeLocation, edge, 8));
   }
 
   CCLayerQuad::Edge prevEdgeY = contentQuad.top();
