@@ -161,10 +161,27 @@ class JITCodeGenerator {
       m_gprs.release(info.gpr());
   }
 
+  static void markCellCard(MacroAssembler&,
+                           GPRReg ownerGPR,
+                           GPRReg scratchGPR1,
+                           GPRReg scratchGPR2);
   static void writeBarrier(MacroAssembler&,
                            GPRReg ownerGPR,
-                           GPRReg scratchGPR,
+                           GPRReg scratchGPR1,
+                           GPRReg scratchGPR2,
                            WriteBarrierUseKind);
+
+  void writeBarrier(GPRReg ownerGPR,
+                    GPRReg valueGPR,
+                    NodeIndex valueIndex,
+                    WriteBarrierUseKind,
+                    GPRReg scratchGPR1 = InvalidGPRReg,
+                    GPRReg scratchGPR2 = InvalidGPRReg);
+  void writeBarrier(JSCell* owner,
+                    GPRReg valueGPR,
+                    NodeIndex valueIndex,
+                    WriteBarrierUseKind,
+                    GPRReg scratchGPR1 = InvalidGPRReg);
 
   static GPRReg selectScratchGPR(GPRReg preserve1 = InvalidGPRReg,
                                  GPRReg preserve2 = InvalidGPRReg,
@@ -415,6 +432,8 @@ class JITCodeGenerator {
 
   bool isKnownBoolean(NodeIndex);
 
+  bool isKnownNotCell(NodeIndex);
+
   // Checks/accessors for constant values.
   bool isConstant(NodeIndex nodeIndex) { return m_jit.isConstant(nodeIndex); }
   bool isJSConstant(NodeIndex nodeIndex) {
@@ -626,8 +645,9 @@ class JITCodeGenerator {
       unsigned identifierNumber,
       JITCompiler::Jump slowPathTarget = JITCompiler::Jump(),
       NodeType = GetById);
-  void cachedPutById(GPRReg baseGPR,
-                     GPRReg valueGPR,
+  void cachedPutById(GPRReg base,
+                     GPRReg value,
+                     NodeIndex valueIndex,
                      GPRReg scratchGPR,
                      unsigned identifierNumber,
                      PutKind,
@@ -1262,6 +1282,7 @@ class StorageOperand {
 
 class GPRTemporary {
  public:
+  GPRTemporary();
   GPRTemporary(JITCodeGenerator*);
   GPRTemporary(JITCodeGenerator*, GPRReg specific);
   GPRTemporary(JITCodeGenerator*, SpeculateIntegerOperand&);
@@ -1276,7 +1297,12 @@ class GPRTemporary {
   GPRTemporary(JITCodeGenerator*, JSValueOperand&);
   GPRTemporary(JITCodeGenerator*, StorageOperand&);
 
-  ~GPRTemporary() { m_jit->unlock(gpr()); }
+  void adopt(GPRTemporary&);
+
+  ~GPRTemporary() {
+    if (m_jit)
+      m_jit->unlock(gpr());
+  }
 
   GPRReg gpr() {
     ASSERT(m_gpr != InvalidGPRReg);

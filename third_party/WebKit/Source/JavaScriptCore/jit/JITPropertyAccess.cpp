@@ -229,8 +229,8 @@ void JIT::emit_op_put_by_val(Instruction* currentInstruction) {
                       OBJECT_OFFSETOF(ArrayStorage, m_vector[0])));
 
   Label storeResult(this);
-  emitGetVirtualRegister(value, regT0);
-  storePtr(regT0, BaseIndex(regT2, regT1, ScalePtr,
+  emitGetVirtualRegister(value, regT3);
+  storePtr(regT3, BaseIndex(regT2, regT1, ScalePtr,
                             OBJECT_OFFSETOF(ArrayStorage, m_vector[0])));
   Jump end = jump();
 
@@ -241,12 +241,14 @@ void JIT::emit_op_put_by_val(Instruction* currentInstruction) {
            Address(regT2, OBJECT_OFFSETOF(ArrayStorage, m_length)))
       .linkTo(storeResult, this);
 
-  move(regT1, regT0);
-  add32(TrustedImm32(1), regT0);
-  store32(regT0, Address(regT2, OBJECT_OFFSETOF(ArrayStorage, m_length)));
+  add32(TrustedImm32(1),
+        Address(regT2, OBJECT_OFFSETOF(ArrayStorage, m_length)));
   jump().linkTo(storeResult, this);
 
   end.link(this);
+
+  emitWriteBarrier(regT0, regT3, regT1, regT3, ShouldFilterImmediates,
+                   WriteBarrierForPropertyAccess);
 }
 
 void JIT::emitSlow_op_put_by_val(Instruction* currentInstruction,
@@ -508,8 +510,6 @@ void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
   // Structure does not match.
   emitJumpSlowCaseIfNotJSCell(regT0, baseVReg);
 
-  emitWriteBarrier(regT0, regT2, WriteBarrierForPropertyAccess);
-
   BEGIN_UNINTERRUPTED_SEQUENCE(sequencePutById);
 
   Label hotPathBegin(this);
@@ -526,11 +526,14 @@ void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
   ASSERT_JIT_OFFSET(differenceBetween(hotPathBegin, structureToCompare),
                     patchOffsetPutByIdStructure);
 
-  loadPtr(Address(regT0, JSObject::offsetOfPropertyStorage()), regT0);
+  loadPtr(Address(regT0, JSObject::offsetOfPropertyStorage()), regT2);
   DataLabel32 displacementLabel = storePtrWithAddressOffsetPatch(
-      regT1, Address(regT0, patchPutByIdDefaultOffset));
+      regT1, Address(regT2, patchPutByIdDefaultOffset));
 
   END_UNINTERRUPTED_SEQUENCE(sequencePutById);
+
+  emitWriteBarrier(regT0, regT1, regT2, regT3, ShouldFilterImmediates,
+                   WriteBarrierForPropertyAccess);
 
   ASSERT_JIT_OFFSET_UNUSED(displacementLabel,
                            differenceBetween(hotPathBegin, displacementLabel),
@@ -632,7 +635,10 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
     restoreReturnAddressBeforeReturn(regT3);
   }
 
-  emitWriteBarrier(regT0, regT2, WriteBarrierForPropertyAccess);
+  // Planting the new structure triggers the write barrier so we need
+  // an unconditional barrier here.
+  emitWriteBarrier(regT0, regT1, regT2, regT3, UnconditionalWriteBarrier,
+                   WriteBarrierForPropertyAccess);
 
   storePtr(TrustedImmPtr(newStructure),
            Address(regT0, JSCell::structureOffset()));
@@ -1229,7 +1235,8 @@ void JIT::emit_op_put_scoped_var(Instruction* currentInstruction) {
     loadPtr(Address(regT1, OBJECT_OFFSETOF(ScopeChainNode, next)), regT1);
   loadPtr(Address(regT1, OBJECT_OFFSETOF(ScopeChainNode, object)), regT1);
 
-  emitWriteBarrier(regT1, regT2, WriteBarrierForVariableAccess);
+  emitWriteBarrier(regT1, regT0, regT2, regT3, ShouldFilterImmediates,
+                   WriteBarrierForVariableAccess);
 
   loadPtr(Address(regT1, JSVariableObject::offsetOfRegisters()), regT1);
   storePtr(regT0,
@@ -1249,29 +1256,78 @@ void JIT::emit_op_put_global_var(Instruction* currentInstruction) {
   JSGlobalObject* globalObject = m_codeBlock->globalObject();
 
   emitGetVirtualRegister(currentInstruction[2].u.operand, regT0);
+
   move(TrustedImmPtr(globalObject), regT1);
-
-  emitWriteBarrier(regT1, regT2, WriteBarrierForVariableAccess);
-
   loadPtr(Address(regT1, JSVariableObject::offsetOfRegisters()), regT1);
   storePtr(regT0,
            Address(regT1, currentInstruction[1].u.operand * sizeof(Register)));
+  emitWriteBarrier(globalObject, regT0, regT2, ShouldFilterImmediates,
+                   WriteBarrierForVariableAccess);
 }
 
+#endif  // USE(JSVALUE64)
+
 void JIT::emitWriteBarrier(RegisterID owner,
+                           RegisterID value,
                            RegisterID scratch,
+                           RegisterID scratch2,
+                           WriteBarrierMode mode,
                            WriteBarrierUseKind useKind) {
   UNUSED_PARAM(owner);
   UNUSED_PARAM(scratch);
+  UNUSED_PARAM(scratch2);
   UNUSED_PARAM(useKind);
+  UNUSED_PARAM(value);
+  UNUSED_PARAM(mode);
   ASSERT(owner != scratch);
+  ASSERT(owner != scratch2);
 
 #if ENABLE(WRITE_BARRIER_PROFILING)
   emitCount(WriteBarrierCounters::jitCounterFor(useKind));
 #endif
+
+#if ENABLE(GGC)
+  Jump filterCells;
+  if (mode == ShouldFilterImmediates)
+    filterCells = emitJumpIfNotJSCell(value);
+  move(owner, scratch);
+  andPtr(TrustedImm32(static_cast<int32_t>(MarkedBlock::blockMask)), scratch);
+  move(owner, scratch2);
+  andPtr(TrustedImm32(static_cast<int32_t>(~MarkedBlock::blockMask)), scratch2);
+  rshift32(TrustedImm32(MarkedBlock::log2CardSize), scratch2);
+  store8(TrustedImm32(1),
+         BaseIndex(scratch, scratch2, TimesOne, MarkedBlock::offsetOfCards()));
+  if (mode == ShouldFilterImmediates)
+    filterCells.link(this);
+#endif
 }
 
-#endif  // USE(JSVALUE64)
+void JIT::emitWriteBarrier(JSCell* owner,
+                           RegisterID value,
+                           RegisterID scratch,
+                           WriteBarrierMode mode,
+                           WriteBarrierUseKind useKind) {
+  UNUSED_PARAM(owner);
+  UNUSED_PARAM(scratch);
+  UNUSED_PARAM(useKind);
+  UNUSED_PARAM(value);
+  UNUSED_PARAM(mode);
+
+#if ENABLE(WRITE_BARRIER_PROFILING)
+  emitCount(WriteBarrierCounters::jitCounterFor(useKind));
+#endif
+
+#if ENABLE(GGC)
+  Jump filterCells;
+  if (mode == ShouldFilterImmediates)
+    filterCells = emitJumpIfNotJSCell(value);
+  uint8_t* cardAddress = Heap::addressOfCardFor(owner);
+  move(TrustedImmPtr(cardAddress), scratch);
+  store8(TrustedImm32(1), Address(scratch));
+  if (mode == ShouldFilterImmediates)
+    filterCells.link(this);
+#endif
+}
 
 void JIT::testPrototype(JSValue prototype, JumpList& failureCases) {
   if (prototype.isNull())

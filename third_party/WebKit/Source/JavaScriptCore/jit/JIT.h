@@ -456,8 +456,19 @@ class JIT : private JSInterfaceJIT {
 
   void testPrototype(JSValue, JumpList& failureCases);
 
+  enum WriteBarrierMode { UnconditionalWriteBarrier, ShouldFilterImmediates };
+  // value register in write barrier is used before any scratch registers
+  // so may safely be the same as either of the scratch registers.
   void emitWriteBarrier(RegisterID owner,
+                        RegisterID valueTag,
                         RegisterID scratch,
+                        RegisterID scratch2,
+                        WriteBarrierMode,
+                        WriteBarrierUseKind);
+  void emitWriteBarrier(JSCell* owner,
+                        RegisterID value,
+                        RegisterID scratch,
+                        WriteBarrierMode,
                         WriteBarrierUseKind);
 
   template <typename ClassType, typename StructureType>

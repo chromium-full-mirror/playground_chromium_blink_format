@@ -77,6 +77,7 @@ class Heap {
 
   static void writeBarrier(const JSCell*, JSValue);
   static void writeBarrier(const JSCell*, JSCell*);
+  static uint8_t* addressOfCardFor(JSCell*);
 
   Heap(JSGlobalData*, HeapSize);
   ~Heap();
@@ -143,10 +144,6 @@ class Heap {
   static const size_t minExtraCost = 256;
   static const size_t maxExtraCost = 1024 * 1024;
 
-#if ENABLE(GGC)
-  static void writeBarrierFastCase(const JSCell* owner, JSCell*);
-#endif
-
   bool isValidAllocation(size_t);
   void reportExtraMemoryCostSlowCase(size_t);
   void canonicalizeBlocks();
@@ -167,8 +164,6 @@ class Heap {
   void sweep();
 
   RegisterFile& registerFile();
-
-  static void writeBarrierSlowCase(const JSCell*, JSCell*);
 
   void waitForRelativeTimeWhileHoldingLock(double relative);
   void waitForRelativeTime(double relative);
@@ -243,24 +238,21 @@ inline void Heap::setMarked(const void* cell) {
 }
 
 #if ENABLE(GGC)
-inline void Heap::writeBarrierFastCase(const JSCell* owner, JSCell* cell) {
-  if (MarkedBlock::blockFor(owner)->inNewSpace())
-    return;
-  writeBarrierSlowCase(owner, cell);
+inline uint8_t* Heap::addressOfCardFor(JSCell* cell) {
+  return MarkedBlock::blockFor(cell)->addressOfCardFor(cell);
 }
 
-inline void Heap::writeBarrier(const JSCell* owner, JSCell* cell) {
+inline void Heap::writeBarrier(const JSCell* owner, JSCell*) {
   WriteBarrierCounters::countWriteBarrier();
-  writeBarrierFastCase(owner, cell);
+  MarkedBlock::blockFor(owner)->setDirtyObject(owner);
 }
 
 inline void Heap::writeBarrier(const JSCell* owner, JSValue value) {
-  WriteBarrierCounters::countWriteBarrier();
   if (!value)
     return;
   if (!value.isCell())
     return;
-  writeBarrierFastCase(owner, value.asCell());
+  writeBarrier(owner, value.asCell());
 }
 #else
 
