@@ -734,13 +734,8 @@ void InspectorInstrumentation::didReceiveScriptResponseImpl(
 
 void InspectorInstrumentation::domContentLoadedEventFiredImpl(
     InstrumentingAgents* instrumentingAgents,
-    Frame* frame,
-    const KURL& url) {
-  DocumentLoader* documentLoader = frame->loader()->documentLoader();
-  ASSERT(documentLoader);
-
-  if (frame->page()->mainFrame() != frame ||
-      url != documentLoader->requestURL())
+    Frame* frame) {
+  if (frame->page()->mainFrame() != frame)
     return;
 
   if (InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent())
@@ -759,16 +754,11 @@ void InspectorInstrumentation::domContentLoadedEventFiredImpl(
 
 void InspectorInstrumentation::loadEventFiredImpl(
     InstrumentingAgents* instrumentingAgents,
-    Frame* frame,
-    const KURL& url) {
-  DocumentLoader* documentLoader = frame->loader()->documentLoader();
-  ASSERT(documentLoader);
-
+    Frame* frame) {
   if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
-    domAgent->loadEventFired(documentLoader->frame()->document());
+    domAgent->loadEventFired(frame->document());
 
-  if (frame->page()->mainFrame() != frame ||
-      url != documentLoader->requestURL())
+  if (frame->page()->mainFrame() != frame)
     return;
 
   if (InspectorTimelineAgent* timelineAgent =
