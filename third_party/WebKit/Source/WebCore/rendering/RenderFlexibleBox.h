@@ -51,7 +51,8 @@ class RenderFlexibleBox : public RenderBlock {
                            BlockLayoutPass = NormalLayoutPass);
 
  private:
-  class FlexibleBoxIterator;
+  class TreeOrderIterator;
+  class FlexOrderIterator;
   typedef WTF::HashMap<const RenderBox*, LayoutUnit> InflexibleFlexItemSize;
 
   LayoutUnit logicalBorderAndPaddingWidthForChild(RenderBox* child);
@@ -66,11 +67,12 @@ class RenderFlexibleBox : public RenderBlock {
   float logicalNegativeFlexForChild(RenderBox* child);
 
   void computePreferredLogicalWidth(bool relayoutChildren,
-                                    FlexibleBoxIterator&,
+                                    TreeOrderIterator&,
                                     LayoutUnit&,
                                     float& totalPositiveFlexibility,
                                     float& totalNegativeFlexibility);
   bool runFreeSpaceAllocationAlgorithmInlineDirection(
+      FlexOrderIterator&,
       LayoutUnit& availableFreeSpace,
       float& totalPositiveFlexibility,
       float& totalNegativeFlexibility,
@@ -78,6 +80,7 @@ class RenderFlexibleBox : public RenderBlock {
       WTF::Vector<LayoutUnit>& childSizes);
   void setLogicalOverrideSize(RenderBox* child, LayoutUnit childPreferredSize);
   void layoutAndPlaceChildrenInlineDirection(
+      FlexOrderIterator&,
       const WTF::Vector<LayoutUnit>& childSizes,
       LayoutUnit availableFreeSpace,
       float totalPositiveFlexibility);
