@@ -424,6 +424,11 @@ class Propagator {
         break;
       }
 
+      case ValueToDouble: {
+        // FIXME: should we predict double or number here?
+        break;
+      }
+
       case ValueAdd: {
         PredictedType left = m_predictions[node.child1()];
         PredictedType right = m_predictions[node.child2()];
@@ -658,6 +663,7 @@ class Propagator {
       // These get ignored because they don't return anything.
       case DFG::Jump:
       case Branch:
+      case Breakpoint:
       case Return:
       case CheckHasInstance:
       case Phi:
@@ -669,6 +675,7 @@ class Propagator {
       case Resolve:
       case ResolveBase:
       case ResolveBaseStrictPut:
+      case ResolveGlobal:
       case PutScopedVar:
         break;
 
@@ -676,9 +683,6 @@ class Propagator {
       case Phantom:
         break;
 
-      default:
-        ASSERT_NOT_REACHED();
-        break;
 #else
       default:
         break;
