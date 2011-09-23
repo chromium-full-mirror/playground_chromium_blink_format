@@ -128,6 +128,9 @@ class RenderFlowThread : public RenderBlock {
   bool regionsHaveUniformLogicalWidth() const {
     return m_regionsHaveUniformLogicalWidth;
   }
+  bool regionsHaveUniformLogicalHeight() const {
+    return m_regionsHaveUniformLogicalHeight;
+  }
 
   RenderRegion* mapFromFlowToRegion(TransformState&) const;
 
@@ -166,6 +169,7 @@ class RenderFlowThread : public RenderBlock {
   bool m_hasValidRegions;
   bool m_regionsInvalidated;
   bool m_regionsHaveUniformLogicalWidth;
+  bool m_regionsHaveUniformLogicalHeight;
   unsigned m_regionFittingDisableCount;
 };
 

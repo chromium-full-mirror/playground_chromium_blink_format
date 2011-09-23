@@ -1232,6 +1232,10 @@ class RenderBlock : public RenderBox {
   LayoutUnit pageRemainingLogicalHeightForOffset(
       LayoutUnit offset,
       bool includeBoundaryPoint = true) const;
+  bool pushToNextPageWithMinimumLogicalHeight(
+      LayoutUnit& adjustment,
+      LayoutUnit logicalOffset,
+      LayoutUnit minimumLogicalHeight) const;
 
   LayoutUnit adjustForUnsplittableChild(
       RenderBox* child,
