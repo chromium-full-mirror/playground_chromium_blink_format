@@ -67,6 +67,7 @@ class PlatformWebView {
 
 #if PLATFORM(QT)
   bool sendEvent(QEvent*);
+  void postEvent(QEvent*);
 #endif
 
   WKRect windowFrame();
