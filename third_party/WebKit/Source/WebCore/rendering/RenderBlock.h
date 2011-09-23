@@ -302,8 +302,6 @@ class RenderBlock : public RenderBox {
   LayoutUnit logicalLeftForChild(RenderBox* child) {
     return isHorizontalWritingMode() ? child->x() : child->y();
   }
-  // FIXME: Supporting layout deltas.
-  void setLogicalLocationForChild(RenderBox* child, const LayoutPoint&);
   void setLogicalLeftForChild(RenderBox* child,
                               LayoutUnit logicalLeft,
                               ApplyLayoutDeltaMode = DoNotApplyLayoutDelta);
