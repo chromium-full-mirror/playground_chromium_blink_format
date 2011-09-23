@@ -227,6 +227,10 @@ class CSSParser {
                                CSSGradientValue*,
                                bool expectComma);
 
+#if ENABLE(CSS_FILTERS)
+  PassRefPtr<CSSValueList> parseFilter();
+#endif
+
   PassRefPtr<CSSValueList> parseTransform();
   bool parseTransformOrigin(int propId,
                             int& propId1,
