@@ -68,7 +68,8 @@ class JSBoundFunction : public JSFunction {
   const static unsigned StructureFlags =
       OverridesHasInstance | Base::StructureFlags;
 
-  virtual void visitChildren(SlotVisitor&);
+  virtual void visitChildrenVirtual(SlotVisitor&);
+  static void visitChildren(JSCell*, SlotVisitor&);
 
  private:
   JSBoundFunction(ExecState*,

@@ -97,7 +97,8 @@ class RegExpObject : public JSNonFinalObject {
                                          Base::StructureFlags;
 
  private:
-  virtual void visitChildren(SlotVisitor&);
+  virtual void visitChildrenVirtual(SlotVisitor&);
+  static void visitChildren(JSCell*, SlotVisitor&);
 
   bool match(ExecState*);
 

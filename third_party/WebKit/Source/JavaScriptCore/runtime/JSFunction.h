@@ -153,7 +153,8 @@ class JSFunction : public JSNonFinalObject {
                                    PropertyNameArray&,
                                    EnumerationMode = ExcludeDontEnumProperties);
 
-  virtual void visitChildren(SlotVisitor&);
+  virtual void visitChildrenVirtual(SlotVisitor&);
+  static void visitChildren(JSCell*, SlotVisitor&);
 
  private:
   explicit JSFunction(VPtrStealingHackType);

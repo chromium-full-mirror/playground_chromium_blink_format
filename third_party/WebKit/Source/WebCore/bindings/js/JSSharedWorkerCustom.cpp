@@ -43,14 +43,19 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSSharedWorker::visitChildren(SlotVisitor& visitor) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+void JSSharedWorker::visitChildrenVirtual(SlotVisitor& visitor) {
+  visitChildren(this, visitor);
+}
+
+void JSSharedWorker::visitChildren(JSCell* cell, SlotVisitor& visitor) {
+  JSSharedWorker* thisObject = static_cast<JSSharedWorker*>(cell);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
-  ASSERT(structure()->typeInfo().overridesVisitChildren());
-  Base::visitChildren(visitor);
+  ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
+  Base::visitChildren(thisObject, visitor);
 
-  if (MessagePort* port = impl()->port())
+  if (MessagePort* port = thisObject->impl()->port())
     visitor.addOpaqueRoot(port);
 }
 

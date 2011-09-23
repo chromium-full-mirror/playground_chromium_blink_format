@@ -164,16 +164,21 @@ void JSBoundFunction::finishCreation(ExecState* exec,
   ASSERT(inherits(&s_info));
 }
 
-void JSBoundFunction::visitChildren(SlotVisitor& visitor) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+void JSBoundFunction::visitChildrenVirtual(SlotVisitor& visitor) {
+  visitChildren(this, visitor);
+}
+
+void JSBoundFunction::visitChildren(JSCell* cell, SlotVisitor& visitor) {
+  JSBoundFunction* thisObject = static_cast<JSBoundFunction*>(cell);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
-  ASSERT(structure()->typeInfo().overridesVisitChildren());
-  Base::visitChildren(visitor);
+  ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
+  Base::visitChildren(thisObject, visitor);
 
-  visitor.append(&m_targetFunction);
-  visitor.append(&m_boundThis);
-  visitor.append(&m_boundArgs);
+  visitor.append(&thisObject->m_targetFunction);
+  visitor.append(&thisObject->m_boundThis);
+  visitor.append(&thisObject->m_boundArgs);
 }
 
 }  // namespace JSC

@@ -48,13 +48,18 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSCSSRule::visitChildren(SlotVisitor& visitor) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+void JSCSSRule::visitChildrenVirtual(SlotVisitor& visitor) {
+  visitChildren(this, visitor);
+}
+
+void JSCSSRule::visitChildren(JSCell* cell, SlotVisitor& visitor) {
+  JSCSSRule* thisObject = static_cast<JSCSSRule*>(cell);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
-  ASSERT(structure()->typeInfo().overridesVisitChildren());
-  Base::visitChildren(visitor);
-  visitor.addOpaqueRoot(root(impl()));
+  ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
+  Base::visitChildren(thisObject, visitor);
+  visitor.addOpaqueRoot(root(thisObject->impl()));
 }
 
 JSValue toJS(ExecState* exec, JSDOMGlobalObject* globalObject, CSSRule* rule) {

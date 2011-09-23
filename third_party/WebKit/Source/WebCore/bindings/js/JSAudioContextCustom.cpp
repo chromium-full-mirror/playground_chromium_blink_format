@@ -42,13 +42,18 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSAudioContext::visitChildren(SlotVisitor& visitor) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+void JSAudioContext::visitChildrenVirtual(SlotVisitor& visitor) {
+  visitChildren(this, visitor);
+}
+
+void JSAudioContext::visitChildren(JSCell* cell, SlotVisitor& visitor) {
+  JSAudioContext* thisObject = static_cast<JSAudioContext*>(cell);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
-  ASSERT(structure()->typeInfo().overridesVisitChildren());
-  Base::visitChildren(visitor);
-  m_impl->visitJSEventListeners(visitor);
+  ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
+  Base::visitChildren(thisObject, visitor);
+  thisObject->m_impl->visitJSEventListeners(visitor);
 }
 
 EncodedJSValue JSC_HOST_CALL

@@ -82,7 +82,8 @@ class JSDOMWindowShell : public JSC::JSNonFinalObject {
       JSC::OverridesGetOwnPropertySlot | JSC::OverridesVisitChildren |
       JSC::OverridesGetPropertyNames | Base::StructureFlags;
 
-  virtual void visitChildren(JSC::SlotVisitor&);
+  virtual void visitChildrenVirtual(JSC::SlotVisitor&);
+  static void visitChildren(JSC::JSCell*, JSC::SlotVisitor&);
   virtual JSC::UString className() const;
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier& propertyName,

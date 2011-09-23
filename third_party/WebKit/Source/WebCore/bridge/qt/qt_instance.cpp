@@ -66,9 +66,15 @@ class QtRuntimeObject : public RuntimeObject {
 
   static const ClassInfo s_info;
 
-  virtual void visitChildren(SlotVisitor& visitor) {
-    RuntimeObject::visitChildren(visitor);
-    QtInstance* instance = static_cast<QtInstance*>(getInternalInstance());
+  virtual void visitChildrenVirtual(SlotVisitor& visitor) {
+    visitChildren(this, visitor);
+  }
+
+  static void visitChildren(JSCell* cell, SlotVisitor& visitor) {
+    QtRuntimeObject* thisObject = static_cast<QtRuntimeObject*>(cell);
+    RuntimeObject::visitChildren(thisObject, visitor);
+    QtInstance* instance =
+        static_cast<QtInstance*>(thisObject->getInternalInstance());
     if (instance)
       instance->visitAggregate(visitor);
   }

@@ -159,7 +159,8 @@ class Structure : public JSCell {
   JSValue storedPrototype() const { return m_prototype.get(); }
   JSValue prototypeForLookup(ExecState*) const;
   StructureChain* prototypeChain(ExecState*) const;
-  void visitChildren(SlotVisitor&);
+  void visitChildrenVirtual(SlotVisitor&);
+  static void visitChildren(JSCell*, SlotVisitor&);
 
   Structure* previousID() const {
     ASSERT(structure()->classInfo() == &s_info);

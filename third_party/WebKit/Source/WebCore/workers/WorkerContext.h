@@ -177,7 +177,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
   }
 #endif
   // These methods are used for GC marking. See
-  // JSWorkerContext::visitChildren(SlotVisitor&) in
+  // JSWorkerContext::visitChildrenVirtual(SlotVisitor&) in
   // JSWorkerContextCustom.cpp.
   WorkerNavigator* optionalNavigator() const { return m_navigator.get(); }
   WorkerLocation* optionalLocation() const { return m_location.get(); }

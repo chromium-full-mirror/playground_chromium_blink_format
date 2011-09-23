@@ -42,15 +42,20 @@ void DebuggerActivation::finishCreation(JSGlobalData& globalData,
   m_activation.set(globalData, this, static_cast<JSActivation*>(activation));
 }
 
-void DebuggerActivation::visitChildren(SlotVisitor& visitor) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+void DebuggerActivation::visitChildrenVirtual(SlotVisitor& visitor) {
+  visitChildren(this, visitor);
+}
+
+void DebuggerActivation::visitChildren(JSCell* cell, SlotVisitor& visitor) {
+  DebuggerActivation* thisObject = static_cast<DebuggerActivation*>(cell);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
-  ASSERT(structure()->typeInfo().overridesVisitChildren());
-  JSObject::visitChildren(visitor);
+  ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
+  JSObject::visitChildren(thisObject, visitor);
 
-  if (m_activation)
-    visitor.append(&m_activation);
+  if (thisObject->m_activation)
+    visitor.append(&thisObject->m_activation);
 }
 
 UString DebuggerActivation::className() const {
