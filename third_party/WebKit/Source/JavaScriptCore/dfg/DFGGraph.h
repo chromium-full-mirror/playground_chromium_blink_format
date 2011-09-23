@@ -92,6 +92,11 @@ struct StorageAccessData {
   // Structure*.
 };
 
+struct ResolveGlobalData {
+  unsigned identifierNumber;
+  unsigned resolveInfoIndex;
+};
+
 typedef Vector<BlockIndex, 2> PredecessorList;
 
 struct BasicBlock {
@@ -188,6 +193,10 @@ class Graph : public Vector<Node, 64> {
       case Construct:
       case GetByOffset:
       case GetScopedVar:
+      case Resolve:
+      case ResolveBase:
+      case ResolveBaseStrictPut:
+      case ResolveGlobal:
         return node.predict(prediction, source);
       default:
         return false;
@@ -292,6 +301,7 @@ class Graph : public Vector<Node, 64> {
   Vector<NodeIndex, 16> m_varArgChildren;
   Vector<MethodCheckData> m_methodCheckData;
   Vector<StorageAccessData> m_storageAccessData;
+  Vector<ResolveGlobalData> m_resolveGlobalData;
   unsigned m_preservedVars;
   unsigned m_parameterSlots;
 
