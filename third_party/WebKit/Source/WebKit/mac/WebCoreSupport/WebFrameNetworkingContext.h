@@ -29,9 +29,9 @@ class WebFrameNetworkingContext : public WebCore::FrameNetworkingContext {
   WebFrameNetworkingContext(WebCore::Frame* frame)
       : WebCore::FrameNetworkingContext(frame) {}
 
-  virtual bool needsSiteSpecificQuirks() const;
-  virtual bool localFileContentSniffingEnabled() const;
-  virtual WebCore::SchedulePairHashSet* scheduledRunLoopPairs() const;
+  virtual bool needsSiteSpecificQuirks() const OVERRIDE;
+  virtual bool localFileContentSniffingEnabled() const OVERRIDE;
+  virtual WebCore::SchedulePairHashSet* scheduledRunLoopPairs() const OVERRIDE;
   virtual WebCore::ResourceError blockedError(
-      const WebCore::ResourceRequest&) const;
+      const WebCore::ResourceRequest&) const OVERRIDE;
 };
