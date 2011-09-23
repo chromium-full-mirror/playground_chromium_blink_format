@@ -78,6 +78,7 @@ DFG::Intrinsic NativeExecutable::intrinsic() const {
 }
 #endif
 
+#if ENABLE(JIT)
 // Utility method used for jettisoning code blocks.
 template <typename T>
 static void jettisonCodeBlock(JSGlobalData& globalData, OwnPtr<T>& codeBlock) {
@@ -89,6 +90,7 @@ static void jettisonCodeBlock(JSGlobalData& globalData, OwnPtr<T>& codeBlock) {
   globalData.heap.addJettisonedCodeBlock(
       static_pointer_cast<CodeBlock>(codeBlockToJettison.release()));
 }
+#endif
 
 const ClassInfo ScriptExecutable::s_info = {"ScriptExecutable",
                                             &ExecutableBase::s_info, 0, 0};
@@ -252,11 +254,13 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
   return 0;
 }
 
+#if ENABLE(JIT)
 void EvalExecutable::jettisonOptimizedCode(JSGlobalData& globalData) {
   jettisonCodeBlock(globalData, m_evalCodeBlock);
   m_jitCodeForCall = m_evalCodeBlock->getJITCode();
   ASSERT(!m_jitCodeForCallWithArityCheck);
 }
+#endif
 
 void EvalExecutable::visitChildren(SlotVisitor& visitor) {
   ASSERT_GC_OBJECT_INHERITS(this, &s_info);
@@ -393,11 +397,13 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
   return 0;
 }
 
+#if ENABLE(JIT)
 void ProgramExecutable::jettisonOptimizedCode(JSGlobalData& globalData) {
   jettisonCodeBlock(globalData, m_programCodeBlock);
   m_jitCodeForCall = m_programCodeBlock->getJITCode();
   ASSERT(!m_jitCodeForCallWithArityCheck);
 }
+#endif
 
 void ProgramExecutable::unlinkCalls() {
 #if ENABLE(JIT)
@@ -650,6 +656,7 @@ JSObject* FunctionExecutable::compileForConstructInternal(
   return 0;
 }
 
+#if ENABLE(JIT)
 void FunctionExecutable::jettisonOptimizedCodeForCall(
     JSGlobalData& globalData) {
   jettisonCodeBlock(globalData, m_codeBlockForCall);
@@ -665,6 +672,7 @@ void FunctionExecutable::jettisonOptimizedCodeForConstruct(
   m_jitCodeForConstructWithArityCheck =
       m_codeBlockForConstruct->getJITCodeWithArityCheck();
 }
+#endif
 
 void FunctionExecutable::visitChildren(SlotVisitor& visitor) {
   ASSERT_GC_OBJECT_INHERITS(this, &s_info);
