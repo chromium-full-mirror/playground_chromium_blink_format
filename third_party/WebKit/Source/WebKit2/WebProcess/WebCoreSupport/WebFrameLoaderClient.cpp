@@ -291,12 +291,6 @@ bool WebFrameLoaderClient::dispatchDidLoadResourceFromMemoryCache(
   return false;
 }
 
-void WebFrameLoaderClient::dispatchDidLoadResourceByXMLHttpRequest(
-    unsigned long identifier,
-    const String&) {
-  notImplemented();
-}
-
 void WebFrameLoaderClient::dispatchDidHandleOnloadEvents() {
   WebPage* webPage = m_frame->page();
   if (!webPage)

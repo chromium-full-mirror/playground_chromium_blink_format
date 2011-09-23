@@ -41,23 +41,23 @@ class WebContextMenuClient : public WebCore::ContextMenuClient {
 
 #if USE(CROSS_PLATFORM_CONTEXT_MENUS)
   virtual PassOwnPtr<WebCore::ContextMenu> customizeMenu(
-      PassOwnPtr<WebCore::ContextMenu>);
+      PassOwnPtr<WebCore::ContextMenu>) OVERRIDE;
 #else
   virtual WebCore::PlatformMenuDescription getCustomMenuFromDefaultItems(
-      WebCore::ContextMenu*);
+      WebCore::ContextMenu*) OVERRIDE;
 #endif
   virtual void contextMenuItemSelected(WebCore::ContextMenuItem*,
-                                       const WebCore::ContextMenu*);
+                                       const WebCore::ContextMenu*) OVERRIDE;
 
-  virtual void downloadURL(const WebCore::KURL& url);
-  virtual void searchWithGoogle(const WebCore::Frame*);
-  virtual void lookUpInDictionary(WebCore::Frame*);
-  virtual bool isSpeaking();
-  virtual void speak(const String&);
-  virtual void stopSpeaking();
+  virtual void downloadURL(const WebCore::KURL&) OVERRIDE;
+  virtual void searchWithGoogle(const WebCore::Frame*) OVERRIDE;
+  virtual void lookUpInDictionary(WebCore::Frame*) OVERRIDE;
+  virtual bool isSpeaking() OVERRIDE;
+  virtual void speak(const String&) OVERRIDE;
+  virtual void stopSpeaking() OVERRIDE;
 
 #if PLATFORM(MAC)
-  virtual void searchWithSpotlight();
+  virtual void searchWithSpotlight() OVERRIDE;
 #endif
 
   WebPage* m_page;

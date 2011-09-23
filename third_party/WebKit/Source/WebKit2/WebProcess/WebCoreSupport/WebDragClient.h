@@ -48,32 +48,33 @@ class WebDragClient : public WebCore::DragClient {
 
  private:
   virtual void willPerformDragDestinationAction(WebCore::DragDestinationAction,
-                                                WebCore::DragData*);
+                                                WebCore::DragData*) OVERRIDE;
   virtual void willPerformDragSourceAction(WebCore::DragSourceAction,
                                            const WebCore::IntPoint&,
-                                           WebCore::Clipboard*);
-  virtual WebCore::DragDestinationAction actionMaskForDrag(WebCore::DragData*);
+                                           WebCore::Clipboard*) OVERRIDE;
+  virtual WebCore::DragDestinationAction actionMaskForDrag(
+      WebCore::DragData*) OVERRIDE;
   virtual WebCore::DragSourceAction dragSourceActionMaskForPoint(
-      const WebCore::IntPoint& windowPoint);
+      const WebCore::IntPoint& windowPoint) OVERRIDE;
 
-  virtual void startDrag(WebCore::DragImageRef dragImage,
+  virtual void startDrag(WebCore::DragImageRef,
                          const WebCore::IntPoint& dragImageOrigin,
                          const WebCore::IntPoint& eventPos,
                          WebCore::Clipboard*,
                          WebCore::Frame*,
-                         bool linkDrag = false);
+                         bool linkDrag = false) OVERRIDE;
 
 #if PLATFORM(MAC)
   virtual void declareAndWriteDragImage(NSPasteboard*,
                                         DOMElement*,
                                         NSURL*,
                                         NSString*,
-                                        WebCore::Frame*);
+                                        WebCore::Frame*) OVERRIDE;
 #endif
 
-  virtual void dragEnded();
+  virtual void dragEnded() OVERRIDE;
 
-  virtual void dragControllerDestroyed();
+  virtual void dragControllerDestroyed() OVERRIDE;
 
   WebPage* m_page;
 
