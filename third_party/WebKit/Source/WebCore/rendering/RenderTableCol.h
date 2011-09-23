@@ -62,6 +62,8 @@ class RenderTableCol : public RenderBox {
       RenderBoxModelObject* repaintContainer) const;
   virtual void imageChanged(WrappedImagePtr, const IntRect* = 0);
 
+  virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
+
   RenderTable* table() const;
 
   RenderObjectChildList m_children;

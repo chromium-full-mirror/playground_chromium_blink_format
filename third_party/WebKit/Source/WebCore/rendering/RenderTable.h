@@ -27,12 +27,12 @@
 #define RenderTable_h
 
 #include "CSSPropertyNames.h"
+#include "CollapsedBorderValue.h"
 #include "RenderBlock.h"
 #include <wtf/Vector.h>
 
 namespace WebCore {
 
-class CollapsedBorderValue;
 class RenderTableCol;
 class RenderTableCell;
 class RenderTableSection;
@@ -204,7 +204,12 @@ class RenderTable : public RenderBlock {
   RenderTableCell* cellBefore(const RenderTableCell*) const;
   RenderTableCell* cellAfter(const RenderTableCell*) const;
 
-  const CollapsedBorderValue* currentBorderStyle() const {
+  typedef Vector<CollapsedBorderValue> CollapsedBorderValues;
+  void invalidateCollapsedBorders() {
+    m_collapsedBordersValid = false;
+    m_collapsedBorders.clear();
+  }
+  const CollapsedBorderValue* currentBorderValue() const {
     return m_currentBorder;
   }
 
@@ -256,6 +261,7 @@ class RenderTable : public RenderBlock {
 
   void subtractCaptionRect(LayoutRect&) const;
 
+  void recalcCollapsedBorders();
   void recalcCaption(RenderBlock*) const;
   void recalcSections() const;
   void adjustLogicalHeightForCaption();
@@ -270,7 +276,9 @@ class RenderTable : public RenderBlock {
 
   OwnPtr<TableLayout> m_tableLayout;
 
+  CollapsedBorderValues m_collapsedBorders;
   const CollapsedBorderValue* m_currentBorder;
+  bool m_collapsedBordersValid : 1;
 
   mutable bool m_hasColElements : 1;
   mutable bool m_needsSectionRecalc : 1;
