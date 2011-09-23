@@ -42,7 +42,16 @@ QtFileDownloader::QtFileDownloader(Download* download,
     : m_download(download),
       m_reply(reply),
       m_error(QNetworkReply::NoError),
-      m_headersRead(false) {
+      m_headersRead(false) {}
+
+QtFileDownloader::~QtFileDownloader() {
+  if (!m_destinationFile)
+    return;
+
+  abortDownloadWritingAndEmitError(QtFileDownloader::DownloadErrorAborted);
+}
+
+void QtFileDownloader::start() {
   connect(m_reply.get(), SIGNAL(readyRead()), SLOT(onReadyRead()));
   connect(m_reply.get(), SIGNAL(finished()), SLOT(onFinished()));
   connect(m_reply.get(), SIGNAL(error(QNetworkReply::NetworkError)),
@@ -50,13 +59,6 @@ QtFileDownloader::QtFileDownloader(Download* download,
 
   // Call onReadyRead just in case some data is already waiting.
   onReadyRead();
-}
-
-QtFileDownloader::~QtFileDownloader() {
-  if (!m_destinationFile)
-    return;
-
-  abortDownloadWritingAndEmitError(QtFileDownloader::DownloadErrorAborted);
 }
 
 void QtFileDownloader::determineFilename() {

@@ -46,6 +46,7 @@ void Download::start(WebPage* initiatingWebPage) {
 
   m_qtDownloader = new QtFileDownloader(
       this, adoptPtr(manager->get(m_request.toNetworkRequest())));
+  m_qtDownloader->start();
 }
 
 void Download::startWithHandle(WebPage* initiatingPage,
