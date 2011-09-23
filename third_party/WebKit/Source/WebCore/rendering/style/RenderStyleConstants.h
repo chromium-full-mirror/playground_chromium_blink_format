@@ -230,20 +230,7 @@ enum EFlexAlign {
   AlignStretch,
   AlignBaseline
 };
-enum EFlexFlow {
-  FlowRow,
-  FlowRowReverse,
-  FlowColumn,
-  FlowColumnReverse,
-  FlowHorizontal,
-  FlowHorizontalReverse,
-  FlowHorizontalLeftToRight,
-  FlowHorizontalRightToLeft,
-  FlowVertical,
-  FlowVerticalReverse,
-  FlowVerticalTopToBottom,
-  FlowVerticalBottomToTop
-};
+enum EFlexFlow { FlowRow, FlowRowReverse, FlowColumn, FlowColumnReverse };
 
 enum ETextSecurity { TSNONE, TSDISC, TSCIRCLE, TSSQUARE };
 
