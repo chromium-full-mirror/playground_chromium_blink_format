@@ -136,7 +136,8 @@ class CachedResourceLoader {
           ResourceLoaderOptions(SendCallbacks,
                                 SniffContent,
                                 BufferData,
-                                AllowStoredCredentials));
+                                AllowStoredCredentials,
+                                AskClientForCrossOriginCredentials));
   CachedResource* revalidateResource(CachedResource*, ResourceLoadPriority);
   CachedResource* loadResource(CachedResource::Type,
                                ResourceRequest&,

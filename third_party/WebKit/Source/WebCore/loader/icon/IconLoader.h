@@ -56,10 +56,6 @@ class IconLoader : private SubresourceLoaderClient {
   virtual void didFinishLoading(SubresourceLoader*, double);
   virtual void didFail(SubresourceLoader*, const ResourceError&);
 
-  virtual void didReceiveAuthenticationChallenge(
-      SubresourceLoader*,
-      const AuthenticationChallenge&);
-
   void finishLoading(const KURL&, PassRefPtr<SharedBuffer> data);
   void clearLoadingState();
 
