@@ -70,6 +70,7 @@ class XSSAuditor {
                                 const String& replacementValue = String());
 
   String snippetForRange(const HTMLToken&, int start, int end);
+  String snippetForJavaScript(const String&);
   String decodedSnippetForAttribute(const HTMLToken&,
                                     const HTMLToken::Attribute&);
 
