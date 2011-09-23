@@ -263,7 +263,7 @@ void RenderLayerCompositor::updateCompositingLayers(
 
   switch (updateType) {
     case CompositingUpdateAfterLayoutOrStyleChange:
-    case CompositingUpdateOnPaitingOrHitTest:
+    case CompositingUpdateOnHitTest:
       checkForHierarchyUpdate = true;
       break;
     case CompositingUpdateOnScroll:
