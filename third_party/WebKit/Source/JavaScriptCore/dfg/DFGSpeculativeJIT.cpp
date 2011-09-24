@@ -2417,6 +2417,11 @@ void SpeculativeJIT::compile(Node& node) {
       break;
     }
 
+    case ForceOSRExit: {
+      terminateSpeculativeExecution();
+      break;
+    }
+
     case Phantom:
       // This is a no-op.
       noResult(m_compileIndex);
