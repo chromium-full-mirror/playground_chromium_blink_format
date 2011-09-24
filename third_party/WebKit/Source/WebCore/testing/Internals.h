@@ -97,6 +97,12 @@ class Internals : public RefCounted<Internals> {
   bool wasLastChangeUserEdit(Element* textField, ExceptionCode&);
   String suggestedValue(Element* inputElement, ExceptionCode&);
   void setSuggestedValue(Element* inputElement, const String&, ExceptionCode&);
+  void scrollElementToRect(Element*,
+                           long x,
+                           long y,
+                           long w,
+                           long h,
+                           ExceptionCode&);
 
   static const char* internalsId;
 
