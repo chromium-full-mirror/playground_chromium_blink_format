@@ -47,11 +47,11 @@ class NumberObject : public JSWrapperObject {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags), &s_info);
+                             TypeInfo(NumberObjectType, StructureFlags),
+                             &s_info);
   }
 
- private:
-  virtual JSValue getJSNumber();
+  JSValue getJSNumber() const;
 };
 
 NumberObject* constructNumber(ExecState*, JSGlobalObject*, JSValue);

@@ -46,7 +46,8 @@ class NumberPrototype : public NumberObject {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags), &s_info);
+                             TypeInfo(NumberObjectType, StructureFlags),
+                             &s_info);
   }
 
  protected:

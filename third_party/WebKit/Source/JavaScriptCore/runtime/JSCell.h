@@ -101,7 +101,7 @@ class JSCell {
   virtual bool deleteProperty(ExecState*, unsigned propertyName);
 
   virtual JSObject* toThisObject(ExecState*) const;
-  virtual JSValue getJSNumber();
+  JSValue getJSNumber() const;
   void* vptr() { return *reinterpret_cast<void**>(this); }
   void setVPtr(void* vptr) { *reinterpret_cast<void**>(this) = vptr; }
 
@@ -308,7 +308,7 @@ ALWAYS_INLINE double JSValue::toNumber(ExecState* exec) const {
   return toNumberSlowCase(exec);
 }
 
-inline JSValue JSValue::getJSNumber() {
+inline JSValue JSValue::getJSNumber() const {
   if (isInt32() || isDouble())
     return *this;
   if (isCell())
