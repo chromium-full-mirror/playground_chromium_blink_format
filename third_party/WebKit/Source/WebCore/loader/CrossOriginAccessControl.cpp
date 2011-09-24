@@ -145,11 +145,17 @@ bool passesAccessControlCheck(const ResourceResponse& response,
                               StoredCredentials includeCredentials,
                               SecurityOrigin* securityOrigin,
                               String& errorDescription) {
+  AtomicallyInitializedStatic(
+      AtomicString, accessControlAllowOrigin = "access-control-allow-origin");
+  AtomicallyInitializedStatic(
+      AtomicString,
+      accessControlAllowCredentials = "access-control-allow-credentials");
+
   // A wildcard Access-Control-Allow-Origin can not be used if credentials are
   // to be sent,
   // even with Access-Control-Allow-Credentials set to true.
   const String& accessControlOriginString =
-      response.httpHeaderField("Access-Control-Allow-Origin");
+      response.httpHeaderField(accessControlAllowOrigin);
   if (accessControlOriginString == "*" &&
       includeCredentials == DoNotAllowStoredCredentials)
     return true;
@@ -176,7 +182,7 @@ bool passesAccessControlCheck(const ResourceResponse& response,
 
   if (includeCredentials == AllowStoredCredentials) {
     const String& accessControlCredentialsString =
-        response.httpHeaderField("Access-Control-Allow-Credentials");
+        response.httpHeaderField(accessControlAllowCredentials);
     if (accessControlCredentialsString != "true") {
       errorDescription =
           "Credentials flag is true, but Access-Control-Allow-Credentials is "
