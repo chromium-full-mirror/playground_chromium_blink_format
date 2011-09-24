@@ -146,10 +146,11 @@ bool passesAccessControlCheck(const ResourceResponse& response,
                               SecurityOrigin* securityOrigin,
                               String& errorDescription) {
   AtomicallyInitializedStatic(
-      AtomicString, accessControlAllowOrigin = "access-control-allow-origin");
+      AtomicString&, accessControlAllowOrigin =
+                         *new AtomicString("access-control-allow-origin"));
   AtomicallyInitializedStatic(
-      AtomicString,
-      accessControlAllowCredentials = "access-control-allow-credentials");
+      AtomicString&, accessControlAllowCredentials =
+                         *new AtomicString("access-control-allow-credentials"));
 
   // A wildcard Access-Control-Allow-Origin can not be used if credentials are
   // to be sent,
