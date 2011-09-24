@@ -462,6 +462,13 @@ float SVGAnimationElement::calculatePercentFromKeyPoints(float percent) const {
   return (toKeyPoint - fromKeyPoint) * keyPointPercent + fromKeyPoint;
 }
 
+float SVGAnimationElement::calculatePercentForFromTo(float percent) const {
+  if (calcMode() == CalcModeDiscrete && m_keyTimes.size() == 2)
+    return percent > m_keyTimes[1] ? 1 : 0;
+
+  return percent;
+}
+
 void SVGAnimationElement::currentValuesFromKeyPoints(float percent,
                                                      float& effectivePercent,
                                                      String& from,
@@ -635,6 +642,8 @@ void SVGAnimationElement::updateAnimation(float percent,
            m_keyTimes.size() > 1)
     effectivePercent =
         calculatePercentForSpline(percent, calculateKeyTimesIndex(percent));
+  else if (animationMode() == FromToAnimation || animationMode() == ToAnimation)
+    effectivePercent = calculatePercentForFromTo(percent);
   else
     effectivePercent = percent;
 
