@@ -107,7 +107,7 @@ class JSCell {
     ASSERT(!isZapped());
     return *reinterpret_cast<void* const*>(this);
   }
-  void setVptr(void* vptr) {
+  void setVPtr(void* vptr) {
     *reinterpret_cast<void**>(this) = vptr;
     ASSERT(!isZapped());
   }
