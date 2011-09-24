@@ -28,6 +28,7 @@
 #include "DFGSpeculativeJIT.h"
 
 #if ENABLE(DFG_JIT)
+#if USE(JSVALUE64)
 
 namespace JSC {
 namespace DFG {
@@ -2696,4 +2697,5 @@ ValueRecovery SpeculativeJIT::computeValueRecoveryFor(
 }
 }  // namespace JSC::DFG
 
+#endif
 #endif

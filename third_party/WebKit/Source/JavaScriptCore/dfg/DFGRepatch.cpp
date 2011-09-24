@@ -135,6 +135,9 @@ static void generateProtoChainAccessStub(ExecState* exec,
   MacroAssembler stubJit;
 
   GPRReg baseGPR = static_cast<GPRReg>(stubInfo.baseGPR);
+#if USE(JSVALUE32_64)
+  GPRReg resultTagGPR = static_cast<GPRReg>(stubInfo.valueTagGPR);
+#endif
   GPRReg resultGPR = static_cast<GPRReg>(stubInfo.valueGPR);
   GPRReg scratchGPR = static_cast<GPRReg>(stubInfo.scratchGPR);
   bool needToRestoreScratch = false;
@@ -166,9 +169,22 @@ static void generateProtoChainAccessStub(ExecState* exec,
   }
 
   stubJit.loadPtr(protoObject->addressOfPropertyStorage(), resultGPR);
+#if USE(JSVALUE64)
   stubJit.loadPtr(MacroAssembler::Address(
                       resultGPR, offset * sizeof(WriteBarrier<Unknown>)),
                   resultGPR);
+#elif USE(JSVALUE32_64)
+  stubJit.load32(
+      MacroAssembler::Address(
+          resultGPR, offset * sizeof(WriteBarrier<Unknown>) +
+                         OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
+      resultTagGPR);
+  stubJit.load32(MacroAssembler::Address(
+                     resultGPR, offset * sizeof(WriteBarrier<Unknown>) +
+                                    OBJECT_OFFSETOF(EncodedValueDescriptor,
+                                                    asBits.payload)),
+                 resultGPR);
+#endif
 
   MacroAssembler::Jump success, fail;
 
@@ -197,6 +213,9 @@ static bool tryCacheGetByID(ExecState* exec,
   if (isJSArray(globalData, baseValue) &&
       propertyName == exec->propertyNames().length) {
     GPRReg baseGPR = static_cast<GPRReg>(stubInfo.baseGPR);
+#if USE(JSVALUE32_64)
+    GPRReg resultTagGPR = static_cast<GPRReg>(stubInfo.valueTagGPR);
+#endif
     GPRReg resultGPR = static_cast<GPRReg>(stubInfo.valueGPR);
     GPRReg scratchGPR = static_cast<GPRReg>(stubInfo.scratchGPR);
     bool needToRestoreScratch = false;
@@ -223,7 +242,13 @@ static bool tryCacheGetByID(ExecState* exec,
     failureCases.append(stubJit.branch32(MacroAssembler::LessThan, scratchGPR,
                                          MacroAssembler::TrustedImm32(0)));
 
+#if USE(JSVALUE64)
     stubJit.orPtr(GPRInfo::tagTypeNumberRegister, scratchGPR, resultGPR);
+#elif USE(JSVALUE32_64)
+    stubJit.move(scratchGPR, resultGPR);
+    stubJit.move(JITCompiler::TrustedImm32(0xffffffff),
+                 resultTagGPR);  // JSValue::Int32Tag
+#endif
 
     MacroAssembler::Jump success, fail;
 
@@ -434,6 +459,9 @@ static bool tryBuildGetByIDList(ExecState* exec,
     stubInfo.u.getByIdSelfList.listSize++;
 
     GPRReg baseGPR = static_cast<GPRReg>(stubInfo.baseGPR);
+#if USE(JSVALUE32_64)
+    GPRReg resultTagGPR = static_cast<GPRReg>(stubInfo.valueTagGPR);
+#endif
     GPRReg resultGPR = static_cast<GPRReg>(stubInfo.valueGPR);
 
     MacroAssembler stubJit;
@@ -446,9 +474,22 @@ static bool tryBuildGetByIDList(ExecState* exec,
     stubJit.loadPtr(
         MacroAssembler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),
         resultGPR);
+#if USE(JSVALUE64)
     stubJit.loadPtr(MacroAssembler::Address(
                         resultGPR, slot.cachedOffset() * sizeof(JSValue)),
                     resultGPR);
+#elif USE(JSVALUE32_64)
+    stubJit.load32(
+        MacroAssembler::Address(
+            resultGPR, slot.cachedOffset() * sizeof(JSValue) +
+                           OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
+        resultTagGPR);
+    stubJit.load32(MacroAssembler::Address(
+                       resultGPR, slot.cachedOffset() * sizeof(JSValue) +
+                                      OBJECT_OFFSETOF(EncodedValueDescriptor,
+                                                      asBits.payload)),
+                   resultGPR);
+#endif
 
     MacroAssembler::Jump success = stubJit.jump();
 
@@ -639,6 +680,9 @@ static bool tryCachePutByID(ExecState* exec,
       StructureChain* prototypeChain = structure->prototypeChain(exec);
 
       GPRReg baseGPR = static_cast<GPRReg>(stubInfo.baseGPR);
+#if USE(JSVALUE32_64)
+      GPRReg valueTagGPR = static_cast<GPRReg>(stubInfo.valueTagGPR);
+#endif
       GPRReg valueGPR = static_cast<GPRReg>(stubInfo.valueGPR);
       GPRReg scratchGPR = static_cast<GPRReg>(stubInfo.scratchGPR);
       bool needToRestoreScratch = false;
@@ -683,6 +727,7 @@ static bool tryCachePutByID(ExecState* exec,
       stubJit.storePtr(
           MacroAssembler::TrustedImmPtr(structure),
           MacroAssembler::Address(baseGPR, JSCell::structureOffset()));
+#if USE(JSVALUE64)
       if (structure->isUsingInlineStorage())
         stubJit.storePtr(
             valueGPR, MacroAssembler::Address(
@@ -696,6 +741,38 @@ static bool tryCachePutByID(ExecState* exec,
             valueGPR, MacroAssembler::Address(
                           scratchGPR, slot.cachedOffset() * sizeof(JSValue)));
       }
+#elif USE(JSVALUE32_64)
+      if (structure->isUsingInlineStorage()) {
+        stubJit.store32(valueGPR,
+                        MacroAssembler::Address(
+                            baseGPR, JSObject::offsetOfInlineStorage() +
+                                         slot.cachedOffset() * sizeof(JSValue) +
+                                         OBJECT_OFFSETOF(EncodedValueDescriptor,
+                                                         asBits.payload)));
+        stubJit.store32(valueTagGPR,
+                        MacroAssembler::Address(
+                            baseGPR, JSObject::offsetOfInlineStorage() +
+                                         slot.cachedOffset() * sizeof(JSValue) +
+                                         OBJECT_OFFSETOF(EncodedValueDescriptor,
+                                                         asBits.tag)));
+      } else {
+        stubJit.loadPtr(MacroAssembler::Address(
+                            baseGPR, JSObject::offsetOfPropertyStorage()),
+                        scratchGPR);
+        stubJit.store32(
+            valueGPR,
+            MacroAssembler::Address(
+                scratchGPR,
+                slot.cachedOffset() * sizeof(JSValue) +
+                    OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)));
+        stubJit.store32(
+            valueTagGPR,
+            MacroAssembler::Address(
+                scratchGPR,
+                slot.cachedOffset() * sizeof(JSValue) +
+                    OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
+      }
+#endif
 
       MacroAssembler::Jump success;
       MacroAssembler::Jump failure;
