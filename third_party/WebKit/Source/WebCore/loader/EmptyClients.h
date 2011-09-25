@@ -214,10 +214,8 @@ class EmptyChromeClient : public ChromeClient {
   virtual void exceededDatabaseQuota(Frame*, const String&) {}
 #endif
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   virtual void reachedMaxAppCacheSize(int64_t) {}
   virtual void reachedApplicationCacheOriginQuota(SecurityOrigin*, int64_t) {}
-#endif
 
 #if ENABLE(NOTIFICATIONS)
   virtual NotificationPresenter* notificationPresenter() const { return 0; }

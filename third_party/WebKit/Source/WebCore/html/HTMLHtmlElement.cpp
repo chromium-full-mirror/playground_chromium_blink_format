@@ -55,7 +55,6 @@ bool HTMLHtmlElement::isURLAttribute(Attribute* attribute) const {
   return attribute->name() == manifestAttr;
 }
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
 void HTMLHtmlElement::insertedByParser() {
   // When parsing a fragment, its dummy document has a null parser.
   if (!document()->parser() ||
@@ -77,5 +76,4 @@ void HTMLHtmlElement::insertedByParser() {
     documentLoader->applicationCacheHost()->selectCacheWithManifest(
         document()->completeURL(manifest));
 }
-#endif
 }

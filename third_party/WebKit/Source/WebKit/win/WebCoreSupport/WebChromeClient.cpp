@@ -624,8 +624,9 @@ void WebChromeClient::exceededDatabaseQuota(Frame* frame,
 }
 #endif
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
+// FIXME: Move this include to the top of the file with the other includes.
 #include "ApplicationCacheStorage.h"
+
 void WebChromeClient::reachedMaxAppCacheSize(int64_t spaceNeeded) {
   // FIXME: Free some space.
   notImplemented();
@@ -635,7 +636,6 @@ void WebChromeClient::reachedApplicationCacheOriginQuota(SecurityOrigin*,
                                                          int64_t) {
   notImplemented();
 }
-#endif
 
 void WebChromeClient::populateVisitedLinks() {
   COMPtr<IWebHistoryDelegate> historyDelegate;

@@ -244,7 +244,6 @@ void MainResourceLoader::willSendRequest(
   // started.
   m_documentLoader->setRequest(newRequest);
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (!redirectResponse.isNull()) {
     // We checked application cache for initial URL, now we need to check it for
     // redirected one.
@@ -252,7 +251,6 @@ void MainResourceLoader::willSendRequest(
     documentLoader()->applicationCacheHost()->maybeLoadMainResourceForRedirect(
         newRequest, m_substituteData);
   }
-#endif
 
   // FIXME: Ideally we'd stop the I/O until we hear back from the navigation
   // policy delegate
@@ -404,12 +402,10 @@ void MainResourceLoader::substituteMIMETypeFromPluginDatabase(
 #endif
 
 void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (documentLoader()
           ->applicationCacheHost()
           ->maybeLoadFallbackForMainResponse(request(), r))
     return;
-#endif
 
   HTTPHeaderMap::const_iterator it =
       r.httpHeaderFields().find(AtomicString("x-frame-options"));
@@ -513,10 +509,8 @@ void MainResourceLoader::didReceiveData(const char* data,
   ASSERT(!defersLoading());
 #endif
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   documentLoader()->applicationCacheHost()->mainResourceDataReceived(
       data, length, encodedDataLength, allAtOnce);
-#endif
 
   // The additional processing can do anything including possibly removing the
   // last
@@ -542,10 +536,7 @@ void MainResourceLoader::didFinishLoading(double finishTime) {
   // last
   // reference to this object.
   RefPtr<MainResourceLoader> protect(this);
-
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   RefPtr<DocumentLoader> dl = documentLoader();
-#endif
 
   ASSERT(!documentLoader()->timing()->responseEnd);
   documentLoader()->timing()->responseEnd =
@@ -555,17 +546,13 @@ void MainResourceLoader::didFinishLoading(double finishTime) {
   frameLoader()->finishedLoading();
   ResourceLoader::didFinishLoading(finishTime);
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   dl->applicationCacheHost()->finishedLoadingMainResource();
-#endif
 }
 
 void MainResourceLoader::didFail(const ResourceError& error) {
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (documentLoader()->applicationCacheHost()->maybeLoadFallbackForMainError(
           request(), error))
     return;
-#endif
 
 // There is a bug in CFNetwork where callbacks can be dispatched even when loads
 // are deferred.
@@ -674,10 +661,8 @@ bool MainResourceLoader::load(const ResourceRequest& r,
   documentLoader()->timing()->fetchStart = currentTime();
   ResourceRequest request(r);
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   documentLoader()->applicationCacheHost()->maybeLoadMainResource(
       request, m_substituteData);
-#endif
 
   bool defer = defersLoading();
   if (defer) {

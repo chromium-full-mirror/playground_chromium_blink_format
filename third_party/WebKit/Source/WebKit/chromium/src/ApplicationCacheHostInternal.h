@@ -31,8 +31,6 @@
 #include "config.h"
 #include "ApplicationCacheHost.h"
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
-
 #include "DocumentLoader.h"
 #include "WebApplicationCacheHostClient.h"
 #include "WebFrameClient.h"
@@ -85,5 +83,3 @@ class ApplicationCacheHostInternal
   OwnPtr<WebKit::WebApplicationCacheHost> m_outerHost;
 };
 }
-
-#endif  // ENABLE(OFFLINE_WEB_APPLICATIONS)

@@ -605,7 +605,6 @@ void WebChromeClient::exceededDatabaseQuota(Frame* frame,
 }
 #endif
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
 void WebChromeClient::reachedMaxAppCacheSize(int64_t) {
   notImplemented();
 }
@@ -614,7 +613,6 @@ void WebChromeClient::reachedApplicationCacheOriginQuota(SecurityOrigin*,
                                                          int64_t) {
   notImplemented();
 }
-#endif
 
 #if ENABLE(DASHBOARD_SUPPORT)
 void WebChromeClient::dashboardRegionsChanged() {

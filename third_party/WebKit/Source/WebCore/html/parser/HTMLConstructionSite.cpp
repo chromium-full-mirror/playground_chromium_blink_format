@@ -174,9 +174,7 @@ void HTMLConstructionSite::insertHTMLHtmlStartTagBeforeHTML(
                            m_fragmentScriptingPermission);
   m_openElements.pushHTMLHtmlElement(
       attach<Element>(m_attachmentRoot, element.get()));
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   element->insertedByParser();
-#endif
   dispatchDocumentElementAvailableIfNeeded();
 }
 

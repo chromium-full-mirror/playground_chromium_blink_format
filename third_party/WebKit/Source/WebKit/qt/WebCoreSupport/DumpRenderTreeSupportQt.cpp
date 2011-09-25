@@ -692,10 +692,8 @@ void DumpRenderTreeSupportQt::setEditingBehavior(
 }
 
 void DumpRenderTreeSupportQt::clearAllApplicationCaches() {
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   WebCore::cacheStorage().empty();
   WebCore::cacheStorage().vacuumDatabaseFile();
-#endif
 }
 
 void DumpRenderTreeSupportQt::dumpFrameLoader(bool b) {

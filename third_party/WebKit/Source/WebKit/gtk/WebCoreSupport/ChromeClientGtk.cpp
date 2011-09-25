@@ -594,7 +594,6 @@ void ChromeClient::exceededDatabaseQuota(Frame* frame,
 }
 #endif
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
 void ChromeClient::reachedMaxAppCacheSize(int64_t spaceNeeded) {
   // FIXME: Free some space.
   notImplemented();
@@ -604,7 +603,6 @@ void ChromeClient::reachedApplicationCacheOriginQuota(SecurityOrigin*,
                                                       int64_t) {
   notImplemented();
 }
-#endif
 
 void ChromeClient::runOpenPanel(Frame*,
                                 PassRefPtr<FileChooser> prpFileChooser) {

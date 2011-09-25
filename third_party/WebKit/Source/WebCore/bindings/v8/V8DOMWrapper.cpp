@@ -447,10 +447,8 @@ v8::Handle<v8::Value> V8DOMWrapper::convertEventTargetToV8Object(
     return wrapper;
   }
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (DOMApplicationCache* domAppCache = target->toDOMApplicationCache())
     return toV8(domAppCache);
-#endif
 
   if (EventSource* eventSource = target->toEventSource())
     return toV8(eventSource);

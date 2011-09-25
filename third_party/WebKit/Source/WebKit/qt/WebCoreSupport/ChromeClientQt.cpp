@@ -525,7 +525,6 @@ void ChromeClientQt::exceededDatabaseQuota(Frame* frame,
 }
 #endif
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
 void ChromeClientQt::reachedMaxAppCacheSize(int64_t) {
   // FIXME: Free some space.
   notImplemented();
@@ -548,7 +547,6 @@ void ChromeClientQt::reachedApplicationCacheOriginQuota(
       securityOrigin, defaultOriginQuota,
       static_cast<quint64>(totalSpaceNeeded));
 }
-#endif
 
 #if ENABLE(NOTIFICATIONS)
 NotificationPresenter* ChromeClientQt::notificationPresenter() const {

@@ -1128,9 +1128,7 @@ qint64 QWebSettings::offlineStorageDefaultQuota() {
     \sa offlineWebApplicationCachePath()
 */
 void QWebSettings::setOfflineWebApplicationCachePath(const QString& path) {
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   WebCore::cacheStorage().setCacheDirectory(path);
-#endif
 }
 
 /*!
@@ -1142,11 +1140,7 @@ void QWebSettings::setOfflineWebApplicationCachePath(const QString& path) {
     \sa setOfflineWebApplicationCachePath()
 */
 QString QWebSettings::offlineWebApplicationCachePath() {
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   return WebCore::cacheStorage().cacheDirectory();
-#else
-  return QString();
-#endif
 }
 
 /*!
@@ -1156,11 +1150,9 @@ QString QWebSettings::offlineWebApplicationCachePath() {
     to \a maximumSize.
 */
 void QWebSettings::setOfflineWebApplicationCacheQuota(qint64 maximumSize) {
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   WebCore::cacheStorage().empty();
   WebCore::cacheStorage().vacuumDatabaseFile();
   WebCore::cacheStorage().setMaximumSize(maximumSize);
-#endif
 }
 
 /*!
@@ -1169,11 +1161,7 @@ void QWebSettings::setOfflineWebApplicationCacheQuota(qint64 maximumSize) {
     Returns the value of the quota for the offline web application cache.
 */
 qint64 QWebSettings::offlineWebApplicationCacheQuota() {
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   return WebCore::cacheStorage().maximumSize();
-#else
-  return 0;
-#endif
 }
 
 /*!

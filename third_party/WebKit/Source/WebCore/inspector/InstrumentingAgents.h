@@ -76,10 +76,8 @@ class InstrumentingAgents {
         ,
         m_inspectorDatabaseAgent(0)
 #endif
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
         ,
         m_inspectorApplicationCacheAgent(0)
-#endif
 #if ENABLE(JAVASCRIPT_DEBUGGER)
         ,
         m_inspectorDebuggerAgent(0),
@@ -158,7 +156,6 @@ class InstrumentingAgents {
     m_inspectorDatabaseAgent = agent;
   }
 #endif
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   InspectorApplicationCacheAgent* inspectorApplicationCacheAgent() const {
     return m_inspectorApplicationCacheAgent;
   }
@@ -166,7 +163,6 @@ class InstrumentingAgents {
       InspectorApplicationCacheAgent* agent) {
     m_inspectorApplicationCacheAgent = agent;
   }
-#endif
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   InspectorDebuggerAgent* inspectorDebuggerAgent() const {
     return m_inspectorDebuggerAgent;
@@ -213,9 +209,7 @@ class InstrumentingAgents {
 #if ENABLE(SQL_DATABASE)
   InspectorDatabaseAgent* m_inspectorDatabaseAgent;
 #endif
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   InspectorApplicationCacheAgent* m_inspectorApplicationCacheAgent;
-#endif
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   InspectorDebuggerAgent* m_inspectorDebuggerAgent;
   InspectorDOMDebuggerAgent* m_inspectorDOMDebuggerAgent;

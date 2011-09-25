@@ -26,8 +26,6 @@
 #ifndef ApplicationCache_h
 #define ApplicationCache_h
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
-
 #include "PlatformString.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
@@ -125,7 +123,5 @@ class ApplicationCache : public RefCounted<ApplicationCache> {
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(OFFLINE_WEB_APPLICATIONS)
 
 #endif  // ApplicationCache_h

@@ -26,8 +26,6 @@
 #include "config.h"
 #include "ManifestParser.h"
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
-
 #include "KURL.h"
 #include "TextResourceDecoder.h"
 #include <wtf/unicode/CharacterNames.h>
@@ -190,5 +188,3 @@ bool parseManifest(const KURL& manifestURL,
   return true;
 }
 }
-
-#endif  // ENABLE(OFFLINE_WEB_APPLICATIONS)

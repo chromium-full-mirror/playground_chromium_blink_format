@@ -135,7 +135,6 @@ class ChromeClientWinCE : public WebCore::ChromeClient {
                                      const WTF::String& databaseName);
 #endif
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   // Callback invoked when the application cache fails to save a cache object
   // because storing it would grow the database file past its defined maximum
   // size or past the amount of free space on the device.
@@ -150,7 +149,6 @@ class ChromeClientWinCE : public WebCore::ChromeClient {
   // for this origin.
   virtual void reachedApplicationCacheOriginQuota(WebCore::SecurityOrigin*,
                                                   int64_t totalSpaceNeeded);
-#endif
 
 #if ENABLE(CONTEXT_MENUS)
   virtual void showContextMenu() {}

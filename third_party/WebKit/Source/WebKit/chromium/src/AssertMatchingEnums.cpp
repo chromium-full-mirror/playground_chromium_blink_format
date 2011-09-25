@@ -242,7 +242,6 @@ COMPILE_ASSERT_MATCHING_ENUM(WebAccessibilityRoleDocumentRegion,
 COMPILE_ASSERT_MATCHING_ENUM(WebAccessibilityRoleUserInterfaceTooltip,
                              UserInterfaceTooltipRole);
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
 COMPILE_ASSERT_MATCHING_ENUM(WebApplicationCacheHost::Uncached,
                              ApplicationCacheHost::UNCACHED);
 COMPILE_ASSERT_MATCHING_ENUM(WebApplicationCacheHost::Idle,
@@ -271,7 +270,6 @@ COMPILE_ASSERT_MATCHING_ENUM(WebApplicationCacheHost::CachedEvent,
                              ApplicationCacheHost::CACHED_EVENT);
 COMPILE_ASSERT_MATCHING_ENUM(WebApplicationCacheHost::ObsoleteEvent,
                              ApplicationCacheHost::OBSOLETE_EVENT);
-#endif
 
 COMPILE_ASSERT_MATCHING_ENUM(WebClipboard::FormatPlainText,
                              PasteboardPrivate::PlainTextFormat);

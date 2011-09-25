@@ -29,7 +29,7 @@
 #include "config.h"
 #include "InspectorApplicationCacheAgent.h"
 
-#if ENABLE(INSPECTOR) && ENABLE(OFFLINE_WEB_APPLICATIONS)
+#if ENABLE(INSPECTOR)
 
 #include "ApplicationCacheHost.h"
 #include "DocumentLoader.h"
@@ -149,4 +149,4 @@ InspectorApplicationCacheAgent::buildObjectForApplicationCacheResource(
 
 }  // namespace WebCore
 
-#endif  // ENABLE(INSPECTOR) && ENABLE(OFFLINE_WEB_APPLICATIONS)
+#endif  // ENABLE(INSPECTOR)

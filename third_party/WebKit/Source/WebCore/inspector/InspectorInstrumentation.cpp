@@ -1072,7 +1072,6 @@ void InspectorInstrumentation::didCloseWebSocketImpl(
 }
 #endif
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
 void InspectorInstrumentation::networkStateChangedImpl(
     InstrumentingAgents* instrumentingAgents) {
   if (InspectorApplicationCacheAgent* applicationCacheAgent =
@@ -1087,7 +1086,6 @@ void InspectorInstrumentation::updateApplicationCacheStatusImpl(
           instrumentingAgents->inspectorApplicationCacheAgent())
     applicationCacheAgent->updateApplicationCacheStatus(frame);
 }
-#endif
 
 bool InspectorInstrumentation::collectingHTMLParseErrors(
     InstrumentingAgents* instrumentingAgents) {

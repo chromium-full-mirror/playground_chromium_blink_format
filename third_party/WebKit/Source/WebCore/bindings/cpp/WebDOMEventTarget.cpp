@@ -85,29 +85,25 @@ WebCore::EventTarget* WebDOMEventTarget::impl() const {
 
 ConvertTo(Node) ConvertTo(DOMWindow) ConvertTo(XMLHttpRequest)
     ConvertTo(XMLHttpRequestUpload) ConvertTo(MessagePort)
-        ConvertTo(EventSource)
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
-            ConvertTo(DOMApplicationCache)
-#endif
-
+        ConvertTo(EventSource) ConvertTo(DOMApplicationCache)
 #if ENABLE(WORKERS)
-                ConvertTo(Worker) ConvertTo(DedicatedWorkerContext)
+            ConvertTo(Worker) ConvertTo(DedicatedWorkerContext)
 #endif
 
 #if ENABLE(SHARED_WORKERS)
-                    ConvertTo(SharedWorker) ConvertTo(SharedWorkerContext)
+                ConvertTo(SharedWorker) ConvertTo(SharedWorkerContext)
 #endif
 
 #if ENABLE(NOTIFICATIONS)
-                        ConvertTo(Notification)
+                    ConvertTo(Notification)
 #endif
 
 #if ENABLE(WEB_SOCKETS)
-                            ConvertTo(WebSocket)
+                        ConvertTo(WebSocket)
 #endif
 
-                                WebCore::EventTarget* toWebCore(
-                                    const WebDOMEventTarget& wrapper) {
+                            WebCore::EventTarget* toWebCore(
+                                const WebDOMEventTarget& wrapper) {
   return wrapper.impl();
 }
 
@@ -138,10 +134,8 @@ WebDOMEventTarget toWebKit(WebCore::EventTarget* value) {
     return toWebKit(instance);
 #endif
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (WebCore::DOMApplicationCache* cache = value->toDOMApplicationCache())
     return toWebKit(cache);
-#endif
 
 #if ENABLE(WORKERS)
   if (WebCore::Worker* worker = value->toWorker())

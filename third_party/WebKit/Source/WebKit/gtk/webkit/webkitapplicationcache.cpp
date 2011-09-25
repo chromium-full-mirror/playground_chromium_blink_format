@@ -40,11 +40,7 @@ static unsigned long long cacheMaxSize = UINT_MAX;
  * Since: 1.3.13
  **/
 unsigned long long webkit_application_cache_get_maximum_size() {
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   return (cacheMaxSize = WebCore::cacheStorage().maximumSize());
-#else
-  return 0;
-#endif
 }
 
 /**
@@ -58,16 +54,12 @@ unsigned long long webkit_application_cache_get_maximum_size() {
  * Since: 1.3.13
  **/
 void webkit_application_cache_set_maximum_size(unsigned long long size) {
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (size != cacheMaxSize) {
     WebCore::cacheStorage().empty();
     WebCore::cacheStorage().vacuumDatabaseFile();
     WebCore::cacheStorage().setMaximumSize(size);
     cacheMaxSize = size;
   }
-#else
-  UNUSED_PARAM(size);
-#endif
 }
 
 /**
@@ -83,11 +75,7 @@ void webkit_application_cache_set_maximum_size(unsigned long long size) {
  * Since: 1.3.13
  **/
 const gchar* webkit_application_cache_get_database_directory_path() {
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   CString path = WebCore::fileSystemRepresentation(
       WebCore::cacheStorage().cacheDirectory());
   return path.data();
-#else
-  return "";
-#endif
 }

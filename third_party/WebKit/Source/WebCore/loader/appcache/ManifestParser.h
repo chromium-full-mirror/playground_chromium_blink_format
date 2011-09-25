@@ -26,8 +26,6 @@
 #ifndef ManifestParser_h
 #define ManifestParser_h
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
-
 #include "ApplicationCache.h"
 
 namespace WebCore {
@@ -46,7 +44,5 @@ bool parseManifest(const KURL& manifestURL,
                    int length,
                    Manifest&);
 }
-
-#endif  // ENABLE(OFFLINE_WEB_APPLICATIONS)
 
 #endif  // ManifestParser_h

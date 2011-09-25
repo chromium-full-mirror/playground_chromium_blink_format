@@ -343,7 +343,6 @@ void ChromeClientEfl::print(Frame* frame) {
   notImplemented();
 }
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
 void ChromeClientEfl::reachedMaxAppCacheSize(int64_t spaceNeeded) {
   // FIXME: Free some space.
   notImplemented();
@@ -353,7 +352,6 @@ void ChromeClientEfl::reachedApplicationCacheOriginQuota(SecurityOrigin*,
                                                          int64_t) {
   notImplemented();
 }
-#endif
 
 #if ENABLE(TOUCH_EVENTS)
 void ChromeClientEfl::needTouchEvents(bool needed) {

@@ -272,7 +272,6 @@ void ChromeClientWinCE::exceededDatabaseQuota(Frame*, const String&) {
 }
 #endif
 
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
 void ChromeClientWinCE::reachedMaxAppCacheSize(int64_t) {
   notImplemented();
 }
@@ -281,7 +280,6 @@ void ChromeClientWinCE::reachedApplicationCacheOriginQuota(SecurityOrigin*,
                                                            int64_t) {
   notImplemented();
 }
-#endif
 
 #if ENABLE(TOUCH_EVENTS)
 void ChromeClientWinCE::needTouchEvents(bool) {
