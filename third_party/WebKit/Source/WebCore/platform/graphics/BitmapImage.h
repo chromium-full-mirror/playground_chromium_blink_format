@@ -45,10 +45,6 @@ class NSImage;
 typedef struct HBITMAP__* HBITMAP;
 #endif
 
-#if PLATFORM(HAIKU)
-class BBitmap;
-#endif
-
 namespace WebCore {
 struct FrameData;
 }
@@ -205,10 +201,6 @@ class BitmapImage : public Image {
                            ColorSpace styleColorSpace,
                            CompositeOperator,
                            const FloatRect& destRect);
-#endif
-
-#if PLATFORM(HAIKU)
-  virtual BBitmap* getBBitmap() const;
 #endif
 
   size_t currentFrame() const { return m_currentFrame; }

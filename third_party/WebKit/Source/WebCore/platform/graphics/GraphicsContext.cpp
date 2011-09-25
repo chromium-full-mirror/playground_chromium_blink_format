@@ -736,8 +736,7 @@ CompositeOperator GraphicsContext::compositeOperation() const {
 void GraphicsContext::setPlatformTextDrawingMode(TextDrawingModeFlags mode) {}
 #endif
 
-#if !PLATFORM(QT) && !USE(CAIRO) && !USE(SKIA) && !PLATFORM(HAIKU) && \
-    !PLATFORM(OPENVG)
+#if !PLATFORM(QT) && !USE(CAIRO) && !USE(SKIA) && !PLATFORM(OPENVG)
 void GraphicsContext::setPlatformStrokeStyle(StrokeStyle) {}
 #endif
 

@@ -80,10 +80,6 @@ class PlatformContextSkia;
 typedef PlatformContextSkia GraphicsContextPlatformPrivate;
 }
 typedef WebCore::PlatformContextSkia PlatformGraphicsContext;
-#elif PLATFORM(HAIKU)
-class BView;
-typedef BView PlatformGraphicsContext;
-struct pattern;
 #elif OS(WINCE)
 typedef struct HDC__ PlatformGraphicsContext;
 #else
@@ -639,10 +635,6 @@ class GraphicsContext {
   void setGdkExposeEvent(GdkEventExpose*);
   GdkWindow* gdkWindow() const;
   GdkEventExpose* gdkExposeEvent() const;
-#endif
-
-#if PLATFORM(HAIKU)
-  pattern getHaikuStrokeStyle();
 #endif
 
   static void adjustLineToPixelBoundaries(FloatPoint& p1,

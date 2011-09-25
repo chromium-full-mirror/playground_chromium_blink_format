@@ -46,8 +46,6 @@ typedef struct tagSIZE SIZE;
 QT_BEGIN_NAMESPACE
 class QSize;
 QT_END_NAMESPACE
-#elif PLATFORM(HAIKU)
-class BSize;
 #endif
 
 #if PLATFORM(WX)
@@ -117,11 +115,6 @@ class IntSize {
 #if PLATFORM(QT)
   IntSize(const QSize&);
   operator QSize() const;
-#endif
-
-#if PLATFORM(HAIKU)
-  explicit IntSize(const BSize&);
-  operator BSize() const;
 #endif
 
 #if PLATFORM(WX)

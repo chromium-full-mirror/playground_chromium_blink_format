@@ -78,11 +78,6 @@ class wxWindow;
 typedef wxWindow* PlatformWidget;
 #endif
 
-#if PLATFORM(HAIKU)
-class BView;
-typedef BView* PlatformWidget;
-#endif
-
 #if PLATFORM(EFL)
 typedef struct _Evas_Object Evas_Object;
 typedef struct _Evas Evas;
@@ -137,15 +132,6 @@ class Widget : public RefCounted<Widget> {
 
   PlatformWidget platformWidget() const;
   void setPlatformWidget(PlatformWidget);
-
-#if PLATFORM(HAIKU)
-  PlatformWidget topLevelPlatformWidget() const {
-    return m_topLevelPlatformWidget;
-  }
-  void setTopLevelPlatformWidget(PlatformWidget widget) {
-    m_topLevelPlatformWidget = widget;
-  }
-#endif
 
   int x() const { return frameRect().x(); }
   int y() const { return frameRect().y(); }
@@ -309,10 +295,6 @@ class Widget : public RefCounted<Widget> {
 
 #if PLATFORM(QT)
   QWeakPointer<QObject> m_bindingObject;
-#endif
-
-#if PLATFORM(HAIKU)
-  PlatformWidget m_topLevelPlatformWidget;
 #endif
 };
 
