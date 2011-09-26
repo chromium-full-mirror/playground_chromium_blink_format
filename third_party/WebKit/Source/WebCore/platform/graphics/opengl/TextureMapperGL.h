@@ -82,6 +82,7 @@ class RGBA32PremultimpliedBuffer
   virtual ~RGBA32PremultimpliedBuffer() {}
   virtual PlatformGraphicsContext* beginPaint(const IntRect& dirtyRect,
                                               bool opaque) = 0;
+  virtual void swapRGB() = 0;
   virtual void endPaint() = 0;
   virtual const void* data() const = 0;
   static PassRefPtr<RGBA32PremultimpliedBuffer> create();
