@@ -207,6 +207,7 @@ void WebInspectorProxy::createInspectorPage(
   String url = inspectorPageURL();
   if (shouldOpenAttached())
     url += "?docked=true";
+  m_page->process()->assumeReadAccessToBaseURL(inspectorBaseURL());
   inspectorPage->loadURL(url);
 }
 

@@ -205,7 +205,7 @@ void WebProcessProxy::registerNewWebBackForwardListItem(
   m_backForwardListItemMap.set(item->itemID(), item);
 }
 
-void WebProcessProxy::willLoadHTMLStringWithBaseURL(const String& urlString) {
+void WebProcessProxy::assumeReadAccessToBaseURL(const String& urlString) {
   KURL url(KURL(), urlString);
   if (!url.isLocalFile())
     return;
