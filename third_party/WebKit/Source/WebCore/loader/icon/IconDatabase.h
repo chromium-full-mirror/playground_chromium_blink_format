@@ -160,6 +160,7 @@ class IconDatabase : public IconDatabaseBase {
   bool m_threadTerminationRequested;
   bool m_removeIconsRequested;
   bool m_iconURLImportComplete;
+  bool m_syncThreadHasWorkToDo;
   bool m_disabledSuddenTerminationForSyncThread;
 
   Mutex m_urlAndIconLock;
