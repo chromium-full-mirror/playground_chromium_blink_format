@@ -98,6 +98,16 @@ namespace WebCore {
   FILL_PROPERTY(lineno)                                                      \
   DICTIONARY_END(ErrorEvent)
 
+#define INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_CLOSE_EVENT(                \
+    DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
+                                                                             \
+  DICTIONARY_START(CloseEvent)                                               \
+  FILL_PARENT_PROPERTIES(Event)                                              \
+  FILL_PROPERTY(wasClean)                                                    \
+  FILL_PROPERTY(code)                                                        \
+  FILL_PROPERTY(reason)                                                      \
+  DICTIONARY_END(CloseEvent)
+
 #define INSTANTIATE_ALL_EVENT_INITIALIZING_CONSTRUCTORS(                       \
     DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY)   \
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_EVENT(                              \
@@ -115,6 +125,8 @@ namespace WebCore {
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_POP_STATE_EVENT(                    \
       DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_ERROR_EVENT(                        \
+      DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
+  INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_CLOSE_EVENT(                        \
       DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY)
 
 }  // namespace WebCore
