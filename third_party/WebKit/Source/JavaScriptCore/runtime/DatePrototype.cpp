@@ -404,7 +404,8 @@ static bool fillStructuresUsingDateArgs(ExecState* exec,
 }
 
 const ClassInfo DatePrototype::s_info = {"Date", &DateInstance::s_info, 0,
-                                         ExecState::dateTable};
+                                         ExecState::dateTable,
+                                         CREATE_METHOD_TABLE(DatePrototype)};
 
 /* Source for DatePrototype.lut.h
 @begin dateTable

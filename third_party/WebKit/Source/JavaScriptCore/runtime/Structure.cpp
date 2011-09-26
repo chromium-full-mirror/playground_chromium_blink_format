@@ -199,7 +199,8 @@ Structure::Structure(JSGlobalData& globalData,
       m_preventExtensions(false),
       m_didTransition(false) {}
 
-const ClassInfo Structure::s_info = {"Structure", 0, 0, 0};
+const ClassInfo Structure::s_info = {"Structure", 0, 0, 0,
+                                     CREATE_METHOD_TABLE(Structure)};
 
 Structure::Structure(JSGlobalData& globalData)
     : JSCell(CreatingEarlyCell),

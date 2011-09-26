@@ -126,7 +126,8 @@ class JSTestSerializedScriptValueInterfaceConstructor
 const ClassInfo JSTestSerializedScriptValueInterfaceConstructor::s_info = {
     "TestSerializedScriptValueInterfaceConstructor",
     &DOMConstructorObject::s_info,
-    &JSTestSerializedScriptValueInterfaceConstructorTable, 0};
+    &JSTestSerializedScriptValueInterfaceConstructorTable, 0,
+    CREATE_METHOD_TABLE(JSTestSerializedScriptValueInterfaceConstructor)};
 
 JSTestSerializedScriptValueInterfaceConstructor::
     JSTestSerializedScriptValueInterfaceConstructor(
@@ -188,7 +189,8 @@ static JSC_CONST_HASHTABLE HashTable
 const ClassInfo JSTestSerializedScriptValueInterfacePrototype::s_info = {
     "TestSerializedScriptValueInterfacePrototype",
     &JSC::JSNonFinalObject::s_info,
-    &JSTestSerializedScriptValueInterfacePrototypeTable, 0};
+    &JSTestSerializedScriptValueInterfacePrototypeTable, 0,
+    CREATE_METHOD_TABLE(JSTestSerializedScriptValueInterfacePrototype)};
 
 JSObject* JSTestSerializedScriptValueInterfacePrototype::self(
     ExecState* exec,
@@ -199,7 +201,8 @@ JSObject* JSTestSerializedScriptValueInterfacePrototype::self(
 
 const ClassInfo JSTestSerializedScriptValueInterface::s_info = {
     "TestSerializedScriptValueInterface", &JSDOMWrapper::s_info,
-    &JSTestSerializedScriptValueInterfaceTable, 0};
+    &JSTestSerializedScriptValueInterfaceTable, 0,
+    CREATE_METHOD_TABLE(JSTestSerializedScriptValueInterface)};
 
 JSTestSerializedScriptValueInterface::JSTestSerializedScriptValueInterface(
     Structure* structure,

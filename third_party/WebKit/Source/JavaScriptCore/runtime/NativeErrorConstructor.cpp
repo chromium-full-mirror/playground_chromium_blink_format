@@ -32,7 +32,8 @@ namespace JSC {
 ASSERT_CLASS_FITS_IN_CELL(NativeErrorConstructor);
 
 const ClassInfo NativeErrorConstructor::s_info = {
-    "Function", &InternalFunction::s_info, 0, 0};
+    "Function", &InternalFunction::s_info, 0, 0,
+    CREATE_METHOD_TABLE(NativeErrorConstructor)};
 
 NativeErrorConstructor::NativeErrorConstructor(JSGlobalObject* globalObject,
                                                Structure* structure)

@@ -36,7 +36,8 @@ namespace JSC {
 namespace Bindings {
 
 const ClassInfo CRuntimeObject::s_info = {"CRuntimeObject",
-                                          &RuntimeObject::s_info, 0, 0};
+                                          &RuntimeObject::s_info, 0, 0,
+                                          CREATE_METHOD_TABLE(CRuntimeObject)};
 
 CRuntimeObject::CRuntimeObject(ExecState* exec,
                                JSGlobalObject* globalObject,

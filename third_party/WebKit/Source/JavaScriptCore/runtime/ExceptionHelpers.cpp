@@ -42,7 +42,8 @@
 namespace JSC {
 
 const ClassInfo InterruptedExecutionError::s_info = {
-    "InterruptedExecutionError", &Base::s_info, 0, 0};
+    "InterruptedExecutionError", &Base::s_info, 0, 0,
+    CREATE_METHOD_TABLE(InterruptedExecutionError)};
 
 UString InterruptedExecutionError::toString(ExecState*) const {
   return "JavaScript execution exceeded timeout.";
@@ -60,8 +61,9 @@ bool isInterruptedExecutionException(JSValue value) {
   return value.inherits(&InterruptedExecutionError::s_info);
 }
 
-const ClassInfo TerminatedExecutionError::s_info = {"TerminatedExecutionError",
-                                                    &Base::s_info, 0, 0};
+const ClassInfo TerminatedExecutionError::s_info = {
+    "TerminatedExecutionError", &Base::s_info, 0, 0,
+    CREATE_METHOD_TABLE(TerminatedExecutionError)};
 
 UString TerminatedExecutionError::toString(ExecState*) const {
   return "JavaScript execution terminated.";

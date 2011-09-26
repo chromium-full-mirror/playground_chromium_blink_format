@@ -33,7 +33,8 @@
 #include <JavaScriptCore/PropertyNameArray.h>
 
 const ClassInfo UserObjectImp::s_info = {"UserObject",
-                                         &JSNonFinalObject::s_info, 0, 0};
+                                         &JSNonFinalObject::s_info, 0, 0,
+                                         CREATE_METHOD_TABLE(UserObjectImp)};
 
 UserObjectImp::UserObjectImp(JSGlobalData& globalData,
                              Structure* structure,

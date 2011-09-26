@@ -118,7 +118,8 @@ class JSTestMediaQueryListListenerConstructor : public DOMConstructorObject {
 
 const ClassInfo JSTestMediaQueryListListenerConstructor::s_info = {
     "TestMediaQueryListListenerConstructor", &DOMConstructorObject::s_info,
-    &JSTestMediaQueryListListenerConstructorTable, 0};
+    &JSTestMediaQueryListListenerConstructorTable, 0,
+    CREATE_METHOD_TABLE(JSTestMediaQueryListListenerConstructor)};
 
 JSTestMediaQueryListListenerConstructor::
     JSTestMediaQueryListListenerConstructor(Structure* structure,
@@ -180,7 +181,8 @@ static JSC_CONST_HASHTABLE HashTable
         2, 1, JSTestMediaQueryListListenerPrototypeTableValues, 0};
 const ClassInfo JSTestMediaQueryListListenerPrototype::s_info = {
     "TestMediaQueryListListenerPrototype", &JSC::JSNonFinalObject::s_info,
-    &JSTestMediaQueryListListenerPrototypeTable, 0};
+    &JSTestMediaQueryListListenerPrototypeTable, 0,
+    CREATE_METHOD_TABLE(JSTestMediaQueryListListenerPrototype)};
 
 JSObject* JSTestMediaQueryListListenerPrototype::self(
     ExecState* exec,
@@ -208,7 +210,8 @@ bool JSTestMediaQueryListListenerPrototype::getOwnPropertyDescriptor(
 
 const ClassInfo JSTestMediaQueryListListener::s_info = {
     "TestMediaQueryListListener", &JSDOMWrapper::s_info,
-    &JSTestMediaQueryListListenerTable, 0};
+    &JSTestMediaQueryListListenerTable, 0,
+    CREATE_METHOD_TABLE(JSTestMediaQueryListListener)};
 
 JSTestMediaQueryListListener::JSTestMediaQueryListListener(
     Structure* structure,

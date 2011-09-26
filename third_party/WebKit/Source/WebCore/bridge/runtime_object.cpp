@@ -36,7 +36,8 @@ namespace JSC {
 namespace Bindings {
 
 const ClassInfo RuntimeObject::s_info = {"RuntimeObject",
-                                         &JSNonFinalObject::s_info, 0, 0};
+                                         &JSNonFinalObject::s_info, 0, 0,
+                                         CREATE_METHOD_TABLE(RuntimeObject)};
 
 RuntimeObject::RuntimeObject(ExecState*,
                              JSGlobalObject* globalObject,

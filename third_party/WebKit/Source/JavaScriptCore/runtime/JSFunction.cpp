@@ -50,7 +50,8 @@ EncodedJSValue JSC_HOST_CALL callHostFunctionAsConstructor(ExecState* exec) {
 
 ASSERT_CLASS_FITS_IN_CELL(JSFunction);
 
-const ClassInfo JSFunction::s_info = {"Function", &Base::s_info, 0, 0};
+const ClassInfo JSFunction::s_info = {"Function", &Base::s_info, 0, 0,
+                                      CREATE_METHOD_TABLE(JSFunction)};
 
 bool JSFunction::isHostFunctionNonInline() const {
   return isHostFunction();

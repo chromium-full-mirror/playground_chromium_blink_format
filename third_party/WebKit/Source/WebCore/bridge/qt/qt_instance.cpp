@@ -97,8 +97,9 @@ class QtRuntimeObject : public RuntimeObject {
                   PassRefPtr<Instance>);
 };
 
-const ClassInfo QtRuntimeObject::s_info = {"QtRuntimeObject",
-                                           &RuntimeObject::s_info, 0, 0};
+const ClassInfo QtRuntimeObject::s_info = {
+    "QtRuntimeObject", &RuntimeObject::s_info, 0, 0,
+    CREATE_METHOD_TABLE(QtRuntimeObject)};
 
 QtRuntimeObject::QtRuntimeObject(ExecState* exec,
                                  JSGlobalObject* globalObject,

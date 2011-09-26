@@ -40,8 +40,9 @@ using namespace JSC;
 
 namespace WebCore {
 
-const ClassInfo JSDOMGlobalObject::s_info = {"DOMGlobalObject",
-                                             &JSGlobalObject::s_info, 0, 0};
+const ClassInfo JSDOMGlobalObject::s_info = {
+    "DOMGlobalObject", &JSGlobalObject::s_info, 0, 0,
+    CREATE_METHOD_TABLE(JSDOMGlobalObject)};
 
 JSDOMGlobalObject::JSDOMGlobalObject(JSGlobalData& globalData,
                                      Structure* structure,

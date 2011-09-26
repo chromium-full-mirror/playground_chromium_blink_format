@@ -86,7 +86,8 @@ static inline bool isNumericCompareFunction(ExecState* exec,
 // ------------------------------ ArrayPrototype ----------------------------
 
 const ClassInfo ArrayPrototype::s_info = {"Array", &JSArray::s_info, 0,
-                                          ExecState::arrayPrototypeTable};
+                                          ExecState::arrayPrototypeTable,
+                                          CREATE_METHOD_TABLE(ArrayPrototype)};
 
 /* Source for ArrayPrototype.lut.h
 @begin arrayPrototypeTable 16

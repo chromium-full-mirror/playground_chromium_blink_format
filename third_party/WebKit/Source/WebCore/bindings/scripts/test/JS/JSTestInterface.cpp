@@ -116,7 +116,8 @@ class JSTestInterfaceConstructor : public DOMConstructorObject {
 
 const ClassInfo JSTestInterfaceConstructor::s_info = {
     "TestInterfaceConstructor", &DOMConstructorObject::s_info,
-    &JSTestInterfaceConstructorTable, 0};
+    &JSTestInterfaceConstructorTable, 0,
+    CREATE_METHOD_TABLE(JSTestInterfaceConstructor)};
 
 JSTestInterfaceConstructor::JSTestInterfaceConstructor(
     Structure* structure,
@@ -188,7 +189,8 @@ static JSC_CONST_HASHTABLE HashTable JSTestInterfacePrototypeTable = {
     1, 0, JSTestInterfacePrototypeTableValues, 0};
 const ClassInfo JSTestInterfacePrototype::s_info = {
     "TestInterfacePrototype", &JSC::JSNonFinalObject::s_info,
-    &JSTestInterfacePrototypeTable, 0};
+    &JSTestInterfacePrototypeTable, 0,
+    CREATE_METHOD_TABLE(JSTestInterfacePrototype)};
 
 JSObject* JSTestInterfacePrototype::self(ExecState* exec,
                                          JSGlobalObject* globalObject) {
@@ -196,7 +198,8 @@ JSObject* JSTestInterfacePrototype::self(ExecState* exec,
 }
 
 const ClassInfo JSTestInterface::s_info = {
-    "TestInterface", &JSDOMWrapper::s_info, &JSTestInterfaceTable, 0};
+    "TestInterface", &JSDOMWrapper::s_info, &JSTestInterfaceTable, 0,
+    CREATE_METHOD_TABLE(JSTestInterface)};
 
 JSTestInterface::JSTestInterface(Structure* structure,
                                  JSDOMGlobalObject* globalObject,

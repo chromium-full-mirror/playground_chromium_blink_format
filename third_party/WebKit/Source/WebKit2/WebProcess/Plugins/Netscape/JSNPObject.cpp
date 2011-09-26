@@ -49,7 +49,7 @@ static NPIdentifier npIdentifierFromIdentifier(const Identifier& identifier) {
 }
 
 const ClassInfo JSNPObject::s_info = {"NPObject", &JSNonFinalObject::s_info, 0,
-                                      0};
+                                      0, CREATE_METHOD_TABLE(JSNPObject)};
 
 JSNPObject::JSNPObject(JSGlobalObject* globalObject,
                        Structure* structure,

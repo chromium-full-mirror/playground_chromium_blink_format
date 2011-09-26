@@ -391,9 +391,9 @@ class JSTestObjConstructor : public DOMConstructorObject {
                                          DOMConstructorObject::StructureFlags;
 };
 
-const ClassInfo JSTestObjConstructor::s_info = {"TestObjConstructor",
-                                                &DOMConstructorObject::s_info,
-                                                &JSTestObjConstructorTable, 0};
+const ClassInfo JSTestObjConstructor::s_info = {
+    "TestObjConstructor", &DOMConstructorObject::s_info,
+    &JSTestObjConstructorTable, 0, CREATE_METHOD_TABLE(JSTestObjConstructor)};
 
 JSTestObjConstructor::JSTestObjConstructor(Structure* structure,
                                            JSDOMGlobalObject* globalObject)
@@ -640,9 +640,9 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
 #undef THUNK_GENERATOR
 static JSC_CONST_HASHTABLE HashTable JSTestObjPrototypeTable = {
     137, 127, JSTestObjPrototypeTableValues, 0};
-const ClassInfo JSTestObjPrototype::s_info = {"TestObjPrototype",
-                                              &JSC::JSNonFinalObject::s_info,
-                                              &JSTestObjPrototypeTable, 0};
+const ClassInfo JSTestObjPrototype::s_info = {
+    "TestObjPrototype", &JSC::JSNonFinalObject::s_info,
+    &JSTestObjPrototypeTable, 0, CREATE_METHOD_TABLE(JSTestObjPrototype)};
 
 JSObject* JSTestObjPrototype::self(ExecState* exec,
                                    JSGlobalObject* globalObject) {
@@ -665,7 +665,8 @@ bool JSTestObjPrototype::getOwnPropertyDescriptor(
 }
 
 const ClassInfo JSTestObj::s_info = {"TestObj", &JSDOMWrapper::s_info,
-                                     &JSTestObjTable, 0};
+                                     &JSTestObjTable, 0,
+                                     CREATE_METHOD_TABLE(JSTestObj)};
 
 JSTestObj::JSTestObj(Structure* structure,
                      JSDOMGlobalObject* globalObject,

@@ -619,7 +619,8 @@ bool Stringifier::Holder::appendNextProperty(Stringifier& stringifier,
 // ------------------------------ JSONObject --------------------------------
 
 const ClassInfo JSONObject::s_info = {"JSON", &JSNonFinalObject::s_info, 0,
-                                      ExecState::jsonTable};
+                                      ExecState::jsonTable,
+                                      CREATE_METHOD_TABLE(JSONObject)};
 
 /* Source for JSONObject.lut.h
 @begin jsonTable

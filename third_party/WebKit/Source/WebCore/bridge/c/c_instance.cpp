@@ -142,7 +142,8 @@ class CRuntimeMethod : public RuntimeMethod {
 };
 
 const ClassInfo CRuntimeMethod::s_info = {"CRuntimeMethod",
-                                          &RuntimeMethod::s_info, 0, 0};
+                                          &RuntimeMethod::s_info, 0, 0,
+                                          CREATE_METHOD_TABLE(CRuntimeMethod)};
 
 JSValue CInstance::getMethod(ExecState* exec, const Identifier& propertyName) {
   MethodList methodList = getClass()->methodsNamed(propertyName, this);

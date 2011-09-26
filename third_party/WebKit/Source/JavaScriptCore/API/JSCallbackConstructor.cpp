@@ -37,7 +37,8 @@
 namespace JSC {
 
 const ClassInfo JSCallbackConstructor::s_info = {
-    "CallbackConstructor", &JSNonFinalObject::s_info, 0, 0};
+    "CallbackConstructor", &JSNonFinalObject::s_info, 0, 0,
+    CREATE_METHOD_TABLE(JSCallbackConstructor)};
 
 JSCallbackConstructor::JSCallbackConstructor(
     JSGlobalObject* globalObject,
