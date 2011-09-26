@@ -20,8 +20,6 @@
 #include "config.h"
 #include "WidgetBackingStore.h"
 
-#ifdef XP_UNIX
-
 #include "GtkVersioning.h"
 #include "RefPtrCairo.h"
 #include <X11/Xlib.h>
@@ -102,5 +100,3 @@ void WidgetBackingStore::scroll(const IntRect& scrollRect,
 }
 
 }  // namespace WebCore
-
-#endif  // XP_UNIX
