@@ -240,15 +240,18 @@ void Internals::setForceCompositingMode(Document* document,
   document->settings()->setForceCompositingMode(enabled);
 }
 
-void Internals::setZoomAnimatorScale(Document* document,
-                                     double scale,
-                                     ExceptionCode& ec) {
+void Internals::setZoomAnimatorTransform(Document* document,
+                                         double scale,
+                                         double tx,
+                                         double ty,
+                                         ExceptionCode& ec) {
   if (!document || !document->settings()) {
     ec = INVALID_ACCESS_ERR;
     return;
   }
 
   document->settings()->setZoomAnimatorScale(scale);
+  document->settings()->setZoomAnimatorPosition(tx, ty);
 }
 
 void Internals::setPasswordEchoEnabled(Document* document,
