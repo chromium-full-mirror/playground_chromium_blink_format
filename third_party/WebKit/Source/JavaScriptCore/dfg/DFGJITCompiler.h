@@ -304,6 +304,14 @@ class JITCompiler : public MacroAssembler {
     return graph().valueOfFunctionConstant(codeBlock(), nodeIndex);
   }
 
+  // Helper methods to get predictions
+  PredictedType getPrediction(Node& node) {
+    return graph().getPrediction(node, codeBlock());
+  }
+  PredictedType getPrediction(NodeIndex nodeIndex) {
+    return getPrediction(graph()[nodeIndex]);
+  }
+
 #if USE(JSVALUE32_64)
   void* addressOfDoubleConstant(NodeIndex nodeIndex) {
     ASSERT(isNumberConstant(nodeIndex));

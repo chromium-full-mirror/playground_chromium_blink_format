@@ -327,8 +327,7 @@ class SpeculativeJIT : public JITCodeGenerator {
     if (isInteger(nodeIndex))
       return true;
 
-    if (isInt32Prediction(
-            m_jit.graph().getPrediction(m_jit.graph()[nodeIndex])))
+    if (isInt32Prediction(m_jit.getPrediction(nodeIndex)))
       return true;
 
     return false;
@@ -346,7 +345,7 @@ class SpeculativeJIT : public JITCodeGenerator {
     if (info.isJSDouble())
       return true;
 
-    if (isDoublePrediction(m_jit.graph().getPrediction(node)))
+    if (isDoublePrediction(m_jit.getPrediction(nodeIndex)))
       return true;
 
     return false;
@@ -367,7 +366,7 @@ class SpeculativeJIT : public JITCodeGenerator {
     if (info.isJSInteger() || info.isJSDouble())
       return true;
 
-    PredictedType prediction = m_jit.graph().getPrediction(node);
+    PredictedType prediction = m_jit.getPrediction(nodeIndex);
 
     if (isNumberPrediction(prediction) || prediction == PredictNone)
       return true;
@@ -387,7 +386,7 @@ class SpeculativeJIT : public JITCodeGenerator {
     if (info.isJSDouble())
       return true;
 
-    if (m_jit.graph().getPrediction(node) & PredictDouble)
+    if (m_jit.getPrediction(nodeIndex) & PredictDouble)
       return true;
 
     return false;
@@ -398,7 +397,7 @@ class SpeculativeJIT : public JITCodeGenerator {
     if (isJSConstant(nodeIndex))
       prediction = predictionFromValue(valueOfJSConstant(nodeIndex));
     else
-      prediction = m_jit.graph().getPrediction(m_jit.graph()[nodeIndex]);
+      prediction = m_jit.getPrediction(nodeIndex);
     return isFinalObjectPrediction(prediction);
   }
 
@@ -407,7 +406,7 @@ class SpeculativeJIT : public JITCodeGenerator {
     if (isJSConstant(nodeIndex))
       prediction = predictionFromValue(valueOfJSConstant(nodeIndex));
     else
-      prediction = m_jit.graph().getPrediction(m_jit.graph()[nodeIndex]);
+      prediction = m_jit.getPrediction(nodeIndex);
     return isArrayPrediction(prediction);
   }
 
@@ -419,7 +418,7 @@ class SpeculativeJIT : public JITCodeGenerator {
     if (isJSConstant(nodeIndex))
       prediction = predictionFromValue(valueOfJSConstant(nodeIndex));
     else
-      prediction = m_jit.graph().getPrediction(m_jit.graph()[nodeIndex]);
+      prediction = m_jit.getPrediction(nodeIndex);
     return isObjectPrediction(prediction);
   }
 
@@ -429,7 +428,7 @@ class SpeculativeJIT : public JITCodeGenerator {
 
     Node& node = m_jit.graph()[nodeIndex];
 
-    if (isCellPrediction(m_jit.graph().getPrediction(node)))
+    if (isCellPrediction(m_jit.getPrediction(nodeIndex)))
       return true;
 
     VirtualRegister virtualRegister = node.virtualRegister();

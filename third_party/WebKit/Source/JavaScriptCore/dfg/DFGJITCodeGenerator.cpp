@@ -1321,8 +1321,7 @@ void JITCodeGenerator::writeBarrier(GPRReg ownerGPR,
   JITCompiler::Jump rhsNotCell;
   bool hadCellCheck = false;
   if (!isKnownCell(valueIndex) &&
-      !isCellPrediction(
-          m_jit.graph().getPrediction(m_jit.graph()[valueIndex]))) {
+      !isCellPrediction(m_jit.getPrediction(valueIndex))) {
     hadCellCheck = true;
     rhsNotCell = m_jit.branchTestPtr(MacroAssembler::NonZero, valueGPR,
                                      GPRInfo::tagMaskRegister);
@@ -1368,8 +1367,7 @@ void JITCodeGenerator::writeBarrier(JSCell* owner,
   JITCompiler::Jump rhsNotCell;
   bool hadCellCheck = false;
   if (!isKnownCell(valueIndex) &&
-      !isCellPrediction(
-          m_jit.graph().getPrediction(m_jit.graph()[valueIndex]))) {
+      !isCellPrediction(m_jit.getPrediction(valueIndex))) {
     hadCellCheck = true;
     rhsNotCell = m_jit.branchTestPtr(MacroAssembler::NonZero, valueGPR,
                                      GPRInfo::tagMaskRegister);
@@ -1998,8 +1996,8 @@ void JITCodeGenerator::emitBranch(Node& node) {
     GPRTemporary result(this);
     GPRReg resultGPR = result.gpr();
 
-    bool predictBoolean = isBooleanPrediction(
-        m_jit.graph().getPrediction(m_jit.graph()[node.child1()]));
+    bool predictBoolean =
+        isBooleanPrediction(m_jit.getPrediction(node.child1()));
 
     if (predictBoolean) {
       addBranch(m_jit.branchPtr(
