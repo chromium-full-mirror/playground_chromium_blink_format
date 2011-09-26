@@ -30,6 +30,7 @@
 #include "V8DOMWrapper.h"
 #include "V8IsolatedContext.h"
 #include "V8Proxy.h"
+#include <wtf/UnusedParam.h>
 
 namespace WebCore {
 
@@ -70,8 +71,11 @@ ConfigureV8TestMediaQueryListListenerTemplate(
                         V8TestMediaQueryListListener::internalFieldCount, 0, 0,
                         TestMediaQueryListListenerCallbacks,
                         WTF_ARRAY_LENGTH(TestMediaQueryListListenerCallbacks));
+  UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
   v8::Local<v8::ObjectTemplate> instance = desc->InstanceTemplate();
   v8::Local<v8::ObjectTemplate> proto = desc->PrototypeTemplate();
+  UNUSED_PARAM(instance);  // In some cases, it will not be used.
+  UNUSED_PARAM(proto);     // In some cases, it will not be used.
 
   // Custom toString template
   desc->Set(getToStringName(), getToStringTemplate());

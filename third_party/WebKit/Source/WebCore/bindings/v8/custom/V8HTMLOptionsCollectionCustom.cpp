@@ -113,7 +113,7 @@ void V8HTMLOptionsCollection::lengthAccessorSetter(
       newLength = static_cast<unsigned>(v);
   }
   if (!ec)
-    imp->setLength(value->Uint32Value(), ec);
+    imp->setLength(newLength, ec);
 
   V8Proxy::setDOMException(ec);
 }
