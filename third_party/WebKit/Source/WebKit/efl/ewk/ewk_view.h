@@ -114,6 +114,15 @@ typedef void* (*Ewk_View_Resource_Handler_Cb)(const char*,
 
 /// Creates a type name for @a _Ewk_View_Smart_Class.
 typedef struct _Ewk_View_Smart_Class Ewk_View_Smart_Class;
+
+// Defines the direction of focus change. Keep in sync with
+// WebCore::FocusDirection.
+enum _Ewk_Focus_Direction {
+  EWK_FOCUS_DIRECTION_FORWARD = 1,
+  EWK_FOCUS_DIRECTION_BACKWARD,
+};
+typedef enum _Ewk_Focus_Direction Ewk_Focus_Direction;
+
 /// Ewk view's class, to be overridden by sub-classes.
 struct _Ewk_View_Smart_Class {
   Evas_Smart_Class sc; /**< All but 'data' is free to be changed. */
@@ -206,13 +215,15 @@ struct _Ewk_View_Smart_Class {
 
   Eina_Bool (*navigation_policy_decision)(Ewk_View_Smart_Data* sd,
                                           Ewk_Frame_Resource_Request* request);
+  Eina_Bool (*focus_can_cycle)(Ewk_View_Smart_Data* sd,
+                               Ewk_Focus_Direction direction);
 };
 
 /**
  * The version you have to put into the version field
  * in the @a Ewk_View_Smart_Class structure.
  */
-#define EWK_VIEW_SMART_CLASS_VERSION 1UL
+#define EWK_VIEW_SMART_CLASS_VERSION 2UL
 
 /**
  * Initializes a whole @a Ewk_View_Smart_Class structure.
@@ -227,7 +238,7 @@ struct _Ewk_View_Smart_Class {
 #define EWK_VIEW_SMART_CLASS_INIT(smart_class_init)                            \
   {                                                                            \
     smart_class_init, EWK_VIEW_SMART_CLASS_VERSION, 0, 0, 0, 0, 0, 0, 0, 0, 0, \
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0    \
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 \
   }
 
 /**
