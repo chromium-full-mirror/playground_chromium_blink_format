@@ -49,14 +49,16 @@ ConsoleMessage::ConsoleMessage(MessageSource s,
                                MessageLevel l,
                                const String& m,
                                unsigned li,
-                               const String& u)
+                               const String& u,
+                               const String& requestId)
     : m_source(s),
       m_type(t),
       m_level(l),
       m_message(m),
       m_line(li),
       m_url(u),
-      m_repeatCount(1) {}
+      m_repeatCount(1),
+      m_requestId(requestId) {}
 
 ConsoleMessage::ConsoleMessage(MessageSource s,
                                MessageType t,

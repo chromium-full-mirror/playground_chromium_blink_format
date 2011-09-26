@@ -94,7 +94,8 @@ class InspectorConsoleAgent {
 
   void frameWindowDiscarded(DOMWindow*);
 
-  void resourceRetrievedByXMLHttpRequest(const String& url,
+  void resourceRetrievedByXMLHttpRequest(unsigned long identifier,
+                                         const String& url,
                                          const String& sendURL,
                                          unsigned sendLineNumber);
   void didReceiveResponse(unsigned long identifier, const ResourceResponse&);

@@ -224,15 +224,20 @@ void InspectorConsoleAgent::frameWindowDiscarded(DOMWindow* window) {
 }
 
 void InspectorConsoleAgent::resourceRetrievedByXMLHttpRequest(
+    unsigned long identifier,
     const String& url,
     const String& sendURL,
     unsigned sendLineNumber) {
   if (!m_inspectorAgent->enabled())
     return;
-  if (m_inspectorState->getBoolean(ConsoleAgentState::monitoringXHR))
-    addMessageToConsole(JSMessageSource, LogMessageType, LogMessageLevel,
-                        "XHR finished loading: \"" + url + "\".",
-                        sendLineNumber, sendURL);
+  if (m_frontend &&
+      m_inspectorState->getBoolean(ConsoleAgentState::monitoringXHR)) {
+    String message = "XHR finished loading: \"" + url + "\".";
+    String requestId = IdentifiersFactory::requestId(identifier);
+    addConsoleMessage(adoptPtr(new ConsoleMessage(
+        NetworkMessageSource, LogMessageType, LogMessageLevel, message,
+        sendLineNumber, sendURL, requestId)));
+  }
 }
 
 void InspectorConsoleAgent::didReceiveResponse(

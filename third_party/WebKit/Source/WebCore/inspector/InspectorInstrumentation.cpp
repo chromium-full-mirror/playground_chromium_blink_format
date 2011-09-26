@@ -695,7 +695,7 @@ void InspectorInstrumentation::resourceRetrievedByXMLHttpRequestImpl(
     unsigned sendLineNumber) {
   if (InspectorConsoleAgent* consoleAgent =
           instrumentingAgents->inspectorConsoleAgent())
-    consoleAgent->resourceRetrievedByXMLHttpRequest(url, sendURL,
+    consoleAgent->resourceRetrievedByXMLHttpRequest(identifier, url, sendURL,
                                                     sendLineNumber);
   if (InspectorResourceAgent* resourceAgent =
           instrumentingAgents->inspectorResourceAgent())

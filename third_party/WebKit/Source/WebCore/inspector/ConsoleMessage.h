@@ -58,7 +58,8 @@ class ConsoleMessage {
                  MessageLevel,
                  const String& m,
                  unsigned li,
-                 const String& u);
+                 const String& u,
+                 const String& requestId = String());
   ConsoleMessage(MessageSource,
                  MessageType,
                  MessageLevel,
