@@ -89,6 +89,8 @@
 //     [ObjectStoreMetaDataKey]
 //     <database id, 0, 0, 50, object store id, 5> => maximum index id ever
 //     allocated [ObjectStoreMetaDataKey]
+//     <database id, 0, 0, 50, object store id, 6> => has key path (vs. null)
+//     [ObjectStoreMetaDataKey]
 //
 //
 // Index meta-data:
@@ -879,6 +881,11 @@ Vector<char> ObjectStoreMetaDataKey::encode(int64_t databaseId,
 
 Vector<char> ObjectStoreMetaDataKey::encodeMaxKey(int64_t databaseId) {
   return encode(databaseId, INT64_MAX, INT64_MAX);
+}
+
+Vector<char> ObjectStoreMetaDataKey::encodeMaxKey(int64_t databaseId,
+                                                  int64_t objectStoreId) {
+  return encode(databaseId, objectStoreId, INT64_MAX);
 }
 
 int64_t ObjectStoreMetaDataKey::objectStoreId() const {
