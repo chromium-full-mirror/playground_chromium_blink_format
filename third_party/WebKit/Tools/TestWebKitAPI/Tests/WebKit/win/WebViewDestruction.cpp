@@ -34,9 +34,7 @@
 #include <WebKit/WebKitCOMAPI.h>
 #include <wtf/PassOwnPtr.h>
 
-#define TEST_ASSERT(x) ASSERT_TRUE(x)
-
-namespace WebKitAPITest {
+namespace TestWebKitAPI {
 
 template <typename T>
 static HRESULT WebKitCreateInstance(REFCLSID clsid, T** object) {
@@ -44,7 +42,31 @@ static HRESULT WebKitCreateInstance(REFCLSID clsid, T** object) {
                               reinterpret_cast<void**>(object));
 }
 
-static int webViewCount() {
+class WebViewDestruction : public ::testing::Test {
+ protected:
+  virtual void SetUp();
+  virtual void TearDown();
+
+  static int webViewCount();
+  static void runMessagePump(DWORD timeoutMilliseconds);
+
+  COMPtr<IWebView> m_webView;
+};
+
+class WebViewDestructionWithHostWindow : public WebViewDestruction {
+ protected:
+  virtual void SetUp();
+  virtual void TearDown();
+
+  HostWindow m_window;
+  HWND m_viewWindow;
+};
+
+void WebViewDestruction::SetUp() {
+  EXPECT_HRESULT_SUCCEEDED(WebKitCreateInstance(__uuidof(WebView), &m_webView));
+}
+
+int WebViewDestruction::webViewCount() {
   COMPtr<IWebKitStatistics> statistics;
   if (FAILED(WebKitCreateInstance(__uuidof(WebKitStatistics), &statistics)))
     return -1;
@@ -54,41 +76,39 @@ static int webViewCount() {
   return count;
 }
 
-static void createAndInitializeWebView(COMPtr<IWebView>& outWebView,
-                                       HostWindow& window,
-                                       HWND& viewWindow) {
-  COMPtr<IWebView> webView;
-  TEST_ASSERT(SUCCEEDED(WebKitCreateInstance(__uuidof(WebView), &webView)));
+void WebViewDestructionWithHostWindow::SetUp() {
+  WebViewDestruction::SetUp();
 
-  TEST_ASSERT(window.initialize());
-  TEST_ASSERT(SUCCEEDED(
-      webView->setHostWindow(reinterpret_cast<OLE_HANDLE>(window.window()))));
-  TEST_ASSERT(SUCCEEDED(webView->initWithFrame(window.clientRect(), 0, 0)));
+  EXPECT_TRUE(m_window.initialize());
+  EXPECT_HRESULT_SUCCEEDED(m_webView->setHostWindow(
+      reinterpret_cast<OLE_HANDLE>(m_window.window())));
+  EXPECT_HRESULT_SUCCEEDED(
+      m_webView->initWithFrame(m_window.clientRect(), 0, 0));
 
-  COMPtr<IWebViewPrivate> viewPrivate(Query, webView);
-  TEST_ASSERT(viewPrivate);
-  TEST_ASSERT(SUCCEEDED(
-      viewPrivate->viewWindow(reinterpret_cast<OLE_HANDLE*>(&viewWindow))));
-  TEST_ASSERT(IsWindow(viewWindow));
-
-  outWebView.adoptRef(webView.releaseRef());
+  COMPtr<IWebViewPrivate> viewPrivate(Query, m_webView);
+  ASSERT_NOT_NULL(viewPrivate);
+  EXPECT_HRESULT_SUCCEEDED(
+      viewPrivate->viewWindow(reinterpret_cast<OLE_HANDLE*>(&m_viewWindow)));
+  EXPECT_TRUE(::IsWindow(m_viewWindow));
 }
 
-static void runMessagePump(DWORD timeoutMilliseconds) {
-  DWORD startTickCount = GetTickCount();
+void WebViewDestruction::runMessagePump(DWORD timeoutMilliseconds) {
+  // FIXME: We should move this functionality to PlatformUtilities at some
+  // point.
+
+  DWORD startTickCount = ::GetTickCount();
   MSG msg;
   BOOL result;
-  while ((result = PeekMessageW(&msg, 0, 0, 0, PM_REMOVE)) &&
-         GetTickCount() - startTickCount <= timeoutMilliseconds) {
+  while ((result = ::PeekMessageW(&msg, 0, 0, 0, PM_REMOVE)) &&
+         ::GetTickCount() - startTickCount <= timeoutMilliseconds) {
     if (result == -1)
       break;
-    TranslateMessage(&msg);
-    DispatchMessage(&msg);
+    ::TranslateMessage(&msg);
+    ::DispatchMessage(&msg);
   }
 }
 
-static void finishWebViewDestructionTest(COMPtr<IWebView>& webView,
-                                         HWND viewWindow) {
+void WebViewDestruction::TearDown() {
   // Allow window messages to be processed, because in some cases that would
   // trigger a crash (e.g., <http://webkit.org/b/32827>).
   runMessagePump(50);
@@ -96,112 +116,58 @@ static void finishWebViewDestructionTest(COMPtr<IWebView>& webView,
   // We haven't crashed. Release the WebView and ensure that its view window has
   // been destroyed and the WebView doesn't leak.
   int currentWebViewCount = webViewCount();
-  TEST_ASSERT(currentWebViewCount > 0);
+  EXPECT_GT(currentWebViewCount, 0);
 
-  webView = 0;
+  m_webView = 0;
 
-  TEST_ASSERT(webViewCount() == currentWebViewCount - 1);
-  TEST_ASSERT(!IsWindow(viewWindow));
+  EXPECT_EQ(webViewCount(), currentWebViewCount - 1);
+}
+
+void WebViewDestructionWithHostWindow::TearDown() {
+  WebViewDestruction::TearDown();
+
+  EXPECT_FALSE(::IsWindow(m_viewWindow));
 }
 
 // Tests that releasing a WebView without calling IWebView::initWithFrame works.
-TEST(WebViewDestruction, NoInitWithFrame) {
-  COMPtr<IWebView> webView;
-  TEST_ASSERT(SUCCEEDED(WebKitCreateInstance(__uuidof(WebView), &webView)));
+TEST_F(WebViewDestruction, NoInitWithFrame) {}
 
-  finishWebViewDestructionTest(webView, 0);
-}
-
-TEST(WebViewDestruction, CloseWithoutInitWithFrame) {
-  COMPtr<IWebView> webView;
-  TEST_ASSERT(SUCCEEDED(WebKitCreateInstance(__uuidof(WebView), &webView)));
-
-  TEST_ASSERT(SUCCEEDED(webView->close()));
-
-  finishWebViewDestructionTest(webView, 0);
+TEST_F(WebViewDestruction, CloseWithoutInitWithFrame) {
+  EXPECT_HRESULT_SUCCEEDED(m_webView->close());
 }
 
 // Tests that calling IWebView::close without calling DestroyWindow, then
 // releasing a WebView doesn't crash. <http://webkit.org/b/32827>
-TEST(WebViewDestruction, CloseWithoutDestroyViewWindow) {
-  COMPtr<IWebView> webView;
-  HostWindow window;
-  HWND viewWindow;
-  createAndInitializeWebView(webView, window, viewWindow);
-
-  TEST_ASSERT(SUCCEEDED(webView->close()));
-
-  finishWebViewDestructionTest(webView, viewWindow);
+TEST_F(WebViewDestructionWithHostWindow, CloseWithoutDestroyViewWindow) {
+  EXPECT_HRESULT_SUCCEEDED(m_webView->close());
 }
 
-TEST(WebViewDestruction, DestroyViewWindowWithoutClose) {
-  COMPtr<IWebView> webView;
-  HostWindow window;
-  HWND viewWindow;
-  createAndInitializeWebView(webView, window, viewWindow);
-
-  DestroyWindow(viewWindow);
-
-  finishWebViewDestructionTest(webView, viewWindow);
+TEST_F(WebViewDestructionWithHostWindow, DestroyViewWindowWithoutClose) {
+  ::DestroyWindow(m_viewWindow);
 }
 
-TEST(WebViewDestruction, CloseThenDestroyViewWindow) {
-  COMPtr<IWebView> webView;
-  HostWindow window;
-  HWND viewWindow;
-  createAndInitializeWebView(webView, window, viewWindow);
-
-  TEST_ASSERT(SUCCEEDED(webView->close()));
-  DestroyWindow(viewWindow);
-
-  finishWebViewDestructionTest(webView, viewWindow);
+TEST_F(WebViewDestructionWithHostWindow, CloseThenDestroyViewWindow) {
+  EXPECT_HRESULT_SUCCEEDED(m_webView->close());
+  ::DestroyWindow(m_viewWindow);
 }
 
-TEST(WebViewDestruction, DestroyViewWindowThenClose) {
-  COMPtr<IWebView> webView;
-  HostWindow window;
-  HWND viewWindow;
-  createAndInitializeWebView(webView, window, viewWindow);
-
-  DestroyWindow(viewWindow);
-  TEST_ASSERT(SUCCEEDED(webView->close()));
-
-  finishWebViewDestructionTest(webView, viewWindow);
+TEST_F(WebViewDestructionWithHostWindow, DestroyViewWindowThenClose) {
+  ::DestroyWindow(m_viewWindow);
+  EXPECT_HRESULT_SUCCEEDED(m_webView->close());
 }
 
-TEST(WebViewDestruction, DestroyHostWindow) {
-  COMPtr<IWebView> webView;
-  HostWindow window;
-  HWND viewWindow;
-  createAndInitializeWebView(webView, window, viewWindow);
-
-  DestroyWindow(window.window());
-
-  finishWebViewDestructionTest(webView, viewWindow);
+TEST_F(WebViewDestructionWithHostWindow, DestroyHostWindow) {
+  ::DestroyWindow(m_window.window());
 }
 
-TEST(WebViewDestruction, DestroyHostWindowThenClose) {
-  COMPtr<IWebView> webView;
-  HostWindow window;
-  HWND viewWindow;
-  createAndInitializeWebView(webView, window, viewWindow);
-
-  DestroyWindow(window.window());
-  TEST_ASSERT(SUCCEEDED(webView->close()));
-
-  finishWebViewDestructionTest(webView, viewWindow);
+TEST_F(WebViewDestructionWithHostWindow, DestroyHostWindowThenClose) {
+  ::DestroyWindow(m_window.window());
+  EXPECT_HRESULT_SUCCEEDED(m_webView->close());
 }
 
-TEST(WebViewDestruction, CloseThenDestroyHostWindow) {
-  COMPtr<IWebView> webView;
-  HostWindow window;
-  HWND viewWindow;
-  createAndInitializeWebView(webView, window, viewWindow);
-
-  TEST_ASSERT(SUCCEEDED(webView->close()));
-  DestroyWindow(window.window());
-
-  finishWebViewDestructionTest(webView, viewWindow);
+TEST_F(WebViewDestructionWithHostWindow, CloseThenDestroyHostWindow) {
+  EXPECT_HRESULT_SUCCEEDED(m_webView->close());
+  ::DestroyWindow(m_window.window());
 }
 
 }  // namespace WebKitAPITest
