@@ -736,7 +736,8 @@ void EventHandler::updateSelectionForMouseDrag(
     newSelection.expandUsingGranularity(m_frame->selection()->granularity());
 
   m_frame->selection()->setNonDirectionalSelectionIfNeeded(
-      newSelection, m_frame->selection()->granularity());
+      newSelection, m_frame->selection()->granularity(),
+      FrameSelection::AdjustEndpointsAtBidiBoundary);
 }
 #endif  // ENABLE(DRAG_SUPPORT)
 
