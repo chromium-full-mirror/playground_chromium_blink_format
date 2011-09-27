@@ -60,7 +60,8 @@ HTMLFormControlElement::HTMLFormControlElement(const QualifiedName& tagName,
       m_willValidateInitialized(false),
       m_willValidate(true),
       m_isValid(true),
-      m_wasChangedSinceLastFormControlChangeEvent(false) {
+      m_wasChangedSinceLastFormControlChangeEvent(false),
+      m_hasAutofocused(false) {
   if (!this->form())
     setForm(findFormAncestor());
   if (this->form())
@@ -125,6 +126,8 @@ static bool shouldAutofocus(HTMLFormControlElement* element) {
     return false;
   if (element->isReadOnlyFormControl())
     return false;
+  if (element->hasAutofocused())
+    return false;
 
   // FIXME: Should this set of hasTagName checks be replaced by a
   // virtual member function?
@@ -161,6 +164,7 @@ void HTMLFormControlElement::attach() {
     renderer()->updateFromElement();
 
   if (shouldAutofocus(this)) {
+    setAutofocused();
     ref();
     queuePostAttachCallback(focusPostAttach, this);
   }
