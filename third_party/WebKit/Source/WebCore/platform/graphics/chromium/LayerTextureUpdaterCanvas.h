@@ -88,7 +88,7 @@ class LayerTextureUpdaterBitmap : public LayerTextureUpdaterCanvas {
   LayerTextureSubImage m_texSubImage;
 };
 
-#if USE(SKIA)
+#if USE(SKIA) && USE(ACCELERATED_DRAWING)
 class LayerTextureUpdaterSkPicture : public LayerTextureUpdaterCanvas {
  public:
   static PassRefPtr<LayerTextureUpdaterSkPicture> create(
@@ -123,7 +123,7 @@ class LayerTextureUpdaterSkPicture : public LayerTextureUpdaterCanvas {
   Platform3DObject m_depthStencilBuffer;
   OwnPtr<SkCanvas> m_canvas;  // GPU accelerated canvas.
 };
-#endif  // SKIA
+#endif  // USE(SKIA) && USE(ACCELERATED_DRAWING)
 
 }  // namespace WebCore
 #endif  // USE(ACCELERATED_COMPOSITING)
