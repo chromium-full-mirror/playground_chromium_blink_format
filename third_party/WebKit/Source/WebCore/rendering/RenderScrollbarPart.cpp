@@ -155,7 +155,7 @@ void RenderScrollbarPart::imageChanged(WrappedImagePtr image,
   else {
     if (FrameView* frameView = view()->frameView()) {
       if (frameView->isFrameViewScrollCorner(this)) {
-        frameView->invalidateScrollCorner();
+        frameView->invalidateScrollCorner(frameView->scrollCornerRect());
         return;
       }
     }
