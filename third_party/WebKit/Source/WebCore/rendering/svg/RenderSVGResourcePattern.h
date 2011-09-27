@@ -73,11 +73,11 @@ class RenderSVGResourcePattern : public RenderSVGResourceContainer {
                                AffineTransform& tileImageTransform) const;
 
   PassOwnPtr<ImageBuffer> createTileImage(
-      RenderObject*,
       const PatternAttributes&,
       const FloatRect& tileBoundaries,
       const FloatRect& absoluteTileBoundaries,
-      const AffineTransform& tileImageTransform) const;
+      const AffineTransform& tileImageTransform,
+      FloatRect& clampedAbsoluteTileBoundaries) const;
 
   bool m_shouldCollectPatternAttributes : 1;
   PatternAttributes m_attributes;

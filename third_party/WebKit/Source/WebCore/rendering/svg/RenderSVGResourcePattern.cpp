@@ -132,11 +132,12 @@ bool RenderSVGResourcePattern::applyResource(RenderObject* object,
     SVGImageBufferTools::clear2DRotation(absoluteTransformIgnoringRotation);
     FloatRect absoluteTileBoundaries =
         absoluteTransformIgnoringRotation.mapRect(tileBoundaries);
+    FloatRect clampedAbsoluteTileBoundaries;
 
     // Build tile image.
     OwnPtr<ImageBuffer> tileImage =
-        createTileImage(object, m_attributes, tileBoundaries,
-                        absoluteTileBoundaries, tileImageTransform);
+        createTileImage(m_attributes, tileBoundaries, absoluteTileBoundaries,
+                        tileImageTransform, clampedAbsoluteTileBoundaries);
     if (!tileImage)
       return false;
 
@@ -152,8 +153,8 @@ bool RenderSVGResourcePattern::applyResource(RenderObject* object,
     // Compute pattern space transformation.
     patternData->transform.translate(tileBoundaries.x(), tileBoundaries.y());
     patternData->transform.scale(
-        tileBoundaries.width() / absoluteTileBoundaries.width(),
-        tileBoundaries.height() / absoluteTileBoundaries.height());
+        tileBoundaries.width() / clampedAbsoluteTileBoundaries.width(),
+        tileBoundaries.height() / clampedAbsoluteTileBoundaries.height());
 
     AffineTransform patternTransform = m_attributes.patternTransform();
     if (!patternTransform.isIdentity())
@@ -268,24 +269,13 @@ bool RenderSVGResourcePattern::buildTileImageTransform(
 }
 
 PassOwnPtr<ImageBuffer> RenderSVGResourcePattern::createTileImage(
-    RenderObject* object,
     const PatternAttributes& attributes,
     const FloatRect& tileBoundaries,
     const FloatRect& absoluteTileBoundaries,
-    const AffineTransform& tileImageTransform) const {
-  ASSERT(object);
-
-  // Clamp tile image size against SVG viewport size, as last resort, to avoid
-  // allocating huge image buffers.
-  FloatRect contentBoxRect =
-      SVGRenderSupport::findTreeRootObject(object)->contentBoxRect();
-
-  FloatRect clampedAbsoluteTileBoundaries = absoluteTileBoundaries;
-  if (clampedAbsoluteTileBoundaries.width() > contentBoxRect.width())
-    clampedAbsoluteTileBoundaries.setWidth(contentBoxRect.width());
-
-  if (clampedAbsoluteTileBoundaries.height() > contentBoxRect.height())
-    clampedAbsoluteTileBoundaries.setHeight(contentBoxRect.height());
+    const AffineTransform& tileImageTransform,
+    FloatRect& clampedAbsoluteTileBoundaries) const {
+  clampedAbsoluteTileBoundaries =
+      SVGImageBufferTools::clampedAbsoluteTargetRect(absoluteTileBoundaries);
 
   OwnPtr<ImageBuffer> tileImage;
 
@@ -299,9 +289,9 @@ PassOwnPtr<ImageBuffer> RenderSVGResourcePattern::createTileImage(
 
   // The image buffer represents the final rendered size, so the content has to
   // be scaled (to avoid pixelation).
-  tileImageContext->scale(
-      FloatSize(absoluteTileBoundaries.width() / tileBoundaries.width(),
-                absoluteTileBoundaries.height() / tileBoundaries.height()));
+  tileImageContext->scale(FloatSize(
+      clampedAbsoluteTileBoundaries.width() / tileBoundaries.width(),
+      clampedAbsoluteTileBoundaries.height() / tileBoundaries.height()));
 
   // Apply tile image transformations.
   if (!tileImageTransform.isIdentity())

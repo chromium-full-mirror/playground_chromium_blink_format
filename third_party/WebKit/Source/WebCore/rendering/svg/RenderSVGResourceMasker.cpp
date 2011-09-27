@@ -106,8 +106,7 @@ bool RenderSVGResourceMasker::applyResource(RenderObject* object,
   FloatRect absoluteTargetRect =
       absoluteTransform.mapRect(object->repaintRectInLocalCoordinates());
   FloatRect clampedAbsoluteTargetRect =
-      SVGImageBufferTools::clampedAbsoluteTargetRectForRenderer(
-          object, absoluteTargetRect);
+      SVGImageBufferTools::clampedAbsoluteTargetRect(absoluteTargetRect);
 
   if (!maskerData->maskImage && !clampedAbsoluteTargetRect.isEmpty()) {
     SVGMaskElement* maskElement = static_cast<SVGMaskElement*>(node());

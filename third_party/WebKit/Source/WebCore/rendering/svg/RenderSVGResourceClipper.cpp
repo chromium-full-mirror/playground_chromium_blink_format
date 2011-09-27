@@ -195,8 +195,7 @@ bool RenderSVGResourceClipper::applyClippingToContext(
 
   FloatRect absoluteTargetRect = absoluteTransform.mapRect(repaintRect);
   FloatRect clampedAbsoluteTargetRect =
-      SVGImageBufferTools::clampedAbsoluteTargetRectForRenderer(
-          object, absoluteTargetRect);
+      SVGImageBufferTools::clampedAbsoluteTargetRect(absoluteTargetRect);
 
   if (shouldCreateClipData && !clampedAbsoluteTargetRect.isEmpty()) {
     if (!SVGImageBufferTools::createImageBuffer(

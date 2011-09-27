@@ -94,8 +94,7 @@ static inline bool createMaskAndSwapContextForTextGradient(
   FloatRect absoluteTargetRect =
       absoluteTransform.mapRect(textRootBlock->repaintRectInLocalCoordinates());
   FloatRect clampedAbsoluteTargetRect =
-      SVGImageBufferTools::clampedAbsoluteTargetRectForRenderer(
-          textRootBlock, absoluteTargetRect);
+      SVGImageBufferTools::clampedAbsoluteTargetRect(absoluteTargetRect);
   if (clampedAbsoluteTargetRect.isEmpty())
     return false;
 
@@ -138,8 +137,7 @@ static inline AffineTransform clipToTextMask(
 
   FloatRect absoluteTargetRect = absoluteTransform.mapRect(targetRect);
   FloatRect clampedAbsoluteTargetRect =
-      SVGImageBufferTools::clampedAbsoluteTargetRectForRenderer(
-          textRootBlock, absoluteTargetRect);
+      SVGImageBufferTools::clampedAbsoluteTargetRect(absoluteTargetRect);
 
   SVGImageBufferTools::clipToImageBuffer(
       context, absoluteTransform, clampedAbsoluteTargetRect, imageBuffer);
