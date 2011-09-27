@@ -51,7 +51,7 @@ v8::Handle<v8::Value> V8DOMStringMap::namedPropertyGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.DOMStringMap.NamedPropertyGetter");
-  return v8String(
+  return v8StringOrUndefined(
       V8DOMStringMap::toNative(info.Holder())->item(toWebCoreString(name)));
 }
 
