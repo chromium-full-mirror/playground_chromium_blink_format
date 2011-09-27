@@ -151,7 +151,7 @@ PassRefPtr<ParsedNode> Parser::parse(JSGlobalObject* lexicalGlobalObject,
     else
       *exception = addErrorInfo(&lexicalGlobalObject->globalData(),
                                 createSyntaxError(lexicalGlobalObject, errMsg),
-                                errLine, source, Vector<StackFrame>());
+                                errLine, source);
   }
 
   m_arena.reset();

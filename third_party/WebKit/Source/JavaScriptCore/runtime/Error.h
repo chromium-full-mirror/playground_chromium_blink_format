@@ -24,7 +24,6 @@
 #ifndef Error_h
 #define Error_h
 
-#include "Interpreter.h"
 #include "JSObject.h"
 #include <stdint.h>
 
@@ -60,14 +59,12 @@ bool hasErrorInfo(ExecState*, JSObject* error);
 JSObject* addErrorInfo(JSGlobalData*,
                        JSObject* error,
                        int line,
-                       const SourceCode&,
-                       const Vector<StackFrame>&);
+                       const SourceCode&);
 // ExecState wrappers.
 JSObject* addErrorInfo(ExecState*,
                        JSObject* error,
                        int line,
-                       const SourceCode&,
-                       const Vector<StackFrame>&);
+                       const SourceCode&);
 
 // Methods to throw Errors.
 JSValue throwError(ExecState*, JSValue);
