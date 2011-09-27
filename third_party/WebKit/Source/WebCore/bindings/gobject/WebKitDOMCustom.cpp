@@ -20,6 +20,8 @@
 #include "config.h"
 #include "WebKitDOMCustom.h"
 
+#include "WebKitDOMBlob.h"
+#include "WebKitDOMHTMLFormElement.h"
 #include "WebKitDOMHTMLInputElement.h"
 #include "WebKitDOMHTMLInputElementPrivate.h"
 #include "WebKitDOMHTMLTextAreaElement.h"
@@ -39,4 +41,26 @@ gboolean webkit_dom_html_input_element_is_edited(
   g_return_val_if_fail(WEBKIT_DOM_IS_HTML_INPUT_ELEMENT(input), FALSE);
 
   return core(input)->lastChangeWasUserEdit();
+}
+
+/* Compatibility */
+WebKitDOMBlob* webkit_dom_blob_slice(WebKitDOMBlob* self,
+                                     gint64 start,
+                                     gint64 end,
+                                     const gchar* content_type) {
+  return webkit_dom_blob_webkit_slice(self, start, end, content_type);
+}
+
+void webkit_dom_html_form_element_dispatch_form_change(
+    WebKitDOMHTMLFormElement* self) {
+  g_warning(
+      "The onformchange functionality has been removed from the DOM spec, this "
+      "function does nothing.");
+}
+
+void webkit_dom_html_form_element_dispatch_form_input(
+    WebKitDOMHTMLFormElement* self) {
+  g_warning(
+      "The onforminput functionality has been removed from the DOM spec, this "
+      "function does nothing.");
 }
