@@ -72,6 +72,11 @@ void qt_wk_runOpenPanel(WKPageRef,
                         WKOpenPanelParametersRef,
                         WKOpenPanelResultListenerRef,
                         const void* clientInfo);
+void qt_wk_mouseDidMoveOverElement(WKPageRef,
+                                   WKHitTestResultRef,
+                                   WKEventModifiers,
+                                   WKTypeRef,
+                                   const void* clientInfo);
 
 // Policy client.
 void qt_wk_decidePolicyForNavigationAction(WKPageRef,
