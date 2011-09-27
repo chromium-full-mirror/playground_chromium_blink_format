@@ -62,8 +62,8 @@ class QWEBKIT_EXPORT QTouchWebPage : public QSGItem {
   virtual bool event(QEvent*);
 
  Q_SIGNALS:
-  void urlChanged(const QUrl&);
-  void titleChanged(const QString&);
+  void urlChanged(const QUrl& url);
+  void titleChanged(const QString& title);
   void loadStarted();
   void loadSucceeded();
   void loadFailed(QTouchWebPage::ErrorType errorType,
