@@ -42,9 +42,7 @@ GtkIMContext* webkitWebViewBaseGetIMContext(WebKitWebViewBase*);
 
 WebPageProxy* webkitWebViewBaseGetPage(WebKitWebViewBase*);
 
-void webkitWebViewBaseCreateWebPage(WebKitWebViewBase*,
-                                    WKContextRef,
-                                    WKPageGroupRef);
+void webkitWebViewBaseCreateWebPage(WebKitWebViewBase*, WKContextRef, WKPageGroupRef);
 
 void webkitWebViewBaseSetTooltipText(WebKitWebViewBase*, const char*);
 
@@ -52,4 +50,4 @@ void webkitWebViewBaseForwardNextKeyEvent(WebKitWebViewBase*);
 
 G_END_DECLS
 
-#endif  // WebKitWebViewBasePrivate_h
+#endif // WebKitWebViewBasePrivate_h

@@ -31,36 +31,42 @@ using namespace WebCore;
 
 G_DEFINE_TYPE(WebKitWebView, webkit_web_view, WEBKIT_TYPE_WEB_VIEW_BASE)
 
-static void webkit_web_view_init(WebKitWebView* webView) {
-  webkitWebViewBaseCreateWebPage(WEBKIT_WEB_VIEW_BASE(webView),
-                                 WKContextGetSharedProcessContext(), 0);
+static void webkit_web_view_init(WebKitWebView* webView)
+{
+    webkitWebViewBaseCreateWebPage(WEBKIT_WEB_VIEW_BASE(webView), WKContextGetSharedProcessContext(), 0);
 }
 
-static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {}
+static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass)
+{
+}
 
 // Public API.
-GtkWidget* webkit_web_view_new() {
-  return GTK_WIDGET(WEBKIT_WEB_VIEW(g_object_new(WEBKIT_TYPE_WEB_VIEW, NULL)));
+GtkWidget* webkit_web_view_new()
+{
+    return GTK_WIDGET(WEBKIT_WEB_VIEW(g_object_new(WEBKIT_TYPE_WEB_VIEW, NULL)));
 }
 
-void webkit_web_view_load_uri(WebKitWebView* webView, const gchar* uri) {
-  g_return_if_fail(WEBKIT_IS_WEB_VIEW(webView));
-  g_return_if_fail(uri);
+void webkit_web_view_load_uri(WebKitWebView* webView, const gchar* uri)
+{
+    g_return_if_fail(WEBKIT_IS_WEB_VIEW(webView));
+    g_return_if_fail(uri);
 
-  WebPageProxy* page = webkitWebViewBaseGetPage(WEBKIT_WEB_VIEW_BASE(webView));
-  WKPageLoadURL(toAPI(page), WKURLCreateWithUTF8CString(uri));
+    WebPageProxy* page = webkitWebViewBaseGetPage(WEBKIT_WEB_VIEW_BASE(webView));
+    WKPageLoadURL(toAPI(page), WKURLCreateWithUTF8CString(uri));
 }
 
-void webkit_web_view_go_back(WebKitWebView* webView) {
-  g_return_if_fail(WEBKIT_IS_WEB_VIEW(webView));
+void webkit_web_view_go_back(WebKitWebView* webView)
+{
+    g_return_if_fail(WEBKIT_IS_WEB_VIEW(webView));
 
-  WebPageProxy* page = webkitWebViewBaseGetPage(WEBKIT_WEB_VIEW_BASE(webView));
-  WKPageGoBack(toAPI(page));
+    WebPageProxy* page = webkitWebViewBaseGetPage(WEBKIT_WEB_VIEW_BASE(webView));
+    WKPageGoBack(toAPI(page));
 }
 
-void webkit_web_view_go_forward(WebKitWebView* webView) {
-  g_return_if_fail(WEBKIT_IS_WEB_VIEW(webView));
+void webkit_web_view_go_forward(WebKitWebView* webView)
+{
+    g_return_if_fail(WEBKIT_IS_WEB_VIEW(webView));
 
-  WebPageProxy* page = webkitWebViewBaseGetPage(WEBKIT_WEB_VIEW_BASE(webView));
-  WKPageGoForward(toAPI(page));
+    WebPageProxy* page = webkitWebViewBaseGetPage(WEBKIT_WEB_VIEW_BASE(webView));
+    WKPageGoForward(toAPI(page));
 }

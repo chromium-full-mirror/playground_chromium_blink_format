@@ -41,79 +41,68 @@ class DrawingAreaProxy;
 class WebPageNamespace;
 
 class PageClientImpl : public PageClient {
- public:
-  ~PageClientImpl();
-  static PassOwnPtr<PageClientImpl> create(GtkWidget* viewWidget) {
-    return adoptPtr(new PageClientImpl(viewWidget));
-  }
+public:
+    ~PageClientImpl();
+    static PassOwnPtr<PageClientImpl> create(GtkWidget* viewWidget)
+    {
+        return adoptPtr(new PageClientImpl(viewWidget));
+    }
 
-  GtkWidget* viewWidget() { return m_viewWidget; }
+    GtkWidget* viewWidget() { return m_viewWidget; }
 
- private:
-  PageClientImpl(GtkWidget*);
+private:
+    PageClientImpl(GtkWidget*);
 
-  virtual PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
-  virtual void setViewNeedsDisplay(const WebCore::IntRect&);
-  virtual void displayView();
-  virtual void scrollView(const WebCore::IntRect& scrollRect,
-                          const WebCore::IntSize& scrollOffset);
-  virtual WebCore::IntSize viewSize();
-  virtual bool isViewWindowActive();
-  virtual bool isViewFocused();
-  virtual bool isViewVisible();
-  virtual bool isViewInWindow();
-  virtual void processDidCrash();
-  virtual void didRelaunchProcess();
-  virtual void pageClosed();
-  virtual void takeFocus(bool direction);
-  virtual void toolTipChanged(const WTF::String&, const WTF::String&);
-  virtual void setCursor(const WebCore::Cursor&);
-  virtual void setCursorHiddenUntilMouseMoves(bool);
-  virtual void setViewportArguments(const WebCore::ViewportArguments&);
-  virtual void registerEditCommand(PassRefPtr<WebEditCommandProxy>,
-                                   WebPageProxy::UndoOrRedo);
-  virtual void clearAllEditCommands();
-  virtual bool canUndoRedo(WebPageProxy::UndoOrRedo);
-  virtual void executeUndoRedo(WebPageProxy::UndoOrRedo);
-  virtual WebCore::FloatRect convertToDeviceSpace(const WebCore::FloatRect&);
-  virtual WebCore::FloatRect convertToUserSpace(const WebCore::FloatRect&);
-  virtual WebCore::IntPoint screenToWindow(const WebCore::IntPoint&);
-  virtual WebCore::IntRect windowToScreen(const WebCore::IntRect&);
-  virtual void doneWithKeyEvent(const NativeWebKeyboardEvent&,
-                                bool wasEventHandled);
-  virtual PassRefPtr<WebPopupMenuProxy> createPopupMenuProxy(WebPageProxy*);
-  virtual PassRefPtr<WebContextMenuProxy> createContextMenuProxy(WebPageProxy*);
-  virtual void setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut);
-  virtual void didChangeScrollbarsForMainFrame() const;
-  virtual void flashBackingStoreUpdates(
-      const Vector<WebCore::IntRect>& updateRects);
-  virtual void getEditorCommandsForKeyEvent(const NativeWebKeyboardEvent&,
-                                            const AtomicString&,
-                                            Vector<WTF::String>&);
-  virtual void findStringInCustomRepresentation(const String&,
-                                                FindOptions,
-                                                unsigned);
-  virtual void countStringMatchesInCustomRepresentation(const String&,
-                                                        FindOptions,
-                                                        unsigned);
+    virtual PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
+    virtual void setViewNeedsDisplay(const WebCore::IntRect&);
+    virtual void displayView();
+    virtual void scrollView(const WebCore::IntRect& scrollRect, const WebCore::IntSize& scrollOffset);
+    virtual WebCore::IntSize viewSize();
+    virtual bool isViewWindowActive();
+    virtual bool isViewFocused();
+    virtual bool isViewVisible();
+    virtual bool isViewInWindow();
+    virtual void processDidCrash();
+    virtual void didRelaunchProcess();
+    virtual void pageClosed();
+    virtual void takeFocus(bool direction);
+    virtual void toolTipChanged(const WTF::String&, const WTF::String&);
+    virtual void setCursor(const WebCore::Cursor&);
+    virtual void setCursorHiddenUntilMouseMoves(bool);
+    virtual void setViewportArguments(const WebCore::ViewportArguments&);
+    virtual void registerEditCommand(PassRefPtr<WebEditCommandProxy>, WebPageProxy::UndoOrRedo);
+    virtual void clearAllEditCommands();
+    virtual bool canUndoRedo(WebPageProxy::UndoOrRedo);
+    virtual void executeUndoRedo(WebPageProxy::UndoOrRedo);
+    virtual WebCore::FloatRect convertToDeviceSpace(const WebCore::FloatRect&);
+    virtual WebCore::FloatRect convertToUserSpace(const WebCore::FloatRect&);
+    virtual WebCore::IntPoint screenToWindow(const WebCore::IntPoint&);
+    virtual WebCore::IntRect windowToScreen(const WebCore::IntRect&);
+    virtual void doneWithKeyEvent(const NativeWebKeyboardEvent&, bool wasEventHandled);
+    virtual PassRefPtr<WebPopupMenuProxy> createPopupMenuProxy(WebPageProxy*);
+    virtual PassRefPtr<WebContextMenuProxy> createContextMenuProxy(WebPageProxy*);
+    virtual void setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut);
+    virtual void didChangeScrollbarsForMainFrame() const;
+    virtual void flashBackingStoreUpdates(const Vector<WebCore::IntRect>& updateRects);
+    virtual void getEditorCommandsForKeyEvent(const NativeWebKeyboardEvent&, const AtomicString&, Vector<WTF::String>&);
+    virtual void findStringInCustomRepresentation(const String&, FindOptions, unsigned);
+    virtual void countStringMatchesInCustomRepresentation(const String&, FindOptions, unsigned);
 
 #if USE(ACCELERATED_COMPOSITING)
-  virtual void pageDidEnterAcceleratedCompositing();
-  virtual void pageDidLeaveAcceleratedCompositing();
+    virtual void pageDidEnterAcceleratedCompositing();
+    virtual void pageDidLeaveAcceleratedCompositing();
 #endif
 
-  virtual void didCommitLoadForMainFrame(bool useCustomRepresentation);
-  virtual void didFinishLoadingDataForCustomRepresentation(
-      const String& suggestedFilename,
-      const CoreIPC::DataReference&);
-  virtual double customRepresentationZoomFactor();
-  virtual void setCustomRepresentationZoomFactor(double);
+    virtual void didCommitLoadForMainFrame(bool useCustomRepresentation);
+    virtual void didFinishLoadingDataForCustomRepresentation(const String& suggestedFilename, const CoreIPC::DataReference&);
+    virtual double customRepresentationZoomFactor();
+    virtual void setCustomRepresentationZoomFactor(double);
 
-  // Members of PageClientImpl class
-  GtkWidget* m_viewWidget;
-  WebCore::KeyBindingTranslator m_keyBindingTranslator;
+    // Members of PageClientImpl class
+    GtkWidget* m_viewWidget;
+    WebCore::KeyBindingTranslator m_keyBindingTranslator;
 };
 
-}  // namespace WebKit
+} // namespace WebKit
 
-#endif  // PageClientImpl_h
+#endif // PageClientImpl_h
