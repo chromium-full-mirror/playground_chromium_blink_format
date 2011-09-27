@@ -47,9 +47,7 @@ void QTouchWebPageProxy::processDidCrash() {
   m_pinchGestureRecognizer.reset();
 }
 
-void QTouchWebPageProxy::paintContent(QPainter* painter, const QRect& area) {
-  m_webPageProxy->drawingArea()->paint(IntRect(area), painter);
-}
+void QTouchWebPageProxy::paintContent(QPainter* painter, const QRect& area) {}
 
 #if ENABLE(TOUCH_EVENTS)
 void QTouchWebPageProxy::doneWithTouchEvent(const NativeWebTouchEvent& event,
