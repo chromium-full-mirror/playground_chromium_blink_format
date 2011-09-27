@@ -824,7 +824,7 @@ class RenderBlock : public RenderBox {
 
     void skipTrailingWhitespace(InlineIterator&, const LineInfo&);
     void skipLeadingWhitespace(InlineBidiResolver&,
-                               const LineInfo&,
+                               LineInfo&,
                                FloatingObject* lastFloatFromPreviousLine,
                                LineWidth&);
 
@@ -879,6 +879,7 @@ class RenderBlock : public RenderBox {
   // have to move to the next page/column.
   bool positionNewFloatOnLine(FloatingObject* newFloat,
                               FloatingObject* lastFloatFromPreviousLine,
+                              LineInfo&,
                               LineWidth&);
   void appendFloatingObjectToLastLine(FloatingObject*);
 
