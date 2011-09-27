@@ -289,7 +289,7 @@ JSValue JSString::toPrimitive(ExecState*, PreferredPrimitiveType) const {
 
 bool JSString::getPrimitiveNumber(ExecState* exec,
                                   double& number,
-                                  JSValue& result) {
+                                  JSValue& result) const {
   result = this;
   number = jsToNumber(value(exec));
   return false;

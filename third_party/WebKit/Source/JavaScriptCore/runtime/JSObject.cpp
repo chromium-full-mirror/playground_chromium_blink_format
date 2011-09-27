@@ -332,7 +332,7 @@ callDefaultValueFunction(ExecState* exec,
 
 bool JSObject::getPrimitiveNumber(ExecState* exec,
                                   double& number,
-                                  JSValue& result) {
+                                  JSValue& result) const {
   result = defaultValue(exec, PreferNumber);
   number = result.toNumber(exec);
   return !result.isString();
