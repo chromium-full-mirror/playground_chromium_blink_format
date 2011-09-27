@@ -66,6 +66,8 @@ class ByteArray : public RefCountedBase {
 
   unsigned char* data() { return m_data; }
 
+  void clear() { memset(m_data, 0, m_size); }
+
   void deref() {
     if (derefBase()) {
       // We allocated with new unsigned char[] in create(),

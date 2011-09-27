@@ -214,8 +214,10 @@ void FEMorphology::apply() {
     return;
 
   setIsAlphaImage(in->isAlphaImage());
-  if (m_radiusX <= 0 || m_radiusY <= 0)
+  if (m_radiusX <= 0 || m_radiusY <= 0) {
+    dstPixelArray->clear();
     return;
+  }
 
   Filter* filter = this->filter();
   int radiusX =
