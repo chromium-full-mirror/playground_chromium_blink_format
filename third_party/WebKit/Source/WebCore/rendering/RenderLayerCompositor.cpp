@@ -1949,8 +1949,7 @@ void RenderLayerCompositor::destroyRootLayer() {
 
   if (m_layerForScrollCorner) {
     m_layerForScrollCorner = nullptr;
-    m_renderView->frameView()->invalidateScrollCorner(
-        m_renderView->frameView()->scrollCornerRect());
+    m_renderView->frameView()->invalidateScrollCorner();
   }
 
   if (m_overflowControlsHostLayer) {

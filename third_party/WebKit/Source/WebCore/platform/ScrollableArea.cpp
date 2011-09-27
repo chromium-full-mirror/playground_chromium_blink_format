@@ -269,14 +269,14 @@ void ScrollableArea::invalidateScrollbar(Scrollbar* scrollbar,
   invalidateScrollbarRect(scrollbar, rect);
 }
 
-void ScrollableArea::invalidateScrollCorner(const IntRect& rect) {
+void ScrollableArea::invalidateScrollCorner() {
 #if USE(ACCELERATED_COMPOSITING)
   if (GraphicsLayer* graphicsLayer = layerForScrollCorner()) {
     graphicsLayer->setNeedsDisplay();
     return;
   }
 #endif
-  invalidateScrollCornerRect(rect);
+  invalidateScrollCornerRect(scrollCornerRect());
 }
 
 bool ScrollableArea::hasLayerForHorizontalScrollbar() const {
