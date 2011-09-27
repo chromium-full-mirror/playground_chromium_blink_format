@@ -200,7 +200,8 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
                       const QByteArray& signature,
                       bool allowPrivate);
 
-  virtual CallType getCallData(CallData&);
+  virtual CallType getCallDataVirtual(CallData&);
+  static CallType getCallData(JSCell*, CallData&);
   static EncodedJSValue JSC_HOST_CALL call(ExecState* exec);
   static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
   static JSValue connectGetter(ExecState*, JSValue, const Identifier&);
@@ -250,7 +251,8 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
                       int index,
                       const QByteArray& signature);
 
-  virtual CallType getCallData(CallData&);
+  virtual CallType getCallDataVirtual(CallData&);
+  static CallType getCallData(JSCell*, CallData&);
   static EncodedJSValue JSC_HOST_CALL call(ExecState* exec);
   static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
   static QMultiMap<QObject*, QtConnectionObject*> connections;

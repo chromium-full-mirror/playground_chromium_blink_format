@@ -3149,7 +3149,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
                     protoObject->getDirectOffset(offset).asCell())) {
               JSObject* getter = getterSetter->getter();
               CallData callData;
-              CallType callType = getter->getCallData(callData);
+              CallType callType = getter->getCallDataVirtual(callData);
               JSValue result = call(callFrame, getter, callType, callData,
                                     asObject(baseCell), ArgList());
               CHECK_FOR_EXCEPTION();
@@ -3298,7 +3298,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
                   baseObject->getDirectOffset(offset).asCell())) {
             JSObject* getter = getterSetter->getter();
             CallData callData;
-            CallType callType = getter->getCallData(callData);
+            CallType callType = getter->getCallDataVirtual(callData);
             JSValue result = call(callFrame, getter, callType, callData,
                                   baseObject, ArgList());
             CHECK_FOR_EXCEPTION();
@@ -3414,7 +3414,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
                       baseObject->getDirectOffset(offset).asCell())) {
                 JSObject* getter = getterSetter->getter();
                 CallData callData;
-                CallType callType = getter->getCallData(callData);
+                CallType callType = getter->getCallDataVirtual(callData);
                 JSValue result = call(callFrame, getter, callType, callData,
                                       baseValue, ArgList());
                 CHECK_FOR_EXCEPTION();

@@ -173,7 +173,7 @@ void JSObject::put(ExecState* exec,
         }
 
         CallData callData;
-        CallType callType = setterFunc->getCallData(callData);
+        CallType callType = setterFunc->getCallDataVirtual(callData);
         MarkedArgumentBuffer args;
         args.append(value);
 

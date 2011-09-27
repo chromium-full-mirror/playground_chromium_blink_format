@@ -55,8 +55,13 @@ bool JSHTMLEmbedElement::putDelegate(ExecState* exec,
   return runtimeObjectCustomPut(exec, propertyName, value, this, slot);
 }
 
-CallType JSHTMLEmbedElement::getCallData(CallData& callData) {
-  return runtimeObjectGetCallData(this, callData);
+CallType JSHTMLEmbedElement::getCallDataVirtual(CallData& callData) {
+  return getCallData(this, callData);
+}
+
+CallType JSHTMLEmbedElement::getCallData(JSCell* cell, CallData& callData) {
+  return runtimeObjectGetCallData(static_cast<JSHTMLEmbedElement*>(cell),
+                                  callData);
 }
 
 }  // namespace WebCore

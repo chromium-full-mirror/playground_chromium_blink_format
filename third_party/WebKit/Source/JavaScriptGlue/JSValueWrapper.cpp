@@ -154,7 +154,7 @@ JSObjectRef JSValueWrapper::JSObjectCallFunction(void* data,
     }
 
     CallData callData;
-    CallType callType = objValue->getCallData(callData);
+    CallType callType = objValue->getCallDataVirtual(callData);
     if (callType == CallTypeNone)
       return 0;
     JSValue resultValue =
