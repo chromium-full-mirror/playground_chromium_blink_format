@@ -31,20 +31,25 @@
 
 namespace WebCore {
 
-PopStateEventInit::PopStateEventInit() {
-  state = SerializedScriptValue::create();
-}
+PopStateEventInit::PopStateEventInit() {}
 
 PopStateEvent::PopStateEvent()
-    : Event(eventNames().popstateEvent, false, true) {}
+    : Event(eventNames().popstateEvent, false, true), m_serializedState(0) {}
 
 PopStateEvent::PopStateEvent(const AtomicString& type,
                              const PopStateEventInit& initializer)
-    : Event(type, initializer), m_stateObject(initializer.state) {}
+    : Event(type, initializer),
+      m_state(initializer.state),
+      m_serializedState(0) {}
 
-PopStateEvent::PopStateEvent(PassRefPtr<SerializedScriptValue> stateObject)
+PopStateEvent::PopStateEvent(ScriptValue state)
     : Event(eventNames().popstateEvent, false, true),
-      m_stateObject(stateObject) {}
+      m_state(state),
+      m_serializedState(0) {}
+
+PopStateEvent::PopStateEvent(PassRefPtr<SerializedScriptValue> serializedState)
+    : Event(eventNames().popstateEvent, false, true),
+      m_serializedState(serializedState) {}
 
 PopStateEvent::~PopStateEvent() {}
 
@@ -52,9 +57,13 @@ PassRefPtr<PopStateEvent> PopStateEvent::create() {
   return adoptRef(new PopStateEvent);
 }
 
+PassRefPtr<PopStateEvent> PopStateEvent::create(ScriptValue state) {
+  return adoptRef(new PopStateEvent(state));
+}
+
 PassRefPtr<PopStateEvent> PopStateEvent::create(
-    PassRefPtr<SerializedScriptValue> stateObject) {
-  return adoptRef(new PopStateEvent(stateObject));
+    PassRefPtr<SerializedScriptValue> serializedState) {
+  return adoptRef(new PopStateEvent(serializedState));
 }
 
 PassRefPtr<PopStateEvent> PopStateEvent::create(
@@ -63,17 +72,16 @@ PassRefPtr<PopStateEvent> PopStateEvent::create(
   return adoptRef(new PopStateEvent(type, initializer));
 }
 
-void PopStateEvent::initPopStateEvent(
-    const AtomicString& type,
-    bool canBubble,
-    bool cancelable,
-    PassRefPtr<SerializedScriptValue> stateObject) {
+void PopStateEvent::initPopStateEvent(const AtomicString& type,
+                                      bool canBubble,
+                                      bool cancelable,
+                                      ScriptValue state) {
   if (dispatched())
     return;
 
   initEvent(type, canBubble, cancelable);
 
-  m_stateObject = stateObject;
+  m_state = state;
 }
 
 }  // namespace WebCore
