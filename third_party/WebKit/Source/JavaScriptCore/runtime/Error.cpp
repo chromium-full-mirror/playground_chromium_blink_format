@@ -26,6 +26,7 @@
 
 #include "ConstructData.h"
 #include "ErrorConstructor.h"
+#include "JSArray.h"
 #include "JSFunction.h"
 #include "JSGlobalObject.h"
 #include "JSObject.h"
@@ -123,7 +124,8 @@ JSObject* createURIError(ExecState* exec, const UString& message) {
 JSObject* addErrorInfo(JSGlobalData* globalData,
                        JSObject* error,
                        int line,
-                       const SourceCode& source) {
+                       const SourceCode& source,
+                       const Vector<StackFrame>& stackTrace) {
   intptr_t sourceID = source.provider()->asID();
   const UString& sourceURL = source.provider()->url();
 
@@ -139,6 +141,17 @@ JSObject* addErrorInfo(JSGlobalData* globalData,
     error->putWithAttributes(
         globalData, Identifier(globalData, sourceURLPropertyName),
         jsString(globalData, sourceURL), ReadOnly | DontDelete);
+  if (!stackTrace.isEmpty()) {
+    JSArray* stackTraceArray = JSArray::create(
+        *globalData, globalData->dynamicGlobalObject->arrayStructure());
+    for (unsigned i = 0; i < stackTrace.size(); i++) {
+      UString stackLevel = stackTrace[i].toString();
+      stackTraceArray->push(globalData->topCallFrame,
+                            jsString(globalData, stackLevel));
+    }
+    error->putWithAttributes(globalData, globalData->propertyNames->jscStack,
+                             stackTraceArray, ReadOnly | DontDelete);
+  }
 
   return error;
 }
@@ -146,8 +159,9 @@ JSObject* addErrorInfo(JSGlobalData* globalData,
 JSObject* addErrorInfo(ExecState* exec,
                        JSObject* error,
                        int line,
-                       const SourceCode& source) {
-  return addErrorInfo(&exec->globalData(), error, line, source);
+                       const SourceCode& source,
+                       const Vector<StackFrame>& stackTrace) {
+  return addErrorInfo(&exec->globalData(), error, line, source, stackTrace);
 }
 
 bool hasErrorInfo(ExecState* exec, JSObject* error) {
