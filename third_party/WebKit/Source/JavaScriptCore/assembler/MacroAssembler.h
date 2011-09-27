@@ -75,7 +75,6 @@ class MacroAssembler : public MacroAssemblerBase {
   using MacroAssemblerBase::pop;
   using MacroAssemblerBase::jump;
   using MacroAssemblerBase::branch32;
-  using MacroAssemblerBase::branch16;
 #if CPU(X86_64)
   using MacroAssemblerBase::branchPtr;
   using MacroAssemblerBase::branchTestPtr;
@@ -133,13 +132,6 @@ class MacroAssembler : public MacroAssemblerBase {
 
   Jump branch32(RelationalCondition cond, TrustedImm32 left, RegisterID right) {
     return branch32(commute(cond), right, left);
-  }
-
-  void branch16(RelationalCondition cond,
-                BaseIndex left,
-                RegisterID right,
-                Label target) {
-    branch16(cond, left, right).linkTo(target, this);
   }
 
   void branchTestPtr(ResultCondition cond, RegisterID reg, Label target) {
