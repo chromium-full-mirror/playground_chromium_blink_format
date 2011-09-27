@@ -103,6 +103,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   // CCLayerTreeHost interface to CCProxy.
   void animateAndLayout(double frameBeginTime);
+  void commitComplete();
   void commitTo(CCLayerTreeHostImpl*);
   PassOwnPtr<CCThread> createCompositorThread();
   PassRefPtr<GraphicsContext3D> createLayerTreeHostContext3D();
