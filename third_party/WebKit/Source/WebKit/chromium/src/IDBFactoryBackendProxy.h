@@ -46,7 +46,12 @@ class IDBFactoryBackendProxy : public WebCore::IDBFactoryBackendInterface {
   static PassRefPtr<WebCore::IDBFactoryBackendInterface> create();
   virtual ~IDBFactoryBackendProxy();
 
-  PassRefPtr<WebCore::DOMStringList> databases(void) const;
+  virtual void getDatabaseNames(PassRefPtr<WebCore::IDBCallbacks>,
+                                PassRefPtr<WebCore::SecurityOrigin>,
+                                WebCore::Frame*,
+                                const String& dataDir,
+                                int64_t maximumSize,
+                                BackingStoreType);
   virtual void open(const String& name,
                     PassRefPtr<WebCore::IDBCallbacks>,
                     PassRefPtr<WebCore::SecurityOrigin>,

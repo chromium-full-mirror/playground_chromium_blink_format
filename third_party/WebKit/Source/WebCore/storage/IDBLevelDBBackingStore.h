@@ -48,6 +48,7 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                                           IDBFactoryBackendImpl*);
   virtual ~IDBLevelDBBackingStore();
 
+  virtual void getDatabaseNames(Vector<String>& foundNames);
   virtual bool extractIDBDatabaseMetaData(const String& name,
                                           String& foundVersion,
                                           int64_t& foundId);

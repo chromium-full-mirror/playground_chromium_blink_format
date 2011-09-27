@@ -43,6 +43,7 @@ class IDBSQLiteBackingStore : public IDBBackingStore {
                                           IDBFactoryBackendImpl*);
   virtual ~IDBSQLiteBackingStore();
 
+  virtual void getDatabaseNames(Vector<String>& foundNames);
   virtual bool extractIDBDatabaseMetaData(const String& name,
                                           String& foundVersion,
                                           int64_t& foundId);
