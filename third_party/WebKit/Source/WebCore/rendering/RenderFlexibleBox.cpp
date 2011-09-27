@@ -213,12 +213,12 @@ LayoutUnit RenderFlexibleBox::flowAwareLogicalHeight() const {
   return logicalHeight();
 }
 
-LayoutUnit RenderFlexibleBox::flowAwareContentLogicalWidth() const {
-  return contentLogicalWidth();
+LayoutUnit RenderFlexibleBox::flowAwareLogicalWidth() const {
+  return logicalWidth();
 }
 
-LayoutUnit RenderFlexibleBox::flowAwareAvailableLogicalWidth() const {
-  return availableLogicalWidth();
+LayoutUnit RenderFlexibleBox::flowAwareContentLogicalWidth() const {
+  return contentLogicalWidth();
 }
 
 LayoutUnit RenderFlexibleBox::flowAwareBorderStart() const {
@@ -368,7 +368,7 @@ void RenderFlexibleBox::computePreferredLogicalWidth(
   preferredLogicalWidth = 0;
   totalPositiveFlexibility = totalNegativeFlexibility = 0;
 
-  LayoutUnit flexboxAvailableLogicalWidth = flowAwareAvailableLogicalWidth();
+  LayoutUnit flexboxAvailableLogicalWidth = flowAwareContentLogicalWidth();
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
     // We always have to lay out flexible objects again, since the flex
     // distribution
@@ -415,7 +415,7 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithmInlineDirection(
     WTF::Vector<LayoutUnit>& childSizes) {
   childSizes.clear();
 
-  LayoutUnit flexboxAvailableLogicalWidth = flowAwareAvailableLogicalWidth();
+  LayoutUnit flexboxAvailableLogicalWidth = flowAwareContentLogicalWidth();
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
     LayoutUnit childPreferredSize;
     if (inflexibleItems.contains(child))
@@ -501,7 +501,7 @@ void RenderFlexibleBox::layoutAndPlaceChildrenInlineDirection(
   }
 
   LayoutUnit logicalTop = flowAwareBorderBefore() + flowAwarePaddingBefore();
-  LayoutUnit totalAvailableLogicalWidth = flowAwareAvailableLogicalWidth();
+  LayoutUnit totalLogicalWidth = flowAwareLogicalWidth();
   setFlowAwareLogicalHeight(0);
   size_t i = 0;
   for (RenderBox *child = iterator.first(); child;
@@ -536,8 +536,8 @@ void RenderFlexibleBox::layoutAndPlaceChildrenInlineDirection(
 
     LayoutUnit childLogicalWidth = flowAwareLogicalWidthForChild(child);
     LayoutUnit logicalLeft =
-        isLeftToRightFlow() ? startEdge : totalAvailableLogicalWidth -
-                                              startEdge - childLogicalWidth;
+        isLeftToRightFlow() ? startEdge
+                            : totalLogicalWidth - startEdge - childLogicalWidth;
     // FIXME: Do repaintDuringLayoutIfMoved.
     // FIXME: Supporting layout deltas.
     setFlowAwareLogicalLocationForChild(child,
