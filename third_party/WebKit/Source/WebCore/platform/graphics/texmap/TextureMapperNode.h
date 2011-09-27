@@ -149,7 +149,6 @@ class TextureMapperNode {
   }
   void setTransform(const TransformationMatrix&);
   void setOpacity(float value) { m_opacity = value; }
-  void setVisibleRect(const IntRect&);
   void setTextureMapper(TextureMapper* texmap) { m_textureMapper = texmap; }
   bool descendantsOrSelfHaveRunningAnimations() const;
 
@@ -164,7 +163,6 @@ class TextureMapperNode {
  private:
   TextureMapperNode* rootLayer();
   void computeAllTransforms();
-  void computeVisibleRectIfNeeded();
   void computePerspectiveTransformIfNeeded();
   void computeReplicaTransformIfNeeded();
   void computeOverlapsIfNeeded();
