@@ -699,9 +699,9 @@ GraphicsLayer* FrameView::layerForScrollCorner() const {
 #if PLATFORM(CHROMIUM) && ENABLE(RUBBER_BANDING)
 GraphicsLayer* FrameView::layerForOverhangAreas() const {
   RenderView* root = rootRenderer(this);
-  if (!view)
+  if (!root)
     return 0;
-  return view->compositor()->layerForOverhangAreas();
+  return root->compositor()->layerForOverhangAreas();
 }
 #endif
 
