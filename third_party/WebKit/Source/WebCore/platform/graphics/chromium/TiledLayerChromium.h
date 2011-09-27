@@ -43,7 +43,7 @@ class TiledLayerChromium : public LayerChromium {
 
   virtual ~TiledLayerChromium();
 
-  virtual void updateCompositorResources(GraphicsContext3D*);
+  virtual void updateCompositorResources(GraphicsContext3D*, TextureAllocator*);
   virtual void setIsMask(bool);
 
   virtual void pushPropertiesTo(CCLayerImpl*);

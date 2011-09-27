@@ -190,7 +190,8 @@ class LayerChromium : public RefCounted<LayerChromium> {
   // These methods typically need to be overwritten by derived classes.
   virtual bool drawsContent() const { return false; }
   virtual void paintContentsIfDirty() {}
-  virtual void updateCompositorResources(GraphicsContext3D*) {}
+  virtual void updateCompositorResources(GraphicsContext3D*,
+                                         TextureAllocator*) {}
   virtual void setIsMask(bool) {}
   virtual void unreserveContentsTexture() {}
   virtual void bindContentsTexture() {}

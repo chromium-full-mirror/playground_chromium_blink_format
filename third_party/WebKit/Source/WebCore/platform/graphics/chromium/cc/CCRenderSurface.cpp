@@ -213,7 +213,8 @@ void CCRenderSurface::drawSurface(LayerRendererChromium* layerRenderer,
   GLC(context3D, context3D->activeTexture(GraphicsContext3D::TEXTURE0));
   GLC(context3D,
       context3D->uniform1i(program->fragmentShader().samplerLocation(), 0));
-  m_contentsTexture->bindTexture(context3D);
+  m_contentsTexture->bindTexture(
+      context3D, layerRenderer->renderSurfaceTextureAllocator());
 
   if (shaderMaskSamplerLocation != -1) {
     GLC(context3D, context3D->activeTexture(GraphicsContext3D::TEXTURE1));
