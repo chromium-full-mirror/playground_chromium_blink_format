@@ -372,6 +372,25 @@ void ReplacementFragment::removeInterchangeNodes(Node* container) {
   }
 }
 
+inline void ReplaceSelectionCommand::InsertedNodes::respondToNodeInsertion(
+    Node* node) {
+  if (!node)
+    return;
+
+  if (!m_firstNodeInserted)
+    m_firstNodeInserted = node;
+
+  m_lastNodeInserted = node;
+}
+
+inline void ReplaceSelectionCommand::InsertedNodes::willRemoveNode(Node* node) {
+  if (m_firstNodeInserted == node)
+    m_firstNodeInserted = node->traverseNextNode();
+  if (m_lastNodeInserted == node)
+    m_lastNodeInserted =
+        node->lastChild() ? node->lastChild() : node->traverseNextSibling();
+}
+
 ReplaceSelectionCommand::ReplaceSelectionCommand(
     Document* document,
     PassRefPtr<DocumentFragment> fragment,
@@ -527,11 +546,11 @@ bool ReplaceSelectionCommand::shouldMerge(const VisiblePosition& source,
 // Style rules that match just inserted elements could change their appearance,
 // like
 // a div inserted into a document with div { display:inline; }.
-void ReplaceSelectionCommand::removeRedundantStylesAndKeepStyleSpanInline() {
-  RefPtr<Node> pastEndNode =
-      m_lastLeafInserted ? m_lastLeafInserted->traverseNextNode() : 0;
+void ReplaceSelectionCommand::removeRedundantStylesAndKeepStyleSpanInline(
+    InsertedNodes& insertedNodes) {
+  RefPtr<Node> pastEndNode = insertedNodes.pastLastLeaf();
   RefPtr<Node> next;
-  for (RefPtr<Node> node = m_firstNodeInserted.get();
+  for (RefPtr<Node> node = insertedNodes.firstNodeInserted();
        node && node != pastEndNode; node = next) {
     // FIXME: <rdar://problem/5371536> Style rules that match pasted content can
     // change it's appearance
@@ -565,9 +584,10 @@ void ReplaceSelectionCommand::removeRedundantStylesAndKeepStyleSpanInline() {
     }
 
     if (!inlineStyle || newInlineStyle->isEmpty()) {
-      if (isStyleSpanOrSpanWithOnlyStyleAttribute(element))
+      if (isStyleSpanOrSpanWithOnlyStyleAttribute(element)) {
+        insertedNodes.willRemoveNode(element);
         removeNodePreservingChildren(element);
-      else
+      } else
         removeNodeAttribute(element, styleAttr);
     } else if (newInlineStyle->style()->length() != inlineStyle->length())
       setNodeAttribute(element, styleAttr, newInlineStyle->style()->cssText());
@@ -576,6 +596,7 @@ void ReplaceSelectionCommand::removeRedundantStylesAndKeepStyleSpanInline() {
     // Keep this code around for backward compatibility
     if (isLegacyAppleStyleSpan(element)) {
       if (!element->firstChild()) {
+        insertedNodes.willRemoveNode(element);
         removeNodePreservingChildren(element);
         continue;
       }
@@ -1150,6 +1171,7 @@ void ReplaceSelectionCommand::doApply() {
 
   VisiblePosition startOfInsertedContent, endOfInsertedContent;
 
+  InsertedNodes insertedNodes;
   RefPtr<Node> refNode = fragment.firstChild();
   RefPtr<Node> node = refNode->nextSibling();
 
@@ -1160,9 +1182,12 @@ void ReplaceSelectionCommand::doApply() {
        (isLegacyAppleStyleSpan(refNode.get()) &&
         isListElement(refNode->firstChild()))) &&
       blockStart && blockStart->renderer()->isListItem())
-    refNode = insertAsListItems(refNode, blockStart, insertionPos);
-  else
-    insertNodeAtAndUpdateNodesInserted(refNode, insertionPos);
+    refNode =
+        insertAsListItems(refNode, blockStart, insertionPos, insertedNodes);
+  else {
+    insertNodeAt(refNode, insertionPos);
+    insertedNodes.respondToNodeInsertion(refNode.get());
+  }
 
   // Mutation events (bug 22634) may have already removed the inserted content
   if (!refNode->inDocument())
@@ -1173,7 +1198,8 @@ void ReplaceSelectionCommand::doApply() {
   while (node) {
     RefPtr<Node> next = node->nextSibling();
     fragment.removeNode(node.get());
-    insertNodeAfterAndUpdateNodesInserted(node, refNode.get());
+    insertNodeAfter(node, refNode.get());
+    insertedNodes.respondToNodeInsertion(node.get());
 
     // Mutation events (bug 22634) may have already removed the inserted content
     if (!node->inDocument())
@@ -1185,9 +1211,12 @@ void ReplaceSelectionCommand::doApply() {
     node = next;
   }
 
-  removeUnrenderedTextNodesAtEnds();
+  removeRedundantStylesAndKeepStyleSpanInline(insertedNodes);
 
-  removeRedundantStylesAndKeepStyleSpanInline();
+  m_firstNodeInserted = insertedNodes.firstNodeInserted();
+  m_lastLeafInserted = insertedNodes.lastLeafInserted();
+
+  removeUnrenderedTextNodesAtEnds();
 
   if (!handledStyleSpans)
     handleStyleSpans();
@@ -1348,7 +1377,8 @@ void ReplaceSelectionCommand::doApply() {
       } else {
         RefPtr<Node> node = document()->createEditingTextNode(
             collapseWhiteSpace ? nonBreakingSpaceString() : " ");
-        insertNodeAfterAndUpdateNodesInserted(node, endNode);
+        insertNodeAfter(node, endNode);
+        updateNodesInserted(node.get());
       }
     }
 
@@ -1454,40 +1484,14 @@ EditAction ReplaceSelectionCommand::editingAction() const {
   return m_editAction;
 }
 
-void ReplaceSelectionCommand::insertNodeAfterAndUpdateNodesInserted(
-    PassRefPtr<Node> insertChild,
-    Node* refChild) {
-  Node* nodeToUpdate =
-      insertChild.get();  // insertChild will be cleared when passed
-  insertNodeAfter(insertChild, refChild);
-  updateNodesInserted(nodeToUpdate);
-}
-
-void ReplaceSelectionCommand::insertNodeAtAndUpdateNodesInserted(
-    PassRefPtr<Node> insertChild,
-    const Position& p) {
-  Node* nodeToUpdate =
-      insertChild.get();  // insertChild will be cleared when passed
-  insertNodeAt(insertChild, p);
-  updateNodesInserted(nodeToUpdate);
-}
-
-void ReplaceSelectionCommand::insertNodeBeforeAndUpdateNodesInserted(
-    PassRefPtr<Node> insertChild,
-    Node* refChild) {
-  Node* nodeToUpdate =
-      insertChild.get();  // insertChild will be cleared when passed
-  insertNodeBefore(insertChild, refChild);
-  updateNodesInserted(nodeToUpdate);
-}
-
 // If the user is inserting a list into an existing list, instead of nesting the
 // list,
 // we put the list items into the existing list.
 Node* ReplaceSelectionCommand::insertAsListItems(
     PassRefPtr<Node> prpListElement,
     Node* insertionBlock,
-    const Position& insertPos) {
+    const Position& insertPos,
+    InsertedNodes& insertedNodes) {
   RefPtr<Node> listElement = prpListElement;
 
   while (listElement->hasChildNodes() &&
@@ -1514,10 +1518,12 @@ Node* ReplaceSelectionCommand::insertAsListItems(
     ExceptionCode ec = 0;
     toContainerNode(listElement.get())->removeChild(listItem.get(), ec);
     ASSERT(!ec);
-    if (isStart || isMiddle)
+    if (isStart || isMiddle) {
       insertNodeBefore(listItem, lastNode);
-    else if (isEnd) {
+      insertedNodes.respondToNodeInsertion(listItem.get());
+    } else if (isEnd) {
       insertNodeAfter(listItem, lastNode);
+      insertedNodes.respondToNodeInsertion(listItem.get());
       lastNode = listItem.get();
     } else
       ASSERT_NOT_REACHED();
@@ -1526,7 +1532,6 @@ Node* ReplaceSelectionCommand::insertAsListItems(
     lastNode = lastNode->previousSibling();
   if (isMiddle)
     insertNodeAfter(createListItemElement(document()), lastNode);
-  updateNodesInserted(lastNode);
   return lastNode;
 }
 

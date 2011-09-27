@@ -68,14 +68,27 @@ class ReplaceSelectionCommand : public CompositeEditCommand {
 
   void completeHTMLReplacement(const Position& lastPositionToSelect);
 
-  void insertNodeAfterAndUpdateNodesInserted(PassRefPtr<Node> insertChild,
-                                             Node* refChild);
-  void insertNodeAtAndUpdateNodesInserted(PassRefPtr<Node>, const Position&);
-  void insertNodeBeforeAndUpdateNodesInserted(PassRefPtr<Node> insertChild,
-                                              Node* refChild);
+  class InsertedNodes {
+   public:
+    void respondToNodeInsertion(Node* node);
+    void willRemoveNode(Node* node);
+    Node* firstNodeInserted() const { return m_firstNodeInserted.get(); }
+    Node* lastLeafInserted() const {
+      return m_lastNodeInserted->lastDescendant();
+    }
+    Node* pastLastLeaf() const {
+      return m_firstNodeInserted ? lastLeafInserted()->traverseNextNode() : 0;
+    }
+
+   private:
+    RefPtr<Node> m_firstNodeInserted;
+    RefPtr<Node> m_lastNodeInserted;
+  };
+
   Node* insertAsListItems(PassRefPtr<Node>,
                           Node* insertionNode,
-                          const Position&);
+                          const Position&,
+                          InsertedNodes&);
 
   void updateNodesInserted(Node*);
   bool shouldRemoveEndBR(Node*, const VisiblePosition&);
@@ -88,7 +101,7 @@ class ReplaceSelectionCommand : public CompositeEditCommand {
 
   void removeUnrenderedTextNodesAtEnds();
 
-  void removeRedundantStylesAndKeepStyleSpanInline();
+  void removeRedundantStylesAndKeepStyleSpanInline(InsertedNodes&);
   void handleStyleSpans();
   void copyStyleToChildren(Node* parentNode,
                            const CSSMutableStyleDeclaration* parentStyle);
