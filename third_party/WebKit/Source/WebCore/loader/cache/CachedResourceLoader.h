@@ -130,15 +130,12 @@ class CachedResourceLoader {
       CachedResource::Type,
       ResourceRequest&,
       const String& charset,
+      const ResourceLoaderOptions&,
       ResourceLoadPriority = ResourceLoadPriorityUnresolved,
-      bool isPreload = false,
-      const ResourceLoaderOptions& =
-          ResourceLoaderOptions(SendCallbacks,
-                                SniffContent,
-                                BufferData,
-                                AllowStoredCredentials,
-                                AskClientForCrossOriginCredentials));
-  CachedResource* revalidateResource(CachedResource*, ResourceLoadPriority);
+      bool isPreload = false);
+  CachedResource* revalidateResource(CachedResource*,
+                                     ResourceLoadPriority,
+                                     const ResourceLoaderOptions&);
   CachedResource* loadResource(CachedResource::Type,
                                ResourceRequest&,
                                const String& charset,

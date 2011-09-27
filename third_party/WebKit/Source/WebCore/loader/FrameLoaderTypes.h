@@ -105,8 +105,6 @@ enum SandboxFlag {
   SandboxAll = -1  // Mask with all bits set to 1.
 };
 
-enum SecurityCheckPolicy { SkipSecurityCheck, DoSecurityCheck };
-
 // Passed to FrameLoader::urlSelected() and
 // ScriptController::executeIfJavaScriptURL()
 // to control whether, in the case of a JavaScript URL, executeIfJavaScriptURL()

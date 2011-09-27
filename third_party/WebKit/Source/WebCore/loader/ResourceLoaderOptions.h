@@ -46,24 +46,29 @@ enum ClientCrossOriginCredentialPolicy {
   DoNotAskClientForCrossOriginCredentials
 };
 
+enum SecurityCheckPolicy { SkipSecurityCheck, DoSecurityCheck };
+
 struct ResourceLoaderOptions {
   ResourceLoaderOptions()
       : sendLoadCallbacks(DoNotSendCallbacks),
         sniffContent(DoNotSniffContent),
         shouldBufferData(BufferData),
         allowCredentials(DoNotAllowStoredCredentials),
-        crossOriginCredentialPolicy(DoNotAskClientForCrossOriginCredentials) {}
+        crossOriginCredentialPolicy(DoNotAskClientForCrossOriginCredentials),
+        securityCheck(DoSecurityCheck) {}
   ResourceLoaderOptions(
       SendCallbackPolicy sendLoadCallbacks,
       ContentSniffingPolicy sniffContent,
       DataBufferingPolicy shouldBufferData,
       StoredCredentials allowCredentials,
-      ClientCrossOriginCredentialPolicy crossOriginCredentialPolicy)
+      ClientCrossOriginCredentialPolicy crossOriginCredentialPolicy,
+      SecurityCheckPolicy securityCheck)
       : sendLoadCallbacks(sendLoadCallbacks),
         sniffContent(sniffContent),
         shouldBufferData(shouldBufferData),
         allowCredentials(allowCredentials),
-        crossOriginCredentialPolicy(crossOriginCredentialPolicy) {}
+        crossOriginCredentialPolicy(crossOriginCredentialPolicy),
+        securityCheck(securityCheck) {}
   SendCallbackPolicy sendLoadCallbacks;
   ContentSniffingPolicy sniffContent;
   DataBufferingPolicy shouldBufferData;
@@ -78,6 +83,7 @@ struct ResourceLoaderOptions {
                                                                   // allow
                                                                   // credentials
                                                                   // at all).
+  SecurityCheckPolicy securityCheck;
 };
 
 }  // namespace WebCore

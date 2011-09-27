@@ -76,11 +76,9 @@ static ResourceRequest::TargetType cachedResourceTypeToTargetType(
 
 CachedResourceRequest::CachedResourceRequest(
     CachedResourceLoader* cachedResourceLoader,
-    CachedResource* resource,
-    bool incremental)
+    CachedResource* resource)
     : m_cachedResourceLoader(cachedResourceLoader),
       m_resource(resource),
-      m_incremental(incremental),
       m_multipart(false),
       m_finishing(false) {}
 
@@ -89,11 +87,9 @@ CachedResourceRequest::~CachedResourceRequest() {}
 PassOwnPtr<CachedResourceRequest> CachedResourceRequest::load(
     CachedResourceLoader* cachedResourceLoader,
     CachedResource* resource,
-    bool incremental,
-    SecurityCheckPolicy securityCheck,
     const ResourceLoaderOptions& options) {
-  OwnPtr<CachedResourceRequest> request = adoptPtr(
-      new CachedResourceRequest(cachedResourceLoader, resource, incremental));
+  OwnPtr<CachedResourceRequest> request =
+      adoptPtr(new CachedResourceRequest(cachedResourceLoader, resource));
 
   ResourceRequest resourceRequest = resource->resourceRequest();
 #if PLATFORM(CHROMIUM)
@@ -136,7 +132,7 @@ PassOwnPtr<CachedResourceRequest> CachedResourceRequest::load(
   RefPtr<SubresourceLoader> loader =
       resourceLoadScheduler()->scheduleSubresourceLoad(
           cachedResourceLoader->document()->frame(), request.get(),
-          resourceRequest, priority, securityCheck, options);
+          resourceRequest, priority, options);
   if (!loader || loader->reachedTerminalState()) {
     // FIXME: What if resources in other frames were waiting for this
     // revalidation?
@@ -294,7 +290,7 @@ void CachedResourceRequest::didReceiveData(SubresourceLoader* loader,
     // make a copy.
     RefPtr<SharedBuffer> copiedData = SharedBuffer::create(data, size);
     m_resource->data(copiedData.release(), true);
-  } else if (m_incremental)
+  } else
     m_resource->data(loader->resourceData(), false);
 }
 

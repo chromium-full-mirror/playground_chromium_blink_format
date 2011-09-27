@@ -43,7 +43,8 @@ NetscapePlugInStreamLoader::NetscapePlugInStreamLoader(
                                            SniffContent,
                                            DoNotBufferData,
                                            AllowStoredCredentials,
-                                           AskClientForCrossOriginCredentials)),
+                                           AskClientForCrossOriginCredentials,
+                                           SkipSecurityCheck)),
       m_client(client) {}
 
 NetscapePlugInStreamLoader::~NetscapePlugInStreamLoader() {}

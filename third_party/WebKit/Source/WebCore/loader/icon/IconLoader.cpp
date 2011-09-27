@@ -68,10 +68,10 @@ void IconLoader::startLoading() {
   RefPtr<SubresourceLoader> loader =
       resourceLoadScheduler()->scheduleSubresourceLoad(
           m_frame, this, resourceRequest, ResourceLoadPriorityLow,
-          DoSecurityCheck,
           ResourceLoaderOptions(SendCallbacks, SniffContent, BufferData,
                                 DoNotAllowStoredCredentials,
-                                DoNotAskClientForCrossOriginCredentials));
+                                DoNotAskClientForCrossOriginCredentials,
+                                DoSecurityCheck));
   if (!loader)
     LOG_ERROR("Failed to start load for icon at url %s",
               m_frame->loader()->icon()->url().string().ascii().data());

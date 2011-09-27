@@ -45,8 +45,6 @@ class CachedResourceRequest : private SubresourceLoaderClient {
  public:
   static PassOwnPtr<CachedResourceRequest> load(CachedResourceLoader*,
                                                 CachedResource*,
-                                                bool incremental,
-                                                SecurityCheckPolicy,
                                                 const ResourceLoaderOptions&);
   ~CachedResourceRequest();
 
@@ -55,9 +53,7 @@ class CachedResourceRequest : private SubresourceLoaderClient {
   }
 
  private:
-  CachedResourceRequest(CachedResourceLoader*,
-                        CachedResource*,
-                        bool incremental);
+  CachedResourceRequest(CachedResourceLoader*, CachedResource*);
   virtual void willSendRequest(SubresourceLoader*,
                                ResourceRequest&,
                                const ResourceResponse&);
@@ -71,7 +67,6 @@ class CachedResourceRequest : private SubresourceLoaderClient {
   RefPtr<SubresourceLoader> m_loader;
   CachedResourceLoader* m_cachedResourceLoader;
   CachedResource* m_resource;
-  bool m_incremental;
   bool m_multipart;
   bool m_finishing;
 };

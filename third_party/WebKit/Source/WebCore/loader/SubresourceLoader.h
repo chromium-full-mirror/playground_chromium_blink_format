@@ -44,7 +44,6 @@ class SubresourceLoader : public ResourceLoader {
   static PassRefPtr<SubresourceLoader> create(Frame*,
                                               SubresourceLoaderClient*,
                                               const ResourceRequest&,
-                                              SecurityCheckPolicy,
                                               const ResourceLoaderOptions&);
 
   void clearClient() { m_client = 0; }

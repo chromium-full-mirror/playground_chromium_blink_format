@@ -95,12 +95,7 @@ CachedResource::CachedResource(const ResourceRequest& request, Type type)
       m_inCache(false),
       m_loading(false),
       m_type(type),
-      m_status(Pending),
-      m_options(SendCallbacks,
-                SniffContent,
-                BufferData,
-                AllowStoredCredentials,
-                AskClientForCrossOriginCredentials)
+      m_status(Pending)
 #ifndef NDEBUG
       ,
       m_deleted(false),
@@ -138,11 +133,10 @@ CachedResource::~CachedResource() {
 }
 
 void CachedResource::load(CachedResourceLoader* cachedResourceLoader,
-                          bool incremental,
-                          SecurityCheckPolicy securityCheck) {
+                          const ResourceLoaderOptions& options) {
+  m_options = options;
   m_loading = true;
-  m_request = CachedResourceRequest::load(
-      cachedResourceLoader, this, incremental, securityCheck, m_options);
+  m_request = CachedResourceRequest::load(cachedResourceLoader, this, options);
   if (m_request) {
     m_status = Pending;
     cachedResourceLoader->incrementRequestCount(this);
