@@ -431,7 +431,8 @@ class JITCompiler : public MacroAssembler {
   void addPropertyAccess(JITCompiler::Call functionCall,
                          int16_t deltaCheckImmToCall,
                          int16_t deltaCallToStructCheck,
-                         int16_t deltaCallToLoadOrStore,
+                         int16_t deltaCallToTagLoadOrStore,
+                         int16_t deltaCallToPayloadLoadOrStore,
                          int16_t deltaCallToSlowCase,
                          int16_t deltaCallToDone,
                          int8_t baseGPR,
@@ -440,8 +441,9 @@ class JITCompiler : public MacroAssembler {
                          int8_t scratchGPR) {
     m_propertyAccesses.append(PropertyAccessRecord(
         functionCall, deltaCheckImmToCall, deltaCallToStructCheck,
-        deltaCallToLoadOrStore, deltaCallToSlowCase, deltaCallToDone, baseGPR,
-        valueTagGPR, valueGPR, scratchGPR));
+        deltaCallToTagLoadOrStore, deltaCallToPayloadLoadOrStore,
+        deltaCallToSlowCase, deltaCallToDone, baseGPR, valueTagGPR, valueGPR,
+        scratchGPR));
   }
 #endif
 
@@ -557,7 +559,8 @@ class JITCompiler : public MacroAssembler {
     PropertyAccessRecord(Call functionCall,
                          int16_t deltaCheckImmToCall,
                          int16_t deltaCallToStructCheck,
-                         int16_t deltaCallToLoadOrStore,
+                         int16_t deltaCallToTagLoadOrStore,
+                         int16_t deltaCallToPayloadLoadOrStore,
                          int16_t deltaCallToSlowCase,
                          int16_t deltaCallToDone,
                          int8_t baseGPR,
@@ -567,8 +570,16 @@ class JITCompiler : public MacroAssembler {
 #endif
         : m_functionCall(functionCall),
           m_deltaCheckImmToCall(deltaCheckImmToCall),
-          m_deltaCallToStructCheck(deltaCallToStructCheck),
-          m_deltaCallToLoadOrStore(deltaCallToLoadOrStore),
+          m_deltaCallToStructCheck(deltaCallToStructCheck)
+#if USE(JSVALUE64)
+          ,
+          m_deltaCallToLoadOrStore(deltaCallToLoadOrStore)
+#elif USE(JSVALUE32_64)
+          ,
+          m_deltaCallToTagLoadOrStore(deltaCallToTagLoadOrStore),
+          m_deltaCallToPayloadLoadOrStore(deltaCallToPayloadLoadOrStore)
+#endif
+          ,
           m_deltaCallToSlowCase(deltaCallToSlowCase),
           m_deltaCallToDone(deltaCallToDone),
           m_baseGPR(baseGPR)
@@ -584,7 +595,12 @@ class JITCompiler : public MacroAssembler {
     JITCompiler::Call m_functionCall;
     int16_t m_deltaCheckImmToCall;
     int16_t m_deltaCallToStructCheck;
+#if USE(JSVALUE64)
     int16_t m_deltaCallToLoadOrStore;
+#elif USE(JSVALUE32_64)
+    int16_t m_deltaCallToTagLoadOrStore;
+    int16_t m_deltaCallToPayloadLoadOrStore;
+#endif
     int16_t m_deltaCallToSlowCase;
     int16_t m_deltaCallToDone;
     int8_t m_baseGPR;

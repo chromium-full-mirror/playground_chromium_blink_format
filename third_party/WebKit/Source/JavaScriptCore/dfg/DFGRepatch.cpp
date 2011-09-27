@@ -58,6 +58,7 @@ static void dfgRepatchByIdSelfAccess(CodeBlock* codeBlock,
   repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabelPtrAtOffset(
                             -(intptr_t)stubInfo.u.unset.deltaCheckImmToCall),
                         structure);
+#if USE(JSVALUE64)
   if (compact)
     repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabelCompactAtOffset(
                               stubInfo.u.unset.deltaCallToLoadOrStore),
@@ -66,6 +67,31 @@ static void dfgRepatchByIdSelfAccess(CodeBlock* codeBlock,
     repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabel32AtOffset(
                               stubInfo.u.unset.deltaCallToLoadOrStore),
                           sizeof(JSValue) * offset);
+#elif USE(JSVALUE32_64)
+  if (compact) {
+    repatchBuffer.repatch(
+        stubInfo.callReturnLocation.dataLabelCompactAtOffset(
+            stubInfo.u.unset.deltaCallToTagLoadOrStore),
+        sizeof(JSValue) * offset +
+            OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag));
+    repatchBuffer.repatch(
+        stubInfo.callReturnLocation.dataLabelCompactAtOffset(
+            stubInfo.u.unset.deltaCallToPayloadLoadOrStore),
+        sizeof(JSValue) * offset +
+            OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
+  } else {
+    repatchBuffer.repatch(
+        stubInfo.callReturnLocation.dataLabel32AtOffset(
+            stubInfo.u.unset.deltaCallToTagLoadOrStore),
+        sizeof(JSValue) * offset +
+            OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag));
+    repatchBuffer.repatch(
+        stubInfo.callReturnLocation.dataLabel32AtOffset(
+            stubInfo.u.unset.deltaCallToPayloadLoadOrStore),
+        sizeof(JSValue) * offset +
+            OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
+  }
+#endif
 }
 
 static void emitRestoreScratch(MacroAssembler& stubJit,
