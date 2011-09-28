@@ -35,21 +35,27 @@
 #include "JSGlobalData.h"
 #include "Operations.h"
 
+#if OS(DARWIN) || (OS(WINDOWS) && CPU(X86))
+#define SYMBOL_STRING(name) "_" #name
+#else
+#define SYMBOL_STRING(name) #name
+#endif
+
 #if CPU(X86_64)
 #define FUNCTION_WRAPPER_WITH_RETURN_ADDRESS(function, register) \
   asm( \
-    ".globl _" STRINGIZE(function) "\n" \
-    "_" STRINGIZE(function) ":" "\n" \
+    ".globl " SYMBOL_STRING(function) "\n" \
+    SYMBOL_STRING(function) ":" "\n" \
         "mov (%rsp), %" STRINGIZE(register) "\n" \
-        "jmp _" STRINGIZE(function) "WithReturnAddress" "\n" \
+        "jmp " SYMBOL_STRING(function) "WithReturnAddress" "\n" \
     );
 #elif CPU(X86)
 #define FUNCTION_WRAPPER_WITH_RETURN_ADDRESS(function, register) \
   asm( \
-    ".globl " STRINGIZE(function) "\n" \
-    STRINGIZE(function) ":" "\n" \
+    ".globl " SYMBOL_STRING(function) "\n" \
+    SYMBOL_STRING(function) ":" "\n" \
         "push (%esp)\n" \
-        "jmp " STRINGIZE(function) "WithReturnAddress" "\n" \
+        "jmp " SYMBOL_STRING(function) "WithReturnAddress" "\n" \
     );
 #endif
 #define FUNCTION_WRAPPER_WITH_ARG2_RETURN_ADDRESS(function) \
@@ -288,6 +294,11 @@ EncodedJSValue operationGetMethodOptimizeWithReturnAddress(
     Identifier* propertyName,
     ReturnAddressPtr returnAddress)
 #elif CPU(X86)
+EncodedJSValue operationGetMethodOptimizeWithReturnAddress(
+    ReturnAddressPtr returnAddress,
+    ExecState* exec,
+    EncodedJSValue encodedBase,
+    Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetMethodOptimize);
 EncodedJSValue operationGetMethodOptimizeWithReturnAddress(
     ReturnAddressPtr returnAddress,
@@ -322,6 +333,11 @@ EncodedJSValue operationGetByIdBuildListWithReturnAddress(
     Identifier* propertyName,
     ReturnAddressPtr returnAddress)
 #elif CPU(X86)
+EncodedJSValue operationGetByIdBuildListWithReturnAddress(
+    ReturnAddressPtr returnAddress,
+    ExecState* exec,
+    EncodedJSValue encodedBase,
+    Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetByIdBuildList);
 EncodedJSValue operationGetByIdBuildListWithReturnAddress(
     ReturnAddressPtr returnAddress,
@@ -353,6 +369,11 @@ EncodedJSValue operationGetByIdProtoBuildListWithReturnAddress(
     Identifier* propertyName,
     ReturnAddressPtr returnAddress)
 #elif CPU(X86)
+EncodedJSValue operationGetByIdProtoBuildListWithReturnAddress(
+    ReturnAddressPtr returnAddress,
+    ExecState* exec,
+    EncodedJSValue encodedBase,
+    Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetByIdProtoBuildList);
 EncodedJSValue operationGetByIdProtoBuildListWithReturnAddress(
     ReturnAddressPtr returnAddress,
@@ -383,6 +404,11 @@ EncodedJSValue operationGetByIdOptimizeWithReturnAddress(
     Identifier* propertyName,
     ReturnAddressPtr returnAddress)
 #elif CPU(X86)
+EncodedJSValue operationGetByIdOptimizeWithReturnAddress(
+    ReturnAddressPtr returnAddress,
+    ExecState* exec,
+    EncodedJSValue encodedBase,
+    Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetByIdOptimize);
 EncodedJSValue operationGetByIdOptimizeWithReturnAddress(
     ReturnAddressPtr returnAddress,
@@ -479,6 +505,12 @@ void operationPutByIdStrictOptimizeWithReturnAddress(
     Identifier* propertyName,
     ReturnAddressPtr returnAddress)
 #elif CPU(X86)
+void operationPutByIdStrictOptimizeWithReturnAddress(
+    ReturnAddressPtr returnAddress,
+    ExecState* exec,
+    EncodedJSValue encodedValue,
+    EncodedJSValue encodedBase,
+    Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(operationPutByIdStrictOptimize);
 void operationPutByIdStrictOptimizeWithReturnAddress(
     ReturnAddressPtr returnAddress,
@@ -515,6 +547,12 @@ void operationPutByIdNonStrictOptimizeWithReturnAddress(
     Identifier* propertyName,
     ReturnAddressPtr returnAddress)
 #elif CPU(X86)
+void operationPutByIdNonStrictOptimizeWithReturnAddress(
+    ReturnAddressPtr returnAddress,
+    ExecState* exec,
+    EncodedJSValue encodedValue,
+    EncodedJSValue encodedBase,
+    Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(operationPutByIdNonStrictOptimize);
 void operationPutByIdNonStrictOptimizeWithReturnAddress(
     ReturnAddressPtr returnAddress,
@@ -551,6 +589,12 @@ void operationPutByIdDirectStrictOptimizeWithReturnAddress(
     Identifier* propertyName,
     ReturnAddressPtr returnAddress)
 #elif CPU(X86)
+void operationPutByIdDirectStrictOptimizeWithReturnAddress(
+    ReturnAddressPtr returnAddress,
+    ExecState* exec,
+    EncodedJSValue encodedValue,
+    EncodedJSValue encodedBase,
+    Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(operationPutByIdDirectStrictOptimize);
 void operationPutByIdDirectStrictOptimizeWithReturnAddress(
     ReturnAddressPtr returnAddress,
@@ -588,6 +632,12 @@ void operationPutByIdDirectNonStrictOptimizeWithReturnAddress(
     Identifier* propertyName,
     ReturnAddressPtr returnAddress)
 #elif CPU(X86)
+void operationPutByIdDirectNonStrictOptimizeWithReturnAddress(
+    ReturnAddressPtr returnAddress,
+    ExecState* exec,
+    EncodedJSValue encodedValue,
+    EncodedJSValue encodedBase,
+    Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(
     operationPutByIdDirectNonStrictOptimize);
 void operationPutByIdDirectNonStrictOptimizeWithReturnAddress(
@@ -670,19 +720,19 @@ EncodedJSValue getHostCallReturnValueWithExecState(ExecState*);
 
 #if CPU(X86_64)
 asm (
-".globl _" STRINGIZE(getHostCallReturnValue) "\n"
-"_" STRINGIZE(getHostCallReturnValue) ":" "\n"
+".globl " SYMBOL_STRING(getHostCallReturnValue) "\n"
+SYMBOL_STRING(getHostCallReturnValue) ":" "\n"
     "mov -40(%r13), %r13\n"
     "mov %r13, %rdi\n"
-    "jmp _" STRINGIZE(getHostCallReturnValueWithExecState) "\n"
+    "jmp " SYMBOL_STRING(getHostCallReturnValueWithExecState) "\n"
 );
 #elif CPU(X86)
 asm (
-".globl " STRINGIZE(getHostCallReturnValue) "\n"
-STRINGIZE(getHostCallReturnValue) ":" "\n"
+".globl " SYMBOL_STRING(getHostCallReturnValue) "\n"
+SYMBOL_STRING(getHostCallReturnValue) ":" "\n"
     "mov -40(%edi), %edi\n"
     "push %edi\n"
-    "jmp " STRINGIZE(getHostCallReturnValueWithExecState) "\n"
+    "jmp " SYMBOL_STRING(getHostCallReturnValueWithExecState) "\n"
 );
 #endif
 
@@ -800,6 +850,8 @@ FUNCTION_WRAPPER_WITH_ARG2_RETURN_ADDRESS(operationLinkCall);
 void* operationLinkCallWithReturnAddress(ExecState* execCallee,
                                          ReturnAddressPtr returnAddress)
 #elif CPU(X86)
+void* operationLinkCallWithReturnAddress(ReturnAddressPtr returnAddress,
+                                         ExecState* execCallee);
 FUNCTION_WRAPPER_WITH_ARG2_RETURN_ADDRESS(operationLinkCall);
 void* operationLinkCallWithReturnAddress(ReturnAddressPtr returnAddress,
                                          ExecState* execCallee)
@@ -814,6 +866,8 @@ FUNCTION_WRAPPER_WITH_ARG2_RETURN_ADDRESS(operationLinkConstruct);
 void* operationLinkConstructWithReturnAddress(ExecState* execCallee,
                                               ReturnAddressPtr returnAddress)
 #elif CPU(X86)
+void* operationLinkConstructWithReturnAddress(ReturnAddressPtr returnAddress,
+                                              ExecState* execCallee);
 FUNCTION_WRAPPER_WITH_ARG2_RETURN_ADDRESS(operationLinkConstruct);
 void* operationLinkConstructWithReturnAddress(ReturnAddressPtr returnAddress,
                                               ExecState* execCallee)
