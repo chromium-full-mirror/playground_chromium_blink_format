@@ -26,6 +26,7 @@
 #ifndef JSDictionary_h
 #define JSDictionary_h
 
+#include "MessagePort.h"
 #include <interpreter/CallFrame.h>
 #include <wtf/Forward.h>
 
@@ -76,6 +77,9 @@ class JSDictionary {
                            JSC::JSValue,
                            RefPtr<EventTarget>& result);
   static void convertValue(JSC::ExecState*, JSC::JSValue, RefPtr<Node>& result);
+  static void convertValue(JSC::ExecState*,
+                           JSC::JSValue,
+                           MessagePortArray& result);
 
   JSC::ExecState* m_exec;
   JSC::JSObject* m_initializerObject;

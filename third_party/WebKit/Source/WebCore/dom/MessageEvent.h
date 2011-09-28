@@ -40,6 +40,16 @@ namespace WebCore {
 
 class DOMWindow;
 
+struct MessageEventInit : public EventInit {
+  MessageEventInit();
+
+  RefPtr<SerializedScriptValue> data;
+  String origin;
+  String lastEventId;
+  RefPtr<DOMWindow> source;
+  MessagePortArray ports;
+};
+
 class MessageEvent : public Event {
  public:
   static PassRefPtr<MessageEvent> create() {
@@ -61,6 +71,10 @@ class MessageEvent : public Event {
   }
   static PassRefPtr<MessageEvent> create(PassRefPtr<ArrayBuffer> data) {
     return adoptRef(new MessageEvent(data));
+  }
+  static PassRefPtr<MessageEvent> create(const AtomicString& type,
+                                         const MessageEventInit& initializer) {
+    return adoptRef(new MessageEvent(type, initializer));
   }
   virtual ~MessageEvent();
 
@@ -111,11 +125,13 @@ class MessageEvent : public Event {
 
  private:
   MessageEvent();
+  MessageEvent(const AtomicString&, const MessageEventInit&);
   MessageEvent(PassRefPtr<SerializedScriptValue> data,
                const String& origin,
                const String& lastEventId,
                PassRefPtr<DOMWindow> source,
                PassOwnPtr<MessagePortArray>);
+
   explicit MessageEvent(const String& data);
   explicit MessageEvent(PassRefPtr<Blob> data);
   explicit MessageEvent(PassRefPtr<ArrayBuffer> data);
