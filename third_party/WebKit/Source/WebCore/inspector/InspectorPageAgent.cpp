@@ -39,6 +39,7 @@
 #include "CachedResource.h"
 #include "CachedResourceLoader.h"
 #include "CachedScript.h"
+#include "ContentSearchUtils.h"
 #include "Cookie.h"
 #include "CookieJar.h"
 #include "Document.h"
@@ -67,11 +68,6 @@
 #include <wtf/Vector.h>
 
 namespace WebCore {
-
-namespace {
-// This should be kept the same as the one in front-end/utilities.js
-static const char regexSpecialCharacters[] = "[](){}+-*.,?\\^$|";
-}
 
 namespace PageAgentState {
 static const char pageAgentEnabled[] = "resourceAgentEnabled";
@@ -117,6 +113,13 @@ static bool prepareCachedResourceBuffer(CachedResource* cachedResource,
   return true;
 }
 
+static bool hasTextContent(CachedResource* cachedResource) {
+  InspectorPageAgent::ResourceType type =
+      InspectorPageAgent::cachedResourceType(*cachedResource);
+  return type == InspectorPageAgent::StylesheetResource ||
+         type == InspectorPageAgent::ScriptResource;
+}
+
 bool InspectorPageAgent::cachedResourceContent(CachedResource* cachedResource,
                                                String* result,
                                                bool* base64Encoded) {
@@ -125,9 +128,7 @@ bool InspectorPageAgent::cachedResourceContent(CachedResource* cachedResource,
   if (!prepared)
     return false;
 
-  ResourceType type = cachedResourceType(*cachedResource);
-  *base64Encoded = type != StylesheetResource && type != ScriptResource;
-
+  *base64Encoded = !hasTextContent(cachedResource);
   if (*base64Encoded) {
     RefPtr<SharedBuffer> buffer =
         hasZeroSize ? SharedBuffer::create() : cachedResource->data();
@@ -506,37 +507,21 @@ void InspectorPageAgent::getResourceContent(ErrorString* errorString,
                   base64Encoded);
 }
 
-static String createSearchRegexSource(const String& text) {
-  String result;
-  const UChar* characters = text.characters();
-  String specials(regexSpecialCharacters);
-
-  for (unsigned i = 0; i < text.length(); i++) {
-    if (specials.find(characters[i]))
-      result.append("\\");
-    result.append(characters[i]);
+static bool textContentForCachedResource(CachedResource* cachedResource,
+                                         String* result) {
+  if (hasTextContent(cachedResource)) {
+    String content;
+    bool base64Encoded;
+    if (InspectorPageAgent::cachedResourceContent(cachedResource, result,
+                                                  &base64Encoded)) {
+      ASSERT(!base64Encoded);
+      return true;
+    }
   }
-
-  return result;
+  return false;
 }
 
-static int countRegularExpressionMatches(const RegularExpression& regex,
-                                         const String& content) {
-  int result = 0;
-  int position;
-  unsigned start = 0;
-  int matchLength;
-  while ((position = regex.match(content, start, &matchLength)) != -1) {
-    if (start >= content.length())
-      break;
-    if (matchLength > 0)
-      ++result;
-    start = position + 1;
-  }
-  return result;
-}
-
-static PassRefPtr<InspectorObject> buildObjectForSearchMatch(
+static PassRefPtr<InspectorObject> buildObjectForSearchResult(
     const String& frameId,
     const String& url,
     int matchesCount) {
@@ -557,39 +542,30 @@ void InspectorPageAgent::searchInResources(
   RefPtr<InspectorArray> result = InspectorArray::create();
 
   bool isRegex = optionalIsRegex ? *optionalIsRegex : false;
-  String regexSource = isRegex ? text : createSearchRegexSource(text);
-
   bool caseSensitive = optionalCaseSensitive ? *optionalCaseSensitive : false;
-  RegularExpression regex(
-      regexSource, caseSensitive ? TextCaseSensitive : TextCaseInsensitive);
+  RegularExpression regex =
+      ContentSearchUtils::createSearchRegex(text, caseSensitive, isRegex);
 
   for (Frame* frame = m_page->mainFrame(); frame;
        frame = frame->tree()->traverseNext(m_page->mainFrame())) {
     String content;
-    bool base64Encoded;
     Vector<CachedResource*> allResources = cachedResourcesForFrame(frame);
     for (Vector<CachedResource*>::const_iterator it = allResources.begin();
          it != allResources.end(); ++it) {
       CachedResource* cachedResource = *it;
-      switch (InspectorPageAgent::cachedResourceType(*cachedResource)) {
-        case InspectorPageAgent::StylesheetResource:
-        case InspectorPageAgent::ScriptResource:
-          if (cachedResourceContent(cachedResource, &content, &base64Encoded)) {
-            ASSERT(!base64Encoded);
-            int matchesCount = countRegularExpressionMatches(regex, content);
-            if (matchesCount)
-              result->pushValue(buildObjectForSearchMatch(
-                  frameId(frame), cachedResource->url(), matchesCount));
-          }
-          break;
-        default:
-          break;
+      if (textContentForCachedResource(cachedResource, &content)) {
+        int matchesCount =
+            ContentSearchUtils::countRegularExpressionMatches(regex, content);
+        if (matchesCount)
+          result->pushValue(buildObjectForSearchResult(
+              frameId(frame), cachedResource->url(), matchesCount));
       }
     }
     if (mainResourceContent(frame, false, &content)) {
-      int matchesCount = countRegularExpressionMatches(regex, content);
+      int matchesCount =
+          ContentSearchUtils::countRegularExpressionMatches(regex, content);
       if (matchesCount)
-        result->pushValue(buildObjectForSearchMatch(
+        result->pushValue(buildObjectForSearchResult(
             frameId(frame), frame->document()->url(), matchesCount));
     }
   }
