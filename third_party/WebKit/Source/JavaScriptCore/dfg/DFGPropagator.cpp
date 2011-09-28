@@ -522,8 +522,20 @@ class Propagator {
         break;
       }
 
-      case CreateThis: {
+      case CreateThis:
+      case NewObject: {
         changed |= setPrediction(PredictFinalObject);
+        break;
+      }
+
+      case NewArray:
+      case NewArrayBuffer: {
+        changed |= setPrediction(PredictArray);
+        break;
+      }
+
+      case NewRegexp: {
+        changed |= setPrediction(PredictObjectOther);
         break;
       }
 
