@@ -149,10 +149,8 @@ void SVGResourcesCache::clientUpdatedFromElement(RenderObject* renderer,
 
   SVGResources* resources =
       SVGResourcesCache::cachedResourcesForRenderObject(renderer);
-  if (!resources)
-    return;
-
-  resources->removeClientFromCache(renderer);
+  if (resources && resources->filter())
+    resources->removeClientFromCache(renderer);
 }
 
 void SVGResourcesCache::clientDestroyed(RenderObject* renderer) {
