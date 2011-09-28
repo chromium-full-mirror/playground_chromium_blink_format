@@ -185,6 +185,18 @@ bool OptionsObject::getKeyValue(const String& key,
   return true;
 }
 
+bool OptionsObject::getKeyValue(const String& key, unsigned& value) const {
+  v8::Local<v8::Value> v8Value;
+  if (!getKey(key, v8Value))
+    return false;
+
+  v8::Local<v8::Int32> v8Int32 = v8Value->ToInt32();
+  if (v8Int32.IsEmpty())
+    return false;
+  value = static_cast<unsigned>(v8Int32->Value());
+  return true;
+}
+
 bool OptionsObject::getKeyValue(const String& key,
                                 unsigned long long& value) const {
   v8::Local<v8::Value> v8Value;
