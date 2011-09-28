@@ -2599,12 +2599,6 @@ bool CSSStyleSelector::useSVGZoomRules() {
 }
 
 void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
-  CSSPrimitiveValue* primitiveValue = 0;
-  if (value->isPrimitiveValue())
-    primitiveValue = static_cast<CSSPrimitiveValue*>(value);
-
-  float zoomFactor = m_style->effectiveZoom();
-
   Length l;
 
   unsigned short valueType = value->cssValueType();
@@ -2635,6 +2629,11 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       handler->applyValue(this, value);
     return;
   }
+
+  CSSPrimitiveValue* primitiveValue =
+      value->isPrimitiveValue() ? static_cast<CSSPrimitiveValue*>(value) : 0;
+
+  float zoomFactor = m_style->effectiveZoom();
 
   // What follows is a list that maps the CSS properties into their
   // corresponding front-end
