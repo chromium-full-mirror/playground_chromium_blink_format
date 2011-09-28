@@ -50,7 +50,6 @@
 #include "TextureManager.h"
 #include "TreeSynchronizer.h"
 #include "TraceEvent.h"
-#include "TrackingTextureAllocator.h"
 #include "WebGLLayerChromium.h"
 #include "cc/CCLayerImpl.h"
 #include "cc/CCLayerTreeHostCommon.h"
@@ -152,6 +151,7 @@ LayerRendererChromium::LayerRendererChromium(
     : m_owner(owner),
       m_currentRenderSurface(0),
       m_offscreenFramebufferId(0),
+      m_contentsTextureMemoryUseBytes(0),
       m_context(context),
       m_defaultRenderSurface(0),
       m_sharedGeometryQuad(FloatRect(-0.5f, -0.5f, 1.0f, 1.0f)) {}
@@ -218,8 +218,7 @@ void LayerRendererChromium::debugGLCall(GraphicsContext3D* context,
 }
 
 void LayerRendererChromium::releaseRenderSurfaceTextures() {
-  m_renderSurfaceTextureManager->evictAndDeleteAllTextures(
-      m_renderSurfaceTextureAllocator.get());
+  m_renderSurfaceTextureManager->evictAndDeleteAllTextures(m_context.get());
 }
 
 void LayerRendererChromium::viewportChanged() {
@@ -241,19 +240,16 @@ void LayerRendererChromium::drawLayers() {
   if (!rootLayer())
     return;
 
-  size_t contentsMemoryUseBytes =
-      m_contentsTextureAllocator->currentMemoryUseBytes();
   m_renderSurfaceTextureManager->setMemoryLimitBytes(
-      TextureManager::highLimitBytes() - contentsMemoryUseBytes);
+      TextureManager::highLimitBytes() - m_contentsTextureMemoryUseBytes);
   drawLayersInternal();
 
-  if (TextureManager::reclaimLimitBytes() > contentsMemoryUseBytes)
+  if (TextureManager::reclaimLimitBytes() > m_contentsTextureMemoryUseBytes)
     m_renderSurfaceTextureManager->reduceMemoryToLimit(
-        TextureManager::reclaimLimitBytes() - contentsMemoryUseBytes);
+        TextureManager::reclaimLimitBytes() - m_contentsTextureMemoryUseBytes);
   else
     m_renderSurfaceTextureManager->reduceMemoryToLimit(0);
-  m_renderSurfaceTextureManager->deleteEvictedTextures(
-      m_renderSurfaceTextureAllocator.get());
+  m_renderSurfaceTextureManager->deleteEvictedTextures(m_context.get());
 
   if (settings().compositeOffscreen)
     copyOffscreenTextureToDisplay();
@@ -468,6 +464,41 @@ void LayerRendererChromium::getFramebufferPixels(void* pixels,
                             GraphicsContext3D::UNSIGNED_BYTE, pixels));
 }
 
+// FIXME: This method should eventually be replaced by a proper texture manager.
+unsigned LayerRendererChromium::createLayerTexture() {
+  unsigned textureId = 0;
+  GLC(m_context.get(), textureId = m_context->createTexture());
+  GLC(m_context.get(),
+      m_context->bindTexture(GraphicsContext3D::TEXTURE_2D, textureId));
+  // Do basic linear filtering on resize.
+  GLC(m_context.get(),
+      m_context->texParameteri(GraphicsContext3D::TEXTURE_2D,
+                               GraphicsContext3D::TEXTURE_MIN_FILTER,
+                               GraphicsContext3D::LINEAR));
+  GLC(m_context.get(),
+      m_context->texParameteri(GraphicsContext3D::TEXTURE_2D,
+                               GraphicsContext3D::TEXTURE_MAG_FILTER,
+                               GraphicsContext3D::LINEAR));
+  // NPOT textures in GL ES only work when the wrap mode is set to
+  // GraphicsContext3D::CLAMP_TO_EDGE.
+  GLC(m_context.get(),
+      m_context->texParameteri(GraphicsContext3D::TEXTURE_2D,
+                               GraphicsContext3D::TEXTURE_WRAP_S,
+                               GraphicsContext3D::CLAMP_TO_EDGE));
+  GLC(m_context.get(),
+      m_context->texParameteri(GraphicsContext3D::TEXTURE_2D,
+                               GraphicsContext3D::TEXTURE_WRAP_T,
+                               GraphicsContext3D::CLAMP_TO_EDGE));
+  return textureId;
+}
+
+void LayerRendererChromium::deleteLayerTexture(unsigned textureId) {
+  if (!textureId)
+    return;
+
+  GLC(m_context.get(), m_context->deleteTexture(textureId));
+}
+
 // Returns true if any part of the layer falls within the visibleRect
 bool LayerRendererChromium::isLayerVisible(LayerChromium* layer,
                                            const TransformationMatrix& matrix,
@@ -532,8 +563,7 @@ bool LayerRendererChromium::useRenderSurface(CCRenderSurface* renderSurface) {
   if (!renderSurface->prepareContentsTexture(this))
     return false;
 
-  renderSurface->contentsTexture()->framebufferTexture2D(
-      m_context.get(), m_renderSurfaceTextureAllocator.get());
+  renderSurface->contentsTexture()->framebufferTexture2D(m_context.get());
 
 #if !defined(NDEBUG)
   if (m_context->checkFramebufferStatus(GraphicsContext3D::FRAMEBUFFER) !=
@@ -675,10 +705,6 @@ bool LayerRendererChromium::initializeSharedObjects() {
 
   m_renderSurfaceTextureManager = TextureManager::create(
       TextureManager::highLimitBytes(), m_capabilities.maxTextureSize);
-  m_contentsTextureAllocator =
-      TrackingTextureAllocator::create(m_context.get());
-  m_renderSurfaceTextureAllocator =
-      TrackingTextureAllocator::create(m_context.get());
   return true;
 }
 
@@ -903,6 +929,7 @@ void LayerRendererChromium::cleanupSharedObjects() {
     GLC(m_context.get(),
         m_context->deleteFramebuffer(m_offscreenFramebufferId));
 
+  ASSERT(!m_contentsTextureMemoryUseBytes);
   releaseRenderSurfaceTextures();
 }
 

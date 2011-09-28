@@ -40,7 +40,6 @@ namespace WebCore {
 class CCCompletionEvent;
 class CCLayerImpl;
 class LayerRendererChromium;
-class TextureAllocator;
 struct LayerRendererCapabilities;
 class TransformationMatrix;
 
@@ -67,7 +66,6 @@ class CCLayerTreeHostImpl {
   bool isContextLost();
   LayerRendererChromium* layerRenderer() { return m_layerRenderer.get(); }
   const LayerRendererCapabilities& layerRendererCapabilities() const;
-  TextureAllocator* contentsTextureAllocator() const;
 
   void present();
 

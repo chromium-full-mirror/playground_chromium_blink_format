@@ -48,7 +48,6 @@ class CCThread;
 class GraphicsContext3D;
 class LayerChromium;
 class LayerPainterChromium;
-class TextureAllocator;
 class TextureManager;
 
 class CCLayerTreeHostClient {
@@ -105,7 +104,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   // CCLayerTreeHost interface to CCProxy.
   void animateAndLayout(double frameBeginTime);
   void commitComplete();
-  void commitToOnCCThread(CCLayerTreeHostImpl*);
+  void commitTo(CCLayerTreeHostImpl*);
   PassOwnPtr<CCThread> createCompositorThread();
   PassRefPtr<GraphicsContext3D> createLayerTreeHostContext3D();
   virtual PassOwnPtr<CCLayerTreeHostImpl> createLayerTreeHostImpl();
@@ -113,7 +112,6 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 #if !USE(THREADED_COMPOSITING)
   void scheduleComposite();
 #endif
-  void deleteContentsTexturesOnCCThread(TextureAllocator*);
 
   // CCLayerTreeHost interface to WebView.
   bool animating() const { return m_animating; }
@@ -162,6 +160,8 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   void updateLayers();
 
+  void deleteContentsTextures(GraphicsContext3D*);
+
  protected:
   CCLayerTreeHost(CCLayerTreeHostClient*,
                   PassRefPtr<LayerChromium> rootLayer,
@@ -173,12 +173,8 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   void paintLayerContents(const LayerList&);
   void updateLayers(LayerChromium*);
-  void updateCompositorResources(const LayerList&,
-                                 GraphicsContext3D*,
-                                 TextureAllocator*);
-  void updateCompositorResources(LayerChromium*,
-                                 GraphicsContext3D*,
-                                 TextureAllocator*);
+  void updateCompositorResources(const LayerList&, GraphicsContext3D*);
+  void updateCompositorResources(LayerChromium*, GraphicsContext3D*);
   void clearPendingUpdate();
 
   bool m_animating;

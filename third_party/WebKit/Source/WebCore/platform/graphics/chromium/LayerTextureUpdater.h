@@ -37,7 +37,6 @@ class GraphicsContext3D;
 class IntRect;
 class IntSize;
 class ManagedTexture;
-class TextureAllocator;
 
 class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
  public:
@@ -64,7 +63,6 @@ class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
                                const IntSize& tileSize,
                                int borderTexels) = 0;
   virtual void updateTextureRect(GraphicsContext3D*,
-                                 TextureAllocator*,
                                  ManagedTexture*,
                                  const IntRect& sourceRect,
                                  const IntRect& destRect) = 0;
