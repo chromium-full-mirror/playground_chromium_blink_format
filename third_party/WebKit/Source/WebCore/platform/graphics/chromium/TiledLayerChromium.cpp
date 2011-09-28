@@ -149,7 +149,9 @@ void TiledLayerChromium::setLayerTreeHost(CCLayerTreeHost* host) {
                                           : CCLayerTilingData::HasBorderTexels);
 }
 
-void TiledLayerChromium::updateCompositorResources(GraphicsContext3D* context) {
+void TiledLayerChromium::updateCompositorResources(
+    GraphicsContext3D* context,
+    TextureAllocator* allocator) {
   // Painting could cause compositing to get turned off, which may cause the
   // tiler to become invalidated mid-update.
   if (m_skipsDraw || m_updateRect.isEmpty() || !m_tiler->numTiles())
@@ -199,7 +201,7 @@ void TiledLayerChromium::updateCompositorResources(GraphicsContext3D* context) {
       if (paintOffset.y() + destRect.height() > m_paintRect.height())
         CRASH();
 
-      tile->texture()->bindTexture(context);
+      tile->texture()->bindTexture(context, allocator);
       const GC3Dint filter = m_tiler->hasBorderTexels()
                                  ? GraphicsContext3D::LINEAR
                                  : GraphicsContext3D::NEAREST;
@@ -211,8 +213,8 @@ void TiledLayerChromium::updateCompositorResources(GraphicsContext3D* context) {
                                           filter));
       GLC(context, context->bindTexture(GraphicsContext3D::TEXTURE_2D, 0));
 
-      textureUpdater()->updateTextureRect(context, tile->texture(), sourceRect,
-                                          destRect);
+      textureUpdater()->updateTextureRect(context, allocator, tile->texture(),
+                                          sourceRect, destRect);
       tile->clearDirty();
     }
   }

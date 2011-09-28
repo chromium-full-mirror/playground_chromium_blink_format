@@ -89,6 +89,10 @@ CCLayerTreeHostImpl::layerRendererCapabilities() const {
   return m_layerRenderer->capabilities();
 }
 
+TextureAllocator* CCLayerTreeHostImpl::contentsTextureAllocator() const {
+  return m_layerRenderer ? m_layerRenderer->contentsTextureAllocator() : 0;
+}
+
 void CCLayerTreeHostImpl::present() {
   ASSERT(m_layerRenderer && !isContextLost());
   m_layerRenderer->present();
@@ -122,13 +126,8 @@ bool CCLayerTreeHostImpl::initializeLayerRenderer(
     layerRenderer = LayerRendererChromium::create(this, context);
   }
 
-  // If we had a previous layer renderer, then its context must have been lost
-  // along with all of its resources.
-  // Let the old layer renderer known its resources are gone.
-  if (m_layerRenderer) {
-    m_layerRenderer->setContentsTextureMemoryUseBytes(0);
+  if (m_layerRenderer)
     m_layerRenderer->close();
-  }
 
   m_layerRenderer = layerRenderer.release();
   return m_layerRenderer;

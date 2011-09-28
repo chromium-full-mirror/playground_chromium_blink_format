@@ -37,6 +37,7 @@
 #include "FloatQuad.h"
 #include "IntRect.h"
 #include "LayerChromium.h"
+#include "TrackingTextureAllocator.h"
 #include "VideoLayerChromium.h"
 #include "cc/CCCanvasLayerImpl.h"
 #include "cc/CCHeadsUpDisplay.h"
@@ -67,6 +68,7 @@ class CCLayerTreeHostImpl;
 class GeometryBinding;
 class GraphicsContext3D;
 class NonCompositedContentHost;
+class TrackingTextureAllocator;
 
 // Class that handles drawing of composited render layers using GL.
 class LayerRendererChromium {
@@ -80,7 +82,7 @@ class LayerRendererChromium {
   // Must be called in order to allow the LayerRendererChromium to destruct
   void close();
 
-  virtual ~LayerRendererChromium();
+  ~LayerRendererChromium();
 
   const CCSettings& settings() const { return m_owner->settings(); }
   const LayerRendererCapabilities& capabilities() const {
@@ -110,9 +112,6 @@ class LayerRendererChromium {
   void setZoomAnimatorTransform(const TransformationMatrix& t) {
     m_zoomAnimatorTransform = t;
   }
-
-  unsigned createLayerTexture();
-  void deleteLayerTexture(unsigned);
 
   static void debugGLCall(GraphicsContext3D*,
                           const char* command,
@@ -148,6 +147,12 @@ class LayerRendererChromium {
   TextureManager* renderSurfaceTextureManager() const {
     return m_renderSurfaceTextureManager.get();
   }
+  TextureAllocator* renderSurfaceTextureAllocator() const {
+    return m_renderSurfaceTextureAllocator.get();
+  }
+  TextureAllocator* contentsTextureAllocator() const {
+    return m_contentsTextureAllocator.get();
+  }
 
   CCHeadsUpDisplay* headsUpDisplay() { return m_headsUpDisplay.get(); }
 
@@ -162,10 +167,6 @@ class LayerRendererChromium {
   GC3Denum bestTextureFormat();
 
   typedef Vector<RefPtr<CCLayerImpl>> CCLayerList;
-
-  void setContentsTextureMemoryUseBytes(size_t contentsTextureMemoryUseBytes) {
-    m_contentsTextureMemoryUseBytes = contentsTextureMemoryUseBytes;
-  }
 
   static void toGLMatrix(float*, const TransformationMatrix&);
   void drawTexturedQuad(const TransformationMatrix& layerMatrix,
@@ -238,8 +239,9 @@ class LayerRendererChromium {
   OwnPtr<CCVideoLayerImpl::RGBAProgram> m_videoLayerRGBAProgram;
   OwnPtr<CCVideoLayerImpl::YUVProgram> m_videoLayerYUVProgram;
 
-  size_t m_contentsTextureMemoryUseBytes;
   OwnPtr<TextureManager> m_renderSurfaceTextureManager;
+  OwnPtr<TrackingTextureAllocator> m_contentsTextureAllocator;
+  OwnPtr<TrackingTextureAllocator> m_renderSurfaceTextureAllocator;
 
   OwnPtr<CCHeadsUpDisplay> m_headsUpDisplay;
 

@@ -69,10 +69,11 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
   }
 
   virtual void updateTextureRect(GraphicsContext3D* context,
+                                 TextureAllocator* allocator,
                                  ManagedTexture* texture,
                                  const IntRect& sourceRect,
                                  const IntRect& destRect) {
-    texture->bindTexture(context);
+    texture->bindTexture(context, allocator);
 
     // Source rect should never go outside the image pixels, even if this
     // is requested because the texture extends outside the image.
