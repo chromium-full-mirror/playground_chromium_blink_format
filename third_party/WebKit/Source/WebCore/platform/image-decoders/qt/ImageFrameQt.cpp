@@ -40,7 +40,8 @@ ImageFrame::ImageFrame()
       m_size(),
       m_status(FrameEmpty),
       m_duration(0),
-      m_disposalMethod(DisposeNotSpecified) {}
+      m_disposalMethod(DisposeNotSpecified),
+      m_premultiplyAlpha(true) {}
 
 ImageFrame& ImageFrame::operator=(const ImageFrame& other) {
   if (this == &other)
@@ -51,6 +52,7 @@ ImageFrame& ImageFrame::operator=(const ImageFrame& other) {
   setStatus(other.status());
   setDuration(other.duration());
   setDisposalMethod(other.disposalMethod());
+  setPremultiplyAlpha(other.premultiplyAlpha());
   return *this;
 }
 
