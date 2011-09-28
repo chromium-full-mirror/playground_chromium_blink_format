@@ -1094,7 +1094,7 @@ void JIT::emit_op_div(Instruction* currentInstruction) {
   }
   divDouble(fpRegT1, fpRegT0);
 
-#if ENABLE(DFG_JIT)
+#if ENABLE(VALUE_PROFILER)
   // Is the result actually an integer? The DFG JIT would really like to know.
   // If it's
   // not an integer, we increment a count. If this together with the slow case

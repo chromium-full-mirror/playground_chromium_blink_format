@@ -190,8 +190,16 @@ class JITStubCall {
     return call;
   }
 
-  JIT::Call callWithValueProfiling(unsigned dst, JIT::ValueProfilingSiteKind) {
-    return call(dst);
+  JIT::Call callWithValueProfiling(unsigned dst,
+                                   JIT::ValueProfilingSiteKind kind) {
+    ASSERT(m_returnType == Value || m_returnType == Cell);
+    JIT::Call call = this->call();
+    m_jit->emitValueProfilingSite(kind);
+    if (m_returnType == Value)
+      m_jit->emitStore(dst, JIT::regT1, JIT::regT0);
+    else
+      m_jit->emitStoreCell(dst, JIT::returnValueRegister);
+    return call;
   }
 #else
   JIT::Call call(unsigned dst)  // dst is a virtual register.

@@ -699,7 +699,8 @@ void JIT::emit_op_resolve(Instruction* currentInstruction) {
   JITStubCall stubCall(this, cti_op_resolve);
   stubCall.addArgument(
       TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
-  stubCall.call(currentInstruction[1].u.operand);
+  stubCall.callWithValueProfiling(currentInstruction[1].u.operand,
+                                  FirstProfilingSite);
 }
 
 void JIT::emit_op_to_primitive(Instruction* currentInstruction) {
@@ -742,7 +743,8 @@ void JIT::emit_op_resolve_base(Instruction* currentInstruction) {
                                  : cti_op_resolve_base);
   stubCall.addArgument(
       TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
-  stubCall.call(currentInstruction[1].u.operand);
+  stubCall.callWithValueProfiling(currentInstruction[1].u.operand,
+                                  FirstProfilingSite);
 }
 
 void JIT::emit_op_ensure_property_exists(Instruction* currentInstruction) {
@@ -758,7 +760,8 @@ void JIT::emit_op_resolve_skip(Instruction* currentInstruction) {
   stubCall.addArgument(
       TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
   stubCall.addArgument(Imm32(currentInstruction[3].u.operand));
-  stubCall.call(currentInstruction[1].u.operand);
+  stubCall.callWithValueProfiling(currentInstruction[1].u.operand,
+                                  FirstProfilingSite);
 }
 
 void JIT::emit_op_resolve_global(Instruction* currentInstruction,
@@ -789,6 +792,7 @@ void JIT::emit_op_resolve_global(Instruction* currentInstruction,
   load32(BaseIndex(regT2, regT3, TimesEight,
                    OBJECT_OFFSETOF(JSValue, u.asBits.tag)),
          regT1);  // tag
+  emitValueProfilingSite(FirstProfilingSite);
   emitStore(dst, regT1, regT0);
   map(m_bytecodeOffset + (dynamic ? OPCODE_LENGTH(op_resolve_global_dynamic)
                                   : OPCODE_LENGTH(op_resolve_global)),
@@ -806,7 +810,7 @@ void JIT::emitSlow_op_resolve_global(Instruction* currentInstruction,
   JITStubCall stubCall(this, cti_op_resolve_global);
   stubCall.addArgument(TrustedImmPtr(ident));
   stubCall.addArgument(Imm32(currentIndex));
-  stubCall.call(dst);
+  stubCall.callWithValueProfiling(dst, SubsequentProfilingSite);
 }
 
 void JIT::emit_op_not(Instruction* currentInstruction) {
@@ -1211,7 +1215,8 @@ void JIT::emit_op_resolve_with_base(Instruction* currentInstruction) {
   stubCall.addArgument(
       TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[3].u.operand)));
   stubCall.addArgument(Imm32(currentInstruction[1].u.operand));
-  stubCall.call(currentInstruction[2].u.operand);
+  stubCall.callWithValueProfiling(currentInstruction[2].u.operand,
+                                  FirstProfilingSite);
 }
 
 void JIT::emit_op_resolve_with_this(Instruction* currentInstruction) {
@@ -1219,7 +1224,8 @@ void JIT::emit_op_resolve_with_this(Instruction* currentInstruction) {
   stubCall.addArgument(
       TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[3].u.operand)));
   stubCall.addArgument(Imm32(currentInstruction[1].u.operand));
-  stubCall.call(currentInstruction[2].u.operand);
+  stubCall.callWithValueProfiling(currentInstruction[2].u.operand,
+                                  FirstProfilingSite);
 }
 
 void JIT::emit_op_throw(Instruction* currentInstruction) {
