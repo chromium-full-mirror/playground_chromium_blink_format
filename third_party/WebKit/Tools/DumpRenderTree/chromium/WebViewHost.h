@@ -218,6 +218,7 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   virtual WebKit::WebApplicationCacheHost* createApplicationCacheHost(
       WebKit::WebFrame*,
       WebKit::WebApplicationCacheHostClient*);
+  virtual void didUpdateLayout(WebKit::WebFrame*);
   virtual void loadURLExternally(WebKit::WebFrame*,
                                  const WebKit::WebURLRequest&,
                                  WebKit::WebNavigationPolicy);
