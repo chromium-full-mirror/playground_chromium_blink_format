@@ -65,8 +65,7 @@ DocumentWriter::DocumentWriter(Frame* frame)
 // This is the <iframe src="javascript:'html'"> case.
 void DocumentWriter::replaceDocument(const String& source) {
   m_frame->loader()->stopAllLoaders();
-  begin(m_frame->document()->url(), true,
-        m_frame->document()->securityOrigin());
+  begin(m_frame->document()->url(), true, InheritSecurityOrigin);
 
   if (!source.isNull()) {
     if (!m_hasReceivedSomeData) {
@@ -106,10 +105,8 @@ PassRefPtr<Document> DocumentWriter::createDocument(const KURL& url) {
 
 void DocumentWriter::begin(const KURL& urlReference,
                            bool dispatch,
-                           SecurityOrigin* origin) {
-  // We need to take a reference to the security origin because |clear|
-  // might destroy the document that owns it.
-  RefPtr<SecurityOrigin> forcedSecurityOrigin = origin;
+                           SecurityOriginSource originSource) {
+  RefPtr<Document> oldDocument = m_frame->document();
 
   // We grab a local copy of the URL because it's easy for callers to supply
   // a URL that will be deallocated during the execution of this function.
@@ -144,8 +141,10 @@ void DocumentWriter::begin(const KURL& urlReference,
 
   if (m_decoder)
     document->setDecoder(m_decoder.get());
-  if (forcedSecurityOrigin)
-    document->setSecurityOrigin(forcedSecurityOrigin.get());
+  if (originSource == InheritSecurityOrigin) {
+    document->setCookieURL(oldDocument->cookieURL());
+    document->setSecurityOrigin(oldDocument->securityOrigin());
+  }
 
   m_frame->domWindow()->setURL(document->url());
   m_frame->domWindow()->setSecurityOrigin(document->securityOrigin());
