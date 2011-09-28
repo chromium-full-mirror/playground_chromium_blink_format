@@ -37,6 +37,7 @@
 #include "DocumentFragment.h"
 #include "HashChangeEvent.h"
 #include "Node.h"
+#include "PageTransitionEvent.h"
 #include "ProgressEvent.h"
 #include "WebKitAnimationEvent.h"
 
@@ -49,6 +50,7 @@
 #include "V8Event.h"
 #include "V8HashChangeEvent.h"
 #include "V8Node.h"
+#include "V8PageTransitionEvent.h"
 #include "V8ProgressEvent.h"
 #include "V8Proxy.h"
 #include "V8WebKitAnimationEvent.h"
@@ -135,5 +137,10 @@ INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_CLOSE_EVENT(DICTIONARY_START,
                                                      DICTIONARY_END,
                                                      FILL_PARENT_PROPERTIES,
                                                      FILL_PROPERTY)
+INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_PAGE_TRANSITION_EVENT(
+    DICTIONARY_START,
+    DICTIONARY_END,
+    FILL_PARENT_PROPERTIES,
+    FILL_PROPERTY)
 
 }  // namespace WebCore
