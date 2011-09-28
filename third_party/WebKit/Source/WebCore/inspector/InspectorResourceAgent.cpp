@@ -348,9 +348,10 @@ void InspectorResourceAgent::didFailLoading(unsigned long identifier,
           frame->document()->inputEncoding());
   }
 
+  bool canceled = error.isCancellation();
   m_frontend->loadingFailed(requestId, currentTime(),
                             error.localizedDescription(),
-                            error.isCancellation());
+                            canceled ? &canceled : 0);
 }
 
 void InspectorResourceAgent::didLoadResourceFromMemoryCache(
