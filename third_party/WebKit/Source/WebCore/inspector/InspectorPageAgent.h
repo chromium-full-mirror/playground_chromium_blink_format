@@ -119,6 +119,11 @@ class InspectorPageAgent {
                           const String& url,
                           String* content,
                           bool* base64Encoded);
+  void searchInResource(ErrorString*,
+                        const String& frameId,
+                        const String& url,
+                        const String&,
+                        RefPtr<InspectorArray>*);
   void searchInResources(ErrorString*,
                          const String&,
                          const bool* const caseSensitive,
