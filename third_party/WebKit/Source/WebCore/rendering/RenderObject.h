@@ -959,7 +959,6 @@ class RenderObject : public CachedResourceClient {
 
   virtual int caretMinOffset() const;
   virtual int caretMaxOffset() const;
-  virtual unsigned caretMaxRenderedOffset() const;
 
   virtual int previousOffset(int current) const;
   virtual int previousOffsetForBackwardDeletion(int current) const;

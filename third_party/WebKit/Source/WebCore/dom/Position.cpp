@@ -978,16 +978,6 @@ bool Position::inRenderedText() const {
   return false;
 }
 
-static unsigned caretMaxRenderedOffset(const Node* n) {
-  RenderObject* r = n->renderer();
-  if (r)
-    return r->caretMaxRenderedOffset();
-
-  if (n->isCharacterDataNode())
-    return static_cast<const CharacterData*>(n)->length();
-  return 1;
-}
-
 bool Position::isRenderedCharacter() const {
   if (isNull() || !deprecatedNode()->isTextNode())
     return false;
@@ -1077,11 +1067,10 @@ bool Position::rendersInDifferentPosition(const Position& pos) const {
   LOG(Editing, "posRenderer:            %p [%p]\n", posRenderer, b2);
   LOG(Editing, "posRenderedOffset:      %d\n", posRenderedOffset);
   LOG(Editing, "node min/max:           %d:%d\n",
-      caretMinOffset(deprecatedNode()),
-      caretMaxRenderedOffset(deprecatedNode()));
+      caretMinOffset(deprecatedNode()), caretMaxOffset(deprecatedNode()));
   LOG(Editing, "pos node min/max:       %d:%d\n",
       caretMinOffset(pos.deprecatedNode()),
-      caretMaxRenderedOffset(pos.deprecatedNode()));
+      caretMaxOffset(pos.deprecatedNode()));
   LOG(Editing,
       "----------------------------------------------------------------------"
       "\n");
@@ -1095,14 +1084,14 @@ bool Position::rendersInDifferentPosition(const Position& pos) const {
   }
 
   if (nextRenderedEditable(deprecatedNode()) == pos.deprecatedNode() &&
-      thisRenderedOffset == (int)caretMaxRenderedOffset(deprecatedNode()) &&
+      thisRenderedOffset == caretMaxOffset(deprecatedNode()) &&
       !posRenderedOffset) {
     return false;
   }
 
   if (previousRenderedEditable(deprecatedNode()) == pos.deprecatedNode() &&
       !thisRenderedOffset &&
-      posRenderedOffset == (int)caretMaxRenderedOffset(pos.deprecatedNode())) {
+      posRenderedOffset == caretMaxOffset(pos.deprecatedNode())) {
     return false;
   }
 

@@ -854,7 +854,7 @@ VisiblePosition startOfParagraph(
     if (r->isBR() || isBlock(n))
       break;
 
-    if (r->isText() && r->caretMaxRenderedOffset() > 0) {
+    if (r->isText() && toRenderText(r)->renderedTextLength()) {
       ASSERT(n->isTextNode());
       type = Position::PositionIsOffsetInAnchor;
       if (style->preserveNewline()) {
@@ -937,7 +937,7 @@ VisiblePosition endOfParagraph(
 
     // FIXME: We avoid returning a position where the renderer can't accept the
     // caret.
-    if (r->isText() && r->caretMaxRenderedOffset() > 0) {
+    if (r->isText() && toRenderText(r)->renderedTextLength()) {
       ASSERT(n->isTextNode());
       int length = toRenderText(r)->textLength();
       type = Position::PositionIsOffsetInAnchor;

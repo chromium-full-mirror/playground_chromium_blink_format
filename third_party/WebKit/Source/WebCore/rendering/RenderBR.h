@@ -69,7 +69,6 @@ class RenderBR : public RenderText {
 
   virtual int caretMinOffset() const;
   virtual int caretMaxOffset() const;
-  virtual unsigned caretMaxRenderedOffset() const;
 
   virtual VisiblePosition positionForPoint(const LayoutPoint&);
 

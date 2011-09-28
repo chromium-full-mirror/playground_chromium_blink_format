@@ -151,10 +151,6 @@ int InlineBox::caretMaxOffset() const {
   return m_renderer->caretMaxOffset();
 }
 
-unsigned InlineBox::caretMaxRenderedOffset() const {
-  return 1;
-}
-
 void InlineBox::dirtyLineBoxes() {
   markDirty();
   for (InlineFlowBox* curr = parent(); curr && !curr->isDirty();
