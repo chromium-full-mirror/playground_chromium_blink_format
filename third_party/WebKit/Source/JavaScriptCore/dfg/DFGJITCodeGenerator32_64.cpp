@@ -176,7 +176,7 @@ FPRReg JITCodeGenerator::fillDouble(NodeIndex nodeIndex) {
 
       if (info.registerFormat() != DataFormatJSInteger) {
         JITCompiler::Jump isInteger = m_jit.branch32(
-            MacroAssembler::NotEqual, tagGPR, TrustedImm32(JSValue::Int32Tag));
+            MacroAssembler::Equal, tagGPR, TrustedImm32(JSValue::Int32Tag));
         m_jit.jitAssertIsJSDouble(tagGPR);
         unboxDouble(tagGPR, payloadGPR, fpr, virtualRegister);
         hasUnboxedDouble = m_jit.jump();
