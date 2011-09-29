@@ -52,6 +52,7 @@ class JSDOMGlobalObject : public JSC::JSGlobalObject {
   JSDOMGlobalObject(JSC::JSGlobalData&,
                     JSC::Structure*,
                     PassRefPtr<DOMWrapperWorld>);
+  virtual ~JSDOMGlobalObject();
   void finishCreation(JSC::JSGlobalData&, JSC::JSObject* thisValue);
 
  public:
@@ -69,7 +70,6 @@ class JSDOMGlobalObject : public JSC::JSGlobalObject {
   void setInjectedScript(JSObject*);
   JSObject* injectedScript() const;
 
-  virtual void visitChildrenVirtual(JSC::SlotVisitor&);
   static void visitChildren(JSC::JSCell*, JSC::SlotVisitor&);
 
   DOMWrapperWorld* world() { return m_world.get(); }

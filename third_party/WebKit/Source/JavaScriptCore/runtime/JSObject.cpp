@@ -74,10 +74,6 @@ static inline void getClassPropertyNames(ExecState* exec,
   }
 }
 
-void JSObject::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
-}
-
 void JSObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   JSObject* thisObject = static_cast<JSObject*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);

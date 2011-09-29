@@ -268,10 +268,6 @@ void EvalExecutable::jettisonOptimizedCode(JSGlobalData& globalData) {
 }
 #endif
 
-void EvalExecutable::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
-}
-
 void EvalExecutable::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   EvalExecutable* thisObject = static_cast<EvalExecutable*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -423,10 +419,6 @@ void ProgramExecutable::unlinkCalls() {
   ASSERT(m_programCodeBlock);
   m_programCodeBlock->unlinkCalls();
 #endif
-}
-
-void ProgramExecutable::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
 }
 
 void ProgramExecutable::visitChildren(JSCell* cell, SlotVisitor& visitor) {
@@ -691,10 +683,6 @@ void FunctionExecutable::jettisonOptimizedCodeForConstruct(
       m_codeBlockForConstruct->getJITCodeWithArityCheck();
 }
 #endif
-
-void FunctionExecutable::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
-}
 
 void FunctionExecutable::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   FunctionExecutable* thisObject = static_cast<FunctionExecutable*>(cell);

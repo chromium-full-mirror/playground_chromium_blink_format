@@ -26,9 +26,7 @@ namespace JSC {
 
 ASSERT_CLASS_FITS_IN_CELL(JSWrapperObject);
 
-void JSWrapperObject::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
-}
+JSWrapperObject::~JSWrapperObject() {}
 
 void JSWrapperObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   JSWrapperObject* thisObject = static_cast<JSWrapperObject*>(cell);

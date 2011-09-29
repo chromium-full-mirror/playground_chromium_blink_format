@@ -383,7 +383,6 @@ class EvalExecutable : public ScriptExecutable {
   EvalExecutable(ExecState*, const SourceCode&, bool);
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*, JITCode::JITType);
-  virtual void visitChildrenVirtual(SlotVisitor&);
   static void visitChildren(JSCell*, SlotVisitor&);
   void unlinkCalls();
 
@@ -448,7 +447,6 @@ class ProgramExecutable : public ScriptExecutable {
   ProgramExecutable(ExecState*, const SourceCode&);
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*, JITCode::JITType);
-  virtual void visitChildrenVirtual(SlotVisitor&);
   static void visitChildren(JSCell*, SlotVisitor&);
   void unlinkCalls();
 
@@ -627,7 +625,6 @@ class FunctionExecutable : public ScriptExecutable {
   SharedSymbolTable* symbolTable() const { return m_symbolTable; }
 
   void discardCode();
-  void visitChildrenVirtual(SlotVisitor&);
   static void visitChildren(JSCell*, SlotVisitor&);
   static FunctionExecutable* fromGlobalCode(const Identifier&,
                                             ExecState*,

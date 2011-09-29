@@ -204,7 +204,6 @@ class JSArray : public JSNonFinalObject {
       ExecState*,
       PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
-  virtual void visitChildrenVirtual(SlotVisitor&);
   static void visitChildren(JSCell*, SlotVisitor&);
 
   void* subclassData() const;

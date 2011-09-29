@@ -793,10 +793,6 @@ void Structure::getPropertyNames(JSGlobalData& globalData,
   }
 }
 
-void Structure::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
-}
-
 void Structure::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   Structure* thisObject = static_cast<Structure*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);

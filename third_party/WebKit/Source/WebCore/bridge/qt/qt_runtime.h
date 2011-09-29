@@ -183,7 +183,6 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
       PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
 
-  virtual void visitChildrenVirtual(SlotVisitor&);
   static void visitChildren(JSCell*, SlotVisitor&);
 
  protected:

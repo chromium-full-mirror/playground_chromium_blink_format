@@ -47,8 +47,9 @@ class JSWrapperObject : public JSNonFinalObject {
   static const unsigned StructureFlags =
       OverridesVisitChildren | JSNonFinalObject::StructureFlags;
 
-  virtual void visitChildrenVirtual(SlotVisitor&);
   static void visitChildren(JSCell*, SlotVisitor&);
+
+  virtual ~JSWrapperObject();
 
  private:
   WriteBarrier<Unknown> m_internalValue;

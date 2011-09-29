@@ -191,10 +191,6 @@ ScopeChainNode* JSNode::pushEventHandlerScope(ExecState*,
   return node;
 }
 
-void JSNode::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
-}
-
 void JSNode::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   JSNode* thisObject = static_cast<JSNode*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);

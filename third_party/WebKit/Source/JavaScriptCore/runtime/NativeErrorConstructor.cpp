@@ -39,10 +39,6 @@ NativeErrorConstructor::NativeErrorConstructor(JSGlobalObject* globalObject,
                                                Structure* structure)
     : InternalFunction(globalObject, structure) {}
 
-void NativeErrorConstructor::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
-}
-
 void NativeErrorConstructor::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   NativeErrorConstructor* thisObject =
       static_cast<NativeErrorConstructor*>(cell);

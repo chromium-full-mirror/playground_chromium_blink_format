@@ -195,10 +195,6 @@ static JSValue toJS(ExecState* exec,
   return jsNull();
 }
 
-void JSWebGLRenderingContext::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
-}
-
 void JSWebGLRenderingContext::visitChildren(JSCell* cell,
                                             SlotVisitor& visitor) {
   JSWebGLRenderingContext* thisObject =

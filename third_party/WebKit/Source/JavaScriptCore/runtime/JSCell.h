@@ -88,11 +88,11 @@ class JSCell {
   virtual UString toString(ExecState*) const;
   virtual JSObject* toObject(ExecState*, JSGlobalObject*) const;
 
-  virtual void visitChildrenVirtual(SlotVisitor&);
   static void visitChildren(JSCell*, SlotVisitor&);
 
   // Object operations, with the toObject operation included.
   const ClassInfo* classInfo() const;
+  const MethodTable* methodTable() const;
   virtual void put(ExecState*,
                    const Identifier& propertyName,
                    JSValue,
@@ -187,10 +187,6 @@ inline JSCell::~JSCell() {
 
 inline Structure* JSCell::structure() const {
   return m_structure.get();
-}
-
-inline void JSCell::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
 }
 
 inline void JSCell::visitChildren(JSCell* cell, SlotVisitor& visitor) {

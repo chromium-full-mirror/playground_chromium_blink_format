@@ -66,10 +66,6 @@ JSActivation::~JSActivation() {
   static_cast<SharedSymbolTable*>(m_symbolTable)->deref();
 }
 
-void JSActivation::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
-}
-
 void JSActivation::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   JSActivation* thisObject = static_cast<JSActivation*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);

@@ -47,6 +47,8 @@ class ScopeChainNode : public JSCell {
         globalObject(*globalData, this, globalObject),
         globalThis(*globalData, this, globalThis) {}
 
+  virtual ~ScopeChainNode();
+
  protected:
   void finishCreation(JSGlobalData* globalData, JSGlobalObject* globalObject) {
     Base::finishCreation(*globalData);
@@ -102,7 +104,6 @@ class ScopeChainNode : public JSCell {
     return Structure::create(globalData, globalObject, proto,
                              TypeInfo(CompoundType, StructureFlags), &s_info);
   }
-  virtual void visitChildrenVirtual(SlotVisitor&);
   static void visitChildren(JSCell*, SlotVisitor&);
   static JS_EXPORTDATA const ClassInfo s_info;
 

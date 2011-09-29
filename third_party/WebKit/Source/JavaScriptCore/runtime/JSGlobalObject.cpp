@@ -514,10 +514,6 @@ void JSGlobalObject::resetPrototype(JSGlobalData& globalData,
     oldLastInPrototypeChain->setPrototype(globalData, objectPrototype);
 }
 
-void JSGlobalObject::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
-}
-
 void JSGlobalObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   JSGlobalObject* thisObject = static_cast<JSGlobalObject*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);

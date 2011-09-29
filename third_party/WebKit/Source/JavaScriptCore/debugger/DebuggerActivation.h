@@ -43,7 +43,6 @@ class DebuggerActivation : public JSNonFinalObject {
     return activation;
   }
 
-  virtual void visitChildrenVirtual(SlotVisitor&);
   static void visitChildren(JSCell*, SlotVisitor&);
   virtual UString className() const;
   virtual bool getOwnPropertySlot(ExecState*,

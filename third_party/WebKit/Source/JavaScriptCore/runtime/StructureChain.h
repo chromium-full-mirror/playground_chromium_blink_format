@@ -52,7 +52,6 @@ class StructureChain : public JSCell {
     return chain;
   }
   WriteBarrier<Structure>* head() { return m_vector.get(); }
-  void visitChildrenVirtual(SlotVisitor&);
   static void visitChildren(JSCell*, SlotVisitor&);
 
   static Structure* createStructure(JSGlobalData& globalData,

@@ -154,7 +154,6 @@ class JSFunction : public JSNonFinalObject {
                                    PropertyNameArray&,
                                    EnumerationMode = ExcludeDontEnumProperties);
 
-  virtual void visitChildrenVirtual(SlotVisitor&);
   static void visitChildren(JSCell*, SlotVisitor&);
 
  private:
