@@ -46,7 +46,6 @@ namespace WebKit {
 
 static WebIDBFactory::BackingStoreType overriddenBackingStoreType =
     WebIDBFactory::DefaultBackingStore;
-static WebString tempDatabaseFolder;
 
 WebIDBFactory* WebIDBFactory::create() {
   return new WebIDBFactoryImpl();
@@ -54,10 +53,6 @@ WebIDBFactory* WebIDBFactory::create() {
 
 void WebIDBFactory::setOverrideBackingStoreType(BackingStoreType type) {
   overriddenBackingStoreType = type;
-}
-
-void WebIDBFactory::setTemporaryDatabaseFolder(const WebString& path) {
-  tempDatabaseFolder = path;
 }
 
 WebIDBFactoryImpl::WebIDBFactoryImpl()
@@ -81,16 +76,6 @@ void WebIDBFactoryImpl::getDatabaseNames(WebIDBCallbacks* callbacks,
   if (backingStoreType == DefaultBackingStore)
     backingStoreType = LevelDBBackingStore;
 
-  if (dataDir.isEmpty() && backingStoreType == LevelDBBackingStore) {
-    if (!tempDatabaseFolder.isEmpty()) {
-      // Layout tests provide a temporary folder.
-      path = tempDatabaseFolder;
-    } else {
-      // For incognito mode, fall back to SQLite.
-      backingStoreType = SQLiteBackingStore;
-    }
-  }
-
   m_idbFactoryBackend->getDatabaseNames(
       IDBCallbacksProxy::create(adoptPtr(callbacks)), origin, 0, path,
       maximumSize, static_cast<IDBFactoryBackendInterface::BackingStoreType>(
@@ -113,16 +98,6 @@ void WebIDBFactoryImpl::open(const WebString& name,
 
   if (backingStoreType == DefaultBackingStore)
     backingStoreType = LevelDBBackingStore;
-
-  if (dataDir.isEmpty() && backingStoreType == LevelDBBackingStore) {
-    if (!tempDatabaseFolder.isEmpty()) {
-      // Layout tests provide a temporary folder.
-      path = tempDatabaseFolder;
-    } else {
-      // For incognito mode, fall back to SQLite.
-      backingStoreType = SQLiteBackingStore;
-    }
-  }
 
   m_idbFactoryBackend->open(
       name, IDBCallbacksProxy::create(adoptPtr(callbacks)), origin, 0, path,
