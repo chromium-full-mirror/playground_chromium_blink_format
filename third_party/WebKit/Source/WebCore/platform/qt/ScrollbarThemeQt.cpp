@@ -246,14 +246,9 @@ int ScrollbarThemeQt::trackLength(Scrollbar* scrollbar) {
                                                          : track.height();
 }
 
-void ScrollbarThemeQt::paintScrollCorner(ScrollView* scrollView,
+void ScrollbarThemeQt::paintScrollCorner(ScrollView*,
                                          GraphicsContext* context,
                                          const IntRect& rect) {
-  if (context->updatingControlTints()) {
-    scrollView->invalidateRect(rect);
-    return;
-  }
-
   StylePainter p(this, context);
   if (!p.isValid())
     return;
