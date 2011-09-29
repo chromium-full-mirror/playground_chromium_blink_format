@@ -213,7 +213,8 @@ AccessibilityObject* AccessibilityRenderObject::lastChild() const {
 }
 
 static inline RenderInline* startOfContinuations(RenderObject* r) {
-  if (r->isInlineElementContinuation())
+  if (r->isInlineElementContinuation() && r->node()->renderer() &&
+      r->isRenderInline())
     return toRenderInline(r->node()->renderer());
 
   // Blocks with a previous continuation always have a next continuation
@@ -3140,7 +3141,7 @@ void AccessibilityRenderObject::updateAccessibilityRole() {
   // The AX hierarchy only needs to be updated if the ignored status of an
   // element has changed.
   if (ignoredStatus != accessibilityIsIgnored())
-    childrenChanged();
+    childrenChanged(DoNotCreateParentObjects);
 }
 
 AccessibilityRole AccessibilityRenderObject::determineAccessibilityRole() {
@@ -3430,7 +3431,7 @@ void AccessibilityRenderObject::contentChanged() {
   }
 }
 
-void AccessibilityRenderObject::childrenChanged() {
+void AccessibilityRenderObject::childrenChanged(ChildrenChangeOptions options) {
   // This method is meant as a quick way of marking a portion of the
   // accessibility tree dirty.
   if (!m_renderer)
@@ -3445,7 +3446,9 @@ void AccessibilityRenderObject::childrenChanged() {
   // while it's in a funky state.
   // At the same time, process ARIA live region changes.
   for (AccessibilityObject* parent = this; parent;
-       parent = parent->parentObjectIfExists()) {
+       parent = (options == CreateParentObjects)
+                    ? parent->parentObject()
+                    : parent->parentObjectIfExists()) {
     if (!parent->isAccessibilityRenderObject())
       continue;
 
