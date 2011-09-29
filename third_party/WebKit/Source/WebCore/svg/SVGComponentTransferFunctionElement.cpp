@@ -94,7 +94,8 @@ bool SVGComponentTransferFunctionElement::isSupportedAttribute(
     supportedAttributes.add(SVGNames::exponentAttr);
     supportedAttributes.add(SVGNames::offsetAttr);
   }
-  return supportedAttributes.contains(attrName);
+  return supportedAttributes
+      .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
 void SVGComponentTransferFunctionElement::parseMappedAttribute(

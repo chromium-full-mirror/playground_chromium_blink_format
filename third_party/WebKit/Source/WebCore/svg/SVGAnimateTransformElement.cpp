@@ -91,7 +91,8 @@ bool SVGAnimateTransformElement::isSupportedAttribute(
   DEFINE_STATIC_LOCAL(HashSet<QualifiedName>, supportedAttributes, ());
   if (supportedAttributes.isEmpty())
     supportedAttributes.add(SVGNames::typeAttr);
-  return supportedAttributes.contains(attrName);
+  return supportedAttributes
+      .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
 void SVGAnimateTransformElement::parseMappedAttribute(Attribute* attr) {

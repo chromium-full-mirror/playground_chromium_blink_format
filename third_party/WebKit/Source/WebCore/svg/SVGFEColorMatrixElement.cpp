@@ -73,7 +73,8 @@ bool SVGFEColorMatrixElement::isSupportedAttribute(
     supportedAttributes.add(SVGNames::valuesAttr);
     supportedAttributes.add(SVGNames::inAttr);
   }
-  return supportedAttributes.contains(attrName);
+  return supportedAttributes
+      .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
 void SVGFEColorMatrixElement::parseMappedAttribute(Attribute* attr) {

@@ -95,7 +95,8 @@ bool SVGForeignObjectElement::isSupportedAttribute(
     supportedAttributes.add(SVGNames::widthAttr);
     supportedAttributes.add(SVGNames::heightAttr);
   }
-  return supportedAttributes.contains(attrName);
+  return supportedAttributes
+      .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
 void SVGForeignObjectElement::parseMappedAttribute(Attribute* attr) {

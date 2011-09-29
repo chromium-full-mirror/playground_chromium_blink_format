@@ -105,7 +105,8 @@ bool SVGFEDiffuseLightingElement::isSupportedAttribute(
                                                             // override its
                                                             // handling here.
   }
-  return supportedAttributes.contains(attrName);
+  return supportedAttributes
+      .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
 void SVGFEDiffuseLightingElement::parseMappedAttribute(Attribute* attr) {

@@ -89,7 +89,8 @@ bool SVGFEGaussianBlurElement::isSupportedAttribute(
     supportedAttributes.add(SVGNames::inAttr);
     supportedAttributes.add(SVGNames::stdDeviationAttr);
   }
-  return supportedAttributes.contains(attrName);
+  return supportedAttributes
+      .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
 void SVGFEGaussianBlurElement::parseMappedAttribute(Attribute* attr) {

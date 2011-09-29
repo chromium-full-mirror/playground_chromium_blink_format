@@ -83,7 +83,8 @@ bool SVGLinearGradientElement::isSupportedAttribute(
     supportedAttributes.add(SVGNames::y1Attr);
     supportedAttributes.add(SVGNames::y2Attr);
   }
-  return supportedAttributes.contains(attrName);
+  return supportedAttributes
+      .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
 void SVGLinearGradientElement::parseMappedAttribute(Attribute* attr) {

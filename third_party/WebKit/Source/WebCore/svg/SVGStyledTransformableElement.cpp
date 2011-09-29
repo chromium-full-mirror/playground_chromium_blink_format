@@ -83,7 +83,8 @@ bool SVGStyledTransformableElement::isSupportedAttribute(
   DEFINE_STATIC_LOCAL(HashSet<QualifiedName>, supportedAttributes, ());
   if (supportedAttributes.isEmpty())
     supportedAttributes.add(SVGNames::transformAttr);
-  return supportedAttributes.contains(attrName);
+  return supportedAttributes
+      .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
 void SVGStyledTransformableElement::parseMappedAttribute(Attribute* attr) {
