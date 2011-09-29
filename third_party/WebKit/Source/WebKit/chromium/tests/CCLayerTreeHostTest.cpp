@@ -34,7 +34,6 @@
 #include "CCThreadImpl.h"
 #include "GraphicsContext3DPrivate.h"
 #include "LayerChromium.h"
-#include "LayerPainterChromium.h"
 #include "MockWebGraphicsContext3D.h"
 #include "TextureManager.h"
 #include "cc/CCLayerTreeHostImpl.h"
@@ -160,10 +159,6 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
             GraphicsContext3D::RenderDirectlyToHostWindow,
             GraphicsContext3DPrivate::ForUseOnAnotherThread);
     return context;
-  }
-
-  virtual PassOwnPtr<LayerPainterChromium> createRootLayerPainter() {
-    return nullptr;
   }
 
   virtual void didRecreateGraphicsContext(bool) {}
