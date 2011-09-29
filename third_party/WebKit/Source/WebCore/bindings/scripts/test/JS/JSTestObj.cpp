@@ -2304,10 +2304,6 @@ jsTestObjPrototypeFunctionClassMethodWithOptional(ExecState* exec) {
   return JSValue::encode(result);
 }
 
-void JSTestObj::visitChildrenVirtual(SlotVisitor& visitor) {
-  visitChildren(this, visitor);
-}
-
 void JSTestObj::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   JSTestObj* thisObject = static_cast<JSTestObj*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
