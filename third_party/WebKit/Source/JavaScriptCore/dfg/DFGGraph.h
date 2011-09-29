@@ -43,6 +43,11 @@ class ExecState;
 
 namespace DFG {
 
+// helper function to distinguish vars & temporaries from arguments.
+inline bool operandIsArgument(int operand) {
+  return operand < 0;
+}
+
 typedef uint32_t BlockIndex;
 
 // For every local variable we track any existing get or set of the value.
@@ -50,6 +55,11 @@ typedef uint32_t BlockIndex;
 // retrieve the current value, and to reference the final definition.
 struct VariableRecord {
   VariableRecord() : value(NoNode) {}
+
+  void setFirstTime(NodeIndex nodeIndex) {
+    ASSERT(value == NoNode);
+    value = nodeIndex;
+  }
 
   NodeIndex value;
 };
@@ -108,8 +118,10 @@ struct BasicBlock {
         begin(begin),
         end(NoNode),
         isOSRTarget(false),
-        m_arguments(numArguments),
-        m_locals(numLocals) {}
+        m_argumentsAtHead(numArguments),
+        m_localsAtHead(numLocals),
+        m_argumentsAtTail(numArguments),
+        m_localsAtTail(numLocals) {}
 
   static inline BlockIndex getBytecodeBegin(OwnPtr<BasicBlock>* block) {
     return (*block)->bytecodeBegin;
@@ -121,8 +133,12 @@ struct BasicBlock {
   bool isOSRTarget;
 
   PredecessorList m_predecessors;
-  Vector<VariableRecord, 8> m_arguments;
-  Vector<VariableRecord, 16> m_locals;
+
+  Vector<VariableRecord, 8> m_argumentsAtHead;
+  Vector<VariableRecord, 16> m_localsAtHead;
+
+  Vector<VariableRecord, 8> m_argumentsAtTail;
+  Vector<VariableRecord, 16> m_localsAtTail;
 };
 
 //
@@ -134,9 +150,6 @@ struct BasicBlock {
 // Nodes that are 'dead' remain in the vector with refCount 0.
 class Graph : public Vector<Node, 64> {
  public:
-  Graph(unsigned numArguments, unsigned numVariables)
-      : m_predictions(numArguments, numVariables) {}
-
   // Mark a node as being referenced.
   void ref(NodeIndex nodeIndex) {
     Node& node = at(nodeIndex);
@@ -166,12 +179,6 @@ class Graph : public Vector<Node, 64> {
     return *m_blocks[blockIndexForBytecodeOffset(bytecodeBegin)];
   }
 
-  PredictionTracker& predictions() { return m_predictions; }
-
-  bool predict(int operand, PredictedType prediction) {
-    return m_predictions.predict(operand, prediction);
-  }
-
   bool predictGlobalVar(unsigned varNumber, PredictedType prediction) {
     return m_predictions.predictGlobalVar(varNumber, prediction);
   }
@@ -179,11 +186,12 @@ class Graph : public Vector<Node, 64> {
   bool predict(Node& node, PredictedType prediction) {
     switch (node.op) {
       case GetLocal:
-        return predict(node.local(), prediction);
-        break;
+      case SetLocal:
+      case Phi:
+      case SetArgument:
+        return node.variableAccessData()->predict(prediction);
       case GetGlobalVar:
         return predictGlobalVar(node.varNumber(), prediction);
-        break;
       case GetById:
       case GetMethod:
       case GetByVal:
@@ -199,10 +207,6 @@ class Graph : public Vector<Node, 64> {
       default:
         return false;
     }
-  }
-
-  PredictedType getPrediction(int operand) {
-    return m_predictions.getPrediction(operand);
   }
 
   PredictedType getGlobalVarPrediction(unsigned varNumber) {
@@ -229,7 +233,10 @@ class Graph : public Vector<Node, 64> {
 
     switch (nodePtr->op) {
       case GetLocal:
-        return getPrediction(nodePtr->local());
+      case SetLocal:
+      case SetArgument:
+      case Phi:
+        return nodePtr->variableAccessData()->prediction();
       case GetGlobalVar:
         return getGlobalVarPrediction(nodePtr->varNumber());
       case GetById:
@@ -295,6 +302,9 @@ class Graph : public Vector<Node, 64> {
 
 #ifndef NDEBUG
   static const char* opName(NodeType);
+
+  // This is O(n), and should only be used for verbose dumps.
+  const char* nameOfVariableAccessData(VariableAccessData*);
 #endif
 
   void predictArgumentTypes(ExecState*, CodeBlock*);
@@ -304,7 +314,10 @@ class Graph : public Vector<Node, 64> {
   Vector<MethodCheckData> m_methodCheckData;
   Vector<StorageAccessData> m_storageAccessData;
   Vector<ResolveGlobalData> m_resolveGlobalData;
+  Vector<NodeIndex, 8> m_arguments;
+  SegmentedVector<VariableAccessData, 16> m_variableAccessData;
   unsigned m_preservedVars;
+  unsigned m_localVars;
   unsigned m_parameterSlots;
 
  private:
