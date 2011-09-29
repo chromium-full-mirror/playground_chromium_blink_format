@@ -605,9 +605,8 @@ void V8DOMWindowShell::namedItemAdded(HTMLDocument* doc,
                                             3);
 
     if (s_contextFailureReason >= 0 && s_contextFailureReason <= 7)
-      ;
-    PlatformSupport::histogramEnumeration("V8Bindings.nullContextReason",
-                                          s_contextFailureReason, 8);
+      PlatformSupport::histogramEnumeration("V8Bindings.nullContextReason",
+                                            s_contextFailureReason, 8);
     s_contextFailureReason = -1;
 #endif
     return;
