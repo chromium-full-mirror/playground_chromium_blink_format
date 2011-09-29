@@ -35,6 +35,7 @@
 
 WindowOptions windowOptions;
 
+#include <QApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
