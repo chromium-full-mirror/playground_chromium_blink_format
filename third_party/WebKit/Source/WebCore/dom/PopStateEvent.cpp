@@ -42,7 +42,7 @@ PopStateEvent::PopStateEvent(const AtomicString& type,
       m_state(initializer.state),
       m_serializedState(0) {}
 
-PopStateEvent::PopStateEvent(ScriptValue state)
+PopStateEvent::PopStateEvent(const ScriptValue& state)
     : Event(eventNames().popstateEvent, false, true),
       m_state(state),
       m_serializedState(0) {}
@@ -57,7 +57,7 @@ PassRefPtr<PopStateEvent> PopStateEvent::create() {
   return adoptRef(new PopStateEvent);
 }
 
-PassRefPtr<PopStateEvent> PopStateEvent::create(ScriptValue state) {
+PassRefPtr<PopStateEvent> PopStateEvent::create(const ScriptValue& state) {
   return adoptRef(new PopStateEvent(state));
 }
 
@@ -75,7 +75,7 @@ PassRefPtr<PopStateEvent> PopStateEvent::create(
 void PopStateEvent::initPopStateEvent(const AtomicString& type,
                                       bool canBubble,
                                       bool cancelable,
-                                      ScriptValue state) {
+                                      const ScriptValue& state) {
   if (dispatched())
     return;
 
