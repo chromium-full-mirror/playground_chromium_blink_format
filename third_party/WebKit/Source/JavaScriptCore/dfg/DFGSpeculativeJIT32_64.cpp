@@ -2639,7 +2639,8 @@ void SpeculativeJIT::checkArgumentTypes() {
       speculationCheck(m_jit.branchPtr(
           MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
           MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
-    }
+    }  // FIXME: need boolean predictions, but we currently don't have that
+       // support.
   }
 }
 
