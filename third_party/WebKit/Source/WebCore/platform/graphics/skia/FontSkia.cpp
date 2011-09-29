@@ -34,6 +34,7 @@
 #include "GlyphBuffer.h"
 #include "GraphicsContext.h"
 #include "PlatformContextSkia.h"
+#include "PlatformSupport.h"
 #include "SimpleFontData.h"
 
 #include "SkCanvas.h"
@@ -73,11 +74,13 @@ static void adjustTextRenderMode(SkPaint* paint,
 
 static void setupPaint(SkPaint* paint,
                        const SimpleFontData* fontData,
-                       const Font* font) {
+                       const Font* font,
+                       bool shouldAntialias,
+                       bool shouldSmoothFonts) {
   const FontPlatformData& platformData = fontData->platformData();
   const float textSize = platformData.m_size >= 0 ? platformData.m_size : 12;
 
-  paint->setAntiAlias(true);
+  paint->setAntiAlias(shouldAntialias);
   paint->setEmbeddedBitmapText(false);
   paint->setTextSize(SkFloatToScalar(textSize));
   SkTypeface* typeface = SkCreateTypefaceFromCTFont(platformData.ctFont());
@@ -86,8 +89,7 @@ static void setupPaint(SkPaint* paint,
   paint->setFakeBoldText(platformData.m_syntheticBold);
   paint->setTextSkewX(platformData.m_syntheticOblique ? -SK_Scalar1 / 4 : 0);
   paint->setAutohinted(false);  // freetype specific
-  paint->setLCDRenderText(font->fontDescription().fontSmoothing() ==
-                          SubpixelAntialiased);
+  paint->setLCDRenderText(shouldSmoothFonts);
 }
 
 // TODO: This needs to be split into helper functions to better scope the
@@ -101,6 +103,27 @@ void Font::drawGlyphs(GraphicsContext* gc,
                       const FloatPoint& point) const {
   COMPILE_ASSERT(sizeof(GlyphBufferGlyph) == sizeof(uint16_t),
                  GlyphBufferGlyphSize_equals_uint16_t);
+
+  bool shouldSmoothFonts = true;
+  bool shouldAntialias = true;
+
+  switch (fontDescription().fontSmoothing()) {
+    case Antialiased:
+      shouldSmoothFonts = false;
+      break;
+    case SubpixelAntialiased:
+      break;
+    case NoSmoothing:
+      shouldAntialias = false;
+      shouldSmoothFonts = false;
+      break;
+    case AutoSmoothing:
+      // For the AutoSmooth case, don't do anything! Keep the default settings.
+      break;
+  }
+
+  if (!shouldUseSmoothing() || PlatformSupport::layoutTestMode())
+    shouldSmoothFonts = false;
 
   const GlyphBufferGlyph* glyphs = glyphBuffer.glyphs(from);
   SkScalar x = SkFloatToScalar(point.x());
@@ -138,7 +161,7 @@ void Font::drawGlyphs(GraphicsContext* gc,
   if (textMode & TextModeFill) {
     SkPaint paint;
     gc->platformContext()->setupPaintForFilling(&paint);
-    setupPaint(&paint, font, this);
+    setupPaint(&paint, font, this, shouldAntialias, shouldSmoothFonts);
     adjustTextRenderMode(&paint, gc->platformContext());
     paint.setTextEncoding(SkPaint::kGlyphID_TextEncoding);
     paint.setColor(gc->fillColor().rgb());
@@ -160,7 +183,7 @@ void Font::drawGlyphs(GraphicsContext* gc,
       gc->platformContext()->getStrokeThickness() > 0) {
     SkPaint paint;
     gc->platformContext()->setupPaintForStroking(&paint, 0, 0);
-    setupPaint(&paint, font, this);
+    setupPaint(&paint, font, this, shouldAntialias, shouldSmoothFonts);
     adjustTextRenderMode(&paint, gc->platformContext());
     paint.setTextEncoding(SkPaint::kGlyphID_TextEncoding);
     paint.setColor(gc->strokeColor().rgb());
