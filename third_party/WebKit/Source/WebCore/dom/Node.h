@@ -445,6 +445,10 @@ class Node : public EventTarget,
   // current one in document order
   Node* traversePreviousNode(const Node* stayWithin = 0) const;
 
+  // Like traversePreviousNode, but skips children and starts with the next
+  // sibling.
+  Node* traversePreviousSibling(const Node* stayWithin = 0) const;
+
   // Like traverseNextNode, but visits parents after their children.
   Node* traverseNextNodePostOrder() const;
 
