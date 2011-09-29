@@ -105,11 +105,11 @@ static inline void putByVal(ExecState* exec,
 }
 
 template <bool strict>
-ALWAYS_INLINE static void operationPutByValInternal(
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    EncodedJSValue encodedProperty,
-    EncodedJSValue encodedValue) {
+ALWAYS_INLINE static void DFG_OPERATION
+operationPutByValInternal(ExecState* exec,
+                          EncodedJSValue encodedBase,
+                          EncodedJSValue encodedProperty,
+                          EncodedJSValue encodedValue) {
   JSValue baseValue = JSValue::decode(encodedBase);
   JSValue property = JSValue::decode(encodedProperty);
   JSValue value = JSValue::decode(encodedValue);
@@ -140,11 +140,13 @@ ALWAYS_INLINE static void operationPutByValInternal(
 
 extern "C" {
 
-EncodedJSValue operationConvertThis(ExecState* exec, EncodedJSValue encodedOp) {
+EncodedJSValue DFG_OPERATION operationConvertThis(ExecState* exec,
+                                                  EncodedJSValue encodedOp) {
   return JSValue::encode(JSValue::decode(encodedOp).toThisObject(exec));
 }
 
-EncodedJSValue operationCreateThis(ExecState* exec, EncodedJSValue encodedOp) {
+EncodedJSValue DFG_OPERATION operationCreateThis(ExecState* exec,
+                                                 EncodedJSValue encodedOp) {
   JSFunction* constructor = asFunction(exec->callee());
 
 #if !ASSERT_DISABLED
@@ -164,22 +166,23 @@ EncodedJSValue operationCreateThis(ExecState* exec, EncodedJSValue encodedOp) {
   return JSValue::encode(constructEmptyObject(exec, structure));
 }
 
-EncodedJSValue operationNewObject(ExecState* exec) {
+EncodedJSValue DFG_OPERATION operationNewObject(ExecState* exec) {
   return JSValue::encode(constructEmptyObject(exec));
 }
 
-EncodedJSValue operationValueAdd(ExecState* exec,
-                                 EncodedJSValue encodedOp1,
-                                 EncodedJSValue encodedOp2) {
+EncodedJSValue DFG_OPERATION operationValueAdd(ExecState* exec,
+                                               EncodedJSValue encodedOp1,
+                                               EncodedJSValue encodedOp2) {
   JSValue op1 = JSValue::decode(encodedOp1);
   JSValue op2 = JSValue::decode(encodedOp2);
 
   return JSValue::encode(jsAdd(exec, op1, op2));
 }
 
-EncodedJSValue operationValueAddNotNumber(ExecState* exec,
-                                          EncodedJSValue encodedOp1,
-                                          EncodedJSValue encodedOp2) {
+EncodedJSValue DFG_OPERATION
+operationValueAddNotNumber(ExecState* exec,
+                           EncodedJSValue encodedOp1,
+                           EncodedJSValue encodedOp2) {
   JSValue op1 = JSValue::decode(encodedOp1);
   JSValue op2 = JSValue::decode(encodedOp2);
 
@@ -195,36 +198,36 @@ EncodedJSValue operationValueAddNotNumber(ExecState* exec,
   return JSValue::encode(jsAddSlowCase(exec, op1, op2));
 }
 
-EncodedJSValue operationArithAdd(EncodedJSValue encodedOp1,
-                                 EncodedJSValue encodedOp2) {
+EncodedJSValue DFG_OPERATION operationArithAdd(EncodedJSValue encodedOp1,
+                                               EncodedJSValue encodedOp2) {
   double num1 = JSValue::decode(encodedOp1).uncheckedGetNumber();
   double num2 = JSValue::decode(encodedOp2).uncheckedGetNumber();
   return JSValue::encode(jsNumber(num1 + num2));
 }
 
-EncodedJSValue operationArithSub(EncodedJSValue encodedOp1,
-                                 EncodedJSValue encodedOp2) {
+EncodedJSValue DFG_OPERATION operationArithSub(EncodedJSValue encodedOp1,
+                                               EncodedJSValue encodedOp2) {
   double num1 = JSValue::decode(encodedOp1).uncheckedGetNumber();
   double num2 = JSValue::decode(encodedOp2).uncheckedGetNumber();
   return JSValue::encode(jsNumber(num1 - num2));
 }
 
-EncodedJSValue operationArithMul(EncodedJSValue encodedOp1,
-                                 EncodedJSValue encodedOp2) {
+EncodedJSValue DFG_OPERATION operationArithMul(EncodedJSValue encodedOp1,
+                                               EncodedJSValue encodedOp2) {
   double num1 = JSValue::decode(encodedOp1).uncheckedGetNumber();
   double num2 = JSValue::decode(encodedOp2).uncheckedGetNumber();
   return JSValue::encode(jsNumber(num1 * num2));
 }
 
-EncodedJSValue operationArithDiv(EncodedJSValue encodedOp1,
-                                 EncodedJSValue encodedOp2) {
+EncodedJSValue DFG_OPERATION operationArithDiv(EncodedJSValue encodedOp1,
+                                               EncodedJSValue encodedOp2) {
   double num1 = JSValue::decode(encodedOp1).uncheckedGetNumber();
   double num2 = JSValue::decode(encodedOp2).uncheckedGetNumber();
   return JSValue::encode(jsNumber(num1 / num2));
 }
 
-EncodedJSValue operationArithMod(EncodedJSValue encodedOp1,
-                                 EncodedJSValue encodedOp2) {
+EncodedJSValue DFG_OPERATION operationArithMod(EncodedJSValue encodedOp1,
+                                               EncodedJSValue encodedOp2) {
   double num1 = JSValue::decode(encodedOp1).uncheckedGetNumber();
   double num2 = JSValue::decode(encodedOp2).uncheckedGetNumber();
   return JSValue::encode(jsNumber(fmod(num1, num2)));
@@ -251,9 +254,9 @@ static inline EncodedJSValue getByVal(ExecState* exec,
   return JSValue::encode(JSValue(base).get(exec, index));
 }
 
-EncodedJSValue operationGetByVal(ExecState* exec,
-                                 EncodedJSValue encodedBase,
-                                 EncodedJSValue encodedProperty) {
+EncodedJSValue DFG_OPERATION operationGetByVal(ExecState* exec,
+                                               EncodedJSValue encodedBase,
+                                               EncodedJSValue encodedProperty) {
   JSValue baseValue = JSValue::decode(encodedBase);
   JSValue property = JSValue::decode(encodedProperty);
 
@@ -278,37 +281,38 @@ EncodedJSValue operationGetByVal(ExecState* exec,
   return JSValue::encode(baseValue.get(exec, ident));
 }
 
-EncodedJSValue operationGetById(ExecState* exec,
-                                EncodedJSValue encodedBase,
-                                Identifier* propertyName) {
+EncodedJSValue DFG_OPERATION operationGetById(ExecState* exec,
+                                              EncodedJSValue encodedBase,
+                                              Identifier* propertyName) {
   JSValue baseValue = JSValue::decode(encodedBase);
   PropertySlot slot(baseValue);
   return JSValue::encode(baseValue.get(exec, *propertyName, slot));
 }
 
 #if CPU(X86_64)
-EncodedJSValue operationGetMethodOptimizeWithReturnAddress(ExecState*,
-                                                           EncodedJSValue,
-                                                           Identifier*,
-                                                           ReturnAddressPtr);
+EncodedJSValue DFG_OPERATION
+operationGetMethodOptimizeWithReturnAddress(ExecState*,
+                                            EncodedJSValue,
+                                            Identifier*,
+                                            ReturnAddressPtr);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetMethodOptimize);
-EncodedJSValue operationGetMethodOptimizeWithReturnAddress(
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName,
-    ReturnAddressPtr returnAddress)
+EncodedJSValue DFG_OPERATION
+operationGetMethodOptimizeWithReturnAddress(ExecState* exec,
+                                            EncodedJSValue encodedBase,
+                                            Identifier* propertyName,
+                                            ReturnAddressPtr returnAddress)
 #elif CPU(X86)
-EncodedJSValue operationGetMethodOptimizeWithReturnAddress(
-    ReturnAddressPtr returnAddress,
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName);
+EncodedJSValue DFG_OPERATION
+operationGetMethodOptimizeWithReturnAddress(ReturnAddressPtr returnAddress,
+                                            ExecState* exec,
+                                            EncodedJSValue encodedBase,
+                                            Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetMethodOptimize);
-EncodedJSValue operationGetMethodOptimizeWithReturnAddress(
-    ReturnAddressPtr returnAddress,
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName)
+EncodedJSValue DFG_OPERATION
+operationGetMethodOptimizeWithReturnAddress(ReturnAddressPtr returnAddress,
+                                            ExecState* exec,
+                                            EncodedJSValue encodedBase,
+                                            Identifier* propertyName)
 #endif
 {
   JSValue baseValue = JSValue::decode(encodedBase);
@@ -326,28 +330,29 @@ EncodedJSValue operationGetMethodOptimizeWithReturnAddress(
 }
 
 #if CPU(X86_64)
-EncodedJSValue operationGetByIdBuildListWithReturnAddress(ExecState*,
-                                                          EncodedJSValue,
-                                                          Identifier*,
-                                                          ReturnAddressPtr);
+EncodedJSValue DFG_OPERATION
+operationGetByIdBuildListWithReturnAddress(ExecState*,
+                                           EncodedJSValue,
+                                           Identifier*,
+                                           ReturnAddressPtr);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetByIdBuildList);
-EncodedJSValue operationGetByIdBuildListWithReturnAddress(
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName,
-    ReturnAddressPtr returnAddress)
+EncodedJSValue DFG_OPERATION
+operationGetByIdBuildListWithReturnAddress(ExecState* exec,
+                                           EncodedJSValue encodedBase,
+                                           Identifier* propertyName,
+                                           ReturnAddressPtr returnAddress)
 #elif CPU(X86)
-EncodedJSValue operationGetByIdBuildListWithReturnAddress(
-    ReturnAddressPtr returnAddress,
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName);
+EncodedJSValue DFG_OPERATION
+operationGetByIdBuildListWithReturnAddress(ReturnAddressPtr returnAddress,
+                                           ExecState* exec,
+                                           EncodedJSValue encodedBase,
+                                           Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetByIdBuildList);
-EncodedJSValue operationGetByIdBuildListWithReturnAddress(
-    ReturnAddressPtr returnAddress,
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName)
+EncodedJSValue DFG_OPERATION
+operationGetByIdBuildListWithReturnAddress(ReturnAddressPtr returnAddress,
+                                           ExecState* exec,
+                                           EncodedJSValue encodedBase,
+                                           Identifier* propertyName)
 #endif
 {
   JSValue baseValue = JSValue::decode(encodedBase);
@@ -361,29 +366,29 @@ EncodedJSValue operationGetByIdBuildListWithReturnAddress(
 }
 
 #if CPU(X86_64)
-EncodedJSValue operationGetByIdProtoBuildListWithReturnAddress(
-    ExecState*,
-    EncodedJSValue,
-    Identifier*,
-    ReturnAddressPtr);
+EncodedJSValue DFG_OPERATION
+operationGetByIdProtoBuildListWithReturnAddress(ExecState*,
+                                                EncodedJSValue,
+                                                Identifier*,
+                                                ReturnAddressPtr);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetByIdProtoBuildList);
-EncodedJSValue operationGetByIdProtoBuildListWithReturnAddress(
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName,
-    ReturnAddressPtr returnAddress)
+EncodedJSValue DFG_OPERATION
+operationGetByIdProtoBuildListWithReturnAddress(ExecState* exec,
+                                                EncodedJSValue encodedBase,
+                                                Identifier* propertyName,
+                                                ReturnAddressPtr returnAddress)
 #elif CPU(X86)
-EncodedJSValue operationGetByIdProtoBuildListWithReturnAddress(
-    ReturnAddressPtr returnAddress,
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName);
+EncodedJSValue DFG_OPERATION
+operationGetByIdProtoBuildListWithReturnAddress(ReturnAddressPtr returnAddress,
+                                                ExecState* exec,
+                                                EncodedJSValue encodedBase,
+                                                Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetByIdProtoBuildList);
-EncodedJSValue operationGetByIdProtoBuildListWithReturnAddress(
-    ReturnAddressPtr returnAddress,
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName)
+EncodedJSValue DFG_OPERATION
+operationGetByIdProtoBuildListWithReturnAddress(ReturnAddressPtr returnAddress,
+                                                ExecState* exec,
+                                                EncodedJSValue encodedBase,
+                                                Identifier* propertyName)
 #endif
 {
   JSValue baseValue = JSValue::decode(encodedBase);
@@ -397,28 +402,29 @@ EncodedJSValue operationGetByIdProtoBuildListWithReturnAddress(
 }
 
 #if CPU(X86_64)
-EncodedJSValue operationGetByIdOptimizeWithReturnAddress(ExecState*,
-                                                         EncodedJSValue,
-                                                         Identifier*,
-                                                         ReturnAddressPtr);
+EncodedJSValue DFG_OPERATION
+operationGetByIdOptimizeWithReturnAddress(ExecState*,
+                                          EncodedJSValue,
+                                          Identifier*,
+                                          ReturnAddressPtr);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetByIdOptimize);
-EncodedJSValue operationGetByIdOptimizeWithReturnAddress(
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName,
-    ReturnAddressPtr returnAddress)
+EncodedJSValue DFG_OPERATION
+operationGetByIdOptimizeWithReturnAddress(ExecState* exec,
+                                          EncodedJSValue encodedBase,
+                                          Identifier* propertyName,
+                                          ReturnAddressPtr returnAddress)
 #elif CPU(X86)
-EncodedJSValue operationGetByIdOptimizeWithReturnAddress(
-    ReturnAddressPtr returnAddress,
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName);
+EncodedJSValue DFG_OPERATION
+operationGetByIdOptimizeWithReturnAddress(ReturnAddressPtr returnAddress,
+                                          ExecState* exec,
+                                          EncodedJSValue encodedBase,
+                                          Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetByIdOptimize);
-EncodedJSValue operationGetByIdOptimizeWithReturnAddress(
-    ReturnAddressPtr returnAddress,
-    ExecState* exec,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName)
+EncodedJSValue DFG_OPERATION
+operationGetByIdOptimizeWithReturnAddress(ReturnAddressPtr returnAddress,
+                                          ExecState* exec,
+                                          EncodedJSValue encodedBase,
+                                          Identifier* propertyName)
 #endif
 {
   JSValue baseValue = JSValue::decode(encodedBase);
@@ -434,94 +440,96 @@ EncodedJSValue operationGetByIdOptimizeWithReturnAddress(
   return JSValue::encode(result);
 }
 
-void operationPutByValStrict(ExecState* exec,
-                             EncodedJSValue encodedBase,
-                             EncodedJSValue encodedProperty,
-                             EncodedJSValue encodedValue) {
+void DFG_OPERATION operationPutByValStrict(ExecState* exec,
+                                           EncodedJSValue encodedBase,
+                                           EncodedJSValue encodedProperty,
+                                           EncodedJSValue encodedValue) {
   operationPutByValInternal<true>(exec, encodedBase, encodedProperty,
                                   encodedValue);
 }
 
-void operationPutByValNonStrict(ExecState* exec,
-                                EncodedJSValue encodedBase,
-                                EncodedJSValue encodedProperty,
-                                EncodedJSValue encodedValue) {
+void DFG_OPERATION operationPutByValNonStrict(ExecState* exec,
+                                              EncodedJSValue encodedBase,
+                                              EncodedJSValue encodedProperty,
+                                              EncodedJSValue encodedValue) {
   operationPutByValInternal<false>(exec, encodedBase, encodedProperty,
                                    encodedValue);
 }
 
-void operationPutByValBeyondArrayBounds(ExecState* exec,
-                                        JSArray* array,
-                                        int32_t index,
-                                        EncodedJSValue encodedValue) {
+void DFG_OPERATION
+operationPutByValBeyondArrayBounds(ExecState* exec,
+                                   JSArray* array,
+                                   int32_t index,
+                                   EncodedJSValue encodedValue) {
   // We should only get here if index is outside the existing vector.
   ASSERT(!array->canSetIndex(index));
   array->JSArray::put(exec, index, JSValue::decode(encodedValue));
 }
 
-void operationPutByIdStrict(ExecState* exec,
-                            EncodedJSValue encodedValue,
-                            EncodedJSValue encodedBase,
-                            Identifier* propertyName) {
+void DFG_OPERATION operationPutByIdStrict(ExecState* exec,
+                                          EncodedJSValue encodedValue,
+                                          EncodedJSValue encodedBase,
+                                          Identifier* propertyName) {
   PutPropertySlot slot(true);
   JSValue::decode(encodedBase)
       .put(exec, *propertyName, JSValue::decode(encodedValue), slot);
 }
 
-void operationPutByIdNonStrict(ExecState* exec,
-                               EncodedJSValue encodedValue,
-                               EncodedJSValue encodedBase,
-                               Identifier* propertyName) {
+void DFG_OPERATION operationPutByIdNonStrict(ExecState* exec,
+                                             EncodedJSValue encodedValue,
+                                             EncodedJSValue encodedBase,
+                                             Identifier* propertyName) {
   PutPropertySlot slot(false);
   JSValue::decode(encodedBase)
       .put(exec, *propertyName, JSValue::decode(encodedValue), slot);
 }
 
-void operationPutByIdDirectStrict(ExecState* exec,
-                                  EncodedJSValue encodedValue,
-                                  EncodedJSValue encodedBase,
-                                  Identifier* propertyName) {
+void DFG_OPERATION operationPutByIdDirectStrict(ExecState* exec,
+                                                EncodedJSValue encodedValue,
+                                                EncodedJSValue encodedBase,
+                                                Identifier* propertyName) {
   PutPropertySlot slot(true);
   JSValue::decode(encodedBase)
       .putDirect(exec, *propertyName, JSValue::decode(encodedValue), slot);
 }
 
-void operationPutByIdDirectNonStrict(ExecState* exec,
-                                     EncodedJSValue encodedValue,
-                                     EncodedJSValue encodedBase,
-                                     Identifier* propertyName) {
+void DFG_OPERATION operationPutByIdDirectNonStrict(ExecState* exec,
+                                                   EncodedJSValue encodedValue,
+                                                   EncodedJSValue encodedBase,
+                                                   Identifier* propertyName) {
   PutPropertySlot slot(false);
   JSValue::decode(encodedBase)
       .putDirect(exec, *propertyName, JSValue::decode(encodedValue), slot);
 }
 
 #if CPU(X86_64)
-void operationPutByIdStrictOptimizeWithReturnAddress(ExecState*,
-                                                     EncodedJSValue,
-                                                     EncodedJSValue,
-                                                     Identifier*,
-                                                     ReturnAddressPtr);
+void DFG_OPERATION
+operationPutByIdStrictOptimizeWithReturnAddress(ExecState*,
+                                                EncodedJSValue,
+                                                EncodedJSValue,
+                                                Identifier*,
+                                                ReturnAddressPtr);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(operationPutByIdStrictOptimize);
-void operationPutByIdStrictOptimizeWithReturnAddress(
-    ExecState* exec,
-    EncodedJSValue encodedValue,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName,
-    ReturnAddressPtr returnAddress)
+void DFG_OPERATION
+operationPutByIdStrictOptimizeWithReturnAddress(ExecState* exec,
+                                                EncodedJSValue encodedValue,
+                                                EncodedJSValue encodedBase,
+                                                Identifier* propertyName,
+                                                ReturnAddressPtr returnAddress)
 #elif CPU(X86)
-void operationPutByIdStrictOptimizeWithReturnAddress(
-    ReturnAddressPtr returnAddress,
-    ExecState* exec,
-    EncodedJSValue encodedValue,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName);
+void DFG_OPERATION
+operationPutByIdStrictOptimizeWithReturnAddress(ReturnAddressPtr returnAddress,
+                                                ExecState* exec,
+                                                EncodedJSValue encodedValue,
+                                                EncodedJSValue encodedBase,
+                                                Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(operationPutByIdStrictOptimize);
-void operationPutByIdStrictOptimizeWithReturnAddress(
-    ReturnAddressPtr returnAddress,
-    ExecState* exec,
-    EncodedJSValue encodedValue,
-    EncodedJSValue encodedBase,
-    Identifier* propertyName)
+void DFG_OPERATION
+operationPutByIdStrictOptimizeWithReturnAddress(ReturnAddressPtr returnAddress,
+                                                ExecState* exec,
+                                                EncodedJSValue encodedValue,
+                                                EncodedJSValue encodedBase,
+                                                Identifier* propertyName)
 #endif
 {
   JSValue value = JSValue::decode(encodedValue);
@@ -538,27 +546,28 @@ void operationPutByIdStrictOptimizeWithReturnAddress(
 }
 
 #if CPU(X86_64)
-void operationPutByIdNonStrictOptimizeWithReturnAddress(ExecState*,
-                                                        EncodedJSValue,
-                                                        EncodedJSValue,
-                                                        Identifier*,
-                                                        ReturnAddressPtr);
+void DFG_OPERATION
+operationPutByIdNonStrictOptimizeWithReturnAddress(ExecState*,
+                                                   EncodedJSValue,
+                                                   EncodedJSValue,
+                                                   Identifier*,
+                                                   ReturnAddressPtr);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(operationPutByIdNonStrictOptimize);
-void operationPutByIdNonStrictOptimizeWithReturnAddress(
+void DFG_OPERATION operationPutByIdNonStrictOptimizeWithReturnAddress(
     ExecState* exec,
     EncodedJSValue encodedValue,
     EncodedJSValue encodedBase,
     Identifier* propertyName,
     ReturnAddressPtr returnAddress)
 #elif CPU(X86)
-void operationPutByIdNonStrictOptimizeWithReturnAddress(
+void DFG_OPERATION operationPutByIdNonStrictOptimizeWithReturnAddress(
     ReturnAddressPtr returnAddress,
     ExecState* exec,
     EncodedJSValue encodedValue,
     EncodedJSValue encodedBase,
     Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(operationPutByIdNonStrictOptimize);
-void operationPutByIdNonStrictOptimizeWithReturnAddress(
+void DFG_OPERATION operationPutByIdNonStrictOptimizeWithReturnAddress(
     ReturnAddressPtr returnAddress,
     ExecState* exec,
     EncodedJSValue encodedValue,
@@ -580,27 +589,28 @@ void operationPutByIdNonStrictOptimizeWithReturnAddress(
 }
 
 #if CPU(X86_64)
-void operationPutByIdDirectStrictOptimizeWithReturnAddress(ExecState*,
-                                                           EncodedJSValue,
-                                                           EncodedJSValue,
-                                                           Identifier*,
-                                                           ReturnAddressPtr);
+void DFG_OPERATION
+operationPutByIdDirectStrictOptimizeWithReturnAddress(ExecState*,
+                                                      EncodedJSValue,
+                                                      EncodedJSValue,
+                                                      Identifier*,
+                                                      ReturnAddressPtr);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(operationPutByIdDirectStrictOptimize);
-void operationPutByIdDirectStrictOptimizeWithReturnAddress(
+void DFG_OPERATION operationPutByIdDirectStrictOptimizeWithReturnAddress(
     ExecState* exec,
     EncodedJSValue encodedValue,
     EncodedJSValue encodedBase,
     Identifier* propertyName,
     ReturnAddressPtr returnAddress)
 #elif CPU(X86)
-void operationPutByIdDirectStrictOptimizeWithReturnAddress(
+void DFG_OPERATION operationPutByIdDirectStrictOptimizeWithReturnAddress(
     ReturnAddressPtr returnAddress,
     ExecState* exec,
     EncodedJSValue encodedValue,
     EncodedJSValue encodedBase,
     Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(operationPutByIdDirectStrictOptimize);
-void operationPutByIdDirectStrictOptimizeWithReturnAddress(
+void DFG_OPERATION operationPutByIdDirectStrictOptimizeWithReturnAddress(
     ReturnAddressPtr returnAddress,
     ExecState* exec,
     EncodedJSValue encodedValue,
@@ -622,21 +632,22 @@ void operationPutByIdDirectStrictOptimizeWithReturnAddress(
 }
 
 #if CPU(X86_64)
-void operationPutByIdDirectNonStrictOptimizeWithReturnAddress(ExecState*,
-                                                              EncodedJSValue,
-                                                              EncodedJSValue,
-                                                              Identifier*,
-                                                              ReturnAddressPtr);
+void DFG_OPERATION
+operationPutByIdDirectNonStrictOptimizeWithReturnAddress(ExecState*,
+                                                         EncodedJSValue,
+                                                         EncodedJSValue,
+                                                         Identifier*,
+                                                         ReturnAddressPtr);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(
     operationPutByIdDirectNonStrictOptimize);
-void operationPutByIdDirectNonStrictOptimizeWithReturnAddress(
+void DFG_OPERATION operationPutByIdDirectNonStrictOptimizeWithReturnAddress(
     ExecState* exec,
     EncodedJSValue encodedValue,
     EncodedJSValue encodedBase,
     Identifier* propertyName,
     ReturnAddressPtr returnAddress)
 #elif CPU(X86)
-void operationPutByIdDirectNonStrictOptimizeWithReturnAddress(
+void DFG_OPERATION operationPutByIdDirectNonStrictOptimizeWithReturnAddress(
     ReturnAddressPtr returnAddress,
     ExecState* exec,
     EncodedJSValue encodedValue,
@@ -644,7 +655,7 @@ void operationPutByIdDirectNonStrictOptimizeWithReturnAddress(
     Identifier* propertyName);
 FUNCTION_WRAPPER_WITH_ARG5_RETURN_ADDRESS(
     operationPutByIdDirectNonStrictOptimize);
-void operationPutByIdDirectNonStrictOptimizeWithReturnAddress(
+void DFG_OPERATION operationPutByIdDirectNonStrictOptimizeWithReturnAddress(
     ReturnAddressPtr returnAddress,
     ExecState* exec,
     EncodedJSValue encodedValue,
@@ -665,44 +676,50 @@ void operationPutByIdDirectNonStrictOptimizeWithReturnAddress(
     stubInfo.seen = true;
 }
 
-RegisterSizedBoolean operationCompareLess(ExecState* exec,
-                                          EncodedJSValue encodedOp1,
-                                          EncodedJSValue encodedOp2) {
+RegisterSizedBoolean DFG_OPERATION
+operationCompareLess(ExecState* exec,
+                     EncodedJSValue encodedOp1,
+                     EncodedJSValue encodedOp2) {
   return jsLess<true>(exec, JSValue::decode(encodedOp1),
                       JSValue::decode(encodedOp2));
 }
 
-RegisterSizedBoolean operationCompareLessEq(ExecState* exec,
-                                            EncodedJSValue encodedOp1,
-                                            EncodedJSValue encodedOp2) {
+RegisterSizedBoolean DFG_OPERATION
+operationCompareLessEq(ExecState* exec,
+                       EncodedJSValue encodedOp1,
+                       EncodedJSValue encodedOp2) {
   return jsLessEq<true>(exec, JSValue::decode(encodedOp1),
                         JSValue::decode(encodedOp2));
 }
 
-RegisterSizedBoolean operationCompareGreater(ExecState* exec,
-                                             EncodedJSValue encodedOp1,
-                                             EncodedJSValue encodedOp2) {
+RegisterSizedBoolean DFG_OPERATION
+operationCompareGreater(ExecState* exec,
+                        EncodedJSValue encodedOp1,
+                        EncodedJSValue encodedOp2) {
   return jsLess<false>(exec, JSValue::decode(encodedOp2),
                        JSValue::decode(encodedOp1));
 }
 
-RegisterSizedBoolean operationCompareGreaterEq(ExecState* exec,
-                                               EncodedJSValue encodedOp1,
-                                               EncodedJSValue encodedOp2) {
+RegisterSizedBoolean DFG_OPERATION
+operationCompareGreaterEq(ExecState* exec,
+                          EncodedJSValue encodedOp1,
+                          EncodedJSValue encodedOp2) {
   return jsLessEq<false>(exec, JSValue::decode(encodedOp2),
                          JSValue::decode(encodedOp1));
 }
 
-RegisterSizedBoolean operationCompareEq(ExecState* exec,
-                                        EncodedJSValue encodedOp1,
-                                        EncodedJSValue encodedOp2) {
+RegisterSizedBoolean DFG_OPERATION
+operationCompareEq(ExecState* exec,
+                   EncodedJSValue encodedOp1,
+                   EncodedJSValue encodedOp2) {
   return JSValue::equalSlowCaseInline(exec, JSValue::decode(encodedOp1),
                                       JSValue::decode(encodedOp2));
 }
 
-RegisterSizedBoolean operationCompareStrictEqCell(ExecState* exec,
-                                                  EncodedJSValue encodedOp1,
-                                                  EncodedJSValue encodedOp2) {
+RegisterSizedBoolean DFG_OPERATION
+operationCompareStrictEqCell(ExecState* exec,
+                             EncodedJSValue encodedOp1,
+                             EncodedJSValue encodedOp2) {
   JSValue op1 = JSValue::decode(encodedOp1);
   JSValue op2 = JSValue::decode(encodedOp2);
 
@@ -712,9 +729,10 @@ RegisterSizedBoolean operationCompareStrictEqCell(ExecState* exec,
   return JSValue::strictEqualSlowCaseInline(exec, op1, op2);
 }
 
-RegisterSizedBoolean operationCompareStrictEq(ExecState* exec,
-                                              EncodedJSValue encodedOp1,
-                                              EncodedJSValue encodedOp2) {
+RegisterSizedBoolean DFG_OPERATION
+operationCompareStrictEq(ExecState* exec,
+                         EncodedJSValue encodedOp1,
+                         EncodedJSValue encodedOp2) {
   return JSValue::strictEqual(exec, JSValue::decode(encodedOp1),
                               JSValue::decode(encodedOp2));
 }
@@ -849,32 +867,40 @@ inline void* linkFor(ExecState* execCallee,
 }
 
 #if CPU(X86_64)
-void* operationLinkCallWithReturnAddress(ExecState*, ReturnAddressPtr);
+void* DFG_OPERATION operationLinkCallWithReturnAddress(ExecState*,
+                                                       ReturnAddressPtr);
 FUNCTION_WRAPPER_WITH_ARG2_RETURN_ADDRESS(operationLinkCall);
-void* operationLinkCallWithReturnAddress(ExecState* execCallee,
-                                         ReturnAddressPtr returnAddress)
+void* DFG_OPERATION
+operationLinkCallWithReturnAddress(ExecState* execCallee,
+                                   ReturnAddressPtr returnAddress)
 #elif CPU(X86)
-void* operationLinkCallWithReturnAddress(ReturnAddressPtr returnAddress,
-                                         ExecState* execCallee);
+void* DFG_OPERATION
+operationLinkCallWithReturnAddress(ReturnAddressPtr returnAddress,
+                                   ExecState* execCallee);
 FUNCTION_WRAPPER_WITH_ARG2_RETURN_ADDRESS(operationLinkCall);
-void* operationLinkCallWithReturnAddress(ReturnAddressPtr returnAddress,
-                                         ExecState* execCallee)
+void* DFG_OPERATION
+operationLinkCallWithReturnAddress(ReturnAddressPtr returnAddress,
+                                   ExecState* execCallee)
 #endif
 {
   return linkFor(execCallee, returnAddress, CodeForCall);
 }
 
 #if CPU(X86_64)
-void* operationLinkConstructWithReturnAddress(ExecState*, ReturnAddressPtr);
+void* DFG_OPERATION operationLinkConstructWithReturnAddress(ExecState*,
+                                                            ReturnAddressPtr);
 FUNCTION_WRAPPER_WITH_ARG2_RETURN_ADDRESS(operationLinkConstruct);
-void* operationLinkConstructWithReturnAddress(ExecState* execCallee,
-                                              ReturnAddressPtr returnAddress)
+void* DFG_OPERATION
+operationLinkConstructWithReturnAddress(ExecState* execCallee,
+                                        ReturnAddressPtr returnAddress)
 #elif CPU(X86)
-void* operationLinkConstructWithReturnAddress(ReturnAddressPtr returnAddress,
-                                              ExecState* execCallee);
+void* DFG_OPERATION
+operationLinkConstructWithReturnAddress(ReturnAddressPtr returnAddress,
+                                        ExecState* execCallee);
 FUNCTION_WRAPPER_WITH_ARG2_RETURN_ADDRESS(operationLinkConstruct);
-void* operationLinkConstructWithReturnAddress(ReturnAddressPtr returnAddress,
-                                              ExecState* execCallee)
+void* DFG_OPERATION
+operationLinkConstructWithReturnAddress(ReturnAddressPtr returnAddress,
+                                        ExecState* execCallee)
 #endif
 {
   return linkFor(execCallee, returnAddress, CodeForConstruct);
@@ -904,18 +930,19 @@ inline void* virtualFor(ExecState* execCallee, CodeSpecializationKind kind) {
       .executableAddress();
 }
 
-void* operationVirtualCall(ExecState* execCallee) {
+void* DFG_OPERATION operationVirtualCall(ExecState* execCallee) {
   return virtualFor(execCallee, CodeForCall);
 }
 
-void* operationVirtualConstruct(ExecState* execCallee) {
+void* DFG_OPERATION operationVirtualConstruct(ExecState* execCallee) {
   return virtualFor(execCallee, CodeForConstruct);
 }
 
-EncodedJSValue operationInstanceOf(ExecState* exec,
-                                   EncodedJSValue encodedValue,
-                                   EncodedJSValue encodedBase,
-                                   EncodedJSValue encodedPrototype) {
+EncodedJSValue DFG_OPERATION
+operationInstanceOf(ExecState* exec,
+                    EncodedJSValue encodedValue,
+                    EncodedJSValue encodedBase,
+                    EncodedJSValue encodedPrototype) {
   JSValue value = JSValue::decode(encodedValue);
   JSValue base = JSValue::decode(encodedBase);
   JSValue prototype = JSValue::decode(encodedPrototype);
@@ -942,7 +969,8 @@ EncodedJSValue operationInstanceOf(ExecState* exec,
       jsBoolean(asObject(base)->hasInstance(exec, value, prototype)));
 }
 
-EncodedJSValue operationResolve(ExecState* exec, Identifier* propertyName) {
+EncodedJSValue DFG_OPERATION operationResolve(ExecState* exec,
+                                              Identifier* propertyName) {
   ScopeChainNode* scopeChain = exec->scopeChain();
   ScopeChainIterator iter = scopeChain->begin();
   ScopeChainIterator end = scopeChain->end();
@@ -958,13 +986,14 @@ EncodedJSValue operationResolve(ExecState* exec, Identifier* propertyName) {
   return throwVMError(exec, createUndefinedVariableError(exec, *propertyName));
 }
 
-EncodedJSValue operationResolveBase(ExecState* exec, Identifier* propertyName) {
+EncodedJSValue DFG_OPERATION operationResolveBase(ExecState* exec,
+                                                  Identifier* propertyName) {
   return JSValue::encode(
       resolveBase(exec, *propertyName, exec->scopeChain(), false));
 }
 
-EncodedJSValue operationResolveBaseStrictPut(ExecState* exec,
-                                             Identifier* propertyName) {
+EncodedJSValue DFG_OPERATION
+operationResolveBaseStrictPut(ExecState* exec, Identifier* propertyName) {
   JSValue base = resolveBase(exec, *propertyName, exec->scopeChain(), true);
   if (!base)
     throwError(exec, createErrorForInvalidGlobalAssignment(
@@ -972,9 +1001,10 @@ EncodedJSValue operationResolveBaseStrictPut(ExecState* exec,
   return JSValue::encode(base);
 }
 
-EncodedJSValue operationResolveGlobal(ExecState* exec,
-                                      GlobalResolveInfo* resolveInfo,
-                                      Identifier* propertyName) {
+EncodedJSValue DFG_OPERATION
+operationResolveGlobal(ExecState* exec,
+                       GlobalResolveInfo* resolveInfo,
+                       Identifier* propertyName) {
   JSGlobalObject* globalObject = exec->lexicalGlobalObject();
 
   PropertySlot slot(globalObject);
@@ -996,27 +1026,33 @@ EncodedJSValue operationResolveGlobal(ExecState* exec,
   return throwVMError(exec, createUndefinedVariableError(exec, *propertyName));
 }
 
-EncodedJSValue operationToPrimitive(ExecState* exec, EncodedJSValue value) {
+EncodedJSValue DFG_OPERATION operationToPrimitive(ExecState* exec,
+                                                  EncodedJSValue value) {
   return JSValue::encode(JSValue::decode(value).toPrimitive(exec));
 }
 
-EncodedJSValue operationStrCat(ExecState* exec, void* start, size_t size) {
+EncodedJSValue DFG_OPERATION operationStrCat(ExecState* exec,
+                                             void* start,
+                                             size_t size) {
   return JSValue::encode(jsString(exec, static_cast<Register*>(start), size));
 }
 
-EncodedJSValue operationNewArray(ExecState* exec, void* start, size_t size) {
+EncodedJSValue DFG_OPERATION operationNewArray(ExecState* exec,
+                                               void* start,
+                                               size_t size) {
   ArgList argList(static_cast<Register*>(start), size);
   return JSValue::encode(constructArray(exec, argList));
 }
 
-EncodedJSValue operationNewArrayBuffer(ExecState* exec,
-                                       size_t start,
-                                       size_t size) {
+EncodedJSValue DFG_OPERATION operationNewArrayBuffer(ExecState* exec,
+                                                     size_t start,
+                                                     size_t size) {
   ArgList argList(exec->codeBlock()->constantBuffer(start), size);
   return JSValue::encode(constructArray(exec, argList));
 }
 
-EncodedJSValue operationNewRegexp(ExecState* exec, void* regexpPtr) {
+EncodedJSValue DFG_OPERATION operationNewRegexp(ExecState* exec,
+                                                void* regexpPtr) {
   RegExp* regexp = static_cast<RegExp*>(regexpPtr);
   if (!regexp->isValid()) {
     throwError(exec,
@@ -1030,8 +1066,8 @@ EncodedJSValue operationNewRegexp(ExecState* exec, void* regexpPtr) {
       exec->lexicalGlobalObject()->regExpStructure(), regexp));
 }
 
-void operationThrowHasInstanceError(ExecState* exec,
-                                    EncodedJSValue encodedBase) {
+void DFG_OPERATION operationThrowHasInstanceError(ExecState* exec,
+                                                  EncodedJSValue encodedBase) {
   JSValue base = JSValue::decode(encodedBase);
 
   // We should only call this function if base is not an object, or if it does
@@ -1042,8 +1078,8 @@ void operationThrowHasInstanceError(ExecState* exec,
   throwError(exec, createInvalidParamError(exec, "instanceof", base));
 }
 
-DFGHandler lookupExceptionHandler(ExecState* exec,
-                                  ReturnAddressPtr faultLocation) {
+DFGHandler DFG_OPERATION
+lookupExceptionHandler(ExecState* exec, ReturnAddressPtr faultLocation) {
   JSValue exceptionValue = exec->exception();
   ASSERT(exceptionValue);
 
@@ -1057,21 +1093,24 @@ DFGHandler lookupExceptionHandler(ExecState* exec,
   return DFGHandler(exec, catchRoutine);
 }
 
-double dfgConvertJSValueToNumber(ExecState* exec, EncodedJSValue value) {
+double DFG_OPERATION dfgConvertJSValueToNumber(ExecState* exec,
+                                               EncodedJSValue value) {
   return JSValue::decode(value).toNumber(exec);
 }
 
-int32_t dfgConvertJSValueToInt32(ExecState* exec, EncodedJSValue value) {
+int32_t DFG_OPERATION dfgConvertJSValueToInt32(ExecState* exec,
+                                               EncodedJSValue value) {
   return JSValue::decode(value).toInt32(exec);
 }
 
-RegisterSizedBoolean dfgConvertJSValueToBoolean(ExecState* exec,
-                                                EncodedJSValue encodedOp) {
+RegisterSizedBoolean DFG_OPERATION
+dfgConvertJSValueToBoolean(ExecState* exec, EncodedJSValue encodedOp) {
   return JSValue::decode(encodedOp).toBoolean(exec);
 }
 
 #if ENABLE(DFG_VERBOSE_SPECULATION_FAILURE)
-void debugOperationPrintSpeculationFailure(ExecState*, void* debugInfoRaw) {
+void DFG_OPERATION debugOperationPrintSpeculationFailure(ExecState*,
+                                                         void* debugInfoRaw) {
   SpeculationFailureDebugInfo* debugInfo =
       static_cast<SpeculationFailureDebugInfo*>(debugInfoRaw);
   CodeBlock* codeBlock = debugInfo->codeBlock;
