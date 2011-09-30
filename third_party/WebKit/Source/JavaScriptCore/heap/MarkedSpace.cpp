@@ -34,11 +34,11 @@ class Structure;
 
 MarkedSpace::MarkedSpace(Heap* heap)
     : m_waterMark(0), m_highWaterMark(0), m_heap(heap) {
-  for (size_t cellSize = preciseStep; cellSize < preciseCutoff;
+  for (size_t cellSize = preciseStep; cellSize <= preciseCutoff;
        cellSize += preciseStep)
     sizeClassFor(cellSize).cellSize = cellSize;
 
-  for (size_t cellSize = impreciseStep; cellSize < impreciseCutoff;
+  for (size_t cellSize = impreciseStep; cellSize <= impreciseCutoff;
        cellSize += impreciseStep)
     sizeClassFor(cellSize).cellSize = cellSize;
 }
@@ -62,21 +62,21 @@ void MarkedSpace::removeBlock(MarkedBlock* block) {
 void MarkedSpace::resetAllocator() {
   m_waterMark = 0;
 
-  for (size_t cellSize = preciseStep; cellSize < preciseCutoff;
+  for (size_t cellSize = preciseStep; cellSize <= preciseCutoff;
        cellSize += preciseStep)
     sizeClassFor(cellSize).resetAllocator();
 
-  for (size_t cellSize = impreciseStep; cellSize < impreciseCutoff;
+  for (size_t cellSize = impreciseStep; cellSize <= impreciseCutoff;
        cellSize += impreciseStep)
     sizeClassFor(cellSize).resetAllocator();
 }
 
 void MarkedSpace::canonicalizeCellLivenessData() {
-  for (size_t cellSize = preciseStep; cellSize < preciseCutoff;
+  for (size_t cellSize = preciseStep; cellSize <= preciseCutoff;
        cellSize += preciseStep)
     sizeClassFor(cellSize).zapFreeList();
 
-  for (size_t cellSize = impreciseStep; cellSize < impreciseCutoff;
+  for (size_t cellSize = impreciseStep; cellSize <= impreciseCutoff;
        cellSize += impreciseStep)
     sizeClassFor(cellSize).zapFreeList();
 }
