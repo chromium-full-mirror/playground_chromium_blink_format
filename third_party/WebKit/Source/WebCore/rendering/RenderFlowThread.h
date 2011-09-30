@@ -84,9 +84,9 @@ class RenderFlowThread : public RenderBlock {
   void computeLogicalHeight();
 
   void paintIntoRegion(PaintInfo&,
-                       const LayoutRect& regionRect,
+                       RenderRegion*,
                        const LayoutPoint& paintOffset);
-  bool hitTestRegion(const LayoutRect& regionRect,
+  bool hitTestRegion(RenderRegion*,
                      const HitTestRequest&,
                      HitTestResult&,
                      const LayoutPoint& pointInContainer,
@@ -117,13 +117,8 @@ class RenderFlowThread : public RenderBlock {
   LayoutUnit regionRemainingLogicalHeightForLine(
       LayoutUnit position,
       bool includeBoundaryPoint = true) const;
-
-  bool isRegionFittingEnabled() const { return !m_regionFittingDisableCount; }
-  void disableRegionFitting() { m_regionFittingDisableCount++; }
-  void enableRegionFitting() {
-    ASSERT(m_regionFittingDisableCount > 0);
-    m_regionFittingDisableCount--;
-  }
+  RenderRegion* renderRegionForLine(LayoutUnit position,
+                                    bool extendLastRegion = false) const;
 
   bool regionsHaveUniformLogicalWidth() const {
     return m_regionsHaveUniformLogicalWidth;
@@ -134,11 +129,10 @@ class RenderFlowThread : public RenderBlock {
 
   RenderRegion* mapFromFlowToRegion(TransformState&) const;
 
+  void removeRenderBoxRegionInfo(RenderBox*);
+
  private:
   virtual const char* renderName() const { return "RenderFlowThread"; }
-
-  RenderRegion* renderRegionForLine(LayoutUnit position,
-                                    bool extendLastRegion = false) const;
 
   bool dependsOn(RenderFlowThread* otherRenderFlowThread) const;
   void addDependencyOnFlowThread(RenderFlowThread*);
@@ -170,7 +164,6 @@ class RenderFlowThread : public RenderBlock {
   bool m_regionsInvalidated;
   bool m_regionsHaveUniformLogicalWidth;
   bool m_regionsHaveUniformLogicalHeight;
-  unsigned m_regionFittingDisableCount;
 };
 
 inline RenderFlowThread* toRenderFlowThread(RenderObject* object) {
@@ -185,27 +178,6 @@ inline const RenderFlowThread* toRenderFlowThread(const RenderObject* object) {
 
 // This will catch anyone doing an unnecessary cast.
 void toRenderFlowThread(const RenderFlowThread*);
-
-class RegionFittingDisabler {
-  WTF_MAKE_NONCOPYABLE(RegionFittingDisabler);
-
- public:
-  RegionFittingDisabler(RenderFlowThread* flowThread, bool disable) {
-    if (flowThread && disable) {
-      m_flowThread = flowThread;
-      m_flowThread->disableRegionFitting();
-    } else
-      m_flowThread = 0;
-  }
-
-  ~RegionFittingDisabler() {
-    if (m_flowThread)
-      m_flowThread->enableRegionFitting();
-  }
-
- private:
-  RenderFlowThread* m_flowThread;
-};
 
 }  // namespace WebCore
 

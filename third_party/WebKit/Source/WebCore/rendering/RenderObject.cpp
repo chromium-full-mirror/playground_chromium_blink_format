@@ -222,7 +222,8 @@ RenderObject::RenderObject(Node* node)
       m_marginAfterQuirk(false),
       m_hasMarkupTruncation(false),
       m_selectionState(SelectionNone),
-      m_hasColumns(false) {
+      m_hasColumns(false),
+      m_inRenderFlowThread(false) {
 #ifndef NDEBUG
   renderObjectCounter.increment();
 #endif
@@ -579,6 +580,8 @@ RenderBoxModelObject* RenderObject::enclosingBoxModelObject() const {
 }
 
 RenderFlowThread* RenderObject::enclosingRenderFlowThread() const {
+  if (!inRenderFlowThread())
+    return 0;
   RenderObject* curr = const_cast<RenderObject*>(this);
   while (curr) {
     if (curr->isRenderFlowThread())
@@ -1354,7 +1357,7 @@ RenderBoxModelObject* RenderObject::containerForRepaint() const {
   // and will malfunction. It's not
   // clear how to address this problem for composited descendants of a
   // RenderFlowThread.
-  if (!repaintContainer && v->hasRenderFlowThreads())
+  if (!repaintContainer && inRenderFlowThread())
     repaintContainer = enclosingRenderFlowThread();
   return repaintContainer;
 }

@@ -787,7 +787,8 @@ void RenderBoxModelObject::paintFillLayerExtended(
     // Now add the text to the clip.  We do this by painting using a special
     // paint phase that signals to
     // InlineTextBoxes that they should just add their contents to the clip.
-    PaintInfo info(maskImageContext, maskRect, PaintPhaseTextClip, true, 0, 0);
+    PaintInfo info(maskImageContext, maskRect, PaintPhaseTextClip, true, 0,
+                   paintInfo.renderRegion, 0);
     if (box) {
       RootInlineBox* root = box->root();
       box->paint(info, LayoutPoint(scrolledPaintRect.x() - box->x(),

@@ -464,7 +464,8 @@ class RenderLayer : public ScrollableArea {
   void paint(GraphicsContext*,
              const LayoutRect& damageRect,
              PaintBehavior = PaintBehaviorNormal,
-             RenderObject* paintingRoot = 0);
+             RenderObject* paintingRoot = 0,
+             RenderRegion* = 0);
   bool hitTest(const HitTestRequest&, HitTestResult&);
   void paintOverlayScrollbars(GraphicsContext*,
                               const LayoutRect& damageRect,
@@ -646,6 +647,7 @@ class RenderLayer : public ScrollableArea {
                   const LayoutRect& paintDirtyRect,
                   PaintBehavior,
                   RenderObject* paintingRoot,
+                  RenderRegion* = 0,
                   OverlapTestRequestMap* = 0,
                   PaintLayerFlags = 0);
   void paintList(Vector<RenderLayer*>*,
@@ -654,6 +656,7 @@ class RenderLayer : public ScrollableArea {
                  const LayoutRect& paintDirtyRect,
                  PaintBehavior,
                  RenderObject* paintingRoot,
+                 RenderRegion*,
                  OverlapTestRequestMap*,
                  PaintLayerFlags);
   void paintPaginatedChildLayer(RenderLayer* childLayer,
@@ -662,6 +665,7 @@ class RenderLayer : public ScrollableArea {
                                 const LayoutRect& paintDirtyRect,
                                 PaintBehavior,
                                 RenderObject* paintingRoot,
+                                RenderRegion*,
                                 OverlapTestRequestMap*,
                                 PaintLayerFlags);
   void paintChildLayerIntoColumns(RenderLayer* childLayer,
@@ -670,6 +674,7 @@ class RenderLayer : public ScrollableArea {
                                   const LayoutRect& paintDirtyRect,
                                   PaintBehavior,
                                   RenderObject* paintingRoot,
+                                  RenderRegion*,
                                   OverlapTestRequestMap*,
                                   PaintLayerFlags,
                                   const Vector<RenderLayer*>& columnLayers,

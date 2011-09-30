@@ -367,9 +367,7 @@ class RenderBlock : public RenderBox {
                                  bool /*verticalScrollbarChanged*/){};
 
   LayoutUnit logicalRightOffsetForContent() const {
-    return isHorizontalWritingMode()
-               ? borderLeft() + paddingLeft() + availableLogicalWidth()
-               : borderTop() + paddingTop() + availableLogicalWidth();
+    return logicalLeftOffsetForContent() + availableLogicalWidth();
   }
   LayoutUnit logicalLeftOffsetForContent() const {
     return isHorizontalWritingMode() ? borderLeft() + paddingLeft()
@@ -470,8 +468,8 @@ class RenderBlock : public RenderBox {
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual void paintObject(PaintInfo&, const LayoutPoint&);
 
-  void adjustForRegionFittingIfNeeded(LayoutUnit logicalTop,
-                                      LayoutUnit& rightOffset) const;
+  LayoutRect borderBoxRectInRegionAtPosition(LayoutUnit logicalTop) const;
+  void clearRenderBoxRegionInfo();
 
   LayoutUnit logicalRightOffsetForLine(
       LayoutUnit position,

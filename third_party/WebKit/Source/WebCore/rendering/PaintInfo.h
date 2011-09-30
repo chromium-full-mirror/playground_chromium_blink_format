@@ -42,6 +42,7 @@ namespace WebCore {
 class OverlapTestRequestClient;
 class RenderInline;
 class RenderObject;
+class RenderRegion;
 
 typedef HashMap<OverlapTestRequestClient*, IntRect> OverlapTestRequestMap;
 
@@ -55,6 +56,7 @@ struct PaintInfo {
             PaintPhase newPhase,
             bool newForceBlackText,
             RenderObject* newPaintingRoot,
+            RenderRegion* region,
             ListHashSet<RenderInline*>* newOutlineObjects,
             OverlapTestRequestMap* overlapTestRequests = 0)
       : context(newContext),
@@ -62,6 +64,7 @@ struct PaintInfo {
         phase(newPhase),
         forceBlackText(newForceBlackText),
         paintingRoot(newPaintingRoot),
+        renderRegion(region),
         outlineObjects(newOutlineObjects),
         overlapTestRequests(overlapTestRequests) {}
 
@@ -106,6 +109,7 @@ struct PaintInfo {
   bool forceBlackText;
   RenderObject*
       paintingRoot;  // used to draw just one element and its visual kids
+  RenderRegion* renderRegion;
   ListHashSet<RenderInline*>* outlineObjects;  // used to list outlines that
                                                // should be painted by a block
                                                // with inline children

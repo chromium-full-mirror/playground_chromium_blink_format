@@ -73,7 +73,8 @@ void RenderReplica::paint(PaintInfo& paintInfo,
     layer()->parent()->paintLayer(
         layer()->transform() ? layer()->parent()
                              : layer()->enclosingTransformedAncestor(),
-        paintInfo.context, paintInfo.rect, PaintBehaviorNormal, 0, 0,
+        paintInfo.context, paintInfo.rect, PaintBehaviorNormal, 0,
+        paintInfo.renderRegion, 0,
         RenderLayer::PaintLayerHaveTransparency |
             RenderLayer::PaintLayerAppliedTransform |
             RenderLayer::PaintLayerTemporaryClipRects |

@@ -91,7 +91,7 @@ void SVGImageBufferTools::renderSubtreeToImageBuffer(
   ASSERT(image->context());
 
   PaintInfo info(image->context(), PaintInfo::infiniteRect(),
-                 PaintPhaseForeground, 0, 0, 0);
+                 PaintPhaseForeground, 0, 0, 0, 0);
 
   AffineTransform& contentTransformation = currentContentTransformation();
   AffineTransform savedContentTransformation = contentTransformation;

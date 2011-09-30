@@ -2750,9 +2750,10 @@ bool RenderLayer::scroll(ScrollDirection direction,
 void RenderLayer::paint(GraphicsContext* p,
                         const LayoutRect& damageRect,
                         PaintBehavior paintBehavior,
-                        RenderObject* paintingRoot) {
+                        RenderObject* paintingRoot,
+                        RenderRegion* region) {
   OverlapTestRequestMap overlapTestRequests;
-  paintLayer(this, p, damageRect, paintBehavior, paintingRoot,
+  paintLayer(this, p, damageRect, paintBehavior, paintingRoot, region,
              &overlapTestRequests);
   OverlapTestRequestMap::iterator end = overlapTestRequests.end();
   for (OverlapTestRequestMap::iterator it = overlapTestRequests.begin();
@@ -2766,7 +2767,7 @@ void RenderLayer::paintOverlayScrollbars(GraphicsContext* p,
                                          RenderObject* paintingRoot) {
   if (!m_containsDirtyOverlayScrollbars)
     return;
-  paintLayer(this, p, damageRect, paintBehavior, paintingRoot, 0,
+  paintLayer(this, p, damageRect, paintBehavior, paintingRoot, 0, 0,
              PaintLayerHaveTransparency | PaintLayerTemporaryClipRects |
                  PaintLayerPaintingOverlayScrollbars);
   m_containsDirtyOverlayScrollbars = false;
@@ -2862,6 +2863,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
                              const LayoutRect& paintDirtyRect,
                              PaintBehavior paintBehavior,
                              RenderObject* paintingRoot,
+                             RenderRegion* region,
                              OverlapTestRequestMap* overlapTestRequests,
                              PaintLayerFlags paintFlags) {
 #if USE(ACCELERATED_COMPOSITING)
@@ -2944,7 +2946,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
 
       // Now do a paint with the root layer shifted to be us.
       paintLayer(this, p, transform.inverse().mapRect(paintDirtyRect),
-                 paintBehavior, paintingRoot, overlapTestRequests,
+                 paintBehavior, paintingRoot, region, overlapTestRequests,
                  paintFlags | PaintLayerAppliedTransform);
     }
 
@@ -2963,7 +2965,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
     // Mark that we are now inside replica painting.
     m_paintingInsideReflection = true;
     reflectionLayer()->paintLayer(
-        rootLayer, p, paintDirtyRect, paintBehavior, paintingRoot,
+        rootLayer, p, paintDirtyRect, paintBehavior, paintingRoot, region,
         overlapTestRequests, localPaintFlags | PaintLayerPaintingReflection);
     m_paintingInsideReflection = false;
   }
@@ -3019,7 +3021,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
 
     // Paint the background.
     PaintInfo paintInfo(p, damageRect.rect(), PaintPhaseBlockBackground, false,
-                        paintingRootForRenderer, 0);
+                        paintingRootForRenderer, region, 0);
     renderer()->paint(paintInfo, paintOffset);
 
     // Restore the clip.
@@ -3028,7 +3030,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
 
   // Now walk the sorted list of children with negative z-indices.
   paintList(m_negZOrderList, rootLayer, p, paintDirtyRect, paintBehavior,
-            paintingRoot, overlapTestRequests, localPaintFlags);
+            paintingRoot, region, overlapTestRequests, localPaintFlags);
 
   // Now establish the appropriate clip and paint our child RenderObjects.
   if (shouldPaint && !clipRectToApply.isEmpty() && !paintingOverlayScrollbars) {
@@ -3042,7 +3044,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
     PaintInfo paintInfo(
         p, clipRectToApply.rect(),
         selectionOnly ? PaintPhaseSelection : PaintPhaseChildBlockBackgrounds,
-        forceBlackText, paintingRootForRenderer, 0);
+        forceBlackText, paintingRootForRenderer, region, 0);
     renderer()->paint(paintInfo, paintOffset);
     if (!selectionOnly) {
       paintInfo.phase = PaintPhaseFloat;
@@ -3062,7 +3064,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
       !paintingOverlayScrollbars) {
     // Paint our own outline
     PaintInfo paintInfo(p, outlineRect.rect(), PaintPhaseSelfOutline, false,
-                        paintingRootForRenderer, 0);
+                        paintingRootForRenderer, region, 0);
     clipToRect(rootLayer, p, paintDirtyRect, outlineRect,
                DoNotIncludeSelfForBorderRadius);
     renderer()->paint(paintInfo, paintOffset);
@@ -3071,11 +3073,11 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
 
   // Paint any child layers that have overflow.
   paintList(m_normalFlowList, rootLayer, p, paintDirtyRect, paintBehavior,
-            paintingRoot, overlapTestRequests, localPaintFlags);
+            paintingRoot, region, overlapTestRequests, localPaintFlags);
 
   // Now walk the sorted list of children with positive z-indices.
   paintList(m_posZOrderList, rootLayer, p, paintDirtyRect, paintBehavior,
-            paintingRoot, overlapTestRequests, localPaintFlags);
+            paintingRoot, region, overlapTestRequests, localPaintFlags);
 
   if (renderer()->hasMask() && shouldPaint && !selectionOnly &&
       !damageRect.isEmpty() && !paintingOverlayScrollbars) {
@@ -3085,7 +3087,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
 
     // Paint the mask.
     PaintInfo paintInfo(p, damageRect.rect(), PaintPhaseMask, false,
-                        paintingRootForRenderer, 0);
+                        paintingRootForRenderer, region, 0);
     renderer()->paint(paintInfo, paintOffset);
 
     // Restore the clip.
@@ -3112,6 +3114,7 @@ void RenderLayer::paintList(Vector<RenderLayer*>* list,
                             const LayoutRect& paintDirtyRect,
                             PaintBehavior paintBehavior,
                             RenderObject* paintingRoot,
+                            RenderRegion* region,
                             OverlapTestRequestMap* overlapTestRequests,
                             PaintLayerFlags paintFlags) {
   if (!list)
@@ -3121,11 +3124,12 @@ void RenderLayer::paintList(Vector<RenderLayer*>* list,
     RenderLayer* childLayer = list->at(i);
     if (!childLayer->isPaginated())
       childLayer->paintLayer(rootLayer, p, paintDirtyRect, paintBehavior,
-                             paintingRoot, overlapTestRequests, paintFlags);
+                             paintingRoot, region, overlapTestRequests,
+                             paintFlags);
     else
       paintPaginatedChildLayer(childLayer, rootLayer, p, paintDirtyRect,
-                               paintBehavior, paintingRoot, overlapTestRequests,
-                               paintFlags);
+                               paintBehavior, paintingRoot, region,
+                               overlapTestRequests, paintFlags);
   }
 }
 
@@ -3136,6 +3140,7 @@ void RenderLayer::paintPaginatedChildLayer(
     const LayoutRect& paintDirtyRect,
     PaintBehavior paintBehavior,
     RenderObject* paintingRoot,
+    RenderRegion* region,
     OverlapTestRequestMap* overlapTestRequests,
     PaintLayerFlags paintFlags) {
   // We need to do multiple passes, breaking up our child layer into strips.
@@ -3161,8 +3166,9 @@ void RenderLayer::paintPaginatedChildLayer(
     return;
 
   paintChildLayerIntoColumns(childLayer, rootLayer, context, paintDirtyRect,
-                             paintBehavior, paintingRoot, overlapTestRequests,
-                             paintFlags, columnLayers, columnLayers.size() - 1);
+                             paintBehavior, paintingRoot, region,
+                             overlapTestRequests, paintFlags, columnLayers,
+                             columnLayers.size() - 1);
 }
 
 void RenderLayer::paintChildLayerIntoColumns(
@@ -3172,6 +3178,7 @@ void RenderLayer::paintChildLayerIntoColumns(
     const LayoutRect& paintDirtyRect,
     PaintBehavior paintBehavior,
     RenderObject* paintingRoot,
+    RenderRegion* region,
     OverlapTestRequestMap* overlapTestRequests,
     PaintLayerFlags paintFlags,
     const Vector<RenderLayer*>& columnLayers,
@@ -3226,8 +3233,8 @@ void RenderLayer::paintChildLayerIntoColumns(
         childLayer->m_transform =
             adoptPtr(new TransformationMatrix(newTransform));
         childLayer->paintLayer(rootLayer, context, localDirtyRect,
-                               paintBehavior, paintingRoot, overlapTestRequests,
-                               paintFlags);
+                               paintBehavior, paintingRoot, region,
+                               overlapTestRequests, paintFlags);
         if (oldHasTransform)
           childLayer->m_transform =
               adoptPtr(new TransformationMatrix(oldTransform));
@@ -3253,7 +3260,7 @@ void RenderLayer::paintChildLayerIntoColumns(
         paintChildLayerIntoColumns(
             childLayer, columnLayers[colIndex - 1], context,
             transform.inverse().mapRect(localDirtyRect), paintBehavior,
-            paintingRoot, overlapTestRequests, paintFlags, columnLayers,
+            paintingRoot, region, overlapTestRequests, paintFlags, columnLayers,
             colIndex - 1);
       }
     }
