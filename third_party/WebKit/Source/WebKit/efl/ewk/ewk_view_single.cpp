@@ -44,7 +44,7 @@ static void _ewk_view_single_smart_add(Evas_Object* o) {
 
   _parent_sc.sc.add(o);
 
-  sd = (Ewk_View_Smart_Data*)evas_object_smart_data_get(o);
+  sd = static_cast<Ewk_View_Smart_Data*>(evas_object_smart_data_get(o));
   if (!sd)
     return;
 
@@ -69,7 +69,8 @@ static Evas_Object* _ewk_view_single_smart_backing_store_add(
 static void _ewk_view_single_smart_resize(Evas_Object* o,
                                           Evas_Coord w,
                                           Evas_Coord h) {
-  Ewk_View_Smart_Data* sd = (Ewk_View_Smart_Data*)evas_object_smart_data_get(o);
+  Ewk_View_Smart_Data* sd =
+      static_cast<Ewk_View_Smart_Data*>(evas_object_smart_data_get(o));
   _parent_sc.sc.resize(o, w, h);
 
   if (!sd)
@@ -284,8 +285,8 @@ static inline void _ewk_view_single_scroll_process_single(
           sr->dx, sr->dy, sx, sy, sw, sh + sr->dy, sx, sy + sh + sr->dy, sw,
           -sr->dy);
 
-      _ewk_view_4b_move_region_up((uint32_t*)pixels, -sr->dy, sx, sy, sw, sh,
-                                  ow);
+      _ewk_view_4b_move_region_up(static_cast<uint32_t*>(pixels), -sr->dy, sx,
+                                  sy, sw, sh, ow);
       evas_object_image_data_update_add(sd->backing_store, sx, sy, sw,
                                         sh + sr->dy);
 
@@ -295,8 +296,8 @@ static inline void _ewk_view_single_scroll_process_single(
           "repaint=%d,%d+%dx%d",
           sr->dx, sr->dy, sx, sy + sr->dy, sw, sh - sr->dy, sx, sy, sw, sr->dy);
 
-      _ewk_view_4b_move_region_down((uint32_t*)pixels, sr->dy, sx, sy, sw, sh,
-                                    ow);
+      _ewk_view_4b_move_region_down(static_cast<uint32_t*>(pixels), sr->dy, sx,
+                                    sy, sw, sh, ow);
       evas_object_image_data_update_add(sd->backing_store, sx, sy + sr->dy, sw,
                                         sh - sr->dy);
 
@@ -309,8 +310,8 @@ static inline void _ewk_view_single_scroll_process_single(
           sr->dx, sr->dy, sx, sy, sw + sr->dx, sh, sx + sw + sr->dx, sy,
           -sr->dx, sh);
 
-      _ewk_view_4b_move_region_left((uint32_t*)pixels, -sr->dx, sx, sy, sw, sh,
-                                    ow);
+      _ewk_view_4b_move_region_left(static_cast<uint32_t*>(pixels), -sr->dx, sx,
+                                    sy, sw, sh, ow);
       evas_object_image_data_update_add(sd->backing_store, sx, sy, sw + sr->dx,
                                         sh);
 
@@ -320,8 +321,8 @@ static inline void _ewk_view_single_scroll_process_single(
           "repaint=%d,%d+%dx%d",
           sr->dx, sr->dy, sx + sr->dx, sy, sw - sr->dx, sh, sx, sy, sr->dx, sh);
 
-      _ewk_view_4b_move_region_right((uint32_t*)pixels, sr->dx, sx, sy, sw, sh,
-                                     ow);
+      _ewk_view_4b_move_region_right(static_cast<uint32_t*>(pixels), sr->dx, sx,
+                                     sy, sw, sh, ow);
       evas_object_image_data_update_add(sd->backing_store, sx + sr->dx, sy,
                                         sw - sr->dx, sh);
 
@@ -363,8 +364,8 @@ static inline void _ewk_view_single_scroll_process_single(
         "repaints: h=%d,%d+%dx%d v=%d,%d+%dx%d",
         sr->dx, sr->dy, mx, my, mw, mh, ax, ay, aw, ah, bx, by, bw, bh);
 
-    _ewk_view_4b_move_region((uint32_t*)pixels, sr->dx, sr->dy, sx, sy, sw, sh,
-                             ow);
+    _ewk_view_4b_move_region(static_cast<uint32_t*>(pixels), sr->dx, sr->dy, sx,
+                             sy, sw, sh, ow);
 
     evas_object_image_data_update_add(sd->backing_store, mx, my, mw, mh);
     ewk_view_repaint_add(sd->_priv, ax, ay, aw, ah);
@@ -430,8 +431,8 @@ static Eina_Bool _ewk_view_single_smart_repaints_process(
   evas_object_image_size_get(sd->backing_store, &ow, &oh);
   format = CAIRO_FORMAT_ARGB32;
 
-  surface = cairo_image_surface_create_for_data((unsigned char*)pixels, format,
-                                                ow, oh, ow * 4);
+  surface = cairo_image_surface_create_for_data(
+      static_cast<unsigned char*>(pixels), format, ow, oh, ow * 4);
   status = cairo_surface_status(surface);
   if (status != CAIRO_STATUS_SUCCESS) {
     ERR("could not create surface from data %dx%d: %s", ow, oh,
