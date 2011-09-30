@@ -39,8 +39,7 @@ using namespace WebCore;
 
 namespace WebKit {
 
-static WebMouseEvent::Button mouseButtonForEvent(
-    QGraphicsSceneMouseEvent* event) {
+static WebMouseEvent::Button mouseButtonForEvent(QMouseEvent* event) {
   if (event->button() == Qt::LeftButton || (event->buttons() & Qt::LeftButton))
     return WebMouseEvent::LeftButton;
   else if (event->button() == Qt::RightButton ||
@@ -54,12 +53,12 @@ static WebMouseEvent::Button mouseButtonForEvent(
 
 static WebEvent::Type webEventTypeForEvent(const QEvent* event) {
   switch (event->type()) {
-    case QEvent::GraphicsSceneMouseDoubleClick:
-    case QEvent::GraphicsSceneMousePress:
+    case QEvent::MouseButtonDblClick:
+    case QEvent::MouseButtonPress:
       return WebEvent::MouseDown;
-    case QEvent::GraphicsSceneMouseRelease:
+    case QEvent::MouseButtonRelease:
       return WebEvent::MouseUp;
-    case QEvent::GraphicsSceneMouseMove:
+    case QEvent::MouseMove:
       return WebEvent::MouseMove;
     case QEvent::Wheel:
       return WebEvent::Wheel;
@@ -95,26 +94,25 @@ static inline WebEvent::Modifiers modifiersForEvent(
   return (WebEvent::Modifiers)result;
 }
 
-WebMouseEvent WebEventFactory::createWebMouseEvent(
-    QGraphicsSceneMouseEvent* event,
-    int eventClickCount) {
-  FloatPoint delta(event->pos().x() - event->lastPos().x(),
-                   event->pos().y() - event->lastPos().y());
+WebMouseEvent WebEventFactory::createWebMouseEvent(QMouseEvent* event,
+                                                   int eventClickCount) {
+  static FloatPoint lastPos = FloatPoint(0, 0);
 
   WebEvent::Type type = webEventTypeForEvent(event);
   WebMouseEvent::Button button = mouseButtonForEvent(event);
-  float deltaX = delta.x();
-  float deltaY = delta.y();
+  float deltaX = event->pos().x() - lastPos.x();
+  float deltaY = event->pos().y() - lastPos.y();
   int clickCount = eventClickCount;
   WebEvent::Modifiers modifiers = modifiersForEvent(event->modifiers());
   double timestamp = WTF::currentTime();
+  lastPos.set(event->localPos().x(), event->localPos().y());
 
-  return WebMouseEvent(type, button, event->pos().toPoint(), event->screenPos(),
-                       deltaX, deltaY, 0.0f, clickCount, modifiers, timestamp);
+  return WebMouseEvent(type, button, event->localPos().toPoint(),
+                       event->screenPos().toPoint(), deltaX, deltaY, 0.0f,
+                       clickCount, modifiers, timestamp);
 }
 
-WebWheelEvent WebEventFactory::createWebWheelEvent(
-    QGraphicsSceneWheelEvent* e) {
+WebWheelEvent WebEventFactory::createWebWheelEvent(QWheelEvent* e) {
   float deltaX = 0;
   float deltaY = 0;
   float wheelTicksX = 0;
@@ -145,8 +143,8 @@ WebWheelEvent WebEventFactory::createWebWheelEvent(
   deltaY *=
       (fullTick) ? QApplication::wheelScrollLines() * cDefaultQtScrollStep : 1;
 
-  return WebWheelEvent(WebEvent::Wheel, e->pos().toPoint(), e->screenPos(),
-                       FloatSize(deltaX, deltaY),
+  return WebWheelEvent(WebEvent::Wheel, e->posF().toPoint(),
+                       e->globalPosF().toPoint(), FloatSize(deltaX, deltaY),
                        FloatSize(wheelTicksX, wheelTicksY), granularity,
                        modifiers, timestamp);
 }

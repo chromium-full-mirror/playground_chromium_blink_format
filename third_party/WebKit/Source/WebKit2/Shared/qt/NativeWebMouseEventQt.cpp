@@ -30,7 +30,7 @@
 
 namespace WebKit {
 
-NativeWebMouseEvent::NativeWebMouseEvent(QGraphicsSceneMouseEvent* event,
+NativeWebMouseEvent::NativeWebMouseEvent(QMouseEvent* event,
                                          int eventClickCount)
     : WebMouseEvent(
           WebEventFactory::createWebMouseEvent(event, eventClickCount)),
