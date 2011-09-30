@@ -26,11 +26,11 @@
 
 namespace JSC {
 
-EncodedJSValue StringRecursionChecker::throwStackOverflowError() {
-  return throwVMError(m_exec, createStackOverflowError(m_exec));
+JSValue StringRecursionChecker::throwStackOverflowError() {
+  return throwError(m_exec, createStackOverflowError(m_exec));
 }
 
-EncodedJSValue StringRecursionChecker::emptyString() {
-  return JSValue::encode(jsEmptyString(m_exec));
+JSValue StringRecursionChecker::emptyString() {
+  return jsEmptyString(m_exec);
 }
 }
