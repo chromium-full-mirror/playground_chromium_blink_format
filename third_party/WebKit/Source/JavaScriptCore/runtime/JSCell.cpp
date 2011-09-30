@@ -148,9 +148,12 @@ UString JSCell::toString(ExecState*) const {
   return UString();
 }
 
-JSObject* JSCell::toObject(ExecState*, JSGlobalObject*) const {
-  ASSERT_NOT_REACHED();
-  return 0;
+JSObject* JSCell::toObject(ExecState* exec,
+                           JSGlobalObject* globalObject) const {
+  if (isString())
+    return static_cast<const JSString*>(this)->toObject(exec, globalObject);
+  ASSERT(isObject());
+  return static_cast<JSObject*>(const_cast<JSCell*>(this));
 }
 
 void slowValidateCell(JSCell* cell) {

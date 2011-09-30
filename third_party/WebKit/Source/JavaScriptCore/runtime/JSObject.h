@@ -182,7 +182,6 @@ class JSObject : public JSCell {
   bool getPrimitiveNumber(ExecState*, double& number, JSValue&) const;
   virtual double toNumber(ExecState*) const;
   virtual UString toString(ExecState*) const;
-  virtual JSObject* toObject(ExecState*, JSGlobalObject*) const;
 
   virtual JSObject* toThisObject(ExecState*) const;
   virtual JSValue toStrictThisObject(ExecState*) const;
@@ -356,7 +355,6 @@ class JSObject : public JSCell {
   // be a JSObject.
   using JSCell::isAPIValueWrapper;
   using JSCell::isGetterSetter;
-  using JSCell::toObject;
   void getObject();
   void getString(ExecState* exec);
   void isObject();
