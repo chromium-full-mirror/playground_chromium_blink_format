@@ -70,6 +70,7 @@ class NetscapePluginModule : public RefCounted<NetscapePluginModule> {
   void applyX11QuirksBeforeLoad();
   static void setMIMEDescription(const String& mimeDescription,
                                  PluginModuleInfo&);
+  bool pluginInfo(PluginModuleInfo&);
 #endif
 
   bool tryGetSitesWithData(Vector<String>&);
