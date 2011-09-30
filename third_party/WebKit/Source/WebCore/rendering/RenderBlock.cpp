@@ -4287,9 +4287,9 @@ LayoutUnit RenderBlock::logicalRightOffsetForContent(
   if (!inRenderFlowThread())
     return logicalRightOffset;
   LayoutRect boxRect = borderBoxRectInRegionAtPosition(position);
-  return logicalLeftOffsetForContent(position) + availableLogicalWidth() -
+  return logicalRightOffset -
          (logicalWidth() -
-          (isHorizontalWritingMode() ? boxRect.width() : boxRect.height()));
+          (isHorizontalWritingMode() ? boxRect.maxX() : boxRect.maxY()));
 }
 
 LayoutUnit RenderBlock::logicalLeftOffsetForLine(
