@@ -840,7 +840,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                             uint64_t frameID,
                                             String originIdentifier);
   void runModal();
-  void didCompleteRubberBandForMainFrame(const WebCore::IntSize&);
   void notifyScrollerThumbIsVisibleInRect(const WebCore::IntRect&);
   void didChangeScrollbarsForMainFrame(bool hasHorizontalScrollbar,
                                        bool hasVerticalScrollbar);

@@ -423,10 +423,6 @@ typedef void (*WKPageDrawFooterCallback)(WKPageRef page,
 typedef void (*WKPagePrintFrameCallback)(WKPageRef page,
                                          WKFrameRef frame,
                                          const void* clientInfo);
-typedef void (*WKPageDidCompleteRubberBandForMainFrameCallback)(
-    WKPageRef page,
-    WKSize initialOverhang,
-    const void* clientInfo);
 typedef void (*WKPageSaveDataToFileInDownloadsFolderCallback)(
     WKPageRef page,
     WKStringRef suggestedFilename,
@@ -494,8 +490,7 @@ struct WKPageUIClient {
   WKPageDrawFooterCallback drawFooter;
   WKPagePrintFrameCallback printFrame;
   WKPageCallback runModal;
-  WKPageDidCompleteRubberBandForMainFrameCallback
-      didCompleteRubberBandForMainFrame;
+  void* unused1;  // Used to be didCompleteRubberBandForMainFrame
   WKPageSaveDataToFileInDownloadsFolderCallback saveDataToFileInDownloadsFolder;
   WKPageShouldInterruptJavaScriptCallback shouldInterruptJavaScript;
 
