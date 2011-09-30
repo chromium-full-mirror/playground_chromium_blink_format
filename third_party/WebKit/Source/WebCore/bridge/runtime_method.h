@@ -69,6 +69,8 @@ class RuntimeMethod : public InternalFunction {
   void finishCreation(JSGlobalData&, const Identifier&);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
+  virtual CallType getCallDataVirtual(CallData&);
+  static CallType getCallData(JSCell*, CallData&);
 
  private:
   static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
@@ -76,8 +78,6 @@ class RuntimeMethod : public InternalFunction {
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);
-  virtual CallType getCallDataVirtual(CallData&);
-  static CallType getCallData(JSCell*, CallData&);
 
   OwnPtr<Bindings::MethodList> _methodList;
 };
