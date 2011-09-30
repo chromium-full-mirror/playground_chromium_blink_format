@@ -867,8 +867,6 @@ class JITCodeGenerator {
 
   void emitBranch(Node&);
 
-  void nonSpeculativeLogicalNot(Node&);
-
   MacroAssembler::Address addressOfCallData(int idx) {
     return MacroAssembler::Address(
         GPRInfo::callFrameRegister,
