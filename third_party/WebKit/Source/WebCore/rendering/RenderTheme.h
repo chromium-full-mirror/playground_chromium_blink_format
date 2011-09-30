@@ -178,7 +178,12 @@ class RenderTheme : public RefCounted<RenderTheme> {
   static Color focusRingColor();
   virtual Color platformFocusRingColor() const { return Color(0, 0, 0); }
   static void setCustomFocusRingColor(const Color&);
-
+#if ENABLE(TOUCH_EVENTS)
+  static Color tapHighlightColor();
+  virtual Color platformTapHighlightColor() const {
+    return RenderTheme::defaultTapHighlightColor;
+  }
+#endif
   virtual void platformColorsDidChange();
 
   virtual double caretBlinkInterval() const { return 0.5; }
@@ -525,6 +530,10 @@ class RenderTheme : public RefCounted<RenderTheme> {
   mutable Color m_inactiveListBoxSelectionBackgroundColor;
   mutable Color m_activeListBoxSelectionForegroundColor;
   mutable Color m_inactiveListBoxSelectionForegroundColor;
+
+#if ENABLE(TOUCH_EVENTS)
+  static const RGBA32 defaultTapHighlightColor = 0x33000000;
+#endif
 
 #if USE(NEW_THEME)
   Theme* m_theme;  // The platform-specific theme.

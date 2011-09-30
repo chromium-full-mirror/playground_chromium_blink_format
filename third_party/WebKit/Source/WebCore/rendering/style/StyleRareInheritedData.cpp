@@ -56,7 +56,13 @@ StyleRareInheritedData::StyleRareInheritedData()
       m_imageRendering(RenderStyle::initialImageRendering()),
       hyphenationLimitBefore(-1),
       hyphenationLimitAfter(-1),
-      hyphenationLimitLines(-1) {}
+      hyphenationLimitLines(-1)
+#if ENABLE(TOUCH_EVENTS)
+      ,
+      tapHighlightColor(RenderStyle::initialTapHighlightColor())
+#endif
+{
+}
 
 StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
     : RefCounted<StyleRareInheritedData>(),
@@ -94,7 +100,13 @@ StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
       hyphenationLimitAfter(o.hyphenationLimitAfter),
       hyphenationLimitLines(o.hyphenationLimitLines),
       locale(o.locale),
-      textEmphasisCustomMark(o.textEmphasisCustomMark) {}
+      textEmphasisCustomMark(o.textEmphasisCustomMark)
+#if ENABLE(TOUCH_EVENTS)
+      ,
+      tapHighlightColor(o.tapHighlightColor)
+#endif
+{
+}
 
 StyleRareInheritedData::~StyleRareInheritedData() {}
 
@@ -110,8 +122,11 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
   return textStrokeColor == o.textStrokeColor &&
          textStrokeWidth == o.textStrokeWidth &&
          textFillColor == o.textFillColor &&
-         textEmphasisColor == o.textEmphasisColor && shadowDataEquivalent(o) &&
-         highlight == o.highlight &&
+         textEmphasisColor == o.textEmphasisColor
+#if ENABLE(TOUCH_EVENTS)
+         && tapHighlightColor == o.tapHighlightColor
+#endif
+         && shadowDataEquivalent(o) && highlight == o.highlight &&
          cursorDataEquivalent(cursorData.get(), o.cursorData.get()) &&
          indent == o.indent && m_effectiveZoom == o.m_effectiveZoom &&
          widows == o.widows && orphans == o.orphans &&

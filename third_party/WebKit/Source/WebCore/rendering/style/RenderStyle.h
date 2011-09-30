@@ -1277,6 +1277,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
   const LineClampValue& lineClamp() const {
     return rareNonInheritedData->lineClamp;
   }
+#if ENABLE(TOUCH_EVENTS)
+  Color tapHighlightColor() const {
+    return rareInheritedData->tapHighlightColor;
+  }
+#endif
   bool textSizeAdjust() const { return rareInheritedData->textSizeAdjust; }
   ETextSecurity textSecurity() const {
     return static_cast<ETextSecurity>(rareInheritedData->textSecurity);
@@ -2028,6 +2033,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setLineClamp(LineClampValue c) {
     SET_VAR(rareNonInheritedData, lineClamp, c);
   }
+#if ENABLE(TOUCH_EVENTS)
+  void setTapHighlightColor(const Color& c) {
+    SET_VAR(rareInheritedData, tapHighlightColor, c);
+  }
+#endif
   bool setTextSizeAdjust(bool);
   void setTextSecurity(ETextSecurity aTextSecurity) {
     SET_VAR(rareInheritedData, textSecurity, aTextSecurity);
@@ -2371,6 +2381,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static LineClampValue initialLineClamp() { return LineClampValue(); }
   static bool initialTextSizeAdjust() { return true; }
   static ETextSecurity initialTextSecurity() { return TSNONE; }
+#if ENABLE(TOUCH_EVENTS)
+  static Color initialTapHighlightColor();
+#endif
 #if ENABLE(DASHBOARD_SUPPORT)
   static const Vector<StyleDashboardRegion>& initialDashboardRegions();
   static const Vector<StyleDashboardRegion>& noneDashboardRegions();

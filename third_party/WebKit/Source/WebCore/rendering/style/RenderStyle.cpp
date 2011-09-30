@@ -35,6 +35,9 @@
 #include "ScaleTransformOperation.h"
 #include "ShadowData.h"
 #include "StyleImage.h"
+#if ENABLE(TOUCH_EVENTS)
+#include "RenderTheme.h"
+#endif
 #include <wtf/StdLibExtras.h>
 #include <algorithm>
 
@@ -1601,6 +1604,12 @@ TextEmphasisMark RenderStyle::textEmphasisMark() const {
 
   return TextEmphasisMarkSesame;
 }
+
+#if ENABLE(TOUCH_EVENTS)
+Color RenderStyle::initialTapHighlightColor() {
+  return RenderTheme::tapHighlightColor();
+}
+#endif
 
 void RenderStyle::getImageOutsets(const NinePieceImage& image,
                                   LayoutUnit& top,

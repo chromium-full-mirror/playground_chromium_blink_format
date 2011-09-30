@@ -104,6 +104,9 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
 
   AtomicString textEmphasisCustomMark;
   RefPtr<QuotesData> quotes;
+#if ENABLE(TOUCH_EVENTS)
+  Color tapHighlightColor;
+#endif
 
  private:
   StyleRareInheritedData();

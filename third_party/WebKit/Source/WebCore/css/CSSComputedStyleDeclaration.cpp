@@ -149,8 +149,11 @@ static const int computedProperties[] = {
     CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
     CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
     CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
-    CSSPropertyWebkitRtlOrdering, CSSPropertyWebkitTextCombine,
-    CSSPropertyWebkitTextDecorationsInEffect,
+    CSSPropertyWebkitRtlOrdering,
+#if ENABLE(TOUCH_EVENTS)
+    CSSPropertyWebkitTapHighlightColor,
+#endif
+    CSSPropertyWebkitTextCombine, CSSPropertyWebkitTextDecorationsInEffect,
     CSSPropertyWebkitTextEmphasisColor, CSSPropertyWebkitTextEmphasisPosition,
     CSSPropertyWebkitTextEmphasisStyle, CSSPropertyWebkitTextFillColor,
     CSSPropertyWebkitTextOrientation, CSSPropertyWebkitTextSecurity,
@@ -2019,6 +2022,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitRtlOrdering:
       return primitiveValueCache->createIdentifierValue(
           style->rtlOrdering() ? CSSValueVisual : CSSValueLogical);
+#if ENABLE(TOUCH_EVENTS)
+    case CSSPropertyWebkitTapHighlightColor:
+      return currentColorOrValidColor(style.get(), style->tapHighlightColor());
+#endif
     case CSSPropertyWebkitUserDrag:
       return primitiveValueCache->createValue(style->userDrag());
     case CSSPropertyWebkitUserSelect:
