@@ -152,7 +152,7 @@ class CSSStyleSelector {
                            PseudoId = NOPSEUDO);
   void initElement(Element*);
   RenderStyle* locateSharedStyle();
-  bool matchesSiblingRules();
+  bool matchesRuleSet(RuleSet*);
   Node* locateCousinList(Element* parent, unsigned& visitedNodeCount) const;
   Node* findSiblingForStyleSharing(Node*, unsigned& count) const;
   bool canShareStyleWithElement(Node*) const;
@@ -263,6 +263,7 @@ class CSSStyleSelector {
     HashSet<AtomicStringImpl*> idsInRules;
     HashSet<AtomicStringImpl*> attrsInRules;
     OwnPtr<RuleSet> siblingRules;
+    OwnPtr<RuleSet> uncommonAttributeRules;
     bool usesFirstLineRules;
     bool usesBeforeAfterRules;
     bool usesLinkRules;
