@@ -126,6 +126,9 @@ WK_EXPORT void WKBundleSetAuthorAndUserStylesEnabled(
     bool enabled);
 WK_EXPORT void WKBundleClearAllDatabases(WKBundleRef bundle);
 WK_EXPORT void WKBundleSetDatabaseQuota(WKBundleRef bundle, uint64_t);
+WK_EXPORT void WKBundleClearApplicationCache(WKBundleRef bundle);
+WK_EXPORT void WKBundleSetAppCacheMaximumSize(WKBundleRef bundle,
+                                              uint64_t size);
 WK_EXPORT int WKBundleNumberOfPages(WKBundleRef bundle,
                                     WKBundleFrameRef frameRef,
                                     double pageWidthInPixels,
