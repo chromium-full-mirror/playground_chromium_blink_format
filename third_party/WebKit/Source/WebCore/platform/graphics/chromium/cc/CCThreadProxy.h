@@ -37,9 +37,12 @@
 namespace WebCore {
 
 class CCLayerTreeHost;
+class CCThread;
 
 class CCThreadProxy : public CCProxy {
  public:
+  static void setThread(CCThread*);
+
   static PassOwnPtr<CCProxy> create(CCLayerTreeHost*);
 
   virtual ~CCThreadProxy();
@@ -100,6 +103,8 @@ class CCThreadProxy : public CCProxy {
   bool m_beginFrameAndCommitPendingOnCCThread;
   bool m_drawTaskPostedOnCCThread;
   bool m_redrawRequestedOnCCThread;
+
+  static CCThread* s_ccThread;
 };
 }
 
