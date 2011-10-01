@@ -462,6 +462,8 @@ class JS_EXPORTCLASS JSString : public JSCell {
                              &s_info);
   }
 
+  static size_t offsetOfLength() { return OBJECT_OFFSETOF(JSString, m_length); }
+
   static const ClassInfo s_info;
 
  private:

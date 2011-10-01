@@ -520,6 +520,17 @@ class SpeculativeJIT : public JITCodeGenerator {
     }
   }
 
+  bool isKnownString(NodeIndex op1) {
+    Node& node = m_jit.graph()[op1];
+    switch (node.op) {
+      case GetLocal:
+        return isStringPrediction(node.variableAccessData()->prediction());
+
+      default:
+        return false;
+    }
+  }
+
   bool compare(Node&,
                MacroAssembler::RelationalCondition,
                MacroAssembler::DoubleCondition,

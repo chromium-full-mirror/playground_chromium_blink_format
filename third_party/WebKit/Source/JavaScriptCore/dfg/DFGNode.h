@@ -319,7 +319,10 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
                                               NodeMustGenerate |                                                                    \
                                                   NodeClobbersWorld)                                                                \
                           macro(GetArrayLength, NodeResultInt32) macro(                                                             \
-                              GetMethod, NodeResultJS | NodeMustGenerate)                                                           \
+                              GetStringLength,                                                                                      \
+                              NodeResultInt32) macro(GetMethod,                                                                     \
+                                                     NodeResultJS |                                                                 \
+                                                         NodeMustGenerate)                                                          \
                               macro(CheckMethod,                                                                                    \
                                     NodeResultJS | NodeMustGenerate)                                                                \
                                   macro(GetScopeChain, NodeResultJS)                                                                \
