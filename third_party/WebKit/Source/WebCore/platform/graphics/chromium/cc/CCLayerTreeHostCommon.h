@@ -28,6 +28,7 @@
 #ifndef CCLayerTreeHostCommon_h
 #define CCLayerTreeHostCommon_h
 
+#include "IntSize.h"
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
 
@@ -36,7 +37,6 @@ namespace WebCore {
 class CCLayerImpl;
 class CCLayerSorter;
 class IntRect;
-class IntSize;
 class LayerChromium;
 class TransformationMatrix;
 
@@ -69,7 +69,14 @@ class CCLayerTreeHostCommon {
       Vector<RefPtr<CCLayerImpl>>& layerList,
       CCLayerSorter*,
       int maxTextureSize);
+
+  struct ScrollUpdateInfo {
+    int layerId;
+    IntSize scrollDelta;
+  };
 };
+
+typedef Vector<CCLayerTreeHostCommon::ScrollUpdateInfo> CCScrollUpdateSet;
 
 }  // namespace WebCore
 

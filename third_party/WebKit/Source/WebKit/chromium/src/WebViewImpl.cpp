@@ -2652,6 +2652,13 @@ void WebViewImpl::animateAndLayout(double frameBeginTime) {
   layout();
 }
 
+void WebViewImpl::applyScrollDelta(const IntSize& scrollDelta) {
+  if (!mainFrameImpl() || !mainFrameImpl()->frameView())
+    return;
+
+  mainFrameImpl()->frameView()->scrollBy(scrollDelta);
+}
+
 void WebViewImpl::didRecreateGraphicsContext(bool success) {
   // Switch back to software rendering mode, if necessary
   if (!success) {

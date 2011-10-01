@@ -79,7 +79,6 @@ class TiledLayerChromium : public LayerChromium {
 
   void createTilerIfNeeded();
   void setTilingOption(TilingOption);
-  TransformationMatrix tilingTransform() const;
 
   UpdatableTile* tileAt(int, int) const;
   UpdatableTile* createTile(int, int);

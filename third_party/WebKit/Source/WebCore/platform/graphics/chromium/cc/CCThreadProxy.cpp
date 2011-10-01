@@ -295,16 +295,24 @@ CCThreadProxy::createBeginFrameAndCommitTaskOnCCThread() {
   // numbers below the last executed one.
   int thisTaskSequenceNumber = m_numBeginFrameAndCommitsIssuedOnCCThread;
   m_numBeginFrameAndCommitsIssuedOnCCThread++;
+  OwnPtr<CCScrollUpdateSet> scrollInfo =
+      m_layerTreeHostImpl->processScrollDeltas();
   return createMainThreadTask(this, &CCThreadProxy::beginFrameAndCommit,
-                              thisTaskSequenceNumber, frameBeginTime);
+                              thisTaskSequenceNumber, frameBeginTime,
+                              scrollInfo.release());
 }
 
-void CCThreadProxy::beginFrameAndCommit(int sequenceNumber,
-                                        double frameBeginTime) {
+void CCThreadProxy::beginFrameAndCommit(
+    int sequenceNumber,
+    double frameBeginTime,
+    PassOwnPtr<CCScrollUpdateSet> scrollInfo) {
   TRACE_EVENT("CCThreadProxy::beginFrameAndCommit", this, 0);
   ASSERT(isMainThread());
   if (!m_layerTreeHost)
     return;
+
+  // Scroll deltas need to be applied even if the commit will be dropped.
+  m_layerTreeHost->applyScrollDeltas(*scrollInfo.get());
 
   // Drop beginFrameAndCommit calls that occur out of sequence. See
   // createBeginFrameAndCommitTaskOnCCThread for
