@@ -6285,7 +6285,8 @@ static PassRefPtr<CSSPrimitiveValue> parseGradientColorOrKeyword(
     CSSParserValue* value) {
   int id = value->id;
   if (id == CSSValueWebkitText ||
-      (id >= CSSValueAqua && id <= CSSValueWindowtext) || id == CSSValueMenu)
+      (id >= CSSValueAqua && id <= CSSValueWindowtext) || id == CSSValueMenu ||
+      id == CSSValueCurrentcolor)
     return p->primitiveValueCache()->createIdentifierValue(id);
 
   return p->parseColor(value);
