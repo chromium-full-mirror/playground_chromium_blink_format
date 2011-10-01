@@ -311,22 +311,29 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
               GetById, NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                         \
               macro(PutById, NodeMustGenerate | NodeClobbersWorld) macro(                                                           \
                   PutByIdDirect, NodeMustGenerate | NodeClobbersWorld)                                                              \
-                  macro(CheckStructure,                                                                                             \
-                        NodeResultStorage |                                                                                         \
-                            NodeMustGenerate) macro(GetByOffset, NodeResultJS)                                                      \
-                      macro(GetArrayLength, NodeResultInt32) macro(                                                                 \
-                          GetMethod, NodeResultJS | NodeMustGenerate)                                                               \
-                          macro(CheckMethod, NodeResultJS | NodeMustGenerate)                                                       \
-                              macro(GetScopeChain, NodeResultJS) macro(                                                             \
-                                  GetScopedVar,                                                                                     \
-                                  NodeResultJS | NodeMustGenerate)                                                                  \
-                                  macro(PutScopedVar,                                                                               \
-                                        NodeMustGenerate | NodeClobbersWorld)                                                       \
-                                      macro(GetGlobalVar,                                                                           \
+                  macro(CheckStructure, NodeMustGenerate) macro(                                                                    \
+                      PutStructure, NodeMustGenerate | NodeClobbersWorld)                                                           \
+                      macro(GetPropertyStorage, NodeResultStorage) macro(                                                           \
+                          GetByOffset,                                                                                              \
+                          NodeResultJS) macro(PutByOffset,                                                                          \
+                                              NodeMustGenerate |                                                                    \
+                                                  NodeClobbersWorld)                                                                \
+                          macro(GetArrayLength, NodeResultInt32) macro(                                                             \
+                              GetMethod, NodeResultJS | NodeMustGenerate)                                                           \
+                              macro(CheckMethod,                                                                                    \
+                                    NodeResultJS | NodeMustGenerate)                                                                \
+                                  macro(GetScopeChain, NodeResultJS)                                                                \
+                                      macro(GetScopedVar,                                                                           \
                                             NodeResultJS | NodeMustGenerate)                                                        \
-                                          macro(PutGlobalVar,                                                                       \
+                                          macro(PutScopedVar,                                                                       \
                                                 NodeMustGenerate |                                                                  \
                                                     NodeClobbersWorld)                                                              \
+                                              macro(GetGlobalVar,                                                                   \
+                                                    NodeResultJS |                                                                  \
+                                                        NodeMustGenerate)                                                           \
+                                                  macro(PutGlobalVar,                                                               \
+                                                        NodeMustGenerate |                                                          \
+                                                            NodeClobbersWorld)                                                      \
                                                                                                                                     \
       /* Nodes for comparison operations. */                                                                                        \
       macro(CompareLess,                                                                                                            \
@@ -742,11 +749,11 @@ struct Node {
     return m_opInfo2;
   }
 
-  bool hasStructure() { return op == CheckStructure; }
+  bool hasStructure() { return op == CheckStructure || op == PutStructure; }
 
   Structure* structure() { return reinterpret_cast<Structure*>(m_opInfo); }
 
-  bool hasStorageAccessData() { return op == GetByOffset; }
+  bool hasStorageAccessData() { return op == GetByOffset || op == PutByOffset; }
 
   unsigned storageAccessDataIndex() { return m_opInfo; }
 

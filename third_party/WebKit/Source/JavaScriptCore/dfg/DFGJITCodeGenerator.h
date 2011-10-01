@@ -211,6 +211,11 @@ class JITCodeGenerator {
                     WriteBarrierUseKind,
                     GPRReg scratchGPR1 = InvalidGPRReg,
                     GPRReg scratchGPR2 = InvalidGPRReg);
+  void writeBarrier(GPRReg ownerGPR,
+                    JSCell* value,
+                    WriteBarrierUseKind,
+                    GPRReg scratchGPR1 = InvalidGPRReg,
+                    GPRReg scratchGPR2 = InvalidGPRReg);
   void writeBarrier(JSCell* owner,
                     GPRReg valueGPR,
                     NodeIndex valueIndex,
