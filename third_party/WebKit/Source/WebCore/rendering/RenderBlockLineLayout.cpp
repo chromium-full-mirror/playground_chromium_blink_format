@@ -1052,7 +1052,8 @@ static void setStaticPositions(RenderBlock* block, RenderBox* child) {
     child->layer()->setStaticInlinePosition(
         block->startAlignedOffsetForLine(child, blockHeight, false));
   else
-    child->layer()->setStaticInlinePosition(block->borderAndPaddingStart());
+    child->layer()->setStaticInlinePosition(
+        block->startOffsetForContent(blockHeight));
   child->layer()->setStaticBlockPosition(blockHeight);
 }
 
@@ -2623,7 +2624,8 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
       RenderBox* box = toRenderBox(current.m_obj);
       bool isInlineType = box->style()->isOriginalDisplayInlineType();
       if (!isInlineType)
-        box->layer()->setStaticInlinePosition(m_block->borderAndPaddingStart());
+        box->layer()->setStaticInlinePosition(
+            m_block->startOffsetForContent(m_block->logicalHeight()));
       else {
         // If our original display was an INLINE type, then we can go ahead
         // and determine our static y position now.
@@ -3347,7 +3349,7 @@ LayoutUnit RenderBlock::startAlignedOffsetForLine(RenderBox* child,
                                  availableLogicalWidth, 0);
 
   if (!style()->isLeftToRightDirection())
-    return width() - (logicalLeft + totalLogicalWidth);
+    return logicalWidth() - (logicalLeft + totalLogicalWidth);
   return logicalLeft;
 }
 }

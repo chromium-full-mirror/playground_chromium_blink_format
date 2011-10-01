@@ -159,7 +159,8 @@ class RenderBlock : public RenderBox {
   LayoutUnit startOffsetForLine(LayoutUnit position, bool firstLine) const {
     return style()->isLeftToRightDirection()
                ? logicalLeftOffsetForLine(position, firstLine)
-               : width() - logicalRightOffsetForLine(position, firstLine);
+               : logicalWidth() -
+                     logicalRightOffsetForLine(position, firstLine);
   }
   LayoutUnit startAlignedOffsetForLine(RenderBox* child,
                                        LayoutUnit position,
@@ -379,6 +380,11 @@ class RenderBlock : public RenderBox {
   LayoutUnit availableLogicalWidthForContent(LayoutUnit position) const {
     return max(0, logicalRightOffsetForContent(position) -
                       logicalLeftOffsetForContent(position));
+  }
+  LayoutUnit startOffsetForContent(LayoutUnit position) const {
+    return style()->isLeftToRightDirection()
+               ? logicalLeftOffsetForContent(position)
+               : logicalWidth() - logicalRightOffsetForContent(position);
   }
 
 #ifndef NDEBUG
