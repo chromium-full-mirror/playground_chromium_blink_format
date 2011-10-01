@@ -638,6 +638,24 @@ TestController::didReceiveSynchronousMessageFromInjectedBundle(
       return 0;
     }
 
+    if (WKStringIsEqualToUTF8CString(subMessageName, "MouseScrollBy")) {
+      WKRetainPtr<WKStringRef> xKey =
+          adoptWK(WKStringCreateWithUTF8CString("X"));
+      double x = WKDoubleGetValue(static_cast<WKDoubleRef>(
+          WKDictionaryGetItemForKey(messageBodyDictionary, xKey.get())));
+
+      WKRetainPtr<WKStringRef> yKey =
+          adoptWK(WKStringCreateWithUTF8CString("Y"));
+      double y = WKDoubleGetValue(static_cast<WKDoubleRef>(
+          WKDictionaryGetItemForKey(messageBodyDictionary, yKey.get())));
+
+      // Forward to WebProcess
+      WKPageSetShouldSendEventsSynchronously(mainWebView()->page(), true);
+      m_eventSenderProxy->mouseScrollBy(x, y);
+      WKPageSetShouldSendEventsSynchronously(mainWebView()->page(), false);
+      return 0;
+    }
+
     if (WKStringIsEqualToUTF8CString(subMessageName, "LeapForward")) {
       WKRetainPtr<WKStringRef> timeKey =
           adoptWK(WKStringCreateWithUTF8CString("TimeInMilliseconds"));

@@ -1137,6 +1137,22 @@ void WebPage::wheelEvent(const WebWheelEvent& wheelEvent) {
       static_cast<uint32_t>(wheelEvent.type()), handled));
 }
 
+void WebPage::wheelEventSyncForTesting(const WebWheelEvent& wheelEvent,
+                                       bool& handled) {
+  CurrentEvent currentEvent(wheelEvent);
+
+#if PLATFORM(MAC)
+  if (wheelEvent.momentumPhase() == WebWheelEvent::PhaseBegan ||
+      wheelEvent.phase() == WebWheelEvent::PhaseBegan)
+    m_drawingArea->disableDisplayThrottling();
+  else if (wheelEvent.momentumPhase() == WebWheelEvent::PhaseEnded ||
+           wheelEvent.phase() == WebWheelEvent::PhaseEnded)
+    m_drawingArea->enableDisplayThrottling();
+#endif
+
+  handled = handleWheelEvent(wheelEvent, m_page.get());
+}
+
 static bool handleKeyEvent(const WebKeyboardEvent& keyboardEvent, Page* page) {
   if (!page->mainFrame()->view())
     return false;
