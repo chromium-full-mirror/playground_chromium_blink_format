@@ -48,7 +48,6 @@ class JSStaticScopeObject : public JSVariableObject {
   static void visitChildren(JSCell*, SlotVisitor&);
   bool isDynamicScope(bool& requiresDynamicChecks) const;
   virtual JSObject* toThisObject(ExecState*) const;
-  virtual JSValue toStrictThisObject(ExecState*) const;
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual void put(ExecState*, const Identifier&, JSValue, PutPropertySlot&);
   void putWithAttributes(ExecState*,
