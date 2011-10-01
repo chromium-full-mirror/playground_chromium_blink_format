@@ -2228,7 +2228,7 @@ bool CodeBlock::shouldOptimizeNow() {
   dumpValueProfiles();
 #endif
 
-  if (m_optimizationDelayCounter >= 5)
+  if (m_optimizationDelayCounter >= Heuristics::maximumOptimizationDelay)
     return true;
 
   unsigned numberOfNonArgumentValueProfiles = 0;
@@ -2265,11 +2265,11 @@ bool CodeBlock::shouldOptimizeNow() {
   if ((!numberOfNonArgumentValueProfiles ||
        (double)numberOfLiveNonArgumentValueProfiles /
                numberOfNonArgumentValueProfiles >=
-           0.75) &&
+           Heuristics::desiredProfileLivenessRate) &&
       (!numberOfValueProfiles() ||
        (double)numberOfSamplesInProfiles / ValueProfile::numberOfBuckets /
                numberOfValueProfiles() >=
-           0.25))
+           Heuristics::desiredProfileFullnessRate))
     return true;
 
   m_optimizationDelayCounter++;
