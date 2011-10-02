@@ -133,12 +133,9 @@ class RenderTable : public RenderBlock {
   virtual void addChild(RenderObject* child, RenderObject* beforeChild = 0);
 
   struct ColumnStruct {
-    enum { WidthUndefined = 0xffff };
-
-    ColumnStruct() : span(1), width(WidthUndefined) {}
+    ColumnStruct() : span(1) {}
 
     unsigned span;
-    unsigned width;  // the calculated position of the column
   };
 
   Vector<ColumnStruct>& columns() { return m_columns; }
