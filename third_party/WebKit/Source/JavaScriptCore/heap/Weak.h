@@ -49,7 +49,7 @@ class Weak : public Handle<T> {
        ExternalType value = ExternalType(),
        WeakHandleOwner* weakOwner = 0,
        void* context = 0)
-      : Handle<T>(globalData.allocateGlobalHandle()) {
+      : Handle<T>(globalData.heap.handleHeap()->allocate()) {
     HandleHeap::heapFor(slot())->makeWeak(slot(), weakOwner, context);
     set(value);
   }
@@ -97,7 +97,7 @@ class Weak : public Handle<T> {
            WeakHandleOwner* weakOwner = 0,
            void* context = 0) {
     if (!slot()) {
-      setSlot(globalData.allocateGlobalHandle());
+      setSlot(globalData.heap.handleHeap()->allocate());
       HandleHeap::heapFor(slot())->makeWeak(slot(), weakOwner, context);
     }
     ASSERT(HandleHeap::heapFor(slot())->hasWeakOwner(slot(), weakOwner));

@@ -293,8 +293,6 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   void addRegExpToTrace(PassRefPtr<RegExp> regExp);
 #endif
   void dumpRegExpTrace();
-  HandleSlot allocateGlobalHandle() { return heap.allocateGlobalHandle(); }
-  HandleSlot allocateLocalHandle() { return heap.allocateLocalHandle(); }
   void clearBuiltinStructures();
 
   bool isCollectorBusy() { return heap.isBusy(); }
@@ -317,10 +315,6 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   bool m_isInitializingObject;
 #endif
 };
-
-inline HandleSlot allocateGlobalHandle(JSGlobalData& globalData) {
-  return globalData.allocateGlobalHandle();
-}
 
 #if ENABLE(GC_VALIDATION)
 inline bool JSGlobalData::isInitializingObject() const {

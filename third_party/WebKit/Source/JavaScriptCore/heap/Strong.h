@@ -33,7 +33,6 @@
 namespace JSC {
 
 class JSGlobalData;
-HandleSlot allocateGlobalHandle(JSGlobalData&);
 
 // A strongly referenced handle that prevents the object it points to from being
 // garbage collected.
@@ -47,15 +46,9 @@ class Strong : public Handle<T> {
 
   Strong() : Handle<T>() {}
 
-  Strong(JSGlobalData& globalData, ExternalType value = ExternalType())
-      : Handle<T>(allocateGlobalHandle(globalData)) {
-    set(value);
-  }
+  Strong(JSGlobalData&, ExternalType = ExternalType());
 
-  Strong(JSGlobalData& globalData, Handle<T> handle)
-      : Handle<T>(allocateGlobalHandle(globalData)) {
-    set(handle.get());
-  }
+  Strong(JSGlobalData&, Handle<T>);
 
   Strong(const Strong& other) : Handle<T>() {
     if (!other.slot())
@@ -82,11 +75,7 @@ class Strong : public Handle<T> {
 
   void swap(Strong& other) { Handle<T>::swap(other); }
 
-  void set(JSGlobalData& globalData, ExternalType value) {
-    if (!slot())
-      setSlot(allocateGlobalHandle(globalData));
-    set(value);
-  }
+  void set(JSGlobalData&, ExternalType);
 
   template <typename U>
   Strong& operator=(const Strong<U>& other) {
