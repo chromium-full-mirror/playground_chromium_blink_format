@@ -113,10 +113,10 @@ void CCTiledLayerImpl::draw(LayerRendererChromium* layerRenderer) {
       !layerRenderer)
     return;
 
+  TransformationMatrix layerTransform = tilingTransform();
   TransformationMatrix deviceMatrix =
       TransformationMatrix(layerRenderer->windowMatrix() *
-                           layerRenderer->projectionMatrix() *
-                           m_tilingTransform)
+                           layerRenderer->projectionMatrix() * layerTransform)
           .to2dTransform();
 
   // Don't draw any tiles when device matrix is not invertible.
@@ -152,13 +152,13 @@ void CCTiledLayerImpl::draw(LayerRendererChromium* layerRenderer) {
     case LayerTextureUpdater::SampledTexelFormatRGBA:
       if (useAA) {
         const ProgramAA* program = layerRenderer->tilerProgramAA();
-        drawTiles(layerRenderer, layerRect, m_tilingTransform, deviceMatrix,
+        drawTiles(layerRenderer, layerRect, layerTransform, deviceMatrix,
                   deviceRect, layerQuad, drawOpacity(), program,
                   program->fragmentShader().fragmentTexTransformLocation(),
                   program->fragmentShader().edgeLocation());
       } else {
         const Program* program = layerRenderer->tilerProgram();
-        drawTiles(layerRenderer, layerRect, m_tilingTransform, deviceMatrix,
+        drawTiles(layerRenderer, layerRect, layerTransform, deviceMatrix,
                   deviceRect, layerQuad, drawOpacity(), program, -1, -1);
       }
       break;
@@ -166,13 +166,13 @@ void CCTiledLayerImpl::draw(LayerRendererChromium* layerRenderer) {
       if (useAA) {
         const ProgramSwizzleAA* program =
             layerRenderer->tilerProgramSwizzleAA();
-        drawTiles(layerRenderer, layerRect, m_tilingTransform, deviceMatrix,
+        drawTiles(layerRenderer, layerRect, layerTransform, deviceMatrix,
                   deviceRect, layerQuad, drawOpacity(), program,
                   program->fragmentShader().fragmentTexTransformLocation(),
                   program->fragmentShader().edgeLocation());
       } else {
         const ProgramSwizzle* program = layerRenderer->tilerProgramSwizzle();
-        drawTiles(layerRenderer, layerRect, m_tilingTransform, deviceMatrix,
+        drawTiles(layerRenderer, layerRect, layerTransform, deviceMatrix,
                   deviceRect, layerQuad, drawOpacity(), program, -1, -1);
       }
       break;
