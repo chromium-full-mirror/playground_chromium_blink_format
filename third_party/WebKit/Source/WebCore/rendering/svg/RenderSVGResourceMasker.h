@@ -66,6 +66,7 @@ class RenderSVGResourceMasker : public RenderSVGResourceContainer {
 
  private:
   void drawContentIntoMaskImage(MaskerData*,
+                                ColorSpace,
                                 const SVGMaskElement*,
                                 RenderObject*);
   void calculateMaskContentRepaintRect();

@@ -113,9 +113,15 @@ bool RenderSVGResourceMasker::applyResource(RenderObject* object,
     if (!maskElement)
       return false;
 
+    ASSERT(style());
+    const SVGRenderStyle* svgStyle = style()->svgStyle();
+    ASSERT(svgStyle);
+    ColorSpace colorSpace = svgStyle->colorInterpolation() == CI_LINEARRGB
+                                ? ColorSpaceLinearRGB
+                                : ColorSpaceDeviceRGB;
     if (!SVGImageBufferTools::createImageBuffer(
             absoluteTargetRect, clampedAbsoluteTargetRect,
-            maskerData->maskImage, ColorSpaceLinearRGB))
+            maskerData->maskImage, colorSpace))
       return false;
 
     GraphicsContext* maskImageContext = maskerData->maskImage->context();
@@ -128,7 +134,7 @@ bool RenderSVGResourceMasker::applyResource(RenderObject* object,
                                 -clampedAbsoluteTargetRect.y());
     maskImageContext->concatCTM(absoluteTransform);
 
-    drawContentIntoMaskImage(maskerData, maskElement, object);
+    drawContentIntoMaskImage(maskerData, colorSpace, maskElement, object);
   }
 
   if (!maskerData->maskImage)
@@ -142,6 +148,7 @@ bool RenderSVGResourceMasker::applyResource(RenderObject* object,
 
 void RenderSVGResourceMasker::drawContentIntoMaskImage(
     MaskerData* maskerData,
+    ColorSpace colorSpace,
     const SVGMaskElement* maskElement,
     RenderObject* object) {
   GraphicsContext* maskImageContext = maskerData->maskImage->context();
@@ -177,8 +184,9 @@ void RenderSVGResourceMasker::drawContentIntoMaskImage(
   maskImageContext->restore();
 
 #if !USE(CG)
-  maskerData->maskImage->transformColorSpace(ColorSpaceDeviceRGB,
-                                             ColorSpaceLinearRGB);
+  maskerData->maskImage->transformColorSpace(ColorSpaceDeviceRGB, colorSpace);
+#else
+  UNUSED_PARAM(colorSpace);
 #endif
 
   // Create the luminance mask.
