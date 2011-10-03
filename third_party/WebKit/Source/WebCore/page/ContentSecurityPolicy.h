@@ -32,13 +32,14 @@
 namespace WebCore {
 
 class CSPDirective;
-class Document;
+class ScriptExecutionContext;
 class KURL;
 
 class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
  public:
-  static PassRefPtr<ContentSecurityPolicy> create(Document* document) {
-    return adoptRef(new ContentSecurityPolicy(document));
+  static PassRefPtr<ContentSecurityPolicy> create(
+      ScriptExecutionContext* scriptExecutionContext) {
+    return adoptRef(new ContentSecurityPolicy(scriptExecutionContext));
   }
   ~ContentSecurityPolicy();
 
@@ -61,7 +62,7 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
   bool allowMediaFromSource(const KURL&) const;
 
  private:
-  explicit ContentSecurityPolicy(Document*);
+  explicit ContentSecurityPolicy(ScriptExecutionContext*);
 
   void parse(const String&);
   bool parseDirective(const UChar* begin,
@@ -90,7 +91,7 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
   bool denyIfEnforcingPolicy() const { return m_reportOnly; }
 
   bool m_havePolicy;
-  Document* m_document;
+  ScriptExecutionContext* m_scriptExecutionContext;
 
   bool m_reportOnly;
   OwnPtr<CSPDirective> m_defaultSrc;

@@ -67,7 +67,6 @@ class CachedScript;
 class CanvasRenderingContext;
 class CharacterData;
 class Comment;
-class ContentSecurityPolicy;
 class DOMImplementation;
 class DOMSelection;
 class DOMWindow;
@@ -1251,10 +1250,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   void initDNSPrefetch();
 
-  ContentSecurityPolicy* contentSecurityPolicy() {
-    return m_contentSecurityPolicy.get();
-  }
-
   unsigned wheelEventHandlerCount() const { return m_wheelEventHandlerCount; }
   void didAddWheelEventHandler();
   void didRemoveWheelEventHandler();
@@ -1597,8 +1592,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   OwnPtr<ScriptedAnimationController> m_scriptedAnimationController;
 #endif
-
-  RefPtr<ContentSecurityPolicy> m_contentSecurityPolicy;
 };
 
 // Put these methods here, because they require the Document definition, but we
