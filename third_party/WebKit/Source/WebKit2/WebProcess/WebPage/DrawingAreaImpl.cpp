@@ -154,6 +154,7 @@ void DrawingAreaImpl::scroll(const IntRect& scrollRect,
       subtract(scrollRect, translate(scrollRect, scrollOffset));
 
   m_dirtyRegion.unite(scrollRepaintRegion);
+  scheduleDisplay();
 
   m_scrollRect = scrollRect;
   m_scrollOffset += scrollOffset;
