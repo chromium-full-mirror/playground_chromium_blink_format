@@ -474,7 +474,7 @@ static bool tryBuildGetByIDList(ExecState* exec,
         MacroAssemblerCodeRef::createSelfManagedCodeRef(
             stubInfo.callReturnLocation.labelAtOffset(
                 stubInfo.deltaCallToSlowCase)),
-        stubInfo.u.getByIdSelf.baseObjectStructure.get());
+        stubInfo.u.getByIdSelf.baseObjectStructure.get(), true);
     stubInfo.initGetByIdSelfList(polymorphicStructureList, 1);
   } else {
     polymorphicStructureList = stubInfo.u.getByIdSelfList.structureList;
@@ -531,8 +531,9 @@ static bool tryBuildGetByIDList(ExecState* exec,
 
     MacroAssemblerCodeRef stubRoutine = patchBuffer.finalizeCode();
 
-    polymorphicStructureList->list[listIndex].set(
-        *globalData, codeBlock->ownerExecutable(), stubRoutine, structure);
+    polymorphicStructureList->list[listIndex].set(*globalData,
+                                                  codeBlock->ownerExecutable(),
+                                                  stubRoutine, structure, true);
 
     CodeLocationJump jumpLocation = stubInfo.callReturnLocation.jumpAtOffset(
         stubInfo.deltaCallToStructCheck);
@@ -591,7 +592,7 @@ static bool tryBuildGetByIDProtoList(ExecState* exec,
     polymorphicStructureList = new PolymorphicAccessStructureList(
         *globalData, codeBlock->ownerExecutable(), stubInfo.stubRoutine,
         stubInfo.u.getByIdChain.baseObjectStructure.get(),
-        stubInfo.u.getByIdChain.chain.get());
+        stubInfo.u.getByIdChain.chain.get(), true);
     stubInfo.stubRoutine = MacroAssemblerCodeRef();
     stubInfo.initGetByIdProtoList(polymorphicStructureList, 1);
   } else {
@@ -614,8 +615,9 @@ static bool tryBuildGetByIDProtoList(ExecState* exec,
         stubInfo.callReturnLocation.labelAtOffset(stubInfo.deltaCallToDone),
         lastProtoBegin, stubRoutine);
 
-    polymorphicStructureList->list[listIndex].set(
-        *globalData, codeBlock->ownerExecutable(), stubRoutine, structure);
+    polymorphicStructureList->list[listIndex].set(*globalData,
+                                                  codeBlock->ownerExecutable(),
+                                                  stubRoutine, structure, true);
 
     CodeLocationJump jumpLocation = stubInfo.callReturnLocation.jumpAtOffset(
         stubInfo.deltaCallToStructCheck);

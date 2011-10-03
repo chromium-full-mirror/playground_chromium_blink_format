@@ -866,6 +866,7 @@ void JIT::privateCompileGetByIdSelfList(
     size_t cachedOffset) {
   Jump failureCase = checkStructure(regT0, structure);
   bool needsStubLink = false;
+  bool isDirect = false;
   if (slot.cachedPropertyType() == PropertySlot::Getter) {
     needsStubLink = true;
     compileGetDirectOffset(regT0, regT1, cachedOffset);
@@ -885,8 +886,10 @@ void JIT::privateCompileGetByIdSelfList(
     stubCall.addArgument(
         TrustedImmPtr(stubInfo->callReturnLocation.executableAddress()));
     stubCall.call();
-  } else
+  } else {
+    isDirect = true;
     compileGetDirectOffset(regT0, regT0, cachedOffset);
+  }
   Jump success = jump();
 
   LinkBuffer patchBuffer(*m_globalData, this);
@@ -916,8 +919,9 @@ void JIT::privateCompileGetByIdSelfList(
 
   MacroAssemblerCodeRef stubCode = patchBuffer.finalizeCode();
 
-  polymorphicStructures->list[currentIndex].set(
-      *m_globalData, m_codeBlock->ownerExecutable(), stubCode, structure);
+  polymorphicStructures->list[currentIndex].set(*m_globalData,
+                                                m_codeBlock->ownerExecutable(),
+                                                stubCode, structure, isDirect);
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
@@ -954,6 +958,7 @@ void JIT::privateCompileGetByIdProtoList(
 
   // Checks out okay!
   bool needsStubLink = false;
+  bool isDirect = false;
   if (slot.cachedPropertyType() == PropertySlot::Getter) {
     needsStubLink = true;
     compileGetDirectOffset(protoObject, regT1, cachedOffset);
@@ -973,8 +978,10 @@ void JIT::privateCompileGetByIdProtoList(
     stubCall.addArgument(
         TrustedImmPtr(stubInfo->callReturnLocation.executableAddress()));
     stubCall.call();
-  } else
+  } else {
+    isDirect = true;
     compileGetDirectOffset(protoObject, regT0, cachedOffset);
+  }
 
   Jump success = jump();
 
@@ -1003,7 +1010,7 @@ void JIT::privateCompileGetByIdProtoList(
   MacroAssemblerCodeRef stubCode = patchBuffer.finalizeCode();
   prototypeStructures->list[currentIndex].set(
       *m_globalData, m_codeBlock->ownerExecutable(), stubCode, structure,
-      prototypeStructure);
+      prototypeStructure, isDirect);
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
@@ -1042,6 +1049,7 @@ void JIT::privateCompileGetByIdChainList(
   ASSERT(protoObject);
 
   bool needsStubLink = false;
+  bool isDirect = false;
   if (slot.cachedPropertyType() == PropertySlot::Getter) {
     needsStubLink = true;
     compileGetDirectOffset(protoObject, regT1, cachedOffset);
@@ -1061,8 +1069,10 @@ void JIT::privateCompileGetByIdChainList(
     stubCall.addArgument(
         TrustedImmPtr(stubInfo->callReturnLocation.executableAddress()));
     stubCall.call();
-  } else
+  } else {
+    isDirect = true;
     compileGetDirectOffset(protoObject, regT0, cachedOffset);
+  }
   Jump success = jump();
 
   LinkBuffer patchBuffer(*m_globalData, this);
@@ -1090,9 +1100,9 @@ void JIT::privateCompileGetByIdChainList(
   CodeRef stubRoutine = patchBuffer.finalizeCode();
 
   // Track the stub we have created so that it will be deleted later.
-  prototypeStructures->list[currentIndex].set(callFrame->globalData(),
-                                              m_codeBlock->ownerExecutable(),
-                                              stubRoutine, structure, chain);
+  prototypeStructures->list[currentIndex].set(
+      callFrame->globalData(), m_codeBlock->ownerExecutable(), stubRoutine,
+      structure, chain, isDirect);
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.

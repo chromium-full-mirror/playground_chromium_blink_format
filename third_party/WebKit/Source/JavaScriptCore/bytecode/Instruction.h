@@ -64,6 +64,7 @@ struct PolymorphicAccessStructureList {
  public:
   struct PolymorphicStubInfo {
     bool isChain;
+    bool isDirect;
     PolymorphicAccessStructureListStubRoutineType stubRoutine;
     WriteBarrier<Structure> base;
     union {
@@ -76,33 +77,39 @@ struct PolymorphicAccessStructureList {
     void set(JSGlobalData& globalData,
              JSCell* owner,
              PolymorphicAccessStructureListStubRoutineType _stubRoutine,
-             Structure* _base) {
+             Structure* _base,
+             bool isDirect) {
       stubRoutine = _stubRoutine;
       base.set(globalData, owner, _base);
       u.proto.clear();
       isChain = false;
+      this->isDirect = isDirect;
     }
 
     void set(JSGlobalData& globalData,
              JSCell* owner,
              PolymorphicAccessStructureListStubRoutineType _stubRoutine,
              Structure* _base,
-             Structure* _proto) {
+             Structure* _proto,
+             bool isDirect) {
       stubRoutine = _stubRoutine;
       base.set(globalData, owner, _base);
       u.proto.set(globalData, owner, _proto);
       isChain = false;
+      this->isDirect = isDirect;
     }
 
     void set(JSGlobalData& globalData,
              JSCell* owner,
              PolymorphicAccessStructureListStubRoutineType _stubRoutine,
              Structure* _base,
-             StructureChain* _chain) {
+             StructureChain* _chain,
+             bool isDirect) {
       stubRoutine = _stubRoutine;
       base.set(globalData, owner, _base);
       u.chain.set(globalData, owner, _chain);
       isChain = true;
+      this->isDirect = isDirect;
     }
   } list[POLYMORPHIC_LIST_CACHE_SIZE];
 
@@ -110,8 +117,9 @@ struct PolymorphicAccessStructureList {
       JSGlobalData& globalData,
       JSCell* owner,
       PolymorphicAccessStructureListStubRoutineType stubRoutine,
-      Structure* firstBase) {
-    list[0].set(globalData, owner, stubRoutine, firstBase);
+      Structure* firstBase,
+      bool isDirect) {
+    list[0].set(globalData, owner, stubRoutine, firstBase, isDirect);
   }
 
   PolymorphicAccessStructureList(
@@ -119,8 +127,10 @@ struct PolymorphicAccessStructureList {
       JSCell* owner,
       PolymorphicAccessStructureListStubRoutineType stubRoutine,
       Structure* firstBase,
-      Structure* firstProto) {
-    list[0].set(globalData, owner, stubRoutine, firstBase, firstProto);
+      Structure* firstProto,
+      bool isDirect) {
+    list[0].set(globalData, owner, stubRoutine, firstBase, firstProto,
+                isDirect);
   }
 
   PolymorphicAccessStructureList(
@@ -128,8 +138,10 @@ struct PolymorphicAccessStructureList {
       JSCell* owner,
       PolymorphicAccessStructureListStubRoutineType stubRoutine,
       Structure* firstBase,
-      StructureChain* firstChain) {
-    list[0].set(globalData, owner, stubRoutine, firstBase, firstChain);
+      StructureChain* firstChain,
+      bool isDirect) {
+    list[0].set(globalData, owner, stubRoutine, firstBase, firstChain,
+                isDirect);
   }
 
   void visitAggregate(SlotVisitor& visitor, int count) {
