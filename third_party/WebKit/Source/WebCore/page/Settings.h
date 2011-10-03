@@ -339,11 +339,6 @@ class Settings {
     return m_offlineWebApplicationCacheEnabled;
   }
 
-  void setShouldPaintCustomScrollbars(bool);
-  bool shouldPaintCustomScrollbars() const {
-    return m_shouldPaintCustomScrollbars;
-  }
-
   void setEnforceCSSMIMETypeInNoQuirksMode(bool);
   bool enforceCSSMIMETypeInNoQuirksMode() {
     return m_enforceCSSMIMETypeInNoQuirksMode;
@@ -707,7 +702,6 @@ class Settings {
   bool m_localFileContentSniffingEnabled : 1;
   bool m_inApplicationChromeMode : 1;
   bool m_offlineWebApplicationCacheEnabled : 1;
-  bool m_shouldPaintCustomScrollbars : 1;
   bool m_enforceCSSMIMETypeInNoQuirksMode : 1;
   bool m_usesEncodingDetector : 1;
   bool m_allowScriptsToCloseWindows : 1;

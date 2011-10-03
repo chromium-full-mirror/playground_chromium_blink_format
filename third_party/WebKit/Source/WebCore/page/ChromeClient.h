@@ -243,17 +243,6 @@ class ChromeClient {
       String& generatedFilename);
   virtual String generateReplacementFile(const String& path);
 
-  virtual bool paintCustomScrollbar(GraphicsContext*,
-                                    const FloatRect&,
-                                    ScrollbarControlSize,
-                                    ScrollbarControlState,
-                                    ScrollbarPart pressedPart,
-                                    bool vertical,
-                                    float value,
-                                    float proportion,
-                                    ScrollbarControlPartMask);
-  virtual bool paintCustomScrollCorner(GraphicsContext*, const FloatRect&);
-
   virtual bool paintCustomOverhangArea(GraphicsContext*,
                                        const IntRect&,
                                        const IntRect&,

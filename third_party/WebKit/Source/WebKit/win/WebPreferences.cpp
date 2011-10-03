@@ -1348,15 +1348,14 @@ HRESULT WebPreferences::setCacheModel(WebCacheModel cacheModel) {
   return S_OK;
 }
 
-HRESULT WebPreferences::setShouldPaintCustomScrollbars(BOOL shouldPaint) {
-  setBoolValue(CFSTR(WebKitPaintCustomScrollbarsPreferenceKey), shouldPaint);
-  return S_OK;
+HRESULT WebPreferences::unused3() {
+  ASSERT_NOT_REACHED();
+  return E_FAIL;
 }
 
-HRESULT WebPreferences::shouldPaintCustomScrollbars(BOOL* shouldPaint) {
-  *shouldPaint =
-      boolValueForKey(CFSTR(WebKitPaintCustomScrollbarsPreferenceKey));
-  return S_OK;
+HRESULT WebPreferences::unused4() {
+  ASSERT_NOT_REACHED();
+  return E_FAIL;
 }
 
 HRESULT WebPreferences::shouldPaintNativeControls(BOOL* shouldPaint) {
