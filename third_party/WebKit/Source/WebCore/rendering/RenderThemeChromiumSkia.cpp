@@ -296,9 +296,9 @@ bool RenderThemeChromiumSkia::paintSearchFieldCancelButton(
       inputRenderBox, cancelButtonObject, cancelButtonRect, r);
 
   static Image* cancelImage =
-      Image::loadPlatformResource("searchCancel").releaseRef();
+      Image::loadPlatformResource("searchCancel").leakRef();
   static Image* cancelPressedImage =
-      Image::loadPlatformResource("searchCancelPressed").releaseRef();
+      Image::loadPlatformResource("searchCancelPressed").leakRef();
   paintInfo.context->drawImage(
       isPressed(cancelButtonObject) ? cancelPressedImage : cancelImage,
       cancelButtonObject->style()->colorSpace(), paintingRect);
@@ -356,7 +356,7 @@ bool RenderThemeChromiumSkia::paintSearchFieldResultsDecoration(
       convertToPaintingRect(inputRenderBox, magnifierObject, magnifierRect, r);
 
   static Image* magnifierImage =
-      Image::loadPlatformResource("searchMagnifier").releaseRef();
+      Image::loadPlatformResource("searchMagnifier").leakRef();
   paintInfo.context->drawImage(
       magnifierImage, magnifierObject->style()->colorSpace(), paintingRect);
   return false;
@@ -405,7 +405,7 @@ bool RenderThemeChromiumSkia::paintSearchFieldResultsButton(
       convertToPaintingRect(inputRenderBox, magnifierObject, magnifierRect, r);
 
   static Image* magnifierImage =
-      Image::loadPlatformResource("searchMagnifierResults").releaseRef();
+      Image::loadPlatformResource("searchMagnifierResults").leakRef();
   paintInfo.context->drawImage(
       magnifierImage, magnifierObject->style()->colorSpace(), paintingRect);
   return false;

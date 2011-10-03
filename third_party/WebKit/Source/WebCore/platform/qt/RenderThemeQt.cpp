@@ -171,7 +171,7 @@ PassRefPtr<RenderTheme> RenderTheme::themeForPage(Page* page) {
   if (page)
     return RenderThemeQt::create(page);
 
-  static RenderTheme* fallback = RenderThemeQt::create(0).releaseRef();
+  static RenderTheme* fallback = RenderThemeQt::create(0).leakRef();
   return fallback;
 }
 
@@ -1066,9 +1066,9 @@ bool RenderThemeQt::paintSearchFieldCancelButton(RenderObject* o,
   IntRect paintingRect =
       convertToPaintingRect(inputRenderBox, o, cancelButtonRect, r);
   static Image* cancelImage =
-      Image::loadPlatformResource("searchCancelButton").releaseRef();
+      Image::loadPlatformResource("searchCancelButton").leakRef();
   static Image* cancelPressedImage =
-      Image::loadPlatformResource("searchCancelButtonPressed").releaseRef();
+      Image::loadPlatformResource("searchCancelButtonPressed").leakRef();
   pi.context->drawImage(isPressed(o) ? cancelPressedImage : cancelImage,
                         o->style()->colorSpace(), paintingRect);
   return false;

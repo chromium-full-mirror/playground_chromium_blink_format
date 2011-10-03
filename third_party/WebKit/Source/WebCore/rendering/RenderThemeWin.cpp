@@ -175,7 +175,7 @@ PassRefPtr<RenderTheme> RenderThemeWin::create() {
 
 #if !USE(SAFARI_THEME)
 PassRefPtr<RenderTheme> RenderTheme::themeForPage(Page* page) {
-  static RenderTheme* winTheme = RenderThemeWin::create().releaseRef();
+  static RenderTheme* winTheme = RenderThemeWin::create().leakRef();
   return winTheme;
 }
 #endif
@@ -941,9 +941,9 @@ bool RenderThemeWin::paintSearchFieldCancelButton(RenderObject* o,
   bounds.setY(parentBox.y() + (parentBox.height() - bounds.height() + 1) / 2);
 
   static Image* cancelImage =
-      Image::loadPlatformResource("searchCancel").releaseRef();
+      Image::loadPlatformResource("searchCancel").leakRef();
   static Image* cancelPressedImage =
-      Image::loadPlatformResource("searchCancelPressed").releaseRef();
+      Image::loadPlatformResource("searchCancelPressed").leakRef();
   paintInfo.context->drawImage(isPressed(o) ? cancelPressedImage : cancelImage,
                                o->style()->colorSpace(), bounds);
   return false;
@@ -1010,7 +1010,7 @@ bool RenderThemeWin::paintSearchFieldResultsDecoration(
   bounds.setY(parentBox.y() + (parentBox.height() - bounds.height() + 1) / 2);
 
   static Image* magnifierImage =
-      Image::loadPlatformResource("searchMagnifier").releaseRef();
+      Image::loadPlatformResource("searchMagnifier").leakRef();
   paintInfo.context->drawImage(magnifierImage, o->style()->colorSpace(),
                                bounds);
   return false;
@@ -1060,7 +1060,7 @@ bool RenderThemeWin::paintSearchFieldResultsButton(RenderObject* o,
   bounds.setY(parentBox.y() + (parentBox.height() - bounds.height() + 1) / 2);
 
   static Image* magnifierImage =
-      Image::loadPlatformResource("searchMagnifierResults").releaseRef();
+      Image::loadPlatformResource("searchMagnifierResults").leakRef();
   paintInfo.context->drawImage(magnifierImage, o->style()->colorSpace(),
                                bounds);
   return false;

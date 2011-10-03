@@ -999,7 +999,7 @@ void ScrollView::paintScrollbars(GraphicsContext* context,
 
 void ScrollView::paintPanScrollIcon(GraphicsContext* context) {
   static Image* panScrollIcon =
-      Image::loadPlatformResource("panIcon").releaseRef();
+      Image::loadPlatformResource("panIcon").leakRef();
   context->drawImage(panScrollIcon, ColorSpaceDeviceRGB, m_panScrollIconPoint);
 }
 

@@ -51,23 +51,23 @@ PassRefPtr<BidiContext> BidiContext::create(unsigned char level,
   if (!level) {
     if (!override) {
       static BidiContext* ltrContext =
-          createUncached(0, LeftToRight, false, FromStyleOrDOM, 0).releaseRef();
+          createUncached(0, LeftToRight, false, FromStyleOrDOM, 0).leakRef();
       return ltrContext;
     }
 
     static BidiContext* ltrOverrideContext =
-        createUncached(0, LeftToRight, true, FromStyleOrDOM, 0).releaseRef();
+        createUncached(0, LeftToRight, true, FromStyleOrDOM, 0).leakRef();
     return ltrOverrideContext;
   }
 
   if (!override) {
     static BidiContext* rtlContext =
-        createUncached(1, RightToLeft, false, FromStyleOrDOM, 0).releaseRef();
+        createUncached(1, RightToLeft, false, FromStyleOrDOM, 0).leakRef();
     return rtlContext;
   }
 
   static BidiContext* rtlOverrideContext =
-      createUncached(1, RightToLeft, true, FromStyleOrDOM, 0).releaseRef();
+      createUncached(1, RightToLeft, true, FromStyleOrDOM, 0).leakRef();
   return rtlOverrideContext;
 }
 
