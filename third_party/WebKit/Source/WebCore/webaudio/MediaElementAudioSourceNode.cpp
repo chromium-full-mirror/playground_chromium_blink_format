@@ -52,7 +52,7 @@ MediaElementAudioSourceNode::MediaElementAudioSourceNode(
   // .src is set to.
   addOutput(adoptPtr(new AudioNodeOutput(this, 2)));
 
-  setType(NodeTypeMediaElementAudioSource);
+  setNodeType(NodeTypeMediaElementAudioSource);
 
   initialize();
 }

@@ -44,7 +44,7 @@ AudioDestinationNode::AudioDestinationNode(AudioContext* context,
     : AudioNode(context, sampleRate), m_currentTime(0.0) {
   addInput(adoptPtr(new AudioNodeInput(this)));
 
-  setType(NodeTypeDestination);
+  setNodeType(NodeTypeDestination);
 }
 
 AudioDestinationNode::~AudioDestinationNode() {

@@ -57,6 +57,7 @@ void AudioDSPKernelProcessor::initialize() {
     m_kernels.append(createKernel());
 
   m_initialized = true;
+  m_hasJustReset = true;
 }
 
 void AudioDSPKernelProcessor::uninitialize() {

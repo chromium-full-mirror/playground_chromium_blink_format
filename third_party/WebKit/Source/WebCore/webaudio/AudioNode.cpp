@@ -41,7 +41,7 @@ namespace WebCore {
 
 AudioNode::AudioNode(AudioContext* context, double sampleRate)
     : m_isInitialized(false),
-      m_type(NodeTypeUnknown),
+      m_nodeType(NodeTypeUnknown),
       m_context(context),
       m_sampleRate(sampleRate),
       m_lastProcessingTime(-1.0),
@@ -62,8 +62,8 @@ AudioNode::AudioNode(AudioContext* context, double sampleRate)
 
 AudioNode::~AudioNode() {
 #if DEBUG_AUDIONODE_REFERENCES
-  --s_nodeCount[type()];
-  printf("%p: %d: AudioNode::~AudioNode() %d %d %d\n", this, type(),
+  --s_nodeCount[nodeType()];
+  printf("%p: %d: AudioNode::~AudioNode() %d %d %d\n", this, nodeType(),
          m_normalRefCount, m_connectionRefCount, m_disabledRefCount);
 #endif
 }
@@ -76,8 +76,8 @@ void AudioNode::uninitialize() {
   m_isInitialized = false;
 }
 
-void AudioNode::setType(NodeType type) {
-  m_type = type;
+void AudioNode::setNodeType(NodeType type) {
+  m_nodeType = type;
 
 #if DEBUG_AUDIONODE_REFERENCES
   ++s_nodeCount[type];
@@ -193,7 +193,7 @@ void AudioNode::ref(RefType refType) {
   }
 
 #if DEBUG_AUDIONODE_REFERENCES
-  printf("%p: %d: AudioNode::ref(%d) %d %d %d\n", this, type(), refType,
+  printf("%p: %d: AudioNode::ref(%d) %d %d %d\n", this, nodeType(), refType,
          m_normalRefCount, m_connectionRefCount, m_disabledRefCount);
 #endif
 
@@ -269,7 +269,7 @@ void AudioNode::finishDeref(RefType refType) {
   }
 
 #if DEBUG_AUDIONODE_REFERENCES
-  printf("%p: %d: AudioNode::deref(%d) %d %d %d\n", this, type(), refType,
+  printf("%p: %d: AudioNode::deref(%d) %d %d %d\n", this, nodeType(), refType,
          m_normalRefCount, m_connectionRefCount, m_disabledRefCount);
 #endif
 
@@ -307,7 +307,7 @@ void AudioNode::finishDeref(RefType refType) {
         // a tailTime attribute.  Then the AudioNode only needs to remain
         // "active" for tailTime seconds after there are no
         // longer any active connections.
-        if (type() != NodeTypeConvolver && type() != NodeTypeDelay) {
+        if (nodeType() != NodeTypeConvolver && nodeType() != NodeTypeDelay) {
           m_isDisabled = true;
           for (unsigned i = 0; i < m_outputs.size(); ++i)
             output(i)->disable();

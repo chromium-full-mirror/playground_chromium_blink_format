@@ -41,7 +41,7 @@ HighPass2FilterNode::HighPass2FilterNode(AudioContext* context,
   biquadProcessor()->parameter1()->setContext(context);
   biquadProcessor()->parameter2()->setContext(context);
   biquadProcessor()->parameter3()->setContext(context);
-  setType(NodeTypeHighPass2Filter);
+  setNodeType(NodeTypeHighPass2Filter);
 }
 
 }  // namespace WebCore
