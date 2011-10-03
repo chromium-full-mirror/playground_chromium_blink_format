@@ -141,7 +141,7 @@ class SelectorNeedsNamespaceResolutionFunctor {
     if (selector->hasTag() && selector->tag().prefix() != nullAtom &&
         selector->tag().prefix() != starAtom)
       return true;
-    if (selector->hasAttribute() &&
+    if (selector->isAttributeSelector() &&
         selector->attribute().prefix() != nullAtom &&
         selector->attribute().prefix() != starAtom)
       return true;

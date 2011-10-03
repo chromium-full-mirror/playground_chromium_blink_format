@@ -220,10 +220,6 @@ class CSSSelector {
   }
 
   bool hasTag() const { return m_tag != anyQName(); }
-  bool hasAttribute() const {
-    return m_match == Id || m_match == Class ||
-           (m_hasRareData && m_data.m_rareData->m_attribute != anyQName());
-  }
 
   const QualifiedName& tag() const { return m_tag; }
   // AtomicString is really just an AtomicStringImpl* so the cast below is safe.
@@ -311,6 +307,12 @@ class CSSSelector {
   QualifiedName m_tag;
 };
 
+inline const QualifiedName& CSSSelector::attribute() const {
+  ASSERT(isAttributeSelector());
+  ASSERT(m_hasRareData);
+  return m_data.m_rareData->m_attribute;
+}
+
 inline bool CSSSelector::matchesPseudoElement() const {
   if (m_pseudoType == PseudoUnknown)
     extractPseudoType();
@@ -333,8 +335,6 @@ inline bool CSSSelector::isSiblingSelector() const {
 }
 
 inline bool CSSSelector::isAttributeSelector() const {
-  if (!hasAttribute())
-    return false;
   return m_match == CSSSelector::Exact || m_match == CSSSelector::Set ||
          m_match == CSSSelector::List || m_match == CSSSelector::Hyphen ||
          m_match == CSSSelector::Contain || m_match == CSSSelector::Begin ||
