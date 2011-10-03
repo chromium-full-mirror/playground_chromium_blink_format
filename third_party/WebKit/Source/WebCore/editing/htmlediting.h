@@ -59,6 +59,7 @@ Node* highestEnclosingNodeOfType(
     bool (*nodeIsOfType)(const Node*),
     EditingBoundaryCrossingRule = CannotCrossEditingBoundary,
     Node* stayWithin = 0);
+Node* highestNodeToRemoveInPruning(Node*);
 Node* lowestEditableAncestor(Node*);
 
 Node* enclosingBlock(Node*,
