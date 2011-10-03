@@ -116,7 +116,8 @@ void NetscapePluginModule::setMIMEDescription(const String& mimeDescription,
   }
 }
 
-bool NetscapePluginModule::pluginInfo(PluginModuleInfo& plugin) {
+bool NetscapePluginModule::getPluginInfoForLoadedPlugin(
+    PluginModuleInfo& plugin) {
   ASSERT(m_isInitialized);
 
   plugin.path = m_pluginPath;
@@ -167,7 +168,7 @@ bool NetscapePluginModule::getPluginInfo(const String& pluginPath,
     return false;
 
   pluginModule->incrementLoadCount();
-  bool returnValue = pluginModule->pluginInfo(plugin);
+  bool returnValue = pluginModule->getPluginInfoForLoadedPlugin(plugin);
   pluginModule->decrementLoadCount();
 
   return returnValue;
