@@ -574,8 +574,8 @@ void RenderTable::paintObject(PaintInfo& paintInfo,
        child = child->nextSibling()) {
     if (child->isBox() && !toRenderBox(child)->hasSelfPaintingLayer() &&
         (child->isTableSection() || child == m_caption)) {
-      LayoutPoint childPoint = flipForWritingMode(
-          toRenderBox(child), paintOffset, ParentToChildFlippingAdjustment);
+      LayoutPoint childPoint =
+          flipForWritingModeForChild(toRenderBox(child), paintOffset);
       child->paint(info, childPoint);
     }
   }
@@ -593,9 +593,8 @@ void RenderTable::paintObject(PaintInfo& paintInfo,
       for (RenderObject* child = firstChild(); child;
            child = child->nextSibling())
         if (child->isTableSection()) {
-          LayoutPoint childPoint =
-              flipForWritingMode(toRenderTableSection(child), paintOffset,
-                                 ParentToChildFlippingAdjustment);
+          LayoutPoint childPoint = flipForWritingModeForChild(
+              toRenderTableSection(child), paintOffset);
           child->paint(info, childPoint);
         }
     }
@@ -1288,8 +1287,7 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request,
       if (child->isBox() && !toRenderBox(child)->hasSelfPaintingLayer() &&
           (child->isTableSection() || child == m_caption)) {
         LayoutPoint childPoint =
-            flipForWritingMode(toRenderBox(child), adjustedLocation,
-                               ParentToChildFlippingAdjustment);
+            flipForWritingModeForChild(toRenderBox(child), adjustedLocation);
         if (child->nodeAtPoint(request, result, pointInContainer, childPoint,
                                action)) {
           updateHitTestResult(result,

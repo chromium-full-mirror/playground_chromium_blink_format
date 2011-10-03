@@ -2903,8 +2903,7 @@ void RenderBlock::paintChildren(PaintInfo& paintInfo,
       }
     }
 
-    LayoutPoint childPoint =
-        flipForWritingMode(child, paintOffset, ParentToChildFlippingAdjustment);
+    LayoutPoint childPoint = flipForWritingModeForChild(child, paintOffset);
     if (!child->hasSelfPaintingLayer() && !child->isFloating())
       child->paint(info, childPoint);
 
@@ -3059,17 +3058,16 @@ void RenderBlock::paintObject(PaintInfo& paintInfo,
   }
 }
 
-LayoutPoint RenderBlock::flipFloatForWritingMode(
+LayoutPoint RenderBlock::flipFloatForWritingModeForChild(
     const FloatingObject* child,
     const LayoutPoint& point) const {
   if (!style()->isFlippedBlocksWritingMode())
     return point;
 
-  // This is similar to the ParentToChildFlippingAdjustment in
-  // RenderBox::flipForWritingMode.  We have to subtract out our left/top
-  // offsets twice, since
-  // it's going to get added back in.  We hide this complication here so that
-  // the calling code looks normal for the unflipped
+  // This is similar to RenderBox::flipForWritingModeForChild. We have to
+  // subtract out our left/top offsets twice, since
+  // it's going to get added back in. We hide this complication here so that the
+  // calling code looks normal for the unflipped
   // case.
   if (isHorizontalWritingMode())
     return LayoutPoint(point.x(),
@@ -3096,7 +3094,7 @@ void RenderBlock::paintFloats(PaintInfo& paintInfo,
       PaintInfo currentPaintInfo(paintInfo);
       currentPaintInfo.phase =
           preservePhase ? paintInfo.phase : PaintPhaseBlockBackground;
-      LayoutPoint childPoint = flipFloatForWritingMode(
+      LayoutPoint childPoint = flipFloatForWritingModeForChild(
           r, LayoutPoint(paintOffset.x() + xPositionForFloatIncludingMargin(r) -
                              r->m_renderer->x(),
                          paintOffset.y() + yPositionForFloatIncludingMargin(r) -
@@ -4976,7 +4974,7 @@ bool RenderBlock::hitTestFloats(const HitTestRequest& request,
                            floatingObject->m_renderer->x();
       LayoutUnit yOffset = yPositionForFloatIncludingMargin(floatingObject) -
                            floatingObject->m_renderer->y();
-      LayoutPoint childPoint = flipFloatForWritingMode(
+      LayoutPoint childPoint = flipFloatForWritingModeForChild(
           floatingObject, adjustedLocation + LayoutSize(xOffset, yOffset));
       if (floatingObject->m_renderer->hitTest(request, result, pointInContainer,
                                               childPoint)) {
@@ -5066,8 +5064,8 @@ bool RenderBlock::hitTestContents(const HitTestRequest& request,
       childHitTest = HitTestChildBlockBackground;
     for (RenderBox* child = lastChildBox(); child;
          child = child->previousSiblingBox()) {
-      LayoutPoint childPoint = flipForWritingMode(
-          child, accumulatedOffset, ParentToChildFlippingAdjustment);
+      LayoutPoint childPoint =
+          flipForWritingModeForChild(child, accumulatedOffset);
       if (!child->hasSelfPaintingLayer() && !child->isFloating() &&
           child->nodeAtPoint(request, result, pointInContainer, childPoint,
                              childHitTest))

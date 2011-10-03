@@ -581,13 +581,8 @@ class RenderBox : public RenderBoxModelObject {
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const;
 
-  enum FlippingAdjustment {
-    ChildToParentFlippingAdjustment,
-    ParentToChildFlippingAdjustment
-  };
-  LayoutPoint flipForWritingMode(const RenderBox* child,
-                                 const LayoutPoint&,
-                                 FlippingAdjustment) const;
+  LayoutPoint flipForWritingModeForChild(const RenderBox* child,
+                                         const LayoutPoint&) const;
   int flipForWritingMode(int position) const;  // The offset is in the block
                                                // direction (y for horizontal
                                                // writing modes, x for vertical

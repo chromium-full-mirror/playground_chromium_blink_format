@@ -198,9 +198,8 @@ void InlineBox::paint(PaintInfo& paintInfo,
           ->style()
           ->isFlippedBlocksWritingMode())  // Faster than calling
                                            // containingBlock().
-    childPoint = renderer()->containingBlock()->flipForWritingMode(
-        toRenderBox(renderer()), childPoint,
-        RenderBox::ParentToChildFlippingAdjustment);
+    childPoint = renderer()->containingBlock()->flipForWritingModeForChild(
+        toRenderBox(renderer()), childPoint);
 
   // Paint all phases of replaced elements atomically, as though the replaced
   // element established its

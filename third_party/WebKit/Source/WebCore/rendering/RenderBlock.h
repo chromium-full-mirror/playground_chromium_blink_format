@@ -742,8 +742,8 @@ class RenderBlock : public RenderBox {
 #endif
   };
 
-  LayoutPoint flipFloatForWritingMode(const FloatingObject*,
-                                      const LayoutPoint&) const;
+  LayoutPoint flipFloatForWritingModeForChild(const FloatingObject*,
+                                              const LayoutPoint&) const;
 
   LayoutUnit logicalTopForFloat(const FloatingObject* child) const {
     return isHorizontalWritingMode() ? child->y() : child->x();
