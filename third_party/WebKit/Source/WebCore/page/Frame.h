@@ -219,12 +219,6 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   String matchLabelsAgainstElement(const Vector<String>& labels, Element*);
 
 #if PLATFORM(MAC)
-  NSString* searchForLabelsBeforeElement(NSArray* labels,
-                                         Element*,
-                                         size_t* resultDistance,
-                                         bool* resultIsInCellAbove);
-  NSString* matchLabelsAgainstElement(NSArray* labels, Element*);
-
   NSImage* selectionImage(bool forceBlackText = false) const;
   NSImage* snapshotDragImage(Node*,
                              NSRect* imageRect,
