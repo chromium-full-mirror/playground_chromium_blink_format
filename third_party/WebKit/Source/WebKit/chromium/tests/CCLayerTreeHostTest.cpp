@@ -118,7 +118,6 @@ class MockLayerTreeHost : public CCLayerTreeHost {
       : CCLayerTreeHost(client, rootLayer, settings), m_testHooks(testHooks) {
     bool success = initialize();
     ASSERT(success);
-    UNUSED_PARAM(success);
   }
 
   TestHooks* m_testHooks;
