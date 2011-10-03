@@ -94,6 +94,10 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void removeBreakpoint(ErrorString*, const String& breakpointId);
   void continueToLocation(ErrorString*, PassRefPtr<InspectorObject> location);
 
+  void searchInContent(ErrorString*,
+                       const String& scriptId,
+                       const String& query,
+                       RefPtr<InspectorArray>*);
   void setScriptSource(ErrorString*,
                        const String& scriptId,
                        const String& newContent,

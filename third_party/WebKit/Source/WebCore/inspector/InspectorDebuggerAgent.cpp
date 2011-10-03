@@ -31,6 +31,7 @@
 #include "InspectorDebuggerAgent.h"
 
 #if ENABLE(JAVASCRIPT_DEBUGGER) && ENABLE(INSPECTOR)
+#include "ContentSearchUtils.h"
 #include "InjectedScript.h"
 #include "InjectedScriptManager.h"
 #include "InspectorFrontend.h"
@@ -366,6 +367,18 @@ static PassRefPtr<InspectorObject> scriptToInspectorObject(
   return value->asObject();
 }
 
+void InspectorDebuggerAgent::searchInContent(ErrorString* error,
+                                             const String& scriptId,
+                                             const String& query,
+                                             RefPtr<InspectorArray>* results) {
+  ScriptsMap::iterator it = m_scripts.find(scriptId);
+  if (it != m_scripts.end())
+    *results =
+        ContentSearchUtils::searchInTextByLines(query, it->second.source);
+  else
+    *error = "No script for id: " + scriptId;
+}
+
 void InspectorDebuggerAgent::setScriptSource(
     ErrorString* error,
     const String& scriptId,
@@ -385,10 +398,14 @@ void InspectorDebuggerAgent::setScriptSource(
     *result = object;
 }
 
-void InspectorDebuggerAgent::getScriptSource(ErrorString*,
+void InspectorDebuggerAgent::getScriptSource(ErrorString* error,
                                              const String& scriptId,
                                              String* scriptSource) {
-  *scriptSource = m_scripts.get(scriptId).source;
+  ScriptsMap::iterator it = m_scripts.find(scriptId);
+  if (it != m_scripts.end())
+    *scriptSource = it->second.source;
+  else
+    *error = "No script for id: " + scriptId;
 }
 
 void InspectorDebuggerAgent::schedulePauseOnNextStatement(
