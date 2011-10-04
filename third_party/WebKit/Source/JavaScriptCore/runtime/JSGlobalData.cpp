@@ -219,6 +219,10 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       ,
       exclusiveThread(0)
 #endif
+#if CPU(X86) && ENABLE(JIT)
+      ,
+      m_timeoutCount(512)
+#endif
 #if ENABLE(GC_VALIDATION)
       ,
       m_isInitializingObject(false)
