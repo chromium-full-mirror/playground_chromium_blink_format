@@ -81,7 +81,8 @@ class ByteCodeParser {
                        int resultOperand,
                        Intrinsic,
                        int firstArg,
-                       int lastArg);
+                       int lastArg,
+                       PredictedType prediction);
   // Parse a single basic block of bytecode instructions.
   bool parseBlock(unsigned limit);
   // Setup predecessor links in the graph's BasicBlocks.
@@ -715,7 +716,8 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
                                      int resultOperand,
                                      Intrinsic intrinsic,
                                      int firstArg,
-                                     int lastArg) {
+                                     int lastArg,
+                                     PredictedType prediction) {
   switch (intrinsic) {
     case AbsIntrinsic: {
       if (!usesResult) {
@@ -753,6 +755,29 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
       }
 
       set(resultOperand, addToGraph(ArithSqrt, getToNumber(firstArg + 1)));
+      return true;
+    }
+
+    case ArrayPushIntrinsic: {
+      if (firstArg + 1 != lastArg)
+        return false;
+
+      NodeIndex arrayPush = addToGraph(ArrayPush, OpInfo(0), OpInfo(prediction),
+                                       get(firstArg), get(firstArg + 1));
+      if (usesResult)
+        set(resultOperand, arrayPush);
+
+      return true;
+    }
+
+    case ArrayPopIntrinsic: {
+      if (firstArg != lastArg)
+        return false;
+
+      NodeIndex arrayPop =
+          addToGraph(ArrayPop, OpInfo(0), OpInfo(prediction), get(firstArg));
+      if (usesResult)
+        set(resultOperand, arrayPop);
       return true;
     }
 
@@ -1684,10 +1709,13 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
           int resultOperand = 0;  // make compiler happy
           Instruction* putInstruction =
               currentInstruction + OPCODE_LENGTH(op_call);
+          PredictedType prediction = PredictNone;
           if (interpreter->getOpcodeID(putInstruction->u.opcode) ==
               op_call_put_result) {
             resultOperand = putInstruction[1].u.operand;
             usesResult = true;
+            prediction = getPrediction(m_graph.size(),
+                                       m_currentIndex + OPCODE_LENGTH(op_call));
           }
 
           DFG::Intrinsic intrinsic =
@@ -1696,7 +1724,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
                   ->intrinsic();
 
           if (handleIntrinsic(usesResult, resultOperand, intrinsic, firstArg,
-                              lastArg)) {
+                              lastArg, prediction)) {
             // NEXT_OPCODE() has to be inside braces.
             NEXT_OPCODE(op_call);
           }

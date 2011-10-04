@@ -237,7 +237,32 @@ void Graph::dump(NodeIndex nodeIndex, CodeBlock* codeBlock) {
     else if (node.hasMethodCheckData()) {
       MethodCheckData& methodCheckData =
           m_methodCheckData[node.methodCheckDataIndex()];
-      printf("  predicting function %p", methodCheckData.function);
+      JSCell* functionCell = getJSFunction(methodCheckData.function);
+      ExecutableBase* executable = 0;
+      CodeBlock* primaryForCall = 0;
+      CodeBlock* secondaryForCall = 0;
+      CodeBlock* primaryForConstruct = 0;
+      CodeBlock* secondaryForConstruct = 0;
+      if (functionCell) {
+        JSFunction* function = asFunction(functionCell);
+        executable = function->executable();
+        if (!executable->isHostFunction()) {
+          FunctionExecutable* functionExecutable =
+              static_cast<FunctionExecutable*>(executable);
+          if (functionExecutable->isGeneratedForCall()) {
+            primaryForCall = &functionExecutable->generatedBytecodeForCall();
+            secondaryForCall = primaryForCall->alternative();
+          }
+          if (functionExecutable->isGeneratedForConstruct()) {
+            primaryForConstruct =
+                &functionExecutable->generatedBytecodeForConstruct();
+            secondaryForConstruct = primaryForConstruct->alternative();
+          }
+        }
+      }
+      printf("  predicting function %p(%p(%p(%p) %p(%p)))",
+             methodCheckData.function, executable, primaryForCall,
+             secondaryForCall, primaryForConstruct, secondaryForConstruct);
     }
   }
 

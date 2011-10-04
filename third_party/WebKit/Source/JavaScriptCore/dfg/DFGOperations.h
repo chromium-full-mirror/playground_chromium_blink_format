@@ -164,6 +164,10 @@ operationPutByValBeyondArrayBounds(ExecState*,
                                    JSArray*,
                                    int32_t index,
                                    EncodedJSValue encodedValue);
+EncodedJSValue DFG_OPERATION operationArrayPush(ExecState*,
+                                                JSArray*,
+                                                EncodedJSValue encodedValue);
+EncodedJSValue DFG_OPERATION operationArrayPop(ExecState*, JSArray*);
 void DFG_OPERATION operationPutByIdStrict(ExecState*,
                                           EncodedJSValue encodedValue,
                                           EncodedJSValue encodedBase,

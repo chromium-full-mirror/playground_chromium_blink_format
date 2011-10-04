@@ -349,6 +349,10 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
                                                         NodeMustGenerate |                                                          \
                                                             NodeClobbersWorld)                                                      \
                                                                                                                                     \
+      /* Optimizations for array mutation. */                                                                                       \
+      macro(ArrayPush, NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                         \
+          macro(ArrayPop, NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                      \
+                                                                                                                                    \
       /* Nodes for comparison operations. */                                                                                        \
       macro(CompareLess,                                                                                                            \
             NodeResultBoolean | NodeMustGenerate | NodeMightClobber)                                                                \
@@ -743,6 +747,8 @@ struct Node {
       case ResolveBase:
       case ResolveBaseStrictPut:
       case ResolveGlobal:
+      case ArrayPop:
+      case ArrayPush:
         return true;
       default:
         return false;
