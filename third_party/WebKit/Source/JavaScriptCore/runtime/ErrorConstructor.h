@@ -44,6 +44,8 @@ class ErrorConstructor : public InternalFunction {
     return constructor;
   }
 
+  static const ClassInfo s_info;
+
  protected:
   void finishCreation(ExecState*, ErrorPrototype*);
 
