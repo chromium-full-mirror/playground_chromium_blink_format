@@ -37,6 +37,7 @@
 #include "Blob.h"
 #include "BlobData.h"
 #include "CloseEvent.h"
+#include "ContentSecurityPolicy.h"
 #include "DOMWindow.h"
 #include "Event.h"
 #include "EventException.h"
@@ -204,6 +205,16 @@ void WebSocket::connect(const String& url,
         "WebSocket port " + String::number(m_url.port()) + " blocked", 0,
         scriptExecutionContext()->securityOrigin()->toString(), 0);
     m_state = CLOSED;
+    ec = SECURITY_ERR;
+    return;
+  }
+
+  if (!scriptExecutionContext()
+           ->contentSecurityPolicy()
+           ->allowConnectFromSource(m_url)) {
+    m_state = CLOSED;
+
+    // FIXME: Should this be throwing an exception?
     ec = SECURITY_ERR;
     return;
   }
