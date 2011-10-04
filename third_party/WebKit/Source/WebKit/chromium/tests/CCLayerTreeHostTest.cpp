@@ -201,8 +201,9 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
 
   void endTest();
 
-  void postSetNeedsCommitToMainThread() {
-    callOnMainThread(CCLayerTreeHostTest::dispatchSetNeedsCommit, this);
+  void postSetNeedsCommitThenRedrawToMainThread() {
+    callOnMainThread(CCLayerTreeHostTest::dispatchSetNeedsCommitThenRedraw,
+                     this);
   }
 
   void postSetNeedsRedrawToMainThread() {
@@ -239,12 +240,12 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
     test->m_layerTreeHost.clear();
   }
 
-  static void dispatchSetNeedsCommit(void* self) {
+  static void dispatchSetNeedsCommitThenRedraw(void* self) {
     ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
     ASSERT(test);
     if (test->m_layerTreeHost)
-      test->m_layerTreeHost->setNeedsCommitAndRedraw();
+      test->m_layerTreeHost->setNeedsCommitThenRedraw();
   }
 
   static void dispatchSetNeedsRedraw(void* self) {
@@ -356,7 +357,7 @@ class CCLayerTreeHostTestShortlived2 : public CCLayerTreeHostTest {
   CCLayerTreeHostTestShortlived2() {}
 
   virtual void beginTest() {
-    postSetNeedsCommitToMainThread();
+    postSetNeedsCommitThenRedrawToMainThread();
     endTest();
   }
 
@@ -390,7 +391,7 @@ class CCLayerTreeHostTestCommitingWithContinuousRedraw
       : m_numCompleteCommits(0), m_numDraws(0) {}
 
   virtual void beginTest() {
-    postSetNeedsCommitToMainThread();
+    postSetNeedsCommitThenRedrawToMainThread();
     endTest();
   }
 
@@ -402,7 +403,7 @@ class CCLayerTreeHostTestCommitingWithContinuousRedraw
 
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl*) {
     if (m_numDraws == 1)
-      postSetNeedsCommitToMainThread();
+      postSetNeedsCommitThenRedrawToMainThread();
     m_numDraws++;
     postSetNeedsRedrawToMainThread();
   }
@@ -424,8 +425,8 @@ class CCLayerTreeHostTestSetNeedsCommit1 : public CCLayerTreeHostTest {
   CCLayerTreeHostTestSetNeedsCommit1() : m_numCommits(0), m_numDraws(0) {}
 
   virtual void beginTest() {
-    postSetNeedsCommitToMainThread();
-    postSetNeedsCommitToMainThread();
+    postSetNeedsCommitThenRedrawToMainThread();
+    postSetNeedsCommitThenRedrawToMainThread();
   }
 
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
@@ -457,11 +458,11 @@ class CCLayerTreeHostTestSetNeedsCommit2 : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsCommit2() : m_numCommits(0), m_numDraws(0) {}
 
-  virtual void beginTest() { postSetNeedsCommitToMainThread(); }
+  virtual void beginTest() { postSetNeedsCommitThenRedrawToMainThread(); }
 
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
     if (!impl->sourceFrameNumber())
-      postSetNeedsCommitToMainThread();
+      postSetNeedsCommitThenRedrawToMainThread();
     else if (impl->sourceFrameNumber() == 1)
       endTest();
   }
@@ -489,7 +490,7 @@ class CCLayerTreeHostTestSetNeedsRedraw : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsRedraw() : m_numCommits(0), m_numDraws(0) {}
 
-  virtual void beginTest() { postSetNeedsCommitToMainThread(); }
+  virtual void beginTest() { postSetNeedsCommitThenRedrawToMainThread(); }
 
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
     EXPECT_EQ(0, impl->sourceFrameNumber());
@@ -530,7 +531,7 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
   virtual void beginTest() {
     m_layerTreeHost->rootLayer()->setMaxScrollPosition(IntSize(100, 100));
     m_layerTreeHost->rootLayer()->setScrollPosition(m_initialScroll);
-    postSetNeedsCommitToMainThread();
+    postSetNeedsCommitThenRedrawToMainThread();
   }
 
   virtual void beginCommitOnCCThread(CCLayerTreeHostImpl* impl) {
@@ -554,7 +555,7 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
     if (impl->frameNumber() == 1) {
       EXPECT_EQ(root->scrollPosition(), m_initialScroll);
       EXPECT_EQ(root->scrollDelta(), m_scrollAmount);
-      postSetNeedsCommitToMainThread();
+      postSetNeedsCommitThenRedrawToMainThread();
     } else if (impl->frameNumber() == 2) {
       EXPECT_EQ(root->scrollPosition(), m_secondScroll);
       EXPECT_EQ(root->scrollDelta(), m_scrollAmount);
@@ -591,7 +592,7 @@ class CCLayerTreeHostTestScrollMultipleRedraw
   virtual void beginTest() {
     m_layerTreeHost->rootLayer()->setMaxScrollPosition(IntSize(100, 100));
     m_layerTreeHost->rootLayer()->setScrollPosition(m_initialScroll);
-    postSetNeedsCommitToMainThread();
+    postSetNeedsCommitThenRedrawToMainThread();
   }
 
   virtual void beginCommitOnCCThread(CCLayerTreeHostImpl* impl) {
@@ -622,7 +623,7 @@ class CCLayerTreeHostTestScrollMultipleRedraw
       EXPECT_EQ(root->scrollDelta(), m_scrollAmount + m_scrollAmount);
 
       EXPECT_EQ(root->scrollPosition(), m_initialScroll);
-      postSetNeedsCommitToMainThread();
+      postSetNeedsCommitThenRedrawToMainThread();
     } else if (impl->frameNumber() == 3) {
       EXPECT_EQ(root->scrollDelta(), IntSize());
       EXPECT_EQ(root->scrollPosition(),
