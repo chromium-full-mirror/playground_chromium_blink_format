@@ -42,7 +42,8 @@ WheelEvent::WheelEvent(const FloatPoint& wheelTicks,
                        bool ctrlKey,
                        bool altKey,
                        bool shiftKey,
-                       bool metaKey)
+                       bool metaKey,
+                       bool directionInvertedFromDevice)
     : MouseRelatedEvent(eventNames().mousewheelEvent,
                         true,
                         true,
@@ -57,7 +58,8 @@ WheelEvent::WheelEvent(const FloatPoint& wheelTicks,
       m_wheelDelta(IntPoint(static_cast<int>(wheelTicks.x() * tickMultiplier),
                             static_cast<int>(wheelTicks.y() * tickMultiplier))),
       m_rawDelta(roundedIntPoint(rawDelta)),
-      m_granularity(granularity) {}
+      m_granularity(granularity),
+      m_directionInvertedFromDevice(directionInvertedFromDevice) {}
 
 void WheelEvent::initWheelEvent(int rawDeltaX,
                                 int rawDeltaY,
@@ -87,6 +89,7 @@ void WheelEvent::initWheelEvent(int rawDeltaX,
 
   m_rawDelta = IntPoint(rawDeltaX, rawDeltaY);
   m_granularity = Pixel;
+  m_directionInvertedFromDevice = false;
 
   initCoordinates(IntPoint(pageX, pageY));
 }
@@ -133,7 +136,8 @@ WheelEventDispatchMediator::WheelEventDispatchMediator(
       FloatPoint(event.deltaX(), event.deltaY()), granularity(event), view,
       IntPoint(event.globalX(), event.globalY()),
       IntPoint(event.x(), event.y()), event.ctrlKey(), event.altKey(),
-      event.shiftKey(), event.metaKey()));
+      event.shiftKey(), event.metaKey(),
+      event.webkitDirectionInvertedFromDevice()));
 }
 
 WheelEvent* WheelEventDispatchMediator::event() const {

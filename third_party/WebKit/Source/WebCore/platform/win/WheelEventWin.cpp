@@ -70,7 +70,8 @@ PlatformWheelEvent::PlatformWheelEvent(HWND hWnd,
       m_shiftKey(false),
       m_ctrlKey(false),
       m_altKey(false),
-      m_metaKey(false) {
+      m_metaKey(false),
+      m_directionInvertedFromDevice(false) {
   m_deltaX = delta.width();
   m_deltaY = delta.height();
 
@@ -97,7 +98,8 @@ PlatformWheelEvent::PlatformWheelEvent(HWND hWnd,
       m_ctrlKey(wParam & MK_CONTROL),
       m_altKey(GetKeyState(VK_MENU) & HIGH_BIT_MASK_SHORT),
       m_metaKey(m_altKey)  // FIXME: We'll have to test other browsers
-{
+      ,
+      m_directionInvertedFromDevice(false) {
   // How many pixels should we scroll per line?  Gecko uses the height of the
   // current line, which means scroll distance changes as you go through the
   // page or go to different pages.  IE 7 is ~50 px/line, although the value

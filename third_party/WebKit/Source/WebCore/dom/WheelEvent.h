@@ -48,10 +48,11 @@ class WheelEvent : public MouseRelatedEvent {
                                        bool ctrlKey,
                                        bool altKey,
                                        bool shiftKey,
-                                       bool metaKey) {
-    return adoptRef(new WheelEvent(wheelTicks, rawDelta, granularity, view,
-                                   screenLocation, pageLocation, ctrlKey,
-                                   altKey, shiftKey, metaKey));
+                                       bool metaKey,
+                                       bool directionInvertedFromDevice) {
+    return adoptRef(new WheelEvent(
+        wheelTicks, rawDelta, granularity, view, screenLocation, pageLocation,
+        ctrlKey, altKey, shiftKey, metaKey, directionInvertedFromDevice));
   }
 
   void initWheelEvent(int rawDeltaX,
@@ -87,6 +88,9 @@ class WheelEvent : public MouseRelatedEvent {
   int rawDeltaY() const { return m_rawDelta.y(); }
   Granularity granularity() const { return m_granularity; }
 
+  bool webkitDirectionInvertedFromDevice() const {
+    return m_directionInvertedFromDevice;
+  }
   // Needed for Objective-C legacy support
   bool isHorizontal() const { return m_wheelDelta.x(); }
 
@@ -101,13 +105,15 @@ class WheelEvent : public MouseRelatedEvent {
              bool ctrlKey,
              bool altKey,
              bool shiftKey,
-             bool metaKey);
+             bool metaKey,
+             bool directionInvertedFromDevice);
 
   virtual bool isWheelEvent() const;
 
   IntPoint m_wheelDelta;
   IntPoint m_rawDelta;
   Granularity m_granularity;
+  bool m_directionInvertedFromDevice;
 };
 
 class WheelEventDispatchMediator : public EventDispatchMediator {

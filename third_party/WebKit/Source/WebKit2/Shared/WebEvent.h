@@ -204,11 +204,12 @@ class WebWheelEvent : public WebEvent {
                 const WebCore::FloatSize& delta,
                 const WebCore::FloatSize& wheelTicks,
                 Granularity,
-                Phase phase,
+                Phase,
                 Phase momentumPhase,
                 bool hasPreciseScrollingDeltas,
                 Modifiers,
-                double timestamp);
+                double timestamp,
+                bool directionInvertedFromDevice);
 #endif
 
   const WebCore::IntPoint position() const { return m_position; }
@@ -217,6 +218,9 @@ class WebWheelEvent : public WebEvent {
   const WebCore::FloatSize wheelTicks() const { return m_wheelTicks; }
   Granularity granularity() const {
     return static_cast<Granularity>(m_granularity);
+  }
+  bool directionInvertedFromDevice() const {
+    return m_directionInvertedFromDevice;
   }
 #if PLATFORM(MAC)
   Phase phase() const { return static_cast<Phase>(m_phase); }
@@ -235,6 +239,7 @@ class WebWheelEvent : public WebEvent {
   WebCore::FloatSize m_delta;
   WebCore::FloatSize m_wheelTicks;
   uint32_t m_granularity;  // Granularity
+  bool m_directionInvertedFromDevice;
 #if PLATFORM(MAC)
   uint32_t m_phase;          // Phase
   uint32_t m_momentumPhase;  // Phase
