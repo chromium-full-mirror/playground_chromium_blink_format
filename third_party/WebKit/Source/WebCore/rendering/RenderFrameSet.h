@@ -70,8 +70,8 @@ class RenderFrameSet : public RenderBox {
   bool isResizingRow() const;
   bool isResizingColumn() const;
 
-  bool canResizeRow(const IntPoint&) const;
-  bool canResizeColumn(const IntPoint&) const;
+  bool canResizeRow(const LayoutPoint&) const;
+  bool canResizeColumn(const LayoutPoint&) const;
 
   void notifyFrameEdgeInfoChanged();
 
@@ -108,6 +108,7 @@ class RenderFrameSet : public RenderBox {
                            HitTestAction);
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual bool isChildAllowed(RenderObject*, RenderStyle*) const;
+  virtual CursorDirective getCursor(const LayoutPoint&, Cursor&) const;
 
   inline HTMLFrameSetElement* frameSet() const;
 

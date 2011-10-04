@@ -47,6 +47,7 @@ namespace WebCore {
 
 class AffineTransform;
 class AnimationController;
+class Cursor;
 class HitTestResult;
 class InlineBox;
 class InlineFlowBox;
@@ -66,6 +67,8 @@ class RenderSVGResourceContainer;
 #endif
 
 struct PaintInfo;
+
+enum CursorDirective { SetCursorBasedOnStyle, SetCursor, DoNotSetCursor };
 
 enum HitTestFilter { HitTestAll, HitTestSelf, HitTestDescendants };
 
@@ -776,6 +779,8 @@ class RenderObject : public CachedResourceClient {
   // inline continuation's outline style instead.
   // This is typically only relevant when repainting.
   virtual RenderStyle* outlineStyleForRepaint() const { return style(); }
+
+  virtual CursorDirective getCursor(const LayoutPoint&, Cursor&) const;
 
   void getTextDecorationColors(int decorations,
                                Color& underline,
