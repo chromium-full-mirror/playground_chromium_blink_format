@@ -296,7 +296,7 @@ void FrameSelection::setSelection(const VisibleSelection& newSelection,
   m_selection = s;
   setCaretRectNeedsUpdate();
 
-  if (!s.isNone())
+  if (!s.isNone() && !(options & DoNotSetFocus))
     setFocusedNodeIfNeeded();
 
   updateAppearance();
@@ -432,7 +432,7 @@ void FrameSelection::respondToNodeModification(Node* node,
     clearRenderViewSelection(m_selection.start());
 
   if (clearDOMTreeSelection)
-    setSelection(VisibleSelection(), 0);
+    setSelection(VisibleSelection(), DoNotSetFocus);
 }
 
 static void updatePositionAfterAdoptingTextReplacement(Position& position,
@@ -487,7 +487,7 @@ void FrameSelection::textWillBeReplaced(CharacterData* node,
     VisibleSelection newSelection;
     newSelection.setWithoutValidation(base, extent);
     m_frame->document()->updateLayout();
-    setSelection(newSelection, 0);
+    setSelection(newSelection, DoNotSetFocus);
   }
 }
 

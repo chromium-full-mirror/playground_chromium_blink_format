@@ -133,6 +133,7 @@ class FrameSelection : private CaretBase {
     CloseTyping = 1 << 1,
     ClearTypingStyle = 1 << 2,
     SpellCorrectionTriggered = 1 << 3,
+    DoNotSetFocus = 1 << 4,
   };
   typedef unsigned SetSelectionOptions;  // Union of values in
                                          // SetSelectionOption and
