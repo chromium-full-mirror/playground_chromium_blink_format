@@ -1776,6 +1776,9 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getBoolValueForKey(WebPreferencesKey::webAudioEnabledKey()));
 #endif
 
+  settings->setApplicationChromeMode(
+      store.getBoolValueForKey(WebPreferencesKey::applicationChromeModeKey()));
+
   platformPreferencesDidChange(store);
 }
 

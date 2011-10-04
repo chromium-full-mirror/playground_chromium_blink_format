@@ -207,7 +207,13 @@ namespace WebKit {
                                                                           webAudioEnabled,                   \
                                                                           Bool,                              \
                                                                           bool,                              \
-                                                                          false)
+                                                                          false)                             \
+                                                                          macro(                             \
+                                                                              ApplicationChromeModeEnabled,  \
+                                                                              applicationChromeMode,         \
+                                                                              Bool,                          \
+                                                                              bool,                          \
+                                                                              false)
 
 #define FOR_EACH_WEBKIT_DOUBLE_PREFERENCE(macro) \
   macro(PDFScaleFactor, pdfScaleFactor, Double, double, 0)

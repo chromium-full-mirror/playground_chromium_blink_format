@@ -200,6 +200,13 @@ WK_EXPORT void WKPreferencesSetMockScrollbarsEnabled(
 WK_EXPORT bool WKPreferencesGetMockScrollbarsEnabled(
     WKPreferencesRef preferencesRef);
 
+// Defaults to false.
+WK_EXPORT void WKPreferencesSetApplicationChromeModeEnabled(
+    WKPreferencesRef preferencesRef,
+    bool enabled);
+WK_EXPORT bool WKPreferencesGetApplicationChromeModeEnabled(
+    WKPreferencesRef preferencesRef);
+
 #ifdef __cplusplus
 }
 #endif
