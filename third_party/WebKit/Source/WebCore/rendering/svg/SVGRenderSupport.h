@@ -83,8 +83,6 @@ class SVGRenderSupport {
                                     bool fixed);
   static void mapLocalToContainer(const RenderObject*,
                                   RenderBoxModelObject* repaintContainer,
-                                  bool useTransforms,
-                                  bool fixed,
                                   TransformState&,
                                   bool* wasFixed = 0);
 

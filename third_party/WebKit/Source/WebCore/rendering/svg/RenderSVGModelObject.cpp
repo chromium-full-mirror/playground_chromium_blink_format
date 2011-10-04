@@ -57,12 +57,12 @@ void RenderSVGModelObject::computeRectForRepaint(
 
 void RenderSVGModelObject::mapLocalToContainer(
     RenderBoxModelObject* repaintContainer,
-    bool fixed,
-    bool useTransforms,
+    bool /* fixed */,
+    bool /* useTransforms */,
     TransformState& transformState,
     bool* wasFixed) const {
-  SVGRenderSupport::mapLocalToContainer(
-      this, repaintContainer, fixed, useTransforms, transformState, wasFixed);
+  SVGRenderSupport::mapLocalToContainer(this, repaintContainer, transformState,
+                                        wasFixed);
 }
 
 // Copied from RenderBox, this method likely requires further refactoring to
@@ -82,11 +82,11 @@ LayoutRect RenderSVGModelObject::outlineBoundsForRepaint(
   return containerRelativeQuad.enclosingBoundingBox();
 }
 
-void RenderSVGModelObject::absoluteRects(Vector<LayoutRect>&,
-                                         const LayoutPoint&) {
-  // This code path should never be taken for SVG, as we're assuming
-  // useTransforms=true everywhere, absoluteQuads should be used.
-  ASSERT_NOT_REACHED();
+void RenderSVGModelObject::absoluteRects(Vector<LayoutRect>& rects,
+                                         const LayoutPoint& accumulatedOffset) {
+  LayoutRect rect = enclosingLayoutRect(strokeBoundingBox());
+  rect.moveBy(accumulatedOffset);
+  rects.append(rect);
 }
 
 void RenderSVGModelObject::absoluteQuads(Vector<FloatQuad>& quads,
