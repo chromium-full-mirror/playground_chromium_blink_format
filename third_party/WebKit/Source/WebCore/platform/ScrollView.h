@@ -320,7 +320,7 @@ class ScrollView : public Widget, public ScrollableArea {
   // On Mac the underlying NSScrollView just does the scrolling, but on other
   // platforms
   // (like Windows), we need this function in order to do the scroll ourselves.
-  bool wheelEvent(PlatformWheelEvent&);
+  bool wheelEvent(const PlatformWheelEvent&);
 #if ENABLE(GESTURE_EVENTS)
   void gestureEvent(const PlatformGestureEvent&);
 #endif
