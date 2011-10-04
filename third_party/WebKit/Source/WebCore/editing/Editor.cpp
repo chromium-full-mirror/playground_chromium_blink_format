@@ -2318,13 +2318,15 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
 
   Vector<TextCheckingResult> results;
   if (shouldMarkGrammar)
-    textChecker()->checkTextOfParagraph(
-        grammarParagraph.textCharacters(), grammarParagraph.textLength(),
-        resolveTextCheckingTypeMask(textCheckingOptions), results);
+    checkTextOfParagraph(textChecker(), grammarParagraph.textCharacters(),
+                         grammarParagraph.textLength(),
+                         resolveTextCheckingTypeMask(textCheckingOptions),
+                         results);
   else
-    textChecker()->checkTextOfParagraph(
-        spellingParagraph.textCharacters(), spellingParagraph.textLength(),
-        resolveTextCheckingTypeMask(textCheckingOptions), results);
+    checkTextOfParagraph(textChecker(), spellingParagraph.textCharacters(),
+                         spellingParagraph.textLength(),
+                         resolveTextCheckingTypeMask(textCheckingOptions),
+                         results);
 
   // If this checking is only for showing correction panel, we shouldn't bother
   // to mark misspellings.
