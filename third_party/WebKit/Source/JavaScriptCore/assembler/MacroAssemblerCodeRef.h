@@ -108,7 +108,9 @@ class FunctionPtr {
   }
 
 #if CALLING_CONVENTION_IS_CDECL
+#ifndef STDCALL
 #define STDCALL __attribute__((stdcall))
+#endif
   template <typename returnType>
   FunctionPtr(returnType(STDCALL* value)()) : m_value((void*)value) {
     ASSERT_VALID_CODE_POINTER(m_value);
