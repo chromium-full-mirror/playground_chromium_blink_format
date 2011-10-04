@@ -185,8 +185,6 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
 
   static void visitChildren(JSCell*, SlotVisitor&);
 
-  static const ClassInfo s_info;
-
  protected:
   QtRuntimeMetaMethodData* d_func() const {
     return reinterpret_cast<QtRuntimeMetaMethodData*>(d_ptr);
@@ -237,8 +235,6 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
       ExecState*,
       PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
-
-  static const ClassInfo s_info;
 
  protected:
   QtRuntimeConnectionMethodData* d_func() const {

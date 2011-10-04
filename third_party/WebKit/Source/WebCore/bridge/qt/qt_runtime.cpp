@@ -1498,10 +1498,6 @@ static int findSignalIndex(const QMetaObject* meta,
   return index;
 }
 
-const ClassInfo QtRuntimeMetaMethod::s_info = {
-    "QtRuntimeMethod", &Base::s_info, 0, 0,
-    CREATE_METHOD_TABLE(QtRuntimeMetaMethod)};
-
 QtRuntimeMetaMethod::QtRuntimeMetaMethod(ExecState* exec,
                                          Structure* structure,
                                          const Identifier& identifier)
@@ -1684,10 +1680,6 @@ JSValue QtRuntimeMetaMethod::disconnectGetter(ExecState* exec,
 // ===============
 
 QMultiMap<QObject*, QtConnectionObject*> QtRuntimeConnectionMethod::connections;
-
-const ClassInfo QtRuntimeConnectionMethod::s_info = {
-    "QtRuntimeMethod", &Base::s_info, 0, 0,
-    CREATE_METHOD_TABLE(QtRuntimeConnectionMethod)};
 
 QtRuntimeConnectionMethod::QtRuntimeConnectionMethod(
     ExecState* exec,
