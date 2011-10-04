@@ -81,6 +81,7 @@ class Plugin : public ThreadSafeRefCounted<Plugin> {
 
   // Returns the plug-in controller for this plug-in.
   PluginController* controller() { return m_pluginController; }
+  const PluginController* controller() const { return m_pluginController; }
 
   virtual ~Plugin();
 
@@ -101,6 +102,10 @@ class Plugin : public ThreadSafeRefCounted<Plugin> {
   // caller.
   virtual void paint(WebCore::GraphicsContext*,
                      const WebCore::IntRect& dirtyRect) = 0;
+
+  // Invalidate native tintable controls. The passed-in context is in window
+  // coordinates.
+  virtual void updateControlTints(WebCore::GraphicsContext*);
 
   // Tells the plug-in to draw itself into a bitmap, and return that.
   virtual PassRefPtr<ShareableBitmap> snapshot() = 0;
