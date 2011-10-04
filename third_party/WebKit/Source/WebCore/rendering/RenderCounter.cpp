@@ -327,6 +327,8 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
   // we are trying to find a place for. This is the next renderer to be checked.
   RenderObject* currentRenderer = previousInPreOrder(counterOwner);
   previousSibling = 0;
+  RefPtr<CounterNode> previousSiblingProtector = 0;
+
   while (currentRenderer) {
     CounterNode* currentCounter =
         makeCounterNode(currentRenderer, identifier, false);
@@ -334,8 +336,8 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
       // We may be at the end of our search.
       if (currentCounter) {
         // We have a suitable counter on the EndSearchRenderer.
-        if (previousSibling) {  // But we already found another counter that we
-                                // come after.
+        if (previousSiblingProtector) {  // But we already found another counter
+                                         // that we come after.
           if (currentCounter->actsAsReset()) {
             // We found a reset counter that is on a renderer that is a sibling
             // of ours or a parent.
@@ -359,8 +361,10 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
             // In these cases the identified previousSibling will be invalid as
             // its parent is different from
             // our identified parent.
-            if (previousSibling->parent() != currentCounter)
-              previousSibling = 0;
+            if (previousSiblingProtector->parent() != currentCounter)
+              previousSiblingProtector = 0;
+
+            previousSibling = previousSiblingProtector.get();
             return true;
           }
           // CurrentCounter, the counter at the EndSearchRenderer, is not reset.
@@ -370,8 +374,10 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
             // counter that is attached
             // to an ancestor of the placed counter's owner renderer we know we
             // are a sibling of that node.
-            ASSERT(currentCounter->parent() == previousSibling->parent());
+            ASSERT(currentCounter->parent() ==
+                   previousSiblingProtector->parent());
             parent = currentCounter->parent();
+            previousSibling = previousSiblingProtector.get();
             return true;
           }
         } else {
@@ -390,6 +396,7 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
               return parent;
             }
             parent = currentCounter;
+            previousSibling = previousSiblingProtector.get();
             return true;
           }
           if (!isReset ||
@@ -398,7 +405,7 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
             previousSibling = currentCounter;
             return true;
           }
-          previousSibling = currentCounter;
+          previousSiblingProtector = currentCounter;
         }
       }
       // We come here if the previous sibling or parent of our owner renderer
@@ -414,13 +421,13 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
       // counter being placed is attached to.
       if (currentCounter) {
         // We found a suitable counter.
-        if (previousSibling) {
+        if (previousSiblingProtector) {
           // Since we had a suitable previous counter before, we should only
           // consider this one as our
           // previousSibling if it is a reset counter and hence the current
           // previousSibling is its child.
           if (currentCounter->actsAsReset()) {
-            previousSibling = currentCounter;
+            previousSiblingProtector = currentCounter;
             // We are no longer interested in previous siblings of the
             // currentRenderer or their children
             // as counters they may have attached cannot be the previous sibling
@@ -429,7 +436,7 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
             continue;
           }
         } else
-          previousSibling = currentCounter;
+          previousSiblingProtector = currentCounter;
         currentRenderer = previousSiblingOrParent(currentRenderer);
         continue;
       }
@@ -441,7 +448,7 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
     // performance improvement would create more code duplication than is
     // worthwhile in my oppinion and may further
     // impede the readability of this already complex algorithm.
-    if (previousSibling)
+    if (previousSiblingProtector)
       currentRenderer = previousSiblingOrParent(currentRenderer);
     else
       currentRenderer = previousInPreOrder(currentRenderer);
