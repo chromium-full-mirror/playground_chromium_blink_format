@@ -52,8 +52,9 @@ class RenderRegion : public RenderReplaced {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
-  void setRegionRect(const IntRect& rect) { m_regionRect = rect; }
-  IntRect regionRect() const { return m_regionRect; }
+  void setRegionRect(const LayoutRect& rect) { m_regionRect = rect; }
+  LayoutRect regionRect() const { return m_regionRect; }
+  LayoutRect regionOverflowRect() const;
 
   void attachRegion();
   void detachRegion();
@@ -76,6 +77,9 @@ class RenderRegion : public RenderReplaced {
 
   LayoutUnit offsetFromLogicalTopOfFirstPage() const;
 
+  bool isFirstRegion() const;
+  bool isLastRegion() const;
+
  private:
   virtual const char* renderName() const { return "RenderRegion"; }
 
@@ -85,7 +89,7 @@ class RenderRegion : public RenderReplaced {
   // we need to create a dependency tree, so that layout of the
   // regions is always done before the regions themselves.
   RenderFlowThread* m_parentFlowThread;
-  IntRect m_regionRect;
+  LayoutRect m_regionRect;
 
   // This map holds unique information about a block that is split across
   // regions.

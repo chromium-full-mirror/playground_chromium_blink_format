@@ -53,6 +53,10 @@ template <typename ValueArg, size_t inlineCapacity, typename HashArg>
 class ListHashSetIterator;
 template <typename ValueArg, size_t inlineCapacity, typename HashArg>
 class ListHashSetConstIterator;
+template <typename ValueArg, size_t inlineCapacity, typename HashArg>
+class ListHashSetReverseIterator;
+template <typename ValueArg, size_t inlineCapacity, typename HashArg>
+class ListHashSetConstReverseIterator;
 
 template <typename ValueArg, size_t inlineCapacity>
 struct ListHashSetNode;
@@ -101,11 +105,19 @@ class ListHashSet {
 
  public:
   typedef ValueArg ValueType;
+
   typedef ListHashSetIterator<ValueType, inlineCapacity, HashArg> iterator;
   typedef ListHashSetConstIterator<ValueType, inlineCapacity, HashArg>
       const_iterator;
-
   friend class ListHashSetConstIterator<ValueType, inlineCapacity, HashArg>;
+
+  typedef ListHashSetReverseIterator<ValueType, inlineCapacity, HashArg>
+      reverse_iterator;
+  typedef ListHashSetConstReverseIterator<ValueType, inlineCapacity, HashArg>
+      const_reverse_iterator;
+  friend class ListHashSetConstReverseIterator<ValueType,
+                                               inlineCapacity,
+                                               HashArg>;
 
   ListHashSet();
   ListHashSet(const ListHashSet&);
@@ -122,6 +134,11 @@ class ListHashSet {
   iterator end();
   const_iterator begin() const;
   const_iterator end() const;
+
+  reverse_iterator rbegin();
+  reverse_iterator rend();
+  const_reverse_iterator rbegin() const;
+  const_reverse_iterator rend() const;
 
   ValueType& first();
   const ValueType& first() const;
@@ -162,8 +179,11 @@ class ListHashSet {
   void appendNode(Node*);
   void insertNodeBefore(Node* beforeNode, Node* newNode);
   void deleteAllNodes();
+
   iterator makeIterator(Node*);
   const_iterator makeConstIterator(Node*) const;
+  reverse_iterator makeReverseIterator(Node*);
+  const_reverse_iterator makeConstReverseIterator(Node*) const;
 
   friend void deleteAllValues<>(const ListHashSet&);
 
@@ -394,6 +414,125 @@ class ListHashSetConstIterator {
   Node* m_position;
 };
 
+template <typename ValueArg, size_t inlineCapacity, typename HashArg>
+class ListHashSetReverseIterator {
+ private:
+  typedef ListHashSet<ValueArg, inlineCapacity, HashArg> ListHashSetType;
+  typedef ListHashSetReverseIterator<ValueArg, inlineCapacity, HashArg>
+      reverse_iterator;
+  typedef ListHashSetConstIterator<ValueArg, inlineCapacity, HashArg>
+      const_reverse_iterator;
+  typedef ListHashSetNode<ValueArg, inlineCapacity> Node;
+  typedef ValueArg ValueType;
+  typedef ValueType& ReferenceType;
+  typedef ValueType* PointerType;
+
+  friend class ListHashSet<ValueArg, inlineCapacity, HashArg>;
+
+  ListHashSetReverseIterator(const ListHashSetType* set, Node* position)
+      : m_iterator(set, position) {}
+
+ public:
+  ListHashSetReverseIterator() {}
+
+  // default copy, assignment and destructor are OK
+
+  PointerType get() const { return const_cast<PointerType>(m_iterator.get()); }
+  ReferenceType operator*() const { return *get(); }
+  PointerType operator->() const { return get(); }
+
+  reverse_iterator& operator++() {
+    ++m_iterator;
+    return *this;
+  }
+
+  // postfix ++ intentionally omitted
+
+  reverse_iterator& operator--() {
+    --m_iterator;
+    return *this;
+  }
+
+  // postfix -- intentionally omitted
+
+  // Comparison.
+  bool operator==(const reverse_iterator& other) const {
+    return m_iterator == other.m_iterator;
+  }
+  bool operator!=(const reverse_iterator& other) const {
+    return m_iterator != other.m_iterator;
+  }
+
+  operator const_reverse_iterator() const { return m_iterator; }
+
+ private:
+  Node* node() { return m_iterator.node(); }
+
+  const_reverse_iterator m_iterator;
+};
+
+template <typename ValueArg, size_t inlineCapacity, typename HashArg>
+class ListHashSetConstReverseIterator {
+ private:
+  typedef ListHashSet<ValueArg, inlineCapacity, HashArg> ListHashSetType;
+  typedef ListHashSetReverseIterator<ValueArg, inlineCapacity, HashArg>
+      reverse_iterator;
+  typedef ListHashSetConstReverseIterator<ValueArg, inlineCapacity, HashArg>
+      const_reverse_iterator;
+  typedef ListHashSetNode<ValueArg, inlineCapacity> Node;
+  typedef ValueArg ValueType;
+  typedef const ValueType& ReferenceType;
+  typedef const ValueType* PointerType;
+
+  friend class ListHashSet<ValueArg, inlineCapacity, HashArg>;
+  friend class ListHashSetConstReverseIterator<ValueArg,
+                                               inlineCapacity,
+                                               HashArg>;
+
+  ListHashSetConstReverseIterator(const ListHashSetType* set, Node* position)
+      : m_set(set), m_position(position) {}
+
+ public:
+  ListHashSetConstReverseIterator() {}
+
+  PointerType get() const { return &m_position->m_value; }
+  ReferenceType operator*() const { return *get(); }
+  PointerType operator->() const { return get(); }
+
+  const_reverse_iterator& operator++() {
+    ASSERT(m_position != 0);
+    m_position = m_position->m_prev;
+    return *this;
+  }
+
+  // postfix ++ intentionally omitted
+
+  const_reverse_iterator& operator--() {
+    ASSERT(m_position != m_set->m_tail);
+    if (!m_position)
+      m_position = m_set->m_head;
+    else
+      m_position = m_position->m_next;
+    return *this;
+  }
+
+  // postfix -- intentionally omitted
+
+  // Comparison.
+  bool operator==(const const_reverse_iterator& other) const {
+    return m_position == other.m_position;
+  }
+  bool operator!=(const const_reverse_iterator& other) const {
+    return m_position != other.m_position;
+  }
+
+ private:
+  Node* node() { return m_position; }
+
+  const ListHashSetType* m_set;
+  Node* m_position;
+};
+
 template <typename ValueType, size_t inlineCapacity, typename HashFunctions>
 struct ListHashSetTranslator {
  private:
@@ -484,6 +623,30 @@ template <typename T, size_t inlineCapacity, typename U>
 inline typename ListHashSet<T, inlineCapacity, U>::const_iterator
 ListHashSet<T, inlineCapacity, U>::end() const {
   return makeConstIterator(0);
+}
+
+template <typename T, size_t inlineCapacity, typename U>
+inline typename ListHashSet<T, inlineCapacity, U>::reverse_iterator
+ListHashSet<T, inlineCapacity, U>::rbegin() {
+  return makeReverseIterator(m_tail);
+}
+
+template <typename T, size_t inlineCapacity, typename U>
+inline typename ListHashSet<T, inlineCapacity, U>::reverse_iterator
+ListHashSet<T, inlineCapacity, U>::rend() {
+  return makeReverseIterator(0);
+}
+
+template <typename T, size_t inlineCapacity, typename U>
+inline typename ListHashSet<T, inlineCapacity, U>::const_reverse_iterator
+ListHashSet<T, inlineCapacity, U>::rbegin() const {
+  return makeConstReverseIterator(m_tail);
+}
+
+template <typename T, size_t inlineCapacity, typename U>
+inline typename ListHashSet<T, inlineCapacity, U>::const_reverse_iterator
+ListHashSet<T, inlineCapacity, U>::rend() const {
+  return makeConstReverseIterator(0);
 }
 
 template <typename T, size_t inlineCapacity, typename U>
@@ -717,6 +880,19 @@ void ListHashSet<T, inlineCapacity, U>::deleteAllNodes() {
 }
 
 template <typename T, size_t inlineCapacity, typename U>
+inline ListHashSetReverseIterator<T, inlineCapacity, U>
+ListHashSet<T, inlineCapacity, U>::makeReverseIterator(Node* position) {
+  return ListHashSetReverseIterator<T, inlineCapacity, U>(this, position);
+}
+
+template <typename T, size_t inlineCapacity, typename U>
+inline ListHashSetConstReverseIterator<T, inlineCapacity, U>
+ListHashSet<T, inlineCapacity, U>::makeConstReverseIterator(
+    Node* position) const {
+  return ListHashSetConstReverseIterator<T, inlineCapacity, U>(this, position);
+}
+
+template <typename T, size_t inlineCapacity, typename U>
 inline ListHashSetIterator<T, inlineCapacity, U>
 ListHashSet<T, inlineCapacity, U>::makeIterator(Node* position) {
   return ListHashSetIterator<T, inlineCapacity, U>(this, position);
@@ -727,7 +903,6 @@ inline ListHashSetConstIterator<T, inlineCapacity, U>
 ListHashSet<T, inlineCapacity, U>::makeConstIterator(Node* position) const {
   return ListHashSetConstIterator<T, inlineCapacity, U>(this, position);
 }
-
 template <bool, typename ValueType, typename HashTableType>
 void deleteAllValues(HashTableType& collection) {
   typedef typename HashTableType::const_iterator iterator;
