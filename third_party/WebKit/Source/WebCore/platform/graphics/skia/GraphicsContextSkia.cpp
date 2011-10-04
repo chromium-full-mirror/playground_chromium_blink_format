@@ -521,9 +521,9 @@ static inline void drawInnerPath(SkCanvas* canvas,
 #endif
 }
 
-static inline SkScalar getFocusRingOutset(int width) {
+static inline SkScalar getFocusRingOutset() {
 #if PLATFORM(CHROMIUM) && OS(DARWIN)
-  return (width * 0.5f) + 0.25f;
+  return 0.75f;
 #else
   return 0.5f;
 #endif
@@ -541,7 +541,7 @@ void GraphicsContext::drawFocusRing(const Vector<IntRect>& rects,
     return;
 
   SkRegion focusRingRegion;
-  const SkScalar focusRingOutset = getFocusRingOutset(width);
+  const SkScalar focusRingOutset = getFocusRingOutset();
   for (unsigned i = 0; i < rectCount; i++) {
     SkIRect r = rects[i];
     r.inset(-focusRingOutset, -focusRingOutset);
