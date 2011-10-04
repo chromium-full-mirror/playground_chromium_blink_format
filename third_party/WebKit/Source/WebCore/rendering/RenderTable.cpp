@@ -1246,8 +1246,9 @@ LayoutUnit RenderTable::firstLineBoxBaseline() const {
 
 LayoutRect RenderTable::overflowClipRect(
     const LayoutPoint& location,
+    RenderRegion* region,
     OverlayScrollbarSizeRelevancy relevancy) {
-  LayoutRect rect = RenderBlock::overflowClipRect(location, relevancy);
+  LayoutRect rect = RenderBlock::overflowClipRect(location, region, relevancy);
 
   // If we have a caption, expand the clip to include the caption.
   // FIXME: Technically this is wrong, but it's virtually impossible to fix this
@@ -1280,7 +1281,7 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request,
 
   // Check kids first.
   if (!hasOverflowClip() ||
-      overflowClipRect(adjustedLocation)
+      overflowClipRect(adjustedLocation, result.region())
           .intersects(result.rectForPoint(pointInContainer))) {
     for (RenderObject* child = lastChild(); child;
          child = child->previousSibling()) {

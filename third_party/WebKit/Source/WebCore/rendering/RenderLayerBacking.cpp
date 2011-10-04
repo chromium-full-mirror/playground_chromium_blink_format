@@ -211,7 +211,8 @@ void RenderLayerBacking::updateCompositedBounds() {
 
     if (m_owningLayer != rootLayer)
       clippingBounds.intersect(
-          m_owningLayer->backgroundClipRect(rootLayer, true).rect());
+          m_owningLayer->backgroundClipRect(rootLayer, 0, true)
+              .rect());  // FIXME: Incorrect for CSS regions.
 
     LayoutPoint delta;
     m_owningLayer->convertToLayerCoords(rootLayer, delta);
@@ -357,7 +358,8 @@ bool RenderLayerBacking::updateGraphicsLayerConfiguration() {
 static LayoutRect clipBox(RenderBox* renderer) {
   LayoutRect result = PaintInfo::infiniteRect();
   if (renderer->hasOverflowClip())
-    result = renderer->overflowClipRect(LayoutPoint());
+    result = renderer->overflowClipRect(
+        LayoutPoint(), 0);  // FIXME: Incorrect for CSS regions.
 
   if (renderer->hasClip())
     result.intersect(renderer->clipRect(LayoutPoint()));
@@ -424,7 +426,8 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
     // normally when computing clip rects
     // for a compositing layer, rootLayer is the layer itself.
     LayoutRect parentClipRect =
-        m_owningLayer->backgroundClipRect(compAncestor, true).rect();
+        m_owningLayer->backgroundClipRect(compAncestor, 0, true)
+            .rect();  // FIXME: Incorrect for CSS regions.
     ASSERT(parentClipRect != PaintInfo::infiniteRect());
     m_ancestorClippingLayer->setPosition(
         FloatPoint() +
@@ -1156,8 +1159,9 @@ void RenderLayerBacking::paintIntoLayer(
   // Calculate the clip rects we should use.
   LayoutRect layerBounds;
   ClipRect damageRect, clipRectToApply, outlineRect;
-  m_owningLayer->calculateRects(rootLayer, paintDirtyRect, layerBounds,
-                                damageRect, clipRectToApply, outlineRect);
+  m_owningLayer->calculateRects(
+      rootLayer, 0, paintDirtyRect, layerBounds, damageRect, clipRectToApply,
+      outlineRect);  // FIXME: Incorrect for CSS regions.
 
   LayoutPoint paintOffset =
       toPoint(layerBounds.location() - m_owningLayer->renderBoxLocation());

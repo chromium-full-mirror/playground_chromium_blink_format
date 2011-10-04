@@ -2750,10 +2750,11 @@ void RenderLayer::paint(GraphicsContext* p,
                         const LayoutRect& damageRect,
                         PaintBehavior paintBehavior,
                         RenderObject* paintingRoot,
-                        RenderRegion* region) {
+                        RenderRegion* region,
+                        PaintLayerFlags paintFlags) {
   OverlapTestRequestMap overlapTestRequests;
   paintLayer(this, p, damageRect, paintBehavior, paintingRoot, region,
-             &overlapTestRequests);
+             &overlapTestRequests, paintFlags);
   OverlapTestRequestMap::iterator end = overlapTestRequests.end();
   for (OverlapTestRequestMap::iterator it = overlapTestRequests.begin();
        it != end; ++it)
@@ -2921,7 +2922,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
     // Make sure the parent's clip rects have been calculated.
     ClipRect clipRect = paintDirtyRect;
     if (parent()) {
-      clipRect = backgroundClipRect(rootLayer,
+      clipRect = backgroundClipRect(rootLayer, region,
                                     paintFlags & PaintLayerTemporaryClipRects);
       clipRect.intersect(paintDirtyRect);
 
@@ -2972,7 +2973,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
   // Calculate the clip rects we should use.
   LayoutRect layerBounds;
   ClipRect damageRect, clipRectToApply, outlineRect;
-  calculateRects(rootLayer, paintDirtyRect, layerBounds, damageRect,
+  calculateRects(rootLayer, region, paintDirtyRect, layerBounds, damageRect,
                  clipRectToApply, outlineRect,
                  localPaintFlags & PaintLayerTemporaryClipRects);
   LayoutPoint paintOffset =
@@ -3454,8 +3455,9 @@ RenderLayer* RenderLayer::hitTestLayer(
   if (transform() && !appliedTransform) {
     // Make sure the parent's clip rects have been calculated.
     if (parent()) {
-      ClipRect clipRect = backgroundClipRect(rootLayer, useTemporaryClipRects,
-                                             IncludeOverlayScrollbarSize);
+      ClipRect clipRect =
+          backgroundClipRect(rootLayer, result.region(), useTemporaryClipRects,
+                             IncludeOverlayScrollbarSize);
       // Go ahead and test the enclosing clip now.
       if (!clipRect.intersects(hitTestArea))
         return 0;
@@ -3542,8 +3544,8 @@ RenderLayer* RenderLayer::hitTestLayer(
   ClipRect bgRect;
   ClipRect fgRect;
   ClipRect outlineRect;
-  calculateRects(rootLayer, hitTestRect, layerBounds, bgRect, fgRect,
-                 outlineRect, useTemporaryClipRects,
+  calculateRects(rootLayer, result.region(), hitTestRect, layerBounds, bgRect,
+                 fgRect, outlineRect, useTemporaryClipRects,
                  IncludeOverlayScrollbarSize);
 
   // The following are used for keeping track of the z-depth of the hit point of
@@ -3881,6 +3883,7 @@ RenderLayer* RenderLayer::hitTestChildLayerColumns(
 }
 
 void RenderLayer::updateClipRects(const RenderLayer* rootLayer,
+                                  RenderRegion* region,
                                   OverlayScrollbarSizeRelevancy relevancy) {
   if (m_clipRects) {
     ASSERT(rootLayer == m_clipRectsRoot);
@@ -3892,10 +3895,10 @@ void RenderLayer::updateClipRects(const RenderLayer* rootLayer,
   // examine the parent.  We want to cache clip rects with us as the root.
   RenderLayer* parentLayer = rootLayer != this ? parent() : 0;
   if (parentLayer)
-    parentLayer->updateClipRects(rootLayer, relevancy);
+    parentLayer->updateClipRects(rootLayer, region, relevancy);
 
   ClipRects clipRects;
-  calculateClipRects(rootLayer, clipRects, true, relevancy);
+  calculateClipRects(rootLayer, region, clipRects, true, relevancy);
 
   if (parentLayer && parentLayer->clipRects() &&
       clipRects == *parentLayer->clipRects())
@@ -3910,6 +3913,7 @@ void RenderLayer::updateClipRects(const RenderLayer* rootLayer,
 
 void RenderLayer::calculateClipRects(
     const RenderLayer* rootLayer,
+    RenderRegion* region,
     ClipRects& clipRects,
     bool useCached,
     OverlayScrollbarSizeRelevancy relevancy) const {
@@ -3930,7 +3934,7 @@ void RenderLayer::calculateClipRects(
     if (useCached && parentLayer->clipRects())
       clipRects = *parentLayer->clipRects();
     else
-      parentLayer->calculateClipRects(rootLayer, clipRects);
+      parentLayer->calculateClipRects(rootLayer, region, clipRects);
   } else
     clipRects.reset(PaintInfo::infiniteRect());
 
@@ -3959,7 +3963,7 @@ void RenderLayer::calculateClipRects(
 
     if (renderer()->hasOverflowClip()) {
       ClipRect newOverflowClip =
-          toRenderBox(renderer())->overflowClipRect(offset, relevancy);
+          toRenderBox(renderer())->overflowClipRect(offset, region, relevancy);
       if (renderer()->style()->hasBorderRadius())
         newOverflowClip.setHasRadius(true);
       clipRects.setOverflowClipRect(
@@ -3982,27 +3986,31 @@ void RenderLayer::calculateClipRects(
 
 void RenderLayer::parentClipRects(
     const RenderLayer* rootLayer,
+    RenderRegion* region,
     ClipRects& clipRects,
     bool temporaryClipRects,
     OverlayScrollbarSizeRelevancy relevancy) const {
   ASSERT(parent());
   if (temporaryClipRects) {
-    parent()->calculateClipRects(rootLayer, clipRects, false, relevancy);
+    parent()->calculateClipRects(rootLayer, region, clipRects, false,
+                                 relevancy);
     return;
   }
 
-  parent()->updateClipRects(rootLayer, relevancy);
+  parent()->updateClipRects(rootLayer, region, relevancy);
   clipRects = *parent()->clipRects();
 }
 
 ClipRect RenderLayer::backgroundClipRect(
     const RenderLayer* rootLayer,
+    RenderRegion* region,
     bool temporaryClipRects,
     OverlayScrollbarSizeRelevancy relevancy) const {
   ClipRect backgroundRect;
   if (parent()) {
     ClipRects parentRects;
-    parentClipRects(rootLayer, parentRects, temporaryClipRects, relevancy);
+    parentClipRects(rootLayer, region, parentRects, temporaryClipRects,
+                    relevancy);
     backgroundRect =
         renderer()->style()->position() == FixedPosition
             ? parentRects.fixedClipRect()
@@ -4019,6 +4027,7 @@ ClipRect RenderLayer::backgroundClipRect(
 
 void RenderLayer::calculateRects(
     const RenderLayer* rootLayer,
+    RenderRegion* region,
     const LayoutRect& paintDirtyRect,
     LayoutRect& layerBounds,
     ClipRect& backgroundRect,
@@ -4028,7 +4037,7 @@ void RenderLayer::calculateRects(
     OverlayScrollbarSizeRelevancy relevancy) const {
   if (rootLayer != this && parent()) {
     backgroundRect =
-        backgroundClipRect(rootLayer, temporaryClipRects, relevancy);
+        backgroundClipRect(rootLayer, region, temporaryClipRects, relevancy);
     backgroundRect.intersect(paintDirtyRect);
   } else
     backgroundRect = paintDirtyRect;
@@ -4045,7 +4054,7 @@ void RenderLayer::calculateRects(
     // This layer establishes a clip of some kind.
     if (renderer()->hasOverflowClip()) {
       foregroundRect.intersect(
-          toRenderBox(renderer())->overflowClipRect(offset, relevancy));
+          toRenderBox(renderer())->overflowClipRect(offset, region, relevancy));
       if (renderer()->style()->hasBorderRadius())
         foregroundRect.setHasRadius(true);
     }
@@ -4063,23 +4072,35 @@ void RenderLayer::calculateRects(
     // overflow,
     // since any visual overflow like box-shadow or border-outset is not clipped
     // by overflow:auto/hidden.
-    LayoutRect layerBoundsWithVisualOverflow =
-        renderBox()->visualOverflowRect();
-    renderBox()->flipForWritingMode(
-        layerBoundsWithVisualOverflow);  // Layers are in physical coordinates,
-                                         // so the overflow has to be flipped.
-    layerBoundsWithVisualOverflow.moveBy(offset);
-    backgroundRect.intersect(layerBoundsWithVisualOverflow);
+    if (renderBox()->hasVisualOverflow()) {
+      // FIXME: Does not do the right thing with CSS regions yet, since we don't
+      // yet factor in the
+      // individual region boxes as overflow.
+      LayoutRect layerBoundsWithVisualOverflow =
+          renderBox()->visualOverflowRect();
+      renderBox()->flipForWritingMode(
+          layerBoundsWithVisualOverflow);  // Layers are in physical
+                                           // coordinates, so the overflow has
+                                           // to be flipped.
+      layerBoundsWithVisualOverflow.moveBy(offset);
+      backgroundRect.intersect(layerBoundsWithVisualOverflow);
+    } else {
+      // Shift the bounds to be for our region only.
+      LayoutRect bounds = renderBox()->borderBoxRectInRegion(region);
+      bounds.moveBy(offset);
+      backgroundRect.intersect(bounds);
+    }
   }
 }
 
 LayoutRect RenderLayer::childrenClipRect() const {
   // FIXME: border-radius not accounted for.
+  // FIXME: Regions not accounted for.
   RenderView* renderView = renderer()->view();
   RenderLayer* clippingRootLayer = clippingRoot();
   LayoutRect layerBounds;
   ClipRect backgroundRect, foregroundRect, outlineRect;
-  calculateRects(clippingRootLayer, renderView->unscaledDocumentRect(),
+  calculateRects(clippingRootLayer, 0, renderView->unscaledDocumentRect(),
                  layerBounds, backgroundRect, foregroundRect, outlineRect);
   return clippingRootLayer->renderer()
       ->localToAbsoluteQuad(FloatQuad(foregroundRect.rect()))
@@ -4088,11 +4109,12 @@ LayoutRect RenderLayer::childrenClipRect() const {
 
 LayoutRect RenderLayer::selfClipRect() const {
   // FIXME: border-radius not accounted for.
+  // FIXME: Regions not accounted for.
   RenderView* renderView = renderer()->view();
   RenderLayer* clippingRootLayer = clippingRoot();
   LayoutRect layerBounds;
   ClipRect backgroundRect, foregroundRect, outlineRect;
-  calculateRects(clippingRootLayer, renderView->documentRect(), layerBounds,
+  calculateRects(clippingRootLayer, 0, renderView->documentRect(), layerBounds,
                  backgroundRect, foregroundRect, outlineRect);
   return clippingRootLayer->renderer()
       ->localToAbsoluteQuad(FloatQuad(backgroundRect.rect()))
@@ -4119,7 +4141,10 @@ void RenderLayer::repaintBlockSelectionGaps() {
   LayoutRect rect = m_blockSelectionGapsBounds;
   rect.move(-scrolledContentOffset());
   if (renderer()->hasOverflowClip())
-    rect.intersect(toRenderBox(renderer())->overflowClipRect(LayoutPoint()));
+    rect.intersect(
+        toRenderBox(renderer())
+            ->overflowClipRect(LayoutPoint(),
+                               0));  // FIXME: Regions not accounted for.
   if (renderer()->hasClip())
     rect.intersect(toRenderBox(renderer())->clipRect(LayoutPoint()));
   if (!rect.isEmpty())

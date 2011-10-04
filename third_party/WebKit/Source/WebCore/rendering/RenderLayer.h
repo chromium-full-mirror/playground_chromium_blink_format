@@ -457,6 +457,16 @@ class RenderLayer : public ScrollableArea {
   bool hasAutoZIndex() const { return renderer()->style()->hasAutoZIndex(); }
   int zIndex() const { return renderer()->style()->zIndex(); }
 
+  enum PaintLayerFlag {
+    PaintLayerHaveTransparency = 1,
+    PaintLayerAppliedTransform = 1 << 1,
+    PaintLayerTemporaryClipRects = 1 << 2,
+    PaintLayerPaintingReflection = 1 << 3,
+    PaintLayerPaintingOverlayScrollbars = 1 << 4
+  };
+
+  typedef unsigned PaintLayerFlags;
+
   // The two main functions that use the layer system.  The paint method
   // paints the layers that intersect the damage rect from back to
   // front.  The hitTest method looks for mouse events by walking
@@ -465,7 +475,8 @@ class RenderLayer : public ScrollableArea {
              const LayoutRect& damageRect,
              PaintBehavior = PaintBehaviorNormal,
              RenderObject* paintingRoot = 0,
-             RenderRegion* = 0);
+             RenderRegion* = 0,
+             PaintLayerFlags = 0);
   bool hitTest(const HitTestRequest&, HitTestResult&);
   void paintOverlayScrollbars(GraphicsContext*,
                               const LayoutRect& damageRect,
@@ -477,6 +488,7 @@ class RenderLayer : public ScrollableArea {
   // for painting/event handling.
   void calculateRects(
       const RenderLayer* rootLayer,
+      RenderRegion*,
       const LayoutRect& paintDirtyRect,
       LayoutRect& layerBounds,
       ClipRect& backgroundRect,
@@ -488,12 +500,14 @@ class RenderLayer : public ScrollableArea {
   // Compute and cache clip rects computed with the given layer as the root
   void updateClipRects(
       const RenderLayer* rootLayer,
+      RenderRegion*,
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize);
   // Compute and return the clip rects. If useCached is true, will used
   // previously computed clip rects on ancestors
   // (rather than computing them all from scratch up the parent chain).
   void calculateClipRects(
       const RenderLayer* rootLayer,
+      RenderRegion*,
       ClipRects&,
       bool useCached = false,
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize) const;
@@ -631,16 +645,6 @@ class RenderLayer : public ScrollableArea {
 
   void updateLayerListsIfNeeded();
   void updateCompositingAndLayerListsIfNeeded();
-
-  enum PaintLayerFlag {
-    PaintLayerHaveTransparency = 1,
-    PaintLayerAppliedTransform = 1 << 1,
-    PaintLayerTemporaryClipRects = 1 << 2,
-    PaintLayerPaintingReflection = 1 << 3,
-    PaintLayerPaintingOverlayScrollbars = 1 << 4
-  };
-
-  typedef unsigned PaintLayerFlags;
 
   void paintLayer(RenderLayer* rootLayer,
                   GraphicsContext*,
@@ -815,11 +819,13 @@ class RenderLayer : public ScrollableArea {
 
   void parentClipRects(
       const RenderLayer* rootLayer,
+      RenderRegion*,
       ClipRects&,
       bool temporaryClipRects = false,
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize) const;
   ClipRect backgroundClipRect(
       const RenderLayer* rootLayer,
+      RenderRegion*,
       bool temporaryClipRects,
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize) const;
 

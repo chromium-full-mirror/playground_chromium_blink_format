@@ -71,10 +71,10 @@ class RenderRegion : public RenderReplaced {
                                               LayoutUnit logicalLeftInset,
                                               LayoutUnit logicalRightInset,
                                               bool containingBlockChainIsInset);
-  void removeRenderBoxRegionInfo(const RenderBox*);
+  RenderBoxRegionInfo* takeRenderBoxRegionInfo(const RenderBox*);
   void deleteAllRenderBoxRegionInfo();
 
-  bool matchesRenderFlowThreadLogicalWidth() const;
+  LayoutUnit offsetFromLogicalTopOfFirstPage() const;
 
  private:
   virtual const char* renderName() const { return "RenderRegion"; }

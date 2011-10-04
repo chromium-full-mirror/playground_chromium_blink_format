@@ -325,7 +325,8 @@ void RenderSVGRoot::paint(PaintInfo& paintInfo,
   childPaintInfo.context->save();
 
   // Apply initial viewport clip - not affected by overflow handling
-  childPaintInfo.context->clip(overflowClipRect(borderBoxOriginInContainer));
+  childPaintInfo.context->clip(
+      overflowClipRect(borderBoxOriginInContainer, paintInfo.renderRegion));
 
   // Convert from container offsets (html renderers) to a relative transform
   // (svg renderers).

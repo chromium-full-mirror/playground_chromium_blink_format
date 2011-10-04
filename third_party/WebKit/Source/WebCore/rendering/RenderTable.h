@@ -253,6 +253,7 @@ class RenderTable : public RenderBlock {
 
   virtual LayoutRect overflowClipRect(
       const LayoutPoint& location,
+      RenderRegion*,
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize);
 
   virtual void addOverflowFromChildren();

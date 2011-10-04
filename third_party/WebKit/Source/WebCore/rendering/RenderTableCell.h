@@ -132,11 +132,6 @@ class RenderTableCell : public RenderBlock {
 
   void setOverrideHeightFromRowHeight(int);
 
-  bool hasVisualOverflow() const {
-    return m_overflow &&
-           !borderBoxRect().contains(m_overflow->visualOverflowRect());
-  }
-
   virtual void scrollbarsChanged(bool horizontalScrollbarChanged,
                                  bool verticalScrollbarChanged);
 

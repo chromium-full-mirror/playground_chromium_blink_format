@@ -755,7 +755,7 @@ static void writeLayers(TextStream& ts,
   // Calculate the clip rects we should use.
   IntRect layerBounds;
   ClipRect damageRect, clipRectToApply, outlineRect;
-  l->calculateRects(rootLayer, paintDirtyRect, layerBounds, damageRect,
+  l->calculateRects(rootLayer, 0, paintDirtyRect, layerBounds, damageRect,
                     clipRectToApply, outlineRect, true);
 
   // Ensure our lists are up-to-date.

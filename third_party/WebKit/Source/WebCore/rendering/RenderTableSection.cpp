@@ -1317,7 +1317,7 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
   LayoutPoint adjustedLocation = accumulatedOffset + location();
 
   if (hasOverflowClip() &&
-      !overflowClipRect(adjustedLocation)
+      !overflowClipRect(adjustedLocation, result.region())
            .intersects(result.rectForPoint(pointInContainer)))
     return false;
 
