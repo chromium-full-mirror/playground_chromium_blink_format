@@ -476,6 +476,10 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
         shouldStayOnPageAfterHandlingBeforeUnload;
   }
 
+  void addChromeInputField();
+  void removeChromeInputField();
+  void focusWebView();
+
   void setPOSIXLocale(JSStringRef locale);
 
   void setWebViewEditable(bool);

@@ -71,6 +71,10 @@ class PlatformWebView {
   WKRect windowFrame();
   void setWindowFrame(WKRect);
 
+  void addChromeInputField();
+  void removeChromeInputField();
+  void makeWebViewFirstResponder();
+
  private:
   PlatformWKView m_view;
   PlatformWindow m_window;
