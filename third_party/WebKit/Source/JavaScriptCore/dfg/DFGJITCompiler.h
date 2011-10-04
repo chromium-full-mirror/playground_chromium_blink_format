@@ -315,9 +315,7 @@ class JITCompiler : public MacroAssembler {
   }
 
   // Helper methods to get predictions
-  PredictedType getPrediction(Node& node) {
-    return graph().getPrediction(node, codeBlock());
-  }
+  PredictedType getPrediction(Node& node) { return node.prediction(); }
   PredictedType getPrediction(NodeIndex nodeIndex) {
     return getPrediction(graph()[nodeIndex]);
   }

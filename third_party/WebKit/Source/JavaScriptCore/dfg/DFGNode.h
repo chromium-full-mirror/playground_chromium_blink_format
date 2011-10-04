@@ -454,7 +454,8 @@ struct Node {
       : op(op),
         codeOrigin(codeOrigin),
         m_virtualRegister(InvalidVirtualRegister),
-        m_refCount(0) {
+        m_refCount(0),
+        m_prediction(PredictNone) {
     ASSERT(!(op & NodeHasVarArgs));
     ASSERT(!hasArithNodeFlags());
     children.fixed.child1 = child1;
@@ -473,7 +474,8 @@ struct Node {
         codeOrigin(codeOrigin),
         m_virtualRegister(InvalidVirtualRegister),
         m_refCount(0),
-        m_opInfo(imm.m_value) {
+        m_opInfo(imm.m_value),
+        m_prediction(PredictNone) {
     ASSERT(!(op & NodeHasVarArgs));
     children.fixed.child1 = child1;
     children.fixed.child2 = child2;
@@ -493,7 +495,8 @@ struct Node {
         m_virtualRegister(InvalidVirtualRegister),
         m_refCount(0),
         m_opInfo(imm1.m_value),
-        m_opInfo2(safeCast<unsigned>(imm2.m_value)) {
+        m_opInfo2(safeCast<unsigned>(imm2.m_value)),
+        m_prediction(PredictNone) {
     ASSERT(!(op & NodeHasVarArgs));
     children.fixed.child1 = child1;
     children.fixed.child2 = child2;
@@ -514,7 +517,8 @@ struct Node {
         m_virtualRegister(InvalidVirtualRegister),
         m_refCount(0),
         m_opInfo(imm1.m_value),
-        m_opInfo2(safeCast<unsigned>(imm2.m_value)) {
+        m_opInfo2(safeCast<unsigned>(imm2.m_value)),
+        m_prediction(PredictNone) {
     ASSERT(op & NodeHasVarArgs);
     children.variable.firstChild = firstChild;
     children.variable.numChildren = numChildren;
@@ -726,7 +730,7 @@ struct Node {
     return m_opInfo2;
   }
 
-  bool hasPrediction() {
+  bool hasHeapPrediction() {
     switch (op) {
       case GetById:
       case GetMethod:
@@ -745,13 +749,13 @@ struct Node {
     }
   }
 
-  PredictedType getPrediction() {
-    ASSERT(hasPrediction());
+  PredictedType getHeapPrediction() {
+    ASSERT(hasHeapPrediction());
     return static_cast<PredictedType>(m_opInfo2);
   }
 
-  bool predict(PredictedType prediction) {
-    ASSERT(hasPrediction());
+  bool predictHeap(PredictedType prediction) {
+    ASSERT(hasHeapPrediction());
 
     return mergePrediction(m_opInfo2, prediction);
   }
@@ -840,6 +844,12 @@ struct Node {
     return children.variable.numChildren;
   }
 
+  PredictedType prediction() { return m_prediction; }
+
+  bool predict(PredictedType prediction) {
+    return mergePrediction(m_prediction, prediction);
+  }
+
   // This enum value describes the type of the node.
   NodeType op;
   // Used to look up exception handling information (currently implemented as a
@@ -867,6 +877,8 @@ struct Node {
   // big enough to store a pointer.
   uintptr_t m_opInfo;
   unsigned m_opInfo2;
+  // The prediction ascribed to this node after propagation.
+  PredictedType m_prediction;
 };
 }
 }  // namespace JSC::DFG
