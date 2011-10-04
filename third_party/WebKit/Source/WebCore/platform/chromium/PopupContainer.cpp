@@ -340,9 +340,9 @@ bool PopupContainer::handleGestureEvent(
           gestureEvent.position(), gestureEvent.globalPosition(),
           gestureEvent.deltaX(), gestureEvent.deltaY(),
           gestureEvent.deltaX() / 120.0f, gestureEvent.deltaY() / 120.0f,
-          ScrollByPixelWheelEvent, /* isAccepted */ false,
-          gestureEvent.shiftKey(), gestureEvent.ctrlKey(),
-          gestureEvent.altKey(), gestureEvent.metaKey());
+          ScrollByPixelWheelEvent, gestureEvent.shiftKey(),
+          gestureEvent.ctrlKey(), gestureEvent.altKey(),
+          gestureEvent.metaKey());
       handleWheelEvent(syntheticWheelEvent);
       return true;
     }

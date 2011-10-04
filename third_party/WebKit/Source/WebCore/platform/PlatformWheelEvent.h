@@ -98,7 +98,6 @@ class PlatformWheelEvent {
         m_wheelTicksX(0),
         m_wheelTicksY(0),
         m_granularity(ScrollByPixelWheelEvent),
-        m_isAccepted(false),
         m_shiftKey(false),
         m_ctrlKey(false),
         m_altKey(false),
@@ -121,7 +120,6 @@ class PlatformWheelEvent {
                      float wheelTicksX,
                      float wheelTicksY,
                      PlatformWheelEventGranularity granularity,
-                     bool isAccepted,
                      bool shiftKey,
                      bool ctrlKey,
                      bool altKey,
@@ -133,7 +131,6 @@ class PlatformWheelEvent {
         m_wheelTicksX(wheelTicksX),
         m_wheelTicksY(wheelTicksY),
         m_granularity(granularity),
-        m_isAccepted(isAccepted),
         m_shiftKey(shiftKey),
         m_ctrlKey(ctrlKey),
         m_altKey(altKey),
@@ -164,7 +161,6 @@ class PlatformWheelEvent {
 
   PlatformWheelEventGranularity granularity() const { return m_granularity; }
 
-  bool isAccepted() const { return m_isAccepted; }
   bool shiftKey() const { return m_shiftKey; }
   bool ctrlKey() const { return m_ctrlKey; }
   bool altKey() const { return m_altKey; }
@@ -178,9 +174,6 @@ class PlatformWheelEvent {
   bool webkitDirectionInvertedFromDevice() const {
     return m_directionInvertedFromDevice;
   }
-
-  void accept() { m_isAccepted = true; }
-  void ignore() { m_isAccepted = false; }
 
   void turnVerticalTicksIntoHorizontal() {
     m_deltaX = m_deltaY;
@@ -238,7 +231,6 @@ class PlatformWheelEvent {
   float m_wheelTicksX;
   float m_wheelTicksY;
   PlatformWheelEventGranularity m_granularity;
-  bool m_isAccepted;
   bool m_shiftKey;
   bool m_ctrlKey;
   bool m_altKey;

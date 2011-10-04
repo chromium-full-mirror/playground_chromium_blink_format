@@ -2370,22 +2370,14 @@ bool EventHandler::handleWheelEvent(PlatformWheelEvent& e) {
 
     if (isOverWidget && target && target->isWidget()) {
       Widget* widget = toRenderWidget(target)->widget();
-      if (widget && passWheelEventToWidget(e, widget)) {
-        e.accept();
+      if (widget && passWheelEventToWidget(e, widget))
         return true;
-      }
     }
 
     node = node->shadowAncestorNode();
-    if (node && !node->dispatchWheelEvent(e)) {
-      e.accept();
+    if (node && !node->dispatchWheelEvent(e))
       return true;
-    }
   }
-
-  // isAccepted can't be true here, because then we would already have returned
-  // from this function.
-  ASSERT(!e.isAccepted());
 
   // We do another check on the frame view because the event handler can run JS
   // which results in the frame getting destroyed.
@@ -2393,10 +2385,7 @@ bool EventHandler::handleWheelEvent(PlatformWheelEvent& e) {
   if (!view)
     return false;
 
-  bool handled = view->wheelEvent(e);
-  ASSERT(handled == e.isAccepted());
-
-  return handled;
+  return view->wheelEvent(e);
 }
 
 void EventHandler::defaultWheelEventHandler(Node* startNode,
@@ -2468,9 +2457,8 @@ bool EventHandler::handleGestureEvent(
           point, globalPoint, gestureEvent.deltaX(), gestureEvent.deltaY(),
           gestureEvent.deltaX() / tickDivisor,
           gestureEvent.deltaY() / tickDivisor, ScrollByPixelWheelEvent,
-          /* isAccepted */ false, gestureEvent.shiftKey(),
-          gestureEvent.ctrlKey(), gestureEvent.altKey(),
-          gestureEvent.metaKey());
+          gestureEvent.shiftKey(), gestureEvent.ctrlKey(),
+          gestureEvent.altKey(), gestureEvent.metaKey());
       handleWheelEvent(syntheticWheelEvent);
       return true;
     }
