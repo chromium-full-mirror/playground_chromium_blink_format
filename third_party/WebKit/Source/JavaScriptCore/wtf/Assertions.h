@@ -163,7 +163,6 @@ WTF_EXPORT_PRIVATE void WTFReportArgumentAssertionFailure(
     const char* function,
     const char* argName,
     const char* assertion);
-WTF_EXPORT_PRIVATE void WTFReportBacktrace();
 WTF_EXPORT_PRIVATE void WTFReportFatalError(const char* file,
                                             int line,
                                             const char* function,
@@ -182,6 +181,9 @@ WTF_EXPORT_PRIVATE void WTFLogVerbose(const char* file,
                                       WTFLogChannel*,
                                       const char* format,
                                       ...) WTF_ATTRIBUTE_PRINTF(5, 6);
+
+WTF_EXPORT_PRIVATE void WTFGetBacktrace(void** stack, int* size);
+WTF_EXPORT_PRIVATE void WTFReportBacktrace();
 
 #ifdef __cplusplus
 }
