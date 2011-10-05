@@ -687,7 +687,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   virtual String userAgent(const KURL&) const;
 
-  virtual void disableEval() OVERRIDE;
+  virtual void disableEval();
 
   CSSStyleSheet* pageUserSheet();
   void clearPageUserSheet();
