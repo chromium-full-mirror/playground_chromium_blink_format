@@ -39,7 +39,7 @@ class AudioContext;
 class AudioChannelMerger : public AudioNode {
  public:
   static PassRefPtr<AudioChannelMerger> create(AudioContext* context,
-                                               double sampleRate) {
+                                               float sampleRate) {
     return adoptRef(new AudioChannelMerger(context, sampleRate));
   }
 
@@ -52,7 +52,7 @@ class AudioChannelMerger : public AudioNode {
   virtual void checkNumberOfChannelsForInput(AudioNodeInput*);
 
  private:
-  AudioChannelMerger(AudioContext*, double sampleRate);
+  AudioChannelMerger(AudioContext*, float sampleRate);
 };
 
 }  // namespace WebCore

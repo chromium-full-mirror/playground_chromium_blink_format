@@ -38,7 +38,7 @@
 namespace WebCore {
 
 PassOwnPtr<AudioBus> AudioBus::loadPlatformResource(const char* name,
-                                                    double sampleRate) {
+                                                    float sampleRate) {
   // FIXME: the sampleRate parameter is ignored. It should be removed from the
   // API.
   OwnPtr<AudioBus> audioBus =
@@ -57,7 +57,7 @@ PassOwnPtr<AudioBus> AudioBus::loadPlatformResource(const char* name,
 PassOwnPtr<AudioBus> createBusFromInMemoryAudioFile(const void* data,
                                                     size_t dataSize,
                                                     bool mixToMono,
-                                                    double sampleRate) {
+                                                    float sampleRate) {
   // FIXME: the sampleRate parameter is ignored. It should be removed from the
   // API.
   OwnPtr<AudioBus> audioBus = PlatformSupport::decodeAudioFileData(

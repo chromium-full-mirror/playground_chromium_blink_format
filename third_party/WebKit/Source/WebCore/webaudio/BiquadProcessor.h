@@ -53,14 +53,14 @@ class BiquadProcessor : public AudioDSPKernelProcessor {
     Allpass = 7
   };
 
-  BiquadProcessor(double sampleRate,
+  BiquadProcessor(float sampleRate,
                   size_t numberOfChannels,
                   bool autoInitialize);
 
   // Old constructor used by deprecated LowPass2FilterNode and
   // HighPass2FilterNode
   BiquadProcessor(FilterType,
-                  double sampleRate,
+                  float sampleRate,
                   size_t numberOfChannels,
                   bool autoInitialize = true);
 

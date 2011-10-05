@@ -52,13 +52,13 @@ const unsigned numberOfChannels = 2;
 // Factory method: Chromium-implementation
 PassOwnPtr<AudioDestination> AudioDestination::create(
     AudioSourceProvider& provider,
-    double sampleRate) {
+    float sampleRate) {
   return adoptPtr(new AudioDestinationChromium(provider, sampleRate));
 }
 
 AudioDestinationChromium::AudioDestinationChromium(
     AudioSourceProvider& provider,
-    double sampleRate)
+    float sampleRate)
     : m_provider(provider),
       m_renderBus(numberOfChannels, renderBufferSize, false),
       m_sampleRate(sampleRate),
@@ -102,8 +102,8 @@ void AudioDestinationChromium::stop() {
   }
 }
 
-double AudioDestination::hardwareSampleRate() {
-  return webKitPlatformSupport()->audioHardwareSampleRate();
+float AudioDestination::hardwareSampleRate() {
+  return static_cast<float>(webKitPlatformSupport()->audioHardwareSampleRate());
 }
 
 // Pulls on our provider to get the rendered audio stream.

@@ -58,7 +58,7 @@ const unsigned HRTFElevation::NumberOfTotalAzimuths =
 bool HRTFElevation::calculateSymmetricKernelsForAzimuthElevation(
     int azimuth,
     int elevation,
-    double sampleRate,
+    float sampleRate,
     const String& subjectName,
     RefPtr<HRTFKernel>& kernelL,
     RefPtr<HRTFKernel>& kernelR) {
@@ -80,10 +80,10 @@ bool HRTFElevation::calculateSymmetricKernelsForAzimuthElevation(
     return false;
 
   // Notice L/R reversal in symmetric version.
-  kernelL =
-      HRTFKernel::createInterpolatedKernel(kernelL1.get(), kernelR2.get(), 0.5);
-  kernelR =
-      HRTFKernel::createInterpolatedKernel(kernelR1.get(), kernelL2.get(), 0.5);
+  kernelL = HRTFKernel::createInterpolatedKernel(kernelL1.get(), kernelR2.get(),
+                                                 0.5f);
+  kernelR = HRTFKernel::createInterpolatedKernel(kernelR1.get(), kernelL2.get(),
+                                                 0.5f);
 
   return true;
 }
@@ -91,7 +91,7 @@ bool HRTFElevation::calculateSymmetricKernelsForAzimuthElevation(
 bool HRTFElevation::calculateKernelsForAzimuthElevation(
     int azimuth,
     int elevation,
-    double sampleRate,
+    float sampleRate,
     const String& subjectName,
     RefPtr<HRTFKernel>& kernelL,
     RefPtr<HRTFKernel>& kernelR) {
@@ -191,7 +191,7 @@ static int maxElevations[] = {
 PassOwnPtr<HRTFElevation> HRTFElevation::createForSubject(
     const String& subjectName,
     int elevation,
-    double sampleRate) {
+    float sampleRate) {
   bool isElevationGood =
       elevation >= -45 && elevation <= 90 && (elevation / 15) * 15 == elevation;
   ASSERT(isElevationGood);
@@ -225,8 +225,8 @@ PassOwnPtr<HRTFElevation> HRTFElevation::createForSubject(
 
     // Create the interpolated convolution kernels and delays.
     for (unsigned jj = 1; jj < InterpolationFactor; ++jj) {
-      double x =
-          double(jj) / double(InterpolationFactor);  // interpolate from 0 -> 1
+      float x =
+          float(jj) / float(InterpolationFactor);  // interpolate from 0 -> 1
 
       (*kernelListL)[i + jj] = HRTFKernel::createInterpolatedKernel(
           kernelListL->at(i).get(), kernelListL->at(j).get(), x);
@@ -243,8 +243,8 @@ PassOwnPtr<HRTFElevation> HRTFElevation::createForSubject(
 PassOwnPtr<HRTFElevation> HRTFElevation::createByInterpolatingSlices(
     HRTFElevation* hrtfElevation1,
     HRTFElevation* hrtfElevation2,
-    double x,
-    double sampleRate) {
+    float x,
+    float sampleRate) {
   ASSERT(hrtfElevation1 && hrtfElevation2);
   if (!hrtfElevation1 || !hrtfElevation2)
     return nullptr;

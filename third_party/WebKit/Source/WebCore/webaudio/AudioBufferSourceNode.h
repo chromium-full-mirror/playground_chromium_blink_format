@@ -49,7 +49,7 @@ class AudioContext;
 class AudioBufferSourceNode : public AudioSourceNode {
  public:
   static PassRefPtr<AudioBufferSourceNode> create(AudioContext*,
-                                                  double sampleRate);
+                                                  float sampleRate);
 
   virtual ~AudioBufferSourceNode();
 
@@ -98,7 +98,7 @@ class AudioBufferSourceNode : public AudioSourceNode {
   }
 
  private:
-  AudioBufferSourceNode(AudioContext*, double sampleRate);
+  AudioBufferSourceNode(AudioContext*, float sampleRate);
 
   void renderFromBuffer(AudioBus*,
                         unsigned destinationFrameOffset,

@@ -43,18 +43,18 @@ class AudioBuffer : public RefCounted<AudioBuffer> {
  public:
   static PassRefPtr<AudioBuffer> create(unsigned numberOfChannels,
                                         size_t numberOfFrames,
-                                        double sampleRate);
+                                        float sampleRate);
 
   // Returns 0 if data is not a valid audio file.
   static PassRefPtr<AudioBuffer> createFromAudioFileData(const void* data,
                                                          size_t dataSize,
                                                          bool mixToMono,
-                                                         double sampleRate);
+                                                         float sampleRate);
 
   // Format
   size_t length() const { return m_length; }
   double duration() const { return length() / sampleRate(); }
-  double sampleRate() const { return m_sampleRate; }
+  float sampleRate() const { return m_sampleRate; }
 
   // Channel data access
   unsigned numberOfChannels() const { return m_channels.size(); }
@@ -76,11 +76,11 @@ class AudioBuffer : public RefCounted<AudioBuffer> {
  protected:
   AudioBuffer(unsigned numberOfChannels,
               size_t numberOfFrames,
-              double sampleRate);
+              float sampleRate);
   AudioBuffer(AudioBus* bus);
 
   double m_gain;  // scalar gain
-  double m_sampleRate;
+  float m_sampleRate;
   size_t m_length;
 
   Vector<RefPtr<Float32Array>> m_channels;

@@ -43,7 +43,7 @@ class AudioSourceProvider;
 class AudioDestination {
  public:
   static PassOwnPtr<AudioDestination> create(AudioSourceProvider&,
-                                             double sampleRate);
+                                             float sampleRate);
 
   virtual ~AudioDestination() {}
 
@@ -53,8 +53,8 @@ class AudioDestination {
 
   // Sample-rate conversion may happen in AudioDestination to the hardware
   // sample-rate
-  virtual double sampleRate() const = 0;
-  static double hardwareSampleRate();
+  virtual float sampleRate() const = 0;
+  static float hardwareSampleRate();
 };
 
 }  // namespace WebCore

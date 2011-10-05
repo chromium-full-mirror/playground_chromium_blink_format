@@ -36,7 +36,7 @@ namespace WebCore {
 class RealtimeAnalyserNode : public AudioNode {
  public:
   static PassRefPtr<RealtimeAnalyserNode> create(AudioContext* context,
-                                                 double sampleRate) {
+                                                 float sampleRate) {
     return adoptRef(new RealtimeAnalyserNode(context, sampleRate));
   }
 
@@ -77,7 +77,7 @@ class RealtimeAnalyserNode : public AudioNode {
   }
 
  private:
-  RealtimeAnalyserNode(AudioContext*, double sampleRate);
+  RealtimeAnalyserNode(AudioContext*, float sampleRate);
 
   RealtimeAnalyser m_analyser;
 };

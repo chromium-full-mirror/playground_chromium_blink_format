@@ -56,15 +56,15 @@ class HRTFElevation {
   // Valid values for elevation are -45 -> +90 in 15 degree increments.
   static PassOwnPtr<HRTFElevation> createForSubject(const String& subjectName,
                                                     int elevation,
-                                                    double sampleRate);
+                                                    float sampleRate);
 
   // Given two HRTFElevations, and an interpolation factor x: 0 -> 1, returns an
   // interpolated HRTFElevation.
   static PassOwnPtr<HRTFElevation> createByInterpolatingSlices(
       HRTFElevation* hrtfElevation1,
       HRTFElevation* hrtfElevation2,
-      double x,
-      double sampleRate);
+      float x,
+      float sampleRate);
 
   // Returns the list of left or right ear HRTFKernels for all the azimuths
   // going from 0 to 360 degrees.
@@ -73,7 +73,7 @@ class HRTFElevation {
 
   double elevationAngle() const { return m_elevationAngle; }
   unsigned numberOfAzimuths() { return NumberOfTotalAzimuths; }
-  double sampleRate() const { return m_sampleRate; }
+  float sampleRate() const { return m_sampleRate; }
 
   // Returns the left and right kernels for the given azimuth index.
   // The interpolated delays based on azimuthBlend: 0 -> 1 are returned in
@@ -105,7 +105,7 @@ class HRTFElevation {
   // Returns true on success.
   static bool calculateKernelsForAzimuthElevation(int azimuth,
                                                   int elevation,
-                                                  double sampleRate,
+                                                  float sampleRate,
                                                   const String& subjectName,
                                                   RefPtr<HRTFKernel>& kernelL,
                                                   RefPtr<HRTFKernel>& kernelR);
@@ -118,7 +118,7 @@ class HRTFElevation {
   static bool calculateSymmetricKernelsForAzimuthElevation(
       int azimuth,
       int elevation,
-      double sampleRate,
+      float sampleRate,
       const String& subjectName,
       RefPtr<HRTFKernel>& kernelL,
       RefPtr<HRTFKernel>& kernelR);
@@ -127,7 +127,7 @@ class HRTFElevation {
   HRTFElevation(PassOwnPtr<HRTFKernelList> kernelListL,
                 PassOwnPtr<HRTFKernelList> kernelListR,
                 int elevation,
-                double sampleRate)
+                float sampleRate)
       : m_kernelListL(kernelListL),
         m_kernelListR(kernelListR),
         m_elevationAngle(elevation),
@@ -136,7 +136,7 @@ class HRTFElevation {
   OwnPtr<HRTFKernelList> m_kernelListL;
   OwnPtr<HRTFKernelList> m_kernelListR;
   double m_elevationAngle;
-  double m_sampleRate;
+  float m_sampleRate;
 };
 
 }  // namespace WebCore

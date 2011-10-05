@@ -40,7 +40,7 @@
 namespace WebCore {
 
 AudioBasicProcessorNode::AudioBasicProcessorNode(AudioContext* context,
-                                                 double sampleRate)
+                                                 float sampleRate)
     : AudioNode(context, sampleRate) {
   addInput(adoptPtr(new AudioNodeInput(this)));
   addOutput(adoptPtr(new AudioNodeOutput(this, 0)));

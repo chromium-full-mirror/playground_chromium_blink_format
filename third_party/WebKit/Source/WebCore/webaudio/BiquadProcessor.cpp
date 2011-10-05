@@ -35,7 +35,7 @@
 
 namespace WebCore {
 
-BiquadProcessor::BiquadProcessor(double sampleRate,
+BiquadProcessor::BiquadProcessor(float sampleRate,
                                  size_t numberOfChannels,
                                  bool autoInitialize)
     : AudioDSPKernelProcessor(sampleRate, numberOfChannels),
@@ -56,7 +56,7 @@ BiquadProcessor::BiquadProcessor(double sampleRate,
 }
 
 BiquadProcessor::BiquadProcessor(FilterType type,
-                                 double sampleRate,
+                                 float sampleRate,
                                  size_t numberOfChannels,
                                  bool autoInitialize)
     : AudioDSPKernelProcessor(sampleRate, numberOfChannels),

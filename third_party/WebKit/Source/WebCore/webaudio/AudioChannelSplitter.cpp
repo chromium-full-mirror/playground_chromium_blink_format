@@ -43,7 +43,7 @@ namespace WebCore {
 const unsigned NumberOfOutputs = 6;
 
 AudioChannelSplitter::AudioChannelSplitter(AudioContext* context,
-                                           double sampleRate)
+                                           float sampleRate)
     : AudioNode(context, sampleRate) {
   addInput(adoptPtr(new AudioNodeInput(this)));
 

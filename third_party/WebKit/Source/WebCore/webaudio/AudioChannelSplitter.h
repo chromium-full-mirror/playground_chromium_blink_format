@@ -38,7 +38,7 @@ class AudioContext;
 class AudioChannelSplitter : public AudioNode {
  public:
   static PassRefPtr<AudioChannelSplitter> create(AudioContext* context,
-                                                 double sampleRate) {
+                                                 float sampleRate) {
     return adoptRef(new AudioChannelSplitter(context, sampleRate));
   }
 
@@ -47,7 +47,7 @@ class AudioChannelSplitter : public AudioNode {
   virtual void reset();
 
  private:
-  AudioChannelSplitter(AudioContext*, double sampleRate);
+  AudioChannelSplitter(AudioContext*, float sampleRate);
 };
 
 }  // namespace WebCore

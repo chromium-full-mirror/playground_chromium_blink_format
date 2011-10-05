@@ -41,7 +41,7 @@ namespace WebCore {
 HRTFDatabaseLoader* HRTFDatabaseLoader::s_loader = 0;
 
 PassRefPtr<HRTFDatabaseLoader>
-HRTFDatabaseLoader::createAndLoadAsynchronouslyIfNecessary(double sampleRate) {
+HRTFDatabaseLoader::createAndLoadAsynchronouslyIfNecessary(float sampleRate) {
   ASSERT(isMainThread());
 
   RefPtr<HRTFDatabaseLoader> loader;
@@ -59,7 +59,7 @@ HRTFDatabaseLoader::createAndLoadAsynchronouslyIfNecessary(double sampleRate) {
   return loader;
 }
 
-HRTFDatabaseLoader::HRTFDatabaseLoader(double sampleRate)
+HRTFDatabaseLoader::HRTFDatabaseLoader(float sampleRate)
     : m_databaseLoaderThread(0), m_databaseSampleRate(sampleRate) {
   ASSERT(isMainThread());
 }

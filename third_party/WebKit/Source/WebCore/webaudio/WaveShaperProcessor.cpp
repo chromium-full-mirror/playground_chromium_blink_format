@@ -35,7 +35,7 @@
 
 namespace WebCore {
 
-WaveShaperProcessor::WaveShaperProcessor(double sampleRate,
+WaveShaperProcessor::WaveShaperProcessor(float sampleRate,
                                          size_t numberOfChannels)
     : AudioDSPKernelProcessor(sampleRate, numberOfChannels) {}
 

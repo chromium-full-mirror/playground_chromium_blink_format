@@ -58,7 +58,7 @@ AsyncAudioDecoder::~AsyncAudioDecoder() {
 
 void AsyncAudioDecoder::decodeAsync(
     ArrayBuffer* audioData,
-    double sampleRate,
+    float sampleRate,
     PassRefPtr<AudioBufferCallback> successCallback,
     PassRefPtr<AudioBufferCallback> errorCallback) {
   ASSERT(isMainThread());
@@ -100,7 +100,7 @@ void AsyncAudioDecoder::runLoop() {
 PassOwnPtr<AsyncAudioDecoder::DecodingTask>
 AsyncAudioDecoder::DecodingTask::create(
     ArrayBuffer* audioData,
-    double sampleRate,
+    float sampleRate,
     PassRefPtr<AudioBufferCallback> successCallback,
     PassRefPtr<AudioBufferCallback> errorCallback) {
   return adoptPtr(
@@ -109,7 +109,7 @@ AsyncAudioDecoder::DecodingTask::create(
 
 AsyncAudioDecoder::DecodingTask::DecodingTask(
     ArrayBuffer* audioData,
-    double sampleRate,
+    float sampleRate,
     PassRefPtr<AudioBufferCallback> successCallback,
     PassRefPtr<AudioBufferCallback> errorCallback)
     : m_audioData(audioData),

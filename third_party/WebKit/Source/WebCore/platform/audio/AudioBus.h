@@ -83,8 +83,8 @@ class AudioBus {
   size_t length() const { return m_length; }
 
   // Sample-rate : 0.0 if unknown or "don't care"
-  double sampleRate() const { return m_sampleRate; }
-  void setSampleRate(double sampleRate) { m_sampleRate = sampleRate; }
+  float sampleRate() const { return m_sampleRate; }
+  void setSampleRate(float sampleRate) { m_sampleRate = sampleRate; }
 
   // Zeroes all channels.
   void zero();
@@ -159,7 +159,7 @@ class AudioBus {
   void normalize();
 
   static PassOwnPtr<AudioBus> loadPlatformResource(const char* name,
-                                                   double sampleRate);
+                                                   float sampleRate);
 
  protected:
   AudioBus(){};
@@ -181,7 +181,7 @@ class AudioBus {
 
   double m_busGain;
   bool m_isFirstTime;
-  double m_sampleRate;  // 0.0 if unknown or N/A
+  float m_sampleRate;  // 0.0 if unknown or N/A
 };
 
 }  // WebCore

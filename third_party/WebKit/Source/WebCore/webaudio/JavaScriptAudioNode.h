@@ -62,7 +62,7 @@ class JavaScriptAudioNode : public AudioNode, public EventTarget {
   // Higher numbers will be necessary to avoid audio breakup and glitches.
   // The value chosen must carefully balance between latency and audio quality.
   static PassRefPtr<JavaScriptAudioNode> create(AudioContext*,
-                                                double sampleRate,
+                                                float sampleRate,
                                                 size_t bufferSize,
                                                 unsigned numberOfInputs = 1,
                                                 unsigned numberOfOutputs = 1);
@@ -93,7 +93,7 @@ class JavaScriptAudioNode : public AudioNode, public EventTarget {
 
  private:
   JavaScriptAudioNode(AudioContext*,
-                      double sampleRate,
+                      float sampleRate,
                       size_t bufferSize,
                       unsigned numberOfInputs,
                       unsigned numberOfOutputs);

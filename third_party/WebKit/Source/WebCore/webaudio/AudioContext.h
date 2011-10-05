@@ -87,7 +87,7 @@ class AudioContext : public ActiveDOMObject,
       Document*,
       unsigned numberOfChannels,
       size_t numberOfFrames,
-      double sampleRate,
+      float sampleRate,
       ExceptionCode&);
 
   virtual ~AudioContext();
@@ -108,11 +108,11 @@ class AudioContext : public ActiveDOMObject,
 
   AudioDestinationNode* destination() { return m_destinationNode.get(); }
   double currentTime() { return m_destinationNode->currentTime(); }
-  double sampleRate() { return m_destinationNode->sampleRate(); }
+  float sampleRate() { return m_destinationNode->sampleRate(); }
 
   PassRefPtr<AudioBuffer> createBuffer(unsigned numberOfChannels,
                                        size_t numberOfFrames,
-                                       double sampleRate);
+                                       float sampleRate);
   PassRefPtr<AudioBuffer> createBuffer(ArrayBuffer* arrayBuffer,
                                        bool mixToMono);
 
@@ -262,7 +262,7 @@ class AudioContext : public ActiveDOMObject,
   AudioContext(Document*,
                unsigned numberOfChannels,
                size_t numberOfFrames,
-               double sampleRate);
+               float sampleRate);
   void constructCommon();
 
   void lazyInitialize();

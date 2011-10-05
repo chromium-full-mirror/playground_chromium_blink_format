@@ -39,7 +39,7 @@ class AudioContext;
 
 class AudioDestinationNode : public AudioNode, public AudioSourceProvider {
  public:
-  AudioDestinationNode(AudioContext*, double sampleRate);
+  AudioDestinationNode(AudioContext*, float sampleRate);
   virtual ~AudioDestinationNode();
 
   // AudioNode
@@ -52,7 +52,7 @@ class AudioDestinationNode : public AudioNode, public AudioSourceProvider {
 
   double currentTime() { return m_currentTime; }
 
-  virtual double sampleRate() const = 0;
+  virtual float sampleRate() const = 0;
 
   virtual unsigned numberOfChannels() const {
     return 2;

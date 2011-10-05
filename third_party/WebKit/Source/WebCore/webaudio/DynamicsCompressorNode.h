@@ -38,7 +38,7 @@ class DynamicsCompressor;
 class DynamicsCompressorNode : public AudioNode {
  public:
   static PassRefPtr<DynamicsCompressorNode> create(AudioContext* context,
-                                                   double sampleRate) {
+                                                   float sampleRate) {
     return adoptRef(new DynamicsCompressorNode(context, sampleRate));
   }
 
@@ -51,7 +51,7 @@ class DynamicsCompressorNode : public AudioNode {
   virtual void uninitialize();
 
  private:
-  DynamicsCompressorNode(AudioContext*, double sampleRate);
+  DynamicsCompressorNode(AudioContext*, float sampleRate);
 
   OwnPtr<DynamicsCompressor> m_dynamicsCompressor;
 };

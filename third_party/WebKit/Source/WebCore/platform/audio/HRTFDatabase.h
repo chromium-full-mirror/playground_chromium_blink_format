@@ -47,7 +47,7 @@ class HRTFDatabase {
   WTF_MAKE_NONCOPYABLE(HRTFDatabase);
 
  public:
-  static PassOwnPtr<HRTFDatabase> create(double sampleRate);
+  static PassOwnPtr<HRTFDatabase> create(float sampleRate);
 
   // getKernelsFromAzimuthElevation() returns a left and right ear kernel, and
   // an interpolated left and right frame delay for the given azimuth and
@@ -69,10 +69,10 @@ class HRTFDatabase {
     return HRTFElevation::NumberOfTotalAzimuths;
   }
 
-  double sampleRate() const { return m_sampleRate; }
+  float sampleRate() const { return m_sampleRate; }
 
  private:
-  explicit HRTFDatabase(double sampleRate);
+  explicit HRTFDatabase(float sampleRate);
 
   // Minimum and maximum elevation angles (inclusive) for a HRTFDatabase.
   static const int MinElevation;
@@ -93,7 +93,7 @@ class HRTFDatabase {
   static unsigned indexFromElevationAngle(double);
 
   Vector<OwnPtr<HRTFElevation>> m_elevations;
-  double m_sampleRate;
+  float m_sampleRate;
 };
 
 }  // namespace WebCore

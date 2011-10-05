@@ -46,11 +46,11 @@ class AudioBus;
 PassOwnPtr<AudioBus> createBusFromInMemoryAudioFile(const void* data,
                                                     size_t dataSize,
                                                     bool mixToMono,
-                                                    double sampleRate);
+                                                    float sampleRate);
 
 PassOwnPtr<AudioBus> createBusFromAudioFile(const char* filePath,
                                             bool mixToMono,
-                                            double sampleRate);
+                                            float sampleRate);
 
 // May pass in 0.0 for sampleRate in which case it will use the AudioBus's
 // sampleRate

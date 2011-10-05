@@ -62,7 +62,7 @@ class AudioPannerNode : public AudioNode {
   };
 
   static PassRefPtr<AudioPannerNode> create(AudioContext* context,
-                                            double sampleRate) {
+                                            float sampleRate) {
     return adoptRef(new AudioPannerNode(context, sampleRate));
   }
 
@@ -152,7 +152,7 @@ class AudioPannerNode : public AudioNode {
   AudioGain* coneGain() { return m_coneGain.get(); }
 
  private:
-  AudioPannerNode(AudioContext*, double sampleRate);
+  AudioPannerNode(AudioContext*, float sampleRate);
 
   // Returns the combined distance and cone gain attenuation.
   float distanceConeGain();

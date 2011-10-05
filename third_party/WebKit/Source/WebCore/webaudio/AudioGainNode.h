@@ -45,7 +45,7 @@ class AudioContext;
 class AudioGainNode : public AudioNode {
  public:
   static PassRefPtr<AudioGainNode> create(AudioContext* context,
-                                          double sampleRate) {
+                                          float sampleRate) {
     return adoptRef(new AudioGainNode(context, sampleRate));
   }
 
@@ -61,7 +61,7 @@ class AudioGainNode : public AudioNode {
   AudioGain* gain() { return m_gain.get(); }
 
  private:
-  AudioGainNode(AudioContext*, double sampleRate);
+  AudioGainNode(AudioContext*, float sampleRate);
 
   double m_lastGain;  // for de-zippering
   RefPtr<AudioGain> m_gain;

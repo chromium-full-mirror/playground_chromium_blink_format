@@ -36,7 +36,7 @@ namespace WebCore {
 
 class EqualPowerPanner : public Panner {
  public:
-  EqualPowerPanner(double sampleRate);
+  EqualPowerPanner(float sampleRate);
 
   virtual void pan(double azimuth,
                    double elevation,

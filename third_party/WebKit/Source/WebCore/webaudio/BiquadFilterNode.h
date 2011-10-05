@@ -51,7 +51,7 @@ class BiquadFilterNode : public AudioBasicProcessorNode {
   };
 
   static PassRefPtr<BiquadFilterNode> create(AudioContext* context,
-                                             double sampleRate) {
+                                             float sampleRate) {
     return adoptRef(new BiquadFilterNode(context, sampleRate));
   }
 
@@ -63,7 +63,7 @@ class BiquadFilterNode : public AudioBasicProcessorNode {
   AudioParam* gain() { return biquadProcessor()->parameter3(); }
 
  private:
-  BiquadFilterNode(AudioContext*, double sampleRate);
+  BiquadFilterNode(AudioContext*, float sampleRate);
 
   BiquadProcessor* biquadProcessor() {
     return static_cast<BiquadProcessor*>(processor());

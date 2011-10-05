@@ -38,7 +38,7 @@ class AudioParam;
 class LowPass2FilterNode : public AudioBasicProcessorNode {
  public:
   static PassRefPtr<LowPass2FilterNode> create(AudioContext* context,
-                                               double sampleRate) {
+                                               float sampleRate) {
     return adoptRef(new LowPass2FilterNode(context, sampleRate));
   }
 
@@ -46,7 +46,7 @@ class LowPass2FilterNode : public AudioBasicProcessorNode {
   AudioParam* resonance() { return biquadProcessor()->parameter2(); }
 
  private:
-  LowPass2FilterNode(AudioContext*, double sampleRate);
+  LowPass2FilterNode(AudioContext*, float sampleRate);
 
   BiquadProcessor* biquadProcessor() {
     return static_cast<BiquadProcessor*>(processor());

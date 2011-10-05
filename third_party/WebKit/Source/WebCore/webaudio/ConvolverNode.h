@@ -41,7 +41,7 @@ class Reverb;
 class ConvolverNode : public AudioNode {
  public:
   static PassRefPtr<ConvolverNode> create(AudioContext* context,
-                                          double sampleRate) {
+                                          float sampleRate) {
     return adoptRef(new ConvolverNode(context, sampleRate));
   }
 
@@ -58,7 +58,7 @@ class ConvolverNode : public AudioNode {
   AudioBuffer* buffer();
 
  private:
-  ConvolverNode(AudioContext*, double sampleRate);
+  ConvolverNode(AudioContext*, float sampleRate);
 
   OwnPtr<Reverb> m_reverb;
   RefPtr<AudioBuffer> m_buffer;

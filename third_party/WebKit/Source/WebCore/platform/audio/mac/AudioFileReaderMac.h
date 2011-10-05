@@ -47,7 +47,7 @@ class AudioFileReader {
   ~AudioFileReader();
 
   // Returns 0 if error
-  PassOwnPtr<AudioBus> createBus(double sampleRate, bool mixToMono);
+  PassOwnPtr<AudioBus> createBus(float sampleRate, bool mixToMono);
 
   const void* data() const { return m_data; }
   size_t dataSize() const { return m_dataSize; }

@@ -47,7 +47,7 @@ class HRTFDatabaseLoader : public RefCounted<HRTFDatabaseLoader> {
   // Returns the singleton HRTFDatabaseLoader.
   // Must be called from the main thread.
   static PassRefPtr<HRTFDatabaseLoader> createAndLoadAsynchronouslyIfNecessary(
-      double sampleRate);
+      float sampleRate);
 
   // Returns the singleton HRTFDatabaseLoader.
   static HRTFDatabaseLoader* loader() { return s_loader; }
@@ -64,7 +64,7 @@ class HRTFDatabaseLoader : public RefCounted<HRTFDatabaseLoader> {
 
   HRTFDatabase* database() { return m_hrtfDatabase.get(); }
 
-  double databaseSampleRate() const { return m_databaseSampleRate; }
+  float databaseSampleRate() const { return m_databaseSampleRate; }
 
   // Called in asynchronous loading thread.
   void load();
@@ -77,7 +77,7 @@ class HRTFDatabaseLoader : public RefCounted<HRTFDatabaseLoader> {
 
  private:
   // Both constructor and destructor must be called from the main thread.
-  explicit HRTFDatabaseLoader(double sampleRate);
+  explicit HRTFDatabaseLoader(float sampleRate);
 
   // If it hasn't already been loaded, creates a new thread and initiates
   // asynchronous loading of the default database.
@@ -91,7 +91,7 @@ class HRTFDatabaseLoader : public RefCounted<HRTFDatabaseLoader> {
   Mutex m_threadLock;
   ThreadIdentifier m_databaseLoaderThread;
 
-  double m_databaseSampleRate;
+  float m_databaseSampleRate;
 };
 
 }  // namespace WebCore

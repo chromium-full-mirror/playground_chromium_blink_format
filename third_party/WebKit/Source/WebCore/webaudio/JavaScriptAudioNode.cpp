@@ -47,7 +47,7 @@ const size_t DefaultBufferSize = 4096;
 
 PassRefPtr<JavaScriptAudioNode> JavaScriptAudioNode::create(
     AudioContext* context,
-    double sampleRate,
+    float sampleRate,
     size_t bufferSize,
     unsigned numberOfInputs,
     unsigned numberOfOutputs) {
@@ -56,7 +56,7 @@ PassRefPtr<JavaScriptAudioNode> JavaScriptAudioNode::create(
 }
 
 JavaScriptAudioNode::JavaScriptAudioNode(AudioContext* context,
-                                         double sampleRate,
+                                         float sampleRate,
                                          size_t bufferSize,
                                          unsigned numberOfInputs,
                                          unsigned numberOfOutputs)
@@ -107,7 +107,7 @@ void JavaScriptAudioNode::initialize() {
   if (isInitialized())
     return;
 
-  double sampleRate = context()->sampleRate();
+  float sampleRate = context()->sampleRate();
 
   // Create double buffers on both the input and output sides.
   // These AudioBuffers will be directly accessed in the main thread by
