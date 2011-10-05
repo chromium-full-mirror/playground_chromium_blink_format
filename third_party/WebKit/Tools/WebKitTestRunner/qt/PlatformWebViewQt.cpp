@@ -32,7 +32,6 @@
 #include <QApplication>
 #include <QDeclarativeProperty>
 #include <QSGView>
-#include <WebCore/NotImplemented.h>
 
 namespace WTR {
 
@@ -112,17 +111,11 @@ void PlatformWebView::postEvent(QEvent* event) {
   QCoreApplication::postEvent(m_view, event);
 }
 
-void PlatformWebView::addChromeInputField() {
-  notImplemented();
-}
+void PlatformWebView::addChromeInputField() {}
 
-void PlatformWebView::removeChromeInputField() {
-  notImplemented();
-}
+void PlatformWebView::removeChromeInputField() {}
 
-void PlatformWebView::makeWebViewFirstResponder() {
-  notImplemented();
-}
+void PlatformWebView::makeWebViewFirstResponder() {}
 
 }  // namespace WTR
 
