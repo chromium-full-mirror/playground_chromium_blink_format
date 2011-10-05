@@ -31,6 +31,9 @@
 #include "CSSSelector.h"
 #include "Color.h"
 #include "MediaQuery.h"
+#if ENABLE(CSS_FILTERS)
+#include "WebKitCSSFilterValue.h"
+#endif
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/Vector.h>
@@ -224,6 +227,9 @@ class CSSParser {
                                bool expectComma);
 
 #if ENABLE(CSS_FILTERS)
+  bool isValidFilterArgument(CSSParserValue* argument,
+                             WebKitCSSFilterValue::FilterOperationType&,
+                             unsigned argumentCount);
   PassRefPtr<CSSValueList> parseFilter();
 #endif
 
@@ -452,6 +458,9 @@ class CSSParser {
   PassRefPtr<CSSPrimitiveValue> createPrimitiveStringValue(CSSParserValue*);
 
   friend class TransformOperationInfo;
+#if ENABLE(CSS_FILTERS)
+  friend class FilterOperationInfo;
+#endif
 };
 
 int cssPropertyID(const CSSParserString&);

@@ -28,6 +28,7 @@
 
 #if ENABLE(CSS_FILTERS)
 
+#include "Length.h"
 #include "ShadowData.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -196,15 +197,15 @@ class GammaFilterOperation : public FilterOperation {
 
 class BlurFilterOperation : public FilterOperation {
  public:
-  static PassRefPtr<BlurFilterOperation> create(double stdDeviationX,
-                                                double stdDeviationY,
+  static PassRefPtr<BlurFilterOperation> create(Length stdDeviationX,
+                                                Length stdDeviationY,
                                                 OperationType type) {
     return adoptRef(
         new BlurFilterOperation(stdDeviationX, stdDeviationY, type));
   }
 
-  double stdDeviationX() const { return m_stdDeviationX; }
-  double stdDeviationY() const { return m_stdDeviationY; }
+  Length stdDeviationX() const { return m_stdDeviationX; }
+  Length stdDeviationY() const { return m_stdDeviationY; }
 
  private:
   virtual bool operator==(const FilterOperation& o) const {
@@ -216,30 +217,30 @@ class BlurFilterOperation : public FilterOperation {
            m_stdDeviationY == other->m_stdDeviationY;
   }
 
-  BlurFilterOperation(double stdDeviationX,
-                      double stdDeviationY,
+  BlurFilterOperation(Length stdDeviationX,
+                      Length stdDeviationY,
                       OperationType type)
       : FilterOperation(type),
         m_stdDeviationX(stdDeviationX),
         m_stdDeviationY(stdDeviationY) {}
 
-  double m_stdDeviationX;
-  double m_stdDeviationY;
+  Length m_stdDeviationX;
+  Length m_stdDeviationY;
 };
 
 class SharpenFilterOperation : public FilterOperation {
  public:
-  static PassRefPtr<SharpenFilterOperation> create(double radius,
+  static PassRefPtr<SharpenFilterOperation> create(double amount,
+                                                   Length radius,
                                                    double threshold,
-                                                   double amount,
                                                    OperationType type) {
     return adoptRef(
-        new SharpenFilterOperation(radius, threshold, amount, type));
+        new SharpenFilterOperation(amount, radius, threshold, type));
   }
 
-  double radius() const { return m_radius; }
-  double threshold() const { return m_threshold; }
   double amount() const { return m_amount; }
+  Length radius() const { return m_radius; }
+  double threshold() const { return m_threshold; }
 
  private:
   virtual bool operator==(const FilterOperation& o) const {
@@ -251,18 +252,18 @@ class SharpenFilterOperation : public FilterOperation {
            m_amount == other->m_amount;
   }
 
-  SharpenFilterOperation(double radius,
+  SharpenFilterOperation(double amount,
+                         Length radius,
                          double threshold,
-                         double amount,
                          OperationType type)
       : FilterOperation(type),
+        m_amount(amount),
         m_radius(radius),
-        m_threshold(threshold),
-        m_amount(amount) {}
+        m_threshold(threshold) {}
 
-  double m_radius;
-  double m_threshold;
   double m_amount;
+  Length m_radius;
+  double m_threshold;
 };
 
 class DropShadowFilterOperation : public FilterOperation {
