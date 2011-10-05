@@ -50,7 +50,8 @@ ConfigureV8TestSerializedScriptValueInterfaceTemplate(
     v8::Persistent<v8::FunctionTemplate> desc) {
   desc->ReadOnlyPrototype();
 
-  v8::Local<v8::Signature> defaultSignature = configureTemplate(
+  v8::Local<v8::Signature> defaultSignature;
+  defaultSignature = configureTemplate(
       desc, "TestSerializedScriptValueInterface",
       v8::Persistent<v8::FunctionTemplate>(),
       V8TestSerializedScriptValueInterface::internalFieldCount, 0, 0, 0, 0);

@@ -1771,7 +1771,8 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
     v8::Persistent<v8::FunctionTemplate> desc) {
   desc->ReadOnlyPrototype();
 
-  v8::Local<v8::Signature> defaultSignature =
+  v8::Local<v8::Signature> defaultSignature;
+  defaultSignature =
       configureTemplate(desc, "TestObj", v8::Persistent<v8::FunctionTemplate>(),
                         V8TestObj::internalFieldCount, TestObjAttrs,
                         WTF_ARRAY_LENGTH(TestObjAttrs), TestObjCallbacks,
