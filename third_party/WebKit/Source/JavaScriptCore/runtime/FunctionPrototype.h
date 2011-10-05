@@ -52,6 +52,8 @@ class FunctionPrototype : public InternalFunction {
                              TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
+  static const ClassInfo s_info;
+
  protected:
   void finishCreation(ExecState*, const Identifier& name);
 
