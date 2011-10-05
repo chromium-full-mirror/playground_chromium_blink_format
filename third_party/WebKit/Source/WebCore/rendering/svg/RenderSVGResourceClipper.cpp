@@ -2,6 +2,7 @@
  * Copyright (C) 2004, 2005, 2007, 2008 Nikolas Zimmermann <zimmermann@kde.org>
  * Copyright (C) 2004, 2005, 2006, 2007, 2008 Rob Buis <buis@kde.org>
  * Copyright (C) Research In Motion Limited 2009-2010. All rights reserved.
+ * Copyright (C) 2011 Dirk Schulze <krit@webkit.org>
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -111,6 +112,7 @@ bool RenderSVGResourceClipper::applyResource(RenderObject* object,
 
 bool RenderSVGResourceClipper::pathOnlyClipping(
     GraphicsContext* context,
+    const AffineTransform& animatedLocalTransform,
     const FloatRect& objectBoundingBox) {
   // If the current clip-path gets clipped itself, we have to fallback to
   // masking.
@@ -165,6 +167,10 @@ bool RenderSVGResourceClipper::pathOnlyClipping(
                               objectBoundingBox.height());
     clipPath.transform(transform);
   }
+
+  // Transform path by animatedLocalTransform.
+  clipPath.transform(animatedLocalTransform);
+
   // The SVG specification wants us to clip everything, if clip-path doesn't
   // have a child.
   if (clipPath.isEmpty())
@@ -182,9 +188,11 @@ bool RenderSVGResourceClipper::applyClippingToContext(
     m_clipper.set(object, new ClipperData);
 
   bool shouldCreateClipData = false;
+  AffineTransform animatedLocalTransform =
+      static_cast<SVGClipPathElement*>(node())->animatedLocalTransform();
   ClipperData* clipperData = m_clipper.get(object);
   if (!clipperData->clipMaskImage) {
-    if (pathOnlyClipping(context, objectBoundingBox))
+    if (pathOnlyClipping(context, animatedLocalTransform, objectBoundingBox))
       return true;
     shouldCreateClipData = true;
   }
@@ -211,6 +219,7 @@ bool RenderSVGResourceClipper::applyClippingToContext(
     GraphicsContextStateSaver stateSaver(*maskContext);
     maskContext->translate(-clampedAbsoluteTargetRect.x(),
                            -clampedAbsoluteTargetRect.y());
+    maskContext->concatCTM(animatedLocalTransform);
     maskContext->concatCTM(absoluteTransform);
 
     // clipPath can also be clipped by another clipPath.
@@ -297,9 +306,9 @@ bool RenderSVGResourceClipper::drawContentIntoMaskImage(
                              SVGRenderStyle::initialStrokePaintColor(),
                              SVGRenderStyle::initialStrokePaintUri());
     svgStyle->setFillRule(newClipRule);
-    newRenderStyle.get()->setOpacity(1.0f);
-    svgStyle->setFillOpacity(1.0f);
-    svgStyle->setStrokeOpacity(1.0f);
+    newRenderStyle.get()->setOpacity(1);
+    svgStyle->setFillOpacity(1);
+    svgStyle->setStrokeOpacity(1);
     svgStyle->setFilterResource(String());
     svgStyle->setMaskerResource(String());
 
@@ -346,6 +355,9 @@ void RenderSVGResourceClipper::calculateClipContentRepaintRect() {
     m_clipBoundaries.unite(renderer->localToParentTransform().mapRect(
         renderer->repaintRectInLocalCoordinates()));
   }
+  m_clipBoundaries = static_cast<SVGClipPathElement*>(node())
+                         ->animatedLocalTransform()
+                         .mapRect(m_clipBoundaries);
 }
 
 bool RenderSVGResourceClipper::hitTestClipContent(
@@ -355,7 +367,9 @@ bool RenderSVGResourceClipper::hitTestClipContent(
   if (!SVGRenderSupport::pointInClippingArea(this, point))
     return false;
 
-  if (static_cast<SVGClipPathElement*>(node())->clipPathUnits() ==
+  SVGClipPathElement* clipPathElement =
+      static_cast<SVGClipPathElement*>(node());
+  if (clipPathElement->clipPathUnits() ==
       SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX) {
     AffineTransform transform;
     transform.translate(objectBoundingBox.x(), objectBoundingBox.y());
@@ -363,6 +377,8 @@ bool RenderSVGResourceClipper::hitTestClipContent(
                               objectBoundingBox.height());
     point = transform.inverse().mapPoint(point);
   }
+
+  point = clipPathElement->animatedLocalTransform().inverse().mapPoint(point);
 
   for (Node* childNode = node()->firstChild(); childNode;
        childNode = childNode->nextSibling()) {

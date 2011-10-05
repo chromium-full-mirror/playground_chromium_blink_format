@@ -80,7 +80,9 @@ class RenderSVGResourceClipper : public RenderSVGResourceContainer {
                               const FloatRect&,
                               const FloatRect&,
                               GraphicsContext*);
-  bool pathOnlyClipping(GraphicsContext*, const FloatRect&);
+  bool pathOnlyClipping(GraphicsContext*,
+                        const AffineTransform&,
+                        const FloatRect&);
   bool drawContentIntoMaskImage(ClipperData*,
                                 const FloatRect& objectBoundingBox);
   void calculateClipContentRepaintRect();
