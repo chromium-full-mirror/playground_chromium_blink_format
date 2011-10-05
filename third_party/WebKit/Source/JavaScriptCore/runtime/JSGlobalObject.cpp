@@ -642,15 +642,8 @@ bool JSGlobalObject::getOwnPropertyDescriptor(ExecState* exec,
   return symbolTableGet(propertyName, descriptor);
 }
 
-void JSGlobalObject::WeakMapsFinalizer::finalize(Handle<Unknown> handle,
-                                                 void*) {
-  JSGlobalObject* globalObject = asGlobalObject(handle.get());
-  globalObject->m_rareData.clear();
-}
-
-JSGlobalObject::WeakMapsFinalizer* JSGlobalObject::weakMapsFinalizer() {
-  static WeakMapsFinalizer* finalizer = new WeakMapsFinalizer();
-  return finalizer;
+void JSGlobalObject::clearRareData(JSCell* cell) {
+  static_cast<JSGlobalObject*>(cell)->m_rareData.clear();
 }
 
 DynamicGlobalObjectScope::DynamicGlobalObjectScope(

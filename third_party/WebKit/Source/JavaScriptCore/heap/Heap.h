@@ -97,6 +97,9 @@ class Heap {
   }
   void* allocate(size_t);
 
+  typedef void (*Finalizer)(JSCell*);
+  void addFinalizer(JSCell*, Finalizer);
+
   void notifyIsSafeToCollect() { m_isSafeToCollect = true; }
   void collectAllGarbage();
 
@@ -141,6 +144,10 @@ class Heap {
 
   static const size_t minExtraCost = 256;
   static const size_t maxExtraCost = 1024 * 1024;
+
+  class FinalizerOwner : public WeakHandleOwner {
+    virtual void finalize(Handle<Unknown>, void* context);
+  };
 
   bool isValidAllocation(size_t);
   void reportExtraMemoryCostSlowCase(size_t);
@@ -205,6 +212,7 @@ class Heap {
   HandleHeap m_handleHeap;
   HandleStack m_handleStack;
   JettisonedCodeBlocks m_jettisonedCodeBlocks;
+  FinalizerOwner m_finalizerOwner;
 
   bool m_isSafeToCollect;
 

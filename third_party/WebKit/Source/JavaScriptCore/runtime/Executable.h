@@ -62,8 +62,7 @@ class ExecutableBase : public JSCell {
 
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
-    Weak<ExecutableBase> finalizer(globalData, this, executableFinalizer());
-    finalizer.leakHandle();
+    globalData.heap.addFinalizer(this, clearCode);
   }
 
  public:
@@ -94,7 +93,7 @@ class ExecutableBase : public JSCell {
 
   static const ClassInfo s_info;
 
-  virtual void clearCode();
+  virtual void clearCodeVirtual();
 
  protected:
   static const unsigned StructureFlags = 0;
@@ -165,7 +164,7 @@ class ExecutableBase : public JSCell {
 #endif
 
  private:
-  static WeakHandleOwner* executableFinalizer();
+  static void clearCode(JSCell*);
 };
 
 class NativeExecutable : public ExecutableBase {
@@ -375,7 +374,7 @@ class EvalExecutable : public ScriptExecutable {
   static const ClassInfo s_info;
 
  protected:
-  virtual void clearCode();
+  virtual void clearCodeVirtual();
 
  private:
   static const unsigned StructureFlags =
@@ -439,7 +438,7 @@ class ProgramExecutable : public ScriptExecutable {
   static const ClassInfo s_info;
 
  protected:
-  virtual void clearCode();
+  virtual void clearCodeVirtual();
 
  private:
   static const unsigned StructureFlags =
@@ -641,7 +640,7 @@ class FunctionExecutable : public ScriptExecutable {
   static const ClassInfo s_info;
 
  protected:
-  virtual void clearCode();
+  virtual void clearCodeVirtual();
 
   void finishCreation(JSGlobalData& globalData,
                       const Identifier& name,
