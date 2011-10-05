@@ -121,6 +121,8 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   CCLayerTreeHostClient* client() { return m_client; }
 
+  int compositorIdentifier() const { return m_compositorIdentifier; }
+
 #if !USE(THREADED_COMPOSITING)
   void composite();
 #endif
@@ -180,6 +182,8 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
                                  GraphicsContext3D*,
                                  TextureAllocator*);
   void clearPendingUpdate();
+
+  int m_compositorIdentifier;
 
   bool m_animating;
 
