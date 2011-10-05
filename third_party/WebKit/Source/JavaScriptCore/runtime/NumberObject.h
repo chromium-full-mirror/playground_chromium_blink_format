@@ -50,8 +50,6 @@ class NumberObject : public JSWrapperObject {
                              TypeInfo(NumberObjectType, StructureFlags),
                              &s_info);
   }
-
-  JSValue getJSNumber() const;
 };
 
 NumberObject* constructNumber(ExecState*, JSGlobalObject*, JSValue);

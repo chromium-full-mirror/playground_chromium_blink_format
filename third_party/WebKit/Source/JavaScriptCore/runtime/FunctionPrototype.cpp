@@ -219,8 +219,7 @@ EncodedJSValue JSC_HOST_CALL functionProtoFuncBind(ExecState* exec) {
     // b. Set the length own property of F to either 0 or L, whichever is
     // larger.
     unsigned targetLength =
-        (unsigned)target.get(exec, exec->propertyNames().length)
-            .uncheckedGetNumber();
+        (unsigned)target.get(exec, exec->propertyNames().length).asNumber();
     if (targetLength > numBoundArgs)
       length = targetLength - numBoundArgs;
   }

@@ -40,10 +40,6 @@ void NumberObject::finishCreation(JSGlobalData& globalData) {
   ASSERT(inherits(&s_info));
 }
 
-JSValue NumberObject::getJSNumber() const {
-  return internalValue();
-}
-
 NumberObject* constructNumber(ExecState* exec,
                               JSGlobalObject* globalObject,
                               JSValue number) {

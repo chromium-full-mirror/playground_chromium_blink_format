@@ -127,9 +127,9 @@ static PassRefPtr<InspectorValue> jsToInspectorValue(ScriptState* scriptState,
   if (value.isNull() || value.isUndefined())
     return InspectorValue::null();
   if (value.isBoolean())
-    return InspectorBasicValue::create(value.getBoolean());
+    return InspectorBasicValue::create(value.asBoolean());
   if (value.isNumber())
-    return InspectorBasicValue::create(value.uncheckedGetNumber());
+    return InspectorBasicValue::create(value.asNumber());
   if (value.isString()) {
     UString s = value.getString(scriptState);
     return InspectorString::create(String(s.characters(), s.length()));

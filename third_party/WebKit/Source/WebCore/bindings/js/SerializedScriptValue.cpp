@@ -401,7 +401,7 @@ class CloneSerializer : CloneBase {
 
     if (value.isNumber()) {
       write(DoubleTag);
-      write(value.uncheckedGetNumber());
+      write(value.asNumber());
       return true;
     }
 
