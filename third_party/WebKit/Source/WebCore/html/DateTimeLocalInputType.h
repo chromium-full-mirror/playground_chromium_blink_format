@@ -33,6 +33,8 @@
 
 #include "BaseDateAndTimeInputType.h"
 
+#if ENABLE(INPUT_TYPE_DATETIMELOCAL)
+
 namespace WebCore {
 
 class DateTimeLocalInputType : public BaseDateAndTimeInputType {
@@ -59,4 +61,5 @@ class DateTimeLocalInputType : public BaseDateAndTimeInputType {
 
 }  // namespace WebCore
 
+#endif
 #endif  // DateTimeLocalInputType_h

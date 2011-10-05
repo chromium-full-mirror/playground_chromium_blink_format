@@ -33,6 +33,8 @@
 
 #include "BaseDateAndTimeInputType.h"
 
+#if ENABLE(INPUT_TYPE_WEEK)
+
 namespace WebCore {
 
 class WeekInputType : public BaseDateAndTimeInputType {
@@ -58,4 +60,5 @@ class WeekInputType : public BaseDateAndTimeInputType {
 
 }  // namespace WebCore
 
+#endif
 #endif  // WeekInputType_h

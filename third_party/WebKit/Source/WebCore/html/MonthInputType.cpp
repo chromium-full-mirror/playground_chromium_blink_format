@@ -39,6 +39,8 @@
 #include <wtf/MathExtras.h>
 #include <wtf/PassOwnPtr.h>
 
+#if ENABLE(INPUT_TYPE_MONTH)
+
 namespace WebCore {
 
 using namespace HTMLNames;
@@ -136,3 +138,5 @@ bool MonthInputType::setMillisecondToDateComponents(
 }
 
 }  // namespace WebCore
+
+#endif

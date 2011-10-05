@@ -33,6 +33,8 @@
 
 #include "BaseDateAndTimeInputType.h"
 
+#if ENABLE(INPUT_TYPE_TIME)
+
 namespace WebCore {
 
 class TimeInputType : public BaseDateAndTimeInputType {
@@ -58,4 +60,5 @@ class TimeInputType : public BaseDateAndTimeInputType {
 
 }  // namespace WebCore
 
+#endif
 #endif  // TimeInputType_h

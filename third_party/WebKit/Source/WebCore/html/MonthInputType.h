@@ -33,6 +33,8 @@
 
 #include "BaseDateAndTimeInputType.h"
 
+#if ENABLE(INPUT_TYPE_MONTH)
+
 namespace WebCore {
 
 class MonthInputType : public BaseDateAndTimeInputType {
@@ -61,4 +63,5 @@ class MonthInputType : public BaseDateAndTimeInputType {
 
 }  // namespace WebCore
 
+#endif
 #endif  // MonthInputType_h
