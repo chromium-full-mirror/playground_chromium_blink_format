@@ -41,6 +41,9 @@ class QDesktopWebViewPrivate : public QObject,
 
   static QDesktopWebView* createViewWithPageGroup(WKPageGroupRef);
 
+  void enableMouseEvents();
+  void disableMouseEvents();
+
   QDesktopWebView* q;
   QDesktopWebPageProxy page;
 
@@ -84,6 +87,12 @@ class QDesktopWebViewPrivate : public QObject,
 
   virtual void showContextMenu(QSharedPointer<QMenu>);
   virtual void hideContextMenu();
+
+  virtual void runJavaScriptAlert(const QString&);
+  virtual bool runJavaScriptConfirm(const QString&);
+  virtual QString runJavaScriptPrompt(const QString&,
+                                      const QString& defaultValue,
+                                      bool& ok);
 
   virtual void processDidCrash();
   virtual void didRelaunchProcess();

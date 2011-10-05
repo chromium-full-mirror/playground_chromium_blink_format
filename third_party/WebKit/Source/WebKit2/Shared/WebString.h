@@ -40,6 +40,10 @@ class WebString : public APIObject {
  public:
   static const Type APIType = TypeString;
 
+  static PassRefPtr<WebString> createNull() {
+    return adoptRef(new WebString());
+  }
+
   static PassRefPtr<WebString> create(const String& string) {
     return adoptRef(new WebString(string));
   }
@@ -97,6 +101,8 @@ class WebString : public APIObject {
   }
 
  private:
+  WebString() : m_string() {}
+
   WebString(const String& string)
       : m_string(!string.impl() ? String(StringImpl::empty()) : string) {}
 
