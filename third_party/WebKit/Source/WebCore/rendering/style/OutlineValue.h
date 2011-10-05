@@ -33,7 +33,7 @@ class OutlineValue : public BorderValue {
   friend class RenderStyle;
 
  public:
-  OutlineValue() : m_offset(0), m_isAuto(AUTO_OFF) {}
+  OutlineValue() : m_offset(0) {}
 
   bool operator==(const OutlineValue& o) const {
     return m_width == o.m_width && m_style == o.m_style &&
@@ -44,11 +44,10 @@ class OutlineValue : public BorderValue {
   bool operator!=(const OutlineValue& o) const { return !(*this == o); }
 
   int offset() const { return m_offset; }
-  OutlineIsAuto isAuto() const { return m_isAuto; }
+  OutlineIsAuto isAuto() const { return static_cast<OutlineIsAuto>(m_isAuto); }
 
  private:
   int m_offset;
-  OutlineIsAuto m_isAuto;
 };
 
 }  // namespace WebCore

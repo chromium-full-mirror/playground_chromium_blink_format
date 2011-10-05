@@ -34,7 +34,7 @@ class BorderValue {
   friend class RenderStyle;
 
  public:
-  BorderValue() : m_width(3), m_style(BNONE) {}
+  BorderValue() : m_width(3), m_style(BNONE), m_isAuto(AUTO_OFF) {}
 
   bool nonZero(bool checkStyle = true) const {
     return width() && (!checkStyle || m_style != BNONE);
@@ -61,6 +61,9 @@ class BorderValue {
   Color m_color;
   unsigned m_width : 12;
   unsigned m_style : 4;  // EBorderStyle
+
+  // This is only used by OutlineValue but moved here to keep the bits packed.
+  unsigned m_isAuto : 1;  // OutlineIsAuto
 };
 
 }  // namespace WebCore
