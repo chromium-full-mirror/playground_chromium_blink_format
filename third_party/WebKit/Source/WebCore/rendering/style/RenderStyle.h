@@ -1208,7 +1208,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   int regionIndex() const { return rareNonInheritedData->m_regionIndex; }
   RegionOverflow regionOverflow() const {
-    return rareNonInheritedData->m_regionOverflow;
+    return static_cast<RegionOverflow>(rareNonInheritedData->m_regionOverflow);
   }
 
   // Apple-specific property getter methods
@@ -1238,7 +1238,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   const Animation* transitionForProperty(int property) const;
 
   ETransformStyle3D transformStyle3D() const {
-    return rareNonInheritedData->m_transformStyle3D;
+    return static_cast<ETransformStyle3D>(
+        rareNonInheritedData->m_transformStyle3D);
   }
   bool preserves3D() const {
     return rareNonInheritedData->m_transformStyle3D ==
@@ -1246,7 +1247,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 
   EBackfaceVisibility backfaceVisibility() const {
-    return rareNonInheritedData->m_backfaceVisibility;
+    return static_cast<EBackfaceVisibility>(
+        rareNonInheritedData->m_backfaceVisibility);
   }
   float perspective() const { return rareNonInheritedData->m_perspective; }
   bool hasPerspective() const {
@@ -1260,7 +1262,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   LengthSize pageSize() const { return rareNonInheritedData->m_pageSize; }
   PageSizeType pageSizeType() const {
-    return rareNonInheritedData->m_pageSizeType;
+    return static_cast<PageSizeType>(rareNonInheritedData->m_pageSizeType);
   }
 
 #if USE(ACCELERATED_COMPOSITING)
