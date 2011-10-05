@@ -295,3 +295,13 @@ void WKBundlePageResetTrackedRepaints(WKBundlePageRef pageRef) {
 WKArrayRef WKBundlePageCopyTrackedRepaintRects(WKBundlePageRef pageRef) {
   return toAPI(toImpl(pageRef)->trackedRepaintRects().releaseRef());
 }
+
+WKStringRef WKBundlePageViewportConfigurationAsText(WKBundlePageRef pageRef,
+                                                    int deviceDPI,
+                                                    int deviceWidth,
+                                                    int deviceHeight,
+                                                    int availableWidth,
+                                                    int availableHeight) {
+  return toCopiedAPI(toImpl(pageRef)->viewportConfigurationAsText(
+      deviceDPI, deviceWidth, deviceHeight, availableWidth, availableHeight));
+}

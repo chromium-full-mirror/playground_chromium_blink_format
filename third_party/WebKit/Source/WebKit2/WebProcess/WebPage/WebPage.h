@@ -548,6 +548,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void handleCorrectionPanelResult(const String&);
 #endif
 
+  // For testing purpose.
   void simulateMouseDown(int button,
                          WebCore::IntPoint,
                          int clickCount,
@@ -559,6 +560,11 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                        WKEventModifiers,
                        double time);
   void simulateMouseMotion(WebCore::IntPoint, double time);
+  String viewportConfigurationAsText(int deviceDPI,
+                                     int deviceWidth,
+                                     int deviceHeight,
+                                     int availableWidth,
+                                     int availableHeight);
 
   void contextMenuShowing() { m_isShowingContextMenu = true; }
 
