@@ -51,9 +51,9 @@ class OptionElement {
   static String collectOptionTextRespectingGroupLabel(const OptionElementData&,
                                                       const Element*);
   static String collectOptionValue(const OptionElementData&, const Element*);
+  static String collectOptionInnerText(const Element*);
 
  private:
-  static String collectOptionInnerText(const Element*);
   static String normalizeText(const Document*, const String&);
 };
 
