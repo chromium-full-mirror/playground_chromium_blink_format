@@ -767,6 +767,8 @@ void InjectedBundlePage::didClearWindowForFrame(WKBundleFrameRef frame,
                                                             &exception);
   InjectedBundle::shared().eventSendingController()->makeWindowObject(
       context, window, &exception);
+  InjectedBundle::shared().textInputController()->makeWindowObject(
+      context, window, &exception);
   WebCoreTestSupport::injectInternalsObject(context);
 }
 

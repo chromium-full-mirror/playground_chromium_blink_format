@@ -29,6 +29,7 @@
 #include "EventSendingController.h"
 #include "GCController.h"
 #include "LayoutTestController.h"
+#include "TextInputController.h"
 #include <WebKit2/WKBase.h>
 #include <WebKit2/WKRetainPtr.h>
 #include <wtf/OwnPtr.h>
@@ -57,6 +58,9 @@ class InjectedBundle {
   GCController* gcController() { return m_gcController.get(); }
   EventSendingController* eventSendingController() {
     return m_eventSendingController.get();
+  }
+  TextInputController* textInputController() {
+    return m_textInputController.get();
   }
 
   InjectedBundlePage* page() const;
@@ -117,6 +121,7 @@ class InjectedBundle {
   RefPtr<LayoutTestController> m_layoutTestController;
   RefPtr<GCController> m_gcController;
   RefPtr<EventSendingController> m_eventSendingController;
+  RefPtr<TextInputController> m_textInputController;
 
   WKBundleFrameRef m_topLoadingFrame;
 
