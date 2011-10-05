@@ -163,7 +163,6 @@ class JSGlobalObject : public JSVariableObject {
   void finishCreation(JSGlobalData& globalData, JSObject* thisValue) {
     Base::finishCreation(globalData);
     structure()->setGlobalObject(globalData, this);
-    putThisToAnonymousValue(0);
     init(thisValue);
   }
 
