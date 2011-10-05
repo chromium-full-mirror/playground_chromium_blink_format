@@ -865,6 +865,8 @@ bool CSSStyleSelector::canShareStyleWithControl(StyledElement* element) const {
   if (thisInputElement->isIndeterminate() !=
       otherInputElement->isIndeterminate())
     return false;
+  if (thisInputElement->required() != otherInputElement->required())
+    return false;
 
   if (element->isEnabledFormControl() != m_element->isEnabledFormControl())
     return false;
