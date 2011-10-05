@@ -100,6 +100,7 @@ class SharedWorkerProxy : public ThreadSafeRefCounted<SharedWorkerProxy>,
                                                 const String& sourceURL);
 #if ENABLE(INSPECTOR)
   virtual void postMessageToPageInspector(const String&);
+  virtual void updateInspectorStateCookie(const String&);
 #endif
   virtual void workerContextClosed();
   virtual void workerContextDestroyed();
@@ -234,7 +235,13 @@ void SharedWorkerProxy::postConsoleMessageToWorkerObject(
 }
 
 #if ENABLE(INSPECTOR)
-void SharedWorkerProxy::postMessageToPageInspector(const String&) {}
+void SharedWorkerProxy::postMessageToPageInspector(const String&) {
+  notImplemented();
+}
+
+void SharedWorkerProxy::updateInspectorStateCookie(const String&) {
+  notImplemented();
+}
 #endif
 
 void SharedWorkerProxy::workerContextClosed() {

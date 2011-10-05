@@ -130,6 +130,7 @@ class WebCommonWorkerClient : public NewWebCommonWorkerClient {
   }
 
   virtual void dispatchDevToolsMessage(const WebString&) {}
+  virtual void saveDevToolsAgentState(const WebString&) {}
 
  protected:
   ~WebCommonWorkerClient() {}

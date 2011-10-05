@@ -65,6 +65,7 @@ class WebSharedWorkerImpl : public WebWorkerBase, public WebSharedWorker {
   virtual void clientDestroyed();
 
   virtual void attachDevTools();
+  virtual void reattachDevTools(const WebString& savedState);
   virtual void detachDevTools();
   virtual void dispatchDevToolsMessage(const WebString&);
 
