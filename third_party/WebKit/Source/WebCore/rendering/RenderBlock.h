@@ -1287,20 +1287,22 @@ class RenderBlock : public RenderBox {
   void linkToEndLineIfNeeded(LineLayoutState&);
   static void repaintDirtyFloats(Vector<FloatWithRect>& floats);
 
+ protected:
   // Pagination routines.
 
   // Returns the logicalOffset at the top of the next page. If the offset passed
   // in is already at the top of the current page,
-  // then nextPageLogicalTopExcludingBoundaryPoint will still move to the top of
-  // the next page. nextPageLogicalTopIncludingBoundaryPoint
-  // will not.
+  // then nextPageLogicalTop with ExcludePageBoundary will still move to the top
+  // of the next page. nextPageLogicalTop with
+  // IncludePageBoundary set will not.
   //
-  // For a page height of 800px, the first function will return 800 if the value
-  // passed in is 0. The second function will simply return 0.
-  LayoutUnit nextPageLogicalTopExcludingBoundaryPoint(
-      LayoutUnit logicalOffset) const;
-  LayoutUnit nextPageLogicalTopIncludingBoundaryPoint(
-      LayoutUnit logicalOffset) const;
+  // For a page height of 800px, the first rule will return 800 if the value
+  // passed in is 0. The second rule will simply return 0.
+  enum PageBoundaryRule { ExcludePageBoundary, IncludePageBoundary };
+  LayoutUnit nextPageLogicalTop(LayoutUnit logicalOffset,
+                                PageBoundaryRule = ExcludePageBoundary) const;
+  bool hasNextPage(LayoutUnit logicalOffset,
+                   PageBoundaryRule = ExcludePageBoundary) const;
 
   int applyBeforeBreak(RenderBox* child,
                        int logicalOffset);  // If the child has a before break,
@@ -1318,7 +1320,7 @@ class RenderBlock : public RenderBox {
   LayoutUnit pageLogicalHeightForOffset(LayoutUnit offset) const;
   LayoutUnit pageRemainingLogicalHeightForOffset(
       LayoutUnit offset,
-      bool includeBoundaryPoint = true) const;
+      PageBoundaryRule = IncludePageBoundary) const;
   bool pushToNextPageWithMinimumLogicalHeight(
       LayoutUnit& adjustment,
       LayoutUnit logicalOffset,
@@ -1351,6 +1353,7 @@ class RenderBlock : public RenderBox {
   RenderRegion* regionAtBlockOffset(LayoutUnit) const;
   bool logicalWidthChangedInRegions() const;
 
+ private:
   struct FloatingObjectHashFunctions {
     static unsigned hash(FloatingObject* key) {
       return DefaultHash<RenderBox*>::Hash::hash(key->m_renderer);

@@ -365,17 +365,17 @@ void RenderFlowThread::layout() {
           continue;
         LayoutRect regionRect;
         if (isHorizontalWritingMode()) {
-          regionRect = IntRect(
+          regionRect = LayoutRect(
               style()->direction() == LTR ? 0 : logicalWidth() -
                                                     region->contentWidth(),
               logicalHeight, region->contentWidth(), region->contentHeight());
           logicalHeight += regionRect.height();
         } else {
-          regionRect = IntRect(logicalHeight,
-                               style()->direction() == LTR
-                                   ? 0
-                                   : logicalWidth() - region->contentHeight(),
-                               region->contentWidth(), region->contentHeight());
+          regionRect = LayoutRect(
+              logicalHeight, style()->direction() == LTR
+                                 ? 0
+                                 : logicalWidth() - region->contentHeight(),
+              region->contentWidth(), region->contentHeight());
           logicalHeight += regionRect.width();
         }
         region->setRegionRect(regionRect);
@@ -557,7 +557,7 @@ void RenderFlowThread::repaintRectangleInRegions(const LayoutRect& repaintRect,
         flippedRegionRect);  // Put the region rects into physical coordinates.
     flipForWritingMode(flippedRegionOverflowRect);
 
-    IntRect clippedRect(flippedRegionOverflowRect);
+    LayoutRect clippedRect(flippedRegionOverflowRect);
     clippedRect.intersect(repaintRect);
     if (clippedRect.isEmpty())
       continue;
@@ -634,7 +634,7 @@ LayoutUnit RenderFlowThread::regionLogicalHeightForLine(
 
 LayoutUnit RenderFlowThread::regionRemainingLogicalHeightForLine(
     LayoutUnit position,
-    bool includeBoundaryPoint) const {
+    PageBoundaryRule pageBoundaryRule) const {
   RenderRegion* region = renderRegionForLine(position);
   if (!region)
     return 0;
@@ -643,8 +643,8 @@ LayoutUnit RenderFlowThread::regionRemainingLogicalHeightForLine(
                                        ? region->regionRect().maxY()
                                        : region->regionRect().maxX();
   LayoutUnit remainingHeight = regionLogicalBottom - position;
-  if (includeBoundaryPoint) {
-    // If includeBoundaryPoint is true the line exactly on the top edge of a
+  if (pageBoundaryRule == IncludePageBoundary) {
+    // If IncludePageBoundary is set, the line exactly on the top edge of a
     // region will act as being part of the previous region.
     LayoutUnit regionHeight = isHorizontalWritingMode()
                                   ? region->regionRect().height()

@@ -116,7 +116,7 @@ class RenderFlowThread : public RenderBlock {
   LayoutUnit regionLogicalHeightForLine(LayoutUnit position) const;
   LayoutUnit regionRemainingLogicalHeightForLine(
       LayoutUnit position,
-      bool includeBoundaryPoint = true) const;
+      PageBoundaryRule = IncludePageBoundary) const;
   RenderRegion* renderRegionForLine(LayoutUnit position,
                                     bool extendLastRegion = false) const;
 
