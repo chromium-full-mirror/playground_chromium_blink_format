@@ -340,4 +340,20 @@ bool WebRuntimeFeatures::isMediaSourceEnabled() {
 #endif
 }
 
+void WebRuntimeFeatures::enableVideoTrack(bool enable) {
+#if ENABLE(VIDEO_TRACK)
+  RuntimeEnabledFeatures::setWebkitVideoTrackEnabled(enable);
+#else
+  UNUSED_PARAM(enable);
+#endif
+}
+
+bool WebRuntimeFeatures::isVideoTrackEnabled() {
+#if ENABLE(VIDEO_TRACK)
+  return RuntimeEnabledFeatures::webkitVideoTrackEnabled();
+#else
+  return false;
+#endif
+}
+
 }  // namespace WebKit

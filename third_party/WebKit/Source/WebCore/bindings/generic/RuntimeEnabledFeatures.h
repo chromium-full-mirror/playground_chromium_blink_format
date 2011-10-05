@@ -220,6 +220,13 @@ class RuntimeEnabledFeatures {
   }
 #endif
 
+#if ENABLE(VIDEO_TRACK)
+  static bool webkitVideoTrackEnabled() { return isVideoTrackEnabled; }
+  static void setWebkitVideoTrackEnabled(bool isEnabled) {
+    isVideoTrackEnabled = isEnabled;
+  }
+#endif
+
  private:
   // Never instantiate.
   RuntimeEnabledFeatures() {}
@@ -263,6 +270,10 @@ class RuntimeEnabledFeatures {
 
 #if ENABLE(MEDIA_SOURCE)
   static bool isMediaSourceEnabled;
+#endif
+
+#if ENABLE(VIDEO_TRACK)
+  static bool isVideoTrackEnabled;
 #endif
 };
 
