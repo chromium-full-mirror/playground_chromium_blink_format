@@ -2771,8 +2771,6 @@ void Node::dispatchFocusEvent(PassRefPtr<Node> oldFocusedNode) {
       this, FocusEventDispatchMediator::create(oldFocusedNode));
 }
 
-void Node::willBlur() {}
-
 void Node::dispatchBlurEvent(PassRefPtr<Node> newFocusedNode) {
   if (document()->page())
     document()->page()->chrome()->client()->elementDidBlur(this);

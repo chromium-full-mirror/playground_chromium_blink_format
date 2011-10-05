@@ -330,7 +330,6 @@ class HTMLInputElement : public HTMLTextFormControlElement {
     return suggestedValue().isEmpty();
   }
   virtual void handleFocusEvent();
-  virtual void willBlur();
   virtual void handleBlurEvent();
 
   virtual bool isOptionalFormControl() const {

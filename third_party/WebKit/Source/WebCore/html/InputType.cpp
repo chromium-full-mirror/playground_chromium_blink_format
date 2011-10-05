@@ -376,7 +376,7 @@ bool InputType::shouldUseInputMethod() const {
   return false;
 }
 
-void InputType::willBlur() {}
+void InputType::handleBlurEvent() {}
 
 void InputType::accessKeyAction(bool) {
   element()->focus(false);
