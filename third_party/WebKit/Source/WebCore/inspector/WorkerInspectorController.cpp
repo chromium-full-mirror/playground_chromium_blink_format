@@ -139,7 +139,9 @@ WorkerInspectorController::WorkerInspectorController(
 #endif
 }
 
-WorkerInspectorController::~WorkerInspectorController() {}
+WorkerInspectorController::~WorkerInspectorController() {
+  disconnectFrontend();
+}
 
 void WorkerInspectorController::connectFrontend() {
   ASSERT(!m_frontend);
