@@ -45,12 +45,8 @@ class InlineBox {
         m_constructed(false),
         m_bidiEmbeddingLevel(0),
         m_dirty(false),
-        m_extracted(false)
-#if ENABLE(SVG)
-        ,
-        m_hasVirtualLogicalHeight(false)
-#endif
-        ,
+        m_extracted(false),
+        m_hasVirtualLogicalHeight(false),
         m_isHorizontal(true),
         m_endsWithBreak(false),
         m_hasSelectedChildrenOrCanHaveLeadingExpansion(false),
@@ -89,12 +85,8 @@ class InlineBox {
         m_constructed(constructed),
         m_bidiEmbeddingLevel(0),
         m_dirty(dirty),
-        m_extracted(extracted)
-#if ENABLE(SVG)
-        ,
-        m_hasVirtualLogicalHeight(false)
-#endif
-        ,
+        m_extracted(extracted),
+        m_hasVirtualLogicalHeight(false),
         m_isHorizontal(isHorizontal),
         m_endsWithBreak(false),
         m_hasSelectedChildrenOrCanHaveLeadingExpansion(false),

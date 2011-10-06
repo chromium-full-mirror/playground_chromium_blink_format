@@ -139,10 +139,8 @@ void InlineBox::showBox(int printedCharacters) const {
 #endif
 
 LayoutUnit InlineBox::logicalHeight() const {
-#if ENABLE(SVG)
   if (hasVirtualLogicalHeight())
     return virtualLogicalHeight();
-#endif
 
   if (renderer()->isText())
     return m_isText ? renderer()->style(m_firstLine)->fontMetrics().height()
