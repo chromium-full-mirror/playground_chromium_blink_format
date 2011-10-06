@@ -39,7 +39,7 @@ namespace DFG {
 
 GPRReg JITCodeGenerator::fillInteger(NodeIndex nodeIndex,
                                      DataFormat& returnFormat) {
-  Node& node = m_jit.graph()[nodeIndex];
+  Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
@@ -99,7 +99,7 @@ GPRReg JITCodeGenerator::fillInteger(NodeIndex nodeIndex,
 }
 
 FPRReg JITCodeGenerator::fillDouble(NodeIndex nodeIndex) {
-  Node& node = m_jit.graph()[nodeIndex];
+  Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
@@ -217,7 +217,7 @@ bool JITCodeGenerator::fillJSValue(NodeIndex nodeIndex,
   // FIXME: For double we could fill with a FPR.
   UNUSED_PARAM(fpr);
 
-  Node& node = m_jit.graph()[nodeIndex];
+  Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
@@ -363,7 +363,7 @@ void JITCodeGenerator::nonSpeculativeValueToNumber(Node& node) {
   m_jit.push(GPRInfo::callFrameRegister);
   appendCallWithExceptionCheck(dfgConvertJSValueToNumber);
   boxDouble(FPRInfo::returnValueFPR, resultTagGPR, resultPayloadGPR,
-            m_jit.graph()[m_compileIndex].virtualRegister());
+            at(m_compileIndex).virtualRegister());
   silentFillAllRegisters(resultTagGPR, resultPayloadGPR);
   JITCompiler::Jump hasCalledToNumber = m_jit.jump();
 
@@ -388,59 +388,58 @@ void JITCodeGenerator::nonSpeculativeValueToInt32(Node& node) {
     return;
   }
 
-  GenerationInfo& childInfo =
-      m_generationInfo[m_jit.graph()[node.child1()].virtualRegister()];
-  if (isJSDouble(childInfo.registerFormat())) {
-    DoubleOperand op1(this, node.child1());
+    GenerationInfo& childInfo = m_generationInfo[at(node.child1())].virtualRegister()];
+    if (isJSDouble(childInfo.registerFormat())) {
+      DoubleOperand op1(this, node.child1());
+      GPRTemporary result(this);
+      FPRReg fpr = op1.fpr();
+      GPRReg gpr = result.gpr();
+      op1.use();
+      JITCompiler::Jump truncatedToInteger = m_jit.branchTruncateDoubleToInt32(
+          fpr, gpr, JITCompiler::BranchIfTruncateSuccessful);
+
+      silentSpillAllRegisters(gpr);
+
+      m_jit.subPtr(TrustedImm32(sizeof(double)),
+                   JITCompiler::stackPointerRegister);
+      m_jit.storeDouble(fpr, JITCompiler::stackPointerRegister);
+      appendCallWithExceptionCheck(toInt32);
+      m_jit.move(GPRInfo::returnValueGPR, gpr);
+      m_jit.addPtr(TrustedImm32(sizeof(double)),
+                   JITCompiler::stackPointerRegister);
+
+      silentFillAllRegisters(gpr);
+
+      truncatedToInteger.link(&m_jit);
+      integerResult(gpr, m_compileIndex, UseChildrenCalledExplicitly);
+      return;
+    }
+
+    JSValueOperand op1(this, node.child1());
     GPRTemporary result(this);
-    FPRReg fpr = op1.fpr();
-    GPRReg gpr = result.gpr();
+    GPRReg tagGPR = op1.tagGPR();
+    GPRReg payloadGPR = op1.payloadGPR();
+    GPRReg resultGPR = result.gpr();
     op1.use();
-    JITCompiler::Jump truncatedToInteger = m_jit.branchTruncateDoubleToInt32(
-        fpr, gpr, JITCompiler::BranchIfTruncateSuccessful);
 
-    silentSpillAllRegisters(gpr);
+    JITCompiler::Jump isInteger = m_jit.branch32(
+        MacroAssembler::Equal, tagGPR, TrustedImm32(JSValue::Int32Tag));
 
-    m_jit.subPtr(TrustedImm32(sizeof(double)),
-                 JITCompiler::stackPointerRegister);
-    m_jit.storeDouble(fpr, JITCompiler::stackPointerRegister);
-    appendCallWithExceptionCheck(toInt32);
-    m_jit.move(GPRInfo::returnValueGPR, gpr);
-    m_jit.addPtr(TrustedImm32(sizeof(double)),
-                 JITCompiler::stackPointerRegister);
+    // First handle non-integers
+    silentSpillAllRegisters(resultGPR);
+    m_jit.push(tagGPR);
+    m_jit.push(payloadGPR);
+    m_jit.push(GPRInfo::callFrameRegister);
+    appendCallWithExceptionCheck(dfgConvertJSValueToInt32);
+    m_jit.move(GPRInfo::returnValueGPR, resultGPR);
+    silentFillAllRegisters(resultGPR);
+    JITCompiler::Jump hasCalledToInt32 = m_jit.jump();
 
-    silentFillAllRegisters(gpr);
-
-    truncatedToInteger.link(&m_jit);
-    integerResult(gpr, m_compileIndex, UseChildrenCalledExplicitly);
-    return;
-  }
-
-  JSValueOperand op1(this, node.child1());
-  GPRTemporary result(this);
-  GPRReg tagGPR = op1.tagGPR();
-  GPRReg payloadGPR = op1.payloadGPR();
-  GPRReg resultGPR = result.gpr();
-  op1.use();
-
-  JITCompiler::Jump isInteger = m_jit.branch32(MacroAssembler::Equal, tagGPR,
-                                               TrustedImm32(JSValue::Int32Tag));
-
-  // First handle non-integers
-  silentSpillAllRegisters(resultGPR);
-  m_jit.push(tagGPR);
-  m_jit.push(payloadGPR);
-  m_jit.push(GPRInfo::callFrameRegister);
-  appendCallWithExceptionCheck(dfgConvertJSValueToInt32);
-  m_jit.move(GPRInfo::returnValueGPR, resultGPR);
-  silentFillAllRegisters(resultGPR);
-  JITCompiler::Jump hasCalledToInt32 = m_jit.jump();
-
-  // Then handle integers.
-  isInteger.link(&m_jit);
-  m_jit.move(payloadGPR, resultGPR);
-  hasCalledToInt32.link(&m_jit);
-  integerResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
+    // Then handle integers.
+    isInteger.link(&m_jit);
+    m_jit.move(payloadGPR, resultGPR);
+    hasCalledToInt32.link(&m_jit);
+    integerResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
 }
 
 void JITCodeGenerator::nonSpeculativeUInt32ToNumber(Node& node) {
@@ -458,7 +457,7 @@ void JITCodeGenerator::nonSpeculativeUInt32ToNumber(Node& node) {
   m_jit.addDouble(JITCompiler::Address(resultPayload.gpr(), 0), boxer.fpr());
 
   boxDouble(boxer.fpr(), resultTag.gpr(), resultPayload.gpr(),
-            m_jit.graph()[m_compileIndex].virtualRegister());
+            at(m_compileIndex).virtualRegister());
 
   JITCompiler::Jump done = m_jit.jump();
 
@@ -585,7 +584,7 @@ void JITCodeGenerator::nonSpeculativeKnownConstantArithOp(NodeType op,
   }
 
   boxDouble(tmp2FPR, resultTagGPR, resultPayloadGPR,
-            m_jit.graph()[m_compileIndex].virtualRegister());
+            at(m_compileIndex).virtualRegister());
 
   if (!isKnownNumeric(regChild)) {
     ASSERT(notInt.isSet());
@@ -676,7 +675,7 @@ void JITCodeGenerator::nonSpeculativeBasicArithOp(NodeType op, Node& node) {
     arg1TagGPR = tmpTag.gpr();
     arg1PayloadGPR = tmpPayload.gpr();
     boxDouble(arg1.fpr(), arg1TagGPR, arg1PayloadGPR,
-              m_jit.graph()[arg1.index()].virtualRegister());
+              at(arg1.index()).virtualRegister());
     arg2TagGPR = arg2.tagGPR();
     arg2PayloadGPR = arg2.payloadGPR();
   } else if (arg2.isDouble()) {
@@ -685,7 +684,7 @@ void JITCodeGenerator::nonSpeculativeBasicArithOp(NodeType op, Node& node) {
     arg2TagGPR = tmpTag.gpr();
     arg2PayloadGPR = tmpPayload.gpr();
     boxDouble(arg2.fpr(), arg2TagGPR, arg2PayloadGPR,
-              m_jit.graph()[arg2.index()].virtualRegister());
+              at(arg2.index()).virtualRegister());
   } else {
     arg1TagGPR = arg1.tagGPR();
     arg1PayloadGPR = arg1.payloadGPR();
@@ -768,7 +767,7 @@ void JITCodeGenerator::nonSpeculativeBasicArithOp(NodeType op, Node& node) {
       m_jit.moveDouble(arg1.fpr(), tmp1FPR);
     else
       unboxDouble(arg1TagGPR, arg1PayloadGPR, tmp1FPR,
-                  m_jit.graph()[arg1.index()].virtualRegister());
+                  at(arg1.index()).virtualRegister());
 
     // child1 is converted to a double; child2 may either be an int or
     // a boxed double
@@ -814,7 +813,7 @@ void JITCodeGenerator::nonSpeculativeBasicArithOp(NodeType op, Node& node) {
       m_jit.moveDouble(arg2.fpr(), tmp2FPR);
     else
       unboxDouble(arg2TagGPR, arg2PayloadGPR, tmp2FPR,
-                  m_jit.graph()[arg2.index()].virtualRegister());
+                  at(arg2.index()).virtualRegister());
   }
 
   haveFPRArguments.link(&m_jit);
@@ -851,7 +850,7 @@ void JITCodeGenerator::nonSpeculativeBasicArithOp(NodeType op, Node& node) {
   }
 
   boxDouble(tmp1FPR, resultTagGPR, resultPayloadGPR,
-            m_jit.graph()[m_compileIndex].virtualRegister());
+            at(m_compileIndex).virtualRegister());
 
   if (!notNumbers.empty()) {
     ASSERT(op == ValueAdd);
@@ -1371,7 +1370,7 @@ void JITCodeGenerator::nonSpeculativePeepholeBranchNull(
     NodeIndex operand,
     NodeIndex branchNodeIndex,
     bool invert) {
-  Node& branchNode = m_jit.graph()[branchNodeIndex];
+  Node& branchNode = at(branchNodeIndex);
   BlockIndex taken = m_jit.graph().blockIndexForBytecodeOffset(
       branchNode.takenBytecodeOffset());
   BlockIndex notTaken = m_jit.graph().blockIndexForBytecodeOffset(
@@ -1451,7 +1450,7 @@ void JITCodeGenerator::nonSpeculativePeepholeBranch(
     NodeIndex branchNodeIndex,
     MacroAssembler::RelationalCondition cond,
     Z_DFGOperation_EJJ helperFunction) {
-  Node& branchNode = m_jit.graph()[branchNodeIndex];
+  Node& branchNode = at(branchNodeIndex);
   BlockIndex taken = m_jit.graph().blockIndexForBytecodeOffset(
       branchNode.takenBytecodeOffset());
   BlockIndex notTaken = m_jit.graph().blockIndexForBytecodeOffset(
@@ -1611,7 +1610,7 @@ void JITCodeGenerator::nonSpeculativeNonPeepholeCompare(
 void JITCodeGenerator::nonSpeculativePeepholeStrictEq(Node& node,
                                                       NodeIndex branchNodeIndex,
                                                       bool invert) {
-  Node& branchNode = m_jit.graph()[branchNodeIndex];
+  Node& branchNode = at(branchNodeIndex);
   BlockIndex taken = m_jit.graph().blockIndexForBytecodeOffset(
       branchNode.takenBytecodeOffset());
   BlockIndex notTaken = m_jit.graph().blockIndexForBytecodeOffset(
@@ -1837,7 +1836,7 @@ void JITCodeGenerator::emitCall(Node& node) {
       GPRInfo::callFrameRegister);
 
   JITCompiler::Call fastCall = m_jit.nearCall();
-  m_jit.notifyCall(fastCall, m_jit.graph()[m_compileIndex].codeOrigin);
+  m_jit.notifyCall(fastCall, at(m_compileIndex).codeOrigin);
 
   JITCompiler::Jump done = m_jit.jump();
 
@@ -1848,13 +1847,13 @@ void JITCodeGenerator::emitCall(Node& node) {
       GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
   m_jit.push(GPRInfo::argumentGPR0);
   JITCompiler::Call slowCall = m_jit.appendCallWithFastExceptionCheck(
-      slowCallFunction, m_jit.graph()[m_compileIndex].codeOrigin);
+      slowCallFunction, at(m_compileIndex).codeOrigin);
   m_jit.move(Imm32(numPassedArgs), GPRInfo::regT1);
   m_jit.addPtr(
       Imm32(m_jit.codeBlock()->m_numCalleeRegisters * sizeof(Register)),
       GPRInfo::callFrameRegister);
   m_jit.notifyCall(m_jit.call(GPRInfo::returnValueGPR),
-                   m_jit.graph()[m_compileIndex].codeOrigin);
+                   at(m_compileIndex).codeOrigin);
 
   done.link(&m_jit);
 
@@ -1864,7 +1863,7 @@ void JITCodeGenerator::emitCall(Node& node) {
                 UseChildrenCalledExplicitly);
 
   m_jit.addJSCall(fastCall, slowCall, targetToCheck, isCall,
-                  m_jit.graph()[m_compileIndex].codeOrigin);
+                  at(m_compileIndex).codeOrigin);
 }
 
 #endif

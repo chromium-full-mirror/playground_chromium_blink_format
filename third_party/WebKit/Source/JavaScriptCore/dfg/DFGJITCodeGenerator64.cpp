@@ -39,7 +39,7 @@ namespace DFG {
 
 GPRReg JITCodeGenerator::fillInteger(NodeIndex nodeIndex,
                                      DataFormat& returnFormat) {
-  Node& node = m_jit.graph()[nodeIndex];
+  Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
@@ -113,7 +113,7 @@ GPRReg JITCodeGenerator::fillInteger(NodeIndex nodeIndex,
 }
 
 FPRReg JITCodeGenerator::fillDouble(NodeIndex nodeIndex) {
-  Node& node = m_jit.graph()[nodeIndex];
+  Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
@@ -244,7 +244,7 @@ FPRReg JITCodeGenerator::fillDouble(NodeIndex nodeIndex) {
 }
 
 GPRReg JITCodeGenerator::fillJSValue(NodeIndex nodeIndex) {
-  Node& node = m_jit.graph()[nodeIndex];
+  Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
@@ -389,7 +389,7 @@ void JITCodeGenerator::nonSpeculativeValueToInt32(Node& node) {
   }
 
   GenerationInfo& childInfo =
-      m_generationInfo[m_jit.graph()[node.child1()].virtualRegister()];
+      m_generationInfo[at(node.child1()).virtualRegister()];
   if (isJSDouble(childInfo.registerFormat())) {
     DoubleOperand op1(this, node.child1());
     GPRTemporary result(this);
@@ -1261,7 +1261,7 @@ void JITCodeGenerator::nonSpeculativePeepholeBranchNull(
     NodeIndex operand,
     NodeIndex branchNodeIndex,
     bool invert) {
-  Node& branchNode = m_jit.graph()[branchNodeIndex];
+  Node& branchNode = at(branchNodeIndex);
   BlockIndex taken = m_jit.graph().blockIndexForBytecodeOffset(
       branchNode.takenBytecodeOffset());
   BlockIndex notTaken = m_jit.graph().blockIndexForBytecodeOffset(
@@ -1339,7 +1339,7 @@ void JITCodeGenerator::nonSpeculativePeepholeBranch(
     NodeIndex branchNodeIndex,
     MacroAssembler::RelationalCondition cond,
     Z_DFGOperation_EJJ helperFunction) {
-  Node& branchNode = m_jit.graph()[branchNodeIndex];
+  Node& branchNode = at(branchNodeIndex);
   BlockIndex taken = m_jit.graph().blockIndexForBytecodeOffset(
       branchNode.takenBytecodeOffset());
   BlockIndex notTaken = m_jit.graph().blockIndexForBytecodeOffset(
@@ -1480,7 +1480,7 @@ void JITCodeGenerator::nonSpeculativeNonPeepholeCompare(
 void JITCodeGenerator::nonSpeculativePeepholeStrictEq(Node& node,
                                                       NodeIndex branchNodeIndex,
                                                       bool invert) {
-  Node& branchNode = m_jit.graph()[branchNodeIndex];
+  Node& branchNode = at(branchNodeIndex);
   BlockIndex taken = m_jit.graph().blockIndexForBytecodeOffset(
       branchNode.takenBytecodeOffset());
   BlockIndex notTaken = m_jit.graph().blockIndexForBytecodeOffset(
@@ -1722,7 +1722,7 @@ void JITCodeGenerator::emitCall(Node& node) {
       GPRInfo::callFrameRegister);
 
   JITCompiler::Call fastCall = m_jit.nearCall();
-  m_jit.notifyCall(fastCall, m_jit.graph()[m_compileIndex].codeOrigin);
+  m_jit.notifyCall(fastCall, at(m_compileIndex).codeOrigin);
 
   JITCompiler::Jump done = m_jit.jump();
 
@@ -1732,13 +1732,13 @@ void JITCodeGenerator::emitCall(Node& node) {
       Imm32(m_jit.codeBlock()->m_numCalleeRegisters * sizeof(Register)),
       GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
   JITCompiler::Call slowCall = m_jit.appendCallWithFastExceptionCheck(
-      slowCallFunction, m_jit.graph()[m_compileIndex].codeOrigin);
+      slowCallFunction, at(m_compileIndex).codeOrigin);
   m_jit.move(Imm32(numPassedArgs), GPRInfo::regT1);
   m_jit.addPtr(
       Imm32(m_jit.codeBlock()->m_numCalleeRegisters * sizeof(Register)),
       GPRInfo::callFrameRegister);
   m_jit.notifyCall(m_jit.call(GPRInfo::returnValueGPR),
-                   m_jit.graph()[m_compileIndex].codeOrigin);
+                   at(m_compileIndex).codeOrigin);
 
   done.link(&m_jit);
 
@@ -1748,7 +1748,7 @@ void JITCodeGenerator::emitCall(Node& node) {
                 UseChildrenCalledExplicitly);
 
   m_jit.addJSCall(fastCall, slowCall, targetToCheck, isCall,
-                  m_jit.graph()[m_compileIndex].codeOrigin);
+                  at(m_compileIndex).codeOrigin);
 }
 
 #endif

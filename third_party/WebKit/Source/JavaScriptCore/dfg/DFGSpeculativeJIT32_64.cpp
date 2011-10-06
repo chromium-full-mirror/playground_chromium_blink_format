@@ -41,7 +41,7 @@ GPRReg SpeculativeJIT::fillSpeculateIntInternal(NodeIndex nodeIndex,
 #if ENABLE(DFG_DEBUG_VERBOSE)
   fprintf(stderr, "SpecInt@%d   ", nodeIndex);
 #endif
-  Node& node = m_jit.graph()[nodeIndex];
+  Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
@@ -141,7 +141,7 @@ FPRReg SpeculativeJIT::fillSpeculateDouble(NodeIndex nodeIndex) {
 #if ENABLE(DFG_DEBUG_VERBOSE)
   fprintf(stderr, "SpecDouble@%d   ", nodeIndex);
 #endif
-  Node& node = m_jit.graph()[nodeIndex];
+  Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
@@ -255,7 +255,7 @@ GPRReg SpeculativeJIT::fillSpeculateCell(NodeIndex nodeIndex) {
 #if ENABLE(DFG_DEBUG_VERBOSE)
   fprintf(stderr, "SpecCell@%d   ", nodeIndex);
 #endif
-  Node& node = m_jit.graph()[nodeIndex];
+  Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
@@ -344,7 +344,7 @@ JITCompiler::Jump SpeculativeJIT::convertToDouble(JSValueOperand& op,
                      TrustedImm32(JSValue::LowestTag));
 
   unboxDouble(op.tagGPR(), op.payloadGPR(), result,
-              m_jit.graph()[op.index()].virtualRegister());
+              at(op.index()).virtualRegister());
   JITCompiler::Jump done = m_jit.jump();
 
   isInteger.link(&m_jit);
@@ -394,16 +394,17 @@ bool SpeculativeJIT::compare(Node& node,
   if (compilePeepHoleBranch(node, condition, doubleCondition, operation))
     return true;
 
-  if (shouldSpeculateFinalObject(node.child1(), node.child2()))
+  if (Node::shouldSpeculateFinalObject(at(node.child1()), at(node.child2())))
     compileObjectEquality(node, m_jit.globalData()->jsFinalObjectVPtr);
-  else if (shouldSpeculateArray(node.child1(), node.child2()))
+  else if (Node::shouldSpeculateArray(at(node.child1()), at(node.child2())))
     compileObjectEquality(node, m_jit.globalData()->jsArrayVPtr);
-  else if (!shouldSpeculateNumber(node.child1()) &&
-           !shouldSpeculateNumber(node.child2()))
+  else if (!at(node.child1()).shouldSpeculateNumber() &&
+           !at(node.child2()).shouldSpeculateNumber())
     nonSpeculativeNonPeepholeCompare(node, condition, operation);
-  else if ((shouldSpeculateNumber(node.child1()) ||
-            shouldSpeculateNumber(node.child2())) &&
-           !shouldSpeculateInteger(node.child1(), node.child2())) {
+  else if ((at(node.child1()).shouldSpeculateNumber() ||
+            at(node.child2()).shouldSpeculateNumber()) &&
+           !Node::shouldSpeculateInteger(at(node.child1()),
+                                         at(node.child2()))) {
     // Normal case, not fused to branch.
     SpeculateDoubleOperand op1(this, node.child1());
     SpeculateDoubleOperand op2(this, node.child2());
@@ -499,17 +500,17 @@ void SpeculativeJIT::compileObjectOrOtherLogicalNot(NodeIndex nodeIndex,
 void SpeculativeJIT::compileLogicalNot(Node& node) {
   // FIXME: Need to add fast paths for known booleans.
 
-  if (shouldSpeculateFinalObjectOrOther(node.child1())) {
+  if (at(node.child1()).shouldSpeculateFinalObjectOrOther()) {
     compileObjectOrOtherLogicalNot(node.child1(),
                                    m_jit.globalData()->jsFinalObjectVPtr);
     return;
   }
-  if (shouldSpeculateArrayOrOther(node.child1())) {
+  if (at(node.child1()).shouldSpeculateArrayOrOther()) {
     compileObjectOrOtherLogicalNot(node.child1(),
                                    m_jit.globalData()->jsArrayVPtr);
     return;
   }
-  if (shouldSpeculateInteger(node.child1())) {
+  if (at(node.child1()).shouldSpeculateInteger()) {
     SpeculateIntegerOperand value(this, node.child1());
     GPRTemporary resultPayload(this, value);
     GPRTemporary resultTag(this);
@@ -520,7 +521,7 @@ void SpeculativeJIT::compileLogicalNot(Node& node) {
                   DataFormatJSBoolean);
     return;
   }
-  if (shouldSpeculateNumber(node.child1())) {
+  if (at(node.child1()).shouldSpeculateNumber()) {
     SpeculateDoubleOperand value(this, node.child1());
     FPRTemporary scratch(this);
     GPRTemporary resultTag(this);
@@ -616,14 +617,14 @@ void SpeculativeJIT::emitBranch(Node& node) {
 
   // FIXME: Add fast cases for known Boolean!
 
-  if (shouldSpeculateFinalObjectOrOther(node.child1())) {
+  if (at(node.child1()).shouldSpeculateFinalObjectOrOther()) {
     emitObjectOrOtherBranch(node.child1(), taken, notTaken,
                             m_jit.globalData()->jsFinalObjectVPtr);
-  } else if (shouldSpeculateArrayOrOther(node.child1())) {
+  } else if (at(node.child1()).shouldSpeculateArrayOrOther()) {
     emitObjectOrOtherBranch(node.child1(), taken, notTaken,
                             m_jit.globalData()->jsArrayVPtr);
-  } else if (shouldSpeculateNumber(node.child1())) {
-    if (shouldSpeculateInteger(node.child1())) {
+  } else if (at(node.child1()).shouldSpeculateNumber()) {
+    if (at(node.child1()).shouldSpeculateInteger()) {
       bool invert = false;
 
       if (taken == (m_block + 1)) {
@@ -754,7 +755,7 @@ void SpeculativeJIT::compile(Node& node) {
       // SetLocal and whatever other DFG Nodes are associated with the same
       // bytecode index as the SetLocal.
       ASSERT(m_bytecodeIndexForOSR == node.codeOrigin.bytecodeIndex());
-      Node& nextNode = m_jit.graph()[m_compileIndex + 1];
+      Node& nextNode = at(m_compileIndex + 1);
 
       m_bytecodeIndexForOSR = nextNode.codeOrigin.bytecodeIndex();
 
@@ -889,13 +890,7 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case ValueToInt32: {
-      if (shouldNotSpeculateInteger(node.child1())) {
-        // Do it the safe way.
-        nonSpeculativeValueToInt32(node);
-        break;
-      }
-
-      if (shouldNotSpeculateInteger(node.child1())) {
+      if (at(node.child1()).shouldNotSpeculateInteger()) {
         // Do it the safe way.
         nonSpeculativeValueToInt32(node);
         break;
@@ -909,7 +904,7 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case ValueToNumber: {
-      if (shouldNotSpeculateInteger(node.child1())) {
+      if (at(node.child1()).shouldNotSpeculateInteger()) {
         SpeculateDoubleOperand op1(this, node.child1());
         FPRTemporary result(this, op1);
         m_jit.moveDouble(op1.fpr(), result.fpr());
@@ -934,8 +929,8 @@ void SpeculativeJIT::compile(Node& node) {
 
     case ValueAdd:
     case ArithAdd: {
-      if (shouldSpeculateInteger(node.child1(), node.child2()) &&
-          nodeCanSpeculateInteger(node.arithNodeFlags())) {
+      if (Node::shouldSpeculateInteger(at(node.child1()), at(node.child2())) &&
+          node.canSpeculateInteger()) {
         if (isInt32Constant(node.child1())) {
           int32_t imm1 = valueOfInt32Constant(node.child1());
           SpeculateIntegerOperand op2(this, node.child2());
@@ -1003,7 +998,7 @@ void SpeculativeJIT::compile(Node& node) {
         break;
       }
 
-      if (shouldSpeculateNumber(node.child1(), node.child2())) {
+      if (Node::shouldSpeculateNumber(at(node.child1()), at(node.child2()))) {
         SpeculateDoubleOperand op1(this, node.child1());
         SpeculateDoubleOperand op2(this, node.child2());
         FPRTemporary result(this, op1, op2);
@@ -1022,8 +1017,8 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case ArithSub: {
-      if (shouldSpeculateInteger(node.child1(), node.child2()) &&
-          nodeCanSpeculateInteger(node.arithNodeFlags())) {
+      if (Node::shouldSpeculateInteger(at(node.child1()), at(node.child2())) &&
+          node.canSpeculateInteger()) {
         if (isInt32Constant(node.child2())) {
           SpeculateIntegerOperand op1(this, node.child1());
           int32_t imm2 = valueOfInt32Constant(node.child2());
@@ -1069,8 +1064,8 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case ArithMul: {
-      if (shouldSpeculateInteger(node.child1(), node.child2()) &&
-          nodeCanSpeculateInteger(node.arithNodeFlags())) {
+      if (Node::shouldSpeculateInteger(at(node.child1()), at(node.child2())) &&
+          node.canSpeculateInteger()) {
         SpeculateIntegerOperand op1(this, node.child1());
         SpeculateIntegerOperand op2(this, node.child2());
         GPRTemporary result(this);
@@ -1125,8 +1120,8 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case ArithDiv: {
-      if (shouldSpeculateInteger(node.child1(), node.child2()) &&
-          nodeCanSpeculateInteger(node.arithNodeFlags())) {
+      if (Node::shouldSpeculateInteger(at(node.child1()), at(node.child2())) &&
+          node.canSpeculateInteger()) {
         SpeculateIntegerOperand op1(this, node.child1());
         SpeculateIntegerOperand op2(this, node.child2());
         GPRTemporary eax(this, X86Registers::eax);
@@ -1183,9 +1178,9 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case ArithMod: {
-      if (shouldNotSpeculateInteger(node.child1()) ||
-          shouldNotSpeculateInteger(node.child2()) ||
-          !nodeCanSpeculateInteger(node.arithNodeFlags())) {
+      if (at(node.child1()).shouldNotSpeculateInteger() ||
+          at(node.child2()).shouldNotSpeculateInteger() ||
+          !node.canSpeculateInteger()) {
         SpeculateDoubleOperand op1(this, node.child1());
         SpeculateDoubleOperand op2(this, node.child2());
 
@@ -1230,8 +1225,8 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case ArithAbs: {
-      if (shouldSpeculateInteger(node.child1()) &&
-          nodeCanSpeculateInteger(node.arithNodeFlags())) {
+      if (at(node.child1()).shouldSpeculateInteger() &&
+          node.canSpeculateInteger()) {
         SpeculateIntegerOperand op1(this, node.child1());
         GPRTemporary result(this, op1);
         GPRTemporary scratch(this);
@@ -1260,8 +1255,8 @@ void SpeculativeJIT::compile(Node& node) {
 
     case ArithMin:
     case ArithMax: {
-      if (shouldSpeculateInteger(node.child1(), node.child2()) &&
-          nodeCanSpeculateInteger(node.arithNodeFlags())) {
+      if (Node::shouldSpeculateInteger(at(node.child1()), at(node.child2())) &&
+          node.canSpeculateInteger()) {
         SpeculateStrictInt32Operand op1(this, node.child1());
         SpeculateStrictInt32Operand op2(this, node.child2());
         GPRTemporary result(this, op1);
@@ -1744,7 +1739,7 @@ void SpeculativeJIT::compile(Node& node) {
 
     case Branch:
       if (isStrictInt32(node.child1()) ||
-          shouldSpeculateInteger(node.child1())) {
+          at(node.child1()).shouldSpeculateInteger()) {
         SpeculateIntegerOperand op(this, node.child1());
 
         BlockIndex taken = m_jit.graph().blockIndexForBytecodeOffset(
@@ -1786,7 +1781,7 @@ void SpeculativeJIT::compile(Node& node) {
       op1.fill();
       if (op1.isDouble())
         boxDouble(op1.fpr(), GPRInfo::returnValueGPR2, GPRInfo::returnValueGPR,
-                  m_jit.graph()[op1.index()].virtualRegister());
+                  at(op1.index()).virtualRegister());
       else {
         if (op1.payloadGPR() == GPRInfo::returnValueGPR2 &&
             op1.tagGPR() == GPRInfo::returnValueGPR)
@@ -1824,7 +1819,7 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case ToPrimitive: {
-      if (shouldSpeculateInteger(node.child1())) {
+      if (at(node.child1()).shouldSpeculateInteger()) {
         // It's really profitable to speculate integer, since it's really cheap,
         // it means we don't have to do any real work, and we emit a lot less
         // code.
@@ -2025,7 +2020,7 @@ void SpeculativeJIT::compile(Node& node) {
       // that it's a FinalObject then we speculate on that directly. Otherwise
       // we
       // do the slow (structure-based) check.
-      if (shouldSpeculateFinalObject(node.child1()))
+      if (at(node.child1()).shouldSpeculateFinalObject())
         speculationCheck(m_jit.branchPtr(
             MacroAssembler::NotEqual, MacroAssembler::Address(protoGPR),
             MacroAssembler::TrustedImmPtr(
