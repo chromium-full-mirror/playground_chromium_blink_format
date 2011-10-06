@@ -430,13 +430,13 @@ CollapsedBorderValue RenderTableCell::collapsedStartBorder() const {
   int end = CSSProperty::resolveDirectionAwareProperty(
       CSSPropertyWebkitBorderEndColor, table->style()->direction(),
       table->style()->writingMode());
-  CollapsedBorderValue result(&style()->borderStart(),
+  CollapsedBorderValue result(style()->borderStart(),
                               style()->visitedDependentColor(start), BCELL);
 
   // (2) The end border of the preceding cell.
   if (RenderTableCell* prevCell = table->cellBefore(this)) {
     CollapsedBorderValue prevCellBorder = CollapsedBorderValue(
-        &prevCell->style()->borderEnd(),
+        prevCell->style()->borderEnd(),
         prevCell->style()->visitedDependentColor(end), BCELL);
     result = chooseBorder(prevCellBorder, result);
     if (!result.exists())
@@ -445,7 +445,7 @@ CollapsedBorderValue RenderTableCell::collapsedStartBorder() const {
     // (3) Our row's start border.
     result = chooseBorder(
         result, CollapsedBorderValue(
-                    &parent()->style()->borderStart(),
+                    parent()->style()->borderStart(),
                     parent()->style()->visitedDependentColor(start), BROW));
     if (!result.exists())
       return result;
@@ -453,7 +453,7 @@ CollapsedBorderValue RenderTableCell::collapsedStartBorder() const {
     // (4) Our row group's start border.
     result = chooseBorder(
         result,
-        CollapsedBorderValue(&section()->style()->borderStart(),
+        CollapsedBorderValue(section()->style()->borderStart(),
                              section()->style()->visitedDependentColor(start),
                              BROWGROUP));
     if (!result.exists())
@@ -467,14 +467,14 @@ CollapsedBorderValue RenderTableCell::collapsedStartBorder() const {
   if (colElt && startColEdge) {
     result = chooseBorder(
         result, CollapsedBorderValue(
-                    &colElt->style()->borderStart(),
+                    colElt->style()->borderStart(),
                     colElt->style()->visitedDependentColor(start), BCOL));
     if (!result.exists())
       return result;
     if (colElt->parent()->isTableCol() && !colElt->previousSibling()) {
       result = chooseBorder(
           result, CollapsedBorderValue(
-                      &colElt->parent()->style()->borderStart(),
+                      colElt->parent()->style()->borderStart(),
                       colElt->parent()->style()->visitedDependentColor(start),
                       BCOLGROUP));
       if (!result.exists())
@@ -487,7 +487,7 @@ CollapsedBorderValue RenderTableCell::collapsedStartBorder() const {
     colElt = table->colElement(col() - 1, &startColEdge, &endColEdge);
     if (colElt && endColEdge) {
       CollapsedBorderValue endBorder = CollapsedBorderValue(
-          &colElt->style()->borderEnd(),
+          colElt->style()->borderEnd(),
           colElt->style()->visitedDependentColor(end), BCOL);
       result = chooseBorder(endBorder, result);
       if (!result.exists())
@@ -497,7 +497,7 @@ CollapsedBorderValue RenderTableCell::collapsedStartBorder() const {
     // (7) The table's start border.
     result = chooseBorder(
         result, CollapsedBorderValue(
-                    &table->style()->borderStart(),
+                    table->style()->borderStart(),
                     table->style()->visitedDependentColor(start), BTABLE));
     if (!result.exists())
       return result;
@@ -520,14 +520,14 @@ CollapsedBorderValue RenderTableCell::collapsedEndBorder() const {
       CSSPropertyWebkitBorderEndColor, table->style()->direction(),
       table->style()->writingMode());
   CollapsedBorderValue result = CollapsedBorderValue(
-      &style()->borderEnd(), style()->visitedDependentColor(end), BCELL);
+      style()->borderEnd(), style()->visitedDependentColor(end), BCELL);
 
   // (2) The start border of the following cell.
   if (!isEndColumn) {
     RenderTableCell* nextCell = table->cellAfter(this);
     if (nextCell && nextCell->style()) {
       CollapsedBorderValue startBorder = CollapsedBorderValue(
-          &nextCell->style()->borderStart(),
+          nextCell->style()->borderStart(),
           nextCell->style()->visitedDependentColor(start), BCELL);
       result = chooseBorder(result, startBorder);
       if (!result.exists())
@@ -537,7 +537,7 @@ CollapsedBorderValue RenderTableCell::collapsedEndBorder() const {
     // (3) Our row's end border.
     result = chooseBorder(
         result, CollapsedBorderValue(
-                    &parent()->style()->borderEnd(),
+                    parent()->style()->borderEnd(),
                     parent()->style()->visitedDependentColor(end), BROW));
     if (!result.exists())
       return result;
@@ -545,7 +545,7 @@ CollapsedBorderValue RenderTableCell::collapsedEndBorder() const {
     // (4) Our row group's end border.
     result = chooseBorder(
         result, CollapsedBorderValue(
-                    &section()->style()->borderEnd(),
+                    section()->style()->borderEnd(),
                     section()->style()->visitedDependentColor(end), BROWGROUP));
     if (!result.exists())
       return result;
@@ -559,14 +559,14 @@ CollapsedBorderValue RenderTableCell::collapsedEndBorder() const {
   if (colElt && endColEdge) {
     result = chooseBorder(
         result, CollapsedBorderValue(
-                    &colElt->style()->borderEnd(),
+                    colElt->style()->borderEnd(),
                     colElt->style()->visitedDependentColor(end), BCOL));
     if (!result.exists())
       return result;
     if (colElt->parent()->isTableCol() && !colElt->nextSibling()) {
       result = chooseBorder(
           result, CollapsedBorderValue(
-                      &colElt->parent()->style()->borderEnd(),
+                      colElt->parent()->style()->borderEnd(),
                       colElt->parent()->style()->visitedDependentColor(end),
                       BCOLGROUP));
       if (!result.exists())
@@ -579,7 +579,7 @@ CollapsedBorderValue RenderTableCell::collapsedEndBorder() const {
     colElt = table->colElement(col() + colSpan(), &startColEdge, &endColEdge);
     if (colElt && startColEdge) {
       CollapsedBorderValue startBorder = CollapsedBorderValue(
-          &colElt->style()->borderStart(),
+          colElt->style()->borderStart(),
           colElt->style()->visitedDependentColor(start), BCOL);
       result = chooseBorder(result, startBorder);
       if (!result.exists())
@@ -588,7 +588,7 @@ CollapsedBorderValue RenderTableCell::collapsedEndBorder() const {
   } else {
     // (7) The table's end border.
     result = chooseBorder(
-        result, CollapsedBorderValue(&table->style()->borderEnd(),
+        result, CollapsedBorderValue(table->style()->borderEnd(),
                                      table->style()->visitedDependentColor(end),
                                      BTABLE));
     if (!result.exists())
@@ -610,13 +610,13 @@ CollapsedBorderValue RenderTableCell::collapsedBeforeBorder() const {
       CSSPropertyWebkitBorderAfterColor, table->style()->direction(),
       table->style()->writingMode());
   CollapsedBorderValue result = CollapsedBorderValue(
-      &style()->borderBefore(), style()->visitedDependentColor(before), BCELL);
+      style()->borderBefore(), style()->visitedDependentColor(before), BCELL);
 
   RenderTableCell* prevCell = table->cellAbove(this);
   if (prevCell) {
     // (2) A before cell's after border.
     result = chooseBorder(
-        CollapsedBorderValue(&prevCell->style()->borderAfter(),
+        CollapsedBorderValue(prevCell->style()->borderAfter(),
                              prevCell->style()->visitedDependentColor(after),
                              BCELL),
         result);
@@ -627,7 +627,7 @@ CollapsedBorderValue RenderTableCell::collapsedBeforeBorder() const {
   // (3) Our row's before border.
   result = chooseBorder(
       result, CollapsedBorderValue(
-                  &parent()->style()->borderBefore(),
+                  parent()->style()->borderBefore(),
                   parent()->style()->visitedDependentColor(before), BROW));
   if (!result.exists())
     return result;
@@ -642,7 +642,7 @@ CollapsedBorderValue RenderTableCell::collapsedBeforeBorder() const {
 
     if (prevRow) {
       result = chooseBorder(
-          CollapsedBorderValue(&prevRow->style()->borderAfter(),
+          CollapsedBorderValue(prevRow->style()->borderAfter(),
                                prevRow->style()->visitedDependentColor(after),
                                BROW),
           result);
@@ -658,7 +658,7 @@ CollapsedBorderValue RenderTableCell::collapsedBeforeBorder() const {
     result = chooseBorder(
         result,
         CollapsedBorderValue(
-            &currSection->style()->borderBefore(),
+            currSection->style()->borderBefore(),
             currSection->style()->visitedDependentColor(before), BROWGROUP));
     if (!result.exists())
       return result;
@@ -668,7 +668,7 @@ CollapsedBorderValue RenderTableCell::collapsedBeforeBorder() const {
     if (currSection) {
       result = chooseBorder(
           CollapsedBorderValue(
-              &currSection->style()->borderAfter(),
+              currSection->style()->borderAfter(),
               currSection->style()->visitedDependentColor(after), BROWGROUP),
           result);
       if (!result.exists())
@@ -682,7 +682,7 @@ CollapsedBorderValue RenderTableCell::collapsedBeforeBorder() const {
     if (colElt) {
       result = chooseBorder(
           result, CollapsedBorderValue(
-                      &colElt->style()->borderBefore(),
+                      colElt->style()->borderBefore(),
                       colElt->style()->visitedDependentColor(before), BCOL));
       if (!result.exists())
         return result;
@@ -690,7 +690,7 @@ CollapsedBorderValue RenderTableCell::collapsedBeforeBorder() const {
         result = chooseBorder(
             result,
             CollapsedBorderValue(
-                &colElt->parent()->style()->borderBefore(),
+                colElt->parent()->style()->borderBefore(),
                 colElt->parent()->style()->visitedDependentColor(before),
                 BCOLGROUP));
         if (!result.exists())
@@ -701,7 +701,7 @@ CollapsedBorderValue RenderTableCell::collapsedBeforeBorder() const {
     // (9) The table's before border.
     result = chooseBorder(
         result, CollapsedBorderValue(
-                    &table->style()->borderBefore(),
+                    table->style()->borderBefore(),
                     table->style()->visitedDependentColor(before), BTABLE));
     if (!result.exists())
       return result;
@@ -722,14 +722,14 @@ CollapsedBorderValue RenderTableCell::collapsedAfterBorder() const {
       CSSPropertyWebkitBorderAfterColor, table->style()->direction(),
       table->style()->writingMode());
   CollapsedBorderValue result = CollapsedBorderValue(
-      &style()->borderAfter(), style()->visitedDependentColor(after), BCELL);
+      style()->borderAfter(), style()->visitedDependentColor(after), BCELL);
 
   RenderTableCell* nextCell = table->cellBelow(this);
   if (nextCell) {
     // (2) An after cell's before border.
     result = chooseBorder(
         result, CollapsedBorderValue(
-                    &nextCell->style()->borderBefore(),
+                    nextCell->style()->borderBefore(),
                     nextCell->style()->visitedDependentColor(before), BCELL));
     if (!result.exists())
       return result;
@@ -738,7 +738,7 @@ CollapsedBorderValue RenderTableCell::collapsedAfterBorder() const {
   // (3) Our row's after border. (FIXME: Deal with rowspan!)
   result = chooseBorder(
       result, CollapsedBorderValue(
-                  &parent()->style()->borderAfter(),
+                  parent()->style()->borderAfter(),
                   parent()->style()->visitedDependentColor(after), BROW));
   if (!result.exists())
     return result;
@@ -748,7 +748,7 @@ CollapsedBorderValue RenderTableCell::collapsedAfterBorder() const {
     result = chooseBorder(
         result,
         CollapsedBorderValue(
-            &nextCell->parent()->style()->borderBefore(),
+            nextCell->parent()->style()->borderBefore(),
             nextCell->parent()->style()->visitedDependentColor(before), BROW));
     if (!result.exists())
       return result;
@@ -760,7 +760,7 @@ CollapsedBorderValue RenderTableCell::collapsedAfterBorder() const {
     // (5) Our row group's after border.
     result = chooseBorder(
         result,
-        CollapsedBorderValue(&currSection->style()->borderAfter(),
+        CollapsedBorderValue(currSection->style()->borderAfter(),
                              currSection->style()->visitedDependentColor(after),
                              BROWGROUP));
     if (!result.exists())
@@ -772,7 +772,7 @@ CollapsedBorderValue RenderTableCell::collapsedAfterBorder() const {
       result = chooseBorder(
           result,
           CollapsedBorderValue(
-              &currSection->style()->borderBefore(),
+              currSection->style()->borderBefore(),
               currSection->style()->visitedDependentColor(before), BROWGROUP));
       if (!result.exists())
         return result;
@@ -785,14 +785,14 @@ CollapsedBorderValue RenderTableCell::collapsedAfterBorder() const {
     if (colElt) {
       result = chooseBorder(
           result, CollapsedBorderValue(
-                      &colElt->style()->borderAfter(),
+                      colElt->style()->borderAfter(),
                       colElt->style()->visitedDependentColor(after), BCOL));
       if (!result.exists())
         return result;
       if (colElt->parent()->isTableCol()) {
         result = chooseBorder(
             result, CollapsedBorderValue(
-                        &colElt->parent()->style()->borderAfter(),
+                        colElt->parent()->style()->borderAfter(),
                         colElt->parent()->style()->visitedDependentColor(after),
                         BCOLGROUP));
         if (!result.exists())
@@ -803,7 +803,7 @@ CollapsedBorderValue RenderTableCell::collapsedAfterBorder() const {
     // (9) The table's after border.
     result = chooseBorder(
         result, CollapsedBorderValue(
-                    &table->style()->borderAfter(),
+                    table->style()->borderAfter(),
                     table->style()->visitedDependentColor(after), BTABLE));
     if (!result.exists())
       return result;
