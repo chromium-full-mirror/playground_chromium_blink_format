@@ -59,8 +59,8 @@ TEST(WebKit2, CanHandleRequest) {
       adoptWK(Util::createContextForInjectedBundleTest("CanHandleRequestTest"));
   setInjectedBundleClient(context.get());
 
-  _WKContextRegisterURLSchemeAsEmptyDocument(context.get(),
-                                             Util::toWK("emptyscheme").get());
+  WKContextRegisterURLSchemeAsEmptyDocument(context.get(),
+                                            Util::toWK("emptyscheme").get());
 
   PlatformWebView webView(context.get());
 
