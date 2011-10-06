@@ -123,6 +123,7 @@ class WebContext : public APIObject {
   String applicationCacheDirectory();
 
   void setAlwaysUsesComplexTextCodePath(bool);
+  void setShouldUseFontSmoothing(bool);
 
   void registerURLSchemeAsEmptyDocument(const String&);
   void registerURLSchemeAsSecure(const String&);
@@ -215,7 +216,7 @@ class WebContext : public APIObject {
 
   // Defaults to false.
   void setHTTPPipeliningEnabled(bool);
-  bool httpPipeliningEnabled();
+  bool httpPipeliningEnabled() const;
 
   void getWebCoreStatistics(PassRefPtr<DictionaryCallback>);
   void garbageCollectJavaScriptObjects();
@@ -300,6 +301,7 @@ class WebContext : public APIObject {
   HashSet<String> m_schemesToSetDomainRelaxationForbiddenFor;
 
   bool m_alwaysUsesComplexTextCodePath;
+  bool m_shouldUseFontSmoothing;
 
   Vector<pair<String, RefPtr<APIObject>>>
       m_pendingMessagesToPostToInjectedBundle;
