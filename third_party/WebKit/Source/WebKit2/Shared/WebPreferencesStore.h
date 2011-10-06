@@ -195,22 +195,26 @@ namespace WebKit {
                                                                   showsToolTipOverTruncatedText,             \
                                                                   Bool,                                      \
                                                                   bool,                                      \
-                                                                  false)                                     \
+                                                                  false) macro(MockScrollbarsEnabled,        \
+                                                                               mockScrollbarsEnabled,        \
+                                                                               Bool,                         \
+                                                                               bool,                         \
+                                                                               false)                        \
                                                                   macro(                                     \
-                                                                      MockScrollbarsEnabled,                 \
-                                                                      mockScrollbarsEnabled,                 \
+                                                                      WebAudioEnabled,                       \
+                                                                      webAudioEnabled,                       \
                                                                       Bool,                                  \
                                                                       bool,                                  \
                                                                       false)                                 \
                                                                       macro(                                 \
-                                                                          WebAudioEnabled,                   \
-                                                                          webAudioEnabled,                   \
+                                                                          ApplicationChromeModeEnabled,      \
+                                                                          applicationChromeMode,             \
                                                                           Bool,                              \
                                                                           bool,                              \
                                                                           false)                             \
                                                                           macro(                             \
-                                                                              ApplicationChromeModeEnabled,  \
-                                                                              applicationChromeMode,         \
+                                                                              SuppressIncrementalRendering,  \
+                                                                              suppressIncrementalRendering,  \
                                                                               Bool,                          \
                                                                               bool,                          \
                                                                               false)

@@ -2282,6 +2282,15 @@ void Document::implicitClose() {
       view()->layout();
   }
 
+  // If painting and compositing layer updates were suppressed pending the load
+  // event, do these actions now.
+  if (renderer() && settings() && settings()->suppressIncrementalRendering()) {
+#if USE(ACCELERATED_COMPOSITING)
+    view()->updateCompositingLayers();
+#endif
+    renderer()->repaint();
+  }
+
 #if PLATFORM(MAC) || PLATFORM(CHROMIUM)
   if (f && renderObject && this == topDocument() &&
       AXObjectCache::accessibilityEnabled()) {
@@ -5227,6 +5236,11 @@ void Document::didRemoveWheelEventHandler() {
   Frame* mainFrame = page() ? page()->mainFrame() : 0;
   if (mainFrame)
     mainFrame->notifyChromeClientWheelEventHandlerCountChanged();
+}
+
+bool Document::visualUpdatesAllowed() const {
+  return !settings() || !settings()->suppressIncrementalRendering() ||
+         loadEventFinished();
 }
 
 DocumentLoader* Document::loader() const {
