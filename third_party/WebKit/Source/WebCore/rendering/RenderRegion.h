@@ -73,6 +73,8 @@ class RenderRegion : public RenderReplaced {
                                               LayoutUnit logicalRightInset,
                                               bool containingBlockChainIsInset);
   RenderBoxRegionInfo* takeRenderBoxRegionInfo(const RenderBox*);
+  void removeRenderBoxRegionInfo(const RenderBox*);
+
   void deleteAllRenderBoxRegionInfo();
 
   LayoutUnit offsetFromLogicalTopOfFirstPage() const;
