@@ -36,6 +36,7 @@
 
 using namespace WebKit;
 
+extern "C" {
 // For binary compatibility with Safari 5.1. Should be removed eventually.
 WK_EXPORT void _WKContextSetAdditionalPluginsDirectory(
     WKContextRef context,
@@ -48,6 +49,7 @@ WK_EXPORT void _WKContextSetAlwaysUsesComplexTextCodePath(
     bool alwaysUseComplexTextCodePath);
 WK_EXPORT void _WKContextSetHTTPPipeliningEnabled(WKContextRef context,
                                                   bool enabled);
+}
 
 WKTypeID WKContextGetTypeID() {
   return toAPI(WebContext::APIType);
