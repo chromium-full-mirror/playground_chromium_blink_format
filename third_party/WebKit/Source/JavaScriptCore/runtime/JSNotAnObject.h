@@ -59,6 +59,8 @@ class JSNotAnObject : public JSNonFinalObject {
                              TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
+  static const ClassInfo s_info;
+
  private:
   static const unsigned StructureFlags = OverridesGetOwnPropertySlot |
                                          OverridesGetPropertyNames |

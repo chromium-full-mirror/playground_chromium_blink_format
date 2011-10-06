@@ -62,6 +62,8 @@ class JSStaticScopeObject : public JSVariableObject {
                              TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
+  static const ClassInfo s_info;
+
  protected:
   void finishCreation(ExecState* exec,
                       const Identifier& identifier,

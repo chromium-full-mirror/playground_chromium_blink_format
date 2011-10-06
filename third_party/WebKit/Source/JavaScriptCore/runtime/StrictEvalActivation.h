@@ -52,6 +52,8 @@ class StrictEvalActivation : public JSNonFinalObject {
                              TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
+  static const ClassInfo s_info;
+
  protected:
   static const unsigned StructureFlags =
       IsEnvironmentRecord | JSNonFinalObject::StructureFlags;

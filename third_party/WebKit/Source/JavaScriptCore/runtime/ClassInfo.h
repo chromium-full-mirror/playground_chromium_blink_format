@@ -40,7 +40,7 @@ struct MethodTable {
 };
 
 #define CREATE_METHOD_TABLE(ClassName) \
-  { &ClassName::visitChildren, &ClassName::getCallData }
+  {&ClassName::visitChildren, &ClassName::getCallData}, sizeof(ClassName)
 
 struct ClassInfo {
   /**
@@ -78,6 +78,8 @@ struct ClassInfo {
   const ClassPropHashTableGetterFunction classPropHashTableGetterFunction;
 
   MethodTable methodTable;
+
+  size_t cellSize;
 };
 
 }  // namespace JSC

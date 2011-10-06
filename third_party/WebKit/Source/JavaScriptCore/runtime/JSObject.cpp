@@ -52,6 +52,9 @@ const char* StrictModeReadonlyPropertyWriteError =
 const ClassInfo JSObject::s_info = {"Object", 0, 0, 0,
                                     CREATE_METHOD_TABLE(JSObject)};
 
+const ClassInfo JSFinalObject::s_info = {"Object", &Base::s_info, 0, 0,
+                                         CREATE_METHOD_TABLE(JSFinalObject)};
+
 static inline void getClassPropertyNames(ExecState* exec,
                                          const ClassInfo* classInfo,
                                          PropertyNameArray& propertyNames,

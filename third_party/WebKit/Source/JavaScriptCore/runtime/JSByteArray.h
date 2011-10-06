@@ -88,7 +88,7 @@ class JSByteArray : public JSNonFinalObject {
   static Structure* createStructure(JSGlobalData&,
                                     JSGlobalObject*,
                                     JSValue prototype,
-                                    const JSC::ClassInfo* = &s_defaultInfo);
+                                    const JSC::ClassInfo* = &s_info);
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier& propertyName,
@@ -110,7 +110,7 @@ class JSByteArray : public JSNonFinalObject {
       JSC::PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
 
-  static const ClassInfo s_defaultInfo;
+  static const ClassInfo s_info;
 
   size_t length() const { return m_storage->length(); }
 

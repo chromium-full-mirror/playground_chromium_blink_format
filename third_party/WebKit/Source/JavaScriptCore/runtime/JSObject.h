@@ -462,6 +462,8 @@ class JSFinalObject : public JSObject {
                              &s_info);
   }
 
+  static const ClassInfo s_info;
+
  protected:
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData, m_inlineStorage);
