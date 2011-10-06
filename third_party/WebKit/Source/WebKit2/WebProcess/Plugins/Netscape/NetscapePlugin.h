@@ -256,6 +256,8 @@ class NetscapePlugin : public Plugin {
   virtual bool getFormValue(String& formValue);
   virtual bool handleScroll(WebCore::ScrollDirection,
                             WebCore::ScrollGranularity);
+  virtual WebCore::Scrollbar* horizontalScrollbar();
+  virtual WebCore::Scrollbar* verticalScrollbar();
 
   bool supportsSnapshotting() const;
 

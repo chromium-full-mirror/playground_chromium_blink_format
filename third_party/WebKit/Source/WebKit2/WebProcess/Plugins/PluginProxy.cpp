@@ -474,6 +474,14 @@ bool PluginProxy::handleScroll(ScrollDirection, ScrollGranularity) {
   return false;
 }
 
+Scrollbar* PluginProxy::horizontalScrollbar() {
+  return 0;
+}
+
+Scrollbar* PluginProxy::verticalScrollbar() {
+  return 0;
+}
+
 void PluginProxy::loadURL(uint64_t requestID,
                           const String& method,
                           const String& urlString,
