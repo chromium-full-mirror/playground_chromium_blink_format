@@ -46,7 +46,7 @@ class JSGlueGlobalObject : public JSGlobalObject {
     JSGlueGlobalObject* object = new (
         allocateCell<JSGlueGlobalObject>(globalData.heap))
         JSGlueGlobalObject(globalData, structure, userObjectStructure, flags);
-    object->finishCreation(globalData, object);
+    object->finishCreation(globalData);
     return object;
   }
 

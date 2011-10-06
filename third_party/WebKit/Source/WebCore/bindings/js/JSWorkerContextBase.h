@@ -61,7 +61,7 @@ class JSWorkerContextBase : public JSDOMGlobalObject {
   JSWorkerContextBase(JSC::JSGlobalData&,
                       JSC::Structure*,
                       PassRefPtr<WorkerContext>);
-  void finishCreation(JSC::JSGlobalData&, JSWorkerContextBase*);
+  void finishCreation(JSC::JSGlobalData&);
 
  private:
   RefPtr<WorkerContext> m_impl;

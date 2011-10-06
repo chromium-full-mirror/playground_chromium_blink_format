@@ -56,9 +56,8 @@ JSWorkerContextBase::JSWorkerContextBase(JSC::JSGlobalData& globalData,
     : JSDOMGlobalObject(globalData, structure, normalWorld(globalData)),
       m_impl(impl) {}
 
-void JSWorkerContextBase::finishCreation(JSGlobalData& globalData,
-                                         JSWorkerContextBase* thisValue) {
-  Base::finishCreation(globalData, thisValue);
+void JSWorkerContextBase::finishCreation(JSGlobalData& globalData) {
+  Base::finishCreation(globalData);
   ASSERT(inherits(&s_info));
 }
 

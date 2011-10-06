@@ -53,8 +53,13 @@ JSDOMGlobalObject::JSDOMGlobalObject(JSGlobalData& globalData,
 
 JSDOMGlobalObject::~JSDOMGlobalObject() {}
 
+void JSDOMGlobalObject::finishCreation(JSGlobalData& globalData) {
+  Base::finishCreation(globalData);
+  ASSERT(inherits(&s_info));
+}
+
 void JSDOMGlobalObject::finishCreation(JSGlobalData& globalData,
-                                       JSObject* thisValue) {
+                                       JSGlobalThis* thisValue) {
   Base::finishCreation(globalData, thisValue);
   ASSERT(inherits(&s_info));
 }

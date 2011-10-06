@@ -24,6 +24,7 @@
 
 #include "JSArray.h"
 #include "JSGlobalData.h"
+#include "JSGlobalThis.h"
 #include "JSVariableObject.h"
 #include "JSWeakObjectMapRefInternal.h"
 #include "NumberPrototype.h"
@@ -140,7 +141,7 @@ class JSGlobalObject : public JSVariableObject {
     JSGlobalObject* globalObject =
         new (allocateCell<JSGlobalObject>(globalData.heap))
             JSGlobalObject(globalData, structure);
-    globalObject->finishCreation(globalData, globalObject);
+    globalObject->finishCreation(globalData);
     return globalObject;
   }
 
@@ -155,7 +156,13 @@ class JSGlobalObject : public JSVariableObject {
             randomNumber() * (std::numeric_limits<unsigned>::max() + 1.0))),
         m_evalEnabled(true) {}
 
-  void finishCreation(JSGlobalData& globalData, JSObject* thisValue) {
+  void finishCreation(JSGlobalData& globalData) {
+    Base::finishCreation(globalData);
+    structure()->setGlobalObject(globalData, this);
+    init(this);
+  }
+
+  void finishCreation(JSGlobalData& globalData, JSGlobalThis* thisValue) {
     Base::finishCreation(globalData);
     structure()->setGlobalObject(globalData, this);
     init(thisValue);
