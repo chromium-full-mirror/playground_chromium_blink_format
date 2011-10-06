@@ -540,8 +540,9 @@ void RenderFlexibleBox::layoutAndPlaceChildrenInlineDirection(
                             : totalLogicalWidth - startEdge - childLogicalWidth;
     // FIXME: Do repaintDuringLayoutIfMoved.
     // FIXME: Supporting layout deltas.
-    setFlowAwareLogicalLocationForChild(child,
-                                        IntPoint(logicalLeft, logicalTop));
+    setFlowAwareLogicalLocationForChild(
+        child, IntPoint(logicalLeft,
+                        logicalTop + flowAwareMarginBeforeForChild(child)));
     startEdge += childLogicalWidth + marginEndForChild(child);
 
     if (hasPackingSpace(availableFreeSpace, totalPositiveFlexibility) &&
