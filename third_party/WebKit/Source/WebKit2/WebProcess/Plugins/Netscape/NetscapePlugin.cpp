@@ -903,6 +903,10 @@ bool NetscapePlugin::getFormValue(String& formValue) {
   return true;
 }
 
+bool NetscapePlugin::handleScroll(ScrollDirection, ScrollGranularity) {
+  return false;
+}
+
 bool NetscapePlugin::supportsSnapshotting() const {
 #if PLATFORM(MAC)
   return m_pluginModule &&

@@ -30,6 +30,7 @@
 
 #include "Widget.h"
 #include "GraphicsLayer.h"
+#include "ScrollTypes.h"
 #include <wtf/text/WTFString.h>
 
 namespace JSC {
@@ -53,6 +54,7 @@ class PluginViewBase : public Widget {
   virtual JSC::JSObject* scriptObject(JSC::JSGlobalObject*) { return 0; }
   virtual void privateBrowsingStateChanged(bool) {}
   virtual bool getFormValue(String&) { return false; }
+  virtual bool scroll(ScrollDirection, ScrollGranularity) { return false; }
 
  protected:
   PluginViewBase(PlatformWidget widget = 0) : Widget(widget) {}
