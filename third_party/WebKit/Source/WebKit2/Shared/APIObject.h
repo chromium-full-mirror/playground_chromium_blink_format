@@ -82,6 +82,7 @@ class APIObject : public RefCounted<APIObject> {
     TypeGeolocationPermissionRequest,
     TypeHitTestResult,
     TypeGeolocationPosition,
+    TypeGrammarDetail,
     TypeIconDatabase,
     TypeInspector,
     TypeKeyValueStorageManager,
@@ -93,6 +94,7 @@ class APIObject : public RefCounted<APIObject> {
     TypePageGroup,
     TypePluginSiteDataManager,
     TypePreferences,
+    TypeTextChecker,
 
     // Bundle types
     TypeBundle,
@@ -111,8 +113,6 @@ class APIObject : public RefCounted<APIObject> {
 
     // Platform specific
     TypeEditCommandProxy,
-    TypeGrammarDetail,
-    TypeTextChecker,
     TypeView
   };
 
