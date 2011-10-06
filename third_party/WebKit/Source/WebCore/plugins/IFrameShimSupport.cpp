@@ -161,7 +161,8 @@ void getPluginOcclusions(Element* element,
     RenderObject* iframeRenderer = element->renderer();
 
     if (element->hasTagName(HTMLNames::iframeTag) &&
-        iframeRenderer->absoluteBoundingBoxRect().intersects(frameRect) &&
+        iframeRenderer->absoluteBoundingBoxRectIgnoringTransforms().intersects(
+            frameRect) &&
         (!iframeRenderer->style() ||
          iframeRenderer->style()->visibility() == VISIBLE)) {
       getObjectStack(iframeRenderer, &iframeZstack);

@@ -302,7 +302,7 @@ PassRefPtr<StringImpl> RenderText::originalText() const {
 }
 
 void RenderText::absoluteRects(Vector<LayoutRect>& rects,
-                               const LayoutPoint& accumulatedOffset) {
+                               const LayoutPoint& accumulatedOffset) const {
   for (InlineTextBox* box = firstTextBox(); box; box = box->nextTextBox())
     rects.append(enclosingLayoutRect(
         FloatRect(accumulatedOffset + box->topLeft(), box->size())));
@@ -408,7 +408,7 @@ static IntRect ellipsisRectForBox(InlineTextBox* box,
 
 void RenderText::absoluteQuads(Vector<FloatQuad>& quads,
                                bool* wasFixed,
-                               ClippingOption option) {
+                               ClippingOption option) const {
   for (InlineTextBox* box = firstTextBox(); box; box = box->nextTextBox()) {
     IntRect boundaries = box->calculateBoundaries();
 
@@ -426,7 +426,7 @@ void RenderText::absoluteQuads(Vector<FloatQuad>& quads,
   }
 }
 
-void RenderText::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) {
+void RenderText::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) const {
   absoluteQuads(quads, wasFixed, NoClipping);
 }
 

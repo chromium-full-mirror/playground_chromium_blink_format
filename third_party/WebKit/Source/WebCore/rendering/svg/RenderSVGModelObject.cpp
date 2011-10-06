@@ -82,15 +82,16 @@ LayoutRect RenderSVGModelObject::outlineBoundsForRepaint(
   return containerRelativeQuad.enclosingBoundingBox();
 }
 
-void RenderSVGModelObject::absoluteRects(Vector<LayoutRect>& rects,
-                                         const LayoutPoint& accumulatedOffset) {
+void RenderSVGModelObject::absoluteRects(
+    Vector<LayoutRect>& rects,
+    const LayoutPoint& accumulatedOffset) const {
   LayoutRect rect = enclosingLayoutRect(strokeBoundingBox());
   rect.moveBy(accumulatedOffset);
   rects.append(rect);
 }
 
 void RenderSVGModelObject::absoluteQuads(Vector<FloatQuad>& quads,
-                                         bool* wasFixed) {
+                                         bool* wasFixed) const {
   quads.append(localToAbsoluteQuad(strokeBoundingBox(), false, wasFixed));
 }
 

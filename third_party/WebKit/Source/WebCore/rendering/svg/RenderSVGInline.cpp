@@ -88,8 +88,9 @@ void RenderSVGInline::mapLocalToContainer(
                                         wasFixed);
 }
 
-void RenderSVGInline::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) {
-  RenderObject* object = RenderSVGText::locateRenderSVGTextAncestor(this);
+void RenderSVGInline::absoluteQuads(Vector<FloatQuad>& quads,
+                                    bool* wasFixed) const {
+  const RenderObject* object = RenderSVGText::locateRenderSVGTextAncestor(this);
   if (!object)
     return;
 

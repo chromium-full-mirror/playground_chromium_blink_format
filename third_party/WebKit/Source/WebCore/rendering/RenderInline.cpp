@@ -510,7 +510,7 @@ void RenderInline::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
 }
 
 void RenderInline::absoluteRects(Vector<LayoutRect>& rects,
-                                 const LayoutPoint& accumulatedOffset) {
+                                 const LayoutPoint& accumulatedOffset) const {
   if (!alwaysCreateLineBoxes())
     culledInlineAbsoluteRects(this, rects, toLayoutSize(accumulatedOffset));
   else if (InlineFlowBox* curr = firstLineBox()) {
@@ -535,7 +535,7 @@ void RenderInline::absoluteRects(Vector<LayoutRect>& rects,
 
 void RenderInline::culledInlineAbsoluteRects(const RenderInline* container,
                                              Vector<LayoutRect>& rects,
-                                             const LayoutSize& offset) {
+                                             const LayoutSize& offset) const {
   if (!culledInlineFirstLineBox()) {
     rects.append(IntRect(offset.width(), offset.height(), 0, 0));
     return;
@@ -660,7 +660,8 @@ void RenderInline::culledInlineAbsoluteRects(const RenderInline* container,
   }
 }
 
-void RenderInline::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) {
+void RenderInline::absoluteQuads(Vector<FloatQuad>& quads,
+                                 bool* wasFixed) const {
   if (!alwaysCreateLineBoxes())
     culledInlineAbsoluteQuads(this, quads);
   else if (InlineFlowBox* curr = firstLineBox()) {
@@ -676,7 +677,7 @@ void RenderInline::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) {
 }
 
 void RenderInline::culledInlineAbsoluteQuads(const RenderInline* container,
-                                             Vector<FloatQuad>& quads) {
+                                             Vector<FloatQuad>& quads) const {
   if (!culledInlineFirstLineBox()) {
     quads.append(localToAbsoluteQuad(FloatRect()));
     return;

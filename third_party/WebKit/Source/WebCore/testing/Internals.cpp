@@ -196,7 +196,8 @@ PassRefPtr<ClientRect> Internals::boundingBox(Element* element,
   RenderObject* renderer = element->renderer();
   if (!renderer)
     return ClientRect::create();
-  return ClientRect::create(renderer->absoluteBoundingBoxRect());
+  return ClientRect::create(
+      renderer->absoluteBoundingBoxRectIgnoringTransforms());
 }
 
 unsigned Internals::markerCountForNode(Node* node, ExceptionCode& ec) {

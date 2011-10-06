@@ -48,8 +48,8 @@ class RenderInline : public RenderBoxModelObject {
   virtual LayoutUnit marginEnd() const;
 
   virtual void absoluteRects(Vector<LayoutRect>&,
-                             const LayoutPoint& accumulatedOffset);
-  virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed);
+                             const LayoutPoint& accumulatedOffset) const;
+  virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
   virtual LayoutSize offsetFromContainer(RenderObject*,
                                          const LayoutPoint&) const;
@@ -116,9 +116,9 @@ class RenderInline : public RenderBoxModelObject {
   InlineBox* culledInlineLastLineBox() const;
   void culledInlineAbsoluteRects(const RenderInline* container,
                                  Vector<LayoutRect>&,
-                                 const LayoutSize&);
+                                 const LayoutSize&) const;
   void culledInlineAbsoluteQuads(const RenderInline* container,
-                                 Vector<FloatQuad>&);
+                                 Vector<FloatQuad>&) const;
 
   void addChildToContinuation(RenderObject* newChild,
                               RenderObject* beforeChild);

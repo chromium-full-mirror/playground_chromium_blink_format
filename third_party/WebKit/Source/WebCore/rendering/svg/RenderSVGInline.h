@@ -55,7 +55,7 @@ class RenderSVGInline : public RenderInline {
                                    bool fixed,
                                    TransformState&,
                                    bool* wasFixed = 0) const;
-  virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed);
+  virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
  private:
   virtual InlineFlowBox* createInlineFlowBox();

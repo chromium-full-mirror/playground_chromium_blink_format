@@ -169,7 +169,7 @@ void RenderTextControlSingleLine::showPopup() {
     m_searchPopup->saveRecentSearches(name, m_recentSearches);
   }
 
-  m_searchPopup->popupMenu()->show(absoluteBoundingBoxRect(true),
+  m_searchPopup->popupMenu()->show(absoluteBoundingBoxRect(),
                                    document()->view(), -1);
 }
 

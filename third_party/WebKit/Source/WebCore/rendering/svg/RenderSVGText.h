@@ -71,7 +71,7 @@ class RenderSVGText : public RenderSVGBlock {
   virtual bool requiresLayer() const { return false; }
   virtual void layout();
 
-  virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed);
+  virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
   virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;

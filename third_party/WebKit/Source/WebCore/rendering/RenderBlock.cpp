@@ -6970,7 +6970,7 @@ void RenderBlock::setPageLogicalOffset(int logicalOffset) {
 }
 
 void RenderBlock::absoluteRects(Vector<LayoutRect>& rects,
-                                const LayoutPoint& accumulatedOffset) {
+                                const LayoutPoint& accumulatedOffset) const {
   // For blocks inside inlines, we go ahead and include margins so that we run
   // right up to the
   // inline boxes above and below us (thus getting merged with them to form a
@@ -6992,7 +6992,8 @@ void RenderBlock::absoluteRects(Vector<LayoutRect>& rects,
     rects.append(LayoutRect(accumulatedOffset, size()));
 }
 
-void RenderBlock::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) {
+void RenderBlock::absoluteQuads(Vector<FloatQuad>& quads,
+                                bool* wasFixed) const {
   // For blocks inside inlines, we go ahead and include margins so that we run
   // right up to the
   // inline boxes above and below us (thus getting merged with them to form a

@@ -817,7 +817,7 @@ RenderBoxModelObject* Node::renderBoxModelObject() const {
 
 LayoutRect Node::getRect() const {
   if (renderer())
-    return renderer()->absoluteBoundingBoxRect(true);
+    return renderer()->absoluteBoundingBoxRect();
   return LayoutRect();
 }
 
@@ -829,7 +829,7 @@ LayoutRect Node::renderRect(bool* isReplaced) {
     if (renderer->isRenderBlock() || renderer->isInlineBlockOrInlineTable() ||
         renderer->isReplaced()) {
       *isReplaced = renderer->isReplaced();
-      return renderer->absoluteBoundingBoxRect(true);
+      return renderer->absoluteBoundingBoxRect();
     }
     renderer = renderer->parent();
   }

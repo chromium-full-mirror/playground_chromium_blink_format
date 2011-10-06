@@ -352,11 +352,11 @@ void RenderView::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
 }
 
 void RenderView::absoluteRects(Vector<LayoutRect>& rects,
-                               const LayoutPoint& accumulatedOffset) {
+                               const LayoutPoint& accumulatedOffset) const {
   rects.append(LayoutRect(accumulatedOffset, m_layer->size()));
 }
 
-void RenderView::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) {
+void RenderView::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) const {
   if (wasFixed)
     *wasFixed = false;
   quads.append(FloatRect(FloatPoint(), m_layer->size()));

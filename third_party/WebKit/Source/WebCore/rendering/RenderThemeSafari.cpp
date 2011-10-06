@@ -1172,7 +1172,7 @@ bool RenderThemeSafari::paintSearchFieldCancelButton(RenderObject* o,
   RenderObject* renderer = input->renderer();
   ASSERT(renderer);
 
-  IntRect searchRect = renderer->absoluteBoundingBoxRect();
+  IntRect searchRect = renderer->absoluteBoundingBoxRectIgnoringTransforms();
 
   paintThemePart(SafariTheme::SearchFieldCancelButtonPart,
                  paintInfo.context->platformContext(), searchRect,
@@ -1238,7 +1238,7 @@ bool RenderThemeSafari::paintSearchFieldResultsDecoration(
   RenderObject* renderer = input->renderer();
   ASSERT(renderer);
 
-  IntRect searchRect = renderer->absoluteBoundingBoxRect();
+  IntRect searchRect = renderer->absoluteBoundingBoxRectIgnoringTransforms();
 
   paintThemePart(SafariTheme::SearchFieldResultsDecorationPart,
                  paintInfo.context->platformContext(), searchRect,
@@ -1268,7 +1268,7 @@ bool RenderThemeSafari::paintSearchFieldResultsButton(
   RenderObject* renderer = input->renderer();
   ASSERT(renderer);
 
-  IntRect searchRect = renderer->absoluteBoundingBoxRect();
+  IntRect searchRect = renderer->absoluteBoundingBoxRectIgnoringTransforms();
 
   paintThemePart(SafariTheme::SearchFieldResultsButtonPart,
                  paintInfo.context->platformContext(), searchRect,

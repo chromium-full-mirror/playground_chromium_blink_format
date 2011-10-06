@@ -48,7 +48,7 @@ class RenderSVGHiddenContainer : public RenderSVGContainer {
       RenderBoxModelObject*) const {
     return LayoutRect();
   }
-  virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed);
+  virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
   virtual bool nodeAtFloatPoint(const HitTestRequest&,
                                 HitTestResult&,

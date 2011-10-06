@@ -548,8 +548,9 @@ PassRefPtr<ClientRect> Element::getBoundingClientRect() {
 LayoutRect Element::screenRect() const {
   if (!renderer())
     return LayoutRect();
+  // FIXME: this should probably respect transforms
   return renderer()->view()->frameView()->contentsToScreen(
-      renderer()->absoluteBoundingBoxRect());
+      renderer()->absoluteBoundingBoxRectIgnoringTransforms());
 }
 
 static inline bool shouldIgnoreAttributeCase(const Element* e) {
