@@ -29,6 +29,9 @@
  */
 
 #include "config.h"
+
+#if ENABLE(VIDEO)
+
 #include "V8HTMLAudioElementConstructor.h"
 
 #include "HTMLAudioElement.h"
@@ -105,3 +108,5 @@ V8HTMLAudioElementConstructor::GetTemplate() {
 }
 
 }  // namespace WebCore
+
+#endif  // ENABLE(VIDEO)

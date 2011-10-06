@@ -31,6 +31,8 @@
 #ifndef V8HTMLAudioElementConstructor_h
 #define V8HTMLAudioElementConstructor_h
 
+#if ENABLE(VIDEO)
+
 #include "WrapperTypeInfo.h"
 
 #include <v8.h>
@@ -43,5 +45,7 @@ class V8HTMLAudioElementConstructor {
   static WrapperTypeInfo info;
 };
 }
+
+#endif  // ENABLE(VIDEO)
 
 #endif  // V8HTMLAudioElementConstructor_h
