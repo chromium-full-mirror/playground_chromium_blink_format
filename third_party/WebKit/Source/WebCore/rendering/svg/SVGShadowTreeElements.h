@@ -44,7 +44,7 @@ class SVGShadowTreeContainerElement : public SVGGElement {
   virtual PassRefPtr<RenderStyle> customStyleForRenderer();
 
  protected:
-  SVGShadowTreeContainerElement(Document*);
+  SVGShadowTreeContainerElement(Document*, ConstructionType = CreateSVGElement);
 
  private:
   virtual PassRefPtr<Element> cloneElementWithoutAttributesAndChildren();
@@ -62,8 +62,6 @@ class SVGShadowTreeRootElement : public SVGShadowTreeContainerElement {
 
   void attachElement(PassRefPtr<RenderStyle>, RenderArena*);
   void clearSVGShadowHost();
-
-  virtual bool isSVGShadowRoot() const { return true; }
 
  private:
   SVGShadowTreeRootElement(Document*, SVGUseElement* host);

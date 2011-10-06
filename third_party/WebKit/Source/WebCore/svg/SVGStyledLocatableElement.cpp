@@ -31,8 +31,9 @@ namespace WebCore {
 
 SVGStyledLocatableElement::SVGStyledLocatableElement(
     const QualifiedName& tagName,
-    Document* document)
-    : SVGStyledElement(tagName, document) {}
+    Document* document,
+    ConstructionType constructionType)
+    : SVGStyledElement(tagName, document, constructionType) {}
 
 SVGElement* SVGStyledLocatableElement::nearestViewportElement() const {
   return SVGLocatable::nearestViewportElement(this);

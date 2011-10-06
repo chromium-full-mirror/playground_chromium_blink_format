@@ -105,7 +105,9 @@ class SVGElement : public StyledElement {
   virtual SVGAttributeToPropertyMap& localAttributeToPropertyMap();
 
  protected:
-  SVGElement(const QualifiedName&, Document*);
+  SVGElement(const QualifiedName&,
+             Document*,
+             ConstructionType = CreateSVGElement);
 
   virtual void parseMappedAttribute(Attribute*);
 

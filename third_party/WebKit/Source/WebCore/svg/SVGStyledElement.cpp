@@ -70,8 +70,9 @@ void mapAttributeToCSSProperty(
 }
 
 SVGStyledElement::SVGStyledElement(const QualifiedName& tagName,
-                                   Document* document)
-    : SVGElement(tagName, document) {
+                                   Document* document,
+                                   ConstructionType constructionType)
+    : SVGElement(tagName, document, constructionType) {
   registerAnimatedPropertiesForSVGStyledElement();
 }
 

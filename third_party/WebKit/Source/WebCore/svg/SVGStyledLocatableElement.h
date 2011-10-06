@@ -45,7 +45,9 @@ class SVGStyledLocatableElement : public SVGStyledElement,
   }
 
  protected:
-  SVGStyledLocatableElement(const QualifiedName&, Document*);
+  SVGStyledLocatableElement(const QualifiedName&,
+                            Document*,
+                            ConstructionType = CreateSVGElement);
 
  private:
   virtual bool isStyledLocatable() const { return true; }

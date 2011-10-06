@@ -45,8 +45,9 @@ END_REGISTER_ANIMATED_PROPERTIES
 
 SVGStyledTransformableElement::SVGStyledTransformableElement(
     const QualifiedName& tagName,
-    Document* document)
-    : SVGStyledLocatableElement(tagName, document) {
+    Document* document,
+    ConstructionType constructionType)
+    : SVGStyledLocatableElement(tagName, document, constructionType) {
   registerAnimatedPropertiesForSVGStyledTransformableElement();
 }
 
