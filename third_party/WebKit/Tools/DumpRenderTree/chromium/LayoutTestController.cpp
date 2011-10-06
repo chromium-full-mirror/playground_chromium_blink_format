@@ -221,8 +221,6 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::setMockGeolocationError);
   bindMethod("setMockGeolocationPosition",
              &LayoutTestController::setMockGeolocationPosition);
-  bindMethod("setOverrideIndexedDBBackingStore",
-             &LayoutTestController::setOverrideIndexedDBBackingStore);
   bindMethod("setPageVisibility", &LayoutTestController::setPageVisibility);
   bindMethod("setPluginsEnabled", &LayoutTestController::setPluginsEnabled);
   bindMethod("setPopupBlockingEnabled",
@@ -1228,26 +1226,6 @@ void LayoutTestController::setIconDatabaseEnabled(const CppArgumentList&,
                                                   CppVariant* result) {
   // We don't use the WebKit icon database.
   result->setNull();
-}
-
-void LayoutTestController::setOverrideIndexedDBBackingStore(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
-  result->setNull();
-#if ENABLE(INDEXED_DATABASE)
-  if (arguments.size() < 1 || !arguments[0].isString())
-    return;
-  string name = arguments[0].toString();
-  if (name == "default")
-    WebIDBFactory::setOverrideBackingStoreType(
-        WebIDBFactory::DefaultBackingStore);
-  else if (name == "sqlite")
-    WebIDBFactory::setOverrideBackingStoreType(
-        WebIDBFactory::SQLiteBackingStore);
-  else if (name == "leveldb")
-    WebIDBFactory::setOverrideBackingStoreType(
-        WebIDBFactory::LevelDBBackingStore);
-#endif
 }
 
 void LayoutTestController::callShouldCloseOnWebView(const CppArgumentList&,

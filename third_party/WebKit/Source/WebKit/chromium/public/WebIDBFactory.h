@@ -85,9 +85,6 @@ class WebIDBFactory {
                               const WebString& dataDir) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
-
-  // Used for DumpRenderTree tests.
-  WEBKIT_EXPORT static void setOverrideBackingStoreType(BackingStoreType);
 };
 
 }  // namespace WebKit
