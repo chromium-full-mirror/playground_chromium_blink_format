@@ -37,7 +37,7 @@
 namespace WebCore {
 
 ShadowRoot::ShadowRoot(Document* document)
-    : TreeScope(document), m_applyAuthorSheets(false) {
+    : TreeScope(document, CreateShadowRoot), m_applyAuthorSheets(false) {
   ASSERT(document);
 
   // Assume document as parent scope.

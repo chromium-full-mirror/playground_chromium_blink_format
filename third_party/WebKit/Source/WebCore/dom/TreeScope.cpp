@@ -36,8 +36,10 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-TreeScope::TreeScope(Document* document)
-    : ContainerNode(document), m_parentTreeScope(0), m_numNodeListCaches(0) {}
+TreeScope::TreeScope(Document* document, ConstructionType constructionType)
+    : ContainerNode(document, constructionType),
+      m_parentTreeScope(0),
+      m_numNodeListCaches(0) {}
 
 TreeScope::~TreeScope() {
   if (hasRareData())
