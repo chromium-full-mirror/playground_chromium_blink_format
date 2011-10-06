@@ -116,6 +116,7 @@ class ScriptElement : private CachedResourceClient {
   String m_characterEncoding;
   String m_fallbackCharacterEncoding;
 
+#if PLATFORM(CHROMIUM)
   // Temporary: intended to help debug how we get notifyFinished() called when
   // m_cachedScript is null,
   // which seems to sometimes happen (see
@@ -132,6 +133,7 @@ class ScriptElement : private CachedResourceClient {
   enum { MaxBacktraceSize = 32 };
   int m_backtraceSize;
   void* m_backtrace[MaxBacktraceSize];
+#endif
 };
 
 ScriptElement* toScriptElement(Element*);
