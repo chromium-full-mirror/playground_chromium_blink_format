@@ -49,6 +49,9 @@ class StyleInheritedData : public RefCounted<StyleInheritedData> {
   bool operator==(const StyleInheritedData& o) const;
   bool operator!=(const StyleInheritedData& o) const { return !(*this == o); }
 
+  short horizontal_border_spacing;
+  short vertical_border_spacing;
+
   // could be packed in a short but doesn't
   // make a difference currently because of padding
   Length line_height;
@@ -57,9 +60,6 @@ class StyleInheritedData : public RefCounted<StyleInheritedData> {
 
   Font font;
   Color color;
-
-  short horizontal_border_spacing;
-  short vertical_border_spacing;
 
  private:
   StyleInheritedData();
