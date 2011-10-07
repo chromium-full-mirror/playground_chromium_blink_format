@@ -420,6 +420,8 @@ class SpeculativeJIT : public JITCodeGenerator {
                                void* vptr);
   void emitBranch(Node&);
 
+  void compileGetByValOnString(Node&);
+
   // It is acceptable to have structure be equal to scratch, so long as you're
   // fine
   // with the structure GPR being clobbered.
