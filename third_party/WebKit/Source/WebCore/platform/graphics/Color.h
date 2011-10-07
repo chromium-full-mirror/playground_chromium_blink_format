@@ -87,9 +87,7 @@ class Color {
 
  public:
   Color() : m_color(0), m_valid(false) {}
-  Color(RGBA32 color, bool valid = true) : m_color(color), m_valid(valid) {
-    ASSERT(m_valid || !m_color);
-  }
+  Color(RGBA32 col) : m_color(col), m_valid(true) {}
   Color(int r, int g, int b) : m_color(makeRGB(r, g, b)), m_valid(true) {}
   Color(int r, int g, int b, int a)
       : m_color(makeRGBA(r, g, b, a)), m_valid(true) {}
