@@ -51,6 +51,12 @@ extern "C" {
 // These typedefs provide typechecking when generating calls out to helper
 // routines;
 // this helps prevent calling a helper routine with the wrong arguments!
+typedef JSCell* DFG_OPERATION (*C_DFGOperation_E)(ExecState*);
+typedef JSCell* DFG_OPERATION (*C_DFGOperation_EC)(ExecState*, JSCell*);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EA)(ExecState*, JSArray*);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJA)(ExecState*,
+                                                           EncodedJSValue,
+                                                           JSArray*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJJ)(ExecState*,
                                                            EncodedJSValue,
                                                            EncodedJSValue);
@@ -93,11 +99,10 @@ typedef void* DFG_OPERATION (*P_DFGOperation_E)(ExecState*);
 
 // These routines are provide callbacks out to C++ implementations of operations
 // too complex to JIT.
+JSCell* DFG_OPERATION operationNewObject(ExecState*);
+JSCell* DFG_OPERATION operationCreateThis(ExecState*, JSCell* encodedOp1);
 EncodedJSValue DFG_OPERATION operationConvertThis(ExecState*,
                                                   EncodedJSValue encodedOp1);
-EncodedJSValue DFG_OPERATION operationCreateThis(ExecState*,
-                                                 EncodedJSValue encodedOp1);
-EncodedJSValue DFG_OPERATION operationNewObject(ExecState*);
 EncodedJSValue DFG_OPERATION operationValueAdd(ExecState*,
                                                EncodedJSValue encodedOp1,
                                                EncodedJSValue encodedOp2);
@@ -165,8 +170,8 @@ operationPutByValBeyondArrayBounds(ExecState*,
                                    int32_t index,
                                    EncodedJSValue encodedValue);
 EncodedJSValue DFG_OPERATION operationArrayPush(ExecState*,
-                                                JSArray*,
-                                                EncodedJSValue encodedValue);
+                                                EncodedJSValue encodedValue,
+                                                JSArray*);
 EncodedJSValue DFG_OPERATION operationArrayPop(ExecState*, JSArray*);
 void DFG_OPERATION operationPutByIdStrict(ExecState*,
                                           EncodedJSValue encodedValue,
