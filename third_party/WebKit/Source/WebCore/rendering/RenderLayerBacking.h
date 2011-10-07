@@ -221,7 +221,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
   void updateImageContents();
 
   bool rendererHasBackground() const;
-  const Color rendererBackgroundColor() const;
+  Color rendererBackgroundColor() const;
   void updateBackgroundColor();
 
   bool hasNonCompositingDescendants() const;

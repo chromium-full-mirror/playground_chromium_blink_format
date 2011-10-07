@@ -85,7 +85,7 @@ class RenderTable : public RenderBlock {
     return style()->isLeftToRightDirection() ? borderEnd() : borderStart();
   }
 
-  const Color bgColor() const {
+  Color bgColor() const {
     return style()->visitedDependentColor(CSSPropertyBackgroundColor);
   }
 
