@@ -43,6 +43,7 @@ namespace WebCore {
 class CachedCSSStyleSheet;
 class CachedFont;
 class CachedImage;
+class CachedRawResource;
 class CachedScript;
 class CachedXSLStyleSheet;
 class Document;
@@ -71,6 +72,8 @@ class CachedResourceLoader {
                                                 const String& charset);
   CachedScript* requestScript(ResourceRequest&, const String& charset);
   CachedFont* requestFont(ResourceRequest&);
+  CachedRawResource* requestRawResource(ResourceRequest&,
+                                        const ResourceLoaderOptions&);
 
 #if ENABLE(XSLT)
   CachedXSLStyleSheet* requestXSLStyleSheet(ResourceRequest&);
@@ -123,9 +126,6 @@ class CachedResourceLoader {
   bool canRequest(CachedResource::Type, const KURL&, bool forPreload = false);
 
  private:
-  // FIXME: The default value for ResourceLoaderOptions will always be used
-  // currently.
-  // It is plumbed for http://bugs.webkit.org/show_bug.cgi?id=61225 .
   CachedResource* requestResource(
       CachedResource::Type,
       ResourceRequest&,

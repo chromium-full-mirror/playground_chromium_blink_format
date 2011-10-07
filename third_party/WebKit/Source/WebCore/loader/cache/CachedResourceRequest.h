@@ -51,6 +51,7 @@ class CachedResourceRequest : private SubresourceLoaderClient {
   CachedResourceLoader* cachedResourceLoader() const {
     return m_cachedResourceLoader;
   }
+  void cancel();
 
  private:
   CachedResourceRequest(CachedResourceLoader*, CachedResource*);

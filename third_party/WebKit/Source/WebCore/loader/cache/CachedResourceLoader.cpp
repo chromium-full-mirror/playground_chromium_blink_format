@@ -31,6 +31,7 @@
 #include "CachedCSSStyleSheet.h"
 #include "CachedFont.h"
 #include "CachedImage.h"
+#include "CachedRawResource.h"
 #include "CachedResourceRequest.h"
 #include "CachedScript.h"
 #include "CachedXSLStyleSheet.h"
@@ -68,6 +69,8 @@ static CachedResource* createResource(CachedResource::Type type,
       return new CachedScript(request, charset);
     case CachedResource::FontResource:
       return new CachedFont(request);
+    case CachedResource::RawResource:
+      return new CachedRawResource(request);
 #if ENABLE(XSLT)
     case CachedResource::XSLStyleSheet:
       return new CachedXSLStyleSheet(request);
@@ -226,6 +229,14 @@ CachedResource* CachedResourceLoader::requestLinkResource(
 }
 #endif
 
+CachedRawResource* CachedResourceLoader::requestRawResource(
+    ResourceRequest& request,
+    const ResourceLoaderOptions& options) {
+  return static_cast<CachedRawResource*>(
+      requestResource(CachedResource::RawResource, request, String(), options,
+                      ResourceLoadPriorityUnresolved, false));
+}
+
 bool CachedResourceLoader::checkInsecureContent(CachedResource::Type type,
                                                 const KURL& url) const {
   switch (type) {
@@ -252,13 +263,14 @@ bool CachedResourceLoader::checkInsecureContent(CachedResource::Type type,
       }
       break;
     }
+    case CachedResource::RawResource:
 #if ENABLE(LINK_PREFETCH)
     case CachedResource::LinkPrefetch:
     case CachedResource::LinkPrerender:
     case CachedResource::LinkSubresource:
-      // Prefetch cannot affect the current document.
-      break;
+// Prefetch cannot affect the current document.
 #endif
+      break;
   }
   return true;
 }
@@ -283,6 +295,7 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
     case CachedResource::CSSStyleSheet:
     case CachedResource::Script:
     case CachedResource::FontResource:
+    case CachedResource::RawResource:
 #if ENABLE(LINK_PREFETCH)
     case CachedResource::LinkPrefetch:
     case CachedResource::LinkPrerender:
@@ -338,12 +351,13 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
         return false;
       break;
     }
+    case CachedResource::RawResource:
 #if ENABLE(LINK_PREFETCH)
     case CachedResource::LinkPrefetch:
     case CachedResource::LinkPrerender:
     case CachedResource::LinkSubresource:
-      break;
 #endif
+      break;
   }
 
   return true;
@@ -508,6 +522,11 @@ CachedResourceLoader::determineRevalidationPolicy(
         "type mismatch.");
     return Reload;
   }
+
+  // FIXME: Currently, all CachedRawResources are always reloaded. Some of them
+  // should be cacheable.
+  if (existingResource->type() == CachedResource::RawResource)
+    return Reload;
 
   // Don't reload resources while pasting.
   if (m_allowStaleResources)
@@ -701,14 +720,14 @@ void CachedResourceLoader::notifyLoadedFromMemoryCache(
 }
 
 void CachedResourceLoader::incrementRequestCount(const CachedResource* res) {
-  if (res->isLinkResource())
+  if (res->ignoreForRequestCount())
     return;
 
   ++m_requestCount;
 }
 
 void CachedResourceLoader::decrementRequestCount(const CachedResource* res) {
-  if (res->isLinkResource())
+  if (res->ignoreForRequestCount())
     return;
 
   --m_requestCount;
