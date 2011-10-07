@@ -738,7 +738,7 @@ class Propagator {
           break;
 
 #if ENABLE(DFG_DEBUG_PROPAGATION_VERBOSE)
-        printf("  @%u -> %s", nodeIndex,
+        printf("  @%u -> %s", m_compileIndex,
                isArray ? "GetArrayLength" : "GetStringLength");
 #endif
         node.op = isArray ? GetArrayLength : GetStringLength;
