@@ -747,6 +747,7 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
   for (unsigned i = 0; i < m_codeBlock->numberOfCallLinkInfos(); ++i) {
     CallLinkInfo& info = m_codeBlock->callLinkInfo(i);
     info.isCall = m_callStructureStubCompilationInfo[i].isCall;
+    info.bytecodeIndex = m_callStructureStubCompilationInfo[i].bytecodeIndex;
     info.callReturnLocation = CodeLocationLabel(patchBuffer.locationOfNearCall(
         m_callStructureStubCompilationInfo[i].callReturnLocation));
     info.hotPathBegin = patchBuffer.locationOf(

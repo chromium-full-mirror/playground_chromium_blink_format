@@ -158,6 +158,7 @@ struct StructureStubCompilationInfo {
   MacroAssembler::Call hotPathOther;
   MacroAssembler::Call callReturnLocation;
   bool isCall;
+  unsigned bytecodeIndex;
 };
 
 struct MethodCallCompilationInfo {

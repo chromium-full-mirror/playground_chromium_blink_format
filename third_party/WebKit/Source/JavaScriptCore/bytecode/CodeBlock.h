@@ -122,6 +122,7 @@ struct CallLinkInfo : public BasicRawSentinelNode<CallLinkInfo> {
   bool hasSeenShouldRepatch : 1;
   bool isCall : 1;
   bool isDFG : 1;
+  unsigned bytecodeIndex;
 
   bool isLinked() { return callee; }
   void unlink(JSGlobalData&, RepatchBuffer&);
@@ -186,6 +187,10 @@ inline unsigned getStructureStubInfoBytecodeIndex(
 
 inline void* getCallLinkInfoReturnLocation(CallLinkInfo* callLinkInfo) {
   return callLinkInfo->callReturnLocation.executableAddress();
+}
+
+inline unsigned getCallLinkInfoBytecodeIndex(CallLinkInfo* callLinkInfo) {
+  return callLinkInfo->bytecodeIndex;
 }
 
 inline void* getMethodCallLinkInfoReturnLocation(
@@ -280,6 +285,11 @@ class CodeBlock : public WeakReferenceHarvester {
     return *(binarySearch<CallLinkInfo, void*, getCallLinkInfoReturnLocation>(
         m_callLinkInfos.begin(), m_callLinkInfos.size(),
         returnAddress.value()));
+  }
+
+  CallLinkInfo& getCallLinkInfo(unsigned bytecodeIndex) {
+    return *(binarySearch<CallLinkInfo, unsigned, getCallLinkInfoBytecodeIndex>(
+        m_callLinkInfos.begin(), m_callLinkInfos.size(), bytecodeIndex));
   }
 
   MethodCallLinkInfo& getMethodCallLinkInfo(ReturnAddressPtr returnAddress) {

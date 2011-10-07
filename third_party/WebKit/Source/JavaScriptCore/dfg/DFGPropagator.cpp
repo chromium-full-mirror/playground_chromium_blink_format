@@ -607,6 +607,7 @@ class Propagator {
       case PutById:
       case PutByIdDirect:
       case CheckStructure:
+      case CheckFunction:
       case PutStructure:
       case PutByOffset:
         break;
@@ -1043,6 +1044,25 @@ class Propagator {
     return NoNode;
   }
 
+  bool checkFunctionElimination(JSFunction* function, NodeIndex child1) {
+    NodeIndex start = startIndexForChildren(child1);
+    for (NodeIndex index = m_compileIndex; index-- > start;) {
+      Node& node = m_graph[index];
+      switch (node.op) {
+        case CheckFunction:
+          if (node.child1() == child1 && node.function() == function)
+            return true;
+          break;
+
+        default:
+          if (clobbersWorld(index))
+            return false;
+          break;
+      }
+    }
+    return false;
+  }
+
   bool checkStructureLoadElimination(const StructureSet& structureSet,
                                      NodeIndex child1) {
     NodeIndex start = startIndexForChildren(child1);
@@ -1338,6 +1358,11 @@ class Propagator {
 
       case CheckStructure:
         if (checkStructureLoadElimination(node.structureSet(), node.child1()))
+          eliminate();
+        break;
+
+      case CheckFunction:
+        if (checkFunctionElimination(node.function(), node.child1()))
           eliminate();
         break;
 

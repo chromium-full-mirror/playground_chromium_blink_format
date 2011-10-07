@@ -225,6 +225,8 @@ void JIT::compileOpCall(OpcodeID opcodeID,
       addressOfLinkedFunctionCheck;
   m_callStructureStubCompilationInfo[callLinkInfoIndex].isCall =
       opcodeID != op_construct;
+  m_callStructureStubCompilationInfo[callLinkInfoIndex].bytecodeIndex =
+      m_bytecodeIndex;
 
   addSlowCase(branch32(NotEqual, regT1, TrustedImm32(JSValue::CellTag)));
 
