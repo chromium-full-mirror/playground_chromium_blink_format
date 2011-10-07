@@ -42,9 +42,6 @@ static const PredictedType PredictFinalObject =
 static const PredictedType PredictArray = 0x0002;  // It's definitely a JSArray.
 static const PredictedType PredictObjectOther =
     0x0010;  // It's definitely an object but not JSFinalObject or JSArray.
-static const PredictedType PredictObjectUnknown =
-    0x0020;  // It's definitely an object, but we didn't record enough
-             // informatin to know more.
 static const PredictedType PredictObjectMask =
     0x003f;  // Bitmask used for testing for any kind of object prediction.
 static const PredictedType PredictString =
@@ -109,20 +106,15 @@ inline bool isBooleanPrediction(PredictedType value) {
   return value == PredictBoolean;
 }
 
+inline bool isOtherPrediction(PredictedType value) {
+  return value == PredictOther;
+}
+
 #ifndef NDEBUG
 const char* predictionToString(PredictedType value);
 #endif
 
 inline PredictedType mergePredictions(PredictedType left, PredictedType right) {
-  if (left & PredictObjectUnknown) {
-    ASSERT(!(left & (PredictObjectMask & ~PredictObjectUnknown)));
-    if (right & PredictObjectMask)
-      return (left & ~PredictObjectUnknown) | right;
-  } else if (right & PredictObjectUnknown) {
-    ASSERT(!(right & (PredictObjectMask & ~PredictObjectUnknown)));
-    if (left & PredictObjectMask)
-      return (right & ~PredictObjectUnknown) | left;
-  }
   return left | right;
 }
 

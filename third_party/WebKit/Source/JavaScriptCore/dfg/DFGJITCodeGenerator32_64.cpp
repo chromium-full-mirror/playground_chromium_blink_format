@@ -388,58 +388,59 @@ void JITCodeGenerator::nonSpeculativeValueToInt32(Node& node) {
     return;
   }
 
-    GenerationInfo& childInfo = m_generationInfo[at(node.child1())].virtualRegister()];
-    if (isJSDouble(childInfo.registerFormat())) {
-      DoubleOperand op1(this, node.child1());
-      GPRTemporary result(this);
-      FPRReg fpr = op1.fpr();
-      GPRReg gpr = result.gpr();
-      op1.use();
-      JITCompiler::Jump truncatedToInteger = m_jit.branchTruncateDoubleToInt32(
-          fpr, gpr, JITCompiler::BranchIfTruncateSuccessful);
-
-      silentSpillAllRegisters(gpr);
-
-      m_jit.subPtr(TrustedImm32(sizeof(double)),
-                   JITCompiler::stackPointerRegister);
-      m_jit.storeDouble(fpr, JITCompiler::stackPointerRegister);
-      appendCallWithExceptionCheck(toInt32);
-      m_jit.move(GPRInfo::returnValueGPR, gpr);
-      m_jit.addPtr(TrustedImm32(sizeof(double)),
-                   JITCompiler::stackPointerRegister);
-
-      silentFillAllRegisters(gpr);
-
-      truncatedToInteger.link(&m_jit);
-      integerResult(gpr, m_compileIndex, UseChildrenCalledExplicitly);
-      return;
-    }
-
-    JSValueOperand op1(this, node.child1());
+  GenerationInfo& childInfo =
+      m_generationInfo[at(node.child1()).virtualRegister()];
+  if (isJSDouble(childInfo.registerFormat())) {
+    DoubleOperand op1(this, node.child1());
     GPRTemporary result(this);
-    GPRReg tagGPR = op1.tagGPR();
-    GPRReg payloadGPR = op1.payloadGPR();
-    GPRReg resultGPR = result.gpr();
+    FPRReg fpr = op1.fpr();
+    GPRReg gpr = result.gpr();
     op1.use();
+    JITCompiler::Jump truncatedToInteger = m_jit.branchTruncateDoubleToInt32(
+        fpr, gpr, JITCompiler::BranchIfTruncateSuccessful);
 
-    JITCompiler::Jump isInteger = m_jit.branch32(
-        MacroAssembler::Equal, tagGPR, TrustedImm32(JSValue::Int32Tag));
+    silentSpillAllRegisters(gpr);
 
-    // First handle non-integers
-    silentSpillAllRegisters(resultGPR);
-    m_jit.push(tagGPR);
-    m_jit.push(payloadGPR);
-    m_jit.push(GPRInfo::callFrameRegister);
-    appendCallWithExceptionCheck(dfgConvertJSValueToInt32);
-    m_jit.move(GPRInfo::returnValueGPR, resultGPR);
-    silentFillAllRegisters(resultGPR);
-    JITCompiler::Jump hasCalledToInt32 = m_jit.jump();
+    m_jit.subPtr(TrustedImm32(sizeof(double)),
+                 JITCompiler::stackPointerRegister);
+    m_jit.storeDouble(fpr, JITCompiler::stackPointerRegister);
+    appendCallWithExceptionCheck(toInt32);
+    m_jit.move(GPRInfo::returnValueGPR, gpr);
+    m_jit.addPtr(TrustedImm32(sizeof(double)),
+                 JITCompiler::stackPointerRegister);
 
-    // Then handle integers.
-    isInteger.link(&m_jit);
-    m_jit.move(payloadGPR, resultGPR);
-    hasCalledToInt32.link(&m_jit);
-    integerResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
+    silentFillAllRegisters(gpr);
+
+    truncatedToInteger.link(&m_jit);
+    integerResult(gpr, m_compileIndex, UseChildrenCalledExplicitly);
+    return;
+  }
+
+  JSValueOperand op1(this, node.child1());
+  GPRTemporary result(this);
+  GPRReg tagGPR = op1.tagGPR();
+  GPRReg payloadGPR = op1.payloadGPR();
+  GPRReg resultGPR = result.gpr();
+  op1.use();
+
+  JITCompiler::Jump isInteger = m_jit.branch32(MacroAssembler::Equal, tagGPR,
+                                               TrustedImm32(JSValue::Int32Tag));
+
+  // First handle non-integers
+  silentSpillAllRegisters(resultGPR);
+  m_jit.push(tagGPR);
+  m_jit.push(payloadGPR);
+  m_jit.push(GPRInfo::callFrameRegister);
+  appendCallWithExceptionCheck(dfgConvertJSValueToInt32);
+  m_jit.move(GPRInfo::returnValueGPR, resultGPR);
+  silentFillAllRegisters(resultGPR);
+  JITCompiler::Jump hasCalledToInt32 = m_jit.jump();
+
+  // Then handle integers.
+  isInteger.link(&m_jit);
+  m_jit.move(payloadGPR, resultGPR);
+  hasCalledToInt32.link(&m_jit);
+  integerResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
 }
 
 void JITCodeGenerator::nonSpeculativeUInt32ToNumber(Node& node) {
