@@ -120,7 +120,11 @@ class WebContext : public APIObject {
   void setAdditionalPluginsDirectory(const String&);
 
   PluginInfoStore& pluginInfoStore() { return m_pluginInfoStore; }
-  String applicationCacheDirectory();
+  String applicationCacheDirectory() const;
+  String platformDefaultApplicationCacheDirectory() const;
+  void setApplicationCacheDirectory(const String& dir) {
+    m_overrideApplicationCacheDirectory = dir;
+  }
 
   void setAlwaysUsesComplexTextCodePath(bool);
   void setShouldUseFontSmoothing(bool);
@@ -336,6 +340,7 @@ class WebContext : public APIObject {
   String m_overrideDatabaseDirectory;
   String m_overrideIconDatabasePath;
   String m_overrideLocalStorageDirectory;
+  String m_overrideApplicationCacheDirectory;
 
   bool m_processTerminationEnabled;
 

@@ -57,8 +57,8 @@ static QString defaultDataLocation() {
 static QString s_defaultDatabaseDirectory;
 static QString s_defaultLocalStorageDirectory;
 
-String WebContext::applicationCacheDirectory() {
-  return WebCore::cacheStorage().cacheDirectory();
+String WebContext::platformDefaultApplicationCacheDirectory() const {
+  return defaultDataLocation();
 }
 
 void WebContext::platformInitializeWebProcess(
