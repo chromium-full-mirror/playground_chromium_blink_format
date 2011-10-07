@@ -29,6 +29,7 @@
 #ifndef AccessibilitySlider_h
 #define AccessibilitySlider_h
 
+#include "AccessibilityMockObject.h"
 #include "AccessibilityRenderObject.h"
 
 namespace WebCore {
@@ -66,15 +67,12 @@ class AccessibilitySlider : public AccessibilityRenderObject {
   virtual AccessibilityOrientation orientation() const;
 };
 
-class AccessibilitySliderThumb : public AccessibilityObject {
+class AccessibilitySliderThumb : public AccessibilityMockObject {
  public:
   static PassRefPtr<AccessibilitySliderThumb> create();
   virtual ~AccessibilitySliderThumb() {}
 
   virtual AccessibilityRole roleValue() const { return SliderThumbRole; }
-
-  void setParentObject(AccessibilitySlider* slider) { m_parentSlider = slider; }
-  virtual AccessibilityObject* parentObject() const { return m_parentSlider; }
 
   virtual LayoutSize size() const;
   virtual LayoutRect elementRect() const;
@@ -83,8 +81,6 @@ class AccessibilitySliderThumb : public AccessibilityObject {
 
  private:
   AccessibilitySliderThumb();
-
-  AccessibilitySlider* m_parentSlider;
 };
 
 }  // namespace WebCore

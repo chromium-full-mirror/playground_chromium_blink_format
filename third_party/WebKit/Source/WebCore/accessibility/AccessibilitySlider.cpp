@@ -90,7 +90,7 @@ void AccessibilitySlider::addChildren() {
 
   AccessibilitySliderThumb* thumb = static_cast<AccessibilitySliderThumb*>(
       cache->getOrCreate(SliderThumbRole));
-  thumb->setParentObject(this);
+  thumb->setParent(this);
 
   // Before actually adding the value indicator to the hierarchy,
   // allow the platform to make a final decision about it.
@@ -154,14 +154,14 @@ HTMLInputElement* AccessibilitySlider::element() const {
   return static_cast<HTMLInputElement*>(m_renderer->node());
 }
 
-AccessibilitySliderThumb::AccessibilitySliderThumb() : m_parentSlider(0) {}
+AccessibilitySliderThumb::AccessibilitySliderThumb() {}
 
 PassRefPtr<AccessibilitySliderThumb> AccessibilitySliderThumb::create() {
   return adoptRef(new AccessibilitySliderThumb());
 }
 
 LayoutRect AccessibilitySliderThumb::elementRect() const {
-  RenderObject* sliderRenderer = m_parentSlider->renderer();
+  RenderObject* sliderRenderer = m_parent->renderer();
   if (!sliderRenderer || !sliderRenderer->isSlider())
     return LayoutRect();
   return sliderThumbElementOf(sliderRenderer->node())->getRect();

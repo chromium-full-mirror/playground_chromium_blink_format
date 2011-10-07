@@ -35,7 +35,7 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-AccessibilityMenuListOption::AccessibilityMenuListOption() : m_popup(0) {}
+AccessibilityMenuListOption::AccessibilityMenuListOption() {}
 
 void AccessibilityMenuListOption::setElement(HTMLElement* element) {
   ASSERT_ARG(element, element->hasTagName(optionTag));
@@ -44,10 +44,6 @@ void AccessibilityMenuListOption::setElement(HTMLElement* element) {
 
 Element* AccessibilityMenuListOption::actionElement() const {
   return m_element.get();
-}
-
-AccessibilityObject* AccessibilityMenuListOption::parentObject() const {
-  return m_popup;
 }
 
 bool AccessibilityMenuListOption::isEnabled() const {
@@ -60,7 +56,7 @@ bool AccessibilityMenuListOption::isEnabled() const {
 bool AccessibilityMenuListOption::isVisible() const {
   // In a single-option select with the popup collapsed, only the selected
   // item is considered visible.
-  return !m_popup->isOffScreen() || isSelected();
+  return !m_parent->isOffScreen() || isSelected();
 }
 
 bool AccessibilityMenuListOption::isOffScreen() const {
