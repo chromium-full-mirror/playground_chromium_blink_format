@@ -2244,8 +2244,8 @@ EAPI Eina_Bool ewk_view_paint_contents(Ewk_View_Private_Data* priv,
  * @param user_scalable the pointer to store if user can scale viewport
  */
 EAPI void ewk_view_viewport_attributes_get(const Evas_Object* o,
-                                           float* w,
-                                           float* h,
+                                           int* w,
+                                           int* h,
                                            float* init_scale,
                                            float* max_scale,
                                            float* min_scale,

@@ -3516,8 +3516,8 @@ void ewk_view_viewport_attributes_set(
 }
 
 void ewk_view_viewport_attributes_get(const Evas_Object* o,
-                                      float* w,
-                                      float* h,
+                                      int* w,
+                                      int* h,
                                       float* init_scale,
                                       float* max_scale,
                                       float* min_scale,
