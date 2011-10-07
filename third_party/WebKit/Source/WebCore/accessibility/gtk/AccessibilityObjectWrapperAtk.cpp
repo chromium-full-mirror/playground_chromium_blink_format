@@ -50,6 +50,7 @@
 #include "GOwnPtr.h"
 #include "HostWindow.h"
 #include "HTMLNames.h"
+#include "HTMLSelectElement.h"
 #include "HTMLTableCaptionElement.h"
 #include "HTMLTableElement.h"
 #include "InlineTextBox.h"
@@ -58,7 +59,6 @@
 #include "RenderListItem.h"
 #include "RenderListMarker.h"
 #include "RenderText.h"
-#include "SelectElement.h"
 #include "Settings.h"
 #include "TextEncoding.h"
 #include "TextIterator.h"
@@ -951,7 +951,7 @@ static AccessibilityObject* optionFromSelection(AtkSelection* selection,
     if (!renderer)
       return 0;
 
-    SelectElement* selectNode =
+    HTMLSelectElement* selectNode =
         toSelectElement(static_cast<Element*>(renderer->node()));
     int selectedIndex = selectNode->selectedIndex();
     const Vector<Element*> listItems = selectNode->listItems();
@@ -1034,7 +1034,7 @@ static gint webkit_accessible_selection_get_selection_count(
     if (!renderer)
       return 0;
 
-    SelectElement* selectNode =
+    HTMLSelectElement* selectNode =
         toSelectElement(static_cast<Element*>(renderer->node()));
     int selectedIndex = selectNode->selectedIndex();
     const Vector<Element*> listItems = selectNode->listItems();
