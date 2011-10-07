@@ -346,6 +346,27 @@ class PropertyWrapper : public PropertyWrapperGetter<T> {
   void (RenderStyle::*m_setter)(T);
 };
 
+class PropertyWrapperColor : public PropertyWrapperGetter<Color> {
+ public:
+  PropertyWrapperColor(int prop,
+                       Color (RenderStyle::*getter)() const,
+                       void (RenderStyle::*setter)(const Color&))
+      : PropertyWrapperGetter<Color>(prop, getter), m_setter(setter) {}
+
+  virtual void blend(const AnimationBase* anim,
+                     RenderStyle* dst,
+                     const RenderStyle* a,
+                     const RenderStyle* b,
+                     double progress) const {
+    (dst->*m_setter)(
+        blendFunc(anim, (a->*PropertyWrapperGetter<Color>::m_getter)(),
+                  (b->*PropertyWrapperGetter<Color>::m_getter)(), progress));
+  }
+
+ protected:
+  void (RenderStyle::*m_setter)(const Color&);
+};
+
 #if USE(ACCELERATED_COMPOSITING)
 class PropertyWrapperAcceleratedOpacity : public PropertyWrapper<float> {
  public:
@@ -555,7 +576,7 @@ class PropertyWrapperShadow : public PropertyWrapperBase {
 class PropertyWrapperMaybeInvalidColor : public PropertyWrapperBase {
  public:
   PropertyWrapperMaybeInvalidColor(int prop,
-                                   const Color& (RenderStyle::*getter)() const,
+                                   Color (RenderStyle::*getter)() const,
                                    void (RenderStyle::*setter)(const Color&))
       : PropertyWrapperBase(prop), m_getter(getter), m_setter(setter) {}
 
@@ -593,7 +614,7 @@ class PropertyWrapperMaybeInvalidColor : public PropertyWrapperBase {
   }
 
  private:
-  const Color& (RenderStyle::*m_getter)() const;
+  Color (RenderStyle::*m_getter)() const;
   void (RenderStyle::*m_setter)(const Color&);
 };
 
@@ -777,7 +798,7 @@ class PropertyWrapperSVGPaint : public PropertyWrapperBase {
   PropertyWrapperSVGPaint(
       int prop,
       const SVGPaint::SVGPaintType& (RenderStyle::*paintTypeGetter)() const,
-      const Color& (RenderStyle::*getter)() const,
+      Color (RenderStyle::*getter)() const,
       void (RenderStyle::*setter)(const Color&))
       : PropertyWrapperBase(prop),
         m_paintTypeGetter(paintTypeGetter),
@@ -832,7 +853,7 @@ class PropertyWrapperSVGPaint : public PropertyWrapperBase {
 
  private:
   const SVGPaint::SVGPaintType& (RenderStyle::*m_paintTypeGetter)() const;
-  const Color& (RenderStyle::*m_getter)() const;
+  Color (RenderStyle::*m_getter)() const;
   void (RenderStyle::*m_setter)(const Color&);
 };
 #endif
@@ -912,10 +933,10 @@ void AnimationBase::ensurePropertyMap() {
     gPropertyWrappers->append(new PropertyWrapper<Length>(
         CSSPropertyPaddingBottom, &RenderStyle::paddingBottom,
         &RenderStyle::setPaddingBottom));
-    gPropertyWrappers->append(new PropertyWrapper<const Color&>(
+    gPropertyWrappers->append(new PropertyWrapperColor(
         CSSPropertyColor, &RenderStyle::color, &RenderStyle::setColor));
 
-    gPropertyWrappers->append(new PropertyWrapper<const Color&>(
+    gPropertyWrappers->append(new PropertyWrapperColor(
         CSSPropertyBackgroundColor, &RenderStyle::backgroundColor,
         &RenderStyle::setBackgroundColor));
 
