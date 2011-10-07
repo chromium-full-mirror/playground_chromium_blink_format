@@ -587,24 +587,8 @@ void RenderFlowThread::repaintRectangleInRegions(const LayoutRect& repaintRect,
 
 RenderRegion* RenderFlowThread::renderRegionForLine(
     LayoutUnit position,
-    const RenderBox* box,
     bool extendLastRegion) const {
   ASSERT(!m_regionsInvalidated);
-
-  // We need to clamp blockOffset to our border box, since we want any lines or
-  // blocks that overflow out of the
-  // logical top or logical bottom to size as though the border box in the first
-  // and last regions extended infinitely.
-  // Otherwise the lines are going to size according to the regions they
-  // overflow into, which makes no sense when, for example,
-  // the ancestor blocks may not exist in the region either.
-  RenderRegion* startRegion;
-  RenderRegion* endRegion;
-  if (box == this) {
-    startRegion = firstRegion();
-    endRegion = lastRegion();
-  } else  // Clamp to our containing block's set of regions.
-    getRegionRangeForBox(box->containingBlock(), startRegion, endRegion);
 
   // If no region matches the position and extendLastRegion is true, it will
   // return
@@ -614,7 +598,7 @@ RenderRegion* RenderFlowThread::renderRegionForLine(
 
   // FIXME: The regions are always in order, optimize this search.
   bool useHorizontalWritingMode = isHorizontalWritingMode();
-  for (RenderRegionList::const_iterator iter = m_regionList.find(startRegion);
+  for (RenderRegionList::const_iterator iter = m_regionList.begin();
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
     if (!region->isValid())
@@ -631,18 +615,14 @@ RenderRegion* RenderFlowThread::renderRegionForLine(
 
     if (extendLastRegion)
       lastValidRegion = region;
-
-    if (region == endRegion)
-      break;
   }
 
   return lastValidRegion;
 }
 
 LayoutUnit RenderFlowThread::regionLogicalWidthForLine(
-    LayoutUnit position,
-    const RenderBox* box) const {
-  RenderRegion* region = renderRegionForLine(position, box, true);
+    LayoutUnit position) const {
+  RenderRegion* region = renderRegionForLine(position, true);
   if (!region)
     return contentLogicalWidth();
   return isHorizontalWritingMode() ? region->regionRect().width()
@@ -650,9 +630,8 @@ LayoutUnit RenderFlowThread::regionLogicalWidthForLine(
 }
 
 LayoutUnit RenderFlowThread::regionLogicalHeightForLine(
-    LayoutUnit position,
-    const RenderBox* box) const {
-  RenderRegion* region = renderRegionForLine(position, box);
+    LayoutUnit position) const {
+  RenderRegion* region = renderRegionForLine(position);
   if (!region)
     return 0;
   return isHorizontalWritingMode() ? region->regionRect().height()
@@ -661,9 +640,8 @@ LayoutUnit RenderFlowThread::regionLogicalHeightForLine(
 
 LayoutUnit RenderFlowThread::regionRemainingLogicalHeightForLine(
     LayoutUnit position,
-    const RenderBox* box,
     PageBoundaryRule pageBoundaryRule) const {
-  RenderRegion* region = renderRegionForLine(position, box);
+  RenderRegion* region = renderRegionForLine(position);
   if (!region)
     return 0;
 
@@ -698,7 +676,7 @@ RenderRegion* RenderFlowThread::mapFromFlowToRegion(
 
   LayoutPoint center = boxRect.center();
   RenderRegion* renderRegion = renderRegionForLine(
-      isHorizontalWritingMode() ? center.y() : center.x(), this, true);
+      isHorizontalWritingMode() ? center.y() : center.x(), true);
   if (!renderRegion)
     return 0;
 
@@ -847,9 +825,9 @@ void RenderFlowThread::setRegionRangeForBox(
     LayoutUnit offsetFromLogicalTopOfFirstPage) {
   // FIXME: Not right for differing writing-modes.
   RenderRegion* startRegion =
-      renderRegionForLine(offsetFromLogicalTopOfFirstPage, box, true);
+      renderRegionForLine(offsetFromLogicalTopOfFirstPage, true);
   RenderRegion* endRegion = renderRegionForLine(
-      offsetFromLogicalTopOfFirstPage + box->logicalHeight(), box, true);
+      offsetFromLogicalTopOfFirstPage + box->logicalHeight(), true);
   RenderRegionRange* range = m_regionRangeMap.get(box);
   if (range) {
     // If nothing changed, just bail.

@@ -7375,7 +7375,7 @@ LayoutUnit RenderBlock::pageLogicalHeightForOffset(LayoutUnit offset) const {
   if (!inRenderFlowThread())
     return renderView->layoutState()->m_pageLogicalHeight;
   return enclosingRenderFlowThread()->regionLogicalHeightForLine(
-      offset + offsetFromLogicalTopOfFirstPage(), this);
+      offset + offsetFromLogicalTopOfFirstPage());
 }
 
 LayoutUnit RenderBlock::pageRemainingLogicalHeightForOffset(
@@ -7398,7 +7398,7 @@ LayoutUnit RenderBlock::pageRemainingLogicalHeightForOffset(
   }
 
   return enclosingRenderFlowThread()->regionRemainingLogicalHeightForLine(
-      offset, this, pageBoundaryRule);
+      offset, pageBoundaryRule);
 }
 
 LayoutUnit RenderBlock::adjustForUnsplittableChild(RenderBox* child,
@@ -7662,7 +7662,7 @@ RenderRegion* RenderBlock::regionAtBlockOffset(LayoutUnit blockOffset) const {
     return 0;
 
   return flowThread->renderRegionForLine(
-      offsetFromLogicalTopOfFirstPage() + blockOffset, this, true);
+      offsetFromLogicalTopOfFirstPage() + blockOffset, true);
 }
 
 bool RenderBlock::logicalWidthChangedInRegions() const {
@@ -7675,6 +7675,35 @@ bool RenderBlock::logicalWidthChangedInRegions() const {
 
   return flowThread->logicalWidthChangedInRegions(
       this, offsetFromLogicalTopOfFirstPage());
+}
+
+RenderRegion* RenderBlock::clampToStartAndEndRegions(
+    RenderRegion* region) const {
+  ASSERT(region && inRenderFlowThread());
+
+  // We need to clamp to the block, since we want any lines or blocks that
+  // overflow out of the
+  // logical top or logical bottom of the block to size as though the border box
+  // in the first and
+  // last regions extended infinitely. Otherwise the lines are going to size
+  // according to the regions
+  // they overflow into, which makes no sense when this block doesn't exist in
+  // |region| at all.
+  RenderRegion* startRegion;
+  RenderRegion* endRegion;
+  enclosingRenderFlowThread()->getRegionRangeForBox(this, startRegion,
+                                                    endRegion);
+
+  if (startRegion &&
+      region->offsetFromLogicalTopOfFirstPage() <
+          startRegion->offsetFromLogicalTopOfFirstPage())
+    return startRegion;
+  if (endRegion &&
+      region->offsetFromLogicalTopOfFirstPage() >
+          endRegion->offsetFromLogicalTopOfFirstPage())
+    return endRegion;
+
+  return region;
 }
 
 LayoutUnit RenderBlock::collapsedMarginBeforeForChild(

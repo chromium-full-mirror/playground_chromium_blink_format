@@ -1353,6 +1353,9 @@ class RenderBlock : public RenderBox {
   RenderRegion* regionAtBlockOffset(LayoutUnit) const;
   bool logicalWidthChangedInRegions() const;
 
+ public:
+  RenderRegion* clampToStartAndEndRegions(RenderRegion*) const;
+
  private:
   struct FloatingObjectHashFunctions {
     static unsigned hash(FloatingObject* key) {

@@ -207,7 +207,7 @@ LayoutRect RenderBox::borderBoxRectInRegion(
   // Now apply the parent inset since it is cumulative whenever anything in the
   // containing block chain shifts.
   // FIXME: Doesn't work right with perpendicular writing modes.
-  const RenderBox* currentBox = containingBlock();
+  const RenderBlock* currentBox = containingBlock();
   offsetFromTopOfFirstPage -= logicalTop();
   RenderBoxRegionInfo* currentBoxInfo =
       currentBox->renderBoxRegionInfo(region, offsetFromTopOfFirstPage);
@@ -220,6 +220,7 @@ LayoutRect RenderBox::borderBoxRectInRegion(
           currentBoxInfo->logicalLeft();
     offsetFromTopOfFirstPage -= logicalTop();
     currentBox = currentBox->containingBlock();
+    region = currentBox->clampToStartAndEndRegions(region);
     currentBoxInfo =
         currentBox->renderBoxRegionInfo(region, offsetFromTopOfFirstPage);
   }
@@ -1398,17 +1399,18 @@ LayoutUnit RenderBox::containingBlockLogicalWidthForContentInRegion(
     return containingBlockLogicalWidthForContent();
 
   RenderBlock* cb = containingBlock();
+  RenderRegion* containingBlockRegion = cb->clampToStartAndEndRegions(region);
   if (shrinkToAvoidFloats()) {
     LayoutUnit offsetFromLogicalTopOfRegion =
         region->offsetFromLogicalTopOfFirstPage() -
         offsetFromLogicalTopOfFirstPage;
     return cb->availableLogicalWidthForLine(
         max(logicalTop(), logicalTop() + offsetFromLogicalTopOfRegion), false,
-        region, offsetFromLogicalTopOfFirstPage - logicalTop());
+        containingBlockRegion, offsetFromLogicalTopOfFirstPage - logicalTop());
   }
   LayoutUnit result = cb->availableLogicalWidth();
   RenderBoxRegionInfo* boxInfo = cb->renderBoxRegionInfo(
-      region, offsetFromLogicalTopOfFirstPage - logicalTop());
+      containingBlockRegion, offsetFromLogicalTopOfFirstPage - logicalTop());
   if (!boxInfo)
     return result;
   return max(0, result - (cb->logicalWidth() - boxInfo->logicalWidth()));
@@ -2172,8 +2174,12 @@ RenderBoxRegionInfo* RenderBox::renderBoxRegionInfo(
                              ? startPositionDelta
                              : -startPositionDelta;
   }
-  RenderBoxRegionInfo* containingBlockInfo = cb->renderBoxRegionInfo(
-      region, offsetFromLogicalTopOfFirstPage - logicalTop());
+
+  RenderRegion* clampedContainingBlockRegion =
+      cb->clampToStartAndEndRegions(region);
+  RenderBoxRegionInfo* containingBlockInfo =
+      cb->renderBoxRegionInfo(clampedContainingBlockRegion,
+                              offsetFromLogicalTopOfFirstPage - logicalTop());
   bool isShifted =
       containingBlockInfo &&
       (containingBlockInfo->isShifted() ||
