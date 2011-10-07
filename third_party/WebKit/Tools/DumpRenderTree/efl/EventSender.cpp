@@ -161,8 +161,9 @@ static bool sendMouseEvent(Evas* evas,
 }
 
 static Eina_Bool sendClick(void*) {
-  return !!sendMouseEvent(evas_object_evas_get(mainFrame), EvasMouseEventClick,
-                          EvasMouseButtonLeft, EvasKeyModifierNone);
+  return !!sendMouseEvent(evas_object_evas_get(browser->mainFrame()),
+                          EvasMouseEventClick, EvasMouseButtonLeft,
+                          EvasKeyModifierNone);
 }
 
 static JSValueRef scheduleAsynchronousClickCallback(
@@ -250,8 +251,8 @@ static JSValueRef mouseDownCallback(JSContextRef context,
   EvasKeyModifier modifiers = argumentCount >= 2
                                   ? modifiersFromJSValue(context, arguments[1])
                                   : EvasKeyModifierNone;
-  if (!sendMouseEvent(evas_object_evas_get(mainFrame), EvasMouseEventDown,
-                      button, modifiers))
+  if (!sendMouseEvent(evas_object_evas_get(browser->mainFrame()),
+                      EvasMouseEventDown, button, modifiers))
     return JSValueMakeUndefined(context);
 
   gButtonCurrentlyDown = button;
@@ -281,7 +282,7 @@ static JSValueRef mouseUpCallback(JSContextRef context,
   EvasKeyModifier modifiers = argumentCount >= 2
                                   ? modifiersFromJSValue(context, arguments[1])
                                   : EvasKeyModifierNone;
-  sendMouseEvent(evas_object_evas_get(mainFrame), EvasMouseEventUp,
+  sendMouseEvent(evas_object_evas_get(browser->mainFrame()), EvasMouseEventUp,
                  translateMouseButtonNumber(button), modifiers);
   return JSValueMakeUndefined(context);
 }
@@ -304,7 +305,7 @@ static JSValueRef mouseMoveToCallback(JSContextRef context,
   if (exception && *exception)
     return JSValueMakeUndefined(context);
 
-  sendMouseEvent(evas_object_evas_get(mainFrame), EvasMouseEventMove,
+  sendMouseEvent(evas_object_evas_get(browser->mainFrame()), EvasMouseEventMove,
                  EvasMouseButtonNone, EvasKeyModifierNone);
   return JSValueMakeUndefined(context);
 }
@@ -346,7 +347,7 @@ static JSValueRef mouseScrollByCallback(JSContextRef context,
     return JSValueMakeUndefined(context);
 
   sendMouseEvent(
-      evas_object_evas_get(mainFrame),
+      evas_object_evas_get(browser->mainFrame()),
       evasMouseEventFromHorizontalAndVerticalOffsets(horizontal, vertical),
       EvasMouseButtonNone, EvasKeyModifierNone);
   return JSValueMakeUndefined(context);
@@ -460,7 +461,7 @@ static JSValueRef keyDownCallback(JSContextRef context,
                                   size_t argumentCount,
                                   const JSValueRef arguments[],
                                   JSValueRef* exception) {
-  Evas_Object* view = ewk_frame_view_get(mainFrame);
+  Evas_Object* view = ewk_frame_view_get(browser->mainFrame());
   if (!view)
     return JSValueMakeUndefined(context);
 
@@ -503,7 +504,7 @@ static JSValueRef scalePageByCallback(JSContextRef context,
   if (argumentCount < 3)
     return JSValueMakeUndefined(context);
 
-  Evas_Object* view = ewk_frame_view_get(mainFrame);
+  Evas_Object* view = ewk_frame_view_get(browser->mainFrame());
   if (!view)
     return JSValueMakeUndefined(context);
 
