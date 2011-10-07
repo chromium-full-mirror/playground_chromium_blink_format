@@ -109,7 +109,6 @@ struct Options {
 };
 
 static const char interactivePrompt[] = "> ";
-static const UString interpreterName("Interpreter");
 
 class StopWatch {
  public:
@@ -489,6 +488,8 @@ static bool runWithScripts(GlobalObject* globalObject,
 #define RUNNING_FROM_XCODE 0
 
 static void runInteractive(GlobalObject* globalObject) {
+  UString interpreterName("Interpreter");
+
   while (true) {
 #if HAVE(READLINE) && !RUNNING_FROM_XCODE
     char* line = readline(interactivePrompt);
