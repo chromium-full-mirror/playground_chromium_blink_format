@@ -717,13 +717,13 @@ String PlatformStrategiesWinCE::validationMessageStepMismatchText() {
                    "respecting the step attribute");
 }
 
-bool PlatformStrategiesWinCE::isLinkVisited(Page* page, LinkHash hash) {
+bool PlatformStrategiesWinCE::isLinkVisited(Page* page,
+                                            LinkHash hash,
+                                            const KURL&,
+                                            const AtomicString&) {
   return page->group().isLinkVisited(hash);
 }
 
-void PlatformStrategiesWinCE::addVisitedLink(Page* page,
-                                             LinkHash hash,
-                                             const KURL&,
-                                             const AtomicString&) {
+void PlatformStrategiesWinCE::addVisitedLink(Page* page, LinkHash hash) {
   page->group().addVisitedLinkHash(hash);
 }
