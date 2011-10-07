@@ -5302,7 +5302,8 @@ bool CSSParser::parseShadow(int propId, bool important) {
           ((val->id >= CSSValueAqua && val->id <= CSSValueWindowtext) ||
            val->id == CSSValueMenu ||
            (val->id >= CSSValueWebkitFocusRingColor &&
-            val->id <= CSSValueWebkitText && !m_strict));
+            val->id <= CSSValueWebkitText && !m_strict) ||
+           val->id == CSSValueCurrentcolor);
       if (isColor) {
         if (!context.allowColor)
           return false;
