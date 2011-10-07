@@ -416,7 +416,7 @@ Structure* Structure::changePrototypeTransition(JSGlobalData& globalData,
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
       structure->copyPropertyTable(globalData, transition);
-  transition->m_isPinnedPropertyTable = true;
+  transition->pin();
 
   return transition;
 }
@@ -436,7 +436,7 @@ Structure* Structure::despecifyFunctionTransition(
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
       structure->copyPropertyTable(globalData, transition);
-  transition->m_isPinnedPropertyTable = true;
+  transition->pin();
 
   if (transition->m_specificFunctionThrashCount ==
       maxSpecificFunctionThrashCount)
@@ -458,7 +458,7 @@ Structure* Structure::getterSetterTransition(JSGlobalData& globalData,
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
       structure->copyPropertyTable(globalData, transition);
-  transition->m_isPinnedPropertyTable = true;
+  transition->pin();
 
   return transition;
 }
@@ -473,8 +473,8 @@ Structure* Structure::toDictionaryTransition(JSGlobalData& globalData,
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
       structure->copyPropertyTable(globalData, transition);
-  transition->m_isPinnedPropertyTable = true;
   transition->m_dictionaryKind = kind;
+  transition->pin();
 
   return transition;
 }
@@ -530,8 +530,8 @@ Structure* Structure::preventExtensionsTransition(JSGlobalData& globalData,
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
       structure->copyPropertyTable(globalData, transition);
-  transition->m_isPinnedPropertyTable = true;
   transition->m_preventExtensions = true;
+  transition->pin();
 
   return transition;
 }
@@ -612,7 +612,7 @@ size_t Structure::addPropertyWithoutTransition(JSGlobalData& globalData,
 
   materializePropertyMapIfNecessary(globalData);
 
-  m_isPinnedPropertyTable = true;
+  pin();
 
   size_t offset =
       putSpecificValue(globalData, propertyName, attributes, specificValue);
@@ -629,9 +629,15 @@ size_t Structure::removePropertyWithoutTransition(
 
   materializePropertyMapIfNecessary(globalData);
 
-  m_isPinnedPropertyTable = true;
+  pin();
   size_t offset = remove(propertyName);
   return offset;
+}
+
+void Structure::pin() {
+  m_isPinnedPropertyTable = true;
+  m_previous.clear();
+  m_nameInPrevious.clear();
 }
 
 #if DUMP_PROPERTYMAP_STATS
