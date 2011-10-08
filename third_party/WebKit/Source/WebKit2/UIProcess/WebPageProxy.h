@@ -534,7 +534,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                      const SharedMemory::Handle& dragImageHandle,
                      bool isLinkDrag);
 #endif
-#if PLATFORM(QT)
+#if PLATFORM(QT) || PLATFORM(GTK)
   void startDrag(const WebCore::DragData&,
                  const ShareableBitmap::Handle& dragImage);
 #endif

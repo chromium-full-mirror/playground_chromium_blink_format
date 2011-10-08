@@ -83,6 +83,10 @@
 #include "ArgumentCodersQt.h"
 #endif
 
+#if PLATFORM(GTK)
+#include "ArgumentCodersGtk.h"
+#endif
+
 #ifndef NDEBUG
 #include <wtf/RefCountedLeakCounter.h>
 #endif
@@ -825,7 +829,7 @@ void WebPageProxy::performDragControllerAction(
           dragData->draggingSourceOperationMask(), dragData->dragDataMap(),
           dragData->flags()),
       m_pageID);
-#elif PLATFORM(QT)
+#elif PLATFORM(QT) || PLATFORM(GTK)
   process()->send(
       Messages::WebPage::PerformDragControllerAction(action, *dragData),
       m_pageID);
@@ -843,7 +847,7 @@ void WebPageProxy::didPerformDragControllerAction(uint64_t resultOperation) {
   m_currentDragOperation = static_cast<DragOperation>(resultOperation);
 }
 
-#if PLATFORM(QT)
+#if PLATFORM(QT) || PLATFORM(GTK)
 void WebPageProxy::startDrag(const DragData& dragData,
                              const ShareableBitmap::Handle& dragImageHandle) {
   RefPtr<ShareableBitmap> dragImage = 0;

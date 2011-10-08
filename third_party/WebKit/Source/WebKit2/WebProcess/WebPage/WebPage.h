@@ -61,6 +61,10 @@
 #include "ArgumentCodersQt.h"
 #endif
 
+#if PLATFORM(GTK)
+#include "ArgumentCodersGtk.h"
+#endif
+
 #if ENABLE(TOUCH_EVENTS)
 #include <WebCore/PlatformTouchEvent.h>
 #endif
@@ -493,7 +497,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                    uint64_t draggingSourceOperationMask,
                                    const WebCore::DragDataMap&,
                                    uint32_t flags);
-#elif PLATFORM(QT)
+#elif PLATFORM(QT) || PLATFORM(GTK)
   void performDragControllerAction(uint64_t action, WebCore::DragData);
 #else
   void performDragControllerAction(uint64_t action,
