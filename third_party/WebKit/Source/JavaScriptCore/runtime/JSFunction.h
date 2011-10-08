@@ -171,6 +171,9 @@ class JSFunction : public JSNonFinalObject {
                   PutPropertySlot&);
 
   virtual bool deleteProperty(ExecState*, const Identifier& propertyName);
+  static bool deleteProperty(JSCell*,
+                             ExecState*,
+                             const Identifier& propertyName);
 
   static JSValue argumentsGetter(ExecState*, JSValue, const Identifier&);
   static JSValue callerGetter(ExecState*, JSValue, const Identifier&);

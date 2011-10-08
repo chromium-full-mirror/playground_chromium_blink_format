@@ -114,12 +114,24 @@ void JSCell::put(JSCell* cell,
 }
 
 bool JSCell::deleteProperty(ExecState* exec, const Identifier& identifier) {
-  return toObject(exec, exec->lexicalGlobalObject())
+  return deleteProperty(this, exec, identifier);
+}
+
+bool JSCell::deleteProperty(JSCell* cell,
+                            ExecState* exec,
+                            const Identifier& identifier) {
+  return cell->toObject(exec, exec->lexicalGlobalObject())
       ->deleteProperty(exec, identifier);
 }
 
 bool JSCell::deleteProperty(ExecState* exec, unsigned identifier) {
-  return toObject(exec, exec->lexicalGlobalObject())
+  return deleteProperty(this, exec, identifier);
+}
+
+bool JSCell::deleteProperty(JSCell* cell,
+                            ExecState* exec,
+                            unsigned identifier) {
+  return cell->toObject(exec, exec->lexicalGlobalObject())
       ->deleteProperty(exec, identifier);
 }
 

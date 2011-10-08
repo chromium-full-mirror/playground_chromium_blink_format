@@ -96,7 +96,11 @@ class JSNotAnObject : public JSNonFinalObject {
   static void put(JSCell*, ExecState*, unsigned propertyName, JSValue);
 
   virtual bool deleteProperty(ExecState*, const Identifier& propertyName);
+  static bool deleteProperty(JSCell*,
+                             ExecState*,
+                             const Identifier& propertyName);
   virtual bool deleteProperty(ExecState*, unsigned propertyName);
+  static bool deleteProperty(JSCell*, ExecState*, unsigned propertyName);
 
   virtual void getOwnPropertyNames(
       ExecState*,
