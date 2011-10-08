@@ -55,8 +55,15 @@ UString JSNotAnObject::toString(ExecState* exec) const {
   return "";
 }
 
-// JSObject methods
 bool JSNotAnObject::getOwnPropertySlot(ExecState* exec,
+                                       const Identifier& identifier,
+                                       PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, identifier, slot);
+}
+
+// JSObject methods
+bool JSNotAnObject::getOwnPropertySlot(JSCell*,
+                                       ExecState* exec,
                                        const Identifier&,
                                        PropertySlot&) {
   ASSERT_UNUSED(exec, exec->hadException());
@@ -64,6 +71,13 @@ bool JSNotAnObject::getOwnPropertySlot(ExecState* exec,
 }
 
 bool JSNotAnObject::getOwnPropertySlot(ExecState* exec,
+                                       unsigned propertyName,
+                                       PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool JSNotAnObject::getOwnPropertySlot(JSCell*,
+                                       ExecState* exec,
                                        unsigned,
                                        PropertySlot&) {
   ASSERT_UNUSED(exec, exec->hadException());

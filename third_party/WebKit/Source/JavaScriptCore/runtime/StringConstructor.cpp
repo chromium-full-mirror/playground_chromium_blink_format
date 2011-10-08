@@ -68,8 +68,16 @@ void StringConstructor::finishCreation(ExecState* exec,
 bool StringConstructor::getOwnPropertySlot(ExecState* exec,
                                            const Identifier& propertyName,
                                            PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool StringConstructor::getOwnPropertySlot(JSCell* cell,
+                                           ExecState* exec,
+                                           const Identifier& propertyName,
+                                           PropertySlot& slot) {
   return getStaticFunctionSlot<InternalFunction>(
-      exec, ExecState::stringConstructorTable(exec), this, propertyName, slot);
+      exec, ExecState::stringConstructorTable(exec),
+      static_cast<StringConstructor*>(cell), propertyName, slot);
 }
 
 bool StringConstructor::getOwnPropertyDescriptor(

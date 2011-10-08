@@ -104,8 +104,16 @@ void ObjectConstructor::finishCreation(ExecState* exec,
 bool ObjectConstructor::getOwnPropertySlot(ExecState* exec,
                                            const Identifier& propertyName,
                                            PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool ObjectConstructor::getOwnPropertySlot(JSCell* cell,
+                                           ExecState* exec,
+                                           const Identifier& propertyName,
+                                           PropertySlot& slot) {
   return getStaticFunctionSlot<JSObject>(
-      exec, ExecState::objectConstructorTable(exec), this, propertyName, slot);
+      exec, ExecState::objectConstructorTable(exec),
+      static_cast<ObjectConstructor*>(cell), propertyName, slot);
 }
 
 bool ObjectConstructor::getOwnPropertyDescriptor(

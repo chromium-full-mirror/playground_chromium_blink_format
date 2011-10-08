@@ -93,8 +93,16 @@ void DateConstructor::finishCreation(ExecState* exec,
 bool DateConstructor::getOwnPropertySlot(ExecState* exec,
                                          const Identifier& propertyName,
                                          PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool DateConstructor::getOwnPropertySlot(JSCell* cell,
+                                         ExecState* exec,
+                                         const Identifier& propertyName,
+                                         PropertySlot& slot) {
   return getStaticFunctionSlot<InternalFunction>(
-      exec, ExecState::dateConstructorTable(exec), this, propertyName, slot);
+      exec, ExecState::dateConstructorTable(exec),
+      static_cast<DateConstructor*>(cell), propertyName, slot);
 }
 
 bool DateConstructor::getOwnPropertyDescriptor(ExecState* exec,

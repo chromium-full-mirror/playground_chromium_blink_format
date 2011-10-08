@@ -128,8 +128,16 @@ void ArrayPrototype::finishCreation(JSGlobalObject* globalObject) {
 bool ArrayPrototype::getOwnPropertySlot(ExecState* exec,
                                         const Identifier& propertyName,
                                         PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool ArrayPrototype::getOwnPropertySlot(JSCell* cell,
+                                        ExecState* exec,
+                                        const Identifier& propertyName,
+                                        PropertySlot& slot) {
   return getStaticFunctionSlot<JSArray>(
-      exec, ExecState::arrayPrototypeTable(exec), this, propertyName, slot);
+      exec, ExecState::arrayPrototypeTable(exec),
+      static_cast<ArrayPrototype*>(cell), propertyName, slot);
 }
 
 bool ArrayPrototype::getOwnPropertyDescriptor(ExecState* exec,

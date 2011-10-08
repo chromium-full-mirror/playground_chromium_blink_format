@@ -84,8 +84,16 @@ void NumberPrototype::finishCreation(ExecState* exec, JSGlobalObject*) {
 bool NumberPrototype::getOwnPropertySlot(ExecState* exec,
                                          const Identifier& propertyName,
                                          PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool NumberPrototype::getOwnPropertySlot(JSCell* cell,
+                                         ExecState* exec,
+                                         const Identifier& propertyName,
+                                         PropertySlot& slot) {
   return getStaticFunctionSlot<NumberObject>(
-      exec, ExecState::numberPrototypeTable(exec), this, propertyName, slot);
+      exec, ExecState::numberPrototypeTable(exec),
+      static_cast<NumberPrototype*>(cell), propertyName, slot);
 }
 
 bool NumberPrototype::getOwnPropertyDescriptor(ExecState* exec,

@@ -222,8 +222,16 @@ JSValue RegExpConstructor::getRightContext(ExecState* exec) const {
 bool RegExpConstructor::getOwnPropertySlot(ExecState* exec,
                                            const Identifier& propertyName,
                                            PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool RegExpConstructor::getOwnPropertySlot(JSCell* cell,
+                                           ExecState* exec,
+                                           const Identifier& propertyName,
+                                           PropertySlot& slot) {
   return getStaticValueSlot<RegExpConstructor, InternalFunction>(
-      exec, ExecState::regExpConstructorTable(exec), this, propertyName, slot);
+      exec, ExecState::regExpConstructorTable(exec),
+      static_cast<RegExpConstructor*>(cell), propertyName, slot);
 }
 
 bool RegExpConstructor::getOwnPropertyDescriptor(

@@ -90,6 +90,10 @@ class RegExpConstructor : public InternalFunction {
   virtual bool getOwnPropertySlot(ExecState*,
                                   const Identifier& propertyName,
                                   PropertySlot&);
+  static bool getOwnPropertySlot(JSCell*,
+                                 ExecState*,
+                                 const Identifier& propertyName,
+                                 PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);

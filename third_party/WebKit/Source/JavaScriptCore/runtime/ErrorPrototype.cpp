@@ -65,8 +65,16 @@ void ErrorPrototype::finishCreation(ExecState* exec, JSGlobalObject*) {
 bool ErrorPrototype::getOwnPropertySlot(ExecState* exec,
                                         const Identifier& propertyName,
                                         PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool ErrorPrototype::getOwnPropertySlot(JSCell* cell,
+                                        ExecState* exec,
+                                        const Identifier& propertyName,
+                                        PropertySlot& slot) {
   return getStaticFunctionSlot<ErrorInstance>(
-      exec, ExecState::errorPrototypeTable(exec), this, propertyName, slot);
+      exec, ExecState::errorPrototypeTable(exec),
+      static_cast<ErrorPrototype*>(cell), propertyName, slot);
 }
 
 bool ErrorPrototype::getOwnPropertyDescriptor(ExecState* exec,

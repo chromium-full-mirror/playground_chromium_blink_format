@@ -64,8 +64,16 @@ void BooleanPrototype::finishCreation(ExecState* exec, JSGlobalObject*) {
 bool BooleanPrototype::getOwnPropertySlot(ExecState* exec,
                                           const Identifier& propertyName,
                                           PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool BooleanPrototype::getOwnPropertySlot(JSCell* cell,
+                                          ExecState* exec,
+                                          const Identifier& propertyName,
+                                          PropertySlot& slot) {
   return getStaticFunctionSlot<BooleanObject>(
-      exec, ExecState::booleanPrototypeTable(exec), this, propertyName, slot);
+      exec, ExecState::booleanPrototypeTable(exec),
+      static_cast<BooleanPrototype*>(cell), propertyName, slot);
 }
 
 bool BooleanPrototype::getOwnPropertyDescriptor(
