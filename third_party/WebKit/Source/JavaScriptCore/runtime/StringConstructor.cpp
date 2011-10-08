@@ -121,6 +121,12 @@ constructWithStringConstructor(ExecState* exec) {
 
 ConstructType StringConstructor::getConstructData(
     ConstructData& constructData) {
+  return getConstructData(this, constructData);
+}
+
+ConstructType StringConstructor::getConstructData(
+    JSCell*,
+    ConstructData& constructData) {
   constructData.native.function = constructWithStringConstructor;
   return ConstructTypeHost;
 }

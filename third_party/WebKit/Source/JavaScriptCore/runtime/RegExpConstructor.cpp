@@ -417,6 +417,12 @@ constructWithRegExpConstructor(ExecState* exec) {
 
 ConstructType RegExpConstructor::getConstructData(
     ConstructData& constructData) {
+  return getConstructData(this, constructData);
+}
+
+ConstructType RegExpConstructor::getConstructData(
+    JSCell*,
+    ConstructData& constructData) {
   constructData.native.function = constructWithRegExpConstructor;
   return ConstructTypeHost;
 }

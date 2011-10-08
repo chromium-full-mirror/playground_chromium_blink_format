@@ -69,6 +69,12 @@ constructWithBooleanConstructor(ExecState* exec) {
 
 ConstructType BooleanConstructor::getConstructData(
     ConstructData& constructData) {
+  return getConstructData(this, constructData);
+}
+
+ConstructType BooleanConstructor::getConstructData(
+    JSCell*,
+    ConstructData& constructData) {
   constructData.native.function = constructWithBooleanConstructor;
   return ConstructTypeHost;
 }

@@ -61,6 +61,11 @@ constructWithErrorConstructor(ExecState* exec) {
 }
 
 ConstructType ErrorConstructor::getConstructData(ConstructData& constructData) {
+  return getConstructData(this, constructData);
+}
+
+ConstructType ErrorConstructor::getConstructData(JSCell*,
+                                                 ConstructData& constructData) {
   constructData.native.function = constructWithErrorConstructor;
   return ConstructTypeHost;
 }

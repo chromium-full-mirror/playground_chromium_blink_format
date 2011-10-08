@@ -115,6 +115,11 @@ constructWithArrayConstructor(ExecState* exec) {
 }
 
 ConstructType ArrayConstructor::getConstructData(ConstructData& constructData) {
+  return getConstructData(this, constructData);
+}
+
+ConstructType ArrayConstructor::getConstructData(JSCell*,
+                                                 ConstructData& constructData) {
   constructData.native.function = constructWithArrayConstructor;
   return ConstructTypeHost;
 }

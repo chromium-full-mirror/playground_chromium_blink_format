@@ -95,6 +95,7 @@ class JSNPObject : public JSC::JSNonFinalObject {
   virtual JSC::CallType getCallDataVirtual(JSC::CallData&);
   static JSC::CallType getCallData(JSC::JSCell*, JSC::CallData&);
   virtual JSC::ConstructType getConstructData(JSC::ConstructData&);
+  static JSC::ConstructType getConstructData(JSC::JSCell*, JSC::ConstructData&);
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier& propertyName,
