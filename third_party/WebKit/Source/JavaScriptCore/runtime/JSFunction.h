@@ -120,7 +120,6 @@ class JSFunction : public JSNonFinalObject {
   NativeFunction nativeConstructor();
 
   virtual ConstructType getConstructData(ConstructData&);
-  virtual CallType getCallDataVirtual(CallData&);
   static CallType getCallData(JSCell*, CallData&);
 
   static inline size_t offsetOfScopeChain() {

@@ -107,7 +107,7 @@ void JSEventListener::handleEvent(
   CallType callType = getCallData(handleEventFunction, callData);
   if (callType == CallTypeNone) {
     handleEventFunction = JSValue();
-    callType = jsFunction->getCallDataVirtual(callData);
+    callType = jsFunction->methodTable()->getCallData(jsFunction, callData);
   }
 
   if (callType != CallTypeNone) {
