@@ -48,6 +48,8 @@ class PropertyNameArrayData;
 class StructureChain;
 class SlotVisitor;
 
+struct ClassInfo;
+
 enum EnumerationMode { ExcludeDontEnumProperties, IncludeDontEnumProperties };
 
 class Structure : public JSCell {

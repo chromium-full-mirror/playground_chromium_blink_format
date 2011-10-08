@@ -59,6 +59,7 @@ class FunctionPrototype : public InternalFunction {
 
  private:
   FunctionPrototype(JSGlobalObject*, Structure*);
+  virtual CallType getCallDataVirtual(CallData&);
   static CallType getCallData(JSCell*, CallData&);
 };
 

@@ -56,6 +56,7 @@ class FunctionConstructor : public InternalFunction {
   FunctionConstructor(JSGlobalObject*, Structure*);
   void finishCreation(ExecState*, FunctionPrototype*);
   virtual ConstructType getConstructData(ConstructData&);
+  virtual CallType getCallDataVirtual(CallData&);
   static CallType getCallData(JSCell*, CallData&);
 };
 

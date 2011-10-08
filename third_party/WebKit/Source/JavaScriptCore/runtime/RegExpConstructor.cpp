@@ -420,6 +420,10 @@ static EncodedJSValue JSC_HOST_CALL callRegExpConstructor(ExecState* exec) {
       exec, asInternalFunction(exec->callee())->globalObject(), args));
 }
 
+CallType RegExpConstructor::getCallDataVirtual(CallData& callData) {
+  return getCallData(this, callData);
+}
+
 CallType RegExpConstructor::getCallData(JSCell*, CallData& callData) {
   callData.native.function = callRegExpConstructor;
   return CallTypeHost;

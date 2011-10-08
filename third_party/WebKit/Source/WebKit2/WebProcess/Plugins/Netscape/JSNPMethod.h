@@ -69,6 +69,7 @@ class JSNPMethod : public JSC::InternalFunction {
         JSC::TypeInfo(JSC::ObjectType, StructureFlags), &s_info);
   }
 
+  virtual JSC::CallType getCallDataVirtual(JSC::CallData&);
   static JSC::CallType getCallData(JSC::JSCell*, JSC::CallData&);
 
   NPIdentifier m_npIdentifier;

@@ -65,6 +65,7 @@ class ArrayConstructor : public InternalFunction {
                                         PropertyDescriptor&);
 
   virtual ConstructType getConstructData(ConstructData&);
+  virtual CallType getCallDataVirtual(CallData&);
   static CallType getCallData(JSCell*, CallData&);
 };
 

@@ -52,7 +52,7 @@ JSValue JSCallbackData::invokeCallback(MarkedArgumentBuffer& args,
   CallData callData;
   CallType callType = getCallData(function, callData);
   if (callType == CallTypeNone) {
-    callType = callback()->methodTable()->getCallData(callback(), callData);
+    callType = callback()->getCallDataVirtual(callData);
     if (callType == CallTypeNone)
       return JSValue();
     function = callback();

@@ -182,8 +182,7 @@ void JSObject::put(JSCell* cell,
         }
 
         CallData callData;
-        CallType callType =
-            setterFunc->methodTable()->getCallData(setterFunc, callData);
+        CallType callType = setterFunc->getCallDataVirtual(callData);
         MarkedArgumentBuffer args;
         args.append(value);
 

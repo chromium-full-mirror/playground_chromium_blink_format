@@ -75,8 +75,7 @@ String JSCustomXPathNSResolver::lookupNamespaceURI(const String& prefix) {
   CallData callData;
   CallType callType = getCallData(function, callData);
   if (callType == CallTypeNone) {
-    callType = m_customResolver->methodTable()->getCallData(m_customResolver,
-                                                            callData);
+    callType = m_customResolver->getCallDataVirtual(callData);
     if (callType == CallTypeNone) {
       // FIXME: Pass actual line number and source URL.
       m_globalObject->impl()->console()->addMessage(
