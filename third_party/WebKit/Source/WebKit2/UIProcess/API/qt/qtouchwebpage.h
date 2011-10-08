@@ -71,6 +71,9 @@ class QWEBKIT_EXPORT QTouchWebPage : public QSGItem {
                   const QUrl& url);
   void loadProgressChanged(int progress);
 
+ protected Q_SLOTS:
+  void onVisibleChanged();
+
  protected:
   virtual void keyPressEvent(QKeyEvent*);
   virtual void keyReleaseEvent(QKeyEvent*);
