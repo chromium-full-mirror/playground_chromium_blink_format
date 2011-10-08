@@ -47,6 +47,7 @@ class WebPageContextMenuClient
       APIObject* userData);
   void customContextMenuItemSelected(WebPageProxy*,
                                      const WebContextMenuItemData&);
+  void contextMenuDismissed(WebPageProxy*);
 };
 
 }  // namespace WebKit

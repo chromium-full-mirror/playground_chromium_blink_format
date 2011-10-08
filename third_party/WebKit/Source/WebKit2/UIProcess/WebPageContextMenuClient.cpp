@@ -83,4 +83,11 @@ void WebPageContextMenuClient::customContextMenuItemSelected(
                                          m_client.clientInfo);
 }
 
+void WebPageContextMenuClient::contextMenuDismissed(WebPageProxy* page) {
+  if (!m_client.contextMenuDismissed)
+    return;
+
+  m_client.contextMenuDismissed(toAPI(page), m_client.clientInfo);
+}
+
 }  // namespace WebKit
