@@ -65,6 +65,11 @@ class UserObjectImp : public JSNonFinalObject {
                    const Identifier& propertyName,
                    JSValue value,
                    PutPropertySlot&);
+  static void put(JSCell*,
+                  ExecState*,
+                  const Identifier& propertyName,
+                  JSValue,
+                  PutPropertySlot&);
 
   JSValue toPrimitive(
       ExecState*,

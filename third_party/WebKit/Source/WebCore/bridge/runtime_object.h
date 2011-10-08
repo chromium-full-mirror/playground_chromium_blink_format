@@ -58,6 +58,11 @@ class RuntimeObject : public JSNonFinalObject {
                    const Identifier& propertyName,
                    JSValue,
                    PutPropertySlot&);
+  static void put(JSCell*,
+                  ExecState*,
+                  const Identifier& propertyName,
+                  JSValue,
+                  PutPropertySlot&);
   virtual bool deleteProperty(ExecState*, const Identifier& propertyName);
   virtual JSValue defaultValue(ExecState*, PreferredPrimitiveType) const;
   virtual CallType getCallDataVirtual(CallData&);

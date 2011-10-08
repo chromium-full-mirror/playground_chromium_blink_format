@@ -69,6 +69,11 @@ class JSActivation : public JSVariableObject {
                                    EnumerationMode);
 
   virtual void put(ExecState*, const Identifier&, JSValue, PutPropertySlot&);
+  static void put(JSCell*,
+                  ExecState*,
+                  const Identifier&,
+                  JSValue,
+                  PutPropertySlot&);
 
   virtual void putWithAttributes(ExecState*,
                                  const Identifier&,

@@ -53,6 +53,11 @@ class JSTestObj : public JSDOMWrapper {
                    const JSC::Identifier& propertyName,
                    JSC::JSValue,
                    JSC::PutPropertySlot&);
+  static void put(JSC::JSCell*,
+                  JSC::ExecState*,
+                  const JSC::Identifier& propertyName,
+                  JSC::JSValue,
+                  JSC::PutPropertySlot&);
   static const JSC::ClassInfo s_info;
 
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,

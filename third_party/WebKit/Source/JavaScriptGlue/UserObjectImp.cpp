@@ -158,14 +158,23 @@ bool UserObjectImp::getOwnPropertySlot(ExecState* exec,
 void UserObjectImp::put(ExecState* exec,
                         const Identifier& propertyName,
                         JSValue value,
+                        PutPropertySlot& slot) {
+  put(this, exec, propertyName, value, slot);
+}
+
+void UserObjectImp::put(JSCell* cell,
+                        ExecState* exec,
+                        const Identifier& propertyName,
+                        JSValue value,
                         PutPropertySlot&) {
-  if (!fJSUserObject)
+  UserObjectImp* thisObject = static_cast<UserObjectImp*>(cell);
+  if (!thisObject->fJSUserObject)
     return;
 
   CFStringRef cfPropName = IdentifierToCFString(propertyName);
   JSUserObject* jsValueObj = KJSValueToJSObject(value, exec);
 
-  fJSUserObject->SetProperty(cfPropName, jsValueObj);
+  thisObject->fJSUserObject->SetProperty(cfPropName, jsValueObj);
 
   if (jsValueObj)
     jsValueObj->Release();

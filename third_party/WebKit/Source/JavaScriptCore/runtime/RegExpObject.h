@@ -79,6 +79,11 @@ class RegExpObject : public JSNonFinalObject {
                    const Identifier& propertyName,
                    JSValue,
                    PutPropertySlot&);
+  static void put(JSCell*,
+                  ExecState*,
+                  const Identifier& propertyName,
+                  JSValue,
+                  PutPropertySlot&);
 
   static JS_EXPORTDATA const ClassInfo s_info;
 

@@ -150,6 +150,11 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
                    const Identifier& propertyName,
                    JSValue,
                    PutPropertySlot&);
+  static void put(JSCell*,
+                  ExecState*,
+                  const Identifier& propertyName,
+                  JSValue,
+                  PutPropertySlot&);
   virtual CallType getCallDataVirtual(CallData&);
   static CallType getCallData(JSCell*, CallData&);
   virtual bool deleteProperty(ExecState*, const Identifier& propertyName);

@@ -119,6 +119,7 @@ class JSArray : public JSNonFinalObject {
   virtual void put(ExecState*,
                    unsigned propertyName,
                    JSValue);  // FIXME: Make protected and add setItem.
+  static void put(JSCell*, ExecState*, unsigned propertyName, JSValue);
 
   static JS_EXPORTDATA const ClassInfo s_info;
 
@@ -198,6 +199,12 @@ class JSArray : public JSNonFinalObject {
                    const Identifier& propertyName,
                    JSValue,
                    PutPropertySlot&);
+  static void put(JSCell*,
+                  ExecState*,
+                  const Identifier& propertyName,
+                  JSValue,
+                  PutPropertySlot&);
+
   virtual bool deleteProperty(ExecState*, const Identifier& propertyName);
   virtual bool deleteProperty(ExecState*, unsigned propertyName);
   virtual void getOwnPropertyNames(

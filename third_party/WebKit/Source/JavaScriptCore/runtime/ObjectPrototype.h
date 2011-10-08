@@ -58,6 +58,12 @@ class ObjectPrototype : public JSNonFinalObject {
  private:
   ObjectPrototype(ExecState*, Structure*);
   virtual void put(ExecState*, const Identifier&, JSValue, PutPropertySlot&);
+  static void put(JSCell*,
+                  ExecState*,
+                  const Identifier&,
+                  JSValue,
+                  PutPropertySlot&);
+
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertySlot(ExecState*,
                                   unsigned propertyName,
