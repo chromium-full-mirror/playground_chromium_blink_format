@@ -351,6 +351,10 @@ class Propagator {
         break;
       }
 
+      case StringCharCodeAt: {
+        changed |= mergePrediction(PredictInt32);
+      }
+
       case ArithMod: {
         PredictedType left = m_graph[node.child1()].prediction();
         PredictedType right = m_graph[node.child2()].prediction();
@@ -550,6 +554,7 @@ class Propagator {
         break;
       }
 
+      case StringCharAt:
       case StrCat: {
         changed |= setPrediction(PredictString);
         break;
@@ -1296,6 +1301,8 @@ class Propagator {
       case ArithSqrt:
       case GetCallee:
       case GetStringLength:
+      case StringCharAt:
+      case StringCharCodeAt:
         setReplacement(pureCSE(node));
         break;
 
