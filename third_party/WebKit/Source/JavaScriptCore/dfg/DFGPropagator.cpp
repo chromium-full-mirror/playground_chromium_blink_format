@@ -353,6 +353,7 @@ class Propagator {
 
       case StringCharCodeAt: {
         changed |= mergePrediction(PredictInt32);
+        break;
       }
 
       case ArithMod: {
