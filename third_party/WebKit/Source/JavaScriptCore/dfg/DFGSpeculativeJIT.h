@@ -86,7 +86,7 @@ class ValueSource {
   static ValueSource forPrediction(PredictedType prediction) {
     if (isInt32Prediction(prediction))
       return ValueSource(Int32InRegisterFile);
-    if (isCellPrediction(prediction))
+    if (isArrayPrediction(prediction))
       return ValueSource(CellInRegisterFile);
     return ValueSource(ValueInRegisterFile);
   }
