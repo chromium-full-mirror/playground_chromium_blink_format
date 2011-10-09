@@ -1276,6 +1276,16 @@ class JITCodeGenerator {
     appendCallWithExceptionCheck(operation);
     m_jit.move(GPRInfo::returnValueGPR, result);
   }
+  void callOperation(J_DFGOperation_ECJ operation,
+                     GPRReg result,
+                     GPRReg arg1,
+                     GPRReg arg2) {
+    setupStubArguments(arg1, arg2);
+    m_jit.move(GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
+
+    appendCallWithExceptionCheck(operation);
+    m_jit.move(GPRInfo::returnValueGPR, result);
+  }
   void callOperation(V_DFGOperation_EJJP operation,
                      GPRReg arg1,
                      GPRReg arg2,
@@ -1293,6 +1303,15 @@ class JITCodeGenerator {
     callOperation((V_DFGOperation_EJJP)operation, arg1, arg2, identifier);
   }
   void callOperation(V_DFGOperation_EJJJ operation,
+                     GPRReg arg1,
+                     GPRReg arg2,
+                     GPRReg arg3) {
+    setupStubArguments(arg1, arg2, arg3);
+    m_jit.move(GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
+
+    appendCallWithExceptionCheck(operation);
+  }
+  void callOperation(V_DFGOperation_ECJJ operation,
                      GPRReg arg1,
                      GPRReg arg2,
                      GPRReg arg3) {
@@ -1502,6 +1521,20 @@ class JITCodeGenerator {
     appendCallWithExceptionCheck(operation);
     setupResults(resultTag, resultPayload);
   }
+  void callOperation(J_DFGOperation_ECJ operation,
+                     GPRReg resultTag,
+                     GPRReg resultPayload,
+                     GPRReg arg1,
+                     GPRReg arg2Tag,
+                     GPRReg arg2Payload) {
+    m_jit.push(arg2Tag);
+    m_jit.push(arg2Payload);
+    m_jit.push(arg1);
+    m_jit.push(GPRInfo::callFrameRegister);
+
+    appendCallWithExceptionCheck(operation);
+    setupResults(resultTag, resultPayload);
+  }
   void callOperation(V_DFGOperation_EJJP operation,
                      GPRReg arg1Tag,
                      GPRReg arg1Payload,
@@ -1539,6 +1572,21 @@ class JITCodeGenerator {
     m_jit.push(arg2Payload);
     m_jit.push(arg1Tag);
     m_jit.push(arg1Payload);
+    m_jit.push(GPRInfo::callFrameRegister);
+
+    appendCallWithExceptionCheck(operation);
+  }
+  void callOperation(V_DFGOperation_ECJJ operation,
+                     GPRReg arg1,
+                     GPRReg arg2Tag,
+                     GPRReg arg2Payload,
+                     GPRReg arg3Tag,
+                     GPRReg arg3Payload) {
+    m_jit.push(arg3Tag);
+    m_jit.push(arg3Payload);
+    m_jit.push(arg2Tag);
+    m_jit.push(arg2Payload);
+    m_jit.push(arg1);
     m_jit.push(GPRInfo::callFrameRegister);
 
     appendCallWithExceptionCheck(operation);

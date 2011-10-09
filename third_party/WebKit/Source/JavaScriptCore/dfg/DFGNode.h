@@ -316,8 +316,10 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
                                                                         optimizations                                               \
                                                                         here,                                                       \
                                                                         */ /* this must be the directly subsequent property put. */ \
-      macro(GetByVal, NodeResultJS | NodeMustGenerate) macro(                                                                       \
-          PutByVal, NodeMustGenerate | NodeClobbersWorld)                                                                           \
+      macro(GetByVal,                                                                                                               \
+            NodeResultJS | NodeMustGenerate |                                                                                       \
+                NodeMightClobber) macro(PutByVal,                                                                                   \
+                                        NodeMustGenerate | NodeClobbersWorld)                                                       \
           macro(PutByValAlias, NodeMustGenerate | NodeClobbersWorld) macro(                                                         \
               GetById, NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                         \
               macro(PutById, NodeMustGenerate | NodeClobbersWorld) macro(                                                           \
