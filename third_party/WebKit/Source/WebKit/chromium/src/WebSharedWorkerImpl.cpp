@@ -39,8 +39,8 @@
 #include "ScriptExecutionContext.h"
 #include "SharedWorkerContext.h"
 #include "SharedWorkerThread.h"
+#include "WorkerDebuggerAgent.h"
 #include "WorkerInspectorController.h"
-#include "WorkerScriptDebugServer.h"
 
 #include "WebMessagePortChannel.h"
 #include "WebString.h"
@@ -53,7 +53,7 @@ namespace WebKit {
 #if ENABLE(SHARED_WORKERS)
 
 WebSharedWorkerImpl::WebSharedWorkerImpl(WebCommonWorkerClient* client)
-    : m_client(client) {}
+    : m_client(client), m_pauseWorkerContextOnStart(false) {}
 
 WebSharedWorkerImpl::~WebSharedWorkerImpl() {}
 
@@ -98,8 +98,11 @@ void WebSharedWorkerImpl::startWorkerContext(const WebURL& url,
                                              const WebString& sourceCode,
                                              long long) {
   initializeLoader(url);
+  WorkerThreadStartMode startMode = m_pauseWorkerContextOnStart
+                                        ? PauseWorkerContextOnStart
+                                        : DontPauseWorkerContextOnStart;
   setWorkerThread(SharedWorkerThread::create(name, url, userAgent, sourceCode,
-                                             *this, *this));
+                                             *this, *this, startMode));
   workerThread()->start();
 }
 
@@ -111,6 +114,23 @@ void WebSharedWorkerImpl::clientDestroyed() {
   m_client = 0;
 }
 
+void WebSharedWorkerImpl::pauseWorkerContextOnStart() {
+  m_pauseWorkerContextOnStart = true;
+}
+
+static void resumeWorkerContextTask(ScriptExecutionContext* context, bool) {
+  ASSERT(context->isWorkerContext());
+  static_cast<WorkerContext*>(context)->workerInspectorController()->resume();
+}
+
+void WebSharedWorkerImpl::resumeWorkerContext() {
+  m_pauseWorkerContextOnStart = false;
+  if (workerThread())
+    workerThread()->runLoop().postTaskForMode(
+        createCallbackTask(resumeWorkerContextTask, true),
+        WorkerDebuggerAgent::debuggerTaskMode);
+}
+
 static void connectToWorkerContextInspectorTask(ScriptExecutionContext* context,
                                                 bool) {
   ASSERT(context->isWorkerContext());
@@ -120,8 +140,9 @@ static void connectToWorkerContextInspectorTask(ScriptExecutionContext* context,
 }
 
 void WebSharedWorkerImpl::attachDevTools() {
-  workerThread()->runLoop().postTask(
-      createCallbackTask(connectToWorkerContextInspectorTask, true));
+  workerThread()->runLoop().postTaskForMode(
+      createCallbackTask(connectToWorkerContextInspectorTask, true),
+      WorkerDebuggerAgent::debuggerTaskMode);
 }
 
 static void reconnectToWorkerContextInspectorTask(
@@ -131,13 +152,14 @@ static void reconnectToWorkerContextInspectorTask(
   WorkerInspectorController* ic =
       static_cast<WorkerContext*>(context)->workerInspectorController();
   ic->restoreInspectorStateFromCookie(savedState);
+  ic->resume();
 }
 
 void WebSharedWorkerImpl::reattachDevTools(const WebString& savedState) {
   workerThread()->runLoop().postTaskForMode(
       createCallbackTask(reconnectToWorkerContextInspectorTask,
                          String(savedState)),
-      WorkerScriptDebugServer::debuggerTaskMode);
+      WorkerDebuggerAgent::debuggerTaskMode);
 }
 
 static void disconnectFromWorkerContextInspectorTask(
@@ -152,7 +174,7 @@ static void disconnectFromWorkerContextInspectorTask(
 void WebSharedWorkerImpl::detachDevTools() {
   workerThread()->runLoop().postTaskForMode(
       createCallbackTask(disconnectFromWorkerContextInspectorTask, true),
-      WorkerScriptDebugServer::debuggerTaskMode);
+      WorkerDebuggerAgent::debuggerTaskMode);
 }
 
 static void dispatchOnInspectorBackendTask(ScriptExecutionContext* context,
@@ -166,7 +188,7 @@ static void dispatchOnInspectorBackendTask(ScriptExecutionContext* context,
 void WebSharedWorkerImpl::dispatchDevToolsMessage(const WebString& message) {
   workerThread()->runLoop().postTaskForMode(
       createCallbackTask(dispatchOnInspectorBackendTask, String(message)),
-      WorkerScriptDebugServer::debuggerTaskMode);
+      WorkerDebuggerAgent::debuggerTaskMode);
 }
 
 WebWorkerClient* WebSharedWorkerImpl::client() {

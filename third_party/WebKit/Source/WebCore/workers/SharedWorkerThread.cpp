@@ -44,10 +44,11 @@ PassRefPtr<SharedWorkerThread> SharedWorkerThread::create(
     const String& userAgent,
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
-    WorkerReportingProxy& workerReportingProxy) {
+    WorkerReportingProxy& workerReportingProxy,
+    WorkerThreadStartMode startMode) {
   return adoptRef(new SharedWorkerThread(name, scriptURL, userAgent, sourceCode,
                                          workerLoaderProxy,
-                                         workerReportingProxy));
+                                         workerReportingProxy, startMode));
 }
 
 SharedWorkerThread::SharedWorkerThread(
@@ -56,12 +57,14 @@ SharedWorkerThread::SharedWorkerThread(
     const String& userAgent,
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
-    WorkerReportingProxy& workerReportingProxy)
+    WorkerReportingProxy& workerReportingProxy,
+    WorkerThreadStartMode startMode)
     : WorkerThread(url,
                    userAgent,
                    sourceCode,
                    workerLoaderProxy,
-                   workerReportingProxy),
+                   workerReportingProxy,
+                   startMode),
       m_name(name.crossThreadString()) {}
 
 SharedWorkerThread::~SharedWorkerThread() {}

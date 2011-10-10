@@ -403,7 +403,8 @@ void DefaultSharedWorkerRepository::workerScriptLoaded(
   // just send a connect to the pre-existing thread.
   if (!proxy.thread()) {
     RefPtr<SharedWorkerThread> thread = SharedWorkerThread::create(
-        proxy.name(), proxy.url(), userAgent, workerScript, proxy, proxy);
+        proxy.name(), proxy.url(), userAgent, workerScript, proxy, proxy,
+        DontPauseWorkerContextOnStart);
     proxy.setThread(thread);
     thread->start();
   }

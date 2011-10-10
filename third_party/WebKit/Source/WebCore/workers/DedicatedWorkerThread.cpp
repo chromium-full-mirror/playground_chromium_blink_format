@@ -44,9 +44,11 @@ PassRefPtr<DedicatedWorkerThread> DedicatedWorkerThread::create(
     const String& userAgent,
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
-    WorkerObjectProxy& workerObjectProxy) {
-  return adoptRef(new DedicatedWorkerThread(
-      scriptURL, userAgent, sourceCode, workerLoaderProxy, workerObjectProxy));
+    WorkerObjectProxy& workerObjectProxy,
+    WorkerThreadStartMode startMode) {
+  return adoptRef(new DedicatedWorkerThread(scriptURL, userAgent, sourceCode,
+                                            workerLoaderProxy,
+                                            workerObjectProxy, startMode));
 }
 
 DedicatedWorkerThread::DedicatedWorkerThread(
@@ -54,12 +56,14 @@ DedicatedWorkerThread::DedicatedWorkerThread(
     const String& userAgent,
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
-    WorkerObjectProxy& workerObjectProxy)
+    WorkerObjectProxy& workerObjectProxy,
+    WorkerThreadStartMode startMode)
     : WorkerThread(url,
                    userAgent,
                    sourceCode,
                    workerLoaderProxy,
-                   workerObjectProxy),
+                   workerObjectProxy,
+                   startMode),
       m_workerObjectProxy(workerObjectProxy) {}
 
 DedicatedWorkerThread::~DedicatedWorkerThread() {}

@@ -50,6 +50,8 @@ class WorkerDebuggerAgent : public InspectorDebuggerAgent {
                                                 InjectedScriptManager*);
   virtual ~WorkerDebuggerAgent();
 
+  static const char* debuggerTaskMode;
+
  private:
   WorkerDebuggerAgent(InstrumentingAgents*,
                       InspectorState*,

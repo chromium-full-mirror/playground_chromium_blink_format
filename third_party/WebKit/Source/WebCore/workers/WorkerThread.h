@@ -44,6 +44,11 @@ class WorkerLoaderProxy;
 class WorkerReportingProxy;
 struct WorkerThreadStartupData;
 
+enum WorkerThreadStartMode {
+  DontPauseWorkerContextOnStart,
+  PauseWorkerContextOnStart
+};
+
 class WorkerThread : public RefCounted<WorkerThread> {
  public:
   virtual ~WorkerThread();
@@ -75,7 +80,8 @@ class WorkerThread : public RefCounted<WorkerThread> {
                const String& userAgent,
                const String& sourceCode,
                WorkerLoaderProxy&,
-               WorkerReportingProxy&);
+               WorkerReportingProxy&,
+               WorkerThreadStartMode);
 
   // Factory method for creating a new worker context for the thread.
   virtual PassRefPtr<WorkerContext> createWorkerContext(

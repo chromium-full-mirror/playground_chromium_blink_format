@@ -43,7 +43,8 @@ class SharedWorkerThread : public WorkerThread {
                                                const String& userAgent,
                                                const String& sourceCode,
                                                WorkerLoaderProxy&,
-                                               WorkerReportingProxy&);
+                                               WorkerReportingProxy&,
+                                               WorkerThreadStartMode);
   ~SharedWorkerThread();
 
  protected:
@@ -56,7 +57,8 @@ class SharedWorkerThread : public WorkerThread {
                      const String& userAgent,
                      const String& sourceCode,
                      WorkerLoaderProxy&,
-                     WorkerReportingProxy&);
+                     WorkerReportingProxy&,
+                     WorkerThreadStartMode);
 
   String m_name;
 };

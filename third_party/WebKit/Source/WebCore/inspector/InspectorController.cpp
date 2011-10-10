@@ -72,10 +72,11 @@ namespace {
 
 class PageRuntimeAgent : public InspectorRuntimeAgent {
  public:
-  PageRuntimeAgent(InjectedScriptManager* injectedScriptManager,
+  PageRuntimeAgent(InstrumentingAgents* instrumentingAgents,
+                   InjectedScriptManager* injectedScriptManager,
                    Page* page,
                    InspectorPageAgent* pageAgent)
-      : InspectorRuntimeAgent(injectedScriptManager),
+      : InspectorRuntimeAgent(instrumentingAgents, injectedScriptManager),
         m_inspectedPage(page),
         m_pageAgent(pageAgent) {}
   virtual ~PageRuntimeAgent() {}
@@ -140,7 +141,8 @@ InspectorController::InspectorController(Page* page,
                                          inspectorClient,
                                          m_state.get())),
       m_runtimeAgent(
-          adoptPtr(new PageRuntimeAgent(m_injectedScriptManager.get(),
+          adoptPtr(new PageRuntimeAgent(m_instrumentingAgents.get(),
+                                        m_injectedScriptManager.get(),
                                         page,
                                         m_pageAgent.get()))),
       m_consoleAgent(

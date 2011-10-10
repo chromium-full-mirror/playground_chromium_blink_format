@@ -44,7 +44,8 @@ class DedicatedWorkerThread : public WorkerThread {
                                                   const String& userAgent,
                                                   const String& sourceCode,
                                                   WorkerLoaderProxy&,
-                                                  WorkerObjectProxy&);
+                                                  WorkerObjectProxy&,
+                                                  WorkerThreadStartMode);
   WorkerObjectProxy& workerObjectProxy() const { return m_workerObjectProxy; }
   ~DedicatedWorkerThread();
 
@@ -59,7 +60,8 @@ class DedicatedWorkerThread : public WorkerThread {
                         const String& userAgent,
                         const String& sourceCode,
                         WorkerLoaderProxy&,
-                        WorkerObjectProxy&);
+                        WorkerObjectProxy&,
+                        WorkerThreadStartMode);
 
   WorkerObjectProxy& m_workerObjectProxy;
 };

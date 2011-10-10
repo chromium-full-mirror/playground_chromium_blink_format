@@ -64,6 +64,8 @@ class WebSharedWorkerImpl : public WebWorkerBase, public WebSharedWorker {
   virtual void terminateWorkerContext();
   virtual void clientDestroyed();
 
+  virtual void pauseWorkerContextOnStart();
+  virtual void resumeWorkerContext();
   virtual void attachDevTools();
   virtual void reattachDevTools(const WebString& savedState);
   virtual void detachDevTools();
@@ -83,6 +85,7 @@ class WebSharedWorkerImpl : public WebWorkerBase, public WebSharedWorker {
                           PassOwnPtr<WebCore::MessagePortChannel>);
 
   WebCommonWorkerClient* m_client;
+  bool m_pauseWorkerContextOnStart;
 };
 
 }  // namespace WebKit

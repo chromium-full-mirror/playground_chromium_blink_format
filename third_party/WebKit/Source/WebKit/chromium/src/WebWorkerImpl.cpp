@@ -42,8 +42,8 @@
 #include "SecurityOrigin.h"
 #include "SerializedScriptValue.h"
 #include "SubstituteData.h"
+#include "WorkerDebuggerAgent.h"
 #include "WorkerInspectorController.h"
-#include "WorkerScriptDebugServer.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/Threading.h>
 
@@ -100,7 +100,8 @@ void WebWorkerImpl::startWorkerContext(const WebURL& scriptUrl,
                                        const WebString& sourceCode) {
   initializeLoader(scriptUrl);
   setWorkerThread(DedicatedWorkerThread::create(scriptUrl, userAgent,
-                                                sourceCode, *this, *this));
+                                                sourceCode, *this, *this,
+                                                DontPauseWorkerContextOnStart));
   // Worker initialization means a pending activity.
   reportPendingActivity(true);
   workerThread()->start();
@@ -166,7 +167,7 @@ static void disconnectFromWorkerContextInspectorTask(
 void WebWorkerImpl::detachDevTools() {
   workerThread()->runLoop().postTaskForMode(
       createCallbackTask(disconnectFromWorkerContextInspectorTask, true),
-      WorkerScriptDebugServer::debuggerTaskMode);
+      WorkerDebuggerAgent::debuggerTaskMode);
 }
 
 static void dispatchOnInspectorBackendTask(ScriptExecutionContext* context,
@@ -180,7 +181,7 @@ static void dispatchOnInspectorBackendTask(ScriptExecutionContext* context,
 void WebWorkerImpl::dispatchDevToolsMessage(const WebString& message) {
   workerThread()->runLoop().postTaskForMode(
       createCallbackTask(dispatchOnInspectorBackendTask, String(message)),
-      WorkerScriptDebugServer::debuggerTaskMode);
+      WorkerDebuggerAgent::debuggerTaskMode);
 }
 
 #else

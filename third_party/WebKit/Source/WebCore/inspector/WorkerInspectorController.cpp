@@ -56,9 +56,10 @@ namespace {
 
 class WorkerRuntimeAgent : public InspectorRuntimeAgent {
  public:
-  WorkerRuntimeAgent(InjectedScriptManager* injectedScriptManager,
+  WorkerRuntimeAgent(InstrumentingAgents* instrumentingAgents,
+                     InjectedScriptManager* injectedScriptManager,
                      WorkerContext* workerContext)
-      : InspectorRuntimeAgent(injectedScriptManager),
+      : InspectorRuntimeAgent(instrumentingAgents, injectedScriptManager),
         m_workerContext(workerContext) {}
   virtual ~WorkerRuntimeAgent() {}
 
@@ -121,7 +122,8 @@ WorkerInspectorController::WorkerInspectorController(
 #endif
       ,
       m_runtimeAgent(
-          adoptPtr(new WorkerRuntimeAgent(m_injectedScriptManager.get(),
+          adoptPtr(new WorkerRuntimeAgent(m_instrumentingAgents.get(),
+                                          m_injectedScriptManager.get(),
                                           workerContext))) {
   m_injectedScriptManager->injectedScriptHost()->init(0, 0
 #if ENABLE(SQL_DATABASE)
@@ -214,6 +216,10 @@ void WorkerInspectorController::dispatchMessageFromFrontend(
     const String& message) {
   if (m_backendDispatcher)
     m_backendDispatcher->dispatch(message);
+}
+
+void WorkerInspectorController::resume() {
+  m_runtimeAgent->resume();
 }
 }
 
