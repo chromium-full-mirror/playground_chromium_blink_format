@@ -377,7 +377,8 @@ RenderObject* RenderObject::nextInPreOrderAfterChildren() const {
   return o;
 }
 
-RenderObject* RenderObject::nextInPreOrder(RenderObject* stayWithin) const {
+RenderObject* RenderObject::nextInPreOrder(
+    const RenderObject* stayWithin) const {
   if (RenderObject* o = firstChild())
     return o;
 
@@ -385,7 +386,7 @@ RenderObject* RenderObject::nextInPreOrder(RenderObject* stayWithin) const {
 }
 
 RenderObject* RenderObject::nextInPreOrderAfterChildren(
-    RenderObject* stayWithin) const {
+    const RenderObject* stayWithin) const {
   if (this == stayWithin)
     return 0;
 
