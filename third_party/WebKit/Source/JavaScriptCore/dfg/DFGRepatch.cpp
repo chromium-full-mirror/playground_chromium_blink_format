@@ -643,7 +643,7 @@ void dfgBuildGetByIDProtoList(ExecState* exec,
                    operationGetById);
 }
 
-static V_DFGOperation_EJJI appropriatePutByIdFunction(
+static V_DFGOperation_EJCI appropriatePutByIdFunction(
     const PutPropertySlot& slot,
     PutKind putKind) {
   if (slot.isStrictMode()) {
