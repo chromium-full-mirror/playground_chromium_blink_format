@@ -1305,6 +1305,7 @@ void JITCodeGenerator::cachedGetMethod(GPRReg basePayloadGPR,
 
   putFunction =
       m_jit.moveWithPatch(JITCompiler::TrustedImmPtr(0), resultPayloadGPR);
+  m_jit.move(TrustedImm32(JSValue::CellTag), resultTagGPR);
 
   JITCompiler::Jump done = m_jit.jump();
 
