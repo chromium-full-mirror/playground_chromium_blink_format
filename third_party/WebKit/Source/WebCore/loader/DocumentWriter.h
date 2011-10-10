@@ -48,14 +48,12 @@ class DocumentWriter {
 
   // This is only called by ScriptController::executeIfJavaScriptURL
   // and always contains the result of evaluating a javascript: url.
-  void replaceDocument(const String&);
-
-  enum SecurityOriginSource { CreateNewSecurityOrigin, InheritSecurityOrigin };
+  void replaceDocument(const String&, Document* ownerDocument);
 
   void begin();
   void begin(const KURL&,
              bool dispatchWindowObjectAvailable = true,
-             SecurityOriginSource = CreateNewSecurityOrigin);
+             Document* ownerDocument = 0);
   void addData(const char* bytes, size_t length);
   void end();
   void endIfNotLoadingMainResource();
