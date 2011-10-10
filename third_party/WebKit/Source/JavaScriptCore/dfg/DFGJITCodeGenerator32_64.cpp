@@ -598,18 +598,12 @@ void JITCodeGenerator::nonSpeculativeKnownConstantArithOp(NodeType op,
     notInt.link(&m_jit);
 
     silentSpillAllRegisters(resultTagGPR, resultPayloadGPR);
-    if (commute) {
-      m_jit.push(regArgTagGPR);
-      m_jit.push(regArgPayloadGPR);
-      m_jit.push(MacroAssembler::Imm32(imm));
-    } else {
-      m_jit.push(MacroAssembler::Imm32(imm));
-      m_jit.push(regArgTagGPR);
-      m_jit.push(regArgPayloadGPR);
-    }
-    m_jit.push(GPRInfo::callFrameRegister);
-    appendCallWithExceptionCheck(operationValueAddNotNumber);
-    setupResults(resultTagGPR, resultPayloadGPR);
+    if (commute)
+      callOperation(operationValueAddNotNumber, resultTagGPR, resultPayloadGPR,
+                    MacroAssembler::Imm32(imm), regArgTagGPR, regArgPayloadGPR);
+    else
+      callOperation(operationValueAddNotNumber, resultTagGPR, resultPayloadGPR,
+                    regArgTagGPR, regArgPayloadGPR, MacroAssembler::Imm32(imm));
     silentFillAllRegisters(resultTagGPR, resultPayloadGPR);
 
     doneCaseWasNumber.link(&m_jit);
@@ -863,13 +857,8 @@ void JITCodeGenerator::nonSpeculativeBasicArithOp(NodeType op, Node& node) {
     notNumbers.link(&m_jit);
 
     silentSpillAllRegisters(resultTagGPR, resultPayloadGPR);
-    m_jit.push(arg2TagGPR);
-    m_jit.push(arg2PayloadGPR);
-    m_jit.push(arg1TagGPR);
-    m_jit.push(arg1PayloadGPR);
-    m_jit.push(GPRInfo::callFrameRegister);
-    appendCallWithExceptionCheck(operationValueAddNotNumber);
-    setupResults(resultTagGPR, resultPayloadGPR);
+    callOperation(operationValueAddNotNumber, resultTagGPR, resultPayloadGPR,
+                  arg1TagGPR, arg1PayloadGPR, arg2TagGPR, arg2PayloadGPR);
     silentFillAllRegisters(resultTagGPR, resultPayloadGPR);
 
     doneCaseWasNumber.link(&m_jit);
@@ -940,13 +929,8 @@ void JITCodeGenerator::nonSpeculativeArithMod(Node& node) {
   if (!isKnownInteger(node.child1()) || !isKnownInteger(node.child2())) {
     slow.link(&m_jit);
     silentSpillAllRegisters(X86Registers::eax, X86Registers::edx);
-    m_jit.push(op2TagGPR);
-    m_jit.push(op2PayloadGPR);
-    m_jit.push(op1TagGPR);
-    m_jit.push(op1PayloadGPR);
-    m_jit.push(GPRInfo::callFrameRegister);
-    appendCallWithExceptionCheck(operationArithMod);
-    setupResults(X86Registers::eax, X86Registers::edx);
+    callOperation(operationArithMod, X86Registers::eax, X86Registers::edx,
+                  op1TagGPR, op1PayloadGPR, op2TagGPR, op2PayloadGPR);
     silentFillAllRegisters(X86Registers::eax, X86Registers::edx);
   }
 
@@ -1468,9 +1452,9 @@ void JITCodeGenerator::nonSpeculativePeepholeBranch(
     arg2.use();
 
     flushRegisters();
-
     callOperation(helperFunction, resultGPR, arg1TagGPR, arg1PayloadGPR,
                   arg2TagGPR, arg2PayloadGPR);
+
     addBranch(m_jit.branchTest8(callResultCondition, resultGPR), taken);
   } else {
     GPRTemporary result(this);
@@ -1496,13 +1480,8 @@ void JITCodeGenerator::nonSpeculativePeepholeBranch(
       slowPath.link(&m_jit);
 
       silentSpillAllRegisters(resultGPR);
-      m_jit.push(arg2TagGPR);
-      m_jit.push(arg2PayloadGPR);
-      m_jit.push(arg1TagGPR);
-      m_jit.push(arg1PayloadGPR);
-      m_jit.push(GPRInfo::callFrameRegister);
-      appendCallWithExceptionCheck(helperFunction);
-      m_jit.move(GPRInfo::returnValueGPR, resultGPR);
+      callOperation(helperFunction, resultGPR, arg1TagGPR, arg1PayloadGPR,
+                    arg2TagGPR, arg2PayloadGPR);
       silentFillAllRegisters(resultGPR);
 
       addBranch(m_jit.branchTest8(callResultCondition, resultGPR), taken);
@@ -1536,7 +1515,6 @@ void JITCodeGenerator::nonSpeculativeNonPeepholeCompare(
     arg2.use();
 
     flushRegisters();
-
     callOperation(helperFunction, resultPayloadGPR, arg1TagGPR, arg1PayloadGPR,
                   arg2TagGPR, arg2PayloadGPR);
 
@@ -1569,13 +1547,8 @@ void JITCodeGenerator::nonSpeculativeNonPeepholeCompare(
       slowPath.link(&m_jit);
 
       silentSpillAllRegisters(resultTagGPR, resultPayloadGPR);
-      m_jit.push(arg2TagGPR);
-      m_jit.push(arg2PayloadGPR);
-      m_jit.push(arg1TagGPR);
-      m_jit.push(arg1PayloadGPR);
-      m_jit.push(GPRInfo::callFrameRegister);
-      appendCallWithExceptionCheck(helperFunction);
-      m_jit.move(GPRInfo::returnValueGPR, resultPayloadGPR);
+      callOperation(helperFunction, resultPayloadGPR, arg1TagGPR,
+                    arg1PayloadGPR, arg2TagGPR, arg2PayloadGPR);
       silentFillAllRegisters(resultTagGPR, resultPayloadGPR);
 
       m_jit.andPtr(TrustedImm32(1), resultPayloadGPR);
@@ -1630,13 +1603,8 @@ void JITCodeGenerator::nonSpeculativePeepholeStrictEq(Node& node,
         invert ? notTaken : taken);
 
     silentSpillAllRegisters(resultPayloadGPR);
-    m_jit.push(arg2TagGPR);
-    m_jit.push(arg2PayloadGPR);
-    m_jit.push(arg1TagGPR);
-    m_jit.push(arg1PayloadGPR);
-    m_jit.push(GPRInfo::callFrameRegister);
-    appendCallWithExceptionCheck(operationCompareStrictEqCell);
-    m_jit.move(GPRInfo::returnValueGPR, resultPayloadGPR);
+    callOperation(operationCompareStrictEqCell, resultPayloadGPR, arg1TagGPR,
+                  arg1PayloadGPR, arg2TagGPR, arg2PayloadGPR);
     silentFillAllRegisters(resultPayloadGPR);
 
     addBranch(
@@ -1647,13 +1615,8 @@ void JITCodeGenerator::nonSpeculativePeepholeStrictEq(Node& node,
     // FIXME: Add fast paths for twoCells, number etc.
 
     silentSpillAllRegisters(resultPayloadGPR);
-    m_jit.push(arg2TagGPR);
-    m_jit.push(arg2PayloadGPR);
-    m_jit.push(arg1TagGPR);
-    m_jit.push(arg1PayloadGPR);
-    m_jit.push(GPRInfo::callFrameRegister);
-    appendCallWithExceptionCheck(operationCompareStrictEq);
-    m_jit.move(GPRInfo::returnValueGPR, resultPayloadGPR);
+    callOperation(operationCompareStrictEq, resultPayloadGPR, arg1TagGPR,
+                  arg1PayloadGPR, arg2TagGPR, arg2PayloadGPR);
     silentFillAllRegisters(resultPayloadGPR);
 
     addBranch(
@@ -1696,13 +1659,8 @@ void JITCodeGenerator::nonSpeculativeNonPeepholeStrictEq(Node& node,
     notEqualCase.link(&m_jit);
 
     silentSpillAllRegisters(resultTagGPR, resultPayloadGPR);
-    m_jit.push(arg2TagGPR);
-    m_jit.push(arg2PayloadGPR);
-    m_jit.push(arg1TagGPR);
-    m_jit.push(arg1PayloadGPR);
-    m_jit.push(GPRInfo::callFrameRegister);
-    appendCallWithExceptionCheck(operationCompareStrictEqCell);
-    m_jit.move(GPRInfo::returnValueGPR, resultPayloadGPR);
+    callOperation(operationCompareStrictEqCell, resultPayloadGPR, arg1TagGPR,
+                  arg1PayloadGPR, arg2TagGPR, arg2PayloadGPR);
     silentFillAllRegisters(resultTagGPR, resultPayloadGPR);
 
     m_jit.andPtr(JITCompiler::TrustedImm32(1), resultPayloadGPR);
@@ -1712,13 +1670,8 @@ void JITCodeGenerator::nonSpeculativeNonPeepholeStrictEq(Node& node,
     // FIXME: Add fast paths.
 
     silentSpillAllRegisters(resultTagGPR, resultPayloadGPR);
-    m_jit.push(arg2TagGPR);
-    m_jit.push(arg2PayloadGPR);
-    m_jit.push(arg1TagGPR);
-    m_jit.push(arg1PayloadGPR);
-    m_jit.push(GPRInfo::callFrameRegister);
-    appendCallWithExceptionCheck(operationCompareStrictEq);
-    m_jit.move(GPRInfo::returnValueGPR, resultPayloadGPR);
+    callOperation(operationCompareStrictEq, resultPayloadGPR, arg1TagGPR,
+                  arg1PayloadGPR, arg2TagGPR, arg2PayloadGPR);
     silentFillAllRegisters(resultTagGPR, resultPayloadGPR);
 
     m_jit.andPtr(JITCompiler::TrustedImm32(1), resultPayloadGPR);

@@ -145,15 +145,8 @@ EncodedJSValue DFG_OPERATION
 operationValueAddNotNumber(ExecState*,
                            EncodedJSValue encodedOp1,
                            EncodedJSValue encodedOp2);
-EncodedJSValue DFG_OPERATION operationArithAdd(EncodedJSValue encodedOp1,
-                                               EncodedJSValue encodedOp2);
-EncodedJSValue DFG_OPERATION operationArithSub(EncodedJSValue encodedOp1,
-                                               EncodedJSValue encodedOp2);
-EncodedJSValue DFG_OPERATION operationArithMul(EncodedJSValue encodedOp1,
-                                               EncodedJSValue encodedOp2);
-EncodedJSValue DFG_OPERATION operationArithDiv(EncodedJSValue encodedOp1,
-                                               EncodedJSValue encodedOp2);
-EncodedJSValue DFG_OPERATION operationArithMod(EncodedJSValue encodedOp1,
+EncodedJSValue DFG_OPERATION operationArithMod(ExecState*,
+                                               EncodedJSValue encodedOp1,
                                                EncodedJSValue encodedOp2);
 EncodedJSValue DFG_OPERATION operationGetByVal(ExecState*,
                                                EncodedJSValue encodedBase,
