@@ -363,7 +363,7 @@ void JITCodeGenerator::writeBarrier(JSCell* owner,
 bool JITCodeGenerator::nonSpeculativeCompare(
     Node& node,
     MacroAssembler::RelationalCondition cond,
-    Z_DFGOperation_EJJ helperFunction) {
+    B_DFGOperation_EJJ helperFunction) {
   NodeIndex branchNodeIndex = detectPeepHoleBranch();
   if (branchNodeIndex != NoNode) {
     ASSERT(node.adjustedRefCount() == 1);

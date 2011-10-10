@@ -853,13 +853,13 @@ class JITCodeGenerator {
   void nonSpeculativePeepholeBranch(Node&,
                                     NodeIndex branchNodeIndex,
                                     MacroAssembler::RelationalCondition,
-                                    Z_DFGOperation_EJJ helperFunction);
+                                    B_DFGOperation_EJJ helperFunction);
   void nonSpeculativeNonPeepholeCompare(Node&,
                                         MacroAssembler::RelationalCondition,
-                                        Z_DFGOperation_EJJ helperFunction);
+                                        B_DFGOperation_EJJ helperFunction);
   bool nonSpeculativeCompare(Node&,
                              MacroAssembler::RelationalCondition,
-                             Z_DFGOperation_EJJ helperFunction);
+                             B_DFGOperation_EJJ helperFunction);
 
   void nonSpeculativePeepholeStrictEq(Node&,
                                       NodeIndex branchNodeIndex,
@@ -1173,6 +1173,12 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
+  JITCompiler::Call callOperation(J_DFGOperation_EGI operation,
+                                  GPRReg result,
+                                  GPRReg arg1,
+                                  void* pointer) {
+    return callOperation((J_DFGOperation_EPP)operation, result, arg1, pointer);
+  }
   JITCompiler::Call callOperation(J_DFGOperation_EI operation,
                                   GPRReg result,
                                   Identifier* identifier) {
@@ -1203,6 +1209,7 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
+  // This also handles J_DFGOperation_EPP!
   JITCompiler::Call callOperation(J_DFGOperation_EJP operation,
                                   GPRReg result,
                                   GPRReg arg1,
@@ -1248,7 +1255,7 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(Z_DFGOperation_EJ operation,
+  JITCompiler::Call callOperation(B_DFGOperation_EJ operation,
                                   GPRReg result,
                                   GPRReg arg1) {
     m_jit.move(arg1, GPRInfo::argumentGPR1);
@@ -1256,7 +1263,7 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(Z_DFGOperation_EJJ operation,
+  JITCompiler::Call callOperation(B_DFGOperation_EJJ operation,
                                   GPRReg result,
                                   GPRReg arg1,
                                   GPRReg arg2) {
@@ -1310,6 +1317,21 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheck(operation);
   }
+  JITCompiler::Call callOperation(V_DFGOperation_EPZJ operation,
+                                  GPRReg arg1,
+                                  GPRReg arg2,
+                                  GPRReg arg3) {
+    setupStubArguments(arg1, arg2, arg3);
+    m_jit.move(GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
+
+    return appendCallWithExceptionCheck(operation);
+  }
+  JITCompiler::Call callOperation(V_DFGOperation_EAZJ operation,
+                                  GPRReg arg1,
+                                  GPRReg arg2,
+                                  GPRReg arg3) {
+    return callOperation((V_DFGOperation_EPZJ)operation, arg1, arg2, arg3);
+  }
   JITCompiler::Call callOperation(V_DFGOperation_ECJJ operation,
                                   GPRReg arg1,
                                   GPRReg arg2,
@@ -1360,6 +1382,26 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheckSetResult(operation, resultTag,
                                                  resultPayload);
+  }
+  JITCompiler::Call callOperation(J_DFGOperation_EPP operation,
+                                  GPRReg resultTag,
+                                  GPRReg resultPayload,
+                                  GPRReg arg1,
+                                  void* pointer) {
+    m_jit.push(JITCompiler::TrustedImm32(reinterpret_cast<int>(pointer)));
+    m_jit.push(arg1);
+    m_jit.push(GPRInfo::callFrameRegister);
+
+    return appendCallWithExceptionCheckSetResult(operation, resultTag,
+                                                 resultPayload);
+  }
+  JITCompiler::Call callOperation(J_DFGOperation_EGI operation,
+                                  GPRReg resultTag,
+                                  GPRReg resultPayload,
+                                  GPRReg arg1,
+                                  void* pointer) {
+    return callOperation((J_DFGOperation_EPP)operation, resultTag,
+                         resultPayload, arg1, pointer);
   }
   JITCompiler::Call callOperation(J_DFGOperation_EP operation,
                                   GPRReg resultTag,
@@ -1480,7 +1522,7 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(Z_DFGOperation_EJ operation,
+  JITCompiler::Call callOperation(B_DFGOperation_EJ operation,
                                   GPRReg result,
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload) {
@@ -1490,7 +1532,7 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(Z_DFGOperation_EJJ operation,
+  JITCompiler::Call callOperation(B_DFGOperation_EJJ operation,
                                   GPRReg result,
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload,
@@ -1572,6 +1614,27 @@ class JITCodeGenerator {
     m_jit.push(GPRInfo::callFrameRegister);
 
     return appendCallWithExceptionCheck(operation);
+  }
+  JITCompiler::Call callOperation(V_DFGOperation_EPZJ operation,
+                                  GPRReg arg1,
+                                  GPRReg arg2,
+                                  GPRReg arg3Tag,
+                                  GPRReg arg3Payload) {
+    m_jit.push(arg3Tag);
+    m_jit.push(arg3Payload);
+    m_jit.push(arg2);
+    m_jit.push(arg1);
+    m_jit.push(GPRInfo::callFrameRegister);
+
+    return appendCallWithExceptionCheck(operation);
+  }
+  JITCompiler::Call callOperation(V_DFGOperation_EAZJ operation,
+                                  GPRReg arg1,
+                                  GPRReg arg2,
+                                  GPRReg arg3Tag,
+                                  GPRReg arg3Payload) {
+    return callOperation((V_DFGOperation_EPZJ)operation, arg1, arg2, arg3Tag,
+                         arg3Payload);
   }
 
   JITCompiler::Call callOperation(D_DFGOperation_DD operation,

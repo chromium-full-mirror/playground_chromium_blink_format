@@ -225,7 +225,7 @@ bool SpeculativeJIT::compilePeepHoleBranch(
     Node& node,
     MacroAssembler::RelationalCondition condition,
     MacroAssembler::DoubleCondition doubleCondition,
-    Z_DFGOperation_EJJ operation) {
+    B_DFGOperation_EJJ operation) {
   // Fused compare & branch.
   NodeIndex branchNodeIndex = detectPeepHoleBranch();
   if (branchNodeIndex != NoNode) {
