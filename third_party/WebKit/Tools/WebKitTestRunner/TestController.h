@@ -73,6 +73,7 @@ class TestController {
   void platformInitialize();
   void platformInitializeContext();
   void platformRunUntil(bool& done, double timeout);
+  void platformDidCommitLoadForFrame(WKPageRef, WKFrameRef);
   void initializeInjectedBundlePath();
   void initializeTestPluginDirectory();
 
@@ -96,11 +97,17 @@ class TestController {
       WKTypeRef messageBody);
 
   // WKPageLoaderClient
-  static void didFinishLoadForFrame(WKPageRef page,
-                                    WKFrameRef frame,
+  static void didCommitLoadForFrame(WKPageRef,
+                                    WKFrameRef,
                                     WKTypeRef userData,
                                     const void*);
-  void didFinishLoadForFrame(WKPageRef page, WKFrameRef frame);
+  void didCommitLoadForFrame(WKPageRef, WKFrameRef);
+
+  static void didFinishLoadForFrame(WKPageRef,
+                                    WKFrameRef,
+                                    WKTypeRef userData,
+                                    const void*);
+  void didFinishLoadForFrame(WKPageRef, WKFrameRef);
 
   static void processDidCrash(WKPageRef, const void* clientInfo);
   void processDidCrash();

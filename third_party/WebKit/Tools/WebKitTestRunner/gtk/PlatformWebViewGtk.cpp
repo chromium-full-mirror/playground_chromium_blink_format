@@ -34,7 +34,8 @@ namespace WTR {
 
 PlatformWebView::PlatformWebView(WKContextRef context, WKPageGroupRef pageGroup)
     : m_view(WKViewCreate(context, pageGroup)),
-      m_window(gtk_window_new(GTK_WINDOW_POPUP)) {
+      m_window(gtk_window_new(GTK_WINDOW_POPUP)),
+      m_windowIsKey(true) {
   gtk_container_add(GTK_CONTAINER(m_window), GTK_WIDGET(m_view));
 
   GtkAllocation size = {0, 0, 800, 600};

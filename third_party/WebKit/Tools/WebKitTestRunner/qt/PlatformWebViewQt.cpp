@@ -70,7 +70,8 @@ class WrapperWindow : public QSGView {
 PlatformWebView::PlatformWebView(WKContextRef contextRef,
                                  WKPageGroupRef pageGroupRef)
     : m_view(new QDesktopWebView(contextRef, pageGroupRef)),
-      m_window(new WrapperWindow(m_view)) {}
+      m_window(new WrapperWindow(m_view)),
+      m_windowIsKey(true) {}
 
 PlatformWebView::~PlatformWebView() {
   delete m_window;

@@ -85,6 +85,7 @@ class InjectedBundle {
   void postAddChromeInputField();
   void postRemoveChromeInputField();
   void postFocusWebView();
+  void postSetWindowIsKey(bool);
 
  private:
   InjectedBundle();

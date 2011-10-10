@@ -291,9 +291,17 @@ void TestInvocation::didReceiveMessageFromInjectedBundle(
 }
 
 WKRetainPtr<WKTypeRef>
-    TestInvocation::didReceiveSynchronousMessageFromInjectedBundle(
-        WKStringRef /*messageName*/,
-        WKTypeRef /*messageBody*/) {
+TestInvocation::didReceiveSynchronousMessageFromInjectedBundle(
+    WKStringRef messageName,
+    WKTypeRef messageBody) {
+  if (WKStringIsEqualToUTF8CString(messageName, "SetWindowIsKey")) {
+    ASSERT(WKGetTypeID(messageBody) == WKBooleanGetTypeID());
+    WKBooleanRef isKeyValue = static_cast<WKBooleanRef>(messageBody);
+    TestController::shared().mainWebView()->setWindowIsKey(
+        WKBooleanGetValue(isKeyValue));
+    return 0;
+  }
+
   ASSERT_NOT_REACHED();
   return 0;
 }

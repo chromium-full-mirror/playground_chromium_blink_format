@@ -48,7 +48,8 @@ static void registerWindowClass() {
 }
 
 PlatformWebView::PlatformWebView(WKContextRef contextRef,
-                                 WKPageGroupRef pageGroupRef) {
+                                 WKPageGroupRef pageGroupRef)
+    : m_windowIsKey(true) {
   registerWindowClass();
 
   RECT viewRect = {0, 0, 800, 600};
