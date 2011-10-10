@@ -105,6 +105,16 @@ void RenderTableRow::addChild(RenderObject* child, RenderObject* beforeChild) {
       return;
     }
 
+    if (beforeChild && !beforeChild->isAnonymous() &&
+        beforeChild->parent() == this) {
+      RenderObject* cell = beforeChild->previousSibling();
+      if (cell && cell->isTableCell()) {
+        ASSERT(cell->isAnonymous());
+        cell->addChild(child);
+        return;
+      }
+    }
+
     // If beforeChild is inside an anonymous cell, insert into the cell.
     if (last && !last->isTableCell() && last->parent() &&
         last->parent()->isAnonymous() &&
