@@ -120,6 +120,13 @@ void ScrollableArea::scrollToYOffsetWithoutAnimation(float y) {
       FloatPoint(scrollAnimator()->currentPosition().x(), y));
 }
 
+void ScrollableArea::zoomAnimatorTransformChanged(double,
+                                                  double,
+                                                  double,
+                                                  ZoomAnimationState) {
+  // Requires FrameView to override this.
+}
+
 bool ScrollableArea::handleWheelEvent(const PlatformWheelEvent& wheelEvent) {
   return scrollAnimator()->handleWheelEvent(wheelEvent);
 }
