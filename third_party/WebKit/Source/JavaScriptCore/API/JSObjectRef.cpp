@@ -472,7 +472,8 @@ bool JSObjectDeletePrivateProperty(JSContextRef ctx,
 
 bool JSObjectIsFunction(JSContextRef, JSObjectRef object) {
   CallData callData;
-  return toJS(object)->getCallDataVirtual(callData) != CallTypeNone;
+  JSCell* cell = toJS(object);
+  return cell->methodTable()->getCallData(cell, callData) != CallTypeNone;
 }
 
 JSValueRef JSObjectCallAsFunction(JSContextRef ctx,
@@ -495,7 +496,7 @@ JSValueRef JSObjectCallAsFunction(JSContextRef ctx,
     argList.append(toJS(exec, arguments[i]));
 
   CallData callData;
-  CallType callType = jsObject->getCallDataVirtual(callData);
+  CallType callType = jsObject->methodTable()->getCallData(jsObject, callData);
   if (callType == CallTypeNone)
     return 0;
 

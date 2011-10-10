@@ -165,7 +165,7 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
                                      const QByteArray& signature,
                                      bool allowPrivate) {
     Structure* domStructure =
-        WebCore::deprecatedGetDOMStructure<QtRuntimeMethod>(exec);
+        WebCore::deprecatedGetDOMStructure<QtRuntimeMetaMethod>(exec);
     QtRuntimeMetaMethod* method =
         new (allocateCell<QtRuntimeMetaMethod>(*exec->heap()))
             QtRuntimeMetaMethod(exec, domStructure, name);
@@ -191,6 +191,13 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
 
   static const ClassInfo s_info;
 
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
+                                    JSValue prototype) {
+    return Structure::create(globalData, globalObject, prototype,
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
+  }
+
  protected:
   QtRuntimeMetaMethodData* d_func() const {
     return reinterpret_cast<QtRuntimeMetaMethodData*>(d_ptr);
@@ -205,7 +212,6 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
                       const QByteArray& signature,
                       bool allowPrivate);
 
-  virtual CallType getCallDataVirtual(CallData&);
   static CallType getCallData(JSCell*, CallData&);
   static EncodedJSValue JSC_HOST_CALL call(ExecState* exec);
   static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
@@ -225,7 +231,7 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
                                            int index,
                                            const QByteArray& signature) {
     Structure* domStructure =
-        WebCore::deprecatedGetDOMStructure<QtRuntimeMethod>(exec);
+        WebCore::deprecatedGetDOMStructure<QtRuntimeConnectionMethod>(exec);
     QtRuntimeConnectionMethod* method =
         new (allocateCell<QtRuntimeConnectionMethod>(*exec->heap()))
             QtRuntimeConnectionMethod(exec, domStructure, name);
@@ -248,6 +254,13 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
 
   static const ClassInfo s_info;
 
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
+                                    JSValue prototype) {
+    return Structure::create(globalData, globalObject, prototype,
+                             TypeInfo(ObjectType, StructureFlags), &s_info);
+  }
+
  protected:
   QtRuntimeConnectionMethodData* d_func() const {
     return reinterpret_cast<QtRuntimeConnectionMethodData*>(d_ptr);
@@ -262,7 +275,6 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
                       int index,
                       const QByteArray& signature);
 
-  virtual CallType getCallDataVirtual(CallData&);
   static CallType getCallData(JSCell*, CallData&);
   static EncodedJSValue JSC_HOST_CALL call(ExecState* exec);
   static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);

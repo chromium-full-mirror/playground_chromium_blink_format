@@ -42,6 +42,7 @@
 #include "CodeBlock.h"
 #include "DateConstructor.h"
 #include "DatePrototype.h"
+#include "Error.h"
 #include "ErrorConstructor.h"
 #include "ErrorPrototype.h"
 #include "FunctionConstructor.h"
@@ -232,6 +233,10 @@ void JSGlobalObject::reset(JSValue prototype) {
       exec->globalData(), this,
       InternalFunction::createStructure(exec->globalData(), this,
                                         m_functionPrototype.get()));
+  m_strictModeTypeErrorFunctionStructure.set(
+      exec->globalData(), this,
+      StrictModeTypeErrorFunction::createStructure(exec->globalData(), this,
+                                                   m_functionPrototype.get()));
   JSFunction* callFunction = 0;
   JSFunction* applyFunction = 0;
   m_functionPrototype->addFunctionProperties(exec, this, &callFunction,
@@ -574,6 +579,7 @@ void JSGlobalObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   visitIfNeeded(visitor, &thisObject->m_regExpStructure);
   visitIfNeeded(visitor, &thisObject->m_stringObjectStructure);
   visitIfNeeded(visitor, &thisObject->m_internalFunctionStructure);
+  visitIfNeeded(visitor, &thisObject->m_strictModeTypeErrorFunctionStructure);
 
   if (thisObject->m_registerArray) {
     // Outside the execution of global code, when our variables are torn off,

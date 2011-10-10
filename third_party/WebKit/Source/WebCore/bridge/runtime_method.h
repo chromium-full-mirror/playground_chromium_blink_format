@@ -69,7 +69,6 @@ class RuntimeMethod : public InternalFunction {
   void finishCreation(JSGlobalData&, const Identifier&);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
-  virtual CallType getCallDataVirtual(CallData&);
   static CallType getCallData(JSCell*, CallData&);
 
  private:

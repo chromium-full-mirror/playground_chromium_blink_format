@@ -188,7 +188,8 @@ CallType runtimeObjectGetCallData(JSHTMLElement* element, CallData& callData) {
   if (JSObject* scriptObject = pluginScriptObjectFromPluginViewBase(element)) {
     CallData scriptObjectCallData;
 
-    if (scriptObject->getCallDataVirtual(scriptObjectCallData) == CallTypeNone)
+    if (scriptObject->methodTable()->getCallData(
+            scriptObject, scriptObjectCallData) == CallTypeNone)
       return CallTypeNone;
 
     callData.native.function = callPlugin;
