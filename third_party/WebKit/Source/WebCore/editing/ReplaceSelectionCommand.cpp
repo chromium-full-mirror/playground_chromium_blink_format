@@ -1357,8 +1357,11 @@ void ReplaceSelectionCommand::addSpacesForSmartReplace() {
   Position startDownstream =
       startOfInsertedContent.deepEquivalent().downstream();
   Node* startNode = startDownstream.computeNodeAfterPosition();
-  if (startDownstream.anchorType() == Position::PositionIsOffsetInAnchor)
+  unsigned startOffset = 0;
+  if (startDownstream.anchorType() == Position::PositionIsOffsetInAnchor) {
     startNode = startDownstream.containerNode();
+    startOffset = startDownstream.offsetInContainerNode();
+  }
 
   bool needsLeadingSpace =
       !isStartOfParagraph(startOfInsertedContent) &&
@@ -1369,11 +1372,9 @@ void ReplaceSelectionCommand::addSpacesForSmartReplace() {
         !startNode->renderer() ||
         startNode->renderer()->style()->collapseWhiteSpace();
     if (startNode->isTextNode()) {
-      Text* text = static_cast<Text*>(startNode);
-      // FIXME: we shouldn't always be inserting the space at the beginning
-      insertTextIntoNode(text, 0,
+      insertTextIntoNode(static_cast<Text*>(startNode), startOffset,
                          collapseWhiteSpace ? nonBreakingSpaceString() : " ");
-      if (m_endOfInsertedContent.containerNode() == text &&
+      if (m_endOfInsertedContent.containerNode() == startNode &&
           m_endOfInsertedContent.offsetInContainerNode())
         m_endOfInsertedContent.moveToOffset(
             m_endOfInsertedContent.offsetInContainerNode() + 1);
