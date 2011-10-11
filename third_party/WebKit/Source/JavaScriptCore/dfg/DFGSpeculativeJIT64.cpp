@@ -546,7 +546,7 @@ void SpeculativeJIT::compileObjectEquality(Node& node, void* vptr) {
 bool SpeculativeJIT::compare(Node& node,
                              MacroAssembler::RelationalCondition condition,
                              MacroAssembler::DoubleCondition doubleCondition,
-                             B_DFGOperation_EJJ operation) {
+                             S_DFGOperation_EJJ operation) {
   if (compilePeepHoleBranch(node, condition, doubleCondition, operation))
     return true;
 

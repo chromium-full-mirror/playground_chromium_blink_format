@@ -825,13 +825,13 @@ class JITCodeGenerator {
   void nonSpeculativePeepholeBranch(Node&,
                                     NodeIndex branchNodeIndex,
                                     MacroAssembler::RelationalCondition,
-                                    B_DFGOperation_EJJ helperFunction);
+                                    S_DFGOperation_EJJ helperFunction);
   void nonSpeculativeNonPeepholeCompare(Node&,
                                         MacroAssembler::RelationalCondition,
-                                        B_DFGOperation_EJJ helperFunction);
+                                        S_DFGOperation_EJJ helperFunction);
   bool nonSpeculativeCompare(Node&,
                              MacroAssembler::RelationalCondition,
-                             B_DFGOperation_EJJ helperFunction);
+                             S_DFGOperation_EJJ helperFunction);
 
   void nonSpeculativePeepholeStrictEq(Node&,
                                       NodeIndex branchNodeIndex,
@@ -1227,7 +1227,7 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(B_DFGOperation_EJ operation,
+  JITCompiler::Call callOperation(S_DFGOperation_EJ operation,
                                   GPRReg result,
                                   GPRReg arg1) {
     m_jit.move(arg1, GPRInfo::argumentGPR1);
@@ -1235,7 +1235,7 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(B_DFGOperation_EJJ operation,
+  JITCompiler::Call callOperation(S_DFGOperation_EJJ operation,
                                   GPRReg result,
                                   GPRReg arg1,
                                   GPRReg arg2) {
@@ -1336,14 +1336,6 @@ class JITCodeGenerator {
     m_jit.move(GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
 
     return appendCallWithExceptionCheck(operation);
-  }
-  JITCompiler::Call callOperation(Z_DFGOperation_EJ operation,
-                                  GPRReg result,
-                                  GPRReg arg1) {
-    m_jit.move(arg1, GPRInfo::argumentGPR1);
-    m_jit.move(GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
-
-    return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(D_DFGOperation_EJ operation,
                                   FPRReg result,
@@ -1535,7 +1527,7 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(B_DFGOperation_EJ operation,
+  JITCompiler::Call callOperation(S_DFGOperation_EJ operation,
                                   GPRReg result,
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload) {
@@ -1545,7 +1537,7 @@ class JITCodeGenerator {
 
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(B_DFGOperation_EJJ operation,
+  JITCompiler::Call callOperation(S_DFGOperation_EJJ operation,
                                   GPRReg result,
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload,
@@ -1677,16 +1669,6 @@ class JITCodeGenerator {
                          arg3Payload);
   }
 
-  JITCompiler::Call callOperation(Z_DFGOperation_EJ operation,
-                                  GPRReg result,
-                                  GPRReg arg1Tag,
-                                  GPRReg arg1Payload) {
-    m_jit.push(arg1Tag);
-    m_jit.push(arg1Payload);
-    m_jit.push(GPRInfo::callFrameRegister);
-
-    return appendCallWithExceptionCheckSetResult(operation, result);
-  }
   JITCompiler::Call callOperation(D_DFGOperation_EJ operation,
                                   FPRReg result,
                                   GPRReg arg1Tag,

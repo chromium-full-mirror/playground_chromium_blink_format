@@ -461,8 +461,7 @@ void JITCodeGenerator::nonSpeculativeValueToInt32(Node& node) {
 
   // First handle non-integers
   silentSpillAllRegisters(resultGPR);
-  callOperation(dfgConvertJSValueToInt32, GPRInfo::returnValueGPR, jsValueGpr);
-  m_jit.zeroExtend32ToPtr(GPRInfo::returnValueGPR, resultGPR);
+  callOperation(dfgConvertJSValueToInt32, resultGPR, jsValueGpr);
   silentFillAllRegisters(resultGPR);
   JITCompiler::Jump hasCalledToInt32 = m_jit.jump();
 
@@ -1104,7 +1103,7 @@ void JITCodeGenerator::nonSpeculativePeepholeBranch(
     Node& node,
     NodeIndex branchNodeIndex,
     MacroAssembler::RelationalCondition cond,
-    B_DFGOperation_EJJ helperFunction) {
+    S_DFGOperation_EJJ helperFunction) {
   Node& branchNode = at(branchNodeIndex);
   BlockIndex taken = m_jit.graph().blockIndexForBytecodeOffset(
       branchNode.takenBytecodeOffset());
@@ -1178,7 +1177,7 @@ void JITCodeGenerator::nonSpeculativePeepholeBranch(
 void JITCodeGenerator::nonSpeculativeNonPeepholeCompare(
     Node& node,
     MacroAssembler::RelationalCondition cond,
-    B_DFGOperation_EJJ helperFunction) {
+    S_DFGOperation_EJJ helperFunction) {
   JSValueOperand arg1(this, node.child1());
   JSValueOperand arg2(this, node.child2());
   GPRReg arg1GPR = arg1.gpr();

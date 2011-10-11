@@ -415,11 +415,11 @@ class SpeculativeJIT : public JITCodeGenerator {
   bool compare(Node&,
                MacroAssembler::RelationalCondition,
                MacroAssembler::DoubleCondition,
-               B_DFGOperation_EJJ);
+               S_DFGOperation_EJJ);
   bool compilePeepHoleBranch(Node&,
                              MacroAssembler::RelationalCondition,
                              MacroAssembler::DoubleCondition,
-                             B_DFGOperation_EJJ);
+                             S_DFGOperation_EJJ);
   void compilePeepHoleIntegerBranch(Node&,
                                     NodeIndex branchNodeIndex,
                                     JITCompiler::RelationalCondition);
