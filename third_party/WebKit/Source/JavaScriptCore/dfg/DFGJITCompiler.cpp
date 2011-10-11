@@ -48,7 +48,7 @@ void JITCompiler::exitSpeculativeWithOSR(
   exit.m_check.link(this);
 
 #if ENABLE(DFG_DEBUG_VERBOSE)
-  fprintf(stderr, "OSR exit for Node @%d (bc#%u) at JIT offset 0x%x   ",
+  fprintf(stderr, "OSR exit for Node @%d (bc#%u) at JIT offset 0x%x  ",
           (int)exit.m_nodeIndex, exit.m_bytecodeIndex, debugOffset());
   exit.dump(stderr);
 #endif
@@ -169,6 +169,23 @@ void JITCompiler::exitSpeculativeWithOSR(
         break;
     }
   }
+
+#if ENABLE(DFG_DEBUG_VERBOSE)
+  fprintf(stderr, "  ");
+  if (numberOfPoisonedVirtualRegisters)
+    fprintf(stderr, "Poisoned=%u ", numberOfPoisonedVirtualRegisters);
+  if (numberOfDisplacedVirtualRegisters)
+    fprintf(stderr, "Displaced=%u ", numberOfDisplacedVirtualRegisters);
+  if (haveUnboxedInt32s)
+    fprintf(stderr, "UnboxedInt32 ");
+  if (haveFPRs)
+    fprintf(stderr, "FPR ");
+  if (haveConstants)
+    fprintf(stderr, "Constants ");
+  if (haveUndefined)
+    fprintf(stderr, "Undefined ");
+  fprintf(stderr, " ");
+#endif
 
   EncodedJSValue* scratchBuffer =
       static_cast<EncodedJSValue*>(globalData()->scratchBufferForSize(
@@ -541,7 +558,7 @@ void JITCompiler::exitSpeculativeWithOSR(
   jump(GPRInfo::regT1);
 
 #if ENABLE(DFG_DEBUG_VERBOSE)
-  fprintf(stderr, "   -> %p\n", jumpTarget);
+  fprintf(stderr, "-> %p\n", jumpTarget);
 #endif
 }
 

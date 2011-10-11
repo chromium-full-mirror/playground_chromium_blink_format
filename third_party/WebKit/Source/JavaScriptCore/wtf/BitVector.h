@@ -37,15 +37,18 @@ namespace WTF {
 // number
 // of bits.
 //
-// - The bitvector needs to be resized manually (just call ensureSize()).
-//
 // - The bitvector remembers the bound of how many bits can be stored, but this
 //   may be slightly greater (by as much as some platform-specific constant)
 //   than the last argument passed to ensureSize().
 //
+// - The bitvector can resize itself automatically (set, clear, get) or can be
+// used
+//   in a manual mode, which is faster (quickSet, quickClear, quickGet,
+//   ensureSize).
+//
 // - Accesses ASSERT that you are within bounds.
 //
-// - Bits are not automatically initialized to zero.
+// - Bits are automatically initialized to zero.
 //
 // On the other hand, this BitVector class may not be the fastest around, since
 // it does conditionals on every get/set/clear. But it is great if you need to
@@ -56,7 +59,13 @@ class BitVector {
  public:
   BitVector() : m_bitsOrPointer(makeInlineBits(0)) {}
 
-  BitVector(const BitVector& other);
+  explicit BitVector(size_t numBits) : m_bitsOrPointer(makeInlineBits(0)) {
+    ensureSize(numBits);
+  }
+
+  BitVector(const BitVector& other) : m_bitsOrPointer(makeInlineBits(0)) {
+    (*this) = other;
+  }
 
   ~BitVector() {
     if (isInline())
@@ -64,7 +73,13 @@ class BitVector {
     OutOfLineBits::destroy(outOfLineBits());
   }
 
-  BitVector& operator=(const BitVector& other);
+  BitVector& operator=(const BitVector& other) {
+    if (isInline() && other.isInline())
+      m_bitsOrPointer = other.m_bitsOrPointer;
+    else
+      setSlow(other);
+    return *this;
+  }
 
   size_t size() const {
     if (isInline())
@@ -83,22 +98,46 @@ class BitVector {
 
   void clearAll();
 
-  bool get(size_t bit) const {
+  bool quickGet(size_t bit) const {
     ASSERT(bit < size());
     return !!(bits()[bit / bitsInPointer()] &
               (static_cast<uintptr_t>(1) << (bit & (bitsInPointer() - 1))));
   }
 
-  void set(size_t bit) {
+  void quickSet(size_t bit) {
     ASSERT(bit < size());
     bits()[bit / bitsInPointer()] |=
         (static_cast<uintptr_t>(1) << (bit & (bitsInPointer() - 1)));
   }
 
-  void clear(size_t bit) {
+  void quickClear(size_t bit) {
     ASSERT(bit < size());
     bits()[bit / bitsInPointer()] &=
         ~(static_cast<uintptr_t>(1) << (bit & (bitsInPointer() - 1)));
+  }
+
+  void quickSet(size_t bit, bool value) {
+    if (value)
+      quickSet(bit);
+    else
+      quickClear(bit);
+  }
+
+  bool get(size_t bit) const {
+    if (bit >= size())
+      return false;
+    return quickGet(bit);
+  }
+
+  void set(size_t bit) {
+    ensureSize(bit + 1);
+    quickSet(bit);
+  }
+
+  void clear(size_t bit) {
+    if (bit >= size())
+      return;
+    quickClear(bit);
   }
 
   void set(size_t bit, bool value) {
@@ -107,6 +146,10 @@ class BitVector {
     else
       clear(bit);
   }
+
+#ifndef NDEBUG
+  void dump(FILE* out);
+#endif
 
  private:
   static unsigned bitsInPointer() { return sizeof(void*) << 3; }
@@ -151,6 +194,7 @@ class BitVector {
   }
 
   void resizeOutOfLine(size_t numBits);
+  void setSlow(const BitVector& other);
 
   uintptr_t* bits() {
     if (isInline())
