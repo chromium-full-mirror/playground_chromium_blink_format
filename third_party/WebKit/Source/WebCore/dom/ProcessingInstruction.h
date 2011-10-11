@@ -22,8 +22,8 @@
 #ifndef ProcessingInstruction_h
 #define ProcessingInstruction_h
 
-#include "CachedResourceClient.h"
 #include "CachedResourceHandle.h"
+#include "CachedStyleSheetClient.h"
 #include "ContainerNode.h"
 
 namespace WebCore {
@@ -32,7 +32,7 @@ class StyleSheet;
 class CSSStyleSheet;
 
 class ProcessingInstruction : public ContainerNode,
-                              private CachedResourceClient {
+                              private CachedStyleSheetClient {
  public:
   static PassRefPtr<ProcessingInstruction> create(Document*,
                                                   const String& target,
