@@ -54,8 +54,10 @@ class ScrollAnimatorNone : public ScrollAnimator {
                       float multiplier);
   virtual void scrollToOffsetWithoutAnimation(const FloatPoint&);
 
+#if ENABLE(GESTURE_EVENTS)
   virtual void zoom(const PlatformGestureEvent&);
   virtual void handleGestureEvent(const PlatformGestureEvent&);
+#endif
 
   virtual void willEndLiveResize();
   virtual void didAddVerticalScrollbar(Scrollbar*);

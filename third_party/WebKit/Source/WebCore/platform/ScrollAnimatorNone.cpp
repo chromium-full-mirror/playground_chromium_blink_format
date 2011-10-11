@@ -510,6 +510,7 @@ void ScrollAnimatorNone::scrollToOffsetWithoutAnimation(
   notifyPositionChanged();
 }
 
+#if ENABLE(GESTURE_EVENTS)
 void ScrollAnimatorNone::zoom(const PlatformGestureEvent& pge) {
   ASSERT(pge.type() == PlatformGestureEvent::DoubleTapType);
   // FIXME: modify this so we can start even if the timer is active.
@@ -554,7 +555,6 @@ void ScrollAnimatorNone::zoom(const PlatformGestureEvent& pge) {
   }
 }
 
-#if ENABLE(GESTURE_EVENTS)
 void ScrollAnimatorNone::handleGestureEvent(const PlatformGestureEvent& pge) {
   TRACE_EVENT("ScrollAnimatorNone::handleGestureEvent", this, 0);
   switch (pge.type()) {
