@@ -59,6 +59,10 @@ class IDBFactory : public RefCounted<IDBFactory> {
                               const String& name,
                               ExceptionCode&);
 
+  short cmp(PassRefPtr<IDBKey> first,
+            PassRefPtr<IDBKey> second,
+            ExceptionCode&);
+
  private:
   IDBFactory(IDBFactoryBackendInterface*);
 
