@@ -130,6 +130,8 @@ typedef void DFG_OPERATION (*V_DFGOperation_EAZJ)(ExecState*,
                                                   EncodedJSValue);
 typedef double (
     *D_DFGOperation_DD)(double, double);  // Using default calling conventions!
+typedef double DFG_OPERATION (*D_DFGOperation_EJ)(ExecState*, EncodedJSValue);
+typedef int32_t DFG_OPERATION (*Z_DFGOperation_EJ)(ExecState*, EncodedJSValue);
 typedef void* DFG_OPERATION (*P_DFGOperation_E)(ExecState*);
 
 // These routines are provide callbacks out to C++ implementations of operations
