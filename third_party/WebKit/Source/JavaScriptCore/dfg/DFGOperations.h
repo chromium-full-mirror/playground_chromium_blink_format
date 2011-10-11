@@ -145,9 +145,6 @@ EncodedJSValue DFG_OPERATION
 operationValueAddNotNumber(ExecState*,
                            EncodedJSValue encodedOp1,
                            EncodedJSValue encodedOp2);
-EncodedJSValue DFG_OPERATION operationArithMod(ExecState*,
-                                               EncodedJSValue encodedOp1,
-                                               EncodedJSValue encodedOp2);
 EncodedJSValue DFG_OPERATION operationGetByVal(ExecState*,
                                                EncodedJSValue encodedBase,
                                                EncodedJSValue encodedProperty);
@@ -166,10 +163,6 @@ EncodedJSValue DFG_OPERATION operationGetByIdOptimize(ExecState*,
 EncodedJSValue DFG_OPERATION operationGetMethodOptimize(ExecState*,
                                                         JSCell*,
                                                         Identifier*);
-EncodedJSValue DFG_OPERATION operationInstanceOf(ExecState*,
-                                                 EncodedJSValue value,
-                                                 EncodedJSValue base,
-                                                 EncodedJSValue prototype);
 EncodedJSValue DFG_OPERATION operationResolve(ExecState*, Identifier*);
 EncodedJSValue DFG_OPERATION operationResolveBase(ExecState*, Identifier*);
 EncodedJSValue DFG_OPERATION operationResolveBaseStrictPut(ExecState*,
@@ -184,8 +177,6 @@ EncodedJSValue DFG_OPERATION operationNewArrayBuffer(ExecState*,
                                                      size_t,
                                                      size_t);
 EncodedJSValue DFG_OPERATION operationNewRegexp(ExecState*, void*);
-void DFG_OPERATION operationThrowHasInstanceError(ExecState*,
-                                                  EncodedJSValue base);
 void DFG_OPERATION operationPutByValStrict(ExecState*,
                                            EncodedJSValue encodedBase,
                                            EncodedJSValue encodedProperty,
