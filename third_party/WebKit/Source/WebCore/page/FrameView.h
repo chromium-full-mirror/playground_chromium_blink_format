@@ -179,9 +179,9 @@ class FrameView : public ScrollView {
   virtual void repaintFixedElementsAfterScrolling();
   virtual bool shouldRubberBandInDirection(ScrollDirection) const;
 
-  virtual void zoomAnimatorTransformChanged(double,
-                                            double,
-                                            double,
+  virtual void zoomAnimatorTransformChanged(float,
+                                            float,
+                                            float,
                                             ZoomAnimationState);
 
   String mediaType() const;

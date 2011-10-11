@@ -105,9 +105,9 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   virtual void manualStreamDidFinishLoading();
   virtual void manualStreamDidFail(bool wasCancelled);
 
-  virtual void zoomAnimatorTransformChanged(double,
-                                            double,
-                                            double,
+  virtual void zoomAnimatorTransformChanged(float,
+                                            float,
+                                            float,
                                             ZoomAnimationState) {}
 
   virtual bool handleMouseEvent(const WebMouseEvent&);

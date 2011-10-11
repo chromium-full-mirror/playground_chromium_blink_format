@@ -54,9 +54,9 @@ class ScrollableArea {
   void scrollToXOffsetWithoutAnimation(float x);
   void scrollToYOffsetWithoutAnimation(float x);
 
-  virtual void zoomAnimatorTransformChanged(double,
-                                            double,
-                                            double,
+  virtual void zoomAnimatorTransformChanged(float,
+                                            float,
+                                            float,
                                             ZoomAnimationState);
 
   bool handleWheelEvent(const PlatformWheelEvent&);
