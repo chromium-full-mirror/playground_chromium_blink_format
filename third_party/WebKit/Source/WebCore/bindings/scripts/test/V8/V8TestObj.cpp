@@ -92,8 +92,8 @@ static v8::Handle<v8::Value> readOnlyTestObjAttrAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   RefPtr<TestObj> result = imp->readOnlyTestObjAttr();
   v8::Handle<v8::Value> wrapper = result.get()
-                                      ? getDOMObjectMap().get(result.get())
-                                      : v8::Handle<v8::Value>();
+                                      ? V8TestObj::existingWrapper(result.get())
+                                      : v8::Handle<v8::Object>();
   if (wrapper.IsEmpty()) {
     wrapper = toV8(result.get());
     if (!wrapper.IsEmpty())
@@ -678,8 +678,8 @@ static v8::Handle<v8::Value> cachedAttribute1AttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   RefPtr<any> result = imp->cachedAttribute1();
   v8::Handle<v8::Value> wrapper = result.get()
-                                      ? getDOMObjectMap().get(result.get())
-                                      : v8::Handle<v8::Value>();
+                                      ? V8any::existingWrapper(result.get())
+                                      : v8::Handle<v8::Object>();
   if (wrapper.IsEmpty()) {
     wrapper = toV8(result.get());
     if (!wrapper.IsEmpty())
@@ -696,8 +696,8 @@ static v8::Handle<v8::Value> cachedAttribute2AttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   RefPtr<any> result = imp->cachedAttribute2();
   v8::Handle<v8::Value> wrapper = result.get()
-                                      ? getDOMObjectMap().get(result.get())
-                                      : v8::Handle<v8::Value>();
+                                      ? V8any::existingWrapper(result.get())
+                                      : v8::Handle<v8::Object>();
   if (wrapper.IsEmpty()) {
     wrapper = toV8(result.get());
     if (!wrapper.IsEmpty())
