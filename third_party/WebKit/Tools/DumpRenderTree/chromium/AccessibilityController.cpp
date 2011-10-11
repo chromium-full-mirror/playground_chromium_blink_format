@@ -40,13 +40,9 @@
 using namespace WebKit;
 
 AccessibilityController::AccessibilityController(TestShell* shell)
-    : m_dumpAccessibilityNotifications(false), m_shell(shell) {
-  bindMethod("dumpAccessibilityNotifications",
-             &AccessibilityController::dumpAccessibilityNotifications);
-  bindMethod("logFocusEvents",
-             &AccessibilityController::logFocusEventsCallback);
-  bindMethod("logScrollingStartEvents",
-             &AccessibilityController::logScrollingStartEventsCallback);
+    : m_logAccessibilityEvents(false), m_shell(shell) {
+  bindMethod("logAccessibilityEvents",
+             &AccessibilityController::logAccessibilityEventsCallback);
 
   bindProperty("focusedElement",
                &AccessibilityController::focusedElementGetterCallback);
@@ -67,7 +63,7 @@ void AccessibilityController::reset() {
   m_focusedElement = WebAccessibilityObject();
   m_elements.clear();
 
-  m_dumpAccessibilityNotifications = false;
+  m_logAccessibilityEvents = false;
 }
 
 void AccessibilityController::setFocusedElement(
@@ -78,7 +74,7 @@ void AccessibilityController::setFocusedElement(
 AccessibilityUIElement* AccessibilityController::getFocusedElement() {
   if (m_focusedElement.isNull())
     m_focusedElement = m_shell->webView()->accessibilityObject();
-  return m_elements.create(m_focusedElement);
+  return m_elements.getOrCreate(m_focusedElement);
 }
 
 AccessibilityUIElement* AccessibilityController::getRootElement() {
@@ -87,23 +83,21 @@ AccessibilityUIElement* AccessibilityController::getRootElement() {
   return m_elements.createRoot(m_rootElement);
 }
 
-void AccessibilityController::dumpAccessibilityNotifications(
-    const CppArgumentList&,
-    CppVariant* result) {
-  m_dumpAccessibilityNotifications = true;
-  result->setNull();
+bool AccessibilityController::shouldLogAccessibilityEvents() {
+  return m_logAccessibilityEvents;
 }
 
-void AccessibilityController::logFocusEventsCallback(const CppArgumentList&,
-                                                     CppVariant* result) {
-  // As of r49031, this is not being used upstream.
-  result->setNull();
+void AccessibilityController::notificationReceived(
+    const WebKit::WebAccessibilityObject& target,
+    const char* notificationName) {
+  AccessibilityUIElement* element = m_elements.getOrCreate(target);
+  element->notificationReceived(notificationName);
 }
 
-void AccessibilityController::logScrollingStartEventsCallback(
+void AccessibilityController::logAccessibilityEventsCallback(
     const CppArgumentList&,
     CppVariant* result) {
-  // As of r49031, this is not being used upstream.
+  m_logAccessibilityEvents = true;
   result->setNull();
 }
 
