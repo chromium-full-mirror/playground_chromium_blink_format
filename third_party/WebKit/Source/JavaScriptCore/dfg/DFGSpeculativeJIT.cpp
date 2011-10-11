@@ -589,7 +589,8 @@ ValueRecovery SpeculativeJIT::computeValueRecoveryFor(
       }
       if (infoPtr->spillFormat() != DataFormatNone)
         return ValueRecovery::displacedInRegisterFile(
-            static_cast<VirtualRegister>(nodePtr->virtualRegister()));
+            static_cast<VirtualRegister>(nodePtr->virtualRegister()),
+            infoPtr->spillFormat());
 
       ASSERT_NOT_REACHED();
       return ValueRecovery();
