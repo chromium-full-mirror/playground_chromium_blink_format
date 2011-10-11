@@ -99,8 +99,8 @@ enum StyleChangeType {
 };
 
 class Node : public EventTarget,
-             public TreeShared<ContainerNode>,
-             public ScriptWrappable {
+             public ScriptWrappable,
+             public TreeShared<ContainerNode> {
   friend class Document;
   friend class TreeScope;
 
@@ -810,11 +810,11 @@ class Node : public EventTarget,
 
   void trackForDebugging();
 
+  mutable uint32_t m_nodeFlags;
   Document* m_document;
   Node* m_previous;
   Node* m_next;
   RenderObject* m_renderer;
-  mutable uint32_t m_nodeFlags;
 
  protected:
   bool isParsingChildrenFinished() const {
