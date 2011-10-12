@@ -59,19 +59,9 @@ PassRefPtr<BuiltInPDFView> BuiltInPDFView::create(Page* page) {
   return adoptRef(new BuiltInPDFView(page));
 }
 
-BuiltInPDFView::BuiltInPDFView(Page* page) : m_page(page) {
-  m_page->addScrollableArea(this);
-}
+BuiltInPDFView::BuiltInPDFView(Page* page) : m_page(page) {}
 
-BuiltInPDFView::~BuiltInPDFView() {
-  if (m_page)
-    m_page->removeScrollableArea(this);
-
-  if (m_horizontalScrollbar)
-    willRemoveHorizontalScrollbar(m_horizontalScrollbar.get());
-  if (m_verticalScrollbar)
-    willRemoveVerticalScrollbar(m_verticalScrollbar.get());
-}
+BuiltInPDFView::~BuiltInPDFView() {}
 
 PluginInfo BuiltInPDFView::pluginInfo() {
   PluginInfo info;
@@ -218,6 +208,8 @@ void BuiltInPDFView::calculateSizes() {
 }
 
 bool BuiltInPDFView::initialize(const Parameters& parameters) {
+  m_page->addScrollableArea(this);
+
   // Load the src URL if needed.
   if (!parameters.loadManually && !parameters.url.isEmpty())
     controller()->loadURL(pdfDocumentRequestID, "GET", parameters.url.string(),
@@ -226,7 +218,15 @@ bool BuiltInPDFView::initialize(const Parameters& parameters) {
   return true;
 }
 
-void BuiltInPDFView::destroy() {}
+void BuiltInPDFView::destroy() {
+  if (m_page)
+    m_page->removeScrollableArea(this);
+
+  if (m_horizontalScrollbar)
+    willRemoveHorizontalScrollbar(m_horizontalScrollbar.get());
+  if (m_verticalScrollbar)
+    willRemoveVerticalScrollbar(m_verticalScrollbar.get());
+}
 
 void BuiltInPDFView::paint(GraphicsContext* graphicsContext,
                            const IntRect& dirtyRectInWindowCoordinates) {
