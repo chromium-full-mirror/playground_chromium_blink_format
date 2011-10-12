@@ -39,8 +39,4 @@ void CCMainThread::performTask(void* userdata) {
   task->performTask();
   delete task;
 }
-
-void CCMainThread::postTask(PassOwnPtr<Task> task) {
-  callOnMainThread(performTask, task.leakPtr());
-}
 }
