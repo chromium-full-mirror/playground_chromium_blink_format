@@ -178,6 +178,7 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
   virtual float printPage(int pageToPrint, WebCanvas*);
   virtual float getPrintPageShrink(int page);
   virtual void printEnd();
+  virtual bool isPrintScalingDisabledForPlugin(const WebNode&);
   virtual bool isPageBoxVisible(int pageIndex);
   virtual void pageSizeAndMarginsInPixels(int pageIndex,
                                           WebSize& pageSize,
