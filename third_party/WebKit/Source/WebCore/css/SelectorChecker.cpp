@@ -42,6 +42,7 @@
 #include "HTMLProgressElement.h"
 #include "InspectorInstrumentation.h"
 #include "NodeRenderStyle.h"
+#include "OptionElement.h"
 #include "Page.h"
 #include "PageGroup.h"
 #include "RenderObject.h"
@@ -1250,6 +1251,10 @@ bool SelectorChecker::checkOneSelector(CSSSelector* sel,
         HTMLInputElement* inputElement = e->toInputElement();
         if (inputElement && inputElement->shouldAppearChecked() &&
             !inputElement->isIndeterminate())
+          return true;
+
+        OptionElement* optionElement = toOptionElement(e);
+        if (optionElement && optionElement->selected())
           return true;
         break;
       }
