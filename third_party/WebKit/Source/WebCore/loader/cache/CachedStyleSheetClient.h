@@ -39,6 +39,8 @@ class CachedStyleSheetClient : public CachedResourceClient {
 
  public:
   virtual ~CachedStyleSheetClient() {}
+  static CachedResourceClientType expectedType() { return StyleSheetType; }
+  virtual CachedResourceClientType type() { return expectedType(); }
   virtual void setCSSStyleSheet(const String& /* href */,
                                 const KURL& /* baseURL */,
                                 const String& /* charset */,

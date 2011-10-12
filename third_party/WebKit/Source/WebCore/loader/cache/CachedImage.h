@@ -116,6 +116,8 @@ class CachedImage : public CachedResource, public ImageObserver {
 class CachedImageClient : public CachedResourceClient {
  public:
   virtual ~CachedImageClient() {}
+  static CachedResourceClientType expectedType() { return ImageType; }
+  virtual CachedResourceClientType type() { return expectedType(); }
 
   // Called whenever a frame of an image changes, either because we got more
   // data from the network or
