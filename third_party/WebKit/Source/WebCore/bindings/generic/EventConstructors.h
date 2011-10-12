@@ -120,6 +120,15 @@ namespace WebCore {
   FILL_PROPERTY(ports)                                                       \
   DICTIONARY_END(MessageEvent)
 
+#define INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_WEBKIT_TRANSITION_EVENT(    \
+    DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
+                                                                             \
+  DICTIONARY_START(WebKitTransitionEvent)                                    \
+  FILL_PARENT_PROPERTIES(Event)                                              \
+  FILL_PROPERTY(propertyName)                                                \
+  FILL_PROPERTY(elapsedTime)                                                 \
+  DICTIONARY_END(WebKitTransitionEvent)
+
 #define INSTANTIATE_ALL_EVENT_INITIALIZING_CONSTRUCTORS(                       \
     DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY)   \
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_EVENT(                              \
@@ -141,6 +150,8 @@ namespace WebCore {
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_CLOSE_EVENT(                        \
       DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
   INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_MESSAGE_EVENT(                      \
+      DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY) \
+  INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_WEBKIT_TRANSITION_EVENT(            \
       DICTIONARY_START, DICTIONARY_END, FILL_PARENT_PROPERTIES, FILL_PROPERTY)
 
 }  // namespace WebCore

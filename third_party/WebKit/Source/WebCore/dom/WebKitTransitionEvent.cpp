@@ -30,8 +30,11 @@
 
 namespace WebCore {
 
+WebKitTransitionEventInit::WebKitTransitionEventInit()
+    : propertyName(), elapsedTime(0) {}
+
 WebKitTransitionEvent::WebKitTransitionEvent()
-    : m_propertyName(), m_elapsedTime(0.0) {}
+    : m_propertyName(), m_elapsedTime(0) {}
 
 WebKitTransitionEvent::WebKitTransitionEvent(const AtomicString& type,
                                              const String& propertyName,
@@ -39,6 +42,13 @@ WebKitTransitionEvent::WebKitTransitionEvent(const AtomicString& type,
     : Event(type, true, true),
       m_propertyName(propertyName),
       m_elapsedTime(elapsedTime) {}
+
+WebKitTransitionEvent::WebKitTransitionEvent(
+    const AtomicString& type,
+    const WebKitTransitionEventInit& initializer)
+    : Event(type, initializer),
+      m_propertyName(initializer.propertyName),
+      m_elapsedTime(initializer.elapsedTime) {}
 
 WebKitTransitionEvent::~WebKitTransitionEvent() {}
 
