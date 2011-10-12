@@ -37,7 +37,7 @@
 namespace WebCore {
 
 AccessibilityScrollbar::AccessibilityScrollbar(Scrollbar* scrollbar)
-    : m_scrollbar(scrollbar), m_parent(0) {
+    : m_scrollbar(scrollbar) {
   ASSERT(scrollbar);
 }
 
