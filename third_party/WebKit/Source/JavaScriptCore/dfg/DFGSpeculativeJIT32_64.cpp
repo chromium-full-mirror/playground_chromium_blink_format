@@ -1790,9 +1790,8 @@ void SpeculativeJIT::compile(Node& node) {
       MacroAssembler::Jump holeCase = m_jit.branch32(
           MacroAssembler::Equal, Imm32(JSValue::EmptyValueTag), valueTagGPR);
 
-      m_jit.move(Imm32(JSValue::EmptyValueTag), storageLengthGPR);
       m_jit.store32(
-          storageLengthGPR,
+          TrustedImm32(JSValue::EmptyValueTag),
           MacroAssembler::BaseIndex(
               storageGPR, storageLengthGPR, MacroAssembler::TimesEight,
               OBJECT_OFFSETOF(ArrayStorage, m_vector[0]) +
