@@ -192,7 +192,7 @@ HRESULT STDMETHODCALLTYPE WebScrollBar::requestedWidth(
     return E_POINTER;
 
   *w = m_scrollBar->orientation() == VerticalScrollbar
-           ? ScrollbarTheme::nativeTheme()->scrollbarThickness(
+           ? ScrollbarTheme::theme()->scrollbarThickness(
                  m_scrollBar->controlSize())
            : -1;
   return S_OK;
@@ -204,7 +204,7 @@ HRESULT STDMETHODCALLTYPE WebScrollBar::requestedHeight(
     return E_POINTER;
 
   *h = m_scrollBar->orientation() == HorizontalScrollbar
-           ? ScrollbarTheme::nativeTheme()->scrollbarThickness(
+           ? ScrollbarTheme::theme()->scrollbarThickness(
                  m_scrollBar->controlSize())
            : -1;
   return S_OK;

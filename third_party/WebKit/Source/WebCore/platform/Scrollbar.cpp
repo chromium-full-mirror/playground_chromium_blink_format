@@ -64,7 +64,7 @@ PassRefPtr<Scrollbar> Scrollbar::createNativeScrollbar(
 
 int Scrollbar::maxOverlapBetweenPages() {
   static int maxOverlapBetweenPages =
-      ScrollbarTheme::nativeTheme()->maxOverlapBetweenPages();
+      ScrollbarTheme::theme()->maxOverlapBetweenPages();
   return maxOverlapBetweenPages;
 }
 
@@ -93,7 +93,7 @@ Scrollbar::Scrollbar(ScrollableArea* scrollableArea,
       m_overlapsResizer(false),
       m_suppressInvalidation(false) {
   if (!m_theme)
-    m_theme = ScrollbarTheme::nativeTheme();
+    m_theme = ScrollbarTheme::theme();
 
   m_theme->registerScrollbar(this);
 

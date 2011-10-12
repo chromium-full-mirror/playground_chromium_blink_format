@@ -39,11 +39,11 @@ class RenderScrollbarTheme : public ScrollbarThemeComposite {
   virtual ~RenderScrollbarTheme(){};
 
   virtual int scrollbarThickness(ScrollbarControlSize controlSize) {
-    return ScrollbarTheme::nativeTheme()->scrollbarThickness(controlSize);
+    return ScrollbarTheme::theme()->scrollbarThickness(controlSize);
   }
 
   virtual ScrollbarButtonsPlacement buttonsPlacement() const {
-    return ScrollbarTheme::nativeTheme()->buttonsPlacement();
+    return ScrollbarTheme::theme()->buttonsPlacement();
   }
 
   virtual bool supportsControlTints() const { return true; }
@@ -54,21 +54,21 @@ class RenderScrollbarTheme : public ScrollbarThemeComposite {
 
   virtual bool shouldCenterOnThumb(Scrollbar* scrollbar,
                                    const PlatformMouseEvent& event) {
-    return ScrollbarTheme::nativeTheme()->shouldCenterOnThumb(scrollbar, event);
+    return ScrollbarTheme::theme()->shouldCenterOnThumb(scrollbar, event);
   }
 
   virtual double initialAutoscrollTimerDelay() {
-    return ScrollbarTheme::nativeTheme()->initialAutoscrollTimerDelay();
+    return ScrollbarTheme::theme()->initialAutoscrollTimerDelay();
   }
   virtual double autoscrollTimerDelay() {
-    return ScrollbarTheme::nativeTheme()->autoscrollTimerDelay();
+    return ScrollbarTheme::theme()->autoscrollTimerDelay();
   }
 
   virtual void registerScrollbar(Scrollbar* scrollbar) {
-    return ScrollbarTheme::nativeTheme()->registerScrollbar(scrollbar);
+    return ScrollbarTheme::theme()->registerScrollbar(scrollbar);
   }
   virtual void unregisterScrollbar(Scrollbar* scrollbar) {
-    return ScrollbarTheme::nativeTheme()->unregisterScrollbar(scrollbar);
+    return ScrollbarTheme::theme()->unregisterScrollbar(scrollbar);
   }
 
   virtual int minimumThumbLength(Scrollbar*);

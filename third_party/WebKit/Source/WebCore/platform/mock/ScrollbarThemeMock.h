@@ -56,6 +56,9 @@ class ScrollbarThemeMock : public ScrollbarThemeComposite {
                                     Scrollbar*,
                                     const IntRect&);
   virtual void paintThumb(GraphicsContext*, Scrollbar*, const IntRect&);
+
+ private:
+  virtual bool isMockTheme() const { return true; }
 };
 }
 #endif  // ScrollbarThemeMock_h

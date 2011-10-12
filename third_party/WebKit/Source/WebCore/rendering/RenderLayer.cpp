@@ -1907,7 +1907,7 @@ static LayoutRect cornerRect(const RenderLayer* layer,
     // scrollbars
     // even when they don't exist in order to set the resizer square size
     // properly.
-    horizontalThickness = ScrollbarTheme::nativeTheme()->scrollbarThickness();
+    horizontalThickness = ScrollbarTheme::theme()->scrollbarThickness();
     verticalThickness = horizontalThickness;
   } else if (layer->verticalScrollbar() && !layer->horizontalScrollbar()) {
     horizontalThickness = layer->verticalScrollbar()->width();

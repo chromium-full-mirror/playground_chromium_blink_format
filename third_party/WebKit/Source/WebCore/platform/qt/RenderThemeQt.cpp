@@ -1108,7 +1108,7 @@ void RenderThemeQt::adjustInnerSpinButtonStyle(CSSStyleSelector* selector,
                                                RenderStyle* style,
                                                Element* e) const {
   // Use the same width as our native scrollbar
-  int width = ScrollbarTheme::nativeTheme()->scrollbarThickness();
+  int width = ScrollbarTheme::theme()->scrollbarThickness();
   style->setWidth(Length(width, Fixed));
   style->setMinWidth(Length(width, Fixed));
 }
