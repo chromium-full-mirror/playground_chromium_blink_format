@@ -156,9 +156,9 @@ class EditingStyle : public RefCounted<EditingStyle> {
   void mergeInlineStyleOfElement(StyledElement*,
                                  CSSPropertyOverrideMode,
                                  PropertiesToInclude = AllProperties);
-  void mergeInlineAndImplicitStyleOfElement(StyledElement*,
-                                            CSSPropertyOverrideMode,
-                                            PropertiesToInclude);
+  static PassRefPtr<EditingStyle> wrappingStyleForSerialization(
+      Node* context,
+      bool shouldAnnotate);
   void mergeStyleFromRules(StyledElement*);
   void mergeStyleFromRulesForSerialization(StyledElement*);
   void removeStyleFromRulesAndContext(StyledElement*, Node* context);
@@ -187,6 +187,9 @@ class EditingStyle : public RefCounted<EditingStyle> {
       StyledElement*,
       EditingStyle* extractedStyle,
       Vector<CSSPropertyID>* conflictingProperties) const;
+  void mergeInlineAndImplicitStyleOfElement(StyledElement*,
+                                            CSSPropertyOverrideMode,
+                                            PropertiesToInclude);
   void mergeStyle(CSSMutableStyleDeclaration*, CSSPropertyOverrideMode);
 
   RefPtr<CSSMutableStyleDeclaration> m_mutableStyle;
