@@ -39,18 +39,6 @@ void freeOwnedGPtr<GList>(GList* ptr) {
 }
 
 template <>
-void freeOwnedGPtr<GCond>(GCond* ptr) {
-  if (ptr)
-    g_cond_free(ptr);
-}
-
-template <>
-void freeOwnedGPtr<GMutex>(GMutex* ptr) {
-  if (ptr)
-    g_mutex_free(ptr);
-}
-
-template <>
 void freeOwnedGPtr<GPatternSpec>(GPatternSpec* ptr) {
   if (ptr)
     g_pattern_spec_free(ptr);
