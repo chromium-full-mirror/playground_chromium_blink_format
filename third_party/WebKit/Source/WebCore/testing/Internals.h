@@ -38,7 +38,9 @@ class ClientRect;
 class Document;
 class Element;
 class Node;
+class PopupMenuClient;
 class Range;
+class RenderObject;
 
 class Internals : public RefCounted<Internals> {
  public:
@@ -114,6 +116,10 @@ class Internals : public RefCounted<Internals> {
                            long w,
                            long h,
                            ExceptionCode&);
+
+  int popupClientPaddingLeft(Element*, ExceptionCode&);
+  int popupClientPaddingRight(Element*, ExceptionCode&);
+  PassRefPtr<ClientRect> popupClientBoundingBoxRect(Element*, ExceptionCode&);
 
   static const char* internalsId;
 

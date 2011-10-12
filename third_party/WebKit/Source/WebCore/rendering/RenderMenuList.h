@@ -41,10 +41,10 @@ class RenderText;
 
 #if ENABLE(NO_LISTBOX_RENDERING)
 class RenderMenuList : public RenderDeprecatedFlexibleBox,
-                       private ListPopupMenuClient {
+                       public ListPopupMenuClient {
 #else
 class RenderMenuList : public RenderDeprecatedFlexibleBox,
-                       private PopupMenuClient {
+                       public PopupMenuClient {
 #endif
 
  public:
@@ -64,6 +64,7 @@ class RenderMenuList : public RenderDeprecatedFlexibleBox,
 
  private:
   virtual bool isMenuList() const { return true; }
+  virtual bool isPopupMenuClient() const { return true; }
 
   virtual void addChild(RenderObject* newChild, RenderObject* beforeChild = 0);
   virtual void removeChild(RenderObject*);
@@ -92,6 +93,7 @@ class RenderMenuList : public RenderDeprecatedFlexibleBox,
   virtual bool itemIsEnabled(unsigned listIndex) const;
   virtual PopupMenuStyle itemStyle(unsigned listIndex) const;
   virtual PopupMenuStyle menuStyle() const;
+  virtual LayoutRect boundingBoxRect() const;
   virtual int clientInsetLeft() const;
   virtual int clientInsetRight() const;
   virtual int clientPaddingLeft() const;

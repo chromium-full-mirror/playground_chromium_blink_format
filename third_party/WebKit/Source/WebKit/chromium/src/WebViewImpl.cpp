@@ -2190,7 +2190,7 @@ void WebViewImpl::applyAutofillSuggestions(const WebNode& node,
   if (m_autofillPopupShowing) {
     refreshAutofillPopup();
   } else {
-    m_autofillPopup->showInRect(focusedNode->getRect(),
+    m_autofillPopup->showInRect(m_autofillPopupClient->boundingBoxRect(),
                                 focusedNode->ownerDocument()->view(), 0);
     m_autofillPopupShowing = true;
   }
