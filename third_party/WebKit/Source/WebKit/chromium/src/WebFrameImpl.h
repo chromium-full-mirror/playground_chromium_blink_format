@@ -37,6 +37,7 @@
 #include "Frame.h"
 #include "FrameLoaderClientImpl.h"
 #include "PlatformString.h"
+#include <wtf/Compiler.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/RefCounted.h>
 
@@ -156,6 +157,7 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
   virtual void unmarkText();
   virtual bool hasMarkedText() const;
   virtual WebRange markedRange() const;
+  virtual void setSelectionToRange(const WebRange&) OVERRIDE;
   virtual bool firstRectForCharacterRange(unsigned location,
                                           unsigned length,
                                           WebRect&) const;
