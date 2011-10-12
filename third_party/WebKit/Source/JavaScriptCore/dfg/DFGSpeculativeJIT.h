@@ -28,6 +28,7 @@
 
 #if ENABLE(DFG_JIT)
 
+#include <dfg/DFGAbstractState.h>
 #include <dfg/DFGJITCodeGenerator.h>
 
 namespace JSC {
@@ -387,31 +388,6 @@ class SpeculativeJIT : public JITCodeGenerator {
     return info.isJSInteger();
   }
 
-  bool isKnownArray(NodeIndex op1) {
-    Node& node = at(op1);
-    switch (node.op) {
-      case GetLocal:
-        return isArrayPrediction(node.variableAccessData()->prediction());
-
-      case NewArray:
-      case NewArrayBuffer:
-        return true;
-
-      default:
-        return false;
-    }
-  }
-
-  bool isKnownString(NodeIndex op1) {
-    switch (at(op1).op) {
-      case StrCat:
-        return true;
-
-      default:
-        return false;
-    }
-  }
-
   bool compare(Node&,
                MacroAssembler::RelationalCondition,
                MacroAssembler::DoubleCondition,
@@ -428,15 +404,19 @@ class SpeculativeJIT : public JITCodeGenerator {
                                    JITCompiler::DoubleCondition);
   void compilePeepHoleObjectEquality(Node&,
                                      NodeIndex branchNodeIndex,
-                                     void* vptr);
-  void compileObjectEquality(Node&, void* vptr);
+                                     void* vptr,
+                                     PredictionChecker);
+  void compileObjectEquality(Node&, void* vptr, PredictionChecker);
   void compileValueAdd(Node&);
-  void compileObjectOrOtherLogicalNot(NodeIndex value, void* vptr);
+  void compileObjectOrOtherLogicalNot(NodeIndex value,
+                                      void* vptr,
+                                      bool needSpeculationCheck);
   void compileLogicalNot(Node&);
   void emitObjectOrOtherBranch(NodeIndex value,
                                BlockIndex taken,
                                BlockIndex notTaken,
-                               void* vptr);
+                               void* vptr,
+                               bool needSpeculationCheck);
   void emitBranch(Node&);
 
   void compileGetCharCodeAt(Node&);
@@ -573,6 +553,8 @@ class SpeculativeJIT : public JITCodeGenerator {
   Vector<ValueSource, 0> m_variables;
   int m_lastSetOperand;
   uint32_t m_bytecodeIndexForOSR;
+
+  AbstractState m_state;
 
   ValueRecovery computeValueRecoveryFor(const ValueSource&);
 
@@ -761,7 +743,8 @@ inline SpeculativeJIT::SpeculativeJIT(JITCompiler& jit)
       m_arguments(jit.codeBlock()->m_numParameters),
       m_variables(jit.graph().m_localVars),
       m_lastSetOperand(std::numeric_limits<int>::max()),
-      m_bytecodeIndexForOSR(std::numeric_limits<uint32_t>::max()) {}
+      m_bytecodeIndexForOSR(std::numeric_limits<uint32_t>::max()),
+      m_state(m_jit.codeBlock(), m_jit.graph()) {}
 }
 }  // namespace JSC::DFG
 

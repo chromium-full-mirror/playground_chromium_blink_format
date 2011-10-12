@@ -1027,10 +1027,8 @@ void JITCodeGenerator::nonSpeculativePeepholeBranchNull(
     NodeIndex branchNodeIndex,
     bool invert) {
   Node& branchNode = at(branchNodeIndex);
-  BlockIndex taken = m_jit.graph().blockIndexForBytecodeOffset(
-      branchNode.takenBytecodeOffset());
-  BlockIndex notTaken = m_jit.graph().blockIndexForBytecodeOffset(
-      branchNode.notTakenBytecodeOffset());
+  BlockIndex taken = branchNode.takenBlockIndex();
+  BlockIndex notTaken = branchNode.notTakenBlockIndex();
 
   if (taken == (m_block + 1)) {
     invert = !invert;
@@ -1105,10 +1103,8 @@ void JITCodeGenerator::nonSpeculativePeepholeBranch(
     MacroAssembler::RelationalCondition cond,
     S_DFGOperation_EJJ helperFunction) {
   Node& branchNode = at(branchNodeIndex);
-  BlockIndex taken = m_jit.graph().blockIndexForBytecodeOffset(
-      branchNode.takenBytecodeOffset());
-  BlockIndex notTaken = m_jit.graph().blockIndexForBytecodeOffset(
-      branchNode.notTakenBytecodeOffset());
+  BlockIndex taken = branchNode.takenBlockIndex();
+  BlockIndex notTaken = branchNode.notTakenBlockIndex();
 
   JITCompiler::ResultCondition callResultCondition = JITCompiler::NonZero;
 
@@ -1239,10 +1235,8 @@ void JITCodeGenerator::nonSpeculativePeepholeStrictEq(Node& node,
                                                       NodeIndex branchNodeIndex,
                                                       bool invert) {
   Node& branchNode = at(branchNodeIndex);
-  BlockIndex taken = m_jit.graph().blockIndexForBytecodeOffset(
-      branchNode.takenBytecodeOffset());
-  BlockIndex notTaken = m_jit.graph().blockIndexForBytecodeOffset(
-      branchNode.notTakenBytecodeOffset());
+  BlockIndex taken = branchNode.takenBlockIndex();
+  BlockIndex notTaken = branchNode.notTakenBlockIndex();
 
   // The branch instruction will branch to the taken block.
   // If taken is next, switch taken with notTaken & invert the branch condition
