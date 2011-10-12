@@ -465,6 +465,8 @@ void StorageAreaSync::sync(bool clearItems,
 
   HashMap<String, String>::const_iterator end = items.end();
 
+  SQLiteTransaction transaction(m_database);
+  transaction.begin();
   for (HashMap<String, String>::const_iterator it = items.begin(); it != end;
        ++it) {
     // Based on the null-ness of the second argument, decide whether this is an
@@ -487,6 +489,7 @@ void StorageAreaSync::sync(bool clearItems,
 
     query.reset();
   }
+  transaction.commit();
 }
 
 void StorageAreaSync::performSync() {
