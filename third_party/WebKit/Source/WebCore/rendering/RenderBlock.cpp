@@ -6224,8 +6224,8 @@ void RenderBlock::computeBlockPreferredLogicalWidths() {
     // (variable).
     // Auto and percentage margins simply become 0 when computing min/max width.
     // Fixed margins can be added in as is.
-    Length startMarginLength = child->style()->marginStart();
-    Length endMarginLength = child->style()->marginEnd();
+    Length startMarginLength = child->style()->marginStartUsing(style());
+    Length endMarginLength = child->style()->marginEndUsing(style());
     LayoutUnit margin = 0;
     LayoutUnit marginStart = 0;
     LayoutUnit marginEnd = 0;
