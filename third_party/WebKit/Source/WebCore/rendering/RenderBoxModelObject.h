@@ -278,6 +278,11 @@ class RenderBoxModelObject : public RenderObject {
                              BoxSide,
                              bool firstEdgeMatches,
                              bool secondEdgeMatches);
+  void clipBorderSideForComplexInnerPath(GraphicsContext*,
+                                         const RoundedRect&,
+                                         const RoundedRect&,
+                                         BoxSide,
+                                         const class BorderEdge[]);
   void paintOneBorderSide(GraphicsContext*,
                           const RenderStyle*,
                           const RoundedRect& outerBorder,
