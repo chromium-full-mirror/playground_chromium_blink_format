@@ -46,7 +46,6 @@ StyleRareNonInheritedData::StyleRareNonInheritedData()
       m_wrapShape(RenderStyle::initialWrapShape()),
       m_flowThread(RenderStyle::initialFlowThread()),
       m_regionThread(RenderStyle::initialRegionThread()),
-      m_regionIndex(RenderStyle::initialRegionIndex()),
       m_regionOverflow(RenderStyle::initialRegionOverflow()),
       m_regionBreakAfter(RenderStyle::initialPageBreak()),
       m_regionBreakBefore(RenderStyle::initialPageBreak()),
@@ -112,7 +111,6 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
       m_wrapShape(o.m_wrapShape),
       m_flowThread(o.m_flowThread),
       m_regionThread(o.m_regionThread),
-      m_regionIndex(o.m_regionIndex),
       m_regionOverflow(o.m_regionOverflow),
       m_regionBreakAfter(o.m_regionBreakAfter),
       m_regionBreakBefore(o.m_regionBreakBefore),
@@ -176,7 +174,6 @@ bool StyleRareNonInheritedData::operator==(
          (m_pageSize == o.m_pageSize) && (m_pageSizeType == o.m_pageSizeType) &&
          (m_flowThread == o.m_flowThread) &&
          (m_regionThread == o.m_regionThread) &&
-         (m_regionIndex == o.m_regionIndex) &&
          (m_regionOverflow == o.m_regionOverflow) &&
          (m_wrapShape == o.m_wrapShape) &&
          (m_regionBreakAfter == o.m_regionBreakAfter) &&
