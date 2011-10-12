@@ -4372,6 +4372,11 @@ bool RenderBox::hasUnsplittableScrollingOverflow() const {
            percentageLogicalHeightIsResolvable(this)));
 }
 
+bool RenderBox::isUnsplittableForPagination() const {
+  return isReplaced() || hasUnsplittableScrollingOverflow() ||
+         (parent() && isWritingModeRoot());
+}
+
 LayoutUnit RenderBox::lineHeight(bool /*firstLine*/,
                                  LineDirectionMode direction,
                                  LinePositionMode /*linePositionMode*/) const {

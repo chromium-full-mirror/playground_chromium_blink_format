@@ -519,7 +519,9 @@ class RenderBox : public RenderBoxModelObject {
     return hasOverflowClip() &&
            (style()->overflowY() == OSCROLL || hasAutoVerticalScrollbar());
   }
+
   bool hasUnsplittableScrollingOverflow() const;
+  bool isUnsplittableForPagination() const;
 
   virtual LayoutRect localCaretRect(InlineBox*,
                                     int caretOffset,

@@ -7424,9 +7424,7 @@ LayoutUnit RenderBlock::pageRemainingLogicalHeightForOffset(
 LayoutUnit RenderBlock::adjustForUnsplittableChild(RenderBox* child,
                                                    LayoutUnit logicalOffset,
                                                    bool includeMargins) {
-  bool isUnsplittable = child->isReplaced() ||
-                        child->hasUnsplittableScrollingOverflow() ||
-                        child->isWritingModeRoot() ||
+  bool isUnsplittable = child->isUnsplittableForPagination() ||
                         child->style()->columnBreakInside() == PBAVOID ||
                         child->style()->regionBreakInside() == PBAVOID;
   if (!isUnsplittable)
