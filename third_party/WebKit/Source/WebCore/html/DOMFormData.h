@@ -52,7 +52,7 @@ class DOMFormData : public FormDataList, public RefCounted<DOMFormData> {
   }
 
   void append(const String& name, const String& value);
-  void append(const String& name, Blob*);
+  void append(const String& name, Blob*, const String& filename = String());
 
  private:
   explicit DOMFormData(const TextEncoding&);
