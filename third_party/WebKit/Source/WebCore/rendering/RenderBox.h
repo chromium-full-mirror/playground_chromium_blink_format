@@ -667,7 +667,9 @@ class RenderBox : public RenderBoxModelObject {
                             bool behindText);
 #endif
 
-  void computePositionedLogicalWidth();
+  void computePositionedLogicalWidth(
+      RenderRegion* = 0,
+      LayoutUnit offsetFromLogicalTopOfFirstPage = 0);
 
   virtual bool shouldComputeSizeAsReplaced() const {
     return isReplaced() && !isInlineBlockOrInlineTable();
@@ -695,6 +697,8 @@ class RenderBox : public RenderBoxModelObject {
 
   int containingBlockLogicalWidthForPositioned(
       const RenderBoxModelObject* containingBlock,
+      RenderRegion* = 0,
+      LayoutUnit offsetFromLogicalTopOfFirstPage = 0,
       bool checkForPerpendicularWritingMode = true) const;
   int containingBlockLogicalHeightForPositioned(
       const RenderBoxModelObject* containingBlock,

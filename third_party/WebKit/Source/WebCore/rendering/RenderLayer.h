@@ -543,12 +543,13 @@ class RenderLayer : public ScrollableArea {
   void updateLayerPositionsAfterScroll(bool fixed = false);
   void setNeedsFullRepaint(bool f = true) { m_needsFullRepaint = f; }
 
-  int staticInlinePosition() const { return m_staticInlinePosition; }
-  int staticBlockPosition() const { return m_staticBlockPosition; }
-  void setStaticInlinePosition(int position) {
+  LayoutUnit staticInlinePosition() const { return m_staticInlinePosition; }
+  LayoutUnit staticBlockPosition() const { return m_staticBlockPosition; }
+
+  void setStaticInlinePosition(LayoutUnit position) {
     m_staticInlinePosition = position;
   }
-  void setStaticBlockPosition(int position) {
+  void setStaticBlockPosition(LayoutUnit position) {
     m_staticBlockPosition = position;
   }
 
@@ -982,8 +983,8 @@ class RenderLayer : public ScrollableArea {
 
   // Cached normal flow values for absolute positioned elements with static
   // left/top values.
-  int m_staticInlinePosition;
-  int m_staticBlockPosition;
+  LayoutUnit m_staticInlinePosition;
+  LayoutUnit m_staticBlockPosition;
 
   OwnPtr<TransformationMatrix> m_transform;
 

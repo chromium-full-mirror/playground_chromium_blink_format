@@ -1615,7 +1615,9 @@ void RenderBox::positionLineBox(InlineBox* box) {
       // our object was inline originally, since otherwise it would have ended
       // up underneath
       // the inlines.
-      layer()->setStaticInlinePosition(lroundf(box->logicalLeft()));
+      RootInlineBox* root = box->root();
+      root->block()->setStaticInlinePositionForChild(
+          this, root->lineTopWithLeading(), lroundf(box->logicalLeft()));
       if (style()->hasStaticInlinePosition(box->isHorizontal()))
         setChildNeedsLayout(true, false);  // Just go ahead and mark the
                                            // positioned object as needing
@@ -1848,7 +1850,7 @@ void RenderBox::computeLogicalWidthInRegion(
   if (isPositioned()) {
     // FIXME: This calculation is not patched for block-flow yet.
     // https://bugs.webkit.org/show_bug.cgi?id=46500
-    computePositionedLogicalWidth();
+    computePositionedLogicalWidth(region, offsetFromLogicalTopOfFirstPage);
     return;
   }
 
@@ -2127,9 +2129,8 @@ RenderBoxRegionInfo* RenderBox::renderBoxRegionInfo(
   // FIXME: For now we limit this computation to normal RenderBlocks. Future
   // patches will expand
   // support to cover all boxes.
-  if (!inRenderFlowThread() || (isPositioned() && !isRenderFlowThread()) ||
-      isFloating() || isReplaced() || isInline() || hasColumns() ||
-      isTableCell() || !isBlockFlow() || isRenderFlowThread())
+  if (!inRenderFlowThread() || isFloating() || isReplaced() || isInline() ||
+      hasColumns() || isTableCell() || !isBlockFlow() || isRenderFlowThread())
     return 0;
 
   // FIXME: It's gross to cast away the const, but it would be a huge
@@ -2137,55 +2138,78 @@ RenderBoxRegionInfo* RenderBox::renderBoxRegionInfo(
   // change all width computation to avoid updating any member variables, and it
   // would be pretty lame to
   // make all the variables mutable as well.
-  // FIXME: Perpendicular writing modes aren't going to work right here.
+  RenderFlowThread* flowThread = enclosingRenderFlowThread();
+  if (flowThread->style()->writingMode() != style()->writingMode())
+    return 0;
+
   LayoutUnit oldLogicalWidth = logicalWidth();
+  LayoutUnit oldLogicalLeft = logicalLeft();
   LayoutUnit oldMarginStart = marginStart();
   LayoutUnit oldMarginEnd = marginEnd();
 
   RenderBox* mutableBox = const_cast<RenderBox*>(this);
+
   mutableBox->computeLogicalWidthInRegion(region,
                                           offsetFromLogicalTopOfFirstPage);
 
   // Now determine the insets based off where this object is supposed to be
   // positioned.
-  LayoutUnit marginStartInRegion = marginStart();
-  LayoutUnit startMarginDelta = marginStartInRegion - oldMarginStart;
-  LayoutUnit logicalWidthInRegion = logicalWidth();
-  LayoutUnit widthDelta = logicalWidthInRegion - oldLogicalWidth;
-
-  LayoutUnit logicalLeftOffset = 0;
   RenderBlock* cb = containingBlock();
-  if (cb->style()->isLeftToRightDirection())
-    logicalLeftOffset += startMarginDelta;
-  else
-    logicalLeftOffset -= (widthDelta + startMarginDelta);
-
-  // Set our values back.
-  mutableBox->setLogicalWidth(oldLogicalWidth);
-  mutableBox->setMarginStart(oldMarginStart);
-  mutableBox->setMarginEnd(oldMarginEnd);
-
-  if (avoidsFloats() && cb->containsFloats()) {
-    LayoutUnit startPositionDelta =
-        cb->computeStartPositionDeltaForChildAvoidingFloats(
-            this, marginStartInRegion, logicalWidthInRegion, region,
-            offsetFromLogicalTopOfFirstPage);
-    logicalLeftOffset += cb->style()->isLeftToRightDirection()
-                             ? startPositionDelta
-                             : -startPositionDelta;
-  }
-
   RenderRegion* clampedContainingBlockRegion =
       cb->clampToStartAndEndRegions(region);
   RenderBoxRegionInfo* containingBlockInfo =
       cb->renderBoxRegionInfo(clampedContainingBlockRegion,
                               offsetFromLogicalTopOfFirstPage - logicalTop());
-  bool isShifted =
-      containingBlockInfo &&
-      (containingBlockInfo->isShifted() ||
-       (style()->direction() == LTR && logicalLeftOffset) ||
-       (style()->direction() == RTL &&
-        (logicalWidth() - (logicalLeftOffset + logicalWidthInRegion))));
+  LayoutUnit containingBlockLogicalWidth = cb->logicalWidth();
+  LayoutUnit containingBlockLogicalWidthInRegion =
+      containingBlockInfo ? containingBlockInfo->logicalWidth()
+                          : containingBlockLogicalWidth;
+
+  LayoutUnit marginStartInRegion = marginStart();
+  LayoutUnit startMarginDelta = marginStartInRegion - oldMarginStart;
+  LayoutUnit logicalWidthInRegion = logicalWidth();
+  LayoutUnit logicalLeftInRegion = logicalLeft();
+  LayoutUnit widthDelta = logicalWidthInRegion - oldLogicalWidth;
+  LayoutUnit logicalLeftDelta =
+      isPositioned() ? logicalLeftInRegion - oldLogicalLeft : startMarginDelta;
+  LayoutUnit logicalRightInRegion =
+      containingBlockLogicalWidthInRegion -
+      (logicalLeftInRegion + logicalWidthInRegion);
+  LayoutUnit oldLogicalRight =
+      containingBlockLogicalWidth - (oldLogicalLeft + oldLogicalWidth);
+  LayoutUnit logicalRightDelta = isPositioned()
+                                     ? logicalRightInRegion - oldLogicalRight
+                                     : startMarginDelta;
+
+  // Set our values back.
+  mutableBox->setLogicalWidth(oldLogicalWidth);
+  mutableBox->setLogicalLeft(oldLogicalLeft);
+  mutableBox->setMarginStart(oldMarginStart);
+  mutableBox->setMarginEnd(oldMarginEnd);
+
+  LayoutUnit logicalLeftOffset = 0;
+
+  if (!isPositioned() && avoidsFloats() && cb->containsFloats()) {
+    LayoutUnit startPositionDelta =
+        cb->computeStartPositionDeltaForChildAvoidingFloats(
+            this, marginStartInRegion, logicalWidthInRegion, region,
+            offsetFromLogicalTopOfFirstPage);
+    if (cb->style()->isLeftToRightDirection())
+      logicalLeftDelta += startPositionDelta;
+    else
+      logicalRightDelta += startPositionDelta;
+  }
+
+  if (cb->style()->isLeftToRightDirection())
+    logicalLeftOffset += logicalLeftDelta;
+  else
+    logicalLeftOffset -= (widthDelta + logicalRightDelta);
+
+  LayoutUnit logicalRightOffset =
+      logicalWidth() - (logicalLeftOffset + logicalWidthInRegion);
+  bool isShifted = (containingBlockInfo && containingBlockInfo->isShifted()) ||
+                   (style()->isLeftToRightDirection() && logicalLeftOffset) ||
+                   (!style()->isLeftToRightDirection() && logicalRightOffset);
 
   // FIXME: Although it's unlikely, these boxes can go outside our bounds, and
   // so we will need to incorporate them into overflow.
@@ -2203,11 +2227,9 @@ void RenderBox::computeLogicalHeight() {
     return;
 
   Length h;
-  if (isPositioned()) {
-    // FIXME: This calculation is not patched for block-flow yet.
-    // https://bugs.webkit.org/show_bug.cgi?id=46500
+  if (isPositioned())
     computePositionedLogicalHeight();
-  } else {
+  else {
     RenderBlock* cb = containingBlock();
     bool hasPerpendicularContainingBlock =
         cb->isHorizontalWritingMode() != isHorizontalWritingMode();
@@ -2663,16 +2685,43 @@ void RenderBox::computeBlockDirectionMargins(RenderBlock* containingBlock) {
 
 int RenderBox::containingBlockLogicalWidthForPositioned(
     const RenderBoxModelObject* containingBlock,
+    RenderRegion* region,
+    LayoutUnit offsetFromLogicalTopOfFirstPage,
     bool checkForPerpendicularWritingMode) const {
   if (checkForPerpendicularWritingMode &&
       containingBlock->isHorizontalWritingMode() != isHorizontalWritingMode())
     return containingBlockLogicalHeightForPositioned(containingBlock, false);
 
   if (containingBlock->isBox()) {
-    if (inRenderFlowThread() && containingBlock->isRenderFlowThread())
-      return toRenderFlowThread(containingBlock)
-          ->contentLogicalWidthOfFirstRegion();
-    return toRenderBox(containingBlock)->clientLogicalWidth();
+    const RenderBlock* cb = toRenderBlock(containingBlock);
+    LayoutUnit result = cb->clientLogicalWidth();
+    if (inRenderFlowThread()) {
+      RenderBoxRegionInfo* boxInfo = 0;
+      if (!region) {
+        if (containingBlock->isRenderFlowThread() &&
+            !checkForPerpendicularWritingMode)
+          return toRenderFlowThread(containingBlock)
+              ->contentLogicalWidthOfFirstRegion();
+        if (isWritingModeRoot()) {
+          LayoutUnit cbPageOffset =
+              offsetFromLogicalTopOfFirstPage - logicalTop();
+          RenderRegion* cbRegion = cb->regionAtBlockOffset(cbPageOffset);
+          cbRegion = cb->clampToStartAndEndRegions(cbRegion);
+          boxInfo = cb->renderBoxRegionInfo(cbRegion, cbPageOffset);
+        }
+      } else if (region &&
+                 enclosingRenderFlowThread()->isHorizontalWritingMode() ==
+                     containingBlock->isHorizontalWritingMode()) {
+        RenderRegion* containingBlockRegion =
+            cb->clampToStartAndEndRegions(region);
+        boxInfo = cb->renderBoxRegionInfo(
+            containingBlockRegion,
+            offsetFromLogicalTopOfFirstPage - logicalTop());
+      }
+      if (boxInfo)
+        return max(0, result - (cb->logicalWidth() - boxInfo->logicalWidth()));
+    }
+    return result;
   }
 
   ASSERT(containingBlock->isRenderInline() &&
@@ -2706,13 +2755,18 @@ int RenderBox::containingBlockLogicalHeightForPositioned(
     bool checkForPerpendicularWritingMode) const {
   if (checkForPerpendicularWritingMode &&
       containingBlock->isHorizontalWritingMode() != isHorizontalWritingMode())
-    return containingBlockLogicalWidthForPositioned(containingBlock, false);
+    return containingBlockLogicalWidthForPositioned(containingBlock, 0, 0,
+                                                    false);
 
   if (containingBlock->isBox()) {
-    if (inRenderFlowThread() && containingBlock->isRenderFlowThread())
+    const RenderBlock* cb = toRenderBlock(containingBlock);
+    LayoutUnit result = cb->clientLogicalHeight();
+    if (inRenderFlowThread() && containingBlock->isRenderFlowThread() &&
+        enclosingRenderFlowThread()->isHorizontalWritingMode() ==
+            containingBlock->isHorizontalWritingMode())
       return toRenderFlowThread(containingBlock)
           ->contentLogicalHeightOfFirstRegion();
-    return toRenderBox(containingBlock)->clientLogicalHeight();
+    return result;
   }
 
   ASSERT(containingBlock->isRenderInline() &&
@@ -2742,7 +2796,8 @@ static void computeInlineStaticDistance(
     Length& logicalRight,
     const RenderBox* child,
     const RenderBoxModelObject* containerBlock,
-    int containerLogicalWidth) {
+    LayoutUnit containerLogicalWidth,
+    RenderRegion* region) {
   if (!logicalLeft.isAuto() || !logicalRight.isAuto())
     return;
 
@@ -2753,48 +2808,59 @@ static void computeInlineStaticDistance(
                                 containerBlock->borderLogicalLeft();
     for (RenderObject* curr = child->parent(); curr && curr != containerBlock;
          curr = curr->container()) {
-      if (curr->isBox())
+      if (curr->isBox()) {
         staticPosition += toRenderBox(curr)->logicalLeft();
+        if (region && curr->isRenderBlock()) {
+          const RenderBlock* cb = toRenderBlock(curr);
+          region = cb->clampToStartAndEndRegions(region);
+          RenderBoxRegionInfo* boxInfo = cb->renderBoxRegionInfo(
+              region, region->offsetFromLogicalTopOfFirstPage());
+          if (boxInfo)
+            staticPosition += boxInfo->logicalLeft();
+        }
+      }
     }
-
-    // If our container block is an RTL RenderFlowThread, then we also have to
-    // subtract out the region offset.
-    if (child->inRenderFlowThread() && containerBlock->isRenderFlowThread() &&
-        (child->isHorizontalWritingMode() ==
-         containerBlock->isHorizontalWritingMode()) &&
-        containerBlock->style()->direction() == RTL)
-      staticPosition -=
-          toRenderFlowThread(containerBlock)->contentLogicalLeftOfFirstRegion();
-
     logicalLeft.setValue(Fixed, staticPosition);
   } else {
     RenderBox* enclosingBox = child->parent()->enclosingBox();
     LayoutUnit staticPosition = child->layer()->staticInlinePosition() +
                                 containerLogicalWidth +
                                 containerBlock->borderLogicalLeft();
-    staticPosition -= enclosingBox->logicalWidth();
-    for (RenderObject* curr = enclosingBox; curr && curr != containerBlock;
-         curr = curr->container()) {
-      if (curr->isBox())
-        staticPosition -= toRenderBox(curr)->logicalLeft();
+    for (RenderObject* curr = enclosingBox; curr; curr = curr->container()) {
+      if (curr->isBox()) {
+        if (curr != containerBlock)
+          staticPosition -= toRenderBox(curr)->logicalLeft();
+        if (curr == enclosingBox)
+          staticPosition -= enclosingBox->logicalWidth();
+        if (region && curr->isRenderBlock()) {
+          const RenderBlock* cb = toRenderBlock(curr);
+          region = cb->clampToStartAndEndRegions(region);
+          RenderBoxRegionInfo* boxInfo = cb->renderBoxRegionInfo(
+              region, region->offsetFromLogicalTopOfFirstPage());
+          if (boxInfo) {
+            if (curr != containerBlock)
+              staticPosition -= cb->logicalWidth() - (boxInfo->logicalLeft() +
+                                                      boxInfo->logicalWidth());
+            if (curr == enclosingBox)
+              staticPosition +=
+                  enclosingBox->logicalWidth() - boxInfo->logicalWidth();
+          }
+        }
+      }
+      if (curr == containerBlock)
+        break;
     }
-
-    // If our container block is an RTL RenderFlowThread, then we also have to
-    // subtract out the region offset.
-    if (child->inRenderFlowThread() && containerBlock->isRenderFlowThread() &&
-        (child->isHorizontalWritingMode() ==
-         containerBlock->isHorizontalWritingMode()) &&
-        containerBlock->style()->direction() == RTL)
-      staticPosition +=
-          toRenderFlowThread(containerBlock)->contentLogicalLeftOfFirstRegion();
-
     logicalRight.setValue(Fixed, staticPosition);
   }
 }
 
-void RenderBox::computePositionedLogicalWidth() {
+void RenderBox::computePositionedLogicalWidth(
+    RenderRegion* region,
+    LayoutUnit offsetFromLogicalTopOfFirstPage) {
   if (isReplaced()) {
-    computePositionedLogicalWidthReplaced();
+    computePositionedLogicalWidthReplaced();  // FIXME: Patch for regions when
+                                              // we add replaced element
+                                              // support.
     return;
   }
 
@@ -2822,7 +2888,8 @@ void RenderBox::computePositionedLogicalWidth() {
       toRenderBoxModelObject(container());
 
   const LayoutUnit containerLogicalWidth =
-      containingBlockLogicalWidthForPositioned(containerBlock);
+      containingBlockLogicalWidthForPositioned(containerBlock, region,
+                                               offsetFromLogicalTopOfFirstPage);
 
   // Use the container block's direction except when calculating the static
   // distance
@@ -2842,8 +2909,8 @@ void RenderBox::computePositionedLogicalWidth() {
   LayoutUnit& marginLogicalRightAlias =
       isHorizontal ? m_marginRight : m_marginBottom;
 
-  Length logicalLeft = style()->logicalLeft();
-  Length logicalRight = style()->logicalRight();
+  Length logicalLeftLength = style()->logicalLeft();
+  Length logicalRightLength = style()->logicalRight();
 
   /*---------------------------------------------------------------------------*\
    * For the purposes of this section and the next, the term "static position"
@@ -2876,17 +2943,18 @@ void RenderBox::computePositionedLogicalWidth() {
 
   // see FIXME 1
   // Calculate the static distance if needed.
-  computeInlineStaticDistance(logicalLeft, logicalRight, this, containerBlock,
-                              containerLogicalWidth);
+  computeInlineStaticDistance(logicalLeftLength, logicalRightLength, this,
+                              containerBlock, containerLogicalWidth, region);
 
   // Calculate constraint equation values for 'width' case.
   LayoutUnit logicalWidthResult;
   LayoutUnit logicalLeftResult;
   computePositionedLogicalWidthUsing(
       style()->logicalWidth(), containerBlock, containerDirection,
-      containerLogicalWidth, bordersPlusPadding, logicalLeft, logicalRight,
-      marginLogicalLeft, marginLogicalRight, logicalWidthResult,
-      marginLogicalLeftAlias, marginLogicalRightAlias, logicalLeftResult);
+      containerLogicalWidth, bordersPlusPadding, logicalLeftLength,
+      logicalRightLength, marginLogicalLeft, marginLogicalRight,
+      logicalWidthResult, marginLogicalLeftAlias, marginLogicalRightAlias,
+      logicalLeftResult);
   setLogicalWidth(logicalWidthResult);
   setLogicalLeft(logicalLeftResult);
 
@@ -2899,9 +2967,10 @@ void RenderBox::computePositionedLogicalWidth() {
 
     computePositionedLogicalWidthUsing(
         style()->logicalMaxWidth(), containerBlock, containerDirection,
-        containerLogicalWidth, bordersPlusPadding, logicalLeft, logicalRight,
-        marginLogicalLeft, marginLogicalRight, maxLogicalWidth,
-        maxMarginLogicalLeft, maxMarginLogicalRight, maxLogicalLeftPos);
+        containerLogicalWidth, bordersPlusPadding, logicalLeftLength,
+        logicalRightLength, marginLogicalLeft, marginLogicalRight,
+        maxLogicalWidth, maxMarginLogicalLeft, maxMarginLogicalRight,
+        maxLogicalLeftPos);
 
     if (logicalWidth() > maxLogicalWidth) {
       setLogicalWidth(maxLogicalWidth);
@@ -2920,9 +2989,10 @@ void RenderBox::computePositionedLogicalWidth() {
 
     computePositionedLogicalWidthUsing(
         style()->logicalMinWidth(), containerBlock, containerDirection,
-        containerLogicalWidth, bordersPlusPadding, logicalLeft, logicalRight,
-        marginLogicalLeft, marginLogicalRight, minLogicalWidth,
-        minMarginLogicalLeft, minMarginLogicalRight, minLogicalLeftPos);
+        containerLogicalWidth, bordersPlusPadding, logicalLeftLength,
+        logicalRightLength, marginLogicalLeft, marginLogicalRight,
+        minLogicalWidth, minMarginLogicalLeft, minMarginLogicalRight,
+        minLogicalLeftPos);
 
     if (logicalWidth() < minLogicalWidth) {
       setLogicalWidth(minLogicalWidth);
@@ -2937,15 +3007,32 @@ void RenderBox::computePositionedLogicalWidth() {
     computePositionedLogicalWidthUsing(
         Length(minPreferredLogicalWidth() - bordersPlusPadding, Fixed),
         containerBlock, containerDirection, containerLogicalWidth,
-        bordersPlusPadding, logicalLeft, logicalRight, marginLogicalLeft,
-        marginLogicalRight, logicalWidthResult, marginLogicalLeftAlias,
-        marginLogicalRightAlias, logicalLeftResult);
+        bordersPlusPadding, logicalLeftLength, logicalRightLength,
+        marginLogicalLeft, marginLogicalRight, logicalWidthResult,
+        marginLogicalLeftAlias, marginLogicalRightAlias, logicalLeftResult);
     setLogicalWidth(logicalWidthResult);
     setLogicalLeft(logicalLeftResult);
   }
 
   // Put logicalWidth() into correct form.
   setLogicalWidth(logicalWidth() + bordersPlusPadding);
+
+  // Adjust logicalLeft if we need to for the flipped version of our writing
+  // mode in regions.
+  if (inRenderFlowThread() && !region && isWritingModeRoot() &&
+      isHorizontalWritingMode() == containerBlock->isHorizontalWritingMode()) {
+    LayoutUnit logicalLeftPos = logicalLeft();
+    const RenderBlock* cb = toRenderBlock(containerBlock);
+    LayoutUnit cbPageOffset = offsetFromLogicalTopOfFirstPage - logicalTop();
+    RenderRegion* cbRegion = cb->regionAtBlockOffset(cbPageOffset);
+    cbRegion = cb->clampToStartAndEndRegions(cbRegion);
+    RenderBoxRegionInfo* boxInfo =
+        cb->renderBoxRegionInfo(cbRegion, cbPageOffset);
+    if (boxInfo) {
+      logicalLeftPos += boxInfo->logicalLeft();
+      setLogicalLeft(logicalLeftPos);
+    }
+  }
 }
 
 static void computeLogicalLeftPositionedOffset(
@@ -2965,20 +3052,10 @@ static void computeLogicalLeftPositionedOffset(
     logicalLeftPos +=
         (child->isHorizontalWritingMode() ? containerBlock->borderRight()
                                           : containerBlock->borderBottom());
-  } else {
+  } else
     logicalLeftPos +=
         (child->isHorizontalWritingMode() ? containerBlock->borderLeft()
                                           : containerBlock->borderTop());
-
-    // If our container block is an RTL RenderFlowThread, then we also have to
-    // add in the region offset.
-    if (child->inRenderFlowThread() && containerBlock->isRenderFlowThread() &&
-        (child->isHorizontalWritingMode() ==
-         containerBlock->isHorizontalWritingMode()) &&
-        containerBlock->style()->direction() == RTL)
-      logicalLeftPos +=
-          toRenderFlowThread(containerBlock)->contentLogicalLeftOfFirstRegion();
-  }
 }
 
 void RenderBox::computePositionedLogicalWidthUsing(
@@ -3255,8 +3332,8 @@ void RenderBox::computePositionedLogicalHeight() {
       isHorizontal ? (isFlipped ? m_marginTop : m_marginBottom)
                    : (isFlipped ? m_marginLeft : m_marginRight);
 
-  Length logicalTop = style()->logicalTop();
-  Length logicalBottom = style()->logicalBottom();
+  Length logicalTopLength = style()->logicalTop();
+  Length logicalBottomLength = style()->logicalBottom();
 
   /*---------------------------------------------------------------------------*\
    * For the purposes of this section and the next, the term "static position"
@@ -3277,7 +3354,8 @@ void RenderBox::computePositionedLogicalHeight() {
 
   // see FIXME 1
   // Calculate the static distance if needed.
-  computeBlockStaticDistance(logicalTop, logicalBottom, this, containerBlock);
+  computeBlockStaticDistance(logicalTopLength, logicalBottomLength, this,
+                             containerBlock);
 
   LayoutUnit logicalHeightResult;  // Needed to compute overflow.
   LayoutUnit logicalTopPos;
@@ -3285,8 +3363,9 @@ void RenderBox::computePositionedLogicalHeight() {
   // Calculate constraint equation values for 'height' case.
   computePositionedLogicalHeightUsing(
       style()->logicalHeight(), containerBlock, containerLogicalHeight,
-      bordersPlusPadding, logicalTop, logicalBottom, marginBefore, marginAfter,
-      logicalHeightResult, marginBeforeAlias, marginAfterAlias, logicalTopPos);
+      bordersPlusPadding, logicalTopLength, logicalBottomLength, marginBefore,
+      marginAfter, logicalHeightResult, marginBeforeAlias, marginAfterAlias,
+      logicalTopPos);
   setLogicalTop(logicalTopPos);
 
   // Avoid doing any work in the common case (where the values of min-height and
@@ -3302,7 +3381,7 @@ void RenderBox::computePositionedLogicalHeight() {
 
     computePositionedLogicalHeightUsing(
         style()->logicalMaxHeight(), containerBlock, containerLogicalHeight,
-        bordersPlusPadding, logicalTop, logicalBottom, marginBefore,
+        bordersPlusPadding, logicalTopLength, logicalBottomLength, marginBefore,
         marginAfter, maxLogicalHeight, maxMarginBefore, maxMarginAfter,
         maxLogicalTopPos);
 
@@ -3323,7 +3402,7 @@ void RenderBox::computePositionedLogicalHeight() {
 
     computePositionedLogicalHeightUsing(
         style()->logicalMinHeight(), containerBlock, containerLogicalHeight,
-        bordersPlusPadding, logicalTop, logicalBottom, marginBefore,
+        bordersPlusPadding, logicalTopLength, logicalBottomLength, marginBefore,
         marginAfter, minLogicalHeight, minMarginBefore, minMarginAfter,
         minLogicalTopPos);
 
@@ -3337,6 +3416,23 @@ void RenderBox::computePositionedLogicalHeight() {
 
   // Set final height value.
   setLogicalHeight(logicalHeightResult + bordersPlusPadding);
+
+  // Adjust logicalTop if we need to for perpendicular writing modes in regions.
+  if (inRenderFlowThread() &&
+      isHorizontalWritingMode() != containerBlock->isHorizontalWritingMode()) {
+    LayoutUnit logicalTopPos = logicalTop();
+    const RenderBlock* cb = toRenderBlock(containerBlock);
+    LayoutUnit cbPageOffset =
+        cb->offsetFromLogicalTopOfFirstPage() - logicalLeft();
+    RenderRegion* cbRegion = cb->regionAtBlockOffset(cbPageOffset);
+    cbRegion = cb->clampToStartAndEndRegions(cbRegion);
+    RenderBoxRegionInfo* boxInfo =
+        cb->renderBoxRegionInfo(cbRegion, cbPageOffset);
+    if (boxInfo) {
+      logicalTopPos += boxInfo->logicalLeft();
+      setLogicalTop(logicalTopPos);
+    }
+  }
 }
 
 static void computeLogicalTopPositionedOffset(
@@ -3373,15 +3469,6 @@ static void computeLogicalTopPositionedOffset(
     else
       logicalTopPos += containerBlock->borderLeft();
   }
-
-  // If our container block is an RTL RenderFlowThread, then we also have to add
-  // in the region offset.
-  if (child->inRenderFlowThread() && containerBlock->isRenderFlowThread() &&
-      (child->isHorizontalWritingMode() !=
-       containerBlock->isHorizontalWritingMode()) &&
-      containerBlock->style()->direction() == RTL)
-    logicalTopPos +=
-        toRenderFlowThread(containerBlock)->contentLogicalLeftOfFirstRegion();
 }
 
 void RenderBox::computePositionedLogicalHeightUsing(
@@ -3586,7 +3673,8 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
   \*-----------------------------------------------------------------------*/
   // see FIXME 1
   computeInlineStaticDistance(logicalLeft, logicalRight, this, containerBlock,
-                              containerLogicalWidth);
+                              containerLogicalWidth,
+                              0);  // FIXME: Pass the region.
 
   /*-----------------------------------------------------------------------*\
    * 3. If 'left' or 'right' are 'auto', replace any 'auto' on 'margin-left'

@@ -1049,11 +1049,12 @@ static void setStaticPositions(RenderBlock* block, RenderBox* child) {
   }
 
   if (child->style()->isOriginalDisplayInlineType())
-    child->layer()->setStaticInlinePosition(
+    block->setStaticInlinePositionForChild(
+        child, blockHeight,
         block->startAlignedOffsetForLine(child, blockHeight, false));
   else
-    child->layer()->setStaticInlinePosition(
-        block->startOffsetForContent(blockHeight));
+    block->setStaticInlinePositionForChild(
+        child, blockHeight, block->startOffsetForContent(blockHeight));
   child->layer()->setStaticBlockPosition(blockHeight);
 }
 
@@ -2623,7 +2624,8 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
       RenderBox* box = toRenderBox(current.m_obj);
       bool isInlineType = box->style()->isOriginalDisplayInlineType();
       if (!isInlineType)
-        box->layer()->setStaticInlinePosition(
+        m_block->setStaticInlinePositionForChild(
+            box, m_block->logicalHeight(),
             m_block->startOffsetForContent(m_block->logicalHeight()));
       else {
         // If our original display was an INLINE type, then we can go ahead

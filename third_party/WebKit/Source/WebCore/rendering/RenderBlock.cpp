@@ -1407,13 +1407,13 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
     // considered by our children. They are
     // effectively clamped to our region range.
     LayoutUnit oldHeight = logicalHeight();
-    setLogicalHeight(INT_MAX / 2);  // FIXME: With the eventual refactoring of
-                                    // logical height computation to be
-                                    // region-aware, we can avoid this hack.
+    LayoutUnit oldLogicalTop = logicalTop();
+    setLogicalHeight(INT_MAX / 2);
     computeLogicalHeight();
     enclosingRenderFlowThread()->setRegionRangeForBox(
         this, offsetFromLogicalTopOfFirstPage());
     setLogicalHeight(oldHeight);
+    setLogicalTop(oldLogicalTop);
   }
 
   // We use four values, maxTopPos, maxTopNeg, maxBottomPos, and maxBottomNeg,
@@ -1732,11 +1732,11 @@ void RenderBlock::adjustPositionedBlock(RenderBox* child,
   bool isHorizontal = isHorizontalWritingMode();
   bool hasStaticBlockPosition =
       child->style()->hasStaticBlockPosition(isHorizontal);
-  RenderLayer* childLayer = child->layer();
-
-  childLayer->setStaticInlinePosition(startOffsetForContent(logicalHeight()));
 
   LayoutUnit logicalTop = logicalHeight();
+  setStaticInlinePositionForChild(child, logicalTop,
+                                  startOffsetForContent(logicalTop));
+
   if (!marginInfo.canCollapseWithMarginBefore()) {
     child->computeBlockDirectionMargins(this);
     LayoutUnit marginBefore = marginBeforeForChild(child);
@@ -1751,6 +1751,8 @@ void RenderBlock::adjustPositionedBlock(RenderBox* child,
     }
     logicalTop += (collapsedBeforePos - collapsedBeforeNeg) - marginBefore;
   }
+
+  RenderLayer* childLayer = child->layer();
   if (childLayer->staticBlockPosition() != logicalTop) {
     childLayer->setStaticBlockPosition(logicalTop);
     if (hasStaticBlockPosition)
@@ -2663,7 +2665,29 @@ bool RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
     if (r->needsPositionedMovementLayoutOnly() &&
         r->tryLayoutDoingPositionedMovementOnly())
       r->setNeedsLayout(false);
+
+    // If we are in a flow thread, go ahead and compute a vertical position for
+    // our object now.
+    // If it's wrong we'll lay out again.
+    LayoutUnit oldLogicalTop = 0;
+    bool checkForPaginationRelayout =
+        r->needsLayout() && view()->layoutState()->isPaginated() &&
+        view()->layoutState()->pageLogicalHeight();
+    if (checkForPaginationRelayout) {
+      if (isHorizontalWritingMode() == r->isHorizontalWritingMode())
+        r->computeLogicalHeight();
+      else
+        r->computeLogicalWidth();
+      oldLogicalTop = logicalTopForChild(r);
+    }
+
     r->layoutIfNeeded();
+
+    // Lay out again if our estimate was wrong.
+    if (checkForPaginationRelayout && logicalTopForChild(r) != oldLogicalTop) {
+      r->setChildNeedsLayout(true, false);
+      r->layoutIfNeeded();
+    }
   }
 
   if (hasColumns())
@@ -7402,6 +7426,7 @@ LayoutUnit RenderBlock::adjustForUnsplittableChild(RenderBox* child,
                                                    bool includeMargins) {
   bool isUnsplittable = child->isReplaced() ||
                         child->hasUnsplittableScrollingOverflow() ||
+                        child->isWritingModeRoot() ||
                         child->style()->columnBreakInside() == PBAVOID ||
                         child->style()->regionBreakInside() == PBAVOID;
   if (!isUnsplittable)
@@ -7659,6 +7684,17 @@ RenderRegion* RenderBlock::regionAtBlockOffset(LayoutUnit blockOffset) const {
 
   return flowThread->renderRegionForLine(
       offsetFromLogicalTopOfFirstPage() + blockOffset, true);
+}
+
+void RenderBlock::setStaticInlinePositionForChild(RenderBox* child,
+                                                  LayoutUnit blockOffset,
+                                                  LayoutUnit inlinePosition) {
+  if (inRenderFlowThread()) {
+    // Shift the inline position to exclude the region offset.
+    inlinePosition +=
+        startOffsetForContent() - startOffsetForContent(blockOffset);
+  }
+  child->layer()->setStaticInlinePosition(inlinePosition);
 }
 
 bool RenderBlock::logicalWidthChangedInRegions() const {

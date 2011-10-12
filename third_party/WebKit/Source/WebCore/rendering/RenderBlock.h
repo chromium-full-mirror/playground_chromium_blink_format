@@ -466,6 +466,15 @@ class RenderBlock : public RenderBox {
   LayoutUnit logicalRightOffsetForContent() const {
     return logicalLeftOffsetForContent() + availableLogicalWidth();
   }
+  LayoutUnit startOffsetForContent() const {
+    return style()->isLeftToRightDirection()
+               ? logicalLeftOffsetForContent()
+               : logicalWidth() - logicalRightOffsetForContent();
+  }
+
+  void setStaticInlinePositionForChild(RenderBox*,
+                                       LayoutUnit blockOffset,
+                                       LayoutUnit inlinePosition);
 
   LayoutUnit computeStartPositionDeltaForChildAvoidingFloats(
       const RenderBox* child,
@@ -1316,7 +1325,6 @@ class RenderBlock : public RenderBox {
                                                 // offset that shifts to the top
                                                 // of the next page/column.
 
-  LayoutUnit offsetFromLogicalTopOfFirstPage() const;
   LayoutUnit pageLogicalHeightForOffset(LayoutUnit offset) const;
   LayoutUnit pageRemainingLogicalHeightForOffset(
       LayoutUnit offset,
@@ -1350,10 +1358,11 @@ class RenderBlock : public RenderBox {
   bool lineWidthForPaginatedLineChanged(RootInlineBox*,
                                         LayoutUnit lineDelta = 0) const;
 
-  RenderRegion* regionAtBlockOffset(LayoutUnit) const;
   bool logicalWidthChangedInRegions() const;
 
  public:
+  LayoutUnit offsetFromLogicalTopOfFirstPage() const;
+  RenderRegion* regionAtBlockOffset(LayoutUnit) const;
   RenderRegion* clampToStartAndEndRegions(RenderRegion*) const;
 
  private:
