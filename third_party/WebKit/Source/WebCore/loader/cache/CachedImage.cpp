@@ -96,7 +96,7 @@ void CachedImage::didAddClient(CachedResourceClient* c) {
   }
 
   if (m_image && !m_image->isNull() &&
-      c->type() == CachedImageClient::expectedType())
+      c->resourceClientType() == CachedImageClient::expectedType())
     static_cast<CachedImageClient*>(c)->imageChanged(this);
 
   CachedResource::didAddClient(c);

@@ -117,7 +117,9 @@ class CachedImageClient : public CachedResourceClient {
  public:
   virtual ~CachedImageClient() {}
   static CachedResourceClientType expectedType() { return ImageType; }
-  virtual CachedResourceClientType type() { return expectedType(); }
+  virtual CachedResourceClientType resourceClientType() {
+    return expectedType();
+  }
 
   // Called whenever a frame of an image changes, either because we got more
   // data from the network or

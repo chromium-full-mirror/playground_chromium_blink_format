@@ -53,7 +53,7 @@ class CachedResourceClientWalker {
       CachedResourceClient* next = m_clientVector[m_index++];
       if (m_clientSet.contains(next) &&
           (T::expectedType() == CachedResourceClient::expectedType() ||
-           next->type() == T::expectedType()))
+           next->resourceClientType() == T::expectedType()))
         return static_cast<T*>(next);
     }
 
