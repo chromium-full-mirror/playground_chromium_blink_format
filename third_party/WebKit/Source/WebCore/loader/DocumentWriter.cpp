@@ -63,9 +63,10 @@ DocumentWriter::DocumentWriter(Frame* frame)
 // This is only called by ScriptController::executeIfJavaScriptURL
 // and always contains the result of evaluating a javascript: url.
 // This is the <iframe src="javascript:'html'"> case.
-void DocumentWriter::replaceDocument(const String& source) {
+void DocumentWriter::replaceDocument(const String& source,
+                                     Document* ownerDocument) {
   m_frame->loader()->stopAllLoaders();
-  begin(m_frame->document()->url(), true, InheritSecurityOrigin);
+  begin(m_frame->document()->url(), true, ownerDocument);
 
   if (!source.isNull()) {
     if (!m_hasReceivedSomeData) {
@@ -105,9 +106,7 @@ PassRefPtr<Document> DocumentWriter::createDocument(const KURL& url) {
 
 void DocumentWriter::begin(const KURL& urlReference,
                            bool dispatch,
-                           SecurityOriginSource originSource) {
-  RefPtr<Document> oldDocument = m_frame->document();
-
+                           Document* ownerDocument) {
   // We grab a local copy of the URL because it's easy for callers to supply
   // a URL that will be deallocated during the execution of this function.
   // For example, see <https://bugs.webkit.org/show_bug.cgi?id=66360>.
@@ -141,9 +140,9 @@ void DocumentWriter::begin(const KURL& urlReference,
 
   if (m_decoder)
     document->setDecoder(m_decoder.get());
-  if (originSource == InheritSecurityOrigin) {
-    document->setCookieURL(oldDocument->cookieURL());
-    document->setSecurityOrigin(oldDocument->securityOrigin());
+  if (ownerDocument) {
+    document->setCookieURL(ownerDocument->cookieURL());
+    document->setSecurityOrigin(ownerDocument->securityOrigin());
   }
 
   m_frame->domWindow()->setURL(document->url());
