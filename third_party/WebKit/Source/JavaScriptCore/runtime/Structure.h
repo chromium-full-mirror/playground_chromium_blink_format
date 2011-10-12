@@ -407,6 +407,7 @@ inline const ClassInfo* JSCell::classInfo() const {
 ALWAYS_INLINE void MarkStack::internalAppend(JSCell* cell) {
   ASSERT(!m_isCheckingForDefaultMarkViolation);
   ASSERT(cell);
+  m_visitCount++;
   if (Heap::testAndSetMarked(cell))
     return;
   if (cell->structure() && cell->structure()->typeInfo().type() >= CompoundType)

@@ -109,6 +109,8 @@ class MarkStack {
 
   void reset();
 
+  size_t visitCount() const { return m_visitCount; }
+
 #if ENABLE(SIMPLE_HEAP_PROFILING)
   VTableSpectrum m_visitedTypeCounts;
 #endif
@@ -147,6 +149,8 @@ class MarkStack {
   bool m_isCheckingForDefaultMarkViolation;
   bool m_isDraining;
 #endif
+ protected:
+  size_t m_visitCount;
 };
 
 inline MarkStack::MarkStack(void* jsArrayVPtr)
@@ -157,7 +161,8 @@ inline MarkStack::MarkStack(void* jsArrayVPtr)
       m_isCheckingForDefaultMarkViolation(false),
       m_isDraining(false)
 #endif
-{
+      ,
+      m_visitCount(0) {
 }
 
 inline MarkStack::~MarkStack() {
@@ -263,6 +268,7 @@ inline void MarkStackArray<T>::shrinkAllocation(size_t size) {
 inline void MarkStack::append(JSValue* slot, size_t count) {
   if (!count)
     return;
+  m_visitCount += count;
 #if ENABLE(GC_VALIDATION)
   validateSet(slot, count);
 #endif
