@@ -105,6 +105,7 @@ class TestPopupMenuClient : public PopupMenuClient {
                           false /* has text direction override */);
   }
   virtual PopupMenuStyle menuStyle() const { return itemStyle(0); }
+  virtual LayoutRect boundingBoxRect() const { return LayoutRect(); }
   virtual int clientInsetLeft() const { return 0; }
   virtual int clientInsetRight() const { return 0; }
   virtual int clientPaddingLeft() const { return 0; }
@@ -271,8 +272,6 @@ class SelectPopupMenuTest : public testing::Test {
     urlRequest.setURL(WebURL(GURL(baseURL + fileName)));
     frame->loadRequest(urlRequest);
   }
-
-  virtual LayoutRect boundingBoxRect() const { return LayoutRect(); }
 
  protected:
   TestWebViewClient m_webviewClient;
