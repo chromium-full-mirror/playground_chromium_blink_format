@@ -218,7 +218,6 @@ class JSCallbackObject : public Parent {
       EnumerationMode mode = ExcludeDontEnumProperties);
 
   virtual double toNumber(ExecState*) const;
-  virtual UString toString(ExecState*) const;
 
   virtual ConstructType getConstructData(ConstructData&);
   static ConstructType getConstructData(JSCell*, ConstructData&);

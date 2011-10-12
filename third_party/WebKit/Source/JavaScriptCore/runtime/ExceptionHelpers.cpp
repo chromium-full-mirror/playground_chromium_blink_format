@@ -45,8 +45,12 @@ const ClassInfo InterruptedExecutionError::s_info = {
     "InterruptedExecutionError", &Base::s_info, 0, 0,
     CREATE_METHOD_TABLE(InterruptedExecutionError)};
 
-UString InterruptedExecutionError::toString(ExecState*) const {
-  return "JavaScript execution exceeded timeout.";
+JSValue InterruptedExecutionError::defaultValue(
+    ExecState* exec,
+    PreferredPrimitiveType hint) const {
+  if (hint == PreferString)
+    return jsNontrivialString(exec, "JavaScript execution exceeded timeout.");
+  return JSValue(std::numeric_limits<double>::quiet_NaN());
 }
 
 JSObject* createInterruptedExecutionException(JSGlobalData* globalData) {
@@ -65,8 +69,12 @@ const ClassInfo TerminatedExecutionError::s_info = {
     "TerminatedExecutionError", &Base::s_info, 0, 0,
     CREATE_METHOD_TABLE(TerminatedExecutionError)};
 
-UString TerminatedExecutionError::toString(ExecState*) const {
-  return "JavaScript execution terminated.";
+JSValue TerminatedExecutionError::defaultValue(
+    ExecState* exec,
+    PreferredPrimitiveType hint) const {
+  if (hint == PreferString)
+    return jsNontrivialString(exec, "JavaScript execution terminated.");
+  return JSValue(std::numeric_limits<double>::quiet_NaN());
 }
 
 JSObject* createTerminatedExecutionException(JSGlobalData* globalData) {

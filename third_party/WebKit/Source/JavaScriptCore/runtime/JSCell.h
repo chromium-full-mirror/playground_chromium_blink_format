@@ -85,7 +85,7 @@ class JSCell {
   bool getPrimitiveNumber(ExecState*, double& number, JSValue&) const;
   bool toBoolean(ExecState*) const;
   virtual double toNumber(ExecState*) const;
-  virtual UString toString(ExecState*) const;
+  UString toString(ExecState*) const;
   JSObject* toObject(ExecState*, JSGlobalObject*) const;
 
   static void visitChildren(JSCell*, SlotVisitor&);

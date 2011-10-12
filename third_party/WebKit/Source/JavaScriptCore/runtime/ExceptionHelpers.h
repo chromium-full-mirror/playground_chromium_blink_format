@@ -60,7 +60,7 @@ class InterruptedExecutionError : public JSNonFinalObject {
       : JSNonFinalObject(globalData,
                          globalData.interruptedExecutionErrorStructure.get()) {}
 
-  virtual UString toString(ExecState*) const;
+  virtual JSValue defaultValue(ExecState*, PreferredPrimitiveType) const;
 
  public:
   typedef JSNonFinalObject Base;
@@ -89,7 +89,7 @@ class TerminatedExecutionError : public JSNonFinalObject {
       : JSNonFinalObject(globalData,
                          globalData.terminatedExecutionErrorStructure.get()) {}
 
-  virtual UString toString(ExecState*) const;
+  virtual JSValue defaultValue(ExecState*, PreferredPrimitiveType) const;
 
  public:
   typedef JSNonFinalObject Base;
