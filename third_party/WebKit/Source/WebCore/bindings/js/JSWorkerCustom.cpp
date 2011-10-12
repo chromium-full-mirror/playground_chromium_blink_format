@@ -66,7 +66,7 @@ JSWorkerConstructor::constructJSWorker(ExecState* exec) {
 
   ExceptionCode ec = 0;
   RefPtr<Worker> worker =
-      Worker::create(ustringToString(scriptURL), window->document(), ec);
+      Worker::create(window->document(), ustringToString(scriptURL), ec);
   if (ec) {
     setDOMException(exec, ec);
     return JSValue::encode(JSValue());

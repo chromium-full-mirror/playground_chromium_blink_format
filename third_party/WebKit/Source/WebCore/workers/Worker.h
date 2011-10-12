@@ -51,8 +51,8 @@ typedef int ExceptionCode;
 
 class Worker : public AbstractWorker, private WorkerScriptLoaderClient {
  public:
-  static PassRefPtr<Worker> create(const String& url,
-                                   ScriptExecutionContext*,
+  static PassRefPtr<Worker> create(ScriptExecutionContext*,
+                                   const String& url,
                                    ExceptionCode&);
   virtual ~Worker();
 

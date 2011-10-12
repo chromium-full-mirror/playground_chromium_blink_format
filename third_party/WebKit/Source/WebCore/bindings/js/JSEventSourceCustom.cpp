@@ -62,7 +62,7 @@ JSEventSourceConstructor::constructJSEventSource(ExecState* exec) {
 
   ExceptionCode ec = 0;
   RefPtr<EventSource> eventSource =
-      EventSource::create(ustringToString(url), context, ec);
+      EventSource::create(context, ustringToString(url), ec);
   if (ec) {
     setDOMException(exec, ec);
     return JSValue::encode(JSValue());

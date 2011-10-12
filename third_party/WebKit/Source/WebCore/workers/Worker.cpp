@@ -54,8 +54,8 @@ inline Worker::Worker(ScriptExecutionContext* context)
     : AbstractWorker(context),
       m_contextProxy(WorkerContextProxy::create(this)) {}
 
-PassRefPtr<Worker> Worker::create(const String& url,
-                                  ScriptExecutionContext* context,
+PassRefPtr<Worker> Worker::create(ScriptExecutionContext* context,
+                                  const String& url,
                                   ExceptionCode& ec) {
   RefPtr<Worker> worker = adoptRef(new Worker(context));
 

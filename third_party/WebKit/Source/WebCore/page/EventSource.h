@@ -55,8 +55,8 @@ class EventSource : public RefCounted<EventSource>,
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  static PassRefPtr<EventSource> create(const String& url,
-                                        ScriptExecutionContext*,
+  static PassRefPtr<EventSource> create(ScriptExecutionContext*,
+                                        const String& url,
                                         ExceptionCode&);
   virtual ~EventSource();
 
