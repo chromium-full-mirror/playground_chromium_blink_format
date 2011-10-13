@@ -42,6 +42,7 @@
 #include "PopStateEvent.h"
 #include "ProgressEvent.h"
 #include "WebKitAnimationEvent.h"
+#include "WebKitTransitionEvent.h"
 
 #include "OptionsObject.h"
 #include "V8Binding.h"
@@ -58,6 +59,7 @@
 #include "V8ProgressEvent.h"
 #include "V8Proxy.h"
 #include "V8WebKitAnimationEvent.h"
+#include "V8WebKitTransitionEvent.h"
 
 #include <wtf/RefPtr.h>
 
@@ -154,5 +156,10 @@ INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_POP_STATE_EVENT(DICTIONARY_START,
                                                          DICTIONARY_END,
                                                          FILL_PARENT_PROPERTIES,
                                                          FILL_PROPERTY)
+INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_WEBKIT_TRANSITION_EVENT(
+    DICTIONARY_START,
+    DICTIONARY_END,
+    FILL_PARENT_PROPERTIES,
+    FILL_PROPERTY)
 
 }  // namespace WebCore
