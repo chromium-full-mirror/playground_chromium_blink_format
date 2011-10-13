@@ -27,6 +27,8 @@
 #include "config.h"
 #include "WebErrors.h"
 
+#include "WKError.h"
+#include "WebError.h"
 #include <WebCore/ResourceError.h>
 #include <WebCore/ResourceRequest.h>
 #include <WebCore/ResourceResponse.h>
@@ -37,18 +39,6 @@
 using namespace WebCore;
 
 namespace WebKit {
-
-// copied from WebKit/Misc/WebKitErrors[Private].h
-enum {
-  WebKitErrorCannotShowMIMEType = 100,
-  WebKitErrorCannotShowURL = 101,
-  WebKitErrorFrameLoadInterruptedByPolicyChange = 102,
-  WebKitErrorCannotUseRestrictedPort = 103,
-  WebKitErrorCannotFindPlugIn = 200,
-  WebKitErrorCannotLoadPlugIn = 201,
-  WebKitErrorJavaUnavailable = 202,
-  WebKitErrorPluginWillHandleLoad = 203
-};
 
 ResourceError cancelledError(const ResourceRequest& request) {
   ResourceError error = ResourceError(
@@ -62,22 +52,24 @@ ResourceError cancelledError(const ResourceRequest& request) {
 
 ResourceError blockedError(const ResourceRequest& request) {
   return ResourceError(
-      "WebKit", WebKitErrorCannotUseRestrictedPort, request.url().string(),
+      WebError::webKitErrorDomain(), kWKErrorCodeCannotUseRestrictedPort,
+      request.url().string(),
       QCoreApplication::translate("QWebFrame", "Request blocked", 0,
                                   QCoreApplication::UnicodeUTF8));
 }
 
 ResourceError cannotShowURLError(const ResourceRequest& request) {
   return ResourceError(
-      "WebKit", WebKitErrorCannotShowURL, request.url().string(),
+      WebError::webKitErrorDomain(), kWKErrorCodeCannotShowURL,
+      request.url().string(),
       QCoreApplication::translate("QWebFrame", "Cannot show URL", 0,
                                   QCoreApplication::UnicodeUTF8));
 }
 
 ResourceError interruptedForPolicyChangeError(const ResourceRequest& request) {
   return ResourceError(
-      "WebKit", WebKitErrorFrameLoadInterruptedByPolicyChange,
-      request.url().string(),
+      WebError::webKitErrorDomain(),
+      kWKErrorCodeFrameLoadInterruptedByPolicyChange, request.url().string(),
       QCoreApplication::translate("QWebFrame",
                                   "Frame load interrupted by policy change", 0,
                                   QCoreApplication::UnicodeUTF8));
@@ -85,7 +77,8 @@ ResourceError interruptedForPolicyChangeError(const ResourceRequest& request) {
 
 ResourceError cannotShowMIMETypeError(const ResourceResponse& response) {
   return ResourceError(
-      "WebKit", WebKitErrorCannotShowMIMEType, response.url().string(),
+      WebError::webKitErrorDomain(), kWKErrorCodeCannotShowMIMEType,
+      response.url().string(),
       QCoreApplication::translate("QWebFrame", "Cannot show mimetype", 0,
                                   QCoreApplication::UnicodeUTF8));
 }
@@ -99,7 +92,8 @@ ResourceError fileDoesNotExistError(const ResourceResponse& response) {
 
 ResourceError pluginWillHandleLoadError(const ResourceResponse& response) {
   return ResourceError(
-      "WebKit", WebKitErrorPluginWillHandleLoad, response.url().string(),
+      WebError::webKitErrorDomain(), kWKErrorCodePlugInWillHandleLoad,
+      response.url().string(),
       QCoreApplication::translate("QWebFrame",
                                   "Loading is handled by the media engine", 0,
                                   QCoreApplication::UnicodeUTF8));
