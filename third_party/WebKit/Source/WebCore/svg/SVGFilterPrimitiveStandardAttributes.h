@@ -83,6 +83,8 @@ class SVGFilterPrimitiveStandardAttributes : public SVGStyledElement {
   END_DECLARE_ANIMATED_PROPERTIES
 };
 
+void invalidateFilterPrimitiveParent(SVGElement*);
+
 }  // namespace WebCore
 
 #endif  // ENABLE(SVG)
