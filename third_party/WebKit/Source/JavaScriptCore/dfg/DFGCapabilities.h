@@ -29,10 +29,10 @@
 #include "Interpreter.h"
 #include <wtf/Platform.h>
 
+#include "DFGNode.h"
+
 namespace JSC {
 namespace DFG {
-
-#define ENABLE_DFG_RESTRICTIONS 1
 
 #if ENABLE(DFG_JIT)
 // Fast check functions; if they return true it is still necessary to
@@ -147,7 +147,7 @@ inline bool canCompileOpcode(OpcodeID opcodeID) {
     // on strings, which currently will cause speculation failures in some
     // cases.
     case op_new_regexp:
-#if ENABLE(DFG_RESTRICTIONS)
+#if DFG_ENABLE(RESTRICTIONS)
       return false;
 #else
       return true;

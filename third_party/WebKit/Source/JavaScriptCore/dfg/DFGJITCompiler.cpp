@@ -47,12 +47,12 @@ void JITCompiler::exitSpeculativeWithOSR(
   // 1) Pro-forma stuff.
   exit.m_check.link(this);
 
-#if ENABLE(DFG_DEBUG_VERBOSE)
+#if DFG_ENABLE(DEBUG_VERBOSE)
   fprintf(stderr, "OSR exit for Node @%d (bc#%u) at JIT offset 0x%x  ",
           (int)exit.m_nodeIndex, exit.m_bytecodeIndex, debugOffset());
   exit.dump(stderr);
 #endif
-#if ENABLE(DFG_VERBOSE_SPECULATION_FAILURE)
+#if DFG_ENABLE(VERBOSE_SPECULATION_FAILURE)
   SpeculationFailureDebugInfo* debugInfo = new SpeculationFailureDebugInfo;
   debugInfo->codeBlock = m_codeBlock;
   debugInfo->debugOffset = debugOffset();
@@ -60,11 +60,11 @@ void JITCompiler::exitSpeculativeWithOSR(
   debugCall(debugOperationPrintSpeculationFailure, debugInfo);
 #endif
 
-#if ENABLE(DFG_JIT_BREAK_ON_SPECULATION_FAILURE)
+#if DFG_ENABLE(JIT_BREAK_ON_SPECULATION_FAILURE)
   breakpoint();
 #endif
 
-#if ENABLE(DFG_SUCCESS_STATS)
+#if DFG_ENABLE(SUCCESS_STATS)
   static SamplingCounter counter("SpeculationFailure");
   emitCount(counter);
 #endif
@@ -170,7 +170,7 @@ void JITCompiler::exitSpeculativeWithOSR(
     }
   }
 
-#if ENABLE(DFG_DEBUG_VERBOSE)
+#if DFG_ENABLE(DEBUG_VERBOSE)
   fprintf(stderr, "  ");
   if (numberOfPoisonedVirtualRegisters)
     fprintf(stderr, "Poisoned=%u ", numberOfPoisonedVirtualRegisters);
@@ -557,7 +557,7 @@ void JITCompiler::exitSpeculativeWithOSR(
   move(TrustedImmPtr(jumpTarget), GPRInfo::regT1);
   jump(GPRInfo::regT1);
 
-#if ENABLE(DFG_DEBUG_VERBOSE)
+#if DFG_ENABLE(DEBUG_VERBOSE)
   fprintf(stderr, "-> %p\n", jumpTarget);
 #endif
 }
@@ -601,7 +601,7 @@ void JITCompiler::compileBody() {
 // We generate the speculative code path, followed by OSR exit code to return
 // to the old JIT code if speculations fail.
 
-#if ENABLE(DFG_JIT_BREAK_ON_EVERY_FUNCTION)
+#if DFG_ENABLE(JIT_BREAK_ON_EVERY_FUNCTION)
   // Handy debug tool!
   breakpoint();
 #endif
@@ -647,7 +647,7 @@ void JITCompiler::compileBody() {
 
 void JITCompiler::link(LinkBuffer& linkBuffer) {
 // Link the code, populate data in CodeBlock data structures.
-#if ENABLE(DFG_DEBUG_VERBOSE)
+#if DFG_ENABLE(DEBUG_VERBOSE)
   fprintf(
       stderr, "JIT code for %p start at [%p, %p). Size = %lu.\n", m_codeBlock,
       linkBuffer.debugAddress(),
@@ -810,7 +810,7 @@ void JITCompiler::compileFunction(JITCode& entry,
   entry = JITCode(linkBuffer.finalizeCode(), JITCode::DFGJIT);
 }
 
-#if ENABLE(DFG_JIT_ASSERT)
+#if DFG_ENABLE(JIT_ASSERT)
 void JITCompiler::jitAssertIsInt32(GPRReg gpr) {
 #if CPU(X86_64)
   Jump checkInt32 =
