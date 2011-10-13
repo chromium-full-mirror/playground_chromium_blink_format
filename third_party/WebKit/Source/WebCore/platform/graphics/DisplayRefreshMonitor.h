@@ -42,8 +42,8 @@ class DisplayRefreshMonitorManager;
 // thread
 //
 class DisplayRefreshMonitorClient {
-  friend DisplayRefreshMonitor;
-  friend DisplayRefreshMonitorManager;
+  friend class DisplayRefreshMonitor;
+  friend class DisplayRefreshMonitorManager;
 
  public:
   DisplayRefreshMonitorClient();
