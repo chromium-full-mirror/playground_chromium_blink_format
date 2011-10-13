@@ -5630,10 +5630,8 @@ JSValue Interpreter::retrieveArguments(CallFrame* callFrame,
     return arguments;
   }
 
-  Arguments* arguments =
-      Arguments::create(functionCallFrame->globalData(), functionCallFrame);
-  arguments->copyRegisters(functionCallFrame->globalData());
-  return arguments;
+  return Arguments::createAndCopyRegisters(functionCallFrame->globalData(),
+                                           functionCallFrame);
 }
 
 JSValue Interpreter::retrieveCaller(CallFrame* callFrame,

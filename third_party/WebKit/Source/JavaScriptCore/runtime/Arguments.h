@@ -69,6 +69,14 @@ class Arguments : public JSNonFinalObject {
     return arguments;
   }
 
+  static Arguments* createAndCopyRegisters(JSGlobalData& globalData,
+                                           CallFrame* callFrame) {
+    Arguments* arguments =
+        new (allocateCell<Arguments>(globalData.heap)) Arguments(callFrame);
+    arguments->finishCreationAndCopyRegisters(callFrame);
+    return arguments;
+  }
+
   static Arguments* createNoParameters(JSGlobalData& globalData,
                                        CallFrame* callFrame) {
     Arguments* arguments = new (allocateCell<Arguments>(globalData.heap))
@@ -123,7 +131,9 @@ class Arguments : public JSNonFinalObject {
       OverridesGetOwnPropertySlot | OverridesVisitChildren |
       OverridesGetPropertyNames | JSObject::StructureFlags;
 
+  void finishCreationButDontCopyRegisters(CallFrame*);
   void finishCreation(CallFrame*);
+  void finishCreationAndCopyRegisters(CallFrame*);
   void finishCreation(CallFrame*, NoParametersType);
 
  private:
@@ -216,7 +226,8 @@ inline Arguments::Arguments(CallFrame* callFrame, NoParametersType)
                        callFrame->lexicalGlobalObject()->argumentsStructure()),
       d(adoptPtr(new ArgumentsData)) {}
 
-inline void Arguments::finishCreation(CallFrame* callFrame) {
+inline void Arguments::finishCreationButDontCopyRegisters(
+    CallFrame* callFrame) {
   Base::finishCreation(callFrame->globalData());
   ASSERT(inherits(&s_info));
 
@@ -255,8 +266,17 @@ inline void Arguments::finishCreation(CallFrame* callFrame) {
   d->overrodeCallee = false;
   d->overrodeCaller = false;
   d->isStrictMode = callFrame->codeBlock()->isStrictMode();
+}
+
+inline void Arguments::finishCreation(CallFrame* callFrame) {
+  finishCreationButDontCopyRegisters(callFrame);
   if (d->isStrictMode)
     copyRegisters(callFrame->globalData());
+}
+
+inline void Arguments::finishCreationAndCopyRegisters(CallFrame* callFrame) {
+  finishCreationButDontCopyRegisters(callFrame);
+  copyRegisters(callFrame->globalData());
 }
 
 inline void Arguments::finishCreation(CallFrame* callFrame, NoParametersType) {
