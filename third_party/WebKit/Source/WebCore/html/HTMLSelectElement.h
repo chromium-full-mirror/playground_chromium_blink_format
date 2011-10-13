@@ -75,7 +75,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   void setRecalcListItems();
   void recalcListItemsIfNeeded();
 
-  const Vector<Element*>& listItems() const;
+  const Vector<HTMLElement*>& listItems() const;
 
   virtual void accessKeyAction(bool sendToAnyElement);
   void accessKeySetSelectedIndex(int);
@@ -160,7 +160,6 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
 
   bool hasPlaceholderLabelOption() const;
 
-  void checkListItems() const;
   void recalcListItemsInternal(bool updateSelectedStates = true);
   void setSelectedIndexInternal(int optionIndex,
                                 bool deselect = true,
@@ -177,7 +176,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   bool usesMenuList() const;
 
   enum SkipDirection { SkipBackwards = -1, SkipForwards = 1 };
-  static int nextValidIndex(const Vector<Element*>& listItems,
+  static int nextValidIndex(const Vector<HTMLElement*>& listItems,
                             int listIndex,
                             SkipDirection,
                             int skip);
@@ -188,7 +187,9 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   int nextSelectableListIndexPageAway(int startIndex, SkipDirection) const;
 
   CollectionCache m_collectionInfo;
-  Vector<Element*> m_listItems;
+  // m_listItems contains HTMLOptionElement, HTMLOptGroupElement, or
+  // HTMLHRElement.
+  Vector<HTMLElement*> m_listItems;
   Vector<bool> m_lastOnChangeSelection;
   Vector<bool> m_cachedStateForActiveSelection;
   DOMTimeStamp m_lastCharTime;
@@ -201,7 +202,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   bool m_userDrivenChange;
   bool m_multiple;
   bool m_activeSelectionState;
-  bool m_recalcListItems;
+  bool m_shouldRecalcListItems;
 };
 
 HTMLSelectElement* toSelectElement(Element*);

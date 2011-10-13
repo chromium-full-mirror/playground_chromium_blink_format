@@ -954,7 +954,7 @@ static AccessibilityObject* optionFromSelection(AtkSelection* selection,
     HTMLSelectElement* selectNode =
         toSelectElement(static_cast<Element*>(renderer->node()));
     int selectedIndex = selectNode->selectedIndex();
-    const Vector<Element*> listItems = selectNode->listItems();
+    const Vector<HTMLElement*> listItems = selectNode->listItems();
 
     if (selectedIndex < 0 ||
         selectedIndex >= static_cast<int>(listItems.size()))
@@ -1037,7 +1037,7 @@ static gint webkit_accessible_selection_get_selection_count(
     HTMLSelectElement* selectNode =
         toSelectElement(static_cast<Element*>(renderer->node()));
     int selectedIndex = selectNode->selectedIndex();
-    const Vector<Element*> listItems = selectNode->listItems();
+    const Vector<HTMLElement*> listItems = selectNode->listItems();
 
     return selectedIndex >= 0 &&
            selectedIndex < static_cast<int>(listItems.size());
