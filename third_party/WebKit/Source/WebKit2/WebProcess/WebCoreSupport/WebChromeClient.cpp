@@ -692,7 +692,7 @@ void WebChromeClient::runOpenPanel(Frame* frame,
 #else
   parameters.allowsDirectoryUpload = false;
 #endif
-  parameters.acceptTypes = fileChooser->settings().acceptTypes;
+  parameters.acceptTypes = fileChooser->settings().deprecatedAcceptTypes;
   parameters.filenames = fileChooser->settings().selectedFiles;
 
   m_page->send(Messages::WebPageProxy::RunOpenPanel(
