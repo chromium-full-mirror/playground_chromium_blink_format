@@ -30,6 +30,9 @@
 
 namespace WebCore {
 
+OverflowEventInit::OverflowEventInit()
+    : orient(0), horizontalOverflow(false), verticalOverflow(false) {}
+
 OverflowEvent::OverflowEvent()
     : Event(eventNames().overflowchangedEvent, false, false),
       m_orient(VERTICAL),
@@ -52,6 +55,13 @@ OverflowEvent::OverflowEvent(bool horizontalOverflowChanged,
   else
     m_orient = VERTICAL;
 }
+
+OverflowEvent::OverflowEvent(const AtomicString& type,
+                             const OverflowEventInit& initializer)
+    : Event(type, initializer),
+      m_orient(initializer.orient),
+      m_horizontalOverflow(initializer.horizontalOverflow),
+      m_verticalOverflow(initializer.verticalOverflow) {}
 
 bool OverflowEvent::isOverflowEvent() const {
   return true;

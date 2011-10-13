@@ -30,6 +30,14 @@
 
 namespace WebCore {
 
+struct OverflowEventInit : public EventInit {
+  OverflowEventInit();
+
+  unsigned short orient;
+  bool horizontalOverflow;
+  bool verticalOverflow;
+};
+
 class OverflowEvent : public Event {
  public:
   enum orientType { HORIZONTAL = 0, VERTICAL = 1, BOTH = 2 };
@@ -44,6 +52,11 @@ class OverflowEvent : public Event {
     return adoptRef(
         new OverflowEvent(horizontalOverflowChanged, horizontalOverflow,
                           verticalOverflowChanged, verticalOverflow));
+  }
+  static PassRefPtr<OverflowEvent> create(
+      const AtomicString& type,
+      const OverflowEventInit& initializer) {
+    return adoptRef(new OverflowEvent(type, initializer));
   }
 
   void initOverflowEvent(unsigned short orient,
@@ -62,6 +75,7 @@ class OverflowEvent : public Event {
                 bool horizontalOverflow,
                 bool verticalOverflowChanged,
                 bool verticalOverflow);
+  OverflowEvent(const AtomicString&, const OverflowEventInit&);
 
   unsigned short m_orient;
   bool m_horizontalOverflow;
