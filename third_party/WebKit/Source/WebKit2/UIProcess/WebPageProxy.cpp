@@ -2327,7 +2327,7 @@ void WebPageProxy::pageDidScroll() {
 }
 
 void WebPageProxy::runOpenPanel(uint64_t frameID,
-                                const WebOpenPanelParameters::Data& data) {
+                                const FileChooserSettings& settings) {
   if (m_openPanelResultListener) {
     m_openPanelResultListener->invalidate();
     m_openPanelResultListener = 0;
@@ -2336,13 +2336,15 @@ void WebPageProxy::runOpenPanel(uint64_t frameID,
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
 
+  RefPtr<WebOpenPanelParameters> parameters =
+      WebOpenPanelParameters::create(settings);
   m_openPanelResultListener = WebOpenPanelResultListenerProxy::create(this);
 
   // Since runOpenPanel() can spin a nested run loop we need to turn off the
   // responsiveness timer.
   process()->responsivenessTimer()->stop();
 
-  if (!m_uiClient.runOpenPanel(this, frame, data,
+  if (!m_uiClient.runOpenPanel(this, frame, parameters.get(),
                                m_openPanelResultListener.get()))
     didCancelForOpenPanel();
 }

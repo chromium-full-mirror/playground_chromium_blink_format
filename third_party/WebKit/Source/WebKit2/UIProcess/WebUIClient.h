@@ -124,7 +124,7 @@ class WebUIClient
 
   bool runOpenPanel(WebPageProxy*,
                     WebFrameProxy*,
-                    const WebOpenPanelParameters::Data&,
+                    WebOpenPanelParameters*,
                     WebOpenPanelResultListenerProxy*);
   bool decidePolicyForGeolocationPermissionRequest(
       WebPageProxy*,

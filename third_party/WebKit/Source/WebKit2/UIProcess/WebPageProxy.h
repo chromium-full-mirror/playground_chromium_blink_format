@@ -82,6 +82,7 @@ class DragData;
 class FloatRect;
 class IntSize;
 class ProtectionSpace;
+struct FileChooserSettings;
 struct TextCheckingResult;
 struct ViewportArguments;
 struct WindowFeatures;
@@ -827,7 +828,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                    bool& shouldClose);
   void didChangeViewportData(const WebCore::ViewportArguments&);
   void pageDidScroll();
-  void runOpenPanel(uint64_t frameID, const WebOpenPanelParameters::Data&);
+  void runOpenPanel(uint64_t frameID, const WebCore::FileChooserSettings&);
   void printFrame(uint64_t frameID);
   void exceededDatabaseQuota(uint64_t frameID,
                              const String& originIdentifier,
