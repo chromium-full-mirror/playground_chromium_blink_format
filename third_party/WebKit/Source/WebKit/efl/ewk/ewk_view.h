@@ -212,7 +212,7 @@ struct _Ewk_View_Smart_Class {
   Eina_Bool (*run_open_panel)(Ewk_View_Smart_Data* sd,
                               Evas_Object* frame,
                               Eina_Bool allows_multiple_files,
-                              const char* accept_types,
+                              Eina_List* accept_types,
                               Eina_List** selected_filenames);
 
   Eina_Bool (*navigation_policy_decision)(Ewk_View_Smart_Data* sd,
