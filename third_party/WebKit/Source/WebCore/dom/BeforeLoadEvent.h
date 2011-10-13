@@ -32,6 +32,12 @@
 
 namespace WebCore {
 
+struct BeforeLoadEventInit : public EventInit {
+  BeforeLoadEventInit(){};
+
+  String url;
+};
+
 class BeforeLoadEvent : public Event {
  public:
   virtual bool isBeforeLoadEvent() const { return true; }
@@ -42,6 +48,12 @@ class BeforeLoadEvent : public Event {
 
   static PassRefPtr<BeforeLoadEvent> create(const String& url) {
     return adoptRef(new BeforeLoadEvent(url));
+  }
+
+  static PassRefPtr<BeforeLoadEvent> create(
+      const AtomicString& type,
+      const BeforeLoadEventInit& initializer) {
+    return adoptRef(new BeforeLoadEvent(type, initializer));
   }
 
   void initBeforeLoadEvent(const AtomicString& type,
@@ -63,6 +75,10 @@ class BeforeLoadEvent : public Event {
 
   BeforeLoadEvent(const String& url)
       : Event(eventNames().beforeloadEvent, false, true), m_url(url) {}
+
+  BeforeLoadEvent(const AtomicString& type,
+                  const BeforeLoadEventInit& initializer)
+      : Event(type, initializer), m_url(initializer.url) {}
 
   String m_url;
 };
