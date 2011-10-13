@@ -608,7 +608,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   PassRefPtr<RenderStyle> styleForElementIgnoringPendingStylesheets(Element*);
   PassRefPtr<RenderStyle> styleForPage(int pageIndex);
 
-  void retireCustomFont(FontData*);
+  void registerCustomFont(FontData*);
 
   // Returns true if page box (margin boxes and page borders) is visible.
   bool isPageBoxVisible(int pageIndex);
@@ -1300,7 +1300,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   void createStyleSelector();
 
-  void deleteRetiredCustomFonts();
+  void deleteCustomFonts();
 
   PassRefPtr<NodeList> handleZeroPadding(const HitTestRequest&,
                                          HitTestResult&) const;
@@ -1316,7 +1316,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   OwnPtr<CSSStyleSelector> m_styleSelector;
   bool m_didCalculateStyleSelector;
   bool m_hasDirtyStyleSelector;
-  Vector<OwnPtr<FontData>> m_retiredCustomFonts;
+  Vector<OwnPtr<FontData>> m_customFonts;
 
   mutable RefPtr<CSSPrimitiveValueCache> m_cssPrimitiveValueCache;
 

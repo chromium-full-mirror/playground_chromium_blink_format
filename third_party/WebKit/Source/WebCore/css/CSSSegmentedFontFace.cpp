@@ -28,6 +28,7 @@
 
 #include "CSSFontFace.h"
 #include "CSSFontSelector.h"
+#include "Document.h"
 #include "FontDescription.h"
 #include "SegmentedFontData.h"
 #include "SimpleFontData.h"
@@ -48,12 +49,6 @@ void CSSSegmentedFontFace::pruneTable() {
   // Make sure the glyph page tree prunes out all uses of this custom font.
   if (m_fontDataTable.isEmpty())
     return;
-
-  HashMap<unsigned, SegmentedFontData*>::iterator end = m_fontDataTable.end();
-  for (HashMap<unsigned, SegmentedFontData*>::iterator it =
-           m_fontDataTable.begin();
-       it != end; ++it)
-    m_fontSelector->retireCustomFont(it->second);
 
   m_fontDataTable.clear();
 }
@@ -123,9 +118,12 @@ FontData* CSSSegmentedFontFace::getFontData(
       }
     }
   }
-  if (fontData->numRanges())
+  if (fontData->numRanges()) {
     m_fontDataTable.set(hashKey, fontData);
-  else {
+    ASSERT(m_fontSelector->document());
+    if (Document* doc = m_fontSelector->document())
+      doc->registerCustomFont(fontData);
+  } else {
     delete fontData;
     fontData = 0;
   }
