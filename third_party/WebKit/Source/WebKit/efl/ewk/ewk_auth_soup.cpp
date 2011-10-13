@@ -66,10 +66,10 @@ static void ewk_auth_soup_dialog_class_init(Ewk_Soup_Auth_DialogClass* klass) {}
 static void ewk_auth_soup_dialog_init(Ewk_Soup_Auth_Dialog* instance) {}
 
 static void ewk_auth_soup_dialog_session_feature_init(
-    SoupSessionFeatureInterface* feature_interface,
-    gpointer interface_data) {
-  feature_interface->attach = attach;
-  feature_interface->detach = detach;
+    SoupSessionFeatureInterface* featureInterface,
+    gpointer interfaceData) {
+  featureInterface->attach = attach;
+  featureInterface->detach = detach;
 }
 
 void ewk_auth_soup_show_dialog_callback_set(

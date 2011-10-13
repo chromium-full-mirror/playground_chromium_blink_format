@@ -72,15 +72,15 @@ struct _Ewk_Tile {
   cairo_t* cairo;
 
   /** Never ever change those after tile is created (respect const!) */
-  const Evas_Coord w, h;        /**< tile size (see TILE_SIZE_AT_ZOOM()) */
-  const Evas_Colorspace cspace; /**< colorspace */
-  const float zoom;             /**< zoom level contents were rendered at */
-  const size_t bytes;           /**< bytes used in pixels. keep
-                                 * before pixels to guarantee
-                                 * alignement!
-                                 */
-  int visible;                  /**< visibility counter of this tile */
-  Evas_Object* image;           /**< Evas Image, the tile to be rendered */
+  const Evas_Coord width, height; /**< tile size (see TILE_SIZE_AT_ZOOM()) */
+  const Evas_Colorspace cspace;   /**< colorspace */
+  const float zoom;               /**< zoom level contents were rendered at */
+  const size_t bytes;             /**< bytes used in pixels. keep
+                                   * before pixels to guarantee
+                                   * alignement!
+                                   */
+  int visible;                    /**< visibility counter of this tile */
+  Evas_Object* image;             /**< Evas Image, the tile to be rendered */
   uint8_t* pixels;
 };
 

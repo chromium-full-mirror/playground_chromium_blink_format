@@ -31,6 +31,8 @@
 #include "IntSize.h"
 #include "KURL.h"
 #include "MemoryCache.h"
+// FIXME: Why is there a directory in this include?
+#include "appcache/ApplicationCacheStorage.h"
 #include "ewk_private.h"
 
 #include <Eina.h>
@@ -43,9 +45,6 @@
 #include <unistd.h>
 #include <wtf/text/CString.h>
 #include <wtf/text/StringConcatenate.h>
-
-// FIXME: Why is there a directory in this include?
-#include "appcache/ApplicationCacheStorage.h"
 
 static const char* _ewk_cache_directory_path = 0;
 
@@ -224,20 +223,20 @@ void ewk_settings_cache_capacity_set(unsigned capacity) {
 }
 
 void ewk_settings_repaint_throttling_set(
-    double deferred_repaint_delay,
-    double initial_deferred_repaint_delay_during_loading,
-    double max_deferred_repaint_delay_during_loading,
-    double deferred_repaint_delay_increment_during_loading) {
+    double deferredRepaintDelay,
+    double initialDeferredRepaintDelayDuringLoading,
+    double maxDeferredRepaintDelayDuringLoading,
+    double deferredRepaintDelayIncrementDuringLoading) {
   WebCore::FrameView::setRepaintThrottlingDeferredRepaintDelay(
-      deferred_repaint_delay);
+      deferredRepaintDelay);
   WebCore::FrameView::
       setRepaintThrottlingnInitialDeferredRepaintDelayDuringLoading(
-          initial_deferred_repaint_delay_during_loading);
+          initialDeferredRepaintDelayDuringLoading);
   WebCore::FrameView::setRepaintThrottlingMaxDeferredRepaintDelayDuringLoading(
-      max_deferred_repaint_delay_during_loading);
+      maxDeferredRepaintDelayDuringLoading);
   WebCore::FrameView::
       setRepaintThrottlingDeferredRepaintDelayIncrementDuringLoading(
-          deferred_repaint_delay_increment_during_loading);
+          deferredRepaintDelayIncrementDuringLoading);
 }
 
 /**

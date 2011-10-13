@@ -50,7 +50,7 @@ struct _Ewk_Tiled_Backing_Store_Item {
   EINA_INLIST;
   Ewk_Tile* tile;
   struct {
-    Evas_Coord x, y, w, h;
+    Evas_Coord x, y, width, height;
   } geometry;
   Eina_Bool smooth_scale;
 };
@@ -67,10 +67,10 @@ struct _Ewk_Tiled_Backing_Store_Data {
   Evas_Object* contents_clipper;
   struct {
     Eina_Inlist** items;
-    Evas_Coord x, y, w, h;
+    Evas_Coord x, y, width, height;
     long cols, rows;
     struct {
-      Evas_Coord w, h;
+      Evas_Coord width, height;
       float zoom;
       Eina_Bool zoom_weak_smooth_scale : 1;
     } tile;
@@ -92,7 +92,7 @@ struct _Ewk_Tiled_Backing_Store_Data {
     Evas_Coord width, height;
   } model;
   struct {
-    Eina_Bool (*cb)(void* data, Ewk_Tile* t, const Eina_Rectangle* area);
+    Eina_Bool (*cb)(void* data, Ewk_Tile* tile, const Eina_Rectangle* area);
     void* data;
     Eina_Inlist* pre_render_requests;
     Ecore_Idler* idler;
@@ -100,9 +100,9 @@ struct _Ewk_Tiled_Backing_Store_Data {
     Eina_Bool suspend : 1;
   } render;
   struct {
-    void* (*pre_cb)(void* data, Evas_Object* o);
+    void* (*pre_cb)(void* data, Evas_Object* ewkTile);
     void* pre_data;
-    void* (*post_cb)(void* data, void* pre_data, Evas_Object* o);
+    void* (*post_cb)(void* data, void* pre_data, Evas_Object* ewkTile);
     void* post_data;
   } process;
   struct {
@@ -173,81 +173,83 @@ static int _ewk_tiled_backing_store_flush(void* data) {
 
 static Ewk_Tile* _ewk_tiled_backing_store_tile_new(
     Ewk_Tiled_Backing_Store_Data* priv,
-    unsigned long col,
+    unsigned long column,
     unsigned long row,
     float zoom) {
-  Ewk_Tile* t;
+  Ewk_Tile* tile;
   Evas* evas = evas_object_evas_get(priv->self);
   if (!evas) {
     CRITICAL("evas_object_evas_get failed!");
     return 0;
   }
 
-  t = ewk_tile_matrix_tile_new(priv->model.matrix, evas, col, row, zoom);
+  tile = ewk_tile_matrix_tile_new(priv->model.matrix, evas, column, row, zoom);
 
-  if (!t) {
+  if (!tile) {
     CRITICAL("ewk_tile_matrix_tile_new failed!");
     return 0;
   }
 
-  return t;
+  return tile;
 }
 
-static void _ewk_tiled_backing_store_item_move(Ewk_Tiled_Backing_Store_Item* it,
-                                               Evas_Coord x,
-                                               Evas_Coord y) {
-  it->geometry.x = x;
-  it->geometry.y = y;
+static void _ewk_tiled_backing_store_item_move(
+    Ewk_Tiled_Backing_Store_Item* item,
+    Evas_Coord x,
+    Evas_Coord y) {
+  item->geometry.x = x;
+  item->geometry.y = y;
 
-  if (it->tile)
-    evas_object_move(it->tile->image, x, y);
+  if (item->tile)
+    evas_object_move(item->tile->image, x, y);
 }
 
 static void _ewk_tiled_backing_store_item_resize(
-    Ewk_Tiled_Backing_Store_Item* it,
-    Evas_Coord w,
-    Evas_Coord h) {
-  it->geometry.w = w;
-  it->geometry.h = h;
+    Ewk_Tiled_Backing_Store_Item* item,
+    Evas_Coord width,
+    Evas_Coord height) {
+  item->geometry.width = width;
+  item->geometry.height = height;
 
-  if (it->tile) {
-    evas_object_resize(it->tile->image, w, h);
-    evas_object_image_fill_set(it->tile->image, 0, 0, w, h);
+  if (item->tile) {
+    evas_object_resize(item->tile->image, width, height);
+    evas_object_image_fill_set(item->tile->image, 0, 0, width, height);
   }
 }
 
 static void _ewk_tiled_backing_store_tile_associate(
     Ewk_Tiled_Backing_Store_Data* priv,
-    Ewk_Tile* t,
-    Ewk_Tiled_Backing_Store_Item* it) {
-  if (it->tile)
-    CRITICAL("it->tile=%p, but it should be 0!", it->tile);
-  it->tile = t;
-  evas_object_move(it->tile->image, it->geometry.x, it->geometry.y);
-  evas_object_resize(it->tile->image, it->geometry.w, it->geometry.h);
-  evas_object_image_fill_set(it->tile->image, 0, 0, it->geometry.w,
-                             it->geometry.h);
-  evas_object_image_smooth_scale_set(it->tile->image, it->smooth_scale);
+    Ewk_Tile* tile,
+    Ewk_Tiled_Backing_Store_Item* item) {
+  if (item->tile)
+    CRITICAL("it->tile=%p, but it should be 0!", item->tile);
+  item->tile = tile;
+  evas_object_move(item->tile->image, item->geometry.x, item->geometry.y);
+  evas_object_resize(item->tile->image, item->geometry.width,
+                     item->geometry.height);
+  evas_object_image_fill_set(item->tile->image, 0, 0, item->geometry.width,
+                             item->geometry.height);
+  evas_object_image_smooth_scale_set(item->tile->image, item->smooth_scale);
 
-  if (!ewk_tile_visible_get(t))
-    evas_object_smart_member_add(t->image, priv->self);
+  if (!ewk_tile_visible_get(tile))
+    evas_object_smart_member_add(tile->image, priv->self);
 
-  ewk_tile_show(t);
+  ewk_tile_show(tile);
 }
 
 static void _ewk_tiled_backing_store_tile_dissociate(
     Ewk_Tiled_Backing_Store_Data* priv,
-    Ewk_Tiled_Backing_Store_Item* it,
-    double last_used) {
+    Ewk_Tiled_Backing_Store_Item* item,
+    double lastUsed) {
   Ewk_Tile_Unused_Cache* tuc;
-  ewk_tile_hide(it->tile);
-  if (!ewk_tile_visible_get(it->tile))
-    evas_object_smart_member_del(it->tile->image);
-  ewk_tile_matrix_tile_put(priv->model.matrix, it->tile, last_used);
+  ewk_tile_hide(item->tile);
+  if (!ewk_tile_visible_get(item->tile))
+    evas_object_smart_member_del(item->tile->image);
+  ewk_tile_matrix_tile_put(priv->model.matrix, item->tile, lastUsed);
   tuc = ewk_tile_matrix_unused_cache_get(priv->model.matrix);
   ewk_tile_unused_cache_auto_flush(tuc);
 
-  it->tile = 0;
+  item->tile = 0;
 }
 
 static void _ewk_tiled_backing_store_tile_dissociate_all(
@@ -267,7 +269,7 @@ static void _ewk_tiled_backing_store_tile_dissociate_all(
 
 static inline Eina_Bool _ewk_tiled_backing_store_pre_render_request_add(
     Ewk_Tiled_Backing_Store_Data* priv,
-    unsigned long col,
+    unsigned long column,
     unsigned long row,
     float zoom,
     Ewk_Tiled_Backing_Store_Pre_Render_Priority priority) {
@@ -285,7 +287,7 @@ static inline Eina_Bool _ewk_tiled_backing_store_pre_render_request_add(
     priv->render.pre_render_requests = eina_inlist_append(
         priv->render.pre_render_requests, EINA_INLIST_GET(r));
 
-  r->col = col;
+  r->col = column;
   r->row = row;
   r->zoom = zoom;
 
@@ -294,10 +296,10 @@ static inline Eina_Bool _ewk_tiled_backing_store_pre_render_request_add(
 
 static inline void _ewk_tiled_backing_store_pre_render_request_del(
     Ewk_Tiled_Backing_Store_Data* priv,
-    Ewk_Tiled_Backing_Store_Pre_Render_Request* r) {
-  priv->render.pre_render_requests =
-      eina_inlist_remove(priv->render.pre_render_requests, EINA_INLIST_GET(r));
-  free(r);
+    Ewk_Tiled_Backing_Store_Pre_Render_Request* request) {
+  priv->render.pre_render_requests = eina_inlist_remove(
+      priv->render.pre_render_requests, EINA_INLIST_GET(request));
+  free(request);
 }
 
 static inline Ewk_Tiled_Backing_Store_Pre_Render_Request*
@@ -338,7 +340,7 @@ static void _ewk_tiled_backing_store_pre_render_request_process_single(
   Ewk_Tiled_Backing_Store_Pre_Render_Request* req;
   Eina_Rectangle area;
   Ewk_Tile_Matrix* tm = priv->model.matrix;
-  Ewk_Tile* t;
+  Ewk_Tile* tile;
   Ewk_Tile_Unused_Cache* tuc;
   unsigned long col, row;
   float zoom;
@@ -357,20 +359,21 @@ static void _ewk_tiled_backing_store_pre_render_request_process_single(
     goto end;
   }
 
-  t = _ewk_tiled_backing_store_tile_new(priv, col, row, zoom);
-  if (!t)
+  tile = _ewk_tiled_backing_store_tile_new(priv, col, row, zoom);
+  if (!tile)
     goto end;
 
   area.x = 0;
   area.y = 0;
-  area.w = priv->view.tile.w;
-  area.h = priv->view.tile.h;
+  area.w = priv->view.tile.width;
+  area.h = priv->view.tile.height;
 
-  priv->render.cb(priv->render.data, t, &area);
-  evas_object_image_data_update_add(t->image, area.x, area.y, area.w, area.h);
-  ewk_tile_matrix_tile_updates_clear(tm, t);
+  priv->render.cb(priv->render.data, tile, &area);
+  evas_object_image_data_update_add(tile->image, area.x, area.y, area.w,
+                                    area.h);
+  ewk_tile_matrix_tile_updates_clear(tm, tile);
 
-  ewk_tile_matrix_tile_put(tm, t, last_used);
+  ewk_tile_matrix_tile_put(tm, tile, last_used);
 
 end:
   _ewk_tiled_backing_store_pre_render_request_del(priv, req);
@@ -440,48 +443,49 @@ static Eina_Bool _ewk_tiled_backing_store_enable_render(
 
 static inline Eina_Bool _ewk_tiled_backing_store_item_fill(
     Ewk_Tiled_Backing_Store_Data* priv,
-    Ewk_Tiled_Backing_Store_Item* it,
-    unsigned long col,
+    Ewk_Tiled_Backing_Store_Item* item,
+    unsigned long column,
     unsigned long row) {
-  unsigned long m_col = priv->model.base.col + col;
+  unsigned long m_col = priv->model.base.col + column;
   unsigned long m_row = priv->model.base.row + row;
   double last_used = ecore_loop_time_get();
 
   if (m_col >= priv->model.cur.cols || m_row >= priv->model.cur.rows) {
-    if (it->tile)
-      _ewk_tiled_backing_store_tile_dissociate(priv, it, last_used);
+    if (item->tile)
+      _ewk_tiled_backing_store_tile_dissociate(priv, item, last_used);
   } else {
-    Ewk_Tile* t;
+    Ewk_Tile* tile;
     const float zoom = priv->view.tile.zoom;
 
-    if (it->tile) {
-      Ewk_Tile* old = it->tile;
+    if (item->tile) {
+      Ewk_Tile* old = item->tile;
       if (old->row != m_row || old->col != m_col || old->zoom != zoom)
-        _ewk_tiled_backing_store_tile_dissociate(priv, it, last_used);
+        _ewk_tiled_backing_store_tile_dissociate(priv, item, last_used);
       else if (old->row == m_row && old->col == m_col && old->zoom == zoom)
         goto end;
     }
 
-    t = ewk_tile_matrix_tile_exact_get(priv->model.matrix, m_col, m_row, zoom);
+    tile =
+        ewk_tile_matrix_tile_exact_get(priv->model.matrix, m_col, m_row, zoom);
 
-    if (!t) {
+    if (!tile) {
       /* NOTE: it never returns 0 if it->tile was set! */
-      if (it->tile) {
-        CRITICAL("it->tile=%p, but it should be 0!", it->tile);
-        _ewk_tiled_backing_store_tile_dissociate(priv, it, last_used);
+      if (item->tile) {
+        CRITICAL("it->tile=%p, but it should be 0!", item->tile);
+        _ewk_tiled_backing_store_tile_dissociate(priv, item, last_used);
       }
 
       /* Do not add new requests to the render queue */
       if (!priv->render.suspend) {
-        t = _ewk_tiled_backing_store_tile_new(priv, m_col, m_row, zoom);
-        if (!t)
+        tile = _ewk_tiled_backing_store_tile_new(priv, m_col, m_row, zoom);
+        if (!tile)
           return EINA_FALSE;
-        _ewk_tiled_backing_store_tile_associate(priv, t, it);
+        _ewk_tiled_backing_store_tile_associate(priv, tile, item);
       }
-    } else if (t != it->tile) {
-      if (it->tile)
-        _ewk_tiled_backing_store_tile_dissociate(priv, it, last_used);
-      _ewk_tiled_backing_store_tile_associate(priv, t, it);
+    } else if (tile != item->tile) {
+      if (item->tile)
+        _ewk_tiled_backing_store_tile_dissociate(priv, item, last_used);
+      _ewk_tiled_backing_store_tile_associate(priv, tile, item);
     }
 
   end:
@@ -494,7 +498,7 @@ static inline Eina_Bool _ewk_tiled_backing_store_item_fill(
 
 static Ewk_Tiled_Backing_Store_Item* _ewk_tiled_backing_store_item_add(
     Ewk_Tiled_Backing_Store_Data* priv,
-    unsigned long col,
+    unsigned long column,
     unsigned long row) {
   Ewk_Tiled_Backing_Store_Item* it;
   Evas_Coord x, y, tw, th;
@@ -505,9 +509,9 @@ static Ewk_Tiled_Backing_Store_Item* _ewk_tiled_backing_store_item_add(
   if (!it)
     return 0;
 
-  tw = priv->view.tile.w;
-  th = priv->view.tile.h;
-  x = priv->view.offset.base.x + priv->view.x + tw * col;
+  tw = priv->view.tile.width;
+  th = priv->view.tile.height;
+  x = priv->view.offset.base.x + priv->view.x + tw * column;
   y = priv->view.offset.base.y + priv->view.y + th * row;
 
   it->tile = 0;
@@ -515,7 +519,7 @@ static Ewk_Tiled_Backing_Store_Item* _ewk_tiled_backing_store_item_add(
   it->smooth_scale = priv->view.tile.zoom_weak_smooth_scale;
   _ewk_tiled_backing_store_item_move(it, x, y);
   _ewk_tiled_backing_store_item_resize(it, tw, th);
-  if (!_ewk_tiled_backing_store_item_fill(priv, it, col, row)) {
+  if (!_ewk_tiled_backing_store_item_fill(priv, it, column, row)) {
     free(it);
     return 0;
   }
@@ -525,23 +529,23 @@ static Ewk_Tiled_Backing_Store_Item* _ewk_tiled_backing_store_item_add(
 
 static void _ewk_tiled_backing_store_item_del(
     Ewk_Tiled_Backing_Store_Data* priv,
-    Ewk_Tiled_Backing_Store_Item* it) {
-  if (it->tile) {
+    Ewk_Tiled_Backing_Store_Item* item) {
+  if (item->tile) {
     double last_used = ecore_loop_time_get();
-    _ewk_tiled_backing_store_tile_dissociate(priv, it, last_used);
+    _ewk_tiled_backing_store_tile_dissociate(priv, item, last_used);
   }
 
-  free(it);
+  free(item);
 }
 
 static void _ewk_tiled_backing_store_item_smooth_scale_set(
-    Ewk_Tiled_Backing_Store_Item* it,
-    Eina_Bool smooth_scale) {
-  if (it->smooth_scale == smooth_scale)
+    Ewk_Tiled_Backing_Store_Item* item,
+    Eina_Bool smoothScale) {
+  if (item->smooth_scale == smoothScale)
     return;
 
-  if (it->tile)
-    evas_object_image_smooth_scale_set(it->tile->image, smooth_scale);
+  if (item->tile)
+    evas_object_image_smooth_scale_set(item->tile->image, smoothScale);
 }
 
 static inline void _ewk_tiled_backing_store_changed(
@@ -576,14 +580,14 @@ static void _ewk_tiled_backing_store_view_cols_end_del(
 static Eina_Bool _ewk_tiled_backing_store_view_cols_end_add(
     Ewk_Tiled_Backing_Store_Data* priv,
     Eina_Inlist** p_row,
-    unsigned int base_col,
+    unsigned int base_column,
     unsigned int count) {
   unsigned int i, r = p_row - priv->view.items;
 
-  for (i = 0; i < count; i++, base_col++) {
+  for (i = 0; i < count; i++, base_column++) {
     Ewk_Tiled_Backing_Store_Item* it;
 
-    it = _ewk_tiled_backing_store_item_add(priv, base_col, r);
+    it = _ewk_tiled_backing_store_item_add(priv, base_column, r);
     if (!it) {
       CRITICAL("failed to add column %u of %u in row %u.", i, count, r);
       _ewk_tiled_backing_store_view_cols_end_del(priv, p_row, i);
@@ -632,31 +636,32 @@ static void _ewk_tiled_backing_store_view_rows_all_del(
 }
 
 static void _ewk_tiled_backing_store_render(void* data,
-                                            Ewk_Tile* t,
+                                            Ewk_Tile* tile,
                                             const Eina_Rectangle* area) {
   Ewk_Tiled_Backing_Store_Data* priv =
       static_cast<Ewk_Tiled_Backing_Store_Data*>(data);
 
-  INF("TODO %p (visible? %d) [%lu,%lu] %d,%d + %dx%d", t, t->visible, t->col,
-      t->row, area->x, area->y, area->w, area->h);
+  INF("TODO %p (visible? %d) [%lu,%lu] %d,%d + %dx%d", tile, tile->visible,
+      tile->col, tile->row, area->x, area->y, area->w, area->h);
 
-  if (!t->visible)
+  if (!tile->visible)
     return;
 
-  if (priv->view.tile.w != t->w || priv->view.tile.h != t->h)
+  if (priv->view.tile.width != tile->width ||
+      priv->view.tile.height != tile->height)
     return;  // todo: remove me later, don't even flag as dirty!
 
   EINA_SAFETY_ON_NULL_RETURN(priv->render.cb);
-  if (!priv->render.cb(priv->render.data, t, area))
+  if (!priv->render.cb(priv->render.data, tile, area))
     return;
 
-  evas_object_image_data_update_add(t->image, area->x, area->y, area->w,
+  evas_object_image_data_update_add(tile->image, area->x, area->y, area->w,
                                     area->h);
 }
 
 static inline void _ewk_tiled_backing_store_model_matrix_create(
     Ewk_Tiled_Backing_Store_Data* priv,
-    Ewk_Tile_Unused_Cache* tuc) {
+    Ewk_Tile_Unused_Cache* tileUnusedCache) {
   if (priv->model.matrix) {
     _ewk_tiled_backing_store_view_rows_all_del(priv);
 
@@ -666,14 +671,14 @@ static inline void _ewk_tiled_backing_store_model_matrix_create(
     ewk_tile_matrix_free(priv->model.matrix);
   }
 
-  priv->model.matrix =
-      ewk_tile_matrix_new(tuc, priv->model.cur.cols, priv->model.cur.rows,
-                          priv->cspace, _ewk_tiled_backing_store_render, priv);
+  priv->model.matrix = ewk_tile_matrix_new(
+      tileUnusedCache, priv->model.cur.cols, priv->model.cur.rows, priv->cspace,
+      _ewk_tiled_backing_store_render, priv);
 }
 
-static void _ewk_tiled_backing_store_smart_member_del(Evas_Object* o,
+static void _ewk_tiled_backing_store_smart_member_del(Evas_Object* ewkTile,
                                                       Evas_Object* member) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
   if (!priv->contents_clipper)
     return;
   evas_object_clip_unset(member);
@@ -681,13 +686,13 @@ static void _ewk_tiled_backing_store_smart_member_del(Evas_Object* o,
     evas_object_hide(priv->contents_clipper);
 }
 
-static void _ewk_tiled_backing_store_smart_member_add(Evas_Object* o,
+static void _ewk_tiled_backing_store_smart_member_add(Evas_Object* ewkTile,
                                                       Evas_Object* member) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
   if (!priv->contents_clipper)
     return;
   evas_object_clip_set(member, priv->contents_clipper);
-  if (evas_object_visible_get(o))
+  if (evas_object_visible_get(ewkTile))
     evas_object_show(priv->contents_clipper);
 }
 
@@ -728,19 +733,19 @@ static Eina_Bool _ewk_tiled_backing_store_sig_usr(void* data,
 }
 #endif
 
-static void _ewk_tiled_backing_store_smart_add(Evas_Object* o) {
+static void _ewk_tiled_backing_store_smart_add(Evas_Object* ewkTile) {
   Ewk_Tiled_Backing_Store_Data* priv;
 
-  DBG("o=%p", o);
+  DBG("o=%p", ewkTile);
 
   priv = static_cast<Ewk_Tiled_Backing_Store_Data*>(calloc(1, sizeof(*priv)));
   if (!priv)
     return;
 
-  priv->self = o;
+  priv->self = ewkTile;
   priv->view.tile.zoom = 1.0;
-  priv->view.tile.w = DEFAULT_TILE_W;
-  priv->view.tile.h = DEFAULT_TILE_H;
+  priv->view.tile.width = DEFAULT_TILE_W;
+  priv->view.tile.height = DEFAULT_TILE_H;
   priv->view.offset.cur.x = 0;
   priv->view.offset.cur.y = 0;
   priv->view.offset.old.x = 0;
@@ -759,16 +764,17 @@ static void _ewk_tiled_backing_store_smart_add(Evas_Object* o) {
   priv->render.suspend = EINA_FALSE;
   priv->cspace = EVAS_COLORSPACE_ARGB8888;  // TODO: detect it.
 
-  evas_object_smart_data_set(o, priv);
-  _parent_sc.add(o);
+  evas_object_smart_data_set(ewkTile, priv);
+  _parent_sc.add(ewkTile);
 
-  priv->contents_clipper = evas_object_rectangle_add(evas_object_evas_get(o));
+  priv->contents_clipper =
+      evas_object_rectangle_add(evas_object_evas_get(ewkTile));
   evas_object_move(priv->contents_clipper, 0, 0);
   evas_object_resize(priv->contents_clipper, priv->model.width,
                      priv->model.height);
   evas_object_color_set(priv->contents_clipper, 255, 255, 255, 255);
   evas_object_show(priv->contents_clipper);
-  evas_object_smart_member_add(priv->contents_clipper, o);
+  evas_object_smart_member_add(priv->contents_clipper, ewkTile);
 
   _ewk_tiled_backing_store_model_matrix_create(priv, 0);
   evas_object_move(priv->base.clipper, 0, 0);
@@ -781,9 +787,9 @@ static void _ewk_tiled_backing_store_smart_add(Evas_Object* o) {
 #endif
 }
 
-static void _ewk_tiled_backing_store_smart_del(Evas_Object* o) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
-  DBG("o=%p", o);
+static void _ewk_tiled_backing_store_smart_del(Evas_Object* ewkTile) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
+  DBG("o=%p", ewkTile);
   Ewk_Tile_Unused_Cache* tuc;
 
   tuc = ewk_tile_matrix_unused_cache_get(priv->model.matrix);
@@ -805,7 +811,7 @@ static void _ewk_tiled_backing_store_smart_del(Evas_Object* o) {
   evas_object_smart_member_del(priv->contents_clipper);
   evas_object_del(priv->contents_clipper);
 
-  _parent_sc.del(o);
+  _parent_sc.del(ewkTile);
 
 #ifdef DEBUG_MEM_LEAKS
   printf("\nIMPORTANT: TILED BACKING STORE DELETED (may be real leaks)\n");
@@ -813,12 +819,12 @@ static void _ewk_tiled_backing_store_smart_del(Evas_Object* o) {
 #endif
 }
 
-static void _ewk_tiled_backing_store_smart_move(Evas_Object* o,
+static void _ewk_tiled_backing_store_smart_move(Evas_Object* ewkTile,
                                                 Evas_Coord x,
                                                 Evas_Coord y) {
-  DBG("o=%p, new pos: %dx%d", o, x, y);
+  DBG("o=%p, new pos: %dx%d", ewkTile, x, y);
 
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
 
   if (priv->changed.pos)
     return;
@@ -830,17 +836,17 @@ static void _ewk_tiled_backing_store_smart_move(Evas_Object* o,
   _ewk_tiled_backing_store_changed(priv);
 }
 
-static void _ewk_tiled_backing_store_smart_resize(Evas_Object* o,
-                                                  Evas_Coord w,
-                                                  Evas_Coord h) {
-  DBG("o=%p, new size: %dx%d", o, w, h);
+static void _ewk_tiled_backing_store_smart_resize(Evas_Object* ewkTile,
+                                                  Evas_Coord width,
+                                                  Evas_Coord height) {
+  DBG("o=%p, new size: %dx%d", ewkTile, width, height);
 
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
 
   if (priv->changed.size)
     return;
 
-  if (priv->view.w == w && priv->view.h == h)
+  if (priv->view.width == width && priv->view.height == height)
     return;
 
   priv->changed.size = EINA_TRUE;
@@ -849,15 +855,15 @@ static void _ewk_tiled_backing_store_smart_resize(Evas_Object* o,
 
 static void _ewk_tiled_backing_store_recalc_renderers(
     Ewk_Tiled_Backing_Store_Data* priv,
-    Evas_Coord w,
-    Evas_Coord h,
-    Evas_Coord tw,
-    Evas_Coord th) {
+    Evas_Coord width,
+    Evas_Coord height,
+    Evas_Coord tileWidth,
+    Evas_Coord tileHeight) {
   long cols, rows, old_rows, old_cols;
-  INF("o=%p, new size: %dx%d", priv->self, w, h);
+  INF("o=%p, new size: %dx%d", priv->self, width, height);
 
-  cols = 1 + (int)ceil((float)w / (float)tw);
-  rows = 1 + (int)ceil((float)h / (float)th);
+  cols = 1 + static_cast<int>(ceil(static_cast<float>(width / tileWidth)));
+  rows = 1 + static_cast<int>(ceil(static_cast<float>(height / tileHeight)));
 
   INF("o=%p new grid size cols: %ld, rows: %ld, was %ld, %ld", priv->self, cols,
       rows, priv->view.cols, priv->view.rows);
@@ -883,13 +889,12 @@ static void _ewk_tiled_backing_store_recalc_renderers(
   priv->view.rows = rows;
   priv->view.cols = cols;
   if (rows > old_rows) {
-    Eina_Inlist **start, **end;
-    start = priv->view.items + old_rows;
-    end = priv->view.items + rows;
+    Eina_Inlist** start = priv->view.items + old_rows;
+    Eina_Inlist** end = priv->view.items + rows;
     for (; start < end; start++) {
-      Eina_Bool r;
       *start = 0;
-      r = _ewk_tiled_backing_store_view_cols_end_add(priv, start, 0, cols);
+      Eina_Bool r =
+          _ewk_tiled_backing_store_view_cols_end_add(priv, start, 0, cols);
       if (!r) {
         CRITICAL("failed to allocate %ld columns", cols);
         _ewk_tiled_backing_store_view_rows_range_del(
@@ -901,15 +906,13 @@ static void _ewk_tiled_backing_store_recalc_renderers(
   }
 
   if (cols != old_cols) {
-    Eina_Inlist **start, **end;
     int todo = cols - old_cols;
-    start = priv->view.items;
-    end = start + std::min(old_rows, rows);
+    Eina_Inlist** start = priv->view.items;
+    Eina_Inlist** end = start + std::min(old_rows, rows);
     if (todo > 0) {
       for (; start < end; start++) {
-        Eina_Bool r;
-        r = _ewk_tiled_backing_store_view_cols_end_add(priv, start, old_cols,
-                                                       todo);
+        Eina_Bool r = _ewk_tiled_backing_store_view_cols_end_add(
+            priv, start, old_cols, todo);
         if (!r) {
           CRITICAL("failed to allocate %d columns!", todo);
 
@@ -936,15 +939,15 @@ static void _ewk_tiled_backing_store_recalc_renderers(
 
 static void _ewk_tiled_backing_store_smart_calculate_size(
     Ewk_Tiled_Backing_Store_Data* priv,
-    Evas_Coord w,
-    Evas_Coord h) {
-  evas_object_resize(priv->base.clipper, w, h);
+    Evas_Coord width,
+    Evas_Coord height) {
+  evas_object_resize(priv->base.clipper, width, height);
 
-  priv->view.w = w;
-  priv->view.h = h;
+  priv->view.width = width;
+  priv->view.height = height;
 
-  _ewk_tiled_backing_store_recalc_renderers(priv, w, h, priv->view.tile.w,
-                                            priv->view.tile.h);
+  _ewk_tiled_backing_store_recalc_renderers(
+      priv, width, height, priv->view.tile.width, priv->view.tile.height);
 }
 
 // TODO: remove me later.
@@ -997,8 +1000,8 @@ static void _ewk_tiled_backing_store_view_wrap_up(
     Evas_Coord y,
     unsigned int count) {
   unsigned int last_row = priv->view.rows - 1;
-  Evas_Coord tw = priv->view.tile.w;
-  Evas_Coord th = priv->view.tile.h;
+  Evas_Coord tw = priv->view.tile.width;
+  Evas_Coord th = priv->view.tile.height;
   Evas_Coord off_y = priv->view.offset.base.y + count * th;
   Evas_Coord oy = y + (last_row - count + 1) * th + off_y;
   Eina_Inlist **itr_start, **itr_end;
@@ -1047,8 +1050,8 @@ static void _ewk_tiled_backing_store_view_wrap_down(
     Evas_Coord x,
     Evas_Coord y,
     unsigned int count) {
-  Evas_Coord tw = priv->view.tile.w;
-  Evas_Coord th = priv->view.tile.h;
+  Evas_Coord tw = priv->view.tile.width;
+  Evas_Coord th = priv->view.tile.height;
   Evas_Coord off_y = priv->view.offset.base.y - count * th;
   Evas_Coord oy = y + off_y + (count - 1) * th;
   Eina_Inlist **itr_start, **itr_end;
@@ -1098,8 +1101,8 @@ static void _ewk_tiled_backing_store_view_wrap_left(
     Evas_Coord y,
     unsigned int count) {
   unsigned int r, last_col = priv->view.cols - 1;
-  Evas_Coord tw = priv->view.tile.w;
-  Evas_Coord th = priv->view.tile.h;
+  Evas_Coord tw = priv->view.tile.width;
+  Evas_Coord th = priv->view.tile.height;
   Evas_Coord off_x = priv->view.offset.base.x + count * tw;
   Evas_Coord oy = y + priv->view.offset.base.y;
   Eina_Inlist** itr;
@@ -1148,8 +1151,8 @@ static void _ewk_tiled_backing_store_view_wrap_right(
     Evas_Coord y,
     unsigned int count) {
   unsigned int r;
-  Evas_Coord tw = priv->view.tile.w;
-  Evas_Coord th = priv->view.tile.h;
+  Evas_Coord tw = priv->view.tile.width;
+  Evas_Coord th = priv->view.tile.height;
   Evas_Coord off_x = priv->view.offset.base.x - count * tw;
   Evas_Coord oy = y + priv->view.offset.base.y;
   Eina_Inlist **itr, **itr_end;
@@ -1183,16 +1186,16 @@ static void _ewk_tiled_backing_store_view_refill(
     Ewk_Tiled_Backing_Store_Data* priv,
     Evas_Coord x,
     Evas_Coord y,
-    int step_x,
-    int step_y) {
+    int stepX,
+    int stepY) {
   Eina_Inlist **itr, **itr_end;
   Evas_Coord base_ox, oy, tw, th;
   unsigned int r;
 
   evas_object_move(priv->base.clipper, x, y);
 
-  tw = priv->view.tile.w;
-  th = priv->view.tile.h;
+  tw = priv->view.tile.width;
+  th = priv->view.tile.height;
 
   base_ox = x + priv->view.offset.base.x;
   oy = y + priv->view.offset.base.y;
@@ -1201,8 +1204,8 @@ static void _ewk_tiled_backing_store_view_refill(
   itr_end = itr + priv->view.rows;
   r = 0;
 
-  priv->model.base.col -= step_x;
-  priv->model.base.row -= step_y;
+  priv->model.base.col -= stepX;
+  priv->model.base.row -= stepY;
 
   for (; itr < itr_end; itr++, r++) {
     Ewk_Tiled_Backing_Store_Item* it;
@@ -1227,8 +1230,8 @@ static void _ewk_tiled_backing_store_view_pos_apply(
 
   evas_object_move(priv->base.clipper, x, y);
 
-  tw = priv->view.tile.w;
-  th = priv->view.tile.h;
+  tw = priv->view.tile.width;
+  th = priv->view.tile.height;
 
   base_ox = x + priv->view.offset.base.x;
   oy = y + priv->view.offset.base.y;
@@ -1256,8 +1259,8 @@ static void _ewk_tiled_backing_store_smart_calculate_offset_force(
   INF("o=%p, offset: %+4d, %+4d (%+4d, %+4d)", priv->self, dx, dy,
       priv->view.offset.cur.x, priv->view.offset.cur.y);
 
-  tw = priv->view.tile.w;
-  th = priv->view.tile.h;
+  tw = priv->view.tile.width;
+  th = priv->view.tile.height;
 
   long new_col = -priv->view.offset.cur.x / tw;
   step_x = priv->model.base.col - new_col;
@@ -1292,8 +1295,8 @@ static void _ewk_tiled_backing_store_smart_calculate_offset(
   if (!dx && !dy)
     return;
 
-  tw = priv->view.tile.w;
-  th = priv->view.tile.h;
+  tw = priv->view.tile.width;
+  th = priv->view.tile.height;
 
   long new_col = -priv->view.offset.cur.x / tw;
   step_x = priv->model.base.col - new_col;
@@ -1360,13 +1363,13 @@ static void _ewk_tiled_backing_store_fill_renderers(
   }
 }
 
-static void _ewk_tiled_backing_store_smart_calculate(Evas_Object* o) {
+static void _ewk_tiled_backing_store_smart_calculate(Evas_Object* ewkTile) {
   Evas_Coord x, y, w, h;
 
-  evas_object_geometry_get(o, &x, &y, &w, &h);
-  DBG("o=%p at %d,%d + %dx%d", o, x, y, w, h);
+  evas_object_geometry_get(ewkTile, &x, &y, &w, &h);
+  DBG("o=%p at %d,%d + %dx%d", ewkTile, x, y, w, h);
 
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
 
   priv->changed.any = EINA_FALSE;
 
@@ -1375,8 +1378,8 @@ static void _ewk_tiled_backing_store_smart_calculate(Evas_Object* o) {
   if (!priv->render.suspend && priv->changed.model) {
     unsigned long cols, rows;
 
-    cols = priv->model.width / priv->view.tile.w + 1;
-    rows = priv->model.height / priv->view.tile.h + 1;
+    cols = priv->model.width / priv->view.tile.width + 1;
+    rows = priv->model.height / priv->view.tile.height + 1;
 
     priv->model.old.cols = priv->model.cur.cols;
     priv->model.old.rows = priv->model.cur.rows;
@@ -1428,15 +1431,16 @@ static void _ewk_tiled_backing_store_smart_calculate(Evas_Object* o) {
   _ewk_tiled_backing_store_updates_process(priv);
 
   if (priv->view.offset.base.x > 0 ||
-      priv->view.offset.base.x <= -priv->view.tile.w ||
+      priv->view.offset.base.x <= -priv->view.tile.width ||
       priv->view.offset.base.y > 0 ||
-      priv->view.offset.base.y <= -priv->view.tile.h)
+      priv->view.offset.base.y <= -priv->view.tile.height)
     ERR("incorrect base offset %+4d,%+4d, tile=%dx%d, cur=%+4d,%+4d\n",
-        priv->view.offset.base.x, priv->view.offset.base.y, priv->view.tile.w,
-        priv->view.tile.h, priv->view.offset.cur.x, priv->view.offset.cur.y);
+        priv->view.offset.base.x, priv->view.offset.base.y,
+        priv->view.tile.width, priv->view.tile.height, priv->view.offset.cur.x,
+        priv->view.offset.cur.y);
 }
 
-Evas_Object* ewk_tiled_backing_store_add(Evas* e) {
+Evas_Object* ewk_tiled_backing_store_add(Evas* canvas) {
   static Evas_Smart* smart = 0;
 
   if (_ewk_tiled_log_dom < 0)
@@ -1460,33 +1464,36 @@ Evas_Object* ewk_tiled_backing_store_add(Evas* e) {
     smart = evas_smart_class_new(&sc);
   }
 
-  return evas_object_smart_add(e, smart);
+  return evas_object_smart_add(canvas, smart);
 }
 
 void ewk_tiled_backing_store_render_cb_set(
-    Evas_Object* o,
-    Eina_Bool (*cb)(void* data, Ewk_Tile* t, const Eina_Rectangle* area),
+    Evas_Object* ewkTile,
+    Eina_Bool (*callback)(void* data,
+                          Ewk_Tile* tile,
+                          const Eina_Rectangle* area),
     const void* data) {
-  EINA_SAFETY_ON_NULL_RETURN(cb);
-  PRIV_DATA_GET_OR_RETURN(o, priv);
-  priv->render.cb = cb;
+  EINA_SAFETY_ON_NULL_RETURN(callback);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
+  priv->render.cb = callback;
   priv->render.data = (void*)data;
 }
 
 Ewk_Tile_Unused_Cache* ewk_tiled_backing_store_tile_unused_cache_get(
-    const Evas_Object* o) {
-  PRIV_DATA_GET_OR_RETURN(o, priv, 0);
+    const Evas_Object* ewkTile) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv, 0);
   return ewk_tile_matrix_unused_cache_get(priv->model.matrix);
 }
 
-void ewk_tiled_backing_store_tile_unused_cache_set(Evas_Object* o,
-                                                   Ewk_Tile_Unused_Cache* tuc) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+void ewk_tiled_backing_store_tile_unused_cache_set(
+    Evas_Object* ewkTile,
+    Ewk_Tile_Unused_Cache* tileUnusedCache) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
 
-  if (ewk_tile_matrix_unused_cache_get(priv->model.matrix) == tuc)
+  if (ewk_tile_matrix_unused_cache_get(priv->model.matrix) == tileUnusedCache)
     return;
 
-  _ewk_tiled_backing_store_model_matrix_create(priv, tuc);
+  _ewk_tiled_backing_store_model_matrix_create(priv, tileUnusedCache);
 }
 
 static Eina_Bool _ewk_tiled_backing_store_scroll_full_offset_set_internal(
@@ -1506,24 +1513,24 @@ static Eina_Bool _ewk_tiled_backing_store_scroll_full_offset_set_internal(
   return EINA_TRUE;
 }
 
-Eina_Bool ewk_tiled_backing_store_scroll_full_offset_set(Evas_Object* o,
+Eina_Bool ewk_tiled_backing_store_scroll_full_offset_set(Evas_Object* ewkTile,
                                                          Evas_Coord x,
                                                          Evas_Coord y) {
-  DBG("o=%p, x=%d, y=%d", o, x, y);
+  DBG("o=%p, x=%d, y=%d", ewkTile, x, y);
 
-  PRIV_DATA_GET_OR_RETURN(o, priv, EINA_FALSE);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv, EINA_FALSE);
   if (x == priv->view.offset.cur.x && y == priv->view.offset.cur.y)
     return EINA_TRUE;
 
   return _ewk_tiled_backing_store_scroll_full_offset_set_internal(priv, x, y);
 }
 
-Eina_Bool ewk_tiled_backing_store_scroll_full_offset_add(Evas_Object* o,
+Eina_Bool ewk_tiled_backing_store_scroll_full_offset_add(Evas_Object* ewkTile,
                                                          Evas_Coord dx,
                                                          Evas_Coord dy) {
-  DBG("o=%p, dx=%d, dy=%d", o, dx, dy);
+  DBG("o=%p, dx=%d, dy=%d", ewkTile, dx, dy);
 
-  PRIV_DATA_GET_OR_RETURN(o, priv, EINA_FALSE);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv, EINA_FALSE);
   if (!dx && !dy)
     return EINA_TRUE;
 
@@ -1534,12 +1541,12 @@ Eina_Bool ewk_tiled_backing_store_scroll_full_offset_add(Evas_Object* o,
 static Eina_Bool _ewk_tiled_backing_store_zoom_set_internal(
     Ewk_Tiled_Backing_Store_Data* priv,
     float* zoom,
-    Evas_Coord cx,
-    Evas_Coord cy,
-    Evas_Coord* offx,
-    Evas_Coord* offy) {
-  *offx = priv->view.offset.cur.x;
-  *offy = priv->view.offset.cur.y;
+    Evas_Coord currentX,
+    Evas_Coord currentY,
+    Evas_Coord* offsetX,
+    Evas_Coord* offsetY) {
+  *offsetX = priv->view.offset.cur.x;
+  *offsetY = priv->view.offset.cur.y;
 
   if (fabsf(priv->view.tile.zoom - *zoom) < ZOOM_STEP_MIN) {
     DBG("ignored as zoom difference is < %f: %f", (double)ZOOM_STEP_MIN,
@@ -1550,19 +1557,19 @@ static Eina_Bool _ewk_tiled_backing_store_zoom_set_internal(
   _ewk_tiled_backing_store_pre_render_request_flush(priv);
   Evas_Coord tw, th;
 
-  *zoom = ROUNDED_ZOOM(priv->view.tile.w, *zoom);
+  *zoom = ROUNDED_ZOOM(priv->view.tile.width, *zoom);
 
-  tw = priv->view.tile.w;
-  th = priv->view.tile.h;
+  tw = priv->view.tile.width;
+  th = priv->view.tile.height;
 
   float scale = *zoom / priv->view.tile.zoom;
 
   priv->view.tile.zoom = *zoom;
-  // todo: check cx [0, w]...
-  priv->view.offset.zoom_center.x = cx;
-  priv->view.offset.zoom_center.y = cy;
+  // todo: check currentX [0, w]...
+  priv->view.offset.zoom_center.x = currentX;
+  priv->view.offset.zoom_center.y = currentY;
 
-  if (!priv->view.w || !priv->view.h) {
+  if (!priv->view.width || !priv->view.height) {
     priv->view.offset.base.x = 0;
     priv->view.offset.base.y = 0;
     return EINA_TRUE;
@@ -1570,21 +1577,21 @@ static Eina_Bool _ewk_tiled_backing_store_zoom_set_internal(
   Eina_Inlist **itr, **itr_end;
   Ewk_Tiled_Backing_Store_Item* it;
 
-  Evas_Coord new_x = cx + (priv->view.offset.cur.x - cx) * scale;
-  Evas_Coord new_y = cy + (priv->view.offset.cur.y - cy) * scale;
+  Evas_Coord new_x = currentX + (priv->view.offset.cur.x - currentX) * scale;
+  Evas_Coord new_y = currentY + (priv->view.offset.cur.y - currentY) * scale;
 
-  Evas_Coord model_width = priv->model.width * scale;
-  Evas_Coord model_height = priv->model.height * scale;
+  Evas_Coord model_w = priv->model.width * scale;
+  Evas_Coord model_h = priv->model.height * scale;
 
-  if (model_width < priv->view.w || new_x >= 0)
+  if (model_w < priv->view.width || new_x >= 0)
     new_x = 0;
-  else if (-new_x + priv->view.w >= model_width)
-    new_x = -model_width + priv->view.w;
+  else if (-new_x + priv->view.width >= model_w)
+    new_x = -model_w + priv->view.width;
 
-  if (model_height < priv->view.h || new_y >= 0)
+  if (model_h < priv->view.height || new_y >= 0)
     new_y = 0;
-  else if (-new_y + priv->view.h >= model_height)
-    new_y = -model_height + priv->view.h;
+  else if (-new_y + priv->view.height >= model_h)
+    new_y = -model_h + priv->view.height;
 
   Evas_Coord bx = new_x % tw;
   Evas_Coord by = new_y % th;
@@ -1602,8 +1609,8 @@ static Eina_Bool _ewk_tiled_backing_store_zoom_set_internal(
 
   priv->view.offset.old.x = priv->view.offset.cur.x;
   priv->view.offset.old.y = priv->view.offset.cur.y;
-  *offx = priv->view.offset.cur.x;
-  *offy = priv->view.offset.cur.y;
+  *offsetX = priv->view.offset.cur.x;
+  *offsetY = priv->view.offset.cur.y;
 
   evas_object_move(priv->contents_clipper, new_x + priv->view.x,
                    new_y + priv->view.y);
@@ -1631,27 +1638,27 @@ static Eina_Bool _ewk_tiled_backing_store_zoom_set_internal(
   return EINA_TRUE;
 }
 
-Eina_Bool ewk_tiled_backing_store_zoom_set(Evas_Object* o,
+Eina_Bool ewk_tiled_backing_store_zoom_set(Evas_Object* ewkTile,
                                            float* zoom,
-                                           Evas_Coord cx,
-                                           Evas_Coord cy,
-                                           Evas_Coord* offx,
-                                           Evas_Coord* offy) {
-  DBG("o=%p, zoom=%f", o, (double)*zoom);
+                                           Evas_Coord currentX,
+                                           Evas_Coord currentY,
+                                           Evas_Coord* offsetX,
+                                           Evas_Coord* offsetY) {
+  DBG("o=%p, zoom=%f", ewkTile, *zoom);
 
-  PRIV_DATA_GET_OR_RETURN(o, priv, EINA_FALSE);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv, EINA_FALSE);
 
-  return _ewk_tiled_backing_store_zoom_set_internal(priv, zoom, cx, cy, offx,
-                                                    offy);
+  return _ewk_tiled_backing_store_zoom_set_internal(priv, zoom, currentX,
+                                                    currentY, offsetX, offsetY);
 }
 
-Eina_Bool ewk_tiled_backing_store_zoom_weak_set(Evas_Object* o,
+Eina_Bool ewk_tiled_backing_store_zoom_weak_set(Evas_Object* ewkTile,
                                                 float zoom,
-                                                Evas_Coord cx,
-                                                Evas_Coord cy) {
-  DBG("o=%p, zoom=%f", o, (double)zoom);
-  PRIV_DATA_GET_OR_RETURN(o, priv, EINA_FALSE);
-  if (!priv->view.w || !priv->view.h)
+                                                Evas_Coord currentX,
+                                                Evas_Coord currentY) {
+  DBG("o=%p, zoom=%f", ewkTile, zoom);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv, EINA_FALSE);
+  if (!priv->view.width || !priv->view.height)
     return EINA_FALSE;
   Eina_Inlist **itr, **itr_end;
   Ewk_Tiled_Backing_Store_Item* it;
@@ -1660,20 +1667,22 @@ Eina_Bool ewk_tiled_backing_store_zoom_weak_set(Evas_Object* o,
 
   float scale = zoom / priv->view.tile.zoom;
 
-  tw = TILE_SIZE_AT_ZOOM(priv->view.tile.w, scale);
-  scale = TILE_ZOOM_AT_SIZE(tw, priv->view.tile.w);
-  th = TILE_SIZE_AT_ZOOM(priv->view.tile.h, scale);
+  tw = TILE_SIZE_AT_ZOOM(priv->view.tile.width, scale);
+  scale = TILE_ZOOM_AT_SIZE(tw, priv->view.tile.width);
+  th = TILE_SIZE_AT_ZOOM(priv->view.tile.height, scale);
   zoom = scale * priv->view.tile.zoom;
 
-  Evas_Coord model_width = priv->model.width * scale;
-  Evas_Coord model_height = priv->model.height * scale;
+  Evas_Coord model_w = priv->model.width * scale;
+  Evas_Coord model_h = priv->model.height * scale;
 
-  evas_object_resize(priv->contents_clipper, model_width, model_height);
+  evas_object_resize(priv->contents_clipper, model_w, model_h);
 
-  int vrows = ceil((float)priv->view.h / (float)th) + 1;
-  int vcols = ceil((float)priv->view.w / (float)tw) + 1;
-  Evas_Coord new_x = cx + (priv->view.offset.cur.x - cx) * scale;
-  Evas_Coord new_y = cy + (priv->view.offset.cur.y - cy) * scale;
+  int vrows =
+      static_cast<int>(ceil(static_cast<float>(priv->view.height / th)) + 1);
+  int vcols =
+      static_cast<int>(ceil(static_cast<float>(priv->view.width / tw)) + 1);
+  Evas_Coord new_x = currentX + (priv->view.offset.cur.x - currentX) * scale;
+  Evas_Coord new_y = currentY + (priv->view.offset.cur.y - currentY) * scale;
   Evas_Coord bx = new_x % tw;
   Evas_Coord by = new_y % th;
   unsigned long base_row = -new_y / th;
@@ -1689,9 +1698,9 @@ Eina_Bool ewk_tiled_backing_store_zoom_weak_set(Evas_Object* o,
     recalc = EINA_TRUE;
 
   if (recalc) {
-    Evas_Coord w, h;
-    evas_object_geometry_get(o, 0, 0, &w, &h);
-    _ewk_tiled_backing_store_recalc_renderers(priv, w, h, tw, th);
+    Evas_Coord width, height;
+    evas_object_geometry_get(ewkTile, 0, 0, &width, &height);
+    _ewk_tiled_backing_store_recalc_renderers(priv, width, height, tw, th);
     _ewk_tiled_backing_store_fill_renderers(priv);
     _ewk_tiled_backing_store_updates_process(priv);
   }
@@ -1720,37 +1729,37 @@ Eina_Bool ewk_tiled_backing_store_zoom_weak_set(Evas_Object* o,
   return EINA_TRUE;
 }
 
-void ewk_tiled_backing_store_fix_offsets(Evas_Object* o,
-                                         Evas_Coord w,
-                                         Evas_Coord h) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+void ewk_tiled_backing_store_fix_offsets(Evas_Object* ewkTile,
+                                         Evas_Coord width,
+                                         Evas_Coord height) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
   Eina_Inlist **itr, **itr_end;
   Ewk_Tiled_Backing_Store_Item* it;
   Evas_Coord new_x = priv->view.offset.cur.x;
   Evas_Coord new_y = priv->view.offset.cur.y;
   Evas_Coord bx = priv->view.offset.base.x;
   Evas_Coord by = priv->view.offset.base.y;
-  Evas_Coord tw = priv->view.tile.w;
-  Evas_Coord th = priv->view.tile.h;
+  Evas_Coord tw = priv->view.tile.width;
+  Evas_Coord th = priv->view.tile.height;
 
-  if (-new_x > w) {
-    new_x = -w;
+  if (-new_x > width) {
+    new_x = -width;
     bx = new_x % tw;
     priv->model.base.col = -new_x / tw;
   }
 
-  if (-new_y > h) {
-    new_y = -h;
+  if (-new_y > height) {
+    new_y = -height;
     by = new_y % th;
     priv->model.base.row = -new_y / th;
   }
 
-  if (bx >= 0 || bx <= -2 * priv->view.tile.w) {
+  if (bx >= 0 || bx <= -2 * priv->view.tile.width) {
     bx = new_x % tw;
     priv->model.base.col = -new_x / tw;
   }
 
-  if (by >= 0 || by <= -2 * priv->view.tile.h) {
+  if (by >= 0 || by <= -2 * priv->view.tile.height) {
     by = new_y % th;
     priv->model.base.row = -new_y / th;
   }
@@ -1783,27 +1792,26 @@ void ewk_tiled_backing_store_fix_offsets(Evas_Object* o,
   }
 }
 
-void ewk_tiled_backing_store_zoom_weak_smooth_scale_set(
-    Evas_Object* o,
-    Eina_Bool smooth_scale) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+void ewk_tiled_backing_store_zoom_weak_smooth_scale_set(Evas_Object* ewkTile,
+                                                        Eina_Bool smoothScale) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
   Eina_Inlist **itr, **itr_end;
 
   itr = priv->view.items;
   itr_end = itr + priv->view.rows;
-  priv->view.tile.zoom_weak_smooth_scale = smooth_scale;
+  priv->view.tile.zoom_weak_smooth_scale = smoothScale;
 
   for (; itr < itr_end; itr++) {
     Ewk_Tiled_Backing_Store_Item* it;
     EINA_INLIST_FOREACH(*itr, it)
     if (it->tile)
-      _ewk_tiled_backing_store_item_smooth_scale_set(it, smooth_scale);
+      _ewk_tiled_backing_store_item_smooth_scale_set(it, smoothScale);
   }
 }
 
-Eina_Bool ewk_tiled_backing_store_update(Evas_Object* o,
+Eina_Bool ewk_tiled_backing_store_update(Evas_Object* ewkTile,
                                          const Eina_Rectangle* update) {
-  PRIV_DATA_GET_OR_RETURN(o, priv, EINA_FALSE);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv, EINA_FALSE);
 
   if (priv->render.disabled)
     return EINA_FALSE;
@@ -1813,38 +1821,38 @@ Eina_Bool ewk_tiled_backing_store_update(Evas_Object* o,
 }
 
 void ewk_tiled_backing_store_updates_process_pre_set(
-    Evas_Object* o,
-    void* (*cb)(void* data, Evas_Object* o),
+    Evas_Object* ewkTile,
+    void* (*callback)(void* data, Evas_Object* ewkTile),
     const void* data) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
-  priv->process.pre_cb = cb;
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
+  priv->process.pre_cb = callback;
   priv->process.pre_data = (void*)data;
 }
 
 void ewk_tiled_backing_store_updates_process_post_set(
-    Evas_Object* o,
-    void* (*cb)(void* data, void* pre_data, Evas_Object* o),
+    Evas_Object* ewkTile,
+    void* (*callback)(void* data, void* pre_data, Evas_Object* ewkTile),
     const void* data) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
-  priv->process.post_cb = cb;
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
+  priv->process.post_cb = callback;
   priv->process.post_data = (void*)data;
 }
 
-void ewk_tiled_backing_store_updates_process(Evas_Object* o) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+void ewk_tiled_backing_store_updates_process(Evas_Object* ewkTile) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
   _ewk_tiled_backing_store_updates_process(priv);
 }
 
-void ewk_tiled_backing_store_updates_clear(Evas_Object* o) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+void ewk_tiled_backing_store_updates_clear(Evas_Object* ewkTile) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
 
   ewk_tile_matrix_updates_clear(priv->model.matrix);
 }
 
-void ewk_tiled_backing_store_contents_resize(Evas_Object* o,
+void ewk_tiled_backing_store_contents_resize(Evas_Object* ewkTile,
                                              Evas_Coord width,
                                              Evas_Coord height) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
 
   if (width == priv->model.width && height == priv->model.height)
     return;
@@ -1853,20 +1861,20 @@ void ewk_tiled_backing_store_contents_resize(Evas_Object* o,
   priv->model.height = height;
   priv->changed.model = EINA_TRUE;
 
-  DBG("width,height=%d, %d", width, height);
+  DBG("w,h=%d, %d", width, height);
   _ewk_tiled_backing_store_changed(priv);
 }
 
-void ewk_tiled_backing_store_disabled_update_set(Evas_Object* o,
+void ewk_tiled_backing_store_disabled_update_set(Evas_Object* ewkTile,
                                                  Eina_Bool value) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
 
   if (value != priv->render.disabled)
     priv->render.disabled = value;
 }
 
-void ewk_tiled_backing_store_flush(Evas_Object* o) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+void ewk_tiled_backing_store_flush(Evas_Object* ewkTile) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
   Ewk_Tile_Unused_Cache* tuc = 0;
 
   priv->view.offset.cur.x = 0;
@@ -1899,25 +1907,25 @@ void ewk_tiled_backing_store_flush(Evas_Object* o) {
 #endif
 }
 
-Eina_Bool ewk_tiled_backing_store_pre_render_region(Evas_Object* o,
+Eina_Bool ewk_tiled_backing_store_pre_render_region(Evas_Object* ewkTile,
                                                     Evas_Coord x,
                                                     Evas_Coord y,
-                                                    Evas_Coord w,
-                                                    Evas_Coord h,
+                                                    Evas_Coord width,
+                                                    Evas_Coord height,
                                                     float zoom) {
-  PRIV_DATA_GET_OR_RETURN(o, priv, EINA_FALSE);
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv, EINA_FALSE);
   Eina_Tile_Grid_Slicer slicer;
   const Eina_Tile_Grid_Info* info;
   Evas_Coord tw, th;
   Ewk_Tile_Unused_Cache* tuc;
 
-  tw = priv->view.tile.w;
-  th = priv->view.tile.h;
-  zoom = ROUNDED_ZOOM(priv->view.tile.w, zoom);
+  tw = priv->view.tile.width;
+  th = priv->view.tile.height;
+  zoom = ROUNDED_ZOOM(priv->view.tile.width, zoom);
 
-  if (!eina_tile_grid_slicer_setup(&slicer, x, y, w, h, tw, th)) {
-    ERR("could not setup grid slicer for %d,%d+%dx%d tile=%dx%d", x, y, w, h,
-        tw, th);
+  if (!eina_tile_grid_slicer_setup(&slicer, x, y, width, height, tw, th)) {
+    ERR("could not setup grid slicer for %d,%d+%dx%d tile=%dx%d", x, y, width,
+        height, tw, th);
     return EINA_FALSE;
   }
 
@@ -1932,15 +1940,16 @@ Eina_Bool ewk_tiled_backing_store_pre_render_region(Evas_Object* o,
   _ewk_tiled_backing_store_item_process_idler_start(priv);
 
   tuc = ewk_tile_matrix_unused_cache_get(priv->model.matrix);
-  ewk_tile_unused_cache_lock_area(tuc, x, y, w, h, zoom);
+  ewk_tile_unused_cache_lock_area(tuc, x, y, width, height, zoom);
   return EINA_TRUE;
 }
 
-Eina_Bool ewk_tiled_backing_store_pre_render_relative_radius(Evas_Object* o,
-                                                             unsigned int n,
-                                                             float zoom) {
-  PRIV_DATA_GET_OR_RETURN(o, priv, EINA_FALSE);
-  unsigned long start_row, end_row, start_col, end_col, i, j, w, h;
+Eina_Bool ewk_tiled_backing_store_pre_render_relative_radius(
+    Evas_Object* ewkTile,
+    unsigned int n,
+    float zoom) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv, EINA_FALSE);
+  unsigned long start_row, end_row, start_col, end_col, i, j, width, height;
   Ewk_Tile_Unused_Cache* tuc;
 
   INF("priv->model.base.row =%ld, n=%u priv->view.rows=%lu",
@@ -1955,7 +1964,7 @@ Eina_Bool ewk_tiled_backing_store_pre_render_relative_radius(Evas_Object* o,
   INF("start_row=%lu, end_row=%lu, start_col=%lu, end_col=%lu", start_row,
       end_row, start_col, end_col);
 
-  zoom = ROUNDED_ZOOM(priv->view.tile.w, zoom);
+  zoom = ROUNDED_ZOOM(priv->view.tile.width, zoom);
 
   for (i = start_row; i <= end_row; i++)
     for (j = start_col; j <= end_col; j++)
@@ -1967,17 +1976,20 @@ start_processing:
   _ewk_tiled_backing_store_item_process_idler_start(priv);
 
   tuc = ewk_tile_matrix_unused_cache_get(priv->model.matrix);
-  h = (end_row - start_row + 1) * TILE_SIZE_AT_ZOOM(priv->view.tile.h, zoom);
-  w = (end_col - start_col + 1) * TILE_SIZE_AT_ZOOM(priv->view.tile.w, zoom);
+  height = (end_row - start_row + 1) *
+           TILE_SIZE_AT_ZOOM(priv->view.tile.height, zoom);
+  width = (end_col - start_col + 1) *
+          TILE_SIZE_AT_ZOOM(priv->view.tile.width, zoom);
   ewk_tile_unused_cache_lock_area(
-      tuc, start_col * TILE_SIZE_AT_ZOOM(priv->view.tile.w, zoom),
-      start_row * TILE_SIZE_AT_ZOOM(priv->view.tile.h, zoom), w, h, zoom);
+      tuc, start_col * TILE_SIZE_AT_ZOOM(priv->view.tile.width, zoom),
+      start_row * TILE_SIZE_AT_ZOOM(priv->view.tile.height, zoom), width,
+      height, zoom);
 
   return EINA_TRUE;
 }
 
-void ewk_tiled_backing_store_pre_render_cancel(Evas_Object* o) {
-  PRIV_DATA_GET_OR_RETURN(o, priv);
+void ewk_tiled_backing_store_pre_render_cancel(Evas_Object* ewkTile) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv);
   Ewk_Tile_Unused_Cache* tuc;
 
   _ewk_tiled_backing_store_pre_render_request_clear(priv);
@@ -1986,13 +1998,13 @@ void ewk_tiled_backing_store_pre_render_cancel(Evas_Object* o) {
   ewk_tile_unused_cache_unlock_area(tuc);
 }
 
-Eina_Bool ewk_tiled_backing_store_disable_render(Evas_Object* o) {
-  PRIV_DATA_GET_OR_RETURN(o, priv, EINA_FALSE);
+Eina_Bool ewk_tiled_backing_store_disable_render(Evas_Object* ewkTile) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv, EINA_FALSE);
   return _ewk_tiled_backing_store_disable_render(priv);
 }
 
-Eina_Bool ewk_tiled_backing_store_enable_render(Evas_Object* o) {
-  PRIV_DATA_GET_OR_RETURN(o, priv, EINA_FALSE);
+Eina_Bool ewk_tiled_backing_store_enable_render(Evas_Object* ewkTile) {
+  PRIV_DATA_GET_OR_RETURN(ewkTile, priv, EINA_FALSE);
   _ewk_tiled_backing_store_changed(priv);
   return _ewk_tiled_backing_store_enable_render(priv);
 }
