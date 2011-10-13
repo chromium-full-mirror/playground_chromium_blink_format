@@ -4806,6 +4806,13 @@ void Document::resumeScriptedAnimationControllerCallbacks() {
 #endif
 }
 
+void Document::windowScreenDidChange(PlatformDisplayID displayID) {
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+  if (m_scriptedAnimationController)
+    m_scriptedAnimationController->windowScreenDidChange(displayID);
+#endif
+}
+
 String Document::displayStringModifiedByEncoding(const String& str) const {
   if (m_decoder)
     return m_decoder->encoding().displayString(str.impl());
@@ -5143,7 +5150,8 @@ int Document::webkitRequestAnimationFrame(
     PassRefPtr<RequestAnimationFrameCallback> callback,
     Element* animationElement) {
   if (!m_scriptedAnimationController)
-    m_scriptedAnimationController = ScriptedAnimationController::create(this);
+    m_scriptedAnimationController =
+        ScriptedAnimationController::create(this, page()->displayID());
 
   return m_scriptedAnimationController->registerCallback(callback,
                                                          animationElement);

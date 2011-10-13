@@ -40,6 +40,7 @@
 #include "IntRect.h"
 #include "LayoutTypes.h"
 #include "PageVisibilityState.h"
+#include "PlatformScreen.h"
 #include "QualifiedName.h"
 #include "ScriptExecutionContext.h"
 #include "StringWithDirection.h"
@@ -1065,6 +1066,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   virtual void suspendScriptedAnimationControllerCallbacks();
   virtual void resumeScriptedAnimationControllerCallbacks();
+
+  void windowScreenDidChange(PlatformDisplayID);
 
   virtual void finishedParsing();
 

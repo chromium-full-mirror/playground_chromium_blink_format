@@ -825,6 +825,10 @@ void WebPage::setPageAndTextZoomFactors(double pageZoomFactor,
                                           static_cast<float>(textZoomFactor));
 }
 
+void WebPage::windowScreenDidChange(uint64_t displayID) {
+  m_page->windowScreenDidChange(static_cast<PlatformDisplayID>(displayID));
+}
+
 void WebPage::scalePage(double scale, const IntPoint& origin) {
   m_page->setPageScaleFactor(scale, origin);
 
