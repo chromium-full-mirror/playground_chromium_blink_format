@@ -1136,7 +1136,7 @@ void JITCodeGenerator::nonSpeculativePeepholeBranch(
     flushRegisters();
     callOperation(helperFunction, resultGPR, arg1GPR, arg2GPR);
 
-    addBranch(m_jit.branchTest8(callResultCondition, resultGPR), taken);
+    addBranch(m_jit.branchTest32(callResultCondition, resultGPR), taken);
   } else {
     GPRTemporary result(this, arg2);
     GPRReg resultGPR = result.gpr();
@@ -1162,7 +1162,7 @@ void JITCodeGenerator::nonSpeculativePeepholeBranch(
       callOperation(helperFunction, resultGPR, arg1GPR, arg2GPR);
       silentFillAllRegisters(resultGPR);
 
-      addBranch(m_jit.branchTest8(callResultCondition, resultGPR), taken);
+      addBranch(m_jit.branchTest32(callResultCondition, resultGPR), taken);
     }
   }
 
@@ -1270,7 +1270,7 @@ void JITCodeGenerator::nonSpeculativePeepholeStrictEq(Node& node,
     callOperation(operationCompareStrictEqCell, resultGPR, arg1GPR, arg2GPR);
     silentFillAllRegisters(resultGPR);
 
-    addBranch(m_jit.branchTest8(
+    addBranch(m_jit.branchTest32(
                   invert ? JITCompiler::NonZero : JITCompiler::Zero, resultGPR),
               taken);
   } else {
@@ -1298,7 +1298,7 @@ void JITCodeGenerator::nonSpeculativePeepholeStrictEq(Node& node,
     callOperation(operationCompareStrictEq, resultGPR, arg1GPR, arg2GPR);
     silentFillAllRegisters(resultGPR);
 
-    addBranch(m_jit.branchTest8(
+    addBranch(m_jit.branchTest32(
                   invert ? JITCompiler::Zero : JITCompiler::NonZero, resultGPR),
               taken);
   }
