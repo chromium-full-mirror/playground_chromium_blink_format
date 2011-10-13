@@ -421,6 +421,7 @@ class SpeculativeJIT : public JITCodeGenerator {
 
   void compileGetCharCodeAt(Node&);
   void compileGetByValOnString(Node&);
+  void compileValueToInt32(Node&);
 
   // It is acceptable to have structure be equal to scratch, so long as you're
   // fine
