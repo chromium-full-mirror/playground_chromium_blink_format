@@ -640,8 +640,8 @@ static Ewk_View_Private_Data* _ewk_view_priv_new(
   priv->viewport_arguments.userScalable = EINA_TRUE;
 
   priv->page_settings->setLoadsImagesAutomatically(true);
-  priv->page_settings->setDefaultFixedFontSize(10);
-  priv->page_settings->setDefaultFontSize(13);
+  priv->page_settings->setDefaultFixedFontSize(12);
+  priv->page_settings->setDefaultFontSize(16);
   priv->page_settings->setSerifFontFamily("serif");
   priv->page_settings->setFixedFontFamily("monotype");
   priv->page_settings->setSansSerifFontFamily("sans");
