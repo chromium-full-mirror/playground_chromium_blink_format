@@ -4001,11 +4001,8 @@ LayoutPoint RenderBlock::computeLogicalLocationForFloat(
   LayoutUnit logicalLeftOffset = logicalLeftOffsetForContent(
       logicalTopOffset);  // Constant part of left offset.
   LayoutUnit floatLogicalWidth =
-      logicalWidthForFloat(floatingObject);  // The width we look for.
-  if (logicalRightOffset - logicalLeftOffset < floatLogicalWidth)
-    floatLogicalWidth =
-        logicalRightOffset -
-        logicalLeftOffset;  // Never look for more than what will be available.
+      min(logicalWidthForFloat(floatingObject),
+          logicalRightOffset - logicalLeftOffset);  // The width we look for.
 
   LayoutUnit floatLogicalLeft;
 
@@ -4021,6 +4018,15 @@ LayoutPoint RenderBlock::computeLogicalLocationForFloat(
       logicalTopOffset += min(heightRemainingLeft, heightRemainingRight);
       floatLogicalLeft = logicalLeftOffsetForLine(
           logicalTopOffset, logicalLeftOffset, false, &heightRemainingLeft);
+      if (inRenderFlowThread()) {
+        // Have to re-evaluate all of our offsets, since they may have changed.
+        logicalRightOffset = logicalRightOffsetForContent(
+            logicalTopOffset);  // Constant part of right offset.
+        logicalLeftOffset = logicalLeftOffsetForContent(
+            logicalTopOffset);  // Constant part of left offset.
+        floatLogicalWidth = min(logicalWidthForFloat(floatingObject),
+                                logicalRightOffset - logicalLeftOffset);
+      }
     }
     floatLogicalLeft = max<LayoutUnit>(
         logicalLeftOffset - borderAndPaddingLogicalLeft(), floatLogicalLeft);
@@ -4036,6 +4042,15 @@ LayoutPoint RenderBlock::computeLogicalLocationForFloat(
       logicalTopOffset += min(heightRemainingLeft, heightRemainingRight);
       floatLogicalLeft = logicalRightOffsetForLine(
           logicalTopOffset, logicalRightOffset, false, &heightRemainingRight);
+      if (inRenderFlowThread()) {
+        // Have to re-evaluate all of our offsets, since they may have changed.
+        logicalRightOffset = logicalRightOffsetForContent(
+            logicalTopOffset);  // Constant part of right offset.
+        logicalLeftOffset = logicalLeftOffsetForContent(
+            logicalTopOffset);  // Constant part of left offset.
+        floatLogicalWidth = min(logicalWidthForFloat(floatingObject),
+                                logicalRightOffset - logicalLeftOffset);
+      }
     }
     floatLogicalLeft -=
         logicalWidthForFloat(floatingObject);  // Use the original width of the
