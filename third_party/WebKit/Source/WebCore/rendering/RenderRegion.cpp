@@ -68,8 +68,8 @@ LayoutRect RenderRegion::regionOverflowRect() const {
     LayoutUnit minY = isFirstRegion() ? (flowThreadOverflow.y() - outlineSize)
                                       : regionRect().y();
     LayoutUnit maxY =
-        style()->regionOverflow() == AutoRegionOverflow && isLastRegion()
-            ? (flowThreadOverflow.maxY() + outlineSize)
+        isLastRegion()
+            ? max(regionRect().maxY(), flowThreadOverflow.maxY()) + outlineSize
             : regionRect().maxY();
     LayoutUnit minX =
         clipX ? regionRect().x() : (flowThreadOverflow.x() - outlineSize);
@@ -80,8 +80,8 @@ LayoutRect RenderRegion::regionOverflowRect() const {
     LayoutUnit minX = isFirstRegion() ? (flowThreadOverflow.x() - outlineSize)
                                       : regionRect().x();
     LayoutUnit maxX =
-        style()->regionOverflow() == AutoRegionOverflow && isLastRegion()
-            ? (flowThreadOverflow.maxX() + outlineSize)
+        isLastRegion()
+            ? max(regionRect().maxX(), flowThreadOverflow.maxX()) + outlineSize
             : regionRect().maxX();
     LayoutUnit minY =
         clipY ? regionRect().y() : (flowThreadOverflow.y() - outlineSize);
