@@ -37,6 +37,8 @@
 #include "WebString.h"
 #include <wtf/OwnPtr.h>
 
+#if ENABLE(INPUT_SPEECH)
+
 namespace WebCore {
 class SpeechInputClientMock;
 }
@@ -78,5 +80,7 @@ class WebSpeechInputControllerMockImpl : public WebCore::SpeechInputListener,
 };
 
 }  // namespace WebKit
+
+#endif  // ENABLE(INPUT_SPEECH)
 
 #endif  // WebSpeechInputControllerMockImpl_h
