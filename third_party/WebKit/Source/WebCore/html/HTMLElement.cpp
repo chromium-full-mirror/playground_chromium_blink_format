@@ -826,13 +826,8 @@ PassRefPtr<HTMLCollection> HTMLElement::children() {
 bool HTMLElement::rendererIsNeeded(const NodeRenderingContext& context) {
   if (hasLocalName(noscriptTag)) {
     Frame* frame = document()->frame();
-#if ENABLE(XHTMLMP)
-    if (!document()->shouldProcessNoscriptElement())
-      return false;
-#else
     if (frame && frame->script()->canExecuteScripts(NotAboutToExecuteScript))
       return false;
-#endif
   } else if (hasLocalName(noembedTag)) {
     Frame* frame = document()->frame();
     if (frame &&
