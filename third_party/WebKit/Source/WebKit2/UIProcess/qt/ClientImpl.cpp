@@ -71,6 +71,13 @@ static void dispatchLoadFailed(WKFrameRef frame,
     return;
 
   toQtWebPageProxy(clientInfo)->updateNavigationActions();
+
+  int errorCode = WKErrorGetErrorCode(error);
+  if (toImpl(error)->platformError().isCancellation() ||
+      errorCode == kWKErrorCodeFrameLoadInterruptedByPolicyChange ||
+      errorCode == kWKErrorCodePlugInWillHandleLoad)
+    return;
+
   toQtWebPageProxy(clientInfo)
       ->loadDidFail(QWebErrorPrivate::createQWebError(error));
 }
