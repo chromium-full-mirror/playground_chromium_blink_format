@@ -82,10 +82,7 @@ String ColorInputType::fallbackValue() {
   return String("#000000");
 }
 
-String ColorInputType::sanitizeValue(const String& proposedValue) {
-  if (proposedValue.isNull())
-    return proposedValue;
-
+String ColorInputType::sanitizeValue(const String& proposedValue) const {
   if (!isValidColorString(proposedValue))
     return fallbackValue();
 

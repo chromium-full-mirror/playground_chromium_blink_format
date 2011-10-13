@@ -301,7 +301,7 @@ bool NumberInputType::isAcceptableValue(const String& proposedValue) {
          parseToDoubleForNumberType(proposedValue, 0);
 }
 
-String NumberInputType::sanitizeValue(const String& proposedValue) {
+String NumberInputType::sanitizeValue(const String& proposedValue) const {
   if (proposedValue.isEmpty())
     return proposedValue;
   return parseToDoubleForNumberType(proposedValue, 0) ? proposedValue
