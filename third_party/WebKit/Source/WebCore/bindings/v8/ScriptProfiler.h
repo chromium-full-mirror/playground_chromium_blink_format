@@ -38,8 +38,7 @@
 
 namespace WebCore {
 
-class InjectedScriptManager;
-class InspectorValue;
+class InspectorObject;
 
 class ScriptProfiler {
   WTF_MAKE_NONCOPYABLE(ScriptProfiler);
@@ -55,9 +54,6 @@ class ScriptProfiler {
   };
 
   static void collectGarbage();
-  static PassRefPtr<InspectorValue> objectByHeapObjectId(
-      unsigned id,
-      InjectedScriptManager*);
   static void start(ScriptState* state, const String& title);
   static PassRefPtr<ScriptProfile> stop(ScriptState* state,
                                         const String& title);

@@ -41,7 +41,6 @@
 
 namespace WebCore {
 
-class InjectedScriptManager;
 class InspectorArray;
 class InspectorConsoleAgent;
 class InspectorFrontend;
@@ -62,8 +61,7 @@ class InspectorProfilerAgent {
   static PassOwnPtr<InspectorProfilerAgent> create(InstrumentingAgents*,
                                                    InspectorConsoleAgent*,
                                                    Page*,
-                                                   InspectorState*,
-                                                   InjectedScriptManager*);
+                                                   InspectorState*);
   virtual ~InspectorProfilerAgent();
 
   void addProfile(PassRefPtr<ScriptProfile> prpProfile,
@@ -109,10 +107,6 @@ class InspectorProfilerAgent {
   void takeHeapSnapshot(ErrorString*);
   void toggleRecordButton(bool isProfiling);
 
-  void getObjectByHeapObjectId(ErrorString*,
-                               int id,
-                               RefPtr<InspectorObject>* result);
-
  private:
   typedef HashMap<unsigned int, RefPtr<ScriptProfile>> ProfilesMap;
   typedef HashMap<unsigned int, RefPtr<ScriptHeapSnapshot>> HeapSnapshotsMap;
@@ -123,8 +117,7 @@ class InspectorProfilerAgent {
   InspectorProfilerAgent(InstrumentingAgents*,
                          InspectorConsoleAgent*,
                          Page*,
-                         InspectorState*,
-                         InjectedScriptManager*);
+                         InspectorState*);
   PassRefPtr<InspectorObject> createProfileHeader(const ScriptProfile& profile);
   PassRefPtr<InspectorObject> createSnapshotHeader(
       const ScriptHeapSnapshot& snapshot);
@@ -133,7 +126,6 @@ class InspectorProfilerAgent {
   InspectorConsoleAgent* m_consoleAgent;
   Page* m_inspectedPage;
   InspectorState* m_inspectorState;
-  InjectedScriptManager* m_injectedScriptManager;
   InspectorFrontend::Profiler* m_frontend;
   bool m_enabled;
   bool m_recordingUserInitiatedProfile;
