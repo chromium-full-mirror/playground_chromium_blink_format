@@ -487,6 +487,9 @@ void DeleteSelectionCommand::deleteTextFromNode(PassRefPtr<Text> node,
 }
 
 void DeleteSelectionCommand::handleGeneralDelete() {
+  if (m_upstreamStart.isNull())
+    return;
+
   int startOffset = m_upstreamStart.deprecatedEditingOffset();
   Node* startNode = m_upstreamStart.deprecatedNode();
 
