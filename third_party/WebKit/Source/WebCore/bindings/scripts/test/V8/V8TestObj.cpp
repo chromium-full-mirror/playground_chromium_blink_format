@@ -1758,6 +1758,9 @@ v8::Handle<v8::Value> V8TestObj::constructorCallback(
     return throwError("DOM object constructor cannot be called as a function.",
                       V8Proxy::TypeError);
 
+  if (AllowAllocation::current())
+    return args.Holder();
+
   RefPtr<TestObj> obj = TestObj::create();
 
   V8DOMWrapper::setDOMWrapper(args.Holder(), &info, obj.get());
