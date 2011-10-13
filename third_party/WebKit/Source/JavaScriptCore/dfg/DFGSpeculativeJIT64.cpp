@@ -257,6 +257,9 @@ FPRReg SpeculativeJIT::fillSpeculateDouble(NodeIndex nodeIndex) {
       ASSERT_NOT_REACHED();
 
     case DataFormatCell:
+      terminateSpeculativeExecution();
+      return fprAllocate();
+
     case DataFormatJSCell:
     case DataFormatJS:
     case DataFormatJSBoolean: {
