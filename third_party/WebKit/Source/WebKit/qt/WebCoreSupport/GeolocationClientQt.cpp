@@ -37,7 +37,11 @@
 #include "qwebpage.h"
 #include "qwebpage_p.h"
 
-using namespace QtMobility;
+#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
+#include <QGeoPositionInfoSource>
+#elif QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
+#include <QtLocation/QGeoPositionInfoSource>
+#endif
 
 namespace WebCore {
 
