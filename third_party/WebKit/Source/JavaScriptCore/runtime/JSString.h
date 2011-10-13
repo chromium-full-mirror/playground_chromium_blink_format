@@ -440,6 +440,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
   bool getPrimitiveNumber(ExecState*, double& number, JSValue&) const;
   JSObject* toObject(ExecState*, JSGlobalObject*) const;
   UString toString(ExecState*) const;
+  double toNumber(ExecState*) const;
 
   bool getStringPropertySlot(ExecState*,
                              const Identifier& propertyName,
@@ -514,8 +515,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
       m_length += u.length();
     }
   }
-
-  virtual double toNumber(ExecState*) const;
 
   virtual JSObject* toThisObject(ExecState*) const;
 

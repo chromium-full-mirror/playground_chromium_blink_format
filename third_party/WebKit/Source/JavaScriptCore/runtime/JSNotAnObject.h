@@ -68,7 +68,6 @@ class JSNotAnObject : public JSNonFinalObject {
 
   // JSValue methods
   virtual JSValue defaultValue(ExecState*, PreferredPrimitiveType) const;
-  virtual double toNumber(ExecState*) const;
 
   // JSObject methods
   virtual bool getOwnPropertySlot(ExecState*,
