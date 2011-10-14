@@ -409,6 +409,7 @@ class RenderBox : public RenderBoxModelObject {
       RenderRegion*,
       LayoutUnit offsetFromLogicalTopOfFirstPage) const;
   LayoutUnit perpendicularContainingBlockLogicalHeight() const;
+  LayoutUnit containingBlockReplacedLogicalWidthForContent() const;
 
   virtual void computeLogicalWidth();
   virtual void computeLogicalHeight();
