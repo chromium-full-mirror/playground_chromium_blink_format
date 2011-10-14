@@ -63,6 +63,7 @@ inline bool compile(CompileMode compileMode,
 
     dataFlowJIT.compile(jitCode);
   }
+
   return true;
 }
 

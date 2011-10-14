@@ -5687,7 +5687,7 @@ void Interpreter::retrieveLastCaller(CallFrame* callFrame,
 CallFrame* Interpreter::findFunctionCallFrame(CallFrame* callFrame,
                                               JSFunction* function) {
   for (CallFrame* candidate = callFrame; candidate;
-       candidate = candidate->callerFrame()->removeHostCallFrameFlag()) {
+       candidate = candidate->trueCallerFrame()) {
     if (candidate->callee() == function)
       return candidate;
   }
