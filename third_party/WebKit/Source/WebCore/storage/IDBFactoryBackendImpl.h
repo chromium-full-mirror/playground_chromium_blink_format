@@ -57,23 +57,17 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
   virtual void getDatabaseNames(PassRefPtr<IDBCallbacks>,
                                 PassRefPtr<SecurityOrigin>,
                                 Frame*,
-                                const String& dataDir,
-                                int64_t maximumSize,
-                                BackingStoreType);
+                                const String& dataDir);
   virtual void open(const String& name,
                     PassRefPtr<IDBCallbacks>,
                     PassRefPtr<SecurityOrigin>,
                     Frame*,
-                    const String& dataDir,
-                    int64_t maximumSize,
-                    BackingStoreType);
+                    const String& dataDir);
 
  private:
   IDBFactoryBackendImpl();
   PassRefPtr<IDBBackingStore> openBackingStore(PassRefPtr<SecurityOrigin>,
-                                               const String& dataDir,
-                                               int64_t maximumSize,
-                                               BackingStoreType);
+                                               const String& dataDir);
 
   typedef HashMap<String, IDBDatabaseBackendImpl*> IDBDatabaseBackendMap;
   IDBDatabaseBackendMap m_databaseBackendMap;

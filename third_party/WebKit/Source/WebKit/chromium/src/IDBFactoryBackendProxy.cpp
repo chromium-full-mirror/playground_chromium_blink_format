@@ -63,9 +63,7 @@ void IDBFactoryBackendProxy::getDatabaseNames(
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<SecurityOrigin> prpOrigin,
     Frame* frame,
-    const String& dataDir,
-    int64_t maximumSize,
-    BackingStoreType backingStoreType) {
+    const String& dataDir) {
   WebSecurityOrigin origin(prpOrigin);
   WebFrameImpl* webFrame = WebFrameImpl::fromFrame(frame);
   WebViewImpl* webView = webFrame->viewImpl();
@@ -78,19 +76,15 @@ void IDBFactoryBackendProxy::getDatabaseNames(
     return;
   }
 
-  m_webIDBFactory->getDatabaseNames(
-      new WebIDBCallbacksImpl(callbacks), origin, webFrame, dataDir,
-      maximumSize,
-      static_cast<WebIDBFactory::BackingStoreType>(backingStoreType));
+  m_webIDBFactory->getDatabaseNames(new WebIDBCallbacksImpl(callbacks), origin,
+                                    webFrame, dataDir);
 }
 
 void IDBFactoryBackendProxy::open(const String& name,
                                   PassRefPtr<IDBCallbacks> callbacks,
                                   PassRefPtr<SecurityOrigin> prpOrigin,
                                   Frame* frame,
-                                  const String& dataDir,
-                                  int64_t maximumSize,
-                                  BackingStoreType backingStoreType) {
+                                  const String& dataDir) {
   WebSecurityOrigin origin(prpOrigin);
   WebFrameImpl* webFrame = WebFrameImpl::fromFrame(frame);
   WebViewImpl* webView = webFrame->viewImpl();
@@ -101,10 +95,8 @@ void IDBFactoryBackendProxy::open(const String& name,
     return;
   }
 
-  m_webIDBFactory->open(
-      name, new WebIDBCallbacksImpl(callbacks), origin, webFrame, dataDir,
-      maximumSize,
-      static_cast<WebIDBFactory::BackingStoreType>(backingStoreType));
+  m_webIDBFactory->open(name, new WebIDBCallbacksImpl(callbacks), origin,
+                        webFrame, dataDir);
 }
 
 }  // namespace WebKit

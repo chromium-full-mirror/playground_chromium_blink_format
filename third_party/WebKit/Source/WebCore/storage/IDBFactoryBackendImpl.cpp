@@ -33,7 +33,6 @@
 #include "IDBDatabaseBackendImpl.h"
 #include "IDBDatabaseException.h"
 #include "IDBLevelDBBackingStore.h"
-#include "IDBSQLiteBackingStore.h"
 #include "IDBTransactionCoordinator.h"
 #include "SecurityOrigin.h"
 #include <wtf/Threading.h>
@@ -43,17 +42,14 @@
 
 namespace WebCore {
 
-static String computeFileIdentifier(
-    SecurityOrigin* securityOrigin,
-    IDBFactoryBackendInterface::BackingStoreType type) {
-  return securityOrigin->databaseIdentifier() + String::format("@%d", type);
+static String computeFileIdentifier(SecurityOrigin* securityOrigin) {
+  static const char kLevelDBFileSuffix[] = "@1";
+  return securityOrigin->databaseIdentifier() + kLevelDBFileSuffix;
 }
 
-static String computeUniqueIdentifier(
-    const String& name,
-    SecurityOrigin* securityOrigin,
-    IDBFactoryBackendInterface::BackingStoreType type) {
-  return computeFileIdentifier(securityOrigin, type) + name;
+static String computeUniqueIdentifier(const String& name,
+                                      SecurityOrigin* securityOrigin) {
+  return computeFileIdentifier(securityOrigin) + name;
 }
 
 IDBFactoryBackendImpl::IDBFactoryBackendImpl()
@@ -83,13 +79,9 @@ void IDBFactoryBackendImpl::getDatabaseNames(
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<SecurityOrigin> securityOrigin,
     Frame*,
-    const String& dataDir,
-    int64_t maximumSize,
-    BackingStoreType backingStoreType) {
-  ASSERT(backingStoreType != DefaultBackingStore);
-
+    const String& dataDir) {
   RefPtr<IDBBackingStore> backingStore =
-      openBackingStore(securityOrigin, dataDir, maximumSize, backingStoreType);
+      openBackingStore(securityOrigin, dataDir);
   if (!backingStore) {
     callbacks->onError(IDBDatabaseError::create(
         IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
@@ -111,15 +103,9 @@ void IDBFactoryBackendImpl::open(const String& name,
                                  PassRefPtr<IDBCallbacks> callbacks,
                                  PassRefPtr<SecurityOrigin> securityOrigin,
                                  Frame*,
-                                 const String& dataDir,
-                                 int64_t maximumSize,
-                                 BackingStoreType backingStoreType) {
-  ASSERT(backingStoreType != DefaultBackingStore);
-
-  const String fileIdentifier =
-      computeFileIdentifier(securityOrigin.get(), backingStoreType);
+                                 const String& dataDir) {
   const String uniqueIdentifier =
-      computeUniqueIdentifier(name, securityOrigin.get(), backingStoreType);
+      computeUniqueIdentifier(name, securityOrigin.get());
 
   IDBDatabaseBackendMap::iterator it =
       m_databaseBackendMap.find(uniqueIdentifier);
@@ -132,7 +118,7 @@ void IDBFactoryBackendImpl::open(const String& name,
 
   // FIXME: Everything from now on should be done on another thread.
   RefPtr<IDBBackingStore> backingStore =
-      openBackingStore(securityOrigin, dataDir, maximumSize, backingStoreType);
+      openBackingStore(securityOrigin, dataDir);
   if (!backingStore) {
     callbacks->onError(IDBDatabaseError::create(
         IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
@@ -149,27 +135,19 @@ void IDBFactoryBackendImpl::open(const String& name,
 
 PassRefPtr<IDBBackingStore> IDBFactoryBackendImpl::openBackingStore(
     PassRefPtr<SecurityOrigin> securityOrigin,
-    const String& dataDir,
-    int64_t maximumSize,
-    BackingStoreType backingStoreType) {
-  ASSERT(backingStoreType != DefaultBackingStore);
-
-  const String fileIdentifier =
-      computeFileIdentifier(securityOrigin.get(), backingStoreType);
+    const String& dataDir) {
+  const String fileIdentifier = computeFileIdentifier(securityOrigin.get());
 
   RefPtr<IDBBackingStore> backingStore;
   IDBBackingStoreMap::iterator it2 = m_backingStoreMap.find(fileIdentifier);
-  if (it2 != m_backingStoreMap.end() &&
-      (backingStoreType == it2->second->backingStoreType()))
+  if (it2 != m_backingStoreMap.end())
     backingStore = it2->second;
   else {
-    if (backingStoreType == SQLiteBackingStore)
-      backingStore = IDBSQLiteBackingStore::open(
-          securityOrigin.get(), dataDir, maximumSize, fileIdentifier, this);
 #if USE(LEVELDB)
-    else if (backingStoreType == LevelDBBackingStore)
-      backingStore = IDBLevelDBBackingStore::open(
-          securityOrigin.get(), dataDir, maximumSize, fileIdentifier, this);
+    backingStore = IDBLevelDBBackingStore::open(securityOrigin.get(), dataDir,
+                                                fileIdentifier, this);
+#else
+    ASSERT_NOT_REACHED();
 #endif
   }
 

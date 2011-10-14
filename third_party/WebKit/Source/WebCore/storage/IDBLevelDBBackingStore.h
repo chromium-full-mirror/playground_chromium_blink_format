@@ -43,7 +43,6 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
  public:
   static PassRefPtr<IDBBackingStore> open(SecurityOrigin*,
                                           const String& pathBase,
-                                          int64_t maximumSize,
                                           const String& fileIdentifier,
                                           IDBFactoryBackendImpl*);
   virtual ~IDBLevelDBBackingStore();
@@ -148,10 +147,6 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                                              IDBCursor::Direction);
 
   virtual PassRefPtr<Transaction> createTransaction();
-  virtual IDBFactoryBackendInterface::BackingStoreType backingStoreType()
-      const {
-    return IDBFactoryBackendInterface::LevelDBBackingStore;
-  }
 
   static bool backingStoreExists(SecurityOrigin*,
                                  const String& name,

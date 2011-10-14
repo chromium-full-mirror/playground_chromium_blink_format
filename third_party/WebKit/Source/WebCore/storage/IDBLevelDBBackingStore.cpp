@@ -136,7 +136,6 @@ IDBLevelDBBackingStore::~IDBLevelDBBackingStore() {
 PassRefPtr<IDBBackingStore> IDBLevelDBBackingStore::open(
     SecurityOrigin* securityOrigin,
     const String& pathBaseArg,
-    int64_t maximumSize,
     const String& fileIdentifier,
     IDBFactoryBackendImpl* factory) {
   String pathBase = pathBaseArg;
