@@ -166,7 +166,7 @@ static const int computedProperties[] = {
     CSSPropertyWebkitTransitionDuration, CSSPropertyWebkitTransitionProperty,
     CSSPropertyWebkitTransitionTimingFunction, CSSPropertyWebkitUserDrag,
     CSSPropertyWebkitUserModify, CSSPropertyWebkitUserSelect,
-    CSSPropertyWebkitWritingMode, CSSPropertyWebkitFlow,
+    CSSPropertyWebkitWritingMode, CSSPropertyWebkitFlowInto,
     CSSPropertyWebkitRegionOverflow, CSSPropertyWebkitRegionBreakAfter,
     CSSPropertyWebkitRegionBreakBefore, CSSPropertyWebkitRegionBreakInside
 #if ENABLE(SVG)
@@ -2277,7 +2277,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return counterToCSSValue(style.get(), propertyID, primitiveValueCache);
     case CSSPropertyCounterReset:
       return counterToCSSValue(style.get(), propertyID, primitiveValueCache);
-    case CSSPropertyWebkitFlow:
+    case CSSPropertyWebkitFlowInto:
       if (style->flowThread().isNull())
         return primitiveValueCache->createIdentifierValue(CSSValueAuto);
       return primitiveValueCache->createValue(style->flowThread(),
