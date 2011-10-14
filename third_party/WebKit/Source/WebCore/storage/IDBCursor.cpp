@@ -76,8 +76,8 @@ PassRefPtr<IDBKey> IDBCursor::primaryKey() const {
   return m_backend->primaryKey();
 }
 
-PassRefPtr<SerializedScriptValue> IDBCursor::value() const {
-  return m_backend->value();
+PassRefPtr<IDBAny> IDBCursor::value() const {
+  return IDBAny::create(m_backend->value());
 }
 
 IDBAny* IDBCursor::source() const {

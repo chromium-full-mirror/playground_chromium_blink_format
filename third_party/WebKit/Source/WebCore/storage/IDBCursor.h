@@ -65,7 +65,7 @@ class IDBCursor : public RefCounted<IDBCursor> {
   unsigned short direction() const;
   PassRefPtr<IDBKey> key() const;
   PassRefPtr<IDBKey> primaryKey() const;
-  PassRefPtr<SerializedScriptValue> value() const;
+  PassRefPtr<IDBAny> value() const;
   IDBAny* source() const;
 
   PassRefPtr<IDBRequest> update(ScriptExecutionContext*,
