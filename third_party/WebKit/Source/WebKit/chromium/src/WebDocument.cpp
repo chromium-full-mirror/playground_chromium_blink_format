@@ -170,6 +170,14 @@ void WebDocument::cancelFullScreen() {
 #endif
 }
 
+WebElement WebDocument::fullScreenElement() const {
+  Element* fullScreenElement = 0;
+#if ENABLE(FULLSCREEN_API)
+  fullScreenElement = constUnwrap<Document>()->webkitCurrentFullScreenElement();
+#endif
+  return WebElement(fullScreenElement);
+}
+
 WebAccessibilityObject WebDocument::accessibilityObject() const {
   const Document* document = constUnwrap<Document>();
   return WebAccessibilityObject(
