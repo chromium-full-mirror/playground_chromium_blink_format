@@ -794,8 +794,9 @@ PassOwnPtr<ImageBuffer> GraphicsContext::createCompatibleBuffer(
   // graphics context.
 
   AffineTransform transform = getCTM();
-  IntSize scaledSize(size.width() * transform.xScale(),
-                     size.height() * transform.yScale());
+  IntSize scaledSize(
+      static_cast<int>(ceil(size.width() * transform.xScale())),
+      static_cast<int>(ceil(size.height() * transform.yScale())));
 
   OwnPtr<ImageBuffer> buffer = ImageBuffer::create(scaledSize);
   if (!buffer)
