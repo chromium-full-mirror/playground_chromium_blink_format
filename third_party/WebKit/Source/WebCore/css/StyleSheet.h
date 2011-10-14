@@ -23,7 +23,7 @@
 
 #include "KURLHash.h"
 #include "PlatformString.h"
-#include "StyleList.h"
+#include "StyleBase.h"
 #include <wtf/ListHashSet.h>
 
 namespace WebCore {
@@ -32,9 +32,18 @@ class CachedCSSStyleSheet;
 class MediaList;
 class Node;
 
-class StyleSheet : public StyleList {
+class StyleSheet : public StyleBase {
  public:
   virtual ~StyleSheet();
+
+  unsigned length() const { return m_children.size(); }
+  StyleBase* item(unsigned index) {
+    return index < length() ? m_children.at(index).get() : 0;
+  }
+
+  void append(PassRefPtr<StyleBase>);
+  void insert(unsigned index, PassRefPtr<StyleBase>);
+  void remove(unsigned index);
 
   bool disabled() const { return m_disabled; }
   void setDisabled(bool disabled) {
@@ -76,6 +85,7 @@ class StyleSheet : public StyleList {
  private:
   virtual bool isStyleSheet() const { return true; }
 
+  Vector<RefPtr<StyleBase>> m_children;
   Node* m_parentNode;
   String m_originalURL;
   KURL m_finalURL;
