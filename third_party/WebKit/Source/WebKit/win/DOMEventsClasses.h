@@ -356,10 +356,10 @@ class DOMUIEvent : public DOMEvent, public IDOMUIEvent {
   virtual HRESULT STDMETHODCALLTYPE charCode(
       /* [retval][out] */ long* result);
 
-  virtual HRESULT STDMETHODCALLTYPE layerX(
+  virtual HRESULT STDMETHODCALLTYPE unused1(
       /* [retval][out] */ long* result);
 
-  virtual HRESULT STDMETHODCALLTYPE layerY(
+  virtual HRESULT STDMETHODCALLTYPE unused2(
       /* [retval][out] */ long* result);
 
   virtual HRESULT STDMETHODCALLTYPE pageX(
@@ -513,14 +513,14 @@ class DOMKeyboardEvent : public DOMUIEvent, public IDOMKeyboardEvent {
     return DOMUIEvent::charCode(result);
   }
 
-  virtual HRESULT STDMETHODCALLTYPE layerX(
+  virtual HRESULT STDMETHODCALLTYPE unused1(
       /* [retval][out] */ long* result) {
-    return DOMUIEvent::layerX(result);
+    return DOMUIEvent::unused1(result);
   }
 
-  virtual HRESULT STDMETHODCALLTYPE layerY(
+  virtual HRESULT STDMETHODCALLTYPE unused2(
       /* [retval][out] */ long* result) {
-    return DOMUIEvent::layerY(result);
+    return DOMUIEvent::unused2(result);
   }
 
   virtual HRESULT STDMETHODCALLTYPE pageX(
@@ -719,14 +719,14 @@ class DOMMouseEvent : public DOMUIEvent, public IDOMMouseEvent {
     return DOMUIEvent::charCode(result);
   }
 
-  virtual HRESULT STDMETHODCALLTYPE layerX(
+  virtual HRESULT STDMETHODCALLTYPE unused1(
       /* [retval][out] */ long* result) {
-    return DOMUIEvent::layerX(result);
+    return DOMUIEvent::unused1(result);
   }
 
-  virtual HRESULT STDMETHODCALLTYPE layerY(
+  virtual HRESULT STDMETHODCALLTYPE unused2(
       /* [retval][out] */ long* result) {
-    return DOMUIEvent::layerY(result);
+    return DOMUIEvent::unused2(result);
   }
 
   virtual HRESULT STDMETHODCALLTYPE pageX(
@@ -1208,14 +1208,14 @@ class DOMWheelEvent : public DOMUIEvent, public IDOMWheelEvent {
     return DOMUIEvent::charCode(result);
   }
 
-  virtual HRESULT STDMETHODCALLTYPE layerX(
+  virtual HRESULT STDMETHODCALLTYPE unused1(
       /* [retval][out] */ long* result) {
-    return DOMUIEvent::layerX(result);
+    return DOMUIEvent::unused1(result);
   }
 
-  virtual HRESULT STDMETHODCALLTYPE layerY(
+  virtual HRESULT STDMETHODCALLTYPE unused2(
       /* [retval][out] */ long* result) {
-    return DOMUIEvent::layerY(result);
+    return DOMUIEvent::unused2(result);
   }
 
   virtual HRESULT STDMETHODCALLTYPE pageX(
