@@ -111,8 +111,9 @@ void DataTransferItemChromium::getAsString(
   if (type() == mimeTypeTextHTML) {
     String html;
     KURL ignoredSourceURL;
+    unsigned ignored;
     PlatformSupport::clipboardReadHTML(PasteboardPrivate::StandardBuffer, &html,
-                                       &ignoredSourceURL);
+                                       &ignoredSourceURL, &ignored, &ignored);
     callback->scheduleCallback(m_context, html);
     return;
   }

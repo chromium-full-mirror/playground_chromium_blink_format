@@ -78,6 +78,8 @@ class MarkupAccumulator {
                         Node* nodeToSkip,
                         EChildrenOnly childrenOnly);
 
+  static void appendComment(StringBuilder& out, const String& comment);
+
  protected:
   virtual void appendString(const String&);
   void appendStartTag(Node*, Namespaces* = 0);
@@ -101,7 +103,6 @@ class MarkupAccumulator {
                        Namespaces&);
   EntityMask entityMaskForText(Text*) const;
   virtual void appendText(StringBuilder& out, Text*);
-  void appendComment(StringBuilder& out, const String& comment);
   void appendDocumentType(StringBuilder& result, const DocumentType*);
   void appendProcessingInstruction(StringBuilder& out,
                                    const String& target,

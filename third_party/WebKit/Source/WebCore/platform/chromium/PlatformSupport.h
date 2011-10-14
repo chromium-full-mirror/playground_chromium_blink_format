@@ -103,7 +103,9 @@ class PlatformSupport {
   static String clipboardReadPlainText(PasteboardPrivate::ClipboardBuffer);
   static void clipboardReadHTML(PasteboardPrivate::ClipboardBuffer,
                                 String*,
-                                KURL*);
+                                KURL*,
+                                unsigned* fragmentStart,
+                                unsigned* fragmentEnd);
   static PassRefPtr<SharedBuffer> clipboardReadImage(
       PasteboardPrivate::ClipboardBuffer);
   static uint64_t clipboardGetSequenceNumber();

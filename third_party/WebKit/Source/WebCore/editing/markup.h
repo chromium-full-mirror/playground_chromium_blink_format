@@ -50,6 +50,13 @@ PassRefPtr<DocumentFragment> createFragmentFromMarkup(
     const String& markup,
     const String& baseURL,
     FragmentScriptingPermission = FragmentScriptingAllowed);
+PassRefPtr<DocumentFragment> createFragmentFromMarkupWithContext(
+    Document*,
+    const String& markup,
+    unsigned fragmentStart,
+    unsigned fragmentEnd,
+    const String& baseURL,
+    FragmentScriptingPermission);
 PassRefPtr<DocumentFragment> createFragmentFromNodes(Document*,
                                                      const Vector<Node*>&);
 
