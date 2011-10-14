@@ -1053,9 +1053,11 @@ void InspectorInstrumentation::willEvaluateWorkerScript(
       instrumentationForWorkerContext(workerContext);
   if (!instrumentingAgents)
     return;
+#if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorRuntimeAgent* runtimeAgent =
           instrumentingAgents->inspectorRuntimeAgent())
     runtimeAgent->pauseWorkerContext(workerContext);
+#endif
 }
 
 void InspectorInstrumentation::workerContextTerminatedImpl(

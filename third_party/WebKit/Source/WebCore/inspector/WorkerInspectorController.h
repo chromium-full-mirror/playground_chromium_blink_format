@@ -67,7 +67,9 @@ class WorkerInspectorController {
   void disconnectFrontend();
   void restoreInspectorStateFromCookie(const String& inspectorCookie);
   void dispatchMessageFromFrontend(const String&);
+#if ENABLE(JAVASCRIPT_DEBUGGER)
   void resume();
+#endif
 
  private:
   friend InstrumentingAgents* instrumentationForWorkerContext(WorkerContext*);

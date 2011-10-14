@@ -218,9 +218,11 @@ void WorkerInspectorController::dispatchMessageFromFrontend(
     m_backendDispatcher->dispatch(message);
 }
 
+#if ENABLE(JAVASCRIPT_DEBUGGER)
 void WorkerInspectorController::resume() {
   m_runtimeAgent->resume();
 }
+#endif
 }
 
 #endif
