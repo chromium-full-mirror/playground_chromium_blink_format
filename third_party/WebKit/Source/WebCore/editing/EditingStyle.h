@@ -54,6 +54,7 @@ class Position;
 class QualifiedName;
 class RenderStyle;
 class StyledElement;
+class VisibleSelection;
 
 enum TriState { FalseTriState, TrueTriState, MixedTriState };
 
@@ -120,9 +121,8 @@ class EditingStyle : public RefCounted<EditingStyle> {
     IgnoreTextOnlyProperties,
     DoNotIgnoreTextOnlyProperties
   };
-  TriState triStateOfStyle(
-      CSSStyleDeclaration*,
-      ShouldIgnoreTextOnlyProperties = DoNotIgnoreTextOnlyProperties) const;
+  TriState triStateOfStyle(EditingStyle*) const;
+  TriState triStateOfStyle(const VisibleSelection&) const;
   bool conflictsWithInlineStyleOfElement(StyledElement* element) const {
     return conflictsWithInlineStyleOfElement(element, 0, 0);
   }
@@ -164,12 +164,17 @@ class EditingStyle : public RefCounted<EditingStyle> {
   void removeStyleFromRulesAndContext(StyledElement*, Node* context);
   void removePropertiesInElementDefaultStyle(Element*);
   void forceInline();
+  int legacyFontSize(Document*) const;
 
   float fontSizeDelta() const { return m_fontSizeDelta; }
   bool hasFontSizeDelta() const { return m_fontSizeDelta != NoFontDelta; }
   bool shouldUseFixedDefaultFontSize() const {
     return m_shouldUseFixedDefaultFontSize;
   }
+
+  static PassRefPtr<EditingStyle> styleAtSelectionStart(
+      const VisibleSelection&,
+      bool shouldUseBackgroundColorInEffect = false);
 
  private:
   EditingStyle();
@@ -183,6 +188,8 @@ class EditingStyle : public RefCounted<EditingStyle> {
   void replaceFontSizeByKeywordIfPossible(RenderStyle*,
                                           CSSComputedStyleDeclaration*);
   void extractFontSizeDelta();
+  TriState triStateOfStyle(CSSStyleDeclaration* styleToCompare,
+                           ShouldIgnoreTextOnlyProperties) const;
   bool conflictsWithInlineStyleOfElement(
       StyledElement*,
       EditingStyle* extractedStyle,
@@ -252,16 +259,6 @@ class StyleChange {
 // FIXME: Remove these functions or make them non-global to discourage using
 // CSSStyleDeclaration directly.
 int getIdentifierValue(CSSStyleDeclaration*, int propertyID);
-enum LegacyFontSizeMode {
-  AlwaysUseLegacyFontSize,
-  UseLegacyFontSizeOnlyIfPixelValuesMatch
-};
-int legacyFontSizeFromCSSValue(Document*,
-                               CSSPrimitiveValue*,
-                               bool shouldUseFixedFontDefaultSize,
-                               LegacyFontSizeMode);
-bool hasTransparentBackgroundColor(CSSStyleDeclaration*);
-PassRefPtr<CSSValue> backgroundColorInEffect(Node*);
 
 }  // namespace WebCore
 

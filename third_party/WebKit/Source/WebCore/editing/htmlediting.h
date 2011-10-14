@@ -253,6 +253,8 @@ bool canMergeLists(Element* firstList, Element* secondList);
 VisibleSelection avoidIntersectionWithNode(const VisibleSelection&, Node*);
 VisibleSelection selectionForParagraphIteration(const VisibleSelection&);
 
+Position adjustedSelectionStartForStyleComputation(const VisibleSelection&);
+
 // Miscellaneous functions on Text
 inline bool isWhitespace(UChar c) {
   return c == noBreakSpace || c == ' ' || c == '\n' || c == '\t';

@@ -141,8 +141,6 @@ class Range : public RefCounted<Range> {
   Node* firstNode() const;
   Node* pastLastNode() const;
 
-  Position editingStartPosition() const;
-
   Node* shadowTreeRootNode() const;
 
   IntRect boundingBox();
