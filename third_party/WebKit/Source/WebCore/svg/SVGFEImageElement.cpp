@@ -190,7 +190,7 @@ PassRefPtr<FilterEffect> SVGFEImageElement::build(SVGFilterBuilder*,
 
   return FEImage::create(
       filter, m_targetImage ? m_targetImage->copyImage(CopyBackingStore)
-                            : m_cachedImage->image(),
+                            : m_cachedImage->imageForRenderer(renderer()),
       preserveAspectRatio());
 }
 

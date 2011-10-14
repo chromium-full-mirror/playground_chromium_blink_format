@@ -3372,8 +3372,8 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
   }
 
   texImage2DImpl(target, level, internalformat, format, type,
-                 image->cachedImage()->image(), m_unpackFlipY,
-                 m_unpackPremultiplyAlpha, ec);
+                 image->cachedImage()->imageForRenderer(image->renderer()),
+                 m_unpackFlipY, m_unpackPremultiplyAlpha, ec);
 }
 
 void WebGLRenderingContext::texImage2D(GC3Denum target,
@@ -3631,8 +3631,8 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
     return;
   }
   texSubImage2DImpl(target, level, xoffset, yoffset, format, type,
-                    image->cachedImage()->image(), m_unpackFlipY,
-                    m_unpackPremultiplyAlpha, ec);
+                    image->cachedImage()->imageForRenderer(image->renderer()),
+                    m_unpackFlipY, m_unpackPremultiplyAlpha, ec);
 }
 
 void WebGLRenderingContext::texSubImage2D(GC3Denum target,

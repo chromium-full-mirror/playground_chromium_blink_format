@@ -247,7 +247,7 @@ void PageSerializer::serializeFrame(Frame* frame) {
       KURL url =
           document->completeURL(imageElement->getAttribute(HTMLNames::srcAttr));
       CachedImage* cachedImage = imageElement->cachedImage();
-      addImageToResources(cachedImage, url);
+      addImageToResources(cachedImage, imageElement->renderer(), url);
     } else if (element->hasTagName(HTMLNames::linkTag)) {
       HTMLLinkElement* linkElement = static_cast<HTMLLinkElement*>(element);
       StyleSheet* sheet = linkElement->sheet();
@@ -311,7 +311,9 @@ void PageSerializer::serializeCSSStyleSheet(CSSStyleSheet* styleSheet,
   }
 }
 
-void PageSerializer::addImageToResources(CachedImage* image, const KURL& url) {
+void PageSerializer::addImageToResources(CachedImage* image,
+                                         RenderObject* imageRenderer,
+                                         const KURL& url) {
   if (!url.isValid() || m_resourceURLs.contains(url))
     return;
 
@@ -319,7 +321,10 @@ void PageSerializer::addImageToResources(CachedImage* image, const KURL& url) {
     return;
 
   String mimeType = image->response().mimeType();
-  m_resources->append(Resource(url, mimeType, image->image()->data()));
+  m_resources->append(Resource(
+      url, mimeType, imageRenderer
+                         ? image->imageForRenderer(imageRenderer)->data()
+                         : image->image()->data()));
   m_resourceURLs.add(url);
 }
 
@@ -362,7 +367,7 @@ void PageSerializer::retrieveResourcesForCSSDeclaration(
         static_cast<StyleCachedImage*>(styleImage)->cachedImage();
 
     KURL url = cssStyleSheet->document()->completeURL(image->url());
-    addImageToResources(image, url);
+    addImageToResources(image, 0, url);
   }
 }
 

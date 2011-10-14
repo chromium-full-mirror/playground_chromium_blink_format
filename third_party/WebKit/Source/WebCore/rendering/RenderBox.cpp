@@ -1077,7 +1077,7 @@ void RenderBox::paintMaskImages(const PaintInfo& paintInfo,
       for (const FillLayer* fillLayer = maskLayers->next(); fillLayer;
            fillLayer = fillLayer->next()) {
         if (fillLayer->image() &&
-            fillLayer->image()->canRender(style()->effectiveZoom())) {
+            fillLayer->image()->canRender(this, style()->effectiveZoom())) {
           pushTransparencyLayer = true;
           // We found one image that can be used in rendering, exit the loop
           break;
@@ -1212,7 +1212,7 @@ bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image,
   for (const FillLayer* curLayer = layers; curLayer;
        curLayer = curLayer->next()) {
     if (curLayer->image() && image == curLayer->image()->data() &&
-        curLayer->image()->canRender(style()->effectiveZoom())) {
+        curLayer->image()->canRender(this, style()->effectiveZoom())) {
       // Now that we know this image is being used, compute the renderer and the
       // rect
       // if we haven't already

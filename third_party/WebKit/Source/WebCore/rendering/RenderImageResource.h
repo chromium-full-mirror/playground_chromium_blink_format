@@ -58,13 +58,14 @@ class RenderImageResource {
 
   virtual PassRefPtr<Image> image(int /* width */ = 0,
                                   int /* height */ = 0) const {
-    return m_cachedImage ? m_cachedImage->image() : nullImage();
+    return m_cachedImage ? m_cachedImage->imageForRenderer(m_renderer)
+                         : nullImage();
   }
   virtual bool errorOccurred() const {
     return m_cachedImage && m_cachedImage->errorOccurred();
   }
 
-  virtual void setImageContainerSize(const IntSize& size) const;
+  virtual void setContainerSizeForRenderer(const IntSize&);
   virtual bool usesImageContainerSize() const {
     return m_cachedImage ? m_cachedImage->usesImageContainerSize() : false;
   }
@@ -76,7 +77,9 @@ class RenderImageResource {
   }
 
   virtual IntSize imageSize(float multiplier) const {
-    return m_cachedImage ? m_cachedImage->imageSize(multiplier) : IntSize();
+    return m_cachedImage
+               ? m_cachedImage->imageSizeForRenderer(m_renderer, multiplier)
+               : IntSize();
   }
 
   virtual WrappedImagePtr imagePtr() const { return m_cachedImage.get(); }

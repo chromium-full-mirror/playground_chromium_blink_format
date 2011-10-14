@@ -51,8 +51,8 @@ class RenderImageResourceStyleImage : public RenderImageResource {
   }
   virtual bool errorOccurred() const { return m_styleImage->errorOccurred(); }
 
-  virtual void setImageContainerSize(const IntSize& size) const {
-    m_styleImage->setImageContainerSize(size);
+  virtual void setContainerSizeForRenderer(const IntSize& size) {
+    m_styleImage->setContainerSizeForRenderer(m_renderer, size);
   }
   virtual bool usesImageContainerSize() const {
     return m_styleImage->usesImageContainerSize();

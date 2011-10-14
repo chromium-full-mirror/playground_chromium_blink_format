@@ -1353,7 +1353,8 @@ void RenderListMarker::computePreferredLogicalWidths() {
     // until we support the CSS3 marker pseudoclass to allow control over the
     // width and height of the marker box.
     LayoutUnit bulletWidth = fontMetrics.ascent() / 2;
-    m_image->setImageContainerSize(LayoutSize(bulletWidth, bulletWidth));
+    m_image->setContainerSizeForRenderer(this,
+                                         LayoutSize(bulletWidth, bulletWidth));
     LayoutSize imageSize = m_image->imageSize(this, style()->effectiveZoom());
     m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth =
         style()->isHorizontalWritingMode() ? imageSize.width()

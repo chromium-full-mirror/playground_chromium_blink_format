@@ -672,7 +672,7 @@ void RenderBoxModelObject::paintFillLayerExtended(
   Color bgColor = color;
   StyleImage* bgImage = bgLayer->image();
   bool shouldPaintBackgroundImage =
-      bgImage && bgImage->canRender(style()->effectiveZoom());
+      bgImage && bgImage->canRender(this, style()->effectiveZoom());
 
   // When this style flag is set, change existing background colors and images
   // to a solid white background.
@@ -898,7 +898,8 @@ LayoutSize RenderBoxModelObject::calculateFillTileSize(
     const FillLayer* fillLayer,
     LayoutSize positioningAreaSize) const {
   StyleImage* image = fillLayer->image();
-  image->setImageContainerSize(
+  image->setContainerSizeForRenderer(
+      this,
       positioningAreaSize);  // Use the box established by background-origin.
 
   EFillSizeType type = fillLayer->size().type;
@@ -1122,7 +1123,7 @@ bool RenderBoxModelObject::paintNinePieceImage(
     return true;  // Never paint a nine-piece image incrementally, but don't
                   // paint the fallback borders either.
 
-  if (!styleImage->canRender(style->effectiveZoom()))
+  if (!styleImage->canRender(this, style->effectiveZoom()))
     return false;
 
   // FIXME: border-image is broken with full page zooming when tiling has to
@@ -1143,7 +1144,7 @@ bool RenderBoxModelObject::paintNinePieceImage(
                                           rightWithOutset - leftWithOutset,
                                           bottomWithOutset - topWithOutset);
 
-  styleImage->setImageContainerSize(borderImageRect.size());
+  styleImage->setContainerSizeForRenderer(this, borderImageRect.size());
   LayoutSize imageSize = styleImage->imageSize(this, 1.0f);
   LayoutUnit imageWidth = imageSize.width();
   LayoutUnit imageHeight = imageSize.height();

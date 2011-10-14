@@ -304,7 +304,8 @@ void ClipboardGtk::declareAndWriteDragImage(Element* element,
   if (!image || !image->isLoaded())
     return;
 
-  GRefPtr<GdkPixbuf> pixbuf = adoptGRef(image->image()->getGdkPixbuf());
+  GRefPtr<GdkPixbuf> pixbuf =
+      adoptGRef(image->imageForRenderer(element->renderer())->getGdkPixbuf());
   if (!pixbuf)
     return;
 

@@ -395,7 +395,7 @@ QVariant QtPixmapInstance::variantFromObject(JSObject* object,
     if (!cachedImage)
       goto returnEmptyVariant;
 
-    Image* image = cachedImage->image();
+    Image* image = cachedImage->imageForRenderer(imageElement->renderer());
     if (!image)
       goto returnEmptyVariant;
 
