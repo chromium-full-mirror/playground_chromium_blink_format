@@ -351,13 +351,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #if ENABLE(TILED_BACKING_STORE)
   void pageDidRequestScroll(const WebCore::IntPoint&);
   void setFixedVisibleContentRect(const WebCore::IntRect&);
-
-  bool resizesToContentsEnabled() const {
-    return !m_resizesToContentsLayoutSize.isEmpty();
-  }
-  WebCore::IntSize resizesToContentsLayoutSize() const {
-    return m_resizesToContentsLayoutSize;
-  }
   void setResizesToContentsUsingLayoutSize(
       const WebCore::IntSize& targetLayoutSize);
   void resizeToContentsIfNeeded();
