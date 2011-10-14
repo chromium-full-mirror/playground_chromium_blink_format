@@ -103,8 +103,8 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
                                  const JSC::Identifier& propertyName,
                                  JSC::JSValue,
                                  unsigned attributes);
-  virtual bool deleteProperty(JSC::ExecState*,
-                              const JSC::Identifier& propertyName);
+  virtual bool deletePropertyVirtual(JSC::ExecState*,
+                                     const JSC::Identifier& propertyName);
   virtual void getPropertyNames(
       JSC::ExecState*,
       JSC::PropertyNameArray&,

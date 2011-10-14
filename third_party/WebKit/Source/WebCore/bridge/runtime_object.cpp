@@ -264,8 +264,8 @@ void RuntimeObject::put(JSCell* cell,
   instance->end();
 }
 
-bool RuntimeObject::deleteProperty(ExecState* exec,
-                                   const Identifier& propertyName) {
+bool RuntimeObject::deletePropertyVirtual(ExecState* exec,
+                                          const Identifier& propertyName) {
   return deleteProperty(this, exec, propertyName);
 }
 

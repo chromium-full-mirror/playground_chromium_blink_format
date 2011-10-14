@@ -213,11 +213,12 @@ class JSArray : public JSNonFinalObject {
                   JSValue,
                   PutPropertySlot&);
 
-  virtual bool deleteProperty(ExecState*, const Identifier& propertyName);
+  virtual bool deletePropertyVirtual(ExecState*,
+                                     const Identifier& propertyName);
   static bool deleteProperty(JSCell*,
                              ExecState*,
                              const Identifier& propertyName);
-  virtual bool deleteProperty(ExecState*, unsigned propertyName);
+  virtual bool deletePropertyVirtual(ExecState*, unsigned propertyName);
   static bool deleteProperty(JSCell*, ExecState*, unsigned propertyName);
   virtual void getOwnPropertyNames(
       ExecState*,

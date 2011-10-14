@@ -118,7 +118,8 @@ class RegExpMatchesArray : public JSArray {
     JSArray::put(thisObject, exec, propertyName, v);
   }
 
-  virtual bool deleteProperty(ExecState* exec, const Identifier& propertyName) {
+  virtual bool deletePropertyVirtual(ExecState* exec,
+                                     const Identifier& propertyName) {
     return deleteProperty(this, exec, propertyName);
   }
 
@@ -131,7 +132,7 @@ class RegExpMatchesArray : public JSArray {
     return JSArray::deleteProperty(thisObject, exec, propertyName);
   }
 
-  virtual bool deleteProperty(ExecState* exec, unsigned propertyName) {
+  virtual bool deletePropertyVirtual(ExecState* exec, unsigned propertyName) {
     return deleteProperty(this, exec, propertyName);
   }
 

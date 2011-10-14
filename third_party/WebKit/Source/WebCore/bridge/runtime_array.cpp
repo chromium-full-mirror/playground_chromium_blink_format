@@ -197,8 +197,8 @@ void RuntimeArray::put(JSCell* cell,
   thisObject->getConcreteArray()->setValueAt(exec, index, value);
 }
 
-bool RuntimeArray::deleteProperty(ExecState* exec,
-                                  const Identifier& propertyName) {
+bool RuntimeArray::deletePropertyVirtual(ExecState* exec,
+                                         const Identifier& propertyName) {
   return deleteProperty(this, exec, propertyName);
 }
 
@@ -206,7 +206,8 @@ bool RuntimeArray::deleteProperty(JSCell*, ExecState*, const Identifier&) {
   return false;
 }
 
-bool RuntimeArray::deleteProperty(ExecState* exec, unsigned propertyName) {
+bool RuntimeArray::deletePropertyVirtual(ExecState* exec,
+                                         unsigned propertyName) {
   return deleteProperty(this, exec, propertyName);
 }
 

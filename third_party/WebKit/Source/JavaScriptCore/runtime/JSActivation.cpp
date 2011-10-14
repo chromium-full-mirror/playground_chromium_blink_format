@@ -230,8 +230,8 @@ void JSActivation::putWithAttributes(ExecState* exec,
                               slot);
 }
 
-bool JSActivation::deleteProperty(ExecState* exec,
-                                  const Identifier& propertyName) {
+bool JSActivation::deletePropertyVirtual(ExecState* exec,
+                                         const Identifier& propertyName) {
   return deleteProperty(this, exec, propertyName);
 }
 

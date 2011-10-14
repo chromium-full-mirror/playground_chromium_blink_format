@@ -77,7 +77,8 @@ class StringObject : public JSWrapperObject {
                   JSValue,
                   PutPropertySlot&);
 
-  virtual bool deleteProperty(ExecState*, const Identifier& propertyName);
+  virtual bool deletePropertyVirtual(ExecState*,
+                                     const Identifier& propertyName);
   static bool deleteProperty(JSCell*,
                              ExecState*,
                              const Identifier& propertyName);

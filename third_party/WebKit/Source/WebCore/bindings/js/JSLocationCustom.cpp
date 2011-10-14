@@ -184,12 +184,12 @@ bool JSLocation::putDelegate(ExecState* exec,
   return false;
 }
 
-bool JSLocation::deleteProperty(ExecState* exec,
-                                const Identifier& propertyName) {
+bool JSLocation::deletePropertyVirtual(ExecState* exec,
+                                       const Identifier& propertyName) {
   // Only allow deleting by frames in the same origin.
   if (!allowsAccessFromFrame(exec, impl()->frame()))
     return false;
-  return Base::deleteProperty(exec, propertyName);
+  return Base::deleteProperty(this, exec, propertyName);
 }
 
 void JSLocation::getOwnPropertyNames(ExecState* exec,

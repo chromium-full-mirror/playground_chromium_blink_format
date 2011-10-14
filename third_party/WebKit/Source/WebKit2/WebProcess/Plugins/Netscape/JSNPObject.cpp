@@ -376,13 +376,26 @@ void JSNPObject::put(ExecState* exec,
   releaseNPVariantValue(&variant);
 }
 
-bool JSNPObject::deleteProperty(ExecState* exec,
-                                const Identifier& propertyName) {
-  return deleteProperty(exec, npIdentifierFromIdentifier(propertyName));
+bool JSNPObject::deletePropertyVirtual(ExecState* exec,
+                                       const Identifier& propertyName) {
+  return deleteProperty(this, exec, propertyName);
 }
 
-bool JSNPObject::deleteProperty(ExecState* exec, unsigned propertyName) {
-  return deleteProperty(
+bool JSNPObject::deleteProperty(JSCell* cell,
+                                ExecState* exec,
+                                const Identifier& propertyName) {
+  return static_cast<JSNPObject*>(cell)->deleteProperty(
+      exec, npIdentifierFromIdentifier(propertyName));
+}
+
+bool JSNPObject::deletePropertyVirtual(ExecState* exec, unsigned propertyName) {
+  return deleteProperty(this, exec, propertyName);
+}
+
+bool JSNPObject::deleteProperty(JSCell* cell,
+                                ExecState* exec,
+                                unsigned propertyName) {
+  return static_cast<JSNPObject*>(cell)->deleteProperty(
       exec, static_cast<NPIdentifier>(IdentifierRep::get(propertyName)));
 }
 

@@ -290,8 +290,9 @@ void JSCallbackObject<Parent>::put(JSCell* cell,
 }
 
 template <class Parent>
-bool JSCallbackObject<Parent>::deleteProperty(ExecState* exec,
-                                              const Identifier& propertyName) {
+bool JSCallbackObject<Parent>::deletePropertyVirtual(
+    ExecState* exec,
+    const Identifier& propertyName) {
   return deleteProperty(this, exec, propertyName);
 }
 
@@ -347,8 +348,8 @@ bool JSCallbackObject<Parent>::deleteProperty(JSCell* cell,
 }
 
 template <class Parent>
-bool JSCallbackObject<Parent>::deleteProperty(ExecState* exec,
-                                              unsigned propertyName) {
+bool JSCallbackObject<Parent>::deletePropertyVirtual(ExecState* exec,
+                                                     unsigned propertyName) {
   return deleteProperty(this, exec, propertyName);
 }
 
@@ -356,7 +357,7 @@ template <class Parent>
 bool JSCallbackObject<Parent>::deleteProperty(JSCell* cell,
                                               ExecState* exec,
                                               unsigned propertyName) {
-  return static_cast<JSCallbackObject*>(cell)->deleteProperty(
+  return static_cast<JSCallbackObject*>(cell)->deletePropertyVirtual(
       exec, Identifier::from(exec, propertyName));
 }
 

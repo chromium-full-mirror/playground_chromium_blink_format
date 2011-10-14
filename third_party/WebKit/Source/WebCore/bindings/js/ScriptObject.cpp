@@ -110,7 +110,7 @@ bool ScriptGlobalObject::get(ScriptState* scriptState,
 
 bool ScriptGlobalObject::remove(ScriptState* scriptState, const char* name) {
   JSLock lock(SilenceAssertionsOnly);
-  scriptState->lexicalGlobalObject()->deleteProperty(
+  scriptState->lexicalGlobalObject()->deletePropertyVirtual(
       scriptState, Identifier(scriptState, name));
   return handleException(scriptState);
 }

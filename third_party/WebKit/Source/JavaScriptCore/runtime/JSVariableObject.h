@@ -53,7 +53,7 @@ class JSVariableObject : public JSNonFinalObject {
                                  JSValue,
                                  unsigned attributes) = 0;
 
-  virtual bool deleteProperty(ExecState*, const Identifier&);
+  virtual bool deletePropertyVirtual(ExecState*, const Identifier&);
   static bool deleteProperty(JSCell*, ExecState*, const Identifier&);
   virtual void getOwnPropertyNames(
       ExecState*,

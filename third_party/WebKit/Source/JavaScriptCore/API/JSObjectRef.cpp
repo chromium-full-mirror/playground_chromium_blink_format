@@ -372,7 +372,7 @@ bool JSObjectDeleteProperty(JSContextRef ctx,
 
   JSObject* jsObject = toJS(object);
 
-  bool result = jsObject->deleteProperty(
+  bool result = jsObject->deletePropertyVirtual(
       exec, propertyName->identifier(&exec->globalData()));
   if (exec->hadException()) {
     if (exception)

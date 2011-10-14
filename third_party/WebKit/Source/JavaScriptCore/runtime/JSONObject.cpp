@@ -765,7 +765,7 @@ NEVER_INLINE JSValue Walker::walk(JSValue unfiltered) {
             array, jsString(m_exec, UString::number(indexStack.last())),
             outValue);
         if (filteredValue.isUndefined())
-          array->deleteProperty(m_exec, indexStack.last());
+          array->deletePropertyVirtual(m_exec, indexStack.last());
         else {
           if (isJSArray(&m_exec->globalData(), array) &&
               array->canSetIndex(indexStack.last()))
@@ -838,7 +838,7 @@ NEVER_INLINE JSValue Walker::walk(JSValue unfiltered) {
         JSValue filteredValue =
             callReviver(object, jsString(m_exec, prop.ustring()), outValue);
         if (filteredValue.isUndefined())
-          object->deleteProperty(m_exec, prop);
+          object->deletePropertyVirtual(m_exec, prop);
         else
           object->put(m_exec, prop, filteredValue, slot);
         if (m_exec->hadException())

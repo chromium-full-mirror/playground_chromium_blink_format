@@ -205,9 +205,9 @@ class JSCallbackObject : public Parent {
                   JSValue,
                   PutPropertySlot&);
 
-  virtual bool deleteProperty(ExecState*, const Identifier&);
+  virtual bool deletePropertyVirtual(ExecState*, const Identifier&);
   static bool deleteProperty(JSCell*, ExecState*, const Identifier&);
-  virtual bool deleteProperty(ExecState*, unsigned);
+  virtual bool deletePropertyVirtual(ExecState*, unsigned);
   static bool deleteProperty(JSCell*, ExecState*, unsigned);
 
   virtual bool hasInstance(ExecState* exec, JSValue value, JSValue proto);

@@ -111,9 +111,15 @@ class JSNPObject : public JSC::JSNonFinalObject {
                    JSC::JSValue,
                    JSC::PutPropertySlot&);
 
-  virtual bool deleteProperty(JSC::ExecState*,
-                              const JSC::Identifier& propertyName);
-  virtual bool deleteProperty(JSC::ExecState*, unsigned propertyName);
+  virtual bool deletePropertyVirtual(JSC::ExecState*,
+                                     const JSC::Identifier& propertyName);
+  static bool deleteProperty(JSC::JSCell*,
+                             JSC::ExecState*,
+                             const JSC::Identifier& propertyName);
+  virtual bool deletePropertyVirtual(JSC::ExecState*, unsigned propertyName);
+  static bool deleteProperty(JSC::JSCell*,
+                             JSC::ExecState*,
+                             unsigned propertyName);
 
   bool deleteProperty(JSC::ExecState*, NPIdentifier propertyName);
 
