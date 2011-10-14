@@ -483,7 +483,7 @@ Node* StyledMarkupAccumulator::traverseNodesForSerialization(
   return lastClosed;
 }
 
-bool isNonTableCellHTMLBlockElement(const Node* node) {
+static bool isNonTableCellHTMLBlockElement(const Node* node) {
   return node->hasTagName(listingTag) || node->hasTagName(olTag) ||
          node->hasTagName(preTag) || node->hasTagName(tableTag) ||
          node->hasTagName(ulTag) || node->hasTagName(xmpTag) ||
