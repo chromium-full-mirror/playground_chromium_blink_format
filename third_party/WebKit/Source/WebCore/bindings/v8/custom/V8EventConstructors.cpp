@@ -39,6 +39,7 @@
 #include "ErrorEvent.h"
 #include "HashChangeEvent.h"
 #include "Node.h"
+#include "OverflowEvent.h"
 #include "PageTransitionEvent.h"
 #include "PopStateEvent.h"
 #include "ProgressEvent.h"
@@ -56,6 +57,7 @@
 #include "V8Event.h"
 #include "V8HashChangeEvent.h"
 #include "V8Node.h"
+#include "V8OverflowEvent.h"
 #include "V8PageTransitionEvent.h"
 #include "V8PopStateEvent.h"
 #include "V8ProgressEvent.h"
@@ -168,5 +170,9 @@ INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_BEFORE_LOAD_EVENT(
     DICTIONARY_END,
     FILL_PARENT_PROPERTIES,
     FILL_PROPERTY)
+INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_OVERFLOW_EVENT(DICTIONARY_START,
+                                                        DICTIONARY_END,
+                                                        FILL_PARENT_PROPERTIES,
+                                                        FILL_PROPERTY)
 
 }  // namespace WebCore
