@@ -76,11 +76,11 @@ NPObject* NPObjectWrapper::getUnderlyingNPObject(NPObject* obj) {
 
 NPObject* NPObjectWrapper::getObjectForCall(NPObject* obj) {
   NPObject* actualObject = getUnderlyingNPObject(obj);
-  return actualObject ? actualObject : obj;
+  return actualObject ? actualObject : 0;
 }
 
 NPObject* NPObjectWrapper::NPAllocate(NPP, NPClass*) {
-  return reinterpret_cast<NPObject*>(new NPObjectWrapper(0));
+  return reinterpret_cast<NPObject*>(new NPProxyObject);
 }
 
 void NPObjectWrapper::NPDeallocate(NPObject* obj) {
