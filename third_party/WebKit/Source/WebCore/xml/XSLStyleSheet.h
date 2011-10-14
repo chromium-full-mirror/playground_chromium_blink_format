@@ -61,6 +61,11 @@ class XSLStyleSheet : public StyleSheet {
         new XSLStyleSheet(parentNode, finalURL.string(), finalURL, true));
   }
 
+  unsigned length() const { return m_children.size(); }
+  StyleBase* item(unsigned index) {
+    return index < length() ? m_children.at(index).get() : 0;
+  }
+
   // Taking an arbitrary node is unsafe, because owner node pointer can become
   // stale.
   // XSLTProcessor ensures that the stylesheet doesn't outlive its parent, in
@@ -108,6 +113,27 @@ class XSLStyleSheet : public StyleSheet {
   bool processed() const { return m_processed; }
 
  private:
+  void append(PassRefPtr<StyleBase> child) {
+    StyleBase* c = child.get();
+    m_children.append(child);
+    c->insertedIntoParent();
+  }
+
+  void insert(unsigned index, PassRefPtr<StyleBase> child) {
+    StyleBase* c = child.get();
+    if (index >= length())
+      m_children.append(child);
+    else
+      m_children.insert(index, child);
+    c->insertedIntoParent();
+  }
+
+  void remove(unsigned index) {
+    if (index >= length())
+      return;
+    m_children.remove(index);
+  }
+
   XSLStyleSheet(Node* parentNode,
                 const String& originalURL,
                 const KURL& finalURL,
@@ -117,6 +143,8 @@ class XSLStyleSheet : public StyleSheet {
                 const String& originalURL,
                 const KURL& finalURL);
 #endif
+
+  Vector<RefPtr<StyleBase>> m_children;
 
   Document* m_ownerDocument;
   bool m_embedded;

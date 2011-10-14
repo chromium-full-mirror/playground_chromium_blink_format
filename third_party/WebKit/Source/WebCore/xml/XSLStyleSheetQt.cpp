@@ -38,7 +38,12 @@ XSLStyleSheet::XSLStyleSheet(Node* parentNode,
                              bool embedded)
     : StyleSheet(parentNode, originalURL, finalURL), m_embedded(embedded) {}
 
-XSLStyleSheet::~XSLStyleSheet() {}
+XSLStyleSheet::~XSLStyleSheet() {
+  for (unsigned i = 0; i < length(); ++i) {
+    ASSERT(item(i)->parent() == this);
+    item(i)->setParent(0);
+  }
+}
 
 bool XSLStyleSheet::isLoading() {
   notImplemented();
