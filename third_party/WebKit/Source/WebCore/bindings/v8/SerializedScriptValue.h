@@ -37,6 +37,10 @@
 
 namespace WebCore {
 
+class MessagePort;
+
+typedef Vector<RefPtr<MessagePort>, 1> MessagePortArray;
+
 class SerializedScriptValue
     : public ThreadSafeRefCounted<SerializedScriptValue> {
  public:
@@ -54,7 +58,8 @@ class SerializedScriptValue
   // be thrown using v8::ThrowException(), and sets |didThrow|. In this case
   // the caller must not invoke any V8 operations until control returns to
   // V8. When serialization is successful, |didThrow| is false.
-  static PassRefPtr<SerializedScriptValue> create(v8::Handle<v8::Value> value,
+  static PassRefPtr<SerializedScriptValue> create(v8::Handle<v8::Value>,
+                                                  MessagePortArray*,
                                                   bool& didThrow);
   static PassRefPtr<SerializedScriptValue> create(v8::Handle<v8::Value>);
   static PassRefPtr<SerializedScriptValue> createFromWire(const String& data);
@@ -70,13 +75,15 @@ class SerializedScriptValue
 
   // Deserializes the value (in the current context). Returns a null value in
   // case of failure.
-  v8::Handle<v8::Value> deserialize();
+  v8::Handle<v8::Value> deserialize(MessagePortArray* = 0);
 
  private:
   enum StringDataMode { StringValue, WireData };
 
   SerializedScriptValue();
-  SerializedScriptValue(v8::Handle<v8::Value>, bool& didThrow);
+  SerializedScriptValue(v8::Handle<v8::Value>,
+                        MessagePortArray*,
+                        bool& didThrow);
   explicit SerializedScriptValue(const String& wireData);
 
   String m_data;
