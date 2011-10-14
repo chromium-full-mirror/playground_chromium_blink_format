@@ -77,8 +77,8 @@ void CachedFont::load(CachedResourceLoader*,
 }
 
 void CachedFont::didAddClient(CachedResourceClient* c) {
-  if (!isLoading() &&
-      c->resourceClientType() == CachedFontClient::expectedType())
+  ASSERT(c->resourceClientType() == CachedFontClient::expectedType());
+  if (!isLoading())
     static_cast<CachedFontClient*>(c)->fontLoaded(this);
 }
 
