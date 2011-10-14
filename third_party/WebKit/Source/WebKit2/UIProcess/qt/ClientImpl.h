@@ -101,13 +101,6 @@ void qt_wk_decidePolicyForNavigationAction(WKPageRef,
                                            WKFramePolicyListenerRef,
                                            WKTypeRef userData,
                                            const void* clientInfo);
-void qt_wk_decidePolicyForResponse(WKPageRef,
-                                   WKFrameRef,
-                                   WKURLResponseRef,
-                                   WKURLRequestRef,
-                                   WKFramePolicyListenerRef,
-                                   WKTypeRef userData,
-                                   const void* clientInfo);
 
 #ifdef __cplusplus
 }
