@@ -56,8 +56,7 @@ VideoLayerChromium::VideoLayerChromium(CCLayerDelegate* delegate,
       m_skipsDraw(true),
       m_frameFormat(VideoFrameChromium::Invalid),
       m_provider(provider),
-      m_planes(0),
-      m_currentFrame(0) {}
+      m_planes(0) {}
 
 VideoLayerChromium::~VideoLayerChromium() {
   cleanupResources();
@@ -71,13 +70,12 @@ void VideoLayerChromium::cleanupResources() {
   LayerChromium::cleanupResources();
   for (unsigned i = 0; i < MaxPlanes; ++i)
     m_textures[i].m_texture.clear();
-  releaseCurrentFrame();
 }
 
 void VideoLayerChromium::updateCompositorResources(
     GraphicsContext3D* context,
     TextureAllocator* allocator) {
-  if (!m_delegate)
+  if (!m_delegate || !m_provider)
     return;
 
   if (m_dirtyRect.isEmpty() && texturesValid()) {
@@ -281,12 +279,8 @@ void VideoLayerChromium::updateTexture(GraphicsContext3D* context,
   }
 }
 
-void VideoLayerChromium::releaseCurrentFrame() {
-  if (!m_currentFrame)
-    return;
-
-  m_provider->putCurrentFrame(m_currentFrame);
-  m_currentFrame = 0;
+void VideoLayerChromium::releaseProvider() {
+  m_provider = 0;
 }
 
 }  // namespace WebCore
