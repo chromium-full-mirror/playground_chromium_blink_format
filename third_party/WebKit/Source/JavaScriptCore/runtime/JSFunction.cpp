@@ -400,7 +400,8 @@ bool JSFunction::deleteProperty(JSCell* cell,
   return Base::deleteProperty(thisObject, exec, propertyName);
 }
 
-ConstructType JSFunction::getConstructData(ConstructData& constructData) {
+ConstructType JSFunction::getConstructDataVirtual(
+    ConstructData& constructData) {
   return getConstructData(this, constructData);
 }
 

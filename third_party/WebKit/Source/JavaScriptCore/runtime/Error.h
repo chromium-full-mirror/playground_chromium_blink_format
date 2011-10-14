@@ -114,7 +114,7 @@ class StrictModeTypeErrorFunction : public InternalFunction {
     return JSValue::encode(jsNull());
   }
 
-  ConstructType getConstructData(ConstructData& constructData) {
+  virtual ConstructType getConstructDataVirtual(ConstructData& constructData) {
     constructData.native.function = constructThrowTypeError;
     return ConstructTypeHost;
   }

@@ -114,7 +114,8 @@ constructWithArrayConstructor(ExecState* exec) {
   return JSValue::encode(constructArrayWithSizeQuirk(exec, args));
 }
 
-ConstructType ArrayConstructor::getConstructData(ConstructData& constructData) {
+ConstructType ArrayConstructor::getConstructDataVirtual(
+    ConstructData& constructData) {
   return getConstructData(this, constructData);
 }
 

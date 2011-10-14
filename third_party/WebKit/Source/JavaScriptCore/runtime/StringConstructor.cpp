@@ -119,7 +119,7 @@ constructWithStringConstructor(ExecState* exec) {
                            exec->argument(0).toString(exec)));
 }
 
-ConstructType StringConstructor::getConstructData(
+ConstructType StringConstructor::getConstructDataVirtual(
     ConstructData& constructData) {
   return getConstructData(this, constructData);
 }

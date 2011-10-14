@@ -84,7 +84,7 @@ static EncodedJSValue JSC_HOST_CALL constructImage(ExecState* exec) {
                         document, optionalWidth, optionalHeight))));
 }
 
-ConstructType JSImageConstructor::getConstructData(
+ConstructType JSImageConstructor::getConstructDataVirtual(
     ConstructData& constructData) {
   return getConstructData(this, constructData);
 }

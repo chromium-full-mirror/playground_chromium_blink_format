@@ -60,7 +60,8 @@ constructWithErrorConstructor(ExecState* exec) {
   return JSValue::encode(ErrorInstance::create(exec, errorStructure, message));
 }
 
-ConstructType ErrorConstructor::getConstructData(ConstructData& constructData) {
+ConstructType ErrorConstructor::getConstructDataVirtual(
+    ConstructData& constructData) {
   return getConstructData(this, constructData);
 }
 

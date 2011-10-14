@@ -361,7 +361,7 @@ bool JSCallbackObject<Parent>::deleteProperty(JSCell* cell,
 }
 
 template <class Parent>
-ConstructType JSCallbackObject<Parent>::getConstructData(
+ConstructType JSCallbackObject<Parent>::getConstructDataVirtual(
     ConstructData& constructData) {
   return getConstructData(this, constructData);
 }

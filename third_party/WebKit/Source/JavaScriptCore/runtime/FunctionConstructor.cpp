@@ -67,7 +67,7 @@ constructWithFunctionConstructor(ExecState* exec) {
       exec, asInternalFunction(exec->callee())->globalObject(), args));
 }
 
-ConstructType FunctionConstructor::getConstructData(
+ConstructType FunctionConstructor::getConstructDataVirtual(
     ConstructData& constructData) {
   return getConstructData(this, constructData);
 }

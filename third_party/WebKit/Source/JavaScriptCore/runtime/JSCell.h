@@ -77,7 +77,7 @@ class JSCell {
   const JSObject* getObject() const;         // NULL if not an object
 
   static CallType getCallData(JSCell*, CallData&);
-  virtual ConstructType getConstructData(ConstructData&);
+  virtual ConstructType getConstructDataVirtual(ConstructData&);
   static ConstructType getConstructData(JSCell*, ConstructData&);
 
   // Basic conversions.
@@ -249,9 +249,9 @@ inline JSObject* JSValue::getObject() const {
 
 inline ConstructType getConstructData(JSValue value,
                                       ConstructData& constructData) {
-  ConstructType result = value.isCell()
-                             ? value.asCell()->getConstructData(constructData)
-                             : ConstructTypeNone;
+  ConstructType result =
+      value.isCell() ? value.asCell()->getConstructDataVirtual(constructData)
+                     : ConstructTypeNone;
   ASSERT(result == ConstructTypeNone || value.isValidCallee());
   return result;
 }

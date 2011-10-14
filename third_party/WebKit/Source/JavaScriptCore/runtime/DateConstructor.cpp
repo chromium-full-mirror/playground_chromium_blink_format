@@ -171,7 +171,8 @@ constructWithDateConstructor(ExecState* exec) {
       exec, asInternalFunction(exec->callee())->globalObject(), args));
 }
 
-ConstructType DateConstructor::getConstructData(ConstructData& constructData) {
+ConstructType DateConstructor::getConstructDataVirtual(
+    ConstructData& constructData) {
   return getConstructData(this, constructData);
 }
 

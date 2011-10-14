@@ -326,7 +326,8 @@ static EncodedJSValue JSC_HOST_CALL callRuntimeConstructor(ExecState* exec) {
                              : constructor);
 }
 
-ConstructType RuntimeObject::getConstructData(ConstructData& constructData) {
+ConstructType RuntimeObject::getConstructDataVirtual(
+    ConstructData& constructData) {
   return getConstructData(this, constructData);
 }
 

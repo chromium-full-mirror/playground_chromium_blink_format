@@ -111,7 +111,7 @@ class JSTestInterfaceConstructor : public DOMConstructorObject {
                                          DOMConstructorObject::StructureFlags;
   static JSC::EncodedJSValue JSC_HOST_CALL
   constructJSTestInterface(JSC::ExecState*);
-  virtual JSC::ConstructType getConstructData(JSC::ConstructData&);
+  virtual JSC::ConstructType getConstructDataVirtual(JSC::ConstructData&);
   static JSC::ConstructType getConstructData(JSC::JSCell*, JSC::ConstructData&);
 };
 
@@ -164,7 +164,7 @@ JSTestInterfaceConstructor::constructJSTestInterface(ExecState* exec) {
       TestInterface::create(context))));
 }
 
-ConstructType JSTestInterfaceConstructor::getConstructData(
+ConstructType JSTestInterfaceConstructor::getConstructDataVirtual(
     ConstructData& constructData) {
   return getConstructData(this, constructData);
 }
