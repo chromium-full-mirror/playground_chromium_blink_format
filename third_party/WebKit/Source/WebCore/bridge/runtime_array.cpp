@@ -79,9 +79,9 @@ void RuntimeArray::getOwnPropertyNames(ExecState* exec,
   JSObject::getOwnPropertyNames(exec, propertyNames, mode);
 }
 
-bool RuntimeArray::getOwnPropertySlot(ExecState* exec,
-                                      const Identifier& propertyName,
-                                      PropertySlot& slot) {
+bool RuntimeArray::getOwnPropertySlotVirtual(ExecState* exec,
+                                             const Identifier& propertyName,
+                                             PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 
@@ -133,9 +133,9 @@ bool RuntimeArray::getOwnPropertyDescriptor(ExecState* exec,
   return JSObject::getOwnPropertyDescriptor(exec, propertyName, descriptor);
 }
 
-bool RuntimeArray::getOwnPropertySlot(ExecState* exec,
-                                      unsigned index,
-                                      PropertySlot& slot) {
+bool RuntimeArray::getOwnPropertySlotVirtual(ExecState* exec,
+                                             unsigned index,
+                                             PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, index, slot);
 }
 

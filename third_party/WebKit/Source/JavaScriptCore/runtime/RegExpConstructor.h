@@ -87,9 +87,9 @@ class RegExpConstructor : public InternalFunction {
                   JSValue,
                   PutPropertySlot&);
 
-  virtual bool getOwnPropertySlot(ExecState*,
-                                  const Identifier& propertyName,
-                                  PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(ExecState*,
+                                         const Identifier& propertyName,
+                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier& propertyName,

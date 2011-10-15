@@ -98,9 +98,9 @@ void ObjectPrototype::put(JSCell* cell,
   }
 }
 
-bool ObjectPrototype::getOwnPropertySlot(ExecState* exec,
-                                         unsigned propertyName,
-                                         PropertySlot& slot) {
+bool ObjectPrototype::getOwnPropertySlotVirtual(ExecState* exec,
+                                                unsigned propertyName,
+                                                PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 
@@ -115,9 +115,9 @@ bool ObjectPrototype::getOwnPropertySlot(JSCell* cell,
                                               slot);
 }
 
-bool ObjectPrototype::getOwnPropertySlot(ExecState* exec,
-                                         const Identifier& propertyName,
-                                         PropertySlot& slot) {
+bool ObjectPrototype::getOwnPropertySlotVirtual(ExecState* exec,
+                                                const Identifier& propertyName,
+                                                PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 

@@ -47,9 +47,13 @@ class JSTestSerializedScriptValueInterface : public JSDOMWrapper {
   }
 
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
-  virtual bool getOwnPropertySlot(JSC::ExecState*,
-                                  const JSC::Identifier& propertyName,
-                                  JSC::PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(JSC::ExecState*,
+                                         const JSC::Identifier& propertyName,
+                                         JSC::PropertySlot&);
+  static bool getOwnPropertySlot(JSC::JSCell*,
+                                 JSC::ExecState*,
+                                 const JSC::Identifier& propertyName,
+                                 JSC::PropertySlot&);
   virtual bool getOwnPropertyDescriptor(JSC::ExecState*,
                                         const JSC::Identifier& propertyName,
                                         JSC::PropertyDescriptor&);

@@ -146,7 +146,9 @@ class JSFunction : public JSNonFinalObject {
                       const Identifier& name);
   void finishCreation(ExecState*, FunctionExecutable*, ScopeChainNode*);
 
-  virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(ExecState*,
+                                         const Identifier&,
+                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

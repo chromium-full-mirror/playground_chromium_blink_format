@@ -120,9 +120,9 @@ void MathObject::finishCreation(ExecState* exec, JSGlobalObject* globalObject) {
                              DontDelete | DontEnum | ReadOnly);
 }
 
-bool MathObject::getOwnPropertySlot(ExecState* exec,
-                                    const Identifier& propertyName,
-                                    PropertySlot& slot) {
+bool MathObject::getOwnPropertySlotVirtual(ExecState* exec,
+                                           const Identifier& propertyName,
+                                           PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 

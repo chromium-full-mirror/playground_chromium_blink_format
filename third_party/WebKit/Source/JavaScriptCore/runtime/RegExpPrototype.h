@@ -57,7 +57,9 @@ class RegExpPrototype : public RegExpObject {
       OverridesGetOwnPropertySlot | RegExpObject::StructureFlags;
 
  private:
-  virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(ExecState*,
+                                         const Identifier&,
+                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

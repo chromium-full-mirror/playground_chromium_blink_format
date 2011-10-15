@@ -43,7 +43,9 @@ class DatePrototype : public DateInstance {
     prototype->finishCreation(exec, globalObject);
     return prototype;
   }
-  virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(ExecState*,
+                                         const Identifier&,
+                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

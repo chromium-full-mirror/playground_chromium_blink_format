@@ -68,11 +68,19 @@ void ArrayConstructor::finishCreation(ExecState* exec,
                              jsNumber(1), ReadOnly | DontEnum | DontDelete);
 }
 
-bool ArrayConstructor::getOwnPropertySlot(ExecState* exec,
+bool ArrayConstructor::getOwnPropertySlotVirtual(ExecState* exec,
+                                                 const Identifier& propertyName,
+                                                 PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool ArrayConstructor::getOwnPropertySlot(JSCell* cell,
+                                          ExecState* exec,
                                           const Identifier& propertyName,
                                           PropertySlot& slot) {
   return getStaticFunctionSlot<InternalFunction>(
-      exec, ExecState::arrayConstructorTable(exec), this, propertyName, slot);
+      exec, ExecState::arrayConstructorTable(exec),
+      static_cast<ArrayConstructor*>(cell), propertyName, slot);
 }
 
 bool ArrayConstructor::getOwnPropertyDescriptor(

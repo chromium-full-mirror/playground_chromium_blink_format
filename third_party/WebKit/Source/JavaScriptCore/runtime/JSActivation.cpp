@@ -153,9 +153,9 @@ inline bool JSActivation::symbolTablePutWithAttributes(
   return true;
 }
 
-bool JSActivation::getOwnPropertySlot(ExecState* exec,
-                                      const Identifier& propertyName,
-                                      PropertySlot& slot) {
+bool JSActivation::getOwnPropertySlotVirtual(ExecState* exec,
+                                             const Identifier& propertyName,
+                                             PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 

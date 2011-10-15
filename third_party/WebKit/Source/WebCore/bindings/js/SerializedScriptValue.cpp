@@ -332,11 +332,11 @@ class CloneSerializer : CloneBase {
                          bool& hasIndex) {
     PropertySlot slot(array);
     if (isJSArray(&m_exec->globalData(), array)) {
-      if (array->JSArray::getOwnPropertySlot(m_exec, propertyName, slot)) {
+      if (JSArray::getOwnPropertySlot(array, m_exec, propertyName, slot)) {
         hasIndex = true;
         return slot.getValue(m_exec, propertyName);
       }
-    } else if (array->getOwnPropertySlot(m_exec, propertyName, slot)) {
+    } else if (array->getOwnPropertySlotVirtual(m_exec, propertyName, slot)) {
       hasIndex = true;
       return slot.getValue(m_exec, propertyName);
     }
@@ -346,7 +346,7 @@ class CloneSerializer : CloneBase {
 
   JSValue getProperty(JSObject* object, const Identifier& propertyName) {
     PropertySlot slot(object);
-    if (object->getOwnPropertySlot(m_exec, propertyName, slot))
+    if (object->getOwnPropertySlotVirtual(m_exec, propertyName, slot))
       return slot.getValue(m_exec, propertyName);
     return JSValue();
   }

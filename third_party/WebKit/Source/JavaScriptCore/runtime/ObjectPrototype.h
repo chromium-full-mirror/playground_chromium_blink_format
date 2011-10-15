@@ -67,14 +67,16 @@ class ObjectPrototype : public JSNonFinalObject {
                   JSValue,
                   PutPropertySlot&);
 
-  virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(ExecState*,
+                                         const Identifier&,
+                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,
                                  PropertySlot&);
-  virtual bool getOwnPropertySlot(ExecState*,
-                                  unsigned propertyName,
-                                  PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(ExecState*,
+                                         unsigned propertyName,
+                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  unsigned propertyName,

@@ -70,16 +70,16 @@ class JSNotAnObject : public JSNonFinalObject {
   virtual JSValue defaultValue(ExecState*, PreferredPrimitiveType) const;
 
   // JSObject methods
-  virtual bool getOwnPropertySlot(ExecState*,
-                                  const Identifier& propertyName,
-                                  PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(ExecState*,
+                                         const Identifier& propertyName,
+                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier& propertyName,
                                  PropertySlot&);
-  virtual bool getOwnPropertySlot(ExecState*,
-                                  unsigned propertyName,
-                                  PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(ExecState*,
+                                         unsigned propertyName,
+                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  unsigned propertyName,

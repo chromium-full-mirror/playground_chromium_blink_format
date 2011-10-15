@@ -62,9 +62,9 @@ void ErrorPrototype::finishCreation(ExecState* exec, JSGlobalObject*) {
             jsNontrivialString(exec, "Error"), DontEnum);
 }
 
-bool ErrorPrototype::getOwnPropertySlot(ExecState* exec,
-                                        const Identifier& propertyName,
-                                        PropertySlot& slot) {
+bool ErrorPrototype::getOwnPropertySlotVirtual(ExecState* exec,
+                                               const Identifier& propertyName,
+                                               PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 

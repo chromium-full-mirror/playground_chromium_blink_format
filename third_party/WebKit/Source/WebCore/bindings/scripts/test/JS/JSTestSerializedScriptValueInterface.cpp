@@ -102,9 +102,13 @@ class JSTestSerializedScriptValueInterfaceConstructor
     return ptr;
   }
 
-  virtual bool getOwnPropertySlot(JSC::ExecState*,
-                                  const JSC::Identifier&,
-                                  JSC::PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(JSC::ExecState*,
+                                         const JSC::Identifier&,
+                                         JSC::PropertySlot&);
+  static bool getOwnPropertySlot(JSC::JSCell*,
+                                 JSC::ExecState*,
+                                 const JSC::Identifier&,
+                                 JSC::PropertySlot&);
   virtual bool getOwnPropertyDescriptor(JSC::ExecState*,
                                         const JSC::Identifier&,
                                         JSC::PropertyDescriptor&);
@@ -146,13 +150,22 @@ void JSTestSerializedScriptValueInterfaceConstructor::finishCreation(
       DontDelete | ReadOnly);
 }
 
+bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertySlotVirtual(
+    ExecState* exec,
+    const Identifier& propertyName,
+    PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
 bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertySlot(
+    JSCell* cell,
     ExecState* exec,
     const Identifier& propertyName,
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestSerializedScriptValueInterfaceConstructor,
                             JSDOMWrapper>(
-      exec, &JSTestSerializedScriptValueInterfaceConstructorTable, this,
+      exec, &JSTestSerializedScriptValueInterfaceConstructorTable,
+      static_cast<JSTestSerializedScriptValueInterfaceConstructor*>(cell),
       propertyName, slot);
 }
 
@@ -226,14 +239,24 @@ JSObject* JSTestSerializedScriptValueInterface::createPrototype(
           globalObject->objectPrototype()));
 }
 
-bool JSTestSerializedScriptValueInterface::getOwnPropertySlot(
+bool JSTestSerializedScriptValueInterface::getOwnPropertySlotVirtual(
     ExecState* exec,
     const Identifier& propertyName,
     PropertySlot& slot) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool JSTestSerializedScriptValueInterface::getOwnPropertySlot(
+    JSCell* cell,
+    ExecState* exec,
+    const Identifier& propertyName,
+    PropertySlot& slot) {
+  JSTestSerializedScriptValueInterface* thisObject =
+      static_cast<JSTestSerializedScriptValueInterface*>(cell);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   return getStaticValueSlot<JSTestSerializedScriptValueInterface, Base>(
-      exec, &JSTestSerializedScriptValueInterfaceTable, this, propertyName,
-      slot);
+      exec, &JSTestSerializedScriptValueInterfaceTable, thisObject,
+      propertyName, slot);
 }
 
 bool JSTestSerializedScriptValueInterface::getOwnPropertyDescriptor(

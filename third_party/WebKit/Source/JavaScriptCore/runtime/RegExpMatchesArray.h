@@ -46,9 +46,9 @@ class RegExpMatchesArray : public JSArray {
   void finishCreation(JSGlobalData&, RegExpConstructorPrivate* data);
 
  private:
-  virtual bool getOwnPropertySlot(ExecState* exec,
-                                  const Identifier& propertyName,
-                                  PropertySlot& slot) {
+  virtual bool getOwnPropertySlotVirtual(ExecState* exec,
+                                         const Identifier& propertyName,
+                                         PropertySlot& slot) {
     return getOwnPropertySlot(this, exec, propertyName, slot);
   }
 
@@ -62,9 +62,9 @@ class RegExpMatchesArray : public JSArray {
     return JSArray::getOwnPropertySlot(thisObject, exec, propertyName, slot);
   }
 
-  virtual bool getOwnPropertySlot(ExecState* exec,
-                                  unsigned propertyName,
-                                  PropertySlot& slot) {
+  virtual bool getOwnPropertySlotVirtual(ExecState* exec,
+                                         unsigned propertyName,
+                                         PropertySlot& slot) {
     return getOwnPropertySlot(this, exec, propertyName, slot);
   }
 

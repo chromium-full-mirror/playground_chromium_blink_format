@@ -46,9 +46,9 @@ class StringPrototype : public StringObject {
     return prototype;
   }
 
-  virtual bool getOwnPropertySlot(ExecState*,
-                                  const Identifier& propertyName,
-                                  PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(ExecState*,
+                                         const Identifier& propertyName,
+                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier& propertyName,

@@ -59,7 +59,9 @@ class UserObjectImp : public JSNonFinalObject {
       EnumerationMode mode = ExcludeDontEnumProperties);
 
   virtual JSValue callAsFunction(ExecState* exec);
-  virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(ExecState*,
+                                         const Identifier&,
+                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

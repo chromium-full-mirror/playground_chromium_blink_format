@@ -69,9 +69,9 @@ RegExpPrototype::RegExpPrototype(JSGlobalObject* globalObject,
                                  RegExp* regExp)
     : RegExpObject(globalObject, structure, regExp) {}
 
-bool RegExpPrototype::getOwnPropertySlot(ExecState* exec,
-                                         const Identifier& propertyName,
-                                         PropertySlot& slot) {
+bool RegExpPrototype::getOwnPropertySlotVirtual(ExecState* exec,
+                                                const Identifier& propertyName,
+                                                PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 

@@ -101,9 +101,10 @@ void ObjectConstructor::finishCreation(ExecState* exec,
                              jsNumber(1), ReadOnly | DontEnum | DontDelete);
 }
 
-bool ObjectConstructor::getOwnPropertySlot(ExecState* exec,
-                                           const Identifier& propertyName,
-                                           PropertySlot& slot) {
+bool ObjectConstructor::getOwnPropertySlotVirtual(
+    ExecState* exec,
+    const Identifier& propertyName,
+    PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 

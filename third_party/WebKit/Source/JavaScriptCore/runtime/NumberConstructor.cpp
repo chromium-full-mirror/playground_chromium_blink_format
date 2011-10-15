@@ -88,9 +88,10 @@ void NumberConstructor::finishCreation(ExecState* exec,
                              jsNumber(1), ReadOnly | DontEnum | DontDelete);
 }
 
-bool NumberConstructor::getOwnPropertySlot(ExecState* exec,
-                                           const Identifier& propertyName,
-                                           PropertySlot& slot) {
+bool NumberConstructor::getOwnPropertySlotVirtual(
+    ExecState* exec,
+    const Identifier& propertyName,
+    PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 

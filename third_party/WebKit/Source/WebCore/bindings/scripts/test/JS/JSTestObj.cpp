@@ -370,9 +370,13 @@ class JSTestObjConstructor : public DOMConstructorObject {
     return ptr;
   }
 
-  virtual bool getOwnPropertySlot(JSC::ExecState*,
-                                  const JSC::Identifier&,
-                                  JSC::PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(JSC::ExecState*,
+                                         const JSC::Identifier&,
+                                         JSC::PropertySlot&);
+  static bool getOwnPropertySlot(JSC::JSCell*,
+                                 JSC::ExecState*,
+                                 const JSC::Identifier&,
+                                 JSC::PropertySlot&);
   virtual bool getOwnPropertyDescriptor(JSC::ExecState*,
                                         const JSC::Identifier&,
                                         JSC::PropertyDescriptor&);
@@ -408,11 +412,20 @@ void JSTestObjConstructor::finishCreation(ExecState* exec,
             DontDelete | ReadOnly);
 }
 
-bool JSTestObjConstructor::getOwnPropertySlot(ExecState* exec,
+bool JSTestObjConstructor::getOwnPropertySlotVirtual(
+    ExecState* exec,
+    const Identifier& propertyName,
+    PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool JSTestObjConstructor::getOwnPropertySlot(JSCell* cell,
+                                              ExecState* exec,
                                               const Identifier& propertyName,
                                               PropertySlot& slot) {
   return getStaticValueSlot<JSTestObjConstructor, JSDOMWrapper>(
-      exec, &JSTestObjConstructorTable, this, propertyName, slot);
+      exec, &JSTestObjConstructorTable,
+      static_cast<JSTestObjConstructor*>(cell), propertyName, slot);
 }
 
 bool JSTestObjConstructor::getOwnPropertyDescriptor(
@@ -649,11 +662,20 @@ JSObject* JSTestObjPrototype::self(ExecState* exec,
   return getDOMPrototype<JSTestObj>(exec, globalObject);
 }
 
-bool JSTestObjPrototype::getOwnPropertySlot(ExecState* exec,
+bool JSTestObjPrototype::getOwnPropertySlotVirtual(
+    ExecState* exec,
+    const Identifier& propertyName,
+    PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool JSTestObjPrototype::getOwnPropertySlot(JSCell* cell,
+                                            ExecState* exec,
                                             const Identifier& propertyName,
                                             PropertySlot& slot) {
+  JSTestObjPrototype* thisObject = static_cast<JSTestObjPrototype*>(cell);
   return getStaticPropertySlot<JSTestObjPrototype, JSObject>(
-      exec, &JSTestObjPrototypeTable, this, propertyName, slot);
+      exec, &JSTestObjPrototypeTable, thisObject, propertyName, slot);
 }
 
 bool JSTestObjPrototype::getOwnPropertyDescriptor(
@@ -687,11 +709,19 @@ JSObject* JSTestObj::createPrototype(ExecState* exec,
                                           globalObject->objectPrototype()));
 }
 
-bool JSTestObj::getOwnPropertySlot(ExecState* exec,
+bool JSTestObj::getOwnPropertySlotVirtual(ExecState* exec,
+                                          const Identifier& propertyName,
+                                          PropertySlot& slot) {
+  return getOwnPropertySlot(this, exec, propertyName, slot);
+}
+
+bool JSTestObj::getOwnPropertySlot(JSCell* cell,
+                                   ExecState* exec,
                                    const Identifier& propertyName,
                                    PropertySlot& slot) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
-  return getStaticValueSlot<JSTestObj, Base>(exec, &JSTestObjTable, this,
+  JSTestObj* thisObject = static_cast<JSTestObj*>(cell);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
+  return getStaticValueSlot<JSTestObj, Base>(exec, &JSTestObjTable, thisObject,
                                              propertyName, slot);
 }
 

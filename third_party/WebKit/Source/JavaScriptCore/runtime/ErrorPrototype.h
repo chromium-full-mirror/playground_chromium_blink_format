@@ -59,7 +59,9 @@ class ErrorPrototype : public ErrorInstance {
       OverridesGetOwnPropertySlot | ErrorInstance::StructureFlags;
 
  private:
-  virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
+  virtual bool getOwnPropertySlotVirtual(ExecState*,
+                                         const Identifier&,
+                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

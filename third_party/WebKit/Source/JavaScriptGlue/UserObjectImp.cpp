@@ -127,9 +127,9 @@ JSValue UserObjectImp::userObjectGetter(ExecState*,
   return result;
 }
 
-bool UserObjectImp::getOwnPropertySlot(ExecState* exec,
-                                       const Identifier& propertyName,
-                                       PropertySlot& slot) {
+bool UserObjectImp::getOwnPropertySlotVirtual(ExecState* exec,
+                                              const Identifier& propertyName,
+                                              PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 

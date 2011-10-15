@@ -148,9 +148,9 @@ void StringPrototype::finishCreation(ExecState* exec,
                              jsNumber(0), DontDelete | ReadOnly | DontEnum);
 }
 
-bool StringPrototype::getOwnPropertySlot(ExecState* exec,
-                                         const Identifier& propertyName,
-                                         PropertySlot& slot) {
+bool StringPrototype::getOwnPropertySlotVirtual(ExecState* exec,
+                                                const Identifier& propertyName,
+                                                PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 

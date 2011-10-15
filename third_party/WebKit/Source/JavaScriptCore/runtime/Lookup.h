@@ -285,7 +285,7 @@ inline bool getStaticPropertySlot(ExecState* exec,
   const HashEntry* entry = table->entry(exec, propertyName);
 
   if (!entry)  // not found, forward to parent
-    return thisObj->ParentImp::getOwnPropertySlot(exec, propertyName, slot);
+    return ParentImp::getOwnPropertySlot(thisObj, exec, propertyName, slot);
 
   if (entry->attributes() & Function)
     return setUpStaticFunctionSlot(exec, entry, thisObj, propertyName, slot);
@@ -334,8 +334,7 @@ inline bool getStaticFunctionSlot(ExecState* exec,
                                   JSObject* thisObj,
                                   const Identifier& propertyName,
                                   PropertySlot& slot) {
-  if (static_cast<ParentImp*>(thisObj)->ParentImp::getOwnPropertySlot(
-          exec, propertyName, slot))
+  if (ParentImp::getOwnPropertySlot(thisObj, exec, propertyName, slot))
     return true;
 
   const HashEntry* entry = table->entry(exec, propertyName);
@@ -390,7 +389,7 @@ inline bool getStaticValueSlot(ExecState* exec,
   const HashEntry* entry = table->entry(exec, propertyName);
 
   if (!entry)  // not found, forward to parent
-    return thisObj->ParentImp::getOwnPropertySlot(exec, propertyName, slot);
+    return ParentImp::getOwnPropertySlot(thisObj, exec, propertyName, slot);
 
   ASSERT(!(entry->attributes() & Function));
 

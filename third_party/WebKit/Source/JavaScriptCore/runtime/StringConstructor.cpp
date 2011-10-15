@@ -65,9 +65,10 @@ void StringConstructor::finishCreation(ExecState* exec,
                              jsNumber(1), ReadOnly | DontEnum | DontDelete);
 }
 
-bool StringConstructor::getOwnPropertySlot(ExecState* exec,
-                                           const Identifier& propertyName,
-                                           PropertySlot& slot) {
+bool StringConstructor::getOwnPropertySlotVirtual(
+    ExecState* exec,
+    const Identifier& propertyName,
+    PropertySlot& slot) {
   return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 
