@@ -52,15 +52,9 @@ MainWindow::MainWindow() : m_page(new WebPage(this)), m_toolBar(0), urlEdit(0) {
 }
 
 void MainWindow::buildUI() {
-#if defined(Q_OS_SYMBIAN)
-  delete urlEdit;
-#endif
   delete m_toolBar;
 
   m_toolBar = addToolBar("Navigation");
-#if defined(Q_OS_SYMBIAN)
-  m_toolBar->setIconSize(QSize(16, 16));
-#endif
   QAction* reloadAction = page()->action(QWebPage::Reload);
   connect(reloadAction, SIGNAL(triggered()), this, SLOT(changeLocation()));
 
@@ -77,12 +71,7 @@ void MainWindow::buildUI() {
   QCompleter* completer = new QCompleter(m_toolBar);
   urlEdit->setCompleter(completer);
   completer->setModel(&urlModel);
-#if defined(Q_OS_SYMBIAN)
-  addToolBarBreak();
-  addToolBar("Location")->addWidget(urlEdit);
-#else
   m_toolBar->addWidget(urlEdit);
-#endif
 
   connect(page()->mainFrame(), SIGNAL(urlChanged(QUrl)), this,
           SLOT(setAddressUrl(QUrl)));

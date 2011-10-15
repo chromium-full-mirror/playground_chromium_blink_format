@@ -98,7 +98,7 @@ namespace JSC {
 // IBM's own file format
 #define HIDE_SYMBOL(name) ".lglobl " #name
 #elif OS(LINUX) || OS(FREEBSD) || OS(OPENBSD) || OS(SOLARIS) || \
-    (OS(HPUX) && CPU(IA64)) || OS(SYMBIAN) || OS(NETBSD)
+    (OS(HPUX) && CPU(IA64)) || OS(NETBSD)
 // ELF platform
 #define HIDE_SYMBOL(name) ".hidden " #name
 #else
