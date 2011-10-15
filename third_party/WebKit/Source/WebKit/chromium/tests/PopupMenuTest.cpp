@@ -73,8 +73,7 @@ class TestPopupMenuClient : public PopupMenuClient {
   virtual void valueChanged(unsigned listIndex, bool fireEvents = true) {
     m_selectIndex = listIndex;
     if (m_node) {
-      HTMLSelectElement* select =
-          toSelectElement(static_cast<Element*>(m_node));
+      HTMLSelectElement* select = toHTMLSelectElement(m_node);
       select->setSelectedIndexByUser(select->listToOptionIndex(listIndex), true,
                                      fireEvents);
     }
