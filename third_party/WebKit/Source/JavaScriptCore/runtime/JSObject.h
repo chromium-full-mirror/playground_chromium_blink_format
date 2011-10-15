@@ -75,7 +75,7 @@ class JSObject : public JSCell {
   friend class JIT;
   friend class JSCell;
   friend class MarkedBlock;
-  friend void setUpStaticFunctionSlot(ExecState* exec,
+  friend bool setUpStaticFunctionSlot(ExecState* exec,
                                       const HashEntry* entry,
                                       JSObject* thisObj,
                                       const Identifier& propertyName,
@@ -307,6 +307,11 @@ class JSObject : public JSCell {
     return structure()->isFrozen(globalData);
   }
   bool isExtensible() { return structure()->isExtensible(); }
+
+  bool staticFunctionsReified() {
+    return structure()->staticFunctionsReified();
+  }
+  void reifyStaticFunctionsForDelete(ExecState* exec);
 
   void allocatePropertyStorage(JSGlobalData&, size_t oldSize, size_t newSize);
   bool isUsingInlineStorage() const {
