@@ -36,10 +36,10 @@
 #include "Frame.h"
 #include "FrameView.h"
 #include "HTMLNames.h"
+#include "HTMLOptGroupElement.h"
 #include "HTMLSelectElement.h"
 #include "NodeRenderStyle.h"
 #include "OptionElement.h"
-#include "OptionGroupElement.h"
 #include "Page.h"
 #include "PopupMenu.h"
 #include "RenderBR.h"
@@ -159,7 +159,7 @@ void RenderMenuList::styleDidChange(StyleDifference diff,
 void RenderMenuList::updateOptionsWidth() {
   float maxOptionWidth = 0;
   const Vector<HTMLElement*>& listItems =
-      toSelectElement(static_cast<Element*>(node()))->listItems();
+      toHTMLSelectElement(node())->listItems();
   int size = listItems.size();
   FontCachePurgePreventer fontCachePurgePreventer;
 
@@ -202,12 +202,11 @@ void RenderMenuList::updateFromElement() {
   if (m_popupIsVisible)
     m_popup->updateFromElement();
   else
-    setTextFromOption(
-        toSelectElement(static_cast<Element*>(node()))->selectedIndex());
+    setTextFromOption(toHTMLSelectElement(node())->selectedIndex());
 }
 
 void RenderMenuList::setTextFromOption(int optionIndex) {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
+  HTMLSelectElement* select = toHTMLSelectElement(node());
   const Vector<HTMLElement*>& listItems = select->listItems();
   int size = listItems.size();
 
@@ -322,7 +321,6 @@ void RenderMenuList::showPopup() {
   createInnerBlock();
   if (!m_popup)
     m_popup = document()->page()->chrome()->createPopupMenu(this);
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
   m_popupIsVisible = true;
 
   // Compute the top left taking transforms into account, but use
@@ -330,6 +328,7 @@ void RenderMenuList::showPopup() {
   FloatPoint absTopLeft = localToAbsolute(FloatPoint(), false, true);
   LayoutRect absBounds = absoluteBoundingBoxRectIgnoringTransforms();
   absBounds.setLocation(roundedIntPoint(absTopLeft));
+  HTMLSelectElement* select = toHTMLSelectElement(node());
   m_popup->show(absBounds, document()->view(),
                 select->optionToListIndex(select->selectedIndex()));
 }
@@ -346,7 +345,7 @@ void RenderMenuList::valueChanged(unsigned listIndex, bool fireOnChange) {
   if (!doc || doc != doc->frame()->document())
     return;
 
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
+  HTMLSelectElement* select = toHTMLSelectElement(node());
   select->setSelectedIndexByUser(select->listToOptionIndex(listIndex), true,
                                  fireOnChange);
 }
@@ -356,20 +355,18 @@ void RenderMenuList::listBoxSelectItem(int listIndex,
                                        bool allowMultiplySelections,
                                        bool shift,
                                        bool fireOnChangeNow) {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  select->listBoxSelectItem(listIndex, allowMultiplySelections, shift,
-                            fireOnChangeNow);
+  toHTMLSelectElement(node())->listBoxSelectItem(
+      listIndex, allowMultiplySelections, shift, fireOnChangeNow);
 }
 
 bool RenderMenuList::multiple() {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  return select->multiple();
+  return toHTMLSelectElement(node())->multiple();
 }
 #endif
 
 void RenderMenuList::didSetSelectedIndex(int listIndex) {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  didUpdateActiveOption(select->listToOptionIndex(listIndex));
+  didUpdateActiveOption(
+      toHTMLSelectElement(node())->listToOptionIndex(listIndex));
 }
 
 void RenderMenuList::didUpdateActiveOption(int optionIndex) {
@@ -380,13 +377,13 @@ void RenderMenuList::didUpdateActiveOption(int optionIndex) {
     return;
   m_lastActiveIndex = optionIndex;
 
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
+  HTMLSelectElement* select = toHTMLSelectElement(node());
   int listIndex = select->optionToListIndex(optionIndex);
   if (listIndex < 0 ||
       listIndex >= static_cast<int>(select->listItems().size()))
     return;
 
-  ASSERT(toOptionElement(select->listItems()[listIndex]));
+  ASSERT(select->listItems()[listIndex]);
 
   if (AccessibilityMenuList* menuList = static_cast<AccessibilityMenuList*>(
           document()->axObjectCache()->get(this)))
@@ -394,7 +391,7 @@ void RenderMenuList::didUpdateActiveOption(int optionIndex) {
 }
 
 String RenderMenuList::itemText(unsigned listIndex) const {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
+  HTMLSelectElement* select = toHTMLSelectElement(node());
   const Vector<HTMLElement*>& listItems = select->listItems();
   if (listIndex >= listItems.size())
     return String();
@@ -420,36 +417,33 @@ String RenderMenuList::itemIcon(unsigned) const {
 
 String RenderMenuList::itemAccessibilityText(unsigned listIndex) const {
   // Allow the accessible name be changed if necessary.
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  const Vector<HTMLElement*>& listItems = select->listItems();
+  const Vector<HTMLElement*>& listItems =
+      toHTMLSelectElement(node())->listItems();
   if (listIndex >= listItems.size())
     return String();
-
-  return listItems[listIndex]->getAttribute(aria_labelAttr);
+  return listItems[listIndex]->fastGetAttribute(aria_labelAttr);
 }
 
 String RenderMenuList::itemToolTip(unsigned listIndex) const {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  const Vector<HTMLElement*>& listItems = select->listItems();
+  const Vector<HTMLElement*>& listItems =
+      toHTMLSelectElement(node())->listItems();
   if (listIndex >= listItems.size())
     return String();
-  Element* element = listItems[listIndex];
-  return element->title();
+  return listItems[listIndex]->title();
 }
 
 bool RenderMenuList::itemIsEnabled(unsigned listIndex) const {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  const Vector<HTMLElement*>& listItems = select->listItems();
+  const Vector<HTMLElement*>& listItems =
+      toHTMLSelectElement(node())->listItems();
   if (listIndex >= listItems.size())
     return false;
-  Element* element = listItems[listIndex];
-  if (!isOptionElement(element))
-    return false;
+  HTMLElement* element = listItems[listIndex];
 
   bool groupEnabled = true;
   if (Element* parentElement = element->parentElement()) {
     if (isOptionGroupElement(parentElement))
-      groupEnabled = parentElement->isEnabledFormControl();
+      groupEnabled =
+          !static_cast<HTMLOptGroupElement*>(parentElement)->disabled();
   }
   if (!groupEnabled)
     return false;
@@ -458,8 +452,8 @@ bool RenderMenuList::itemIsEnabled(unsigned listIndex) const {
 }
 
 PopupMenuStyle RenderMenuList::itemStyle(unsigned listIndex) const {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  const Vector<HTMLElement*>& listItems = select->listItems();
+  const Vector<HTMLElement*>& listItems =
+      toHTMLSelectElement(node())->listItems();
   if (listIndex >= listItems.size()) {
     // If we are making an out of bounds access, then we want to use the style
     // of a different option element (index 0). However, if there isn't an
@@ -471,7 +465,7 @@ PopupMenuStyle RenderMenuList::itemStyle(unsigned listIndex) const {
     // Try to retrieve the style of an option element we know exists (index 0).
     listIndex = 0;
   }
-  Element* element = listItems[listIndex];
+  HTMLElement* element = listItems[listIndex];
 
   RenderStyle* style = element->renderStyle() ? element->renderStyle()
                                               : element->computedStyle();
@@ -485,11 +479,11 @@ PopupMenuStyle RenderMenuList::itemStyle(unsigned listIndex) const {
 }
 
 Color RenderMenuList::itemBackgroundColor(unsigned listIndex) const {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  const Vector<HTMLElement*>& listItems = select->listItems();
+  const Vector<HTMLElement*>& listItems =
+      toHTMLSelectElement(node())->listItems();
   if (listIndex >= listItems.size())
     return style()->visitedDependentColor(CSSPropertyBackgroundColor);
-  Element* element = listItems[listIndex];
+  HTMLElement* element = listItems[listIndex];
 
   Color backgroundColor;
   if (element->renderStyle())
@@ -573,12 +567,11 @@ int RenderMenuList::clientPaddingRight() const {
 }
 
 int RenderMenuList::listSize() const {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  return select->listItems().size();
+  return toHTMLSelectElement(node())->listItems().size();
 }
 
 int RenderMenuList::selectedIndex() const {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
+  HTMLSelectElement* select = toHTMLSelectElement(node());
   return select->optionToListIndex(select->selectedIndex());
 }
 
@@ -587,37 +580,31 @@ void RenderMenuList::popupDidHide() {
 }
 
 bool RenderMenuList::itemIsSeparator(unsigned listIndex) const {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  const Vector<HTMLElement*>& listItems = select->listItems();
-  if (listIndex >= listItems.size())
-    return false;
-  Element* element = listItems[listIndex];
-  return element->hasTagName(hrTag);
+  const Vector<HTMLElement*>& listItems =
+      toHTMLSelectElement(node())->listItems();
+  return listIndex < listItems.size() &&
+         listItems[listIndex]->hasTagName(hrTag);
 }
 
 bool RenderMenuList::itemIsLabel(unsigned listIndex) const {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  const Vector<HTMLElement*>& listItems = select->listItems();
-  if (listIndex >= listItems.size())
-    return false;
-  Element* element = listItems[listIndex];
-  return isOptionGroupElement(element);
+  const Vector<HTMLElement*>& listItems =
+      toHTMLSelectElement(node())->listItems();
+  return listIndex < listItems.size() &&
+         isOptionGroupElement(listItems[listIndex]);
 }
 
 bool RenderMenuList::itemIsSelected(unsigned listIndex) const {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  const Vector<HTMLElement*>& listItems = select->listItems();
+  const Vector<HTMLElement*>& listItems =
+      toHTMLSelectElement(node())->listItems();
   if (listIndex >= listItems.size())
     return false;
-  Element* element = listItems[listIndex];
-  if (OptionElement* optionElement = toOptionElement(element))
+  if (OptionElement* optionElement = toOptionElement(listItems[listIndex]))
     return optionElement->selected();
   return false;
 }
 
 void RenderMenuList::setTextFromItem(unsigned listIndex) {
-  HTMLSelectElement* select = toSelectElement(static_cast<Element*>(node()));
-  setTextFromOption(select->listToOptionIndex(listIndex));
+  setTextFromOption(toHTMLSelectElement(node())->listToOptionIndex(listIndex));
 }
 
 FontSelector* RenderMenuList::fontSelector() const {

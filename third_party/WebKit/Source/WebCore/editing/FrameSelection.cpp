@@ -1658,7 +1658,7 @@ void FrameSelection::selectAll() {
   if (document->focusedNode() &&
       document->focusedNode()->hasTagName(selectTag)) {
     HTMLSelectElement* selectElement =
-        static_cast<HTMLSelectElement*>(document->focusedNode());
+        toHTMLSelectElement(document->focusedNode());
     if (selectElement->canSelectAll()) {
       selectElement->selectAll();
       return;

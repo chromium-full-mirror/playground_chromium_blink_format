@@ -62,7 +62,7 @@ void JSHTMLOptionsCollection::indexSetter(ExecState* exec,
                                           unsigned index,
                                           JSValue value) {
   HTMLOptionsCollection* imp = static_cast<HTMLOptionsCollection*>(impl());
-  HTMLSelectElement* base = static_cast<HTMLSelectElement*>(imp->base());
+  HTMLSelectElement* base = toHTMLSelectElement(imp->base());
   selectIndexSetter(base, exec, index, value);
 }
 
