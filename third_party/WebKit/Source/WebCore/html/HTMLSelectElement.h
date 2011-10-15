@@ -153,7 +153,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   void setSelectedIndex(int optionIndex,
                         bool deselect,
                         bool fireOnChangeNow,
-                        bool userDrivenChange = true);
+                        bool userDrivenChange);
   void deselectItemsWithoutValidation(Element* excludeElement = 0);
   void parseMultipleAttribute(const Attribute*);
   int lastSelectedListIndex() const;
@@ -197,7 +197,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
 };
 
 inline void HTMLSelectElement::setSelectedIndex(int index, bool deselect) {
-  setSelectedIndex(index, deselect, false);
+  setSelectedIndex(index, deselect, false, false);
 }
 
 inline bool HTMLSelectElement::usesMenuList() const {
