@@ -101,7 +101,7 @@ int main(int argc, char** argv) {
 
     MyObject* myObject = new MyObject;
 
-    global->put(
+    global->putVirtual(
         exec, Identifier("myInterface"),
         Instance::createRuntimeObject(Instance::QtLanguage, (void*)myObject));
 

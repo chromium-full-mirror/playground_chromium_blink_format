@@ -106,10 +106,15 @@ class JSNPObject : public JSC::JSNonFinalObject {
   virtual bool getOwnPropertyDescriptor(JSC::ExecState*,
                                         const JSC::Identifier& propertyName,
                                         JSC::PropertyDescriptor&);
-  virtual void put(JSC::ExecState*,
-                   const JSC::Identifier& propertyName,
-                   JSC::JSValue,
-                   JSC::PutPropertySlot&);
+  virtual void putVirtual(JSC::ExecState*,
+                          const JSC::Identifier& propertyName,
+                          JSC::JSValue,
+                          JSC::PutPropertySlot&);
+  static void put(JSC::JSCell*,
+                  JSC::ExecState*,
+                  const JSC::Identifier& propertyName,
+                  JSC::JSValue,
+                  JSC::PutPropertySlot&);
 
   virtual bool deletePropertyVirtual(JSC::ExecState*,
                                      const JSC::Identifier& propertyName);

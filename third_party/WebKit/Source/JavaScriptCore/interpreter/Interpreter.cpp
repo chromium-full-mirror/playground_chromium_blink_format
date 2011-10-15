@@ -910,8 +910,8 @@ JSValue Interpreter::execute(ProgramExecutable* program,
         if (globalObject->hasProperty(callFrame,
                                       JSONPPath[0].m_pathEntryName)) {
           PutPropertySlot slot;
-          globalObject->put(callFrame, JSONPPath[0].m_pathEntryName, JSONPValue,
-                            slot);
+          globalObject->putVirtual(callFrame, JSONPPath[0].m_pathEntryName,
+                                   JSONPValue, slot);
         } else
           globalObject->putWithAttributes(callFrame,
                                           JSONPPath[0].m_pathEntryName,
@@ -1448,15 +1448,15 @@ JSValue Interpreter::execute(EvalExecutable* eval,
       const Identifier& ident = codeBlock->variable(i);
       if (!variableObject->hasProperty(callFrame, ident)) {
         PutPropertySlot slot;
-        variableObject->put(callFrame, ident, jsUndefined(), slot);
+        variableObject->putVirtual(callFrame, ident, jsUndefined(), slot);
       }
     }
 
     for (int i = 0; i < numFunctions; ++i) {
       FunctionExecutable* function = codeBlock->functionDecl(i);
       PutPropertySlot slot;
-      variableObject->put(callFrame, function->name(),
-                          function->make(callFrame, scopeChain), slot);
+      variableObject->putVirtual(callFrame, function->name(),
+                                 function->make(callFrame, scopeChain), slot);
     }
   }
 

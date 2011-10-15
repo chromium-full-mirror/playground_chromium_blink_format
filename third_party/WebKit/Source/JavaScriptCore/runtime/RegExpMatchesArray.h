@@ -86,10 +86,10 @@ class RegExpMatchesArray : public JSArray {
     return JSArray::getOwnPropertyDescriptor(exec, propertyName, descriptor);
   }
 
-  virtual void put(ExecState* exec,
-                   const Identifier& propertyName,
-                   JSValue v,
-                   PutPropertySlot& slot) {
+  virtual void putVirtual(ExecState* exec,
+                          const Identifier& propertyName,
+                          JSValue v,
+                          PutPropertySlot& slot) {
     put(this, exec, propertyName, v, slot);
   }
 
@@ -104,7 +104,7 @@ class RegExpMatchesArray : public JSArray {
     JSArray::put(thisObject, exec, propertyName, v, slot);
   }
 
-  virtual void put(ExecState* exec, unsigned propertyName, JSValue v) {
+  virtual void putVirtual(ExecState* exec, unsigned propertyName, JSValue v) {
     put(this, exec, propertyName, v);
   }
 

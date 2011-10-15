@@ -1021,7 +1021,7 @@ JSValue convertQVariantToValue(ExecState* exec,
       JSValue val = convertQVariantToValue(exec, root.get(), i.value());
       if (val) {
         PutPropertySlot slot;
-        ret->put(
+        ret->putVirtual(
             exec,
             Identifier(exec, reinterpret_cast_ptr<const UChar*>(s.constData()),
                        s.length()),

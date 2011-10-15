@@ -67,10 +67,10 @@ class StringObject : public JSWrapperObject {
                                         const Identifier&,
                                         PropertyDescriptor&);
 
-  virtual void put(ExecState* exec,
-                   const Identifier& propertyName,
-                   JSValue,
-                   PutPropertySlot&);
+  virtual void putVirtual(ExecState*,
+                          const Identifier& propertyName,
+                          JSValue,
+                          PutPropertySlot&);
   static void put(JSCell*,
                   ExecState*,
                   const Identifier& propertyName,

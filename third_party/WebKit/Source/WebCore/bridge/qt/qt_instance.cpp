@@ -182,7 +182,7 @@ void QtInstance::put(JSObject* object,
                      const Identifier& propertyName,
                      JSValue value,
                      PutPropertySlot& slot) {
-  object->JSObject::put(exec, propertyName, value, slot);
+  JSObject::put(object, exec, propertyName, value, slot);
 }
 
 void QtInstance::removeCachedMethod(JSObject* method) {

@@ -193,10 +193,10 @@ bool NPJSObject::setProperty(NPIdentifier propertyName,
       exec, m_objectMap->globalObject(), *value);
   if (identifierRep->isString()) {
     PutPropertySlot slot;
-    m_jsObject->put(exec, identifierFromIdentifierRep(exec, identifierRep),
-                    jsValue, slot);
+    m_jsObject->putVirtual(
+        exec, identifierFromIdentifierRep(exec, identifierRep), jsValue, slot);
   } else
-    m_jsObject->put(exec, identifierRep->number(), jsValue);
+    m_jsObject->putVirtual(exec, identifierRep->number(), jsValue);
   exec->clearException();
 
   return true;

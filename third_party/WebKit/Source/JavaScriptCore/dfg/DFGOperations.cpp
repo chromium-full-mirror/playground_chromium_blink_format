@@ -107,7 +107,7 @@ static inline void putByVal(ExecState* exec,
       return;
     }
 
-    array->JSArray::put(exec, index, value);
+    JSArray::put(array, exec, index, value);
     return;
   }
 
@@ -412,7 +412,7 @@ operationPutByValBeyondArrayBounds(ExecState* exec,
                                    EncodedJSValue encodedValue) {
   // We should only get here if index is outside the existing vector.
   ASSERT(!array->canSetIndex(index));
-  array->JSArray::put(exec, index, JSValue::decode(encodedValue));
+  JSArray::put(array, exec, index, JSValue::decode(encodedValue));
 }
 
 EncodedJSValue DFG_OPERATION operationArrayPush(ExecState* exec,
@@ -431,7 +431,7 @@ void DFG_OPERATION operationPutByIdStrict(ExecState* exec,
                                           JSCell* base,
                                           Identifier* propertyName) {
   PutPropertySlot slot(true);
-  base->put(exec, *propertyName, JSValue::decode(encodedValue), slot);
+  base->putVirtual(exec, *propertyName, JSValue::decode(encodedValue), slot);
 }
 
 void DFG_OPERATION operationPutByIdNonStrict(ExecState* exec,
@@ -439,7 +439,7 @@ void DFG_OPERATION operationPutByIdNonStrict(ExecState* exec,
                                              JSCell* base,
                                              Identifier* propertyName) {
   PutPropertySlot slot(false);
-  base->put(exec, *propertyName, JSValue::decode(encodedValue), slot);
+  base->putVirtual(exec, *propertyName, JSValue::decode(encodedValue), slot);
 }
 
 void DFG_OPERATION operationPutByIdDirectStrict(ExecState* exec,

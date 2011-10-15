@@ -124,11 +124,11 @@ bool JSDOMWindowShell::getOwnPropertyDescriptor(
   return m_window->getOwnPropertyDescriptor(exec, propertyName, descriptor);
 }
 
-void JSDOMWindowShell::put(ExecState* exec,
-                           const Identifier& propertyName,
-                           JSValue value,
-                           PutPropertySlot& slot) {
-  m_window->put(exec, propertyName, value, slot);
+void JSDOMWindowShell::putVirtual(ExecState* exec,
+                                  const Identifier& propertyName,
+                                  JSValue value,
+                                  PutPropertySlot& slot) {
+  m_window->putVirtual(exec, propertyName, value, slot);
 }
 
 void JSDOMWindowShell::putWithAttributes(ExecState* exec,

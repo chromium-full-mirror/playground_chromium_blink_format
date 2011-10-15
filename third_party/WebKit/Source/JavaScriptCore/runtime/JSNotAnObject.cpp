@@ -81,10 +81,10 @@ bool JSNotAnObject::getOwnPropertyDescriptor(ExecState* exec,
   return false;
 }
 
-void JSNotAnObject::put(ExecState* exec,
-                        const Identifier& identifier,
-                        JSValue value,
-                        PutPropertySlot& slot) {
+void JSNotAnObject::putVirtual(ExecState* exec,
+                               const Identifier& identifier,
+                               JSValue value,
+                               PutPropertySlot& slot) {
   put(this, exec, identifier, value, slot);
 }
 
@@ -96,7 +96,7 @@ void JSNotAnObject::put(JSCell*,
   ASSERT_UNUSED(exec, exec->hadException());
 }
 
-void JSNotAnObject::put(ExecState* exec, unsigned i, JSValue value) {
+void JSNotAnObject::putVirtual(ExecState* exec, unsigned i, JSValue value) {
   put(this, exec, i, value);
 }
 

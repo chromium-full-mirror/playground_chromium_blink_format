@@ -212,10 +212,10 @@ bool JSCallbackObject<Parent>::getOwnPropertyDescriptor(
 }
 
 template <class Parent>
-void JSCallbackObject<Parent>::put(ExecState* exec,
-                                   const Identifier& propertyName,
-                                   JSValue value,
-                                   PutPropertySlot& slot) {
+void JSCallbackObject<Parent>::putVirtual(ExecState* exec,
+                                          const Identifier& propertyName,
+                                          JSValue value,
+                                          PutPropertySlot& slot) {
   put(this, exec, propertyName, value, slot);
 }
 

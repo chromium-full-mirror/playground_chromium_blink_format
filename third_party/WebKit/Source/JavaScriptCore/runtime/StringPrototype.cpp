@@ -897,7 +897,7 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       // "0",
       //    Property Descriptor {[[Value]]: S, [[Writable]]: true,
       //    [[Enumerable]]: true, [[Configurable]]: true}, and false.
-      result->put(exec, 0, jsStringWithReuse(exec, thisValue, input));
+      result->putVirtual(exec, 0, jsStringWithReuse(exec, thisValue, input));
       // b. Return A.
       return JSValue::encode(result);
     }
@@ -912,7 +912,7 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       //    [[Enumerable]]: true, [[Configurable]]: true}, and false.
       // d. Return A.
       if (reg->match(*globalData, input, 0) < 0)
-        result->put(exec, 0, jsStringWithReuse(exec, thisValue, input));
+        result->putVirtual(exec, 0, jsStringWithReuse(exec, thisValue, input));
       return JSValue::encode(result);
     }
 
@@ -947,8 +947,9 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       // ToString(lengthA),
       //    Property Descriptor {[[Value]]: T, [[Writable]]: true,
       //    [[Enumerable]]: true, [[Configurable]]: true}, and false.
-      result->put(exec, resultLength,
-                  jsSubstring(exec, input, position, matchPosition - position));
+      result->putVirtual(
+          exec, resultLength,
+          jsSubstring(exec, input, position, matchPosition - position));
       // 3. Increment lengthA by 1.
       // 4. If lengthA == lim, return A.
       if (++resultLength == limit)
@@ -968,7 +969,7 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
         //   [[Writable]]:
         //   true, [[Enumerable]]: true, [[Configurable]]: true}, and false.
         int sub = ovector[i * 2];
-        result->put(
+        result->putVirtual(
             exec, resultLength,
             sub < 0 ? jsUndefined()
                     : jsSubstring(exec, input, sub, ovector[i * 2 + 1] - sub));
@@ -992,7 +993,7 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       // "0",
       //     Property Descriptor {[[Value]]: S, [[Writable]]: true,
       //     [[Enumerable]]: true, [[Configurable]]: true}, and false.
-      result->put(exec, 0, jsStringWithReuse(exec, thisValue, input));
+      result->putVirtual(exec, 0, jsStringWithReuse(exec, thisValue, input));
       // b.  Return A.
       return JSValue::encode(result);
     }
@@ -1007,7 +1008,7 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       //    [[Enumerable]]: true, [[Configurable]]: true}, and false.
       // d. Return A.
       if (!separator.isEmpty())
-        result->put(exec, 0, jsStringWithReuse(exec, thisValue, input));
+        result->putVirtual(exec, 0, jsStringWithReuse(exec, thisValue, input));
       return JSValue::encode(result);
     }
 
@@ -1018,8 +1019,8 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       ASSERT(limit);
 
       do {
-        result->put(exec, position,
-                    jsSingleCharacterSubstring(exec, input, position));
+        result->putVirtual(exec, position,
+                           jsSingleCharacterSubstring(exec, input, position));
       } while (++position < limit);
 
       return JSValue::encode(result);
@@ -1039,8 +1040,9 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       // ToString(lengthA),
       //    Property Descriptor {[[Value]]: T, [[Writable]]: true,
       //    [[Enumerable]]: true, [[Configurable]]: true}, and false.
-      result->put(exec, resultLength,
-                  jsSubstring(exec, input, position, matchPosition - position));
+      result->putVirtual(
+          exec, resultLength,
+          jsSubstring(exec, input, position, matchPosition - position));
       // 3. Increment lengthA by 1.
       // 4. If lengthA == lim, return A.
       if (++resultLength == limit)
@@ -1059,8 +1061,9 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
   // ToString(lengthA), Property Descriptor
   //     {[[Value]]: T, [[Writable]]: true, [[Enumerable]]: true,
   //     [[Configurable]]: true}, and false.
-  result->put(exec, resultLength++,
-              jsSubstring(exec, input, position, input.length() - position));
+  result->putVirtual(
+      exec, resultLength++,
+      jsSubstring(exec, input, position, input.length() - position));
 
   // 16. Return A.
   return JSValue::encode(result);

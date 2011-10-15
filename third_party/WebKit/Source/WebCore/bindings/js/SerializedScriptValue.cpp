@@ -986,7 +986,7 @@ class CloneDeserializer : CloneBase {
     if (array->canSetIndex(index))
       array->setIndex(m_exec->globalData(), index, value);
     else
-      array->put(m_exec, index, value);
+      array->putVirtual(m_exec, index, value);
   }
 
   void putProperty(JSObject* object,

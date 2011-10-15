@@ -103,10 +103,10 @@ bool JSCell::getOwnPropertySlot(JSCell* cell,
   return true;
 }
 
-void JSCell::put(ExecState* exec,
-                 const Identifier& identifier,
-                 JSValue value,
-                 PutPropertySlot& slot) {
+void JSCell::putVirtual(ExecState* exec,
+                        const Identifier& identifier,
+                        JSValue value,
+                        PutPropertySlot& slot) {
   put(this, exec, identifier, value, slot);
 }
 
@@ -116,10 +116,10 @@ void JSCell::put(JSCell* cell,
                  JSValue value,
                  PutPropertySlot& slot) {
   cell->toObject(exec, exec->lexicalGlobalObject())
-      ->put(exec, identifier, value, slot);
+      ->putVirtual(exec, identifier, value, slot);
 }
 
-void JSCell::put(ExecState* exec, unsigned identifier, JSValue value) {
+void JSCell::putVirtual(ExecState* exec, unsigned identifier, JSValue value) {
   put(this, exec, identifier, value);
 }
 
@@ -128,7 +128,7 @@ void JSCell::put(JSCell* cell,
                  unsigned identifier,
                  JSValue value) {
   cell->toObject(exec, exec->lexicalGlobalObject())
-      ->put(exec, identifier, value);
+      ->putVirtual(exec, identifier, value);
 }
 
 bool JSCell::deletePropertyVirtual(ExecState* exec,

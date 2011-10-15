@@ -2864,7 +2864,7 @@ DEFINE_STUB_FUNCTION(void, op_put_by_val) {
       if (jsArray->canSetIndex(i))
         jsArray->setIndex(*globalData, i, value);
       else
-        jsArray->JSArray::put(callFrame, i, value);
+        JSArray::put(jsArray, callFrame, i, value);
     } else if (isJSByteArray(globalData, baseValue) &&
                asByteArray(baseValue)->canAccessIndex(i)) {
       JSByteArray* jsByteArray = asByteArray(baseValue);

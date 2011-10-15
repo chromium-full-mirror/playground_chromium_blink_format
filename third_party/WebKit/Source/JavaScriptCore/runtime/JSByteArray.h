@@ -107,16 +107,16 @@ class JSByteArray : public JSNonFinalObject {
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);
-  virtual void put(JSC::ExecState*,
-                   const JSC::Identifier& propertyName,
-                   JSC::JSValue,
-                   JSC::PutPropertySlot&);
+  virtual void putVirtual(JSC::ExecState*,
+                          const JSC::Identifier& propertyName,
+                          JSC::JSValue,
+                          JSC::PutPropertySlot&);
   static void put(JSC::JSCell*,
                   JSC::ExecState*,
                   const JSC::Identifier& propertyName,
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
-  virtual void put(JSC::ExecState*, unsigned propertyName, JSC::JSValue);
+  virtual void putVirtual(JSC::ExecState*, unsigned propertyName, JSC::JSValue);
   static void put(JSC::JSCell*,
                   JSC::ExecState*,
                   unsigned propertyName,
