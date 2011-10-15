@@ -194,6 +194,8 @@ void WebWorkerClientImpl::workerContextDestroyed() {
 
 bool WebWorkerClientImpl::allowFileSystem() {
   WebKit::WebViewImpl* webView = m_webFrame->viewImpl();
+  if (!webView)
+    return false;
   return !webView->permissionClient() ||
          webView->permissionClient()->allowFileSystem(m_webFrame);
 }
@@ -211,6 +213,8 @@ bool WebWorkerClientImpl::allowDatabase(WebFrame*,
                                         const WebString& displayName,
                                         unsigned long estimatedSize) {
   WebKit::WebViewImpl* webView = m_webFrame->viewImpl();
+  if (!webView)
+    return false;
   return !webView->permissionClient() ||
          webView->permissionClient()->allowDatabase(m_webFrame, name,
                                                     displayName, estimatedSize);
