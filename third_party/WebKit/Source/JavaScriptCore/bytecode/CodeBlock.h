@@ -232,6 +232,9 @@ class CodeBlock {
 
   CodeBlock* alternative() { return m_alternative.get(); }
   PassOwnPtr<CodeBlock> releaseAlternative() { return m_alternative.release(); }
+  void setAlternative(PassOwnPtr<CodeBlock> alternative) {
+    m_alternative = alternative;
+  }
 
   void visitAggregate(SlotVisitor&);
 
@@ -801,6 +804,7 @@ class CodeBlock {
 
   void shrinkToFit();
 
+  void copyDataFrom(CodeBlock* alternative);
   void copyDataFromAlternative();
 
   // Functions for controlling when tiered compilation kicks in. This
@@ -1239,7 +1243,7 @@ class FunctionCodeBlock : public CodeBlock {
                     PassRefPtr<SourceProvider> sourceProvider,
                     unsigned sourceOffset,
                     bool isConstructor,
-                    PassOwnPtr<CodeBlock> alternative)
+                    PassOwnPtr<CodeBlock> alternative = nullptr)
       : CodeBlock(ownerExecutable,
                   codeType,
                   globalObject,

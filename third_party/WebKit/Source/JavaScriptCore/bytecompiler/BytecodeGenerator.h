@@ -96,8 +96,6 @@ class BytecodeGenerator {
   JS_EXPORT_PRIVATE static void setDumpsGeneratedCode(bool dumpsGeneratedCode);
   static bool dumpsGeneratedCode();
 
-  enum CompilationKind { FirstCompilation, OptimizingCompilation };
-
   BytecodeGenerator(ProgramNode*,
                     ScopeChainNode*,
                     SymbolTable*,

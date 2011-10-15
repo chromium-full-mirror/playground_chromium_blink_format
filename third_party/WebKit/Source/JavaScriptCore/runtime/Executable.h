@@ -45,6 +45,7 @@ class ScopeChainNode;
 struct ExceptionInfo;
 
 enum CodeSpecializationKind { CodeForCall, CodeForConstruct };
+enum CompilationKind { FirstCompilation, OptimizingCompilation };
 
 class ExecutableBase : public JSCell {
   friend class JIT;
@@ -504,6 +505,12 @@ class FunctionExecutable : public ScriptExecutable {
     return *m_codeBlockForConstruct;
   }
 
+  PassOwnPtr<FunctionCodeBlock> produceCodeBlockFor(ExecState*,
+                                                    ScopeChainNode*,
+                                                    CompilationKind,
+                                                    CodeSpecializationKind,
+                                                    JSObject*& exception);
+
   JSObject* compileForCall(ExecState* exec,
                            ScopeChainNode* scopeChainNode,
                            ExecState* calleeArgsExec = 0) {
@@ -676,6 +683,13 @@ class FunctionExecutable : public ScriptExecutable {
                                         ScopeChainNode*,
                                         ExecState* calleeArgsExec,
                                         JITCode::JITType);
+
+  OwnPtr<FunctionCodeBlock>& codeBlockFor(CodeSpecializationKind kind) {
+    if (kind == CodeForCall)
+      return m_codeBlockForCall;
+    ASSERT(kind == CodeForConstruct);
+    return m_codeBlockForConstruct;
+  }
 
   static const unsigned StructureFlags =
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
