@@ -322,7 +322,7 @@ void DeleteButtonController::show(HTMLElement* element) {
       !isDeletableElement(element))
     return;
 
-  if (!m_frame->editor()->shouldShowDeleteInterface(toHTMLElement(element)))
+  if (!m_frame->editor()->shouldShowDeleteInterface(element))
     return;
 
   // we rely on the renderer having current information, so we should update the

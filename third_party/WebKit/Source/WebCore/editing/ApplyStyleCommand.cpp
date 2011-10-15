@@ -1057,10 +1057,9 @@ void ApplyStyleCommand::applyInlineStyleToPushDown(Node* node,
     return;
 
   RefPtr<EditingStyle> newInlineStyle = style;
-  if (node->isHTMLElement() &&
-      static_cast<HTMLElement*>(node)->inlineStyleDecl()) {
+  if (node->isHTMLElement() && toHTMLElement(node)->inlineStyleDecl()) {
     newInlineStyle = style->copy();
-    newInlineStyle->mergeInlineStyleOfElement(static_cast<HTMLElement*>(node),
+    newInlineStyle->mergeInlineStyleOfElement(toHTMLElement(node),
                                               EditingStyle::OverrideValues);
   }
 
@@ -1619,7 +1618,7 @@ void ApplyStyleCommand::addInlineStyleIfNeeded(
   if (styleChange.cssStyle().length()) {
     if (styleContainer) {
       CSSMutableStyleDeclaration* existingStyle =
-          toHTMLElement(styleContainer)->inlineStyleDecl();
+          styleContainer->inlineStyleDecl();
       if (existingStyle)
         setNodeAttribute(styleContainer, styleAttr,
                          existingStyle->cssText() + styleChange.cssStyle());
