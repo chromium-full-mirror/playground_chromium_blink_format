@@ -139,6 +139,7 @@ class LayerRendererChromium {
   const CCTiledLayerImpl::ProgramSwizzleAA* tilerProgramSwizzleAA();
   const CCCanvasLayerImpl::Program* canvasLayerProgram();
   const CCPluginLayerImpl::Program* pluginLayerProgram();
+  const CCPluginLayerImpl::ProgramFlip* pluginLayerProgramFlip();
   const CCVideoLayerImpl::RGBAProgram* videoLayerRGBAProgram();
   const CCVideoLayerImpl::YUVProgram* videoLayerYUVProgram();
 
@@ -232,6 +233,7 @@ class LayerRendererChromium {
   OwnPtr<CCTiledLayerImpl::ProgramSwizzleAA> m_tilerProgramSwizzleAA;
   OwnPtr<CCCanvasLayerImpl::Program> m_canvasLayerProgram;
   OwnPtr<CCPluginLayerImpl::Program> m_pluginLayerProgram;
+  OwnPtr<CCPluginLayerImpl::ProgramFlip> m_pluginLayerProgramFlip;
   OwnPtr<CCRenderSurface::MaskProgram> m_renderSurfaceMaskProgram;
   OwnPtr<CCRenderSurface::Program> m_renderSurfaceProgram;
   OwnPtr<CCRenderSurface::MaskProgramAA> m_renderSurfaceMaskProgramAA;

@@ -261,6 +261,8 @@ class LayerChromium : public RefCounted<LayerChromium> {
   // hold context-dependent resources such as textures.
   virtual void cleanupResources();
 
+  void setNeedsCommit();
+
   FloatRect m_dirtyRect;
 
   RefPtr<LayerChromium> m_maskLayer;
@@ -273,8 +275,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
   int m_layerId;
 
  private:
-  void setNeedsCommit();
-
   void setParent(LayerChromium*);
   bool hasAncestor(LayerChromium*) const;
 
