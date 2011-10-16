@@ -127,7 +127,7 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual void scroll(const WebCore::IntSize& scrollOffset,
                       const WebCore::IntRect& scrollRect,
                       const WebCore::IntRect& clipRect) OVERRIDE;
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   virtual void delegatedScrollRequested(
       const WebCore::IntPoint& scrollOffset) OVERRIDE;
 #endif

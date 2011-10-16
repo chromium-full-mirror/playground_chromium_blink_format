@@ -367,7 +367,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 #if PLATFORM(EFL)
   Evas_Object* viewObject();
 #endif
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   void setFixedVisibleContentRect(const WebCore::IntRect&);
 #endif
 
@@ -580,7 +580,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   void preferencesDidChange();
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   void setResizesToContentsUsingLayoutSize(const WebCore::IntSize&);
 #endif
 
@@ -858,7 +858,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void reattachToWebProcess();
   void reattachToWebProcessWithItem(WebBackForwardListItem*);
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   void pageDidRequestScroll(const WebCore::IntPoint&);
 #endif
 

@@ -45,7 +45,7 @@
 #include "FrameWin.h"
 #endif
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
 #include "TiledBackingStoreClient.h"
 #endif
 
@@ -71,7 +71,7 @@ class RegularExpression;
 class RenderPart;
 class TiledBackingStore;
 
-#if !ENABLE(TILED_BACKING_STORE)
+#if !USE(TILED_BACKING_STORE)
 class TiledBackingStoreClient {};
 #endif
 
@@ -276,7 +276,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   bool m_isDisconnected;
   bool m_excludeFromTextSearch;
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   // FIXME: The tiled backing store belongs in FrameView, not Frame.
 
  public:

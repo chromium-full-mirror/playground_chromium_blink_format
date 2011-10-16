@@ -131,7 +131,7 @@ class ChromeClientQt : public ChromeClient {
   virtual void scroll(const IntSize& scrollDelta,
                       const IntRect& rectToScroll,
                       const IntRect& clipRect);
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   virtual void delegatedScrollRequested(const IntPoint& scrollPoint);
 #endif
 
@@ -171,7 +171,7 @@ class ChromeClientQt : public ChromeClient {
 #endif
   virtual bool allowsAcceleratedCompositing() const;
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   virtual IntRect visibleRectForTiledBackingStore() const;
 #endif
 

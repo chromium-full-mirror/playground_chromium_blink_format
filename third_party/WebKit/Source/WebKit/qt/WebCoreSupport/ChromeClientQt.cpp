@@ -383,7 +383,7 @@ IntRect ChromeClientQt::windowResizerRect() const {
 }
 
 void ChromeClientQt::invalidateWindow(const IntRect& windowRect, bool) {
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   if (platformPageClient()) {
     WebCore::TiledBackingStore* backingStore =
         QWebFramePrivate::core(m_webPage->mainFrame())->tiledBackingStore();
@@ -427,7 +427,7 @@ void ChromeClientQt::scroll(const IntSize& delta,
                                   scrollViewRect);
 }
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
 void ChromeClientQt::delegatedScrollRequested(const IntPoint& point) {
   QPoint currentPosition(m_webPage->mainFrame()->scrollPosition());
   emit m_webPage->scrollRequested(
@@ -636,7 +636,7 @@ ChromeClientQt::allowedCompositingTriggers() const {
 
 #endif
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
 IntRect ChromeClientQt::visibleRectForTiledBackingStore() const {
   if (!platformPageClient() || !m_webPage)
     return IntRect();

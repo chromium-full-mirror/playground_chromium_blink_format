@@ -46,7 +46,7 @@
 #include <QtGui/qpixmap.h>
 #include <QtGui/qpixmapcache.h>
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
 #include "TiledBackingStore.h"
 #include "TiledBackingStoreClient.h"
 
@@ -127,7 +127,7 @@ class MaskEffectQt : public QGraphicsEffect {
 #endif  // QT_NO_GRAPHICSEFFECT
 
 class GraphicsLayerQtImpl : public QGraphicsObject
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
                             ,
                             public virtual TiledBackingStoreClient
 #endif
@@ -214,7 +214,7 @@ class GraphicsLayerQtImpl : public QGraphicsObject
   // ASAP)
   void flushChanges(bool recursive = true, bool forceTransformUpdate = false);
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   // reimplementations from TiledBackingStoreClient
   virtual void tiledBackingStorePaintBegin();
   virtual void tiledBackingStorePaint(GraphicsContext*, const IntRect&);
@@ -277,7 +277,7 @@ class GraphicsLayerQtImpl : public QGraphicsObject
 
   int m_changeMask;
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   TiledBackingStore* m_tiledBackingStore;
 #endif
 
@@ -345,7 +345,7 @@ GraphicsLayerQtImpl::GraphicsLayerQtImpl(GraphicsLayerQt* newLayer)
       m_opacityAnimationRunning(false),
       m_blockNotifySyncRequired(false),
       m_changeMask(NoChanges)
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
       ,
       m_tiledBackingStore(0)
 #endif
@@ -376,7 +376,7 @@ GraphicsLayerQtImpl::~GraphicsLayerQtImpl() {
       item->setParentItem(0);
     }
   }
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   delete m_tiledBackingStore;
 #endif
 #ifndef QT_NO_ANIMATION
@@ -406,7 +406,7 @@ QPixmap GraphicsLayerQtImpl::recache(const QRegion& regionToUpdate) {
   if (!m_layer->drawsContent() || m_size.isEmpty() || !m_size.isValid())
     return QPixmap();
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   const bool requiresTiling =
       (m_state.drawsContent &&
        m_currentContent.contentType == HTMLContentType) &&
@@ -673,7 +673,7 @@ QRectF GraphicsLayerQtImpl::boundingRect() const {
 void GraphicsLayerQtImpl::paint(QPainter* painter,
                                 const QStyleOptionGraphicsItem* option,
                                 QWidget* widget) {
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   // FIXME: There's currently no Qt API to know if a new region of an item is
   // exposed outside of the paint event.
   // Suggested for Qt: http://bugreports.qt.nokia.com/browse/QTBUG-14877.
@@ -964,7 +964,7 @@ afterLayerChanges:
   }
 }
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
 /* \reimp (TiledBackingStoreClient.h)
 */
 void GraphicsLayerQtImpl::tiledBackingStorePaintBegin() {}

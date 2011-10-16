@@ -775,7 +775,7 @@ void WebPageProxy::executeEditCommand(const String& commandName) {
   process()->send(Messages::WebPage::ExecuteEditCommand(commandName), m_pageID);
 }
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
 void WebPageProxy::setFixedVisibleContentRect(const IntRect& rect) {
   if (!isValid())
     return;
@@ -1471,7 +1471,7 @@ void WebPageProxy::preferencesDidChange() {
                       : 0);
 }
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
 void WebPageProxy::setResizesToContentsUsingLayoutSize(
     const IntSize& targetLayoutSize) {
   process()->send(
@@ -2317,7 +2317,7 @@ void WebPageProxy::runBeforeUnloadConfirmPanel(const String& message,
   shouldClose = m_uiClient.runBeforeUnloadConfirmPanel(this, message, frame);
 }
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
 void WebPageProxy::pageDidRequestScroll(const IntPoint& point) {
   m_pageClient->pageDidRequestScroll(point);
 }

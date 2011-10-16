@@ -29,7 +29,7 @@
 // Subclasses
 #include "DrawingAreaImpl.h"
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
 #include "TiledDrawingArea.h"
 #endif
 
@@ -43,7 +43,7 @@ PassOwnPtr<DrawingArea> DrawingArea::create(
   switch (parameters.drawingAreaType) {
     case DrawingAreaTypeImpl:
       return DrawingAreaImpl::create(webPage, parameters);
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
     case DrawingAreaTypeTiled:
       return adoptPtr(new TiledDrawingArea(webPage));
 #endif

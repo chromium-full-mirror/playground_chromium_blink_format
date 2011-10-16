@@ -201,7 +201,7 @@ class PageClientQGraphicsWidget : public QWebPageClient {
 
   void createOrDeleteOverlay();
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   void updateTiledBackingStoreScale();
   virtual QRectF graphicsItemVisibleRect() const;
 #endif

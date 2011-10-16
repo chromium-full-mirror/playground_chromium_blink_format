@@ -348,7 +348,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   }
 
   void pageDidScroll();
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   void pageDidRequestScroll(const WebCore::IntPoint&);
   void setFixedVisibleContentRect(const WebCore::IntRect&);
   void setResizesToContentsUsingLayoutSize(
@@ -816,7 +816,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   InjectedBundlePageFullScreenClient m_fullScreenClient;
 #endif
 
-#if ENABLE(TILED_BACKING_STORE)
+#if USE(TILED_BACKING_STORE)
   WebCore::IntSize m_resizesToContentsLayoutSize;
 #endif
 
