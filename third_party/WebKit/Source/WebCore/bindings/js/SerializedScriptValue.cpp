@@ -1302,6 +1302,7 @@ SerializedScriptValue::SerializedScriptValue(Vector<uint8_t>& buffer) {
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
     ExecState* exec,
     JSValue value,
+    MessagePortArray*,
     SerializationErrorMode throwExceptions) {
   Vector<uint8_t> buffer;
   SerializationReturnCode code =
@@ -1331,12 +1332,13 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
     JSContextRef originContext,
     JSValueRef apiValue,
+    MessagePortArray* messagePorts,
     JSValueRef* exception) {
   ExecState* exec = toJS(originContext);
   APIEntryShim entryShim(exec);
   JSValue value = toJS(exec, apiValue);
   RefPtr<SerializedScriptValue> serializedValue =
-      SerializedScriptValue::create(exec, value);
+      SerializedScriptValue::create(exec, value, messagePorts);
   if (exec->hadException()) {
     if (exception)
       *exception = toRef(exec, exec->exception());
@@ -1347,6 +1349,13 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
   return serializedValue.release();
 }
 
+PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
+    JSContextRef originContext,
+    JSValueRef apiValue,
+    JSValueRef* exception) {
+  return create(originContext, apiValue, 0, exception);
+}
+
 String SerializedScriptValue::toString() {
   return CloneDeserializer::deserializeString(m_data);
 }
@@ -1354,6 +1363,7 @@ String SerializedScriptValue::toString() {
 JSValue SerializedScriptValue::deserialize(
     ExecState* exec,
     JSGlobalObject* globalObject,
+    MessagePortArray*,
     SerializationErrorMode throwExceptions) {
   DeserializationResult result =
       CloneDeserializer::deserialize(exec, globalObject, m_data);
@@ -1363,10 +1373,11 @@ JSValue SerializedScriptValue::deserialize(
 }
 
 JSValueRef SerializedScriptValue::deserialize(JSContextRef destinationContext,
-                                              JSValueRef* exception) {
+                                              JSValueRef* exception,
+                                              MessagePortArray* messagePorts) {
   ExecState* exec = toJS(destinationContext);
   APIEntryShim entryShim(exec);
-  JSValue value = deserialize(exec, exec->lexicalGlobalObject());
+  JSValue value = deserialize(exec, exec->lexicalGlobalObject(), messagePorts);
   if (exec->hadException()) {
     if (exception)
       *exception = toRef(exec, exec->exception());
@@ -1375,6 +1386,11 @@ JSValueRef SerializedScriptValue::deserialize(JSContextRef destinationContext,
   }
   ASSERT(value);
   return toRef(exec, value);
+}
+
+JSValueRef SerializedScriptValue::deserialize(JSContextRef destinationContext,
+                                              JSValueRef* exception) {
+  return deserialize(destinationContext, exception, 0);
 }
 
 SerializedScriptValue* SerializedScriptValue::nullValue() {

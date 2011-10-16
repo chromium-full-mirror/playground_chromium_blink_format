@@ -38,6 +38,9 @@ typedef const struct OpaqueJSValue* JSValueRef;
 
 namespace WebCore {
 
+class MessagePort;
+typedef Vector<RefPtr<MessagePort>, 1> MessagePortArray;
+
 enum SerializationReturnCode {
   SuccessfullyCompleted,
   StackOverflowError,
@@ -53,11 +56,19 @@ class SharedBuffer;
 
 class SerializedScriptValue : public RefCounted<SerializedScriptValue> {
  public:
-  static PassRefPtr<SerializedScriptValue>
-  create(JSC::ExecState*, JSC::JSValue, SerializationErrorMode = Throwing);
+  static PassRefPtr<SerializedScriptValue> create(
+      JSC::ExecState*,
+      JSC::JSValue,
+      MessagePortArray*,
+      SerializationErrorMode = Throwing);
   static PassRefPtr<SerializedScriptValue> create(JSContextRef,
-                                                  JSValueRef value,
+                                                  JSValueRef,
+                                                  MessagePortArray*,
                                                   JSValueRef* exception);
+  static PassRefPtr<SerializedScriptValue> create(JSContextRef,
+                                                  JSValueRef,
+                                                  JSValueRef* exception);
+
   static PassRefPtr<SerializedScriptValue> create(const String&);
   static PassRefPtr<SerializedScriptValue> adopt(Vector<uint8_t>& buffer) {
     return adoptRef(new SerializedScriptValue(buffer));
@@ -70,7 +81,11 @@ class SerializedScriptValue : public RefCounted<SerializedScriptValue> {
 
   JSC::JSValue deserialize(JSC::ExecState*,
                            JSC::JSGlobalObject*,
+                           MessagePortArray*,
                            SerializationErrorMode = Throwing);
+  JSValueRef deserialize(JSContextRef,
+                         JSValueRef* exception,
+                         MessagePortArray*);
   JSValueRef deserialize(JSContextRef, JSValueRef* exception);
 
   const Vector<uint8_t>& data() { return m_data; }

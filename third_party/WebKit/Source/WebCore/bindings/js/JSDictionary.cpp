@@ -108,7 +108,7 @@ void JSDictionary::convertValue(ExecState* exec,
 void JSDictionary::convertValue(ExecState* exec,
                                 JSValue value,
                                 RefPtr<SerializedScriptValue>& result) {
-  result = SerializedScriptValue::create(exec, value);
+  result = SerializedScriptValue::create(exec, value, 0);
 }
 
 void JSDictionary::convertValue(ExecState*,
