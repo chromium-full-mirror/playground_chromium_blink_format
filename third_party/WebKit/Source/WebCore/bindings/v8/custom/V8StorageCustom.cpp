@@ -29,8 +29,6 @@
 */
 
 #include "config.h"
-
-#if ENABLE(DOM_STORAGE)
 #include "V8Storage.h"
 
 #include "Storage.h"
@@ -164,5 +162,3 @@ v8::Handle<v8::Boolean> V8Storage::namedPropertyDeleter(
 }
 
 }  // namespace WebCore
-
-#endif

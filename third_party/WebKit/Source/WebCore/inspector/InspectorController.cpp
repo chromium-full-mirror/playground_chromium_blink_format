@@ -122,13 +122,10 @@ InspectorController::InspectorController(Page* page,
           InspectorDatabaseAgent::create(m_instrumentingAgents.get(),
                                          m_state.get()))
 #endif
-#if ENABLE(DOM_STORAGE)
       ,
       m_domStorageAgent(
           InspectorDOMStorageAgent::create(m_instrumentingAgents.get(),
-                                           m_state.get()))
-#endif
-      ,
+                                           m_state.get())),
       m_timelineAgent(
           InspectorTimelineAgent::create(m_instrumentingAgents.get(),
                                          m_state.get())),
@@ -186,11 +183,8 @@ InspectorController::InspectorController(Page* page,
                                                           ,
                                                       m_databaseAgent.get()
 #endif
-#if ENABLE(DOM_STORAGE)
                                                           ,
-                                                      m_domStorageAgent.get()
-#endif
-                                                          );
+                                                      m_domStorageAgent.get());
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   m_runtimeAgent->setScriptDebugServer(&m_debuggerAgent->scriptDebugServer());
@@ -265,9 +259,7 @@ void InspectorController::connectFrontend() {
 #if ENABLE(SQL_DATABASE)
   m_databaseAgent->setFrontend(m_inspectorFrontend.get());
 #endif
-#if ENABLE(DOM_STORAGE)
   m_domStorageAgent->setFrontend(m_inspectorFrontend.get());
-#endif
 #if ENABLE(WORKERS)
   m_workerAgent->setFrontend(m_inspectorFrontend.get());
 #endif
@@ -284,9 +276,7 @@ void InspectorController::connectFrontend() {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
       m_domDebuggerAgent.get(),
 #endif
-#if ENABLE(DOM_STORAGE)
       m_domStorageAgent.get(),
-#endif
 #if ENABLE(SQL_DATABASE)
       m_databaseAgent.get(),
 #endif
@@ -335,9 +325,7 @@ void InspectorController::disconnectFrontend() {
 #if ENABLE(SQL_DATABASE)
   m_databaseAgent->clearFrontend();
 #endif
-#if ENABLE(DOM_STORAGE)
   m_domStorageAgent->clearFrontend();
-#endif
   m_pageAgent->clearFrontend();
 #if ENABLE(WORKERS)
   m_workerAgent->clearFrontend();
@@ -387,9 +375,7 @@ void InspectorController::restoreInspectorStateFromCookie(
 #if ENABLE(SQL_DATABASE)
   m_databaseAgent->restore();
 #endif
-#if ENABLE(DOM_STORAGE)
   m_domStorageAgent->restore();
-#endif
 #if ENABLE(WORKERS)
   m_workerAgent->restore();
 #endif

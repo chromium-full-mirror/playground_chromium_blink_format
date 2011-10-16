@@ -33,8 +33,6 @@
     "Chromium should not compile this file and instead define its own version of these factories that navigate the multi-process boundry."
 #endif
 
-#if ENABLE(DOM_STORAGE)
-
 namespace WebCore {
 
 PassRefPtr<StorageNamespace> StorageNamespace::localStorageNamespace(
@@ -51,5 +49,3 @@ PassRefPtr<StorageNamespace> StorageNamespace::sessionStorageNamespace(
 }
 
 }  // namespace WebCore
-
-#endif  // ENABLE(DOM_STORAGE)

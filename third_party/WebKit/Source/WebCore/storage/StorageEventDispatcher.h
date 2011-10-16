@@ -30,8 +30,6 @@
 #ifndef StorageEventDispatcher_h
 #define StorageEventDispatcher_h
 
-#if ENABLE(DOM_STORAGE)
-
 #include "PlatformString.h"
 #include "StorageArea.h"
 
@@ -53,7 +51,5 @@ class StorageEventDispatcher {
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(DOM_STORAGE)
 
 #endif  // StorageEventDispatcher_h

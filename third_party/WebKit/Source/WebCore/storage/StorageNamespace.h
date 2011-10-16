@@ -26,8 +26,6 @@
 #ifndef StorageNamespace_h
 #define StorageNamespace_h
 
-#if ENABLE(DOM_STORAGE)
-
 #include "PlatformString.h"
 
 #include <wtf/PassRefPtr.h>
@@ -59,7 +57,5 @@ class StorageNamespace : public RefCounted<StorageNamespace> {
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(DOM_STORAGE)
 
 #endif  // StorageNamespace_h

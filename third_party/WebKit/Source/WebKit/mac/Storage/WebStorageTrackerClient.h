@@ -23,8 +23,6 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#if ENABLE(DOM_STORAGE)
-
 #import <WebCore/SecurityOrigin.h>
 #import <WebCore/StorageTrackerClient.h>
 
@@ -42,5 +40,3 @@ class WebStorageTrackerClient : public WebCore::StorageTrackerClient {
  private:
   WebStorageTrackerClient();
 };
-
-#endif

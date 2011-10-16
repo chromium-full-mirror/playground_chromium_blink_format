@@ -26,8 +26,6 @@
 #ifndef StorageAreaProxy_h
 #define StorageAreaProxy_h
 
-#if ENABLE(DOM_STORAGE)
-
 #include "StorageArea.h"
 
 namespace WebKit {
@@ -70,7 +68,5 @@ class StorageAreaProxy : public StorageArea {
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(DOM_STORAGE)
 
 #endif  // StorageAreaProxy_h

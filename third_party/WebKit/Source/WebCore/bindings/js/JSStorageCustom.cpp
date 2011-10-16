@@ -24,9 +24,6 @@
  */
 
 #include "config.h"
-
-#if ENABLE(DOM_STORAGE)
-
 #include "JSStorageCustom.h"
 
 #include "PlatformString.h"
@@ -113,5 +110,3 @@ bool JSStorage::putDelegate(ExecState* exec,
 }
 
 }  // namespace WebCore
-
-#endif  // ENABLE(DOM_STORAGE)

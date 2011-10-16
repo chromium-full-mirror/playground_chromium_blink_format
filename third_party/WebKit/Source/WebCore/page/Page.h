@@ -85,9 +85,7 @@ class ScrollableArea;
 class Settings;
 class SpeechInput;
 class SpeechInputClient;
-#if ENABLE(DOM_STORAGE)
 class StorageNamespace;
-#endif
 #if ENABLE(NOTIFICATIONS)
 class NotificationPresenter;
 #endif
@@ -321,10 +319,8 @@ class Page {
   static void allVisitedStateChanged(PageGroup*);
   static void visitedStateChanged(PageGroup*, LinkHash visitedHash);
 
-#if ENABLE(DOM_STORAGE)
   StorageNamespace* sessionStorage(bool optionalCreate = true);
   void setSessionStorage(PassRefPtr<StorageNamespace>);
-#endif
 
   void setCustomHTMLTokenizerTimeDelay(double);
   bool hasCustomHTMLTokenizerTimeDelay() const {
@@ -461,9 +457,7 @@ class Page {
 
   bool m_canStartMedia;
 
-#if ENABLE(DOM_STORAGE)
   RefPtr<StorageNamespace> m_sessionStorage;
-#endif
 
 #if ENABLE(NOTIFICATIONS)
   NotificationPresenter* m_notificationPresenter;

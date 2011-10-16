@@ -67,11 +67,8 @@ class InstrumentingAgents {
         m_inspectorDOMAgent(0),
         m_inspectorResourceAgent(0),
         m_inspectorRuntimeAgent(0),
-        m_inspectorTimelineAgent(0)
-#if ENABLE(DOM_STORAGE)
-        ,
+        m_inspectorTimelineAgent(0),
         m_inspectorDOMStorageAgent(0)
-#endif
 #if ENABLE(SQL_DATABASE)
         ,
         m_inspectorDatabaseAgent(0)
@@ -140,14 +137,13 @@ class InstrumentingAgents {
     m_inspectorTimelineAgent = agent;
   }
 
-#if ENABLE(DOM_STORAGE)
   InspectorDOMStorageAgent* inspectorDOMStorageAgent() const {
     return m_inspectorDOMStorageAgent;
   }
   void setInspectorDOMStorageAgent(InspectorDOMStorageAgent* agent) {
     m_inspectorDOMStorageAgent = agent;
   }
-#endif
+
 #if ENABLE(SQL_DATABASE)
   InspectorDatabaseAgent* inspectorDatabaseAgent() const {
     return m_inspectorDatabaseAgent;
@@ -156,6 +152,7 @@ class InstrumentingAgents {
     m_inspectorDatabaseAgent = agent;
   }
 #endif
+
   InspectorApplicationCacheAgent* inspectorApplicationCacheAgent() const {
     return m_inspectorApplicationCacheAgent;
   }
@@ -163,6 +160,7 @@ class InstrumentingAgents {
       InspectorApplicationCacheAgent* agent) {
     m_inspectorApplicationCacheAgent = agent;
   }
+
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   InspectorDebuggerAgent* inspectorDebuggerAgent() const {
     return m_inspectorDebuggerAgent;
@@ -203,9 +201,7 @@ class InstrumentingAgents {
   InspectorResourceAgent* m_inspectorResourceAgent;
   InspectorRuntimeAgent* m_inspectorRuntimeAgent;
   InspectorTimelineAgent* m_inspectorTimelineAgent;
-#if ENABLE(DOM_STORAGE)
   InspectorDOMStorageAgent* m_inspectorDOMStorageAgent;
-#endif
 #if ENABLE(SQL_DATABASE)
   InspectorDatabaseAgent* m_inspectorDatabaseAgent;
 #endif

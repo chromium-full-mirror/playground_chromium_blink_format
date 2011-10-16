@@ -273,12 +273,10 @@ class InspectorInstrumentation {
                               const String& version);
 #endif
 
-#if ENABLE(DOM_STORAGE)
   static void didUseDOMStorage(Page*,
                                StorageArea*,
                                bool isLocalStorage,
                                Frame*);
-#endif
 
 #if ENABLE(WORKERS)
   static void didStartWorkerContext(ScriptExecutionContext*,
@@ -552,12 +550,10 @@ class InspectorInstrumentation {
                                   const String& version);
 #endif
 
-#if ENABLE(DOM_STORAGE)
   static void didUseDOMStorageImpl(InstrumentingAgents*,
                                    StorageArea*,
                                    bool isLocalStorage,
                                    Frame*);
-#endif
 
 #if ENABLE(WORKERS)
   static void didStartWorkerContextImpl(InstrumentingAgents*,
@@ -1350,7 +1346,6 @@ inline void InspectorInstrumentation::didWriteHTML(
 #endif
 }
 
-#if ENABLE(DOM_STORAGE)
 inline void InspectorInstrumentation::didUseDOMStorage(Page* page,
                                                        StorageArea* storageArea,
                                                        bool isLocalStorage,
@@ -1362,7 +1357,6 @@ inline void InspectorInstrumentation::didUseDOMStorage(Page* page,
                          frame);
 #endif
 }
-#endif
 
 #if ENABLE(WORKERS)
 inline void InspectorInstrumentation::didStartWorkerContext(

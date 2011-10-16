@@ -26,8 +26,6 @@
 #include "config.h"
 #include "StorageMap.h"
 
-#if ENABLE(DOM_STORAGE)
-
 namespace WebCore {
 
 PassRefPtr<StorageMap> StorageMap::create(unsigned quota) {
@@ -186,5 +184,3 @@ void StorageMap::importItem(const String& key, const String& value) {
   m_currentLength += value.length();
 }
 }
-
-#endif  // ENABLE(DOM_STORAGE)

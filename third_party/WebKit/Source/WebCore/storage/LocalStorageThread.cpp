@@ -26,8 +26,6 @@
 #include "config.h"
 #include "LocalStorageThread.h"
 
-#if ENABLE(DOM_STORAGE)
-
 #include "LocalStorageTask.h"
 #include "StorageAreaSync.h"
 #include <wtf/MainThread.h>
@@ -91,5 +89,3 @@ void LocalStorageThread::performTerminate() {
   m_queue.kill();
 }
 }
-
-#endif  // ENABLE(DOM_STORAGE)

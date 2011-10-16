@@ -31,8 +31,6 @@
 #ifndef WebStorageEventDispatcherImpl_h
 #define WebStorageEventDispatcherImpl_h
 
-#if ENABLE(DOM_STORAGE)
-
 #include "StorageEventDispatcherImpl.h"
 #include "WebStorageEventDispatcher.h"
 #include <wtf/OwnPtr.h>
@@ -55,7 +53,5 @@ class WebStorageEventDispatcherImpl : public WebStorageEventDispatcher {
 };
 
 }  // namespace WebKit
-
-#endif  // ENABLE(DOM_STORAGE)
 
 #endif  // WebStorageEventDispatcherImpl_h

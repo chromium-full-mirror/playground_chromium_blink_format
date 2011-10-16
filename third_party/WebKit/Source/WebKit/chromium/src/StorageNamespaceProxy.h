@@ -26,8 +26,6 @@
 #ifndef StorageNamespaceProxy_h
 #define StorageNamespaceProxy_h
 
-#if ENABLE(DOM_STORAGE)
-
 #include "StorageArea.h"
 #include "StorageNamespace.h"
 
@@ -57,7 +55,5 @@ class StorageNamespaceProxy : public StorageNamespace {
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(DOM_STORAGE)
 
 #endif  // StorageNamespaceProxy_h

@@ -92,7 +92,6 @@ PageGroup* PageGroup::pageGroup(const String& groupName) {
 }
 
 void PageGroup::closeLocalStorage() {
-#if ENABLE(DOM_STORAGE)
   if (!pageGroups)
     return;
 
@@ -102,10 +101,7 @@ void PageGroup::closeLocalStorage() {
     if (it->second->hasLocalStorage())
       it->second->localStorage()->close();
   }
-#endif
 }
-
-#if ENABLE(DOM_STORAGE)
 
 void PageGroup::clearLocalStorageForAllOrigins() {
   if (!pageGroups)
@@ -146,8 +142,6 @@ unsigned PageGroup::numberOfPageGroups() {
 
   return pageGroups->size();
 }
-
-#endif
 
 void PageGroup::addPage(Page* page) {
   ASSERT(page);
@@ -226,7 +220,6 @@ void PageGroup::setShouldTrackVisitedLinks(bool shouldTrack) {
     removeAllVisitedLinks();
 }
 
-#if ENABLE(DOM_STORAGE)
 StorageNamespace* PageGroup::localStorage() {
   if (!m_localStorage) {
     // Need a page in this page group to query the settings for the local
@@ -244,8 +237,6 @@ StorageNamespace* PageGroup::localStorage() {
 
   return m_localStorage.get();
 }
-
-#endif
 
 #if ENABLE(INDEXED_DATABASE)
 IDBFactoryBackendInterface* PageGroup::idbFactory() {

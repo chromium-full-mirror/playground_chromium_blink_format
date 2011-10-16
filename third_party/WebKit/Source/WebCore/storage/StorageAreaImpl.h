@@ -26,8 +26,6 @@
 #ifndef StorageAreaImpl_h
 #define StorageAreaImpl_h
 
-#if ENABLE(DOM_STORAGE)
-
 #include "StorageArea.h"
 
 #include <wtf/PassRefPtr.h>
@@ -92,7 +90,5 @@ class StorageAreaImpl : public StorageArea {
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(DOM_STORAGE)
 
 #endif  // StorageAreaImpl_h

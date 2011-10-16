@@ -417,11 +417,9 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   DEFINE_ATTRIBUTE_EVENT_LISTENER(deviceorientation);
 #endif
 
-#if ENABLE(DOM_STORAGE)
   // HTML 5 key/value storage
   Storage* sessionStorage(ExceptionCode&) const;
   Storage* localStorage(ExceptionCode&) const;
-#endif
 
 #if ENABLE(FILE_SYSTEM)
   // They are placed here and in all capital letters so they can be checked
@@ -527,10 +525,8 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   String m_status;
   String m_defaultStatus;
 
-#if ENABLE(DOM_STORAGE)
   mutable RefPtr<Storage> m_sessionStorage;
   mutable RefPtr<Storage> m_localStorage;
-#endif
 
 #if ENABLE(INDEXED_DATABASE)
   mutable RefPtr<IDBFactory> m_idbFactory;

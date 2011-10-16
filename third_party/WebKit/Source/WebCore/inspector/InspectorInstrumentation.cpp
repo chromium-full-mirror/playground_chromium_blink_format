@@ -837,11 +837,9 @@ void InspectorInstrumentation::didCommitLoadImpl(
             instrumentingAgents->inspectorDatabaseAgent())
       databaseAgent->clearResources();
 #endif
-#if ENABLE(DOM_STORAGE)
     if (InspectorDOMStorageAgent* domStorageAgent =
             instrumentingAgents->inspectorDOMStorageAgent())
       domStorageAgent->clearResources();
-#endif
     if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
       domAgent->setDocument(mainFrame->document());
 
@@ -1003,7 +1001,6 @@ void InspectorInstrumentation::didOpenDatabaseImpl(
 }
 #endif
 
-#if ENABLE(DOM_STORAGE)
 void InspectorInstrumentation::didUseDOMStorageImpl(
     InstrumentingAgents* instrumentingAgents,
     StorageArea* storageArea,
@@ -1016,7 +1013,6 @@ void InspectorInstrumentation::didUseDOMStorageImpl(
           instrumentingAgents->inspectorDOMStorageAgent())
     domStorageAgent->didUseDOMStorage(storageArea, isLocalStorage, frame);
 }
-#endif
 
 #if ENABLE(WORKERS)
 void InspectorInstrumentation::didStartWorkerContextImpl(

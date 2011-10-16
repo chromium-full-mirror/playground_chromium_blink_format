@@ -130,11 +130,8 @@ WorkerInspectorController::WorkerInspectorController(
                                                       ,
                                                       0
 #endif
-#if ENABLE(DOM_STORAGE)
                                                       ,
-                                                      0
-#endif
-                                                      );
+                                                      0);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   m_runtimeAgent->setScriptDebugServer(&m_debuggerAgent->scriptDebugServer());
@@ -159,9 +156,7 @@ void WorkerInspectorController::connectFrontend() {
       0,  // InspectorCSSAgent
       0,  // InspectorConsoleAgent
       0,  // InspectorDOMAgent
-#if ENABLE(DOM_STORAGE)
       0,  // InspectorDOMStorageAgent
-#endif
 #if ENABLE(SQL_DATABASE)
       0,  // InspectorDatabaseAgent
 #endif

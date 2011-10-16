@@ -26,8 +26,6 @@
 #include "config.h"
 #include "Storage.h"
 
-#if ENABLE(DOM_STORAGE)
-
 #include "Frame.h"
 #include "Page.h"
 #include "Settings.h"
@@ -106,5 +104,3 @@ bool Storage::contains(const String& key) const {
   return m_storageArea->contains(key, m_frame);
 }
 }
-
-#endif  // ENABLE(DOM_STORAGE)
