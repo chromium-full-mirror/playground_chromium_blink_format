@@ -2103,7 +2103,7 @@ LayoutUnit RenderBlock::computeStartPositionDeltaForChildAvoidingFloats(
     RenderRegion* region,
     LayoutUnit offsetFromLogicalTopOfFirstPage) {
   LayoutUnit startPosition =
-      logicalLeftOffsetForContent(region, offsetFromLogicalTopOfFirstPage);
+      startOffsetForContent(region, offsetFromLogicalTopOfFirstPage);
 
   // Add in our start margin.
   LayoutUnit oldPosition = startPosition + childMarginStart;
