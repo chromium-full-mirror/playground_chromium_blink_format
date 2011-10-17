@@ -70,6 +70,9 @@ StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
       textStrokeWidth(o.textStrokeWidth),
       textFillColor(o.textFillColor),
       textEmphasisColor(o.textEmphasisColor),
+      visitedLinkTextStrokeColor(o.visitedLinkTextStrokeColor),
+      visitedLinkTextFillColor(o.visitedLinkTextFillColor),
+      visitedLinkTextEmphasisColor(o.visitedLinkTextEmphasisColor),
       textShadow(o.textShadow ? adoptPtr(new ShadowData(*o.textShadow))
                               : nullptr),
       highlight(o.highlight),
@@ -122,7 +125,10 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
   return textStrokeColor == o.textStrokeColor &&
          textStrokeWidth == o.textStrokeWidth &&
          textFillColor == o.textFillColor &&
-         textEmphasisColor == o.textEmphasisColor
+         textEmphasisColor == o.textEmphasisColor &&
+         visitedLinkTextStrokeColor == o.visitedLinkTextStrokeColor &&
+         visitedLinkTextFillColor == o.visitedLinkTextFillColor &&
+         visitedLinkTextEmphasisColor == o.visitedLinkTextEmphasisColor
 #if ENABLE(TOUCH_EVENTS)
          && tapHighlightColor == o.tapHighlightColor
 #endif

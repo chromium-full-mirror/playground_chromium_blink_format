@@ -112,6 +112,9 @@ class StyleFillData : public RefCounted<StyleFillData> {
   SVGPaint::SVGPaintType paintType;
   Color paintColor;
   String paintUri;
+  SVGPaint::SVGPaintType visitedLinkPaintType;
+  Color visitedLinkPaintColor;
+  String visitedLinkPaintUri;
 
  private:
   StyleFillData();
@@ -142,6 +145,9 @@ class StyleStrokeData : public RefCounted<StyleStrokeData> {
   SVGPaint::SVGPaintType paintType;
   Color paintColor;
   String paintUri;
+  SVGPaint::SVGPaintType visitedLinkPaintType;
+  Color visitedLinkPaintColor;
+  String visitedLinkPaintUri;
 
  private:
   StyleStrokeData();

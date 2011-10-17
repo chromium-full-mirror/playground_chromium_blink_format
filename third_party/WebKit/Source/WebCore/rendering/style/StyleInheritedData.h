@@ -60,6 +60,7 @@ class StyleInheritedData : public RefCounted<StyleInheritedData> {
 
   Font font;
   Color color;
+  Color visitedLinkColor;
 
  private:
   StyleInheritedData();

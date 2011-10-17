@@ -63,6 +63,10 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
   Color textFillColor;
   Color textEmphasisColor;
 
+  Color visitedLinkTextStrokeColor;
+  Color visitedLinkTextFillColor;
+  Color visitedLinkTextEmphasisColor;
+
   OwnPtr<ShadowData>
       textShadow;  // Our text shadow information for shadowed text drawing.
   AtomicString
