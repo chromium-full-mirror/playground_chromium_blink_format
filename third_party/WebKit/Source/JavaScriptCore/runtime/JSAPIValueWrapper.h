@@ -48,7 +48,7 @@ class JSAPIValueWrapper : public JSCell {
         &s_info);
   }
 
-  static const ClassInfo s_info;
+  static JS_EXPORTDATA const ClassInfo s_info;
 
   static JSAPIValueWrapper* create(ExecState* exec, JSValue value) {
     JSAPIValueWrapper* wrapper =

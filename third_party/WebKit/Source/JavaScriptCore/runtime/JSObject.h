@@ -486,7 +486,7 @@ class JSFinalObject : public JSObject {
                              &s_info);
   }
 
-  static const ClassInfo s_info;
+  static JS_EXPORTDATA const ClassInfo s_info;
 
  protected:
   void finishCreation(JSGlobalData& globalData) {
