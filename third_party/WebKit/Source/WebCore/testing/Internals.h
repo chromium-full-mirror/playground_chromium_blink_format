@@ -115,9 +115,16 @@ class Internals : public RefCounted<Internals> {
                            long h,
                            ExceptionCode&);
 
-  static const char* internalsId;
-
   void paintControlTints(Document*, ExceptionCode&);
+
+  PassRefPtr<Range> rangeFromLocationAndLength(Element* scope,
+                                               int rangeLocation,
+                                               int rangeLength,
+                                               ExceptionCode&);
+  unsigned locationFromRange(Element* scope, const Range*, ExceptionCode&);
+  unsigned lengthFromRange(Element* scope, const Range*, ExceptionCode&);
+
+  static const char* internalsId;
 
  private:
   Internals();
