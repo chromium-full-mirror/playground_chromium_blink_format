@@ -3549,13 +3549,6 @@ void AccessibilityRenderObject::updateChildrenIfNecessary() {
   AccessibilityObject::updateChildrenIfNecessary();
 }
 
-const AccessibilityObject::AccessibilityChildrenVector&
-AccessibilityRenderObject::children() {
-  updateChildrenIfNecessary();
-
-  return m_children;
-}
-
 void AccessibilityRenderObject::addChildren() {
   // If the need to add more children in addition to existing children arises,
   // childrenChanged should have been called, leaving the object with no

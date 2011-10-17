@@ -54,7 +54,6 @@ class AccessibilityTableColumn : public AccessibilityMockObject {
   void setColumnIndex(int columnIndex) { m_columnIndex = columnIndex; }
   int columnIndex() const { return m_columnIndex; }
 
-  virtual const AccessibilityChildrenVector& children();
   virtual void addChildren();
   virtual void setParent(AccessibilityObject*);
 

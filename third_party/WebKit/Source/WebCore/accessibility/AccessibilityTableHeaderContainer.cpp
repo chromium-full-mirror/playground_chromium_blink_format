@@ -45,13 +45,6 @@ AccessibilityTableHeaderContainer::create() {
   return adoptRef(new AccessibilityTableHeaderContainer());
 }
 
-const AccessibilityObject::AccessibilityChildrenVector&
-AccessibilityTableHeaderContainer::children() {
-  if (!m_haveChildren)
-    addChildren();
-  return m_children;
-}
-
 LayoutRect AccessibilityTableHeaderContainer::elementRect() const {
   // this will be filled in when addChildren is called
   return m_headerRect;
