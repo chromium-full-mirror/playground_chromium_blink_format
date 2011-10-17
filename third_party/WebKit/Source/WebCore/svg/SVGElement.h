@@ -104,6 +104,10 @@ class SVGElement : public StyledElement {
 
   virtual SVGAttributeToPropertyMap& localAttributeToPropertyMap();
 
+#ifndef NDEBUG
+  static bool isAnimatableAttribute(const QualifiedName&);
+#endif
+
  protected:
   SVGElement(const QualifiedName&,
              Document*,

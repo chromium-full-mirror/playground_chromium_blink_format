@@ -943,8 +943,7 @@ bool CSSStyleSelector::canShareStyleWithElement(Node* node) const {
     return false;
   if (m_element == m_element->document()->cssTarget())
     return false;
-  if (element->fastGetAttribute(typeAttr) !=
-      m_element->fastGetAttribute(typeAttr))
+  if (element->getAttribute(typeAttr) != m_element->getAttribute(typeAttr))
     return false;
   if (element->fastGetAttribute(XMLNames::langAttr) !=
       m_element->fastGetAttribute(XMLNames::langAttr))
@@ -992,8 +991,7 @@ bool CSSStyleSelector::canShareStyleWithElement(Node* node) const {
     return false;
 
   if (element->hasClass() &&
-      m_element->fastGetAttribute(classAttr) !=
-          element->fastGetAttribute(classAttr))
+      m_element->getAttribute(classAttr) != element->getAttribute(classAttr))
     return false;
 
   if (element->hasMappedAttributes() &&
