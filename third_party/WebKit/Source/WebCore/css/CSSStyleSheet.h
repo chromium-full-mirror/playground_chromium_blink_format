@@ -124,7 +124,6 @@ class CSSStyleSheet : public StyleSheet {
   }
 
   void append(PassRefPtr<CSSRule>);
-  void insert(unsigned index, PassRefPtr<CSSRule>);
   void remove(unsigned index);
 
   unsigned length() const { return m_children.size(); }
