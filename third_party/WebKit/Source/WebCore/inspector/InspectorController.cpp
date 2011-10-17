@@ -164,7 +164,8 @@ InspectorController::InspectorController(Page* page,
           InspectorProfilerAgent::create(m_instrumentingAgents.get(),
                                          m_consoleAgent.get(),
                                          page,
-                                         m_state.get()))
+                                         m_state.get(),
+                                         m_injectedScriptManager.get()))
 #endif
 #if ENABLE(WORKERS)
       ,
