@@ -160,6 +160,7 @@ void QtWebPageProxy::init() {
     policyClient.clientInfo = m_policyInterface;
     policyClient.decidePolicyForNavigationAction =
         qt_wk_decidePolicyForNavigationAction;
+    policyClient.decidePolicyForResponse = qt_wk_decidePolicyForResponse;
     WKPageSetPagePolicyClient(toAPI(m_webPageProxy.get()), &policyClient);
   }
 }
