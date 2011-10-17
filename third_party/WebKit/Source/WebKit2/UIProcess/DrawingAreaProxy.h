@@ -28,8 +28,9 @@
 #define DrawingAreaProxy_h
 
 #include "DrawingAreaInfo.h"
-#include <stdint.h>
+#include <WebCore/IntRect.h>
 #include <WebCore/IntSize.h>
+#include <stdint.h>
 #include <wtf/Noncopyable.h>
 
 #if PLATFORM(QT)
@@ -45,13 +46,17 @@ class MessageID;
 }
 
 namespace WebCore {
-class IntRect;
+class FloatPoint;
+class TransformationMatrix;
 }
 
 namespace WebKit {
 
 class LayerTreeContext;
+class LayerTreeHostProxy;
 class UpdateInfo;
+class WebLayerTreeInfo;
+class WebLayerUpdateInfo;
 class WebPageProxy;
 
 class DrawingAreaProxy {
@@ -79,6 +84,36 @@ class DrawingAreaProxy {
   const WebCore::IntSize& size() const { return m_size; }
   void setSize(const WebCore::IntSize&, const WebCore::IntSize& scrollOffset);
 
+#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+  virtual void updateViewport();
+  virtual WebCore::IntRect viewportVisibleRect() const {
+    return contentsRect();
+  }
+  virtual WebCore::IntRect contentsRect() const;
+  virtual bool isBackingStoreReady() const { return true; }
+  virtual void paintToCurrentGLContext(const WebCore::TransformationMatrix&,
+                                       float opacity) {}
+
+#if USE(TILED_BACKING_STORE)
+  virtual void setVisibleContentsRectAndScale(
+      const WebCore::IntRect& visibleContentsRect,
+      float scale) {}
+  virtual void setVisibleContentRectTrajectoryVector(
+      const WebCore::FloatPoint&) {}
+  virtual void createTileForLayer(int layerID,
+                                  int tileID,
+                                  const WebKit::UpdateInfo&) {}
+  virtual void updateTileForLayer(int layerID,
+                                  int tileID,
+                                  const WebKit::UpdateInfo&) {}
+  virtual void removeTileForLayer(int layerID, int tileID) {}
+  virtual void didReceiveLayerTreeHostProxyMessage(CoreIPC::Connection*,
+                                                   CoreIPC::MessageID,
+                                                   CoreIPC::ArgumentDecoder*);
+
+  WebPageProxy* page() { return m_webPageProxy; }
+#endif
+#endif
  protected:
   explicit DrawingAreaProxy(DrawingAreaType, WebPageProxy*);
 
@@ -87,6 +122,10 @@ class DrawingAreaProxy {
 
   WebCore::IntSize m_size;
   WebCore::IntSize m_scrollOffset;
+
+#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+  OwnPtr<LayerTreeHostProxy> m_layerTreeHostProxy;
+#endif
 
  private:
   virtual void sizeDidChange() = 0;

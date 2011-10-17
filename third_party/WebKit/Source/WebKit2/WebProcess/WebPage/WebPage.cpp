@@ -2304,6 +2304,15 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
     return;
   }
 
+#if USE(TILED_BACKING_STORE) && USE(ACCELERATED_COMPOSITING)
+  if (messageID.is<CoreIPC::MessageClassLayerTreeHost>()) {
+    if (m_drawingArea)
+      m_drawingArea->didReceiveLayerTreeHostMessage(connection, messageID,
+                                                    arguments);
+    return;
+  }
+#endif
+
 #if ENABLE(INSPECTOR)
   if (messageID.is<CoreIPC::MessageClassWebInspector>()) {
     if (WebInspector* inspector = this->inspector())
