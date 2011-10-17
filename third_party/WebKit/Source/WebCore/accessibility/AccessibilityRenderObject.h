@@ -306,6 +306,9 @@ class AccessibilityRenderObject : public AccessibilityObject {
   RenderObject* renderParentObject() const;
   bool isDescendantOfElementType(const QualifiedName& tagName) const;
 
+  void addTextFieldChildren();
+  void addImageMapChildren();
+
   void ariaSelectedRows(AccessibilityChildrenVector&);
 
   bool elementAttributeValue(const QualifiedName&) const;
