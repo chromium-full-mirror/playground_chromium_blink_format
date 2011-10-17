@@ -44,6 +44,9 @@ struct CodeOrigin {
   explicit CodeOrigin(uint32_t bytecodeIndex)
       : bytecodeIndex(bytecodeIndex), inlineCallFrame(0) {}
 
+  explicit CodeOrigin(uint32_t bytecodeIndex, InlineCallFrame* inlineCallFrame)
+      : bytecodeIndex(bytecodeIndex), inlineCallFrame(inlineCallFrame) {}
+
   bool isSet() const {
     return bytecodeIndex != std::numeric_limits<uint32_t>::max();
   }

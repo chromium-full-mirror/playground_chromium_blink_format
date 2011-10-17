@@ -29,6 +29,7 @@
 #include <stdint.h>
 #include <wtf/AlwaysInline.h>
 #include <wtf/Assertions.h>
+#include <wtf/HashMap.h>
 #include <wtf/HashTraits.h>
 #include <wtf/MathExtras.h>
 #include <wtf/StdLibExtras.h>
@@ -435,6 +436,12 @@ struct EncodedJSValueHashTraits : HashTraits<EncodedJSValue> {
   }
 };
 #endif
+
+typedef HashMap<EncodedJSValue,
+                unsigned,
+                EncodedJSValueHash,
+                EncodedJSValueHashTraits>
+    JSValueMap;
 
 // Stand-alone helper functions.
 inline JSValue jsNull() {
