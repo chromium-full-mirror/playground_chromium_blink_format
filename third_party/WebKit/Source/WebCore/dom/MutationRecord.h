@@ -42,6 +42,7 @@ namespace WebCore {
 
 class Node;
 class NodeList;
+class QualifiedName;
 
 class MutationRecord : public RefCounted<MutationRecord> {
  public:
@@ -51,10 +52,8 @@ class MutationRecord : public RefCounted<MutationRecord> {
       PassRefPtr<NodeList> removed,
       PassRefPtr<Node> previousSibling,
       PassRefPtr<Node> nextSibling);
-  static PassRefPtr<MutationRecord> createAttributes(
-      PassRefPtr<Node> target,
-      const AtomicString& attributeName,
-      const AtomicString& attributeNamespace);
+  static PassRefPtr<MutationRecord> createAttributes(PassRefPtr<Node> target,
+                                                     const QualifiedName&);
   static PassRefPtr<MutationRecord> createCharacterData(
       PassRefPtr<Node> target);
 
