@@ -1,7 +1,8 @@
 /*
     Copyright (C) 1998 Lars Knoll (knoll@mpi-hd.mpg.de)
     Copyright (C) 2001 Dirk Mueller <mueller@kde.org>
-    Copyright (C) 2004, 2005, 2006 Apple Computer, Inc.
+    Copyright (C) 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011 Apple Inc. All
+   rights reserved.
     Copyright (C) 2009 Torch Mobile Inc. http://www.torchmobile.com/
 
     This library is free software; you can redistribute it and/or
@@ -40,6 +41,7 @@
 
 namespace WebCore {
 
+class CachedCues;
 class CachedCSSStyleSheet;
 class CachedFont;
 class CachedImage;
@@ -83,6 +85,9 @@ class CachedResourceLoader {
       CachedResource::Type,
       ResourceRequest&,
       ResourceLoadPriority = ResourceLoadPriorityUnresolved);
+#endif
+#if ENABLE(VIDEO_TRACK)
+  CachedCues* requestCues(ResourceRequest&);
 #endif
 
   // Logs an access denied message to the console for the specified URL.
