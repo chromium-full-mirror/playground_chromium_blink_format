@@ -3725,7 +3725,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       JSObject* baseObj = callFrame->r(base).jsValue().toObject(callFrame);
       Identifier& ident = codeBlock->identifier(property);
-      bool result = baseObj->deleteProperty(callFrame, ident);
+      bool result = baseObj->deletePropertyVirtual(callFrame, ident);
       if (!result && codeBlock->isStrictMode()) {
         exceptionValue =
             createTypeError(callFrame, "Unable to delete property.");
@@ -3881,7 +3881,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
           if (jsArray->canSetIndex(i))
             jsArray->setIndex(*globalData, i, callFrame->r(value).jsValue());
           else
-            jsArray->JSArray::put(callFrame, i, callFrame->r(value).jsValue());
+            jsArray->JSArray::putVirtual(callFrame, i,
+                                         callFrame->r(value).jsValue());
         } else if (isJSByteArray(globalData, baseValue) &&
                    asByteArray(baseValue)->canAccessIndex(i)) {
           JSByteArray* jsByteArray = asByteArray(baseValue);
@@ -3927,12 +3928,12 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       bool result;
       uint32_t i;
       if (subscript.getUInt32(i))
-        result = baseObj->deleteProperty(callFrame, i);
+        result = baseObj->deletePropertyVirtual(callFrame, i);
       else {
         CHECK_FOR_EXCEPTION();
         Identifier property(callFrame, subscript.toString(callFrame));
         CHECK_FOR_EXCEPTION();
-        result = baseObj->deleteProperty(callFrame, property);
+        result = baseObj->deletePropertyVirtual(callFrame, property);
       }
       if (!result && codeBlock->isStrictMode()) {
         exceptionValue =
@@ -5068,7 +5069,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       JSFunction* constructor = asFunction(callFrame->callee());
 #if !ASSERT_DISABLED
       ConstructData constructData;
-      ASSERT(constructor->getConstructData(constructData) == ConstructTypeJS);
+      ASSERT(constructor->getConstructDataVirtual(constructData) ==
+             ConstructTypeJS);
 #endif
 
       Structure* structure;
