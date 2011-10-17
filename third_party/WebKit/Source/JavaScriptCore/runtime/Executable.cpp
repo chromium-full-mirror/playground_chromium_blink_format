@@ -511,10 +511,8 @@ JSObject* FunctionExecutable::compileForCallInternal(
 #if !ENABLE(JIT)
   UNUSED_PARAM(jitType);
 #endif
-  JSObject* exception;
-  JSGlobalData* globalData = scopeChainNode->globalData;
-
   ASSERT((jitType == JITCode::bottomTierJIT()) == !m_codeBlockForCall);
+  JSObject* exception;
   OwnPtr<FunctionCodeBlock> newCodeBlock = produceCodeBlockFor(
       exec, scopeChainNode,
       !!m_codeBlockForCall ? OptimizingCompilation : FirstCompilation,
@@ -532,6 +530,7 @@ JSObject* FunctionExecutable::compileForCallInternal(
   m_symbolTable = m_codeBlockForCall->sharedSymbolTable();
 
 #if ENABLE(JIT)
+  JSGlobalData* globalData = scopeChainNode->globalData;
   if (globalData->canUseJIT()) {
     bool dfgCompiled = false;
     if (jitType == JITCode::DFGJIT)
@@ -585,10 +584,8 @@ JSObject* FunctionExecutable::compileForConstructInternal(
     JITCode::JITType jitType) {
   UNUSED_PARAM(jitType);
 
-  JSObject* exception;
-  JSGlobalData* globalData = scopeChainNode->globalData;
-
   ASSERT((jitType == JITCode::bottomTierJIT()) == !m_codeBlockForConstruct);
+  JSObject* exception;
   OwnPtr<FunctionCodeBlock> newCodeBlock = produceCodeBlockFor(
       exec, scopeChainNode,
       !!m_codeBlockForConstruct ? OptimizingCompilation : FirstCompilation,
@@ -606,6 +603,7 @@ JSObject* FunctionExecutable::compileForConstructInternal(
   m_symbolTable = m_codeBlockForConstruct->sharedSymbolTable();
 
 #if ENABLE(JIT)
+  JSGlobalData* globalData = scopeChainNode->globalData;
   if (globalData->canUseJIT()) {
     bool dfgCompiled = false;
     if (jitType == JITCode::DFGJIT)
