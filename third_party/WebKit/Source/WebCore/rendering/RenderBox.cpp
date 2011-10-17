@@ -2039,6 +2039,9 @@ bool RenderBox::sizesToIntrinsicLogicalWidth(LogicalWidthType widthType) const {
        node()->hasTagName(legendTag)))
     return true;
 
+  if (isHorizontalWritingMode() != containingBlock()->isHorizontalWritingMode())
+    return true;
+
   return false;
 }
 
