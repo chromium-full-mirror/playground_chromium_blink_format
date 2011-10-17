@@ -189,8 +189,6 @@ class JSArray : public JSNonFinalObject {
                              TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
-  inline void visitChildrenDirect(SlotVisitor&);
-
   static ptrdiff_t storageOffset() {
     return OBJECT_OFFSETOF(JSArray, m_storage);
   }
@@ -198,6 +196,8 @@ class JSArray : public JSNonFinalObject {
   static ptrdiff_t vectorLengthOffset() {
     return OBJECT_OFFSETOF(JSArray, m_vectorLength);
   }
+
+  static void visitChildren(JSCell*, SlotVisitor&);
 
  protected:
   static const unsigned StructureFlags =
@@ -224,7 +224,6 @@ class JSArray : public JSNonFinalObject {
       ExecState*,
       PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
-  static void visitChildren(JSCell*, SlotVisitor&);
 
   void* subclassData() const;
   void setSubclassData(void*);
@@ -269,21 +268,6 @@ inline bool isJSArray(JSGlobalData* globalData, JSCell* cell) {
 }
 inline bool isJSArray(JSGlobalData* globalData, JSValue v) {
   return v.isCell() && isJSArray(globalData, v.asCell());
-}
-
-inline void JSArray::visitChildrenDirect(SlotVisitor& visitor) {
-  JSObject::visitChildrenDirect(visitor);
-
-  ArrayStorage* storage = m_storage;
-
-  unsigned usedVectorLength = std::min(storage->m_length, m_vectorLength);
-  visitor.appendValues(storage->m_vector, usedVectorLength);
-
-  if (SparseArrayValueMap* map = storage->m_sparseValueMap) {
-    SparseArrayValueMap::iterator end = map->end();
-    for (SparseArrayValueMap::iterator it = map->begin(); it != end; ++it)
-      visitor.append(&it->second);
-  }
 }
 
 // Rule from ECMA 15.2 about what an array index is.
