@@ -23,7 +23,6 @@
 
 #include "CSSPrimitiveValue.h"
 #include "CSSFunctionValue.h"
-#include "CSSQuirkPrimitiveValue.h"
 #include "CSSSelector.h"
 #include "CSSSelectorList.h"
 
@@ -87,8 +86,8 @@ PassRefPtr<CSSValue> CSSParserValue::createCSSValue() {
     parsedValue =
         CSSPrimitiveValue::create(fValue, (CSSPrimitiveValue::UnitTypes)unit);
   else if (unit >= CSSParserValue::Q_EMS)
-    parsedValue =
-        CSSQuirkPrimitiveValue::create(fValue, CSSPrimitiveValue::CSS_EMS);
+    parsedValue = CSSPrimitiveValue::createAllowingMarginQuirk(
+        fValue, CSSPrimitiveValue::CSS_EMS);
   return parsedValue;
 }
 
