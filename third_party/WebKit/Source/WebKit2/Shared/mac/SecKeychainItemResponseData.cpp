@@ -67,6 +67,10 @@ void SecKeychainItemResponseData::encode(
   encoder->encodeBool(m_data.get());
   if (m_data)
     CoreIPC::encode(encoder, m_data.get());
+
+  encoder->encodeBool(m_keychainItem.get());
+  if (m_keychainItem)
+    CoreIPC::encode(encoder, m_keychainItem.get());
 }
 
 bool SecKeychainItemResponseData::decode(
@@ -100,6 +104,14 @@ bool SecKeychainItemResponseData::decode(
 
   if (expectData &&
       !CoreIPC::decode(decoder, secKeychainItemResponseData.m_data))
+    return false;
+
+  bool expectItem;
+  if (!decoder->decodeBool(expectItem))
+    return false;
+
+  if (expectItem &&
+      !CoreIPC::decode(decoder, secKeychainItemResponseData.m_keychainItem))
     return false;
 
   return true;
