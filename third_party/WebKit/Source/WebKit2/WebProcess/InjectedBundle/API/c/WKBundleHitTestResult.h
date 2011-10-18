@@ -45,6 +45,8 @@ WKBundleHitTestResultGetTargetFrame(WKBundleHitTestResultRef hitTestResult);
 
 WK_EXPORT WKURLRef WKBundleHitTestResultCopyAbsoluteImageURL(
     WKBundleHitTestResultRef hitTestResult);
+WK_EXPORT WKURLRef
+WKBundleHitTestResultCopyAbsolutePDFURL(WKBundleHitTestResultRef hitTestResult);
 WK_EXPORT WKURLRef WKBundleHitTestResultCopyAbsoluteLinkURL(
     WKBundleHitTestResultRef hitTestResult);
 WK_EXPORT WKURLRef WKBundleHitTestResultCopyAbsoluteMediaURL(

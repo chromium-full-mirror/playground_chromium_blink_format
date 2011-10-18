@@ -549,6 +549,7 @@ void WebChromeClient::mouseDidMoveOverElement(
   WebHitTestResult::Data webHitTestResultData;
   webHitTestResultData.absoluteImageURL =
       hitTestResult.absoluteImageURL().string();
+  webHitTestResultData.absolutePDFURL = hitTestResult.absolutePDFURL().string();
   webHitTestResultData.absoluteLinkURL =
       hitTestResult.absoluteLinkURL().string();
   webHitTestResultData.absoluteMediaURL =
