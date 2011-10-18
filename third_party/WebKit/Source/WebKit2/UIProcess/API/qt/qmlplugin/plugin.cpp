@@ -21,6 +21,7 @@
 #include "qtouchwebpage.h"
 #include "qtouchwebview.h"
 #include "qwebnavigationcontroller.h"
+#include "qwebpreferences.h"
 
 #include <QtDeclarative/qdeclarative.h>
 #include <QtDeclarative/qdeclarativeextensionplugin.h>
@@ -38,6 +39,9 @@ class WebKit2QmlPlugin : public QDeclarativeExtensionPlugin {
     qmlRegisterUncreatableType<QWebNavigationController>(
         uri, 5, 0, "NavigationController",
         QObject::tr("Cannot create separate instance of NavigationController"));
+    qmlRegisterUncreatableType<QWebPreferences>(
+        uri, 5, 0, "WebPreferences",
+        QObject::tr("Cannot create separate instance of WebPreferences"));
     qmlRegisterUncreatableType<QTouchWebPage>(
         uri, 5, 0, "TouchWebPage",
         QObject::tr("Cannot create separate instance of TouchWebPage, use "

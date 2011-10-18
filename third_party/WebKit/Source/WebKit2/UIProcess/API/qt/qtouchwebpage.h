@@ -30,6 +30,7 @@
 class QTouchWebPagePrivate;
 class QTouchWebPageProxy;
 class QWebNavigationController;
+class QWebPreferences;
 
 namespace WebKit {
 class TouchViewInterface;
@@ -42,6 +43,7 @@ class QWEBKIT_EXPORT QTouchWebPage : public QSGItem {
   Q_PROPERTY(int loadProgress READ loadProgress NOTIFY loadProgressChanged)
   Q_PROPERTY(QWebNavigationController* navigation READ navigationController
                  CONSTANT FINAL)
+  Q_PROPERTY(QWebPreferences* preferences READ preferences CONSTANT FINAL)
   Q_ENUMS(ErrorType)
  public:
   enum ErrorType { EngineError, NetworkError, HttpError };
@@ -57,6 +59,7 @@ class QWEBKIT_EXPORT QTouchWebPage : public QSGItem {
   int loadProgress() const;
 
   QWebNavigationController* navigationController() const;
+  QWebPreferences* preferences() const;
 
   virtual QSGNode* updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*);
   virtual bool event(QEvent*);

@@ -19,10 +19,41 @@
 
 #include "WKPreferences.h"
 
-class QWKPreferencesPrivate {
+class QWebPreferencesPrivate {
  public:
-  static QWKPreferences* createPreferences(WKPageGroupRef);
-  static QWKPreferences* createSharedPreferences();
+  enum WebAttribute {
+    AutoLoadImages,
+    JavascriptEnabled,
+    PluginsEnabled,
+    OfflineWebApplicationCacheEnabled,
+    LocalStorageEnabled,
+    XSSAuditingEnabled,
+    FrameFlatteningEnabled,
+    PrivateBrowsingEnabled,
+    DnsPrefetchEnabled
+  };
+
+  enum FontFamily {
+    StandardFont,
+    FixedFont,
+    SerifFont,
+    SansSerifFont,
+    CursiveFont,
+    FantasyFont
+  };
+
+  enum FontSizeType { MinimumFontSize, DefaultFontSize, DefaultFixedFontSize };
+
+  static QWebPreferences* createPreferences(WKPageGroupRef);
+
+  void setAttribute(WebAttribute attr, bool enable);
+  bool testAttribute(WebAttribute attr) const;
+
+  void setFontFamily(FontFamily which, const QString& family);
+  QString fontFamily(FontFamily which) const;
+
+  void setFontSize(FontSizeType type, unsigned size);
+  unsigned fontSize(FontSizeType type) const;
 
   WKPreferencesRef ref;
 };

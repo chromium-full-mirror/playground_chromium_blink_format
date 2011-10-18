@@ -271,6 +271,10 @@ QWebNavigationController* QDesktopWebView::navigationController() const {
   return d->navigationController;
 }
 
+QWebPreferences* QDesktopWebView::preferences() const {
+  return d->page.preferences();
+}
+
 static void paintCrashedPage(QPainter* painter, const QRectF& rect) {
   painter->fillRect(rect, Qt::gray);
   painter->drawText(rect, Qt::AlignCenter, QLatin1String(":("));
