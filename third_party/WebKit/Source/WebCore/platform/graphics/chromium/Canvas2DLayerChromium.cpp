@@ -75,6 +75,8 @@ void Canvas2DLayerChromium::updateCompositorResources(GraphicsContext3D*,
 #endif
     m_context->flush();
   }
+
+  m_updateRect = FloatRect(FloatPoint(), bounds());
   resetNeedsDisplay();
 }
 }

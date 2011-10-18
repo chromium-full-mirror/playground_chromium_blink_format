@@ -206,6 +206,8 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   void setDrawableContentRect(const IntRect& rect) {
     m_drawableContentRect = rect;
   }
+  const FloatRect& updateRect() const { return m_updateRect; }
+  void setUpdateRect(const FloatRect& updateRect) { m_updateRect = updateRect; }
 
   String layerTreeAsText() const;
 
@@ -295,6 +297,10 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
 
   // Hierarchical bounding rect containing the layer and its descendants.
   IntRect m_drawableContentRect;
+
+  // Rect indicating what was repainted/updated during update.
+  // Note that plugin layers bypass this and leave it empty.
+  FloatRect m_updateRect;
 };
 
 void sortLayers(Vector<RefPtr<CCLayerImpl>>::iterator first,
