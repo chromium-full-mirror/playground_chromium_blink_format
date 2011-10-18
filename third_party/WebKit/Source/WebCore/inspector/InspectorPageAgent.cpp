@@ -545,7 +545,8 @@ void InspectorPageAgent::searchInResource(ErrorString*,
 
   if (!success) {
     CachedResource* resource = cachedResource(frame, kurl);
-    success = textContentForCachedResource(resource, &content);
+    if (resource)
+      success = textContentForCachedResource(resource, &content);
   }
 
   if (!success)
