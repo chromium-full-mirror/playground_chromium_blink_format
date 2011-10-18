@@ -124,7 +124,7 @@ String FrameLoaderClientEfl::userAgent(const KURL&) {
 
 void FrameLoaderClientEfl::callPolicyFunction(FramePolicyFunction function,
                                               PolicyAction action) {
-  Frame* f = ewk_frame_core_get(m_frame);
+  Frame* f = EWKPrivate::coreFrame(m_frame);
   ASSERT(f);
   (f->loader()->policyChecker()->*function)(action);
 }
@@ -299,7 +299,7 @@ void FrameLoaderClientEfl::dispatchDecidePolicyForNewWindowAction(
 
   // if not acceptNavigationRequest - look at Qt -> PolicyIgnore;
   // FIXME: do proper check and only reset forms when on PolicyIgnore
-  Frame* f = ewk_frame_core_get(m_frame);
+  Frame* f = EWKPrivate::coreFrame(m_frame);
   f->loader()->resetMultipleFormSubmissionProtection();
   callPolicyFunction(function, PolicyUse);
 }
@@ -330,7 +330,7 @@ void FrameLoaderClientEfl::dispatchDecidePolicyForNavigationAction(
   else {
     if (action.type() == NavigationTypeFormSubmitted ||
         action.type() == NavigationTypeFormResubmitted) {
-      Frame* f = ewk_frame_core_get(m_frame);
+      Frame* f = EWKPrivate::coreFrame(m_frame);
       f->loader()->resetMultipleFormSubmissionProtection();
     }
     policy = PolicyUse;
@@ -372,7 +372,7 @@ PassRefPtr<Frame> FrameLoaderClientEfl::createFrame(
 void FrameLoaderClientEfl::didTransferChildFrameToNewDocument(Page*) {
   ASSERT(m_frame);
 
-  Frame* currentFrame = ewk_frame_core_get(m_frame);
+  Frame* currentFrame = EWKPrivate::coreFrame(m_frame);
   Evas_Object* currentView = ewk_frame_view_get(m_frame);
   Frame* parentFrame = currentFrame->tree()->parent();
 
@@ -460,7 +460,7 @@ void FrameLoaderClientEfl::dispatchDidClearWindowObjectInWorld(
   if (world != mainThreadNormalWorld())
     return;
 
-  Frame* coreFrame = ewk_frame_core_get(m_frame);
+  Frame* coreFrame = EWKPrivate::coreFrame(m_frame);
   ASSERT(coreFrame);
 
   Settings* settings = coreFrame->settings();
@@ -880,7 +880,7 @@ Frame* FrameLoaderClientEfl::dispatchCreatePage(const NavigationAction&) {
   else
     mainFrame = ewk_view_frame_main_get(newView);
 
-  return ewk_frame_core_get(mainFrame);
+  return EWKPrivate::coreFrame(mainFrame);
 }
 
 void FrameLoaderClientEfl::dispatchUnableToImplementPolicy(
@@ -937,6 +937,6 @@ void FrameLoaderClientEfl::dispatchDidBecomeFrameset(bool) {}
 
 PassRefPtr<FrameNetworkingContext>
 FrameLoaderClientEfl::createNetworkingContext() {
-  return FrameNetworkingContextEfl::create(ewk_frame_core_get(m_frame));
+  return FrameNetworkingContextEfl::create(EWKPrivate::coreFrame(m_frame));
 }
 }
