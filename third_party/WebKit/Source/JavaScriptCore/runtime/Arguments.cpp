@@ -264,10 +264,10 @@ bool Arguments::getOwnPropertyDescriptor(ExecState* exec,
       (!d->deletedArguments || !d->deletedArguments[i])) {
     if (i < d->numParameters) {
       descriptor.setDescriptor(d->registers[d->firstParameterIndex + i].get(),
-                               DontEnum);
+                               None);
     } else
       descriptor.setDescriptor(d->extraArguments[i - d->numParameters].get(),
-                               DontEnum);
+                               None);
     return true;
   }
 
@@ -295,11 +295,11 @@ bool Arguments::getOwnPropertyDescriptor(ExecState* exec,
 void Arguments::getOwnPropertyNames(ExecState* exec,
                                     PropertyNameArray& propertyNames,
                                     EnumerationMode mode) {
+  for (unsigned i = 0; i < d->numArguments; ++i) {
+    if (!d->deletedArguments || !d->deletedArguments[i])
+      propertyNames.add(Identifier(exec, UString::number(i)));
+  }
   if (mode == IncludeDontEnumProperties) {
-    for (unsigned i = 0; i < d->numArguments; ++i) {
-      if (!d->deletedArguments || !d->deletedArguments[i])
-        propertyNames.add(Identifier(exec, UString::number(i)));
-    }
     propertyNames.add(exec->propertyNames().callee);
     propertyNames.add(exec->propertyNames().length);
   }
