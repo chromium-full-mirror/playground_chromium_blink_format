@@ -167,8 +167,9 @@ static const int computedProperties[] = {
     CSSPropertyWebkitTransitionTimingFunction, CSSPropertyWebkitUserDrag,
     CSSPropertyWebkitUserModify, CSSPropertyWebkitUserSelect,
     CSSPropertyWebkitWritingMode, CSSPropertyWebkitFlowInto,
-    CSSPropertyWebkitRegionOverflow, CSSPropertyWebkitRegionBreakAfter,
-    CSSPropertyWebkitRegionBreakBefore, CSSPropertyWebkitRegionBreakInside
+    CSSPropertyWebkitFlowFrom, CSSPropertyWebkitRegionOverflow,
+    CSSPropertyWebkitRegionBreakAfter, CSSPropertyWebkitRegionBreakBefore,
+    CSSPropertyWebkitRegionBreakInside
 #if ENABLE(SVG)
     ,
     CSSPropertyClipPath, CSSPropertyClipRule, CSSPropertyMask,
@@ -2281,6 +2282,11 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       if (style->flowThread().isNull())
         return primitiveValueCache->createIdentifierValue(CSSValueAuto);
       return primitiveValueCache->createValue(style->flowThread(),
+                                              CSSPrimitiveValue::CSS_STRING);
+    case CSSPropertyWebkitFlowFrom:
+      if (style->regionThread().isNull())
+        return primitiveValueCache->createIdentifierValue(CSSValueNone);
+      return primitiveValueCache->createValue(style->regionThread(),
                                               CSSPrimitiveValue::CSS_STRING);
     case CSSPropertyWebkitRegionOverflow:
       return primitiveValueCache->createValue(style->regionOverflow());
