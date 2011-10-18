@@ -692,7 +692,7 @@ class Node : public EventTarget,
                                   MutationRegistrationOptionsReset};
   MutationRegistrationResult registerMutationObserver(
       PassRefPtr<WebKitMutationObserver>,
-      unsigned char options);
+      MutationObserverOptions);
 
   void unregisterMutationObserver(PassRefPtr<WebKitMutationObserver>);
 #endif  // ENABLE(MUTATION_OBSERVERS)

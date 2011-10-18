@@ -2722,7 +2722,7 @@ void Node::registeredMutationObserversOfType(
 
 Node::MutationRegistrationResult Node::registerMutationObserver(
     PassRefPtr<WebKitMutationObserver> observer,
-    unsigned char options) {
+    MutationObserverOptions options) {
   Vector<MutationObserverEntry>* observerEntries =
       ensureMutationObserverEntries();
   MutationObserverEntry entry(observer, options);

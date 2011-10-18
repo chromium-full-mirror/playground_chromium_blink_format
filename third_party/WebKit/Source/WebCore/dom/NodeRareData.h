@@ -93,17 +93,19 @@ struct NodeListsNodeData {
 #if ENABLE(MUTATION_OBSERVERS)
 struct MutationObserverEntry {
   MutationObserverEntry(PassRefPtr<WebKitMutationObserver> observer,
-                        unsigned char options)
+                        MutationObserverOptions options)
       : observer(observer), options(options) {}
 
   bool operator==(const MutationObserverEntry& other) const {
     return observer == other.observer;
   }
 
-  bool matches(unsigned char options) const { return this->options & options; }
+  bool matches(MutationObserverOptions options) const {
+    return this->options & options;
+  }
 
   RefPtr<WebKitMutationObserver> observer;
-  unsigned char options;
+  MutationObserverOptions options;
 };
 
 #endif  // ENABLE(MUTATION_OBSERVERS)
