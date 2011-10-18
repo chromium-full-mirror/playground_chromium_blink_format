@@ -35,6 +35,7 @@
 #include "WebThread.h"
 #include "cc/CCCompletionEvent.h"
 #include "cc/CCMainThreadTask.h"
+#include "cc/CCScopedMainThreadProxy.h"
 #include "cc/CCThreadTask.h"
 
 #include <gtest/gtest.h>
@@ -72,8 +73,11 @@ TEST(CCThreadTest, pingPongUsingCondition) {
 
 class PingPongTestUsingTasks {
  public:
+  PingPongTestUsingTasks()
+      : m_mainThreadProxy(CCScopedMainThreadProxy::create()) {}
+
   void ping() {
-    CCMainThread::postTask(
+    m_mainThreadProxy->postTask(
         createMainThreadTask(this, &PingPongTestUsingTasks::pong));
     hit = true;
   }
@@ -84,6 +88,9 @@ class PingPongTestUsingTasks {
   }
 
   bool hit;
+
+ private:
+  RefPtr<CCScopedMainThreadProxy> m_mainThreadProxy;
 };
 
 #if OS(WINDOWS) || OS(MAC_OS_X)
