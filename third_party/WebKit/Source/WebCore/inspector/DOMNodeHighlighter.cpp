@@ -41,7 +41,9 @@
 #include "Node.h"
 #include "Page.h"
 #include "Range.h"
+#include "RenderBoxModelObject.h"
 #include "RenderInline.h"
+#include "RenderObject.h"
 #include "Settings.h"
 #include "StyledElement.h"
 #include "TextRun.h"
@@ -245,6 +247,7 @@ void setUpFontDescription(FontDescription& fontDescription,
 
 void drawElementTitle(GraphicsContext& context,
                       Node* node,
+                      RenderObject* renderer,
                       const LayoutRect& boundingBox,
                       const LayoutRect& anchorBox,
                       const FloatRect& overlayRect,
@@ -294,10 +297,20 @@ void drawElementTitle(GraphicsContext& context,
     }
   }
 
-  String widthNumberPart = " " + String::number(boundingBox.width());
+  RenderBoxModelObject* modelObject =
+      renderer->isBoxModelObject() ? toRenderBoxModelObject(renderer) : 0;
+
+  String widthNumberPart =
+      " " + String::number(modelObject
+                               ? adjustForAbsoluteZoom(
+                                     modelObject->offsetWidth(), modelObject)
+                               : boundingBox.width());
   nodeTitle += widthNumberPart + pxString;
   nodeTitle += timesString;
-  String heightNumberPart = String::number(boundingBox.height());
+  String heightNumberPart =
+      String::number(modelObject ? adjustForAbsoluteZoom(
+                                       modelObject->offsetHeight(), modelObject)
+                                 : boundingBox.height());
   nodeTitle += heightNumberPart + pxString;
 
   FontDescription desc;
@@ -525,8 +538,8 @@ void drawNodeHighlight(GraphicsContext& context, HighlightData* highlightData) {
     return;
 
   if (highlightData->showInfo)
-    drawElementTitle(context, node, boundingBox, titleAnchorBox, overlayRect,
-                     containingFrame->settings());
+    drawElementTitle(context, node, renderer, boundingBox, titleAnchorBox,
+                     overlayRect, containingFrame->settings());
 }
 
 void drawRectHighlight(GraphicsContext& context,
