@@ -137,7 +137,7 @@ class JSObject : public JSCell {
                   JSValue,
                   PutPropertySlot&);
   virtual void putVirtual(ExecState*, unsigned propertyName, JSValue);
-  static void put(JSCell*, ExecState*, unsigned propertyName, JSValue);
+  static void putByIndex(JSCell*, ExecState*, unsigned propertyName, JSValue);
 
   virtual void putWithAttributes(JSGlobalData*,
                                  const Identifier& propertyName,

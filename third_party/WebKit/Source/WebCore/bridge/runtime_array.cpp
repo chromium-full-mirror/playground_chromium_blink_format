@@ -181,13 +181,13 @@ void RuntimeArray::put(JSCell* cell,
 }
 
 void RuntimeArray::putVirtual(ExecState* exec, unsigned index, JSValue value) {
-  put(this, exec, index, value);
+  putByIndex(this, exec, index, value);
 }
 
-void RuntimeArray::put(JSCell* cell,
-                       ExecState* exec,
-                       unsigned index,
-                       JSValue value) {
+void RuntimeArray::putByIndex(JSCell* cell,
+                              ExecState* exec,
+                              unsigned index,
+                              JSValue value) {
   RuntimeArray* thisObject = static_cast<RuntimeArray*>(cell);
   if (index >= thisObject->getLength()) {
     throwError(exec, createRangeError(exec, "Range error"));

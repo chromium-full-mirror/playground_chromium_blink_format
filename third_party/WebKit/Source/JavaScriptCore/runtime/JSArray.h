@@ -127,7 +127,7 @@ class JSArray : public JSNonFinalObject {
   virtual void putVirtual(ExecState*,
                           unsigned propertyName,
                           JSValue);  // FIXME: Make protected and add setItem.
-  static void put(JSCell*, ExecState*, unsigned propertyName, JSValue);
+  static void putByIndex(JSCell*, ExecState*, unsigned propertyName, JSValue);
 
   static JS_EXPORTDATA const ClassInfo s_info;
 

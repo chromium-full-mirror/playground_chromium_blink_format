@@ -117,10 +117,10 @@ class JSByteArray : public JSNonFinalObject {
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
   virtual void putVirtual(JSC::ExecState*, unsigned propertyName, JSC::JSValue);
-  static void put(JSC::JSCell*,
-                  JSC::ExecState*,
-                  unsigned propertyName,
-                  JSC::JSValue);
+  static void putByIndex(JSC::JSCell*,
+                         JSC::ExecState*,
+                         unsigned propertyName,
+                         JSC::JSValue);
 
   virtual void getOwnPropertyNames(
       JSC::ExecState*,

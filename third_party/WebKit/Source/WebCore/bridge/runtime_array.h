@@ -77,7 +77,7 @@ class RuntimeArray : public JSArray {
                   JSValue,
                   PutPropertySlot&);
   virtual void putVirtual(ExecState*, unsigned propertyName, JSValue);
-  static void put(JSCell*, ExecState*, unsigned propertyName, JSValue);
+  static void putByIndex(JSCell*, ExecState*, unsigned propertyName, JSValue);
 
   virtual bool deletePropertyVirtual(ExecState*,
                                      const Identifier& propertyName);
