@@ -516,6 +516,8 @@ static void resetDefaultsToConsistentValues() {
     axController->resetToConsistentState();
 
   DumpRenderTreeSupportGtk::clearOpener(mainFrame);
+
+  DumpRenderTreeSupportGtk::resetGeolocationClientMock(webView);
 }
 
 static bool useLongRunningServerMode(int argc, char* argv[]) {
@@ -1184,9 +1186,11 @@ static void willSendRequestCallback(WebKitWebView* webView,
 }
 
 static WebKitWebView* createWebView() {
-  WebKitWebView* view = WEBKIT_WEB_VIEW(self_scrolling_webkit_web_view_new());
-
+  // It is important to declare DRT is running early so when creating
+  // web view mock clients are used instead of proper ones.
   DumpRenderTreeSupportGtk::setDumpRenderTreeModeEnabled(true);
+
+  WebKitWebView* view = WEBKIT_WEB_VIEW(self_scrolling_webkit_web_view_new());
 
   g_object_connect(
       G_OBJECT(view), "signal::load-started", webViewLoadStarted, 0,
