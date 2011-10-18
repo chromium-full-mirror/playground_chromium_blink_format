@@ -113,11 +113,7 @@ class XSLStyleSheet : public StyleSheet {
   bool processed() const { return m_processed; }
 
  private:
-  void append(PassRefPtr<StyleBase> child) {
-    StyleBase* c = child.get();
-    m_children.append(child);
-    c->insertedIntoParent();
-  }
+  void append(PassRefPtr<StyleBase> child) { m_children.append(child); }
 
   XSLStyleSheet(Node* parentNode,
                 const String& originalURL,
