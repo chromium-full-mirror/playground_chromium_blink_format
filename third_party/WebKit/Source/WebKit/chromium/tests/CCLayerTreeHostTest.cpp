@@ -27,12 +27,13 @@
 
 #include "config.h"
 
+#if USE(THREADED_COMPOSITING)
+
 #include "cc/CCLayerTreeHost.h"
 
 #include "cc/CCLayerImpl.h"
 #include "cc/CCLayerTreeHostImpl.h"
 #include "cc/CCMainThreadTask.h"
-#include "cc/CCScopedMainThreadProxy.h"
 #include "cc/CCThreadTask.h"
 #include "GraphicsContext3DPrivate.h"
 #include <gtest/gtest.h>
@@ -168,7 +169,9 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
 
   virtual void didRecreateGraphicsContext(bool) {}
 
+#if !USE(THREADED_COMPOSITING)
   virtual void scheduleComposite() {}
+#endif
 
  private:
   explicit MockLayerTreeHostClient(TestHooks* testHooks)
@@ -207,22 +210,20 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
     callOnMainThread(CCLayerTreeHostTest::dispatchSetNeedsRedraw, this);
   }
 
-  void timeout() {
-    m_timedOut = true;
-    endTest();
-  }
-
-  void clearTimeout() { m_timeoutTask = 0; }
-
  protected:
   CCLayerTreeHostTest()
       : m_beginning(false),
         m_endWhenBeginReturns(false),
-        m_timedOut(false),
-        m_mainThreadProxy(CCScopedMainThreadProxy::create()) {
+        m_running(false),
+        m_timedOut(false) {
     m_webThread =
         adoptPtr(webKitPlatformSupport()->createThread("CCLayerTreeHostTest"));
     WebCompositor::setThread(m_webThread.get());
+#if USE(THREADED_COMPOSITING)
+    m_settings.enableCompositorThread = true;
+#else
+    m_settings.enableCompositorThread = false;
+#endif
   }
 
   void doBeginTest();
@@ -234,7 +235,6 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
   static void onEndTest(void* self) {
     ASSERT(isMainThread());
     webkit_support::QuitMessageLoop();
-    webkit_support::RunAllPendingMessages();
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
     ASSERT(test);
     test->m_layerTreeHost.clear();
@@ -256,46 +256,31 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
       test->m_layerTreeHost->setNeedsRedraw();
   }
 
-  class TimeoutTask : public webkit_support::TaskAdaptor {
-   public:
-    explicit TimeoutTask(CCLayerTreeHostTest* test) : m_test(test) {}
-
-    void clearTest() { m_test = 0; }
-
-    virtual ~TimeoutTask() {
-      if (m_test)
-        m_test->clearTimeout();
-    }
-
-    virtual void Run() {
-      if (m_test)
-        m_test->timeout();
-    }
-
-   private:
-    CCLayerTreeHostTest* m_test;
-  };
-
-  virtual void runTest(bool threaded) {
-    m_settings.enableCompositorThread = threaded;
+  virtual void runTest() {
     webkit_support::PostDelayedTask(CCLayerTreeHostTest::onBeginTest,
                                     static_cast<void*>(this), 0);
-    m_timeoutTask = new TimeoutTask(this);
-    webkit_support::PostDelayedTask(
-        m_timeoutTask, 5000);  // webkit_support takes ownership of the task
+    webkit_support::PostDelayedTask(CCLayerTreeHostTest::testTimeout,
+                                    static_cast<void*>(this), 5000);
     webkit_support::RunMessageLoop();
+    m_running = false;
+    bool timedOut = m_timedOut;  // Save whether we're timed out in case
+                                 // RunAllPendingMessages has the timeout.
     webkit_support::RunAllPendingMessages();
-
-    if (m_timeoutTask)
-      m_timeoutTask->clearTest();
-
     ASSERT(!m_layerTreeHost.get());
     m_client.clear();
-    if (m_timedOut) {
+    if (timedOut) {
       FAIL() << "Test timed out";
       return;
     }
     afterTest();
+  }
+
+  static void testTimeout(void* self) {
+    CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
+    if (!test->m_running)
+      return;
+    test->m_timedOut = true;
+    test->endTest();
   }
 
   CCSettings m_settings;
@@ -305,15 +290,16 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
  private:
   bool m_beginning;
   bool m_endWhenBeginReturns;
+  bool m_running;
   bool m_timedOut;
 
   OwnPtr<WebThread> m_webThread;
-  RefPtr<CCScopedMainThreadProxy> m_mainThreadProxy;
-  TimeoutTask* m_timeoutTask;
 };
 
 void CCLayerTreeHostTest::doBeginTest() {
   ASSERT(isMainThread());
+  ASSERT(!m_running);
+  m_running = true;
   m_client = MockLayerTreeHostClient::create(this);
 
   RefPtr<LayerChromium> rootLayer = LayerChromium::create(0);
@@ -331,7 +317,7 @@ void CCLayerTreeHostTest::doBeginTest() {
 void CCLayerTreeHostTest::endTest() {
   // If we are called from the CCThread, re-call endTest on the main thread.
   if (!isMainThread())
-    m_mainThreadProxy->postTask(
+    CCMainThread::postTask(
         createMainThreadTask(this, &CCLayerTreeHostTest::endTest));
   else {
     // For the case where we endTest during beginTest(), set a flag to indicate
@@ -346,7 +332,10 @@ void CCLayerTreeHostTest::endTest() {
 
 class CCLayerTreeHostTestThreadOnly : public CCLayerTreeHostTest {
  public:
-  void runTest() { CCLayerTreeHostTest::runTest(true); }
+  virtual void runTest() {
+    if (m_settings.enableCompositorThread)
+      CCLayerTreeHostTest::runTest();
+  }
 };
 
 // Shortlived layerTreeHosts shouldn't die.
@@ -358,12 +347,9 @@ class CCLayerTreeHostTestShortlived1 : public CCLayerTreeHostTest {
 
   virtual void afterTest() {}
 };
-
-#define SINGLE_AND_MULTI_THREAD_TEST_F(TEST_FIXTURE_NAME)        \
-  TEST_F(TEST_FIXTURE_NAME, runSingleThread) { runTest(false); } \
-  TEST_F(TEST_FIXTURE_NAME, runMultiThread) { runTest(true); }
-
-SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestShortlived1)
+TEST_F(CCLayerTreeHostTestShortlived1, run) {
+  runTest();
+}
 
 // Shortlived layerTreeHosts shouldn't die with a commit in flight.
 class CCLayerTreeHostTestShortlived2 : public CCLayerTreeHostTest {
@@ -377,8 +363,9 @@ class CCLayerTreeHostTestShortlived2 : public CCLayerTreeHostTest {
 
   virtual void afterTest() {}
 };
-
-SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestShortlived2)
+TEST_F(CCLayerTreeHostTestShortlived2, run) {
+  runTest();
+}
 
 // Shortlived layerTreeHosts shouldn't die with a redraw in flight.
 class CCLayerTreeHostTestShortlived3 : public CCLayerTreeHostTest {
@@ -392,8 +379,9 @@ class CCLayerTreeHostTestShortlived3 : public CCLayerTreeHostTest {
 
   virtual void afterTest() {}
 };
-
-SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestShortlived3)
+TEST_F(CCLayerTreeHostTestShortlived3, run) {
+  runTest();
+}
 
 // Constantly redrawing layerTreeHosts shouldn't die when they commit
 class CCLayerTreeHostTestCommitingWithContinuousRedraw
@@ -426,13 +414,13 @@ class CCLayerTreeHostTestCommitingWithContinuousRedraw
   int m_numCompleteCommits;
   int m_numDraws;
 };
-
-SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestCommitingWithContinuousRedraw)
+TEST_F(CCLayerTreeHostTestCommitingWithContinuousRedraw, run) {
+  runTest();
+}
 
 // Two setNeedsCommits in a row should lead to at least 1 commit and at least 1
 // draw with frame 0.
-class CCLayerTreeHostTestSetNeedsCommit1
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestSetNeedsCommit1 : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsCommit1() : m_numCommits(0), m_numDraws(0) {}
 
@@ -460,15 +448,13 @@ class CCLayerTreeHostTestSetNeedsCommit1
   int m_numCommits;
   int m_numDraws;
 };
-
-TEST_F(CCLayerTreeHostTestSetNeedsCommit1, runMultiThread) {
+TEST_F(CCLayerTreeHostTestSetNeedsCommit1, run) {
   runTest();
 }
 
 // A setNeedsCommit should lead to 1 commit. Issuing a second commit after that
 // first committed frame draws should lead to another commit.
-class CCLayerTreeHostTestSetNeedsCommit2
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestSetNeedsCommit2 : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsCommit2() : m_numCommits(0), m_numDraws(0) {}
 
@@ -494,14 +480,13 @@ class CCLayerTreeHostTestSetNeedsCommit2
   int m_numCommits;
   int m_numDraws;
 };
-
-TEST_F(CCLayerTreeHostTestSetNeedsCommit2, runMultiThread) {
+TEST_F(CCLayerTreeHostTestSetNeedsCommit2, run) {
   runTest();
 }
 
 // 1 setNeedsRedraw after the first commit has completed should lead to 1
 // additional draw.
-class CCLayerTreeHostTestSetNeedsRedraw : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestSetNeedsRedraw : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsRedraw() : m_numCommits(0), m_numDraws(0) {}
 
@@ -518,7 +503,6 @@ class CCLayerTreeHostTestSetNeedsRedraw : public CCLayerTreeHostTestThreadOnly {
   }
 
   virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {
-    EXPECT_EQ(0, m_numDraws);
     m_numCommits++;
   }
 
@@ -531,8 +515,8 @@ class CCLayerTreeHostTestSetNeedsRedraw : public CCLayerTreeHostTestThreadOnly {
   int m_numCommits;
   int m_numDraws;
 };
-
-TEST_F(CCLayerTreeHostTestSetNeedsRedraw, runMultiThread) {
+TEST_F(CCLayerTreeHostTestSetNeedsRedraw, run) {
+  CCSettings setings;
   runTest();
 }
 
@@ -593,8 +577,7 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
   IntSize m_scrollAmount;
   int m_scrolls;
 };
-
-TEST_F(CCLayerTreeHostTestScrollSimple, runMultiThread) {
+TEST_F(CCLayerTreeHostTestScrollSimple, run) {
   runTest();
 }
 
@@ -662,9 +645,10 @@ class CCLayerTreeHostTestScrollMultipleRedraw
   IntSize m_scrollAmount;
   int m_scrolls;
 };
-
-TEST_F(CCLayerTreeHostTestScrollMultipleRedraw, runMultiThread) {
+TEST_F(CCLayerTreeHostTestScrollMultipleRedraw, run) {
   runTest();
 }
 
 }  // namespace
+
+#endif
