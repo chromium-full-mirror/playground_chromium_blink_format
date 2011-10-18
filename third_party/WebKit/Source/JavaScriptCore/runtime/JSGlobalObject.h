@@ -356,7 +356,7 @@ class JSGlobalObject : public JSVariableObject {
     m_rareData->weakMaps.add(map);
   }
 
-  void deregisterWeakMap(OpaqueJSWeakObjectMap* map) {
+  void unregisterWeakMap(OpaqueJSWeakObjectMap* map) {
     if (m_rareData)
       m_rareData->weakMaps.remove(map);
   }
