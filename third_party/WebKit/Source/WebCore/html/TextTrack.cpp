@@ -38,16 +38,24 @@
 
 namespace WebCore {
 
-TextTrack::TextTrack(const String& kind,
+TextTrack::TextTrack(TextTrackClient* client,
+                     const String& kind,
                      const String& label,
-                     const String& language)
+                     const String& language,
+                     Type trackType)
     : m_kind(kind),
       m_label(label),
       m_language(language),
       m_readyState(TextTrack::None),
-      m_mode(TextTrack::Showing) {}
+      m_mode(TextTrack::Showing),
+      m_client(client),
+      m_type(trackType) {}
 
-TextTrack::~TextTrack() {}
+TextTrack::~TextTrack() {
+  if (m_client)
+    m_client->textTrackRemoveCues(this, m_cues.get());
+  setClient(0);
+}
 
 String TextTrack::kind() const {
   return m_kind;
@@ -67,6 +75,8 @@ TextTrack::ReadyState TextTrack::readyState() const {
 
 void TextTrack::setReadyState(ReadyState state) {
   m_readyState = state;
+  if (m_client)
+    m_client->textTrackReadyStateChanged(this);
 }
 
 TextTrack::Mode TextTrack::mode() const {
@@ -77,9 +87,11 @@ void TextTrack::setMode(unsigned short mode, ExceptionCode& ec) {
   // 4.8.10.12.5 On setting the mode, if the new value is not either 0, 1, or 2,
   // the user agent must throw an INVALID_ACCESS_ERR exception.
   if (mode == TextTrack::Disabled || mode == TextTrack::Hidden ||
-      mode == TextTrack::Showing)
+      mode == TextTrack::Showing) {
     m_mode = static_cast<Mode>(mode);
-  else
+    if (m_client)
+      m_client->textTrackModeChanged(this);
+  } else
     ec = INVALID_ACCESS_ERR;
 }
 

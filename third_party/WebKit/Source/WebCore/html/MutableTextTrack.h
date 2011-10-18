@@ -37,12 +37,14 @@ namespace WebCore {
 
 class TextTrackCue;
 
-class MutableTextTrack : public TextTrack, public CueLoader {
+class MutableTextTrack : public TextTrack {
  public:
-  static PassRefPtr<MutableTextTrack> create(const String& kind,
-                                             const String& label,
-                                             const String& language) {
-    return adoptRef(new MutableTextTrack(kind, label, language));
+  static PassRefPtr<MutableTextTrack> create(
+      TextTrackClient* trackClient,
+      const String& kind,
+      const String& label = emptyString(),
+      const String& language = emptyString()) {
+    return adoptRef(new MutableTextTrack(trackClient, kind, label, language));
   }
   virtual ~MutableTextTrack() {}
 
@@ -53,7 +55,8 @@ class MutableTextTrack : public TextTrack, public CueLoader {
   virtual void fetchNewestCues(Vector<TextTrackCue*>&);
 
  private:
-  MutableTextTrack(const String& kind,
+  MutableTextTrack(TextTrackClient*,
+                   const String& kind,
                    const String& label,
                    const String& language);
 };

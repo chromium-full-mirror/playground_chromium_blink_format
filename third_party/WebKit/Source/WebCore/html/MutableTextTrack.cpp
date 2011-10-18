@@ -34,10 +34,15 @@
 
 namespace WebCore {
 
-MutableTextTrack::MutableTextTrack(const String& kind,
+MutableTextTrack::MutableTextTrack(TextTrackClient* trackClient,
+                                   const String& kind,
                                    const String& label,
                                    const String& language)
-    : TextTrack(kind, label, language) {}
+    : TextTrack(trackClient,
+                kind,
+                label,
+                language,
+                TextTrack::MutableTextTrack) {}
 
 void MutableTextTrack::addCue(PassRefPtr<TextTrackCue>) {
   // FIXME(62890): Implement.

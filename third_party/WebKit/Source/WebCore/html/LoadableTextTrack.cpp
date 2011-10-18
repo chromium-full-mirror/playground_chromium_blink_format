@@ -31,45 +31,43 @@
 
 namespace WebCore {
 
-LoadableTextTrack::LoadableTextTrack(const String& kind,
+LoadableTextTrack::LoadableTextTrack(TextTrackClient* trackClient,
+                                     TextTrackLoadingClient* loadingClient,
+                                     const String& kind,
                                      const String& label,
                                      const String& language,
                                      bool isDefault)
-    : TextTrack(kind, label, language), m_isDefault(isDefault) {}
+    : TextTrack(trackClient,
+                kind,
+                label,
+                language,
+                TextTrack::LoadableTextTrack),
+      m_loadingClient(loadingClient),
+      m_isDefault(isDefault) {}
 
 LoadableTextTrack::~LoadableTextTrack() {}
 
-void LoadableTextTrack::load(const String& url,
-                             ScriptExecutionContext* context) {
-  return m_parser.load(url, context, this);
+void LoadableTextTrack::load(const KURL& url, ScriptExecutionContext* context) {
+  if (!m_cueLoader)
+    m_cueLoader = CueLoader::create(this, context);
+  m_cueLoader->load(url);
 }
 
-bool LoadableTextTrack::supportsType(const String& url) {
-  return m_parser.supportsType(url);
+void LoadableTextTrack::newCuesAvailable(CueLoader* loader) {
+  ASSERT_UNUSED(loader, m_cueLoader == loader);
+
+  // FIXME(62885): Implement.
 }
 
-void LoadableTextTrack::newCuesParsed() {
-  // FIXME(62883): Fetch new cues from parser and temporarily store to give to
-  // CueLoaderClient when fetchNewCuesFromLoader is called.
-}
+void LoadableTextTrack::cueLoadingStarted(CueLoader* loader) {
+  ASSERT_UNUSED(loader, m_cueLoader == loader);
 
-void LoadableTextTrack::trackLoadStarted() {
   setReadyState(TextTrack::Loading);
 }
 
-void LoadableTextTrack::trackLoadError() {
-  setReadyState(TextTrack::Error);
-}
+void LoadableTextTrack::cueLoadingCompleted(CueLoader* loader, bool) {
+  ASSERT_UNUSED(loader, m_cueLoader == loader);
 
-void LoadableTextTrack::trackLoadCompleted() {
-  setReadyState(TextTrack::Loaded);
-}
-
-void LoadableTextTrack::newCuesLoaded() {
-  // FIXME(62885): Tell the client to fetch the latest cues.
-}
-
-void LoadableTextTrack::fetchNewestCues(Vector<TextTrackCue*>&) {
   // FIXME(62885): Implement.
 }
 
