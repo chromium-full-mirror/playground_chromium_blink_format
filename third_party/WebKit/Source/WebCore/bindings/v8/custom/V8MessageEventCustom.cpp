@@ -52,15 +52,6 @@ v8::Handle<v8::Value> V8MessageEvent::dataAccessorGetter(
 
   v8::Handle<v8::Value> result;
   switch (event->dataType()) {
-    case MessageEvent::DataTypeScriptValue: {
-      ScriptValue scriptValue = event->dataAsScriptValue();
-      if (scriptValue.hasNoValue())
-        result = v8::Null();
-      else
-        result = scriptValue.v8Value();
-      break;
-    }
-
     case MessageEvent::DataTypeSerializedScriptValue:
       if (SerializedScriptValue* serializedValue =
               event->dataAsSerializedScriptValue())
@@ -120,7 +111,8 @@ v8::Handle<v8::Value> V8MessageEvent::initMessageEventCallback(
   String typeArg = v8ValueToWebCoreString(args[0]);
   bool canBubbleArg = args[1]->BooleanValue();
   bool cancelableArg = args[2]->BooleanValue();
-  ScriptValue dataArg = ScriptValue(args[3]);
+  RefPtr<SerializedScriptValue> dataArg =
+      SerializedScriptValue::create(args[3]);
   String originArg = v8ValueToWebCoreString(args[4]);
   String lastEventIdArg = v8ValueToWebCoreString(args[5]);
 
@@ -139,9 +131,9 @@ v8::Handle<v8::Value> V8MessageEvent::initMessageEventCallback(
     if (!getMessagePortArray(args[7], *portArray))
       return v8::Undefined();
   }
-  event->initMessageEvent(typeArg, canBubbleArg, cancelableArg, dataArg,
-                          originArg, lastEventIdArg, sourceArg,
-                          portArray.release());
+  event->initMessageEvent(typeArg, canBubbleArg, cancelableArg,
+                          dataArg.release(), originArg, lastEventIdArg,
+                          sourceArg, portArray.release());
   v8::PropertyAttribute dataAttr =
       static_cast<v8::PropertyAttribute>(v8::DontDelete | v8::ReadOnly);
   SerializedScriptValue::deserializeAndSetProperty(
