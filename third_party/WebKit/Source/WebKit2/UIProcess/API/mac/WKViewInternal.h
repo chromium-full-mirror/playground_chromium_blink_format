@@ -112,4 +112,8 @@ _didFinishLoadingDataForCustomRepresentationWithSuggestedFilename:
 #endif
 
 - (void)_cacheWindowBottomCornerRect;
+
+- (NSInteger)spellCheckerDocumentTag;
+- (void)handleCorrectionPanelResult:(NSString*)result;
+
 @end
