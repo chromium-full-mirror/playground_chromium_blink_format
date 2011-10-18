@@ -305,7 +305,7 @@ void ewk_context_menu_item_append(Ewk_Context_Menu* menu,
  *
  * @see ewk_context_menu_item_list_get
  */
-Ewk_Context_Menu* ewk_context_menu_custom_get(const Ewk_Context_Menu* menu) {
+Ewk_Context_Menu* ewk_context_menu_customize(Ewk_Context_Menu* menu) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(menu, 0);
 
   evas_object_smart_callback_call(menu->view, "contextmenu,customize",
@@ -320,7 +320,7 @@ Ewk_Context_Menu* ewk_context_menu_custom_get(const Ewk_Context_Menu* menu) {
  *
  * @param o the context menu object
  */
-void ewk_context_menu_show(const Ewk_Context_Menu* menu) {
+void ewk_context_menu_show(Ewk_Context_Menu* menu) {
   EINA_SAFETY_ON_NULL_RETURN(menu);
 
   evas_object_smart_callback_call(menu->view, "contextmenu,show", menu);
