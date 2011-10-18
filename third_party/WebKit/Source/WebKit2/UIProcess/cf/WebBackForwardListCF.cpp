@@ -114,7 +114,8 @@ CFDictionaryRef WebBackForwardList::createCFDictionaryRepresentation(
     CFArrayAppendValue(entries.get(), entryDictionary.get());
   }
 
-  ASSERT(currentIndex < CFArrayGetCount(entries.get()));
+  ASSERT(currentIndex < CFArrayGetCount(entries.get()) &&
+         currentIndex >= static_cast<int>(NoCurrentItemIndex));
   RetainPtr<CFNumberRef> currentIndexNumber(
       AdoptCF, CFNumberCreate(0, kCFNumberIntType, &currentIndex));
 
@@ -229,8 +230,11 @@ bool WebBackForwardList::restoreFromCFDictionaryRepresentation(
         CFDataGetLength(backForwardData), generateWebBackForwardItemID()));
   }
 
-  m_current = currentIndex;
   m_entries = newEntries;
+  m_current = currentIndex;
+  // Perform a sanity check: in case we're out of range, we reset.
+  if (m_current != NoCurrentItemIndex && m_current >= newEntries.size())
+    m_current = NoCurrentItemIndex;
 
   return true;
 }
