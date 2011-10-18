@@ -25,14 +25,12 @@
 #define HTMLOptGroupElement_h
 
 #include "HTMLFormControlElement.h"
-#include "OptionGroupElement.h"
 
 namespace WebCore {
 
 class HTMLSelectElement;
 
-class HTMLOptGroupElement : public HTMLFormControlElement,
-                            public OptionGroupElement {
+class HTMLOptGroupElement : public HTMLFormControlElement {
  public:
   static PassRefPtr<HTMLOptGroupElement> create(const QualifiedName&,
                                                 Document*,
@@ -40,7 +38,7 @@ class HTMLOptGroupElement : public HTMLFormControlElement,
 
   HTMLSelectElement* ownerSelectElement() const;
 
-  virtual String groupLabelText() const;
+  String groupLabelText() const;
 
  private:
   HTMLOptGroupElement(const QualifiedName&, Document*, HTMLFormElement*);
