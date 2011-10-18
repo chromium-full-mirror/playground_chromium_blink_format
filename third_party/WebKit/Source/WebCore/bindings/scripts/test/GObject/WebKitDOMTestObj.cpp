@@ -1146,7 +1146,7 @@ static void webkit_dom_test_obj_set_property(GObject* object,
   WebCore::TestObj* coreSelf = WebKit::core(self);
   switch (prop_id) {
     case PROP_UNSIGNED_SHORT_ATTR: {
-      coreSelf->setUnsignedShortAttr((g_value_get_ushort(value)));
+      coreSelf->setUnsignedShortAttr((g_value_get_uint(value)));
       break;
     }
     case PROP_INT_ATTR: {
@@ -1535,7 +1535,7 @@ static void webkit_dom_test_obj_class_init(
                                                                 extra doc stuff
                                                                 here */
           0,                                                 /* min */
-          G_MAXUINT16,                                       /* max */
+          G_MAXUSHORT,                                       /* max */
           0,                                                 /* default */
           WEBKIT_PARAM_READWRITE));
   g_object_class_install_property(
