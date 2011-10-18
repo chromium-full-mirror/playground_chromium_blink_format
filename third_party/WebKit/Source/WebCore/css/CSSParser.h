@@ -284,6 +284,9 @@ class CSSParser {
   CSSRule* createStyleRule(Vector<OwnPtr<CSSParserSelector>>* selectors);
   CSSRule* createFontFaceRule();
   CSSRule* createPageRule(PassOwnPtr<CSSParserSelector> pageSelector);
+  CSSRule* createRegionStylingRule(
+      Vector<OwnPtr<CSSParserSelector>>* regionSelector,
+      CSSRuleList* rules);
   CSSRule* createMarginAtRule(CSSSelector::MarginBoxType marginBox);
   void startDeclarationsForMarginBox();
   void endDeclarationsForMarginBox();
@@ -314,6 +317,12 @@ class CSSParser {
     return &m_reusableSelectorVector;
   }
 
+  void setReusableRegionSelectorVector(
+      Vector<OwnPtr<CSSParserSelector>>* selectors);
+  Vector<OwnPtr<CSSParserSelector>>* reusableRegionSelectorVector() {
+    return &m_reusableRegionSelectorVector;
+  }
+
   void updateLastSelectorLineAndPosition();
 
   void clearProperties();
@@ -328,6 +337,7 @@ class CSSParser {
   CSSParserValueList* m_valueList;
   CSSProperty** m_parsedProperties;
   CSSSelectorList* m_selectorListForParseSelector;
+
   RefPtr<CSSPrimitiveValueCache> m_primitiveValueCache;
   unsigned m_numParsedProperties;
   unsigned m_maxParsedProperties;
@@ -431,6 +441,7 @@ class CSSParser {
   OwnPtr<Vector<OwnPtr<MediaQueryExp>>> m_floatingMediaQueryExpList;
 
   Vector<OwnPtr<CSSParserSelector>> m_reusableSelectorVector;
+  Vector<OwnPtr<CSSParserSelector>> m_reusableRegionSelectorVector;
 
   // defines units allowed for a certain property, used in parseUnit
   enum Units {
