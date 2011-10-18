@@ -126,6 +126,7 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("dumpTitleChanges", &LayoutTestController::dumpTitleChanges);
   bindMethod("dumpPermissionClientCallbacks",
              &LayoutTestController::dumpPermissionClientCallbacks);
+  bindMethod("dumpCreateView", &LayoutTestController::dumpCreateView);
   bindMethod("elementDoesAutoCompleteForElementWithId",
              &LayoutTestController::elementDoesAutoCompleteForElementWithId);
   bindMethod("evaluateInWebInspector",
@@ -462,6 +463,12 @@ void LayoutTestController::dumpTitleChanges(const CppArgumentList&,
 void LayoutTestController::dumpPermissionClientCallbacks(const CppArgumentList&,
                                                          CppVariant* result) {
   m_dumpPermissionClientCallbacks = true;
+  result->setNull();
+}
+
+void LayoutTestController::dumpCreateView(const CppArgumentList&,
+                                          CppVariant* result) {
+  m_dumpCreateView = true;
   result->setNull();
 }
 

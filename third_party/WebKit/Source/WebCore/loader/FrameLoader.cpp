@@ -1314,7 +1314,7 @@ void FrameLoader::loadURL(const KURL& newURL,
   if (m_pageDismissalEventBeingDispatched != NoDismissal)
     return;
 
-  NavigationAction action(newURL, newLoadType, isFormSubmission, event);
+  NavigationAction action(request, newLoadType, isFormSubmission, event);
 
   if (!targetFrame && !frameName.isEmpty()) {
     policyChecker()->checkNewWindowPolicy(
@@ -1397,7 +1397,7 @@ void FrameLoader::load(const ResourceRequest& request,
   }
 
   policyChecker()->checkNewWindowPolicy(
-      NavigationAction(request.url(), NavigationTypeOther),
+      NavigationAction(request, NavigationTypeOther),
       FrameLoader::callContinueLoadAfterNewWindowPolicy, request, 0, frameName,
       this);
 }
@@ -1492,7 +1492,7 @@ void FrameLoader::loadWithDocumentLoader(DocumentLoader* loader,
   if (shouldScrollToAnchor(isFormSubmission, httpMethod,
                            policyChecker()->loadType(), newURL)) {
     RefPtr<DocumentLoader> oldDocumentLoader = m_documentLoader;
-    NavigationAction action(newURL, policyChecker()->loadType(),
+    NavigationAction action(loader->request(), policyChecker()->loadType(),
                             isFormSubmission);
 
     oldDocumentLoader->setTriggeringAction(action);
@@ -1509,7 +1509,7 @@ void FrameLoader::loadWithDocumentLoader(DocumentLoader* loader,
     setPolicyDocumentLoader(loader);
     if (loader->triggeringAction().isEmpty())
       loader->setTriggeringAction(NavigationAction(
-          newURL, policyChecker()->loadType(), isFormSubmission));
+          loader->request(), policyChecker()->loadType(), isFormSubmission));
 
     if (Element* ownerElement = m_frame->ownerElement()) {
       // We skip dispatching the beforeload event if we've already
@@ -1641,7 +1641,7 @@ void FrameLoader::reload(bool endToEndReload) {
   // user.
   if (request.httpMethod() == "POST")
     loader->setTriggeringAction(
-        NavigationAction(request.url(), NavigationTypeFormResubmitted));
+        NavigationAction(request, NavigationTypeFormResubmitted));
 
   loader->setOverrideEncoding(m_documentLoader->overrideEncoding());
 
@@ -2835,7 +2835,7 @@ void FrameLoader::loadPostRequest(const ResourceRequest& inRequest,
   workingResourceRequest.setHTTPContentType(contentType);
   addExtraFieldsToRequest(workingResourceRequest, loadType, true);
 
-  NavigationAction action(url, loadType, true, event);
+  NavigationAction action(workingResourceRequest, loadType, true, event);
 
   if (!frameName.isEmpty()) {
     // The search for a target frame is done earlier in the case of form
@@ -3202,7 +3202,8 @@ void FrameLoader::continueLoadAfterNewWindowPolicy(
   if (!m_suppressOpenerInNewFrame)
     mainFrame->loader()->setOpener(frame.get());
   mainFrame->loader()->loadWithNavigationAction(
-      request, NavigationAction(), false, FrameLoadTypeStandard, formState);
+      request, NavigationAction(request), false, FrameLoadTypeStandard,
+      formState);
 }
 
 void FrameLoader::requestFromDelegate(ResourceRequest& request,
@@ -3379,7 +3380,6 @@ void FrameLoader::loadDifferentDocumentItem(HistoryItem* item,
     currentURL = documentLoader()->url();
   RefPtr<FormData> formData = item->formData();
 
-  bool addedExtraFields = false;
   ResourceRequest request(itemURL);
 
   if (!item->referrer().isNull())
@@ -3402,7 +3402,6 @@ void FrameLoader::loadDifferentDocumentItem(HistoryItem* item,
     // added for the FormData case.
     // See https://bugs.webkit.org/show_bug.cgi?id=22194 for more discussion.
     addExtraFieldsToRequest(request, m_loadType, true);
-    addedExtraFields = true;
 
     // FIXME: Slight hack to test if the NSURL cache contains the page we're
     // going to.
@@ -3418,10 +3417,10 @@ void FrameLoader::loadDifferentDocumentItem(HistoryItem* item,
     // navigation.
 
     if (ResourceHandle::willLoadFromCache(request, m_frame))
-      action = NavigationAction(itemURL, loadType, false);
+      action = NavigationAction(request, loadType, false);
     else {
       request.setCachePolicy(ReloadIgnoringCacheData);
-      action = NavigationAction(itemURL, NavigationTypeFormResubmitted);
+      action = NavigationAction(request, NavigationTypeFormResubmitted);
     }
   } else {
     switch (loadType) {
@@ -3448,11 +3447,12 @@ void FrameLoader::loadDifferentDocumentItem(HistoryItem* item,
         ASSERT_NOT_REACHED();
     }
 
-    action = NavigationAction(itemOriginalURL, loadType, false);
-  }
-
-  if (!addedExtraFields)
     addExtraFieldsToRequest(request, m_loadType, true);
+
+    ResourceRequest requestForOriginalURL(request);
+    requestForOriginalURL.setURL(itemOriginalURL);
+    action = NavigationAction(requestForOriginalURL, loadType, false);
+  }
 
   loadWithNavigationAction(request, action, false, loadType, 0);
 }
@@ -3640,7 +3640,7 @@ Frame* createWindow(Frame* openerFrame,
   if (!oldPage)
     return 0;
 
-  NavigationAction action;
+  NavigationAction action(requestWithReferrer.resourceRequest());
   Page* page = oldPage->chrome()->createWindow(openerFrame, requestWithReferrer,
                                                features, action);
   if (!page)

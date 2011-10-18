@@ -64,7 +64,7 @@ void PolicyChecker::checkNavigationPolicy(
     void* argument) {
   NavigationAction action = loader->triggeringAction();
   if (action.isEmpty()) {
-    action = NavigationAction(request.url(), NavigationTypeOther);
+    action = NavigationAction(request, NavigationTypeOther);
     loader->setTriggeringAction(action);
   }
 
