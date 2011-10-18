@@ -27,8 +27,6 @@
 #ifndef XPathEvaluator_h
 #define XPathEvaluator_h
 
-#if ENABLE(XPATH)
-
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
 #include <wtf/PassRefPtr.h>
@@ -63,7 +61,5 @@ class XPathEvaluator : public RefCounted<XPathEvaluator> {
   XPathEvaluator() {}
 };
 }
-
-#endif  // ENABLE(XPATH)
 
 #endif  // XPathEvaluator_h

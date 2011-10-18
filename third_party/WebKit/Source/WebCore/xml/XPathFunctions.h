@@ -27,8 +27,6 @@
 #ifndef XPathFunctions_h
 #define XPathFunctions_h
 
-#if ENABLE(XPATH)
-
 #include "XPathExpressionNode.h"
 
 namespace WebCore {
@@ -57,7 +55,5 @@ Function* createFunction(
 }  // namespace XPath
 
 }  // namespace WebCore
-
-#endif  // ENABLE(XPATH)
 
 #endif  // XPathFunctions_h

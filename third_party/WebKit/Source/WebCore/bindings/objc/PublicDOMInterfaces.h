@@ -213,7 +213,6 @@ WEBKIT_VERSION_1_3
                               root:(unsigned)
                         whatToShow:(id<DOMNodeFilter>)
                             filter:(BOOL)expandEntityReferences;
-#if ENABLE_XPATH
 - (DOMXPathExpression*)createExpression:(NSString*)
                              expression:(id<DOMXPathNSResolver>)resolver
     AVAILABLE_WEBKIT_VERSION_3_0_AND_LATER_BUT_DEPRECATED;
@@ -234,7 +233,6 @@ WEBKIT_VERSION_1_3
                        type:(unsigned short)type
                    inResult:(DOMXPathResult*)inResult
     AVAILABLE_WEBKIT_VERSION_3_0_AND_LATER;
-#endif
 - (BOOL)execCommand:(NSString*)command
       userInterface:(BOOL)userInterface
               value:(NSString*)value AVAILABLE_WEBKIT_VERSION_3_0_AND_LATER;

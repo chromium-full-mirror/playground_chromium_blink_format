@@ -68,11 +68,8 @@ enum ExceptionType {
   DOMExceptionType,
   RangeExceptionType,
   EventExceptionType,
-  XMLHttpRequestExceptionType
-#if ENABLE(XPATH)
-  ,
+  XMLHttpRequestExceptionType,
   XPathExceptionType
-#endif
 #if ENABLE(SVG)
   ,
   SVGExceptionType

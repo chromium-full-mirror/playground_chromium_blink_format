@@ -27,8 +27,6 @@
 #ifndef XPathPredicate_h
 #define XPathPredicate_h
 
-#if ENABLE(XPATH)
-
 #include "XPathExpressionNode.h"
 #include "XPathValue.h"
 
@@ -130,7 +128,5 @@ class Predicate {
 };
 }
 }
-
-#endif  // ENABLE(XPATH)
 
 #endif  // XPathPredicate_h

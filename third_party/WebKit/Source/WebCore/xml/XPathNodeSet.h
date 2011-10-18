@@ -26,8 +26,6 @@
 #ifndef XPathNodeSet_h
 #define XPathNodeSet_h
 
-#if ENABLE(XPATH)
-
 #include <wtf/Vector.h>
 #include <wtf/Forward.h>
 
@@ -91,5 +89,4 @@ class NodeSet {
 }
 }
 
-#endif  // ENABLE(XPATH)
 #endif  // XPathNodeSet_h

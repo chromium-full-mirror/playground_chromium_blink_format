@@ -482,7 +482,6 @@ PassRefPtr<EventListener> V8DOMWrapper::getEventListener(
 #endif
 }
 
-#if ENABLE(XPATH)
 // XPath-related utilities
 RefPtr<XPathNSResolver> V8DOMWrapper::getXPathNSResolver(
     v8::Handle<v8::Value> value,
@@ -494,6 +493,5 @@ RefPtr<XPathNSResolver> V8DOMWrapper::getXPathNSResolver(
     resolver = V8CustomXPathNSResolver::create(value->ToObject());
   return resolver;
 }
-#endif
 
 }  // namespace WebCore

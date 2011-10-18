@@ -27,8 +27,6 @@
 #include "config.h"
 #include "XPathEvaluator.h"
 
-#if ENABLE(XPATH)
-
 #include "ExceptionCode.h"
 #include "NativeXPathNSResolver.h"
 #include "Node.h"
@@ -71,5 +69,3 @@ PassRefPtr<XPathResult> XPathEvaluator::evaluate(const String& expression,
   return expr->evaluate(contextNode, type, result, ec);
 }
 }
-
-#endif  // ENABLE(XPATH)

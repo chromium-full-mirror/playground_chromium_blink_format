@@ -27,8 +27,6 @@
 #include "config.h"
 #include "XPathExpressionNode.h"
 
-#if ENABLE(XPATH)
-
 #include "Node.h"
 #include <wtf/StdLibExtras.h>
 
@@ -50,5 +48,3 @@ Expression::~Expression() {
 }
 }
 }
-
-#endif  // ENABLE(XPATH)

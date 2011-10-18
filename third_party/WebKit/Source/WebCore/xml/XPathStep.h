@@ -27,8 +27,6 @@
 #ifndef XPathStep_h
 #define XPathStep_h
 
-#if ENABLE(XPATH)
-
 #include "Node.h"
 #include "XPathExpressionNode.h"
 #include "XPathNodeSet.h"
@@ -123,7 +121,5 @@ class Step : public ParseNode {
 void optimizeStepPair(Step*, Step*, bool& dropSecondStep);
 }
 }
-
-#endif  // ENABLE(XPATH)
 
 #endif  // XPathStep_h

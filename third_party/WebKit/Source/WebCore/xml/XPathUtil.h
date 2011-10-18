@@ -27,8 +27,6 @@
 #ifndef XPathUtil_h
 #define XPathUtil_h
 
-#if ENABLE(XPATH)
-
 #include <wtf/Forward.h>
 #include <wtf/Vector.h>
 
@@ -49,7 +47,5 @@ String stringValue(Node*);
 bool isValidContextNode(Node*);
 }
 }
-
-#endif  // ENABLE(XPATH)
 
 #endif  // XPath_Util_H

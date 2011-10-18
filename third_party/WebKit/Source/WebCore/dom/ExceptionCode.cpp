@@ -30,13 +30,10 @@
 #include "IDBDatabaseException.h"
 #include "RangeException.h"
 #include "XMLHttpRequestException.h"
+#include "XPathException.h"
 
 #if ENABLE(SVG)
 #include "SVGException.h"
-#endif
-
-#if ENABLE(XPATH)
-#include "XPathException.h"
 #endif
 
 #if ENABLE(SQL_DATABASE)
@@ -139,7 +136,6 @@ static const char* const xmlHttpRequestExceptionDescriptions[] = {
     "A network error occured in synchronous requests.",
     "The user aborted a request in synchronous requests."};
 
-#if ENABLE(XPATH)
 static const char* const xpathExceptionNames[] = {"INVALID_EXPRESSION_ERR",
                                                   "TYPE_ERR"};
 
@@ -147,7 +143,6 @@ static const char* const xpathExceptionDescriptions[] = {
     "The expression had a syntax error or otherwise is not a legal expression "
     "according to the rules of the specific XPathEvaluator.",
     "The expression could not be converted to return the specified type."};
-#endif
 
 #if ENABLE(SVG)
 static const char* const svgExceptionNames[] = {
@@ -279,7 +274,6 @@ void getExceptionCodeDescription(ExceptionCode ec,
     // XMLHttpRequest exception codes start with 101 and we don't want 100 empty
     // elements in the name array
     nameTableOffset = XMLHttpRequestException::NETWORK_ERR;
-#if ENABLE(XPATH)
   } else if (code >= XPathException::XPathExceptionOffset &&
              code <= XPathException::XPathExceptionMax) {
     type = XPathExceptionType;
@@ -291,7 +285,6 @@ void getExceptionCodeDescription(ExceptionCode ec,
     // XPath exception codes start with 51 and we don't want 51 empty elements
     // in the name array
     nameTableOffset = XPathException::INVALID_EXPRESSION_ERR;
-#endif
 #if ENABLE(SVG)
   } else if (code >= SVGException::SVGExceptionOffset &&
              code <= SVGException::SVGExceptionMax) {

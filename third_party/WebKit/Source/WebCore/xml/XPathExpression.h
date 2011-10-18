@@ -27,8 +27,6 @@
 #ifndef XPathExpression_h
 #define XPathExpression_h
 
-#if ENABLE(XPATH)
-
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
 #include <wtf/PassRefPtr.h>
@@ -66,7 +64,5 @@ class XPathExpression : public RefCounted<XPathExpression> {
   XPath::Expression* m_topExpression;
 };
 }
-
-#endif  // ENABLE(XPATH)
 
 #endif  // XPathExpression_h

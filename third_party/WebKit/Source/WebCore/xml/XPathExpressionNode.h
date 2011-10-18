@@ -27,8 +27,6 @@
 #ifndef XPathExpressionNode_h
 #define XPathExpressionNode_h
 
-#if ENABLE(XPATH)
-
 #include "Node.h"
 #include "XPathValue.h"
 #include <wtf/HashMap.h>
@@ -107,7 +105,5 @@ class Expression : public ParseNode {
 };
 }
 }
-
-#endif  // ENABLE(XPATH)
 
 #endif  // EXPRESSION_H

@@ -27,8 +27,6 @@
 #ifndef XPathResult_h
 #define XPathResult_h
 
-#if ENABLE(XPATH)
-
 #include "XPathValue.h"
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
@@ -90,7 +88,5 @@ class XPathResult : public RefCounted<XPathResult> {
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(XPATH)
 
 #endif  // XPathResult_h

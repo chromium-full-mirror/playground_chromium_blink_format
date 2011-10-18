@@ -131,6 +131,10 @@ class TextResourceDecoder;
 class DocumentParser;
 class TreeWalker;
 class XMLHttpRequest;
+class XPathEvaluator;
+class XPathExpression;
+class XPathNSResolver;
+class XPathResult;
 
 #if ENABLE(SVG)
 class SVGDocumentExtensions;
@@ -138,13 +142,6 @@ class SVGDocumentExtensions;
 
 #if ENABLE(XSLT)
 class TransformSource;
-#endif
-
-#if ENABLE(XPATH)
-class XPathEvaluator;
-class XPathExpression;
-class XPathNSResolver;
-class XPathResult;
 #endif
 
 #if ENABLE(DASHBOARD_SUPPORT)
@@ -1005,7 +1002,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   void setDocType(PassRefPtr<DocumentType>);
 
-#if ENABLE(XPATH)
   // XPathEvaluator methods
   PassRefPtr<XPathExpression> createExpression(const String& expression,
                                                XPathNSResolver* resolver,
@@ -1017,7 +1013,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
                                    unsigned short type,
                                    XPathResult* result,
                                    ExceptionCode& ec);
-#endif  // ENABLE(XPATH)
 
   enum PendingSheetLayout {
     NoLayoutWithPendingSheets,
@@ -1521,9 +1516,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   FixedArray<NamedCollectionMap, NumNamedDocumentCachedTypes>
       m_nameCollectionInfo;
 
-#if ENABLE(XPATH)
   RefPtr<XPathEvaluator> m_xpathEvaluator;
-#endif
 
 #if ENABLE(SVG)
   OwnPtr<SVGDocumentExtensions> m_svgExtensions;

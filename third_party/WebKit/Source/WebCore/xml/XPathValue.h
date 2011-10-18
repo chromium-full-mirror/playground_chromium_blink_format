@@ -27,8 +27,6 @@
 #ifndef XPathValue_h
 #define XPathValue_h
 
-#if ENABLE(XPATH)
-
 #include "PlatformString.h"
 #include "XPathNodeSet.h"
 
@@ -129,7 +127,5 @@ inline Value::Value(bool value)
     : m_type(BooleanValue), m_bool(value), m_number(0) {}
 }
 }
-
-#endif  // ENABLE(XPATH)
 
 #endif  // XPath_Value_H

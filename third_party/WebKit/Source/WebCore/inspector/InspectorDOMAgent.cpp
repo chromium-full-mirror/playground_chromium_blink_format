@@ -78,10 +78,7 @@
 #include "ScriptEventListener.h"
 #include "StyleSheetList.h"
 #include "Text.h"
-
-#if ENABLE(XPATH)
 #include "XPathResult.h"
-#endif
 
 #include "markup.h"
 
@@ -233,7 +230,6 @@ class MatchXPathJob : public WebCore::MatchJob {
   virtual ~MatchXPathJob() {}
 
   virtual void match(ListHashSet<Node*>& resultCollector) {
-#if ENABLE(XPATH)
     if (m_query.isEmpty())
       return;
 
@@ -254,9 +250,6 @@ class MatchXPathJob : public WebCore::MatchJob {
         node = static_cast<Attr*>(node)->ownerElement();
       resultCollector.add(node);
     }
-#else
-    UNUSED_PARAM(resultCollector);
-#endif
   }
 };
 

@@ -26,8 +26,6 @@
 #ifndef JSCustomXPathNSResolver_h
 #define JSCustomXPathNSResolver_h
 
-#if ENABLE(XPATH)
-
 #include "XPathNSResolver.h"
 #include <runtime/JSValue.h>
 #include <wtf/Forward.h>
@@ -62,7 +60,5 @@ class JSCustomXPathNSResolver : public XPathNSResolver {
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(XPATH)
 
 #endif  // JSCustomXPathNSResolver_h
