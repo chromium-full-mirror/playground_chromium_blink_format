@@ -298,13 +298,15 @@ void JSObject::putWithAttributes(ExecState* exec,
 
 bool JSObject::hasProperty(ExecState* exec,
                            const Identifier& propertyName) const {
-  PropertySlot slot;
-  return const_cast<JSObject*>(this)->getPropertySlot(exec, propertyName, slot);
+  PropertyDescriptor descriptor;
+  return const_cast<JSObject*>(this)->getPropertyDescriptor(exec, propertyName,
+                                                            descriptor);
 }
 
 bool JSObject::hasProperty(ExecState* exec, unsigned propertyName) const {
-  PropertySlot slot;
-  return const_cast<JSObject*>(this)->getPropertySlot(exec, propertyName, slot);
+  PropertyDescriptor descriptor;
+  return const_cast<JSObject*>(this)->getPropertyDescriptor(
+      exec, Identifier::from(exec, propertyName), descriptor);
 }
 
 bool JSObject::deletePropertyVirtual(ExecState* exec,
@@ -343,9 +345,9 @@ bool JSObject::deleteProperty(JSCell* cell,
 
 bool JSObject::hasOwnProperty(ExecState* exec,
                               const Identifier& propertyName) const {
-  PropertySlot slot;
-  return const_cast<JSObject*>(this)->getOwnPropertySlotVirtual(
-      exec, propertyName, slot);
+  PropertyDescriptor descriptor;
+  return const_cast<JSObject*>(this)->getOwnPropertyDescriptor(
+      exec, propertyName, descriptor);
 }
 
 bool JSObject::deletePropertyVirtual(ExecState* exec, unsigned propertyName) {
