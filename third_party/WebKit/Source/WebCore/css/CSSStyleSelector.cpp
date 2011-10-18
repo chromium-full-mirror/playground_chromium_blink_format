@@ -2425,7 +2425,7 @@ void CSSStyleSelector::applyDeclarations(bool isImportant,
   if (startIndex == -1)
     return;
 
-  if (m_element && m_element->isLink()) {
+  if (m_style->insideLink() != NotInsideLink) {
     for (int i = startIndex; i <= endIndex; ++i) {
       CSSMutableStyleDeclaration* styleDeclaration =
           m_matchedDecls[i].styleDeclaration;
