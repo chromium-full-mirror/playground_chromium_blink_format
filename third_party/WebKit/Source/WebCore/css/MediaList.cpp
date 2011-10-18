@@ -65,13 +65,13 @@ namespace WebCore {
  * throw SYNTAX_ERR exception.
  */
 
-MediaList::MediaList(CSSStyleSheet* parentStyleSheet, bool fallbackToDescriptor)
-    : m_fallback(fallbackToDescriptor), m_parentStyleSheet(parentStyleSheet) {}
+MediaList::MediaList(CSSStyleSheet* parentSheet, bool fallbackToDescriptor)
+    : StyleBase(parentSheet), m_fallback(fallbackToDescriptor) {}
 
-MediaList::MediaList(CSSStyleSheet* parentStyleSheet,
+MediaList::MediaList(CSSStyleSheet* parentSheet,
                      const String& media,
                      bool fallbackToDescriptor)
-    : m_fallback(fallbackToDescriptor), m_parentStyleSheet(parentStyleSheet) {
+    : StyleBase(parentSheet), m_fallback(fallbackToDescriptor) {
   ExceptionCode ec = 0;
   setMediaText(media, ec);
   // FIXME: parsing can fail. The problem with failing constructor is that
@@ -88,7 +88,7 @@ MediaList::MediaList(CSSStyleSheet* parentStyleSheet,
 }
 
 MediaList::MediaList(CSSImportRule* parentRule, const String& media)
-    : m_fallback(false), m_parentStyleSheet(parentRule->parentStyleSheet()) {
+    : StyleBase(parentRule), m_fallback(false) {
   ExceptionCode ec = 0;
   setMediaText(media, ec);
   if (ec)
@@ -244,9 +244,9 @@ void MediaList::appendMediaQuery(PassOwnPtr<MediaQuery> mediaQuery) {
 }
 
 void MediaList::notifyChanged() {
-  if (!m_parentStyleSheet)
-    return;
-
-  m_parentStyleSheet->styleSheetChanged();
+  for (StyleBase* p = parent(); p; p = p->parent()) {
+    if (p->isCSSStyleSheet())
+      return static_cast<CSSStyleSheet*>(p)->styleSheetChanged();
+  }
 }
 }
