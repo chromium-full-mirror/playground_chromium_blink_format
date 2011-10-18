@@ -24,11 +24,13 @@
 #ifndef JSDOMBinding_h
 #define JSDOMBinding_h
 
+#include "CSSStyleSheet.h"
 #include "JSDOMGlobalObject.h"
 #include "JSDOMWrapper.h"
 #include "DOMWrapperWorld.h"
 #include "Document.h"
 #include "Element.h"
+#include "MediaList.h"
 #include "StyleBase.h"
 #include <heap/Weak.h>
 #include <runtime/FunctionPrototype.h>
@@ -228,6 +230,12 @@ inline void* root(StyleBase* styleBase) {
   if (Node* node = styleBase->node())
     return root(node);
   return styleBase;
+}
+
+inline void* root(MediaList* mediaList) {
+  if (CSSStyleSheet* parentStyleSheet = mediaList->parentStyleSheet())
+    return root(parentStyleSheet);
+  return 0;
 }
 
 const JSC::HashTable* getHashTableForGlobalData(
