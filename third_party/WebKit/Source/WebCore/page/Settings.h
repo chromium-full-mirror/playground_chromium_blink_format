@@ -487,6 +487,11 @@ class Settings {
     return m_asynchronousSpellCheckingEnabled;
   }
 
+  void setUnifiedTextCheckerEnabled(bool flag) {
+    m_unifiedTextCheckerEnabled = flag;
+  }
+  bool unifiedTextCheckerEnabled() const { return m_unifiedTextCheckerEnabled; }
+
   void setMemoryInfoEnabled(bool flag) { m_memoryInfoEnabled = flag; }
   bool memoryInfoEnabled() const { return m_memoryInfoEnabled; }
 
@@ -724,6 +729,7 @@ class Settings {
   bool m_fullScreenAPIEnabled : 1;
 #endif
   bool m_asynchronousSpellCheckingEnabled : 1;
+  bool m_unifiedTextCheckerEnabled : 1;
   bool m_memoryInfoEnabled : 1;
   bool m_interactiveFormValidation : 1;
   bool m_usePreHTML5ParserQuirks : 1;

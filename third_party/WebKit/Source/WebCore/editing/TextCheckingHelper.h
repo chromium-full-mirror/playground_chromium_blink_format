@@ -120,6 +120,8 @@ class TextCheckingHelper {
  private:
   EditorClient* m_client;
   RefPtr<Range> m_range;
+
+  bool unifiedTextCheckerEnabled() const;
 };
 
 void checkTextOfParagraph(TextCheckerClient*,
@@ -127,6 +129,8 @@ void checkTextOfParagraph(TextCheckerClient*,
                           int length,
                           TextCheckingTypeMask checkingTypes,
                           Vector<TextCheckingResult>& results);
+
+bool unifiedTextCheckerEnabled(const Frame*);
 
 }  // namespace WebCore
 

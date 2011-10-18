@@ -29,7 +29,9 @@
 
 #include "Document.h"
 #include "DocumentMarkerController.h"
+#include "Frame.h"
 #include "Range.h"
+#include "Settings.h"
 #include "TextCheckerClient.h"
 #include "TextIterator.h"
 #include "VisiblePosition.h"
@@ -227,7 +229,9 @@ String TextCheckingHelper::findFirstMisspellingOrBadGrammar(
     bool& outIsSpelling,
     int& outFirstFoundOffset,
     GrammarDetail& outGrammarDetail) {
-#if USE(UNIFIED_TEXT_CHECKING)
+  if (!unifiedTextCheckerEnabled())
+    return "";
+
   String firstFoundItem;
   String misspelledWord;
   String badGrammarPhrase;
@@ -383,14 +387,6 @@ String TextCheckingHelper::findFirstMisspellingOrBadGrammar(
     totalLengthProcessed += currentLength;
   }
   return firstFoundItem;
-#else
-  ASSERT_NOT_REACHED();
-  UNUSED_PARAM(checkGrammar);
-  UNUSED_PARAM(outIsSpelling);
-  UNUSED_PARAM(outFirstFoundOffset);
-  UNUSED_PARAM(outGrammarDetail);
-  return "";
-#endif  // USE(UNIFIED_TEXT_CHECKING)
 }
 
 int TextCheckingHelper::findFirstGrammarDetail(
@@ -586,7 +582,9 @@ Vector<String> TextCheckingHelper::guessesForMisspelledOrUngrammaticalRange(
     bool checkGrammar,
     bool& misspelled,
     bool& ungrammatical) const {
-#if USE(UNIFIED_TEXT_CHECKING)
+  if (!unifiedTextCheckerEnabled())
+    return Vector<String>();
+
   Vector<String> guesses;
   ExceptionCode ec;
   misspelled = false;
@@ -648,13 +646,6 @@ Vector<String> TextCheckingHelper::guessesForMisspelledOrUngrammaticalRange(
     }
   }
   return guesses;
-#else
-  ASSERT_NOT_REACHED();
-  UNUSED_PARAM(checkGrammar);
-  UNUSED_PARAM(misspelled);
-  UNUSED_PARAM(ungrammatical);
-  return Vector<String>();
-#endif  // USE(UNIFIED_TEXT_CHECKING)
 }
 
 void TextCheckingHelper::markAllMisspellings(
@@ -676,6 +667,17 @@ void TextCheckingHelper::markAllBadGrammar() {
   findFirstBadGrammar(ignoredGrammarDetail, ignoredOffset, true);
 }
 
+bool TextCheckingHelper::unifiedTextCheckerEnabled() const {
+  if (!m_range)
+    return false;
+
+  Document* doc = m_range->ownerDocument();
+  if (!doc)
+    return false;
+
+  return WebCore::unifiedTextCheckerEnabled(doc->frame());
+}
+
 void checkTextOfParagraph(TextCheckerClient* client,
                           const UChar* text,
                           int length,
@@ -693,5 +695,16 @@ void checkTextOfParagraph(TextCheckerClient* client,
   UNUSED_PARAM(checkingTypes);
   UNUSED_PARAM(results);
 #endif
+}
+
+bool unifiedTextCheckerEnabled(const Frame* frame) {
+  if (!frame)
+    return false;
+
+  const Settings* settings = frame->settings();
+  if (!settings)
+    return false;
+
+  return settings->unifiedTextCheckerEnabled();
 }
 }

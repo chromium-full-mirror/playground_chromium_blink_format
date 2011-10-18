@@ -494,6 +494,8 @@ class Editor {
                                    bool clearTypingStyle);
 
   Node* findEventTargetFromSelection() const;
+
+  bool unifiedTextCheckerEnabled() const;
 };
 
 inline void Editor::setStartNewKillRingSequence(bool flag) {
