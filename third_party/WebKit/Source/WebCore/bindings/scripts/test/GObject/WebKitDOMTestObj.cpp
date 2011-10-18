@@ -1535,7 +1535,7 @@ static void webkit_dom_test_obj_class_init(
                                                                 extra doc stuff
                                                                 here */
           0,                                                 /* min */
-          G_MAXUSHORT,                                       /* max */
+          G_MAXUINT,                                         /* max */
           0,                                                 /* default */
           WEBKIT_PARAM_READWRITE));
   g_object_class_install_property(
