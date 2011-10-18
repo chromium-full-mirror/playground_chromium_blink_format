@@ -91,8 +91,6 @@ bool CCLayerTreeHost::initialize() {
   m_settings.acceleratePainting =
       m_proxy->layerRendererCapabilities().usingAcceleratedPainting;
 
-  setNeedsCommitThenRedraw();
-
   m_contentsTextureManager = TextureManager::create(
       TextureManager::highLimitBytes(),
       m_proxy->layerRendererCapabilities().maxTextureSize);

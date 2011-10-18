@@ -39,6 +39,7 @@ namespace WebCore {
 class CCInputHandler;
 class CCLayerTreeHost;
 class CCScheduler;
+class CCScopedMainThreadProxy;
 class CCThread;
 class CCThreadProxySchedulerClient;
 class CCThreadProxyScrollControllerAdapter;
@@ -78,6 +79,7 @@ class CCThreadProxy : public CCProxy {
                            PassOwnPtr<CCScrollUpdateSet>);
 
   // Called on CCThread
+  void postBeginFrameAndCommitOnCCThread();
   PassOwnPtr<CCMainThread::Task> createBeginFrameAndCommitTaskOnCCThread();
   void obtainBeginFrameAndCommitTaskFromCCThread(CCCompletionEvent*,
                                                  CCMainThread::Task**);
@@ -119,6 +121,8 @@ class CCThreadProxy : public CCProxy {
 
   OwnPtr<CCScheduler> m_schedulerOnCCThread;
   OwnPtr<CCThreadProxySchedulerClient> m_schedulerClientOnCCThread;
+
+  RefPtr<CCScopedMainThreadProxy> m_mainThreadProxy;
 
   static CCThread* s_ccThread;
 };
