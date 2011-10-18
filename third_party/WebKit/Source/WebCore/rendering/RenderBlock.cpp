@@ -2845,10 +2845,12 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
       LayoutUnit ruleBottom = isHorizontalWritingMode()
                                   ? ruleTop + contentHeight()
                                   : ruleTop + ruleWidth;
+      BoxSide side = isHorizontalWritingMode()
+                         ? style()->isLeftToRightDirection() ? BSLeft : BSRight
+                         : style()->isLeftToRightDirection() ? BSTop : BSBottom;
       drawLineForBoxSide(paintInfo.context, ruleLeft, ruleTop, ruleRight,
-                         ruleBottom,
-                         style()->isLeftToRightDirection() ? BSLeft : BSRight,
-                         ruleColor, ruleStyle, 0, 0, antialias);
+                         ruleBottom, side, ruleColor, ruleStyle, 0, 0,
+                         antialias);
     }
 
     ruleLogicalLeft = currLogicalLeftOffset;
