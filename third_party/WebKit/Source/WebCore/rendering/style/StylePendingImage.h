@@ -54,6 +54,10 @@ class StylePendingImage : public StyleImage {
   }
   virtual bool imageHasRelativeWidth() const { return false; }
   virtual bool imageHasRelativeHeight() const { return false; }
+  virtual void computeIntrinsicDimensions(const RenderObject*,
+                                          Length& /* intrinsicWidth */,
+                                          Length& /* intrinsicHeight */,
+                                          FloatSize& /* intrinsicRatio */) {}
   virtual bool usesImageContainerSize() const { return false; }
   virtual void setContainerSizeForRenderer(const RenderObject*,
                                            const IntSize&) {}

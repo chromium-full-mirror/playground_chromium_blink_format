@@ -34,6 +34,8 @@
 namespace WebCore {
 
 class CachedResourceLoader;
+class Length;
+class FloatSize;
 class MemoryCache;
 class RenderObject;
 
@@ -73,6 +75,10 @@ class CachedImage : public CachedResource, public ImageObserver {
   IntSize imageSizeForRenderer(
       const RenderObject*,
       float multiplier);  // returns the size of the complete image.
+  void computeIntrinsicDimensions(const RenderObject*,
+                                  Length& intrinsicWidth,
+                                  Length& intrinsicHeight,
+                                  FloatSize& intrinsicRatio);
 
   virtual void didAddClient(CachedResourceClient*);
 
