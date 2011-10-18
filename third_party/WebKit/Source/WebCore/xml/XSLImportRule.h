@@ -56,8 +56,6 @@ class XSLImportRule : public StyleBase, private CachedStyleSheetClient {
  private:
   XSLImportRule(XSLStyleSheet* parentSheet, const String& href);
 
-  virtual bool isImportRule() const { return true; }
-
   virtual void setXSLStyleSheet(const String& href,
                                 const KURL& baseURL,
                                 const String& sheet);
