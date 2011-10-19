@@ -133,7 +133,7 @@ void SVGLineElement::svgAttributeChanged(const QualifiedName& attrName) {
     return;
 
   if (isLengthAttribute) {
-    renderer->setNeedsShapeUpdate();
+    renderer->setNeedsPathUpdate();
     RenderSVGResource::markForLayoutAndParentResourceInvalidation(renderer);
     return;
   }

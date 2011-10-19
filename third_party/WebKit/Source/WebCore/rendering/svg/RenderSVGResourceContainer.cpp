@@ -179,7 +179,7 @@ void RenderSVGResourceContainer::registerResource() {
 AffineTransform RenderSVGResourceContainer::transformOnNonScalingStroke(
     RenderObject* object,
     const AffineTransform& resourceTransform) {
-  if (!object->isSVGShape())
+  if (!object->isSVGPath())
     return resourceTransform;
 
   SVGStyledTransformableElement* element =

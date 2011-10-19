@@ -90,6 +90,7 @@ void SVGRenderSupport::mapLocalToContainer(
 bool SVGRenderSupport::prepareToRenderSVGContent(RenderObject* object,
                                                  PaintInfo& paintInfo) {
   ASSERT(object);
+
   RenderStyle* style = object->style();
   ASSERT(style);
 
@@ -169,8 +170,8 @@ void SVGRenderSupport::finishRenderSVGContent(RenderObject* object,
       SVGResourcesCache::cachedResourcesForRenderObject(object);
   if (resources) {
     if (RenderSVGResourceFilter* filter = resources->filter()) {
-      filter->postApplyResource(static_cast<RenderSVGShape*>(object),
-                                paintInfo.context, ApplyToDefaultMode, 0, 0);
+      filter->postApplyResource(object, paintInfo.context, ApplyToDefaultMode,
+                                /* path */ 0);
       paintInfo.context = savedContext;
     }
   }
@@ -256,9 +257,9 @@ void SVGRenderSupport::layoutChildren(RenderObject* start,
         if (element->isStyled() &&
             static_cast<SVGStyledElement*>(element)->hasRelativeLengths()) {
           // When the layout size changed and when using relative values tell
-          // the RenderSVGShape to update its shape object
-          if (child->isSVGShape())
-            toRenderSVGShape(child)->setNeedsShapeUpdate();
+          // the RenderSVGPath to update its Path object
+          if (child->isSVGPath())
+            toRenderSVGPath(child)->setNeedsPathUpdate();
 
           needsLayout = true;
         }

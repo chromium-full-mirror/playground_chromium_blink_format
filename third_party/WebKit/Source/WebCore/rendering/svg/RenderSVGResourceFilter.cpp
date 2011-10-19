@@ -289,8 +289,7 @@ bool RenderSVGResourceFilter::applyResource(RenderObject* object,
 void RenderSVGResourceFilter::postApplyResource(RenderObject* object,
                                                 GraphicsContext*& context,
                                                 unsigned short resourceMode,
-                                                const Path*,
-                                                const RenderSVGShape*) {
+                                                const Path*) {
   ASSERT(object);
   ASSERT(context);
 #ifndef NDEBUG
