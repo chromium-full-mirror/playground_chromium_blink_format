@@ -76,8 +76,8 @@ JSSharedWorkerConstructor::constructJSSharedWorker(ExecState* exec) {
   DOMWindow* window = asJSDOMWindow(exec->lexicalGlobalObject())->impl();
   ExceptionCode ec = 0;
   RefPtr<SharedWorker> worker =
-      SharedWorker::create(ustringToString(scriptURL), ustringToString(name),
-                           window->document(), ec);
+      SharedWorker::create(window->document(), ustringToString(scriptURL),
+                           ustringToString(name), ec);
   if (ec) {
     setDOMException(exec, ec);
     return JSValue::encode(JSValue());

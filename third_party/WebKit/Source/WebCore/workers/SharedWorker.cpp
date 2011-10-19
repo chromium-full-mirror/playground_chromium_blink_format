@@ -47,9 +47,9 @@ namespace WebCore {
 inline SharedWorker::SharedWorker(ScriptExecutionContext* context)
     : AbstractWorker(context) {}
 
-PassRefPtr<SharedWorker> SharedWorker::create(const String& url,
+PassRefPtr<SharedWorker> SharedWorker::create(ScriptExecutionContext* context,
+                                              const String& url,
                                               const String& name,
-                                              ScriptExecutionContext* context,
                                               ExceptionCode& ec) {
   RefPtr<SharedWorker> worker = adoptRef(new SharedWorker(context));
 

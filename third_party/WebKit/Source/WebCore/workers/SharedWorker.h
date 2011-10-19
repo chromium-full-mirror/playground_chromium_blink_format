@@ -40,9 +40,9 @@ namespace WebCore {
 
 class SharedWorker : public AbstractWorker {
  public:
-  static PassRefPtr<SharedWorker> create(const String& url,
+  static PassRefPtr<SharedWorker> create(ScriptExecutionContext*,
+                                         const String& url,
                                          const String& name,
-                                         ScriptExecutionContext*,
                                          ExceptionCode&);
   virtual ~SharedWorker();
 
