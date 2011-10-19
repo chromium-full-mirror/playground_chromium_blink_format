@@ -210,6 +210,8 @@ class SVGPathElement : public SVGStyledTransformableElement,
     SVGTests::synchronizeSystemLanguage(this);
   }
 
+  RenderObject* createRenderer(RenderArena*, RenderStyle*);
+
  private:
   OwnPtr<SVGPathByteStream> m_pathByteStream;
   mutable SVGSynchronizableAnimatedProperty<SVGPathSegList> m_pathSegList;

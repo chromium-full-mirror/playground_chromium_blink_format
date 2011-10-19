@@ -21,6 +21,7 @@
 #define RenderSVGResource_h
 
 #if ENABLE(SVG)
+#include "RenderSVGShape.h"
 #include "RenderStyleConstants.h"
 #include "SVGDocumentExtensions.h"
 
@@ -69,7 +70,8 @@ class RenderSVGResource {
   virtual void postApplyResource(RenderObject*,
                                  GraphicsContext*&,
                                  unsigned short,
-                                 const Path*) {}
+                                 const Path*,
+                                 const RenderSVGShape*) {}
   virtual FloatRect resourceBoundingBox(RenderObject*) = 0;
 
   virtual RenderSVGResourceType resourceType() const = 0;

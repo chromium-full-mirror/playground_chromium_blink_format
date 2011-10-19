@@ -187,7 +187,7 @@ void SVGTextRunRenderingContext::drawSVGGlyphs(GraphicsContext* context,
                                     textRenderer->scalingFactor());
       }
       activePaintingResource->postApplyResource(parentRenderObject, context,
-                                                resourceMode, &glyphPath);
+                                                resourceMode, &glyphPath, 0);
     }
 
     context->restore();
