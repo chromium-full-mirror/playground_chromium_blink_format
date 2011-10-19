@@ -97,6 +97,8 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void searchInContent(ErrorString*,
                        const String& scriptId,
                        const String& query,
+                       const bool* const optionalCaseSensitive,
+                       const bool* const optionalIsRegex,
                        RefPtr<InspectorArray>*);
   void setScriptSource(ErrorString*,
                        const String& scriptId,

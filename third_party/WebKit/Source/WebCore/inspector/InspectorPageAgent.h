@@ -122,7 +122,9 @@ class InspectorPageAgent {
   void searchInResource(ErrorString*,
                         const String& frameId,
                         const String& url,
-                        const String&,
+                        const String& query,
+                        const bool* const optionalCaseSensitive,
+                        const bool* const optionalIsRegex,
                         RefPtr<InspectorArray>*);
   void searchInResources(ErrorString*,
                          const String&,

@@ -98,10 +98,10 @@ static PassRefPtr<InspectorObject> buildObjectForSearchMatch(
   return result;
 }
 
-RegularExpression createSearchRegex(const String& text,
+RegularExpression createSearchRegex(const String& query,
                                     bool caseSensitive,
                                     bool isRegex) {
-  String regexSource = isRegex ? text : createSearchRegexSource(text);
+  String regexSource = isRegex ? query : createSearchRegexSource(query);
   return RegularExpression(
       regexSource, caseSensitive ? TextCaseSensitive : TextCaseInsensitive);
 }
@@ -122,12 +122,14 @@ int countRegularExpressionMatches(const RegularExpression& regex,
   return result;
 }
 
-PassRefPtr<InspectorArray> searchInTextByLines(const String& query,
-                                               const String& text) {
+PassRefPtr<InspectorArray> searchInTextByLines(const String& text,
+                                               const String& query,
+                                               const bool caseSensitive,
+                                               const bool isRegex) {
   RefPtr<InspectorArray> result = InspectorArray::create();
 
   RegularExpression regex =
-      ContentSearchUtils::createSearchRegex(query, false, false);
+      ContentSearchUtils::createSearchRegex(query, caseSensitive, isRegex);
   Vector<pair<int, String>> matches =
       getRegularExpressionMatchesByLines(regex, text);
 
