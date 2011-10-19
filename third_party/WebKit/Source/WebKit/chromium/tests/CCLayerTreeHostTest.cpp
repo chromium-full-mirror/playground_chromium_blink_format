@@ -348,7 +348,7 @@ void CCLayerTreeHostTest::endTest() {
 
 class CCLayerTreeHostTestThreadOnly : public CCLayerTreeHostTest {
  public:
-  void runTest() { CCLayerTreeHostTest::runTest(true); }
+  void runTestThreaded() { CCLayerTreeHostTest::runTest(true); }
 };
 
 // Shortlived layerTreeHosts shouldn't die.
@@ -464,7 +464,7 @@ class CCLayerTreeHostTestSetNeedsCommit1
 };
 
 TEST_F(CCLayerTreeHostTestSetNeedsCommit1, runMultiThread) {
-  runTest();
+  runTestThreaded();
 }
 
 // A setNeedsCommit should lead to 1 commit. Issuing a second commit after that
@@ -498,7 +498,7 @@ class CCLayerTreeHostTestSetNeedsCommit2
 };
 
 TEST_F(CCLayerTreeHostTestSetNeedsCommit2, runMultiThread) {
-  runTest();
+  runTestThreaded();
 }
 
 // 1 setNeedsRedraw after the first commit has completed should lead to 1
@@ -535,7 +535,7 @@ class CCLayerTreeHostTestSetNeedsRedraw : public CCLayerTreeHostTestThreadOnly {
 };
 
 TEST_F(CCLayerTreeHostTestSetNeedsRedraw, runMultiThread) {
-  runTest();
+  runTestThreaded();
 }
 
 class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
@@ -597,7 +597,7 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
 };
 
 TEST_F(CCLayerTreeHostTestScrollSimple, runMultiThread) {
-  runTest();
+  runTestThreaded();
 }
 
 class CCLayerTreeHostTestScrollMultipleRedraw
@@ -666,7 +666,7 @@ class CCLayerTreeHostTestScrollMultipleRedraw
 };
 
 TEST_F(CCLayerTreeHostTestScrollMultipleRedraw, runMultiThread) {
-  runTest();
+  runTestThreaded();
 }
 
 }  // namespace
