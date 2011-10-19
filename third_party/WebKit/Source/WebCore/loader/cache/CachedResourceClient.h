@@ -41,8 +41,7 @@ class CachedResourceClient {
     BaseResourceType,
     ImageType,
     FontType,
-    StyleSheetType,
-    RawResourceType
+    StyleSheetType
   };
 
   virtual ~CachedResourceClient() {}

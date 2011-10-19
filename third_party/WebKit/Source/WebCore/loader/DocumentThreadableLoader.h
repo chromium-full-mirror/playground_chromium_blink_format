@@ -31,9 +31,8 @@
 #ifndef DocumentThreadableLoader_h
 #define DocumentThreadableLoader_h
 
-#include "CachedRawResource.h"
-#include "CachedResourceHandle.h"
 #include "FrameLoaderTypes.h"
+#include "SubresourceLoaderClient.h"
 #include "ThreadableLoader.h"
 #include <wtf/Forward.h>
 #include <wtf/OwnPtr.h>
@@ -51,7 +50,7 @@ class ThreadableLoaderClient;
 
 class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
                                  public ThreadableLoader,
-                                 private CachedRawResourceClient {
+                                 private SubresourceLoaderClient {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
@@ -85,25 +84,27 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
                            const ResourceRequest&,
                            const ThreadableLoaderOptions&);
 
-  void clearResource();
+  virtual void willSendRequest(SubresourceLoader*,
+                               ResourceRequest&,
+                               const ResourceResponse& redirectResponse);
+  virtual void didSendData(SubresourceLoader*,
+                           unsigned long long bytesSent,
+                           unsigned long long totalBytesToBeSent);
 
-  // CachedRawResourceClient
-  virtual void dataSent(CachedResource*,
-                        unsigned long long bytesSent,
-                        unsigned long long totalBytesToBeSent);
-  virtual void responseReceived(CachedResource*, const ResourceResponse&);
-  virtual void dataReceived(CachedResource*, const char* data, int dataLength);
-  virtual void redirectReceived(CachedResource*,
-                                ResourceRequest&,
-                                const ResourceResponse&);
-  virtual void notifyFinished(CachedResource*);
+  virtual void didReceiveResponse(SubresourceLoader*, const ResourceResponse&);
+  virtual void didReceiveData(SubresourceLoader*, const char*, int dataLength);
+  virtual void didReceiveCachedMetadata(SubresourceLoader*,
+                                        const char*,
+                                        int dataLength);
+  virtual void didFinishLoading(SubresourceLoader*, double);
+  virtual void didFail(SubresourceLoader*, const ResourceError&);
+
 #if PLATFORM(CHROMIUM)
-  virtual void dataDownloaded(CachedResource*, int);
+  virtual void didDownloadData(SubresourceLoader*, int dataLength);
 #endif
 
   void didReceiveResponse(unsigned long identifier, const ResourceResponse&);
   void didFinishLoading(unsigned long identifier, double finishTime);
-  void didFail(const ResourceError&);
   void makeSimpleCrossOriginAccessRequest(const ResourceRequest& request);
   void makeCrossOriginAccessRequestWithPreflight(
       const ResourceRequest& request);
@@ -115,7 +116,7 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
 
   SecurityOrigin* securityOrigin() const;
 
-  CachedResourceHandle<CachedRawResource> m_resource;
+  RefPtr<SubresourceLoader> m_loader;
   ThreadableLoaderClient* m_client;
   Document* m_document;
   ThreadableLoaderOptions m_options;
