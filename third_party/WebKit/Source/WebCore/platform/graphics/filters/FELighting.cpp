@@ -478,13 +478,8 @@ bool FELighting::drawLighting(ByteArray* pixels, int width, int height) {
   return true;
 }
 
-void FELighting::apply() {
-  if (hasResult())
-    return;
+void FELighting::platformApplySoftware() {
   FilterEffect* in = inputEffect(0);
-  in->apply();
-  if (!in->hasResult())
-    return;
 
   ByteArray* srcPixelArray = createUnmultipliedImageResult();
   if (!srcPixelArray)

@@ -79,6 +79,22 @@ FilterEffect* FilterEffect::inputEffect(unsigned number) const {
   return m_inputEffects.at(number).get();
 }
 
+void FilterEffect::apply() {
+  if (hasResult())
+    return;
+  unsigned size = m_inputEffects.size();
+  for (unsigned i = 0; i < size; ++i) {
+    FilterEffect* in = m_inputEffects.at(i).get();
+    in->apply();
+    if (!in->hasResult())
+      return;
+  }
+  determineAbsolutePaintRect();
+
+  // Add platform specific apply functions here and return earlier.
+  platformApplySoftware();
+}
+
 void FilterEffect::clearResult() {
   if (m_imageBufferResult)
     m_imageBufferResult.clear();
@@ -253,7 +269,6 @@ void FilterEffect::copyPremultipliedImage(ByteArray* destination,
 ImageBuffer* FilterEffect::createImageBufferResult() {
   // Only one result type is allowed.
   ASSERT(!hasResult());
-  determineAbsolutePaintRect();
   if (m_absolutePaintRect.isEmpty())
     return 0;
   m_imageBufferResult =
@@ -269,7 +284,6 @@ ByteArray* FilterEffect::createUnmultipliedImageResult() {
   ASSERT(!hasResult());
   ASSERT(isFilterSizeValid(m_absolutePaintRect));
 
-  determineAbsolutePaintRect();
   if (m_absolutePaintRect.isEmpty())
     return 0;
   m_unmultipliedImageResult = ByteArray::create(
@@ -282,7 +296,6 @@ ByteArray* FilterEffect::createPremultipliedImageResult() {
   ASSERT(!hasResult());
   ASSERT(isFilterSizeValid(m_absolutePaintRect));
 
-  determineAbsolutePaintRect();
   if (m_absolutePaintRect.isEmpty())
     return 0;
   m_premultipliedImageResult = ByteArray::create(

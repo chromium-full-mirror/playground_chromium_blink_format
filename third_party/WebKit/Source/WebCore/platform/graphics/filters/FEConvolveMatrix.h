@@ -78,7 +78,7 @@ class FEConvolveMatrix : public FilterEffect {
   bool preserveAlpha() const;
   bool setPreserveAlpha(bool);
 
-  virtual void apply();
+  virtual void platformApplySoftware();
   virtual void dump();
 
   virtual void determineAbsolutePaintRect() {

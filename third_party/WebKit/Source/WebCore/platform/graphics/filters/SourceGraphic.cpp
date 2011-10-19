@@ -49,9 +49,7 @@ void SourceGraphic::determineAbsolutePaintRect() {
   setAbsolutePaintRect(enclosingIntRect(paintRect));
 }
 
-void SourceGraphic::apply() {
-  if (hasResult())
-    return;
+void SourceGraphic::platformApplySoftware() {
   ImageBuffer* resultImage = createImageBufferResult();
   Filter* filter = this->filter();
   if (!resultImage || !filter->sourceImage())

@@ -85,14 +85,8 @@ void FEDropShadow::determineAbsolutePaintRect() {
   setAbsolutePaintRect(enclosingIntRect(absolutePaintRect));
 }
 
-void FEDropShadow::apply() {
-  if (hasResult())
-    return;
-
+void FEDropShadow::platformApplySoftware() {
   FilterEffect* in = inputEffect(0);
-  in->apply();
-  if (!in->hasResult())
-    return;
 
   ImageBuffer* resultImage = createImageBufferResult();
   if (!resultImage)

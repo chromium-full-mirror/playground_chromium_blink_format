@@ -97,15 +97,9 @@ static inline unsigned char lighten(unsigned char colorA,
           255);
 }
 
-void FEBlend::apply() {
-  if (hasResult())
-    return;
+void FEBlend::platformApplySoftware() {
   FilterEffect* in = inputEffect(0);
   FilterEffect* in2 = inputEffect(1);
-  in->apply();
-  in2->apply();
-  if (!in->hasResult() || !in2->hasResult())
-    return;
 
   ASSERT(m_mode > FEBLEND_MODE_UNKNOWN);
   ASSERT(m_mode <= FEBLEND_MODE_LIGHTEN);

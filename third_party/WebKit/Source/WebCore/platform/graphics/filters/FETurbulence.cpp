@@ -398,9 +398,7 @@ void FETurbulence::fillRegionWorker(FillRegionParameters* parameters) {
 }
 #endif  // ENABLE(PARALLEL_JOBS)
 
-void FETurbulence::apply() {
-  if (hasResult())
-    return;
+void FETurbulence::platformApplySoftware() {
   ByteArray* pixelArray = createUnmultipliedImageResult();
   if (!pixelArray)
     return;

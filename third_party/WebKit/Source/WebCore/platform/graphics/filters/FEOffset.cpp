@@ -65,13 +65,8 @@ void FEOffset::determineAbsolutePaintRect() {
   setAbsolutePaintRect(enclosingIntRect(paintRect));
 }
 
-void FEOffset::apply() {
-  if (hasResult())
-    return;
+void FEOffset::platformApplySoftware() {
   FilterEffect* in = inputEffect(0);
-  in->apply();
-  if (!in->hasResult())
-    return;
 
   ImageBuffer* resultImage = createImageBufferResult();
   if (!resultImage)

@@ -57,8 +57,8 @@ void FEImage::determineAbsolutePaintRect() {
   setAbsolutePaintRect(enclosingIntRect(paintRect));
 }
 
-void FEImage::apply() {
-  if (!m_image.get() || hasResult())
+void FEImage::platformApplySoftware() {
+  if (!m_image.get())
     return;
 
   ImageBuffer* resultImage = createImageBufferResult();

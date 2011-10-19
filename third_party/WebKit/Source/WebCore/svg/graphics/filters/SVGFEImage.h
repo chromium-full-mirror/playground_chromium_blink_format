@@ -41,7 +41,7 @@ class FEImage : public FilterEffect {
     m_absoluteSubregion = absoluteSubregion;
   }
 
-  virtual void apply();
+  virtual void platformApplySoftware();
   virtual void dump();
 
   virtual void determineAbsolutePaintRect();

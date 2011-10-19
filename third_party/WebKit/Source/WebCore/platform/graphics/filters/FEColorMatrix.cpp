@@ -161,13 +161,8 @@ void effectType(ByteArray* pixelArray, const Vector<float>& values) {
   }
 }
 
-void FEColorMatrix::apply() {
-  if (hasResult())
-    return;
+void FEColorMatrix::platformApplySoftware() {
   FilterEffect* in = inputEffect(0);
-  in->apply();
-  if (!in->hasResult())
-    return;
 
   ImageBuffer* resultImage = createImageBufferResult();
   if (!resultImage)

@@ -154,13 +154,8 @@ static void gamma(unsigned char* values,
   }
 }
 
-void FEComponentTransfer::apply() {
-  if (hasResult())
-    return;
+void FEComponentTransfer::platformApplySoftware() {
   FilterEffect* in = inputEffect(0);
-  in->apply();
-  if (!in->hasResult())
-    return;
 
   ByteArray* pixelArray = createUnmultipliedImageResult();
   if (!pixelArray)

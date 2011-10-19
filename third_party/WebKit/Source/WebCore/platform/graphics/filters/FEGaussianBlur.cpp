@@ -286,13 +286,8 @@ void FEGaussianBlur::determineAbsolutePaintRect() {
   setAbsolutePaintRect(enclosingIntRect(absolutePaintRect));
 }
 
-void FEGaussianBlur::apply() {
-  if (hasResult())
-    return;
+void FEGaussianBlur::platformApplySoftware() {
   FilterEffect* in = inputEffect(0);
-  in->apply();
-  if (!in->hasResult())
-    return;
 
   ByteArray* srcPixelArray = createPremultipliedImageResult();
   if (!srcPixelArray)

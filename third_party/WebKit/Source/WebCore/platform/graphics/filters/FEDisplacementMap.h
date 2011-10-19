@@ -54,7 +54,7 @@ class FEDisplacementMap : public FilterEffect {
   float scale() const;
   bool setScale(float);
 
-  virtual void apply();
+  virtual void platformApplySoftware();
   virtual void dump();
 
   virtual void determineAbsolutePaintRect() {

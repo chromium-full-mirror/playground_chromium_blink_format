@@ -50,9 +50,7 @@ void SourceAlpha::determineAbsolutePaintRect() {
   setAbsolutePaintRect(enclosingIntRect(paintRect));
 }
 
-void SourceAlpha::apply() {
-  if (hasResult())
-    return;
+void SourceAlpha::platformApplySoftware() {
   ImageBuffer* resultImage = createImageBufferResult();
   Filter* filter = this->filter();
   if (!resultImage || !filter->sourceImage())

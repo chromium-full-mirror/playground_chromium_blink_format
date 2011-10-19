@@ -65,9 +65,7 @@ bool FEFlood::setFloodOpacity(float floodOpacity) {
   return true;
 }
 
-void FEFlood::apply() {
-  if (hasResult())
-    return;
+void FEFlood::platformApplySoftware() {
   ImageBuffer* resultImage = createImageBufferResult();
   if (!resultImage)
     return;

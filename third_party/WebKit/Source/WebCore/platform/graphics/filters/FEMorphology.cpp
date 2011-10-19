@@ -201,13 +201,8 @@ void FEMorphology::platformApply(PaintingData* paintingData) {
   platformApplyGeneric(paintingData, 0, paintingData->height);
 }
 
-void FEMorphology::apply() {
-  if (hasResult())
-    return;
+void FEMorphology::platformApplySoftware() {
   FilterEffect* in = inputEffect(0);
-  in->apply();
-  if (!in->hasResult())
-    return;
 
   ByteArray* dstPixelArray = createPremultipliedImageResult();
   if (!dstPixelArray)

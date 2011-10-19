@@ -80,7 +80,7 @@ class FEComponentTransfer : public FilterEffect {
   ComponentTransferFunction alphaFunction() const;
   void setAlphaFunction(const ComponentTransferFunction&);
 
-  virtual void apply();
+  virtual void platformApplySoftware();
   virtual void dump();
 
   virtual TextStream& externalRepresentation(TextStream&, int indention) const;
