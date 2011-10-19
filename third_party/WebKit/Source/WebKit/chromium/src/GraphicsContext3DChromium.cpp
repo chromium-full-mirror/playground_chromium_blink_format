@@ -1023,6 +1023,8 @@ DELEGATE_TO_IMPL_5(renderbufferStorageMultisampleCHROMIUM,
 DELEGATE_TO_IMPL(rateLimitOffscreenContextCHROMIUM)
 DELEGATE_TO_IMPL_R(getGraphicsResetStatusARB, GC3Denum)
 
+DELEGATE_TO_IMPL_1R(getTranslatedShaderSourceANGLE, Platform3DObject, String)
+
 //----------------------------------------------------------------------
 // GraphicsContext3D
 //
