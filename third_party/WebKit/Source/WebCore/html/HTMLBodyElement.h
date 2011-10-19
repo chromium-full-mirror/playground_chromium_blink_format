@@ -75,8 +75,6 @@ class HTMLBodyElement : public HTMLElement {
 
   virtual void insertedIntoDocument();
 
-  void createLinkDecl();
-
   virtual bool isURLAttribute(Attribute*) const;
 
   virtual bool supportsFocus() const;
@@ -91,10 +89,6 @@ class HTMLBodyElement : public HTMLElement {
   virtual int scrollWidth();
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
-
-  virtual void didMoveToNewOwnerDocument();
-
-  RefPtr<CSSMutableStyleDeclaration> m_linkDecl;
 };
 
 }  // namespace
