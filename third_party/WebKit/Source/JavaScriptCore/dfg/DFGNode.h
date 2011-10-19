@@ -275,14 +275,17 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
               macro(PutById, NodeMustGenerate | NodeClobbersWorld) macro(                                                           \
                   PutByIdDirect, NodeMustGenerate | NodeClobbersWorld)                                                              \
                   macro(CheckStructure, NodeMustGenerate) macro(                                                                    \
-                      PutStructure, NodeMustGenerate | NodeClobbersWorld)                                                           \
-                      macro(GetPropertyStorage, NodeResultStorage) macro(                                                           \
-                          GetByOffset,                                                                                              \
-                          NodeResultJS) macro(PutByOffset,                                                                          \
-                                              NodeMustGenerate |                                                                    \
-                                                  NodeClobbersWorld)                                                                \
-                          macro(GetArrayLength, NodeResultInt32) macro(                                                             \
-                              GetStringLength,                                                                                      \
+                      PutStructure,                                                                                                 \
+                      NodeMustGenerate |                                                                                            \
+                          NodeClobbersWorld) macro(GetPropertyStorage,                                                              \
+                                                   NodeResultStorage)                                                               \
+                      macro(GetByOffset, NodeResultJS) macro(                                                                       \
+                          PutByOffset,                                                                                              \
+                          NodeMustGenerate |                                                                                        \
+                              NodeClobbersWorld) macro(GetArrayLength,                                                              \
+                                                       NodeResultInt32)                                                             \
+                          macro(GetStringLength, NodeResultInt32) macro(                                                            \
+                              GetByteArrayLength,                                                                                   \
                               NodeResultInt32) macro(GetMethod,                                                                     \
                                                      NodeResultJS |                                                                 \
                                                          NodeMustGenerate)                                                          \
@@ -861,6 +864,10 @@ struct Node {
   }
 
   bool shouldSpeculateArray() { return isArrayPrediction(prediction()); }
+
+  bool shouldSpeculateByteArray() {
+    return !!(prediction() & PredictByteArray);
+  }
 
   bool shouldSpeculateArrayOrOther() {
     return isArrayOrOtherPrediction(prediction());

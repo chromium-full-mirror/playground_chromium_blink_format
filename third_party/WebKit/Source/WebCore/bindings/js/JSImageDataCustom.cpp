@@ -49,7 +49,7 @@ JSValue toJS(ExecState* exec,
   wrapper = CREATE_DOM_WRAPPER(exec, globalObject, ImageData, imageData);
   Identifier dataName(exec, "data");
   static const ClassInfo cpaClassInfo = {"CanvasPixelArray",
-                                         &JSByteArray::Base::s_info, 0, 0,
+                                         &JSByteArray::s_info, 0, 0,
                                          CREATE_METHOD_TABLE(JSByteArray)};
   Structure* cpaStructure = getCachedDOMStructure(globalObject, &cpaClassInfo);
   if (!cpaStructure)

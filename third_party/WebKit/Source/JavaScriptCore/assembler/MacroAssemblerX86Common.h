@@ -479,6 +479,11 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
                          address.index, address.scale);
   }
 
+  void store8(RegisterID src, BaseIndex address) {
+    m_assembler.movb_rm(src, address.offset, address.base, address.index,
+                        address.scale);
+  }
+
   // Floating-point operation:
   //
   // Presently only supports SSE, not x87 floating point.
@@ -630,6 +635,11 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
     m_assembler.cvttsd2si_rr(src, dest);
     return branch32(branchType ? NotEqual : Equal, dest,
                     TrustedImm32(0x80000000));
+  }
+
+  void truncateDoubleToInt32(FPRegisterID src, RegisterID dest) {
+    ASSERT(isSSE2Present());
+    m_assembler.cvttsd2si_rr(src, dest);
   }
 
   // Convert 'src' to an integer, and places the resulting 'dest'.

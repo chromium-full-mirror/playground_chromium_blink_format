@@ -580,6 +580,7 @@ class Propagator {
 
       case ValueToDouble:
       case GetArrayLength:
+      case GetByteArrayLength:
       case GetStringLength: {
         // This node should never be visible at this stage of compilation. It is
         // inserted by fixup(), which follows this phase.
@@ -749,9 +750,10 @@ class Propagator {
       case GetById: {
         bool isArray = isArrayPrediction(m_graph[node.child1()].prediction());
         bool isString = isStringPrediction(m_graph[node.child1()].prediction());
-        if (!isArray && !isString)
-          break;
+        bool isByteArray = m_graph[node.child1()].shouldSpeculateByteArray();
         if (!isInt32Prediction(m_graph[m_compileIndex].prediction()))
+          break;
+        if (!isArray && !isString && !isByteArray)
           break;
         if (m_codeBlock->identifier(node.identifierNumber()) !=
             m_globalData.propertyNames->length)
@@ -761,7 +763,14 @@ class Propagator {
         printf("  @%u -> %s", m_compileIndex,
                isArray ? "GetArrayLength" : "GetStringLength");
 #endif
-        node.op = isArray ? GetArrayLength : GetStringLength;
+        if (isArray)
+          node.op = GetArrayLength;
+        else if (isString)
+          node.op = GetStringLength;
+        else if (isByteArray)
+          node.op = GetByteArrayLength;
+        else
+          ASSERT_NOT_REACHED();
         break;
       }
 
@@ -1325,6 +1334,7 @@ class Propagator {
       case ArithMin:
       case ArithMax:
       case ArithSqrt:
+      case GetByteArrayLength:
       case GetCallee:
       case GetStringLength:
       case StringCharAt:
