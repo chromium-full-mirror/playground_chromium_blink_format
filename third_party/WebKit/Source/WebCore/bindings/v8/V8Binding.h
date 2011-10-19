@@ -84,7 +84,7 @@ class StringCache {
   RefPtr<StringImpl> m_lastStringImpl;
 };
 
-class AllowAllocation;
+class ConstructorMode;
 
 #ifndef NDEBUG
 typedef HashMap<v8::Value*, GlobalHandleInfo*> GlobalHandleMap;
@@ -157,29 +157,31 @@ class V8BindingPerIsolateData {
 
   V8HiddenPropertyName m_hiddenPropertyName;
 
-  bool m_currentAllocationsAllowed;
-  friend class AllowAllocation;
+  bool m_constructorMode;
+  friend class ConstructorMode;
 
 #ifndef NDEBUG
   GlobalHandleMap m_globalHandleMap;
 #endif
 };
 
-class AllowAllocation {
+class ConstructorMode {
  public:
-  AllowAllocation() {
+  enum Mode { WrapExistingObject, CreateNewObject };
+
+  ConstructorMode() {
     V8BindingPerIsolateData* data = V8BindingPerIsolateData::current();
-    m_previous = data->m_currentAllocationsAllowed;
-    data->m_currentAllocationsAllowed = true;
+    m_previous = data->m_constructorMode;
+    data->m_constructorMode = WrapExistingObject;
   }
 
-  ~AllowAllocation() {
+  ~ConstructorMode() {
     V8BindingPerIsolateData* data = V8BindingPerIsolateData::current();
-    data->m_currentAllocationsAllowed = m_previous;
+    data->m_constructorMode = m_previous;
   }
 
   static bool current() {
-    return V8BindingPerIsolateData::current()->m_currentAllocationsAllowed;
+    return V8BindingPerIsolateData::current()->m_constructorMode;
   }
 
  private:
@@ -200,7 +202,7 @@ v8::Local<v8::Object> SafeAllocation::newInstance(
     v8::Handle<v8::Function> function) {
   if (function.IsEmpty())
     return v8::Local<v8::Object>();
-  AllowAllocation allow;
+  ConstructorMode constructorMode;
   return function->NewInstance();
 }
 
@@ -208,7 +210,7 @@ v8::Local<v8::Object> SafeAllocation::newInstance(
     v8::Handle<v8::ObjectTemplate> objectTemplate) {
   if (objectTemplate.IsEmpty())
     return v8::Local<v8::Object>();
-  AllowAllocation allow;
+  ConstructorMode constructorMode;
   return objectTemplate->NewInstance();
 }
 
@@ -218,7 +220,7 @@ v8::Local<v8::Object> SafeAllocation::newInstance(
     v8::Handle<v8::Value> argv[]) {
   if (function.IsEmpty())
     return v8::Local<v8::Object>();
-  AllowAllocation allow;
+  ConstructorMode constructorMode;
   return function->NewInstance(argc, argv);
 }
 

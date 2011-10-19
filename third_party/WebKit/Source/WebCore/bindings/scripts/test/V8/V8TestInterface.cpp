@@ -53,7 +53,7 @@ v8::Handle<v8::Value> V8TestInterface::constructorCallback(
     return throwError("DOM object constructor cannot be called as a function.",
                       V8Proxy::TypeError);
 
-  if (AllowAllocation::current())
+  if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)
     return args.Holder();
   if (args.Length() < 1)
     return throwError("Not enough arguments", V8Proxy::TypeError);
