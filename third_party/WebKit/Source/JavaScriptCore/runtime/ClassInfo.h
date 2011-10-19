@@ -25,6 +25,7 @@
 #define ClassInfo_h
 
 #include "CallFrame.h"
+#include "ConstructData.h"
 
 namespace JSC {
 
@@ -37,10 +38,17 @@ struct MethodTable {
 
   typedef CallType (*GetCallDataFunctionPtr)(JSCell*, CallData&);
   GetCallDataFunctionPtr getCallData;
+
+  typedef ConstructType (*GetConstructDataFunctionPtr)(JSCell*, ConstructData&);
+  GetConstructDataFunctionPtr getConstructData;
 };
 
-#define CREATE_METHOD_TABLE(ClassName) \
-  {&ClassName::visitChildren, &ClassName::getCallData}, sizeof(ClassName)
+#define CREATE_METHOD_TABLE(ClassName)                    \
+  {                                                       \
+      &ClassName::visitChildren, &ClassName::getCallData, \
+      &ClassName::getConstructData,                       \
+  },                                                      \
+      sizeof(ClassName)
 
 struct ClassInfo {
   /**
