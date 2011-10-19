@@ -18,19 +18,19 @@
     Boston, MA 02110-1301, USA.
 */
 
-#ifndef WebUndoCommandQt_h
-#define WebUndoCommandQt_h
+#ifndef QtWebUndoCommand_h
+#define QtWebUndoCommand_h
 
 #include "WebEditCommandProxy.h"
 #include <QUndoCommand>
 #include <qglobal.h>
 #include <wtf/RefPtr.h>
 
-class WebUndoCommandQt : public QUndoCommand {
+class QtWebUndoCommand : public QUndoCommand {
  public:
-  WebUndoCommandQt(PassRefPtr<WebKit::WebEditCommandProxy>,
+  QtWebUndoCommand(PassRefPtr<WebKit::WebEditCommandProxy>,
                    QUndoCommand* parent = 0);
-  ~WebUndoCommandQt();
+  ~QtWebUndoCommand();
 
   void redo();
   void undo();
@@ -43,4 +43,4 @@ class WebUndoCommandQt : public QUndoCommand {
   bool m_inUndoRedo;
 };
 
-#endif  // WebUndoCommandQt_h
+#endif  // QtWebUndoCommand_h

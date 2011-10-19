@@ -21,9 +21,9 @@
 #ifndef qdesktopwebview_p_h
 #define qdesktopwebview_p_h
 
-#include "qdesktopwebpageproxy.h"
+#include "QtDesktopWebPageProxy.h"
+#include "QtViewInterface.h"
 #include "qwebnavigationcontroller.h"
-#include "ViewInterface.h"
 
 #include <QtCore/QObject>
 
@@ -31,8 +31,8 @@ class QDesktopWebView;
 class QFileDialog;
 
 class QDesktopWebViewPrivate : public QObject,
-                               public WebKit::ViewInterface,
-                               public WebKit::PolicyInterface {
+                               public WebKit::QtViewInterface,
+                               public WebKit::QtPolicyInterface {
   Q_OBJECT
  public:
   QDesktopWebViewPrivate(QDesktopWebView*,
@@ -45,7 +45,7 @@ class QDesktopWebViewPrivate : public QObject,
   void disableMouseEvents();
 
   QDesktopWebView* q;
-  QDesktopWebPageProxy page;
+  QtDesktopWebPageProxy page;
 
   bool isCrashed;
   QWebNavigationController* navigationController;
@@ -55,7 +55,7 @@ class QDesktopWebViewPrivate : public QObject,
   void onOpenPanelFinished(int result);
 
  private:
-  /* Implementation of ViewInterface */
+  // Implementation of QtViewInterface.
   virtual void setViewNeedsDisplay(const QRect&);
 
   virtual QSize drawingAreaSize();
@@ -101,12 +101,12 @@ class QDesktopWebViewPrivate : public QObject,
 
   virtual void chooseFiles(WKOpenPanelResultListenerRef,
                            const QStringList& selectedFileNames,
-                           ViewInterface::FileChooserType);
+                           QtViewInterface::FileChooserType);
 
   virtual void didMouseMoveOverElement(const QUrl&, const QString&);
 
-  // PolicyInterface.
-  virtual PolicyInterface::PolicyAction
+  // QtPolicyInterface.
+  virtual QtPolicyInterface::PolicyAction
   navigationPolicyForURL(const QUrl&, Qt::MouseButton, Qt::KeyboardModifiers);
 
   QSharedPointer<QMenu> activeMenu;

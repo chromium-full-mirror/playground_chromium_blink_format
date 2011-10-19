@@ -20,9 +20,9 @@
 
 #include "config.h"
 #include "qtouchwebpage.h"
-#include "qtouchwebpage_p.h"
 
-#include "qtouchwebpageproxy.h"
+#include "QtTouchWebPageProxy.h"
+#include "qtouchwebpage_p.h"
 #include <QApplication>
 #include <QGraphicsSceneMouseEvent>
 #include <QPainter>
@@ -67,7 +67,7 @@ QSGNode* QTouchWebPage::updatePaintNode(QSGNode* oldNode,
   if (!oldNode)
     oldNode = new QSGNode;
 
-  // A swap is on the queue, and SGUpdateQueue::applyUpdates will empty the
+  // A swap is on the queue, and QtSGUpdateQueue::applyUpdates will empty the
   // queue, so we know that
   // the old frame's buffers won't be used anymore (for buffers used all the way
   // from the web process
@@ -141,7 +141,7 @@ QWebPreferences* QTouchWebPage::preferences() const {
 QTouchWebPagePrivate::QTouchWebPagePrivate(QTouchWebPage* view)
     : q(view), page(0), navigationController(0), sgUpdateQueue(view) {}
 
-void QTouchWebPagePrivate::setPage(QTouchWebPageProxy* page) {
+void QTouchWebPagePrivate::setPage(QtTouchWebPageProxy* page) {
   ASSERT(!this->page);
   ASSERT(page);
   this->page = page;

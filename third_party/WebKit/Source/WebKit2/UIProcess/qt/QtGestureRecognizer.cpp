@@ -29,7 +29,7 @@
 namespace WebKit {
 
 QtGestureRecognizer::QtGestureRecognizer(
-    ViewportInteractionEngine* viewportInteractionEngine)
+    QtViewportInteractionEngine* viewportInteractionEngine)
     : m_viewportInteractionEngine(viewportInteractionEngine),
       m_state(NoGesture) {
   ASSERT(viewportInteractionEngine);

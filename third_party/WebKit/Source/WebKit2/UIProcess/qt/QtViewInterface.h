@@ -18,12 +18,12 @@
  *
  */
 
-#ifndef ViewInterface_h
-#define ViewInterface_h
+#ifndef QtViewInterface_h
+#define QtViewInterface_h
 
+#include <QMenu>
 #include <QtCore/QSharedPointer>
 #include <QtCore/QSize>
-#include <QMenu>
 #include <WebKit2/WKBase.h>
 
 class QWebError;
@@ -46,7 +46,7 @@ class ViewportArguments;
 
 namespace WebKit {
 
-class ViewInterface {
+class QtViewInterface {
  public:
   enum FileChooserType { SingleFileSelection, MultipleFilesSelection };
 
@@ -61,10 +61,10 @@ class ViewInterface {
 
   virtual void startDrag(Qt::DropActions supportedDropActions,
                          const QImage& dragImage,
-                         QMimeData* data,
+                         QMimeData*,
                          QPoint* clientPosition,
                          QPoint* globalPosition,
-                         Qt::DropAction* dropAction) = 0;
+                         Qt::DropAction*) = 0;
   virtual void didReceiveViewportArguments(
       const WebCore::ViewportArguments&) = 0;
 
@@ -103,4 +103,4 @@ class ViewInterface {
 };
 }
 
-#endif /* ViewInterface_h */
+#endif  // QtViewInterface_h

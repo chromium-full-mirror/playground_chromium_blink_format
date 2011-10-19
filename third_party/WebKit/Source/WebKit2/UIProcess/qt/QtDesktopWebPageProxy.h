@@ -18,58 +18,56 @@
  *
  */
 
-#ifndef qtouchwebpageproxy_h
-#define qtouchwebpageproxy_h
+#ifndef QtDesktopWebPageProxy_h
+#define QtDesktopWebPageProxy_h
 
 #include "DrawingAreaProxy.h"
-#include "QtPanGestureRecognizer.h"
-#include "QtPinchGestureRecognizer.h"
 #include "QtWebPageProxy.h"
-#include "TiledDrawingAreaProxy.h"
-#include "TouchViewInterface.h"
 #include <wtf/PassOwnPtr.h>
 
-namespace WebKit {
-class ViewportInteractionEngine;
-}
+class QDesktopWebViewPrivate;
 
 using namespace WebKit;
 
-class QTouchWebPageProxy : public QtWebPageProxy {
+class QtDesktopWebPageProxy : public QtWebPageProxy {
  public:
-  QTouchWebPageProxy(TouchViewInterface*, ViewportInteractionEngine*);
+  QtDesktopWebPageProxy(QDesktopWebViewPrivate*,
+                        WKContextRef,
+                        WKPageGroupRef = 0);
 
   virtual bool handleEvent(QEvent*);
 
-  void setVisibleContentRectAndScale(const QRectF&, float);
-  void setVisibleContentRectTrajectoryVector(const QPointF&);
-  void setResizesToContentsUsingLayoutSize(const QSize& targetLayoutSize);
-  void findZoomableAreaForPoint(const QPoint&);
-  void renderNextFrame();
-
  protected:
-  virtual void paintContent(QPainter* painter, const QRect& area);
+  void paintContent(QPainter*, const QRect& area);
 
  private:
+  /* PageClient overrides. */
   virtual PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
-  virtual void processDidCrash();
+  virtual void setViewportArguments(const WebCore::ViewportArguments&);
 #if ENABLE(TOUCH_EVENTS)
   virtual void doneWithTouchEvent(const NativeWebTouchEvent&,
                                   bool wasEventHandled);
 #endif
 
-  TouchViewInterface* touchViewInterface() const {
-    return static_cast<TouchViewInterface*>(m_viewInterface);
-  }
-  TiledDrawingAreaProxy* drawingArea() const {
-    return static_cast<WebKit::TiledDrawingAreaProxy*>(
-        m_webPageProxy->drawingArea());
-  }
+  virtual PassRefPtr<WebKit::WebPopupMenuProxy> createPopupMenuProxy(
+      WebKit::WebPageProxy*);
 
-  void touchEvent(QTouchEvent*);
+  virtual void timerEvent(QTimerEvent*);
 
-  QtPanGestureRecognizer m_panGestureRecognizer;
-  QtPinchGestureRecognizer m_pinchGestureRecognizer;
+  bool handleMouseMoveEvent(QMouseEvent*);
+  bool handleMousePressEvent(QMouseEvent*);
+  bool handleMouseReleaseEvent(QMouseEvent*);
+  bool handleMouseDoubleClickEvent(QMouseEvent*);
+  bool handleWheelEvent(QWheelEvent*);
+  bool handleHoverLeaveEvent(QHoverEvent*);
+  bool handleHoverMoveEvent(QHoverEvent*);
+  bool handleDragEnterEvent(QDragEnterEvent*);
+  bool handleDragLeaveEvent(QDragLeaveEvent*);
+  bool handleDragMoveEvent(QDragMoveEvent*);
+  bool handleDropEvent(QDropEvent*);
+
+  QPoint m_tripleClick;
+  QBasicTimer m_tripleClickTimer;
 };
 
-#endif /* qtouchwebpageproxy_h */
+#endif  // QtDesktopWebPageProxy_h

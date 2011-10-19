@@ -19,7 +19,7 @@
  */
 
 #include "config.h"
-#include "ViewportInteractionEngine.h"
+#include "QtViewportInteractionEngine.h"
 
 #include "PassOwnPtr.h"
 #include <QPointF>
@@ -56,7 +56,7 @@ static inline QRectF contentRectInViewportCoordinate(const QSGItem* content,
 // The public methods should create the guard if they might update content.
 class ViewportUpdateGuard {
  public:
-  ViewportUpdateGuard(ViewportInteractionEngine* viewportInteractionEngine)
+  ViewportUpdateGuard(QtViewportInteractionEngine* viewportInteractionEngine)
       : viewportInteractionEngine(viewportInteractionEngine),
         wasUpdatingContent(viewportInteractionEngine->m_isUpdatingContent),
         previousPosition(viewportInteractionEngine->m_content->pos()),
@@ -80,15 +80,16 @@ class ViewportUpdateGuard {
   }
 
  private:
-  ViewportInteractionEngine* const viewportInteractionEngine;
+  QtViewportInteractionEngine* const viewportInteractionEngine;
   const bool wasUpdatingContent;
   const QPointF previousPosition;
   const QSizeF previousSize;
   const qreal previousScale;
 };
 
-ViewportInteractionEngine::ViewportInteractionEngine(const QSGItem* viewport,
-                                                     QSGItem* content)
+QtViewportInteractionEngine::QtViewportInteractionEngine(
+    const QSGItem* viewport,
+    QSGItem* content)
     : m_viewport(viewport),
       m_content(content),
       m_isUpdatingContent(false),
@@ -106,15 +107,16 @@ ViewportInteractionEngine::ViewportInteractionEngine(const QSGItem* viewport,
           SLOT(contentViewportChanged()), Qt::DirectConnection);
 }
 
-ViewportInteractionEngine::~ViewportInteractionEngine() {}
+QtViewportInteractionEngine::~QtViewportInteractionEngine() {}
 
-void ViewportInteractionEngine::reset() {
+void QtViewportInteractionEngine::reset() {
   ViewportUpdateGuard guard(this);
   m_userInteractionFlags = UserHasNotInteractedWithContent;
   setConstraints(Constraints());
 }
 
-void ViewportInteractionEngine::setConstraints(const Constraints& constraints) {
+void QtViewportInteractionEngine::setConstraints(
+    const Constraints& constraints) {
   if (m_constraints == constraints)
     return;
 
@@ -132,14 +134,14 @@ void ViewportInteractionEngine::setConstraints(const Constraints& constraints) {
   updateContentIfNeeded();
 }
 
-void ViewportInteractionEngine::panGestureStarted() {
+void QtViewportInteractionEngine::panGestureStarted() {
   // FIXME: suspend the Web engine (stop animated GIF, etc).
   // FIXME: initialize physics for panning (stop animation, etc).
   m_userInteractionFlags |= UserHasMovedContent;
 }
 
-void ViewportInteractionEngine::panGestureRequestUpdate(qreal deltaX,
-                                                        qreal deltaY) {
+void QtViewportInteractionEngine::panGestureRequestUpdate(qreal deltaX,
+                                                          qreal deltaY) {
   ViewportUpdateGuard guard(this);
 
   QPointF itemPositionInItemCoords =
@@ -153,20 +155,20 @@ void ViewportInteractionEngine::panGestureRequestUpdate(qreal deltaX,
   emit viewportTrajectoryVectorChanged(QPointF(-deltaX, -deltaY));
 }
 
-void ViewportInteractionEngine::panGestureCancelled() {
+void QtViewportInteractionEngine::panGestureCancelled() {
   ViewportUpdateGuard guard(this);
   // FIXME: reset physics.
   panGestureEnded();
 }
 
-void ViewportInteractionEngine::panGestureEnded() {
+void QtViewportInteractionEngine::panGestureEnded() {
   ViewportUpdateGuard guard(this);
   animateContentIntoBoundariesIfNeeded();
   // FIXME: emit viewportTrajectoryVectorChanged(QPointF()) when the pan throw
   // animation ends and the page stops moving.
 }
 
-void ViewportInteractionEngine::pinchGestureStarted() {
+void QtViewportInteractionEngine::pinchGestureStarted() {
   if (!m_constraints.isUserScalable)
     return;
 
@@ -181,7 +183,7 @@ void ViewportInteractionEngine::pinchGestureStarted() {
   emit viewportTrajectoryVectorChanged(QPointF());
 }
 
-void ViewportInteractionEngine::pinchGestureRequestUpdate(
+void QtViewportInteractionEngine::pinchGestureRequestUpdate(
     const QPointF& pinchCenterInContentCoordinate,
     qreal totalScaleFactor) {
   if (!m_constraints.isUserScalable)
@@ -203,7 +205,7 @@ void ViewportInteractionEngine::pinchGestureRequestUpdate(
                     (newPinchCenterOnParent - oldPinchCenterOnParent));
 }
 
-void ViewportInteractionEngine::pinchGestureEnded() {
+void QtViewportInteractionEngine::pinchGestureEnded() {
   if (!m_constraints.isUserScalable)
     return;
 
@@ -215,7 +217,7 @@ void ViewportInteractionEngine::pinchGestureEnded() {
   m_pinchViewportUpdateDeferrer.clear();
 }
 
-void ViewportInteractionEngine::contentViewportChanged() {
+void QtViewportInteractionEngine::contentViewportChanged() {
   if (m_isUpdatingContent)
     return;
 
@@ -227,12 +229,12 @@ void ViewportInteractionEngine::contentViewportChanged() {
   emit viewportUpdateRequested();
 }
 
-void ViewportInteractionEngine::updateContentIfNeeded() {
+void QtViewportInteractionEngine::updateContentIfNeeded() {
   updateContentScaleIfNeeded();
   updateContentPositionIfNeeded();
 }
 
-void ViewportInteractionEngine::updateContentScaleIfNeeded() {
+void QtViewportInteractionEngine::updateContentScaleIfNeeded() {
   const qreal currentContentScale = m_content->scale();
   qreal contentScale = m_content->scale();
   if (!(m_userInteractionFlags & UserHasScaledContent))
@@ -248,7 +250,7 @@ void ViewportInteractionEngine::updateContentScaleIfNeeded() {
   }
 }
 
-void ViewportInteractionEngine::updateContentPositionIfNeeded() {
+void QtViewportInteractionEngine::updateContentPositionIfNeeded() {
   if (!(m_userInteractionFlags & UserHasMovedContent)) {
     m_content->setX(
         (m_viewport->width() -
@@ -263,12 +265,13 @@ void ViewportInteractionEngine::updateContentPositionIfNeeded() {
   // viewport, push it back in view
 }
 
-void ViewportInteractionEngine::animateContentIntoBoundariesIfNeeded() {
+void QtViewportInteractionEngine::animateContentIntoBoundariesIfNeeded() {
   animateContentScaleIntoBoundariesIfNeeded();
   animateContentPositionIntoBoundariesIfNeeded();
 }
 
-void ViewportInteractionEngine::animateContentPositionIntoBoundariesIfNeeded() {
+void QtViewportInteractionEngine::
+    animateContentPositionIntoBoundariesIfNeeded() {
   const QRectF contentGeometry =
       m_viewport->mapRectFromItem(m_content, m_content->boundingRect());
   QPointF newPos = contentGeometry.topLeft();
@@ -300,7 +303,7 @@ void ViewportInteractionEngine::animateContentPositionIntoBoundariesIfNeeded() {
     m_content->setPos(newPos);
 }
 
-void ViewportInteractionEngine::animateContentScaleIntoBoundariesIfNeeded() {
+void QtViewportInteractionEngine::animateContentScaleIntoBoundariesIfNeeded() {
   const qreal currentScale = m_content->scale();
   const qreal boundedScale = qBound(m_constraints.minimumScale, currentScale,
                                     m_constraints.maximumScale);
@@ -312,7 +315,7 @@ void ViewportInteractionEngine::animateContentScaleIntoBoundariesIfNeeded() {
   }
 }
 
-void ViewportInteractionEngine::scaleContent(
+void QtViewportInteractionEngine::scaleContent(
     const QPointF& centerInContentCoordinate,
     qreal scale) {
   QPointF oldPinchCenterOnParent =
@@ -324,5 +327,5 @@ void ViewportInteractionEngine::scaleContent(
                     (newPinchCenterOnParent - oldPinchCenterOnParent));
 }
 
-#include "moc_ViewportInteractionEngine.cpp"
+#include "moc_QtViewportInteractionEngine.cpp"
 }

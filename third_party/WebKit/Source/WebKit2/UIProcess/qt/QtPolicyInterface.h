@@ -18,14 +18,14 @@
  *
  */
 
-#ifndef PolicyInterface_h
-#define PolicyInterface_h
+#ifndef QtPolicyInterface_h
+#define QtPolicyInterface_h
 
 #include <QtCore/QUrl>
 
 namespace WebKit {
 
-class PolicyInterface {
+class QtPolicyInterface {
  public:
   enum PolicyAction { Use, Download, Ignore };
 
@@ -35,4 +35,4 @@ class PolicyInterface {
 };
 }
 
-#endif /* PolicyInterface_h */
+#endif  // QtPolicyInterface_h

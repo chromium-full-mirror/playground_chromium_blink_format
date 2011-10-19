@@ -18,8 +18,8 @@
  *
  */
 
-#ifndef SGTileNode_h
-#define SGTileNode_h
+#ifndef QtSGTileNode_h
+#define QtSGTileNode_h
 
 #include <QSGGeometryNode>
 #include <QSGOpaqueTextureMaterial>
@@ -32,9 +32,9 @@ QT_END_NAMESPACE
 
 namespace WebKit {
 
-class SGTileNode : public QSGGeometryNode {
+class QtSGTileNode : public QSGGeometryNode {
  public:
-  SGTileNode(QSGEngine*);
+  QtSGTileNode(QSGEngine*);
   void setBackBuffer(const QImage&,
                      const QRectF& sourceRect,
                      const QRectF& targetRect);
@@ -52,4 +52,4 @@ class SGTileNode : public QSGGeometryNode {
 };
 }
 
-#endif /* SGTileNode_h */
+#endif  // QtSGTileNode_h

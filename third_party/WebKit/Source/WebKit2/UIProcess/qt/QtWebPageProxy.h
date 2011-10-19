@@ -21,15 +21,13 @@
 #ifndef QtWebPageProxy_h
 #define QtWebPageProxy_h
 
-#include "config.h"
-
 #include "LayerTreeContext.h"
 #include "PageClient.h"
-#include "PolicyInterface.h"
+#include "QtPolicyInterface.h"
+#include "QtViewInterface.h"
 #include "qwebkittypes.h"
 #include "ShareableBitmap.h"
 #include "ViewportArguments.h"
-#include "ViewInterface.h"
 #include "WebContext.h"
 #include "WebPageProxy.h"
 #include <wtf/RefPtr.h>
@@ -71,8 +69,8 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
     WebActionCount
   };
 
-  QtWebPageProxy(WebKit::ViewInterface*,
-                 WebKit::PolicyInterface* = 0,
+  QtWebPageProxy(WebKit::QtViewInterface*,
+                 WebKit::QtPolicyInterface* = 0,
                  WKContextRef = 0,
                  WKPageGroupRef = 0);
   ~QtWebPageProxy();
@@ -206,8 +204,8 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
 
   virtual void paintContent(QPainter* painter, const QRect& area) = 0;
   RefPtr<WebKit::WebPageProxy> m_webPageProxy;
-  WebKit::ViewInterface* const m_viewInterface;
-  WebKit::PolicyInterface* const m_policyInterface;
+  WebKit::QtViewInterface* const m_viewInterface;
+  WebKit::QtPolicyInterface* const m_policyInterface;
 
  private:
   bool handleKeyPressEvent(QKeyEvent*);

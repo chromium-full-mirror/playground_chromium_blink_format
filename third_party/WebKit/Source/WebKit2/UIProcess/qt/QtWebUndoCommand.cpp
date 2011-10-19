@@ -19,20 +19,20 @@
 */
 
 #include "config.h"
-#include "WebUndoCommandQt.h"
+#include "QtWebUndoCommand.h"
 
 using namespace WebKit;
 
-WebUndoCommandQt::WebUndoCommandQt(PassRefPtr<WebEditCommandProxy> command,
+QtWebUndoCommand::QtWebUndoCommand(PassRefPtr<WebEditCommandProxy> command,
                                    QUndoCommand* parent)
     : QUndoCommand(parent),
       m_command(command),
       m_first(true),
       m_inUndoRedo(false) {}
 
-WebUndoCommandQt::~WebUndoCommandQt() {}
+QtWebUndoCommand::~QtWebUndoCommand() {}
 
-void WebUndoCommandQt::redo() {
+void QtWebUndoCommand::redo() {
   m_inUndoRedo = true;
 
   // Ignore the first redo called from QUndoStack::push().
@@ -47,7 +47,7 @@ void WebUndoCommandQt::redo() {
   m_inUndoRedo = false;
 }
 
-void WebUndoCommandQt::undo() {
+void QtWebUndoCommand::undo() {
   m_inUndoRedo = true;
 
   if (m_command)

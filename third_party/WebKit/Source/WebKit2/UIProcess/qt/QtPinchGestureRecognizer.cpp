@@ -26,7 +26,7 @@
 #include "config.h"
 #include "QtPinchGestureRecognizer.h"
 
-#include "ViewportInteractionEngine.h"
+#include "QtViewportInteractionEngine.h"
 #include <QtCore/QLineF>
 
 namespace WebKit {
@@ -52,7 +52,7 @@ static inline QPointF computeTouchCenter(
 }
 
 QtPinchGestureRecognizer::QtPinchGestureRecognizer(
-    ViewportInteractionEngine* interactionEngine)
+    QtViewportInteractionEngine* interactionEngine)
     : QtGestureRecognizer(interactionEngine) {
   reset();
 }

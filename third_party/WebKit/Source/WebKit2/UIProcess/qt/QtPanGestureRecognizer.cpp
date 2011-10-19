@@ -26,13 +26,13 @@
 
 #include "QtPanGestureRecognizer.h"
 
-#include "ViewportInteractionEngine.h"
+#include "QtViewportInteractionEngine.h"
 #include <QTouchEvent>
 
 namespace WebKit {
 
 QtPanGestureRecognizer::QtPanGestureRecognizer(
-    ViewportInteractionEngine* interactionEngine)
+    QtViewportInteractionEngine* interactionEngine)
     : QtGestureRecognizer(interactionEngine) {
   reset();
 }

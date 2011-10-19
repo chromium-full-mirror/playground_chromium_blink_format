@@ -40,12 +40,12 @@ Q_DECLARE_METATYPE(WebKit::WebContextMenuItemData);
 namespace WebKit {
 
 WebContextMenuProxyQt::WebContextMenuProxyQt(WebPageProxy* pageProxy,
-                                             ViewInterface* viewInterface)
+                                             QtViewInterface* viewInterface)
     : m_webPageProxy(pageProxy), m_viewInterface(viewInterface) {}
 
 PassRefPtr<WebContextMenuProxyQt> WebContextMenuProxyQt::create(
     WebPageProxy* pageProxy,
-    ViewInterface* viewInterface) {
+    QtViewInterface* viewInterface) {
   return adoptRef(new WebContextMenuProxyQt(pageProxy, viewInterface));
 }
 

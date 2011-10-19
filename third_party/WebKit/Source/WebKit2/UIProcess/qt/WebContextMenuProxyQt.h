@@ -35,7 +35,7 @@ class QMenu;
 class QtWebPageProxy;
 
 namespace WebKit {
-class ViewInterface;
+class QtViewInterface;
 class WebContextMenuItemData;
 class WebPageProxy;
 }
@@ -46,13 +46,13 @@ class WebContextMenuProxyQt : public QObject, public WebContextMenuProxy {
   Q_OBJECT
  public:
   static PassRefPtr<WebContextMenuProxyQt> create(WebPageProxy*,
-                                                  ViewInterface*);
+                                                  QtViewInterface*);
 
  private Q_SLOTS:
   void actionTriggered(bool);
 
  private:
-  WebContextMenuProxyQt(WebPageProxy*, ViewInterface*);
+  WebContextMenuProxyQt(WebPageProxy*, QtViewInterface*);
 
   virtual void showContextMenu(const WebCore::IntPoint&,
                                const Vector<WebContextMenuItemData>&);
@@ -62,7 +62,7 @@ class WebContextMenuProxyQt : public QObject, public WebContextMenuProxy {
       const Vector<WebContextMenuItemData>& items) const;
 
   WebPageProxy* const m_webPageProxy;
-  ViewInterface* const m_viewInterface;
+  QtViewInterface* const m_viewInterface;
 };
 
 }  // namespace WebKit

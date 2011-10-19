@@ -26,9 +26,9 @@
 #include "WKURLQt.h"
 #include "qweberror.h"
 #include "qweberror_p.h"
-#include <PolicyInterface.h>
+#include <QtPolicyInterface.h>
+#include <QtViewInterface.h>
 #include <QtWebPageProxy.h>
-#include <ViewInterface.h>
 #include <WKArray.h>
 #include <WKFrame.h>
 #include <WKFramePolicyListener.h>
@@ -46,14 +46,14 @@ static QtWebPageProxy* toQtWebPageProxy(const void* clientInfo) {
   return 0;
 }
 
-static inline ViewInterface* toViewInterface(const void* clientInfo) {
+static inline QtViewInterface* toQtViewInterface(const void* clientInfo) {
   ASSERT(clientInfo);
-  return reinterpret_cast<ViewInterface*>(const_cast<void*>(clientInfo));
+  return reinterpret_cast<QtViewInterface*>(const_cast<void*>(clientInfo));
 }
 
-static inline PolicyInterface* toPolicyInterface(const void* clientInfo) {
+static inline QtPolicyInterface* toQtPolicyInterface(const void* clientInfo) {
   ASSERT(clientInfo);
-  return reinterpret_cast<PolicyInterface*>(const_cast<void*>(clientInfo));
+  return reinterpret_cast<QtPolicyInterface*>(const_cast<void*>(clientInfo));
 }
 
 static void dispatchLoadSucceeded(WKFrameRef frame, const void* clientInfo) {
@@ -171,7 +171,7 @@ void qt_wk_runJavaScriptAlert(WKPageRef page,
                               WKFrameRef frame,
                               const void* clientInfo) {
   QString qAlertText = WKStringCopyQString(alertText);
-  toViewInterface(clientInfo)->runJavaScriptAlert(qAlertText);
+  toQtViewInterface(clientInfo)->runJavaScriptAlert(qAlertText);
 }
 
 bool qt_wk_runJavaScriptConfirm(WKPageRef,
@@ -179,7 +179,7 @@ bool qt_wk_runJavaScriptConfirm(WKPageRef,
                                 WKFrameRef,
                                 const void* clientInfo) {
   QString qMessage = WKStringCopyQString(message);
-  return toViewInterface(clientInfo)->runJavaScriptConfirm(qMessage);
+  return toQtViewInterface(clientInfo)->runJavaScriptConfirm(qMessage);
 }
 
 static inline WKStringRef createNullWKString() {
@@ -195,7 +195,7 @@ WKStringRef qt_wk_runJavaScriptPrompt(WKPageRef,
   QString qMessage = WKStringCopyQString(message);
   QString qDefaultValue = WKStringCopyQString(defaultValue);
   bool ok = false;
-  QString result = toViewInterface(clientInfo)
+  QString result = toQtViewInterface(clientInfo)
                        ->runJavaScriptPrompt(qMessage, qDefaultValue, ok);
   if (!ok)
     return createNullWKString();
@@ -204,7 +204,7 @@ WKStringRef qt_wk_runJavaScriptPrompt(WKPageRef,
 
 void qt_wk_setStatusText(WKPageRef, WKStringRef text, const void* clientInfo) {
   QString qText = WKStringCopyQString(text);
-  toViewInterface(clientInfo)->didChangeStatusText(qText);
+  toQtViewInterface(clientInfo)->didChangeStatusText(qText);
 }
 
 void qt_wk_runOpenPanel(WKPageRef,
@@ -219,11 +219,11 @@ void qt_wk_runOpenPanel(WKPageRef,
     for (unsigned i = 0; wkSelectedFileNames.size(); ++i)
       selectedFileNames += wkSelectedFileNames.at(i);
 
-  ViewInterface::FileChooserType allowMultipleFiles =
+  QtViewInterface::FileChooserType allowMultipleFiles =
       WKOpenPanelParametersGetAllowsMultipleFiles(parameters)
-          ? ViewInterface::MultipleFilesSelection
-          : ViewInterface::SingleFileSelection;
-  toViewInterface(clientInfo)
+          ? QtViewInterface::MultipleFilesSelection
+          : QtViewInterface::SingleFileSelection;
+  toQtViewInterface(clientInfo)
       ->chooseFiles(listener, selectedFileNames, allowMultipleFiles);
 }
 
@@ -236,7 +236,7 @@ void qt_wk_mouseDidMoveOverElement(WKPageRef page,
       WKURLCopyQUrl(WKHitTestResultCopyAbsoluteLinkURL(hitTestResult));
   const QString linkTitle =
       WKStringCopyQString(WKHitTestResultCopyLinkTitle(hitTestResult));
-  toViewInterface(clientInfo)
+  toQtViewInterface(clientInfo)
       ->didMouseMoveOverElement(absoluteLinkUrl, linkTitle);
 }
 
@@ -274,22 +274,22 @@ void qt_wk_decidePolicyForNavigationAction(WKPageRef page,
                                            WKFramePolicyListenerRef listener,
                                            WKTypeRef userData,
                                            const void* clientInfo) {
-  PolicyInterface* policyInterface = toPolicyInterface(clientInfo);
+  QtPolicyInterface* policyInterface = toQtPolicyInterface(clientInfo);
   WKURLRef requestURL = WKURLRequestCopyURL(request);
   QUrl qUrl = WKURLCopyQUrl(requestURL);
   WKRelease(requestURL);
 
-  PolicyInterface::PolicyAction action =
+  QtPolicyInterface::PolicyAction action =
       policyInterface->navigationPolicyForURL(
           qUrl, toQtMouseButton(mouseButton), toQtKeyboardModifiers(modifiers));
   switch (action) {
-    case PolicyInterface::Use:
+    case QtPolicyInterface::Use:
       WKFramePolicyListenerUse(listener);
       break;
-    case PolicyInterface::Download:
+    case QtPolicyInterface::Download:
       WKFramePolicyListenerDownload(listener);
       break;
-    case PolicyInterface::Ignore:
+    case QtPolicyInterface::Ignore:
       WKFramePolicyListenerIgnore(listener);
       break;
   }
