@@ -21,6 +21,8 @@
 #include "config.h"
 #include "GeolocationClientGtk.h"
 
+#if ENABLE(CLIENT_BASED_GEOLOCATION)
+
 #include "Chrome.h"
 #include "Geolocation.h"
 #include "GeolocationController.h"
@@ -199,3 +201,5 @@ void GeolocationClient::errorOccured(const char* message) {
   core(m_webView)->geolocationController()->errorOccurred(error.get());
 }
 }
+
+#endif  // ENABLE(CLIENT_BASED_GEOLOCATION)
