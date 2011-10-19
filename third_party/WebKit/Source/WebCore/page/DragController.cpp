@@ -692,19 +692,22 @@ static Image* getImage(Element* element) {
              : 0;
 }
 
-static void prepareClipboardForImageDrag(Frame* src,
+static void prepareClipboardForImageDrag(Frame* source,
                                          Clipboard* clipboard,
                                          Element* node,
                                          const KURL& linkURL,
                                          const KURL& imageURL,
                                          const String& label) {
-  RefPtr<Range> range = src->document()->createRange();
-  ExceptionCode ec = 0;
-  range->selectNode(node, ec);
-  ASSERT(!ec);
-  src->selection()->setSelection(VisibleSelection(range.get(), DOWNSTREAM));
+  if (node->isContentRichlyEditable()) {
+    RefPtr<Range> range = source->document()->createRange();
+    ExceptionCode ec = 0;
+    range->selectNode(node, ec);
+    ASSERT(!ec);
+    source->selection()->setSelection(
+        VisibleSelection(range.get(), DOWNSTREAM));
+  }
   clipboard->declareAndWriteDragImage(
-      node, !linkURL.isEmpty() ? linkURL : imageURL, label, src);
+      node, !linkURL.isEmpty() ? linkURL : imageURL, label, source);
 }
 
 static IntPoint dragLocForDHTMLDrag(const IntPoint& mouseDraggedPoint,

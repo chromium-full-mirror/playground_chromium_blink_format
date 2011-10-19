@@ -382,6 +382,7 @@ class Node : public EventTarget,
   virtual Node* focusDelegate();
 
   bool isContentEditable();
+  bool isContentRichlyEditable();
 
   bool rendererIsEditable() const { return rendererIsEditable(Editable); }
   bool rendererIsRichlyEditable() const {
