@@ -40,8 +40,7 @@ class StringObject : public JSWrapperObject {
   }
   static StringObject* create(ExecState* exec,
                               Structure* structure,
-                              const UString& str) {
-    JSString* string = jsString(exec, str);
+                              JSString* string) {
     StringObject* object = new (allocateCell<StringObject>(*exec->heap()))
         StringObject(exec->globalData(), structure);
     object->finishCreation(exec->globalData(), string);

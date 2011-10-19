@@ -42,7 +42,8 @@
                                   macro(toLocaleString) macro(toPrecision)     \
                                       macro(toString) macro(UTC) macro(value)  \
                                           macro(valueOf) macro(writable)       \
-                                              macro(displayName)
+                                              macro(displayName)               \
+                                                  macro(undefined)
 
 #define JSC_COMMON_IDENTIFIERS_EACH_KEYWORD(macro) \
     macro(null) \
