@@ -637,17 +637,16 @@ void SpeculativeJIT::compileGetCharCodeAt(Node& node) {
       MacroAssembler::AboveOrEqual, indexReg,
       MacroAssembler::Address(stringReg, JSString::offsetOfLength())));
 
-  // Speculate that we're not accessing a rope
-  speculationCheck(m_jit.branchTest32(
-      MacroAssembler::NonZero,
-      MacroAssembler::Address(stringReg, JSString::offsetOfFiberCount())));
-
   GPRTemporary scratch(this);
   GPRReg scratchReg = scratch.gpr();
 
-  // Load the character into scratchReg
   m_jit.loadPtr(MacroAssembler::Address(stringReg, JSString::offsetOfValue()),
                 scratchReg);
+
+  // Speculate that we're not accessing a rope
+  speculationCheck(m_jit.branchTest32(MacroAssembler::Zero, scratchReg));
+
+  // Load the character into scratchReg
   m_jit.loadPtr(MacroAssembler::Address(scratchReg, StringImpl::dataOffset()),
                 scratchReg);
   m_jit.load16(MacroAssembler::BaseIndex(scratchReg, indexReg,
@@ -676,17 +675,16 @@ void SpeculativeJIT::compileGetByValOnString(Node& node) {
       MacroAssembler::AboveOrEqual, propertyReg,
       MacroAssembler::Address(baseReg, JSString::offsetOfLength())));
 
-  // Speculate that we're not accessing a rope
-  speculationCheck(m_jit.branchTest32(
-      MacroAssembler::NonZero,
-      MacroAssembler::Address(baseReg, JSString::offsetOfFiberCount())));
-
   GPRTemporary scratch(this);
   GPRReg scratchReg = scratch.gpr();
 
-  // Load the character into scratchReg
   m_jit.loadPtr(MacroAssembler::Address(baseReg, JSString::offsetOfValue()),
                 scratchReg);
+
+  // Speculate that we're not accessing a rope
+  speculationCheck(m_jit.branchTest32(MacroAssembler::Zero, scratchReg));
+
+  // Load the character into scratchReg
   m_jit.loadPtr(MacroAssembler::Address(scratchReg, StringImpl::dataOffset()),
                 scratchReg);
   m_jit.load16(MacroAssembler::BaseIndex(scratchReg, propertyReg,

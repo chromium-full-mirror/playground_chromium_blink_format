@@ -102,7 +102,7 @@ unsigned SmallStrings::count() const {
 void SmallStrings::createEmptyString(JSGlobalData* globalData) {
   ASSERT(!m_emptyString);
   m_emptyString =
-      JSString::createHasOtherOwner(*globalData, UString("").impl());
+      JSString::createHasOtherOwner(*globalData, StringImpl::empty());
 }
 
 void SmallStrings::createSingleCharacterString(JSGlobalData* globalData,

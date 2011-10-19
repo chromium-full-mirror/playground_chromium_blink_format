@@ -29,7 +29,6 @@
 #include "Identifier.h"
 #include "PropertyDescriptor.h"
 #include "PropertySlot.h"
-#include "RopeImpl.h"
 #include "Structure.h"
 
 namespace JSC {
@@ -87,14 +86,14 @@ class JS_EXPORTCLASS JSString : public JSCell {
   class RopeBuilder {
    public:
     RopeBuilder(JSGlobalData& globalData)
-        : m_globalData(globalData), m_jsString(jsStringBuilder(&globalData)) {}
+        : m_globalData(globalData),
+          m_jsString(jsStringBuilder(&globalData)),
+          m_index(0) {}
 
     void append(JSString* jsString) {
-      if (m_jsString->m_fiberCount == JSString::s_maxInternalRopeLength)
+      if (m_index == JSString::s_maxInternalRopeLength)
         expand();
-      m_jsString->m_fibers[m_jsString->m_fiberCount].set(m_globalData,
-                                                         m_jsString, jsString);
-      m_jsString->m_fiberCount += 1;
+      m_jsString->m_fibers[m_index++].set(m_globalData, m_jsString, jsString);
       m_jsString->m_length += jsString->m_length;
     }
 
@@ -111,16 +110,15 @@ class JS_EXPORTCLASS JSString : public JSCell {
 
     JSGlobalData& m_globalData;
     JSString* m_jsString;
+    size_t m_index;
   };
 
  private:
   JSString(JSGlobalData& globalData, PassRefPtr<StringImpl> value)
-      : JSCell(globalData, globalData.stringStructure.get()),
-        m_value(value),
-        m_fiberCount(0) {}
+      : JSCell(globalData, globalData.stringStructure.get()), m_value(value) {}
 
   JSString(JSGlobalData& globalData)
-      : JSCell(globalData, globalData.stringStructure.get()), m_fiberCount(0) {}
+      : JSCell(globalData, globalData.stringStructure.get()) {}
 
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
@@ -143,7 +141,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
   void finishCreation(JSGlobalData& globalData, JSString* s1, JSString* s2) {
     Base::finishCreation(globalData);
     m_length = s1->length() + s2->length();
-    m_fiberCount = 2;
     m_fibers[0].set(globalData, this, s1);
     m_fibers[1].set(globalData, this, s2);
   }
@@ -154,7 +151,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
                       JSString* s3) {
     Base::finishCreation(globalData);
     m_length = s1->length() + s2->length() + s3->length();
-    m_fiberCount = 3;
     m_fibers[0].set(globalData, this, s1);
     m_fibers[1].set(globalData, this, s2);
     m_fibers[2].set(globalData, this, s3);
@@ -249,9 +245,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
   }
 
   static size_t offsetOfLength() { return OBJECT_OFFSETOF(JSString, m_length); }
-  static size_t offsetOfFiberCount() {
-    return OBJECT_OFFSETOF(JSString, m_fiberCount);
-  }
   static size_t offsetOfValue() { return OBJECT_OFFSETOF(JSString, m_value); }
 
   static const ClassInfo s_info;
@@ -259,7 +252,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
   static void visitChildren(JSCell*, SlotVisitor&);
 
  private:
-  JSString(VPtrStealingHackType) : JSCell(VPtrStealingHack), m_fiberCount(0) {}
+  JSString(VPtrStealingHackType) : JSCell(VPtrStealingHack) {}
 
   void resolveRope(ExecState*) const;
   void resolveRopeSlowCase(ExecState*, UChar*) const;
@@ -288,24 +281,22 @@ class JS_EXPORTCLASS JSString : public JSCell {
 
   static const unsigned s_maxInternalRopeLength = 3;
 
-  // A string is represented either by a UString or a RopeImpl.
+  // A string is represented either by a UString or a rope of fibers.
   unsigned m_length;
   mutable UString m_value;
-  mutable unsigned m_fiberCount;
   mutable FixedArray<WriteBarrier<JSString>, s_maxInternalRopeLength> m_fibers;
 
-  bool isRope() const { return m_fiberCount; }
+  bool isRope() const { return m_value.isNull(); }
   UString& string() {
     ASSERT(!isRope());
     return m_value;
   }
-  unsigned fiberCount() { return m_fiberCount ? m_fiberCount : 1; }
 
-  friend JSValue jsString(ExecState* exec, JSString* s1, JSString* s2);
-  friend JSValue jsString(ExecState* exec, Register* strings, unsigned count);
-  friend JSValue jsString(ExecState* exec, JSValue thisValue);
-  friend JSString* jsSubstring(ExecState* exec,
-                               JSString* s,
+  friend JSValue jsString(ExecState*, JSString*, JSString*);
+  friend JSValue jsString(ExecState*, Register*, unsigned count);
+  friend JSValue jsStringFromArguments(ExecState*, JSValue thisValue);
+  friend JSString* jsSubstring(ExecState*,
+                               JSString*,
                                unsigned offset,
                                unsigned length);
 };

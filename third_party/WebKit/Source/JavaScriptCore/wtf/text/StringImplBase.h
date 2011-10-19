@@ -35,10 +35,6 @@ class StringImplBase {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  bool isStringImpl() {
-    return (m_refCountAndFlags & s_refCountInvalidForStringImpl) !=
-           s_refCountInvalidForStringImpl;
-  }
   unsigned length() const { return m_length; }
   void ref() { m_refCountAndFlags += s_refCountIncrement; }
 
@@ -56,27 +52,13 @@ class StringImplBase {
   StringImplBase(unsigned length, BufferOwnership ownership)
       : m_refCountAndFlags(
             s_refCountIncrement | s_refCountFlagShouldReportedCost | ownership),
-        m_length(length) {
-    ASSERT(isStringImpl());
-  }
+        m_length(length) {}
 
   enum StaticStringConstructType { ConstructStaticString };
   StringImplBase(unsigned length, StaticStringConstructType)
       : m_refCountAndFlags(s_refCountFlagStatic | s_refCountFlagIsIdentifier |
                            BufferOwned),
-        m_length(length) {
-    ASSERT(isStringImpl());
-  }
-
-  // This constructor is not used when creating StringImpl objects,
-  // and sets the flags into a state marking the object as such.
-  enum NonStringImplConstructType { ConstructNonStringImpl };
-  StringImplBase(NonStringImplConstructType)
-      : m_refCountAndFlags(s_refCountIncrement |
-                           s_refCountInvalidForStringImpl),
-        m_length(0) {
-    ASSERT(!isStringImpl());
-  }
+        m_length(length) {}
 
   // The bottom 7 bits hold flags, the top 25 bits hold the ref count.
   // When dereferencing StringImpls we check for the ref count AND the
@@ -89,13 +71,6 @@ class StringImplBase {
   static const unsigned s_refCountFlagShouldReportedCost = 0x8;
   static const unsigned s_refCountFlagIsIdentifier = 0x4;
   static const unsigned s_refCountMaskBufferOwnership = 0x3;
-  // An invalid permutation of flags (static & shouldReportedCost - static
-  // strings do not
-  // set shouldReportedCost in the constructor, and this bit is only ever
-  // cleared, not set).
-  // Used by "ConstructNonStringImpl" constructor, above.
-  static const unsigned s_refCountInvalidForStringImpl =
-      s_refCountFlagStatic | s_refCountFlagShouldReportedCost;
 
   unsigned m_refCountAndFlags;
   unsigned m_length;
