@@ -274,6 +274,8 @@ class GraphicsContext {
   bool isCALayerContext() const;
 
   void setIsAcceleratedContext(bool);
+
+  void setBaseCTM(const AffineTransform&);
 #endif
   bool isAcceleratedContext() const;
 

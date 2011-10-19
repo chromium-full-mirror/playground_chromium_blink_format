@@ -935,6 +935,9 @@ PassRefPtr<WebImage> WebPage::snapshotInViewCoordinates(const IntRect& rect,
   OwnPtr<WebCore::GraphicsContext> graphicsContext =
       snapshot->bitmap()->createGraphicsContext();
   graphicsContext->scale(FloatSize(deviceScaleFactor, deviceScaleFactor));
+#if USE(CG)
+  graphicsContext->setBaseCTM(graphicsContext->getCTM());
+#endif
   graphicsContext->translate(-rect.x(), -rect.y());
 
   frameView->updateLayoutAndStyleIfNeededRecursive();
@@ -966,6 +969,9 @@ PassRefPtr<WebImage> WebPage::scaledSnapshotInDocumentCoordinates(
   OwnPtr<WebCore::GraphicsContext> graphicsContext =
       snapshot->bitmap()->createGraphicsContext();
   graphicsContext->scale(FloatSize(combinedScaleFactor, combinedScaleFactor));
+#if USE(CG)
+  graphicsContext->setBaseCTM(graphicsContext->getCTM());
+#endif
   graphicsContext->translate(-rect.x(), -rect.y());
 
   frameView->updateLayoutAndStyleIfNeededRecursive();
