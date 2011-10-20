@@ -38,6 +38,7 @@
 #include "DocumentFragment.h"
 #include "ErrorEvent.h"
 #include "HashChangeEvent.h"
+#include "MessageEvent.h"
 #include "Node.h"
 #include "OverflowEvent.h"
 #include "PageTransitionEvent.h"
@@ -56,6 +57,7 @@
 #include "V8ErrorEvent.h"
 #include "V8Event.h"
 #include "V8HashChangeEvent.h"
+#include "V8MessageEvent.h"
 #include "V8Node.h"
 #include "V8OverflowEvent.h"
 #include "V8PageTransitionEvent.h"
@@ -174,5 +176,9 @@ INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_OVERFLOW_EVENT(DICTIONARY_START,
                                                         DICTIONARY_END,
                                                         FILL_PARENT_PROPERTIES,
                                                         FILL_PROPERTY)
+INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_MESSAGE_EVENT(DICTIONARY_START,
+                                                       DICTIONARY_END,
+                                                       FILL_PARENT_PROPERTIES,
+                                                       FILL_PROPERTY)
 
 }  // namespace WebCore
