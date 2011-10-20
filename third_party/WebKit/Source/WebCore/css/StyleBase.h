@@ -53,8 +53,6 @@ class StyleBase : public RefCounted<StyleBase> {
   virtual bool isCSSStyleSheet() const { return false; }
   virtual bool isXSLStyleSheet() const { return false; }
 
-  virtual String cssText() const;
-
   virtual void checkLoaded();
 
   bool useStrictParsing() const {
