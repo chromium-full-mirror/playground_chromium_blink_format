@@ -26,7 +26,7 @@
 #include <QtCore/QSize>
 #include <WebKit2/WKBase.h>
 
-class QWebError;
+class QtWebError;
 
 QT_BEGIN_NAMESPACE
 class QCursor;
@@ -78,7 +78,7 @@ class QtViewInterface {
   virtual void loadDidBegin() = 0;
   virtual void loadDidCommit() = 0;
   virtual void loadDidSucceed() = 0;
-  virtual void loadDidFail(const QWebError&) = 0;
+  virtual void loadDidFail(const QtWebError&) = 0;
   virtual void didChangeLoadProgress(int) = 0;
 
   virtual void showContextMenu(QSharedPointer<QMenu>) = 0;
