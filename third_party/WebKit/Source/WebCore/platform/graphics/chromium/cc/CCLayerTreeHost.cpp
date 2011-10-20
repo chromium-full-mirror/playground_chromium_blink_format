@@ -105,7 +105,7 @@ CCLayerTreeHost::~CCLayerTreeHost() {
   clearPendingUpdate();
 }
 
-void CCLayerTreeHost::deleteContentsTexturesOnCCThread(
+void CCLayerTreeHost::deleteContentsTexturesOnImplThread(
     TextureAllocator* allocator) {
   ASSERT(CCProxy::isImplThread());
   if (m_contentsTextureManager)
@@ -124,7 +124,7 @@ void CCLayerTreeHost::animateAndLayout(double frameBeginTime) {
 // LayerChromium,
 // should be delayed until the CCLayerTreeHost::commitComplete, which will run
 // after the commit, but on the main thread.
-void CCLayerTreeHost::commitToOnCCThread(CCLayerTreeHostImpl* hostImpl) {
+void CCLayerTreeHost::commitToOnImplThread(CCLayerTreeHostImpl* hostImpl) {
   ASSERT(CCProxy::isImplThread());
   TRACE_EVENT("CCLayerTreeHost::commitTo", this, 0);
   hostImpl->setSourceFrameNumber(frameNumber());
@@ -160,8 +160,9 @@ PassRefPtr<GraphicsContext3D> CCLayerTreeHost::createLayerTreeHostContext3D() {
   return m_client->createLayerTreeHostContext3D();
 }
 
-PassOwnPtr<CCLayerTreeHostImpl> CCLayerTreeHost::createLayerTreeHostImpl() {
-  return CCLayerTreeHostImpl::create(m_settings);
+PassOwnPtr<CCLayerTreeHostImpl> CCLayerTreeHost::createLayerTreeHostImpl(
+    CCLayerTreeHostImplClient* client) {
+  return CCLayerTreeHostImpl::create(m_settings, client);
 }
 
 void CCLayerTreeHost::didRecreateGraphicsContext(bool success) {
