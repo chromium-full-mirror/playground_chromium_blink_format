@@ -70,7 +70,7 @@ class MutableTextTrack;
 class HTMLMediaElement : public HTMLElement,
                          public MediaPlayerClient,
                          private MediaCanStartListener,
-                         private ActiveDOMObject
+                         public ActiveDOMObject
 #if ENABLE(VIDEO_TRACK)
                          ,
                          private TextTrackClient
@@ -245,6 +245,8 @@ class HTMLMediaElement : public HTMLElement,
 
   bool isPlaying() const { return m_playing; }
 
+  virtual bool hasPendingActivity() const;
+
 #if ENABLE(WEB_AUDIO)
   MediaElementAudioSourceNode* audioSourceNode() { return m_audioSourceNode; }
   void setAudioSourceNode(MediaElementAudioSourceNode*);
@@ -320,7 +322,6 @@ class HTMLMediaElement : public HTMLElement,
   virtual void suspend(ReasonForSuspension);
   virtual void resume();
   virtual void stop();
-  virtual bool hasPendingActivity() const;
 
   virtual void mediaVolumeDidChange();
 

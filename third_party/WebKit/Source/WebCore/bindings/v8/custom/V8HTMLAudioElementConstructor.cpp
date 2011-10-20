@@ -48,7 +48,8 @@
 namespace WebCore {
 
 WrapperTypeInfo V8HTMLAudioElementConstructor::info = {
-    V8HTMLAudioElementConstructor::GetTemplate, 0, 0, 0};
+    V8HTMLAudioElementConstructor::GetTemplate, V8HTMLAudioElement::derefObject,
+    V8HTMLAudioElement::toActiveDOMObject, 0};
 
 static v8::Handle<v8::Value> v8HTMLAudioElementConstructorCallback(
     const v8::Arguments& args) {
@@ -86,7 +87,7 @@ static v8::Handle<v8::Value> v8HTMLAudioElementConstructorCallback(
   V8DOMWrapper::setDOMWrapper(
       args.Holder(), &V8HTMLAudioElementConstructor::info, audio.get());
   audio->ref();
-  V8DOMWrapper::setJSWrapperForDOMNode(
+  V8DOMWrapper::setJSWrapperForActiveDOMObject(
       audio.get(), v8::Persistent<v8::Object>::New(args.Holder()));
   return args.Holder();
 }
