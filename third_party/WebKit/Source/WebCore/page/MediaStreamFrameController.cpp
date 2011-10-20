@@ -35,7 +35,6 @@
 #include "Frame.h"
 #include "LocalMediaStream.h"
 #include "MediaStreamController.h"
-#include "MediaStreamTrackList.h"
 #include "NavigatorUserMediaErrorCallback.h"
 #include "NavigatorUserMediaSuccessCallback.h"
 #include "Page.h"
@@ -54,8 +53,6 @@ class MediaStreamFrameController::Request : public RefCounted<Request> {
     return m_scriptExecutionContext;
   }
   virtual bool isGenerateStreamRequest() const { return false; }
-  virtual bool isRecordedDataRequest() const { return false; }
-  virtual bool isSignalingRequest() const { return false; }
 
   virtual void abort() = 0;
 
@@ -129,22 +126,6 @@ void MediaStreamFrameController::RequestMap::abortAll() {
   }
 }
 
-template <typename T>
-void MediaStreamFrameController::ClientMapBase<T>::unregisterAll() {
-  while (!this->isEmpty()) {
-    T key = this->begin()->first;
-    // unregister should remove the element from the map.
-    this->begin()->second->unregister();
-    ASSERT_UNUSED(key, !this->contains(key));
-  }
-}
-
-template <typename T>
-void MediaStreamFrameController::ClientMapBase<T>::detachEmbedder() {
-  for (typename MapType::iterator it = this->begin(); it != this->end(); ++it)
-    it->second->detachEmbedder();
-}
-
 MediaStreamFrameController::MediaStreamFrameController(Frame* frame)
     : m_frame(frame), m_isInDetachedState(false) {
   if (!isClientAvailable())
@@ -167,32 +148,6 @@ MediaStreamController* MediaStreamFrameController::pageController() const {
                                     : 0;
 }
 
-void MediaStreamFrameController::unregister(MediaStreamClient* client) {
-  ASSERT(m_streams.contains(client->clientId()));
-
-  // Assuming we should stop any live streams when losing access to the
-  // embedder.
-  if (client->isLocalMediaStream()) {
-    LocalMediaStream* stream = static_cast<LocalMediaStream*>(client);
-    if (stream->readyState() == MediaStream::LIVE)
-      stopGeneratedStream(stream->label());
-  }
-
-  m_streams.remove(client->clientId());
-}
-
-void MediaStreamFrameController::unregister(GenericClient* client) {
-  ASSERT(m_clients.contains(client->clientId()));
-  m_clients.remove(client->clientId());
-}
-
-MediaStream* MediaStreamFrameController::getStreamFromLabel(
-    const String& label) const {
-  ASSERT(m_streams.contains(label));
-  ASSERT(m_streams.get(label)->isMediaStream());
-  return static_cast<MediaStream*>(m_streams.get(label));
-}
-
 void MediaStreamFrameController::enterDetachedState() {
   if (m_isInDetachedState) {
     ASSERT(m_requests.isEmpty());
@@ -200,8 +155,6 @@ void MediaStreamFrameController::enterDetachedState() {
   }
 
   m_requests.abortAll();
-  m_streams.detachEmbedder();
-  m_clients.detachEmbedder();
   m_isInDetachedState = true;
 }
 
@@ -228,8 +181,6 @@ void MediaStreamFrameController::disconnectFrame() {
   disconnectPage();
 
   ASSERT(m_requests.isEmpty());
-  m_streams.unregisterAll();
-  m_clients.unregisterAll();
 
   m_frame = 0;
 }
@@ -308,49 +259,20 @@ void MediaStreamFrameController::generateStream(
   pageController()->generateStream(this, requestId, flags, securityOrigin());
 }
 
-void MediaStreamFrameController::stopGeneratedStream(
-    const String& streamLabel) {
-  ASSERT(m_streams.contains(streamLabel));
-  ASSERT(m_streams.get(streamLabel)->isLocalMediaStream());
-
-  if (isClientAvailable())
-    pageController()->stopGeneratedStream(streamLabel);
-}
-
-void MediaStreamFrameController::setMediaStreamTrackEnabled(
-    const String& trackId,
-    bool enabled) {
-  if (isClientAvailable())
-    pageController()->setMediaStreamTrackEnabled(trackId, enabled);
-}
-
 void MediaStreamFrameController::streamGenerated(
     int requestId,
-    const String& label,
-    PassRefPtr<MediaStreamTrackList> tracksParam) {
+    const MediaStreamSourceVector& sources) {
   // Don't assert since the request can have been aborted as a result of
   // embedder detachment.
   if (!m_requests.contains(requestId))
     return;
 
   ASSERT(m_requests.get(requestId)->isGenerateStreamRequest());
-  ASSERT(!label.isNull());
-  ASSERT(tracksParam);
-
-  RefPtr<MediaStreamTrackList> tracks = tracksParam;
-
-  for (unsigned i = 0; i < tracks->length(); ++i) {
-    int trackClientId = m_clients.getNextId();
-    RefPtr<MediaStreamTrack> track = tracks->item(i);
-    track->associateFrameController(this, trackClientId);
-    m_clients.add(trackClientId, track.get());
-  }
 
   RefPtr<GenerateStreamRequest> streamRequest =
       static_cast<GenerateStreamRequest*>(m_requests.get(requestId).get());
   RefPtr<LocalMediaStream> generatedStream =
-      LocalMediaStream::create(this, label, tracks.release());
-  m_streams.add(label, generatedStream.get());
+      LocalMediaStream::create(scriptExecutionContext(), sources);
   m_requests.remove(requestId);
   streamRequest->successCallback()->handleEvent(generatedStream.get());
 }
@@ -374,10 +296,6 @@ void MediaStreamFrameController::streamGenerationFailed(
         NavigatorUserMediaError::create(code);
     streamRequest->errorCallback()->handleEvent(error.get());
   }
-}
-
-void MediaStreamFrameController::streamFailed(const String& label) {
-  getStreamFromLabel(label)->streamEnded();
 }
 
 }  // namespace WebCore
