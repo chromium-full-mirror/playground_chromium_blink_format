@@ -44,11 +44,11 @@
 #include "FrameView.h"
 #include "GraphicsContext.h"
 #include "HTMLNames.h"
+#include "HTMLOptionElement.h"
 #include "HTMLOptGroupElement.h"
 #include "HTMLSelectElement.h"
 #include "HitTestResult.h"
 #include "NodeRenderStyle.h"
-#include "OptionElement.h"
 #include "Page.h"
 #include "PaintInfo.h"
 #include "RenderLayer.h"
@@ -110,11 +110,11 @@ void RenderListBox::updateFromElement() {
 
     float width = 0;
     for (int i = 0; i < size; ++i) {
-      Element* element = listItems[i];
+      HTMLElement* element = listItems[i];
       String text;
       Font itemFont = style()->font();
-      if (OptionElement* optionElement = toOptionElement(element))
-        text = optionElement->textIndentedToRespectGroupLabel();
+      if (element->hasTagName(optionTag))
+        text = toHTMLOptionElement(element)->textIndentedToRespectGroupLabel();
       else if (element->hasTagName(optgroupTag)) {
         text =
             static_cast<const HTMLOptGroupElement*>(element)->groupLabelText();
@@ -340,8 +340,9 @@ void RenderListBox::addFocusRingRects(Vector<LayoutRect>& rects,
   int size = numItems();
   const Vector<HTMLElement*>& listItems = select->listItems();
   for (int i = 0; i < size; ++i) {
-    OptionElement* optionElement = toOptionElement(listItems[i]);
-    if (optionElement && !optionElement->disabled()) {
+    HTMLElement* element = listItems[i];
+    if (element->hasTagName(optionTag) &&
+        !toHTMLOptionElement(element)->disabled()) {
       rects.append(itemBoundingBoxRect(additionalOffset, i));
       return;
     }
@@ -389,8 +390,7 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
 
   const Vector<HTMLElement*>& listItems =
       toHTMLSelectElement(node())->listItems();
-  Element* element = listItems[listIndex];
-  OptionElement* optionElement = toOptionElement(element);
+  HTMLElement* element = listItems[listIndex];
 
   RenderStyle* itemStyle = element->renderStyle();
   if (!itemStyle)
@@ -400,8 +400,9 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
     return;
 
   String itemText;
-  if (optionElement)
-    itemText = optionElement->textIndentedToRespectGroupLabel();
+  bool isOptionElement = element->hasTagName(optionTag);
+  if (isOptionElement)
+    itemText = toHTMLOptionElement(element)->textIndentedToRespectGroupLabel();
   else if (element->hasTagName(optgroupTag))
     itemText =
         static_cast<const HTMLOptGroupElement*>(element)->groupLabelText();
@@ -411,7 +412,7 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
       element->renderStyle()
           ? element->renderStyle()->visitedDependentColor(CSSPropertyColor)
           : style()->visitedDependentColor(CSSPropertyColor);
-  if (optionElement && optionElement->selected()) {
+  if (isOptionElement && toHTMLOptionElement(element)->selected()) {
     if (frame()->selection()->isFocusedAndActive() &&
         document()->focusedNode() == node())
       textColor = theme()->activeListBoxSelectionForegroundColor();
@@ -449,11 +450,11 @@ void RenderListBox::paintItemBackground(PaintInfo& paintInfo,
                                         int listIndex) {
   const Vector<HTMLElement*>& listItems =
       toHTMLSelectElement(node())->listItems();
-  Element* element = listItems[listIndex];
-  OptionElement* optionElement = toOptionElement(element);
+  HTMLElement* element = listItems[listIndex];
 
   Color backColor;
-  if (optionElement && optionElement->selected()) {
+  if (element->hasTagName(optionTag) &&
+      toHTMLOptionElement(element)->selected()) {
     if (frame()->selection()->isFocusedAndActive() &&
         document()->focusedNode() == node())
       backColor = theme()->activeListBoxSelectionBackgroundColor();
