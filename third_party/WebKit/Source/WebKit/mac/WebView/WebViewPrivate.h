@@ -851,7 +851,7 @@ _removeOriginAccessWhitelistEntryWithSourceOrigin:(NSString*)sourceOrigin
               ignoreClipping:(BOOL)ignoreClipping;
 @end
 
-@interface NSObject (WebFrameLoadDelegatePrivate)
+@interface NSObject (WebViewFrameLoadDelegatePrivate)
 - (void)webView:(WebView*)sender didFirstLayoutInFrame:(WebFrame*)frame;
 
 // didFinishDocumentLoadForFrame is sent when the document has finished loading,
@@ -874,7 +874,7 @@ _removeOriginAccessWhitelistEntryWithSourceOrigin:(NSString*)sourceOrigin
 
 @end
 
-@interface NSObject (WebResourceLoadDelegatePrivate)
+@interface NSObject (WebViewResourceLoadDelegatePrivate)
 // Addresses <rdar://problem/5008925> - SPI for now
 - (NSCachedURLResponse*)webView:(WebView*)sender
                        resource:(id)identifier
