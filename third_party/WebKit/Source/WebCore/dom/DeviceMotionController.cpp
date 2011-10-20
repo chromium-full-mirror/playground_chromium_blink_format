@@ -44,10 +44,11 @@ DeviceMotionController::~DeviceMotionController() {
 
 void DeviceMotionController::timerFired(Timer<DeviceMotionController>* timer) {
   ASSERT_UNUSED(timer, timer == &m_timer);
-  ASSERT(m_client->currentDeviceMotion());
+  ASSERT(!m_client || m_client->currentDeviceMotion());
   m_timer.stop();
 
-  RefPtr<DeviceMotionData> deviceMotionData = m_client->currentDeviceMotion();
+  RefPtr<DeviceMotionData> deviceMotionData =
+      m_client ? m_client->currentDeviceMotion() : DeviceMotionData::create();
   RefPtr<DeviceMotionEvent> event = DeviceMotionEvent::create(
       eventNames().devicemotionEvent, deviceMotionData.get());
 
@@ -59,9 +60,9 @@ void DeviceMotionController::timerFired(Timer<DeviceMotionController>* timer) {
 }
 
 void DeviceMotionController::addListener(DOMWindow* window) {
-  // If the client already has motion data,
+  // If no client is present or the client already has motion data,
   // immediately trigger an asynchronous response.
-  if (m_client->currentDeviceMotion()) {
+  if (!m_client || m_client->currentDeviceMotion()) {
     m_newListeners.add(window);
     if (!m_timer.isActive())
       m_timer.startOneShot(0);
@@ -69,14 +70,14 @@ void DeviceMotionController::addListener(DOMWindow* window) {
 
   bool wasEmpty = m_listeners.isEmpty();
   m_listeners.add(window);
-  if (wasEmpty)
+  if (wasEmpty && m_client)
     m_client->startUpdating();
 }
 
 void DeviceMotionController::removeListener(DOMWindow* window) {
   m_listeners.remove(window);
   m_newListeners.remove(window);
-  if (m_listeners.isEmpty())
+  if (m_listeners.isEmpty() && m_client)
     m_client->stopUpdating();
 }
 
@@ -87,17 +88,8 @@ void DeviceMotionController::removeAllListeners(DOMWindow* window) {
 
   m_listeners.removeAll(window);
   m_newListeners.remove(window);
-  if (m_listeners.isEmpty())
+  if (m_listeners.isEmpty() && m_client)
     m_client->stopUpdating();
-}
-
-void DeviceMotionController::suspend() {
-  m_client->stopUpdating();
-}
-
-void DeviceMotionController::resume() {
-  if (!m_listeners.isEmpty())
-    m_client->startUpdating();
 }
 
 void DeviceMotionController::didChangeDeviceMotion(
