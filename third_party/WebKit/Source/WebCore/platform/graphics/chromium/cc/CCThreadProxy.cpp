@@ -65,8 +65,8 @@ class CCThreadProxySchedulerClient : public CCSchedulerClient {
     m_proxy->postBeginFrameAndCommitOnImplThread();
   }
 
-  virtual void scheduleDrawAndPresent() {
-    m_proxy->drawLayersAndPresentOnImplThread();
+  virtual void scheduleDrawAndSwap() {
+    m_proxy->drawLayersAndSwapOnImplThread();
   }
 
  private:
@@ -149,7 +149,10 @@ void CCThreadProxy::drawLayersAndReadbackOnImplThread(
   }
   drawLayersOnImplThread();
   m_layerTreeHostImpl->readback(pixels, rect);
-  *success = m_layerTreeHostImpl->isContextLost();
+  bool lost = m_layerTreeHostImpl->isContextLost();
+  if (lost)
+    m_schedulerOnImplThread->didSwapBuffersAbort();
+  *success = !lost;
   completion->signal();
 }
 
@@ -253,6 +256,12 @@ void CCThreadProxy::setNeedsAnimateOnImplThread() {
   m_schedulerOnImplThread->requestAnimate();
 }
 
+void CCThreadProxy::onSwapBuffersCompleteOnImplThread() {
+  ASSERT(isImplThread());
+  TRACE_EVENT("CCThreadProxy::onSwapBuffersCompleteOnImplThread", this, 0);
+  m_schedulerOnImplThread->didSwapBuffersComplete();
+}
+
 void CCThreadProxy::setNeedsCommitOnImplThread() {
   ASSERT(isImplThread());
   TRACE_EVENT("CCThreadProxy::setNeedsCommitOnImplThread", this, 0);
@@ -310,8 +319,8 @@ void CCThreadProxy::finishAllRenderingOnImplThread(
   ASSERT(isImplThread());
   if (m_schedulerOnImplThread->redrawPending()) {
     drawLayersOnImplThread();
-    m_layerTreeHostImpl->present();
-    m_schedulerOnImplThread->didDraw();
+    m_layerTreeHostImpl->swapBuffers();
+    m_schedulerOnImplThread->didDrawAndSwap();
   }
   m_layerTreeHostImpl->finishAllRendering();
   completion->signal();
@@ -426,15 +435,15 @@ void CCThreadProxy::commitOnImplThread(CCCompletionEvent* completion) {
   m_schedulerOnImplThread->didCommit();
 }
 
-void CCThreadProxy::drawLayersAndPresentOnImplThread() {
-  TRACE_EVENT("CCThreadProxy::drawLayersOnImplThread", this, 0);
+void CCThreadProxy::drawLayersAndSwapOnImplThread() {
+  TRACE_EVENT("CCThreadProxy::drawLayersAndSwapOnImplThread", this, 0);
   ASSERT(isImplThread());
   if (!m_layerTreeHostImpl)
     return;
 
   drawLayersOnImplThread();
-  m_layerTreeHostImpl->present();
-  m_schedulerOnImplThread->didDraw();
+  m_layerTreeHostImpl->swapBuffers();
+  m_schedulerOnImplThread->didDrawAndSwap();
 }
 
 void CCThreadProxy::drawLayersOnImplThread() {
@@ -443,6 +452,8 @@ void CCThreadProxy::drawLayersOnImplThread() {
   ASSERT(m_layerTreeHostImpl);
 
   m_layerTreeHostImpl->drawLayers();
+  // FIXME: handle case where m_layerTreeHostImpl->isContextLost.
+  // FIXME: pass didSwapBuffersAbort if m_layerTreeHostImpl->isContextLost.
   ASSERT(!m_layerTreeHostImpl->isContextLost());
 }
 

@@ -59,6 +59,7 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   virtual void stop();
 
   // CCLayerTreeHostImplClient implementation
+  virtual void onSwapBuffersCompleteOnImplThread() { ASSERT_NOT_REACHED(); }
   virtual void setNeedsRedrawOnImplThread() {
     m_layerTreeHost->setNeedsCommitThenRedraw();
   }
