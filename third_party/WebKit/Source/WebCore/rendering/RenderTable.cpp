@@ -250,7 +250,7 @@ void RenderTable::computeLogicalWidth() {
     // HTML tables size as though CSS width includes border/padding, CSS tables
     // do not.
     LayoutUnit borders = 0;
-    if (!node()->hasTagName(tableTag)) {
+    if (!node() || !node()->hasTagName(tableTag)) {
       bool collapsing = collapseBorders();
       LayoutUnit borderAndPaddingBefore =
           borderBefore() + (collapsing ? 0 : paddingBefore());
@@ -399,7 +399,7 @@ void RenderTable::layout() {
   if (logicalHeightLength.isFixed()) {
     // HTML tables size as though CSS height includes border/padding, CSS tables
     // do not.
-    LayoutUnit borders = node()->hasTagName(tableTag)
+    LayoutUnit borders = node() && node()->hasTagName(tableTag)
                              ? (borderAndPaddingBefore + borderAndPaddingAfter)
                              : 0;
     computedLogicalHeight = logicalHeightLength.value() - borders;
