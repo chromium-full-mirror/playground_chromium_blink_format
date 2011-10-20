@@ -199,6 +199,11 @@ void CCLayerTreeHost::setZoomAnimatorTransform(
     setNeedsCommitThenRedraw();
 }
 
+void CCLayerTreeHost::setNeedsAnimate() {
+  ASSERT(m_settings.enableCompositorThread);
+  m_proxy->setNeedsAnimate();
+}
+
 void CCLayerTreeHost::setNeedsCommitThenRedraw() {
   if (m_settings.enableCompositorThread) {
     TRACE_EVENT("CCLayerTreeHost::setNeedsRedraw", this, 0);
