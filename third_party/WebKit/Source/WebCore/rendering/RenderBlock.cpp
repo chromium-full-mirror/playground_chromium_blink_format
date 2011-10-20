@@ -4951,6 +4951,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
   if (!isRenderView()) {
     // Check if we need to do anything at all.
     LayoutRect overflowBox = visualOverflowRect();
+    flipForWritingMode(overflowBox);
     overflowBox.moveBy(adjustedLocation);
     if (!overflowBox.intersects(result.rectForPoint(pointInContainer)))
       return false;
