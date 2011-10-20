@@ -531,7 +531,7 @@ class RenderBox : public RenderBoxModelObject {
       const LayoutPoint& location,
       RenderRegion*,
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize);
-  LayoutRect clipRect(const LayoutPoint& location);
+  LayoutRect clipRect(const LayoutPoint& location, RenderRegion*);
   virtual bool hasControlClip() const { return false; }
   virtual LayoutRect controlClipRect(const LayoutPoint&) const {
     return LayoutRect();
