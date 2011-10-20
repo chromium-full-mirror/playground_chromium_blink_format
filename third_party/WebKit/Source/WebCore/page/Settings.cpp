@@ -209,6 +209,10 @@ Settings::Settings(Page* page)
       ,
       m_fullScreenAPIEnabled(false)
 #endif
+#if ENABLE(MOUSE_LOCK_API)
+      ,
+      m_mouseLockAPIEnabled(false)
+#endif
       ,
       m_asynchronousSpellCheckingEnabled(false)
 #if USE(UNIFIED_TEXT_CHECKING)

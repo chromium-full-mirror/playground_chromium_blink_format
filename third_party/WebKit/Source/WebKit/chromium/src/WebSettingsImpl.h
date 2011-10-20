@@ -124,6 +124,7 @@ class WebSettingsImpl : public WebSettings {
   virtual void setValidationMessageTimerMagnification(int);
   virtual void setMinimumTimerInterval(double);
   virtual void setFullScreenEnabled(bool);
+  virtual void setMouseLockEnabled(bool);
   virtual void setAllowDisplayOfInsecureContent(bool);
   virtual void setAllowRunningOfInsecureContent(bool);
   virtual void setShouldPrintBackgrounds(bool);
