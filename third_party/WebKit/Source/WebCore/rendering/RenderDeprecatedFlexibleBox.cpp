@@ -102,8 +102,7 @@ class FlexBoxIterator {
         m_ordinalValues.add(m_currentChild->style()->boxOrdinalGroup());
     } while (!m_currentChild ||
              (!m_currentChild->isAnonymous() &&
-              (m_currentChild->style()->boxOrdinalGroup() != m_currentOrdinal ||
-               m_currentChild->style()->visibility() == COLLAPSE)));
+              m_currentChild->style()->boxOrdinalGroup() != m_currentOrdinal));
     return m_currentChild;
   }
 
@@ -146,12 +145,15 @@ static int marginWidthForChild(RenderBox* child) {
   return margin;
 }
 
+static bool childDoesNotAffectWidthOrFlexing(RenderObject* child) {
+  // Positioned children and collapsed children don't affect the min/max width.
+  return child->isPositioned() || child->style()->visibility() == COLLAPSE;
+}
+
 void RenderDeprecatedFlexibleBox::calcHorizontalPrefWidths() {
   for (RenderBox* child = firstChildBox(); child;
        child = child->nextSiblingBox()) {
-    // Positioned children and collapsed children don't affect the min/max
-    // width.
-    if (child->isPositioned() || child->style()->visibility() == COLLAPSE)
+    if (childDoesNotAffectWidthOrFlexing(child))
       continue;
 
     LayoutUnit margin = marginWidthForChild(child);
@@ -163,9 +165,7 @@ void RenderDeprecatedFlexibleBox::calcHorizontalPrefWidths() {
 void RenderDeprecatedFlexibleBox::calcVerticalPrefWidths() {
   for (RenderBox* child = firstChildBox(); child;
        child = child->nextSiblingBox()) {
-    // Positioned children and collapsed children don't affect the min/max
-    // width.
-    if (child->isPositioned() || child->style()->visibility() == COLLAPSE)
+    if (childDoesNotAffectWidthOrFlexing(child))
       continue;
 
     LayoutUnit margin = marginWidthForChild(child);
@@ -333,7 +333,8 @@ static void gatherFlexChildrenInfo(FlexBoxIterator& iterator,
                                    bool& haveFlex) {
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
     // Check to see if this child flexes.
-    if (!child->isPositioned() && child->style()->boxFlex() > 0.0f) {
+    if (!childDoesNotAffectWidthOrFlexing(child) &&
+        child->style()->boxFlex() > 0.0f) {
       // We always have to lay out flexible objects again, since the flex
       // distribution
       // may have changed, and we need to reallocate space.
@@ -455,6 +456,11 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
             child->setChildNeedsLayout(true, false);
         }
         continue;
+      } else if (child->style()->visibility() == COLLAPSE) {
+        // visibility: collapsed children do not participate in our positioning.
+        // But we need to lay them down.
+        child->layoutIfNeeded();
+        continue;
       }
 
       // We need to see if this child's height has changed, since we make block
@@ -570,6 +576,9 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
           for (RenderBox* child = iterator.first();
                child && spaceAvailableThisPass && totalFlex;
                child = iterator.next()) {
+            if (child->style()->visibility() == COLLAPSE)
+              continue;
+
             if (allowedChildFlex(child, expanding, i)) {
               LayoutUnit spaceAdd = static_cast<LayoutUnit>(
                   spaceAvailableThisPass *
@@ -625,7 +634,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
       int totalChildren = 0;
       for (RenderBox* child = iterator.first(); child;
            child = iterator.next()) {
-        if (child->isPositioned())
+        if (childDoesNotAffectWidthOrFlexing(child))
           continue;
         ++totalChildren;
       }
@@ -637,7 +646,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
         bool firstChild = true;
         for (RenderBox* child = iterator.first(); child;
              child = iterator.next()) {
-          if (child->isPositioned())
+          if (childDoesNotAffectWidthOrFlexing(child))
             continue;
 
           if (firstChild) {
@@ -659,7 +668,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
         offset += remainingSpace;
       for (RenderBox* child = iterator.first(); child;
            child = iterator.next()) {
-        if (child->isPositioned())
+        if (childDoesNotAffectWidthOrFlexing(child))
           continue;
 
         placeChild(child, child->location() + LayoutSize(offset, 0));
@@ -727,6 +736,11 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
                   style()->isHorizontalWritingMode()))
             child->setChildNeedsLayout(true, false);
         }
+        continue;
+      } else if (child->style()->visibility() == COLLAPSE) {
+        // visibility: collapsed children do not participate in our positioning.
+        // But we need to lay them down.
+        child->layoutIfNeeded();
         continue;
       }
 
@@ -913,7 +927,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
       int totalChildren = 0;
       for (RenderBox* child = iterator.first(); child;
            child = iterator.next()) {
-        if (child->isPositioned())
+        if (childDoesNotAffectWidthOrFlexing(child))
           continue;
 
         ++totalChildren;
@@ -926,7 +940,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
         bool firstChild = true;
         for (RenderBox* child = iterator.first(); child;
              child = iterator.next()) {
-          if (child->isPositioned())
+          if (childDoesNotAffectWidthOrFlexing(child))
             continue;
 
           if (firstChild) {
@@ -947,7 +961,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
         offset += remainingSpace;
       for (RenderBox* child = iterator.first(); child;
            child = iterator.next()) {
-        if (child->isPositioned())
+        if (childDoesNotAffectWidthOrFlexing(child))
           continue;
         placeChild(child, child->location() + LayoutSize(0, offset));
       }
@@ -966,7 +980,7 @@ void RenderDeprecatedFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
                                                  bool relayoutChildren) {
   int maxLineCount = 0;
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
-    if (child->isPositioned())
+    if (childDoesNotAffectWidthOrFlexing(child))
       continue;
 
     if (relayoutChildren ||
@@ -998,8 +1012,8 @@ void RenderDeprecatedFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
     return;
 
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
-    if (child->isPositioned() || !child->style()->height().isAuto() ||
-        !child->isBlockFlow())
+    if (childDoesNotAffectWidthOrFlexing(child) ||
+        !child->style()->height().isAuto() || !child->isBlockFlow())
       continue;
 
     RenderBlock* blockChild = toRenderBlock(child);
@@ -1103,7 +1117,8 @@ void RenderDeprecatedFlexibleBox::placeChild(RenderBox* child,
 LayoutUnit RenderDeprecatedFlexibleBox::allowedChildFlex(RenderBox* child,
                                                          bool expanding,
                                                          unsigned int group) {
-  if (child->isPositioned() || child->style()->boxFlex() == 0.0f ||
+  if (childDoesNotAffectWidthOrFlexing(child) ||
+      child->style()->boxFlex() == 0.0f ||
       child->style()->boxFlexGroup() != group)
     return 0;
 
