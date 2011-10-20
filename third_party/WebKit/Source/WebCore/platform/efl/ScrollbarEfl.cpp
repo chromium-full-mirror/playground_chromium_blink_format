@@ -56,9 +56,7 @@ ScrollbarEfl::ScrollbarEfl(ScrollableArea* scrollableArea,
     : Scrollbar(scrollableArea, orientation, controlSize),
       m_lastPos(0),
       m_lastTotalSize(0),
-      m_lastVisibleSize(0) {
-  Widget::setFrameRect(IntRect(0, 0, 0, 0));
-}
+      m_lastVisibleSize(0) {}
 
 ScrollbarEfl::~ScrollbarEfl() {
   if (!evasObject())
@@ -97,7 +95,6 @@ static void scrollbarEflEdjeMessage(void* data,
 
 void ScrollbarEfl::setParent(ScrollView* view) {
   Evas_Object* object = evasObject();
-  Evas_Coord w, h;
 
   Widget::setParent(view);
 
@@ -140,12 +137,6 @@ void ScrollbarEfl::setParent(ScrollView* view) {
   setPlatformWidget(object);
   evas_object_smart_member_add(object, view->evasObject());
   evas_object_show(object);
-
-  edje_object_size_min_get(object, &w, &h);
-
-  IntRect rect = frameRect();
-  rect.setSize(IntSize(w, h));
-  setFrameRect(rect);
 }
 
 void ScrollbarEfl::updateThumbPosition() {
