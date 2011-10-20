@@ -111,7 +111,7 @@ class JSCell {
                              ExecState*,
                              const Identifier& propertyName);
   virtual bool deletePropertyVirtual(ExecState*, unsigned propertyName);
-  static bool deleteProperty(JSCell*, ExecState*, unsigned propertyName);
+  static bool deletePropertyByIndex(JSCell*, ExecState*, unsigned propertyName);
 
   virtual JSObject* toThisObject(ExecState*) const;
 

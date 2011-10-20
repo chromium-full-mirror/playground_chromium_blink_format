@@ -392,10 +392,12 @@ void Arguments::put(JSCell* cell,
 }
 
 bool Arguments::deletePropertyVirtual(ExecState* exec, unsigned i) {
-  return deleteProperty(this, exec, i);
+  return deletePropertyByIndex(this, exec, i);
 }
 
-bool Arguments::deleteProperty(JSCell* cell, ExecState* exec, unsigned i) {
+bool Arguments::deletePropertyByIndex(JSCell* cell,
+                                      ExecState* exec,
+                                      unsigned i) {
   Arguments* thisObject = static_cast<Arguments*>(cell);
   if (i < thisObject->d->numArguments) {
     if (!thisObject->d->deletedArguments) {
