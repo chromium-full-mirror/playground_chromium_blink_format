@@ -53,8 +53,6 @@ class ScrollbarEfl : public Scrollbar {
 
   virtual void frameRectsChanged();
 
-  virtual void paint(GraphicsContext*, const IntRect&);
-
  protected:
   ScrollbarEfl(ScrollableArea*, ScrollbarOrientation, ScrollbarControlSize);
 
