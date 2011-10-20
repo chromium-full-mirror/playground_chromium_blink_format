@@ -51,6 +51,9 @@ v8::Handle<v8::Value> V8AudioContext::constructorCallback(
         "AudioContext constructor cannot be called as a function.",
         V8Proxy::TypeError);
 
+  if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)
+    return args.Holder();
+
   Frame* frame = V8Proxy::retrieveFrameForCurrentContext();
   if (!frame)
     return throwError(
