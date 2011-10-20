@@ -483,17 +483,14 @@ class JITCodeGenerator {
   }
   GPRReg boxDouble(FPRReg fpr) { return boxDouble(fpr, allocate()); }
 #elif USE(JSVALUE32_64)
-  void boxDouble(FPRReg fpr,
-                 GPRReg tagGPR,
-                 GPRReg payloadGPR,
-                 VirtualRegister virtualRegister) {
-    m_jit.boxDouble(fpr, tagGPR, payloadGPR, virtualRegister);
+  void boxDouble(FPRReg fpr, GPRReg tagGPR, GPRReg payloadGPR) {
+    m_jit.boxDouble(fpr, tagGPR, payloadGPR);
   }
   void unboxDouble(GPRReg tagGPR,
                    GPRReg payloadGPR,
                    FPRReg fpr,
-                   VirtualRegister virtualRegister) {
-    m_jit.unboxDouble(tagGPR, payloadGPR, fpr, virtualRegister);
+                   FPRReg scratchFPR) {
+    m_jit.unboxDouble(tagGPR, payloadGPR, fpr, scratchFPR);
   }
 #endif
 
