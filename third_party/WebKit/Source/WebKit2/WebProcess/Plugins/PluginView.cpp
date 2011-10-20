@@ -659,6 +659,11 @@ void PluginView::handleEvent(Event* event) {
     // We have a mouse leave event.
     didHandleEvent = m_plugin->handleMouseLeaveEvent(
         static_cast<const WebMouseEvent&>(*currentEvent));
+  } else if (event->type() == eventNames().contextmenuEvent &&
+             currentEvent->type() == WebEvent::MouseDown) {
+    // We have a context menu event.
+    didHandleEvent = m_plugin->handleContextMenuEvent(
+        static_cast<const WebMouseEvent&>(*currentEvent));
   } else if ((event->type() == eventNames().keydownEvent &&
               currentEvent->type() == WebEvent::KeyDown) ||
              (event->type() == eventNames().keyupEvent &&
