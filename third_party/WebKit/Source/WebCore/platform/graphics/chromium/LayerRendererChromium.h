@@ -143,7 +143,7 @@ class LayerRendererChromium {
   const CCVideoLayerImpl::RGBAProgram* videoLayerRGBAProgram();
   const CCVideoLayerImpl::YUVProgram* videoLayerYUVProgram();
 
-  void getFramebufferPixels(void* pixels, const IntRect& rect);
+  void getFramebufferPixels(void* pixels, const IntRect&);
 
   TextureManager* renderSurfaceTextureManager() const {
     return m_renderSurfaceTextureManager.get();
