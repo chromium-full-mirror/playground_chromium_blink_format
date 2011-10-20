@@ -3743,7 +3743,7 @@ Eina_Bool ewk_view_js_object_add(Evas_Object* ewkView,
 #if ENABLE(NETSCAPE_PLUGIN_API)
   if (object->view)  // object has already been added to another ewk_view
     return EINA_FALSE;
-  object->name = eina_stringshare_add(object_name);
+  object->name = eina_stringshare_add(objectName);
   EWK_VIEW_SD_GET_OR_RETURN(ewkView, sd, EINA_FALSE);
   EWK_VIEW_PRIV_GET_OR_RETURN(sd, priv, EINA_FALSE);
 
@@ -3760,11 +3760,11 @@ Eina_Bool ewk_view_js_object_add(Evas_Object* ewkView,
 
   JSC::ExecState* exec = window->globalExec();
 
-  obj->view = ewkView;
+  object->view = ewkView;
   JSC::JSObject* runtimeObject =
-      (JSC::JSObject*)JSC::Bindings::CInstance::create((NPObject*)obj, root)
+      (JSC::JSObject*)JSC::Bindings::CInstance::create((NPObject*)object, root)
           ->createRuntimeObject(exec);
-  JSC::Identifier id = JSC::Identifier(exec, obj_name);
+  JSC::Identifier id = JSC::Identifier(exec, objectName);
 
   JSC::PutPropertySlot slot;
   window->putVirtual(exec, id, runtimeObject, slot);
