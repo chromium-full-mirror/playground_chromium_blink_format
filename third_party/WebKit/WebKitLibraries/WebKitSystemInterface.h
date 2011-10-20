@@ -46,7 +46,10 @@ NSString* WKGetMIMETypeForExtension(NSString* extension);
 NSDate* WKGetNSURLResponseLastModifiedDate(NSURLResponse* response);
 NSTimeInterval WKGetNSURLResponseFreshnessLifetime(NSURLResponse* response);
 NSString* WKCopyNSURLResponseStatusLine(NSURLResponse* response);
+
+#ifndef BUILDING_ON_LEOPARD
 CFArrayRef WKCopyNSURLResponseCertificateChain(NSURLResponse* response);
+#endif
 
 CFStringEncoding WKGetWebDefaultCFStringEncoding(void);
 
@@ -97,6 +100,7 @@ void WKAccessibilityHandleFocusChanged(void);
 AXUIElementRef WKCreateAXUIElementRef(id element);
 void WKUnregisterUniqueIdForElement(id element);
 
+#if !defined(BUILDING_ON_LEOPARD)
 // Remote Accessibility API.
 void WKAXRegisterRemoteApp(void);
 void WKAXInitializeElementWithPresenterPid(id, pid_t);
@@ -105,6 +109,7 @@ id WKAXRemoteElementForToken(NSData*);
 void WKAXSetWindowForRemoteElement(id remoteWindow, id remoteElement);
 void WKAXRegisterRemoteProcess(bool registerProcess, pid_t);
 pid_t WKAXRemoteProcessIdentifier(id remoteElement);
+#endif
 
 void WKSetUpFontCache(void);
 
@@ -184,7 +189,7 @@ CTLineRef WKCreateCTLineWithUniCharProvider(
                               void*),
     void (*dispose)(const UniChar* chars, void*),
     void*);
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
+#if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD)
 CTTypesetterRef WKCreateCTTypesetterWithUniCharProviderAndOptions(
     const UniChar* (*provide)(CFIndex stringIndex,
                               CFIndex* charCount,
@@ -273,7 +278,7 @@ NSURL* WKQTMovieResolvedURL(QTMovie* movie);
 
 CFStringRef WKCopyFoundationCacheDirectory(void);
 
-#if defined(BUILDING_ON_SNOW_LEOPARD)
+#if defined(BUILDING_ON_SNOW_LEOPARD) || defined(BUILDING_ON_LEOPARD)
 typedef struct __CFURLStorageSession* CFURLStorageSessionRef;
 #else
 typedef const struct __CFURLStorageSession* CFURLStorageSessionRef;
@@ -379,6 +384,7 @@ NSArray* WKQTGetSitesInMediaDownloadCache();
 void WKQTClearMediaDownloadCacheForSite(NSString* site);
 void WKQTClearMediaDownloadCache();
 
+#ifndef BUILDING_ON_LEOPARD
 mach_port_t WKInitializeRenderServer(void);
 
 @class CALayer;
@@ -428,6 +434,7 @@ CFRunLoopSourceRef WKCreateMIGServerSource(mig_subsystem_t subsystem,
 
 NSUInteger WKGetInputPanelWindowStyle(void);
 UInt8 WKGetNSEventKeyChar(NSEvent*);
+#endif  // !defined(BUILDING_ON_LEOPARD)
 
 @class CAPropertyAnimation;
 void WKSetCAAnimationValueFunction(CAPropertyAnimation*, NSString* function);
@@ -448,7 +455,7 @@ void WKSetCONNECTProxyAuthorizationForStream(
 CFHTTPMessageRef WKCopyCONNECTProxyResponse(CFReadStreamRef,
                                             CFURLRef responseURL);
 
-#if defined(BUILDING_ON_SNOW_LEOPARD)
+#if defined(BUILDING_ON_LEOPARD) || defined(BUILDING_ON_SNOW_LEOPARD)
 typedef enum {
   WKEventPhaseNone = 0,
   WKEventPhaseBegan = 1,
@@ -464,6 +471,7 @@ void WKWindowSetScaledFrame(NSWindow* window,
                             NSRect scaleFrame,
                             NSRect nonScaledFrame);
 
+#ifndef BUILDING_ON_LEOPARD
 void WKSyncSurfaceToView(NSView* view);
 
 void WKEnableSettingCursorWhenInBackground(void);
@@ -486,7 +494,9 @@ NSURLResponse* WKNSURLResponseFromSerializableRepresentation(
 ScriptCode WKGetScriptCodeFromCurrentKeyboardInputSource(void);
 #endif
 
-#if defined(BUILDING_ON_SNOW_LEOPARD)
+#endif
+
+#if defined(BUILDING_ON_LEOPARD) || defined(BUILDING_ON_SNOW_LEOPARD)
 CFIndex WKGetHyphenationLocationBeforeIndex(CFStringRef string, CFIndex index);
 #endif
 
@@ -501,7 +511,7 @@ void WKSetCFURLResponseMIMEType(CFURLResponseRef, CFStringRef mimeType);
 
 CIFormat WKCIGetRGBA8Format(void);
 
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
+#if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD)
 
 typedef enum {
   WKSandboxExtensionTypeReadOnly,
