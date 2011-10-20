@@ -343,14 +343,13 @@ static bool parseColorValue(CSSMutableStyleDeclaration* declaration,
     validPrimitive = true;
   }
 
-  CSSStyleSheet* stylesheet =
-      static_cast<CSSStyleSheet*>(declaration->stylesheet());
-  if (!stylesheet || !stylesheet->document())
+  CSSStyleSheet* styleSheet = declaration->parentStyleSheet();
+  if (!styleSheet || !styleSheet->document())
     return false;
   if (validPrimitive) {
     CSSProperty property(
         propertyId,
-        stylesheet->document()->cssPrimitiveValueCache()->createIdentifierValue(
+        styleSheet->document()->cssPrimitiveValueCache()->createIdentifierValue(
             valueID),
         important);
     declaration->addParsedProperty(property);
@@ -361,7 +360,7 @@ static bool parseColorValue(CSSMutableStyleDeclaration* declaration,
     return false;
   CSSProperty property(
       propertyId,
-      stylesheet->document()->cssPrimitiveValueCache()->createColorValue(color),
+      styleSheet->document()->cssPrimitiveValueCache()->createColorValue(color),
       important);
   declaration->addParsedProperty(property);
   return true;
@@ -447,12 +446,11 @@ static bool parseSimpleLengthValue(CSSMutableStyleDeclaration* declaration,
   if (number < 0 && !acceptsNegativeNumbers)
     return false;
 
-  CSSStyleSheet* stylesheet =
-      static_cast<CSSStyleSheet*>(declaration->stylesheet());
-  if (!stylesheet || !stylesheet->document())
+  CSSStyleSheet* styleSheet = declaration->parentStyleSheet();
+  if (!styleSheet || !styleSheet->document())
     return false;
   CSSProperty property(
-      propertyId, stylesheet->document()->cssPrimitiveValueCache()->createValue(
+      propertyId, styleSheet->document()->cssPrimitiveValueCache()->createValue(
                       number, unit),
       important);
   declaration->addParsedProperty(property);
@@ -477,9 +475,7 @@ bool CSSParser::parseValue(CSSMutableStyleDeclaration* declaration,
                            int propertyId,
                            const String& string,
                            bool important) {
-  ASSERT(!declaration->stylesheet() ||
-         declaration->stylesheet()->isCSSStyleSheet());
-  setStyleSheet(static_cast<CSSStyleSheet*>(declaration->stylesheet()));
+  setStyleSheet(declaration->parentStyleSheet());
 
   setupParser("@-webkit-value{", string, "} ");
 
@@ -531,9 +527,7 @@ bool CSSParser::parseColor(RGBA32& color, const String& string, bool strict) {
 
 bool CSSParser::parseColor(CSSMutableStyleDeclaration* declaration,
                            const String& string) {
-  ASSERT(!declaration->stylesheet() ||
-         declaration->stylesheet()->isCSSStyleSheet());
-  setStyleSheet(static_cast<CSSStyleSheet*>(declaration->stylesheet()));
+  setStyleSheet(declaration->parentStyleSheet());
 
   setupParser("@-webkit-decls{color:", string, "} ");
   cssyyparse(this);
@@ -585,9 +579,7 @@ bool CSSParser::parseDeclaration(CSSMutableStyleDeclaration* declaration,
   // Length of the "@-webkit-decls{" prefix.
   static const unsigned prefixLength = 15;
 
-  ASSERT(!declaration->stylesheet() ||
-         declaration->stylesheet()->isCSSStyleSheet());
-  setStyleSheet(static_cast<CSSStyleSheet*>(declaration->stylesheet()));
+  setStyleSheet(declaration->parentStyleSheet());
   if (styleSourceData) {
     m_currentRuleData = CSSRuleSourceData::create();
     m_currentRuleData->styleSourceData = CSSStyleSourceData::create();

@@ -462,7 +462,7 @@ void HTMLTableElement::additionalAttributeStyleDecls(
                                                                // the table
                                                                // until the
                                                                // document dies.
-    decl->setParent(document()->elementSheet());
+    decl->setParentStyleSheet(document()->elementSheet());
     decl->setNode(this);
     decl->setStrictParsing(false);  // Mapped attributes are just always quirky.
 
@@ -473,7 +473,7 @@ void HTMLTableElement::additionalAttributeStyleDecls(
     decl->setProperty(CSSPropertyBorderRightStyle, v, false);
 
     setMappedAttributeDecl(ePersistent, tableborderAttr, borderValue, decl);
-    decl->setParent(0);
+    decl->setParentStyleSheet(0);
     decl->setNode(0);
     decl->setMappedState(ePersistent, tableborderAttr, borderValue);
   }
@@ -527,7 +527,7 @@ void HTMLTableElement::addSharedCellBordersDecl(
                                                                // the table
                                                                // until the
                                                                // document dies.
-    decl->setParent(document()->elementSheet());
+    decl->setParentStyleSheet(document()->elementSheet());
     decl->setNode(this);
     decl->setStrictParsing(false);  // Mapped attributes are just always quirky.
 
@@ -569,7 +569,7 @@ void HTMLTableElement::addSharedCellBordersDecl(
 
     setMappedAttributeDecl(ePersistent, cellborderAttr,
                            *cellBorderNames[borders], decl);
-    decl->setParent(0);
+    decl->setParentStyleSheet(0);
     decl->setNode(0);
     decl->setMappedState(ePersistent, cellborderAttr, cellborderValue);
   }
@@ -588,7 +588,7 @@ void HTMLTableElement::addSharedCellPaddingDecl(
         getMappedAttributeDecl(eUniversal, cellpaddingAttr, paddingValue);
     if (!m_paddingDecl) {
       m_paddingDecl = CSSMappedAttributeDeclaration::create();
-      m_paddingDecl->setParent(document()->elementSheet());
+      m_paddingDecl->setParentStyleSheet(document()->elementSheet());
       m_paddingDecl->setNode(this);
       m_paddingDecl->setStrictParsing(
           false);  // Mapped attributes are just always quirky.
@@ -600,7 +600,7 @@ void HTMLTableElement::addSharedCellPaddingDecl(
     }
     setMappedAttributeDecl(eUniversal, cellpaddingAttr, paddingValue,
                            m_paddingDecl.get());
-    m_paddingDecl->setParent(0);
+    m_paddingDecl->setParentStyleSheet(0);
     m_paddingDecl->setNode(0);
     m_paddingDecl->setMappedState(eUniversal, cellpaddingAttr, paddingValue);
   }
@@ -624,7 +624,7 @@ void HTMLTableElement::addSharedGroupDecls(
                                                                // the table
                                                                // until the
                                                                // document dies.
-    decl->setParent(document()->elementSheet());
+    decl->setParentStyleSheet(document()->elementSheet());
     decl->setNode(this);
     decl->setStrictParsing(false);  // Mapped attributes are just always quirky.
 
@@ -641,7 +641,7 @@ void HTMLTableElement::addSharedGroupDecls(
     }
 
     setMappedAttributeDecl(ePersistent, rulesAttr, rulesValue, decl);
-    decl->setParent(0);
+    decl->setParentStyleSheet(0);
     decl->setNode(0);
     decl->setMappedState(ePersistent, rulesAttr, rulesValue);
   }

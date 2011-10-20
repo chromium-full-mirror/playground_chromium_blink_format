@@ -39,7 +39,8 @@ using namespace WTF;
 
 namespace WebCore {
 
-CSSStyleDeclaration::CSSStyleDeclaration(CSSRule* parent) : StyleBase(parent) {}
+CSSStyleDeclaration::CSSStyleDeclaration(CSSRule* parent)
+    : m_parentIsRule(true), m_parentRule(parent) {}
 
 PassRefPtr<CSSValue> CSSStyleDeclaration::getPropertyCSSValue(
     const String& propertyName) {
@@ -137,10 +138,6 @@ String CSSStyleDeclaration::removeProperty(const String& propertyName,
 
 bool CSSStyleDeclaration::isPropertyName(const String& propertyName) {
   return cssPropertyID(propertyName);
-}
-
-CSSRule* CSSStyleDeclaration::parentRule() const {
-  return (parent() && parent()->isRule()) ? static_cast<CSSRule*>(parent()) : 0;
 }
 
 bool CSSStyleDeclaration::cssPropertyMatches(
