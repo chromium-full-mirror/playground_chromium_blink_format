@@ -232,7 +232,7 @@ int main(int argc, const char* argv[]) {
       else if (imageSize > 0 && !baselineImage)
         baselineImage = createImageFromStdin(imageSize);
       else
-        fputs("error, image size must be specified.\n", stdout);
+        fputs("error, image size must be specified.\n", stderr);
     }
 
     if (actualImage && baselineImage) {
