@@ -88,6 +88,7 @@
 
 #if ENABLE(VIDEO_TRACK)
 #include "HTMLTrackElement.h"
+#include "MutableTextTrack.h"
 #include "RuntimeEnabledFeatures.h"
 #endif
 
@@ -2053,6 +2054,17 @@ float HTMLMediaElement::percentLoaded() const {
   }
   return buffered / duration;
 }
+
+#if ENABLE(VIDEO_TRACK)
+PassRefPtr<MutableTextTrack> HTMLMediaElement::addTrack(
+    const String& kind,
+    const String& label,
+    const String& language) {
+  RefPtr<MutableTextTrack> mutableTrack =
+      MutableTextTrack::create(this, kind, label, language);
+  return mutableTrack.release();
+}
+#endif
 
 bool HTMLMediaElement::havePotentialSourceChild() {
   // Stash the current <source> node and next nodes so we can restore them after

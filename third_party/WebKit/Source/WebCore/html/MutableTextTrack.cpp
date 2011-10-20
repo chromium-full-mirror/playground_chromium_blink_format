@@ -44,11 +44,11 @@ MutableTextTrack::MutableTextTrack(TextTrackClient* trackClient,
                 language,
                 TextTrack::MutableTextTrack) {}
 
-void MutableTextTrack::addCue(PassRefPtr<TextTrackCue>) {
+void MutableTextTrack::addCue(PassRefPtr<TextTrackCue>, ExceptionCode&) {
   // FIXME(62890): Implement.
 }
 
-void MutableTextTrack::removeCue(PassRefPtr<TextTrackCue>) {
+void MutableTextTrack::removeCue(PassRefPtr<TextTrackCue>, ExceptionCode&) {
   // FIXME(62890): Implement.
 }
 
