@@ -292,6 +292,23 @@ class CSSStyleSelector {
       CSSMutableStyleDeclaration*,
       unsigned linkMatchType = SelectorChecker::MatchAll);
 
+  struct MatchResult {
+    MatchResult()
+        : firstUARule(-1),
+          lastUARule(-1),
+          firstAuthorRule(-1),
+          lastAuthorRule(-1),
+          firstUserRule(-1),
+          lastUserRule(-1) {}
+    int firstUARule;
+    int lastUARule;
+    int firstAuthorRule;
+    int lastAuthorRule;
+    int firstUserRule;
+    int lastUserRule;
+  };
+  void matchAllRules(MatchResult&);
+  void matchUARules(MatchResult&);
   void matchRules(RuleSet*,
                   int& firstRuleIndex,
                   int& lastRuleIndex,
@@ -305,6 +322,7 @@ class CSSStyleSelector {
 
   bool checkSelector(const RuleData&);
 
+  void applyMatchedDeclarations(const MatchResult&);
   template <bool firstPass>
   void applyDeclarations(bool important, int startIndex, int endIndex);
   template <bool firstPass>
@@ -356,7 +374,6 @@ class CSSStyleSelector {
  private:
   static RenderStyle* s_styleNotYetAvailable;
 
-  void matchUARules(int& firstUARule, int& lastUARule);
   void updateFont();
   void cacheBorderAndBackground();
 
