@@ -47,6 +47,7 @@ inline JSCell* getJSFunction(JSValue value) {
   return 0;
 }
 
+class GetterSetter;
 class HashEntry;
 class InternalFunction;
 class MarkedBlock;
@@ -275,6 +276,10 @@ class JSObject : public JSCell {
 
   void fillGetterPropertySlot(PropertySlot&,
                               WriteBarrierBase<Unknown>* location);
+  void initializeGetterSetterProperty(ExecState*,
+                                      const Identifier&,
+                                      GetterSetter*,
+                                      unsigned attributes);
 
   virtual void defineGetter(ExecState*,
                             const Identifier& propertyName,

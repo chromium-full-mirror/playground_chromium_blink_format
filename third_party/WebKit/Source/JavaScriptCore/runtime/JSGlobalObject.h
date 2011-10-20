@@ -42,6 +42,7 @@ class DatePrototype;
 class Debugger;
 class ErrorConstructor;
 class FunctionPrototype;
+class GetterSetter;
 class GlobalCodeBlock;
 class NativeErrorConstructor;
 class ProgramCodeBlock;
@@ -86,6 +87,7 @@ class JSGlobalObject : public JSVariableObject {
   WriteBarrier<JSFunction> m_evalFunction;
   WriteBarrier<JSFunction> m_callFunction;
   WriteBarrier<JSFunction> m_applyFunction;
+  WriteBarrier<GetterSetter> m_throwTypeErrorGetterSetter;
 
   WriteBarrier<ObjectPrototype> m_objectPrototype;
   WriteBarrier<FunctionPrototype> m_functionPrototype;
@@ -245,6 +247,11 @@ class JSGlobalObject : public JSVariableObject {
   JSFunction* evalFunction() const { return m_evalFunction.get(); }
   JSFunction* callFunction() const { return m_callFunction.get(); }
   JSFunction* applyFunction() const { return m_applyFunction.get(); }
+  GetterSetter* throwTypeErrorGetterSetter(ExecState* exec) {
+    if (!m_throwTypeErrorGetterSetter)
+      createThrowTypeError(exec);
+    return m_throwTypeErrorGetterSetter.get();
+  }
 
   ObjectPrototype* objectPrototype() const { return m_objectPrototype.get(); }
   FunctionPrototype* functionPrototype() const {
@@ -382,6 +389,8 @@ class JSGlobalObject : public JSVariableObject {
   // FIXME: Fold reset into init.
   void init(JSObject* thisValue);
   void reset(JSValue prototype);
+
+  void createThrowTypeError(ExecState*);
 
   void setRegisters(WriteBarrier<Unknown>* registers,
                     PassOwnArrayPtr<WriteBarrier<Unknown>> registerArray,

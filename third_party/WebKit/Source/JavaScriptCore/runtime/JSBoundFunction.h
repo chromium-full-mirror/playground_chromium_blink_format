@@ -45,17 +45,6 @@ class JSBoundFunction : public JSFunction {
                                  int,
                                  const Identifier&);
 
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier&,
-                                         PropertySlot&);
-  static bool getOwnPropertySlot(JSCell*,
-                                 ExecState*,
-                                 const Identifier&,
-                                 PropertySlot&);
-  virtual bool getOwnPropertyDescriptor(ExecState*,
-                                        const Identifier&,
-                                        PropertyDescriptor&);
-
   virtual bool hasInstance(ExecState*, JSValue value, JSValue proto);
 
   JSObject* targetFunction() { return m_targetFunction.get(); }
