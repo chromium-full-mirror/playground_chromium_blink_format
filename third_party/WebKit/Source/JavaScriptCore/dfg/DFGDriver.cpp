@@ -38,7 +38,6 @@ namespace DFG {
 enum CompileMode { CompileFunction, CompileOther };
 inline bool compile(CompileMode compileMode,
                     ExecState* exec,
-                    ExecState* calleeArgsExec,
                     CodeBlock* codeBlock,
                     JITCode& jitCode,
                     MacroAssemblerCodePtr* jitCodeWithArityCheck) {
@@ -48,7 +47,7 @@ inline bool compile(CompileMode compileMode,
     return false;
 
   if (compileMode == CompileFunction)
-    dfg.predictArgumentTypes(calleeArgsExec, codeBlock);
+    dfg.predictArgumentTypes(codeBlock);
 
   propagate(dfg, globalData, codeBlock);
 
@@ -68,15 +67,14 @@ inline bool compile(CompileMode compileMode,
 }
 
 bool tryCompile(ExecState* exec, CodeBlock* codeBlock, JITCode& jitCode) {
-  return compile(CompileOther, exec, 0, codeBlock, jitCode, 0);
+  return compile(CompileOther, exec, codeBlock, jitCode, 0);
 }
 
 bool tryCompileFunction(ExecState* exec,
-                        ExecState* calleeArgsExec,
                         CodeBlock* codeBlock,
                         JITCode& jitCode,
                         MacroAssemblerCodePtr& jitCodeWithArityCheck) {
-  return compile(CompileFunction, exec, calleeArgsExec, codeBlock, jitCode,
+  return compile(CompileFunction, exec, codeBlock, jitCode,
                  &jitCodeWithArityCheck);
 }
 }

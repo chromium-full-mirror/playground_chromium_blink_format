@@ -40,7 +40,6 @@ namespace DFG {
 #if ENABLE(DFG_JIT)
 bool tryCompile(ExecState*, CodeBlock*, JITCode&);
 bool tryCompileFunction(ExecState*,
-                        ExecState* calleeArgsExec,
                         CodeBlock*,
                         JITCode&,
                         MacroAssemblerCodePtr& jitCodeWithArityCheck);
@@ -49,7 +48,6 @@ inline bool tryCompile(ExecState*, CodeBlock*, JITCode&) {
   return false;
 }
 inline bool tryCompileFunction(ExecState*,
-                               ExecState*,
                                CodeBlock*,
                                JITCode&,
                                MacroAssemblerCodePtr&) {

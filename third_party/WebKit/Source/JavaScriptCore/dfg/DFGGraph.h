@@ -185,7 +185,7 @@ class Graph : public Vector<Node, 64> {
   const char* nameOfVariableAccessData(VariableAccessData*);
 #endif
 
-  void predictArgumentTypes(ExecState*, CodeBlock*);
+  void predictArgumentTypes(CodeBlock*);
 
   StructureSet* addStructureSet(const StructureSet& structureSet) {
     ASSERT(structureSet.size());

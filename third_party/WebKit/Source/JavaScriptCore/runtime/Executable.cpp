@@ -434,14 +434,13 @@ void ProgramExecutable::clearCodeVirtual() {
 
 JSObject* FunctionExecutable::compileOptimizedForCall(
     ExecState* exec,
-    ScopeChainNode* scopeChainNode,
-    ExecState* calleeArgsExec) {
+    ScopeChainNode* scopeChainNode) {
   ASSERT(exec->globalData().dynamicGlobalObject);
   ASSERT(!!m_codeBlockForCall);
   JSObject* error = 0;
   if (m_codeBlockForCall->getJITType() != JITCode::topTierJIT())
     error = compileForCallInternal(
-        exec, scopeChainNode, calleeArgsExec,
+        exec, scopeChainNode,
         JITCode::nextTierJIT(m_codeBlockForCall->getJITType()));
   ASSERT(!!m_codeBlockForCall);
   return error;
@@ -449,14 +448,13 @@ JSObject* FunctionExecutable::compileOptimizedForCall(
 
 JSObject* FunctionExecutable::compileOptimizedForConstruct(
     ExecState* exec,
-    ScopeChainNode* scopeChainNode,
-    ExecState* calleeArgsExec) {
+    ScopeChainNode* scopeChainNode) {
   ASSERT(exec->globalData().dynamicGlobalObject);
   ASSERT(!!m_codeBlockForConstruct);
   JSObject* error = 0;
   if (m_codeBlockForConstruct->getJITType() != JITCode::topTierJIT())
     error = compileForConstructInternal(
-        exec, scopeChainNode, calleeArgsExec,
+        exec, scopeChainNode,
         JITCode::nextTierJIT(m_codeBlockForConstruct->getJITType()));
   ASSERT(!!m_codeBlockForConstruct);
   return error;
@@ -506,7 +504,6 @@ PassOwnPtr<FunctionCodeBlock> FunctionExecutable::produceCodeBlockFor(
 JSObject* FunctionExecutable::compileForCallInternal(
     ExecState* exec,
     ScopeChainNode* scopeChainNode,
-    ExecState* calleeArgsExec,
     JITCode::JITType jitType) {
 #if !ENABLE(JIT)
   UNUSED_PARAM(jitType);
@@ -534,9 +531,9 @@ JSObject* FunctionExecutable::compileForCallInternal(
   if (globalData->canUseJIT()) {
     bool dfgCompiled = false;
     if (jitType == JITCode::DFGJIT)
-      dfgCompiled = DFG::tryCompileFunction(
-          exec, calleeArgsExec, m_codeBlockForCall.get(), m_jitCodeForCall,
-          m_jitCodeForCallWithArityCheck);
+      dfgCompiled = DFG::tryCompileFunction(exec, m_codeBlockForCall.get(),
+                                            m_jitCodeForCall,
+                                            m_jitCodeForCallWithArityCheck);
     if (dfgCompiled) {
       if (m_codeBlockForCall->alternative())
         m_codeBlockForCall->alternative()->unlinkIncomingCalls();
@@ -558,8 +555,6 @@ JSObject* FunctionExecutable::compileForCallInternal(
     m_codeBlockForCall->setJITCode(m_jitCodeForCall,
                                    m_jitCodeForCallWithArityCheck);
   }
-#else
-  UNUSED_PARAM(calleeArgsExec);
 #endif
 
 #if ENABLE(JIT)
@@ -580,7 +575,6 @@ JSObject* FunctionExecutable::compileForCallInternal(
 JSObject* FunctionExecutable::compileForConstructInternal(
     ExecState* exec,
     ScopeChainNode* scopeChainNode,
-    ExecState* calleeArgsExec,
     JITCode::JITType jitType) {
   UNUSED_PARAM(jitType);
 
@@ -608,8 +602,8 @@ JSObject* FunctionExecutable::compileForConstructInternal(
     bool dfgCompiled = false;
     if (jitType == JITCode::DFGJIT)
       dfgCompiled = DFG::tryCompileFunction(
-          exec, calleeArgsExec, m_codeBlockForConstruct.get(),
-          m_jitCodeForConstruct, m_jitCodeForConstructWithArityCheck);
+          exec, m_codeBlockForConstruct.get(), m_jitCodeForConstruct,
+          m_jitCodeForConstructWithArityCheck);
     if (dfgCompiled) {
       if (m_codeBlockForConstruct->alternative())
         m_codeBlockForConstruct->alternative()->unlinkIncomingCalls();
@@ -632,8 +626,6 @@ JSObject* FunctionExecutable::compileForConstructInternal(
     m_codeBlockForConstruct->setJITCode(m_jitCodeForConstruct,
                                         m_jitCodeForConstructWithArityCheck);
   }
-#else
-  UNUSED_PARAM(calleeArgsExec);
 #endif
 
 #if ENABLE(JIT)
