@@ -77,6 +77,10 @@ static inline void getClassPropertyNames(ExecState* exec,
   }
 }
 
+void JSObject::finalize(JSCell* cell) {
+  delete[] static_cast<JSObject*>(cell)->m_propertyStorage.get();
+}
+
 void JSObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   JSObject* thisObject = static_cast<JSObject*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -782,7 +786,9 @@ void JSObject::allocatePropertyStorage(JSGlobalData& globalData,
   for (unsigned i = 0; i < oldSize; ++i)
     newPropertyStorage[i] = oldPropertyStorage[i];
 
-  if (!isUsingInlineStorage())
+  if (isUsingInlineStorage())
+    Heap::heap(this)->addFinalizer(this, &finalize);
+  else
     delete[] oldPropertyStorage;
 
   m_propertyStorage.set(globalData, this, newPropertyStorage);
