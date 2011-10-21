@@ -100,14 +100,13 @@ struct MutationObserverEntry {
     return observer == other.observer;
   }
 
-  bool matches(MutationObserverOptions options) const {
-    return this->options & options;
+  bool hasAllOptions(MutationObserverOptions options) const {
+    return (this->options & options) == options;
   }
 
   RefPtr<WebKitMutationObserver> observer;
   MutationObserverOptions options;
 };
-
 #endif  // ENABLE(MUTATION_OBSERVERS)
 
 class NodeRareData {

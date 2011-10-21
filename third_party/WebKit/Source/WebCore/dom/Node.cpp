@@ -2710,17 +2710,32 @@ Vector<MutationObserverEntry>* Node::mutationObserverEntries() {
   return hasRareData() ? rareData()->mutationObserverEntries() : 0;
 }
 
+static void addMatchingObservers(HashSet<WebKitMutationObserver*>& observerSet,
+                                 Vector<MutationObserverEntry>* observerEntries,
+                                 MutationObserverOptions options) {
+  if (!observerEntries)
+    return;
+
+  const size_t size = observerEntries->size();
+  for (size_t i = 0; i < size; ++i) {
+    MutationObserverEntry& entry = observerEntries->at(i);
+    if (entry.hasAllOptions(options))
+      observerSet.add(entry.observer.get());
+  }
+}
+
 void Node::registeredMutationObserversOfType(
     Vector<WebKitMutationObserver*>& observers,
     WebKitMutationObserver::MutationType type) {
-  Vector<MutationObserverEntry>* observerEntries = mutationObserverEntries();
-  if (!observerEntries || observerEntries->isEmpty())
-    return;
+  HashSet<WebKitMutationObserver*> observerSet;
+  addMatchingObservers(observerSet, mutationObserverEntries(), type);
+  for (Node* node = parentNode(); node; node = node->parentNode())
+    addMatchingObservers(observerSet, node->mutationObserverEntries(),
+                         type | WebKitMutationObserver::Subtree);
 
-  for (size_t i = 0; i < observerEntries->size(); ++i) {
-    if ((*observerEntries)[i].matches(type))
-      observers.append((*observerEntries)[i].observer.get());
-  }
+  // FIXME: this method should output a HashSet instead of a Vector.
+  if (!observerSet.isEmpty())
+    copyToVector(observerSet, observers);
 }
 
 Node::MutationRegistrationResult Node::registerMutationObserver(
