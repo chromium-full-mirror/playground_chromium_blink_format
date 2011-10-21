@@ -104,7 +104,7 @@ void InspectorDOMStorageResource::handleEvent(ScriptExecutionContext*,
                                               Event* event) {
   ASSERT(m_frontend);
   if (event->type() != eventNames().storageEvent ||
-      event->interfaceName() != eventNames().interfaceForStorageEvent)
+      event->hasInterface(eventNames().interfaceForStorageEvent))
     return;
 
   StorageEvent* storageEvent = static_cast<StorageEvent*>(event);
