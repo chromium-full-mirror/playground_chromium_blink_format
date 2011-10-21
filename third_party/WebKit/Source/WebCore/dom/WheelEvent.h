@@ -94,6 +94,8 @@ class WheelEvent : public MouseRelatedEvent {
   // Needed for Objective-C legacy support
   bool isHorizontal() const { return m_wheelDelta.x(); }
 
+  virtual const AtomicString& interfaceName() const;
+
  private:
   WheelEvent();
   WheelEvent(const FloatPoint& wheelTicks,

@@ -102,6 +102,8 @@ class MouseEvent : public MouseRelatedEvent {
     return isDragEvent() ? m_clipboard.get() : 0;
   }
 
+  virtual const AtomicString& interfaceName() const;
+
   virtual bool isMouseEvent() const;
   virtual bool isDragEvent() const;
   virtual int which() const;

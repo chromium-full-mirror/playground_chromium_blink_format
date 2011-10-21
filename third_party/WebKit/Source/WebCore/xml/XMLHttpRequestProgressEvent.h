@@ -28,6 +28,7 @@
 #ifndef XMLHttpRequestProgressEvent_h
 #define XMLHttpRequestProgressEvent_h
 
+#include "EventNames.h"
 #include "ProgressEvent.h"
 
 namespace WebCore {
@@ -50,9 +51,11 @@ class XMLHttpRequestProgressEvent : public ProgressEvent {
   unsigned long long position() const { return loaded(); }
   unsigned long long totalSize() const { return total(); }
 
- private:
-  virtual bool isXMLHttpRequestProgressEvent() const { return true; }
+  virtual const AtomicString& interfaceName() const {
+    return eventNames().interfaceForXMLHttpRequestProgressEvent;
+  }
 
+ private:
   XMLHttpRequestProgressEvent() {}
   XMLHttpRequestProgressEvent(const AtomicString& type,
                               bool lengthComputable,

@@ -109,6 +109,10 @@ void WheelEvent::initWebKitWheelEvent(int rawDeltaX,
                  ctrlKey, altKey, shiftKey, metaKey);
 }
 
+const AtomicString& WheelEvent::interfaceName() const {
+  return eventNames().interfaceForWheelEvent;
+}
+
 bool WheelEvent::isWheelEvent() const {
   return true;
 }

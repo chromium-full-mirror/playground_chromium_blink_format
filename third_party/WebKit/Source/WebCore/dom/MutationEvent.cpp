@@ -23,6 +23,8 @@
 #include "config.h"
 #include "MutationEvent.h"
 
+#include "EventNames.h"
+
 namespace WebCore {
 
 MutationEvent::MutationEvent() : m_attrChange(0) {}
@@ -62,6 +64,10 @@ void MutationEvent::initMutationEvent(const AtomicString& type,
   m_newValue = newValue;
   m_attrName = attrName;
   m_attrChange = attrChange;
+}
+
+const AtomicString& MutationEvent::interfaceName() const {
+  return eventNames().interfaceForMutationEvent;
 }
 
 bool MutationEvent::isMutationEvent() const {

@@ -63,6 +63,10 @@ OverflowEvent::OverflowEvent(const AtomicString& type,
       m_horizontalOverflow(initializer.horizontalOverflow),
       m_verticalOverflow(initializer.verticalOverflow) {}
 
+const AtomicString& OverflowEvent::interfaceName() const {
+  return eventNames().interfaceForOverflowEvent;
+}
+
 bool OverflowEvent::isOverflowEvent() const {
   return true;
 }

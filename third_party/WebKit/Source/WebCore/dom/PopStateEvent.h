@@ -51,12 +51,13 @@ class PopStateEvent : public Event {
                          bool canBubble,
                          bool cancelable,
                          const ScriptValue&);
-  bool isPopStateEvent() const { return true; }
 
   SerializedScriptValue* serializedState() const {
     return m_serializedState.get();
   }
   ScriptValue state() const { return m_state; }
+
+  virtual const AtomicString& interfaceName() const;
 
  private:
   PopStateEvent();

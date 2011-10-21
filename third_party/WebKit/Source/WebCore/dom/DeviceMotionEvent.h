@@ -49,11 +49,11 @@ class DeviceMotionEvent : public Event {
                              bool cancelable,
                              DeviceMotionData*);
 
-  virtual bool isDeviceMotionEvent() const { return true; }
-
   DeviceMotionData* deviceMotionData() const {
     return m_deviceMotionData.get();
   }
+
+  virtual const AtomicString& interfaceName() const;
 
  private:
   DeviceMotionEvent();

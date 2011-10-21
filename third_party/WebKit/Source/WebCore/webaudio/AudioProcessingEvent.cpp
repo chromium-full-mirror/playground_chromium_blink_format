@@ -56,8 +56,8 @@ AudioProcessingEvent::AudioProcessingEvent(PassRefPtr<AudioBuffer> inputBuffer,
 
 AudioProcessingEvent::~AudioProcessingEvent() {}
 
-bool AudioProcessingEvent::isAudioProcessingEvent() const {
-  return true;
+const AtomicString& AudioProcessingEvent::interfaceName() const {
+  return eventNames().interfaceForAudioProcessingEvent;
 }
 
 }  // namespace WebCore

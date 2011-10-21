@@ -75,6 +75,8 @@ class TouchEvent : public MouseRelatedEvent {
   TouchList* targetTouches() const { return m_targetTouches.get(); }
   TouchList* changedTouches() const { return m_changedTouches.get(); }
 
+  virtual const AtomicString& interfaceName() const;
+
  private:
   TouchEvent();
   TouchEvent(TouchList* touches,
@@ -90,8 +92,6 @@ class TouchEvent : public MouseRelatedEvent {
              bool altKey,
              bool shiftKey,
              bool metaKey);
-
-  virtual bool isTouchEvent() const { return true; }
 
   RefPtr<TouchList> m_touches;
   RefPtr<TouchList> m_targetTouches;

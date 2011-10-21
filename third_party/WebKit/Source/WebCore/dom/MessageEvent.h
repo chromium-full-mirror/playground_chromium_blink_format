@@ -122,6 +122,7 @@ class MessageEvent : public Event {
                         DOMWindow* source,
                         MessagePort*);
 
+  virtual const AtomicString& interfaceName() const;
   virtual bool isMessageEvent() const;
 
   enum DataType {

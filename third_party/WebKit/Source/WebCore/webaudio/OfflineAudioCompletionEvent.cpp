@@ -54,8 +54,8 @@ OfflineAudioCompletionEvent::OfflineAudioCompletionEvent(
 
 OfflineAudioCompletionEvent::~OfflineAudioCompletionEvent() {}
 
-bool OfflineAudioCompletionEvent::isOfflineAudioCompletionEvent() const {
-  return true;
+const AtomicString& OfflineAudioCompletionEvent::interfaceName() const {
+  return eventNames().interfaceForOfflineAudioCompletionEvent;
 }
 
 }  // namespace WebCore

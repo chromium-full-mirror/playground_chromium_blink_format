@@ -172,6 +172,10 @@ void MessageEvent::initMessageEvent(const AtomicString& type,
                    source, ports.release());
 }
 
+const AtomicString& MessageEvent::interfaceName() const {
+  return eventNames().interfaceForMessageEvent;
+}
+
 bool MessageEvent::isMessageEvent() const {
   return true;
 }

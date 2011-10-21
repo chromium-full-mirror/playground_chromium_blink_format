@@ -52,10 +52,9 @@ class MediaStreamEvent : public Event {
                             bool cancelable,
                             PassRefPtr<MediaStream>);
 
-  // From EventTarget.
-  virtual bool isMediaStreamEvent() const { return true; }
-
   PassRefPtr<MediaStream> stream() const;
+
+  virtual const AtomicString& interfaceName() const;
 
  private:
   MediaStreamEvent();

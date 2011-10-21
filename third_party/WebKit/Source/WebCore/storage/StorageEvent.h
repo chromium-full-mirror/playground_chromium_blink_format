@@ -65,7 +65,7 @@ class StorageEvent : public Event {
   // DOMString oldValueArg, in DOMString newValueArg, in DOMString urlArg,
   // Storage storageAreaArg);
 
-  virtual bool isStorageEvent() const { return true; }
+  virtual const AtomicString& interfaceName() const;
 
  private:
   StorageEvent();

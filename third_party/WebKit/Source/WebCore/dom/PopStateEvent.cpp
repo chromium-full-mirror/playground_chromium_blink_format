@@ -84,4 +84,8 @@ void PopStateEvent::initPopStateEvent(const AtomicString& type,
   m_state = state;
 }
 
+const AtomicString& PopStateEvent::interfaceName() const {
+  return eventNames().interfaceForPopStateEvent;
+}
+
 }  // namespace WebCore

@@ -29,7 +29,6 @@
  */
 
 #include "config.h"
-
 #include "ErrorEvent.h"
 
 #include "EventNames.h"
@@ -75,6 +74,10 @@ void ErrorEvent::initErrorEvent(const AtomicString& type,
 
 bool ErrorEvent::isErrorEvent() const {
   return true;
+}
+
+const AtomicString& ErrorEvent::interfaceName() const {
+  return eventNames().interfaceForErrorEvent;
 }
 
 }  // namespace WebCore

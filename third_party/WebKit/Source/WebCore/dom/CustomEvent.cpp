@@ -26,6 +26,8 @@
 #include "config.h"
 #include "CustomEvent.h"
 
+#include "EventNames.h"
+
 namespace WebCore {
 
 CustomEventInit::CustomEventInit() {}
@@ -50,8 +52,8 @@ void CustomEvent::initCustomEvent(const AtomicString& type,
   m_detail = detail;
 }
 
-bool CustomEvent::isCustomEvent() const {
-  return true;
+const AtomicString& CustomEvent::interfaceName() const {
+  return eventNames().interfaceForCustomEvent;
 }
 
 }  // namespace WebCore

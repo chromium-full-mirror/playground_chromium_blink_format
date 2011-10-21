@@ -38,6 +38,7 @@ class BeforeTextInsertedEvent : public Event {
     return adoptRef(new BeforeTextInsertedEvent(text));
   }
 
+  virtual const AtomicString& interfaceName() const;
   virtual bool isBeforeTextInsertedEvent() const { return true; }
 
   const String& text() const { return m_text; }

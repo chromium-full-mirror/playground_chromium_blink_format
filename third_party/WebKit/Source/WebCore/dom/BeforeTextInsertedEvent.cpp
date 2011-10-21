@@ -35,4 +35,9 @@ BeforeTextInsertedEvent::BeforeTextInsertedEvent(const String& text)
       m_text(text) {}
 
 BeforeTextInsertedEvent::~BeforeTextInsertedEvent() {}
+
+const AtomicString& BeforeTextInsertedEvent::interfaceName() const {
+  // Notice that there is no BeforeTextInsertedEvent.idl.
+  return eventNames().interfaceForEvent;
+}
 }
