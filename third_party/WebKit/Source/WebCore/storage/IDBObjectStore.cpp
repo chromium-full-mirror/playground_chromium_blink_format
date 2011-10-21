@@ -65,6 +65,10 @@ PassRefPtr<DOMStringList> IDBObjectStore::indexNames() const {
   return m_objectStore->indexNames();
 }
 
+IDBTransaction* IDBObjectStore::transaction() const {
+  return m_transaction.get();
+}
+
 PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
                                            PassRefPtr<IDBKey> key,
                                            ExceptionCode& ec) {
