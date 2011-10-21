@@ -110,8 +110,6 @@ class WheelEvent : public MouseRelatedEvent {
              bool metaKey,
              bool directionInvertedFromDevice);
 
-  virtual bool isWheelEvent() const;
-
   IntPoint m_wheelDelta;
   IntPoint m_rawDelta;
   Granularity m_granularity;

@@ -123,7 +123,6 @@ class MessageEvent : public Event {
                         MessagePort*);
 
   virtual const AtomicString& interfaceName() const;
-  virtual bool isMessageEvent() const;
 
   enum DataType {
     DataTypeScriptValue,

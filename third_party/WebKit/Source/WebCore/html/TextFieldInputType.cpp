@@ -133,7 +133,8 @@ void TextFieldInputType::handleWheelEventForSpinButton(WheelEvent* event) {
 
 void TextFieldInputType::forwardEvent(Event* event) {
   if (element()->renderer() &&
-      (event->isMouseEvent() || event->isDragEvent() || event->isWheelEvent() ||
+      (event->isMouseEvent() || event->isDragEvent() ||
+       event->interfaceName() == eventNames().interfaceForWheelEvent ||
        event->type() == eventNames().blurEvent ||
        event->type() == eventNames().focusEvent)) {
     RenderTextControlSingleLine* renderTextControl =
@@ -158,7 +159,7 @@ void TextFieldInputType::forwardEvent(Event* event) {
 
 bool TextFieldInputType::shouldSubmitImplicitly(Event* event) {
   return (event->type() == eventNames().textInputEvent &&
-          event->isTextEvent() &&
+          event->interfaceName() == eventNames().interfaceForTextEvent &&
           static_cast<TextEvent*>(event)->data() == "\n") ||
          InputType::shouldSubmitImplicitly(event);
 }

@@ -72,10 +72,6 @@ void ErrorEvent::initErrorEvent(const AtomicString& type,
   m_lineNumber = lineNumber;
 }
 
-bool ErrorEvent::isErrorEvent() const {
-  return true;
-}
-
 const AtomicString& ErrorEvent::interfaceName() const {
   return eventNames().interfaceForErrorEvent;
 }

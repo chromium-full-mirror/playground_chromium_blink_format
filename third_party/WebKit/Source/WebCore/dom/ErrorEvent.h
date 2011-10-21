@@ -70,7 +70,6 @@ class ErrorEvent : public Event {
   unsigned lineno() const { return m_lineNumber; }
 
   virtual const AtomicString& interfaceName() const;
-  virtual bool isErrorEvent() const;
 
  private:
   ErrorEvent();

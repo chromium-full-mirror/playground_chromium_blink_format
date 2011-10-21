@@ -1260,7 +1260,7 @@ void HTMLInputElement::defaultEventHandler(Event* evt) {
     m_inputType->handleBeforeTextInsertedEvent(
         static_cast<BeforeTextInsertedEvent*>(evt));
 
-  if (evt->isWheelEvent()) {
+  if (evt->interfaceName() == eventNames().interfaceForWheelEvent) {
     m_inputType->handleWheelEvent(static_cast<WheelEvent*>(evt));
     if (evt->defaultHandled())
       return;

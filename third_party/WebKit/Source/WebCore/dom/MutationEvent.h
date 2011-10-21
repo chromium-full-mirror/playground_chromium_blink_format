@@ -67,7 +67,6 @@ class MutationEvent : public Event {
   unsigned short attrChange() const { return m_attrChange; }
 
   virtual const AtomicString& interfaceName() const;
-  virtual bool isMutationEvent() const;
 
  private:
   MutationEvent();
