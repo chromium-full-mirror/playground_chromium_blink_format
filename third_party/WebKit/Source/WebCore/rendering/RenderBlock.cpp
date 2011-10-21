@@ -2834,7 +2834,7 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
       LayoutUnit ruleLeft =
           isHorizontalWritingMode()
               ? paintOffset.x() + ruleLogicalLeft - ruleWidth / 2 + ruleAdd
-              : paintOffset.x() + borderBefore() + paddingBefore();
+              : paintOffset.x() + borderLeft() + paddingLeft();
       LayoutUnit ruleRight = isHorizontalWritingMode()
                                  ? ruleLeft + ruleWidth
                                  : ruleLeft + contentWidth();
