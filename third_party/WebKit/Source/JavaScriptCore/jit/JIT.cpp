@@ -817,6 +817,8 @@ void JIT::linkFor(JSFunction* callee,
     ASSERT(!callLinkInfo->isLinked());
     callLinkInfo->callee.set(*globalData, callLinkInfo->hotPathBegin,
                              callerCodeBlock->ownerExecutable(), callee);
+    callLinkInfo->lastSeenCallee.set(
+        *globalData, callerCodeBlock->ownerExecutable(), callee);
     repatchBuffer.relink(callLinkInfo->hotPathOther, code);
 
     if (calleeCodeBlock)

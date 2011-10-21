@@ -883,6 +883,8 @@ void dfgLinkFor(ExecState* exec,
     callLinkInfo.callee.set(exec->callerFrame()->globalData(),
                             callLinkInfo.hotPathBegin,
                             callerCodeBlock->ownerExecutable(), callee);
+    callLinkInfo.lastSeenCallee.set(exec->callerFrame()->globalData(),
+                                    callerCodeBlock->ownerExecutable(), callee);
     repatchBuffer.relink(callLinkInfo.hotPathOther, codePtr);
 
     if (calleeCodeBlock)
