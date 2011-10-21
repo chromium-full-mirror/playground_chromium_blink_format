@@ -118,12 +118,9 @@ void WebWorkerClientImpl::workerObjectDestroyed() {
 #if ENABLE(INSPECTOR)
 void WebWorkerClientImpl::connectToInspector(PageInspector* inspector) {
   m_proxy->connectToInspector(inspector);
-  ASSERT(!m_pageInspector);
-  m_pageInspector = inspector;
 }
 
 void WebWorkerClientImpl::disconnectFromInspector() {
-  m_pageInspector = 0;
   m_proxy->disconnectFromInspector();
 }
 
@@ -220,11 +217,6 @@ bool WebWorkerClientImpl::allowDatabase(WebFrame*,
                                                     displayName, estimatedSize);
 }
 
-void WebWorkerClientImpl::dispatchDevToolsMessage(const WebString& message) {
-  if (m_pageInspector)
-    m_pageInspector->dispatchMessageFromWorker(message);
-}
-
 WebView* WebWorkerClientImpl::view() const {
   return m_webFrame->view();
 }
@@ -232,10 +224,7 @@ WebView* WebWorkerClientImpl::view() const {
 WebWorkerClientImpl::WebWorkerClientImpl(Worker* worker, WebFrameImpl* webFrame)
     : m_proxy(new WorkerMessagingProxy(worker)),
       m_scriptExecutionContext(worker->scriptExecutionContext()),
-      m_webFrame(webFrame),
-      m_pageInspector(0)
-
-{}
+      m_webFrame(webFrame) {}
 
 WebWorkerClientImpl::~WebWorkerClientImpl() {}
 
