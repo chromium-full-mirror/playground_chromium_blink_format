@@ -249,6 +249,8 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   bool connectToColorChooser();
 #endif
 
+  String defaultToolTip() const;
+
   static const int maximumLength;
 
  protected:
