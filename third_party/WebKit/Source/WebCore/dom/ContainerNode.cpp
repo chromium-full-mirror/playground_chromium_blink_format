@@ -25,7 +25,7 @@
 #include "ContainerNode.h"
 
 #include "BeforeLoadEvent.h"
-#include "MemoryCache.h"
+#include "ChildListMutationScope.h"
 #include "ContainerNodeAlgorithms.h"
 #include "DeleteButtonController.h"
 #include "EventNames.h"
@@ -35,6 +35,7 @@
 #include "FrameView.h"
 #include "InlineTextBox.h"
 #include "InspectorInstrumentation.h"
+#include "MemoryCache.h"
 #include "MutationEvent.h"
 #include "ResourceLoadScheduler.h"
 #include "Page.h"
@@ -141,6 +142,10 @@ bool ContainerNode::insertBefore(PassRefPtr<Node> newChild,
   if (refChild->previousSibling() == newChild ||
       refChild == newChild)  // nothing to do
     return true;
+
+#if ENABLE(MUTATION_OBSERVERS)
+  ChildListMutationScope mutation(this);
+#endif
 
   RefPtr<Node> next = refChild;
   RefPtr<Node> refChildPreviousSibling = refChild->previousSibling();
@@ -280,6 +285,10 @@ bool ContainerNode::replaceChild(PassRefPtr<Node> newChild,
     return false;
   }
 
+#if ENABLE(MUTATION_OBSERVERS)
+  ChildListMutationScope mutation(this);
+#endif
+
   RefPtr<Node> prev = oldChild->previousSibling();
   RefPtr<Node> next = oldChild->nextSibling();
 
@@ -406,6 +415,10 @@ static void willRemoveChildren(ContainerNode* container) {
 
   NodeVector children;
   collectNodes(container, children);
+
+#if ENABLE(MUTATION_OBSERVERS)
+  ChildListMutationScope mutation(container);
+#endif
 
   for (NodeVector::const_iterator it = children.begin(); it != children.end();
        it++) {
@@ -622,6 +635,10 @@ bool ContainerNode::appendChild(PassRefPtr<Node> newChild,
   collectTargetNodes(newChild.get(), targets);
   if (targets.isEmpty())
     return true;
+
+#if ENABLE(MUTATION_OBSERVERS)
+  ChildListMutationScope mutation(this);
+#endif
 
   // Now actually add the child(ren)
   RefPtr<Node> prev = lastChild();
@@ -1109,6 +1126,13 @@ static void dispatchChildInsertionEvents(Node* child) {
   RefPtr<Node> c = child;
   RefPtr<Document> document = child->document();
 
+#if ENABLE(MUTATION_OBSERVERS)
+  if (c->parentNode()) {
+    ChildListMutationScope mutation(c->parentNode());
+    mutation.childAdded(c);
+  }
+#endif
+
   if (c->parentNode() &&
       document->hasListenerType(Document::DOMNODEINSERTED_LISTENER))
     c->dispatchScopedEvent(MutationEvent::create(
@@ -1133,6 +1157,13 @@ static void dispatchChildRemovalEvents(Node* child) {
 
   RefPtr<Node> c = child;
   RefPtr<Document> document = child->document();
+
+#if ENABLE(MUTATION_OBSERVERS)
+  if (c->parentNode()) {
+    ChildListMutationScope mutation(c->parentNode());
+    mutation.willRemoveChild(c);
+  }
+#endif
 
   // dispatch pre-removal mutation events
   if (c->parentNode() &&
