@@ -44,7 +44,6 @@ namespace WebCore {
 class InspectorFrontendClientQt;
 class InspectorServerRequestHandlerQt;
 class Page;
-class RemoteFrontendChannel;
 
 class InspectorClientQt : public InspectorClient {
  public:
@@ -61,7 +60,7 @@ class InspectorClientQt : public InspectorClient {
 
   void releaseFrontendPage();
 
-  void attachAndReplaceRemoteFrontend(RemoteFrontendChannel* channel);
+  void attachAndReplaceRemoteFrontend(InspectorServerRequestHandlerQt* channel);
   void detachRemoteFrontend();
 
  private:
@@ -69,6 +68,7 @@ class InspectorClientQt : public InspectorClient {
   QWebPage* m_frontendWebPage;
   InspectorFrontendClientQt* m_frontendClient;
   bool m_remoteInspector;
+  InspectorServerRequestHandlerQt* m_remoteFrontEndChannel;
 
   friend class InspectorServerRequestHandlerQt;
 };
