@@ -23,62 +23,17 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#import "config.h"
-#import "WKProcessCluster.h"
-#import "WKProcessClusterInternal.h"
+#import <Foundation/Foundation.h>
+#import <WebKit2/WKBase.h>
 
-#import "WKContext.h"
-#import "WKRetainPtr.h"
-#import "WKStringCF.h"
+@class WKProcessGroupData;
 
-@interface WKProcessClusterData : NSObject {
-@public
-    WKRetainPtr<WKContextRef> _contextRef;
-}
-@end
-
-@implementation WKProcessClusterData
-@end
-
-@implementation WKProcessCluster
-
-- (id)init
-{
-    return [self initWithInjectedBundleURL:nil];
+WK_EXPORT
+@interface WKProcessGroup : NSObject {
+ @private
+  WKProcessGroupData* _data;
 }
 
-- (id)initWithInjectedBundleURL:(NSURL *)bundleURL
-{
-    self = [super init];
-    if (!self)
-        return nil;
-
-    _data = [[WKProcessClusterData alloc] init];
-    
-    if (bundleURL) {
-        WKRetainPtr<WKStringRef> bundleURLString = adoptWK(WKStringCreateWithCFString((CFStringRef)[bundleURL absoluteString]));
-        _data->_contextRef = adoptWK(WKContextCreateWithInjectedBundlePath(bundleURLString.get()));
-    } else
-        _data->_contextRef = adoptWK(WKContextCreate());
-
-    return self;
-}
-
-- (void)dealloc
-{
-    [_data release];
-    [super dealloc];
-}
+- (id)initWithInjectedBundleURL:(NSURL*)bundleURL;
 
 @end
-
-@implementation WKProcessCluster (Internal)
-
-- (WKContextRef)contextRef
-{
-    return _data->_contextRef.get();
-}
-
-@end
-
-
