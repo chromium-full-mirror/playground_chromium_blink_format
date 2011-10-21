@@ -28,67 +28,72 @@
 Q_DECLARE_METATYPE(QTouchWebPage*);
 
 class tst_QTouchWebView : public QObject {
-  Q_OBJECT
- public:
-  tst_QTouchWebView();
- private slots:
-  void init();
-  void cleanup();
+    Q_OBJECT
+public:
+    tst_QTouchWebView();
+private slots:
+    void init();
+    void cleanup();
 
-  void accessPage();
-  void navigationActionsStatusAtStartup();
+    void accessPage();
+    void navigationActionsStatusAtStartup();
 
- private:
-  inline QTouchWebView* webView() const;
-  QScopedPointer<TestWindow> m_window;
+private:
+    inline QTouchWebView* webView() const;
+    QScopedPointer<TestWindow> m_window;
 };
 
-tst_QTouchWebView::tst_QTouchWebView() {
-  addQtWebProcessToPath();
-  qRegisterMetaType<QTouchWebPage*>("QTouchWebPage*");
+tst_QTouchWebView::tst_QTouchWebView()
+{
+    addQtWebProcessToPath();
+    qRegisterMetaType<QTouchWebPage*>("QTouchWebPage*");
 }
 
-void tst_QTouchWebView::init() {
-  m_window.reset(new TestWindow(new QTouchWebView));
+void tst_QTouchWebView::init()
+{
+    m_window.reset(new TestWindow(new QTouchWebView));
 }
 
-void tst_QTouchWebView::cleanup() {
-  m_window.reset();
+void tst_QTouchWebView::cleanup()
+{
+    m_window.reset();
 }
 
-inline QTouchWebView* tst_QTouchWebView::webView() const {
-  return static_cast<QTouchWebView*>(m_window->webView.data());
+inline QTouchWebView* tst_QTouchWebView::webView() const
+{
+    return static_cast<QTouchWebView*>(m_window->webView.data());
 }
 
-void tst_QTouchWebView::accessPage() {
-  QTouchWebPage* const pageDirectAccess = webView()->page();
+void tst_QTouchWebView::accessPage()
+{
+    QTouchWebPage* const pageDirectAccess = webView()->page();
 
-  QVariant pagePropertyValue = webView()->property("page");
-  QTouchWebPage* const pagePropertyAccess =
-      pagePropertyValue.value<QTouchWebPage*>();
-  QCOMPARE(pagePropertyAccess, pageDirectAccess);
+    QVariant pagePropertyValue = webView()->property("page");
+    QTouchWebPage* const pagePropertyAccess = pagePropertyValue.value<QTouchWebPage*>();
+    QCOMPARE(pagePropertyAccess, pageDirectAccess);
 }
 
-void tst_QTouchWebView::navigationActionsStatusAtStartup() {
-  QAction* backAction = webView()->page()->navigationController()->backAction();
-  QVERIFY(backAction);
-  QCOMPARE(backAction->isEnabled(), false);
+void tst_QTouchWebView::navigationActionsStatusAtStartup()
+{
+    QAction* backAction = webView()->page()->navigationController()->backAction();
+    QVERIFY(backAction);
+    QCOMPARE(backAction->isEnabled(), false);
 
-  QAction* forwardAction =
-      webView()->page()->navigationController()->forwardAction();
-  QVERIFY(forwardAction);
-  QCOMPARE(forwardAction->isEnabled(), false);
+    QAction* forwardAction = webView()->page()->navigationController()->forwardAction();
+    QVERIFY(forwardAction);
+    QCOMPARE(forwardAction->isEnabled(), false);
 
-  QAction* stopAction = webView()->page()->navigationController()->stopAction();
-  QVERIFY(stopAction);
-  QCOMPARE(stopAction->isEnabled(), false);
+    QAction* stopAction = webView()->page()->navigationController()->stopAction();
+    QVERIFY(stopAction);
+    QCOMPARE(stopAction->isEnabled(), false);
 
-  QAction* reloadAction =
-      webView()->page()->navigationController()->reloadAction();
-  QVERIFY(reloadAction);
-  QCOMPARE(reloadAction->isEnabled(), false);
+    QAction* reloadAction = webView()->page()->navigationController()->reloadAction();
+    QVERIFY(reloadAction);
+    QCOMPARE(reloadAction->isEnabled(), false);
 }
+
 
 QTEST_MAIN(tst_QTouchWebView)
 
 #include "tst_qtouchwebview.moc"
+
