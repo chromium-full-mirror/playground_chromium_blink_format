@@ -126,10 +126,6 @@ void HTMLLinkElement::setDisabledState(bool disabled) {
   }
 }
 
-StyleSheet* HTMLLinkElement::sheet() const {
-  return m_sheet.get();
-}
-
 void HTMLLinkElement::parseMappedAttribute(Attribute* attr) {
   if (attr->name() == relAttr) {
     m_relAttribute = LinkRelAttribute(attr->value());
