@@ -30,6 +30,7 @@
 
 WK_EXPORT
 @interface WKBrowsingContextController : NSObject {
+ @private
   WKBrowsingContextControllerData* _data;
 }
 
