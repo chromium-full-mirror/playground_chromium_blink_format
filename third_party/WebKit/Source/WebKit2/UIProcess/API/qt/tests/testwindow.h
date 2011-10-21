@@ -27,25 +27,28 @@
 
 // TestWindow: Utility class to ignore QGraphicsView details.
 class TestWindow : public QSGView {
- public:
-  inline TestWindow(QSGItem* webView);
-  QScopedPointer<QSGItem> webView;
+public:
+    inline TestWindow(QSGItem* webView);
+    QScopedPointer<QSGItem> webView;
 
- protected:
-  inline void resizeEvent(QResizeEvent*);
+protected:
+    inline void resizeEvent(QResizeEvent*);
 };
 
-inline TestWindow::TestWindow(QSGItem* webView) : webView(webView) {
-  Q_ASSERT(webView);
-  webView->setParentItem(rootItem());
+inline TestWindow::TestWindow(QSGItem* webView)
+    : webView(webView)
+{
+    Q_ASSERT(webView);
+    webView->setParentItem(rootItem());
 }
 
-inline void TestWindow::resizeEvent(QResizeEvent* event) {
-  QSGCanvas::resizeEvent(event);
-  webView->setX(0);
-  webView->setY(0);
-  webView->setWidth(event->size().width());
-  webView->setHeight(event->size().height());
+inline void TestWindow::resizeEvent(QResizeEvent* event)
+{
+    QSGCanvas::resizeEvent(event);
+    webView->setX(0);
+    webView->setY(0);
+    webView->setWidth(event->size().width());
+    webView->setHeight(event->size().height());
 }
 
 #endif /* testwindow_h */
