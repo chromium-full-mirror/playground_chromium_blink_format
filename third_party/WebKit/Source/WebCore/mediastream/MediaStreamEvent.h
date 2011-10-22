@@ -25,58 +25,50 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "MediaStreamEvent.h"
+#ifndef MediaStreamEvent_h
+#define MediaStreamEvent_h
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "EventNames.h"
-#include "MediaStream.h"
+#include "Event.h"
+#include <wtf/text/AtomicString.h>
 
 namespace WebCore {
 
-PassRefPtr<MediaStreamEvent> MediaStreamEvent::create() {
-  return adoptRef(new MediaStreamEvent);
-}
+class Stream;
 
-PassRefPtr<MediaStreamEvent> MediaStreamEvent::create(
-    const AtomicString& type,
-    bool canBubble,
-    bool cancelable,
-    PassRefPtr<MediaStream> stream) {
-  return adoptRef(new MediaStreamEvent(type, canBubble, cancelable, stream));
-}
+class MediaStreamEvent : public Event {
+ public:
+  virtual ~MediaStreamEvent();
 
-MediaStreamEvent::MediaStreamEvent() {}
+  static PassRefPtr<MediaStreamEvent> create();
+  static PassRefPtr<MediaStreamEvent> create(const AtomicString& type,
+                                             bool canBubble,
+                                             bool cancelable,
+                                             PassRefPtr<MediaStream>);
 
-MediaStreamEvent::MediaStreamEvent(const AtomicString& type,
-                                   bool canBubble,
-                                   bool cancelable,
-                                   PassRefPtr<MediaStream> stream)
-    : Event(type, canBubble, cancelable), m_stream(stream) {}
+  void initMediaStreamEvent(const AtomicString& type,
+                            bool canBubble,
+                            bool cancelable,
+                            PassRefPtr<MediaStream>);
 
-MediaStreamEvent::~MediaStreamEvent() {}
+  // From EventTarget.
+  virtual bool isMediaStreamEvent() const { return true; }
 
-void MediaStreamEvent::initMediaStreamEvent(const AtomicString& type,
-                                            bool canBubble,
-                                            bool cancelable,
-                                            PassRefPtr<MediaStream> stream) {
-  if (dispatched())
-    return;
+  PassRefPtr<MediaStream> stream() const;
 
-  initEvent(type, canBubble, cancelable);
+ private:
+  MediaStreamEvent();
+  MediaStreamEvent(const AtomicString& type,
+                   bool canBubble,
+                   bool cancelable,
+                   PassRefPtr<MediaStream>);
 
-  m_stream = stream;
-}
-
-PassRefPtr<MediaStream> MediaStreamEvent::stream() const {
-  return m_stream;
-}
-
-const AtomicString& MediaStreamEvent::interfaceName() const {
-  return eventNames().interfaceForMediaStreamEvent;
-}
+  RefPtr<MediaStream> m_stream;
+};
 
 }  // namespace WebCore
 
 #endif  // ENABLE(MEDIA_STREAM)
+
+#endif  // MediaStreamEvent_h

@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Ericsson AB. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,49 +26,57 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef MediaStreamEvent_h
-#define MediaStreamEvent_h
+#include "config.h"
+#include "MediaStreamTrack.h"
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "Event.h"
-#include <wtf/text/AtomicString.h>
-
 namespace WebCore {
 
-class Stream;
+PassRefPtr<MediaStreamTrack> MediaStreamTrack::create(
+    PassRefPtr<MediaStreamDescriptor> streamDescriptor,
+    size_t trackIndex) {
+  return adoptRef(new MediaStreamTrack(streamDescriptor, trackIndex));
+}
 
-class MediaStreamEvent : public Event {
- public:
-  virtual ~MediaStreamEvent();
+MediaStreamTrack::MediaStreamTrack(
+    PassRefPtr<MediaStreamDescriptor> streamDescriptor,
+    size_t trackIndex)
+    : m_streamDescriptor(streamDescriptor), m_trackIndex(trackIndex) {}
 
-  static PassRefPtr<MediaStreamEvent> create();
-  static PassRefPtr<MediaStreamEvent> create(const AtomicString& type,
-                                             bool canBubble,
-                                             bool cancelable,
-                                             PassRefPtr<MediaStream>);
+MediaStreamTrack::~MediaStreamTrack() {}
 
-  void initMediaStreamEvent(const AtomicString& type,
-                            bool canBubble,
-                            bool cancelable,
-                            PassRefPtr<MediaStream>);
+String MediaStreamTrack::kind() const {
+  DEFINE_STATIC_LOCAL(String, audioKind, ("audio"));
+  DEFINE_STATIC_LOCAL(String, videoKind, ("video"));
 
-  PassRefPtr<MediaStream> stream() const;
+  switch (m_streamDescriptor->component(m_trackIndex)->source()->type()) {
+    case MediaStreamSource::TypeAudio:
+      return audioKind;
+    case MediaStreamSource::TypeVideo:
+      return videoKind;
+  }
 
-  virtual const AtomicString& interfaceName() const;
+  ASSERT_NOT_REACHED();
+}
 
- private:
-  MediaStreamEvent();
-  MediaStreamEvent(const AtomicString& type,
-                   bool canBubble,
-                   bool cancelable,
-                   PassRefPtr<MediaStream>);
+String MediaStreamTrack::label() const {
+  return m_streamDescriptor->component(m_trackIndex)->source()->name();
+}
 
-  RefPtr<MediaStream> m_stream;
-};
+bool MediaStreamTrack::enabled() const {
+  return m_streamDescriptor->component(m_trackIndex)->enabled();
+}
+
+void MediaStreamTrack::setEnabled(bool enabled) {
+  if (enabled == m_streamDescriptor->component(m_trackIndex)->enabled())
+    return;
+
+  m_streamDescriptor->component(m_trackIndex)->setEnabled(enabled);
+
+  // FIXME: tell the platform that the track was enabled/disabled
+}
 
 }  // namespace WebCore
 
 #endif  // ENABLE(MEDIA_STREAM)
-
-#endif  // MediaStreamEvent_h
