@@ -661,6 +661,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
     m_shouldSendEventsSynchronously = sync;
   };
 
+  void printMainFrame();
+
  private:
   WebPageProxy(PageClient*,
                PassRefPtr<WebProcessProxy>,
