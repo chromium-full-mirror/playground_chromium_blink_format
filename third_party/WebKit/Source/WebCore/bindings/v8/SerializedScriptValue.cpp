@@ -64,6 +64,7 @@
 #include "V8Int16Array.h"
 #include "V8Int32Array.h"
 #include "V8Int8Array.h"
+#include "V8MessagePort.h"
 #include "V8Proxy.h"
 #include "V8Uint16Array.h"
 #include "V8Uint32Array.h"
@@ -187,17 +188,19 @@ typedef UChar BufferValueType;
 //     these reference IDs are then used with ObjectReferenceTag to tie the
 //     recursive knot.
 enum SerializationTag {
-  InvalidTag = '!',    // Causes deserialization to fail.
-  PaddingTag = '\0',   // Is ignored (but consumed).
-  UndefinedTag = '_',  // -> <undefined>
-  NullTag = '0',       // -> <null>
-  TrueTag = 'T',       // -> <true>
-  FalseTag = 'F',      // -> <false>
-  StringTag = 'S',     // string:RawString -> string
-  Int32Tag = 'I',      // value:ZigZag-encoded int32 -> Integer
-  Uint32Tag = 'U',     // value:uint32_t -> Integer
-  DateTag = 'D',       // value:double -> Date (ref)
-  NumberTag = 'N',     // value:double -> Number
+  InvalidTag = '!',      // Causes deserialization to fail.
+  PaddingTag = '\0',     // Is ignored (but consumed).
+  UndefinedTag = '_',    // -> <undefined>
+  NullTag = '0',         // -> <null>
+  TrueTag = 'T',         // -> <true>
+  FalseTag = 'F',        // -> <false>
+  StringTag = 'S',       // string:RawString -> string
+  Int32Tag = 'I',        // value:ZigZag-encoded int32 -> Integer
+  Uint32Tag = 'U',       // value:uint32_t -> Integer
+  DateTag = 'D',         // value:double -> Date (ref)
+  MessagePortTag = 'M',  // index:int -> MessagePort. Fills the result with
+                         // transferred MessagePort.
+  NumberTag = 'N',       // value:double -> Number
   BlobTag = 'b',  // url:WebCoreString, type:WebCoreString, size:uint64_t ->
                   // Blob (ref)
   FileTag = 'f',  // file:RawFile -> File (ref)
@@ -448,6 +451,11 @@ class Writer {
     doWriteUint32(static_cast<uint32_t>(flags));
   }
 
+  void writeTransferredMessagePort(uint32_t index) {
+    append(MessagePortTag);
+    doWriteUint32(index);
+  }
+
   void writeArray(uint32_t length) {
     append(ArrayTag);
     doWriteUint32(length);
@@ -564,7 +572,9 @@ class Serializer {
  public:
   enum Status { Success, InputError, DataCloneError, JSException, JSFailure };
 
-  Serializer(Writer& writer, v8::TryCatch& tryCatch)
+  Serializer(Writer& writer,
+             MessagePortArray* messagePorts,
+             v8::TryCatch& tryCatch)
       : m_writer(writer),
         m_tryCatch(tryCatch),
         m_depth(0),
@@ -572,6 +582,11 @@ class Serializer {
         m_status(Success),
         m_nextObjectReference(0) {
     ASSERT(!tryCatch.HasCaught());
+    if (messagePorts) {
+      for (size_t i = 0; i < messagePorts->size(); i++)
+        m_transferredMessagePorts.set(
+            V8MessagePort::wrap(messagePorts->at(i).get()), i);
+    }
   }
 
   Status serialize(v8::Handle<v8::Value> value) {
@@ -986,6 +1001,7 @@ class Serializer {
   Status m_status;
   typedef V8ObjectMap<v8::Object, uint32_t> ObjectPool;
   ObjectPool m_objectPool;
+  ObjectPool m_transferredMessagePorts;
   uint32_t m_nextObjectReference;
 };
 
@@ -1023,7 +1039,14 @@ Serializer::StateBase* Serializer::doSerialize(v8::Handle<v8::Value> value,
     return writeAndGreyArrayBufferView(value.As<v8::Object>(), next);
   else if (value->IsString())
     writeString(value);
-  else {
+  else if (V8MessagePort::HasInstance(value)) {
+    uint32_t messagePortIndex;
+    if (m_transferredMessagePorts.tryGet(value.As<v8::Object>(),
+                                         &messagePortIndex))
+      m_writer.writeTransferredMessagePort(messagePortIndex);
+    else
+      return handleError(DataCloneError, next);
+  } else {
     v8::Handle<v8::Object> jsObject = value.As<v8::Object>();
     if (jsObject.IsEmpty())
       return handleError(DataCloneError, next);
@@ -1073,6 +1096,8 @@ class CompositeCreator {
   virtual void pushObjectReference(const v8::Handle<v8::Value>&) = 0;
   virtual bool tryGetObjectFromObjectReference(uint32_t reference,
                                                v8::Handle<v8::Value>*) = 0;
+  virtual bool tryGetTransferredMessagePort(uint32_t index,
+                                            v8::Handle<v8::Value>*) = 0;
   virtual bool newArray(uint32_t length) = 0;
   virtual bool newObject() = 0;
   virtual bool completeArray(uint32_t length, v8::Handle<v8::Value>*) = 0;
@@ -1189,6 +1214,7 @@ class Reader {
           return false;
         creator.pushObjectReference(*value);
         break;
+
       case ArrayTag: {
         uint32_t length;
         if (!doReadUint32(&length))
@@ -1253,6 +1279,16 @@ class Reader {
         if (!creator.newArray(length))
           return false;
         return true;
+      }
+      case MessagePortTag: {
+        if (m_version <= 0)
+          return false;
+        uint32_t index;
+        if (!doReadUint32(&index))
+          return false;
+        if (!creator.tryGetTransferredMessagePort(index, value))
+          return false;
+        break;
       }
       case ObjectReferenceTag: {
         if (m_version <= 0)
@@ -1617,7 +1653,10 @@ class Reader {
 
 class Deserializer : public CompositeCreator {
  public:
-  explicit Deserializer(Reader& reader) : m_reader(reader), m_version(0) {}
+  explicit Deserializer(Reader& reader, MessagePortArray* messagePorts)
+      : m_reader(reader),
+        m_transferredMessagePorts(messagePorts),
+        m_version(0) {}
 
   v8::Handle<v8::Value> deserialize() {
     if (!m_reader.readVersion(m_version) || m_version > wireFormatVersion)
@@ -1716,6 +1755,16 @@ class Deserializer : public CompositeCreator {
     m_objectPool.append(object);
   }
 
+  virtual bool tryGetTransferredMessagePort(uint32_t index,
+                                            v8::Handle<v8::Value>* object) {
+    if (!m_transferredMessagePorts)
+      return false;
+    if (index >= m_transferredMessagePorts->size())
+      return false;
+    *object = V8MessagePort::wrap(m_transferredMessagePorts->at(index).get());
+    return true;
+  }
+
   virtual bool tryGetObjectFromObjectReference(uint32_t reference,
                                                v8::Handle<v8::Value>* object) {
     if (reference >= m_objectPool.size())
@@ -1789,6 +1838,7 @@ class Deserializer : public CompositeCreator {
   Vector<v8::Local<v8::Value>> m_stack;
   Vector<v8::Handle<v8::Value>> m_objectPool;
   Vector<uint32_t> m_openCompositeReferenceStack;
+  MessagePortArray* m_transferredMessagePorts;
   uint32_t m_version;
 };
 
@@ -1875,14 +1925,14 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::release() {
 SerializedScriptValue::SerializedScriptValue() {}
 
 SerializedScriptValue::SerializedScriptValue(v8::Handle<v8::Value> value,
-                                             MessagePortArray*,
+                                             MessagePortArray* messagePorts,
                                              bool& didThrow) {
   didThrow = false;
   Writer writer;
   Serializer::Status status;
   {
     v8::TryCatch tryCatch;
-    Serializer serializer(writer, tryCatch);
+    Serializer serializer(writer, messagePorts, tryCatch);
     status = serializer.serialize(value);
     if (status == Serializer::JSException) {
       // If there was a JS exception thrown, re-throw it.
@@ -1919,13 +1969,14 @@ SerializedScriptValue::SerializedScriptValue(const String& wireData) {
   m_data = wireData.crossThreadString();
 }
 
-v8::Handle<v8::Value> SerializedScriptValue::deserialize(MessagePortArray*) {
+v8::Handle<v8::Value> SerializedScriptValue::deserialize(
+    MessagePortArray* messagePorts) {
   if (!m_data.impl())
     return v8::Null();
   COMPILE_ASSERT(sizeof(BufferValueType) == 2, BufferValueTypeIsTwoBytes);
   Reader reader(reinterpret_cast<const uint8_t*>(m_data.impl()->characters()),
                 2 * m_data.length());
-  Deserializer deserializer(reader);
+  Deserializer deserializer(reader, messagePorts);
   return deserializer.deserialize();
 }
 
