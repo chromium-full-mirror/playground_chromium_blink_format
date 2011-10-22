@@ -219,6 +219,7 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
       /* Nodes for local variable access. */                                                                                        \
       macro(GetLocal, NodeResultJS) macro(SetLocal, 0)                                                                              \
           macro(Phantom, NodeMustGenerate) macro(Phi, 0)                                                                            \
+              macro(Flush, NodeMustGenerate)                                                                                        \
                                                                                                                                     \
       /* Marker for arguments being set. */                                                                                         \
       macro(SetArgument, 0)                                                                                                         \
@@ -535,6 +536,7 @@ struct Node {
       case SetLocal:
       case Phi:
       case SetArgument:
+      case Flush:
         return true;
       default:
         return false;
@@ -796,7 +798,7 @@ struct Node {
     m_virtualRegister = virtualRegister;
   }
 
-  bool shouldGenerate() { return m_refCount && op != Phi; }
+  bool shouldGenerate() { return m_refCount && op != Phi && op != Flush; }
 
   unsigned refCount() { return m_refCount; }
 

@@ -95,7 +95,7 @@ CallFrame* CallFrame::trueCallerFrameSlow() {
 
   for (InlineCallFrame* inlineCallFrame = codeOrigin.inlineCallFrame;
        inlineCallFrame;) {
-    InlineCallFrame* nextInlineCallFrame = inlineCallFrame =
+    InlineCallFrame* nextInlineCallFrame =
         inlineCallFrame->caller.inlineCallFrame;
 
     CallFrame* inlinedCaller = machineCaller + inlineCallFrame->stackOffset;

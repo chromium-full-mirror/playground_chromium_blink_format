@@ -505,8 +505,7 @@ class FunctionExecutable : public ScriptExecutable {
     return *m_codeBlockForConstruct;
   }
 
-  PassOwnPtr<FunctionCodeBlock> produceCodeBlockFor(ExecState*,
-                                                    ScopeChainNode*,
+  PassOwnPtr<FunctionCodeBlock> produceCodeBlockFor(ScopeChainNode*,
                                                     CompilationKind,
                                                     CodeSpecializationKind,
                                                     JSObject*& exception);
@@ -610,11 +609,17 @@ class FunctionExecutable : public ScriptExecutable {
     return generatedBytecodeForConstruct();
   }
 
+  CodeBlock* baselineCodeBlockFor(CodeSpecializationKind);
+
+  CodeBlock* profiledCodeBlockFor(CodeSpecializationKind kind) {
+    return baselineCodeBlockFor(kind);
+  }
+
   const Identifier& name() { return m_name; }
   JSString* nameValue() const { return m_nameValue.get(); }
   size_t parameterCount() const {
     return m_parameters->size();
-  }  // Including 'this'!
+  }  // Excluding 'this'!
   unsigned capturedVariableCount() const { return m_numCapturedVariables; }
   UString paramString() const;
   SharedSymbolTable* symbolTable() const { return m_symbolTable; }

@@ -111,6 +111,11 @@ class Graph : public Vector<Node, 64> {
   // (e.g. Identifier names).
   void dump(CodeBlock* = 0);
   void dump(NodeIndex, CodeBlock* = 0);
+
+  // Dump the code origin of the given node as a diff from the code origin of
+  // the
+  // preceding node.
+  void dumpCodeOrigin(NodeIndex);
 #endif
 
   BlockIndex blockIndexForBytecodeOffset(Vector<BlockIndex>& blocks,
@@ -239,10 +244,11 @@ class GetBytecodeBeginForBlock {
   Graph& m_graph;
 };
 
-inline BlockIndex Graph::blockIndexForBytecodeOffset(Vector<BlockIndex>& blocks,
-                                                     unsigned bytecodeBegin) {
+inline BlockIndex Graph::blockIndexForBytecodeOffset(
+    Vector<BlockIndex>& linkingTargets,
+    unsigned bytecodeBegin) {
   return *WTF::binarySearchWithFunctor<BlockIndex, unsigned>(
-      blocks.begin(), blocks.size(), bytecodeBegin,
+      linkingTargets.begin(), linkingTargets.size(), bytecodeBegin,
       WTF::KeyMustBePresentInArray, GetBytecodeBeginForBlock(*this));
 }
 }

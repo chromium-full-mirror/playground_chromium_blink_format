@@ -597,6 +597,7 @@ class Propagator {
       case Return:
       case CheckHasInstance:
       case Phi:
+      case Flush:
       case Throw:
       case ThrowReferenceError:
       case ForceOSRExit:

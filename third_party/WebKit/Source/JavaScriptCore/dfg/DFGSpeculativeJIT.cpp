@@ -111,12 +111,12 @@ OSRExit::OSRExit(MacroAssembler::Jump check,
                  unsigned recoveryIndex)
     : m_check(check),
       m_nodeIndex(jit->m_compileIndex),
-      m_bytecodeIndex(jit->m_bytecodeIndexForOSR),
+      m_codeOrigin(jit->m_codeOriginForOSR),
       m_recoveryIndex(recoveryIndex),
       m_arguments(jit->m_arguments.size()),
       m_variables(jit->m_variables.size()),
       m_lastSetOperand(jit->m_lastSetOperand) {
-  ASSERT(m_bytecodeIndex != std::numeric_limits<uint32_t>::max());
+  ASSERT(m_codeOrigin.isSet());
   for (unsigned argument = 0; argument < m_arguments.size(); ++argument)
     m_arguments[argument] =
         jit->computeValueRecoveryFor(jit->m_arguments[argument]);
@@ -288,6 +288,11 @@ void SpeculativeJIT::compile(BasicBlock& block) {
   ASSERT(m_compileOkay);
   ASSERT(m_compileIndex == block.begin);
 
+  if (!block.isReachable) {
+    m_compileIndex = block.end;
+    return;
+  }
+
   if (block.isOSRTarget)
     m_jit.noticeOSREntry(block);
 
@@ -320,11 +325,11 @@ void SpeculativeJIT::compile(BasicBlock& block) {
   }
 
   m_lastSetOperand = std::numeric_limits<int>::max();
-  m_bytecodeIndexForOSR = std::numeric_limits<uint32_t>::max();
+  m_codeOriginForOSR = CodeOrigin();
 
   for (; m_compileIndex < block.end; ++m_compileIndex) {
     Node& node = at(m_compileIndex);
-    m_bytecodeIndexForOSR = node.codeOrigin.bytecodeIndex;
+    m_codeOriginForOSR = node.codeOrigin;
     if (!node.shouldGenerate()) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
       fprintf(
@@ -405,7 +410,7 @@ void SpeculativeJIT::compile(BasicBlock& block) {
 // we need to check that they are correct on function entry.
 void SpeculativeJIT::checkArgumentTypes() {
   ASSERT(!m_compileIndex);
-  m_bytecodeIndexForOSR = 0;
+  m_codeOriginForOSR = CodeOrigin(0);
 
   for (size_t i = 0; i < m_arguments.size(); ++i)
     m_arguments[i] = ValueSource(ValueInRegisterFile);

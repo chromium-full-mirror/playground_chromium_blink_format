@@ -432,6 +432,24 @@ void ProgramExecutable::clearCodeVirtual() {
   Base::clearCodeVirtual();
 }
 
+CodeBlock* FunctionExecutable::baselineCodeBlockFor(
+    CodeSpecializationKind kind) {
+  CodeBlock* result;
+  if (kind == CodeForCall)
+    result = m_codeBlockForCall.get();
+  else {
+    ASSERT(kind == CodeForConstruct);
+    result = m_codeBlockForConstruct.get();
+  }
+  if (!result)
+    return 0;
+  while (result->alternative())
+    result = result->alternative();
+  ASSERT(result);
+  ASSERT(result->getJITType() == JITCode::BaselineJIT);
+  return result;
+}
+
 JSObject* FunctionExecutable::compileOptimizedForCall(
     ExecState* exec,
     ScopeChainNode* scopeChainNode) {
@@ -461,15 +479,15 @@ JSObject* FunctionExecutable::compileOptimizedForConstruct(
 }
 
 PassOwnPtr<FunctionCodeBlock> FunctionExecutable::produceCodeBlockFor(
-    ExecState* exec,
     ScopeChainNode* scopeChainNode,
     CompilationKind compilationKind,
     CodeSpecializationKind specializationKind,
     JSObject*& exception) {
   exception = 0;
   JSGlobalData* globalData = scopeChainNode->globalData;
+  JSGlobalObject* globalObject = scopeChainNode->globalObject.get();
   RefPtr<FunctionBodyNode> body = globalData->parser->parse<FunctionBodyNode>(
-      exec->lexicalGlobalObject(), 0, 0, m_source, m_parameters.get(),
+      globalObject, 0, 0, m_source, m_parameters.get(),
       isStrictMode() ? JSParseStrict : JSParseNormal, &exception);
   if (!body) {
     ASSERT(exception);
@@ -480,8 +498,6 @@ PassOwnPtr<FunctionCodeBlock> FunctionExecutable::produceCodeBlockFor(
   body->finishParsing(m_parameters, m_name);
   recordParse(body->features(), body->hasCapturedVariables(), body->lineNo(),
               body->lastLine());
-
-  JSGlobalObject* globalObject = scopeChainNode->globalObject.get();
 
   OwnPtr<FunctionCodeBlock> result;
   ASSERT((compilationKind == FirstCompilation) ==
@@ -511,7 +527,7 @@ JSObject* FunctionExecutable::compileForCallInternal(
   ASSERT((jitType == JITCode::bottomTierJIT()) == !m_codeBlockForCall);
   JSObject* exception;
   OwnPtr<FunctionCodeBlock> newCodeBlock = produceCodeBlockFor(
-      exec, scopeChainNode,
+      scopeChainNode,
       !!m_codeBlockForCall ? OptimizingCompilation : FirstCompilation,
       CodeForCall, exception);
   if (!newCodeBlock)
@@ -581,7 +597,7 @@ JSObject* FunctionExecutable::compileForConstructInternal(
   ASSERT((jitType == JITCode::bottomTierJIT()) == !m_codeBlockForConstruct);
   JSObject* exception;
   OwnPtr<FunctionCodeBlock> newCodeBlock = produceCodeBlockFor(
-      exec, scopeChainNode,
+      scopeChainNode,
       !!m_codeBlockForConstruct ? OptimizingCompilation : FirstCompilation,
       CodeForConstruct, exception);
   if (!newCodeBlock)

@@ -37,6 +37,7 @@ class NativeExecutable;
 class VPtrHackExecutable;
 namespace DFG {
 class JITCodeGenerator;
+class JITCompiler;
 }
 
 EncodedJSValue JSC_HOST_CALL callHostFunctionAsConstructor(ExecState*);
@@ -48,6 +49,7 @@ void createDescriptorForThrowingProperty(ExecState*,
 class JSFunction : public JSNonFinalObject {
   friend class JIT;
   friend class DFG::JITCodeGenerator;
+  friend class DFG::JITCompiler;
   friend class JSGlobalData;
 
  public:

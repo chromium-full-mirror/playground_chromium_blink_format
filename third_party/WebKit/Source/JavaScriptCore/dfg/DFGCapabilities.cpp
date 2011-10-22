@@ -34,7 +34,8 @@ namespace DFG {
 
 #if ENABLE(DFG_JIT)
 
-bool canCompileOpcodes(CodeBlock* codeBlock) {
+template <bool (*canHandleOpcode)(OpcodeID)>
+bool canHandleOpcodes(CodeBlock* codeBlock) {
   Interpreter* interpreter = codeBlock->globalData()->interpreter;
   Instruction* instructionsBegin = codeBlock->instructions().begin();
   unsigned instructionCount = codeBlock->instructions().size();
@@ -42,11 +43,11 @@ bool canCompileOpcodes(CodeBlock* codeBlock) {
   for (unsigned bytecodeOffset = 0; bytecodeOffset < instructionCount;) {
     switch (
         interpreter->getOpcodeID(instructionsBegin[bytecodeOffset].u.opcode)) {
-#define DEFINE_OP(opcode, length)  \
-  case opcode:                     \
-    if (!canCompileOpcode(opcode)) \
-      return false;                \
-    bytecodeOffset += length;      \
+#define DEFINE_OP(opcode, length) \
+  case opcode:                    \
+    if (!canHandleOpcode(opcode)) \
+      return false;               \
+    bytecodeOffset += length;     \
     break;
       FOR_EACH_OPCODE_ID(DEFINE_OP)
 #undef DEFINE_OP
@@ -57,6 +58,14 @@ bool canCompileOpcodes(CodeBlock* codeBlock) {
   }
 
   return true;
+}
+
+bool canCompileOpcodes(CodeBlock* codeBlock) {
+  return canHandleOpcodes<canCompileOpcode>(codeBlock);
+}
+
+bool canInlineOpcodes(CodeBlock* codeBlock) {
+  return canHandleOpcodes<canInlineOpcode>(codeBlock);
 }
 
 #endif
