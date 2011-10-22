@@ -128,7 +128,16 @@ void JSDOMWindowShell::putVirtual(ExecState* exec,
                                   const Identifier& propertyName,
                                   JSValue value,
                                   PutPropertySlot& slot) {
-  m_window->putVirtual(exec, propertyName, value, slot);
+  put(this, exec, propertyName, value, slot);
+}
+
+void JSDOMWindowShell::put(JSCell* cell,
+                           ExecState* exec,
+                           const Identifier& propertyName,
+                           JSValue value,
+                           PutPropertySlot& slot) {
+  static_cast<JSDOMWindowShell*>(cell)->m_window->putVirtual(exec, propertyName,
+                                                             value, slot);
 }
 
 void JSDOMWindowShell::putWithAttributes(ExecState* exec,

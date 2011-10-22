@@ -157,13 +157,6 @@ class JSFunction : public JSNonFinalObject {
                                    PropertyNameArray&,
                                    EnumerationMode = ExcludeDontEnumProperties);
 
-  static void visitChildren(JSCell*, SlotVisitor&);
-
- private:
-  explicit JSFunction(VPtrStealingHackType);
-
-  bool isHostFunctionNonInline() const;
-
   virtual void putVirtual(ExecState*,
                           const Identifier& propertyName,
                           JSValue,
@@ -173,6 +166,13 @@ class JSFunction : public JSNonFinalObject {
                   const Identifier& propertyName,
                   JSValue,
                   PutPropertySlot&);
+
+  static void visitChildren(JSCell*, SlotVisitor&);
+
+ private:
+  explicit JSFunction(VPtrStealingHackType);
+
+  bool isHostFunctionNonInline() const;
 
   virtual bool deletePropertyVirtual(ExecState*,
                                      const Identifier& propertyName);
