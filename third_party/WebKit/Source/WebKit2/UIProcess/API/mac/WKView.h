@@ -27,6 +27,7 @@
 #import <WebKit2/WKBase.h>
 
 @class WKBrowsingContextController;
+@class WKBrowsingContextGroup;
 @class WKProcessGroup;
 @class WKViewData;
 
@@ -38,7 +39,8 @@ WK_EXPORT
 }
 
 - (id)initWithFrame:(NSRect)frame
-     processCluster:(WKProcessGroup*)processCluster;
+            processGroup:(WKProcessGroup*)processGroup
+    browsingContextGroup:(WKBrowsingContextGroup*)browsingContextGroup;
 
 @property(readonly) WKBrowsingContextController* browsingContextController;
 
