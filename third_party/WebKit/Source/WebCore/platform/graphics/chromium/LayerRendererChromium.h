@@ -164,7 +164,7 @@ class LayerRendererChromium {
 
   bool isContextLost();
 
-  void releaseRenderSurfaceTextures();
+  void setVisible(bool);
 
   GC3Denum bestTextureFormat();
 
@@ -195,6 +195,8 @@ class LayerRendererChromium {
                       const IntRect& visibleRect);
 
   void setDrawViewportRect(const IntRect&, bool flipY);
+
+  void releaseRenderSurfaceTextures();
 
   bool useRenderSurface(CCRenderSurface*);
 

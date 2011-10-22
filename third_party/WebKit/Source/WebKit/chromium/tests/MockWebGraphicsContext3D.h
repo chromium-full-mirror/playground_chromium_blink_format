@@ -45,8 +45,6 @@ class MockWebGraphicsContext3D : public WebGraphicsContext3D {
 
   virtual void reshape(int width, int height) {}
 
-  virtual void setVisibility(bool visible) {}
-
   virtual bool isGLES2Compliant() { return false; }
 
   virtual bool readBackFramebuffer(unsigned char* pixels,
@@ -84,6 +82,8 @@ class MockWebGraphicsContext3D : public WebGraphicsContext3D {
     return 0;
   }
   virtual void unmapTexSubImage2DCHROMIUM(const void*) {}
+
+  virtual void setVisibilityCHROMIUM(bool visible) {}
 
   virtual WebString getRequestableExtensionsCHROMIUM() { return WebString(); }
   virtual void requestExtensionCHROMIUM(const char*) {}

@@ -1002,6 +1002,8 @@ DELEGATE_TO_IMPL_9R(mapTexSubImage2DCHROMIUM,
                     void*)
 DELEGATE_TO_IMPL_1(unmapTexSubImage2DCHROMIUM, const void*)
 
+DELEGATE_TO_IMPL_1(setVisibilityCHROMIUM, bool);
+
 DELEGATE_TO_IMPL_10(blitFramebufferCHROMIUM,
                     GC3Dint,
                     GC3Dint,

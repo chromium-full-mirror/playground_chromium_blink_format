@@ -423,6 +423,9 @@ class GraphicsContext3DPrivate {
                                  GC3Denum access);
   void unmapTexSubImage2DCHROMIUM(const void*);
 
+  // GL_CHROMIUM_set_visibility
+  void setVisibilityCHROMIUM(bool);
+
   // GL_CHROMIUM_framebuffer_multisample
   void blitFramebufferCHROMIUM(GC3Dint srcX0,
                                GC3Dint srcY0,
