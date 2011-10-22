@@ -924,8 +924,8 @@ TextDirection HTMLElement::directionality(
     bool hasStrongDirectionality;
     Unicode::Direction textDirection =
         textElement->value().defaultWritingDirection(&hasStrongDirectionality);
-    if (hasStrongDirectionality && strongDirectionalityTextNode)
-      *strongDirectionalityTextNode = textElement;
+    if (strongDirectionalityTextNode)
+      *strongDirectionalityTextNode = hasStrongDirectionality ? textElement : 0;
     return (textDirection == Unicode::LeftToRight) ? LTR : RTL;
   }
 
