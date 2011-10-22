@@ -3009,18 +3009,12 @@ void RenderBlock::paintCaret(PaintInfo& paintInfo,
   }
 
   if (caretPainter == this && (isContentEditable || caretBrowsing)) {
-    // Convert the painting offset into the local coordinate system of this
-    // renderer,
-    // to match the localCaretRect computed by the FrameSelection
-    LayoutPoint adjustedPaintOffset = paintOffset;
-    offsetForContents(adjustedPaintOffset);
-
     if (type == CursorCaret)
-      frame()->selection()->paintCaret(paintInfo.context, adjustedPaintOffset,
+      frame()->selection()->paintCaret(paintInfo.context, paintOffset,
                                        paintInfo.rect);
     else
       frame()->page()->dragCaretController()->paintDragCaret(
-          frame(), paintInfo.context, adjustedPaintOffset, paintInfo.rect);
+          frame(), paintInfo.context, paintOffset, paintInfo.rect);
   }
 }
 
@@ -3120,8 +3114,8 @@ void RenderBlock::paintObject(PaintInfo& paintInfo,
   // the paint action is PaintPhaseForeground,
   // then paint the caret.
   if (paintPhase == PaintPhaseForeground) {
-    paintCaret(paintInfo, scrolledOffset, CursorCaret);
-    paintCaret(paintInfo, scrolledOffset, DragCaret);
+    paintCaret(paintInfo, paintOffset, CursorCaret);
+    paintCaret(paintInfo, paintOffset, DragCaret);
   }
 }
 
