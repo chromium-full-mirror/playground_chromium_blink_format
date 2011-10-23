@@ -5069,8 +5069,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       JSFunction* constructor = asFunction(callFrame->callee());
 #if !ASSERT_DISABLED
       ConstructData constructData;
-      ASSERT(constructor->getConstructDataVirtual(constructData) ==
-             ConstructTypeJS);
+      ASSERT(constructor->methodTable()->getConstructData(
+                 constructor, constructData) == ConstructTypeJS);
 #endif
 
       Structure* structure;

@@ -226,7 +226,6 @@ class JSCallbackObject : public Parent {
       PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
 
-  virtual ConstructType getConstructDataVirtual(ConstructData&);
   static ConstructType getConstructData(JSCell*, ConstructData&);
   static CallType getCallData(JSCell*, CallData&);
 

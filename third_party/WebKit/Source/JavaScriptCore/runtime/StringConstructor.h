@@ -59,7 +59,6 @@ class StringConstructor : public InternalFunction {
  private:
   StringConstructor(JSGlobalObject*, Structure*);
   void finishCreation(ExecState*, StringPrototype*);
-  virtual ConstructType getConstructDataVirtual(ConstructData&);
   static ConstructType getConstructData(JSCell*, ConstructData&);
   static CallType getCallData(JSCell*, CallData&);
 

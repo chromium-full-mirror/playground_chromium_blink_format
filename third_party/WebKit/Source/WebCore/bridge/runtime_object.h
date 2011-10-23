@@ -74,7 +74,6 @@ class RuntimeObject : public JSNonFinalObject {
                              const Identifier& propertyName);
   virtual JSValue defaultValue(ExecState*, PreferredPrimitiveType) const;
   static CallType getCallData(JSCell*, CallData&);
-  virtual ConstructType getConstructDataVirtual(ConstructData&);
   static ConstructType getConstructData(JSCell*, ConstructData&);
 
   virtual void getOwnPropertyNames(

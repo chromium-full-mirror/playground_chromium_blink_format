@@ -67,11 +67,6 @@ constructWithBooleanConstructor(ExecState* exec) {
   return JSValue::encode(constructBoolean(exec, args));
 }
 
-ConstructType BooleanConstructor::getConstructDataVirtual(
-    ConstructData& constructData) {
-  return getConstructData(this, constructData);
-}
-
 ConstructType BooleanConstructor::getConstructData(
     JSCell*,
     ConstructData& constructData) {

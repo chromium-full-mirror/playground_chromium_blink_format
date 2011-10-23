@@ -372,12 +372,6 @@ bool JSCallbackObject<Parent>::deletePropertyByIndex(JSCell* cell,
 }
 
 template <class Parent>
-ConstructType JSCallbackObject<Parent>::getConstructDataVirtual(
-    ConstructData& constructData) {
-  return getConstructData(this, constructData);
-}
-
-template <class Parent>
 ConstructType JSCallbackObject<Parent>::getConstructData(
     JSCell* cell,
     ConstructData& constructData) {

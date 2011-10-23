@@ -60,11 +60,6 @@ constructWithNativeErrorConstructor(ExecState* exec) {
   return JSValue::encode(ErrorInstance::create(exec, errorStructure, message));
 }
 
-ConstructType NativeErrorConstructor::getConstructDataVirtual(
-    ConstructData& constructData) {
-  return getConstructData(this, constructData);
-}
-
 ConstructType NativeErrorConstructor::getConstructData(
     JSCell*,
     ConstructData& constructData) {

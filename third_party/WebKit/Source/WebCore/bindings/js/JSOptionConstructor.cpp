@@ -86,11 +86,6 @@ constructHTMLOptionElement(ExecState* exec) {
       asObject(toJS(exec, jsConstructor->globalObject(), element.release())));
 }
 
-ConstructType JSOptionConstructor::getConstructDataVirtual(
-    ConstructData& constructData) {
-  return getConstructData(this, constructData);
-}
-
 ConstructType JSOptionConstructor::getConstructData(
     JSCell*,
     ConstructData& constructData) {

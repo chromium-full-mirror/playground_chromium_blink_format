@@ -143,11 +143,6 @@ constructWithObjectConstructor(ExecState* exec) {
       exec, asInternalFunction(exec->callee())->globalObject(), args));
 }
 
-ConstructType ObjectConstructor::getConstructDataVirtual(
-    ConstructData& constructData) {
-  return getConstructData(this, constructData);
-}
-
 ConstructType ObjectConstructor::getConstructData(
     JSCell*,
     ConstructData& constructData) {

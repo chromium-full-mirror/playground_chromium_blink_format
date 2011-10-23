@@ -91,11 +91,6 @@ static EncodedJSValue JSC_HOST_CALL constructJSCallback(ExecState* exec) {
       ctx, static_cast<JSCallbackConstructor*>(constructor)->classRef(), 0)));
 }
 
-ConstructType JSCallbackConstructor::getConstructDataVirtual(
-    ConstructData& constructData) {
-  return getConstructData(this, constructData);
-}
-
 ConstructType JSCallbackConstructor::getConstructData(
     JSCell*,
     ConstructData& constructData) {

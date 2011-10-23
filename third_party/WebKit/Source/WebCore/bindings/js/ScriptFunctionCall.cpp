@@ -165,7 +165,7 @@ ScriptObject ScriptFunctionCall::construct(bool& hadException,
 
   ConstructData constructData;
   ConstructType constructType =
-      constructor->getConstructDataVirtual(constructData);
+      constructor->methodTable()->getConstructData(constructor, constructData);
   if (constructType == ConstructTypeNone)
     return ScriptObject();
 

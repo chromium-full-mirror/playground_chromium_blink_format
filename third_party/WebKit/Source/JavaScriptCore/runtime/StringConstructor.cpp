@@ -123,11 +123,6 @@ constructWithStringConstructor(ExecState* exec) {
       exec, globalObject->stringObjectStructure(), string));
 }
 
-ConstructType StringConstructor::getConstructDataVirtual(
-    ConstructData& constructData) {
-  return getConstructData(this, constructData);
-}
-
 ConstructType StringConstructor::getConstructData(
     JSCell*,
     ConstructData& constructData) {

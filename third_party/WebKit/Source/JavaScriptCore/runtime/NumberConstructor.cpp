@@ -155,11 +155,6 @@ constructWithNumberConstructor(ExecState* exec) {
   return JSValue::encode(object);
 }
 
-ConstructType NumberConstructor::getConstructDataVirtual(
-    ConstructData& constructData) {
-  return getConstructData(this, constructData);
-}
-
 ConstructType NumberConstructor::getConstructData(
     JSCell*,
     ConstructData& constructData) {
