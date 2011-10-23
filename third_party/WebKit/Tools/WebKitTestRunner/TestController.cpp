@@ -38,7 +38,7 @@
 #include <cstdio>
 #include <wtf/PassOwnPtr.h>
 
-#if PLATFORM(MAC) || PLATFORM(QT)
+#if PLATFORM(MAC) || PLATFORM(QT) || PLATFORM(GTK)
 #include "EventSenderProxy.h"
 #endif
 
@@ -72,7 +72,7 @@ TestController::TestController(int argc, const char* argv[])
       m_didPrintWebProcessCrashedMessage(false),
       m_shouldExitWhenWebProcessCrashes(true),
       m_beforeUnloadReturnValue(true)
-#if PLATFORM(MAC) || PLATFORM(QT)
+#if PLATFORM(MAC) || PLATFORM(QT) || PLATFORM(GTK)
       ,
       m_eventSenderProxy(new EventSenderProxy(this))
 #endif
@@ -586,7 +586,7 @@ WKRetainPtr<WKTypeRef>
 TestController::didReceiveSynchronousMessageFromInjectedBundle(
     WKStringRef messageName,
     WKTypeRef messageBody) {
-#if PLATFORM(MAC) || PLATFORM(QT)
+#if PLATFORM(MAC) || PLATFORM(QT) || PLATFORM(GTK)
   if (WKStringIsEqualToUTF8CString(messageName, "EventSender")) {
     ASSERT(WKGetTypeID(messageBody) == WKDictionaryGetTypeID());
     WKDictionaryRef messageBodyDictionary =
@@ -622,6 +622,7 @@ TestController::didReceiveSynchronousMessageFromInjectedBundle(
       return 0;
     }
 
+#if PLATFORM(MAC) || PLATFORM(QT)
     if (WKStringIsEqualToUTF8CString(subMessageName, "MouseDown") ||
         WKStringIsEqualToUTF8CString(subMessageName, "MouseUp")) {
       WKRetainPtr<WKStringRef> buttonKey =
@@ -692,7 +693,7 @@ TestController::didReceiveSynchronousMessageFromInjectedBundle(
       m_eventSenderProxy->leapForward(time);
       return 0;
     }
-
+#endif
     ASSERT_NOT_REACHED();
   }
 #endif
