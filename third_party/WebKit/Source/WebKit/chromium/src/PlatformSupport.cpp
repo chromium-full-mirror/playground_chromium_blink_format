@@ -992,6 +992,10 @@ void PlatformSupport::paintThemePart(GraphicsContext* gc,
 
 // Trace Event ----------------------------------------------------------------
 
+bool PlatformSupport::isTraceEventEnabled() {
+  return webKitPlatformSupport()->isTraceEventEnabled();
+}
+
 void PlatformSupport::traceEventBegin(const char* name,
                                       void* id,
                                       const char* extra) {
