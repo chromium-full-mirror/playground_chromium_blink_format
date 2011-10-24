@@ -37,11 +37,7 @@ LoadableTextTrack::LoadableTextTrack(TextTrackClient* trackClient,
                                      const String& label,
                                      const String& language,
                                      bool isDefault)
-    : TextTrack(trackClient,
-                kind,
-                label,
-                language,
-                TextTrack::LoadableTextTrack),
+    : TextTrack(trackClient, kind, label, language),
       m_loadingClient(loadingClient),
       m_isDefault(isDefault) {}
 

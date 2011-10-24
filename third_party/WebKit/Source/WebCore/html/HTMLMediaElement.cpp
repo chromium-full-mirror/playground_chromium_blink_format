@@ -88,7 +88,6 @@
 
 #if ENABLE(VIDEO_TRACK)
 #include "HTMLTrackElement.h"
-#include "MutableTextTrack.h"
 #include "RuntimeEnabledFeatures.h"
 #endif
 
@@ -2056,13 +2055,10 @@ float HTMLMediaElement::percentLoaded() const {
 }
 
 #if ENABLE(VIDEO_TRACK)
-PassRefPtr<MutableTextTrack> HTMLMediaElement::addTrack(
-    const String& kind,
-    const String& label,
-    const String& language) {
-  RefPtr<MutableTextTrack> mutableTrack =
-      MutableTextTrack::create(this, kind, label, language);
-  return mutableTrack.release();
+PassRefPtr<TextTrack> HTMLMediaElement::addTrack(const String& kind,
+                                                 const String& label,
+                                                 const String& language) {
+  return TextTrack::create(this, kind, label, language);
 }
 #endif
 
