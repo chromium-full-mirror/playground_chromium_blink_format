@@ -69,7 +69,7 @@ void TestInvocation::dumpPixelsAndCompareWithExpected(WKImageRef imageRef,
   QCryptographicHash hash(QCryptographicHash::Md5);
   for (unsigned row = 0; row < image.height(); ++row)
     hash.addData(reinterpret_cast<const char*>(image.constScanLine(row)),
-                 image.width() * image.bytesPerLine());
+                 image.bytesPerLine());
 
   QByteArray actualHash = hash.result().toHex();
   ASSERT(actualHash.size() == 32);
