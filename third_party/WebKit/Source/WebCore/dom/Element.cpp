@@ -597,7 +597,7 @@ const AtomicString& Element::getAttributeNS(const String& namespaceURI,
 static void enqueueAttributesMutationRecord(Element* element,
                                             const QualifiedName& name) {
   Vector<WebKitMutationObserver*> observers;
-  element->registeredMutationObserversOfType(
+  element->getRegisteredMutationObserversOfType(
       observers, WebKitMutationObserver::Attributes);
   if (observers.isEmpty())
     return;

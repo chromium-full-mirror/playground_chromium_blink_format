@@ -2724,7 +2724,7 @@ static void addMatchingObservers(HashSet<WebKitMutationObserver*>& observerSet,
   }
 }
 
-void Node::registeredMutationObserversOfType(
+void Node::getRegisteredMutationObserversOfType(
     Vector<WebKitMutationObserver*>& observers,
     WebKitMutationObserver::MutationType type) {
   HashSet<WebKitMutationObserver*> observerSet;
