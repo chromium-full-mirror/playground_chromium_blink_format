@@ -161,10 +161,10 @@ class JSCell {
   virtual bool getOwnPropertySlotVirtual(ExecState*,
                                          unsigned propertyName,
                                          PropertySlot&);
-  static bool getOwnPropertySlot(JSCell*,
-                                 ExecState*,
-                                 unsigned propertyName,
-                                 PropertySlot&);
+  static bool getOwnPropertySlotByIndex(JSCell*,
+                                        ExecState*,
+                                        unsigned propertyName,
+                                        PropertySlot&);
 
   WriteBarrier<Structure> m_structure;
 };

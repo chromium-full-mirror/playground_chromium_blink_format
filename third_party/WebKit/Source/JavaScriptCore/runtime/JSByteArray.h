@@ -100,10 +100,10 @@ class JSByteArray : public JSNonFinalObject {
   virtual bool getOwnPropertySlotVirtual(JSC::ExecState*,
                                          unsigned propertyName,
                                          JSC::PropertySlot&);
-  static bool getOwnPropertySlot(JSC::JSCell*,
-                                 JSC::ExecState*,
-                                 unsigned propertyName,
-                                 JSC::PropertySlot&);
+  static bool getOwnPropertySlotByIndex(JSC::JSCell*,
+                                        JSC::ExecState*,
+                                        unsigned propertyName,
+                                        JSC::PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);

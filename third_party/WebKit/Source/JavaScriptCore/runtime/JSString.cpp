@@ -272,13 +272,13 @@ bool JSString::getOwnPropertyDescriptor(ExecState* exec,
 bool JSString::getOwnPropertySlotVirtual(ExecState* exec,
                                          unsigned propertyName,
                                          PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
+  return getOwnPropertySlotByIndex(this, exec, propertyName, slot);
 }
 
-bool JSString::getOwnPropertySlot(JSCell* cell,
-                                  ExecState* exec,
-                                  unsigned propertyName,
-                                  PropertySlot& slot) {
+bool JSString::getOwnPropertySlotByIndex(JSCell* cell,
+                                         ExecState* exec,
+                                         unsigned propertyName,
+                                         PropertySlot& slot) {
   JSString* thisObject = static_cast<JSString*>(cell);
   // The semantics here are really getPropertySlot, not getOwnPropertySlot.
   // This function should only be called by JSValue::get.

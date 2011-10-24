@@ -58,10 +58,10 @@ class StringObject : public JSWrapperObject {
   virtual bool getOwnPropertySlotVirtual(ExecState*,
                                          unsigned propertyName,
                                          PropertySlot&);
-  static bool getOwnPropertySlot(JSCell*,
-                                 ExecState*,
-                                 unsigned propertyName,
-                                 PropertySlot&);
+  static bool getOwnPropertySlotByIndex(JSCell*,
+                                        ExecState*,
+                                        unsigned propertyName,
+                                        PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);

@@ -63,7 +63,10 @@ class RuntimeArray : public JSArray {
                                  const Identifier&,
                                  PropertySlot&);
   virtual bool getOwnPropertySlotVirtual(ExecState*, unsigned, PropertySlot&);
-  static bool getOwnPropertySlot(JSCell*, ExecState*, unsigned, PropertySlot&);
+  static bool getOwnPropertySlotByIndex(JSCell*,
+                                        ExecState*,
+                                        unsigned,
+                                        PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);
