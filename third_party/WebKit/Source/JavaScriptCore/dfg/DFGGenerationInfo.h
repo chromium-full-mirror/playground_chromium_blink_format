@@ -131,23 +131,16 @@ inline bool needDataFormatConversion(DataFormat from, DataFormat to) {
   switch (from) {
     case DataFormatInteger:
     case DataFormatCell:
-      return to != DataFormatInteger && to != DataFormatCell;
+    case DataFormatBoolean:
+      return ((to & DataFormatJS) || to == DataFormatDouble);
     case DataFormatDouble:
     case DataFormatJSDouble:
-      switch (to) {
-        case DataFormatDouble:
-        case DataFormatJS:
-        case DataFormatJSDouble:
-          return false;
-        default:
-          return true;
-      }
+      return (to != DataFormatDouble && to != DataFormatJSDouble);
     case DataFormatJS:
-      return !(to & DataFormatJS);
     case DataFormatJSInteger:
     case DataFormatJSCell:
     case DataFormatJSBoolean:
-      return to != DataFormatJS && to != from;
+      return (!(to & DataFormatJS) || to == DataFormatJSDouble);
     case DataFormatStorage:
       ASSERT(to == DataFormatStorage);
       return false;
@@ -257,6 +250,14 @@ class GenerationInfo {
     m_canFill = false;
     u.gpr = gpr;
   }
+  void initBoolean(NodeIndex nodeIndex, uint32_t useCount, GPRReg gpr) {
+    m_nodeIndex = nodeIndex;
+    m_useCount = useCount;
+    m_registerFormat = DataFormatBoolean;
+    m_spillFormat = DataFormatNone;
+    m_canFill = false;
+    u.gpr = gpr;
+  }
   void initDouble(NodeIndex nodeIndex, uint32_t useCount, FPRReg fpr) {
     ASSERT(fpr != InvalidFPRReg);
     m_nodeIndex = nodeIndex;
@@ -328,9 +329,8 @@ class GenerationInfo {
   }
 #elif USE(JSVALUE32_64)
   GPRReg gpr() {
-    ASSERT(m_registerFormat == DataFormatInteger ||
-           m_registerFormat == DataFormatCell ||
-           m_registerFormat == DataFormatStorage);
+    ASSERT(!(m_registerFormat & DataFormatJS) &&
+           m_registerFormat != DataFormatDouble);
     return u.gpr;
   }
   GPRReg tagGPR() {
@@ -423,6 +423,10 @@ class GenerationInfo {
 #endif
   void fillInteger(GPRReg gpr) {
     m_registerFormat = DataFormatInteger;
+    u.gpr = gpr;
+  }
+  void fillBoolean(GPRReg gpr) {
+    m_registerFormat = DataFormatBoolean;
     u.gpr = gpr;
   }
   void fillDouble(FPRReg fpr) {
