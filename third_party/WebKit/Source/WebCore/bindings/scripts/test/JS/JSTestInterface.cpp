@@ -150,11 +150,6 @@ JSTestInterfaceConstructor::constructJSTestInterface(ExecState* exec) {
       asObject(toJS(exec, jsConstructor->globalObject(), object.get())));
 }
 
-ConstructType JSTestInterfaceConstructor::getConstructDataVirtual(
-    ConstructData& constructData) {
-  return getConstructData(this, constructData);
-}
-
 ConstructType JSTestInterfaceConstructor::getConstructData(
     JSCell*,
     ConstructData& constructData) {
