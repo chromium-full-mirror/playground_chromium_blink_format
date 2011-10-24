@@ -624,6 +624,7 @@ bool AbstractState::execute(NodeIndex nodeIndex) {
       forNode(node.child1())
           .filter(
               m_graph.m_methodCheckData[node.methodCheckDataIndex()].structure);
+      forNode(nodeIndex).set(PredictObjectOther);
       m_haveStructures = true;
       break;
 
