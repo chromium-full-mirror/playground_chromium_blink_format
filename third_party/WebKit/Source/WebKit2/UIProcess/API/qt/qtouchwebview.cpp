@@ -119,4 +119,9 @@ void QTouchWebView::geometryChanged(const QRectF& newGeometry,
   }
 }
 
+void QTouchWebView::touchEvent(QTouchEvent* event) {
+  forceActiveFocus();
+  QSGItem::touchEvent(event);
+}
+
 #include "moc_qtouchwebview.cpp"
