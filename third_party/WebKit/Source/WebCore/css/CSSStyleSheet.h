@@ -109,7 +109,7 @@ class CSSStyleSheet : public StyleSheet {
   bool loadCompleted() const { return m_loadCompleted; }
 
   virtual KURL completeURL(const String& url) const;
-  virtual void addSubresourceStyleURLs(ListHashSet<KURL>&);
+  void addSubresourceStyleURLs(ListHashSet<KURL>&);
 
   void setStrictParsing(bool b) { m_strictParsing = b; }
   bool useStrictParsing() const { return m_strictParsing; }
