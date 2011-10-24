@@ -237,6 +237,7 @@ class CodeBlock {
     m_alternative = alternative;
   }
 
+#if ENABLE(JIT)
   CodeBlock* baselineVersion() {
     CodeBlock* result = replacement();
     if (!result)
@@ -248,6 +249,7 @@ class CodeBlock {
     ASSERT(result->getJITType() == JITCode::BaselineJIT);
     return result;
   }
+#endif
 
   void visitAggregate(SlotVisitor&);
 
