@@ -54,14 +54,28 @@ struct MethodTable {
                                         unsigned propertyName,
                                         JSValue);
   PutByIndexFunctionPtr putByIndex;
+
+  typedef bool (*DeletePropertyFunctionPtr)(JSCell*,
+                                            ExecState*,
+                                            const Identifier&);
+  DeletePropertyFunctionPtr deleteProperty;
+
+  typedef bool (*DeletePropertyByIndexFunctionPtr)(JSCell*,
+                                                   ExecState*,
+                                                   unsigned);
+  DeletePropertyByIndexFunctionPtr deletePropertyByIndex;
 };
 
-#define CREATE_METHOD_TABLE(ClassName)                       \
-  {                                                          \
-      &ClassName::visitChildren,    &ClassName::getCallData, \
-      &ClassName::getConstructData, &ClassName::put,         \
-      &ClassName::putByIndex,                                \
-  },                                                         \
+#define CREATE_METHOD_TABLE(ClassName)   \
+  {                                      \
+      &ClassName::visitChildren,         \
+      &ClassName::getCallData,           \
+      &ClassName::getConstructData,      \
+      &ClassName::put,                   \
+      &ClassName::putByIndex,            \
+      &ClassName::deleteProperty,        \
+      &ClassName::deletePropertyByIndex, \
+  },                                     \
       sizeof(ClassName)
 
 struct ClassInfo {

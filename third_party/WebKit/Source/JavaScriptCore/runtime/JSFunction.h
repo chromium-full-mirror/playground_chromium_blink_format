@@ -168,18 +168,18 @@ class JSFunction : public JSNonFinalObject {
                   JSValue,
                   PutPropertySlot&);
 
+  virtual bool deletePropertyVirtual(ExecState*,
+                                     const Identifier& propertyName);
+  static bool deleteProperty(JSCell*,
+                             ExecState*,
+                             const Identifier& propertyName);
+
   static void visitChildren(JSCell*, SlotVisitor&);
 
  private:
   explicit JSFunction(VPtrStealingHackType);
 
   bool isHostFunctionNonInline() const;
-
-  virtual bool deletePropertyVirtual(ExecState*,
-                                     const Identifier& propertyName);
-  static bool deleteProperty(JSCell*,
-                             ExecState*,
-                             const Identifier& propertyName);
 
   static JSValue argumentsGetter(ExecState*, JSValue, const Identifier&);
   static JSValue callerGetter(ExecState*, JSValue, const Identifier&);
