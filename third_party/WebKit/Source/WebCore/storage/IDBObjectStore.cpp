@@ -72,6 +72,11 @@ IDBTransaction* IDBObjectStore::transaction() const {
 PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
                                            PassRefPtr<IDBKey> key,
                                            ExceptionCode& ec) {
+  if (key && (key->type() == IDBKey::InvalidType)) {
+    ec = IDBDatabaseException::DATA_ERR;
+    return 0;
+  }
+
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->get(key, request, m_transaction->backend(), ec);
@@ -87,6 +92,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::add(
     PassRefPtr<SerializedScriptValue> value,
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
+  if (key && (key->type() == IDBKey::InvalidType)) {
+    ec = IDBDatabaseException::DATA_ERR;
+    return 0;
+  }
+
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->put(value, key, IDBObjectStoreBackendInterface::AddOnly,
@@ -103,6 +113,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
     PassRefPtr<SerializedScriptValue> value,
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
+  if (key && (key->type() == IDBKey::InvalidType)) {
+    ec = IDBDatabaseException::DATA_ERR;
+    return 0;
+  }
+
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->put(value, key, IDBObjectStoreBackendInterface::AddOrUpdate,
@@ -118,6 +133,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
     ScriptExecutionContext* context,
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
+  if (key && (key->type() == IDBKey::InvalidType)) {
+    ec = IDBDatabaseException::DATA_ERR;
+    return 0;
+  }
+
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->deleteFunction(key, request, m_transaction->backend(), ec);

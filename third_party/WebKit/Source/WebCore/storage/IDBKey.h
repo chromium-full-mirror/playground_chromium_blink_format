@@ -36,9 +36,9 @@ namespace WebCore {
 
 class IDBKey : public ThreadSafeRefCounted<IDBKey> {
  public:
-  static PassRefPtr<IDBKey> createNull() {
+  static PassRefPtr<IDBKey> createInvalid() {
     RefPtr<IDBKey> idbKey(new IDBKey());
-    idbKey->m_type = NullType;
+    idbKey->m_type = InvalidType;
     return idbKey.release();
   }
 
@@ -66,12 +66,7 @@ class IDBKey : public ThreadSafeRefCounted<IDBKey> {
   ~IDBKey();
 
   // In order of the least to the highest precedent in terms of sort order.
-  enum Type {
-    NullType = 0,  // FIXME: Phase out support for null keys.
-    StringType,
-    DateType,
-    NumberType
-  };
+  enum Type { InvalidType = 0, StringType, DateType, NumberType };
 
   Type type() const { return m_type; }
 

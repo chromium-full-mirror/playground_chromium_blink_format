@@ -30,7 +30,7 @@
 
 namespace WebCore {
 
-IDBKey::IDBKey() : m_type(NullType) {}
+IDBKey::IDBKey() : m_type(InvalidType) {}
 
 IDBKey::~IDBKey() {}
 
@@ -48,7 +48,8 @@ int IDBKey::compare(const IDBKey* other) const {
       return (m_number < other->m_number) ? -1 : (m_number > other->m_number)
                                                      ? 1
                                                      : 0;
-    case NullType:
+    case InvalidType:
+      ASSERT_NOT_REACHED();
       return 0;
   }
 

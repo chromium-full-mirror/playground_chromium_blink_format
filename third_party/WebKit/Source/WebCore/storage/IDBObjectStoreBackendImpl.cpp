@@ -154,7 +154,7 @@ void IDBObjectStoreBackendImpl::put(
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBTransactionBackendInterface> transaction = transactionPtr;
 
-  if (key && (key->type() == IDBKey::NullType)) {
+  if (key && (key->type() == IDBKey::InvalidType)) {
     ec = IDBDatabaseException::DATA_ERR;
     return;
   }
@@ -275,9 +275,9 @@ void IDBObjectStoreBackendImpl::putInternal(
   if (!key)
     return;
 
-  if (key->type() == IDBKey::NullType) {
+  if (key->type() == IDBKey::InvalidType) {
     callbacks->onError(IDBDatabaseError::create(IDBDatabaseException::DATA_ERR,
-                                                "NULL key is not allowed."));
+                                                "Not a valid key."));
     return;
   }
 
@@ -292,10 +292,11 @@ void IDBObjectStoreBackendImpl::putInternal(
       indexKeys.append(indexKey.release());
       continue;
     }
-    if (indexKey->type() == IDBKey::NullType) {
-      callbacks->onError(IDBDatabaseError::create(
-          IDBDatabaseException::DATA_ERR,
-          "One of the derived (from a keyPath) keys for an index is NULL."));
+    if (indexKey->type() == IDBKey::InvalidType) {
+      callbacks->onError(
+          IDBDatabaseError::create(IDBDatabaseException::DATA_ERR,
+                                   "One of the derived (from a keyPath) keys "
+                                   "for an index is not valid."));
       return;
     }
     if (!index->addingKeyAllowed(
@@ -390,7 +391,7 @@ void IDBObjectStoreBackendImpl::deleteFunction(
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBKey> key = prpKey;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
-  if (key->type() == IDBKey::NullType) {
+  if (key->type() == IDBKey::InvalidType) {
     ec = IDBDatabaseException::DATA_ERR;
     return;
   }
