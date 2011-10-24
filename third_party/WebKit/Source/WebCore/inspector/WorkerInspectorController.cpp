@@ -215,7 +215,8 @@ void WorkerInspectorController::dispatchMessageFromFrontend(
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
 void WorkerInspectorController::resume() {
-  m_runtimeAgent->resume();
+  ErrorString unused;
+  m_runtimeAgent->run(&unused);
 }
 #endif
 }

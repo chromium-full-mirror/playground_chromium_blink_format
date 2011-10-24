@@ -284,10 +284,10 @@ WorkerMessagingProxy::~WorkerMessagingProxy() {
 
 void WorkerMessagingProxy::startWorkerContext(const KURL& scriptURL,
                                               const String& userAgent,
-                                              const String& sourceCode) {
-  RefPtr<DedicatedWorkerThread> thread =
-      DedicatedWorkerThread::create(scriptURL, userAgent, sourceCode, *this,
-                                    *this, DontPauseWorkerContextOnStart);
+                                              const String& sourceCode,
+                                              WorkerThreadStartMode startMode) {
+  RefPtr<DedicatedWorkerThread> thread = DedicatedWorkerThread::create(
+      scriptURL, userAgent, sourceCode, *this, *this, startMode);
   workerThreadCreated(thread);
   thread->start();
 }
@@ -408,8 +408,9 @@ void WorkerMessagingProxy::connectToInspector(
     return;
   ASSERT(!m_pageInspector);
   m_pageInspector = pageInspector;
-  m_workerThread->runLoop().postTask(
-      createCallbackTask(connectToWorkerContextInspectorTask, true));
+  m_workerThread->runLoop().postTaskForMode(
+      createCallbackTask(connectToWorkerContextInspectorTask, true),
+      WorkerDebuggerAgent::debuggerTaskMode);
 }
 
 static void disconnectFromWorkerContextInspectorTask(

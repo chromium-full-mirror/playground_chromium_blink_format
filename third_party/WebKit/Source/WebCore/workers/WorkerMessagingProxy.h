@@ -59,7 +59,8 @@ class WorkerMessagingProxy : public WorkerContextProxy,
   // (Only use these methods in the worker object thread.)
   virtual void startWorkerContext(const KURL& scriptURL,
                                   const String& userAgent,
-                                  const String& sourceCode);
+                                  const String& sourceCode,
+                                  WorkerThreadStartMode);
   virtual void terminateWorkerContext();
   virtual void postMessageToWorkerContext(PassRefPtr<SerializedScriptValue>,
                                           PassOwnPtr<MessagePortChannelArray>);

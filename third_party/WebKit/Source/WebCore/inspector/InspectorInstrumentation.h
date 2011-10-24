@@ -279,6 +279,7 @@ class InspectorInstrumentation {
                                Frame*);
 
 #if ENABLE(WORKERS)
+  static bool shouldPauseDedicatedWorkerOnStart(ScriptExecutionContext*);
   static void didStartWorkerContext(ScriptExecutionContext*,
                                     WorkerContextProxy*,
                                     const KURL&);
@@ -556,6 +557,7 @@ class InspectorInstrumentation {
                                    Frame*);
 
 #if ENABLE(WORKERS)
+  static bool shouldPauseDedicatedWorkerOnStartImpl(InstrumentingAgents*);
   static void didStartWorkerContextImpl(InstrumentingAgents*,
                                         WorkerContextProxy*,
                                         const KURL&);
@@ -1359,6 +1361,17 @@ inline void InspectorInstrumentation::didUseDOMStorage(Page* page,
 }
 
 #if ENABLE(WORKERS)
+inline bool InspectorInstrumentation::shouldPauseDedicatedWorkerOnStart(
+    ScriptExecutionContext* context) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(false);
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForContext(context))
+    return shouldPauseDedicatedWorkerOnStartImpl(instrumentingAgents);
+#endif
+  return false;
+}
+
 inline void InspectorInstrumentation::didStartWorkerContext(
     ScriptExecutionContext* context,
     WorkerContextProxy* proxy,

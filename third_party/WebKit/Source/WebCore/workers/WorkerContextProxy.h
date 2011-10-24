@@ -34,6 +34,7 @@
 #if ENABLE(WORKERS)
 
 #include "MessagePort.h"
+#include "WorkerThread.h"
 #include <wtf/Forward.h>
 #include <wtf/PassOwnPtr.h>
 
@@ -51,7 +52,8 @@ class WorkerContextProxy {
 
   virtual void startWorkerContext(const KURL& scriptURL,
                                   const String& userAgent,
-                                  const String& sourceCode) = 0;
+                                  const String& sourceCode,
+                                  WorkerThreadStartMode) = 0;
 
   virtual void terminateWorkerContext() = 0;
 

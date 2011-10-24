@@ -89,10 +89,10 @@ WorkerContextProxy* WebWorkerClientImpl::createWorkerContextProxy(
 
 void WebWorkerClientImpl::startWorkerContext(const KURL& scriptURL,
                                              const String& userAgent,
-                                             const String& sourceCode) {
-  RefPtr<DedicatedWorkerThread> thread =
-      DedicatedWorkerThread::create(scriptURL, userAgent, sourceCode, *this,
-                                    *this, DontPauseWorkerContextOnStart);
+                                             const String& sourceCode,
+                                             WorkerThreadStartMode startMode) {
+  RefPtr<DedicatedWorkerThread> thread = DedicatedWorkerThread::create(
+      scriptURL, userAgent, sourceCode, *this, *this, startMode);
   m_proxy->workerThreadCreated(thread);
   thread->start();
 }
