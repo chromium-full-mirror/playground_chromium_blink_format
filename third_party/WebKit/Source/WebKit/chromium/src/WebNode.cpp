@@ -164,6 +164,12 @@ void WebNode::removeEventListener(const WebString& eventType,
   // listenerWrapper is now deleted.
 }
 
+bool WebNode::dispatchEvent(const WebDOMEvent& event) {
+  if (!event.isNull())
+    return m_private->dispatchEvent(event);
+  return false;
+}
+
 void WebNode::simulateClick() {
   RefPtr<Event> noEvent;
   m_private->dispatchSimulatedClick(noEvent);

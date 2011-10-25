@@ -63,6 +63,10 @@ void WebDOMEvent::assign(WebDOMEventPrivate* p) {
 WebDOMEvent::WebDOMEvent(const WTF::PassRefPtr<WebCore::Event>& event)
     : m_private(static_cast<WebDOMEventPrivate*>(event.releaseRef())) {}
 
+WebDOMEvent::operator WTF::PassRefPtr<WebCore::Event>() const {
+  return static_cast<WebCore::Event*>(m_private);
+}
+
 WebString WebDOMEvent::type() const {
   ASSERT(m_private);
   return m_private->type();

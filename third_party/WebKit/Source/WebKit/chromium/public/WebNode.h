@@ -40,6 +40,7 @@ class Node;
 }
 
 namespace WebKit {
+class WebDOMEvent;
 class WebDOMEventListener;
 class WebDOMEventListenerPrivate;
 class WebDocument;
@@ -108,6 +109,7 @@ class WebNode {
   WEBKIT_EXPORT void removeEventListener(const WebString& eventType,
                                          WebDOMEventListener* listener,
                                          bool useCapture);
+  WEBKIT_EXPORT bool dispatchEvent(const WebDOMEvent&);
   WEBKIT_EXPORT void simulateClick();
   WEBKIT_EXPORT WebNodeList getElementsByTagName(const WebString&) const;
 
