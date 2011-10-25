@@ -112,6 +112,8 @@ class BytecodeGenerator {
                     EvalCodeBlock*,
                     CompilationKind);
 
+  ~BytecodeGenerator();
+
   JSGlobalData* globalData() const { return m_globalData; }
   const CommonIdentifiers& propertyNames() const {
     return *m_globalData->propertyNames;

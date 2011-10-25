@@ -233,6 +233,7 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
       m_stack(m_globalData->stack()),
       m_usesExceptions(false),
       m_expressionTooDeep(false) {
+  m_globalData->startedCompiling(m_codeBlock);
   if (m_shouldEmitDebugHooks)
     m_codeBlock->setNeedsFullScopeChain(true);
 
@@ -313,6 +314,7 @@ BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
       m_stack(m_globalData->stack()),
       m_usesExceptions(false),
       m_expressionTooDeep(false) {
+  m_globalData->startedCompiling(m_codeBlock);
   if (m_shouldEmitDebugHooks)
     m_codeBlock->setNeedsFullScopeChain(true);
 
@@ -498,6 +500,7 @@ BytecodeGenerator::BytecodeGenerator(EvalNode* evalNode,
       m_stack(m_globalData->stack()),
       m_usesExceptions(false),
       m_expressionTooDeep(false) {
+  m_globalData->startedCompiling(m_codeBlock);
   if (m_shouldEmitDebugHooks || m_baseScopeDepth)
     m_codeBlock->setNeedsFullScopeChain(true);
 
@@ -519,6 +522,10 @@ BytecodeGenerator::BytecodeGenerator(EvalNode* evalNode,
   codeBlock->adoptVariables(variables);
   codeBlock->m_numCapturedVars = codeBlock->m_numVars;
   preserveLastVar();
+}
+
+BytecodeGenerator::~BytecodeGenerator() {
+  m_globalData->finishedCompiling(m_codeBlock);
 }
 
 RegisterID* BytecodeGenerator::emitInitLazyRegister(RegisterID* reg) {

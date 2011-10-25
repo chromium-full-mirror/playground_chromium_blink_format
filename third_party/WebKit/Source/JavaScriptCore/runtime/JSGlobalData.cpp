@@ -190,7 +190,8 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
                           ? wtfThreadData().currentIdentifierTable()
                           : createIdentifierTable()),
       propertyNames(new CommonIdentifiers(this)),
-      emptyList(new MarkedArgumentBuffer)
+      emptyList(new MarkedArgumentBuffer),
+      codeBlockBeingCompiled(0)
 #if ENABLE(ASSEMBLER)
       ,
       executableAllocator(*this)
