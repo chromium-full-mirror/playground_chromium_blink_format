@@ -126,6 +126,7 @@ class QWEBKIT_EXPORT QDesktopWebView : public QSGPaintedItem {
   QDesktopWebViewPrivate* d;
 };
 
+QML_DECLARE_TYPE(QDesktopWebView)
 Q_DECLARE_METATYPE(QDesktopWebView::NavigationPolicy)
 
 #endif /* qdesktopwebview_h */

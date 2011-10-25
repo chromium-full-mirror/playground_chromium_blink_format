@@ -58,4 +58,6 @@ class QWEBKIT_EXPORT QTouchWebView : public QSGItem {
   QTouchWebViewPrivate* d;
 };
 
+QML_DECLARE_TYPE(QTouchWebView)
+
 #endif /* qtouchwebview_h */
