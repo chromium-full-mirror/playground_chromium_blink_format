@@ -546,7 +546,7 @@ PassRefPtr<Range> Page::rangeOfString(const String& target,
   do {
     if (RefPtr<Range> resultRange = frame->editor()->rangeOfString(
             target, frame == startFrame ? referenceRange : 0,
-            (options & ~WrapAround) | StartInSelection))
+            options & ~WrapAround))
       return resultRange.release();
 
     frame = incrementFrame(frame, !(options & Backwards), shouldWrap);
