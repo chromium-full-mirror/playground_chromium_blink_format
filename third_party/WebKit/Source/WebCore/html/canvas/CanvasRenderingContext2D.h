@@ -29,7 +29,6 @@
 #include "AffineTransform.h"
 #include "CanvasRenderingContext.h"
 #include "Color.h"
-#include "ColorSpace.h"
 #include "DashArray.h"
 #include "FloatSize.h"
 #include "Font.h"
@@ -447,19 +446,9 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
   void clearCanvas();
   Path transformAreaToDevice(const Path&) const;
   Path transformAreaToDevice(const FloatRect&) const;
-
+  bool shouldDisplayTransparencyElsewhere() const;
   template <class T>
-  IntRect calculateCompositingBufferRect(const T&, IntSize*);
-  PassOwnPtr<ImageBuffer> createCompositingBuffer(const IntRect&);
-  void compositeBuffer(ImageBuffer*, const IntRect&, CompositeOperator);
-
-  template <class T>
-  void fullCanvasCompositedFill(const T&);
-  void fullCanvasCompositedDrawImage(Image*,
-                                     ColorSpace,
-                                     const FloatRect&,
-                                     const FloatRect&,
-                                     CompositeOperator);
+  void fillAndDisplayTransparencyElsewhere(const T& area);
 
   void prepareGradientForDashboard(CanvasGradient* gradient) const;
 
