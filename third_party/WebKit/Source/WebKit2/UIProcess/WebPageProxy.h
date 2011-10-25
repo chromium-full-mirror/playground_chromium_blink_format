@@ -255,6 +255,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void shouldGoToBackForwardListItem(uint64_t itemID,
                                      bool& shouldGoToBackForwardListItem);
 
+  String activeURL() const;
+  String provisionalURL() const;
+  String committedURL() const;
+
   bool willHandleHorizontalScrollEvents() const;
 
   bool canShowMIMEType(const String& mimeType) const;
