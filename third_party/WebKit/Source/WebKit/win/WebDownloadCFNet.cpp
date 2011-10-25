@@ -303,7 +303,7 @@ HRESULT STDMETHODCALLTYPE WebDownload::initToResumeWithBundle(
   // Failing that, we clear m_destination and will ask the delegate later once
   // the download starts
   if (m_bundlePath.endsWith(DownloadBundle::fileExtension(), false)) {
-    m_destination = m_bundlePath.threadsafeCopy();
+    m_destination = m_bundlePath.isolatedCopy();
     m_destination.truncate(m_destination.length() -
                            DownloadBundle::fileExtension().length());
   } else
