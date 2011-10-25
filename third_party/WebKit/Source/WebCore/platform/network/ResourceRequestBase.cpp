@@ -89,7 +89,7 @@ PassOwnPtr<CrossThreadResourceRequestData> ResourceRequestBase::copyData()
   data->m_cachePolicy = cachePolicy();
   data->m_timeoutInterval = timeoutInterval();
   data->m_firstPartyForCookies = firstPartyForCookies().copy();
-  data->m_httpMethod = httpMethod().crossThreadString();
+  data->m_httpMethod = httpMethod().isolatedCopy();
   data->m_httpHeaders = httpHeaderFields().copyData();
   data->m_priority = priority();
 
@@ -102,7 +102,7 @@ PassOwnPtr<CrossThreadResourceRequestData> ResourceRequestBase::copyData()
   for (size_t index = 0; index < encodingArraySize; ++index) {
     data->m_responseContentDispositionEncodingFallbackArray.append(
         m_responseContentDispositionEncodingFallbackArray[index]
-            .crossThreadString());
+            .isolatedCopy());
   }
 #endif
   if (m_httpBody)

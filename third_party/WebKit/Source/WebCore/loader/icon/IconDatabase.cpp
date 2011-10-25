@@ -132,7 +132,7 @@ bool IconDatabase::open(const String& directory, const String& filename) {
     return false;
   }
 
-  m_databaseDirectory = directory.crossThreadString();
+  m_databaseDirectory = directory.isolatedCopy();
 
   // Formulate the full path for the database file
   m_completeDatabasePath =
@@ -236,7 +236,7 @@ Image* IconDatabase::synchronousIconForPageURL(const String& pageURLOriginal,
 
   PageURLRecord* pageRecord = m_pageURLToRecordMap.get(pageURLOriginal);
   if (!pageRecord) {
-    pageURLCopy = pageURLOriginal.crossThreadString();
+    pageURLCopy = pageURLOriginal.isolatedCopy();
     pageRecord = getOrCreatePageURLRecord(pageURLCopy);
   }
 
@@ -278,7 +278,7 @@ Image* IconDatabase::synchronousIconForPageURL(const String& pageURLOriginal,
   // mark it to be read by the background thread
   if (iconRecord->imageDataStatus() == ImageDataStatusUnknown) {
     if (pageURLCopy.isNull())
-      pageURLCopy = pageURLOriginal.crossThreadString();
+      pageURLCopy = pageURLOriginal.isolatedCopy();
 
     MutexLocker locker(m_pendingReadingLock);
     m_pageURLsInterestedInIcons.add(pageURLCopy);
@@ -341,7 +341,7 @@ String IconDatabase::synchronousIconURLForPageURL(
 
   PageURLRecord* pageRecord = m_pageURLToRecordMap.get(pageURLOriginal);
   if (!pageRecord)
-    pageRecord = getOrCreatePageURLRecord(pageURLOriginal.crossThreadString());
+    pageRecord = getOrCreatePageURLRecord(pageURLOriginal.isolatedCopy());
 
   // If pageRecord is NULL, one of two things is true -
   // 1 - The initial url import is incomplete and this pageURL has already been
@@ -353,7 +353,7 @@ String IconDatabase::synchronousIconURLForPageURL(
   // Possible the pageRecord is around because it's a retained pageURL with no
   // iconURL, so we have to check
   return pageRecord->iconRecord()
-             ? pageRecord->iconRecord()->iconURL().threadsafeCopy()
+             ? pageRecord->iconRecord()->iconURL().isolatedCopy()
              : String();
 }
 
@@ -485,7 +485,7 @@ void IconDatabase::retainIconForPageURL(const String& pageURLOriginal) {
   String pageURL;
 
   if (!record) {
-    pageURL = pageURLOriginal.crossThreadString();
+    pageURL = pageURLOriginal.isolatedCopy();
 
     record = new PageURLRecord(pageURL);
     m_pageURLToRecordMap.set(pageURL, record);
@@ -493,7 +493,7 @@ void IconDatabase::retainIconForPageURL(const String& pageURLOriginal) {
 
   if (!record->retain()) {
     if (pageURL.isNull())
-      pageURL = pageURLOriginal.crossThreadString();
+      pageURL = pageURLOriginal.isolatedCopy();
 
     // This page just had its retain count bumped from 0 to 1 - Record that fact
     m_retainedPageURLs.add(pageURL);
@@ -581,7 +581,7 @@ void IconDatabase::releaseIconForPageURL(const String& pageURLOriginal) {
   // browsing
   if (!m_privateBrowsingEnabled) {
     MutexLocker locker(m_pendingSyncLock);
-    m_pageURLsPendingSync.set(pageURLOriginal.crossThreadString(),
+    m_pageURLsPendingSync.set(pageURLOriginal.isolatedCopy(),
                               pageRecord->snapshot(true));
 
     // If this page is the last page to refer to a particular IconRecord, that
@@ -611,7 +611,7 @@ void IconDatabase::setIconDataForIconURL(PassRefPtr<SharedBuffer> dataOriginal,
       dataOriginal ? dataOriginal->copy() : PassRefPtr<SharedBuffer>(0);
   if (data)
     data->setMutexForVerifier(m_urlAndIconLock);
-  String iconURL = iconURLOriginal.crossThreadString();
+  String iconURL = iconURLOriginal.isolatedCopy();
 
   Vector<String> pageURLs;
   {
@@ -702,8 +702,8 @@ void IconDatabase::setIconURLForPageURL(const String& iconURLOriginal,
         pageRecord->iconRecord()->iconURL() == iconURLOriginal)
       return;
 
-    pageURL = pageURLOriginal.crossThreadString();
-    iconURL = iconURLOriginal.crossThreadString();
+    pageURL = pageURLOriginal.isolatedCopy();
+    iconURL = iconURLOriginal.isolatedCopy();
 
     if (!pageRecord) {
       pageRecord = new PageURLRecord(pageURL);
@@ -976,12 +976,12 @@ bool IconDatabase::isOpen() const {
 
 String IconDatabase::databasePath() const {
   MutexLocker locker(m_syncLock);
-  return m_completeDatabasePath.threadsafeCopy();
+  return m_completeDatabasePath.isolatedCopy();
 }
 
 String IconDatabase::defaultDatabaseFilename() {
   DEFINE_STATIC_LOCAL(String, defaultDatabaseFilename, ("WebpageIcons.db"));
-  return defaultDatabaseFilename.threadsafeCopy();
+  return defaultDatabaseFilename.isolatedCopy();
 }
 
 // Unlike getOrCreatePageURLRecord(), getOrCreateIconRecord() does not mark the
@@ -2465,8 +2465,7 @@ class ImportedIconURLForPageURLWorkItem : public ClientWorkItem {
  public:
   ImportedIconURLForPageURLWorkItem(IconDatabaseClient* client,
                                     const String& pageURL)
-      : ClientWorkItem(client),
-        m_pageURL(new String(pageURL.threadsafeCopy())) {}
+      : ClientWorkItem(client), m_pageURL(new String(pageURL.isolatedCopy())) {}
 
   virtual ~ImportedIconURLForPageURLWorkItem() { delete m_pageURL; }
 
@@ -2484,8 +2483,7 @@ class ImportedIconDataForPageURLWorkItem : public ClientWorkItem {
  public:
   ImportedIconDataForPageURLWorkItem(IconDatabaseClient* client,
                                      const String& pageURL)
-      : ClientWorkItem(client),
-        m_pageURL(new String(pageURL.threadsafeCopy())) {}
+      : ClientWorkItem(client), m_pageURL(new String(pageURL.isolatedCopy())) {}
 
   virtual ~ImportedIconDataForPageURLWorkItem() { delete m_pageURL; }
 

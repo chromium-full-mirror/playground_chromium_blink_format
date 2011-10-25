@@ -86,16 +86,16 @@ DatabaseTracker::DatabaseTracker(const String& databasePath) : m_client(0) {
 void DatabaseTracker::setDatabaseDirectoryPath(const String& path) {
   MutexLocker lockDatabase(m_databaseGuard);
   ASSERT(!m_database.isOpen());
-  m_databaseDirectoryPath = path.threadsafeCopy();
+  m_databaseDirectoryPath = path.isolatedCopy();
 }
 
 String DatabaseTracker::databaseDirectoryPath() const {
-  return m_databaseDirectoryPath.threadsafeCopy();
+  return m_databaseDirectoryPath.isolatedCopy();
 }
 
 String DatabaseTracker::trackerDatabasePath() const {
   return SQLiteFileSystem::appendDatabaseFileNameToPath(
-      m_databaseDirectoryPath.threadsafeCopy(), "Databases.db");
+      m_databaseDirectoryPath.isolatedCopy(), "Databases.db");
 }
 
 void DatabaseTracker::openTrackerDatabase(bool createIfDoesNotExist) {
@@ -177,8 +177,8 @@ bool DatabaseTracker::canEstablishDatabase(ScriptExecutionContext* context,
     // FIXME: We should really just pass the details into this call, rather than
     // using m_proposedDatabases.
     details = ProposedDatabase(
-        origin->threadsafeCopy(),
-        DatabaseDetails(name.threadsafeCopy(), displayName.threadsafeCopy(),
+        origin->isolatedCopy(),
+        DatabaseDetails(name.isolatedCopy(), displayName.isolatedCopy(),
                         estimatedSize, 0));
     m_proposedDatabases.add(&details);
   }
@@ -281,7 +281,7 @@ void DatabaseTracker::interruptAllDatabasesForContext(
 
 String DatabaseTracker::originPath(SecurityOrigin* origin) const {
   return SQLiteFileSystem::appendDatabaseFileNameToPath(
-      m_databaseDirectoryPath.threadsafeCopy(), origin->databaseIdentifier());
+      m_databaseDirectoryPath.isolatedCopy(), origin->databaseIdentifier());
 }
 
 String DatabaseTracker::fullPathForDatabaseNoLock(SecurityOrigin* origin,
@@ -355,7 +355,7 @@ String DatabaseTracker::fullPathForDatabase(SecurityOrigin* origin,
   Locker<OriginQuotaManager> quotaManagerLocker(originQuotaManager());
 
   return fullPathForDatabaseNoLock(origin, name, createIfNotExists)
-      .threadsafeCopy();
+      .isolatedCopy();
 }
 
 void DatabaseTracker::populateOrigins() {
@@ -381,8 +381,7 @@ void DatabaseTracker::populateOrigins() {
     RefPtr<SecurityOrigin> origin =
         SecurityOrigin::createFromDatabaseIdentifier(
             statement.getColumnText(0));
-    m_quotaMap->set(origin.get()->threadsafeCopy(),
-                    statement.getColumnInt64(1));
+    m_quotaMap->set(origin.get()->isolatedCopy(), statement.getColumnInt64(1));
   }
 
   if (result != SQLResultDone)
@@ -434,7 +433,7 @@ bool DatabaseTracker::databaseNamesForOrigin(SecurityOrigin* origin,
   }
 
   for (Vector<String>::iterator iter = temp.begin(); iter != temp.end(); ++iter)
-    resultVector.append(iter->threadsafeCopy());
+    resultVector.append(iter->isolatedCopy());
   return true;
 }
 
@@ -577,14 +576,14 @@ void DatabaseTracker::addOpenDatabase(AbstractDatabase* database) {
         m_openDatabaseMap->get(database->securityOrigin());
     if (!nameMap) {
       nameMap = new DatabaseNameMap;
-      m_openDatabaseMap->set(database->securityOrigin()->threadsafeCopy(),
+      m_openDatabaseMap->set(database->securityOrigin()->isolatedCopy(),
                              nameMap);
     }
 
     DatabaseSet* databaseSet = nameMap->get(name);
     if (!databaseSet) {
       databaseSet = new DatabaseSet;
-      nameMap->set(name.threadsafeCopy(), databaseSet);
+      nameMap->set(name.isolatedCopy(), databaseSet);
     }
 
     databaseSet->add(database);
@@ -764,7 +763,7 @@ void DatabaseTracker::setQuota(SecurityOrigin* origin,
 
   // FIXME: Is it really OK to update the quota in memory if we failed to update
   // it on disk?
-  m_quotaMap->set(origin->threadsafeCopy(), quota);
+  m_quotaMap->set(origin->isolatedCopy(), quota);
 
   if (m_client)
     m_client->dispatchDidModifyOrigin(origin);
@@ -933,10 +932,10 @@ void DatabaseTracker::recordCreatingDatabase(SecurityOrigin* origin,
   NameCountMap* nameMap = m_beingCreated.get(origin);
   if (!nameMap) {
     nameMap = new NameCountMap();
-    m_beingCreated.set(origin->threadsafeCopy(), nameMap);
+    m_beingCreated.set(origin->isolatedCopy(), nameMap);
   }
   long count = nameMap->get(name);
-  nameMap->set(name.threadsafeCopy(), count + 1);
+  nameMap->set(name.isolatedCopy(), count + 1);
 }
 
 void DatabaseTracker::doneCreatingDatabase(SecurityOrigin* origin,
@@ -978,10 +977,10 @@ void DatabaseTracker::recordDeletingDatabase(SecurityOrigin* origin,
   NameSet* nameSet = m_beingDeleted.get(origin);
   if (!nameSet) {
     nameSet = new NameSet();
-    m_beingDeleted.set(origin->threadsafeCopy(), nameSet);
+    m_beingDeleted.set(origin->isolatedCopy(), nameSet);
   }
   ASSERT(!nameSet->contains(name));
-  nameSet->add(name.threadsafeCopy());
+  nameSet->add(name.isolatedCopy());
 }
 
 void DatabaseTracker::doneDeletingDatabase(SecurityOrigin* origin,
@@ -1020,7 +1019,7 @@ bool DatabaseTracker::deletingOrigin(SecurityOrigin* origin) {
 void DatabaseTracker::recordDeletingOrigin(SecurityOrigin* origin) {
   ASSERT(!m_databaseGuard.tryLock());
   ASSERT(!deletingOrigin(origin));
-  m_originsBeingDeleted.add(origin->threadsafeCopy());
+  m_originsBeingDeleted.add(origin->isolatedCopy());
 }
 
 void DatabaseTracker::doneDeletingOrigin(SecurityOrigin* origin) {
@@ -1160,7 +1159,7 @@ void DatabaseTracker::scheduleNotifyDatabaseChanged(SecurityOrigin* origin,
   MutexLocker locker(notificationMutex());
 
   notificationQueue().append(pair<RefPtr<SecurityOrigin>, String>(
-      origin->threadsafeCopy(), name.crossThreadString()));
+      origin->isolatedCopy(), name.isolatedCopy()));
   scheduleForNotification();
 }
 

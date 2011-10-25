@@ -65,7 +65,7 @@ SharedWorkerThread::SharedWorkerThread(
                    workerLoaderProxy,
                    workerReportingProxy,
                    startMode),
-      m_name(name.crossThreadString()) {}
+      m_name(name.isolatedCopy()) {}
 
 SharedWorkerThread::~SharedWorkerThread() {}
 

@@ -50,7 +50,7 @@ CrossThreadCopierBase<false, false, KURL>::copy(const KURL& url) {
 
 CrossThreadCopierBase<false, false, String>::Type
 CrossThreadCopierBase<false, false, String>::copy(const String& str) {
-  return str.crossThreadString();
+  return str.isolatedCopy();
 }
 
 CrossThreadCopierBase<false, false, ResourceError>::Type

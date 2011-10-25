@@ -60,7 +60,7 @@ SQLStatement::SQLStatement(Database* database,
                            PassRefPtr<SQLStatementCallback> callback,
                            PassRefPtr<SQLStatementErrorCallback> errorCallback,
                            int permissions)
-    : m_statement(statement.crossThreadString()),
+    : m_statement(statement.isolatedCopy()),
       m_arguments(arguments),
       m_statementCallbackWrapper(callback, database->scriptExecutionContext()),
       m_statementErrorCallbackWrapper(errorCallback,

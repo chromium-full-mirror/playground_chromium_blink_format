@@ -51,7 +51,7 @@ class Coordinates : public RefCounted<Coordinates> {
                         providesHeading, heading, providesSpeed, speed));
   }
 
-  PassRefPtr<Coordinates> threadSafeCopy() const {
+  PassRefPtr<Coordinates> isolatedCopy() const {
     return Coordinates::create(
         m_latitude, m_longitude, m_canProvideAltitude, m_altitude, m_accuracy,
         m_canProvideAltitudeAccuracy, m_altitudeAccuracy, m_canProvideHeading,

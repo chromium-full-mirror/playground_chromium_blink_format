@@ -84,7 +84,7 @@ class LocalFileSystem {
   class SystemBasePath {
    public:
     explicit SystemBasePath(const String& path) : m_value(path) {}
-    operator String() const { return m_value.threadsafeCopy(); }
+    operator String() const { return m_value.isolatedCopy(); }
 
    private:
     String m_value;

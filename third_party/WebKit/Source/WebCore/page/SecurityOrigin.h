@@ -51,7 +51,7 @@ class SecurityOrigin : public ThreadSafeRefCounted<SecurityOrigin> {
 
   // Create a deep copy of this SecurityOrigin. This method is useful
   // when marshalling a SecurityOrigin to another thread.
-  PassRefPtr<SecurityOrigin> threadsafeCopy();
+  PassRefPtr<SecurityOrigin> isolatedCopy();
 
   // Set the domain property of this security origin to newDomain. This
   // function does not check whether newDomain is a suffix of the current

@@ -129,9 +129,9 @@ class WorkerExceptionTask : public ScriptExecutionContext::Task {
                       int lineNumber,
                       const String& sourceURL,
                       WorkerMessagingProxy* messagingProxy)
-      : m_errorMessage(errorMessage.crossThreadString()),
+      : m_errorMessage(errorMessage.isolatedCopy()),
         m_lineNumber(lineNumber),
-        m_sourceURL(sourceURL.crossThreadString()),
+        m_sourceURL(sourceURL.isolatedCopy()),
         m_messagingProxy(messagingProxy) {}
 
   virtual void performTask(ScriptExecutionContext* context) {
@@ -233,8 +233,7 @@ class PostMessageToPageInspectorTask : public ScriptExecutionContext::Task {
  private:
   PostMessageToPageInspectorTask(WorkerMessagingProxy* messagingProxy,
                                  const String& message)
-      : m_messagingProxy(messagingProxy),
-        m_message(message.crossThreadString()) {}
+      : m_messagingProxy(messagingProxy), m_message(message.isolatedCopy()) {}
 
   virtual void performTask(ScriptExecutionContext*) {
     if (WorkerContextProxy::PageInspector* pageInspector =
