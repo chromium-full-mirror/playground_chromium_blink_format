@@ -139,6 +139,17 @@ void HTMLTrackElement::textTrackLoadingCompleted(LoadableTextTrack*,
                               false, false),
                 ec);
 }
+
+#if ENABLE(MICRODATA)
+String HTMLTrackElement::itemValueText() const {
+  return getURLAttribute(srcAttr);
+}
+
+void HTMLTrackElement::setItemValueText(const String& value,
+                                        ExceptionCode& ec) {
+  setAttribute(srcAttr, value, ec);
+}
+#endif
 }
 
 #endif

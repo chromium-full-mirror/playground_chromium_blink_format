@@ -56,6 +56,11 @@ class HTMLEmbedElement : public HTMLPlugInImageElement {
 
   void parametersForPlugin(Vector<String>& paramNames,
                            Vector<String>& paramValues);
+
+#if ENABLE(MICRODATA)
+  virtual String itemValueText() const OVERRIDE;
+  virtual void setItemValueText(const String&, ExceptionCode&) OVERRIDE;
+#endif
 };
 }
 

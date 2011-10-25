@@ -3131,6 +3131,17 @@ AudioSourceProvider* HTMLMediaElement::audioSourceProvider() {
   return 0;
 }
 #endif
+
+#if ENABLE(MICRODATA)
+String HTMLMediaElement::itemValueText() const {
+  return getURLAttribute(srcAttr);
+}
+
+void HTMLMediaElement::setItemValueText(const String& value,
+                                        ExceptionCode& ec) {
+  setAttribute(srcAttr, value, ec);
+}
+#endif
 }
 
 #endif
