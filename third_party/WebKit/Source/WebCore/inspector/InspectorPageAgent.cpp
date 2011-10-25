@@ -73,6 +73,8 @@ namespace WebCore {
 
 namespace PageAgentState {
 static const char pageAgentEnabled[] = "resourceAgentEnabled";
+static const char pageAgentScriptsToEvaluateOnLoad[] =
+    "pageAgentScriptsToEvaluateOnLoad";
 }
 
 static bool decodeSharedBuffer(PassRefPtr<SharedBuffer> buffer,
@@ -299,7 +301,8 @@ InspectorPageAgent::InspectorPageAgent(
       m_page(page),
       m_injectedScriptManager(injectedScriptManager),
       m_state(state),
-      m_frontend(0) {}
+      m_frontend(0),
+      m_lastScriptIdentifier(0) {}
 
 void InspectorPageAgent::setFrontend(InspectorFrontend* frontend) {
   m_frontend = frontend->page();
@@ -329,16 +332,41 @@ void InspectorPageAgent::disable(ErrorString*) {
 }
 
 void InspectorPageAgent::addScriptToEvaluateOnLoad(ErrorString*,
-                                                   const String& source) {
-  m_scriptsToEvaluateOnLoad.append(source);
+                                                   const String& source,
+                                                   String* identifier) {
+  RefPtr<InspectorObject> scripts =
+      m_state->getObject(PageAgentState::pageAgentScriptsToEvaluateOnLoad);
+  if (!scripts) {
+    scripts = InspectorObject::create();
+    m_state->setObject(PageAgentState::pageAgentScriptsToEvaluateOnLoad,
+                       scripts);
+  }
+  // Assure we don't override existing ids -- m_lastScriptIdentifier could get
+  // out of sync WRT actual
+  // scripts once we restored the scripts from the cookie during navigation.
+  do {
+    *identifier = String::number(++m_lastScriptIdentifier);
+  } while (scripts->find(*identifier) != scripts->end());
+  scripts->setString(*identifier, source);
 }
 
-void InspectorPageAgent::removeAllScriptsToEvaluateOnLoad(ErrorString*) {
-  m_scriptsToEvaluateOnLoad.clear();
+void InspectorPageAgent::removeScriptToEvaluateOnLoad(
+    ErrorString* error,
+    const String& identifier) {
+  RefPtr<InspectorObject> scripts =
+      m_state->getObject(PageAgentState::pageAgentScriptsToEvaluateOnLoad);
+  if (!scripts || scripts->find(identifier) == scripts->end()) {
+    *error = "Script not found";
+    return;
+  }
+  scripts->remove(identifier);
 }
 
 void InspectorPageAgent::reload(ErrorString*,
-                                const bool* const optionalIgnoreCache) {
+                                const bool* const optionalIgnoreCache,
+                                const String* optionalScriptToEvaluateOnLoad) {
+  m_pendingScriptToEvaluateOnLoadOnce =
+      optionalScriptToEvaluateOnLoad ? *optionalScriptToEvaluateOnLoad : "";
   m_page->mainFrame()->loader()->reload(
       optionalIgnoreCache ? *optionalIgnoreCache : false);
 }
@@ -622,13 +650,24 @@ void InspectorPageAgent::didClearWindowObjectInWorld(Frame* frame,
   if (frame == m_page->mainFrame())
     m_injectedScriptManager->discardInjectedScripts();
 
-  if (m_scriptsToEvaluateOnLoad.size()) {
-    ScriptState* scriptState = mainWorldScriptState(frame);
-    for (Vector<String>::iterator it = m_scriptsToEvaluateOnLoad.begin();
-         it != m_scriptsToEvaluateOnLoad.end(); ++it) {
-      m_injectedScriptManager->injectScript(*it, scriptState);
+  if (!m_frontend)
+    return;
+
+  RefPtr<InspectorObject> scripts =
+      m_state->getObject(PageAgentState::pageAgentScriptsToEvaluateOnLoad);
+  if (scripts) {
+    InspectorObject::const_iterator end = scripts->end();
+    for (InspectorObject::const_iterator it = scripts->begin(); it != end;
+         ++it) {
+      String scriptText;
+      if (it->second->asString(&scriptText))
+        m_injectedScriptManager->injectScript(scriptText,
+                                              mainWorldScriptState(frame));
     }
   }
+  if (!m_scriptToEvaluateOnLoadOnce.isEmpty())
+    m_injectedScriptManager->injectScript(m_scriptToEvaluateOnLoadOnce,
+                                          mainWorldScriptState(frame));
 }
 
 void InspectorPageAgent::domContentEventFired() {
@@ -640,6 +679,10 @@ void InspectorPageAgent::loadEventFired() {
 }
 
 void InspectorPageAgent::frameNavigated(DocumentLoader* loader) {
+  if (loader->frame() == m_page->mainFrame()) {
+    m_scriptToEvaluateOnLoadOnce = m_pendingScriptToEvaluateOnLoadOnce;
+    m_pendingScriptToEvaluateOnLoadOnce = String();
+  }
   m_frontend->frameNavigated(buildObjectForFrame(loader->frame()),
                              loaderId(loader));
 }
