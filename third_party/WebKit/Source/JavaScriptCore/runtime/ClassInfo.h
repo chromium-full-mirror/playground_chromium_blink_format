@@ -64,18 +64,32 @@ struct MethodTable {
                                                    ExecState*,
                                                    unsigned);
   DeletePropertyByIndexFunctionPtr deletePropertyByIndex;
+
+  typedef bool (*GetOwnPropertySlotFunctionPtr)(JSCell*,
+                                                ExecState*,
+                                                const Identifier&,
+                                                PropertySlot&);
+  GetOwnPropertySlotFunctionPtr getOwnPropertySlot;
+
+  typedef bool (*GetOwnPropertySlotByIndexFunctionPtr)(JSCell*,
+                                                       ExecState*,
+                                                       unsigned,
+                                                       PropertySlot&);
+  GetOwnPropertySlotByIndexFunctionPtr getOwnPropertySlotByIndex;
 };
 
-#define CREATE_METHOD_TABLE(ClassName)   \
-  {                                      \
-      &ClassName::visitChildren,         \
-      &ClassName::getCallData,           \
-      &ClassName::getConstructData,      \
-      &ClassName::put,                   \
-      &ClassName::putByIndex,            \
-      &ClassName::deleteProperty,        \
-      &ClassName::deletePropertyByIndex, \
-  },                                     \
+#define CREATE_METHOD_TABLE(ClassName)       \
+  {                                          \
+      &ClassName::visitChildren,             \
+      &ClassName::getCallData,               \
+      &ClassName::getConstructData,          \
+      &ClassName::put,                       \
+      &ClassName::putByIndex,                \
+      &ClassName::deleteProperty,            \
+      &ClassName::deletePropertyByIndex,     \
+      &ClassName::getOwnPropertySlot,        \
+      &ClassName::getOwnPropertySlotByIndex, \
+  },                                         \
       sizeof(ClassName)
 
 struct ClassInfo {

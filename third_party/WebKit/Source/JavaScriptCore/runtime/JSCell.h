@@ -149,7 +149,6 @@ class JSCell {
   void finishCreation(JSGlobalData&);
   void finishCreation(JSGlobalData&, Structure*, CreatingEarlyCellTag);
 
- private:
   // Base implementation; for non-object classes implements getPropertySlot.
   virtual bool getOwnPropertySlotVirtual(ExecState*,
                                          const Identifier& propertyName,
@@ -166,6 +165,7 @@ class JSCell {
                                         unsigned propertyName,
                                         PropertySlot&);
 
+ private:
   WriteBarrier<Structure> m_structure;
 };
 
