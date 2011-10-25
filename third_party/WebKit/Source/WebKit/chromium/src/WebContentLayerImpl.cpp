@@ -52,10 +52,13 @@ WebContentLayerImpl::WebContentLayerImpl(WebLayerClient* client,
       m_contentClient(contentClient),
       m_drawsContent(true) {}
 
-WebContentLayerImpl::~WebContentLayerImpl() {}
+WebContentLayerImpl::~WebContentLayerImpl() {
+  setDelegate(0);
+}
 
 void WebContentLayerImpl::setDrawsContent(bool drawsContent) {
   m_drawsContent = drawsContent;
+  setNeedsCommit();
 }
 
 bool WebContentLayerImpl::drawsContent() const {

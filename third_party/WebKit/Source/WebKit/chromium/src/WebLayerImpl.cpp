@@ -39,7 +39,9 @@ PassRefPtr<WebLayerImpl> WebLayerImpl::create(WebLayerClient* client) {
 WebLayerImpl::WebLayerImpl(WebLayerClient* client)
     : LayerChromium(this), m_client(client) {}
 
-WebLayerImpl::~WebLayerImpl() {}
+WebLayerImpl::~WebLayerImpl() {
+  setDelegate(0);
+}
 
 bool WebLayerImpl::drawsContent() const {
   return false;
