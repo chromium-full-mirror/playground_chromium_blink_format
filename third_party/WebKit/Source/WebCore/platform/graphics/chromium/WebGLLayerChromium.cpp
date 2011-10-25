@@ -64,7 +64,7 @@ bool WebGLLayerChromium::drawsContent() const {
 
 void WebGLLayerChromium::updateCompositorResources(
     GraphicsContext3D* rendererContext,
-    TextureAllocator*) {
+    CCTextureUpdater&) {
   if (!drawsContent())
     return;
 

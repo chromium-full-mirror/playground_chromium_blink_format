@@ -52,6 +52,7 @@ namespace WebCore {
 
 class CCLayerImpl;
 class CCLayerTreeHost;
+class CCTextureUpdater;
 class GraphicsContext3D;
 
 class CCLayerDelegate {
@@ -200,7 +201,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   virtual bool drawsContent() const { return false; }
   virtual void paintContentsIfDirty() {}
   virtual void updateCompositorResources(GraphicsContext3D*,
-                                         TextureAllocator*) {}
+                                         CCTextureUpdater&) {}
   virtual void setIsMask(bool) {}
   virtual void unreserveContentsTexture() {}
   virtual void bindContentsTexture() {}

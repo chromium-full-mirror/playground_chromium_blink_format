@@ -45,6 +45,7 @@ class GrContext;
 namespace WebCore {
 
 class CCLayerTreeHostImpl;
+class CCTextureUpdater;
 class GraphicsContext3D;
 class LayerChromium;
 class LayerPainterChromium;
@@ -108,8 +109,9 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   // CCLayerTreeHost interface to CCProxy.
   void animateAndLayout(double frameBeginTime);
+  void beginCommitOnImplThread(CCLayerTreeHostImpl*);
+  void finishCommitOnImplThread(CCLayerTreeHostImpl*);
   void commitComplete();
-  void commitToOnImplThread(CCLayerTreeHostImpl*);
   PassRefPtr<GraphicsContext3D> createLayerTreeHostContext3D();
   virtual PassOwnPtr<CCLayerTreeHostImpl> createLayerTreeHostImpl(
       CCLayerTreeHostImplClient*);
@@ -165,6 +167,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   void updateLayers();
 
+  void updateCompositorResources(GraphicsContext3D*, CCTextureUpdater&);
   void applyScrollDeltas(const CCScrollUpdateSet&);
 
  protected:
@@ -180,15 +183,9 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   void paintMaskAndReplicaForRenderSurface(LayerChromium*);
 
   void updateLayers(LayerChromium*);
-  void updateCompositorResources(const LayerList&,
-                                 GraphicsContext3D*,
-                                 TextureAllocator*);
   void updateCompositorResources(LayerChromium*,
                                  GraphicsContext3D*,
-                                 TextureAllocator*);
-  void updateMaskResourcesForRenderSurface(LayerChromium*,
-                                           GraphicsContext3D*,
-                                           TextureAllocator*);
+                                 CCTextureUpdater&);
   void clearPendingUpdate();
 
   int m_compositorIdentifier;

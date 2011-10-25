@@ -61,7 +61,7 @@ bool Canvas2DLayerChromium::drawsContent() const {
 }
 
 void Canvas2DLayerChromium::updateCompositorResources(GraphicsContext3D*,
-                                                      TextureAllocator*) {
+                                                      CCTextureUpdater&) {
   if (m_dirtyRect.isEmpty() || !drawsContent())
     return;
 
