@@ -117,6 +117,7 @@ class CCLayerTreeHostImpl : public CCScrollController {
   RefPtr<CCLayerImpl> m_rootLayerImpl;
   CCSettings m_settings;
   IntSize m_viewportSize;
+  bool m_visible;
 };
 };
 
