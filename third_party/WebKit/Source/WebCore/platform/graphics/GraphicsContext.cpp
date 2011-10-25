@@ -808,4 +808,13 @@ PassOwnPtr<ImageBuffer> GraphicsContext::createCompatibleBuffer(
 
   return buffer.release();
 }
+
+#if !USE(CG)
+void GraphicsContext::platformApplyDeviceScaleFactor() {}
+#endif
+
+void GraphicsContext::applyDeviceScaleFactor(float deviceScaleFactor) {
+  scale(FloatSize(deviceScaleFactor, deviceScaleFactor));
+  platformApplyDeviceScaleFactor();
+}
 }
