@@ -90,8 +90,10 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   }
   virtual ~DOMWindow();
 
-  virtual DOMWindow* toDOMWindow() { return this; }
+  virtual const AtomicString& interfaceName() const;
   virtual ScriptExecutionContext* scriptExecutionContext() const;
+
+  virtual DOMWindow* toDOMWindow();
 
   Frame* frame() const { return m_frame; }
   void disconnectFrame();

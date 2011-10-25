@@ -746,12 +746,12 @@ void AudioContext::handleDirtyAudioNodeOutputs() {
   m_dirtyAudioNodeOutputs.clear();
 }
 
-ScriptExecutionContext* AudioContext::scriptExecutionContext() const {
-  return document();
+const AtomicString& AudioContext::interfaceName() const {
+  return eventNames().interfaceForAudioContext;
 }
 
-AudioContext* AudioContext::toAudioContext() {
-  return this;
+ScriptExecutionContext* AudioContext::scriptExecutionContext() const {
+  return document();
 }
 
 void AudioContext::startRendering() {

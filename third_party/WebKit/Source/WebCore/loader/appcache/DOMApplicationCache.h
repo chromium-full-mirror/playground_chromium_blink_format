@@ -72,8 +72,8 @@ class DOMApplicationCache : public RefCounted<DOMApplicationCache>,
   DEFINE_ATTRIBUTE_EVENT_LISTENER(cached);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(obsolete);
 
+  virtual const AtomicString& interfaceName() const;
   virtual ScriptExecutionContext* scriptExecutionContext() const;
-  DOMApplicationCache* toDOMApplicationCache() { return this; }
 
   static const AtomicString& toEventType(ApplicationCacheHost::EventID id);
 

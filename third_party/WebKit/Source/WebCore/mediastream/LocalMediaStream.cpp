@@ -66,8 +66,8 @@ void LocalMediaStream::stopTimerFired(Timer<LocalMediaStream>* timer) {
 
 LocalMediaStream::~LocalMediaStream() {}
 
-LocalMediaStream* LocalMediaStream::toLocalMediaStream() {
-  return this;
+const AtomicString& LocalMediaStream::interfaceName() const {
+  return eventNames().interfaceForLocalMediaStream;
 }
 
 }  // namespace WebCore

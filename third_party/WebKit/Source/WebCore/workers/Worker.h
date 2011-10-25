@@ -56,7 +56,7 @@ class Worker : public AbstractWorker, private WorkerScriptLoaderClient {
                                    ExceptionCode&);
   virtual ~Worker();
 
-  virtual Worker* toWorker() { return this; }
+  virtual const AtomicString& interfaceName() const;
 
   void postMessage(PassRefPtr<SerializedScriptValue> message, ExceptionCode&);
   void postMessage(PassRefPtr<SerializedScriptValue> message,

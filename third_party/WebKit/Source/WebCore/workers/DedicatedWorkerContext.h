@@ -57,7 +57,8 @@ class DedicatedWorkerContext : public WorkerContext {
   virtual void importScripts(const Vector<String>& urls, ExceptionCode&);
 
   // EventTarget
-  virtual DedicatedWorkerContext* toDedicatedWorkerContext() { return this; }
+  virtual const AtomicString& interfaceName() const;
+
   void postMessage(PassRefPtr<SerializedScriptValue>, ExceptionCode&);
   void postMessage(PassRefPtr<SerializedScriptValue>,
                    const MessagePortArray*,

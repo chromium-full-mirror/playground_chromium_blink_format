@@ -74,7 +74,7 @@ class FileWriter : public FileWriterBase,
   virtual void stop();
 
   // EventTarget
-  virtual FileWriter* toFileWriter() { return this; }
+  virtual const AtomicString& interfaceName() const;
   virtual ScriptExecutionContext* scriptExecutionContext() const {
     return ActiveDOMObject::scriptExecutionContext();
   }

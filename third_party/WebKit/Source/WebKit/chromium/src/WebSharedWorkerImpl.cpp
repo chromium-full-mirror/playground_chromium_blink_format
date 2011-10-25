@@ -88,8 +88,7 @@ void WebSharedWorkerImpl::connectTask(ScriptExecutionContext* context,
   ASSERT(context->isWorkerContext());
   WorkerContext* workerContext = static_cast<WorkerContext*>(context);
   ASSERT(workerContext->isSharedWorkerContext());
-  workerContext->toSharedWorkerContext()->dispatchEvent(
-      createConnectEvent(port));
+  workerContext->dispatchEvent(createConnectEvent(port));
 }
 
 void WebSharedWorkerImpl::startWorkerContext(const WebURL& url,

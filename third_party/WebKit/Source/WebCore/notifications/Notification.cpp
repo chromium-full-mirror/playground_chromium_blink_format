@@ -115,6 +115,10 @@ PassRefPtr<Notification> Notification::create(
   return adoptRef(new Notification(contents, context, ec, provider));
 }
 
+const AtomicString& Notification::interfaceName() const {
+  return eventNames().interfaceForNotification;
+}
+
 void Notification::show() {
 #if PLATFORM(QT)
   if (iconURL().isEmpty()) {

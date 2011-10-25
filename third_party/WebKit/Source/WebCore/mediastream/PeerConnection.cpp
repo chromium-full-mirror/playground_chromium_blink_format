@@ -243,8 +243,8 @@ void PeerConnection::remoteStreamRemoved(
                                          false, stream.release()));
 }
 
-PeerConnection* PeerConnection::toPeerConnection() {
-  return this;
+const AtomicString& PeerConnection::interfaceName() const {
+  return eventNames().interfaceForPeerConnection;
 }
 
 ScriptExecutionContext* PeerConnection::scriptExecutionContext() const {

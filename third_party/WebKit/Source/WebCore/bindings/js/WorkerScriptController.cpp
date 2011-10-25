@@ -93,9 +93,10 @@ void WorkerScriptController::initScript() {
         *m_globalData, 0, dedicatedContextPrototype.get());
 
     m_workerContextWrapper.set(
-        *m_globalData, JSDedicatedWorkerContext::create(
-                           *m_globalData, structure,
-                           m_workerContext->toDedicatedWorkerContext()));
+        *m_globalData,
+        JSDedicatedWorkerContext::create(
+            *m_globalData, structure,
+            static_cast<DedicatedWorkerContext*>(m_workerContext)));
     workerContextPrototypeStructure->setGlobalObject(
         *m_globalData, m_workerContextWrapper.get());
     dedicatedContextPrototypeStructure->setGlobalObject(
@@ -119,10 +120,10 @@ void WorkerScriptController::initScript() {
     Structure* structure = JSSharedWorkerContext::createStructure(
         *m_globalData, 0, sharedContextPrototype.get());
 
-    m_workerContextWrapper.set(*m_globalData,
-                               JSSharedWorkerContext::create(
-                                   *m_globalData, structure,
-                                   m_workerContext->toSharedWorkerContext()));
+    m_workerContextWrapper.set(
+        *m_globalData, JSSharedWorkerContext::create(
+                           *m_globalData, structure,
+                           static_cast<SharedWorkerContext*>(m_workerContext)));
     workerContextPrototype->structure()->setGlobalObject(
         *m_globalData, m_workerContextWrapper.get());
     sharedContextPrototype->structure()->setGlobalObject(

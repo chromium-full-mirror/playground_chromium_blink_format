@@ -100,10 +100,10 @@ class Notification : public RefCounted<Notification>,
   using RefCounted<Notification>::deref;
 
   // EventTarget interface
+  virtual const AtomicString& interfaceName() const;
   virtual ScriptExecutionContext* scriptExecutionContext() const {
     return ActiveDOMObject::scriptExecutionContext();
   }
-  virtual Notification* toNotification() { return this; }
 
   // ActiveDOMObject interface
   virtual void contextDestroyed();

@@ -96,9 +96,8 @@ class MessagePort : public RefCounted<MessagePort>, public EventTarget {
 
   void contextDestroyed();
 
+  virtual const AtomicString& interfaceName() const;
   virtual ScriptExecutionContext* scriptExecutionContext() const;
-
-  virtual MessagePort* toMessagePort() { return this; }
 
   void dispatchMessages();
 

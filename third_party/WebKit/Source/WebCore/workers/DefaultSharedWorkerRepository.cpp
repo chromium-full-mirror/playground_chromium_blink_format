@@ -305,8 +305,7 @@ class SharedWorkerConnectTask : public ScriptExecutionContext::Task {
     // called while closing.
     ASSERT(!workerContext->isClosing());
     ASSERT(workerContext->isSharedWorkerContext());
-    workerContext->toSharedWorkerContext()->dispatchEvent(
-        createConnectEvent(port));
+    workerContext->dispatchEvent(createConnectEvent(port));
   }
 
   OwnPtr<MessagePortChannel> m_channel;

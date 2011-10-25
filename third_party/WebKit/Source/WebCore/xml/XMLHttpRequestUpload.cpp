@@ -39,6 +39,10 @@ namespace WebCore {
 XMLHttpRequestUpload::XMLHttpRequestUpload(XMLHttpRequest* xmlHttpRequest)
     : m_xmlHttpRequest(xmlHttpRequest) {}
 
+const AtomicString& XMLHttpRequestUpload::interfaceName() const {
+  return eventNames().interfaceForXMLHttpRequestUpload;
+}
+
 ScriptExecutionContext* XMLHttpRequestUpload::scriptExecutionContext() const {
   return m_xmlHttpRequest->scriptExecutionContext();
 }
