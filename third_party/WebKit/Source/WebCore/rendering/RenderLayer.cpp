@@ -3510,15 +3510,7 @@ RenderLayer* RenderLayer::hitTestLayer(
     // by our container.
     LayoutPoint localPoint =
         roundedLayoutPoint(newTransformState->mappedPoint());
-    LayoutRect localHitTestRect;
-#if USE(ACCELERATED_COMPOSITING)
-    if (isComposited()) {
-      // It doesn't make sense to project hitTestRect into the plane of this
-      // layer, so use the same bounds we use for painting.
-      localHitTestRect = backing()->compositedBounds();
-    } else
-#endif
-      localHitTestRect = newTransformState->mappedQuad().enclosingBoundingBox();
+    LayoutRect localHitTestRect = newTransformState->boundsOfMappedQuad();
 
     // Now do a hit test with the root layer shifted to be us.
     return hitTestLayer(this, containerLayer, request, result, localHitTestRect,
