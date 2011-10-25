@@ -2484,6 +2484,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   // Color accessors are all private to make sure callers use
   // visitedDependentColor instead to access them.
+  const Color& invalidColor() const {
+    static Color invalid;
+    return invalid;
+  }
   const Color& borderLeftColor() const {
     return surround->border.left().color();
   }
