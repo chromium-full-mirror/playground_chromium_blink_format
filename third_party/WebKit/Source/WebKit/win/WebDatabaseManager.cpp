@@ -343,7 +343,7 @@ class DidModifyOriginData {
   static void dispatchToMainThread(WebDatabaseManager* databaseManager,
                                    SecurityOrigin* origin) {
     DidModifyOriginData* context =
-        new DidModifyOriginData(databaseManager, origin->threadsafeCopy());
+        new DidModifyOriginData(databaseManager, origin->isolatedCopy());
     callOnMainThread(&DidModifyOriginData::dispatchDidModifyOriginOnMainThread,
                      context);
   }
