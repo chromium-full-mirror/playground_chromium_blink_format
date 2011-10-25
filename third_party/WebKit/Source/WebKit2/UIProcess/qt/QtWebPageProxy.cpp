@@ -649,8 +649,4 @@ void QtWebPageProxy::setViewportArguments(
   m_viewInterface->didReceiveViewportArguments(args);
 }
 
-void QtWebPageProxy::setPageIsVisible(bool isVisible) {
-  m_webPageProxy->drawingArea()->setPageIsVisible(isVisible);
-}
-
 #include "moc_QtWebPageProxy.cpp"

@@ -190,8 +190,6 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
 
   QWKHistory* history() const;
 
-  void setPageIsVisible(bool);
-
  public Q_SLOTS:
   void webActionTriggered(bool checked);
 
