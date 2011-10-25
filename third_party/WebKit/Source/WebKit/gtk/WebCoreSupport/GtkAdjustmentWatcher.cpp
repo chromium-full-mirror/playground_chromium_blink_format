@@ -86,10 +86,9 @@ void GtkAdjustmentWatcher::updateAdjustmentsFromScrollbarsLater() const {
   // short timeout
   // here, which means that they will be updated as soon as WebKit returns to
   // the main loop.
-  m_updateAdjustmentCallbackId = g_timeout_add_full(
-      G_PRIORITY_HIGH_IDLE + 10, 0,
-      reinterpret_cast<GSourceFunc>(updateAdjustmentCallback),
-      const_cast<void*>(static_cast<const void*>(this)), 0);
+  m_updateAdjustmentCallbackId =
+      g_timeout_add(0, reinterpret_cast<GSourceFunc>(updateAdjustmentCallback),
+                    const_cast<void*>(static_cast<const void*>(this)));
 }
 
 static void adjustmentValueChangedCallback(GtkAdjustment* adjustment,
