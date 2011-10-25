@@ -136,6 +136,8 @@ JSValue toJS(ExecState* exec,
   return jsNull();
 }
 
+#undef TRY_TO_WRAP_WITH_INTERFACE
+
 EventTarget* toEventTarget(JSC::JSValue value) {
 #define CONVERT_TO_EVENT_TARGET(type)    \
   if (value.inherits(&JS##type::s_info)) \
