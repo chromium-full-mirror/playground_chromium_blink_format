@@ -40,6 +40,10 @@ PluginCreationParameters::PluginCreationParameters()
       ,
       isAcceleratedCompositingEnabled(false)
 #endif
+#if PLATFORM(MAC)
+      ,
+      contentsScaleFactor(1)
+#endif
 {
 }
 
@@ -52,6 +56,10 @@ void PluginCreationParameters::encode(CoreIPC::ArgumentEncoder* encoder) const {
 
 #if USE(ACCELERATED_COMPOSITING)
   encoder->encode(isAcceleratedCompositingEnabled);
+#endif
+
+#if PLATFORM(MAC)
+  encoder->encode(contentsScaleFactor);
 #endif
 }
 
@@ -74,6 +82,11 @@ bool PluginCreationParameters::decode(CoreIPC::ArgumentDecoder* decoder,
 
 #if USE(ACCELERATED_COMPOSITING)
   if (!decoder->decode(result.isAcceleratedCompositingEnabled))
+    return false;
+#endif
+
+#if PLATFORM(MAC)
+  if (!decoder->decode(result.contentsScaleFactor))
     return false;
 #endif
 

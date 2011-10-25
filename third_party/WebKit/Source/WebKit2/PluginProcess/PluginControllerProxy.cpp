@@ -78,7 +78,8 @@ PluginControllerProxy::PluginControllerProxy(
       m_pluginCanceledManualStreamLoad(false)
 #if PLATFORM(MAC)
       ,
-      m_isComplexTextInputEnabled(false)
+      m_isComplexTextInputEnabled(false),
+      m_contentsScaleFactor(creationParameters.contentsScaleFactor)
 #endif
       ,
       m_windowNPObject(0),

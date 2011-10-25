@@ -98,6 +98,9 @@ bool PluginProxy::initialize(const Parameters& parameters) {
   creationParameters.isAcceleratedCompositingEnabled =
       controller()->isAcceleratedCompositingEnabled();
 #endif
+#if PLATFORM(MAC)
+  creationParameters.contentsScaleFactor = controller()->contentsScaleFactor();
+#endif
 
   bool result = false;
   uint32_t remoteLayerClientID = 0;
@@ -454,7 +457,6 @@ void PluginProxy::sendComplexTextInput(const String& textInput) {
       Messages::PluginControllerProxy::SendComplexTextInput(textInput),
       m_pluginInstanceID);
 }
-
 #endif
 
 void PluginProxy::privateBrowsingStateChanged(bool isPrivateBrowsingEnabled) {
