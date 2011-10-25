@@ -741,7 +741,9 @@ void SpeculativeJIT::emitObjectOrOtherBranch(NodeIndex nodeIndex,
                                              void* vptr,
                                              bool needSpeculationCheck) {
   JSValueOperand value(this, nodeIndex);
+  GPRTemporary scratch(this);
   GPRReg valueGPR = value.gpr();
+  GPRReg scratchGPR = scratch.gpr();
 
   MacroAssembler::Jump notCell = m_jit.branchTestPtr(
       MacroAssembler::NonZero, valueGPR, GPRInfo::tagMaskRegister);
@@ -754,9 +756,10 @@ void SpeculativeJIT::emitObjectOrOtherBranch(NodeIndex nodeIndex,
   notCell.link(&m_jit);
 
   if (needSpeculationCheck) {
-    m_jit.andPtr(MacroAssembler::TrustedImm32(~TagBitUndefined), valueGPR);
+    m_jit.move(valueGPR, scratchGPR);
+    m_jit.andPtr(MacroAssembler::TrustedImm32(~TagBitUndefined), scratchGPR);
     speculationCheck(m_jit.branchPtr(
-        MacroAssembler::NotEqual, valueGPR,
+        MacroAssembler::NotEqual, scratchGPR,
         MacroAssembler::TrustedImmPtr(reinterpret_cast<void*>(ValueNull))));
   }
   if (notTaken != (m_block + 1))
