@@ -134,6 +134,7 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   virtual bool getFormValue(String& formValue);
   virtual bool handleScroll(WebCore::ScrollDirection,
                             WebCore::ScrollGranularity);
+  virtual bool wantsWindowRelativeCoordinates();
   virtual WebCore::Scrollbar* horizontalScrollbar();
   virtual WebCore::Scrollbar* verticalScrollbar();
 
@@ -167,6 +168,12 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   }  // If we return true, ScrollAnimatorMac will keep cycling a timer forever,
      // waiting for a good time to animate.
   virtual void scrollbarStyleChanged();
+
+  // FIXME: Implement the other conversion functions; this one is enough to get
+  // scrollbar hit testing working.
+  virtual WebCore::IntPoint convertFromContainingViewToScrollbar(
+      const WebCore::Scrollbar*,
+      const WebCore::IntPoint& parentPoint) const;
 
   // In window coordinates.
   WebCore::IntRect m_frameRect;
