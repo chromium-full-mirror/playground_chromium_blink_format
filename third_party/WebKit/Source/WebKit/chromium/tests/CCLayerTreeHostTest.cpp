@@ -221,7 +221,16 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
 
  protected:
   CCLayerTreeHostTest()
-      : m_beginning(false), m_endWhenBeginReturns(false), m_timedOut(false) {}
+      : m_beginning(false), m_endWhenBeginReturns(false), m_timedOut(false) {
+    m_webThread =
+        adoptPtr(webKitPlatformSupport()->createThread("CCLayerTreeHostTest"));
+    WebCompositor::setThread(m_webThread.get());
+#ifndef NDEBUG
+    CCProxy::setMainThread(currentThread());
+#endif
+    ASSERT(CCProxy::isMainThread());
+    m_mainThreadProxy = CCScopedMainThreadProxy::create();
+  }
 
   void doBeginTest();
 
@@ -275,19 +284,7 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
   };
 
   virtual void runTest(bool threaded) {
-    if (threaded) {
-      m_webThread = adoptPtr(
-          webKitPlatformSupport()->createThread("CCLayerTreeHostTest"));
-      WebCompositor::setThread(m_webThread.get());
-    } else
-      WebCompositor::setThread(0);
-
-#ifndef NDEBUG
-    CCProxy::setMainThread(currentThread());
-#endif
-    ASSERT(CCProxy::isMainThread());
-    m_mainThreadProxy = CCScopedMainThreadProxy::create();
-
+    m_settings.enableCompositorThread = threaded;
     webkit_support::PostDelayedTask(CCLayerTreeHostTest::onBeginTest,
                                     static_cast<void*>(this), 0);
     m_timeoutTask = new TimeoutTask(this);
@@ -306,7 +303,6 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
       return;
     }
     afterTest();
-    WebCompositor::setThread(0);
   }
 
   CCSettings m_settings;

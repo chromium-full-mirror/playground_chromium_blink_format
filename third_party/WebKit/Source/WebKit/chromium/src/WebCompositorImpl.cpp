@@ -47,10 +47,8 @@ PassOwnPtr<CCInputHandler> CCInputHandler::create(
 namespace WebKit {
 
 void WebCompositor::setThread(WebThread* compositorThread) {
-  if (compositorThread)
-    CCThreadProxy::setThread(CCThreadImpl::create(compositorThread).leakPtr());
-  else
-    CCThreadProxy::setThread(0);
+  ASSERT(compositorThread);
+  CCThreadProxy::setThread(CCThreadImpl::create(compositorThread).leakPtr());
 }
 
 // These statics may only be accessed from the compositor thread.
