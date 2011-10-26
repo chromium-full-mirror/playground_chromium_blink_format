@@ -187,7 +187,6 @@ class PlatformContextSkia {
   // in
   // m_canvas that are also in imageBuffer.
   void applyClipFromImage(const FloatRect&, const SkBitmap&);
-  void applyAntiAliasedClipPaths(WTF::Vector<SkPath>& paths);
 
   // common code between setupPaintFor[Filling,Stroking]
   void setupShader(SkPaint*, Gradient*, Pattern*, SkColor) const;
