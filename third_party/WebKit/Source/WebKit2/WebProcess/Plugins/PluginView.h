@@ -68,6 +68,7 @@ class PluginView : public WebCore::PluginViewBase,
 #if PLATFORM(MAC)
   void setWindowIsVisible(bool);
   void setWindowIsFocused(bool);
+  void setDeviceScaleFactor(float);
   void windowAndViewFramesChanged(
       const WebCore::IntRect& windowFrameInScreenCoordinates,
       const WebCore::IntRect& viewFrameInWindowCoordinates);

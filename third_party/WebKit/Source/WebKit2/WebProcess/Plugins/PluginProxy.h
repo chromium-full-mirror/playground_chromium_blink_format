@@ -117,6 +117,7 @@ class PluginProxy : public Plugin {
       const WebCore::IntRect& windowFrameInScreenCoordinates,
       const WebCore::IntRect& viewFrameInWindowCoordinates);
   virtual void windowVisibilityChanged(bool);
+  virtual void contentsScaleFactorChanged(float);
   virtual uint64_t pluginComplexTextInputIdentifier() const;
   virtual void sendComplexTextInput(const String& textInput);
 #endif
@@ -131,6 +132,8 @@ class PluginProxy : public Plugin {
 
   bool needsBackingStore() const;
   uint64_t windowNPObjectID();
+
+  void geometryDidChange();
 
   // Message handlers.
   void loadURL(uint64_t requestID,
@@ -169,6 +172,9 @@ class PluginProxy : public Plugin {
 
   // The plug-in rect in window coordinates.
   WebCore::IntRect m_frameRect;
+
+  // The plug-in clip rect in window coordinates.
+  WebCore::IntRect m_clipRect;
 
   // This is the backing store that we paint when we're told to paint.
   RefPtr<ShareableBitmap> m_backingStore;

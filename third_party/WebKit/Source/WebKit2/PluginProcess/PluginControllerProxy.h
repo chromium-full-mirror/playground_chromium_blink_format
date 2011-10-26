@@ -140,6 +140,7 @@ class PluginControllerProxy : PluginController {
   void frameDidFail(uint64_t requestID, bool wasCancelled);
   void geometryDidChange(const WebCore::IntRect& frameRect,
                          const WebCore::IntRect& clipRect,
+                         float contentsScaleFactor,
                          const ShareableBitmap::Handle& backingStoreHandle);
   void didEvaluateJavaScript(uint64_t requestID, const String& result);
   void streamDidReceiveResponse(uint64_t streamID,
