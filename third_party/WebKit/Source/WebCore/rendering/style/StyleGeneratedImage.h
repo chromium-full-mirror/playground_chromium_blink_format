@@ -51,8 +51,7 @@ class StyleGeneratedImage : public StyleImage {
                                           FloatSize& intrinsicRatio);
   virtual bool usesImageContainerSize() const { return !m_fixedSize; }
   virtual void setContainerSizeForRenderer(const RenderObject*,
-                                           const IntSize& containerSize,
-                                           float) {
+                                           const IntSize& containerSize) {
     m_containerSize = containerSize;
   }
   virtual void addClient(RenderObject*);

@@ -43,9 +43,7 @@
 #include "HTMLFormElement.h"
 #include "ImageBuffer.h"
 #include "ImageObserver.h"
-#include "Length.h"
 #include "Page.h"
-#include "RenderSVGRoot.h"
 #include "RenderView.h"
 #include "ResourceError.h"
 #include "SVGDocument.h"
@@ -63,8 +61,6 @@ class SVGImageChromeClient : public EmptyChromeClient {
  public:
   SVGImageChromeClient(SVGImage* image) : m_image(image) {}
 
-  void setObserver(SVGImage* image) { m_image = image; }
-  virtual bool isSVGImageChromeClient() const { return true; }
   SVGImage* image() const { return m_image; }
 
  private:
@@ -98,16 +94,9 @@ SVGImage::~SVGImage() {
   ASSERT(!m_chromeClient || !m_chromeClient->image());
 }
 
-void SVGImage::setContainerZoom(float containerZoom) {
-  if (!m_page)
-    return;
-  m_chromeClient->setObserver(0);
-  m_page->mainFrame()->setPageZoomFactor(containerZoom);
-  m_chromeClient->setObserver(this);
-}
-
 void SVGImage::setContainerSize(const IntSize& containerSize) {
-  ASSERT(!containerSize.isEmpty());
+  if (containerSize.isEmpty())
+    return;
 
   if (!m_page)
     return;
@@ -117,14 +106,7 @@ void SVGImage::setContainerSize(const IntSize& containerSize) {
   if (!rootElement)
     return;
 
-  RenderSVGRoot* renderer = toRenderSVGRoot(rootElement->renderer());
-  if (!renderer)
-    return;
-  renderer->setContainerSize(containerSize);
-
-  frame->view()->resize(size());
-  if (frame->view()->needsLayout())
-    frame->view()->layout();
+  rootElement->setContainerSize(containerSize);
 }
 
 bool SVGImage::usesContainerSize() const {
@@ -135,9 +117,8 @@ bool SVGImage::usesContainerSize() const {
       static_cast<SVGDocument*>(frame->document())->rootElement();
   if (!rootElement)
     return false;
-  if (RenderSVGRoot* renderer = toRenderSVGRoot(rootElement->renderer()))
-    return !renderer->containerSize().isEmpty();
-  return false;
+
+  return rootElement->hasSetContainerSize();
 }
 
 IntSize SVGImage::size() const {
@@ -149,22 +130,43 @@ IntSize SVGImage::size() const {
   if (!rootElement)
     return IntSize();
 
-  RenderSVGRoot* renderer = toRenderSVGRoot(rootElement->renderer());
-  if (!renderer)
-    return IntSize();
+  SVGLength width = rootElement->width();
+  SVGLength height = rootElement->height();
 
-  // If a container size is available it has precedence.
-  IntSize containerSize = renderer->containerSize();
-  if (!containerSize.isEmpty())
-    return containerSize;
+  IntSize svgSize;
+  if (width.unitType() == LengthTypePercentage)
+    svgSize.setWidth(rootElement->relativeWidthValue());
+  else
+    svgSize.setWidth(static_cast<int>(width.value(rootElement)));
 
-  // Otherwise fallback to the viewBox size.
-  IntSize size = enclosingIntRect(rootElement->currentViewBoxRect()).size();
-  if (!size.isEmpty())
-    return size;
+  if (height.unitType() == LengthTypePercentage)
+    svgSize.setHeight(rootElement->relativeHeightValue());
+  else
+    svgSize.setHeight(static_cast<int>(height.value(rootElement)));
 
-  // As last resort, use CSS default intrinsic size.
-  return IntSize(300, 150);
+  return svgSize;
+}
+
+bool SVGImage::hasRelativeWidth() const {
+  if (!m_page)
+    return false;
+  SVGSVGElement* rootElement =
+      static_cast<SVGDocument*>(m_page->mainFrame()->document())->rootElement();
+  if (!rootElement)
+    return false;
+
+  return rootElement->width().unitType() == LengthTypePercentage;
+}
+
+bool SVGImage::hasRelativeHeight() const {
+  if (!m_page)
+    return false;
+  SVGSVGElement* rootElement =
+      static_cast<SVGDocument*>(m_page->mainFrame()->document())->rootElement();
+  if (!rootElement)
+    return false;
+
+  return rootElement->height().unitType() == LengthTypePercentage;
 }
 
 void SVGImage::draw(GraphicsContext* context,
@@ -197,6 +199,11 @@ void SVGImage::draw(GraphicsContext* context,
   context->translate(destOffset.x(), destOffset.y());
   context->scale(scale);
 
+  view->resize(size());
+
+  if (view->needsLayout())
+    view->layout();
+
   view->paint(context, IntRect(0, 0, view->width(), view->height()));
 
   if (compositeOp != CompositeSourceOver)
@@ -206,17 +213,6 @@ void SVGImage::draw(GraphicsContext* context,
 
   if (imageObserver())
     imageObserver()->didDraw(this);
-}
-
-RenderBox* SVGImage::embeddedContentBox() const {
-  if (!m_page)
-    return 0;
-  Frame* frame = m_page->mainFrame();
-  SVGSVGElement* rootElement =
-      static_cast<SVGDocument*>(frame->document())->rootElement();
-  if (!rootElement)
-    return 0;
-  return toRenderBox(rootElement->renderer());
 }
 
 void SVGImage::computeIntrinsicDimensions(Length& intrinsicWidth,
@@ -235,9 +231,8 @@ void SVGImage::computeIntrinsicDimensions(Length& intrinsicWidth,
 
   intrinsicWidth = renderer->style()->width();
   intrinsicHeight = renderer->style()->height();
-  if (rootElement->preserveAspectRatio().align() !=
-      SVGPreserveAspectRatio::SVG_PRESERVEASPECTRATIO_NONE)
-    intrinsicRatio = rootElement->currentViewBoxRect().size();
+  // FIXME: Add intrinsicRatio calculation from webkit.org/b/47156.
+  intrinsicRatio = FloatSize();
 }
 
 NativeImagePtr SVGImage::nativeImageForCurrentFrame() {
@@ -310,13 +305,6 @@ bool SVGImage::dataChanged(bool allDataReceived) {
     frame->init();
     FrameLoader* loader = frame->loader();
     loader->setForcedSandboxFlags(SandboxAll);
-
-    frame->view()->setCanHaveScrollbars(false);  // SVG Images will always
-                                                 // synthesize a viewBox, if
-                                                 // it's not available, and thus
-                                                 // never see scrollbars.
-    frame->view()->setTransparent(true);         // SVG Images are transparent.
-
     ASSERT(loader->activeDocumentLoader());  // DocumentLoader should have been
                                              // created by frame->init().
     loader->activeDocumentLoader()->writer()->setMIMEType("image/svg+xml");
@@ -325,11 +313,7 @@ bool SVGImage::dataChanged(bool allDataReceived) {
     loader->activeDocumentLoader()->writer()->addData(data()->data(),
                                                       data()->size());
     loader->activeDocumentLoader()->writer()->end();
-
-    frame->view()->resize(size());
-
-    if (frame->view()->needsLayout())
-      frame->view()->layout();
+    frame->view()->setTransparent(true);  // SVG Images are transparent.
   }
 
   return m_page;

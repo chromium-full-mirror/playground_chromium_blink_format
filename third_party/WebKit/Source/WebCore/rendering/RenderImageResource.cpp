@@ -84,8 +84,7 @@ void RenderImageResource::setContainerSizeForRenderer(
     const IntSize& imageContainerSize) {
   ASSERT(m_renderer);
   if (m_cachedImage)
-    m_cachedImage->setContainerSizeForRenderer(
-        m_renderer, imageContainerSize, m_renderer->style()->effectiveZoom());
+    m_cachedImage->setContainerSizeForRenderer(m_renderer, imageContainerSize);
 }
 
 Image* RenderImageResource::nullImage() {
