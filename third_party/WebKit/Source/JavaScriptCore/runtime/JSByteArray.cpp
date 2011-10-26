@@ -55,12 +55,6 @@ Structure* JSByteArray::createStructure(JSGlobalData& globalData,
                            TypeInfo(ObjectType, StructureFlags), classInfo);
 }
 
-bool JSByteArray::getOwnPropertySlotVirtual(ExecState* exec,
-                                            const Identifier& propertyName,
-                                            PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool JSByteArray::getOwnPropertySlot(JSCell* cell,
                                      ExecState* exec,
                                      const Identifier& propertyName,
@@ -85,12 +79,6 @@ bool JSByteArray::getOwnPropertyDescriptor(ExecState* exec,
     return true;
   }
   return JSObject::getOwnPropertyDescriptor(exec, propertyName, descriptor);
-}
-
-bool JSByteArray::getOwnPropertySlotVirtual(ExecState* exec,
-                                            unsigned propertyName,
-                                            PropertySlot& slot) {
-  return getOwnPropertySlotByIndex(this, exec, propertyName, slot);
 }
 
 bool JSByteArray::getOwnPropertySlotByIndex(JSCell* cell,

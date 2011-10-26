@@ -261,16 +261,10 @@ class JS_EXPORTCLASS JSString : public JSCell {
   virtual JSObject* toThisObject(ExecState*) const;
 
   // Actually getPropertySlot, not getOwnPropertySlot (see JSCell).
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier& propertyName,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier& propertyName,
                                  PropertySlot&);
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         unsigned propertyName,
-                                         PropertySlot&);
   static bool getOwnPropertySlotByIndex(JSCell*,
                                         ExecState*,
                                         unsigned propertyName,

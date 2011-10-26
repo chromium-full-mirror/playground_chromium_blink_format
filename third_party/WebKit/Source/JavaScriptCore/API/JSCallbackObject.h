@@ -184,6 +184,8 @@ class JSCallbackObject : public Parent {
     m_callbackObjectData->deletePrivateProperty(propertyName);
   }
 
+  using Parent::methodTable;
+
  protected:
   static const unsigned StructureFlags =
       ProhibitsPropertyCaching | OverridesGetOwnPropertySlot |
@@ -193,9 +195,6 @@ class JSCallbackObject : public Parent {
  private:
   virtual UString className() const;
 
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier&,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

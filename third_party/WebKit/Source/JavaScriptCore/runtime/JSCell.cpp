@@ -59,12 +59,6 @@ ConstructType JSCell::getConstructData(JSCell*, ConstructData&) {
   return ConstructTypeNone;
 }
 
-bool JSCell::getOwnPropertySlotVirtual(ExecState* exec,
-                                       const Identifier& identifier,
-                                       PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, identifier, slot);
-}
-
 bool JSCell::getOwnPropertySlot(JSCell* cell,
                                 ExecState* exec,
                                 const Identifier& identifier,
@@ -77,12 +71,6 @@ bool JSCell::getOwnPropertySlot(JSCell* cell,
   if (!object->getPropertySlot(exec, identifier, slot))
     slot.setUndefined();
   return true;
-}
-
-bool JSCell::getOwnPropertySlotVirtual(ExecState* exec,
-                                       unsigned identifier,
-                                       PropertySlot& slot) {
-  return getOwnPropertySlotByIndex(this, exec, identifier, slot);
 }
 
 bool JSCell::getOwnPropertySlotByIndex(JSCell* cell,

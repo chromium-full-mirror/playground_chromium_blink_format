@@ -41,9 +41,6 @@ class MathObject : public JSNonFinalObject {
     object->finishCreation(exec, globalObject);
     return object;
   }
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier&,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

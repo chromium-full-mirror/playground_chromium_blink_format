@@ -153,12 +153,6 @@ inline bool JSActivation::symbolTablePutWithAttributes(
   return true;
 }
 
-bool JSActivation::getOwnPropertySlotVirtual(ExecState* exec,
-                                             const Identifier& propertyName,
-                                             PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool JSActivation::getOwnPropertySlot(JSCell* cell,
                                       ExecState* exec,
                                       const Identifier& propertyName,

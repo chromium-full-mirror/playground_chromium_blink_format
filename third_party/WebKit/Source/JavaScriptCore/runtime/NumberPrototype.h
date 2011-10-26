@@ -57,9 +57,6 @@ class NumberPrototype : public NumberObject {
 
  private:
   NumberPrototype(ExecState*, Structure*);
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier&,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

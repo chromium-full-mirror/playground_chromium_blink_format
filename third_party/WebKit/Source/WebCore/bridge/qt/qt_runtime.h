@@ -174,9 +174,6 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
     return method;
   }
 
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier&,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,
@@ -241,9 +238,6 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
     return method;
   }
 
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier&,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

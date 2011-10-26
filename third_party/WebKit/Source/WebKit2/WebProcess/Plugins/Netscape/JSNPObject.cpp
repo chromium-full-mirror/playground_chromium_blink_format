@@ -257,12 +257,6 @@ ConstructType JSNPObject::getConstructData(JSCell* cell,
   return ConstructTypeHost;
 }
 
-bool JSNPObject::getOwnPropertySlotVirtual(ExecState* exec,
-                                           const Identifier& propertyName,
-                                           PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool JSNPObject::getOwnPropertySlot(JSCell* cell,
                                     ExecState* exec,
                                     const Identifier& propertyName,

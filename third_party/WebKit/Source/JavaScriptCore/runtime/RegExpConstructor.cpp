@@ -82,6 +82,9 @@ const ClassInfo RegExpConstructor::s_info = {
     "Function", &InternalFunction::s_info, 0, ExecState::regExpConstructorTable,
     CREATE_METHOD_TABLE(RegExpConstructor)};
 
+const ClassInfo RegExpMatchesArray::s_info = {
+    "Array", &JSArray::s_info, 0, 0, CREATE_METHOD_TABLE(RegExpMatchesArray)};
+
 /* Source for RegExpConstructor.lut.h
 @begin regExpConstructorTable
     input           regExpConstructorInput          None
@@ -218,13 +221,6 @@ JSValue RegExpConstructor::getRightContext(ExecState* exec) const {
     return jsSubstring(exec, d->lastInput, d->lastOvector()[1],
                        d->lastInput.length() - d->lastOvector()[1]);
   return jsEmptyString(exec);
-}
-
-bool RegExpConstructor::getOwnPropertySlotVirtual(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 
 bool RegExpConstructor::getOwnPropertySlot(JSCell* cell,

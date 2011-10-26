@@ -44,9 +44,6 @@ class ArrayPrototype : public JSArray {
     return prototype;
   }
 
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier&,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

@@ -470,12 +470,6 @@ void DatePrototype::finishCreation(ExecState* exec, JSGlobalObject*) {
   // The constructor will be added later, after DateConstructor has been built.
 }
 
-bool DatePrototype::getOwnPropertySlotVirtual(ExecState* exec,
-                                              const Identifier& propertyName,
-                                              PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool DatePrototype::getOwnPropertySlot(JSCell* cell,
                                        ExecState* exec,
                                        const Identifier& propertyName,

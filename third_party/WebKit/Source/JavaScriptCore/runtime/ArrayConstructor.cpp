@@ -68,12 +68,6 @@ void ArrayConstructor::finishCreation(ExecState* exec,
                              jsNumber(1), ReadOnly | DontEnum | DontDelete);
 }
 
-bool ArrayConstructor::getOwnPropertySlotVirtual(ExecState* exec,
-                                                 const Identifier& propertyName,
-                                                 PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool ArrayConstructor::getOwnPropertySlot(JSCell* cell,
                                           ExecState* exec,
                                           const Identifier& propertyName,

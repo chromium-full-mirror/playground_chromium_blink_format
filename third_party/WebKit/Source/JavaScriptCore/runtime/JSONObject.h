@@ -61,9 +61,6 @@ class JSONObject : public JSNonFinalObject {
 
  private:
   JSONObject(JSGlobalObject*, Structure*);
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier&,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

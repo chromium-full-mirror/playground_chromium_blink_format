@@ -91,12 +91,6 @@ void ObjectPrototype::put(JSCell* cell,
   }
 }
 
-bool ObjectPrototype::getOwnPropertySlotVirtual(ExecState* exec,
-                                                unsigned propertyName,
-                                                PropertySlot& slot) {
-  return getOwnPropertySlotByIndex(this, exec, propertyName, slot);
-}
-
 bool ObjectPrototype::getOwnPropertySlotByIndex(JSCell* cell,
                                                 ExecState* exec,
                                                 unsigned propertyName,
@@ -106,12 +100,6 @@ bool ObjectPrototype::getOwnPropertySlotByIndex(JSCell* cell,
     return false;
   return JSNonFinalObject::getOwnPropertySlotByIndex(thisObject, exec,
                                                      propertyName, slot);
-}
-
-bool ObjectPrototype::getOwnPropertySlotVirtual(ExecState* exec,
-                                                const Identifier& propertyName,
-                                                PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 
 bool ObjectPrototype::getOwnPropertySlot(JSCell* cell,

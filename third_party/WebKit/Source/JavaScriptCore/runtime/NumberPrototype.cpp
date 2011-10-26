@@ -81,12 +81,6 @@ void NumberPrototype::finishCreation(ExecState* exec, JSGlobalObject*) {
   ASSERT(inherits(&s_info));
 }
 
-bool NumberPrototype::getOwnPropertySlotVirtual(ExecState* exec,
-                                                const Identifier& propertyName,
-                                                PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool NumberPrototype::getOwnPropertySlot(JSCell* cell,
                                          ExecState* exec,
                                          const Identifier& propertyName,

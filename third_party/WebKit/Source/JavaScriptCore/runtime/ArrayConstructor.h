@@ -59,9 +59,6 @@ class ArrayConstructor : public InternalFunction {
 
  private:
   ArrayConstructor(JSGlobalObject*, Structure*);
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier&,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

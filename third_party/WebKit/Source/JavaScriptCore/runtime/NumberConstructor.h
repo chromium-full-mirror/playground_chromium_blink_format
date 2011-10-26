@@ -43,9 +43,6 @@ class NumberConstructor : public InternalFunction {
     return constructor;
   }
 
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier&,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

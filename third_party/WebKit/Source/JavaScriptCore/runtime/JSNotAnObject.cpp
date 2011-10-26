@@ -45,12 +45,6 @@ JSValue JSNotAnObject::defaultValue(ExecState* exec,
   return jsNumber(0);
 }
 
-bool JSNotAnObject::getOwnPropertySlotVirtual(ExecState* exec,
-                                              const Identifier& identifier,
-                                              PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, identifier, slot);
-}
-
 // JSObject methods
 bool JSNotAnObject::getOwnPropertySlot(JSCell*,
                                        ExecState* exec,
@@ -58,12 +52,6 @@ bool JSNotAnObject::getOwnPropertySlot(JSCell*,
                                        PropertySlot&) {
   ASSERT_UNUSED(exec, exec->hadException());
   return false;
-}
-
-bool JSNotAnObject::getOwnPropertySlotVirtual(ExecState* exec,
-                                              unsigned propertyName,
-                                              PropertySlot& slot) {
-  return getOwnPropertySlotByIndex(this, exec, propertyName, slot);
 }
 
 bool JSNotAnObject::getOwnPropertySlotByIndex(JSCell*,

@@ -217,12 +217,6 @@ JSValue JSFunction::lengthGetter(ExecState*,
   return jsNumber(thisObj->jsExecutable()->parameterCount());
 }
 
-bool JSFunction::getOwnPropertySlotVirtual(ExecState* exec,
-                                           const Identifier& propertyName,
-                                           PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool JSFunction::getOwnPropertySlot(JSCell* cell,
                                     ExecState* exec,
                                     const Identifier& propertyName,
@@ -304,7 +298,7 @@ bool JSFunction::getOwnPropertyDescriptor(ExecState* exec,
 
   if (propertyName == exec->propertyNames().prototype) {
     PropertySlot slot;
-    getOwnPropertySlotVirtual(exec, propertyName, slot);
+    methodTable()->getOwnPropertySlot(this, exec, propertyName, slot);
     return Base::getOwnPropertyDescriptor(exec, propertyName, descriptor);
   }
 
@@ -361,7 +355,8 @@ void JSFunction::getOwnPropertyNames(ExecState* exec,
   if (!isHostFunction() && (mode == IncludeDontEnumProperties)) {
     // Make sure prototype has been reified.
     PropertySlot slot;
-    getOwnPropertySlotVirtual(exec, exec->propertyNames().prototype, slot);
+    methodTable()->getOwnPropertySlot(this, exec,
+                                      exec->propertyNames().prototype, slot);
 
     propertyNames.add(exec->propertyNames().arguments);
     propertyNames.add(exec->propertyNames().caller);
@@ -385,7 +380,8 @@ void JSFunction::put(JSCell* cell,
     // overwritten
     // following the rules set out in ECMA-262 8.12.9.
     PropertySlot slot;
-    thisObject->getOwnPropertySlotVirtual(exec, propertyName, slot);
+    thisObject->methodTable()->getOwnPropertySlot(thisObject, exec,
+                                                  propertyName, slot);
   }
   if (thisObject->jsExecutable()->isStrictMode() &&
       (propertyName == exec->propertyNames().arguments ||

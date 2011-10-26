@@ -119,12 +119,6 @@ JSValue RuntimeObject::methodGetter(ExecState* exec,
   return method;
 }
 
-bool RuntimeObject::getOwnPropertySlotVirtual(ExecState* exec,
-                                              const Identifier& propertyName,
-                                              PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool RuntimeObject::getOwnPropertySlot(JSCell* cell,
                                        ExecState* exec,
                                        const Identifier& propertyName,

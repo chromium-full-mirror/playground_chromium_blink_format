@@ -65,13 +65,6 @@ void StringConstructor::finishCreation(ExecState* exec,
                              jsNumber(1), ReadOnly | DontEnum | DontDelete);
 }
 
-bool StringConstructor::getOwnPropertySlotVirtual(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool StringConstructor::getOwnPropertySlot(JSCell* cell,
                                            ExecState* exec,
                                            const Identifier& propertyName,

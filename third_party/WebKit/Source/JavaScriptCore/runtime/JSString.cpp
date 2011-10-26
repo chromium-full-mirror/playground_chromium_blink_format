@@ -207,12 +207,6 @@ JSObject* JSString::toThisObject(ExecState* exec) const {
                               const_cast<JSString*>(this));
 }
 
-bool JSString::getOwnPropertySlotVirtual(ExecState* exec,
-                                         const Identifier& propertyName,
-                                         PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool JSString::getOwnPropertySlot(JSCell* cell,
                                   ExecState* exec,
                                   const Identifier& propertyName,
@@ -231,7 +225,8 @@ bool JSString::getOwnPropertySlot(JSCell* cell,
   for (JSValue prototype = exec->lexicalGlobalObject()->stringPrototype();
        !prototype.isNull(); prototype = object->prototype()) {
     object = asObject(prototype);
-    if (object->getOwnPropertySlotVirtual(exec, propertyName, slot))
+    if (object->methodTable()->getOwnPropertySlot(object, exec, propertyName,
+                                                  slot))
       return true;
   }
   slot.setUndefined();
@@ -267,12 +262,6 @@ bool JSString::getOwnPropertyDescriptor(ExecState* exec,
   descriptor.setDescriptor(exec->lexicalGlobalObject()->stringPrototype(),
                            DontEnum);
   return true;
-}
-
-bool JSString::getOwnPropertySlotVirtual(ExecState* exec,
-                                         unsigned propertyName,
-                                         PropertySlot& slot) {
-  return getOwnPropertySlotByIndex(this, exec, propertyName, slot);
 }
 
 bool JSString::getOwnPropertySlotByIndex(JSCell* cell,

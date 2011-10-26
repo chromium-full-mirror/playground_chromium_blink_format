@@ -92,12 +92,6 @@ void RegExpObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
     visitor.append(&thisObject->d->lastIndex);
 }
 
-bool RegExpObject::getOwnPropertySlotVirtual(ExecState* exec,
-                                             const Identifier& propertyName,
-                                             PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool RegExpObject::getOwnPropertySlot(JSCell* cell,
                                       ExecState* exec,
                                       const Identifier& propertyName,

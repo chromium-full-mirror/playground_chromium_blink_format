@@ -69,9 +69,6 @@ class RegExpObject : public JSNonFinalObject {
   JSValue test(ExecState*);
   JSValue exec(ExecState*);
 
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier& propertyName,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier& propertyName,

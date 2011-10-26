@@ -176,9 +176,6 @@ class JSGlobalObject : public JSVariableObject {
 
   static void visitChildren(JSCell*, SlotVisitor&);
 
-  virtual bool getOwnPropertySlotVirtual(ExecState*,
-                                         const Identifier&,
-                                         PropertySlot&);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

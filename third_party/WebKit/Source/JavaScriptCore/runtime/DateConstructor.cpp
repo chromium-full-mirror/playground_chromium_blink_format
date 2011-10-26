@@ -90,12 +90,6 @@ void DateConstructor::finishCreation(ExecState* exec,
                              jsNumber(7), ReadOnly | DontEnum | DontDelete);
 }
 
-bool DateConstructor::getOwnPropertySlotVirtual(ExecState* exec,
-                                                const Identifier& propertyName,
-                                                PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool DateConstructor::getOwnPropertySlot(JSCell* cell,
                                          ExecState* exec,
                                          const Identifier& propertyName,
