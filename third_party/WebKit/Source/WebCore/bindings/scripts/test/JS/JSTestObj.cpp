@@ -1127,13 +1127,6 @@ JSValue jsTestObjConstructor(ExecState* exec,
   return JSTestObj::getConstructor(exec, domObject->globalObject());
 }
 
-void JSTestObj::putVirtual(ExecState* exec,
-                           const Identifier& propertyName,
-                           JSValue value,
-                           PutPropertySlot& slot) {
-  put(this, exec, propertyName, value, slot);
-}
-
 void JSTestObj::put(JSCell* cell,
                     ExecState* exec,
                     const Identifier& propertyName,
