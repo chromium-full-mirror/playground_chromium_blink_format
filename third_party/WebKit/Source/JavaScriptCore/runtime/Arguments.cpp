@@ -380,10 +380,6 @@ void Arguments::put(JSCell* cell,
   JSObject::put(thisObject, exec, propertyName, value, slot);
 }
 
-bool Arguments::deletePropertyVirtual(ExecState* exec, unsigned i) {
-  return deletePropertyByIndex(this, exec, i);
-}
-
 bool Arguments::deletePropertyByIndex(JSCell* cell,
                                       ExecState* exec,
                                       unsigned i) {
@@ -403,11 +399,6 @@ bool Arguments::deletePropertyByIndex(JSCell* cell,
 
   return JSObject::deleteProperty(thisObject, exec,
                                   Identifier(exec, UString::number(i)));
-}
-
-bool Arguments::deletePropertyVirtual(ExecState* exec,
-                                      const Identifier& propertyName) {
-  return deleteProperty(this, exec, propertyName);
 }
 
 bool Arguments::deleteProperty(JSCell* cell,

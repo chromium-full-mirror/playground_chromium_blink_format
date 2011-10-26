@@ -158,8 +158,6 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
                   JSValue,
                   PutPropertySlot&);
   static CallType getCallData(JSCell*, CallData&);
-  virtual bool deletePropertyVirtual(ExecState*,
-                                     const Identifier& propertyName);
   static bool deleteProperty(JSCell*,
                              ExecState*,
                              const Identifier& propertyName);

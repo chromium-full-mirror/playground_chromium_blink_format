@@ -94,11 +94,6 @@ void StringObject::put(JSCell* cell,
   JSObject::put(cell, exec, propertyName, value, slot);
 }
 
-bool StringObject::deletePropertyVirtual(ExecState* exec,
-                                         const Identifier& propertyName) {
-  return deleteProperty(this, exec, propertyName);
-}
-
 bool StringObject::deleteProperty(JSCell* cell,
                                   ExecState* exec,
                                   const Identifier& propertyName) {

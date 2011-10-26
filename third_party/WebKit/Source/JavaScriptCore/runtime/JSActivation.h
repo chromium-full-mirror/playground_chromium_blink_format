@@ -84,8 +84,6 @@ class JSActivation : public JSVariableObject {
                                  const Identifier&,
                                  JSValue,
                                  unsigned attributes);
-  virtual bool deletePropertyVirtual(ExecState*,
-                                     const Identifier& propertyName);
   static bool deleteProperty(JSCell*,
                              ExecState*,
                              const Identifier& propertyName);

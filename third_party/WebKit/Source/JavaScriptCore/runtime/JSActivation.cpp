@@ -223,11 +223,6 @@ void JSActivation::putWithAttributes(ExecState* exec,
                               slot);
 }
 
-bool JSActivation::deletePropertyVirtual(ExecState* exec,
-                                         const Identifier& propertyName) {
-  return deleteProperty(this, exec, propertyName);
-}
-
 bool JSActivation::deleteProperty(JSCell* cell,
                                   ExecState* exec,
                                   const Identifier& propertyName) {

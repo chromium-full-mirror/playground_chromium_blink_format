@@ -61,8 +61,6 @@ class DebuggerActivation : public JSNonFinalObject {
                                  const Identifier& propertyName,
                                  JSValue,
                                  unsigned attributes);
-  virtual bool deletePropertyVirtual(ExecState*,
-                                     const Identifier& propertyName);
   static bool deleteProperty(JSCell*,
                              ExecState*,
                              const Identifier& propertyName);

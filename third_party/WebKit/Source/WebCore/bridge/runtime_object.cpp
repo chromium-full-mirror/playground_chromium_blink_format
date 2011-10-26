@@ -257,11 +257,6 @@ void RuntimeObject::put(JSCell* cell,
   instance->end();
 }
 
-bool RuntimeObject::deletePropertyVirtual(ExecState* exec,
-                                          const Identifier& propertyName) {
-  return deleteProperty(this, exec, propertyName);
-}
-
 bool RuntimeObject::deleteProperty(JSCell*, ExecState*, const Identifier&) {
   // Can never remove a property of a RuntimeObject.
   return false;

@@ -48,8 +48,10 @@ JSValue JSStorage::nameGetter(ExecState* exec,
       exec, thisObj->impl()->getItem(identifierToString(propertyName)));
 }
 
-bool JSStorage::deletePropertyVirtual(ExecState* exec,
-                                      const Identifier& propertyName) {
+bool JSStorage::deleteProperty(JSCell* cell,
+                               ExecState* exec,
+                               const Identifier& propertyName) {
+  JSStorage* thisObject = static_cast<JSStorage*>(cell);
   // Only perform the custom delete if the object doesn't have a native property
   // by this name.
   // Since hasProperty() would end up calling canGetItemsForName() and be
@@ -57,15 +59,15 @@ bool JSStorage::deletePropertyVirtual(ExecState* exec,
   // the native property slots manually.
   PropertySlot slot;
   if (getStaticValueSlot<JSStorage, Base>(exec, s_info.propHashTable(exec),
-                                          this, propertyName, slot))
+                                          thisObject, propertyName, slot))
     return false;
 
-  JSValue prototype = this->prototype();
+  JSValue prototype = thisObject->prototype();
   if (prototype.isObject() &&
       asObject(prototype)->hasProperty(exec, propertyName))
     return false;
 
-  m_impl->removeItem(identifierToString(propertyName));
+  thisObject->m_impl->removeItem(identifierToString(propertyName));
   return true;
 }
 

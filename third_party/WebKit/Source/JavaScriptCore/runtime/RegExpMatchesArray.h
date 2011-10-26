@@ -108,11 +108,6 @@ class RegExpMatchesArray : public JSArray {
     JSArray::putByIndex(thisObject, exec, propertyName, v);
   }
 
-  virtual bool deletePropertyVirtual(ExecState* exec,
-                                     const Identifier& propertyName) {
-    return deleteProperty(this, exec, propertyName);
-  }
-
   static bool deleteProperty(JSCell* cell,
                              ExecState* exec,
                              const Identifier& propertyName) {
@@ -120,10 +115,6 @@ class RegExpMatchesArray : public JSArray {
     if (thisObject->subclassData())
       thisObject->fillArrayInstance(exec);
     return JSArray::deleteProperty(thisObject, exec, propertyName);
-  }
-
-  virtual bool deletePropertyVirtual(ExecState* exec, unsigned propertyName) {
-    return deletePropertyByIndex(this, exec, propertyName);
   }
 
   static bool deletePropertyByIndex(JSCell* cell,

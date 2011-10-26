@@ -149,9 +149,12 @@ bool JSDOMWindowShell::defineOwnProperty(JSC::ExecState* exec,
                                      shouldThrow);
 }
 
-bool JSDOMWindowShell::deletePropertyVirtual(ExecState* exec,
-                                             const Identifier& propertyName) {
-  return m_window->deletePropertyVirtual(exec, propertyName);
+bool JSDOMWindowShell::deleteProperty(JSCell* cell,
+                                      ExecState* exec,
+                                      const Identifier& propertyName) {
+  JSDOMWindowShell* thisObject = static_cast<JSDOMWindowShell*>(cell);
+  return thisObject->m_window->methodTable()->deleteProperty(
+      thisObject->m_window.get(), exec, propertyName);
 }
 
 void JSDOMWindowShell::getPropertyNames(ExecState* exec,

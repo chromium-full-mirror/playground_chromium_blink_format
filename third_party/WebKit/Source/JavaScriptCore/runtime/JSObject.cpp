@@ -299,11 +299,6 @@ bool JSObject::hasProperty(ExecState* exec, unsigned propertyName) const {
   return const_cast<JSObject*>(this)->getPropertySlot(exec, propertyName, slot);
 }
 
-bool JSObject::deletePropertyVirtual(ExecState* exec,
-                                     const Identifier& propertyName) {
-  return deleteProperty(this, exec, propertyName);
-}
-
 // ECMA 8.6.2.5
 bool JSObject::deleteProperty(JSCell* cell,
                               ExecState* exec,
@@ -340,15 +335,12 @@ bool JSObject::hasOwnProperty(ExecState* exec,
       exec, propertyName, slot);
 }
 
-bool JSObject::deletePropertyVirtual(ExecState* exec, unsigned propertyName) {
-  return deletePropertyByIndex(this, exec, propertyName);
-}
-
 bool JSObject::deletePropertyByIndex(JSCell* cell,
                                      ExecState* exec,
                                      unsigned propertyName) {
-  return static_cast<JSObject*>(cell)->deletePropertyVirtual(
-      exec, Identifier::from(exec, propertyName));
+  JSObject* thisObject = static_cast<JSObject*>(cell);
+  return thisObject->methodTable()->deleteProperty(
+      thisObject, exec, Identifier::from(exec, propertyName));
 }
 
 static ALWAYS_INLINE JSValue
@@ -904,7 +896,7 @@ bool JSObject::defineOwnProperty(ExecState* exec,
   // property
   if (descriptor.isGenericDescriptor()) {
     if (!current.attributesEqual(descriptor)) {
-      deletePropertyVirtual(exec, propertyName);
+      methodTable()->deleteProperty(this, exec, propertyName);
       putDescriptor(exec, this, propertyName, descriptor,
                     current.attributesWithOverride(descriptor), current);
     }
@@ -921,7 +913,7 @@ bool JSObject::defineOwnProperty(ExecState* exec,
                                    "an unconfigurable property."));
       return false;
     }
-    deletePropertyVirtual(exec, propertyName);
+    methodTable()->deleteProperty(this, exec, propertyName);
     return putDescriptor(exec, this, propertyName, descriptor,
                          current.attributesWithOverride(descriptor), current);
   }
@@ -958,7 +950,7 @@ bool JSObject::defineOwnProperty(ExecState* exec,
         return false;
       return true;
     }
-    deletePropertyVirtual(exec, propertyName);
+    methodTable()->deleteProperty(this, exec, propertyName);
     return putDescriptor(exec, this, propertyName, descriptor,
                          current.attributesWithOverride(descriptor), current);
   }
@@ -998,7 +990,7 @@ bool JSObject::defineOwnProperty(ExecState* exec,
                               asObject(descriptor.getter()));
     return true;
   }
-  deletePropertyVirtual(exec, propertyName);
+  methodTable()->deleteProperty(this, exec, propertyName);
   unsigned attrs = current.attributesWithOverride(descriptor);
   if (descriptor.setter())
     attrs |= Setter;
