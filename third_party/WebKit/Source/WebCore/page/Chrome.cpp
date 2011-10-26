@@ -468,9 +468,9 @@ void Chrome::loadIconForFiles(const Vector<String>& filenames,
   m_client->loadIconForFiles(filenames, loader);
 }
 
-void Chrome::dispatchViewportDataDidChange(
+void Chrome::dispatchViewportPropertiesDidChange(
     const ViewportArguments& arguments) const {
-  m_client->dispatchViewportDataDidChange(arguments);
+  m_client->dispatchViewportPropertiesDidChange(arguments);
 }
 
 void Chrome::setCursor(const Cursor& cursor) {

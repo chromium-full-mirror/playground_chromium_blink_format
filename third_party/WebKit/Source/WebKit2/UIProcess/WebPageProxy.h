@@ -834,7 +834,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void runBeforeUnloadConfirmPanel(const String& message,
                                    uint64_t frameID,
                                    bool& shouldClose);
-  void didChangeViewportData(const WebCore::ViewportArguments&);
+  void didChangeViewportProperties(const WebCore::ViewportArguments&);
   void pageDidScroll();
   void runOpenPanel(uint64_t frameID, const WebCore::FileChooserSettings&);
   void printFrame(uint64_t frameID);

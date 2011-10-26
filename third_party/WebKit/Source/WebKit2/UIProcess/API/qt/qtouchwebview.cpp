@@ -91,7 +91,7 @@ void QTouchWebViewPrivate::updateViewportConstraints() {
   wkPage->setResizesToContentsUsingLayoutSize(attr.layoutSize);
 }
 
-void QTouchWebViewPrivate::setViewportArguments(
+void QTouchWebViewPrivate::didChangeViewportProperties(
     const WebCore::ViewportArguments& args) {
   viewportArguments = args;
   updateViewportConstraints();

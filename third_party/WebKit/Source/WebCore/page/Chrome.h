@@ -178,7 +178,7 @@ class Chrome : public HostWindow {
   void enumerateChosenDirectory(FileChooser*);
 #endif
 
-  void dispatchViewportDataDidChange(const ViewportArguments&) const;
+  void dispatchViewportPropertiesDidChange(const ViewportArguments&) const;
 
   bool requiresFullscreenForVideoPlayback();
 

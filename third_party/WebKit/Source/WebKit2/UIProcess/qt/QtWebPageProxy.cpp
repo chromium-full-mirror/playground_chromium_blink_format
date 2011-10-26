@@ -536,9 +536,9 @@ void QtWebPageProxy::startDrag(const WebCore::DragData& dragData,
                             dropActionToDragOperation(actualDropAction));
 }
 
-void QtWebPageProxy::setViewportArguments(
+void QtWebPageProxy::didChangeViewportProperties(
     const WebCore::ViewportArguments& args) {
-  m_viewInterface->didReceiveViewportArguments(args);
+  m_viewInterface->didChangeViewportProperties(args);
 }
 
 #include "moc_QtWebPageProxy.cpp"

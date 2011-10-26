@@ -254,7 +254,7 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual void makeFirstResponder() OVERRIDE;
 #endif
 
-  virtual void dispatchViewportDataDidChange(
+  virtual void dispatchViewportPropertiesDidChange(
       const WebCore::ViewportArguments&) const OVERRIDE;
 
   virtual void didStartRubberBandForFrame(

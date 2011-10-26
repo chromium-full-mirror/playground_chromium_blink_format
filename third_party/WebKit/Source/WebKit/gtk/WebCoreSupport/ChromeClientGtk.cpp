@@ -645,7 +645,7 @@ void ChromeClient::loadIconForFiles(const Vector<WTF::String>& filenames,
   loader->notifyFinished(Icon::createIconForFiles(filenames));
 }
 
-void ChromeClient::dispatchViewportDataDidChange(
+void ChromeClient::dispatchViewportPropertiesDidChange(
     const ViewportArguments& arguments) const {
   // Recompute the viewport attributes making it valid.
   webkitViewportAttributesRecompute(

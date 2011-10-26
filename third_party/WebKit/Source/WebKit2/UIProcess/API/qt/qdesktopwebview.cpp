@@ -105,7 +105,7 @@ void QDesktopWebViewPrivate::startDrag(Qt::DropActions supportedDropActions,
   *clientPosition = window->mapFromGlobal(*globalPosition);
 }
 
-void QDesktopWebViewPrivate::didReceiveViewportArguments(
+void QDesktopWebViewPrivate::didChangeViewportProperties(
     const WebCore::ViewportArguments&) {
   // This feature is only used by QTouchWebView.
 }

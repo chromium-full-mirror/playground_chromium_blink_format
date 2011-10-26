@@ -693,7 +693,7 @@ PassOwnPtr<QWebSelectMethod> ChromeClientQt::createSelectPopup() const {
 #endif
 }
 
-void ChromeClientQt::dispatchViewportDataDidChange(
+void ChromeClientQt::dispatchViewportPropertiesDidChange(
     const ViewportArguments&) const {
   emit m_webPage->viewportChangeRequested();
 }

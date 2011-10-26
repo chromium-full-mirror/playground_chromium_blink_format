@@ -71,7 +71,7 @@ class QDesktopWebViewPrivate : public QObject,
                          QPoint* clientPosition,
                          QPoint* globalPosition,
                          Qt::DropAction* dropAction);
-  virtual void didReceiveViewportArguments(const WebCore::ViewportArguments&);
+  virtual void didChangeViewportProperties(const WebCore::ViewportArguments&);
   virtual void didFindZoomableArea(const QPoint&, const QRect&);
 
   virtual void didChangeUrl(const QUrl&);

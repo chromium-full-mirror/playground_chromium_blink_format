@@ -58,7 +58,7 @@ class QtTouchViewInterface : public QtViewInterface {
                          QPoint* clientPosition,
                          QPoint* globalPosition,
                          Qt::DropAction*);
-  virtual void didReceiveViewportArguments(const WebCore::ViewportArguments&);
+  virtual void didChangeViewportProperties(const WebCore::ViewportArguments&);
 
   virtual void didFindZoomableArea(const QPoint&, const QRect&);
 

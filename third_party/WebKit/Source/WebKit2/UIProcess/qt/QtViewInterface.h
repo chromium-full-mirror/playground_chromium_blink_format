@@ -65,7 +65,7 @@ class QtViewInterface {
                          QPoint* clientPosition,
                          QPoint* globalPosition,
                          Qt::DropAction*) = 0;
-  virtual void didReceiveViewportArguments(
+  virtual void didChangeViewportProperties(
       const WebCore::ViewportArguments&) = 0;
 
   virtual void didFindZoomableArea(const QPoint&, const QRect&) = 0;
