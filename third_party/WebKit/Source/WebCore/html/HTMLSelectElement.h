@@ -58,6 +58,8 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   int size() const { return m_size; }
   bool multiple() const { return m_multiple; }
 
+  bool usesMenuList() const;
+
   void add(HTMLElement*, HTMLElement* beforeElement, ExceptionCode&);
   void remove(int index);
   void remove(HTMLOptionElement*);
@@ -162,7 +164,6 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   bool platformHandleKeydownEvent(KeyboardEvent*);
   void listBoxDefaultEventHandler(Event*);
   void setOptionsChangedOnRenderer();
-  bool usesMenuList() const;
 
   enum SkipDirection { SkipBackwards = -1, SkipForwards = 1 };
   int nextValidIndex(int listIndex, SkipDirection, int skip) const;
