@@ -684,7 +684,11 @@ TEST_F(LayerChromiumTest, checkPropertyChangeCausesCorrectBehavior) {
   EXECUTE_AND_VERIFY_NOTIFY_SYNC_BEHAVIOR(
       mockDelegate, 0, testLayer->setDelegate(&mockDelegate));
   EXECUTE_AND_VERIFY_NOTIFY_SYNC_BEHAVIOR(mockDelegate, 0,
+                                          testLayer->setMasksToBounds(true));
+  EXECUTE_AND_VERIFY_NOTIFY_SYNC_BEHAVIOR(mockDelegate, 0,
                                           testLayer->setName("Test Layer"));
+  EXECUTE_AND_VERIFY_NOTIFY_SYNC_BEHAVIOR(
+      mockDelegate, 0, testLayer->setMaskLayer(dummyLayer.get()));
   EXECUTE_AND_VERIFY_NOTIFY_SYNC_BEHAVIOR(
       mockDelegate, 0, testLayer->setVisibleLayerRect(IntRect(0, 0, 40, 50)));
   EXECUTE_AND_VERIFY_NOTIFY_SYNC_BEHAVIOR(
@@ -723,10 +727,6 @@ TEST_F(LayerChromiumTest, checkPropertyChangeCausesCorrectBehavior) {
                                           testLayer->setAnchorPointZ(0.7f));
   EXECUTE_AND_VERIFY_NOTIFY_SYNC_BEHAVIOR(
       mockDelegate, 1, testLayer->setBackgroundColor(Color(0.4f, 0.4f, 0.4f)));
-  EXECUTE_AND_VERIFY_NOTIFY_SYNC_BEHAVIOR(mockDelegate, 1,
-                                          testLayer->setMasksToBounds(true));
-  EXECUTE_AND_VERIFY_NOTIFY_SYNC_BEHAVIOR(
-      mockDelegate, 1, testLayer->setMaskLayer(dummyLayer.get()));
   EXECUTE_AND_VERIFY_NOTIFY_SYNC_BEHAVIOR(mockDelegate, 1,
                                           testLayer->setOpacity(0.5f));
   EXECUTE_AND_VERIFY_NOTIFY_SYNC_BEHAVIOR(mockDelegate, 1,
