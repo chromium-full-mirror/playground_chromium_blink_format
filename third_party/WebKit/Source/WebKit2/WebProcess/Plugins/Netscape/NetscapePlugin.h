@@ -216,7 +216,8 @@ class NetscapePlugin : public Plugin {
                                         uint32_t streamLength,
                                         uint32_t lastModifiedTime,
                                         const String& mimeType,
-                                        const String& headers);
+                                        const String& headers,
+                                        const String& suggestedFileName);
   virtual void streamDidReceiveData(uint64_t streamID,
                                     const char* bytes,
                                     int length);
@@ -226,7 +227,8 @@ class NetscapePlugin : public Plugin {
                                               uint32_t streamLength,
                                               uint32_t lastModifiedTime,
                                               const String& mimeType,
-                                              const String& headers);
+                                              const String& headers,
+                                              const String& suggestedFileName);
   virtual void manualStreamDidReceiveData(const char* bytes, int length);
   virtual void manualStreamDidFinishLoading();
   virtual void manualStreamDidFail(bool wasCancelled);

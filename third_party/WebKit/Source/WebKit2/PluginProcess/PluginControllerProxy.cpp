@@ -518,7 +518,7 @@ void PluginControllerProxy::streamDidReceiveResponse(
     const String& headers) {
   m_plugin->streamDidReceiveResponse(
       streamID, KURL(ParsedURLString, responseURLString), streamLength,
-      lastModifiedTime, mimeType, headers);
+      lastModifiedTime, mimeType, headers, String());
 }
 
 void PluginControllerProxy::streamDidReceiveData(
@@ -548,7 +548,7 @@ void PluginControllerProxy::manualStreamDidReceiveResponse(
 
   m_plugin->manualStreamDidReceiveResponse(
       KURL(ParsedURLString, responseURLString), streamLength, lastModifiedTime,
-      mimeType, headers);
+      mimeType, headers, String());
 }
 
 void PluginControllerProxy::manualStreamDidReceiveData(

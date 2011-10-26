@@ -61,6 +61,7 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   void willRemoveVerticalScrollbar(WebCore::Scrollbar*);
   PassRefPtr<WebCore::Scrollbar> createScrollbar(WebCore::ScrollbarOrientation);
   void destroyScrollbar(WebCore::ScrollbarOrientation);
+  void addArchiveResource();
   void pdfDocumentDidLoad();
   void calculateSizes();
   void paintBackground(WebCore::GraphicsContext*,
@@ -91,8 +92,9 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
                                         const WebCore::KURL& responseURL,
                                         uint32_t streamLength,
                                         uint32_t lastModifiedTime,
-                                        const WTF::String& mimeType,
-                                        const WTF::String& headers);
+                                        const String& mimeType,
+                                        const String& headers,
+                                        const String& suggestedFileName);
   virtual void streamDidReceiveData(uint64_t streamID,
                                     const char* bytes,
                                     int length);
@@ -102,7 +104,8 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
                                               uint32_t streamLength,
                                               uint32_t lastModifiedTime,
                                               const WTF::String& mimeType,
-                                              const WTF::String& headers);
+                                              const WTF::String& headers,
+                                              const String& suggestedFileName);
   virtual void manualStreamDidReceiveData(const char* bytes, int length);
   virtual void manualStreamDidFinishLoading();
   virtual void manualStreamDidFail(bool wasCancelled);
@@ -179,7 +182,11 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   // In window coordinates.
   WebCore::IntRect m_frameRect;
 
+  WebCore::KURL m_sourceURL;
+
+  String m_suggestedFilename;
   RetainPtr<CFMutableDataRef> m_dataBuffer;
+
   RetainPtr<CGPDFDocumentRef> m_pdfDocument;
   Vector<WebCore::IntRect> m_pageBoxes;
   WebCore::IntSize m_pdfDocumentSize;  // All pages, including gaps.

@@ -87,8 +87,9 @@ class PluginProxy : public Plugin {
                                         const WebCore::KURL& responseURL,
                                         uint32_t streamLength,
                                         uint32_t lastModifiedTime,
-                                        const WTF::String& mimeType,
-                                        const WTF::String& headers);
+                                        const String& mimeType,
+                                        const String& headers,
+                                        const String& suggestedFileName);
   virtual void streamDidReceiveData(uint64_t streamID,
                                     const char* bytes,
                                     int length);
@@ -98,7 +99,8 @@ class PluginProxy : public Plugin {
                                               uint32_t streamLength,
                                               uint32_t lastModifiedTime,
                                               const WTF::String& mimeType,
-                                              const WTF::String& headers);
+                                              const WTF::String& headers,
+                                              const String& suggestedFileName);
   virtual void manualStreamDidReceiveData(const char* bytes, int length);
   virtual void manualStreamDidFinishLoading();
   virtual void manualStreamDidFail(bool wasCancelled);

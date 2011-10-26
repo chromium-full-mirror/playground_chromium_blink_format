@@ -744,12 +744,14 @@ void NetscapePlugin::didEvaluateJavaScript(uint64_t requestID,
     pluginStream->sendJavaScriptStream(result);
 }
 
-void NetscapePlugin::streamDidReceiveResponse(uint64_t streamID,
-                                              const KURL& responseURL,
-                                              uint32_t streamLength,
-                                              uint32_t lastModifiedTime,
-                                              const String& mimeType,
-                                              const String& headers) {
+void NetscapePlugin::streamDidReceiveResponse(
+    uint64_t streamID,
+    const KURL& responseURL,
+    uint32_t streamLength,
+    uint32_t lastModifiedTime,
+    const String& mimeType,
+    const String& headers,
+    const String& /* suggestedFileName */) {
   ASSERT(m_isStarted);
 
   if (NetscapePluginStream* pluginStream = streamFromID(streamID))
@@ -780,11 +782,13 @@ void NetscapePlugin::streamDidFail(uint64_t streamID, bool wasCancelled) {
     pluginStream->didFail(wasCancelled);
 }
 
-void NetscapePlugin::manualStreamDidReceiveResponse(const KURL& responseURL,
-                                                    uint32_t streamLength,
-                                                    uint32_t lastModifiedTime,
-                                                    const String& mimeType,
-                                                    const String& headers) {
+void NetscapePlugin::manualStreamDidReceiveResponse(
+    const KURL& responseURL,
+    uint32_t streamLength,
+    uint32_t lastModifiedTime,
+    const String& mimeType,
+    const String& headers,
+    const String& /* suggestedFileName */) {
   ASSERT(m_isStarted);
   ASSERT(m_loadManually);
   ASSERT(!m_manualStream);

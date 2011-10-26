@@ -210,7 +210,7 @@ void PluginView::Stream::didReceiveResponse(NetscapePlugInStreamLoader*,
 
   m_pluginView->m_plugin->streamDidReceiveResponse(
       m_streamID, responseURL, streamLength, response.lastModifiedDate(),
-      mimeType, headers);
+      mimeType, headers, response.suggestedFilename());
 }
 
 void PluginView::Stream::didReceiveData(NetscapePlugInStreamLoader*,
@@ -353,9 +353,9 @@ void PluginView::manualLoadDidReceiveResponse(
   if (expectedContentLength > 0)
     streamLength = expectedContentLength;
 
-  m_plugin->manualStreamDidReceiveResponse(responseURL, streamLength,
-                                           response.lastModifiedDate(),
-                                           mimeType, headers);
+  m_plugin->manualStreamDidReceiveResponse(
+      responseURL, streamLength, response.lastModifiedDate(), mimeType, headers,
+      response.suggestedFilename());
 }
 
 void PluginView::manualLoadDidReceiveData(const char* bytes, int length) {
