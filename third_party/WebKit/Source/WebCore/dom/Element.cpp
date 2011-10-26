@@ -1081,6 +1081,8 @@ void Element::recalcStyle(StyleChange change) {
       parentNodeForRenderingAndStyle()
           ? static_cast<bool>(parentNodeForRenderingAndStyle()->renderStyle())
           : false;
+  bool hasDirectAdjacentRules =
+      currentStyle && currentStyle->childrenAffectedByDirectAdjacentRules();
   bool hasIndirectAdjacentRules =
       currentStyle && currentStyle->childrenAffectedByForwardPositionalRules();
 
@@ -1125,8 +1127,8 @@ void Element::recalcStyle(StyleChange change) {
         newStyle->setChildrenAffectedByFirstChildRules();
       if (currentStyle->childrenAffectedByLastChildRules())
         newStyle->setChildrenAffectedByLastChildRules();
-      if (currentStyle->affectedByDirectAdjacentRules())
-        newStyle->setAffectedByDirectAdjacentRules();
+      if (currentStyle->childrenAffectedByDirectAdjacentRules())
+        newStyle->setChildrenAffectedByDirectAdjacentRules();
     }
 
     if (ch != NoChange ||
@@ -1167,7 +1169,7 @@ void Element::recalcStyle(StyleChange change) {
   // For now we will just worry about the common case, since it's a lot trickier
   // to get the second case right
   // without doing way too much re-resolution.
-  bool previousSiblingHadDirectAdjacentRules = false;
+  bool forceCheckOfNextElementSibling = false;
   bool forceCheckOfAnyElementSibling = false;
   for (Node* n = firstChild(); n; n = n->nextSibling()) {
     if (n->isTextNode()) {
@@ -1180,18 +1182,15 @@ void Element::recalcStyle(StyleChange change) {
     Element* element = static_cast<Element*>(n);
     bool childRulesChanged = element->needsStyleRecalc() &&
                              element->styleChangeType() == FullStyleChange;
-    bool childAffectedByDirectAdjacentRules =
-        element->renderStyle()
-            ? element->renderStyle()->affectedByDirectAdjacentRules()
-            : previousSiblingHadDirectAdjacentRules;
-    if (childAffectedByDirectAdjacentRules || forceCheckOfAnyElementSibling)
+    if ((forceCheckOfNextElementSibling || forceCheckOfAnyElementSibling))
       element->setNeedsStyleRecalc();
     if (change >= Inherit || element->childNeedsStyleRecalc() ||
         element->needsStyleRecalc()) {
       parentPusher.push();
       element->recalcStyle(change);
     }
-    previousSiblingHadDirectAdjacentRules = childAffectedByDirectAdjacentRules;
+    forceCheckOfNextElementSibling =
+        childRulesChanged && hasDirectAdjacentRules;
     forceCheckOfAnyElementSibling =
         forceCheckOfAnyElementSibling ||
         (childRulesChanged && hasIndirectAdjacentRules);
@@ -1404,6 +1403,21 @@ static void checkForSiblingStyleChanges(Element* e,
         newLastChild->renderStyle() &&
         !newLastChild->renderStyle()->lastChildState())
       newLastChild->setNeedsStyleRecalc();
+  }
+
+  // The + selector.  We need to invalidate the first element following the
+  // insertion point.  It is the only possible element
+  // that could be affected by this DOM change.
+  if (style->childrenAffectedByDirectAdjacentRules() && afterChange) {
+    Node* firstElementAfterInsertion = 0;
+    for (firstElementAfterInsertion = afterChange;
+         firstElementAfterInsertion &&
+         !firstElementAfterInsertion->isElementNode();
+         firstElementAfterInsertion =
+             firstElementAfterInsertion->nextSibling()) {
+    };
+    if (firstElementAfterInsertion && firstElementAfterInsertion->attached())
+      firstElementAfterInsertion->setNeedsStyleRecalc();
   }
 
   // Forward positional selectors include the ~ selector, nth-child,

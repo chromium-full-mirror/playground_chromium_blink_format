@@ -152,11 +152,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
   // change at all.
   bool m_childrenAffectedByFirstChildRules : 1;
   bool m_childrenAffectedByLastChildRules : 1;
+  bool m_childrenAffectedByDirectAdjacentRules : 1;
   bool m_childrenAffectedByForwardPositionalRules : 1;
   bool m_childrenAffectedByBackwardPositionalRules : 1;
   bool m_firstChildState : 1;
   bool m_lastChildState : 1;
-  bool m_affectedByDirectAdjacentRules : 1;
   unsigned m_childIndex : 21;  // Plenty of bits to cache an index.
 
   // non-inherited attributes
@@ -2165,13 +2165,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
     m_affectedByUncommonAttributeSelectors = true;
   }
 
-  bool affectedByDirectAdjacentRules() const {
-    return m_affectedByDirectAdjacentRules;
-  }
-  void setAffectedByDirectAdjacentRules() {
-    m_affectedByDirectAdjacentRules = true;
-  }
-
   bool unique() const { return m_unique; }
   void setUnique() { m_unique = true; }
 
@@ -2199,6 +2192,12 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   void setChildrenAffectedByLastChildRules() {
     m_childrenAffectedByLastChildRules = true;
+  }
+  bool childrenAffectedByDirectAdjacentRules() const {
+    return m_childrenAffectedByDirectAdjacentRules;
+  }
+  void setChildrenAffectedByDirectAdjacentRules() {
+    m_childrenAffectedByDirectAdjacentRules = true;
   }
   bool childrenAffectedByForwardPositionalRules() const {
     return m_childrenAffectedByForwardPositionalRules;
