@@ -262,8 +262,12 @@ class RenderBoxModelObject : public RenderObject {
  private:
   virtual bool isBoxModelObject() const { return true; }
 
-  LayoutSize calculateFillTileSize(const FillLayer*,
-                                   LayoutSize scaledSize) const;
+  LayoutSize calculateFillTileSize(
+      const FillLayer*,
+      const LayoutSize& scaledPositioningAreaSize) const;
+  LayoutSize calculateImageIntrinsicDimensions(
+      StyleImage*,
+      const LayoutSize& scaledPositioningAreaSize) const;
 
   RoundedRect getBackgroundRoundedRect(const LayoutRect&,
                                        InlineFlowBox*,

@@ -53,7 +53,9 @@ class StyleCachedImage : public StyleImage {
                                           Length& intrinsicHeight,
                                           FloatSize& intrinsicRatio);
   virtual bool usesImageContainerSize() const;
-  virtual void setContainerSizeForRenderer(const RenderObject*, const IntSize&);
+  virtual void setContainerSizeForRenderer(const RenderObject*,
+                                           const IntSize&,
+                                           float);
   virtual void addClient(RenderObject*);
   virtual void removeClient(RenderObject*);
   virtual PassRefPtr<Image> image(RenderObject*, const IntSize&) const;

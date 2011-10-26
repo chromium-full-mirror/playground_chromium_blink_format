@@ -59,11 +59,11 @@ bool StyleCachedImage::imageHasRelativeHeight() const {
   return m_image->imageHasRelativeHeight();
 }
 
-void StyleCachedImage::computeIntrinsicDimensions(const RenderObject* renderer,
+void StyleCachedImage::computeIntrinsicDimensions(const RenderObject*,
                                                   Length& intrinsicWidth,
                                                   Length& intrinsicHeight,
                                                   FloatSize& intrinsicRatio) {
-  m_image->computeIntrinsicDimensions(renderer, intrinsicWidth, intrinsicHeight,
+  m_image->computeIntrinsicDimensions(intrinsicWidth, intrinsicHeight,
                                       intrinsicRatio);
 }
 
@@ -73,16 +73,18 @@ bool StyleCachedImage::usesImageContainerSize() const {
 
 void StyleCachedImage::setContainerSizeForRenderer(
     const RenderObject* renderer,
-    const IntSize& imageContainerSize) {
-  m_image->setContainerSizeForRenderer(renderer, imageContainerSize);
+    const IntSize& imageContainerSize,
+    float imageContainerZoomFactor) {
+  m_image->setContainerSizeForRenderer(renderer, imageContainerSize,
+                                       imageContainerZoomFactor);
 }
 
 void StyleCachedImage::addClient(RenderObject* renderer) {
-  m_image->addClient(renderer);
+  m_image->addClientForRenderer(renderer);
 }
 
 void StyleCachedImage::removeClient(RenderObject* renderer) {
-  m_image->removeClient(renderer);
+  m_image->removeClientForRenderer(renderer);
 }
 
 PassRefPtr<Image> StyleCachedImage::image(RenderObject* renderer,
