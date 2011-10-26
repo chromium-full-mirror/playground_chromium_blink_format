@@ -1160,10 +1160,7 @@ static void _ewk_view_zoom_animation_start(Ewk_View_Smart_Data* smartData) {
 }
 
 static WebCore::ViewportAttributes _ewk_view_viewport_attributes_compute(
-    const Evas_Object* ewkView) {
-  EWK_VIEW_SD_GET(ewkView, smartData);
-  EWK_VIEW_PRIV_GET(smartData, priv);
-
+    const Ewk_View_Private_Data* priv) {
   int desktopWidth = 980;
   int deviceDPI = ewk_util_dpi_get();
 
@@ -3670,8 +3667,10 @@ void ewk_view_viewport_attributes_get(const Evas_Object* ewkView,
                                       float* minScale,
                                       float* devicePixelRatio,
                                       Eina_Bool* userScalable) {
+  EWK_VIEW_SD_GET_OR_RETURN(ewkView, smartData);
+  EWK_VIEW_PRIV_GET_OR_RETURN(smartData, priv);
   WebCore::ViewportAttributes attributes =
-      _ewk_view_viewport_attributes_compute(ewkView);
+      _ewk_view_viewport_attributes_compute(priv);
 
   if (width)
     *width = attributes.layoutSize.width();
