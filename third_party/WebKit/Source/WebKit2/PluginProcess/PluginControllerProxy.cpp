@@ -491,7 +491,7 @@ void PluginControllerProxy::geometryDidChange(
     m_plugin->contentsScaleFactorChanged(m_contentsScaleFactor);
   }
 #else
-  UNUSED_PARAM(contentsScaleFactor)
+  UNUSED_PARAM(contentsScaleFactor);
 #endif
 
   platformGeometryDidChange();
