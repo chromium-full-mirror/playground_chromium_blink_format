@@ -47,7 +47,7 @@ class Canvas2DLayerChromium : public CanvasLayerChromium {
   virtual bool drawsContent() const;
   virtual void updateCompositorResources(GraphicsContext3D*, CCTextureUpdater&);
 
-  void setTextureChanged();
+  virtual void contentChanged();
 
  private:
   explicit Canvas2DLayerChromium(GraphicsContext3D*);
