@@ -174,13 +174,6 @@ JSValue regExpObjectLastIndex(ExecState*, JSValue slotBase, const Identifier&) {
   return asRegExpObject(slotBase)->getLastIndex();
 }
 
-void RegExpObject::putVirtual(ExecState* exec,
-                              const Identifier& propertyName,
-                              JSValue value,
-                              PutPropertySlot& slot) {
-  put(this, exec, propertyName, value, slot);
-}
-
 void RegExpObject::put(JSCell* cell,
                        ExecState* exec,
                        const Identifier& propertyName,

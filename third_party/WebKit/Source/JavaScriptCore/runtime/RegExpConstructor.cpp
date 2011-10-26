@@ -335,13 +335,6 @@ JSValue regExpConstructorRightContext(ExecState* exec,
   return asRegExpConstructor(slotBase)->getRightContext(exec);
 }
 
-void RegExpConstructor::putVirtual(ExecState* exec,
-                                   const Identifier& propertyName,
-                                   JSValue value,
-                                   PutPropertySlot& slot) {
-  put(this, exec, propertyName, value, slot);
-}
-
 void RegExpConstructor::put(JSCell* cell,
                             ExecState* exec,
                             const Identifier& propertyName,

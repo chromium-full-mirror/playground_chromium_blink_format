@@ -95,10 +95,6 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
   virtual bool getOwnPropertyDescriptor(JSC::ExecState*,
                                         const JSC::Identifier& propertyName,
                                         JSC::PropertyDescriptor&);
-  virtual void putVirtual(JSC::ExecState*,
-                          const JSC::Identifier& propertyName,
-                          JSC::JSValue,
-                          JSC::PutPropertySlot&);
   static void put(JSC::JSCell*,
                   JSC::ExecState*,
                   const JSC::Identifier& propertyName,

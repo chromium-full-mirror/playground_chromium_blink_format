@@ -74,10 +74,6 @@ class JSActivation : public JSVariableObject {
                                    PropertyNameArray&,
                                    EnumerationMode);
 
-  virtual void putVirtual(ExecState*,
-                          const Identifier&,
-                          JSValue,
-                          PutPropertySlot&);
   static void put(JSCell*,
                   ExecState*,
                   const Identifier&,

@@ -157,7 +157,8 @@ bool runtimeObjectCustomPut(ExecState* exec,
     return 0;
   if (!scriptObject->hasProperty(exec, propertyName))
     return false;
-  scriptObject->putVirtual(exec, propertyName, value, slot);
+  scriptObject->methodTable()->put(scriptObject, exec, propertyName, value,
+                                   slot);
   return true;
 }
 

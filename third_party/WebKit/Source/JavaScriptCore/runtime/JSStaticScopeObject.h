@@ -55,10 +55,6 @@ class JSStaticScopeObject : public JSVariableObject {
                                  ExecState*,
                                  const Identifier&,
                                  PropertySlot&);
-  virtual void putVirtual(ExecState*,
-                          const Identifier&,
-                          JSValue,
-                          PutPropertySlot&);
   static void put(JSCell*,
                   ExecState*,
                   const Identifier&,

@@ -84,13 +84,6 @@ bool StringObject::getOwnPropertyDescriptor(ExecState* exec,
   return JSObject::getOwnPropertyDescriptor(exec, propertyName, descriptor);
 }
 
-void StringObject::putVirtual(ExecState* exec,
-                              const Identifier& propertyName,
-                              JSValue value,
-                              PutPropertySlot& slot) {
-  put(this, exec, propertyName, value, slot);
-}
-
 void StringObject::put(JSCell* cell,
                        ExecState* exec,
                        const Identifier& propertyName,

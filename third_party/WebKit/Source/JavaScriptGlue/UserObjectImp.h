@@ -66,10 +66,6 @@ class UserObjectImp : public JSNonFinalObject {
                                  ExecState*,
                                  const Identifier&,
                                  PropertySlot&);
-  virtual void putVirtual(ExecState*,
-                          const Identifier& propertyName,
-                          JSValue,
-                          PutPropertySlot&);
   static void put(JSCell*,
                   ExecState*,
                   const Identifier& propertyName,

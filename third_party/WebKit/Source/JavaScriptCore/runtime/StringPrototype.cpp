@@ -913,7 +913,8 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       // "0",
       //    Property Descriptor {[[Value]]: S, [[Writable]]: true,
       //    [[Enumerable]]: true, [[Configurable]]: true}, and false.
-      result->putVirtual(exec, 0, jsStringWithReuse(exec, thisValue, input));
+      result->methodTable()->putByIndex(
+          result, exec, 0, jsStringWithReuse(exec, thisValue, input));
       // b. Return A.
       return JSValue::encode(result);
     }
@@ -928,7 +929,8 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       //    [[Enumerable]]: true, [[Configurable]]: true}, and false.
       // d. Return A.
       if (reg->match(*globalData, input, 0) < 0)
-        result->putVirtual(exec, 0, jsStringWithReuse(exec, thisValue, input));
+        result->methodTable()->putByIndex(
+            result, exec, 0, jsStringWithReuse(exec, thisValue, input));
       return JSValue::encode(result);
     }
 
@@ -963,8 +965,8 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       // ToString(lengthA),
       //    Property Descriptor {[[Value]]: T, [[Writable]]: true,
       //    [[Enumerable]]: true, [[Configurable]]: true}, and false.
-      result->putVirtual(
-          exec, resultLength,
+      result->methodTable()->putByIndex(
+          result, exec, resultLength,
           jsSubstring(exec, input, position, matchPosition - position));
       // 3. Increment lengthA by 1.
       // 4. If lengthA == lim, return A.
@@ -985,8 +987,8 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
         //   [[Writable]]:
         //   true, [[Enumerable]]: true, [[Configurable]]: true}, and false.
         int sub = ovector[i * 2];
-        result->putVirtual(
-            exec, resultLength,
+        result->methodTable()->putByIndex(
+            result, exec, resultLength,
             sub < 0 ? jsUndefined()
                     : jsSubstring(exec, input, sub, ovector[i * 2 + 1] - sub));
         // c Increment lengthA by 1.
@@ -1009,7 +1011,8 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       // "0",
       //     Property Descriptor {[[Value]]: S, [[Writable]]: true,
       //     [[Enumerable]]: true, [[Configurable]]: true}, and false.
-      result->putVirtual(exec, 0, jsStringWithReuse(exec, thisValue, input));
+      result->methodTable()->putByIndex(
+          result, exec, 0, jsStringWithReuse(exec, thisValue, input));
       // b.  Return A.
       return JSValue::encode(result);
     }
@@ -1024,7 +1027,8 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       //    [[Enumerable]]: true, [[Configurable]]: true}, and false.
       // d. Return A.
       if (!separator.isEmpty())
-        result->putVirtual(exec, 0, jsStringWithReuse(exec, thisValue, input));
+        result->methodTable()->putByIndex(
+            result, exec, 0, jsStringWithReuse(exec, thisValue, input));
       return JSValue::encode(result);
     }
 
@@ -1035,8 +1039,9 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       ASSERT(limit);
 
       do {
-        result->putVirtual(exec, position,
-                           jsSingleCharacterSubstring(exec, input, position));
+        result->methodTable()->putByIndex(
+            result, exec, position,
+            jsSingleCharacterSubstring(exec, input, position));
       } while (++position < limit);
 
       return JSValue::encode(result);
@@ -1056,8 +1061,8 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
       // ToString(lengthA),
       //    Property Descriptor {[[Value]]: T, [[Writable]]: true,
       //    [[Enumerable]]: true, [[Configurable]]: true}, and false.
-      result->putVirtual(
-          exec, resultLength,
+      result->methodTable()->putByIndex(
+          result, exec, resultLength,
           jsSubstring(exec, input, position, matchPosition - position));
       // 3. Increment lengthA by 1.
       // 4. If lengthA == lim, return A.
@@ -1077,8 +1082,8 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSplit(ExecState* exec) {
   // ToString(lengthA), Property Descriptor
   //     {[[Value]]: T, [[Writable]]: true, [[Enumerable]]: true,
   //     [[Configurable]]: true}, and false.
-  result->putVirtual(
-      exec, resultLength++,
+  result->methodTable()->putByIndex(
+      result, exec, resultLength++,
       jsSubstring(exec, input, position, input.length() - position));
 
   // 16. Return A.

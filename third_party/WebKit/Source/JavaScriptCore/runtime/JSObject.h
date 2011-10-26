@@ -126,16 +126,11 @@ class JSObject : public JSCell {
                                         const Identifier&,
                                         PropertyDescriptor&);
 
-  virtual void putVirtual(ExecState*,
-                          const Identifier& propertyName,
-                          JSValue,
-                          PutPropertySlot&);
   static void put(JSCell*,
                   ExecState*,
                   const Identifier& propertyName,
                   JSValue,
                   PutPropertySlot&);
-  virtual void putVirtual(ExecState*, unsigned propertyName, JSValue);
   static void putByIndex(JSCell*, ExecState*, unsigned propertyName, JSValue);
 
   virtual void putWithAttributes(JSGlobalData*,
@@ -993,10 +988,11 @@ inline void JSValue::put(ExecState* exec,
                          JSValue value,
                          PutPropertySlot& slot) {
   if (UNLIKELY(!isCell())) {
-    synthesizeObject(exec)->putVirtual(exec, propertyName, value, slot);
+    JSObject* thisObject = synthesizeObject(exec);
+    thisObject->methodTable()->put(thisObject, exec, propertyName, value, slot);
     return;
   }
-  asCell()->putVirtual(exec, propertyName, value, slot);
+  asCell()->methodTable()->put(asCell(), exec, propertyName, value, slot);
 }
 
 inline void JSValue::putDirect(ExecState* exec,
@@ -1014,10 +1010,12 @@ inline void JSValue::put(ExecState* exec,
                          unsigned propertyName,
                          JSValue value) {
   if (UNLIKELY(!isCell())) {
-    synthesizeObject(exec)->putVirtual(exec, propertyName, value);
+    JSObject* thisObject = synthesizeObject(exec);
+    thisObject->methodTable()->putByIndex(thisObject, exec, propertyName,
+                                          value);
     return;
   }
-  asCell()->putVirtual(exec, propertyName, value);
+  asCell()->methodTable()->putByIndex(asCell(), exec, propertyName, value);
 }
 
 // --- JSValue inlines ----------------------------

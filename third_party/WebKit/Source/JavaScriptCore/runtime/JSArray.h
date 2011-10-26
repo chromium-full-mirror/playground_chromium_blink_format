@@ -124,9 +124,6 @@ class JSArray : public JSNonFinalObject {
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);
-  virtual void putVirtual(ExecState*,
-                          unsigned propertyName,
-                          JSValue);  // FIXME: Make protected and add setItem.
   static void putByIndex(JSCell*, ExecState*, unsigned propertyName, JSValue);
 
   static JS_EXPORTDATA const ClassInfo s_info;
@@ -203,10 +200,6 @@ class JSArray : public JSNonFinalObject {
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | OverridesVisitChildren |
       OverridesGetPropertyNames | JSObject::StructureFlags;
-  virtual void putVirtual(ExecState*,
-                          const Identifier& propertyName,
-                          JSValue,
-                          PutPropertySlot&);
   static void put(JSCell*,
                   ExecState*,
                   const Identifier& propertyName,

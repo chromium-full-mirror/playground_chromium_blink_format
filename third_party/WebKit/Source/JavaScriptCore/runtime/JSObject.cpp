@@ -129,13 +129,6 @@ static void throwSetterError(ExecState* exec) {
       exec, createTypeError(exec, "setting a property that has only a getter"));
 }
 
-void JSObject::putVirtual(ExecState* exec,
-                          const Identifier& propertyName,
-                          JSValue value,
-                          PutPropertySlot& slot) {
-  put(this, exec, propertyName, value, slot);
-}
-
 // ECMA 8.6.2.2
 void JSObject::put(JSCell* cell,
                    ExecState* exec,
@@ -229,19 +222,14 @@ void JSObject::put(JSCell* cell,
   return;
 }
 
-void JSObject::putVirtual(ExecState* exec,
-                          unsigned propertyName,
-                          JSValue value) {
-  putByIndex(this, exec, propertyName, value);
-}
-
 void JSObject::putByIndex(JSCell* cell,
                           ExecState* exec,
                           unsigned propertyName,
                           JSValue value) {
   PutPropertySlot slot;
-  static_cast<JSObject*>(cell)->putVirtual(
-      exec, Identifier::from(exec, propertyName), value, slot);
+  JSObject* thisObject = static_cast<JSObject*>(cell);
+  thisObject->methodTable()->put(
+      thisObject, exec, Identifier::from(exec, propertyName), value, slot);
 }
 
 void JSObject::putWithAttributes(JSGlobalData* globalData,
@@ -965,7 +953,7 @@ bool JSObject::defineOwnProperty(ExecState* exec,
       if (!descriptor.value())
         return true;
       PutPropertySlot slot;
-      putVirtual(exec, propertyName, descriptor.value(), slot);
+      methodTable()->put(this, exec, propertyName, descriptor.value(), slot);
       if (exec->hadException())
         return false;
       return true;

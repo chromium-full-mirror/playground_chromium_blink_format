@@ -370,13 +370,6 @@ void JSFunction::getOwnPropertyNames(ExecState* exec,
   Base::getOwnPropertyNames(exec, propertyNames, mode);
 }
 
-void JSFunction::putVirtual(ExecState* exec,
-                            const Identifier& propertyName,
-                            JSValue value,
-                            PutPropertySlot& slot) {
-  put(this, exec, propertyName, value, slot);
-}
-
 void JSFunction::put(JSCell* cell,
                      ExecState* exec,
                      const Identifier& propertyName,

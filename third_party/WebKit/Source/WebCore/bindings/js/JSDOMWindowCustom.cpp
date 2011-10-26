@@ -409,13 +409,6 @@ bool JSDOMWindow::getOwnPropertyDescriptor(ExecState* exec,
   return Base::getOwnPropertyDescriptor(exec, propertyName, descriptor);
 }
 
-void JSDOMWindow::putVirtual(ExecState* exec,
-                             const Identifier& propertyName,
-                             JSValue value,
-                             PutPropertySlot& slot) {
-  put(this, exec, propertyName, value, slot);
-}
-
 void JSDOMWindow::put(JSCell* cell,
                       ExecState* exec,
                       const Identifier& propertyName,

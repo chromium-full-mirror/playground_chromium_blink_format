@@ -232,13 +232,6 @@ bool RuntimeObject::getOwnPropertyDescriptor(ExecState* exec,
                                             descriptor);
 }
 
-void RuntimeObject::putVirtual(ExecState* exec,
-                               const Identifier& propertyName,
-                               JSValue value,
-                               PutPropertySlot& slot) {
-  put(this, exec, propertyName, value, slot);
-}
-
 void RuntimeObject::put(JSCell* cell,
                         ExecState* exec,
                         const Identifier& propertyName,

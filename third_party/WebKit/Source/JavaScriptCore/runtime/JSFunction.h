@@ -158,10 +158,6 @@ class JSFunction : public JSNonFinalObject {
                                    PropertyNameArray&,
                                    EnumerationMode = ExcludeDontEnumProperties);
 
-  virtual void putVirtual(ExecState*,
-                          const Identifier& propertyName,
-                          JSValue,
-                          PutPropertySlot&);
   static void put(JSCell*,
                   ExecState*,
                   const Identifier& propertyName,

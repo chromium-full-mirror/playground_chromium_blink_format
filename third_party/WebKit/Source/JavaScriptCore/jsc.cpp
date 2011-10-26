@@ -177,7 +177,8 @@ class GlobalObject : public JSGlobalObject {
 
     JSObject* array = constructEmptyArray(globalExec());
     for (size_t i = 0; i < arguments.size(); ++i)
-      array->putVirtual(globalExec(), i, jsString(globalExec(), arguments[i]));
+      array->methodTable()->putByIndex(array, globalExec(), i,
+                                       jsString(globalExec(), arguments[i]));
     putDirect(globalData, Identifier(globalExec(), "arguments"), array);
   }
 

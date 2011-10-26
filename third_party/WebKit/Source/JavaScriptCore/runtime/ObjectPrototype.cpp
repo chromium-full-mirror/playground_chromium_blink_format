@@ -76,13 +76,6 @@ void ObjectPrototype::finishCreation(JSGlobalData& globalData,
   ASSERT(inherits(&s_info));
 }
 
-void ObjectPrototype::putVirtual(ExecState* exec,
-                                 const Identifier& propertyName,
-                                 JSValue value,
-                                 PutPropertySlot& slot) {
-  put(this, exec, propertyName, value, slot);
-}
-
 void ObjectPrototype::put(JSCell* cell,
                           ExecState* exec,
                           const Identifier& propertyName,

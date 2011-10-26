@@ -431,7 +431,8 @@ void DFG_OPERATION operationPutByIdStrict(ExecState* exec,
                                           JSCell* base,
                                           Identifier* propertyName) {
   PutPropertySlot slot(true);
-  base->putVirtual(exec, *propertyName, JSValue::decode(encodedValue), slot);
+  base->methodTable()->put(base, exec, *propertyName,
+                           JSValue::decode(encodedValue), slot);
 }
 
 void DFG_OPERATION operationPutByIdNonStrict(ExecState* exec,
@@ -439,7 +440,8 @@ void DFG_OPERATION operationPutByIdNonStrict(ExecState* exec,
                                              JSCell* base,
                                              Identifier* propertyName) {
   PutPropertySlot slot(false);
-  base->putVirtual(exec, *propertyName, JSValue::decode(encodedValue), slot);
+  base->methodTable()->put(base, exec, *propertyName,
+                           JSValue::decode(encodedValue), slot);
 }
 
 void DFG_OPERATION operationPutByIdDirectStrict(ExecState* exec,

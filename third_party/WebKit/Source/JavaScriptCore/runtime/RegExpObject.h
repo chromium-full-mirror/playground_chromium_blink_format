@@ -79,10 +79,6 @@ class RegExpObject : public JSNonFinalObject {
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);
-  virtual void putVirtual(ExecState*,
-                          const Identifier& propertyName,
-                          JSValue,
-                          PutPropertySlot&);
   static void put(JSCell*,
                   ExecState*,
                   const Identifier& propertyName,

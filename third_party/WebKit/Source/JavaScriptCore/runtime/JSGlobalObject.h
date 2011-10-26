@@ -187,10 +187,6 @@ class JSGlobalObject : public JSVariableObject {
                                         const Identifier&,
                                         PropertyDescriptor&);
   virtual bool hasOwnPropertyForWrite(ExecState*, const Identifier&);
-  virtual void putVirtual(ExecState*,
-                          const Identifier&,
-                          JSValue,
-                          PutPropertySlot&);
   static void put(JSCell*,
                   ExecState*,
                   const Identifier&,

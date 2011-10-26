@@ -316,7 +316,7 @@ void JSObjectSetProperty(JSContextRef ctx,
     jsObject->putWithAttributes(exec, name, jsValue, attributes);
   else {
     PutPropertySlot slot;
-    jsObject->putVirtual(exec, name, jsValue, slot);
+    jsObject->methodTable()->put(jsObject, exec, name, jsValue, slot);
   }
 
   if (exec->hadException()) {
@@ -355,7 +355,7 @@ void JSObjectSetPropertyAtIndex(JSContextRef ctx,
   JSObject* jsObject = toJS(object);
   JSValue jsValue = toJS(exec, value);
 
-  jsObject->putVirtual(exec, propertyIndex, jsValue);
+  jsObject->methodTable()->putByIndex(jsObject, exec, propertyIndex, jsValue);
   if (exec->hadException()) {
     if (exception)
       *exception = toRef(exec, exec->exception());

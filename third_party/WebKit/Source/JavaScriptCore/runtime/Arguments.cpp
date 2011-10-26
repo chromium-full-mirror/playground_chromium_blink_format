@@ -306,10 +306,6 @@ void Arguments::getOwnPropertyNames(ExecState* exec,
   JSObject::getOwnPropertyNames(exec, propertyNames, mode);
 }
 
-void Arguments::putVirtual(ExecState* exec, unsigned i, JSValue value) {
-  putByIndex(this, exec, i, value);
-}
-
 void Arguments::putByIndex(JSCell* cell,
                            ExecState* exec,
                            unsigned i,
@@ -334,13 +330,6 @@ void Arguments::putByIndex(JSCell* cell,
   PutPropertySlot slot;
   JSObject::put(thisObject, exec, Identifier(exec, UString::number(i)), value,
                 slot);
-}
-
-void Arguments::putVirtual(ExecState* exec,
-                           const Identifier& propertyName,
-                           JSValue value,
-                           PutPropertySlot& slot) {
-  put(this, exec, propertyName, value, slot);
 }
 
 void Arguments::put(JSCell* cell,

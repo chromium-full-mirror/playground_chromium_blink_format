@@ -710,10 +710,11 @@ void QWebFrame::addToJavaScriptWindowObject(
           ->createRuntimeObject(exec);
 
   JSC::PutPropertySlot slot;
-  window->putVirtual(
-      exec, JSC::Identifier(
-                exec, reinterpret_cast_ptr<const UChar*>(name.constData()),
-                name.length()),
+  window->methodTable()->put(
+      window, exec,
+      JSC::Identifier(exec,
+                      reinterpret_cast_ptr<const UChar*>(name.constData()),
+                      name.length()),
       runtimeObject, slot);
 #elif USE(V8)
   QScriptEngine* engine = d->frame->script()->qtScriptEngine();

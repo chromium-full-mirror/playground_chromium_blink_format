@@ -52,10 +52,6 @@ class DebuggerActivation : public JSNonFinalObject {
                                  ExecState*,
                                  const Identifier& propertyName,
                                  PropertySlot&);
-  virtual void putVirtual(ExecState*,
-                          const Identifier& propertyName,
-                          JSValue,
-                          PutPropertySlot&);
   static void put(JSCell*,
                   ExecState*,
                   const Identifier& propertyName,
