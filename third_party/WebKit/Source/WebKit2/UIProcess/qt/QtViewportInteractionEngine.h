@@ -70,8 +70,8 @@ class QtViewportInteractionEngine : public QObject {
   void panGestureCancelled();
   void panGestureEnded(const QPointF& touchPoint, qint64 eventTimestampMillis);
 
-  void pinchGestureStarted(const QPointF& pinchCenterInContentCoordinate);
-  void pinchGestureRequestUpdate(const QPointF& pinchCenterInContentCoordinate,
+  void pinchGestureStarted(const QPointF& pinchCenterInContentCoordinates);
+  void pinchGestureRequestUpdate(const QPointF& pinchCenterInContentCoordinates,
                                  qreal totalScaleFactor);
   void pinchGestureEnded();
   void stopAnimations();
@@ -96,7 +96,7 @@ class QtViewportInteractionEngine : public QObject {
                                            qreal scale);
   void animateContentIntoBoundariesIfNeeded();
 
-  void scaleContent(const QPointF& centerInContentCoordinate, qreal scale);
+  void scaleContent(const QPointF& centerInContentCoordinates, qreal scale);
 
   // As long as the object exists this function will always return the same
   // QScroller instance.

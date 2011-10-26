@@ -33,8 +33,8 @@ namespace WebKit {
 
 static const int kScaleAnimationDurationMillis = 400;
 
-static inline QRectF contentRectInViewportCoordinate(const QSGItem* content,
-                                                     const QSGItem* viewport) {
+static inline QRectF contentRectInViewportCoordinates(const QSGItem* content,
+                                                      const QSGItem* viewport) {
   return viewport->mapRectFromItem(content, content->boundingRect());
 }
 
@@ -174,7 +174,7 @@ bool QtViewportInteractionEngine::event(QEvent* event) {
           static_cast<QScrollPrepareEvent*>(event);
       const QRectF viewportRect = m_viewport->boundingRect();
       const QRectF contentRect =
-          contentRectInViewportCoordinate(m_content, m_viewport);
+          contentRectInViewportCoordinates(m_content, m_viewport);
       const QRectF contentPositionRange = calculateBoundariesForScale(
           contentRect.size(), viewportRect.size(), 1);
       prepareEvent->setContentPosRange(contentPositionRange);
@@ -353,13 +353,13 @@ void QtViewportInteractionEngine::panGestureEnded(const QPointF& touchPoint,
 }
 
 void QtViewportInteractionEngine::pinchGestureStarted(
-    const QPointF& pinchCenterInContentCoordinate) {
+    const QPointF& pinchCenterInContentCoordinates) {
   if (!m_constraints.isUserScalable)
     return;
 
   m_pinchViewportUpdateDeferrer = adoptPtr(new ViewportUpdateGuard(this));
   m_lastPinchCenterInViewportCoordinates =
-      m_viewport->mapFromItem(m_content, pinchCenterInContentCoordinate);
+      m_viewport->mapFromItem(m_content, pinchCenterInContentCoordinates);
   m_userInteractionFlags |= UserHasScaledContent;
   m_userInteractionFlags |= UserHasMovedContent;
   m_pinchStartScale = m_content->scale();
@@ -370,7 +370,7 @@ void QtViewportInteractionEngine::pinchGestureStarted(
 }
 
 void QtViewportInteractionEngine::pinchGestureRequestUpdate(
-    const QPointF& pinchCenterInContentCoordinate,
+    const QPointF& pinchCenterInContentCoordinates,
     qreal totalScaleFactor) {
   if (!m_constraints.isUserScalable)
     return;
@@ -387,9 +387,9 @@ void QtViewportInteractionEngine::pinchGestureRequestUpdate(
   const qreal boundedScale = outerBoundedScale(scale);
 
   QPointF pinchCenterInViewportCoordinates =
-      m_viewport->mapFromItem(m_content, pinchCenterInContentCoordinate);
+      m_viewport->mapFromItem(m_content, pinchCenterInContentCoordinates);
 
-  scaleContent(pinchCenterInContentCoordinate, boundedScale);
+  scaleContent(pinchCenterInContentCoordinates, boundedScale);
 
   const QPointF positionDiff =
       pinchCenterInViewportCoordinates - m_lastPinchCenterInViewportCoordinates;
@@ -416,13 +416,13 @@ void QtViewportInteractionEngine::contentViewportChanged() {
 }
 
 void QtViewportInteractionEngine::scaleContent(
-    const QPointF& centerInContentCoordinate,
+    const QPointF& centerInContentCoordinates,
     qreal scale) {
   QPointF oldPinchCenterOnParent =
-      m_content->mapToItem(m_content->parentItem(), centerInContentCoordinate);
+      m_content->mapToItem(m_content->parentItem(), centerInContentCoordinates);
   m_content->setScale(scale);
   QPointF newPinchCenterOnParent =
-      m_content->mapToItem(m_content->parentItem(), centerInContentCoordinate);
+      m_content->mapToItem(m_content->parentItem(), centerInContentCoordinates);
   m_content->setPos(m_content->pos() -
                     (newPinchCenterOnParent - oldPinchCenterOnParent));
 }

@@ -45,7 +45,7 @@ static inline int findTouchPointIndex(
   return -1;
 }
 
-static inline QPointF computeTouchCenter(
+static inline QPointF computePinchCenter(
     const QTouchEvent::TouchPoint& point1,
     const QTouchEvent::TouchPoint& point2) {
   return (point1.pos() + point2.pos()) / 2.0f;
@@ -103,7 +103,7 @@ bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
               return false;
             m_state = GestureRecognized;
             m_viewportInteractionEngine->pinchGestureStarted(
-                computeTouchCenter(point1, point2));
+                computePinchCenter(point1, point2));
 
             // We reset the initial position to the previous position in order
             // to avoid the jump caused
@@ -123,10 +123,10 @@ bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
                   .length();
           const qreal totalScaleFactor =
               currentSpanDistance / initialSpanDistance;
-          const QPointF touchCenterInPageViewCoordinate =
-              computeTouchCenter(point1, point2);
+          const QPointF touchCenterInPageViewCoordinates =
+              computePinchCenter(point1, point2);
           m_viewportInteractionEngine->pinchGestureRequestUpdate(
-              touchCenterInPageViewCoordinate, totalScaleFactor);
+              touchCenterInPageViewCoordinates, totalScaleFactor);
           return true;
           break;
       }
