@@ -59,7 +59,7 @@ static void dispatchLoadSucceeded(WKFrameRef frame, const void* clientInfo) {
   if (!WKFrameIsMainFrame(frame))
     return;
 
-  toQtWebPageProxy(clientInfo)->updateNavigationActions();
+  toQtWebPageProxy(clientInfo)->updateNavigationState();
   toQtWebPageProxy(clientInfo)->loadDidSucceed();
 }
 
@@ -69,7 +69,7 @@ static void dispatchLoadFailed(WKFrameRef frame,
   if (!WKFrameIsMainFrame(frame))
     return;
 
-  toQtWebPageProxy(clientInfo)->updateNavigationActions();
+  toQtWebPageProxy(clientInfo)->updateNavigationState();
 
   int errorCode = WKErrorGetErrorCode(error);
   if (toImpl(error)->platformError().isCancellation() ||
@@ -87,7 +87,7 @@ void qt_wk_didStartProvisionalLoadForFrame(WKPageRef page,
   if (!WKFrameIsMainFrame(frame))
     return;
 
-  toQtWebPageProxy(clientInfo)->updateNavigationActions();
+  toQtWebPageProxy(clientInfo)->updateNavigationState();
   toQtWebPageProxy(clientInfo)->loadDidBegin();
 }
 
@@ -108,7 +108,7 @@ void qt_wk_didCommitLoadForFrame(WKPageRef page,
   WebFrameProxy* wkframe = toImpl(frame);
   QString urlStr(wkframe->url());
   QUrl qUrl = urlStr;
-  toQtWebPageProxy(clientInfo)->updateNavigationActions();
+  toQtWebPageProxy(clientInfo)->updateNavigationState();
   toQtWebPageProxy(clientInfo)->didChangeUrl(qUrl);
   toQtWebPageProxy(clientInfo)->loadDidCommit();
 }
@@ -136,7 +136,7 @@ void qt_wk_didSameDocumentNavigationForFrame(WKPageRef page,
   WebFrameProxy* wkframe = toImpl(frame);
   QString urlStr(wkframe->url());
   QUrl qUrl = urlStr;
-  toQtWebPageProxy(clientInfo)->updateNavigationActions();
+  toQtWebPageProxy(clientInfo)->updateNavigationState();
   toQtWebPageProxy(clientInfo)->didChangeUrl(qUrl);
 }
 

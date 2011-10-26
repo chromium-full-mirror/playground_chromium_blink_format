@@ -23,7 +23,6 @@
 #include "qwebnavigationcontroller.h"
 
 #include "QtWebPageProxy.h"
-#include "qwebkittypes.h"
 
 class QWebNavigationControllerPrivate {
  public:
@@ -36,45 +35,43 @@ class QWebNavigationControllerPrivate {
 };
 
 QWebNavigationController::QWebNavigationController(QtWebPageProxy* pageProxy)
-    : QObject(pageProxy), d(new QWebNavigationControllerPrivate(pageProxy)) {}
+    : QObject(pageProxy), d(new QWebNavigationControllerPrivate(pageProxy)) {
+  connect(pageProxy, SIGNAL(updateNavigationState()), this,
+          SIGNAL(navigationStateChanged()));
+}
 
 QWebNavigationController::~QWebNavigationController() {
   delete d;
 }
 
-QAction* QWebNavigationController::backAction() const {
-  return d->pageProxy->navigationAction(QtWebKit::Back);
+bool QWebNavigationController::canGoBack() const {
+  return d->pageProxy->canGoBack();
 }
 
-QAction* QWebNavigationController::forwardAction() const {
-  return d->pageProxy->navigationAction(QtWebKit::Forward);
+bool QWebNavigationController::canGoForward() const {
+  return d->pageProxy->canGoForward();
 }
 
-QAction* QWebNavigationController::stopAction() const {
-  return d->pageProxy->navigationAction(QtWebKit::Stop);
+bool QWebNavigationController::canStop() const {
+  return d->pageProxy->canStop();
 }
 
-QAction* QWebNavigationController::reloadAction() const {
-  return d->pageProxy->navigationAction(QtWebKit::Reload);
+bool QWebNavigationController::canReload() const {
+  return d->pageProxy->canReload();
 }
 
-QAction* QWebNavigationController::navigationAction(
-    QtWebKit::NavigationAction which) const {
-  return d->pageProxy->navigationAction(which);
+void QWebNavigationController::goBack() {
+  d->pageProxy->goBack();
 }
 
-void QWebNavigationController::back() {
-  d->pageProxy->navigationAction(QtWebKit::Back)->trigger();
-}
-
-void QWebNavigationController::forward() {
-  d->pageProxy->navigationAction(QtWebKit::Forward)->trigger();
+void QWebNavigationController::goForward() {
+  d->pageProxy->goForward();
 }
 
 void QWebNavigationController::stop() {
-  d->pageProxy->navigationAction(QtWebKit::Stop)->trigger();
+  d->pageProxy->stop();
 }
 
 void QWebNavigationController::reload() {
-  d->pageProxy->navigationAction(QtWebKit::Reload)->trigger();
+  d->pageProxy->reload();
 }
