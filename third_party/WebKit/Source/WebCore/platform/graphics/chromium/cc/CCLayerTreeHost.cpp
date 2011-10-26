@@ -70,7 +70,7 @@ CCLayerTreeHost::CCLayerTreeHost(CCLayerTreeHostClient* client,
 
 bool CCLayerTreeHost::initialize() {
   TRACE_EVENT("CCLayerTreeHost::initialize", this, 0);
-  if (m_settings.enableCompositorThread) {
+  if (CCThreadProxy::hasThread()) {
     // The HUD does not work in threaded mode. Turn it off.
     m_settings.showFPSCounter = false;
     m_settings.showPlatformLayerTree = false;
@@ -171,7 +171,7 @@ void CCLayerTreeHost::didRecreateGraphicsContext(bool success) {
 
 // Temporary hack until WebViewImpl context creation gets simplified
 GraphicsContext3D* CCLayerTreeHost::context() {
-  ASSERT(!m_settings.enableCompositorThread);
+  ASSERT(!CCThreadProxy::hasThread());
   return m_proxy->context();
 }
 
@@ -199,12 +199,14 @@ void CCLayerTreeHost::setZoomAnimatorTransform(
 }
 
 void CCLayerTreeHost::setNeedsAnimate() {
-  ASSERT(m_settings.enableCompositorThread);
-  m_proxy->setNeedsAnimate();
+  if (CCThreadProxy::hasThread())
+    m_proxy->setNeedsAnimate();
+  else
+    m_client->scheduleComposite();
 }
 
 void CCLayerTreeHost::setNeedsCommitThenRedraw() {
-  if (m_settings.enableCompositorThread) {
+  if (CCThreadProxy::hasThread()) {
     TRACE_EVENT("CCLayerTreeHost::setNeedsRedraw", this, 0);
     m_proxy->setNeedsCommitThenRedraw();
   } else
@@ -212,7 +214,7 @@ void CCLayerTreeHost::setNeedsCommitThenRedraw() {
 }
 
 void CCLayerTreeHost::setNeedsRedraw() {
-  if (m_settings.enableCompositorThread)
+  if (CCThreadProxy::hasThread())
     m_proxy->setNeedsRedraw();
   else
     m_client->scheduleComposite();
@@ -244,7 +246,7 @@ TextureManager* CCLayerTreeHost::contentsTextureManager() const {
 }
 
 void CCLayerTreeHost::composite() {
-  ASSERT(!m_settings.enableCompositorThread);
+  ASSERT(!CCThreadProxy::hasThread());
   static_cast<CCSingleThreadProxy*>(m_proxy.get())->compositeImmediately();
 }
 
