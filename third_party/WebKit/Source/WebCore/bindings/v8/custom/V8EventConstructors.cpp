@@ -119,9 +119,9 @@ static v8::Handle<v8::Value> constructV8Event(
   if (!fill##parentEventType##Init(eventInit, options)) \
     return false;
 
-#define FILL_PROPERTY(propertyName)  \
-  options.getKeyValue(#propertyName, \
-                      eventInit.propertyName);  // This can fail but it is OK.
+#define FILL_PROPERTY(propertyName) \
+  options.get(#propertyName,        \
+              eventInit.propertyName);  // This can fail but it is OK.
 
 INSTANTIATE_INITIALIZING_CONSTRUCTOR_FOR_EVENT(DICTIONARY_START,
                                                DICTIONARY_END,

@@ -170,7 +170,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
   }
 
   bool unique = false;
-  options.getKeyBool("unique", unique);
+  options.get("unique", unique);
 
   RefPtr<IDBIndexBackendInterface> index = m_objectStore->createIndex(
       name, keyPath, unique, m_transaction->backend(), ec);
