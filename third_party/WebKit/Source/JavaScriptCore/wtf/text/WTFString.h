@@ -122,9 +122,11 @@ class String {
   WTF_EXPORT_PRIVATE String(const UChar*);
 
   // Construct a string with latin1 data.
+  WTF_EXPORT_PRIVATE String(const LChar* characters, unsigned length);
   WTF_EXPORT_PRIVATE String(const char* characters, unsigned length);
 
   // Construct a string with latin1 data, from a null-terminated source.
+  WTF_EXPORT_PRIVATE String(const LChar* characters);
   WTF_EXPORT_PRIVATE String(const char* characters);
 
   // Construct a string referencing an existing StringImpl.
@@ -193,7 +195,7 @@ class String {
               unsigned start = 0) const {
     return m_impl ? m_impl->find(matchFunction, start) : notFound;
   }
-  size_t find(const char* str, unsigned start = 0) const {
+  size_t find(const LChar* str, unsigned start = 0) const {
     return m_impl ? m_impl->find(str, start) : notFound;
   }
 
@@ -206,7 +208,7 @@ class String {
   }
 
   // Case insensitive string matching.
-  WTF_EXPORT_PRIVATE size_t findIgnoringCase(const char* str,
+  WTF_EXPORT_PRIVATE size_t findIgnoringCase(const LChar* str,
                                              unsigned start = 0) const {
     return m_impl ? m_impl->findIgnoringCase(str, start) : notFound;
   }
@@ -221,7 +223,7 @@ class String {
   }
 
   // Wrappers for find & reverseFind adding dynamic sensitivity check.
-  size_t find(const char* str, unsigned start, bool caseSensitive) const {
+  size_t find(const LChar* str, unsigned start, bool caseSensitive) const {
     return caseSensitive ? find(str, start) : findIgnoringCase(str, start);
   }
   size_t find(const String& str, unsigned start, bool caseSensitive) const {
@@ -239,7 +241,7 @@ class String {
   WTF_EXPORT_PRIVATE UChar32 characterStartingAt(unsigned) const;  // Ditto.
 
   bool contains(UChar c) const { return find(c) != notFound; }
-  bool contains(const char* str, bool caseSensitive = true) const {
+  bool contains(const LChar* str, bool caseSensitive = true) const {
     return find(str, 0, caseSensitive) != notFound;
   }
   bool contains(const String& str, bool caseSensitive = true) const {
@@ -254,7 +256,10 @@ class String {
   }
 
   WTF_EXPORT_PRIVATE void append(const String&);
-  WTF_EXPORT_PRIVATE void append(char);
+  WTF_EXPORT_PRIVATE void append(LChar);
+  inline WTF_EXPORT_PRIVATE void append(char c) {
+    append(static_cast<LChar>(c));
+  };
   WTF_EXPORT_PRIVATE void append(UChar);
   WTF_EXPORT_PRIVATE void append(const UChar*, unsigned length);
   WTF_EXPORT_PRIVATE void insert(const String&, unsigned pos);
@@ -403,13 +408,26 @@ class String {
 
   // String::fromUTF8 will return a null string if
   // the input data contains invalid UTF-8 sequences.
-  WTF_EXPORT_PRIVATE static String fromUTF8(const char*, size_t);
-  WTF_EXPORT_PRIVATE static String fromUTF8(const char*);
+  WTF_EXPORT_PRIVATE static String fromUTF8(const LChar*, size_t);
+  WTF_EXPORT_PRIVATE static String fromUTF8(const LChar*);
+  inline WTF_EXPORT_PRIVATE static String fromUTF8(const char* s,
+                                                   size_t length) {
+    return fromUTF8(reinterpret_cast<const LChar*>(s), length);
+  };
+  inline WTF_EXPORT_PRIVATE static String fromUTF8(const char* s) {
+    return fromUTF8(reinterpret_cast<const LChar*>(s));
+  };
 
   // Tries to convert the passed in string to UTF-8, but will fall back to
   // Latin-1 if the string is not valid UTF-8.
-  WTF_EXPORT_PRIVATE static String fromUTF8WithLatin1Fallback(const char*,
+  WTF_EXPORT_PRIVATE static String fromUTF8WithLatin1Fallback(const LChar*,
                                                               size_t);
+  inline WTF_EXPORT_PRIVATE static String fromUTF8WithLatin1Fallback(
+      const char* s,
+      size_t length) {
+    return fromUTF8WithLatin1Fallback(reinterpret_cast<const LChar*>(s),
+                                      length);
+  };
 
   // Determines the writing direction using the Unicode Bidi Algorithm rules P2
   // and P3.
@@ -457,31 +475,49 @@ inline String& operator+=(String& a, const String& b) {
 inline bool operator==(const String& a, const String& b) {
   return equal(a.impl(), b.impl());
 }
-inline bool operator==(const String& a, const char* b) {
+inline bool operator==(const String& a, const LChar* b) {
   return equal(a.impl(), b);
 }
-inline bool operator==(const char* a, const String& b) {
+inline bool operator==(const String& a, const char* b) {
+  return equal(a.impl(), reinterpret_cast<const LChar*>(b));
+}
+inline bool operator==(const LChar* a, const String& b) {
   return equal(a, b.impl());
+}
+inline bool operator==(const char* a, const String& b) {
+  return equal(reinterpret_cast<const LChar*>(a), b.impl());
 }
 
 inline bool operator!=(const String& a, const String& b) {
   return !equal(a.impl(), b.impl());
 }
-inline bool operator!=(const String& a, const char* b) {
+inline bool operator!=(const String& a, const LChar* b) {
   return !equal(a.impl(), b);
 }
-inline bool operator!=(const char* a, const String& b) {
+inline bool operator!=(const String& a, const char* b) {
+  return !equal(a.impl(), reinterpret_cast<const LChar*>(b));
+}
+inline bool operator!=(const LChar* a, const String& b) {
   return !equal(a, b.impl());
+}
+inline bool operator!=(const char* a, const String& b) {
+  return !equal(reinterpret_cast<const LChar*>(a), b.impl());
 }
 
 inline bool equalIgnoringCase(const String& a, const String& b) {
   return equalIgnoringCase(a.impl(), b.impl());
 }
-inline bool equalIgnoringCase(const String& a, const char* b) {
+inline bool equalIgnoringCase(const String& a, const LChar* b) {
   return equalIgnoringCase(a.impl(), b);
 }
-inline bool equalIgnoringCase(const char* a, const String& b) {
+inline bool equalIgnoringCase(const String& a, const char* b) {
+  return equalIgnoringCase(a.impl(), reinterpret_cast<const LChar*>(b));
+}
+inline bool equalIgnoringCase(const LChar* a, const String& b) {
   return equalIgnoringCase(a, b.impl());
+}
+inline bool equalIgnoringCase(const char* a, const String& b) {
+  return equalIgnoringCase(reinterpret_cast<const LChar*>(a), b.impl());
 }
 
 inline bool equalPossiblyIgnoringCase(const String& a,

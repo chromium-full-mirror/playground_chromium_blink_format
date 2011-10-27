@@ -379,11 +379,11 @@ int RegExp::match(JSGlobalData& globalData,
     if (m_state == JITCode) {
       if (s.is8Bit())
         result =
-            Yarr::execute(m_representation->m_regExpJITCode, s.latin1().data(),
+            Yarr::execute(m_representation->m_regExpJITCode, s.characters8(),
                           startOffset, s.length(), offsetVector);
       else
         result =
-            Yarr::execute(m_representation->m_regExpJITCode, s.characters(),
+            Yarr::execute(m_representation->m_regExpJITCode, s.characters16(),
                           startOffset, s.length(), offsetVector);
 #if ENABLE(YARR_JIT_DEBUG)
       matchCompareWithInterpreter(s, startOffset, offsetVector, result);

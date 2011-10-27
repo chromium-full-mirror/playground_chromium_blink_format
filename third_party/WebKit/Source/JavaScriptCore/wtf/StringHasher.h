@@ -130,12 +130,12 @@ class StringHasher {
 
   template <typename T>
   static inline unsigned computeHash(const T* data, unsigned length) {
-    return computeHash<T, defaultCoverter>(data, length);
+    return computeHash<T, defaultConverter>(data, length);
   }
 
   template <typename T>
   static inline unsigned computeHash(const T* data) {
-    return computeHash<T, defaultCoverter>(data);
+    return computeHash<T, defaultConverter>(data);
   }
 
   template <size_t length>
@@ -152,11 +152,9 @@ class StringHasher {
   }
 
  private:
-  static inline UChar defaultCoverter(UChar ch) { return ch; }
+  static inline UChar defaultConverter(UChar ch) { return ch; }
 
-  static inline UChar defaultCoverter(char ch) {
-    return static_cast<unsigned char>(ch);
-  }
+  static inline UChar defaultConverter(LChar ch) { return ch; }
 
   inline void addCharactersToHash(UChar a, UChar b) {
     m_hash += a;

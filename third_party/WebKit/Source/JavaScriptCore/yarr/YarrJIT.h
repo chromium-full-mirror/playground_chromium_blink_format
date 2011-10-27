@@ -48,7 +48,7 @@ class ExecutablePool;
 namespace Yarr {
 
 class YarrCodeBlock {
-  typedef int (*YarrJITCode8)(const char* input,
+  typedef int (*YarrJITCode8)(const LChar* input,
                               unsigned start,
                               unsigned length,
                               int* output) YARR_CALL;
@@ -69,7 +69,10 @@ class YarrCodeBlock {
   void set8BitCode(MacroAssembler::CodeRef ref) { m_ref8 = ref; }
   void set16BitCode(MacroAssembler::CodeRef ref) { m_ref16 = ref; }
 
-  int execute(const char* input, unsigned start, unsigned length, int* output) {
+  int execute(const LChar* input,
+              unsigned start,
+              unsigned length,
+              int* output) {
     ASSERT(has8BitCode());
     return reinterpret_cast<YarrJITCode8>(m_ref8.code().executableAddress())(
         input, start, length, output);
@@ -103,7 +106,7 @@ int execute(YarrCodeBlock& jitObject,
             unsigned length,
             int* output);
 int execute(YarrCodeBlock& jitObject,
-            const char* input,
+            const LChar* input,
             unsigned start,
             unsigned length,
             int* output);

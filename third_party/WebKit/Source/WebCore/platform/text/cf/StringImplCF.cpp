@@ -135,7 +135,7 @@ CFStringRef StringImpl::createCFString() {
       (m_length && isMainThread()) ? StringWrapperCFAllocator::allocator() : 0;
   if (!allocator)
     return CFStringCreateWithCharacters(
-        0, reinterpret_cast<const UniChar*>(m_data), m_length);
+        0, reinterpret_cast<const UniChar*>(characters()), m_length);
 
   // Put pointer to the StringImpl in a global so the allocator can store it
   // with the CFString.
@@ -143,7 +143,7 @@ CFStringRef StringImpl::createCFString() {
   StringWrapperCFAllocator::currentString = this;
 
   CFStringRef string = CFStringCreateWithCharactersNoCopy(
-      allocator, reinterpret_cast<const UniChar*>(m_data), m_length,
+      allocator, reinterpret_cast<const UniChar*>(characters()), m_length,
       kCFAllocatorNull);
 
   // The allocator cleared the global when it read it, but also clear it here

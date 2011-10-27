@@ -2686,7 +2686,7 @@ void jitCompile(YarrPattern& pattern,
 }
 
 int execute(YarrCodeBlock& jitObject,
-            const char* input,
+            const LChar* input,
             unsigned start,
             unsigned length,
             int* output) {
