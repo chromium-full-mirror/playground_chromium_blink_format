@@ -542,6 +542,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void runModal();
 
   void setDeviceScaleFactor(float);
+  float deviceScaleFactor() const;
 
   void setMemoryCacheMessagesEnabled(bool);
 

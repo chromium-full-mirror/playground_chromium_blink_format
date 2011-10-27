@@ -634,6 +634,8 @@ WKBundlePageCreateScaledSnapshotInDocumentCoordinates(WKBundlePageRef page,
                                                       double scaleFactor,
                                                       WKImageOptions options);
 
+WK_EXPORT double WKBundlePageGetBackingScaleFactor(WKBundlePageRef page);
+
 #if defined(ENABLE_INSPECTOR) && ENABLE_INSPECTOR
 WK_EXPORT WKBundleInspectorRef WKBundlePageGetInspector(WKBundlePageRef page);
 #endif

@@ -239,6 +239,10 @@ WKImageRef WKBundlePageCreateScaledSnapshotInDocumentCoordinates(
   return toAPI(webImage.release().leakRef());
 }
 
+double WKBundlePageGetBackingScaleFactor(WKBundlePageRef pageRef) {
+  return toImpl(pageRef)->deviceScaleFactor();
+}
+
 #if defined(ENABLE_INSPECTOR) && ENABLE_INSPECTOR
 WKBundleInspectorRef WKBundlePageGetInspector(WKBundlePageRef pageRef) {
   return toAPI(toImpl(pageRef)->inspector());
