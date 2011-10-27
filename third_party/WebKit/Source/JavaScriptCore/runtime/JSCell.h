@@ -69,6 +69,7 @@ class JSCell {
 
   Structure* structure() const;
   void setStructure(JSGlobalData&, Structure*);
+  void clearStructure() { m_structure.clear(); }
 
   // Extracting the value.
   bool getString(ExecState* exec, UString&) const;
@@ -310,7 +311,9 @@ void* allocateCell(Heap& heap) {
   ASSERT(!heap.globalData()->isInitializingObject());
   heap.globalData()->setInitializingObject(true);
 #endif
-  return heap.allocate(sizeof(T));
+  JSCell* result = static_cast<JSCell*>(heap.allocate(sizeof(T)));
+  result->clearStructure();
+  return result;
 }
 
 inline bool isZapped(const JSCell* cell) {

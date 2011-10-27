@@ -415,7 +415,7 @@ ALWAYS_INLINE void MarkStack::internalAppend(JSCell* cell) {
   validate(cell);
 #endif
   m_visitCount++;
-  if (Heap::testAndSetMarked(cell))
+  if (Heap::testAndSetMarked(cell) || !cell->structure())
     return;
   m_stack.append(cell);
 }
