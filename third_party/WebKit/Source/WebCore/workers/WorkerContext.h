@@ -33,6 +33,7 @@
 #include "EventNames.h"
 #include "EventTarget.h"
 #include "ScriptExecutionContext.h"
+#include "WorkerEventQueue.h"
 #include "WorkerScriptController.h"
 #include <wtf/Assertions.h>
 #include <wtf/HashMap.h>
@@ -119,6 +120,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
                           unsigned lineNumber,
                           const String& sourceURL,
                           PassRefPtr<ScriptCallStack>);
+  virtual WorkerEventQueue* eventQueue() const;
 
 #if ENABLE(NOTIFICATIONS)
   NotificationCenter* webkitNotifications() const;
@@ -251,6 +253,8 @@ class WorkerContext : public RefCounted<WorkerContext>,
   EventTargetData m_eventTargetData;
 
   HashSet<Observer*> m_workerObservers;
+
+  OwnPtr<WorkerEventQueue> m_eventQueue;
 };
 
 }  // namespace WebCore
