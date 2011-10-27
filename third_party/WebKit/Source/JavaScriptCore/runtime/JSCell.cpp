@@ -120,8 +120,8 @@ bool JSCell::deletePropertyByIndex(JSCell* cell,
                                                           identifier);
 }
 
-JSObject* JSCell::toThisObject(ExecState* exec) const {
-  return toObject(exec, exec->lexicalGlobalObject());
+JSObject* JSCell::toThisObject(JSCell* cell, ExecState* exec) {
+  return cell->toObject(exec, exec->lexicalGlobalObject());
 }
 
 JSValue JSCell::toPrimitive(ExecState* exec,

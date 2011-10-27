@@ -252,8 +252,9 @@ bool _NPN_Invoke(NPP npp,
     getListFromVariantArgs(exec, args, argCount, rootObject, argList);
     RefPtr<JSGlobalData> globalData(&exec->globalData());
     globalData->timeoutChecker.start();
-    JSValue resultV = JSC::call(exec, function, callType, callData,
-                                obj->imp->toThisObject(exec), argList);
+    JSValue resultV = JSC::call(
+        exec, function, callType, callData,
+        obj->imp->methodTable()->toThisObject(obj->imp, exec), argList);
     globalData->timeoutChecker.stop();
 
     // Convert and return the result of the function call.

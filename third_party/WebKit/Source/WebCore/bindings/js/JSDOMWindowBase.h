@@ -77,7 +77,7 @@ class JSDOMWindowBase : public JSDOMGlobalObject {
   // implementation used only by WebScriptObject
   virtual bool allowsAccessFrom(const JSC::JSGlobalObject*) const;
 
-  virtual JSC::JSObject* toThisObject(JSC::ExecState*) const;
+  static JSC::JSObject* toThisObject(JSC::JSCell*, JSC::ExecState*);
   JSDOMWindowShell* shell() const;
 
   static JSC::JSGlobalData* commonJSGlobalData();

@@ -76,6 +76,9 @@ struct MethodTable {
                                                        unsigned,
                                                        PropertySlot&);
   GetOwnPropertySlotByIndexFunctionPtr getOwnPropertySlotByIndex;
+
+  typedef JSObject* (*ToThisObjectFunctionPtr)(JSCell*, ExecState*);
+  ToThisObjectFunctionPtr toThisObject;
 };
 
 #define CREATE_METHOD_TABLE(ClassName)       \
@@ -89,6 +92,7 @@ struct MethodTable {
       &ClassName::deletePropertyByIndex,     \
       &ClassName::getOwnPropertySlot,        \
       &ClassName::getOwnPropertySlotByIndex, \
+      &ClassName::toThisObject,              \
   },                                         \
       sizeof(ClassName)
 

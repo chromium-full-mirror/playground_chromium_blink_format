@@ -202,9 +202,9 @@ JSObject* JSString::toObject(ExecState* exec,
   return StringObject::create(exec, globalObject, const_cast<JSString*>(this));
 }
 
-JSObject* JSString::toThisObject(ExecState* exec) const {
+JSObject* JSString::toThisObject(JSCell* cell, ExecState* exec) {
   return StringObject::create(exec, exec->lexicalGlobalObject(),
-                              const_cast<JSString*>(this));
+                              static_cast<JSString*>(cell));
 }
 
 bool JSString::getOwnPropertySlot(JSCell* cell,

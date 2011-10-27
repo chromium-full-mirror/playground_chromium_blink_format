@@ -85,7 +85,7 @@ class JSActivation : public JSVariableObject {
                              ExecState*,
                              const Identifier& propertyName);
 
-  virtual JSObject* toThisObject(ExecState*) const;
+  static JSObject* toThisObject(JSCell*, ExecState*);
 
   void copyRegisters(JSGlobalData&);
 

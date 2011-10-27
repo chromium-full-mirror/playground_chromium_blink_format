@@ -105,7 +105,7 @@ class JSCell {
                              const Identifier& propertyName);
   static bool deletePropertyByIndex(JSCell*, ExecState*, unsigned propertyName);
 
-  virtual JSObject* toThisObject(ExecState*) const;
+  static JSObject* toThisObject(JSCell*, ExecState*);
 
   void* vptr() const {
     ASSERT(!isZapped());
@@ -298,10 +298,6 @@ inline JSObject* JSValue::toObject(ExecState* exec,
                                    JSGlobalObject* globalObject) const {
   return isCell() ? asCell()->toObject(exec, globalObject)
                   : toObjectSlowCase(exec, globalObject);
-}
-
-inline JSObject* JSValue::toThisObject(ExecState* exec) const {
-  return isCell() ? asCell()->toThisObject(exec) : toThisObjectSlowCase(exec);
 }
 
 template <typename T>

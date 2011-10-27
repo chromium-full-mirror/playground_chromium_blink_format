@@ -95,7 +95,8 @@ void JSErrorHandler::handleEvent(ScriptExecutionContext* scriptExecutionContext,
                         ? globalData.dynamicGlobalObject
                         : globalObject);
 
-    JSValue thisValue = globalObject->toThisObject(exec);
+    JSValue thisValue =
+        globalObject->methodTable()->toThisObject(globalObject, exec);
 
     globalData.timeoutChecker.start();
     JSValue returnValue =

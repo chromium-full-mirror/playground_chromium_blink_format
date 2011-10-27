@@ -196,7 +196,7 @@ void JSObject::put(JSCell* cell,
         // If this is WebCore's global object then we need to substitute the
         // shell.
         call(exec, setterFunc, callType, callData,
-             thisObject->toThisObject(exec), args);
+             thisObject->methodTable()->toThisObject(thisObject, exec), args);
         return;
       }
 
@@ -640,8 +640,8 @@ UString JSObject::toString(ExecState* exec) const {
   return primitive.toString(exec);
 }
 
-JSObject* JSObject::toThisObject(ExecState*) const {
-  return const_cast<JSObject*>(this);
+JSObject* JSObject::toThisObject(JSCell* cell, ExecState*) {
+  return static_cast<JSObject*>(cell);
 }
 
 JSObject* JSObject::unwrappedObject() {

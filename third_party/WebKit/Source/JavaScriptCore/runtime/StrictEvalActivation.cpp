@@ -42,7 +42,7 @@ bool StrictEvalActivation::deleteProperty(JSCell*,
   return false;
 }
 
-JSObject* StrictEvalActivation::toThisObject(ExecState* exec) const {
+JSObject* StrictEvalActivation::toThisObject(JSCell*, ExecState* exec) {
   return exec->globalThisValue();
 }
 }

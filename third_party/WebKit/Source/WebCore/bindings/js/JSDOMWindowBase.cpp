@@ -146,8 +146,8 @@ void JSDOMWindowBase::willRemoveFromWindowShell() {
   setCurrentEvent(0);
 }
 
-JSObject* JSDOMWindowBase::toThisObject(ExecState*) const {
-  return shell();
+JSObject* JSDOMWindowBase::toThisObject(JSCell* cell, ExecState*) {
+  return static_cast<JSDOMWindowBase*>(cell)->shell();
 }
 
 JSDOMWindowShell* JSDOMWindowBase::shell() const {

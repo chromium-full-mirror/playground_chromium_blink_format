@@ -258,7 +258,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
   void resolveRopeSlowCase(ExecState*, UChar*) const;
   void outOfMemory(ExecState*) const;
 
-  virtual JSObject* toThisObject(ExecState*) const;
+  static JSObject* toThisObject(JSCell*, ExecState*);
 
   // Actually getPropertySlot, not getOwnPropertySlot (see JSCell).
   static bool getOwnPropertySlot(JSCell*,

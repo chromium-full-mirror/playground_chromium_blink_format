@@ -226,7 +226,7 @@ bool JSActivation::deleteProperty(JSCell* cell,
   return Base::deleteProperty(cell, exec, propertyName);
 }
 
-JSObject* JSActivation::toThisObject(ExecState* exec) const {
+JSObject* JSActivation::toThisObject(JSCell*, ExecState* exec) {
   return exec->globalThisValue();
 }
 
