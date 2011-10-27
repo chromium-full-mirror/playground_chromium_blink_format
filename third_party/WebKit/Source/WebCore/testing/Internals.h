@@ -84,6 +84,9 @@ class Internals : public RefCounted<Internals> {
   PassRefPtr<Range> markerRangeForNode(Node*, unsigned, ExceptionCode&);
 
   void setForceCompositingMode(Document*, bool enabled, ExceptionCode&);
+  void setEnableCompositingForFixedPosition(Document*,
+                                            bool enabled,
+                                            ExceptionCode&);
 
   void setEnableScrollAnimator(Document*, bool enabled, ExceptionCode&);
   void setZoomAnimatorTransform(Document*,
