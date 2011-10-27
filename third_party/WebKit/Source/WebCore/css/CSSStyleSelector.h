@@ -331,11 +331,11 @@ class CSSStyleSelector {
   void applyDeclarations(bool important,
                          int startIndex,
                          int endIndex,
-                         bool inheritedOnly = false);
+                         bool& inheritedOnly);
   template <bool firstPass>
   void applyDeclaration(CSSMutableStyleDeclaration*,
                         bool isImportant,
-                        bool inheritedOnly);
+                        bool& inheritedOnly);
 
   void matchPageRules(RuleSet*,
                       bool isLeftPage,
