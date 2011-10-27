@@ -66,6 +66,7 @@ class StyleMultiColData : public RefCounted<StyleMultiColData> {
   unsigned m_breakBefore : 2;  // EPageBreak
   unsigned m_breakAfter : 2;   // EPageBreak
   unsigned m_breakInside : 2;  // EPageBreak
+  unsigned m_axis : 2;         // ColumnAxis
 
  private:
   StyleMultiColData();

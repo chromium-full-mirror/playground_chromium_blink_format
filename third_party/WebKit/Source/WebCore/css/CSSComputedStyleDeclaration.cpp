@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2004 Zack Rusin <zack@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007, 2008, 2009, 2010 Apple Inc. All rights
- * reserved.
+ * Copyright (C) 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011 Apple Inc. All
+ * rights reserved.
  * Copyright (C) 2007 Alexey Proskuryakov <ap@webkit.org>
  * Copyright (C) 2007 Nicholas Shanks <webkit@nickshanks.com>
  * Copyright (C) 2011 Sencha, Inc. All rights reserved.
@@ -124,10 +124,11 @@ static const int computedProperties[] = {
     CSSPropertyWebkitBoxPack, CSSPropertyWebkitBoxReflect,
     CSSPropertyWebkitBoxShadow, CSSPropertyWebkitColorCorrection,
     CSSPropertyWebkitColumnBreakAfter, CSSPropertyWebkitColumnBreakBefore,
-    CSSPropertyWebkitColumnBreakInside, CSSPropertyWebkitColumnCount,
-    CSSPropertyWebkitColumnGap, CSSPropertyWebkitColumnRuleColor,
-    CSSPropertyWebkitColumnRuleStyle, CSSPropertyWebkitColumnRuleWidth,
-    CSSPropertyWebkitColumnSpan, CSSPropertyWebkitColumnWidth,
+    CSSPropertyWebkitColumnBreakInside, CSSPropertyWebkitColumnAxis,
+    CSSPropertyWebkitColumnCount, CSSPropertyWebkitColumnGap,
+    CSSPropertyWebkitColumnRuleColor, CSSPropertyWebkitColumnRuleStyle,
+    CSSPropertyWebkitColumnRuleWidth, CSSPropertyWebkitColumnSpan,
+    CSSPropertyWebkitColumnWidth,
 #if ENABLE(DASHBOARD_SUPPORT)
     CSSPropertyWebkitDashboardRegion,
 #endif
@@ -1495,6 +1496,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
           m_allowVisitedStyle
               ? style->visitedDependentColor(CSSPropertyColor).rgb()
               : style->color().rgb());
+    case CSSPropertyWebkitColumnAxis:
+      return primitiveValueCache->createValue(style->columnAxis());
     case CSSPropertyWebkitColumnCount:
       if (style->hasAutoColumnCount())
         return primitiveValueCache->createIdentifierValue(CSSValueAuto);

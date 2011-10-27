@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Apple Inc.  All rights reserved.
+ * Copyright (C) 2010, 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -39,6 +39,7 @@ class ColumnInfo {
   ColumnInfo()
       : m_desiredColumnWidth(0),
         m_desiredColumnCount(1),
+        m_progressionAxis(InlineAxis),
         m_columnCount(1),
         m_columnHeight(0),
         m_minimumColumnHeight(0),
@@ -51,6 +52,13 @@ class ColumnInfo {
 
   unsigned desiredColumnCount() const { return m_desiredColumnCount; }
   void setDesiredColumnCount(unsigned count) { m_desiredColumnCount = count; }
+
+  enum Axis { InlineAxis, BlockAxis };
+
+  Axis progressionAxis() const { return m_progressionAxis; }
+  void setProgressionAxis(Axis progressionAxis) {
+    m_progressionAxis = progressionAxis;
+  }
 
   unsigned columnCount() const { return m_columnCount; }
   LayoutUnit columnHeight() const { return m_columnHeight; }
@@ -93,6 +101,7 @@ class ColumnInfo {
  private:
   LayoutUnit m_desiredColumnWidth;
   unsigned m_desiredColumnCount;
+  Axis m_progressionAxis;
 
   unsigned m_columnCount;
   LayoutUnit m_columnHeight;

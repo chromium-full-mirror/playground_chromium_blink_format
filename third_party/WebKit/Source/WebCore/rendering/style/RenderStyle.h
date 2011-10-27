@@ -2,8 +2,8 @@
  * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
  *           (C) 2000 Antti Koivisto (koivisto@kde.org)
  *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003, 2005, 2006, 2007, 2008, 2009, 2010 Apple Inc. All rights
- * reserved.
+ * Copyright (C) 2003, 2005, 2006, 2007, 2008, 2009, 2010, 2011 Apple Inc. All
+ * rights reserved.
  * Copyright (C) 2006 Graham Dennis (graham.dennis@gmail.com)
  *
  * This library is free software; you can redistribute it and/or
@@ -1099,6 +1099,14 @@ class RenderStyle : public RefCounted<RenderStyle> {
   EResize resize() const {
     return static_cast<EResize>(rareInheritedData->resize);
   }
+  ColumnAxis columnAxis() const {
+    return static_cast<ColumnAxis>(rareNonInheritedData->m_multiCol->m_axis);
+  }
+  bool hasInlineColumnAxis() const {
+    ColumnAxis axis = columnAxis();
+    return axis == AutoColumnAxis ||
+           isHorizontalWritingMode() == (axis == HorizontalColumnAxis);
+  }
   float columnWidth() const {
     return rareNonInheritedData->m_multiCol->m_width;
   }
@@ -1112,7 +1120,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return rareNonInheritedData->m_multiCol->m_autoCount;
   }
   bool specifiesColumns() const {
-    return !hasAutoColumnCount() || !hasAutoColumnWidth();
+    return !hasAutoColumnCount() || !hasAutoColumnWidth() ||
+           !hasInlineColumnAxis();
   }
   float columnGap() const { return rareNonInheritedData->m_multiCol->m_gap; }
   bool hasNormalColumnGap() const {
@@ -1862,6 +1871,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(rareNonInheritedData, m_borderFit, b);
   }
   void setResize(EResize r) { SET_VAR(rareInheritedData, resize, r); }
+  void setColumnAxis(ColumnAxis axis) {
+    SET_VAR(rareNonInheritedData.access()->m_multiCol, m_axis, axis);
+  }
   void setColumnWidth(float f) {
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_autoWidth, false);
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_width, f);
@@ -2243,6 +2255,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static ECaptionSide initialCaptionSide() { return CAPTOP; }
   static EClear initialClear() { return CNONE; }
   static ColorSpace initialColorSpace() { return ColorSpaceDeviceRGB; }
+  static ColumnAxis initialColumnAxis() { return AutoColumnAxis; }
   static TextDirection initialDirection() { return LTR; }
   static WritingMode initialWritingMode() { return TopToBottomWritingMode; }
   static TextCombine initialTextCombine() { return TextCombineNone; }
