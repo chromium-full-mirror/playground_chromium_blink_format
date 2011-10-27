@@ -271,7 +271,7 @@ static const HashTableValue JSTestObjTableValues[] = {
     {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
-static JSC_CONST_HASHTABLE HashTable JSTestObjTable = {130, 127,
+static JSC_CONST_HASHTABLE HashTable JSTestObjTable = {135, 127,
                                                        JSTestObjTableValues, 0};
 /* Hash table for constructor */
 #if ENABLE(JIT)
@@ -368,13 +368,6 @@ void JSTestObjConstructor::finishCreation(ExecState* exec,
   putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSTestObjPrototype::self(exec, globalObject),
             DontDelete | ReadOnly);
-}
-
-bool JSTestObjConstructor::getOwnPropertySlotVirtual(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 
 bool JSTestObjConstructor::getOwnPropertySlot(JSCell* cell,
@@ -610,7 +603,7 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
 
 #undef THUNK_GENERATOR
 static JSC_CONST_HASHTABLE HashTable JSTestObjPrototypeTable = {
-    133, 127, JSTestObjPrototypeTableValues, 0};
+    137, 127, JSTestObjPrototypeTableValues, 0};
 const ClassInfo JSTestObjPrototype::s_info = {
     "TestObjPrototype", &JSC::JSNonFinalObject::s_info,
     &JSTestObjPrototypeTable, 0, CREATE_METHOD_TABLE(JSTestObjPrototype)};
@@ -618,13 +611,6 @@ const ClassInfo JSTestObjPrototype::s_info = {
 JSObject* JSTestObjPrototype::self(ExecState* exec,
                                    JSGlobalObject* globalObject) {
   return getDOMPrototype<JSTestObj>(exec, globalObject);
-}
-
-bool JSTestObjPrototype::getOwnPropertySlotVirtual(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 
 bool JSTestObjPrototype::getOwnPropertySlot(JSCell* cell,
@@ -665,12 +651,6 @@ JSObject* JSTestObj::createPrototype(ExecState* exec,
       JSTestObjPrototype::createStructure(globalObject->globalData(),
                                           globalObject,
                                           globalObject->objectPrototype()));
-}
-
-bool JSTestObj::getOwnPropertySlotVirtual(ExecState* exec,
-                                          const Identifier& propertyName,
-                                          PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 
 bool JSTestObj::getOwnPropertySlot(JSCell* cell,

@@ -45,9 +45,6 @@ class JSTestMediaQueryListListener : public JSDOMWrapper {
   }
 
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
-  virtual bool getOwnPropertySlotVirtual(JSC::ExecState*,
-                                         const JSC::Identifier& propertyName,
-                                         JSC::PropertySlot&);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
                                  const JSC::Identifier& propertyName,
@@ -103,9 +100,6 @@ class JSTestMediaQueryListListenerPrototype : public JSC::JSNonFinalObject {
   }
 
   static const JSC::ClassInfo s_info;
-  virtual bool getOwnPropertySlotVirtual(JSC::ExecState*,
-                                         const JSC::Identifier&,
-                                         JSC::PropertySlot&);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
                                  const JSC::Identifier&,
@@ -151,9 +145,6 @@ class JSTestMediaQueryListListenerConstructor : public DOMConstructorObject {
     return ptr;
   }
 
-  virtual bool getOwnPropertySlotVirtual(JSC::ExecState*,
-                                         const JSC::Identifier&,
-                                         JSC::PropertySlot&);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
                                  const JSC::Identifier&,

@@ -96,13 +96,6 @@ void JSTestInterfaceConstructor::finishCreation(
             DontDelete | ReadOnly);
 }
 
-bool JSTestInterfaceConstructor::getOwnPropertySlotVirtual(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool JSTestInterfaceConstructor::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
@@ -206,12 +199,6 @@ JSObject* JSTestInterface::createPrototype(ExecState* exec,
       JSTestInterfacePrototype::createStructure(
           globalObject->globalData(), globalObject,
           globalObject->objectPrototype()));
-}
-
-bool JSTestInterface::getOwnPropertySlotVirtual(ExecState* exec,
-                                                const Identifier& propertyName,
-                                                PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 
 bool JSTestInterface::getOwnPropertySlot(JSCell* cell,

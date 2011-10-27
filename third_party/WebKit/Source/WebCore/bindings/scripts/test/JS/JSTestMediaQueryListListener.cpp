@@ -96,13 +96,6 @@ void JSTestMediaQueryListListenerConstructor::finishCreation(
             DontDelete | ReadOnly);
 }
 
-bool JSTestMediaQueryListListenerConstructor::getOwnPropertySlotVirtual(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool JSTestMediaQueryListListenerConstructor::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
@@ -159,13 +152,6 @@ JSObject* JSTestMediaQueryListListenerPrototype::self(
   return getDOMPrototype<JSTestMediaQueryListListener>(exec, globalObject);
 }
 
-bool JSTestMediaQueryListListenerPrototype::getOwnPropertySlotVirtual(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool JSTestMediaQueryListListenerPrototype::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
@@ -211,13 +197,6 @@ JSObject* JSTestMediaQueryListListener::createPrototype(
       JSTestMediaQueryListListenerPrototype::createStructure(
           globalObject->globalData(), globalObject,
           globalObject->objectPrototype()));
-}
-
-bool JSTestMediaQueryListListener::getOwnPropertySlotVirtual(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 
 bool JSTestMediaQueryListListener::getOwnPropertySlot(

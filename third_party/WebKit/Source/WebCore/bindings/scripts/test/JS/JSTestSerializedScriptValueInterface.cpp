@@ -103,13 +103,6 @@ void JSTestSerializedScriptValueInterfaceConstructor::finishCreation(
       DontDelete | ReadOnly);
 }
 
-bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertySlotVirtual(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
-}
-
 bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
@@ -190,13 +183,6 @@ JSObject* JSTestSerializedScriptValueInterface::createPrototype(
       JSTestSerializedScriptValueInterfacePrototype::createStructure(
           globalObject->globalData(), globalObject,
           globalObject->objectPrototype()));
-}
-
-bool JSTestSerializedScriptValueInterface::getOwnPropertySlotVirtual(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
-  return getOwnPropertySlot(this, exec, propertyName, slot);
 }
 
 bool JSTestSerializedScriptValueInterface::getOwnPropertySlot(
