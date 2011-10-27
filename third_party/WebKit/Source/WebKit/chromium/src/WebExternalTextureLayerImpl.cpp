@@ -44,7 +44,9 @@ WebExternalTextureLayerImpl::WebExternalTextureLayerImpl(WebLayerClient* client)
   setFlipped(false);
 }
 
-WebExternalTextureLayerImpl::~WebExternalTextureLayerImpl() {}
+WebExternalTextureLayerImpl::~WebExternalTextureLayerImpl() {
+  setDelegate(0);
+}
 
 bool WebExternalTextureLayerImpl::drawsContent() const {
   return !!textureId();
