@@ -141,19 +141,19 @@ static const int computedProperties[] = {
     CSSPropertyWebkitHyphenateLimitBefore, CSSPropertyWebkitHyphenateLimitLines,
     CSSPropertyWebkitHyphens, CSSPropertyWebkitLineBoxContain,
     CSSPropertyWebkitLineBreak, CSSPropertyWebkitLineClamp,
-    CSSPropertyWebkitLocale, CSSPropertyWebkitMarginBeforeCollapse,
-    CSSPropertyWebkitMarginAfterCollapse, CSSPropertyWebkitMarqueeDirection,
-    CSSPropertyWebkitMarqueeIncrement, CSSPropertyWebkitMarqueeRepetition,
-    CSSPropertyWebkitMarqueeStyle, CSSPropertyWebkitMaskAttachment,
-    CSSPropertyWebkitMaskBoxImage, CSSPropertyWebkitMaskBoxImageOutset,
-    CSSPropertyWebkitMaskBoxImageRepeat, CSSPropertyWebkitMaskBoxImageSlice,
-    CSSPropertyWebkitMaskBoxImageSource, CSSPropertyWebkitMaskBoxImageWidth,
-    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
-    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
-    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
-    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
-    CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
-    CSSPropertyWebkitRtlOrdering,
+    CSSPropertyWebkitLineGrid, CSSPropertyWebkitLocale,
+    CSSPropertyWebkitMarginBeforeCollapse, CSSPropertyWebkitMarginAfterCollapse,
+    CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
+    CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
+    CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskBoxImage,
+    CSSPropertyWebkitMaskBoxImageOutset, CSSPropertyWebkitMaskBoxImageRepeat,
+    CSSPropertyWebkitMaskBoxImageSlice, CSSPropertyWebkitMaskBoxImageSource,
+    CSSPropertyWebkitMaskBoxImageWidth, CSSPropertyWebkitMaskClip,
+    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
+    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
+    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
+    CSSPropertyWebkitNbspMode, CSSPropertyWebkitPerspective,
+    CSSPropertyWebkitPerspectiveOrigin, CSSPropertyWebkitRtlOrdering,
 #if ENABLE(TOUCH_EVENTS)
     CSSPropertyWebkitTapHighlightColor,
 #endif
@@ -2265,6 +2265,11 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return primitiveValueCache->createValue(style->pointerEvents());
     case CSSPropertyWebkitColorCorrection:
       return primitiveValueCache->createValue(style->colorSpace());
+    case CSSPropertyWebkitLineGrid:
+      if (style->lineGrid().isNull())
+        return primitiveValueCache->createIdentifierValue(CSSValueNone);
+      return primitiveValueCache->createValue(style->lineGrid(),
+                                              CSSPrimitiveValue::CSS_STRING);
     case CSSPropertyWebkitWritingMode:
       return primitiveValueCache->createValue(style->writingMode());
     case CSSPropertyWebkitTextCombine:

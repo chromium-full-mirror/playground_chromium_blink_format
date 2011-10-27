@@ -1224,6 +1224,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<RegionOverflow>(rareNonInheritedData->m_regionOverflow);
   }
 
+  const AtomicString& lineGrid() const { return rareInheritedData->m_lineGrid; }
+
   // Apple-specific property getter methods
   EPointerEvents pointerEvents() const {
     return static_cast<EPointerEvents>(inherited_flags._pointerEvents);
@@ -1979,6 +1981,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   // End CSS3 Setters
 
+  void setLineGrid(const AtomicString& lineGrid) {
+    SET_VAR(rareInheritedData, m_lineGrid, lineGrid);
+  }
+
   void setFlowThread(const AtomicString& flowThread) {
     SET_VAR(rareNonInheritedData, m_flowThread, flowThread);
   }
@@ -2388,6 +2394,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static EImageRendering initialImageRendering() { return ImageRenderingAuto; }
   static StyleImage* initialBorderImageSource() { return 0; }
   static StyleImage* initialMaskBoxImageSource() { return 0; }
+
+  static const AtomicString& initialLineGrid() { return nullAtom; }
 
   static const AtomicString& initialFlowThread() { return nullAtom; }
   static const AtomicString& initialRegionThread() { return nullAtom; }

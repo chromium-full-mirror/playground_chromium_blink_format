@@ -56,7 +56,8 @@ StyleRareInheritedData::StyleRareInheritedData()
       m_imageRendering(RenderStyle::initialImageRendering()),
       hyphenationLimitBefore(-1),
       hyphenationLimitAfter(-1),
-      hyphenationLimitLines(-1)
+      hyphenationLimitLines(-1),
+      m_lineGrid(RenderStyle::initialLineGrid())
 #if ENABLE(TOUCH_EVENTS)
       ,
       tapHighlightColor(RenderStyle::initialTapHighlightColor())
@@ -103,7 +104,8 @@ StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
       hyphenationLimitAfter(o.hyphenationLimitAfter),
       hyphenationLimitLines(o.hyphenationLimitLines),
       locale(o.locale),
-      textEmphasisCustomMark(o.textEmphasisCustomMark)
+      textEmphasisCustomMark(o.textEmphasisCustomMark),
+      m_lineGrid(o.m_lineGrid)
 #if ENABLE(TOUCH_EVENTS)
       ,
       tapHighlightColor(o.tapHighlightColor)
@@ -152,7 +154,7 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
          hyphenationString == o.hyphenationString && locale == o.locale &&
          textEmphasisCustomMark == o.textEmphasisCustomMark &&
          QuotesData::equal(quotes.get(), o.quotes.get()) &&
-         m_imageRendering == o.m_imageRendering;
+         m_lineGrid == o.m_lineGrid && m_imageRendering == o.m_imageRendering;
 }
 
 bool StyleRareInheritedData::shadowDataEquivalent(
