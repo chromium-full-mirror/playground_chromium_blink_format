@@ -82,8 +82,8 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   virtual PlatformLayer* pluginLayer();
 #endif
   virtual bool isTransparent();
-  virtual void geometryDidChange(const WebCore::IntRect& frameRect,
-                                 const WebCore::IntRect& clipRect);
+  virtual void deprecatedGeometryDidChange(const WebCore::IntRect& frameRect,
+                                           const WebCore::IntRect& clipRect);
   virtual void visibilityDidChange();
   virtual void frameDidFinishLoading(uint64_t requestID);
   virtual void frameDidFail(uint64_t requestID, bool wasCancelled);
