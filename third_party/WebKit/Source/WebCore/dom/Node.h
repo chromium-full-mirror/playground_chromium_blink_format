@@ -83,7 +83,7 @@ class SVGUseElement;
 class TagNodeList;
 class TreeScope;
 
-struct MutationObserverEntry;
+struct MutationObserverRegistration;
 
 typedef int ExceptionCode;
 
@@ -684,16 +684,20 @@ class Node : public EventTarget,
 
 #if ENABLE(MUTATION_OBSERVERS)
   void getRegisteredMutationObserversOfType(
-      Vector<WebKitMutationObserver*>&,
+      HashMap<WebKitMutationObserver*, MutationObserverOptions>&,
       WebKitMutationObserver::MutationType);
 
   enum MutationRegistrationResult{MutationObserverRegistered,
                                   MutationRegistrationOptionsReset};
   MutationRegistrationResult registerMutationObserver(
       PassRefPtr<WebKitMutationObserver>,
-      MutationObserverOptions);
+      MutationObserverOptions,
+      Node* registrationNode = 0);
 
-  void unregisterMutationObserver(PassRefPtr<WebKitMutationObserver>);
+  void unregisterMutationObserver(PassRefPtr<WebKitMutationObserver>,
+                                  Node* registrationNode = 0);
+
+  void notifyMutationObserversNodeWillDetach();
 #endif  // ENABLE(MUTATION_OBSERVERS)
 
  private:
@@ -834,7 +838,7 @@ class Node : public EventTarget,
   void trackForDebugging();
 
 #if ENABLE(MUTATION_OBSERVERS)
-  Vector<MutationObserverEntry>* mutationObserverEntries();
+  Vector<MutationObserverRegistration>* mutationObserverRegistry();
 #endif
 
   mutable uint32_t m_nodeFlags;

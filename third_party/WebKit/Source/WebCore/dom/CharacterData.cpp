@@ -203,13 +203,15 @@ void CharacterData::updateRenderer(unsigned offsetOfReplacedData,
 
 void CharacterData::dispatchModifiedEvent(StringImpl* oldData) {
 #if ENABLE(MUTATION_OBSERVERS)
-  Vector<WebKitMutationObserver*> observers;
+  HashMap<WebKitMutationObserver*, MutationObserverOptions> observers;
   getRegisteredMutationObserversOfType(observers,
                                        WebKitMutationObserver::CharacterData);
   if (!observers.isEmpty()) {
     RefPtr<MutationRecord> mutation = MutationRecord::createCharacterData(this);
-    for (size_t i = 0; i < observers.size(); ++i)
-      observers[i]->enqueueMutationRecord(mutation);
+    for (HashMap<WebKitMutationObserver*, MutationObserverOptions>::iterator
+             iter = observers.begin();
+         iter != observers.end(); ++iter)
+      iter->first->enqueueMutationRecord(mutation);
   }
 #endif
   if (parentNode())
