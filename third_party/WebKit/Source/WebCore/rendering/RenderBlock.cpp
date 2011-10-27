@@ -6641,7 +6641,13 @@ void RenderBlock::updateFirstLetter() {
     } else if (currChild->isReplaced() || currChild->isRenderButton() ||
                currChild->isMenuList())
       break;
-    else
+    else if (currChild->style()->hasPseudoStyle(FIRST_LETTER) &&
+             currChild->canHaveChildren()) {
+      // We found a lower-level node with first-letter, which supersedes the
+      // higher-level style
+      firstLetterBlock = currChild;
+      currChild = currChild->firstChild();
+    } else
       currChild = currChild->firstChild();
   }
 
