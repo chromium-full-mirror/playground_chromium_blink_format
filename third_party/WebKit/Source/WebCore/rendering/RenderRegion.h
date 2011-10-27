@@ -52,6 +52,8 @@ class RenderRegion : public RenderReplaced {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
+  virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
+
   void setRegionRect(const LayoutRect& rect) { m_regionRect = rect; }
   LayoutRect regionRect() const { return m_regionRect; }
   LayoutRect regionOverflowRect() const;
@@ -64,6 +66,11 @@ class RenderRegion : public RenderReplaced {
   // Valid regions do not create circular dependencies with other flows.
   bool isValid() const { return m_isValid; }
   void setIsValid(bool valid) { m_isValid = valid; }
+
+  bool hasCustomRegionStyle() const { return m_hasCustomRegionStyle; }
+  void setHasCustomRegionStyle(bool hasCustomRegionStyle) {
+    m_hasCustomRegionStyle = hasCustomRegionStyle;
+  }
 
   virtual void layout();
 
@@ -103,6 +110,7 @@ class RenderRegion : public RenderReplaced {
   HashMap<const RenderBox*, RenderBoxRegionInfo*> m_renderBoxRegionInfo;
 
   bool m_isValid;
+  bool m_hasCustomRegionStyle;
 };
 
 inline RenderRegion* toRenderRegion(RenderObject* object) {
