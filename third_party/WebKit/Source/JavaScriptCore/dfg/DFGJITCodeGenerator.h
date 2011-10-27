@@ -1690,8 +1690,8 @@ class JITCodeGenerator {
                                   GPRReg resultPayload,
                                   int startConstant,
                                   int numConstants) {
-    setupArgumentsWithExecState(TrustedImmPtr(startConstant),
-                                TrustedImmPtr(numConstants));
+    setupArgumentsWithExecState(TrustedImm32(startConstant),
+                                TrustedImm32(numConstants));
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
   }
