@@ -93,6 +93,7 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   void paintRect(const WebKit::WebRect&);
   void updatePaintRect(const WebKit::WebRect&);
   void paintInvalidatedRegion();
+  void paintPagesWithBoundaries();
   SkCanvas* canvas();
   void displayRepaintMask();
 
