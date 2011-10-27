@@ -1068,6 +1068,7 @@ void DumpRenderTreeSupportQt::setInteractiveFormValidationEnabled(
     corePage->settings()->setInteractiveFormValidationEnabled(enable);
 }
 
+#ifndef QT_NO_MENU
 static QStringList iterateContextMenu(QMenu* menu) {
   if (!menu)
     return QStringList();
@@ -1084,6 +1085,7 @@ static QStringList iterateContextMenu(QMenu* menu) {
   }
   return items;
 }
+#endif
 
 QStringList DumpRenderTreeSupportQt::contextMenu(QWebPage* page) {
 #ifndef QT_NO_CONTEXTMENU
