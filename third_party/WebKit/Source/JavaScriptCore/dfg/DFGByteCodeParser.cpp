@@ -51,7 +51,6 @@ class ByteCodeParser {
         m_graph(graph),
         m_currentBlock(0),
         m_currentIndex(0),
-        m_parseFailed(false),
         m_constantUndefined(UINT_MAX),
         m_constantNull(UINT_MAX),
         m_constantNaN(UINT_MAX),
@@ -76,7 +75,7 @@ class ByteCodeParser {
 
  private:
   // Just parse from m_currentIndex to the end of the current CodeBlock.
-  bool parseCodeBlock();
+  void parseCodeBlock();
 
   // Helper for min and max.
   bool handleMinMax(bool usesResult,
@@ -745,9 +744,6 @@ class ByteCodeParser {
   // The bytecode index of the current instruction being generated.
   unsigned m_currentIndex;
 
-  // Record failures due to unimplemented functionality or regressions.
-  bool m_parseFailed;
-
   // We use these values during code generation, and to avoid the need for
   // special handling we make sure they are available as constants in the
   // CodeBlock's constant pool. These variables are initialized to
@@ -895,7 +891,7 @@ class ByteCodeParser {
 
 #define LAST_OPCODE(name)                \
   m_currentIndex += OPCODE_LENGTH(name); \
-  return !m_parseFailed
+  return shouldContinueParsing
 
 void ByteCodeParser::handleCall(Interpreter* interpreter,
                                 Instruction* currentInstruction,
@@ -1360,6 +1356,8 @@ void ByteCodeParser::prepareToParseBlock() {
 }
 
 bool ByteCodeParser::parseBlock(unsigned limit) {
+  bool shouldContinueParsing = true;
+
   // If we are the first basic block, introduce markers for arguments. This
   // allows
   // us to track if a use of an argument may use the actual argument passed, as
@@ -1409,7 +1407,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
             limit, m_currentBlock);
 #endif
       }
-      return !m_parseFailed;
+      return shouldContinueParsing;
     }
 
     // Switch on the current bytecode opcode.
@@ -2294,7 +2292,13 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
             setDirect(m_inlineStackTop->m_returnValue,
                       get(currentInstruction[1].u.operand));
           m_inlineStackTop->m_didReturn = true;
-          if (!m_inlineStackTop->m_unlinkedBlocks.isEmpty()) {
+          if (m_inlineStackTop->m_unlinkedBlocks.isEmpty()) {
+            // If we're returning from the first block, then we're done parsing.
+            ASSERT(m_inlineStackTop->m_callsiteBlockHead ==
+                   m_graph.m_blocks.size() - 1);
+            shouldContinueParsing = false;
+            LAST_OPCODE(op_ret);
+          } else {
             // If inlining created blocks, and we're doing a return, then we
             // need some
             // special linking.
@@ -2724,7 +2728,7 @@ ByteCodeParser::InlineStackEntry::InlineStackEntry(
   byteCodeParser->m_inlineStackTop = this;
 }
 
-bool ByteCodeParser::parseCodeBlock() {
+void ByteCodeParser::parseCodeBlock() {
   CodeBlock* codeBlock = m_inlineStackTop->m_codeBlock;
 
   for (unsigned jumpTargetIndex = 0;
@@ -2802,28 +2806,33 @@ bool ByteCodeParser::parseCodeBlock() {
         }
       }
 
-      if (!parseBlock(limit))
-        return false;
+      bool shouldContinueParsing = parseBlock(limit);
+
       // We should not have gone beyond the limit.
       ASSERT(m_currentIndex <= limit);
 
       // We should have planted a terminal, or we just gave up because
       // we realized that the jump target information is imprecise, or we
-      // are at the end of an inline function.
+      // are at the end of an inline function, or we realized that we
+      // should stop parsing because there was a return in the first
+      // basic block.
       ASSERT(m_currentBlock->begin == m_graph.size() ||
              m_graph.last().isTerminal() ||
              (m_currentIndex == codeBlock->instructions().size() &&
-              m_inlineStackTop->m_inlineCallFrame));
+              m_inlineStackTop->m_inlineCallFrame) ||
+             !shouldContinueParsing);
 
       m_currentBlock->end = m_graph.size();
+
+      if (!shouldContinueParsing)
+        return;
+
       m_currentBlock = 0;
     } while (m_currentIndex < limit);
   }
 
   // Should have reached the end of the instructions.
   ASSERT(m_currentIndex == codeBlock->instructions().size());
-
-  return true;
 }
 
 bool ByteCodeParser::parse() {
