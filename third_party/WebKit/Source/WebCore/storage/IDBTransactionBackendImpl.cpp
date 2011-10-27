@@ -56,6 +56,8 @@ IDBTransactionBackendImpl::IDBTransactionBackendImpl(
       m_taskEventTimer(this, &IDBTransactionBackendImpl::taskEventTimerFired),
       m_pendingEvents(0) {
   ASSERT(m_objectStoreNames);
+  ASSERT(m_mode == IDBTransaction::VERSION_CHANGE ||
+         !m_objectStoreNames->isEmpty());
   m_database->transactionCoordinator()->didCreateTransaction(this);
 }
 
@@ -73,7 +75,8 @@ IDBTransactionBackendImpl::objectStore(const String& name, ExceptionCode& ec) {
   }
 
   // Does a linear search, but it really shouldn't be that slow in practice.
-  if (!m_objectStoreNames->isEmpty() && !m_objectStoreNames->contains(name)) {
+  if (m_mode != IDBTransaction::VERSION_CHANGE &&
+      !m_objectStoreNames->contains(name)) {
     ec = IDBDatabaseException::NOT_FOUND_ERR;
     return 0;
   }
