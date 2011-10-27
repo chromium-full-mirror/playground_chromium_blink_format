@@ -96,7 +96,7 @@ static void addHeader(HTTPHeaderMap* map,
                       const WebString& value) {
   pair<HTTPHeaderMap::iterator, bool> result = map->add(name, value);
   if (!result.second)
-    result.first->second += "\n" + String(value);
+    result.first->second += ", " + String(value);
 }
 
 void WebHTTPLoadInfo::addRequestHeader(const WebString& name,
