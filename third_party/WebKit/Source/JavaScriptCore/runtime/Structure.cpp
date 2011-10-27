@@ -418,7 +418,7 @@ Structure* Structure::changePrototypeTransition(JSGlobalData& globalData,
 
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
-      structure->copyPropertyTable(globalData, transition);
+      structure->copyPropertyTableForPinning(globalData, transition);
   transition->pin();
 
   return transition;
@@ -438,7 +438,7 @@ Structure* Structure::despecifyFunctionTransition(
 
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
-      structure->copyPropertyTable(globalData, transition);
+      structure->copyPropertyTableForPinning(globalData, transition);
   transition->pin();
 
   if (transition->m_specificFunctionThrashCount ==
@@ -460,7 +460,7 @@ Structure* Structure::getterSetterTransition(JSGlobalData& globalData,
 
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
-      structure->copyPropertyTable(globalData, transition);
+      structure->copyPropertyTableForPinning(globalData, transition);
   transition->pin();
 
   return transition;
@@ -475,7 +475,7 @@ Structure* Structure::toDictionaryTransition(JSGlobalData& globalData,
 
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
-      structure->copyPropertyTable(globalData, transition);
+      structure->copyPropertyTableForPinning(globalData, transition);
   transition->m_dictionaryKind = kind;
   transition->pin();
 
@@ -532,7 +532,7 @@ Structure* Structure::preventExtensionsTransition(JSGlobalData& globalData,
 
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
-      structure->copyPropertyTable(globalData, transition);
+      structure->copyPropertyTableForPinning(globalData, transition);
   transition->m_preventExtensions = true;
   transition->pin();
 
@@ -613,7 +613,7 @@ size_t Structure::addPropertyWithoutTransition(JSGlobalData& globalData,
   if (m_specificFunctionThrashCount == maxSpecificFunctionThrashCount)
     specificValue = 0;
 
-  materializePropertyMapIfNecessary(globalData);
+  materializePropertyMapIfNecessaryForPinning(globalData);
 
   pin();
 
@@ -630,7 +630,7 @@ size_t Structure::removePropertyWithoutTransition(
   ASSERT(isUncacheableDictionary());
   ASSERT(!m_enumerationCache);
 
-  materializePropertyMapIfNecessary(globalData);
+  materializePropertyMapIfNecessaryForPinning(globalData);
 
   pin();
   size_t offset = remove(propertyName);
@@ -638,6 +638,7 @@ size_t Structure::removePropertyWithoutTransition(
 }
 
 void Structure::pin() {
+  ASSERT(m_propertyTable);
   m_isPinnedPropertyTable = true;
   m_previous.clear();
   m_nameInPrevious.clear();
@@ -673,6 +674,14 @@ PassOwnPtr<PropertyTable> Structure::copyPropertyTable(JSGlobalData& globalData,
   return adoptPtr(m_propertyTable
                       ? new PropertyTable(globalData, owner, *m_propertyTable)
                       : 0);
+}
+
+PassOwnPtr<PropertyTable> Structure::copyPropertyTableForPinning(
+    JSGlobalData& globalData,
+    Structure* owner) {
+  return adoptPtr(m_propertyTable
+                      ? new PropertyTable(globalData, owner, *m_propertyTable)
+                      : new PropertyTable(m_offset == noOffset ? 0 : m_offset));
 }
 
 size_t Structure::get(JSGlobalData& globalData,
