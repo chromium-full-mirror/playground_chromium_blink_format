@@ -218,45 +218,43 @@ bool RenderFlexibleBox::isLeftToRightFlow() const {
   return style()->isLeftToRightDirection();
 }
 
-Length RenderFlexibleBox::flowAwareLogicalWidthLengthForChild(
-    RenderBox* child) const {
+Length RenderFlexibleBox::mainAxisLengthForChild(RenderBox* child) const {
   return isHorizontalFlow() ? child->style()->width()
                             : child->style()->height();
 }
 
-bool RenderFlexibleBox::isFlowAwareLogicalHeightAuto() const {
-  Length height = isHorizontalFlow() ? style()->height() : style()->width();
-  return height.isAuto();
+Length RenderFlexibleBox::crossAxisLength() const {
+  return isHorizontalFlow() ? style()->height() : style()->width();
 }
 
-void RenderFlexibleBox::setFlowAwareLogicalHeight(LayoutUnit size) {
+void RenderFlexibleBox::setCrossAxisExtent(LayoutUnit extent) {
   if (isHorizontalFlow())
-    setHeight(size);
+    setHeight(extent);
   else
-    setWidth(size);
+    setWidth(extent);
 }
 
-LayoutUnit RenderFlexibleBox::flowAwareLogicalHeightForChild(RenderBox* child) {
+LayoutUnit RenderFlexibleBox::crossAxisExtentForChild(RenderBox* child) {
   return isHorizontalFlow() ? child->height() : child->width();
 }
 
-LayoutUnit RenderFlexibleBox::flowAwareLogicalWidthForChild(RenderBox* child) {
+LayoutUnit RenderFlexibleBox::mainAxisExtentForChild(RenderBox* child) {
   return isHorizontalFlow() ? child->width() : child->height();
 }
 
-LayoutUnit RenderFlexibleBox::flowAwareLogicalHeight() const {
+LayoutUnit RenderFlexibleBox::crossAxisExtent() const {
   return isHorizontalFlow() ? height() : width();
 }
 
-LayoutUnit RenderFlexibleBox::flowAwareLogicalWidth() const {
+LayoutUnit RenderFlexibleBox::mainAxisExtent() const {
   return isHorizontalFlow() ? width() : height();
 }
 
-LayoutUnit RenderFlexibleBox::flowAwareContentLogicalHeight() const {
+LayoutUnit RenderFlexibleBox::crossAxisContentExtent() const {
   return isHorizontalFlow() ? contentHeight() : contentWidth();
 }
 
-LayoutUnit RenderFlexibleBox::flowAwareContentLogicalWidth() const {
+LayoutUnit RenderFlexibleBox::mainAxisContentExtent() const {
   return isHorizontalFlow() ? contentWidth() : contentHeight();
 }
 
@@ -315,7 +313,7 @@ LayoutUnit RenderFlexibleBox::flowAwareBorderAfter() const {
   return borderBottom();
 }
 
-LayoutUnit RenderFlexibleBox::flowAwareBorderAndPaddingLogicalHeight() const {
+LayoutUnit RenderFlexibleBox::crossAxisBorderAndPaddingExtent() const {
   return isHorizontalFlow() ? borderAndPaddingHeight()
                             : borderAndPaddingWidth();
 }
@@ -402,13 +400,13 @@ LayoutUnit RenderFlexibleBox::flowAwareMarginAfterForChild(
   return marginBottom();
 }
 
-LayoutUnit RenderFlexibleBox::flowAwareMarginLogicalHeightForChild(
+LayoutUnit RenderFlexibleBox::crossAxisMarginExtentForChild(
     RenderBox* child) const {
   return isHorizontalFlow() ? child->marginTop() + child->marginBottom()
                             : child->marginLeft() + child->marginRight();
 }
 
-LayoutPoint RenderFlexibleBox::flowAwareLogicalLocationForChild(
+LayoutPoint RenderFlexibleBox::flowAwareLocationForChild(
     RenderBox* child) const {
   return isHorizontalFlow() ? child->location()
                             : child->location().transposedPoint();
@@ -444,7 +442,7 @@ void RenderFlexibleBox::setFlowAwareMarginEndForChild(RenderBox* child,
   }
 }
 
-void RenderFlexibleBox::setFlowAwareLogicalLocationForChild(
+void RenderFlexibleBox::setFlowAwareLocationForChild(
     RenderBox* child,
     const LayoutPoint& location) {
   if (isHorizontalFlow())
@@ -453,13 +451,13 @@ void RenderFlexibleBox::setFlowAwareLogicalLocationForChild(
     child->setLocation(location.transposedPoint());
 }
 
-LayoutUnit RenderFlexibleBox::logicalBorderAndPaddingWidthForChild(
+LayoutUnit RenderFlexibleBox::mainAxisBorderAndPaddingExtentForChild(
     RenderBox* child) const {
   return isHorizontalFlow() ? child->borderAndPaddingWidth()
                             : child->borderAndPaddingHeight();
 }
 
-LayoutUnit RenderFlexibleBox::logicalScrollbarHeightForChild(
+LayoutUnit RenderFlexibleBox::mainAxisScrollbarExtentForChild(
     RenderBox* child) const {
   return isHorizontalFlow() ? child->verticalScrollbarWidth()
                             : child->horizontalScrollbarHeight();
@@ -481,30 +479,30 @@ Length RenderFlexibleBox::marginEndStyleForChild(RenderBox* child) const {
                              : child->style()->marginTop();
 }
 
-LayoutUnit RenderFlexibleBox::preferredLogicalContentWidthForFlexItem(
+LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForFlexItem(
     RenderBox* child) const {
-  Length logicalWidthLength = flowAwareLogicalWidthLengthForChild(child);
-  if (logicalWidthLength.isAuto()) {
-    LayoutUnit logicalWidth = hasOrthogonalFlow(child)
-                                  ? child->logicalHeight()
-                                  : child->maxPreferredLogicalWidth();
-    return logicalWidth - logicalBorderAndPaddingWidthForChild(child) -
-           logicalScrollbarHeightForChild(child);
+  Length mainAxisLength = mainAxisLengthForChild(child);
+  if (mainAxisLength.isAuto()) {
+    LayoutUnit mainAxisExtent = hasOrthogonalFlow(child)
+                                    ? child->logicalHeight()
+                                    : child->maxPreferredLogicalWidth();
+    return mainAxisExtent - mainAxisBorderAndPaddingExtentForChild(child) -
+           mainAxisScrollbarExtentForChild(child);
   }
-  return logicalWidthLength.calcMinValue(flowAwareContentLogicalWidth());
+  return mainAxisLength.calcMinValue(mainAxisContentExtent());
 }
 
 void RenderFlexibleBox::layoutInlineDirection(bool relayoutChildren) {
-  LayoutUnit preferredLogicalWidth;
+  LayoutUnit preferredMainAxisExtent;
   float totalPositiveFlexibility;
   float totalNegativeFlexibility;
   TreeOrderIterator treeIterator(this);
 
-  computePreferredLogicalWidth(relayoutChildren, treeIterator,
-                               preferredLogicalWidth, totalPositiveFlexibility,
-                               totalNegativeFlexibility);
+  computePreferredMainAxisExtent(
+      relayoutChildren, treeIterator, preferredMainAxisExtent,
+      totalPositiveFlexibility, totalNegativeFlexibility);
   LayoutUnit availableFreeSpace =
-      flowAwareContentLogicalWidth() - preferredLogicalWidth;
+      mainAxisContentExtent() - preferredMainAxisExtent;
 
   FlexOrderIterator flexIterator(this, treeIterator.flexOrderValues());
   InflexibleFlexItemSize inflexibleItems;
@@ -520,43 +518,44 @@ void RenderFlexibleBox::layoutInlineDirection(bool relayoutChildren) {
       flexIterator, childSizes, availableFreeSpace, totalPositiveFlexibility);
 }
 
-float RenderFlexibleBox::logicalPositiveFlexForChild(RenderBox* child) const {
+float RenderFlexibleBox::positiveFlexForChild(RenderBox* child) const {
   return isHorizontalFlow() ? child->style()->flexboxWidthPositiveFlex()
                             : child->style()->flexboxHeightPositiveFlex();
 }
 
-float RenderFlexibleBox::logicalNegativeFlexForChild(RenderBox* child) const {
+float RenderFlexibleBox::negativeFlexForChild(RenderBox* child) const {
   return isHorizontalFlow() ? child->style()->flexboxWidthNegativeFlex()
                             : child->style()->flexboxHeightNegativeFlex();
 }
 
-LayoutUnit RenderFlexibleBox::availableLogicalHeightForChild(RenderBox* child) {
-  LayoutUnit contentLogicalHeight = flowAwareContentLogicalHeight();
-  LayoutUnit currentChildHeight = flowAwareMarginLogicalHeightForChild(child) +
-                                  flowAwareLogicalHeightForChild(child);
-  return contentLogicalHeight - currentChildHeight;
+LayoutUnit RenderFlexibleBox::availableAlignmentSpaceForChild(
+    RenderBox* child) {
+  LayoutUnit crossContentExtent = crossAxisContentExtent();
+  LayoutUnit childCrossExtent =
+      crossAxisMarginExtentForChild(child) + crossAxisExtentForChild(child);
+  return crossContentExtent - childCrossExtent;
 }
 
 LayoutUnit RenderFlexibleBox::marginBoxAscent(RenderBox* child) {
   LayoutUnit ascent = child->firstLineBoxBaseline();
   if (ascent == -1)
-    ascent = flowAwareLogicalHeightForChild(child) +
-             flowAwareMarginAfterForChild(child);
+    ascent =
+        crossAxisExtentForChild(child) + flowAwareMarginAfterForChild(child);
   return ascent + flowAwareMarginBeforeForChild(child);
 }
 
-void RenderFlexibleBox::computePreferredLogicalWidth(
+void RenderFlexibleBox::computePreferredMainAxisExtent(
     bool relayoutChildren,
     TreeOrderIterator& iterator,
-    LayoutUnit& preferredLogicalWidth,
+    LayoutUnit& preferredMainAxisExtent,
     float& totalPositiveFlexibility,
     float& totalNegativeFlexibility) {
-  preferredLogicalWidth = 0;
+  preferredMainAxisExtent = 0;
   totalPositiveFlexibility = totalNegativeFlexibility = 0;
 
-  LayoutUnit flexboxAvailableLogicalWidth = flowAwareContentLogicalWidth();
+  LayoutUnit flexboxAvailableContentExtent = mainAxisContentExtent();
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
-    if (flowAwareLogicalWidthLengthForChild(child).isAuto()) {
+    if (mainAxisLengthForChild(child).isAuto()) {
       child->clearOverrideSize();
       if (!relayoutChildren)
         child->setChildNeedsLayout(true);
@@ -568,23 +567,23 @@ void RenderFlexibleBox::computePreferredLogicalWidth(
     // computes the start/end margins.
     if (isHorizontalFlow()) {
       child->setMarginLeft(child->style()->marginLeft().calcMinValue(
-          flexboxAvailableLogicalWidth));
+          flexboxAvailableContentExtent));
       child->setMarginRight(child->style()->marginRight().calcMinValue(
-          flexboxAvailableLogicalWidth));
-      preferredLogicalWidth += child->marginLeft() + child->marginRight();
+          flexboxAvailableContentExtent));
+      preferredMainAxisExtent += child->marginLeft() + child->marginRight();
     } else {
       child->setMarginTop(child->style()->marginTop().calcMinValue(
-          flexboxAvailableLogicalWidth));
+          flexboxAvailableContentExtent));
       child->setMarginBottom(child->style()->marginBottom().calcMinValue(
-          flexboxAvailableLogicalWidth));
-      preferredLogicalWidth += child->marginTop() + child->marginBottom();
+          flexboxAvailableContentExtent));
+      preferredMainAxisExtent += child->marginTop() + child->marginBottom();
     }
 
-    preferredLogicalWidth += logicalBorderAndPaddingWidthForChild(child);
-    preferredLogicalWidth += preferredLogicalContentWidthForFlexItem(child);
+    preferredMainAxisExtent += mainAxisBorderAndPaddingExtentForChild(child);
+    preferredMainAxisExtent += preferredMainAxisContentExtentForFlexItem(child);
 
-    totalPositiveFlexibility += logicalPositiveFlexForChild(child);
-    totalNegativeFlexibility += logicalNegativeFlexForChild(child);
+    totalPositiveFlexibility += positiveFlexForChild(child);
+    totalNegativeFlexibility += negativeFlexForChild(child);
   }
 }
 
@@ -598,16 +597,16 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithmInlineDirection(
     WTF::Vector<LayoutUnit>& childSizes) {
   childSizes.clear();
 
-  LayoutUnit flexboxAvailableLogicalWidth = flowAwareContentLogicalWidth();
+  LayoutUnit flexboxAvailableContentExtent = mainAxisContentExtent();
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
     LayoutUnit childPreferredSize;
     if (inflexibleItems.contains(child))
       childPreferredSize = inflexibleItems.get(child);
     else {
-      childPreferredSize = preferredLogicalContentWidthForFlexItem(child);
+      childPreferredSize = preferredMainAxisContentExtentForFlexItem(child);
       if (availableFreeSpace > 0 && totalPositiveFlexibility > 0) {
         childPreferredSize +=
-            lroundf(availableFreeSpace * logicalPositiveFlexForChild(child) /
+            lroundf(availableFreeSpace * positiveFlexForChild(child) /
                     totalPositiveFlexibility);
 
         Length childLogicalMaxWidth = isHorizontalFlow()
@@ -616,19 +615,20 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithmInlineDirection(
         if (!childLogicalMaxWidth.isUndefined() &&
             childLogicalMaxWidth.isSpecified() &&
             childPreferredSize >
-                childLogicalMaxWidth.calcValue(flexboxAvailableLogicalWidth)) {
+                childLogicalMaxWidth.calcValue(flexboxAvailableContentExtent)) {
           childPreferredSize =
-              childLogicalMaxWidth.calcValue(flexboxAvailableLogicalWidth);
-          availableFreeSpace -= childPreferredSize -
-                                preferredLogicalContentWidthForFlexItem(child);
-          totalPositiveFlexibility -= logicalPositiveFlexForChild(child);
+              childLogicalMaxWidth.calcValue(flexboxAvailableContentExtent);
+          availableFreeSpace -=
+              childPreferredSize -
+              preferredMainAxisContentExtentForFlexItem(child);
+          totalPositiveFlexibility -= positiveFlexForChild(child);
 
           inflexibleItems.set(child, childPreferredSize);
           return false;
         }
       } else if (availableFreeSpace < 0 && totalNegativeFlexibility > 0) {
         childPreferredSize +=
-            lroundf(availableFreeSpace * logicalNegativeFlexForChild(child) /
+            lroundf(availableFreeSpace * negativeFlexForChild(child) /
                     totalNegativeFlexibility);
 
         Length childLogicalMinWidth = isHorizontalFlow()
@@ -637,12 +637,13 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithmInlineDirection(
         if (!childLogicalMinWidth.isUndefined() &&
             childLogicalMinWidth.isSpecified() &&
             childPreferredSize <
-                childLogicalMinWidth.calcValue(flexboxAvailableLogicalWidth)) {
+                childLogicalMinWidth.calcValue(flexboxAvailableContentExtent)) {
           childPreferredSize =
-              childLogicalMinWidth.calcValue(flexboxAvailableLogicalWidth);
-          availableFreeSpace += preferredLogicalContentWidthForFlexItem(child) -
-                                childPreferredSize;
-          totalNegativeFlexibility -= logicalNegativeFlexForChild(child);
+              childLogicalMinWidth.calcValue(flexboxAvailableContentExtent);
+          availableFreeSpace +=
+              preferredMainAxisContentExtentForFlexItem(child) -
+              childPreferredSize;
+          totalNegativeFlexibility -= negativeFlexForChild(child);
 
           inflexibleItems.set(child, childPreferredSize);
           return false;
@@ -684,57 +685,56 @@ void RenderFlexibleBox::layoutAndPlaceChildrenInlineDirection(
   }
 
   LayoutUnit logicalTop = flowAwareBorderBefore() + flowAwarePaddingBefore();
-  LayoutUnit totalLogicalWidth = flowAwareLogicalWidth();
-  if (isFlowAwareLogicalHeightAuto())
-    setFlowAwareLogicalHeight(0);
+  LayoutUnit totalMainExtent = mainAxisExtent();
+  if (crossAxisLength().isAuto())
+    setCrossAxisExtent(0);
   LayoutUnit maxAscent = 0, maxDescent = 0;  // Used when flex-align: baseline.
   size_t i = 0;
   for (RenderBox *child = iterator.first(); child;
        child = iterator.next(), ++i) {
     LayoutUnit childPreferredSize =
-        childSizes[i] + logicalBorderAndPaddingWidthForChild(child);
+        childSizes[i] + mainAxisBorderAndPaddingExtentForChild(child);
     setLogicalOverrideSize(child, childPreferredSize);
     child->setChildNeedsLayout(true);
     child->layoutIfNeeded();
 
     if (child->style()->flexAlign() == AlignBaseline) {
       LayoutUnit ascent = marginBoxAscent(child);
-      LayoutUnit descent = (flowAwareMarginLogicalHeightForChild(child) +
-                            flowAwareLogicalHeightForChild(child)) -
+      LayoutUnit descent = (crossAxisMarginExtentForChild(child) +
+                            crossAxisExtentForChild(child)) -
                            ascent;
 
       maxAscent = std::max(maxAscent, ascent);
       maxDescent = std::max(maxDescent, descent);
 
       // FIXME: add flowAwareScrollbarLogicalHeight.
-      if (isFlowAwareLogicalHeightAuto())
-        setFlowAwareLogicalHeight(
-            std::max(flowAwareLogicalHeight(),
-                     flowAwareBorderAndPaddingLogicalHeight() +
-                         flowAwareMarginLogicalHeightForChild(child) +
-                         maxAscent + maxDescent + scrollbarLogicalHeight()));
-    } else if (isFlowAwareLogicalHeightAuto())
-      setFlowAwareLogicalHeight(
-          std::max(flowAwareLogicalHeight(),
-                   flowAwareBorderAndPaddingLogicalHeight() +
-                       flowAwareMarginLogicalHeightForChild(child) +
-                       flowAwareLogicalHeightForChild(child) +
-                       scrollbarLogicalHeight()));
+      if (crossAxisLength().isAuto())
+        setCrossAxisExtent(std::max(crossAxisExtent(),
+                                    crossAxisBorderAndPaddingExtent() +
+                                        crossAxisMarginExtentForChild(child) +
+                                        maxAscent + maxDescent +
+                                        scrollbarLogicalHeight()));
+    } else if (crossAxisLength().isAuto())
+      setCrossAxisExtent(
+          std::max(crossAxisExtent(), crossAxisBorderAndPaddingExtent() +
+                                          crossAxisMarginExtentForChild(child) +
+                                          crossAxisExtentForChild(child) +
+                                          scrollbarLogicalHeight()));
 
     startEdge += flowAwareMarginStartForChild(child);
 
-    LayoutUnit childLogicalWidth = flowAwareLogicalWidthForChild(child);
+    LayoutUnit childMainExtent = mainAxisExtentForChild(child);
     bool shouldFlipInlineDirection =
         isColumnFlow() ? true : isLeftToRightFlow();
     LayoutUnit logicalLeft =
-        shouldFlipInlineDirection ? startEdge : totalLogicalWidth - startEdge -
-                                                    childLogicalWidth;
+        shouldFlipInlineDirection ? startEdge : totalMainExtent - startEdge -
+                                                    childMainExtent;
 
     // FIXME: Supporting layout deltas.
-    setFlowAwareLogicalLocationForChild(
+    setFlowAwareLocationForChild(
         child, IntPoint(logicalLeft,
                         logicalTop + flowAwareMarginBeforeForChild(child)));
-    startEdge += childLogicalWidth + flowAwareMarginEndForChild(child);
+    startEdge += childMainExtent + flowAwareMarginEndForChild(child);
 
     if (hasPackingSpace(availableFreeSpace, totalPositiveFlexibility) &&
         style()->flexPack() == PackJustify && childSizes.size() > 1)
@@ -744,12 +744,12 @@ void RenderFlexibleBox::layoutAndPlaceChildrenInlineDirection(
   alignChildrenBlockDirection(iterator, maxAscent);
 }
 
-void RenderFlexibleBox::adjustLocationLogicalTopForChild(RenderBox* child,
-                                                         LayoutUnit delta) {
+void RenderFlexibleBox::adjustAlignmentForChild(RenderBox* child,
+                                                LayoutUnit delta) {
   LayoutRect oldRect = child->frameRect();
 
-  setFlowAwareLogicalLocationForChild(
-      child, flowAwareLogicalLocationForChild(child) + LayoutSize(0, delta));
+  setFlowAwareLocationForChild(
+      child, flowAwareLocationForChild(child) + LayoutSize(0, delta));
 
   // If the child moved, we have to repaint it as well as any
   // floating/positioned
@@ -762,16 +762,16 @@ void RenderFlexibleBox::adjustLocationLogicalTopForChild(RenderBox* child,
 
 void RenderFlexibleBox::alignChildrenBlockDirection(FlexOrderIterator& iterator,
                                                     LayoutUnit maxAscent) {
-  LayoutUnit logicalHeight = flowAwareLogicalHeight();
+  LayoutUnit crossExtent = crossAxisExtent();
 
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
     // direction:rtl + flex-flow:column means the cross-axis direction is
     // flipped.
     if (!style()->isLeftToRightDirection() && isColumnFlow()) {
-      LayoutPoint location = flowAwareLogicalLocationForChild(child);
-      location.setY(logicalHeight - flowAwareLogicalHeightForChild(child) -
+      LayoutPoint location = flowAwareLocationForChild(child);
+      location.setY(crossExtent - crossAxisExtentForChild(child) -
                     location.y());
-      setFlowAwareLogicalLocationForChild(child, location);
+      setFlowAwareLocationForChild(child, location);
     }
 
     // FIXME: Make sure this does the right thing with column flows.
@@ -784,7 +784,7 @@ void RenderFlexibleBox::alignChildrenBlockDirection(FlexOrderIterator& iterator,
           // towards the start or center?).
           LayoutUnit stretchedHeight =
               logicalHeightForChild(child) +
-              RenderFlexibleBox::availableLogicalHeightForChild(child);
+              RenderFlexibleBox::availableAlignmentSpaceForChild(child);
           if (isHorizontalFlow())
             child->setHeight(stretchedHeight);
           else
@@ -795,17 +795,17 @@ void RenderFlexibleBox::alignChildrenBlockDirection(FlexOrderIterator& iterator,
       case AlignStart:
         break;
       case AlignEnd:
-        adjustLocationLogicalTopForChild(
-            child, RenderFlexibleBox::availableLogicalHeightForChild(child));
+        adjustAlignmentForChild(
+            child, RenderFlexibleBox::availableAlignmentSpaceForChild(child));
         break;
       case AlignCenter:
-        adjustLocationLogicalTopForChild(
+        adjustAlignmentForChild(
             child,
-            RenderFlexibleBox::availableLogicalHeightForChild(child) / 2);
+            RenderFlexibleBox::availableAlignmentSpaceForChild(child) / 2);
         break;
       case AlignBaseline: {
         LayoutUnit ascent = marginBoxAscent(child);
-        adjustLocationLogicalTopForChild(child, maxAscent - ascent);
+        adjustAlignmentForChild(child, maxAscent - ascent);
         break;
       }
     }
