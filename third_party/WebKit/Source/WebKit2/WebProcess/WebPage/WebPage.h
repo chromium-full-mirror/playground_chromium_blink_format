@@ -351,9 +351,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #if USE(TILED_BACKING_STORE)
   void pageDidRequestScroll(const WebCore::IntPoint&);
   void setFixedVisibleContentRect(const WebCore::IntRect&);
-  void setResizesToContentsUsingLayoutSize(
-      const WebCore::IntSize& targetLayoutSize);
+  void setResizesToContentsUsingLayoutSize(const WebCore::IntSize&);
   void resizeToContentsIfNeeded();
+  void setViewportSize(const WebCore::IntSize&);
+  WebCore::IntSize viewportSize() const { return m_viewportSize; }
 #endif
 
   WebContextMenu* contextMenu();
@@ -818,6 +819,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
 #if USE(TILED_BACKING_STORE)
   WebCore::IntSize m_resizesToContentsLayoutSize;
+  WebCore::IntSize m_viewportSize;
 #endif
 
   FindController m_findController;
