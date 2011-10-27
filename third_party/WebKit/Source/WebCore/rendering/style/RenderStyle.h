@@ -282,6 +282,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
     unsigned char _pseudoBits : 7;
     unsigned char _unicodeBidi : 3;  // EUnicodeBidi
     bool _isLink : 1;
+    // If you add more style bits here, you will also need to update
+    // RenderStyle::copyNonInheritedFrom()
     // 53 bits
   } noninherited_flags;
 
@@ -345,6 +347,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   ~RenderStyle();
 
   void inheritFrom(const RenderStyle* inheritParent);
+  void copyNonInheritedFrom(const RenderStyle*);
 
   PseudoId styleType() const {
     return static_cast<PseudoId>(noninherited_flags._styleType);
