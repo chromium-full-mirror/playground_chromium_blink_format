@@ -194,6 +194,10 @@ inline bool JSValue::operator!=(const JSValue& other) const {
   return u.asInt64 != other.u.asInt64;
 }
 
+inline bool JSValue::isEmpty() const {
+  return tag() == EmptyValueTag;
+}
+
 inline bool JSValue::isUndefined() const {
   return tag() == UndefinedTag;
 }
@@ -312,6 +316,10 @@ inline bool JSValue::operator==(const JSValue& other) const {
 
 inline bool JSValue::operator!=(const JSValue& other) const {
   return u.ptr != other.u.ptr;
+}
+
+inline bool JSValue::isEmpty() const {
+  return u.asInt64 == ValueEmpty;
 }
 
 inline bool JSValue::isUndefined() const {
