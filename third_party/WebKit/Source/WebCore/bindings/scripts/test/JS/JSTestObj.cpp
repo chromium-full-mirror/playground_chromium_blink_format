@@ -1163,7 +1163,8 @@ void setJSTestObjStringAttr(ExecState* exec,
                             JSValue value) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  imp->setStringAttr(ustringToString(value.toString(exec)));
+  imp->setStringAttr(
+      ustringToString(value.isEmpty() ? UString() : value.toString(exec)));
 }
 
 void setJSTestObjTestObjAttr(ExecState* exec,
@@ -1314,8 +1315,8 @@ void setJSTestObjStringAttrWithGetterException(ExecState* exec,
   JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
-  imp->setStringAttrWithGetterException(ustringToString(value.toString(exec)),
-                                        ec);
+  imp->setStringAttrWithGetterException(
+      ustringToString(value.isEmpty() ? UString() : value.toString(exec)), ec);
   setDOMException(exec, ec);
 }
 
@@ -1325,8 +1326,8 @@ void setJSTestObjStringAttrWithSetterException(ExecState* exec,
   JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
-  imp->setStringAttrWithSetterException(ustringToString(value.toString(exec)),
-                                        ec);
+  imp->setStringAttrWithSetterException(
+      ustringToString(value.isEmpty() ? UString() : value.toString(exec)), ec);
   setDOMException(exec, ec);
 }
 
@@ -1437,13 +1438,19 @@ jsTestObjPrototypeFunctionVoidMethodWithArgs(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  int intArg(exec->argument(0).toInt32(exec));
+  int intArg(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  const String& strArg(ustringToString(exec->argument(1).toString(exec)));
+  const String& strArg(ustringToString(
+      MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined).isEmpty()
+          ? UString()
+          : MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined)
+                .toString(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  TestObj* objArg(toTestObj(exec->argument(2)));
+  TestObj* objArg(
+      toTestObj(MAYBE_MISSING_PARAMETER(exec, 2, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->voidMethodWithArgs(intArg, strArg, objArg);
@@ -1471,13 +1478,19 @@ jsTestObjPrototypeFunctionIntMethodWithArgs(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  int intArg(exec->argument(0).toInt32(exec));
+  int intArg(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  const String& strArg(ustringToString(exec->argument(1).toString(exec)));
+  const String& strArg(ustringToString(
+      MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined).isEmpty()
+          ? UString()
+          : MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined)
+                .toString(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  TestObj* objArg(toTestObj(exec->argument(2)));
+  TestObj* objArg(
+      toTestObj(MAYBE_MISSING_PARAMETER(exec, 2, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -1508,13 +1521,19 @@ jsTestObjPrototypeFunctionObjMethodWithArgs(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  int intArg(exec->argument(0).toInt32(exec));
+  int intArg(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  const String& strArg(ustringToString(exec->argument(1).toString(exec)));
+  const String& strArg(ustringToString(
+      MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined).isEmpty()
+          ? UString()
+          : MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined)
+                .toString(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  TestObj* objArg(toTestObj(exec->argument(2)));
+  TestObj* objArg(
+      toTestObj(MAYBE_MISSING_PARAMETER(exec, 2, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -1534,10 +1553,15 @@ jsTestObjPrototypeFunctionMethodThatRequiresAllArgs(ExecState* exec) {
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 2)
     return JSValue::encode(jsUndefined());
-  const String& strArg(ustringToString(exec->argument(0).toString(exec)));
+  const String& strArg(ustringToString(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).isEmpty()
+          ? UString()
+          : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)
+                .toString(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  TestObj* objArg(toTestObj(exec->argument(1)));
+  TestObj* objArg(
+      toTestObj(MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -1558,10 +1582,15 @@ jsTestObjPrototypeFunctionMethodThatRequiresAllArgsAndThrows(ExecState* exec) {
   if (exec->argumentCount() < 2)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   ExceptionCode ec = 0;
-  const String& strArg(ustringToString(exec->argument(0).toString(exec)));
+  const String& strArg(ustringToString(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).isEmpty()
+          ? UString()
+          : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)
+                .toString(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  TestObj* objArg(toTestObj(exec->argument(1)));
+  TestObj* objArg(
+      toTestObj(MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -1580,8 +1609,8 @@ jsTestObjPrototypeFunctionSerializedValue(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  RefPtr<SerializedScriptValue> serializedArg(
-      SerializedScriptValue::create(exec, exec->argument(0)));
+  RefPtr<SerializedScriptValue> serializedArg(SerializedScriptValue::create(
+      exec, MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->serializedValue(serializedArg);
@@ -1595,7 +1624,8 @@ EncodedJSValue JSC_HOST_CALL jsTestObjPrototypeFunctionIdbKey(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  RefPtr<IDBKey> key(createIDBKeyFromValue(exec, exec->argument(0)));
+  RefPtr<IDBKey> key(createIDBKeyFromValue(
+      exec, MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->idbKey(key);
@@ -1610,7 +1640,8 @@ jsTestObjPrototypeFunctionOptionsObject(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  OptionsObject* oo(toOptionsObject(exec->argument(0)));
+  OptionsObject* oo(
+      toOptionsObject(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -1620,7 +1651,8 @@ jsTestObjPrototypeFunctionOptionsObject(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   }
 
-  OptionsObject* ooo(toOptionsObject(exec->argument(1)));
+  OptionsObject* ooo(
+      toOptionsObject(MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->optionsObject(oo, ooo);
@@ -1675,7 +1707,7 @@ jsTestObjPrototypeFunctionCustomArgsAndException(ExecState* exec) {
                             ? ScriptCallStack::maxCallStackSizeToCapture
                             : 1;
   RefPtr<ScriptCallStack> callStack(createScriptCallStack(exec, maxStackSize));
-  log* intArg(tolog(exec->argument(0)));
+  log* intArg(tolog(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->customArgsAndException(intArg, scriptArguments, callStack, ec);
@@ -1747,7 +1779,8 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndArg(ExecState* exec) {
   Frame* dynamicFrame = toDynamicFrame(exec);
   if (!dynamicFrame)
     return JSValue::encode(jsUndefined());
-  int intArg(exec->argument(0).toInt32(exec));
+  int intArg(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->withDynamicFrameAndArg(dynamicFrame, intArg);
@@ -1765,7 +1798,8 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndOptionalArg(ExecState* exec) {
   Frame* dynamicFrame = toDynamicFrame(exec);
   if (!dynamicFrame)
     return JSValue::encode(jsUndefined());
-  int intArg(exec->argument(0).toInt32(exec));
+  int intArg(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -1775,7 +1809,8 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndOptionalArg(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   }
 
-  int optionalArg(exec->argument(1).toInt32(exec));
+  int optionalArg(
+      MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->withDynamicFrameAndOptionalArg(dynamicFrame, intArg, optionalArg);
@@ -1793,7 +1828,8 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndUserGesture(ExecState* exec) {
   Frame* dynamicFrame = toDynamicFrame(exec);
   if (!dynamicFrame)
     return JSValue::encode(jsUndefined());
-  int intArg(exec->argument(0).toInt32(exec));
+  int intArg(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->withDynamicFrameAndUserGesture(
@@ -1812,7 +1848,8 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndUserGestureASAD(ExecState* exec) {
   Frame* dynamicFrame = toDynamicFrame(exec);
   if (!dynamicFrame)
     return JSValue::encode(jsUndefined());
-  int intArg(exec->argument(0).toInt32(exec));
+  int intArg(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -1822,7 +1859,8 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndUserGestureASAD(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   }
 
-  int optionalArg(exec->argument(1).toInt32(exec));
+  int optionalArg(
+      MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->withDynamicFrameAndUserGestureASAD(
@@ -1924,7 +1962,7 @@ jsTestObjPrototypeFunctionMethodWithOptionalArg(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   }
 
-  int opt(exec->argument(0).toInt32(exec));
+  int opt(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->methodWithOptionalArg(opt);
@@ -1940,7 +1978,8 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndOptionalArg(
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  int nonOpt(exec->argument(0).toInt32(exec));
+  int nonOpt(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -1950,7 +1989,7 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndOptionalArg(
     return JSValue::encode(jsUndefined());
   }
 
-  int opt(exec->argument(1).toInt32(exec));
+  int opt(MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->methodWithNonOptionalArgAndOptionalArg(nonOpt, opt);
@@ -1966,7 +2005,8 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndTwoOptionalArgs(
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  int nonOpt(exec->argument(0).toInt32(exec));
+  int nonOpt(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -1976,7 +2016,7 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndTwoOptionalArgs(
     return JSValue::encode(jsUndefined());
   }
 
-  int opt1(exec->argument(1).toInt32(exec));
+  int opt1(MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   if (argsCount <= 2) {
@@ -1984,7 +2024,7 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndTwoOptionalArgs(
     return JSValue::encode(jsUndefined());
   }
 
-  int opt2(exec->argument(2).toInt32(exec));
+  int opt2(MAYBE_MISSING_PARAMETER(exec, 2, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt, opt1, opt2);
@@ -2018,7 +2058,8 @@ jsTestObjPrototypeFunctionMethodWithNonCallbackArgAndCallbackArg(
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  int nonCallback(exec->argument(0).toInt32(exec));
+  int nonCallback(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   if (exec->argumentCount() <= 1 || !exec->argument(1).isObject()) {
@@ -2106,10 +2147,15 @@ jsTestObjPrototypeFunctionOverloadedMethod1(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  TestObj* objArg(toTestObj(exec->argument(0)));
+  TestObj* objArg(
+      toTestObj(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  const String& strArg(ustringToString(exec->argument(1).toString(exec)));
+  const String& strArg(ustringToString(
+      MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined).isEmpty()
+          ? UString()
+          : MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined)
+                .toString(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->overloadedMethod(objArg, strArg);
@@ -2124,7 +2170,8 @@ jsTestObjPrototypeFunctionOverloadedMethod2(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  TestObj* objArg(toTestObj(exec->argument(0)));
+  TestObj* objArg(
+      toTestObj(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -2134,7 +2181,8 @@ jsTestObjPrototypeFunctionOverloadedMethod2(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   }
 
-  int intArg(exec->argument(1).toInt32(exec));
+  int intArg(
+      MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->overloadedMethod(objArg, intArg);
@@ -2149,7 +2197,11 @@ jsTestObjPrototypeFunctionOverloadedMethod3(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  const String& strArg(ustringToString(exec->argument(0).toString(exec)));
+  const String& strArg(ustringToString(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).isEmpty()
+          ? UString()
+          : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)
+                .toString(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->overloadedMethod(strArg);
@@ -2164,7 +2216,8 @@ jsTestObjPrototypeFunctionOverloadedMethod4(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  int intArg(exec->argument(0).toInt32(exec));
+  int intArg(
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->overloadedMethod(intArg);
@@ -2197,7 +2250,8 @@ jsTestObjPrototypeFunctionOverloadedMethod6(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  DOMStringList* listArg(toDOMStringList(exec->argument(0)));
+  DOMStringList* listArg(
+      toDOMStringList(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->overloadedMethod(listArg);
@@ -2212,7 +2266,8 @@ jsTestObjPrototypeFunctionOverloadedMethod7(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  DOMStringList* arrayArg(toDOMStringList(exec->argument(0)));
+  DOMStringList* arrayArg(
+      toDOMStringList(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   imp->overloadedMethod(arrayArg);
@@ -2281,7 +2336,7 @@ jsTestObjPrototypeFunctionClassMethodWithOptional(ExecState* exec) {
     return JSValue::encode(result);
   }
 
-  int arg(exec->argument(0).toInt32(exec));
+  int arg(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
