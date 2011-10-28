@@ -33,16 +33,27 @@ namespace WebCore {
 
 class ScriptExecutionContext;
 
-class ActiveDOMObject {
+// FIXME: Move this class to it's own file.
+class ContextDestructionObserver {
  public:
-  ActiveDOMObject(ScriptExecutionContext*, void* upcastPointer);
+  ContextDestructionObserver(ScriptExecutionContext*);
+  virtual void contextDestroyed();
 
   ScriptExecutionContext* scriptExecutionContext() const {
     return m_scriptExecutionContext;
   }
-  virtual bool hasPendingActivity() const;
 
-  virtual void contextDestroyed();
+ protected:
+  virtual ~ContextDestructionObserver();
+
+  ScriptExecutionContext* m_scriptExecutionContext;
+};
+
+class ActiveDOMObject : public ContextDestructionObserver {
+ public:
+  ActiveDOMObject(ScriptExecutionContext*, void* upcastPointer);
+
+  virtual bool hasPendingActivity() const;
 
   // canSuspend() is used by the caller if there is a choice between suspending
   // and stopping.
@@ -82,7 +93,6 @@ class ActiveDOMObject {
   virtual ~ActiveDOMObject();
 
  private:
-  ScriptExecutionContext* m_scriptExecutionContext;
   unsigned m_pendingActivityCount;
 };
 
