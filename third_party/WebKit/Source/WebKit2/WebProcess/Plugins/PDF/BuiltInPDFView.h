@@ -84,6 +84,10 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   virtual bool isTransparent();
   virtual void deprecatedGeometryDidChange(const WebCore::IntRect& frameRect,
                                            const WebCore::IntRect& clipRect);
+  virtual void geometryDidChange(
+      const WebCore::IntSize& pluginSize,
+      const WebCore::IntRect& clipRect,
+      const WebCore::AffineTransform& pluginToRootViewTransform);
   virtual void visibilityDidChange();
   virtual void frameDidFinishLoading(uint64_t requestID);
   virtual void frameDidFail(uint64_t requestID, bool wasCancelled);
@@ -179,8 +183,7 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
       const WebCore::Scrollbar*,
       const WebCore::IntPoint& parentPoint) const;
 
-  // In window coordinates.
-  WebCore::IntRect m_frameRect;
+  WebCore::IntSize m_pluginSize;
 
   WebCore::KURL m_sourceURL;
 
