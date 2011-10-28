@@ -355,7 +355,7 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
       if (frame()) {
         Settings* settings = frame()->settings();
         if (!frame()->loader()->client()->allowScriptFromSource(
-                !settings || settings->isJavaScriptEnabled(), url)) {
+                !settings || settings->isScriptEnabled(), url)) {
           frame()->loader()->client()->didNotAllowScript();
           return false;
         }

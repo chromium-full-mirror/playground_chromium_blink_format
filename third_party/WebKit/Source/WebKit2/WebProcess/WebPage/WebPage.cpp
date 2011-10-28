@@ -1719,7 +1719,7 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
 
 #undef INITIALIZE_SETTINGS
 
-  settings->setJavaScriptEnabled(
+  settings->setScriptEnabled(
       store.getBoolValueForKey(WebPreferencesKey::javaScriptEnabledKey()));
   settings->setLoadsImagesAutomatically(store.getBoolValueForKey(
       WebPreferencesKey::loadsImagesAutomaticallyKey()));

@@ -397,7 +397,7 @@ class FrameLoaderClient {
 
   virtual void didChangeScrollOffset() {}
 
-  virtual bool allowJavaScript(bool enabledPerSettings) {
+  virtual bool allowScript(bool enabledPerSettings) {
     return enabledPerSettings;
   }
   virtual bool allowScriptFromSource(bool enabledPerSettings, const KURL&) {
@@ -421,7 +421,7 @@ class FrameLoaderClient {
   }
 
   // This callback notifies the client that the frame was about to run
-  // JavaScript but did not because allowJavaScript returned false. We
+  // JavaScript but did not because allowScript returned false. We
   // have a separate callback here because there are a number of places
   // that need to know if JavaScript is enabled but are not necessarily
   // preparing to execute script.

@@ -260,7 +260,7 @@ class FrameLoaderClientImpl : public WebCore::FrameLoaderClient {
   virtual void didPerformFirstNavigation() const;
   virtual void registerForIconNotification(bool listen = true);
   virtual void didChangeScrollOffset();
-  virtual bool allowJavaScript(bool enabledPerSettings);
+  virtual bool allowScript(bool enabledPerSettings);
   virtual bool allowScriptFromSource(bool enabledPerSettings,
                                      const WebCore::KURL& scriptURL);
   virtual bool allowPlugins(bool enabledPerSettings);

@@ -143,7 +143,7 @@ Settings::Settings(Page* page)
       m_isMediaEnabled(true),
       m_arePluginsEnabled(false),
       m_localStorageEnabled(false),
-      m_isJavaScriptEnabled(false),
+      m_isScriptEnabled(false),
       m_isWebSecurityEnabled(true),
       m_allowUniversalAccessFromFileURLs(true),
       m_allowFileAccessFromFileURLs(true),
@@ -384,8 +384,8 @@ void Settings::setLoadsSiteIconsIgnoringImageLoadingSetting(
   m_loadsSiteIconsIgnoringImageLoadingSetting = loadsSiteIcons;
 }
 
-void Settings::setJavaScriptEnabled(bool isJavaScriptEnabled) {
-  m_isJavaScriptEnabled = isJavaScriptEnabled;
+void Settings::setScriptEnabled(bool isScriptEnabled) {
+  m_isScriptEnabled = isScriptEnabled;
 }
 
 void Settings::setWebSecurityEnabled(bool isWebSecurityEnabled) {
