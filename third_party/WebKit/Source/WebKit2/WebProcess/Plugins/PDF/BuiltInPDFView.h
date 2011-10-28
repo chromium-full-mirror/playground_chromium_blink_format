@@ -113,12 +113,6 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   virtual void manualStreamDidReceiveData(const char* bytes, int length);
   virtual void manualStreamDidFinishLoading();
   virtual void manualStreamDidFail(bool wasCancelled);
-
-  virtual void zoomAnimatorTransformChanged(float,
-                                            float,
-                                            float,
-                                            ZoomAnimationState) {}
-
   virtual bool handleMouseEvent(const WebMouseEvent&);
   virtual bool handleWheelEvent(const WebWheelEvent&);
   virtual bool handleMouseEnterEvent(const WebMouseEvent&);
@@ -176,6 +170,10 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   }  // If we return true, ScrollAnimatorMac will keep cycling a timer forever,
      // waiting for a good time to animate.
   virtual void scrollbarStyleChanged();
+  virtual void zoomAnimatorTransformChanged(float,
+                                            float,
+                                            float,
+                                            ZoomAnimationState) {}
 
   // FIXME: Implement the other conversion functions; this one is enough to get
   // scrollbar hit testing working.
