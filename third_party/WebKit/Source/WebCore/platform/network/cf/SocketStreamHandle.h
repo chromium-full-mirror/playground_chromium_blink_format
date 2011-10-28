@@ -82,6 +82,8 @@ class SocketStreamHandle : public ThreadSafeRefCounted<SocketStreamHandle>,
 
   void addCONNECTCredentials(CFHTTPMessageRef response);
 
+  static void* retainSocketStreamHandle(void*);
+  static void releaseSocketStreamHandle(void*);
   static CFStringRef copyCFStreamDescription(void*);
   static void readStreamCallback(CFReadStreamRef, CFStreamEventType, void*);
   static void writeStreamCallback(CFWriteStreamRef, CFStreamEventType, void*);
