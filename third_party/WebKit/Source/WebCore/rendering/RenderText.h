@@ -141,7 +141,7 @@ class RenderText : public RenderObject {
     return style()->marginRight().calcMinValue(0);
   }
 
-  virtual IntRect clippedOverflowRectForRepaint(
+  virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;
 
   InlineTextBox* firstTextBox() const { return m_firstTextBox; }

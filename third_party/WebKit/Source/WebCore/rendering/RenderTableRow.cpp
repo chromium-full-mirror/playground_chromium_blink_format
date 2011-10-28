@@ -202,7 +202,7 @@ void RenderTableRow::layout() {
   setNeedsLayout(false);
 }
 
-IntRect RenderTableRow::clippedOverflowRectForRepaint(
+LayoutRect RenderTableRow::clippedOverflowRectForRepaint(
     RenderBoxModelObject* repaintContainer) const {
   ASSERT(parent());
 
@@ -217,7 +217,7 @@ IntRect RenderTableRow::clippedOverflowRectForRepaint(
   if (RenderTable* parentTable = table())
     return parentTable->clippedOverflowRectForRepaint(repaintContainer);
 
-  return IntRect();
+  return LayoutRect();
 }
 
 // Hit Testing

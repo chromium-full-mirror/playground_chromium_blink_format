@@ -238,7 +238,7 @@ LayoutSize RenderTableCell::offsetFromContainer(
   return offset;
 }
 
-IntRect RenderTableCell::clippedOverflowRectForRepaint(
+LayoutRect RenderTableCell::clippedOverflowRectForRepaint(
     RenderBoxModelObject* repaintContainer) const {
   // If the table grid is dirty, we cannot get reliable information about
   // adjoining cells,

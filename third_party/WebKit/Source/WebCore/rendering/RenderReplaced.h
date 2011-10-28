@@ -80,7 +80,7 @@ class RenderReplaced : public RenderBox {
 
   virtual void paintReplaced(PaintInfo&, const LayoutPoint&) {}
 
-  virtual IntRect clippedOverflowRectForRepaint(
+  virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;
 
   virtual VisiblePosition positionForPoint(const LayoutPoint&);

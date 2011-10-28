@@ -1617,18 +1617,18 @@ bool RenderObject::checkForRepaintDuringLayout() const {
   return !document()->view()->needsFullRepaint() && !hasLayer();
 }
 
-IntRect RenderObject::rectWithOutlineForRepaint(
+LayoutRect RenderObject::rectWithOutlineForRepaint(
     RenderBoxModelObject* repaintContainer,
-    int outlineWidth) const {
-  IntRect r(clippedOverflowRectForRepaint(repaintContainer));
+    LayoutUnit outlineWidth) const {
+  LayoutRect r(clippedOverflowRectForRepaint(repaintContainer));
   r.inflate(outlineWidth);
   return r;
 }
 
-IntRect RenderObject::clippedOverflowRectForRepaint(
+LayoutRect RenderObject::clippedOverflowRectForRepaint(
     RenderBoxModelObject*) const {
   ASSERT_NOT_REACHED();
-  return IntRect();
+  return LayoutRect();
 }
 
 void RenderObject::computeRectForRepaint(RenderBoxModelObject* repaintContainer,

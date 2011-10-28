@@ -168,7 +168,7 @@ class RenderTableCell : public RenderBlock {
 
   virtual LayoutSize offsetFromContainer(RenderObject*,
                                          const LayoutPoint&) const;
-  virtual IntRect clippedOverflowRectForRepaint(
+  virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                      IntRect&,

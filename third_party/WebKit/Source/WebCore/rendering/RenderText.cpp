@@ -1656,7 +1656,7 @@ IntRect RenderText::linesVisualOverflowBoundingBox() const {
   return rect;
 }
 
-IntRect RenderText::clippedOverflowRectForRepaint(
+LayoutRect RenderText::clippedOverflowRectForRepaint(
     RenderBoxModelObject* repaintContainer) const {
   RenderObject* rendererToRepaint = containingBlock();
 

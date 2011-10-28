@@ -845,11 +845,11 @@ class RenderObject : public CachedImageClient {
   IntRect absoluteClippedOverflowRect() const {
     return clippedOverflowRectForRepaint(0);
   }
-  virtual IntRect clippedOverflowRectForRepaint(
+  virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;
-  virtual IntRect rectWithOutlineForRepaint(
+  virtual LayoutRect rectWithOutlineForRepaint(
       RenderBoxModelObject* repaintContainer,
-      int outlineWidth) const;
+      LayoutUnit outlineWidth) const;
 
   // Given a rect in the object's coordinate space, compute a rect suitable for
   // repainting

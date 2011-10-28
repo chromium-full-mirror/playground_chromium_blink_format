@@ -78,7 +78,7 @@ bool RenderTableCol::canHaveChildren() const {
   return style()->display() == TABLE_COLUMN_GROUP;
 }
 
-IntRect RenderTableCol::clippedOverflowRectForRepaint(
+LayoutRect RenderTableCol::clippedOverflowRectForRepaint(
     RenderBoxModelObject* repaintContainer) const {
   // For now, just repaint the whole table.
   // FIXME: Find a better way to do this, e.g., need to repaint all the cells
