@@ -45,7 +45,7 @@ class OrdinalNumber {
   static OrdinalNumber fromOneBasedInt(int oneBasedInt) {
     return OrdinalNumber(oneBasedInt - 1);
   }
-  OrdinalNumber() {}
+  OrdinalNumber() : m_zeroBasedValue(0) {}
 
   int zeroBasedInt() const { return m_zeroBasedValue; }
   int oneBasedInt() const { return m_zeroBasedValue + 1; }
