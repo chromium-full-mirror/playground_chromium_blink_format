@@ -30,6 +30,7 @@ class QWebPreferencesPrivate {
     XSSAuditingEnabled,
     FrameFlatteningEnabled,
     PrivateBrowsingEnabled,
+    AcceleratedCompositingEnabled,
     DnsPrefetchEnabled
   };
 
@@ -56,4 +57,6 @@ class QWebPreferencesPrivate {
   unsigned fontSize(FontSizeType type) const;
 
   WKPreferencesRef ref;
+
+  static QWebPreferencesPrivate* get(QWebPreferences*);
 };

@@ -45,7 +45,9 @@ QtSGUpdateQueue* QtTouchViewInterface::sceneGraphUpdateQueue() const {
   return &m_pageView->d->sgUpdateQueue;
 }
 
-void QtTouchViewInterface::setViewNeedsDisplay(const QRect&) {}
+void QtTouchViewInterface::setViewNeedsDisplay(const QRect&) {
+  m_pageView->update();
+}
 
 QSize QtTouchViewInterface::drawingAreaSize() {
   return QSize(m_pageView->width(), m_pageView->height());

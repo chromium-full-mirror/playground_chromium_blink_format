@@ -27,6 +27,7 @@
 #include "WebPopupMenuProxyQtDesktop.h"
 #include "qdesktopwebview.h"
 #include "qdesktopwebview_p.h"
+#include "qwebpreferences_p.h"
 #include <QApplication>
 #include <QEvent>
 #include <QGraphicsSceneDragDropEvent>
@@ -56,6 +57,9 @@ QtDesktopWebPageProxy::QtDesktopWebPageProxy(
     WKPageGroupRef pageGroup)
     : QtWebPageProxy(desktopWebView, desktopWebView, context, pageGroup) {
   init();
+  QWebPreferencesPrivate::get(preferences())
+      ->setAttribute(QWebPreferencesPrivate::AcceleratedCompositingEnabled,
+                     false);
 }
 
 PassOwnPtr<DrawingAreaProxy> QtDesktopWebPageProxy::createDrawingAreaProxy() {

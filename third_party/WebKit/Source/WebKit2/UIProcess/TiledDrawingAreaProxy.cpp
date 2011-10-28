@@ -69,10 +69,7 @@ void TiledDrawingAreaProxy::setVisibleContentRectTrajectoryVector(
       page()->pageID());
 }
 
-void TiledDrawingAreaProxy::renderNextFrame() {
-  page()->process()->send(Messages::DrawingArea::RenderNextFrame(),
-                          page()->pageID());
-}
+void TiledDrawingAreaProxy::renderNextFrame() {}
 
 void TiledDrawingAreaProxy::sizeDidChange() {
   WebPageProxy* page = this->page();
