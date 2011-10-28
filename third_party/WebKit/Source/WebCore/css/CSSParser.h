@@ -110,7 +110,7 @@ class CSSParser {
 
   PassRefPtr<CSSValue> parseBackgroundColor();
 
-  bool parseFillImage(RefPtr<CSSValue>&);
+  bool parseFillImage(CSSParserValueList*, RefPtr<CSSValue>&);
 
   enum FillPositionFlag {
     InvalidFillPosition = 0,
@@ -218,14 +218,20 @@ class CSSParser {
   bool parseFlex(int propId, bool important);
 
   // Image generators
-  bool parseCanvas(RefPtr<CSSValue>&);
+  bool parseCanvas(CSSParserValueList*, RefPtr<CSSValue>&);
 
-  bool parseDeprecatedGradient(RefPtr<CSSValue>&);
-  bool parseLinearGradient(RefPtr<CSSValue>&, CSSGradientRepeat repeating);
-  bool parseRadialGradient(RefPtr<CSSValue>&, CSSGradientRepeat repeating);
+  bool parseDeprecatedGradient(CSSParserValueList*, RefPtr<CSSValue>&);
+  bool parseLinearGradient(CSSParserValueList*,
+                           RefPtr<CSSValue>&,
+                           CSSGradientRepeat repeating);
+  bool parseRadialGradient(CSSParserValueList*,
+                           RefPtr<CSSValue>&,
+                           CSSGradientRepeat repeating);
   bool parseGradientColorStops(CSSParserValueList*,
                                CSSGradientValue*,
                                bool expectComma);
+
+  bool parseCrossfade(CSSParserValueList*, RefPtr<CSSValue>&);
 
 #if ENABLE(CSS_FILTERS)
   bool isValidFilterArgument(CSSParserValue* argument,
@@ -393,7 +399,7 @@ class CSSParser {
   void deleteFontFaceOnlyValues();
 
   bool isGeneratedImageValue(CSSParserValue*) const;
-  bool parseGeneratedImage(RefPtr<CSSValue>&);
+  bool parseGeneratedImage(CSSParserValueList*, RefPtr<CSSValue>&);
 
   bool parseValue(CSSMutableStyleDeclaration*,
                   int propId,
