@@ -254,6 +254,7 @@ Settings::Settings(Page* page)
 #endif
       ,
       m_suppressIncrementalRendering(false),
+      m_backspaceKeyNavigationEnabled(true),
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {

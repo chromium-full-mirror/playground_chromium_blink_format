@@ -183,41 +183,45 @@ namespace WebKit {
                                                                        mediaPlaybackAllowsInline,            \
                                                                        Bool,                                 \
                                                                        bool,                                 \
-                                                                       true)                                 \
+                                                                       true) macro(InspectorStartsAttached,  \
+                                                                                   inspectorStartsAttached,  \
+                                                                                   Bool,                     \
+                                                                                   bool,                     \
+                                                                                   true)                     \
                                                           macro(                                             \
-                                                              InspectorStartsAttached,                       \
-                                                              inspectorStartsAttached,                       \
+                                                              ShowsToolTipOverTruncatedText,                 \
+                                                              showsToolTipOverTruncatedText,                 \
                                                               Bool,                                          \
                                                               bool,                                          \
-                                                              true)                                          \
+                                                              false) macro(MockScrollbarsEnabled,            \
+                                                                           mockScrollbarsEnabled,            \
+                                                                           Bool,                             \
+                                                                           bool,                             \
+                                                                           false)                            \
                                                               macro(                                         \
-                                                                  ShowsToolTipOverTruncatedText,             \
-                                                                  showsToolTipOverTruncatedText,             \
+                                                                  WebAudioEnabled,                           \
+                                                                  webAudioEnabled,                           \
                                                                   Bool,                                      \
                                                                   bool,                                      \
-                                                                  false) macro(MockScrollbarsEnabled,        \
-                                                                               mockScrollbarsEnabled,        \
-                                                                               Bool,                         \
-                                                                               bool,                         \
-                                                                               false)                        \
+                                                                  false)                                     \
                                                                   macro(                                     \
-                                                                      WebAudioEnabled,                       \
-                                                                      webAudioEnabled,                       \
+                                                                      ApplicationChromeModeEnabled,          \
+                                                                      applicationChromeMode,                 \
                                                                       Bool,                                  \
                                                                       bool,                                  \
                                                                       false)                                 \
                                                                       macro(                                 \
-                                                                          ApplicationChromeModeEnabled,      \
-                                                                          applicationChromeMode,             \
+                                                                          SuppressIncrementalRendering,      \
+                                                                          suppressIncrementalRendering,      \
                                                                           Bool,                              \
                                                                           bool,                              \
                                                                           false)                             \
                                                                           macro(                             \
-                                                                              SuppressIncrementalRendering,  \
-                                                                              suppressIncrementalRendering,  \
+                                                                              BackspaceKeyNavigationEnabled, \
+                                                                              backspaceKeyNavigationEnabled, \
                                                                               Bool,                          \
                                                                               bool,                          \
-                                                                              false)
+                                                                              true)
 
 #define FOR_EACH_WEBKIT_DOUBLE_PREFERENCE(macro) \
   macro(PDFScaleFactor, pdfScaleFactor, Double, double, 0)

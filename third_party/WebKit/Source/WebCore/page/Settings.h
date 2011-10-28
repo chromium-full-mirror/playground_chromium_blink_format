@@ -629,6 +629,13 @@ class Settings {
     return m_suppressIncrementalRendering;
   }
 
+  void setBackspaceKeyNavigationEnabled(bool flag) {
+    m_backspaceKeyNavigationEnabled = flag;
+  }
+  bool backspaceKeyNavigationEnabled() const {
+    return m_backspaceKeyNavigationEnabled;
+  }
+
   void setPasswordEchoDurationInSeconds(double durationInSeconds) {
     m_passwordEchoDurationInSeconds = durationInSeconds;
   }
@@ -771,6 +778,7 @@ class Settings {
   bool m_mediaPlaybackAllowsInline : 1;
   bool m_passwordEchoEnabled : 1;
   bool m_suppressIncrementalRendering : 1;
+  bool m_backspaceKeyNavigationEnabled : 1;
 
   Timer<Settings> m_loadsImagesAutomaticallyTimer;
   void loadsImagesAutomaticallyTimerFired(Timer<Settings>*);
