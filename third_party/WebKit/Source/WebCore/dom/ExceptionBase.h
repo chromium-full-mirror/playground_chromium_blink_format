@@ -29,6 +29,7 @@
 #ifndef ExceptionBase_h
 #define ExceptionBase_h
 
+#include "ExceptionCode.h"
 #include "PlatformString.h"
 #include <wtf/RefCounted.h>
 
