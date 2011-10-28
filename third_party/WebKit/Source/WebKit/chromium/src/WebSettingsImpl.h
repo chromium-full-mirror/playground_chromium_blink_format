@@ -112,6 +112,7 @@ class WebSettingsImpl : public WebSettings {
   virtual void setAcceleratedCompositingForCanvasEnabled(bool);
   virtual void setAcceleratedCompositingForAnimationEnabled(bool);
   virtual void setAccelerated2dCanvasEnabled(bool);
+  virtual void setAcceleratedCompositingForFixedPositionEnabled(bool);
   virtual void setLegacyAccelerated2dCanvasEnabled(bool);
   virtual void setMinimumAccelerated2dCanvasSize(int);
   virtual void setAcceleratedDrawingEnabled(bool);
