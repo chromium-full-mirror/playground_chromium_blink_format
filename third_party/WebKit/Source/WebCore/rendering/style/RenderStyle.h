@@ -1136,8 +1136,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   bool columnRuleIsTransparent() const {
     return rareNonInheritedData->m_multiCol->m_rule.isTransparent();
   }
-  bool columnSpan() const {
-    return rareNonInheritedData->m_multiCol->m_columnSpan;
+  ColumnSpan columnSpan() const {
+    return static_cast<ColumnSpan>(
+        rareNonInheritedData->m_multiCol->m_columnSpan);
   }
   EPageBreak columnBreakBefore() const {
     return static_cast<EPageBreak>(
@@ -1912,8 +1913,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void resetColumnRule() {
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_rule, BorderValue())
   }
-  void setColumnSpan(bool b) {
-    SET_VAR(rareNonInheritedData.access()->m_multiCol, m_columnSpan, b);
+  void setColumnSpan(ColumnSpan columnSpan) {
+    SET_VAR(rareNonInheritedData.access()->m_multiCol, m_columnSpan,
+            columnSpan);
   }
   void setColumnBreakBefore(EPageBreak p) {
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_breakBefore, p);
@@ -2356,7 +2358,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static Order initialRTLOrdering() { return LogicalOrder; }
   static float initialTextStrokeWidth() { return 0; }
   static unsigned short initialColumnCount() { return 1; }
-  static bool initialColumnSpan() { return false; }
+  static ColumnSpan initialColumnSpan() { return ColumnSpanOne; }
   static const TransformOperations& initialTransform() {
     DEFINE_STATIC_LOCAL(TransformOperations, ops, ());
     return ops;
