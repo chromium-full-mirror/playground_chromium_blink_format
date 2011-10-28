@@ -400,6 +400,9 @@ class FrameLoaderClient {
   virtual bool allowJavaScript(bool enabledPerSettings) {
     return enabledPerSettings;
   }
+  virtual bool allowScriptFromSource(bool enabledPerSettings, const KURL&) {
+    return enabledPerSettings;
+  }
   virtual bool allowPlugins(bool enabledPerSettings) {
     return enabledPerSettings;
   }
