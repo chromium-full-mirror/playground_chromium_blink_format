@@ -1740,7 +1740,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::create-web-view:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the #WebKitWebFrame
    *
    * Emitted when the creation of a new window is requested.
@@ -1768,7 +1768,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::web-view-ready:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    *
    * Emitted after #WebKitWebView::create-web-view when the new #WebKitWebView
    * should be displayed to the user. When this signal is emitted
@@ -1795,7 +1795,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::close-web-view:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    *
    * Emitted when closing a #WebKitWebView is requested. This occurs when a
    * call is made from JavaScript's window.close function. The default
@@ -1816,7 +1816,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::navigation-requested:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the #WebKitWebFrame that required the navigation
    * @request: a #WebKitNetworkRequest
    *
@@ -1837,7 +1837,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::new-window-policy-decision-requested:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the #WebKitWebFrame that required the navigation
    * @request: a #WebKitNetworkRequest
    * @navigation_action: a #WebKitWebNavigationAction
@@ -1877,7 +1877,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::navigation-policy-decision-requested:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the #WebKitWebFrame that required the navigation
    * @request: a #WebKitNetworkRequest
    * @navigation_action: a #WebKitWebNavigationAction
@@ -1908,7 +1908,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::mime-type-policy-decision-requested:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the #WebKitWebFrame that required the policy decision
    * @request: a WebKitNetworkRequest
    * @mimetype: the MIME type attempted to load
@@ -1944,7 +1944,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::window-object-cleared:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the #WebKitWebFrame to which @window_object belongs
    * @context: the #JSGlobalContextRef holding the global object and other
    * execution state; equivalent to the return value of
@@ -1965,7 +1965,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::download-requested:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @download: a #WebKitDownload object that lets you control the
    * download process
    *
@@ -2002,7 +2002,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::load-started:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the frame going to do the load
    *
    * When a #WebKitWebFrame begins to load this signal is emitted.
@@ -2016,7 +2016,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::load-committed:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the main frame that received the first data
    *
    * When a #WebKitWebFrame loaded the first data this signal is emitted.
@@ -2030,7 +2030,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::load-progress-changed:
-   * @webView: the #WebKitWebView
+   * @web_view: the #WebKitWebView
    * @progress: the global progress
    *
    * Deprecated: Use the "progress" property instead.
@@ -2042,7 +2042,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::load-error
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @web_frame: the #WebKitWebFrame
    * @uri: the URI that triggered the error
    * @web_error: the #GError that was triggered
@@ -2064,7 +2064,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::load-finished:
-   * @webView: the #WebKitWebView
+   * @web_view: the #WebKitWebView
    * @frame: the #WebKitWebFrame
    *
    * Deprecated: Use the "load-status" property instead.
@@ -2076,7 +2076,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::onload-event:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the frame
    *
    * When a #WebKitWebFrame receives an onload event this signal is emitted.
@@ -2088,7 +2088,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::title-changed:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the main frame
    * @title: the new title
    *
@@ -2104,7 +2104,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::hovering-over-link:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @title: the link's title
    * @uri: the URI the link points to
    *
@@ -2118,7 +2118,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::populate-popup:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @menu: the context menu
    *
    * When a context menu is about to be displayed this signal is emitted.
@@ -2132,7 +2132,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::print-requested
-   * @webView: the object in which the signal is emitted
+   * @web_view: the object in which the signal is emitted
    * @web_frame: the frame that is requesting to be printed
    *
    * Emitted when printing is requested by the frame, usually
@@ -2163,7 +2163,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::icon-loaded:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @icon_uri: the URI for the icon
    *
    * This signal is emitted when the main frame has got a favicon.
@@ -2179,7 +2179,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::console-message:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @message: the message text
    * @line: the line where the error occured
    * @source_id: the source id
@@ -2199,7 +2199,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::script-alert:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the relevant frame
    * @message: the message text
    *
@@ -2218,7 +2218,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::script-confirm:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the relevant frame
    * @message: the message text
    * @confirmed: whether the dialog has been confirmed
@@ -2238,7 +2238,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::script-prompt:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the relevant frame
    * @message: the message text
    * @default: the default value
@@ -2260,7 +2260,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::select-all:
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    *
    * The #WebKitWebView::select-all signal is a keybinding signal which gets
    * emitted to
@@ -2276,7 +2276,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::cut-clipboard:
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    *
    * The #WebKitWebView::cut-clipboard signal is a keybinding signal which gets
    * emitted to
@@ -2292,7 +2292,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::copy-clipboard:
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    *
    * The #WebKitWebView::copy-clipboard signal is a keybinding signal which gets
    * emitted to
@@ -2308,7 +2308,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::paste-clipboard:
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    *
    * The #WebKitWebView::paste-clipboard signal is a keybinding signal which
    * gets emitted to
@@ -2324,7 +2324,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::undo
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    *
    * The #WebKitWebView::undo signal is a keybinding signal which gets emitted
    * to
@@ -2342,7 +2342,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::redo
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    *
    * The #WebKitWebView::redo signal is a keybinding signal which gets emitted
    * to
@@ -2360,7 +2360,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::move-cursor:
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    * @step: the type of movement, one of #GtkMovementStep
    * @count: an integer indicating the subtype of movement. Currently
    *         the permitted values are '1' = forward, '-1' = backwards.
@@ -2381,7 +2381,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::create-plugin-widget:
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    * @mime_type: the mimetype of the requested object
    * @uri: the URI to load
    * @param: a #GHashTable with additional attributes (strings)
@@ -2406,7 +2406,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::database-quota-exceeded
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    * @frame: the relevant frame
    * @database: the #WebKitWebDatabase which exceeded the quota of its
    * #WebKitSecurityOrigin
@@ -2426,7 +2426,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::resource-request-starting:
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    * @web_frame: the #WebKitWebFrame whose load dispatched this request
    * @web_resource: an empty #WebKitWebResource object
    * @request: the #WebKitNetworkRequest that will be dispatched
@@ -2462,7 +2462,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::geolocation-policy-decision-requested:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the frame that requests permission
    * @policy_decision: a WebKitGeolocationPolicyDecision
    *
@@ -2483,7 +2483,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /**
    * WebKitWebView::geolocation-policy-decision-cancelled:
-   * @webView: the object on which the signal is emitted
+   * @web_view: the object on which the signal is emitted
    * @frame: the frame that cancels geolocation request.
    *
    * When a @frame wants to cancel geolocation permission it had requested
@@ -2504,7 +2504,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /*
    * WebKitWebView::document-load-finished
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    * @web_frame: the #WebKitWebFrame whose load dispatched this request
    *
    * Emitted when the DOM document object load is finished for the
@@ -2517,7 +2517,7 @@ static void webkit_web_view_class_init(WebKitWebViewClass* webViewClass) {
 
   /*
    * WebKitWebView::frame-created
-   * @webView: the object which received the signal
+   * @web_view: the object which received the signal
    * @web_frame: the #WebKitWebFrame which was just created.
    *
    * Emitted when a WebKitWebView has created a new frame. This signal will
@@ -3465,7 +3465,7 @@ void webkit_web_view_request_download(WebKitWebView* webView,
 
 /**
  * webkit_web_view_set_settings:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @settings: (transfer none): the #WebKitWebSettings to be set
  *
  * Replaces the #WebKitWebSettings instance that is currently attached
@@ -3494,7 +3494,7 @@ void webkit_web_view_set_settings(WebKitWebView* webView,
 
 /**
  * webkit_web_view_get_settings:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Obtains the #WebKitWebSettings associated with the
  * #WebKitWebView. The #WebKitWebView always has an associated
@@ -3512,7 +3512,7 @@ WebKitWebSettings* webkit_web_view_get_settings(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_inspector:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Obtains the #WebKitWebInspector associated with the
  * #WebKitWebView. Every #WebKitWebView object has a
@@ -3531,7 +3531,7 @@ WebKitWebInspector* webkit_web_view_get_inspector(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_viewport_attributes:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Obtains the #WebKitViewportAttributes associated with the
  * #WebKitWebView. Every #WebKitWebView object has a
@@ -3566,12 +3566,11 @@ static void webkit_web_view_set_window_features(
 
 /**
  * webkit_web_view_get_window_features:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
- * Returns: the instance of #WebKitWebWindowFeatures held by the given
+ * Returns: (transfer none): the instance of #WebKitWebWindowFeatures held by
+ * the given
  * #WebKitWebView.
- *
- * Return value: (transfer none): the #WebKitWebWindowFeatures
  *
  * Since: 1.0.3
  */
@@ -3583,7 +3582,7 @@ WebKitWebWindowFeatures* webkit_web_view_get_window_features(
 
 /**
  * webkit_web_view_get_title:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Returns the @web_view's document title
  *
@@ -3600,7 +3599,7 @@ const gchar* webkit_web_view_get_title(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_uri:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Returns the current URI of the contents displayed by the @web_view
  *
@@ -3617,7 +3616,7 @@ const gchar* webkit_web_view_get_uri(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_set_maintains_back_forward_list:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @flag: to tell the view to maintain a back or forward list
  *
  * Set the view to maintain a back or forward list of history items.
@@ -3632,7 +3631,7 @@ void webkit_web_view_set_maintains_back_forward_list(WebKitWebView* webView,
 
 /**
  * webkit_web_view_get_back_forward_list:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Obtains the #WebKitWebBackForwardList associated with the given
  * #WebKitWebView. The
@@ -3652,7 +3651,7 @@ WebKitWebBackForwardList* webkit_web_view_get_back_forward_list(
 
 /**
  * webkit_web_view_go_to_back_forward_item:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @item: a #WebKitWebHistoryItem*
  *
  * Go to the specified #WebKitWebHistoryItem
@@ -3675,7 +3674,7 @@ gboolean webkit_web_view_go_to_back_forward_item(WebKitWebView* webView,
 
 /**
  * webkit_web_view_go_back:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Loads the previous history item.
  */
@@ -3687,7 +3686,7 @@ void webkit_web_view_go_back(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_go_back_or_forward:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @steps: the number of steps
  *
  * Loads the history item that is the number of @steps away from the current
@@ -3702,7 +3701,7 @@ void webkit_web_view_go_back_or_forward(WebKitWebView* webView, gint steps) {
 
 /**
  * webkit_web_view_go_forward:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Loads the next history item.
  */
@@ -3714,7 +3713,7 @@ void webkit_web_view_go_forward(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_can_go_back:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Determines whether #web_view has a previous history item.
  *
@@ -3731,7 +3730,7 @@ gboolean webkit_web_view_can_go_back(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_can_go_back_or_forward:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @steps: the number of steps
  *
  * Determines whether #web_view has a history item of @steps. Negative values
@@ -3749,7 +3748,7 @@ gboolean webkit_web_view_can_go_back_or_forward(WebKitWebView* webView,
 
 /**
  * webkit_web_view_can_go_forward:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Determines whether #web_view has a next history item.
  *
@@ -3771,7 +3770,7 @@ gboolean webkit_web_view_can_go_forward(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_open:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @uri: an URI
  *
  * Requests loading of the specified URI string.
@@ -3800,7 +3799,7 @@ void webkit_web_view_reload(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_reload_bypass_cache:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Reloads the @web_view without using any cached data.
  *
@@ -3814,7 +3813,7 @@ void webkit_web_view_reload_bypass_cache(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_load_uri:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @uri: an URI string
  *
  * Requests loading of the specified URI string.
@@ -3831,7 +3830,7 @@ void webkit_web_view_load_uri(WebKitWebView* webView, const gchar* uri) {
 
 /**
   * webkit_web_view_load_string:
-  * @webView: a #WebKitWebView
+  * @web_view: a #WebKitWebView
   * @content: an URI string
   * @mime_type: the MIME type, or %NULL
   * @encoding: the encoding, or %NULL
@@ -3857,7 +3856,7 @@ void webkit_web_view_load_string(WebKitWebView* webView,
 }
 /**
  * webkit_web_view_load_html_string:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @content: an URI string
  * @base_uri: the base URI for relative locations
  *
@@ -3876,7 +3875,7 @@ void webkit_web_view_load_html_string(WebKitWebView* webView,
 
 /**
  * webkit_web_view_load_request:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @request: a #WebKitNetworkRequest
  *
  * Requests loading of the specified asynchronous client request.
@@ -3898,9 +3897,9 @@ void webkit_web_view_load_request(WebKitWebView* webView,
 
 /**
  * webkit_web_view_stop_loading:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
- * Stops any ongoing load in the @webView.
+ * Stops any ongoing load in the @web_view.
  **/
 void webkit_web_view_stop_loading(WebKitWebView* webView) {
   g_return_if_fail(WEBKIT_IS_WEB_VIEW(webView));
@@ -3910,7 +3909,7 @@ void webkit_web_view_stop_loading(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_search_text:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @text: a string to look for
  * @forward: whether to find forward or not
  * @case_sensitive: whether to respect the case of text
@@ -3939,7 +3938,7 @@ gboolean webkit_web_view_search_text(WebKitWebView* webView,
 
 /**
  * webkit_web_view_mark_text_matches:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @string: a string to look for
  * @case_sensitive: whether to respect the case of text
  * @limit: the maximum number of strings to look for or 0 for all
@@ -3964,7 +3963,7 @@ guint webkit_web_view_mark_text_matches(WebKitWebView* webView,
 
 /**
  * webkit_web_view_set_highlight_text_matches:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @highlight: whether to highlight text matches
  *
  * Highlights text matches previously marked by
@@ -3983,7 +3982,7 @@ void webkit_web_view_set_highlight_text_matches(WebKitWebView* webView,
 
 /**
  * webkit_web_view_unmark_text_matches:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Removes highlighting previously set by webkit_web_view_mark_text_matches.
  */
@@ -3995,11 +3994,11 @@ void webkit_web_view_unmark_text_matches(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_main_frame:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
- * Returns the main frame for the @webView.
+ * Returns the main frame for the @web_view.
  *
- * Return value: (transfer none): the main #WebKitWebFrame for @webView
+ * Return value: (transfer none): the main #WebKitWebFrame for @web_view
  */
 WebKitWebFrame* webkit_web_view_get_main_frame(WebKitWebView* webView) {
   g_return_val_if_fail(WEBKIT_IS_WEB_VIEW(webView), NULL);
@@ -4009,7 +4008,7 @@ WebKitWebFrame* webkit_web_view_get_main_frame(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_focused_frame:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Returns the frame that has focus or an active text selection.
  *
@@ -4034,7 +4033,7 @@ void webkit_web_view_execute_script(WebKitWebView* webView,
 
 /**
  * webkit_web_view_can_cut_clipboard:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Determines whether or not it is currently possible to cut to the clipboard.
  *
@@ -4049,7 +4048,7 @@ gboolean webkit_web_view_can_cut_clipboard(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_can_copy_clipboard:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Determines whether or not it is currently possible to copy to the clipboard.
  *
@@ -4064,7 +4063,7 @@ gboolean webkit_web_view_can_copy_clipboard(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_can_paste_clipboard:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Determines whether or not it is currently possible to paste from the
  * clipboard.
@@ -4080,7 +4079,7 @@ gboolean webkit_web_view_can_paste_clipboard(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_cut_clipboard:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Cuts the current selection inside the @web_view to the clipboard.
  */
@@ -4093,7 +4092,7 @@ void webkit_web_view_cut_clipboard(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_copy_clipboard:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Copies the current selection inside the @web_view to the clipboard.
  */
@@ -4106,7 +4105,7 @@ void webkit_web_view_copy_clipboard(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_paste_clipboard:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Pastes the current contents of the clipboard to the @web_view.
  */
@@ -4119,7 +4118,7 @@ void webkit_web_view_paste_clipboard(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_delete_selection:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Deletes the current selection inside the @web_view.
  */
@@ -4132,7 +4131,7 @@ void webkit_web_view_delete_selection(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_has_selection:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Determines whether text was selected.
  *
@@ -4146,7 +4145,7 @@ gboolean webkit_web_view_has_selection(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_select_all:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Attempts to select everything inside the @web_view.
  */
@@ -4158,7 +4157,7 @@ void webkit_web_view_select_all(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_editable:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Returns whether the user is allowed to edit the document.
  *
@@ -4178,7 +4177,7 @@ gboolean webkit_web_view_get_editable(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_set_editable:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @flag: a #gboolean indicating the editable state
  *
  * Sets whether @web_view allows the user to edit its HTML document.
@@ -4219,7 +4218,7 @@ void webkit_web_view_set_editable(WebKitWebView* webView, gboolean flag) {
 
 /**
  * webkit_web_view_get_copy_target_list:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * This function returns the list of targets this #WebKitWebView can
  * provide for clipboard copying and as DND source. The targets in the list are
@@ -4235,7 +4234,7 @@ GtkTargetList* webkit_web_view_get_copy_target_list(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_paste_target_list:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * This function returns the list of targets this #WebKitWebView can
  * provide for clipboard pasting and as DND destination. The targets in the list
@@ -4252,7 +4251,7 @@ GtkTargetList* webkit_web_view_get_paste_target_list(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_can_show_mime_type:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @mime_type: a MIME type
  *
  * This functions returns whether or not a MIME type can be displayed using this
@@ -4273,7 +4272,7 @@ gboolean webkit_web_view_can_show_mime_type(WebKitWebView* webView,
 
 /**
  * webkit_web_view_get_transparent:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Returns whether the #WebKitWebView has a transparent background.
  *
@@ -4289,7 +4288,8 @@ gboolean webkit_web_view_get_transparent(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_set_transparent:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
+ * @flag: whether or not @web_view should be transparent
  *
  * Sets whether the #WebKitWebView has a transparent background.
  *
@@ -4312,7 +4312,7 @@ void webkit_web_view_set_transparent(WebKitWebView* webView, gboolean flag) {
 
 /**
  * webkit_web_view_get_zoom_level:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Returns the zoom level of @web_view, i.e. the factor by which elements in
  * the page are scaled with respect to their original size.
@@ -4351,7 +4351,7 @@ static void webkit_web_view_apply_zoom_level(WebKitWebView* webView,
 
 /**
  * webkit_web_view_set_zoom_level:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @zoom_level: the new zoom level
  *
  * Sets the zoom level of @web_view, i.e. the factor by which elements in
@@ -4371,7 +4371,7 @@ void webkit_web_view_set_zoom_level(WebKitWebView* webView, gfloat zoomLevel) {
 
 /**
  * webkit_web_view_zoom_in:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Increases the zoom level of @web_view. The current zoom
  * level is incremented by the value of the "zoom-step"
@@ -4393,7 +4393,7 @@ void webkit_web_view_zoom_in(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_zoom_out:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Decreases the zoom level of @web_view. The current zoom
  * level is decremented by the value of the "zoom-step"
@@ -4415,7 +4415,7 @@ void webkit_web_view_zoom_out(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_full_content_zoom:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Returns whether the zoom level affects only text or all elements.
  *
@@ -4433,7 +4433,7 @@ gboolean webkit_web_view_get_full_content_zoom(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_set_full_content_zoom:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @full_content_zoom: %FALSE if only text should be scaled (the default),
  * %TRUE if the full content of the view should be scaled.
  *
@@ -4467,9 +4467,11 @@ void webkit_web_view_set_full_content_zoom(WebKitWebView* webView,
 
 /**
  * webkit_web_view_get_load_status:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Determines the current status of the load.
+ *
+ * Returns: a #WebKitLoadStatus specifying the status of the current load
  *
  * Since: 1.1.7
  */
@@ -4482,9 +4484,12 @@ WebKitLoadStatus webkit_web_view_get_load_status(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_progress:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Determines the current progress of the load.
+ *
+ * Returns: a gdouble representing the status of the current load. This value
+ *  will be in the range [0, 1].
  *
  * Since: 1.1.7
  */
@@ -4496,7 +4501,7 @@ gdouble webkit_web_view_get_progress(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_encoding:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Returns the default encoding of the #WebKitWebView.
  *
@@ -4515,7 +4520,7 @@ const gchar* webkit_web_view_get_encoding(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_set_custom_encoding:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @encoding: the new encoding, or %NULL to restore the default encoding
  *
  * Sets the current #WebKitWebView encoding, without modifying the default one,
@@ -4533,7 +4538,7 @@ void webkit_web_view_set_custom_encoding(WebKitWebView* webView,
 
 /**
  * webkit_web_view_get_custom_encoding:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Returns the current encoding of the #WebKitWebView, not the default-encoding
  * of WebKitWebSettings.
@@ -4558,7 +4563,7 @@ const char* webkit_web_view_get_custom_encoding(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_set_view_mode:
- * @webView: the #WebKitWebView that will have its view mode set
+ * @web_view: the #WebKitWebView that will have its view mode set
  * @mode: the %WebKitWebViewViewMode to be set
  *
  * Sets the view-mode property of the #WebKitWebView. Check the
@@ -4593,7 +4598,7 @@ void webkit_web_view_set_view_mode(WebKitWebView* webView,
 
 /**
  * webkit_web_view_get_view_mode:
- * @webView: the #WebKitWebView to obtain the view mode from
+ * @web_view: the #WebKitWebView to obtain the view mode from
  *
  * Gets the value of the view-mode property of the
  * #WebKitWebView. Check the property's documentation for more
@@ -4628,7 +4633,7 @@ WebKitWebViewViewMode webkit_web_view_get_view_mode(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_move_cursor:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @step: a #GtkMovementStep
  * @count: integer describing the direction of the movement. 1 for forward, -1
  * for backwards.
@@ -4654,7 +4659,7 @@ void webkit_web_view_move_cursor(WebKitWebView* webView,
 
 /**
  * webkit_web_view_can_undo:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Determines whether or not it is currently possible to undo the last
  * editing command in the view.
@@ -4672,7 +4677,7 @@ gboolean webkit_web_view_can_undo(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_undo:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Undoes the last editing command in the view, if possible.
  *
@@ -4687,7 +4692,7 @@ void webkit_web_view_undo(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_can_redo:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Determines whether or not it is currently possible to redo the last
  * editing command in the view.
@@ -4705,7 +4710,7 @@ gboolean webkit_web_view_can_redo(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_redo:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Redoes the last editing command in the view, if possible.
  *
@@ -4720,7 +4725,7 @@ void webkit_web_view_redo(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_set_view_source_mode:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @view_source_mode: the mode to turn on or off view source mode
  *
  * Set whether the view should be in view source mode. Setting this mode to
@@ -4739,7 +4744,7 @@ void webkit_web_view_set_view_source_mode(WebKitWebView* webView,
 
 /**
  * webkit_web_view_get_view_source_mode:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Return value: %TRUE if @web_view is in view source mode, %FALSE otherwise.
  *
@@ -4851,11 +4856,11 @@ void webkit_web_view_set_tooltip_text(WebKitWebView* webView,
 
 /**
  * webkit_web_view_get_hit_test_result:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  * @event: a #GdkEventButton
  *
  * Does a 'hit test' in the coordinates specified by @event to figure
- * out context information about that position in the @webView.
+ * out context information about that position in the @web_view.
  *
  * Returns: (transfer full): a newly created #WebKitHitTestResult with the
  *context of the
@@ -4881,7 +4886,7 @@ WebKitHitTestResult* webkit_web_view_get_hit_test_result(
 
 /**
  * webkit_web_view_get_icon_uri:
- * @webView: the #WebKitWebView object
+ * @web_view: the #WebKitWebView object
  *
  * Obtains the URI for the favicon for the given #WebKitWebView, or
  * %NULL if there is none.
@@ -4900,7 +4905,7 @@ const gchar* webkit_web_view_get_icon_uri(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_icon_pixbuf:
- * @webView: the #WebKitWebView object
+ * @web_view: the #WebKitWebView object
  *
  * Obtains a #GdkPixbuf of the favicon for the given #WebKitWebView, or
  * a default icon if there is no icon for the given page. Use
@@ -4926,10 +4931,10 @@ GdkPixbuf* webkit_web_view_get_icon_pixbuf(WebKitWebView* webView) {
 
 /**
  * webkit_web_view_get_dom_document:
- * @webView: a #WebKitWebView
+ * @web_view: a #WebKitWebView
  *
  * Returns: (transfer none): the #WebKitDOMDocument currently loaded in the
- *@webView
+ *@web_view
  *
  * Since: 1.3.1
  **/

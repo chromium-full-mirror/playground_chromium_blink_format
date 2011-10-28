@@ -69,7 +69,7 @@ WEBKIT_API const gchar* webkit_web_inspector_get_inspected_uri(
     WebKitWebInspector* web_inspector);
 
 WEBKIT_API void webkit_web_inspector_inspect_node(
-    WebKitWebInspector* webInspector,
+    WebKitWebInspector* web_inspector,
     WebKitDOMNode* node);
 
 WEBKIT_API void webkit_web_inspector_inspect_coordinates(
@@ -77,9 +77,9 @@ WEBKIT_API void webkit_web_inspector_inspect_coordinates(
     gdouble x,
     gdouble y);
 
-WEBKIT_API void webkit_web_inspector_show(WebKitWebInspector* webInspector);
+WEBKIT_API void webkit_web_inspector_show(WebKitWebInspector* web_inspector);
 
-WEBKIT_API void webkit_web_inspector_close(WebKitWebInspector* webInspector);
+WEBKIT_API void webkit_web_inspector_close(WebKitWebInspector* web_inspector);
 G_END_DECLS
 
 #endif /* webkitwebinspector_h */

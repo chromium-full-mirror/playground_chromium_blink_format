@@ -42,6 +42,18 @@ G_BEGIN_DECLS
   (G_TYPE_INSTANCE_GET_CLASS((obj), WEBKIT_TYPE_WEB_SETTINGS, \
                              WebKitWebSettingsClass))
 
+/**
+ * WebKitEditingBehavior:
+ * @WEBKIT_EDITING_BEHAVIOR_MAC: Editing behavior mimicking OS X user
+ *interfaces.
+ * @WEBKIT_EDITING_BEHAVIOR_WINDOWS: Editing behavior mimicking Windows user
+ *interfaces.
+ * @WEBKIT_EDITING_BEHAVIOR_UNIX: Editing behavior mimicking free desktop user
+ *interfaces.
+ *
+ * Enum values used for determining the editing behavior of editable elements.
+ *
+ **/
 typedef enum {
   WEBKIT_EDITING_BEHAVIOR_MAC,
   WEBKIT_EDITING_BEHAVIOR_WINDOWS,
