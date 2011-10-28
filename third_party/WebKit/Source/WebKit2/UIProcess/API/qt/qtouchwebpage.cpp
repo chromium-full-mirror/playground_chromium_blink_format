@@ -27,7 +27,7 @@
 #include <QApplication>
 #include <QGraphicsSceneMouseEvent>
 #include <QPainter>
-#include <QSGCanvas>
+#include <QQuickCanvas>
 #include <QSGEngine>
 #include <QUrl>
 
@@ -137,7 +137,7 @@ void QTouchWebPagePrivate::setPage(QtTouchWebPageProxy* page) {
   this->page = page;
 }
 
-static float computeEffectiveOpacity(const QSGItem* item) {
+static float computeEffectiveOpacity(const QQuickItem* item) {
   if (!item)
     return 1.0;
 
@@ -184,7 +184,7 @@ void QTouchWebPagePrivate::_q_onSceneGraphInitialized() {
 void QTouchWebPage::itemChange(ItemChange change, const ItemChangeData& data) {
   if (change == ItemSceneChange)
     initSceneGraphConnections();
-  QSGItem::itemChange(change, data);
+  QQuickItem::itemChange(change, data);
 }
 
 #include "moc_qtouchwebpage.cpp"
