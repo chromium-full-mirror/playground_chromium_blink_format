@@ -77,6 +77,15 @@ WK_EXPORT void WKContextSetDatabaseDirectory(WKContextRef context,
 WK_EXPORT void WKContextSetLocalStorageDirectory(
     WKContextRef context,
     WKStringRef localStorageDirectory);
+WK_EXPORT void WKContextSetOverrideWebInspectorBaseDirectory(
+    WKContextRef context,
+    WKStringRef webInspectorBaseDirectory);
+WK_EXPORT void WKContextSetOverrideWebInspectorPagePath(
+    WKContextRef context,
+    WKStringRef webInspectorPagePath);
+WK_EXPORT void WKContextSetOverrideWebInspectorLocalizedStringsPath(
+    WKContextRef context,
+    WKStringRef webInspectorLocalizedStringsPath);
 
 // FIXME: This is a workaround for testing purposes only and should be removed
 // once a better
