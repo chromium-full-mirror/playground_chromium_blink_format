@@ -3826,7 +3826,7 @@ Eina_Bool ewk_view_js_object_add(Evas_Object* ewkView,
   JSC::Identifier id = JSC::Identifier(executeState, objectName);
 
   JSC::PutPropertySlot slot;
-  window->methodTable()->put(window, execState, id, runtimeObject, slot);
+  window->methodTable()->put(window, executeState, id, runtimeObject, slot);
   return EINA_TRUE;
 #else
   return EINA_FALSE;
