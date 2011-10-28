@@ -684,11 +684,27 @@ void SpeculativeJIT::compileGetCharCodeAt(Node& node) {
   speculationCheck(m_jit.branchTest32(MacroAssembler::Zero, scratchReg));
 
   // Load the character into scratchReg
+  JITCompiler::Jump is16Bit = m_jit.branchTest32(
+      MacroAssembler::Zero,
+      MacroAssembler::Address(scratchReg, StringImpl::flagsOffset()),
+      TrustedImm32(StringImpl::flagIs8Bit()));
+
+  m_jit.loadPtr(MacroAssembler::Address(scratchReg, StringImpl::dataOffset()),
+                scratchReg);
+  m_jit.load8(MacroAssembler::BaseIndex(scratchReg, indexReg,
+                                        MacroAssembler::TimesOne, 0),
+              scratchReg);
+  JITCompiler::Jump cont8Bit = m_jit.jump();
+
+  is16Bit.link(&m_jit);
+
   m_jit.loadPtr(MacroAssembler::Address(scratchReg, StringImpl::dataOffset()),
                 scratchReg);
   m_jit.load16(MacroAssembler::BaseIndex(scratchReg, indexReg,
                                          MacroAssembler::TimesTwo, 0),
                scratchReg);
+
+  cont8Bit.link(&m_jit);
 
   integerResult(scratchReg, m_compileIndex);
 }
@@ -722,6 +738,20 @@ void SpeculativeJIT::compileGetByValOnString(Node& node) {
   speculationCheck(m_jit.branchTest32(MacroAssembler::Zero, scratchReg));
 
   // Load the character into scratchReg
+  JITCompiler::Jump is16Bit = m_jit.branchTest32(
+      MacroAssembler::Zero,
+      MacroAssembler::Address(scratchReg, StringImpl::flagsOffset()),
+      TrustedImm32(StringImpl::flagIs8Bit()));
+
+  m_jit.loadPtr(MacroAssembler::Address(scratchReg, StringImpl::dataOffset()),
+                scratchReg);
+  m_jit.load8(MacroAssembler::BaseIndex(scratchReg, propertyReg,
+                                        MacroAssembler::TimesOne, 0),
+              scratchReg);
+  JITCompiler::Jump cont8Bit = m_jit.jump();
+
+  is16Bit.link(&m_jit);
+
   m_jit.loadPtr(MacroAssembler::Address(scratchReg, StringImpl::dataOffset()),
                 scratchReg);
   m_jit.load16(MacroAssembler::BaseIndex(scratchReg, propertyReg,
@@ -731,6 +761,10 @@ void SpeculativeJIT::compileGetByValOnString(Node& node) {
   // We only support ascii characters
   speculationCheck(m_jit.branch32(MacroAssembler::AboveOrEqual, scratchReg,
                                   TrustedImm32(0x100)));
+
+  // 8 bit string values don't need the isASCII check.
+  cont8Bit.link(&m_jit);
+
   GPRTemporary smallStrings(this);
   GPRReg smallStringsReg = smallStrings.gpr();
   m_jit.move(MacroAssembler::TrustedImmPtr(

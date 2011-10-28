@@ -217,6 +217,8 @@ class JSInterfaceJIT : public MacroAssembler {
 };
 
 struct ThunkHelpers {
+  static unsigned stringImplFlagsOffset() { return StringImpl::flagsOffset(); }
+  static unsigned stringImpl8BitFlag() { return StringImpl::flagIs8Bit(); }
   static unsigned stringImplDataOffset() { return StringImpl::dataOffset(); }
   static unsigned jsStringLengthOffset() {
     return OBJECT_OFFSETOF(JSString, m_length);

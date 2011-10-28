@@ -1157,6 +1157,10 @@ class X86Assembler {
     m_formatter.twoByteOp(OP2_MOVZX_GvEw, dst, base, index, scale, offset);
   }
 
+  void movzbl_mr(int offset, RegisterID base, RegisterID dst) {
+    m_formatter.twoByteOp(OP2_MOVZX_GvEb, dst, base, offset);
+  }
+
   void movzbl_mr(int offset,
                  RegisterID base,
                  RegisterID index,

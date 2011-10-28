@@ -437,6 +437,10 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
                           address.scale, dest);
   }
 
+  void load8(ImplicitAddress address, RegisterID dest) {
+    m_assembler.movzbl_mr(address.offset, address.base, dest);
+  }
+
   void load16(BaseIndex address, RegisterID dest) {
     m_assembler.movzwl_mr(address.offset, address.base, address.index,
                           address.scale, dest);
