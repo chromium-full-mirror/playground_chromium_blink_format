@@ -89,7 +89,7 @@ void QtDesktopWebPageProxy::doneWithTouchEvent(const NativeWebTouchEvent&,
 
 PassRefPtr<WebPopupMenuProxy> QtDesktopWebPageProxy::createPopupMenuProxy(
     WebPageProxy*) {
-  QSGItem* webViewItem =
+  QQuickItem* webViewItem =
       static_cast<QDesktopWebViewPrivate*>(m_viewInterface)->q;
   return WebPopupMenuProxyQtDesktop::create(m_webPageProxy.get(), webViewItem);
 }

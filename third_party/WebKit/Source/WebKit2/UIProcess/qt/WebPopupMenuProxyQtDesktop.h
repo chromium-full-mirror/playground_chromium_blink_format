@@ -31,7 +31,7 @@
 #include <QtCore/QObject>
 #include <QtCore/QWeakPointer>
 
-class QSGItem;
+class QQuickItem;
 
 namespace WebCore {
 class QtWebComboBox;
@@ -47,7 +47,7 @@ class WebPopupMenuProxyQtDesktop : public QObject, public WebPopupMenuProxy {
 
   static PassRefPtr<WebPopupMenuProxyQtDesktop> create(
       WebPopupMenuProxy::Client* client,
-      QSGItem* webViewItem) {
+      QQuickItem* webViewItem) {
     return adoptRef(new WebPopupMenuProxyQtDesktop(client, webViewItem));
   }
 
@@ -64,13 +64,14 @@ class WebPopupMenuProxyQtDesktop : public QObject, public WebPopupMenuProxy {
   void onPopupMenuHidden();
 
  private:
-  WebPopupMenuProxyQtDesktop(WebPopupMenuProxy::Client*, QSGItem* webViewItem);
+  WebPopupMenuProxyQtDesktop(WebPopupMenuProxy::Client*,
+                             QQuickItem* webViewItem);
   void populate(const Vector<WebPopupItem>&);
 
   // Qt guarded pointer because QWidgets have their own memory management and
   // when closing the UI the combobox will be deleted before we are.
   QWeakPointer<WebCore::QtWebComboBox> m_comboBox;
-  QSGItem* m_webViewItem;
+  QQuickItem* m_webViewItem;
   int32_t m_selectedIndex;
 };
 
