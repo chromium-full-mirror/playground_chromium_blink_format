@@ -4495,16 +4495,27 @@ static inline bool compareZIndex(RenderLayer* first, RenderLayer* second) {
 }
 
 void RenderLayer::dirtyZOrderLists() {
-  if (m_posZOrderList)
-    m_posZOrderList->clear();
-  if (m_negZOrderList)
-    m_negZOrderList->clear();
-  m_zOrderListsDirty = true;
+  dirtyZOrderListsInternal();
 
 #if USE(ACCELERATED_COMPOSITING)
   if (!renderer()->documentBeingDestroyed())
     compositor()->setCompositingLayersNeedRebuild();
 #endif
+}
+
+void RenderLayer::dirtyZOrderListsInternal() {
+  if (m_posZOrderList)
+    m_posZOrderList->clear();
+  if (m_negZOrderList)
+    m_negZOrderList->clear();
+  m_zOrderListsDirty = true;
+}
+
+void RenderLayer::dirtyZOrderListsIncludingDescendants() {
+  dirtyZOrderListsInternal();
+
+  for (RenderLayer* child = firstChild(); child; child = child->nextSibling())
+    child->dirtyZOrderListsIncludingDescendants();
 }
 
 void RenderLayer::dirtyStackingContextZOrderLists() {

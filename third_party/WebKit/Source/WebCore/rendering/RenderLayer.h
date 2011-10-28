@@ -416,6 +416,7 @@ class RenderLayer : public ScrollableArea {
   }
 
   void dirtyZOrderLists();
+  void dirtyZOrderListsIncludingDescendants();
   void dirtyStackingContextZOrderLists();
   void updateZOrderLists();
   Vector<RenderLayer*>* posZOrderList() const { return m_posZOrderList; }
@@ -639,6 +640,8 @@ class RenderLayer : public ScrollableArea {
   void setParent(RenderLayer* parent);
   void setFirstChild(RenderLayer* first) { m_first = first; }
   void setLastChild(RenderLayer* last) { m_last = last; }
+
+  void dirtyZOrderListsInternal();
 
   LayoutPoint renderBoxLocation() const {
     return renderer()->isBox() ? toRenderBox(renderer())->location()
