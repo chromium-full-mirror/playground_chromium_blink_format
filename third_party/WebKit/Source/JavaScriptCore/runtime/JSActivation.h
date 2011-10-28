@@ -61,8 +61,6 @@ class JSActivation : public JSVariableObject {
 
   virtual bool isDynamicScope(bool& requiresDynamicChecks) const;
 
-  virtual bool isActivationObject() const { return true; }
-
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,
@@ -95,7 +93,8 @@ class JSActivation : public JSVariableObject {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(ObjectType, StructureFlags), &s_info);
+                             TypeInfo(ActivationObjectType, StructureFlags),
+                             &s_info);
   }
 
  protected:

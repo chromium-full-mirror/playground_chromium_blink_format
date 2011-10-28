@@ -61,7 +61,7 @@ class JSDOMWindowBase : public JSDOMGlobalObject {
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, 0, prototype,
-        JSC::TypeInfo(JSC::ObjectType, StructureFlags), &s_info);
+        JSC::TypeInfo(JSC::GlobalObjectType, StructureFlags), &s_info);
   }
 
   virtual bool supportsProfiling() const;

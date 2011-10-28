@@ -59,7 +59,6 @@ class JSVariableObject : public JSNonFinalObject {
       PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
 
-  virtual bool isVariableObject() const;
   virtual bool isDynamicScope(bool& requiresDynamicChecks) const = 0;
 
   WriteBarrier<Unknown>& registerAt(int index) const {
@@ -77,7 +76,8 @@ class JSVariableObject : public JSNonFinalObject {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags), &s_info);
+                             TypeInfo(VariableObjectType, StructureFlags),
+                             &s_info);
   }
 
  protected:

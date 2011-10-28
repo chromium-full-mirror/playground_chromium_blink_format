@@ -82,7 +82,7 @@ class JSDOMGlobalObject : public JSC::JSGlobalObject {
                                          JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, 0, prototype,
-        JSC::TypeInfo(JSC::ObjectType, StructureFlags), &s_info);
+        JSC::TypeInfo(JSC::GlobalObjectType, StructureFlags), &s_info);
   }
 
  protected:

@@ -48,7 +48,8 @@ class ErrorPrototype : public ErrorInstance {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags), &s_info);
+                             TypeInfo(ErrorInstanceType, StructureFlags),
+                             &s_info);
   }
 
  protected:

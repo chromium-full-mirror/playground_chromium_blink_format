@@ -36,7 +36,8 @@ class ErrorInstance : public JSNonFinalObject {
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
-                             TypeInfo(ObjectType, StructureFlags), &s_info);
+                             TypeInfo(ErrorInstanceType, StructureFlags),
+                             &s_info);
   }
 
   static ErrorInstance* create(JSGlobalData& globalData,
@@ -62,8 +63,6 @@ class ErrorInstance : public JSNonFinalObject {
   bool appendSourceToMessage() { return m_appendSourceToMessage; }
   void setAppendSourceToMessage() { m_appendSourceToMessage = true; }
   void clearAppendSourceToMessage() { m_appendSourceToMessage = false; }
-
-  virtual bool isErrorInstance() const { return true; }
 
  protected:
   explicit ErrorInstance(JSGlobalData&, Structure*);
