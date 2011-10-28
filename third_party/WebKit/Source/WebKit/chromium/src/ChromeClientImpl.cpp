@@ -962,9 +962,7 @@ bool ChromeClientImpl::shouldRubberBandInDirection(
 
 void ChromeClientImpl::numWheelEventHandlersChanged(
     unsigned numberOfWheelHandlers) {
-  if (m_webView->client())
-    m_webView->client()->numberOfWheelEventHandlersChanged(
-        numberOfWheelHandlers);
+  m_webView->numberOfWheelEventHandlersChanged(numberOfWheelHandlers);
 }
 
 }  // namespace WebKit

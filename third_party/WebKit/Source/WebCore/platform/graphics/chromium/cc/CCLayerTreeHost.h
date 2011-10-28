@@ -166,6 +166,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   TextureManager* contentsTextureManager() const;
 
   void setVisible(bool);
+  void setHaveWheelEventHandlers(bool);
 
   void updateLayers();
 
@@ -212,6 +213,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   IntSize m_viewportSize;
   TransformationMatrix m_zoomAnimatorTransform;
   bool m_visible;
+  bool m_haveWheelEventHandlers;
   typedef HashMap<GraphicsContext3D*, RefPtr<RateLimiter>> RateLimiterMap;
   RateLimiterMap m_rateLimiters;
 };

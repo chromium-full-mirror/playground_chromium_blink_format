@@ -66,6 +66,7 @@ class CCLayerTreeHostImpl : public CCScrollController {
 
   // CCScrollController implementation
   virtual void scrollRootLayer(const IntSize&);
+  virtual bool haveWheelEventHandlers();
 
   // Virtual for testing
   virtual void beginCommit();
@@ -92,6 +93,9 @@ class CCLayerTreeHostImpl : public CCScrollController {
   void setRootLayer(PassRefPtr<CCLayerImpl>);
 
   void setVisible(bool);
+  void setHaveWheelEventHandlers(bool haveWheelEventHandlers) {
+    m_haveWheelEventHandlers = haveWheelEventHandlers;
+  }
 
   int sourceFrameNumber() const { return m_sourceFrameNumber; }
   void setSourceFrameNumber(int frameNumber) {
@@ -118,6 +122,7 @@ class CCLayerTreeHostImpl : public CCScrollController {
   CCSettings m_settings;
   IntSize m_viewportSize;
   bool m_visible;
+  bool m_haveWheelEventHandlers;
 };
 };
 
