@@ -47,13 +47,14 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
   virtual ~IDBBackingStore(){};
 
   virtual void getDatabaseNames(Vector<String>& foundNames) = 0;
-  virtual bool extractIDBDatabaseMetaData(const String& name,
-                                          String& foundVersion,
-                                          int64_t& foundId) = 0;
-  virtual bool setIDBDatabaseMetaData(const String& name,
-                                      const String& version,
-                                      int64_t& rowId,
-                                      bool invalidRowId) = 0;
+  virtual bool getIDBDatabaseMetaData(const String& name,
+                                      String& foundVersion,
+                                      int64_t& foundId) = 0;
+  virtual bool createIDBDatabaseMetaData(const String& name,
+                                         const String& version,
+                                         int64_t& rowId) = 0;
+  virtual bool updateIDBDatabaseMetaData(int64_t rowId,
+                                         const String& version) = 0;
 
   virtual void getObjectStores(int64_t databaseId,
                                Vector<int64_t>& foundIds,
