@@ -83,7 +83,8 @@ class CSSParser {
   bool parseColor(CSSMutableStyleDeclaration*, const String&);
   bool parseDeclaration(CSSMutableStyleDeclaration*,
                         const String&,
-                        RefPtr<CSSStyleSourceData>* styleSourceData = 0);
+                        RefPtr<CSSStyleSourceData>* = 0,
+                        CSSStyleSheet* contextStyleSheet = 0);
   bool parseMediaQuery(MediaList*, const String&);
 
   Document* document() const;

@@ -193,11 +193,11 @@ bool InspectorStyle::setPropertyText(ErrorString* errorString,
   if (propertyText.stripWhiteSpace().length()) {
     RefPtr<CSSMutableStyleDeclaration> tempMutableStyle =
         CSSMutableStyleDeclaration::create();
-    CSSParser p;
     RefPtr<CSSStyleSourceData> sourceData = CSSStyleSourceData::create();
+    CSSParser p;
     p.parseDeclaration(tempMutableStyle.get(),
                        propertyText + " " + bogusPropertyName + ": none",
-                       &sourceData);
+                       &sourceData, m_style->parentStyleSheet());
     Vector<CSSPropertySourceData>& propertyData = sourceData->propertyData;
     unsigned propertyCount = propertyData.size();
 
@@ -1263,7 +1263,8 @@ bool InspectorStyleSheetForInlineStyle::getStyleAttributeRanges(
   RefPtr<CSSMutableStyleDeclaration> tempDeclaration =
       CSSMutableStyleDeclaration::create();
   CSSParser p;
-  p.parseDeclaration(tempDeclaration.get(), m_styleText, result);
+  p.parseDeclaration(tempDeclaration.get(), m_styleText, result,
+                     m_element->document()->elementSheet());
   return true;
 }
 

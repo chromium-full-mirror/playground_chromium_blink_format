@@ -575,11 +575,15 @@ void CSSParser::parseSelector(const String& string,
 
 bool CSSParser::parseDeclaration(CSSMutableStyleDeclaration* declaration,
                                  const String& string,
-                                 RefPtr<CSSStyleSourceData>* styleSourceData) {
+                                 RefPtr<CSSStyleSourceData>* styleSourceData,
+                                 CSSStyleSheet* contextStyleSheet) {
   // Length of the "@-webkit-decls{" prefix.
   static const unsigned prefixLength = 15;
 
-  setStyleSheet(declaration->parentStyleSheet());
+  if (contextStyleSheet)
+    setStyleSheet(contextStyleSheet);
+  else
+    setStyleSheet(declaration->parentStyleSheet());
   if (styleSourceData) {
     m_currentRuleData = CSSRuleSourceData::create();
     m_currentRuleData->styleSourceData = CSSStyleSourceData::create();
