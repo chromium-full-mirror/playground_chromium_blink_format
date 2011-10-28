@@ -302,20 +302,9 @@ static void calculateDrawTransformsAndVisibilityInternal(
       useSurfaceForFlatDescendants ||
       ((useSurfaceForClipping || useSurfaceForOpacity) &&
        layer->descendantDrawsContent())) {
-    // Layer's opacity will be applied when drawing the render surface.
-    float drawOpacity = layer->opacity();
-    if (layer->parent() && layer->parent()->preserves3D())
-      drawOpacity *= layer->parent()->drawOpacity();
-
-    // If this render surface isn't drawn, we can also skip its children.
-    if (!drawOpacity)
-      return;
-
     if (!layer->renderSurface())
       layer->createRenderSurface();
-
     RenderSurfaceType* renderSurface = layer->renderSurface();
-    renderSurface->clearLayerList();
 
     // The origin of the new surface is the upper left corner of the layer.
     TransformationMatrix drawTransform;
@@ -324,6 +313,10 @@ static void calculateDrawTransformsAndVisibilityInternal(
 
     transformedLayerRect = IntRect(0, 0, bounds.width(), bounds.height());
 
+    // Layer's opacity will be applied when drawing the render surface.
+    float drawOpacity = layer->opacity();
+    if (layer->parent() && layer->parent()->preserves3D())
+      drawOpacity *= layer->parent()->drawOpacity();
     renderSurface->setDrawOpacity(drawOpacity);
     layer->setDrawOpacity(1);
 
@@ -342,6 +335,8 @@ static void calculateDrawTransformsAndVisibilityInternal(
     renderSurface->setScissorRect(layer->parent()
                                       ? layer->parent()->scissorRect()
                                       : layer->scissorRect());
+
+    renderSurface->clearLayerList();
 
     if (layer->maskLayer()) {
       renderSurface->setMaskLayer(layer->maskLayer());
@@ -462,20 +457,6 @@ static void calculateDrawTransformsAndVisibilityInternal(
       layer->setDrawableContentRect(drawableContentRect);
     }
   }
-
-  if (layer->renderSurface() && !layer->renderSurface()->layerList().size()) {
-    // If a render surface has no layer list, then it and none of its
-    // children needed to get drawn. Therefore, it should be the last layer
-    // in the render surface list and we can trivially remove it.
-    ASSERT(renderSurfaceLayerList.last() == layer);
-    renderSurfaceLayerList.removeLast();
-    layer->clearRenderSurface();
-    return;
-  }
-
-  // If neither this layer nor any of its children were added, early out.
-  if (sortingStartIndex == descendants.size())
-    return;
 
   if (layer->masksToBounds() || useSurfaceForMasking) {
     IntRect drawableContentRect = layer->drawableContentRect();
