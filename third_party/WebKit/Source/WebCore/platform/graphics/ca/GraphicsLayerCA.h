@@ -262,7 +262,6 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
                               const FloatPoint& positionRelativeToBase);
 
   CompositingCoordinatesOrientation defaultContentsOrientation() const;
-  void updateContentsTransform();
 
   void setupContentsLayer(PlatformCALayer*);
   PlatformCALayer* contentsLayer() const { return m_contentsLayer.get(); }

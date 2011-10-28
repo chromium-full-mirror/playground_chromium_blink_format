@@ -49,8 +49,6 @@
 
 using namespace std;
 
-#define HAVE_MODERN_QUARTZCORE (!defined(BUILDING_ON_LEOPARD))
-
 namespace WebCore {
 
 // The threshold width or height above which a tiled layer will be used. This
@@ -242,7 +240,6 @@ static void getTransformFunctionValue(
   }
 }
 
-#if HAVE_MODERN_QUARTZCORE
 static PlatformCAAnimation::ValueFunctionType
 getValueFunctionNameForTransformOperation(
     TransformOperation::OperationType transformType) {
@@ -276,7 +273,6 @@ getValueFunctionNameForTransformOperation(
       return PlatformCAAnimation::NoValueFunction;
   }
 }
-#endif
 
 static String propertyIdToString(AnimatedPropertyID property) {
   switch (property) {
@@ -325,10 +321,6 @@ GraphicsLayerCA::GraphicsLayerCA(GraphicsLayerClient* client)
       m_allowTiledLayer(true),
       m_uncommittedChanges(0) {
   m_layer = PlatformCALayer::create(PlatformCALayer::LayerTypeWebLayer, this);
-
-#if !HAVE_MODERN_QUARTZCORE
-  setContentsOrientation(defaultContentsOrientation());
-#endif
 
   updateDebugIndicators();
   noteLayerPropertyChanged(ContentsScaleChanged);
@@ -689,14 +681,6 @@ bool GraphicsLayerCA::addAnimation(const KeyframeValueList& valueList,
 
   if (!anim || anim->isEmptyOrZeroDuration() || valueList.size() < 2)
     return false;
-
-#if !HAVE_MODERN_QUARTZCORE
-  // Older versions of QuartzCore do not handle opacity in transform layers
-  // properly, so we will
-  // always do software animation in that case.
-  if (valueList.property() == AnimatedPropertyOpacity)
-    return false;
-#endif
 
   // CoreAnimation does not handle the steps() timing function. Fall back
   // to software animation in that case.
@@ -1261,9 +1245,6 @@ void GraphicsLayerCA::updateGeometry(float pageScaleFactor,
       clone->setAnchorPoint(scaledAnchorPoint);
     }
   }
-
-  // Contents transform may depend on height.
-  updateContentsTransform();
 }
 
 void GraphicsLayerCA::updateTransform() {
@@ -2180,12 +2161,10 @@ bool GraphicsLayerCA::setTransformAnimationEndpoints(
       timingFunctionForAnimationValue(valueList.at(0), anim);
   basicAnim->setTimingFunction(timingFunction);
 
-#if HAVE_MODERN_QUARTZCORE
   PlatformCAAnimation::ValueFunctionType valueFunction =
       getValueFunctionNameForTransformOperation(transformOpType);
   if (valueFunction != PlatformCAAnimation::NoValueFunction)
     basicAnim->setValueFunction(valueFunction);
-#endif
 
   return true;
 }
@@ -2257,12 +2236,11 @@ bool GraphicsLayerCA::setTransformAnimationKeyframes(
 
   keyframeAnim->setTimingFunctions(timingFunctions);
 
-#if HAVE_MODERN_QUARTZCORE
   PlatformCAAnimation::ValueFunctionType valueFunction =
       getValueFunctionNameForTransformOperation(transformOpType);
   if (valueFunction != PlatformCAAnimation::NoValueFunction)
     keyframeAnim->setValueFunction(valueFunction);
-#endif
+
   return true;
 }
 
@@ -2430,17 +2408,6 @@ void GraphicsLayerCA::swapFromOrToTiledLayer(
   }
 #endif
 
-  if (useTiledLayer) {
-#if !HAVE_MODERN_QUARTZCORE
-    // Tiled layer has issues with flipped coordinates.
-    setContentsOrientation(CompositingCoordinatesTopDown);
-#endif
-  } else {
-#if !HAVE_MODERN_QUARTZCORE
-    setContentsOrientation(GraphicsLayerCA::defaultContentsOrientation());
-#endif
-  }
-
   m_layer->adoptSublayers(oldLayer.get());
 
 #ifdef VISIBLE_TILE_WASH
@@ -2454,8 +2421,6 @@ void GraphicsLayerCA::swapFromOrToTiledLayer(
   ASSERT(oldLayer->superlayer());
   if (oldLayer->superlayer())
     oldLayer->superlayer()->replaceSublayer(oldLayer.get(), m_layer.get());
-
-  updateContentsTransform();
 
   updateGeometry(pageScaleFactor, positionRelativeToBase);
   updateTransform();
@@ -2495,27 +2460,7 @@ void GraphicsLayerCA::swapFromOrToTiledLayer(
 
 GraphicsLayer::CompositingCoordinatesOrientation
 GraphicsLayerCA::defaultContentsOrientation() const {
-#if !HAVE_MODERN_QUARTZCORE
-  // Older QuartzCore does not support -geometryFlipped, so we manually flip the
-  // root
-  // layer geometry, and then flip the contents of each layer back so that the
-  // CTM for CG
-  // is unflipped, allowing it to do the correct font auto-hinting.
-  return CompositingCoordinatesBottomUp;
-#else
   return CompositingCoordinatesTopDown;
-#endif
-}
-
-void GraphicsLayerCA::updateContentsTransform() {
-#if !HAVE_MODERN_QUARTZCORE
-  if (contentsOrientation() == CompositingCoordinatesBottomUp) {
-    CGAffineTransform contentsTransform = CGAffineTransformMakeScale(1, -1);
-    contentsTransform = CGAffineTransformTranslate(
-        contentsTransform, 0, -m_layer->bounds().size().height());
-    m_layer->setContentsTransform(TransformationMatrix(contentsTransform));
-  }
-#endif
 }
 
 void GraphicsLayerCA::setupContentsLayer(PlatformCALayer* contentsLayer) {
@@ -2788,12 +2733,6 @@ void GraphicsLayerCA::setOpacityInternal(float accumulatedOpacity) {
 }
 
 void GraphicsLayerCA::updateOpacityOnLayer() {
-#if !HAVE_MODERN_QUARTZCORE
-  // Distribute opacity either to our own layer or to our children. We pass in
-  // the
-  // contribution from our parent(s).
-  distributeOpacity(parent() ? parent()->accumulatedOpacity() : 1);
-#else
   primaryLayer()->setOpacity(m_opacity);
 
   if (LayerMap* layerCloneMap = primaryLayerClones()) {
@@ -2806,7 +2745,6 @@ void GraphicsLayerCA::updateOpacityOnLayer() {
       it->second->setOpacity(m_opacity);
     }
   }
-#endif
 }
 
 void GraphicsLayerCA::setMaintainsPixelAlignment(bool maintainsAlignment) {
