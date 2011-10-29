@@ -28,33 +28,39 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "DataTransferItemsChromium.h"
+#ifndef DataTransferItemListChromium_h
+#define DataTransferItemListChromium_h
 
 #if ENABLE(DATA_TRANSFER_ITEMS)
 
-#include "Clipboard.h"
-#include "DataTransferItemChromium.h"
-#include "ExceptionCode.h"
+#include "DataTransferItemList.h"
+#include <wtf/RefPtr.h>
+#include <wtf/Vector.h>
 
 namespace WebCore {
 
-PassRefPtr<DataTransferItemsChromium> DataTransferItemsChromium::create(
-    PassRefPtr<Clipboard> owner,
-    ScriptExecutionContext* context) {
-  return adoptRef(new DataTransferItemsChromium(owner, context));
-}
+class Clipboard;
+class DataTransferItemChromium;
+class ScriptExecutionContext;
 
-DataTransferItemsChromium::DataTransferItemsChromium(
-    PassRefPtr<Clipboard> owner,
-    ScriptExecutionContext* context)
-    : DataTransferItems(owner, context) {}
+typedef int ExceptionCode;
 
-void DataTransferItemsChromium::addPasteboardItem(const String& type) {
-  m_items.append(
-      DataTransferItemChromium::createFromPasteboard(m_owner, m_context, type));
-}
+class DataTransferItemListChromium : public DataTransferItemList {
+ public:
+  static PassRefPtr<DataTransferItemListChromium> create(
+      PassRefPtr<Clipboard>,
+      ScriptExecutionContext*);
+
+ private:
+  friend class ClipboardChromium;
+
+  DataTransferItemListChromium(PassRefPtr<Clipboard>, ScriptExecutionContext*);
+
+  virtual void addPasteboardItem(const String& type);
+};
 
 }  // namespace WebCore
 
 #endif  // ENABLE(DATA_TRANSFER_ITEMS)
+
+#endif  // DataTransferItemListChromium_h

@@ -23,32 +23,35 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "DataTransferItemsQt.h"
+#ifndef DataTransferItemListQt_h
+#define DataTransferItemListQt_h
 
 #if ENABLE(DATA_TRANSFER_ITEMS)
 
-#include "Clipboard.h"
-#include "DataTransferItemQt.h"
-#include "ExceptionCode.h"
+#include "DataTransferItemList.h"
+#include <wtf/RefPtr.h>
+#include <wtf/Vector.h>
 
 namespace WebCore {
 
-PassRefPtr<DataTransferItemsQt> DataTransferItemsQt::create(
-    PassRefPtr<Clipboard> owner,
-    ScriptExecutionContext* context) {
-  return adoptRef(new DataTransferItemsQt(owner, context));
+class Clipboard;
+class DataTransferItemQt;
+class ScriptExecutionContext;
+
+class DataTransferItemListQt : public DataTransferItemList {
+ public:
+  static PassRefPtr<DataTransferItemListQt> create(PassRefPtr<Clipboard>,
+                                                   ScriptExecutionContext*);
+
+  friend class ClipboardQt;
+
+ private:
+  DataTransferItemListQt(PassRefPtr<Clipboard>, ScriptExecutionContext*);
+
+  virtual void addPasteboardItem(const String& type);
+};
 }
-
-DataTransferItemsQt::DataTransferItemsQt(PassRefPtr<Clipboard> owner,
-                                         ScriptExecutionContext* context)
-    : DataTransferItems(owner, context) {}
-
-void DataTransferItemsQt::addPasteboardItem(const String& type) {
-  m_items.append(
-      DataTransferItemQt::createFromPasteboard(m_owner, m_context, type));
-}
-
-}  // namespace WebCore
 
 #endif  // ENABLE(DATA_TRANSFER_ITEMS)
+
+#endif

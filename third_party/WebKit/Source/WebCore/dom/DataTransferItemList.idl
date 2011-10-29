@@ -36,7 +36,7 @@ module core {
 #if defined(V8_BINDING) && V8_BINDING
         CustomDeleteProperty,
 #endif
-    ] DataTransferItems {
+    ] DataTransferItemList {
         readonly attribute long length;
         DataTransferItem item(in [Optional=CallWithDefaultValue] unsigned long index);
 

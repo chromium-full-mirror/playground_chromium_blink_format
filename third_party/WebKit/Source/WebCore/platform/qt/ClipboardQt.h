@@ -82,7 +82,7 @@ class ClipboardQt : public Clipboard, public CachedImageClient {
   void invalidateWritableData() { m_writableData = 0; }
 
 #if ENABLE(DATA_TRANSFER_ITEMS)
-  virtual PassRefPtr<DataTransferItems> items();
+  virtual PassRefPtr<DataTransferItemList> items();
 #endif
 
  private:

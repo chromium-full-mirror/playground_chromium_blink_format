@@ -30,7 +30,7 @@
  */
 
 #include "config.h"
-#include "DataTransferItems.h"
+#include "DataTransferItemList.h"
 
 #include "DataTransferItem.h"
 #include "ExceptionCode.h"
@@ -39,25 +39,25 @@
 
 namespace WebCore {
 
-DataTransferItems::DataTransferItems(PassRefPtr<Clipboard> clipboard,
-                                     ScriptExecutionContext* context)
+DataTransferItemList::DataTransferItemList(PassRefPtr<Clipboard> clipboard,
+                                           ScriptExecutionContext* context)
     : m_owner(clipboard), m_context(context) {}
 
-size_t DataTransferItems::length() const {
+size_t DataTransferItemList::length() const {
   if (m_owner->policy() == ClipboardNumb)
     return 0;
 
   return m_items.size();
 }
 
-PassRefPtr<DataTransferItem> DataTransferItems::item(unsigned long index) {
+PassRefPtr<DataTransferItem> DataTransferItemList::item(unsigned long index) {
   if (m_owner->policy() == ClipboardNumb || index >= length())
     return 0;
 
   return m_items[index];
 }
 
-void DataTransferItems::deleteItem(unsigned long index, ExceptionCode& ec) {
+void DataTransferItemList::deleteItem(unsigned long index, ExceptionCode& ec) {
   if (m_owner->policy() != ClipboardWritable) {
     ec = INVALID_STATE_ERR;
     return;
@@ -69,16 +69,16 @@ void DataTransferItems::deleteItem(unsigned long index, ExceptionCode& ec) {
   m_items.remove(index);
 }
 
-void DataTransferItems::clear() {
+void DataTransferItemList::clear() {
   if (m_owner->policy() != ClipboardWritable)
     return;
 
   m_items.clear();
 }
 
-void DataTransferItems::add(const String& data,
-                            const String& type,
-                            ExceptionCode& ec) {
+void DataTransferItemList::add(const String& data,
+                               const String& type,
+                               ExceptionCode& ec) {
   if (m_owner->policy() != ClipboardWritable)
     return;
 
