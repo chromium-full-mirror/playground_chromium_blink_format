@@ -27,7 +27,6 @@
 #ifndef MessagePort_h
 #define MessagePort_h
 
-#include "ActiveDOMObject.h"
 #include "EventListener.h"
 #include "EventTarget.h"
 #include "MessagePortChannel.h"
@@ -54,9 +53,7 @@ typedef Vector<RefPtr<MessagePort>, 1> MessagePortArray;
 // setPendingActivity / unsetPendingActivity instead of duplicating
 // ActiveDOMObject's features and relying on JavaScript garbage collection
 // to get its lifetime right.
-class MessagePort : public RefCounted<MessagePort>,
-                    public EventTarget,
-                    public ContextDestructionObserver {
+class MessagePort : public RefCounted<MessagePort>, public EventTarget {
  public:
   static PassRefPtr<MessagePort> create(
       ScriptExecutionContext& scriptExecutionContext) {
@@ -144,6 +141,7 @@ class MessagePort : public RefCounted<MessagePort>,
   bool m_started;
   bool m_closed;
 
+  ScriptExecutionContext* m_scriptExecutionContext;
   EventTargetData m_eventTargetData;
 };
 
