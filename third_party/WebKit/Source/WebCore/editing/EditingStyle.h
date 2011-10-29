@@ -63,7 +63,7 @@ class EditingStyle : public RefCounted<EditingStyle> {
   enum PropertiesToInclude {
     AllProperties,
     OnlyEditingInheritableProperties,
-    EditingInheritablePropertiesAndBackgroundColorInEffect
+    EditingPropertiesInEffect
   };
   enum ShouldPreserveWritingDirection {
     PreserveWritingDirection,

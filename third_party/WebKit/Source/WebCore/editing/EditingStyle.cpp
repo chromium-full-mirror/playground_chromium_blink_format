@@ -55,7 +55,7 @@ namespace WebCore {
 // e.g. when a user inserts a new paragraph, all properties listed here must be
 // copied to the new paragraph.
 static const int editingProperties[] = {
-    CSSPropertyBackgroundColor,
+    CSSPropertyBackgroundColor, CSSPropertyTextDecoration,
 
     // CSS inheritable properties
     CSSPropertyColor, CSSPropertyFontFamily, CSSPropertyFontSize,
@@ -70,12 +70,12 @@ static const int editingProperties[] = {
 
 static PassRefPtr<CSSMutableStyleDeclaration> copyEditingProperties(
     CSSStyleDeclaration* style,
-    bool includeBackgroundColor = false) {
-  if (includeBackgroundColor)
+    bool includeNonInheritableProperties = false) {
+  if (includeNonInheritableProperties)
     return style->copyPropertiesInSet(editingProperties,
                                       WTF_ARRAY_LENGTH(editingProperties));
-  return style->copyPropertiesInSet(editingProperties + 1,
-                                    WTF_ARRAY_LENGTH(editingProperties) - 1);
+  return style->copyPropertiesInSet(editingProperties + 2,
+                                    WTF_ARRAY_LENGTH(editingProperties) - 2);
 }
 
 static inline bool isEditingProperty(int id) {
@@ -375,10 +375,12 @@ void EditingStyle::init(Node* node, PropertiesToInclude propertiesToInclude) {
           ? computedStyleAtPosition->copy()
           : editingStyleFromComputedStyle(computedStyleAtPosition);
 
-  if (propertiesToInclude ==
-      EditingInheritablePropertiesAndBackgroundColorInEffect) {
+  if (propertiesToInclude == EditingPropertiesInEffect) {
     if (RefPtr<CSSValue> value = backgroundColorInEffect(node))
       m_mutableStyle->setProperty(CSSPropertyBackgroundColor, value->cssText());
+    if (RefPtr<CSSValue> value = computedStyleAtPosition->getPropertyCSSValue(
+            CSSPropertyWebkitTextDecorationsInEffect))
+      m_mutableStyle->setProperty(CSSPropertyTextDecoration, value->cssText());
   }
 
   if (node && node->computedStyle()) {
@@ -948,8 +950,8 @@ void EditingStyle::prepareToApplyAt(
   // If this function was modified in the future to delete all redundant
   // properties, then add a boolean value to indicate
   // which one of editingStyleAtPosition or computedStyle is called.
-  RefPtr<EditingStyle> style = EditingStyle::create(
-      position, EditingInheritablePropertiesAndBackgroundColorInEffect);
+  RefPtr<EditingStyle> style =
+      EditingStyle::create(position, EditingPropertiesInEffect);
 
   RefPtr<CSSValue> unicodeBidi;
   RefPtr<CSSValue> direction;
@@ -1004,11 +1006,10 @@ void EditingStyle::mergeInlineStyleOfElement(
       mergeStyle(element->inlineStyleDecl(), mode);
       return;
     case OnlyEditingInheritableProperties:
-    case EditingInheritablePropertiesAndBackgroundColorInEffect:
+    case EditingPropertiesInEffect:
       mergeStyle(copyEditingProperties(
                      element->inlineStyleDecl(),
-                     propertiesToInclude ==
-                         EditingInheritablePropertiesAndBackgroundColorInEffect)
+                     propertiesToInclude == EditingPropertiesInEffect)
                      .get(),
                  mode);
       return;
@@ -1056,9 +1057,8 @@ PassRefPtr<EditingStyle> EditingStyle::wrappingStyleForSerialization(
     bool shouldAnnotate) {
   RefPtr<EditingStyle> wrappingStyle;
   if (shouldAnnotate) {
-    wrappingStyle = EditingStyle::create(
-        context,
-        EditingStyle::EditingInheritablePropertiesAndBackgroundColorInEffect);
+    wrappingStyle =
+        EditingStyle::create(context, EditingStyle::EditingPropertiesInEffect);
 
     // Styles that Mail blockquotes contribute should only be placed on the Mail
     // blockquote,
@@ -1085,7 +1085,7 @@ PassRefPtr<EditingStyle> EditingStyle::wrappingStyleForSerialization(
     if (node->isStyledElement()) {
       wrappingStyle->mergeInlineAndImplicitStyleOfElement(
           static_cast<StyledElement*>(node), EditingStyle::DoNotOverrideValues,
-          EditingStyle::EditingInheritablePropertiesAndBackgroundColorInEffect);
+          EditingStyle::EditingPropertiesInEffect);
     }
   }
 
@@ -1227,8 +1227,8 @@ void EditingStyle::removeStyleFromRulesAndContext(StyledElement* element,
         getPropertiesNotIn(m_mutableStyle.get(), styleFromMatchedRules.get());
 
   // 2. Remove style present in context and not overriden by matched rules.
-  RefPtr<EditingStyle> computedStyle = EditingStyle::create(
-      context, EditingInheritablePropertiesAndBackgroundColorInEffect);
+  RefPtr<EditingStyle> computedStyle =
+      EditingStyle::create(context, EditingPropertiesInEffect);
   if (computedStyle->m_mutableStyle) {
     computedStyle->removePropertiesInElementDefaultStyle(element);
     m_mutableStyle = getPropertiesNotIn(m_mutableStyle.get(),
