@@ -83,6 +83,7 @@ ALWAYS_INLINE RenderStyle::RenderStyle()
       m_childrenAffectedByBackwardPositionalRules(false),
       m_firstChildState(false),
       m_lastChildState(false),
+      m_explicitInheritance(false),
       m_childIndex(0),
       m_box(defaultStyle()->m_box),
       visual(defaultStyle()->visual),
@@ -114,6 +115,7 @@ ALWAYS_INLINE RenderStyle::RenderStyle(bool)
       m_childrenAffectedByBackwardPositionalRules(false),
       m_firstChildState(false),
       m_lastChildState(false),
+      m_explicitInheritance(false),
       m_childIndex(0) {
   setBitDefaults();
 
@@ -153,6 +155,7 @@ ALWAYS_INLINE RenderStyle::RenderStyle(const RenderStyle& o)
       m_childrenAffectedByBackwardPositionalRules(false),
       m_firstChildState(false),
       m_lastChildState(false),
+      m_explicitInheritance(false),
       m_childIndex(0),
       m_box(o.m_box),
       visual(o.visual),
