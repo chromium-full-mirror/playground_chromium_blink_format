@@ -49,6 +49,7 @@ class MediaElementAudioSourceNode;
 #endif
 class Event;
 class HTMLSourceElement;
+class HTMLTrackElement;
 class MediaControls;
 class MediaError;
 class KURL;
@@ -389,6 +390,7 @@ class HTMLMediaElement : public HTMLElement,
 
 #if ENABLE(VIDEO_TRACK)
   void loadTextTracks();
+  void loadNextTextTrack(HTMLTrackElement*);
 
   // TextTrackClient
   virtual void textTrackReadyStateChanged(TextTrack*);
@@ -556,6 +558,10 @@ class HTMLMediaElement : public HTMLElement,
   // The value is cleared in
   // MediaElementAudioSourceNode::~MediaElementAudioSourceNode().
   MediaElementAudioSourceNode* m_audioSourceNode;
+#endif
+
+#if ENABLE(VIDEO_TRACK)
+  Vector<RefPtr<TextTrack>> m_textTracks;
 #endif
 };
 
