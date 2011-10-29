@@ -54,6 +54,21 @@ class IDBDatabaseBackendImpl::PendingOpenCall
   RefPtr<IDBCallbacks> m_callbacks;
 };
 
+class IDBDatabaseBackendImpl::PendingDeleteCall
+    : public RefCounted<PendingDeleteCall> {
+ public:
+  static PassRefPtr<PendingDeleteCall> create(
+      PassRefPtr<IDBCallbacks> callbacks) {
+    return adoptRef(new PendingDeleteCall(callbacks));
+  }
+  PassRefPtr<IDBCallbacks> callbacks() { return m_callbacks; }
+
+ private:
+  PendingDeleteCall(PassRefPtr<IDBCallbacks> callbacks)
+      : m_callbacks(callbacks) {}
+  RefPtr<IDBCallbacks> m_callbacks;
+};
+
 class IDBDatabaseBackendImpl::PendingSetVersionCall
     : public RefCounted<PendingSetVersionCall> {
  public:
@@ -100,8 +115,12 @@ IDBDatabaseBackendImpl::IDBDatabaseBackendImpl(
   bool success =
       m_backingStore->getIDBDatabaseMetaData(m_name, m_version, m_id);
   ASSERT(success == (m_id != InvalidId));
-  if (!success &&
-      !m_backingStore->createIDBDatabaseMetaData(m_name, m_version, m_id))
+  if (!success)
+    openInternal();
+}
+
+void IDBDatabaseBackendImpl::openInternal() {
+  if (!m_backingStore->createIDBDatabaseMetaData(m_name, m_version, m_id))
     ASSERT_NOT_REACHED();  // FIXME: Need better error handling.
   loadObjectStores();
 }
@@ -231,7 +250,7 @@ void IDBDatabaseBackendImpl::setVersion(
   }
   // FIXME: Only fire onBlocked if there are open connections after the
   // VersionChangeEvents are received, not just set up to fire.
-  // http://crbug.com/100123
+  // https://bugs.webkit.org/show_bug.cgi?id=71130
   if (m_databaseCallbacksSet.size() > 1) {
     callbacks->onBlocked();
     RefPtr<PendingSetVersionCall> pendingSetVersionCall =
@@ -314,8 +333,23 @@ void IDBDatabaseBackendImpl::processPendingCalls() {
     ASSERT(!ec);
   }
 
-  while (!m_runningVersionChangeTransaction &&
-         m_pendingSetVersionCalls.isEmpty() && !m_pendingOpenCalls.isEmpty()) {
+  if (m_runningVersionChangeTransaction || !m_pendingSetVersionCalls.isEmpty())
+    return;
+
+  // Pending calls may be requeued.
+  Deque<RefPtr<PendingDeleteCall>> pendingDeleteCalls;
+  m_pendingDeleteCalls.swap(pendingDeleteCalls);
+  while (!pendingDeleteCalls.isEmpty()) {
+    RefPtr<PendingDeleteCall> pendingDeleteCall =
+        pendingDeleteCalls.takeFirst();
+    deleteDatabase(pendingDeleteCall->callbacks());
+  }
+
+  if (m_runningVersionChangeTransaction ||
+      !m_pendingSetVersionCalls.isEmpty() || !m_pendingDeleteCalls.isEmpty())
+    return;
+
+  while (!m_pendingOpenCalls.isEmpty()) {
     RefPtr<PendingOpenCall> pendingOpenCall = m_pendingOpenCalls.takeFirst();
     openConnection(pendingOpenCall->callbacks());
   }
@@ -342,10 +376,47 @@ void IDBDatabaseBackendImpl::open(PassRefPtr<IDBDatabaseCallbacks> callbacks) {
 
 void IDBDatabaseBackendImpl::openConnection(
     PassRefPtr<IDBCallbacks> callbacks) {
-  if (m_runningVersionChangeTransaction || !m_pendingSetVersionCalls.isEmpty())
+  if (!m_pendingDeleteCalls.isEmpty() || m_runningVersionChangeTransaction ||
+      !m_pendingSetVersionCalls.isEmpty())
     m_pendingOpenCalls.append(PendingOpenCall::create(callbacks));
-  else
+  else {
+    if (m_id == InvalidId)
+      openInternal();
     callbacks->onSuccess(this);
+  }
+}
+
+void IDBDatabaseBackendImpl::deleteDatabase(
+    PassRefPtr<IDBCallbacks> prpCallbacks) {
+  if (m_runningVersionChangeTransaction ||
+      !m_pendingSetVersionCalls.isEmpty()) {
+    m_pendingDeleteCalls.append(PendingDeleteCall::create(prpCallbacks));
+    return;
+  }
+  RefPtr<IDBCallbacks> callbacks = prpCallbacks;
+  // FIXME: Only fire onVersionChange if there the connection isn't in
+  // the process of closing.
+  // https://bugs.webkit.org/show_bug.cgi?id=71129
+  for (DatabaseCallbacksSet::const_iterator it = m_databaseCallbacksSet.begin();
+       it != m_databaseCallbacksSet.end(); ++it)
+    (*it)->onVersionChange("");
+  // FIXME: Only fire onBlocked if there are open connections after the
+  // VersionChangeEvents are received, not just set up to fire.
+  // https://bugs.webkit.org/show_bug.cgi?id=71130
+  if (!m_databaseCallbacksSet.isEmpty()) {
+    m_pendingDeleteCalls.append(PendingDeleteCall::create(callbacks));
+    callbacks->onBlocked();
+    return;
+  }
+  if (!m_backingStore->deleteDatabase(m_name)) {
+    callbacks->onError(IDBDatabaseError::create(
+        IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
+    return;
+  }
+  m_version = "";
+  m_id = InvalidId;
+  m_objectStores.clear();
+  callbacks->onSuccess(SerializedScriptValue::nullValue());
 }
 
 void IDBDatabaseBackendImpl::close(

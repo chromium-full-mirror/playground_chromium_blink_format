@@ -55,6 +55,11 @@ class WebIDBFactoryImpl : public WebIDBFactory {
                     const WebSecurityOrigin&,
                     WebFrame*,
                     const WebString& dataDir);
+  virtual void deleteDatabase(const WebString& name,
+                              WebIDBCallbacks*,
+                              const WebSecurityOrigin&,
+                              WebFrame*,
+                              const WebString& dataDir);
 
  private:
   WTF::RefPtr<WebCore::IDBFactoryBackendInterface> m_idbFactoryBackend;

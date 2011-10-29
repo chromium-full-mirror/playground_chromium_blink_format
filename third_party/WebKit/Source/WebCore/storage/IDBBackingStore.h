@@ -55,6 +55,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                          int64_t& rowId) = 0;
   virtual bool updateIDBDatabaseMetaData(int64_t rowId,
                                          const String& version) = 0;
+  virtual bool deleteDatabase(const String& name) = 0;
 
   virtual void getObjectStores(int64_t databaseId,
                                Vector<int64_t>& foundIds,

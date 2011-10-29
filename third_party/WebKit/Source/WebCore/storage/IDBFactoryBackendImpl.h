@@ -63,6 +63,11 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
                     PassRefPtr<SecurityOrigin>,
                     Frame*,
                     const String& dataDir);
+  virtual void deleteDatabase(const String& name,
+                              PassRefPtr<IDBCallbacks>,
+                              PassRefPtr<SecurityOrigin>,
+                              Frame*,
+                              const String& dataDir);
 
  private:
   IDBFactoryBackendImpl();
