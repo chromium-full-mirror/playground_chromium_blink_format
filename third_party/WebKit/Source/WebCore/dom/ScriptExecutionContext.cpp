@@ -115,12 +115,6 @@ ScriptExecutionContext::~ScriptExecutionContext() {
     observer->contextDestroyed();
   }
 
-  HashSet<MessagePort*>::iterator messagePortsEnd = m_messagePorts.end();
-  for (HashSet<MessagePort*>::iterator iter = m_messagePorts.begin();
-       iter != messagePortsEnd; ++iter) {
-    ASSERT((*iter)->scriptExecutionContext() == this);
-    (*iter)->contextDestroyed();
-  }
 #if ENABLE(SQL_DATABASE)
   if (m_databaseThread) {
     ASSERT(m_databaseThread->terminationRequested());
