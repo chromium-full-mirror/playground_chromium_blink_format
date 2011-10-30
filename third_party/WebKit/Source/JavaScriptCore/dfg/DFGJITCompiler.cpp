@@ -595,11 +595,6 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
             baselineCodeBlockForCaller->getJITCode().start()) +
         mapping->m_machineCodeOffset);
 
-    loadPtr(addressFor((VirtualRegister)inlineCallFrame->calleeVR),
-            GPRInfo::regT1);
-    loadPtr(MacroAssembler::Address(GPRInfo::regT1,
-                                    OBJECT_OFFSETOF(JSFunction, m_scopeChain)),
-            GPRInfo::regT2);
     GPRReg callerFrameGPR;
     if (inlineCallFrame->caller.inlineCallFrame) {
       addPtr(Imm32(inlineCallFrame->caller.inlineCallFrame->stackOffset *
@@ -612,7 +607,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
     storePtr(TrustedImmPtr(baselineCodeBlock),
              addressFor((VirtualRegister)(inlineCallFrame->stackOffset +
                                           RegisterFile::CodeBlock)));
-    storePtr(GPRInfo::regT2,
+    storePtr(TrustedImmPtr(inlineCallFrame->callee->scope()),
              addressFor((VirtualRegister)(inlineCallFrame->stackOffset +
                                           RegisterFile::ScopeChain)));
     storePtr(callerFrameGPR,
@@ -625,7 +620,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
                  jsNumber(inlineCallFrame->numArgumentsIncludingThis))),
              addressFor((VirtualRegister)(inlineCallFrame->stackOffset +
                                           RegisterFile::ArgumentCount)));
-    storePtr(GPRInfo::regT1,
+    storePtr(TrustedImmPtr(inlineCallFrame->callee.get()),
              addressFor((VirtualRegister)(inlineCallFrame->stackOffset +
                                           RegisterFile::Callee)));
   }
