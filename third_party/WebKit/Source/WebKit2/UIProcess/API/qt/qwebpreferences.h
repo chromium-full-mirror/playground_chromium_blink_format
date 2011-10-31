@@ -29,6 +29,8 @@ class QWebPreferencesPrivate;
 class QWEBKIT_EXPORT QWebPreferences : public QObject {
   Q_OBJECT
  public:
+  ~QWebPreferences();
+
   Q_PROPERTY(bool autoLoadImages READ autoLoadImages WRITE setAutoLoadImages
                  NOTIFY autoLoadImagesChanged FINAL)
   Q_PROPERTY(bool javascriptEnabled READ javascriptEnabled WRITE
@@ -146,7 +148,6 @@ class QWEBKIT_EXPORT QWebPreferences : public QObject {
   Q_DISABLE_COPY(QWebPreferences)
 
   QWebPreferences();
-  ~QWebPreferences();
 
   QWebPreferencesPrivate* d;
 
