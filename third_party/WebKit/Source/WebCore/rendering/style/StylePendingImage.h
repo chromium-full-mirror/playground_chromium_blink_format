@@ -60,7 +60,8 @@ class StylePendingImage : public StyleImage {
                                           FloatSize& /* intrinsicRatio */) {}
   virtual bool usesImageContainerSize() const { return false; }
   virtual void setContainerSizeForRenderer(const RenderObject*,
-                                           const IntSize&) {}
+                                           const IntSize&,
+                                           float) {}
   virtual void addClient(RenderObject*) {}
   virtual void removeClient(RenderObject*) {}
   virtual PassRefPtr<Image> image(RenderObject*, const IntSize&) const {

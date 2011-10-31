@@ -64,8 +64,7 @@ class CachedImage : public CachedResource, public ImageObserver {
            !imageSizeForRenderer(renderer, multiplier).isEmpty();
   }
 
-  // These are only used for SVGImage right now
-  void setContainerSizeForRenderer(const RenderObject*, const IntSize&);
+  void setContainerSizeForRenderer(const RenderObject*, const IntSize&, float);
   bool usesImageContainerSize() const;
   bool imageHasRelativeWidth() const;
   bool imageHasRelativeHeight() const;
@@ -75,8 +74,7 @@ class CachedImage : public CachedResource, public ImageObserver {
   IntSize imageSizeForRenderer(
       const RenderObject*,
       float multiplier);  // returns the size of the complete image.
-  void computeIntrinsicDimensions(const RenderObject*,
-                                  Length& intrinsicWidth,
+  void computeIntrinsicDimensions(Length& intrinsicWidth,
                                   Length& intrinsicHeight,
                                   FloatSize& intrinsicRatio);
 
@@ -110,8 +108,7 @@ class CachedImage : public CachedResource, public ImageObserver {
 
  private:
   Image* lookupImageForSize(const IntSize&) const;
-  Image* lookupImageForRenderer(const RenderObject*) const;
-  PassRefPtr<Image> lookupOrCreateImageForRenderer(const RenderObject*);
+  Image* lookupOrCreateImageForRenderer(const RenderObject*);
 
   void createImage();
   size_t maximumDecodedImageSize();
