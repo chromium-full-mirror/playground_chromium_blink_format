@@ -77,8 +77,9 @@ class PluginProxy : public Plugin {
   virtual PlatformLayer* pluginLayer();
 #endif
   virtual bool isTransparent();
-  virtual void deprecatedGeometryDidChange(const WebCore::IntRect& frameRect,
-                                           const WebCore::IntRect& clipRect);
+  virtual void deprecatedGeometryDidChange(
+      const WebCore::IntRect& frameRectInWindowCoordinates,
+      const WebCore::IntRect& clipRectInWindowCoordinates);
   virtual void geometryDidChange(
       const WebCore::IntSize& pluginSize,
       const WebCore::IntRect& clipRect,
@@ -177,10 +178,10 @@ class PluginProxy : public Plugin {
   uint64_t m_pluginInstanceID;
 
   // The plug-in rect in window coordinates.
-  WebCore::IntRect m_frameRect;
+  WebCore::IntRect m_frameRectInWindowCoordinates;
 
   // The plug-in clip rect in window coordinates.
-  WebCore::IntRect m_clipRect;
+  WebCore::IntRect m_clipRectInWindowCoordinates;
 
   // This is the backing store that we paint when we're told to paint.
   RefPtr<ShareableBitmap> m_backingStore;

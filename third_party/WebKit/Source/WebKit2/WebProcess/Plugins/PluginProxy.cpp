@@ -158,13 +158,15 @@ void PluginProxy::paint(GraphicsContext* graphicsContext,
 
     m_pluginBackingStore->paint(
         *graphicsContext, contentsScaleFactor, IntPoint(),
-        IntRect(0, 0, m_frameRect.width(), m_frameRect.height()));
+        IntRect(0, 0, m_frameRectInWindowCoordinates.width(),
+                m_frameRectInWindowCoordinates.height()));
 
     m_pluginBackingStoreContainsValidData = true;
   }
 
   IntRect dirtyRectInPluginCoordinates = dirtyRect;
-  dirtyRectInPluginCoordinates.move(-m_frameRect.x(), -m_frameRect.y());
+  dirtyRectInPluginCoordinates.move(-m_frameRectInWindowCoordinates.x(),
+                                    -m_frameRectInWindowCoordinates.y());
 
   m_backingStore->paint(*graphicsContext, contentsScaleFactor,
                         dirtyRect.location(), dirtyRectInPluginCoordinates);
@@ -204,19 +206,19 @@ void PluginProxy::geometryDidChange() {
   float contentsScaleFactor = 1;
 #endif
 
-  if (m_frameRect.isEmpty() || !needsBackingStore()) {
+  if (m_frameRectInWindowCoordinates.isEmpty() || !needsBackingStore()) {
     ShareableBitmap::Handle pluginBackingStoreHandle;
     m_connection->connection()->send(
         Messages::PluginControllerProxy::GeometryDidChange(
-            m_frameRect, m_clipRect, contentsScaleFactor,
-            pluginBackingStoreHandle),
+            m_frameRectInWindowCoordinates, m_clipRectInWindowCoordinates,
+            contentsScaleFactor, pluginBackingStoreHandle),
         m_pluginInstanceID,
         CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
     return;
   }
 
   bool didUpdateBackingStore = false;
-  IntSize backingStoreSize = m_frameRect.size();
+  IntSize backingStoreSize = m_frameRectInWindowCoordinates.size();
   backingStoreSize.scale(contentsScaleFactor);
 
   if (!m_backingStore) {
@@ -251,15 +253,16 @@ void PluginProxy::geometryDidChange() {
 
   m_connection->connection()->send(
       Messages::PluginControllerProxy::GeometryDidChange(
-          m_frameRect, m_clipRect, contentsScaleFactor,
-          pluginBackingStoreHandle),
+          m_frameRectInWindowCoordinates, m_frameRectInWindowCoordinates,
+          contentsScaleFactor, pluginBackingStoreHandle),
       m_pluginInstanceID, CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
 }
 
-void PluginProxy::deprecatedGeometryDidChange(const IntRect& frameRect,
-                                              const IntRect& clipRect) {
-  m_frameRect = frameRect;
-  m_clipRect = clipRect;
+void PluginProxy::deprecatedGeometryDidChange(
+    const IntRect& frameRectInWindowCoordinates,
+    const IntRect& clipRectInWindowCoordinates) {
+  m_frameRectInWindowCoordinates = frameRectInWindowCoordinates;
+  m_clipRectInWindowCoordinates = clipRectInWindowCoordinates;
 
   geometryDidChange();
 }
@@ -268,8 +271,7 @@ void PluginProxy::geometryDidChange(
     const IntSize& pluginSize,
     const IntRect& clipRect,
     const AffineTransform& pluginToRootViewTransform) {
-  // FIXME: This isn't called yet.
-  ASSERT_NOT_REACHED();
+  // FIXME: Actually do something here.
 }
 
 void PluginProxy::visibilityDidChange() {
@@ -635,11 +637,12 @@ void PluginProxy::setStatusbarText(const String& statusbarText) {
 }
 
 void PluginProxy::update(const IntRect& paintedRect) {
-  if (paintedRect == m_frameRect)
+  if (paintedRect == m_frameRectInWindowCoordinates)
     m_pluginBackingStoreContainsValidData = true;
 
   IntRect paintedRectPluginCoordinates = paintedRect;
-  paintedRectPluginCoordinates.move(-m_frameRect.x(), -m_frameRect.y());
+  paintedRectPluginCoordinates.move(-m_frameRectInWindowCoordinates.x(),
+                                    -m_frameRectInWindowCoordinates.y());
 
   if (m_backingStore) {
 #if PLATFORM(MAC)
