@@ -5481,8 +5481,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       Identifier& ident = codeBlock->identifier(property);
       ASSERT(callFrame->r(function).jsValue().isObject());
       baseObj->methodTable()->defineGetter(
-          baseObj, callFrame, ident,
-          asObject(callFrame->r(function).jsValue()));
+          baseObj, callFrame, ident, asObject(callFrame->r(function).jsValue()),
+          0);
 
       vPC += OPCODE_LENGTH(op_put_getter);
       NEXT_INSTRUCTION();
