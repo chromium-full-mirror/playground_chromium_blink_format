@@ -30,7 +30,6 @@
 
 #include "cc/CCTimeSource.h"
 
-#include <wtf/CurrentTime.h>
 #include <wtf/PassRefPtr.h>
 
 namespace WebCore {
@@ -52,9 +51,7 @@ class CCDelayBasedTimeSource : public CCTimeSource {
   virtual void setActive(bool);
 
   // Virtual for testing.
-  virtual double monotonicallyIncreasingTime() const {
-    return WTF::monotonicallyIncreasingTime();
-  }
+  virtual double monotonicallyIncreasingTimeMs() const;
 
  protected:
   CCDelayBasedTimeSource(double intervalMs, CCThread*);

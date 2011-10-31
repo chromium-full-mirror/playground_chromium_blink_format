@@ -50,6 +50,7 @@ class WebLayerTreeViewImpl : public WebCore::CCLayerTreeHost,
   virtual void animateAndLayout(double frameBeginTime);
   virtual void applyScrollDelta(const WebCore::IntSize&);
   virtual PassRefPtr<WebCore::GraphicsContext3D> createLayerTreeHostContext3D();
+  virtual void didCommitAndDrawFrame(int frameNumber);
   virtual void didRecreateGraphicsContext(bool success);
 
   // Only used in the single threaded path.

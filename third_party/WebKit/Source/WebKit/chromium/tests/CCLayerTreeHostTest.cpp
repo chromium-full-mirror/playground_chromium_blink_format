@@ -171,6 +171,8 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
     return context;
   }
 
+  virtual void didCommitAndDrawFrame(int frameNumber) {}
+
   virtual void didRecreateGraphicsContext(bool) {}
 
   virtual void scheduleComposite() {}
