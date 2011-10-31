@@ -187,7 +187,7 @@ class JSObject : public JSCell {
   UString toString(ExecState*) const;
 
   static JSObject* toThisObject(JSCell*, ExecState*);
-  virtual JSObject* unwrappedObject();
+  JSObject* unwrappedObject();
 
   bool getPropertySpecificValue(ExecState* exec,
                                 const Identifier& propertyName,
@@ -285,6 +285,7 @@ class JSObject : public JSCell {
   bool isVariableObject() const;
   bool isActivationObject() const;
   bool isErrorInstance() const;
+  bool isGlobalThis() const;
 
   void seal(JSGlobalData&);
   void freeze(JSGlobalData&);
@@ -523,6 +524,10 @@ inline bool JSObject::isActivationObject() const {
 
 inline bool JSObject::isErrorInstance() const {
   return structure()->typeInfo().type() == ErrorInstanceType;
+}
+
+inline bool JSObject::isGlobalThis() const {
+  return structure()->typeInfo().type() == GlobalThisType;
 }
 
 inline JSObject* constructEmptyObject(ExecState* exec, Structure* structure) {
