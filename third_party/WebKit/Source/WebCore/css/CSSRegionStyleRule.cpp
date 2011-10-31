@@ -39,7 +39,7 @@ CSSRegionStyleRule::CSSRegionStyleRule(
     CSSStyleSheet* parent,
     Vector<OwnPtr<CSSParserSelector>>* selectors,
     PassRefPtr<CSSRuleList> rules)
-    : CSSRule(parent), m_ruleList(rules) {
+    : CSSRule(parent, CSSRule::WEBKIT_REGION_STYLE_RULE), m_ruleList(rules) {
   for (unsigned index = 0; index < m_ruleList->length(); ++index)
     m_ruleList->item(index)->setParentRule(this);
 

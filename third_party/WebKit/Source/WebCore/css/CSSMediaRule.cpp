@@ -31,7 +31,9 @@ namespace WebCore {
 CSSMediaRule::CSSMediaRule(CSSStyleSheet* parent,
                            PassRefPtr<MediaList> media,
                            PassRefPtr<CSSRuleList> rules)
-    : CSSRule(parent), m_lstMedia(media), m_lstCSSRules(rules) {
+    : CSSRule(parent, CSSRule::MEDIA_RULE),
+      m_lstMedia(media),
+      m_lstCSSRules(rules) {
   m_lstMedia->setParentStyleSheet(parent);
   int length = m_lstCSSRules->length();
   for (int i = 0; i < length; i++)

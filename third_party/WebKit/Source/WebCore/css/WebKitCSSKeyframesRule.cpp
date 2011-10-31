@@ -35,7 +35,8 @@
 namespace WebCore {
 
 WebKitCSSKeyframesRule::WebKitCSSKeyframesRule(CSSStyleSheet* parent)
-    : CSSRule(parent), m_lstCSSRules(CSSRuleList::create()) {}
+    : CSSRule(parent, CSSRule::WEBKIT_KEYFRAMES_RULE),
+      m_lstCSSRules(CSSRuleList::create()) {}
 
 WebKitCSSKeyframesRule::~WebKitCSSKeyframesRule() {
   for (unsigned i = 0; i < length(); ++i) {

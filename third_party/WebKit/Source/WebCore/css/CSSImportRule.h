@@ -61,10 +61,6 @@ class CSSImportRule : public CSSRule, private CachedStyleSheetClient {
                 const String& href,
                 PassRefPtr<MediaList>);
 
-  virtual bool isImportRule() const { return true; }
-  // from CSSRule
-  virtual CSSRuleType type() const { return IMPORT_RULE; }
-
   virtual void insertedIntoParent();
 
   // from CachedResourceClient
