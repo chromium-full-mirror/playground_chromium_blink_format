@@ -87,7 +87,7 @@ class CachedResourceLoader {
       ResourceLoadPriority = ResourceLoadPriorityUnresolved);
 #endif
 #if ENABLE(VIDEO_TRACK)
-  CachedTextTrack* requestCues(ResourceRequest&);
+  CachedTextTrack* requestTextTrack(ResourceRequest&);
 #endif
 
   // Logs an access denied message to the console for the specified URL.

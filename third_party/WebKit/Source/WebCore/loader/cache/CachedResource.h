@@ -82,7 +82,7 @@ class CachedResource {
 #endif
 #if ENABLE(VIDEO_TRACK)
     ,
-    CueResource
+    TextTrackResource
 #endif
   };
 

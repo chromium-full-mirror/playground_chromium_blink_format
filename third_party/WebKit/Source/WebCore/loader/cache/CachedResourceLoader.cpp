@@ -89,7 +89,7 @@ static CachedResource* createResource(CachedResource::Type type,
       return new CachedResource(request, CachedResource::LinkSubresource);
 #endif
 #if ENABLE(VIDEO_TRACK)
-    case CachedResource::CueResource:
+    case CachedResource::TextTrackResource:
       return new CachedTextTrack(request);
 #endif
   }
@@ -169,9 +169,10 @@ CachedFont* CachedResourceLoader::requestFont(ResourceRequest& request) {
 }
 
 #if ENABLE(VIDEO_TRACK)
-CachedTextTrack* CachedResourceLoader::requestCues(ResourceRequest& request) {
+CachedTextTrack* CachedResourceLoader::requestTextTrack(
+    ResourceRequest& request) {
   return static_cast<CachedTextTrack*>(
-      requestResource(CachedResource::CueResource, request, String(),
+      requestResource(CachedResource::TextTrackResource, request, String(),
                       defaultCachedResourceOptions()));
 }
 #endif
@@ -270,7 +271,7 @@ bool CachedResourceLoader::checkInsecureContent(CachedResource::Type type,
           return false;
       break;
 #if ENABLE(VIDEO_TRACK)
-    case CachedResource::CueResource:
+    case CachedResource::TextTrackResource:
 #endif
     case CachedResource::ImageResource:
     case CachedResource::FontResource: {
@@ -322,7 +323,7 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
     case CachedResource::LinkSubresource:
 #endif
 #if ENABLE(VIDEO_TRACK)
-    case CachedResource::CueResource:
+    case CachedResource::TextTrackResource:
 #endif
       // These types of resources can be loaded from any origin.
       // FIXME: Are we sure about CachedResource::FontResource?
@@ -389,7 +390,7 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
 #endif
       break;
 #if ENABLE(VIDEO_TRACK)
-    case CachedResource::CueResource:
+    case CachedResource::TextTrackResource:
       // Cues aren't called out in the CPS spec yet, but they only work with a
       // media element
       // so use the media policy.

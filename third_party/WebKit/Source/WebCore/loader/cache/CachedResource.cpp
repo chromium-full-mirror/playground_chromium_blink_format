@@ -73,7 +73,7 @@ static ResourceLoadPriority defaultPriorityForResourceType(
       return ResourceLoadPriorityVeryLow;
 #endif
 #if ENABLE(VIDEO_TRACK)
-    case CachedResource::CueResource:
+    case CachedResource::TextTrackResource:
       return ResourceLoadPriorityLow;
 #endif
   }
