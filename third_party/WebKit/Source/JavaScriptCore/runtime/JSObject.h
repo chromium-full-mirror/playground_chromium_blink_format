@@ -265,10 +265,11 @@ class JSObject : public JSCell {
                                       GetterSetter*,
                                       unsigned attributes);
 
-  virtual void defineGetter(ExecState*,
-                            const Identifier& propertyName,
-                            JSObject* getterFunction,
-                            unsigned attributes = 0);
+  static void defineGetter(JSObject*,
+                           ExecState*,
+                           const Identifier& propertyName,
+                           JSObject* getterFunction,
+                           unsigned attributes = 0);
   virtual void defineSetter(ExecState*,
                             const Identifier& propertyName,
                             JSObject* setterFunction,

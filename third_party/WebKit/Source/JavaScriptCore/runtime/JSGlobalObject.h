@@ -195,10 +195,11 @@ class JSGlobalObject : public JSVariableObject {
                                  JSValue value,
                                  unsigned attributes);
 
-  virtual void defineGetter(ExecState*,
-                            const Identifier& propertyName,
-                            JSObject* getterFunc,
-                            unsigned attributes);
+  static void defineGetter(JSObject*,
+                           ExecState*,
+                           const Identifier& propertyName,
+                           JSObject* getterFunc,
+                           unsigned attributes);
   virtual void defineSetter(ExecState*,
                             const Identifier& propertyName,
                             JSObject* setterFunc,

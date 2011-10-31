@@ -152,6 +152,14 @@ class JSCell {
                                         unsigned propertyName,
                                         PropertySlot&);
 
+  // Dummy implementations of override-able static functions for classes to put
+  // in their MethodTable
+  static NO_RETURN_DUE_TO_ASSERT void defineGetter(JSObject*,
+                                                   ExecState*,
+                                                   const Identifier&,
+                                                   JSObject*,
+                                                   unsigned);
+
  private:
   WriteBarrier<Structure> m_structure;
 };

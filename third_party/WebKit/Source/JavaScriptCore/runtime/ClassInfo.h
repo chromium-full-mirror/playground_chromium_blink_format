@@ -79,6 +79,13 @@ struct MethodTable {
 
   typedef JSObject* (*ToThisObjectFunctionPtr)(JSCell*, ExecState*);
   ToThisObjectFunctionPtr toThisObject;
+
+  typedef void (*DefineGetterFunctionPtr)(JSObject*,
+                                          ExecState*,
+                                          const Identifier&,
+                                          JSObject*,
+                                          unsigned);
+  DefineGetterFunctionPtr defineGetter;
 };
 
 #define CREATE_MEMBER_CHECKER(member)                             \
@@ -113,6 +120,7 @@ struct MethodTable {
       &ClassName::getOwnPropertySlot,        \
       &ClassName::getOwnPropertySlotByIndex, \
       &ClassName::toThisObject,              \
+      &ClassName::defineGetter,              \
   },                                         \
       sizeof(ClassName)
 
