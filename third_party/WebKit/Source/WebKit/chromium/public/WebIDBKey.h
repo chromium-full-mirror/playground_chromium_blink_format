@@ -46,7 +46,6 @@ class WebIDBKey {
   WebIDBKey() {}
   ~WebIDBKey() { reset(); }
 
-  WEBKIT_EXPORT static WebIDBKey createNull();
   WEBKIT_EXPORT static WebIDBKey createString(const WebString&);
   WEBKIT_EXPORT static WebIDBKey createDate(double);
   WEBKIT_EXPORT static WebIDBKey createNumber(double);
@@ -66,21 +65,13 @@ class WebIDBKey {
   }
 
   WEBKIT_EXPORT void assign(const WebIDBKey&);
-  WEBKIT_EXPORT void assignNull();
   WEBKIT_EXPORT void assignString(const WebString&);
   WEBKIT_EXPORT void assignDate(double);
   WEBKIT_EXPORT void assignNumber(double);
   WEBKIT_EXPORT void assignInvalid();
   WEBKIT_EXPORT void reset();
 
-  enum Type {
-    NullType = 0,
-    StringType,
-    DateType,
-    NumberType,
-    // Types not in WebCore::IDBKey:
-    InvalidType
-  };
+  enum Type { InvalidType = 0, StringType, DateType, NumberType };
 
   WEBKIT_EXPORT Type type() const;
   WEBKIT_EXPORT WebString string() const;  // Only valid for StringType.
