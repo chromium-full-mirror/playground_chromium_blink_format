@@ -175,6 +175,7 @@ void JIT::emitSlow_op_method_check(Instruction* currentInstruction,
 
   compileGetByIdSlowCase(dst, base, &(m_codeBlock->identifier(ident)), iter,
                          true);
+  emitValueProfilingSite(SubsequentProfilingSite);
 
   // We've already generated the following get_by_id, so make sure it's skipped
   // over.

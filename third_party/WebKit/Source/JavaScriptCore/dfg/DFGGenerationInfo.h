@@ -327,6 +327,10 @@ class GenerationInfo {
     ASSERT(m_registerFormat == DataFormatDouble);
     return u.fpr;
   }
+  JSValueRegs jsValueRegs() {
+    ASSERT(m_registerFormat & DataFormatJS);
+    return JSValueRegs(u.gpr);
+  }
 #elif USE(JSVALUE32_64)
   GPRReg gpr() {
     ASSERT(!(m_registerFormat & DataFormatJS) &&
@@ -345,6 +349,10 @@ class GenerationInfo {
     ASSERT(m_registerFormat == DataFormatDouble ||
            m_registerFormat == DataFormatJSDouble);
     return u.fpr;
+  }
+  JSValueRegs jsValueRegs() {
+    ASSERT(m_registerFormat & DataFormatJS);
+    return JSValueRegs(u.v.tagGPR, u.v.payloadGPR);
   }
 #endif
 

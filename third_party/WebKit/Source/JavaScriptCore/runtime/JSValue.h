@@ -50,6 +50,7 @@ class UString;
 namespace DFG {
 class JITCompiler;
 class JITCodeGenerator;
+class JSValueSource;
 class SpeculativeJIT;
 }
 #endif
@@ -110,6 +111,7 @@ class JSValue {
 #if ENABLE(DFG_JIT)
   friend class DFG::JITCompiler;
   friend class DFG::JITCodeGenerator;
+  friend class DFG::JSValueSource;
   friend class DFG::SpeculativeJIT;
 #endif
 

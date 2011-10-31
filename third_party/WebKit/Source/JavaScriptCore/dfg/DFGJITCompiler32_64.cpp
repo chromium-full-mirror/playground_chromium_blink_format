@@ -95,7 +95,52 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
     }
   }
 
-  // 3) Figure out how many scratch slots we'll need. We need one for every
+  // 3) Refine some value profile, if appropriate.
+
+  if (!!exit.m_jsValueSource && !!exit.m_valueProfile) {
+    if (exit.m_jsValueSource.isAddress()) {
+      // Save a register so we can use it.
+      GPRReg scratch = GPRInfo::regT0;
+      if (scratch == exit.m_jsValueSource.base())
+        scratch = GPRInfo::regT1;
+      EncodedJSValue* scratchBuffer = static_cast<EncodedJSValue*>(
+          globalData()->scratchBufferForSize(sizeof(uint32_t)));
+      store32(scratch, scratchBuffer);
+      load32(exit.m_jsValueSource.asAddress(
+                 OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
+             scratch);
+      store32(scratch, &bitwise_cast<EncodedValueDescriptor*>(
+                            exit.m_valueProfile->specFailBucket(0))
+                            ->asBits.tag);
+      load32(exit.m_jsValueSource.asAddress(
+                 OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)),
+             scratch);
+      store32(scratch, &bitwise_cast<EncodedValueDescriptor*>(
+                            exit.m_valueProfile->specFailBucket(0))
+                            ->asBits.payload);
+      load32(scratchBuffer, scratch);
+    } else if (exit.m_jsValueSource.hasKnownTag()) {
+      store32(Imm32(exit.m_jsValueSource.tag()),
+              &bitwise_cast<EncodedValueDescriptor*>(
+                   exit.m_valueProfile->specFailBucket(0))
+                   ->asBits.tag);
+      store32(exit.m_jsValueSource.payloadGPR(),
+              &bitwise_cast<EncodedValueDescriptor*>(
+                   exit.m_valueProfile->specFailBucket(0))
+                   ->asBits.payload);
+    } else {
+      store32(exit.m_jsValueSource.tagGPR(),
+              &bitwise_cast<EncodedValueDescriptor*>(
+                   exit.m_valueProfile->specFailBucket(0))
+                   ->asBits.tag);
+      store32(exit.m_jsValueSource.payloadGPR(),
+              &bitwise_cast<EncodedValueDescriptor*>(
+                   exit.m_valueProfile->specFailBucket(0))
+                   ->asBits.payload);
+    }
+  }
+
+  // 4) Figure out how many scratch slots we'll need. We need one for every
   // GPR/FPR
   //    whose destination is now occupied by a DFG virtual register, and we need
   //    one for every displaced virtual register if there are more than
@@ -193,7 +238,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
   // distance
   // between when something is computed and when it is stored.
 
-  // 4) Perform all reboxing of integers and cells, except for those in
+  // 5) Perform all reboxing of integers and cells, except for those in
   // registers.
 
   if (haveUnboxedInt32InRegisterFile || haveUnboxedCellInRegisterFile ||
@@ -225,7 +270,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
     }
   }
 
-  // 5) Dump all non-poisoned GPRs. For poisoned GPRs, save them into the
+  // 6) Dump all non-poisoned GPRs. For poisoned GPRs, save them into the
   // scratch storage.
   //    Note that GPRs do not have a fast change (like haveFPRs) because we
   //    expect that
@@ -308,10 +353,10 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
   // At this point all GPRs are available for scratch use.
 
   if (haveFPRs) {
-    // 6) Box all doubles (relies on there being more GPRs than FPRs)
+    // 7) Box all doubles (relies on there being more GPRs than FPRs)
     //    For JSValue32_64, no need to box doubles.
 
-    // 7) Dump all doubles into the register file, or to the scratch storage if
+    // 8) Dump all doubles into the register file, or to the scratch storage if
     //    the destination virtual register is poisoned.
 
     for (int index = 0; index < exit.numberOfRecoveries(); ++index) {
@@ -329,7 +374,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
 
   ASSERT(scratchIndex == numberOfPoisonedVirtualRegisters);
 
-  // 8) Reshuffle displaced virtual registers. Optimize for the case that
+  // 9) Reshuffle displaced virtual registers. Optimize for the case that
   //    the number of displaced virtual registers is not more than the number
   //    of available physical registers.
 
@@ -416,7 +461,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
     }
   }
 
-  // 9) Dump all poisoned virtual registers.
+  // 10) Dump all poisoned virtual registers.
 
   scratchIndex = 0;
   if (numberOfPoisonedVirtualRegisters) {
@@ -450,7 +495,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
   }
   ASSERT(scratchIndex == numberOfPoisonedVirtualRegisters);
 
-  // 10) Dump all constants. Optimize for Undefined, since that's a constant we
+  // 11) Dump all constants. Optimize for Undefined, since that's a constant we
   // see
   //     often.
 
@@ -478,7 +523,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
     }
   }
 
-  // 11) Adjust the old JIT's execute counter. Since we are exiting OSR, we know
+  // 12) Adjust the old JIT's execute counter. Since we are exiting OSR, we know
   //     that all new calls into this code will go to the new JIT, so the
   //     execute
   //     counter only affects call frames that performed OSR exit and call
@@ -556,7 +601,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
 
   doneAdjusting.link(this);
 
-  // 12) Load the result of the last bytecode operation into regT0.
+  // 13) Load the result of the last bytecode operation into regT0.
 
   if (exit.m_lastSetOperand != std::numeric_limits<int>::max()) {
     load32(payloadFor((VirtualRegister)exit.m_lastSetOperand),
@@ -565,7 +610,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
            GPRInfo::cachedResultRegister2);
   }
 
-  // 13) Fix call frame (s).
+  // 14) Fix call frame (s).
 
   ASSERT(codeBlock()->alternative()->getJITType() == JITCode::BaselineJIT);
   storePtr(TrustedImmPtr(codeBlock()->alternative()),
@@ -640,7 +685,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
                  sizeof(EncodedJSValue)),
            GPRInfo::callFrameRegister);
 
-  // 14) Jump into the corresponding baseline JIT code.
+  // 15) Jump into the corresponding baseline JIT code.
 
   CodeBlock* baselineCodeBlock = baselineCodeBlockFor(exit.m_codeOrigin);
   Vector<BytecodeAndMachineOffset>& decodedCodeMap =

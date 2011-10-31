@@ -651,7 +651,8 @@ class ByteCodeParser {
     return call;
   }
 
-  PredictedType getPrediction(NodeIndex nodeIndex, unsigned bytecodeIndex) {
+  PredictedType getPredictionWithoutOSRExit(NodeIndex nodeIndex,
+                                            unsigned bytecodeIndex) {
     UNUSED_PARAM(nodeIndex);
 
     ValueProfile* profile =
@@ -664,6 +665,13 @@ class ByteCodeParser {
            predictionToString(prediction));
 #endif
 
+    return prediction;
+  }
+
+  PredictedType getPrediction(NodeIndex nodeIndex, unsigned bytecodeIndex) {
+    PredictedType prediction =
+        getPredictionWithoutOSRExit(nodeIndex, bytecodeIndex);
+
     if (prediction == PredictNone) {
       // We have no information about what values this node generates. Give up
       // on executing this code, since we're likely to do more damage than good.
@@ -671,6 +679,10 @@ class ByteCodeParser {
     }
 
     return prediction;
+  }
+
+  PredictedType getPredictionWithoutOSRExit() {
+    return getPredictionWithoutOSRExit(m_graph.size(), m_currentIndex);
   }
 
   PredictedType getPrediction() {
@@ -1877,7 +1889,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         NEXT_OPCODE(op_put_scoped_var);
       }
       case op_get_by_id: {
-        PredictedType prediction = getPrediction();
+        PredictedType prediction = getPredictionWithoutOSRExit();
 
         NodeIndex base = get(currentInstruction[2].u.operand);
         unsigned identifierNumber =
@@ -1951,6 +1963,13 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
         if (offset != notFound) {
           ASSERT(structureSet.size());
+
+          // The implementation of GetByOffset does not know to terminate
+          // speculative
+          // execution if it doesn't have a prediction, so we do it manually.
+          if (prediction == PredictNone)
+            addToGraph(ForceOSRExit);
+
           addToGraph(CheckStructure,
                      OpInfo(m_graph.addStructureSet(structureSet)), base);
           set(currentInstruction[1].u.operand,
