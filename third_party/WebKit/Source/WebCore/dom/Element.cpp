@@ -619,6 +619,8 @@ static void enqueueAttributesMutationRecord(Element* element,
   if (observers.isEmpty())
     return;
 
+  // FIXME: Factor this logic out to avoid duplication with
+  // characterDataOldValue.
   RefPtr<MutationRecord> mutation = MutationRecord::createAttributes(
       element, name, isOldValueRequested(observers) ? oldValue : nullAtom);
   RefPtr<MutationRecord> mutationWithNullOldValue;

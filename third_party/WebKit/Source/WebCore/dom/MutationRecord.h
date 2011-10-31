@@ -56,8 +56,8 @@ class MutationRecord : public RefCounted<MutationRecord> {
       PassRefPtr<Node> target,
       const QualifiedName&,
       const AtomicString& oldValue);
-  static PassRefPtr<MutationRecord> createCharacterData(
-      PassRefPtr<Node> target);
+  static PassRefPtr<MutationRecord> createCharacterData(PassRefPtr<Node> target,
+                                                        const String& oldValue);
 
   static PassRefPtr<MutationRecord> createWithNullOldValue(
       PassRefPtr<MutationRecord>);

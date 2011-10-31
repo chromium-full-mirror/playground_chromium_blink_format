@@ -101,13 +101,16 @@ class AttributesRecord : public MutationRecord {
 
 class CharacterDataRecord : public MutationRecord {
  public:
-  CharacterDataRecord(PassRefPtr<Node> target) : m_target(target) {}
+  CharacterDataRecord(PassRefPtr<Node> target, const String& oldValue)
+      : m_target(target), m_oldValue(oldValue) {}
 
  private:
   virtual const AtomicString& type() OVERRIDE;
   virtual Node* target() OVERRIDE { return m_target.get(); }
+  virtual String oldValue() OVERRIDE { return m_oldValue; }
 
   RefPtr<Node> m_target;
+  String m_oldValue;
 };
 
 class MutationRecordWithNullOldValue : public MutationRecord {
@@ -172,9 +175,10 @@ PassRefPtr<MutationRecord> MutationRecord::createAttributes(
 }
 
 PassRefPtr<MutationRecord> MutationRecord::createCharacterData(
-    PassRefPtr<Node> target) {
+    PassRefPtr<Node> target,
+    const String& oldValue) {
   return adoptRef(
-      static_cast<MutationRecord*>(new CharacterDataRecord(target)));
+      static_cast<MutationRecord*>(new CharacterDataRecord(target, oldValue)));
 }
 
 PassRefPtr<MutationRecord> MutationRecord::createWithNullOldValue(
