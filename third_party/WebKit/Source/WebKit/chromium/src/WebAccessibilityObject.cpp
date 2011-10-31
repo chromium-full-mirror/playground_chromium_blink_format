@@ -482,7 +482,7 @@ WebAccessibilityObject WebAccessibilityObject::hitTest(
   RefPtr<AccessibilityObject> hit =
       m_private->accessibilityHitTest(contentsPoint);
 
-  if (hit.get())
+  if (hit)
     return WebAccessibilityObject(hit);
 
   if (m_private->boundingBoxRect().contains(contentsPoint))

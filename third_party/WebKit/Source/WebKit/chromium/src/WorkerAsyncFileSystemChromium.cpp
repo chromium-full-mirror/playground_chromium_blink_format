@@ -78,7 +78,7 @@ WorkerAsyncFileSystemChromium::WorkerAsyncFileSystemChromium(
 WorkerAsyncFileSystemChromium::~WorkerAsyncFileSystemChromium() {}
 
 bool WorkerAsyncFileSystemChromium::waitForOperationToComplete() {
-  if (!m_bridgeForCurrentOperation.get())
+  if (!m_bridgeForCurrentOperation)
     return false;
 
   RefPtr<WorkerFileSystemCallbacksBridge> bridge =
@@ -264,7 +264,7 @@ void WorkerAsyncFileSystemChromium::createWriter(
 PassRefPtr<WorkerFileSystemCallbacksBridge>
 WorkerAsyncFileSystemChromium::createWorkerFileSystemCallbacksBridge(
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
-  ASSERT(!m_synchronous || !m_bridgeForCurrentOperation.get());
+  ASSERT(!m_synchronous || !m_bridgeForCurrentOperation);
 
   m_modeForCurrentOperation = fileSystemOperationsMode;
   m_modeForCurrentOperation.append(

@@ -1035,7 +1035,7 @@ void FrameLoaderClientImpl::revertToProvisionalState(DocumentLoader*) {
 
 void FrameLoaderClientImpl::setMainDocumentError(DocumentLoader*,
                                                  const ResourceError& error) {
-  if (m_pluginWidget.get()) {
+  if (m_pluginWidget) {
     if (m_sentInitialResponseToPlugin) {
       m_pluginWidget->didFailLoading(error);
       m_sentInitialResponseToPlugin = false;
@@ -1093,7 +1093,7 @@ void FrameLoaderClientImpl::didChangeTitle(DocumentLoader*) {
 void FrameLoaderClientImpl::committedLoad(DocumentLoader* loader,
                                           const char* data,
                                           int length) {
-  if (!m_pluginWidget.get()) {
+  if (!m_pluginWidget) {
     if (m_webFrame->client()) {
       bool preventDefault = false;
       m_webFrame->client()->didReceiveDocumentData(m_webFrame, data, length,
@@ -1111,7 +1111,7 @@ void FrameLoaderClientImpl::committedLoad(DocumentLoader* loader,
 
   // The plugin widget could have been created in the m_webFrame->DidReceiveData
   // function.
-  if (m_pluginWidget.get()) {
+  if (m_pluginWidget) {
     if (!m_sentInitialResponseToPlugin) {
       m_sentInitialResponseToPlugin = true;
       m_pluginWidget->didReceiveResponse(
@@ -1120,13 +1120,13 @@ void FrameLoaderClientImpl::committedLoad(DocumentLoader* loader,
 
     // It's possible that the above call removed the pointer to the plugin, so
     // check before calling it.
-    if (m_pluginWidget.get())
+    if (m_pluginWidget)
       m_pluginWidget->didReceiveData(data, length);
   }
 }
 
 void FrameLoaderClientImpl::finishedLoading(DocumentLoader* dl) {
-  if (m_pluginWidget.get()) {
+  if (m_pluginWidget) {
     m_pluginWidget->didFinishLoading();
     m_pluginWidget = 0;
     m_sentInitialResponseToPlugin = false;
@@ -1472,7 +1472,7 @@ PassRefPtr<Widget> FrameLoaderClientImpl::createPlugin(
 void FrameLoaderClientImpl::redirectDataToPlugin(Widget* pluginWidget) {
   if (pluginWidget->isPluginContainer())
     m_pluginWidget = static_cast<WebPluginContainerImpl*>(pluginWidget);
-  ASSERT(m_pluginWidget.get());
+  ASSERT(m_pluginWidget);
 }
 
 PassRefPtr<Widget> FrameLoaderClientImpl::createJavaAppletWidget(
