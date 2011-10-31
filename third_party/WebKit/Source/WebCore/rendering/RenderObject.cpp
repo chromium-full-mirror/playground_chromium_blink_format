@@ -2317,13 +2317,13 @@ LayoutSize RenderObject::offsetFromAncestorContainer(
   return offset;
 }
 
-IntRect RenderObject::localCaretRect(InlineBox*,
-                                     int,
-                                     int* extraWidthToEndOfLine) {
+LayoutRect RenderObject::localCaretRect(InlineBox*,
+                                        int,
+                                        LayoutUnit* extraWidthToEndOfLine) {
   if (extraWidthToEndOfLine)
     *extraWidthToEndOfLine = 0;
 
-  return IntRect();
+  return LayoutRect();
 }
 
 RenderView* RenderObject::view() const {

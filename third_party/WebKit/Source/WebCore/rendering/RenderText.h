@@ -112,7 +112,7 @@ class RenderText : public RenderObject {
                          float& maxW,
                          bool& stripFrontSpaces);
 
-  virtual IntRect linesBoundingBox() const;
+  virtual LayoutRect linesBoundingBox() const;
   IntRect linesVisualOverflowBoundingBox() const;
 
   FloatPoint firstRunOrigin() const;
@@ -130,9 +130,9 @@ class RenderText : public RenderObject {
   virtual LayoutRect selectionRectForRepaint(
       RenderBoxModelObject* repaintContainer,
       bool clipToVisibleContent = true);
-  virtual IntRect localCaretRect(InlineBox*,
-                                 int caretOffset,
-                                 int* extraWidthToEndOfLine = 0);
+  virtual LayoutRect localCaretRect(InlineBox*,
+                                    int caretOffset,
+                                    LayoutUnit* extraWidthToEndOfLine = 0);
 
   virtual LayoutUnit marginLeft() const {
     return style()->marginLeft().calcMinValue(0);

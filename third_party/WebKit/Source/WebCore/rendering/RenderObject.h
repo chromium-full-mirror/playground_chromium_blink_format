@@ -945,9 +945,9 @@ class RenderObject : public CachedImageClient {
    * line -
    * useful for character range rect computations
    */
-  virtual IntRect localCaretRect(InlineBox*,
-                                 int caretOffset,
-                                 int* extraWidthToEndOfLine = 0);
+  virtual LayoutRect localCaretRect(InlineBox*,
+                                    int caretOffset,
+                                    LayoutUnit* extraWidthToEndOfLine = 0);
 
   bool isMarginBeforeQuirk() const { return m_marginBeforeQuirk; }
   bool isMarginAfterQuirk() const { return m_marginAfterQuirk; }
@@ -1060,10 +1060,10 @@ class RenderObject : public CachedImageClient {
   virtual void willBeDestroyed();
   void arenaDelete(RenderArena*, void* objectBase);
 
-  virtual IntRect outlineBoundsForRepaint(
+  virtual LayoutRect outlineBoundsForRepaint(
       RenderBoxModelObject* /*repaintContainer*/,
       IntPoint* /*cachedOffsetToRepaintContainer*/ = 0) const {
-    return IntRect();
+    return LayoutRect();
   }
 
  private:

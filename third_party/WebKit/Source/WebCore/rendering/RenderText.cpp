@@ -708,15 +708,15 @@ VisiblePosition RenderText::positionForPoint(const LayoutPoint& point) {
       DOWNSTREAM);
 }
 
-IntRect RenderText::localCaretRect(InlineBox* inlineBox,
-                                   int caretOffset,
-                                   int* extraWidthToEndOfLine) {
+LayoutRect RenderText::localCaretRect(InlineBox* inlineBox,
+                                      int caretOffset,
+                                      LayoutUnit* extraWidthToEndOfLine) {
   if (!inlineBox)
-    return IntRect();
+    return LayoutRect();
 
   ASSERT(inlineBox->isInlineTextBox());
   if (!inlineBox->isInlineTextBox())
-    return IntRect();
+    return LayoutRect();
 
   InlineTextBox* box = toInlineTextBox(inlineBox);
 
@@ -1602,8 +1602,8 @@ float RenderText::width(unsigned from,
   return w;
 }
 
-IntRect RenderText::linesBoundingBox() const {
-  IntRect result;
+LayoutRect RenderText::linesBoundingBox() const {
+  LayoutRect result;
 
   ASSERT(!firstTextBox() ==
          !lastTextBox());  // Either both are null or both exist.
