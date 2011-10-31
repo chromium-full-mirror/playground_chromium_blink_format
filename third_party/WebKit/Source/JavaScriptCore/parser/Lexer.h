@@ -24,9 +24,9 @@
 #ifndef Lexer_h
 #define Lexer_h
 
-#include "JSParser.h"
 #include "Lookup.h"
 #include "ParserArena.h"
+#include "ParserTokens.h"
 #include "SourceCode.h"
 #include <wtf/ASCIICType.h>
 #include <wtf/AlwaysInline.h>
@@ -36,6 +36,27 @@
 
 namespace JSC {
 
+class Keywords {
+ public:
+  bool isKeyword(const Identifier& ident) const {
+    return m_keywordTable.entry(m_globalData, ident);
+  }
+
+  const HashEntry* getKeyword(const Identifier& ident) const {
+    return m_keywordTable.entry(m_globalData, ident);
+  }
+
+ private:
+  friend class JSGlobalData;
+
+  Keywords(JSGlobalData*);
+
+  ~Keywords() { m_keywordTable.deleteTable(); }
+
+  JSGlobalData* m_globalData;
+  const HashTable m_keywordTable;
+};
+
 class RegExp;
 
 class Lexer {
@@ -43,6 +64,9 @@ class Lexer {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
+  Lexer(JSGlobalData*);
+  ~Lexer();
+
   // Character manipulation functions.
   static bool isWhiteSpace(int character);
   static bool isLineTerminator(int character);
@@ -50,7 +74,7 @@ class Lexer {
   static UChar convertUnicode(int c1, int c2, int c3, int c4);
 
   // Functions to set up parsing.
-  void setCode(const SourceCode&, ParserArena&);
+  void setCode(const SourceCode&, ParserArena*);
   void setIsReparsing() { m_isReparsing = true; }
   bool isReparsing() const { return m_isReparsing; }
 
@@ -99,13 +123,8 @@ class Lexer {
                                   unsigned,
                                   bool strictMode);
 
-  bool isKeyword(const Identifier&);
-
  private:
   friend class JSGlobalData;
-
-  Lexer(JSGlobalData*);
-  ~Lexer();
 
   void record8(int);
   void record16(int);
@@ -172,8 +191,6 @@ class Lexer {
   IdentifierArena* m_arena;
 
   JSGlobalData* m_globalData;
-
-  const HashTable m_keywordTable;
 };
 
 ALWAYS_INLINE bool Lexer::isWhiteSpace(int ch) {

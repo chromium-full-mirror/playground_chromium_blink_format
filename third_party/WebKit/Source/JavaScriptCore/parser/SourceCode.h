@@ -67,6 +67,8 @@ class SourceCode {
   const UChar* data() const { return m_provider->data() + m_startChar; }
   int length() const { return m_endChar - m_startChar; }
 
+  SourceCode subExpression(int, int, int);
+
  private:
   RefPtr<SourceProvider> m_provider;
   int m_startChar;
@@ -78,6 +80,14 @@ inline SourceCode makeSource(const UString& source,
                              const UString& url = UString(),
                              int firstLine = 1) {
   return SourceCode(UStringSourceProvider::create(source, url), firstLine);
+}
+
+inline SourceCode SourceCode::subExpression(int openBrace,
+                                            int closeBrace,
+                                            int firstLine) {
+  ASSERT(provider()->data()[openBrace] == '{');
+  ASSERT(provider()->data()[closeBrace] == '}');
+  return SourceCode(provider(), openBrace, closeBrace + 1, firstLine);
 }
 
 }  // namespace JSC

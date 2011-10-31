@@ -64,9 +64,9 @@ class IdentifierTable;
 class Interpreter;
 class JSGlobalObject;
 class JSObject;
-class Lexer;
+class Keywords;
 class NativeExecutable;
-class Parser;
+class ParserArena;
 class RegExpCache;
 class Stringifier;
 class Structure;
@@ -215,8 +215,8 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
     return (globalDataType == Default) ? m_stack : wtfThreadData().stack();
   }
 
-  Lexer* lexer;
-  Parser* parser;
+  ParserArena* parserArena;
+  Keywords* keywords;
   Interpreter* interpreter;
 #if ENABLE(JIT)
   OwnPtr<JITThunks> jitStubs;

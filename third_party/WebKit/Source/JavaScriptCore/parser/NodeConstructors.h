@@ -29,82 +29,74 @@ namespace JSC {
 
 inline void* ParserArenaFreeable::operator new(size_t size,
                                                JSGlobalData* globalData) {
-  return globalData->parser->arena().allocateFreeable(size);
+  return globalData->parserArena->allocateFreeable(size);
 }
 
 inline void* ParserArenaDeletable::operator new(size_t size,
                                                 JSGlobalData* globalData) {
-  return globalData->parser->arena().allocateDeletable(size);
+  return globalData->parserArena->allocateDeletable(size);
 }
 
 inline ParserArenaRefCounted::ParserArenaRefCounted(JSGlobalData* globalData) {
-  globalData->parser->arena().derefWithArena(adoptRef(this));
+  globalData->parserArena->derefWithArena(adoptRef(this));
 }
 
-inline Node::Node(JSGlobalData* globalData)
-    : m_line(globalData->lexer->lastLineNumber()) {}
+inline Node::Node(int lineNumber) : m_lineNumber(lineNumber) {}
 
-inline ExpressionNode::ExpressionNode(JSGlobalData* globalData,
-                                      ResultType resultType)
-    : Node(globalData), m_resultType(resultType) {}
+inline ExpressionNode::ExpressionNode(int lineNumber, ResultType resultType)
+    : Node(lineNumber), m_resultType(resultType) {}
 
-inline StatementNode::StatementNode(JSGlobalData* globalData)
-    : Node(globalData), m_lastLine(-1) {}
+inline StatementNode::StatementNode(int lineNumber)
+    : Node(lineNumber), m_lastLine(-1) {}
 
-inline NullNode::NullNode(JSGlobalData* globalData)
-    : ExpressionNode(globalData, ResultType::nullType()) {}
+inline NullNode::NullNode(int lineNumber)
+    : ExpressionNode(lineNumber, ResultType::nullType()) {}
 
-inline BooleanNode::BooleanNode(JSGlobalData* globalData, bool value)
-    : ExpressionNode(globalData, ResultType::booleanType()), m_value(value) {}
+inline BooleanNode::BooleanNode(int lineNumber, bool value)
+    : ExpressionNode(lineNumber, ResultType::booleanType()), m_value(value) {}
 
-inline NumberNode::NumberNode(JSGlobalData* globalData, double value)
-    : ExpressionNode(globalData, ResultType::numberType()), m_value(value) {}
+inline NumberNode::NumberNode(int lineNumber, double value)
+    : ExpressionNode(lineNumber, ResultType::numberType()), m_value(value) {}
 
-inline StringNode::StringNode(JSGlobalData* globalData, const Identifier& value)
-    : ExpressionNode(globalData, ResultType::stringType()), m_value(value) {}
+inline StringNode::StringNode(int lineNumber, const Identifier& value)
+    : ExpressionNode(lineNumber, ResultType::stringType()), m_value(value) {}
 
-inline RegExpNode::RegExpNode(JSGlobalData* globalData,
+inline RegExpNode::RegExpNode(int lineNumber,
                               const Identifier& pattern,
                               const Identifier& flags)
-    : ExpressionNode(globalData), m_pattern(pattern), m_flags(flags) {}
+    : ExpressionNode(lineNumber), m_pattern(pattern), m_flags(flags) {}
 
-inline ThisNode::ThisNode(JSGlobalData* globalData)
-    : ExpressionNode(globalData) {}
+inline ThisNode::ThisNode(int lineNumber) : ExpressionNode(lineNumber) {}
 
-inline ResolveNode::ResolveNode(JSGlobalData* globalData,
+inline ResolveNode::ResolveNode(int lineNumber,
                                 const Identifier& ident,
                                 int startOffset)
-    : ExpressionNode(globalData), m_ident(ident), m_startOffset(startOffset) {}
+    : ExpressionNode(lineNumber), m_ident(ident), m_startOffset(startOffset) {}
 
-inline ElementNode::ElementNode(JSGlobalData*,
-                                int elision,
-                                ExpressionNode* node)
+inline ElementNode::ElementNode(int elision, ExpressionNode* node)
     : m_next(0), m_elision(elision), m_node(node) {}
 
-inline ElementNode::ElementNode(JSGlobalData*,
-                                ElementNode* l,
+inline ElementNode::ElementNode(ElementNode* l,
                                 int elision,
                                 ExpressionNode* node)
     : m_next(0), m_elision(elision), m_node(node) {
   l->m_next = this;
 }
 
-inline ArrayNode::ArrayNode(JSGlobalData* globalData, int elision)
-    : ExpressionNode(globalData),
+inline ArrayNode::ArrayNode(int lineNumber, int elision)
+    : ExpressionNode(lineNumber),
       m_element(0),
       m_elision(elision),
       m_optional(true) {}
 
-inline ArrayNode::ArrayNode(JSGlobalData* globalData, ElementNode* element)
-    : ExpressionNode(globalData),
+inline ArrayNode::ArrayNode(int lineNumber, ElementNode* element)
+    : ExpressionNode(lineNumber),
       m_element(element),
       m_elision(0),
       m_optional(false) {}
 
-inline ArrayNode::ArrayNode(JSGlobalData* globalData,
-                            int elision,
-                            ElementNode* element)
-    : ExpressionNode(globalData),
+inline ArrayNode::ArrayNode(int lineNumber, int elision, ElementNode* element)
+    : ExpressionNode(lineNumber),
       m_element(element),
       m_elision(elision),
       m_optional(true) {}
@@ -119,137 +111,132 @@ inline PropertyNode::PropertyNode(JSGlobalData* globalData,
                                   double name,
                                   ExpressionNode* assign,
                                   Type type)
-    : m_name(
-          globalData->parser->arena().identifierArena().makeNumericIdentifier(
-              globalData,
-              name)),
+    : m_name(globalData->parserArena->identifierArena().makeNumericIdentifier(
+          globalData,
+          name)),
       m_assign(assign),
       m_type(type) {}
 
-inline PropertyListNode::PropertyListNode(JSGlobalData* globalData,
-                                          PropertyNode* node)
-    : Node(globalData), m_node(node), m_next(0) {}
+inline PropertyListNode::PropertyListNode(int lineNumber, PropertyNode* node)
+    : Node(lineNumber), m_node(node), m_next(0) {}
 
-inline PropertyListNode::PropertyListNode(JSGlobalData* globalData,
+inline PropertyListNode::PropertyListNode(int lineNumber,
                                           PropertyNode* node,
                                           PropertyListNode* list)
-    : Node(globalData), m_node(node), m_next(0) {
+    : Node(lineNumber), m_node(node), m_next(0) {
   list->m_next = this;
 }
 
-inline ObjectLiteralNode::ObjectLiteralNode(JSGlobalData* globalData)
-    : ExpressionNode(globalData), m_list(0) {}
+inline ObjectLiteralNode::ObjectLiteralNode(int lineNumber)
+    : ExpressionNode(lineNumber), m_list(0) {}
 
-inline ObjectLiteralNode::ObjectLiteralNode(JSGlobalData* globalData,
+inline ObjectLiteralNode::ObjectLiteralNode(int lineNumber,
                                             PropertyListNode* list)
-    : ExpressionNode(globalData), m_list(list) {}
+    : ExpressionNode(lineNumber), m_list(list) {}
 
-inline BracketAccessorNode::BracketAccessorNode(JSGlobalData* globalData,
+inline BracketAccessorNode::BracketAccessorNode(int lineNumber,
                                                 ExpressionNode* base,
                                                 ExpressionNode* subscript,
                                                 bool subscriptHasAssignments)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       m_base(base),
       m_subscript(subscript),
       m_subscriptHasAssignments(subscriptHasAssignments) {}
 
-inline DotAccessorNode::DotAccessorNode(JSGlobalData* globalData,
+inline DotAccessorNode::DotAccessorNode(int lineNumber,
                                         ExpressionNode* base,
                                         const Identifier& ident)
-    : ExpressionNode(globalData), m_base(base), m_ident(ident) {}
+    : ExpressionNode(lineNumber), m_base(base), m_ident(ident) {}
 
-inline ArgumentListNode::ArgumentListNode(JSGlobalData* globalData,
-                                          ExpressionNode* expr)
-    : Node(globalData), m_next(0), m_expr(expr) {}
+inline ArgumentListNode::ArgumentListNode(int lineNumber, ExpressionNode* expr)
+    : Node(lineNumber), m_next(0), m_expr(expr) {}
 
-inline ArgumentListNode::ArgumentListNode(JSGlobalData* globalData,
+inline ArgumentListNode::ArgumentListNode(int lineNumber,
                                           ArgumentListNode* listNode,
                                           ExpressionNode* expr)
-    : Node(globalData), m_next(0), m_expr(expr) {
+    : Node(lineNumber), m_next(0), m_expr(expr) {
   listNode->m_next = this;
 }
 
-inline ArgumentsNode::ArgumentsNode(JSGlobalData*) : m_listNode(0) {}
+inline ArgumentsNode::ArgumentsNode() : m_listNode(0) {}
 
-inline ArgumentsNode::ArgumentsNode(JSGlobalData*, ArgumentListNode* listNode)
+inline ArgumentsNode::ArgumentsNode(ArgumentListNode* listNode)
     : m_listNode(listNode) {}
 
-inline NewExprNode::NewExprNode(JSGlobalData* globalData, ExpressionNode* expr)
-    : ExpressionNode(globalData), m_expr(expr), m_args(0) {}
+inline NewExprNode::NewExprNode(int lineNumber, ExpressionNode* expr)
+    : ExpressionNode(lineNumber), m_expr(expr), m_args(0) {}
 
-inline NewExprNode::NewExprNode(JSGlobalData* globalData,
+inline NewExprNode::NewExprNode(int lineNumber,
                                 ExpressionNode* expr,
                                 ArgumentsNode* args)
-    : ExpressionNode(globalData), m_expr(expr), m_args(args) {}
+    : ExpressionNode(lineNumber), m_expr(expr), m_args(args) {}
 
-inline EvalFunctionCallNode::EvalFunctionCallNode(JSGlobalData* globalData,
+inline EvalFunctionCallNode::EvalFunctionCallNode(int lineNumber,
                                                   ArgumentsNode* args,
                                                   unsigned divot,
                                                   unsigned startOffset,
                                                   unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_args(args) {}
 
-inline FunctionCallValueNode::FunctionCallValueNode(JSGlobalData* globalData,
+inline FunctionCallValueNode::FunctionCallValueNode(int lineNumber,
                                                     ExpressionNode* expr,
                                                     ArgumentsNode* args,
                                                     unsigned divot,
                                                     unsigned startOffset,
                                                     unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_expr(expr),
       m_args(args) {}
 
-inline FunctionCallResolveNode::FunctionCallResolveNode(
-    JSGlobalData* globalData,
-    const Identifier& ident,
-    ArgumentsNode* args,
-    unsigned divot,
-    unsigned startOffset,
-    unsigned endOffset)
-    : ExpressionNode(globalData),
+inline FunctionCallResolveNode::FunctionCallResolveNode(int lineNumber,
+                                                        const Identifier& ident,
+                                                        ArgumentsNode* args,
+                                                        unsigned divot,
+                                                        unsigned startOffset,
+                                                        unsigned endOffset)
+    : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_ident(ident),
       m_args(args) {}
 
 inline FunctionCallBracketNode::FunctionCallBracketNode(
-    JSGlobalData* globalData,
+    int lineNumber,
     ExpressionNode* base,
     ExpressionNode* subscript,
     ArgumentsNode* args,
     unsigned divot,
     unsigned startOffset,
     unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableSubExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_subscript(subscript),
       m_args(args) {}
 
-inline FunctionCallDotNode::FunctionCallDotNode(JSGlobalData* globalData,
+inline FunctionCallDotNode::FunctionCallDotNode(int lineNumber,
                                                 ExpressionNode* base,
                                                 const Identifier& ident,
                                                 ArgumentsNode* args,
                                                 unsigned divot,
                                                 unsigned startOffset,
                                                 unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableSubExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_ident(ident),
       m_args(args) {}
 
-inline CallFunctionCallDotNode::CallFunctionCallDotNode(
-    JSGlobalData* globalData,
-    ExpressionNode* base,
-    const Identifier& ident,
-    ArgumentsNode* args,
-    unsigned divot,
-    unsigned startOffset,
-    unsigned endOffset)
-    : FunctionCallDotNode(globalData,
+inline CallFunctionCallDotNode::CallFunctionCallDotNode(int lineNumber,
+                                                        ExpressionNode* base,
+                                                        const Identifier& ident,
+                                                        ArgumentsNode* args,
+                                                        unsigned divot,
+                                                        unsigned startOffset,
+                                                        unsigned endOffset)
+    : FunctionCallDotNode(lineNumber,
                           base,
                           ident,
                           args,
@@ -258,14 +245,14 @@ inline CallFunctionCallDotNode::CallFunctionCallDotNode(
                           endOffset) {}
 
 inline ApplyFunctionCallDotNode::ApplyFunctionCallDotNode(
-    JSGlobalData* globalData,
+    int lineNumber,
     ExpressionNode* base,
     const Identifier& ident,
     ArgumentsNode* args,
     unsigned divot,
     unsigned startOffset,
     unsigned endOffset)
-    : FunctionCallDotNode(globalData,
+    : FunctionCallDotNode(lineNumber,
                           base,
                           ident,
                           args,
@@ -273,240 +260,235 @@ inline ApplyFunctionCallDotNode::ApplyFunctionCallDotNode(
                           startOffset,
                           endOffset) {}
 
-inline PrePostResolveNode::PrePostResolveNode(JSGlobalData* globalData,
+inline PrePostResolveNode::PrePostResolveNode(int lineNumber,
                                               const Identifier& ident,
                                               unsigned divot,
                                               unsigned startOffset,
                                               unsigned endOffset)
-    : ExpressionNode(globalData,
+    : ExpressionNode(lineNumber,
                      ResultType::numberType())  // could be reusable for pre?
       ,
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_ident(ident) {}
 
-inline PostfixResolveNode::PostfixResolveNode(JSGlobalData* globalData,
+inline PostfixResolveNode::PostfixResolveNode(int lineNumber,
                                               const Identifier& ident,
                                               Operator oper,
                                               unsigned divot,
                                               unsigned startOffset,
                                               unsigned endOffset)
-    : PrePostResolveNode(globalData, ident, divot, startOffset, endOffset),
+    : PrePostResolveNode(lineNumber, ident, divot, startOffset, endOffset),
       m_operator(oper) {}
 
-inline PostfixBracketNode::PostfixBracketNode(JSGlobalData* globalData,
+inline PostfixBracketNode::PostfixBracketNode(int lineNumber,
                                               ExpressionNode* base,
                                               ExpressionNode* subscript,
                                               Operator oper,
                                               unsigned divot,
                                               unsigned startOffset,
                                               unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableSubExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_subscript(subscript),
       m_operator(oper) {}
 
-inline PostfixDotNode::PostfixDotNode(JSGlobalData* globalData,
+inline PostfixDotNode::PostfixDotNode(int lineNumber,
                                       ExpressionNode* base,
                                       const Identifier& ident,
                                       Operator oper,
                                       unsigned divot,
                                       unsigned startOffset,
                                       unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableSubExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_ident(ident),
       m_operator(oper) {}
 
-inline PostfixErrorNode::PostfixErrorNode(JSGlobalData* globalData,
+inline PostfixErrorNode::PostfixErrorNode(int lineNumber,
                                           ExpressionNode* expr,
                                           Operator oper,
                                           unsigned divot,
                                           unsigned startOffset,
                                           unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableSubExpressionData(divot, startOffset, endOffset),
       m_expr(expr),
       m_operator(oper) {}
 
-inline DeleteResolveNode::DeleteResolveNode(JSGlobalData* globalData,
+inline DeleteResolveNode::DeleteResolveNode(int lineNumber,
                                             const Identifier& ident,
                                             unsigned divot,
                                             unsigned startOffset,
                                             unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_ident(ident) {}
 
-inline DeleteBracketNode::DeleteBracketNode(JSGlobalData* globalData,
+inline DeleteBracketNode::DeleteBracketNode(int lineNumber,
                                             ExpressionNode* base,
                                             ExpressionNode* subscript,
                                             unsigned divot,
                                             unsigned startOffset,
                                             unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_subscript(subscript) {}
 
-inline DeleteDotNode::DeleteDotNode(JSGlobalData* globalData,
+inline DeleteDotNode::DeleteDotNode(int lineNumber,
                                     ExpressionNode* base,
                                     const Identifier& ident,
                                     unsigned divot,
                                     unsigned startOffset,
                                     unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_ident(ident) {}
 
-inline DeleteValueNode::DeleteValueNode(JSGlobalData* globalData,
-                                        ExpressionNode* expr)
-    : ExpressionNode(globalData), m_expr(expr) {}
+inline DeleteValueNode::DeleteValueNode(int lineNumber, ExpressionNode* expr)
+    : ExpressionNode(lineNumber), m_expr(expr) {}
 
-inline VoidNode::VoidNode(JSGlobalData* globalData, ExpressionNode* expr)
-    : ExpressionNode(globalData), m_expr(expr) {}
+inline VoidNode::VoidNode(int lineNumber, ExpressionNode* expr)
+    : ExpressionNode(lineNumber), m_expr(expr) {}
 
-inline TypeOfResolveNode::TypeOfResolveNode(JSGlobalData* globalData,
+inline TypeOfResolveNode::TypeOfResolveNode(int lineNumber,
                                             const Identifier& ident)
-    : ExpressionNode(globalData, ResultType::stringType()), m_ident(ident) {}
+    : ExpressionNode(lineNumber, ResultType::stringType()), m_ident(ident) {}
 
-inline TypeOfValueNode::TypeOfValueNode(JSGlobalData* globalData,
-                                        ExpressionNode* expr)
-    : ExpressionNode(globalData, ResultType::stringType()), m_expr(expr) {}
+inline TypeOfValueNode::TypeOfValueNode(int lineNumber, ExpressionNode* expr)
+    : ExpressionNode(lineNumber, ResultType::stringType()), m_expr(expr) {}
 
-inline PrefixResolveNode::PrefixResolveNode(JSGlobalData* globalData,
+inline PrefixResolveNode::PrefixResolveNode(int lineNumber,
                                             const Identifier& ident,
                                             Operator oper,
                                             unsigned divot,
                                             unsigned startOffset,
                                             unsigned endOffset)
-    : PrePostResolveNode(globalData, ident, divot, startOffset, endOffset),
+    : PrePostResolveNode(lineNumber, ident, divot, startOffset, endOffset),
       m_operator(oper) {}
 
-inline PrefixBracketNode::PrefixBracketNode(JSGlobalData* globalData,
+inline PrefixBracketNode::PrefixBracketNode(int lineNumber,
                                             ExpressionNode* base,
                                             ExpressionNode* subscript,
                                             Operator oper,
                                             unsigned divot,
                                             unsigned startOffset,
                                             unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowablePrefixedSubExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_subscript(subscript),
       m_operator(oper) {}
 
-inline PrefixDotNode::PrefixDotNode(JSGlobalData* globalData,
+inline PrefixDotNode::PrefixDotNode(int lineNumber,
                                     ExpressionNode* base,
                                     const Identifier& ident,
                                     Operator oper,
                                     unsigned divot,
                                     unsigned startOffset,
                                     unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowablePrefixedSubExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_ident(ident),
       m_operator(oper) {}
 
-inline PrefixErrorNode::PrefixErrorNode(JSGlobalData* globalData,
+inline PrefixErrorNode::PrefixErrorNode(int lineNumber,
                                         ExpressionNode* expr,
                                         Operator oper,
                                         unsigned divot,
                                         unsigned startOffset,
                                         unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_expr(expr),
       m_operator(oper) {}
 
-inline UnaryOpNode::UnaryOpNode(JSGlobalData* globalData,
+inline UnaryOpNode::UnaryOpNode(int lineNumber,
                                 ResultType type,
                                 ExpressionNode* expr,
                                 OpcodeID opcodeID)
-    : ExpressionNode(globalData, type), m_expr(expr), m_opcodeID(opcodeID) {}
+    : ExpressionNode(lineNumber, type), m_expr(expr), m_opcodeID(opcodeID) {}
 
-inline UnaryPlusNode::UnaryPlusNode(JSGlobalData* globalData,
-                                    ExpressionNode* expr)
-    : UnaryOpNode(globalData, ResultType::numberType(), expr, op_to_jsnumber) {}
+inline UnaryPlusNode::UnaryPlusNode(int lineNumber, ExpressionNode* expr)
+    : UnaryOpNode(lineNumber, ResultType::numberType(), expr, op_to_jsnumber) {}
 
-inline NegateNode::NegateNode(JSGlobalData* globalData, ExpressionNode* expr)
-    : UnaryOpNode(globalData,
+inline NegateNode::NegateNode(int lineNumber, ExpressionNode* expr)
+    : UnaryOpNode(lineNumber,
                   ResultType::numberTypeCanReuse(),
                   expr,
                   op_negate) {}
 
-inline BitwiseNotNode::BitwiseNotNode(JSGlobalData* globalData,
-                                      ExpressionNode* expr)
-    : UnaryOpNode(globalData, ResultType::forBitOp(), expr, op_bitnot) {}
+inline BitwiseNotNode::BitwiseNotNode(int lineNumber, ExpressionNode* expr)
+    : UnaryOpNode(lineNumber, ResultType::forBitOp(), expr, op_bitnot) {}
 
-inline LogicalNotNode::LogicalNotNode(JSGlobalData* globalData,
-                                      ExpressionNode* expr)
-    : UnaryOpNode(globalData, ResultType::booleanType(), expr, op_not) {}
+inline LogicalNotNode::LogicalNotNode(int lineNumber, ExpressionNode* expr)
+    : UnaryOpNode(lineNumber, ResultType::booleanType(), expr, op_not) {}
 
-inline BinaryOpNode::BinaryOpNode(JSGlobalData* globalData,
+inline BinaryOpNode::BinaryOpNode(int lineNumber,
                                   ExpressionNode* expr1,
                                   ExpressionNode* expr2,
                                   OpcodeID opcodeID,
                                   bool rightHasAssignments)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       m_expr1(expr1),
       m_expr2(expr2),
       m_opcodeID(opcodeID),
       m_rightHasAssignments(rightHasAssignments) {}
 
-inline BinaryOpNode::BinaryOpNode(JSGlobalData* globalData,
+inline BinaryOpNode::BinaryOpNode(int lineNumber,
                                   ResultType type,
                                   ExpressionNode* expr1,
                                   ExpressionNode* expr2,
                                   OpcodeID opcodeID,
                                   bool rightHasAssignments)
-    : ExpressionNode(globalData, type),
+    : ExpressionNode(lineNumber, type),
       m_expr1(expr1),
       m_expr2(expr2),
       m_opcodeID(opcodeID),
       m_rightHasAssignments(rightHasAssignments) {}
 
-inline MultNode::MultNode(JSGlobalData* globalData,
+inline MultNode::MultNode(int lineNumber,
                           ExpressionNode* expr1,
                           ExpressionNode* expr2,
                           bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::numberTypeCanReuse(),
                    expr1,
                    expr2,
                    op_mul,
                    rightHasAssignments) {}
 
-inline DivNode::DivNode(JSGlobalData* globalData,
+inline DivNode::DivNode(int lineNumber,
                         ExpressionNode* expr1,
                         ExpressionNode* expr2,
                         bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::numberTypeCanReuse(),
                    expr1,
                    expr2,
                    op_div,
                    rightHasAssignments) {}
 
-inline ModNode::ModNode(JSGlobalData* globalData,
+inline ModNode::ModNode(int lineNumber,
                         ExpressionNode* expr1,
                         ExpressionNode* expr2,
                         bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::numberTypeCanReuse(),
                    expr1,
                    expr2,
                    op_mod,
                    rightHasAssignments) {}
 
-inline AddNode::AddNode(JSGlobalData* globalData,
+inline AddNode::AddNode(int lineNumber,
                         ExpressionNode* expr1,
                         ExpressionNode* expr2,
                         bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::forAdd(expr1->resultDescriptor(),
                                       expr2->resultDescriptor()),
                    expr1,
@@ -514,231 +496,231 @@ inline AddNode::AddNode(JSGlobalData* globalData,
                    op_add,
                    rightHasAssignments) {}
 
-inline SubNode::SubNode(JSGlobalData* globalData,
+inline SubNode::SubNode(int lineNumber,
                         ExpressionNode* expr1,
                         ExpressionNode* expr2,
                         bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::numberTypeCanReuse(),
                    expr1,
                    expr2,
                    op_sub,
                    rightHasAssignments) {}
 
-inline LeftShiftNode::LeftShiftNode(JSGlobalData* globalData,
+inline LeftShiftNode::LeftShiftNode(int lineNumber,
                                     ExpressionNode* expr1,
                                     ExpressionNode* expr2,
                                     bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::forBitOp(),
                    expr1,
                    expr2,
                    op_lshift,
                    rightHasAssignments) {}
 
-inline RightShiftNode::RightShiftNode(JSGlobalData* globalData,
+inline RightShiftNode::RightShiftNode(int lineNumber,
                                       ExpressionNode* expr1,
                                       ExpressionNode* expr2,
                                       bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::forBitOp(),
                    expr1,
                    expr2,
                    op_rshift,
                    rightHasAssignments) {}
 
-inline UnsignedRightShiftNode::UnsignedRightShiftNode(JSGlobalData* globalData,
+inline UnsignedRightShiftNode::UnsignedRightShiftNode(int lineNumber,
                                                       ExpressionNode* expr1,
                                                       ExpressionNode* expr2,
                                                       bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::numberTypeCanReuse(),
                    expr1,
                    expr2,
                    op_urshift,
                    rightHasAssignments) {}
 
-inline LessNode::LessNode(JSGlobalData* globalData,
+inline LessNode::LessNode(int lineNumber,
                           ExpressionNode* expr1,
                           ExpressionNode* expr2,
                           bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::booleanType(),
                    expr1,
                    expr2,
                    op_less,
                    rightHasAssignments) {}
 
-inline GreaterNode::GreaterNode(JSGlobalData* globalData,
+inline GreaterNode::GreaterNode(int lineNumber,
                                 ExpressionNode* expr1,
                                 ExpressionNode* expr2,
                                 bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::booleanType(),
                    expr1,
                    expr2,
                    op_greater,
                    rightHasAssignments) {}
 
-inline LessEqNode::LessEqNode(JSGlobalData* globalData,
+inline LessEqNode::LessEqNode(int lineNumber,
                               ExpressionNode* expr1,
                               ExpressionNode* expr2,
                               bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::booleanType(),
                    expr1,
                    expr2,
                    op_lesseq,
                    rightHasAssignments) {}
 
-inline GreaterEqNode::GreaterEqNode(JSGlobalData* globalData,
+inline GreaterEqNode::GreaterEqNode(int lineNumber,
                                     ExpressionNode* expr1,
                                     ExpressionNode* expr2,
                                     bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::booleanType(),
                    expr1,
                    expr2,
                    op_greatereq,
                    rightHasAssignments) {}
 
-inline ThrowableBinaryOpNode::ThrowableBinaryOpNode(JSGlobalData* globalData,
+inline ThrowableBinaryOpNode::ThrowableBinaryOpNode(int lineNumber,
                                                     ResultType type,
                                                     ExpressionNode* expr1,
                                                     ExpressionNode* expr2,
                                                     OpcodeID opcodeID,
                                                     bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    type,
                    expr1,
                    expr2,
                    opcodeID,
                    rightHasAssignments) {}
 
-inline ThrowableBinaryOpNode::ThrowableBinaryOpNode(JSGlobalData* globalData,
+inline ThrowableBinaryOpNode::ThrowableBinaryOpNode(int lineNumber,
                                                     ExpressionNode* expr1,
                                                     ExpressionNode* expr2,
                                                     OpcodeID opcodeID,
                                                     bool rightHasAssignments)
-    : BinaryOpNode(globalData, expr1, expr2, opcodeID, rightHasAssignments) {}
+    : BinaryOpNode(lineNumber, expr1, expr2, opcodeID, rightHasAssignments) {}
 
-inline InstanceOfNode::InstanceOfNode(JSGlobalData* globalData,
+inline InstanceOfNode::InstanceOfNode(int lineNumber,
                                       ExpressionNode* expr1,
                                       ExpressionNode* expr2,
                                       bool rightHasAssignments)
-    : ThrowableBinaryOpNode(globalData,
+    : ThrowableBinaryOpNode(lineNumber,
                             ResultType::booleanType(),
                             expr1,
                             expr2,
                             op_instanceof,
                             rightHasAssignments) {}
 
-inline InNode::InNode(JSGlobalData* globalData,
+inline InNode::InNode(int lineNumber,
                       ExpressionNode* expr1,
                       ExpressionNode* expr2,
                       bool rightHasAssignments)
-    : ThrowableBinaryOpNode(globalData,
+    : ThrowableBinaryOpNode(lineNumber,
                             expr1,
                             expr2,
                             op_in,
                             rightHasAssignments) {}
 
-inline EqualNode::EqualNode(JSGlobalData* globalData,
+inline EqualNode::EqualNode(int lineNumber,
                             ExpressionNode* expr1,
                             ExpressionNode* expr2,
                             bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::booleanType(),
                    expr1,
                    expr2,
                    op_eq,
                    rightHasAssignments) {}
 
-inline NotEqualNode::NotEqualNode(JSGlobalData* globalData,
+inline NotEqualNode::NotEqualNode(int lineNumber,
                                   ExpressionNode* expr1,
                                   ExpressionNode* expr2,
                                   bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::booleanType(),
                    expr1,
                    expr2,
                    op_neq,
                    rightHasAssignments) {}
 
-inline StrictEqualNode::StrictEqualNode(JSGlobalData* globalData,
+inline StrictEqualNode::StrictEqualNode(int lineNumber,
                                         ExpressionNode* expr1,
                                         ExpressionNode* expr2,
                                         bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::booleanType(),
                    expr1,
                    expr2,
                    op_stricteq,
                    rightHasAssignments) {}
 
-inline NotStrictEqualNode::NotStrictEqualNode(JSGlobalData* globalData,
+inline NotStrictEqualNode::NotStrictEqualNode(int lineNumber,
                                               ExpressionNode* expr1,
                                               ExpressionNode* expr2,
                                               bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::booleanType(),
                    expr1,
                    expr2,
                    op_nstricteq,
                    rightHasAssignments) {}
 
-inline BitAndNode::BitAndNode(JSGlobalData* globalData,
+inline BitAndNode::BitAndNode(int lineNumber,
                               ExpressionNode* expr1,
                               ExpressionNode* expr2,
                               bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::forBitOp(),
                    expr1,
                    expr2,
                    op_bitand,
                    rightHasAssignments) {}
 
-inline BitOrNode::BitOrNode(JSGlobalData* globalData,
+inline BitOrNode::BitOrNode(int lineNumber,
                             ExpressionNode* expr1,
                             ExpressionNode* expr2,
                             bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::forBitOp(),
                    expr1,
                    expr2,
                    op_bitor,
                    rightHasAssignments) {}
 
-inline BitXOrNode::BitXOrNode(JSGlobalData* globalData,
+inline BitXOrNode::BitXOrNode(int lineNumber,
                               ExpressionNode* expr1,
                               ExpressionNode* expr2,
                               bool rightHasAssignments)
-    : BinaryOpNode(globalData,
+    : BinaryOpNode(lineNumber,
                    ResultType::forBitOp(),
                    expr1,
                    expr2,
                    op_bitxor,
                    rightHasAssignments) {}
 
-inline LogicalOpNode::LogicalOpNode(JSGlobalData* globalData,
+inline LogicalOpNode::LogicalOpNode(int lineNumber,
                                     ExpressionNode* expr1,
                                     ExpressionNode* expr2,
                                     LogicalOperator oper)
-    : ExpressionNode(globalData, ResultType::booleanType()),
+    : ExpressionNode(lineNumber, ResultType::booleanType()),
       m_expr1(expr1),
       m_expr2(expr2),
       m_operator(oper) {}
 
-inline ConditionalNode::ConditionalNode(JSGlobalData* globalData,
+inline ConditionalNode::ConditionalNode(int lineNumber,
                                         ExpressionNode* logical,
                                         ExpressionNode* expr1,
                                         ExpressionNode* expr2)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       m_logical(logical),
       m_expr1(expr1),
       m_expr2(expr2) {}
 
-inline ReadModifyResolveNode::ReadModifyResolveNode(JSGlobalData* globalData,
+inline ReadModifyResolveNode::ReadModifyResolveNode(int lineNumber,
                                                     const Identifier& ident,
                                                     Operator oper,
                                                     ExpressionNode* right,
@@ -746,24 +728,24 @@ inline ReadModifyResolveNode::ReadModifyResolveNode(JSGlobalData* globalData,
                                                     unsigned divot,
                                                     unsigned startOffset,
                                                     unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_ident(ident),
       m_right(right),
       m_operator(oper),
       m_rightHasAssignments(rightHasAssignments) {}
 
-inline AssignResolveNode::AssignResolveNode(JSGlobalData* globalData,
+inline AssignResolveNode::AssignResolveNode(int lineNumber,
                                             const Identifier& ident,
                                             ExpressionNode* right,
                                             bool rightHasAssignments)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       m_ident(ident),
       m_right(right),
       m_rightHasAssignments(rightHasAssignments) {}
 
 inline ReadModifyBracketNode::ReadModifyBracketNode(
-    JSGlobalData* globalData,
+    int lineNumber,
     ExpressionNode* base,
     ExpressionNode* subscript,
     Operator oper,
@@ -773,7 +755,7 @@ inline ReadModifyBracketNode::ReadModifyBracketNode(
     unsigned divot,
     unsigned startOffset,
     unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableSubExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_subscript(subscript),
@@ -782,7 +764,7 @@ inline ReadModifyBracketNode::ReadModifyBracketNode(
       m_subscriptHasAssignments(subscriptHasAssignments),
       m_rightHasAssignments(rightHasAssignments) {}
 
-inline AssignBracketNode::AssignBracketNode(JSGlobalData* globalData,
+inline AssignBracketNode::AssignBracketNode(int lineNumber,
                                             ExpressionNode* base,
                                             ExpressionNode* subscript,
                                             ExpressionNode* right,
@@ -791,7 +773,7 @@ inline AssignBracketNode::AssignBracketNode(JSGlobalData* globalData,
                                             unsigned divot,
                                             unsigned startOffset,
                                             unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_subscript(subscript),
@@ -799,7 +781,7 @@ inline AssignBracketNode::AssignBracketNode(JSGlobalData* globalData,
       m_subscriptHasAssignments(subscriptHasAssignments),
       m_rightHasAssignments(rightHasAssignments) {}
 
-inline AssignDotNode::AssignDotNode(JSGlobalData* globalData,
+inline AssignDotNode::AssignDotNode(int lineNumber,
                                     ExpressionNode* base,
                                     const Identifier& ident,
                                     ExpressionNode* right,
@@ -807,14 +789,14 @@ inline AssignDotNode::AssignDotNode(JSGlobalData* globalData,
                                     unsigned divot,
                                     unsigned startOffset,
                                     unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_ident(ident),
       m_right(right),
       m_rightHasAssignments(rightHasAssignments) {}
 
-inline ReadModifyDotNode::ReadModifyDotNode(JSGlobalData* globalData,
+inline ReadModifyDotNode::ReadModifyDotNode(int lineNumber,
                                             ExpressionNode* base,
                                             const Identifier& ident,
                                             Operator oper,
@@ -823,7 +805,7 @@ inline ReadModifyDotNode::ReadModifyDotNode(JSGlobalData* globalData,
                                             unsigned divot,
                                             unsigned startOffset,
                                             unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableSubExpressionData(divot, startOffset, endOffset),
       m_base(base),
       m_ident(ident),
@@ -831,75 +813,74 @@ inline ReadModifyDotNode::ReadModifyDotNode(JSGlobalData* globalData,
       m_operator(oper),
       m_rightHasAssignments(rightHasAssignments) {}
 
-inline AssignErrorNode::AssignErrorNode(JSGlobalData* globalData,
+inline AssignErrorNode::AssignErrorNode(int lineNumber,
                                         ExpressionNode* left,
                                         Operator oper,
                                         ExpressionNode* right,
                                         unsigned divot,
                                         unsigned startOffset,
                                         unsigned endOffset)
-    : ExpressionNode(globalData),
+    : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
       m_left(left),
       m_operator(oper),
       m_right(right) {}
 
-inline CommaNode::CommaNode(JSGlobalData* globalData,
+inline CommaNode::CommaNode(int lineNumber,
                             ExpressionNode* expr1,
                             ExpressionNode* expr2)
-    : ExpressionNode(globalData) {
+    : ExpressionNode(lineNumber) {
   m_expressions.append(expr1);
   m_expressions.append(expr2);
 }
 
-inline ConstStatementNode::ConstStatementNode(JSGlobalData* globalData,
+inline ConstStatementNode::ConstStatementNode(int lineNumber,
                                               ConstDeclNode* next)
-    : StatementNode(globalData), m_next(next) {}
+    : StatementNode(lineNumber), m_next(next) {}
 
-inline SourceElements::SourceElements(JSGlobalData*) {}
+inline SourceElements::SourceElements() {}
 
-inline EmptyStatementNode::EmptyStatementNode(JSGlobalData* globalData)
-    : StatementNode(globalData) {}
+inline EmptyStatementNode::EmptyStatementNode(int lineNumber)
+    : StatementNode(lineNumber) {}
 
-inline DebuggerStatementNode::DebuggerStatementNode(JSGlobalData* globalData)
-    : StatementNode(globalData) {}
+inline DebuggerStatementNode::DebuggerStatementNode(int lineNumber)
+    : StatementNode(lineNumber) {}
 
-inline ExprStatementNode::ExprStatementNode(JSGlobalData* globalData,
+inline ExprStatementNode::ExprStatementNode(int lineNumber,
                                             ExpressionNode* expr)
-    : StatementNode(globalData), m_expr(expr) {}
+    : StatementNode(lineNumber), m_expr(expr) {}
 
-inline VarStatementNode::VarStatementNode(JSGlobalData* globalData,
-                                          ExpressionNode* expr)
-    : StatementNode(globalData), m_expr(expr) {}
+inline VarStatementNode::VarStatementNode(int lineNumber, ExpressionNode* expr)
+    : StatementNode(lineNumber), m_expr(expr) {}
 
-inline IfNode::IfNode(JSGlobalData* globalData,
+inline IfNode::IfNode(int lineNumber,
                       ExpressionNode* condition,
                       StatementNode* ifBlock)
-    : StatementNode(globalData), m_condition(condition), m_ifBlock(ifBlock) {}
+    : StatementNode(lineNumber), m_condition(condition), m_ifBlock(ifBlock) {}
 
-inline IfElseNode::IfElseNode(JSGlobalData* globalData,
+inline IfElseNode::IfElseNode(int lineNumber,
                               ExpressionNode* condition,
                               StatementNode* ifBlock,
                               StatementNode* elseBlock)
-    : IfNode(globalData, condition, ifBlock), m_elseBlock(elseBlock) {}
+    : IfNode(lineNumber, condition, ifBlock), m_elseBlock(elseBlock) {}
 
-inline DoWhileNode::DoWhileNode(JSGlobalData* globalData,
+inline DoWhileNode::DoWhileNode(int lineNumber,
                                 StatementNode* statement,
                                 ExpressionNode* expr)
-    : StatementNode(globalData), m_statement(statement), m_expr(expr) {}
+    : StatementNode(lineNumber), m_statement(statement), m_expr(expr) {}
 
-inline WhileNode::WhileNode(JSGlobalData* globalData,
+inline WhileNode::WhileNode(int lineNumber,
                             ExpressionNode* expr,
                             StatementNode* statement)
-    : StatementNode(globalData), m_expr(expr), m_statement(statement) {}
+    : StatementNode(lineNumber), m_expr(expr), m_statement(statement) {}
 
-inline ForNode::ForNode(JSGlobalData* globalData,
+inline ForNode::ForNode(int lineNumber,
                         ExpressionNode* expr1,
                         ExpressionNode* expr2,
                         ExpressionNode* expr3,
                         StatementNode* statement,
                         bool expr1WasVarDecl)
-    : StatementNode(globalData),
+    : StatementNode(lineNumber),
       m_expr1(expr1),
       m_expr2(expr2),
       m_expr3(expr3),
@@ -908,124 +889,118 @@ inline ForNode::ForNode(JSGlobalData* globalData,
   ASSERT(statement);
 }
 
-inline ContinueNode::ContinueNode(JSGlobalData* globalData)
-    : StatementNode(globalData),
+inline ContinueNode::ContinueNode(JSGlobalData* globalData, int lineNumber)
+    : StatementNode(lineNumber),
       m_ident(globalData->propertyNames->nullIdentifier) {}
 
-inline ContinueNode::ContinueNode(JSGlobalData* globalData,
-                                  const Identifier& ident)
-    : StatementNode(globalData), m_ident(ident) {}
+inline ContinueNode::ContinueNode(int lineNumber, const Identifier& ident)
+    : StatementNode(lineNumber), m_ident(ident) {}
 
-inline BreakNode::BreakNode(JSGlobalData* globalData)
-    : StatementNode(globalData),
+inline BreakNode::BreakNode(JSGlobalData* globalData, int lineNumber)
+    : StatementNode(lineNumber),
       m_ident(globalData->propertyNames->nullIdentifier) {}
 
-inline BreakNode::BreakNode(JSGlobalData* globalData, const Identifier& ident)
-    : StatementNode(globalData), m_ident(ident) {}
+inline BreakNode::BreakNode(int lineNumber, const Identifier& ident)
+    : StatementNode(lineNumber), m_ident(ident) {}
 
-inline ReturnNode::ReturnNode(JSGlobalData* globalData, ExpressionNode* value)
-    : StatementNode(globalData), m_value(value) {}
+inline ReturnNode::ReturnNode(int lineNumber, ExpressionNode* value)
+    : StatementNode(lineNumber), m_value(value) {}
 
-inline WithNode::WithNode(JSGlobalData* globalData,
+inline WithNode::WithNode(int lineNumber,
                           ExpressionNode* expr,
                           StatementNode* statement,
                           uint32_t divot,
                           uint32_t expressionLength)
-    : StatementNode(globalData),
+    : StatementNode(lineNumber),
       m_expr(expr),
       m_statement(statement),
       m_divot(divot),
       m_expressionLength(expressionLength) {}
 
-inline LabelNode::LabelNode(JSGlobalData* globalData,
+inline LabelNode::LabelNode(int lineNumber,
                             const Identifier& name,
                             StatementNode* statement)
-    : StatementNode(globalData), m_name(name), m_statement(statement) {}
+    : StatementNode(lineNumber), m_name(name), m_statement(statement) {}
 
-inline ThrowNode::ThrowNode(JSGlobalData* globalData, ExpressionNode* expr)
-    : StatementNode(globalData), m_expr(expr) {}
+inline ThrowNode::ThrowNode(int lineNumber, ExpressionNode* expr)
+    : StatementNode(lineNumber), m_expr(expr) {}
 
-inline TryNode::TryNode(JSGlobalData* globalData,
+inline TryNode::TryNode(int lineNumber,
                         StatementNode* tryBlock,
                         const Identifier& exceptionIdent,
                         bool catchHasEval,
                         StatementNode* catchBlock,
                         StatementNode* finallyBlock)
-    : StatementNode(globalData),
+    : StatementNode(lineNumber),
       m_tryBlock(tryBlock),
       m_exceptionIdent(exceptionIdent),
       m_catchBlock(catchBlock),
       m_finallyBlock(finallyBlock),
       m_catchHasEval(catchHasEval) {}
 
-inline ParameterNode::ParameterNode(JSGlobalData*, const Identifier& ident)
+inline ParameterNode::ParameterNode(const Identifier& ident)
     : m_ident(ident), m_next(0) {}
 
-inline ParameterNode::ParameterNode(JSGlobalData*,
-                                    ParameterNode* l,
-                                    const Identifier& ident)
+inline ParameterNode::ParameterNode(ParameterNode* l, const Identifier& ident)
     : m_ident(ident), m_next(0) {
   l->m_next = this;
 }
 
-inline FuncExprNode::FuncExprNode(JSGlobalData* globalData,
+inline FuncExprNode::FuncExprNode(int lineNumber,
                                   const Identifier& ident,
                                   FunctionBodyNode* body,
                                   const SourceCode& source,
                                   ParameterNode* parameter)
-    : ExpressionNode(globalData), m_body(body) {
+    : ExpressionNode(lineNumber), m_body(body) {
   m_body->finishParsing(source, parameter, ident);
 }
 
-inline FuncDeclNode::FuncDeclNode(JSGlobalData* globalData,
+inline FuncDeclNode::FuncDeclNode(int lineNumber,
                                   const Identifier& ident,
                                   FunctionBodyNode* body,
                                   const SourceCode& source,
                                   ParameterNode* parameter)
-    : StatementNode(globalData), m_body(body) {
+    : StatementNode(lineNumber), m_body(body) {
   m_body->finishParsing(source, parameter, ident);
 }
 
-inline CaseClauseNode::CaseClauseNode(JSGlobalData*,
-                                      ExpressionNode* expr,
+inline CaseClauseNode::CaseClauseNode(ExpressionNode* expr,
                                       SourceElements* statements)
     : m_expr(expr), m_statements(statements) {}
 
-inline ClauseListNode::ClauseListNode(JSGlobalData*, CaseClauseNode* clause)
+inline ClauseListNode::ClauseListNode(CaseClauseNode* clause)
     : m_clause(clause), m_next(0) {}
 
-inline ClauseListNode::ClauseListNode(JSGlobalData*,
-                                      ClauseListNode* clauseList,
+inline ClauseListNode::ClauseListNode(ClauseListNode* clauseList,
                                       CaseClauseNode* clause)
     : m_clause(clause), m_next(0) {
   clauseList->m_next = this;
 }
 
-inline CaseBlockNode::CaseBlockNode(JSGlobalData*,
-                                    ClauseListNode* list1,
+inline CaseBlockNode::CaseBlockNode(ClauseListNode* list1,
                                     CaseClauseNode* defaultClause,
                                     ClauseListNode* list2)
     : m_list1(list1), m_defaultClause(defaultClause), m_list2(list2) {}
 
-inline SwitchNode::SwitchNode(JSGlobalData* globalData,
+inline SwitchNode::SwitchNode(int lineNumber,
                               ExpressionNode* expr,
                               CaseBlockNode* block)
-    : StatementNode(globalData), m_expr(expr), m_block(block) {}
+    : StatementNode(lineNumber), m_expr(expr), m_block(block) {}
 
-inline ConstDeclNode::ConstDeclNode(JSGlobalData* globalData,
+inline ConstDeclNode::ConstDeclNode(int lineNumber,
                                     const Identifier& ident,
                                     ExpressionNode* init)
-    : ExpressionNode(globalData), m_ident(ident), m_next(0), m_init(init) {}
+    : ExpressionNode(lineNumber), m_ident(ident), m_next(0), m_init(init) {}
 
-inline BlockNode::BlockNode(JSGlobalData* globalData,
-                            SourceElements* statements)
-    : StatementNode(globalData), m_statements(statements) {}
+inline BlockNode::BlockNode(int lineNumber, SourceElements* statements)
+    : StatementNode(lineNumber), m_statements(statements) {}
 
 inline ForInNode::ForInNode(JSGlobalData* globalData,
+                            int lineNumber,
                             ExpressionNode* l,
                             ExpressionNode* expr,
                             StatementNode* statement)
-    : StatementNode(globalData),
+    : StatementNode(lineNumber),
       m_ident(globalData->propertyNames->nullIdentifier),
       m_init(0),
       m_lexpr(l),
@@ -1034,6 +1009,7 @@ inline ForInNode::ForInNode(JSGlobalData* globalData,
       m_identIsVarDecl(false) {}
 
 inline ForInNode::ForInNode(JSGlobalData* globalData,
+                            int lineNumber,
                             const Identifier& ident,
                             ExpressionNode* in,
                             ExpressionNode* expr,
@@ -1041,17 +1017,17 @@ inline ForInNode::ForInNode(JSGlobalData* globalData,
                             int divot,
                             int startOffset,
                             int endOffset)
-    : StatementNode(globalData),
+    : StatementNode(lineNumber),
       m_ident(ident),
       m_init(0),
       m_lexpr(new (globalData)
-                  ResolveNode(globalData, ident, divot - startOffset)),
+                  ResolveNode(lineNumber, ident, divot - startOffset)),
       m_expr(expr),
       m_statement(statement),
       m_identIsVarDecl(true) {
   if (in) {
     AssignResolveNode* node =
-        new (globalData) AssignResolveNode(globalData, ident, in, true);
+        new (globalData) AssignResolveNode(lineNumber, ident, in, true);
     node->setExceptionSourceCode(divot, divot - startOffset, endOffset - divot);
     m_init = node;
   }
