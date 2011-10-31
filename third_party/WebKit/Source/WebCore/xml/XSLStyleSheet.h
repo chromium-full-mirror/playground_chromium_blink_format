@@ -118,7 +118,7 @@ class XSLStyleSheet : public StyleSheet {
                 const KURL& finalURL);
 #endif
 
-  Vector<RefPtr<XSLImportRule>> m_children;
+  Vector<OwnPtr<XSLImportRule>> m_children;
 
   Document* m_ownerDocument;
   bool m_embedded;

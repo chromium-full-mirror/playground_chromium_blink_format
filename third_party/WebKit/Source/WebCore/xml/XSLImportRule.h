@@ -27,20 +27,20 @@
 
 #include "CachedResourceHandle.h"
 #include "CachedStyleSheetClient.h"
-#include "StyleBase.h"
 #include "XSLStyleSheet.h"
+#include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
 class CachedXSLStyleSheet;
 
-class XSLImportRule : public StyleBase, private CachedStyleSheetClient {
+class XSLImportRule : private CachedStyleSheetClient {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  static PassRefPtr<XSLImportRule> create(XSLStyleSheet* parentSheet,
+  static PassOwnPtr<XSLImportRule> create(XSLStyleSheet* parentSheet,
                                           const String& href) {
-    return adoptRef(new XSLImportRule(parentSheet, href));
+    return adoptPtr(new XSLImportRule(parentSheet, href));
   }
 
   virtual ~XSLImportRule();
@@ -49,6 +49,9 @@ class XSLImportRule : public StyleBase, private CachedStyleSheetClient {
   XSLStyleSheet* styleSheet() const { return m_styleSheet.get(); }
 
   XSLStyleSheet* parentStyleSheet() const;
+  void setParentStyleSheet(XSLStyleSheet* styleSheet) {
+    m_parentStyleSheet = styleSheet;
+  }
 
   bool isLoading();
   void loadSheet();
@@ -60,6 +63,7 @@ class XSLImportRule : public StyleBase, private CachedStyleSheetClient {
                                 const KURL& baseURL,
                                 const String& sheet);
 
+  XSLStyleSheet* m_parentStyleSheet;
   String m_strHref;
   RefPtr<XSLStyleSheet> m_styleSheet;
   CachedResourceHandle<CachedXSLStyleSheet> m_cachedSheet;
