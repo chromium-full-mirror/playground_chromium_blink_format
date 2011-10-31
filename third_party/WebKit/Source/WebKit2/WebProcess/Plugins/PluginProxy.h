@@ -142,6 +142,7 @@ class PluginProxy : public Plugin {
   bool needsBackingStore() const;
   bool updateBackingStore();
   uint64_t windowNPObjectID();
+  WebCore::IntRect pluginBounds();
 
   void geometryDidChange();
 
