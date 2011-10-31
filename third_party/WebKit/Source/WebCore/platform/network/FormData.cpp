@@ -92,9 +92,10 @@ PassRefPtr<FormData> FormData::create(const Vector<char>& vector) {
 }
 
 PassRefPtr<FormData> FormData::create(const FormDataList& list,
-                                      const TextEncoding& encoding) {
+                                      const TextEncoding& encoding,
+                                      EncodingType encodingType) {
   RefPtr<FormData> result = create();
-  result->appendKeyValuePairItems(list, encoding, false, 0);
+  result->appendKeyValuePairItems(list, encoding, false, 0, encodingType);
   return result.release();
 }
 
@@ -180,7 +181,8 @@ void FormData::appendBlob(const KURL& blobURL) {
 void FormData::appendKeyValuePairItems(const FormDataList& list,
                                        const TextEncoding& encoding,
                                        bool isMultiPartForm,
-                                       Document* document) {
+                                       Document* document,
+                                       EncodingType encodingType) {
   if (isMultiPartForm)
     m_boundary = FormDataBuilder::generateUniqueBoundaryString();
 
@@ -277,7 +279,7 @@ void FormData::appendKeyValuePairItems(const FormDataList& list,
         FormDataBuilder::encodeStringAsFormData(encodedData, value.data());
       else
         FormDataBuilder::addKeyValuePairAsFormData(encodedData, key.data(),
-                                                   value.data());
+                                                   value.data(), encodingType);
     }
   }
 
