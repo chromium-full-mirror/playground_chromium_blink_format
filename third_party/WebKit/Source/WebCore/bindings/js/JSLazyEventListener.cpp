@@ -113,6 +113,7 @@ JSObject* JSLazyEventListener::initializeJSFunction(
       Identifier(exec, stringToUString(m_functionName)),
       stringToUString(m_sourceURL), m_lineNumber);  // FIXME: is globalExec ok?
   if (exec->hadException()) {
+    reportCurrentException(exec);
     exec->clearException();
     return 0;
   }
