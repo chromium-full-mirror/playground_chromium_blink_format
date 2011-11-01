@@ -278,6 +278,10 @@ class StringImpl {
   static PassRefPtr<StringImpl> reallocate(
       PassRefPtr<StringImpl> originalString,
       unsigned length,
+      LChar*& data);
+  static PassRefPtr<StringImpl> reallocate(
+      PassRefPtr<StringImpl> originalString,
+      unsigned length,
       UChar*& data);
 
   static unsigned flagsOffset() {
