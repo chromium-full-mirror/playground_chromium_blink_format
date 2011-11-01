@@ -156,12 +156,8 @@ void PluginProxy::paint(GraphicsContext* graphicsContext,
     m_pluginBackingStoreContainsValidData = true;
   }
 
-  IntRect dirtyRectInPluginCoordinates = dirtyRect;
-  dirtyRectInPluginCoordinates.move(-m_frameRectInWindowCoordinates.x(),
-                                    -m_frameRectInWindowCoordinates.y());
-
   m_backingStore->paint(*graphicsContext, contentsScaleFactor(),
-                        dirtyRect.location(), dirtyRectInPluginCoordinates);
+                        dirtyRect.location(), dirtyRect);
 
   if (m_waitingForPaintInResponseToUpdate) {
     m_waitingForPaintInResponseToUpdate = false;
@@ -235,11 +231,8 @@ void PluginProxy::geometryDidChange() {
       m_pluginInstanceID, CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
 }
 
-void PluginProxy::deprecatedGeometryDidChange(
-    const IntRect& frameRectInWindowCoordinates,
-    const IntRect& clipRectInWindowCoordinates) {
-  m_frameRectInWindowCoordinates = frameRectInWindowCoordinates;
-  m_clipRectInWindowCoordinates = clipRectInWindowCoordinates;
+void PluginProxy::deprecatedGeometryDidChange(const IntRect&, const IntRect&) {
+  ASSERT_NOT_REACHED();
 }
 
 void PluginProxy::geometryDidChange(
@@ -509,7 +502,7 @@ bool PluginProxy::handleScroll(ScrollDirection, ScrollGranularity) {
 }
 
 bool PluginProxy::wantsWindowRelativeCoordinates() {
-  return true;
+  return false;
 }
 
 Scrollbar* PluginProxy::horizontalScrollbar() {
