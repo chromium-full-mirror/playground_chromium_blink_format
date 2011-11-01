@@ -197,7 +197,7 @@ void ImageBuffer::platformTransformColorSpace(const Vector<int>& lookUpTable) {
 
 template <Multiply multiplied>
 PassRefPtr<ByteArray> getImageData(const IntRect& rect,
-                                   SkDevice& srcDevice,
+                                   SkCanvas* canvas,
                                    const IntSize& size) {
   float area = 4.0f * rect.width() * rect.height();
   if (area > static_cast<float>(std::numeric_limits<int>::max()))
@@ -205,14 +205,6 @@ PassRefPtr<ByteArray> getImageData(const IntRect& rect,
 
   RefPtr<ByteArray> result =
       ByteArray::create(rect.width() * rect.height() * 4);
-
-  SkBitmap::Config srcConfig = srcDevice.accessBitmap(false).config();
-
-  if (srcConfig == SkBitmap::kNo_Config) {
-    // This is an empty SkBitmap that could not be configured.
-    ASSERT(!size.width() || !size.height());
-    return result.release();
-  }
 
   unsigned char* data = result->data();
 
@@ -248,14 +240,12 @@ PassRefPtr<ByteArray> getImageData(const IntRect& rect,
   if (numRows <= 0)
     return result.release();
 
-  ASSERT(srcConfig == SkBitmap::kARGB_8888_Config);
+  SkBitmap srcBitmap;
+  if (!canvas->readPixels(
+          SkIRect::MakeXYWH(originX, originY, numColumns, numRows), &srcBitmap))
+    return result.release();
 
   unsigned destBytesPerRow = 4 * rect.width();
-
-  SkBitmap srcBitmap;
-  srcDevice.readPixels(SkIRect::MakeXYWH(originX, originY, numColumns, numRows),
-                       &srcBitmap);
-
   unsigned char* destRow = data + destY * destBytesPerRow + destX * 4;
 
   // Do conversion of byte order and alpha divide (if necessary)
@@ -289,13 +279,13 @@ PassRefPtr<ByteArray> getImageData(const IntRect& rect,
 PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
     const IntRect& rect) const {
   return getImageData<Unmultiplied>(
-      rect, *context()->platformContext()->canvas()->getDevice(), m_size);
+      rect, context()->platformContext()->canvas(), m_size);
 }
 
 PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
     const IntRect& rect) const {
   return getImageData<Premultiplied>(
-      rect, *context()->platformContext()->canvas()->getDevice(), m_size);
+      rect, context()->platformContext()->canvas(), m_size);
 }
 
 template <Multiply multiplied>
