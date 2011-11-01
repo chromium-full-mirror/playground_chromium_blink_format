@@ -25,91 +25,82 @@
 #include "../util.h"
 
 class tst_QDesktopWebView : public QObject {
-    Q_OBJECT
-public:
-    tst_QDesktopWebView();
+  Q_OBJECT
+ public:
+  tst_QDesktopWebView();
 
-private slots:
-    void init();
-    void cleanup();
+ private slots:
+  void init();
+  void cleanup();
 
-    void navigationStatusAtStartup();
-    void stopEnabledAfterLoadStarted();
+  void navigationStatusAtStartup();
+  void stopEnabledAfterLoadStarted();
 
-private:
-    inline QDesktopWebView* webView() const;
-    QScopedPointer<TestWindow> m_window;
+ private:
+  inline QDesktopWebView* webView() const;
+  QScopedPointer<TestWindow> m_window;
 };
 
-tst_QDesktopWebView::tst_QDesktopWebView()
-{
-    addQtWebProcessToPath();
+tst_QDesktopWebView::tst_QDesktopWebView() {
+  addQtWebProcessToPath();
 }
 
-void tst_QDesktopWebView::init()
-{
-    m_window.reset(new TestWindow(new QDesktopWebView()));
+void tst_QDesktopWebView::init() {
+  m_window.reset(new TestWindow(new QDesktopWebView()));
 }
 
-void tst_QDesktopWebView::cleanup()
-{
-    m_window.reset();
+void tst_QDesktopWebView::cleanup() {
+  m_window.reset();
 }
 
-inline QDesktopWebView* tst_QDesktopWebView::webView() const
-{
-    return static_cast<QDesktopWebView*>(m_window->webView.data());
+inline QDesktopWebView* tst_QDesktopWebView::webView() const {
+  return static_cast<QDesktopWebView*>(m_window->webView.data());
 }
 
-void tst_QDesktopWebView::navigationStatusAtStartup()
-{
-    QCOMPARE(webView()->navigationController()->canGoBack(), false);
+void tst_QDesktopWebView::navigationStatusAtStartup() {
+  QCOMPARE(webView()->navigationController()->canGoBack(), false);
 
-    QCOMPARE(webView()->navigationController()->canGoForward(), false);
+  QCOMPARE(webView()->navigationController()->canGoForward(), false);
 
-    QCOMPARE(webView()->navigationController()->canStop(), false);
+  QCOMPARE(webView()->navigationController()->canStop(), false);
 
-    QCOMPARE(webView()->navigationController()->canReload(), false);
+  QCOMPARE(webView()->navigationController()->canReload(), false);
 }
 
 class LoadStartedCatcher : public QObject {
-    Q_OBJECT
-public:
-    LoadStartedCatcher(QDesktopWebView* webView)
-        : m_webView(webView)
-    {
-        connect(m_webView, SIGNAL(loadStarted()), this, SLOT(onLoadStarted()));
-    }
+  Q_OBJECT
+ public:
+  LoadStartedCatcher(QDesktopWebView* webView) : m_webView(webView) {
+    connect(m_webView, SIGNAL(loadStarted()), this, SLOT(onLoadStarted()));
+  }
 
-public slots:
-    void onLoadStarted()
-    {
-        QMetaObject::invokeMethod(this, "finished", Qt::QueuedConnection);
+ public slots:
+  void onLoadStarted() {
+    QMetaObject::invokeMethod(this, "finished", Qt::QueuedConnection);
 
-        QCOMPARE(m_webView->navigationController()->canStop(), true);
-    }
+    QCOMPARE(m_webView->navigationController()->canStop(), true);
+  }
 
-signals:
-    void finished();
+ signals:
+  void finished();
 
-private:
-    QDesktopWebView* m_webView;
+ private:
+  QDesktopWebView* m_webView;
 };
 
-void tst_QDesktopWebView::stopEnabledAfterLoadStarted()
-{
-    QCOMPARE(webView()->navigationController()->canStop(), false);
+void tst_QDesktopWebView::stopEnabledAfterLoadStarted() {
+  QCOMPARE(webView()->navigationController()->canStop(), false);
 
-    LoadStartedCatcher catcher(webView());
-    webView()->load(QUrl::fromLocalFile(QLatin1String(TESTS_SOURCE_DIR "/html/basic_page.html")));
-    waitForSignal(&catcher, SIGNAL(finished()));
+  LoadStartedCatcher catcher(webView());
+  webView()->load(QUrl::fromLocalFile(
+      QLatin1String(TESTS_SOURCE_DIR "/html/basic_page.html")));
+  waitForSignal(&catcher, SIGNAL(finished()));
 
-    QCOMPARE(webView()->navigationController()->canStop(), true);
+  QCOMPARE(webView()->navigationController()->canStop(), true);
 
-    waitForSignal(webView(), SIGNAL(loadSucceeded()));
+  waitForSignal(webView(), SIGNAL(loadSucceeded()));
 }
 
-QTEST_MAIN(tst_QDesktopWebView)
+QTWEBKIT_API_TEST_MAIN(tst_QDesktopWebView)
 
 #include "tst_qdesktopwebview.moc"
-

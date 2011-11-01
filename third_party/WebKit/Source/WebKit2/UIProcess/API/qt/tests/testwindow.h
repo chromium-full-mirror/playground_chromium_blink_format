@@ -27,28 +27,25 @@
 
 // TestWindow: Utility class to ignore QGraphicsView details.
 class TestWindow : public QQuickView {
-public:
-    inline TestWindow(QQuickItem* webView);
-    QScopedPointer<QQuickItem> webView;
+ public:
+  inline TestWindow(QQuickItem* webView);
+  QScopedPointer<QQuickItem> webView;
 
-protected:
-    inline void resizeEvent(QResizeEvent*);
+ protected:
+  inline void resizeEvent(QResizeEvent*);
 };
 
-inline TestWindow::TestWindow(QQuickItem* webView)
-    : webView(webView)
-{
-    Q_ASSERT(webView);
-    webView->setParentItem(rootItem());
+inline TestWindow::TestWindow(QQuickItem* webView) : webView(webView) {
+  Q_ASSERT(webView);
+  webView->setParentItem(rootItem());
 }
 
-inline void TestWindow::resizeEvent(QResizeEvent* event)
-{
-    QQuickView::resizeEvent(event);
-    webView->setX(0);
-    webView->setY(0);
-    webView->setWidth(event->size().width());
-    webView->setHeight(event->size().height());
+inline void TestWindow::resizeEvent(QResizeEvent* event) {
+  QQuickView::resizeEvent(event);
+  webView->setX(0);
+  webView->setY(0);
+  webView->setWidth(event->size().width());
+  webView->setHeight(event->size().height());
 }
 
 #endif /* testwindow_h */

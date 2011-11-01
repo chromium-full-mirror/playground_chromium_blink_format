@@ -18,12 +18,13 @@
 */
 
 #include "util.h"
+#include <stdio.h>
 
-void addQtWebProcessToPath()
-{
-    // Since tests won't find ./QtWebProcess, add it to PATH (at the end to prevent surprises).
-    // QWP_PATH should be defined by qmake.
-    qputenv("PATH", qgetenv("PATH") + ":" + QWP_PATH);
+void addQtWebProcessToPath() {
+  // Since tests won't find ./QtWebProcess, add it to PATH (at the end to
+  // prevent surprises).
+  // QWP_PATH should be defined by qmake.
+  qputenv("PATH", qgetenv("PATH") + ":" + QWP_PATH);
 }
 
 /**
@@ -34,18 +35,30 @@ void addQtWebProcessToPath()
  * \return \p true if the requested signal was received
  *         \p false on timeout
  */
-bool waitForSignal(QObject* obj, const char* signal, int timeout)
-{
-    QEventLoop loop;
-    QObject::connect(obj, signal, &loop, SLOT(quit()));
-    QTimer timer;
-    QSignalSpy timeoutSpy(&timer, SIGNAL(timeout()));
-    if (timeout > 0) {
-        QObject::connect(&timer, SIGNAL(timeout()), &loop, SLOT(quit()));
-        timer.setSingleShot(true);
-        timer.start(timeout);
-    }
-    loop.exec();
-    return timeoutSpy.isEmpty();
+bool waitForSignal(QObject* obj, const char* signal, int timeout) {
+  QEventLoop loop;
+  QObject::connect(obj, signal, &loop, SLOT(quit()));
+  QTimer timer;
+  QSignalSpy timeoutSpy(&timer, SIGNAL(timeout()));
+  if (timeout > 0) {
+    QObject::connect(&timer, SIGNAL(timeout()), &loop, SLOT(quit()));
+    timer.setSingleShot(true);
+    timer.start(timeout);
+  }
+  loop.exec();
+  return timeoutSpy.isEmpty();
 }
 
+static void messageHandler(QtMsgType type, const char* message) {
+  if (type == QtCriticalMsg) {
+    fprintf(stderr, "%s\n", message);
+    return;
+  }
+  // Do nothing
+}
+
+void suppressDebugOutput() {
+  qInstallMsgHandler(messageHandler);
+  if (qgetenv("QT_WEBKIT_SUPPRESS_WEB_PROCESS_OUTPUT").isEmpty())
+    qputenv("QT_WEBKIT_SUPPRESS_WEB_PROCESS_OUTPUT", "1");
+}
