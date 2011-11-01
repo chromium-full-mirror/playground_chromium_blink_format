@@ -196,7 +196,7 @@ ALWAYS_INLINE void Arguments::getArgumentsData(CallFrame* callFrame,
   argc = callFrame->argumentCountIncludingThis();
 
   if (callFrame->isInlineCallFrame())
-    ASSERT(argc == numParameters);
+    ASSERT(argc == numParameters + 1);
 
   if (argc <= numParameters)
     argv = callFrame->registers() - RegisterFile::CallFrameHeaderSize -

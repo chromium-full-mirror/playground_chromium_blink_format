@@ -277,7 +277,6 @@ class ExecState : private Register {
 #endif
 #if ENABLE(DFG_JIT)
   bool isInlineCallFrameSlow();
-  CallFrame* trueCallerFrameSlow();
 #endif
   ExecState();
   ~ExecState();
