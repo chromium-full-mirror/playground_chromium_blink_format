@@ -86,6 +86,11 @@ struct MethodTable {
                                           JSObject*,
                                           unsigned);
   DefineGetterFunctionPtr defineGetter;
+
+  typedef JSValue (*DefaultValueFunctionPtr)(const JSObject*,
+                                             ExecState*,
+                                             PreferredPrimitiveType);
+  DefaultValueFunctionPtr defaultValue;
 };
 
 #define CREATE_MEMBER_CHECKER(member)                             \
@@ -121,6 +126,7 @@ struct MethodTable {
       &ClassName::getOwnPropertySlotByIndex, \
       &ClassName::toThisObject,              \
       &ClassName::defineGetter,              \
+      &ClassName::defaultValue,              \
   },                                         \
       sizeof(ClassName)
 

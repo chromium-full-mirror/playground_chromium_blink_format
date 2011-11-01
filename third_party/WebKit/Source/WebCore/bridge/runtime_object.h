@@ -63,7 +63,9 @@ class RuntimeObject : public JSNonFinalObject {
   static bool deleteProperty(JSCell*,
                              ExecState*,
                              const Identifier& propertyName);
-  virtual JSValue defaultValue(ExecState*, PreferredPrimitiveType) const;
+  static JSValue defaultValue(const JSObject*,
+                              ExecState*,
+                              PreferredPrimitiveType);
   static CallType getCallData(JSCell*, CallData&);
   static ConstructType getConstructData(JSCell*, ConstructData&);
 

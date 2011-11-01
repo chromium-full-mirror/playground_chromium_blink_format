@@ -158,7 +158,9 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
   static bool deleteProperty(JSCell*,
                              ExecState*,
                              const Identifier& propertyName);
-  virtual JSValue defaultValue(ExecState*, PreferredPrimitiveType) const;
+  static JSValue defaultValue(const JSObject*,
+                              ExecState*,
+                              PreferredPrimitiveType);
 
   virtual bool toBoolean(ExecState*) const;
 

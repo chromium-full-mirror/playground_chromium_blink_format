@@ -173,4 +173,11 @@ void JSCell::defineGetter(JSObject*,
   ASSERT_NOT_REACHED();
 }
 
+JSValue JSCell::defaultValue(const JSObject*,
+                             ExecState*,
+                             PreferredPrimitiveType) {
+  ASSERT_NOT_REACHED();
+  return jsUndefined();
+}
+
 }  // namespace JSC

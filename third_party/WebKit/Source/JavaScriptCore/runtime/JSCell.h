@@ -159,6 +159,9 @@ class JSCell {
                                                    const Identifier&,
                                                    JSObject*,
                                                    unsigned);
+  static JSValue defaultValue(const JSObject*,
+                              ExecState*,
+                              PreferredPrimitiveType);
 
  private:
   WriteBarrier<Structure> m_structure;
