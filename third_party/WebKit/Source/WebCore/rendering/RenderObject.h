@@ -95,8 +95,8 @@ struct DashboardRegionValue {
   bool operator!=(const DashboardRegionValue& o) const { return !(*this == o); }
 
   String label;
-  IntRect bounds;
-  IntRect clip;
+  LayoutRect bounds;
+  LayoutRect clip;
   int type;
 };
 #endif
@@ -247,7 +247,7 @@ class RenderObject : public CachedImageClient {
   }
   //////////////////////////////////////////
  private:
-  void addAbsoluteRectForLayer(IntRect& result);
+  void addAbsoluteRectForLayer(LayoutRect& result);
   void setLayerNeedsFullRepaint();
 
  public:
@@ -757,8 +757,8 @@ class RenderObject : public CachedImageClient {
   virtual void absoluteRects(Vector<LayoutRect>&, const LayoutPoint&) const {}
 
   // FIXME: useTransforms should go away eventually
-  IntRect absoluteBoundingBoxRect(bool useTransform = true) const;
-  IntRect absoluteBoundingBoxRectIgnoringTransforms() const {
+  LayoutRect absoluteBoundingBoxRect(bool useTransform = true) const;
+  LayoutRect absoluteBoundingBoxRectIgnoringTransforms() const {
     return absoluteBoundingBoxRect(false);
   }
 
@@ -842,7 +842,7 @@ class RenderObject : public CachedImageClient {
   // Returns the rect that should be repainted whenever this object changes.
   // The rect is in the view's
   // coordinate space.  This method deals with outlines and overflow.
-  IntRect absoluteClippedOverflowRect() const {
+  LayoutRect absoluteClippedOverflowRect() const {
     return clippedOverflowRectForRepaint(0);
   }
   virtual LayoutRect clippedOverflowRectForRepaint(
@@ -854,14 +854,14 @@ class RenderObject : public CachedImageClient {
   // Given a rect in the object's coordinate space, compute a rect suitable for
   // repainting
   // that rect in view coordinates.
-  void computeAbsoluteRepaintRect(IntRect& r, bool fixed = false) const {
+  void computeAbsoluteRepaintRect(LayoutRect& r, bool fixed = false) const {
     return computeRectForRepaint(0, r, fixed);
   }
   // Given a rect in the object's coordinate space, compute a rect suitable for
   // repainting
   // that rect in the coordinate space of repaintContainer.
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                     IntRect&,
+                                     LayoutRect&,
                                      bool fixed = false) const;
 
   // If multiple-column layout results in applying an offset to the given point,
@@ -882,7 +882,7 @@ class RenderObject : public CachedImageClient {
 
   // Applied as a "slop" to dirty rect checks during the outline painting
   // phase's dirty-rect checks.
-  int maximalOutlineSize(PaintPhase) const;
+  LayoutUnit maximalOutlineSize(PaintPhase) const;
 
   void setHasMarkupTruncation(bool b = true) { m_hasMarkupTruncation = b; }
   bool hasMarkupTruncation() const { return m_hasMarkupTruncation; }
@@ -1028,7 +1028,9 @@ class RenderObject : public CachedImageClient {
 
   virtual void addFocusRingRects(Vector<LayoutRect>&, const LayoutPoint&){};
 
-  IntRect absoluteOutlineBounds() const { return outlineBoundsForRepaint(0); }
+  LayoutRect absoluteOutlineBounds() const {
+    return outlineBoundsForRepaint(0);
+  }
 
  protected:
   // Overrides should call the superclass at the end
@@ -1038,10 +1040,10 @@ class RenderObject : public CachedImageClient {
   void propagateStyleToAnonymousChildren(bool blockChildrenOnly = false);
 
   void drawLineForBoxSide(GraphicsContext*,
-                          int x1,
-                          int y1,
-                          int x2,
-                          int y2,
+                          LayoutUnit x1,
+                          LayoutUnit y1,
+                          LayoutUnit x2,
+                          LayoutUnit y2,
                           BoxSide,
                           Color,
                           EBorderStyle,
@@ -1051,18 +1053,18 @@ class RenderObject : public CachedImageClient {
 
   void paintFocusRing(GraphicsContext*, const LayoutPoint&, RenderStyle*);
   void paintOutline(GraphicsContext*, const LayoutRect&);
-  void addPDFURLRect(GraphicsContext*, const IntRect&);
+  void addPDFURLRect(GraphicsContext*, const LayoutRect&);
 
-  virtual IntRect viewRect() const;
+  virtual LayoutRect viewRect() const;
 
-  void adjustRectForOutlineAndShadow(IntRect&) const;
+  void adjustRectForOutlineAndShadow(LayoutRect&) const;
 
   virtual void willBeDestroyed();
   void arenaDelete(RenderArena*, void* objectBase);
 
   virtual LayoutRect outlineBoundsForRepaint(
       RenderBoxModelObject* /*repaintContainer*/,
-      IntPoint* /*cachedOffsetToRepaintContainer*/ = 0) const {
+      LayoutPoint* /*cachedOffsetToRepaintContainer*/ = 0) const {
     return LayoutRect();
   }
 

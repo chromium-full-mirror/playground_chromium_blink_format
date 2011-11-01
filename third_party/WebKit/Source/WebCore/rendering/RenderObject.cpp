@@ -817,10 +817,10 @@ bool RenderObject::mustRepaintBackgroundOrBorder() const {
 }
 
 void RenderObject::drawLineForBoxSide(GraphicsContext* graphicsContext,
-                                      int x1,
-                                      int y1,
-                                      int x2,
-                                      int y2,
+                                      LayoutUnit x1,
+                                      LayoutUnit y1,
+                                      LayoutUnit x2,
+                                      LayoutUnit y2,
                                       BoxSide side,
                                       Color color,
                                       EBorderStyle style,
@@ -1203,7 +1203,7 @@ void RenderObject::paintFocusRing(GraphicsContext* context,
 }
 
 void RenderObject::addPDFURLRect(GraphicsContext* context,
-                                 const IntRect& rect) {
+                                 const LayoutRect& rect) {
   if (rect.isEmpty())
     return;
   Node* n = node();
@@ -1280,7 +1280,7 @@ void RenderObject::paintOutline(GraphicsContext* graphicsContext,
     graphicsContext->endTransparencyLayer();
 }
 
-IntRect RenderObject::absoluteBoundingBoxRect(bool useTransforms) const {
+LayoutRect RenderObject::absoluteBoundingBoxRect(bool useTransforms) const {
   if (useTransforms) {
     Vector<FloatQuad> quads;
     absoluteQuads(quads);
@@ -1289,43 +1289,43 @@ IntRect RenderObject::absoluteBoundingBoxRect(bool useTransforms) const {
     if (!n)
       return IntRect();
 
-    IntRect result = quads[0].enclosingBoundingBox();
+    LayoutRect result = quads[0].enclosingBoundingBox();
     for (size_t i = 1; i < n; ++i)
       result.unite(quads[i].enclosingBoundingBox());
     return result;
   }
 
   FloatPoint absPos = localToAbsolute();
-  Vector<IntRect> rects;
+  Vector<LayoutRect> rects;
   absoluteRects(rects, flooredLayoutPoint(absPos));
 
   size_t n = rects.size();
   if (!n)
-    return IntRect();
+    return LayoutRect();
 
-  IntRect result = rects[0];
+  LayoutRect result = rects[0];
   for (size_t i = 1; i < n; ++i)
     result.unite(rects[i]);
   return result;
 }
 
 void RenderObject::absoluteFocusRingQuads(Vector<FloatQuad>& quads) {
-  Vector<IntRect> rects;
+  Vector<LayoutRect> rects;
   // FIXME: addFocusRingRects() needs to be passed this transform-unaware
   // localToAbsolute() offset here because RenderInline::addFocusRingRects()
   // implicitly assumes that. This doesn't work correctly with transformed
   // descendants.
   FloatPoint absolutePoint = localToAbsolute();
-  addFocusRingRects(rects, flooredIntPoint(absolutePoint));
+  addFocusRingRects(rects, flooredLayoutPoint(absolutePoint));
   size_t count = rects.size();
   for (size_t i = 0; i < count; ++i) {
-    IntRect rect = rects[i];
+    LayoutRect rect = rects[i];
     rect.move(-absolutePoint.x(), -absolutePoint.y());
     quads.append(localToAbsoluteQuad(FloatQuad(rect)));
   }
 }
 
-void RenderObject::addAbsoluteRectForLayer(IntRect& result) {
+void RenderObject::addAbsoluteRectForLayer(LayoutRect& result) {
   if (hasLayer())
     result.unite(absoluteBoundingBoxRectIgnoringTransforms());
   for (RenderObject* current = firstChild(); current;
@@ -1554,12 +1554,15 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
     LayoutUnit shadowRight;
     style()->getBoxShadowHorizontalExtent(shadowLeft, shadowRight);
 
-    LayoutUnit borderRight = isBox() ? toRenderBox(this)->borderRight() : 0;
-    LayoutUnit boxWidth = isBox() ? toRenderBox(this)->width() : 0;
+    LayoutUnit borderRight =
+        isBox() ? toRenderBox(this)->borderRight() : LayoutUnit(0);
+    LayoutUnit boxWidth = isBox() ? toRenderBox(this)->width() : LayoutUnit(0);
     LayoutUnit borderWidth =
-        max(-outlineStyle->outlineOffset(),
+        max<LayoutUnit>(
+            -outlineStyle->outlineOffset(),
             max(borderRight,
-                max(style()->borderTopRightRadius().width().calcValue(boxWidth),
+                max<LayoutUnit>(
+                    style()->borderTopRightRadius().width().calcValue(boxWidth),
                     style()->borderBottomRightRadius().width().calcValue(
                         boxWidth)))) +
         max(ow, shadowRight);
@@ -1580,12 +1583,16 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
     LayoutUnit shadowBottom;
     style()->getBoxShadowVerticalExtent(shadowTop, shadowBottom);
 
-    LayoutUnit borderBottom = isBox() ? toRenderBox(this)->borderBottom() : 0;
-    LayoutUnit boxHeight = isBox() ? toRenderBox(this)->height() : 0;
+    LayoutUnit borderBottom =
+        isBox() ? toRenderBox(this)->borderBottom() : LayoutUnit(0);
+    LayoutUnit boxHeight =
+        isBox() ? toRenderBox(this)->height() : LayoutUnit(0);
     LayoutUnit borderHeight =
-        max(-outlineStyle->outlineOffset(),
+        max<LayoutUnit>(
+            -outlineStyle->outlineOffset(),
             max(borderBottom,
-                max(style()->borderBottomLeftRadius().height().calcValue(
+                max<LayoutUnit>(
+                    style()->borderBottomLeftRadius().height().calcValue(
                         boxHeight),
                     style()->borderBottomRightRadius().height().calcValue(
                         boxHeight)))) +
@@ -1632,7 +1639,7 @@ LayoutRect RenderObject::clippedOverflowRectForRepaint(
 }
 
 void RenderObject::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                         IntRect& rect,
+                                         LayoutRect& rect,
                                          bool fixed) const {
   if (repaintContainer == this)
     return;
@@ -1652,12 +1659,12 @@ void RenderObject::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
       // anyway if its size does change.
       RenderBox* boxParent = toRenderBox(o);
 
-      IntRect repaintRect(rect);
+      LayoutRect repaintRect(rect);
       repaintRect.move(
           -boxParent->layer()
                ->scrolledContentOffset());  // For overflow:auto/scroll/hidden.
 
-      IntRect boxRect(IntPoint(), boxParent->layer()->size());
+      LayoutRect boxRect(LayoutPoint(), boxParent->layer()->size());
       rect = intersection(repaintRect, boxRect);
       if (rect.isEmpty())
         return;
@@ -2149,7 +2156,7 @@ void RenderObject::updateImage(StyleImage* oldImage, StyleImage* newImage) {
   }
 }
 
-IntRect RenderObject::viewRect() const {
+LayoutRect RenderObject::viewRect() const {
   return view()->viewRect();
 }
 
@@ -2187,15 +2194,15 @@ void RenderObject::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
   if (!o)
     return;
 
-  IntPoint centerPoint = roundedIntPoint(transformState.mappedPoint());
+  LayoutPoint centerPoint = roundedLayoutPoint(transformState.mappedPoint());
   if (o->isBox() && o->style()->isFlippedBlocksWritingMode())
     transformState.move(toRenderBox(o)->flipForWritingModeIncludingColumns(
-                            roundedIntPoint(transformState.mappedPoint())) -
+                            roundedLayoutPoint(transformState.mappedPoint())) -
                         centerPoint);
 
-  IntSize columnOffset;
+  LayoutSize columnOffset;
   o->adjustForColumns(columnOffset,
-                      roundedIntPoint(transformState.mappedPoint()));
+                      roundedLayoutPoint(transformState.mappedPoint()));
   if (!columnOffset.isZero())
     transformState.move(columnOffset);
 
@@ -2740,17 +2747,17 @@ void RenderObject::addDashboardRegions(Vector<DashboardRegionValue>& regions) {
   for (i = 0; i < count; i++) {
     StyleDashboardRegion styleRegion = styleRegions[i];
 
-    int w = box->width();
-    int h = box->height();
+    LayoutUnit w = box->width();
+    LayoutUnit h = box->height();
 
     DashboardRegionValue region;
     region.label = styleRegion.label;
-    region.bounds = IntRect(styleRegion.offset.left().value(),
-                            styleRegion.offset.top().value(),
-                            w - styleRegion.offset.left().value() -
-                                styleRegion.offset.right().value(),
-                            h - styleRegion.offset.top().value() -
-                                styleRegion.offset.bottom().value());
+    region.bounds = LayoutRect(styleRegion.offset.left().value(),
+                               styleRegion.offset.top().value(),
+                               w - styleRegion.offset.left().value() -
+                                   styleRegion.offset.right().value(),
+                               h - styleRegion.offset.top().value() -
+                                   styleRegion.offset.bottom().value());
     region.type = styleRegion.type;
 
     region.clip = region.bounds;
@@ -2801,7 +2808,7 @@ bool RenderObject::willRenderImage(CachedImage*) {
   return !document()->inPageCache() && !document()->view()->isOffscreen();
 }
 
-int RenderObject::maximalOutlineSize(PaintPhase p) const {
+LayoutUnit RenderObject::maximalOutlineSize(PaintPhase p) const {
   if (p != PaintPhaseOutline && p != PaintPhaseSelfOutline &&
       p != PaintPhaseChildOutlines)
     return 0;
@@ -2832,8 +2839,8 @@ int RenderObject::nextOffset(int current) const {
   return current + 1;
 }
 
-void RenderObject::adjustRectForOutlineAndShadow(IntRect& rect) const {
-  int outlineSize = outlineStyleForRepaint()->outlineSize();
+void RenderObject::adjustRectForOutlineAndShadow(LayoutRect& rect) const {
+  LayoutUnit outlineSize = outlineStyleForRepaint()->outlineSize();
   if (const ShadowData* boxShadow = style()->boxShadow()) {
     boxShadow->adjustRectForShadow(rect, outlineSize);
     return;
