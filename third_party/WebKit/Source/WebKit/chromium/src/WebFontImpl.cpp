@@ -136,11 +136,13 @@ void WebFontImpl::drawText(WebCanvas* canvas,
 }
 
 int WebFontImpl::calculateWidth(const WebTextRun& run) const {
+  FontCachePurgePreventer fontCachePurgePreventer;
   return m_font.width(run, 0);
 }
 
 int WebFontImpl::offsetForPosition(const WebTextRun& run,
                                    float position) const {
+  FontCachePurgePreventer fontCachePurgePreventer;
   return m_font.offsetForPosition(run, position, true);
 }
 
@@ -150,12 +152,14 @@ WebFloatRect WebFontImpl::selectionRectForText(
     int height,
     int from,
     int to) const {
+  FontCachePurgePreventer fontCachePurgePreventer;
   return m_font.selectionRectForText(run, leftBaseline, height, from, to);
 }
 
 WebRect WebFontImpl::estimateTextBounds(
     const WebTextRun& run,
     const WebFloatPoint& leftBaseline) const {
+  FontCachePurgePreventer fontCachePurgePreventer;
   int totalWidth = m_font.width(run, 0);
   const FontMetrics& fontMetrics = m_font.fontMetrics();
   return WebRect(
