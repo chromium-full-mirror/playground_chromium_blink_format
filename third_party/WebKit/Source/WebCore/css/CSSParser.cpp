@@ -5397,7 +5397,7 @@ bool CSSParser::parseFlex(int propId, bool important) {
   CSSParserValue* value = m_valueList->current();
   CSSParserValueList* args = value->function->args.get();
   if (!equalIgnoringCase(value->function->name, "-webkit-flex(") || !args ||
-      args->size() > 3 || m_valueList->next())
+      !args->size() || args->size() > 3 || m_valueList->next())
     return false;
 
   static const double unsetValue = -1;
