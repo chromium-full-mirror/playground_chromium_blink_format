@@ -28,34 +28,54 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
+#ifndef PeerConnectionHandler_h
+#define PeerConnectionHandler_h
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "PeerHandler.h"
+#include "MediaStreamDescriptor.h"
+#include <wtf/OwnPtr.h>
+#include <wtf/PassOwnPtr.h>
+#include <wtf/PassRefPtr.h>
 
 namespace WebCore {
 
-// FIXME: remove when real implementations are available
-// Empty implementations for ports that build with MEDIA_STREAM enabled by
-// default.
-PeerHandler::PeerHandler(PeerHandlerClient*, const String&, const String&) {}
+class PeerConnectionHandlerClient;
+class PeerConnectionHandlerInternal;
+class SecurityOrigin;
 
-PeerHandler::~PeerHandler() {}
+class PeerConnectionHandler {
+  WTF_MAKE_NONCOPYABLE(PeerConnectionHandler);
+  WTF_MAKE_FAST_ALLOCATED;
 
-void PeerHandler::produceInitialOffer(const MediaStreamDescriptorVector&) {}
+ public:
+  static PassOwnPtr<PeerConnectionHandler> create(
+      PeerConnectionHandlerClient*,
+      const String& serverConfiguration,
+      PassRefPtr<SecurityOrigin>);
+  ~PeerConnectionHandler();
 
-void PeerHandler::handleInitialOffer(const String&) {}
+  void produceInitialOffer(
+      const MediaStreamDescriptorVector& pendingAddStreams);
+  void handleInitialOffer(const String& sdp);
+  void processSDP(const String& sdp);
+  void processPendingStreams(
+      const MediaStreamDescriptorVector& pendingAddStreams,
+      const MediaStreamDescriptorVector& pendingRemoveStreams);
+  void sendDataStreamMessage(const char* data, size_t length);
 
-void PeerHandler::processSDP(const String&) {}
+  void stop();
 
-void PeerHandler::processPendingStreams(const MediaStreamDescriptorVector&,
-                                        const MediaStreamDescriptorVector&) {}
+ private:
+  PeerConnectionHandler(PeerConnectionHandlerClient*,
+                        const String& serverConfiguration,
+                        PassRefPtr<SecurityOrigin>);
 
-void PeerHandler::sendDataStreamMessage(const char*, unsigned) {}
-
-void PeerHandler::stop() {}
+  OwnPtr<PeerConnectionHandlerInternal> m_private;
+};
 
 }  // namespace WebCore
 
 #endif  // ENABLE(MEDIA_STREAM)
+
+#endif  // PeerConnectionHandler_h

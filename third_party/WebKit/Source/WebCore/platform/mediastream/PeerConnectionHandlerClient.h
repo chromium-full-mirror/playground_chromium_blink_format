@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Ericsson AB. All rights reserved.
+ * Copyright (C) 2011 Google AB. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -28,62 +28,31 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef PeerHandler_h
-#define PeerHandler_h
+#ifndef PeerConnectionHandlerClient_h
+#define PeerConnectionHandlerClient_h
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "MediaStreamDescriptor.h"
-#include <wtf/OwnPtr.h>
-#include <wtf/PassOwnPtr.h>
 #include <wtf/PassRefPtr.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
-class PeerHandlerClient {
+class MediaStreamDescriptor;
+
+class PeerConnectionHandlerClient {
  public:
-  virtual ~PeerHandlerClient() {}
+  virtual ~PeerConnectionHandlerClient() {}
 
-  virtual void iceProcessingCompleted() = 0;
-  virtual void sdpGenerated(const String& sdp) = 0;
-  virtual void dataStreamMessageReceived(const char* data, unsigned length) = 0;
-  virtual void remoteStreamAdded(PassRefPtr<MediaStreamDescriptor>) = 0;
-  virtual void remoteStreamRemoved(MediaStreamDescriptor*) = 0;
-};
-
-class PeerHandler {
-  WTF_MAKE_NONCOPYABLE(PeerHandler);
-  WTF_MAKE_FAST_ALLOCATED;
-
- public:
-  static PassOwnPtr<PeerHandler> create(PeerHandlerClient* client,
-                                        const String& serverConfiguration,
-                                        const String& username) {
-    return adoptPtr(new PeerHandler(client, serverConfiguration, username));
-  }
-  virtual ~PeerHandler();
-
-  void produceInitialOffer(
-      const MediaStreamDescriptorVector& pendingAddStreams);
-  void handleInitialOffer(const String& sdp);
-  void processSDP(const String& sdp);
-  void processPendingStreams(
-      const MediaStreamDescriptorVector& pendingAddStreams,
-      const MediaStreamDescriptorVector& pendingRemoveStreams);
-  void sendDataStreamMessage(const char* data, unsigned length);
-
-  void stop();
-
- private:
-  PeerHandler(PeerHandlerClient*,
-              const String& serverConfiguration,
-              const String& username);
-
-  PeerHandlerClient* m_client;
+  virtual void didCompleteICEProcessing() = 0;
+  virtual void didGenerateSDP(const String& sdp) = 0;
+  virtual void didReceiveDataStreamMessage(const char* data, size_t length) = 0;
+  virtual void didAddRemoteStream(PassRefPtr<MediaStreamDescriptor>) = 0;
+  virtual void didRemoveRemoteStream(MediaStreamDescriptor*) = 0;
 };
 
 }  // namespace WebCore
 
 #endif  // ENABLE(MEDIA_STREAM)
 
-#endif  // PeerHandler_h
+#endif  // PeerConnectionHandlerClient_h
