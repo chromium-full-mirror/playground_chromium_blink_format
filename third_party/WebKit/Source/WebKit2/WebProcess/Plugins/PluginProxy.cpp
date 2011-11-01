@@ -192,12 +192,18 @@ bool PluginProxy::isTransparent() {
 void PluginProxy::geometryDidChange() {
   ASSERT(m_isStarted);
 
+  IntPoint frameRectLocationInWindowCoordinates =
+      m_pluginToRootViewTransform.mapPoint(IntPoint());
+  IntRect frameRectInWindowCoordinates =
+      IntRect(frameRectLocationInWindowCoordinates, m_pluginSize);
+
   if (m_pluginSize.isEmpty() || !needsBackingStore()) {
     ShareableBitmap::Handle pluginBackingStoreHandle;
     m_connection->connection()->send(
         Messages::PluginControllerProxy::GeometryDidChange(
-            m_frameRectInWindowCoordinates, m_clipRectInWindowCoordinates,
-            contentsScaleFactor(), pluginBackingStoreHandle),
+            m_pluginSize, m_clipRect, m_pluginToRootViewTransform,
+            frameRectInWindowCoordinates, contentsScaleFactor(),
+            pluginBackingStoreHandle),
         m_pluginInstanceID,
         CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
     return;
@@ -223,8 +229,9 @@ void PluginProxy::geometryDidChange() {
 
   m_connection->connection()->send(
       Messages::PluginControllerProxy::GeometryDidChange(
-          m_frameRectInWindowCoordinates, m_frameRectInWindowCoordinates,
-          contentsScaleFactor(), pluginBackingStoreHandle),
+          m_pluginSize, m_clipRect, m_pluginToRootViewTransform,
+          frameRectInWindowCoordinates, contentsScaleFactor(),
+          pluginBackingStoreHandle),
       m_pluginInstanceID, CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
 }
 
@@ -233,8 +240,6 @@ void PluginProxy::deprecatedGeometryDidChange(
     const IntRect& clipRectInWindowCoordinates) {
   m_frameRectInWindowCoordinates = frameRectInWindowCoordinates;
   m_clipRectInWindowCoordinates = clipRectInWindowCoordinates;
-
-  geometryDidChange();
 }
 
 void PluginProxy::geometryDidChange(
@@ -250,6 +255,8 @@ void PluginProxy::geometryDidChange(
   m_pluginSize = pluginSize;
   m_clipRect = clipRect;
   m_pluginToRootViewTransform = pluginToRootViewTransform;
+
+  geometryDidChange();
 }
 
 void PluginProxy::visibilityDidChange() {
