@@ -26,6 +26,7 @@
 namespace JSC {
 
 class MarkStack;
+class MarkStackSharedData;
 class SlotVisitor;
 
 class WeakReferenceHarvester {
@@ -39,6 +40,7 @@ class WeakReferenceHarvester {
 
  private:
   friend class MarkStack;
+  friend class MarkStackSharedData;
   friend class SlotVisitor;
 
   uintptr_t m_nextAndFlag;
