@@ -372,7 +372,9 @@ class Settings {
     return m_canvasUsesAcceleratedDrawing;
   }
 
-  void setAcceleratedDrawingEnabled(bool);
+  void setAcceleratedDrawingEnabled(bool enabled) {
+    m_acceleratedDrawingEnabled = enabled;
+  }
   bool acceleratedDrawingEnabled() const { return m_acceleratedDrawingEnabled; }
 
   void setAcceleratedCompositingEnabled(bool);

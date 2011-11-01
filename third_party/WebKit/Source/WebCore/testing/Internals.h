@@ -87,6 +87,7 @@ class Internals : public RefCounted<Internals> {
   void setEnableCompositingForFixedPosition(Document*,
                                             bool enabled,
                                             ExceptionCode&);
+  void setAcceleratedDrawingEnabled(Document*, bool enabled, ExceptionCode&);
 
   void setEnableScrollAnimator(Document*, bool enabled, ExceptionCode&);
   void setZoomAnimatorTransform(Document*,
