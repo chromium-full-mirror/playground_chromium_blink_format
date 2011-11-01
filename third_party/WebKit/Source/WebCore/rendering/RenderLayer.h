@@ -279,10 +279,10 @@ class RenderLayer : public ScrollableArea {
   }
 
   LayoutUnit scrollXOffset() const {
-    return m_scrollOffset.width() + m_scrollOrigin.x();
+    return m_scrollOffset.width() + scrollOrigin().x();
   }
   LayoutUnit scrollYOffset() const {
-    return m_scrollOffset.height() + m_scrollOrigin.y();
+    return m_scrollOffset.height() + scrollOrigin().y();
   }
   LayoutSize scrollOffset() const {
     return LayoutSize(scrollXOffset(), scrollYOffset());
