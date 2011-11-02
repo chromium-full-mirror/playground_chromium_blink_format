@@ -127,10 +127,6 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
                                  const JSC::Identifier& propertyName,
                                  JSC::PropertyDescriptor&,
                                  bool shouldThrow);
-  virtual JSC::JSValue lookupGetter(JSC::ExecState*,
-                                    const JSC::Identifier& propertyName);
-  virtual JSC::JSValue lookupSetter(JSC::ExecState*,
-                                    const JSC::Identifier& propertyName);
 
   RefPtr<DOMWrapperWorld> m_world;
 };

@@ -127,14 +127,4 @@ void DebuggerActivation::defineSetter(JSObject* object,
       attributes);
 }
 
-JSValue DebuggerActivation::lookupGetter(ExecState* exec,
-                                         const Identifier& propertyName) {
-  return m_activation->lookupGetter(exec, propertyName);
-}
-
-JSValue DebuggerActivation::lookupSetter(ExecState* exec,
-                                         const Identifier& propertyName) {
-  return m_activation->lookupSetter(exec, propertyName);
-}
-
 }  // namespace JSC

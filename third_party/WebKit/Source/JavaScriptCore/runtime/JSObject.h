@@ -277,8 +277,8 @@ class JSObject : public JSCell {
                            const Identifier& propertyName,
                            JSObject* setterFunction,
                            unsigned attributes = 0);
-  virtual JSValue lookupGetter(ExecState*, const Identifier& propertyName);
-  virtual JSValue lookupSetter(ExecState*, const Identifier& propertyName);
+  JSValue lookupGetter(ExecState*, const Identifier& propertyName);
+  JSValue lookupSetter(ExecState*, const Identifier& propertyName);
   virtual bool defineOwnProperty(ExecState*,
                                  const Identifier& propertyName,
                                  PropertyDescriptor&,

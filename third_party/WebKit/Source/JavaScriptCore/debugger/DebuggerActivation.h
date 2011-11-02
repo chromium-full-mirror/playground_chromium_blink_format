@@ -78,8 +78,6 @@ class DebuggerActivation : public JSNonFinalObject {
                            const Identifier& propertyName,
                            JSObject* setterFunction,
                            unsigned attributes);
-  virtual JSValue lookupGetter(ExecState*, const Identifier& propertyName);
-  virtual JSValue lookupSetter(ExecState*, const Identifier& propertyName);
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,

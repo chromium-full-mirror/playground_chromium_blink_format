@@ -173,16 +173,6 @@ void JSDOMWindowShell::defineSetter(JSObject* object,
       thisObject->window(), exec, propertyName, setterFunction, attributes);
 }
 
-JSValue JSDOMWindowShell::lookupGetter(ExecState* exec,
-                                       const Identifier& propertyName) {
-  return window()->lookupGetter(exec, propertyName);
-}
-
-JSValue JSDOMWindowShell::lookupSetter(ExecState* exec,
-                                       const Identifier& propertyName) {
-  return window()->lookupSetter(exec, propertyName);
-}
-
 // ----
 // JSDOMWindow methods
 // ----
