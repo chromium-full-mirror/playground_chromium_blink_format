@@ -822,6 +822,13 @@ void WebPageProxy::setFixedVisibleContentRect(const IntRect& rect) {
   process()->send(Messages::WebPage::SetFixedVisibleContentRect(rect),
                   m_pageID);
 }
+
+void WebPageProxy::setViewportSize(const IntSize& size) {
+  if (!isValid())
+    return;
+
+  process()->send(Messages::WebPage::SetViewportSize(size), m_pageID);
+}
 #endif
 
 void WebPageProxy::dragEntered(DragData* dragData,
@@ -1517,15 +1524,6 @@ void WebPageProxy::preferencesDidChange() {
                       ? CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply
                       : 0);
 }
-
-#if USE(TILED_BACKING_STORE)
-void WebPageProxy::setResizesToContentsUsingLayoutSize(
-    const IntSize& targetLayoutSize) {
-  process()->send(
-      Messages::WebPage::SetResizesToContentsUsingLayoutSize(targetLayoutSize),
-      m_pageID);
-}
-#endif
 
 void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
                                      CoreIPC::MessageID messageID,

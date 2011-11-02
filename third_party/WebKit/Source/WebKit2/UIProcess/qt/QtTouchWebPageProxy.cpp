@@ -105,11 +105,6 @@ void QtTouchWebPageProxy::setVisibleContentRectTrajectoryVector(
       trajectoryVector);
 }
 
-void QtTouchWebPageProxy::setResizesToContentsUsingLayoutSize(
-    const QSize& targetLayoutSize) {
-  m_webPageProxy->setResizesToContentsUsingLayoutSize(targetLayoutSize);
-}
-
 void QtTouchWebPageProxy::touchEvent(QTouchEvent* event) {
 #if ENABLE(TOUCH_EVENTS)
   m_webPageProxy->handleTouchEvent(NativeWebTouchEvent(event));

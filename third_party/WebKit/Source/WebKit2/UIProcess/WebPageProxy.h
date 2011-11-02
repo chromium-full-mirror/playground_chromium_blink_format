@@ -373,6 +373,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 #endif
 #if USE(TILED_BACKING_STORE)
   void setFixedVisibleContentRect(const WebCore::IntRect&);
+  void setViewportSize(const WebCore::IntSize&);
 #endif
 
   void handleMouseEvent(const NativeWebMouseEvent&);
@@ -583,10 +584,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   }
 
   void preferencesDidChange();
-
-#if USE(TILED_BACKING_STORE)
-  void setResizesToContentsUsingLayoutSize(const WebCore::IntSize&);
-#endif
 
   // Called by the WebContextMenuProxy.
   void contextMenuItemSelected(const WebContextMenuItemData&);

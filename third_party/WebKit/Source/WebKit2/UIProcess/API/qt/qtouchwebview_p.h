@@ -38,6 +38,7 @@ class QTouchWebViewPrivate : QBaseWebViewPrivate {
   void loadDidCommit();
   void _q_viewportUpdated();
   void _q_viewportTrajectoryVectorChanged(const QPointF&);
+  void updateViewportSize();
   void updateViewportConstraints();
   QtTouchWebPageProxy* touchPageProxy() {
     return static_cast<QtTouchWebPageProxy*>(
