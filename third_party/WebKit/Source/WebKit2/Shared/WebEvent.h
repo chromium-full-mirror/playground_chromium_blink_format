@@ -368,10 +368,6 @@ class WebTouchEvent : public WebEvent {
   // FIXME: It would be nice not to have to copy the Vector here.
   WebTouchEvent(Type,
                 Vector<WebPlatformTouchPoint>,
-                bool ctrlKey,
-                bool altKey,
-                bool shiftKey,
-                bool metaKey,
                 Modifiers,
                 double timestamp);
 
@@ -386,10 +382,6 @@ class WebTouchEvent : public WebEvent {
   static bool isTouchEventType(Type);
 
   Vector<WebPlatformTouchPoint> m_touchPoints;
-  bool m_ctrlKey;
-  bool m_altKey;
-  bool m_shiftKey;
-  bool m_metaKey;
 };
 
 #endif  // ENABLE(TOUCH_EVENTS)
