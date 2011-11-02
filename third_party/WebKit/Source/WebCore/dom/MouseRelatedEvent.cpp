@@ -54,8 +54,8 @@ MouseRelatedEvent::MouseRelatedEvent(const AtomicString& eventType,
                                      bool cancelable,
                                      PassRefPtr<AbstractView> abstractView,
                                      int detail,
-                                     const LayoutPoint& screenLocation,
-                                     const LayoutPoint& windowLocation,
+                                     const IntPoint& screenLocation,
+                                     const IntPoint& windowLocation,
                                      bool ctrlKey,
                                      bool altKey,
                                      bool shiftKey,
@@ -93,7 +93,7 @@ MouseRelatedEvent::MouseRelatedEvent(const AtomicString& eventType,
     }
   }
 
-  m_clientLocation = adjustedPageLocation - toSize(scrollPosition);
+  m_clientLocation = adjustedPageLocation - toLayoutSize(scrollPosition);
   m_pageLocation = adjustedPageLocation;
 
   initCoordinates();
@@ -189,7 +189,7 @@ void MouseRelatedEvent::computeRelativePosition() {
   if (n && (layer = n->renderer()->enclosingLayer())) {
     layer->updateLayerPosition();
     for (; layer; layer = layer->parent()) {
-      m_layerLocation -= toSize(layer->location());
+      m_layerLocation -= toLayoutSize(layer->location());
     }
   }
 

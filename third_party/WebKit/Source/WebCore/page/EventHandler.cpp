@@ -275,7 +275,7 @@ void EventHandler::clear() {
   m_dragTarget = 0;
   m_shouldOnlyFireDragOverEvent = false;
 #endif
-  m_currentMousePosition = LayoutPoint();
+  m_currentMousePosition = IntPoint();
   m_mousePressNode = 0;
   m_mousePressed = false;
   m_capturesDragging = false;
@@ -1206,7 +1206,7 @@ bool EventHandler::logicalScrollRecursively(ScrollLogicalDirection direction,
       direction, granularity, m_frame->ownerElement());
 }
 
-LayoutPoint EventHandler::currentMousePosition() const {
+IntPoint EventHandler::currentMousePosition() const {
   return m_currentMousePosition;
 }
 
@@ -1423,7 +1423,7 @@ OptionalCursor EventHandler::selectCursor(
 }
 
 static LayoutPoint documentPointForWindowPoint(Frame* frame,
-                                               const LayoutPoint& windowPoint) {
+                                               const IntPoint& windowPoint) {
   FrameView* view = frame->view();
   // FIXME: Is it really OK to use the wrong coordinates here when view is 0?
   // Historically the code would just crash; this is clearly no worse than that.
@@ -2631,10 +2631,10 @@ void EventHandler::fakeMouseMoveEventTimerFired(Timer<EventHandler>* timer) {
   bool metaKey;
   PlatformKeyboardEvent::getCurrentModifierState(shiftKey, ctrlKey, altKey,
                                                  metaKey);
-  LayoutPoint globalPoint =
+  IntPoint globalPoint =
       view
-          ->contentsToScreen(LayoutRect(
-              view->windowToContents(m_currentMousePosition), LayoutSize()))
+          ->contentsToScreen(IntRect(
+              view->windowToContents(m_currentMousePosition), IntSize()))
           .location();
   PlatformMouseEvent fakeMouseMoveEvent(
       m_currentMousePosition, globalPoint, NoButton, MouseEventMoved, 0,
