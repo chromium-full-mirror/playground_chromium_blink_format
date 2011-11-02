@@ -1930,8 +1930,9 @@ void WebPage::performDragControllerAction(uint64_t action,
                                           const WebCore::DragDataMap& dataMap,
                                           uint32_t flags) {
   if (!m_page) {
-        send(Messages::WebPageProxy::DidPerformDragControllerAction(WebCore::DragSession());
-        return;
+    send(Messages::WebPageProxy::DidPerformDragControllerAction(
+        WebCore::DragSession()));
+    return;
   }
 
   DragData dragData(dataMap, clientPosition, globalPosition,
