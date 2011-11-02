@@ -41,7 +41,7 @@ class CSSCharsetRule : public CSSRule {
     m_encoding = encoding;
   }
 
-  virtual String cssText() const;
+  String cssText() const;
 
  private:
   CSSCharsetRule(CSSStyleSheet* parent, const String& encoding);
