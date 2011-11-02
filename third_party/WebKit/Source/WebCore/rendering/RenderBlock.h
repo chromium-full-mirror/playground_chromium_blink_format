@@ -152,11 +152,11 @@ class RenderBlock : public RenderBox {
       bool firstLine,
       RenderRegion* region,
       LayoutUnit offsetFromLogicalTopOfFirstPage) const {
-    return max(0,
-               logicalRightOffsetForLine(position, firstLine, region,
-                                         offsetFromLogicalTopOfFirstPage) -
-                   logicalLeftOffsetForLine(position, firstLine, region,
-                                            offsetFromLogicalTopOfFirstPage));
+    return max<LayoutUnit>(
+        0, logicalRightOffsetForLine(position, firstLine, region,
+                                     offsetFromLogicalTopOfFirstPage) -
+               logicalLeftOffsetForLine(position, firstLine, region,
+                                        offsetFromLogicalTopOfFirstPage));
   }
   LayoutUnit logicalRightOffsetForLine(
       LayoutUnit position,
@@ -326,10 +326,10 @@ class RenderBlock : public RenderBox {
   unsigned columnCount(ColumnInfo*) const;
   LayoutRect columnRectAt(ColumnInfo*, unsigned) const;
 
-  int paginationStrut() const {
+  LayoutUnit paginationStrut() const {
     return m_rareData ? m_rareData->m_paginationStrut : 0;
   }
-  void setPaginationStrut(int);
+  void setPaginationStrut(LayoutUnit);
 
   // The page logical offset is the object's offset from the top of the page in
   // the page progression
@@ -429,10 +429,10 @@ class RenderBlock : public RenderBox {
   LayoutUnit availableLogicalWidthForContent(
       RenderRegion* region,
       LayoutUnit offsetFromLogicalTopOfFirstPage) const {
-    return max(0, logicalRightOffsetForContent(
-                      region, offsetFromLogicalTopOfFirstPage) -
-                      logicalLeftOffsetForContent(
-                          region, offsetFromLogicalTopOfFirstPage));
+    return max<LayoutUnit>(0, logicalRightOffsetForContent(
+                                  region, offsetFromLogicalTopOfFirstPage) -
+                                  logicalLeftOffsetForContent(
+                                      region, offsetFromLogicalTopOfFirstPage));
   }
   LayoutUnit startOffsetForContent(
       RenderRegion* region,
@@ -702,14 +702,14 @@ class RenderBlock : public RenderBox {
   struct FloatWithRect {
     FloatWithRect(RenderBox* f)
         : object(f),
-          rect(IntRect(f->x() - f->marginLeft(),
-                       f->y() - f->marginTop(),
-                       f->width() + f->marginLeft() + f->marginRight(),
-                       f->height() + f->marginTop() + f->marginBottom())),
+          rect(LayoutRect(f->x() - f->marginLeft(),
+                          f->y() - f->marginTop(),
+                          f->width() + f->marginLeft() + f->marginRight(),
+                          f->height() + f->marginTop() + f->marginBottom())),
           everHadLayout(f->m_everHadLayout) {}
 
     RenderBox* object;
-    IntRect rect;
+    LayoutRect rect;
     bool everHadLayout;
   };
 
@@ -853,6 +853,7 @@ class RenderBlock : public RenderBox {
   LayoutUnit logicalWidthForFloat(const FloatingObject* child) const {
     return isHorizontalWritingMode() ? child->width() : child->height();
   }
+
   void setLogicalTopForFloat(FloatingObject* child, LayoutUnit logicalTop) {
     if (isHorizontalWritingMode())
       child->setY(logicalTop);
@@ -1140,7 +1141,7 @@ class RenderBlock : public RenderBox {
 
   void calcColumnWidth();
   bool layoutColumns(bool hasSpecifiedPageLogicalHeight,
-                     int pageLogicalHeight,
+                     LayoutUnit pageLogicalHeight,
                      LayoutStateMaintainer&);
   void makeChildrenAnonymousColumnBlocks(RenderObject* beforeChild,
                                          RenderBlock* newBlockBox,
@@ -1217,18 +1218,18 @@ class RenderBlock : public RenderBox {
     void setDeterminedMarginBeforeQuirk(bool b) {
       m_determinedMarginBeforeQuirk = b;
     }
-    void setPositiveMargin(int p) { m_positiveMargin = p; }
-    void setNegativeMargin(int n) { m_negativeMargin = n; }
-    void setPositiveMarginIfLarger(int p) {
+    void setPositiveMargin(LayoutUnit p) { m_positiveMargin = p; }
+    void setNegativeMargin(LayoutUnit n) { m_negativeMargin = n; }
+    void setPositiveMarginIfLarger(LayoutUnit p) {
       if (p > m_positiveMargin)
         m_positiveMargin = p;
     }
-    void setNegativeMarginIfLarger(int n) {
+    void setNegativeMarginIfLarger(LayoutUnit n) {
       if (n > m_negativeMargin)
         m_negativeMargin = n;
     }
 
-    void setMargin(int p, int n) {
+    void setMargin(LayoutUnit p, LayoutUnit n) {
       m_positiveMargin = p;
       m_negativeMargin = n;
     }
@@ -1270,9 +1271,9 @@ class RenderBlock : public RenderBox {
   LayoutUnit collapseMargins(RenderBox* child, MarginInfo&);
   LayoutUnit clearFloatsIfNeeded(RenderBox* child,
                                  MarginInfo&,
-                                 int oldTopPosMargin,
-                                 int oldTopNegMargin,
-                                 int yPos);
+                                 LayoutUnit oldTopPosMargin,
+                                 LayoutUnit oldTopNegMargin,
+                                 LayoutUnit yPos);
   LayoutUnit estimateLogicalTopPosition(RenderBox* child,
                                         const MarginInfo&,
                                         LayoutUnit& estimateWithoutPagination);
@@ -1313,17 +1314,19 @@ class RenderBlock : public RenderBox {
   bool hasNextPage(LayoutUnit logicalOffset,
                    PageBoundaryRule = ExcludePageBoundary) const;
 
-  int applyBeforeBreak(RenderBox* child,
-                       int logicalOffset);  // If the child has a before break,
-                                            // then return a new yPos that
+  LayoutUnit applyBeforeBreak(RenderBox* child,
+                              LayoutUnit logicalOffset);  // If the child has a
+                                                          // before break, then
+                                                          // return a new yPos
+                                                          // that shifts to the
+                                                          // top of the next
+                                                          // page/column.
+  LayoutUnit applyAfterBreak(RenderBox* child,
+                             LayoutUnit logicalOffset,
+                             MarginInfo&);  // If the child has an after break,
+                                            // then return a new offset that
                                             // shifts to the top of the next
                                             // page/column.
-  int applyAfterBreak(RenderBox* child,
-                      int logicalOffset,
-                      MarginInfo& marginInfo);  // If the child has an after
-                                                // break, then return a new
-                                                // offset that shifts to the top
-                                                // of the next page/column.
 
   LayoutUnit pageLogicalHeightForOffset(LayoutUnit offset) const;
   LayoutUnit pageRemainingLogicalHeightForOffset(
@@ -1386,8 +1389,8 @@ class RenderBlock : public RenderBox {
   typedef ListHashSet<FloatingObject*, 4, FloatingObjectHashFunctions>
       FloatingObjectSet;
   typedef FloatingObjectSet::const_iterator FloatingObjectSetIterator;
-  typedef PODInterval<LayoutUnit, FloatingObject*> FloatingObjectInterval;
-  typedef PODIntervalTree<LayoutUnit, FloatingObject*> FloatingObjectTree;
+  typedef PODInterval<int, FloatingObject*> FloatingObjectInterval;
+  typedef PODIntervalTree<int, FloatingObject*> FloatingObjectTree;
 
   template <FloatingObject::Type FloatTypeValue>
   class FloatIntervalSearchAdapter {
@@ -1395,7 +1398,7 @@ class RenderBlock : public RenderBox {
     typedef FloatingObjectInterval IntervalType;
 
     FloatIntervalSearchAdapter(const RenderBlock* renderer,
-                               LayoutUnit value,
+                               int value,
                                LayoutUnit& offset,
                                LayoutUnit* heightRemaining)
         : m_renderer(renderer),
@@ -1403,13 +1406,13 @@ class RenderBlock : public RenderBox {
           m_offset(offset),
           m_heightRemaining(heightRemaining) {}
 
-    inline LayoutUnit lowValue() const { return m_value; }
-    inline LayoutUnit highValue() const { return m_value; }
+    inline int lowValue() const { return m_value; }
+    inline int highValue() const { return m_value; }
     void collectIfNeeded(const IntervalType&) const;
 
    private:
     const RenderBlock* m_renderer;
-    LayoutUnit m_value;
+    int m_value;
     LayoutUnit& m_offset;
     LayoutUnit* m_heightRemaining;
   };
@@ -1477,17 +1480,17 @@ class RenderBlock : public RenderBox {
           m_paginationStrut(0),
           m_pageLogicalOffset(0) {}
 
-    static int positiveMarginBeforeDefault(const RenderBlock* block) {
+    static LayoutUnit positiveMarginBeforeDefault(const RenderBlock* block) {
       return std::max<LayoutUnit>(block->marginBefore(), 0);
     }
 
-    static int negativeMarginBeforeDefault(const RenderBlock* block) {
+    static LayoutUnit negativeMarginBeforeDefault(const RenderBlock* block) {
       return std::max<LayoutUnit>(-block->marginBefore(), 0);
     }
-    static int positiveMarginAfterDefault(const RenderBlock* block) {
+    static LayoutUnit positiveMarginAfterDefault(const RenderBlock* block) {
       return std::max<LayoutUnit>(block->marginAfter(), 0);
     }
-    static int negativeMarginAfterDefault(const RenderBlock* block) {
+    static LayoutUnit negativeMarginAfterDefault(const RenderBlock* block) {
       return std::max<LayoutUnit>(-block->marginAfter(), 0);
     }
 

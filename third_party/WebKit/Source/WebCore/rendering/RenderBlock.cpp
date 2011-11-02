@@ -1422,7 +1422,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
     // effectively clamped to our region range.
     LayoutUnit oldHeight = logicalHeight();
     LayoutUnit oldLogicalTop = logicalTop();
-    setLogicalHeight(INT_MAX / 2);
+    setLogicalHeight(numeric_limits<LayoutUnit>::max() / 2);
     computeLogicalHeight();
     enclosingRenderFlowThread()->setRegionRangeForBox(
         this, offsetFromLogicalTopOfFirstPage());
@@ -1983,9 +1983,9 @@ LayoutUnit RenderBlock::collapseMargins(RenderBox* child,
 
 LayoutUnit RenderBlock::clearFloatsIfNeeded(RenderBox* child,
                                             MarginInfo& marginInfo,
-                                            int oldTopPosMargin,
-                                            int oldTopNegMargin,
-                                            int yPos) {
+                                            LayoutUnit oldTopPosMargin,
+                                            LayoutUnit oldTopNegMargin,
+                                            LayoutUnit yPos) {
   LayoutUnit heightIncrease = getClearDelta(child, yPos);
   if (!heightIncrease)
     return yPos;
@@ -2490,8 +2490,6 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
       setLogicalHeight(newHeight);
   }
 
-  // FIXME: Change to use roughlyEquals when we move to float.
-  // See https://bugs.webkit.org/show_bug.cgi?id=66148
   ASSERT(oldLayoutDelta == view()->layoutDelta());
 }
 
@@ -2793,6 +2791,7 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
 
   ColumnInfo* colInfo = columnInfo();
   unsigned colCount = columnCount(colInfo);
+
   bool antialias = shouldAntialiasLines(paintInfo.context);
 
   if (colInfo->progressionAxis() == ColumnInfo::InlineAxis) {
@@ -2946,10 +2945,15 @@ void RenderBlock::paintContents(PaintInfo& paintInfo,
   if (document()->didLayoutWithPendingStylesheets() && !isRenderView())
     return;
 
+  // We don't want to hand off painting in the line box tree with the
+  // accumulated error of the render tree, as this will cause
+  // us to mess up painting aligned things (such as underlines in text) with
+  // both the render tree and line box tree's error.
+  LayoutPoint roundedPaintOffset = roundedIntPoint(paintOffset);
   if (childrenInline())
-    m_lineBoxes.paint(this, paintInfo, paintOffset);
+    m_lineBoxes.paint(this, paintInfo, roundedPaintOffset);
   else
-    paintChildren(paintInfo, paintOffset);
+    paintChildren(paintInfo, roundedPaintOffset);
 }
 
 void RenderBlock::paintChildren(PaintInfo& paintInfo,
@@ -3407,7 +3411,7 @@ static void clipOutPositionedObjects(
            positionedObjects->begin();
        it != end; ++it) {
     RenderBox* r = *it;
-    paintInfo->context->clipOut(LayoutRect(
+    paintInfo->context->clipOut(IntRect(
         offset.x() + r->x(), offset.y() + r->y(), r->width(), r->height()));
   }
 }
@@ -3965,13 +3969,13 @@ void RenderBlock::removeFloatingObject(RenderBox* o) {
     if (it != floatingObjectSet.end()) {
       FloatingObject* r = *it;
       if (childrenInline()) {
-        int logicalTop = logicalTopForFloat(r);
-        int logicalBottom = logicalBottomForFloat(r);
+        LayoutUnit logicalTop = logicalTopForFloat(r);
+        LayoutUnit logicalBottom = logicalBottomForFloat(r);
 
         // Fix for https://bugs.webkit.org/show_bug.cgi?id=54995.
         if (logicalBottom < 0 || logicalBottom < logicalTop ||
-            logicalTop == numeric_limits<int>::max())
-          logicalBottom = numeric_limits<int>::max();
+            logicalTop == numeric_limits<LayoutUnit>::max())
+          logicalBottom = numeric_limits<LayoutUnit>::max();
         else {
           // Special-case zero- and less-than-zero-height floats: those don't
           // touch
@@ -4430,7 +4434,7 @@ LayoutUnit RenderBlock::nextFloatLogicalBottomBelow(
       bottom = min(floatBottom, bottom);
   }
 
-  return bottom == numeric_limits<LayoutUnit>::max() ? logicalHeight : bottom;
+  return bottom == numeric_limits<LayoutUnit>::max() ? 0 : bottom;
 }
 
 LayoutUnit RenderBlock::lowestFloatLogicalBottom(
@@ -5213,7 +5217,8 @@ static VisiblePosition positionForPointRespectingEditingBoundaries(
     childLocation += child->relativePositionOffset();
   // FIXME: This is wrong if the child's writing-mode is different from the
   // parent's.
-  LayoutPoint pointInChildCoordinates(pointInParentCoordinates - childLocation);
+  LayoutPoint pointInChildCoordinates(
+      toLayoutPoint(pointInParentCoordinates - childLocation));
 
   // If this is an anonymous renderer, we just recur normally
   Node* childNode = child->node();
@@ -5410,8 +5415,11 @@ int RenderBlock::columnGap() const {
 
 void RenderBlock::calcColumnWidth() {
   // Calculate our column width and column count.
+  // FIXME: Can overflow on
+  // fast/block/float/float-not-removed-from-next-sibling4.html, see
+  // https://bugs.webkit.org/show_bug.cgi?id=68744
   unsigned desiredColumnCount = 1;
-  int desiredColumnWidth = contentLogicalWidth();
+  LayoutUnit desiredColumnWidth = contentLogicalWidth();
 
   // For now, we don't support multi-column layouts when printing, since we have
   // to do a lot of work for proper pagination.
@@ -5422,23 +5430,23 @@ void RenderBlock::calcColumnWidth() {
     return;
   }
 
-  int availWidth = desiredColumnWidth;
-  int colGap = columnGap();
-  int colWidth = max(1, static_cast<int>(style()->columnWidth()));
-  int colCount = max(1, static_cast<int>(style()->columnCount()));
+  LayoutUnit availWidth = desiredColumnWidth;
+  LayoutUnit colGap = columnGap();
+  LayoutUnit colWidth = max<LayoutUnit>(1, LayoutUnit(style()->columnWidth()));
+  int colCount = max<int>(1, style()->columnCount());
 
   if (style()->hasAutoColumnWidth() && !style()->hasAutoColumnCount()) {
     desiredColumnCount = colCount;
     desiredColumnWidth =
-        max<int>(0, (availWidth - ((desiredColumnCount - 1) * colGap)) /
-                        desiredColumnCount);
+        max<LayoutUnit>(0, (availWidth - ((desiredColumnCount - 1) * colGap)) /
+                               desiredColumnCount);
   } else if (!style()->hasAutoColumnWidth() && style()->hasAutoColumnCount()) {
     desiredColumnCount =
-        max<int>(1, (float)(availWidth + colGap) / (colWidth + colGap));
+        max<LayoutUnit>(1, (availWidth + colGap) / (colWidth + colGap));
     desiredColumnWidth = ((availWidth + colGap) / desiredColumnCount) - colGap;
   } else {
-    desiredColumnCount = max(
-        min<int>(colCount, (float)(availWidth + colGap) / (colWidth + colGap)),
+    desiredColumnCount = max<LayoutUnit>(
+        min<LayoutUnit>(colCount, (availWidth + colGap) / (colWidth + colGap)),
         1);
     desiredColumnWidth = ((availWidth + colGap) / desiredColumnCount) - colGap;
   }
@@ -5526,7 +5534,7 @@ LayoutRect RenderBlock::columnRectAt(ColumnInfo* colInfo,
 }
 
 bool RenderBlock::layoutColumns(bool hasSpecifiedPageLogicalHeight,
-                                int pageLogicalHeight,
+                                LayoutUnit pageLogicalHeight,
                                 LayoutStateMaintainer& statePusher) {
   if (!hasColumns())
     return false;
@@ -5545,11 +5553,11 @@ bool RenderBlock::layoutColumns(bool hasSpecifiedPageLogicalHeight,
       // column height to the
       // maximum page break distance.
       if (!pageLogicalHeight) {
-        LayoutUnit distanceBetweenBreaks =
-            max(colInfo->maximumDistanceBetweenForcedBreaks(),
-                view()->layoutState()->pageLogicalOffset(
-                    borderBefore() + paddingBefore() + contentLogicalHeight()) -
-                    colInfo->forcedBreakOffset());
+        LayoutUnit distanceBetweenBreaks = max<LayoutUnit>(
+            colInfo->maximumDistanceBetweenForcedBreaks(),
+            view()->layoutState()->pageLogicalOffset(
+                borderBefore() + paddingBefore() + contentLogicalHeight()) -
+                colInfo->forcedBreakOffset());
         columnHeight =
             max(colInfo->minimumColumnHeight(), distanceBetweenBreaks);
       }
@@ -5557,9 +5565,9 @@ bool RenderBlock::layoutColumns(bool hasSpecifiedPageLogicalHeight,
                pageLogicalHeight * desiredColumnCount) {
       // Now that we know the intrinsic height of the columns, we have to
       // rebalance them.
-      columnHeight = max(
+      columnHeight = max<LayoutUnit>(
           colInfo->minimumColumnHeight(),
-          ceiledLayoutUnit((float)contentLogicalHeight() / desiredColumnCount));
+          ceilf((float)contentLogicalHeight() / desiredColumnCount));
     }
 
     if (columnHeight && columnHeight != pageLogicalHeight) {
@@ -5705,6 +5713,9 @@ void RenderBlock::adjustRectForColumns(LayoutRect& r) const {
       min<LayoutUnit>(isHorizontal ? r.maxY() : r.maxX(),
                       beforeBorderPadding + colCount * colHeight);
 
+  // FIXME: Can overflow on
+  // fast/block/float/float-not-removed-from-next-sibling4.html, see
+  // https://bugs.webkit.org/show_bug.cgi?id=68744
   unsigned startColumn = (startOffset - beforeBorderPadding) / colHeight;
   unsigned endColumn = (endOffset - beforeBorderPadding) / colHeight;
 
@@ -5714,6 +5725,7 @@ void RenderBlock::adjustRectForColumns(LayoutRect& r) const {
     LayoutUnit logicalLeftOffset = logicalLeftOffsetForContent();
     LayoutRect colRect = columnRectAt(colInfo, startColumn);
     LayoutRect repaintRect = r;
+
     if (colInfo->progressionAxis() == ColumnInfo::InlineAxis) {
       if (isHorizontal)
         repaintRect.move(colRect.x() - logicalLeftOffset,
@@ -6516,7 +6528,7 @@ LayoutUnit RenderBlock::baselinePosition(
                   layer()->scrollXOffset() != 0)))) ||
         (isWritingModeRoot() && !isRubyRun());
 
-    int baselinePos = ignoreBaseline ? -1 : lastLineBoxBaseline();
+    int baselinePos = ignoreBaseline ? LayoutUnit(-1) : lastLineBoxBaseline();
 
     int bottomOfContent = direction == HorizontalLine
                               ? borderTop() + paddingTop() + contentHeight()
@@ -7080,7 +7092,7 @@ void RenderBlock::setMaxMarginAfterValues(LayoutUnit pos, LayoutUnit neg) {
   m_rareData->m_margins.setNegativeMarginAfter(neg);
 }
 
-void RenderBlock::setPaginationStrut(int strut) {
+void RenderBlock::setPaginationStrut(LayoutUnit strut) {
   if (!m_rareData) {
     if (!strut)
       return;
@@ -7451,7 +7463,8 @@ static bool inNormalFlow(RenderBox* child) {
   return true;
 }
 
-int RenderBlock::applyBeforeBreak(RenderBox* child, int logicalOffset) {
+LayoutUnit RenderBlock::applyBeforeBreak(RenderBox* child,
+                                         LayoutUnit logicalOffset) {
   // FIXME: Add page break checking here when we support printing.
   bool checkColumnBreaks = view()->layoutState()->isPaginatingColumns();
   bool checkPageBreaks =
@@ -7473,9 +7486,9 @@ int RenderBlock::applyBeforeBreak(RenderBox* child, int logicalOffset) {
   return logicalOffset;
 }
 
-int RenderBlock::applyAfterBreak(RenderBox* child,
-                                 int logicalOffset,
-                                 MarginInfo& marginInfo) {
+LayoutUnit RenderBlock::applyAfterBreak(RenderBox* child,
+                                        LayoutUnit logicalOffset,
+                                        MarginInfo& marginInfo) {
   // FIXME: Add page break checking here when we support printing.
   bool checkColumnBreaks = view()->layoutState()->isPaginatingColumns();
   bool checkPageBreaks =
