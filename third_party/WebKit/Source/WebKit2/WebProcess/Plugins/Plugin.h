@@ -123,12 +123,6 @@ class Plugin : public ThreadSafeRefCounted<Plugin> {
   // Returns whether the plug-in is transparent or not.
   virtual bool isTransparent() = 0;
 
-  // Tells the plug-in that either the plug-ins frame rect or its clip rect has
-  // changed. Both rects are in window coordinates.
-  virtual void deprecatedGeometryDidChange(
-      const WebCore::IntRect& frameRect,
-      const WebCore::IntRect& clipRect) = 0;
-
   // Tells the plug-in that its geometry has changed. The clip rect is in
   // plug-in coordinates, and the affine transform can be used
   // to convert from root view coordinates to plug-in coordinates.

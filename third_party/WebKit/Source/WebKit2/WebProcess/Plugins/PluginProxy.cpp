@@ -229,10 +229,6 @@ void PluginProxy::geometryDidChange() {
       m_pluginInstanceID, CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
 }
 
-void PluginProxy::deprecatedGeometryDidChange(const IntRect&, const IntRect&) {
-  ASSERT_NOT_REACHED();
-}
-
 void PluginProxy::geometryDidChange(
     const IntSize& pluginSize,
     const IntRect& clipRect,
