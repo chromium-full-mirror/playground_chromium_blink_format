@@ -52,7 +52,7 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
   bool listIndexIsVisible(int index);
 
   int scrollToward(
-      const LayoutPoint&);  // Returns the new index or -1 if no scroll occurred
+      const IntPoint&);  // Returns the new index or -1 if no scroll occurred
 
   int size() const;
 

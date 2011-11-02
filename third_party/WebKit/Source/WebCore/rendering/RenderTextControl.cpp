@@ -201,7 +201,7 @@ void RenderTextControl::hitInnerTextElement(
   result.setInnerNonSharedNode(innerText);
   result.setLocalPoint(
       pointInContainer -
-      toSize(adjustedLocation + innerText->renderBox()->location()));
+      toLayoutSize(adjustedLocation + innerText->renderBox()->location()));
 }
 
 static const char* fontFamiliesWithInvalidCharWidth[] = {

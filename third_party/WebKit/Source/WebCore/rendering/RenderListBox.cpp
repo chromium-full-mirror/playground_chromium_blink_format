@@ -506,7 +506,7 @@ int RenderListBox::listIndexAtOffset(const LayoutSize& offset) {
       offset.height() > height() - paddingBottom() - borderBottom())
     return -1;
 
-  LayoutUnit scrollbarWidth = m_vBar ? m_vBar->width() : 0;
+  LayoutUnit scrollbarWidth = m_vBar ? m_vBar->width() : LayoutUnit(0);
   if (offset.width() < borderLeft() + paddingLeft() ||
       offset.width() >
           width() - borderRight() - paddingRight() - scrollbarWidth)
@@ -536,10 +536,10 @@ void RenderListBox::panScroll(const IntPoint& panStartMousePosition) {
   else
     previousMousePosition = currentMousePosition;
 
-  LayoutUnit yDelta = currentMousePosition.y() - panStartMousePosition.y();
+  int yDelta = currentMousePosition.y() - panStartMousePosition.y();
 
   // If the point is too far from the center we limit the speed
-  yDelta = max<LayoutUnit>(min<LayoutUnit>(yDelta, maxSpeed), -maxSpeed);
+  yDelta = max<int>(min<int>(yDelta, maxSpeed), -maxSpeed);
 
   if (abs(yDelta) < iconRadius)  // at the center we let the space for the icon
     return;
@@ -553,9 +553,9 @@ void RenderListBox::panScroll(const IntPoint& panStartMousePosition) {
   // Let's attenuate the speed
   yDelta /= speedReducer;
 
-  LayoutPoint scrollPoint(0, 0);
+  IntPoint scrollPoint(0, 0);
   scrollPoint.setY(absOffset.y() + yDelta);
-  LayoutUnit newOffset = scrollToward(scrollPoint);
+  int newOffset = scrollToward(scrollPoint);
   if (newOffset < 0)
     return;
 
@@ -565,10 +565,10 @@ void RenderListBox::panScroll(const IntPoint& panStartMousePosition) {
   m_inAutoscroll = false;
 }
 
-int RenderListBox::scrollToward(const LayoutPoint& destination) {
+int RenderListBox::scrollToward(const IntPoint& destination) {
   // FIXME: This doesn't work correctly with transforms.
   FloatPoint absPos = localToAbsolute();
-  LayoutSize positionOffset = roundedLayoutSize(destination - absPos);
+  IntSize positionOffset = roundedIntSize(destination - absPos);
 
   int rows = numVisibleItems();
   int offset = m_indexOffset;
@@ -648,17 +648,17 @@ void RenderListBox::valueChanged(unsigned listIndex) {
   element->dispatchFormControlChangeEvent();
 }
 
-LayoutUnit RenderListBox::scrollSize(ScrollbarOrientation orientation) const {
+int RenderListBox::scrollSize(ScrollbarOrientation orientation) const {
   return ((orientation == VerticalScrollbar) && m_vBar)
              ? (m_vBar->totalSize() - m_vBar->visibleSize())
              : 0;
 }
 
-LayoutUnit RenderListBox::scrollPosition(Scrollbar*) const {
+int RenderListBox::scrollPosition(Scrollbar*) const {
   return m_indexOffset;
 }
 
-void RenderListBox::setScrollOffset(const LayoutPoint& offset) {
+void RenderListBox::setScrollOffset(const IntPoint& offset) {
   scrollTo(offset.y());
 }
 
@@ -677,7 +677,8 @@ LayoutUnit RenderListBox::itemHeight() const {
 }
 
 LayoutUnit RenderListBox::verticalScrollbarWidth() const {
-  return m_vBar && !m_vBar->isOverlayScrollbar() ? m_vBar->width() : 0;
+  return m_vBar && !m_vBar->isOverlayScrollbar() ? m_vBar->width()
+                                                 : LayoutUnit(0);
 }
 
 // FIXME: We ignore padding in the vertical direction as far as these values are
