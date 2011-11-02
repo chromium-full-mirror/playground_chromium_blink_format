@@ -423,6 +423,7 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
   void applyShadow();
 
   void didDraw(const FloatRect&, unsigned options = CanvasDidDrawApplyAll);
+  void didDrawEntireCanvas();
 
   GraphicsContext* drawingContext() const;
 
