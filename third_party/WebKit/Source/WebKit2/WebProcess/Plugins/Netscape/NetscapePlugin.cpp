@@ -668,13 +668,22 @@ PassRefPtr<ShareableBitmap> NetscapePlugin::snapshot() {
 
   ASSERT(m_isStarted);
 
+  IntSize backingStoreSize = m_pluginSize;
+  backingStoreSize.scale(contentsScaleFactor());
+
   RefPtr<ShareableBitmap> bitmap = ShareableBitmap::createShareable(
-      m_frameRectInWindowCoordinates.size(), ShareableBitmap::SupportsAlpha);
+      backingStoreSize, ShareableBitmap::SupportsAlpha);
   OwnPtr<GraphicsContext> context = bitmap->createGraphicsContext();
+
+#if PLATFORM(MAC)
+  // FIXME: We should really call applyDeviceScaleFactor instead of scale, but
+  // that ends up calling into WKSI
+  // which we currently don't have initiated in the plug-in process.
+  context->scale(FloatSize(contentsScaleFactor(), contentsScaleFactor()));
+#endif
 
   context->translate(-m_frameRectInWindowCoordinates.x(),
                      -m_frameRectInWindowCoordinates.y());
-
   platformPaint(context.get(), m_frameRectInWindowCoordinates, true);
 
   return bitmap.release();
