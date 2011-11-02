@@ -184,13 +184,16 @@ void JSGlobalObject::defineGetter(JSObject* object,
                                    attributes);
 }
 
-void JSGlobalObject::defineSetter(ExecState* exec,
+void JSGlobalObject::defineSetter(JSObject* object,
+                                  ExecState* exec,
                                   const Identifier& propertyName,
                                   JSObject* setterFunc,
                                   unsigned attributes) {
+  JSGlobalObject* thisObject = static_cast<JSGlobalObject*>(object);
   PropertySlot slot;
-  if (!symbolTableGet(propertyName, slot))
-    JSVariableObject::defineSetter(exec, propertyName, setterFunc, attributes);
+  if (!thisObject->symbolTableGet(propertyName, slot))
+    JSVariableObject::defineSetter(thisObject, exec, propertyName, setterFunc,
+                                   attributes);
 }
 
 static inline JSObject* lastInPrototypeChain(JSObject* object) {

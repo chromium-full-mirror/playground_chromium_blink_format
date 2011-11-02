@@ -173,6 +173,14 @@ void JSCell::defineGetter(JSObject*,
   ASSERT_NOT_REACHED();
 }
 
+void JSCell::defineSetter(JSObject*,
+                          ExecState*,
+                          const Identifier&,
+                          JSObject*,
+                          unsigned) {
+  ASSERT_NOT_REACHED();
+}
+
 JSValue JSCell::defaultValue(const JSObject*,
                              ExecState*,
                              PreferredPrimitiveType) {
