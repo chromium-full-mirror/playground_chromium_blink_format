@@ -1569,6 +1569,8 @@ void WebViewHost::paintPagesWithBoundaries() {
       canvasBitmap.getPixels(), pageSizeInPixels.width, totalHeight, 8,
       pageSizeInPixels.width * 4, CGColorSpaceCreateDeviceRGB(),
       kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Host);
+  CGContextTranslateCTM(webCanvas, 0.0, totalHeight);
+  CGContextScaleCTM(webCanvas, 1.0, -1.0f);
 #endif
 
   webFrame->printPagesWithBoundaries(webCanvas, pageSizeInPixels);
