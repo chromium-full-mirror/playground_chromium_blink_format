@@ -220,6 +220,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
 
 #if PLATFORM(MAC)
   NSImage* selectionImage(bool forceBlackText = false) const;
+  NSImage* rangeImage(Range*, bool forceBlackText = false) const;
   NSImage* snapshotDragImage(Node*,
                              NSRect* imageRect,
                              NSRect* elementRect) const;

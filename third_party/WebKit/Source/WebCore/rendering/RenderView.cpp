@@ -529,7 +529,8 @@ void RenderView::setSelection(RenderObject* start,
     o = o->nextInPreOrder();
   }
 
-  m_layer->clearBlockSelectionGapsBounds();
+  if (blockRepaintMode != RepaintNothing)
+    m_layer->clearBlockSelectionGapsBounds();
 
   // Now that the selection state has been updated for the new objects, walk
   // them again and
@@ -552,7 +553,7 @@ void RenderView::setSelection(RenderObject* start,
     o = o->nextInPreOrder();
   }
 
-  if (!m_frameView) {
+  if (!m_frameView || blockRepaintMode == RepaintNothing) {
     // We built the maps, but we aren't going to use them.
     // We need to delete the values, otherwise they'll all leak!
     deleteAllValues(oldSelectedObjects);
@@ -624,6 +625,16 @@ void RenderView::setSelection(RenderObject* start,
   }
 
   m_frameView->endDeferredRepaints();
+}
+
+void RenderView::getSelection(RenderObject*& startRenderer,
+                              int& startOffset,
+                              RenderObject*& endRenderer,
+                              int& endOffset) const {
+  startRenderer = m_selectionStart;
+  startOffset = m_selectionStartPos;
+  endRenderer = m_selectionEnd;
+  endOffset = m_selectionEndPos;
 }
 
 void RenderView::clearSelection() {
