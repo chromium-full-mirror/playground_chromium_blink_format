@@ -75,7 +75,6 @@ class NetscapePlugin : public Plugin {
   bool hasHandledAKeyDownEvent() const { return m_hasHandledAKeyDownEvent; }
 
   mach_port_t compositingRenderServerPort();
-  double contentsScaleFactor();
 
 #ifndef NP_NO_CARBON
   WindowRef windowRef() const;
@@ -140,6 +139,7 @@ class NetscapePlugin : public Plugin {
                          void (*timerFunc)(NPP, unsigned timerID));
   void unscheduleTimer(unsigned timerID);
 
+  double contentsScaleFactor();
   String proxiesForURL(const String& urlString);
   String cookiesForURL(const String& urlString);
   void setCookiesForURL(const String& urlString, const String& cookieString);
@@ -253,7 +253,6 @@ class NetscapePlugin : public Plugin {
       const WebCore::IntRect& windowFrameInScreenCoordinates,
       const WebCore::IntRect& viewFrameInWindowCoordinates);
   virtual void windowVisibilityChanged(bool);
-  virtual void contentsScaleFactorChanged(float);
 
   virtual uint64_t pluginComplexTextInputIdentifier() const;
   virtual void sendComplexTextInput(const String& textInput);
@@ -262,6 +261,7 @@ class NetscapePlugin : public Plugin {
   void setComplexTextInputEnabled(bool);
 #endif
 
+  virtual void contentsScaleFactorChanged(float);
   virtual void privateBrowsingStateChanged(bool);
   virtual bool getFormValue(String& formValue);
   virtual bool handleScroll(WebCore::ScrollDirection,

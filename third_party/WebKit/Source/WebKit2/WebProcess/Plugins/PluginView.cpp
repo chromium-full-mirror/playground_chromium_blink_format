@@ -1208,6 +1208,7 @@ void PluginView::setComplexTextInputState(
 mach_port_t PluginView::compositingRenderServerPort() {
   return WebProcess::shared().compositingRenderServerPort();
 }
+#endif
 
 float PluginView::contentsScaleFactor() {
   if (Page* page = frame() ? frame()->page() : 0)
@@ -1215,7 +1216,6 @@ float PluginView::contentsScaleFactor() {
 
   return 1;
 }
-#endif
 
 String PluginView::proxiesForURL(const String& urlString) {
   const FrameLoader* frameLoader = frame() ? frame()->loader() : 0;

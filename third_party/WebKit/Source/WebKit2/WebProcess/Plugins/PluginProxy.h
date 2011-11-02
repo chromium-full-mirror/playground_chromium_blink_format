@@ -125,11 +125,11 @@ class PluginProxy : public Plugin {
       const WebCore::IntRect& windowFrameInScreenCoordinates,
       const WebCore::IntRect& viewFrameInWindowCoordinates);
   virtual void windowVisibilityChanged(bool);
-  virtual void contentsScaleFactorChanged(float);
   virtual uint64_t pluginComplexTextInputIdentifier() const;
   virtual void sendComplexTextInput(const String& textInput);
 #endif
 
+  virtual void contentsScaleFactorChanged(float);
   virtual void privateBrowsingStateChanged(bool);
   virtual bool getFormValue(String& formValue);
   virtual bool handleScroll(WebCore::ScrollDirection,
