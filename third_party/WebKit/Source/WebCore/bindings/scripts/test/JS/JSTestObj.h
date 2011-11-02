@@ -493,6 +493,9 @@ JSC::JSValue jsTestObjCONST_VALUE_13(JSC::ExecState*,
 JSC::JSValue jsTestObjCONST_VALUE_14(JSC::ExecState*,
                                      JSC::JSValue,
                                      const JSC::Identifier&);
+JSC::JSValue jsTestObjCONST_JAVASCRIPT(JSC::ExecState*,
+                                       JSC::JSValue,
+                                       const JSC::Identifier&);
 
 }  // namespace WebCore
 
