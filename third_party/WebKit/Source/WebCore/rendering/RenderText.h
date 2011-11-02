@@ -57,7 +57,7 @@ class RenderText : public RenderObject {
 
   virtual void absoluteRects(Vector<LayoutRect>&,
                              const LayoutPoint& accumulatedOffset) const;
-  void absoluteRectsForRange(Vector<IntRect>&,
+  void absoluteRectsForRange(Vector<LayoutRect>&,
                              unsigned startOffset = 0,
                              unsigned endOffset = UINT_MAX,
                              bool useSelectionHeight = false,
@@ -113,7 +113,7 @@ class RenderText : public RenderObject {
                          bool& stripFrontSpaces);
 
   virtual LayoutRect linesBoundingBox() const;
-  IntRect linesVisualOverflowBoundingBox() const;
+  LayoutRect linesVisualOverflowBoundingBox() const;
 
   FloatPoint firstRunOrigin() const;
   float firstRunX() const;
@@ -197,7 +197,7 @@ class RenderText : public RenderObject {
   // callers with a RenderObject* can continue to use length().
   virtual unsigned length() const { return textLength(); }
 
-  virtual void paint(PaintInfo&, const IntPoint&) { ASSERT_NOT_REACHED(); }
+  virtual void paint(PaintInfo&, const LayoutPoint&) { ASSERT_NOT_REACHED(); }
   virtual void layout() { ASSERT_NOT_REACHED(); }
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,

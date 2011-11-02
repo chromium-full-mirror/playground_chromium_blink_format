@@ -110,7 +110,7 @@ InlineTextBox* RenderSVGInlineText::createTextBox() {
 
 LayoutRect RenderSVGInlineText::localCaretRect(InlineBox* box,
                                                int caretOffset,
-                                               int*) {
+                                               LayoutUnit*) {
   if (!box->isInlineTextBox())
     return LayoutRect();
 

@@ -331,7 +331,7 @@ static FloatRect localQuadForTextBox(InlineTextBox* box,
   return FloatRect();
 }
 
-void RenderText::absoluteRectsForRange(Vector<IntRect>& rects,
+void RenderText::absoluteRectsForRange(Vector<LayoutRect>& rects,
                                        unsigned start,
                                        unsigned end,
                                        bool useSelectionHeight,
@@ -1633,24 +1633,25 @@ LayoutRect RenderText::linesBoundingBox() const {
   return result;
 }
 
-IntRect RenderText::linesVisualOverflowBoundingBox() const {
+LayoutRect RenderText::linesVisualOverflowBoundingBox() const {
   if (!firstTextBox())
-    return IntRect();
+    return LayoutRect();
 
   // Return the width of the minimal left side and the maximal right side.
-  int logicalLeftSide = numeric_limits<int>::max();
-  int logicalRightSide = numeric_limits<int>::min();
+  LayoutUnit logicalLeftSide = numeric_limits<LayoutUnit>::max();
+  LayoutUnit logicalRightSide = numeric_limits<LayoutUnit>::min();
   for (InlineTextBox* curr = firstTextBox(); curr; curr = curr->nextTextBox()) {
     logicalLeftSide = min(logicalLeftSide, curr->logicalLeftVisualOverflow());
     logicalRightSide =
         max(logicalRightSide, curr->logicalRightVisualOverflow());
   }
 
-  int logicalTop = firstTextBox()->logicalTopVisualOverflow();
-  int logicalWidth = logicalRightSide - logicalLeftSide;
-  int logicalHeight = lastTextBox()->logicalBottomVisualOverflow() - logicalTop;
+  LayoutUnit logicalTop = firstTextBox()->logicalTopVisualOverflow();
+  LayoutUnit logicalWidth = logicalRightSide - logicalLeftSide;
+  LayoutUnit logicalHeight =
+      lastTextBox()->logicalBottomVisualOverflow() - logicalTop;
 
-  IntRect rect(logicalLeftSide, logicalTop, logicalWidth, logicalHeight);
+  LayoutRect rect(logicalLeftSide, logicalTop, logicalWidth, logicalHeight);
   if (!style()->isHorizontalWritingMode())
     rect = rect.transposedRect();
   return rect;
