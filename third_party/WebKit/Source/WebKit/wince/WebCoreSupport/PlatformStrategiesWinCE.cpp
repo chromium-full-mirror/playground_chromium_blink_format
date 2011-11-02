@@ -147,6 +147,13 @@ String PlatformStrategiesWinCE::fileButtonNoFileSelectedLabel() {
                    "file is selected");
 }
 
+String PlatformStrategiesWinCE::fileButtonNoFilesSelectedLabel() {
+  return UI_STRING("no files selected",
+                   "text to display in file button used in HTML forms when no "
+                   "files are selected and the button allows multiple files to "
+                   "be selected");
+}
+
 String PlatformStrategiesWinCE::defaultDetailsSummaryText() {
   return UI_STRING(
       "Details",

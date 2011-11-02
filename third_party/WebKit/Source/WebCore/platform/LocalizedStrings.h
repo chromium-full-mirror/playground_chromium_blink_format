@@ -40,6 +40,7 @@ String submitButtonDefaultLabel();
 String fileButtonChooseFileLabel();
 String fileButtonChooseMultipleFilesLabel();
 String fileButtonNoFileSelectedLabel();
+String fileButtonNoFilesSelectedLabel();
 String defaultDetailsSummaryText();
 
 #if PLATFORM(MAC)

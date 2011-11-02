@@ -1132,14 +1132,18 @@ Color RenderTheme::focusRingColor() {
 
 String RenderTheme::fileListNameForWidth(const Vector<String>& filenames,
                                          const Font& font,
-                                         int width) {
+                                         int width,
+                                         bool multipleFilesAllowed) {
   if (width <= 0)
     return String();
 
   String string;
-  if (filenames.isEmpty())
-    string = fileButtonNoFileSelectedLabel();
-  else if (filenames.size() == 1)
+  if (filenames.isEmpty()) {
+    if (multipleFilesAllowed)
+      string = fileButtonNoFilesSelectedLabel();
+    else
+      string = fileButtonNoFileSelectedLabel();
+  } else if (filenames.size() == 1)
     string = pathGetFileName(filenames[0]);
   else
     return StringTruncator::rightTruncate(

@@ -251,7 +251,8 @@ class RenderTheme : public RefCounted<RenderTheme> {
 
   virtual String fileListNameForWidth(const Vector<String>& filenames,
                                       const Font&,
-                                      int width);
+                                      int width,
+                                      bool multipleFilesAllowed);
 
  protected:
   // The platform selection color.

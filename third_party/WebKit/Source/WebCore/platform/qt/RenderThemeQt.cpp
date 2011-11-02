@@ -1638,14 +1638,18 @@ double RenderThemeQt::caretBlinkInterval() const {
 
 String RenderThemeQt::fileListNameForWidth(const Vector<String>& filenames,
                                            const Font& font,
-                                           int width) {
+                                           int width,
+                                           bool multipleFilesAllowed) {
   if (width <= 0)
     return String();
 
   String string;
-  if (filenames.isEmpty())
-    string = fileButtonNoFileSelectedLabel();
-  else if (filenames.size() == 1) {
+  if (filenames.isEmpty()) {
+    if (multipleFilesAllowed)
+      string = fileButtonNoFilesSelectedLabel();
+    else
+      string = fileButtonNoFileSelectedLabel();
+  } else if (filenames.size() == 1) {
     String fname = filenames[0];
     QFontMetrics fm(font.font());
     string = fm.elidedText(fname, Qt::ElideLeft, width);

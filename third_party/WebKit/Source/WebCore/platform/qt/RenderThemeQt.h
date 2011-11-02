@@ -255,7 +255,8 @@ class RenderThemeQt : public RenderTheme {
  private:
   virtual String fileListNameForWidth(const Vector<String>& filenames,
                                       const Font&,
-                                      int width);
+                                      int width,
+                                      bool multipleFilesAllowed);
 
   bool supportsFocus(ControlPart) const;
 

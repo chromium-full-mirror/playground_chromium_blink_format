@@ -247,7 +247,7 @@ String RenderFileUploadControl::fileTextValue() const {
   HTMLInputElement* input = static_cast<HTMLInputElement*>(node());
   ASSERT(input->files());
   return theme()->fileListNameForWidth(input->files()->paths(), style()->font(),
-                                       maxFilenameWidth());
+                                       maxFilenameWidth(), input->multiple());
 }
 
 }  // namespace WebCore

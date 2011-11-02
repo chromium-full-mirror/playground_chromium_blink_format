@@ -184,6 +184,13 @@ String WebPlatformStrategies::fileButtonNoFileSelectedLabel() {
                                      "HTML forms when no file is selected");
 }
 
+String WebPlatformStrategies::fileButtonNoFilesSelectedLabel() {
+  return QCoreApplication::translate(
+      "QWebPage", "No files selected",
+      "text to display in file button used in HTML forms when no files are "
+      "selected and the button allows multiple files to be selected");
+}
+
 String WebPlatformStrategies::defaultDetailsSummaryText() {
   return QCoreApplication::translate(
       "QWebPage", "Details",
