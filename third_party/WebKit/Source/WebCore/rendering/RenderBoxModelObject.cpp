@@ -937,11 +937,11 @@ static inline LayoutSize resolveAgainstIntrinsicRatio(
   return LayoutSize(size.width(), solutionHeight);
 }
 
-LayoutSize RenderBoxModelObject::calculateImageIntrinsicDimensions(
+IntSize RenderBoxModelObject::calculateImageIntrinsicDimensions(
     StyleImage* image,
-    const LayoutSize& positioningAreaSize) const {
-  LayoutUnit resolvedWidth = 0;
-  LayoutUnit resolvedHeight = 0;
+    const IntSize& positioningAreaSize) const {
+  int resolvedWidth = 0;
+  int resolvedHeight = 0;
   FloatSize intrinsicRatio;
 
   // A generated image without a fixed size, will always return the container
@@ -958,10 +958,10 @@ LayoutSize RenderBoxModelObject::calculateImageIntrinsicDimensions(
     // FIXME: Remove unnecessary rounding when layout is off ints:
     // webkit.org/b/63656
     if (intrinsicWidth.isFixed())
-      resolvedWidth = static_cast<LayoutUnit>(
+      resolvedWidth = static_cast<int>(
           ceilf(intrinsicWidth.value() * style()->effectiveZoom()));
     if (intrinsicHeight.isFixed())
-      resolvedHeight = static_cast<LayoutUnit>(
+      resolvedHeight = static_cast<int>(
           ceilf(intrinsicHeight.value() * style()->effectiveZoom()));
   }
 
@@ -972,7 +972,7 @@ LayoutSize RenderBoxModelObject::calculateImageIntrinsicDimensions(
   // _explicitely_ says that percentage values for the width/height attributes
   // do NOT define intrinsic dimensions.
   if (resolvedWidth > 0 && resolvedHeight > 0)
-    return LayoutSize(resolvedWidth, resolvedHeight);
+    return IntSize(resolvedWidth, resolvedHeight);
 
   // If the image has one of either an intrinsic width or an intrinsic height:
   // * and an intrinsic aspect ratio, then the missing dimension is calculated
@@ -998,19 +998,19 @@ LayoutSize RenderBoxModelObject::calculateImageIntrinsicDimensions(
   return positioningAreaSize;
 }
 
-LayoutSize RenderBoxModelObject::calculateFillTileSize(
+IntSize RenderBoxModelObject::calculateFillTileSize(
     const FillLayer* fillLayer,
-    const LayoutSize& positioningAreaSize) const {
+    const IntSize& positioningAreaSize) const {
   StyleImage* image = fillLayer->image();
   EFillSizeType type = fillLayer->size().type;
 
-  LayoutSize imageIntrinsicSize =
+  IntSize imageIntrinsicSize =
       calculateImageIntrinsicDimensions(image, positioningAreaSize);
 
   switch (type) {
     case SizeLength: {
-      LayoutUnit w = positioningAreaSize.width();
-      LayoutUnit h = positioningAreaSize.height();
+      int w = positioningAreaSize.width();
+      int h = positioningAreaSize.height();
 
       Length layerWidth = fillLayer->size().size.width();
       Length layerHeight = fillLayer->size().size.height();
@@ -1039,7 +1039,7 @@ LayoutSize RenderBoxModelObject::calculateFillTileSize(
         h = imageIntrinsicSize.height();
       }
 
-      return LayoutSize(max<LayoutUnit>(1, w), max<LayoutUnit>(1, h));
+      return IntSize(max(1, w), max(1, h));
     }
     case SizeNone: {
       // If both values are ‘auto’ then the intrinsic width and/or height of the
@@ -1066,14 +1066,14 @@ LayoutSize RenderBoxModelObject::calculateFillTileSize(
       float scaleFactor = type == Contain
                               ? min(horizontalScaleFactor, verticalScaleFactor)
                               : max(horizontalScaleFactor, verticalScaleFactor);
-      return LayoutSize(
-          max<LayoutUnit>(1, imageIntrinsicSize.width() * scaleFactor),
-          max<LayoutUnit>(1, imageIntrinsicSize.height() * scaleFactor));
+      return IntSize(
+          max(1, static_cast<int>(imageIntrinsicSize.width() * scaleFactor)),
+          max(1, static_cast<int>(imageIntrinsicSize.height() * scaleFactor)));
     }
   }
 
   ASSERT_NOT_REACHED();
-  return LayoutSize();
+  return IntSize();
 }
 
 void RenderBoxModelObject::BackgroundImageGeometry::setNoRepeatX(int xOffset) {
@@ -1088,19 +1088,19 @@ void RenderBoxModelObject::BackgroundImageGeometry::setNoRepeatY(int yOffset) {
 }
 
 void RenderBoxModelObject::BackgroundImageGeometry::useFixedAttachment(
-    const LayoutPoint& attachmentPoint) {
-  m_phase.move(max<LayoutUnit>(attachmentPoint.x() - m_destRect.x(), 0),
-               max<LayoutUnit>(attachmentPoint.y() - m_destRect.y(), 0));
+    const IntPoint& attachmentPoint) {
+  IntPoint alignedPoint = attachmentPoint;
+  m_phase.move(max(alignedPoint.x() - m_destRect.x(), 0),
+               max(alignedPoint.y() - m_destRect.y(), 0));
 }
 
 void RenderBoxModelObject::BackgroundImageGeometry::clip(
-    const LayoutRect& clipRect) {
+    const IntRect& clipRect) {
   m_destRect.intersect(clipRect);
 }
 
-LayoutPoint RenderBoxModelObject::BackgroundImageGeometry::relativePhase()
-    const {
-  LayoutPoint phase = m_phase;
+IntPoint RenderBoxModelObject::BackgroundImageGeometry::relativePhase() const {
+  IntPoint phase = m_phase;
   phase += m_destRect.location() - m_destOrigin;
   return phase;
 }
@@ -1111,7 +1111,7 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
     BackgroundImageGeometry& geometry) {
   LayoutUnit left = 0;
   LayoutUnit top = 0;
-  LayoutSize positioningAreaSize;
+  IntSize positioningAreaSize;
 
   // Determine the background positioning area and set destRect to the
   // background painting area.
@@ -1169,8 +1169,7 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
     positioningAreaSize = geometry.destRect().size();
   }
 
-  LayoutSize fillTileSize =
-      calculateFillTileSize(fillLayer, positioningAreaSize);
+  IntSize fillTileSize = calculateFillTileSize(fillLayer, positioningAreaSize);
   fillLayer->image()->setContainerSizeForRenderer(this, fillTileSize,
                                                   style()->effectiveZoom());
   geometry.setTileSize(fillTileSize);
@@ -1185,7 +1184,7 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
         geometry.tileSize().width()
             ? layoutMod(geometry.tileSize().width() - (xPosition + left),
                         geometry.tileSize().width())
-            : 0);
+            : LayoutUnit(0));
   else
     geometry.setNoRepeatX(xPosition + left);
 
@@ -1196,7 +1195,7 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
         geometry.tileSize().height()
             ? layoutMod(geometry.tileSize().height() - (yPosition + top),
                         geometry.tileSize().height())
-            : 0);
+            : LayoutUnit(0));
   else
     geometry.setNoRepeatY(yPosition + top);
 
@@ -1253,27 +1252,27 @@ bool RenderBoxModelObject::paintNinePieceImage(
                                           rightWithOutset - leftWithOutset,
                                           bottomWithOutset - topWithOutset);
 
-  LayoutSize imageSize =
+  IntSize imageSize =
       calculateImageIntrinsicDimensions(styleImage, borderImageRect.size());
 
   // If both values are ‘auto’ then the intrinsic width and/or height of the
   // image should be used, if any.
-  LayoutSize containerSize =
+  IntSize containerSize =
       imageSize.isEmpty() ? borderImageRect.size() : imageSize;
   styleImage->setContainerSizeForRenderer(this, containerSize,
                                           style->effectiveZoom());
 
-  LayoutUnit imageWidth = imageSize.width();
-  LayoutUnit imageHeight = imageSize.height();
+  int imageWidth = imageSize.width();
+  int imageHeight = imageSize.height();
 
-  LayoutUnit topSlice = min<LayoutUnit>(
+  int topSlice = min<int>(
       imageHeight, ninePieceImage.imageSlices().top().calcValue(imageHeight));
-  LayoutUnit rightSlice = min<LayoutUnit>(
+  int rightSlice = min<int>(
       imageWidth, ninePieceImage.imageSlices().right().calcValue(imageWidth));
-  LayoutUnit bottomSlice = min<LayoutUnit>(
-      imageHeight,
-      ninePieceImage.imageSlices().bottom().calcValue(imageHeight));
-  LayoutUnit leftSlice = min<LayoutUnit>(
+  int bottomSlice =
+      min<int>(imageHeight,
+               ninePieceImage.imageSlices().bottom().calcValue(imageHeight));
+  int leftSlice = min<int>(
       imageWidth, ninePieceImage.imageSlices().left().calcValue(imageWidth));
 
   ENinePieceImageRule hRule = ninePieceImage.horizontalRule();
@@ -1298,8 +1297,8 @@ bool RenderBoxModelObject::paintNinePieceImage(
   // offset for the side, let f = min(Lwidth/(Wleft+Wright),
   // Lheight/(Wtop+Wbottom)). If f < 1, then all W are reduced by
   // multiplying them by f.
-  int borderSideWidth = max(1, leftWidth + rightWidth);
-  int borderSideHeight = max(1, topWidth + bottomWidth);
+  LayoutUnit borderSideWidth = max<LayoutUnit>(1, leftWidth + rightWidth);
+  LayoutUnit borderSideHeight = max<LayoutUnit>(1, topWidth + bottomWidth);
   float borderSideScaleFactor =
       min((float)borderImageRect.width() / borderSideWidth,
           (float)borderImageRect.height() / borderSideHeight);
@@ -1361,9 +1360,9 @@ bool RenderBoxModelObject::paintNinePieceImage(
     // Have to scale and tile into the border rect.
     graphicsContext->drawTiledImage(
         image.get(), colorSpace,
-        LayoutRect(borderImageRect.x(), borderImageRect.y() + topWidth,
-                   leftWidth, destinationHeight),
-        LayoutRect(0, topSlice, leftSlice, sourceHeight),
+        IntRect(borderImageRect.x(), borderImageRect.y() + topWidth, leftWidth,
+                destinationHeight),
+        IntRect(0, topSlice, leftSlice, sourceHeight),
         FloatSize(leftSideScale, leftSideScale), Image::StretchTile,
         (Image::TileRule)vRule, op);
   }
@@ -1397,10 +1396,10 @@ bool RenderBoxModelObject::paintNinePieceImage(
 
     // Paint the right edge.
     graphicsContext->drawTiledImage(
-        image.get(), colorSpace, LayoutRect(borderImageRect.maxX() - rightWidth,
-                                            borderImageRect.y() + topWidth,
-                                            rightWidth, destinationHeight),
-        LayoutRect(imageWidth - rightSlice, topSlice, rightSlice, sourceHeight),
+        image.get(), colorSpace,
+        IntRect(borderImageRect.maxX() - rightWidth,
+                borderImageRect.y() + topWidth, rightWidth, destinationHeight),
+        IntRect(imageWidth - rightSlice, topSlice, rightSlice, sourceHeight),
         FloatSize(rightSideScale, rightSideScale), Image::StretchTile,
         (Image::TileRule)vRule, op);
   }
@@ -1409,21 +1408,19 @@ bool RenderBoxModelObject::paintNinePieceImage(
   if (drawTop)
     graphicsContext->drawTiledImage(
         image.get(), colorSpace,
-        LayoutRect(borderImageRect.x() + leftWidth, borderImageRect.y(),
-                   destinationWidth, topWidth),
-        LayoutRect(leftSlice, 0, sourceWidth, topSlice),
+        IntRect(borderImageRect.x() + leftWidth, borderImageRect.y(),
+                destinationWidth, topWidth),
+        IntRect(leftSlice, 0, sourceWidth, topSlice),
         FloatSize(topSideScale, topSideScale), (Image::TileRule)hRule,
         Image::StretchTile, op);
 
   // Paint the bottom edge.
   if (drawBottom)
     graphicsContext->drawTiledImage(
-        image.get(), colorSpace,
-        LayoutRect(borderImageRect.x() + leftWidth,
-                   borderImageRect.maxY() - bottomWidth, destinationWidth,
-                   bottomWidth),
-        LayoutRect(leftSlice, imageHeight - bottomSlice, sourceWidth,
-                   bottomSlice),
+        image.get(), colorSpace, IntRect(borderImageRect.x() + leftWidth,
+                                         borderImageRect.maxY() - bottomWidth,
+                                         destinationWidth, bottomWidth),
+        IntRect(leftSlice, imageHeight - bottomSlice, sourceWidth, bottomSlice),
         FloatSize(bottomSideScale, bottomSideScale), (Image::TileRule)hRule,
         Image::StretchTile, op);
 
@@ -1454,10 +1451,9 @@ bool RenderBoxModelObject::paintNinePieceImage(
 
     graphicsContext->drawTiledImage(
         image.get(), colorSpace,
-        LayoutRect(borderImageRect.x() + leftWidth,
-                   borderImageRect.y() + topWidth, destinationWidth,
-                   destinationHeight),
-        LayoutRect(leftSlice, topSlice, sourceWidth, sourceHeight),
+        IntRect(borderImageRect.x() + leftWidth, borderImageRect.y() + topWidth,
+                destinationWidth, destinationHeight),
+        IntRect(leftSlice, topSlice, sourceWidth, sourceHeight),
         middleScaleFactor, (Image::TileRule)hRule, (Image::TileRule)vRule, op);
   }
 
@@ -2847,7 +2843,7 @@ static RoundedRect calculateAdjustedInnerBorder(const RoundedRect& innerBorder,
   // for an edge is zero, so we can shift the arc towards the zero radius
   // corner.
   RoundedRect::Radii newRadii = innerBorder.radii();
-  LayoutRect newRect = innerBorder.rect();
+  IntRect newRect = innerBorder.rect();
 
   float overshoot;
   float maxRadii;
@@ -2862,10 +2858,9 @@ static RoundedRect calculateAdjustedInnerBorder(const RoundedRect& innerBorder,
         if (!newRadii.topLeft().width())
           newRect.move(-overshoot, 0);
       }
-      newRadii.setBottomLeft(LayoutSize(0, 0));
-      newRadii.setBottomRight(LayoutSize(0, 0));
-      maxRadii = max<LayoutUnit>(newRadii.topLeft().height(),
-                                 newRadii.topRight().height());
+      newRadii.setBottomLeft(IntSize(0, 0));
+      newRadii.setBottomRight(IntSize(0, 0));
+      maxRadii = max(newRadii.topLeft().height(), newRadii.topRight().height());
       if (maxRadii > newRect.height())
         newRect.setHeight(maxRadii);
       break;
@@ -2880,10 +2875,10 @@ static RoundedRect calculateAdjustedInnerBorder(const RoundedRect& innerBorder,
         if (!newRadii.bottomLeft().width())
           newRect.move(-overshoot, 0);
       }
-      newRadii.setTopLeft(LayoutSize(0, 0));
-      newRadii.setTopRight(LayoutSize(0, 0));
-      maxRadii = max<LayoutUnit>(newRadii.bottomLeft().height(),
-                                 newRadii.bottomRight().height());
+      newRadii.setTopLeft(IntSize(0, 0));
+      newRadii.setTopRight(IntSize(0, 0));
+      maxRadii =
+          max(newRadii.bottomLeft().height(), newRadii.bottomRight().height());
       if (maxRadii > newRect.height()) {
         newRect.move(0, newRect.height() - maxRadii);
         newRect.setHeight(maxRadii);
@@ -2900,10 +2895,9 @@ static RoundedRect calculateAdjustedInnerBorder(const RoundedRect& innerBorder,
         if (!newRadii.topLeft().height())
           newRect.move(0, -overshoot);
       }
-      newRadii.setTopRight(LayoutSize(0, 0));
-      newRadii.setBottomRight(LayoutSize(0, 0));
-      maxRadii = max<LayoutUnit>(newRadii.topLeft().width(),
-                                 newRadii.bottomLeft().width());
+      newRadii.setTopRight(IntSize(0, 0));
+      newRadii.setBottomRight(IntSize(0, 0));
+      maxRadii = max(newRadii.topLeft().width(), newRadii.bottomLeft().width());
       if (maxRadii > newRect.width())
         newRect.setWidth(maxRadii);
       break;
@@ -2918,10 +2912,10 @@ static RoundedRect calculateAdjustedInnerBorder(const RoundedRect& innerBorder,
         if (!newRadii.topRight().height())
           newRect.move(0, -overshoot);
       }
-      newRadii.setTopLeft(LayoutSize(0, 0));
-      newRadii.setBottomLeft(LayoutSize(0, 0));
-      maxRadii = max<LayoutUnit>(newRadii.topRight().width(),
-                                 newRadii.bottomRight().width());
+      newRadii.setTopLeft(IntSize(0, 0));
+      newRadii.setBottomLeft(IntSize(0, 0));
+      maxRadii =
+          max(newRadii.topRight().width(), newRadii.bottomRight().width());
       if (maxRadii > newRect.width()) {
         newRect.move(newRect.width() - maxRadii, 0);
         newRect.setWidth(maxRadii);
