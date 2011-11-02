@@ -145,6 +145,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
 
   virtual void didFindZoomableArea(const WebCore::IntPoint&,
                                    const WebCore::IntRect&);
+  virtual void didReceiveMessageFromNavigatorQtObject(const String&);
 
   void didChangeUrl(const QUrl&);
   void didChangeTitle(const QString&);
@@ -183,6 +184,11 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   void setCustomUserAgent(const QString&);
   QString customUserAgent() const;
 
+  void setNavigatorQtObjectEnabled(bool);
+  bool navigatorQtObjectEnabled() const { return m_navigatorQtObjectEnabled; }
+
+  void postMessageToNavigatorQtObject(const QString&);
+
   qreal textZoomFactor() const;
   qreal pageZoomFactor() const;
   void setTextZoomFactor(qreal zoomFactor);
@@ -199,6 +205,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   Q_SIGNAL void scrollRequested(int dx, int dy);
   Q_SIGNAL void zoomableAreaFound(const QRect&);
   Q_SIGNAL void updateNavigationState();
+  Q_SIGNAL void receivedMessageFromNavigatorQtObject(const QVariantMap&);
 
  protected:
   void init();
@@ -225,6 +232,8 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
 
   OwnPtr<QUndoStack> m_undoStack;
   int m_loadProgress;
+
+  bool m_navigatorQtObjectEnabled;
 };
 
 #endif /* QtWebPageProxy_h */

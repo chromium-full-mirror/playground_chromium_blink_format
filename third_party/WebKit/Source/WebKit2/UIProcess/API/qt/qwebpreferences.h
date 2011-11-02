@@ -50,6 +50,9 @@ class QWEBKIT_EXPORT QWebPreferences : public QObject {
           setPrivateBrowsingEnabled NOTIFY privateBrowsingEnabledChanged FINAL)
   Q_PROPERTY(bool dnsPrefetchEnabled READ dnsPrefetchEnabled WRITE
                  setDnsPrefetchEnabled NOTIFY dnsPrefetchEnabledChanged FINAL)
+  Q_PROPERTY(bool navigatorQtObjectEnabled READ navigatorQtObjectEnabled WRITE
+                 setNavigatorQtObjectEnabled NOTIFY
+                     navigatorQtObjectEnabledChanged FINAL)
 
   Q_PROPERTY(QString standardFontFamily READ standardFontFamily WRITE
                  setStandardFontFamily NOTIFY standardFontFamilyChanged FINAL)
@@ -96,6 +99,9 @@ class QWEBKIT_EXPORT QWebPreferences : public QObject {
   bool dnsPrefetchEnabled() const;
   void setDnsPrefetchEnabled(bool enable);
 
+  bool navigatorQtObjectEnabled() const;
+  void setNavigatorQtObjectEnabled(bool);
+
   QString standardFontFamily() const;
   void setStandardFontFamily(const QString& family);
 
@@ -132,6 +138,7 @@ class QWEBKIT_EXPORT QWebPreferences : public QObject {
   void xssAuditingEnabledChanged();
   void privateBrowsingEnabledChanged();
   void dnsPrefetchEnabledChanged();
+  void navigatorQtObjectEnabledChanged();
 
   void standardFontFamilyChanged();
   void fixedFontFamilyChanged();

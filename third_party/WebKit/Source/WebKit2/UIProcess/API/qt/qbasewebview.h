@@ -62,6 +62,7 @@ class QWEBKIT_EXPORT QBaseWebView : public QQuickPaintedItem {
 
  public Q_SLOTS:
   void load(const QUrl&);
+  void postMessage(const QString&);
 
  Q_SIGNALS:
   void titleChanged(const QString& title);
@@ -73,6 +74,7 @@ class QWEBKIT_EXPORT QBaseWebView : public QQuickPaintedItem {
                   const QUrl& url);
   void loadProgressChanged(int progress);
   void urlChanged(const QUrl& url);
+  void messageReceived(const QVariantMap& message);
 
  protected:
   QBaseWebView(QBaseWebViewPrivate& dd, QQuickItem* parent = 0);
@@ -81,6 +83,7 @@ class QWEBKIT_EXPORT QBaseWebView : public QQuickPaintedItem {
 
  private:
   Q_DECLARE_PRIVATE(QBaseWebView)
+  friend class QtWebPageProxy;
 };
 
 #endif /* qbasewebview_h */
