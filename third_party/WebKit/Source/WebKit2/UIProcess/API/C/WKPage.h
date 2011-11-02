@@ -164,6 +164,9 @@ struct WKPageLoaderClient {
   WKPageDidFirstVisuallyNonEmptyLayoutForFrameCallback
       didFirstVisuallyNonEmptyLayoutForFrame;
   WKPageDidRemoveFrameFromHierarchyCallback didRemoveFrameFromHierarchy;
+  WKPageDidDisplayInsecureContentForFrameCallback
+      didDisplayInsecureContentForFrame;
+  WKPageDidRunInsecureContentForFrameCallback didRunInsecureContentForFrame;
   WKPageCanAuthenticateAgainstProtectionSpaceInFrameCallback
       canAuthenticateAgainstProtectionSpaceInFrame;
   WKPageDidReceiveAuthenticationChallengeInFrameCallback
@@ -183,9 +186,6 @@ struct WKPageLoaderClient {
   WKPageDidFailToInitializePluginCallback didFailToInitializePlugin;
 
   // Version 1
-  WKPageDidDisplayInsecureContentForFrameCallback
-      didDisplayInsecureContentForFrame;
-  WKPageDidRunInsecureContentForFrameCallback didRunInsecureContentForFrame;
   WKPageDidDetectXSSForFrameCallback didDetectXSSForFrame;
 };
 typedef struct WKPageLoaderClient WKPageLoaderClient;
