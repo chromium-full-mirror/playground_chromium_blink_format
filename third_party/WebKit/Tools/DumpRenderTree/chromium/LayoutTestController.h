@@ -558,6 +558,7 @@ class LayoutTestController : public CppBoundClass {
   bool cppVariantToBool(const CppVariant&);
   int32_t cppVariantToInt32(const CppVariant&);
   WebKit::WebString cppVariantToWebString(const CppVariant&);
+  Vector<WebKit::WebString> cppVariantToWebStringArray(const CppVariant&);
 
   void logErrorToConsole(const std::string&);
   void completeNotifyDone(bool isTimeout);
