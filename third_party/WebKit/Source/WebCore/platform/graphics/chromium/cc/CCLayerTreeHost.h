@@ -172,6 +172,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   bool visible() const { return m_visible; }
   void setVisible(bool);
+
   void setHaveWheelEventHandlers(bool);
 
   void updateLayers();

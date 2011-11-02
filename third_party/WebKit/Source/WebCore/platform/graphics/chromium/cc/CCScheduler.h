@@ -63,6 +63,8 @@ class CCScheduler : CCFrameRateControllerClient {
 
   virtual ~CCScheduler();
 
+  void setVisible(bool);
+
   void setNeedsAnimate();
   void setNeedsCommit();
   void setNeedsRedraw();
@@ -81,7 +83,7 @@ class CCScheduler : CCFrameRateControllerClient {
  private:
   CCScheduler(CCSchedulerClient*, PassOwnPtr<CCFrameRateController>);
 
-  void processScheduledActions(CCSchedulerStateMachine::ImmediateState);
+  void processScheduledActions();
 
   CCSchedulerClient* m_client;
   OwnPtr<CCFrameRateController> m_frameRateController;
