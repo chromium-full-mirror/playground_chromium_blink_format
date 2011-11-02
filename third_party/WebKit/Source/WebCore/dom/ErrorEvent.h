@@ -58,13 +58,6 @@ class ErrorEvent : public Event {
   }
   virtual ~ErrorEvent();
 
-  void initErrorEvent(const AtomicString& type,
-                      bool canBubble,
-                      bool cancelable,
-                      const String& message,
-                      const String& fileName,
-                      unsigned lineNumber);
-
   const String& message() const { return m_message; }
   const String& filename() const { return m_fileName; }
   unsigned lineno() const { return m_lineNumber; }
