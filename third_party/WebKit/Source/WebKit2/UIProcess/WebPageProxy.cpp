@@ -71,7 +71,9 @@
 #include "WebProtectionSpace.h"
 #include "WebSecurityOrigin.h"
 #include "WebURLRequest.h"
+#include <WebCore/DragController.h>
 #include <WebCore/DragData.h>
+#include <WebCore/DragSession.h>
 #include <WebCore/FloatRect.h>
 #include <WebCore/FocusDirection.h>
 #include <WebCore/MIMETypeRegistry.h>
@@ -195,7 +197,6 @@ WebPageProxy::WebPageProxy(PageClient* pageClient,
       m_hasSpellDocumentTag(false),
       m_pendingLearnOrIgnoreWordMessageCount(0),
       m_mainFrameHasCustomRepresentation(false),
-      m_currentDragOperation(DragOperationNone),
       m_mainFrameHasHorizontalScrollbar(false),
       m_mainFrameHasVerticalScrollbar(false),
       m_mainFrameIsPinnedToLeftSide(false),
@@ -889,8 +890,9 @@ void WebPageProxy::performDragControllerAction(
 #endif
 }
 
-void WebPageProxy::didPerformDragControllerAction(uint64_t resultOperation) {
-  m_currentDragOperation = static_cast<DragOperation>(resultOperation);
+void WebPageProxy::didPerformDragControllerAction(
+    WebCore::DragSession dragSession) {
+  m_currentDragSession = dragSession;
 }
 
 #if PLATFORM(QT) || PLATFORM(GTK)

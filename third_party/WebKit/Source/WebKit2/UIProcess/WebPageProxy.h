@@ -54,6 +54,7 @@
 #include "WebResourceLoadClient.h"
 #include "WebUIClient.h"
 #include <WebCore/DragActions.h>
+#include <WebCore/DragSession.h>
 #include <WebCore/HitTestResult.h>
 #include <WebCore/PlatformScreen.h>
 #include <WebCore/ScrollTypes.h>
@@ -521,7 +522,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                    const String& dragStorageName,
                    const SandboxExtension::Handle&);
 
-  void didPerformDragControllerAction(uint64_t resultOperation);
+  void didPerformDragControllerAction(WebCore::DragSession);
   void dragEnded(const WebCore::IntPoint& clientPosition,
                  const WebCore::IntPoint& globalPosition,
                  uint64_t operation);
@@ -578,10 +579,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   bool isValid();
 
-  WebCore::DragOperation dragOperation() { return m_currentDragOperation; }
-  void resetDragOperation() {
-    m_currentDragOperation = WebCore::DragOperationNone;
-  }
+  WebCore::DragSession dragSession() const { return m_currentDragSession; }
+  void resetDragOperation() { m_currentDragSession = WebCore::DragSession(); }
 
   void preferencesDidChange();
 
@@ -1172,7 +1171,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   unsigned m_pendingLearnOrIgnoreWordMessageCount;
 
   bool m_mainFrameHasCustomRepresentation;
-  WebCore::DragOperation m_currentDragOperation;
+  WebCore::DragSession m_currentDragSession;
 
   String m_pendingAPIRequestURL;
 

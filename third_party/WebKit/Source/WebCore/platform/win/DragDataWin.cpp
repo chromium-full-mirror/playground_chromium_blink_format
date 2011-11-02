@@ -115,6 +115,10 @@ bool DragData::containsFiles() const {
              : m_dragDataMap.contains(cfHDropFormat()->cfFormat);
 }
 
+unsigned DragData::numberOfFiles() const {
+  return 0;
+}
+
 void DragData::asFilenames(Vector<String>& result) const {
   if (m_platformDragData) {
     WCHAR filename[MAX_PATH];
