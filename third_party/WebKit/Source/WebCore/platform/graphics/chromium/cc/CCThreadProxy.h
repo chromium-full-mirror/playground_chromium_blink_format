@@ -65,8 +65,8 @@ class CCThreadProxy : public CCProxy,
   virtual void loseCompositorContext(int numTimes);
   virtual void setNeedsAnimate();
   virtual void setNeedsCommit();
-  virtual void setNeedsCommitThenRedraw();
   virtual void setNeedsRedraw();
+  virtual void setVisible(bool);
   virtual void start();
   virtual void stop();
 
@@ -113,7 +113,7 @@ class CCThreadProxy : public CCProxy,
                                            LayerRendererCapabilities*,
                                            int* compositorIdentifier);
   void setNeedsAnimateOnImplThread();
-  void setNeedsCommitThenRedrawOnImplThread();
+  void didBecomeInvisibleOnImplThread(CCCompletionEvent*);
   void layerTreeHostClosedOnImplThread(CCCompletionEvent*);
 
   // Accessed on main thread only.

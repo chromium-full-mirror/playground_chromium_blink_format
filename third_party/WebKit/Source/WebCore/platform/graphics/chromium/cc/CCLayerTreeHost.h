@@ -118,6 +118,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   PassRefPtr<GraphicsContext3D> createLayerTreeHostContext3D();
   virtual PassOwnPtr<CCLayerTreeHostImpl> createLayerTreeHostImpl(
       CCLayerTreeHostImplClient*);
+  void didBecomeInvisibleOnImplThread(CCLayerTreeHostImpl*);
   void didRecreateGraphicsContext(bool success);
   void didCommitAndDrawFrame(int frameNumber) {
     m_client->didCommitAndDrawFrame(frameNumber);
@@ -156,7 +157,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   void loseCompositorContext(int numTimes);
 
   void setNeedsAnimate();
-  void setNeedsCommitThenRedraw();
+  void setNeedsCommit();
   void setNeedsRedraw();
 
   LayerChromium* rootLayer() { return m_rootLayer.get(); }
@@ -169,6 +170,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   const IntSize& viewportSize() const { return m_viewportSize; }
   TextureManager* contentsTextureManager() const;
 
+  bool visible() const { return m_visible; }
   void setVisible(bool);
   void setHaveWheelEventHandlers(bool);
 

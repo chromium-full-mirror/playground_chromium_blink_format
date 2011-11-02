@@ -220,11 +220,6 @@ void CCThreadProxy::setNeedsCommit() {
       createCCThreadTask(this, &CCThreadProxy::setNeedsCommitOnImplThread));
 }
 
-void CCThreadProxy::setNeedsCommitThenRedraw() {
-  ASSERT(isMainThread());
-  setNeedsCommit();
-}
-
 void CCThreadProxy::setNeedsAnimateOnImplThread() {
   ASSERT(isImplThread());
   TRACE_EVENT("CCThreadProxy::setNeedsCommitOnImplThread", this, 0);
@@ -248,6 +243,27 @@ void CCThreadProxy::setNeedsRedraw() {
   TRACE_EVENT("CCThreadProxy::setNeedsRedraw", this, 0);
   s_ccThread->postTask(
       createCCThreadTask(this, &CCThreadProxy::setNeedsRedrawOnImplThread));
+}
+
+void CCThreadProxy::setVisible(bool visible) {
+  ASSERT(isMainThread());
+  if (!visible) {
+    CCCompletionEvent completion;
+    s_ccThread->postTask(
+        createCCThreadTask(this, &CCThreadProxy::didBecomeInvisibleOnImplThread,
+                           AllowCrossThreadAccess(&completion)));
+    return;
+  }
+
+  setNeedsRedraw();
+}
+
+void CCThreadProxy::didBecomeInvisibleOnImplThread(
+    CCCompletionEvent* completion) {
+  ASSERT(isImplThread());
+  m_layerTreeHost->didBecomeInvisibleOnImplThread(m_layerTreeHostImpl.get());
+  m_layerTreeHostImpl->setVisible(false);
+  completion->signal();
 }
 
 void CCThreadProxy::setNeedsRedrawOnImplThread() {
@@ -438,6 +454,7 @@ void CCThreadProxy::scheduledActionCommit() {
 
   m_layerTreeHost->beginCommitOnImplThread(m_layerTreeHostImpl.get());
   CCTextureUpdater updater(m_layerTreeHostImpl->contentsTextureAllocator());
+  m_layerTreeHostImpl->setVisible(m_layerTreeHost->visible());
   m_layerTreeHost->finishCommitOnImplThread(m_layerTreeHostImpl.get());
 
   m_layerTreeHostImpl->commitComplete();
