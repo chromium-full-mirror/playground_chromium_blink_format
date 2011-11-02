@@ -176,8 +176,8 @@ class PluginView : public WebCore::PluginViewBase,
       bool pluginHasFocusAndWindowHasFocus);
   virtual void setComplexTextInputState(PluginComplexTextInputState);
   virtual mach_port_t compositingRenderServerPort();
-  virtual float contentsScaleFactor();
 #endif
+  virtual float contentsScaleFactor();
   virtual String proxiesForURL(const String&);
   virtual String cookiesForURL(const String&);
   virtual void setCookiesForURL(const String& urlString,
