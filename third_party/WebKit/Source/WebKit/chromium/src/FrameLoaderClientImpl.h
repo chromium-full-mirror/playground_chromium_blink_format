@@ -182,6 +182,7 @@ class FrameLoaderClientImpl : public WebCore::FrameLoaderClient {
   virtual void didDisplayInsecureContent();
   virtual void didRunInsecureContent(WebCore::SecurityOrigin*,
                                      const WebCore::KURL& insecureURL);
+  virtual void didDetectXSS(const WebCore::KURL&, bool didBlockEntirePage);
   virtual WebCore::ResourceError blockedError(const WebCore::ResourceRequest&);
   virtual WebCore::ResourceError cancelledError(
       const WebCore::ResourceRequest&);

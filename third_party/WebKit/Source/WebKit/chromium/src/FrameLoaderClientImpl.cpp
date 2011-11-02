@@ -1187,6 +1187,13 @@ void FrameLoaderClientImpl::didRunInsecureContent(SecurityOrigin* origin,
         m_webFrame, WebSecurityOrigin(origin), insecureURL);
 }
 
+void FrameLoaderClientImpl::didDetectXSS(const KURL& insecureURL,
+                                         bool didBlockEntirePage) {
+  if (m_webFrame->client())
+    m_webFrame->client()->didDetectXSS(m_webFrame, insecureURL,
+                                       didBlockEntirePage);
+}
+
 ResourceError FrameLoaderClientImpl::blockedError(const ResourceRequest&) {
   // FIXME
   return ResourceError();

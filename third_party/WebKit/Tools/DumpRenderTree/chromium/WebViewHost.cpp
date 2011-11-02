@@ -1152,6 +1152,11 @@ void WebViewHost::didRunInsecureContent(WebFrame*,
     fputs("didRunInsecureContent\n", stdout);
 }
 
+void WebViewHost::didDetectXSS(WebFrame*, const WebURL&, bool) {
+  if (m_shell->shouldDumpFrameLoadCallbacks())
+    fputs("didDetectXSS\n", stdout);
+}
+
 void WebViewHost::openFileSystem(WebFrame* frame,
                                  WebFileSystem::Type type,
                                  long long size,

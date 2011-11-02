@@ -228,6 +228,7 @@ InjectedBundlePage::InjectedBundlePage(WKBundlePageRef page)
       willPerformClientRedirectForFrame,
       didHandleOnloadEventsForFrame,
       0,  // didLayoutForFrame
+      didDetectXSSForFrame,
   };
   WKBundlePageSetPageLoaderClient(m_page, &loaderClient);
 
@@ -446,6 +447,14 @@ void InjectedBundlePage::didDisplayInsecureContentForFrame(
     const void* clientInfo) {
   static_cast<InjectedBundlePage*>(const_cast<void*>(clientInfo))
       ->didDisplayInsecureContentForFrame(frame);
+}
+
+void InjectedBundlePage::didDetectXSSForFrame(WKBundlePageRef page,
+                                              WKBundleFrameRef frame,
+                                              WKTypeRef*,
+                                              const void* clientInfo) {
+  static_cast<InjectedBundlePage*>(const_cast<void*>(clientInfo))
+      ->didDetectXSSForFrame(frame);
 }
 
 void InjectedBundlePage::didRunInsecureContentForFrame(WKBundlePageRef page,
@@ -812,6 +821,8 @@ void InjectedBundlePage::didDisplayInsecureContentForFrame(
 
 void InjectedBundlePage::didRunInsecureContentForFrame(WKBundleFrameRef frame) {
 }
+
+void InjectedBundlePage::didDetectXSSForFrame(WKBundleFrameRef frame) {}
 
 void InjectedBundlePage::didInitiateLoadForResource(WKBundlePageRef,
                                                     WKBundleFrameRef,

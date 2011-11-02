@@ -118,6 +118,10 @@ typedef void (*WKPageDidRunInsecureContentForFrameCallback)(
     WKFrameRef frame,
     WKTypeRef userData,
     const void* clientInfo);
+typedef void (*WKPageDidDetectXSSForFrameCallback)(WKPageRef page,
+                                                   WKFrameRef frame,
+                                                   WKTypeRef userData,
+                                                   const void* clientInfo);
 typedef bool (*WKPageCanAuthenticateAgainstProtectionSpaceInFrameCallback)(
     WKPageRef page,
     WKFrameRef frame,
@@ -163,6 +167,7 @@ struct WKPageLoaderClient {
   WKPageDidDisplayInsecureContentForFrameCallback
       didDisplayInsecureContentForFrame;
   WKPageDidRunInsecureContentForFrameCallback didRunInsecureContentForFrame;
+  WKPageDidDetectXSSForFrameCallback didDetectXSSForFrame;
   WKPageCanAuthenticateAgainstProtectionSpaceInFrameCallback
       canAuthenticateAgainstProtectionSpaceInFrame;
   WKPageDidReceiveAuthenticationChallengeInFrameCallback

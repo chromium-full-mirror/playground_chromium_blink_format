@@ -143,6 +143,11 @@ typedef void (*WKBundlePageDidRunInsecureContentForFrameCallback)(
     WKBundleFrameRef frame,
     WKTypeRef* userData,
     const void* clientInfo);
+typedef void (*WKBundlePageDidDetectXSSForFrameCallback)(
+    WKBundlePageRef page,
+    WKBundleFrameRef frame,
+    WKTypeRef* userData,
+    const void* clientInfo);
 typedef void (*WKBundlePageDidFirstLayoutForFrameCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
@@ -214,6 +219,7 @@ struct WKBundlePageLoaderClient {
 
   // Version 1.
   WKBundlePageDidLayoutForFrameCallback didLayoutForFrame;
+  WKBundlePageDidDetectXSSForFrameCallback didDetectXSSForFrame;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 

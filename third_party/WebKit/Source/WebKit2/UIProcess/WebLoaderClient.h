@@ -84,6 +84,7 @@ class WebLoaderClient
                                          WebFrameProxy*,
                                          APIObject*);
   void didRunInsecureContentForFrame(WebPageProxy*, WebFrameProxy*, APIObject*);
+  void didDetectXSSForFrame(WebPageProxy*, WebFrameProxy*, APIObject*);
 
   bool canAuthenticateAgainstProtectionSpaceInFrame(WebPageProxy*,
                                                     WebFrameProxy*,

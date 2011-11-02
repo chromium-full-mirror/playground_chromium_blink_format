@@ -730,6 +730,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                          CoreIPC::ArgumentDecoder*);
   void didRunInsecureContentForFrame(uint64_t frameID,
                                      CoreIPC::ArgumentDecoder*);
+  void didDetectXSSForFrame(uint64_t frameID, CoreIPC::ArgumentDecoder*);
   void frameDidBecomeFrameSet(uint64_t frameID, bool);
   void didStartProgress();
   void didChangeProgress(double);

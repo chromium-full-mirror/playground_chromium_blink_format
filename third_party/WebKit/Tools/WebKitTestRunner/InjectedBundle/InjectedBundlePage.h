@@ -113,6 +113,10 @@ class InjectedBundlePage {
                                             WKBundleFrameRef,
                                             WKTypeRef*,
                                             const void*);
+  static void didDetectXSSForFrame(WKBundlePageRef,
+                                   WKBundleFrameRef,
+                                   WKTypeRef*,
+                                   const void*);
   static void didInitiateLoadForResource(WKBundlePageRef,
                                          WKBundleFrameRef,
                                          uint64_t identifier,
@@ -164,6 +168,7 @@ class InjectedBundlePage {
   void didHandleOnloadEventsForFrame(WKBundleFrameRef);
   void didDisplayInsecureContentForFrame(WKBundleFrameRef);
   void didRunInsecureContentForFrame(WKBundleFrameRef);
+  void didDetectXSSForFrame(WKBundleFrameRef);
 
   // Resource Load Client
   void didInitiateLoadForResource(WKBundlePageRef,

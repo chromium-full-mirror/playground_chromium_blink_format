@@ -295,6 +295,10 @@ void FrameLoaderClientWinCE::didRunInsecureContent(SecurityOrigin*,
   notImplemented();
 }
 
+void FrameLoaderClientWinCE::didDetectXSS(const KURL&, bool) {
+  notImplemented();
+}
+
 void FrameLoaderClientWinCE::makeRepresentation(DocumentLoader*) {
   notImplemented();
 }

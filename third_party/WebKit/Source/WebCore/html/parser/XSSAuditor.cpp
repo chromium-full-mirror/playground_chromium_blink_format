@@ -33,6 +33,7 @@
 #include "Document.h"
 #include "DocumentLoader.h"
 #include "Frame.h"
+#include "FrameLoaderClient.h"
 #include "HTMLDocumentParser.h"
 #include "HTMLNames.h"
 #include "HTMLParamElement.h"
@@ -188,7 +189,8 @@ XSSAuditor::XSSAuditor(HTMLDocumentParser* parser)
     : m_parser(parser),
       m_isEnabled(false),
       m_xssProtection(XSSProtectionEnabled),
-      m_state(Uninitialized) {
+      m_state(Uninitialized),
+      m_notifiedClient(false) {
   ASSERT(m_parser);
   if (Frame* frame = parser->document()->frame()) {
     if (Settings* settings = frame->settings())
@@ -293,14 +295,22 @@ void XSSAuditor::filterToken(HTMLToken& token) {
         JSMessageSource, LogMessageType, ErrorMessageLevel, consoleMessage, 1,
         String());
 
-    if (m_xssProtection == XSSProtectionBlockEnabled) {
+    bool didBlockEntirePage = (m_xssProtection == XSSProtectionBlockEnabled);
+    if (didBlockEntirePage)
       m_parser->document()->frame()->loader()->stopAllLoaders();
+
+    if (!m_notifiedClient) {
+      m_parser->document()->frame()->loader()->client()->didDetectXSS(
+          m_parser->document()->url(), didBlockEntirePage);
+      m_notifiedClient = true;
+    }
+
+    if (didBlockEntirePage)
       m_parser->document()
           ->frame()
           ->navigationScheduler()
           ->scheduleLocationChange(m_parser->document()->securityOrigin(),
                                    blankURL(), String());
-    }
   }
 }
 

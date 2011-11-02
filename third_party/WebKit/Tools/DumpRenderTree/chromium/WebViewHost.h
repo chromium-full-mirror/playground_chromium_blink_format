@@ -287,6 +287,9 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   virtual void didRunInsecureContent(WebKit::WebFrame*,
                                      const WebKit::WebSecurityOrigin&,
                                      const WebKit::WebURL&);
+  virtual void didDetectXSS(WebKit::WebFrame*,
+                            const WebKit::WebURL&,
+                            bool didBlockEntirePage);
   virtual void openFileSystem(WebKit::WebFrame*,
                               WebKit::WebFileSystem::Type,
                               long long size,
