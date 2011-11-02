@@ -58,6 +58,7 @@ class ResourceRequest : public ResourceRequestBase {
     TargetIsFavicon,
     TargetIsXHR,
     TargetIsTextTrack,
+    TargetIsUnspecified,
   };
 
   class ExtraData : public RefCounted<ExtraData> {
@@ -72,7 +73,7 @@ class ResourceRequest : public ResourceRequestBase {
         m_appCacheHostID(0),
         m_hasUserGesture(false),
         m_downloadToFile(false),
-        m_targetType(TargetIsSubresource) {}
+        m_targetType(TargetIsUnspecified) {}
 
   ResourceRequest(const KURL& url)
       : ResourceRequestBase(url, UseProtocolCachePolicy),
@@ -81,7 +82,7 @@ class ResourceRequest : public ResourceRequestBase {
         m_appCacheHostID(0),
         m_hasUserGesture(false),
         m_downloadToFile(false),
-        m_targetType(TargetIsSubresource) {}
+        m_targetType(TargetIsUnspecified) {}
 
   ResourceRequest(const KURL& url,
                   const String& referrer,
@@ -92,7 +93,7 @@ class ResourceRequest : public ResourceRequestBase {
         m_appCacheHostID(0),
         m_hasUserGesture(false),
         m_downloadToFile(false),
-        m_targetType(TargetIsSubresource) {
+        m_targetType(TargetIsUnspecified) {
     setHTTPReferrer(referrer);
   }
 
@@ -103,7 +104,7 @@ class ResourceRequest : public ResourceRequestBase {
         m_appCacheHostID(0),
         m_hasUserGesture(false),
         m_downloadToFile(false),
-        m_targetType(TargetIsSubresource) {}
+        m_targetType(TargetIsUnspecified) {}
 
   // Allows the request to be matched up with its requestor.
   int requestorID() const { return m_requestorID; }
