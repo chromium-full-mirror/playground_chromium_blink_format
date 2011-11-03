@@ -72,6 +72,10 @@ bool NetscapePlugin::platformHandleKeyboardEvent(
   return false;
 }
 
+bool NetscapePlugin::wantsWindowRelativeNPWindowCoordinates() {
+  return false;
+}
+
 }  // namespace WebKit
 
 #endif  // PLUGIN_ARCHITECTURE(UNSUPPORTED)
