@@ -325,7 +325,7 @@ bool SVGImage::dataChanged(bool allDataReceived) {
     frame->setView(FrameView::create(frame.get()));
     frame->init();
     FrameLoader* loader = frame->loader();
-    loader->setForcedSandboxFlags(SandboxAll);
+    loader->forceSandboxFlags(SandboxAll);
 
     frame->view()->setCanHaveScrollbars(false);  // SVG Images will always
                                                  // synthesize a viewBox, if
