@@ -115,7 +115,7 @@ CallFrame* CallFrame::trueCallerFrame() {
 
     inlinedCaller->setInlineCallFrame(inlineCallFrame);
     inlinedCaller->setArgumentCountIncludingThis(
-        inlineCallFrame->numArgumentsIncludingThis);
+        inlineCallFrame->arguments.size());
     inlinedCaller->setCallee(calleeAsFunction);
 
     inlineCallFrame = nextInlineCallFrame;

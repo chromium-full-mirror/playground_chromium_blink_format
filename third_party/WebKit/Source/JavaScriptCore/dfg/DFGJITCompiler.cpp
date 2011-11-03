@@ -898,8 +898,8 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
     storePtr(TrustedImmPtr(jumpTarget),
              addressFor((VirtualRegister)(inlineCallFrame->stackOffset +
                                           RegisterFile::ReturnPC)));
-    storePtr(TrustedImmPtr(JSValue::encode(
-                 jsNumber(inlineCallFrame->numArgumentsIncludingThis))),
+    storePtr(TrustedImmPtr(
+                 JSValue::encode(jsNumber(inlineCallFrame->arguments.size()))),
              addressFor((VirtualRegister)(inlineCallFrame->stackOffset +
                                           RegisterFile::ArgumentCount)));
     storePtr(TrustedImmPtr(inlineCallFrame->callee.get()),

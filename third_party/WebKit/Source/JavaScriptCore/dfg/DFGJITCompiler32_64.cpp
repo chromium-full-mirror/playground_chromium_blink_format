@@ -656,7 +656,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
     store32(Imm32(JSValue::Int32Tag),
             tagFor((VirtualRegister)(inlineCallFrame->stackOffset +
                                      RegisterFile::ArgumentCount)));
-    store32(Imm32(inlineCallFrame->numArgumentsIncludingThis),
+    store32(Imm32(inlineCallFrame->arguments.size()),
             payloadFor((VirtualRegister)(inlineCallFrame->stackOffset +
                                          RegisterFile::ArgumentCount)));
     store32(Imm32(JSValue::CellTag),
