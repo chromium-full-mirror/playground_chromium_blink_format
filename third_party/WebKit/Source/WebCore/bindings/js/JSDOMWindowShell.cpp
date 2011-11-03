@@ -147,10 +147,13 @@ void JSDOMWindowShell::getPropertyNames(ExecState* exec,
   window()->getPropertyNames(exec, propertyNames, mode);
 }
 
-void JSDOMWindowShell::getOwnPropertyNames(ExecState* exec,
+void JSDOMWindowShell::getOwnPropertyNames(JSObject* object,
+                                           ExecState* exec,
                                            PropertyNameArray& propertyNames,
                                            EnumerationMode mode) {
-  window()->getOwnPropertyNames(exec, propertyNames, mode);
+  JSDOMWindowShell* thisObject = static_cast<JSDOMWindowShell*>(object);
+  thisObject->window()->methodTable()->getOwnPropertyNames(thisObject, exec,
+                                                           propertyNames, mode);
 }
 
 void JSDOMWindowShell::defineGetter(JSObject* object,

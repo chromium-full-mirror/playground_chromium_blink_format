@@ -61,10 +61,10 @@ class DebuggerActivation : public JSNonFinalObject {
   static bool deleteProperty(JSCell*,
                              ExecState*,
                              const Identifier& propertyName);
-  virtual void getOwnPropertyNames(
-      ExecState*,
-      PropertyNameArray&,
-      EnumerationMode mode = ExcludeDontEnumProperties);
+  static void getOwnPropertyNames(JSObject*,
+                                  ExecState*,
+                                  PropertyNameArray&,
+                                  EnumerationMode);
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);

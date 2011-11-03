@@ -38,6 +38,9 @@ namespace JSC {
 
 class JSGlobalObject;
 class Structure;
+class PropertyNameArray;
+
+enum EnumerationMode { ExcludeDontEnumProperties, IncludeDontEnumProperties };
 
 class JSCell {
   friend class JSValue;
@@ -168,6 +171,10 @@ class JSCell {
   static JSValue defaultValue(const JSObject*,
                               ExecState*,
                               PreferredPrimitiveType);
+  static NO_RETURN_DUE_TO_ASSERT void getOwnPropertyNames(JSObject*,
+                                                          ExecState*,
+                                                          PropertyNameArray&,
+                                                          EnumerationMode);
 
  private:
   WriteBarrier<Structure> m_structure;

@@ -588,7 +588,7 @@ bool JSObject::getPropertySpecificValue(ExecState* exec,
 void JSObject::getPropertyNames(ExecState* exec,
                                 PropertyNameArray& propertyNames,
                                 EnumerationMode mode) {
-  getOwnPropertyNames(exec, propertyNames, mode);
+  methodTable()->getOwnPropertyNames(this, exec, propertyNames, mode);
 
   if (prototype().isNull())
     return;
@@ -599,7 +599,8 @@ void JSObject::getPropertyNames(ExecState* exec,
       prototype->getPropertyNames(exec, propertyNames, mode);
       break;
     }
-    prototype->getOwnPropertyNames(exec, propertyNames, mode);
+    prototype->methodTable()->getOwnPropertyNames(prototype, exec,
+                                                  propertyNames, mode);
     JSValue nextProto = prototype->prototype();
     if (nextProto.isNull())
       break;
@@ -607,12 +608,14 @@ void JSObject::getPropertyNames(ExecState* exec,
   }
 }
 
-void JSObject::getOwnPropertyNames(ExecState* exec,
+void JSObject::getOwnPropertyNames(JSObject* object,
+                                   ExecState* exec,
                                    PropertyNameArray& propertyNames,
                                    EnumerationMode mode) {
-  structure()->getPropertyNames(exec->globalData(), propertyNames, mode);
-  if (!staticFunctionsReified())
-    getClassPropertyNames(exec, classInfo(), propertyNames, mode);
+  object->structure()->getPropertyNames(exec->globalData(), propertyNames,
+                                        mode);
+  if (!object->staticFunctionsReified())
+    getClassPropertyNames(exec, object->classInfo(), propertyNames, mode);
 }
 
 bool JSObject::toBoolean(ExecState*) const {

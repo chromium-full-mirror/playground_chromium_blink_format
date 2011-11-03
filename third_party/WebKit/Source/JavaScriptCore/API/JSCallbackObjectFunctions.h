@@ -466,13 +466,15 @@ EncodedJSValue JSCallbackObject<Parent>::call(ExecState* exec) {
 
 template <class Parent>
 void JSCallbackObject<Parent>::getOwnPropertyNames(
+    JSObject* object,
     ExecState* exec,
     PropertyNameArray& propertyNames,
     EnumerationMode mode) {
+  JSCallbackObject* thisObject = static_cast<JSCallbackObject*>(object);
   JSContextRef execRef = toRef(exec);
-  JSObjectRef thisRef = toRef(this);
+  JSObjectRef thisRef = toRef(thisObject);
 
-  for (JSClassRef jsClass = classRef(); jsClass;
+  for (JSClassRef jsClass = thisObject->classRef(); jsClass;
        jsClass = jsClass->parentClass) {
     if (JSObjectGetPropertyNamesCallback getPropertyNames =
             jsClass->getPropertyNames) {
@@ -508,7 +510,7 @@ void JSCallbackObject<Parent>::getOwnPropertyNames(
     }
   }
 
-  Parent::getOwnPropertyNames(exec, propertyNames, mode);
+  Parent::getOwnPropertyNames(thisObject, exec, propertyNames, mode);
 }
 
 template <class Parent>

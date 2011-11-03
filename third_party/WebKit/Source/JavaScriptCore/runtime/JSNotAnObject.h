@@ -96,10 +96,10 @@ class JSNotAnObject : public JSNonFinalObject {
                              const Identifier& propertyName);
   static bool deletePropertyByIndex(JSCell*, ExecState*, unsigned propertyName);
 
-  virtual void getOwnPropertyNames(
-      ExecState*,
-      PropertyNameArray&,
-      EnumerationMode mode = ExcludeDontEnumProperties);
+  static void getOwnPropertyNames(JSObject*,
+                                  ExecState*,
+                                  PropertyNameArray&,
+                                  EnumerationMode);
 };
 
 }  // namespace JSC

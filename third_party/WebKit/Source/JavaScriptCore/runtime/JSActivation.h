@@ -65,9 +65,10 @@ class JSActivation : public JSVariableObject {
                                  ExecState*,
                                  const Identifier&,
                                  PropertySlot&);
-  virtual void getOwnPropertyNames(ExecState*,
-                                   PropertyNameArray&,
-                                   EnumerationMode);
+  static void getOwnPropertyNames(JSObject*,
+                                  ExecState*,
+                                  PropertyNameArray&,
+                                  EnumerationMode);
 
   static void put(JSCell*,
                   ExecState*,

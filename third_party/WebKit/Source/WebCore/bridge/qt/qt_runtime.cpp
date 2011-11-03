@@ -1631,7 +1631,8 @@ bool QtRuntimeMetaMethod::getOwnPropertyDescriptor(
                                                    descriptor);
 }
 
-void QtRuntimeMetaMethod::getOwnPropertyNames(ExecState* exec,
+void QtRuntimeMetaMethod::getOwnPropertyNames(JSObject* object,
+                                              ExecState* exec,
                                               PropertyNameArray& propertyNames,
                                               EnumerationMode mode) {
   if (mode == IncludeDontEnumProperties) {
@@ -1640,7 +1641,7 @@ void QtRuntimeMetaMethod::getOwnPropertyNames(ExecState* exec,
     propertyNames.add(exec->propertyNames().length);
   }
 
-  QtRuntimeMethod::getOwnPropertyNames(exec, propertyNames, mode);
+  QtRuntimeMethod::getOwnPropertyNames(object, exec, propertyNames, mode);
 }
 
 JSValue QtRuntimeMetaMethod::lengthGetter(ExecState*,
@@ -1927,13 +1928,14 @@ bool QtRuntimeConnectionMethod::getOwnPropertyDescriptor(
 }
 
 void QtRuntimeConnectionMethod::getOwnPropertyNames(
+    JSObject* object,
     ExecState* exec,
     PropertyNameArray& propertyNames,
     EnumerationMode mode) {
   if (mode == IncludeDontEnumProperties)
     propertyNames.add(exec->propertyNames().length);
 
-  QtRuntimeMethod::getOwnPropertyNames(exec, propertyNames, mode);
+  QtRuntimeMethod::getOwnPropertyNames(object, exec, propertyNames, mode);
 }
 
 JSValue QtRuntimeConnectionMethod::lengthGetter(ExecState*,

@@ -109,10 +109,10 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
       JSC::ExecState*,
       JSC::PropertyNameArray&,
       JSC::EnumerationMode mode = JSC::ExcludeDontEnumProperties);
-  virtual void getOwnPropertyNames(
-      JSC::ExecState*,
-      JSC::PropertyNameArray&,
-      JSC::EnumerationMode mode = JSC::ExcludeDontEnumProperties);
+  static void getOwnPropertyNames(JSC::JSObject*,
+                                  JSC::ExecState*,
+                                  JSC::PropertyNameArray&,
+                                  JSC::EnumerationMode);
   static void defineGetter(JSC::JSObject*,
                            JSC::ExecState*,
                            const JSC::Identifier& propertyName,

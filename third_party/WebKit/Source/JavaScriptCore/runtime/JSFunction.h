@@ -151,9 +151,10 @@ class JSFunction : public JSNonFinalObject {
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);
-  virtual void getOwnPropertyNames(ExecState*,
-                                   PropertyNameArray&,
-                                   EnumerationMode = ExcludeDontEnumProperties);
+  static void getOwnPropertyNames(JSObject*,
+                                  ExecState*,
+                                  PropertyNameArray&,
+                                  EnumerationMode = ExcludeDontEnumProperties);
 
   static void put(JSCell*,
                   ExecState*,

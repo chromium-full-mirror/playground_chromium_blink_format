@@ -26,6 +26,7 @@
 
 #include "CallFrame.h"
 #include "ConstructData.h"
+#include "JSCell.h"
 
 namespace JSC {
 
@@ -98,6 +99,12 @@ struct MethodTable {
                                              ExecState*,
                                              PreferredPrimitiveType);
   DefaultValueFunctionPtr defaultValue;
+
+  typedef void (*GetOwnPropertyNamesFunctionPtr)(JSObject*,
+                                                 ExecState*,
+                                                 PropertyNameArray&,
+                                                 EnumerationMode);
+  GetOwnPropertyNamesFunctionPtr getOwnPropertyNames;
 };
 
 #define CREATE_MEMBER_CHECKER(member)                             \
@@ -135,6 +142,7 @@ struct MethodTable {
       &ClassName::defineGetter,              \
       &ClassName::defineSetter,              \
       &ClassName::defaultValue,              \
+      &ClassName::getOwnPropertyNames,       \
   },                                         \
       sizeof(ClassName)
 

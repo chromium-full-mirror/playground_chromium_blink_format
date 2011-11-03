@@ -69,10 +69,10 @@ class StringObject : public JSWrapperObject {
   static bool deleteProperty(JSCell*,
                              ExecState*,
                              const Identifier& propertyName);
-  virtual void getOwnPropertyNames(
-      ExecState*,
-      PropertyNameArray&,
-      EnumerationMode mode = ExcludeDontEnumProperties);
+  static void getOwnPropertyNames(JSObject*,
+                                  ExecState*,
+                                  PropertyNameArray&,
+                                  EnumerationMode);
 
   static const JS_EXPORTDATA ClassInfo s_info;
 

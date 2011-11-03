@@ -177,10 +177,10 @@ class JSObject : public JSCell {
       ExecState*,
       PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
-  virtual void getOwnPropertyNames(
-      ExecState*,
-      PropertyNameArray&,
-      EnumerationMode mode = ExcludeDontEnumProperties);
+  static void getOwnPropertyNames(JSObject*,
+                                  ExecState*,
+                                  PropertyNameArray&,
+                                  EnumerationMode);
 
   JSValue toPrimitive(ExecState*, PreferredPrimitiveType = NoPreference) const;
   bool toBoolean(ExecState*) const;

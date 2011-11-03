@@ -92,10 +92,12 @@ bool DebuggerActivation::deleteProperty(JSCell* cell,
       thisObject->m_activation.get(), exec, propertyName);
 }
 
-void DebuggerActivation::getOwnPropertyNames(ExecState* exec,
+void DebuggerActivation::getOwnPropertyNames(JSObject* object,
+                                             ExecState* exec,
                                              PropertyNameArray& propertyNames,
                                              EnumerationMode mode) {
-  m_activation->getPropertyNames(exec, propertyNames, mode);
+  DebuggerActivation* thisObject = static_cast<DebuggerActivation*>(object);
+  thisObject->m_activation->getPropertyNames(exec, propertyNames, mode);
 }
 
 bool DebuggerActivation::getOwnPropertyDescriptor(

@@ -91,10 +91,12 @@ JSValue UserObjectImp::callAsFunction(ExecState* exec) {
   return result;
 }
 
-void UserObjectImp::getOwnPropertyNames(ExecState* exec,
+void UserObjectImp::getOwnPropertyNames(JSObject* object,
+                                        ExecState* exec,
                                         PropertyNameArray& propertyNames,
                                         EnumerationMode mode) {
-  JSUserObject* ptr = GetJSUserObject();
+  UserObjectImp* thisObject = static_cast<UserObjectImp*>(object);
+  JSUserObject* ptr = thisObject->GetJSUserObject();
   if (ptr) {
     CFArrayRef cfPropertyNames = ptr->CopyPropertyNames();
     if (cfPropertyNames) {
@@ -108,7 +110,7 @@ void UserObjectImp::getOwnPropertyNames(ExecState* exec,
       CFRelease(cfPropertyNames);
     }
   }
-  JSObject::getOwnPropertyNames(exec, propertyNames, mode);
+  JSObject::getOwnPropertyNames(thisObject, exec, propertyNames, mode);
 }
 
 JSValue UserObjectImp::userObjectGetter(ExecState*,
