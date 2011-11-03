@@ -253,8 +253,8 @@ class FrameLoader {
   SandboxFlags sandboxFlags() const { return m_sandboxFlags; }
   // The following sandbox flags will be forced, regardless of changes to
   // the sandbox attribute of any parent frames.
-  void forceSandboxFlags(SandboxFlags flags) {
-    m_forcedSandboxFlags |= flags;
+  void setForcedSandboxFlags(SandboxFlags flags) {
+    m_forcedSandboxFlags = flags;
     m_sandboxFlags |= flags;
   }
 
