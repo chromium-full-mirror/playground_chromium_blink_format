@@ -56,7 +56,7 @@ ViewportAttributes computeViewportAttributes(ViewportArguments args,
 
   ASSERT(availableWidth > 0 && availableHeight > 0);
 
-  float autoDPI;
+  float autoDPI = deviceDPI;
 
   switch (args.type) {
     case ViewportArguments::Implicit:
