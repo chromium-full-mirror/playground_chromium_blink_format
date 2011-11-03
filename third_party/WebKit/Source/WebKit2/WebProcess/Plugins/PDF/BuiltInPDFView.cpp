@@ -565,10 +565,6 @@ bool BuiltInPDFView::handleScroll(ScrollDirection direction,
   return scroll(direction, granularity);
 }
 
-bool BuiltInPDFView::wantsWindowRelativeCoordinates() {
-  return false;
-}
-
 Scrollbar* BuiltInPDFView::horizontalScrollbar() {
   return m_horizontalScrollbar.get();
 }
