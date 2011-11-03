@@ -186,18 +186,12 @@ bool PluginProxy::isTransparent() {
 void PluginProxy::geometryDidChange() {
   ASSERT(m_isStarted);
 
-  IntPoint frameRectLocationInWindowCoordinates =
-      m_pluginToRootViewTransform.mapPoint(IntPoint());
-  IntRect frameRectInWindowCoordinates =
-      IntRect(frameRectLocationInWindowCoordinates, m_pluginSize);
-
   if (m_pluginSize.isEmpty() || !needsBackingStore()) {
     ShareableBitmap::Handle pluginBackingStoreHandle;
     m_connection->connection()->send(
         Messages::PluginControllerProxy::GeometryDidChange(
             m_pluginSize, m_clipRect, m_pluginToRootViewTransform,
-            frameRectInWindowCoordinates, contentsScaleFactor(),
-            pluginBackingStoreHandle),
+            contentsScaleFactor(), pluginBackingStoreHandle),
         m_pluginInstanceID,
         CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
     return;
@@ -224,8 +218,7 @@ void PluginProxy::geometryDidChange() {
   m_connection->connection()->send(
       Messages::PluginControllerProxy::GeometryDidChange(
           m_pluginSize, m_clipRect, m_pluginToRootViewTransform,
-          frameRectInWindowCoordinates, contentsScaleFactor(),
-          pluginBackingStoreHandle),
+          contentsScaleFactor(), pluginBackingStoreHandle),
       m_pluginInstanceID, CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
 }
 

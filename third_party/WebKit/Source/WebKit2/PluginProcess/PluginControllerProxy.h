@@ -142,7 +142,6 @@ class PluginControllerProxy : PluginController {
       const WebCore::IntSize& pluginSize,
       const WebCore::IntRect& clipRect,
       const WebCore::AffineTransform& pluginToRootViewTransform,
-      const WebCore::IntRect& frameRectInWindowCoordinates,
       float contentsScaleFactor,
       const ShareableBitmap::Handle& backingStoreHandle);
   void didEvaluateJavaScript(uint64_t requestID, const String& result);
@@ -210,10 +209,6 @@ class PluginControllerProxy : PluginController {
   RefPtr<Plugin> m_plugin;
 
   WebCore::IntSize m_pluginSize;
-
-  // The plug-in frame rect in window coordinates.
-  // FIXME: Remove this.
-  WebCore::IntRect m_frameRectInWindowCoordinates;
 
   // The dirty rect in plug-in coordinates.
   WebCore::IntRect m_dirtyRect;

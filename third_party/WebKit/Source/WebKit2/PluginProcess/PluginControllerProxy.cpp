@@ -478,13 +478,11 @@ void PluginControllerProxy::geometryDidChange(
     const IntSize& pluginSize,
     const IntRect& clipRect,
     const AffineTransform& pluginToRootViewTransform,
-    const IntRect& frameRectInWindowCoordinates,
     float contentsScaleFactor,
     const ShareableBitmap::Handle& backingStoreHandle) {
   ASSERT(m_plugin);
 
   m_pluginSize = pluginSize;
-  m_frameRectInWindowCoordinates = frameRectInWindowCoordinates;
 
   if (contentsScaleFactor != m_contentsScaleFactor) {
     m_contentsScaleFactor = contentsScaleFactor;
