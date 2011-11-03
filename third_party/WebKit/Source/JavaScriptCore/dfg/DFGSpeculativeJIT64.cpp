@@ -2230,9 +2230,9 @@ void SpeculativeJIT::compile(Node& node) {
                                   reinterpret_cast<void*>(ValueNull))));
         }
 
-        m_jit.move(
-            MacroAssembler::TrustedImmPtr(m_jit.codeBlock()->globalObject()),
-            scratchGPR);
+        m_jit.move(MacroAssembler::TrustedImmPtr(
+                       m_jit.globalObjectFor(node.codeOrigin)),
+                   scratchGPR);
         cellResult(scratchGPR, m_compileIndex);
         break;
       }
@@ -2351,7 +2351,7 @@ void SpeculativeJIT::compile(Node& node) {
 
       emitAllocateJSFinalObject(
           MacroAssembler::TrustedImmPtr(
-              m_jit.codeBlock()->globalObject()->emptyObjectStructure()),
+              m_jit.globalObjectFor(node.codeOrigin)->emptyObjectStructure()),
           resultGPR, scratchGPR, slowPath);
 
       MacroAssembler::Jump done = m_jit.jump();
@@ -2716,7 +2716,7 @@ void SpeculativeJIT::compile(Node& node) {
                 JITCompiler::Address(baseGPR, JSCell::structureOffset()),
                 JITCompiler::TrustedImmPtr(methodCheckData.structure)));
       if (methodCheckData.prototype !=
-          m_jit.codeBlock()->globalObject()->methodCallDummy()) {
+          m_jit.globalObjectFor(node.codeOrigin)->methodCallDummy()) {
         m_jit.move(JITCompiler::TrustedImmPtr(
                        methodCheckData.prototype->structureAddress()),
                    scratchGPR);
@@ -2774,7 +2774,7 @@ void SpeculativeJIT::compile(Node& node) {
     case GetGlobalVar: {
       GPRTemporary result(this);
 
-      JSVariableObject* globalObject = m_jit.codeBlock()->globalObject();
+      JSVariableObject* globalObject = m_jit.globalObjectFor(node.codeOrigin);
       m_jit.loadPtr(globalObject->addressOfRegisters(), result.gpr());
       m_jit.loadPtr(
           JITCompiler::addressForGlobalVar(result.gpr(), node.varNumber()),
@@ -2793,10 +2793,10 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg scratchReg = scratch.gpr();
 
       m_jit.move(
-          MacroAssembler::TrustedImmPtr(m_jit.codeBlock()->globalObject()),
+          MacroAssembler::TrustedImmPtr(m_jit.globalObjectFor(node.codeOrigin)),
           globalObjectReg);
 
-      writeBarrier(m_jit.codeBlock()->globalObject(), value.gpr(),
+      writeBarrier(m_jit.globalObjectFor(node.codeOrigin), value.gpr(),
                    node.child1(), WriteBarrierForVariableAccess, scratchReg);
 
       m_jit.loadPtr(MacroAssembler::Address(
@@ -2942,8 +2942,9 @@ void SpeculativeJIT::compile(Node& node) {
           &(m_jit.codeBlock()->globalResolveInfo(data.resolveInfoIndex));
 
       // Check Structure of global object
-      m_jit.move(JITCompiler::TrustedImmPtr(m_jit.codeBlock()->globalObject()),
-                 globalObjectGPR);
+      m_jit.move(
+          JITCompiler::TrustedImmPtr(m_jit.globalObjectFor(node.codeOrigin)),
+          globalObjectGPR);
       m_jit.move(JITCompiler::TrustedImmPtr(resolveInfoAddress),
                  resolveInfoGPR);
       m_jit.loadPtr(
