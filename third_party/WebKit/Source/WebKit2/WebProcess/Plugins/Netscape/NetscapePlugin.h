@@ -271,6 +271,9 @@ class NetscapePlugin : public Plugin {
 
   bool supportsSnapshotting() const;
 
+  // Convert the given point from plug-in coordinates to root view coordinates.
+  WebCore::IntPoint convertToRootView(const WebCore::IntPoint&) const;
+
 #if PLUGIN_ARCHITECTURE(WIN)
   static BOOL WINAPI hookedTrackPopupMenu(HMENU,
                                           UINT uFlags,
