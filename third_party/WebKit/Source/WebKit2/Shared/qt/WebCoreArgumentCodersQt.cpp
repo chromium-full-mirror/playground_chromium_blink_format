@@ -64,6 +64,7 @@ void ArgumentCoder<ResourceResponse>::encode(
   encoder->encode(
       static_cast<int64_t>(resourceResponse.expectedContentLength()));
   encoder->encode(resourceResponse.textEncodingName());
+  encoder->encode(resourceResponse.suggestedFilename());
 }
 
 bool ArgumentCoder<ResourceResponse>::decode(
@@ -90,6 +91,11 @@ bool ArgumentCoder<ResourceResponse>::decode(
   if (!decoder->decode(textEncodingName))
     return false;
   response.setTextEncodingName(textEncodingName);
+
+  String suggestedFilename;
+  if (!decoder->decode(suggestedFilename))
+    return false;
+  response.setSuggestedFilename(suggestedFilename);
 
   resourceResponse = response;
   return true;

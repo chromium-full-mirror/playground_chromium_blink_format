@@ -25,6 +25,7 @@
 #include <QtDeclarative/qquickpainteditem.h>
 
 class QBaseWebViewPrivate;
+class QWebDownloadItem;
 class QWebNavigationController;
 class QWebPreferences;
 
@@ -46,7 +47,7 @@ class QWEBKIT_EXPORT QBaseWebView : public QQuickPaintedItem {
  public:
   enum NavigationPolicy { UsePolicy, DownloadPolicy, IgnorePolicy };
 
-  enum ErrorType { EngineError, NetworkError, HttpError };
+  enum ErrorType { EngineError, NetworkError, HttpError, DownloadError };
   virtual ~QBaseWebView();
 
   // FIXME: We inherit from QQuickPaintedItem until QDesktopWebView works on top
@@ -75,6 +76,7 @@ class QWEBKIT_EXPORT QBaseWebView : public QQuickPaintedItem {
   void loadProgressChanged(int progress);
   void urlChanged(const QUrl& url);
   void messageReceived(const QVariantMap& message);
+  void downloadRequested(QWebDownloadItem* downloadItem);
 
  protected:
   QBaseWebView(QBaseWebViewPrivate& dd, QQuickItem* parent = 0);

@@ -43,6 +43,7 @@ namespace WebKit {
 
 class WebContext;
 class WebData;
+class WebPageProxy;
 
 class DownloadProxy : public APIObject {
  public:
@@ -67,6 +68,10 @@ class DownloadProxy : public APIObject {
                                           CoreIPC::MessageID,
                                           CoreIPC::ArgumentDecoder*,
                                           OwnPtr<CoreIPC::ArgumentEncoder>&);
+
+#if PLATFORM(QT)
+  void startTransfer(const String& filename);
+#endif
 
  private:
   explicit DownloadProxy(WebContext*);

@@ -94,6 +94,7 @@ class QDesktopWebViewPrivate : public QBaseWebViewPrivate,
   virtual void chooseFiles(WKOpenPanelResultListenerRef,
                            const QStringList& selectedFileNames,
                            QtViewInterface::FileChooserType);
+  virtual void downloadRequested(QWebDownloadItem* downloadItem);
 
   virtual void didMouseMoveOverElement(const QUrl&, const QString&);
 

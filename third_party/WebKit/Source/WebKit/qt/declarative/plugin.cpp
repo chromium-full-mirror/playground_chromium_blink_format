@@ -26,6 +26,7 @@
 #include "qdesktopwebview.h"
 #include "qtouchwebpage.h"
 #include "qtouchwebview.h"
+#include "qwebdownloaditem.h"
 #include "qwebnavigationcontroller.h"
 #include "qwebpreferences.h"
 
@@ -63,6 +64,9 @@ class WebKitQmlPlugin : public QDeclarativeExtensionPlugin {
     qmlRegisterUncreatableType<QNetworkReply>(
         uri, 3, 0, "NetworkReply",
         QObject::tr("Cannot create separate instance of NetworkReply"));
+    qmlRegisterUncreatableType<QWebDownloadItem>(
+        uri, 5, 0, "DownloadItem",
+        QObject::tr("Cannot create separate instance of DownloadItem"));
 #endif
   }
 };

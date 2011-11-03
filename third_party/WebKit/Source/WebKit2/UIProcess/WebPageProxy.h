@@ -596,6 +596,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 #if PLATFORM(QT)
   void findZoomableAreaForPoint(const WebCore::IntPoint&);
   void didReceiveMessageFromNavigatorQtObject(const String&);
+  void handleDownloadRequest(DownloadProxy*);
 #endif
 
   void advanceToNextMisspelling(bool startBeforeSelection) const;

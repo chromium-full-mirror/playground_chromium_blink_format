@@ -46,7 +46,7 @@ void Download::start(WebPage* initiatingWebPage) {
 
   m_qtDownloader = new QtFileDownloader(
       this, adoptPtr(manager->get(m_request.toNetworkRequest())));
-  m_qtDownloader->start();
+  m_qtDownloader->init();
 }
 
 void Download::startWithHandle(WebPage* initiatingPage,
@@ -56,6 +56,7 @@ void Download::startWithHandle(WebPage* initiatingPage,
   ASSERT(!m_qtDownloader);
   m_qtDownloader = new QtFileDownloader(
       this, adoptPtr(handle->getInternal()->m_job->release()));
+  m_qtDownloader->init();
 }
 
 void Download::cancel() {
@@ -71,7 +72,11 @@ void Download::platformInvalidate() {
 
 void Download::didDecideDestination(const String& destination,
                                     bool allowOverwrite) {
-  m_qtDownloader->decidedDestination(destination, allowOverwrite);
+  notImplemented();
+}
+
+void Download::startTransfer(const String& destination) {
+  m_qtDownloader->startTransfer(destination);
 }
 
 void Download::platformDidFinish() {

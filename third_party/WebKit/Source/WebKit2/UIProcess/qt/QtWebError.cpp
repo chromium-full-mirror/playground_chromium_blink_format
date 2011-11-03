@@ -56,3 +56,7 @@ QUrl QtWebError::url() const {
       adoptWK(WKErrorCopyFailingURL(error.get()));
   return WKURLCopyQUrl(failingURL.get());
 }
+
+QString QtWebError::description() const {
+  return WKStringCopyQString(WKErrorCopyLocalizedDescription(error.get()));
+}

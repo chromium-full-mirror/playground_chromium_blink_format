@@ -29,6 +29,10 @@
 #include <wtf/HashMap.h>
 #include <wtf/Noncopyable.h>
 
+namespace WTF {
+class String;
+}
+
 namespace WebCore {
 class ResourceHandle;
 class ResourceRequest;
@@ -60,6 +64,10 @@ class DownloadManager {
 
   void downloadFinished(Download*);
   bool isDownloading() const { return !m_downloads.isEmpty(); }
+
+#if PLATFORM(QT)
+  void startTransfer(uint64_t downloadID, const WTF::String& destination);
+#endif
 
  private:
   DownloadManager();

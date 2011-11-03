@@ -44,6 +44,10 @@ class Cursor;
 struct ViewportArguments;
 }
 
+#if PLATFORM(QT)
+class QtWebPageProxy;
+#endif
+
 namespace WebKit {
 
 class DrawingAreaProxy;
@@ -107,6 +111,7 @@ class PageClient {
   virtual void didFindZoomableArea(const WebCore::IntPoint&,
                                    const WebCore::IntRect&) = 0;
   virtual void didReceiveMessageFromNavigatorQtObject(const String&) = 0;
+  virtual void handleDownloadRequest(DownloadProxy*) = 0;
 #endif
 
 #if PLATFORM(QT) || PLATFORM(GTK)
