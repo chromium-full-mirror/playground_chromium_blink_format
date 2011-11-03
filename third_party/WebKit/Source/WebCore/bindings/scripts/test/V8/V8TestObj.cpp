@@ -795,6 +795,8 @@ static v8::Handle<v8::Value> voidMethodCallback(const v8::Arguments& args) {
 static v8::Handle<v8::Value> voidMethodWithArgsCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.voidMethodWithArgs");
+  if (args.Length() < 3)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
                                    args, 0, MissingIsUndefined)));
@@ -821,6 +823,8 @@ static v8::Handle<v8::Value> intMethodCallback(const v8::Arguments& args) {
 static v8::Handle<v8::Value> intMethodWithArgsCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.intMethodWithArgs");
+  if (args.Length() < 3)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
                                    args, 0, MissingIsUndefined)));
@@ -846,6 +850,8 @@ static v8::Handle<v8::Value> objMethodCallback(const v8::Arguments& args) {
 static v8::Handle<v8::Value> objMethodWithArgsCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.objMethodWithArgs");
+  if (args.Length() < 3)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
                                    args, 0, MissingIsUndefined)));
@@ -913,6 +919,8 @@ fail:
 static v8::Handle<v8::Value> serializedValueCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.serializedValue");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   bool serializedArgDidThrow = false;
   RefPtr<SerializedScriptValue> serializedArg =
@@ -925,6 +933,8 @@ static v8::Handle<v8::Value> serializedValueCallback(
 
 static v8::Handle<v8::Value> idbKeyCallback(const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.idbKey");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(RefPtr<IDBKey>, key,
                   createIDBKeyFromValue(
@@ -935,6 +945,8 @@ static v8::Handle<v8::Value> idbKeyCallback(const v8::Arguments& args) {
 
 static v8::Handle<v8::Value> optionsObjectCallback(const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.optionsObject");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(OptionsObject, oo,
                   MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined));
@@ -967,6 +979,8 @@ fail:
 static v8::Handle<v8::Value> customArgsAndExceptionCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.customArgsAndException");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
@@ -1037,6 +1051,8 @@ static v8::Handle<v8::Value> withDynamicFrameCallback(
 static v8::Handle<v8::Value> withDynamicFrameAndArgCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.withDynamicFrameAndArg");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
                                    args, 0, MissingIsUndefined)));
@@ -1050,6 +1066,8 @@ static v8::Handle<v8::Value> withDynamicFrameAndArgCallback(
 static v8::Handle<v8::Value> withDynamicFrameAndOptionalArgCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.withDynamicFrameAndOptionalArg");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
                                    args, 0, MissingIsUndefined)));
@@ -1072,6 +1090,8 @@ static v8::Handle<v8::Value> withDynamicFrameAndOptionalArgCallback(
 static v8::Handle<v8::Value> withDynamicFrameAndUserGestureCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.withDynamicFrameAndUserGesture");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
                                    args, 0, MissingIsUndefined)));
@@ -1086,6 +1106,8 @@ static v8::Handle<v8::Value> withDynamicFrameAndUserGestureCallback(
 static v8::Handle<v8::Value> withDynamicFrameAndUserGestureASADCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.withDynamicFrameAndUserGestureASAD");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
                                    args, 0, MissingIsUndefined)));
@@ -1196,6 +1218,8 @@ static v8::Handle<v8::Value> methodWithOptionalArgCallback(
 static v8::Handle<v8::Value> methodWithNonOptionalArgAndOptionalArgCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.methodWithNonOptionalArgAndOptionalArg");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, nonOpt, toInt32(MAYBE_MISSING_PARAMETER(
                                    args, 0, MissingIsUndefined)));
@@ -1212,6 +1236,8 @@ static v8::Handle<v8::Value> methodWithNonOptionalArgAndOptionalArgCallback(
 static v8::Handle<v8::Value> methodWithNonOptionalArgAndTwoOptionalArgsCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.methodWithNonOptionalArgAndTwoOptionalArgs");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, nonOpt, toInt32(MAYBE_MISSING_PARAMETER(
                                    args, 0, MissingIsUndefined)));
@@ -1234,6 +1260,8 @@ static v8::Handle<v8::Value> methodWithNonOptionalArgAndTwoOptionalArgsCallback(
 static v8::Handle<v8::Value> methodWithCallbackArgCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.methodWithCallbackArg");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   if (args.Length() <= 0 || !args[0]->IsObject())
     return throwError(TYPE_MISMATCH_ERR);
@@ -1246,6 +1274,8 @@ static v8::Handle<v8::Value> methodWithCallbackArgCallback(
 static v8::Handle<v8::Value> methodWithNonCallbackArgAndCallbackArgCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.methodWithNonCallbackArgAndCallbackArg");
+  if (args.Length() < 2)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, nonCallback, toInt32(MAYBE_MISSING_PARAMETER(
                                         args, 0, MissingIsUndefined)));
@@ -1297,6 +1327,8 @@ static v8::Handle<v8::Value> conditionalMethod3Callback(
 static v8::Handle<v8::Value> overloadedMethod1Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.overloadedMethod1");
+  if (args.Length() < 2)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
       TestObj*, objArg,
@@ -1315,6 +1347,8 @@ static v8::Handle<v8::Value> overloadedMethod1Callback(
 static v8::Handle<v8::Value> overloadedMethod2Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.overloadedMethod2");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
       TestObj*, objArg,
@@ -1336,6 +1370,8 @@ static v8::Handle<v8::Value> overloadedMethod2Callback(
 static v8::Handle<v8::Value> overloadedMethod3Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.overloadedMethod3");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, strArg,
@@ -1347,6 +1383,8 @@ static v8::Handle<v8::Value> overloadedMethod3Callback(
 static v8::Handle<v8::Value> overloadedMethod4Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.overloadedMethod4");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
                                    args, 0, MissingIsUndefined)));
@@ -1357,6 +1395,8 @@ static v8::Handle<v8::Value> overloadedMethod4Callback(
 static v8::Handle<v8::Value> overloadedMethod5Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.overloadedMethod5");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   if (args.Length() <= 0 || !args[0]->IsObject())
     return throwError(TYPE_MISMATCH_ERR);
@@ -1369,6 +1409,8 @@ static v8::Handle<v8::Value> overloadedMethod5Callback(
 static v8::Handle<v8::Value> overloadedMethod6Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.overloadedMethod6");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(RefPtr<DOMStringList>, listArg,
                   v8ValueToWebCoreDOMStringList(
@@ -1380,6 +1422,8 @@ static v8::Handle<v8::Value> overloadedMethod6Callback(
 static v8::Handle<v8::Value> overloadedMethod7Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.overloadedMethod7");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(RefPtr<DOMStringList>, arrayArg,
                   v8ValueToWebCoreDOMStringList(
@@ -1437,6 +1481,8 @@ static v8::Handle<v8::Value> classMethodWithOptionalCallback(
 static v8::Handle<v8::Value> enabledAtRuntimeMethod1Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.enabledAtRuntimeMethod1");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
       int, intArg,
@@ -1451,6 +1497,8 @@ static v8::Handle<v8::Value> enabledAtRuntimeMethod1Callback(
 static v8::Handle<v8::Value> enabledAtRuntimeMethod2Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.enabledAtRuntimeMethod2");
+  if (args.Length() < 1)
+    return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
       int, intArg,

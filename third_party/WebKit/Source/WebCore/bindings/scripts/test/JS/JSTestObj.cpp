@@ -1448,6 +1448,8 @@ jsTestObjPrototypeFunctionVoidMethodWithArgs(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 3)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   int intArg(
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
@@ -1488,6 +1490,8 @@ jsTestObjPrototypeFunctionIntMethodWithArgs(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 3)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   int intArg(
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
@@ -1531,6 +1535,8 @@ jsTestObjPrototypeFunctionObjMethodWithArgs(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 3)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   int intArg(
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
@@ -1619,6 +1625,8 @@ jsTestObjPrototypeFunctionSerializedValue(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   RefPtr<SerializedScriptValue> serializedArg(SerializedScriptValue::create(
       exec, MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
@@ -1634,6 +1642,8 @@ EncodedJSValue JSC_HOST_CALL jsTestObjPrototypeFunctionIdbKey(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   RefPtr<IDBKey> key(createIDBKeyFromValue(
       exec, MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
@@ -1650,6 +1660,8 @@ jsTestObjPrototypeFunctionOptionsObject(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   OptionsObject* oo(
       toOptionsObject(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
@@ -1711,6 +1723,8 @@ jsTestObjPrototypeFunctionCustomArgsAndException(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   ExceptionCode ec = 0;
   RefPtr<ScriptArguments> scriptArguments(createScriptArguments(exec, 1));
   size_t maxStackSize = imp->shouldCaptureFullStackTrace()
@@ -1733,6 +1747,8 @@ jsTestObjPrototypeFunctionAddEventListener(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 2)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   JSValue listener = exec->argument(1);
   if (!listener.isObject())
     return JSValue::encode(jsUndefined());
@@ -1751,6 +1767,8 @@ jsTestObjPrototypeFunctionRemoveEventListener(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 2)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   JSValue listener = exec->argument(1);
   if (!listener.isObject())
     return JSValue::encode(jsUndefined());
@@ -1786,6 +1804,8 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndArg(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   Frame* dynamicFrame = toDynamicFrame(exec);
   if (!dynamicFrame)
     return JSValue::encode(jsUndefined());
@@ -1805,6 +1825,8 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndOptionalArg(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   Frame* dynamicFrame = toDynamicFrame(exec);
   if (!dynamicFrame)
     return JSValue::encode(jsUndefined());
@@ -1835,6 +1857,8 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndUserGesture(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   Frame* dynamicFrame = toDynamicFrame(exec);
   if (!dynamicFrame)
     return JSValue::encode(jsUndefined());
@@ -1855,6 +1879,8 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndUserGestureASAD(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   Frame* dynamicFrame = toDynamicFrame(exec);
   if (!dynamicFrame)
     return JSValue::encode(jsUndefined());
@@ -1988,6 +2014,8 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndOptionalArg(
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   int nonOpt(
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
@@ -2015,6 +2043,8 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndTwoOptionalArgs(
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   int nonOpt(
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
@@ -2049,6 +2079,8 @@ jsTestObjPrototypeFunctionMethodWithCallbackArg(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   if (exec->argumentCount() <= 0 || !exec->argument(0).isObject()) {
     setDOMException(exec, TYPE_MISMATCH_ERR);
     return JSValue::encode(jsUndefined());
@@ -2068,6 +2100,8 @@ jsTestObjPrototypeFunctionMethodWithNonCallbackArgAndCallbackArg(
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 2)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   int nonCallback(
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
@@ -2157,6 +2191,8 @@ jsTestObjPrototypeFunctionOverloadedMethod1(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 2)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   TestObj* objArg(
       toTestObj(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
@@ -2180,6 +2216,8 @@ jsTestObjPrototypeFunctionOverloadedMethod2(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   TestObj* objArg(
       toTestObj(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
@@ -2207,6 +2245,8 @@ jsTestObjPrototypeFunctionOverloadedMethod3(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   const String& strArg(ustringToString(
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).isEmpty()
           ? UString()
@@ -2226,6 +2266,8 @@ jsTestObjPrototypeFunctionOverloadedMethod4(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   int intArg(
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
   if (exec->hadException())
@@ -2242,6 +2284,8 @@ jsTestObjPrototypeFunctionOverloadedMethod5(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   if (exec->argumentCount() <= 0 || !exec->argument(0).isObject()) {
     setDOMException(exec, TYPE_MISMATCH_ERR);
     return JSValue::encode(jsUndefined());
@@ -2260,6 +2304,8 @@ jsTestObjPrototypeFunctionOverloadedMethod6(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   DOMStringList* listArg(
       toDOMStringList(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
@@ -2276,6 +2322,8 @@ jsTestObjPrototypeFunctionOverloadedMethod7(ExecState* exec) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   DOMStringList* arrayArg(
       toDOMStringList(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
   if (exec->hadException())
