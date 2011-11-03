@@ -50,7 +50,9 @@ class CSSStyleRule : public CSSRule {
   void adoptSelectorVector(Vector<OwnPtr<CSSParserSelector>>& selectors) {
     m_selectorList.adoptSelectorVector(selectors);
   }
-  void setDeclaration(PassRefPtr<CSSMutableStyleDeclaration>);
+  void setDeclaration(PassRefPtr<CSSMutableStyleDeclaration> style) {
+    m_style = style;
+  }
 
   const CSSSelectorList& selectorList() const { return m_selectorList; }
   CSSMutableStyleDeclaration* declaration() { return m_style.get(); }
