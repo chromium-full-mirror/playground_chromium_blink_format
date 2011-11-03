@@ -34,7 +34,7 @@ class CSSCharsetRule : public CSSRule {
     return adoptRef(new CSSCharsetRule(parent, encoding));
   }
 
-  virtual ~CSSCharsetRule();
+  ~CSSCharsetRule();
 
   const String& encoding() const { return m_encoding; }
   void setEncoding(const String& encoding, ExceptionCode&) {

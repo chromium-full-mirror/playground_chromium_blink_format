@@ -38,7 +38,7 @@ class CSSPageRule : public CSSStyleRule {
     return adoptRef(new CSSPageRule(parent, sourceLine));
   }
 
-  virtual ~CSSPageRule();
+  ~CSSPageRule();
 
   String pageSelectorText() const;
 
