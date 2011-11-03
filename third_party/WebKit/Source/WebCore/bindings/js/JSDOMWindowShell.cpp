@@ -152,8 +152,8 @@ void JSDOMWindowShell::getOwnPropertyNames(JSObject* object,
                                            PropertyNameArray& propertyNames,
                                            EnumerationMode mode) {
   JSDOMWindowShell* thisObject = static_cast<JSDOMWindowShell*>(object);
-  thisObject->window()->methodTable()->getOwnPropertyNames(thisObject, exec,
-                                                           propertyNames, mode);
+  thisObject->window()->methodTable()->getOwnPropertyNames(
+      thisObject->window(), exec, propertyNames, mode);
 }
 
 void JSDOMWindowShell::defineGetter(JSObject* object,
