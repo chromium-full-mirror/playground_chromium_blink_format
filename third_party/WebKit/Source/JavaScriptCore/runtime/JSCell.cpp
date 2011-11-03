@@ -195,4 +195,9 @@ void JSCell::getOwnPropertyNames(JSObject*,
   ASSERT_NOT_REACHED();
 }
 
+UString JSCell::className(const JSObject*) {
+  ASSERT_NOT_REACHED();
+  return UString();
+}
+
 }  // namespace JSC

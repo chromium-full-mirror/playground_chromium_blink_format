@@ -201,7 +201,10 @@ CallIdentifier Profiler::createCallIdentifier(ExecState* exec,
         static_cast<InternalFunction*>(asObject(functionValue))->name(exec),
         defaultSourceURL, defaultLineNumber);
   return CallIdentifier(
-      makeUString("(", asObject(functionValue)->className(), " object)"),
+      makeUString("(", asObject(functionValue)
+                           ->methodTable()
+                           ->className(asObject(functionValue)),
+                  " object)"),
       defaultSourceURL, defaultLineNumber);
 }
 

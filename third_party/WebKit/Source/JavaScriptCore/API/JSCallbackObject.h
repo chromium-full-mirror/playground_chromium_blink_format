@@ -188,7 +188,7 @@ class JSCallbackObject : public Parent {
       OverridesGetPropertyNames | Parent::StructureFlags;
 
  private:
-  virtual UString className() const;
+  static UString className(const JSObject*);
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,

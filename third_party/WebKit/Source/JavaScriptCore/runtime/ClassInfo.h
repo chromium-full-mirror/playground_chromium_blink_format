@@ -105,6 +105,9 @@ struct MethodTable {
                                                  PropertyNameArray&,
                                                  EnumerationMode);
   GetOwnPropertyNamesFunctionPtr getOwnPropertyNames;
+
+  typedef UString (*ClassNameFunctionPtr)(const JSObject*);
+  ClassNameFunctionPtr className;
 };
 
 #define CREATE_MEMBER_CHECKER(member)                             \
@@ -143,6 +146,7 @@ struct MethodTable {
       &ClassName::defineSetter,              \
       &ClassName::defaultValue,              \
       &ClassName::getOwnPropertyNames,       \
+      &ClassName::className,                 \
   },                                         \
       sizeof(ClassName)
 

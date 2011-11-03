@@ -88,8 +88,10 @@ void JSDOMWindowShell::setWindow(PassRefPtr<DOMWindow> domWindow) {
 // JSObject methods
 // ----
 
-UString JSDOMWindowShell::className() const {
-  return window()->className();
+UString JSDOMWindowShell::className(const JSObject* object) {
+  const JSDOMWindowShell* thisObject =
+      static_cast<const JSDOMWindowShell*>(object);
+  return thisObject->window()->methodTable()->className(thisObject->window());
 }
 
 bool JSDOMWindowShell::getOwnPropertySlot(JSCell* cell,

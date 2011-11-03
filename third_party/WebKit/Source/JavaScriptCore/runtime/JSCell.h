@@ -175,6 +175,7 @@ class JSCell {
                                                           ExecState*,
                                                           PropertyNameArray&,
                                                           EnumerationMode);
+  static UString className(const JSObject*);
 
  private:
   WriteBarrier<Structure> m_structure;

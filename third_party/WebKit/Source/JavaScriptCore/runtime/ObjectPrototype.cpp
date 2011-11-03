@@ -234,8 +234,9 @@ EncodedJSValue JSC_HOST_CALL objectProtoFuncToString(ExecState* exec) {
     return JSValue::encode(jsNontrivialString(exec, thisValue.isUndefined()
                                                         ? "[object Undefined]"
                                                         : "[object Null]"));
+  JSObject* thisObject = thisValue.toObject(exec);
   return JSValue::encode(jsMakeNontrivialString(
-      exec, "[object ", thisValue.toObject(exec)->className(), "]"));
+      exec, "[object ", thisObject->methodTable()->className(thisObject), "]"));
 }
 
 }  // namespace JSC

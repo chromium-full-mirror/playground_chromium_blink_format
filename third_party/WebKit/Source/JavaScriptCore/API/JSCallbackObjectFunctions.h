@@ -116,12 +116,14 @@ void JSCallbackObject<Parent>::init(ExecState* exec) {
 }
 
 template <class Parent>
-UString JSCallbackObject<Parent>::className() const {
-  UString thisClassName = classRef()->className();
+UString JSCallbackObject<Parent>::className(const JSObject* object) {
+  const JSCallbackObject* thisObject =
+      static_cast<const JSCallbackObject*>(object);
+  UString thisClassName = thisObject->classRef()->className();
   if (!thisClassName.isEmpty())
     return thisClassName;
 
-  return Parent::className();
+  return Parent::className(object);
 }
 
 template <class Parent>

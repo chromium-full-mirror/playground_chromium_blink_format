@@ -54,8 +54,11 @@ void DebuggerActivation::visitChildren(JSCell* cell, SlotVisitor& visitor) {
     visitor.append(&thisObject->m_activation);
 }
 
-UString DebuggerActivation::className() const {
-  return m_activation->className();
+UString DebuggerActivation::className(const JSObject* object) {
+  const DebuggerActivation* thisObject =
+      static_cast<const DebuggerActivation*>(object);
+  return thisObject->m_activation->methodTable()->className(
+      thisObject->m_activation.get());
 }
 
 bool DebuggerActivation::getOwnPropertySlot(JSCell* cell,

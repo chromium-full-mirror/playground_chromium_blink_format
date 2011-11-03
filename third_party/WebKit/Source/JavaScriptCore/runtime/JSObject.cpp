@@ -105,8 +105,8 @@ void JSObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
 #endif
 }
 
-UString JSObject::className() const {
-  const ClassInfo* info = classInfo();
+UString JSObject::className(const JSObject* object) {
+  const ClassInfo* info = object->classInfo();
   ASSERT(info);
   return info->className;
 }

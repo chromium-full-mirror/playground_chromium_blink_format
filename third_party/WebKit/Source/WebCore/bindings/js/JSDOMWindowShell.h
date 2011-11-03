@@ -85,7 +85,7 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
                                          JSC::OverridesGetPropertyNames |
                                          Base::StructureFlags;
 
-  virtual JSC::UString className() const;
+  static JSC::UString className(const JSC::JSObject*);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
                                  const JSC::Identifier& propertyName,
