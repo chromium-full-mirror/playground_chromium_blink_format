@@ -70,6 +70,7 @@ class IDBRequest : public IDBCallbacks,
   void markEarlyDeath();
   bool resetReadyState(IDBTransaction*);
   void setCursorType(IDBCursorBackendInterface::CursorType);
+  void setCursor(PassRefPtr<IDBCursor>);
   IDBAny* source();
   void abort();
 
@@ -81,6 +82,7 @@ class IDBRequest : public IDBCallbacks,
   virtual void onSuccess(PassRefPtr<IDBKey>);
   virtual void onSuccess(PassRefPtr<IDBTransactionBackendInterface>);
   virtual void onSuccess(PassRefPtr<SerializedScriptValue>);
+  virtual void onSuccessWithContinuation();
   virtual void onBlocked();
 
   // ActiveDOMObject
@@ -114,6 +116,9 @@ class IDBRequest : public IDBCallbacks,
   virtual EventTargetData* eventTargetData();
   virtual EventTargetData* ensureEventTargetData();
 
+  void setResultCursor(PassRefPtr<IDBCursor>,
+                       IDBCursorBackendInterface::CursorType);
+
   RefPtr<IDBAny> m_source;
   RefPtr<IDBTransaction> m_transaction;
 
@@ -124,6 +129,7 @@ class IDBRequest : public IDBCallbacks,
 
   // Only used if the result type will be a cursor.
   IDBCursorBackendInterface::CursorType m_cursorType;
+  RefPtr<IDBCursor> m_cursor;
 
   EventTargetData m_eventTargetData;
 };

@@ -58,7 +58,8 @@ IDBRequest::IDBRequest(ScriptExecutionContext* context,
       m_transaction(transaction),
       m_readyState(LOADING),
       m_finished(false),
-      m_cursorType(IDBCursorBackendInterface::InvalidCursorType) {
+      m_cursorType(IDBCursorBackendInterface::InvalidCursorType),
+      m_cursor(0) {
   if (m_transaction) {
     m_transaction->registerRequest(this);
     IDBPendingTransactionMonitor::removePendingTransaction(
@@ -166,10 +167,17 @@ void IDBRequest::setCursorType(
   m_cursorType = cursorType;
 }
 
+void IDBRequest::setCursor(PassRefPtr<IDBCursor> cursor) {
+  // FIXME: Assert !m_cursor when the new onSuccessCursorContinue() callback is
+  // used.
+  m_cursor = cursor;
+}
+
 void IDBRequest::onError(PassRefPtr<IDBDatabaseError> error) {
   ASSERT(!m_errorCode && m_errorMessage.isNull() && !m_result);
   m_errorCode = error->code();
   m_errorMessage = error->message();
+  m_cursor.clear();
   enqueueEvent(Event::create(eventNames().errorEvent, true, true));
 }
 
@@ -186,12 +194,17 @@ void IDBRequest::onSuccess(PassRefPtr<DOMStringList> domStringList) {
 void IDBRequest::onSuccess(PassRefPtr<IDBCursorBackendInterface> backend) {
   ASSERT(!m_errorCode && m_errorMessage.isNull() && !m_result);
   ASSERT(m_cursorType != IDBCursorBackendInterface::InvalidCursorType);
+
+  RefPtr<IDBCursor> cursor;
   if (m_cursorType == IDBCursorBackendInterface::IndexKeyCursor)
-    m_result = IDBAny::create(
-        IDBCursor::create(backend, this, m_source.get(), m_transaction.get()));
+    cursor =
+        IDBCursor::create(backend, this, m_source.get(), m_transaction.get());
   else
-    m_result = IDBAny::create(IDBCursorWithValue::create(
-        backend, this, m_source.get(), m_transaction.get()));
+    cursor = IDBCursorWithValue::create(backend, this, m_source.get(),
+                                        m_transaction.get());
+
+  setResultCursor(cursor, m_cursorType);
+
   enqueueEvent(createSuccessEvent());
 }
 
@@ -237,6 +250,16 @@ void IDBRequest::onSuccess(
     PassRefPtr<SerializedScriptValue> serializedScriptValue) {
   ASSERT(!m_errorCode && m_errorMessage.isNull() && !m_result);
   m_result = IDBAny::create(serializedScriptValue);
+  m_cursor.clear();
+  enqueueEvent(createSuccessEvent());
+}
+
+void IDBRequest::onSuccessWithContinuation() {
+  ASSERT(!m_errorCode && m_errorMessage.isNull() && !m_result);
+  ASSERT(m_cursor);
+
+  setResultCursor(m_cursor, m_cursorType);
+  m_cursor.clear();
   enqueueEvent(createSuccessEvent());
 }
 
@@ -333,6 +356,16 @@ EventTargetData* IDBRequest::eventTargetData() {
 
 EventTargetData* IDBRequest::ensureEventTargetData() {
   return &m_eventTargetData;
+}
+
+void IDBRequest::setResultCursor(PassRefPtr<IDBCursor> prpCursor,
+                                 IDBCursorBackendInterface::CursorType type) {
+  if (type == IDBCursorBackendInterface::IndexKeyCursor) {
+    m_result = IDBAny::create(prpCursor);
+    return;
+  }
+
+  m_result = IDBAny::create(IDBCursorWithValue::fromCursor(prpCursor));
 }
 
 }  // namespace WebCore

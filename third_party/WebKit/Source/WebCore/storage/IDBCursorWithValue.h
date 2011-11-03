@@ -39,6 +39,7 @@ class IDBCursorWithValue : public IDBCursor {
       IDBRequest*,
       IDBAny* source,
       IDBTransaction*);
+  static PassRefPtr<IDBCursorWithValue> fromCursor(PassRefPtr<IDBCursor>);
   virtual ~IDBCursorWithValue();
 
   // The value attribute defined in the IDL is simply implemented in IDBCursor
