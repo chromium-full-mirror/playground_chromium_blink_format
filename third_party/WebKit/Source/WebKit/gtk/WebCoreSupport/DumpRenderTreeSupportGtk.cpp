@@ -779,7 +779,9 @@ void DumpRenderTreeSupportGtk::dumpConfigurationForViewport(
       arguments, /* default layout width for non-mobile pages */ 980,
       deviceWidth, deviceHeight, deviceDPI,
       IntSize(availableWidth, availableHeight));
-
+  restrictMinimumScaleFactorToViewportSize(
+      attrs, IntSize(availableWidth, availableHeight));
+  restrictScaleFactorToInitialScaleIfNotUserScalable(attrs);
   fprintf(
       stdout,
       "viewport size %dx%d scale %f with limits [%f, %f] and userScalable %f\n",

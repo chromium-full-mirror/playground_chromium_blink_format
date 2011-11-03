@@ -100,6 +100,8 @@ void QTouchWebViewPrivate::updateViewportConstraints() {
   WebCore::ViewportAttributes attr = WebCore::computeViewportAttributes(
       viewportArguments, wkPrefs->layoutFallbackWidth(), wkPrefs->deviceWidth(),
       wkPrefs->deviceHeight(), wkPrefs->deviceDPI(), availableSize);
+  WebCore::restrictMinimumScaleFactorToViewport(attr, availableSize);
+  WebCore::restrictScaleFactorToInitialScaleIfNotUserScalable(attr);
 
   QtViewportInteractionEngine::Constraints newConstraints;
   newConstraints.initialScale = attr.initialScale;

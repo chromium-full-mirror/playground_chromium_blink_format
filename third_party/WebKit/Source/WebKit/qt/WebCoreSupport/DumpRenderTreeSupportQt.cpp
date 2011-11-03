@@ -776,6 +776,8 @@ QString DumpRenderTreeSupportQt::viewportAsText(QWebPage* page,
       /* device-width  */ deviceSize.width(),
       /* device-height */ deviceSize.height(),
       /* device-dpi    */ deviceDPI, availableSize);
+  WebCore::restrictMinimumScaleFactorToViewportSize(conf, availableSize);
+  WebCore::restrictScaleFactorToInitialScaleIfNotUserScalable(conf);
 
   QString res;
   res = res.sprintf(

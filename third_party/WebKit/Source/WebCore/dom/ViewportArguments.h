@@ -105,6 +105,10 @@ ViewportAttributes computeViewportAttributes(ViewportArguments args,
                                              int deviceHeight,
                                              int deviceDPI,
                                              IntSize visibleViewport);
+void restrictMinimumScaleFactorToViewportSize(ViewportAttributes& result,
+                                              IntSize visibleViewport);
+void restrictScaleFactorToInitialScaleIfNotUserScalable(
+    ViewportAttributes& result);
 
 void setViewportFeature(const String& keyString,
                         const String& valueString,

@@ -2817,6 +2817,9 @@ String WebPage::viewportConfigurationAsText(int deviceDPI,
       arguments, /* default layout width for non-mobile pages */ 980,
       deviceWidth, deviceHeight, deviceDPI,
       IntSize(availableWidth, availableHeight));
+  WebCore::restrictMinimumScaleFactorToViewportSize(
+      attrs, IntSize(availableWidth, availableHeight));
+  WebCore::restrictScaleFactorToInitialScaleIfNotUserScalable(attrs);
   return String::format(
       "viewport size %dx%d scale %f with limits [%f, %f] and userScalable %f\n",
       attrs.layoutSize.width(), attrs.layoutSize.height(), attrs.initialScale,
