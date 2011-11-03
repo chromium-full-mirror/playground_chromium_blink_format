@@ -56,10 +56,10 @@ QtDesktopWebPageProxy::QtDesktopWebPageProxy(
     WKContextRef context,
     WKPageGroupRef pageGroup)
     : QtWebPageProxy(desktopWebView, desktopWebView, context, pageGroup) {
-  init();
   QWebPreferencesPrivate::get(preferences())
       ->setAttribute(QWebPreferencesPrivate::AcceleratedCompositingEnabled,
                      false);
+  init();
 }
 
 PassOwnPtr<DrawingAreaProxy> QtDesktopWebPageProxy::createDrawingAreaProxy() {
