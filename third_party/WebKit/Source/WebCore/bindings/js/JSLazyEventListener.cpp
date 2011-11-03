@@ -30,6 +30,7 @@
 #include <runtime/JSLock.h>
 #include <wtf/RefCountedLeakCounter.h>
 #include <wtf/StdLibExtras.h>
+#include <wtf/text/TextPosition.h>
 
 using namespace JSC;
 
@@ -44,7 +45,7 @@ JSLazyEventListener::JSLazyEventListener(const String& functionName,
                                          const String& code,
                                          Node* node,
                                          const String& sourceURL,
-                                         int lineNumber,
+                                         const TextPosition& position,
                                          JSObject* wrapper,
                                          DOMWrapperWorld* isolatedWorld)
     : JSEventListener(0, wrapper, true, isolatedWorld),
@@ -52,7 +53,7 @@ JSLazyEventListener::JSLazyEventListener(const String& functionName,
       m_eventParameterName(eventParameterName),
       m_code(code),
       m_sourceURL(sourceURL),
-      m_lineNumber(lineNumber),
+      m_position(position),
       m_originalNode(node) {
   // We don't retain the original node because we assume it
   // will stay alive as long as this handler object is around
@@ -64,8 +65,8 @@ JSLazyEventListener::JSLazyEventListener(const String& functionName,
   // created with
   // a setAttribute call from JavaScript, so make the line number 1 in that
   // case.
-  if (m_lineNumber == 0)
-    m_lineNumber = 1;
+  if (m_position == TextPosition::belowRangePosition())
+    m_position = TextPosition::minimumPosition();
 
 #ifndef NDEBUG
   eventListenerCounter.increment();
@@ -111,7 +112,7 @@ JSObject* JSLazyEventListener::initializeJSFunction(
   JSObject* jsFunction = constructFunctionSkippingEvalEnabledCheck(
       exec, exec->lexicalGlobalObject(), args,
       Identifier(exec, stringToUString(m_functionName)),
-      stringToUString(m_sourceURL), m_lineNumber);  // FIXME: is globalExec ok?
+      stringToUString(m_sourceURL), m_position);  // FIXME: is globalExec ok?
   if (exec->hadException()) {
     reportCurrentException(exec);
     exec->clearException();

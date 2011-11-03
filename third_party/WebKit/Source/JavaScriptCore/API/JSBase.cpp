@@ -54,8 +54,10 @@ JSValueRef JSEvaluateScript(JSContextRef ctx,
 
   // evaluate sets "this" to the global object if it is NULL
   JSGlobalObject* globalObject = exec->dynamicGlobalObject();
-  SourceCode source =
-      makeSource(script->ustring(), sourceURL->ustring(), startingLineNumber);
+  SourceCode source = makeSource(
+      script->ustring(), sourceURL->ustring(),
+      TextPosition(OrdinalNumber::fromOneBasedInt(startingLineNumber),
+                   OrdinalNumber::first()));
 
   JSValue evaluationException;
   JSValue returnValue =
@@ -83,8 +85,10 @@ bool JSCheckScriptSyntax(JSContextRef ctx,
   ExecState* exec = toJS(ctx);
   APIEntryShim entryShim(exec);
 
-  SourceCode source =
-      makeSource(script->ustring(), sourceURL->ustring(), startingLineNumber);
+  SourceCode source = makeSource(
+      script->ustring(), sourceURL->ustring(),
+      TextPosition(OrdinalNumber::fromOneBasedInt(startingLineNumber),
+                   OrdinalNumber::first()));
 
   JSValue syntaxException;
   bool isValidSyntax = checkSyntax(exec->dynamicGlobalObject()->globalExec(),

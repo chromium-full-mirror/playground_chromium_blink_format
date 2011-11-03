@@ -62,6 +62,7 @@ class CachedScriptSourceProvider : public ScriptSourceProvider,
  private:
   CachedScriptSourceProvider(CachedScript* cachedScript)
       : ScriptSourceProvider(stringToUString(cachedScript->response().url()),
+                             TextPosition::minimumPosition(),
                              cachedScript->sourceProviderCache()),
         m_cachedScript(cachedScript) {
     m_cachedScript->addClient(this);

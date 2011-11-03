@@ -24,6 +24,10 @@
 
 #include "InternalFunction.h"
 
+namespace WTF {
+class TextPosition;
+}
+
 namespace JSC {
 
 class FunctionPrototype;
@@ -64,7 +68,7 @@ JSObject* constructFunction(ExecState*,
                             const ArgList&,
                             const Identifier& functionName,
                             const UString& sourceURL,
-                            int lineNumber);
+                            const WTF::TextPosition&);
 JSObject* constructFunction(ExecState*, JSGlobalObject*, const ArgList&);
 
 JSObject* constructFunctionSkippingEvalEnabledCheck(ExecState*,
@@ -72,7 +76,7 @@ JSObject* constructFunctionSkippingEvalEnabledCheck(ExecState*,
                                                     const ArgList&,
                                                     const Identifier&,
                                                     const UString&,
-                                                    int lineNumber);
+                                                    const WTF::TextPosition&);
 
 }  // namespace JSC
 

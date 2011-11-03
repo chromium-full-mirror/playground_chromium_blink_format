@@ -23,6 +23,7 @@
 
 #include "JSEventListener.h"
 #include "PlatformString.h"
+#include <wtf/text/TextPosition.h>
 
 namespace WebCore {
 
@@ -36,11 +37,11 @@ class JSLazyEventListener : public JSEventListener {
       const String& code,
       Node* node,
       const String& sourceURL,
-      int lineNumber,
+      const TextPosition& position,
       JSC::JSObject* wrapper,
       DOMWrapperWorld* isolatedWorld) {
     return adoptRef(new JSLazyEventListener(functionName, eventParameterName,
-                                            code, node, sourceURL, lineNumber,
+                                            code, node, sourceURL, position,
                                             wrapper, isolatedWorld));
   }
   virtual ~JSLazyEventListener();
@@ -51,7 +52,7 @@ class JSLazyEventListener : public JSEventListener {
                       const String& code,
                       Node*,
                       const String& sourceURL,
-                      int lineNumber,
+                      const TextPosition&,
                       JSC::JSObject* wrapper,
                       DOMWrapperWorld* isolatedWorld);
 
@@ -62,7 +63,7 @@ class JSLazyEventListener : public JSEventListener {
   mutable String m_eventParameterName;
   mutable String m_code;
   mutable String m_sourceURL;
-  int m_lineNumber;
+  TextPosition m_position;
   Node* m_originalNode;
 };
 

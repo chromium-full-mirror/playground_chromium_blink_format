@@ -55,7 +55,7 @@ PassRefPtr<JSLazyEventListener> createAttributeEventListener(Node* node,
   if (attr->isNull())
     return 0;
 
-  int lineNumber = 1;
+  TextPosition position = TextPosition::minimumPosition();
   String sourceURL;
 
   // FIXME: We should be able to provide accurate source information for
@@ -66,13 +66,13 @@ PassRefPtr<JSLazyEventListener> createAttributeEventListener(Node* node,
     if (!scriptController->canExecuteScripts(AboutToExecuteScript))
       return 0;
 
-    lineNumber = scriptController->eventHandlerLineNumber();
+    position = scriptController->eventHandlerPosition();
     sourceURL = node->document()->url().string();
   }
 
   return JSLazyEventListener::create(
       attr->localName().string(), eventParameterName(node->isSVGElement()),
-      attr->value(), node, sourceURL, lineNumber, 0, mainThreadNormalWorld());
+      attr->value(), node, sourceURL, position, 0, mainThreadNormalWorld());
 }
 
 PassRefPtr<JSLazyEventListener> createAttributeEventListener(Frame* frame,
@@ -84,20 +84,17 @@ PassRefPtr<JSLazyEventListener> createAttributeEventListener(Frame* frame,
   if (attr->isNull())
     return 0;
 
-  int lineNumber = 1;
-  String sourceURL;
-
   ScriptController* scriptController = frame->script();
   if (!scriptController->canExecuteScripts(AboutToExecuteScript))
     return 0;
 
-  lineNumber = scriptController->eventHandlerLineNumber();
-  sourceURL = frame->document()->url().string();
+  TextPosition position = scriptController->eventHandlerPosition();
+  String sourceURL = frame->document()->url().string();
   JSObject* wrapper = toJSDOMWindow(frame, mainThreadNormalWorld());
   return JSLazyEventListener::create(
       attr->localName().string(),
       eventParameterName(frame->document()->isSVGDocument()), attr->value(), 0,
-      sourceURL, lineNumber, wrapper, mainThreadNormalWorld());
+      sourceURL, position, wrapper, mainThreadNormalWorld());
 }
 
 String eventListenerHandlerBody(Document* document,

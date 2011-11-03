@@ -35,8 +35,9 @@ namespace WebCore {
 class ScriptSourceProvider : public JSC::SourceProvider {
  public:
   ScriptSourceProvider(const JSC::UString& url,
+                       const TextPosition& startPosition,
                        JSC::SourceProviderCache* cache = 0)
-      : SourceProvider(url, cache) {}
+      : SourceProvider(url, startPosition, cache) {}
 
   virtual const String& source() const = 0;
 };

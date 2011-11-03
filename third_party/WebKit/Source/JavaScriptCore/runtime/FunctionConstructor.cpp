@@ -92,12 +92,12 @@ JSObject* constructFunction(ExecState* exec,
                             const ArgList& args,
                             const Identifier& functionName,
                             const UString& sourceURL,
-                            int lineNumber) {
+                            const TextPosition& position) {
   if (!globalObject->evalEnabled())
     return throwError(
         exec, createEvalError(exec, "Function constructor is disabled"));
   return constructFunctionSkippingEvalEnabledCheck(
-      exec, globalObject, args, functionName, sourceURL, lineNumber);
+      exec, globalObject, args, functionName, sourceURL, position);
 }
 
 JSObject* constructFunctionSkippingEvalEnabledCheck(
@@ -106,7 +106,7 @@ JSObject* constructFunctionSkippingEvalEnabledCheck(
     const ArgList& args,
     const Identifier& functionName,
     const UString& sourceURL,
-    int lineNumber) {
+    const TextPosition& position) {
   // Functions need to have a space following the opening { due to for web
   // compatibility
   // see https://bugs.webkit.org/show_bug.cgi?id=24350
@@ -132,7 +132,7 @@ JSObject* constructFunctionSkippingEvalEnabledCheck(
   }
 
   JSGlobalData& globalData = globalObject->globalData();
-  SourceCode source = makeSource(program, sourceURL, lineNumber);
+  SourceCode source = makeSource(program, sourceURL, position);
   JSObject* exception = 0;
   FunctionExecutable* function = FunctionExecutable::fromGlobalCode(
       functionName, exec, exec->dynamicGlobalObject()->debugger(), source,
@@ -153,7 +153,8 @@ JSObject* constructFunction(ExecState* exec,
                             JSGlobalObject* globalObject,
                             const ArgList& args) {
   return constructFunction(exec, globalObject, args,
-                           Identifier(exec, "anonymous"), UString(), 1);
+                           Identifier(exec, "anonymous"), UString(),
+                           TextPosition::minimumPosition());
 }
 
 }  // namespace JSC
