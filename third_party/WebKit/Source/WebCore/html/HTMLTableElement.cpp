@@ -456,8 +456,7 @@ void HTMLTableElement::additionalAttributeStyleDecls(
   CSSMappedAttributeDeclaration* decl =
       getMappedAttributeDecl(ePersistent, tableborderAttr, borderValue);
   if (!decl) {
-    decl =
-        CSSMappedAttributeDeclaration::create().releaseRef();  // This single
+    decl = CSSMappedAttributeDeclaration::create().leakRef();  // This single
                                                                // ref pins us in
                                                                // the table
                                                                // until the
@@ -521,8 +520,7 @@ void HTMLTableElement::addSharedCellBordersDecl(
   CSSMappedAttributeDeclaration* decl =
       getMappedAttributeDecl(ePersistent, cellborderAttr, cellborderValue);
   if (!decl) {
-    decl =
-        CSSMappedAttributeDeclaration::create().releaseRef();  // This single
+    decl = CSSMappedAttributeDeclaration::create().leakRef();  // This single
                                                                // ref pins us in
                                                                // the table
                                                                // until the
@@ -618,8 +616,7 @@ void HTMLTableElement::addSharedGroupDecls(
   CSSMappedAttributeDeclaration* decl =
       getMappedAttributeDecl(ePersistent, rulesAttr, rulesValue);
   if (!decl) {
-    decl =
-        CSSMappedAttributeDeclaration::create().releaseRef();  // This single
+    decl = CSSMappedAttributeDeclaration::create().leakRef();  // This single
                                                                // ref pins us in
                                                                // the table
                                                                // until the

@@ -41,5 +41,5 @@ WKGeolocationPositionRef WKGeolocationPositionCreate(double timestamp,
                                                      double accuracy) {
   RefPtr<WebGeolocationPosition> position =
       WebGeolocationPosition::create(timestamp, latitude, longitude, accuracy);
-  return toAPI(position.release().releaseRef());
+  return toAPI(position.release().leakRef());
 }

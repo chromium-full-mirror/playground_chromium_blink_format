@@ -41,7 +41,7 @@ WKViewRef WKViewCreate(RECT rect,
                        HWND parentWindow) {
   RefPtr<WebView> view = WebView::create(rect, toImpl(contextRef),
                                          toImpl(pageGroupRef), parentWindow);
-  return toAPI(view.release().releaseRef());
+  return toAPI(view.release().leakRef());
 }
 
 HWND WKViewGetWindow(WKViewRef viewRef) {

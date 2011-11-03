@@ -41,33 +41,33 @@ WKTypeID WKDatabaseManagerGetTypeID() {
 
 WKStringRef WKDatabaseManagerGetOriginKey() {
   static WebString* key =
-      WebString::create(WebDatabaseManagerProxy::originKey()).releaseRef();
+      WebString::create(WebDatabaseManagerProxy::originKey()).leakRef();
   return toAPI(key);
 }
 
 WKStringRef WKDatabaseManagerGetOriginQuotaKey() {
   static WebString* key =
-      WebString::create(WebDatabaseManagerProxy::originQuotaKey()).releaseRef();
+      WebString::create(WebDatabaseManagerProxy::originQuotaKey()).leakRef();
   return toAPI(key);
 }
 
 WKStringRef WKDatabaseManagerGetOriginUsageKey() {
   static WebString* key =
-      WebString::create(WebDatabaseManagerProxy::originUsageKey()).releaseRef();
+      WebString::create(WebDatabaseManagerProxy::originUsageKey()).leakRef();
   return toAPI(key);
 }
 
 WKStringRef WKDatabaseManagerGetDatabaseDetailsKey() {
   static WebString* key =
       WebString::create(WebDatabaseManagerProxy::databaseDetailsKey())
-          .releaseRef();
+          .leakRef();
   return toAPI(key);
 }
 
 WKStringRef WKDatabaseManagerGetDatabaseDetailsNameKey() {
   static WebString* key =
       WebString::create(WebDatabaseManagerProxy::databaseDetailsNameKey())
-          .releaseRef();
+          .leakRef();
   return toAPI(key);
 }
 
@@ -75,7 +75,7 @@ WKStringRef WKDatabaseManagerGetDatabaseDetailsDisplayNameKey() {
   static WebString* key =
       WebString::create(
           WebDatabaseManagerProxy::databaseDetailsDisplayNameKey())
-          .releaseRef();
+          .leakRef();
   return toAPI(key);
 }
 
@@ -83,7 +83,7 @@ WKStringRef WKDatabaseManagerGetDatabaseDetailsExpectedUsageKey() {
   static WebString* key =
       WebString::create(
           WebDatabaseManagerProxy::databaseDetailsExpectedUsageKey())
-          .releaseRef();
+          .leakRef();
   return toAPI(key);
 }
 
@@ -91,7 +91,7 @@ WKStringRef WKDatabaseManagerGetDatabaseDetailsCurrentUsageKey() {
   static WebString* key =
       WebString::create(
           WebDatabaseManagerProxy::databaseDetailsCurrentUsageKey())
-          .releaseRef();
+          .leakRef();
   return toAPI(key);
 }
 

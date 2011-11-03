@@ -53,7 +53,7 @@ void WebNodeList::assign(const WebNodeList& other) {
 }
 
 WebNodeList::WebNodeList(const PassRefPtr<NodeList>& col)
-    : m_private(static_cast<NodeList*>(col.releaseRef())) {}
+    : m_private(static_cast<NodeList*>(col.leakRef())) {}
 
 void WebNodeList::assign(NodeList* p) {
   // p is already ref'd for us by the caller

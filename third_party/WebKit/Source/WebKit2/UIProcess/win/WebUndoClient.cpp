@@ -41,7 +41,7 @@ void WebUndoClient::registerEditCommand(
 
   RefPtr<WebEditCommandProxy> command = prpCommand;
   m_client.registerEditCommand(
-      toAPI(view), toAPI(command.release().releaseRef()),
+      toAPI(view), toAPI(command.release().leakRef()),
       (undoOrRedo == WebPageProxy::Undo) ? kWKViewUndo : kWKViewRedo,
       m_client.clientInfo);
 }

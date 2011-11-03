@@ -49,7 +49,7 @@ class WebPrivatePtr {
   bool isNull() const { return !m_ptr; }
 
 #if WEBKIT_IMPLEMENTATION
-  WebPrivatePtr(const PassRefPtr<T>& prp) : m_ptr(prp.releaseRef()) {}
+  WebPrivatePtr(const PassRefPtr<T>& prp) : m_ptr(prp.leakRef()) {}
 
   void reset() { assign(0); }
 
@@ -62,7 +62,7 @@ class WebPrivatePtr {
   }
 
   WebPrivatePtr<T>& operator=(const PassRefPtr<T>& prp) {
-    assign(prp.releaseRef());
+    assign(prp.leakRef());
     return *this;
   }
 

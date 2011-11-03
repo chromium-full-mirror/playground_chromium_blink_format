@@ -43,7 +43,7 @@ WKGrammarDetailRef WKGrammarDetailCreate(int location,
                                          WKStringRef userDescription) {
   RefPtr<WebGrammarDetail> detail = WebGrammarDetail::create(
       location, length, toImpl(guesses), toWTFString(userDescription));
-  return toAPI(detail.release().releaseRef());
+  return toAPI(detail.release().leakRef());
 }
 
 int WKGrammarDetailGetLocation(WKGrammarDetailRef grammarDetailRef) {

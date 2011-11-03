@@ -195,8 +195,8 @@ struct HashAndUTF8CharactersTranslator {
                         const HashAndUTF8Characters& buffer,
                         unsigned hash) {
     UChar* target;
-    location = StringImpl::createUninitialized(buffer.utf16Length, target)
-                   .releaseRef();
+    location =
+        StringImpl::createUninitialized(buffer.utf16Length, target).leakRef();
 
     const char* source = buffer.characters;
     if (convertUTF8ToUTF16(&source, source + buffer.length, &target,

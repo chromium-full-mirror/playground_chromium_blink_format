@@ -62,7 +62,7 @@ WebScriptWorld::~WebScriptWorld() {
 
 WebScriptWorld* WebScriptWorld::standardWorld() {
   static WebScriptWorld* standardWorld =
-      createInstance(mainThreadNormalWorld()).releaseRef();
+      createInstance(mainThreadNormalWorld()).leakRef();
   return standardWorld;
 }
 

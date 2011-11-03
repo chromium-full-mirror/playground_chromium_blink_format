@@ -248,7 +248,7 @@ Ewk_History_Item* ewk_history_item_new(const char* uri, const char* title) {
   WTF::RefPtr<WebCore::HistoryItem> core =
       WebCore::HistoryItem::create(u, t, 0);
   Ewk_History_Item* item =
-      ewk_history_item_new_from_core(core.release().releaseRef());
+      ewk_history_item_new_from_core(core.release().leakRef());
   return item;
 }
 
