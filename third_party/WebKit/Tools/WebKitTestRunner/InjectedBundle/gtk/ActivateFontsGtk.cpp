@@ -173,17 +173,12 @@ void inititializeFontConfigSetting() {
           config, reinterpret_cast<FcChar8*>(ahemFontFilename.get())))
     g_error("Could not load font at %s!", ahemFontFilename.get());
 
-  static const char* fontFilenames[] = {"ColorBits.ttf",
-                                        "WebKitWeightWatcher100.ttf",
-                                        "WebKitWeightWatcher200.ttf",
-                                        "WebKitWeightWatcher300.ttf",
-                                        "WebKitWeightWatcher400.ttf",
-                                        "WebKitWeightWatcher500.ttf",
-                                        "WebKitWeightWatcher600.ttf",
-                                        "WebKitWeightWatcher700.ttf",
-                                        "WebKitWeightWatcher800.ttf",
-                                        "WebKitWeightWatcher900.ttf",
-                                        0};
+  static const char* fontFilenames[] = {
+      "WebKitWeightWatcher100.ttf", "WebKitWeightWatcher200.ttf",
+      "WebKitWeightWatcher300.ttf", "WebKitWeightWatcher400.ttf",
+      "WebKitWeightWatcher500.ttf", "WebKitWeightWatcher600.ttf",
+      "WebKitWeightWatcher700.ttf", "WebKitWeightWatcher800.ttf",
+      "WebKitWeightWatcher900.ttf", 0};
 
   for (size_t i = 0; fontFilenames[i]; ++i) {
     GOwnPtr<gchar> fontFilename(g_build_filename(
