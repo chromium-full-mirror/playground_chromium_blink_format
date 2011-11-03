@@ -171,7 +171,10 @@ class JSObject : public JSCell {
                               ExecState*,
                               PreferredPrimitiveType);
 
-  virtual bool hasInstance(ExecState*, JSValue, JSValue prototypeProperty);
+  static bool hasInstance(JSObject*,
+                          ExecState*,
+                          JSValue,
+                          JSValue prototypeProperty);
 
   virtual void getPropertyNames(
       ExecState*,
