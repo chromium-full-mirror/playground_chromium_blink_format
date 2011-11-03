@@ -4000,8 +4000,7 @@ PassRefPtr<CSSWrapShape> CSSParser::parseWrapShapeRect(
     if (!validUnit(argument, FLength, m_strict))
       return 0;
 
-    RefPtr<CSSPrimitiveValue> length = primitiveValueCache()->createValue(
-        argument->fValue, (CSSPrimitiveValue::UnitTypes)argument->unit);
+    RefPtr<CSSPrimitiveValue> length = createPrimitiveNumericValue(argument);
     ASSERT(argumentNumber < 6);
     switch (argumentNumber) {
       case 0:
@@ -4054,8 +4053,7 @@ PassRefPtr<CSSWrapShape> CSSParser::parseWrapShapeCircle(
     if (!validUnit(argument, FLength, m_strict))
       return 0;
 
-    RefPtr<CSSPrimitiveValue> length = primitiveValueCache()->createValue(
-        argument->fValue, (CSSPrimitiveValue::UnitTypes)argument->unit);
+    RefPtr<CSSPrimitiveValue> length = createPrimitiveNumericValue(argument);
     ASSERT(argumentNumber < 3);
     switch (argumentNumber) {
       case 0:
@@ -4098,8 +4096,7 @@ PassRefPtr<CSSWrapShape> CSSParser::parseWrapShapeEllipse(
     if (!validUnit(argument, FLength, m_strict))
       return 0;
 
-    RefPtr<CSSPrimitiveValue> length = primitiveValueCache()->createValue(
-        argument->fValue, (CSSPrimitiveValue::UnitTypes)argument->unit);
+    RefPtr<CSSPrimitiveValue> length = createPrimitiveNumericValue(argument);
     ASSERT(argumentNumber < 4);
     switch (argumentNumber) {
       case 0:
@@ -4172,10 +4169,8 @@ PassRefPtr<CSSWrapShape> CSSParser::parseWrapShapePolygon(
     if (!argumentY || !validUnit(argumentY, FLength, m_strict))
       return 0;
 
-    RefPtr<CSSPrimitiveValue> xLength = primitiveValueCache()->createValue(
-        argumentX->fValue, (CSSPrimitiveValue::UnitTypes)argumentX->unit);
-    RefPtr<CSSPrimitiveValue> yLength = primitiveValueCache()->createValue(
-        argumentY->fValue, (CSSPrimitiveValue::UnitTypes)argumentY->unit);
+    RefPtr<CSSPrimitiveValue> xLength = createPrimitiveNumericValue(argumentX);
+    RefPtr<CSSPrimitiveValue> yLength = createPrimitiveNumericValue(argumentY);
 
     shape->appendPoint(xLength.release(), yLength.release());
 
