@@ -712,7 +712,7 @@ void NetscapePlugin::geometryDidChange(
 
   // If the plug-in doesn't want window relative coordinates, we don't need to
   // call setWindow unless its size or clip rect changes.
-  if (!wantsWindowRelativeCoordinates() && m_pluginSize == pluginSize &&
+  if (!wantsWindowRelativeNPWindowCoordinates() && m_pluginSize == pluginSize &&
       m_clipRect == clipRect)
     shouldCallWindow = false;
 
