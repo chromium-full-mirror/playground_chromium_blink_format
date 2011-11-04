@@ -69,7 +69,7 @@ class RenderImage : public RenderReplaced {
 
   virtual void imageChanged(WrappedImagePtr, const IntRect* = 0);
 
-  virtual void paintIntoRect(GraphicsContext*, const IntRect&);
+  virtual void paintIntoRect(GraphicsContext*, const LayoutRect&);
   virtual void paint(PaintInfo&, const LayoutPoint&);
 
   virtual void intrinsicSizeChanged() {
@@ -83,7 +83,7 @@ class RenderImage : public RenderReplaced {
   virtual bool isImage() const { return true; }
   virtual bool isRenderImage() const { return true; }
 
-  virtual void paintReplaced(PaintInfo&, const IntPoint&);
+  virtual void paintReplaced(PaintInfo&, const LayoutPoint&);
 
   virtual bool backgroundIsObscured() const;
 

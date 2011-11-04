@@ -69,7 +69,7 @@ class SVGImageChromeClient : public EmptyChromeClient {
  private:
   virtual void chromeDestroyed() { m_image = 0; }
 
-  virtual void invalidateContentsAndWindow(const LayoutRect& r, bool) {
+  virtual void invalidateContentsAndWindow(const IntRect& r, bool) {
     if (m_image && m_image->imageObserver())
       m_image->imageObserver()->changedInRect(m_image, r);
   }

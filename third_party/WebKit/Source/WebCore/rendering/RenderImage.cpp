@@ -219,7 +219,7 @@ void RenderImage::imageDimensionsChanged(bool imageSizeChanged,
   }
 
   if (shouldRepaint) {
-    IntRect repaintRect;
+    LayoutRect repaintRect;
     if (rect) {
       // The image changed rect is in source image coordinates (pre-zooming),
       // so map from the bounds of the image to the contentsBox.
@@ -416,7 +416,8 @@ void RenderImage::areaElementFocusChanged(HTMLAreaElement* element) {
   repaint();
 }
 
-void RenderImage::paintIntoRect(GraphicsContext* context, const IntRect& rect) {
+void RenderImage::paintIntoRect(GraphicsContext* context,
+                                const LayoutRect& rect) {
   if (!m_imageResource->hasImage() || m_imageResource->errorOccurred() ||
       rect.width() <= 0 || rect.height() <= 0)
     return;
@@ -490,7 +491,7 @@ bool RenderImage::nodeAtPoint(const HitTestRequest& request,
 
   if (tempResult.innerNode() && node()) {
     if (HTMLMapElement* map = imageMap()) {
-      IntRect contentBox = contentBoxRect();
+      LayoutRect contentBox = contentBoxRect();
       float scaleFactor = 1 / style()->effectiveZoom();
       LayoutPoint mapLocation(pointInContainer.x() - accumulatedOffset.x() -
                                   this->x() - contentBox.x(),
@@ -540,7 +541,7 @@ LayoutUnit RenderImage::computeReplacedLogicalWidth(
                                ? contentRenderer->style()->height().isPercent()
                                : m_imageResource->imageHasRelativeHeight();
 
-  LayoutSize containerSize;
+  IntSize containerSize;
   if (hasRelativeWidth || hasRelativeHeight) {
     // Propagate the containing block size to the image resource, otherwhise we
     // can't compute our own intrinsic size, if it's relative.
@@ -548,7 +549,7 @@ LayoutUnit RenderImage::computeReplacedLogicalWidth(
         isPositioned() ? container() : this->containingBlock();
     if (containingBlock->isBox()) {
       RenderBox* box = toRenderBox(containingBlock);
-      containerSize = LayoutSize(
+      containerSize = IntSize(
           box->availableWidth(),
           box->availableHeight());  // Already contains zooming information.
     }
