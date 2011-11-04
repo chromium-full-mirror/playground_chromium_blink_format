@@ -859,6 +859,7 @@ void CSSMutableStyleDeclaration::addSubresourceStyleURLs(
 static const int blockProperties[] = {
     CSSPropertyOrphans,
     CSSPropertyOverflow,  // This can be also be applied to replaced elements
+    CSSPropertyWebkitAspectRatio,
     CSSPropertyWebkitColumnCount,
     CSSPropertyWebkitColumnGap,
     CSSPropertyWebkitColumnRuleColor,

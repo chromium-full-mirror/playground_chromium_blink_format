@@ -2329,6 +2329,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       break;
 
     /* Unimplemented CSS 3 properties (including CSS3 shorthand properties) */
+    case CSSPropertyWebkitAspectRatio:
     case CSSPropertyWebkitTextEmphasis:
     case CSSPropertyTextLineThrough:
     case CSSPropertyTextLineThroughColor:
