@@ -637,9 +637,13 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     mulDouble(fpTempRegister, dest);
   }
 
-  void sqrtDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
+  void sqrtDouble(FPRegisterID, FPRegisterID) NO_RETURN_DUE_TO_ASSERT {
+    ASSERT_NOT_REACHED();
+  }
 
-  void andnotDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
+  void andnotDouble(FPRegisterID, FPRegisterID) NO_RETURN_DUE_TO_ASSERT {
+    ASSERT_NOT_REACHED();
+  }
 
   void convertInt32ToDouble(RegisterID src, FPRegisterID dest) {
     m_assembler.vmov(fpTempRegisterAsSingle(), src);
