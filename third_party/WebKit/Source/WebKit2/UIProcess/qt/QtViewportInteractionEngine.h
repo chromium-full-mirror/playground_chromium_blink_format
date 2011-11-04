@@ -65,6 +65,8 @@ class QtViewportInteractionEngine : public QObject {
   void reset();
   void setConstraints(const Constraints&);
 
+  void pagePositionRequest(const QPoint& pos);
+
   bool panAnimationActive() const;
   void panGestureStarted(const QPointF& touchPoint,
                          qint64 eventTimestampMillis);
@@ -97,8 +99,8 @@ class QtViewportInteractionEngine : public QObject {
   qreal innerBoundedCSSScale(qreal);
   qreal outerBoundedCSSScale(qreal);
 
-  QRectF computePosRangeForItemScale(qreal itemScale) const;
-  void animateContentIntoBoundariesIfNeeded();
+  QRectF computePosRangeForItemAtScale(qreal itemScale) const;
+  void ensureContentWithinViewportBoundary();
 
   void scaleContent(const QPointF& centerInContentCoordinates, qreal scale);
 

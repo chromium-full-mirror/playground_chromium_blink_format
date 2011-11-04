@@ -238,8 +238,8 @@ void QtWebPageProxy::exitAcceleratedCompositingMode() {
   // FIXME: Implement.
 }
 
-void QtWebPageProxy::pageDidRequestScroll(const IntPoint& point) {
-  emit scrollRequested(point.x(), point.y());
+void QtWebPageProxy::pageDidRequestScroll(const IntPoint& pos) {
+  m_viewInterface->scrollPositionRequested(pos);
 }
 
 void QtWebPageProxy::didChangeContentsSize(const IntSize& newSize) {
