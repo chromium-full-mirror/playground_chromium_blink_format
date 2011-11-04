@@ -186,10 +186,10 @@ class LayerChromium : public RefCounted<LayerChromium> {
   void setPreserves3D(bool preserve3D) { m_preserves3D = preserve3D; }
   bool preserves3D() const { return m_preserves3D; }
 
-  void setUsesLayerScissor(bool usesLayerScissor) {
-    m_usesLayerScissor = usesLayerScissor;
+  void setUsesLayerClipping(bool usesLayerClipping) {
+    m_usesLayerClipping = usesLayerClipping;
   }
-  bool usesLayerScissor() const { return m_usesLayerScissor; }
+  bool usesLayerClipping() const { return m_usesLayerClipping; }
 
   void setIsNonCompositedContent(bool isNonCompositedContent) {
     m_isNonCompositedContent = isNonCompositedContent;
@@ -230,8 +230,8 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   float drawOpacity() const { return m_drawOpacity; }
   void setDrawOpacity(float opacity) { m_drawOpacity = opacity; }
-  const IntRect& scissorRect() const { return m_scissorRect; }
-  void setScissorRect(const IntRect& rect) { m_scissorRect = rect; }
+  const IntRect& clipRect() const { return m_clipRect; }
+  void setClipRect(const IntRect& clipRect) { m_clipRect = clipRect; }
   RenderSurfaceChromium* targetRenderSurface() const {
     return m_targetRenderSurface;
   }
@@ -323,7 +323,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   bool m_masksToBounds;
   bool m_opaque;
   bool m_doubleSided;
-  bool m_usesLayerScissor;
+  bool m_usesLayerClipping;
   bool m_isNonCompositedContent;
   bool m_preserves3D;
 
@@ -336,7 +336,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   // Transient properties.
   OwnPtr<RenderSurfaceChromium> m_renderSurface;
   float m_drawOpacity;
-  IntRect m_scissorRect;
+  IntRect m_clipRect;
   RenderSurfaceChromium* m_targetRenderSurface;
   TransformationMatrix m_drawTransform;
   TransformationMatrix m_screenSpaceTransform;

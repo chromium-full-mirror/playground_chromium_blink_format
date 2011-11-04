@@ -439,8 +439,8 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleRenderSurface) {
   VERIFY_MATRIX_ALMOST_EQUAL(parentCompositeTransform,
                              child->screenSpaceTransform());
 
-  // Without clipping and scissoring, the origin transform and draw transform
-  // (in this particular case) should be the same.
+  // Without clipping, the origin transform and draw transform (in this
+  // particular case) should be the same.
   VERIFY_MATRIX_ALMOST_EQUAL(parentCompositeTransform,
                              child->targetRenderSurface()->originTransform());
   VERIFY_MATRIX_ALMOST_EQUAL(parentCompositeTransform,
@@ -649,8 +649,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
 // continue working on https://bugs.webkit.org/show_bug.cgi?id=68942
 //  - add a test to verify clipping that changes the "center point"
 //  - add a case that checks if a render surface's drawTransform is computed
-//  correctly. For the general case, and for special cases when
-//  clipping/scissoring.
+//  correctly. For the general case, and for special cases when clipping.
 //  - add a case that checks if a render surface's replicaTransform is computed
 //  correctly.
 //  - test all the conditions under which render surfaces are created
@@ -658,7 +657,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
 //  created
 //  - verify that the layer lists of render surfaces are correct, verify that
 //  "targetRenderSurface" values for each layer are correct.
-//  - test the computation of scissor rects and content rects
+//  - test the computation of clip rects and content rects
 //  - test the special cases for mask layers and replica layers
 //  - test the other functions in CCLayerTreeHostCommon
 //

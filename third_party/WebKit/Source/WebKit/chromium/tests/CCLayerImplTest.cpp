@@ -187,8 +187,8 @@ TEST(CCLayerImplTest, verifyLayerChangesAreTrackedProperly) {
   EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(
       root->setIsNonCompositedContent(true));
   EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(
-      root->setScissorRect(arbitraryIntRect));
-  EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(root->setUsesLayerScissor(true));
+      root->setClipRect(arbitraryIntRect));
+  EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(root->setUsesLayerClipping(true));
   EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(
       root->setDrawOpacity(arbitraryNumber));
   EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(root->setTargetRenderSurface(0));
