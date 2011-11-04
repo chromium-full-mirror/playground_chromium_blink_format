@@ -207,4 +207,9 @@ void JSCell::getPropertyNames(JSObject*,
   ASSERT_NOT_REACHED();
 }
 
+bool JSCell::hasInstance(JSObject*, ExecState*, JSValue, JSValue) {
+  ASSERT_NOT_REACHED();
+  return false;
+}
+
 }  // namespace JSC
