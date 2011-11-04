@@ -116,6 +116,10 @@ class DataView : public ArrayBufferView {
                   bool littleEndian,
                   ExceptionCode&);
 
+ protected:
+  virtual void neuter(ScriptExecutionContext*);
+  virtual void neuterBinding(ScriptExecutionContext*);
+
  private:
   DataView(PassRefPtr<ArrayBuffer>, unsigned byteOffset, unsigned byteLength);
 
