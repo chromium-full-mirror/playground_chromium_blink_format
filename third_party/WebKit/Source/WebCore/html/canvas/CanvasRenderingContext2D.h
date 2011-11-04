@@ -448,6 +448,7 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
   void clearCanvas();
   Path transformAreaToDevice(const Path&) const;
   Path transformAreaToDevice(const FloatRect&) const;
+  bool rectContainsCanvas(const FloatRect&) const;
 
   template <class T>
   IntRect calculateCompositingBufferRect(const T&, IntSize*);
