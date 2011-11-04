@@ -47,11 +47,6 @@ class MediaStreamEvent : public Event {
                                              bool cancelable,
                                              PassRefPtr<MediaStream>);
 
-  void initMediaStreamEvent(const AtomicString& type,
-                            bool canBubble,
-                            bool cancelable,
-                            PassRefPtr<MediaStream>);
-
   // From EventTarget.
   virtual bool isMediaStreamEvent() const { return true; }
 
