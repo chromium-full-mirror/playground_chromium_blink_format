@@ -34,6 +34,7 @@
 #include "HTMLParserIdioms.h"
 #include "RenderImage.h"
 #include "ScriptCallStack.h"
+#include "SecurityOrigin.h"
 
 #if ENABLE(SVG)
 #include "RenderSVGImage.h"
@@ -248,6 +249,8 @@ void ImageLoader::notifyFinished(CachedResource* resource) {
     return;
 
   if (m_element->fastHasAttribute(HTMLNames::crossoriginAttr) &&
+      !m_element->document()->securityOrigin()->canRequest(
+          image()->response().url()) &&
       !resource->passesAccessControlCheck(
           m_element->document()->securityOrigin())) {
     setImage(0);
