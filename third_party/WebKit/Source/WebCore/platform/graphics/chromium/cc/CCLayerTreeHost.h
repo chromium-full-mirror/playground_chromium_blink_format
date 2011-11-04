@@ -30,6 +30,7 @@
 
 #include "GraphicsTypes3D.h"
 #include "IntRect.h"
+#include "LayerChromium.h"
 #include "RateLimiter.h"
 #include "TransformationMatrix.h"
 #include "cc/CCLayerTreeHostCommon.h"
@@ -49,7 +50,6 @@ namespace WebCore {
 class CCLayerTreeHostImpl;
 class CCTextureUpdater;
 class GraphicsContext3D;
-class LayerChromium;
 class LayerPainterChromium;
 class TextureAllocator;
 class TextureManager;
@@ -106,7 +106,6 @@ struct LayerRendererCapabilities {
 class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
  public:
   static PassRefPtr<CCLayerTreeHost> create(CCLayerTreeHostClient*,
-                                            PassRefPtr<LayerChromium> rootLayer,
                                             const CCSettings&);
   virtual ~CCLayerTreeHost();
 
@@ -162,6 +161,9 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   LayerChromium* rootLayer() { return m_rootLayer.get(); }
   const LayerChromium* rootLayer() const { return m_rootLayer.get(); }
+  void setRootLayer(PassRefPtr<LayerChromium> rootLayer) {
+    m_rootLayer = rootLayer;
+  }
 
   const CCSettings& settings() const { return m_settings; }
 
@@ -183,9 +185,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   void stopRateLimiter(GraphicsContext3D*);
 
  protected:
-  CCLayerTreeHost(CCLayerTreeHostClient*,
-                  PassRefPtr<LayerChromium> rootLayer,
-                  const CCSettings&);
+  CCLayerTreeHost(CCLayerTreeHostClient*, const CCSettings&);
   bool initialize();
 
  private:

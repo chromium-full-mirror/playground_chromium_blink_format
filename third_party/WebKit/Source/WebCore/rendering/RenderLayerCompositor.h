@@ -168,6 +168,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
 
   RenderLayer* rootRenderLayer() const;
   GraphicsLayer* rootGraphicsLayer() const;
+  GraphicsLayer* scrollLayer() const;
 
   enum RootLayerAttachment {
     RootLayerUnattached,

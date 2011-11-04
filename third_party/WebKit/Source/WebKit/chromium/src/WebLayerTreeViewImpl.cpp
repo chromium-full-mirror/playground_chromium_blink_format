@@ -55,7 +55,9 @@ WebLayerTreeViewImpl::WebLayerTreeViewImpl(
     WebLayerTreeViewClient* client,
     const WebLayer& root,
     const WebLayerTreeView::Settings& settings)
-    : CCLayerTreeHost(this, root, settings), m_client(client) {}
+    : CCLayerTreeHost(this, settings), m_client(client) {
+  setRootLayer(root);
+}
 
 WebLayerTreeViewImpl::~WebLayerTreeViewImpl() {}
 

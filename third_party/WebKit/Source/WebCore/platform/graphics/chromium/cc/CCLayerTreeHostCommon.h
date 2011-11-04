@@ -100,8 +100,6 @@ IntRect CCLayerTreeHostCommon::calculateVisibleLayerRect(LayerType* layer) {
 
   IntRect visibleLayerRect = CCLayerTreeHostCommon::calculateVisibleRect(
       targetSurfaceRect, layerBoundRect, transform);
-  visibleLayerRect.move(toSize(layer->scrollPosition()));
-
   return visibleLayerRect;
 }
 

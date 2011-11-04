@@ -39,6 +39,7 @@ class GraphicsLayer;
 class GraphicsContext;
 class IntPoint;
 class IntRect;
+class LayerChromium;
 class LayerPainterChromium;
 
 class NonCompositedContentHost : public GraphicsLayerClient {
@@ -52,12 +53,11 @@ class NonCompositedContentHost : public GraphicsLayerClient {
   virtual ~NonCompositedContentHost();
 
   void invalidateRect(const IntRect&);
-  void setRootLayer(GraphicsLayer*);
+  void setScrollLayer(GraphicsLayer*);
   void setViewport(const IntSize& viewportSize,
                    const IntSize& contentsSize,
                    const IntPoint& scrollPosition);
   void protectVisibleTileTextures();
-  GraphicsLayer* topLevelRootLayer() const { return m_graphicsLayer.get(); }
 
  private:
   explicit NonCompositedContentHost(
@@ -72,6 +72,8 @@ class NonCompositedContentHost : public GraphicsLayerClient {
                              const IntRect& clipRect);
   virtual bool showDebugBorders() const;
   virtual bool showRepaintCounter() const;
+
+  LayerChromium* scrollLayer();
 
   OwnPtr<GraphicsLayer> m_graphicsLayer;
   OwnPtr<LayerPainterChromium> m_contentPaint;
