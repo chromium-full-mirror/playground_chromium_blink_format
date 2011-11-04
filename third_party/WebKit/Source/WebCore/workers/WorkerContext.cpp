@@ -304,6 +304,10 @@ void WorkerContext::addMessage(MessageSource source,
                                unsigned lineNumber,
                                const String& sourceURL,
                                PassRefPtr<ScriptCallStack>) {
+  if (!isContextThread()) {
+    postTask(AddConsoleMessageTask::create(source, type, level, message));
+    return;
+  }
   thread()->workerReportingProxy().postConsoleMessageToWorkerObject(
       source, type, level, message, lineNumber, sourceURL);
 }
