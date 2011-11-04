@@ -156,7 +156,7 @@ void RenderTableCell::computePreferredLogicalWidths() {
 
 void RenderTableCell::computeLogicalWidth() {}
 
-void RenderTableCell::updateLogicalWidth(int w) {
+void RenderTableCell::updateLogicalWidth(LayoutUnit w) {
   if (w == logicalWidth())
     return;
 
@@ -219,7 +219,7 @@ LayoutUnit RenderTableCell::paddingAfter(bool includeIntrinsicPadding) const {
   return result + intrinsicPaddingAfter();
 }
 
-void RenderTableCell::setOverrideHeightFromRowHeight(int rowHeight) {
+void RenderTableCell::setOverrideHeightFromRowHeight(LayoutUnit rowHeight) {
   clearIntrinsicPadding();
   RenderBlock::setOverrideHeight(
       max<LayoutUnit>(0, rowHeight - borderBefore() - paddingBefore() -
@@ -297,7 +297,7 @@ LayoutRect RenderTableCell::clippedOverflowRectForRepaint(
 
 void RenderTableCell::computeRectForRepaint(
     RenderBoxModelObject* repaintContainer,
-    IntRect& r,
+    LayoutRect& r,
     bool fixed) const {
   if (repaintContainer == this)
     return;
@@ -309,14 +309,14 @@ void RenderTableCell::computeRectForRepaint(
   RenderBlock::computeRectForRepaint(repaintContainer, r, fixed);
 }
 
-int RenderTableCell::cellBaselinePosition() const {
+LayoutUnit RenderTableCell::cellBaselinePosition() const {
   // <http://www.w3.org/TR/2007/CR-CSS21-20070719/tables.html#height-layout>:
   // The baseline of a cell is the baseline of
   // the first in-flow line box in the cell, or the first in-flow table-row in
   // the cell, whichever comes first. If there
   // is no such line box or table-row, the baseline is the bottom of content
   // edge of the cell box.
-  int firstLineBaseline = firstLineBoxBaseline();
+  LayoutUnit firstLineBaseline = firstLineBoxBaseline();
   if (firstLineBaseline != -1)
     return firstLineBaseline;
   return paddingBefore() + borderBefore() + contentLogicalHeight();
@@ -1220,7 +1220,7 @@ void RenderTableCell::paintMask(PaintInfo& paintInfo,
 
 void RenderTableCell::scrollbarsChanged(bool horizontalScrollbarChanged,
                                         bool verticalScrollbarChanged) {
-  int scrollbarHeight = scrollbarLogicalHeight();
+  LayoutUnit scrollbarHeight = scrollbarLogicalHeight();
   if (!scrollbarHeight)
     return;  // Not sure if we should be doing something when a scrollbar goes
              // away or not.

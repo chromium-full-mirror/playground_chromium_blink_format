@@ -85,7 +85,7 @@ class RenderTableCell : public RenderBlock {
 
   virtual void computePreferredLogicalWidths();
 
-  void updateLogicalWidth(int);
+  void updateLogicalWidth(LayoutUnit);
 
   virtual LayoutUnit borderLeft() const;
   virtual LayoutUnit borderRight() const;
@@ -127,7 +127,7 @@ class RenderTableCell : public RenderBlock {
                                   const LayoutPoint&,
                                   RenderObject* backgroundObject);
 
-  int cellBaselinePosition() const;
+  LayoutUnit cellBaselinePosition() const;
 
   void setIntrinsicPaddingBefore(int p) { m_intrinsicPaddingBefore = p; }
   void setIntrinsicPaddingAfter(int p) { m_intrinsicPaddingAfter = p; }
@@ -153,7 +153,7 @@ class RenderTableCell : public RenderBlock {
   virtual LayoutUnit paddingBefore(bool includeIntrinsicPadding = true) const;
   virtual LayoutUnit paddingAfter(bool includeIntrinsicPadding = true) const;
 
-  void setOverrideHeightFromRowHeight(int);
+  void setOverrideHeightFromRowHeight(LayoutUnit);
 
   virtual void scrollbarsChanged(bool horizontalScrollbarChanged,
                                  bool verticalScrollbarChanged);
@@ -183,7 +183,7 @@ class RenderTableCell : public RenderBlock {
   virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                     IntRect&,
+                                     LayoutRect&,
                                      bool fixed = false) const;
 
   void paintCollapsedBorder(GraphicsContext*, const LayoutRect&);
