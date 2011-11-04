@@ -121,7 +121,7 @@ void DocumentWriter::begin(const KURL& urlReference,
   // then replace the document with one whose parser will ignore the incoming
   // data (bug 39323)
   if (document->isPluginDocument() &&
-      m_frame->loader()->isSandboxed(SandboxPlugins))
+      document->securityOrigin()->isSandboxed(SandboxPlugins))
     document = SinkDocument::create(m_frame, url);
 
   // FIXME: Do we need to consult the content security policy here about blocked
