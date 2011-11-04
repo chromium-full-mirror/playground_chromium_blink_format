@@ -114,12 +114,6 @@ struct MethodTable {
 
   typedef UString (*ClassNameFunctionPtr)(const JSObject*);
   ClassNameFunctionPtr className;
-
-  typedef bool (*HasInstanceFunctionPtr)(JSObject*,
-                                         ExecState*,
-                                         JSValue,
-                                         JSValue);
-  HasInstanceFunctionPtr hasInstance;
 };
 
 #define CREATE_MEMBER_CHECKER(member)                             \
@@ -160,7 +154,6 @@ struct MethodTable {
       &ClassName::getOwnPropertyNames,       \
       &ClassName::getPropertyNames,          \
       &ClassName::className,                 \
-      &ClassName::hasInstance,               \
   },                                         \
       sizeof(ClassName)
 

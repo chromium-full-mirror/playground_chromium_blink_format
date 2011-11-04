@@ -200,11 +200,6 @@ UString JSCell::className(const JSObject*) {
   return UString();
 }
 
-bool JSCell::hasInstance(JSObject*, ExecState*, JSValue, JSValue) {
-  ASSERT_NOT_REACHED();
-  return false;
-}
-
 void JSCell::getPropertyNames(JSObject*,
                               ExecState*,
                               PropertyNameArray&,

@@ -45,7 +45,7 @@ class JSBoundFunction : public JSFunction {
                                  int,
                                  const Identifier&);
 
-  static bool hasInstance(JSObject*, ExecState*, JSValue, JSValue proto);
+  virtual bool hasInstance(ExecState*, JSValue value, JSValue proto);
 
   JSObject* targetFunction() { return m_targetFunction.get(); }
   JSValue boundThis() { return m_boundThis.get(); }

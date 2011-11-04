@@ -180,10 +180,6 @@ class JSCell {
                                                        PropertyNameArray&,
                                                        EnumerationMode);
   static UString className(const JSObject*);
-  static bool hasInstance(JSObject*,
-                          ExecState*,
-                          JSValue,
-                          JSValue prototypeProperty);
 
  private:
   WriteBarrier<Structure> m_structure;

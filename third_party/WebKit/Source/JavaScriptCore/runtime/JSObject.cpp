@@ -542,10 +542,7 @@ JSValue JSObject::lookupSetter(ExecState* exec,
   return descriptor.setter();
 }
 
-bool JSObject::hasInstance(JSObject*,
-                           ExecState* exec,
-                           JSValue value,
-                           JSValue proto) {
+bool JSObject::hasInstance(ExecState* exec, JSValue value, JSValue proto) {
   if (!value.isObject())
     return false;
 
