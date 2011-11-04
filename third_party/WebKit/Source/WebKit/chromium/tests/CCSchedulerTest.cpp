@@ -141,4 +141,6 @@ TEST(CCSchedulerTest, RequestCommitAfterBeginFrame) {
 }
 
 TEST(CCSchedulerTest, RequestRedraw) {}
+
+TEST(CCSchedulerTest, RequestRedrawWithTwoFramesPending) {}
 }

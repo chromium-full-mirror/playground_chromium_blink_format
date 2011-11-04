@@ -466,8 +466,8 @@ void CCThreadProxy::scheduledActionCommit() {
   m_commitCompletionEventOnImplThread = 0;
 }
 
-void CCThreadProxy::drawLayersAndSwapOnImplThread() {
-  TRACE_EVENT("CCThreadProxy::drawLayersAndSwapOnImplThread", this, 0);
+void CCThreadProxy::scheduledActionDrawAndSwap() {
+  TRACE_EVENT("CCThreadProxy::scheduledActionDrawAndSwap", this, 0);
   ASSERT(isImplThread());
   if (!m_layerTreeHostImpl)
     return;
@@ -537,8 +537,11 @@ void CCThreadProxy::initializeLayerRendererOnImplThread(
   ASSERT(isImplThread());
   RefPtr<GraphicsContext3D> context(adoptRef(contextPtr));
   *initializeSucceeded = m_layerTreeHostImpl->initializeLayerRenderer(context);
-  if (*initializeSucceeded)
+  if (*initializeSucceeded) {
     *capabilities = m_layerTreeHostImpl->layerRendererCapabilities();
+    if (capabilities->usingSwapCompleteCallback)
+      m_schedulerOnImplThread->setMaxFramesPending(2);
+  }
 
   m_inputHandlerOnImplThread =
       CCInputHandler::create(m_layerTreeHostImpl.get());
@@ -557,11 +560,6 @@ void CCThreadProxy::layerTreeHostClosedOnImplThread(
   m_inputHandlerOnImplThread.clear();
   m_schedulerOnImplThread.clear();
   completion->signal();
-}
-
-void CCThreadProxy::scheduledActionDrawAndSwap() {
-  TRACE_EVENT("CCThreadProxy::scheduledActionDrawAndSwap", this, 0);
-  drawLayersAndSwapOnImplThread();
 }
 
 }  // namespace WebCore

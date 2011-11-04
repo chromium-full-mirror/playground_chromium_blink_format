@@ -71,6 +71,7 @@ class CCScheduler : CCFrameRateControllerClient {
 
   void beginFrameComplete();
 
+  void setMaxFramesPending(int);
   void didSwapBuffersComplete();
   void didSwapBuffersAbort();
 
