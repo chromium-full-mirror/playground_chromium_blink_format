@@ -100,7 +100,8 @@ void DebuggerActivation::getOwnPropertyNames(JSObject* object,
                                              PropertyNameArray& propertyNames,
                                              EnumerationMode mode) {
   DebuggerActivation* thisObject = static_cast<DebuggerActivation*>(object);
-  thisObject->m_activation->getPropertyNames(exec, propertyNames, mode);
+  thisObject->m_activation->methodTable()->getPropertyNames(
+      thisObject->m_activation.get(), exec, propertyNames, mode);
 }
 
 bool DebuggerActivation::getOwnPropertyDescriptor(

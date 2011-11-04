@@ -105,14 +105,14 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
   static bool deleteProperty(JSC::JSCell*,
                              JSC::ExecState*,
                              const JSC::Identifier& propertyName);
-  virtual void getPropertyNames(
-      JSC::ExecState*,
-      JSC::PropertyNameArray&,
-      JSC::EnumerationMode mode = JSC::ExcludeDontEnumProperties);
   static void getOwnPropertyNames(JSC::JSObject*,
                                   JSC::ExecState*,
                                   JSC::PropertyNameArray&,
                                   JSC::EnumerationMode);
+  static void getPropertyNames(JSC::JSObject*,
+                               JSC::ExecState*,
+                               JSC::PropertyNameArray&,
+                               JSC::EnumerationMode);
   static void defineGetter(JSC::JSObject*,
                            JSC::ExecState*,
                            const JSC::Identifier& propertyName,

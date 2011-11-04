@@ -39,7 +39,9 @@ void ScopeChainNode::print() {
        ++scopeIter) {
     JSObject* o = scopeIter->get();
     PropertyNameArray propertyNames(globalObject->globalExec());
-    o->getPropertyNames(globalObject->globalExec(), propertyNames);
+    o->methodTable()->getPropertyNames(o, globalObject->globalExec(),
+                                       propertyNames,
+                                       ExcludeDontEnumProperties);
     PropertyNameArray::const_iterator propEnd = propertyNames.end();
 
     fprintf(stderr, "----- [scope %p] -----\n", o);

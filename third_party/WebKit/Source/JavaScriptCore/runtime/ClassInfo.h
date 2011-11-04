@@ -106,6 +106,12 @@ struct MethodTable {
                                                  EnumerationMode);
   GetOwnPropertyNamesFunctionPtr getOwnPropertyNames;
 
+  typedef void (*GetPropertyNamesFunctionPtr)(JSObject*,
+                                              ExecState*,
+                                              PropertyNameArray&,
+                                              EnumerationMode);
+  GetPropertyNamesFunctionPtr getPropertyNames;
+
   typedef UString (*ClassNameFunctionPtr)(const JSObject*);
   ClassNameFunctionPtr className;
 
@@ -152,6 +158,7 @@ struct MethodTable {
       &ClassName::defineSetter,              \
       &ClassName::defaultValue,              \
       &ClassName::getOwnPropertyNames,       \
+      &ClassName::getPropertyNames,          \
       &ClassName::className,                 \
       &ClassName::hasInstance,               \
   },                                         \

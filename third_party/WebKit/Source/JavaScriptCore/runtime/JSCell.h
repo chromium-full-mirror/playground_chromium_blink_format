@@ -175,6 +175,10 @@ class JSCell {
                                                           ExecState*,
                                                           PropertyNameArray&,
                                                           EnumerationMode);
+  static NO_RETURN_DUE_TO_ASSERT void getPropertyNames(JSObject*,
+                                                       ExecState*,
+                                                       PropertyNameArray&,
+                                                       EnumerationMode);
   static UString className(const JSObject*);
   static bool hasInstance(JSObject*,
                           ExecState*,

@@ -588,18 +588,20 @@ bool JSObject::getPropertySpecificValue(ExecState* exec,
   return false;
 }
 
-void JSObject::getPropertyNames(ExecState* exec,
+void JSObject::getPropertyNames(JSObject* object,
+                                ExecState* exec,
                                 PropertyNameArray& propertyNames,
                                 EnumerationMode mode) {
-  methodTable()->getOwnPropertyNames(this, exec, propertyNames, mode);
+  object->methodTable()->getOwnPropertyNames(object, exec, propertyNames, mode);
 
-  if (prototype().isNull())
+  if (object->prototype().isNull())
     return;
 
-  JSObject* prototype = asObject(this->prototype());
+  JSObject* prototype = asObject(object->prototype());
   while (1) {
     if (prototype->structure()->typeInfo().overridesGetPropertyNames()) {
-      prototype->getPropertyNames(exec, propertyNames, mode);
+      prototype->methodTable()->getPropertyNames(prototype, exec, propertyNames,
+                                                 mode);
       break;
     }
     prototype->methodTable()->getOwnPropertyNames(prototype, exec,
@@ -615,8 +617,8 @@ void JSObject::getOwnPropertyNames(JSObject* object,
                                    ExecState* exec,
                                    PropertyNameArray& propertyNames,
                                    EnumerationMode mode) {
-  object->structure()->getPropertyNames(exec->globalData(), propertyNames,
-                                        mode);
+  object->structure()->getPropertyNamesFromStructure(exec->globalData(),
+                                                     propertyNames, mode);
   if (!object->staticFunctionsReified())
     getClassPropertyNames(exec, object->classInfo(), propertyNames, mode);
 }

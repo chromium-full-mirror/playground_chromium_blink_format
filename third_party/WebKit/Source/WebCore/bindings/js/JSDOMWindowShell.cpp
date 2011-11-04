@@ -143,10 +143,13 @@ bool JSDOMWindowShell::deleteProperty(JSCell* cell,
       thisObject->window(), exec, propertyName);
 }
 
-void JSDOMWindowShell::getPropertyNames(ExecState* exec,
+void JSDOMWindowShell::getPropertyNames(JSObject* object,
+                                        ExecState* exec,
                                         PropertyNameArray& propertyNames,
                                         EnumerationMode mode) {
-  window()->getPropertyNames(exec, propertyNames, mode);
+  JSDOMWindowShell* thisObject = static_cast<JSDOMWindowShell*>(object);
+  thisObject->window()->methodTable()->getPropertyNames(
+      thisObject->window(), exec, propertyNames, mode);
 }
 
 void JSDOMWindowShell::getOwnPropertyNames(JSObject* object,
