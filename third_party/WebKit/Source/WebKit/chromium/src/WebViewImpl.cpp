@@ -2514,6 +2514,11 @@ void WebViewImpl::invalidateRootLayerRect(const IntRect& rect) {
   m_nonCompositedContentHost->invalidateRect(dirtyRect);
   setRootLayerNeedsDisplay();
 }
+
+WebCore::NonCompositedContentHost* WebViewImpl::nonCompositedContentHost() {
+  return m_nonCompositedContentHost.get();
+}
+
 #if ENABLE(REQUEST_ANIMATION_FRAME)
 void WebViewImpl::scheduleAnimation() {
   if (isAcceleratedCompositingActive()) {
@@ -2552,6 +2557,9 @@ class WebViewImplContentPainter : public LayerPainterChromium {
     PlatformSupport::histogramCustomCounts(
         "Renderer4.AccelRootPaintMegapixPerSecond", pixelsPerSec / 1000000, 10,
         210, 30);
+
+    m_webViewImpl->nonCompositedContentHost()->setBackgroundColor(
+        view->documentBackgroundColor());
   }
 
  private:

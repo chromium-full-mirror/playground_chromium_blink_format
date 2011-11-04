@@ -88,6 +88,9 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   void setAnchorPointZ(float);
   float anchorPointZ() const { return m_anchorPointZ; }
 
+  void setBackgroundColor(const Color&);
+  Color backgroundColor() const { return m_backgroundColor; }
+
   void setMasksToBounds(bool);
   bool masksToBounds() const { return m_masksToBounds; }
 
@@ -237,6 +240,7 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   IntSize m_contentBounds;
   IntPoint m_scrollPosition;
   IntSize m_maxScrollPosition;
+  Color m_backgroundColor;
 
   // Whether the "back" of this layer should draw.
   bool m_doubleSided;

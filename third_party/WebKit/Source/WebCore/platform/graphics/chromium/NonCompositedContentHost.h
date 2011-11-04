@@ -35,6 +35,7 @@
 
 namespace WebCore {
 
+class Color;
 class GraphicsLayer;
 class GraphicsContext;
 class IntPoint;
@@ -53,6 +54,7 @@ class NonCompositedContentHost : public GraphicsLayerClient {
   virtual ~NonCompositedContentHost();
 
   void invalidateRect(const IntRect&);
+  void setBackgroundColor(const Color&);
   void setScrollLayer(GraphicsLayer*);
   void setViewport(const IntSize& viewportSize,
                    const IntSize& contentsSize,
