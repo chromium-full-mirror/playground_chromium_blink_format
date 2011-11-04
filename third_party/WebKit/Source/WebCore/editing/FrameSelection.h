@@ -357,6 +357,8 @@ class FrameSelection : private CaretBase {
 
   bool dispatchSelectStart();
 
+  bool visualWordMovementEnabled() const;
+
   Frame* m_frame;
 
   LayoutUnit m_xPosForVerticalArrowNavigation;
