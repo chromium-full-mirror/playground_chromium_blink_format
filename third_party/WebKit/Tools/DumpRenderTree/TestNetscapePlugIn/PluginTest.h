@@ -77,7 +77,7 @@ class PluginTest {
                           char* argv[],
                           NPSavedData* saved);
   virtual NPError NPP_Destroy(NPSavedData**);
-  virtual NPError NPP_SetWindow(NPP, NPWindow*);
+  virtual NPError NPP_SetWindow(NPWindow*);
   virtual NPError NPP_NewStream(NPMIMEType,
                                 NPStream*,
                                 NPBool seekable,
