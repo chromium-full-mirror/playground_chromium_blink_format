@@ -157,7 +157,7 @@ Eina_Bool ewk_custom_protocol_handler_soup_set(const char** protocols) {
 
   // This array must be null terminated.
   EINA_SAFETY_ON_TRUE_RETURN_VAL(!protocolsSize || protocols[protocolsSize],
-                                 EINA_FALSE);
+                                 false);
 
   requester = soup_session_get_feature(session, SOUP_TYPE_REQUESTER);
   if (!requester) {
@@ -169,16 +169,16 @@ Eina_Bool ewk_custom_protocol_handler_soup_set(const char** protocols) {
   if (soup_session_feature_has_feature(requester,
                                        EWK_TYPE_CUSTOM_PROTOCOL_HANDLER)) {
     customProtocolAddedCount++;
-    return EINA_TRUE;
+    return true;
   }
 
   schemes = g_strdupv(const_cast<gchar**>(protocols));
   if (!(schemes && soup_session_feature_add_feature(
                        requester, EWK_TYPE_CUSTOM_PROTOCOL_HANDLER)))
-    return EINA_FALSE;
+    return false;
 
   customProtocolAddedCount++;
-  return EINA_TRUE;
+  return true;
 }
 
 Eina_Bool ewk_custom_protocol_handler_soup_all_unset() {
@@ -186,24 +186,24 @@ Eina_Bool ewk_custom_protocol_handler_soup_all_unset() {
   SoupSessionFeature* requester;
 
   if (!customProtocolAddedCount)
-    return EINA_FALSE;
+    return false;
 
   requester = soup_session_get_feature(session, SOUP_TYPE_REQUESTER);
   if (!requester)
-    return EINA_FALSE;
+    return false;
 
   if (!soup_session_feature_has_feature(requester,
                                         EWK_TYPE_CUSTOM_PROTOCOL_HANDLER))
-    return EINA_FALSE;
+    return false;
 
   if (customProtocolAddedCount == 1) {
     if (soup_session_feature_remove_feature(requester,
                                             EWK_TYPE_CUSTOM_PROTOCOL_HANDLER))
       g_strfreev(schemes);
     else
-      return EINA_FALSE;
+      return false;
   }
 
   customProtocolAddedCount--;
-  return EINA_TRUE;
+  return true;
 }
