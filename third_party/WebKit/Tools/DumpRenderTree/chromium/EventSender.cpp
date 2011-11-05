@@ -1013,6 +1013,10 @@ void EventSender::handleMouseWheel(const CppArgumentList& arguments,
 
   int horizontal = arguments[0].toInt32();
   int vertical = arguments[1].toInt32();
+  int paged = false;
+
+  if (arguments.size() > 2 && arguments[2].isBool())
+    paged = arguments[2].toBoolean();
 
   WebMouseWheelEvent event;
   initMouseEvent(WebInputEvent::MouseWheel, pressedButton, lastMousePos,
@@ -1021,6 +1025,7 @@ void EventSender::handleMouseWheel(const CppArgumentList& arguments,
   event.wheelTicksY = static_cast<float>(vertical);
   event.deltaX = event.wheelTicksX;
   event.deltaY = event.wheelTicksY;
+  event.scrollByPage = paged;
   if (continuous) {
     event.wheelTicksX /= scrollbarPixelsPerTick;
     event.wheelTicksY /= scrollbarPixelsPerTick;

@@ -72,8 +72,7 @@ class FloatSize;
 // The ScrollByPageWheelEvent indicates that the wheel event should scroll an
 // entire page.  In this case WebCore's built in paging behavior is used to page
 // up and down (you get the same behavior as if the user was clicking in a
-// scrollbar track to page up or page down).  Page scrolling only works in the
-// vertical direction.
+// scrollbar track to page up or page down).
 enum PlatformWheelEventGranularity {
   ScrollByPageWheelEvent,
   ScrollByPixelWheelEvent
