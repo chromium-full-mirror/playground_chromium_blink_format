@@ -106,8 +106,7 @@ void PolicyChecker::checkNewWindowPolicy(
     PassRefPtr<FormState> formState,
     const String& frameName,
     void* argument) {
-  if (m_frame->document() &&
-      m_frame->document()->securityOrigin()->isSandboxed(SandboxPopups))
+  if (m_frame->document() && m_frame->document()->isSandboxed(SandboxPopups))
     return continueAfterNavigationPolicy(PolicyIgnore);
 
   m_callback.set(request, formState, frameName, action, function, argument);

@@ -123,7 +123,7 @@ bool SubframeLoader::requestPlugin(HTMLPlugInImageElement* ownerElement,
     return false;
 
   if (m_frame->document()) {
-    if (m_frame->document()->securityOrigin()->isSandboxed(SandboxPlugins))
+    if (m_frame->document()->isSandboxed(SandboxPlugins))
       return false;
     if (!m_frame->document()->contentSecurityPolicy()->allowObjectFromSource(
             url))
