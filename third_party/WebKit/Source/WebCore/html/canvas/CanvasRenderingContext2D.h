@@ -457,7 +457,8 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
 
   template <class T>
   void fullCanvasCompositedFill(const T&);
-  void fullCanvasCompositedDrawImage(Image*,
+  template <class T>
+  void fullCanvasCompositedDrawImage(T*,
                                      ColorSpace,
                                      const FloatRect&,
                                      const FloatRect&,
