@@ -4451,7 +4451,7 @@ void Document::initSecurityContext() {
   // loading URL with a fresh content security policy.
   m_cookieURL = m_url;
   ScriptExecutionContext::enforceSandboxFlags(
-      m_frame->loader()->sandboxFlags());
+      m_frame->loader()->effectiveSandboxFlags());
   ScriptExecutionContext::setSecurityOrigin(
       SecurityOrigin::create(m_url, isSandboxed(SandboxOrigin)));
   ScriptExecutionContext::setContentSecurityPolicy(
