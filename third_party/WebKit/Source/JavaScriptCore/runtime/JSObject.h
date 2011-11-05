@@ -127,34 +127,14 @@ class JSObject : public JSCell {
                   PutPropertySlot&);
   static void putByIndex(JSCell*, ExecState*, unsigned propertyName, JSValue);
 
-  virtual void putWithAttributes(JSGlobalData*,
-                                 const Identifier& propertyName,
-                                 JSValue value,
-                                 unsigned attributes,
-                                 bool checkReadOnly,
-                                 PutPropertySlot& slot);
-  virtual void putWithAttributes(JSGlobalData*,
-                                 const Identifier& propertyName,
-                                 JSValue value,
-                                 unsigned attributes);
-  virtual void putWithAttributes(JSGlobalData*,
-                                 unsigned propertyName,
-                                 JSValue value,
-                                 unsigned attributes);
   virtual void putWithAttributes(ExecState*,
                                  const Identifier& propertyName,
-                                 JSValue value,
-                                 unsigned attributes,
-                                 bool checkReadOnly,
-                                 PutPropertySlot& slot);
-  virtual void putWithAttributes(ExecState*,
-                                 const Identifier& propertyName,
-                                 JSValue value,
+                                 JSValue,
                                  unsigned attributes);
-  virtual void putWithAttributes(ExecState*,
-                                 unsigned propertyName,
-                                 JSValue value,
-                                 unsigned attributes);
+  void putWithAttributes(JSGlobalData*,
+                         const Identifier& propertyName,
+                         JSValue,
+                         unsigned attributes);
 
   bool propertyIsEnumerable(ExecState*, const Identifier& propertyName) const;
 
