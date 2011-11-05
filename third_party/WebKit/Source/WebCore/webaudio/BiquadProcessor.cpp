@@ -95,16 +95,10 @@ PassOwnPtr<AudioDSPKernel> BiquadProcessor::createKernel() {
   return adoptPtr(new BiquadDSPKernel(this));
 }
 
-void BiquadProcessor::process(AudioBus* source,
-                              AudioBus* destination,
-                              size_t framesToProcess) {
-  if (!isInitialized()) {
-    destination->zero();
-    return;
-  }
-
-  // Deal with smoothing / de-zippering.  Start out assuming filter parameters
+void BiquadProcessor::checkForDirtyCoefficients() {
+  // Deal with smoothing / de-zippering. Start out assuming filter parameters
   // are not changing.
+
   // The BiquadDSPKernel objects rely on this value to see if they need to
   // re-compute their internal filter coefficients.
   m_filterCoefficientsDirty = false;
@@ -118,7 +112,7 @@ void BiquadProcessor::process(AudioBus* source,
     m_filterCoefficientsDirty = true;
     m_hasJustReset = false;
   } else {
-    // Smooth all of the filter parameters.  If they haven't yet converged to
+    // Smooth all of the filter parameters. If they haven't yet converged to
     // their target value then mark coefficients as dirty.
     bool isStable1 = m_parameter1->smooth();
     bool isStable2 = m_parameter2->smooth();
@@ -126,6 +120,17 @@ void BiquadProcessor::process(AudioBus* source,
     if (!(isStable1 && isStable2 && isStable3))
       m_filterCoefficientsDirty = true;
   }
+}
+
+void BiquadProcessor::process(AudioBus* source,
+                              AudioBus* destination,
+                              size_t framesToProcess) {
+  if (!isInitialized()) {
+    destination->zero();
+    return;
+  }
+
+  checkForDirtyCoefficients();
 
   // For each channel of our input, process using the corresponding
   // BiquadDSPKernel into the output channel.
@@ -139,6 +144,20 @@ void BiquadProcessor::setType(FilterType type) {
     m_type = type;
     reset();  // The filter state must be reset only if the type has changed.
   }
+}
+
+void BiquadProcessor::getFrequencyResponse(int nFrequencies,
+                                           const float* frequencyHz,
+                                           float* magResponse,
+                                           float* phaseResponse) {
+  // Compute the frequency response on a separate temporary kernel
+  // to avoid interfering with the processing running in the audio
+  // thread on the main kernels.
+
+  OwnPtr<BiquadDSPKernel> responseKernel = adoptPtr(new BiquadDSPKernel(this));
+
+  responseKernel->getFrequencyResponse(nFrequencies, frequencyHz, magResponse,
+                                       phaseResponse);
 }
 
 }  // namespace WebCore
