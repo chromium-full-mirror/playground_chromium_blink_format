@@ -90,7 +90,8 @@ void NotificationPresenterImpl::notificationObjectDestroyed(
 
 NotificationPresenter::Permission NotificationPresenterImpl::checkPermission(
     ScriptExecutionContext* context) {
-  int result = m_presenter->checkPermission(context->url());
+  int result = m_presenter->checkPermission(
+      WebSecurityOrigin(context->securityOrigin()));
   return static_cast<NotificationPresenter::Permission>(result);
 }
 
