@@ -46,6 +46,10 @@ void injectInternalsObject(v8::Local<v8::Context> context) {
 }
 
 void resetInternalsObject(v8::Local<v8::Context> context) {
+  // This can happen if JavaScript is disabled in the main frame.
+  if (context.IsEmpty())
+    return;
+
   v8::Context::Scope contextScope(context);
   v8::HandleScope scope;
 
