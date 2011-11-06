@@ -73,6 +73,7 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
                       String& value);
   void parseReportURI(const String&);
   void addDirective(const String& name, const String& value);
+  void applySandboxPolicy(const String& sandboxPolicy);
 
   PassOwnPtr<CSPDirective> createCSPDirective(const String& name,
                                               const String& value);
@@ -106,6 +107,7 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
   OwnPtr<CSPDirective> m_fontSrc;
   OwnPtr<CSPDirective> m_mediaSrc;
   OwnPtr<CSPDirective> m_connectSrc;
+  bool m_haveSandboxPolicy;
   Vector<KURL> m_reportURLs;
 };
 }
