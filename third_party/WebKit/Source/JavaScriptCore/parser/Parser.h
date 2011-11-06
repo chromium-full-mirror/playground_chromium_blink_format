@@ -1129,6 +1129,7 @@ PassRefPtr<ParsedNode> parse(JSGlobalData* globalData,
                              Debugger* debugger,
                              ExecState* execState,
                              JSObject** exception) {
+  SamplingRegion samplingRegion("Parsing");
   Parser parser(globalData, source, parameters, strictness, parserMode);
   return parser.parse<ParsedNode>(lexicalGlobalObject, debugger, execState,
                                   exception);

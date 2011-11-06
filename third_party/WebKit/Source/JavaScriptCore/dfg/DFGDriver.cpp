@@ -41,6 +41,8 @@ inline bool compile(CompileMode compileMode,
                     CodeBlock* codeBlock,
                     JITCode& jitCode,
                     MacroAssemblerCodePtr* jitCodeWithArityCheck) {
+  SamplingRegion samplingRegion("DFG Compilation (Driver)");
+
   JSGlobalData* globalData = &exec->globalData();
   Graph dfg;
   if (!parse(dfg, globalData, codeBlock))

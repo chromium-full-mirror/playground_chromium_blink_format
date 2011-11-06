@@ -168,6 +168,10 @@ JSObject* EvalExecutable::compileOptimized(ExecState* exec,
 JSObject* EvalExecutable::compileInternal(ExecState* exec,
                                           ScopeChainNode* scopeChainNode,
                                           JITCode::JITType jitType) {
+  SamplingRegion samplingRegion(jitType == JITCode::BaselineJIT
+                                    ? "Baseline Compilation (TOTAL)"
+                                    : "DFG Compilation (TOTAL)");
+
 #if !ENABLE(JIT)
   UNUSED_PARAM(jitType);
 #endif
@@ -320,6 +324,10 @@ JSObject* ProgramExecutable::compileOptimized(ExecState* exec,
 JSObject* ProgramExecutable::compileInternal(ExecState* exec,
                                              ScopeChainNode* scopeChainNode,
                                              JITCode::JITType jitType) {
+  SamplingRegion samplingRegion(jitType == JITCode::BaselineJIT
+                                    ? "Baseline Compilation (TOTAL)"
+                                    : "DFG Compilation (TOTAL)");
+
 #if !ENABLE(JIT)
   UNUSED_PARAM(jitType);
 #endif
@@ -530,6 +538,10 @@ JSObject* FunctionExecutable::compileForCallInternal(
     ExecState* exec,
     ScopeChainNode* scopeChainNode,
     JITCode::JITType jitType) {
+  SamplingRegion samplingRegion(jitType == JITCode::BaselineJIT
+                                    ? "Baseline Compilation (TOTAL)"
+                                    : "DFG Compilation (TOTAL)");
+
 #if !ENABLE(JIT)
   UNUSED_PARAM(exec);
   UNUSED_PARAM(jitType);
@@ -602,6 +614,10 @@ JSObject* FunctionExecutable::compileForConstructInternal(
     ExecState* exec,
     ScopeChainNode* scopeChainNode,
     JITCode::JITType jitType) {
+  SamplingRegion samplingRegion(jitType == JITCode::BaselineJIT
+                                    ? "Baseline Compilation (TOTAL)"
+                                    : "DFG Compilation (TOTAL)");
+
 #if !ENABLE(JIT)
   UNUSED_PARAM(jitType);
   UNUSED_PARAM(exec);
