@@ -287,7 +287,7 @@ void RangeInputType::setValue(const String& value,
   sliderThumbElementOf(element())->setPositionFromValue();
 }
 
-String RangeInputType::fallbackValue() {
+String RangeInputType::fallbackValue() const {
   return serializeForNumberType(StepRange(element()).defaultValue());
 }
 
