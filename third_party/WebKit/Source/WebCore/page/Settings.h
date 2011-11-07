@@ -414,6 +414,13 @@ class Settings {
     return m_acceleratedCompositingForFixedPositionEnabled;
   }
 
+  void setAcceleratedCompositingForScrollableFramesEnabled(bool enabled) {
+    m_acceleratedCompositingForScrollableFramesEnabled = enabled;
+  }
+  bool acceleratedCompositingForScrollableFramesEnabled() const {
+    return m_acceleratedCompositingForScrollableFramesEnabled;
+  }
+
   void setShowDebugBorders(bool);
   bool showDebugBorders() const { return m_showDebugBorders; }
 
@@ -745,6 +752,11 @@ class Settings {
   bool m_acceleratedCompositingForCanvasEnabled : 1;
   bool m_acceleratedCompositingForAnimationEnabled : 1;
   bool m_acceleratedCompositingForFixedPositionEnabled : 1;
+  bool
+      m_acceleratedCompositingForScrollableFramesEnabled : 1;  // Works only in
+                                                               // conjunction
+                                                               // with
+                                                               // forceCompositingMode
   bool m_showDebugBorders : 1;
   bool m_showRepaintCounter : 1;
   bool m_experimentalNotificationsEnabled : 1;
