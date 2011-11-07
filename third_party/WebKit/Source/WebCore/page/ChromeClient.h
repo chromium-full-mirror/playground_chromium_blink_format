@@ -262,8 +262,8 @@ class ChromeClient {
 
 #if ENABLE(INPUT_COLOR)
   virtual void openColorChooser(ColorChooser*, const Color&) = 0;
-  virtual void cleanupColorChooser() = 0;
-  virtual void setSelectedColorInColorChooser(const Color&) = 0;
+  virtual void cleanupColorChooser(ColorChooser*) = 0;
+  virtual void setSelectedColorInColorChooser(ColorChooser*, const Color&) = 0;
 #endif
 
   virtual void runOpenPanel(Frame*, PassRefPtr<FileChooser>) = 0;

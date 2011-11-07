@@ -62,8 +62,7 @@ class Internals : public RefCounted<Internals> {
                                       ExceptionCode&);
 
 #if ENABLE(INPUT_COLOR)
-  bool connectColorChooserClient(Element*);
-  void selectColorInColorChooser(const String& colorValue);
+  void selectColorInColorChooser(Element*, const String& colorValue);
 #endif
 
 #if ENABLE(INSPECTOR)

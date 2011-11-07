@@ -37,30 +37,39 @@
 namespace WebCore {
 
 ColorChooserClient::~ColorChooserClient() {
-  ColorChooser::chooser()->disconnectClient(this);
+  discardChooser();
 }
 
-static ColorChooser* staticChooser = 0;
+ColorChooser* ColorChooserClient::newColorChooser() {
+  discardChooser();
 
-ColorChooser* ColorChooser::chooser() {
-  if (!staticChooser)
-    staticChooser = adoptPtr(new ColorChooser()).leakPtr();
-  return staticChooser;
+  m_chooser = ColorChooser::create(this);
+  return m_chooser.get();
 }
 
-void ColorChooser::connectClient(ColorChooserClient* client) {
-  if (client != m_client)
-    m_client = client;
+void ColorChooserClient::discardChooser() {
+  if (m_chooser)
+    m_chooser->disconnectClient();
+  m_chooser.clear();
 }
 
-void ColorChooser::disconnectClient(ColorChooserClient* client) {
-  if (client == m_client)
-    m_client = 0;
+inline ColorChooser::ColorChooser(ColorChooserClient* client)
+    : m_client(client) {}
+
+PassRefPtr<ColorChooser> ColorChooser::create(ColorChooserClient* client) {
+  return adoptRef(new ColorChooser(client));
 }
 
-void ColorChooser::didChooseColor(const Color& color) const {
+ColorChooser::~ColorChooser() {}
+
+void ColorChooser::didChooseColor(const Color& color) {
   if (m_client)
     m_client->didChooseColor(color);
+}
+
+void ColorChooser::didCleanup() {
+  if (m_client)
+    m_client->didCleanup();
 }
 }
 
