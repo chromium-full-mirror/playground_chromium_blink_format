@@ -483,8 +483,8 @@ void NetscapePlugin::platformSetFocus(bool focusIn) {
   NPP_HandleEvent(&xEvent);
 }
 
-bool NetscapePlugin::wantsWindowRelativeNPWindowCoordinates() {
-  return false;
+bool NetscapePlugin::wantsPluginRelativeNPWindowCoordinates() {
+  return true;
 }
 
 bool NetscapePlugin::platformHandleMouseEnterEvent(const WebMouseEvent& event) {

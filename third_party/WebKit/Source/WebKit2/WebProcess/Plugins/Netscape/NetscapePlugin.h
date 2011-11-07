@@ -202,7 +202,7 @@ class NetscapePlugin : public Plugin {
   bool platformHandleKeyboardEvent(const WebKeyboardEvent&);
   void platformSetFocus(bool);
 
-  static bool wantsWindowRelativeNPWindowCoordinates();
+  static bool wantsPluginRelativeNPWindowCoordinates();
 
   // Plugin
   virtual bool initialize(const Parameters&);
