@@ -54,6 +54,10 @@ class StorageAreaProxy : public StorageArea {
   virtual bool clear(Frame* sourceFrame);
   virtual bool contains(const String& key, Frame* sourceFrame) const;
 
+  virtual bool disabledByPrivateBrowsingInFrame(const Frame*) const {
+    return false;
+  }
+
  private:
   void storageEvent(const String& key,
                     const String& oldValue,
