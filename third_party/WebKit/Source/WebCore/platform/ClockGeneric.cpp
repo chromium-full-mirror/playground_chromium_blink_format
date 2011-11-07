@@ -33,7 +33,7 @@ using namespace WebCore;
 
 static const int32_t usecPerSec = 1e6;
 
-ClockGeneric::GenericClock() : m_running(false), m_rate(1), m_offset(0) {
+ClockGeneric::ClockGeneric() : m_running(false), m_rate(1), m_offset(0) {
   m_startTime = m_lastTime = currentTime();
 }
 
