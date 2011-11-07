@@ -120,11 +120,14 @@ void JSDOMWindowShell::put(JSCell* cell,
                                            propertyName, value, slot);
 }
 
-void JSDOMWindowShell::putWithAttributes(ExecState* exec,
+void JSDOMWindowShell::putWithAttributes(JSObject* object,
+                                         ExecState* exec,
                                          const Identifier& propertyName,
                                          JSValue value,
                                          unsigned attributes) {
-  window()->putWithAttributes(exec, propertyName, value, attributes);
+  JSDOMWindowShell* thisObject = static_cast<JSDOMWindowShell*>(object);
+  thisObject->window()->putWithAttributes(thisObject->window(), exec,
+                                          propertyName, value, attributes);
 }
 
 bool JSDOMWindowShell::defineOwnProperty(JSC::ExecState* exec,

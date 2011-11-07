@@ -80,11 +80,14 @@ void DebuggerActivation::put(JSCell* cell,
                                                exec, propertyName, value, slot);
 }
 
-void DebuggerActivation::putWithAttributes(ExecState* exec,
+void DebuggerActivation::putWithAttributes(JSObject* object,
+                                           ExecState* exec,
                                            const Identifier& propertyName,
                                            JSValue value,
                                            unsigned attributes) {
-  m_activation->putWithAttributes(exec, propertyName, value, attributes);
+  DebuggerActivation* thisObject = static_cast<DebuggerActivation*>(object);
+  thisObject->m_activation->methodTable()->putWithAttributes(
+      thisObject->m_activation.get(), exec, propertyName, value, attributes);
 }
 
 bool DebuggerActivation::deleteProperty(JSCell* cell,

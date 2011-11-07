@@ -914,9 +914,9 @@ JSValue Interpreter::execute(ProgramExecutable* program,
                                            JSONPPath[0].m_pathEntryName,
                                            JSONPValue, slot);
         } else
-          globalObject->putWithAttributes(callFrame,
-                                          JSONPPath[0].m_pathEntryName,
-                                          JSONPValue, DontEnum | DontDelete);
+          globalObject->methodTable()->putWithAttributes(
+              globalObject, callFrame, JSONPPath[0].m_pathEntryName, JSONPValue,
+              DontEnum | DontDelete);
         // var declarations return undefined
         result = jsUndefined();
         continue;

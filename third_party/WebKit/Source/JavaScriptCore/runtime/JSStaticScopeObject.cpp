@@ -77,12 +77,14 @@ void JSStaticScopeObject::put(JSCell* cell,
   ASSERT_NOT_REACHED();
 }
 
-void JSStaticScopeObject::putWithAttributes(ExecState* exec,
+void JSStaticScopeObject::putWithAttributes(JSObject* object,
+                                            ExecState* exec,
                                             const Identifier& propertyName,
                                             JSValue value,
                                             unsigned attributes) {
-  if (symbolTablePutWithAttributes(exec->globalData(), propertyName, value,
-                                   attributes))
+  JSStaticScopeObject* thisObject = static_cast<JSStaticScopeObject*>(object);
+  if (thisObject->symbolTablePutWithAttributes(exec->globalData(), propertyName,
+                                               value, attributes))
     return;
 
   ASSERT_NOT_REACHED();

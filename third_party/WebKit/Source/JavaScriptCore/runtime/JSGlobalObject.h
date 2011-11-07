@@ -190,10 +190,11 @@ class JSGlobalObject : public JSVariableObject {
                   JSValue,
                   PutPropertySlot&);
 
-  virtual void putWithAttributes(ExecState*,
-                                 const Identifier& propertyName,
-                                 JSValue value,
-                                 unsigned attributes);
+  static void putWithAttributes(JSObject*,
+                                ExecState*,
+                                const Identifier& propertyName,
+                                JSValue,
+                                unsigned attributes);
 
   static void defineGetter(JSObject*,
                            ExecState*,

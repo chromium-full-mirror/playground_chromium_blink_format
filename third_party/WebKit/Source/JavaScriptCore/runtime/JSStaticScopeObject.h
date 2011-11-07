@@ -58,10 +58,11 @@ class JSStaticScopeObject : public JSVariableObject {
                   JSValue,
                   PutPropertySlot&);
 
-  void putWithAttributes(ExecState*,
-                         const Identifier&,
-                         JSValue,
-                         unsigned attributes);
+  static void putWithAttributes(JSObject*,
+                                ExecState*,
+                                const Identifier&,
+                                JSValue,
+                                unsigned attributes);
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,

@@ -120,6 +120,13 @@ struct MethodTable {
                                          JSValue,
                                          JSValue);
   HasInstanceFunctionPtr hasInstance;
+
+  typedef void (*PutWithAttributesFunctionPtr)(JSObject*,
+                                               ExecState*,
+                                               const Identifier& propertyName,
+                                               JSValue,
+                                               unsigned attributes);
+  PutWithAttributesFunctionPtr putWithAttributes;
 };
 
 #define CREATE_MEMBER_CHECKER(member)                             \
@@ -161,6 +168,7 @@ struct MethodTable {
       &ClassName::getPropertyNames,          \
       &ClassName::className,                 \
       &ClassName::hasInstance,               \
+      &ClassName::putWithAttributes,         \
   },                                         \
       sizeof(ClassName)
 

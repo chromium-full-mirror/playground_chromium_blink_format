@@ -184,6 +184,12 @@ class JSCell {
                           ExecState*,
                           JSValue,
                           JSValue prototypeProperty);
+  static NO_RETURN_DUE_TO_ASSERT void putWithAttributes(
+      JSObject*,
+      ExecState*,
+      const Identifier& propertyName,
+      JSValue,
+      unsigned attributes);
 
  private:
   WriteBarrier<Structure> m_structure;
