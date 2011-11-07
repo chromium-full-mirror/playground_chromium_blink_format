@@ -181,4 +181,10 @@ void Path::addBeziersForRoundedRect(const FloatRect& rect,
 
   closeSubpath();
 }
+
+#if !USE(CG)
+FloatRect Path::fastBoundingRect() const {
+  return boundingRect();
+}
+#endif
 }
