@@ -32,7 +32,6 @@
 #include "HTMLNames.h"
 #include "NodeRenderingContext.h"
 #include "RenderIFrame.h"
-#include "SecurityOrigin.h"
 
 namespace WebCore {
 
@@ -96,7 +95,7 @@ void HTMLIFrameElement::parseMappedAttribute(Attribute* attr) {
   } else if (attr->name() == sandboxAttr)
     setSandboxFlags(attr->isNull()
                         ? SandboxNone
-                        : SecurityOrigin::parseSandboxPolicy(attr->value()));
+                        : SecurityContext::parseSandboxPolicy(attr->value()));
   else
     HTMLFrameElementBase::parseMappedAttribute(attr);
 }

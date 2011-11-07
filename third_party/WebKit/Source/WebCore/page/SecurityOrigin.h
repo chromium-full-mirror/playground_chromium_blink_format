@@ -30,7 +30,6 @@
 #define SecurityOrigin_h
 
 #include "PlatformString.h"
-#include "SecurityContext.h"  // FIXME: Remove once parseSandboxPolicy moves to SecurityContext.
 #include <wtf/ThreadSafeRefCounted.h>
 
 namespace WebCore {
@@ -182,8 +181,6 @@ class SecurityOrigin : public ThreadSafeRefCounted<SecurityOrigin> {
   // (and whether it was set) but considering the host. It is used for
   // postMessage.
   bool isSameSchemeHostPort(const SecurityOrigin*) const;
-
-  static SandboxFlags parseSandboxPolicy(const String& policy);
 
   static bool shouldHideReferrer(const KURL&, const String& referrer);
 

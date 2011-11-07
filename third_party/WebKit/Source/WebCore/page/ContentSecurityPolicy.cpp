@@ -794,7 +794,7 @@ void ContentSecurityPolicy::applySandboxPolicy(const String& sandboxPolicy) {
   ASSERT(!m_haveSandboxPolicy);
   m_haveSandboxPolicy = true;
   m_scriptExecutionContext->enforceSandboxFlags(
-      SecurityOrigin::parseSandboxPolicy(sandboxPolicy));
+      SecurityContext::parseSandboxPolicy(sandboxPolicy));
 }
 
 void ContentSecurityPolicy::addDirective(const String& name,
