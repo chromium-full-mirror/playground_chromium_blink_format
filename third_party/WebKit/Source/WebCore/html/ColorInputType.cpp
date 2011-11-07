@@ -110,8 +110,7 @@ void ColorInputType::createShadowSubtree() {
 
 void ColorInputType::setValue(const String& value,
                               bool valueChanged,
-                              bool sendChangeEvent);
-{
+                              bool sendChangeEvent) {
   InputType::setValue(value, valueChanged, sendChangeEvent);
 
   if (!valueChanged)
