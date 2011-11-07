@@ -257,7 +257,7 @@ RenderBoxRegionInfo* RenderRegion::takeRenderBoxRegionInfo(
 }
 
 void RenderRegion::removeRenderBoxRegionInfo(const RenderBox* box) {
-  m_renderBoxRegionInfo.remove(box);
+  delete m_renderBoxRegionInfo.take(box);
 }
 
 void RenderRegion::deleteAllRenderBoxRegionInfo() {

@@ -730,12 +730,13 @@ bool RenderFlowThread::logicalWidthChangedInRegions(
     if (!oldInfo)
       continue;
 
+    LayoutUnit oldLogicalWidth = oldInfo->logicalWidth();
+    delete oldInfo;
+
     RenderBoxRegionInfo* newInfo =
         block->renderBoxRegionInfo(region, offsetFromLogicalTopOfFirstPage);
-    if (!newInfo || newInfo->logicalWidth() != oldInfo->logicalWidth()) {
-      delete oldInfo;
+    if (!newInfo || newInfo->logicalWidth() != oldLogicalWidth)
       return true;
-    }
 
     if (region == endRegion)
       break;
