@@ -1024,7 +1024,7 @@ LRESULT PopupMenuWin::wndProc(HWND hWnd,
           mousePoint.move(-scrollBarRect.x(), -scrollBarRect.y());
           PlatformMouseEvent event(hWnd, message, wParam,
                                    MAKELPARAM(mousePoint.x(), mousePoint.y()));
-          scrollbar()->mouseUp();
+          scrollbar()->mouseUp(event);
           // FIXME: This is a hack to work around Scrollbar not invalidating
           // correctly when it doesn't have a parent widget
           RECT r = scrollBarRect;

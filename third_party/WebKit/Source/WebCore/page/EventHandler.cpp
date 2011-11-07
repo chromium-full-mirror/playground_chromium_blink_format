@@ -1636,7 +1636,7 @@ bool EventHandler::handleMouseDoubleClickEvent(
                          m_clickCount, mouseEvent, true);
 
   if (m_lastScrollbarUnderMouse)
-    swallowMouseUpEvent = m_lastScrollbarUnderMouse->mouseUp();
+    swallowMouseUpEvent = m_lastScrollbarUnderMouse->mouseUp(mouseEvent);
 
   bool swallowMouseReleaseEvent =
       !swallowMouseUpEvent && handleMouseReleaseEvent(mev);
@@ -1844,7 +1844,7 @@ bool EventHandler::handleMouseReleaseEvent(
 
   if (m_lastScrollbarUnderMouse) {
     invalidateClick();
-    return m_lastScrollbarUnderMouse->mouseUp();
+    return m_lastScrollbarUnderMouse->mouseUp(mouseEvent);
   }
 
   HitTestRequest request(HitTestRequest::MouseUp);
