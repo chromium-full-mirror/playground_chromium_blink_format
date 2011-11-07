@@ -31,11 +31,14 @@
 
 namespace WebCore {
 
-CSSImageValue::CSSImageValue(const String& url)
-    : CSSPrimitiveValue(url, CSS_URI), m_accessedImage(false) {}
+CSSImageValue::CSSImageValue(ClassType classType, const String& url)
+    : CSSPrimitiveValue(classType, url, CSS_URI), m_accessedImage(false) {}
 
 CSSImageValue::CSSImageValue()
-    : CSSPrimitiveValue(CSSValueNone), m_accessedImage(true) {}
+    : CSSPrimitiveValue(ImageClass, CSSValueNone), m_accessedImage(true) {}
+
+CSSImageValue::CSSImageValue(const String& url)
+    : CSSPrimitiveValue(ImageClass, url, CSS_URI), m_accessedImage(false) {}
 
 CSSImageValue::~CSSImageValue() {}
 

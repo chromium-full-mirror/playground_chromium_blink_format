@@ -57,7 +57,9 @@ class CSSCrossfadeValue : public CSSImageGeneratorValue {
  private:
   CSSCrossfadeValue(PassRefPtr<CSSImageValue> fromImage,
                     PassRefPtr<CSSImageValue> toImage)
-      : m_fromImage(fromImage), m_toImage(toImage) {}
+      : CSSImageGeneratorValue(CrossfadeClass),
+        m_fromImage(fromImage),
+        m_toImage(toImage) {}
 
   RefPtr<CSSImageValue> m_fromImage;
   RefPtr<CSSImageValue> m_toImage;

@@ -55,7 +55,6 @@ class CSSBorderImageSliceValue : public CSSValue {
 
  private:
   CSSBorderImageSliceValue(PassRefPtr<CSSPrimitiveValue> slices, bool fill);
-  virtual bool isBorderImageSliceValue() const { return true; }
 };
 
 }  // namespace WebCore

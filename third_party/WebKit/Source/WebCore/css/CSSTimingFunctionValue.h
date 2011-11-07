@@ -35,14 +35,18 @@ class CSSTimingFunctionValue : public CSSValue {
  public:
   virtual String cssText() const = 0;
 
-  virtual bool isLinearTimingFunctionValue() const { return false; }
-  virtual bool isCubicBezierTimingFunctionValue() const { return false; }
-  virtual bool isStepsTimingFunctionValue() const { return false; }
+  bool isLinearTimingFunctionValue() const {
+    return classType() == LinearTimingFunctionClass;
+  }
+  bool isCubicBezierTimingFunctionValue() const {
+    return classType() == CubicBezierTimingFunctionClass;
+  }
+  bool isStepsTimingFunctionValue() const {
+    return classType() == StepsTimingFunctionClass;
+  }
 
  protected:
-  CSSTimingFunctionValue() {}
-
-  virtual bool isTimingFunctionValue() const { return true; }
+  CSSTimingFunctionValue(ClassType classType) : CSSValue(classType) {}
 };
 
 class CSSLinearTimingFunctionValue : public CSSTimingFunctionValue {
@@ -52,11 +56,10 @@ class CSSLinearTimingFunctionValue : public CSSTimingFunctionValue {
   }
 
  private:
-  CSSLinearTimingFunctionValue() {}
+  CSSLinearTimingFunctionValue()
+      : CSSTimingFunctionValue(LinearTimingFunctionClass) {}
 
   virtual String cssText() const;
-
-  virtual bool isLinearTimingFunctionValue() const { return true; }
 };
 
 class CSSCubicBezierTimingFunctionValue : public CSSTimingFunctionValue {
@@ -75,11 +78,13 @@ class CSSCubicBezierTimingFunctionValue : public CSSTimingFunctionValue {
 
  private:
   CSSCubicBezierTimingFunctionValue(double x1, double y1, double x2, double y2)
-      : m_x1(x1), m_y1(y1), m_x2(x2), m_y2(y2) {}
+      : CSSTimingFunctionValue(CubicBezierTimingFunctionClass),
+        m_x1(x1),
+        m_y1(y1),
+        m_x2(x2),
+        m_y2(y2) {}
 
   virtual String cssText() const;
-
-  virtual bool isCubicBezierTimingFunctionValue() const { return true; }
 
   double m_x1;
   double m_y1;
@@ -99,11 +104,11 @@ class CSSStepsTimingFunctionValue : public CSSTimingFunctionValue {
 
  private:
   CSSStepsTimingFunctionValue(int steps, bool stepAtStart)
-      : m_steps(steps), m_stepAtStart(stepAtStart) {}
+      : CSSTimingFunctionValue(StepsTimingFunctionClass),
+        m_steps(steps),
+        m_stepAtStart(stepAtStart) {}
 
   virtual String cssText() const;
-
-  virtual bool isStepsTimingFunctionValue() const { return true; }
 
   int m_steps;
   bool m_stepAtStart;

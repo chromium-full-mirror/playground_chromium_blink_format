@@ -61,7 +61,6 @@ class CSSLineBoxContainValue : public CSSValue {
 
  private:
   CSSLineBoxContainValue(LineBoxContain);
-  virtual bool isCSSLineBoxContainValue() const { return true; }
 };
 
 }  // namespace

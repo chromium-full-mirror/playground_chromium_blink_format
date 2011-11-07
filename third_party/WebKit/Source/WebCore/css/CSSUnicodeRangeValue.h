@@ -46,7 +46,8 @@ class CSSUnicodeRangeValue : public CSSValue {
   virtual String cssText() const;
 
  private:
-  CSSUnicodeRangeValue(UChar32 from, UChar32 to) : m_from(from), m_to(to) {}
+  CSSUnicodeRangeValue(UChar32 from, UChar32 to)
+      : CSSValue(UnicodeRangeClass), m_from(from), m_to(to) {}
 
   UChar32 m_from;
   UChar32 m_to;

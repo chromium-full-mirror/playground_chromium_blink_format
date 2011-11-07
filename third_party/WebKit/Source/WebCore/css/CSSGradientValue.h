@@ -59,8 +59,8 @@ class CSSGradientValue : public CSSImageGeneratorValue {
 
   void sortStopsIfNeeded();
 
-  virtual bool isLinearGradient() const { return false; }
-  virtual bool isRadialGradient() const { return false; }
+  bool isLinearGradient() const { return classType() == LinearGradientClass; }
+  bool isRadialGradient() const { return classType() == RadialGradientClass; }
 
   bool isRepeating() const { return m_repeating; }
 
@@ -69,8 +69,11 @@ class CSSGradientValue : public CSSImageGeneratorValue {
   }  // came from -webkit-gradient
 
  protected:
-  CSSGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
-      : m_stopsSorted(false),
+  CSSGradientValue(ClassType classType,
+                   CSSGradientRepeat repeat,
+                   bool deprecatedType = false)
+      : CSSImageGeneratorValue(classType),
+        m_stopsSorted(false),
         m_deprecatedType(deprecatedType),
         m_repeating(repeat == Repeating) {}
 
@@ -120,9 +123,7 @@ class CSSLinearGradientValue : public CSSGradientValue {
 
  private:
   CSSLinearGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
-      : CSSGradientValue(repeat, deprecatedType) {}
-
-  virtual bool isLinearGradient() const { return true; }
+      : CSSGradientValue(LinearGradientClass, repeat, deprecatedType) {}
 
   // Create the gradient for a given size.
   virtual PassRefPtr<Gradient> createGradient(RenderObject*, const IntSize&);
@@ -161,9 +162,7 @@ class CSSRadialGradientValue : public CSSGradientValue {
 
  private:
   CSSRadialGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
-      : CSSGradientValue(repeat, deprecatedType) {}
-
-  virtual bool isRadialGradient() const { return true; }
+      : CSSGradientValue(RadialGradientClass, repeat, deprecatedType) {}
 
   // Create the gradient for a given size.
   virtual PassRefPtr<Gradient> createGradient(RenderObject*, const IntSize&);

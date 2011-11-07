@@ -55,7 +55,7 @@ static inline SVGCursorElement* resourceReferencedByCursorElement(
 
 CSSCursorImageValue::CSSCursorImageValue(const String& url,
                                          const IntPoint& hotSpot)
-    : CSSImageValue(url), m_hotSpot(hotSpot) {}
+    : CSSImageValue(CursorImageClass, url), m_hotSpot(hotSpot) {}
 
 CSSCursorImageValue::~CSSCursorImageValue() {
 #if ENABLE(SVG)

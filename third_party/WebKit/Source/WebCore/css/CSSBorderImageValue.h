@@ -73,7 +73,6 @@ class CSSBorderImageValue : public CSSValue {
                       PassRefPtr<CSSValue> borderSlice,
                       PassRefPtr<CSSValue> outset,
                       PassRefPtr<CSSValue> repeat);
-  virtual bool isBorderImageValue() const { return true; }
 };
 
 }  // namespace WebCore

@@ -74,7 +74,7 @@ class SVGColor : public CSSMutableValue {
  protected:
   friend class CSSComputedStyleDeclaration;
 
-  SVGColor(const SVGColorType&);
+  SVGColor(ClassType, const SVGColorType&);
   virtual ~SVGColor() {}
   virtual String cssText() const;
 
@@ -82,7 +82,7 @@ class SVGColor : public CSSMutableValue {
   void setColorType(const SVGColorType& type) { m_colorType = type; }
 
  private:
-  virtual bool isSVGColor() const { return true; }
+  SVGColor(const SVGColorType&);
 
   Color m_color;
   SVGColorType m_colorType;

@@ -35,7 +35,7 @@
 namespace WebCore {
 
 WebKitCSSFilterValue::WebKitCSSFilterValue(FilterOperationType operationType)
-    : CSSValueList(true), m_type(operationType) {}
+    : CSSValueList(WebKitCSSFilterClass, true), m_type(operationType) {}
 
 WebKitCSSFilterValue::~WebKitCSSFilterValue() {}
 

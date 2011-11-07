@@ -48,7 +48,7 @@ class CSSImageValue : public CSSPrimitiveValue {
   StyleImage* cachedOrPendingImage();
 
  protected:
-  CSSImageValue(const String& url);
+  CSSImageValue(ClassType, const String& url);
 
   StyleCachedImage* cachedImage(CachedResourceLoader*, const String& url);
   String cachedImageURL();
@@ -56,7 +56,7 @@ class CSSImageValue : public CSSPrimitiveValue {
 
  private:
   CSSImageValue();
-  virtual bool isImageValue() const { return true; }
+  explicit CSSImageValue(const String& url);
 
   RefPtr<StyleImage> m_image;
   bool m_accessedImage;

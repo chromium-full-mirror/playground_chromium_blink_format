@@ -49,7 +49,7 @@ class CSSCanvasValue : public CSSImageGeneratorValue, private CanvasObserver {
   void setName(const String& name) { m_name = name; }
 
  private:
-  CSSCanvasValue() : m_element(0) {}
+  CSSCanvasValue() : CSSImageGeneratorValue(CanvasClass), m_element(0) {}
 
   virtual void canvasChanged(HTMLCanvasElement*, const FloatRect& changedRect);
   virtual void canvasResized(HTMLCanvasElement*);

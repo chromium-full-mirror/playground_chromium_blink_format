@@ -34,7 +34,7 @@ namespace WebCore {
 CSSBorderImageSliceValue::CSSBorderImageSliceValue(
     PassRefPtr<CSSPrimitiveValue> slices,
     bool fill)
-    : m_slices(slices), m_fill(fill) {}
+    : CSSValue(BorderImageSliceClass), m_slices(slices), m_fill(fill) {}
 
 CSSBorderImageSliceValue::~CSSBorderImageSliceValue() {}
 

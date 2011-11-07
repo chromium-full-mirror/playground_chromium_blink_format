@@ -65,8 +65,6 @@ class WebKitCSSFilterValue : public CSSValueList {
  private:
   WebKitCSSFilterValue(FilterOperationType);
 
-  virtual bool isWebKitCSSFilterValue() const { return true; }
-
   FilterOperationType m_type;
 };
 }

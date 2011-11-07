@@ -41,16 +41,11 @@ class CSSInitialValue : public CSSValue {
 
  private:
   CSSInitialValue(bool implicit)
-      : CSSValue(CSS_INITIAL), m_implicit(implicit) {}
+      : CSSValue(implicit ? ImplicitInitialClass : InitialClass) {}
 
   static PassRefPtr<CSSInitialValue> create(bool implicit) {
     return adoptRef(new CSSInitialValue(implicit));
   }
-
-  virtual bool isInitialValue() const { return true; }
-  virtual bool isImplicitInitialValue() const { return m_implicit; }
-
-  bool m_implicit;
 };
 
 }  // namespace WebCore

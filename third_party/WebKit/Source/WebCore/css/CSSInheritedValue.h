@@ -35,9 +35,7 @@ class CSSInheritedValue : public CSSValue {
   virtual String cssText() const;
 
  private:
-  CSSInheritedValue() : CSSValue(CSS_INHERIT) {}
-
-  virtual bool isInheritedValue() const { return true; }
+  CSSInheritedValue() : CSSValue(InheritedClass) {}
 };
 
 }  // namespace WebCore

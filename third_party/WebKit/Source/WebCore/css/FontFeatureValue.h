@@ -43,7 +43,6 @@ class FontFeatureValue : public CSSValue {
 
  private:
   FontFeatureValue(const String&, int);
-  virtual bool isFontFeatureValue() const { return true; }
 
   String m_tag;
   const int m_value;

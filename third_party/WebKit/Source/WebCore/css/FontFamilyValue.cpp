@@ -26,7 +26,8 @@
 namespace WebCore {
 
 FontFamilyValue::FontFamilyValue(const String& familyName)
-    : CSSPrimitiveValue(String(), CSS_STRING), m_familyName(familyName) {
+    : CSSPrimitiveValue(FontFamilyClass, String(), CSS_STRING),
+      m_familyName(familyName) {
   // If there is anything in parentheses or square brackets at the end, delete
   // it.
   // FIXME: Do we really need this? The original code mentioned "a language tag

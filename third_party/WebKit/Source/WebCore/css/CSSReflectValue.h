@@ -57,9 +57,10 @@ class CSSReflectValue : public CSSValue {
   CSSReflectValue(CSSReflectionDirection direction,
                   PassRefPtr<CSSPrimitiveValue> offset,
                   PassRefPtr<CSSValue> mask)
-      : m_direction(direction), m_offset(offset), m_mask(mask) {}
-
-  virtual bool isReflectValue() const { return true; }
+      : CSSValue(ReflectClass),
+        m_direction(direction),
+        m_offset(offset),
+        m_mask(mask) {}
 
   CSSReflectionDirection m_direction;
   RefPtr<CSSPrimitiveValue> m_offset;

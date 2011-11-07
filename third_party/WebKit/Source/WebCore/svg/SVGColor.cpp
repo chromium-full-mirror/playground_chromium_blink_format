@@ -30,7 +30,11 @@
 
 namespace WebCore {
 
-SVGColor::SVGColor(const SVGColorType& colorType) : m_colorType(colorType) {}
+SVGColor::SVGColor(const SVGColorType& colorType)
+    : CSSMutableValue(SVGColorClass), m_colorType(colorType) {}
+
+SVGColor::SVGColor(ClassType classType, const SVGColorType& colorType)
+    : CSSMutableValue(classType), m_colorType(colorType) {}
 
 PassRefPtr<RGBColor> SVGColor::rgbColor() const {
   return RGBColor::create(m_color.rgb());

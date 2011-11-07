@@ -27,11 +27,14 @@
 
 namespace WebCore {
 
+CSSValueList::CSSValueList(ClassType classType, bool isSpaceSeparated)
+    : CSSValue(classType), m_isSpaceSeparated(isSpaceSeparated) {}
+
 CSSValueList::CSSValueList(bool isSpaceSeparated)
-    : CSSValue(CSS_VALUE_LIST), m_isSpaceSeparated(isSpaceSeparated) {}
+    : CSSValue(ValueListClass), m_isSpaceSeparated(isSpaceSeparated) {}
 
 CSSValueList::CSSValueList(CSSParserValueList* list)
-    : CSSValue(CSS_VALUE_LIST), m_isSpaceSeparated(true) {
+    : CSSValue(ValueListClass), m_isSpaceSeparated(true) {
   if (list) {
     size_t size = list->size();
     for (unsigned i = 0; i < size; ++i)
