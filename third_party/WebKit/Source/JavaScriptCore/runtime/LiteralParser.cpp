@@ -51,7 +51,7 @@ bool LiteralParser::tryJSONPParse(Vector<JSONPData>& results,
     Vector<JSONPPathEntry> path;
     // Unguarded next to start off the lexer
     Identifier name =
-        Identifier(m_exec, m_lexer.currentToken().start,
+        Identifier(&m_exec->globalData(), m_lexer.currentToken().start,
                    m_lexer.currentToken().end - m_lexer.currentToken().start);
     JSONPPathEntry entry;
     if (name == m_exec->globalData().propertyNames->varKeyword) {
@@ -59,13 +59,13 @@ bool LiteralParser::tryJSONPParse(Vector<JSONPData>& results,
         return false;
       entry.m_type = JSONPPathEntryTypeDeclare;
       entry.m_pathEntryName =
-          Identifier(m_exec, m_lexer.currentToken().start,
+          Identifier(&m_exec->globalData(), m_lexer.currentToken().start,
                      m_lexer.currentToken().end - m_lexer.currentToken().start);
       path.append(entry);
     } else {
       entry.m_type = JSONPPathEntryTypeDot;
       entry.m_pathEntryName =
-          Identifier(m_exec, m_lexer.currentToken().start,
+          Identifier(&m_exec->globalData(), m_lexer.currentToken().start,
                      m_lexer.currentToken().end - m_lexer.currentToken().start);
       path.append(entry);
     }
@@ -92,7 +92,7 @@ bool LiteralParser::tryJSONPParse(Vector<JSONPData>& results,
           if (m_lexer.next() != TokIdentifier)
             return false;
           entry.m_pathEntryName = Identifier(
-              m_exec, m_lexer.currentToken().start,
+              &m_exec->globalData(), m_lexer.currentToken().start,
               m_lexer.currentToken().end - m_lexer.currentToken().start);
           break;
         }
@@ -364,8 +364,8 @@ inline LiteralParser::TokenType LiteralParser::Lexer::lexString(
               return TokError;
             }
           }
-          builder.append(JSC::Lexer::convertUnicode(m_ptr[1], m_ptr[2],
-                                                    m_ptr[3], m_ptr[4]));
+          builder.append(JSC::Lexer<UChar>::convertUnicode(m_ptr[1], m_ptr[2],
+                                                           m_ptr[3], m_ptr[4]));
           m_ptr += 5;
           break;
 

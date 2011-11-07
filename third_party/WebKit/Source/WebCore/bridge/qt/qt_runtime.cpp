@@ -1024,7 +1024,8 @@ JSValue convertQVariantToValue(ExecState* exec,
         PutPropertySlot slot;
         ret->methodTable()->put(
             ret, exec,
-            Identifier(exec, reinterpret_cast_ptr<const UChar*>(s.constData()),
+            Identifier(&exec->globalData(),
+                       reinterpret_cast_ptr<const UChar*>(s.constData()),
                        s.length()),
             val, slot);
         // ### error case?

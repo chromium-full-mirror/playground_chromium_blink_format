@@ -712,7 +712,7 @@ void QWebFrame::addToJavaScriptWindowObject(
   JSC::PutPropertySlot slot;
   window->methodTable()->put(
       window, exec,
-      JSC::Identifier(exec,
+      JSC::Identifier(&exec->globalData(),
                       reinterpret_cast_ptr<const UChar*>(name.constData()),
                       name.length()),
       runtimeObject, slot);

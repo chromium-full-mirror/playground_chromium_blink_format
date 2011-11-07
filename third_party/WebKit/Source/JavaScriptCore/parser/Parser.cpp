@@ -60,7 +60,7 @@ Parser::Parser(JSGlobalData* globalData,
       m_nonTrivialExpressionCount(0),
       m_lastIdentifier(0),
       m_sourceElements(0) {
-  m_lexer = new Lexer(globalData);
+  m_lexer = new Lexer<UChar>(globalData);
   m_arena = m_globalData->parserArena;
   m_lexer->setCode(source, m_arena);
 
@@ -1306,9 +1306,9 @@ TreeProperty Parser::parseProperty(TreeBuilder& context) {
       if (complete ||
           (wasIdent && (*ident == m_globalData->propertyNames->get ||
                         *ident == m_globalData->propertyNames->set)))
-        nextExpectIdentifier(Lexer::IgnoreReservedWords);
+        nextExpectIdentifier(LexerFlagsIgnoreReservedWords);
       else
-        nextExpectIdentifier(Lexer::IgnoreReservedWords |
+        nextExpectIdentifier(LexerFlagsIgnoreReservedWords |
                              TreeBuilder::DontBuildKeywords);
 
       if (match(COLON)) {
@@ -1672,7 +1672,7 @@ TreeExpression Parser::parseMemberExpression(TreeBuilder& context) {
       case DOT: {
         m_nonTrivialExpressionCount++;
         int expressionEnd = lastTokenEnd();
-        nextExpectIdentifier(Lexer::IgnoreReservedWords |
+        nextExpectIdentifier(LexerFlagsIgnoreReservedWords |
                              TreeBuilder::DontBuildKeywords);
         matchOrFail(IDENT);
         base = context.createDotAccess(m_lexer->lastLineNumber(), base,

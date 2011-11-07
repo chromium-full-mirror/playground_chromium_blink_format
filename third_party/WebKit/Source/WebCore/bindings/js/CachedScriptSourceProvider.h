@@ -52,6 +52,9 @@ class CachedScriptSourceProvider : public ScriptSourceProvider,
                         end - start);
   }
   const UChar* data() const { return m_cachedScript->script().characters(); }
+  const StringImpl* stringData() const {
+    return m_cachedScript->script().impl();
+  }
   int length() const { return m_cachedScript->script().length(); }
   const String& source() const { return m_cachedScript->script(); }
 

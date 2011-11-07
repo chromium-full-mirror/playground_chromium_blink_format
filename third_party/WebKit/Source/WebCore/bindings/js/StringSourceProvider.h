@@ -48,6 +48,7 @@ class StringSourceProvider : public ScriptSourceProvider {
     return JSC::UString(m_source.characters() + start, end - start);
   }
   const UChar* data() const { return m_source.characters(); }
+  const StringImpl* stringData() const { return m_source.impl(); }
   int length() const { return m_source.length(); }
   const String& source() const { return m_source; }
 

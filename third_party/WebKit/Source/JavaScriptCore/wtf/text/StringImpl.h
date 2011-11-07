@@ -47,8 +47,9 @@ typedef const struct __CFString* CFStringRef;
 // the namespaces.
 namespace JSC {
 struct IdentifierCStringTranslator;
+template <typename T>
 struct IdentifierCharBufferTranslator;
-struct IdentifierUCharBufferTranslator;
+struct IdentifierLCharFromUCharTranslator;
 }
 
 namespace WTF {
@@ -67,8 +68,9 @@ class StringImpl {
   WTF_MAKE_NONCOPYABLE(StringImpl);
   WTF_MAKE_FAST_ALLOCATED;
   friend struct JSC::IdentifierCStringTranslator;
-  friend struct JSC::IdentifierCharBufferTranslator;
-  friend struct JSC::IdentifierUCharBufferTranslator;
+  friend struct JSC::IdentifierCharBufferTranslator<LChar>;
+  friend struct JSC::IdentifierCharBufferTranslator<UChar>;
+  friend struct JSC::IdentifierLCharFromUCharTranslator;
   friend struct WTF::CStringTranslator;
   friend struct WTF::HashAndCharactersTranslator;
   friend struct WTF::HashAndUTF8CharactersTranslator;

@@ -485,7 +485,7 @@ NEVER_INLINE JSValue Interpreter::callEval(CallFrame* callFrame,
       // FIXME: We can use the preparser in strict mode, we just need additional
       // logic
       // to prevent duplicates.
-      LiteralParser preparser(callFrame, programSource.characters16(),
+      LiteralParser preparser(callFrame, programSource.characters(),
                               programSource.length(),
                               LiteralParser::NonStrictJSON);
       if (JSValue parsedObject = preparser.tryLiteralParse())
