@@ -243,6 +243,8 @@ class WebContext : public APIObject {
   static bool omitPDFSupport();
 #endif
 
+  void fullKeyboardAccessModeChanged(bool fullKeyboardAccessEnabled);
+
  private:
   WebContext(ProcessModel, const String& injectedBundlePath);
 

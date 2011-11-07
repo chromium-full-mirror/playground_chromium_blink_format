@@ -133,6 +133,8 @@ WebProcess::WebProcess()
       ,
       m_compositingRenderServerPort(MACH_PORT_NULL)
 #endif
+      ,
+      m_fullKeyboardAccessEnabled(false)
 #if PLATFORM(QT)
       ,
       m_networkAccessManager(0)
@@ -297,6 +299,10 @@ void WebProcess::languageChanged(const String& language) const {
   overrideDefaultLanguage(language);
 }
 
+void WebProcess::fullKeyboardAccessModeChanged(bool fullKeyboardAccessEnabled) {
+  m_fullKeyboardAccessEnabled = fullKeyboardAccessEnabled;
+}
+
 void WebProcess::setVisitedLinkTable(const SharedMemory::Handle& handle) {
   RefPtr<SharedMemory> sharedMemory =
       SharedMemory::create(handle, SharedMemory::ReadOnly);
@@ -346,12 +352,6 @@ void WebProcess::addVisitedLink(WebCore::LinkHash linkHash) {
     return;
   m_connection->send(Messages::WebContext::AddVisitedLinkHash(linkHash), 0);
 }
-
-#if !PLATFORM(MAC)
-bool WebProcess::fullKeyboardAccessEnabled() {
-  return false;
-}
-#endif
 
 void WebProcess::setCacheModel(uint32_t cm) {
   CacheModel cacheModel = static_cast<CacheModel>(cm);

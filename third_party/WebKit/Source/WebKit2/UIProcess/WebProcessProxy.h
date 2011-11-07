@@ -127,6 +127,8 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
   bool checkURLReceivedFromWebProcess(const String&);
   bool checkURLReceivedFromWebProcess(const WebCore::KURL&);
 
+  static bool fullKeyboardAccessEnabled();
+
   // FIXME: This variant of send is deprecated. All clients should move to an
   // overload that take a message type.
   template <typename E, typename T>

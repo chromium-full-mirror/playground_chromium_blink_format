@@ -255,6 +255,12 @@ bool WebProcessProxy::checkURLReceivedFromWebProcess(const KURL& url) {
   return false;
 }
 
+#if !PLATFORM(MAC)
+bool WebProcessProxy::fullKeyboardAccessEnabled() {
+  return false;
+}
+#endif
+
 void WebProcessProxy::addBackForwardItem(
     uint64_t itemID,
     const String& originalURL,
