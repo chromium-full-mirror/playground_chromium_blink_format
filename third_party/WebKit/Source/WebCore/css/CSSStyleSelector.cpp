@@ -2354,7 +2354,7 @@ void CSSStyleSelector::applyDeclaration(
     if (isImportant != current.isImportant())
       continue;
     if (inheritedOnly && !current.isInherited()) {
-      if (current.value()->cssValueType() != CSSValue::CSS_INHERIT)
+      if (!current.value()->isInheritedValue())
         continue;
       // If the property value is explicitly inherited, we need to apply further
       // non-inherited properties
@@ -2768,13 +2768,9 @@ bool CSSStyleSelector::useSVGZoomRules() {
 }
 
 void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
-  Length l;
-
-  unsigned short valueType = value->cssValueType();
-
-  bool isInherit = m_parentNode && valueType == CSSValue::CSS_INHERIT;
-  bool isInitial = valueType == CSSValue::CSS_INITIAL ||
-                   (!m_parentNode && valueType == CSSValue::CSS_INHERIT);
+  bool isInherit = m_parentNode && value->isInheritedValue();
+  bool isInitial =
+      value->isInitialValue() || (!m_parentNode && value->isInheritedValue());
 
   ASSERT(!isInherit ||
          !isInitial);  // isInherit -> !isInitial && isInitial -> !isInherit
@@ -3843,7 +3839,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
           regionBreakInside, RegionBreakInside, PageBreak)
       return;
     case CSSPropertyWebkitMarquee:
-      if (valueType != CSSValue::CSS_INHERIT || !m_parentNode)
+      if (!m_parentNode || !value->isInheritedValue())
         return;
       m_style->setMarqueeDirection(m_parentStyle->marqueeDirection());
       m_style->setMarqueeIncrement(m_parentStyle->marqueeIncrement());
@@ -4641,7 +4637,7 @@ Length CSSStyleSelector::inchLength(double inch) const {
 void CSSStyleSelector::mapFillAttachment(CSSPropertyID,
                                          FillLayer* layer,
                                          CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setAttachment(FillLayer::initialFillAttachment(layer->type()));
     return;
   }
@@ -4668,7 +4664,7 @@ void CSSStyleSelector::mapFillAttachment(CSSPropertyID,
 void CSSStyleSelector::mapFillClip(CSSPropertyID,
                                    FillLayer* layer,
                                    CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setClip(FillLayer::initialFillClip(layer->type()));
     return;
   }
@@ -4683,7 +4679,7 @@ void CSSStyleSelector::mapFillClip(CSSPropertyID,
 void CSSStyleSelector::mapFillComposite(CSSPropertyID,
                                         FillLayer* layer,
                                         CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setComposite(FillLayer::initialFillComposite(layer->type()));
     return;
   }
@@ -4698,7 +4694,7 @@ void CSSStyleSelector::mapFillComposite(CSSPropertyID,
 void CSSStyleSelector::mapFillOrigin(CSSPropertyID,
                                      FillLayer* layer,
                                      CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setOrigin(FillLayer::initialFillOrigin(layer->type()));
     return;
   }
@@ -4733,7 +4729,7 @@ StyleImage* CSSStyleSelector::cachedOrPendingFromValue(CSSPropertyID property,
 void CSSStyleSelector::mapFillImage(CSSPropertyID property,
                                     FillLayer* layer,
                                     CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setImage(FillLayer::initialFillImage(layer->type()));
     return;
   }
@@ -4744,7 +4740,7 @@ void CSSStyleSelector::mapFillImage(CSSPropertyID property,
 void CSSStyleSelector::mapFillRepeatX(CSSPropertyID,
                                       FillLayer* layer,
                                       CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setRepeatX(FillLayer::initialFillRepeatX(layer->type()));
     return;
   }
@@ -4759,7 +4755,7 @@ void CSSStyleSelector::mapFillRepeatX(CSSPropertyID,
 void CSSStyleSelector::mapFillRepeatY(CSSPropertyID,
                                       FillLayer* layer,
                                       CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setRepeatY(FillLayer::initialFillRepeatY(layer->type()));
     return;
   }
@@ -4789,7 +4785,7 @@ void CSSStyleSelector::mapFillSize(CSSPropertyID,
 
   LengthSize b = FillLayer::initialFillSizeLength(layer->type());
 
-  if (value->cssValueType() == CSSValue::CSS_INITIAL ||
+  if (value->isInitialValue() ||
       primitiveValue->getIdent() == CSSValueContain ||
       primitiveValue->getIdent() == CSSValueCover) {
     layer->setSizeLength(b);
@@ -4837,7 +4833,7 @@ void CSSStyleSelector::mapFillSize(CSSPropertyID,
 void CSSStyleSelector::mapFillXPosition(CSSPropertyID,
                                         FillLayer* layer,
                                         CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setXPosition(FillLayer::initialFillXPosition(layer->type()));
     return;
   }
@@ -4863,7 +4859,7 @@ void CSSStyleSelector::mapFillXPosition(CSSPropertyID,
 void CSSStyleSelector::mapFillYPosition(CSSPropertyID,
                                         FillLayer* layer,
                                         CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setYPosition(FillLayer::initialFillYPosition(layer->type()));
     return;
   }
@@ -4888,7 +4884,7 @@ void CSSStyleSelector::mapFillYPosition(CSSPropertyID,
 
 void CSSStyleSelector::mapAnimationDelay(Animation* animation,
                                          CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     animation->setDelay(Animation::initialAnimationDelay());
     return;
   }
@@ -4905,7 +4901,7 @@ void CSSStyleSelector::mapAnimationDelay(Animation* animation,
 
 void CSSStyleSelector::mapAnimationDirection(Animation* layer,
                                              CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setDirection(Animation::initialAnimationDirection());
     return;
   }
@@ -4921,7 +4917,7 @@ void CSSStyleSelector::mapAnimationDirection(Animation* layer,
 
 void CSSStyleSelector::mapAnimationDuration(Animation* animation,
                                             CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     animation->setDuration(Animation::initialAnimationDuration());
     return;
   }
@@ -4937,7 +4933,7 @@ void CSSStyleSelector::mapAnimationDuration(Animation* animation,
 }
 
 void CSSStyleSelector::mapAnimationFillMode(Animation* layer, CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setFillMode(Animation::initialAnimationFillMode());
     return;
   }
@@ -4964,7 +4960,7 @@ void CSSStyleSelector::mapAnimationFillMode(Animation* layer, CSSValue* value) {
 
 void CSSStyleSelector::mapAnimationIterationCount(Animation* animation,
                                                   CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     animation->setIterationCount(Animation::initialAnimationIterationCount());
     return;
   }
@@ -4980,7 +4976,7 @@ void CSSStyleSelector::mapAnimationIterationCount(Animation* animation,
 }
 
 void CSSStyleSelector::mapAnimationName(Animation* layer, CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setName(Animation::initialAnimationName());
     return;
   }
@@ -4997,7 +4993,7 @@ void CSSStyleSelector::mapAnimationName(Animation* layer, CSSValue* value) {
 
 void CSSStyleSelector::mapAnimationPlayState(Animation* layer,
                                              CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     layer->setPlayState(Animation::initialAnimationPlayState());
     return;
   }
@@ -5014,7 +5010,7 @@ void CSSStyleSelector::mapAnimationPlayState(Animation* layer,
 
 void CSSStyleSelector::mapAnimationProperty(Animation* animation,
                                             CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     animation->setProperty(Animation::initialAnimationProperty());
     return;
   }
@@ -5034,7 +5030,7 @@ void CSSStyleSelector::mapAnimationProperty(Animation* animation,
 
 void CSSStyleSelector::mapAnimationTimingFunction(Animation* animation,
                                                   CSSValue* value) {
-  if (value->cssValueType() == CSSValue::CSS_INITIAL) {
+  if (value->isInitialValue()) {
     animation->setTimingFunction(Animation::initialAnimationTimingFunction());
     return;
   }

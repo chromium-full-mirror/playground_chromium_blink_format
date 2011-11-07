@@ -47,6 +47,7 @@ class CSSInitialValue : public CSSValue {
     return adoptRef(new CSSInitialValue(implicit));
   }
 
+  virtual bool isInitialValue() const { return true; }
   virtual bool isImplicitInitialValue() const { return m_implicit; }
 
   bool m_implicit;
