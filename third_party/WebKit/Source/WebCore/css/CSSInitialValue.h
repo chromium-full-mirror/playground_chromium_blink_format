@@ -40,13 +40,13 @@ class CSSInitialValue : public CSSValue {
   virtual String cssText() const;
 
  private:
-  CSSInitialValue(bool implicit) : m_implicit(implicit) {}
+  CSSInitialValue(bool implicit)
+      : CSSValue(CSS_INITIAL), m_implicit(implicit) {}
 
   static PassRefPtr<CSSInitialValue> create(bool implicit) {
     return adoptRef(new CSSInitialValue(implicit));
   }
 
-  virtual unsigned short cssValueType() const;
   virtual bool isImplicitInitialValue() const { return m_implicit; }
 
   bool m_implicit;
