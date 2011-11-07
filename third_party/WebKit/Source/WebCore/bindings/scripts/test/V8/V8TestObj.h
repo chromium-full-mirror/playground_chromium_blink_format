@@ -24,16 +24,16 @@
 #include "TestObj.h"
 #include "V8DOMWrapper.h"
 #include "WrapperTypeInfo.h"
-#include <wtf/text/StringHash.h>
 #include <v8.h>
 #include <wtf/HashMap.h>
+#include <wtf/text/StringHash.h>
 
 namespace WebCore {
 
 class V8TestObj {
  public:
   static const bool hasDependentLifetime = false;
-  static bool HasInstance(v8::Handle<v8::Value> value);
+  static bool HasInstance(v8::Handle<v8::Value>);
   static v8::Persistent<v8::FunctionTemplate> GetRawTemplate();
   static v8::Persistent<v8::FunctionTemplate> GetTemplate();
   static TestObj* toNative(v8::Handle<v8::Object> object) {
@@ -46,7 +46,7 @@ class V8TestObj {
   static v8::Handle<v8::Value> customMethodCallback(const v8::Arguments&);
   static v8::Handle<v8::Value> customMethodWithArgsCallback(
       const v8::Arguments&);
-  static v8::Handle<v8::Value> constructorCallback(const v8::Arguments& args);
+  static v8::Handle<v8::Value> constructorCallback(const v8::Arguments&);
   static v8::Handle<v8::Value> customAttrAccessorGetter(
       v8::Local<v8::String> name,
       const v8::AccessorInfo& info);
