@@ -287,11 +287,12 @@ class CSSPrimitiveValue : public CSSValue {
   template <typename T>
   CSSPrimitiveValue(T);  // Defined in CSSPrimitiveValueMappings.h
   template <typename T>
-  CSSPrimitiveValue(T* val) {
+  CSSPrimitiveValue(T* val) : CSSValue(CSS_PRIMITIVE_VALUE) {
     init(PassRefPtr<T>(val));
   }
+
   template <typename T>
-  CSSPrimitiveValue(PassRefPtr<T> val) {
+  CSSPrimitiveValue(PassRefPtr<T> val) : CSSValue(CSS_PRIMITIVE_VALUE) {
     init(val);
   }
 

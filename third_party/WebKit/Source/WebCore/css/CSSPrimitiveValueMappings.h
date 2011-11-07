@@ -52,7 +52,9 @@ namespace WebCore {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(short i)
-    : m_type(CSS_NUMBER), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_NUMBER),
+      m_hasCachedCSSText(false) {
   m_value.num = static_cast<double>(i);
 }
 
@@ -67,7 +69,9 @@ inline CSSPrimitiveValue::operator short() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(unsigned short i)
-    : m_type(CSS_NUMBER), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_NUMBER),
+      m_hasCachedCSSText(false) {
   m_value.num = static_cast<double>(i);
 }
 
@@ -82,7 +86,9 @@ inline CSSPrimitiveValue::operator unsigned short() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(int i)
-    : m_type(CSS_NUMBER), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_NUMBER),
+      m_hasCachedCSSText(false) {
   m_value.num = static_cast<double>(i);
 }
 
@@ -97,7 +103,9 @@ inline CSSPrimitiveValue::operator int() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(unsigned i)
-    : m_type(CSS_NUMBER), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_NUMBER),
+      m_hasCachedCSSText(false) {
   m_value.num = static_cast<double>(i);
 }
 
@@ -112,7 +120,9 @@ inline CSSPrimitiveValue::operator unsigned() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(float i)
-    : m_type(CSS_NUMBER), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_NUMBER),
+      m_hasCachedCSSText(false) {
   m_value.num = static_cast<double>(i);
 }
 
@@ -127,7 +137,7 @@ inline CSSPrimitiveValue::operator float() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ColumnSpan columnSpan)
-    : m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE), m_hasCachedCSSText(false) {
   switch (columnSpan) {
     case ColumnSpanAll:
       m_type = CSS_IDENT;
@@ -152,7 +162,9 @@ inline CSSPrimitiveValue::operator ColumnSpan() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(PrintColorAdjust value)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (value) {
     case PrintColorAdjustExact:
       m_value.ident = CSSValueExact;
@@ -178,7 +190,9 @@ inline CSSPrimitiveValue::operator PrintColorAdjust() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EBorderStyle e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case BNONE:
       m_value.ident = CSSValueNone;
@@ -229,7 +243,9 @@ inline CSSPrimitiveValue::operator OutlineIsAuto() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(CompositeOperator e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case CompositeClear:
       m_value.ident = CSSValueClear;
@@ -310,7 +326,9 @@ inline CSSPrimitiveValue::operator CompositeOperator() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ControlPart e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case NoControlPart:
       m_value.ident = CSSValueNone;
@@ -498,7 +516,9 @@ inline CSSPrimitiveValue::operator ControlPart() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EBackfaceVisibility e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case BackfaceVisibilityVisible:
       m_value.ident = CSSValueVisible;
@@ -524,7 +544,9 @@ inline CSSPrimitiveValue::operator EBackfaceVisibility() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EFillAttachment e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case ScrollBackgroundAttachment:
       m_value.ident = CSSValueScroll;
@@ -555,7 +577,9 @@ inline CSSPrimitiveValue::operator EFillAttachment() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EFillBox e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case BorderFillBox:
       m_value.ident = CSSValueBorderBox;
@@ -595,7 +619,9 @@ inline CSSPrimitiveValue::operator EFillBox() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EFillRepeat e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case RepeatFill:
       m_value.ident = CSSValueRepeat;
@@ -631,7 +657,9 @@ inline CSSPrimitiveValue::operator EFillRepeat() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EBoxAlignment e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case BSTRETCH:
       m_value.ident = CSSValueStretch;
@@ -677,7 +705,9 @@ inline CSSPrimitiveValue::operator EBoxAlignment() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EBoxSizing e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case BORDER_BOX:
       m_value.ident = CSSValueBorderBox;
@@ -703,7 +733,9 @@ inline CSSPrimitiveValue::operator EBoxSizing() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EBoxDirection e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case BNORMAL:
       m_value.ident = CSSValueNormal;
@@ -729,7 +761,9 @@ inline CSSPrimitiveValue::operator EBoxDirection() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EBoxLines e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case SINGLE:
       m_value.ident = CSSValueSingle;
@@ -755,7 +789,9 @@ inline CSSPrimitiveValue::operator EBoxLines() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EBoxOrient e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case HORIZONTAL:
       m_value.ident = CSSValueHorizontal;
@@ -783,7 +819,9 @@ inline CSSPrimitiveValue::operator EBoxOrient() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ECaptionSide e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case CAPLEFT:
       m_value.ident = CSSValueLeft;
@@ -819,7 +857,9 @@ inline CSSPrimitiveValue::operator ECaptionSide() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EClear e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case CNONE:
       m_value.ident = CSSValueNone;
@@ -855,7 +895,9 @@ inline CSSPrimitiveValue::operator EClear() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ECursor e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case CURSOR_AUTO:
       m_value.ident = CSSValueAuto;
@@ -979,7 +1021,9 @@ inline CSSPrimitiveValue::operator ECursor() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EDisplay e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case INLINE:
       m_value.ident = CSSValueInline;
@@ -1058,7 +1102,9 @@ inline CSSPrimitiveValue::operator EDisplay() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EEmptyCell e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case SHOW:
       m_value.ident = CSSValueShow;
@@ -1084,7 +1130,9 @@ inline CSSPrimitiveValue::operator EEmptyCell() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EFlexAlign e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case AlignStart:
       m_value.ident = CSSValueStart;
@@ -1125,7 +1173,9 @@ inline CSSPrimitiveValue::operator EFlexAlign() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EFlexPack e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case PackStart:
       m_value.ident = CSSValueStart;
@@ -1161,7 +1211,9 @@ inline CSSPrimitiveValue::operator EFlexPack() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EFlexFlow e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case FlowRow:
       m_value.ident = CSSValueRow;
@@ -1197,7 +1249,9 @@ inline CSSPrimitiveValue::operator EFlexFlow() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EFloat e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case NoFloat:
       m_value.ident = CSSValueNone;
@@ -1234,7 +1288,9 @@ inline CSSPrimitiveValue::operator EFloat() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EKHTMLLineBreak e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case LBNORMAL:
       m_value.ident = CSSValueNormal;
@@ -1260,7 +1316,9 @@ inline CSSPrimitiveValue::operator EKHTMLLineBreak() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EListStylePosition e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case OUTSIDE:
       m_value.ident = CSSValueOutside;
@@ -1278,7 +1336,9 @@ inline CSSPrimitiveValue::operator EListStylePosition() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EListStyleType e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case Afar:
       m_value.ident = CSSValueAfar;
@@ -1538,7 +1598,9 @@ inline CSSPrimitiveValue::operator EListStyleType() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EMarginCollapse e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case MCOLLAPSE:
       m_value.ident = CSSValueCollapse;
@@ -1569,7 +1631,9 @@ inline CSSPrimitiveValue::operator EMarginCollapse() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EMarqueeBehavior e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case MNONE:
       m_value.ident = CSSValueNone;
@@ -1605,7 +1669,9 @@ inline CSSPrimitiveValue::operator EMarqueeBehavior() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(RegionOverflow e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case AutoRegionOverflow:
       m_value.ident = CSSValueAuto;
@@ -1631,7 +1697,9 @@ inline CSSPrimitiveValue::operator RegionOverflow() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EMarqueeDirection e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case MFORWARD:
       m_value.ident = CSSValueForwards;
@@ -1686,7 +1754,9 @@ inline CSSPrimitiveValue::operator EMarqueeDirection() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EMatchNearestMailBlockquoteColor e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case BCNORMAL:
       m_value.ident = CSSValueNormal;
@@ -1712,7 +1782,9 @@ inline CSSPrimitiveValue::operator EMatchNearestMailBlockquoteColor() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ENBSPMode e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case NBNORMAL:
       m_value.ident = CSSValueNormal;
@@ -1738,7 +1810,9 @@ inline CSSPrimitiveValue::operator ENBSPMode() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EOverflow e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case OVISIBLE:
       m_value.ident = CSSValueVisible;
@@ -1784,7 +1858,9 @@ inline CSSPrimitiveValue::operator EOverflow() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EPageBreak e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case PBAUTO:
       m_value.ident = CSSValueAuto;
@@ -1818,7 +1894,9 @@ inline CSSPrimitiveValue::operator EPageBreak() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EPosition e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case StaticPosition:
       m_value.ident = CSSValueStatic;
@@ -1854,7 +1932,9 @@ inline CSSPrimitiveValue::operator EPosition() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EResize e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case RESIZE_BOTH:
       m_value.ident = CSSValueBoth;
@@ -1894,7 +1974,9 @@ inline CSSPrimitiveValue::operator EResize() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ETableLayout e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case TAUTO:
       m_value.ident = CSSValueAuto;
@@ -1920,7 +2002,9 @@ inline CSSPrimitiveValue::operator ETableLayout() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ETextAlign e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case TAAUTO:
       m_value.ident = CSSValueWebkitAuto;
@@ -1988,7 +2072,9 @@ inline CSSPrimitiveValue::operator ETextDecoration() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ETextSecurity e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case TSNONE:
       m_value.ident = CSSValueNone;
@@ -2024,7 +2110,9 @@ inline CSSPrimitiveValue::operator ETextSecurity() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ETextTransform e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case CAPITALIZE:
       m_value.ident = CSSValueCapitalize;
@@ -2060,7 +2148,9 @@ inline CSSPrimitiveValue::operator ETextTransform() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EUnicodeBidi e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case UBNormal:
       m_value.ident = CSSValueNormal;
@@ -2101,7 +2191,9 @@ inline CSSPrimitiveValue::operator EUnicodeBidi() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EUserDrag e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case DRAG_AUTO:
       m_value.ident = CSSValueAuto;
@@ -2132,7 +2224,9 @@ inline CSSPrimitiveValue::operator EUserDrag() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EUserModify e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case READ_ONLY:
       m_value.ident = CSSValueReadOnly;
@@ -2153,7 +2247,9 @@ inline CSSPrimitiveValue::operator EUserModify() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EUserSelect e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case SELECT_NONE:
       m_value.ident = CSSValueNone;
@@ -2181,7 +2277,9 @@ inline CSSPrimitiveValue::operator EUserSelect() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EVerticalAlign a)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (a) {
     case TOP:
       m_value.ident = CSSValueTop;
@@ -2244,7 +2342,9 @@ inline CSSPrimitiveValue::operator EVerticalAlign() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EVisibility e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case VISIBLE:
       m_value.ident = CSSValueVisible;
@@ -2275,7 +2375,9 @@ inline CSSPrimitiveValue::operator EVisibility() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EWhiteSpace e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case NORMAL:
       m_value.ident = CSSValueNormal;
@@ -2321,7 +2423,9 @@ inline CSSPrimitiveValue::operator EWhiteSpace() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EWordBreak e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case NormalWordBreak:
       m_value.ident = CSSValueNormal;
@@ -2352,7 +2456,9 @@ inline CSSPrimitiveValue::operator EWordBreak() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EWordWrap e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case NormalWordWrap:
       m_value.ident = CSSValueNormal;
@@ -2378,7 +2484,9 @@ inline CSSPrimitiveValue::operator EWordWrap() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(TextDirection e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case LTR:
       m_value.ident = CSSValueLtr;
@@ -2404,7 +2512,9 @@ inline CSSPrimitiveValue::operator TextDirection() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(WritingMode e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case TopToBottomWritingMode:
       m_value.ident = CSSValueHorizontalTb;
@@ -2440,7 +2550,9 @@ inline CSSPrimitiveValue::operator WritingMode() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(TextCombine e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case TextCombineNone:
       m_value.ident = CSSValueNone;
@@ -2466,7 +2578,9 @@ inline CSSPrimitiveValue::operator TextCombine() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(TextEmphasisPosition position)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (position) {
     case TextEmphasisPositionOver:
       m_value.ident = CSSValueOver;
@@ -2492,7 +2606,9 @@ inline CSSPrimitiveValue::operator TextEmphasisPosition() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(TextOverflow overflow)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (overflow) {
     case TextOverflowClip:
       m_value.ident = CSSValueClip;
@@ -2518,7 +2634,9 @@ inline CSSPrimitiveValue::operator TextOverflow() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(TextEmphasisFill fill)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (fill) {
     case TextEmphasisFillFilled:
       m_value.ident = CSSValueFilled;
@@ -2544,7 +2662,9 @@ inline CSSPrimitiveValue::operator TextEmphasisFill() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(TextEmphasisMark mark)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (mark) {
     case TextEmphasisMarkDot:
       m_value.ident = CSSValueDot;
@@ -2593,7 +2713,9 @@ inline CSSPrimitiveValue::operator TextEmphasisMark() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(TextOrientation e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case TextOrientationVerticalRight:
       m_value.ident = CSSValueVerticalRight;
@@ -2619,7 +2741,9 @@ inline CSSPrimitiveValue::operator TextOrientation() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EPointerEvents e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case PE_NONE:
       m_value.ident = CSSValueNone;
@@ -2685,7 +2809,9 @@ inline CSSPrimitiveValue::operator EPointerEvents() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(FontSmoothingMode smoothing)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (smoothing) {
     case AutoSmoothing:
       m_value.ident = CSSValueAuto;
@@ -2724,7 +2850,9 @@ inline CSSPrimitiveValue::operator FontSmoothingMode() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(FontWeight weight)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (weight) {
     case FontWeight900:
       m_value.ident = CSSValue900;
@@ -2792,7 +2920,9 @@ inline CSSPrimitiveValue::operator FontWeight() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(FontItalic italic)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (italic) {
     case FontItalicOff:
       m_value.ident = CSSValueNormal;
@@ -2822,7 +2952,9 @@ inline CSSPrimitiveValue::operator FontItalic() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(FontSmallCaps smallCaps)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (smallCaps) {
     case FontSmallCapsOff:
       m_value.ident = CSSValueNormal;
@@ -2850,7 +2982,9 @@ inline CSSPrimitiveValue::operator FontSmallCaps() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(TextRenderingMode e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case AutoTextRendering:
       m_value.ident = CSSValueAuto;
@@ -2886,7 +3020,9 @@ inline CSSPrimitiveValue::operator TextRenderingMode() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ColorSpace space)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (space) {
     case ColorSpaceDeviceRGB:
       m_value.ident = CSSValueDefault;
@@ -2917,7 +3053,9 @@ inline CSSPrimitiveValue::operator ColorSpace() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(Hyphens hyphens)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (hyphens) {
     case HyphensNone:
       m_value.ident = CSSValueNone;
@@ -2948,7 +3086,9 @@ inline CSSPrimitiveValue::operator Hyphens() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ESpeak e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case SpeakNone:
       m_value.ident = CSSValueNone;
@@ -2986,7 +3126,9 @@ inline CSSPrimitiveValue::operator Order() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(Order e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case LogicalOrder:
       m_value.ident = CSSValueLogical;
@@ -3022,7 +3164,9 @@ inline CSSPrimitiveValue::operator ESpeak() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(LineCap e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case ButtCap:
       m_value.ident = CSSValueButt;
@@ -3053,7 +3197,9 @@ inline CSSPrimitiveValue::operator LineCap() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(LineJoin e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case MiterJoin:
       m_value.ident = CSSValueMiter;
@@ -3084,7 +3230,9 @@ inline CSSPrimitiveValue::operator LineJoin() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(WindRule e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case RULE_NONZERO:
       m_value.ident = CSSValueNonzero;
@@ -3110,7 +3258,9 @@ inline CSSPrimitiveValue::operator WindRule() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EAlignmentBaseline e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case AB_AUTO:
       m_value.ident = CSSValueAuto;
@@ -3188,7 +3338,9 @@ inline CSSPrimitiveValue::operator EAlignmentBaseline() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EBorderCollapse e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case BSEPARATE:
       m_value.ident = CSSValueSeparate;
@@ -3214,7 +3366,9 @@ inline CSSPrimitiveValue::operator EBorderCollapse() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EBorderFit e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case BorderFitBorder:
       m_value.ident = CSSValueBorder;
@@ -3240,7 +3394,9 @@ inline CSSPrimitiveValue::operator EBorderFit() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EImageRendering e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case ImageRenderingAuto:
       m_value.ident = CSSValueAuto;
@@ -3276,7 +3432,9 @@ inline CSSPrimitiveValue::operator EImageRendering() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ETransformStyle3D e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case TransformStyle3DFlat:
       m_value.ident = CSSValueFlat;
@@ -3302,7 +3460,9 @@ inline CSSPrimitiveValue::operator ETransformStyle3D() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ColumnAxis e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case HorizontalColumnAxis:
       m_value.ident = CSSValueHorizontal;
@@ -3335,7 +3495,9 @@ inline CSSPrimitiveValue::operator ColumnAxis() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EColorInterpolation e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case CI_AUTO:
       m_value.ident = CSSValueAuto;
@@ -3366,7 +3528,9 @@ inline CSSPrimitiveValue::operator EColorInterpolation() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EColorRendering e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case CR_AUTO:
       m_value.ident = CSSValueAuto;
@@ -3397,7 +3561,9 @@ inline CSSPrimitiveValue::operator EColorRendering() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EDominantBaseline e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case DB_AUTO:
       m_value.ident = CSSValueAuto;
@@ -3473,7 +3639,9 @@ inline CSSPrimitiveValue::operator EDominantBaseline() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EShapeRendering e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case SR_AUTO:
       m_value.ident = CSSValueAuto;
@@ -3509,7 +3677,9 @@ inline CSSPrimitiveValue::operator EShapeRendering() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(ETextAnchor e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case TA_START:
       m_value.ident = CSSValueStart;
@@ -3540,7 +3710,9 @@ inline CSSPrimitiveValue::operator ETextAnchor() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(SVGWritingMode e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case WM_LRTB:
       m_value.ident = CSSValueLrTb;
@@ -3586,7 +3758,9 @@ inline CSSPrimitiveValue::operator SVGWritingMode() const {
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EVectorEffect e)
-    : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
+    : CSSValue(CSS_PRIMITIVE_VALUE),
+      m_type(CSS_IDENT),
+      m_hasCachedCSSText(false) {
   switch (e) {
     case VE_NONE:
       m_value.ident = CSSValueNone;
