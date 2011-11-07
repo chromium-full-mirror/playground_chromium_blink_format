@@ -315,8 +315,6 @@ void DrawingAreaImpl::scheduleCompositingLayerSync() {
   m_layerTreeHost->scheduleLayerFlush();
 }
 
-void DrawingAreaImpl::syncCompositingLayers() {}
-
 void DrawingAreaImpl::updateBackingStoreState(
     uint64_t stateID,
     bool respondImmediately,
