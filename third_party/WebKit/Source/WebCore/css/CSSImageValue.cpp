@@ -37,12 +37,7 @@ CSSImageValue::CSSImageValue(const String& url)
 CSSImageValue::CSSImageValue()
     : CSSPrimitiveValue(CSSValueNone), m_accessedImage(true) {}
 
-CSSImageValue::~CSSImageValue() {
-  if (m_image && m_image->isCachedImage())
-    static_cast<StyleCachedImage*>(m_image.get())
-        ->cachedImage()
-        ->removeClient(this);
-}
+CSSImageValue::~CSSImageValue() {}
 
 StyleImage* CSSImageValue::cachedOrPendingImage() {
   if (getIdent() == CSSValueNone)
@@ -66,10 +61,8 @@ StyleCachedImage* CSSImageValue::cachedImage(CachedResourceLoader* loader,
     m_accessedImage = true;
 
     ResourceRequest request(loader->document()->completeURL(url));
-    if (CachedImage* cachedImage = loader->requestImage(request)) {
-      cachedImage->addClient(this);
+    if (CachedImage* cachedImage = loader->requestImage(request))
       m_image = StyleCachedImage::create(cachedImage);
-    }
   }
 
   return (m_image && m_image->isCachedImage())
@@ -84,10 +77,6 @@ String CSSImageValue::cachedImageURL() {
 }
 
 void CSSImageValue::clearCachedImage() {
-  if (m_image && m_image->isCachedImage())
-    static_cast<StyleCachedImage*>(m_image.get())
-        ->cachedImage()
-        ->removeClient(this);
   m_image = 0;
   m_accessedImage = false;
 }
