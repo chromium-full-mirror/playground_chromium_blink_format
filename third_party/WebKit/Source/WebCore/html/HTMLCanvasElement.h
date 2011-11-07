@@ -92,6 +92,7 @@ class HTMLCanvasElement : public HTMLElement {
   CanvasRenderingContext* getContext(const String&,
                                      CanvasContextAttributes* attributes = 0);
 
+  static String toEncodingMimeType(const String& mimeType);
   String toDataURL(const String& mimeType,
                    const double* quality,
                    ExceptionCode&);
