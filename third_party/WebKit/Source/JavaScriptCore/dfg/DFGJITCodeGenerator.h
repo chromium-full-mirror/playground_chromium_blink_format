@@ -1521,6 +1521,13 @@ class JITCodeGenerator {
     setupArgumentsWithExecState(arg1);
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
+  JITCompiler::Call callOperation(C_DFGOperation_ECC operation,
+                                  GPRReg result,
+                                  GPRReg arg1,
+                                  JSCell* cell) {
+    setupArgumentsWithExecState(arg1, TrustedImmPtr(cell));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
   JITCompiler::Call callOperation(S_DFGOperation_EJ operation,
                                   GPRReg result,
                                   GPRReg arg1) {
@@ -1755,6 +1762,13 @@ class JITCodeGenerator {
                                   GPRReg result,
                                   GPRReg arg1) {
     setupArgumentsWithExecState(arg1);
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(C_DFGOperation_ECC operation,
+                                  GPRReg result,
+                                  GPRReg arg1,
+                                  JSCell* cell) {
+    setupArgumentsWithExecState(arg1, TrustedImmPtr(cell));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(S_DFGOperation_EJ operation,
