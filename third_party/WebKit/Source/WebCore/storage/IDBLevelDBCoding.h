@@ -55,12 +55,13 @@ Vector<char> encodeStringWithLength(const String&);
 const char* decodeStringWithLength(const char* p,
                                    const char* limit,
                                    String& foundString);
-int compareEncodedStringsWithLength(const char* p,
+int compareEncodedStringsWithLength(const char*& p,
                                     const char* limitP,
-                                    const char* q,
+                                    const char*& q,
                                     const char* limitQ);
 Vector<char> encodeDouble(double);
 const char* decodeDouble(const char* p, const char* limit, double*);
+void encodeIDBKey(const IDBKey&, Vector<char>& into);
 Vector<char> encodeIDBKey(const IDBKey&);
 const char* decodeIDBKey(const char* p,
                          const char* limit,
