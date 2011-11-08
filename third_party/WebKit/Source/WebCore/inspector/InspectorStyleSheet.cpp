@@ -880,7 +880,7 @@ InspectorCSSId InspectorStyleSheet::ruleOrStyleId(
 }
 
 Document* InspectorStyleSheet::ownerDocument() const {
-  return m_pageStyleSheet->document();
+  return m_pageStyleSheet->findDocument();
 }
 
 RefPtr<CSSRuleSourceData> InspectorStyleSheet::ruleSourceDataFor(

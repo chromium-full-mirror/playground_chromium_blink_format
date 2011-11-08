@@ -87,7 +87,7 @@ class CSSParser {
                         CSSStyleSheet* contextStyleSheet = 0);
   bool parseMediaQuery(MediaList*, const String&);
 
-  Document* document() const;
+  Document* findDocument() const;
 
   CSSPrimitiveValueCache* primitiveValueCache() const {
     return m_primitiveValueCache.get();
