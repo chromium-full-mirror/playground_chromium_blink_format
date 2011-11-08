@@ -102,8 +102,7 @@ class CSSValue : public RefCounted<CSSValue> {
   bool isSVGPaint() const { return m_classType == SVGPaintClass; }
 #endif
 
-  virtual void addSubresourceStyleURLs(ListHashSet<KURL>&,
-                                       const CSSStyleSheet*) {}
+  void addSubresourceStyleURLs(ListHashSet<KURL>&, const CSSStyleSheet*);
 
  protected:
   enum ClassType {
