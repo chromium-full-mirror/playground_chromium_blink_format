@@ -3662,7 +3662,7 @@ String Document::domain() const {
 }
 
 void Document::setDomain(const String& newDomain, ExceptionCode& ec) {
-  if (SecurityOrigin::isDomainRelaxationForbiddenForURLScheme(
+  if (SchemeRegistry::isDomainRelaxationForbiddenForURLScheme(
           securityOrigin()->protocol())) {
     ec = SECURITY_ERR;
     return;

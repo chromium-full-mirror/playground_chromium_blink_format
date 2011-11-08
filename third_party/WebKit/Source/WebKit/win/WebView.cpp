@@ -6627,7 +6627,7 @@ HRESULT WebView::geolocationDidFailWithError(IWebError* error) {
 
 HRESULT WebView::setDomainRelaxationForbiddenForURLScheme(BOOL forbidden,
                                                           BSTR scheme) {
-  SecurityOrigin::setDomainRelaxationForbiddenForURLScheme(
+  SchemeRegistry::setDomainRelaxationForbiddenForURLScheme(
       forbidden, String(scheme, SysStringLen(scheme)));
   return S_OK;
 }
