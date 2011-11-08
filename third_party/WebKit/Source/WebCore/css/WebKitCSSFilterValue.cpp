@@ -37,8 +37,6 @@ namespace WebCore {
 WebKitCSSFilterValue::WebKitCSSFilterValue(FilterOperationType operationType)
     : CSSValueList(WebKitCSSFilterClass, true), m_type(operationType) {}
 
-WebKitCSSFilterValue::~WebKitCSSFilterValue() {}
-
 String WebKitCSSFilterValue::customCssText() const {
   String result;
   switch (m_type) {

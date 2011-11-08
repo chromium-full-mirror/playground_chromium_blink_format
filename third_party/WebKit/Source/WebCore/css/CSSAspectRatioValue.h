@@ -41,7 +41,7 @@ class CSSAspectRatioValue : public CSSValue {
     return adoptRef(new CSSAspectRatioValue(numeratorValue, denominatorValue));
   }
 
-  virtual ~CSSAspectRatioValue();
+  ~CSSAspectRatioValue() {}
 
   String customCssText() const;
 

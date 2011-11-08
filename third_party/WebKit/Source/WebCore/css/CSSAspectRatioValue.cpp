@@ -33,8 +33,6 @@
 
 namespace WebCore {
 
-CSSAspectRatioValue::~CSSAspectRatioValue() {}
-
 String CSSAspectRatioValue::customCssText() const {
   StringBuilder result;
   result.append(String::number(m_numeratorValue));

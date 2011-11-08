@@ -39,8 +39,6 @@ CSSBorderImageValue::CSSBorderImageValue(
       m_outset(outset),
       m_repeat(repeat) {}
 
-CSSBorderImageValue::~CSSBorderImageValue() {}
-
 String CSSBorderImageValue::customCssText() const {
   // Image first.
   String text;

@@ -35,8 +35,6 @@ namespace WebCore {
 WebKitCSSTransformValue::WebKitCSSTransformValue(TransformOperationType op)
     : CSSValueList(WebKitCSSTransformClass, false), m_type(op) {}
 
-WebKitCSSTransformValue::~WebKitCSSTransformValue() {}
-
 String WebKitCSSTransformValue::customCssText() const {
   String result;
   switch (m_type) {

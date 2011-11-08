@@ -36,8 +36,6 @@ CSSBorderImageSliceValue::CSSBorderImageSliceValue(
     bool fill)
     : CSSValue(BorderImageSliceClass), m_slices(slices), m_fill(fill) {}
 
-CSSBorderImageSliceValue::~CSSBorderImageSliceValue() {}
-
 String CSSBorderImageSliceValue::customCssText() const {
   // Dump the slices first.
   String text = m_slices->cssText();

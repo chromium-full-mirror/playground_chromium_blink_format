@@ -165,7 +165,7 @@ class CSSPrimitiveValue : public CSSValue {
     return adoptRef(quirkValue);
   }
 
-  virtual ~CSSPrimitiveValue();
+  ~CSSPrimitiveValue();
 
   void cleanup();
 

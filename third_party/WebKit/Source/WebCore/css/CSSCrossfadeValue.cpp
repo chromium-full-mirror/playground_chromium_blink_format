@@ -28,8 +28,6 @@
 
 namespace WebCore {
 
-CSSCrossfadeValue::~CSSCrossfadeValue() {}
-
 String CSSCrossfadeValue::customCssText() const {
   String result = "-webkit-cross-fade(";
   result += m_fromImage->cssText() + ", ";

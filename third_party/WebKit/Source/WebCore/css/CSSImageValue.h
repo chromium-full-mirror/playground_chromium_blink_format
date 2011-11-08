@@ -40,7 +40,7 @@ class CSSImageValue : public CSSPrimitiveValue {
   static PassRefPtr<CSSImageValue> create(const String& url) {
     return adoptRef(new CSSImageValue(url));
   }
-  virtual ~CSSImageValue();
+  ~CSSImageValue();
 
   StyleCachedImage* cachedImage(CachedResourceLoader*);
   // Returns a StyleCachedImage if the image is cached already, otherwise a

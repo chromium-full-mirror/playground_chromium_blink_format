@@ -43,7 +43,7 @@ class CSSValueList : public CSSValue {
     return adoptRef(new CSSValueList(list));
   }
 
-  virtual ~CSSValueList();
+  ~CSSValueList() {}
 
   size_t length() const { return m_values.size(); }
   CSSValue* item(size_t index) {

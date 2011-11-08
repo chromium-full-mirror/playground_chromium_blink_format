@@ -46,7 +46,7 @@ class CSSFlexValue : public CSSValue {
         new CSSFlexValue(positiveFlex, negativeFlex, preferredSize));
   }
 
-  virtual ~CSSFlexValue();
+  ~CSSFlexValue() {}
 
   String customCssText() const;
 

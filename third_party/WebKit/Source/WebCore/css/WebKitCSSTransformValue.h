@@ -65,7 +65,7 @@ class WebKitCSSTransformValue : public CSSValueList {
     return adoptRef(new WebKitCSSTransformValue(type));
   }
 
-  virtual ~WebKitCSSTransformValue();
+  ~WebKitCSSTransformValue() {}
 
   String customCssText() const;
 

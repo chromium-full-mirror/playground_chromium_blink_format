@@ -56,7 +56,7 @@ class WebKitCSSFilterValue : public CSSValueList {
     return adoptRef(new WebKitCSSFilterValue(type));
   }
 
-  virtual ~WebKitCSSFilterValue();
+  ~WebKitCSSFilterValue() {}
 
   String customCssText() const;
 

@@ -38,7 +38,7 @@ class CSSCanvasValue : public CSSImageGeneratorValue {
   static PassRefPtr<CSSCanvasValue> create() {
     return adoptRef(new CSSCanvasValue);
   }
-  virtual ~CSSCanvasValue();
+  ~CSSCanvasValue();
 
   String customCssText() const;
 
