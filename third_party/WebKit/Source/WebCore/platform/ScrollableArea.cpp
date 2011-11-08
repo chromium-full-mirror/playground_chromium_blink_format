@@ -47,7 +47,8 @@ ScrollableArea::ScrollableArea()
       m_inLiveResize(false),
       m_verticalScrollElasticity(ScrollElasticityNone),
       m_horizontalScrollElasticity(ScrollElasticityNone),
-      m_scrollbarOverlayStyle(ScrollbarOverlayStyleDefault) {}
+      m_scrollbarOverlayStyle(ScrollbarOverlayStyleDefault),
+      m_scrollOriginChanged(false) {}
 
 ScrollableArea::~ScrollableArea() {}
 
@@ -57,6 +58,27 @@ ScrollAnimator* ScrollableArea::scrollAnimator() const {
         ScrollAnimator::create(const_cast<ScrollableArea*>(this));
 
   return m_scrollAnimator.get();
+}
+
+void ScrollableArea::setScrollOrigin(const IntPoint& origin) {
+  if (m_scrollOrigin != origin) {
+    m_scrollOrigin = origin;
+    m_scrollOriginChanged = true;
+  }
+}
+
+void ScrollableArea::setScrollOriginX(int x) {
+  if (m_scrollOrigin.x() != x) {
+    m_scrollOrigin.setX(x);
+    m_scrollOriginChanged = true;
+  }
+}
+
+void ScrollableArea::setScrollOriginY(int y) {
+  if (m_scrollOrigin.y() != y) {
+    m_scrollOrigin.setY(y);
+    m_scrollOriginChanged = true;
+  }
 }
 
 bool ScrollableArea::scroll(ScrollDirection direction,
