@@ -39,7 +39,7 @@ class RenderSVGRoot : public RenderBox {
   explicit RenderSVGRoot(SVGStyledElement*);
   virtual ~RenderSVGRoot();
 
-  bool isEmbeddedThroughImageElement() const;
+  bool isEmbeddedThroughSVGImage() const;
 
   virtual void computeIntrinsicRatioInformation(
       FloatSize& intrinsicRatio,

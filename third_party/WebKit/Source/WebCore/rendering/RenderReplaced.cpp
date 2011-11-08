@@ -212,11 +212,9 @@ bool RenderReplaced::shouldPaint(PaintInfo& paintInfo,
 
 int RenderReplaced::computeIntrinsicLogicalWidth(RenderBox* contentRenderer,
                                                  bool includeMaxWidth) const {
-  if (m_hasIntrinsicSize) {
-    if (!contentRenderer || !contentRenderer->style()->logicalWidth().isFixed())
-      return computeReplacedLogicalWidthRespectingMinMaxWidth(
-          calcAspectRatioLogicalWidth(), includeMaxWidth);
-  }
+  if (m_hasIntrinsicSize)
+    return computeReplacedLogicalWidthRespectingMinMaxWidth(
+        calcAspectRatioLogicalWidth(), includeMaxWidth);
   ASSERT(contentRenderer);
   ASSERT(contentRenderer->style());
   return contentRenderer->computeReplacedLogicalWidthRespectingMinMaxWidth(
@@ -227,12 +225,9 @@ int RenderReplaced::computeIntrinsicLogicalWidth(RenderBox* contentRenderer,
 
 int RenderReplaced::computeIntrinsicLogicalHeight(
     RenderBox* contentRenderer) const {
-  if (m_hasIntrinsicSize) {
-    if (!contentRenderer ||
-        !contentRenderer->style()->logicalHeight().isFixed())
-      return computeReplacedLogicalHeightRespectingMinMaxHeight(
-          calcAspectRatioLogicalHeight());
-  }
+  if (m_hasIntrinsicSize)
+    return computeReplacedLogicalHeightRespectingMinMaxHeight(
+        calcAspectRatioLogicalHeight());
   ASSERT(contentRenderer);
   ASSERT(contentRenderer->style());
   return contentRenderer->computeReplacedLogicalHeightRespectingMinMaxHeight(
