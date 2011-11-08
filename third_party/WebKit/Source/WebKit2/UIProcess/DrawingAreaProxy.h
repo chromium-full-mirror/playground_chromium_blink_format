@@ -140,6 +140,9 @@ class DrawingAreaProxy {
   virtual void exitAcceleratedCompositingMode(uint64_t backingStoreStateID,
                                               const UpdateInfo&) {}
 #endif
+#if PLATFORM(MAC)
+  virtual void didUpdateGeometry() {}
+#endif
 #if USE(TILED_BACKING_STORE)
   virtual void snapshotTaken(const UpdateInfo&) {}
   virtual void createTile(int tileID, const UpdateInfo& updateInfo) {}
