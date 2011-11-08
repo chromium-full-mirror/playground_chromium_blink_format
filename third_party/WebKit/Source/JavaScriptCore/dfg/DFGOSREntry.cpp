@@ -154,8 +154,7 @@ void* prepareOSREntry(ExecState* exec,
 
   // 4) Find and return the destination machine code address.
 
-  void* result = reinterpret_cast<void*>(
-      reinterpret_cast<uintptr_t>(codeBlock->getJITCode().start()) +
+  void* result = codeBlock->getJITCode().executableAddressAtOffset(
       entry->m_machineCodeOffset);
 
 #if ENABLE(JIT_VERBOSE_OSR)
