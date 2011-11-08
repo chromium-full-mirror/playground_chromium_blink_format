@@ -904,7 +904,9 @@ class Parser {
   template <SourceElementsMode mode, class TreeBuilder>
   TreeSourceElements parseSourceElements(TreeBuilder&);
   template <class TreeBuilder>
-  TreeStatement parseStatement(TreeBuilder&, const Identifier*& directive);
+  TreeStatement parseStatement(TreeBuilder&,
+                               const Identifier*& directive,
+                               unsigned* directiveLiteralLength = 0);
   template <class TreeBuilder>
   TreeStatement parseFunctionDeclaration(TreeBuilder&);
   template <class TreeBuilder>
