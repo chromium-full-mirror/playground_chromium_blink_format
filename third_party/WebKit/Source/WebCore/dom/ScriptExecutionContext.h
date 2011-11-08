@@ -104,6 +104,10 @@ class ScriptExecutionContext : public SecurityContext {
                           unsigned lineNumber,
                           const String& sourceURL,
                           PassRefPtr<ScriptCallStack>) = 0;
+  void addConsoleMessage(MessageSource,
+                         MessageType,
+                         MessageLevel,
+                         const String& message);
 
   // Active objects are not garbage collected even if inaccessible, e.g. because
   // their activity may result in callbacks being invoked.

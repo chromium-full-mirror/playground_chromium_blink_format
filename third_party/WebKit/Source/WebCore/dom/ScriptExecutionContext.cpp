@@ -85,6 +85,8 @@ class ScriptExecutionContext::PendingException {
 
 void ScriptExecutionContext::AddConsoleMessageTask::performTask(
     ScriptExecutionContext* context) {
+  // FIXME: We should call addConsoleMessage instead, but that uses 1 as the
+  // fifth parameter instead of 0.
   context->addMessage(m_source, m_type, m_level, m_message, 0, String(), 0);
 }
 
@@ -352,6 +354,13 @@ void ScriptExecutionContext::reportException(
                           e->m_callStack);
   }
   m_pendingExceptions.clear();
+}
+
+void ScriptExecutionContext::addConsoleMessage(MessageSource source,
+                                               MessageType type,
+                                               MessageLevel level,
+                                               const String& message) {
+  addMessage(source, type, level, message, 1, String(), 0);
 }
 
 bool ScriptExecutionContext::dispatchErrorEvent(const String& errorMessage,

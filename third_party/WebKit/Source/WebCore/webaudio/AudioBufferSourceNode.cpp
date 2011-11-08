@@ -484,11 +484,10 @@ double AudioBufferSourceNode::totalPitchRate() {
 bool AudioBufferSourceNode::looping() {
   static bool firstTime = true;
   if (firstTime && context() && context()->document()) {
-    context()->document()->addMessage(
+    context()->document()->addConsoleMessage(
         JSMessageSource, LogMessageType, WarningMessageLevel,
         "AudioBufferSourceNode 'looping' attribute is deprecated.  Use 'loop' "
-        "instead.",
-        1, String(), 0);
+        "instead.");
     firstTime = false;
   }
 
@@ -498,11 +497,10 @@ bool AudioBufferSourceNode::looping() {
 void AudioBufferSourceNode::setLooping(bool looping) {
   static bool firstTime = true;
   if (firstTime && context() && context()->document()) {
-    context()->document()->addMessage(
+    context()->document()->addConsoleMessage(
         JSMessageSource, LogMessageType, WarningMessageLevel,
         "AudioBufferSourceNode 'looping' attribute is deprecated.  Use 'loop' "
-        "instead.",
-        1, String(), 0);
+        "instead.");
     firstTime = false;
   }
 
