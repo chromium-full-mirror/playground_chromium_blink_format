@@ -60,7 +60,7 @@ Parser::Parser(JSGlobalData* globalData,
       m_nonTrivialExpressionCount(0),
       m_lastIdentifier(0),
       m_sourceElements(0) {
-  m_lexer = new Lexer<UChar>(globalData);
+  m_lexer = adoptPtr(new Lexer<UChar>(globalData));
   m_arena = m_globalData->parserArena;
   m_lexer->setCode(source, m_arena);
 
@@ -823,7 +823,7 @@ TreeFunctionBody Parser::parseFunctionBody(TreeBuilder& context) {
   DepthManager statementDepth(&m_statementDepth);
   m_statementDepth = 0;
   typename TreeBuilder::FunctionBodyBuilder bodyBuilder(
-      const_cast<JSGlobalData*>(m_globalData), m_lexer);
+      const_cast<JSGlobalData*>(m_globalData), m_lexer.get());
   failIfFalse(parseSourceElements<CheckForStrictMode>(bodyBuilder));
   return context.createFunctionBody(m_lexer->lastLineNumber(), strictMode());
 }
