@@ -26,11 +26,12 @@
  *  and may be changed from version to version or even be completely removed.
 */
 
-#include <QObject>
-#include <QUrl>
 #if defined(WTF_USE_QT_MULTIMEDIA) && WTF_USE_QT_MULTIMEDIA
 #include <QMediaPlayer>
 #endif
+#include <QtCore/QObject>
+#include <QtCore/QUrl>
+#include <QtGui/QColor>
 
 class QWebSelectData {
  public:
@@ -45,6 +46,10 @@ class QWebSelectData {
   virtual bool itemIsSelected(int index) const = 0;
   virtual int itemCount() const = 0;
   virtual bool multiple() const = 0;
+  virtual QColor backgroundColor() const = 0;
+  virtual QColor foregroundColor() const = 0;
+  virtual QColor itemBackgroundColor(int index) const = 0;
+  virtual QColor itemForegroundColor(int index) const = 0;
 };
 
 class QWebSelectMethod : public QObject {
@@ -125,6 +130,38 @@ class QWebFullScreenVideoHandler : public QObject {
 };
 #endif
 
+class QWebSpellChecker : public QObject {
+  Q_OBJECT
+ public:
+  struct GrammarDetail {
+    int location;
+    int length;
+    QStringList guesses;
+    QString userDescription;
+  };
+
+  virtual bool isContinousSpellCheckingEnabled() const = 0;
+  virtual void toggleContinousSpellChecking() = 0;
+
+  virtual void learnWord(const QString& word) = 0;
+  virtual void ignoreWordInSpellDocument(const QString& word) = 0;
+  virtual void checkSpellingOfString(const QString& word,
+                                     int* misspellingLocation,
+                                     int* misspellingLength) = 0;
+  virtual QString autoCorrectSuggestionForMisspelledWord(
+      const QString& word) = 0;
+  virtual void guessesForWord(const QString& word,
+                              const QString& context,
+                              QStringList& guesses) = 0;
+
+  virtual bool isGrammarCheckingEnabled() = 0;
+  virtual void toggleGrammarChecking() = 0;
+  virtual void checkGrammarOfString(const QString&,
+                                    QList<GrammarDetail>&,
+                                    int* badGrammarLocation,
+                                    int* badGrammarLength) = 0;
+};
+
 class QWebKitPlatformPlugin {
  public:
   virtual ~QWebKitPlatformPlugin() {}
@@ -134,11 +171,12 @@ class QWebKitPlatformPlugin {
     Notifications,
     Haptics,
     TouchInteraction,
-    FullScreenVideoPlayer
+    FullScreenVideoPlayer,
+    SpellChecker
   };
 
-  virtual bool supportsExtension(Extension extension) const = 0;
-  virtual QObject* createExtension(Extension extension) const = 0;
+  virtual bool supportsExtension(Extension) const = 0;
+  virtual QObject* createExtension(Extension) const = 0;
 };
 
 QT_BEGIN_NAMESPACE
