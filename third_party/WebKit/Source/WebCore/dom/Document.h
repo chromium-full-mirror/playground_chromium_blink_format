@@ -362,6 +362,9 @@ class Document : public TreeScope, public ScriptExecutionContext {
                                      bool shouldIgnoreNamespaceChecks = false);
   PassRefPtr<EntityReference> createEntityReference(const String& name,
                                                     ExceptionCode&);
+  PassRefPtr<Node> importNode(Node* importedNode, ExceptionCode& ec) {
+    return importNode(importedNode, true, ec);
+  }
   PassRefPtr<Node> importNode(Node* importedNode, bool deep, ExceptionCode&);
   virtual PassRefPtr<Element> createElementNS(const String& namespaceURI,
                                               const String& qualifiedName,
