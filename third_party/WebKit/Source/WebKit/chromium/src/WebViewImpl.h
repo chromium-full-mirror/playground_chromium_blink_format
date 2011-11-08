@@ -160,7 +160,6 @@ class WebViewImpl : public WebView,
   virtual void zoomLimitsChanged(double minimumZoomLevel,
                                  double maximumZoomLevel);
   virtual float pageScaleFactor() const;
-  virtual void scalePage(float scaleFactor, const WebPoint& origin);
   virtual void setPageScaleFactor(float scaleFactor, const WebPoint& origin);
   virtual float deviceScaleFactor() const;
   virtual void setDeviceScaleFactor(float);
