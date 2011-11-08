@@ -58,7 +58,6 @@
 #include "V8HiddenPropertyName.h"
 #include "V8HTMLCollection.h"
 #include "V8HTMLImageElementConstructor.h"
-#include "V8HTMLOptionElementConstructor.h"
 #include "V8MessagePortCustom.h"
 #include "V8Node.h"
 #include "V8Proxy.h"
@@ -248,14 +247,6 @@ v8::Handle<v8::Value> V8DOMWindow::ImageAccessorGetter(
     const v8::AccessorInfo& info) {
   DOMWindow* window = V8DOMWindow::toNative(info.Holder());
   return V8DOMWrapper::getConstructor(&V8HTMLImageElementConstructor::info,
-                                      window);
-}
-
-v8::Handle<v8::Value> V8DOMWindow::OptionAccessorGetter(
-    v8::Local<v8::String> name,
-    const v8::AccessorInfo& info) {
-  DOMWindow* window = V8DOMWindow::toNative(info.Holder());
-  return V8DOMWrapper::getConstructor(&V8HTMLOptionElementConstructor::info,
                                       window);
 }
 
