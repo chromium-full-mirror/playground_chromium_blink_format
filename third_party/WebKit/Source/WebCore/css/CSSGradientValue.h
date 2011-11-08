@@ -82,10 +82,6 @@ class CSSGradientValue : public CSSImageGeneratorValue {
                 RenderStyle* rootStyle,
                 float maxLengthForRepeat = 0);
 
-  // Create the gradient for a given size.
-  virtual PassRefPtr<Gradient> createGradient(RenderObject*,
-                                              const IntSize&) = 0;
-
   // Resolve points/radii to front end values.
   FloatPoint computeEndPoint(CSSPrimitiveValue*,
                              CSSPrimitiveValue*,
@@ -121,12 +117,12 @@ class CSSLinearGradientValue : public CSSGradientValue {
 
   virtual String cssText() const;
 
+  // Create the gradient for a given size.
+  PassRefPtr<Gradient> createGradient(RenderObject*, const IntSize&);
+
  private:
   CSSLinearGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
       : CSSGradientValue(LinearGradientClass, repeat, deprecatedType) {}
-
-  // Create the gradient for a given size.
-  virtual PassRefPtr<Gradient> createGradient(RenderObject*, const IntSize&);
 
   RefPtr<CSSPrimitiveValue> m_angle;  // may be null.
 };
@@ -160,12 +156,12 @@ class CSSRadialGradientValue : public CSSGradientValue {
     m_endVerticalSize = val;
   }
 
+  // Create the gradient for a given size.
+  PassRefPtr<Gradient> createGradient(RenderObject*, const IntSize&);
+
  private:
   CSSRadialGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
       : CSSGradientValue(RadialGradientClass, repeat, deprecatedType) {}
-
-  // Create the gradient for a given size.
-  virtual PassRefPtr<Gradient> createGradient(RenderObject*, const IntSize&);
 
   // Resolve points/radii to front end values.
   float resolveRadius(CSSPrimitiveValue*,
