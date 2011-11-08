@@ -513,17 +513,12 @@ static void writeChildren(TextStream& ts,
     write(ts, *child, indent + 1);
 }
 
-static inline String boundingBoxModeString(bool boundingBoxMode) {
-  return boundingBoxMode ? "objectBoundingBox" : "userSpaceOnUse";
-}
-
 static inline void writeCommonGradientProperties(
     TextStream& ts,
     SVGSpreadMethodType spreadMethod,
     const AffineTransform& gradientTransform,
-    bool boundingBoxMode) {
-  writeNameValuePair(ts, "gradientUnits",
-                     boundingBoxModeString(boundingBoxMode));
+    SVGUnitTypes::SVGUnitType gradientUnits) {
+  writeNameValuePair(ts, "gradientUnits", gradientUnits);
 
   if (spreadMethod != SVGSpreadMethodPad)
     ts << " [spreadMethod=" << spreadMethod << "]";
@@ -596,11 +591,9 @@ void writeSVGResourceContainer(TextStream& ts,
     static_cast<SVGPatternElement*>(pattern->node())
         ->collectPatternAttributes(attributes);
 
-    writeNameValuePair(ts, "patternUnits",
-                       boundingBoxModeString(attributes.boundingBoxMode()));
-    writeNameValuePair(
-        ts, "patternContentUnits",
-        boundingBoxModeString(attributes.boundingBoxModeContent()));
+    writeNameValuePair(ts, "patternUnits", attributes.patternUnits());
+    writeNameValuePair(ts, "patternContentUnits",
+                       attributes.patternContentUnits());
 
     AffineTransform transform = attributes.patternTransform();
     if (!transform.isIdentity())
@@ -621,7 +614,7 @@ void writeSVGResourceContainer(TextStream& ts,
     linearGradientElement->collectGradientAttributes(attributes);
     writeCommonGradientProperties(ts, attributes.spreadMethod(),
                                   attributes.gradientTransform(),
-                                  attributes.boundingBoxMode());
+                                  attributes.gradientUnits());
 
     FloatPoint startPoint;
     FloatPoint endPoint;
@@ -644,7 +637,7 @@ void writeSVGResourceContainer(TextStream& ts,
     radialGradientElement->collectGradientAttributes(attributes);
     writeCommonGradientProperties(ts, attributes.spreadMethod(),
                                   attributes.gradientTransform(),
-                                  attributes.boundingBoxMode());
+                                  attributes.gradientUnits());
 
     FloatPoint focalPoint;
     FloatPoint centerPoint;

@@ -152,11 +152,9 @@ bool SVGRadialGradientElement::collectGradientAttributes(
         current->hasAttribute(SVGNames::spreadMethodAttr))
       attributes.setSpreadMethod(current->spreadMethod());
 
-    if (!attributes.hasBoundingBoxMode() &&
+    if (!attributes.hasGradientUnits() &&
         current->hasAttribute(SVGNames::gradientUnitsAttr))
-      attributes.setBoundingBoxMode(
-          current->gradientUnits() ==
-          SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
+      attributes.setGradientUnits(current->gradientUnits());
 
     if (!attributes.hasGradientTransform() &&
         current->hasAttribute(SVGNames::gradientTransformAttr)) {
@@ -227,19 +225,12 @@ void SVGRadialGradientElement::calculateFocalCenterPointsAndRadius(
     FloatPoint& centerPoint,
     float& radius) {
   // Determine gradient focal/center points and radius
-  if (attributes.boundingBoxMode()) {
-    focalPoint = FloatPoint(attributes.fx().valueAsPercentage(),
-                            attributes.fy().valueAsPercentage());
-    centerPoint = FloatPoint(attributes.cx().valueAsPercentage(),
-                             attributes.cy().valueAsPercentage());
-    radius = attributes.r().valueAsPercentage();
-  } else {
-    focalPoint =
-        FloatPoint(attributes.fx().value(this), attributes.fy().value(this));
-    centerPoint =
-        FloatPoint(attributes.cx().value(this), attributes.cy().value(this));
-    radius = attributes.r().value(this);
-  }
+  focalPoint = SVGLengthContext::resolvePoint(this, attributes.gradientUnits(),
+                                              attributes.fx(), attributes.fy());
+  centerPoint = SVGLengthContext::resolvePoint(
+      this, attributes.gradientUnits(), attributes.cx(), attributes.cy());
+  radius = SVGLengthContext::resolveLength(this, attributes.gradientUnits(),
+                                           attributes.r());
 
   // Eventually adjust focal points, as described below
   float deltaX = focalPoint.x() - centerPoint.x();

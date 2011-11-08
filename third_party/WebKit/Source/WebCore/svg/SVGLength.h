@@ -22,37 +22,19 @@
 #define SVGLength_h
 
 #if ENABLE(SVG)
-#include "ExceptionCode.h"
+#include "SVGLengthContext.h"
 #include "SVGParsingError.h"
 #include "SVGPropertyTraits.h"
 
 namespace WebCore {
 
 class CSSPrimitiveValue;
-
-enum SVGLengthType {
-  LengthTypeUnknown = 0,
-  LengthTypeNumber = 1,
-  LengthTypePercentage = 2,
-  LengthTypeEMS = 3,
-  LengthTypeEXS = 4,
-  LengthTypePX = 5,
-  LengthTypeCM = 6,
-  LengthTypeMM = 7,
-  LengthTypeIN = 8,
-  LengthTypePT = 9,
-  LengthTypePC = 10
-};
-
-enum SVGLengthMode { LengthModeWidth = 0, LengthModeHeight, LengthModeOther };
+class QualifiedName;
 
 enum SVGLengthNegativeValuesMode {
   AllowNegativeLengths,
   ForbidNegativeLengths
 };
-
-class QualifiedName;
-class SVGElement;
 
 class SVGLength {
  public:
@@ -71,15 +53,16 @@ class SVGLength {
     SVG_LENGTHTYPE_PC = LengthTypePC
   };
 
-  SVGLength(SVGLengthMode mode = LengthModeOther,
+  SVGLength(SVGLengthMode = LengthModeOther,
             const String& valueAsString = String());
-  SVGLength(const SVGElement*,
+  SVGLength(const SVGLengthContext&,
             float,
-            SVGLengthMode mode = LengthModeOther,
-            SVGLengthType type = LengthTypeNumber);
+            SVGLengthMode = LengthModeOther,
+            SVGLengthType = LengthTypeNumber);
   SVGLength(const SVGLength&);
 
   SVGLengthType unitType() const;
+  SVGLengthMode unitMode() const;
 
   bool operator==(const SVGLength&) const;
   bool operator!=(const SVGLength&) const;
@@ -90,10 +73,10 @@ class SVGLength {
       SVGParsingError&,
       SVGLengthNegativeValuesMode = AllowNegativeLengths);
 
-  float value(const SVGElement* context) const;
-  float value(const SVGElement* context, ExceptionCode&) const;
-  void setValue(float, const SVGElement* context, ExceptionCode&);
-  void setValue(const SVGElement* context,
+  float value(const SVGLengthContext&) const;
+  float value(const SVGLengthContext&, ExceptionCode&) const;
+  void setValue(float, const SVGLengthContext&, ExceptionCode&);
+  void setValue(const SVGLengthContext&,
                 float,
                 SVGLengthMode,
                 SVGLengthType,
@@ -114,7 +97,7 @@ class SVGLength {
                               float valueInSpecifiedUnits,
                               ExceptionCode&);
   void convertToSpecifiedUnits(unsigned short,
-                               const SVGElement* context,
+                               const SVGLengthContext&,
                                ExceptionCode&);
 
   // Helper functions
@@ -134,7 +117,6 @@ class SVGLength {
   SVGLength blend(const SVGLength& from, float progress) const {
     SVGLengthType toType = unitType();
     SVGLengthType fromType = from.unitType();
-
     if ((from.isZero() && isZero()) || fromType == LengthTypeUnknown ||
         toType == LengthTypeUnknown ||
         (!from.isZero() && fromType != LengthTypePercentage &&
@@ -177,13 +159,16 @@ class SVGLength {
 
     ASSERT(!isRelative());
     ASSERT(!from.isRelative());
+
+    SVGLengthContext nonRelativeLengthContext(0);
     float fromValueInUserUnits =
-        convertValueToUserUnits(from.valueInSpecifiedUnits(), fromType, 0, ec);
+        nonRelativeLengthContext.convertValueToUserUnits(
+            from.valueInSpecifiedUnits(), from.unitMode(), fromType, ec);
     if (ec)
       return SVGLength();
 
-    float fromValue =
-        convertValueFromUserUnits(fromValueInUserUnits, toType, 0, ec);
+    float fromValue = nonRelativeLengthContext.convertValueFromUserUnits(
+        fromValueInUserUnits, unitMode(), toType, ec);
     if (ec)
       return SVGLength();
 
@@ -195,41 +180,6 @@ class SVGLength {
       return SVGLength();
     return length;
   }
-
- private:
-  bool determineViewport(const SVGElement* context,
-                         float& width,
-                         float& height) const;
-
-  float convertValueToUserUnits(float value,
-                                SVGLengthType fromUnit,
-                                const SVGElement* context,
-                                ExceptionCode&) const;
-  float convertValueFromUserUnits(float value,
-                                  SVGLengthType toUnit,
-                                  const SVGElement* context,
-                                  ExceptionCode&) const;
-
-  float convertValueFromPercentageToUserUnits(float value,
-                                              const SVGElement* context,
-                                              ExceptionCode&) const;
-  float convertValueFromUserUnitsToPercentage(float value,
-                                              const SVGElement* context,
-                                              ExceptionCode&) const;
-
-  float convertValueFromUserUnitsToEMS(float value,
-                                       const SVGElement* context,
-                                       ExceptionCode&) const;
-  float convertValueFromEMSToUserUnits(float value,
-                                       const SVGElement* context,
-                                       ExceptionCode&) const;
-
-  float convertValueFromUserUnitsToEXS(float value,
-                                       const SVGElement* context,
-                                       ExceptionCode&) const;
-  float convertValueFromEXSToUserUnits(float value,
-                                       const SVGElement* context,
-                                       ExceptionCode&) const;
 
  private:
   float m_valueInSpecifiedUnits;

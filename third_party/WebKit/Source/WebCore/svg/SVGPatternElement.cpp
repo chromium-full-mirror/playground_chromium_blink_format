@@ -237,17 +237,13 @@ void SVGPatternElement::collectPatternAttributes(
         current->hasAttribute(SVGNames::preserveAspectRatioAttr))
       attributes.setPreserveAspectRatio(current->preserveAspectRatio());
 
-    if (!attributes.hasBoundingBoxMode() &&
+    if (!attributes.hasPatternUnits() &&
         current->hasAttribute(SVGNames::patternUnitsAttr))
-      attributes.setBoundingBoxMode(
-          current->patternUnits() ==
-          SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
+      attributes.setPatternUnits(current->patternUnits());
 
-    if (!attributes.hasBoundingBoxModeContent() &&
+    if (!attributes.hasPatternContentUnits() &&
         current->hasAttribute(SVGNames::patternContentUnitsAttr))
-      attributes.setBoundingBoxModeContent(
-          current->patternContentUnits() ==
-          SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
+      attributes.setPatternContentUnits(current->patternContentUnits());
 
     if (!attributes.hasPatternTransform() &&
         current->hasAttribute(SVGNames::patternTransformAttr)) {
