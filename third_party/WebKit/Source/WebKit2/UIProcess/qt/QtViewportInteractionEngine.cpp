@@ -31,7 +31,7 @@
 
 namespace WebKit {
 
-static const int kScaleAnimationDurationMillis = 400;
+static const int kScaleAnimationDurationMillis = 250;
 
 // Updating content properties cause the notify signals to be sent by the
 // content item itself.
