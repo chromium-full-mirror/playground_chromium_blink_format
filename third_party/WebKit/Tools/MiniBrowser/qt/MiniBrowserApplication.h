@@ -39,65 +39,63 @@
 #include "qwindowsysteminterface_qpa.h"
 
 class WindowOptions : public QObject {
-    Q_OBJECT
-    Q_PROPERTY(bool printLoadedUrls READ printLoadedUrls)
-    Q_PROPERTY(bool useTouchWebView READ useTouchWebView)
-    Q_PROPERTY(bool startMaximized READ startMaximized)
+  Q_OBJECT
+  Q_PROPERTY(bool printLoadedUrls READ printLoadedUrls)
+  Q_PROPERTY(bool useTouchWebView READ useTouchWebView)
+  Q_PROPERTY(bool startMaximized READ startMaximized)
 
-public:
-    WindowOptions(QObject* parent = 0)
-        : QObject(parent)
-        , m_printLoadedUrls(false)
-        , m_useTouchWebView(false)
-        , m_startMaximized(false)
-        , m_windowSize(QSize(800, 600))
-    {
-    }
+ public:
+  WindowOptions(QObject* parent = 0)
+      : QObject(parent),
+        m_printLoadedUrls(false),
+        m_useTouchWebView(false),
+        m_startMaximized(false),
+        m_windowSize(QSize(800, 600)) {}
 
-    void setPrintLoadedUrls(bool enabled) { m_printLoadedUrls = enabled; }
-    bool printLoadedUrls() const { return m_printLoadedUrls; }
-    void setUseTouchWebView(bool enabled) { m_useTouchWebView = enabled; }
-    bool useTouchWebView() const { return m_useTouchWebView; }
-    void setStartMaximized(bool enabled) { m_startMaximized = enabled; }
-    bool startMaximized() const { return m_startMaximized; }
-    void setRequestedWindowSize(const QSize& size) { m_windowSize = size; }
-    QSize requestedWindowSize() const { return m_windowSize; }
+  void setPrintLoadedUrls(bool enabled) { m_printLoadedUrls = enabled; }
+  bool printLoadedUrls() const { return m_printLoadedUrls; }
+  void setUseTouchWebView(bool enabled) { m_useTouchWebView = enabled; }
+  bool useTouchWebView() const { return m_useTouchWebView; }
+  void setStartMaximized(bool enabled) { m_startMaximized = enabled; }
+  bool startMaximized() const { return m_startMaximized; }
+  void setRequestedWindowSize(const QSize& size) { m_windowSize = size; }
+  QSize requestedWindowSize() const { return m_windowSize; }
 
-private:
-    bool m_printLoadedUrls;
-    bool m_useTouchWebView;
-    bool m_startMaximized;
-    QSize m_windowSize;
+ private:
+  bool m_printLoadedUrls;
+  bool m_useTouchWebView;
+  bool m_startMaximized;
+  QSize m_windowSize;
 };
 
 class MiniBrowserApplication : public QApplication {
-    Q_OBJECT
+  Q_OBJECT
 
-public:
-    MiniBrowserApplication(int& argc, char** argv);
-    QStringList urls() const { return m_urls; }
-    bool isRobotized() const { return m_isRobotized; }
-    int robotTimeout() const { return m_robotTimeoutSeconds; }
-    int robotExtraTime() const { return m_robotExtraTimeSeconds; }
+ public:
+  MiniBrowserApplication(int& argc, char** argv);
+  QStringList urls() const { return m_urls; }
+  bool isRobotized() const { return m_isRobotized; }
+  int robotTimeout() const { return m_robotTimeoutSeconds; }
+  int robotExtraTime() const { return m_robotExtraTimeSeconds; }
 
-    WindowOptions m_windowOptions;
+  WindowOptions m_windowOptions;
 
-    virtual bool notify(QObject*, QEvent*);
+  virtual bool notify(QObject*, QEvent*);
 
-private:
-    void sendTouchEvent(QWindow* targetWindow);
-    void handleUserOptions();
+ private:
+  void sendTouchEvent(QWindow* targetWindow);
+  void handleUserOptions();
 
-private:
-    bool m_realTouchEventReceived;
-    int m_pendingFakeTouchEventCount;
-    bool m_isRobotized;
-    int m_robotTimeoutSeconds;
-    int m_robotExtraTimeSeconds;
-    QStringList m_urls;
+ private:
+  bool m_realTouchEventReceived;
+  int m_pendingFakeTouchEventCount;
+  bool m_isRobotized;
+  int m_robotTimeoutSeconds;
+  int m_robotExtraTimeSeconds;
+  QStringList m_urls;
 
-    QHash<int, QWindowSystemInterface::TouchPoint> m_touchPoints;
-    QSet<int> m_heldTouchPoints;
+  QHash<int, QWindowSystemInterface::TouchPoint> m_touchPoints;
+  QSet<int> m_heldTouchPoints;
 };
 
 QML_DECLARE_TYPE(WindowOptions);

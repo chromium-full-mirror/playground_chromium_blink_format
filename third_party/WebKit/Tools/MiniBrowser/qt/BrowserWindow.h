@@ -34,23 +34,23 @@
 #include <QtDeclarative/QQuickView>
 
 class BrowserWindow : public QQuickView {
-    Q_OBJECT
+  Q_OBJECT
 
-public:
-    BrowserWindow(WindowOptions* = 0);
-    ~BrowserWindow();
-    void load(const QString& url);
-    QObject* webView() const;
+ public:
+  BrowserWindow(WindowOptions* = 0);
+  ~BrowserWindow();
+  void load(const QString& url);
+  QObject* webView() const;
 
-public slots:
-    BrowserWindow* newWindow(const QString& url = "about:blank");
+ public slots:
+  BrowserWindow* newWindow(const QString& url = "about:blank");
 
-protected slots:
-    void screenshot();
+ protected slots:
+  void screenshot();
 
-private:
-    void updateUserAgentList();
-    QStringList m_userAgentList;
+ private:
+  void updateUserAgentList();
+  QStringList m_userAgentList;
 };
 
 #endif

@@ -31,100 +31,105 @@
 #include <QDebug>
 #include <QFile>
 
-UrlLoader::UrlLoader(BrowserWindow* browserWindow, const QString& inputFileName, int timeoutSeconds, int extraTimeSeconds)
-    : m_browserWindow(browserWindow)
-    , m_stdOut(stdout)
-    , m_loaded(0)
-    , m_numFramesLoading(0)
-{
-    m_checkIfFinishedTimer.setInterval(200);
-    m_checkIfFinishedTimer.setSingleShot(true);
-    connect(&m_checkIfFinishedTimer, SIGNAL(timeout()), this, SLOT(checkIfFinished()));
-    // loadStarted and loadFinished on QWebPage is emitted for each frame/sub-frame
-    connect(m_browserWindow->webView(), SIGNAL(loadStarted()), this, SLOT(frameLoadStarted()));
-    connect(m_browserWindow->webView(), SIGNAL(loadSucceeded()), this, SLOT(frameLoadFinished()));
-    connect(m_browserWindow->webView(), SIGNAL(loadFailed(QDesktopWebView::ErrorType, int, const QUrl&)), this, SLOT(frameLoadFinished()));
+UrlLoader::UrlLoader(BrowserWindow* browserWindow,
+                     const QString& inputFileName,
+                     int timeoutSeconds,
+                     int extraTimeSeconds)
+    : m_browserWindow(browserWindow),
+      m_stdOut(stdout),
+      m_loaded(0),
+      m_numFramesLoading(0) {
+  m_checkIfFinishedTimer.setInterval(200);
+  m_checkIfFinishedTimer.setSingleShot(true);
+  connect(&m_checkIfFinishedTimer, SIGNAL(timeout()), this,
+          SLOT(checkIfFinished()));
+  // loadStarted and loadFinished on QWebPage is emitted for each
+  // frame/sub-frame
+  connect(m_browserWindow->webView(), SIGNAL(loadStarted()), this,
+          SLOT(frameLoadStarted()));
+  connect(m_browserWindow->webView(), SIGNAL(loadSucceeded()), this,
+          SLOT(frameLoadFinished()));
+  connect(m_browserWindow->webView(),
+          SIGNAL(loadFailed(QDesktopWebView::ErrorType, int, const QUrl&)),
+          this, SLOT(frameLoadFinished()));
 
-    if (timeoutSeconds) {
-        m_timeoutTimer.setInterval(timeoutSeconds * 1000);
-        m_timeoutTimer.setSingleShot(true);
-        connect(m_browserWindow->webView(), SIGNAL(loadStarted()), &m_timeoutTimer, SLOT(start()));
-        connect(&m_timeoutTimer, SIGNAL(timeout()), this, SLOT(loadNext()));
-    }
-    if (extraTimeSeconds) {
-        m_extraTimeTimer.setInterval(extraTimeSeconds * 1000);
-        m_extraTimeTimer.setSingleShot(true);
-        connect(this, SIGNAL(pageLoadFinished()), &m_extraTimeTimer, SLOT(start()));
-        connect(&m_extraTimeTimer, SIGNAL(timeout()), this, SLOT(loadNext()));
+  if (timeoutSeconds) {
+    m_timeoutTimer.setInterval(timeoutSeconds * 1000);
+    m_timeoutTimer.setSingleShot(true);
+    connect(m_browserWindow->webView(), SIGNAL(loadStarted()), &m_timeoutTimer,
+            SLOT(start()));
+    connect(&m_timeoutTimer, SIGNAL(timeout()), this, SLOT(loadNext()));
+  }
+  if (extraTimeSeconds) {
+    m_extraTimeTimer.setInterval(extraTimeSeconds * 1000);
+    m_extraTimeTimer.setSingleShot(true);
+    connect(this, SIGNAL(pageLoadFinished()), &m_extraTimeTimer, SLOT(start()));
+    connect(&m_extraTimeTimer, SIGNAL(timeout()), this, SLOT(loadNext()));
+  } else
+    connect(this, SIGNAL(pageLoadFinished()), this, SLOT(loadNext()));
+  loadUrlList(inputFileName);
+}
+
+void UrlLoader::loadNext() {
+  m_timeoutTimer.stop();
+  m_extraTimeTimer.stop();
+  m_checkIfFinishedTimer.stop();
+  m_numFramesLoading = 0;
+  QString qstr;
+  if (getUrl(qstr)) {
+    QUrl url(qstr, QUrl::StrictMode);
+    if (url.isValid()) {
+      m_stdOut << "Loading " << qstr << " ......" << ++m_loaded << endl;
+      m_browserWindow->load(url.toString());
     } else
-        connect(this, SIGNAL(pageLoadFinished()), this, SLOT(loadNext()));
-    loadUrlList(inputFileName);
+      loadNext();
+  } else
+    disconnect(m_browserWindow, 0, this, 0);
 }
 
-void UrlLoader::loadNext()
-{
-    m_timeoutTimer.stop();
-    m_extraTimeTimer.stop();
-    m_checkIfFinishedTimer.stop();
-    m_numFramesLoading = 0;
-    QString qstr;
-    if (getUrl(qstr)) {
-        QUrl url(qstr, QUrl::StrictMode);
-        if (url.isValid()) {
-            m_stdOut << "Loading " << qstr << " ......" << ++m_loaded << endl;
-            m_browserWindow->load(url.toString());
-        } else
-            loadNext();
-    } else
-        disconnect(m_browserWindow, 0, this, 0);
+void UrlLoader::checkIfFinished() {
+  if (!m_numFramesLoading)
+    emit pageLoadFinished();
 }
 
-void UrlLoader::checkIfFinished()
-{
-    if (!m_numFramesLoading)
-        emit pageLoadFinished();
+void UrlLoader::frameLoadStarted() {
+  ++m_numFramesLoading;
+  m_checkIfFinishedTimer.stop();
 }
 
-void UrlLoader::frameLoadStarted()
-{
-    ++m_numFramesLoading;
-    m_checkIfFinishedTimer.stop();
+void UrlLoader::frameLoadFinished() {
+  Q_ASSERT(m_numFramesLoading > 0);
+  --m_numFramesLoading;
+  // Once our frame has finished loading, wait a moment to call loadNext for
+  // cases
+  // where a sub-frame starts loading or another frame is loaded through
+  // JavaScript.
+  m_checkIfFinishedTimer.start();
 }
 
-void UrlLoader::frameLoadFinished()
-{
-    Q_ASSERT(m_numFramesLoading > 0);
-    --m_numFramesLoading;
-    // Once our frame has finished loading, wait a moment to call loadNext for cases
-    // where a sub-frame starts loading or another frame is loaded through JavaScript.
-    m_checkIfFinishedTimer.start();
-}
-
-void UrlLoader::loadUrlList(const QString& inputFileName)
-{
-    QFile inputFile(inputFileName);
-    if (inputFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QTextStream stream(&inputFile);
-        QString line;
-        while (true) {
-            line = stream.readLine();
-            if (line.isNull())
-                break;
-            m_urls.append(line);
-        }
-    } else {
-        qDebug() << "Can't open list file";
-        exit(0);
+void UrlLoader::loadUrlList(const QString& inputFileName) {
+  QFile inputFile(inputFileName);
+  if (inputFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    QTextStream stream(&inputFile);
+    QString line;
+    while (true) {
+      line = stream.readLine();
+      if (line.isNull())
+        break;
+      m_urls.append(line);
     }
-    m_index = 0;
-    inputFile.close();
+  } else {
+    qDebug() << "Can't open list file";
+    exit(0);
+  }
+  m_index = 0;
+  inputFile.close();
 }
 
-bool UrlLoader::getUrl(QString& qstr)
-{
-    if (m_index == m_urls.size())
-        return false;
+bool UrlLoader::getUrl(QString& qstr) {
+  if (m_index == m_urls.size())
+    return false;
 
-    qstr = m_urls[m_index++];
-    return true;
+  qstr = m_urls[m_index++];
+  return true;
 }

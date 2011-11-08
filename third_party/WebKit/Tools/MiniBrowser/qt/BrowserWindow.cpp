@@ -36,57 +36,54 @@
 #include <QDeclarativeEngine>
 #include <QDir>
 
-BrowserWindow::BrowserWindow(WindowOptions* options)
-{
-    setWindowTitle("MiniBrowser");
-    setWindowFlags(Qt::Window | Qt::WindowTitleHint | Qt::WindowMinMaxButtonsHint | Qt::WindowCloseButtonHint);
-    setResizeMode(QQuickView::SizeRootObjectToView);
+BrowserWindow::BrowserWindow(WindowOptions* options) {
+  setWindowTitle("MiniBrowser");
+  setWindowFlags(Qt::Window | Qt::WindowTitleHint |
+                 Qt::WindowMinMaxButtonsHint | Qt::WindowCloseButtonHint);
+  setResizeMode(QQuickView::SizeRootObjectToView);
 
-    // This allows starting MiniBrowser from the build directory without previously defining QML_IMPORT_PATH.
-    QDir qmlImportDir = QDir(QCoreApplication::applicationDirPath());
-    qmlImportDir.cd("../imports");
-    engine()->addImportPath(qmlImportDir.canonicalPath());
+  // This allows starting MiniBrowser from the build directory without
+  // previously defining QML_IMPORT_PATH.
+  QDir qmlImportDir = QDir(QCoreApplication::applicationDirPath());
+  qmlImportDir.cd("../imports");
+  engine()->addImportPath(qmlImportDir.canonicalPath());
 
-    engine()->rootContext()->setContextProperty("options", options);
-    setSource(QUrl("qrc:/qml/BrowserWindow.qml"));
-    connect(rootObject(), SIGNAL(pageTitleChanged(QString)), this, SLOT(setWindowTitle(QString)));
-    if (options->startMaximized())
-        setWindowState(Qt::WindowMaximized);
-    else
-        resize(options->requestedWindowSize());
-    show();
+  Utils* utils = new Utils(this);
+  engine()->rootContext()->setContextProperty("utils", utils);
+  engine()->rootContext()->setContextProperty("options", options);
+  setSource(QUrl("qrc:/qml/BrowserWindow.qml"));
+  connect(rootObject(), SIGNAL(pageTitleChanged(QString)), this,
+          SLOT(setWindowTitle(QString)));
+  if (options->startMaximized())
+    setWindowState(Qt::WindowMaximized);
+  else
+    resize(options->requestedWindowSize());
+  show();
 }
 
-QObject* BrowserWindow::webView() const
-{
-    QObject* webView = rootObject()->property("webView").value<QDesktopWebView*>();
-    // The webView is created in QML, therefore it might not exist yet.
-    if (!webView)
-        webView = rootObject()->property("webView").value<QTouchWebView*>();
-    return webView;
+QObject* BrowserWindow::webView() const {
+  QObject* webView =
+      rootObject()->property("webView").value<QDesktopWebView*>();
+  // The webView is created in QML, therefore it might not exist yet.
+  if (!webView)
+    webView = rootObject()->property("webView").value<QTouchWebView*>();
+  return webView;
 }
 
-void BrowserWindow::load(const QString& url)
-{
-    QUrl completedUrl = urlFromUserInput(url);
-    QMetaObject::invokeMethod(rootObject(), "load", Qt::DirectConnection, Q_ARG(QVariant, completedUrl));
+void BrowserWindow::load(const QString& url) {
+  QUrl completedUrl = Utils::urlFromUserInput(url);
+  QMetaObject::invokeMethod(rootObject(), "load", Qt::DirectConnection,
+                            Q_ARG(QVariant, completedUrl));
 }
 
-BrowserWindow* BrowserWindow::newWindow(const QString& url)
-{
-    BrowserWindow* window = new BrowserWindow();
-    window->load(url);
-    return window;
+BrowserWindow* BrowserWindow::newWindow(const QString& url) {
+  BrowserWindow* window = new BrowserWindow();
+  window->load(url);
+  return window;
 }
 
-void BrowserWindow::screenshot()
-{
-}
+void BrowserWindow::screenshot() {}
 
-void BrowserWindow::updateUserAgentList()
-{
-}
+void BrowserWindow::updateUserAgentList() {}
 
-BrowserWindow::~BrowserWindow()
-{
-}
+BrowserWindow::~BrowserWindow() {}

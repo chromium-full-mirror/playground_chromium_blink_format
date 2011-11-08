@@ -34,38 +34,39 @@
 #include <QLatin1String>
 #include <QRegExp>
 
-int main(int argc, char** argv)
-{
-    // FIXME: We must add support for the threaded rendering as it is the default.
-    qputenv("QML_NO_THREADED_RENDERER", QByteArray("1"));
+int main(int argc, char** argv) {
+  // FIXME: We must add support for the threaded rendering as it is the default.
+  qputenv("QML_NO_THREADED_RENDERER", QByteArray("1"));
 
-    MiniBrowserApplication app(argc, argv);
+  MiniBrowserApplication app(argc, argv);
 
-    if (app.isRobotized()) {
-        BrowserWindow* window = new BrowserWindow(&app.m_windowOptions);
-        UrlLoader loader(window, app.urls().at(0), app.robotTimeout(), app.robotExtraTime());
-        loader.loadNext();
-        window->show();
-        return app.exec();
-    }
-
-    QStringList urls = app.urls();
-
-    if (urls.isEmpty()) {
-        QString defaultIndexFile = QString("%1/%2").arg(QDir::homePath()).arg(QLatin1String("index.html"));
-        if (QFile(defaultIndexFile).exists())
-            urls.append(QString("file://") + defaultIndexFile);
-        else
-            urls.append("http://www.google.com");
-    }
-
+  if (app.isRobotized()) {
     BrowserWindow* window = new BrowserWindow(&app.m_windowOptions);
-    window->load(urls.at(0));
+    UrlLoader loader(window, app.urls().at(0), app.robotTimeout(),
+                     app.robotExtraTime());
+    loader.loadNext();
+    window->show();
+    return app.exec();
+  }
 
-    for (int i = 1; i < urls.size(); ++i)
-        window->newWindow(urls.at(i));
+  QStringList urls = app.urls();
 
-    app.exec();
+  if (urls.isEmpty()) {
+    QString defaultIndexFile =
+        QString("%1/%2").arg(QDir::homePath()).arg(QLatin1String("index.html"));
+    if (QFile(defaultIndexFile).exists())
+      urls.append(QString("file://") + defaultIndexFile);
+    else
+      urls.append("http://www.google.com");
+  }
 
-    return 0;
+  BrowserWindow* window = new BrowserWindow(&app.m_windowOptions);
+  window->load(urls.at(0));
+
+  for (int i = 1; i < urls.size(); ++i)
+    window->newWindow(urls.at(i));
+
+  app.exec();
+
+  return 0;
 }
