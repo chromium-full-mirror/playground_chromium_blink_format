@@ -1363,6 +1363,8 @@ class RenderBlock : public RenderBox {
 
   bool logicalWidthChangedInRegions() const;
 
+  virtual bool requiresColumns(int desiredColumnCount) const;
+
  public:
   LayoutUnit offsetFromLogicalTopOfFirstPage() const;
   RenderRegion* regionAtBlockOffset(LayoutUnit) const;

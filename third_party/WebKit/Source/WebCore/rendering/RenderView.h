@@ -196,6 +196,7 @@ class RenderView : public RenderBlock {
 #endif
 
   IntRect unscaledDocumentRect() const;
+  LayoutRect backgroundRect() const;
 
   IntRect documentRect() const;
 
@@ -234,6 +235,7 @@ class RenderView : public RenderBlock {
   virtual void mapAbsoluteToLocalPoint(bool fixed,
                                        bool useTransforms,
                                        TransformState&) const;
+  virtual bool requiresColumns(int desiredColumnCount) const OVERRIDE;
 
  private:
   bool shouldRepaint(const IntRect& r) const;
