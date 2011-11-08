@@ -48,6 +48,7 @@
 #include "Timer.h"
 #include "TreeScope.h"
 #include "ViewportArguments.h"
+#include "WebKitMutationObserver.h"
 #include <wtf/Deque.h>
 #include <wtf/FixedArray.h>
 #include <wtf/OwnPtr.h>
@@ -857,6 +858,19 @@ class Document : public TreeScope, public ScriptExecutionContext {
   }
   void addListenerTypeIfNeeded(const AtomicString& eventType);
 
+#if ENABLE(MUTATION_OBSERVERS)
+  bool hasSubtreeMutationObserverOfType(
+      WebKitMutationObserver::MutationType type) const {
+    return m_subtreeMutationObserverTypes & type;
+  }
+  bool hasSubtreeMutationObserver() const {
+    return m_subtreeMutationObserverTypes;
+  }
+  void addSubtreeMutationObserverTypes(MutationObserverOptions types) {
+    m_subtreeMutationObserverTypes |= types;
+  }
+#endif
+
   CSSStyleDeclaration* getOverrideStyle(Element*, const String& pseudoElt);
 
   int nodeAbsIndex(Node*);
@@ -1408,6 +1422,10 @@ class Document : public TreeScope, public ScriptExecutionContext {
   HashSet<Range*> m_ranges;
 
   unsigned short m_listenerTypes;
+
+#if ENABLE(MUTATION_OBSERVERS)
+  MutationObserverOptions m_subtreeMutationObserverTypes;
+#endif
 
   RefPtr<StyleSheetList> m_styleSheets;  // All of the stylesheets that are
                                          // currently in effect for our media

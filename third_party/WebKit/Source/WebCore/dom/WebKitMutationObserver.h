@@ -55,7 +55,9 @@ class WebKitMutationObserver : public RefCounted<WebKitMutationObserver> {
   enum MutationType {
     ChildList = 1 << 0,
     Attributes = 1 << 1,
-    CharacterData = 1 << 2
+    CharacterData = 1 << 2,
+
+    AllMutationTypes = ChildList | Attributes | CharacterData
   };
 
   enum ObservationFlags { Subtree = 1 << 3, AttributeFilter = 1 << 4 };
