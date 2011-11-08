@@ -585,7 +585,7 @@ int RenderListBox::scrollToward(const IntPoint& destination) {
 }
 
 void RenderListBox::autoscroll() {
-  LayoutPoint pos = frame()->view()->windowToContents(
+  IntPoint pos = frame()->view()->windowToContents(
       frame()->eventHandler()->currentMousePosition());
 
   int endIndex = scrollToward(pos);
@@ -753,90 +753,90 @@ bool RenderListBox::isActive() const {
 }
 
 void RenderListBox::invalidateScrollbarRect(Scrollbar* scrollbar,
-                                            const LayoutRect& rect) {
-  LayoutRect scrollRect = rect;
+                                            const IntRect& rect) {
+  IntRect scrollRect = rect;
   scrollRect.move(width() - borderRight() - scrollbar->width(), borderTop());
   repaintRectangle(scrollRect);
 }
 
-LayoutRect RenderListBox::convertFromScrollbarToContainingView(
+IntRect RenderListBox::convertFromScrollbarToContainingView(
     const Scrollbar* scrollbar,
-    const LayoutRect& scrollbarRect) const {
+    const IntRect& scrollbarRect) const {
   RenderView* view = this->view();
   if (!view)
     return scrollbarRect;
 
-  LayoutRect rect = scrollbarRect;
+  IntRect rect = scrollbarRect;
 
-  LayoutUnit scrollbarLeft = width() - borderRight() - scrollbar->width();
-  LayoutUnit scrollbarTop = borderTop();
+  int scrollbarLeft = width() - borderRight() - scrollbar->width();
+  int scrollbarTop = borderTop();
   rect.move(scrollbarLeft, scrollbarTop);
 
   return view->frameView()->convertFromRenderer(this, rect);
 }
 
-LayoutRect RenderListBox::convertFromContainingViewToScrollbar(
+IntRect RenderListBox::convertFromContainingViewToScrollbar(
     const Scrollbar* scrollbar,
-    const LayoutRect& parentRect) const {
+    const IntRect& parentRect) const {
   RenderView* view = this->view();
   if (!view)
     return parentRect;
 
-  LayoutRect rect = view->frameView()->convertToRenderer(this, parentRect);
+  IntRect rect = view->frameView()->convertToRenderer(this, parentRect);
 
-  LayoutUnit scrollbarLeft = width() - borderRight() - scrollbar->width();
-  LayoutUnit scrollbarTop = borderTop();
+  int scrollbarLeft = width() - borderRight() - scrollbar->width();
+  int scrollbarTop = borderTop();
   rect.move(-scrollbarLeft, -scrollbarTop);
   return rect;
 }
 
-LayoutPoint RenderListBox::convertFromScrollbarToContainingView(
+IntPoint RenderListBox::convertFromScrollbarToContainingView(
     const Scrollbar* scrollbar,
-    const LayoutPoint& scrollbarPoint) const {
+    const IntPoint& scrollbarPoint) const {
   RenderView* view = this->view();
   if (!view)
     return scrollbarPoint;
 
-  LayoutPoint point = scrollbarPoint;
+  IntPoint point = scrollbarPoint;
 
-  LayoutUnit scrollbarLeft = width() - borderRight() - scrollbar->width();
-  LayoutUnit scrollbarTop = borderTop();
+  int scrollbarLeft = width() - borderRight() - scrollbar->width();
+  int scrollbarTop = borderTop();
   point.move(scrollbarLeft, scrollbarTop);
 
   return view->frameView()->convertFromRenderer(this, point);
 }
 
-LayoutPoint RenderListBox::convertFromContainingViewToScrollbar(
+IntPoint RenderListBox::convertFromContainingViewToScrollbar(
     const Scrollbar* scrollbar,
-    const LayoutPoint& parentPoint) const {
+    const IntPoint& parentPoint) const {
   RenderView* view = this->view();
   if (!view)
     return parentPoint;
 
-  LayoutPoint point = view->frameView()->convertToRenderer(this, parentPoint);
+  IntPoint point = view->frameView()->convertToRenderer(this, parentPoint);
 
-  LayoutUnit scrollbarLeft = width() - borderRight() - scrollbar->width();
-  LayoutUnit scrollbarTop = borderTop();
+  int scrollbarLeft = width() - borderRight() - scrollbar->width();
+  int scrollbarTop = borderTop();
   point.move(-scrollbarLeft, -scrollbarTop);
   return point;
 }
 
-LayoutSize RenderListBox::contentsSize() const {
-  return LayoutSize(scrollWidth(), scrollHeight());
+IntSize RenderListBox::contentsSize() const {
+  return IntSize(scrollWidth(), scrollHeight());
 }
 
-LayoutUnit RenderListBox::visibleHeight() const {
+int RenderListBox::visibleHeight() const {
   return height();
 }
 
-LayoutUnit RenderListBox::visibleWidth() const {
+int RenderListBox::visibleWidth() const {
   return width();
 }
 
-LayoutPoint RenderListBox::currentMousePosition() const {
+IntPoint RenderListBox::currentMousePosition() const {
   RenderView* view = this->view();
   if (!view)
-    return LayoutPoint();
+    return IntPoint();
   return view->frameView()->currentMousePosition();
 }
 

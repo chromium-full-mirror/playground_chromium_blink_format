@@ -33,7 +33,6 @@
 
 #if ENABLE(SMOOTH_SCROLLING)
 
-#include "LayoutTypes.h"
 #include "ScrollAnimator.h"
 #include "Timer.h"
 
@@ -102,7 +101,7 @@ class ScrollAnimatorNone : public ScrollAnimator {
   struct PerAxisData {
     PerAxisData(ScrollAnimatorNone* parent,
                 float* currentPos,
-                LayoutUnit visibleLength);
+                int visibleLength);
     void reset();
     bool updateDataFromParameters(float step,
                                   float multiplier,
@@ -110,7 +109,7 @@ class ScrollAnimatorNone : public ScrollAnimator {
                                   double currentTime,
                                   Parameters*);
     bool animateScroll(double currentTime);
-    void updateVisibleLength(LayoutUnit visibleLength);
+    void updateVisibleLength(int visibleLength);
 
     static double curveAt(Curve, double t);
     static double attackCurve(Curve,
@@ -150,7 +149,7 @@ class ScrollAnimatorNone : public ScrollAnimator {
     double m_releaseTime;
     Curve m_releaseCurve;
 
-    LayoutUnit m_visibleLength;
+    int m_visibleLength;
   };
 
   // While zooming, scale, posX and posY need to stay tightly coupled, so use a

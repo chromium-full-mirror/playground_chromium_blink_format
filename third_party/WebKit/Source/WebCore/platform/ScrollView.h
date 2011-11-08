@@ -201,8 +201,8 @@ class ScrollView : public Widget, public ScrollableArea {
   virtual void setFixedVisibleContentRect(const IntRect& visibleContentRect) {
     m_fixedVisibleContentRect = visibleContentRect;
   }
-  LayoutUnit visibleWidth() const { return visibleContentRect().width(); }
-  LayoutUnit visibleHeight() const { return visibleContentRect().height(); }
+  int visibleWidth() const { return visibleContentRect().width(); }
+  int visibleHeight() const { return visibleContentRect().height(); }
 
   // Functions for getting/setting the size webkit should use to layout the
   // contents. By default this is the same as the visible
@@ -367,7 +367,7 @@ class ScrollView : public Widget, public ScrollableArea {
 
   virtual bool isPointInScrollbarCorner(const IntPoint&);
   virtual bool scrollbarCornerPresent() const;
-  virtual LayoutRect scrollCornerRect() const;
+  virtual IntRect scrollCornerRect() const;
   virtual void paintScrollCorner(GraphicsContext*, const IntRect& cornerRect);
 
   virtual IntRect convertFromScrollbarToContainingView(const Scrollbar*,

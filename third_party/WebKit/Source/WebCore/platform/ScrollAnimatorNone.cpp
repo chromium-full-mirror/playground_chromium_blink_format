@@ -219,7 +219,7 @@ double ScrollAnimatorNone::PerAxisData::releaseArea(Curve curve,
 
 ScrollAnimatorNone::PerAxisData::PerAxisData(ScrollAnimatorNone* parent,
                                              float* currentPosition,
-                                             LayoutUnit visibleLength)
+                                             int visibleLength)
     : m_currentPosition(currentPosition), m_visibleLength(visibleLength) {
   reset();
 }
@@ -407,8 +407,7 @@ bool ScrollAnimatorNone::PerAxisData::animateScroll(double currentTime) {
   return true;
 }
 
-void ScrollAnimatorNone::PerAxisData::updateVisibleLength(
-    LayoutUnit visibleLength) {
+void ScrollAnimatorNone::PerAxisData::updateVisibleLength(int visibleLength) {
   m_visibleLength = visibleLength;
 }
 

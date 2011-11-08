@@ -151,8 +151,8 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   virtual WebCore::IntPoint scrollPosition() const;
   virtual WebCore::IntPoint minimumScrollPosition() const;
   virtual WebCore::IntPoint maximumScrollPosition() const;
-  virtual WebCore::LayoutUnit visibleHeight() const;
-  virtual WebCore::LayoutUnit visibleWidth() const;
+  virtual int visibleHeight() const;
+  virtual int visibleWidth() const;
   virtual WebCore::IntSize contentsSize() const;
   virtual WebCore::Scrollbar* horizontalScrollbar() const {
     return m_horizontalScrollbar.get();
