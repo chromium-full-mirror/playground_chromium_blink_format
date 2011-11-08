@@ -39,7 +39,7 @@ WebKitCSSFilterValue::WebKitCSSFilterValue(FilterOperationType operationType)
 
 WebKitCSSFilterValue::~WebKitCSSFilterValue() {}
 
-String WebKitCSSFilterValue::cssText() const {
+String WebKitCSSFilterValue::customCssText() const {
   String result;
   switch (m_type) {
     case ReferenceFilterOperation:
@@ -79,7 +79,7 @@ String WebKitCSSFilterValue::cssText() const {
       break;
   }
 
-  return result + CSSValueList::cssText() + ")";
+  return result + CSSValueList::customCssText() + ")";
 }
 }
 

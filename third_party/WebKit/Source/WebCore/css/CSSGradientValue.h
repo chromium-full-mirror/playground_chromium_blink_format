@@ -115,7 +115,7 @@ class CSSLinearGradientValue : public CSSGradientValue {
 
   void setAngle(PassRefPtr<CSSPrimitiveValue> val) { m_angle = val; }
 
-  virtual String cssText() const;
+  String customCssText() const;
 
   // Create the gradient for a given size.
   PassRefPtr<Gradient> createGradient(RenderObject*, const IntSize&);
@@ -135,7 +135,7 @@ class CSSRadialGradientValue : public CSSGradientValue {
     return adoptRef(new CSSRadialGradientValue(repeat, deprecatedType));
   }
 
-  virtual String cssText() const;
+  String customCssText() const;
 
   void setFirstRadius(PassRefPtr<CSSPrimitiveValue> val) {
     m_firstRadius = val;

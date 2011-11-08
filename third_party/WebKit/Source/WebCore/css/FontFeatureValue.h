@@ -39,7 +39,7 @@ class FontFeatureValue : public CSSValue {
 
   const String& tag() const { return m_tag; }
   int value() const { return m_value; }
-  virtual String cssText() const;
+  String customCssText() const;
 
  private:
   FontFeatureValue(const String&, int);

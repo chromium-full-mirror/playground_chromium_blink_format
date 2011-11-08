@@ -33,8 +33,6 @@ namespace WebCore {
 
 class CSSTimingFunctionValue : public CSSValue {
  public:
-  virtual String cssText() const = 0;
-
   bool isLinearTimingFunctionValue() const {
     return classType() == LinearTimingFunctionClass;
   }
@@ -55,11 +53,11 @@ class CSSLinearTimingFunctionValue : public CSSTimingFunctionValue {
     return adoptRef(new CSSLinearTimingFunctionValue);
   }
 
+  String customCssText() const;
+
  private:
   CSSLinearTimingFunctionValue()
       : CSSTimingFunctionValue(LinearTimingFunctionClass) {}
-
-  virtual String cssText() const;
 };
 
 class CSSCubicBezierTimingFunctionValue : public CSSTimingFunctionValue {
@@ -70,6 +68,8 @@ class CSSCubicBezierTimingFunctionValue : public CSSTimingFunctionValue {
                                                               double y2) {
     return adoptRef(new CSSCubicBezierTimingFunctionValue(x1, y1, x2, y2));
   }
+
+  String customCssText() const;
 
   double x1() const { return m_x1; }
   double y1() const { return m_y1; }
@@ -83,8 +83,6 @@ class CSSCubicBezierTimingFunctionValue : public CSSTimingFunctionValue {
         m_y1(y1),
         m_x2(x2),
         m_y2(y2) {}
-
-  virtual String cssText() const;
 
   double m_x1;
   double m_y1;
@@ -102,13 +100,13 @@ class CSSStepsTimingFunctionValue : public CSSTimingFunctionValue {
   int numberOfSteps() const { return m_steps; }
   bool stepAtStart() const { return m_stepAtStart; }
 
+  String customCssText() const;
+
  private:
   CSSStepsTimingFunctionValue(int steps, bool stepAtStart)
       : CSSTimingFunctionValue(StepsTimingFunctionClass),
         m_steps(steps),
         m_stepAtStart(stepAtStart) {}
-
-  virtual String cssText() const;
 
   int m_steps;
   bool m_stepAtStart;

@@ -41,7 +41,7 @@ class CSSFunctionValue : public CSSValue {
 
   virtual ~CSSFunctionValue();
 
-  virtual String cssText() const;
+  String customCssText() const;
 
  private:
   explicit CSSFunctionValue(CSSParserFunction*);

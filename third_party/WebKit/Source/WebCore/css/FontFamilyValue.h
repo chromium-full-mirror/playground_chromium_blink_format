@@ -36,7 +36,7 @@ class FontFamilyValue : public CSSPrimitiveValue {
 
   const String& familyName() const { return m_familyName; }
 
-  virtual String cssText() const;
+  String customCssText() const;
 
  private:
   FontFamilyValue(const String& familyName);

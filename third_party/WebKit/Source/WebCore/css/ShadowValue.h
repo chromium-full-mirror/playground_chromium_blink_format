@@ -41,7 +41,7 @@ class ShadowValue : public CSSValue {
     return adoptRef(new ShadowValue(x, y, blur, spread, style, color));
   }
 
-  virtual String cssText() const;
+  String customCssText() const;
 
   RefPtr<CSSPrimitiveValue> x;
   RefPtr<CSSPrimitiveValue> y;

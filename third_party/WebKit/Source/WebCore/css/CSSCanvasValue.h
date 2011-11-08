@@ -40,7 +40,7 @@ class CSSCanvasValue : public CSSImageGeneratorValue {
   }
   virtual ~CSSCanvasValue();
 
-  virtual String cssText() const;
+  String customCssText() const;
 
   virtual PassRefPtr<Image> image(RenderObject*, const IntSize&);
   virtual bool isFixedSize() const { return true; }

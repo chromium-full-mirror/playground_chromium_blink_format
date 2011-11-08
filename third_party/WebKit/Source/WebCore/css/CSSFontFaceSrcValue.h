@@ -64,7 +64,7 @@ class CSSFontFaceSrcValue : public CSSValue {
   }
 #endif
 
-  virtual String cssText() const;
+  String customCssText() const;
 
   void addSubresourceStyleURLs(ListHashSet<KURL>&, const CSSStyleSheet*);
 

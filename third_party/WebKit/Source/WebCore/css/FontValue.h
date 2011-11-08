@@ -34,7 +34,7 @@ class FontValue : public CSSValue {
  public:
   static PassRefPtr<FontValue> create() { return adoptRef(new FontValue); }
 
-  virtual String cssText() const;
+  String customCssText() const;
 
   RefPtr<CSSPrimitiveValue> style;
   RefPtr<CSSPrimitiveValue> variant;

@@ -40,7 +40,7 @@ ShadowValue::ShadowValue(PassRefPtr<CSSPrimitiveValue> _x,
       style(_style),
       color(_color) {}
 
-String ShadowValue::cssText() const {
+String ShadowValue::customCssText() const {
   String text("");
 
   if (color)

@@ -44,7 +44,7 @@ class CSSCrossfadeValue : public CSSImageGeneratorValue {
   }
   virtual ~CSSCrossfadeValue();
 
-  virtual String cssText() const OVERRIDE;
+  String customCssText() const;
 
   virtual PassRefPtr<Image> image(RenderObject*, const IntSize&) OVERRIDE;
   virtual bool isFixedSize() const OVERRIDE { return false; }

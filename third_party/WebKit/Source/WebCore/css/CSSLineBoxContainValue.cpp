@@ -34,7 +34,7 @@ namespace WebCore {
 CSSLineBoxContainValue::CSSLineBoxContainValue(unsigned value)
     : CSSValue(LineBoxContainClass), m_value(value) {}
 
-String CSSLineBoxContainValue::cssText() const {
+String CSSLineBoxContainValue::customCssText() const {
   String text("");
 
   if (m_value & LineBoxContainBlock)
