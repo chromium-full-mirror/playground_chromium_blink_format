@@ -864,13 +864,21 @@ void CompositeEditCommand::pushAnchorElementDown(Node* anchorNode) {
 void CompositeEditCommand::cloneParagraphUnderNewElement(
     Position& start,
     Position& end,
-    Node* outerNode,
+    Node* passedOuterNode,
     Element* blockElement) {
   // First we clone the outerNode
+  RefPtr<Node> topNode;
+  RefPtr<Node> lastNode;
+  RefPtr<Node> outerNode = passedOuterNode;
 
-  RefPtr<Node> topNode = outerNode->cloneNode(isTableElement(outerNode));
-  appendNode(topNode, blockElement);
-  RefPtr<Node> lastNode = topNode;
+  if (outerNode == outerNode->rootEditableElement()) {
+    topNode = blockElement;
+    lastNode = blockElement;
+  } else {
+    topNode = outerNode->cloneNode(isTableElement(outerNode.get()));
+    appendNode(topNode, blockElement);
+    lastNode = topNode;
+  }
 
   if (start.deprecatedNode() != outerNode && lastNode->isElementNode()) {
     Vector<RefPtr<Node>> ancestors;
@@ -898,13 +906,13 @@ void CompositeEditCommand::cloneParagraphUnderNewElement(
     // If end is not a descendant of outerNode we need to
     // find the first common ancestor and adjust the insertion
     // point accordingly.
-    while (!end.deprecatedNode()->isDescendantOf(outerNode)) {
+    while (!end.deprecatedNode()->isDescendantOf(outerNode.get())) {
       outerNode = outerNode->parentNode();
       topNode = topNode->parentNode();
     }
 
-    for (Node* n = start.deprecatedNode()->traverseNextSibling(outerNode); n;
-         n = n->traverseNextSibling(outerNode)) {
+    for (Node* n = start.deprecatedNode()->traverseNextSibling(outerNode.get());
+         n; n = n->traverseNextSibling(outerNode.get())) {
       if (n->parentNode() != start.deprecatedNode()->parentNode())
         lastNode = topNode->lastChild();
 
