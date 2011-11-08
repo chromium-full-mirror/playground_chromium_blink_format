@@ -45,7 +45,6 @@ class FunctionBodyNode;
 class FunctionParameters;
 class Identifier;
 class JSGlobalData;
-class Parser;
 class ProgramNode;
 class SourceCode;
 class UString;
@@ -169,6 +168,9 @@ class UString;
 #define TreePropertyList typename TreeBuilder::PropertyList
 
 COMPILE_ASSERT(LastUntaggedToken < 64, LessThan64UntaggedTokens);
+
+enum SourceElementsMode { CheckForStrictMode, DontCheckForStrictMode };
+enum FunctionRequirements { FunctionNoRequirements, FunctionNeedsName };
 
 template <typename T>
 inline bool isEvalNode() {
@@ -437,6 +439,7 @@ struct ScopeRef {
   unsigned m_index;
 };
 
+template <typename LexerType>
 class Parser {
   WTF_MAKE_NONCOPYABLE(Parser);
   WTF_MAKE_FAST_ALLOCATED;
@@ -900,7 +903,6 @@ class Parser {
     return result;
   }
 
-  enum SourceElementsMode { CheckForStrictMode, DontCheckForStrictMode };
   template <SourceElementsMode mode, class TreeBuilder>
   TreeSourceElements parseSourceElements(TreeBuilder&);
   template <class TreeBuilder>
@@ -987,7 +989,6 @@ class Parser {
   template <class TreeBuilder>
   ALWAYS_INLINE TreeConstDeclList
   parseConstDeclarationList(TreeBuilder& context);
-  enum FunctionRequirements { FunctionNoRequirements, FunctionNeedsName };
   template <FunctionRequirements,
             bool nameIsInContainingScope,
             class TreeBuilder>
@@ -1016,7 +1017,7 @@ class Parser {
   mutable const JSGlobalData* m_globalData;
   const SourceCode* m_source;
   ParserArena* m_arena;
-  OwnPtr<Lexer<UChar>> m_lexer;
+  OwnPtr<LexerType> m_lexer;
 
   StackBounds m_stack;
   bool m_error;
@@ -1050,11 +1051,13 @@ class Parser {
   };
 };
 
+template <typename LexerType>
 template <class ParsedNode>
-PassRefPtr<ParsedNode> Parser::parse(JSGlobalObject* lexicalGlobalObject,
-                                     Debugger* debugger,
-                                     ExecState* debuggerExecState,
-                                     JSObject** exception) {
+PassRefPtr<ParsedNode> Parser<LexerType>::parse(
+    JSGlobalObject* lexicalGlobalObject,
+    Debugger* debugger,
+    ExecState* debuggerExecState,
+    JSObject** exception) {
   ASSERT(lexicalGlobalObject);
   ASSERT(exception && !*exception);
   int errLine;
@@ -1132,10 +1135,20 @@ PassRefPtr<ParsedNode> parse(JSGlobalData* globalData,
                              ExecState* execState,
                              JSObject** exception) {
   SamplingRegion samplingRegion("Parsing");
-  Parser parser(globalData, source, parameters, strictness, parserMode);
+
+  ASSERT(source.provider()->data());
+
+  if (source.provider()->data()->is8Bit()) {
+    Parser<Lexer<LChar>> parser(globalData, source, parameters, strictness,
+                                parserMode);
+    return parser.parse<ParsedNode>(lexicalGlobalObject, debugger, execState,
+                                    exception);
+  }
+  Parser<Lexer<UChar>> parser(globalData, source, parameters, strictness,
+                              parserMode);
   return parser.parse<ParsedNode>(lexicalGlobalObject, debugger, execState,
                                   exception);
 }
-}  // namespace JSC
 
-#endif  // Parser_h
+}  // namespace
+#endif

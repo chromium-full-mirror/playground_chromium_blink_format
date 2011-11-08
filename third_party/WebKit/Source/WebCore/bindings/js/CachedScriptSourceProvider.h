@@ -51,10 +51,7 @@ class CachedScriptSourceProvider : public ScriptSourceProvider,
     return JSC::UString(m_cachedScript->script().characters() + start,
                         end - start);
   }
-  const UChar* data() const { return m_cachedScript->script().characters(); }
-  const StringImpl* stringData() const {
-    return m_cachedScript->script().impl();
-  }
+  const StringImpl* data() const { return m_cachedScript->script().impl(); }
   int length() const { return m_cachedScript->script().length(); }
   const String& source() const { return m_cachedScript->script(); }
 

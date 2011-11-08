@@ -231,7 +231,7 @@ void ScriptDebugServer::dispatchDidParseSource(const ListenerSet& listeners,
   ScriptDebugListener::Script script;
   script.url = ustringToString(sourceProvider->url());
   script.source = ustringToString(
-      JSC::UString(sourceProvider->data(), sourceProvider->length()));
+      JSC::UString(const_cast<StringImpl*>(sourceProvider->data())));
   script.startLine = sourceProvider->startPosition().m_line.zeroBasedInt();
   script.startColumn = sourceProvider->startPosition().m_column.zeroBasedInt();
   script.isContentScript = isContentScript;
@@ -265,7 +265,7 @@ void ScriptDebugServer::dispatchFailedToParseSource(
     const String& errorMessage) {
   String url = ustringToString(sourceProvider->url());
   String data = ustringToString(
-      JSC::UString(sourceProvider->data(), sourceProvider->length()));
+      JSC::UString(const_cast<StringImpl*>(sourceProvider->data())));
   int firstLine = sourceProvider->startPosition().m_line.oneBasedInt();
 
   Vector<ScriptDebugListener*> copy;

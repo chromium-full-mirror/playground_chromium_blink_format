@@ -56,8 +56,7 @@ class SourceProvider : public RefCounted<SourceProvider> {
   }
 
   virtual UString getRange(int start, int end) const = 0;
-  virtual const UChar* data() const = 0;
-  virtual const StringImpl* stringData() const = 0;
+  virtual const StringImpl* data() const = 0;
   virtual int length() const = 0;
 
   const UString& url() { return m_url; }
@@ -95,8 +94,7 @@ class UStringSourceProvider : public SourceProvider {
   UString getRange(int start, int end) const {
     return m_source.substringSharingImpl(start, end - start);
   }
-  const UChar* data() const { return m_data; }
-  const StringImpl* stringData() const { return m_source.impl(); }
+  const StringImpl* data() const { return m_source.impl(); }
   int length() const { return m_source.length(); }
 
  private:

@@ -40,11 +40,12 @@ using namespace std;
 
 namespace JSC {
 
-Parser::Parser(JSGlobalData* globalData,
-               const SourceCode& source,
-               FunctionParameters* parameters,
-               JSParserStrictness strictness,
-               JSParserMode parserMode)
+template <typename LexerType>
+Parser<LexerType>::Parser(JSGlobalData* globalData,
+                          const SourceCode& source,
+                          FunctionParameters* parameters,
+                          JSParserStrictness strictness,
+                          JSParserMode parserMode)
     : m_globalData(globalData),
       m_source(&source),
       m_stack(globalData->stack()),
@@ -60,7 +61,7 @@ Parser::Parser(JSGlobalData* globalData,
       m_nonTrivialExpressionCount(0),
       m_lastIdentifier(0),
       m_sourceElements(0) {
-  m_lexer = adoptPtr(new Lexer<UChar>(globalData));
+  m_lexer = adoptPtr(new LexerType(globalData));
   m_arena = m_globalData->parserArena;
   m_lexer->setCode(source, m_arena);
 
@@ -78,9 +79,11 @@ Parser::Parser(JSGlobalData* globalData,
   m_lexer->setLastLineNumber(tokenLine());
 }
 
-Parser::~Parser() {}
+template <typename LexerType>
+Parser<LexerType>::~Parser() {}
 
-UString Parser::parseInner() {
+template <typename LexerType>
+UString Parser<LexerType>::parseInner() {
   UString parseError = UString();
 
   unsigned oldFunctionCacheSize =
@@ -115,7 +118,8 @@ UString Parser::parseInner() {
   return parseError;
 }
 
-void Parser::didFinishParsing(
+template <typename LexerType>
+void Parser<LexerType>::didFinishParsing(
     SourceElements* sourceElements,
     ParserArenaData<DeclarationStacks::VarStack>* varStack,
     ParserArenaData<DeclarationStacks::FunctionStack>* funcStack,
@@ -132,12 +136,15 @@ void Parser::didFinishParsing(
   m_numConstants = numConstants;
 }
 
-bool Parser::allowAutomaticSemicolon() {
+template <typename LexerType>
+bool Parser<LexerType>::allowAutomaticSemicolon() {
   return match(CLOSEBRACE) || match(EOFTOK) || m_lexer->prevTerminator();
 }
 
-template <Parser::SourceElementsMode mode, class TreeBuilder>
-TreeSourceElements Parser::parseSourceElements(TreeBuilder& context) {
+template <typename LexerType>
+template <SourceElementsMode mode, class TreeBuilder>
+TreeSourceElements Parser<LexerType>::parseSourceElements(
+    TreeBuilder& context) {
   const unsigned lengthOfUseStrictLiteral = 12;  // "use strict".length
   TreeSourceElements sourceElements = context.createSourceElements();
   bool seenNonDirective = false;
@@ -177,8 +184,9 @@ TreeSourceElements Parser::parseSourceElements(TreeBuilder& context) {
   return sourceElements;
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseVarDeclaration(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseVarDeclaration(TreeBuilder& context) {
   ASSERT(match(VAR));
   int start = tokenLine();
   int end = 0;
@@ -195,8 +203,9 @@ TreeStatement Parser::parseVarDeclaration(TreeBuilder& context) {
                                     end);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseConstDeclaration(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseConstDeclaration(TreeBuilder& context) {
   ASSERT(match(CONSTTOKEN));
   int start = tokenLine();
   int end = 0;
@@ -208,8 +217,9 @@ TreeStatement Parser::parseConstDeclaration(TreeBuilder& context) {
                                       start, end);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseDoWhileStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseDoWhileStatement(TreeBuilder& context) {
   ASSERT(match(DO));
   int startLine = tokenLine();
   next();
@@ -230,8 +240,9 @@ TreeStatement Parser::parseDoWhileStatement(TreeBuilder& context) {
                                         expr, startLine, endLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseWhileStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseWhileStatement(TreeBuilder& context) {
   ASSERT(match(WHILE));
   int startLine = tokenLine();
   next();
@@ -249,14 +260,16 @@ TreeStatement Parser::parseWhileStatement(TreeBuilder& context) {
                                       statement, startLine, endLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeExpression Parser::parseVarDeclarationList(TreeBuilder& context,
-                                               int& declarations,
-                                               const Identifier*& lastIdent,
-                                               TreeExpression& lastInitializer,
-                                               int& identStart,
-                                               int& initStart,
-                                               int& initEnd) {
+TreeExpression Parser<LexerType>::parseVarDeclarationList(
+    TreeBuilder& context,
+    int& declarations,
+    const Identifier*& lastIdent,
+    TreeExpression& lastInitializer,
+    int& identStart,
+    int& initStart,
+    int& initEnd) {
   TreeExpression varDecls = 0;
   do {
     declarations++;
@@ -299,8 +312,10 @@ TreeExpression Parser::parseVarDeclarationList(TreeBuilder& context,
   return varDecls;
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeConstDeclList Parser::parseConstDeclarationList(TreeBuilder& context) {
+TreeConstDeclList Parser<LexerType>::parseConstDeclarationList(
+    TreeBuilder& context) {
   failIfTrue(strictMode());
   TreeConstDeclList constDecls = 0;
   TreeConstDeclList tail = 0;
@@ -327,8 +342,9 @@ TreeConstDeclList Parser::parseConstDeclarationList(TreeBuilder& context) {
   return constDecls;
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseForStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseForStatement(TreeBuilder& context) {
   ASSERT(match(FOR));
   int startLine = tokenLine();
   next();
@@ -444,8 +460,9 @@ TreeStatement Parser::parseForStatement(TreeBuilder& context) {
                                  startLine, endLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseBreakStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseBreakStatement(TreeBuilder& context) {
   ASSERT(match(BREAK));
   int startCol = tokenStart();
   int endCol = tokenEnd();
@@ -472,8 +489,9 @@ TreeStatement Parser::parseBreakStatement(TreeBuilder& context) {
                                       startCol, endCol, startLine, endLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseContinueStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseContinueStatement(TreeBuilder& context) {
   ASSERT(match(CONTINUE));
   int startCol = tokenStart();
   int endCol = tokenEnd();
@@ -502,8 +520,9 @@ TreeStatement Parser::parseContinueStatement(TreeBuilder& context) {
                                          startCol, endCol, startLine, endLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseReturnStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseReturnStatement(TreeBuilder& context) {
   ASSERT(match(RETURN));
   failIfFalse(currentScope()->isFunction());
   int startLine = tokenLine();
@@ -529,8 +548,9 @@ TreeStatement Parser::parseReturnStatement(TreeBuilder& context) {
                                        end, startLine, endLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseThrowStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseThrowStatement(TreeBuilder& context) {
   ASSERT(match(THROW));
   int eStart = tokenStart();
   int startLine = tokenLine();
@@ -548,8 +568,9 @@ TreeStatement Parser::parseThrowStatement(TreeBuilder& context) {
                                       eEnd, startLine, endLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseWithStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseWithStatement(TreeBuilder& context) {
   ASSERT(match(WITH));
   failIfTrueWithMessage(strictMode(),
                         "'with' statements are not valid in strict mode");
@@ -572,8 +593,9 @@ TreeStatement Parser::parseWithStatement(TreeBuilder& context) {
                                      start, end, startLine, endLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseSwitchStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseSwitchStatement(TreeBuilder& context) {
   ASSERT(match(SWITCH));
   int startLine = tokenLine();
   next();
@@ -600,8 +622,9 @@ TreeStatement Parser::parseSwitchStatement(TreeBuilder& context) {
                                        secondClauses, startLine, endLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeClauseList Parser::parseSwitchClauses(TreeBuilder& context) {
+TreeClauseList Parser<LexerType>::parseSwitchClauses(TreeBuilder& context) {
   if (!match(CASE))
     return 0;
   next();
@@ -629,8 +652,9 @@ TreeClauseList Parser::parseSwitchClauses(TreeBuilder& context) {
   return clauseList;
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeClause Parser::parseSwitchDefaultClause(TreeBuilder& context) {
+TreeClause Parser<LexerType>::parseSwitchDefaultClause(TreeBuilder& context) {
   if (!match(DEFAULT))
     return 0;
   next();
@@ -641,8 +665,9 @@ TreeClause Parser::parseSwitchDefaultClause(TreeBuilder& context) {
   return context.createClause(0, statements);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseTryStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseTryStatement(TreeBuilder& context) {
   ASSERT(match(TRY));
   TreeStatement tryBlock = 0;
   const Identifier* ident = &m_globalData->propertyNames->nullIdentifier;
@@ -691,8 +716,9 @@ TreeStatement Parser::parseTryStatement(TreeBuilder& context) {
                                     firstLine, lastLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseDebuggerStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseDebuggerStatement(TreeBuilder& context) {
   ASSERT(match(DEBUGGER));
   int startLine = tokenLine();
   int endLine = startLine;
@@ -703,8 +729,9 @@ TreeStatement Parser::parseDebuggerStatement(TreeBuilder& context) {
   return context.createDebugger(m_lexer->lastLineNumber(), startLine, endLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseBlockStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseBlockStatement(TreeBuilder& context) {
   ASSERT(match(OPENBRACE));
   int start = tokenLine();
   next();
@@ -722,10 +749,12 @@ TreeStatement Parser::parseBlockStatement(TreeBuilder& context) {
                                       m_lastLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseStatement(TreeBuilder& context,
-                                     const Identifier*& directive,
-                                     unsigned* directiveLiteralLength) {
+TreeStatement Parser<LexerType>::parseStatement(
+    TreeBuilder& context,
+    const Identifier*& directive,
+    unsigned* directiveLiteralLength) {
   DepthManager statementDepth(&m_statementDepth);
   m_statementDepth++;
   directive = 0;
@@ -792,8 +821,10 @@ TreeStatement Parser::parseStatement(TreeBuilder& context,
   }
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeFormalParameterList Parser::parseFormalParameters(TreeBuilder& context) {
+TreeFormalParameterList Parser<LexerType>::parseFormalParameters(
+    TreeBuilder& context) {
   matchOrFail(IDENT);
   failIfFalseIfStrictWithNameAndMessage(declareParameter(m_token.m_data.ident),
                                         "Cannot declare a parameter named",
@@ -816,8 +847,9 @@ TreeFormalParameterList Parser::parseFormalParameters(TreeBuilder& context) {
   return list;
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeFunctionBody Parser::parseFunctionBody(TreeBuilder& context) {
+TreeFunctionBody Parser<LexerType>::parseFunctionBody(TreeBuilder& context) {
   if (match(CLOSEBRACE))
     return context.createFunctionBody(m_lexer->lastLineNumber(), strictMode());
   DepthManager statementDepth(&m_statementDepth);
@@ -828,16 +860,17 @@ TreeFunctionBody Parser::parseFunctionBody(TreeBuilder& context) {
   return context.createFunctionBody(m_lexer->lastLineNumber(), strictMode());
 }
 
-template <Parser::FunctionRequirements requirements,
+template <typename LexerType>
+template <FunctionRequirements requirements,
           bool nameIsInContainingScope,
           class TreeBuilder>
-bool Parser::parseFunctionInfo(TreeBuilder& context,
-                               const Identifier*& name,
-                               TreeFormalParameterList& parameters,
-                               TreeFunctionBody& body,
-                               int& openBracePos,
-                               int& closeBracePos,
-                               int& bodyStartLine) {
+bool Parser<LexerType>::parseFunctionInfo(TreeBuilder& context,
+                                          const Identifier*& name,
+                                          TreeFormalParameterList& parameters,
+                                          TreeFunctionBody& body,
+                                          int& openBracePos,
+                                          int& closeBracePos,
+                                          int& bodyStartLine) {
   AutoPopScopeRef functionScope(this, pushScope());
   functionScope->setIsFunction();
   if (match(IDENT)) {
@@ -923,8 +956,10 @@ bool Parser::parseFunctionInfo(TreeBuilder& context,
   return true;
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseFunctionDeclaration(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseFunctionDeclaration(
+    TreeBuilder& context) {
   ASSERT(match(FUNCTION));
   next();
   const Identifier* name = 0;
@@ -952,8 +987,10 @@ struct LabelInfo {
   int m_end;
 };
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseExpressionOrLabelStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseExpressionOrLabelStatement(
+    TreeBuilder& context) {
   /* Expression and Label statements are ambiguous at LL(1), so we have a
    * special case that looks for a colon as the next character in the input.
    */
@@ -1016,8 +1053,10 @@ TreeStatement Parser::parseExpressionOrLabelStatement(TreeBuilder& context) {
   return statement;
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseExpressionStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseExpressionStatement(
+    TreeBuilder& context) {
   int startLine = tokenLine();
   TreeExpression expression = parseExpression(context);
   failIfFalse(expression);
@@ -1026,8 +1065,9 @@ TreeStatement Parser::parseExpressionStatement(TreeBuilder& context) {
                                      startLine, m_lastLine);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeStatement Parser::parseIfStatement(TreeBuilder& context) {
+TreeStatement Parser<LexerType>::parseIfStatement(TreeBuilder& context) {
   ASSERT(match(IF));
 
   int start = tokenLine();
@@ -1110,8 +1150,9 @@ TreeStatement Parser::parseIfStatement(TreeBuilder& context) {
                                    end);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeExpression Parser::parseExpression(TreeBuilder& context) {
+TreeExpression Parser<LexerType>::parseExpression(TreeBuilder& context) {
   failIfStackOverflow();
   TreeExpression node = parseAssignmentExpression(context);
   failIfFalse(node);
@@ -1133,8 +1174,10 @@ TreeExpression Parser::parseExpression(TreeBuilder& context) {
   return commaNode;
 }
 
+template <typename LexerType>
 template <typename TreeBuilder>
-TreeExpression Parser::parseAssignmentExpression(TreeBuilder& context) {
+TreeExpression Parser<LexerType>::parseAssignmentExpression(
+    TreeBuilder& context) {
   failIfStackOverflow();
   int start = tokenStart();
   int initialAssignmentCount = m_assignmentCount;
@@ -1225,8 +1268,10 @@ end:
   return lhs;
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeExpression Parser::parseConditionalExpression(TreeBuilder& context) {
+TreeExpression Parser<LexerType>::parseConditionalExpression(
+    TreeBuilder& context) {
   TreeExpression cond = parseBinaryExpression(context);
   failIfFalse(cond);
   if (!match(QUESTION))
@@ -1247,15 +1292,17 @@ ALWAYS_INLINE static bool isUnaryOp(JSTokenType token) {
   return token & UnaryOpTokenFlag;
 }
 
-int Parser::isBinaryOperator(JSTokenType token) {
+template <typename LexerType>
+int Parser<LexerType>::isBinaryOperator(JSTokenType token) {
   if (m_allowsIn)
     return token & (BinaryOpTokenPrecedenceMask
                     << BinaryOpTokenAllowsInPrecedenceAdditionalShift);
   return token & BinaryOpTokenPrecedenceMask;
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeExpression Parser::parseBinaryExpression(TreeBuilder& context) {
+TreeExpression Parser<LexerType>::parseBinaryExpression(TreeBuilder& context) {
   int operandStackDepth = 0;
   int operatorStackDepth = 0;
   typename TreeBuilder::BinaryExprContext binaryExprContext(context);
@@ -1304,8 +1351,9 @@ TreeExpression Parser::parseBinaryExpression(TreeBuilder& context) {
   return context.popOperandStack(operandStackDepth);
 }
 
+template <typename LexerType>
 template <bool complete, class TreeBuilder>
-TreeProperty Parser::parseProperty(TreeBuilder& context) {
+TreeProperty Parser<LexerType>::parseProperty(TreeBuilder& context) {
   bool wasIdent = false;
   switch (m_token.m_type) {
   namedProperty:
@@ -1366,8 +1414,9 @@ TreeProperty Parser::parseProperty(TreeBuilder& context) {
   }
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeExpression Parser::parseObjectLiteral(TreeBuilder& context) {
+TreeExpression Parser<LexerType>::parseObjectLiteral(TreeBuilder& context) {
   int startOffset = m_token.m_data.intValue;
   consumeOrFailWithFlags(OPENBRACE, TreeBuilder::DontBuildStrings);
 
@@ -1409,8 +1458,10 @@ TreeExpression Parser::parseObjectLiteral(TreeBuilder& context) {
   return context.createObjectLiteral(m_lexer->lastLineNumber(), propertyList);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeExpression Parser::parseStrictObjectLiteral(TreeBuilder& context) {
+TreeExpression Parser<LexerType>::parseStrictObjectLiteral(
+    TreeBuilder& context) {
   consumeOrFail(OPENBRACE);
 
   if (match(CLOSEBRACE)) {
@@ -1459,8 +1510,9 @@ TreeExpression Parser::parseStrictObjectLiteral(TreeBuilder& context) {
   return context.createObjectLiteral(m_lexer->lastLineNumber(), propertyList);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeExpression Parser::parseArrayLiteral(TreeBuilder& context) {
+TreeExpression Parser<LexerType>::parseArrayLiteral(TreeBuilder& context) {
   consumeOrFailWithFlags(OPENBRACKET, TreeBuilder::DontBuildStrings);
 
   int elisions = 0;
@@ -1503,8 +1555,9 @@ TreeExpression Parser::parseArrayLiteral(TreeBuilder& context) {
   return context.createArray(m_lexer->lastLineNumber(), elementList);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeExpression Parser::parsePrimaryExpression(TreeBuilder& context) {
+TreeExpression Parser<LexerType>::parsePrimaryExpression(TreeBuilder& context) {
   failIfStackOverflow();
   switch (m_token.m_type) {
     case OPENBRACE:
@@ -1583,8 +1636,9 @@ TreeExpression Parser::parsePrimaryExpression(TreeBuilder& context) {
   }
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeArguments Parser::parseArguments(TreeBuilder& context) {
+TreeArguments Parser<LexerType>::parseArguments(TreeBuilder& context) {
   consumeOrFailWithFlags(OPENPAREN, TreeBuilder::DontBuildStrings);
   if (match(CLOSEPAREN)) {
     next(TreeBuilder::DontBuildStrings);
@@ -1606,8 +1660,9 @@ TreeArguments Parser::parseArguments(TreeBuilder& context) {
   return context.createArguments(argList);
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeExpression Parser::parseMemberExpression(TreeBuilder& context) {
+TreeExpression Parser<LexerType>::parseMemberExpression(TreeBuilder& context) {
   TreeExpression base = 0;
   int start = tokenStart();
   int expressionStart = start;
@@ -1702,8 +1757,9 @@ endMemberExpression:
   return base;
 }
 
+template <typename LexerType>
 template <class TreeBuilder>
-TreeExpression Parser::parseUnaryExpression(TreeBuilder& context) {
+TreeExpression Parser<LexerType>::parseUnaryExpression(TreeBuilder& context) {
   typename TreeBuilder::UnaryExprContext unaryExprContext(context);
   AllowInOverride allowInOverride(this);
   int tokenStackDepth = 0;
@@ -1836,5 +1892,10 @@ TreeExpression Parser::parseUnaryExpression(TreeBuilder& context) {
   }
   return expr;
 }
+
+// Instantiate the two flavors of Parser we need instead of putting most of this
+// file in Parser.h
+template class Parser<Lexer<LChar>>;
+template class Parser<Lexer<UChar>>;
 
 }  // namespace JSC

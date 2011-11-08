@@ -760,7 +760,7 @@ static void appendSourceToError(CallFrame* callFrame,
         codeBlock->source()->getRange(expressionStart, expressionStop), "')");
   else {
     // No range information, so give a few characters of context
-    const UChar* data = codeBlock->source()->data();
+    const StringImpl* data = codeBlock->source()->data();
     int dataLength = codeBlock->source()->length();
     int start = expressionStart;
     int stop = expressionStart;
@@ -768,14 +768,14 @@ static void appendSourceToError(CallFrame* callFrame,
     // clamping to the line.
     // then strip whitespace.
     while (start > 0 && (expressionStart - start < 20) &&
-           data[start - 1] != '\n')
+           (*data)[start - 1] != '\n')
       start--;
-    while (start < (expressionStart - 1) && isStrWhiteSpace(data[start]))
+    while (start < (expressionStart - 1) && isStrWhiteSpace((*data)[start]))
       start++;
     while (stop < dataLength && (stop - expressionStart < 20) &&
-           data[stop] != '\n')
+           (*data)[stop] != '\n')
       stop++;
-    while (stop > expressionStart && isStrWhiteSpace(data[stop - 1]))
+    while (stop > expressionStart && isStrWhiteSpace((*data)[stop - 1]))
       stop--;
     message = makeUString(message, " (near '...",
                           codeBlock->source()->getRange(start, stop), "...')");
