@@ -33,6 +33,7 @@
 
 #if ENABLE(MUTATION_OBSERVERS)
 
+#include "ExceptionCode.h"
 #include <wtf/HashSet.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
@@ -73,7 +74,7 @@ class WebKitMutationObserver : public RefCounted<WebKitMutationObserver> {
 
   ~WebKitMutationObserver();
 
-  void observe(Node*, MutationObserverOptions);
+  void observe(Node*, MutationObserverOptions, ExceptionCode&);
   void disconnect();
   void observationStarted(MutationObserverRegistration*);
   void observationEnded(MutationObserverRegistration*);
@@ -82,6 +83,8 @@ class WebKitMutationObserver : public RefCounted<WebKitMutationObserver> {
  private:
   WebKitMutationObserver(PassRefPtr<MutationCallback>);
   void deliver();
+
+  static bool validateOptions(MutationObserverOptions);
 
   RefPtr<MutationCallback> m_callback;
   Vector<RefPtr<MutationRecord>> m_records;
