@@ -136,6 +136,11 @@ ALWAYS_INLINE JSActivation* Register::activation() const {
   return asActivation(jsValue());
 }
 
+inline bool JSActivation::isDynamicScope(bool& requiresDynamicChecks) const {
+  requiresDynamicChecks = m_requiresDynamicChecks;
+  return false;
+}
+
 }  // namespace JSC
 
 #endif  // JSActivation_h

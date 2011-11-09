@@ -68,7 +68,8 @@ class JSStaticScopeObject : public JSVariableObject {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(ObjectType, StructureFlags), &s_info);
+                             TypeInfo(StaticScopeObjectType, StructureFlags),
+                             &s_info);
   }
 
   static const ClassInfo s_info;
@@ -97,6 +98,10 @@ class JSStaticScopeObject : public JSVariableObject {
   SymbolTable m_symbolTable;
   WriteBarrier<Unknown> m_registerStore;
 };
+
+inline bool JSStaticScopeObject::isDynamicScope(bool&) const {
+  return false;
+}
 }
 
 #endif  // JSStaticScopeObject_h

@@ -62,7 +62,7 @@ class JSVariableObject : public JSNonFinalObject {
                                   PropertyNameArray&,
                                   EnumerationMode);
 
-  virtual bool isDynamicScope(bool& requiresDynamicChecks) const = 0;
+  bool isDynamicScope(bool& requiresDynamicChecks) const;
 
   WriteBarrier<Unknown>& registerAt(int index) const {
     return m_registers[index];
