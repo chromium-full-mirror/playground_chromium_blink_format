@@ -318,7 +318,7 @@ MacroAssemblerCodeRef logThunkGenerator(JSGlobalData* globalData) {
 
 MacroAssemblerCodeRef absThunkGenerator(JSGlobalData* globalData) {
   SpecializedThunkJIT jit(1, globalData);
-  if (!jit.supportsDoubleBitops())
+  if (!jit.supportsFloatingPointAbs())
     return MacroAssemblerCodeRef::createSelfManagedCodeRef(
         globalData->jitStubs->ctiNativeCall());
   MacroAssembler::Jump nonIntJump;

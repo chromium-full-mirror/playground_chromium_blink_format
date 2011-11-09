@@ -744,10 +744,10 @@ class MacroAssemblerSH4 : public AbstractMacroAssembler<SH4Assembler> {
 
   // Floating-point operations
 
-  bool supportsFloatingPoint() const { return true; }
-  bool supportsFloatingPointTruncate() const { return true; }
-  bool supportsFloatingPointSqrt() const { return true; }
-  bool supportsDoubleBitops() const { return false; }
+  static bool supportsFloatingPoint() { return true; }
+  static bool supportsFloatingPointTruncate() { return true; }
+  static bool supportsFloatingPointSqrt() { return true; }
+  static bool supportsFloatingPointAbs() { return false; }
 
   void loadDouble(ImplicitAddress address, FPRegisterID dest) {
     RegisterID scr = claimScratch();
