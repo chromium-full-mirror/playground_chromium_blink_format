@@ -46,8 +46,6 @@ class CSSFlexValue : public CSSValue {
         new CSSFlexValue(positiveFlex, negativeFlex, preferredSize));
   }
 
-  ~CSSFlexValue() {}
-
   String customCssText() const;
 
   float positiveFlex() { return m_positiveFlex; }

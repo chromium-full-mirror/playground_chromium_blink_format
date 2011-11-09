@@ -30,8 +30,6 @@ namespace WebCore {
 CSSPageRule::CSSPageRule(CSSStyleSheet* parent, int sourceLine)
     : CSSStyleRule(parent, sourceLine, CSSRule::PAGE_RULE) {}
 
-CSSPageRule::~CSSPageRule() {}
-
 String CSSPageRule::pageSelectorText() const {
   String text = "@page";
   CSSSelector* selector = selectorList().first();

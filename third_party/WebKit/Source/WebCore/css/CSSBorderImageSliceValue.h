@@ -41,7 +41,6 @@ class CSSBorderImageSliceValue : public CSSValue {
       bool fill) {
     return adoptRef(new CSSBorderImageSliceValue(slices, fill));
   }
-  ~CSSBorderImageSliceValue() {}
 
   String customCssText() const;
 

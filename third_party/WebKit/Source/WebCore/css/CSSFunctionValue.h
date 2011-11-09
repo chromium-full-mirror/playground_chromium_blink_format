@@ -39,8 +39,6 @@ class CSSFunctionValue : public CSSValue {
     return adoptRef(new CSSFunctionValue(function));
   }
 
-  ~CSSFunctionValue() {}
-
   String customCssText() const;
 
  private:

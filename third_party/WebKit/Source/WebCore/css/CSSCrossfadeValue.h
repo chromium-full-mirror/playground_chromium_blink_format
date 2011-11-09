@@ -42,7 +42,6 @@ class CSSCrossfadeValue : public CSSImageGeneratorValue {
       PassRefPtr<CSSImageValue> toImage) {
     return adoptRef(new CSSCrossfadeValue(fromImage, toImage));
   }
-  ~CSSCrossfadeValue() {}
 
   String customCssText() const;
 
