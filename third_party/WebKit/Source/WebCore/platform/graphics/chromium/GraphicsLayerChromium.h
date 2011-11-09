@@ -100,6 +100,8 @@ class GraphicsLayerChromium : public GraphicsLayer, public CCLayerDelegate {
   virtual void paintContents(GraphicsContext&, const IntRect& clip);
   virtual void notifySyncRequired();
 
+  virtual void deviceOrPageScaleFactorChanged();
+
  private:
   void updateOpacityOnLayer();
 

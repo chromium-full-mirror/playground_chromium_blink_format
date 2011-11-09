@@ -88,7 +88,7 @@ class CCThreadProxy : public CCProxy,
   // Called on CCMainThread
   void beginFrameAndCommit(int sequenceNumber,
                            double frameBeginTime,
-                           PassOwnPtr<CCScrollUpdateSet>);
+                           PassOwnPtr<CCScrollAndScaleSet>);
   void didCommitAndDrawFrame(int frameNumber);
 
   // Called on CCThread

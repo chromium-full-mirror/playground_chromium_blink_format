@@ -58,8 +58,10 @@ class NonCompositedContentHost : public GraphicsLayerClient {
   void setScrollLayer(GraphicsLayer*);
   void setViewport(const IntSize& viewportSize,
                    const IntSize& contentsSize,
-                   const IntPoint& scrollPosition);
+                   const IntPoint& scrollPosition,
+                   float pageScale);
   void protectVisibleTileTextures();
+  GraphicsLayer* topLevelRootLayer() const { return m_graphicsLayer.get(); }
 
  private:
   explicit NonCompositedContentHost(

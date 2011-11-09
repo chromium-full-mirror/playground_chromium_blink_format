@@ -164,9 +164,9 @@ void CCSingleThreadProxy::doCommit() {
 #if !ASSERT_DISABLED
     // In the single-threaded case, the scroll deltas should never be
     // touched on the impl layer tree.
-    OwnPtr<CCScrollUpdateSet> scrollInfo =
+    OwnPtr<CCScrollAndScaleSet> scrollInfo =
         m_layerTreeHostImpl->processScrollDeltas();
-    ASSERT(!scrollInfo->size());
+    ASSERT(!scrollInfo->scrolls.size());
 #endif
   }
   m_layerTreeHost->commitComplete();

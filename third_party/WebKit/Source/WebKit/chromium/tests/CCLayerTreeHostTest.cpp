@@ -60,7 +60,7 @@ class TestHooks {
   virtual void beginCommitOnCCThread(CCLayerTreeHostImpl*) {}
   virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {}
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl*) {}
-  virtual void applyScrollDelta(const IntSize&) {}
+  virtual void applyScrollAndScale(const IntSize&, float) {}
 };
 
 // Adapts CCLayerTreeHostImpl for test. Runs real code, then invokes test hooks.
@@ -156,8 +156,8 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
 
   virtual void animateAndLayout(double frameBeginTime) {}
 
-  virtual void applyScrollDelta(const IntSize& scrollDelta) {
-    m_testHooks->applyScrollDelta(scrollDelta);
+  virtual void applyScrollAndScale(const IntSize& scrollDelta, float scale) {
+    m_testHooks->applyScrollAndScale(scrollDelta, scale);
   }
 
   virtual PassRefPtr<GraphicsContext3D> createLayerTreeHostContext3D() {
@@ -554,7 +554,7 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
         m_scrolls(0) {}
 
   virtual void beginTest() {
-    m_layerTreeHost->rootLayer()->setMaxScrollPosition(IntSize(100, 100));
+    m_layerTreeHost->rootLayer()->setScrollable(true);
     m_layerTreeHost->rootLayer()->setScrollPosition(m_initialScroll);
     postSetNeedsCommitToMainThread();
   }
@@ -575,6 +575,8 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
     CCLayerImpl* root = impl->rootLayer();
     EXPECT_EQ(root->scrollDelta(), IntSize());
 
+    root->setScrollable(true);
+    root->setMaxScrollPosition(IntSize(100, 100));
     root->scrollBy(m_scrollAmount);
 
     if (impl->frameNumber() == 1) {
@@ -588,7 +590,7 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
     }
   }
 
-  virtual void applyScrollDelta(const IntSize& scrollDelta) {
+  virtual void applyScrollAndScale(const IntSize& scrollDelta, float scale) {
     IntPoint position = m_layerTreeHost->rootLayer()->scrollPosition();
     m_layerTreeHost->rootLayer()->setScrollPosition(position + scrollDelta);
     m_scrolls++;
@@ -616,7 +618,7 @@ class CCLayerTreeHostTestScrollMultipleRedraw
         m_scrolls(0) {}
 
   virtual void beginTest() {
-    m_layerTreeHost->rootLayer()->setMaxScrollPosition(IntSize(100, 100));
+    m_layerTreeHost->rootLayer()->setScrollable(true);
     m_layerTreeHost->rootLayer()->setScrollPosition(m_initialScroll);
     postSetNeedsCommitToMainThread();
   }
@@ -635,6 +637,8 @@ class CCLayerTreeHostTestScrollMultipleRedraw
 
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
     CCLayerImpl* root = impl->rootLayer();
+    root->setScrollable(true);
+    root->setMaxScrollPosition(IntSize(100, 100));
 
     if (impl->frameNumber() == 1) {
       EXPECT_EQ(root->scrollDelta(), IntSize());
@@ -658,7 +662,7 @@ class CCLayerTreeHostTestScrollMultipleRedraw
     }
   }
 
-  virtual void applyScrollDelta(const IntSize& scrollDelta) {
+  virtual void applyScrollAndScale(const IntSize& scrollDelta, float scale) {
     IntPoint position = m_layerTreeHost->rootLayer()->scrollPosition();
     m_layerTreeHost->rootLayer()->setScrollPosition(position + scrollDelta);
     m_scrolls++;
