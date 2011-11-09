@@ -158,8 +158,8 @@ void drawHighlightForSVGRenderer(GraphicsContext& context,
 
 inline LayoutSize frameToMainFrameOffset(Frame* frame) {
   LayoutPoint mainFramePoint =
-      frame->page()->mainFrame()->view()->windowToContents(
-          frame->view()->contentsToWindow(LayoutPoint()));
+      frame->page()->mainFrame()->view()->rootViewToContents(
+          frame->view()->contentsToRootView(LayoutPoint()));
   return toLayoutSize(mainFramePoint);
 }
 

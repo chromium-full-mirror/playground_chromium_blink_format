@@ -892,8 +892,8 @@ bool DragController::startDrag(Frame* src,
 
     if (!dragImage) {
       IntRect imageRect = hitTestResult.imageRect();
-      imageRect.setLocation(m_page->mainFrame()->view()->windowToContents(
-          src->view()->contentsToWindow(imageRect.location())));
+      imageRect.setLocation(m_page->mainFrame()->view()->rootViewToContents(
+          src->view()->contentsToRootView(imageRect.location())));
       doImageDrag(element, dragOrigin, hitTestResult.imageRect(), clipboard,
                   src, m_dragOffset);
     } else
@@ -1008,10 +1008,10 @@ void DragController::doSystemDrag(DragImageRef image,
   // unload this frame
   RefPtr<Frame> frameProtector = m_page->mainFrame();
   RefPtr<FrameView> viewProtector = frameProtector->view();
-  m_client->startDrag(image, viewProtector->windowToContents(
-                                 frame->view()->contentsToWindow(dragLoc)),
-                      viewProtector->windowToContents(
-                          frame->view()->contentsToWindow(eventPos)),
+  m_client->startDrag(image, viewProtector->rootViewToContents(
+                                 frame->view()->contentsToRootView(dragLoc)),
+                      viewProtector->rootViewToContents(
+                          frame->view()->contentsToRootView(eventPos)),
                       clipboard, frameProtector.get(), forLink);
 
   cleanupAfterSystemDrag();
