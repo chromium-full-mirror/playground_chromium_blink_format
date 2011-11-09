@@ -1902,6 +1902,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
                         WTF_ARRAY_LENGTH(TestObjAttrs), TestObjCallbacks,
                         WTF_ARRAY_LENGTH(TestObjCallbacks));
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
+  desc->SetCallHandler(V8TestObj::constructorCallback);
   v8::Local<v8::ObjectTemplate> instance = desc->InstanceTemplate();
   v8::Local<v8::ObjectTemplate> proto = desc->PrototypeTemplate();
   UNUSED_PARAM(instance);  // In some cases, it will not be used.
