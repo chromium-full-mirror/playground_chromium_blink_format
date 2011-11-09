@@ -567,6 +567,20 @@ static JSValueRef stringAttributeValueCallback(JSContextRef context,
   return result;
 }
 
+static JSValueRef uiElementAttributeValueCallback(JSContextRef context,
+                                                  JSObjectRef function,
+                                                  JSObjectRef thisObject,
+                                                  size_t argumentCount,
+                                                  const JSValueRef arguments[],
+                                                  JSValueRef* exception) {
+  JSStringRef attribute = 0;
+  if (argumentCount == 1)
+    attribute = JSValueToStringCopy(context, arguments[0], exception);
+
+  return AccessibilityUIElement::makeJSAccessibilityUIElement(
+      context, toAXElement(thisObject)->uiElementAttributeValue(attribute));
+}
+
 static JSValueRef numberAttributeValueCallback(JSContextRef context,
                                                JSObjectRef function,
                                                JSObjectRef thisObject,
@@ -1304,6 +1318,10 @@ AccessibilityUIElement AccessibilityUIElement::selectedChildAtIndex(
     unsigned) const {
   return 0;
 }
+AccessibilityUIElement AccessibilityUIElement::uiElementAttributeValue(
+    JSStringRef) const {
+  return 0;
+}
 #endif
 
 #if !PLATFORM(WIN)
@@ -1380,6 +1398,9 @@ static void finalize(JSObjectRef thisObject) {
 JSObjectRef AccessibilityUIElement::makeJSAccessibilityUIElement(
     JSContextRef context,
     const AccessibilityUIElement& element) {
+  if (!element)
+    return 0;
+
   return JSObjectMake(context, AccessibilityUIElement::getJSClass(),
                       new AccessibilityUIElement(element));
 }
@@ -1543,6 +1564,8 @@ JSClassRef AccessibilityUIElement::getJSClass() {
       {"setSelectedTextRange", setSelectedTextRangeCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"stringAttributeValue", stringAttributeValueCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"uiElementAttributeValue", uiElementAttributeValueCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"numberAttributeValue", numberAttributeValueCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
