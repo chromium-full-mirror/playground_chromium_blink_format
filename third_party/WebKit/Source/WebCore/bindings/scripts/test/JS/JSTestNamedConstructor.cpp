@@ -102,12 +102,14 @@ bool JSTestNamedConstructorConstructor::getOwnPropertySlot(
 }
 
 bool JSTestNamedConstructorConstructor::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestNamedConstructorConstructor,
                                   JSDOMWrapper>(
-      exec, &JSTestNamedConstructorConstructorTable, this, propertyName,
+      exec, &JSTestNamedConstructorConstructorTable,
+      static_cast<JSTestNamedConstructorConstructor*>(object), propertyName,
       descriptor);
 }
 
@@ -176,12 +178,15 @@ bool JSTestNamedConstructor::getOwnPropertySlot(JSCell* cell,
 }
 
 bool JSTestNamedConstructor::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+  JSTestNamedConstructor* thisObject =
+      static_cast<JSTestNamedConstructor*>(object);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   return getStaticValueDescriptor<JSTestNamedConstructor, Base>(
-      exec, &JSTestNamedConstructorTable, this, propertyName, descriptor);
+      exec, &JSTestNamedConstructorTable, thisObject, propertyName, descriptor);
 }
 
 JSValue jsTestNamedConstructorConstructor(ExecState* exec,
