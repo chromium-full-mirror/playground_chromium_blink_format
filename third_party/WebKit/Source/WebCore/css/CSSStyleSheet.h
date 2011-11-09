@@ -97,7 +97,7 @@ class CSSStyleSheet : public StyleSheet {
                     const AtomicString& uri);
   const AtomicString& determineNamespace(const AtomicString& prefix);
 
-  virtual void styleSheetChanged();
+  void styleSheetChanged();
 
   virtual bool parseString(const String&, bool strict = true);
 
