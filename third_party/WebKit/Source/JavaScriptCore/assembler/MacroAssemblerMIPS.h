@@ -416,7 +416,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     m_assembler.sqrtd(dst, src);
   }
 
-  void andnotDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
+  void absDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
 
   // Memory access operations:
   //

@@ -1078,7 +1078,7 @@ class MacroAssemblerSH4 : public AbstractMacroAssembler<SH4Assembler> {
     m_assembler.dsqrt(dest);
   }
 
-  void andnotDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
+  void absDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
 
   Jump branchTest8(ResultCondition cond,
                    Address address,

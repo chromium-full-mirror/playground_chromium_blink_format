@@ -801,7 +801,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     m_assembler.vsqrt_f64_r(dest, src);
   }
 
-  void andnotDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
+  void absDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
 
   void convertInt32ToDouble(RegisterID src, FPRegisterID dest) {
     m_assembler.vmov_vfp_r(dest << 1, src);
