@@ -740,12 +740,12 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   // Floating point operators
-  bool supportsFloatingPoint() const { return s_isVFPPresent; }
+  static bool supportsFloatingPoint() { return s_isVFPPresent; }
 
-  bool supportsFloatingPointTruncate() const { return false; }
+  static bool supportsFloatingPointTruncate() { return false; }
 
-  bool supportsFloatingPointSqrt() const { return s_isVFPPresent; }
-  bool supportsDoubleBitops() const { return false; }
+  static bool supportsFloatingPointSqrt() { return s_isVFPPresent; }
+  static bool supportsFloatingPointAbs() { return false; }
 
   void loadDouble(ImplicitAddress address, FPRegisterID dest) {
     m_assembler.doubleTransfer(true, dest, address.base, address.offset);
@@ -801,7 +801,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     m_assembler.vsqrt_f64_r(dest, src);
   }
 
-  void andnotDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
+  void absDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
 
   void convertInt32ToDouble(RegisterID src, FPRegisterID dest) {
     m_assembler.vmov_vfp_r(dest << 1, src);

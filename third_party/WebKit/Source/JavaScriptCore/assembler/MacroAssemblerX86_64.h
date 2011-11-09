@@ -97,6 +97,12 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
     m_assembler.cvtsi2sd_rr(scratchRegister, dest);
   }
 
+  void absDouble(FPRegisterID src, FPRegisterID dst) {
+    moveDouble(src, dst);
+    move(TrustedImmPtr(&s_maskSignBit), scratchRegister);
+    m_assembler.andpd_mr(0, scratchRegister, dst);
+  }
+
   void store32(TrustedImm32 imm, void* address) {
     move(TrustedImmPtr(address), scratchRegister);
     store32(imm, scratchRegister);
@@ -430,11 +436,11 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
         cond, BaseIndex(scratchRegister, address.base, TimesOne), mask);
   }
 
-  bool supportsFloatingPoint() const { return true; }
+  static bool supportsFloatingPoint() { return true; }
   // See comment on MacroAssemblerARMv7::supportsFloatingPointTruncate()
-  bool supportsFloatingPointTruncate() const { return true; }
-  bool supportsFloatingPointSqrt() const { return true; }
-  bool supportsDoubleBitops() const { return true; }
+  static bool supportsFloatingPointTruncate() { return true; }
+  static bool supportsFloatingPointSqrt() { return true; }
+  static bool supportsFloatingPointAbs() { return true; }
 
  private:
   friend class LinkBuffer;
