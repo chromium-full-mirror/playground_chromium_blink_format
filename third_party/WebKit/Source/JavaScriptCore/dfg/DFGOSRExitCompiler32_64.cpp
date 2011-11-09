@@ -1,6 +1,5 @@
 /*
  * Copyright (C) 2011 Apple Inc. All rights reserved.
- * Copyright (C) 2011 Intel Corporation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,27 +24,17 @@
  */
 
 #include "config.h"
-#include "DFGJITCompiler.h"
+#include "DFGOSRExitCompiler.h"
 
-#if ENABLE(DFG_JIT)
-#if USE(JSVALUE32_64)
-
-#include "CodeBlock.h"
-#include "DFGJITCodeGenerator.h"
-#include "DFGJITCompilerInlineMethods.h"
-#include "DFGOperations.h"
-#include "DFGRegisterBank.h"
-#include "DFGSpeculativeJIT.h"
-#include "JSGlobalData.h"
-#include "LinkBuffer.h"
+#if ENABLE(DFG_JIT) && USE(JSVALUE32_64)
 
 namespace JSC {
 namespace DFG {
 
-void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
-                                         SpeculationRecovery* recovery) {
+void OSRExitCompiler::compileExit(const OSRExit& exit,
+                                  SpeculationRecovery* recovery) {
   // 1) Pro-forma stuff.
-  exit.m_check.link(this);
+  exit.m_check.link(&m_jit);
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
   fprintf(stderr, "OSR exit for Node @%d (", (int)exit.m_nodeIndex);
@@ -56,24 +45,24 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
       break;
     fprintf(stderr, " -> %p ", codeOrigin.inlineCallFrame->executable.get());
   }
-  fprintf(stderr, ") at JIT offset 0x%x  ", debugOffset());
+  fprintf(stderr, ") at JIT offset 0x%x  ", m_jit.debugOffset());
   exit.dump(stderr);
 #endif
 #if DFG_ENABLE(VERBOSE_SPECULATION_FAILURE)
   SpeculationFailureDebugInfo* debugInfo = new SpeculationFailureDebugInfo;
-  debugInfo->codeBlock = m_codeBlock;
-  debugInfo->debugOffset = debugOffset();
+  debugInfo->codeBlock = m_jit.codeBlock();
+  debugInfo->debugOffset = m_jit.debugOffset();
 
-  debugCall(debugOperationPrintSpeculationFailure, debugInfo);
+  m_jit.debugCall(debugOperationPrintSpeculationFailure, debugInfo);
 #endif
 
 #if DFG_ENABLE(JIT_BREAK_ON_SPECULATION_FAILURE)
-  breakpoint();
+  m_jit.breakpoint();
 #endif
 
 #if DFG_ENABLE(SUCCESS_STATS)
   static SamplingCounter counter("SpeculationFailure");
-  emitCount(counter);
+  m_jit.emitCount(counter);
 #endif
 
   // 2) Perform speculation recovery. This only comes into play when an
@@ -84,7 +73,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
   if (recovery) {
     switch (recovery->type()) {
       case SpeculativeAdd:
-        sub32(recovery->src(), recovery->dest());
+        m_jit.sub32(recovery->src(), recovery->dest());
         break;
 
       case BooleanSpeculationCheck:
@@ -104,39 +93,39 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
       if (scratch == exit.m_jsValueSource.base())
         scratch = GPRInfo::regT1;
       EncodedJSValue* scratchBuffer = static_cast<EncodedJSValue*>(
-          globalData()->scratchBufferForSize(sizeof(uint32_t)));
-      store32(scratch, scratchBuffer);
-      load32(exit.m_jsValueSource.asAddress(
-                 OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
-             scratch);
-      store32(scratch, &bitwise_cast<EncodedValueDescriptor*>(
-                            exit.m_valueProfile->specFailBucket(0))
-                            ->asBits.tag);
-      load32(exit.m_jsValueSource.asAddress(
-                 OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)),
-             scratch);
-      store32(scratch, &bitwise_cast<EncodedValueDescriptor*>(
-                            exit.m_valueProfile->specFailBucket(0))
-                            ->asBits.payload);
-      load32(scratchBuffer, scratch);
+          m_jit.globalData()->scratchBufferForSize(sizeof(uint32_t)));
+      m_jit.store32(scratch, scratchBuffer);
+      m_jit.load32(exit.m_jsValueSource.asAddress(
+                       OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
+                   scratch);
+      m_jit.store32(scratch, &bitwise_cast<EncodedValueDescriptor*>(
+                                  exit.m_valueProfile->specFailBucket(0))
+                                  ->asBits.tag);
+      m_jit.load32(exit.m_jsValueSource.asAddress(
+                       OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)),
+                   scratch);
+      m_jit.store32(scratch, &bitwise_cast<EncodedValueDescriptor*>(
+                                  exit.m_valueProfile->specFailBucket(0))
+                                  ->asBits.payload);
+      m_jit.load32(scratchBuffer, scratch);
     } else if (exit.m_jsValueSource.hasKnownTag()) {
-      store32(Imm32(exit.m_jsValueSource.tag()),
-              &bitwise_cast<EncodedValueDescriptor*>(
-                   exit.m_valueProfile->specFailBucket(0))
-                   ->asBits.tag);
-      store32(exit.m_jsValueSource.payloadGPR(),
-              &bitwise_cast<EncodedValueDescriptor*>(
-                   exit.m_valueProfile->specFailBucket(0))
-                   ->asBits.payload);
+      m_jit.store32(AssemblyHelpers::Imm32(exit.m_jsValueSource.tag()),
+                    &bitwise_cast<EncodedValueDescriptor*>(
+                         exit.m_valueProfile->specFailBucket(0))
+                         ->asBits.tag);
+      m_jit.store32(exit.m_jsValueSource.payloadGPR(),
+                    &bitwise_cast<EncodedValueDescriptor*>(
+                         exit.m_valueProfile->specFailBucket(0))
+                         ->asBits.payload);
     } else {
-      store32(exit.m_jsValueSource.tagGPR(),
-              &bitwise_cast<EncodedValueDescriptor*>(
-                   exit.m_valueProfile->specFailBucket(0))
-                   ->asBits.tag);
-      store32(exit.m_jsValueSource.payloadGPR(),
-              &bitwise_cast<EncodedValueDescriptor*>(
-                   exit.m_valueProfile->specFailBucket(0))
-                   ->asBits.payload);
+      m_jit.store32(exit.m_jsValueSource.tagGPR(),
+                    &bitwise_cast<EncodedValueDescriptor*>(
+                         exit.m_valueProfile->specFailBucket(0))
+                         ->asBits.tag);
+      m_jit.store32(exit.m_jsValueSource.payloadGPR(),
+                    &bitwise_cast<EncodedValueDescriptor*>(
+                         exit.m_valueProfile->specFailBucket(0))
+                         ->asBits.payload);
     }
   }
 
@@ -226,7 +215,7 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
   }
 
   EncodedJSValue* scratchBuffer =
-      static_cast<EncodedJSValue*>(globalData()->scratchBufferForSize(
+      static_cast<EncodedJSValue*>(m_jit.globalData()->scratchBufferForSize(
           sizeof(EncodedJSValue) *
           (numberOfPoisonedVirtualRegisters +
            ((numberOfDisplacedVirtualRegisters * 2) <=
@@ -247,21 +236,21 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
       const ValueRecovery& recovery = exit.valueRecovery(index);
       switch (recovery.technique()) {
         case AlreadyInRegisterFileAsUnboxedInt32:
-          store32(TrustedImm32(JSValue::Int32Tag),
-                  tagFor(static_cast<VirtualRegister>(
-                      exit.operandForIndex(index))));
+          m_jit.store32(AssemblyHelpers::TrustedImm32(JSValue::Int32Tag),
+                        AssemblyHelpers::tagFor(static_cast<VirtualRegister>(
+                            exit.operandForIndex(index))));
           break;
 
         case AlreadyInRegisterFileAsUnboxedCell:
-          store32(TrustedImm32(JSValue::CellTag),
-                  tagFor(static_cast<VirtualRegister>(
-                      exit.operandForIndex(index))));
+          m_jit.store32(AssemblyHelpers::TrustedImm32(JSValue::CellTag),
+                        AssemblyHelpers::tagFor(static_cast<VirtualRegister>(
+                            exit.operandForIndex(index))));
           break;
 
         case AlreadyInRegisterFileAsUnboxedBoolean:
-          store32(TrustedImm32(JSValue::BooleanTag),
-                  tagFor(static_cast<VirtualRegister>(
-                      exit.operandForIndex(index))));
+          m_jit.store32(AssemblyHelpers::TrustedImm32(JSValue::BooleanTag),
+                        AssemblyHelpers::tagFor(static_cast<VirtualRegister>(
+                            exit.operandForIndex(index))));
           break;
 
         default:
@@ -287,9 +276,10 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
       case UnboxedBooleanInGPR:
         if (exit.isVariable(index) &&
             poisonedVirtualRegisters[exit.variableForIndex(index)])
-          store32(recovery.gpr(),
-                  reinterpret_cast<char*>(scratchBuffer + scratchIndex++) +
-                      OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
+          m_jit.store32(
+              recovery.gpr(),
+              reinterpret_cast<char*>(scratchBuffer + scratchIndex++) +
+                  OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
         else {
           uint32_t tag = JSValue::EmptyValueTag;
           if (recovery.technique() == InGPR)
@@ -298,23 +288,29 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
             tag = JSValue::Int32Tag;
           else
             tag = JSValue::BooleanTag;
-          store32(TrustedImm32(tag), tagFor((VirtualRegister)operand));
-          store32(recovery.gpr(), payloadFor((VirtualRegister)operand));
+          m_jit.store32(AssemblyHelpers::TrustedImm32(tag),
+                        AssemblyHelpers::tagFor((VirtualRegister)operand));
+          m_jit.store32(recovery.gpr(),
+                        AssemblyHelpers::payloadFor((VirtualRegister)operand));
         }
         break;
       case InPair:
         if (exit.isVariable(index) &&
             poisonedVirtualRegisters[exit.variableForIndex(index)]) {
-          store32(recovery.tagGPR(),
-                  reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
-                      OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag));
-          store32(recovery.payloadGPR(),
-                  reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
-                      OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
+          m_jit.store32(
+              recovery.tagGPR(),
+              reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                  OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag));
+          m_jit.store32(
+              recovery.payloadGPR(),
+              reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                  OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
           scratchIndex++;
         } else {
-          store32(recovery.tagGPR(), tagFor((VirtualRegister)operand));
-          store32(recovery.payloadGPR(), payloadFor((VirtualRegister)operand));
+          m_jit.store32(recovery.tagGPR(),
+                        AssemblyHelpers::tagFor((VirtualRegister)operand));
+          m_jit.store32(recovery.payloadGPR(),
+                        AssemblyHelpers::payloadFor((VirtualRegister)operand));
         }
         break;
       default:
@@ -337,10 +333,11 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
         continue;
       if (exit.isVariable(index) &&
           poisonedVirtualRegisters[exit.variableForIndex(index)])
-        storeDouble(recovery.fpr(), scratchBuffer + scratchIndex++);
+        m_jit.storeDouble(recovery.fpr(), scratchBuffer + scratchIndex++);
       else
-        storeDouble(recovery.fpr(),
-                    addressFor((VirtualRegister)exit.operandForIndex(index)));
+        m_jit.storeDouble(recovery.fpr(),
+                          AssemblyHelpers::addressFor(
+                              (VirtualRegister)exit.operandForIndex(index)));
     }
   }
 
@@ -360,10 +357,10 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
         const ValueRecovery& recovery = exit.valueRecovery(index);
         if (recovery.technique() != DisplacedInRegisterFile)
           continue;
-        load32(payloadFor(recovery.virtualRegister()),
-               GPRInfo::toRegister(displacementIndex++));
-        load32(tagFor(recovery.virtualRegister()),
-               GPRInfo::toRegister(displacementIndex++));
+        m_jit.load32(AssemblyHelpers::payloadFor(recovery.virtualRegister()),
+                     GPRInfo::toRegister(displacementIndex++));
+        m_jit.load32(AssemblyHelpers::tagFor(recovery.virtualRegister()),
+                     GPRInfo::toRegister(displacementIndex++));
       }
 
       displacementIndex = 0;
@@ -371,10 +368,12 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
         const ValueRecovery& recovery = exit.valueRecovery(index);
         if (recovery.technique() != DisplacedInRegisterFile)
           continue;
-        store32(GPRInfo::toRegister(displacementIndex++),
-                payloadFor((VirtualRegister)exit.operandForIndex(index)));
-        store32(GPRInfo::toRegister(displacementIndex++),
-                tagFor((VirtualRegister)exit.operandForIndex(index)));
+        m_jit.store32(GPRInfo::toRegister(displacementIndex++),
+                      AssemblyHelpers::payloadFor(
+                          (VirtualRegister)exit.operandForIndex(index)));
+        m_jit.store32(GPRInfo::toRegister(displacementIndex++),
+                      AssemblyHelpers::tagFor(
+                          (VirtualRegister)exit.operandForIndex(index)));
       }
     } else {
       // FIXME: This should use the shuffling algorithm that we use
@@ -398,14 +397,17 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
         const ValueRecovery& recovery = exit.valueRecovery(index);
         if (recovery.technique() != DisplacedInRegisterFile)
           continue;
-        load32(payloadFor(recovery.virtualRegister()), GPRInfo::regT0);
-        load32(tagFor(recovery.virtualRegister()), GPRInfo::regT1);
-        store32(GPRInfo::regT0,
-                reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
-                    OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
-        store32(GPRInfo::regT1,
-                reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
-                    OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag));
+        m_jit.load32(AssemblyHelpers::payloadFor(recovery.virtualRegister()),
+                     GPRInfo::regT0);
+        m_jit.load32(AssemblyHelpers::tagFor(recovery.virtualRegister()),
+                     GPRInfo::regT1);
+        m_jit.store32(
+            GPRInfo::regT0,
+            reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
+        m_jit.store32(GPRInfo::regT1,
+                      reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                          OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag));
         scratchIndex++;
       }
 
@@ -414,16 +416,19 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
         const ValueRecovery& recovery = exit.valueRecovery(index);
         if (recovery.technique() != DisplacedInRegisterFile)
           continue;
-        load32(reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
-                   OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
-               GPRInfo::regT0);
-        load32(reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
-                   OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag),
-               GPRInfo::regT1);
-        store32(GPRInfo::regT0,
-                payloadFor((VirtualRegister)exit.operandForIndex(index)));
-        store32(GPRInfo::regT1,
-                tagFor((VirtualRegister)exit.operandForIndex(index)));
+        m_jit.load32(
+            reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
+            GPRInfo::regT0);
+        m_jit.load32(reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                         OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag),
+                     GPRInfo::regT1);
+        m_jit.store32(GPRInfo::regT0,
+                      AssemblyHelpers::payloadFor(
+                          (VirtualRegister)exit.operandForIndex(index)));
+        m_jit.store32(GPRInfo::regT1,
+                      AssemblyHelpers::tagFor(
+                          (VirtualRegister)exit.operandForIndex(index)));
         scratchIndex++;
       }
 
@@ -447,10 +452,12 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
         case InGPR:
         case UnboxedInt32InGPR:
         case UnboxedBooleanInGPR: {
-          load32(reinterpret_cast<char*>(scratchBuffer + scratchIndex++) +
-                     OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
-                 GPRInfo::regT0);
-          store32(GPRInfo::regT0, payloadFor((VirtualRegister)virtualRegister));
+          m_jit.load32(
+              reinterpret_cast<char*>(scratchBuffer + scratchIndex++) +
+                  OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
+              GPRInfo::regT0);
+          m_jit.store32(GPRInfo::regT0, AssemblyHelpers::payloadFor(
+                                            (VirtualRegister)virtualRegister));
           uint32_t tag = JSValue::EmptyValueTag;
           if (recovery.technique() == InGPR)
             tag = JSValue::CellTag;
@@ -458,20 +465,25 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
             tag = JSValue::Int32Tag;
           else
             tag = JSValue::BooleanTag;
-          store32(TrustedImm32(tag), tagFor((VirtualRegister)virtualRegister));
+          m_jit.store32(
+              AssemblyHelpers::TrustedImm32(tag),
+              AssemblyHelpers::tagFor((VirtualRegister)virtualRegister));
           break;
         }
 
         case InFPR:
         case InPair:
-          load32(reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
-                     OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
-                 GPRInfo::regT0);
-          load32(reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
-                     OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag),
-                 GPRInfo::regT1);
-          store32(GPRInfo::regT0, payloadFor((VirtualRegister)virtualRegister));
-          store32(GPRInfo::regT1, tagFor((VirtualRegister)virtualRegister));
+          m_jit.load32(
+              reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                  OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
+              GPRInfo::regT0);
+          m_jit.load32(reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                           OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag),
+                       GPRInfo::regT1);
+          m_jit.store32(GPRInfo::regT0, AssemblyHelpers::payloadFor(
+                                            (VirtualRegister)virtualRegister));
+          m_jit.store32(GPRInfo::regT1, AssemblyHelpers::tagFor(
+                                            (VirtualRegister)virtualRegister));
           scratchIndex++;
           break;
 
@@ -488,8 +500,10 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
 
   if (haveConstants) {
     if (haveUndefined) {
-      move(TrustedImm32(jsUndefined().payload()), GPRInfo::regT0);
-      move(TrustedImm32(jsUndefined().tag()), GPRInfo::regT1);
+      m_jit.move(AssemblyHelpers::TrustedImm32(jsUndefined().payload()),
+                 GPRInfo::regT0);
+      m_jit.move(AssemblyHelpers::TrustedImm32(jsUndefined().tag()),
+                 GPRInfo::regT1);
     }
 
     for (int index = 0; index < exit.numberOfRecoveries(); ++index) {
@@ -497,15 +511,20 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
       if (recovery.technique() != Constant)
         continue;
       if (recovery.constant().isUndefined()) {
-        store32(GPRInfo::regT0,
-                payloadFor((VirtualRegister)exit.operandForIndex(index)));
-        store32(GPRInfo::regT1,
-                tagFor((VirtualRegister)exit.operandForIndex(index)));
+        m_jit.store32(GPRInfo::regT0,
+                      AssemblyHelpers::payloadFor(
+                          (VirtualRegister)exit.operandForIndex(index)));
+        m_jit.store32(GPRInfo::regT1,
+                      AssemblyHelpers::tagFor(
+                          (VirtualRegister)exit.operandForIndex(index)));
       } else {
-        store32(TrustedImm32(recovery.constant().payload()),
-                payloadFor((VirtualRegister)exit.operandForIndex(index)));
-        store32(TrustedImm32(recovery.constant().tag()),
-                tagFor((VirtualRegister)exit.operandForIndex(index)));
+        m_jit.store32(
+            AssemblyHelpers::TrustedImm32(recovery.constant().payload()),
+            AssemblyHelpers::payloadFor(
+                (VirtualRegister)exit.operandForIndex(index)));
+        m_jit.store32(AssemblyHelpers::TrustedImm32(recovery.constant().tag()),
+                      AssemblyHelpers::tagFor(
+                          (VirtualRegister)exit.operandForIndex(index)));
       }
     }
   }
@@ -549,68 +568,85 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
   //     counter to 0; otherwise we set the counter to
   //     counterValueForOptimizeAfterWarmUp().
 
-  move(TrustedImmPtr(codeBlock()), GPRInfo::regT0);
+  m_jit.move(AssemblyHelpers::TrustedImmPtr(m_jit.codeBlock()), GPRInfo::regT0);
 
-  load32(Address(GPRInfo::regT0, CodeBlock::offsetOfSpeculativeFailCounter()),
-         GPRInfo::regT2);
-  load32(
-      Address(GPRInfo::regT0, CodeBlock::offsetOfSpeculativeSuccessCounter()),
+  m_jit.load32(AssemblyHelpers::Address(
+                   GPRInfo::regT0, CodeBlock::offsetOfSpeculativeFailCounter()),
+               GPRInfo::regT2);
+  m_jit.load32(
+      AssemblyHelpers::Address(GPRInfo::regT0,
+                               CodeBlock::offsetOfSpeculativeSuccessCounter()),
       GPRInfo::regT1);
-  add32(Imm32(1), GPRInfo::regT2);
-  add32(Imm32(-1), GPRInfo::regT1);
-  store32(GPRInfo::regT2,
-          Address(GPRInfo::regT0, CodeBlock::offsetOfSpeculativeFailCounter()));
-  store32(
+  m_jit.add32(AssemblyHelpers::Imm32(1), GPRInfo::regT2);
+  m_jit.add32(AssemblyHelpers::Imm32(-1), GPRInfo::regT1);
+  m_jit.store32(
+      GPRInfo::regT2,
+      AssemblyHelpers::Address(GPRInfo::regT0,
+                               CodeBlock::offsetOfSpeculativeFailCounter()));
+  m_jit.store32(
       GPRInfo::regT1,
-      Address(GPRInfo::regT0, CodeBlock::offsetOfSpeculativeSuccessCounter()));
+      AssemblyHelpers::Address(GPRInfo::regT0,
+                               CodeBlock::offsetOfSpeculativeSuccessCounter()));
 
-  move(TrustedImmPtr(codeBlock()->alternative()), GPRInfo::regT0);
+  m_jit.move(AssemblyHelpers::TrustedImmPtr(m_jit.codeBlock()->alternative()),
+             GPRInfo::regT0);
 
-  Jump fewFails = branch32(BelowOrEqual, GPRInfo::regT2,
-                           Imm32(codeBlock()->largeFailCountThreshold()));
-  mul32(Imm32(Heuristics::desiredSpeculativeSuccessFailRatio), GPRInfo::regT2,
-        GPRInfo::regT2);
+  AssemblyHelpers::Jump fewFails = m_jit.branch32(
+      AssemblyHelpers::BelowOrEqual, GPRInfo::regT2,
+      AssemblyHelpers::Imm32(m_jit.codeBlock()->largeFailCountThreshold()));
+  m_jit.mul32(
+      AssemblyHelpers::Imm32(Heuristics::desiredSpeculativeSuccessFailRatio),
+      GPRInfo::regT2, GPRInfo::regT2);
 
-  Jump lowFailRate = branch32(BelowOrEqual, GPRInfo::regT2, GPRInfo::regT1);
+  AssemblyHelpers::Jump lowFailRate = m_jit.branch32(
+      AssemblyHelpers::BelowOrEqual, GPRInfo::regT2, GPRInfo::regT1);
 
   // Reoptimize as soon as possible.
-  store32(Imm32(Heuristics::executionCounterValueForOptimizeNextInvocation),
-          Address(GPRInfo::regT0, CodeBlock::offsetOfExecuteCounter()));
-  Jump doneAdjusting = jump();
+  m_jit.store32(AssemblyHelpers::Imm32(
+                    Heuristics::executionCounterValueForOptimizeNextInvocation),
+                AssemblyHelpers::Address(GPRInfo::regT0,
+                                         CodeBlock::offsetOfExecuteCounter()));
+  AssemblyHelpers::Jump doneAdjusting = m_jit.jump();
 
-  fewFails.link(this);
-  lowFailRate.link(this);
+  fewFails.link(&m_jit);
+  lowFailRate.link(&m_jit);
 
-  store32(
-      Imm32(
-          codeBlock()->alternative()->counterValueForOptimizeAfterLongWarmUp()),
-      Address(GPRInfo::regT0, CodeBlock::offsetOfExecuteCounter()));
+  m_jit.store32(
+      AssemblyHelpers::Imm32(m_jit.codeBlock()
+                                 ->alternative()
+                                 ->counterValueForOptimizeAfterLongWarmUp()),
+      AssemblyHelpers::Address(GPRInfo::regT0,
+                               CodeBlock::offsetOfExecuteCounter()));
 
-  doneAdjusting.link(this);
+  doneAdjusting.link(&m_jit);
 
   // 13) Load the result of the last bytecode operation into regT0.
 
   if (exit.m_lastSetOperand != std::numeric_limits<int>::max()) {
-    load32(payloadFor((VirtualRegister)exit.m_lastSetOperand),
-           GPRInfo::cachedResultRegister);
-    load32(tagFor((VirtualRegister)exit.m_lastSetOperand),
-           GPRInfo::cachedResultRegister2);
+    m_jit.load32(
+        AssemblyHelpers::payloadFor((VirtualRegister)exit.m_lastSetOperand),
+        GPRInfo::cachedResultRegister);
+    m_jit.load32(
+        AssemblyHelpers::tagFor((VirtualRegister)exit.m_lastSetOperand),
+        GPRInfo::cachedResultRegister2);
   }
 
   // 14) Fix call frame (s).
 
-  ASSERT(codeBlock()->alternative()->getJITType() == JITCode::BaselineJIT);
-  storePtr(TrustedImmPtr(codeBlock()->alternative()),
-           addressFor((VirtualRegister)RegisterFile::CodeBlock));
+  ASSERT(m_jit.codeBlock()->alternative()->getJITType() ==
+         JITCode::BaselineJIT);
+  m_jit.storePtr(
+      AssemblyHelpers::TrustedImmPtr(m_jit.codeBlock()->alternative()),
+      AssemblyHelpers::addressFor((VirtualRegister)RegisterFile::CodeBlock));
 
   for (CodeOrigin codeOrigin = exit.m_codeOrigin; codeOrigin.inlineCallFrame;
        codeOrigin = codeOrigin.inlineCallFrame->caller) {
     InlineCallFrame* inlineCallFrame = codeOrigin.inlineCallFrame;
-    CodeBlock* baselineCodeBlock = baselineCodeBlockFor(codeOrigin);
+    CodeBlock* baselineCodeBlock = m_jit.baselineCodeBlockFor(codeOrigin);
     CodeBlock* baselineCodeBlockForCaller =
-        baselineCodeBlockFor(inlineCallFrame->caller);
+        m_jit.baselineCodeBlockFor(inlineCallFrame->caller);
     Vector<BytecodeAndMachineOffset>& decodedCodeMap =
-        decodedCodeMapFor(baselineCodeBlockForCaller);
+        m_jit.decodedCodeMapFor(baselineCodeBlockForCaller);
     unsigned returnBytecodeIndex =
         inlineCallFrame->caller.bytecodeIndex + OPCODE_LENGTH(op_call);
     BytecodeAndMachineOffset* mapping =
@@ -627,55 +663,65 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
 
     GPRReg callerFrameGPR;
     if (inlineCallFrame->caller.inlineCallFrame) {
-      add32(Imm32(inlineCallFrame->caller.inlineCallFrame->stackOffset *
-                  sizeof(EncodedJSValue)),
-            GPRInfo::callFrameRegister, GPRInfo::regT3);
+      m_jit.add32(AssemblyHelpers::Imm32(
+                      inlineCallFrame->caller.inlineCallFrame->stackOffset *
+                      sizeof(EncodedJSValue)),
+                  GPRInfo::callFrameRegister, GPRInfo::regT3);
       callerFrameGPR = GPRInfo::regT3;
     } else
       callerFrameGPR = GPRInfo::callFrameRegister;
 
-    storePtr(TrustedImmPtr(baselineCodeBlock),
-             addressFor((VirtualRegister)(inlineCallFrame->stackOffset +
-                                          RegisterFile::CodeBlock)));
-    store32(Imm32(JSValue::CellTag),
-            tagFor((VirtualRegister)(inlineCallFrame->stackOffset +
-                                     RegisterFile::ScopeChain)));
-    storePtr(TrustedImmPtr(inlineCallFrame->callee->scope()),
-             payloadFor((VirtualRegister)(inlineCallFrame->stackOffset +
-                                          RegisterFile::ScopeChain)));
-    store32(Imm32(JSValue::CellTag),
-            tagFor((VirtualRegister)(inlineCallFrame->stackOffset +
-                                     RegisterFile::CallerFrame)));
-    storePtr(callerFrameGPR,
-             payloadFor((VirtualRegister)(inlineCallFrame->stackOffset +
-                                          RegisterFile::CallerFrame)));
-    storePtr(TrustedImmPtr(jumpTarget),
-             payloadFor((VirtualRegister)(inlineCallFrame->stackOffset +
-                                          RegisterFile::ReturnPC)));
-    store32(Imm32(JSValue::Int32Tag),
-            tagFor((VirtualRegister)(inlineCallFrame->stackOffset +
-                                     RegisterFile::ArgumentCount)));
-    store32(Imm32(inlineCallFrame->arguments.size()),
-            payloadFor((VirtualRegister)(inlineCallFrame->stackOffset +
-                                         RegisterFile::ArgumentCount)));
-    store32(Imm32(JSValue::CellTag),
-            tagFor((VirtualRegister)(inlineCallFrame->stackOffset +
-                                     RegisterFile::Callee)));
-    storePtr(TrustedImmPtr(inlineCallFrame->callee.get()),
-             payloadFor((VirtualRegister)(inlineCallFrame->stackOffset +
-                                          RegisterFile::Callee)));
+    m_jit.storePtr(
+        AssemblyHelpers::TrustedImmPtr(baselineCodeBlock),
+        AssemblyHelpers::addressFor((VirtualRegister)(
+            inlineCallFrame->stackOffset + RegisterFile::CodeBlock)));
+    m_jit.store32(
+        AssemblyHelpers::Imm32(JSValue::CellTag),
+        AssemblyHelpers::tagFor((VirtualRegister)(inlineCallFrame->stackOffset +
+                                                  RegisterFile::ScopeChain)));
+    m_jit.storePtr(
+        AssemblyHelpers::TrustedImmPtr(inlineCallFrame->callee->scope()),
+        AssemblyHelpers::payloadFor((VirtualRegister)(
+            inlineCallFrame->stackOffset + RegisterFile::ScopeChain)));
+    m_jit.store32(
+        AssemblyHelpers::Imm32(JSValue::CellTag),
+        AssemblyHelpers::tagFor((VirtualRegister)(inlineCallFrame->stackOffset +
+                                                  RegisterFile::CallerFrame)));
+    m_jit.storePtr(
+        callerFrameGPR,
+        AssemblyHelpers::payloadFor((VirtualRegister)(
+            inlineCallFrame->stackOffset + RegisterFile::CallerFrame)));
+    m_jit.storePtr(AssemblyHelpers::TrustedImmPtr(jumpTarget),
+                   AssemblyHelpers::payloadFor((VirtualRegister)(
+                       inlineCallFrame->stackOffset + RegisterFile::ReturnPC)));
+    m_jit.store32(
+        AssemblyHelpers::Imm32(JSValue::Int32Tag),
+        AssemblyHelpers::tagFor((VirtualRegister)(
+            inlineCallFrame->stackOffset + RegisterFile::ArgumentCount)));
+    m_jit.store32(
+        AssemblyHelpers::Imm32(inlineCallFrame->arguments.size()),
+        AssemblyHelpers::payloadFor((VirtualRegister)(
+            inlineCallFrame->stackOffset + RegisterFile::ArgumentCount)));
+    m_jit.store32(AssemblyHelpers::Imm32(JSValue::CellTag),
+                  AssemblyHelpers::tagFor((VirtualRegister)(
+                      inlineCallFrame->stackOffset + RegisterFile::Callee)));
+    m_jit.storePtr(
+        AssemblyHelpers::TrustedImmPtr(inlineCallFrame->callee.get()),
+        AssemblyHelpers::payloadFor((VirtualRegister)(
+            inlineCallFrame->stackOffset + RegisterFile::Callee)));
   }
 
   if (exit.m_codeOrigin.inlineCallFrame)
-    addPtr(Imm32(exit.m_codeOrigin.inlineCallFrame->stackOffset *
-                 sizeof(EncodedJSValue)),
-           GPRInfo::callFrameRegister);
+    m_jit.addPtr(
+        AssemblyHelpers::Imm32(exit.m_codeOrigin.inlineCallFrame->stackOffset *
+                               sizeof(EncodedJSValue)),
+        GPRInfo::callFrameRegister);
 
   // 15) Jump into the corresponding baseline JIT code.
 
-  CodeBlock* baselineCodeBlock = baselineCodeBlockFor(exit.m_codeOrigin);
+  CodeBlock* baselineCodeBlock = m_jit.baselineCodeBlockFor(exit.m_codeOrigin);
   Vector<BytecodeAndMachineOffset>& decodedCodeMap =
-      decodedCodeMapFor(baselineCodeBlock);
+      m_jit.decodedCodeMapFor(baselineCodeBlock);
 
   BytecodeAndMachineOffset* mapping =
       binarySearch<BytecodeAndMachineOffset, unsigned,
@@ -692,8 +738,8 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
   ASSERT(GPRInfo::regT2 != GPRInfo::cachedResultRegister &&
          GPRInfo::regT2 != GPRInfo::cachedResultRegister2);
 
-  move(TrustedImmPtr(jumpTarget), GPRInfo::regT2);
-  jump(GPRInfo::regT2);
+  m_jit.move(AssemblyHelpers::TrustedImmPtr(jumpTarget), GPRInfo::regT2);
+  m_jit.jump(GPRInfo::regT2);
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
   fprintf(stderr, "   -> %p\n", jumpTarget);
@@ -702,5 +748,4 @@ void JITCompiler::exitSpeculativeWithOSR(const OSRExit& exit,
 }
 }  // namespace JSC::DFG
 
-#endif
-#endif
+#endif  // ENABLE(DFG_JIT) && USE(JSVALUE32_64)

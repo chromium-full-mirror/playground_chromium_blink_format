@@ -52,6 +52,7 @@ class AssemblyHelpers;
 class JITCompiler;
 class JITCodeGenerator;
 class JSValueSource;
+class OSRExitCompiler;
 class SpeculativeJIT;
 }
 #endif
@@ -114,6 +115,7 @@ class JSValue {
   friend class DFG::JITCompiler;
   friend class DFG::JITCodeGenerator;
   friend class DFG::JSValueSource;
+  friend class DFG::OSRExitCompiler;
   friend class DFG::SpeculativeJIT;
 #endif
 
