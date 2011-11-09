@@ -1109,6 +1109,8 @@ void ScrollView::calculateOverhangAreasForPainting(
   if (physicalScrollY < 0) {
     horizontalOverhangRect = frameRect();
     horizontalOverhangRect.setHeight(-physicalScrollY);
+    horizontalOverhangRect.setWidth(horizontalOverhangRect.width() -
+                                    verticalScrollbarWidth);
   } else if (contentsHeight() &&
              physicalScrollY > contentsHeight() - visibleHeight()) {
     int height = physicalScrollY - (contentsHeight() - visibleHeight());
@@ -1116,13 +1118,16 @@ void ScrollView::calculateOverhangAreasForPainting(
     horizontalOverhangRect.setY(frameRect().maxY() - height -
                                 horizontalScrollbarHeight);
     horizontalOverhangRect.setHeight(height);
+    horizontalOverhangRect.setWidth(horizontalOverhangRect.width() -
+                                    verticalScrollbarWidth);
   }
 
   int physicalScrollX = scrollPosition().x() + scrollOrigin().x();
   if (physicalScrollX < 0) {
     verticalOverhangRect.setWidth(-physicalScrollX);
     verticalOverhangRect.setHeight(frameRect().height() -
-                                   horizontalOverhangRect.height());
+                                   horizontalOverhangRect.height() -
+                                   horizontalScrollbarHeight);
     verticalOverhangRect.setX(frameRect().x());
     if (horizontalOverhangRect.y() == frameRect().y())
       verticalOverhangRect.setY(frameRect().y() +
@@ -1134,7 +1139,8 @@ void ScrollView::calculateOverhangAreasForPainting(
     int width = physicalScrollX - (contentsWidth() - visibleWidth());
     verticalOverhangRect.setWidth(width);
     verticalOverhangRect.setHeight(frameRect().height() -
-                                   horizontalOverhangRect.height());
+                                   horizontalOverhangRect.height() -
+                                   horizontalScrollbarHeight);
     verticalOverhangRect.setX(frameRect().maxX() - width -
                               verticalScrollbarWidth);
     if (horizontalOverhangRect.y() == frameRect().y())
