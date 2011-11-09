@@ -220,4 +220,13 @@ void JSCell::putWithAttributes(JSObject*,
   ASSERT_NOT_REACHED();
 }
 
+bool JSCell::defineOwnProperty(JSObject*,
+                               ExecState*,
+                               const Identifier&,
+                               PropertyDescriptor&,
+                               bool) {
+  ASSERT_NOT_REACHED();
+  return false;
+}
+
 }  // namespace JSC

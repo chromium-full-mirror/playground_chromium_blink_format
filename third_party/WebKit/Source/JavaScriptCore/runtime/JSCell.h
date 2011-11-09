@@ -38,6 +38,7 @@ namespace JSC {
 
 class JSGlobalObject;
 class Structure;
+class PropertyDescriptor;
 class PropertyNameArray;
 
 enum EnumerationMode { ExcludeDontEnumProperties, IncludeDontEnumProperties };
@@ -190,6 +191,11 @@ class JSCell {
       const Identifier& propertyName,
       JSValue,
       unsigned attributes);
+  static bool defineOwnProperty(JSObject*,
+                                ExecState*,
+                                const Identifier& propertyName,
+                                PropertyDescriptor&,
+                                bool shouldThrow);
 
  private:
   WriteBarrier<Structure> m_structure;

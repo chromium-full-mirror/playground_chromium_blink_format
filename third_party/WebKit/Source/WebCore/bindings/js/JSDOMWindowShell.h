@@ -124,10 +124,11 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
                            const JSC::Identifier& propertyName,
                            JSC::JSObject* setterFunction,
                            unsigned attributes);
-  virtual bool defineOwnProperty(JSC::ExecState*,
-                                 const JSC::Identifier& propertyName,
-                                 JSC::PropertyDescriptor&,
-                                 bool shouldThrow);
+  static bool defineOwnProperty(JSC::JSObject*,
+                                JSC::ExecState*,
+                                const JSC::Identifier& propertyName,
+                                JSC::PropertyDescriptor&,
+                                bool shouldThrow);
 
   RefPtr<DOMWrapperWorld> m_world;
 };

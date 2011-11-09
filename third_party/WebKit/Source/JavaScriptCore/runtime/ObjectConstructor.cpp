@@ -368,7 +368,8 @@ EncodedJSValue JSC_HOST_CALL objectConstructorDefineProperty(ExecState* exec) {
   ASSERT((descriptor.attributes() & (Getter | Setter)) ||
          (!descriptor.isAccessorDescriptor()));
   ASSERT(!exec->hadException());
-  O->defineOwnProperty(exec, Identifier(exec, propertyName), descriptor, true);
+  O->methodTable()->defineOwnProperty(O, exec, Identifier(exec, propertyName),
+                                      descriptor, true);
   return JSValue::encode(O);
 }
 
@@ -403,7 +404,8 @@ static JSValue defineProperties(ExecState* exec,
     }
   }
   for (size_t i = 0; i < numProperties; i++) {
-    object->defineOwnProperty(exec, propertyNames[i], descriptors[i], true);
+    object->methodTable()->defineOwnProperty(object, exec, propertyNames[i],
+                                             descriptors[i], true);
     if (exec->hadException())
       return jsNull();
   }
