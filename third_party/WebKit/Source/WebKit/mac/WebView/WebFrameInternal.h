@@ -147,6 +147,9 @@ _createSubframeWithOwnerElement:(WebCore::HTMLFrameOwnerElement*)ownerElement
 - (NSString*)_selectedString;
 - (NSString*)_stringForRange:(DOMRange*)range;
 
+- (DOMRange*)_convertNSRangeToDOMRange:(NSRange)range;
+- (NSRange)_convertDOMRangeToNSRange:(DOMRange*)range;
+
 - (NSString*)_markupStringFromRange:(DOMRange*)range nodes:(NSArray**)nodes;
 
 - (NSRect)_caretRectAtPosition:(const WebCore::Position&)pos
