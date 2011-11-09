@@ -736,7 +736,7 @@ IntRect RenderView::unscaledDocumentRect() const {
   return overflowRect;
 }
 
-LayoutRect RenderView::backgroundRect() const {
+LayoutRect RenderView::backgroundRect(RenderBox* backgroundRenderer) const {
   if (!hasColumns())
     return unscaledDocumentRect();
 
@@ -746,6 +746,8 @@ LayoutRect RenderView::backgroundRect() const {
       columnInfo->columnHeight() * columnInfo->columnCount());
   if (!isHorizontalWritingMode())
     backgroundRect = backgroundRect.transposedRect();
+  backgroundRenderer->flipForWritingMode(backgroundRect);
+
   return backgroundRect;
 }
 

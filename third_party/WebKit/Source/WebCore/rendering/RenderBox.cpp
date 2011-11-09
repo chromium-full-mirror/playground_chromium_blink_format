@@ -898,10 +898,7 @@ void RenderBox::paintRootBoxFillLayers(const PaintInfo& paintInfo) {
     }
   }
 
-  RenderView* view = this->view();
-  LayoutRect backgroundRect = view->backgroundRect();
-  flipForWritingMode(backgroundRect);
-  paintFillLayers(paintInfo, bgColor, bgLayer, backgroundRect,
+  paintFillLayers(paintInfo, bgColor, bgLayer, view()->backgroundRect(this),
                   BackgroundBleedNone, CompositeSourceOver, bodyObject);
 }
 
