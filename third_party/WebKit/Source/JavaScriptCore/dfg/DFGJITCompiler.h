@@ -28,6 +28,7 @@
 
 #if ENABLE(DFG_JIT)
 
+#include <assembler/LinkBuffer.h>
 #include <assembler/MacroAssembler.h>
 #include <bytecode/CodeBlock.h>
 #include <dfg/DFGAssemblyHelpers.h>
@@ -323,10 +324,12 @@ class JITCompiler : public AssemblyHelpers {
         JSCallRecord(fastCall, slowCall, targetToCheck, isCall, codeOrigin));
   }
 
-  void noticeOSREntry(BasicBlock& basicBlock) {
+  void noticeOSREntry(BasicBlock& basicBlock,
+                      JITCompiler::Label blockHead,
+                      LinkBuffer& linkBuffer) {
 #if DFG_ENABLE(OSR_ENTRY)
     OSREntryData* entry = codeBlock()->appendDFGOSREntryData(
-        basicBlock.bytecodeBegin, differenceBetween(m_startOfCode, label()));
+        basicBlock.bytecodeBegin, linkBuffer.offsetOf(blockHead));
 
     entry->m_expectedValues = basicBlock.valuesAtHead;
 
@@ -348,6 +351,8 @@ class JITCompiler : public AssemblyHelpers {
     }
 #else
     UNUSED_PARAM(basicBlock);
+    UNUSED_PARAM(blockHead);
+    UNUSED_PARAM(linkBuffer);
 #endif
   }
 
@@ -362,7 +367,7 @@ class JITCompiler : public AssemblyHelpers {
  private:
   // Internal implementation to compile.
   void compileEntry();
-  void compileBody();
+  void compileBody(SpeculativeJIT&);
   void link(LinkBuffer&);
 
   void exitSpeculativeWithOSR(const OSRExit&, SpeculationRecovery*);
@@ -375,9 +380,6 @@ class JITCompiler : public AssemblyHelpers {
   // Count of the number of CallRecords with exception handlers.
   Vector<CallLinkRecord> m_calls;
   Vector<CallExceptionRecord> m_exceptionChecks;
-
-  // JIT code map for OSR entrypoints.
-  Label m_startOfCode;
 
   struct MethodGetRecord {
     MethodGetRecord(Call slowCall,
