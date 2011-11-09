@@ -127,7 +127,8 @@ void HTMLTableCellElement::additionalAttributeStyleDecls(
 }
 
 bool HTMLTableCellElement::isURLAttribute(Attribute* attr) const {
-  return attr->name() == backgroundAttr;
+  return attr->name() == backgroundAttr ||
+         HTMLTablePartElement::isURLAttribute(attr);
 }
 
 String HTMLTableCellElement::abbr() const {

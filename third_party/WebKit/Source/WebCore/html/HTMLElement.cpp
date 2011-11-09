@@ -1053,6 +1053,15 @@ void HTMLElement::adjustDirectionalityIfNeededAfterChildrenChanged(
   }
 }
 
+bool HTMLElement::isURLAttribute(Attribute* attribute) const {
+#if ENABLE(MICRODATA)
+  return attribute->name() == itemidAttr;
+#else
+  UNUSED_PARAM(attribute);
+  return false;
+#endif
+}
+
 #if ENABLE(MICRODATA)
 PassRefPtr<DOMSettableTokenList> HTMLElement::itemProp() const {
   if (!m_itemProp)

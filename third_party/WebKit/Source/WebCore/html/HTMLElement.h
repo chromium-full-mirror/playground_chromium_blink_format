@@ -121,6 +121,8 @@ class HTMLElement : public StyledElement {
                                int childCountDelta = 0);
   void calculateAndAdjustDirectionality();
 
+  virtual bool isURLAttribute(Attribute*) const;
+
  private:
   virtual String nodeName() const;
 

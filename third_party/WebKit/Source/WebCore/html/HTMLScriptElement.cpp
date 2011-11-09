@@ -54,7 +54,7 @@ PassRefPtr<HTMLScriptElement> HTMLScriptElement::create(
 }
 
 bool HTMLScriptElement::isURLAttribute(Attribute* attr) const {
-  return attr->name() == srcAttr;
+  return attr->name() == srcAttr || HTMLElement::isURLAttribute(attr);
 }
 
 void HTMLScriptElement::childrenChanged(bool changedByParser,

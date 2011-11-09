@@ -413,8 +413,9 @@ void HTMLObjectElement::childrenChanged(bool changedByParser,
 }
 
 bool HTMLObjectElement::isURLAttribute(Attribute* attr) const {
-  return (attr->name() == dataAttr ||
-          (attr->name() == usemapAttr && attr->value().string()[0] != '#'));
+  return attr->name() == dataAttr ||
+         (attr->name() == usemapAttr && attr->value().string()[0] != '#') ||
+         HTMLPlugInImageElement::isURLAttribute(attr);
 }
 
 const QualifiedName& HTMLObjectElement::imageSourceAttributeName() const {
