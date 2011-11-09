@@ -172,6 +172,8 @@ class JSTestObjConstructor : public DOMConstructorObject {
   static const unsigned StructureFlags = JSC::OverridesGetOwnPropertySlot |
                                          JSC::ImplementsHasInstance |
                                          DOMConstructorObject::StructureFlags;
+  static JSC::EncodedJSValue JSC_HOST_CALL constructJSTestObj(JSC::ExecState*);
+  static JSC::ConstructType getConstructData(JSC::JSCell*, JSC::ConstructData&);
 };
 
 // Functions
