@@ -91,8 +91,6 @@ class SVGPaint : public SVGColor {
                 const String& iccColor,
                 ExceptionCode&);
 
-  bool matchesTargetURI(const String& referenceId);
-
   String customCssText() const;
 
  private:
