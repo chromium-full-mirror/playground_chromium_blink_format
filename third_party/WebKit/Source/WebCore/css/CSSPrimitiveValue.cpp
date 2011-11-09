@@ -561,7 +561,7 @@ bool CSSPrimitiveValue::getDoubleValueInternal(UnitTypes requestedUnitType,
           static_cast<UnitTypes>(m_primitiveUnitType)) ||
       !isValidCSSUnitTypeForDoubleConversion(requestedUnitType))
     return false;
-  if (requestedUnitType == m_primitiveUnitType ||
+  if (requestedUnitType == static_cast<UnitTypes>(m_primitiveUnitType) ||
       requestedUnitType == CSS_DIMENSION) {
     *result = m_value.num;
     return true;
