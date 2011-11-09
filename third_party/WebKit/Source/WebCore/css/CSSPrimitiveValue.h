@@ -52,7 +52,6 @@ inline T roundForImpreciseConversion(double value) {
 
 class CSSPrimitiveValue : public CSSValue {
  public:
-  static const int UnitTypesBits = 8;
   enum UnitTypes {
     CSS_UNKNOWN = 0,
     CSS_NUMBER = 1,
@@ -129,7 +128,7 @@ class CSSPrimitiveValue : public CSSValue {
            type == CSSPrimitiveValue::CSS_REMS;
   }
 
-  bool isLength() const { return isUnitTypeLength(m_type); }
+  bool isLength() const { return isUnitTypeLength(m_primitiveUnitType); }
 
   static PassRefPtr<CSSPrimitiveValue> createIdentifier(int identifier) {
     return adoptRef(new CSSPrimitiveValue(identifier));
@@ -169,7 +168,7 @@ class CSSPrimitiveValue : public CSSValue {
 
   void cleanup();
 
-  unsigned short primitiveType() const { return m_type; }
+  unsigned short primitiveType() const { return m_primitiveUnitType; }
 
   /*
    * computes a length in pixels out of the given CSSValue. Need the RenderStyle
@@ -190,7 +189,7 @@ class CSSPrimitiveValue : public CSSValue {
                   bool computingFontSize = false);
 
   // use with care!!!
-  void setPrimitiveType(unsigned short type) { m_type = type; }
+  void setPrimitiveType(unsigned short type) { m_primitiveUnitType = type; }
 
   double getDoubleValue(unsigned short unitType, ExceptionCode&) const;
   double getDoubleValue(unsigned short unitType) const;
@@ -236,29 +235,35 @@ class CSSPrimitiveValue : public CSSValue {
 
   Counter* getCounterValue(ExceptionCode&) const;
   Counter* getCounterValue() const {
-    return m_type != CSS_COUNTER ? 0 : m_value.counter;
+    return m_primitiveUnitType != CSS_COUNTER ? 0 : m_value.counter;
   }
 
   Rect* getRectValue(ExceptionCode&) const;
-  Rect* getRectValue() const { return m_type != CSS_RECT ? 0 : m_value.rect; }
+  Rect* getRectValue() const {
+    return m_primitiveUnitType != CSS_RECT ? 0 : m_value.rect;
+  }
 
   Quad* getQuadValue(ExceptionCode&) const;
-  Quad* getQuadValue() const { return m_type != CSS_QUAD ? 0 : m_value.quad; }
+  Quad* getQuadValue() const {
+    return m_primitiveUnitType != CSS_QUAD ? 0 : m_value.quad;
+  }
 
   PassRefPtr<RGBColor> getRGBColorValue(ExceptionCode&) const;
   RGBA32 getRGBA32Value() const {
-    return m_type != CSS_RGBCOLOR ? 0 : m_value.rgbcolor;
+    return m_primitiveUnitType != CSS_RGBCOLOR ? 0 : m_value.rgbcolor;
   }
 
   Pair* getPairValue(ExceptionCode&) const;
-  Pair* getPairValue() const { return m_type != CSS_PAIR ? 0 : m_value.pair; }
+  Pair* getPairValue() const {
+    return m_primitiveUnitType != CSS_PAIR ? 0 : m_value.pair;
+  }
 
   DashboardRegion* getDashboardRegionValue() const {
-    return m_type != CSS_DASHBOARD_REGION ? 0 : m_value.region;
+    return m_primitiveUnitType != CSS_DASHBOARD_REGION ? 0 : m_value.region;
   }
 
   CSSWrapShape* getShapeValue() const {
-    return m_type != CSS_SHAPE ? 0 : m_value.shape;
+    return m_primitiveUnitType != CSS_SHAPE ? 0 : m_value.shape;
   }
 
   int getIdent() const;
@@ -324,9 +329,6 @@ class CSSPrimitiveValue : public CSSValue {
                              double multiplier,
                              bool computingFontSize);
 
-  signed m_type : UnitTypesBits;
-  mutable unsigned m_hasCachedCSSText : 1;
-  unsigned m_isQuirkValue : 1;
   union {
     int ident;
     double num;
