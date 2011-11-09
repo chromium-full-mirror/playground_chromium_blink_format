@@ -240,6 +240,9 @@ class CSSParser {
                              WebKitCSSFilterValue::FilterOperationType&,
                              unsigned argumentCount);
   PassRefPtr<CSSValueList> parseFilter();
+#if ENABLE(CSS_SHADERS)
+  PassRefPtr<WebKitCSSFilterValue> parseCustomFilter(CSSParserValue*);
+#endif
 #endif
 
   PassRefPtr<CSSValueList> parseTransform();

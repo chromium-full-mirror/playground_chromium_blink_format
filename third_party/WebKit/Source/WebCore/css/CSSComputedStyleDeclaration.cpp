@@ -733,6 +733,13 @@ static PassRefPtr<CSSValue> computedFilter(
             sharpenOperation->threshold(), CSSPrimitiveValue::CSS_NUMBER));
         break;
       }
+#if ENABLE(CSS_SHADERS)
+      case FilterOperation::CUSTOM: {
+        // FIXME: Implement custom shader function.
+        // https://bugs.webkit.org/show_bug.cgi?id=71396
+        break;
+      }
+#endif
       default:
         filterValue = WebKitCSSFilterValue::create(
             WebKitCSSFilterValue::UnknownFilterOperation);

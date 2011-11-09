@@ -100,7 +100,12 @@ class CSSValue : public RefCounted<CSSValue> {
   bool isWebKitCSSFilterValue() const {
     return m_classType == WebKitCSSFilterClass;
   }
+#if ENABLE(CSS_SHADERS)
+  bool isWebKitCSSShaderValue() const {
+    return m_classType == WebKitCSSShaderClass;
+  }
 #endif
+#endif  // ENABLE(CSS_FILTERS)
 #if ENABLE(SVG)
   bool isSVGColor() const {
     return m_classType == SVGColorClass || m_classType == SVGPaintClass;
@@ -144,7 +149,10 @@ class CSSValue : public RefCounted<CSSValue> {
 #endif
 #if ENABLE(CSS_FILTERS)
     WebKitCSSFilterClass,
+#if ENABLE(CSS_SHADERS)
+    WebKitCSSShaderClass,
 #endif
+#endif  // ENABLE(CSS_FILTERS)
 #if ENABLE(SVG)
     SVGColorClass,
     SVGPaintClass,
