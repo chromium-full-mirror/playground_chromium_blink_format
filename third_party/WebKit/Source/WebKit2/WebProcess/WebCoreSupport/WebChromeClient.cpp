@@ -812,9 +812,12 @@ void WebChromeClient::dispatchViewportPropertiesDidChange(
     Page* page = m_page->corePage();
     Settings* settings = page->settings();
 
+    int minimumLayoutFallbackWidth = std::max(settings->layoutFallbackWidth(),
+                                              m_page->viewportSize().width());
+
     IntSize targetLayoutSize =
         computeViewportAttributes(
-            page->viewportArguments(), settings->layoutFallbackWidth(),
+            page->viewportArguments(), minimumLayoutFallbackWidth,
             settings->deviceWidth(), settings->deviceHeight(),
             settings->deviceDPI(), m_page->viewportSize())
             .layoutSize;

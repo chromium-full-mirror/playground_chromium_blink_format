@@ -761,9 +761,13 @@ void WebPage::setViewportSize(const IntSize& size) {
   // Recalculate the recommended layout size, when the available size (device
   // pixel) changes.
   Settings* settings = m_page->settings();
+
+  int minimumLayoutFallbackWidth =
+      std::max(settings->layoutFallbackWidth(), size.width());
+
   IntSize targetLayoutSize =
       computeViewportAttributes(
-          m_page->viewportArguments(), settings->layoutFallbackWidth(),
+          m_page->viewportArguments(), minimumLayoutFallbackWidth,
           settings->deviceWidth(), settings->deviceHeight(),
           settings->deviceDPI(), size)
           .layoutSize;
