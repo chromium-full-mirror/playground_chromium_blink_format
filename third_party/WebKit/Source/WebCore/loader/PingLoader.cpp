@@ -41,6 +41,7 @@
 #include "ProgressTracker.h"
 #include "ResourceHandle.h"
 #include "SecurityOrigin.h"
+#include "SecurityPolicy.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/UnusedParam.h>
 #include <wtf/text/CString.h>
@@ -58,7 +59,7 @@ void PingLoader::loadImage(Frame* frame, const KURL& url) {
   request.setTargetType(ResourceRequest::TargetIsImage);
 #endif
   request.setHTTPHeaderField("Cache-Control", "max-age=0");
-  if (!SecurityOrigin::shouldHideReferrer(request.url(),
+  if (!SecurityPolicy::shouldHideReferrer(request.url(),
                                           frame->loader()->outgoingReferrer()))
     request.setHTTPReferrer(frame->loader()->outgoingReferrer());
   frame->loader()->addExtraFieldsToSubresourceRequest(request);
@@ -88,7 +89,7 @@ void PingLoader::sendPing(Frame* frame,
   RefPtr<SecurityOrigin> pingOrigin = SecurityOrigin::create(pingURL);
   FrameLoader::addHTTPOriginIfNeeded(request, sourceOrigin->toString());
   request.setHTTPHeaderField("Ping-To", destinationURL);
-  if (!SecurityOrigin::shouldHideReferrer(
+  if (!SecurityPolicy::shouldHideReferrer(
           pingURL, frame->loader()->outgoingReferrer())) {
     request.setHTTPHeaderField("Ping-From", frame->document()->url());
     if (!sourceOrigin->isSameSchemeHostPort(pingOrigin.get()))
@@ -115,7 +116,7 @@ void PingLoader::reportContentSecurityPolicyViolation(
   request.setHTTPBody(report);
   frame->loader()->addExtraFieldsToSubresourceRequest(request);
 
-  if (!SecurityOrigin::shouldHideReferrer(reportURL,
+  if (!SecurityPolicy::shouldHideReferrer(reportURL,
                                           frame->loader()->outgoingReferrer()))
     request.setHTTPReferrer(frame->loader()->outgoingReferrer());
   OwnPtr<PingLoader> pingLoader = adoptPtr(new PingLoader(frame, request));

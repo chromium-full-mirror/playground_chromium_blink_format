@@ -129,6 +129,7 @@
 #include "ScriptValue.h"
 #include "ScrollTypes.h"
 #include "ScrollbarTheme.h"
+#include "SecurityPolicy.h"
 #include "Settings.h"
 #include "SkiaUtils.h"
 #include "SubstituteData.h"
@@ -1013,7 +1014,7 @@ void WebFrameImpl::setReferrerForRequest(WebURLRequest& request,
     referrer = m_frame->loader()->outgoingReferrer();
   else
     referrer = referrerURL.spec().utf16();
-  if (SecurityOrigin::shouldHideReferrer(request.url(), referrer))
+  if (SecurityPolicy::shouldHideReferrer(request.url(), referrer))
     return;
   request.setHTTPHeaderField(WebString::fromUTF8("Referer"), referrer);
 }

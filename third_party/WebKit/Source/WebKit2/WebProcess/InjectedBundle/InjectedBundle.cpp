@@ -53,6 +53,7 @@
 #include <WebCore/ResourceHandle.h>
 #include <WebCore/ScriptController.h>
 #include <WebCore/SecurityOrigin.h>
+#include <WebCore/SecurityPolicy.h>
 #include <WebCore/Settings.h>
 #include <WebCore/UserGestureIndicator.h>
 #include <wtf/OwnArrayPtr.h>
@@ -193,7 +194,7 @@ void InjectedBundle::addOriginAccessWhitelistEntry(
     const String& destinationProtocol,
     const String& destinationHost,
     bool allowDestinationSubdomains) {
-  SecurityOrigin::addOriginAccessWhitelistEntry(
+  SecurityPolicy::addOriginAccessWhitelistEntry(
       *SecurityOrigin::createFromString(sourceOrigin), destinationProtocol,
       destinationHost, allowDestinationSubdomains);
 }
@@ -203,13 +204,13 @@ void InjectedBundle::removeOriginAccessWhitelistEntry(
     const String& destinationProtocol,
     const String& destinationHost,
     bool allowDestinationSubdomains) {
-  SecurityOrigin::removeOriginAccessWhitelistEntry(
+  SecurityPolicy::removeOriginAccessWhitelistEntry(
       *SecurityOrigin::createFromString(sourceOrigin), destinationProtocol,
       destinationHost, allowDestinationSubdomains);
 }
 
 void InjectedBundle::resetOriginAccessWhitelists() {
-  SecurityOrigin::resetOriginAccessWhitelists();
+  SecurityPolicy::resetOriginAccessWhitelists();
 }
 
 void InjectedBundle::clearAllDatabases() {

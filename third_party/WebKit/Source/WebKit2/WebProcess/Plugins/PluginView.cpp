@@ -57,6 +57,8 @@
 #include <WebCore/ResourceLoadScheduler.h>
 #include <WebCore/ScriptValue.h>
 #include <WebCore/ScrollView.h>
+#include <WebCore/SecurityOrigin.h>
+#include <WebCore/SecurityPolicy.h>
 #include <WebCore/Settings.h>
 #include <WebCore/UserGestureIndicator.h>
 
@@ -1018,7 +1020,7 @@ void PluginView::loadURL(uint64_t requestID,
       FormData::create(httpBody.data(), httpBody.size()));
   frameLoadRequest.setFrameName(target);
 
-  if (!SecurityOrigin::shouldHideReferrer(
+  if (!SecurityPolicy::shouldHideReferrer(
           frameLoadRequest.resourceRequest().url(),
           frame()->loader()->outgoingReferrer()))
     frameLoadRequest.resourceRequest().setHTTPReferrer(

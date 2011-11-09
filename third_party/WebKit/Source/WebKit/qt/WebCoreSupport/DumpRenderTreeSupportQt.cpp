@@ -71,6 +71,7 @@
 #include "ScriptSourceCode.h"
 #include "ScriptValue.h"
 #include "SecurityOrigin.h"
+#include "SecurityPolicy.h"
 #include "Settings.h"
 #if ENABLE(SVG)
 #include "SVGDocumentExtensions.h"
@@ -458,7 +459,7 @@ void DumpRenderTreeSupportQt::whiteListAccessFromOrigin(
     const QString& destinationProtocol,
     const QString& destinationHost,
     bool allowDestinationSubdomains) {
-  SecurityOrigin::addOriginAccessWhitelistEntry(
+  SecurityPolicy::addOriginAccessWhitelistEntry(
       *SecurityOrigin::createFromString(sourceOrigin), destinationProtocol,
       destinationHost, allowDestinationSubdomains);
 }
@@ -468,13 +469,13 @@ void DumpRenderTreeSupportQt::removeWhiteListAccessFromOrigin(
     const QString& destinationProtocol,
     const QString& destinationHost,
     bool allowDestinationSubdomains) {
-  SecurityOrigin::removeOriginAccessWhitelistEntry(
+  SecurityPolicy::removeOriginAccessWhitelistEntry(
       *SecurityOrigin::createFromString(sourceOrigin), destinationProtocol,
       destinationHost, allowDestinationSubdomains);
 }
 
 void DumpRenderTreeSupportQt::resetOriginAccessWhiteLists() {
-  SecurityOrigin::resetOriginAccessWhitelists();
+  SecurityPolicy::resetOriginAccessWhitelists();
 }
 
 void DumpRenderTreeSupportQt::setDomainRelaxationForbiddenForURLScheme(

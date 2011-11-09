@@ -130,6 +130,7 @@
 #include <WebCore/Scrollbar.h>
 #include <WebCore/ScrollbarTheme.h>
 #include <WebCore/SecurityOrigin.h>
+#include <WebCore/SecurityPolicy.h>
 #include <WebCore/Settings.h>
 #include <WebCore/SimpleFontData.h>
 #include <WebCore/SystemInfo.h>
@@ -6426,7 +6427,7 @@ HRESULT WebView::addOriginAccessWhitelistEntry(
     BSTR destinationProtocol,
     BSTR destinationHost,
     BOOL allowDestinationSubdomains) {
-  SecurityOrigin::addOriginAccessWhitelistEntry(
+  SecurityPolicy::addOriginAccessWhitelistEntry(
       *SecurityOrigin::createFromString(
           String(sourceOrigin, SysStringLen(sourceOrigin))),
       String(destinationProtocol, SysStringLen(destinationProtocol)),
@@ -6440,7 +6441,7 @@ HRESULT WebView::removeOriginAccessWhitelistEntry(
     BSTR destinationProtocol,
     BSTR destinationHost,
     BOOL allowDestinationSubdomains) {
-  SecurityOrigin::removeOriginAccessWhitelistEntry(
+  SecurityPolicy::removeOriginAccessWhitelistEntry(
       *SecurityOrigin::createFromString(
           String(sourceOrigin, SysStringLen(sourceOrigin))),
       String(destinationProtocol, SysStringLen(destinationProtocol)),
@@ -6450,7 +6451,7 @@ HRESULT WebView::removeOriginAccessWhitelistEntry(
 }
 
 HRESULT WebView::resetOriginAccessWhitelists() {
-  SecurityOrigin::resetOriginAccessWhitelists();
+  SecurityPolicy::resetOriginAccessWhitelists();
   return S_OK;
 }
 
