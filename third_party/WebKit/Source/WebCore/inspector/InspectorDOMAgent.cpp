@@ -614,7 +614,7 @@ void InspectorDOMAgent::setAttributeValue(ErrorString* errorString,
   ExceptionCode ec = 0;
   element->setAttribute(name, value, ec);
   if (ec)
-    *errorString = "Internal error: could not set attribute value.";
+    *errorString = "Internal error: could not set attribute value";
 }
 
 void InspectorDOMAgent::setAttributesAsText(ErrorString* errorString,
@@ -629,20 +629,20 @@ void InspectorDOMAgent::setAttributesAsText(ErrorString* errorString,
   RefPtr<Element> parsedElement =
       element->document()->createElement("span", ec);
   if (ec) {
-    *errorString = "Internal error: could not set attribute value.";
+    *errorString = "Internal error: could not set attribute value";
     return;
   }
 
   toHTMLElement(parsedElement.get())
       ->setInnerHTML("<span " + text + "></span>", ec);
   if (ec) {
-    *errorString = "Could not parse value as attributes.";
+    *errorString = "Could not parse value as attributes";
     return;
   }
 
   Node* child = parsedElement->firstChild();
   if (!child) {
-    *errorString = "Could not parse value as attributes.";
+    *errorString = "Could not parse value as attributes";
     return;
   }
 
@@ -650,7 +650,7 @@ void InspectorDOMAgent::setAttributesAsText(ErrorString* errorString,
   if (!attrMap && name) {
     element->removeAttribute(*name, ec);
     if (ec)
-      *errorString = "Could not remove attribute.";
+      *errorString = "Could not remove attribute";
     return;
   }
 
@@ -663,7 +663,7 @@ void InspectorDOMAgent::setAttributesAsText(ErrorString* errorString,
                              (name && attribute->name().toString() == *name);
     element->setAttribute(attribute->name(), attribute->value(), ec);
     if (ec) {
-      *errorString = "Internal error: could not set attribute value.";
+      *errorString = "Internal error: could not set attribute value";
       return;
     }
   }
@@ -671,7 +671,7 @@ void InspectorDOMAgent::setAttributesAsText(ErrorString* errorString,
   if (!foundOriginalAttribute && name) {
     element->removeAttribute(*name, ec);
     if (ec)
-      *errorString = "Could not remove attribute.";
+      *errorString = "Could not remove attribute";
     return;
   }
 }
@@ -1214,7 +1214,7 @@ void InspectorDOMAgent::moveTo(ErrorString* error,
     if (!anchorNode)
       return;
     if (anchorNode->parentNode() != targetElement) {
-      *error = "Anchor node must be child of the target element.";
+      *error = "Anchor node must be child of the target element";
       return;
     }
   }
@@ -1222,7 +1222,7 @@ void InspectorDOMAgent::moveTo(ErrorString* error,
   ExceptionCode ec = 0;
   bool success = targetElement->insertBefore(node, anchorNode, ec);
   if (ec || !success) {
-    *error = "Could not drop node.";
+    *error = "Could not drop node";
     return;
   }
   *newNodeId = pushNodePathToFrontend(node);
@@ -1235,10 +1235,15 @@ void InspectorDOMAgent::resolveNode(ErrorString* error,
   String objectGroupName = objectGroup ? *objectGroup : "";
   Node* node = nodeForId(nodeId);
   if (!node) {
-    *error = "No node with given id found.";
+    *error = "No node with given id found";
     return;
   }
-  *result = resolveNode(node, objectGroupName);
+  RefPtr<InspectorObject> object = resolveNode(node, objectGroupName);
+  if (!object) {
+    *error = "Node with given id does not belong to the document";
+    return;
+  }
+  *result = object;
 }
 
 void InspectorDOMAgent::getAttributes(ErrorString* errorString,
