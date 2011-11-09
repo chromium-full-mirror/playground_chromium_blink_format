@@ -416,7 +416,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     m_assembler.sqrtd(dst, src);
   }
 
-  void absDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
+  void andnotDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
 
   // Memory access operations:
   //
@@ -744,7 +744,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
 
   // Floating-point operations:
 
-  static bool supportsFloatingPoint() {
+  bool supportsFloatingPoint() const {
 #if WTF_MIPS_DOUBLE_FLOAT
     return true;
 #else
@@ -752,7 +752,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
 #endif
   }
 
-  static bool supportsFloatingPointTruncate() {
+  bool supportsFloatingPointTruncate() const {
 #if WTF_MIPS_DOUBLE_FLOAT && WTF_MIPS_ISA_AT_LEAST(2)
     return true;
 #else
@@ -760,14 +760,14 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
 #endif
   }
 
-  static bool supportsFloatingPointSqrt() {
+  bool supportsFloatingPointSqrt() const {
 #if WTF_MIPS_DOUBLE_FLOAT && WTF_MIPS_ISA_AT_LEAST(2)
     return true;
 #else
     return false;
 #endif
   }
-  static bool supportsFloatingPointAbs() { return false; }
+  bool supportsDoubleBitops() const { return false; }
 
   // Stack manipulation operations:
   //

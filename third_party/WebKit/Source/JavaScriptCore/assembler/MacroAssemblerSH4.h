@@ -744,10 +744,10 @@ class MacroAssemblerSH4 : public AbstractMacroAssembler<SH4Assembler> {
 
   // Floating-point operations
 
-  static bool supportsFloatingPoint() { return true; }
-  static bool supportsFloatingPointTruncate() { return true; }
-  static bool supportsFloatingPointSqrt() { return true; }
-  static bool supportsFloatingPointAbs() { return false; }
+  bool supportsFloatingPoint() const { return true; }
+  bool supportsFloatingPointTruncate() const { return true; }
+  bool supportsFloatingPointSqrt() const { return true; }
+  bool supportsDoubleBitops() const { return false; }
 
   void loadDouble(ImplicitAddress address, FPRegisterID dest) {
     RegisterID scr = claimScratch();
@@ -1078,7 +1078,7 @@ class MacroAssemblerSH4 : public AbstractMacroAssembler<SH4Assembler> {
     m_assembler.dsqrt(dest);
   }
 
-  void absDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
+  void andnotDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
 
   Jump branchTest8(ResultCondition cond,
                    Address address,

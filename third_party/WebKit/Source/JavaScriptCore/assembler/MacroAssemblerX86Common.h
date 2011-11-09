@@ -383,6 +383,10 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
     m_assembler.sqrtsd_rr(src, dst);
   }
 
+  void andnotDouble(FPRegisterID src, FPRegisterID dst) {
+    m_assembler.andnpd_rr(src, dst);
+  }
+
   // Memory access operations:
   //
   // Loads are of the form load(address, destination) and stores of the form
@@ -1164,9 +1168,6 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
   void nop() { m_assembler.nop(); }
 
  protected:
-  // A 64-bit mask with all bits set other than the sign bit (used in abs).
-  static const uint64_t s_maskSignBit;
-
   X86Assembler::Condition x86Condition(RelationalCondition cond) {
     return static_cast<X86Assembler::Condition>(cond);
   }

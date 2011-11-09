@@ -544,7 +544,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   // Floating-point operations:
 
-  static bool supportsFloatingPoint() { return true; }
+  bool supportsFloatingPoint() const { return true; }
   // On x86(_64) the MacroAssembler provides an interface to truncate a double
   // to an integer.
   // If a value is not representable as an integer, and possibly for some values
@@ -566,10 +566,10 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   // operations, and make clients go directly to the m_assembler to plant
   // truncation instructions.
   // In short, FIXME:.
-  static bool supportsFloatingPointTruncate() { return false; }
+  bool supportsFloatingPointTruncate() const { return false; }
 
-  static bool supportsFloatingPointSqrt() { return false; }
-  static bool supportsFloatingPointAbs() { return false; }
+  bool supportsFloatingPointSqrt() const { return false; }
+  bool supportsDoubleBitops() const { return false; }
 
   void loadDouble(ImplicitAddress address, FPRegisterID dest) {
     RegisterID base = address.base;
@@ -641,7 +641,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     ASSERT_NOT_REACHED();
   }
 
-  void absDouble(FPRegisterID, FPRegisterID) NO_RETURN_DUE_TO_ASSERT {
+  void andnotDouble(FPRegisterID, FPRegisterID) NO_RETURN_DUE_TO_ASSERT {
     ASSERT_NOT_REACHED();
   }
 
