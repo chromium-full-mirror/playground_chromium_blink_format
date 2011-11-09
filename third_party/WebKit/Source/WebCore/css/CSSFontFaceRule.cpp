@@ -29,7 +29,10 @@ namespace WebCore {
 CSSFontFaceRule::CSSFontFaceRule(CSSStyleSheet* parent)
     : CSSRule(parent, CSSRule::FONT_FACE_RULE) {}
 
-CSSFontFaceRule::~CSSFontFaceRule() {}
+CSSFontFaceRule::~CSSFontFaceRule() {
+  if (m_style)
+    m_style->setParentRule(0);
+}
 
 String CSSFontFaceRule::cssText() const {
   String result("@font-face");
