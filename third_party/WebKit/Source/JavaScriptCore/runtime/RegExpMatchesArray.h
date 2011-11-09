@@ -76,12 +76,15 @@ class RegExpMatchesArray : public JSArray {
                                               slot);
   }
 
-  virtual bool getOwnPropertyDescriptor(ExecState* exec,
-                                        const Identifier& propertyName,
-                                        PropertyDescriptor& descriptor) {
-    if (subclassData())
-      fillArrayInstance(exec);
-    return JSArray::getOwnPropertyDescriptor(exec, propertyName, descriptor);
+  static bool getOwnPropertyDescriptor(JSObject* object,
+                                       ExecState* exec,
+                                       const Identifier& propertyName,
+                                       PropertyDescriptor& descriptor) {
+    RegExpMatchesArray* thisObject = static_cast<RegExpMatchesArray*>(object);
+    if (thisObject->subclassData())
+      thisObject->fillArrayInstance(exec);
+    return JSArray::getOwnPropertyDescriptor(thisObject, exec, propertyName,
+                                             descriptor);
   }
 
   static void put(JSCell* cell,

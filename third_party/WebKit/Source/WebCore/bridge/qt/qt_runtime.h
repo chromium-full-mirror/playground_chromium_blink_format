@@ -178,9 +178,10 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
                                  ExecState*,
                                  const Identifier&,
                                  PropertySlot&);
-  virtual bool getOwnPropertyDescriptor(ExecState*,
-                                        const Identifier&,
-                                        PropertyDescriptor&);
+  static bool getOwnPropertyDescriptor(JSObject*,
+                                       ExecState*,
+                                       const Identifier&,
+                                       PropertyDescriptor&);
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,
                                   PropertyNameArray&,
@@ -242,9 +243,10 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
                                  ExecState*,
                                  const Identifier&,
                                  PropertySlot&);
-  virtual bool getOwnPropertyDescriptor(ExecState*,
-                                        const Identifier&,
-                                        PropertyDescriptor&);
+  static bool getOwnPropertyDescriptor(JSObject*,
+                                       ExecState*,
+                                       const Identifier&,
+                                       PropertyDescriptor&);
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,
                                   PropertyNameArray&,

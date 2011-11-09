@@ -63,7 +63,8 @@ bool JSNotAnObject::getOwnPropertySlotByIndex(JSCell*,
   return false;
 }
 
-bool JSNotAnObject::getOwnPropertyDescriptor(ExecState* exec,
+bool JSNotAnObject::getOwnPropertyDescriptor(JSObject*,
+                                             ExecState* exec,
                                              const Identifier&,
                                              PropertyDescriptor&) {
   ASSERT_UNUSED(exec, exec->hadException());

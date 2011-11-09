@@ -170,15 +170,17 @@ bool RuntimeObject::getOwnPropertySlot(JSCell* cell,
   return instance->getOwnPropertySlot(thisObject, exec, propertyName, slot);
 }
 
-bool RuntimeObject::getOwnPropertyDescriptor(ExecState* exec,
+bool RuntimeObject::getOwnPropertyDescriptor(JSObject* object,
+                                             ExecState* exec,
                                              const Identifier& propertyName,
                                              PropertyDescriptor& descriptor) {
-  if (!m_instance) {
+  RuntimeObject* thisObject = static_cast<RuntimeObject*>(object);
+  if (!thisObject->m_instance) {
     throwInvalidAccessError(exec);
     return false;
   }
 
-  RefPtr<Instance> instance = m_instance;
+  RefPtr<Instance> instance = thisObject->m_instance;
   instance->begin();
 
   Class* aClass = instance->getClass();
@@ -188,7 +190,7 @@ bool RuntimeObject::getOwnPropertyDescriptor(ExecState* exec,
     Field* aField = aClass->fieldNamed(propertyName, instance.get());
     if (aField) {
       PropertySlot slot;
-      slot.setCustom(this, fieldGetter);
+      slot.setCustom(thisObject, fieldGetter);
       instance->end();
       descriptor.setDescriptor(slot.getValue(exec, propertyName), DontDelete);
       return true;
@@ -200,7 +202,7 @@ bool RuntimeObject::getOwnPropertyDescriptor(ExecState* exec,
           aClass->methodsNamed(propertyName, instance.get());
       if (methodList.size() > 0) {
         PropertySlot slot;
-        slot.setCustom(this, methodGetter);
+        slot.setCustom(thisObject, methodGetter);
         instance->end();
         descriptor.setDescriptor(slot.getValue(exec, propertyName),
                                  DontDelete | ReadOnly);
@@ -212,7 +214,7 @@ bool RuntimeObject::getOwnPropertyDescriptor(ExecState* exec,
     if (!aClass->fallbackObject(exec, instance.get(), propertyName)
              .isUndefined()) {
       PropertySlot slot;
-      slot.setCustom(this, fallbackObjectGetter);
+      slot.setCustom(thisObject, fallbackObjectGetter);
       instance->end();
       descriptor.setDescriptor(slot.getValue(exec, propertyName),
                                DontDelete | ReadOnly | DontEnum);
@@ -222,7 +224,7 @@ bool RuntimeObject::getOwnPropertyDescriptor(ExecState* exec,
 
   instance->end();
 
-  return instance->getOwnPropertyDescriptor(this, exec, propertyName,
+  return instance->getOwnPropertyDescriptor(thisObject, exec, propertyName,
                                             descriptor);
 }
 

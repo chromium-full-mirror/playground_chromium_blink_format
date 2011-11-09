@@ -229,4 +229,12 @@ bool JSCell::defineOwnProperty(JSObject*,
   return false;
 }
 
+bool JSCell::getOwnPropertyDescriptor(JSObject*,
+                                      ExecState*,
+                                      const Identifier&,
+                                      PropertyDescriptor&) {
+  ASSERT_NOT_REACHED();
+  return false;
+}
+
 }  // namespace JSC

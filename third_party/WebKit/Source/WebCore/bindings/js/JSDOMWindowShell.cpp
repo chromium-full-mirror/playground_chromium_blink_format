@@ -104,10 +104,13 @@ bool JSDOMWindowShell::getOwnPropertySlot(JSCell* cell,
 }
 
 bool JSDOMWindowShell::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
-  return window()->getOwnPropertyDescriptor(exec, propertyName, descriptor);
+  JSDOMWindowShell* thisObject = static_cast<JSDOMWindowShell*>(object);
+  return thisObject->window()->methodTable()->getOwnPropertyDescriptor(
+      thisObject->window(), exec, propertyName, descriptor);
 }
 
 void JSDOMWindowShell::put(JSCell* cell,

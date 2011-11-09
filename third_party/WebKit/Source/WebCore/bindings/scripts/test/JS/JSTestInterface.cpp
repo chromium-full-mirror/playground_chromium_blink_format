@@ -107,11 +107,14 @@ bool JSTestInterfaceConstructor::getOwnPropertySlot(
 }
 
 bool JSTestInterfaceConstructor::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestInterfaceConstructor, JSDOMWrapper>(
-      exec, &JSTestInterfaceConstructorTable, this, propertyName, descriptor);
+      exec, &JSTestInterfaceConstructorTable,
+      static_cast<JSTestInterfaceConstructor*>(object), propertyName,
+      descriptor);
 }
 
 EncodedJSValue JSC_HOST_CALL
@@ -219,12 +222,14 @@ bool JSTestInterface::getOwnPropertySlot(JSCell* cell,
       exec, &JSTestInterfaceTable, thisObject, propertyName, slot);
 }
 
-bool JSTestInterface::getOwnPropertyDescriptor(ExecState* exec,
+bool JSTestInterface::getOwnPropertyDescriptor(JSObject* object,
+                                               ExecState* exec,
                                                const Identifier& propertyName,
                                                PropertyDescriptor& descriptor) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+  JSTestInterface* thisObject = static_cast<JSTestInterface*>(object);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   return getStaticValueDescriptor<JSTestInterface, Base>(
-      exec, &JSTestInterfaceTable, this, propertyName, descriptor);
+      exec, &JSTestInterfaceTable, thisObject, propertyName, descriptor);
 }
 
 JSValue jsTestInterfaceConstructor(ExecState* exec,

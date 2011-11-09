@@ -66,9 +66,10 @@ class DebuggerActivation : public JSNonFinalObject {
                                   ExecState*,
                                   PropertyNameArray&,
                                   EnumerationMode);
-  virtual bool getOwnPropertyDescriptor(ExecState*,
-                                        const Identifier&,
-                                        PropertyDescriptor&);
+  static bool getOwnPropertyDescriptor(JSObject*,
+                                       ExecState*,
+                                       const Identifier&,
+                                       PropertyDescriptor&);
   static void defineGetter(JSObject*,
                            ExecState*,
                            const Identifier& propertyName,

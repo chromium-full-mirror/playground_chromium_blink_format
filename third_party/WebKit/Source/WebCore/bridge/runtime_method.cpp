@@ -53,6 +53,8 @@ RuntimeMethod::RuntimeMethod(JSGlobalObject* globalObject,
     : InternalFunction(globalObject, structure),
       _methodList(adoptPtr(new MethodList(m))) {}
 
+void RuntimeMethod::vtableAnchor() {}
+
 void RuntimeMethod::finishCreation(JSGlobalData& globalData,
                                    const Identifier& ident) {
   Base::finishCreation(globalData, ident);
@@ -87,19 +89,21 @@ bool RuntimeMethod::getOwnPropertySlot(JSCell* cell,
                                               slot);
 }
 
-bool RuntimeMethod::getOwnPropertyDescriptor(ExecState* exec,
+bool RuntimeMethod::getOwnPropertyDescriptor(JSObject* object,
+                                             ExecState* exec,
                                              const Identifier& propertyName,
                                              PropertyDescriptor& descriptor) {
+  RuntimeMethod* thisObject = static_cast<RuntimeMethod*>(object);
   if (propertyName == exec->propertyNames().length) {
     PropertySlot slot;
-    slot.setCustom(this, lengthGetter);
+    slot.setCustom(thisObject, lengthGetter);
     descriptor.setDescriptor(slot.getValue(exec, propertyName),
                              ReadOnly | DontDelete | DontEnum);
     return true;
   }
 
-  return InternalFunction::getOwnPropertyDescriptor(exec, propertyName,
-                                                    descriptor);
+  return InternalFunction::getOwnPropertyDescriptor(thisObject, exec,
+                                                    propertyName, descriptor);
 }
 
 static EncodedJSValue JSC_HOST_CALL callRuntimeMethod(ExecState* exec) {

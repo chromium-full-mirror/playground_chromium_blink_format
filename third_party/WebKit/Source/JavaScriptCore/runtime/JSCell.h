@@ -196,6 +196,10 @@ class JSCell {
                                 const Identifier& propertyName,
                                 PropertyDescriptor&,
                                 bool shouldThrow);
+  static bool getOwnPropertyDescriptor(JSObject*,
+                                       ExecState*,
+                                       const Identifier&,
+                                       PropertyDescriptor&);
 
  private:
   WriteBarrier<Structure> m_structure;

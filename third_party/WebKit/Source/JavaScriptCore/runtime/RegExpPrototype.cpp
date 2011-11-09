@@ -78,12 +78,13 @@ bool RegExpPrototype::getOwnPropertySlot(JSCell* cell,
       static_cast<RegExpPrototype*>(cell), propertyName, slot);
 }
 
-bool RegExpPrototype::getOwnPropertyDescriptor(ExecState* exec,
+bool RegExpPrototype::getOwnPropertyDescriptor(JSObject* object,
+                                               ExecState* exec,
                                                const Identifier& propertyName,
                                                PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<RegExpObject>(
-      exec, ExecState::regExpPrototypeTable(exec), this, propertyName,
-      descriptor);
+      exec, ExecState::regExpPrototypeTable(exec),
+      static_cast<RegExpPrototype*>(object), propertyName, descriptor);
 }
 
 // ------------------------------ Functions ---------------------------

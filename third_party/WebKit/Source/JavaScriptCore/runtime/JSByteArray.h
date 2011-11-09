@@ -98,9 +98,10 @@ class JSByteArray : public JSNonFinalObject {
                                         JSC::ExecState*,
                                         unsigned propertyName,
                                         JSC::PropertySlot&);
-  virtual bool getOwnPropertyDescriptor(ExecState*,
-                                        const Identifier&,
-                                        PropertyDescriptor&);
+  static bool getOwnPropertyDescriptor(JSObject*,
+                                       ExecState*,
+                                       const Identifier&,
+                                       PropertyDescriptor&);
   static void put(JSC::JSCell*,
                   JSC::ExecState*,
                   const JSC::Identifier& propertyName,

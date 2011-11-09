@@ -269,9 +269,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
                                         ExecState*,
                                         unsigned propertyName,
                                         PropertySlot&);
-  virtual bool getOwnPropertyDescriptor(ExecState*,
-                                        const Identifier&,
-                                        PropertyDescriptor&);
 
   static const unsigned s_maxInternalRopeLength = 3;
 

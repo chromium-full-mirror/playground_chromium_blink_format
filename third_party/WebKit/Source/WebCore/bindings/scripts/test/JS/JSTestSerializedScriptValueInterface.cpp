@@ -116,12 +116,14 @@ bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertySlot(
 }
 
 bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<
       JSTestSerializedScriptValueInterfaceConstructor, JSDOMWrapper>(
-      exec, &JSTestSerializedScriptValueInterfaceConstructorTable, this,
+      exec, &JSTestSerializedScriptValueInterfaceConstructorTable,
+      static_cast<JSTestSerializedScriptValueInterfaceConstructor*>(object),
       propertyName, descriptor);
 }
 
@@ -199,13 +201,16 @@ bool JSTestSerializedScriptValueInterface::getOwnPropertySlot(
 }
 
 bool JSTestSerializedScriptValueInterface::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+  JSTestSerializedScriptValueInterface* thisObject =
+      static_cast<JSTestSerializedScriptValueInterface*>(object);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   return getStaticValueDescriptor<JSTestSerializedScriptValueInterface, Base>(
-      exec, &JSTestSerializedScriptValueInterfaceTable, this, propertyName,
-      descriptor);
+      exec, &JSTestSerializedScriptValueInterfaceTable, thisObject,
+      propertyName, descriptor);
 }
 
 JSValue jsTestSerializedScriptValueInterfaceValue(ExecState* exec,

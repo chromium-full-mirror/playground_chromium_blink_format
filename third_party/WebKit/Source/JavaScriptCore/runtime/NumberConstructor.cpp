@@ -98,12 +98,13 @@ bool NumberConstructor::getOwnPropertySlot(JSCell* cell,
 }
 
 bool NumberConstructor::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<NumberConstructor, InternalFunction>(
-      exec, ExecState::numberConstructorTable(exec), this, propertyName,
-      descriptor);
+      exec, ExecState::numberConstructorTable(exec),
+      static_cast<NumberConstructor*>(object), propertyName, descriptor);
 }
 
 static JSValue numberConstructorNaNValue(ExecState*,

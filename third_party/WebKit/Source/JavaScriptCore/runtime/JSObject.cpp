@@ -82,6 +82,8 @@ void JSObject::finalize(JSCell* cell) {
   delete[] static_cast<JSObject*>(cell)->m_propertyStorage.get();
 }
 
+void JSObject::vtableAnchor() {}
+
 void JSObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   JSObject* thisObject = static_cast<JSObject*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -530,8 +532,8 @@ bool JSObject::hasInstance(JSObject*,
 bool JSObject::propertyIsEnumerable(ExecState* exec,
                                     const Identifier& propertyName) const {
   PropertyDescriptor descriptor;
-  if (!const_cast<JSObject*>(this)->getOwnPropertyDescriptor(exec, propertyName,
-                                                             descriptor))
+  if (!const_cast<JSObject*>(this)->methodTable()->getOwnPropertyDescriptor(
+          const_cast<JSObject*>(this), exec, propertyName, descriptor))
     return false;
   return descriptor.enumerable();
 }
@@ -735,16 +737,17 @@ void JSObject::allocatePropertyStorage(JSGlobalData& globalData,
   m_propertyStorage.set(globalData, this, newPropertyStorage);
 }
 
-bool JSObject::getOwnPropertyDescriptor(ExecState* exec,
+bool JSObject::getOwnPropertyDescriptor(JSObject* object,
+                                        ExecState* exec,
                                         const Identifier& propertyName,
                                         PropertyDescriptor& descriptor) {
   unsigned attributes = 0;
   JSCell* cell = 0;
-  size_t offset =
-      structure()->get(exec->globalData(), propertyName, attributes, cell);
+  size_t offset = object->structure()->get(exec->globalData(), propertyName,
+                                           attributes, cell);
   if (offset == WTF::notFound)
     return false;
-  descriptor.setDescriptor(getDirectOffset(offset), attributes);
+  descriptor.setDescriptor(object->getDirectOffset(offset), attributes);
   return true;
 }
 
@@ -753,7 +756,8 @@ bool JSObject::getPropertyDescriptor(ExecState* exec,
                                      PropertyDescriptor& descriptor) {
   JSObject* object = this;
   while (true) {
-    if (object->getOwnPropertyDescriptor(exec, propertyName, descriptor))
+    if (object->methodTable()->getOwnPropertyDescriptor(
+            object, exec, propertyName, descriptor))
       return true;
     JSValue prototype = object->prototype();
     if (!prototype.isObject())
@@ -814,7 +818,8 @@ bool JSObject::defineOwnProperty(JSObject* object,
                                  bool throwException) {
   // If we have a new property we can just put it on normally
   PropertyDescriptor current;
-  if (!object->getOwnPropertyDescriptor(exec, propertyName, current)) {
+  if (!object->methodTable()->getOwnPropertyDescriptor(object, exec,
+                                                       propertyName, current)) {
     // unless extensions are prevented!
     if (!object->isExtensible()) {
       if (throwException)

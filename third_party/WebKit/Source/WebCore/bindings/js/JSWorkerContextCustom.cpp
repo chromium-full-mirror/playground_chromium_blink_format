@@ -83,7 +83,8 @@ bool JSWorkerContext::getOwnPropertyDescriptorDelegate(
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   // Look for overrides before looking at any of our own properties.
-  if (JSGlobalObject::getOwnPropertyDescriptor(exec, propertyName, descriptor))
+  if (JSGlobalObject::getOwnPropertyDescriptor(this, exec, propertyName,
+                                               descriptor))
     return true;
   return false;
 }

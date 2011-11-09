@@ -111,12 +111,13 @@ bool ObjectPrototype::getOwnPropertySlot(JSCell* cell,
       static_cast<ObjectPrototype*>(cell), propertyName, slot);
 }
 
-bool ObjectPrototype::getOwnPropertyDescriptor(ExecState* exec,
+bool ObjectPrototype::getOwnPropertyDescriptor(JSObject* object,
+                                               ExecState* exec,
                                                const Identifier& propertyName,
                                                PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSNonFinalObject>(
-      exec, ExecState::objectPrototypeTable(exec), this, propertyName,
-      descriptor);
+      exec, ExecState::objectPrototypeTable(exec),
+      static_cast<ObjectPrototype*>(object), propertyName, descriptor);
 }
 
 // ------------------------------ Functions --------------------------------

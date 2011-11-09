@@ -101,11 +101,13 @@ bool RegExpObject::getOwnPropertySlot(JSCell* cell,
       propertyName, slot);
 }
 
-bool RegExpObject::getOwnPropertyDescriptor(ExecState* exec,
+bool RegExpObject::getOwnPropertyDescriptor(JSObject* object,
+                                            ExecState* exec,
                                             const Identifier& propertyName,
                                             PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<RegExpObject, JSObject>(
-      exec, ExecState::regExpTable(exec), this, propertyName, descriptor);
+      exec, ExecState::regExpTable(exec), static_cast<RegExpObject*>(object),
+      propertyName, descriptor);
 }
 
 JSValue regExpObjectGlobal(ExecState*, JSValue slotBase, const Identifier&) {

@@ -111,12 +111,13 @@ bool ObjectConstructor::getOwnPropertySlot(JSCell* cell,
 }
 
 bool ObjectConstructor::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSObject>(
-      exec, ExecState::objectConstructorTable(exec), this, propertyName,
-      descriptor);
+      exec, ExecState::objectConstructorTable(exec),
+      static_cast<ObjectConstructor*>(object), propertyName, descriptor);
 }
 
 // ECMA 15.2.2
@@ -183,8 +184,8 @@ objectConstructorGetOwnPropertyDescriptor(ExecState* exec) {
     return JSValue::encode(jsNull());
   JSObject* object = asObject(exec->argument(0));
   PropertyDescriptor descriptor;
-  if (!object->getOwnPropertyDescriptor(exec, Identifier(exec, propertyName),
-                                        descriptor))
+  if (!object->methodTable()->getOwnPropertyDescriptor(
+          object, exec, Identifier(exec, propertyName), descriptor))
     return JSValue::encode(jsUndefined());
   if (exec->hadException())
     return JSValue::encode(jsUndefined());

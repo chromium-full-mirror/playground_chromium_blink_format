@@ -51,9 +51,10 @@ class JSTestSerializedScriptValueInterface : public JSDOMWrapper {
                                  JSC::ExecState*,
                                  const JSC::Identifier& propertyName,
                                  JSC::PropertySlot&);
-  virtual bool getOwnPropertyDescriptor(JSC::ExecState*,
-                                        const JSC::Identifier& propertyName,
-                                        JSC::PropertyDescriptor&);
+  static bool getOwnPropertyDescriptor(JSC::JSObject*,
+                                       JSC::ExecState*,
+                                       const JSC::Identifier& propertyName,
+                                       JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
 
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
@@ -149,9 +150,10 @@ class JSTestSerializedScriptValueInterfaceConstructor
                                  JSC::ExecState*,
                                  const JSC::Identifier&,
                                  JSC::PropertySlot&);
-  virtual bool getOwnPropertyDescriptor(JSC::ExecState*,
-                                        const JSC::Identifier&,
-                                        JSC::PropertyDescriptor&);
+  static bool getOwnPropertyDescriptor(JSC::JSObject*,
+                                       JSC::ExecState*,
+                                       const JSC::Identifier&,
+                                       JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,

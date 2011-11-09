@@ -387,11 +387,13 @@ bool JSTestObjConstructor::getOwnPropertySlot(JSCell* cell,
 }
 
 bool JSTestObjConstructor::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestObjConstructor, JSDOMWrapper>(
-      exec, &JSTestObjConstructorTable, this, propertyName, descriptor);
+      exec, &JSTestObjConstructorTable,
+      static_cast<JSTestObjConstructor*>(object), propertyName, descriptor);
 }
 
 EncodedJSValue JSC_HOST_CALL
@@ -650,11 +652,13 @@ bool JSTestObjPrototype::getOwnPropertySlot(JSCell* cell,
 }
 
 bool JSTestObjPrototype::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
+  JSTestObjPrototype* thisObject = static_cast<JSTestObjPrototype*>(object);
   return getStaticPropertyDescriptor<JSTestObjPrototype, JSObject>(
-      exec, &JSTestObjPrototypeTable, this, propertyName, descriptor);
+      exec, &JSTestObjPrototypeTable, thisObject, propertyName, descriptor);
 }
 
 const ClassInfo JSTestObj::s_info = {"TestObj", &JSDOMWrapper::s_info,
@@ -690,12 +694,14 @@ bool JSTestObj::getOwnPropertySlot(JSCell* cell,
                                              propertyName, slot);
 }
 
-bool JSTestObj::getOwnPropertyDescriptor(ExecState* exec,
+bool JSTestObj::getOwnPropertyDescriptor(JSObject* object,
+                                         ExecState* exec,
                                          const Identifier& propertyName,
                                          PropertyDescriptor& descriptor) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
-  return getStaticValueDescriptor<JSTestObj, Base>(exec, &JSTestObjTable, this,
-                                                   propertyName, descriptor);
+  JSTestObj* thisObject = static_cast<JSTestObj*>(object);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
+  return getStaticValueDescriptor<JSTestObj, Base>(
+      exec, &JSTestObjTable, thisObject, propertyName, descriptor);
 }
 
 JSValue jsTestObjReadOnlyIntAttr(ExecState* exec,

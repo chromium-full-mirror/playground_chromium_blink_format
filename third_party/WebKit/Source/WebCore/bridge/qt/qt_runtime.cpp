@@ -1602,12 +1602,14 @@ bool QtRuntimeMetaMethod::getOwnPropertySlot(JSCell* cell,
 }
 
 bool QtRuntimeMetaMethod::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
+  QtRuntimeMetaMethod* thisObject = static_cast<QtRuntimeMetaMethod*>(object);
   if (propertyName == "connect") {
     PropertySlot slot;
-    slot.setCustom(this, connectGetter);
+    slot.setCustom(thisObject, connectGetter);
     descriptor.setDescriptor(slot.getValue(exec, propertyName),
                              DontDelete | ReadOnly | DontEnum);
     return true;
@@ -1615,7 +1617,7 @@ bool QtRuntimeMetaMethod::getOwnPropertyDescriptor(
 
   if (propertyName == "disconnect") {
     PropertySlot slot;
-    slot.setCustom(this, disconnectGetter);
+    slot.setCustom(thisObject, disconnectGetter);
     descriptor.setDescriptor(slot.getValue(exec, propertyName),
                              DontDelete | ReadOnly | DontEnum);
     return true;
@@ -1623,14 +1625,14 @@ bool QtRuntimeMetaMethod::getOwnPropertyDescriptor(
 
   if (propertyName == exec->propertyNames().length) {
     PropertySlot slot;
-    slot.setCustom(this, lengthGetter);
+    slot.setCustom(thisObject, lengthGetter);
     descriptor.setDescriptor(slot.getValue(exec, propertyName),
                              DontDelete | ReadOnly | DontEnum);
     return true;
   }
 
-  return QtRuntimeMethod::getOwnPropertyDescriptor(exec, propertyName,
-                                                   descriptor);
+  return QtRuntimeMethod::getOwnPropertyDescriptor(thisObject, exec,
+                                                   propertyName, descriptor);
 }
 
 void QtRuntimeMetaMethod::getOwnPropertyNames(JSObject* object,
@@ -1914,19 +1916,22 @@ bool QtRuntimeConnectionMethod::getOwnPropertySlot(
 }
 
 bool QtRuntimeConnectionMethod::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
+  QtRuntimeConnectionMethod* thisObject =
+      static_cast<QtRuntimeConnectionMethod*>(object);
   if (propertyName == exec->propertyNames().length) {
     PropertySlot slot;
-    slot.setCustom(this, lengthGetter);
+    slot.setCustom(thisObject, lengthGetter);
     descriptor.setDescriptor(slot.getValue(exec, propertyName),
                              DontDelete | ReadOnly | DontEnum);
     return true;
   }
 
-  return QtRuntimeMethod::getOwnPropertyDescriptor(exec, propertyName,
-                                                   descriptor);
+  return QtRuntimeMethod::getOwnPropertyDescriptor(thisObject, exec,
+                                                   propertyName, descriptor);
 }
 
 void QtRuntimeConnectionMethod::getOwnPropertyNames(

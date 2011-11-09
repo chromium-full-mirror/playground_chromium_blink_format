@@ -34,6 +34,8 @@ const ClassInfo StringObject::s_info = {"String", &JSWrapperObject::s_info, 0,
 StringObject::StringObject(JSGlobalData& globalData, Structure* structure)
     : JSWrapperObject(globalData, structure) {}
 
+void StringObject::vtableAnchor() {}
+
 void StringObject::finishCreation(JSGlobalData& globalData, JSString* string) {
   Base::finishCreation(globalData);
   ASSERT(inherits(&s_info));
@@ -63,13 +65,16 @@ bool StringObject::getOwnPropertySlotByIndex(JSCell* cell,
       thisObject, exec, Identifier::from(exec, propertyName), slot);
 }
 
-bool StringObject::getOwnPropertyDescriptor(ExecState* exec,
+bool StringObject::getOwnPropertyDescriptor(JSObject* object,
+                                            ExecState* exec,
                                             const Identifier& propertyName,
                                             PropertyDescriptor& descriptor) {
-  if (internalValue()->getStringPropertyDescriptor(exec, propertyName,
-                                                   descriptor))
+  StringObject* thisObject = static_cast<StringObject*>(object);
+  if (thisObject->internalValue()->getStringPropertyDescriptor(
+          exec, propertyName, descriptor))
     return true;
-  return JSObject::getOwnPropertyDescriptor(exec, propertyName, descriptor);
+  return JSObject::getOwnPropertyDescriptor(thisObject, exec, propertyName,
+                                            descriptor);
 }
 
 void StringObject::put(JSCell* cell,

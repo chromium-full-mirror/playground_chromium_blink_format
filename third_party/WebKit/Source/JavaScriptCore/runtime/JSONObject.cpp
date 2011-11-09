@@ -645,11 +645,13 @@ bool JSONObject::getOwnPropertySlot(JSCell* cell,
                                          propertyName, slot);
 }
 
-bool JSONObject::getOwnPropertyDescriptor(ExecState* exec,
+bool JSONObject::getOwnPropertyDescriptor(JSObject* object,
+                                          ExecState* exec,
                                           const Identifier& propertyName,
                                           PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSObject>(exec, ExecState::jsonTable(exec),
-                                               this, propertyName, descriptor);
+                                               static_cast<JSONObject*>(object),
+                                               propertyName, descriptor);
 }
 
 class Walker {

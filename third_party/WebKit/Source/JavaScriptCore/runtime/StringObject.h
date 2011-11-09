@@ -31,6 +31,8 @@ class StringObject : public JSWrapperObject {
  public:
   typedef JSWrapperObject Base;
 
+  virtual void vtableAnchor();
+
   static StringObject* create(ExecState* exec, Structure* structure) {
     JSString* string = jsEmptyString(exec);
     StringObject* object = new (allocateCell<StringObject>(*exec->heap()))
@@ -56,9 +58,10 @@ class StringObject : public JSWrapperObject {
                                         ExecState*,
                                         unsigned propertyName,
                                         PropertySlot&);
-  virtual bool getOwnPropertyDescriptor(ExecState*,
-                                        const Identifier&,
-                                        PropertyDescriptor&);
+  static bool getOwnPropertyDescriptor(JSObject*,
+                                       ExecState*,
+                                       const Identifier&,
+                                       PropertyDescriptor&);
 
   static void put(JSCell*,
                   ExecState*,

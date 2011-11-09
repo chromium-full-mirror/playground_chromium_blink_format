@@ -233,12 +233,13 @@ bool RegExpConstructor::getOwnPropertySlot(JSCell* cell,
 }
 
 bool RegExpConstructor::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<RegExpConstructor, InternalFunction>(
-      exec, ExecState::regExpConstructorTable(exec), this, propertyName,
-      descriptor);
+      exec, ExecState::regExpConstructorTable(exec),
+      static_cast<RegExpConstructor*>(object), propertyName, descriptor);
 }
 
 JSValue regExpConstructorDollar1(ExecState* exec,

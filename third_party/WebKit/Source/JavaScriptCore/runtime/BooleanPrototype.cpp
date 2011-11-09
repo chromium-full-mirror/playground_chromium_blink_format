@@ -71,12 +71,13 @@ bool BooleanPrototype::getOwnPropertySlot(JSCell* cell,
 }
 
 bool BooleanPrototype::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<BooleanObject>(
-      exec, ExecState::booleanPrototypeTable(exec), this, propertyName,
-      descriptor);
+      exec, ExecState::booleanPrototypeTable(exec),
+      static_cast<BooleanPrototype*>(object), propertyName, descriptor);
 }
 
 // ------------------------------ Functions ---------------------------

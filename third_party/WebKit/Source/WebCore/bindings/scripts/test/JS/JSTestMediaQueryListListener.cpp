@@ -109,13 +109,15 @@ bool JSTestMediaQueryListListenerConstructor::getOwnPropertySlot(
 }
 
 bool JSTestMediaQueryListListenerConstructor::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestMediaQueryListListenerConstructor,
                                   JSDOMWrapper>(
-      exec, &JSTestMediaQueryListListenerConstructorTable, this, propertyName,
-      descriptor);
+      exec, &JSTestMediaQueryListListenerConstructorTable,
+      static_cast<JSTestMediaQueryListListenerConstructor*>(object),
+      propertyName, descriptor);
 }
 
 /* Hash table for prototype */
@@ -165,12 +167,15 @@ bool JSTestMediaQueryListListenerPrototype::getOwnPropertySlot(
 }
 
 bool JSTestMediaQueryListListenerPrototype::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
+  JSTestMediaQueryListListenerPrototype* thisObject =
+      static_cast<JSTestMediaQueryListListenerPrototype*>(object);
   return getStaticFunctionDescriptor<JSObject>(
-      exec, &JSTestMediaQueryListListenerPrototypeTable, this, propertyName,
-      descriptor);
+      exec, &JSTestMediaQueryListListenerPrototypeTable, thisObject,
+      propertyName, descriptor);
 }
 
 const ClassInfo JSTestMediaQueryListListener::s_info = {
@@ -212,12 +217,16 @@ bool JSTestMediaQueryListListener::getOwnPropertySlot(
 }
 
 bool JSTestMediaQueryListListener::getOwnPropertyDescriptor(
+    JSObject* object,
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
-  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+  JSTestMediaQueryListListener* thisObject =
+      static_cast<JSTestMediaQueryListListener*>(object);
+  ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   return getStaticValueDescriptor<JSTestMediaQueryListListener, Base>(
-      exec, &JSTestMediaQueryListListenerTable, this, propertyName, descriptor);
+      exec, &JSTestMediaQueryListListenerTable, thisObject, propertyName,
+      descriptor);
 }
 
 JSValue jsTestMediaQueryListListenerConstructor(ExecState* exec,

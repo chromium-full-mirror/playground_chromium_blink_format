@@ -87,9 +87,10 @@ class RegExpConstructor : public InternalFunction {
                                  ExecState*,
                                  const Identifier& propertyName,
                                  PropertySlot&);
-  virtual bool getOwnPropertyDescriptor(ExecState*,
-                                        const Identifier&,
-                                        PropertyDescriptor&);
+  static bool getOwnPropertyDescriptor(JSObject*,
+                                       ExecState*,
+                                       const Identifier&,
+                                       PropertyDescriptor&);
 
   static const ClassInfo s_info;
 

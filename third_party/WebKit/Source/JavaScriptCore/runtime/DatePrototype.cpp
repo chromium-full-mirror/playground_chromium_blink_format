@@ -479,11 +479,13 @@ bool DatePrototype::getOwnPropertySlot(JSCell* cell,
                                          propertyName, slot);
 }
 
-bool DatePrototype::getOwnPropertyDescriptor(ExecState* exec,
+bool DatePrototype::getOwnPropertyDescriptor(JSObject* object,
+                                             ExecState* exec,
                                              const Identifier& propertyName,
                                              PropertyDescriptor& descriptor) {
-  return getStaticFunctionDescriptor<JSObject>(exec, ExecState::dateTable(exec),
-                                               this, propertyName, descriptor);
+  return getStaticFunctionDescriptor<JSObject>(
+      exec, ExecState::dateTable(exec), static_cast<DatePrototype*>(object),
+      propertyName, descriptor);
 }
 
 // Functions
