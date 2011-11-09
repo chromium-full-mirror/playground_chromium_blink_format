@@ -107,6 +107,9 @@ void SVGAnimatedNumberListAnimator::calculateAnimatedValue(
     return;
   }
 
+  if (itemsCount != animatedNumberList.size())
+    animatedNumberList.resize(itemsCount);
+
   for (unsigned i = 0; i < itemsCount; ++i)
     SVGAnimatedNumberAnimator::calculateAnimatedNumber(
         animationElement, percentage, repeatCount, animatedNumberList[i],
