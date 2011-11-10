@@ -35,6 +35,7 @@
 #include "cc/CCFrameRateController.h"
 #include "cc/CCInputHandler.h"
 #include "cc/CCLayerTreeHost.h"
+#include "cc/CCLayerTreeHostCommon.h"
 #include "cc/CCMainThreadTask.h"
 #include "cc/CCScheduler.h"
 #include "cc/CCScopedMainThreadProxy.h"
@@ -361,7 +362,8 @@ void CCThreadProxy::beginFrameAndCommit(
     return;
 
   // Scroll deltas need to be applied even if the commit will be dropped.
-  m_layerTreeHost->applyScrollAndScale(*scrollInfo.get());
+  CCLayerTreeHostCommon::applyScrollAndScale(m_layerTreeHost->rootLayer(),
+                                             *scrollInfo);
 
   // Drop beginFrameAndCommit calls that occur out of sequence. See
   // createBeginFrameAndCommitTaskOnImplThread for
@@ -396,7 +398,7 @@ void CCThreadProxy::beginFrameAndCommit(
     CCCompletionEvent completion;
     s_ccThread->postTask(
         createCCThreadTask(this, &CCThreadProxy::beginFrameCompleteOnImplThread,
-                           AllowCrossThreadAccess(&completion)));
+                           AllowCrossThreadAccess(&completion), scrollInfo));
     completion.wait();
   }
 
@@ -406,7 +408,8 @@ void CCThreadProxy::beginFrameAndCommit(
 }
 
 void CCThreadProxy::beginFrameCompleteOnImplThread(
-    CCCompletionEvent* completion) {
+    CCCompletionEvent* completion,
+    PassOwnPtr<CCScrollAndScaleSet> scrollInfo) {
   TRACE_EVENT("CCThreadProxy::beginFrameCompleteOnImplThread", this, 0);
   ASSERT(!m_commitCompletionEventOnImplThread);
   ASSERT(isImplThread());
@@ -424,6 +427,8 @@ void CCThreadProxy::beginFrameCompleteOnImplThread(
       new CCTextureUpdater(m_layerTreeHostImpl->contentsTextureAllocator()));
   m_layerTreeHost->updateCompositorResources(
       m_layerTreeHostImpl->context(), *m_currentTextureUpdaterOnImplThread);
+  CCLayerTreeHostCommon::applyScrollAndScale(m_layerTreeHostImpl->rootLayer(),
+                                             *scrollInfo);
 
   m_schedulerOnImplThread->beginFrameComplete();
 }

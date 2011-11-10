@@ -535,6 +535,19 @@ static void calculateDrawTransformsAndVisibilityInternal(
                layerSorter);
 }
 
+template <typename LayerType>
+static void applyScrollAndScaleInternal(LayerType* rootLayer,
+                                        const CCScrollAndScaleSet& scrollInfo) {
+  if (!rootLayer || !scrollInfo.scrolls.size())
+    return;
+
+  // FIXME: apply scroll deltas from layer other than the root.
+  ASSERT(scrollInfo.scrolls.size() == 1 &&
+         scrollInfo.scrolls[0].layerId == rootLayer->id());
+  rootLayer->applyScrollAndScale(scrollInfo.scrolls[0].scrollDelta,
+                                 scrollInfo.pageScale);
+}
+
 void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
     LayerChromium* layer,
     LayerChromium* rootLayer,
@@ -562,6 +575,18 @@ void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
       CCLayerImpl, CCRenderSurface, CCLayerSorter>(
       layer, rootLayer, parentMatrix, fullHierarchyMatrix,
       renderSurfaceLayerList, layerList, layerSorter, maxTextureSize);
+}
+
+void CCLayerTreeHostCommon::applyScrollAndScale(
+    LayerChromium* rootLayer,
+    const CCScrollAndScaleSet& scrollInfo) {
+  applyScrollAndScaleInternal(rootLayer, scrollInfo);
+}
+
+void CCLayerTreeHostCommon::applyScrollAndScale(
+    CCLayerImpl* rootLayer,
+    const CCScrollAndScaleSet& scrollInfo) {
+  applyScrollAndScaleInternal(rootLayer, scrollInfo);
 }
 
 }  // namespace WebCore

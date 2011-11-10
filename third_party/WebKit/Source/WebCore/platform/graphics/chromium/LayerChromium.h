@@ -175,6 +175,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   }
 
   IntSize scrollDelta() const { return IntSize(); }
+  void applyScrollAndScale(const IntSize& scrollDelta, float pageScale);
 
   bool doubleSided() const { return m_doubleSided; }
   void setDoubleSided(bool doubleSided) {
