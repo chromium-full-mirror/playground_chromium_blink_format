@@ -65,7 +65,6 @@ class WebEvent {
     GestureScrollBegin,
     GestureScrollEnd,
     GestureSingleTap,
-    GestureTapAndHold,
 #endif
 
 #if ENABLE(TOUCH_EVENTS)
