@@ -554,7 +554,7 @@ bool AbstractState::execute(NodeIndex nodeIndex) {
       break;
 
     case GetCallee:
-      forNode(nodeIndex).set(PredictObjectOther);
+      forNode(nodeIndex).set(PredictFunction);
       break;
 
     case GetScopeChain:
@@ -628,12 +628,12 @@ bool AbstractState::execute(NodeIndex nodeIndex) {
       forNode(node.child1())
           .filter(
               m_graph.m_methodCheckData[node.methodCheckDataIndex()].structure);
-      forNode(nodeIndex).set(PredictObjectOther);
+      forNode(nodeIndex).set(PredictFunction);
       m_haveStructures = true;
       break;
 
     case CheckFunction:
-      forNode(node.child1()).filter(PredictObjectOther);
+      forNode(node.child1()).filter(PredictFunction);
       // FIXME: Should be able to propagate the fact that we know what the
       // function is.
       break;

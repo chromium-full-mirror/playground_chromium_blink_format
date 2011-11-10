@@ -41,9 +41,12 @@ static const PredictedType PredictFinalObject =
     0x0001;  // It's definitely a JSFinalObject.
 static const PredictedType PredictArray = 0x0002;  // It's definitely a JSArray.
 static const PredictedType PredictByteArray =
-    0x0004;  // It's definitely a JSByteArray.
+    0x0004;  // It's definitely a JSByteArray or one of its subclasses.
+static const PredictedType PredictFunction =
+    0x0008;  // It's definitely a JSFunction or one of its subclasses.
 static const PredictedType PredictObjectOther =
-    0x0010;  // It's definitely an object but not JSFinalObject or JSArray.
+    0x0020;  // It's definitely an object but not JSFinalObject, JSArray,
+             // JSByteArray, or JSFunction.
 static const PredictedType PredictObjectMask =
     0x003f;  // Bitmask used for testing for any kind of object prediction.
 static const PredictedType PredictString =
@@ -87,6 +90,10 @@ inline bool isStringPrediction(PredictedType value) {
 
 inline bool isArrayPrediction(PredictedType value) {
   return value == PredictArray;
+}
+
+inline bool isFunctionPrediction(PredictedType value) {
+  return value == PredictFunction;
 }
 
 inline bool isByteArrayPrediction(PredictedType value) {

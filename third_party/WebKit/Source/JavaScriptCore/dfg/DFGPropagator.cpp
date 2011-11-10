@@ -542,7 +542,7 @@ class Propagator {
       }
 
       case GetCallee: {
-        changed |= setPrediction(PredictObjectOther);
+        changed |= setPrediction(PredictFunction);
         break;
       }
 
