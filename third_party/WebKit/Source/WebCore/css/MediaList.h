@@ -85,6 +85,9 @@ class MediaList : public RefCounted<MediaList> {
     m_parentStyleSheet = styleSheet;
   }
 
+  int lastLine() const { return m_lastLine; }
+  void setLastLine(int lastLine) { m_lastLine = lastLine; }
+
  private:
   MediaList(CSSStyleSheet* parentSheet, bool fallbackToDescription);
   MediaList(CSSStyleSheet* parentSheet,
@@ -99,6 +102,7 @@ class MediaList : public RefCounted<MediaList> {
 
   CSSStyleSheet* m_parentStyleSheet;
   Vector<MediaQuery*> m_queries;
+  int m_lastLine;
 };
 
 }  // namespace

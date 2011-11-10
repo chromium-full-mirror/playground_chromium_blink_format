@@ -1268,7 +1268,8 @@ void InspectorDOMAgent::requestNode(ErrorString*,
     *nodeId = 0;
 }
 
-String InspectorDOMAgent::documentURLString(Document* document) const {
+// static
+String InspectorDOMAgent::documentURLString(Document* document) {
   if (!document || document->url().isNull())
     return "";
   return document->url().string();

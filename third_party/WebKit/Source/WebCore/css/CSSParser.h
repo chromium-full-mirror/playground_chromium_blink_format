@@ -336,6 +336,7 @@ class CSSParser {
   }
 
   void updateLastSelectorLineAndPosition();
+  void updateLastMediaLine(MediaList*);
 
   void clearProperties();
 

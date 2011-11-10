@@ -66,12 +66,16 @@ namespace WebCore {
  */
 
 MediaList::MediaList(CSSStyleSheet* parentStyleSheet, bool fallbackToDescriptor)
-    : m_fallback(fallbackToDescriptor), m_parentStyleSheet(parentStyleSheet) {}
+    : m_fallback(fallbackToDescriptor),
+      m_parentStyleSheet(parentStyleSheet),
+      m_lastLine(0) {}
 
 MediaList::MediaList(CSSStyleSheet* parentStyleSheet,
                      const String& media,
                      bool fallbackToDescriptor)
-    : m_fallback(fallbackToDescriptor), m_parentStyleSheet(parentStyleSheet) {
+    : m_fallback(fallbackToDescriptor),
+      m_parentStyleSheet(parentStyleSheet),
+      m_lastLine(0) {
   ExceptionCode ec = 0;
   setMediaText(media, ec);
   // FIXME: parsing can fail. The problem with failing constructor is that
@@ -88,7 +92,9 @@ MediaList::MediaList(CSSStyleSheet* parentStyleSheet,
 }
 
 MediaList::MediaList(CSSImportRule* parentRule, const String& media)
-    : m_fallback(false), m_parentStyleSheet(parentRule->parentStyleSheet()) {
+    : m_fallback(false),
+      m_parentStyleSheet(parentRule->parentStyleSheet()),
+      m_lastLine(0) {
   ExceptionCode ec = 0;
   setMediaText(media, ec);
   if (ec)
