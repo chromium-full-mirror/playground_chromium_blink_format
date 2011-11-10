@@ -141,20 +141,20 @@ static const int computedProperties[] = {
     CSSPropertyWebkitHyphenateLimitBefore, CSSPropertyWebkitHyphenateLimitLines,
     CSSPropertyWebkitHyphens, CSSPropertyWebkitLineBoxContain,
     CSSPropertyWebkitLineBreak, CSSPropertyWebkitLineClamp,
-    CSSPropertyWebkitLineGrid, CSSPropertyWebkitLocale,
-    CSSPropertyWebkitMarginBeforeCollapse, CSSPropertyWebkitMarginAfterCollapse,
-    CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
-    CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
-    CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskBoxImage,
-    CSSPropertyWebkitMaskBoxImageOutset, CSSPropertyWebkitMaskBoxImageRepeat,
-    CSSPropertyWebkitMaskBoxImageSlice, CSSPropertyWebkitMaskBoxImageSource,
-    CSSPropertyWebkitMaskBoxImageWidth, CSSPropertyWebkitMaskClip,
-    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
-    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
-    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
-    CSSPropertyWebkitNbspMode, CSSPropertyWebkitPerspective,
-    CSSPropertyWebkitPerspectiveOrigin, CSSPropertyWebkitPrintColorAdjust,
-    CSSPropertyWebkitRtlOrdering,
+    CSSPropertyWebkitLineGrid, CSSPropertyWebkitLineGridSnap,
+    CSSPropertyWebkitLocale, CSSPropertyWebkitMarginBeforeCollapse,
+    CSSPropertyWebkitMarginAfterCollapse, CSSPropertyWebkitMarqueeDirection,
+    CSSPropertyWebkitMarqueeIncrement, CSSPropertyWebkitMarqueeRepetition,
+    CSSPropertyWebkitMarqueeStyle, CSSPropertyWebkitMaskAttachment,
+    CSSPropertyWebkitMaskBoxImage, CSSPropertyWebkitMaskBoxImageOutset,
+    CSSPropertyWebkitMaskBoxImageRepeat, CSSPropertyWebkitMaskBoxImageSlice,
+    CSSPropertyWebkitMaskBoxImageSource, CSSPropertyWebkitMaskBoxImageWidth,
+    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
+    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
+    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
+    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
+    CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
+    CSSPropertyWebkitPrintColorAdjust, CSSPropertyWebkitRtlOrdering,
 #if ENABLE(TOUCH_EVENTS)
     CSSPropertyWebkitTapHighlightColor,
 #endif
@@ -2292,6 +2292,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
         return primitiveValueCache->createIdentifierValue(CSSValueNone);
       return primitiveValueCache->createValue(style->lineGrid(),
                                               CSSPrimitiveValue::CSS_STRING);
+    case CSSPropertyWebkitLineGridSnap:
+      return CSSPrimitiveValue::create(style->lineGridSnap());
     case CSSPropertyWebkitWritingMode:
       return primitiveValueCache->createValue(style->writingMode());
     case CSSPropertyWebkitTextCombine:

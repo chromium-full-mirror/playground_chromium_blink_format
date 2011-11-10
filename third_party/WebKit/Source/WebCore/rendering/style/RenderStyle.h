@@ -1226,6 +1226,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 
   const AtomicString& lineGrid() const { return rareInheritedData->m_lineGrid; }
+  LineGridSnap lineGridSnap() const {
+    return static_cast<LineGridSnap>(rareInheritedData->m_lineGridSnap);
+  }
 
   // Apple-specific property getter methods
   EPointerEvents pointerEvents() const {
@@ -1988,6 +1991,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setLineGrid(const AtomicString& lineGrid) {
     SET_VAR(rareInheritedData, m_lineGrid, lineGrid);
   }
+  void setLineGridSnap(LineGridSnap lineGridSnap) {
+    SET_VAR(rareInheritedData, m_lineGridSnap, lineGridSnap);
+  }
 
   void setFlowThread(const AtomicString& flowThread) {
     SET_VAR(rareNonInheritedData, m_flowThread, flowThread);
@@ -2408,6 +2414,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 
   static const AtomicString& initialLineGrid() { return nullAtom; }
+  static LineGridSnap initialLineGridSnap() { return LineGridSnapNone; }
 
   static const AtomicString& initialFlowThread() { return nullAtom; }
   static const AtomicString& initialRegionThread() { return nullAtom; }
