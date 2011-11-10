@@ -389,7 +389,7 @@ void CCTiledLayerImpl::drawTiles(LayerRendererChromium* layerRenderer,
 
         layerRenderer->drawTexturedQuad(
             tileTransform, tileRect.width(), tileRect.height(), opacity, quad,
-            program->vertexShader().matrixLocation(), -1, -1);
+            solidColorProgram->vertexShader().matrixLocation(), -1, -1);
 
         GLC(context, context->useProgram(program->program()));
       }
