@@ -131,7 +131,7 @@ InspectorController::InspectorController(Page* page,
                                          m_state.get())),
       m_applicationCacheAgent(adoptPtr(
           new InspectorApplicationCacheAgent(m_instrumentingAgents.get(),
-                                             page))),
+                                             m_pageAgent.get()))),
       m_resourceAgent(
           InspectorResourceAgent::create(m_instrumentingAgents.get(),
                                          m_pageAgent.get(),
