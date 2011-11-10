@@ -250,7 +250,7 @@ void JITCodeGenerator::writeBarrier(GPRReg ownerGPR,
     return;
 
 #if ENABLE(WRITE_BARRIER_PROFILING)
-  JITCompiler::emitCount(jit, WriteBarrierCounters::jitCounterFor(useKind));
+  JITCompiler::emitCount(m_jit, WriteBarrierCounters::jitCounterFor(useKind));
 #endif
 
 #if ENABLE(GGC)
@@ -297,7 +297,7 @@ void JITCodeGenerator::writeBarrier(GPRReg ownerGPR,
     return;
 
 #if ENABLE(WRITE_BARRIER_PROFILING)
-  JITCompiler::emitCount(jit, WriteBarrierCounters::jitCounterFor(useKind));
+  JITCompiler::emitCount(m_jit, WriteBarrierCounters::jitCounterFor(useKind));
 #endif
 
 #if ENABLE(GGC)
@@ -332,7 +332,7 @@ void JITCodeGenerator::writeBarrier(JSCell* owner,
     return;
 
 #if ENABLE(WRITE_BARRIER_PROFILING)
-  JITCompiler::emitCount(jit, WriteBarrierCounters::jitCounterFor(useKind));
+  JITCompiler::emitCount(m_jit, WriteBarrierCounters::jitCounterFor(useKind));
 #endif
 
 #if ENABLE(GGC)
