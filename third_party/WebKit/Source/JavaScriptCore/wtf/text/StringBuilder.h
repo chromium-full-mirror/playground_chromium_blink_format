@@ -36,7 +36,11 @@ class StringBuilder {
   StringBuilder() : m_length(0) {}
 
   void append(const UChar*, unsigned);
-  void append(const char*, unsigned);
+  void append(const LChar*, unsigned);
+
+  ALWAYS_INLINE void append(const char* characters, unsigned length) {
+    append(reinterpret_cast<const LChar*>(characters), length);
+  }
 
   void append(const String& string) {
     // If we're appending to an empty string, and there is not buffer
