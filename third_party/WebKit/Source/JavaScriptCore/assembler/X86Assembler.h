@@ -1202,6 +1202,12 @@ class X86Assembler {
     m_formatter.oneByteOp(OP_GROUP5_Ev, GROUP5_OP_JMPN, base, offset);
   }
 
+#if !CPU(X86_64)
+  void jmp_m(const void* address) {
+    m_formatter.oneByteOp(OP_GROUP5_Ev, GROUP5_OP_JMPN, address);
+  }
+#endif
+
   AssemblerLabel jne() {
     m_formatter.twoByteOp(jccRel32(ConditionNE));
     return m_formatter.immediateRel32();

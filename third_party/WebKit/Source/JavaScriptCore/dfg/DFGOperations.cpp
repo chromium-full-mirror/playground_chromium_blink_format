@@ -29,6 +29,7 @@
 #if ENABLE(DFG_JIT)
 
 #include "CodeBlock.h"
+#include "DFGOSRExit.h"
 #include "DFGRepatch.h"
 #include "InlineASM.h"
 #include "Interpreter.h"
@@ -918,10 +919,10 @@ void DFG_OPERATION debugOperationPrintSpeculationFailure(ExecState*,
   CodeBlock* codeBlock = debugInfo->codeBlock;
   CodeBlock* alternative = codeBlock->alternative();
   printf(
-      "Speculation failure in %p at 0x%x with executeCounter = %d, "
+      "Speculation failure in %p at @%u with executeCounter = %d, "
       "reoptimizationRetryCounter = %u, optimizationDelayCounter = %u, "
       "success/fail %u/%u\n",
-      codeBlock, debugInfo->debugOffset,
+      codeBlock, debugInfo->nodeIndex,
       alternative ? alternative->executeCounter() : 0,
       alternative ? alternative->reoptimizationRetryCounter() : 0,
       alternative ? alternative->optimizationDelayCounter() : 0,

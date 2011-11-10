@@ -994,6 +994,12 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.bx(dataTempRegister);
   }
 
+  void jump(AbsoluteAddress address) {
+    move(TrusteddImmPtr(address.m_ptr), dataTempRegister);
+    load32(Address(dataTempRegister), dataTempRegister);
+    m_assembler.bx(dataTempRegister);
+  }
+
   // Arithmetic control flow operations:
   //
   // This set of conditional branch operations branch based

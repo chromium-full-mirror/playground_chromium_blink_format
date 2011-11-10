@@ -32,8 +32,12 @@
 
 #include "DFGAssemblyHelpers.h"
 #include "DFGOSRExit.h"
+#include "DFGOperations.h"
 
 namespace JSC {
+
+class ExecState;
+
 namespace DFG {
 
 class OSRExitCompiler {
@@ -45,6 +49,10 @@ class OSRExitCompiler {
  private:
   AssemblyHelpers& m_jit;
 };
+
+extern "C" {
+void DFG_OPERATION compileOSRExit(ExecState*);
+}
 }
 }  // namespace JSC::DFG
 

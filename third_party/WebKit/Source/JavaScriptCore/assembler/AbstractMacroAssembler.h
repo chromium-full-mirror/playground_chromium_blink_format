@@ -37,6 +37,9 @@ namespace JSC {
 
 class LinkBuffer;
 class RepatchBuffer;
+namespace DFG {
+class CorrectableJumpPoint;
+}
 
 template <class AssemblerType>
 class AbstractMacroAssembler {
@@ -224,6 +227,7 @@ class AbstractMacroAssembler {
   class Label {
     template <class TemplateAssemblerType>
     friend class AbstractMacroAssembler;
+    friend class DFG::CorrectableJumpPoint;
     friend class Jump;
     friend class MacroAssemblerCodeRef;
     friend class LinkBuffer;
@@ -347,6 +351,7 @@ class AbstractMacroAssembler {
     template <class TemplateAssemblerType>
     friend class AbstractMacroAssembler;
     friend class Call;
+    friend class DFG::CorrectableJumpPoint;
     friend class LinkBuffer;
 
    public:
