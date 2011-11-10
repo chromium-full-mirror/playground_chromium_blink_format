@@ -1590,7 +1590,7 @@ static const RootInlineBox* previousRootInlineBox(const InlineBox* box) {
          enclosingBlockNode == enclosingNodeWithNonInlineRenderer(previousNode))
     previousNode = previousNode->previousLeafNode();
 
-  while (previousNode) {
+  while (previousNode && !previousNode->isShadowRoot()) {
     Position pos =
         createLegacyEditingPosition(previousNode, caretMaxOffset(previousNode));
 
@@ -1614,7 +1614,7 @@ static const RootInlineBox* nextRootInlineBox(const InlineBox* box) {
          enclosingBlockNode == enclosingNodeWithNonInlineRenderer(nextNode))
     nextNode = nextNode->nextLeafNode();
 
-  while (nextNode) {
+  while (nextNode && !nextNode->isShadowRoot()) {
     Position pos;
     pos = createLegacyEditingPosition(nextNode, caretMinOffset(nextNode));
 
