@@ -45,6 +45,7 @@
 #include "PredictionTracker.h"
 #include "RegExpObject.h"
 #include "UString.h"
+#include "UnconditionalFinalizer.h"
 #include "ValueProfile.h"
 #include <wtf/FastAllocBase.h>
 #include <wtf/PassOwnPtr.h>
@@ -212,11 +213,16 @@ inline unsigned getCallReturnOffset(CallReturnOffsetToBytecodeOffset* pc) {
 }
 #endif
 
-class CodeBlock {
+class CodeBlock : public UnconditionalFinalizer {
   WTF_MAKE_FAST_ALLOCATED;
   friend class JIT;
 
+ public:
+  enum CopyParsedBlockTag { CopyParsedBlock };
+
  protected:
+  CodeBlock(CopyParsedBlockTag, CodeBlock& other, SymbolTable*);
+
   CodeBlock(ScriptExecutable* ownerExecutable,
             CodeType,
             JSGlobalObject*,
@@ -251,6 +257,8 @@ class CodeBlock {
     return result;
   }
 #endif
+
+  bool canProduceCopyWithBytecode() { return hasInstructions(); }
 
   void visitAggregate(SlotVisitor&);
 
@@ -438,6 +446,13 @@ class CodeBlock {
     return m_instructions->m_instructions;
   }
   void discardBytecode() { m_instructions.clear(); }
+  void discardBytecodeLater() { m_shouldDiscardBytecode = true; }
+  void handleBytecodeDiscardingOpportunity() {
+    if (!!alternative())
+      discardBytecode();
+    else
+      discardBytecodeLater();
+  }
 
 #ifndef NDEBUG
   bool usesOpcode(OpcodeID);
@@ -877,8 +892,8 @@ class CodeBlock {
 
   void shrinkToFit();
 
-  void copyDataFrom(CodeBlock* alternative);
-  void copyDataFromAlternative();
+  void copyPostParseDataFrom(CodeBlock* alternative);
+  void copyPostParseDataFromAlternative();
 
   // Functions for controlling when tiered compilation kicks in. This
   // controls both when the optimizing compiler is invoked and when OSR
@@ -1077,6 +1092,12 @@ class CodeBlock {
   int m_numParameters;
   bool m_isConstructor;
 
+  // This is public because otherwise we would have many friends.
+  bool m_shouldDiscardBytecode;
+
+ protected:
+  virtual void finalizeUnconditionally();
+
  private:
 #if !defined(NDEBUG) || ENABLE(OPCODE_SAMPLING)
   void dump(ExecState*,
@@ -1230,6 +1251,10 @@ class CodeBlock {
 
 class GlobalCodeBlock : public CodeBlock {
  protected:
+  GlobalCodeBlock(CopyParsedBlockTag, GlobalCodeBlock& other)
+      : CodeBlock(CopyParsedBlock, other, &m_unsharedSymbolTable),
+        m_unsharedSymbolTable(other.m_unsharedSymbolTable) {}
+
   GlobalCodeBlock(ScriptExecutable* ownerExecutable,
                   CodeType codeType,
                   JSGlobalObject* globalObject,
@@ -1251,6 +1276,9 @@ class GlobalCodeBlock : public CodeBlock {
 
 class ProgramCodeBlock : public GlobalCodeBlock {
  public:
+  ProgramCodeBlock(CopyParsedBlockTag, ProgramCodeBlock& other)
+      : GlobalCodeBlock(CopyParsedBlock, other) {}
+
   ProgramCodeBlock(ProgramExecutable* ownerExecutable,
                    CodeType codeType,
                    JSGlobalObject* globalObject,
@@ -1274,6 +1302,11 @@ class ProgramCodeBlock : public GlobalCodeBlock {
 
 class EvalCodeBlock : public GlobalCodeBlock {
  public:
+  EvalCodeBlock(CopyParsedBlockTag, EvalCodeBlock& other)
+      : GlobalCodeBlock(CopyParsedBlock, other),
+        m_baseScopeDepth(other.m_baseScopeDepth),
+        m_variables(other.m_variables) {}
+
   EvalCodeBlock(EvalExecutable* ownerExecutable,
                 JSGlobalObject* globalObject,
                 PassRefPtr<SourceProvider> sourceProvider,
@@ -1311,6 +1344,15 @@ class EvalCodeBlock : public GlobalCodeBlock {
 
 class FunctionCodeBlock : public CodeBlock {
  public:
+  FunctionCodeBlock(CopyParsedBlockTag, FunctionCodeBlock& other)
+      : CodeBlock(CopyParsedBlock, other, other.sharedSymbolTable()) {
+    // The fact that we have to do this is yucky, but is necessary because of
+    // the
+    // class hierarchy issues described in the comment block for the main
+    // constructor, below.
+    sharedSymbolTable()->ref();
+  }
+
   // Rather than using the usual RefCounted::create idiom for SharedSymbolTable
   // we just use new
   // as we need to initialise the CodeBlock before we could initialise any
@@ -1342,6 +1384,25 @@ class FunctionCodeBlock : public CodeBlock {
   virtual CodeBlock* replacement();
   virtual bool canCompileWithDFG();
 #endif
+};
+
+// Use this if you want to copy a code block and you're paranoid about a GC
+// happening.
+class BytecodeDestructionBlocker {
+ public:
+  BytecodeDestructionBlocker(CodeBlock* codeBlock)
+      : m_codeBlock(codeBlock),
+        m_oldValueOfShouldDiscardBytecode(codeBlock->m_shouldDiscardBytecode) {
+    codeBlock->m_shouldDiscardBytecode = false;
+  }
+
+  ~BytecodeDestructionBlocker() {
+    m_codeBlock->m_shouldDiscardBytecode = m_oldValueOfShouldDiscardBytecode;
+  }
+
+ private:
+  CodeBlock* m_codeBlock;
+  bool m_oldValueOfShouldDiscardBytecode;
 };
 
 inline Register& ExecState::r(int index) {

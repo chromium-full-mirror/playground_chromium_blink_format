@@ -519,6 +519,8 @@ class FunctionExecutable : public ScriptExecutable {
     return *m_codeBlockForConstruct;
   }
 
+  FunctionCodeBlock* codeBlockWithBytecodeFor(CodeSpecializationKind);
+
   PassOwnPtr<FunctionCodeBlock> produceCodeBlockFor(ScopeChainNode*,
                                                     CompilationKind,
                                                     CodeSpecializationKind,
@@ -623,9 +625,9 @@ class FunctionExecutable : public ScriptExecutable {
     return generatedBytecodeForConstruct();
   }
 
-  CodeBlock* baselineCodeBlockFor(CodeSpecializationKind);
+  FunctionCodeBlock* baselineCodeBlockFor(CodeSpecializationKind);
 
-  CodeBlock* profiledCodeBlockFor(CodeSpecializationKind kind) {
+  FunctionCodeBlock* profiledCodeBlockFor(CodeSpecializationKind kind) {
     return baselineCodeBlockFor(kind);
   }
 
