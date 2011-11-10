@@ -32,8 +32,6 @@ class SVGPolylineElement : public SVGPolyElement {
 
  private:
   SVGPolylineElement(const QualifiedName&, Document*);
-
-  virtual void toPathData(Path&) const;
 };
 
 }  // namespace WebCore

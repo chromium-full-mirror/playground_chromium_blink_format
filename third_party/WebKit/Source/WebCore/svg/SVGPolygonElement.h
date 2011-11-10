@@ -32,8 +32,6 @@ class SVGPolygonElement : public SVGPolyElement {
 
  private:
   SVGPolygonElement(const QualifiedName&, Document*);
-
-  virtual void toPathData(Path&) const;
 };
 
 }  // namespace WebCore
