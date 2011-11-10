@@ -51,6 +51,7 @@ class QtPinchGestureRecognizer : public QtGestureRecognizer {
   };
 
   QtPinchGestureRecognizer(QtViewportInteractionEngine*);
+  void setViewportInteractionEngine(QtViewportInteractionEngine*);
   bool recognize(const QTouchEvent*);
   void reset();
 

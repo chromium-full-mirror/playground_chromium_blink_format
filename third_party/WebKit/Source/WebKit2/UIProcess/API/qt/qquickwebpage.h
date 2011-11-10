@@ -18,30 +18,28 @@
  *
  */
 
-#ifndef qtouchwebpage_h
-#define qtouchwebpage_h
+#ifndef qquickwebpage_h
+#define qquickwebpage_h
 
 #include "qwebkitglobal.h"
 
-#include <QtDeclarative/qquickitem.h>
-#include <QSharedPointer>
+#include <QtCore/QSharedPointer>
+#include <QtDeclarative/QQuickItem>
 
-class QTouchWebPagePrivate;
+class QQuickWebView;
+class QQuickWebPagePrivate;
 class QWebNavigationController;
 class QWebPreferences;
 
 namespace WebKit {
-class QtTouchViewInterface;
+class QtViewInterface;
 }
 
-class QWEBKIT_EXPORT QTouchWebPage : public QQuickItem {
+class QWEBKIT_EXPORT QQuickWebPage : public QQuickItem {
   Q_OBJECT
  public:
-  QTouchWebPage(QQuickItem* parent = 0);
-
-  virtual ~QTouchWebPage();
-
-  virtual bool event(QEvent*);
+  QQuickWebPage(QQuickItem* parent = 0);
+  virtual ~QQuickWebPage();
 
  protected:
   virtual void keyPressEvent(QKeyEvent*);
@@ -49,8 +47,20 @@ class QWEBKIT_EXPORT QTouchWebPage : public QQuickItem {
   virtual void inputMethodEvent(QInputMethodEvent*);
   virtual void focusInEvent(QFocusEvent*);
   virtual void focusOutEvent(QFocusEvent*);
+  virtual void mousePressEvent(QMouseEvent*);
+  virtual void mouseMoveEvent(QMouseEvent*);
+  virtual void mouseReleaseEvent(QMouseEvent*);
+  virtual void mouseDoubleClickEvent(QMouseEvent*);
+  virtual void wheelEvent(QWheelEvent*);
+  virtual void hoverEnterEvent(QHoverEvent*);
+  virtual void hoverMoveEvent(QHoverEvent*);
+  virtual void hoverLeaveEvent(QHoverEvent*);
+  virtual void dragMoveEvent(QDragMoveEvent*);
+  virtual void dragEnterEvent(QDragEnterEvent*);
+  virtual void dragLeaveEvent(QDragLeaveEvent*);
+  virtual void dropEvent(QDropEvent*);
   virtual void touchEvent(QTouchEvent*);
-
+  virtual bool event(QEvent*);
   virtual void geometryChanged(const QRectF&, const QRectF&);
   virtual void itemChange(ItemChange, const ItemChangeData&);
 
@@ -58,11 +68,11 @@ class QWEBKIT_EXPORT QTouchWebPage : public QQuickItem {
   Q_PRIVATE_SLOT(d, void _q_onAfterSceneRender());
   Q_PRIVATE_SLOT(d, void _q_onSceneGraphInitialized());
 
-  void initSceneGraphConnections();
-
-  QTouchWebPagePrivate* d;
-  friend class QTouchWebViewPrivate;
-  friend class WebKit::QtTouchViewInterface;
+  QQuickWebPagePrivate* d;
+  friend class QQuickWebViewPrivate;
+  friend class WebKit::QtViewInterface;
 };
 
-#endif /* qtouchwebpage_h */
+QML_DECLARE_TYPE(QQuickWebPage)
+
+#endif /* qquickwebpage_h */
