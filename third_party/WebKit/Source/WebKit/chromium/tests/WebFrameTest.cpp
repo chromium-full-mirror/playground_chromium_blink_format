@@ -57,11 +57,11 @@ class WebFrameTest : public testing::Test {
   virtual void TearDown() { webkit_support::UnregisterAllMockedURLs(); }
 
   void registerMockedHttpURLLoad(const std::string& fileName) {
-    FrameTestHelpers::registerMockedURLLoad(m_baseURL, fileName);
+    FrameTestHelpers::registerMockedURLLoadAsHTML(m_baseURL, fileName);
   }
 
   void registerMockedChromeURLLoad(const std::string& fileName) {
-    FrameTestHelpers::registerMockedURLLoad(m_chromeURL, fileName);
+    FrameTestHelpers::registerMockedURLLoadAsHTML(m_chromeURL, fileName);
   }
 
  protected:
@@ -170,7 +170,7 @@ TEST_F(WebFrameTest, ReloadDoesntSetRedirect) {
 
   TestReloadDoesntRedirectWebFrameClient webFrameClient;
   WebView* webView = FrameTestHelpers::createWebViewAndLoad(
-      m_baseURL + "form.html", false, &webFrameClient);
+      m_baseURL + "form.html", false, 0, &webFrameClient);
 
   webView->mainFrame()->reload(true);
   // start reload before request is delivered.
@@ -258,7 +258,7 @@ TEST_F(WebFrameTest, ContextNotificationsLoadUnload) {
   // notifications.
   ContextLifetimeTestWebFrameClient webFrameClient;
   WebView* webView = FrameTestHelpers::createWebViewAndLoad(
-      m_baseURL + "context_notifications_test.html", true, &webFrameClient);
+      m_baseURL + "context_notifications_test.html", true, 0, &webFrameClient);
 
   WebFrame* mainFrame = webView->mainFrame();
   WebFrame* childFrame = mainFrame->firstChild();
@@ -303,7 +303,7 @@ TEST_F(WebFrameTest, ContextNotificationsReload) {
 
   ContextLifetimeTestWebFrameClient webFrameClient;
   WebView* webView = FrameTestHelpers::createWebViewAndLoad(
-      m_baseURL + "context_notifications_test.html", true, &webFrameClient);
+      m_baseURL + "context_notifications_test.html", true, 0, &webFrameClient);
 
   // Refresh, we should get two release notifications and two more create
   // notifications.
@@ -351,7 +351,7 @@ TEST_F(WebFrameTest, ContextNotificationsIsolatedWorlds) {
 
   ContextLifetimeTestWebFrameClient webFrameClient;
   WebView* webView = FrameTestHelpers::createWebViewAndLoad(
-      m_baseURL + "context_notifications_test.html", true, &webFrameClient);
+      m_baseURL + "context_notifications_test.html", true, 0, &webFrameClient);
 
   // Add an isolated world.
   webFrameClient.reset();
