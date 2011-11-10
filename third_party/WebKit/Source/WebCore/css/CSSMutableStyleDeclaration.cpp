@@ -42,39 +42,21 @@ using namespace std;
 namespace WebCore {
 
 CSSMutableStyleDeclaration::CSSMutableStyleDeclaration()
-    : CSSStyleDeclaration(0, /* isMutable */ true),
-      m_node(0),
-      m_strictParsing(false)
-#ifndef NDEBUG
-      ,
-      m_iteratorCount(0)
-#endif
-{
+    : CSSStyleDeclaration(0, /* isMutable */ true), m_node(0) {
+  // This constructor is used for various inline style declarations, so disable
+  // strict parsing.
+  m_strictParsing = false;
 }
 
 CSSMutableStyleDeclaration::CSSMutableStyleDeclaration(CSSRule* parent)
-    : CSSStyleDeclaration(parent, /* isMutable */ true),
-      m_node(0),
-      m_strictParsing(!parent || parent->useStrictParsing())
-#ifndef NDEBUG
-      ,
-      m_iteratorCount(0)
-#endif
-{
-}
+    : CSSStyleDeclaration(parent, /* isMutable */ true), m_node(0) {}
 
 CSSMutableStyleDeclaration::CSSMutableStyleDeclaration(
     CSSRule* parent,
     const Vector<CSSProperty>& properties)
     : CSSStyleDeclaration(parent, /* isMutable */ true),
       m_properties(properties),
-      m_node(0),
-      m_strictParsing(!parent || parent->useStrictParsing())
-#ifndef NDEBUG
-      ,
-      m_iteratorCount(0)
-#endif
-{
+      m_node(0) {
   m_properties.shrinkToFit();
   // FIXME: This allows duplicate properties.
 }
@@ -83,14 +65,7 @@ CSSMutableStyleDeclaration::CSSMutableStyleDeclaration(
     CSSRule* parent,
     const CSSProperty* const* properties,
     int numProperties)
-    : CSSStyleDeclaration(parent, /* isMutable */ true),
-      m_node(0),
-      m_strictParsing(!parent || parent->useStrictParsing())
-#ifndef NDEBUG
-      ,
-      m_iteratorCount(0)
-#endif
-{
+    : CSSStyleDeclaration(parent, /* isMutable */ true), m_node(0) {
   m_properties.reserveInitialCapacity(numProperties);
   HashMap<int, bool> candidates;
   for (int i = 0; i < numProperties; ++i) {
