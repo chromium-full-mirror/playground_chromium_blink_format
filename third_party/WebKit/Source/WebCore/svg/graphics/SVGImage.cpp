@@ -162,6 +162,9 @@ void SVGImage::drawSVGToImageBuffer(ImageBuffer* buffer,
   ASSERT(buffer);
   ASSERT(!size.isEmpty());
 
+  if (!m_page)
+    return;
+
   Frame* frame = m_page->mainFrame();
   SVGSVGElement* rootElement =
       static_cast<SVGDocument*>(frame->document())->rootElement();

@@ -35,10 +35,6 @@ class SVGRadialGradientElement : public SVGGradientElement {
                                                      Document*);
 
   bool collectGradientAttributes(RadialGradientAttributes&);
-  void calculateFocalCenterPointsAndRadius(const RadialGradientAttributes&,
-                                           FloatPoint& focalPoint,
-                                           FloatPoint& centerPoint,
-                                           float& radius);
 
  private:
   SVGRadialGradientElement(const QualifiedName&, Document*);

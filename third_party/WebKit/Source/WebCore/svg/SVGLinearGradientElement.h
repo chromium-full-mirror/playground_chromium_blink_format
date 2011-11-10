@@ -35,9 +35,6 @@ class SVGLinearGradientElement : public SVGGradientElement {
                                                      Document*);
 
   bool collectGradientAttributes(LinearGradientAttributes&);
-  void calculateStartEndPoints(const LinearGradientAttributes&,
-                               FloatPoint& startPoint,
-                               FloatPoint& endPoint);
 
  private:
   SVGLinearGradientElement(const QualifiedName&, Document*);

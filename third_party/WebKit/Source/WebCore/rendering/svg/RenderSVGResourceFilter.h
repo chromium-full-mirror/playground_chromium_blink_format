@@ -78,7 +78,7 @@ class RenderSVGResourceFilter : public RenderSVGResourceContainer {
 
   virtual FloatRect resourceBoundingBox(RenderObject*);
 
-  PassRefPtr<SVGFilterBuilder> buildPrimitives(Filter*);
+  PassRefPtr<SVGFilterBuilder> buildPrimitives(SVGFilter*);
 
   SVGUnitTypes::SVGUnitType filterUnits() const {
     return static_cast<SVGFilterElement*>(node())->filterUnits();

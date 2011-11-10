@@ -24,11 +24,7 @@
 #include "FloatRect.h"
 #include "FloatSize.h"
 #include "ImageBuffer.h"
-
-#include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
-#include <wtf/RefPtr.h>
-#include <wtf/text/StringHash.h>
 
 namespace WebCore {
 
@@ -61,10 +57,6 @@ class Filter : public RefCounted<Filter> {
   virtual FloatPoint mapAbsolutePointToLocalPoint(const FloatPoint&) const {
     return FloatPoint();
   }
-
-  virtual FloatRect filterRegionInUserSpace() const { return FloatRect(); }
-
-  virtual bool effectBoundingBoxMode() const = 0;
 
  private:
   OwnPtr<ImageBuffer> m_sourceImage;

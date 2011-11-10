@@ -44,23 +44,26 @@ bool RenderSVGResourceLinearGradient::collectGradientAttributes(
       ->collectGradientAttributes(m_attributes);
 }
 
+FloatPoint RenderSVGResourceLinearGradient::startPoint(
+    const LinearGradientAttributes& attributes) const {
+  return SVGLengthContext::resolvePoint(static_cast<const SVGElement*>(node()),
+                                        attributes.gradientUnits(),
+                                        attributes.x1(), attributes.y1());
+}
+
+FloatPoint RenderSVGResourceLinearGradient::endPoint(
+    const LinearGradientAttributes& attributes) const {
+  return SVGLengthContext::resolvePoint(static_cast<const SVGElement*>(node()),
+                                        attributes.gradientUnits(),
+                                        attributes.x2(), attributes.y2());
+}
+
 void RenderSVGResourceLinearGradient::buildGradient(
-    GradientData* gradientData,
-    SVGGradientElement* gradientElement) const {
-  SVGLinearGradientElement* linearGradientElement =
-      static_cast<SVGLinearGradientElement*>(gradientElement);
-
-  // Determine gradient start/end points
-  FloatPoint startPoint;
-  FloatPoint endPoint;
-  linearGradientElement->calculateStartEndPoints(m_attributes, startPoint,
-                                                 endPoint);
-
-  gradientData->gradient = Gradient::create(startPoint, endPoint);
+    GradientData* gradientData) const {
+  gradientData->gradient =
+      Gradient::create(startPoint(m_attributes), endPoint(m_attributes));
   gradientData->gradient->setSpreadMethod(
       platformSpreadMethodFromSVGType(m_attributes.spreadMethod()));
-
-  // Add stops
   addStops(gradientData, m_attributes.stops());
 }
 }
