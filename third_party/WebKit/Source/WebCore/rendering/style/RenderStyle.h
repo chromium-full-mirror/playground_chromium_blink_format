@@ -1334,6 +1334,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   bool hasFilter() const {
     return !rareNonInheritedData->m_filter->m_operations.operations().isEmpty();
   }
+#else
+  bool hasFilter() const { return false; }
 #endif
 
   // attribute setter methods

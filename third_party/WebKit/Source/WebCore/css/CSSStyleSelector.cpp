@@ -1765,7 +1765,7 @@ void CSSStyleSelector::adjustRenderStyle(RenderStyle* style,
   if (style->hasAutoZIndex() &&
       ((e && e->document()->documentElement() == e) ||
        style->opacity() < 1.0f || style->hasTransformRelatedProperty() ||
-       style->hasMask() || style->boxReflect()))
+       style->hasMask() || style->boxReflect() || style->hasFilter()))
     style->setZIndex(0);
 
   // Textarea considers overflow visible as auto.

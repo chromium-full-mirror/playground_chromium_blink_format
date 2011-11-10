@@ -78,7 +78,7 @@ class RenderBoxModelObject : public RenderObject {
   virtual bool requiresLayer() const {
     return isRoot() || isPositioned() || isRelPositioned() || isTransparent() ||
            hasOverflowClip() || hasTransform() || hasMask() ||
-           hasReflection() || style()->specifiesColumns();
+           hasReflection() || hasFilter() || style()->specifiesColumns();
   }
 
   // This will work on inlines to return the bounding box of all of the lines'

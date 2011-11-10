@@ -52,6 +52,9 @@
 
 namespace WebCore {
 
+#if ENABLE(CSS_FILTERS)
+class FilterEffectRenderer;
+#endif
 class HitTestRequest;
 class HitTestResult;
 class HitTestingTransformState;
@@ -467,6 +470,10 @@ class RenderLayer : public ScrollableArea {
     PaintLayerTemporaryClipRects = 1 << 2,
     PaintLayerPaintingReflection = 1 << 3,
     PaintLayerPaintingOverlayScrollbars = 1 << 4
+#if ENABLE(CSS_FILTERS)
+    ,
+    PaintLayerPaintingFilter = 1 << 5
+#endif
   };
 
   typedef unsigned PaintLayerFlags;
@@ -590,7 +597,11 @@ class RenderLayer : public ScrollableArea {
     return m_transform && !m_transform->isAffine();
   }
 
-  // Overloaded new operator.  Derived classes must override operator new
+#if ENABLE(CSS_FILTERS)
+  bool hasFilter() const { return renderer()->hasFilter(); }
+#endif
+
+  // Overloaded new operator. Derived classes must override operator new
   // in order to allocate out of the RenderArena.
   void* operator new(size_t, RenderArena*) throw();
 
@@ -829,6 +840,11 @@ class RenderLayer : public ScrollableArea {
   bool paintingInsideReflection() const { return m_paintingInsideReflection; }
   void setPaintingInsideReflection(bool b) { m_paintingInsideReflection = b; }
 
+#if ENABLE(CSS_FILTERS)
+  void updateOrRemoveFilterEffect();
+  void updateFilterBackingStore();
+#endif
+
   void parentClipRects(
       const RenderLayer* rootLayer,
       RenderRegion*,
@@ -1007,6 +1023,10 @@ class RenderLayer : public ScrollableArea {
 
   // May ultimately be extended to many replicas (with their own paint order).
   RenderReplica* m_reflection;
+
+#if ENABLE(CSS_FILTERS)
+  RefPtr<FilterEffectRenderer> m_filter;
+#endif
 
   // Renderers to hold our custom scroll corner and resizer.
   RenderScrollbarPart* m_scrollCorner;
