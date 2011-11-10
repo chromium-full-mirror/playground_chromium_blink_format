@@ -680,8 +680,7 @@ void SVGUseElement::buildShadowAndInstanceTree(
 void SVGUseElement::detachInstance() {
   if (!m_targetElementInstance)
     return;
-  m_targetElementInstance->clearUseElements();
-  m_targetElementInstance->clearChildren();
+  m_targetElementInstance->detach();
   m_targetElementInstance = 0;
 }
 
