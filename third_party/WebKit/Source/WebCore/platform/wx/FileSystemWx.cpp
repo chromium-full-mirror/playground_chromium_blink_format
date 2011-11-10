@@ -108,6 +108,10 @@ String openTemporaryFile(const String& prefix, PlatformFileHandle& handle) {
   return String(sFilename);
 }
 
+PlatformFileHandle openFile(const String& path, FileOpenMode mode) {
+  notImplemented();
+}
+
 void closeFile(PlatformFileHandle& handle) {
   if (handle && handle != invalidPlatformFileHandle)
     delete handle;
