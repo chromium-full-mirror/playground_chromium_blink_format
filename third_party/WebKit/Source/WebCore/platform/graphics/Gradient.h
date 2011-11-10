@@ -150,6 +150,8 @@ class Gradient : public Generator {
 #if USE(CG)
   void paint(CGContextRef);
   void paint(GraphicsContext*);
+#elif USE(CAIRO)
+  PlatformGradient platformGradient(float globalAlpha);
 #endif
 
  private:
@@ -179,6 +181,10 @@ class Gradient : public Generator {
   AffineTransform m_gradientSpaceTransformation;
 
   PlatformGradient m_gradient;
+
+#if USE(CAIRO)
+  float m_platformGradientAlpha;
+#endif
 };
 
 }  // namespace
