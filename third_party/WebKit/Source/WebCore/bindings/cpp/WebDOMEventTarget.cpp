@@ -83,27 +83,25 @@ WebCore::EventTarget* WebDOMEventTarget::impl() const {
     return WebDOM##type(target ? target->to##type() : 0); \
   }
 
-ConvertTo(Node) ConvertTo(DOMWindow) ConvertTo(XMLHttpRequest)
-    ConvertTo(XMLHttpRequestUpload) ConvertTo(MessagePort)
-        ConvertTo(EventSource) ConvertTo(DOMApplicationCache)
+ConvertTo(Node) ConvertTo(DOMWindow)
 #if ENABLE(WORKERS)
-            ConvertTo(Worker) ConvertTo(DedicatedWorkerContext)
+    ConvertTo(Worker) ConvertTo(DedicatedWorkerContext)
 #endif
 
 #if ENABLE(SHARED_WORKERS)
-                ConvertTo(SharedWorker) ConvertTo(SharedWorkerContext)
+        ConvertTo(SharedWorker) ConvertTo(SharedWorkerContext)
 #endif
 
 #if ENABLE(NOTIFICATIONS)
-                    ConvertTo(Notification)
+            ConvertTo(Notification)
 #endif
 
 #if ENABLE(WEB_SOCKETS)
-                        ConvertTo(WebSocket)
+                ConvertTo(WebSocket)
 #endif
 
-                            WebCore::EventTarget* toWebCore(
-                                const WebDOMEventTarget& wrapper) {
+                    WebCore::EventTarget* toWebCore(
+                        const WebDOMEventTarget& wrapper) {
   return wrapper.impl();
 }
 
@@ -114,18 +112,6 @@ WebDOMEventTarget toWebKit(WebCore::EventTarget* value) {
   if (WebCore::DOMWindow* window = value->toDOMWindow())
     return toWebKit(window);
 
-  if (WebCore::XMLHttpRequest* xhr = value->toXMLHttpRequest())
-    return toWebKit(xhr);
-
-  if (WebCore::XMLHttpRequestUpload* upload = value->toXMLHttpRequestUpload())
-    return toWebKit(upload);
-
-  if (WebCore::MessagePort* messagePort = value->toMessagePort())
-    return toWebKit(messagePort);
-
-  if (WebCore::EventSource* eventSource = value->toEventSource())
-    return toWebKit(eventSource);
-
 #if ENABLE(SVG) && 0
   // FIXME: Enable once SVG bindings are generated.
   // SVGElementInstance supports both toSVGElementInstance and toNode since so
@@ -133,9 +119,6 @@ WebDOMEventTarget toWebKit(WebCore::EventTarget* value) {
   if (WebCore::SVGElementInstance* instance = value->toSVGElementInstance())
     return toWebKit(instance);
 #endif
-
-  if (WebCore::DOMApplicationCache* cache = value->toDOMApplicationCache())
-    return toWebKit(cache);
 
 #if ENABLE(WORKERS)
   if (WebCore::Worker* worker = value->toWorker())

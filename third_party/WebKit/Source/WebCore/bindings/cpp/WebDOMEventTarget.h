@@ -51,12 +51,6 @@ class WebDOMEventTarget : public WebDOMObject {
 
   WebDOMNode toNode();
   WebDOMDOMWindow toDOMWindow();
-  WebDOMXMLHttpRequest toXMLHttpRequest();
-  WebDOMXMLHttpRequestUpload toXMLHttpRequestUpload();
-  WebDOMMessagePort toMessagePort();
-
-  WebDOMEventSource toEventSource();
-  WebDOMDOMApplicationCache toDOMApplicationCache();
   WebDOMWorker toWorker();
   WebDOMDedicatedWorkerContext toDedicatedWorkerContext();
   WebDOMSharedWorker toSharedWorker();
