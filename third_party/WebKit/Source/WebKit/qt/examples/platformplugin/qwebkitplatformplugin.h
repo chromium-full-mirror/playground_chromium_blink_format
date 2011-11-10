@@ -30,8 +30,10 @@
 #include <QMediaPlayer>
 #endif
 #include <QtCore/QObject>
+#include <QtCore/QRect>
 #include <QtCore/QUrl>
 #include <QtGui/QColor>
+#include <QtGui/QFont>
 
 class QWebSelectData {
  public:
@@ -59,6 +61,8 @@ class QWebSelectMethod : public QObject {
 
   virtual void show(const QWebSelectData&) = 0;
   virtual void hide() = 0;
+  virtual void setGeometry(const QRect&) = 0;
+  virtual void setFont(const QFont&) = 0;
 
  Q_SIGNALS:
   void selectItem(int index, bool allowMultiplySelections, bool shift);
@@ -181,7 +185,7 @@ class QWebKitPlatformPlugin {
 
 QT_BEGIN_NAMESPACE
 Q_DECLARE_INTERFACE(QWebKitPlatformPlugin,
-                    "com.nokia.Qt.WebKit.PlatformPlugin/1.7");
+                    "com.nokia.Qt.WebKit.PlatformPlugin/1.8");
 QT_END_NAMESPACE
 
 #endif  // QWEBKITPLATFORMPLUGIN_H
