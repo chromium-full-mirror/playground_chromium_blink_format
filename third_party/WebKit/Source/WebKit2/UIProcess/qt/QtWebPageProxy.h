@@ -132,7 +132,8 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
       WebKit::WebPageProxy*);
 
   virtual void setFindIndicator(PassRefPtr<WebKit::FindIndicator>,
-                                bool fadeOut);
+                                bool fadeOut,
+                                bool animate);
 
   virtual void didCommitLoadForMainFrame(bool useCustomRepresentation);
   virtual void didFinishLoadingDataForCustomRepresentation(

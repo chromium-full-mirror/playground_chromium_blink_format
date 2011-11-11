@@ -508,8 +508,9 @@ PassRefPtr<WebContextMenuProxy> QtWebPageProxy::createContextMenuProxy(
   return WebContextMenuProxyQt::create(m_webPageProxy.get(), m_viewInterface);
 }
 
-void QtWebPageProxy::setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut) {
-}
+void QtWebPageProxy::setFindIndicator(PassRefPtr<FindIndicator>,
+                                      bool fadeOut,
+                                      bool animate) {}
 
 void QtWebPageProxy::didCommitLoadForMainFrame(bool useCustomRepresentation) {}
 
