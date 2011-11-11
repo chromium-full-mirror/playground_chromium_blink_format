@@ -1546,7 +1546,10 @@ PassRefPtr<WebContextMenuProxy> WebView::createContextMenuProxy(
 }
 
 void WebView::setFindIndicator(PassRefPtr<FindIndicator> prpFindIndicator,
-                               bool fadeOut) {
+                               bool fadeOut,
+                               bool animate) {
+  UNUSED_PARAM(animate);
+
   if (!m_findIndicatorCallback)
     return;
 
