@@ -615,7 +615,7 @@ static void enqueueAttributesMutationRecord(Element* element,
                                             const AtomicString& oldValue) {
   HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions> observers;
   element->getRegisteredMutationObserversOfType(
-      observers, WebKitMutationObserver::Attributes);
+      observers, WebKitMutationObserver::Attributes, name.localName());
   if (observers.isEmpty())
     return;
 

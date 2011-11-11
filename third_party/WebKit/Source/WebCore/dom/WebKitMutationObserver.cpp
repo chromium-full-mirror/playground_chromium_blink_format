@@ -59,15 +59,16 @@ WebKitMutationObserver::~WebKitMutationObserver() {
 
 bool WebKitMutationObserver::validateOptions(MutationObserverOptions options) {
   return (options & (Attributes | CharacterData | ChildList)) &&
-         ((options & Attributes) || !(options & AttributeOldValue))
-         // FIXME: Uncomment the line below once attributeFilter is supported.
-         // && ((options & Attributes) || !(options & AttributeFilter))
-         && ((options & CharacterData) || !(options & CharacterDataOldValue));
+         ((options & Attributes) || !(options & AttributeOldValue)) &&
+         ((options & Attributes) || !(options & AttributeFilter)) &&
+         ((options & CharacterData) || !(options & CharacterDataOldValue));
 }
 
-void WebKitMutationObserver::observe(Node* node,
-                                     MutationObserverOptions options,
-                                     ExceptionCode& ec) {
+void WebKitMutationObserver::observe(
+    Node* node,
+    MutationObserverOptions options,
+    const HashSet<AtomicString>& attributeFilter,
+    ExceptionCode& ec) {
   if (!node) {
     ec = NOT_FOUND_ERR;
     return;
@@ -82,7 +83,7 @@ void WebKitMutationObserver::observe(Node* node,
 
   MutationObserverRegistration* registration =
       node->registerMutationObserver(this);
-  registration->resetObservation(options);
+  registration->resetObservation(options, attributeFilter);
 
   if (registration->isSubtree())
     node->document()->addSubtreeMutationObserverTypes(
