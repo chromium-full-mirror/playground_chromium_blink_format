@@ -24,12 +24,12 @@
 
 #include "RenderTheme.h"
 
-#include <QStyle>
+#include <QBrush>
+#include <QSharedPointer>
+#include <QString>
 
 QT_BEGIN_NAMESPACE
-class QLineEdit;
 class QPainter;
-class QWidget;
 QT_END_NAMESPACE
 
 namespace WebCore {
@@ -39,22 +39,20 @@ class RenderProgress;
 #endif
 class RenderStyle;
 class HTMLMediaElement;
-class ScrollbarThemeQt;
+class StylePainter;
 
 class RenderThemeQt : public RenderTheme {
- private:
-  RenderThemeQt(Page* page);
-  virtual ~RenderThemeQt();
-
  public:
-  static PassRefPtr<RenderTheme> create(Page*);
+  RenderThemeQt(Page*);
+
+  static bool useMobileTheme();
 
   String extraDefaultStyleSheet();
 
   virtual bool supportsHover(const RenderStyle*) const;
-  virtual bool supportsFocusRing(const RenderStyle* style) const;
+  virtual bool supportsFocusRing(const RenderStyle*) const;
 
-  virtual int baselinePosition(const RenderObject* o) const;
+  virtual int baselinePosition(const RenderObject*) const;
 
   // A method asking if the control changes its tint when the window has focus
   // or not.
@@ -63,7 +61,7 @@ class RenderThemeQt : public RenderTheme {
   // A general method asking if any control tinting is supported at all.
   virtual bool supportsControlTints() const;
 
-  virtual void adjustRepaintRect(const RenderObject* o, IntRect& r);
+  virtual void adjustRepaintRect(const RenderObject*, IntRect&);
 
   // The platform selection color.
   virtual Color platformActiveSelectionBackgroundColor() const;
@@ -85,35 +83,21 @@ class RenderThemeQt : public RenderTheme {
   virtual bool isControlStyled(const RenderStyle*,
                                const BorderData&,
                                const FillLayer&,
-                               const Color& backgroundColor) const;
-#if USE(QT_MOBILE_THEME)
-  virtual int popupInternalPaddingBottom(RenderStyle*) const;
-#endif
+                               const Color&) const;
 
 #if ENABLE(VIDEO)
   virtual String extraMediaControlsStyleSheet();
 #endif
 
-  QStyle* qStyle() const;
-
  protected:
-  virtual bool paintCheckbox(RenderObject* o,
-                             const PaintInfo& i,
-                             const IntRect& r);
+  virtual bool paintCheckbox(RenderObject*, const PaintInfo&, const IntRect&);
   virtual void setCheckboxSize(RenderStyle*) const;
 
-  virtual bool paintRadio(RenderObject* o,
-                          const PaintInfo& i,
-                          const IntRect& r);
+  virtual bool paintRadio(RenderObject*, const PaintInfo&, const IntRect&);
   virtual void setRadioSize(RenderStyle*) const;
 
-  virtual void adjustButtonStyle(CSSStyleSelector*,
-                                 RenderStyle*,
-                                 Element*) const;
-  virtual bool paintButton(RenderObject*, const PaintInfo&, const IntRect&);
   virtual void setButtonSize(RenderStyle*) const;
 
-  virtual bool paintTextField(RenderObject*, const PaintInfo&, const IntRect&);
   virtual void adjustTextFieldStyle(CSSStyleSelector*,
                                     RenderStyle*,
                                     Element*) const;
@@ -123,16 +107,10 @@ class RenderThemeQt : public RenderTheme {
                                    RenderStyle*,
                                    Element*) const;
 
-  virtual bool paintMenuList(RenderObject* o,
-                             const PaintInfo& i,
-                             const IntRect& r);
   virtual void adjustMenuListStyle(CSSStyleSelector*,
                                    RenderStyle*,
                                    Element*) const;
 
-  virtual bool paintMenuListButton(RenderObject*,
-                                   const PaintInfo&,
-                                   const IntRect&);
   virtual void adjustMenuListButtonStyle(CSSStyleSelector*,
                                          RenderStyle*,
                                          Element*) const;
@@ -141,21 +119,14 @@ class RenderThemeQt : public RenderTheme {
   virtual void adjustProgressBarStyle(CSSStyleSelector*,
                                       RenderStyle*,
                                       Element*) const;
-  virtual bool paintProgressBar(RenderObject*,
-                                const PaintInfo&,
-                                const IntRect&);
+  // Returns the repeat interval of the animation for the progress bar.
+  virtual double animationRepeatIntervalForProgressBar(RenderProgress*) const;
 #endif
 
-  virtual bool paintSliderTrack(RenderObject*,
-                                const PaintInfo&,
-                                const IntRect&);
   virtual void adjustSliderTrackStyle(CSSStyleSelector*,
                                       RenderStyle*,
                                       Element*) const;
 
-  virtual bool paintSliderThumb(RenderObject*,
-                                const PaintInfo&,
-                                const IntRect&);
   virtual void adjustSliderThumbStyle(CSSStyleSelector*,
                                       RenderStyle*,
                                       Element*) const;
@@ -192,18 +163,6 @@ class RenderThemeQt : public RenderTheme {
   virtual void adjustInnerSpinButtonStyle(CSSStyleSelector*,
                                           RenderStyle*,
                                           Element*) const;
-  virtual bool paintInnerSpinButton(RenderObject*,
-                                    const PaintInfo&,
-                                    const IntRect&);
-#endif
-
-#if ENABLE(PROGRESS_TAG)
-  // Returns the repeat interval of the animation for the progress bar.
-  virtual double animationRepeatIntervalForProgressBar(
-      RenderProgress* renderProgress) const;
-  // Returns the duration of the animation for the progress bar.
-  virtual double animationDurationForProgressBar(
-      RenderProgress* renderProgress) const;
 #endif
 
 #if ENABLE(VIDEO)
@@ -245,31 +204,25 @@ class RenderThemeQt : public RenderTheme {
     return true;
   }
 
- private:
-  void paintMediaBackground(QPainter* painter, const IntRect& r) const;
+  void paintMediaBackground(QPainter*, const IntRect&) const;
   double mediaControlsBaselineOpacity() const;
-  QColor getMediaControlForegroundColor(RenderObject* o = 0) const;
+  QColor getMediaControlForegroundColor(RenderObject* = 0) const;
 #endif
-  void computeSizeBasedOnStyle(RenderStyle* renderStyle) const;
+  virtual void computeSizeBasedOnStyle(RenderStyle*) const = 0;
 
- private:
   virtual String fileListNameForWidth(const Vector<String>& filenames,
                                       const Font&,
-                                      int width,
-                                      bool multipleFilesAllowed);
+                                      int width);
 
-  bool supportsFocus(ControlPart) const;
-
-  ControlPart initializeCommonQStyleOptions(QStyleOption&, RenderObject*) const;
-
-  void setButtonPadding(RenderStyle*) const;
-  void setPopupPadding(RenderStyle*) const;
+  virtual QRect inflateButtonRect(const QRect& originalRect) const;
 
   void setPaletteFromPageClientIfExists(QPalette&) const;
 
-  int findFrameLineWidth(QStyle* style) const;
+  virtual void setPopupPadding(RenderStyle*) const = 0;
 
-  QStyle* fallbackStyle() const;
+  virtual QSharedPointer<StylePainter> getStylePainter(const PaintInfo&) = 0;
+
+  bool supportsFocus(ControlPart) const;
 
   IntRect convertToPaintingRect(RenderObject* inputRenderer,
                                 const RenderObject* partRenderer,
@@ -278,45 +231,25 @@ class RenderThemeQt : public RenderTheme {
 
   Page* m_page;
 
-#ifdef Q_WS_MAC
-  int m_buttonFontPixelSize;
-#endif
   QString m_buttonFontFamily;
-
-  QStyle* m_fallbackStyle;
-  mutable QLineEdit* m_lineEdit;
 };
 
 class StylePainter {
  public:
-  explicit StylePainter(RenderThemeQt*, const PaintInfo&);
-  explicit StylePainter(ScrollbarThemeQt*, GraphicsContext*);
-  ~StylePainter();
+  virtual ~StylePainter();
 
-  bool isValid() const { return painter && style; }
+  bool isValid() const { return painter; }
 
   QPainter* painter;
-  QWidget* widget;
-  QStyle* style;
 
-  void drawPrimitive(QStyle::PrimitiveElement pe, const QStyleOption& opt) {
-    style->drawPrimitive(pe, &opt, painter, widget);
-  }
-  void drawControl(QStyle::ControlElement ce, const QStyleOption& opt) {
-    style->drawControl(ce, &opt, painter, widget);
-  }
-  void drawComplexControl(QStyle::ComplexControl cc,
-                          const QStyleOptionComplex& opt) {
-    style->drawComplexControl(cc, &opt, painter, widget);
-  }
+ protected:
+  StylePainter(RenderThemeQt*, const PaintInfo&);
+  StylePainter();
+  void init(GraphicsContext*);
 
  private:
-  void init(GraphicsContext* context, QStyle*);
-
   QBrush oldBrush;
   bool oldAntialiasing;
-
-  Q_DISABLE_COPY(StylePainter)
 };
 }
 
