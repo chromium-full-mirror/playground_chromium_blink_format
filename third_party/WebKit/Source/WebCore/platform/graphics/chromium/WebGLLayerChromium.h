@@ -34,6 +34,7 @@
 #if USE(ACCELERATED_COMPOSITING)
 
 #include "CanvasLayerChromium.h"
+#include "DrawingBuffer.h"
 
 namespace WebCore {
 
@@ -52,8 +53,10 @@ class WebGLLayerChromium : public CanvasLayerChromium {
   virtual void contentChanged();
   bool paintRenderedResultsToCanvas(ImageBuffer*);
 
-  void setContext(const GraphicsContext3D* context);
-  GraphicsContext3D* context() { return m_context; }
+  GraphicsContext3D* context() const;
+
+  void setDrawingBuffer(DrawingBuffer*);
+  DrawingBuffer* drawingBuffer() const { return m_drawingBuffer; }
 
  private:
   explicit WebGLLayerChromium(CCLayerDelegate*);
@@ -61,12 +64,13 @@ class WebGLLayerChromium : public CanvasLayerChromium {
 
   GraphicsContext3D* layerRendererContext();
 
-  // GraphicsContext3D::platformLayer has a side-effect of assigning itself
-  // to the layer. Because of that GraphicsContext3D's destructor will reset
-  // layer's context to 0.
-  GraphicsContext3D* m_context;
   bool m_textureChanged;
   bool m_textureUpdated;
+
+  // The DrawingBuffer holding the WebGL contents for this layer.
+  // A reference is not held here, because the DrawingBuffer already holds
+  // a reference to the WebGLLayerChromium.
+  DrawingBuffer* m_drawingBuffer;
 };
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

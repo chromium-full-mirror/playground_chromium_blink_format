@@ -453,7 +453,8 @@ void GraphicsContext3D::makeContextCurrent() {
 }
 
 void GraphicsContext3D::paintRenderingResultsToCanvas(
-    CanvasRenderingContext* context) {
+    CanvasRenderingContext* context,
+    DrawingBuffer*) {
   m_private->m_glWidget->makeCurrent();
   HTMLCanvasElement* canvas = context->canvas();
   ImageBuffer* imageBuffer = canvas->buffer();
@@ -462,7 +463,8 @@ void GraphicsContext3D::paintRenderingResultsToCanvas(
 }
 
 #if defined(QT_OPENGL_ES_2)
-PassRefPtr<ImageData> GraphicsContext3D::paintRenderingResultsToImageData() {
+PassRefPtr<ImageData> GraphicsContext3D::paintRenderingResultsToImageData(
+    DrawingBuffer*) {
   // FIXME: This needs to be implemented for proper non-premultiplied-alpha
   // support.
   return 0;

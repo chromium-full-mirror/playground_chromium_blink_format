@@ -132,7 +132,8 @@ bool GraphicsContext3D::isResourceSafe() {
 
 #if !PLATFORM(QT)
 void GraphicsContext3D::paintRenderingResultsToCanvas(
-    CanvasRenderingContext* context) {
+    CanvasRenderingContext* context,
+    DrawingBuffer*) {
   HTMLCanvasElement* canvas = context->canvas();
   ImageBuffer* imageBuffer = canvas->buffer();
 
@@ -166,7 +167,8 @@ bool GraphicsContext3D::paintCompositedResultsToCanvas(
   return false;
 }
 
-PassRefPtr<ImageData> GraphicsContext3D::paintRenderingResultsToImageData() {
+PassRefPtr<ImageData> GraphicsContext3D::paintRenderingResultsToImageData(
+    DrawingBuffer*) {
   // Reading premultiplied alpha would involve unpremultiplying, which is
   // lossy
   if (m_attrs.premultipliedAlpha)
