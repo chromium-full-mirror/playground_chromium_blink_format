@@ -427,7 +427,7 @@ void CCThreadProxy::beginFrameCompleteOnImplThread(
       new CCTextureUpdater(m_layerTreeHostImpl->contentsTextureAllocator()));
   m_layerTreeHost->updateCompositorResources(
       m_layerTreeHostImpl->context(), *m_currentTextureUpdaterOnImplThread);
-  CCLayerTreeHostCommon::applyScrollAndScale(m_layerTreeHostImpl->rootLayer(),
+  CCLayerTreeHostCommon::applyScrollAndScale(m_layerTreeHostImpl->scrollLayer(),
                                              *scrollInfo);
 
   m_schedulerOnImplThread->beginFrameComplete();

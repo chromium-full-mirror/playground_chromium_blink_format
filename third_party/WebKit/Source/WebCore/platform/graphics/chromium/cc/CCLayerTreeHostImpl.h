@@ -92,6 +92,8 @@ class CCLayerTreeHostImpl : public CCScrollController {
   CCLayerImpl* rootLayer() const { return m_rootLayerImpl.get(); }
   void setRootLayer(PassRefPtr<CCLayerImpl>);
 
+  CCLayerImpl* scrollLayer() const { return m_scrollLayerImpl.get(); }
+
   bool visible() const { return m_visible; }
   void setVisible(bool);
   void setHaveWheelEventHandlers(bool haveWheelEventHandlers) {
