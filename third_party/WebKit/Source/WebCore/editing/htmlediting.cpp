@@ -298,6 +298,10 @@ bool isBlock(const Node* node) {
   return node && node->renderer() && !node->renderer()->isInline();
 }
 
+bool isInline(const Node* node) {
+  return node && node->renderer() && node->renderer()->isInline();
+}
+
 // FIXME: Deploy this in all of the places where
 // enclosingBlockFlow/enclosingBlockFlowOrTableElement are used.
 // FIXME: Pass a position to this function.  The enclosing block of [table, x]
