@@ -205,8 +205,7 @@ static JSValue toJS(ExecState* exec,
 
 void JSWebGLRenderingContext::visitChildren(JSCell* cell,
                                             SlotVisitor& visitor) {
-  JSWebGLRenderingContext* thisObject =
-      static_cast<JSWebGLRenderingContext*>(cell);
+  JSWebGLRenderingContext* thisObject = jsCast<JSWebGLRenderingContext*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);

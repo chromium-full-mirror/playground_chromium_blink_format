@@ -147,7 +147,7 @@ void JSGlobalObject::put(JSCell* cell,
                          const Identifier& propertyName,
                          JSValue value,
                          PutPropertySlot& slot) {
-  JSGlobalObject* thisObject = static_cast<JSGlobalObject*>(cell);
+  JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(cell);
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(thisObject));
 
   if (thisObject->symbolTablePut(exec->globalData(), propertyName, value))
@@ -160,7 +160,7 @@ void JSGlobalObject::putWithAttributes(JSObject* object,
                                        const Identifier& propertyName,
                                        JSValue value,
                                        unsigned attributes) {
-  JSGlobalObject* thisObject = static_cast<JSGlobalObject*>(object);
+  JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(object);
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(thisObject));
 
   if (thisObject->symbolTablePutWithAttributes(exec->globalData(), propertyName,
@@ -184,7 +184,7 @@ void JSGlobalObject::defineGetter(JSObject* object,
                                   const Identifier& propertyName,
                                   JSObject* getterFunc,
                                   unsigned attributes) {
-  JSGlobalObject* thisObject = static_cast<JSGlobalObject*>(object);
+  JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(object);
   PropertySlot slot;
   if (!thisObject->symbolTableGet(propertyName, slot))
     JSVariableObject::defineGetter(thisObject, exec, propertyName, getterFunc,
@@ -196,7 +196,7 @@ void JSGlobalObject::defineSetter(JSObject* object,
                                   const Identifier& propertyName,
                                   JSObject* setterFunc,
                                   unsigned attributes) {
-  JSGlobalObject* thisObject = static_cast<JSGlobalObject*>(object);
+  JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(object);
   PropertySlot slot;
   if (!thisObject->symbolTableGet(propertyName, slot))
     JSVariableObject::defineSetter(thisObject, exec, propertyName, setterFunc,
@@ -545,7 +545,7 @@ void JSGlobalObject::resetPrototype(JSGlobalData& globalData,
 }
 
 void JSGlobalObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
-  JSGlobalObject* thisObject = static_cast<JSGlobalObject*>(cell);
+  JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
@@ -655,7 +655,7 @@ bool JSGlobalObject::getOwnPropertySlot(JSCell* cell,
                                         ExecState* exec,
                                         const Identifier& propertyName,
                                         PropertySlot& slot) {
-  JSGlobalObject* thisObject = static_cast<JSGlobalObject*>(cell);
+  JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(cell);
   if (getStaticFunctionSlot<JSVariableObject>(
           exec, ExecState::globalObjectTable(exec), thisObject, propertyName,
           slot))
@@ -667,7 +667,7 @@ bool JSGlobalObject::getOwnPropertyDescriptor(JSObject* object,
                                               ExecState* exec,
                                               const Identifier& propertyName,
                                               PropertyDescriptor& descriptor) {
-  JSGlobalObject* thisObject = static_cast<JSGlobalObject*>(object);
+  JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(object);
   if (getStaticFunctionDescriptor<JSVariableObject>(
           exec, ExecState::globalObjectTable(exec), thisObject, propertyName,
           descriptor))
@@ -676,7 +676,7 @@ bool JSGlobalObject::getOwnPropertyDescriptor(JSObject* object,
 }
 
 void JSGlobalObject::clearRareData(JSCell* cell) {
-  static_cast<JSGlobalObject*>(cell)->m_rareData.clear();
+  jsCast<JSGlobalObject*>(cell)->m_rareData.clear();
 }
 
 DynamicGlobalObjectScope::DynamicGlobalObjectScope(

@@ -80,7 +80,7 @@ void RegExpObject::finishCreation(JSGlobalObject* globalObject) {
 RegExpObject::~RegExpObject() {}
 
 void RegExpObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
-  RegExpObject* thisObject = static_cast<RegExpObject*>(cell);
+  RegExpObject* thisObject = jsCast<RegExpObject*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
@@ -97,7 +97,7 @@ bool RegExpObject::getOwnPropertySlot(JSCell* cell,
                                       const Identifier& propertyName,
                                       PropertySlot& slot) {
   return getStaticValueSlot<RegExpObject, JSObject>(
-      exec, ExecState::regExpTable(exec), static_cast<RegExpObject*>(cell),
+      exec, ExecState::regExpTable(exec), jsCast<RegExpObject*>(cell),
       propertyName, slot);
 }
 
@@ -106,7 +106,7 @@ bool RegExpObject::getOwnPropertyDescriptor(JSObject* object,
                                             const Identifier& propertyName,
                                             PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<RegExpObject, JSObject>(
-      exec, ExecState::regExpTable(exec), static_cast<RegExpObject*>(object),
+      exec, ExecState::regExpTable(exec), jsCast<RegExpObject*>(object),
       propertyName, descriptor);
 }
 
@@ -177,7 +177,7 @@ void RegExpObject::put(JSCell* cell,
                        PutPropertySlot& slot) {
   lookupPut<RegExpObject, JSObject>(exec, propertyName, value,
                                     ExecState::regExpTable(exec),
-                                    static_cast<RegExpObject*>(cell), slot);
+                                    jsCast<RegExpObject*>(cell), slot);
 }
 
 void setRegExpObjectLastIndex(ExecState* exec,

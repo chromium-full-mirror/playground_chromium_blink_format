@@ -40,8 +40,7 @@ NativeErrorConstructor::NativeErrorConstructor(JSGlobalObject* globalObject,
     : InternalFunction(globalObject, structure) {}
 
 void NativeErrorConstructor::visitChildren(JSCell* cell, SlotVisitor& visitor) {
-  NativeErrorConstructor* thisObject =
-      static_cast<NativeErrorConstructor*>(cell);
+  NativeErrorConstructor* thisObject = jsCast<NativeErrorConstructor*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);

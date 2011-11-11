@@ -641,7 +641,7 @@ bool JSONObject::getOwnPropertySlot(JSCell* cell,
                                     const Identifier& propertyName,
                                     PropertySlot& slot) {
   return getStaticFunctionSlot<JSObject>(exec, ExecState::jsonTable(exec),
-                                         static_cast<JSONObject*>(cell),
+                                         jsCast<JSONObject*>(cell),
                                          propertyName, slot);
 }
 
@@ -650,7 +650,7 @@ bool JSONObject::getOwnPropertyDescriptor(JSObject* object,
                                           const Identifier& propertyName,
                                           PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSObject>(exec, ExecState::jsonTable(exec),
-                                               static_cast<JSONObject*>(object),
+                                               jsCast<JSONObject*>(object),
                                                propertyName, descriptor);
 }
 

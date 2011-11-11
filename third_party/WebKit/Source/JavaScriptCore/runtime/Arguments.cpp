@@ -45,7 +45,7 @@ Arguments::~Arguments() {
 }
 
 void Arguments::visitChildren(JSCell* cell, SlotVisitor& visitor) {
-  Arguments* thisObject = static_cast<Arguments*>(cell);
+  Arguments* thisObject = jsCast<Arguments*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
@@ -155,7 +155,7 @@ bool Arguments::getOwnPropertySlotByIndex(JSCell* cell,
                                           ExecState* exec,
                                           unsigned i,
                                           PropertySlot& slot) {
-  Arguments* thisObject = static_cast<Arguments*>(cell);
+  Arguments* thisObject = jsCast<Arguments*>(cell);
   if (i < thisObject->d->numArguments &&
       (!thisObject->d->deletedArguments ||
        !thisObject->d->deletedArguments[i])) {
@@ -206,7 +206,7 @@ bool Arguments::getOwnPropertySlot(JSCell* cell,
                                    ExecState* exec,
                                    const Identifier& propertyName,
                                    PropertySlot& slot) {
-  Arguments* thisObject = static_cast<Arguments*>(cell);
+  Arguments* thisObject = jsCast<Arguments*>(cell);
   bool isArrayIndex;
   unsigned i = propertyName.toArrayIndex(isArrayIndex);
   if (isArrayIndex && i < thisObject->d->numArguments &&
@@ -249,7 +249,7 @@ bool Arguments::getOwnPropertyDescriptor(JSObject* object,
                                          ExecState* exec,
                                          const Identifier& propertyName,
                                          PropertyDescriptor& descriptor) {
-  Arguments* thisObject = static_cast<Arguments*>(object);
+  Arguments* thisObject = jsCast<Arguments*>(object);
   bool isArrayIndex;
   unsigned i = propertyName.toArrayIndex(isArrayIndex);
   if (isArrayIndex && i < thisObject->d->numArguments &&
@@ -294,7 +294,7 @@ void Arguments::getOwnPropertyNames(JSObject* object,
                                     ExecState* exec,
                                     PropertyNameArray& propertyNames,
                                     EnumerationMode mode) {
-  Arguments* thisObject = static_cast<Arguments*>(object);
+  Arguments* thisObject = jsCast<Arguments*>(object);
   for (unsigned i = 0; i < thisObject->d->numArguments; ++i) {
     if (!thisObject->d->deletedArguments || !thisObject->d->deletedArguments[i])
       propertyNames.add(Identifier(exec, UString::number(i)));
@@ -310,7 +310,7 @@ void Arguments::putByIndex(JSCell* cell,
                            ExecState* exec,
                            unsigned i,
                            JSValue value) {
-  Arguments* thisObject = static_cast<Arguments*>(cell);
+  Arguments* thisObject = jsCast<Arguments*>(cell);
   if (i < thisObject->d->numArguments &&
       (!thisObject->d->deletedArguments ||
        !thisObject->d->deletedArguments[i])) {
@@ -337,7 +337,7 @@ void Arguments::put(JSCell* cell,
                     const Identifier& propertyName,
                     JSValue value,
                     PutPropertySlot& slot) {
-  Arguments* thisObject = static_cast<Arguments*>(cell);
+  Arguments* thisObject = jsCast<Arguments*>(cell);
   bool isArrayIndex;
   unsigned i = propertyName.toArrayIndex(isArrayIndex);
   if (isArrayIndex && i < thisObject->d->numArguments &&
@@ -383,7 +383,7 @@ void Arguments::put(JSCell* cell,
 bool Arguments::deletePropertyByIndex(JSCell* cell,
                                       ExecState* exec,
                                       unsigned i) {
-  Arguments* thisObject = static_cast<Arguments*>(cell);
+  Arguments* thisObject = jsCast<Arguments*>(cell);
   if (i < thisObject->d->numArguments) {
     if (!thisObject->d->deletedArguments) {
       thisObject->d->deletedArguments =
@@ -404,7 +404,7 @@ bool Arguments::deletePropertyByIndex(JSCell* cell,
 bool Arguments::deleteProperty(JSCell* cell,
                                ExecState* exec,
                                const Identifier& propertyName) {
-  Arguments* thisObject = static_cast<Arguments*>(cell);
+  Arguments* thisObject = jsCast<Arguments*>(cell);
   bool isArrayIndex;
   unsigned i = propertyName.toArrayIndex(isArrayIndex);
   if (isArrayIndex && i < thisObject->d->numArguments) {

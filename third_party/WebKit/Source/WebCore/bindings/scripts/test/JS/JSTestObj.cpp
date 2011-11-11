@@ -646,7 +646,7 @@ bool JSTestObjPrototype::getOwnPropertySlot(JSCell* cell,
                                             ExecState* exec,
                                             const Identifier& propertyName,
                                             PropertySlot& slot) {
-  JSTestObjPrototype* thisObject = static_cast<JSTestObjPrototype*>(cell);
+  JSTestObjPrototype* thisObject = jsCast<JSTestObjPrototype*>(cell);
   return getStaticPropertySlot<JSTestObjPrototype, JSObject>(
       exec, &JSTestObjPrototypeTable, thisObject, propertyName, slot);
 }
@@ -656,7 +656,7 @@ bool JSTestObjPrototype::getOwnPropertyDescriptor(
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
-  JSTestObjPrototype* thisObject = static_cast<JSTestObjPrototype*>(object);
+  JSTestObjPrototype* thisObject = jsCast<JSTestObjPrototype*>(object);
   return getStaticPropertyDescriptor<JSTestObjPrototype, JSObject>(
       exec, &JSTestObjPrototypeTable, thisObject, propertyName, descriptor);
 }
@@ -688,7 +688,7 @@ bool JSTestObj::getOwnPropertySlot(JSCell* cell,
                                    ExecState* exec,
                                    const Identifier& propertyName,
                                    PropertySlot& slot) {
-  JSTestObj* thisObject = static_cast<JSTestObj*>(cell);
+  JSTestObj* thisObject = jsCast<JSTestObj*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   return getStaticValueSlot<JSTestObj, Base>(exec, &JSTestObjTable, thisObject,
                                              propertyName, slot);
@@ -698,7 +698,7 @@ bool JSTestObj::getOwnPropertyDescriptor(JSObject* object,
                                          ExecState* exec,
                                          const Identifier& propertyName,
                                          PropertyDescriptor& descriptor) {
-  JSTestObj* thisObject = static_cast<JSTestObj*>(object);
+  JSTestObj* thisObject = jsCast<JSTestObj*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   return getStaticValueDescriptor<JSTestObj, Base>(
       exec, &JSTestObjTable, thisObject, propertyName, descriptor);
@@ -1145,7 +1145,7 @@ void JSTestObj::put(JSCell* cell,
                     const Identifier& propertyName,
                     JSValue value,
                     PutPropertySlot& slot) {
-  JSTestObj* thisObject = static_cast<JSTestObj*>(cell);
+  JSTestObj* thisObject = jsCast<JSTestObj*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   lookupPut<JSTestObj, Base>(exec, propertyName, value, &JSTestObjTable,
                              thisObject, slot);
@@ -2425,7 +2425,7 @@ jsTestObjPrototypeFunctionClassMethodWithOptional(ExecState* exec) {
 }
 
 void JSTestObj::visitChildren(JSCell* cell, SlotVisitor& visitor) {
-  JSTestObj* thisObject = static_cast<JSTestObj*>(cell);
+  JSTestObj* thisObject = jsCast<JSTestObj*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);

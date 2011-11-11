@@ -107,7 +107,7 @@ bool JSBoundFunction::hasInstance(JSObject* object,
                                   ExecState* exec,
                                   JSValue value,
                                   JSValue) {
-  JSBoundFunction* thisObject = static_cast<JSBoundFunction*>(object);
+  JSBoundFunction* thisObject = jsCast<JSBoundFunction*>(object);
   // FIXME: our instanceof implementation will have already (incorrectly)
   // performed
   // a [[Get]] of .prototype from the bound function object, which is incorrect!
@@ -147,7 +147,7 @@ void JSBoundFunction::finishCreation(ExecState* exec,
 }
 
 void JSBoundFunction::visitChildren(JSCell* cell, SlotVisitor& visitor) {
-  JSBoundFunction* thisObject = static_cast<JSBoundFunction*>(cell);
+  JSBoundFunction* thisObject = jsCast<JSBoundFunction*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);

@@ -48,7 +48,7 @@ UserObjectImp::~UserObjectImp() {
 }
 
 CallType UserObjectImp::getCallData(JSCell* cell, CallData& callData) {
-  UserObjectImp* thisObject = static_cast<UserObjectImp*>(cell);
+  UserObjectImp* thisObject = jsCast<UserObjectImp*>(cell);
   return thisObject->fJSUserObject
              ? thisObject->fJSUserObject->getCallData(callData)
              : CallTypeNone;
@@ -95,7 +95,7 @@ void UserObjectImp::getOwnPropertyNames(JSObject* object,
                                         ExecState* exec,
                                         PropertyNameArray& propertyNames,
                                         EnumerationMode mode) {
-  UserObjectImp* thisObject = static_cast<UserObjectImp*>(object);
+  UserObjectImp* thisObject = jsCast<UserObjectImp*>(object);
   JSUserObject* ptr = thisObject->GetJSUserObject();
   if (ptr) {
     CFArrayRef cfPropertyNames = ptr->CopyPropertyNames();
@@ -133,7 +133,7 @@ bool UserObjectImp::getOwnPropertySlot(JSCell* cell,
                                        ExecState* exec,
                                        const Identifier& propertyName,
                                        PropertySlot& slot) {
-  UserObjectImp* thisObject = static_cast<UserObjectImp*>(cell);
+  UserObjectImp* thisObject = jsCast<UserObjectImp*>(cell);
   if (!thisObject->fJSUserObject)
     return false;
 
@@ -160,7 +160,7 @@ void UserObjectImp::put(JSCell* cell,
                         const Identifier& propertyName,
                         JSValue value,
                         PutPropertySlot&) {
-  UserObjectImp* thisObject = static_cast<UserObjectImp*>(cell);
+  UserObjectImp* thisObject = jsCast<UserObjectImp*>(cell);
   if (!thisObject->fJSUserObject)
     return;
 
@@ -270,7 +270,7 @@ bool UserObjectImp::toBoolean(ExecState* exec) const {
 }
 
 void UserObjectImp::visitChildren(JSCell* cell, SlotVisitor& visitor) {
-  UserObjectImp* thisObject = static_cast<UserObjectImp*>(cell);
+  UserObjectImp* thisObject = jsCast<UserObjectImp*>(cell);
   JSObject::visitChildren(thisObject, visitor);
   if (thisObject->fJSUserObject)
     thisObject->fJSUserObject->Mark();

@@ -1526,7 +1526,7 @@ void QtRuntimeMetaMethod::finishCreation(ExecState* exec,
 }
 
 void QtRuntimeMetaMethod::visitChildren(JSCell* cell, SlotVisitor& visitor) {
-  QtRuntimeMetaMethod* thisObject = static_cast<QtRuntimeMetaMethod*>(cell);
+  QtRuntimeMetaMethod* thisObject = jsCast<QtRuntimeMetaMethod*>(cell);
   QtRuntimeMethod::visitChildren(thisObject, visitor);
   QtRuntimeMetaMethodData* d = thisObject->d_func();
   if (d->m_connect)
@@ -1585,7 +1585,7 @@ bool QtRuntimeMetaMethod::getOwnPropertySlot(JSCell* cell,
                                              ExecState* exec,
                                              const Identifier& propertyName,
                                              PropertySlot& slot) {
-  QtRuntimeMetaMethod* thisObject = static_cast<QtRuntimeMetaMethod*>(cell);
+  QtRuntimeMetaMethod* thisObject = jsCast<QtRuntimeMetaMethod*>(cell);
   if (propertyName == "connect") {
     slot.setCustom(thisObject, thisObject->connectGetter);
     return true;
@@ -1606,7 +1606,7 @@ bool QtRuntimeMetaMethod::getOwnPropertyDescriptor(
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
-  QtRuntimeMetaMethod* thisObject = static_cast<QtRuntimeMetaMethod*>(object);
+  QtRuntimeMetaMethod* thisObject = jsCast<QtRuntimeMetaMethod*>(object);
   if (propertyName == "connect") {
     PropertySlot slot;
     slot.setCustom(thisObject, connectGetter);
@@ -1905,7 +1905,7 @@ bool QtRuntimeConnectionMethod::getOwnPropertySlot(
     const Identifier& propertyName,
     PropertySlot& slot) {
   QtRuntimeConnectionMethod* thisObject =
-      static_cast<QtRuntimeConnectionMethod*>(cell);
+      jsCast<QtRuntimeConnectionMethod*>(cell);
   if (propertyName == exec->propertyNames().length) {
     slot.setCustom(thisObject, thisObject->lengthGetter);
     return true;
@@ -1921,7 +1921,7 @@ bool QtRuntimeConnectionMethod::getOwnPropertyDescriptor(
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   QtRuntimeConnectionMethod* thisObject =
-      static_cast<QtRuntimeConnectionMethod*>(object);
+      jsCast<QtRuntimeConnectionMethod*>(object);
   if (propertyName == exec->propertyNames().length) {
     PropertySlot slot;
     slot.setCustom(thisObject, lengthGetter);

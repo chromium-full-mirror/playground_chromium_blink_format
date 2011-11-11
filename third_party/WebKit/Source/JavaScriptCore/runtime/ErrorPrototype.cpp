@@ -67,8 +67,8 @@ bool ErrorPrototype::getOwnPropertySlot(JSCell* cell,
                                         const Identifier& propertyName,
                                         PropertySlot& slot) {
   return getStaticFunctionSlot<ErrorInstance>(
-      exec, ExecState::errorPrototypeTable(exec),
-      static_cast<ErrorPrototype*>(cell), propertyName, slot);
+      exec, ExecState::errorPrototypeTable(exec), jsCast<ErrorPrototype*>(cell),
+      propertyName, slot);
 }
 
 bool ErrorPrototype::getOwnPropertyDescriptor(JSObject* object,
@@ -77,7 +77,7 @@ bool ErrorPrototype::getOwnPropertyDescriptor(JSObject* object,
                                               PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<ErrorInstance>(
       exec, ExecState::errorPrototypeTable(exec),
-      static_cast<ErrorPrototype*>(object), propertyName, descriptor);
+      jsCast<ErrorPrototype*>(object), propertyName, descriptor);
 }
 
 // ------------------------------ Functions ---------------------------

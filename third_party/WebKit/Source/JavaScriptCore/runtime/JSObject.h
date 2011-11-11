@@ -650,8 +650,8 @@ ALWAYS_INLINE bool JSObject::getOwnPropertySlot(JSCell* cell,
                                                 ExecState* exec,
                                                 const Identifier& propertyName,
                                                 PropertySlot& slot) {
-  return static_cast<JSObject*>(cell)->inlineGetOwnPropertySlot(
-      exec, propertyName, slot);
+  return jsCast<JSObject*>(cell)->inlineGetOwnPropertySlot(exec, propertyName,
+                                                           slot);
 }
 
 ALWAYS_INLINE bool JSCell::fastGetOwnPropertySlot(

@@ -71,7 +71,7 @@ bool StringConstructor::getOwnPropertySlot(JSCell* cell,
                                            PropertySlot& slot) {
   return getStaticFunctionSlot<InternalFunction>(
       exec, ExecState::stringConstructorTable(exec),
-      static_cast<StringConstructor*>(cell), propertyName, slot);
+      jsCast<StringConstructor*>(cell), propertyName, slot);
 }
 
 bool StringConstructor::getOwnPropertyDescriptor(
@@ -81,7 +81,7 @@ bool StringConstructor::getOwnPropertyDescriptor(
     PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<InternalFunction>(
       exec, ExecState::stringConstructorTable(exec),
-      static_cast<StringConstructor*>(object), propertyName, descriptor);
+      jsCast<StringConstructor*>(object), propertyName, descriptor);
 }
 
 // ------------------------------ Functions --------------------------------

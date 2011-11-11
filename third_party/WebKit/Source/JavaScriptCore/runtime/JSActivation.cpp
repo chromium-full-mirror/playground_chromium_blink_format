@@ -67,7 +67,7 @@ JSActivation::~JSActivation() {
 }
 
 void JSActivation::visitChildren(JSCell* cell, SlotVisitor& visitor) {
-  JSActivation* thisObject = static_cast<JSActivation*>(cell);
+  JSActivation* thisObject = jsCast<JSActivation*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
@@ -120,7 +120,7 @@ void JSActivation::getOwnPropertyNames(JSObject* object,
                                        ExecState* exec,
                                        PropertyNameArray& propertyNames,
                                        EnumerationMode mode) {
-  JSActivation* thisObject = static_cast<JSActivation*>(object);
+  JSActivation* thisObject = jsCast<JSActivation*>(object);
   SymbolTable::const_iterator end = thisObject->symbolTable().end();
   for (SymbolTable::const_iterator it = thisObject->symbolTable().begin();
        it != end; ++it) {
@@ -159,7 +159,7 @@ bool JSActivation::getOwnPropertySlot(JSCell* cell,
                                       ExecState* exec,
                                       const Identifier& propertyName,
                                       PropertySlot& slot) {
-  JSActivation* thisObject = static_cast<JSActivation*>(cell);
+  JSActivation* thisObject = jsCast<JSActivation*>(cell);
   if (propertyName == exec->propertyNames().arguments) {
     slot.setCustom(thisObject, thisObject->getArgumentsGetter());
     return true;
@@ -186,7 +186,7 @@ void JSActivation::put(JSCell* cell,
                        const Identifier& propertyName,
                        JSValue value,
                        PutPropertySlot& slot) {
-  JSActivation* thisObject = static_cast<JSActivation*>(cell);
+  JSActivation* thisObject = jsCast<JSActivation*>(cell);
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(thisObject));
 
   if (thisObject->symbolTablePut(exec->globalData(), propertyName, value))
@@ -205,7 +205,7 @@ void JSActivation::putWithAttributes(JSObject* object,
                                      const Identifier& propertyName,
                                      JSValue value,
                                      unsigned attributes) {
-  JSActivation* thisObject = static_cast<JSActivation*>(object);
+  JSActivation* thisObject = jsCast<JSActivation*>(object);
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(thisObject));
 
   if (thisObject->symbolTablePutWithAttributes(exec->globalData(), propertyName,

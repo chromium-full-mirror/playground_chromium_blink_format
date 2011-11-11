@@ -54,10 +54,10 @@ static PassRefPtr<CanvasStyle> toHTMLCanvasStyle(ExecState*, JSValue value) {
   JSObject* object = asObject(value);
   if (object->inherits(&JSCanvasGradient::s_info))
     return CanvasStyle::createFromGradient(
-        static_cast<JSCanvasGradient*>(object)->impl());
+        jsCast<JSCanvasGradient*>(object)->impl());
   if (object->inherits(&JSCanvasPattern::s_info))
     return CanvasStyle::createFromPattern(
-        static_cast<JSCanvasPattern*>(object)->impl());
+        jsCast<JSCanvasPattern*>(object)->impl());
   return 0;
 }
 

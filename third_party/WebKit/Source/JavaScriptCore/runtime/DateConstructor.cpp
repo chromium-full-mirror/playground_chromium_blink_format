@@ -96,7 +96,7 @@ bool DateConstructor::getOwnPropertySlot(JSCell* cell,
                                          PropertySlot& slot) {
   return getStaticFunctionSlot<InternalFunction>(
       exec, ExecState::dateConstructorTable(exec),
-      static_cast<DateConstructor*>(cell), propertyName, slot);
+      jsCast<DateConstructor*>(cell), propertyName, slot);
 }
 
 bool DateConstructor::getOwnPropertyDescriptor(JSObject* object,
@@ -105,7 +105,7 @@ bool DateConstructor::getOwnPropertyDescriptor(JSObject* object,
                                                PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<InternalFunction>(
       exec, ExecState::dateConstructorTable(exec),
-      static_cast<DateConstructor*>(object), propertyName, descriptor);
+      jsCast<DateConstructor*>(object), propertyName, descriptor);
 }
 
 // ECMA 15.9.3

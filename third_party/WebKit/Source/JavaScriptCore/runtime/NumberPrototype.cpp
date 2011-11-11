@@ -87,7 +87,7 @@ bool NumberPrototype::getOwnPropertySlot(JSCell* cell,
                                          PropertySlot& slot) {
   return getStaticFunctionSlot<NumberObject>(
       exec, ExecState::numberPrototypeTable(exec),
-      static_cast<NumberPrototype*>(cell), propertyName, slot);
+      jsCast<NumberPrototype*>(cell), propertyName, slot);
 }
 
 bool NumberPrototype::getOwnPropertyDescriptor(JSObject* object,
@@ -96,7 +96,7 @@ bool NumberPrototype::getOwnPropertyDescriptor(JSObject* object,
                                                PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<NumberObject>(
       exec, ExecState::numberPrototypeTable(exec),
-      static_cast<NumberPrototype*>(object), propertyName, descriptor);
+      jsCast<NumberPrototype*>(object), propertyName, descriptor);
 }
 
 // ------------------------------ Functions ---------------------------

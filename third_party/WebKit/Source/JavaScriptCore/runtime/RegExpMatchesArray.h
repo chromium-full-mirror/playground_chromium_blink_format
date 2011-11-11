@@ -59,7 +59,7 @@ class RegExpMatchesArray : public JSArray {
                                  ExecState* exec,
                                  const Identifier& propertyName,
                                  PropertySlot& slot) {
-    RegExpMatchesArray* thisObject = static_cast<RegExpMatchesArray*>(cell);
+    RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
     if (thisObject->subclassData())
       thisObject->fillArrayInstance(exec);
     return JSArray::getOwnPropertySlot(thisObject, exec, propertyName, slot);
@@ -69,7 +69,7 @@ class RegExpMatchesArray : public JSArray {
                                         ExecState* exec,
                                         unsigned propertyName,
                                         PropertySlot& slot) {
-    RegExpMatchesArray* thisObject = static_cast<RegExpMatchesArray*>(cell);
+    RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
     if (thisObject->subclassData())
       thisObject->fillArrayInstance(exec);
     return JSArray::getOwnPropertySlotByIndex(thisObject, exec, propertyName,
@@ -80,7 +80,7 @@ class RegExpMatchesArray : public JSArray {
                                        ExecState* exec,
                                        const Identifier& propertyName,
                                        PropertyDescriptor& descriptor) {
-    RegExpMatchesArray* thisObject = static_cast<RegExpMatchesArray*>(object);
+    RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(object);
     if (thisObject->subclassData())
       thisObject->fillArrayInstance(exec);
     return JSArray::getOwnPropertyDescriptor(thisObject, exec, propertyName,
@@ -92,7 +92,7 @@ class RegExpMatchesArray : public JSArray {
                   const Identifier& propertyName,
                   JSValue v,
                   PutPropertySlot& slot) {
-    RegExpMatchesArray* thisObject = static_cast<RegExpMatchesArray*>(cell);
+    RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
     if (thisObject->subclassData())
       thisObject->fillArrayInstance(exec);
     JSArray::put(thisObject, exec, propertyName, v, slot);
@@ -102,7 +102,7 @@ class RegExpMatchesArray : public JSArray {
                          ExecState* exec,
                          unsigned propertyName,
                          JSValue v) {
-    RegExpMatchesArray* thisObject = static_cast<RegExpMatchesArray*>(cell);
+    RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
     if (thisObject->subclassData())
       thisObject->fillArrayInstance(exec);
     JSArray::putByIndex(thisObject, exec, propertyName, v);
@@ -111,7 +111,7 @@ class RegExpMatchesArray : public JSArray {
   static bool deleteProperty(JSCell* cell,
                              ExecState* exec,
                              const Identifier& propertyName) {
-    RegExpMatchesArray* thisObject = static_cast<RegExpMatchesArray*>(cell);
+    RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
     if (thisObject->subclassData())
       thisObject->fillArrayInstance(exec);
     return JSArray::deleteProperty(thisObject, exec, propertyName);
@@ -120,7 +120,7 @@ class RegExpMatchesArray : public JSArray {
   static bool deletePropertyByIndex(JSCell* cell,
                                     ExecState* exec,
                                     unsigned propertyName) {
-    RegExpMatchesArray* thisObject = static_cast<RegExpMatchesArray*>(cell);
+    RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
     if (thisObject->subclassData())
       thisObject->fillArrayInstance(exec);
     return JSArray::deletePropertyByIndex(thisObject, exec, propertyName);
@@ -131,7 +131,7 @@ class RegExpMatchesArray : public JSArray {
       ExecState* exec,
       PropertyNameArray& arr,
       EnumerationMode mode = ExcludeDontEnumProperties) {
-    RegExpMatchesArray* thisObject = static_cast<RegExpMatchesArray*>(object);
+    RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(object);
     if (thisObject->subclassData())
       thisObject->fillArrayInstance(exec);
     JSArray::getOwnPropertyNames(thisObject, exec, arr, mode);

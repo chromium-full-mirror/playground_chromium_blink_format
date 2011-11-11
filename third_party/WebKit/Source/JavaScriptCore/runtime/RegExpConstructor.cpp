@@ -229,7 +229,7 @@ bool RegExpConstructor::getOwnPropertySlot(JSCell* cell,
                                            PropertySlot& slot) {
   return getStaticValueSlot<RegExpConstructor, InternalFunction>(
       exec, ExecState::regExpConstructorTable(exec),
-      static_cast<RegExpConstructor*>(cell), propertyName, slot);
+      jsCast<RegExpConstructor*>(cell), propertyName, slot);
 }
 
 bool RegExpConstructor::getOwnPropertyDescriptor(
@@ -239,7 +239,7 @@ bool RegExpConstructor::getOwnPropertyDescriptor(
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<RegExpConstructor, InternalFunction>(
       exec, ExecState::regExpConstructorTable(exec),
-      static_cast<RegExpConstructor*>(object), propertyName, descriptor);
+      jsCast<RegExpConstructor*>(object), propertyName, descriptor);
 }
 
 JSValue regExpConstructorDollar1(ExecState* exec,
@@ -339,7 +339,7 @@ void RegExpConstructor::put(JSCell* cell,
                             PutPropertySlot& slot) {
   lookupPut<RegExpConstructor, InternalFunction>(
       exec, propertyName, value, ExecState::regExpConstructorTable(exec),
-      static_cast<RegExpConstructor*>(cell), slot);
+      jsCast<RegExpConstructor*>(cell), slot);
 }
 
 void setRegExpConstructorInput(ExecState* exec,

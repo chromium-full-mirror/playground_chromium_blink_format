@@ -130,8 +130,8 @@ bool ArrayPrototype::getOwnPropertySlot(JSCell* cell,
                                         const Identifier& propertyName,
                                         PropertySlot& slot) {
   return getStaticFunctionSlot<JSArray>(
-      exec, ExecState::arrayPrototypeTable(exec),
-      static_cast<ArrayPrototype*>(cell), propertyName, slot);
+      exec, ExecState::arrayPrototypeTable(exec), jsCast<ArrayPrototype*>(cell),
+      propertyName, slot);
 }
 
 bool ArrayPrototype::getOwnPropertyDescriptor(JSObject* object,
@@ -140,7 +140,7 @@ bool ArrayPrototype::getOwnPropertyDescriptor(JSObject* object,
                                               PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSArray>(
       exec, ExecState::arrayPrototypeTable(exec),
-      static_cast<ArrayPrototype*>(object), propertyName, descriptor);
+      jsCast<ArrayPrototype*>(object), propertyName, descriptor);
 }
 
 // ------------------------------ Array Functions ----------------------------

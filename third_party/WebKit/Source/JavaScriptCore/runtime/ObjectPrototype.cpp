@@ -81,7 +81,7 @@ void ObjectPrototype::put(JSCell* cell,
                           const Identifier& propertyName,
                           JSValue value,
                           PutPropertySlot& slot) {
-  ObjectPrototype* thisObject = static_cast<ObjectPrototype*>(cell);
+  ObjectPrototype* thisObject = jsCast<ObjectPrototype*>(cell);
   JSNonFinalObject::put(cell, exec, propertyName, value, slot);
 
   if (thisObject->m_hasNoPropertiesWithUInt32Names) {
@@ -95,7 +95,7 @@ bool ObjectPrototype::getOwnPropertySlotByIndex(JSCell* cell,
                                                 ExecState* exec,
                                                 unsigned propertyName,
                                                 PropertySlot& slot) {
-  ObjectPrototype* thisObject = static_cast<ObjectPrototype*>(cell);
+  ObjectPrototype* thisObject = jsCast<ObjectPrototype*>(cell);
   if (thisObject->m_hasNoPropertiesWithUInt32Names)
     return false;
   return JSNonFinalObject::getOwnPropertySlotByIndex(thisObject, exec,
@@ -108,7 +108,7 @@ bool ObjectPrototype::getOwnPropertySlot(JSCell* cell,
                                          PropertySlot& slot) {
   return getStaticFunctionSlot<JSNonFinalObject>(
       exec, ExecState::objectPrototypeTable(exec),
-      static_cast<ObjectPrototype*>(cell), propertyName, slot);
+      jsCast<ObjectPrototype*>(cell), propertyName, slot);
 }
 
 bool ObjectPrototype::getOwnPropertyDescriptor(JSObject* object,
@@ -117,7 +117,7 @@ bool ObjectPrototype::getOwnPropertyDescriptor(JSObject* object,
                                                PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSNonFinalObject>(
       exec, ExecState::objectPrototypeTable(exec),
-      static_cast<ObjectPrototype*>(object), propertyName, descriptor);
+      jsCast<ObjectPrototype*>(object), propertyName, descriptor);
 }
 
 // ------------------------------ Functions --------------------------------

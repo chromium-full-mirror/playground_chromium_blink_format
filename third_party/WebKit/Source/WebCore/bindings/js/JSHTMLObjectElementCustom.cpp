@@ -56,8 +56,7 @@ bool JSHTMLObjectElement::putDelegate(ExecState* exec,
 }
 
 CallType JSHTMLObjectElement::getCallData(JSCell* cell, CallData& callData) {
-  return runtimeObjectGetCallData(static_cast<JSHTMLObjectElement*>(cell),
-                                  callData);
+  return runtimeObjectGetCallData(jsCast<JSHTMLObjectElement*>(cell), callData);
 }
 
 }  // namespace WebCore

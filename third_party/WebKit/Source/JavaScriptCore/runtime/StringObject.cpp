@@ -46,7 +46,7 @@ bool StringObject::getOwnPropertySlot(JSCell* cell,
                                       ExecState* exec,
                                       const Identifier& propertyName,
                                       PropertySlot& slot) {
-  StringObject* thisObject = static_cast<StringObject*>(cell);
+  StringObject* thisObject = jsCast<StringObject*>(cell);
   if (thisObject->internalValue()->getStringPropertySlot(exec, propertyName,
                                                          slot))
     return true;
@@ -57,7 +57,7 @@ bool StringObject::getOwnPropertySlotByIndex(JSCell* cell,
                                              ExecState* exec,
                                              unsigned propertyName,
                                              PropertySlot& slot) {
-  StringObject* thisObject = static_cast<StringObject*>(cell);
+  StringObject* thisObject = jsCast<StringObject*>(cell);
   if (thisObject->internalValue()->getStringPropertySlot(exec, propertyName,
                                                          slot))
     return true;
@@ -69,7 +69,7 @@ bool StringObject::getOwnPropertyDescriptor(JSObject* object,
                                             ExecState* exec,
                                             const Identifier& propertyName,
                                             PropertyDescriptor& descriptor) {
-  StringObject* thisObject = static_cast<StringObject*>(object);
+  StringObject* thisObject = jsCast<StringObject*>(object);
   if (thisObject->internalValue()->getStringPropertyDescriptor(
           exec, propertyName, descriptor))
     return true;
@@ -90,7 +90,7 @@ void StringObject::put(JSCell* cell,
 bool StringObject::deleteProperty(JSCell* cell,
                                   ExecState* exec,
                                   const Identifier& propertyName) {
-  StringObject* thisObject = static_cast<StringObject*>(cell);
+  StringObject* thisObject = jsCast<StringObject*>(cell);
   if (propertyName == exec->propertyNames().length)
     return false;
   bool isStrictUInt32;
@@ -104,7 +104,7 @@ void StringObject::getOwnPropertyNames(JSObject* object,
                                        ExecState* exec,
                                        PropertyNameArray& propertyNames,
                                        EnumerationMode mode) {
-  StringObject* thisObject = static_cast<StringObject*>(object);
+  StringObject* thisObject = jsCast<StringObject*>(object);
   int size = thisObject->internalValue()->length();
   for (int i = 0; i < size; ++i)
     propertyNames.add(Identifier(exec, UString::number(i)));

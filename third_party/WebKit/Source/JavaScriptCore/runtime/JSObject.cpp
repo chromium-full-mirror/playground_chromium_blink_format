@@ -79,13 +79,13 @@ static inline void getClassPropertyNames(ExecState* exec,
 }
 
 void JSObject::finalize(JSCell* cell) {
-  delete[] static_cast<JSObject*>(cell)->m_propertyStorage.get();
+  delete[] jsCast<JSObject*>(cell)->m_propertyStorage.get();
 }
 
 void JSObject::vtableAnchor() {}
 
 void JSObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
-  JSObject* thisObject = static_cast<JSObject*>(cell);
+  JSObject* thisObject = jsCast<JSObject*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
 #if !ASSERT_DISABLED
   bool wasCheckingForDefaultMarkViolation =
@@ -117,7 +117,7 @@ bool JSObject::getOwnPropertySlotByIndex(JSCell* cell,
                                          ExecState* exec,
                                          unsigned propertyName,
                                          PropertySlot& slot) {
-  JSObject* thisObject = static_cast<JSObject*>(cell);
+  JSObject* thisObject = jsCast<JSObject*>(cell);
   return thisObject->methodTable()->getOwnPropertySlot(
       thisObject, exec, Identifier::from(exec, propertyName), slot);
 }
@@ -133,7 +133,7 @@ void JSObject::put(JSCell* cell,
                    const Identifier& propertyName,
                    JSValue value,
                    PutPropertySlot& slot) {
-  JSObject* thisObject = static_cast<JSObject*>(cell);
+  JSObject* thisObject = jsCast<JSObject*>(cell);
   ASSERT(value);
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(thisObject));
   JSGlobalData& globalData = exec->globalData();
@@ -225,7 +225,7 @@ void JSObject::putByIndex(JSCell* cell,
                           unsigned propertyName,
                           JSValue value) {
   PutPropertySlot slot;
-  JSObject* thisObject = static_cast<JSObject*>(cell);
+  JSObject* thisObject = jsCast<JSObject*>(cell);
   thisObject->methodTable()->put(
       thisObject, exec, Identifier::from(exec, propertyName), value, slot);
 }
@@ -264,7 +264,7 @@ bool JSObject::hasProperty(ExecState* exec, unsigned propertyName) const {
 bool JSObject::deleteProperty(JSCell* cell,
                               ExecState* exec,
                               const Identifier& propertyName) {
-  JSObject* thisObject = static_cast<JSObject*>(cell);
+  JSObject* thisObject = jsCast<JSObject*>(cell);
 
   if (!thisObject->staticFunctionsReified())
     thisObject->reifyStaticFunctionsForDelete(exec);
@@ -299,7 +299,7 @@ bool JSObject::hasOwnProperty(ExecState* exec,
 bool JSObject::deletePropertyByIndex(JSCell* cell,
                                      ExecState* exec,
                                      unsigned propertyName) {
-  JSObject* thisObject = static_cast<JSObject*>(cell);
+  JSObject* thisObject = jsCast<JSObject*>(cell);
   return thisObject->methodTable()->deleteProperty(
       thisObject, exec, Identifier::from(exec, propertyName));
 }

@@ -75,7 +75,7 @@ bool RegExpPrototype::getOwnPropertySlot(JSCell* cell,
                                          PropertySlot& slot) {
   return getStaticFunctionSlot<RegExpObject>(
       exec, ExecState::regExpPrototypeTable(exec),
-      static_cast<RegExpPrototype*>(cell), propertyName, slot);
+      jsCast<RegExpPrototype*>(cell), propertyName, slot);
 }
 
 bool RegExpPrototype::getOwnPropertyDescriptor(JSObject* object,
@@ -84,7 +84,7 @@ bool RegExpPrototype::getOwnPropertyDescriptor(JSObject* object,
                                                PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<RegExpObject>(
       exec, ExecState::regExpPrototypeTable(exec),
-      static_cast<RegExpPrototype*>(object), propertyName, descriptor);
+      jsCast<RegExpPrototype*>(object), propertyName, descriptor);
 }
 
 // ------------------------------ Functions ---------------------------

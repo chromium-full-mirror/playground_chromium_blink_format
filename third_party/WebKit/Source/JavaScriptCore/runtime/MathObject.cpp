@@ -125,7 +125,7 @@ bool MathObject::getOwnPropertySlot(JSCell* cell,
                                     const Identifier& propertyName,
                                     PropertySlot& slot) {
   return getStaticFunctionSlot<JSObject>(exec, ExecState::mathTable(exec),
-                                         static_cast<MathObject*>(cell),
+                                         jsCast<MathObject*>(cell),
                                          propertyName, slot);
 }
 
@@ -134,7 +134,7 @@ bool MathObject::getOwnPropertyDescriptor(JSObject* object,
                                           const Identifier& propertyName,
                                           PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSObject>(exec, ExecState::mathTable(exec),
-                                               static_cast<MathObject*>(object),
+                                               jsCast<MathObject*>(object),
                                                propertyName, descriptor);
 }
 

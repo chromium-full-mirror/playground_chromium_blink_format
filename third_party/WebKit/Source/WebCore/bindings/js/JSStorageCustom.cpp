@@ -51,7 +51,7 @@ JSValue JSStorage::nameGetter(ExecState* exec,
 bool JSStorage::deleteProperty(JSCell* cell,
                                ExecState* exec,
                                const Identifier& propertyName) {
-  JSStorage* thisObject = static_cast<JSStorage*>(cell);
+  JSStorage* thisObject = jsCast<JSStorage*>(cell);
   // Only perform the custom delete if the object doesn't have a native property
   // by this name.
   // Since hasProperty() would end up calling canGetItemsForName() and be
@@ -75,7 +75,7 @@ void JSStorage::getOwnPropertyNames(JSObject* object,
                                     ExecState* exec,
                                     PropertyNameArray& propertyNames,
                                     EnumerationMode mode) {
-  JSStorage* thisObject = static_cast<JSStorage*>(object);
+  JSStorage* thisObject = jsCast<JSStorage*>(object);
   unsigned length = thisObject->m_impl->length();
   for (unsigned i = 0; i < length; ++i)
     propertyNames.add(

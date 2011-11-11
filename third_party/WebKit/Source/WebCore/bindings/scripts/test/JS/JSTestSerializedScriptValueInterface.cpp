@@ -193,7 +193,7 @@ bool JSTestSerializedScriptValueInterface::getOwnPropertySlot(
     const Identifier& propertyName,
     PropertySlot& slot) {
   JSTestSerializedScriptValueInterface* thisObject =
-      static_cast<JSTestSerializedScriptValueInterface*>(cell);
+      jsCast<JSTestSerializedScriptValueInterface*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   return getStaticValueSlot<JSTestSerializedScriptValueInterface, Base>(
       exec, &JSTestSerializedScriptValueInterfaceTable, thisObject,
@@ -206,7 +206,7 @@ bool JSTestSerializedScriptValueInterface::getOwnPropertyDescriptor(
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   JSTestSerializedScriptValueInterface* thisObject =
-      static_cast<JSTestSerializedScriptValueInterface*>(object);
+      jsCast<JSTestSerializedScriptValueInterface*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   return getStaticValueDescriptor<JSTestSerializedScriptValueInterface, Base>(
       exec, &JSTestSerializedScriptValueInterfaceTable, thisObject,

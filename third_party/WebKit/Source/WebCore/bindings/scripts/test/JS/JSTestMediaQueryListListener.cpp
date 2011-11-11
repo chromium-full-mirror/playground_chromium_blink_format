@@ -160,7 +160,7 @@ bool JSTestMediaQueryListListenerPrototype::getOwnPropertySlot(
     const Identifier& propertyName,
     PropertySlot& slot) {
   JSTestMediaQueryListListenerPrototype* thisObject =
-      static_cast<JSTestMediaQueryListListenerPrototype*>(cell);
+      jsCast<JSTestMediaQueryListListenerPrototype*>(cell);
   return getStaticFunctionSlot<JSObject>(
       exec, &JSTestMediaQueryListListenerPrototypeTable, thisObject,
       propertyName, slot);
@@ -172,7 +172,7 @@ bool JSTestMediaQueryListListenerPrototype::getOwnPropertyDescriptor(
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   JSTestMediaQueryListListenerPrototype* thisObject =
-      static_cast<JSTestMediaQueryListListenerPrototype*>(object);
+      jsCast<JSTestMediaQueryListListenerPrototype*>(object);
   return getStaticFunctionDescriptor<JSObject>(
       exec, &JSTestMediaQueryListListenerPrototypeTable, thisObject,
       propertyName, descriptor);
@@ -210,7 +210,7 @@ bool JSTestMediaQueryListListener::getOwnPropertySlot(
     const Identifier& propertyName,
     PropertySlot& slot) {
   JSTestMediaQueryListListener* thisObject =
-      static_cast<JSTestMediaQueryListListener*>(cell);
+      jsCast<JSTestMediaQueryListListener*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   return getStaticValueSlot<JSTestMediaQueryListListener, Base>(
       exec, &JSTestMediaQueryListListenerTable, thisObject, propertyName, slot);
@@ -222,7 +222,7 @@ bool JSTestMediaQueryListListener::getOwnPropertyDescriptor(
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   JSTestMediaQueryListListener* thisObject =
-      static_cast<JSTestMediaQueryListListener*>(object);
+      jsCast<JSTestMediaQueryListListener*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   return getStaticValueDescriptor<JSTestMediaQueryListListener, Base>(
       exec, &JSTestMediaQueryListListenerTable, thisObject, propertyName,

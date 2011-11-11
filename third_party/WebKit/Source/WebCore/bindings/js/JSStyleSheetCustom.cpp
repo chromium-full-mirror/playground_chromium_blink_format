@@ -36,7 +36,7 @@ using namespace JSC;
 namespace WebCore {
 
 void JSStyleSheet::visitChildren(JSCell* cell, SlotVisitor& visitor) {
-  JSStyleSheet* thisObject = static_cast<JSStyleSheet*>(cell);
+  JSStyleSheet* thisObject = jsCast<JSStyleSheet*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
