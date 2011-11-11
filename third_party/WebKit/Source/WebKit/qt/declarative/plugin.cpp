@@ -26,7 +26,6 @@
 #include "qquickwebpage.h"
 #include "qquickwebview.h"
 #include "qwebdownloaditem.h"
-#include "qwebnavigationcontroller.h"
 #include "qwebpreferences.h"
 
 #include <QtNetwork/qnetworkreply.h>
@@ -49,9 +48,6 @@ class WebKitQmlPlugin : public QDeclarativeExtensionPlugin {
 
 #if defined(HAVE_WEBKIT2)
     qmlRegisterType<QQuickWebView>(uri, 3, 0, "WebView");
-    qmlRegisterUncreatableType<QWebNavigationController>(
-        uri, 3, 0, "NavigationController",
-        QObject::tr("Cannot create separate instance of NavigationController"));
     qmlRegisterUncreatableType<QWebPreferences>(
         uri, 3, 0, "WebPreferences",
         QObject::tr("Cannot create separate instance of WebPreferences"));
