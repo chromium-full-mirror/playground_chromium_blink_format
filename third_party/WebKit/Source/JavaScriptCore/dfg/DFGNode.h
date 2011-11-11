@@ -506,7 +506,7 @@ struct Node {
 
   VirtualRegister local() { return variableAccessData()->local(); }
 
-#if !ASSERT_DISABLED
+#ifndef NDEBUG
   bool hasIdentifier() {
     switch (op) {
       case GetById:
