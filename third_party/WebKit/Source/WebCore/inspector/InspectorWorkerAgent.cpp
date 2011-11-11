@@ -112,28 +112,30 @@ InspectorWorkerAgent::InspectorWorkerAgent(
     InspectorState* inspectorState)
     : m_instrumentingAgents(instrumentingAgents),
       m_inspectorFrontend(0),
-      m_inspectorState(inspectorState) {
-  m_instrumentingAgents->setInspectorWorkerAgent(this);
-}
+      m_inspectorState(inspectorState) {}
 
-InspectorWorkerAgent::~InspectorWorkerAgent() {
-  m_instrumentingAgents->setInspectorWorkerAgent(0);
-  ASSERT(m_dedicatedWorkers.isEmpty());
-}
+InspectorWorkerAgent::~InspectorWorkerAgent() {}
 
 void InspectorWorkerAgent::setFrontend(InspectorFrontend* frontend) {
   m_inspectorFrontend = frontend;
+  restore();
 }
 
 void InspectorWorkerAgent::restore() {
   if (m_inspectorState->getBoolean(WorkerAgentState::workerInspectionEnabled))
-    createWorkerFrontendChannelsForExistingWorkers();
+    m_instrumentingAgents->setInspectorWorkerAgent(this);
 }
 
 void InspectorWorkerAgent::clearFrontend() {
   m_inspectorFrontend = 0;
+  m_instrumentingAgents->setInspectorWorkerAgent(0);
   m_inspectorState->setBoolean(WorkerAgentState::autoconnectToWorkers, false);
-  destroyWorkerFrontendChannels();
+  for (WorkerChannels::iterator it = m_idToChannel.begin();
+       it != m_idToChannel.end(); ++it) {
+    it->second->disconnectFromWorkerContext();
+    delete it->second;
+  }
+  m_idToChannel.clear();
 }
 
 void InspectorWorkerAgent::setWorkerInspectionEnabled(ErrorString*,
@@ -143,9 +145,9 @@ void InspectorWorkerAgent::setWorkerInspectionEnabled(ErrorString*,
   if (!m_inspectorFrontend)
     return;
   if (value)
-    createWorkerFrontendChannelsForExistingWorkers();
+    m_instrumentingAgents->setInspectorWorkerAgent(this);
   else
-    destroyWorkerFrontendChannels();
+    m_instrumentingAgents->setInspectorWorkerAgent(0);
 }
 
 void InspectorWorkerAgent::connectToWorker(ErrorString* error, int workerId) {
@@ -187,43 +189,6 @@ bool InspectorWorkerAgent::shouldPauseDedicatedWorkerOnStart() {
 void InspectorWorkerAgent::didStartWorkerContext(
     WorkerContextProxy* workerContextProxy,
     const KURL& url) {
-  m_dedicatedWorkers.set(workerContextProxy, url.string());
-  if (m_inspectorFrontend &&
-      m_inspectorState->getBoolean(WorkerAgentState::workerInspectionEnabled))
-    createWorkerFrontendChannel(workerContextProxy, url.string());
-}
-
-void InspectorWorkerAgent::workerContextTerminated(WorkerContextProxy* proxy) {
-  m_dedicatedWorkers.remove(proxy);
-  for (WorkerChannels::iterator it = m_idToChannel.begin();
-       it != m_idToChannel.end(); ++it) {
-    if (proxy == it->second->proxy()) {
-      m_inspectorFrontend->worker()->workerTerminated(it->first);
-      delete it->second;
-      m_idToChannel.remove(it);
-      return;
-    }
-  }
-}
-
-void InspectorWorkerAgent::createWorkerFrontendChannelsForExistingWorkers() {
-  for (DedicatedWorkers::iterator it = m_dedicatedWorkers.begin();
-       it != m_dedicatedWorkers.end(); ++it)
-    createWorkerFrontendChannel(it->first, it->second);
-}
-
-void InspectorWorkerAgent::destroyWorkerFrontendChannels() {
-  for (WorkerChannels::iterator it = m_idToChannel.begin();
-       it != m_idToChannel.end(); ++it) {
-    it->second->disconnectFromWorkerContext();
-    delete it->second;
-  }
-  m_idToChannel.clear();
-}
-
-void InspectorWorkerAgent::createWorkerFrontendChannel(
-    WorkerContextProxy* workerContextProxy,
-    const String& url) {
   WorkerFrontendChannel* channel =
       new WorkerFrontendChannel(m_inspectorFrontend, workerContextProxy);
   m_idToChannel.set(channel->id(), channel);
@@ -233,8 +198,20 @@ void InspectorWorkerAgent::createWorkerFrontendChannel(
       m_inspectorState->getBoolean(WorkerAgentState::autoconnectToWorkers);
   if (autoconnectToWorkers)
     channel->connectToWorkerContext();
-  m_inspectorFrontend->worker()->workerCreated(channel->id(), url,
+  m_inspectorFrontend->worker()->workerCreated(channel->id(), url.string(),
                                                autoconnectToWorkers);
+}
+
+void InspectorWorkerAgent::workerContextTerminated(WorkerContextProxy* proxy) {
+  for (WorkerChannels::iterator it = m_idToChannel.begin();
+       it != m_idToChannel.end(); ++it) {
+    if (proxy == it->second->proxy()) {
+      m_inspectorFrontend->worker()->workerTerminated(it->first);
+      delete it->second;
+      m_idToChannel.remove(it);
+      return;
+    }
+  }
 }
 
 }  // namespace WebCore
