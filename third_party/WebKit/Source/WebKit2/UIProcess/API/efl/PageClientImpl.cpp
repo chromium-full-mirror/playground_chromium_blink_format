@@ -175,7 +175,7 @@ PassRefPtr<WebContextMenuProxy> PageClientImpl::createContextMenuProxy(
   return 0;
 }
 
-void PageClientImpl::setFindIndicator(PassRefPtr<FindIndicator>, bool) {
+void PageClientImpl::setFindIndicator(PassRefPtr<FindIndicator>, bool, bool) {
   notImplemented();
 }
 
