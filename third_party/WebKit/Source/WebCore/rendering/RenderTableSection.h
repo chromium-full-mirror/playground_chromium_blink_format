@@ -73,6 +73,8 @@ class RenderTableSection : public RenderBox {
   typedef Vector<CellStruct> Row;
 
   struct RowStruct {
+    RowStruct() : rowRenderer(0), baseline(0) {}
+
     Row row;
     RenderTableRow* rowRenderer;
     LayoutUnit baseline;
@@ -153,8 +155,7 @@ class RenderTableSection : public RenderBox {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
-  bool ensureRows(unsigned);
-  void fillRowsWithDefaultStartingAtPosition(unsigned);
+  void ensureRows(unsigned);
 
   bool hasOverflowingCell() const {
     return m_overflowingCells.size() || m_forceSlowPaintPathWithOverflowingCell;
