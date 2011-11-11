@@ -76,6 +76,10 @@ class MouseEvent : public MouseRelatedEvent {
                       int screenY,
                       int clientX,
                       int clientY,
+#if ENABLE(MOUSE_LOCK_API)
+                      int movementX,
+                      int movementY,
+#endif
                       bool ctrlKey,
                       bool altKey,
                       bool shiftKey,
