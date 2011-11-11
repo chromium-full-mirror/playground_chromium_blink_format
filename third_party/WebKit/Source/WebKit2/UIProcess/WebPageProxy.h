@@ -477,7 +477,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
       const Vector<WebCore::FloatRect>& textRectsInSelectionRectCoordinates,
       float contentImageScaleFactor,
       const ShareableBitmap::Handle& contentImageHandle,
-      bool fadeOut);
+      bool fadeOut,
+      bool animate);
   void didFindString(const String&, uint32_t matchCount);
   void didFailToFindString(const String&);
 #if PLATFORM(WIN)

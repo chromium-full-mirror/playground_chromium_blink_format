@@ -55,6 +55,12 @@ class FindController : private PageOverlay::Client {
   void hideFindIndicator();
   void showFindIndicatorInSelection();
 
+  bool isShowingOverlay() const {
+    return m_isShowingFindIndicator && m_findPageOverlay;
+  }
+
+  void deviceScaleFactorDidChange();
+
  private:
   // PageOverlay::Client.
   virtual void pageOverlayDestroyed(PageOverlay*);
@@ -67,7 +73,8 @@ class FindController : private PageOverlay::Client {
 
   Vector<WebCore::IntRect> rectsForTextMatches();
   bool updateFindIndicator(WebCore::Frame* selectedFrame,
-                           bool isShowingOverlay);
+                           bool isShowingOverlay,
+                           bool shouldAnimate = true);
 
  private:
   WebPage* m_webPage;

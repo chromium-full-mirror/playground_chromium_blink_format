@@ -2574,11 +2574,12 @@ void WebPageProxy::setFindIndicator(
     const Vector<FloatRect>& textRectsInSelectionRectCoordinates,
     float contentImageScaleFactor,
     const ShareableBitmap::Handle& contentImageHandle,
-    bool fadeOut) {
+    bool fadeOut,
+    bool animate) {
   RefPtr<FindIndicator> findIndicator = FindIndicator::create(
       selectionRectInWindowCoordinates, textRectsInSelectionRectCoordinates,
       contentImageScaleFactor, contentImageHandle);
-  m_pageClient->setFindIndicator(findIndicator.release(), fadeOut);
+  m_pageClient->setFindIndicator(findIndicator.release(), fadeOut, animate);
 }
 
 void WebPageProxy::didFindString(const String& string, uint32_t matchCount) {

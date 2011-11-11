@@ -64,7 +64,8 @@ struct EditorState;
 - (NSRect)_convertToDeviceSpace:(NSRect)rect;
 - (NSRect)_convertToUserSpace:(NSRect)rect;
 - (void)_setFindIndicator:(PassRefPtr<WebKit::FindIndicator>)findIndicator
-                  fadeOut:(BOOL)fadeOut;
+                  fadeOut:(BOOL)fadeOut
+                  animate:(BOOL)animate;
 
 - (void)_enterAcceleratedCompositingMode:
     (const WebKit::LayerTreeContext&)layerTreeContext;
