@@ -26,46 +26,30 @@
  */
 
 #include "config.h"
-
-#if !HAVE(QSTYLE)
-#include "ScrollbarTheme.h"
-
-#else
 #include "ScrollbarThemeQt.h"
 
 #include "GraphicsContext.h"
 #include "PlatformMouseEvent.h"
-#include "RenderThemeQStyle.h"
-#include "RenderThemeQtMobile.h"
+#include "RenderThemeQt.h"
 #include "ScrollView.h"
 #include "Scrollbar.h"
 
 #include <QApplication>
-#ifdef Q_OS_MAC
+#ifdef Q_WS_MAC
 #include <QMacStyle>
 #endif
 #include <QMenu>
 #include <QPainter>
 #include <QStyle>
 #include <QStyleOptionSlider>
-#endif  // HAVE(QSTYLE)
 
 namespace WebCore {
 
 ScrollbarTheme* ScrollbarTheme::nativeTheme() {
-  static ScrollbarTheme* theme = 0;
-  if (theme)
-    return theme;
-#if HAVE(QSTYLE)
-  if (!RenderThemeQt::useMobileTheme())
-    theme = new ScrollbarThemeQt();
-  else
-#endif
-    theme = new ScrollbarTheme();
-  return theme;
+  static ScrollbarThemeQt theme;
+  return &theme;
 }
 
-#if HAVE(QSTYLE)
 ScrollbarThemeQt::~ScrollbarThemeQt() {}
 
 static QStyle::SubControl scPart(const ScrollbarPart& part) {
@@ -161,7 +145,7 @@ bool ScrollbarThemeQt::paint(Scrollbar* scrollbar,
     return false;
   }
 
-  StylePainterQStyle p(this, graphicsContext);
+  StylePainter p(this, graphicsContext);
   if (!p.isValid())
     return true;
 
@@ -170,7 +154,7 @@ bool ScrollbarThemeQt::paint(Scrollbar* scrollbar,
 
   p.painter->setClipRect(opt->rect.intersected(damageRect), Qt::IntersectClip);
 
-#ifdef Q_OS_MAC
+#ifdef Q_WS_MAC
   // FIXME: We also need to check the widget style but today ScrollbarTheme is
   // not aware of the page so we
   // can't get the widget.
@@ -216,6 +200,9 @@ void ScrollbarThemeQt::invalidatePart(Scrollbar* scrollbar, ScrollbarPart) {
 }
 
 int ScrollbarThemeQt::scrollbarThickness(ScrollbarControlSize controlSize) {
+#if USE(QT_MOBILE_THEME)
+  return 0;
+#endif
   QStyleOptionSlider o;
   o.orientation = Qt::Vertical;
   o.state &= ~QStyle::State_Horizontal;
@@ -262,7 +249,7 @@ int ScrollbarThemeQt::trackLength(Scrollbar* scrollbar) {
 void ScrollbarThemeQt::paintScrollCorner(ScrollView*,
                                          GraphicsContext* context,
                                          const IntRect& rect) {
-  StylePainterQStyle p(this, context);
+  StylePainter p(this, context);
   if (!p.isValid())
     return;
 
@@ -274,6 +261,4 @@ void ScrollbarThemeQt::paintScrollCorner(ScrollView*,
 QStyle* ScrollbarThemeQt::style() const {
   return QApplication::style();
 }
-
-#endif  // HAVE(QSTYLE)
 }

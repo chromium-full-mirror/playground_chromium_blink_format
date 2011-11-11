@@ -23,7 +23,6 @@
 
 #include "HTMLSelectElement.h"
 #include "RenderObject.h"
-#include "RenderThemeQt.h"
 
 #include <QStyleOption>
 
@@ -34,7 +33,16 @@ class RenderObject;
 class QtStyleOptionWebComboBox : public QStyleOptionComboBox {
  public:
   QtStyleOptionWebComboBox(RenderObject* o)
-      : QStyleOptionComboBox(), m_multiple(checkMultiple(o)) {}
+      : QStyleOptionComboBox()
+#if ENABLE(NO_LISTBOX_RENDERING)
+        ,
+        m_multiple(checkMultiple(o))
+#else
+        ,
+        m_multiple(false)
+#endif
+  {
+  }
 
   bool multiple() const { return m_multiple; }
 
@@ -42,8 +50,6 @@ class QtStyleOptionWebComboBox : public QStyleOptionComboBox {
   bool m_multiple;
 
   bool checkMultiple(RenderObject* o) {
-    if (RenderThemeQt::useMobileTheme())
-      return false;
     HTMLSelectElement* select =
         o ? static_cast<HTMLSelectElement*>(o->node()) : 0;
     return select ? select->multiple() : false;
