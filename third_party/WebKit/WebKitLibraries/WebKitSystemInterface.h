@@ -534,6 +534,8 @@ WKSandboxExtensionRef WKSandboxExtensionCreateFromSerializedFormat(
     const char* serializationFormat,
     size_t length);
 
+OSStatus WKEnableSandboxStyleFileQuarantine(void);
+
 int WKRecommendedScrollerStyle(void);
 
 bool WKExecutableWasLinkedOnOrBeforeSnowLeopard(void);
