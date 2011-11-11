@@ -1377,7 +1377,6 @@ inline void InspectorInstrumentation::didStartWorkerContext(
     WorkerContextProxy* proxy,
     const KURL& url) {
 #if ENABLE(INSPECTOR)
-  FAST_RETURN_IF_NO_FRONTENDS(void());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     didStartWorkerContextImpl(instrumentingAgents, proxy, url);
