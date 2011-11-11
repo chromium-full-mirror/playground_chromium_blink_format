@@ -1024,8 +1024,6 @@ void Frame::setPageAndTextZoomFactors(float pageZoomFactor,
   if (document->isSVGDocument()) {
     if (!static_cast<SVGDocument*>(document)->zoomAndPanEnabled())
       return;
-    if (document->renderer())
-      document->renderer()->setNeedsLayout(true);
   }
 #endif
 
