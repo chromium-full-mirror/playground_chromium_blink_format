@@ -208,9 +208,12 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
                                      ProgramCodeBlock* codeBlock,
                                      CompilationKind compilationKind)
     : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
-      m_shouldEmitProfileHooks(scopeChain->globalObject->supportsProfiling()),
+      m_shouldEmitProfileHooks(
+          scopeChain->globalObject->globalObjectMethodTable()
+              ->supportsProfiling(scopeChain->globalObject.get())),
       m_shouldEmitRichSourceInfo(
-          scopeChain->globalObject->supportsRichSourceInfo()),
+          scopeChain->globalObject->globalObjectMethodTable()
+              ->supportsRichSourceInfo(scopeChain->globalObject.get())),
       m_scopeChain(*scopeChain->globalData, scopeChain),
       m_symbolTable(symbolTable),
       m_scopeNode(programNode),
@@ -289,9 +292,12 @@ BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
                                      CodeBlock* codeBlock,
                                      CompilationKind)
     : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
-      m_shouldEmitProfileHooks(scopeChain->globalObject->supportsProfiling()),
+      m_shouldEmitProfileHooks(
+          scopeChain->globalObject->globalObjectMethodTable()
+              ->supportsProfiling(scopeChain->globalObject.get())),
       m_shouldEmitRichSourceInfo(
-          scopeChain->globalObject->supportsRichSourceInfo()),
+          scopeChain->globalObject->globalObjectMethodTable()
+              ->supportsRichSourceInfo(scopeChain->globalObject.get())),
       m_scopeChain(*scopeChain->globalData, scopeChain),
       m_symbolTable(symbolTable),
       m_scopeNode(functionBody),
@@ -475,9 +481,12 @@ BytecodeGenerator::BytecodeGenerator(EvalNode* evalNode,
                                      EvalCodeBlock* codeBlock,
                                      CompilationKind)
     : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
-      m_shouldEmitProfileHooks(scopeChain->globalObject->supportsProfiling()),
+      m_shouldEmitProfileHooks(
+          scopeChain->globalObject->globalObjectMethodTable()
+              ->supportsProfiling(scopeChain->globalObject.get())),
       m_shouldEmitRichSourceInfo(
-          scopeChain->globalObject->supportsRichSourceInfo()),
+          scopeChain->globalObject->globalObjectMethodTable()
+              ->supportsRichSourceInfo(scopeChain->globalObject.get())),
       m_scopeChain(*scopeChain->globalData, scopeChain),
       m_symbolTable(symbolTable),
       m_scopeNode(evalNode),

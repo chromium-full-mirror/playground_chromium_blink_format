@@ -907,12 +907,16 @@ JSValue Interpreter::execute(ProgramExecutable* program,
     LiteralParser<LChar> literalParser(callFrame, programSource.characters8(),
                                        programSource.length(), JSONP);
     parseResult = literalParser.tryJSONPParse(
-        JSONPData, scopeChain->globalObject->supportsRichSourceInfo());
+        JSONPData,
+        scopeChain->globalObject->globalObjectMethodTable()
+            ->supportsRichSourceInfo(scopeChain->globalObject.get()));
   } else {
     LiteralParser<UChar> literalParser(callFrame, programSource.characters16(),
                                        programSource.length(), JSONP);
     parseResult = literalParser.tryJSONPParse(
-        JSONPData, scopeChain->globalObject->supportsRichSourceInfo());
+        JSONPData,
+        scopeChain->globalObject->globalObjectMethodTable()
+            ->supportsRichSourceInfo(scopeChain->globalObject.get()));
   }
 
   if (parseResult) {
