@@ -80,6 +80,7 @@ class ClipboardGtk : public Clipboard, public CachedImageClient {
   virtual bool hasData();
 
   PassRefPtr<DataObjectGtk> dataObject() { return m_dataObject; }
+  GtkClipboard* clipboard() { return m_clipboard; }
 
  private:
   ClipboardGtk(ClipboardAccessPolicy, GtkClipboard*, Frame*);
