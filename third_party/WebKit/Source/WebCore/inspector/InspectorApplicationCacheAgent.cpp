@@ -38,6 +38,7 @@
 #include "InspectorAgent.h"
 #include "InspectorFrontend.h"
 #include "InspectorPageAgent.h"
+#include "InspectorState.h"
 #include "InspectorValues.h"
 #include "InstrumentingAgents.h"
 #include "NetworkStateNotifier.h"
@@ -46,12 +47,19 @@
 
 namespace WebCore {
 
+namespace ApplicationCacheAgentState {
+static const char applicationCacheAgentEnabled[] =
+    "applicationCacheAgentEnabled";
+}
+
 InspectorApplicationCacheAgent::InspectorApplicationCacheAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorPageAgent* pageAgent)
+    InspectorPageAgent* pageAgent,
+    InspectorState* state)
     : m_instrumentingAgents(instrumentingAgents),
       m_pageAgent(pageAgent),
-      m_frontend(0) {}
+      m_frontend(0),
+      m_state(state) {}
 
 void InspectorApplicationCacheAgent::setFrontend(InspectorFrontend* frontend) {
   m_frontend = frontend->applicationcache();
@@ -60,6 +68,20 @@ void InspectorApplicationCacheAgent::setFrontend(InspectorFrontend* frontend) {
 void InspectorApplicationCacheAgent::clearFrontend() {
   m_instrumentingAgents->setInspectorApplicationCacheAgent(0);
   m_frontend = 0;
+}
+
+void InspectorApplicationCacheAgent::restore() {
+  if (m_state->getBoolean(
+          ApplicationCacheAgentState::applicationCacheAgentEnabled)) {
+    ErrorString error;
+    enable(&error);
+  }
+}
+
+void InspectorApplicationCacheAgent::enable(ErrorString*) {
+  m_state->setBoolean(ApplicationCacheAgentState::applicationCacheAgentEnabled,
+                      true);
+  m_instrumentingAgents->setInspectorApplicationCacheAgent(this);
 }
 
 void InspectorApplicationCacheAgent::updateApplicationCacheStatus(
@@ -80,10 +102,6 @@ void InspectorApplicationCacheAgent::updateApplicationCacheStatus(
 void InspectorApplicationCacheAgent::networkStateChanged() {
   bool isNowOnline = networkStateNotifier().onLine();
   m_frontend->networkStateUpdated(isNowOnline);
-}
-
-void InspectorApplicationCacheAgent::enable(ErrorString*) {
-  m_instrumentingAgents->setInspectorApplicationCacheAgent(this);
 }
 
 void InspectorApplicationCacheAgent::getFramesWithManifests(

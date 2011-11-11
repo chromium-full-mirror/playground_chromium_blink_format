@@ -131,7 +131,8 @@ InspectorController::InspectorController(Page* page,
                                          m_state.get())),
       m_applicationCacheAgent(adoptPtr(
           new InspectorApplicationCacheAgent(m_instrumentingAgents.get(),
-                                             m_pageAgent.get()))),
+                                             m_pageAgent.get(),
+                                             m_state.get()))),
       m_resourceAgent(
           InspectorResourceAgent::create(m_instrumentingAgents.get(),
                                          m_pageAgent.get(),
@@ -373,6 +374,7 @@ void InspectorController::restoreInspectorStateFromCookie(
   m_resourceAgent->restore();
   m_timelineAgent->restore();
   m_consoleAgent->restore();
+  m_applicationCacheAgent->restore();
 #if ENABLE(SQL_DATABASE)
   m_databaseAgent->restore();
 #endif
