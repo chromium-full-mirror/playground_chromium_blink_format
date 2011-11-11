@@ -1660,8 +1660,12 @@ CodeBlock::CodeBlock(CopyParsedBlockTag, CodeBlock& other, SymbolTable* symTab)
       m_isStrictMode(other.m_isStrictMode),
       m_codeType(other.m_codeType),
       m_source(other.m_source),
-      m_sourceOffset(other.m_sourceOffset),
-      m_globalResolveInfos(other.m_globalResolveInfos),
+      m_sourceOffset(other.m_sourceOffset)
+#if ENABLE(JIT)
+      ,
+      m_globalResolveInfos(other.m_globalResolveInfos)
+#endif
+      ,
       m_jumpTargets(other.m_jumpTargets),
       m_loopTargets(other.m_loopTargets),
       m_identifiers(other.m_identifiers),
