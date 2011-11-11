@@ -136,7 +136,7 @@ class MatchJob {
   virtual ~MatchJob() {}
 
  protected:
-  MatchJob(Document* document, const String& query)
+  MatchJob(PassRefPtr<Document> document, const String& query)
       : m_document(document), m_query(query) {}
 
   void addNodesToResults(PassRefPtr<NodeList> nodes,
@@ -166,7 +166,7 @@ namespace {
 
 class MatchExactIdJob : public WebCore::MatchJob {
  public:
-  MatchExactIdJob(Document* document, const String& query)
+  MatchExactIdJob(PassRefPtr<Document> document, const String& query)
       : WebCore::MatchJob(document, query) {}
   virtual ~MatchExactIdJob() {}
 
@@ -183,7 +183,7 @@ class MatchExactIdJob : public WebCore::MatchJob {
 
 class MatchExactClassNamesJob : public WebCore::MatchJob {
  public:
-  MatchExactClassNamesJob(Document* document, const String& query)
+  MatchExactClassNamesJob(PassRefPtr<Document> document, const String& query)
       : WebCore::MatchJob(document, query) {}
   virtual ~MatchExactClassNamesJob() {}
 
@@ -196,7 +196,7 @@ class MatchExactClassNamesJob : public WebCore::MatchJob {
 
 class MatchExactTagNamesJob : public WebCore::MatchJob {
  public:
-  MatchExactTagNamesJob(Document* document, const String& query)
+  MatchExactTagNamesJob(PassRefPtr<Document> document, const String& query)
       : WebCore::MatchJob(document, query) {}
   virtual ~MatchExactTagNamesJob() {}
 
@@ -209,7 +209,7 @@ class MatchExactTagNamesJob : public WebCore::MatchJob {
 
 class MatchQuerySelectorAllJob : public WebCore::MatchJob {
  public:
-  MatchQuerySelectorAllJob(Document* document, const String& query)
+  MatchQuerySelectorAllJob(PassRefPtr<Document> document, const String& query)
       : WebCore::MatchJob(document, query) {}
   virtual ~MatchQuerySelectorAllJob() {}
 
@@ -226,7 +226,7 @@ class MatchQuerySelectorAllJob : public WebCore::MatchJob {
 
 class MatchXPathJob : public WebCore::MatchJob {
  public:
-  MatchXPathJob(Document* document, const String& query)
+  MatchXPathJob(PassRefPtr<Document> document, const String& query)
       : WebCore::MatchJob(document, query) {}
   virtual ~MatchXPathJob() {}
 
@@ -256,7 +256,7 @@ class MatchXPathJob : public WebCore::MatchJob {
 
 class MatchPlainTextJob : public MatchXPathJob {
  public:
-  MatchPlainTextJob(Document* document, const String& query)
+  MatchPlainTextJob(PassRefPtr<Document> document, const String& query)
       : MatchXPathJob(document, query) {
     m_query = "//text()[contains(., '" + m_query +
               "')] | //comment()[contains(., '" + m_query + "')]";
@@ -1651,10 +1651,12 @@ void InspectorDOMAgent::onMatchJobsTimer(Timer<InspectorDOMAgent>*) {
 
   ListHashSet<Node*> resultCollector;
   MatchJob* job = m_pendingMatchJobs.takeFirst();
+  fprintf(stderr, "before match job\n");
   job->match(resultCollector);
+  fprintf(stderr, "after match job\n");
   delete job;
 
-  reportNodesAsSearchResults(resultCollector);
+  //    reportNodesAsSearchResults(resultCollector);
 
   m_matchJobsTimer.startOneShot(0.025);
 }
