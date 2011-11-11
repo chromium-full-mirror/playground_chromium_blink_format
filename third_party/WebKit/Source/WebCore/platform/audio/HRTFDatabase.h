@@ -71,6 +71,9 @@ class HRTFDatabase {
 
   float sampleRate() const { return m_sampleRate; }
 
+  // Number of elevations loaded from resource.
+  static const unsigned NumberOfRawElevations;
+
  private:
   explicit HRTFDatabase(float sampleRate);
 
@@ -78,9 +81,6 @@ class HRTFDatabase {
   static const int MinElevation;
   static const int MaxElevation;
   static const unsigned RawElevationAngleSpacing;
-
-  // Number of elevations loaded from resource.
-  static const unsigned NumberOfRawElevations;
 
   // Interpolates by this factor to get the total number of elevations from
   // every elevation loaded from resource.
