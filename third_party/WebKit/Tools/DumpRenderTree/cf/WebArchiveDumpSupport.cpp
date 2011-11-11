@@ -313,5 +313,5 @@ CFStringRef createXMLStringFromWebArchiveData(CFDataRef webArchiveData) {
                          CFSTR("-//Apple//"),
                          CFRangeMake(0, CFStringGetLength(string.get())), 0);
 
-  return string.releaseRef();
+  return string.leakRef();
 }
