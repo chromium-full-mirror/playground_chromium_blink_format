@@ -923,7 +923,7 @@ void InspectorDOMAgent::getEventListenersForNode(
   }
 }
 
-void InspectorDOMAgent::performSearch(ErrorString* error,
+void InspectorDOMAgent::performSearch(ErrorString*,
                                       const String& whitespaceTrimmedQuery,
                                       String* searchId,
                                       int* resultCount) {
