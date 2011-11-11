@@ -60,7 +60,7 @@
 #include <sys/timeb.h>
 #endif
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || PLATFORM(IOS)
 #include <CoreFoundation/CoreFoundation.h>
 #endif
 
@@ -130,7 +130,7 @@ namespace JSC {
 
 enum LocaleDateTimeFormat { LocaleDateAndTime, LocaleDate, LocaleTime };
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || PLATFORM(IOS)
 
 // FIXME: Since this is superior to the strftime-based version, why limit this
 // to PLATFORM(MAC)?
@@ -211,7 +211,7 @@ static JSCell* formatLocaleDate(ExecState* exec,
   return jsNontrivialString(exec, UString(buffer, length));
 }
 
-#else  // !PLATFORM(MAC)
+#else  // !PLATFORM(MAC) && !PLATFORM(IOS)
 
 static JSCell* formatLocaleDate(ExecState* exec,
                                 const GregorianDateTime& gdt,
@@ -302,7 +302,7 @@ static JSCell* formatLocaleDate(ExecState* exec,
   return formatLocaleDate(exec, *gregorianDateTime, format);
 }
 
-#endif  // !PLATFORM(MAC)
+#endif  // !PLATFORM(MAC) && !PLATFORM(IOS)
 
 // Converts a list of arguments sent to a Date member function into
 // milliseconds, updating
