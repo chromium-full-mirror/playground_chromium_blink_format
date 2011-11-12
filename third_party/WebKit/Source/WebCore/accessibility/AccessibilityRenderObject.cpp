@@ -449,6 +449,10 @@ RenderObject* AccessibilityRenderObject::renderParentObject() const {
 }
 
 AccessibilityObject* AccessibilityRenderObject::parentObjectIfExists() const {
+  // WebArea's parent should be the scroll view containing it.
+  if (isWebArea())
+    return axObjectCache()->get(m_renderer->frame()->view());
+
   return axObjectCache()->get(renderParentObject());
 }
 
@@ -3475,7 +3479,8 @@ void AccessibilityRenderObject::childrenChanged() {
   if (!m_renderer)
     return;
 
-  bool sentChildrenChanged = false;
+  axObjectCache()->postNotification(this, document(),
+                                    AXObjectCache::AXChildrenChanged, true);
 
   // Go up the accessibility parent chain, but only if the element already
   // exists. This method is
@@ -3485,20 +3490,7 @@ void AccessibilityRenderObject::childrenChanged() {
   // At the same time, process ARIA live region changes.
   for (AccessibilityObject* parent = this; parent;
        parent = parent->parentObjectIfExists()) {
-    if (!parent->isAccessibilityRenderObject())
-      continue;
-
-    AccessibilityRenderObject* axParent = toAccessibilityRenderObject(parent);
-
-    // Send the children changed notification on the first accessibility render
-    // object ancestor.
-    if (!sentChildrenChanged) {
-      axObjectCache()->postNotification(axParent->renderer(),
-                                        AXObjectCache::AXChildrenChanged, true);
-      sentChildrenChanged = true;
-    }
-
-    axParent->setNeedsToUpdateChildren();
+    parent->setNeedsToUpdateChildren();
 
     // These notifications always need to be sent because screenreaders are
     // reliant on them to perform.
@@ -3507,14 +3499,14 @@ void AccessibilityRenderObject::childrenChanged() {
 
     // If this element supports ARIA live regions, then notify the AT of
     // changes.
-    if (axParent->supportsARIALiveRegion())
+    if (parent->supportsARIALiveRegion())
       axObjectCache()->postNotification(
-          axParent->renderer(), AXObjectCache::AXLiveRegionChanged, true);
+          parent, parent->document(), AXObjectCache::AXLiveRegionChanged, true);
 
     // If this element is an ARIA text control, notify the AT of changes.
-    if (axParent->isARIATextControl() && !axParent->isNativeTextControl() &&
-        !axParent->node()->isContentEditable())
-      axObjectCache()->postNotification(axParent->renderer(),
+    if (parent->isARIATextControl() && !parent->isNativeTextControl() &&
+        !parent->node()->isContentEditable())
+      axObjectCache()->postNotification(parent, parent->document(),
                                         AXObjectCache::AXValueChanged, true);
   }
 }
