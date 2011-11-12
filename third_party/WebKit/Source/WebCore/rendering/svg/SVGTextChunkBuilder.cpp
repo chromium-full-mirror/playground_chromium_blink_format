@@ -25,6 +25,7 @@
 #include "RenderSVGInlineText.h"
 #include "SVGElement.h"
 #include "SVGInlineTextBox.h"
+#include "SVGLengthContext.h"
 
 namespace WebCore {
 
@@ -132,8 +133,9 @@ void SVGTextChunkBuilder::addTextChunk(
   float desiredTextLength = 0;
   if (SVGTextContentElement* textContentElement =
           SVGTextContentElement::elementFromRenderer(textRenderer->parent())) {
+    SVGLengthContext lengthContext(textContentElement);
     desiredTextLength =
-        textContentElement->specifiedTextLength().value(textContentElement);
+        textContentElement->specifiedTextLength().value(lengthContext);
 
     switch (textContentElement->lengthAdjust()) {
       case SVGLengthAdjustUnknown:

@@ -49,7 +49,7 @@ enum SVGLengthMode { LengthModeWidth = 0, LengthModeHeight, LengthModeOther };
 
 class SVGLengthContext {
  public:
-  SVGLengthContext(const SVGElement*);
+  explicit SVGLengthContext(const SVGElement*);
 
   template <typename T>
   static FloatRect resolveRectangle(const T* context,
