@@ -397,7 +397,6 @@ void TiledLayerChromium::prepareToUpdate(const IntRect& contentRect) {
 
       // Calculate content-space rectangle to copy from.
       IntRect sourceRect = m_tiler->tileContentRect(tile);
-      const IntPoint anchor = sourceRect.location();
       sourceRect.intersect(
           m_tiler->layerRectToContentRect(tile->m_dirtyLayerRect));
       // Paint rect not guaranteed to line up on tile boundaries, so
