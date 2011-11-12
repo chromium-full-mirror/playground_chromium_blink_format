@@ -1419,7 +1419,8 @@ LayoutUnit RenderBox::containingBlockLogicalWidthForContentInRegion(
       containingBlockRegion, offsetFromLogicalTopOfFirstPage - logicalTop());
   if (!boxInfo)
     return result;
-  return max(0, result - (cb->logicalWidth() - boxInfo->logicalWidth()));
+  return max<LayoutUnit>(
+      0, result - (cb->logicalWidth() - boxInfo->logicalWidth()));
 }
 
 LayoutUnit RenderBox::perpendicularContainingBlockLogicalHeight() const {
@@ -1578,10 +1579,10 @@ LayoutSize RenderBox::offsetFromContainer(RenderObject* o,
       LayoutRect columnRect(frameRect());
       block->adjustStartEdgeForWritingModeIncludingColumns(columnRect);
       offset += toSize(columnRect.location());
-      IntPoint columnPoint =
+      LayoutPoint columnPoint =
           block->flipForWritingModeIncludingColumns(point + offset);
-      offset = toSize(
-          block->flipForWritingModeIncludingColumns(LayoutPoint(offset)));
+      offset = toLayoutSize(
+          block->flipForWritingModeIncludingColumns(toLayoutPoint(offset)));
       o->adjustForColumns(offset, columnPoint);
       offset = block->flipForWritingMode(offset);
     } else
@@ -1649,7 +1650,7 @@ void RenderBox::positionLineBox(InlineBox* box) {
     box->remove();
     box->destroy(renderArena());
   } else if (isReplaced()) {
-    setLocation(roundedLayoutPoint(FloatPoint(box->x(), box->y())));
+    setLocation(roundedLayoutPoint(box->topLeft()));
     ASSERT(!m_inlineBoxWrapper);
     m_inlineBoxWrapper = box;
   }
@@ -2050,8 +2051,8 @@ bool RenderBox::sizesToIntrinsicLogicalWidth(LogicalWidthType widthType) const {
 }
 
 void RenderBox::computeInlineDirectionMargins(RenderBlock* containingBlock,
-                                              int containerWidth,
-                                              int childWidth) {
+                                              LayoutUnit containerWidth,
+                                              LayoutUnit childWidth) {
   const RenderStyle* containingBlockStyle = containingBlock->style();
   Length marginStartLength = style()->marginStartUsing(containingBlockStyle);
   Length marginEndLength = style()->marginEndUsing(containingBlockStyle);
@@ -2690,7 +2691,7 @@ void RenderBox::computeBlockDirectionMargins(RenderBlock* containingBlock) {
       this, style()->marginAfterUsing(containingBlockStyle).calcMinValue(cw));
 }
 
-int RenderBox::containingBlockLogicalWidthForPositioned(
+LayoutUnit RenderBox::containingBlockLogicalWidthForPositioned(
     const RenderBoxModelObject* containingBlock,
     RenderRegion* region,
     LayoutUnit offsetFromLogicalTopOfFirstPage,
@@ -2726,7 +2727,8 @@ int RenderBox::containingBlockLogicalWidthForPositioned(
             offsetFromLogicalTopOfFirstPage - logicalTop());
       }
       if (boxInfo)
-        return max(0, result - (cb->logicalWidth() - boxInfo->logicalWidth()));
+        return max<LayoutUnit>(
+            0, result - (cb->logicalWidth() - boxInfo->logicalWidth()));
     }
     return result;
   }
@@ -2757,7 +2759,7 @@ int RenderBox::containingBlockLogicalWidthForPositioned(
   return max<LayoutUnit>(0, fromRight - fromLeft);
 }
 
-int RenderBox::containingBlockLogicalHeightForPositioned(
+LayoutUnit RenderBox::containingBlockLogicalHeightForPositioned(
     const RenderBoxModelObject* containingBlock,
     bool checkForPerpendicularWritingMode) const {
   if (checkForPerpendicularWritingMode &&

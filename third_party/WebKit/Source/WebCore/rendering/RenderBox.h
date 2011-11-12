@@ -320,11 +320,11 @@ class RenderBox : public RenderBoxModelObject {
   virtual LayoutUnit collapsedMarginBefore() const { return marginBefore(); }
   virtual LayoutUnit collapsedMarginAfter() const { return marginAfter(); }
 
-  virtual void absoluteRects(Vector<IntRect>&,
+  virtual void absoluteRects(Vector<LayoutRect>&,
                              const LayoutPoint& accumulatedOffset) const;
   virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
-  IntRect reflectionBox() const;
+  LayoutRect reflectionBox() const;
   int reflectionOffset() const;
   // Given a rect in the object's coordinate space, returns the corresponding
   // rect in the reflection.
@@ -364,8 +364,8 @@ class RenderBox : public RenderBoxModelObject {
   // that objects can be pushed to the start, middle or end
   // of the containing block.
   void computeInlineDirectionMargins(RenderBlock* containingBlock,
-                                     int containerWidth,
-                                     int childWidth);
+                                     LayoutUnit containerWidth,
+                                     LayoutUnit childWidth);
 
   // Used to resolve margins in the containing block's block-flow direction.
   void computeBlockDirectionMargins(RenderBlock* containingBlock);
@@ -553,7 +553,7 @@ class RenderBox : public RenderBoxModelObject {
   // that just updates the object's position. If the size does change, the
   // object remains dirty.
   bool tryLayoutDoingPositionedMovementOnly() {
-    int oldWidth = width();
+    LayoutUnit oldWidth = width();
     computeLogicalWidth();
     // If we shrink to fit our width may have changed, so we still need full
     // layout.
@@ -697,12 +697,12 @@ class RenderBox : public RenderBoxModelObject {
                                  const FillLayer* layers,
                                  bool drawingBackground);
 
-  int containingBlockLogicalWidthForPositioned(
+  LayoutUnit containingBlockLogicalWidthForPositioned(
       const RenderBoxModelObject* containingBlock,
       RenderRegion* = 0,
       LayoutUnit offsetFromLogicalTopOfFirstPage = 0,
       bool checkForPerpendicularWritingMode = true) const;
-  int containingBlockLogicalHeightForPositioned(
+  LayoutUnit containingBlockLogicalHeightForPositioned(
       const RenderBoxModelObject* containingBlock,
       bool checkForPerpendicularWritingMode = true) const;
 
