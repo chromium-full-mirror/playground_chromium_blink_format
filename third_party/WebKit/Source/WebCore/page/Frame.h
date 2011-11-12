@@ -206,7 +206,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   DragImageRef dragImageForSelection();
 
   VisiblePosition visiblePositionForPoint(const LayoutPoint& framePoint);
-  Document* documentAtPoint(const LayoutPoint& windowPoint);
+  Document* documentAtPoint(const IntPoint& windowPoint);
   PassRefPtr<Range> rangeForPoint(const LayoutPoint& framePoint);
 
   String searchForLabelsAboveCell(RegularExpression*,

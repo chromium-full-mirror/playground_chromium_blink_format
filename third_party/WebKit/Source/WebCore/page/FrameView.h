@@ -232,7 +232,7 @@ class FrameView : public ScrollView {
   void addWidgetToUpdate(RenderEmbeddedObject*);
   void removeWidgetToUpdate(RenderEmbeddedObject*);
 
-  virtual void paintContents(GraphicsContext*, const LayoutRect& damageRect);
+  virtual void paintContents(GraphicsContext*, const IntRect& damageRect);
   void setPaintBehavior(PaintBehavior);
   PaintBehavior paintBehavior() const;
   bool isPainting() const;
@@ -240,11 +240,10 @@ class FrameView : public ScrollView {
   void setNodeToDraw(Node*);
 
   virtual void paintOverhangAreas(GraphicsContext*,
-                                  const LayoutRect& horizontalOverhangArea,
-                                  const LayoutRect& verticalOverhangArea,
-                                  const LayoutRect& dirtyRect);
-  virtual void paintScrollCorner(GraphicsContext*,
-                                 const LayoutRect& cornerRect);
+                                  const IntRect& horizontalOverhangArea,
+                                  const IntRect& verticalOverhangArea,
+                                  const IntRect& dirtyRect);
+  virtual void paintScrollCorner(GraphicsContext*, const IntRect& cornerRect);
 
   Color documentBackgroundColor() const;
 
@@ -387,7 +386,7 @@ class FrameView : public ScrollView {
   void forceLayoutParentViewIfNeeded();
   void performPostLayoutTasks();
 
-  virtual void repaintContentRectangle(const LayoutRect&, bool immediate);
+  virtual void repaintContentRectangle(const IntRect&, bool immediate);
   virtual void contentsResized();
   virtual void visibleContentsResized();
 
