@@ -330,7 +330,7 @@ void RenderTableCell::styleDidChange(StyleDifference diff,
   setHasBoxDecorations(true);
 
   if (parent() && section() && oldStyle &&
-      style()->height() != oldStyle->height())
+      style()->height() != oldStyle->height() && rowWasSet())
     section()->rowLogicalHeightChanged(row());
 
   // If border was changed, notify table.
