@@ -26,6 +26,8 @@
 #include "config.h"
 #include "DFGCorrectableJumpPoint.h"
 
+#if ENABLE(DFG_JIT)
+
 #include "CodeBlock.h"
 
 namespace JSC {
@@ -39,3 +41,5 @@ CodeLocationJump CorrectableJumpPoint::codeLocationForRepatch(
 }
 }
 }  // namespace JSC::DFG
+
+#endif  // ENABLE(DFG_JIT)
