@@ -77,6 +77,8 @@ class LoadableTextTrack : public TextTrack, private TextTrackLoaderClient {
 
   void loadTimerFired(Timer<LoadableTextTrack>*);
 
+  virtual void fireCueChangeEvent();
+
   HTMLTrackElement* m_trackElement;
   Timer<LoadableTextTrack> m_loadTimer;
   OwnPtr<TextTrackLoader> m_loader;
