@@ -44,6 +44,7 @@ StyleBoxData::StyleBoxData(const StyleBoxData& o)
       m_maxWidth(o.m_maxWidth),
       m_minHeight(o.m_minHeight),
       m_maxHeight(o.m_maxHeight),
+      m_verticalAlign(o.m_verticalAlign),
       m_zIndex(o.m_zIndex),
       m_hasAutoZIndex(o.m_hasAutoZIndex),
       m_boxSizing(o.m_boxSizing) {}
@@ -52,8 +53,8 @@ bool StyleBoxData::operator==(const StyleBoxData& o) const {
   return m_width == o.m_width && m_height == o.m_height &&
          m_minWidth == o.m_minWidth && m_maxWidth == o.m_maxWidth &&
          m_minHeight == o.m_minHeight && m_maxHeight == o.m_maxHeight &&
-         m_zIndex == o.m_zIndex && m_hasAutoZIndex == o.m_hasAutoZIndex &&
-         m_boxSizing == o.m_boxSizing;
+         m_verticalAlign == o.m_verticalAlign && m_zIndex == o.m_zIndex &&
+         m_hasAutoZIndex == o.m_hasAutoZIndex && m_boxSizing == o.m_boxSizing;
 }
 
 }  // namespace WebCore
