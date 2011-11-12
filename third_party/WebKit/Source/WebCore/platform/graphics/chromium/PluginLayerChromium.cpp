@@ -42,7 +42,10 @@ PassRefPtr<PluginLayerChromium> PluginLayerChromium::create(
 }
 
 PluginLayerChromium::PluginLayerChromium(CCLayerDelegate* delegate)
-    : LayerChromium(delegate), m_textureId(0), m_flipped(true) {}
+    : LayerChromium(delegate),
+      m_textureId(0),
+      m_flipped(true),
+      m_uvRect(0, 0, 1, 1) {}
 
 PassRefPtr<CCLayerImpl> PluginLayerChromium::createCCLayerImpl() {
   return CCPluginLayerImpl::create(m_layerId);
@@ -58,12 +61,18 @@ void PluginLayerChromium::setFlipped(bool flipped) {
   setNeedsCommit();
 }
 
+void PluginLayerChromium::setUVRect(const FloatRect& rect) {
+  m_uvRect = rect;
+  setNeedsCommit();
+}
+
 void PluginLayerChromium::pushPropertiesTo(CCLayerImpl* layer) {
   LayerChromium::pushPropertiesTo(layer);
 
   CCPluginLayerImpl* pluginLayer = static_cast<CCPluginLayerImpl*>(layer);
   pluginLayer->setTextureId(m_textureId);
   pluginLayer->setFlipped(m_flipped);
+  pluginLayer->setUVRect(m_uvRect);
 }
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

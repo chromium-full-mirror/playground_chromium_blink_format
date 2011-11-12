@@ -26,6 +26,7 @@
 #ifndef CCPluginLayerImpl_h
 #define CCPluginLayerImpl_h
 
+#include "FloatRect.h"
 #include "ProgramBinding.h"
 #include "ShaderChromium.h"
 #include "cc/CCLayerImpl.h"
@@ -39,9 +40,10 @@ class CCPluginLayerImpl : public CCLayerImpl {
   }
   virtual ~CCPluginLayerImpl();
 
-  typedef ProgramBinding<VertexShaderPosTex, FragmentShaderRGBATexAlpha>
+  typedef ProgramBinding<VertexShaderPosTexStretch, FragmentShaderRGBATexAlpha>
       Program;
-  typedef ProgramBinding<VertexShaderPosTex, FragmentShaderRGBATexFlipAlpha>
+  typedef ProgramBinding<VertexShaderPosTexStretch,
+                         FragmentShaderRGBATexFlipAlpha>
       ProgramFlip;
 
   virtual void draw(LayerRendererChromium*);
@@ -50,6 +52,7 @@ class CCPluginLayerImpl : public CCLayerImpl {
 
   void setTextureId(unsigned id) { m_textureId = id; }
   void setFlipped(bool flipped) { m_flipped = flipped; }
+  void setUVRect(const FloatRect& rect) { m_uvRect = rect; }
 
  private:
   explicit CCPluginLayerImpl(int);
@@ -58,6 +61,7 @@ class CCPluginLayerImpl : public CCLayerImpl {
 
   unsigned m_textureId;
   bool m_flipped;
+  FloatRect m_uvRect;
 };
 }
 
