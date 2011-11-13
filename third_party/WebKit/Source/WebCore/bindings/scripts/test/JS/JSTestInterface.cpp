@@ -56,8 +56,8 @@ static const HashTableValue JSTestInterfaceTableValues[] = {
     {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
-static JSC_CONST_HASHTABLE HashTable JSTestInterfaceTable = {
-    2, 1, JSTestInterfaceTableValues, 0};
+static const HashTable JSTestInterfaceTable = {2, 1, JSTestInterfaceTableValues,
+                                               0};
 /* Hash table for constructor */
 #if ENABLE(JIT)
 #define THUNK_GENERATOR(generator) , generator
@@ -74,7 +74,7 @@ static const HashTableValue JSTestInterfaceConstructorTableValues[] = {
     {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
-static JSC_CONST_HASHTABLE HashTable JSTestInterfaceConstructorTable = {
+static const HashTable JSTestInterfaceConstructorTable = {
     1, 0, JSTestInterfaceConstructorTableValues, 0};
 const ClassInfo JSTestInterfaceConstructor::s_info = {
     "TestInterfaceConstructor", &DOMConstructorObject::s_info,
@@ -177,7 +177,7 @@ static const HashTableValue JSTestInterfacePrototypeTableValues[] = {
     {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
-static JSC_CONST_HASHTABLE HashTable JSTestInterfacePrototypeTable = {
+static const HashTable JSTestInterfacePrototypeTable = {
     1, 0, JSTestInterfacePrototypeTableValues, 0};
 const ClassInfo JSTestInterfacePrototype::s_info = {
     "TestInterfacePrototype", &JSC::JSNonFinalObject::s_info,

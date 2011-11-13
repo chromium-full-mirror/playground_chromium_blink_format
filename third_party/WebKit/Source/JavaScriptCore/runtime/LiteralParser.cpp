@@ -365,8 +365,6 @@ static inline bool isSafeStringCharacter(UChar c) {
          c == '\t';
 }
 
-// "inline" is required here to help WINSCW compiler resolve specialized
-// argument in templated functions.
 template <typename CharType>
 template <ParserMode mode, char terminator>
 ALWAYS_INLINE TokenType

@@ -60,7 +60,7 @@ static const HashTableValue JSTestEventConstructorTableValues[] = {
     {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
-static JSC_CONST_HASHTABLE HashTable JSTestEventConstructorTable = {
+static const HashTable JSTestEventConstructorTable = {
     9, 7, JSTestEventConstructorTableValues, 0};
 /* Hash table for constructor */
 #if ENABLE(JIT)
@@ -78,7 +78,7 @@ static const HashTableValue JSTestEventConstructorConstructorTableValues[] = {
     {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
-static JSC_CONST_HASHTABLE HashTable JSTestEventConstructorConstructorTable = {
+static const HashTable JSTestEventConstructorConstructorTable = {
     1, 0, JSTestEventConstructorConstructorTableValues, 0};
 const ClassInfo JSTestEventConstructorConstructor::s_info = {
     "TestEventConstructorConstructor", &DOMConstructorObject::s_info,
@@ -146,7 +146,7 @@ static const HashTableValue JSTestEventConstructorPrototypeTableValues[] = {
     {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
-static JSC_CONST_HASHTABLE HashTable JSTestEventConstructorPrototypeTable = {
+static const HashTable JSTestEventConstructorPrototypeTable = {
     1, 0, JSTestEventConstructorPrototypeTableValues, 0};
 const ClassInfo JSTestEventConstructorPrototype::s_info = {
     "TestEventConstructorPrototype", &JSC::JSNonFinalObject::s_info,

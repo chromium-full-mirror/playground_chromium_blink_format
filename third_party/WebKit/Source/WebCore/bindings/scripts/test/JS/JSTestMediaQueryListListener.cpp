@@ -54,7 +54,7 @@ static const HashTableValue JSTestMediaQueryListListenerTableValues[] = {
     {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
-static JSC_CONST_HASHTABLE HashTable JSTestMediaQueryListListenerTable = {
+static const HashTable JSTestMediaQueryListListenerTable = {
     2, 1, JSTestMediaQueryListListenerTableValues, 0};
 /* Hash table for constructor */
 #if ENABLE(JIT)
@@ -73,9 +73,8 @@ static const HashTableValue
         {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
-static JSC_CONST_HASHTABLE HashTable
-    JSTestMediaQueryListListenerConstructorTable = {
-        1, 0, JSTestMediaQueryListListenerConstructorTableValues, 0};
+static const HashTable JSTestMediaQueryListListenerConstructorTable = {
+    1, 0, JSTestMediaQueryListListenerConstructorTableValues, 0};
 const ClassInfo JSTestMediaQueryListListenerConstructor::s_info = {
     "TestMediaQueryListListenerConstructor", &DOMConstructorObject::s_info,
     &JSTestMediaQueryListListenerConstructorTable, 0,
@@ -140,9 +139,8 @@ static const HashTableValue JSTestMediaQueryListListenerPrototypeTableValues[] =
      {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
-static JSC_CONST_HASHTABLE HashTable
-    JSTestMediaQueryListListenerPrototypeTable = {
-        2, 1, JSTestMediaQueryListListenerPrototypeTableValues, 0};
+static const HashTable JSTestMediaQueryListListenerPrototypeTable = {
+    2, 1, JSTestMediaQueryListListenerPrototypeTableValues, 0};
 const ClassInfo JSTestMediaQueryListListenerPrototype::s_info = {
     "TestMediaQueryListListenerPrototype", &JSC::JSNonFinalObject::s_info,
     &JSTestMediaQueryListListenerPrototypeTable, 0,
