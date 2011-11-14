@@ -35,6 +35,7 @@ namespace WebCore {
 
 class SecurityOrigin;
 class ContentSecurityPolicy;
+class KURL;
 
 enum SandboxFlag {
   SandboxNone = 0,
@@ -57,6 +58,8 @@ class SecurityContext {
   ContentSecurityPolicy* contentSecurityPolicy() {
     return m_contentSecurityPolicy.get();
   }
+
+  bool isSecureTransitionTo(const KURL&) const;
 
   void enforceSandboxFlags(SandboxFlags mask) { m_sandboxFlags |= mask; }
   bool isSandboxed(SandboxFlags mask) const { return m_sandboxFlags & mask; }

@@ -128,7 +128,7 @@ void DocumentWriter::begin(const KURL& urlReference,
 
   bool resetScripting =
       !(m_frame->loader()->stateMachine()->isDisplayingInitialEmptyDocument() &&
-        m_frame->document()->securityOrigin()->isSecureTransitionTo(url));
+        m_frame->document()->isSecureTransitionTo(url));
   m_frame->loader()->clear(resetScripting, resetScripting);
   clear();
   if (resetScripting)

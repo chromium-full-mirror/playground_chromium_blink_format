@@ -449,7 +449,7 @@ void FrameLoader::stopLoading(UnloadEventPolicy unloadEventPolicy) {
       bool keepEventListeners =
           m_stateMachine.isDisplayingInitialEmptyDocument() &&
           m_provisionalDocumentLoader &&
-          m_frame->document()->securityOrigin()->isSecureTransitionTo(
+          m_frame->document()->isSecureTransitionTo(
               m_provisionalDocumentLoader->url());
 
       if (!keepEventListeners)
