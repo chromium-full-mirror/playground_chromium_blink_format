@@ -45,7 +45,7 @@ enum BuiltInCharacterClassID {
 
 // The Parser class should not be used directly - only via the Yarr::parse()
 // method.
-template <class Delegate>
+template <class Delegate, typename CharType>
 class Parser {
  private:
   template <class FriendDelegate>
@@ -235,7 +235,7 @@ class Parser {
       : m_delegate(delegate),
         m_backReferenceLimit(backReferenceLimit),
         m_err(NoError),
-        m_data(pattern.characters16()),
+        m_data(pattern.getCharacters<CharType>()),
         m_size(pattern.length()),
         m_index(0),
         m_parenthesesNestingDepth(0) {}
@@ -778,7 +778,7 @@ class Parser {
   Delegate& m_delegate;
   unsigned m_backReferenceLimit;
   ErrorCode m_err;
-  const UChar* m_data;
+  const CharType* m_data;
   unsigned m_size;
   unsigned m_index;
   unsigned m_parenthesesNestingDepth;
@@ -857,7 +857,10 @@ template <class Delegate>
 const char* parse(Delegate& delegate,
                   const UString& pattern,
                   unsigned backReferenceLimit = quantifyInfinite) {
-  return Parser<Delegate>(delegate, pattern, backReferenceLimit).parse();
+  if (pattern.is8Bit())
+    return Parser<Delegate, LChar>(delegate, pattern, backReferenceLimit)
+        .parse();
+  return Parser<Delegate, UChar>(delegate, pattern, backReferenceLimit).parse();
 }
 }
 }  // namespace JSC::Yarr
