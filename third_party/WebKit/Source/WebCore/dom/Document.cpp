@@ -309,7 +309,7 @@ static bool shouldInheritSecurityOriginFromOwner(const KURL& url) {
   //     The origin of the Document is the origin it was assigned when its
   //     browsing context was created.
   //
-  // Note: We generalize this to all "about" URLs and invald URLs because we
+  // Note: We generalize this to all "about" URLs and invalid URLs because we
   // treat all of these URLs as about:blank.
   //
   return !url.isValid() || url.protocolIs("about");
