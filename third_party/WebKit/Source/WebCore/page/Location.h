@@ -84,8 +84,6 @@ class Location : public RefCounted<Location> {
 
   String toString() const { return href(); }
 
-  String getParameter(const String&) const;
-
  private:
   Location(Frame*);
 
