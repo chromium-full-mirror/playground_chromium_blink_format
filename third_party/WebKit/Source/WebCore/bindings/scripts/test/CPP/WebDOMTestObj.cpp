@@ -657,16 +657,6 @@ WebDOMTestObj WebDOMTestObj::objMethodWithArgs(int intArg,
       impl()->objMethodWithArgs(intArg, strArg, toWebCore(objArg))));
 }
 
-WebDOMTestObj WebDOMTestObj::methodThatRequiresAllArgs(
-    const WebDOMString& strArg,
-    const WebDOMTestObj& objArg) {
-  if (!impl())
-    return WebDOMTestObj();
-
-  return toWebKit(WTF::getPtr(
-      impl()->methodThatRequiresAllArgs(strArg, toWebCore(objArg))));
-}
-
 WebDOMTestObj WebDOMTestObj::methodThatRequiresAllArgsAndThrows(
     const WebDOMString& strArg,
     const WebDOMTestObj& objArg) {
