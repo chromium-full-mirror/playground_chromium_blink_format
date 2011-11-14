@@ -212,7 +212,7 @@ Settings::Settings(Page* page)
       ,
       m_fullScreenAPIEnabled(false)
 #endif
-#if ENABLE(MOUSE_LOCK_API)
+#if ENABLE(POINTER_LOCK)
       ,
       m_mouseLockAPIEnabled(false)
 #endif

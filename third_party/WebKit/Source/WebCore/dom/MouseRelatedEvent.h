@@ -40,7 +40,7 @@ class MouseRelatedEvent : public UIEventWithKeyState {
   const IntPoint& screenLocation() const { return m_screenLocation; }
   int clientX() const { return m_clientLocation.x(); }
   int clientY() const { return m_clientLocation.y(); }
-#if ENABLE(MOUSE_LOCK_API)
+#if ENABLE(POINTER_LOCK)
   int movementX() const { return m_movementDelta.x(); }
   int movementY() const { return m_movementDelta.y(); }
 #endif
@@ -87,7 +87,7 @@ class MouseRelatedEvent : public UIEventWithKeyState {
   // Expose these so MouseEvent::initMouseEvent can set them.
   IntPoint m_screenLocation;
   LayoutPoint m_clientLocation;
-#if ENABLE(MOUSE_LOCK_API)
+#if ENABLE(POINTER_LOCK)
   LayoutPoint m_movementDelta;
 #endif
 

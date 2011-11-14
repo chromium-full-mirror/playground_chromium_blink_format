@@ -61,7 +61,7 @@ class Navigator : public NavigatorBase, public RefCounted<Navigator> {
 
   Geolocation* geolocation() const;
 
-#if ENABLE(MOUSE_LOCK_API)
+#if ENABLE(POINTER_LOCK)
   MouseLockable* webkitPointer() const;
 #endif
 
@@ -88,7 +88,7 @@ class Navigator : public NavigatorBase, public RefCounted<Navigator> {
   mutable RefPtr<DOMPluginArray> m_plugins;
   mutable RefPtr<DOMMimeTypeArray> m_mimeTypes;
   mutable RefPtr<Geolocation> m_geolocation;
-#if ENABLE(MOUSE_LOCK_API)
+#if ENABLE(POINTER_LOCK)
   mutable RefPtr<MouseLockable> m_pointer;
 #endif
 };
