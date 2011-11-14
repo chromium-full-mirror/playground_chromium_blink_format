@@ -122,8 +122,7 @@ class MockLayerTreeHost : public CCLayerTreeHost {
       : CCLayerTreeHost(client, settings), m_testHooks(testHooks) {
     setRootLayer(rootLayer);
     bool success = initialize();
-    ASSERT(success);
-    UNUSED_PARAM(success);
+    EXPECT_TRUE(success);
   }
 
   TestHooks* m_testHooks;
@@ -251,14 +250,14 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
     webkit_support::QuitMessageLoop();
     webkit_support::RunAllPendingMessages();
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
-    ASSERT(test);
+    ASSERT_TRUE(test);
     test->m_layerTreeHost.clear();
   }
 
   static void dispatchSetNeedsCommit(void* self) {
     ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
-    ASSERT(test);
+    ASSERT_TRUE(test);
     if (test->m_layerTreeHost)
       test->m_layerTreeHost->setNeedsCommit();
   }
@@ -266,7 +265,7 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
   static void dispatchSetNeedsRedraw(void* self) {
     ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
-    ASSERT(test);
+    ASSERT_TRUE(test);
     if (test->m_layerTreeHost)
       test->m_layerTreeHost->setNeedsRedraw();
   }
@@ -320,7 +319,7 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
     if (m_timeoutTask)
       m_timeoutTask->clearTest();
 
-    ASSERT(!m_layerTreeHost.get());
+    ASSERT_FALSE(m_layerTreeHost.get());
     m_client.clear();
     if (m_timedOut) {
       FAIL() << "Test timed out";
@@ -352,7 +351,7 @@ void CCLayerTreeHostTest::doBeginTest() {
   m_rootLayer = LayerChromium::create(0);
   m_layerTreeHost =
       MockLayerTreeHost::create(this, m_client.get(), m_rootLayer, m_settings);
-  ASSERT(m_layerTreeHost);
+  ASSERT_TRUE(m_layerTreeHost);
   m_rootLayer->setLayerTreeHost(m_layerTreeHost.get());
 
   m_beginning = true;
