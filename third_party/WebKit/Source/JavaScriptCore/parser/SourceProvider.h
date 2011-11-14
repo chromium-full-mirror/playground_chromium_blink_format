@@ -101,12 +101,9 @@ class UStringSourceProvider : public SourceProvider {
   UStringSourceProvider(const UString& source,
                         const UString& url,
                         const TextPosition& startPosition)
-      : SourceProvider(url, startPosition),
-        m_source(source),
-        m_data(m_source.characters16()) {}
+      : SourceProvider(url, startPosition), m_source(source) {}
 
   UString m_source;
-  const UChar* m_data;
 };
 
 }  // namespace JSC
