@@ -55,7 +55,7 @@ class CallArguments {
 
   RegisterID* thisRegister() { return m_argv[0].get(); }
   RegisterID* argumentRegister(unsigned i) { return m_argv[i + 1].get(); }
-  unsigned callFrame() {
+  unsigned registerOffset() {
     return thisRegister()->index() + count() +
            RegisterFile::CallFrameHeaderSize;
   }
@@ -64,9 +64,11 @@ class CallArguments {
   ArgumentsNode* argumentsNode() { return m_argumentsNode; }
 
  private:
+  void newArgument(BytecodeGenerator&);
+
   RefPtr<RegisterID> m_profileHookRegister;
   ArgumentsNode* m_argumentsNode;
-  Vector<RefPtr<RegisterID>, 16> m_argv;
+  Vector<RefPtr<RegisterID>, 8> m_argv;
 };
 
 struct FinallyContext {
@@ -128,8 +130,7 @@ class BytecodeGenerator {
   // require explicit reference counting.
   RegisterID* registerFor(const Identifier&);
 
-  // Returns the agument number if this is an argument, or 0 if not.
-  int argumentNumberFor(const Identifier&);
+  bool isArgumentNumber(const Identifier&, int);
 
   void setIsNumericCompareFunction(bool isNumericCompareFunction);
 
