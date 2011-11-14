@@ -160,6 +160,7 @@ class WebViewImpl : public WebView,
   virtual void zoomLimitsChanged(double minimumZoomLevel,
                                  double maximumZoomLevel);
   virtual float pageScaleFactor() const;
+  virtual void setPageScaleFactorPreservingScrollOffset(float);
   virtual void setPageScaleFactor(float scaleFactor, const WebPoint& origin);
   virtual void setPageScaleFactorLimits(float minPageScale, float maxPageScale);
   virtual float deviceScaleFactor() const;
@@ -389,6 +390,9 @@ class WebViewImpl : public WebView,
   void loseCompositorContext(int numTimes);
 
  private:
+  float computePageScaleFactorWithinLimits(float scale);
+  WebPoint clampOffsetAtScale(const WebPoint& offset, float scale);
+
   friend class WebView;  // So WebView::Create can call our constructor
   friend class WTF::RefCounted<WebViewImpl>;
 
@@ -481,6 +485,10 @@ class WebViewImpl : public WebView,
   double m_minimumZoomLevel;
 
   double m_maximumZoomLevel;
+
+  float m_minimumPageScaleFactor;
+
+  float m_maximumPageScaleFactor;
 
   bool m_contextMenuAllowed;
 
