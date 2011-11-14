@@ -34,6 +34,7 @@ class FunctionPrototype;
 class JSActivation;
 class JSGlobalObject;
 class NativeExecutable;
+class SourceCode;
 class VPtrHackExecutable;
 namespace DFG {
 class JITCodeGenerator;
@@ -104,6 +105,8 @@ class JSFunction : public JSNonFinalObject {
   // To call either of these methods include Executable.h
   inline bool isHostFunction() const;
   FunctionExecutable* jsExecutable() const;
+
+  const SourceCode* sourceCode() const;
 
   static JS_EXPORTDATA const ClassInfo s_info;
 
