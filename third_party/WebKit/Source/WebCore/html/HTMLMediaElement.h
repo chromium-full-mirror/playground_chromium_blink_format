@@ -31,6 +31,7 @@
 #include "HTMLElement.h"
 #include "ActiveDOMObject.h"
 #include "MediaCanStartListener.h"
+#include "MediaControllerInterface.h"
 #include "MediaPlayer.h"
 
 #if ENABLE(PLUGIN_PROXY_FOR_VIDEO)
@@ -52,6 +53,7 @@ class MediaElementAudioSourceNode;
 class Event;
 class HTMLSourceElement;
 class HTMLTrackElement;
+class MediaController;
 class MediaControls;
 class MediaError;
 class KURL;
@@ -71,7 +73,8 @@ class Widget;
 class HTMLMediaElement : public HTMLElement,
                          public MediaPlayerClient,
                          private MediaCanStartListener,
-                         public ActiveDOMObject
+                         public ActiveDOMObject,
+                         public MediaControllerInterface
 #if ENABLE(VIDEO_TRACK)
                          ,
                          private TextTrackClient
@@ -129,13 +132,6 @@ class HTMLMediaElement : public HTMLElement,
   String canPlayType(const String& mimeType) const;
 
   // ready state
-  enum ReadyState {
-    HAVE_NOTHING,
-    HAVE_METADATA,
-    HAVE_CURRENT_DATA,
-    HAVE_FUTURE_DATA,
-    HAVE_ENOUGH_DATA
-  };
   ReadyState readyState() const;
   bool seeking() const;
 
@@ -150,6 +146,7 @@ class HTMLMediaElement : public HTMLElement,
   void setDefaultPlaybackRate(float);
   float playbackRate() const;
   void setPlaybackRate(float);
+  void updatePlaybackRate();
   bool webkitPreservesPitch() const;
   void setWebkitPreservesPitch(bool);
   PassRefPtr<TimeRanges> played();
@@ -272,6 +269,12 @@ class HTMLMediaElement : public HTMLElement,
 
   enum InvalidURLAction { DoNothing, Complain };
   bool isSafeToLoadURL(const KURL&, InvalidURLAction);
+
+  const String& mediaGroup() const;
+  void setMediaGroup(const String&);
+
+  MediaController* controller() const;
+  void setController(PassRefPtr<MediaController>);
 
  protected:
   HTMLMediaElement(const QualifiedName&, Document*);
@@ -445,6 +448,8 @@ class HTMLMediaElement : public HTMLElement,
   // Pauses playback without changing any states or generating events
   void setPausedInternal(bool);
 
+  void setPlaybackRateInternal(float);
+
   virtual void mediaCanStart();
 
   void setShouldDelayLoadEvent(bool);
@@ -462,6 +467,15 @@ class HTMLMediaElement : public HTMLElement,
   virtual String itemValueText() const;
   virtual void setItemValueText(const String&, ExceptionCode&);
 #endif
+
+  void updateMediaController();
+  bool isBlocked() const;
+  bool isBlockedOnMediaController() const;
+  bool hasCurrentSrc() const { return !m_currentSrc.isEmpty(); }
+  bool isLiveStream() const {
+    return movieLoadType() == MediaPlayer::LiveStream;
+  }
+  bool isAutoplaying() const { return m_autoplaying; }
 
   Timer<HTMLMediaElement> m_loadTimer;
   Timer<HTMLMediaElement> m_asyncEventTimer;
@@ -580,6 +594,10 @@ class HTMLMediaElement : public HTMLElement,
   CueIntervalTree m_cueTree;
   Vector<CueIntervalTree::IntervalType> m_currentlyVisibleCues;
 #endif
+
+  String m_mediaGroup;
+  friend class MediaController;
+  RefPtr<MediaController> m_mediaController;
 };
 
 #if ENABLE(VIDEO_TRACK)
