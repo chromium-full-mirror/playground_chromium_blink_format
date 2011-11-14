@@ -992,6 +992,8 @@ bool GraphicsContext3DPrivate::isExtensionEnabled(const String& name) {
   return m_enabledExtensions.contains(mappedName);
 }
 
+DELEGATE_TO_IMPL_4(postSubBufferCHROMIUM, int, int, int, int)
+
 DELEGATE_TO_IMPL_4R(mapBufferSubDataCHROMIUM,
                     GC3Denum,
                     GC3Dsizeiptr,

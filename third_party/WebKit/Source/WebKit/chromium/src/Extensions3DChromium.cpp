@@ -83,6 +83,13 @@ void Extensions3DChromium::renderbufferStorageMultisample(
       target, samples, internalformat, width, height);
 }
 
+void Extensions3DChromium::postSubBufferCHROMIUM(int x,
+                                                 int y,
+                                                 int width,
+                                                 int height) {
+  m_private->postSubBufferCHROMIUM(x, y, width, height);
+}
+
 void* Extensions3DChromium::mapBufferSubDataCHROMIUM(unsigned target,
                                                      int offset,
                                                      int size,
