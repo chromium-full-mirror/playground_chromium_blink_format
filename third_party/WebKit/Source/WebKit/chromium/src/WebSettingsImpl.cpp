@@ -365,9 +365,9 @@ void WebSettingsImpl::setFullScreenEnabled(bool enabled) {
 #endif
 }
 
-void WebSettingsImpl::setMouseLockEnabled(bool enabled) {
+void WebSettingsImpl::setPointerLockEnabled(bool enabled) {
 #if ENABLE(POINTER_LOCK)
-  m_settings->setMouseLockEnabled(enabled);
+  m_settings->setPointerLockEnabled(enabled);
 #else
   UNUSED_PARAM(enabled);
 #endif
