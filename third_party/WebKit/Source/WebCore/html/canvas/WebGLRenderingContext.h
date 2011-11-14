@@ -62,7 +62,6 @@ class WebGLShader;
 class WebGLTexture;
 class WebGLUniformLocation;
 class WebGLVertexArrayObjectOES;
-class WebGLExperimentalCompressedTextures;
 class WebKitLoseContext;
 
 typedef int ExceptionCode;
@@ -569,7 +568,6 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   friend class WebGLObject;
   friend class OESVertexArrayObject;
   friend class WebGLDebugShaders;
-  friend class WebGLExperimentalCompressedTextures;
 
   WebGLRenderingContext(HTMLCanvasElement*,
                         PassRefPtr<GraphicsContext3D>,
@@ -757,8 +755,6 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   OwnPtr<WebKitLoseContext> m_webkitLoseContext;
   OwnPtr<WebGLDebugRendererInfo> m_webglDebugRendererInfo;
   OwnPtr<WebGLDebugShaders> m_webglDebugShaders;
-  OwnPtr<WebGLExperimentalCompressedTextures>
-      m_webglExperimentalCompressedTextures;
 
   // Helpers for getParameter and others
   WebGLGetInfo getBooleanParameter(GC3Denum);
