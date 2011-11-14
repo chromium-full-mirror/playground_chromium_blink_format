@@ -1445,7 +1445,6 @@ void JITCodeGenerator::nonSpeculativeNonPeepholeStrictEq(Node& node,
 
 void JITCodeGenerator::emitCall(Node& node) {
   P_DFGOperation_E slowCallFunction;
-  bool isCall;
 
   if (node.op == Call) {
     slowCallFunction = operationLinkCall;
