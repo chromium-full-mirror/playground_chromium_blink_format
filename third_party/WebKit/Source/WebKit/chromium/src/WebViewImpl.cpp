@@ -2761,8 +2761,14 @@ void WebViewImpl::applyScrollAndScale(const IntSize& scrollDelta,
   }
 }
 
-void WebViewImpl::didCommitAndDrawFrame(int frameNumber) {
-  // FIXME: route this up to RenderWidget's didFlushPaint.
+void WebViewImpl::didCommitAndDrawFrame() {
+  if (m_client)
+    m_client->didCommitAndDrawCompositorFrame();
+}
+
+void WebViewImpl::didCompleteSwapBuffers() {
+  if (m_client)
+    m_client->didCompleteSwapBuffers();
 }
 
 void WebViewImpl::didRecreateGraphicsContext(bool success) {

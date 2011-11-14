@@ -230,6 +230,8 @@ void CCThreadProxy::onSwapBuffersCompleteOnImplThread() {
   ASSERT(isImplThread());
   TRACE_EVENT("CCThreadProxy::onSwapBuffersCompleteOnImplThread", this, 0);
   m_schedulerOnImplThread->didSwapBuffersComplete();
+  m_mainThreadProxy->postTask(
+      createMainThreadTask(this, &CCThreadProxy::didCompleteSwapBuffers));
 }
 
 void CCThreadProxy::setNeedsCommitOnImplThread() {
@@ -499,16 +501,22 @@ void CCThreadProxy::scheduledActionDrawAndSwap() {
   if (m_nextFrameIsNewlyCommittedFrameOnImplThread) {
     m_nextFrameIsNewlyCommittedFrameOnImplThread = false;
     m_mainThreadProxy->postTask(
-        createMainThreadTask(this, &CCThreadProxy::didCommitAndDrawFrame,
-                             m_layerTreeHostImpl->sourceFrameNumber()));
+        createMainThreadTask(this, &CCThreadProxy::didCommitAndDrawFrame));
   }
 }
 
-void CCThreadProxy::didCommitAndDrawFrame(int frameNumber) {
+void CCThreadProxy::didCommitAndDrawFrame() {
   ASSERT(isMainThread());
   if (!m_layerTreeHost)
     return;
-  m_layerTreeHost->didCommitAndDrawFrame(frameNumber);
+  m_layerTreeHost->didCommitAndDrawFrame();
+}
+
+void CCThreadProxy::didCompleteSwapBuffers() {
+  ASSERT(isMainThread());
+  if (!m_layerTreeHost)
+    return;
+  m_layerTreeHost->didCompleteSwapBuffers();
 }
 
 void CCThreadProxy::initializeImplOnImplThread(CCCompletionEvent* completion) {

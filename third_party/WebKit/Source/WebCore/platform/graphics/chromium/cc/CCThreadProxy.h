@@ -89,7 +89,8 @@ class CCThreadProxy : public CCProxy,
   void beginFrameAndCommit(int sequenceNumber,
                            double frameBeginTime,
                            PassOwnPtr<CCScrollAndScaleSet>);
-  void didCommitAndDrawFrame(int frameNumber);
+  void didCommitAndDrawFrame();
+  void didCompleteSwapBuffers();
 
   // Called on CCThread
   struct ReadbackRequest {
