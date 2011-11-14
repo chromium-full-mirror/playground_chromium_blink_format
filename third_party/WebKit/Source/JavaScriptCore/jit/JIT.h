@@ -157,7 +157,7 @@ struct StructureStubCompilationInfo {
   MacroAssembler::DataLabelPtr hotPathBegin;
   MacroAssembler::Call hotPathOther;
   MacroAssembler::Call callReturnLocation;
-  bool isCall;
+  CallLinkInfo::CallType callType;
   unsigned bytecodeIndex;
 };
 
@@ -353,7 +353,6 @@ class JIT : private JSInterfaceJIT {
                       CodeBlock* calleeCodeBlock,
                       CodePtr,
                       CallLinkInfo*,
-                      int callerArgCount,
                       JSGlobalData*,
                       CodeSpecializationKind);
 
@@ -436,17 +435,14 @@ class JIT : private JSInterfaceJIT {
   void addJump(Jump, int);
   void emitJumpSlowToHot(Jump, int);
 
-  void compileOpCall(OpcodeID,
-                     Instruction* instruction,
-                     unsigned callLinkInfoIndex);
-  void compileOpCallVarargs(Instruction* instruction);
-  void compileOpCallInitializeCallFrame();
-  void compileOpCallSlowCase(Instruction* instruction,
-                             Vector<SlowCaseEntry>::iterator& iter,
-                             unsigned callLinkInfoIndex,
-                             OpcodeID opcodeID);
-  void compileOpCallVarargsSlowCase(Instruction* instruction,
-                                    Vector<SlowCaseEntry>::iterator& iter);
+  void compileOpCall(OpcodeID, Instruction*, unsigned callLinkInfoIndex);
+  void compileOpCallSlowCase(OpcodeID,
+                             Instruction*,
+                             Vector<SlowCaseEntry>::iterator&,
+                             unsigned callLinkInfoIndex);
+  void compileLoadVarargs(Instruction*);
+  void compileCallEval();
+  void compileCallEvalSlowCase(Vector<SlowCaseEntry>::iterator&);
 
   enum CompileOpStrictEqType { OpStrictEq, OpNStrictEq };
   void compileOpStrictEq(Instruction* instruction, CompileOpStrictEqType type);
@@ -1113,7 +1109,6 @@ class JIT : private JSInterfaceJIT {
   void emit_op_jngreatereq(Instruction*);
   void emit_op_jsr(Instruction*);
   void emit_op_jtrue(Instruction*);
-  void emit_op_load_varargs(Instruction*);
   void emit_op_loop(Instruction*);
   void emit_op_loop_hint(Instruction*);
   void emit_op_loop_if_less(Instruction*);
@@ -1219,7 +1214,6 @@ class JIT : private JSInterfaceJIT {
   void emitSlow_op_jngreater(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_jngreatereq(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_jtrue(Instruction*, Vector<SlowCaseEntry>::iterator&);
-  void emitSlow_op_load_varargs(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_loop_if_less(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_loop_if_lesseq(Instruction*,
                                   Vector<SlowCaseEntry>::iterator&);

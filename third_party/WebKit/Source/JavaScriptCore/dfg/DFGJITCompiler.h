@@ -311,10 +311,10 @@ class JITCompiler : public AssemblyHelpers {
   void addJSCall(Call fastCall,
                  Call slowCall,
                  DataLabelPtr targetToCheck,
-                 bool isCall,
+                 CallLinkInfo::CallType callType,
                  CodeOrigin codeOrigin) {
     m_jsCalls.append(
-        JSCallRecord(fastCall, slowCall, targetToCheck, isCall, codeOrigin));
+        JSCallRecord(fastCall, slowCall, targetToCheck, callType, codeOrigin));
   }
 
   void noticeOSREntry(BasicBlock& basicBlock,
@@ -397,18 +397,18 @@ class JITCompiler : public AssemblyHelpers {
     JSCallRecord(Call fastCall,
                  Call slowCall,
                  DataLabelPtr targetToCheck,
-                 bool isCall,
+                 CallLinkInfo::CallType callType,
                  CodeOrigin codeOrigin)
         : m_fastCall(fastCall),
           m_slowCall(slowCall),
           m_targetToCheck(targetToCheck),
-          m_isCall(isCall),
+          m_callType(callType),
           m_codeOrigin(codeOrigin) {}
 
     Call m_fastCall;
     Call m_slowCall;
     DataLabelPtr m_targetToCheck;
-    bool m_isCall;
+    CallLinkInfo::CallType m_callType;
     CodeOrigin m_codeOrigin;
   };
 

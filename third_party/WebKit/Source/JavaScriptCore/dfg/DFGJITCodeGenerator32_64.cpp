@@ -1449,12 +1449,17 @@ void JITCodeGenerator::emitCall(Node& node) {
 
   if (node.op == Call) {
     slowCallFunction = operationLinkCall;
-    isCall = true;
   } else {
     ASSERT(node.op == Construct);
     slowCallFunction = operationLinkConstruct;
-    isCall = false;
   }
+
+  // For constructors, the this argument is not passed but we have to make space
+  // for it.
+  int dummyThisArgument = node.op == Call ? 0 : 1;
+
+  CallLinkInfo::CallType callType =
+      node.op == Call ? CallLinkInfo::Call : CallLinkInfo::Construct;
 
   NodeIndex calleeNodeIndex = m_jit.graph().m_varArgChildren[node.firstChild()];
   JSValueOperand callee(this, calleeNodeIndex);
@@ -1469,7 +1474,7 @@ void JITCodeGenerator::emitCall(Node& node) {
 
   // For constructors, the this argument is not passed but we have to make space
   // for it.
-  int numPassedArgs = numArgs + (isCall ? 0 : 1);
+  int numPassedArgs = numArgs + dummyThisArgument;
 
   // amount of stuff (in units of sizeof(Register)) that we need to place at the
   // top of the JS stack.
@@ -1499,9 +1504,9 @@ void JITCodeGenerator::emitCall(Node& node) {
     use(argNodeIndex);
 
     m_jit.store32(argTagGPR,
-                  tagOfCallData(-callDataSize + argIdx + (isCall ? 0 : 1)));
-    m_jit.store32(argPayloadGPR,
-                  payloadOfCallData(-callDataSize + argIdx + (isCall ? 0 : 1)));
+                  tagOfCallData(-callDataSize + argIdx + dummyThisArgument));
+    m_jit.store32(argPayloadGPR, payloadOfCallData(-callDataSize + argIdx +
+                                                   dummyThisArgument));
   }
 
   m_jit.store32(calleeTagGPR, tagOfCallData(RegisterFile::Callee));
@@ -1544,7 +1549,6 @@ void JITCodeGenerator::emitCall(Node& node) {
   m_jit.poke(GPRInfo::argumentGPR0);
   JITCompiler::Call slowCall = m_jit.addFastExceptionCheck(
       m_jit.appendCall(slowCallFunction), at(m_compileIndex).codeOrigin);
-  m_jit.move(Imm32(numPassedArgs), GPRInfo::regT1);
   m_jit.addPtr(
       Imm32(m_jit.codeBlock()->m_numCalleeRegisters * sizeof(Register)),
       GPRInfo::callFrameRegister);
@@ -1558,7 +1562,7 @@ void JITCodeGenerator::emitCall(Node& node) {
   jsValueResult(resultTagGPR, resultPayloadGPR, m_compileIndex, DataFormatJS,
                 UseChildrenCalledExplicitly);
 
-  m_jit.addJSCall(fastCall, slowCall, targetToCheck, isCall,
+  m_jit.addJSCall(fastCall, slowCall, targetToCheck, callType,
                   at(m_compileIndex).codeOrigin);
 }
 

@@ -434,7 +434,8 @@ class BytecodeGenerator {
   RegisterID* emitCallVarargs(RegisterID* dst,
                               RegisterID* func,
                               RegisterID* thisRegister,
-                              RegisterID* argCount,
+                              RegisterID* arguments,
+                              RegisterID* firstFreeRegister,
                               unsigned divot,
                               unsigned startOffset,
                               unsigned endOffset);

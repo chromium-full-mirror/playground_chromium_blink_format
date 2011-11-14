@@ -128,10 +128,15 @@ class Interpreter {
                              ConstructType,
                              const ConstructData&,
                              const ArgList&);
-  JSValue execute(EvalExecutable* evalNode,
+  JSValue execute(EvalExecutable*,
                   CallFrame*,
                   JSValue thisValue,
                   ScopeChainNode*);
+  JSValue execute(EvalExecutable*,
+                  CallFrame*,
+                  JSValue thisValue,
+                  ScopeChainNode*,
+                  int globalRegisterOffset);
 
   JSValue retrieveArguments(CallFrame*, JSFunction*) const;
   JS_EXPORT_PRIVATE JSValue retrieveCaller(CallFrame*, JSFunction*) const;
@@ -149,11 +154,6 @@ class Interpreter {
 
   SamplingTool* sampler() { return m_sampler.get(); }
 
-  NEVER_INLINE JSValue callEval(CallFrame*,
-                                RegisterFile*,
-                                Register* argv,
-                                int argc,
-                                int registerOffset);
   NEVER_INLINE HandlerInfo* throwException(CallFrame*&,
                                            JSValue&,
                                            unsigned bytecodeOffset);
@@ -173,12 +173,6 @@ class Interpreter {
                                         ScopeChainNode*);
   void endRepeatCall(CallFrameClosure&);
   JSValue execute(CallFrameClosure&);
-
-  JSValue execute(EvalExecutable*,
-                  CallFrame*,
-                  JSValue thisValue,
-                  int globalRegisterOffset,
-                  ScopeChainNode*);
 
 #if ENABLE(INTERPRETER)
   NEVER_INLINE bool resolve(CallFrame*, Instruction*, JSValue& exceptionValue);
@@ -260,6 +254,21 @@ class Interpreter {
 inline bool isValidThisObject(JSValue thisValue, ExecState* exec) {
   return !thisValue.isObject() || thisValue.toThisObject(exec) == thisValue;
 }
+
+inline JSValue Interpreter::execute(EvalExecutable* eval,
+                                    CallFrame* callFrame,
+                                    JSValue thisValue,
+                                    ScopeChainNode* scopeChain) {
+  return execute(eval, callFrame, thisValue, scopeChain,
+                 m_registerFile.size() + 1 + RegisterFile::CallFrameHeaderSize);
+}
+
+JSValue eval(CallFrame*);
+CallFrame* loadVarargs(CallFrame*,
+                       RegisterFile*,
+                       JSValue thisValue,
+                       JSValue arguments,
+                       int firstFreeRegister);
 
 }  // namespace JSC
 

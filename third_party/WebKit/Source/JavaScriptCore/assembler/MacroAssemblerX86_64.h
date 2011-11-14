@@ -326,6 +326,10 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
   Jump branchPtr(RelationalCondition cond,
                  RegisterID left,
                  TrustedImmPtr right) {
+    if (((cond == Equal) || (cond == NotEqual)) && !right.m_value) {
+      m_assembler.testq_rr(left, left);
+      return Jump(m_assembler.jCC(x86Condition(cond)));
+    }
     move(right, scratchRegister);
     return branchPtr(cond, left, scratchRegister);
   }
@@ -397,6 +401,11 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
     else
       m_assembler.testq_i32m(mask.m_value, address.offset, address.base,
                              address.index, address.scale);
+    return Jump(m_assembler.jCC(x86Condition(cond)));
+  }
+
+  Jump branchAddPtr(ResultCondition cond, TrustedImm32 imm, RegisterID dest) {
+    addPtr(imm, dest);
     return Jump(m_assembler.jCC(x86Condition(cond)));
   }
 

@@ -109,7 +109,17 @@ struct LineInfo {
 
 #if ENABLE(JIT)
 struct CallLinkInfo : public BasicRawSentinelNode<CallLinkInfo> {
-  CallLinkInfo() : hasSeenShouldRepatch(false), isCall(false), isDFG(false) {}
+  enum CallType { None, Call, CallVarargs, Construct };
+  static CallType callTypeFor(OpcodeID opcodeID) {
+    if (opcodeID == op_call || opcodeID == op_call_eval)
+      return Call;
+    if (opcodeID == op_construct)
+      return Construct;
+    ASSERT(opcodeID == op_call_varargs);
+    return CallVarargs;
+  }
+
+  CallLinkInfo() : hasSeenShouldRepatch(false), isDFG(false), callType(None) {}
 
   ~CallLinkInfo() {
     if (isOnList())
@@ -123,8 +133,8 @@ struct CallLinkInfo : public BasicRawSentinelNode<CallLinkInfo> {
   JITWriteBarrier<JSFunction> callee;
   WriteBarrier<JSFunction> lastSeenCallee;
   bool hasSeenShouldRepatch : 1;
-  bool isCall : 1;
   bool isDFG : 1;
+  CallType callType : 2;
   unsigned bytecodeIndex;
 
   bool isLinked() { return callee; }
