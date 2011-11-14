@@ -31,7 +31,6 @@
 #include <QtCore/QObject>
 #include <QtCore/QScopedPointer>
 
-class QWebNavigationController;
 class QtWebPageProxy;
 
 QT_BEGIN_NAMESPACE
@@ -97,7 +96,6 @@ class QWEBKIT_EXPORT QQuickWebViewPrivate : public QObject,
   QQuickWebView* q_ptr;
   QScopedPointer<QtWebPageProxy> pageProxy;
 
-  QWebNavigationController* navigationController;
   bool useTraditionalDesktopBehaviour;
   QFileDialog* fileDialog;
   WKOpenPanelResultListenerRef openPanelResultListener;

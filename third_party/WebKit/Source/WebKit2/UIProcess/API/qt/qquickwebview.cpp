@@ -38,9 +38,7 @@
 #include <WKOpenPanelResultListener.h>
 
 QQuickWebViewPrivate::QQuickWebViewPrivate()
-    : q_ptr(0),
-      navigationController(0),
-      useTraditionalDesktopBehaviour(false) {}
+    : q_ptr(0), useTraditionalDesktopBehaviour(false) {}
 
 void QQuickWebViewPrivate::enableMouseEvents() {
   Q_Q(QQuickWebView);
