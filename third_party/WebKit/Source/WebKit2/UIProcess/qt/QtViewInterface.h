@@ -77,8 +77,6 @@ class QtViewInterface {
                          Qt::DropAction*);
   virtual void didChangeViewportProperties(const WebCore::ViewportArguments&);
 
-  virtual void didFindZoomableArea(const QPoint&, const QRect&);
-
   virtual void didChangeUrl(const QUrl&);
   virtual void didChangeTitle(const QString&);
   virtual void didChangeToolTip(const QString&);

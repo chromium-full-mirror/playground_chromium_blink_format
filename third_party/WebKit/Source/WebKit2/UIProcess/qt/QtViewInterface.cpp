@@ -41,8 +41,6 @@ QtViewInterface::QtViewInterface(QQuickWebView* viewportView,
   Q_ASSERT(m_pageView);
 }
 
-void QtViewInterface::didFindZoomableArea(const QPoint&, const QRect&) {}
-
 QtSGUpdateQueue* QtViewInterface::sceneGraphUpdateQueue() const {
   return &m_pageView->d->sgUpdateQueue;
 }

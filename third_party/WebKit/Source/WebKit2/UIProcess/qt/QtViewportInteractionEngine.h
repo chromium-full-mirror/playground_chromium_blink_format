@@ -65,7 +65,9 @@ class QtViewportInteractionEngine : public QObject {
 
   void reset();
   void setConstraints(const Constraints&);
+
   void setItemRectVisible(const QRectF&);
+  void animateItemRectVisible(const QRectF&);
 
   void pagePositionRequest(const QPoint& pos);
 
@@ -88,6 +90,8 @@ class QtViewportInteractionEngine : public QObject {
   void pinchGestureRequestUpdate(const QPointF& pinchCenterInContentCoordinates,
                                  qreal totalScaleFactor);
   void pinchGestureEnded();
+
+  void zoomToAreaGestureEnded(const QPointF& touchPoint, const QRectF& endArea);
 
  Q_SIGNALS:
   void viewportUpdateRequested();
