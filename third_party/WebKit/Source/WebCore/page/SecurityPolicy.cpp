@@ -101,8 +101,8 @@ void SecurityPolicy::addOriginAccessWhitelistEntry(
     const String& destinationDomain,
     bool allowDestinationSubdomains) {
   ASSERT(isMainThread());
-  ASSERT(!sourceOrigin.isEmpty());
-  if (sourceOrigin.isEmpty())
+  ASSERT(!sourceOrigin.isUnique());
+  if (sourceOrigin.isUnique())
     return;
 
   String sourceString = sourceOrigin.toString();
@@ -124,8 +124,8 @@ void SecurityPolicy::removeOriginAccessWhitelistEntry(
     const String& destinationDomain,
     bool allowDestinationSubdomains) {
   ASSERT(isMainThread());
-  ASSERT(!sourceOrigin.isEmpty());
-  if (sourceOrigin.isEmpty())
+  ASSERT(!sourceOrigin.isUnique());
+  if (sourceOrigin.isUnique())
     return;
 
   String sourceString = sourceOrigin.toString();
