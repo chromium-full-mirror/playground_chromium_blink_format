@@ -84,7 +84,7 @@ JIT::JIT(JSGlobalData* globalData, CodeBlock* codeBlock)
       ,
       m_jumpTargetIndex(0),
       m_mappedBytecodeOffset((unsigned)-1),
-      m_mappedVirtualRegisterIndex((unsigned)-1),
+      m_mappedVirtualRegisterIndex(RegisterFile::ReturnPC),
       m_mappedTag((RegisterID)-1),
       m_mappedPayload((RegisterID)-1)
 #else
