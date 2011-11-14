@@ -99,7 +99,8 @@ class AbstractDatabase : public ThreadSafeRefCounted<AbstractDatabase> {
   void closeDatabase();
 
   virtual bool performOpenAndVerify(bool shouldSetVersionInNewDatabase,
-                                    ExceptionCode& ec);
+                                    ExceptionCode&,
+                                    String& errorMessage);
 
   bool getVersionFromDatabase(String& version, bool shouldCacheVersion = true);
   bool setVersionInDatabase(const String& version,
@@ -109,6 +110,8 @@ class AbstractDatabase : public ThreadSafeRefCounted<AbstractDatabase> {
   String getCachedVersion() const;
   void setCachedVersion(const String&);
   bool getActualVersionForTransaction(String& version);
+
+  void logErrorMessage(const String& message);
 
   static const char* databaseInfoTableName();
 

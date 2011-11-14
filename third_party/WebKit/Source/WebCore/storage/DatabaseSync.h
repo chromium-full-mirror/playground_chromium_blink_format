@@ -74,6 +74,20 @@ class DatabaseSync : public AbstractDatabase {
   virtual void markAsDeletedAndClose();
   virtual void closeImmediately();
 
+  const String& lastErrorMessage() const { return m_lastErrorMessage; }
+  void setLastErrorMessage(const String& message) {
+    m_lastErrorMessage = message;
+  }
+  void setLastErrorMessage(const char* message, int sqliteCode) {
+    setLastErrorMessage(String::format("%s (%d)", message, sqliteCode));
+  }
+  void setLastErrorMessage(const char* message,
+                           int sqliteCode,
+                           const char* sqliteMessage) {
+    setLastErrorMessage(
+        String::format("%s (%d, %s)", message, sqliteCode, sqliteMessage));
+  }
+
  private:
   DatabaseSync(ScriptExecutionContext*,
                const String& name,
@@ -83,6 +97,8 @@ class DatabaseSync : public AbstractDatabase {
   void runTransaction(PassRefPtr<SQLTransactionSyncCallback>,
                       bool readOnly,
                       ExceptionCode&);
+
+  String m_lastErrorMessage;
 };
 
 }  // namespace WebCore

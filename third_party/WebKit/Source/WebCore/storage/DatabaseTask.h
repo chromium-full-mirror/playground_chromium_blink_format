@@ -110,9 +110,11 @@ class Database::DatabaseOpenTask : public DatabaseTask {
       bool setVersionInNewDatabase,
       DatabaseTaskSynchronizer* synchronizer,
       ExceptionCode& code,
+      String& errorMessage,
       bool& success) {
     return adoptPtr(new DatabaseOpenTask(db, setVersionInNewDatabase,
-                                         synchronizer, code, success));
+                                         synchronizer, code, errorMessage,
+                                         success));
   }
 
  private:
@@ -120,6 +122,7 @@ class Database::DatabaseOpenTask : public DatabaseTask {
                    bool setVersionInNewDatabase,
                    DatabaseTaskSynchronizer*,
                    ExceptionCode&,
+                   String& errorMessage,
                    bool& success);
 
   virtual void doPerformTask();
@@ -129,6 +132,7 @@ class Database::DatabaseOpenTask : public DatabaseTask {
 
   bool m_setVersionInNewDatabase;
   ExceptionCode& m_code;
+  String& m_errorMessage;
   bool& m_success;
 };
 

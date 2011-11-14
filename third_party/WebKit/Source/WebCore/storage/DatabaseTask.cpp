@@ -104,18 +104,23 @@ Database::DatabaseOpenTask::DatabaseOpenTask(
     bool setVersionInNewDatabase,
     DatabaseTaskSynchronizer* synchronizer,
     ExceptionCode& code,
+    String& errorMessage,
     bool& success)
     : DatabaseTask(database, synchronizer),
       m_setVersionInNewDatabase(setVersionInNewDatabase),
       m_code(code),
+      m_errorMessage(errorMessage),
       m_success(success) {
   ASSERT(synchronizer);  // A task with output parameters is supposed to be
                          // synchronous.
 }
 
 void Database::DatabaseOpenTask::doPerformTask() {
-  m_success =
-      database()->performOpenAndVerify(m_setVersionInNewDatabase, m_code);
+  String errorMessage;
+  m_success = database()->performOpenAndVerify(m_setVersionInNewDatabase,
+                                               m_code, errorMessage);
+  if (!m_success)
+    m_errorMessage = errorMessage.isolatedCopy();
 }
 
 #if !LOG_DISABLED

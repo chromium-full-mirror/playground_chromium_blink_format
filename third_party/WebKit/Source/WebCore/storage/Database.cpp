@@ -104,11 +104,9 @@ PassRefPtr<Database> Database::openDatabase(
   RefPtr<Database> database = adoptRef(
       new Database(context, name, expectedVersion, displayName, estimatedSize));
 
-  if (!database->openAndVerifyVersion(!creationCallback, e)) {
-    LOG(StorageAPI,
-        "Failed to open and verify version (expected %s) of database %s",
-        expectedVersion.ascii().data(),
-        database->databaseDebugName().ascii().data());
+  String errorMessage;
+  if (!database->openAndVerifyVersion(!creationCallback, e, errorMessage)) {
+    database->logErrorMessage(errorMessage);
     DatabaseTracker::tracker().removeOpenDatabase(database.get());
     return 0;
   }
@@ -196,7 +194,8 @@ String Database::version() const {
 }
 
 bool Database::openAndVerifyVersion(bool setVersionInNewDatabase,
-                                    ExceptionCode& e) {
+                                    ExceptionCode& e,
+                                    String& errorMessage) {
   DatabaseTaskSynchronizer synchronizer;
   if (!m_scriptExecutionContext->databaseThread() ||
       m_scriptExecutionContext->databaseThread()->terminationRequested(
@@ -205,7 +204,7 @@ bool Database::openAndVerifyVersion(bool setVersionInNewDatabase,
 
   bool success = false;
   OwnPtr<DatabaseOpenTask> task = DatabaseOpenTask::create(
-      this, setVersionInNewDatabase, &synchronizer, e, success);
+      this, setVersionInNewDatabase, &synchronizer, e, errorMessage, success);
   m_scriptExecutionContext->databaseThread()->scheduleImmediateTask(
       task.release());
   synchronizer.waitForTaskCompletion();
@@ -269,8 +268,10 @@ unsigned long long Database::maximumSize() const {
 }
 
 bool Database::performOpenAndVerify(bool setVersionInNewDatabase,
-                                    ExceptionCode& e) {
-  if (AbstractDatabase::performOpenAndVerify(setVersionInNewDatabase, e)) {
+                                    ExceptionCode& e,
+                                    String& errorMessage) {
+  if (AbstractDatabase::performOpenAndVerify(setVersionInNewDatabase, e,
+                                             errorMessage)) {
     if (m_scriptExecutionContext->databaseThread())
       m_scriptExecutionContext->databaseThread()->recordDatabaseOpen(this);
 

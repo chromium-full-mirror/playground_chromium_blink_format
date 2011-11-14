@@ -112,9 +112,12 @@ class Database : public AbstractDatabase {
                       PassRefPtr<VoidCallback> successCallback,
                       bool readOnly);
 
-  bool openAndVerifyVersion(bool setVersionInNewDatabase, ExceptionCode&);
+  bool openAndVerifyVersion(bool setVersionInNewDatabase,
+                            ExceptionCode&,
+                            String& errorMessage);
   virtual bool performOpenAndVerify(bool setVersionInNewDatabase,
-                                    ExceptionCode&);
+                                    ExceptionCode&,
+                                    String& errorMessage);
 
   void inProgressTransactionCompleted();
   void scheduleTransaction();
