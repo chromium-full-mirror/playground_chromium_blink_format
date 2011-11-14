@@ -473,10 +473,8 @@ enum EDisplay {
   TABLE_CAPTION,
   BOX,
   INLINE_BOX,
-#if ENABLE(CSS3_FLEXBOX)
   FLEXBOX,
   INLINE_FLEXBOX,
-#endif
   NONE
 };
 

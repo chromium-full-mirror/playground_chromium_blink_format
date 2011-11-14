@@ -32,8 +32,6 @@
 #include "CSSPrimitiveValue.h"
 #include "CSSValue.h"
 
-#if ENABLE(CSS3_FLEXBOX)
-
 namespace WebCore {
 
 class CSSFlexValue : public CSSValue {
@@ -66,7 +64,5 @@ class CSSFlexValue : public CSSValue {
   RefPtr<CSSPrimitiveValue> m_preferredSize;
 };
 }
-
-#endif  // ENABLE(CSS3_FLEXBOX)
 
 #endif

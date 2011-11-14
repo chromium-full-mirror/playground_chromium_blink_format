@@ -32,8 +32,6 @@
 
 #include "RenderStyle.h"
 
-#if ENABLE(CSS3_FLEXBOX)
-
 namespace WebCore {
 
 StyleFlexibleBoxData::StyleFlexibleBoxData()
@@ -66,5 +64,3 @@ bool StyleFlexibleBoxData::operator==(const StyleFlexibleBoxData& o) const {
          m_flexAlign == o.m_flexAlign && m_flexFlow == o.m_flexFlow;
 }
 }
-
-#endif  // ENABLE(CSS3_FLEXBOX)

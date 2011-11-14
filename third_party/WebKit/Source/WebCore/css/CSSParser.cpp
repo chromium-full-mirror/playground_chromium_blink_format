@@ -1031,13 +1031,10 @@ bool CSSParser::parseValue(int propId, bool important) {
       // table-footer-group | table-row |
       // table-column-group | table-column | table-cell | table-caption |
       // -webkit-box | -webkit-inline-box | none | inherit
-      if ((id >= CSSValueInline && id <= CSSValueWebkitInlineBox) ||
+      // -webkit-flexbox | -webkit-inline-flexbox
+      if ((id >= CSSValueInline && id <= CSSValueWebkitInlineFlexbox) ||
           id == CSSValueNone)
         validPrimitive = true;
-#if ENABLE(CSS3_FLEXBOX)
-      if (id == CSSValueWebkitFlexbox || id == CSSValueWebkitInlineFlexbox)
-        validPrimitive = true;
-#endif
       break;
 
     case CSSPropertyDirection:  // ltr | rtl | inherit
@@ -1710,7 +1707,6 @@ bool CSSParser::parseValue(int propId, bool important) {
       }
       break;
 #endif
-#if ENABLE(CSS3_FLEXBOX)
     case CSSPropertyWebkitFlexOrder:
       if (validUnit(value, FInteger, true)) {
         // We restrict the smallest value to int min + 2 because we use int min
@@ -1736,7 +1732,6 @@ bool CSSParser::parseValue(int propId, bool important) {
       validPrimitive = id == CSSValueRow || id == CSSValueRowReverse ||
                        id == CSSValueColumn || id == CSSValueColumnReverse;
       break;
-#endif
     case CSSPropertyWebkitMarquee: {
       const int properties[5] = {
           CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
@@ -5412,7 +5407,6 @@ bool CSSParser::parseReflect(int propId, bool important) {
 }
 
 bool CSSParser::parseFlex(int propId, bool important) {
-#if ENABLE(CSS3_FLEXBOX)
   CSSParserValue* value = m_valueList->current();
   CSSParserValueList* args = value->function->args.get();
   if (!equalIgnoringCase(value->function->name, "-webkit-flex(") || !args ||
@@ -5463,11 +5457,6 @@ bool CSSParser::parseFlex(int propId, bool important) {
       clampToFloat(positiveFlex), clampToFloat(negativeFlex), preferredSize);
   addProperty(propId, flex.release(), important);
   return true;
-#else
-  UNUSED_PARAM(propId);
-  UNUSED_PARAM(important);
-#endif  // ENABLE(CSS3_FLEXBOX)
-  return false;
 }
 
 struct BorderImageParseContext {

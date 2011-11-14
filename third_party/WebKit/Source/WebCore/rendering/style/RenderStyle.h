@@ -963,7 +963,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
         rareNonInheritedData->m_deprecatedFlexibleBox->pack);
   }
 
-#if ENABLE(CSS3_FLEXBOX)
   float flexboxWidthPositiveFlex() const {
     return rareNonInheritedData->m_flexibleBox->m_widthPositiveFlex;
   }
@@ -991,7 +990,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<EFlexFlow>(
         rareNonInheritedData->m_flexibleBox->m_flexFlow);
   }
-#endif
 
   const ShadowData* boxShadow() const {
     return rareNonInheritedData->m_boxShadow.get();
@@ -1782,7 +1780,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
       rareNonInheritedData.access()->m_boxReflect = reflect;
   }
   void setBoxSizing(EBoxSizing s) { SET_VAR(m_box, m_boxSizing, s); }
-#if ENABLE(CSS3_FLEXBOX)
   void setFlexboxWidthPositiveFlex(float f) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_widthPositiveFlex,
             f);
@@ -1811,7 +1808,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFlexFlow(EFlexFlow flow) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexFlow, flow);
   }
-#endif
   void setMarqueeIncrement(const Length& f) {
     SET_VAR(rareNonInheritedData.access()->m_marquee, increment, f);
   }

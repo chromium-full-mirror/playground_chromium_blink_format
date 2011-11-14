@@ -342,7 +342,6 @@ class ApplyPropertyLength {
     (style->*setterFunction)(value);
   }
   static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
-#if ENABLE(CSS3_FLEXBOX)
     if (!value->isPrimitiveValue()) {
       if (!flexDirection || !value->isFlexValue())
         return;
@@ -362,10 +361,6 @@ class ApplyPropertyLength {
             flexValue->negativeFlex());
       }
     }
-#else
-    if (!value->isPrimitiveValue())
-      return;
-#endif
 
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
     if (noneEnabled && primitiveValue->getIdent() == CSSValueNone)
@@ -1436,7 +1431,6 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
   setPropertyHandler(CSSPropertyCounterReset,
                      ApplyPropertyCounter<Reset>::createHandler());
 
-#if ENABLE(CSS3_FLEXBOX)
   setPropertyHandler(
       CSSPropertyWebkitFlexOrder,
       ApplyPropertyDefault<int, &RenderStyle::flexOrder, int,
@@ -1457,7 +1451,6 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
       ApplyPropertyDefault<EFlexFlow, &RenderStyle::flexFlow, EFlexFlow,
                            &RenderStyle::setFlexFlow, EFlexFlow,
                            &RenderStyle::initialFlexFlow>::createHandler());
-#endif
 
   setPropertyHandler(CSSPropertyFontStyle,
                      ApplyPropertyFont<FontItalic, &FontDescription::italic,

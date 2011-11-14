@@ -33,8 +33,6 @@
 
 #include "RenderBlock.h"
 
-#if ENABLE(CSS3_FLEXBOX)
-
 namespace WebCore {
 
 class RenderFlexibleBox : public RenderBlock {
@@ -123,7 +121,5 @@ class RenderFlexibleBox : public RenderBlock {
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(CSS3_FLEXBOX)
 
 #endif  // RenderFlexibleBox_h
