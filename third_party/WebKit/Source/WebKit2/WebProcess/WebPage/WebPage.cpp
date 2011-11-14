@@ -1876,6 +1876,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::suppressIncrementalRenderingKey()));
   settings->setBackspaceKeyNavigationEnabled(store.getBoolValueForKey(
       WebPreferencesKey::backspaceKeyNavigationEnabledKey()));
+  settings->setCaretBrowsingEnabled(
+      store.getBoolValueForKey(WebPreferencesKey::caretBrowsingEnabledKey()));
 
   platformPreferencesDidChange(store);
 }

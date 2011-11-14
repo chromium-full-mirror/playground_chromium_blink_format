@@ -203,25 +203,29 @@ namespace WebKit {
                                                                   webAudioEnabled,                           \
                                                                   Bool,                                      \
                                                                   bool,                                      \
-                                                                  false)                                     \
+                                                                  false) macro(ApplicationChromeModeEnabled, \
+                                                                               applicationChromeMode,        \
+                                                                               Bool,                         \
+                                                                               bool,                         \
+                                                                               false)                        \
                                                                   macro(                                     \
-                                                                      ApplicationChromeModeEnabled,          \
-                                                                      applicationChromeMode,                 \
+                                                                      SuppressIncrementalRendering,          \
+                                                                      suppressIncrementalRendering,          \
                                                                       Bool,                                  \
                                                                       bool,                                  \
                                                                       false)                                 \
                                                                       macro(                                 \
-                                                                          SuppressIncrementalRendering,      \
-                                                                          suppressIncrementalRendering,      \
+                                                                          BackspaceKeyNavigationEnabled,     \
+                                                                          backspaceKeyNavigationEnabled,     \
                                                                           Bool,                              \
                                                                           bool,                              \
-                                                                          false)                             \
+                                                                          true)                              \
                                                                           macro(                             \
-                                                                              BackspaceKeyNavigationEnabled, \
-                                                                              backspaceKeyNavigationEnabled, \
+                                                                              CaretBrowsingEnabled,          \
+                                                                              caretBrowsingEnabled,          \
                                                                               Bool,                          \
                                                                               bool,                          \
-                                                                              true)
+                                                                              false)
 
 #define FOR_EACH_WEBKIT_DOUBLE_PREFERENCE(macro) \
   macro(PDFScaleFactor, pdfScaleFactor, Double, double, 0)
