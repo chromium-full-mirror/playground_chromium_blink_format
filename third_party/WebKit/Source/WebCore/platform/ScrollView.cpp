@@ -620,7 +620,7 @@ const int panIconSizeLength = 16;
 
 IntRect ScrollView::rectToCopyOnScroll() const {
   IntRect scrollViewRect =
-      convertToContainingWindow(IntRect(0, 0, visibleWidth(), visibleHeight()));
+      convertToRootView(IntRect(0, 0, visibleWidth(), visibleHeight()));
   if (hasOverlayScrollbars()) {
     int verticalScrollbarWidth =
         (verticalScrollbar() && !hasLayerForVerticalScrollbar())
@@ -650,8 +650,8 @@ void ScrollView::scrollContents(const IntSize& scrollDelta) {
   IntRect updateRect = clipRect;
   updateRect.intersect(scrollViewRect);
 
-  // Invalidate the window (not the backing store).
-  hostWindow()->invalidateWindow(updateRect, false /*immediate*/);
+  // Invalidate the root view (not the backing store).
+  hostWindow()->invalidateRootView(updateRect, false /*immediate*/);
 
   if (m_drawPanScrollIcon) {
     // FIXME: the pan icon is broken when accelerated compositing is on, since
@@ -670,8 +670,8 @@ void ScrollView::scrollContents(const IntSize& scrollDelta) {
         panIconDirtySquareLocation,
         IntSize(panIconDirtySquareSizeLength, panIconDirtySquareSizeLength));
     panScrollIconDirtyRect.intersect(clipRect);
-    hostWindow()->invalidateContentsAndWindow(panScrollIconDirtyRect,
-                                              false /*immediate*/);
+    hostWindow()->invalidateContentsAndRootView(panScrollIconDirtyRect,
+                                                false /*immediate*/);
   }
 
   if (canBlitOnScroll()) {  // The main frame can just blit the WebView window
@@ -700,18 +700,18 @@ void ScrollView::scrollContents(const IntSize& scrollDelta) {
   }
 #endif
   if (!horizontalOverhangRect.isEmpty())
-    hostWindow()->invalidateContentsAndWindow(horizontalOverhangRect,
-                                              false /*immediate*/);
+    hostWindow()->invalidateContentsAndRootView(horizontalOverhangRect,
+                                                false /*immediate*/);
   if (!verticalOverhangRect.isEmpty())
-    hostWindow()->invalidateContentsAndWindow(verticalOverhangRect,
-                                              false /*immediate*/);
+    hostWindow()->invalidateContentsAndRootView(verticalOverhangRect,
+                                                false /*immediate*/);
 
   // This call will move children with native widgets (plugins) and invalidate
   // them as well.
   frameRectsChanged();
 
   // Now blit the backingstore into the window which should be very fast.
-  hostWindow()->invalidateWindow(IntRect(), true);
+  hostWindow()->invalidateRootView(IntRect(), true);
 }
 
 bool ScrollView::scrollContentsFastPath(const IntSize& scrollDelta,
@@ -954,8 +954,8 @@ void ScrollView::repaintContentRectangle(const IntRect& rect, bool now) {
   }
 
   if (hostWindow())
-    hostWindow()->invalidateContentsAndWindow(contentsToWindow(paintRect),
-                                              now /*immediate*/);
+    hostWindow()->invalidateContentsAndRootView(contentsToWindow(paintRect),
+                                                now /*immediate*/);
 }
 
 IntRect ScrollView::scrollCornerRect() const {
@@ -1307,7 +1307,7 @@ void ScrollView::addPanScrollIcon(const IntPoint& iconPosition) {
   m_drawPanScrollIcon = true;
   m_panScrollIconPoint = IntPoint(iconPosition.x() - panIconSizeLength / 2,
                                   iconPosition.y() - panIconSizeLength / 2);
-  hostWindow()->invalidateContentsAndWindow(
+  hostWindow()->invalidateContentsAndRootView(
       IntRect(m_panScrollIconPoint,
               IntSize(panIconSizeLength, panIconSizeLength)),
       true /*immediate*/);
@@ -1317,7 +1317,7 @@ void ScrollView::removePanScrollIcon() {
   if (!hostWindow())
     return;
   m_drawPanScrollIcon = false;
-  hostWindow()->invalidateContentsAndWindow(
+  hostWindow()->invalidateContentsAndRootView(
       IntRect(m_panScrollIconPoint,
               IntSize(panIconSizeLength, panIconSizeLength)),
       true /*immediate*/);

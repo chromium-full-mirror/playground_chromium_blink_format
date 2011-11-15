@@ -470,12 +470,12 @@ void ChromeClientImpl::registerProtocolHandler(const String& scheme,
 }
 #endif
 
-void ChromeClientImpl::invalidateWindow(const IntRect&, bool) {
+void ChromeClientImpl::invalidateRootView(const IntRect&, bool) {
   notImplemented();
 }
 
-void ChromeClientImpl::invalidateContentsAndWindow(const IntRect& updateRect,
-                                                   bool /*immediate*/) {
+void ChromeClientImpl::invalidateContentsAndRootView(const IntRect& updateRect,
+                                                     bool /*immediate*/) {
   if (updateRect.isEmpty())
     return;
 #if USE(ACCELERATED_COMPOSITING)
@@ -493,7 +493,7 @@ void ChromeClientImpl::invalidateContentsForSlowScroll(
     const IntRect& updateRect,
     bool immediate) {
   m_webView->hidePopups();
-  invalidateContentsAndWindow(updateRect, immediate);
+  invalidateContentsAndRootView(updateRect, immediate);
 }
 
 #if ENABLE(REQUEST_ANIMATION_FRAME)

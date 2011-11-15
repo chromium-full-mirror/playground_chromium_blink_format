@@ -113,8 +113,8 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium {
                                        const String& url,
                                        const String& title);
 #endif
-  virtual void invalidateWindow(const WebCore::IntRect&, bool);
-  virtual void invalidateContentsAndWindow(const WebCore::IntRect&, bool);
+  virtual void invalidateRootView(const WebCore::IntRect&, bool);
+  virtual void invalidateContentsAndRootView(const WebCore::IntRect&, bool);
   virtual void invalidateContentsForSlowScroll(const WebCore::IntRect&, bool);
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   virtual void scheduleAnimation();
