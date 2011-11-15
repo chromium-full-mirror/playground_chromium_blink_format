@@ -142,8 +142,6 @@ class RenderThemeQStyle : public RenderThemeQt {
 
   QStyle* fallbackStyle() const;
 
-  Page* m_page;
-
 #ifdef Q_OS_MAC
   int m_buttonFontPixelSize;
 #endif
