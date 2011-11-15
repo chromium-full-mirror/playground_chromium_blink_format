@@ -37,6 +37,7 @@
 
 namespace WebCore {
 
+class CachedResource;
 class Frame;
 class KURL;
 class NetscapePlugInStreamLoader;
@@ -44,7 +45,6 @@ class NetscapePlugInStreamLoaderClient;
 class ResourceLoader;
 class ResourceRequest;
 class SubresourceLoader;
-class SubresourceLoaderClient;
 
 class ResourceLoadScheduler {
   WTF_MAKE_NONCOPYABLE(ResourceLoadScheduler);
@@ -54,7 +54,7 @@ class ResourceLoadScheduler {
 
   PassRefPtr<SubresourceLoader> scheduleSubresourceLoad(
       Frame*,
-      SubresourceLoaderClient*,
+      CachedResource*,
       const ResourceRequest&,
       ResourceLoadPriority,
       const ResourceLoaderOptions&);

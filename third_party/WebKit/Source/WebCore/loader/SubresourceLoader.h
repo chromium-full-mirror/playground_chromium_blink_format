@@ -36,23 +36,21 @@
 
 namespace WebCore {
 
+class CachedResource;
+class Document;
 class ResourceRequest;
-class SubresourceLoaderClient;
 
 class SubresourceLoader : public ResourceLoader {
  public:
   static PassRefPtr<SubresourceLoader> create(Frame*,
-                                              SubresourceLoaderClient*,
+                                              CachedResource*,
                                               const ResourceRequest&,
                                               const ResourceLoaderOptions&);
 
-  void clearClient() { m_client = 0; }
-
  private:
-  SubresourceLoader(Frame*,
-                    SubresourceLoaderClient*,
-                    const ResourceLoaderOptions&);
+  SubresourceLoader(Frame*, CachedResource*, const ResourceLoaderOptions&);
   virtual ~SubresourceLoader();
+  virtual bool init(const ResourceRequest&);
 
   virtual void willSendRequest(ResourceRequest&,
                                const ResourceResponse& redirectResponse);
@@ -67,7 +65,7 @@ class SubresourceLoader : public ResourceLoader {
   virtual void didFinishLoading(double finishTime);
   virtual void didFail(const ResourceError&);
   virtual void willCancel(const ResourceError&);
-  virtual void didCancel(const ResourceError&);
+  virtual void didCancel(const ResourceError&) {}
 
 #if HAVE(NETWORK_CFDATA_ARRAY_CALLBACK)
   virtual bool supportsDataArray() { return true; }
@@ -76,9 +74,19 @@ class SubresourceLoader : public ResourceLoader {
 #if PLATFORM(CHROMIUM)
   virtual void didDownloadData(int);
 #endif
+  virtual void releaseResources();
 
-  SubresourceLoaderClient* m_client;
+  enum SubresourceLoaderState {
+    Uninitialized,
+    Initialized,
+    Finishing,
+    Releasing
+  };
+
+  CachedResource* m_resource;
+  RefPtr<Document> m_document;
   bool m_loadingMultipartContent;
+  SubresourceLoaderState m_state;
 };
 }
 
