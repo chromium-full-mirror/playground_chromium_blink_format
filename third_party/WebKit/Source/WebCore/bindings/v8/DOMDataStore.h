@@ -66,6 +66,7 @@ class DOMDataStore {
  public:
   enum DOMWrapperMapType {
     DOMNodeMap,
+    ActiveDOMNodeMap,
     DOMObjectMap,
     ActiveDOMObjectMap,
 #if ENABLE(SVG)
@@ -83,6 +84,7 @@ class DOMDataStore {
   void* getDOMWrapperMap(DOMWrapperMapType);
 
   DOMNodeMapping& domNodeMap() { return *m_domNodeMap; }
+  DOMNodeMapping& activeDomNodeMap() { return *m_activeDomNodeMap; }
   DOMWrapperMap<void>& domObjectMap() { return *m_domObjectMap; }
   DOMWrapperMap<void>& activeDomObjectMap() { return *m_activeDomObjectMap; }
 #if ENABLE(SVG)
@@ -94,10 +96,10 @@ class DOMDataStore {
   // Need by V8GCController.
   static void weakActiveDOMObjectCallback(v8::Persistent<v8::Value> v8Object,
                                           void* domObject);
-
- protected:
   static void weakNodeCallback(v8::Persistent<v8::Value> v8Object,
                                void* domObject);
+
+ protected:
   static void weakDOMObjectCallback(v8::Persistent<v8::Value> v8Object,
                                     void* domObject);
 #if ENABLE(SVG)
@@ -106,6 +108,7 @@ class DOMDataStore {
 #endif
 
   DOMNodeMapping* m_domNodeMap;
+  DOMNodeMapping* m_activeDomNodeMap;
   DOMWrapperMap<void>* m_domObjectMap;
   DOMWrapperMap<void>* m_activeDomObjectMap;
 #if ENABLE(SVG)

@@ -45,6 +45,8 @@ class HTMLAudioElement : public HTMLMediaElement {
     return isPlaying() || HTMLMediaElement::hasPendingActivity();
   }
 
+  virtual bool isActiveNode() const { return true; }
+
  private:
   HTMLAudioElement(const QualifiedName&, Document*);
 
