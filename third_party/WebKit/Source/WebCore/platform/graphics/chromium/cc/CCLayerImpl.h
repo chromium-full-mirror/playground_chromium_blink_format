@@ -124,6 +124,11 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   void setTransform(const TransformationMatrix&);
   const TransformationMatrix& transform() const { return m_transform; }
 
+  void setZoomAnimatorTransform(const TransformationMatrix&);
+  const TransformationMatrix& zoomAnimatorTransform() const {
+    return m_zoomAnimatorTransform;
+  }
+
   void setName(const String& name) { m_name = name; }
   const String& name() const { return m_name; }
 
@@ -166,6 +171,9 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
 
   const IntSize& scrollDelta() const { return m_scrollDelta; }
   void setScrollDelta(const IntSize&);
+
+  float scaleDelta() const { return m_scaleDelta; }
+  void setScaleDelta(float);
 
   void scrollBy(const IntSize& scroll);
 
@@ -256,6 +264,7 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   float m_opacity;
   FloatPoint m_position;
   bool m_preserves3D;
+  TransformationMatrix m_zoomAnimatorTransform;
   TransformationMatrix m_sublayerTransform;
   TransformationMatrix m_transform;
   bool m_usesLayerClipping;
@@ -265,6 +274,7 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
 
   IntSize m_scrollDelta;
   IntSize m_maxScrollPosition;
+  float m_scaleDelta;
 
 // Properties owned exclusively by this CCLayerImpl.
 // Debugging.
