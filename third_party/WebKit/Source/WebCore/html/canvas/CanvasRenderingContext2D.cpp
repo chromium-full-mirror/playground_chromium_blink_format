@@ -2266,8 +2266,8 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
                                                 float x,
                                                 float y,
                                                 bool fill,
-                                                float /*maxWidth*/,
-                                                bool /*useMaxWidth*/) {
+                                                float maxWidth,
+                                                bool useMaxWidth) {
   GraphicsContext* c = drawingContext();
   if (!c)
     return;
@@ -2275,13 +2275,14 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
     return;
   if (!isfinite(x) | !isfinite(y))
     return;
+  if (useMaxWidth && !isfinite(maxWidth))
+    return;
 
   FontCachePurgePreventer fontCachePurgePreventer;
 
   const Font& font = accessFont();
   const FontMetrics& fontMetrics = font.fontMetrics();
 
-  // FIXME: Handle maxWidth.
   // FIXME: Need to turn off font smoothing.
 
   RenderStyle* computedStyle = canvas()->computedStyle();
@@ -2315,8 +2316,11 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
       break;
   }
 
-  float width = font.width(TextRun(
+  float fontWidth = font.width(TextRun(
       text, false, 0, 0, TextRun::AllowTrailingExpansion, direction, override));
+
+  useMaxWidth = (useMaxWidth && maxWidth < fontWidth);
+  float width = useMaxWidth ? maxWidth : fontWidth;
 
   TextAlign align = state().m_textAlign;
   if (align == StartTextAlign)
@@ -2368,9 +2372,19 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
     }
 
     maskImageContext->setTextDrawingMode(fill ? TextModeFill : TextModeStroke);
-    maskImageContext->translate(-maskRect.x(), -maskRect.y());
 
-    maskImageContext->drawBidiText(font, textRun, location);
+    if (useMaxWidth) {
+      maskImageContext->translate(location.x() - maskRect.x(),
+                                  location.y() - maskRect.y());
+      // We draw when fontWidth is 0 so compositing operations (eg, a "copy" op)
+      // still work.
+      maskImageContext->scale(
+          FloatSize((fontWidth > 0 ? (width / fontWidth) : 0), 1));
+      maskImageContext->drawBidiText(font, textRun, FloatPoint(0, 0));
+    } else {
+      maskImageContext->translate(-maskRect.x(), -maskRect.y());
+      maskImageContext->drawBidiText(font, textRun, location);
+    }
 
     GraphicsContextStateSaver stateSaver(*c);
     c->clipToImageBuffer(maskImage.get(), maskRect);
@@ -2389,7 +2403,16 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
   Font::setCodePath(Font::Complex);
 #endif
 
-  c->drawBidiText(font, textRun, location);
+  if (useMaxWidth) {
+    GraphicsContextStateSaver stateSaver(*c);
+    c->translate(location.x(), location.y());
+    // We draw when fontWidth is 0 so compositing operations (eg, a "copy" op)
+    // still work.
+    c->scale(FloatSize((fontWidth > 0 ? (width / fontWidth) : 0), 1));
+    c->drawBidiText(font, textRun, FloatPoint(0, 0));
+    stateSaver.restore();
+  } else
+    c->drawBidiText(font, textRun, location);
 
   if (fill)
     didDraw(textRect);
