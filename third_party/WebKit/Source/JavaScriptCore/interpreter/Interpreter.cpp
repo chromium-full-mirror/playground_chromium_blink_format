@@ -795,21 +795,19 @@ NEVER_INLINE bool Interpreter::unwindCallFrame(CallFrame*& callFrame,
 
     callFrame->setScopeChain(scopeChain);
     JSActivation* activation = asActivation(scopeChain->object.get());
-    activation->copyRegisters(*scopeChain->globalData);
+    activation->tearOff(*scopeChain->globalData);
     if (JSValue arguments = callFrame
                                 ->uncheckedR(unmodifiedArgumentsRegister(
                                     oldCodeBlock->argumentsRegister()))
-                                .jsValue()) {
-      if (!oldCodeBlock->isStrictMode())
-        asArguments(arguments)->setActivation(callFrame->globalData(),
-                                              activation);
-    }
+                                .jsValue())
+      asArguments(arguments)->didTearOffActivation(callFrame->globalData(),
+                                                   activation);
   } else if (oldCodeBlock->usesArguments() && !oldCodeBlock->isStrictMode()) {
     if (JSValue arguments = callFrame
                                 ->uncheckedR(unmodifiedArgumentsRegister(
                                     oldCodeBlock->argumentsRegister()))
                                 .jsValue())
-      asArguments(arguments)->copyRegisters(callFrame->globalData());
+      asArguments(arguments)->tearOff(callFrame->globalData());
   }
 
   CallFrame* callerFrame = callFrame->callerFrame();
@@ -4908,20 +4906,18 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       ASSERT(codeBlock->needsFullScopeChain());
       JSValue activationValue = callFrame->r(activation).jsValue();
       if (activationValue) {
-        asActivation(activationValue)->copyRegisters(*globalData);
+        asActivation(activationValue)->tearOff(*globalData);
 
         if (JSValue argumentsValue =
-                callFrame->r(unmodifiedArgumentsRegister(arguments))
-                    .jsValue()) {
-          if (!codeBlock->isStrictMode())
-            asArguments(argumentsValue)
-                ->setActivation(*globalData, asActivation(activationValue));
-        }
+                callFrame->r(unmodifiedArgumentsRegister(arguments)).jsValue())
+          asArguments(argumentsValue)
+              ->didTearOffActivation(*globalData,
+                                     asActivation(activationValue));
       } else if (JSValue argumentsValue =
                      callFrame->r(unmodifiedArgumentsRegister(arguments))
                          .jsValue()) {
         if (!codeBlock->isStrictMode())
-          asArguments(argumentsValue)->copyRegisters(*globalData);
+          asArguments(argumentsValue)->tearOff(*globalData);
       }
 
       vPC += OPCODE_LENGTH(op_tear_off_activation);
@@ -4945,7 +4941,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (JSValue arguments =
               callFrame->r(unmodifiedArgumentsRegister(src1)).jsValue())
-        asArguments(arguments)->copyRegisters(*globalData);
+        asArguments(arguments)->tearOff(*globalData);
 
       vPC += OPCODE_LENGTH(op_tear_off_arguments);
       NEXT_INSTRUCTION();
@@ -5644,8 +5640,8 @@ JSValue Interpreter::retrieveArguments(CallFrame* callFrame,
     return arguments;
   }
 
-  return Arguments::createAndCopyRegisters(functionCallFrame->globalData(),
-                                           functionCallFrame);
+  return Arguments::createAndTearOff(functionCallFrame->globalData(),
+                                     functionCallFrame);
 }
 
 JSValue Interpreter::retrieveCaller(CallFrame* callFrame,

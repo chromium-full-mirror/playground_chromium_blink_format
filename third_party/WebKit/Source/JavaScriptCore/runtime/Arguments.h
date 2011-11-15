@@ -72,11 +72,11 @@ class Arguments : public JSNonFinalObject {
     return arguments;
   }
 
-  static Arguments* createAndCopyRegisters(JSGlobalData& globalData,
-                                           CallFrame* callFrame) {
+  static Arguments* createAndTearOff(JSGlobalData& globalData,
+                                     CallFrame* callFrame) {
     Arguments* arguments =
         new (allocateCell<Arguments>(globalData.heap)) Arguments(callFrame);
-    arguments->finishCreationAndCopyRegisters(callFrame);
+    arguments->finishCreationAndTearOff(callFrame);
     return arguments;
   }
 
@@ -114,10 +114,12 @@ class Arguments : public JSNonFinalObject {
   }
 
   void copyToRegisters(ExecState* exec, Register* buffer, uint32_t maxSize);
-  void copyRegisters(JSGlobalData&);
+  void tearOff(JSGlobalData&);
   bool isTornOff() const { return d->registerArray; }
-  void setActivation(JSGlobalData& globalData, JSActivation* activation) {
-    ASSERT(!d->registerArray);
+  void didTearOffActivation(JSGlobalData& globalData,
+                            JSActivation* activation) {
+    if (isTornOff())
+      return;
     d->activation.set(globalData, this, activation);
     d->registers = &activation->registerAt(0);
   }
@@ -134,9 +136,9 @@ class Arguments : public JSNonFinalObject {
       OverridesGetOwnPropertySlot | OverridesVisitChildren |
       OverridesGetPropertyNames | JSObject::StructureFlags;
 
-  void finishCreationButDontCopyRegisters(CallFrame*);
+  void finishCreationButDontTearOff(CallFrame*);
   void finishCreation(CallFrame*);
-  void finishCreationAndCopyRegisters(CallFrame*);
+  void finishCreationAndTearOff(CallFrame*);
   void finishCreation(CallFrame*, NoParametersType);
 
  private:
@@ -220,8 +222,7 @@ inline Arguments::Arguments(CallFrame* callFrame, NoParametersType)
                        callFrame->lexicalGlobalObject()->argumentsStructure()),
       d(adoptPtr(new ArgumentsData)) {}
 
-inline void Arguments::finishCreationButDontCopyRegisters(
-    CallFrame* callFrame) {
+inline void Arguments::finishCreationButDontTearOff(CallFrame* callFrame) {
   Base::finishCreation(callFrame->globalData());
   ASSERT(inherits(&s_info));
 
@@ -265,12 +266,12 @@ inline void Arguments::finishCreationButDontCopyRegisters(
 
 inline void Arguments::finishCreation(CallFrame* callFrame) {
   ASSERT(!callFrame->isInlineCallFrame());
-  finishCreationButDontCopyRegisters(callFrame);
+  finishCreationButDontTearOff(callFrame);
   if (d->isStrictMode)
-    copyRegisters(callFrame->globalData());
+    tearOff(callFrame->globalData());
 }
 
-inline void Arguments::finishCreationAndCopyRegisters(CallFrame* callFrame) {
+inline void Arguments::finishCreationAndTearOff(CallFrame* callFrame) {
   Base::finishCreation(callFrame->globalData());
   ASSERT(inherits(&s_info));
 
@@ -395,10 +396,10 @@ inline void Arguments::finishCreation(CallFrame* callFrame, NoParametersType) {
   d->overrodeCaller = false;
   d->isStrictMode = callFrame->codeBlock()->isStrictMode();
   if (d->isStrictMode)
-    copyRegisters(callFrame->globalData());
+    tearOff(callFrame->globalData());
 }
 
-inline void Arguments::copyRegisters(JSGlobalData& globalData) {
+inline void Arguments::tearOff(JSGlobalData& globalData) {
   ASSERT(!isTornOff());
 
   if (!d->numParameters)
@@ -414,27 +415,6 @@ inline void Arguments::copyRegisters(JSGlobalData& globalData) {
                          d->registers[i - registerOffset].get());
   d->registers = registerArray.get() + registerOffset;
   d->registerArray = registerArray.release();
-}
-
-// This JSActivation function is defined here so it can get at
-// Arguments::setRegisters.
-inline void JSActivation::copyRegisters(JSGlobalData& globalData) {
-  ASSERT(!m_registerArray);
-
-  size_t numLocals = m_numCapturedVars + m_numParametersMinusThis;
-
-  if (!numLocals)
-    return;
-
-  int registerOffset =
-      m_numParametersMinusThis + RegisterFile::CallFrameHeaderSize;
-  size_t registerArraySize = numLocals + RegisterFile::CallFrameHeaderSize;
-
-  OwnArrayPtr<WriteBarrier<Unknown>> registerArray =
-      copyRegisterArray(globalData, m_registers - registerOffset,
-                        registerArraySize, m_numParametersMinusThis + 1);
-  WriteBarrier<Unknown>* registers = registerArray.get() + registerOffset;
-  setRegisters(registers, registerArray.release());
 }
 
 }  // namespace JSC
