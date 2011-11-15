@@ -25,39 +25,31 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef MouseLockable_h
-#define MouseLockable_h
+#include "config.h"
+#include "PointerLock.h"
 
 #if ENABLE(POINTER_LOCK)
 
-#include "VoidCallback.h"
-#include <wtf/PassRefPtr.h>
-#include <wtf/RefCounted.h>
-
 namespace WebCore {
 
-class Element;
+PointerLock::PointerLock() {}
 
-class MouseLockable : public RefCounted<MouseLockable> {
- public:
-  static PassRefPtr<MouseLockable> create() {
-    return adoptRef(new MouseLockable());
-  }
+PointerLock::~PointerLock() {}
 
-  ~MouseLockable();
+void PointerLock::webkitLock(Element* target,
+                             PassRefPtr<VoidCallback> successCallback,
+                             PassRefPtr<VoidCallback> failureCallback) {
+  // FIXME: Implement
+}
 
-  void webkitLock(Element* target,
-                  PassRefPtr<VoidCallback> successCallback,
-                  PassRefPtr<VoidCallback> failureCallback);
-  void webkitUnlock();
-  bool webkitIsLocked();
+void PointerLock::webkitUnlock() {
+  // FIXME: Implement
+}
 
- private:
-  MouseLockable();
-};
-
-}  // namespace WebCore
+bool PointerLock::webkitIsLocked() {
+  // FIXME: Implement
+  return false;
+}
+}
 
 #endif  // ENABLE(POINTER_LOCK)
-
-#endif  // MouseLockable_h
