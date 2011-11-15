@@ -28,7 +28,7 @@
 
 #if ENABLE(DFG_JIT)
 
-#include "DFGJITCodeGenerator.h"
+#include "DFGSpeculativeJIT.h"
 #include "LinkBuffer.h"
 #include "Operations.h"
 #include "RepatchBuffer.h"
@@ -169,7 +169,7 @@ static void generateProtoChainAccessStub(ExecState* exec,
   bool needToRestoreScratch = false;
 
   if (scratchGPR == InvalidGPRReg) {
-    scratchGPR = JITCodeGenerator::selectScratchGPR(baseGPR, resultGPR);
+    scratchGPR = SpeculativeJIT::selectScratchGPR(baseGPR, resultGPR);
     stubJit.push(scratchGPR);
     needToRestoreScratch = true;
   }
@@ -249,7 +249,7 @@ static bool tryCacheGetByID(ExecState* exec,
     MacroAssembler stubJit;
 
     if (scratchGPR == InvalidGPRReg) {
-      scratchGPR = JITCodeGenerator::selectScratchGPR(baseGPR, resultGPR);
+      scratchGPR = SpeculativeJIT::selectScratchGPR(baseGPR, resultGPR);
       stubJit.push(scratchGPR);
       needToRestoreScratch = true;
     }
@@ -722,7 +722,7 @@ static bool tryCachePutByID(ExecState* exec,
       MacroAssembler::JumpList failureCases;
 
       if (scratchGPR == InvalidGPRReg) {
-        scratchGPR = JITCodeGenerator::selectScratchGPR(baseGPR, valueGPR);
+        scratchGPR = SpeculativeJIT::selectScratchGPR(baseGPR, valueGPR);
         stubJit.push(scratchGPR);
         needToRestoreScratch = true;
       }
@@ -745,10 +745,10 @@ static bool tryCachePutByID(ExecState* exec,
       // Must always emit this write barrier as the structure transition itself
       // requires it
       GPRReg scratch2 =
-          JITCodeGenerator::selectScratchGPR(baseGPR, valueGPR, scratchGPR);
+          SpeculativeJIT::selectScratchGPR(baseGPR, valueGPR, scratchGPR);
       stubJit.push(scratch2);
-      JITCodeGenerator::writeBarrier(stubJit, baseGPR, scratchGPR, scratch2,
-                                     WriteBarrierForPropertyAccess);
+      SpeculativeJIT::writeBarrier(stubJit, baseGPR, scratchGPR, scratch2,
+                                   WriteBarrierForPropertyAccess);
       stubJit.pop(scratch2);
 #endif
 
