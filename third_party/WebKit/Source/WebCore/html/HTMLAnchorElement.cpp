@@ -504,7 +504,7 @@ void HTMLAnchorElement::handleClick(Event* event) {
 #endif
     frame->loader()->urlSelected(
         kurl, target(), event, false, false,
-        hasRel(RelationNoReferrer) ? NoReferrer : SendReferrer);
+        hasRel(RelationNoReferrer) ? NeverSendReferrer : MaybeSendReferrer);
 
   sendPings(kurl);
 }
@@ -577,8 +577,9 @@ void handleLinkClick(Event* event,
   Frame* frame = document->frame();
   if (!frame)
     return;
-  frame->loader()->urlSelected(document->completeURL(url), target, event, false,
-                               false, hideReferrer ? NoReferrer : SendReferrer);
+  frame->loader()->urlSelected(
+      document->completeURL(url), target, event, false, false,
+      hideReferrer ? NeverSendReferrer : MaybeSendReferrer);
 }
 
 #if ENABLE(MICRODATA)

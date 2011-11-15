@@ -268,7 +268,7 @@ void FrameLoader::changeLocation(SecurityOrigin* securityOrigin,
           ResourceRequest(url, referrer, refresh ? ReloadIgnoringCacheData
                                                  : UseProtocolCachePolicy),
           "_self"),
-      0, lockHistory, lockBackForwardList, SendReferrer,
+      0, lockHistory, lockBackForwardList, MaybeSendReferrer,
       ReplaceDocumentIfJavaScriptURL);
 }
 
@@ -277,11 +277,11 @@ void FrameLoader::urlSelected(const KURL& url,
                               PassRefPtr<Event> triggeringEvent,
                               bool lockHistory,
                               bool lockBackForwardList,
-                              ReferrerPolicy referrerPolicy) {
+                              ShouldSendReferrer shouldSendReferrer) {
   urlSelected(FrameLoadRequest(m_frame->document()->securityOrigin(),
                                ResourceRequest(url), passedTarget),
-              triggeringEvent, lockHistory, lockBackForwardList, referrerPolicy,
-              DoNotReplaceDocumentIfJavaScriptURL);
+              triggeringEvent, lockHistory, lockBackForwardList,
+              shouldSendReferrer, DoNotReplaceDocumentIfJavaScriptURL);
 }
 
 // The shouldReplaceDocumentIfJavaScriptURL parameter will go away when the
@@ -293,7 +293,7 @@ void FrameLoader::urlSelected(
     PassRefPtr<Event> triggeringEvent,
     bool lockHistory,
     bool lockBackForwardList,
-    ReferrerPolicy referrerPolicy,
+    ShouldSendReferrer shouldSendReferrer,
     ShouldReplaceDocumentIfJavaScriptURL shouldReplaceDocumentIfJavaScriptURL) {
   ASSERT(!m_suppressOpenerInNewFrame);
 
@@ -307,14 +307,14 @@ void FrameLoader::urlSelected(
   if (frameRequest.frameName().isEmpty())
     frameRequest.setFrameName(m_frame->document()->baseTarget());
 
-  if (referrerPolicy == NoReferrer)
+  if (shouldSendReferrer == NeverSendReferrer)
     m_suppressOpenerInNewFrame = true;
   if (frameRequest.resourceRequest().httpReferrer().isEmpty())
     frameRequest.resourceRequest().setHTTPReferrer(m_outgoingReferrer);
   addHTTPOriginIfNeeded(frameRequest.resourceRequest(), outgoingOrigin());
 
   loadFrameRequest(frameRequest, lockHistory, lockBackForwardList,
-                   triggeringEvent, 0, referrerPolicy);
+                   triggeringEvent, 0, shouldSendReferrer);
 
   m_suppressOpenerInNewFrame = false;
 }
@@ -1217,7 +1217,7 @@ void FrameLoader::loadFrameRequest(const FrameLoadRequest& request,
                                    bool lockBackForwardList,
                                    PassRefPtr<Event> event,
                                    PassRefPtr<FormState> formState,
-                                   ReferrerPolicy referrerPolicy) {
+                                   ShouldSendReferrer shouldSendReferrer) {
   // Protect frame from getting blown away inside dispatchBeforeLoadEvent in
   // loadWithDocumentLoader.
   RefPtr<Frame> protect(m_frame);
@@ -1238,7 +1238,7 @@ void FrameLoader::loadFrameRequest(const FrameLoadRequest& request,
     referrer = m_outgoingReferrer;
 
   if (SecurityPolicy::shouldHideReferrer(url, referrer) ||
-      referrerPolicy == NoReferrer)
+      shouldSendReferrer == NeverSendReferrer)
     referrer = String();
 
   FrameLoadType loadType;

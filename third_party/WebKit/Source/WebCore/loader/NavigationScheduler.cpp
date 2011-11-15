@@ -256,7 +256,7 @@ class ScheduledHistoryNavigation : public ScheduledNavigation {
       // the self frame.
       frame->loader()->urlSelected(frame->document()->url(), "_self", 0,
                                    lockHistory(), lockBackForwardList(),
-                                   SendReferrer);
+                                   MaybeSendReferrer);
       return;
     }
     // go(i!=0) from a frame navigates into the history of the frame only,
@@ -304,7 +304,7 @@ class ScheduledFormSubmission : public ScheduledNavigation {
     m_submission->populateFrameLoadRequest(frameRequest);
     frame->loader()->loadFrameRequest(
         frameRequest, lockHistory(), lockBackForwardList(),
-        m_submission->event(), m_submission->state(), SendReferrer);
+        m_submission->event(), m_submission->state(), MaybeSendReferrer);
   }
 
   virtual void didStartTimer(Frame* frame, Timer<NavigationScheduler>* timer) {

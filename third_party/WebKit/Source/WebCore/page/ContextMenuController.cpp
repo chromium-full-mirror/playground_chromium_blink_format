@@ -170,7 +170,7 @@ static void openNewWindow(const KURL& urlToLoad, Frame* frame) {
             frame, request, WindowFeatures(),
             NavigationAction(request.resourceRequest()))) {
       newPage->mainFrame()->loader()->loadFrameRequest(request, false, false, 0,
-                                                       0, SendReferrer);
+                                                       0, MaybeSendReferrer);
       newPage->chrome()->show();
     }
   }
@@ -324,7 +324,7 @@ void ContextMenuController::contextMenuItemSelected(ContextMenuItem* item) {
                 frame->document()->securityOrigin(),
                 ResourceRequest(m_hitTestResult.absoluteLinkURL(),
                                 frame->loader()->outgoingReferrer())),
-            false, false, 0, 0, SendReferrer);
+            false, false, 0, 0, MaybeSendReferrer);
       else
         openNewWindow(m_hitTestResult.absoluteLinkURL(), frame);
       break;

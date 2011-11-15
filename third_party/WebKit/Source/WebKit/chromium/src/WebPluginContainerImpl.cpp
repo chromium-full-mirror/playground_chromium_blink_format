@@ -392,7 +392,7 @@ void WebPluginContainerImpl::loadFrameRequest(const WebURLRequest& request,
                                             ? DefinitelyProcessingUserGesture
                                             : PossiblyProcessingUserGesture);
   frame->loader()->loadFrameRequest(frameRequest, false, false, 0, 0,
-                                    SendReferrer);
+                                    MaybeSendReferrer);
 }
 
 void WebPluginContainerImpl::zoomLevelChanged(double zoomLevel) {

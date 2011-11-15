@@ -602,7 +602,7 @@ void WebPage::linkClicked(const String& url, const WebMouseEvent& event) {
   frame->loader()->loadFrameRequest(
       FrameLoadRequest(frame->document()->securityOrigin(),
                        ResourceRequest(url)),
-      false, false, coreEvent.get(), 0, SendReferrer);
+      false, false, coreEvent.get(), 0, MaybeSendReferrer);
 }
 
 void WebPage::stopLoadingFrame(uint64_t frameID) {

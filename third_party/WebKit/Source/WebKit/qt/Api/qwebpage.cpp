@@ -2481,7 +2481,7 @@ static void openNewWindow(const QUrl& url, WebCore::Frame* frame) {
     if (Page* newPage =
             oldPage->chrome()->createWindow(frame, request, features, action)) {
       newPage->mainFrame()->loader()->loadFrameRequest(request, false, false, 0,
-                                                       0, SendReferrer);
+                                                       0, MaybeSendReferrer);
       newPage->chrome()->show();
     }
   }
@@ -2520,7 +2520,7 @@ void QWebPage::triggerAction(WebAction action, bool) {
         targetFrame->d->frame->loader()->loadFrameRequest(
             frameLoadRequest(d->hitTestResult.linkUrl(), wcFrame.get()),
             /*lockHistory*/ false, /*lockBackForwardList*/ false, /*event*/ 0,
-            /*FormState*/ 0, SendReferrer);
+            /*FormState*/ 0, MaybeSendReferrer);
         break;
       }
     // fall through

@@ -108,7 +108,7 @@ class FrameLoader {
                                                    // loadURL.
                         PassRefPtr<Event>,
                         PassRefPtr<FormState>,
-                        ReferrerPolicy);
+                        ShouldSendReferrer);
 
   void load(const ResourceRequest&, bool lockHistory);  // Called by WebFrame,
                                                         // calls
@@ -141,7 +141,7 @@ class FrameLoader {
                    PassRefPtr<Event>,
                    bool lockHistory,
                    bool lockBackForwardList,
-                   ReferrerPolicy);
+                   ShouldSendReferrer);
   void submitForm(PassRefPtr<FormSubmission>);
 
   void reload(bool endToEndReload = false);
@@ -412,7 +412,7 @@ class FrameLoader {
                    PassRefPtr<Event>,
                    bool lockHistory,
                    bool lockBackForwardList,
-                   ReferrerPolicy,
+                   ShouldSendReferrer,
                    ShouldReplaceDocumentIfJavaScriptURL);
 
   void loadWithDocumentLoader(
