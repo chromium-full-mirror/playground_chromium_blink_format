@@ -2684,6 +2684,10 @@ void CSSStyleSelector::applyPropertyToStyle(int id,
   initElement(0);
   initForStyleResolve(0, style);
   m_style = style;
+  applyPropertyToCurrentStyle(id, value);
+}
+
+void CSSStyleSelector::applyPropertyToCurrentStyle(int id, CSSValue* value) {
   if (value)
     applyProperty(id, value);
 }

@@ -201,6 +201,9 @@ class CSSMutableStyleDeclaration : public CSSStyleDeclaration {
   String getLayeredShorthandValue(const int* properties, size_t) const;
   String get4Values(const int* properties) const;
   String borderSpacingValue(const int properties[2]) const;
+  String fontValue() const;
+  bool appendFontLonghandValueIfExplicit(int propertyID,
+                                         StringBuilder& result) const;
 
   template <size_t size>
   String getShorthandValue(const int (&properties)[size]) const {
