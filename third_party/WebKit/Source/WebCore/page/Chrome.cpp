@@ -94,12 +94,12 @@ void Chrome::delegatedScrollRequested(const IntPoint& scrollPoint) {
 }
 #endif
 
-IntPoint Chrome::screenToWindow(const IntPoint& point) const {
-  return m_client->screenToWindow(point);
+IntPoint Chrome::screenToRootView(const IntPoint& point) const {
+  return m_client->screenToRootView(point);
 }
 
-IntRect Chrome::windowToScreen(const IntRect& rect) const {
-  return m_client->windowToScreen(rect);
+IntRect Chrome::rootViewToScreen(const IntRect& rect) const {
+  return m_client->rootViewToScreen(rect);
 }
 
 PlatformPageClient Chrome::platformPageClient() const {

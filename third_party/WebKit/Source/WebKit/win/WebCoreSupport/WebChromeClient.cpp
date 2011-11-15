@@ -493,7 +493,7 @@ void WebChromeClient::scroll(const IntSize& delta,
                                 clipRect);
 }
 
-IntRect WebChromeClient::windowToScreen(const IntRect& rect) const {
+IntRect WebChromeClient::rootViewToScreen(const IntRect& rect) const {
   HWND viewWindow;
   if (FAILED(m_webView->viewWindow(reinterpret_cast<OLE_HANDLE*>(&viewWindow))))
     return rect;
@@ -509,7 +509,7 @@ IntRect WebChromeClient::windowToScreen(const IntRect& rect) const {
   return result;
 }
 
-IntPoint WebChromeClient::screenToWindow(const IntPoint& point) const {
+IntPoint WebChromeClient::screenToRootView(const IntPoint& point) const {
   POINT result = point;
 
   HWND viewWindow;

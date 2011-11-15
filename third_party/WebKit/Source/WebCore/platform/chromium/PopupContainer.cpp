@@ -144,7 +144,7 @@ IntRect PopupContainer::layoutAndCalculateWidgetRect(
     FloatRect screen = screenAvailableRect(m_frameView.get());
     // Use popupInitialCoordinate.x() + rightOffset because RTL position
     // needs to be considered.
-    widgetRect = chromeClient->windowToScreen(IntRect(
+    widgetRect = chromeClient->rootViewToScreen(IntRect(
         popupInitialCoordinate.x() + rightOffset, popupInitialCoordinate.y(),
         targetSize.width(), targetSize.height()));
 
@@ -157,7 +157,7 @@ IntRect PopupContainer::layoutAndCalculateWidgetRect(
         (widgetRect.x() < screen.x() || widgetRect.maxX() > screen.maxX())) {
       // First, inverse the popup alignment if it does not fit the screen - this
       // might fix things (or make them better).
-      IntRect inverseWidgetRect = chromeClient->windowToScreen(IntRect(
+      IntRect inverseWidgetRect = chromeClient->rootViewToScreen(IntRect(
           popupInitialCoordinate.x() + (isRTL ? 0 : rtlOffset),
           popupInitialCoordinate.y(), targetSize.width(), targetSize.height()));
       IntRect enclosingScreen = enclosingIntRect(screen);
@@ -204,7 +204,7 @@ IntRect PopupContainer::layoutAndCalculateWidgetRect(
         // Our height has changed, so recompute only Y axis of widgetRect.
         // We don't have to recompute X axis, so we only replace Y axis
         // in widgetRect.
-        IntRect frameInScreen = chromeClient->windowToScreen(frameRect());
+        IntRect frameInScreen = chromeClient->rootViewToScreen(frameRect());
         widgetRect.setY(frameInScreen.y());
         widgetRect.setHeight(frameInScreen.height());
         // And move upwards if necessary.
@@ -447,7 +447,7 @@ void PopupContainer::refresh(const IntRect& targetControlRect) {
     ChromeClientChromium* chromeClient = chromeClientChromium();
     if (chromeClient) {
       IntPoint widgetLocation =
-          chromeClient->screenToWindow(widgetRect.location());
+          chromeClient->screenToRootView(widgetRect.location());
       widgetRect.setLocation(widgetLocation);
       setFrameRect(widgetRect);
     }

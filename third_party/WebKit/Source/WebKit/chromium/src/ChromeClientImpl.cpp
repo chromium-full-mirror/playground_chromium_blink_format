@@ -521,7 +521,7 @@ void ChromeClientImpl::scroll(const IntSize& scrollDelta,
 #endif
 }
 
-IntPoint ChromeClientImpl::screenToWindow(const IntPoint& point) const {
+IntPoint ChromeClientImpl::screenToRootView(const IntPoint& point) const {
   IntPoint windowPoint(point);
 
   if (m_webView->client()) {
@@ -532,7 +532,7 @@ IntPoint ChromeClientImpl::screenToWindow(const IntPoint& point) const {
   return windowPoint;
 }
 
-IntRect ChromeClientImpl::windowToScreen(const IntRect& rect) const {
+IntRect ChromeClientImpl::rootViewToScreen(const IntRect& rect) const {
   IntRect screenRect(rect);
 
   if (m_webView->client()) {

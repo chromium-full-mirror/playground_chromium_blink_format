@@ -131,9 +131,9 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual void delegatedScrollRequested(
       const WebCore::IntPoint& scrollOffset) OVERRIDE;
 #endif
-  virtual WebCore::IntPoint screenToWindow(
+  virtual WebCore::IntPoint screenToRootView(
       const WebCore::IntPoint&) const OVERRIDE;
-  virtual WebCore::IntRect windowToScreen(
+  virtual WebCore::IntRect rootViewToScreen(
       const WebCore::IntRect&) const OVERRIDE;
   virtual PlatformPageClient platformPageClient() const OVERRIDE;
   virtual void contentsSizeChanged(WebCore::Frame*,

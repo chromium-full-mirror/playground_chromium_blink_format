@@ -107,8 +107,8 @@ class ChromeClientEfl : public ChromeClient {
   virtual IntRect windowResizerRect() const;
 
   virtual void contentsSizeChanged(Frame*, const IntSize&) const;
-  virtual IntPoint screenToWindow(const IntPoint&) const;
-  virtual IntRect windowToScreen(const IntRect&) const;
+  virtual IntPoint screenToRootView(const IntPoint&) const;
+  virtual IntRect rootViewToScreen(const IntRect&) const;
   virtual PlatformPageClient platformPageClient() const;
 
   virtual void scrollbarsModeDidChange() const;

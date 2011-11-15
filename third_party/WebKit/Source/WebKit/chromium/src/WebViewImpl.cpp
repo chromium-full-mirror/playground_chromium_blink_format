@@ -2496,7 +2496,7 @@ void WebViewImpl::refreshAutofillPopup() {
         static_cast<WebPopupMenuImpl*>(m_autofillPopup->client());
     if (popupMenu)
       popupMenu->client()->setWindowRect(
-          m_chromeClientImpl.windowToScreen(newBounds));
+          m_chromeClientImpl.rootViewToScreen(newBounds));
   }
 }
 

@@ -111,9 +111,9 @@ class WebChromeClient : public WebCore::ChromeClient {
                       const WebCore::IntRect& rectToScroll,
                       const WebCore::IntRect& clipRect) OVERRIDE;
 
-  virtual WebCore::IntPoint screenToWindow(
+  virtual WebCore::IntPoint screenToRootView(
       const WebCore::IntPoint&) const OVERRIDE;
-  virtual WebCore::IntRect windowToScreen(
+  virtual WebCore::IntRect rootViewToScreen(
       const WebCore::IntRect&) const OVERRIDE;
   virtual PlatformPageClient platformPageClient() const OVERRIDE;
   virtual void contentsSizeChanged(WebCore::Frame*,

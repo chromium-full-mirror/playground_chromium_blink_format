@@ -111,8 +111,8 @@ class ChromeClientWinCE : public WebCore::ChromeClient {
   virtual void scroll(const WebCore::IntSize&,
                       const WebCore::IntRect&,
                       const WebCore::IntRect&);
-  virtual WebCore::IntPoint screenToWindow(const WebCore::IntPoint&) const;
-  virtual WebCore::IntRect windowToScreen(const WebCore::IntRect&) const;
+  virtual WebCore::IntPoint screenToRootView(const WebCore::IntPoint&) const;
+  virtual WebCore::IntRect rootViewToScreen(const WebCore::IntRect&) const;
   virtual PlatformPageClient platformPageClient() const;
   virtual void contentsSizeChanged(WebCore::Frame*,
                                    const WebCore::IntSize&) const;
