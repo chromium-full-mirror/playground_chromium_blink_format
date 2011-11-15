@@ -30,7 +30,7 @@
 #include "TypedArrayBase.h"
 #include <wtf/MathExtras.h>
 
-namespace WebCore {
+namespace WTF {
 
 class Float64Array : public TypedArrayBase<double> {
  public:
@@ -41,8 +41,8 @@ class Float64Array : public TypedArrayBase<double> {
                                          unsigned length);
 
   // Can’t use "using" here due to a bug in the RVCT compiler.
-  void set(TypedArrayBase<double>* array, unsigned offset, ExceptionCode& ec) {
-    return TypedArrayBase<double>::set(array, offset, ec);
+  bool set(TypedArrayBase<double>* array, unsigned offset) {
+    return TypedArrayBase<double>::set(array, offset);
   }
 
   void set(unsigned index, double value) {
@@ -63,7 +63,7 @@ class Float64Array : public TypedArrayBase<double> {
   PassRefPtr<Float64Array> subarray(int start, int end) const;
 
  protected:
-  void neuterBinding(ScriptExecutionContext*);
+  void neuterBinding(WebCore::ScriptExecutionContext*);
 
  private:
   Float64Array(PassRefPtr<ArrayBuffer>, unsigned byteOffset, unsigned length);
@@ -74,6 +74,8 @@ class Float64Array : public TypedArrayBase<double> {
   virtual bool isDoubleArray() const { return true; }
 };
 
-}  // namespace WebCore
+}  // namespace WTF
+
+using WTF::Float64Array;
 
 #endif  // Float64Array_h

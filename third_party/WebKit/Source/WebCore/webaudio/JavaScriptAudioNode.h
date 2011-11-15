@@ -32,6 +32,7 @@
 #include "AudioNode.h"
 #include "EventListener.h"
 #include "EventTarget.h"
+#include <wtf/Forward.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
@@ -41,7 +42,6 @@ namespace WebCore {
 class AudioBuffer;
 class AudioContext;
 class AudioProcessingEvent;
-class Float32Array;
 
 // JavaScriptAudioNode is an AudioNode which allows for arbitrary synthesis or
 // processing directly using JavaScript.
