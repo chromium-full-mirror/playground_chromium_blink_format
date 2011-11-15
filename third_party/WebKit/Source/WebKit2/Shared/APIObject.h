@@ -39,6 +39,7 @@ class APIObject : public RefCounted<APIObject> {
     TypeAuthenticationChallenge,
     TypeAuthenticationDecisionListener,
     TypeCertificateInfo,
+    TypeConnection,
     TypeContextMenuItem,
     TypeCredential,
     TypeData,
