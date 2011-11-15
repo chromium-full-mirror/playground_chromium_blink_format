@@ -62,9 +62,9 @@ void JSString::resolveRope(ExecState* exec) const {
 
   if (is8Bit()) {
     LChar* buffer;
-    if (PassRefPtr<StringImpl> newImpl =
+    if (RefPtr<StringImpl> newImpl =
             StringImpl::tryCreateUninitialized(m_length, buffer))
-      m_value = newImpl;
+      m_value = newImpl.release();
     else {
       outOfMemory(exec);
       return;
@@ -72,7 +72,7 @@ void JSString::resolveRope(ExecState* exec) const {
 
     for (size_t i = 0; i < s_maxInternalRopeLength && m_fibers[i]; ++i) {
       if (m_fibers[i]->isRope())
-        return resolveRopeSlowCase(exec, buffer);
+        return resolveRopeSlowCase8(buffer);
     }
 
     LChar* position = buffer;
@@ -90,9 +90,9 @@ void JSString::resolveRope(ExecState* exec) const {
   }
 
   UChar* buffer;
-  if (PassRefPtr<StringImpl> newImpl =
+  if (RefPtr<StringImpl> newImpl =
           StringImpl::tryCreateUninitialized(m_length, buffer))
-    m_value = newImpl;
+    m_value = newImpl.release();
   else {
     outOfMemory(exec);
     return;
@@ -100,7 +100,7 @@ void JSString::resolveRope(ExecState* exec) const {
 
   for (size_t i = 0; i < s_maxInternalRopeLength && m_fibers[i]; ++i) {
     if (m_fibers[i]->isRope())
-      return resolveRopeSlowCase(exec, buffer);
+      return resolveRopeSlowCase(buffer);
   }
 
   UChar* position = buffer;
@@ -130,9 +130,7 @@ void JSString::resolveRope(ExecState* exec) const {
 // likely
 // only fill the queue with the number of substrings at any given level in a
 // rope-of-ropes.)
-void JSString::resolveRopeSlowCase(ExecState* exec, LChar* buffer) const {
-  UNUSED_PARAM(exec);
-
+void JSString::resolveRopeSlowCase8(LChar* buffer) const {
   LChar* position =
       buffer + m_length;  // We will be working backwards over the rope.
   Vector<JSString*, 32> workQueue;  // Putting strings into a Vector is only OK
@@ -166,9 +164,7 @@ void JSString::resolveRopeSlowCase(ExecState* exec, LChar* buffer) const {
   ASSERT(!isRope());
 }
 
-void JSString::resolveRopeSlowCase(ExecState* exec, UChar* buffer) const {
-  UNUSED_PARAM(exec);
-
+void JSString::resolveRopeSlowCase(UChar* buffer) const {
   UChar* position =
       buffer + m_length;  // We will be working backwards over the rope.
   Vector<JSString*, 32> workQueue;  // These strings are kept alive by the
