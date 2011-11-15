@@ -220,6 +220,8 @@ class MarkStack {
   bool containsOpaqueRoot(void*);
   int opaqueRootCount();
 
+  bool isEmpty() { return m_stack.isEmpty(); }
+
   void reset();
 
   size_t visitCount() const { return m_visitCount; }
