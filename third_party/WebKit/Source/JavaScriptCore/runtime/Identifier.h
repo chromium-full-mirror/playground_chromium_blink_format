@@ -111,6 +111,10 @@ class Identifier {
  private:
   UString m_string;
 
+  template <typename CharType>
+  ALWAYS_INLINE static uint32_t
+  toUInt32FromCharacters(const CharType* characters, unsigned length, bool& ok);
+
   static bool equal(const Identifier& a, const Identifier& b) {
     return a.m_string.impl() == b.m_string.impl();
   }

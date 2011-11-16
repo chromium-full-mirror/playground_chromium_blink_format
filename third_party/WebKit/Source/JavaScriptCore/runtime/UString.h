@@ -76,7 +76,7 @@ class UString {
   const UChar* characters() const {
     if (!m_impl)
       return 0;
-    return m_impl->characters16();
+    return m_impl->characters();
   }
 
   const LChar* characters8() const {

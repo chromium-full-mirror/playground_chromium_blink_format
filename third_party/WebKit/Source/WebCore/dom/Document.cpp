@@ -1313,7 +1313,7 @@ static inline StringWithDirection canonicalizedTitle(
   unsigned length = title.length();
   unsigned i;
 
-  StringBuffer buffer(length);
+  StringBuffer<UChar> buffer(length);
   unsigned builderIndex = 0;
 
   // Skip leading spaces and leading characters that would convert to spaces

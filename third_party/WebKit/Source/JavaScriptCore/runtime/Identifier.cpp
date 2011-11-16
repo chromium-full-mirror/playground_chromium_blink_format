@@ -70,7 +70,7 @@ struct IdentifierCStringTranslator {
 
   static void translate(StringImpl*& location, const LChar* c, unsigned hash) {
     size_t length = strlen(reinterpret_cast<const char*>(c));
-    UChar* d;
+    LChar* d;
     StringImpl* r = StringImpl::createUninitialized(length, d).leakRef();
     for (size_t i = 0; i != length; i++)
       d[i] = c[i];
@@ -162,17 +162,11 @@ PassRefPtr<StringImpl> Identifier::add8(JSGlobalData* globalData,
   return addResult.second ? adoptRef(*addResult.first) : *addResult.first;
 }
 
-uint32_t Identifier::toUInt32(const UString& string, bool& ok) {
-  ok = false;
-
-  unsigned length = string.length();
-
-  // An empty string is not a number.
-  if (!length)
-    return 0;
-
-  const UChar* characters = string.characters16();
-
+template <typename CharType>
+ALWAYS_INLINE uint32_t
+Identifier::toUInt32FromCharacters(const CharType* characters,
+                                   unsigned length,
+                                   bool& ok) {
   // Get the first character, turning it into a digit.
   uint32_t value = characters[0] - '0';
   if (value > 9)
@@ -203,6 +197,20 @@ uint32_t Identifier::toUInt32(const UString& string, bool& ok) {
 
   ok = true;
   return value;
+}
+
+uint32_t Identifier::toUInt32(const UString& string, bool& ok) {
+  ok = false;
+
+  unsigned length = string.length();
+
+  // An empty string is not a number.
+  if (!length)
+    return 0;
+
+  if (string.is8Bit())
+    return toUInt32FromCharacters(string.characters8(), length, ok);
+  return toUInt32FromCharacters(string.characters16(), length, ok);
 }
 
 PassRefPtr<StringImpl> Identifier::addSlowCase(JSGlobalData* globalData,

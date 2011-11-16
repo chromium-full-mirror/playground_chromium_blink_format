@@ -54,6 +54,7 @@ class Int8Array;
 class Int16Array;
 class Int32Array;
 class String;
+template <typename T>
 class StringBuffer;
 class StringBuilder;
 class StringImpl;
