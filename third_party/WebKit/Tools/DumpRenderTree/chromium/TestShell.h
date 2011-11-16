@@ -148,8 +148,8 @@ class TestShell {
     m_allowExternalPages = allowExternalPages;
   }
 
-  void setAcceleratedCompositingEnabled(bool enabled) {
-    m_acceleratedCompositingEnabled = enabled;
+  void setAcceleratedCompositingForVideoEnabled(bool enabled) {
+    m_acceleratedCompositingForVideoEnabled = enabled;
   }
   void setThreadedCompositingEnabled(bool enabled) {
     m_threadedCompositingEnabled = enabled;
@@ -252,7 +252,7 @@ class TestShell {
   TestParams m_params;
   int m_timeout;  // timeout value in millisecond
   bool m_allowExternalPages;
-  bool m_acceleratedCompositingEnabled;
+  bool m_acceleratedCompositingForVideoEnabled;
   bool m_threadedCompositingEnabled;
   bool m_compositeToTexture;
   bool m_forceCompositingMode;
