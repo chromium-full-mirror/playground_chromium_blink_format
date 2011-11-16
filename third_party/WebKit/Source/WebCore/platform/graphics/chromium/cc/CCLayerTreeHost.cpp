@@ -329,12 +329,9 @@ void CCLayerTreeHost::updateLayers(LayerChromium* rootLayer) {
   paintLayerContents(m_updateList);
 }
 
-static void paintContentsIfDirty(LayerChromium* layer,
-                                 const IntRect& visibleLayerRect) {
-  if (layer->drawsContent()) {
-    layer->setVisibleLayerRect(visibleLayerRect);
+static void paintContentsIfDirty(LayerChromium* layer) {
+  if (layer->drawsContent())
     layer->paintContentsIfDirty();
-  }
 }
 
 void CCLayerTreeHost::paintMaskAndReplicaForRenderSurface(
@@ -347,25 +344,21 @@ void CCLayerTreeHost::paintMaskAndReplicaForRenderSurface(
 
   if (renderSurfaceLayer->maskLayer()) {
     renderSurfaceLayer->maskLayer()->setLayerTreeHost(this);
-    paintContentsIfDirty(
-        renderSurfaceLayer->maskLayer(),
+    renderSurfaceLayer->maskLayer()->setVisibleLayerRect(
         IntRect(IntPoint(), renderSurfaceLayer->contentBounds()));
+    paintContentsIfDirty(renderSurfaceLayer->maskLayer());
   }
 
   LayerChromium* replicaLayer = renderSurfaceLayer->replicaLayer();
   if (replicaLayer) {
-    IntRect visibleLayerRect =
-        CCLayerTreeHostCommon::calculateVisibleLayerRect<LayerChromium>(
-            renderSurfaceLayer);
-
     replicaLayer->setLayerTreeHost(this);
-    paintContentsIfDirty(replicaLayer, visibleLayerRect);
+    paintContentsIfDirty(replicaLayer);
 
     if (replicaLayer->maskLayer()) {
       replicaLayer->maskLayer()->setLayerTreeHost(this);
-      paintContentsIfDirty(
-          replicaLayer->maskLayer(),
+      replicaLayer->maskLayer()->setVisibleLayerRect(
           IntRect(IntPoint(), replicaLayer->maskLayer()->contentBounds()));
+      paintContentsIfDirty(replicaLayer->maskLayer());
     }
   }
 }
@@ -405,11 +398,7 @@ void CCLayerTreeHost::paintLayerContents(
       ASSERT(layer->opacity());
       ASSERT(!layer->bounds().isEmpty());
 
-      IntRect visibleLayerRect =
-          CCLayerTreeHostCommon::calculateVisibleLayerRect<LayerChromium>(
-              layer);
-
-      paintContentsIfDirty(layer, visibleLayerRect);
+      paintContentsIfDirty(layer);
     }
   }
 }
