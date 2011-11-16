@@ -80,6 +80,8 @@ void PageClientQWidget::setRootGraphicsLayer(GraphicsLayer* layer) {
 }
 
 void PageClientQWidget::markForSync(bool scheduleSync) {
+  if (syncTimer.isActive())
+    return;
   syncTimer.startOneShot(0);
 }
 
@@ -92,7 +94,8 @@ void PageClientQWidget::syncLayers(Timer<PageClientQWidget>*) {
   if (!textureMapperNodeClient)
     return;
   if (textureMapperNodeClient->rootNode()
-          ->descendantsOrSelfHaveRunningAnimations())
+          ->descendantsOrSelfHaveRunningAnimations() &&
+      !syncTimer.isActive())
     syncTimer.startOneShot(1.0 / 60.0);
   update(view->rect());
 }
@@ -235,12 +238,10 @@ void PageClientQGraphicsWidget::syncLayers() {
     return;
 
   if (textureMapperNodeClient->rootNode()
-          ->descendantsOrSelfHaveRunningAnimations())
+          ->descendantsOrSelfHaveRunningAnimations() &&
+      !syncTimer.isActive())
     syncTimer.startOneShot(1.0 / 60.0);
   update(view->boundingRect().toAlignedRect());
-  if (!shouldSync)
-    return;
-  shouldSync = false;
 #endif
 }
 
@@ -283,7 +284,8 @@ void PageClientQGraphicsWidget::setRootGraphicsLayer(GraphicsLayer* layer) {
 #endif
 
 void PageClientQGraphicsWidget::markForSync(bool scheduleSync) {
-  shouldSync = true;
+  if (syncTimer.isActive())
+    return;
   syncTimer.startOneShot(0);
 }
 
