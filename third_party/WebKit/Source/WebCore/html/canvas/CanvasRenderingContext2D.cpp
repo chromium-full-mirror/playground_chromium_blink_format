@@ -2410,7 +2410,6 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
     // still work.
     c->scale(FloatSize((fontWidth > 0 ? (width / fontWidth) : 0), 1));
     c->drawBidiText(font, textRun, FloatPoint(0, 0));
-    stateSaver.restore();
   } else
     c->drawBidiText(font, textRun, location);
 
