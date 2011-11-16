@@ -177,9 +177,6 @@ class ArgList {
       : m_args(reinterpret_cast<JSValue*>(&exec[exec->hostThisRegister() + 1])),
         m_argCount(exec->argumentCount()) {}
 
-  ArgList(JSValue* args, unsigned argCount)
-      : m_args(args), m_argCount(argCount) {}
-
   ArgList(Register* args, int argCount)
       : m_args(reinterpret_cast<JSValue*>(args)), m_argCount(argCount) {
     ASSERT(argCount >= 0);
