@@ -30,6 +30,11 @@ namespace WTF {
 
 class String;
 
+template <typename T>
+class OwnPtr;
+template <typename T>
+class PassOwnPtr;
+
 using std::pair;
 using std::make_pair;
 
@@ -124,6 +129,15 @@ struct SimpleClassHashTraits : GenericHashTraits<T> {
   }
 };
 
+template <typename P>
+struct HashTraits<OwnPtr<P>> : SimpleClassHashTraits<OwnPtr<P>> {
+  static std::nullptr_t emptyValue() { return nullptr; }
+  typedef PassOwnPtr<P> PassType;
+  static PassOwnPtr<P> pass(const OwnPtr<P>& value) { return value.release(); }
+  typedef typename OwnPtr<P>::PtrType PeekType;
+  static PeekType peek(const OwnPtr<P>& value) { return value.get(); }
+  static PeekType peek(std::nullptr_t) { return 0; }
+};
 template <typename P>
 struct HashTraits<RefPtr<P>> : SimpleClassHashTraits<RefPtr<P>> {};
 template <>
