@@ -207,6 +207,10 @@ class AccessibilityUIElement {
   // Table-specific
   AccessibilityUIElement cellForColumnAndRow(unsigned column, unsigned row);
 
+  // Scrollarea-specific
+  AccessibilityUIElement horizontalScrollbar() const;
+  AccessibilityUIElement verticalScrollbar() const;
+
   // Text markers.
   AccessibilityTextMarkerRange textMarkerRangeForElement(
       AccessibilityUIElement*);

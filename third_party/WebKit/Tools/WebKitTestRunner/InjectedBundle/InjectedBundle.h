@@ -26,6 +26,7 @@
 #ifndef InjectedBundle_h
 #define InjectedBundle_h
 
+#include "AccessibilityController.h"
 #include "EventSendingController.h"
 #include "GCController.h"
 #include "LayoutTestController.h"
@@ -61,6 +62,9 @@ class InjectedBundle {
   }
   TextInputController* textInputController() {
     return m_textInputController.get();
+  }
+  AccessibilityController* accessibilityController() {
+    return m_accessibilityController.get();
   }
 
   InjectedBundlePage* page() const;
@@ -120,6 +124,7 @@ class InjectedBundle {
   WKBundlePageGroupRef m_pageGroup;
   Vector<OwnPtr<InjectedBundlePage>> m_pages;
 
+  RefPtr<AccessibilityController> m_accessibilityController;
   RefPtr<LayoutTestController> m_layoutTestController;
   RefPtr<GCController> m_gcController;
   RefPtr<EventSendingController> m_eventSendingController;

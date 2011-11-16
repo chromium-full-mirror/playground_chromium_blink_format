@@ -1217,6 +1217,22 @@ static JSValueRef selectedChildrenCountCallback(JSContextRef context,
                            toAXElement(thisObject)->selectedChildrenCount());
 }
 
+static JSValueRef horizontalScrollbarCallback(JSContextRef context,
+                                              JSObjectRef thisObject,
+                                              JSStringRef propertyName,
+                                              JSValueRef* exception) {
+  return AccessibilityUIElement::makeJSAccessibilityUIElement(
+      context, toAXElement(thisObject)->horizontalScrollbar());
+}
+
+static JSValueRef verticalScrollbarCallback(JSContextRef context,
+                                            JSObjectRef thisObject,
+                                            JSStringRef propertyName,
+                                            JSValueRef* exception) {
+  return AccessibilityUIElement::makeJSAccessibilityUIElement(
+      context, toAXElement(thisObject)->verticalScrollbar());
+}
+
 static JSValueRef getHasPopupCallback(JSContextRef context,
                                       JSObjectRef thisObject,
                                       JSStringRef,
@@ -1317,6 +1333,12 @@ unsigned AccessibilityUIElement::selectedChildrenCount() const {
 }
 AccessibilityUIElement AccessibilityUIElement::selectedChildAtIndex(
     unsigned) const {
+  return 0;
+}
+AccessibilityUIElement AccessibilityUIElement::horizontalScrollbar() const {
+  return 0;
+}
+AccessibilityUIElement AccessibilityUIElement::verticalScrollbar() const {
   return 0;
 }
 AccessibilityUIElement AccessibilityUIElement::uiElementAttributeValue(
@@ -1500,6 +1522,10 @@ JSClassRef AccessibilityUIElement::getJSClass() {
       {"speak", speakCallback, 0,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"selectedChildrenCount", selectedChildrenCountCallback, 0,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"horizontalScrollbar", horizontalScrollbarCallback, 0,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"verticalScrollbar", verticalScrollbarCallback, 0,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {0, 0, 0, 0}};
 

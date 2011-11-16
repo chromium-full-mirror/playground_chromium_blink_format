@@ -235,6 +235,8 @@ class LayoutTestController : public JSWrappable {
   void callFocusWebViewCallback();
   void callSetBackingScaleFactorCallback();
 
+  JSRetainPtr<JSStringRef> platformName();
+
  private:
   static const double waitToDumpWatchdogTimerInterval;
 

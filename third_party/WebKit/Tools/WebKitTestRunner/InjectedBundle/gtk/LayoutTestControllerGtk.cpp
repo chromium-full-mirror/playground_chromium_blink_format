@@ -64,4 +64,10 @@ JSRetainPtr<JSStringRef> LayoutTestController::pathToLocalResource(
   return url;
 }
 
+JSRetainPtr<JSStringRef> LayoutTestController::platformName() {
+  JSRetainPtr<JSStringRef> platformName(Adopt,
+                                        JSStringCreateWithUTF8CString("gtk"));
+  return platformName;
+}
+
 }  // namespace WTR
