@@ -177,11 +177,6 @@ class ArgList {
       : m_args(reinterpret_cast<JSValue*>(&exec[exec->hostThisRegister() + 1])),
         m_argCount(exec->argumentCount()) {}
 
-  ArgList(Register* args, int argCount)
-      : m_args(reinterpret_cast<JSValue*>(args)), m_argCount(argCount) {
-    ASSERT(argCount >= 0);
-  }
-
   ArgList(const MarkedArgumentBuffer& args)
       : m_args(reinterpret_cast<JSValue*>(const_cast<Register*>(args.begin()))),
         m_argCount(args.size()) {}
