@@ -568,11 +568,11 @@ bool RenderThemeGtk::paintMediaPlayButton(RenderObject* renderObject,
   Node* node = renderObject->node();
   if (!node)
     return false;
+  if (!node->isMediaControlElement())
+    return false;
 
-  MediaControlPlayButtonElement* button =
-      static_cast<MediaControlPlayButtonElement*>(node);
   return paintMediaButton(renderObject, paintInfo.context, rect,
-                          button->displayType() == MediaPlayButton
+                          mediaControlElementType(node) == MediaPlayButton
                               ? GTK_STOCK_MEDIA_PLAY
                               : GTK_STOCK_MEDIA_PAUSE);
 }

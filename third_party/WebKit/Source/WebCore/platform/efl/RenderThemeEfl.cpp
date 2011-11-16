@@ -1307,9 +1307,8 @@ bool RenderThemeEfl::paintMediaPlayButton(RenderObject* object,
   if (!node || !node->isMediaControlElement())
     return false;
 
-  MediaControlPlayButtonElement* button =
-      static_cast<MediaControlPlayButtonElement*>(node);
-  if (!emitMediaButtonSignal(PlayPauseButton, button->displayType(), rect))
+  if (!emitMediaButtonSignal(PlayPauseButton, mediaControlElementType(node),
+                             rect))
     return false;
 
   return paintThemePart(object, PlayPauseButton, info, rect);
@@ -1322,9 +1321,8 @@ bool RenderThemeEfl::paintMediaSeekBackButton(RenderObject* object,
   if (!node || !node->isMediaControlElement())
     return 0;
 
-  MediaControlSeekButtonElement* button =
-      static_cast<MediaControlSeekButtonElement*>(node);
-  if (!emitMediaButtonSignal(SeekBackwardButton, button->displayType(), rect))
+  if (!emitMediaButtonSignal(SeekBackwardButton, mediaControlElementType(node),
+                             rect))
     return false;
 
   return paintThemePart(object, SeekBackwardButton, info, rect);
@@ -1337,9 +1335,8 @@ bool RenderThemeEfl::paintMediaSeekForwardButton(RenderObject* object,
   if (!node || !node->isMediaControlElement())
     return 0;
 
-  MediaControlSeekButtonElement* button =
-      static_cast<MediaControlSeekButtonElement*>(node);
-  if (!emitMediaButtonSignal(SeekForwardButton, button->displayType(), rect))
+  if (!emitMediaButtonSignal(SeekForwardButton, mediaControlElementType(node),
+                             rect))
     return false;
 
   return paintThemePart(object, SeekForwardButton, info, rect);
