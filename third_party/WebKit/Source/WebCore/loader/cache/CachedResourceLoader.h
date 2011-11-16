@@ -46,6 +46,7 @@ class CachedFont;
 class CachedImage;
 class CachedRawResource;
 class CachedScript;
+class CachedShader;
 class CachedTextTrack;
 class CachedXSLStyleSheet;
 class Document;
@@ -88,6 +89,9 @@ class CachedResourceLoader {
 #endif
 #if ENABLE(VIDEO_TRACK)
   CachedTextTrack* requestTextTrack(ResourceRequest&);
+#endif
+#if ENABLE(CSS_SHADERS)
+  CachedShader* requestShader(ResourceRequest&);
 #endif
 
   // Logs an access denied message to the console for the specified URL.

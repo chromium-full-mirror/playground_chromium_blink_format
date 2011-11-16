@@ -84,6 +84,10 @@ class CachedResource {
     ,
     TextTrackResource
 #endif
+#if ENABLE(CSS_SHADERS)
+    ,
+    ShaderResource
+#endif
   };
 
   enum Status {
