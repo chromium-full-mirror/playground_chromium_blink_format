@@ -2749,15 +2749,11 @@ void WebViewImpl::animateAndLayout(double frameBeginTime) {
 }
 
 void WebViewImpl::applyScrollAndScale(const IntSize& scrollDelta,
-                                      float scaleFactor) {
+                                      float pageScaleDelta) {
   if (!mainFrameImpl() || !mainFrameImpl()->frameView())
     return;
 
-  float oldScale = pageScaleFactor();
-  if (!oldScale)
-    oldScale = 1;
-
-  if (!scaleFactor || oldScale == scaleFactor)
+  if (pageScaleDelta == 1)
     mainFrameImpl()->frameView()->scrollBy(scrollDelta);
   else {
     // The page scale changed, so apply a scale and scroll in a single
@@ -2767,10 +2763,9 @@ void WebViewImpl::applyScrollAndScale(const IntSize& scrollDelta,
     WebSize scrollOffset = mainFrame()->scrollOffset();
     scrollOffset.width += scrollDelta.width();
     scrollOffset.height += scrollDelta.height();
-    float scaleDelta = scaleFactor / oldScale;
-    WebPoint scaledScrollOffset(scrollOffset.width * scaleDelta,
-                                scrollOffset.height * scaleDelta);
-    setPageScaleFactor(scaleFactor, scaledScrollOffset);
+    WebPoint scaledScrollOffset(scrollOffset.width * pageScaleDelta,
+                                scrollOffset.height * pageScaleDelta);
+    setPageScaleFactor(pageScaleFactor() * pageScaleDelta, scaledScrollOffset);
   }
 }
 
