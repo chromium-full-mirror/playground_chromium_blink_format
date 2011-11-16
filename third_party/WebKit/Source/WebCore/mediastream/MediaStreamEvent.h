@@ -35,8 +35,6 @@
 
 namespace WebCore {
 
-class Stream;
-
 class MediaStreamEvent : public Event {
  public:
   virtual ~MediaStreamEvent();
@@ -47,10 +45,9 @@ class MediaStreamEvent : public Event {
                                              bool cancelable,
                                              PassRefPtr<MediaStream>);
 
-  // From EventTarget.
-  virtual bool isMediaStreamEvent() const { return true; }
+  MediaStream* stream() const;
 
-  PassRefPtr<MediaStream> stream() const;
+  virtual const AtomicString& interfaceName() const;
 
  private:
   MediaStreamEvent();

@@ -57,8 +57,12 @@ MediaStreamEvent::MediaStreamEvent(const AtomicString& type,
 
 MediaStreamEvent::~MediaStreamEvent() {}
 
-PassRefPtr<MediaStream> MediaStreamEvent::stream() const {
-  return m_stream;
+MediaStream* MediaStreamEvent::stream() const {
+  return m_stream.get();
+}
+
+const AtomicString& MediaStreamEvent::interfaceName() const {
+  return eventNames().interfaceForMediaStreamEvent;
 }
 
 }  // namespace WebCore
