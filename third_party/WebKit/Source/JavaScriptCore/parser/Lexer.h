@@ -46,12 +46,12 @@ class Keywords {
     return m_keywordTable.entry(m_globalData, ident);
   }
 
+  ~Keywords() { m_keywordTable.deleteTable(); }
+
  private:
   friend class JSGlobalData;
 
   Keywords(JSGlobalData*);
-
-  ~Keywords() { m_keywordTable.deleteTable(); }
 
   JSGlobalData* m_globalData;
   const HashTable m_keywordTable;

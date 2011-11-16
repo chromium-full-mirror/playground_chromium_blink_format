@@ -215,8 +215,8 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
     return (globalDataType == Default) ? m_stack : wtfThreadData().stack();
   }
 
-  ParserArena* parserArena;
-  Keywords* keywords;
+  OwnPtr<ParserArena> parserArena;
+  OwnPtr<Keywords> keywords;
   Interpreter* interpreter;
 #if ENABLE(JIT)
   OwnPtr<JITThunks> jitStubs;
