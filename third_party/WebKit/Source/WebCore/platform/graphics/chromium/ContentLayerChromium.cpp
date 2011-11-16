@@ -34,10 +34,9 @@
 
 #include "ContentLayerChromium.h"
 
-#include "BitmapCanvasLayerTextureUpdater.h"
-#include "FrameBufferSkPictureCanvasLayerTextureUpdater.h"
 #include "LayerPainterChromium.h"
 #include "LayerRendererChromium.h"
+#include "LayerTextureUpdaterCanvas.h"
 #include "PlatformSupport.h"
 #include "cc/CCLayerTreeHost.h"
 #include <wtf/CurrentTime.h>
@@ -120,13 +119,13 @@ bool ContentLayerChromium::drawsContent() const {
 void ContentLayerChromium::createTextureUpdater(const CCLayerTreeHost* host) {
 #if USE(SKIA)
   if (host->settings().acceleratePainting) {
-    m_textureUpdater = FrameBufferSkPictureCanvasLayerTextureUpdater::create(
+    m_textureUpdater = LayerTextureUpdaterSkPicture::create(
         ContentLayerPainter::create(m_delegate));
     return;
   }
 #endif  // USE(SKIA)
 
-  m_textureUpdater = BitmapCanvasLayerTextureUpdater::create(
+  m_textureUpdater = LayerTextureUpdaterBitmap::create(
       ContentLayerPainter::create(m_delegate),
       host->layerRendererCapabilities().usingMapSub);
 }
