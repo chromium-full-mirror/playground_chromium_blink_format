@@ -70,21 +70,10 @@ class ExecutableBase : public JSCell {
 
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
-    globalData.heap.addFinalizer(this, clearCode);
   }
 
  public:
   typedef JSCell Base;
-
-  static ExecutableBase* create(JSGlobalData& globalData,
-                                Structure* structure,
-                                int numParameters) {
-    ExecutableBase* executable =
-        new (allocateCell<ExecutableBase>(globalData.heap))
-            ExecutableBase(globalData, structure, numParameters);
-    executable->finishCreation(globalData);
-    return executable;
-  }
 
   bool isHostFunction() const {
     ASSERT((m_numParametersForCall == NUM_PARAMETERS_IS_HOST) ==
@@ -100,8 +89,6 @@ class ExecutableBase : public JSCell {
   }
 
   static const ClassInfo s_info;
-
-  virtual void clearCodeVirtual();
 
  protected:
   static const unsigned StructureFlags = 0;
@@ -177,9 +164,7 @@ class ExecutableBase : public JSCell {
   MacroAssemblerCodePtr m_jitCodeForCallWithArityCheck;
   MacroAssemblerCodePtr m_jitCodeForConstructWithArityCheck;
 #endif
-
- private:
-  static void clearCode(JSCell*);
+  void clearCode();
 };
 
 class NativeExecutable : public ExecutableBase {
@@ -207,6 +192,7 @@ class NativeExecutable : public ExecutableBase {
                                  JITCode::HostFunction(constructThunk),
                                  intrinsic);
     }
+    globalData.heap.addFinalizer(executable, &finalize);
     return executable;
   }
 #else
@@ -217,6 +203,7 @@ class NativeExecutable : public ExecutableBase {
         new (allocateCell<NativeExecutable>(globalData.heap))
             NativeExecutable(globalData, function, constructor);
     executable->finishCreation(globalData);
+    globalData.heap.addFinalizer(executable, &finalize);
     return executable;
   }
 #endif
@@ -257,6 +244,8 @@ class NativeExecutable : public ExecutableBase {
 #if ENABLE(DFG_JIT)
   virtual DFG::Intrinsic intrinsic() const;
 #endif
+
+  static void finalize(JSCell*);
 
  private:
   NativeExecutable(JSGlobalData& globalData,
@@ -373,6 +362,7 @@ class EvalExecutable : public ScriptExecutable {
         new (allocateCell<EvalExecutable>(*exec->heap()))
             EvalExecutable(exec, source, isInStrictContext);
     executable->finishCreation(exec->globalData());
+    exec->globalData().heap.addFinalizer(executable, &finalize);
     return executable;
   }
 
@@ -389,7 +379,8 @@ class EvalExecutable : public ScriptExecutable {
   static const ClassInfo s_info;
 
  protected:
-  virtual void clearCodeVirtual();
+  void clearCode();
+  static void finalize(JSCell*);
 
  private:
   static const unsigned StructureFlags =
@@ -412,6 +403,7 @@ class ProgramExecutable : public ScriptExecutable {
         new (allocateCell<ProgramExecutable>(*exec->heap()))
             ProgramExecutable(exec, source);
     executable->finishCreation(exec->globalData());
+    exec->globalData().heap.addFinalizer(executable, &finalize);
     return executable;
   }
 
@@ -453,7 +445,8 @@ class ProgramExecutable : public ScriptExecutable {
   static const ClassInfo s_info;
 
  protected:
-  virtual void clearCodeVirtual();
+  void clearCode();
+  static void finalize(JSCell*);
 
  private:
   static const unsigned StructureFlags =
@@ -486,6 +479,7 @@ class FunctionExecutable : public ScriptExecutable {
             FunctionExecutable(exec, name, source, forceUsesArguments,
                                parameters, isInStrictContext);
     executable->finishCreation(exec->globalData(), name, firstLine, lastLine);
+    exec->globalData().heap.addFinalizer(executable, &finalize);
     return executable;
   }
 
@@ -502,6 +496,7 @@ class FunctionExecutable : public ScriptExecutable {
             FunctionExecutable(globalData, name, source, forceUsesArguments,
                                parameters, isInStrictContext);
     executable->finishCreation(globalData, name, firstLine, lastLine);
+    globalData.heap.addFinalizer(executable, &finalize);
     return executable;
   }
 
@@ -657,7 +652,8 @@ class FunctionExecutable : public ScriptExecutable {
   static const ClassInfo s_info;
 
  protected:
-  virtual void clearCodeVirtual();
+  void clearCode();
+  static void finalize(JSCell*);
 
   void finishCreation(JSGlobalData& globalData,
                       const Identifier& name,
