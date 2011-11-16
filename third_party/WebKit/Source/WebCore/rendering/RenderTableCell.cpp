@@ -61,14 +61,14 @@ void RenderTableCell::willBeDestroyed() {
     recalcSection->setNeedsCellRecalc();
 }
 
-int RenderTableCell::colSpan() const {
+unsigned RenderTableCell::colSpan() const {
   if (UNLIKELY(!m_hasAssociatedTableCellElement))
     return 1;
 
   return toHTMLTableCellElement(node())->colSpan();
 }
 
-int RenderTableCell::rowSpan() const {
+unsigned RenderTableCell::rowSpan() const {
   if (UNLIKELY(!m_hasAssociatedTableCellElement))
     return 1;
 
@@ -91,10 +91,10 @@ Length RenderTableCell::styleOrColLogicalWidth() const {
     return w;
 
   if (RenderTableCol* tableCol = table()->colElement(col())) {
-    int colSpanCount = colSpan();
+    unsigned colSpanCount = colSpan();
 
     Length colWidthSum = Length(0, Fixed);
-    for (int i = 1; i <= colSpanCount; i++) {
+    for (unsigned i = 1; i <= colSpanCount; i++) {
       Length colWidth = tableCol->style()->logicalWidth();
 
       // Percentage value should be returned only for colSpan == 1.
@@ -1031,7 +1031,7 @@ class CollapsedBorders {
   }
 
   CollapsedBorder* nextBorder() {
-    for (int i = 0; i < m_count; i++) {
+    for (unsigned i = 0; i < m_count; i++) {
       if (m_borders[i].borderValue.exists() && m_borders[i].shouldPaint) {
         m_borders[i].shouldPaint = false;
         return &m_borders[i];
@@ -1042,7 +1042,7 @@ class CollapsedBorders {
   }
 
   CollapsedBorder m_borders[4];
-  int m_count;
+  unsigned m_count;
 };
 
 static void addBorderStyle(RenderTable::CollapsedBorderValues& borderValues,
