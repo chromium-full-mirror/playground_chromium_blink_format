@@ -854,6 +854,14 @@ class CodeBlock : public UnconditionalFinalizer {
 
   JSGlobalObject* globalObject() { return m_globalObject.get(); }
 
+  JSGlobalObject* globalObjectFor(CodeOrigin codeOrigin) {
+    if (!codeOrigin.inlineCallFrame)
+      return globalObject();
+    // FIXME: if we ever inline based on executable not function, this code will
+    // need to change.
+    return codeOrigin.inlineCallFrame->callee->scope()->globalObject.get();
+  }
+
   // Jump Tables
 
   size_t numberOfImmediateSwitchJumpTables() const {
