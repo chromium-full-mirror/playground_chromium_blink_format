@@ -1038,7 +1038,7 @@ bool CSSParser::parseValue(int propId, bool important) {
           id == CSSValueNone)
         validPrimitive = true;
 #if ENABLE(CSS_GRID_LAYOUT)
-      if (id == CSSValueWebkitGrid)
+      if (id == CSSValueWebkitGrid || id == CSSValueWebkitInlineGrid)
         validPrimitive = true;
 #endif
       break;
