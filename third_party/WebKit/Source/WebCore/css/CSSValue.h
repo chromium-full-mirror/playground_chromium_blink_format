@@ -57,7 +57,6 @@ class CSSValue : public RefCounted<CSSValue> {
 
   bool isPrimitiveValue() const { return m_isPrimitive; }
   bool isValueList() const { return m_isList; }
-  bool isInheritedValue() const { return m_isInherited; }
 
   bool isBorderImageValue() const { return m_classType == BorderImageClass; }
   bool isBorderImageSliceValue() const {
@@ -78,6 +77,7 @@ class CSSValue : public RefCounted<CSSValue> {
   bool isImplicitInitialValue() const {
     return m_classType == InitialClass && m_isImplicit;
   }
+  bool isInheritedValue() const { return m_classType == InheritedClass; }
   bool isInitialValue() const { return m_classType == InitialClass; }
   bool isReflectValue() const { return m_classType == ReflectClass; }
   bool isShadowValue() const { return m_classType == ShadowClass; }
@@ -162,8 +162,7 @@ class CSSValue : public RefCounted<CSSValue> {
         m_isImplicit(false),
         m_classType(classType),
         m_isPrimitive(isPrimitiveType(classType)),
-        m_isList(isListType(classType)),
-        m_isInherited(isInheritedType(classType)) {}
+        m_isList(isListType(classType)) {}
 
   // NOTE: This class is non-virtual for memory and performance reasons.
   // Don't go making it virtual again unless you know exactly what you're doing!
@@ -184,8 +183,6 @@ class CSSValue : public RefCounted<CSSValue> {
            || type == WebKitCSSTransformClass;
   }
 
-  static bool isInheritedType(ClassType type) { return type == InheritedClass; }
-
   void destroy();
 
  protected:
@@ -204,7 +201,6 @@ class CSSValue : public RefCounted<CSSValue> {
   unsigned m_classType : 5;  // ClassType
   bool m_isPrimitive : 1;
   bool m_isList : 1;
-  bool m_isInherited : 1;
 };
 
 }  // namespace WebCore
