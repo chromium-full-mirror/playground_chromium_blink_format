@@ -1667,9 +1667,13 @@ static RenderLayer* layerForNode(Node* node) {
   return layer;
 }
 
-bool EventHandler::mouseMoved(const PlatformMouseEvent& event) {
+bool EventHandler::mouseMoved(const PlatformMouseEvent& event,
+                              bool onlyUpdateScrollbars) {
   HitTestResult hoveredNode = HitTestResult(LayoutPoint());
-  bool result = handleMouseMoveEvent(event, &hoveredNode);
+  bool result = handleMouseMoveEvent(event, &hoveredNode, onlyUpdateScrollbars);
+
+  if (onlyUpdateScrollbars)
+    return result;
 
   Page* page = m_frame->page();
   if (!page)
@@ -1690,7 +1694,8 @@ bool EventHandler::mouseMoved(const PlatformMouseEvent& event) {
 }
 
 bool EventHandler::handleMouseMoveEvent(const PlatformMouseEvent& mouseEvent,
-                                        HitTestResult* hoveredNode) {
+                                        HitTestResult* hoveredNode,
+                                        bool onlyUpdateScrollbars) {
   // in Radar 3703768 we saw frequent crashes apparently due to the
   // part being null here, which seems impossible, so check for nil
   // but also assert so that we can try to figure this out in debug
@@ -1724,15 +1729,17 @@ bool EventHandler::handleMouseMoveEvent(const PlatformMouseEvent& mouseEvent,
   if (m_lastScrollbarUnderMouse && m_mousePressed)
     return m_lastScrollbarUnderMouse->mouseMoved(mouseEvent);
 
-  // Treat mouse move events while the mouse is pressed as "read-only" in
-  // prepareMouseEvent
-  // if we are allowed to select.
-  // This means that :hover and :active freeze in the state they were in when
-  // the mouse
-  // was pressed, rather than updating for nodes the mouse moves over as you
-  // hold the mouse down.
+  // Mouse events should be treated as "read-only" in prepareMouseEvent if the
+  // mouse is
+  // pressed and we are allowed to select OR if we're updating only scrollbars.
+  // This
+  // means that :hover and :active freeze in the state they were in, rather than
+  // updating
+  // for nodes the mouse moves over while you hold the mouse down (in the mouse
+  // pressed case)
+  // or while the window is not key (as in the onlyUpdateScrollbars case).
   HitTestRequest::HitTestRequestType hitType = HitTestRequest::MouseMove;
-  if (m_mousePressed && m_mouseDownMayStartSelect)
+  if ((m_mousePressed && m_mouseDownMayStartSelect) || onlyUpdateScrollbars)
     hitType |= HitTestRequest::ReadOnly;
   if (m_mousePressed)
     hitType |= HitTestRequest::Active;
@@ -1760,6 +1767,8 @@ bool EventHandler::handleMouseMoveEvent(const PlatformMouseEvent& mouseEvent,
       scrollbar = mev.scrollbar();
 
     updateLastScrollbarUnderMouse(scrollbar, !m_mousePressed);
+    if (onlyUpdateScrollbars)
+      return true;
   }
 
   bool swallowEvent = false;
@@ -3444,6 +3453,11 @@ void EventHandler::updateLastScrollbarUnderMouse(Scrollbar* scrollbar,
     // Send mouse exited to the old scrollbar.
     if (m_lastScrollbarUnderMouse)
       m_lastScrollbarUnderMouse->mouseExited();
+
+    // Send mouse entered if we're setting a new scrollbar.
+    if (scrollbar && setLast)
+      scrollbar->mouseEntered();
+
     m_lastScrollbarUnderMouse = setLast ? scrollbar : 0;
   }
 }

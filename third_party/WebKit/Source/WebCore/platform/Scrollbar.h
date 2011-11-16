@@ -101,6 +101,7 @@ class Scrollbar : public Widget {
   // will start
   // grabbing all events in that case anyway.
   bool mouseMoved(const PlatformMouseEvent&);
+  void mouseEntered();
   bool mouseExited();
 
   // Used by some platform scrollbars to know when they've been released from
