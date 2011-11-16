@@ -254,6 +254,12 @@ class CodeBlock : public UnconditionalFinalizer {
     m_alternative = alternative;
   }
 
+  CodeSpecializationKind specializationKind() {
+    if (m_isConstructor)
+      return CodeForConstruct;
+    return CodeForCall;
+  }
+
 #if ENABLE(JIT)
   CodeBlock* baselineVersion() {
     CodeBlock* result = replacement();
@@ -1054,11 +1060,11 @@ class CodeBlock : public UnconditionalFinalizer {
   // The number of failures that triggers the use of the ratio.
   unsigned largeFailCountThreshold() {
     return Heuristics::largeFailCountThresholdBase
-           << alternative()->reoptimizationRetryCounter();
+           << baselineVersion()->reoptimizationRetryCounter();
   }
   unsigned largeFailCountThresholdForLoop() {
     return Heuristics::largeFailCountThresholdBaseForLoop
-           << alternative()->reoptimizationRetryCounter();
+           << baselineVersion()->reoptimizationRetryCounter();
   }
 
   bool shouldReoptimizeNow() {

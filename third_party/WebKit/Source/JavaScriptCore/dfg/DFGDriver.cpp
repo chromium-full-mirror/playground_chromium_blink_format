@@ -43,6 +43,10 @@ inline bool compile(CompileMode compileMode,
                     MacroAssemblerCodePtr* jitCodeWithArityCheck) {
   SamplingRegion samplingRegion("DFG Compilation (Driver)");
 
+  ASSERT(codeBlock);
+  ASSERT(codeBlock->alternative());
+  ASSERT(codeBlock->alternative()->getJITType() == JITCode::BaselineJIT);
+
   JSGlobalData* globalData = &exec->globalData();
   Graph dfg;
   if (!parse(dfg, globalData, codeBlock))
