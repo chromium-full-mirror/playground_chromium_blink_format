@@ -778,7 +778,7 @@ void RenderFlexibleBox::alignChildrenBlockDirection(FlexOrderIterator& iterator,
           // FIXME: Clamp to max-height once it's spec'ed (should we align
           // towards the start or center?).
           LayoutUnit stretchedHeight =
-              logicalHeightForChild(child) +
+              crossAxisExtentForChild(child) +
               RenderFlexibleBox::availableAlignmentSpaceForChild(child);
           if (isHorizontalFlow())
             child->setHeight(stretchedHeight);
