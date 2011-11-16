@@ -229,6 +229,7 @@ void JSTestNamedConstructorOwner::finalize(JSC::Handle<JSC::Unknown> handle,
       static_cast<JSTestNamedConstructor*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestNamedConstructor->impl(), jsTestNamedConstructor);
+  jsTestNamedConstructor->clearImpl();
 }
 
 JSC::JSValue toJS(JSC::ExecState* exec,
