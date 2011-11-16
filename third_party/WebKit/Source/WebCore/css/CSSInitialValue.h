@@ -40,8 +40,9 @@ class CSSInitialValue : public CSSValue {
   String customCssText() const;
 
  private:
-  CSSInitialValue(bool implicit)
-      : CSSValue(implicit ? ImplicitInitialClass : InitialClass) {}
+  CSSInitialValue(bool implicit) : CSSValue(InitialClass) {
+    m_isImplicit = implicit;
+  }
 
   static PassRefPtr<CSSInitialValue> create(bool implicit) {
     return adoptRef(new CSSInitialValue(implicit));
