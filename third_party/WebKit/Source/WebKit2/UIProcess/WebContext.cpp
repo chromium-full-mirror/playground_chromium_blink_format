@@ -210,6 +210,11 @@ void WebContext::initializeInjectedBundleClient(
   m_injectedBundleClient.initialize(client);
 }
 
+void WebContext::initializeConnectionClient(
+    const WKContextConnectionClient* client) {
+  m_connectionClient.initialize(client);
+}
+
 void WebContext::initializeHistoryClient(const WKContextHistoryClient* client) {
   m_historyClient.initialize(client);
 
