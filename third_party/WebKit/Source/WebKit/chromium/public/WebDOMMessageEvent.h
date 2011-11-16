@@ -53,7 +53,7 @@ class WebDOMMessageEvent : public WebDOMEvent {
       bool cancelable,
       const WebSerializedScriptValue& messageData,
       const WebString& origin,
-      const WebFrame& sourceFrame,
+      const WebFrame* sourceFrame,
       const WebString& lastEventId);
 };
 
