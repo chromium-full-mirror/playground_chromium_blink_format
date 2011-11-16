@@ -445,7 +445,6 @@ void ApplicationCacheGroup::setNewestCache(
 
   m_caches.add(m_newestCache.get());
   m_newestCache->setGroup(this);
-  InspectorInstrumentation::updateApplicationCacheStatus(m_frame);
 }
 
 void ApplicationCacheGroup::makeObsolete() {
@@ -455,7 +454,6 @@ void ApplicationCacheGroup::makeObsolete() {
   m_isObsolete = true;
   cacheStorage().cacheGroupMadeObsolete(this);
   ASSERT(!m_storageID);
-  InspectorInstrumentation::updateApplicationCacheStatus(m_frame);
 }
 
 void ApplicationCacheGroup::update(Frame* frame,
@@ -1329,7 +1327,6 @@ void ApplicationCacheGroup::postListenerTask(
 
 void ApplicationCacheGroup::setUpdateStatus(UpdateStatus status) {
   m_updateStatus = status;
-  InspectorInstrumentation::updateApplicationCacheStatus(m_frame);
 }
 
 void ApplicationCacheGroup::clearStorageID() {
