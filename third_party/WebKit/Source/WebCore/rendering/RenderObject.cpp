@@ -1408,9 +1408,11 @@ void RenderObject::repaintUsingContainer(RenderBoxModelObject* repaintContainer,
     return;
   }
 
-  if (repaintContainer->isRenderFlowThread())
-    return toRenderFlowThread(repaintContainer)
+  if (repaintContainer->isRenderFlowThread()) {
+    toRenderFlowThread(repaintContainer)
         ->repaintRectangleInRegions(r, immediate);
+    return;
+  }
 
 #if USE(ACCELERATED_COMPOSITING)
   RenderView* v = view();
