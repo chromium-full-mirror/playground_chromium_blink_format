@@ -621,6 +621,7 @@ StyleDifference RenderStyle::diff(
     // In addition we need to solve the floating object issue when layers come
     // and go. Right now
     // a full layout is necessary to keep floating object lists sane.
+    changedContextSensitiveProperties |= ContextSensitivePropertyOpacity;
     return StyleDifferenceLayout;
   }
 
