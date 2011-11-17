@@ -108,6 +108,8 @@ class Internals : public RefCounted<Internals> {
                          float y,
                          ExceptionCode&);
 
+  void setMockScrollbarsEnabled(Document*, bool enabled, ExceptionCode&);
+
   void setPasswordEchoEnabled(Document*, bool enabled, ExceptionCode&);
   void setPasswordEchoDurationInSeconds(Document*,
                                         double durationInSeconds,

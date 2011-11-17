@@ -102,6 +102,7 @@ class WebSettingsImpl : public WebSettings {
   virtual void setEditingBehavior(EditingBehavior);
   virtual void setAcceleratedCompositingEnabled(bool);
   virtual void setForceCompositingMode(bool);
+  virtual void setMockScrollbarsEnabled(bool);
   virtual void setCompositeToTextureEnabled(bool);
   virtual bool compositeToTextureEnabled() const {
     return m_compositeToTextureEnabled;
