@@ -62,6 +62,8 @@ class LoadableTextTrack : public TextTrack, private TextTrackLoaderClient {
 
   virtual void clearClient();
 
+  size_t trackElementIndex();
+
  private:
   // TextTrackLoaderClient
   virtual bool shouldLoadCues(TextTrackLoader*) { return true; }

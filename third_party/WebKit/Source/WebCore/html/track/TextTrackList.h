@@ -91,7 +91,8 @@ class TextTrackList : public RefCounted<TextTrackList>, public EventTarget {
   Timer<TextTrackList> m_pendingEventTimer;
 
   EventTargetData m_eventTargetData;
-  Vector<RefPtr<TextTrack>> m_tracks;
+  Vector<RefPtr<TextTrack>> m_addTrackTracks;
+  Vector<RefPtr<TextTrack>> m_elementTracks;
 
   int m_dispatchingEvents;
 };

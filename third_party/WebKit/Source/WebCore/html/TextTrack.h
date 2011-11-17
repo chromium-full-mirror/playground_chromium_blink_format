@@ -59,7 +59,8 @@ class TextTrack : public TrackBase {
                                       const String& kind,
                                       const String& label,
                                       const String& language) {
-    return adoptRef(new TextTrack(context, client, kind, label, language));
+    return adoptRef(
+        new TextTrack(context, client, kind, label, language, AddTrack));
   }
   virtual ~TextTrack();
 
@@ -104,12 +105,16 @@ class TextTrack : public TrackBase {
   virtual void fireCueChangeEvent();
   DEFINE_ATTRIBUTE_EVENT_LISTENER(cuechange);
 
+  enum TextTrackType { TrackElement, AddTrack, InBand };
+  TextTrackType trackType() const { return m_trackType; }
+
  protected:
   TextTrack(ScriptExecutionContext*,
             TextTrackClient*,
             const String& kind,
             const String& label,
-            const String& language);
+            const String& language,
+            TextTrackType);
 
   void setReadyState(ReadyState);
 
@@ -122,6 +127,7 @@ class TextTrack : public TrackBase {
   TextTrack::ReadyState m_readyState;
   TextTrack::Mode m_mode;
   TextTrackClient* m_client;
+  TextTrackType m_trackType;
 };
 
 }  // namespace WebCore
