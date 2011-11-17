@@ -34,6 +34,10 @@
 #include <qmetaobject.h>
 #include <qvariant.h>
 
+namespace WebCore {
+class JSDOMGlobalObject;
+}
+
 namespace JSC {
 namespace Bindings {
 
@@ -329,6 +333,19 @@ class QtConnectionObject : public QObject {
   JSObjectRef m_receiver;
   JSObjectRef m_receiverFunction;
 };
+
+typedef QVariant (*ConvertToVariantFunction)(
+    JSObject* object,
+    int* distance,
+    HashSet<JSObject*>* visitedObjects);
+typedef JSValue (*ConvertToJSValueFunction)(
+    ExecState* exec,
+    WebCore::JSDOMGlobalObject* globalObject,
+    const QVariant& variant);
+
+void registerCustomType(int qtMetaTypeId,
+                        ConvertToVariantFunction,
+                        ConvertToJSValueFunction);
 
 QVariant convertValueToQVariant(ExecState* exec,
                                 JSValue value,

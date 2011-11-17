@@ -76,7 +76,7 @@ class QWEBKIT_EXPORT QDRTNode {
 #if defined(WTF_USE_V8) && WTF_USE_V8
   friend class V8::Bindings::QtDRTNodeRuntime;
 #else
-  friend class JSC::Bindings::QtDRTNodeRuntime;
+  friend class QtDRTNodeRuntime;
 #endif
 
   WebCore::Node* m_node;
@@ -84,10 +84,19 @@ class QWEBKIT_EXPORT QDRTNode {
 
 Q_DECLARE_METATYPE(QDRTNode)
 
+class QtDRTNodeRuntime {
+ public:
+  static QDRTNode create(WebCore::Node*);
+  static WebCore::Node* get(const QDRTNode&);
+  static void initialize();
+};
+
 class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
  public:
   DumpRenderTreeSupportQt();
   ~DumpRenderTreeSupportQt();
+
+  static void initialize();
 
   static void executeCoreCommandByName(QWebPage* page,
                                        const QString& name,
