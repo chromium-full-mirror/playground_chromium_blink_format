@@ -1064,6 +1064,7 @@ class CodeBlock : public UnconditionalFinalizer {
   static ptrdiff_t offsetOfSpeculativeFailCounter() {
     return OBJECT_OFFSETOF(CodeBlock, m_speculativeFailCounter);
   }
+
 #if ENABLE(JIT)
   // The number of failures that triggers the use of the ratio.
   unsigned largeFailCountThreshold() {
@@ -1089,6 +1090,7 @@ class CodeBlock : public UnconditionalFinalizer {
            speculativeFailCounter() >= largeFailCountThresholdForLoop();
   }
 #endif
+
 #if ENABLE(VALUE_PROFILER)
   bool shouldOptimizeNow();
 #else
