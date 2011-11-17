@@ -67,8 +67,8 @@ class DownloadClient : public ResourceHandleClient {
           g_strdup_printf(_("Cannot determine destination URI for download "
                             "with suggested filename %s"),
                           suggestedFilename.utf8().data()));
-            downloadFailed(downloadDestinationError(response, errorMessage.get());
-            return;
+      downloadFailed(downloadDestinationError(response, errorMessage.get()));
+      return;
     }
 
     GRefPtr<GFile> file =
