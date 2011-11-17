@@ -122,6 +122,7 @@ static void calculateDrawTransformsAndVisibilityInternal(
     LayerSorter* layerSorter,
     int maxTextureSize) {
   typedef Vector<RefPtr<LayerType>> LayerList;
+
   // This function computes the new matrix transformations recursively for this
   // layer and all its descendants. It also computes the appropriate render
   // surfaces.
@@ -241,6 +242,15 @@ static void calculateDrawTransformsAndVisibilityInternal(
   //        S is the scale adjustment (to scale up to the layer size)
   //
 
+  float drawOpacity = layer->opacity();
+  if (layer->parent() && layer->parent()->preserves3D())
+    drawOpacity *= layer->parent()->drawOpacity();
+  // The opacity of a layer always applies to its children (either implicitly
+  // via a render surface or explicitly if the parent preserves 3D), so the
+  // entire subtree can be skipped if this layer is fully transparent.
+  if (!drawOpacity)
+    return;
+
   IntSize bounds = layer->bounds();
   FloatPoint anchorPoint = layer->anchorPoint();
   FloatPoint position = layer->position() - layer->scrollDelta();
@@ -310,7 +320,9 @@ static void calculateDrawTransformsAndVisibilityInternal(
        layer->descendantDrawsContent())) {
     if (!layer->renderSurface())
       layer->createRenderSurface();
+
     RenderSurfaceType* renderSurface = layer->renderSurface();
+    renderSurface->clearLayerList();
 
     // The origin of the new surface is the upper left corner of the layer.
     TransformationMatrix drawTransform;
@@ -319,10 +331,6 @@ static void calculateDrawTransformsAndVisibilityInternal(
 
     transformedLayerRect = IntRect(0, 0, bounds.width(), bounds.height());
 
-    // Layer's opacity will be applied when drawing the render surface.
-    float drawOpacity = layer->opacity();
-    if (layer->parent() && layer->parent()->preserves3D())
-      drawOpacity *= layer->parent()->drawOpacity();
     renderSurface->setDrawOpacity(drawOpacity);
     layer->setDrawOpacity(1);
 
@@ -341,8 +349,6 @@ static void calculateDrawTransformsAndVisibilityInternal(
     renderSurface->setClipRect(layer->parent() ? layer->parent()->clipRect()
                                                : layer->clipRect());
 
-    renderSurface->clearLayerList();
-
     if (layer->maskLayer()) {
       renderSurface->setMaskLayer(layer->maskLayer());
       layer->maskLayer()->setTargetRenderSurface(renderSurface);
@@ -358,13 +364,9 @@ static void calculateDrawTransformsAndVisibilityInternal(
     transformedLayerRect =
         enclosingIntRect(layer->drawTransform().mapRect(layerRect));
 
-    layer->setDrawOpacity(layer->opacity());
+    layer->setDrawOpacity(drawOpacity);
 
     if (layer->parent()) {
-      if (layer->parent()->preserves3D())
-        layer->setDrawOpacity(layer->drawOpacity() *
-                              layer->parent()->drawOpacity());
-
       // Layers inherit the clip rect from their parent.
       layer->setClipRect(layer->parent()->clipRect());
       if (layer->parent()->usesLayerClipping())
@@ -462,6 +464,22 @@ static void calculateDrawTransformsAndVisibilityInternal(
       layer->setDrawableContentRect(drawableContentRect);
     }
   }
+
+  if (layer->renderSurface() && !layer->renderSurface()->layerList().size()) {
+    // If a render surface has no layer list, then it and none of its
+    // children needed to get drawn. Therefore, it should be the last layer
+    // in the render surface list and we can trivially remove it.
+    if (layer != rootLayer) {
+      ASSERT(renderSurfaceLayerList.last() == layer);
+      renderSurfaceLayerList.removeLast();
+      layer->clearRenderSurface();
+    }
+    return;
+  }
+
+  // If neither this layer nor any of its children were added, early out.
+  if (sortingStartIndex == descendants.size())
+    return;
 
   if (layer->masksToBounds() || useSurfaceForMasking) {
     IntRect drawableContentRect = layer->drawableContentRect();
