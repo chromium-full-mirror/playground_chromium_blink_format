@@ -172,7 +172,8 @@ static const int computedProperties[] = {
     CSSPropertyWebkitWritingMode, CSSPropertyWebkitFlowInto,
     CSSPropertyWebkitFlowFrom, CSSPropertyWebkitRegionOverflow,
     CSSPropertyWebkitRegionBreakAfter, CSSPropertyWebkitRegionBreakBefore,
-    CSSPropertyWebkitRegionBreakInside
+    CSSPropertyWebkitRegionBreakInside, CSSPropertyWebkitWrapFlow,
+    CSSPropertyWebkitWrapThrough
 #if ENABLE(SVG)
     ,
     CSSPropertyClipPath, CSSPropertyClipRule, CSSPropertyMask,
@@ -2458,6 +2459,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
 
       return primitiveValueCache->createValue(style->wrapShape());
 
+    case CSSPropertyWebkitWrapFlow:
+      return primitiveValueCache->createValue(style->wrapFlow());
+    case CSSPropertyWebkitWrapThrough:
+      return primitiveValueCache->createValue(style->wrapThrough());
 #if ENABLE(SVG)
     case CSSPropertyClipPath:
     case CSSPropertyClipRule:

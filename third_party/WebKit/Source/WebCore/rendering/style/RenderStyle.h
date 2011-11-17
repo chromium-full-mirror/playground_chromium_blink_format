@@ -1224,6 +1224,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<LineGridSnap>(rareInheritedData->m_lineGridSnap);
   }
 
+  WrapFlow wrapFlow() const {
+    return static_cast<WrapFlow>(rareNonInheritedData->m_wrapFlow);
+  }
+  WrapThrough wrapThrough() const {
+    return static_cast<WrapThrough>(rareNonInheritedData->m_wrapThrough);
+  }
+
   // Apple-specific property getter methods
   EPointerEvents pointerEvents() const {
     return static_cast<EPointerEvents>(inherited_flags._pointerEvents);
@@ -2000,6 +2007,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(rareNonInheritedData, m_regionOverflow, regionOverflow);
   }
 
+  void setWrapFlow(WrapFlow wrapFlow) {
+    SET_VAR(rareNonInheritedData, m_wrapFlow, wrapFlow);
+  }
+  void setWrapThrough(WrapThrough wrapThrough) {
+    SET_VAR(rareNonInheritedData, m_wrapThrough, wrapThrough);
+  }
+
   // Apple-specific property setters
   void setPointerEvents(EPointerEvents p) {
     inherited_flags._pointerEvents = p;
@@ -2414,6 +2428,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static const AtomicString& initialFlowThread() { return nullAtom; }
   static const AtomicString& initialRegionThread() { return nullAtom; }
   static RegionOverflow initialRegionOverflow() { return AutoRegionOverflow; }
+
+  static WrapFlow initialWrapFlow() { return WrapFlowAuto; }
+  static WrapThrough initialWrapThrough() { return WrapThroughWrap; }
 
   // Keep these at the end.
   static LineClampValue initialLineClamp() { return LineClampValue(); }
