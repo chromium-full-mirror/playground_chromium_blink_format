@@ -105,11 +105,13 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   virtual void processDidCrash();
   virtual void pageClosed() {}
   virtual void didRelaunchProcess();
+
+  virtual void didFinishFirstNonEmptyLayout();
   virtual void didChangeContentsSize(const WebCore::IntSize&);
+  virtual void didChangeViewportProperties(const WebCore::ViewportArguments&);
 
   virtual void startDrag(const WebCore::DragData&,
                          PassRefPtr<ShareableBitmap> dragImage);
-  virtual void didChangeViewportProperties(const WebCore::ViewportArguments&);
   virtual void setCursor(const WebCore::Cursor&);
   virtual void setCursorHiddenUntilMouseMoves(bool hiddenUntilMouseMoves);
   virtual void toolTipChanged(const WTF::String&, const WTF::String&);

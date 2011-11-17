@@ -368,10 +368,9 @@ void QtViewportInteractionEngine::reset() {
                              0.33);
 
   scroller()->setScrollerProperties(properties);
-  setConstraints(Constraints());
 }
 
-void QtViewportInteractionEngine::setConstraints(
+void QtViewportInteractionEngine::applyConstraints(
     const Constraints& constraints) {
   if (m_constraints == constraints)
     return;
