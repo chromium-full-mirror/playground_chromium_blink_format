@@ -208,7 +208,7 @@ class NativeExecutable : public ExecutableBase {
   }
 #endif
 
-  ~NativeExecutable();
+  virtual ~NativeExecutable();
 
   NativeFunction function() { return m_function; }
   NativeFunction constructor() { return m_constructor; }
@@ -299,7 +299,7 @@ class ScriptExecutable : public ExecutableBase {
   }
   bool isStrictMode() const { return m_features & StrictModeFeature; }
 
-  virtual void unlinkCalls() = 0;
+  void unlinkCalls();
 
   static const ClassInfo s_info;
 
@@ -333,7 +333,7 @@ class EvalExecutable : public ScriptExecutable {
  public:
   typedef ScriptExecutable Base;
 
-  ~EvalExecutable();
+  virtual ~EvalExecutable();
 
   JSObject* compile(ExecState* exec, ScopeChainNode* scopeChainNode) {
     ASSERT(exec->globalData().dynamicGlobalObject);
@@ -373,10 +373,13 @@ class EvalExecutable : public ScriptExecutable {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(CompoundType, StructureFlags), &s_info);
+                             TypeInfo(EvalExecutableType, StructureFlags),
+                             &s_info);
   }
 
   static const ClassInfo s_info;
+
+  void unlinkCalls();
 
  protected:
   void clearCode();
@@ -389,7 +392,6 @@ class EvalExecutable : public ScriptExecutable {
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*, JITCode::JITType);
   static void visitChildren(JSCell*, SlotVisitor&);
-  void unlinkCalls();
 
   OwnPtr<EvalCodeBlock> m_evalCodeBlock;
 };
@@ -407,7 +409,7 @@ class ProgramExecutable : public ScriptExecutable {
     return executable;
   }
 
-  ~ProgramExecutable();
+  virtual ~ProgramExecutable();
 
   JSObject* compile(ExecState* exec, ScopeChainNode* scopeChainNode) {
     ASSERT(exec->globalData().dynamicGlobalObject);
@@ -439,10 +441,13 @@ class ProgramExecutable : public ScriptExecutable {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(CompoundType, StructureFlags), &s_info);
+                             TypeInfo(ProgramExecutableType, StructureFlags),
+                             &s_info);
   }
 
   static const ClassInfo s_info;
+
+  void unlinkCalls();
 
  protected:
   void clearCode();
@@ -455,7 +460,6 @@ class ProgramExecutable : public ScriptExecutable {
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*, JITCode::JITType);
   static void visitChildren(JSCell*, SlotVisitor&);
-  void unlinkCalls();
 
   OwnPtr<ProgramCodeBlock> m_programCodeBlock;
 };
@@ -499,6 +503,8 @@ class FunctionExecutable : public ScriptExecutable {
     globalData.heap.addFinalizer(executable, &finalize);
     return executable;
   }
+
+  virtual ~FunctionExecutable();
 
   JSFunction* make(ExecState* exec, ScopeChainNode* scopeChain) {
     return JSFunction::create(exec, this, scopeChain);
@@ -646,10 +652,13 @@ class FunctionExecutable : public ScriptExecutable {
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
     return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(CompoundType, StructureFlags), &s_info);
+                             TypeInfo(FunctionExecutableType, StructureFlags),
+                             &s_info);
   }
 
   static const ClassInfo s_info;
+
+  void unlinkCalls();
 
  protected:
   void clearCode();
@@ -697,7 +706,6 @@ class FunctionExecutable : public ScriptExecutable {
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
   unsigned m_numCapturedVariables : 31;
   bool m_forceUsesArguments : 1;
-  void unlinkCalls();
 
   RefPtr<FunctionParameters> m_parameters;
   OwnPtr<FunctionCodeBlock> m_codeBlockForCall;
@@ -732,6 +740,19 @@ inline bool isHostFunction(JSValue value, NativeFunction nativeFunction) {
   if (!function || !function->isHostFunction())
     return false;
   return function->nativeFunction() == nativeFunction;
+}
+
+inline void ScriptExecutable::unlinkCalls() {
+  switch (structure()->typeInfo().type()) {
+    case EvalExecutableType:
+      return jsCast<EvalExecutable*>(this)->unlinkCalls();
+    case ProgramExecutableType:
+      return jsCast<ProgramExecutable*>(this)->unlinkCalls();
+    case FunctionExecutableType:
+      return jsCast<FunctionExecutable*>(this)->unlinkCalls();
+    default:
+      ASSERT_NOT_REACHED();
+  }
 }
 }
 

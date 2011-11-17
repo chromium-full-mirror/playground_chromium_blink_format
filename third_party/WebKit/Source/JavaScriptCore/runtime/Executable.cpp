@@ -152,6 +152,8 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
       m_name(name),
       m_symbolTable(0) {}
 
+FunctionExecutable::~FunctionExecutable() {}
+
 JSObject* EvalExecutable::compileOptimized(ExecState* exec,
                                            ScopeChainNode* scopeChainNode) {
   ASSERT(exec->globalData().dynamicGlobalObject);
