@@ -117,7 +117,8 @@ WorkerContext::WorkerContext(const KURL& url,
       m_workerInspectorController(adoptPtr(new WorkerInspectorController(this)))
 #endif
       ,
-      m_closing(false) {
+      m_closing(false),
+      m_eventQueue(WorkerEventQueue::create(this)) {
   setSecurityOrigin(SecurityOrigin::create(url));
 
   // FIXME: This should probably adopt the ContentSecurityPolicy of the document
