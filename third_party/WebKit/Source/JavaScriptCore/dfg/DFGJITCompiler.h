@@ -292,6 +292,23 @@ class JITCompiler : public AssemblyHelpers {
         JSCallRecord(fastCall, slowCall, targetToCheck, callType, codeOrigin));
   }
 
+  void addWeakReference(JSCell* target) {
+    m_codeBlock->appendWeakReference(target);
+  }
+
+  void addWeakReferenceTransition(JSCell* codeOrigin,
+                                  JSCell* from,
+                                  JSCell* to) {
+    m_codeBlock->appendWeakReferenceTransition(codeOrigin, from, to);
+  }
+
+  template <typename T>
+  Jump branchWeakPtr(RelationalCondition cond, T left, JSCell* weakPtr) {
+    Jump result = branchPtr(cond, left, TrustedImmPtr(weakPtr));
+    addWeakReference(weakPtr);
+    return result;
+  }
+
   void noticeOSREntry(BasicBlock& basicBlock,
                       JITCompiler::Label blockHead,
                       LinkBuffer& linkBuffer) {

@@ -542,26 +542,6 @@ class ByteCodeParser {
     return getJSConstant(m_constantNaN);
   }
 
-  unsigned getCellConstantIndex(JSCell* cell) {
-    HashMap<JSCell*, unsigned>::iterator iter = m_cellConstants.find(cell);
-    if (iter != m_cellConstants.end())
-      return iter->second;
-
-    m_codeBlock->addConstant(cell);
-    m_constants.append(ConstantRecord());
-    ASSERT(m_constants.size() == m_codeBlock->numberOfConstantRegisters());
-
-    m_cellConstants.add(cell, m_codeBlock->numberOfConstantRegisters() - 1);
-
-    return m_codeBlock->numberOfConstantRegisters() - 1;
-  }
-
-  void pinCell(JSCell* cell) {
-    if (!cell)
-      return;
-    getCellConstantIndex(cell);
-  }
-
   NodeIndex cellConstant(JSCell* cell) {
     pair<HashMap<JSCell*, NodeIndex>::iterator, bool> iter =
         m_cellConstantNodes.add(cell, NoNode);
@@ -1014,10 +994,8 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
     }
 
     if (intrinsic != NoIntrinsic) {
-      if (!certainAboutExpectedFunction) {
-        pinCell(expectedFunction);
+      if (!certainAboutExpectedFunction)
         addToGraph(CheckFunction, OpInfo(expectedFunction), callTarget);
-      }
 
       if (handleIntrinsic(usesResult, resultOperand, intrinsic, firstArg,
                           lastArg, prediction)) {
@@ -1108,10 +1086,8 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   // by checking the callee (if necessary) and making sure that arguments and
   // the callee
   // are flushed.
-  if (!certainAboutExpectedFunction) {
-    pinCell(expectedFunction);
+  if (!certainAboutExpectedFunction)
     addToGraph(CheckFunction, OpInfo(expectedFunction), callTargetNodeIndex);
-  }
 
   // FIXME: Don't flush constants!
 
@@ -1895,11 +1871,6 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
           // linked
           // but the slow path (i.e. the normal get_by_id) never fired.
 
-          pinCell(methodCall.cachedStructure.get());           // first check
-          pinCell(methodCall.cachedPrototype.get());           // second check
-          pinCell(methodCall.cachedPrototypeStructure.get());  // second check
-          pinCell(methodCall.cachedFunction.get());            // result
-
           addToGraph(
               CheckStructure,
               OpInfo(m_graph.addStructureSet(methodCall.cachedStructure.get())),
@@ -2025,9 +1996,6 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
           if (prediction == PredictNone)
             addToGraph(ForceOSRExit);
 
-          for (unsigned i = 0; i < structureSet.size(); ++i)
-            pinCell(structureSet[i]);
-
           addToGraph(CheckStructure,
                      OpInfo(m_graph.addStructureSet(structureSet)), base);
           set(currentInstruction[1].u.operand,
@@ -2073,7 +2041,6 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
               size_t offset = structure->get(*m_globalData, identifier);
 
               if (offset != notFound) {
-                pinCell(structure);
                 addToGraph(CheckStructure,
                            OpInfo(m_graph.addStructureSet(structure)), base);
                 addToGraph(PutByOffset,
@@ -2109,17 +2076,11 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
               if (offset != notFound &&
                   structureChainIsStillValid(direct, previousStructure,
                                              structureChain)) {
-                pinCell(previousStructure);
-                pinCell(newStructure);
                 addToGraph(CheckStructure,
                            OpInfo(m_graph.addStructureSet(previousStructure)),
                            base);
                 if (!direct) {
-                  if (!previousStructure->storedPrototype().isNull()) {
-                    pinCell(previousStructure->storedPrototype()
-                                .asCell()
-                                ->structure());
-                    pinCell(previousStructure->storedPrototype().asCell());
+                  if (!previousStructure->storedPrototype().isNull())
                     addToGraph(
                         CheckStructure, OpInfo(m_graph.addStructureSet(
                                             previousStructure->storedPrototype()
@@ -2127,7 +2088,6 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
                                                 ->structure())),
                         cellConstant(
                             previousStructure->storedPrototype().asCell()));
-                  }
 
                   for (WriteBarrier<Structure>* it = structureChain->head();
                        *it; ++it) {
@@ -2135,8 +2095,6 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
                     if (prototype.isNull())
                       continue;
                     ASSERT(prototype.isCell());
-                    pinCell(prototype.asCell());
-                    pinCell(prototype.asCell()->structure());
                     addToGraph(CheckStructure,
                                OpInfo(m_graph.addStructureSet(
                                    prototype.asCell()->structure())),
