@@ -623,7 +623,7 @@ void FrameLoader::clear(bool clearWindowProperties,
 
 void FrameLoader::receivedFirstData() {
   KURL workingURL = activeDocumentLoader()->documentURL();
-#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
+#if ENABLE(WEB_ARCHIVE)
   // FIXME: The document loader, not the frame loader, should be in charge of
   // loading web archives.
   // Once this is done, we can just make DocumentLoader::documentURL() return
@@ -638,6 +638,15 @@ void FrameLoader::receivedFirstData() {
 
   dispatchDidCommitLoad();
   dispatchDidClearWindowObjectsInAllWorlds();
+
+#if ENABLE(MHTML)
+  if (m_archive) {
+    // The origin is the MHTML file, we need to set the base URL to the document
+    // encoded in the MHTML so
+    // relative URLs are resolved properly.
+    m_frame->document()->setBaseURLOverride(m_archive->mainResource()->url());
+  }
+#endif
 
   if (m_documentLoader) {
     StringWithDirection ptitle = m_documentLoader->title();
