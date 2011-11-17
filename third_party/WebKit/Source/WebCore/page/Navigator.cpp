@@ -47,9 +47,9 @@
 #include <wtf/StdLibExtras.h>
 
 #if ENABLE(MEDIA_STREAM)
-#include "MediaStreamFrameController.h"
 #include "NavigatorUserMediaErrorCallback.h"
 #include "NavigatorUserMediaSuccessCallback.h"
+#include "UserMediaRequest.h"
 #endif
 
 namespace WebCore {
@@ -272,9 +272,25 @@ void Navigator::webkitGetUserMedia(
     PassRefPtr<NavigatorUserMediaSuccessCallback> successCallback,
     PassRefPtr<NavigatorUserMediaErrorCallback> errorCallback,
     ExceptionCode& ec) {
-  if (m_frame && m_frame->mediaStreamFrameController())
-    m_frame->mediaStreamFrameController()->generateStream(
-        options, successCallback, errorCallback, ec);
+  if (!successCallback)
+    return;
+
+  if (!m_frame)
+    return;
+
+  Page* page = m_frame->page();
+  if (!page)
+    return;
+
+  RefPtr<UserMediaRequest> request =
+      UserMediaRequest::create(m_frame->document(), page->userMediaClient(),
+                               options, successCallback, errorCallback);
+  if (!request) {
+    ec = NOT_SUPPORTED_ERR;
+    return;
+  }
+
+  request->start();
 }
 #endif
 

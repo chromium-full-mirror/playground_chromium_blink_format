@@ -112,10 +112,6 @@
 #include "SVGDocumentExtensions.h"
 #endif
 
-#if ENABLE(MEDIA_STREAM)
-#include "MediaStreamFrameController.h"
-#endif
-
 #if USE(TILED_BACKING_STORE)
 #include "TiledBackingStore.h"
 #endif
@@ -171,15 +167,7 @@ inline Frame::Frame(Page* page,
       ,
       m_inViewSourceMode(false),
       m_isDisconnected(false),
-      m_excludeFromTextSearch(false)
-#if ENABLE(MEDIA_STREAM)
-      ,
-      m_mediaStreamFrameController(
-          RuntimeEnabledFeatures::mediaStreamEnabled()
-              ? adoptPtr(new MediaStreamFrameController(this))
-              : PassOwnPtr<MediaStreamFrameController>())
-#endif
-{
+      m_excludeFromTextSearch(false) {
   ASSERT(page);
   AtomicString::init();
   HTMLNames::init();
@@ -236,11 +224,6 @@ Frame::~Frame() {
 
   if (m_domWindow)
     m_domWindow->disconnectFrame();
-
-#if ENABLE(MEDIA_STREAM)
-  if (m_mediaStreamFrameController)
-    m_mediaStreamFrameController->disconnectFrame();
-#endif
 
   HashSet<DOMWindow*>::iterator end = m_liveFormerWindows.end();
   for (HashSet<DOMWindow*>::iterator it = m_liveFormerWindows.begin();
@@ -731,11 +714,6 @@ void Frame::pageDestroyed() {
     m_domWindow->pageDestroyed();
   }
 
-#if ENABLE(MEDIA_STREAM)
-  if (m_mediaStreamFrameController)
-    m_mediaStreamFrameController->disconnectPage();
-#endif
-
   // FIXME: It's unclear as to why this is called more than once, but it is,
   // so page() could be NULL.
   if (page() && page()->focusController()->focusedFrame() == this)
@@ -788,10 +766,6 @@ void Frame::transferChildFrameToNewDocument() {
 #endif
     }
 
-#if ENABLE(MEDIA_STREAM)
-    if (m_mediaStreamFrameController)
-      m_mediaStreamFrameController->transferToNewPage(newPage);
-#endif
     m_page = newPage;
 
     if (newPage)
