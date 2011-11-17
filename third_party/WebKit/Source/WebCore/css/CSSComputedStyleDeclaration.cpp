@@ -742,8 +742,12 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::valueForFilter(
             WebKitCSSFilterValue::DropShadowFilterOperation);
         // We want our computed style to look like that of a text shadow (has
         // neither spread nor inset style).
-        filterValue->append(valueForShadow(dropShadowOperation->shadow(),
-                                           CSSPropertyTextShadow, style));
+        ShadowData shadowData =
+            ShadowData(dropShadowOperation->x(), dropShadowOperation->y(),
+                       dropShadowOperation->stdDeviation(), 0, Normal, false,
+                       dropShadowOperation->color());
+        filterValue->append(
+            valueForShadow(&shadowData, CSSPropertyTextShadow, style));
         break;
       }
 #if ENABLE(CSS_SHADERS)

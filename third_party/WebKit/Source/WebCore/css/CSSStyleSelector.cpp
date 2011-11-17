@@ -6402,12 +6402,10 @@ bool CSSStyleSelector::createFilterOperations(CSSValue* inValue,
         Color color;
         if (item->color)
           color = getColorFromPrimitiveValue(item->color.get());
-        OwnPtr<ShadowData> shadowData = adoptPtr(
-            new ShadowData(x, y, blur, 0, Normal, false,
-                           color.isValid() ? color : Color::transparent));
 
         operations.operations().append(DropShadowFilterOperation::create(
-            shadowData.release(), operationType));
+            x, y, blur, color.isValid() ? color : Color::transparent,
+            operationType));
         break;
       }
       case WebKitCSSFilterValue::UnknownFilterOperation:
