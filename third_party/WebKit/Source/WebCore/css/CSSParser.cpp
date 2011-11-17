@@ -1033,7 +1033,8 @@ bool CSSParser::parseValue(int propId, bool important) {
       // table-footer-group | table-row |
       // table-column-group | table-column | table-cell | table-caption |
       // -webkit-box | -webkit-inline-box | none | inherit
-      // -webkit-flexbox | -webkit-inline-flexbox
+      // -webkit-flexbox | -webkit-inline-flexbox | -webkit-grid |
+      // -webkit-inline-grid
       if ((id >= CSSValueInline && id <= CSSValueWebkitInlineFlexbox) ||
           id == CSSValueNone)
         validPrimitive = true;
