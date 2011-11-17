@@ -99,7 +99,7 @@ class QtViewInterface {
                                       const QString& defaultValue,
                                       bool& ok);
 
-  virtual void processDidCrash();
+  virtual void processDidCrash(const QUrl&);
   virtual void didRelaunchProcess();
 
   virtual QJSEngine* engine();

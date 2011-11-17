@@ -589,6 +589,11 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   bool isValid();
 
+  const String& urlAtProcessExit() const { return m_urlAtProcessExit; }
+  WebFrameProxy::LoadState loadStateAtProcessExit() const {
+    return m_loadStateAtProcessExit;
+  }
+
   WebCore::DragSession dragSession() const { return m_currentDragSession; }
   void resetDragOperation() { m_currentDragSession = WebCore::DragSession(); }
 
@@ -1123,6 +1128,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   bool m_maintainsInactiveSelection;
 
   String m_toolTip;
+
+  String m_urlAtProcessExit;
+  WebFrameProxy::LoadState m_loadStateAtProcessExit;
 
   EditorState m_editorState;
 

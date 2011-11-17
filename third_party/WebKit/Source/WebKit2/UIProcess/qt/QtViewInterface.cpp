@@ -201,12 +201,13 @@ QString QtViewInterface::runJavaScriptPrompt(const QString& message,
                                                        ok);
 }
 
-void QtViewInterface::processDidCrash() {
-  // FIXME
+void QtViewInterface::processDidCrash(const QUrl& url) {
+  qWarning("WARNING: The web process experienced a crash on '%s'.",
+           qPrintable(url.toString(QUrl::RemoveUserInfo)));
 }
 
 void QtViewInterface::didRelaunchProcess() {
-  // FIXME
+  qWarning("WARNING: The web process has been successfully restarted.");
 }
 
 QJSEngine* QtViewInterface::engine() {
