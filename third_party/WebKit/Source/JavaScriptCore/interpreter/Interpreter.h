@@ -169,7 +169,7 @@ class Interpreter {
   CallFrameClosure prepareForRepeatCall(FunctionExecutable*,
                                         CallFrame*,
                                         JSFunction*,
-                                        int argCount,
+                                        int argumentCountIncludingThis,
                                         ScopeChainNode*);
   void endRepeatCall(CallFrameClosure&);
   JSValue execute(CallFrameClosure&);

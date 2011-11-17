@@ -1418,7 +1418,7 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
     FunctionExecutable* FunctionExecutable,
     CallFrame* callFrame,
     JSFunction* function,
-    int argCount,
+    int argumentCountIncludingThis,
     ScopeChainNode* scopeChain) {
   ASSERT(!scopeChain->globalData->exception);
 
@@ -1430,9 +1430,7 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
   }
 
   Register* oldEnd = m_registerFile.end();
-  int argc = 1 + argCount;  // implicit "this" parameter
-
-  if (!m_registerFile.grow(oldEnd + argc)) {
+  if (!m_registerFile.grow(oldEnd + argumentCountIncludingThis)) {
     throwStackOverflowError(callFrame);
     return CallFrameClosure();
   }
@@ -1440,7 +1438,7 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
   CallFrame* newCallFrame = CallFrame::create(oldEnd);
   // We initialise |this| unnecessarily here for the sake of code clarity
   size_t dst = 0;
-  for (int i = 0; i < argc; ++i)
+  for (int i = 0; i < argumentCountIncludingThis; ++i)
     newCallFrame->uncheckedR(dst++) = jsUndefined();
 
   JSObject* error = FunctionExecutable->compileForCall(callFrame, scopeChain);
@@ -1453,14 +1451,16 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
 
   newCallFrame = slideRegisterWindowForCall(
       codeBlock, &m_registerFile, newCallFrame,
-      argc + RegisterFile::CallFrameHeaderSize, argc);
+      argumentCountIncludingThis + RegisterFile::CallFrameHeaderSize,
+      argumentCountIncludingThis);
   if (UNLIKELY(!newCallFrame)) {
     throwStackOverflowError(callFrame);
     m_registerFile.shrink(oldEnd);
     return CallFrameClosure();
   }
   newCallFrame->init(codeBlock, 0, scopeChain,
-                     callFrame->addHostCallFrameFlag(), argc, function);
+                     callFrame->addHostCallFrameFlag(),
+                     argumentCountIncludingThis, function);
   scopeChain->globalData->topCallFrame = newCallFrame;
   CallFrameClosure result = {callFrame,
                              newCallFrame,
@@ -1470,7 +1470,7 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
                              oldEnd,
                              scopeChain,
                              codeBlock->m_numParameters,
-                             argc};
+                             argumentCountIncludingThis};
   return result;
 }
 
