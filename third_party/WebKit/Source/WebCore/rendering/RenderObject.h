@@ -369,16 +369,6 @@ class RenderObject : public CachedImageClient {
     return obj && obj->isBeforeOrAfterContent();
   }
 
-  inline RenderObject* findBeforeContentRenderer() const {
-    RenderObject* renderer = beforePseudoElementRenderer();
-    return isBeforeContent(renderer) ? renderer : 0;
-  }
-
-  inline RenderObject* findAfterContentRenderer() const {
-    RenderObject* renderer = afterPseudoElementRenderer();
-    return isAfterContent(renderer) ? renderer : 0;
-  }
-
   inline RenderObject* anonymousContainer(RenderObject* child) {
     RenderObject* container = child;
     while (container->parent() != this)
