@@ -88,12 +88,10 @@ class CCRenderSurface {
     return m_originTransform;
   }
 
-  void setClipRect(const IntRect& clipRect) { m_clipRect = clipRect; }
+  void setClipRect(const IntRect&);
   const IntRect& clipRect() const { return m_clipRect; }
 
-  void setContentRect(const IntRect& contentRect) {
-    m_contentRect = contentRect;
-  }
+  void setContentRect(const IntRect&);
   const IntRect& contentRect() const { return m_contentRect; }
 
   void setSkipsDraw(bool skipsDraw) { m_skipsDraw = skipsDraw; }
@@ -117,6 +115,9 @@ class CCRenderSurface {
 
   int owningLayerId() const;
 
+  void resetPropertyChangedFlag() { m_surfacePropertyChanged = false; }
+  bool surfacePropertyChanged() const;
+
  private:
   void drawLayer(LayerRendererChromium*,
                  CCLayerImpl*,
@@ -138,6 +139,7 @@ class CCRenderSurface {
 
   IntRect m_contentRect;
   bool m_skipsDraw;
+  bool m_surfacePropertyChanged;
 
   OwnPtr<ManagedTexture> m_contentsTexture;
   float m_drawOpacity;

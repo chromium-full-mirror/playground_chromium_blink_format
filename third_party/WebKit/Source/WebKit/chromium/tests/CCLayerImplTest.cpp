@@ -38,27 +38,21 @@ using namespace WebCore;
 namespace {
 
 #define EXECUTE_AND_VERIFY_SUBTREE_CHANGED(codeToTest) \
-  root->resetLayerPropertyChanged();                   \
-  child->resetLayerPropertyChanged();                  \
-  grandChild->resetLayerPropertyChanged();             \
+  root->resetPropertyChangedFlagForSubtree();          \
   codeToTest;                                          \
   EXPECT_TRUE(root->layerPropertyChanged());           \
   EXPECT_TRUE(child->layerPropertyChanged());          \
   EXPECT_TRUE(grandChild->layerPropertyChanged())
 
 #define EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(codeToTest) \
-  root->resetLayerPropertyChanged();                          \
-  child->resetLayerPropertyChanged();                         \
-  grandChild->resetLayerPropertyChanged();                    \
+  root->resetPropertyChangedFlagForSubtree();                 \
   codeToTest;                                                 \
   EXPECT_FALSE(root->layerPropertyChanged());                 \
   EXPECT_FALSE(child->layerPropertyChanged());                \
   EXPECT_FALSE(grandChild->layerPropertyChanged())
 
 #define EXECUTE_AND_VERIFY_ONLY_LAYER_CHANGED(codeToTest) \
-  root->resetLayerPropertyChanged();                      \
-  child->resetLayerPropertyChanged();                     \
-  grandChild->resetLayerPropertyChanged();                \
+  root->resetPropertyChangedFlagForSubtree();             \
   codeToTest;                                             \
   EXPECT_TRUE(root->layerPropertyChanged());              \
   EXPECT_FALSE(child->layerPropertyChanged());            \
@@ -132,9 +126,7 @@ TEST(CCLayerImplTest, verifyLayerChangesAreTrackedProperly) {
 
   // Special case: check that sublayer transform changes all layer's
   // descendants, but not the layer itself.
-  root->resetLayerPropertyChanged();
-  child->resetLayerPropertyChanged();
-  grandChild->resetLayerPropertyChanged();
+  root->resetPropertyChangedFlagForSubtree();
   root->setSublayerTransform(arbitraryTransform);
   EXPECT_FALSE(root->layerPropertyChanged());
   EXPECT_TRUE(child->layerPropertyChanged());
