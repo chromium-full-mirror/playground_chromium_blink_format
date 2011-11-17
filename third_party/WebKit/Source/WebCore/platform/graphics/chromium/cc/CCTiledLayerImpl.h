@@ -65,6 +65,12 @@ class CCTiledLayerImpl : public CCLayerImpl {
   typedef ProgramBinding<VertexShaderTile, FragmentShaderRGBATexSwizzleAlpha>
       ProgramSwizzle;
 
+  // Same as above but ignoring alpha and writing out 1.0 for the alpha channel.
+  typedef ProgramBinding<VertexShaderTile, FragmentShaderRGBATexOpaque>
+      ProgramOpaque;
+  typedef ProgramBinding<VertexShaderTile, FragmentShaderRGBATexSwizzleOpaque>
+      ProgramSwizzleOpaque;
+
   // Shader program that produces anti-aliased layer edges.
   typedef ProgramBinding<VertexShaderTile, FragmentShaderRGBATexClampAlphaAA>
       ProgramAA;
