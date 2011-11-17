@@ -168,6 +168,10 @@ class Image : public RefCounted<Image> {
   static PassRefPtr<Image> loadPlatformThemeIcon(const char* name, int size);
 #endif
 
+#if PLATFORM(QT)
+  static void setPlatformResource(const char* name, const QPixmap&);
+#endif
+
   virtual void drawPattern(GraphicsContext*,
                            const FloatRect& srcRect,
                            const AffineTransform& patternTransform,
