@@ -46,7 +46,9 @@ PassRefPtr<AccessibilityScrollView> AccessibilityScrollView::create(
 }
 
 AccessibilityObject* AccessibilityScrollView::scrollBar(
-    AccessibilityOrientation orientation) const {
+    AccessibilityOrientation orientation) {
+  updateScrollbars();
+
   switch (orientation) {
     case AccessibilityOrientationVertical:
       return m_verticalScrollbar ? m_verticalScrollbar.get() : 0;
@@ -117,6 +119,12 @@ AccessibilityScrollbar* AccessibilityScrollView::addChildScrollbar(
   scrollBarObject->setParent(this);
   m_children.append(scrollBarObject);
   return scrollBarObject;
+}
+
+void AccessibilityScrollView::clearChildren() {
+  AccessibilityObject::clearChildren();
+  m_verticalScrollbar = 0;
+  m_horizontalScrollbar = 0;
 }
 
 void AccessibilityScrollView::addChildren() {

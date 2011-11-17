@@ -488,9 +488,7 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   virtual AccessibilityObject* correspondingControlForLabelElement() const {
     return 0;
   }
-  virtual AccessibilityObject* scrollBar(AccessibilityOrientation) const {
-    return 0;
-  }
+  virtual AccessibilityObject* scrollBar(AccessibilityOrientation) { return 0; }
 
   virtual AccessibilityRole ariaRoleAttribute() const { return UnknownRole; }
   virtual bool isPresentationalChildOfAriaRole() const { return false; }
