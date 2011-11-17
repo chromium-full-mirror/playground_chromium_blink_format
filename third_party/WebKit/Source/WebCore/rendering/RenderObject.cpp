@@ -1258,9 +1258,6 @@ void RenderObject::paintOutline(GraphicsContext* graphicsContext,
   LayoutRect inner = paintRect;
   inner.inflate(offset);
 
-  if (inner.isEmpty())
-    return;
-
   LayoutRect outer = inner;
   outer.inflate(outlineWidth);
 
