@@ -18,16 +18,38 @@
  *
  */
 
-#include "config.h"
-#include "qquickwebviewprivateextension_p.h"
+#ifndef qquickwebpage_p_p_h
+#define qquickwebpage_p_p_h
 
-#include "qquickwebpage.h"
-#include "qquickwebview.h"
-#include "qquickwebview_p.h"
+#include "QtSGUpdateQueue.h"
+#include "QtViewInterface.h"
+#include "QtWebPageProxy.h"
+#include "qquickwebpage_p.h"
 
-QQuickWebViewPrivateExtension::QQuickWebViewPrivateExtension(QObject* parent)
-    : QObject(parent) {}
+QT_BEGIN_NAMESPACE
+class QRectF;
+class QSGNode;
+class QString;
+QT_END_NAMESPACE
 
-QQuickWebViewPrivate* QQuickWebViewPrivateExtension::viewPrivate() {
-  return QQuickWebViewPrivate::get(static_cast<QQuickWebView*>(parent()));
-}
+class QQuickWebPage;
+
+class QQuickWebPagePrivate {
+ public:
+  QQuickWebPagePrivate(QQuickWebPage* view);
+
+  void setPageProxy(QtWebPageProxy*);
+
+  void initializeSceneGraphConnections();
+
+  void _q_onAfterSceneRender();
+  void _q_onSceneGraphInitialized();
+  void paintToCurrentGLContext();
+
+  QQuickWebPage* const q;
+  QtWebPageProxy* pageProxy;
+  WebKit::QtSGUpdateQueue sgUpdateQueue;
+  bool paintingIsInitialized;
+};
+
+#endif  // qquickwebpage_p_p_h
