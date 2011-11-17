@@ -1891,6 +1891,16 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                      ApplyPropertyTextEmphasisStyle::createHandler());
 
   setPropertyHandler(
+      CSSPropertyWebkitWrapMargin,
+      ApplyPropertyLength<&RenderStyle::wrapMargin, &RenderStyle::setWrapMargin,
+                          &RenderStyle::initialWrapMargin>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitWrapPadding,
+      ApplyPropertyLength<&RenderStyle::wrapPadding,
+                          &RenderStyle::setWrapPadding,
+                          &RenderStyle::initialWrapPadding>::createHandler());
+
+  setPropertyHandler(
       CSSPropertyZIndex,
       ApplyPropertyAuto<int, &RenderStyle::zIndex, &RenderStyle::setZIndex,
                         &RenderStyle::hasAutoZIndex,
