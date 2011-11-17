@@ -58,6 +58,7 @@ class CSSValue : public RefCounted<CSSValue> {
   bool isPrimitiveValue() const { return m_isPrimitive; }
   bool isValueList() const { return m_isList; }
 
+  bool isAspectRatioValue() const { return m_classType == AspectRatioClass; }
   bool isBorderImageValue() const { return m_classType == BorderImageClass; }
   bool isBorderImageSliceValue() const {
     return m_classType == BorderImageSliceClass;

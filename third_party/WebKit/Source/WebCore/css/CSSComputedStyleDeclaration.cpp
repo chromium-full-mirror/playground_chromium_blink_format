@@ -2132,6 +2132,11 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return getTimingFunctionValue(style->animations());
     case CSSPropertyWebkitAppearance:
       return primitiveValueCache->createValue(style->appearance());
+    case CSSPropertyWebkitAspectRatio:
+      if (!style->hasAspectRatio())
+        return primitiveValueCache->createIdentifierValue(CSSValueNone);
+      return primitiveValueCache->createValue(style->aspectRatio(),
+                                              CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyWebkitBackfaceVisibility:
       return primitiveValueCache->createIdentifierValue(
           (style->backfaceVisibility() == BackfaceVisibilityHidden)
@@ -2372,7 +2377,6 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       break;
 
     /* Unimplemented CSS 3 properties (including CSS3 shorthand properties) */
-    case CSSPropertyWebkitAspectRatio:
     case CSSPropertyWebkitTextEmphasis:
     case CSSPropertyTextLineThrough:
     case CSSPropertyTextLineThroughColor:
