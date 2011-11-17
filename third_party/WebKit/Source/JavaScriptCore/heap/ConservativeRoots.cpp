@@ -26,9 +26,10 @@
 #include "config.h"
 #include "ConservativeRoots.h"
 
+#include "CodeBlock.h"
+#include "DFGCodeBlocks.h"
 #include "JSCell.h"
 #include "JSObject.h"
-#include "JettisonedCodeBlocks.h"
 #include "Structure.h"
 
 namespace JSC {
@@ -116,8 +117,8 @@ void ConservativeRoots::add(void* begin, void* end) {
 
 void ConservativeRoots::add(void* begin,
                             void* end,
-                            JettisonedCodeBlocks& jettisonedCodeBlocks) {
-  genericAddSpan(begin, end, jettisonedCodeBlocks);
+                            DFGCodeBlocks& dfgCodeBlocks) {
+  genericAddSpan(begin, end, dfgCodeBlocks);
 }
 
 }  // namespace JSC
