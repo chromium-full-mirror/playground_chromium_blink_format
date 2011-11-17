@@ -141,6 +141,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   QQuickWebViewExperimental(QQuickWebView* webView);
   virtual ~QQuickWebViewExperimental();
 
+ public Q_SLOTS:
   void setUseTraditionalDesktopBehaviour(bool enable);
 
  private:
