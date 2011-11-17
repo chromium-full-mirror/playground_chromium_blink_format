@@ -736,6 +736,8 @@ void CachedResourceLoader::removeCachedResource(
 
 void CachedResourceLoader::loadDone() {
   m_loadFinishing = false;
+
+  RefPtr<Document> protect(m_document);
   if (frame())
     frame()->loader()->loadDone();
   performPostLoadActions();
