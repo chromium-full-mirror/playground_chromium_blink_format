@@ -185,7 +185,7 @@ JSTestMediaQueryListListener::JSTestMediaQueryListListener(
     Structure* structure,
     JSDOMGlobalObject* globalObject,
     PassRefPtr<TestMediaQueryListListener> impl)
-    : JSDOMWrapper(structure, globalObject), m_impl(impl) {}
+    : JSDOMWrapper(structure, globalObject), m_impl(impl.leakRef()) {}
 
 void JSTestMediaQueryListListener::finishCreation(JSGlobalData& globalData) {
   Base::finishCreation(globalData);
@@ -291,7 +291,7 @@ void JSTestMediaQueryListListenerOwner::finalize(
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestMediaQueryListListener->impl(),
                  jsTestMediaQueryListListener);
-  jsTestMediaQueryListListener->clearImpl();
+  jsTestMediaQueryListListener->releaseImpl();
 }
 
 JSC::JSValue toJS(JSC::ExecState* exec,

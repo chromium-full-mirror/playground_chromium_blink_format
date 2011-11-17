@@ -166,7 +166,7 @@ JSTestEventConstructor::JSTestEventConstructor(
     Structure* structure,
     JSDOMGlobalObject* globalObject,
     PassRefPtr<TestEventConstructor> impl)
-    : JSDOMWrapper(structure, globalObject), m_impl(impl) {}
+    : JSDOMWrapper(structure, globalObject), m_impl(impl.leakRef()) {}
 
 void JSTestEventConstructor::finishCreation(JSGlobalData& globalData) {
   Base::finishCreation(globalData);
@@ -268,7 +268,7 @@ void JSTestEventConstructorOwner::finalize(JSC::Handle<JSC::Unknown> handle,
       static_cast<JSTestEventConstructor*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestEventConstructor->impl(), jsTestEventConstructor);
-  jsTestEventConstructor->clearImpl();
+  jsTestEventConstructor->releaseImpl();
 }
 
 JSC::JSValue toJS(JSC::ExecState* exec,

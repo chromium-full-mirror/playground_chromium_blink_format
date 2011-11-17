@@ -149,7 +149,7 @@ JSTestNamedConstructor::JSTestNamedConstructor(
     Structure* structure,
     JSDOMGlobalObject* globalObject,
     PassRefPtr<TestNamedConstructor> impl)
-    : JSDOMWrapper(structure, globalObject), m_impl(impl) {}
+    : JSDOMWrapper(structure, globalObject), m_impl(impl.leakRef()) {}
 
 void JSTestNamedConstructor::finishCreation(JSGlobalData& globalData) {
   Base::finishCreation(globalData);
@@ -229,7 +229,7 @@ void JSTestNamedConstructorOwner::finalize(JSC::Handle<JSC::Unknown> handle,
       static_cast<JSTestNamedConstructor*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestNamedConstructor->impl(), jsTestNamedConstructor);
-  jsTestNamedConstructor->clearImpl();
+  jsTestNamedConstructor->releaseImpl();
 }
 
 JSC::JSValue toJS(JSC::ExecState* exec,

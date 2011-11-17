@@ -167,7 +167,7 @@ JSTestSerializedScriptValueInterface::JSTestSerializedScriptValueInterface(
     Structure* structure,
     JSDOMGlobalObject* globalObject,
     PassRefPtr<TestSerializedScriptValueInterface> impl)
-    : JSDOMWrapper(structure, globalObject), m_impl(impl) {}
+    : JSDOMWrapper(structure, globalObject), m_impl(impl.leakRef()) {}
 
 void JSTestSerializedScriptValueInterface::finishCreation(
     JSGlobalData& globalData) {
@@ -268,7 +268,7 @@ void JSTestSerializedScriptValueInterfaceOwner::finalize(
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestSerializedScriptValueInterface->impl(),
                  jsTestSerializedScriptValueInterface);
-  jsTestSerializedScriptValueInterface->clearImpl();
+  jsTestSerializedScriptValueInterface->releaseImpl();
 }
 
 JSC::JSValue toJS(JSC::ExecState* exec,
