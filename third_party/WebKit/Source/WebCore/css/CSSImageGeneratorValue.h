@@ -33,9 +33,11 @@
 
 namespace WebCore {
 
+class CachedResourceLoader;
 class Image;
 class RenderObject;
 class StyleGeneratedImage;
+class StyleImage;
 
 struct SizeAndCount {
   SizeAndCount(IntSize newSize = IntSize(), int newCount = 0)
@@ -55,10 +57,15 @@ class CSSImageGeneratorValue : public CSSValue {
   void removeClient(RenderObject*);
   PassRefPtr<Image> image(RenderObject*, const IntSize&);
 
+  StyleImage* generatedOrPendingImage();
   StyleGeneratedImage* generatedImage();
 
   bool isFixedSize() const;
   IntSize fixedSize(const RenderObject*);
+
+  bool isPending() const;
+
+  void loadSubimages(CachedResourceLoader*);
 
  protected:
   CSSImageGeneratorValue(ClassType);
@@ -67,7 +74,7 @@ class CSSImageGeneratorValue : public CSSValue {
   void putImage(const IntSize&, PassRefPtr<Image>);
   const RenderObjectSizeCountMap& clients() const { return m_clients; }
 
-  RefPtr<StyleGeneratedImage> m_image;
+  RefPtr<StyleImage> m_image;
   bool m_accessedImage;
 
   HashCountedSet<IntSize>

@@ -96,6 +96,8 @@ struct FrameData {
 
 class BitmapImage : public Image {
   friend class GeneratedImage;
+  friend class CrossfadeGeneratedImage;
+  friend class GeneratorGeneratedImage;
   friend class GraphicsContext;
 
  public:
