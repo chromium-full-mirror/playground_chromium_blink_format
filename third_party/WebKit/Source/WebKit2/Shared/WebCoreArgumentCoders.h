@@ -267,50 +267,57 @@ struct ArgumentCoder<WebCore::TransformationMatrix> {
 };
 
 template <>
-struct ArgumentCoder<WebCore::MatrixTransformOperation> {
+struct ArgumentCoder<RefPtr<WebCore::MatrixTransformOperation>> {
   static void encode(ArgumentEncoder*,
-                     const WebCore::MatrixTransformOperation&);
-  static bool decode(ArgumentDecoder*, WebCore::MatrixTransformOperation&);
+                     const WebCore::MatrixTransformOperation*);
+  static bool decode(ArgumentDecoder*,
+                     RefPtr<WebCore::MatrixTransformOperation>&);
 };
 
 template <>
-struct ArgumentCoder<WebCore::Matrix3DTransformOperation> {
+struct ArgumentCoder<RefPtr<WebCore::Matrix3DTransformOperation>> {
   static void encode(ArgumentEncoder*,
-                     const WebCore::Matrix3DTransformOperation&);
-  static bool decode(ArgumentDecoder*, WebCore::Matrix3DTransformOperation&);
+                     const WebCore::Matrix3DTransformOperation*);
+  static bool decode(ArgumentDecoder*,
+                     RefPtr<WebCore::Matrix3DTransformOperation>&);
 };
 
 template <>
-struct ArgumentCoder<WebCore::PerspectiveTransformOperation> {
+struct ArgumentCoder<RefPtr<WebCore::PerspectiveTransformOperation>> {
   static void encode(ArgumentEncoder*,
-                     const WebCore::PerspectiveTransformOperation&);
-  static bool decode(ArgumentDecoder*, WebCore::PerspectiveTransformOperation&);
+                     const WebCore::PerspectiveTransformOperation*);
+  static bool decode(ArgumentDecoder*,
+                     RefPtr<WebCore::PerspectiveTransformOperation>&);
 };
 
 template <>
-struct ArgumentCoder<WebCore::RotateTransformOperation> {
+struct ArgumentCoder<RefPtr<WebCore::RotateTransformOperation>> {
   static void encode(ArgumentEncoder*,
-                     const WebCore::RotateTransformOperation&);
-  static bool decode(ArgumentDecoder*, WebCore::RotateTransformOperation&);
+                     const WebCore::RotateTransformOperation*);
+  static bool decode(ArgumentDecoder*,
+                     RefPtr<WebCore::RotateTransformOperation>&);
 };
 
 template <>
-struct ArgumentCoder<WebCore::ScaleTransformOperation> {
-  static void encode(ArgumentEncoder*, const WebCore::ScaleTransformOperation&);
-  static bool decode(ArgumentDecoder*, WebCore::ScaleTransformOperation&);
+struct ArgumentCoder<RefPtr<WebCore::ScaleTransformOperation>> {
+  static void encode(ArgumentEncoder*, const WebCore::ScaleTransformOperation*);
+  static bool decode(ArgumentDecoder*,
+                     RefPtr<WebCore::ScaleTransformOperation>&);
 };
 
 template <>
-struct ArgumentCoder<WebCore::SkewTransformOperation> {
-  static void encode(ArgumentEncoder*, const WebCore::SkewTransformOperation&);
-  static bool decode(ArgumentDecoder*, WebCore::SkewTransformOperation&);
+struct ArgumentCoder<RefPtr<WebCore::SkewTransformOperation>> {
+  static void encode(ArgumentEncoder*, const WebCore::SkewTransformOperation*);
+  static bool decode(ArgumentDecoder*,
+                     RefPtr<WebCore::SkewTransformOperation>&);
 };
 
 template <>
-struct ArgumentCoder<WebCore::TranslateTransformOperation> {
+struct ArgumentCoder<RefPtr<WebCore::TranslateTransformOperation>> {
   static void encode(ArgumentEncoder*,
-                     const WebCore::TranslateTransformOperation&);
-  static bool decode(ArgumentDecoder*, WebCore::TranslateTransformOperation&);
+                     const WebCore::TranslateTransformOperation*);
+  static bool decode(ArgumentDecoder*,
+                     RefPtr<WebCore::TranslateTransformOperation>&);
 };
 
 template <>
