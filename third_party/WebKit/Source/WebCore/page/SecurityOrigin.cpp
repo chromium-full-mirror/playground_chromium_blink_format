@@ -173,9 +173,8 @@ SecurityOrigin::SecurityOrigin(const SecurityOrigin* other)
       m_needsDatabaseIdentifierQuirkForFiles(
           other->m_needsDatabaseIdentifierQuirkForFiles) {}
 
-PassRefPtr<SecurityOrigin> SecurityOrigin::create(const KURL& url,
-                                                  bool forceUnique) {
-  if (forceUnique || shouldTreatAsUniqueOrigin(url)) {
+PassRefPtr<SecurityOrigin> SecurityOrigin::create(const KURL& url) {
+  if (shouldTreatAsUniqueOrigin(url)) {
     RefPtr<SecurityOrigin> origin = adoptRef(new SecurityOrigin());
 
     if (url.protocolIs("file")) {
