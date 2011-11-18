@@ -90,6 +90,8 @@ class DownloadClient : public ResourceHandleClient {
       downloadFailed(downloadDestinationError(response, error->message));
       return;
     }
+
+    m_download->didCreateDestination(destinationURI);
   }
 
   void didReceiveData(ResourceHandle*,
