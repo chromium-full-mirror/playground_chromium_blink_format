@@ -842,44 +842,30 @@ ChromeClientImpl::allowedCompositingTriggers() const {
 }
 #endif
 
-bool ChromeClientImpl::supportsFullscreenForNode(const WebCore::Node* node) {
-  if (m_webView->client() && node->hasTagName(WebCore::HTMLNames::videoTag))
-    return m_webView->client()->supportsFullscreen();
+bool ChromeClientImpl::supportsFullscreenForNode(const Node* node) {
   return false;
 }
 
-void ChromeClientImpl::enterFullscreenForNode(WebCore::Node* node) {
-  if (m_webView->client())
-    m_webView->client()->enterFullscreenForNode(WebNode(node));
+void ChromeClientImpl::enterFullscreenForNode(Node* node) {
+  ASSERT_NOT_REACHED();
 }
 
-void ChromeClientImpl::exitFullscreenForNode(WebCore::Node* node) {
-  if (m_webView->client())
-    m_webView->client()->exitFullscreenForNode(WebNode(node));
+void ChromeClientImpl::exitFullscreenForNode(Node* node) {
+  ASSERT_NOT_REACHED();
 }
 
 #if ENABLE(FULLSCREEN_API)
-bool ChromeClientImpl::supportsFullScreenForElement(
-    const WebCore::Element* element,
-    bool withKeyboard) {
-  return m_webView->page()->settings()->fullScreenEnabled();
+bool ChromeClientImpl::supportsFullScreenForElement(const Element* element,
+                                                    bool withKeyboard) {
+  return true;
 }
 
-void ChromeClientImpl::enterFullScreenForElement(WebCore::Element* element) {
-  // FIXME: Make this code support asynchronous embedder implementations of
-  // enterFullscreenForElement() by restructuring this code to wait for an
-  // ACK.
-  // FIXME: We may need to call these someplace else when window resizes.
-  element->document()->webkitWillEnterFullScreenForElement(element);
-  m_webView->client()->enterFullscreen();
-  element->document()->webkitDidEnterFullScreenForElement(element);
+void ChromeClientImpl::enterFullScreenForElement(Element* element) {
+  m_webView->enterFullScreenForElement(element);
 }
 
-void ChromeClientImpl::exitFullScreenForElement(WebCore::Element* element) {
-  // FIXME: We may need to call these someplace else when window resizes.
-  element->document()->webkitWillExitFullScreenForElement(element);
-  m_webView->client()->exitFullscreen();
-  element->document()->webkitDidExitFullScreenForElement(element);
+void ChromeClientImpl::exitFullScreenForElement(Element* element) {
+  m_webView->exitFullScreenForElement(element);
 }
 
 void ChromeClientImpl::fullScreenRendererChanged(RenderBox*) {

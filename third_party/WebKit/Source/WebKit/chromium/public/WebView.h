@@ -399,10 +399,6 @@ class WebView : public WebWidget {
   virtual void setVisibilityState(WebPageVisibilityState visibilityState,
                                   bool isInitialState) {}
 
-  // Fullscreen -----------------------------------------------------------
-
-  virtual void exitFullscreen() = 0;
-
   // Testing functionality for LayoutTestController -----------------------
 
   // Simulates a compositor lost context.

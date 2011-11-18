@@ -104,6 +104,10 @@ class WebViewImpl : public WebView,
   virtual void willStartLiveResize();
   virtual void resize(const WebSize&);
   virtual void willEndLiveResize();
+  virtual void willEnterFullScreen();
+  virtual void didEnterFullScreen();
+  virtual void willExitFullScreen();
+  virtual void didExitFullScreen();
   virtual void animate(double frameBeginTime);
   virtual void layout();
   virtual void paint(WebCanvas*, const WebRect&);
@@ -218,7 +222,6 @@ class WebViewImpl : public WebView,
                                   unsigned inactiveBackgroundColor,
                                   unsigned inactiveForegroundColor);
   virtual void performCustomContextMenuAction(unsigned action);
-  virtual void exitFullscreen();
 
   // CCLayerTreeHostClient
   virtual void animateAndLayout(double frameBeginTime);
@@ -393,6 +396,9 @@ class WebViewImpl : public WebView,
 
   void loseCompositorContext(int numTimes);
 
+  void enterFullScreenForElement(WebCore::Element*);
+  void exitFullScreenForElement(WebCore::Element*);
+
  private:
   float computePageScaleFactorWithinLimits(float scale);
   WebPoint clampOffsetAtScale(const WebPoint& offset, float scale);
@@ -555,6 +561,12 @@ class WebViewImpl : public WebView,
 
   // If set, the (plugin) node which has mouse capture.
   RefPtr<WebCore::Node> m_mouseCaptureNode;
+
+  // If set, the WebView is transitioning to fullscreen for this element.
+  RefPtr<WebCore::Element> m_provisionalFullScreenElement;
+
+  // If set, the WebView is in fullscreen mode for an element in this frame.
+  RefPtr<WebCore::Frame> m_fullScreenFrame;
 
 #if USE(ACCELERATED_COMPOSITING)
   WebCore::IntRect m_rootLayerScrollDamage;
