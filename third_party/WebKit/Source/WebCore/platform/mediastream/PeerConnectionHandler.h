@@ -41,8 +41,11 @@
 namespace WebCore {
 
 class PeerConnectionHandlerClient;
-class PeerConnectionHandlerInternal;
 class SecurityOrigin;
+
+#if PLATFORM(CHROMIUM)
+class PeerConnectionHandlerInternal;
+#endif
 
 class PeerConnectionHandler {
   WTF_MAKE_NONCOPYABLE(PeerConnectionHandler);
@@ -71,7 +74,11 @@ class PeerConnectionHandler {
                         const String& serverConfiguration,
                         PassRefPtr<SecurityOrigin>);
 
+#if PLATFORM(CHROMIUM)
   OwnPtr<PeerConnectionHandlerInternal> m_private;
+#elif USE(GSTREAMER)
+  PeerConnectionHandlerClient* m_client;
+#endif
 };
 
 }  // namespace WebCore
