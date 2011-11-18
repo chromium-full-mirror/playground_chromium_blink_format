@@ -714,6 +714,7 @@ QString QtWebPageProxy::title() const {
 void QtWebPageProxy::setDrawingAreaSize(const QSize& size) {
   if (!m_webPageProxy->drawingArea())
     return;
+
   m_webPageProxy->drawingArea()->setSize(IntSize(size), IntSize());
 }
 
@@ -876,6 +877,9 @@ void QtWebPageProxy::doneWithTouchEvent(const NativeWebTouchEvent& event,
 void QtWebPageProxy::setVisibleContentRectAndScale(
     const QRectF& visibleContentRect,
     float scale) {
+  if (!m_webPageProxy->drawingArea())
+    return;
+
   QRect alignedVisibleContentRect = visibleContentRect.toAlignedRect();
   m_webPageProxy->drawingArea()->setVisibleContentsRectAndScale(
       alignedVisibleContentRect, scale);
@@ -887,6 +891,9 @@ void QtWebPageProxy::setVisibleContentRectAndScale(
 
 void QtWebPageProxy::setVisibleContentRectTrajectoryVector(
     const QPointF& trajectoryVector) {
+  if (!m_webPageProxy->drawingArea())
+    return;
+
   m_webPageProxy->drawingArea()->setVisibleContentRectTrajectoryVector(
       trajectoryVector);
 }
