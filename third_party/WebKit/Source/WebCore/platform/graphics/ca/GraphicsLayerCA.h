@@ -407,6 +407,15 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
                                        PlatformCALayer* fromLayer,
                                        PlatformCALayer* toLayer);
 
+  bool appendToUncommittedAnimations(const KeyframeValueList&,
+                                     const TransformOperationList&,
+                                     const Animation*,
+                                     const String& animationName,
+                                     const IntSize& boxSize,
+                                     int animationIndex,
+                                     double timeOffset,
+                                     bool isMatrixAnimation);
+
   enum LayerChange {
     NoChange = 0,
     NameChanged = 1 << 1,
