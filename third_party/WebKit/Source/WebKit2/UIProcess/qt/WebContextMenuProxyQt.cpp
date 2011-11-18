@@ -39,14 +39,12 @@ Q_DECLARE_METATYPE(WebKit::WebContextMenuItemData);
 
 namespace WebKit {
 
-WebContextMenuProxyQt::WebContextMenuProxyQt(WebPageProxy* pageProxy,
-                                             QtViewInterface* viewInterface)
-    : m_webPageProxy(pageProxy), m_viewInterface(viewInterface) {}
+WebContextMenuProxyQt::WebContextMenuProxyQt(QtWebPageProxy* pageProxy)
+    : m_webPageProxy(pageProxy) {}
 
 PassRefPtr<WebContextMenuProxyQt> WebContextMenuProxyQt::create(
-    WebPageProxy* pageProxy,
-    QtViewInterface* viewInterface) {
-  return adoptRef(new WebContextMenuProxyQt(pageProxy, viewInterface));
+    QtWebPageProxy* pageProxy) {
+  return adoptRef(new WebContextMenuProxyQt(pageProxy));
 }
 
 void WebContextMenuProxyQt::actionTriggered(bool) {
@@ -73,7 +71,7 @@ void WebContextMenuProxyQt::showContextMenu(
 }
 
 void WebContextMenuProxyQt::hideContextMenu() {
-  m_viewInterface->hideContextMenu();
+  m_webPageProxy->hideContextMenu();
 }
 
 PassOwnPtr<QMenu> WebContextMenuProxyQt::createContextMenu(
