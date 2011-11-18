@@ -1266,7 +1266,8 @@ void FrameLoaderClientQt::dispatchDecidePolicyForNewWindowAction(
     PassRefPtr<WebCore::FormState>,
     const WTF::String&) {
   Q_ASSERT(m_webFrame);
-  QNetworkRequest r(request.toNetworkRequest(m_webFrame));
+  QNetworkRequest r(
+      request.toNetworkRequest(m_frame->loader()->networkingContext()));
   QWebPage* page = m_webFrame->page();
 
   if (!page->d->acceptNavigationRequest(
@@ -1293,7 +1294,8 @@ void FrameLoaderClientQt::dispatchDecidePolicyForNavigationAction(
     const WebCore::ResourceRequest& request,
     PassRefPtr<WebCore::FormState>) {
   Q_ASSERT(m_webFrame);
-  QNetworkRequest r(request.toNetworkRequest(m_webFrame));
+  QNetworkRequest r(
+      request.toNetworkRequest(m_frame->loader()->networkingContext()));
   QWebPage* page = m_webFrame->page();
   PolicyAction result;
 
@@ -1359,7 +1361,7 @@ void FrameLoaderClientQt::startDownload(const WebCore::ResourceRequest& request,
     return;
 
   emit m_webFrame->page()->downloadRequested(
-      request.toNetworkRequest(m_webFrame));
+      request.toNetworkRequest(m_frame->loader()->networkingContext()));
 }
 
 PassRefPtr<Frame> FrameLoaderClientQt::createFrame(

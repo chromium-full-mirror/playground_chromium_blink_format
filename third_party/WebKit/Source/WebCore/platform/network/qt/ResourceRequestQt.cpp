@@ -18,6 +18,7 @@
 */
 
 #include "config.h"
+#include "NetworkingContext.h"
 #include "ResourceRequest.h"
 #include "ThirdPartyCookiesQt.h"
 
@@ -39,10 +40,10 @@ unsigned initializeMaximumHTTPConnectionCountPerHost() {
 }
 
 QNetworkRequest ResourceRequest::toNetworkRequest(
-    QObject* originatingFrame) const {
+    NetworkingContext* context) const {
   QNetworkRequest request;
   request.setUrl(url());
-  request.setOriginatingObject(originatingFrame);
+  request.setOriginatingObject(context ? context->originatingObject() : 0);
 
   const HTTPHeaderMap& headers = httpHeaderFields();
   for (HTTPHeaderMap::const_iterator it = headers.begin(), end = headers.end();
@@ -83,8 +84,7 @@ QNetworkRequest ResourceRequest::toNetworkRequest(
   }
 
   if (!allowCookies() ||
-      !thirdPartyCookiePolicyPermitsForFrame(originatingFrame, url(),
-                                             firstPartyForCookies())) {
+      !thirdPartyCookiePolicyPermits(context, url(), firstPartyForCookies())) {
     request.setAttribute(QNetworkRequest::CookieSaveControlAttribute,
                          QNetworkRequest::Manual);
     request.setAttribute(QNetworkRequest::CookieLoadControlAttribute,
