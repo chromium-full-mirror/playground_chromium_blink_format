@@ -302,6 +302,9 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
                                            const QUrl&,
                                            const QUrl& firstPartyUrl);
 #endif
+
+  static bool defaultHixie76WebSocketProtocolEnabled();
+  static void setHixie76WebSocketProtocolEnabled(QWebPage*, bool);
 };
 
 #endif

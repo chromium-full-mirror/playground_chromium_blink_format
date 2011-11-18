@@ -683,6 +683,9 @@ void LayoutTestController::overridePreference(const QString& name,
   else if (name == "WebKitHyperlinkAuditingEnabled")
     settings->setAttribute(QWebSettings::HyperlinkAuditingEnabled,
                            value.toBool());
+  else if (name == "WebKitHixie76WebSocketProtocolEnabled")
+    DumpRenderTreeSupportQt::setHixie76WebSocketProtocolEnabled(
+        m_topLoadingFrame->page(), value.toBool());
   else
     printf(
         "ERROR: LayoutTestController::overridePreference() does not support "
