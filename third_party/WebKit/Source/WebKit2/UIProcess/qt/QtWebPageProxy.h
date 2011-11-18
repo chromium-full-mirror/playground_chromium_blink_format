@@ -201,11 +201,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   void setNavigatorQtObjectEnabled(bool);
   bool navigatorQtObjectEnabled() const { return m_navigatorQtObjectEnabled; }
 
-  void setViewportInteractionEngine(QtViewportInteractionEngine* engine) {
-    m_interactionEngine = engine;
-    m_panGestureRecognizer.setViewportInteractionEngine(engine);
-    m_pinchGestureRecognizer.setViewportInteractionEngine(engine);
-  }
+  void setViewportInteractionEngine(QtViewportInteractionEngine*);
 
   void postMessageToNavigatorQtObject(const QString&);
 

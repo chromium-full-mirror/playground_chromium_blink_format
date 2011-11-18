@@ -41,6 +41,12 @@ QtTapGestureRecognizer::QtTapGestureRecognizer(
   reset();
 }
 
+void QtTapGestureRecognizer::setViewportInteractionEngine(
+    QtViewportInteractionEngine* engine) {
+  QtGestureRecognizer::setViewportInteractionEngine(engine);
+  reset();
+}
+
 bool QtTapGestureRecognizer::recognize(const QTouchEvent* event,
                                        qint64 eventTimestampMillis) {
   if (event->touchPoints().size() != 1) {
