@@ -50,7 +50,7 @@ class WindowOptions : public QObject {
         m_printLoadedUrls(false),
         m_useTouchWebView(false),
         m_startMaximized(false),
-        m_windowSize(QSize(800, 600)) {}
+        m_windowSize(QSize(980, 735)) {}
 
   void setPrintLoadedUrls(bool enabled) { m_printLoadedUrls = enabled; }
   bool printLoadedUrls() const { return m_printLoadedUrls; }
