@@ -1142,7 +1142,6 @@ void TextureMapperNode::syncCompositingState(
   syncAnimations(graphicsLayer);
 
   computeAllTransforms();
-  computePerspectiveTransformIfNeeded();
   computeTiles();
   computeOverlapsIfNeeded();
 
