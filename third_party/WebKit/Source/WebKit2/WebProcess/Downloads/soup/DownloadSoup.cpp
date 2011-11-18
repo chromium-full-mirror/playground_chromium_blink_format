@@ -51,6 +51,16 @@ class DownloadClient : public ResourceHandleClient {
   }
 
   void didReceiveResponse(ResourceHandle*, const ResourceResponse& response) {
+    m_response = adoptGRef(response.toSoupMessage());
+    m_download->didReceiveResponse(response);
+
+    if (response.httpStatusCode() >= 400) {
+      downloadFailed(downloadNetworkError(
+          ResourceError(errorDomainDownload, response.httpStatusCode(),
+                        response.url().string(), response.httpStatusText())));
+      return;
+    }
+
     String suggestedFilename = response.suggestedFilename();
     if (suggestedFilename.isEmpty()) {
       KURL url = response.url();
@@ -80,9 +90,6 @@ class DownloadClient : public ResourceHandleClient {
       downloadFailed(downloadDestinationError(response, error->message));
       return;
     }
-
-    m_response = adoptGRef(response.toSoupMessage());
-    m_download->didReceiveResponse(response);
   }
 
   void didReceiveData(ResourceHandle*,
