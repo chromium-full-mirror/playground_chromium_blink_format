@@ -45,6 +45,8 @@
 #include "ScriptFunctionCall.h"
 #include "ScriptObject.h"
 #include "Settings.h"
+#include "Timer.h"
+#include <wtf/Deque.h>
 
 namespace WebCore {
 
@@ -52,6 +54,39 @@ static const char* inspectorAttachedHeightSetting = "inspectorAttachedHeight";
 static const unsigned defaultAttachedHeight = 300;
 static const float minimumAttachedHeight = 250.0f;
 static const float maximumAttachedHeightRatio = 0.75f;
+
+class InspectorBackendDispatchTask {
+ public:
+  InspectorBackendDispatchTask(InspectorController* inspectorController)
+      : m_inspectorController(inspectorController),
+        m_timer(this, &InspectorBackendDispatchTask::onTimer) {}
+
+  void dispatch(const String& message) {
+    m_messages.append(message);
+    if (!m_timer.isActive())
+      m_timer.startOneShot(0);
+  }
+
+  void reset() {
+    m_messages.clear();
+    m_timer.stop();
+  }
+
+  void onTimer(Timer<InspectorBackendDispatchTask>*) {
+    if (!m_messages.isEmpty()) {
+      // Dispatch can lead to the timer destruction -> schedule the next shot
+      // first.
+      m_timer.startOneShot(0);
+      m_inspectorController->dispatchMessageFromFrontend(
+          m_messages.takeFirst());
+    }
+  }
+
+ private:
+  InspectorController* m_inspectorController;
+  Timer<InspectorBackendDispatchTask> m_timer;
+  Deque<String> m_messages;
+};
 
 String InspectorFrontendClientLocal::Settings::getProperty(const String&) {
   return String();
@@ -69,6 +104,8 @@ InspectorFrontendClientLocal::InspectorFrontendClientLocal(
       m_frontendScriptState(0),
       m_settings(settings) {
   m_frontendPage->settings()->setAllowFileAccessFromFileURLs(true);
+  m_dispatchTask =
+      adoptPtr(new InspectorBackendDispatchTask(inspectorController));
 }
 
 InspectorFrontendClientLocal::~InspectorFrontendClientLocal() {
@@ -177,7 +214,7 @@ unsigned InspectorFrontendClientLocal::constrainedAttachedWindowHeight(
 }
 
 void InspectorFrontendClientLocal::sendMessageToBackend(const String& message) {
-  m_inspectorController->dispatchMessageFromFrontend(message);
+  m_dispatchTask->dispatch(message);
 }
 
 }  // namespace WebCore
