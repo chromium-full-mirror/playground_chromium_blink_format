@@ -149,7 +149,7 @@ class ExecutableBase : public JSCell {
 
 #if ENABLE(DFG_JIT)
   // Intrinsics are only for calls, currently.
-  virtual DFG::Intrinsic intrinsic() const;
+  DFG::Intrinsic intrinsic() const;
 
   DFG::Intrinsic intrinsicFor(CodeSpecializationKind kind) const {
     if (isCall(kind))
@@ -222,6 +222,10 @@ class NativeExecutable : public ExecutableBase {
 
   static const ClassInfo s_info;
 
+#if ENABLE(DFG_JIT)
+  DFG::Intrinsic intrinsic() const;
+#endif
+
  protected:
 #if ENABLE(JIT)
   void finishCreation(JSGlobalData& globalData,
@@ -239,10 +243,6 @@ class NativeExecutable : public ExecutableBase {
     UNUSED_PARAM(intrinsic);
 #endif
   }
-#endif
-
-#if ENABLE(DFG_JIT)
-  virtual DFG::Intrinsic intrinsic() const;
 #endif
 
   static void finalize(JSCell*);
