@@ -81,7 +81,7 @@ class HTMLElement : public StyledElement {
 
   void click();
 
-  virtual void accessKeyAction(bool sendToAnyElement);
+  virtual void accessKeyAction(bool sendMouseEvents);
 
   bool ieForbidsInsertHTML() const;
 

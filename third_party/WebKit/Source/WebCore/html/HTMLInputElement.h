@@ -292,7 +292,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 
   virtual bool canStartSelection() const;
 
-  virtual void accessKeyAction(bool sendToAnyElement);
+  virtual void accessKeyAction(bool sendMouseEvents);
 
   virtual bool mapToEntry(const QualifiedName& attrName,
                           MappedAttributeEntry& result) const;

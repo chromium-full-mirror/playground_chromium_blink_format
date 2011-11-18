@@ -493,7 +493,6 @@ WEBKIT_VERSION_1_3
 
 @interface DOMHTMLAnchorElement : DOMHTMLElement
 WEBKIT_VERSION_1_3
-@property(copy) NSString* accessKey;
 @property(copy) NSString* charset;
 @property(copy) NSString* coords;
 @property(copy) NSString* href;
@@ -538,7 +537,6 @@ WEBKIT_VERSION_1_3
 
 @interface DOMHTMLAreaElement : DOMHTMLElement
 WEBKIT_VERSION_1_3
-@property(copy) NSString* accessKey;
 @property(copy) NSString* alt;
 @property(copy) NSString* coords;
 @property(copy) NSString* href;
@@ -592,7 +590,6 @@ WEBKIT_VERSION_1_3
 @interface DOMHTMLButtonElement : DOMHTMLElement
 WEBKIT_VERSION_1_3
 @property(readonly, retain) DOMHTMLFormElement* form;
-@property(copy) NSString* accessKey;
 @property BOOL disabled;
 @property(copy) NSString* name;
 @property(readonly, copy) NSString* type;
@@ -663,6 +660,7 @@ WEBKIT_VERSION_1_3
 
 @interface DOMHTMLElement : DOMElement
 WEBKIT_VERSION_1_3
+@property(copy) NSString* accessKey;
 @property(copy) NSString* title;
 @property(copy) NSString* idName;
 @property(copy) NSString* lang;
@@ -813,7 +811,6 @@ WEBKIT_VERSION_1_3
 @property BOOL defaultChecked;
 @property(readonly, retain) DOMHTMLFormElement* form;
 @property(copy) NSString* accept;
-@property(copy) NSString* accessKey;
 @property(copy) NSString* align;
 @property(copy) NSString* alt;
 @property BOOL checked;
@@ -858,14 +855,12 @@ WEBKIT_VERSION_1_3
 @interface DOMHTMLLabelElement : DOMHTMLElement
 WEBKIT_VERSION_1_3
 @property(readonly, retain) DOMHTMLFormElement* form;
-@property(copy) NSString* accessKey;
 @property(copy) NSString* htmlFor;
 @end
 
 @interface DOMHTMLLegendElement : DOMHTMLElement
 WEBKIT_VERSION_1_3
 @property(readonly, retain) DOMHTMLFormElement* form;
-@property(copy) NSString* accessKey;
 @property(copy) NSString* align;
 @end
 
@@ -1132,7 +1127,6 @@ WEBKIT_VERSION_1_3
 WEBKIT_VERSION_1_3
 @property(copy) NSString* defaultValue;
 @property(readonly, retain) DOMHTMLFormElement* form;
-@property(copy) NSString* accessKey;
 @property int cols;
 @property BOOL disabled;
 @property(copy) NSString* name;

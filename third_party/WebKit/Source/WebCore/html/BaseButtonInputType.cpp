@@ -84,12 +84,12 @@ RenderObject* BaseButtonInputType::createRenderer(RenderArena* arena,
 
 // FIXME: Could share this with BaseCheckableInputType and RangeInputType if we
 // had a common base class.
-void BaseButtonInputType::accessKeyAction(bool sendToAnyElement) {
-  InputType::accessKeyAction(sendToAnyElement);
+void BaseButtonInputType::accessKeyAction(bool sendMouseEvents) {
+  InputType::accessKeyAction(sendMouseEvents);
 
-  // Send mouse button events if the caller specified sendToAnyElement.
+  // Send mouse button events if the caller specified sendMouseEvents.
   // FIXME: The comment above is no good. It says what we do, but not why.
-  element()->dispatchSimulatedClick(0, sendToAnyElement);
+  element()->dispatchSimulatedClick(0, sendMouseEvents);
 }
 
 bool BaseButtonInputType::storesValueSeparateFromAttribute() {

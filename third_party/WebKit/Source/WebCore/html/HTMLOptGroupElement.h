@@ -57,7 +57,7 @@ class HTMLOptGroupElement : public HTMLFormControlElement {
                                Node* afterChange = 0,
                                int childCountDelta = 0);
 
-  virtual void accessKeyAction(bool sendToAnyElement);
+  virtual void accessKeyAction(bool sendMouseEvents);
 
   virtual RenderStyle* nonRendererRenderStyle() const;
 
