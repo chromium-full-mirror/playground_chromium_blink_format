@@ -49,6 +49,7 @@ QT_END_NAMESPACE
 class QtWebError;
 class QWebPreferences;
 class QWKHistory;
+class QQuickWebPage;
 
 using namespace WebKit;
 
@@ -74,7 +75,8 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
     WebActionCount
   };
 
-  QtWebPageProxy(WebKit::QtViewInterface*,
+  QtWebPageProxy(QQuickWebPage*,
+                 WebKit::QtViewInterface*,
                  WebKit::QtViewportInteractionEngine* = 0,
                  WebKit::QtPolicyInterface* = 0,
                  WKContextRef = 0,
@@ -218,6 +220,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
 
   QWKHistory* history() const;
   QtViewInterface* viewInterface() const { return m_viewInterface; }
+  QQuickWebPage* qmlWebPage() const { return m_qmlWebPage; }
 
   void handleDownloadRequest(DownloadProxy*);
   void init();
@@ -235,6 +238,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   Q_SIGNAL void receivedMessageFromNavigatorQtObject(const QVariantMap&);
 
  protected:
+  QQuickWebPage* m_qmlWebPage;
   RefPtr<WebKit::WebPageProxy> m_webPageProxy;
   WebKit::QtViewInterface* const m_viewInterface;
   QtViewportInteractionEngine* m_interactionEngine;
