@@ -42,6 +42,7 @@
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/RefPtr.h>
+#include <wtf/Vector.h>
 #include <wtf/text/TextPosition.h>
 
 namespace JSC {
@@ -87,6 +88,7 @@ class ScriptDebugServer : protected JSC::Debugger {
   void stepOverStatement();
   void stepOutOfFunction();
 
+  bool canSetScriptSource();
   bool setScriptSource(const String& sourceID,
                        const String& newContent,
                        bool preview,
