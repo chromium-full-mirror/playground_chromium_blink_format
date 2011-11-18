@@ -588,7 +588,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
       AssemblyHelpers::Address(GPRInfo::regT0,
                                CodeBlock::offsetOfSpeculativeSuccessCounter()));
 
-  m_jit.move(AssemblyHelpers::TrustedImmPtr(m_jit.codeBlock()->alternative()),
+  m_jit.move(AssemblyHelpers::TrustedImmPtr(m_jit.baselineCodeBlock()),
              GPRInfo::regT0);
 
   AssemblyHelpers::Jump fewFails = m_jit.branch32(
@@ -612,9 +612,8 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
   lowFailRate.link(&m_jit);
 
   m_jit.store32(
-      AssemblyHelpers::Imm32(m_jit.codeBlock()
-                                 ->alternative()
-                                 ->counterValueForOptimizeAfterLongWarmUp()),
+      AssemblyHelpers::Imm32(
+          m_jit.baselineCodeBlock()->counterValueForOptimizeAfterLongWarmUp()),
       AssemblyHelpers::Address(GPRInfo::regT0,
                                CodeBlock::offsetOfExecuteCounter()));
 
@@ -633,10 +632,9 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
 
   // 14) Fix call frame (s).
 
-  ASSERT(m_jit.codeBlock()->alternative()->getJITType() ==
-         JITCode::BaselineJIT);
+  ASSERT(m_jit.baselineCodeBlock()->getJITType() == JITCode::BaselineJIT);
   m_jit.storePtr(
-      AssemblyHelpers::TrustedImmPtr(m_jit.codeBlock()->alternative()),
+      AssemblyHelpers::TrustedImmPtr(m_jit.baselineCodeBlock()),
       AssemblyHelpers::addressFor((VirtualRegister)RegisterFile::CodeBlock));
 
   for (CodeOrigin codeOrigin = exit.m_codeOrigin; codeOrigin.inlineCallFrame;
