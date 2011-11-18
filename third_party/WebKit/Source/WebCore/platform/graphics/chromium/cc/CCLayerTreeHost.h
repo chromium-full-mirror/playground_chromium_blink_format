@@ -204,9 +204,6 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   void paintMaskAndReplicaForRenderSurface(LayerChromium*);
 
   void updateLayers(LayerChromium*);
-  void updateCompositorResources(LayerChromium*,
-                                 GraphicsContext3D*,
-                                 CCTextureUpdater&);
   void clearPendingUpdate();
 
   int m_compositorIdentifier;
