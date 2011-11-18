@@ -50,6 +50,7 @@ class QtWebError;
 class QWebPreferences;
 class QWKHistory;
 class QQuickWebPage;
+class QQuickWebView;
 
 using namespace WebKit;
 
@@ -76,6 +77,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   };
 
   QtWebPageProxy(QQuickWebPage*,
+                 QQuickWebView*,
                  WebKit::QtViewInterface*,
                  WebKit::QtViewportInteractionEngine* = 0,
                  WebKit::QtPolicyInterface* = 0,
@@ -230,7 +232,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
 
  public Q_SLOTS:
   void navigationStateChanged();
-  void didReceiveDownloadResponse(QWebDownloadItem*);
+  void didReceiveDownloadResponse(QWebDownloadItem* downloadItem);
 
  public:
   Q_SIGNAL void zoomableAreaFound(const QRect&);
@@ -239,6 +241,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
 
  protected:
   QQuickWebPage* m_qmlWebPage;
+  QQuickWebView* m_qmlWebView;
   RefPtr<WebKit::WebPageProxy> m_webPageProxy;
   WebKit::QtViewInterface* const m_viewInterface;
   QtViewportInteractionEngine* m_interactionEngine;
