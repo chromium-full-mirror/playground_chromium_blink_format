@@ -670,7 +670,8 @@ static inline void _ewk_tiled_backing_store_model_matrix_create(
 
   priv->model.matrix = ewk_tile_matrix_new(
       tileUnusedCache, priv->model.current.columns, priv->model.current.rows,
-      priv->colorSpace, _ewk_tiled_backing_store_render, priv);
+      priv->view.tile.zoom, priv->colorSpace, _ewk_tiled_backing_store_render,
+      priv);
 }
 
 static void _ewk_tiled_backing_store_smart_member_del(
@@ -1386,6 +1387,9 @@ static void _ewk_tiled_backing_store_smart_calculate(
 
   ewk_tile_matrix_freeze(priv->model.matrix);
 
+  if (priv->changed.model && !priv->changed.size)
+    ewk_tile_matrix_invalidate(priv->model.matrix);
+
   if (!priv->render.suspend && priv->changed.model) {
     unsigned long columns, rows;
 
@@ -1577,6 +1581,8 @@ static Eina_Bool _ewk_tiled_backing_store_zoom_set_internal(
   // todo: check currentX [0, w]...
   priv->view.offset.zoomCenter.x = currentX;
   priv->view.offset.zoomCenter.y = currentY;
+
+  ewk_tile_matrix_zoom_level_set(priv->model.matrix, *zoom);
 
   if (!priv->view.width || !priv->view.height) {
     priv->view.offset.base.x = 0;
