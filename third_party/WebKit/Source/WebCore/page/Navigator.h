@@ -31,6 +31,7 @@ namespace WebCore {
 class DOMMimeTypeArray;
 class DOMPluginArray;
 class Frame;
+class GamepadList;
 class Geolocation;
 class PointerLock;
 class NavigatorUserMediaErrorCallback;
@@ -80,6 +81,10 @@ class Navigator : public NavigatorBase, public RefCounted<Navigator> {
                                   PassRefPtr<NavigatorUserMediaSuccessCallback>,
                                   PassRefPtr<NavigatorUserMediaErrorCallback>,
                                   ExceptionCode&);
+#endif
+
+#if ENABLE(GAMEPAD)
+  GamepadList* webkitGamepads();
 #endif
 
  private:
