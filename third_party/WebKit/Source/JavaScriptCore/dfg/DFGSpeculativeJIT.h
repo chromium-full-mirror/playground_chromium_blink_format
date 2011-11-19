@@ -953,6 +953,12 @@ class SpeculativeJIT {
   void nonSpeculativeNonPeepholeStrictEq(Node&, bool invert = false);
   bool nonSpeculativeStrictEq(Node&, bool invert = false);
 
+  void compileInstanceOfForObject(Node&,
+                                  GPRReg valueReg,
+                                  GPRReg prototypeReg,
+                                  GPRReg scratchAndResultReg);
+  void compileInstanceOf(Node&);
+
   MacroAssembler::Address addressOfCallData(int idx) {
     return MacroAssembler::Address(
         GPRInfo::callFrameRegister,
