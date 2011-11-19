@@ -997,10 +997,7 @@ bool ScrollView::isScrollCornerVisible() const {
   return !scrollCornerRect().isEmpty();
 }
 
-void ScrollView::scrollbarStyleChanged(int, bool forceUpdate) {
-  if (!forceUpdate)
-    return;
-
+void ScrollView::scrollbarStyleChanged() {
   contentsResized();
   updateScrollbars(scrollOffset());
 }

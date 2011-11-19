@@ -166,7 +166,7 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
     return false;
   }  // If we return true, ScrollAnimatorMac will keep cycling a timer forever,
      // waiting for a good time to animate.
-  virtual void scrollbarStyleChanged(int newStyle, bool forceUpdate);
+  virtual void scrollbarStyleChanged();
   virtual void zoomAnimatorTransformChanged(float,
                                             float,
                                             float,
