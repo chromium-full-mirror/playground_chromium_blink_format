@@ -265,13 +265,42 @@ bool WebGraphicsLayer::addAnimation(const KeyframeValueList& valueList,
                                     const Animation* anim,
                                     const String& keyframesName,
                                     double timeOffset) {
-  return false;
+  if (!anim || anim->isEmptyOrZeroDuration() || valueList.size() < 2 ||
+      (valueList.property() != AnimatedPropertyWebkitTransform &&
+       valueList.property() != AnimatedPropertyOpacity))
+    return false;
+
+  WebLayerAnimation webAnimation(valueList);
+  webAnimation.name = keyframesName;
+  webAnimation.operation = WebLayerAnimation::AddAnimation;
+  webAnimation.boxSize = boxSize;
+  webAnimation.animation = Animation::create(anim);
+  webAnimation.startTime = WTF::currentTime() - timeOffset;
+  m_layerInfo.animations.append(webAnimation);
+
+  m_hasPendingAnimations = true;
+  notifyChange();
+
+  return true;
 }
 
 void WebGraphicsLayer::pauseAnimation(const String& animationName,
-                                      double timeOffset) {}
+                                      double timeOffset) {
+  WebLayerAnimation animation;
+  animation.name = animationName;
+  animation.operation = WebLayerAnimation::PauseAnimation;
+  animation.startTime = WTF::currentTime() - timeOffset;
+  m_layerInfo.animations.append(animation);
+  notifyChange();
+}
 
-void WebGraphicsLayer::removeAnimation(const String& animationName) {}
+void WebGraphicsLayer::removeAnimation(const String& animationName) {
+  WebLayerAnimation animation;
+  animation.name = animationName;
+  animation.operation = WebLayerAnimation::RemoveAnimation;
+  m_layerInfo.animations.append(animation);
+  notifyChange();
+}
 
 void WebGraphicsLayer::setContentsNeedsDisplay() {
   setContentsToImage(0);
@@ -378,6 +407,7 @@ void WebGraphicsLayer::syncCompositingStateForThisLayerOnly() {
   m_layerInfo.imageIsUpdated = false;
   if (m_hasPendingAnimations)
     notifyAnimationStarted(WTF::currentTime());
+  m_layerInfo.animations.clear();
   m_hasPendingAnimations = false;
 }
 
