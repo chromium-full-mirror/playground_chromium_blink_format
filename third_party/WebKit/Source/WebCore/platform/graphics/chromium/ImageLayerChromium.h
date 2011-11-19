@@ -53,6 +53,7 @@ class ImageLayerChromium : public TiledLayerChromium {
 
   virtual bool drawsContent() const;
   virtual void paintContentsIfDirty();
+  virtual bool needsContentsScale() const;
 
   void setContents(Image* image);
 

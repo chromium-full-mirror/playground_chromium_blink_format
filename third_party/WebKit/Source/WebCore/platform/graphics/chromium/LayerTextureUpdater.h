@@ -62,7 +62,8 @@ class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
   virtual SampledTexelFormat sampledTexelFormat(GC3Denum textureFormat) = 0;
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
-                               int borderTexels) = 0;
+                               int borderTexels,
+                               float contentsScale) = 0;
   virtual void updateTextureRect(GraphicsContext3D*,
                                  TextureAllocator*,
                                  ManagedTexture*,

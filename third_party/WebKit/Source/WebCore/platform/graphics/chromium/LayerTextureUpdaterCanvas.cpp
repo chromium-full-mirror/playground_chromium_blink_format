@@ -107,11 +107,27 @@ LayerTextureUpdaterCanvas::LayerTextureUpdaterCanvas(
     : m_painter(painter) {}
 
 void LayerTextureUpdaterCanvas::paintContents(GraphicsContext& context,
-                                              const IntRect& contentRect) {
+                                              const IntRect& contentRect,
+                                              float contentsScale) {
   context.translate(-contentRect.x(), -contentRect.y());
   {
     TRACE_EVENT("LayerTextureUpdaterCanvas::paint", this, 0);
-    m_painter->paint(context, contentRect);
+
+    IntRect scaledContentRect = contentRect;
+
+    if (contentsScale != 1.0) {
+      context.save();
+      context.scale(FloatSize(contentsScale, contentsScale));
+
+      FloatRect rect = contentRect;
+      rect.scale(1 / contentsScale);
+      scaledContentRect = enclosingIntRect(rect);
+    }
+
+    m_painter->paint(context, scaledContentRect);
+
+    if (contentsScale != 1.0)
+      context.restore();
   }
   m_contentRect = contentRect;
 }
@@ -138,7 +154,8 @@ LayerTextureUpdaterBitmap::sampledTexelFormat(GC3Denum textureFormat) {
 
 void LayerTextureUpdaterBitmap::prepareToUpdate(const IntRect& contentRect,
                                                 const IntSize& tileSize,
-                                                int borderTexels) {
+                                                int borderTexels,
+                                                float contentsScale) {
   m_texSubImage.setSubImageSize(tileSize);
 
   m_canvas.resize(contentRect.size());
@@ -149,7 +166,7 @@ void LayerTextureUpdaterBitmap::prepareToUpdate(const IntRect& contentRect,
       borderTexels ? PlatformCanvas::Painter::GrayscaleText
                    : PlatformCanvas::Painter::SubpixelText;
   PlatformCanvas::Painter canvasPainter(&m_canvas, textOption);
-  paintContents(*canvasPainter.context(), contentRect);
+  paintContents(*canvasPainter.context(), contentRect, contentsScale);
 }
 
 void LayerTextureUpdaterBitmap::updateTextureRect(GraphicsContext3D* context,
@@ -185,12 +202,13 @@ LayerTextureUpdaterSkPicture::sampledTexelFormat(GC3Denum textureFormat) {
 
 void LayerTextureUpdaterSkPicture::prepareToUpdate(const IntRect& contentRect,
                                                    const IntSize& tileSize,
-                                                   int borderTexels) {
+                                                   int borderTexels,
+                                                   float contentsScale) {
   SkCanvas* canvas =
       m_picture.beginRecording(contentRect.width(), contentRect.height());
   PlatformContextSkia platformContext(canvas);
   GraphicsContext graphicsContext(&platformContext);
-  paintContents(graphicsContext, contentRect);
+  paintContents(graphicsContext, contentRect, contentsScale);
   m_picture.endRecording();
 }
 

@@ -218,6 +218,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   virtual void bindContentsTexture() {}
   virtual void pageScaleChanged() { m_pageScaleDirty = true; }
   virtual void protectVisibleTileTextures() {}
+  virtual bool needsContentsScale() const { return false; }
 
   // These exist just for debugging (via drawDebugBorder()).
   void setDebugBorderColor(const Color&);
@@ -258,6 +259,8 @@ class LayerChromium : public RefCounted<LayerChromium> {
   void setDrawableContentRect(const IntRect& rect) {
     m_drawableContentRect = rect;
   }
+  float contentsScale() const { return m_contentsScale; }
+  void setContentsScale(float);
 
   // Returns true if any of the layer's descendants has content to draw.
   bool descendantDrawsContent();
@@ -347,6 +350,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   TransformationMatrix m_drawTransform;
   TransformationMatrix m_screenSpaceTransform;
   IntRect m_drawableContentRect;
+  float m_contentsScale;
 
   String m_name;
 
