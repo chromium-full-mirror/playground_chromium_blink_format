@@ -59,7 +59,7 @@ class JSActivation : public JSVariableObject {
 
   static void visitChildren(JSCell*, SlotVisitor&);
 
-  virtual bool isDynamicScope(bool& requiresDynamicChecks) const;
+  bool isDynamicScope(bool& requiresDynamicChecks) const;
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
