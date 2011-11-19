@@ -37,7 +37,7 @@ void WebLayerInfo::encode(CoreIPC::ArgumentEncoder* encoder) const {
   encoder->encode(CoreIPC::In(id, name, parent, children, flags, replica, mask,
                               imageBackingStoreID));
   encoder->encode(CoreIPC::In(pos, size, transform, opacity, anchorPoint,
-                              childrenTransform, contentsRect, animations));
+                              childrenTransform, contentsRect));
 }
 
 bool WebLayerInfo::decode(CoreIPC::ArgumentDecoder* decoder,
@@ -48,11 +48,10 @@ bool WebLayerInfo::decode(CoreIPC::ArgumentDecoder* decoder,
                                     info.children, info.flags, info.replica,
                                     info.mask, info.imageBackingStoreID)))
     return false;
-  if (!decoder->decode(CoreIPC::Out(
-          info.pos, info.size, info.transform, info.opacity, info.anchorPoint,
-          info.childrenTransform, info.contentsRect, info.animations)))
+  if (!decoder->decode(CoreIPC::Out(info.pos, info.size, info.transform,
+                                    info.opacity, info.anchorPoint,
+                                    info.childrenTransform, info.contentsRect)))
     return false;
-
   return true;
 }
 
@@ -75,26 +74,6 @@ bool WebLayerUpdateInfo::decode(CoreIPC::ArgumentDecoder* decoder,
                                 WebLayerUpdateInfo& info) {
   return decoder->decode(
       CoreIPC::Out(info.layerID, info.rect, info.bitmapHandle));
-}
-
-void WebLayerAnimation::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encodeEnum(operation);
-  encoder->encode(keyframeList);
-  encoder->encode(
-      CoreIPC::In(name, startTime, boxSize, animation, keyframeList));
-}
-
-bool WebLayerAnimation::decode(CoreIPC::ArgumentDecoder* decoder,
-                               WebLayerAnimation& info) {
-  if (!decoder->decodeEnum(info.operation))
-    return false;
-  if (!decoder->decode(info.keyframeList))
-    return false;
-  if (!decoder->decode(CoreIPC::Out(info.name, info.startTime, info.boxSize,
-                                    info.animation)))
-    return false;
-
-  return true;
 }
 }
 #endif
