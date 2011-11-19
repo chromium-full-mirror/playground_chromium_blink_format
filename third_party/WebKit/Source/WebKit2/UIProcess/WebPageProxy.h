@@ -866,6 +866,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                             String originIdentifier);
   void runModal();
   void notifyScrollerThumbIsVisibleInRect(const WebCore::IntRect&);
+  void recommendedScrollbarStyleDidChange(int32_t newStyle);
   void didChangeScrollbarsForMainFrame(bool hasHorizontalScrollbar,
                                        bool hasVerticalScrollbar);
   void didChangeScrollOffsetPinningForMainFrame(bool pinnedToLeftSide,

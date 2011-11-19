@@ -268,6 +268,7 @@ class WebChromeClient : public WebCore::ChromeClient {
 
   virtual void notifyScrollerThumbIsVisibleInRect(
       const WebCore::IntRect&) OVERRIDE;
+  virtual void recommendedScrollbarStyleDidChange(int32_t newStyle) OVERRIDE;
   virtual bool shouldRubberBandInDirection(
       WebCore::ScrollDirection) const OVERRIDE;
 

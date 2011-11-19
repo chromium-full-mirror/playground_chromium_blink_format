@@ -336,6 +336,7 @@ class FrameView : public ScrollView {
   void flushAnyPendingPostLayoutTasks();
 
   virtual bool shouldSuspendScrollAnimations() const;
+  virtual void scrollbarStyleChanged(int newStyle, bool forceUpdate);
 
   void setAnimatorsAreActive();
 
