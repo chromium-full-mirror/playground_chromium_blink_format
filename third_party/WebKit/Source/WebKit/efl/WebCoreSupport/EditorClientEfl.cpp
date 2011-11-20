@@ -124,17 +124,7 @@ void EditorClientEfl::respondToChangedContents() {
   ewk_frame_editor_client_contents_changed(frame);
 }
 
-void EditorClientEfl::respondToChangedSelection() {
-  Evas_Object* frame = ewk_view_frame_focused_get(m_view);
-
-  if (!frame)
-    frame = ewk_view_frame_main_get(m_view);
-
-  if (!frame)
-    return;
-
-  WebCore::Frame* coreFrame = EWKPrivate::coreFrame(frame);
-
+void EditorClientEfl::respondToChangedSelection(Frame* coreFrame) {
   if (!coreFrame)
     return;
 
@@ -142,7 +132,8 @@ void EditorClientEfl::respondToChangedSelection() {
       coreFrame->editor()->ignoreCompositionSelectionChange())
     return;
 
-  ewk_frame_editor_client_selection_changed(frame);
+  Evas_Object* webFrame = EWKPrivate::kitFrame(coreFrame);
+  ewk_frame_editor_client_selection_changed(webFrame);
 }
 
 void EditorClientEfl::didEndEditing() {

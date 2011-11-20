@@ -459,8 +459,7 @@ void EditorClientWx::textDidChangeInTextArea(Element*) {
   notImplemented();
 }
 
-void EditorClientWx::respondToChangedSelection() {
-  Frame* frame = m_page->focusController()->focusedOrMainFrame();
+void EditorClientWx::respondToChangedSelection(Frame* frame) {
   if (frame) {
     wxWebView* webKitWin = dynamic_cast<wxWebView*>(
         frame->view()->hostWindow()->platformPageClient());
