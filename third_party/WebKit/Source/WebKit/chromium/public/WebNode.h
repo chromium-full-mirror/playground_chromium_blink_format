@@ -85,6 +85,7 @@ class WebNode {
     XPathNamespaceNode,
     ShadowRootNode
   };
+
   WEBKIT_EXPORT NodeType nodeType() const;
   WEBKIT_EXPORT WebNode parentNode() const;
   WEBKIT_EXPORT WebString nodeName() const;
@@ -103,6 +104,7 @@ class WebNode {
   WEBKIT_EXPORT bool isFocusable() const;
   WEBKIT_EXPORT bool isContentEditable() const;
   WEBKIT_EXPORT bool isElementNode() const;
+  WEBKIT_EXPORT bool hasEventListeners(const WebString& eventType) const;
   WEBKIT_EXPORT void addEventListener(const WebString& eventType,
                                       WebDOMEventListener* listener,
                                       bool useCapture);
