@@ -1159,6 +1159,14 @@ static JSValueRef getIsMultiSelectableCallback(JSContextRef context,
                             toAXElement(thisObject)->isMultiSelectable());
 }
 
+static JSValueRef getIsSelectedOptionActiveCallback(JSContextRef context,
+                                                    JSObjectRef thisObject,
+                                                    JSStringRef,
+                                                    JSValueRef*) {
+  return JSValueMakeBoolean(context,
+                            toAXElement(thisObject)->isSelectedOptionActive());
+}
+
 static JSValueRef getIsExpandedCallback(JSContextRef context,
                                         JSObjectRef thisObject,
                                         JSStringRef,
@@ -1486,6 +1494,8 @@ JSClassRef AccessibilityUIElement::getJSClass() {
       {"isSelectable", getIsSelectableCallback, 0,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"isMultiSelectable", getIsMultiSelectableCallback, 0,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"isSelectedOptionActive", getIsSelectedOptionActiveCallback, 0,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"isExpanded", getIsExpandedCallback, 0,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
