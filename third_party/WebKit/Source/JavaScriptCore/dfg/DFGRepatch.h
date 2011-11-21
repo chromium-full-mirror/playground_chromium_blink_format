@@ -66,8 +66,26 @@ void dfgLinkFor(ExecState*,
                 JSFunction* callee,
                 MacroAssemblerCodePtr,
                 CodeSpecializationKind);
+void dfgResetGetByID(RepatchBuffer&, StructureStubInfo&);
+void dfgResetPutByID(RepatchBuffer&, StructureStubInfo&);
 }
 }  // namespace JSC::DFG
 
-#endif
-#endif
+#else  // ENABLE(DFG_JIT)
+
+#include <wtf/Assertions.h>
+
+namespace JSC {
+namespace DFG {
+
+void dfgResetGetByID(RepatchBuffer&, StructureStubInfo&) {
+  ASSERT_NOT_REACHED();
+}
+void dfgResetPutByID(RepatchBuffer&, StructureStubInfo&) {
+  ASSERT_NOT_REACHED();
+}
+}
+}  // namespace JSC::DFG
+
+#endif  // ENABLE(DFG_JIT)
+#endif  // DFGRepatch_h

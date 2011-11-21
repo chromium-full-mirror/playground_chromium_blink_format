@@ -322,6 +322,8 @@ class JIT : private JSInterfaceJIT {
     return jit.privateCompileCTINativeCall(globalData, func);
   }
 
+  static void resetPatchGetById(RepatchBuffer&, StructureStubInfo*);
+  static void resetPatchPutById(RepatchBuffer&, StructureStubInfo*);
   static void patchGetByIdSelf(CodeBlock* codeblock,
                                StructureStubInfo*,
                                Structure*,

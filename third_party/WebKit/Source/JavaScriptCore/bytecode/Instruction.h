@@ -144,7 +144,7 @@ struct PolymorphicAccessStructureList {
                 isDirect);
   }
 
-  void visitAggregate(SlotVisitor& visitor, int count) {
+  bool visitWeak(int count) {
     for (int i = 0; i < count; ++i) {
       PolymorphicStubInfo& info = list[i];
       if (!info.base) {
@@ -153,12 +153,15 @@ struct PolymorphicAccessStructureList {
         continue;
       }
 
-      visitor.append(&info.base);
-      if (info.u.proto && !info.isChain)
-        visitor.append(&info.u.proto);
-      if (info.u.chain && info.isChain)
-        visitor.append(&info.u.chain);
+      if (!Heap::isMarked(info.base.get()))
+        return false;
+      if (info.u.proto && !info.isChain && !Heap::isMarked(info.u.proto.get()))
+        return false;
+      if (info.u.chain && info.isChain && !Heap::isMarked(info.u.chain.get()))
+        return false;
     }
+
+    return true;
   }
 };
 

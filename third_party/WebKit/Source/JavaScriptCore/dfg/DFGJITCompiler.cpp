@@ -171,22 +171,22 @@ void JITCompiler::link(LinkBuffer& linkBuffer) {
     CodeLocationCall callReturnLocation =
         linkBuffer.locationOf(m_propertyAccesses[i].m_functionCall);
     info.callReturnLocation = callReturnLocation;
-    info.u.unset.deltaCheckImmToCall = differenceBetweenCodePtr(
+    info.deltaCheckImmToCall = differenceBetweenCodePtr(
         linkBuffer.locationOf(m_propertyAccesses[i].m_deltaCheckImmToCall),
         callReturnLocation);
     info.deltaCallToStructCheck = differenceBetweenCodePtr(
         callReturnLocation,
         linkBuffer.locationOf(m_propertyAccesses[i].m_deltaCallToStructCheck));
 #if USE(JSVALUE64)
-    info.u.unset.deltaCallToLoadOrStore = differenceBetweenCodePtr(
+    info.deltaCallToLoadOrStore = differenceBetweenCodePtr(
         callReturnLocation,
         linkBuffer.locationOf(m_propertyAccesses[i].m_deltaCallToLoadOrStore));
 #else
-    info.u.unset.deltaCallToTagLoadOrStore = differenceBetweenCodePtr(
+    info.deltaCallToTagLoadOrStore = differenceBetweenCodePtr(
         callReturnLocation,
         linkBuffer.locationOf(
             m_propertyAccesses[i].m_deltaCallToTagLoadOrStore));
-    info.u.unset.deltaCallToPayloadLoadOrStore = differenceBetweenCodePtr(
+    info.deltaCallToPayloadLoadOrStore = differenceBetweenCodePtr(
         callReturnLocation,
         linkBuffer.locationOf(
             m_propertyAccesses[i].m_deltaCallToPayloadLoadOrStore));

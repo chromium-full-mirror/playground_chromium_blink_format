@@ -358,8 +358,9 @@ operationGetMethodOptimizeWithReturnAddress(ExecState* exec,
   PropertySlot slot(baseValue);
   JSValue result = baseValue.get(exec, *propertyName, slot);
 
+  CodeBlock* codeBlock = exec->codeBlock();
   MethodCallLinkInfo& methodInfo =
-      exec->codeBlock()->getMethodCallLinkInfo(returnAddress);
+      codeBlock->getMethodCallLinkInfo(returnAddress);
   if (methodInfo.seenOnce())
     dfgRepatchGetMethod(exec, baseValue, *propertyName, slot, methodInfo);
   else
