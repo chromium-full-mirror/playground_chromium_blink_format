@@ -84,6 +84,7 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
  public Q_SLOTS:
   void load(const QUrl&);
   void postMessage(const QString&);
+  void loadHtml(const QString& html, const QUrl& baseUrl = QUrl());
 
   void goBack();
   void goForward();
