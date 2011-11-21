@@ -59,9 +59,7 @@ class FETurbulence : public FilterEffect {
   bool stitchTiles() const;
   bool setStitchTiles(bool);
 
-#if ENABLE(PARALLEL_JOBS)
   static void fillRegionWorker(void*);
-#endif
 
   virtual void platformApplySoftware();
   virtual void dump();
@@ -75,10 +73,9 @@ class FETurbulence : public FilterEffect {
  private:
   static const int s_blockSize = 256;
   static const int s_blockMask = s_blockSize - 1;
-#if ENABLE(PARALLEL_JOBS)
+
   static const int s_minimalRectDimension =
-      (100 * 100);  // Empirical data limit for parallel jobs
-#endif
+      (100 * 100);  // Empirical data limit for parallel jobs.
 
   struct PaintingData {
     long seed;
@@ -94,7 +91,6 @@ class FETurbulence : public FilterEffect {
     inline long random();
   };
 
-#if ENABLE(PARALLEL_JOBS)
   template <typename Type>
   friend class ParallelJobs;
 
@@ -107,7 +103,6 @@ class FETurbulence : public FilterEffect {
   };
 
   static void fillRegionWorker(FillRegionParameters*);
-#endif
 
   FETurbulence(Filter*, TurbulenceType, float, float, int, float, bool);
 
