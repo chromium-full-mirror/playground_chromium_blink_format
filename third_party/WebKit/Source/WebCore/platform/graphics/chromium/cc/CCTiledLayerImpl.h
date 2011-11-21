@@ -78,9 +78,12 @@ class CCTiledLayerImpl : public CCLayerImpl {
                          FragmentShaderRGBATexClampSwizzleAlphaAA>
       ProgramSwizzleAA;
 
- private:
+ protected:
   explicit CCTiledLayerImpl(int id);
+  // Exposed for testing.
+  bool hasTileAt(int, int) const;
 
+ private:
   virtual const char* layerTypeAsString() const { return "ContentLayer"; }
 
   TransformationMatrix tilingTransform() const;
