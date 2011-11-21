@@ -592,6 +592,16 @@ void QQuickWebView::geometryChanged(const QRectF& newGeometry,
   }
 }
 
+void QQuickWebView::focusInEvent(QFocusEvent* event) {
+  Q_D(QQuickWebView);
+  d->pageView->event(event);
+}
+
+void QQuickWebView::focusOutEvent(QFocusEvent* event) {
+  Q_D(QQuickWebView);
+  d->pageView->event(event);
+}
+
 void QQuickWebView::touchEvent(QTouchEvent* event) {
   forceActiveFocus();
   QQuickItem::touchEvent(event);

@@ -72,6 +72,7 @@ class QWEBKIT_EXPORT QQuickWebPage : public QQuickItem {
   Q_PRIVATE_SLOT(d, void _q_onSceneGraphInitialized());
 
   QQuickWebPagePrivate* d;
+  friend class QQuickWebView;
   friend class QQuickWebViewPrivate;
   friend class QtWebPageProxy;
 };
