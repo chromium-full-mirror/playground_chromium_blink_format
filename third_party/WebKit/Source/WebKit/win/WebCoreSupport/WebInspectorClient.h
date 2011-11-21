@@ -45,6 +45,7 @@ namespace WebCore {
 class Page;
 }
 
+class WebInspectorFrontendClient;
 class WebNodeHighlight;
 class WebView;
 
@@ -66,6 +67,9 @@ class WebInspectorClient : public WebCore::InspectorClient {
   void setInspectorStartsAttached(bool);
 
   void releaseFrontendPage();
+  void releaseFrontendClient();
+
+  WebInspectorFrontendClient* frontendClient() { return m_frontendClient; }
 
   void updateHighlight();
   void frontendClosing() {
@@ -80,6 +84,7 @@ class WebInspectorClient : public WebCore::InspectorClient {
 
   WebView* m_inspectedWebView;
   WebCore::Page* m_frontendPage;
+  WebInspectorFrontendClient* m_frontendClient;
   HWND m_inspectedWebViewHwnd;
   HWND m_frontendHwnd;
 
