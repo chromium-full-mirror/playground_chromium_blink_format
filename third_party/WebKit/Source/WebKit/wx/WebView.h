@@ -196,6 +196,8 @@ class WXDLLIMPEXP_WEBKIT wxWebView : public wxWindow {
 
   wxWebFrame* GetMainFrame() { return m_mainFrame; }
 
+  wxString GetMainFrameURL() const;
+
   wxWebViewDOMElementInfo HitTest(const wxPoint& pos) const;
 
   bool ShouldClose() const;
