@@ -437,6 +437,7 @@ class BytecodeGenerator {
                               RegisterID* thisRegister,
                               RegisterID* arguments,
                               RegisterID* firstFreeRegister,
+                              RegisterID* profileHookRegister,
                               unsigned divot,
                               unsigned startOffset,
                               unsigned endOffset);

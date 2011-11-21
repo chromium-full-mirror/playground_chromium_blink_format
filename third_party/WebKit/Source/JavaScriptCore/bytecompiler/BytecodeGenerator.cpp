@@ -1958,13 +1958,14 @@ RegisterID* BytecodeGenerator::emitCallVarargs(RegisterID* dst,
                                                RegisterID* thisRegister,
                                                RegisterID* arguments,
                                                RegisterID* firstFreeRegister,
+                                               RegisterID* profileHookRegister,
                                                unsigned divot,
                                                unsigned startOffset,
                                                unsigned endOffset) {
-  ASSERT(dst != func);
   if (m_shouldEmitProfileHooks) {
+    emitMove(profileHookRegister, func);
     emitOpcode(op_profile_will_call);
-    instructions().append(func->index());
+    instructions().append(profileHookRegister->index());
   }
 
   emitExpressionInfo(divot, startOffset, endOffset);
@@ -1981,7 +1982,7 @@ RegisterID* BytecodeGenerator::emitCallVarargs(RegisterID* dst,
   }
   if (m_shouldEmitProfileHooks) {
     emitOpcode(op_profile_did_call);
-    instructions().append(func->index());
+    instructions().append(profileHookRegister->index());
   }
   return dst;
 }
