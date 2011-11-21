@@ -2185,12 +2185,18 @@ static inline bool shouldCollapseWhiteSpace(
           (!lineInfo.isEmpty() || !lineInfo.previousLineBrokeCleanly()));
 }
 
-static bool inlineFlowRequiresLineBox(RenderInline* flow) {
+static bool inlineFlowRequiresLineBox(RenderInline* flow,
+                                      const LineInfo& lineInfo) {
   // FIXME: Right now, we only allow line boxes for inlines that are truly
   // empty.
   // We need to fix this, though, because at the very least, inlines containing
   // only
   // ignorable whitespace should should also have line boxes.
+  if (!flow->document()->inQuirksMode() &&
+      flow->style(lineInfo.isFirstLine())->lineHeight() !=
+          flow->parent()->style(lineInfo.isFirstLine())->lineHeight())
+    return true;
+
   return !flow->firstChild() &&
          flow->hasInlineDirectionBordersPaddingOrMargin();
 }
@@ -2203,7 +2209,7 @@ static bool requiresLineBox(
     return false;
 
   if (it.m_obj->isRenderInline() &&
-      !inlineFlowRequiresLineBox(toRenderInline(it.m_obj)))
+      !inlineFlowRequiresLineBox(toRenderInline(it.m_obj), lineInfo))
     return false;
 
   if (!shouldCollapseWhiteSpace(it.m_obj->style(), lineInfo,
@@ -2661,7 +2667,7 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
       // If this object is at the start of the line, we need to behave like list
       // markers and
       // start ignoring spaces.
-      if (inlineFlowRequiresLineBox(flowBox)) {
+      if (inlineFlowRequiresLineBox(flowBox, lineInfo)) {
         lineInfo.setEmpty(false, m_block, &width);
         if (ignoringSpaces) {
           trailingObjects.clear();
