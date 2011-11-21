@@ -26,6 +26,7 @@
 
 class QDeclarativeComponent;
 class QQuickWebPage;
+class QQuickWebViewAttached;
 class QQuickWebViewPrivate;
 class QQuickWebViewExperimental;
 class QWebDownloadItem;
@@ -78,6 +79,7 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
   QQuickWebPage* page();
 
   QQuickWebViewExperimental* experimental() const;
+  static QQuickWebViewAttached* qmlAttachedProperties(QObject*);
 
  public Q_SLOTS:
   void load(const QUrl&);
@@ -130,6 +132,24 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
 };
 
 QML_DECLARE_TYPE(QQuickWebView)
+
+class QWEBKIT_EXPORT QQuickWebViewAttached : public QObject {
+  Q_OBJECT
+  Q_PROPERTY(QQuickWebView* view READ view NOTIFY viewChanged FINAL)
+
+ public:
+  QQuickWebViewAttached(QObject* object);
+  QQuickWebView* view() const { return m_view; }
+  void setView(QQuickWebView*);
+
+ Q_SIGNALS:
+  void viewChanged();
+
+ private:
+  QQuickWebView* m_view;
+};
+
+QML_DECLARE_TYPEINFO(QQuickWebView, QML_HAS_ATTACHED_PROPERTIES)
 
 class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   Q_OBJECT

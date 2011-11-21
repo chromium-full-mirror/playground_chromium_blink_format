@@ -46,6 +46,8 @@ class QtDialogRunner : public QEventLoop {
                      const QString& message,
                      const QString& defaultValue);
 
+  QQuickItem* dialog() const { return m_dialog.get(); }
+
   bool wasAccepted() const { return m_wasAccepted; }
   QString result() const { return m_result; }
 

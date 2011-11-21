@@ -112,6 +112,8 @@ class QQuickWebViewPrivate : public WebKit::QtPolicyInterface {
 
   bool isTransitioningToNewPage() const { return transitioningToNewPage; }
 
+  void setViewInAttachedProperties(QObject*);
+
   QScopedPointer<QQuickWebPage> pageView;
   QScopedPointer<QtViewportInteractionEngine> interactionEngine;
 
