@@ -36,35 +36,16 @@
 #include <QtWidgets/QInputDialog>
 #include <WKOpenPanelResultListener.h>
 
-QQuickWebViewPrivate::QQuickWebViewPrivate()
-    : q_ptr(0),
+QQuickWebViewPrivate::QQuickWebViewPrivate(QQuickWebView* viewport,
+                                           WKContextRef contextRef,
+                                           WKPageGroupRef pageGroupRef)
+    : q_ptr(viewport),
       alertDialog(0),
       confirmDialog(0),
       promptDialog(0),
       postTransitionState(adoptPtr(new PostTransitionState(this))),
       transitioningToNewPage(false),
-      useTraditionalDesktopBehaviour(false) {}
-
-void QQuickWebViewPrivate::enableMouseEvents() {
-  Q_Q(QQuickWebView);
-  q->setAcceptedMouseButtons(Qt::MouseButtonMask);
-  q->setAcceptHoverEvents(true);
-  pageView->setAcceptedMouseButtons(Qt::MouseButtonMask);
-  pageView->setAcceptHoverEvents(true);
-}
-
-void QQuickWebViewPrivate::disableMouseEvents() {
-  Q_Q(QQuickWebView);
-  q->setAcceptedMouseButtons(Qt::NoButton);
-  q->setAcceptHoverEvents(false);
-  pageView->setAcceptedMouseButtons(Qt::NoButton);
-  pageView->setAcceptHoverEvents(false);
-}
-
-void QQuickWebViewPrivate::initialize(QQuickWebView* viewport,
-                                      WKContextRef contextRef,
-                                      WKPageGroupRef pageGroupRef) {
-  q_ptr = viewport;
+      useTraditionalDesktopBehaviour(false) {
   viewport->setFlags(QQuickItem::ItemClipsChildrenToShape);
 
   QObject::connect(viewport, SIGNAL(visibleChanged()), viewport,
@@ -83,6 +64,22 @@ void QQuickWebViewPrivate::initialize(QQuickWebView* viewport,
 
   QObject::connect(pageProxy.data(), SIGNAL(updateNavigationState()), q_ptr,
                    SIGNAL(navigationStateChanged()));
+}
+
+void QQuickWebViewPrivate::enableMouseEvents() {
+  Q_Q(QQuickWebView);
+  q->setAcceptedMouseButtons(Qt::MouseButtonMask);
+  q->setAcceptHoverEvents(true);
+  pageView->setAcceptedMouseButtons(Qt::MouseButtonMask);
+  pageView->setAcceptHoverEvents(true);
+}
+
+void QQuickWebViewPrivate::disableMouseEvents() {
+  Q_Q(QQuickWebView);
+  q->setAcceptedMouseButtons(Qt::NoButton);
+  q->setAcceptHoverEvents(false);
+  pageView->setAcceptedMouseButtons(Qt::NoButton);
+  pageView->setAcceptHoverEvents(false);
 }
 
 void QQuickWebViewPrivate::initializeDesktop(QQuickWebView* viewport) {
@@ -480,10 +477,9 @@ void QQuickWebViewExperimental::setPromptDialog(
 
 QQuickWebView::QQuickWebView(QQuickItem* parent)
     : QQuickItem(parent),
-      d_ptr(new QQuickWebViewPrivate),
+      d_ptr(new QQuickWebViewPrivate(this)),
       m_experimental(new QQuickWebViewExperimental(this)) {
   Q_D(QQuickWebView);
-  d->initialize(this);
   d->initializeTouch(this);
 }
 
@@ -491,10 +487,9 @@ QQuickWebView::QQuickWebView(WKContextRef contextRef,
                              WKPageGroupRef pageGroupRef,
                              QQuickItem* parent)
     : QQuickItem(parent),
-      d_ptr(new QQuickWebViewPrivate),
+      d_ptr(new QQuickWebViewPrivate(this, contextRef, pageGroupRef)),
       m_experimental(new QQuickWebViewExperimental(this)) {
   Q_D(QQuickWebView);
-  d->initialize(this, contextRef, pageGroupRef);
   // Used by WebKitTestRunner.
   d->setUseTraditionalDesktopBehaviour(true);
 }
