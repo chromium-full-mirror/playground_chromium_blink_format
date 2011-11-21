@@ -335,7 +335,6 @@ void LayerRendererChromium::drawLayersOntoRenderSurfaces(
         renderSurfaceLayerList[surfaceIndex].get();
     CCRenderSurface* renderSurface = renderSurfaceLayer->renderSurface();
     ASSERT(renderSurface);
-    ASSERT(renderSurface->layerList().size());
     ASSERT(renderSurface->drawOpacity());
 
     if (useRenderSurface(renderSurface)) {

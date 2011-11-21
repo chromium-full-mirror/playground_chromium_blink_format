@@ -366,14 +366,12 @@ void CCLayerTreeHost::paintLayerContents(
         renderSurfaceLayerList[surfaceIndex].get();
     RenderSurfaceChromium* renderSurface = renderSurfaceLayer->renderSurface();
     ASSERT(renderSurface);
-    ASSERT(renderSurface->layerList().size());
     ASSERT(renderSurface->drawOpacity());
 
     renderSurfaceLayer->setLayerTreeHost(this);
     paintMaskAndReplicaForRenderSurface(renderSurfaceLayer);
 
     const LayerList& layerList = renderSurface->layerList();
-    ASSERT(layerList.size());
     for (unsigned layerIndex = 0; layerIndex < layerList.size(); ++layerIndex) {
       LayerChromium* layer = layerList[layerIndex].get();
 
@@ -399,7 +397,6 @@ void CCLayerTreeHost::updateCompositorResources(GraphicsContext3D* context,
     LayerChromium* renderSurfaceLayer = m_updateList[surfaceIndex].get();
     RenderSurfaceChromium* renderSurface = renderSurfaceLayer->renderSurface();
     ASSERT(renderSurface);
-    ASSERT(renderSurface->layerList().size());
     ASSERT(renderSurface->drawOpacity());
 
     if (renderSurfaceLayer->maskLayer())
@@ -417,7 +414,6 @@ void CCLayerTreeHost::updateCompositorResources(GraphicsContext3D* context,
     }
 
     const LayerList& layerList = renderSurface->layerList();
-    ASSERT(layerList.size());
     for (unsigned layerIndex = 0; layerIndex < layerList.size(); ++layerIndex) {
       LayerChromium* layer = layerList[layerIndex].get();
       if (layer->renderSurface() && layer->renderSurface() != renderSurface)
