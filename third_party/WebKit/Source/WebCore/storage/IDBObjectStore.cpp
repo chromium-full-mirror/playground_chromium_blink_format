@@ -46,23 +46,23 @@ static const unsigned short defaultDirection = IDBCursor::NEXT;
 IDBObjectStore::IDBObjectStore(
     PassRefPtr<IDBObjectStoreBackendInterface> idbObjectStore,
     IDBTransaction* transaction)
-    : m_objectStore(idbObjectStore), m_transaction(transaction) {
-  ASSERT(m_objectStore);
+    : m_backend(idbObjectStore), m_transaction(transaction) {
+  ASSERT(m_backend);
   ASSERT(m_transaction);
   // We pass a reference to this object before it can be adopted.
   relaxAdoptionRequirement();
 }
 
 String IDBObjectStore::name() const {
-  return m_objectStore->name();
+  return m_backend->name();
 }
 
 String IDBObjectStore::keyPath() const {
-  return m_objectStore->keyPath();
+  return m_backend->keyPath();
 }
 
 PassRefPtr<DOMStringList> IDBObjectStore::indexNames() const {
-  return m_objectStore->indexNames();
+  return m_backend->indexNames();
 }
 
 IDBTransaction* IDBObjectStore::transaction() const {
@@ -79,7 +79,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
 
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_objectStore->get(key, request, m_transaction->backend(), ec);
+  m_backend->get(key, request, m_transaction->backend(), ec);
   if (ec) {
     request->markEarlyDeath();
     return 0;
@@ -99,8 +99,8 @@ PassRefPtr<IDBRequest> IDBObjectStore::add(
 
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_objectStore->put(value, key, IDBObjectStoreBackendInterface::AddOnly,
-                     request, m_transaction->backend(), ec);
+  m_backend->put(value, key, IDBObjectStoreBackendInterface::AddOnly, request,
+                 m_transaction->backend(), ec);
   if (ec) {
     request->markEarlyDeath();
     return 0;
@@ -120,8 +120,8 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
 
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_objectStore->put(value, key, IDBObjectStoreBackendInterface::AddOrUpdate,
-                     request, m_transaction->backend(), ec);
+  m_backend->put(value, key, IDBObjectStoreBackendInterface::AddOrUpdate,
+                 request, m_transaction->backend(), ec);
   if (ec) {
     request->markEarlyDeath();
     return 0;
@@ -140,7 +140,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
 
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_objectStore->deleteFunction(key, request, m_transaction->backend(), ec);
+  m_backend->deleteFunction(key, request, m_transaction->backend(), ec);
   if (ec) {
     request->markEarlyDeath();
     return 0;
@@ -152,7 +152,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::clear(ScriptExecutionContext* context,
                                              ExceptionCode& ec) {
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_objectStore->clear(request, m_transaction->backend(), ec);
+  m_backend->clear(request, m_transaction->backend(), ec);
   if (ec) {
     request->markEarlyDeath();
     return 0;
@@ -172,7 +172,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
   bool unique = false;
   options.get("unique", unique);
 
-  RefPtr<IDBIndexBackendInterface> index = m_objectStore->createIndex(
+  RefPtr<IDBIndexBackendInterface> index = m_backend->createIndex(
       name, keyPath, unique, m_transaction->backend(), ec);
   ASSERT(!index != !ec);  // If we didn't get an index, we should have gotten an
                           // exception code. And vice versa.
@@ -183,7 +183,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
 
 PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
                                            ExceptionCode& ec) {
-  RefPtr<IDBIndexBackendInterface> index = m_objectStore->index(name, ec);
+  RefPtr<IDBIndexBackendInterface> index = m_backend->index(name, ec);
   ASSERT(!index != !ec);  // If we didn't get an index, we should have gotten an
                           // exception code. And vice versa.
   if (!index)
@@ -192,7 +192,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
 }
 
 void IDBObjectStore::deleteIndex(const String& name, ExceptionCode& ec) {
-  m_objectStore->deleteIndex(name, m_transaction->backend(), ec);
+  m_backend->deleteIndex(name, m_transaction->backend(), ec);
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
@@ -213,8 +213,8 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   request->setCursorType(IDBCursorBackendInterface::ObjectStoreCursor);
-  m_objectStore->openCursor(range, direction, request, m_transaction->backend(),
-                            ec);
+  m_backend->openCursor(range, direction, request, m_transaction->backend(),
+                        ec);
   if (ec) {
     request->markEarlyDeath();
     return 0;
