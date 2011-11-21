@@ -53,6 +53,7 @@ class FEGaussianBlur : public FilterEffect {
   virtual TextStream& externalRepresentation(TextStream&, int indention) const;
 
  private:
+#if ENABLE(PARALLEL_JOBS)
   static const int s_minimalRectDimension =
       100 * 100;  // Empirical data limit for parallel jobs
 
@@ -70,6 +71,7 @@ class FEGaussianBlur : public FilterEffect {
   };
 
   static void platformApplyWorker(PlatformApplyParameters*);
+#endif  // ENABLE(PARALLEL_JOBS)
 
   FEGaussianBlur(Filter*, float, float);
 

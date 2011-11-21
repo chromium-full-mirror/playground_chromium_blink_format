@@ -170,6 +170,7 @@ inline void FELighting::platformApplyNeon(
   if (floatArguments.diffuseConstant == 1)
     neonData.flags |= FLAG_DIFFUSE_CONST_IS_1;
 
+#if ENABLE(PARALLEL_JOBS)
   int optimalThreadNumber =
       ((data.widthDecreasedByOne - 1) * (data.heightDecreasedByOne - 1)) /
       s_minimalRectDimension;
@@ -198,6 +199,7 @@ inline void FELighting::platformApplyNeon(
       return;
     }
   }
+#endif
 
   neonDrawLighting(&neonData);
 }

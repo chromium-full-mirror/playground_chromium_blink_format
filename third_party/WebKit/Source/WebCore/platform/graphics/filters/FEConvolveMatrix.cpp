@@ -433,11 +433,13 @@ ALWAYS_INLINE void FEConvolveMatrix::setOuterPixels(PaintingData& paintingData,
     fastSetOuterPixels<false>(paintingData, x1, y1, x2, y2);
 }
 
+#if ENABLE(PARALLEL_JOBS)
 void FEConvolveMatrix::setInteriorPixelsWorker(InteriorPixelParameters* param) {
   param->filter->setInteriorPixels(*param->paintingData, param->clipRight,
                                    param->clipBottom, param->yStart,
                                    param->yEnd);
 }
+#endif
 
 void FEConvolveMatrix::platformApplySoftware() {
   FilterEffect* in = inputEffect(0);
@@ -472,11 +474,12 @@ void FEConvolveMatrix::platformApplySoftware() {
   int clipBottom = paintSize.height() - m_kernelSize.height();
 
   if (clipRight >= 0 && clipBottom >= 0) {
+#if ENABLE(PARALLEL_JOBS)
     int optimalThreadNumber =
         (absolutePaintRect().width() * absolutePaintRect().height()) /
         s_minimalRectDimension;
     if (optimalThreadNumber > 1) {
-      WTF::ParallelJobs<InteriorPixelParameters> parallelJobs(
+      ParallelJobs<InteriorPixelParameters> parallelJobs(
           &WebCore::FEConvolveMatrix::setInteriorPixelsWorker,
           optimalThreadNumber);
       const int numOfThreads = parallelJobs.numberOfJobs();
@@ -498,10 +501,10 @@ void FEConvolveMatrix::platformApplySoftware() {
       }
 
       parallelJobs.execute();
-    } else {
-      // Fallback to single threaded mode.
+    } else
+// Fallback to the default setInteriorPixels call.
+#endif
       setInteriorPixels(paintingData, clipRight, clipBottom, 0, clipBottom);
-    }
 
     clipRight += m_targetOffset.x() + 1;
     clipBottom += m_targetOffset.y() + 1;
