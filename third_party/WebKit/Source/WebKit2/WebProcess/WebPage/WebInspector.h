@@ -35,6 +35,7 @@
 
 namespace WebKit {
 
+class WebInspectorFrontendClient;
 class WebPage;
 struct WebPageCreationParameters;
 
@@ -101,6 +102,7 @@ class WebInspector : public APIObject {
 
   WebPage* m_page;
   WebPage* m_inspectorPage;
+  WebInspectorFrontendClient* m_frontendClient;
 };
 
 }  // namespace WebKit
