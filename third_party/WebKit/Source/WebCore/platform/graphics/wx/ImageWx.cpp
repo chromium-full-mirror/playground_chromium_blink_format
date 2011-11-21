@@ -205,12 +205,12 @@ void Image::drawPattern(GraphicsContext* ctxt,
   ctxt->clip(
       IntRect(dstRect.x(), dstRect.y(), dstRect.width(), dstRect.height()));
 
-  float adjustedX = 0;
-  float adjustedY = 0;
+  float adjustedX = dstRect.x();
+  float adjustedY = dstRect.y();
 
-  adjustedX =
+  adjustedX +=
       phase.x() - dstRect.x() * narrowPrecisionToFloat(patternTransform.a());
-  adjustedY =
+  adjustedY +=
       (phase.y() - dstRect.y() * narrowPrecisionToFloat(patternTransform.d()));
 
 #if USE(WXGC)
