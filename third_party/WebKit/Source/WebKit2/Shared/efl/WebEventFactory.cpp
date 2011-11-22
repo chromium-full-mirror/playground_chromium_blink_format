@@ -26,8 +26,7 @@
 #include "config.h"
 #include "WebEventFactory.h"
 
-#include <WebCore/NotImplemented.h>
-#include <WebCore/PlatformKeyboardEvent.h>
+#include "EflKeyboardUtilities.h"
 #include <WebCore/Scrollbar.h>
 
 using namespace WebCore;
@@ -145,9 +144,8 @@ WebKeyboardEvent WebEventFactory::createWebKeyboardEvent(
   String keyName = String(event->key);
   return WebKeyboardEvent(
       WebEvent::KeyDown, String::fromUTF8(event->string),
-      String::fromUTF8(event->string),
-      PlatformKeyboardEvent::keyIdentifierForEvasKeyName(keyName),
-      PlatformKeyboardEvent::windowsKeyCodeForEvasKeyName(keyName),
+      String::fromUTF8(event->string), keyIdentifierForEvasKeyName(keyName),
+      windowsKeyCodeForEvasKeyName(keyName),
       0 /* FIXME: nativeVirtualKeyCode */, 0 /* macCharCode */,
       false /* FIXME: isAutoRepeat */, false /* FIXME: isKeypad */,
       false /* isSystemKey */, modifiersForEvent(event->modifiers),
@@ -159,9 +157,8 @@ WebKeyboardEvent WebEventFactory::createWebKeyboardEvent(
   String keyName = String(event->key);
   return WebKeyboardEvent(
       WebEvent::KeyUp, String::fromUTF8(event->string),
-      String::fromUTF8(event->string),
-      PlatformKeyboardEvent::keyIdentifierForEvasKeyName(keyName),
-      PlatformKeyboardEvent::windowsKeyCodeForEvasKeyName(keyName),
+      String::fromUTF8(event->string), keyIdentifierForEvasKeyName(keyName),
+      windowsKeyCodeForEvasKeyName(keyName),
       0 /* FIXME: nativeVirtualKeyCode */, 0 /* macCharCode */,
       false /* FIXME: isAutoRepeat */, false /* FIXME: isKeypad */,
       false /* isSystemKey */, modifiersForEvent(event->modifiers),
