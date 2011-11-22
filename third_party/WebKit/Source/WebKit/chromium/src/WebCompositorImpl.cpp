@@ -30,7 +30,7 @@
 #include "CCThreadImpl.h"
 #include "WebCompositorClient.h"
 #include "WebInputEvent.h"
-#include "cc/CCScrollController.h"
+#include "cc/CCInputHandler.h"
 #include "cc/CCThreadProxy.h"
 #include <wtf/ThreadingPrimitives.h>
 
@@ -39,8 +39,8 @@ using namespace WebCore;
 namespace WebCore {
 
 PassOwnPtr<CCInputHandler> CCInputHandler::create(
-    CCScrollController* scrollController) {
-  return WebKit::WebCompositorImpl::create(scrollController);
+    CCInputHandlerClient* inputHandlerClient) {
+  return WebKit::WebCompositorImpl::create(inputHandlerClient);
 }
 }
 
@@ -75,10 +75,10 @@ WebCompositor* WebCompositorImpl::fromIdentifier(int identifier) {
   return 0;
 }
 
-WebCompositorImpl::WebCompositorImpl(CCScrollController* scrollController)
+WebCompositorImpl::WebCompositorImpl(CCInputHandlerClient* inputHandlerClient)
     : m_client(0),
       m_identifier(s_nextAvailableIdentifier++),
-      m_scrollController(scrollController) {
+      m_inputHandlerClient(inputHandlerClient) {
   ASSERT(CCProxy::isImplThread());
 
   if (!s_compositors)
@@ -113,10 +113,10 @@ void WebCompositorImpl::handleInputEvent(const WebInputEvent& event) {
   ASSERT(m_client);
 
   if (event.type == WebInputEvent::MouseWheel &&
-      !m_scrollController->haveWheelEventHandlers()) {
+      !m_inputHandlerClient->haveWheelEventHandlers()) {
     const WebMouseWheelEvent& wheelEvent =
         *static_cast<const WebMouseWheelEvent*>(&event);
-    m_scrollController->scrollRootLayer(
+    m_inputHandlerClient->scrollRootLayer(
         IntSize(-wheelEvent.deltaX, -wheelEvent.deltaY));
     m_client->didHandleInputEvent();
     return;
@@ -128,4 +128,6 @@ int WebCompositorImpl::identifier() const {
   ASSERT(CCProxy::isImplThread());
   return m_identifier;
 }
+
+void WebCompositorImpl::willDraw(double frameBeginTimeMs) {}
 }

@@ -65,7 +65,6 @@ class CCScheduler : CCFrameRateControllerClient {
 
   void setVisible(bool);
 
-  void setNeedsAnimate();
   void setNeedsCommit();
   void setNeedsRedraw();
 

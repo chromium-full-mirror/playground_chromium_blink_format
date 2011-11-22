@@ -28,9 +28,9 @@
 #ifndef CCLayerTreeHostImpl_h
 #define CCLayerTreeHostImpl_h
 
+#include "cc/CCInputHandler.h"
 #include "cc/CCLayerTreeHost.h"
 #include "cc/CCLayerTreeHostCommon.h"
-#include "cc/CCScrollController.h"
 #include <wtf/RefPtr.h>
 
 #if USE(SKIA)
@@ -56,7 +56,7 @@ class CCLayerTreeHostImplClient {
 
 // CCLayerTreeHostImpl owns the CCLayerImpl tree as well as associated rendering
 // state
-class CCLayerTreeHostImpl : public CCScrollController {
+class CCLayerTreeHostImpl : public CCInputHandlerClient {
   WTF_MAKE_NONCOPYABLE(CCLayerTreeHostImpl);
 
  public:
@@ -64,13 +64,19 @@ class CCLayerTreeHostImpl : public CCScrollController {
                                                 CCLayerTreeHostImplClient*);
   virtual ~CCLayerTreeHostImpl();
 
-  // CCScrollController implementation
+  // CCInputHandlerTarget implementation
+  virtual double currentTimeMs() const;
+  virtual void setNeedsRedraw();
   virtual void scrollRootLayer(const IntSize&);
   virtual bool haveWheelEventHandlers();
+  virtual void pinchGestureBegin();
+  virtual void pinchGestureUpdate(float, const IntPoint&);
+  virtual void pinchGestureEnd();
 
   // Virtual for testing
   virtual void beginCommit();
   virtual void commitComplete();
+  virtual void animate(double frameDisplayTimeMs);
   virtual void drawLayers();
 
   GraphicsContext3D* context();
@@ -116,9 +122,6 @@ class CCLayerTreeHostImpl : public CCScrollController {
 
   const CCSettings& settings() const { return m_settings; }
 
-  virtual void pinchGestureBegin();
-  virtual void pinchGestureUpdate(float, const IntPoint&);
-  virtual void pinchGestureEnd();
   PassOwnPtr<CCScrollAndScaleSet> processScrollDeltas();
 
  protected:
