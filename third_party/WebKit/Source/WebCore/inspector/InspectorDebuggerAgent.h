@@ -69,7 +69,6 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void getCapabilities(ErrorString*, RefPtr<InspectorArray>*);
   void enable(ErrorString*);
   void disable(ErrorString*);
-  bool enabled();
   void restore();
   void setFrontend(InspectorFrontend*);
   void clearFrontend();
@@ -154,6 +153,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
  private:
   void enable();
   void disable();
+  bool enabled();
 
   PassRefPtr<InspectorArray> currentCallFrames();
 

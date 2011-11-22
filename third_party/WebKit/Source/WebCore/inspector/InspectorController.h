@@ -96,7 +96,6 @@ class InspectorController {
   void restoreInspectorStateFromCookie(const String& inspectorCookie);
   void setProcessId(long);
 
-  void showConsole();
   void inspect(Node*);
   void drawHighlight(GraphicsContext&) const;
   void hideHighlight();
@@ -104,20 +103,11 @@ class InspectorController {
 
   void evaluateForTestInFrontend(long callId, const String& script);
 
-  void startTimelineProfiler();
-  void stopTimelineProfiler();
-  bool timelineProfilerEnabled();
-
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   bool profilerEnabled();
   void enableProfiler();
-  void startUserInitiatedProfiling();
-  bool isRecordingUserInitiatedProfile() const;
-  void stopUserInitiatedProfiling();
   void disableProfiler();
-  void showAndEnableDebugger();
-  bool debuggerEnabled();
-  void disableDebugger();
+
   void resume();
 #endif
 
@@ -161,7 +151,6 @@ class InspectorController {
   Page* m_page;
   InspectorClient* m_inspectorClient;
   bool m_openingFrontend;
-  bool m_startUserInitiatedDebuggingWhenFrontedIsConnected;
 };
 }
 

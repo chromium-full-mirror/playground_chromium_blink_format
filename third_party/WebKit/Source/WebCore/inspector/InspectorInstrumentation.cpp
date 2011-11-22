@@ -826,10 +826,8 @@ void InspectorInstrumentation::didCommitLoadImpl(
       resourceAgent->mainFrameNavigated(loader);
 #if ENABLE(JAVASCRIPT_DEBUGGER) && USE(JSC)
     if (InspectorProfilerAgent* profilerAgent =
-            instrumentingAgents->inspectorProfilerAgent()) {
-      profilerAgent->stopUserInitiatedProfiling(true);
+            instrumentingAgents->inspectorProfilerAgent())
       profilerAgent->resetState();
-    }
 #endif
     if (InspectorCSSAgent* cssAgent = instrumentingAgents->inspectorCSSAgent())
       cssAgent->reset();
