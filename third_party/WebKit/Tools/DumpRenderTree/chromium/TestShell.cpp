@@ -115,6 +115,7 @@ TestShell::TestShell(bool testShellMode)
       m_dumpWhenFinished(true) {
   WebRuntimeFeatures::enableDataTransferItems(true);
   WebRuntimeFeatures::enableGeolocation(true);
+  WebRuntimeFeatures::enablePointerLock(true);
   WebRuntimeFeatures::enableIndexedDatabase(true);
   WebRuntimeFeatures::enableFileSystem(true);
   WebRuntimeFeatures::enableJavaScriptI18NAPI(true);
