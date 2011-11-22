@@ -130,7 +130,8 @@ class FEConvolveMatrix : public FilterEffect {
                                     int x2,
                                     int y2);
 
-  // Parallelization parts
+// Parallelization parts
+#if ENABLE(PARALLEL_JOBS)
   static const int s_minimalRectDimension =
       (100 * 100);  // Empirical data limit for parallel jobs
 
@@ -147,6 +148,7 @@ class FEConvolveMatrix : public FilterEffect {
   };
 
   static void setInteriorPixelsWorker(InteriorPixelParameters*);
+#endif
 
   IntSize m_kernelSize;
   float m_divisor;
