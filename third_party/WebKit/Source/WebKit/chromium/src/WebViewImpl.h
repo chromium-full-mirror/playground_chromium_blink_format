@@ -81,7 +81,6 @@ class DeviceOrientationClientProxy;
 class DragScrollTimer;
 class GeolocationClientProxy;
 class SpeechInputClientImpl;
-class UserMediaClientImpl;
 class WebAccessibilityObject;
 class WebCompositorImpl;
 class WebDevToolsAgentClient;
@@ -594,10 +593,6 @@ class WebViewImpl : public WebView,
 
 #if ENABLE(GESTURE_RECOGNIZER)
   OwnPtr<WebCore::PlatformGestureRecognizer> m_gestureRecognizer;
-#endif
-
-#if ENABLE(MEDIA_STREAM)
-  OwnPtr<UserMediaClientImpl> m_userMediaClient;
 #endif
 };
 
