@@ -24,6 +24,7 @@
 #include "QtPolicyInterface.h"
 #include "QtViewportInteractionEngine.h"
 #include "QtWebPageProxy.h"
+#include "QtWebPageUIClient.h"
 
 #include "qquickwebview_p.h"
 #include "qquickwebpage_p.h"
@@ -76,7 +77,7 @@ class QQuickWebViewPrivate : public WebKit::QtPolicyInterface {
 
   void chooseFiles(WKOpenPanelResultListenerRef,
                    const QStringList& selectedFileNames,
-                   QtWebPageProxy::FileChooserType);
+                   QtWebPageUIClient::FileChooserType);
   void runJavaScriptAlert(const QString&);
   bool runJavaScriptConfirm(const QString&);
   QString runJavaScriptPrompt(const QString&,
@@ -112,6 +113,8 @@ class QQuickWebViewPrivate : public WebKit::QtPolicyInterface {
   bool isTransitioningToNewPage() const { return transitioningToNewPage; }
 
   void setViewInAttachedProperties(QObject*);
+
+  QScopedPointer<QtWebPageUIClient> pageUIClient;
 
   QScopedPointer<QQuickWebPage> pageView;
   QScopedPointer<QtViewportInteractionEngine> interactionEngine;
