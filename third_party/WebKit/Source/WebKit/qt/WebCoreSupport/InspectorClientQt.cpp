@@ -251,6 +251,10 @@ void InspectorClientQt::openInspectorFrontend(
 #endif
 }
 
+void InspectorClientQt::bringFrontendToFront() {
+  m_frontendClient->bringToFront();
+}
+
 void InspectorClientQt::releaseFrontendPage() {
   m_frontendWebPage = 0;
   m_frontendClient = 0;

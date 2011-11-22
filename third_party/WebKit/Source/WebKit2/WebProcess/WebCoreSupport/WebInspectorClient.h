@@ -50,6 +50,7 @@ class WebInspectorClient : public WebCore::InspectorClient,
   virtual void inspectorDestroyed() OVERRIDE;
 
   virtual void openInspectorFrontend(WebCore::InspectorController*) OVERRIDE;
+  virtual void bringFrontendToFront() OVERRIDE;
 
   virtual void highlight() OVERRIDE;
   virtual void hideHighlight() OVERRIDE;

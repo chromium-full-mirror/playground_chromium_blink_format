@@ -253,6 +253,8 @@ void WebDevToolsAgentImpl::inspectorDestroyed() {
 
 void WebDevToolsAgentImpl::openInspectorFrontend(InspectorController*) {}
 
+void WebDevToolsAgentImpl::bringFrontendToFront() {}
+
 // PageOverlayClient
 void WebDevToolsAgentImpl::paintPageOverlay(GraphicsContext& gc) {
   InspectorController* ic = inspectorController();
