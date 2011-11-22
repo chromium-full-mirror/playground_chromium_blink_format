@@ -108,7 +108,6 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   virtual void pageClosed() {}
   virtual void didRelaunchProcess();
 
-  virtual void didFinishFirstNonEmptyLayout();
   virtual void didChangeContentsSize(const WebCore::IntSize&);
   virtual void didChangeViewportProperties(const WebCore::ViewportArguments&);
 
@@ -161,16 +160,6 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
                                    const WebCore::IntRect&);
   virtual void didReceiveMessageFromNavigatorQtObject(const String&);
 
-  void didChangeUrl(const QUrl&);
-  void didChangeTitle(const QString&);
-
-  void loadDidBegin();
-  void loadDidCommit();
-  void loadDidSucceed();
-  void loadDidFail(const QtWebError&);
-  void didChangeLoadProgress(int);
-  int loadProgress() const { return m_loadProgress; }
-
   bool canGoBack() const;
   void goBack();
   bool canGoForward() const;
@@ -180,6 +169,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   bool canReload() const;
   void reload();
 
+  void updateNavigationState();
   void updateEditorActions();
 
   WKPageRef pageRef() const;
@@ -231,12 +221,10 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   void hideContextMenu();
 
  public Q_SLOTS:
-  void navigationStateChanged();
   void didReceiveDownloadResponse(QWebDownloadItem* downloadItem);
 
  public:
   Q_SIGNAL void zoomableAreaFound(const QRect&);
-  Q_SIGNAL void updateNavigationState();
   Q_SIGNAL void receivedMessageFromNavigatorQtObject(const QVariantMap&);
 
  protected:
@@ -286,7 +274,6 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   mutable OwnPtr<QWebPreferences> m_preferences;
 
   OwnPtr<QUndoStack> m_undoStack;
-  int m_loadProgress;
 
   bool m_navigatorQtObjectEnabled;
   QPoint m_tripleClick;
