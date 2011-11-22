@@ -351,7 +351,7 @@ void InspectorCSSAgent::getComputedStyleForNode(
     ErrorString* errorString,
     int nodeId,
     const RefPtr<InspectorArray>* forcedPseudoClasses,
-    RefPtr<InspectorObject>* style) {
+    RefPtr<InspectorArray>* style) {
   Element* element = elementForId(errorString, nodeId);
   if (!element)
     return;
@@ -363,7 +363,7 @@ void InspectorCSSAgent::getComputedStyleForNode(
       computedStyle(element, true);
   RefPtr<InspectorStyle> inspectorStyle =
       InspectorStyle::create(InspectorCSSId(), computedStyleInfo, 0);
-  *style = inspectorStyle->buildObjectForStyle();
+  *style = inspectorStyle->buildArrayForComputedStyle();
 }
 
 void InspectorCSSAgent::getAllStyleSheets(ErrorString*,
