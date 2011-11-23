@@ -30,12 +30,11 @@ class QtWebPagePolicyClient {
  public:
   QtWebPagePolicyClient(WKPageRef, QQuickWebView*);
 
-  enum PolicyAction { Use, Download, Ignore };
-
  private:
-  PolicyAction decidePolicyForNavigationAction(const QUrl&,
-                                               Qt::MouseButton,
-                                               Qt::KeyboardModifiers);
+  void decidePolicyForNavigationAction(const QUrl&,
+                                       Qt::MouseButton,
+                                       Qt::KeyboardModifiers,
+                                       WKFramePolicyListenerRef);
 
   // WKPagePolicyClient callbacks.
   static void decidePolicyForNavigationAction(WKPageRef,
