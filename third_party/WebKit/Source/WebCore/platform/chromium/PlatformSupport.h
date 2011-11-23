@@ -97,7 +97,7 @@ class PlatformSupport {
                             const Vector<char>&);
 
   // Clipboard ----------------------------------------------------------
-  static uint64_t clipboardGetSequenceNumber();
+  static uint64_t clipboardSequenceNumber(PasteboardPrivate::ClipboardBuffer);
 
   static bool clipboardIsFormatAvailable(PasteboardPrivate::ClipboardFormat,
                                          PasteboardPrivate::ClipboardBuffer);

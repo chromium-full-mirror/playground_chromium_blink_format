@@ -151,8 +151,10 @@ void PlatformSupport::cacheMetadata(const KURL& url,
 
 // Clipboard ------------------------------------------------------------------
 
-uint64_t PlatformSupport::clipboardGetSequenceNumber() {
-  return webKitPlatformSupport()->clipboard()->getSequenceNumber();
+uint64_t PlatformSupport::clipboardSequenceNumber(
+    PasteboardPrivate::ClipboardBuffer buffer) {
+  return webKitPlatformSupport()->clipboard()->sequenceNumber(
+      static_cast<WebClipboard::Buffer>(buffer));
 }
 
 bool PlatformSupport::clipboardIsFormatAvailable(
