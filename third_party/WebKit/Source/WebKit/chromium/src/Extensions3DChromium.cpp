@@ -157,6 +157,15 @@ void Extensions3DChromium::paintFramebufferToCanvas(int framebuffer,
                                       premultiplyAlpha, imageBuffer);
 }
 
+void Extensions3DChromium::texImageIOSurface2DCHROMIUM(unsigned target,
+                                                       int width,
+                                                       int height,
+                                                       uint32_t ioSurfaceId,
+                                                       unsigned plane) {
+  m_private->texImageIOSurface2DCHROMIUM(target, width, height, ioSurfaceId,
+                                         plane);
+}
+
 }  // namespace WebCore
 
 #endif  // ENABLE(WEBGL)
