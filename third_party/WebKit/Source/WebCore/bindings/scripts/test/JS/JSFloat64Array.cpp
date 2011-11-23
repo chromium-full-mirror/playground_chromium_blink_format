@@ -290,7 +290,3 @@ Float64Array* toFloat64Array(JSC::JSValue value) {
              : 0;
 }
 }
-namespace WTF {
-void Float64Array::neuterBinding(WebCore::ScriptExecutionContext*) {}
-}
-namespace WebCore {}
