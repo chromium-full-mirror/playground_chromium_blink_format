@@ -60,7 +60,7 @@ class ChildListMutationAccumulator
  public:
   ChildListMutationAccumulator(
       PassRefPtr<Node>,
-      HashMap<WebKitMutationObserver*, MutationObserverOptions>&);
+      PassOwnPtr<MutationObserverInterestGroup> observers);
   ~ChildListMutationAccumulator();
 
   void childAdded(PassRefPtr<Node>);
@@ -80,7 +80,7 @@ class ChildListMutationAccumulator
   RefPtr<Node> m_nextSibling;
   RefPtr<Node> m_lastAdded;
 
-  HashMap<WebKitMutationObserver*, MutationObserverOptions> m_observers;
+  OwnPtr<MutationObserverInterestGroup> m_observers;
 };
 
 class MutationAccumulationRouter {
@@ -110,9 +110,8 @@ class MutationAccumulationRouter {
 
 ChildListMutationAccumulator::ChildListMutationAccumulator(
     PassRefPtr<Node> target,
-    HashMap<WebKitMutationObserver*, MutationObserverOptions>& observers)
-    : m_target(target) {
-  m_observers.swap(observers);
+    PassOwnPtr<MutationObserverInterestGroup> observers)
+    : m_target(target), m_observers(observers) {
   clear();
 }
 
@@ -170,16 +169,10 @@ void ChildListMutationAccumulator::enqueueMutationRecord() {
     return;
   }
 
-  RefPtr<MutationRecord> mutation = MutationRecord::createChildList(
+  m_observers->enqueueMutationRecord(MutationRecord::createChildList(
       m_target, StaticNodeList::adopt(m_addedNodes),
       StaticNodeList::adopt(m_removedNodes), m_previousSibling.release(),
-      m_nextSibling.release());
-
-  for (HashMap<WebKitMutationObserver*, MutationObserverOptions>::iterator
-           iter = m_observers.begin();
-       iter != m_observers.end(); ++iter)
-    iter->first->enqueueMutationRecord(mutation);
-
+      m_nextSibling.release()));
   clear();
 }
 
@@ -243,14 +236,13 @@ void MutationAccumulationRouter::incrementScopingLevel(Node* target) {
     return;
   }
 
-  HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions> observers;
-  target->getRegisteredMutationObserversOfType(
-      observers, WebKitMutationObserver::ChildList);
-  if (observers.isEmpty())
+  OwnPtr<MutationObserverInterestGroup> observers =
+      MutationObserverInterestGroup::createForChildListMutation(target);
+  if (observers->isEmpty())
     m_accumulations.set(target, 0);
   else
-    m_accumulations.set(
-        target, adoptRef(new ChildListMutationAccumulator(target, observers)));
+    m_accumulations.set(target, adoptRef(new ChildListMutationAccumulator(
+                                    target, observers.release())));
 }
 
 void MutationAccumulationRouter::decrementScopingLevel(Node* target) {
