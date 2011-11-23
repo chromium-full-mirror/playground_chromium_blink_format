@@ -67,6 +67,7 @@ class WebSpeechInputListener;
 class WebStorageNamespace;
 class WebURL;
 class WebURLRequest;
+class WebUserMediaClient;
 class WebView;
 class WebWidget;
 struct WebConsoleMessage;
@@ -346,6 +347,10 @@ class WebViewClient : virtual public WebWidgetClient {
   virtual WebPageVisibilityState visibilityState() const {
     return WebPageVisibilityStateVisible;
   }
+
+  // Media Streams -------------------------------------------------------
+
+  virtual WebUserMediaClient* userMediaClient() { return 0; }
 
  protected:
   ~WebViewClient() {}
