@@ -47,6 +47,7 @@ class MutationCallback;
 class MutationObserverRegistration;
 class MutationRecord;
 class Node;
+class QualifiedName;
 
 typedef int ExceptionCode;
 
@@ -104,7 +105,7 @@ class MutationObserverInterestGroup {
   createForCharacterDataMutation(Node* target);
   static PassOwnPtr<MutationObserverInterestGroup> createForAttributesMutation(
       Node* target,
-      const AtomicString& attributeName);
+      const QualifiedName& attributeName);
 
   bool isOldValueRequested();
   bool isEmpty() { return m_observers.isEmpty(); }

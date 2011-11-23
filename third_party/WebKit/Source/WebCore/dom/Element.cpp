@@ -598,8 +598,8 @@ static void enqueueAttributesMutationRecord(Element* target,
                                             const QualifiedName& attributeName,
                                             const AtomicString& oldValue) {
   OwnPtr<MutationObserverInterestGroup> mutationRecipients =
-      MutationObserverInterestGroup::createForAttributesMutation(
-          target, attributeName.localName());
+      MutationObserverInterestGroup::createForAttributesMutation(target,
+                                                                 attributeName);
   mutationRecipients->enqueueMutationRecord(
       MutationRecord::createAttributes(target, attributeName, oldValue));
 }
@@ -630,8 +630,9 @@ void Element::setAttribute(const AtomicString& name,
 #if ENABLE(MUTATION_OBSERVERS)
   // The call to attributeChanged below may dispatch DOMSubtreeModified, so it's
   // important to enqueue a MutationRecord now.
-  enqueueAttributesMutationRecord(this, attributeName,
-                                  old ? old->value() : nullAtom);
+  if (!isSynchronizingStyleAttribute())
+    enqueueAttributesMutationRecord(this, attributeName,
+                                    old ? old->value() : nullAtom);
 #endif
 
   if (isIdAttributeName(old ? old->name() : attributeName))
@@ -671,7 +672,8 @@ void Element::setAttribute(const QualifiedName& name,
 #if ENABLE(MUTATION_OBSERVERS)
   // The call to attributeChanged below may dispatch DOMSubtreeModified, so it's
   // important to enqueue a MutationRecord now.
-  enqueueAttributesMutationRecord(this, name, old ? old->value() : nullAtom);
+  if (!isSynchronizingStyleAttribute())
+    enqueueAttributesMutationRecord(this, name, old ? old->value() : nullAtom);
 #endif
 
   if (isIdAttributeName(name))

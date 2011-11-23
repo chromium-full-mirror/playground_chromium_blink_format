@@ -40,6 +40,7 @@
 #include "MutationObserverRegistration.h"
 #include "MutationRecord.h"
 #include "Node.h"
+#include "QualifiedName.h"
 #include <wtf/ListHashSet.h>
 
 namespace WebCore {
@@ -159,9 +160,9 @@ MutationObserverInterestGroup::createForCharacterDataMutation(Node* target) {
 PassOwnPtr<MutationObserverInterestGroup>
 MutationObserverInterestGroup::createForAttributesMutation(
     Node* target,
-    const AtomicString& attributeName) {
+    const QualifiedName& attributeName) {
   return adoptPtr(new MutationObserverInterestGroup(
-      target, WebKitMutationObserver::Attributes, attributeName));
+      target, WebKitMutationObserver::Attributes, attributeName.localName()));
 }
 
 MutationObserverInterestGroup::MutationObserverInterestGroup(
