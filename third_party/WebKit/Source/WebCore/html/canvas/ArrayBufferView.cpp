@@ -105,7 +105,7 @@ void ArrayBufferView::calculateOffsetAndLength(int start,
   *length = static_cast<unsigned>(end - start);
 }
 
-void ArrayBufferView::neuter(WebCore::ScriptExecutionContext*) {
+void ArrayBufferView::neuter() {
   m_buffer = 0;
   m_byteOffset = 0;
 }

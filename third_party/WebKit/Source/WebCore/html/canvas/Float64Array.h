@@ -62,9 +62,6 @@ class Float64Array : public TypedArrayBase<double> {
   PassRefPtr<Float64Array> subarray(int start) const;
   PassRefPtr<Float64Array> subarray(int start, int end) const;
 
- protected:
-  void neuterBinding(WebCore::ScriptExecutionContext*);
-
  private:
   Float64Array(PassRefPtr<ArrayBuffer>, unsigned byteOffset, unsigned length);
   // Make constructor visible to superclass.

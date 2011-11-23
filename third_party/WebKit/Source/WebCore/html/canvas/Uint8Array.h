@@ -52,9 +52,6 @@ class Uint8Array : public IntegralTypedArrayBase<unsigned char> {
   PassRefPtr<Uint8Array> subarray(int start) const;
   PassRefPtr<Uint8Array> subarray(int start, int end) const;
 
- protected:
-  void neuterBinding(WebCore::ScriptExecutionContext*);
-
  private:
   Uint8Array(PassRefPtr<ArrayBuffer> buffer,
              unsigned byteOffset,

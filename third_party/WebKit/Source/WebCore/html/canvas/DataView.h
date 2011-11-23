@@ -118,8 +118,7 @@ class DataView : public ArrayBufferView {
                   ExceptionCode&);
 
  protected:
-  virtual void neuter(ScriptExecutionContext*);
-  void neuterBinding(ScriptExecutionContext*);
+  virtual void neuter();
 
  private:
   DataView(PassRefPtr<ArrayBuffer>, unsigned byteOffset, unsigned byteLength);
