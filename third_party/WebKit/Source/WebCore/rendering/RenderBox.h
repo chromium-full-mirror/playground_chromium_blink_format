@@ -282,12 +282,12 @@ class RenderBox : public RenderBoxModelObject {
   // textareas can scroll shadow content (but pretend that they are the objects
   // that are
   // scrolling).
-  virtual LayoutUnit scrollLeft() const;
-  virtual LayoutUnit scrollTop() const;
-  virtual LayoutUnit scrollWidth() const;
-  virtual LayoutUnit scrollHeight() const;
-  virtual void setScrollLeft(LayoutUnit);
-  virtual void setScrollTop(LayoutUnit);
+  virtual int scrollLeft() const;
+  virtual int scrollTop() const;
+  virtual int scrollWidth() const;
+  virtual int scrollHeight() const;
+  virtual void setScrollLeft(int);
+  virtual void setScrollTop(int);
 
   virtual LayoutUnit marginTop() const { return m_marginTop; }
   virtual LayoutUnit marginBottom() const { return m_marginBottom; }
@@ -481,9 +481,9 @@ class RenderBox : public RenderBoxModelObject {
                                               : availableLogicalWidth();
   }
 
-  virtual LayoutUnit verticalScrollbarWidth() const;
-  LayoutUnit horizontalScrollbarHeight() const;
-  LayoutUnit scrollbarLogicalHeight() const {
+  virtual int verticalScrollbarWidth() const;
+  int horizontalScrollbarHeight() const;
+  int scrollbarLogicalHeight() const {
     return style()->isHorizontalWritingMode() ? horizontalScrollbarHeight()
                                               : verticalScrollbarWidth();
   }
