@@ -423,13 +423,12 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
     RefPtr<CSSValue> value =
         inlineStyleDecl->getPropertyCSSValue(CSSPropertyFontSize);
     if (value) {
-      inlineStyleDecl->removeProperty(CSSPropertyFontSize, true);
+      inlineStyleDecl->removeProperty(CSSPropertyFontSize);
       currentFontSize = computedFontSize(node);
     }
     if (currentFontSize != desiredFontSize) {
-      inlineStyleDecl->setProperty(CSSPropertyFontSize,
-                                   String::number(desiredFontSize) + "px",
-                                   false, false);
+      inlineStyleDecl->setProperty(
+          CSSPropertyFontSize, String::number(desiredFontSize) + "px", false);
       setNodeAttribute(element.get(), styleAttr, inlineStyleDecl->cssText());
     }
     if (inlineStyleDecl->isEmpty()) {
