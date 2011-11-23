@@ -133,7 +133,10 @@ class FillLayer {
     m_sizeLength = f.size;
   }
 
-  void clearImage() { m_imageSet = false; }
+  void clearImage() {
+    m_image.clear();
+    m_imageSet = false;
+  }
   void clearXPosition() { m_xPosSet = false; }
   void clearYPosition() { m_yPosSet = false; }
   void clearAttachment() { m_attachmentSet = false; }
