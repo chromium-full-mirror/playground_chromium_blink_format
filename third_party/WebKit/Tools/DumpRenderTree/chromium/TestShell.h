@@ -33,6 +33,7 @@
 
 #include "AccessibilityController.h"
 #include "EventSender.h"
+#include "GamepadController.h"
 #include "LayoutTestController.h"
 #include "NotificationPresenter.h"
 #include "PlainTextController.h"
@@ -94,6 +95,9 @@ class TestShell {
   EventSender* eventSender() const { return m_eventSender.get(); }
   AccessibilityController* accessibilityController() const {
     return m_accessibilityController.get();
+  }
+  GamepadController* gamepadController() const {
+    return m_gamepadController.get();
   }
   NotificationPresenter* notificationPresenter() const {
     return m_notificationPresenter.get();
@@ -242,6 +246,7 @@ class TestShell {
   OwnPtr<DRTDevToolsAgent> m_drtDevToolsAgent;
   OwnPtr<DRTDevToolsClient> m_drtDevToolsClient;
   OwnPtr<AccessibilityController> m_accessibilityController;
+  OwnPtr<GamepadController> m_gamepadController;
   OwnPtr<EventSender> m_eventSender;
   OwnPtr<LayoutTestController> m_layoutTestController;
   OwnPtr<PlainTextController> m_plainTextController;
