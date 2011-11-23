@@ -483,6 +483,11 @@ JSC::JSValue jsTestObjConstructor(JSC::ExecState*,
                                   const JSC::Identifier&);
 // Constants
 
+#if ENABLE(Condition1)
+JSC::JSValue jsTestObjCONDITIONAL_CONST(JSC::ExecState*,
+                                        JSC::JSValue,
+                                        const JSC::Identifier&);
+#endif
 JSC::JSValue jsTestObjCONST_VALUE_0(JSC::ExecState*,
                                     JSC::JSValue,
                                     const JSC::Identifier&);

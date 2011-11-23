@@ -286,6 +286,12 @@ static const HashTable JSTestObjTable = {135, 127, JSTestObjTableValues, 0};
 #endif
 
 static const HashTableValue JSTestObjConstructorTableValues[] = {
+#if ENABLE(Condition1)
+    {"CONDITIONAL_CONST", DontDelete | ReadOnly,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestObjCONDITIONAL_CONST),
+     (intptr_t)0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)},
+#endif
     {"CONST_VALUE_0", DontDelete | ReadOnly,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjCONST_VALUE_0),
      (intptr_t)0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)},
@@ -334,6 +340,10 @@ static const HashTableValue JSTestObjConstructorTableValues[] = {
 static const HashTable JSTestObjConstructorTable = {
     33, 31, JSTestObjConstructorTableValues, 0};
 
+#if ENABLE(Condition1)
+COMPILE_ASSERT(0 == TestObj::CONDITIONAL_CONST,
+               TestObjEnumCONDITIONAL_CONSTIsWrongUseDontCheckEnums);
+#endif
 COMPILE_ASSERT(0 == TestObj::CONST_VALUE_0,
                TestObjEnumCONST_VALUE_0IsWrongUseDontCheckEnums);
 COMPILE_ASSERT(1 == TestObj::CONST_VALUE_1,
@@ -424,6 +434,12 @@ ConstructType JSTestObjConstructor::getConstructData(
 #endif
 
 static const HashTableValue JSTestObjPrototypeTableValues[] = {
+#if ENABLE(Condition1)
+    {"CONDITIONAL_CONST", DontDelete | ReadOnly,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestObjCONDITIONAL_CONST),
+     (intptr_t)0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)},
+#endif
     {"CONST_VALUE_0", DontDelete | ReadOnly,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjCONST_VALUE_0),
      (intptr_t)0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)},
@@ -2406,6 +2422,15 @@ void JSTestObj::visitChildren(JSCell* cell, SlotVisitor& visitor) {
 
 // Constant getters
 
+#if ENABLE(Condition1)
+JSValue jsTestObjCONDITIONAL_CONST(ExecState* exec,
+                                   JSValue,
+                                   const Identifier&) {
+  UNUSED_PARAM(exec);
+  return jsNumber(static_cast<int>(0));
+}
+
+#endif
 JSValue jsTestObjCONST_VALUE_0(ExecState* exec, JSValue, const Identifier&) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(0));
