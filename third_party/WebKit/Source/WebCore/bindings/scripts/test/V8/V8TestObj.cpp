@@ -942,7 +942,7 @@ static v8::Handle<v8::Value> serializedValueCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   bool serializedArgDidThrow = false;
   RefPtr<SerializedScriptValue> serializedArg =
-      SerializedScriptValue::create(args[0], 0, serializedArgDidThrow);
+      SerializedScriptValue::create(args[0], 0, 0, serializedArgDidThrow);
   if (serializedArgDidThrow)
     return v8::Undefined();
   imp->serializedValue(serializedArg);

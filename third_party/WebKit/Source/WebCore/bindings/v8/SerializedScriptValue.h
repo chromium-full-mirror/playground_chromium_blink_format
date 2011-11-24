@@ -35,11 +35,16 @@
 #include <v8.h>
 #include <wtf/Threading.h>
 
+namespace WTF {
+class ArrayBuffer;
+}
+
 namespace WebCore {
 
 class MessagePort;
 
 typedef Vector<RefPtr<MessagePort>, 1> MessagePortArray;
+typedef Vector<RefPtr<WTF::ArrayBuffer>, 1> ArrayBufferArray;
 
 class SerializedScriptValue
     : public ThreadSafeRefCounted<SerializedScriptValue> {
@@ -60,6 +65,7 @@ class SerializedScriptValue
   // V8. When serialization is successful, |didThrow| is false.
   static PassRefPtr<SerializedScriptValue> create(v8::Handle<v8::Value>,
                                                   MessagePortArray*,
+                                                  ArrayBufferArray*,
                                                   bool& didThrow);
   static PassRefPtr<SerializedScriptValue> create(v8::Handle<v8::Value>);
   static PassRefPtr<SerializedScriptValue> createFromWire(const String& data);

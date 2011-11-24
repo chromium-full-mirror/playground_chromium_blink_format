@@ -1961,6 +1961,7 @@ void SerializedScriptValue::deserializeAndSetProperty(
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
     v8::Handle<v8::Value> value,
     MessagePortArray* messagePorts,
+    ArrayBufferArray*,
     bool& didThrow) {
   return adoptRef(new SerializedScriptValue(value, messagePorts, didThrow));
 }
