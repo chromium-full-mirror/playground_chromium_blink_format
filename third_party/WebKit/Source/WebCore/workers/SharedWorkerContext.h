@@ -67,6 +67,12 @@ class SharedWorkerContext : public WorkerContext {
                       const KURL&,
                       const String&,
                       SharedWorkerThread*);
+
+  virtual void logExceptionToConsole(const String& errorMessage,
+                                     int lineNumber,
+                                     const String& sourceURL,
+                                     PassRefPtr<ScriptCallStack>);
+
   String m_name;
 };
 
