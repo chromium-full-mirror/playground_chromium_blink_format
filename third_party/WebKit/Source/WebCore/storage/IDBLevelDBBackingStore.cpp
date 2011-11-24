@@ -902,9 +902,9 @@ void IDBLevelDBBackingStore::deleteIndex(int64_t databaseId,
   }
 
   const Vector<char> indexDataStart =
-      IndexDataKey::encode(databaseId, objectStoreId, indexId, minIDBKey(), 0);
+      IndexDataKey::encodeMinKey(databaseId, objectStoreId, indexId);
   const Vector<char> indexDataEnd =
-      IndexDataKey::encode(databaseId, objectStoreId, indexId, maxIDBKey(), 0);
+      IndexDataKey::encodeMaxKey(databaseId, objectStoreId, indexId);
 
   if (!deleteRange(m_currentTransaction.get(), indexDataStart, indexDataEnd)) {
     LOG_ERROR("Internal Indexed DB error.");
@@ -923,10 +923,9 @@ bool IDBLevelDBBackingStore::putIndexDataForRecord(
       static_cast<const LevelDBRecordIdentifier*>(recordIdentifier);
 
   ASSERT(m_currentTransaction);
-  const int64_t globalSequenceNumber = getNewVersionNumber(
-      m_currentTransaction.get(), databaseId, objectStoreId);
   const Vector<char> indexDataKey = IndexDataKey::encode(
-      databaseId, objectStoreId, indexId, key, globalSequenceNumber);
+      databaseId, objectStoreId, indexId, encodeIDBKey(key),
+      levelDBRecordIdentifier->primaryKey());
 
   Vector<char> data;
   data.append(encodeVarInt(levelDBRecordIdentifier->version()));
@@ -1004,7 +1003,7 @@ static bool findKeyInIndex(LevelDBTransaction* transaction,
   ASSERT(foundEncodedPrimaryKey.isEmpty());
 
   const Vector<char> leveldbKey =
-      IndexDataKey::encode(databaseId, objectStoreId, indexId, key, 0);
+      IndexDataKey::encode(databaseId, objectStoreId, indexId, key);
   OwnPtr<LevelDBIterator> it = transaction->createIterator();
   it->seek(leveldbKey);
 
@@ -1506,18 +1505,18 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexKeyCursor(
                           direction == IDBCursor::PREV_NO_DUPLICATE);
 
   if (!lowerBound) {
-    cursorOptions.lowKey = IndexDataKey::encode(databaseId, objectStoreId,
-                                                indexId, minIDBKey(), 0);
+    cursorOptions.lowKey =
+        IndexDataKey::encodeMinKey(databaseId, objectStoreId, indexId);
     cursorOptions.lowOpen = false;  // Included.
   } else {
     cursorOptions.lowKey = IndexDataKey::encode(databaseId, objectStoreId,
-                                                indexId, *range->lower(), 0);
+                                                indexId, *range->lower());
     cursorOptions.lowOpen = range->lowerOpen();
   }
 
   if (!upperBound) {
-    cursorOptions.highKey = IndexDataKey::encode(databaseId, objectStoreId,
-                                                 indexId, maxIDBKey(), 0);
+    cursorOptions.highKey =
+        IndexDataKey::encodeMaxKey(databaseId, objectStoreId, indexId);
     cursorOptions.highOpen = false;  // Included.
 
     if (!cursorOptions.forward) {  // We need a key that exists.
@@ -1529,7 +1528,7 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexKeyCursor(
     }
   } else {
     cursorOptions.highKey = IndexDataKey::encode(databaseId, objectStoreId,
-                                                 indexId, *range->upper(), 0);
+                                                 indexId, *range->upper());
     if (!findLastIndexKeyEqualTo(
             m_currentTransaction.get(), cursorOptions.highKey,
             cursorOptions.highKey))  // Seek to the *last* key in the set of
@@ -1562,18 +1561,18 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexCursor(
                           direction == IDBCursor::PREV_NO_DUPLICATE);
 
   if (!lowerBound) {
-    cursorOptions.lowKey = IndexDataKey::encode(databaseId, objectStoreId,
-                                                indexId, minIDBKey(), 0);
+    cursorOptions.lowKey =
+        IndexDataKey::encodeMinKey(databaseId, objectStoreId, indexId);
     cursorOptions.lowOpen = false;  // Included.
   } else {
     cursorOptions.lowKey = IndexDataKey::encode(databaseId, objectStoreId,
-                                                indexId, *range->lower(), 0);
+                                                indexId, *range->lower());
     cursorOptions.lowOpen = range->lowerOpen();
   }
 
   if (!upperBound) {
-    cursorOptions.highKey = IndexDataKey::encode(databaseId, objectStoreId,
-                                                 indexId, maxIDBKey(), 0);
+    cursorOptions.highKey =
+        IndexDataKey::encodeMaxKey(databaseId, objectStoreId, indexId);
     cursorOptions.highOpen = false;  // Included.
 
     if (!cursorOptions.forward) {  // We need a key that exists.
@@ -1585,7 +1584,7 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexCursor(
     }
   } else {
     cursorOptions.highKey = IndexDataKey::encode(databaseId, objectStoreId,
-                                                 indexId, *range->upper(), 0);
+                                                 indexId, *range->upper());
     if (!findLastIndexKeyEqualTo(
             m_currentTransaction.get(), cursorOptions.highKey,
             cursorOptions.highKey))  // Seek to the *last* key in the set of
