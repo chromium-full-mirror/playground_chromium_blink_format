@@ -519,7 +519,7 @@ Element* InspectorCSSAgent::inlineStyleElement(CSSStyleDeclaration* style) {
       static_cast<CSSMutableStyleDeclaration*>(style);
   if (!mutableStyle->isInlineStyleDeclaration())
     return 0;
-  return static_cast<Element*>(mutableStyle->node());
+  return mutableStyle->element();
 }
 
 InspectorStyleSheetForInlineStyle* InspectorCSSAgent::asInspectorStyleSheet(
