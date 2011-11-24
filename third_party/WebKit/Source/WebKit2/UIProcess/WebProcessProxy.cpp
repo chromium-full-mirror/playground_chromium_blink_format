@@ -436,7 +436,7 @@ void WebProcessProxy::didFinishLaunching(
 
   m_connection = CoreIPC::Connection::createServerConnection(
       connectionIdentifier, this, RunLoop::main());
-#if PLATFORM(MAC)
+#if OS(DARWIN)
   m_connection->setShouldCloseConnectionOnMachExceptions();
 #elif PLATFORM(QT)
   m_connection->setShouldCloseConnectionOnProcessTermination(

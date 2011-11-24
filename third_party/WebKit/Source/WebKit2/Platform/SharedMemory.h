@@ -64,7 +64,7 @@ class SharedMemory : public RefCounted<SharedMemory> {
 #endif
    private:
     friend class SharedMemory;
-#if PLATFORM(MAC)
+#if OS(DARWIN)
     mutable mach_port_t m_port;
 #elif PLATFORM(WIN)
     mutable HANDLE m_handle;
@@ -105,7 +105,7 @@ class SharedMemory : public RefCounted<SharedMemory> {
  private:
   size_t m_size;
   void* m_data;
-#if PLATFORM(MAC)
+#if OS(DARWIN)
   mach_port_t m_port;
 #elif PLATFORM(WIN)
   HANDLE m_handle;

@@ -33,7 +33,7 @@ namespace CoreIPC {
 
 Attachment::Attachment() : m_type(Uninitialized) {}
 
-#if PLATFORM(MAC)
+#if OS(DARWIN)
 Attachment::Attachment(mach_port_name_t port, mach_msg_type_name_t disposition)
     : m_type(MachPortType) {
   m_port.port = port;
