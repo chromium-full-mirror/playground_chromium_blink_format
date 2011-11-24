@@ -151,10 +151,10 @@ void QtWebPageUIClient::mouseDidMoveOverElement(
     WKEventModifiers modifiers,
     WKTypeRef userData,
     const void* clientInfo) {
-  const QUrl absoluteLinkUrl =
-      WKURLCopyQUrl(WKHitTestResultCopyAbsoluteLinkURL(hitTestResult));
-  const QString linkTitle =
-      WKStringCopyQString(WKHitTestResultCopyLinkTitle(hitTestResult));
+  const QUrl absoluteLinkUrl = WKURLCopyQUrl(
+      adoptWK(WKHitTestResultCopyAbsoluteLinkURL(hitTestResult)).get());
+  const QString linkTitle = WKStringCopyQString(
+      adoptWK(WKHitTestResultCopyLinkTitle(hitTestResult)).get());
   toQtWebPageUIClient(clientInfo)
       ->mouseDidMoveOverElement(absoluteLinkUrl, linkTitle);
 }
