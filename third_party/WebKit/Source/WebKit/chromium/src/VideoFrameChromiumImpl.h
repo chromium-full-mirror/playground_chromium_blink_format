@@ -57,6 +57,7 @@ class VideoFrameChromiumImpl : public WebCore::VideoFrameChromium {
   virtual const void* data(unsigned plane) const;
   virtual const WebCore::IntSize requiredTextureSize(unsigned plane) const;
   virtual bool hasPaddingBytes(unsigned plane) const;
+  virtual unsigned textureId() const;
 
  private:
   WebVideoFrame* m_webVideoFrame;

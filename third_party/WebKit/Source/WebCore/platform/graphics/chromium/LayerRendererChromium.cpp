@@ -973,6 +973,20 @@ LayerRendererChromium::videoLayerYUVProgram() {
   return m_videoLayerYUVProgram.get();
 }
 
+const CCVideoLayerImpl::NativeTextureProgram*
+LayerRendererChromium::videoLayerNativeTextureProgram() {
+  if (!m_videoLayerNativeTextureProgram)
+    m_videoLayerNativeTextureProgram =
+        adoptPtr(new CCVideoLayerImpl::NativeTextureProgram(m_context.get()));
+  if (!m_videoLayerNativeTextureProgram->initialized()) {
+    TRACE_EVENT(
+        "LayerRendererChromium::videoLayerNativeTextureProgram::initialize",
+        this, 0);
+    m_videoLayerNativeTextureProgram->initialize(m_context.get());
+  }
+  return m_videoLayerNativeTextureProgram.get();
+}
+
 void LayerRendererChromium::cleanupSharedObjects() {
   makeContextCurrent();
 
