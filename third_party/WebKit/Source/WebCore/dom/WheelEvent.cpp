@@ -51,6 +51,9 @@ WheelEvent::WheelEvent(const FloatPoint& wheelTicks,
                         0,
                         screenLocation,
                         pageLocation,
+#if ENABLE(POINTER_LOCK)
+                        IntPoint(0, 0),
+#endif
                         ctrlKey,
                         altKey,
                         shiftKey,
@@ -59,7 +62,8 @@ WheelEvent::WheelEvent(const FloatPoint& wheelTicks,
                             static_cast<int>(wheelTicks.y() * tickMultiplier))),
       m_rawDelta(roundedIntPoint(rawDelta)),
       m_granularity(granularity),
-      m_directionInvertedFromDevice(directionInvertedFromDevice) {}
+      m_directionInvertedFromDevice(directionInvertedFromDevice) {
+}
 
 void WheelEvent::initWheelEvent(int rawDeltaX,
                                 int rawDeltaY,

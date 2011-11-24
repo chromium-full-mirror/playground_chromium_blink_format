@@ -56,6 +56,9 @@ MouseRelatedEvent::MouseRelatedEvent(const AtomicString& eventType,
                                      int detail,
                                      const IntPoint& screenLocation,
                                      const IntPoint& windowLocation,
+#if ENABLE(POINTER_LOCK)
+                                     const IntPoint& movementDelta,
+#endif
                                      bool ctrlKey,
                                      bool altKey,
                                      bool shiftKey,
@@ -70,7 +73,12 @@ MouseRelatedEvent::MouseRelatedEvent(const AtomicString& eventType,
                           altKey,
                           shiftKey,
                           metaKey),
-      m_screenLocation(screenLocation),
+      m_screenLocation(screenLocation)
+#if ENABLE(POINTER_LOCK)
+      ,
+      m_movementDelta(movementDelta)
+#endif
+      ,
       m_isSimulated(isSimulated) {
   LayoutPoint adjustedPageLocation;
   LayoutPoint scrollPosition;

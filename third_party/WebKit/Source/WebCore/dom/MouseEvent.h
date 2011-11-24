@@ -46,6 +46,10 @@ class MouseEvent : public MouseRelatedEvent {
                                        int screenY,
                                        int pageX,
                                        int pageY,
+#if ENABLE(POINTER_LOCK)
+                                       int movementX,
+                                       int movementY,
+#endif
                                        bool ctrlKey,
                                        bool altKey,
                                        bool shiftKey,
@@ -55,8 +59,11 @@ class MouseEvent : public MouseRelatedEvent {
                                        PassRefPtr<Clipboard> clipboard = 0,
                                        bool isSimulated = false) {
     return adoptRef(new MouseEvent(type, canBubble, cancelable, view, detail,
-                                   screenX, screenY, pageX, pageY, ctrlKey,
-                                   altKey, shiftKey, metaKey, button,
+                                   screenX, screenY, pageX, pageY,
+#if ENABLE(POINTER_LOCK)
+                                   movementX, movementY,
+#endif
+                                   ctrlKey, altKey, shiftKey, metaKey, button,
                                    relatedTarget, clipboard, isSimulated));
   }
   static PassRefPtr<MouseEvent> create(const AtomicString& eventType,
@@ -118,6 +125,10 @@ class MouseEvent : public MouseRelatedEvent {
              int screenY,
              int pageX,
              int pageY,
+#if ENABLE(POINTER_LOCK)
+             int movementX,
+             int movementY,
+#endif
              bool ctrlKey,
              bool altKey,
              bool shiftKey,

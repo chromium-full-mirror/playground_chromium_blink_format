@@ -40,11 +40,14 @@ PassRefPtr<MouseEvent> MouseEvent::create(const AtomicString& eventType,
 
   bool isCancelable = eventType != eventNames().mousemoveEvent;
 
-  return MouseEvent::create(eventType, true, isCancelable, view, detail,
-                            event.globalX(), event.globalY(), event.x(),
-                            event.y(), event.ctrlKey(), event.altKey(),
-                            event.shiftKey(), event.metaKey(), event.button(),
-                            relatedTarget, 0, false);
+  return MouseEvent::create(
+      eventType, true, isCancelable, view, detail, event.globalX(),
+      event.globalY(), event.x(), event.y(),
+#if ENABLE(POINTER_LOCK)
+      event.movementX(), event.movementY(),
+#endif
+      event.ctrlKey(), event.altKey(), event.shiftKey(), event.metaKey(),
+      event.button(), relatedTarget, 0, false);
 }
 
 MouseEvent::MouseEvent() : m_button(0), m_buttonDown(false) {}
@@ -58,6 +61,10 @@ MouseEvent::MouseEvent(const AtomicString& eventType,
                        int screenY,
                        int pageX,
                        int pageY,
+#if ENABLE(POINTER_LOCK)
+                       int movementX,
+                       int movementY,
+#endif
                        bool ctrlKey,
                        bool altKey,
                        bool shiftKey,
@@ -73,6 +80,9 @@ MouseEvent::MouseEvent(const AtomicString& eventType,
                         detail,
                         IntPoint(screenX, screenY),
                         IntPoint(pageX, pageY),
+#if ENABLE(POINTER_LOCK)
+                        IntPoint(movementX, movementY),
+#endif
                         ctrlKey,
                         altKey,
                         shiftKey,
@@ -81,7 +91,8 @@ MouseEvent::MouseEvent(const AtomicString& eventType,
       m_button(button == (unsigned short)-1 ? 0 : button),
       m_buttonDown(button != (unsigned short)-1),
       m_relatedTarget(relatedTarget),
-      m_clipboard(clipboard) {}
+      m_clipboard(clipboard) {
+}
 
 MouseEvent::~MouseEvent() {}
 
@@ -186,6 +197,10 @@ SimulatedMouseEvent::SimulatedMouseEvent(const AtomicString& eventType,
                  0,
                  0,
                  0,
+#if ENABLE(POINTER_LOCK)
+                 0,
+                 0,
+#endif
                  false,
                  false,
                  false,
