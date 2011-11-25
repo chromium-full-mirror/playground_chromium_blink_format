@@ -167,7 +167,7 @@ void InspectorTimelineAgent::willCallFunction(const String& scriptName,
                                               int scriptLine) {
   pushCurrentRecord(
       TimelineRecordFactory::createFunctionCallData(scriptName, scriptLine),
-      TimelineRecordType::FunctionCall);
+      TimelineRecordType::FunctionCall, true);
 }
 
 void InspectorTimelineAgent::didCallFunction() {
@@ -176,7 +176,7 @@ void InspectorTimelineAgent::didCallFunction() {
 
 void InspectorTimelineAgent::willDispatchEvent(const Event& event) {
   pushCurrentRecord(TimelineRecordFactory::createEventDispatchData(event),
-                    TimelineRecordType::EventDispatch);
+                    TimelineRecordType::EventDispatch, false);
 }
 
 void InspectorTimelineAgent::didDispatchEvent() {
@@ -184,7 +184,8 @@ void InspectorTimelineAgent::didDispatchEvent() {
 }
 
 void InspectorTimelineAgent::willLayout() {
-  pushCurrentRecord(InspectorObject::create(), TimelineRecordType::Layout);
+  pushCurrentRecord(InspectorObject::create(), TimelineRecordType::Layout,
+                    true);
 }
 
 void InspectorTimelineAgent::didLayout() {
@@ -193,7 +194,7 @@ void InspectorTimelineAgent::didLayout() {
 
 void InspectorTimelineAgent::willRecalculateStyle() {
   pushCurrentRecord(InspectorObject::create(),
-                    TimelineRecordType::RecalculateStyles);
+                    TimelineRecordType::RecalculateStyles, true);
 }
 
 void InspectorTimelineAgent::didRecalculateStyle() {
@@ -202,7 +203,7 @@ void InspectorTimelineAgent::didRecalculateStyle() {
 
 void InspectorTimelineAgent::willPaint(const LayoutRect& rect) {
   pushCurrentRecord(TimelineRecordFactory::createPaintData(rect),
-                    TimelineRecordType::Paint);
+                    TimelineRecordType::Paint, true);
 }
 
 void InspectorTimelineAgent::didPaint() {
@@ -213,7 +214,7 @@ void InspectorTimelineAgent::willWriteHTML(unsigned int length,
                                            unsigned int startLine) {
   pushCurrentRecord(
       TimelineRecordFactory::createParseHTMLData(length, startLine),
-      TimelineRecordType::ParseHTML);
+      TimelineRecordType::ParseHTML, true);
 }
 
 void InspectorTimelineAgent::didWriteHTML(unsigned int endLine) {
@@ -229,17 +230,17 @@ void InspectorTimelineAgent::didInstallTimer(int timerId,
                                              bool singleShot) {
   appendRecord(TimelineRecordFactory::createTimerInstallData(timerId, timeout,
                                                              singleShot),
-               TimelineRecordType::TimerInstall);
+               TimelineRecordType::TimerInstall, true);
 }
 
 void InspectorTimelineAgent::didRemoveTimer(int timerId) {
   appendRecord(TimelineRecordFactory::createGenericTimerData(timerId),
-               TimelineRecordType::TimerRemove);
+               TimelineRecordType::TimerRemove, true);
 }
 
 void InspectorTimelineAgent::willFireTimer(int timerId) {
   pushCurrentRecord(TimelineRecordFactory::createGenericTimerData(timerId),
-                    TimelineRecordType::TimerFire);
+                    TimelineRecordType::TimerFire, false);
 }
 
 void InspectorTimelineAgent::didFireTimer() {
@@ -250,7 +251,7 @@ void InspectorTimelineAgent::willChangeXHRReadyState(const String& url,
                                                      int readyState) {
   pushCurrentRecord(
       TimelineRecordFactory::createXHRReadyStateChangeData(url, readyState),
-      TimelineRecordType::XHRReadyStateChange);
+      TimelineRecordType::XHRReadyStateChange, false);
 }
 
 void InspectorTimelineAgent::didChangeXHRReadyState() {
@@ -259,7 +260,7 @@ void InspectorTimelineAgent::didChangeXHRReadyState() {
 
 void InspectorTimelineAgent::willLoadXHR(const String& url) {
   pushCurrentRecord(TimelineRecordFactory::createXHRLoadData(url),
-                    TimelineRecordType::XHRLoad);
+                    TimelineRecordType::XHRLoad, true);
 }
 
 void InspectorTimelineAgent::didLoadXHR() {
@@ -270,7 +271,7 @@ void InspectorTimelineAgent::willEvaluateScript(const String& url,
                                                 int lineNumber) {
   pushCurrentRecord(
       TimelineRecordFactory::createEvaluateScriptData(url, lineNumber),
-      TimelineRecordType::EvaluateScript);
+      TimelineRecordType::EvaluateScript, true);
 }
 
 void InspectorTimelineAgent::didEvaluateScript() {
@@ -279,7 +280,7 @@ void InspectorTimelineAgent::didEvaluateScript() {
 
 void InspectorTimelineAgent::didScheduleResourceRequest(const String& url) {
   appendRecord(TimelineRecordFactory::createScheduleResourceRequestData(url),
-               TimelineRecordType::ScheduleResourceRequest);
+               TimelineRecordType::ScheduleResourceRequest, true);
 }
 
 void InspectorTimelineAgent::willSendResourceRequest(
@@ -300,7 +301,7 @@ void InspectorTimelineAgent::willSendResourceRequest(
 void InspectorTimelineAgent::willReceiveResourceData(unsigned long identifier) {
   String requestId = IdentifiersFactory::requestId(identifier);
   pushCurrentRecord(TimelineRecordFactory::createReceiveResourceData(requestId),
-                    TimelineRecordType::ResourceReceivedData);
+                    TimelineRecordType::ResourceReceivedData, false);
 }
 
 void InspectorTimelineAgent::didReceiveResourceData() {
@@ -313,7 +314,7 @@ void InspectorTimelineAgent::willReceiveResourceResponse(
   String requestId = IdentifiersFactory::requestId(identifier);
   pushCurrentRecord(TimelineRecordFactory::createResourceReceiveResponseData(
                         requestId, response),
-                    TimelineRecordType::ResourceReceiveResponse);
+                    TimelineRecordType::ResourceReceiveResponse, false);
 }
 
 void InspectorTimelineAgent::didReceiveResourceResponse() {
@@ -326,20 +327,21 @@ void InspectorTimelineAgent::didFinishLoadingResource(unsigned long identifier,
   appendRecord(TimelineRecordFactory::createResourceFinishData(
                    IdentifiersFactory::requestId(identifier), didFail,
                    finishTime * 1000),
-               TimelineRecordType::ResourceFinish);
+               TimelineRecordType::ResourceFinish, false);
 }
 
 void InspectorTimelineAgent::didTimeStamp(const String& message) {
   appendRecord(TimelineRecordFactory::createTimeStampData(message),
-               TimelineRecordType::TimeStamp);
+               TimelineRecordType::TimeStamp, true);
 }
 
 void InspectorTimelineAgent::didMarkDOMContentEvent() {
-  appendRecord(InspectorObject::create(), TimelineRecordType::MarkDOMContent);
+  appendRecord(InspectorObject::create(), TimelineRecordType::MarkDOMContent,
+               false);
 }
 
 void InspectorTimelineAgent::didMarkLoadEvent() {
-  appendRecord(InspectorObject::create(), TimelineRecordType::MarkLoad);
+  appendRecord(InspectorObject::create(), TimelineRecordType::MarkLoad, false);
 }
 
 void InspectorTimelineAgent::didCommitLoad() {
@@ -349,19 +351,19 @@ void InspectorTimelineAgent::didCommitLoad() {
 void InspectorTimelineAgent::didRegisterAnimationFrameCallback(int callbackId) {
   appendRecord(
       TimelineRecordFactory::createAnimationFrameCallbackData(callbackId),
-      TimelineRecordType::RegisterAnimationFrameCallback);
+      TimelineRecordType::RegisterAnimationFrameCallback, true);
 }
 
 void InspectorTimelineAgent::didCancelAnimationFrameCallback(int callbackId) {
   appendRecord(
       TimelineRecordFactory::createAnimationFrameCallbackData(callbackId),
-      TimelineRecordType::CancelAnimationFrameCallback);
+      TimelineRecordType::CancelAnimationFrameCallback, true);
 }
 
 void InspectorTimelineAgent::willFireAnimationFrameEvent(int callbackId) {
   pushCurrentRecord(
       TimelineRecordFactory::createAnimationFrameCallbackData(callbackId),
-      TimelineRecordType::FireAnimationFrameEvent);
+      TimelineRecordType::FireAnimationFrameEvent, false);
 }
 
 void InspectorTimelineAgent::didFireAnimationFrameEvent() {
@@ -417,20 +419,22 @@ InspectorTimelineAgent::InspectorTimelineAgent(
       m_maxCallStackDepth(5) {}
 
 void InspectorTimelineAgent::appendRecord(PassRefPtr<InspectorObject> data,
-                                          const String& type) {
+                                          const String& type,
+                                          bool captureCallStack) {
   pushGCEventRecords();
   RefPtr<InspectorObject> record = TimelineRecordFactory::createGenericRecord(
-      WTF::currentTimeMS(), m_maxCallStackDepth);
+      WTF::currentTimeMS(), captureCallStack ? m_maxCallStackDepth : 0);
   record->setObject("data", data);
   record->setString("type", type);
   addRecordToTimeline(record.release(), type);
 }
 
 void InspectorTimelineAgent::pushCurrentRecord(PassRefPtr<InspectorObject> data,
-                                               const String& type) {
+                                               const String& type,
+                                               bool captureCallStack) {
   pushGCEventRecords();
   RefPtr<InspectorObject> record = TimelineRecordFactory::createGenericRecord(
-      WTF::currentTimeMS(), m_maxCallStackDepth);
+      WTF::currentTimeMS(), captureCallStack ? m_maxCallStackDepth : 0);
   m_recordStack.append(TimelineRecordEntry(record.release(), data,
                                            InspectorArray::create(), type));
 }
