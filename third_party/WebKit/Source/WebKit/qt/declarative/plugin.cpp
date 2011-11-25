@@ -25,7 +25,6 @@
 #if defined(HAVE_WEBKIT2)
 #include "qquickwebpage_p.h"
 #include "qquickwebview_p.h"
-#include "qwebdownloaditem_p.h"
 #include "qwebpreferences_p.h"
 
 #include <QtNetwork/qnetworkreply.h>
@@ -57,9 +56,6 @@ class WebKitQmlPlugin : public QDeclarativeExtensionPlugin {
     qmlRegisterUncreatableType<QNetworkReply>(
         uri, 3, 0, "NetworkReply",
         QObject::tr("Cannot create separate instance of NetworkReply"));
-    qmlRegisterUncreatableType<QWebDownloadItem>(
-        uri, 5, 0, "DownloadItem",
-        QObject::tr("Cannot create separate instance of DownloadItem"));
 #endif
   }
 };
