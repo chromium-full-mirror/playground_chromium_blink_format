@@ -26,6 +26,7 @@
 #ifndef StyledElement_h
 #define StyledElement_h
 
+#include "CSSInlineStyleDeclaration.h"
 #include "Element.h"
 #include "MappedAttributeEntry.h"
 
@@ -33,7 +34,6 @@ namespace WebCore {
 
 class Attribute;
 class CSSMappedAttributeDeclaration;
-class CSSMutableStyleDeclaration;
 
 class StyledElement : public Element {
  public:
@@ -73,13 +73,13 @@ class StyledElement : public Element {
                                      Attribute*,
                                      CSSMappedAttributeDeclaration*);
 
-  CSSMutableStyleDeclaration* inlineStyleDecl() const {
+  CSSInlineStyleDeclaration* inlineStyleDecl() const {
     return m_inlineStyleDecl.get();
   }
   virtual bool canHaveAdditionalAttributeStyleDecls() const { return false; }
   virtual void additionalAttributeStyleDecls(
       Vector<CSSMutableStyleDeclaration*>&) {}
-  CSSMutableStyleDeclaration* getInlineStyleDecl();
+  CSSInlineStyleDeclaration* getInlineStyleDecl();
   CSSStyleDeclaration* style();
   void invalidateStyleAttribute();
 
@@ -117,7 +117,7 @@ class StyledElement : public Element {
   void destroyInlineStyleDecl();
   virtual void updateStyleAttribute() const;
 
-  RefPtr<CSSMutableStyleDeclaration> m_inlineStyleDecl;
+  RefPtr<CSSInlineStyleDeclaration> m_inlineStyleDecl;
 };
 
 inline const SpaceSplitString& StyledElement::classNames() const {
