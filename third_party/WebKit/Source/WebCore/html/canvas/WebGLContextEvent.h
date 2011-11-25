@@ -30,6 +30,12 @@
 
 namespace WebCore {
 
+struct WebGLContextEventInit : public EventInit {
+  WebGLContextEventInit();
+
+  String statusMessage;
+};
+
 class WebGLContextEvent : public Event {
  public:
   static PassRefPtr<WebGLContextEvent> create() {
@@ -41,6 +47,11 @@ class WebGLContextEvent : public Event {
                                               const String& statusMessage) {
     return adoptRef(
         new WebGLContextEvent(type, canBubble, cancelable, statusMessage));
+  }
+  static PassRefPtr<WebGLContextEvent> create(
+      const AtomicString& type,
+      const WebGLContextEventInit& initializer) {
+    return adoptRef(new WebGLContextEvent(type, initializer));
   }
   virtual ~WebGLContextEvent();
 
@@ -54,6 +65,7 @@ class WebGLContextEvent : public Event {
                     bool canBubble,
                     bool cancelable,
                     const String& statusMessage);
+  WebGLContextEvent(const AtomicString&, const WebGLContextEventInit&);
 
   String m_statusMessage;
 };

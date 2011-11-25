@@ -30,6 +30,8 @@
 
 namespace WebCore {
 
+WebGLContextEventInit::WebGLContextEventInit() {}
+
 WebGLContextEvent::WebGLContextEvent() {}
 
 WebGLContextEvent::WebGLContextEvent(const AtomicString& type,
@@ -37,6 +39,10 @@ WebGLContextEvent::WebGLContextEvent(const AtomicString& type,
                                      bool cancelable,
                                      const String& statusMessage)
     : Event(type, canBubble, cancelable), m_statusMessage(statusMessage) {}
+
+WebGLContextEvent::WebGLContextEvent(const AtomicString& type,
+                                     const WebGLContextEventInit& initializer)
+    : Event(type, initializer), m_statusMessage(initializer.statusMessage) {}
 
 WebGLContextEvent::~WebGLContextEvent() {}
 
