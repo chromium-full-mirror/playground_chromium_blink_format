@@ -69,7 +69,6 @@ class DRTDevToolsAgent : public WebKit::WebDevToolsAgentClient {
 
   void attach(DRTDevToolsClient*);
   void detach();
-  void frontendLoaded();
 
   bool evaluateInWebInspector(long callID, const std::string& script);
   bool setJavaScriptProfilingEnabled(bool);
@@ -77,7 +76,6 @@ class DRTDevToolsAgent : public WebKit::WebDevToolsAgentClient {
 
  private:
   void call(const WebKit::WebString& args);
-  void delayedFrontendLoaded();
   WebKit::WebDevToolsAgent* webDevToolsAgent();
 
   class AsyncCallTask : public MethodTask<DRTDevToolsAgent> {
@@ -88,12 +86,6 @@ class DRTDevToolsAgent : public WebKit::WebDevToolsAgentClient {
 
    private:
     WebKit::WebString m_args;
-  };
-
-  struct DelayedFrontendLoadedTask : public MethodTask<DRTDevToolsAgent> {
-    DelayedFrontendLoadedTask(DRTDevToolsAgent* object)
-        : MethodTask<DRTDevToolsAgent>(object) {}
-    virtual void runIfValid() { m_object->delayedFrontendLoaded(); }
   };
 
   TaskList m_taskList;

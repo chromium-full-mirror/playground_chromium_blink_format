@@ -187,6 +187,7 @@ void WebDevToolsAgentImpl::attach() {
     return;
 
   ClientMessageLoopAdapter::ensureClientMessageLoopCreated(m_client);
+  inspectorController()->connectFrontend();
   m_attached = true;
 }
 
@@ -204,9 +205,7 @@ void WebDevToolsAgentImpl::detach() {
   m_attached = false;
 }
 
-void WebDevToolsAgentImpl::frontendLoaded() {
-  inspectorController()->connectFrontend();
-}
+void WebDevToolsAgentImpl::frontendLoaded() {}
 
 void WebDevToolsAgentImpl::didNavigate() {
   ClientMessageLoopAdapter::didNavigate();
