@@ -54,7 +54,7 @@ class NinePieceImage {
         m_horizontalRule(StretchImageRule),
         m_verticalRule(StretchImageRule) {}
 
-  NinePieceImage(StyleImage* image,
+  NinePieceImage(PassRefPtr<StyleImage> image,
                  LengthBox imageSlices,
                  bool fill,
                  LengthBox borderSlices,

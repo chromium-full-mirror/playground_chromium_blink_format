@@ -90,7 +90,7 @@ class FillLayer {
   bool isCompositeSet() const { return m_compositeSet; }
   bool isSizeSet() const { return m_sizeType != SizeNone; }
 
-  void setImage(StyleImage* i) {
+  void setImage(PassRefPtr<StyleImage> i) {
     m_image = i;
     m_imageSet = true;
   }
