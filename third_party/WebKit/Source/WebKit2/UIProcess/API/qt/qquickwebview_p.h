@@ -170,6 +170,9 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  setConfirmDialog NOTIFY confirmDialogChanged)
   Q_PROPERTY(QDeclarativeComponent* promptDialog READ promptDialog WRITE
                  setPromptDialog NOTIFY promptDialogChanged)
+  Q_PROPERTY(
+      bool useTraditionalDesktopBehaviour READ useTraditionalDesktopBehaviour
+          WRITE setUseTraditionalDesktopBehaviour)
 
  public:
   QQuickWebViewExperimental(QQuickWebView* webView);
@@ -181,6 +184,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setConfirmDialog(QDeclarativeComponent*);
   QDeclarativeComponent* promptDialog() const;
   void setPromptDialog(QDeclarativeComponent*);
+
+  bool useTraditionalDesktopBehaviour() const;
 
  public Q_SLOTS:
   void setUseTraditionalDesktopBehaviour(bool enable);
