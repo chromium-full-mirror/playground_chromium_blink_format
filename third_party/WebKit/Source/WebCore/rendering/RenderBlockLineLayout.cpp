@@ -1166,6 +1166,8 @@ static inline void constructBidiRuns(InlineBidiResolver& topResolver,
     // currently prevents this code from moving into BidiResolver.
     RenderObject* startObj =
         bidiFirstSkippingEmptyInlines(isolatedSpan, &isolatedResolver);
+    if (!startObj)
+      continue;
     isolatedResolver.setPosition(InlineIterator(isolatedSpan, startObj, 0));
 
     // FIXME: isolatedEnd should probably equal end or the last char in
