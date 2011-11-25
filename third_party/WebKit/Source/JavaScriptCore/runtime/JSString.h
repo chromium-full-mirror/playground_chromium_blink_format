@@ -123,6 +123,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
     m_length = 0;
+    m_is8Bit = true;
   }
 
   void finishCreation(JSGlobalData& globalData, size_t length) {
