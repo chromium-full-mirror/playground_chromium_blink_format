@@ -44,9 +44,6 @@ DRTDevToolsAgent::DRTDevToolsAgent() : m_drtDevToolsClient(0), m_webView(0) {
   static int devToolsAgentCounter = 0;
 
   m_routingID = ++devToolsAgentCounter;
-  if (m_routingID == 1)
-    WebDevToolsAgent::setMessageLoopDispatchHandler(
-        &DRTDevToolsAgent::dispatchMessageLoop);
 }
 
 void DRTDevToolsAgent::reset() {
@@ -129,9 +126,4 @@ bool DRTDevToolsAgent::evaluateInWebInspector(long callID,
     return false;
   agent->evaluateInWebInspector(callID, WebString::fromUTF8(script));
   return true;
-}
-
-// static method
-void DRTDevToolsAgent::dispatchMessageLoop() {
-  webkit_support::DispatchMessageLoop();
 }
