@@ -489,7 +489,6 @@ CachedResource* CachedResourceLoader::requestResource(
 
   ASSERT(resource->url() == url.string());
   m_documentResources.set(resource->url(), resource);
-
   return resource;
 }
 

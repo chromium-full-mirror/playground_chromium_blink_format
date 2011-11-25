@@ -292,7 +292,8 @@ void InspectorResourceAgent::didReceiveResponse(
         requestId, m_pageAgent->frameId(loader->frame()), response);
   }
   m_resourcesData->setResourceType(requestId, type);
-  m_frontend->responseReceived(requestId, currentTime(),
+  m_frontend->responseReceived(requestId, m_pageAgent->frameId(loader->frame()),
+                               m_pageAgent->loaderId(loader), currentTime(),
                                InspectorPageAgent::resourceTypeString(type),
                                resourceResponse);
   // If we revalidated the resource and got Not modified, send content length
