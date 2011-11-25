@@ -305,8 +305,9 @@ class StringImpl {
   static PassRefPtr<StringImpl> createWithTerminatingNullCharacter(
       const StringImpl&);
 
-  template <size_t inlineCapacity>
-  static PassRefPtr<StringImpl> adopt(Vector<UChar, inlineCapacity>& vector) {
+  template <typename CharType, size_t inlineCapacity>
+  static PassRefPtr<StringImpl> adopt(
+      Vector<CharType, inlineCapacity>& vector) {
     if (size_t size = vector.size()) {
       ASSERT(vector.data());
       if (size > std::numeric_limits<unsigned>::max())

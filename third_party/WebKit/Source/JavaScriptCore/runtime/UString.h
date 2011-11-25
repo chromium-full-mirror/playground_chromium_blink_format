@@ -57,8 +57,8 @@ class UString {
 
   void swap(UString& o) { m_impl.swap(o.m_impl); }
 
-  template <size_t inlineCapacity>
-  static UString adopt(Vector<UChar, inlineCapacity>& vector) {
+  template <typename CharType, size_t inlineCapacity>
+  static UString adopt(Vector<CharType, inlineCapacity>& vector) {
     return StringImpl::adopt(vector);
   }
 
