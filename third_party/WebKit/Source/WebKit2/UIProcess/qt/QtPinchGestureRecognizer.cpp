@@ -26,7 +26,7 @@
 #include "config.h"
 #include "QtPinchGestureRecognizer.h"
 
-#include "QtViewportInteractionEngine.h"
+#include "QtWebPageEventHandler.h"
 #include <QtCore/QLineF>
 
 namespace WebKit {
@@ -52,19 +52,19 @@ static inline QPointF computePinchCenter(
 }
 
 QtPinchGestureRecognizer::QtPinchGestureRecognizer(
-    QtViewportInteractionEngine* interactionEngine)
-    : QtGestureRecognizer(interactionEngine) {
+    QtWebPageEventHandler* eventHandler)
+    : QtGestureRecognizer(eventHandler) {
   reset();
 }
 
 bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
-  if (!m_viewportInteractionEngine)
+  if (!interactionEngine())
     return false;
 
   const QList<QTouchEvent::TouchPoint>& touchPoints = event->touchPoints();
   if (touchPoints.size() < 2) {
     if (m_state == GestureRecognized)
-      m_viewportInteractionEngine->pinchGestureEnded();
+      interactionEngine()->pinchGestureEnded();
     reset();
     return false;
   }
@@ -105,7 +105,7 @@ bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
             if (pinchDistance < pinchInitialTriggerDistanceThreshold)
               return false;
             m_state = GestureRecognized;
-            m_viewportInteractionEngine->pinchGestureStarted(
+            interactionEngine()->pinchGestureStarted(
                 computePinchCenter(point1, point2));
 
             // We reset the initial position to the previous position in order
@@ -128,7 +128,7 @@ bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
               currentSpanDistance / initialSpanDistance;
           const QPointF touchCenterInPageViewCoordinates =
               computePinchCenter(point1, point2);
-          m_viewportInteractionEngine->pinchGestureRequestUpdate(
+          interactionEngine()->pinchGestureRequestUpdate(
               touchCenterInPageViewCoordinates, totalScaleFactor);
           return true;
           break;
@@ -136,7 +136,7 @@ bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
       break;
     case QEvent::TouchEnd:
       if (m_state == GestureRecognized) {
-        m_viewportInteractionEngine->pinchGestureEnded();
+        interactionEngine()->pinchGestureEnded();
         reset();
         return true;
       }
@@ -147,12 +147,6 @@ bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
   }
 
   return false;
-}
-
-void QtPinchGestureRecognizer::setViewportInteractionEngine(
-    QtViewportInteractionEngine* engine) {
-  QtGestureRecognizer::setViewportInteractionEngine(engine);
-  reset();
 }
 
 void QtPinchGestureRecognizer::reset() {

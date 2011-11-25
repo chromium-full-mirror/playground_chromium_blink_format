@@ -24,6 +24,7 @@
 #include "QtPanGestureRecognizer.h"
 #include "QtPinchGestureRecognizer.h"
 #include "QtTapGestureRecognizer.h"
+#include "QtViewportInteractionEngine.h"
 #include "WebPageProxy.h"
 #include <QBasicTimer>
 #include <QKeyEvent>
@@ -54,6 +55,10 @@ class QtWebPageEventHandler : public QObject {
                            const WebCore::IntRect& area);
   void doneWithTouchEvent(const NativeWebTouchEvent&, bool wasEventHandled);
   void resetGestureRecognizers();
+
+  QtViewportInteractionEngine* interactionEngine() {
+    return m_interactionEngine;
+  }
 
  protected:
   WebPageProxy* m_webPageProxy;

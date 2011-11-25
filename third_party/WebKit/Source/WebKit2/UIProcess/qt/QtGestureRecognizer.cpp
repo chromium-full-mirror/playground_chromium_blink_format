@@ -26,19 +26,18 @@
 #include "config.h"
 #include "QtGestureRecognizer.h"
 
+#include "QtWebPageEventHandler.h"
+
 namespace WebKit {
 
-QtGestureRecognizer::QtGestureRecognizer(
-    QtViewportInteractionEngine* viewportInteractionEngine)
-    : m_viewportInteractionEngine(viewportInteractionEngine),
-      m_state(NoGesture) {}
+QtGestureRecognizer::QtGestureRecognizer(QtWebPageEventHandler* eventHandler)
+    : m_eventHandler(eventHandler), m_state(NoGesture) {}
 
 void QtGestureRecognizer::reset() {
   m_state = NoGesture;
 }
 
-void QtGestureRecognizer::setViewportInteractionEngine(
-    QtViewportInteractionEngine* engine) {
-  m_viewportInteractionEngine = engine;
+QtViewportInteractionEngine* QtGestureRecognizer::interactionEngine() {
+  return m_eventHandler->interactionEngine();
 }
 }
