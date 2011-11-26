@@ -45,10 +45,6 @@ void InspectorClientWinCE::openInspectorFrontend(
   notImplemented();
 }
 
-void InspectorClientWinCE::closeInspectorFrontend() {
-  notImplemented();
-}
-
 void InspectorClientWinCE::bringFrontendToFront() {
   notImplemented();
 }

@@ -50,8 +50,6 @@ namespace WebCore {
 class Page;
 }
 
-class WebInspectorFrontendClient;
-
 class WebInspectorClient : public WebCore::InspectorClient {
  public:
   WebInspectorClient(WebView*);
@@ -59,7 +57,6 @@ class WebInspectorClient : public WebCore::InspectorClient {
   virtual void inspectorDestroyed() OVERRIDE;
 
   virtual void openInspectorFrontend(WebCore::InspectorController*) OVERRIDE;
-  virtual void closeInspectorFrontend() OVERRIDE;
   virtual void bringFrontendToFront() OVERRIDE;
 
   virtual void highlight() OVERRIDE;
@@ -79,7 +76,7 @@ class WebInspectorClient : public WebCore::InspectorClient {
   WebView* m_webView;
   RetainPtr<WebNodeHighlighter> m_highlighter;
   WebCore::Page* m_frontendPage;
-  WebInspectorFrontendClient* m_frontendClient;
+  WebCore::InspectorFrontendClient* m_frontendClient;
 };
 
 class WebInspectorFrontendClient

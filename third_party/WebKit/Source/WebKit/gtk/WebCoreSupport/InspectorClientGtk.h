@@ -54,7 +54,6 @@ class InspectorClient : public WebCore::InspectorClient {
   virtual void inspectorDestroyed();
 
   virtual void openInspectorFrontend(WebCore::InspectorController*);
-  virtual void closeInspectorFrontend();
   virtual void bringFrontendToFront();
 
   virtual void highlight();
@@ -91,6 +90,7 @@ class InspectorFrontendClient : public WebCore::InspectorFrontendClientLocal {
 
   virtual void bringToFront();
   virtual void closeWindow();
+  virtual void disconnectFromBackend();
 
   virtual void attachWindow();
   virtual void detachWindow();
