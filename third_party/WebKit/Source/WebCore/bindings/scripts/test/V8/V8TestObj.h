@@ -49,10 +49,10 @@ class V8TestObj {
   static v8::Handle<v8::Value> constructorCallback(const v8::Arguments&);
   static v8::Handle<v8::Value> customAttrAccessorGetter(
       v8::Local<v8::String> name,
-      const v8::AccessorInfo& info);
+      const v8::AccessorInfo&);
   static void customAttrAccessorSetter(v8::Local<v8::String> name,
-                                       v8::Local<v8::Value> value,
-                                       const v8::AccessorInfo& info);
+                                       v8::Local<v8::Value>,
+                                       const v8::AccessorInfo&);
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
   static v8::Handle<v8::Object> existingWrapper(TestObj*);
 
