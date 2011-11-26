@@ -41,6 +41,7 @@ class InspectorClientWx : public InspectorClient {
   virtual void inspectorDestroyed();
 
   virtual void openInspectorFrontend(WebCore::InspectorController*);
+  virtual void closeInspectorFrontend();
   virtual void bringFrontendToFront();
 
   virtual void highlight();

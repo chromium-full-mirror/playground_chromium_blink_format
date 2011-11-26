@@ -57,6 +57,7 @@ class WebInspectorClient : public WebCore::InspectorClient {
   virtual void inspectorDestroyed();
 
   virtual void openInspectorFrontend(WebCore::InspectorController*);
+  virtual void closeInspectorFrontend();
   virtual void bringFrontendToFront();
 
   virtual void highlight();
@@ -119,11 +120,11 @@ class WebInspectorFrontendClient : public WebCore::InspectorFrontendClientLocal,
   virtual void setAttachedWindowHeight(unsigned height);
   virtual void inspectedURLChanged(const WTF::String& newURL);
 
+  void destroyInspectorView(bool notifyInspectorController);
+
  private:
   void closeWindowWithoutNotifications();
   void showWindowWithoutNotifications();
-
-  void destroyInspectorView(bool notifyInspectorController);
 
   void updateWindowTitle();
 
