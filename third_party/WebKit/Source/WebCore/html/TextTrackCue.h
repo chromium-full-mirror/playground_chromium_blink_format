@@ -63,7 +63,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   virtual ~TextTrackCue();
 
   TextTrack* track() const;
-  void setTrack(TextTrack*);
+  void setTrack(PassRefPtr<TextTrack>);
 
   String id() const;
   double startTime() const;
@@ -111,25 +111,24 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   virtual void refEventTarget() { ref(); }
   virtual void derefEventTarget() { deref(); }
 
-  TextTrack* m_track;
-
   String m_id;
   double m_startTime;
   double m_endTime;
   String m_content;
-  bool m_pauseOnExit;
   Direction m_writingDirection;
-  bool m_snapToLines;
   int m_linePosition;
   int m_textPosition;
   int m_cueSize;
   Alignment m_cueAlignment;
   RefPtr<DocumentFragment> m_documentFragment;
-
-  bool m_isActive;
+  RefPtr<TextTrack> m_track;
 
   EventTargetData m_eventTargetData;
   ScriptExecutionContext* m_scriptExecutionContext;
+
+  bool m_isActive;
+  bool m_pauseOnExit;
+  bool m_snapToLines;
 };
 
 }  // namespace WebCore
