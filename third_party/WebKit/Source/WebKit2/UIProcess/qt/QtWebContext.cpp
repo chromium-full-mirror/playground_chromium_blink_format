@@ -86,7 +86,7 @@ void QtWebContext::postMessageToNavigatorQtObject(WebPageProxy* webPageProxy,
 }
 
 void QtWebContext::initialize() {
-  m_downloadManager = QtDownloadManager::create(m_context.get());
+  m_downloadManager = adoptPtr(new QtDownloadManager(m_context.get()));
   initializeContextInjectedBundleClient();
 }
 
