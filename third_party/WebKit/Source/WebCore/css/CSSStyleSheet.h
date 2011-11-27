@@ -46,12 +46,6 @@ class CSSStyleSheet : public StyleSheet {
   }
   static PassRefPtr<CSSStyleSheet> create(Node* ownerNode,
                                           const String& originalURL,
-                                          const KURL& finalURL) {
-    return adoptRef(
-        new CSSStyleSheet(ownerNode, originalURL, finalURL, String()));
-  }
-  static PassRefPtr<CSSStyleSheet> create(Node* ownerNode,
-                                          const String& originalURL,
                                           const KURL& finalURL,
                                           const String& charset) {
     return adoptRef(
