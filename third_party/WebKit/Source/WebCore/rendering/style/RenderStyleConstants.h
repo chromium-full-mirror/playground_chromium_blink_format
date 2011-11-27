@@ -140,6 +140,8 @@ enum EBorderPrecedence {
   BCELL
 };
 
+enum EEdgePrecedence { BAFTEREDGE, BENDEDGE, BBEFOREEDGE, BSTARTEDGE };
+
 enum OutlineIsAuto { AUTO_OFF = 0, AUTO_ON };
 
 enum EPosition {
