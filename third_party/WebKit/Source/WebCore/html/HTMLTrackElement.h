@@ -54,11 +54,16 @@ class HTMLTrackElement : public HTMLElement, public TextTrackClient {
   bool isDefault() const;
   void setIsDefault(bool);
 
+  enum ReadyState { NONE = 0, LOADING = 1, LOADED = 2, TRACK_ERROR = 3 };
+  ReadyState readyState() const { return m_readyState; }
+
   TextTrack* track();
 
   void scheduleLoad();
   virtual bool canLoadUrl(LoadableTextTrack*, const KURL&);
   virtual void didCompleteLoad(LoadableTextTrack*, bool /* loadingFailed */);
+
+  void setReadyState(ReadyState);
 
  private:
   HTMLTrackElement(const QualifiedName&, Document*);
@@ -79,7 +84,6 @@ class HTMLTrackElement : public HTMLElement, public TextTrackClient {
   HTMLMediaElement* mediaElement() const;
 
   // TextTrackClient
-  virtual void textTrackReadyStateChanged(TextTrack*);
   virtual void textTrackModeChanged(TextTrack*);
   virtual void textTrackKindChanged(TextTrack*);
   virtual void textTrackAddCues(TextTrack*, const TextTrackCueList*);
@@ -89,6 +93,7 @@ class HTMLTrackElement : public HTMLElement, public TextTrackClient {
 
   LoadableTextTrack* ensureTrack();
 
+  HTMLTrackElement::ReadyState m_readyState;
   RefPtr<LoadableTextTrack> m_track;
 };
 }
