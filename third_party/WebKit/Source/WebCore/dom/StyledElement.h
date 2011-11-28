@@ -108,8 +108,6 @@ class StyledElement : public Element {
   // svgAttributeChanged (called when element.className.baseValue is set)
   void classAttributeChanged(const AtomicString& newClassString);
 
-  virtual void didMoveToNewOwnerDocument();
-
  private:
   void createMappedDecl(Attribute*);
 
