@@ -57,8 +57,7 @@ InspectorDebuggerAgent::InspectorDebuggerAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* inspectorState,
     InjectedScriptManager* injectedScriptManager)
-    : m_instrumentingAgents(instrumentingAgents),
-      m_inspectorState(inspectorState),
+    : InspectorBaseAgent(instrumentingAgents, inspectorState),
       m_injectedScriptManager(injectedScriptManager),
       m_frontend(0),
       m_pausedScriptState(0),
@@ -86,8 +85,8 @@ void InspectorDebuggerAgent::enable() {
 }
 
 void InspectorDebuggerAgent::disable() {
-  m_inspectorState->setObject(DebuggerAgentState::javaScriptBreakpoints,
-                              InspectorObject::create());
+  m_state->setObject(DebuggerAgentState::javaScriptBreakpoints,
+                     InspectorObject::create());
   m_instrumentingAgents->setInspectorDebuggerAgent(0);
 
   stopListeningScriptDebugServer();
@@ -99,7 +98,7 @@ void InspectorDebuggerAgent::disable() {
 }
 
 bool InspectorDebuggerAgent::enabled() {
-  return m_inspectorState->getBoolean(DebuggerAgentState::debuggerEnabled);
+  return m_state->getBoolean(DebuggerAgentState::debuggerEnabled);
 }
 
 void InspectorDebuggerAgent::getCapabilities(
@@ -115,7 +114,7 @@ void InspectorDebuggerAgent::enable(ErrorString*) {
     return;
 
   enable();
-  m_inspectorState->setBoolean(DebuggerAgentState::debuggerEnabled, true);
+  m_state->setBoolean(DebuggerAgentState::debuggerEnabled, true);
 
   ASSERT(m_frontend);
 }
@@ -125,7 +124,7 @@ void InspectorDebuggerAgent::disable(ErrorString*) {
     return;
 
   disable();
-  m_inspectorState->setBoolean(DebuggerAgentState::debuggerEnabled, false);
+  m_state->setBoolean(DebuggerAgentState::debuggerEnabled, false);
 }
 
 void InspectorDebuggerAgent::restore() {
@@ -152,7 +151,7 @@ void InspectorDebuggerAgent::clearFrontend() {
   // in InspectorState, but not in cookie. That's why after navigation
   // debuggerEnabled will be true,
   // but after front-end re-open it will still be false.
-  m_inspectorState->setBoolean(DebuggerAgentState::debuggerEnabled, false);
+  m_state->setBoolean(DebuggerAgentState::debuggerEnabled, false);
 }
 
 void InspectorDebuggerAgent::setBreakpointsActive(ErrorString*, bool active) {
@@ -215,7 +214,7 @@ void InspectorDebuggerAgent::setBreakpointByUrl(
                         String::number(lineNumber) + ':' +
                         String::number(columnNumber);
   RefPtr<InspectorObject> breakpointsCookie =
-      m_inspectorState->getObject(DebuggerAgentState::javaScriptBreakpoints);
+      m_state->getObject(DebuggerAgentState::javaScriptBreakpoints);
   if (breakpointsCookie->find(breakpointId) != breakpointsCookie->end()) {
     *errorString = "Breakpoint at specified location already exists.";
     return;
@@ -224,8 +223,8 @@ void InspectorDebuggerAgent::setBreakpointByUrl(
   breakpointsCookie->setObject(
       breakpointId, buildObjectForBreakpointCookie(
                         url, lineNumber, columnNumber, condition, isRegex));
-  m_inspectorState->setObject(DebuggerAgentState::javaScriptBreakpoints,
-                              breakpointsCookie);
+  m_state->setObject(DebuggerAgentState::javaScriptBreakpoints,
+                     breakpointsCookie);
 
   ScriptBreakpoint breakpoint(lineNumber, columnNumber, condition);
   for (ScriptsMap::iterator it = m_scripts.begin(); it != m_scripts.end();
@@ -288,10 +287,10 @@ void InspectorDebuggerAgent::setBreakpoint(
 void InspectorDebuggerAgent::removeBreakpoint(ErrorString*,
                                               const String& breakpointId) {
   RefPtr<InspectorObject> breakpointsCookie =
-      m_inspectorState->getObject(DebuggerAgentState::javaScriptBreakpoints);
+      m_state->getObject(DebuggerAgentState::javaScriptBreakpoints);
   breakpointsCookie->remove(breakpointId);
-  m_inspectorState->setObject(DebuggerAgentState::javaScriptBreakpoints,
-                              breakpointsCookie);
+  m_state->setObject(DebuggerAgentState::javaScriptBreakpoints,
+                     breakpointsCookie);
 
   BreakpointIdToDebugServerBreakpointIdsMap::iterator
       debugServerBreakpointIdsIterator =
@@ -556,7 +555,7 @@ void InspectorDebuggerAgent::didParseSource(const String& scriptId,
     return;
 
   RefPtr<InspectorObject> breakpointsCookie =
-      m_inspectorState->getObject(DebuggerAgentState::javaScriptBreakpoints);
+      m_state->getObject(DebuggerAgentState::javaScriptBreakpoints);
   for (InspectorObject::iterator it = breakpointsCookie->begin();
        it != breakpointsCookie->end(); ++it) {
     RefPtr<InspectorObject> breakpointObject = it->second->asObject();

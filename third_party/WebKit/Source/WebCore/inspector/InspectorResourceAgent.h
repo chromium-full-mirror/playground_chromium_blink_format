@@ -31,6 +31,7 @@
 #ifndef InspectorResourceAgent_h
 #define InspectorResourceAgent_h
 
+#include "InspectorBaseAgent.h"
 #include "InspectorFrontend.h"
 #include "PlatformString.h"
 
@@ -72,7 +73,8 @@ class WebSocketHandshakeResponse;
 
 typedef String ErrorString;
 
-class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
+class InspectorResourceAgent : public InspectorBaseAgent,
+                               public RefCounted<InspectorResourceAgent> {
  public:
   static PassRefPtr<InspectorResourceAgent> create(
       InstrumentingAgents* instrumentingAgents,
@@ -83,9 +85,9 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
                                                client, state));
   }
 
-  void setFrontend(InspectorFrontend*);
-  void clearFrontend();
-  void restore();
+  virtual void setFrontend(InspectorFrontend*);
+  virtual void clearFrontend();
+  virtual void restore();
 
   static PassRefPtr<InspectorResourceAgent> restore(Page*,
                                                     InspectorState*,
@@ -168,10 +170,8 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
 
   void enable();
 
-  InstrumentingAgents* m_instrumentingAgents;
   InspectorPageAgent* m_pageAgent;
   InspectorClient* m_client;
-  InspectorState* m_state;
   InspectorFrontend::Network* m_frontend;
   String m_userAgentOverride;
   OwnPtr<NetworkResourcesData> m_resourcesData;

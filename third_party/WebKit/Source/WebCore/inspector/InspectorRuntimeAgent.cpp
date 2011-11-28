@@ -55,14 +55,15 @@ static bool asBool(const bool* const b) {
 
 InspectorRuntimeAgent::InspectorRuntimeAgent(
     InstrumentingAgents* instrumentingAgents,
+    InspectorState* state,
     InjectedScriptManager* injectedScriptManager)
-    : m_injectedScriptManager(injectedScriptManager)
+    : InspectorBaseAgent(instrumentingAgents, state),
+      m_injectedScriptManager(injectedScriptManager)
 #if ENABLE(JAVASCRIPT_DEBUGGER)
       ,
       m_scriptDebugServer(0)
 #endif
       ,
-      m_instrumentingAgents(instrumentingAgents),
       m_paused(false) {
   m_instrumentingAgents->setInspectorRuntimeAgent(this);
 }

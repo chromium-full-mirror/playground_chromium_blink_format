@@ -33,6 +33,7 @@
 
 #if ENABLE(JAVASCRIPT_DEBUGGER) && ENABLE(INSPECTOR)
 
+#include "InspectorBaseAgent.h"
 #include "InspectorDebuggerAgent.h"
 #include "PlatformString.h"
 #include <wtf/HashMap.h>
@@ -53,7 +54,8 @@ class Node;
 
 typedef String ErrorString;
 
-class InspectorDOMDebuggerAgent : public InspectorDebuggerAgent::Listener {
+class InspectorDOMDebuggerAgent : public InspectorBaseAgent,
+                                  public InspectorDebuggerAgent::Listener {
   WTF_MAKE_NONCOPYABLE(InspectorDOMDebuggerAgent);
 
  public:
@@ -64,8 +66,6 @@ class InspectorDOMDebuggerAgent : public InspectorDebuggerAgent::Listener {
                                                       InspectorAgent*);
 
   virtual ~InspectorDOMDebuggerAgent();
-
-  void clearFrontend();
 
   // DOMDebugger API for InspectorFrontend
   void setXHRBreakpoint(ErrorString*, const String& url);
@@ -86,6 +86,10 @@ class InspectorDOMDebuggerAgent : public InspectorDebuggerAgent::Listener {
   void pauseOnNativeEventIfNeeded(const String& categoryType,
                                   const String& eventName,
                                   bool synchronous);
+
+  virtual void setFrontend(InspectorFrontend*) {}
+  virtual void clearFrontend();
+  virtual void restore() {}
 
  private:
   InspectorDOMDebuggerAgent(InstrumentingAgents*,
@@ -109,8 +113,6 @@ class InspectorDOMDebuggerAgent : public InspectorDebuggerAgent::Listener {
 
   void clear();
 
-  InstrumentingAgents* m_instrumentingAgents;
-  InspectorState* m_inspectorState;
   InspectorDOMAgent* m_domAgent;
   InspectorDebuggerAgent* m_debuggerAgent;
   InspectorAgent* m_inspectorAgent;

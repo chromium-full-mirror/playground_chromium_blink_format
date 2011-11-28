@@ -608,10 +608,9 @@ InspectorResourceAgent::InspectorResourceAgent(
     InspectorPageAgent* pageAgent,
     InspectorClient* client,
     InspectorState* state)
-    : m_instrumentingAgents(instrumentingAgents),
+    : InspectorBaseAgent(instrumentingAgents, state),
       m_pageAgent(pageAgent),
       m_client(client),
-      m_state(state),
       m_frontend(0),
       m_resourcesData(adoptPtr(new NetworkResourcesData())),
       m_loadingXHRSynchronously(false),

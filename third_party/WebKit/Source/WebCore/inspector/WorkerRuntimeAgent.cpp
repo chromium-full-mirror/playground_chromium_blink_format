@@ -40,9 +40,10 @@ namespace WebCore {
 
 WorkerRuntimeAgent::WorkerRuntimeAgent(
     InstrumentingAgents* instrumentingAgents,
+    InspectorState* state,
     InjectedScriptManager* injectedScriptManager,
     WorkerContext* workerContext)
-    : InspectorRuntimeAgent(instrumentingAgents, injectedScriptManager),
+    : InspectorRuntimeAgent(instrumentingAgents, state, injectedScriptManager),
       m_workerContext(workerContext) {}
 
 WorkerRuntimeAgent::~WorkerRuntimeAgent() {}

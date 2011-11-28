@@ -59,8 +59,7 @@ typedef HashMap<int, RefPtr<InspectorDOMStorageResource>>
 InspectorDOMStorageAgent::InspectorDOMStorageAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* state)
-    : m_instrumentingAgents(instrumentingAgents),
-      m_inspectorState(state),
+    : InspectorBaseAgent(instrumentingAgents, state),
       m_frontend(0),
       m_enabled(false) {
   m_instrumentingAgents->setInspectorDOMStorageAgent(this);
@@ -85,16 +84,14 @@ void InspectorDOMStorageAgent::clearFrontend() {
 }
 
 void InspectorDOMStorageAgent::restore() {
-  m_enabled = m_inspectorState->getBoolean(
-      DOMStorageAgentState::domStorageAgentEnabled);
+  m_enabled = m_state->getBoolean(DOMStorageAgentState::domStorageAgentEnabled);
 }
 
 void InspectorDOMStorageAgent::enable(ErrorString*) {
   if (m_enabled)
     return;
   m_enabled = true;
-  m_inspectorState->setBoolean(DOMStorageAgentState::domStorageAgentEnabled,
-                               m_enabled);
+  m_state->setBoolean(DOMStorageAgentState::domStorageAgentEnabled, m_enabled);
 
   DOMStorageResourcesMap::iterator resourcesEnd = m_resources.end();
   for (DOMStorageResourcesMap::iterator it = m_resources.begin();
@@ -106,8 +103,7 @@ void InspectorDOMStorageAgent::disable(ErrorString*) {
   if (!m_enabled)
     return;
   m_enabled = false;
-  m_inspectorState->setBoolean(DOMStorageAgentState::domStorageAgentEnabled,
-                               m_enabled);
+  m_state->setBoolean(DOMStorageAgentState::domStorageAgentEnabled, m_enabled);
 }
 
 void InspectorDOMStorageAgent::getDOMStorageEntries(

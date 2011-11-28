@@ -43,6 +43,7 @@ class Page;
 class PageRuntimeAgent : public InspectorRuntimeAgent {
  public:
   PageRuntimeAgent(InstrumentingAgents*,
+                   InspectorState*,
                    InjectedScriptManager*,
                    Page*,
                    InspectorPageAgent*);

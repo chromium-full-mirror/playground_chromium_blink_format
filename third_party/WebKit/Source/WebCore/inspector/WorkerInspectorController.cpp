@@ -106,6 +106,7 @@ WorkerInspectorController::WorkerInspectorController(
       ,
       m_runtimeAgent(
           adoptPtr(new WorkerRuntimeAgent(m_instrumentingAgents.get(),
+                                          m_state.get(),
                                           m_injectedScriptManager.get(),
                                           workerContext))),
       m_consoleAgent(

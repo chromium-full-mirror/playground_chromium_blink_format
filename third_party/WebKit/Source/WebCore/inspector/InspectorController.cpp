@@ -77,7 +77,8 @@ InspectorController::InspectorController(Page* page,
       m_inspectorAgent(
           adoptPtr(new InspectorAgent(page,
                                       m_injectedScriptManager.get(),
-                                      m_instrumentingAgents.get()))),
+                                      m_instrumentingAgents.get(),
+                                      m_state.get()))),
       m_pageAgent(InspectorPageAgent::create(m_instrumentingAgents.get(),
                                              page,
                                              m_state.get(),
@@ -87,8 +88,9 @@ InspectorController::InspectorController(Page* page,
                                            inspectorClient,
                                            m_state.get(),
                                            m_injectedScriptManager.get())),
-      m_cssAgent(adoptPtr(
-          new InspectorCSSAgent(m_instrumentingAgents.get(), m_domAgent.get())))
+      m_cssAgent(adoptPtr(new InspectorCSSAgent(m_instrumentingAgents.get(),
+                                                m_state.get(),
+                                                m_domAgent.get())))
 #if ENABLE(SQL_DATABASE)
       ,
       m_databaseAgent(
@@ -119,6 +121,7 @@ InspectorController::InspectorController(Page* page,
                                          m_state.get())),
       m_runtimeAgent(
           adoptPtr(new PageRuntimeAgent(m_instrumentingAgents.get(),
+                                        m_state.get(),
                                         m_injectedScriptManager.get(),
                                         page,
                                         m_pageAgent.get()))),

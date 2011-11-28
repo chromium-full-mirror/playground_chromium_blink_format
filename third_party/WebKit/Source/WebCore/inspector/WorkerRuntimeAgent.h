@@ -42,6 +42,7 @@ class WorkerContext;
 class WorkerRuntimeAgent : public InspectorRuntimeAgent {
  public:
   WorkerRuntimeAgent(InstrumentingAgents*,
+                     InspectorState*,
                      InjectedScriptManager*,
                      WorkerContext*);
   virtual ~WorkerRuntimeAgent();

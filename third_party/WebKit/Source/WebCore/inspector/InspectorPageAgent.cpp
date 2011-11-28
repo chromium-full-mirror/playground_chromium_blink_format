@@ -286,12 +286,11 @@ String InspectorPageAgent::cachedResourceTypeString(
 InspectorPageAgent::InspectorPageAgent(
     InstrumentingAgents* instrumentingAgents,
     Page* page,
-    InspectorState* state,
+    InspectorState* inspectorState,
     InjectedScriptManager* injectedScriptManager)
-    : m_instrumentingAgents(instrumentingAgents),
+    : InspectorBaseAgent(instrumentingAgents, inspectorState),
       m_page(page),
       m_injectedScriptManager(injectedScriptManager),
-      m_state(state),
       m_frontend(0),
       m_lastScriptIdentifier(0) {}
 

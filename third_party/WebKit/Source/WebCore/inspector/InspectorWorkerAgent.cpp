@@ -110,9 +110,8 @@ PassOwnPtr<InspectorWorkerAgent> InspectorWorkerAgent::create(
 InspectorWorkerAgent::InspectorWorkerAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* inspectorState)
-    : m_instrumentingAgents(instrumentingAgents),
-      m_inspectorFrontend(0),
-      m_inspectorState(inspectorState) {
+    : InspectorBaseAgent(instrumentingAgents, inspectorState),
+      m_inspectorFrontend(0) {
   m_instrumentingAgents->setInspectorWorkerAgent(this);
 }
 
@@ -125,20 +124,19 @@ void InspectorWorkerAgent::setFrontend(InspectorFrontend* frontend) {
 }
 
 void InspectorWorkerAgent::restore() {
-  if (m_inspectorState->getBoolean(WorkerAgentState::workerInspectionEnabled))
+  if (m_state->getBoolean(WorkerAgentState::workerInspectionEnabled))
     createWorkerFrontendChannelsForExistingWorkers();
 }
 
 void InspectorWorkerAgent::clearFrontend() {
   m_inspectorFrontend = 0;
-  m_inspectorState->setBoolean(WorkerAgentState::autoconnectToWorkers, false);
+  m_state->setBoolean(WorkerAgentState::autoconnectToWorkers, false);
   destroyWorkerFrontendChannels();
 }
 
 void InspectorWorkerAgent::setWorkerInspectionEnabled(ErrorString*,
                                                       bool value) {
-  m_inspectorState->setBoolean(WorkerAgentState::workerInspectionEnabled,
-                               value);
+  m_state->setBoolean(WorkerAgentState::workerInspectionEnabled, value);
   if (!m_inspectorFrontend)
     return;
   if (value)
@@ -176,11 +174,11 @@ void InspectorWorkerAgent::sendMessageToWorker(
 }
 
 void InspectorWorkerAgent::setAutoconnectToWorkers(ErrorString*, bool value) {
-  m_inspectorState->setBoolean(WorkerAgentState::autoconnectToWorkers, value);
+  m_state->setBoolean(WorkerAgentState::autoconnectToWorkers, value);
 }
 
 bool InspectorWorkerAgent::shouldPauseDedicatedWorkerOnStart() {
-  return m_inspectorState->getBoolean(WorkerAgentState::autoconnectToWorkers);
+  return m_state->getBoolean(WorkerAgentState::autoconnectToWorkers);
 }
 
 void InspectorWorkerAgent::didStartWorkerContext(
@@ -188,7 +186,7 @@ void InspectorWorkerAgent::didStartWorkerContext(
     const KURL& url) {
   m_dedicatedWorkers.set(workerContextProxy, url.string());
   if (m_inspectorFrontend &&
-      m_inspectorState->getBoolean(WorkerAgentState::workerInspectionEnabled))
+      m_state->getBoolean(WorkerAgentState::workerInspectionEnabled))
     createWorkerFrontendChannel(workerContextProxy, url.string());
 }
 
@@ -229,7 +227,7 @@ void InspectorWorkerAgent::createWorkerFrontendChannel(
 
   ASSERT(m_inspectorFrontend);
   bool autoconnectToWorkers =
-      m_inspectorState->getBoolean(WorkerAgentState::autoconnectToWorkers);
+      m_state->getBoolean(WorkerAgentState::autoconnectToWorkers);
   if (autoconnectToWorkers)
     channel->connectToWorkerContext();
   m_inspectorFrontend->worker()->workerCreated(channel->id(), url,
