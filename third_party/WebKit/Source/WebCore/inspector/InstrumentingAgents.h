@@ -46,6 +46,7 @@ class InspectorDOMAgent;
 class InspectorDOMStorageAgent;
 class InspectorDatabaseAgent;
 class InspectorDebuggerAgent;
+class InspectorFileSystemAgent;
 class InspectorProfilerAgent;
 class InspectorResourceAgent;
 class InspectorRuntimeAgent;
@@ -72,6 +73,10 @@ class InstrumentingAgents {
 #if ENABLE(SQL_DATABASE)
         ,
         m_inspectorDatabaseAgent(0)
+#endif
+#if ENABLE(FILE_SYSTEM)
+        ,
+        m_inspectorFileSystemAgent(0)
 #endif
         ,
         m_inspectorApplicationCacheAgent(0)
@@ -153,6 +158,15 @@ class InstrumentingAgents {
   }
 #endif
 
+#if ENABLE(FILE_SYSTEM)
+  InspectorFileSystemAgent* inspectorFileSystemAgent() const {
+    return m_inspectorFileSystemAgent;
+  }
+  void setInspectorFileSystemAgent(InspectorFileSystemAgent* agent) {
+    m_inspectorFileSystemAgent = agent;
+  }
+#endif
+
   InspectorApplicationCacheAgent* inspectorApplicationCacheAgent() const {
     return m_inspectorApplicationCacheAgent;
   }
@@ -204,6 +218,9 @@ class InstrumentingAgents {
   InspectorDOMStorageAgent* m_inspectorDOMStorageAgent;
 #if ENABLE(SQL_DATABASE)
   InspectorDatabaseAgent* m_inspectorDatabaseAgent;
+#endif
+#if ENABLE(FILE_SYSTEM)
+  InspectorFileSystemAgent* m_inspectorFileSystemAgent;
 #endif
   InspectorApplicationCacheAgent* m_inspectorApplicationCacheAgent;
 #if ENABLE(JAVASCRIPT_DEBUGGER)
