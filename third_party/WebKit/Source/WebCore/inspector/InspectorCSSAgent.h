@@ -131,8 +131,6 @@ class InspectorCSSAgent : public InspectorBaseAgent,
   typedef HashMap<RefPtr<Document>, RefPtr<InspectorStyleSheet>>
       DocumentToViaInspectorStyleSheet;  // "via inspector" stylesheets
 
-  static Element* inlineStyleElement(CSSStyleDeclaration*);
-
   void recalcStyleForPseudoStateIfNeeded(Element*,
                                          InspectorArray* forcedPseudoClasses);
   InspectorStyleSheetForInlineStyle* asInspectorStyleSheet(Element* element);
