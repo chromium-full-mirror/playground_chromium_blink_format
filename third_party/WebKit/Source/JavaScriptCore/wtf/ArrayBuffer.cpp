@@ -1,6 +1,5 @@
 /*
  * Copyright (C) 2009 Apple Inc. All rights reserved.
- * Copyright (C) 2009 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,36 +24,52 @@
  */
 
 #include "config.h"
-#include "Float32Array.h"
+#include "ArrayBuffer.h"
+
+#include "ArrayBufferView.h"
+
+#include <wtf/RefPtr.h>
+#include <wtf/Vector.h>
 
 namespace WTF {
 
-PassRefPtr<Float32Array> Float32Array::create(unsigned length) {
-  return TypedArrayBase<float>::create<Float32Array>(length);
+bool ArrayBuffer::transfer(ArrayBufferContents& result,
+                           Vector<ArrayBufferView*>& neuteredViews) {
+  RefPtr<ArrayBuffer> keepAlive(this);
+
+  if (!m_contents.m_data) {
+    result.m_data = 0;
+    return false;
+  }
+
+  m_contents.transfer(result);
+
+  while (m_firstView) {
+    ArrayBufferView* current = m_firstView;
+    removeView(current);
+    current->neuter();
+    neuteredViews.append(current);
+  }
+  return true;
 }
 
-PassRefPtr<Float32Array> Float32Array::create(const float* array,
-                                              unsigned length) {
-  return TypedArrayBase<float>::create<Float32Array>(array, length);
+void ArrayBuffer::addView(ArrayBufferView* view) {
+  view->m_buffer = this;
+  view->m_prevView = 0;
+  view->m_nextView = m_firstView;
+  if (m_firstView)
+    m_firstView->m_prevView = view;
+  m_firstView = view;
 }
 
-PassRefPtr<Float32Array> Float32Array::create(PassRefPtr<ArrayBuffer> buffer,
-                                              unsigned byteOffset,
-                                              unsigned length) {
-  return TypedArrayBase<float>::create<Float32Array>(buffer, byteOffset,
-                                                     length);
-}
-
-Float32Array::Float32Array(PassRefPtr<ArrayBuffer> buffer,
-                           unsigned byteOffset,
-                           unsigned length)
-    : TypedArrayBase<float>(buffer, byteOffset, length) {}
-
-PassRefPtr<Float32Array> Float32Array::subarray(int start) const {
-  return subarray(start, length());
-}
-
-PassRefPtr<Float32Array> Float32Array::subarray(int start, int end) const {
-  return subarrayImpl<Float32Array>(start, end);
+void ArrayBuffer::removeView(ArrayBufferView* view) {
+  ASSERT(this == view->m_buffer);
+  if (view->m_nextView)
+    view->m_nextView->m_prevView = view->m_prevView;
+  if (view->m_prevView)
+    view->m_prevView->m_nextView = view->m_nextView;
+  if (m_firstView == view)
+    m_firstView = view->m_nextView;
+  view->m_prevView = view->m_nextView = 0;
 }
 }

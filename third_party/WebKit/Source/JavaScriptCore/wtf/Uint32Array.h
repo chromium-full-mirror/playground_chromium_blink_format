@@ -24,10 +24,45 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "Uint32Array.h"
+#ifndef Uint32Array_h
+#define Uint32Array_h
+
+#include "IntegralTypedArrayBase.h"
 
 namespace WTF {
+
+class ArrayBuffer;
+
+class Uint32Array : public IntegralTypedArrayBase<unsigned int> {
+ public:
+  static inline PassRefPtr<Uint32Array> create(unsigned length);
+  static inline PassRefPtr<Uint32Array> create(unsigned int* array,
+                                               unsigned length);
+  static inline PassRefPtr<Uint32Array> create(PassRefPtr<ArrayBuffer>,
+                                               unsigned byteOffset,
+                                               unsigned length);
+
+  // Can’t use "using" here due to a bug in the RVCT compiler.
+  bool set(TypedArrayBase<unsigned int>* array, unsigned offset) {
+    return TypedArrayBase<unsigned int>::set(array, offset);
+  }
+  void set(unsigned index, double value) {
+    IntegralTypedArrayBase<unsigned int>::set(index, value);
+  }
+
+  inline PassRefPtr<Uint32Array> subarray(int start) const;
+  inline PassRefPtr<Uint32Array> subarray(int start, int end) const;
+
+ private:
+  inline Uint32Array(PassRefPtr<ArrayBuffer>,
+                     unsigned byteOffset,
+                     unsigned length);
+  // Make constructor visible to superclass.
+  friend class TypedArrayBase<unsigned int>;
+
+  // Overridden from ArrayBufferView.
+  virtual bool isUnsignedIntArray() const { return true; }
+};
 
 PassRefPtr<Uint32Array> Uint32Array::create(unsigned length) {
   return TypedArrayBase<unsigned int>::create<Uint32Array>(length);
@@ -57,4 +92,9 @@ PassRefPtr<Uint32Array> Uint32Array::subarray(int start) const {
 PassRefPtr<Uint32Array> Uint32Array::subarray(int start, int end) const {
   return subarrayImpl<Uint32Array>(start, end);
 }
-}
+
+}  // namespace WTF
+
+using WTF::Uint32Array;
+
+#endif  // Uint32Array_h

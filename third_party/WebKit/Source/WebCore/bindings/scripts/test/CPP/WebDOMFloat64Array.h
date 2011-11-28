@@ -31,11 +31,15 @@ namespace WTF {
 class Float64Array;
 };
 
+class WebDOMFloat32Array;
+
 class WebDOMFloat64Array : public WebDOMArrayBufferView {
  public:
   WebDOMFloat64Array();
   explicit WebDOMFloat64Array(WTF::Float64Array*);
   virtual ~WebDOMFloat64Array() {}
+
+  void foo(const WebDOMFloat32Array& array);
 
   WTF::Float64Array* impl() const;
 };

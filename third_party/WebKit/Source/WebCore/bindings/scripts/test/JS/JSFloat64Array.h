@@ -21,10 +21,10 @@
 #ifndef JSFloat64Array_h
 #define JSFloat64Array_h
 
-#include "Float64Array.h"
 #include "JSArrayBufferView.h"
 #include "JSDOMBinding.h"
 #include <runtime/JSObject.h>
+#include <wtf/Float64Array.h>
 
 namespace WebCore {
 
@@ -111,6 +111,14 @@ class JSFloat64ArrayPrototype : public JSC::JSNonFinalObject {
   }
 
   static const JSC::ClassInfo s_info;
+  static bool getOwnPropertySlot(JSC::JSCell*,
+                                 JSC::ExecState*,
+                                 const JSC::Identifier&,
+                                 JSC::PropertySlot&);
+  static bool getOwnPropertyDescriptor(JSC::JSObject*,
+                                       JSC::ExecState*,
+                                       const JSC::Identifier&,
+                                       JSC::PropertyDescriptor&);
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,
                                          JSC::JSValue prototype) {
@@ -126,7 +134,8 @@ class JSFloat64ArrayPrototype : public JSC::JSNonFinalObject {
       : JSC::JSNonFinalObject(globalData, structure) {}
 
  protected:
-  static const unsigned StructureFlags = Base::StructureFlags;
+  static const unsigned StructureFlags =
+      JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
 };
 
 class JSFloat64ArrayConstructor : public DOMConstructorObject {
@@ -172,6 +181,10 @@ class JSFloat64ArrayConstructor : public DOMConstructorObject {
   static JSC::ConstructType getConstructData(JSC::JSCell*, JSC::ConstructData&);
 };
 
+// Functions
+
+JSC::EncodedJSValue JSC_HOST_CALL
+jsFloat64ArrayPrototypeFunctionFoo(JSC::ExecState*);
 // Attributes
 
 JSC::JSValue jsFloat64ArrayConstructor(JSC::ExecState*,

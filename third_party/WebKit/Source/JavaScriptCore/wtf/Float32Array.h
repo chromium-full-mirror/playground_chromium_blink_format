@@ -34,11 +34,12 @@ namespace WTF {
 
 class Float32Array : public TypedArrayBase<float> {
  public:
-  static PassRefPtr<Float32Array> create(unsigned length);
-  static PassRefPtr<Float32Array> create(const float* array, unsigned length);
-  static PassRefPtr<Float32Array> create(PassRefPtr<ArrayBuffer> buffer,
-                                         unsigned byteOffset,
-                                         unsigned length);
+  static inline PassRefPtr<Float32Array> create(unsigned length);
+  static inline PassRefPtr<Float32Array> create(const float* array,
+                                                unsigned length);
+  static inline PassRefPtr<Float32Array> create(PassRefPtr<ArrayBuffer>,
+                                                unsigned byteOffset,
+                                                unsigned length);
 
   // Can’t use "using" here due to a bug in the RVCT compiler.
   bool set(TypedArrayBase<float>* array, unsigned offset) {
@@ -59,19 +60,48 @@ class Float32Array : public TypedArrayBase<float> {
     return result;
   }
 
-  PassRefPtr<Float32Array> subarray(int start) const;
-  PassRefPtr<Float32Array> subarray(int start, int end) const;
+  inline PassRefPtr<Float32Array> subarray(int start) const;
+  inline PassRefPtr<Float32Array> subarray(int start, int end) const;
 
  private:
-  Float32Array(PassRefPtr<ArrayBuffer> buffer,
-               unsigned byteOffset,
-               unsigned length);
+  inline Float32Array(PassRefPtr<ArrayBuffer>,
+                      unsigned byteOffset,
+                      unsigned length);
   // Make constructor visible to superclass.
   friend class TypedArrayBase<float>;
 
   // Overridden from ArrayBufferView.
   virtual bool isFloatArray() const { return true; }
 };
+
+PassRefPtr<Float32Array> Float32Array::create(unsigned length) {
+  return TypedArrayBase<float>::create<Float32Array>(length);
+}
+
+PassRefPtr<Float32Array> Float32Array::create(const float* array,
+                                              unsigned length) {
+  return TypedArrayBase<float>::create<Float32Array>(array, length);
+}
+
+PassRefPtr<Float32Array> Float32Array::create(PassRefPtr<ArrayBuffer> buffer,
+                                              unsigned byteOffset,
+                                              unsigned length) {
+  return TypedArrayBase<float>::create<Float32Array>(buffer, byteOffset,
+                                                     length);
+}
+
+Float32Array::Float32Array(PassRefPtr<ArrayBuffer> buffer,
+                           unsigned byteOffset,
+                           unsigned length)
+    : TypedArrayBase<float>(buffer, byteOffset, length) {}
+
+PassRefPtr<Float32Array> Float32Array::subarray(int start) const {
+  return subarray(start, length());
+}
+
+PassRefPtr<Float32Array> Float32Array::subarray(int start, int end) const {
+  return subarrayImpl<Float32Array>(start, end);
+}
 
 }  // namespace WTF
 

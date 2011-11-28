@@ -1,6 +1,5 @@
 /*
  * Copyright (C) 2009 Apple Inc. All rights reserved.
- * Copyright (C) 2009 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -24,47 +23,29 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef Uint32Array_h
-#define Uint32Array_h
+#include "config.h"
+#include "ArrayBufferView.h"
 
-#include "IntegralTypedArrayBase.h"
+#include "ArrayBuffer.h"
 
 namespace WTF {
 
-class ArrayBuffer;
+ArrayBufferView::ArrayBufferView(PassRefPtr<ArrayBuffer> buffer,
+                                 unsigned byteOffset)
+    : m_byteOffset(byteOffset), m_buffer(buffer) {
+  m_baseAddress =
+      m_buffer ? (static_cast<char*>(m_buffer->data()) + m_byteOffset) : 0;
+  if (m_buffer)
+    m_buffer->addView(this);
+}
 
-class Uint32Array : public IntegralTypedArrayBase<unsigned int> {
- public:
-  static PassRefPtr<Uint32Array> create(unsigned length);
-  static PassRefPtr<Uint32Array> create(unsigned int* array, unsigned length);
-  static PassRefPtr<Uint32Array> create(PassRefPtr<ArrayBuffer> buffer,
-                                        unsigned byteOffset,
-                                        unsigned length);
+ArrayBufferView::~ArrayBufferView() {
+  if (m_buffer)
+    m_buffer->removeView(this);
+}
 
-  // Can’t use "using" here due to a bug in the RVCT compiler.
-  bool set(TypedArrayBase<unsigned int>* array, unsigned offset) {
-    return TypedArrayBase<unsigned int>::set(array, offset);
-  }
-  void set(unsigned index, double value) {
-    IntegralTypedArrayBase<unsigned int>::set(index, value);
-  }
-
-  PassRefPtr<Uint32Array> subarray(int start) const;
-  PassRefPtr<Uint32Array> subarray(int start, int end) const;
-
- private:
-  Uint32Array(PassRefPtr<ArrayBuffer> buffer,
-              unsigned byteOffset,
-              unsigned length);
-  // Make constructor visible to superclass.
-  friend class TypedArrayBase<unsigned int>;
-
-  // Overridden from ArrayBufferView.
-  virtual bool isUnsignedIntArray() const { return true; }
-};
-
-}  // namespace WTF
-
-using WTF::Uint32Array;
-
-#endif  // Uint32Array_h
+void ArrayBufferView::neuter() {
+  m_buffer = 0;
+  m_byteOffset = 0;
+}
+}
