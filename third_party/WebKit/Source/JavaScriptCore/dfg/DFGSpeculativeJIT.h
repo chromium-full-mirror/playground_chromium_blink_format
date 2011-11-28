@@ -900,6 +900,7 @@ class SpeculativeJIT {
                      JITCompiler::Jump slowPathTarget = JITCompiler::Jump());
 #elif USE(JSVALUE32_64)
   JITCompiler::Call cachedGetById(
+      GPRReg baseTagGPROrNone,
       GPRReg basePayloadGPR,
       GPRReg resultTagGPR,
       GPRReg resultPayloadGPR,
@@ -1220,6 +1221,16 @@ class SpeculativeJIT {
   }
 
   ALWAYS_INLINE void setupArgumentsWithExecState(GPRReg arg1,
+                                                 TrustedImm32 arg2,
+                                                 TrustedImmPtr arg3) {
+    resetCallArguments();
+    addCallArgument(GPRInfo::callFrameRegister);
+    addCallArgument(arg1);
+    addCallArgument(arg2);
+    addCallArgument(arg3);
+  }
+
+  ALWAYS_INLINE void setupArgumentsWithExecState(GPRReg arg1,
                                                  GPRReg arg2,
                                                  GPRReg arg3,
                                                  GPRReg arg4) {
@@ -1507,6 +1518,15 @@ class SpeculativeJIT {
   }
 
   ALWAYS_INLINE void setupArgumentsWithExecState(GPRReg arg1,
+                                                 TrustedImm32 arg2,
+                                                 TrustedImm32 arg3) {
+    m_jit.move(arg1, GPRInfo::argumentGPR1);
+    m_jit.move(arg2, GPRInfo::argumentGPR2);
+    m_jit.move(arg3, GPRInfo::argumentGPR3);
+    m_jit.move(GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
+  }
+
+  ALWAYS_INLINE void setupArgumentsWithExecState(GPRReg arg1,
                                                  GPRReg arg2,
                                                  TrustedImmPtr arg3) {
     setupStubArguments(arg1, arg2);
@@ -1631,6 +1651,13 @@ class SpeculativeJIT {
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(J_DFGOperation_ECI operation,
+                                  GPRReg result,
+                                  GPRReg arg1,
+                                  Identifier* identifier) {
+    setupArgumentsWithExecState(arg1, TrustedImmPtr(identifier));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(J_DFGOperation_EJI operation,
                                   GPRReg result,
                                   GPRReg arg1,
                                   Identifier* identifier) {
@@ -1871,6 +1898,28 @@ class SpeculativeJIT {
                                   GPRReg arg1,
                                   Identifier* identifier) {
     setupArgumentsWithExecState(arg1, TrustedImmPtr(identifier));
+    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
+                                                 resultTag);
+  }
+  JITCompiler::Call callOperation(J_DFGOperation_EJI operation,
+                                  GPRReg resultTag,
+                                  GPRReg resultPayload,
+                                  GPRReg arg1Tag,
+                                  GPRReg arg1Payload,
+                                  Identifier* identifier) {
+    setupArgumentsWithExecState(arg1Payload, arg1Tag,
+                                TrustedImmPtr(identifier));
+    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
+                                                 resultTag);
+  }
+  JITCompiler::Call callOperation(J_DFGOperation_EJI operation,
+                                  GPRReg resultTag,
+                                  GPRReg resultPayload,
+                                  int32_t arg1Tag,
+                                  GPRReg arg1Payload,
+                                  Identifier* identifier) {
+    setupArgumentsWithExecState(arg1Payload, TrustedImm32(arg1Tag),
+                                TrustedImmPtr(identifier));
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
   }

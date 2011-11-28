@@ -50,6 +50,8 @@
   FUNCTION_WRAPPER_WITH_RETURN_ADDRESS(function, rsi)
 #define FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_ECI(function) \
   FUNCTION_WRAPPER_WITH_RETURN_ADDRESS(function, rcx)
+#define FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJI(function) \
+  FUNCTION_WRAPPER_WITH_RETURN_ADDRESS(function, rcx)
 #define FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJCI(function) \
   FUNCTION_WRAPPER_WITH_RETURN_ADDRESS(function, r8)
 
@@ -67,6 +69,8 @@
   FUNCTION_WRAPPER_WITH_RETURN_ADDRESS(function, 8)
 #define FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_ECI(function) \
   FUNCTION_WRAPPER_WITH_RETURN_ADDRESS(function, 16)
+#define FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJI(function) \
+  FUNCTION_WRAPPER_WITH_RETURN_ADDRESS(function, 20)
 #define FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJCI(function) \
   FUNCTION_WRAPPER_WITH_RETURN_ADDRESS(function, 24)
 
@@ -98,6 +102,19 @@
         "b " SYMBOL_STRING_RELOCATION(function) "WithReturnAddress" "\n" \
     );
 
+#define FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJI(function) \
+  asm ( \
+    ".text" "\n" \
+    ".align 2" "\n" \
+    ".globl " SYMBOL_STRING(function) "\n" \
+    HIDE_SYMBOL(function) "\n" \
+    ".thumb" "\n" \
+    ".thumb_func " THUMB_FUNC_PARAM(function) "\n" \
+    SYMBOL_STRING(function) ":" "\n" \
+        "str lr, [sp, #0]" "\n" \
+        "b " SYMBOL_STRING_RELOCATION(function) "WithReturnAddress" "\n" \
+    );
+
 #define FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJCI(function) \
   asm ( \
     ".text" "\n" \
@@ -122,6 +139,11 @@
   EncodedJSValue DFG_OPERATION function##WithReturnAddress(  \
       ExecState*, JSCell*, Identifier*, ReturnAddressPtr);   \
   FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_ECI(function)
+
+#define J_FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJI(function)      \
+  EncodedJSValue DFG_OPERATION function##WithReturnAddress(       \
+      ExecState*, EncodedJSValue, Identifier*, ReturnAddressPtr); \
+  FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJI(function)
 
 #define V_FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJCI(function)              \
   void DFG_OPERATION function##WithReturnAddress(                          \
@@ -341,20 +363,20 @@ operationGetByValCell(ExecState* exec,
 }
 
 EncodedJSValue DFG_OPERATION operationGetById(ExecState* exec,
-                                              JSCell* base,
+                                              EncodedJSValue base,
                                               Identifier* propertyName) {
-  JSValue baseValue(base);
+  JSValue baseValue = JSValue::decode(base);
   PropertySlot slot(baseValue);
   return JSValue::encode(baseValue.get(exec, *propertyName, slot));
 }
 
-J_FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_ECI(operationGetByIdBuildList);
+J_FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJI(operationGetByIdBuildList);
 EncodedJSValue DFG_OPERATION
 operationGetByIdBuildListWithReturnAddress(ExecState* exec,
-                                           JSCell* base,
+                                           EncodedJSValue base,
                                            Identifier* propertyName,
                                            ReturnAddressPtr returnAddress) {
-  JSValue baseValue(base);
+  JSValue baseValue = JSValue::decode(base);
   PropertySlot slot(baseValue);
   JSValue result = baseValue.get(exec, *propertyName, slot);
 
@@ -364,13 +386,13 @@ operationGetByIdBuildListWithReturnAddress(ExecState* exec,
   return JSValue::encode(result);
 }
 
-J_FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_ECI(operationGetByIdProtoBuildList);
+J_FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJI(operationGetByIdProtoBuildList);
 EncodedJSValue DFG_OPERATION operationGetByIdProtoBuildListWithReturnAddress(
     ExecState* exec,
-    JSCell* base,
+    EncodedJSValue base,
     Identifier* propertyName,
     ReturnAddressPtr returnAddress) {
-  JSValue baseValue(base);
+  JSValue baseValue = JSValue::decode(base);
   PropertySlot slot(baseValue);
   JSValue result = baseValue.get(exec, *propertyName, slot);
 
@@ -380,13 +402,13 @@ EncodedJSValue DFG_OPERATION operationGetByIdProtoBuildListWithReturnAddress(
   return JSValue::encode(result);
 }
 
-J_FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_ECI(operationGetByIdOptimize);
+J_FUNCTION_WRAPPER_WITH_RETURN_ADDRESS_EJI(operationGetByIdOptimize);
 EncodedJSValue DFG_OPERATION
 operationGetByIdOptimizeWithReturnAddress(ExecState* exec,
-                                          JSCell* base,
+                                          EncodedJSValue base,
                                           Identifier* propertyName,
                                           ReturnAddressPtr returnAddress) {
-  JSValue baseValue(base);
+  JSValue baseValue = JSValue::decode(base);
   PropertySlot slot(baseValue);
   JSValue result = baseValue.get(exec, *propertyName, slot);
 

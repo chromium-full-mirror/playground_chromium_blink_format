@@ -86,6 +86,9 @@ typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJP)(ExecState*,
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ECI)(ExecState*,
                                                            JSCell*,
                                                            Identifier*);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJI)(ExecState*,
+                                                           EncodedJSValue,
+                                                           Identifier*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EP)(ExecState*, void*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EPP)(ExecState*,
                                                            void*,
@@ -154,16 +157,21 @@ EncodedJSValue DFG_OPERATION operationGetByVal(ExecState*,
                                                EncodedJSValue encodedProperty);
 EncodedJSValue DFG_OPERATION
 operationGetByValCell(ExecState*, JSCell*, EncodedJSValue encodedProperty);
-EncodedJSValue DFG_OPERATION operationGetById(ExecState*, JSCell*, Identifier*);
+EncodedJSValue DFG_OPERATION operationGetById(ExecState*,
+                                              EncodedJSValue,
+                                              Identifier*);
 EncodedJSValue DFG_OPERATION operationGetByIdBuildList(ExecState*,
-                                                       JSCell*,
+                                                       EncodedJSValue,
                                                        Identifier*);
 EncodedJSValue DFG_OPERATION operationGetByIdProtoBuildList(ExecState*,
-                                                            JSCell*,
+                                                            EncodedJSValue,
                                                             Identifier*);
 EncodedJSValue DFG_OPERATION operationGetByIdOptimize(ExecState*,
-                                                      JSCell*,
+                                                      EncodedJSValue,
                                                       Identifier*);
+EncodedJSValue DFG_OPERATION operationGetMethodOptimize(ExecState*,
+                                                        EncodedJSValue,
+                                                        Identifier*);
 EncodedJSValue DFG_OPERATION operationResolve(ExecState*, Identifier*);
 EncodedJSValue DFG_OPERATION operationResolveBase(ExecState*, Identifier*);
 EncodedJSValue DFG_OPERATION operationResolveBaseStrictPut(ExecState*,
