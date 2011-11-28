@@ -139,25 +139,29 @@ static const int computedProperties[] = {
 #endif
     CSSPropertyWebkitFlexOrder, CSSPropertyWebkitFlexPack,
     CSSPropertyWebkitFlexAlign, CSSPropertyWebkitFlexFlow,
-    CSSPropertyWebkitFontSmoothing, CSSPropertyWebkitHighlight,
-    CSSPropertyWebkitHyphenateCharacter, CSSPropertyWebkitHyphenateLimitAfter,
-    CSSPropertyWebkitHyphenateLimitBefore, CSSPropertyWebkitHyphenateLimitLines,
-    CSSPropertyWebkitHyphens, CSSPropertyWebkitLineBoxContain,
-    CSSPropertyWebkitLineBreak, CSSPropertyWebkitLineClamp,
-    CSSPropertyWebkitLineGrid, CSSPropertyWebkitLineGridSnap,
-    CSSPropertyWebkitLocale, CSSPropertyWebkitMarginBeforeCollapse,
-    CSSPropertyWebkitMarginAfterCollapse, CSSPropertyWebkitMarqueeDirection,
-    CSSPropertyWebkitMarqueeIncrement, CSSPropertyWebkitMarqueeRepetition,
-    CSSPropertyWebkitMarqueeStyle, CSSPropertyWebkitMaskAttachment,
-    CSSPropertyWebkitMaskBoxImage, CSSPropertyWebkitMaskBoxImageOutset,
-    CSSPropertyWebkitMaskBoxImageRepeat, CSSPropertyWebkitMaskBoxImageSlice,
-    CSSPropertyWebkitMaskBoxImageSource, CSSPropertyWebkitMaskBoxImageWidth,
-    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
-    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
-    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
-    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
-    CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
-    CSSPropertyWebkitPrintColorAdjust, CSSPropertyWebkitRtlOrdering,
+    CSSPropertyWebkitFontSmoothing,
+#if ENABLE(CSS_GRID_LAYOUT)
+    CSSPropertyWebkitGridColumns, CSSPropertyWebkitGridRows,
+#endif
+    CSSPropertyWebkitHighlight, CSSPropertyWebkitHyphenateCharacter,
+    CSSPropertyWebkitHyphenateLimitAfter, CSSPropertyWebkitHyphenateLimitBefore,
+    CSSPropertyWebkitHyphenateLimitLines, CSSPropertyWebkitHyphens,
+    CSSPropertyWebkitLineBoxContain, CSSPropertyWebkitLineBreak,
+    CSSPropertyWebkitLineClamp, CSSPropertyWebkitLineGrid,
+    CSSPropertyWebkitLineGridSnap, CSSPropertyWebkitLocale,
+    CSSPropertyWebkitMarginBeforeCollapse, CSSPropertyWebkitMarginAfterCollapse,
+    CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
+    CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
+    CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskBoxImage,
+    CSSPropertyWebkitMaskBoxImageOutset, CSSPropertyWebkitMaskBoxImageRepeat,
+    CSSPropertyWebkitMaskBoxImageSlice, CSSPropertyWebkitMaskBoxImageSource,
+    CSSPropertyWebkitMaskBoxImageWidth, CSSPropertyWebkitMaskClip,
+    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
+    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
+    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
+    CSSPropertyWebkitNbspMode, CSSPropertyWebkitPerspective,
+    CSSPropertyWebkitPerspectiveOrigin, CSSPropertyWebkitPrintColorAdjust,
+    CSSPropertyWebkitRtlOrdering,
 #if ENABLE(TOUCH_EVENTS)
     CSSPropertyWebkitTapHighlightColor,
 #endif
@@ -807,6 +811,22 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::valueForFilter(
   }
 
   return list.release();
+}
+#endif
+
+#if ENABLE(CSS_GRID_LAYOUT)
+static PassRefPtr<CSSValue> valueForGridTrackList(
+    const Length& trackLength,
+    const RenderStyle* style,
+    CSSPrimitiveValueCache* primitiveValueCache) {
+  if (trackLength.isPercent())
+    return primitiveValueCache->createValue(trackLength);
+  if (trackLength.isAuto())
+    return primitiveValueCache->createIdentifierValue(CSSValueAuto);
+  if (trackLength.isUndefined())
+    return primitiveValueCache->createIdentifierValue(CSSValueNone);
+  return zoomAdjustedPixelValue(trackLength.value(), style,
+                                primitiveValueCache);
 }
 #endif
 
@@ -1690,6 +1710,17 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       }
       return list.release();
     }
+#if ENABLE(CSS_GRID_LAYOUT)
+    case CSSPropertyWebkitGridColumns: {
+      Length gridColumns = style->gridColumns();
+      return valueForGridTrackList(gridColumns, style.get(),
+                                   primitiveValueCache);
+    }
+    case CSSPropertyWebkitGridRows: {
+      Length gridRows = style->gridRows();
+      return valueForGridTrackList(gridRows, style.get(), primitiveValueCache);
+    }
+#endif
     case CSSPropertyHeight:
       if (renderer)
         return zoomAdjustedPixelValue(sizingBox(renderer).height(), style.get(),

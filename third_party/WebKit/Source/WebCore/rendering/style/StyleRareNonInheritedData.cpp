@@ -100,6 +100,10 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
       ,
       m_filter(o.m_filter)
 #endif
+#if ENABLE(CSS_GRID_LAYOUT)
+      ,
+      m_grid(o.m_grid)
+#endif
       ,
       m_content(o.m_content ? o.m_content->clone() : nullptr),
       m_counterDirectives(o.m_counterDirectives ? clone(*o.m_counterDirectives)
@@ -166,6 +170,9 @@ bool StyleRareNonInheritedData::operator==(
          m_multiCol == o.m_multiCol && m_transform == o.m_transform
 #if ENABLE(CSS_FILTERS)
          && m_filter == o.m_filter
+#endif
+#if ENABLE(CSS_GRID_LAYOUT)
+         && m_grid == o.m_grid
 #endif
          && contentDataEquivalent(o) && counterDataEquivalent(o) &&
          userDrag == o.userDrag && textOverflow == o.textOverflow &&
