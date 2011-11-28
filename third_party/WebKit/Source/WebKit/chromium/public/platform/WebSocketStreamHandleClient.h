@@ -28,42 +28,37 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebSandboxSupport_h
-#define WebSandboxSupport_h
+#ifndef WebSocketStreamHandleClient_h
+#define WebSocketStreamHandleClient_h
 
-#include "../platform/WebCommon.h"
-#include "../platform/WebString.h"
-#include "WebFontFamily.h"
+#include "WebCommon.h"
 
 namespace WebKit {
 
-struct WebFontRenderStyle;
+class WebData;
+class WebSocketStreamError;
+class WebSocketStreamHandle;
+class WebURL;
 
-// Put methods here that are required due to sandbox restrictions.
-class WebSandboxSupport {
+class WebSocketStreamHandleClient {
  public:
-  // Fonts ---------------------------------------------------------------
+  // Called when Socket Stream is opened.
+  virtual void didOpenStream(WebSocketStreamHandle*,
+                             int /* maxPendingSendAllowed */) = 0;
 
-  // Get a font family which contains glyphs for the given Unicode
-  // code-points.
-  //   characters: a UTF-16 encoded string
-  //   numCharacters: the number of 16-bit words in |characters|
-  //   preferredLocale: preferred locale identifier for the |characters|
-  //                    (e.g. "en", "ja", "zh-CN")
-  //
-  // Returns a string with the font family on an empty string if the
-  // request cannot be satisfied.
-  // Returns a WebFontFamily instance with the font name. The instance has empty
-  // font name if the request cannot be satisfied.
-  // FIXME: Make this to be a pure virtual function after transition.
-  virtual void getFontFamilyForCharacters(const WebUChar* characters,
-                                          size_t numCharacters,
-                                          const char* preferredLocale,
-                                          WebFontFamily*) = 0;
+  // Called when |amountSent| bytes are sent.
+  virtual void didSendData(WebSocketStreamHandle*, int /* amountSent */) = 0;
 
-  virtual void getRenderStyleForStrike(const char* family,
-                                       int sizeAndStyle,
-                                       WebFontRenderStyle* style) = 0;
+  // Called when data are received.
+  virtual void didReceiveData(WebSocketStreamHandle*, const WebData&) = 0;
+
+  // Called when Socket Stream is closed.
+  virtual void didClose(WebSocketStreamHandle*) = 0;
+
+  // Called when Socket Stream has an error.
+  virtual void didFail(WebSocketStreamHandle*, const WebSocketStreamError&) = 0;
+
+  // FIXME: auth challenge for proxy
 };
 
 }  // namespace WebKit

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2009 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -28,20 +28,31 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebFontFamily_h
-#define WebFontFamily_h
+#ifndef WebSocketStreamHandle_h
+#define WebSocketStreamHandle_h
 
-#include "../platform/WebCString.h"
-#include "../platform/WebCommon.h"
+#include "WebCommon.h"
 
 namespace WebKit {
 
-struct WebFontFamily {
-  WebCString name;
-  bool isBold;
-  bool isItalic;
+class WebData;
+class WebSocketStreamHandleClient;
+class WebURL;
+
+class WebSocketStreamHandle {
+ public:
+  virtual ~WebSocketStreamHandle() {}
+
+  // Connect new socket stream asynchronously.
+  virtual void connect(const WebURL&, WebSocketStreamHandleClient*) = 0;
+
+  // Send web socket frame data on the socket stream.
+  virtual bool send(const WebData&) = 0;
+
+  // Close the socket stream.
+  virtual void close() = 0;
 };
 
 }  // namespace WebKit
 
-#endif  // WebFontFamily_h
+#endif
