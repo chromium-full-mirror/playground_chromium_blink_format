@@ -1145,6 +1145,7 @@ class ApplyPropertyAspectRatio {
   static void applyInheritValue(CSSStyleSelector* selector) {
     if (!selector->parentStyle()->hasAspectRatio())
       return;
+    selector->style()->setHasAspectRatio(true);
     selector->style()->setAspectRatioDenominator(
         selector->parentStyle()->aspectRatioDenominator());
     selector->style()->setAspectRatioNumerator(
