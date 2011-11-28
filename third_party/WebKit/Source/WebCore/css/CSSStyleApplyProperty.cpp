@@ -1988,6 +1988,17 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                              CSSPropertyWebkitColumnCount>::createHandler());
 
   setPropertyHandler(
+      CSSPropertyWebkitFlowInto,
+      ApplyPropertyString<MapAutoToNull, &RenderStyle::flowThread,
+                          &RenderStyle::setFlowThread,
+                          &RenderStyle::initialFlowThread>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitFlowFrom,
+      ApplyPropertyString<MapNoneToNull, &RenderStyle::regionThread,
+                          &RenderStyle::setRegionThread,
+                          &RenderStyle::initialRegionThread>::createHandler());
+
+  setPropertyHandler(
       CSSPropertyWebkitHighlight,
       ApplyPropertyString<MapNoneToNull, &RenderStyle::highlight,
                           &RenderStyle::setHighlight,
