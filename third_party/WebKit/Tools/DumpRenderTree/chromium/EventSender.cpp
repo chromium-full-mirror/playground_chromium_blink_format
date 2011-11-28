@@ -579,7 +579,7 @@ void EventSender::keyDown(const CppArgumentList& arguments,
   eventDown.type = WebInputEvent::RawKeyDown;
   eventDown.modifiers = 0;
   eventDown.windowsKeyCode = code;
-#if OS(LINUX) && USE(GTK)
+#if OS(LINUX)
   eventDown.nativeKeyCode = webkit_support::NativeKeyCodeForWindowsKeyCode(
       code, needsShiftKeyModifier);
 #endif
