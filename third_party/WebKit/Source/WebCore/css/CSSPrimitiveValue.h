@@ -129,6 +129,9 @@ class CSSPrimitiveValue : public CSSValue {
   }
 
   bool isLength() const { return isUnitTypeLength(m_primitiveUnitType); }
+  bool isPercentage() const {
+    return m_primitiveUnitType == CSSPrimitiveValue::CSS_PERCENTAGE;
+  }
 
   static PassRefPtr<CSSPrimitiveValue> createIdentifier(int identifier) {
     return adoptRef(new CSSPrimitiveValue(identifier));
