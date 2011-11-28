@@ -274,15 +274,6 @@ class JITCompiler : public AssemblyHelpers {
     m_propertyAccesses.append(record);
   }
 
-  void addMethodGet(Call slowCall,
-                    DataLabelPtr structToCompare,
-                    DataLabelPtr protoObj,
-                    DataLabelPtr protoStructToCompare,
-                    DataLabelPtr putFunction) {
-    m_methodGets.append(MethodGetRecord(slowCall, structToCompare, protoObj,
-                                        protoStructToCompare, putFunction));
-  }
-
   void addJSCall(Call fastCall,
                  Call slowCall,
                  DataLabelPtr targetToCheck,
@@ -366,25 +357,6 @@ class JITCompiler : public AssemblyHelpers {
   Vector<CallLinkRecord> m_calls;
   Vector<CallExceptionRecord> m_exceptionChecks;
 
-  struct MethodGetRecord {
-    MethodGetRecord(Call slowCall,
-                    DataLabelPtr structToCompare,
-                    DataLabelPtr protoObj,
-                    DataLabelPtr protoStructToCompare,
-                    DataLabelPtr putFunction)
-        : m_slowCall(slowCall),
-          m_structToCompare(structToCompare),
-          m_protoObj(protoObj),
-          m_protoStructToCompare(protoStructToCompare),
-          m_putFunction(putFunction) {}
-
-    Call m_slowCall;
-    DataLabelPtr m_structToCompare;
-    DataLabelPtr m_protoObj;
-    DataLabelPtr m_protoStructToCompare;
-    DataLabelPtr m_putFunction;
-  };
-
   struct JSCallRecord {
     JSCallRecord(Call fastCall,
                  Call slowCall,
@@ -405,7 +377,6 @@ class JITCompiler : public AssemblyHelpers {
   };
 
   Vector<PropertyAccessRecord, 4> m_propertyAccesses;
-  Vector<MethodGetRecord, 4> m_methodGets;
   Vector<JSCallRecord, 4> m_jsCalls;
 };
 }

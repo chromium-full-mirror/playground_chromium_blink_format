@@ -39,11 +39,6 @@ void dfgRepatchGetByID(ExecState*,
                        const Identifier&,
                        const PropertySlot&,
                        StructureStubInfo&);
-void dfgRepatchGetMethod(ExecState*,
-                         JSValue,
-                         const Identifier&,
-                         const PropertySlot&,
-                         MethodCallLinkInfo&);
 void dfgBuildGetByIDList(ExecState*,
                          JSValue,
                          const Identifier&,

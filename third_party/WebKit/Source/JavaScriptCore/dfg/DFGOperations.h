@@ -164,9 +164,6 @@ EncodedJSValue DFG_OPERATION operationGetByIdProtoBuildList(ExecState*,
 EncodedJSValue DFG_OPERATION operationGetByIdOptimize(ExecState*,
                                                       JSCell*,
                                                       Identifier*);
-EncodedJSValue DFG_OPERATION operationGetMethodOptimize(ExecState*,
-                                                        JSCell*,
-                                                        Identifier*);
 EncodedJSValue DFG_OPERATION operationResolve(ExecState*, Identifier*);
 EncodedJSValue DFG_OPERATION operationResolveBase(ExecState*, Identifier*);
 EncodedJSValue DFG_OPERATION operationResolveBaseStrictPut(ExecState*,
