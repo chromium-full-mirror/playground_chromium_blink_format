@@ -41,21 +41,19 @@ namespace DFG {
 // check opcodes.
 inline bool mightCompileEval(CodeBlock* codeBlock) {
   return codeBlock->instructionCount() <=
-         Heuristics::maximumEvalOptimizationCandidateInstructionCount;
+         Heuristics::maximumOptimizationCandidateInstructionCount;
 }
 inline bool mightCompileProgram(CodeBlock* codeBlock) {
   return codeBlock->instructionCount() <=
-         Heuristics::maximumProgramOptimizationCandidateInstructionCount;
+         Heuristics::maximumOptimizationCandidateInstructionCount;
 }
 inline bool mightCompileFunctionForCall(CodeBlock* codeBlock) {
   return codeBlock->instructionCount() <=
-         Heuristics::
-             maximumFunctionForCallOptimizationCandidateInstructionCount;
+         Heuristics::maximumOptimizationCandidateInstructionCount;
 }
 inline bool mightCompileFunctionForConstruct(CodeBlock* codeBlock) {
   return codeBlock->instructionCount() <=
-         Heuristics::
-             maximumFunctionForConstructOptimizationCandidateInstructionCount;
+         Heuristics::maximumOptimizationCandidateInstructionCount;
 }
 
 inline bool mightInlineFunctionForCall(CodeBlock* codeBlock) {
