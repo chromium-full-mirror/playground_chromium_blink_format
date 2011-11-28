@@ -33,32 +33,30 @@
 
 #include "../platform/WebCommon.h"
 
-namespace WebCore {
-struct FontRenderStyle;
-}
+namespace WebCore { struct FontRenderStyle; }
 
 namespace WebKit {
 
 struct WEBKIT_EXPORT WebFontRenderStyle {
-  // Each of the use* members below can take one of three values:
-  //   0: off
-  //   1: on
-  //   2: no preference expressed
-  char useBitmaps;    // use embedded bitmap strike if possible
-  char useAutoHint;   // use 'auto' hinting (FreeType specific)
-  char useHinting;    // hint glyphs to the pixel grid
-  char hintStyle;     // level of hinting, 0..3
-  char useAntiAlias;  // antialias glyph shapes
-  char useSubpixel;   // use subpixel antialias
+    // Each of the use* members below can take one of three values:
+    //   0: off
+    //   1: on
+    //   2: no preference expressed
+    char useBitmaps; // use embedded bitmap strike if possible
+    char useAutoHint; // use 'auto' hinting (FreeType specific)
+    char useHinting; // hint glyphs to the pixel grid
+    char hintStyle; // level of hinting, 0..3
+    char useAntiAlias; // antialias glyph shapes
+    char useSubpixel; // use subpixel antialias
 
 #ifdef WEBKIT_IMPLEMENTATION
-  // Translates the members of this struct to a FontRenderStyle
-  void toFontRenderStyle(WebCore::FontRenderStyle*);
+    // Translates the members of this struct to a FontRenderStyle
+    void toFontRenderStyle(WebCore::FontRenderStyle*);
 #endif
 
-  void setDefaults();
+    void setDefaults();
 };
 
-}  // namespace WebKit
+} // namespace WebKit
 
-#endif  // WebFontRenderStyle_h
+#endif // WebFontRenderStyle_h

@@ -38,6 +38,6 @@ namespace WebKit {
 // Set caret blink interval for text input areas.
 WEBKIT_EXPORT void setCaretBlinkInterval(double);
 
-}  // namespace WebKit
+} // namespace WebKit
 
 #endif

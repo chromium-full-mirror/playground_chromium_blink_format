@@ -38,16 +38,16 @@
 namespace WebKit {
 
 class WebFontRendering {
- public:
-  // Set global font renderering preferences.
+public:
+    // Set global font renderering preferences.
 
-  WEBKIT_EXPORT static void setHinting(SkPaint::Hinting);
-  WEBKIT_EXPORT static void setAntiAlias(bool on);
-  WEBKIT_EXPORT static void setSubpixelGlyphs(bool on);
-  WEBKIT_EXPORT static void setLCDOrder(SkFontHost::LCDOrder);
-  WEBKIT_EXPORT static void setLCDOrientation(SkFontHost::LCDOrientation);
+    WEBKIT_EXPORT static void setHinting(SkPaint::Hinting);
+    WEBKIT_EXPORT static void setAntiAlias(bool on);
+    WEBKIT_EXPORT static void setSubpixelGlyphs(bool on);
+    WEBKIT_EXPORT static void setLCDOrder(SkFontHost::LCDOrder);
+    WEBKIT_EXPORT static void setLCDOrientation(SkFontHost::LCDOrientation);
 };
 
-}  // namespace WebKit
+} // namespace WebKit
 
 #endif

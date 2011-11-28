@@ -39,30 +39,29 @@ namespace WebKit {
 class WebKeyboardEvent;
 
 class WebInputEventFactory {
- public:
-  enum MouseEventType {
-    MouseEventTypeDown = 0,
-    MouseEventTypeUp,
-    MouseEventTypeMove,
-  };
+public:
+    enum MouseEventType {
+        MouseEventTypeDown = 0,
+        MouseEventTypeUp,
+        MouseEventTypeMove,
+    };
 
-  WEBKIT_EXPORT static WebKeyboardEvent keyboardEvent(WebInputEvent::Type,
-                                                      int modifiers,
-                                                      double timeStampSeconds,
-                                                      int keycode,
-                                                      WebUChar unicodeCharacter,
-                                                      bool isSystemKey);
+    WEBKIT_EXPORT static WebKeyboardEvent keyboardEvent(WebInputEvent::Type,
+                                                        int modifiers,
+                                                        double timeStampSeconds,
+                                                        int keycode,
+                                                        WebUChar unicodeCharacter,
+                                                        bool isSystemKey);
 
-  WEBKIT_EXPORT static WebMouseEvent mouseEvent(
-      int x,
-      int y,
-      int windowX,
-      int windowY,
-      MouseEventType,
-      double timeStampSeconds,
-      WebMouseEvent::Button = WebMouseEvent::ButtonLeft);
+    WEBKIT_EXPORT static WebMouseEvent mouseEvent(int x,
+                                                  int y,
+                                                  int windowX,
+                                                  int windowY,
+                                                  MouseEventType,
+                                                  double timeStampSeconds,
+                                                  WebMouseEvent::Button = WebMouseEvent::ButtonLeft);
 };
 
-}  // namespace WebKit
+} // namespace WebKit
 
 #endif

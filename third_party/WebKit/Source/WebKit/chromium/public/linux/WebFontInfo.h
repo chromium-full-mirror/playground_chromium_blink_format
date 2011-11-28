@@ -41,39 +41,33 @@
 namespace WebKit {
 
 class WebFontInfo {
- public:
-  // Return a font family which provides glyphs for the Unicode code points
-  // specified by |utf16|
-  //   characters: a native-endian UTF16 string
-  //   numCharacters: the number of 16-bit words in |utf16|
-  //   preferredLocale: preferred locale identifier for the |characters|
-  //                    (e.g. "en", "ja", "zh-CN")
-  //
-  // Returns: the font family or an empty string if the request could not be
-  // satisfied.
-  // Returns: the font family instance. The instance has an empty font name if
-  // the request could not be satisfied.
-  WEBKIT_EXPORT static void familyForChars(const WebUChar* characters,
-                                           size_t numCharacters,
-                                           const char* preferredLocale,
-                                           WebFontFamily*);
+public:
+    // Return a font family which provides glyphs for the Unicode code points
+    // specified by |utf16|
+    //   characters: a native-endian UTF16 string
+    //   numCharacters: the number of 16-bit words in |utf16|
+    //   preferredLocale: preferred locale identifier for the |characters|
+    //                    (e.g. "en", "ja", "zh-CN")
+    //
+    // Returns: the font family or an empty string if the request could not be
+    // satisfied.
+    // Returns: the font family instance. The instance has an empty font name if the request could not be satisfied.
+    WEBKIT_EXPORT static void familyForChars(const WebUChar* characters, size_t numCharacters, const char* preferredLocale, WebFontFamily*);
 
-  // Fill out the given WebFontRenderStyle with the user's preferences for
-  // rendering the given font at the given size.
-  //   family: i.e. "Times New Roman"
-  //   sizeAndStyle:
-  //      3322222222221111111111
-  //      10987654321098765432109876543210
-  //     +--------------------------------+
-  //     |..............Size............IB|
-  //     +--------------------------------+
-  //     I: italic flag
-  //     B: bold flag
-  WEBKIT_EXPORT static void renderStyleForStrike(const char* family,
-                                                 int sizeAndStyle,
-                                                 WebFontRenderStyle* result);
+    // Fill out the given WebFontRenderStyle with the user's preferences for
+    // rendering the given font at the given size.
+    //   family: i.e. "Times New Roman"
+    //   sizeAndStyle:
+    //      3322222222221111111111
+    //      10987654321098765432109876543210
+    //     +--------------------------------+
+    //     |..............Size............IB|
+    //     +--------------------------------+
+    //     I: italic flag
+    //     B: bold flag
+    WEBKIT_EXPORT static void renderStyleForStrike(const char* family, int sizeAndStyle, WebFontRenderStyle* result);
 };
 
-}  // namespace WebKit
+} // namespace WebKit
 
 #endif
