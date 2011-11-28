@@ -211,6 +211,7 @@ class PageClient {
       WebCore::EditorClient::AutocorrectionResponseType,
       const String& replacedString,
       const String& replacementString) = 0;
+  virtual void recommendedScrollbarStyleDidChange(int32_t newStyle) = 0;
 
   virtual WKView* wkView() const = 0;
 #endif

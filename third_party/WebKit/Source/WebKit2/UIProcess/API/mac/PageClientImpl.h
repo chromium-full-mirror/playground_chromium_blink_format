@@ -153,6 +153,8 @@ class PageClientImpl : public PageClient {
       const String& replacedString,
       const String& replacementString);
 
+  virtual void recommendedScrollbarStyleDidChange(int32_t newStyle);
+
   virtual WKView* wkView() const { return m_wkView; }
 
   WKView* m_wkView;

@@ -843,6 +843,11 @@ void WebChromeClient::notifyScrollerThumbIsVisibleInRect(
       scrollerThumb));
 }
 
+void WebChromeClient::recommendedScrollbarStyleDidChange(int32_t newStyle) {
+  m_page->send(
+      Messages::WebPageProxy::RecommendedScrollbarStyleDidChange(newStyle));
+}
+
 bool WebChromeClient::shouldRubberBandInDirection(
     WebCore::ScrollDirection direction) const {
   ASSERT(direction != WebCore::ScrollUp && direction != WebCore::ScrollDown);
