@@ -44,8 +44,7 @@ QQuickWebViewPrivate::QQuickWebViewPrivate(QQuickWebView* viewport,
       confirmDialog(0),
       promptDialog(0),
       postTransitionState(adoptPtr(new PostTransitionState(this))),
-      transitioningToNewPage(false),
-      useTraditionalDesktopBehaviour(false) {
+      transitioningToNewPage(false) {
   viewport->setFlags(QQuickItem::ItemClipsChildrenToShape);
 
   QObject::connect(viewport, SIGNAL(visibleChanged()), viewport,
@@ -57,17 +56,21 @@ QQuickWebViewPrivate::QQuickWebViewPrivate(QQuickWebView* viewport,
       new QtWebPageProxy(pageView.data(), q_ptr, contextRef, pageGroupRef));
   pageViewPrivate->setPageProxy(pageProxy.data());
 
-  eventHandler.reset(new QtWebPageEventHandler(pageProxy->pageRef()));
-
-  QWebPreferencesPrivate::get(pageProxy->preferences())
-      ->setAttribute(QWebPreferencesPrivate::AcceleratedCompositingEnabled,
-                     true);
-  pageProxy->init(eventHandler.data());
-
   pageLoadClient.reset(new QtWebPageLoadClient(pageProxy->pageRef(), q_ptr));
   pagePolicyClient.reset(
       new QtWebPagePolicyClient(pageProxy->pageRef(), q_ptr));
   pageUIClient.reset(new QtWebPageUIClient(pageProxy->pageRef(), q_ptr));
+  eventHandler.reset(new QtWebPageEventHandler(pageProxy->pageRef()));
+
+  // Any page setting should preferrable be set before creating the page, so set
+  // them here:
+  setUseTraditionalDesktopBehaviour(false);
+  QWebPreferencesPrivate::get(pageProxy->preferences())
+      ->setAttribute(QWebPreferencesPrivate::AcceleratedCompositingEnabled,
+                     true);
+
+  // Creates a page with the page creation parameters.
+  pageProxy->init(eventHandler.data());
 }
 
 void QQuickWebViewPrivate::enableMouseEvents() {
@@ -342,8 +345,11 @@ void QQuickWebViewPrivate::_q_onOpenPanelFinished(int result) {
 
 void QQuickWebViewPrivate::setUseTraditionalDesktopBehaviour(bool enable) {
   Q_Q(QQuickWebView);
-  if (enable == useTraditionalDesktopBehaviour)
-    return;
+
+  // Do not guard, testing for the same value, as we call this from the
+  // constructor.
+
+  toImpl(pageProxy->pageRef())->setUseFixedLayout(!enable);
 
   useTraditionalDesktopBehaviour = enable;
   if (useTraditionalDesktopBehaviour)
@@ -400,6 +406,10 @@ QQuickWebViewExperimental::~QQuickWebViewExperimental() {}
 
 void QQuickWebViewExperimental::setUseTraditionalDesktopBehaviour(bool enable) {
   Q_D(QQuickWebView);
+
+  if (enable == d->useTraditionalDesktopBehaviour)
+    return;
+
   d->setUseTraditionalDesktopBehaviour(enable);
 }
 
@@ -463,11 +473,7 @@ QQuickWebView::QQuickWebView(WKContextRef contextRef,
                              QQuickItem* parent)
     : QQuickItem(parent),
       d_ptr(new QQuickWebViewPrivate(this, contextRef, pageGroupRef)),
-      m_experimental(new QQuickWebViewExperimental(this)) {
-  Q_D(QQuickWebView);
-  // Used by WebKitTestRunner.
-  d->setUseTraditionalDesktopBehaviour(true);
-}
+      m_experimental(new QQuickWebViewExperimental(this)) {}
 
 QQuickWebView::~QQuickWebView() {}
 
