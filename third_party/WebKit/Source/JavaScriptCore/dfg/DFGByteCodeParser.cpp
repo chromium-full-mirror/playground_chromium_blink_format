@@ -1885,11 +1885,10 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
           set(getInstruction[1].u.operand,
               cellConstant(methodCall.cachedFunction.get()));
-        } else {
-          NodeIndex getMethod = addToGraph(GetMethod, OpInfo(identifier),
-                                           OpInfo(prediction), base);
-          set(getInstruction[1].u.operand, getMethod);
-        }
+        } else
+          set(getInstruction[1].u.operand,
+              addToGraph(GetById, OpInfo(identifier), OpInfo(prediction),
+                         base));
 
         m_currentIndex +=
             OPCODE_LENGTH(op_method_check) + OPCODE_LENGTH(op_get_by_id);
