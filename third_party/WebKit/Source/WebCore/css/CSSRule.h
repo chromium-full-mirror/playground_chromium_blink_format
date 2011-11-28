@@ -103,22 +103,28 @@ class CSSRule : public RefCounted<CSSRule> {
 
  protected:
   CSSRule(CSSStyleSheet* parent, Type type)
-      : m_parentIsRule(false), m_type(type), m_parentStyleSheet(parent) {}
+      : m_sourceLine(0),
+        m_parentIsRule(false),
+        m_type(type),
+        m_parentStyleSheet(parent) {}
 
   // NOTE: This class is non-virtual for memory and performance reasons.
   // Don't go making it virtual again unless you know exactly what you're doing!
 
   ~CSSRule() {}
 
- private:
-  void destroy();
+  // Only used by CSSStyleRule but kept here to maximize struct packing.
+  signed m_sourceLine : 27;
 
+ private:
   bool m_parentIsRule : 1;
-  unsigned m_type : 31;  // Plenty of space for additional flags here.
+  unsigned m_type : 4;
   union {
     CSSRule* m_parentRule;
     CSSStyleSheet* m_parentStyleSheet;
   };
+
+  void destroy();
 };
 
 }  // namespace WebCore
