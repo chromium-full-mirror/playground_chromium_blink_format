@@ -88,10 +88,19 @@ LayoutRect RenderSVGText::clippedOverflowRectForRepaint(
 
 void RenderSVGText::computeRectForRepaint(
     RenderBoxModelObject* repaintContainer,
-    LayoutRect& repaintRect,
+    LayoutRect& rect,
     bool fixed) const {
-  SVGRenderSupport::computeRectForRepaint(this, repaintContainer, repaintRect,
-                                          fixed);
+  FloatRect repaintRect = rect;
+  computeFloatRectForRepaint(repaintContainer, repaintRect, fixed);
+  rect = enclosingLayoutRect(repaintRect);
+}
+
+void RenderSVGText::computeFloatRectForRepaint(
+    RenderBoxModelObject* repaintContainer,
+    FloatRect& repaintRect,
+    bool fixed) const {
+  SVGRenderSupport::computeFloatRectForRepaint(this, repaintContainer,
+                                               repaintRect, fixed);
 }
 
 void RenderSVGText::mapLocalToContainer(RenderBoxModelObject* repaintContainer,

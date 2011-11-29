@@ -82,10 +82,10 @@ class SVGRenderSupport {
   static LayoutRect clippedOverflowRectForRepaint(
       const RenderObject*,
       RenderBoxModelObject* repaintContainer);
-  static void computeRectForRepaint(const RenderObject*,
-                                    RenderBoxModelObject* repaintContainer,
-                                    LayoutRect&,
-                                    bool fixed);
+  static void computeFloatRectForRepaint(const RenderObject*,
+                                         RenderBoxModelObject* repaintContainer,
+                                         FloatRect&,
+                                         bool fixed);
   static void mapLocalToContainer(const RenderObject*,
                                   RenderBoxModelObject* repaintContainer,
                                   TransformState&,

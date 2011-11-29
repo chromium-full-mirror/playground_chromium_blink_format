@@ -92,12 +92,12 @@ LayoutRect RenderSVGForeignObject::clippedOverflowRectForRepaint(
                                                          repaintContainer);
 }
 
-void RenderSVGForeignObject::computeRectForRepaint(
+void RenderSVGForeignObject::computeFloatRectForRepaint(
     RenderBoxModelObject* repaintContainer,
-    LayoutRect& repaintRect,
+    FloatRect& repaintRect,
     bool fixed) const {
-  SVGRenderSupport::computeRectForRepaint(this, repaintContainer, repaintRect,
-                                          fixed);
+  SVGRenderSupport::computeFloatRectForRepaint(this, repaintContainer,
+                                               repaintRect, fixed);
 }
 
 const AffineTransform& RenderSVGForeignObject::localToParentTransform() const {

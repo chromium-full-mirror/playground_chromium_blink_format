@@ -34,8 +34,8 @@ class SVGInlineFlowBox : public InlineFlowBox {
       : InlineFlowBox(obj), m_logicalHeight(0) {}
 
   virtual bool isSVGInlineFlowBox() const { return true; }
-  virtual int virtualLogicalHeight() const { return m_logicalHeight; }
-  void setLogicalHeight(int h) { m_logicalHeight = h; }
+  virtual float virtualLogicalHeight() const { return m_logicalHeight; }
+  void setLogicalHeight(float h) { m_logicalHeight = h; }
 
   void paintSelectionBackground(PaintInfo&);
   virtual void paint(PaintInfo&,
@@ -43,12 +43,12 @@ class SVGInlineFlowBox : public InlineFlowBox {
                      LayoutUnit lineTop,
                      LayoutUnit lineBottom);
 
-  virtual IntRect calculateBoundaries() const;
+  virtual FloatRect calculateBoundaries() const;
 
   static void computeTextMatchMarkerRectForRenderer(RenderSVGInlineText*);
 
  private:
-  int m_logicalHeight;
+  float m_logicalHeight;
 };
 
 }  // namespace WebCore

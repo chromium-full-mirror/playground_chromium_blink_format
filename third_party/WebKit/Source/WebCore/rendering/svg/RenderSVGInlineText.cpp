@@ -131,11 +131,15 @@ LayoutRect RenderSVGInlineText::localCaretRect(InlineBox* box,
   return LayoutRect(x, rect.y(), caretWidth, rect.height());
 }
 
-LayoutRect RenderSVGInlineText::linesBoundingBox() const {
-  LayoutRect boundingBox;
+FloatRect RenderSVGInlineText::floatLinesBoundingBox() const {
+  FloatRect boundingBox;
   for (InlineTextBox* box = firstTextBox(); box; box = box->nextTextBox())
     boundingBox.unite(box->calculateBoundaries());
   return boundingBox;
+}
+
+LayoutRect RenderSVGInlineText::linesBoundingBox() const {
+  return enclosingIntRect(floatLinesBoundingBox());
 }
 
 bool RenderSVGInlineText::characterStartsNewTextChunk(int position) const {

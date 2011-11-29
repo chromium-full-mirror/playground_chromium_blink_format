@@ -53,9 +53,10 @@ class RenderSVGModelObject : public RenderObject {
 
   virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;
-  virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                     LayoutRect&,
-                                     bool fixed = false) const;
+  virtual void computeFloatRectForRepaint(
+      RenderBoxModelObject* repaintContainer,
+      FloatRect&,
+      bool fixed = false) const;
   virtual LayoutRect outlineBoundsForRepaint(
       RenderBoxModelObject* repaintContainer,
       LayoutPoint*) const;

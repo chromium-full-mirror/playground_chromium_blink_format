@@ -792,7 +792,7 @@ void SVGInlineTextBox::paintText(GraphicsContext* context,
                          fragment.length);
 }
 
-IntRect SVGInlineTextBox::calculateBoundaries() const {
+FloatRect SVGInlineTextBox::calculateBoundaries() const {
   FloatRect textRect;
 
   RenderSVGInlineText* textRenderer =
@@ -818,7 +818,7 @@ IntRect SVGInlineTextBox::calculateBoundaries() const {
     textRect.unite(fragmentRect);
   }
 
-  return enclosingIntRect(textRect);
+  return textRect;
 }
 
 bool SVGInlineTextBox::nodeAtPoint(const HitTestRequest& request,

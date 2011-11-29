@@ -859,6 +859,10 @@ class RenderObject : public CachedImageClient {
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                      LayoutRect&,
                                      bool fixed = false) const;
+  virtual void computeFloatRectForRepaint(
+      RenderBoxModelObject* repaintContainer,
+      FloatRect& repaintRect,
+      bool fixed = false) const;
 
   // If multiple-column layout results in applying an offset to the given point,
   // add the same

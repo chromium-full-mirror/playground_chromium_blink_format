@@ -817,13 +817,13 @@ void InlineFlowBox::placeBoxesInBlockDirection(
         (descendantsHaveSameLineHeightAndBaseline() && hasTextDescendants())) {
       if (!setLineTop) {
         setLineTop = true;
-        lineTop = logicalTop();
+        lineTop = pixelSnappedLogicalTop();
         lineTopIncludingMargins = lineTop;
       } else {
-        lineTop = min(lineTop, logicalTop());
+        lineTop = min(lineTop, pixelSnappedLogicalTop());
         lineTopIncludingMargins = min(lineTop, lineTopIncludingMargins);
       }
-      lineBottom = max(lineBottom, logicalTop() + logicalHeight());
+      lineBottom = max(lineBottom, pixelSnappedLogicalBottom());
       lineBottomIncludingMargins = max(lineBottom, lineBottomIncludingMargins);
     }
 
@@ -877,10 +877,11 @@ inline void InlineFlowBox::addBoxShadowVisualOverflow(
                                        ? -boxShadowLogicalTop
                                        : boxShadowLogicalBottom;
 
-  LayoutUnit logicalTopVisualOverflow =
-      min(logicalTop() + shadowLogicalTop, logicalVisualOverflow.y());
+  LayoutUnit logicalTopVisualOverflow = min(
+      pixelSnappedLogicalTop() + shadowLogicalTop, logicalVisualOverflow.y());
   LayoutUnit logicalBottomVisualOverflow =
-      max(logicalBottom() + shadowLogicalBottom, logicalVisualOverflow.maxY());
+      max(pixelSnappedLogicalBottom() + shadowLogicalBottom,
+          logicalVisualOverflow.maxY());
 
   LayoutUnit boxShadowLogicalLeft;
   LayoutUnit boxShadowLogicalRight;
@@ -927,10 +928,11 @@ inline void InlineFlowBox::addBorderOutsetVisualOverflow(
                                        ? borderOutsetLogicalTop
                                        : borderOutsetLogicalBottom;
 
-  LayoutUnit logicalTopVisualOverflow =
-      min(logicalTop() - outsetLogicalTop, logicalVisualOverflow.y());
+  LayoutUnit logicalTopVisualOverflow = min(
+      pixelSnappedLogicalTop() - outsetLogicalTop, logicalVisualOverflow.y());
   LayoutUnit logicalBottomVisualOverflow =
-      max(logicalBottom() + outsetLogicalBottom, logicalVisualOverflow.maxY());
+      max(pixelSnappedLogicalBottom() + outsetLogicalBottom,
+          logicalVisualOverflow.maxY());
 
   LayoutUnit borderOutsetLogicalLeft;
   LayoutUnit borderOutsetLogicalRight;
@@ -1021,10 +1023,10 @@ inline void InlineFlowBox::addTextBoxVisualOverflow(
       textShadowLogicalRight + rightGlyphOverflow, rightGlyphOverflow);
 
   LayoutUnit logicalTopVisualOverflow =
-      min(textBox->logicalTop() + childOverflowLogicalTop,
+      min(textBox->pixelSnappedLogicalTop() + childOverflowLogicalTop,
           logicalVisualOverflow.y());
   LayoutUnit logicalBottomVisualOverflow =
-      max(textBox->logicalBottom() + childOverflowLogicalBottom,
+      max(textBox->pixelSnappedLogicalBottom() + childOverflowLogicalBottom,
           logicalVisualOverflow.maxY());
   LayoutUnit logicalLeftVisualOverflow =
       min(textBox->pixelSnappedLogicalLeft() + childOverflowLogicalLeft,

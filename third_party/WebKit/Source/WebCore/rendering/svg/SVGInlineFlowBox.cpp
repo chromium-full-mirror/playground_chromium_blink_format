@@ -80,8 +80,8 @@ void SVGInlineFlowBox::paint(PaintInfo& paintInfo,
                                            paintInfo.context);
 }
 
-IntRect SVGInlineFlowBox::calculateBoundaries() const {
-  IntRect childRect;
+FloatRect SVGInlineFlowBox::calculateBoundaries() const {
+  FloatRect childRect;
   for (InlineBox* child = firstChild(); child; child = child->nextOnLine()) {
     if (!child->isSVGInlineTextBox() && !child->isSVGInlineFlowBox())
       continue;

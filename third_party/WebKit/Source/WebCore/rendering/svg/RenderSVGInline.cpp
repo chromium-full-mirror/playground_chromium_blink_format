@@ -71,12 +71,12 @@ LayoutRect RenderSVGInline::clippedOverflowRectForRepaint(
                                                          repaintContainer);
 }
 
-void RenderSVGInline::computeRectForRepaint(
+void RenderSVGInline::computeFloatRectForRepaint(
     RenderBoxModelObject* repaintContainer,
-    LayoutRect& repaintRect,
+    FloatRect& repaintRect,
     bool fixed) const {
-  SVGRenderSupport::computeRectForRepaint(this, repaintContainer, repaintRect,
-                                          fixed);
+  SVGRenderSupport::computeFloatRectForRepaint(this, repaintContainer,
+                                               repaintRect, fixed);
 }
 
 void RenderSVGInline::mapLocalToContainer(

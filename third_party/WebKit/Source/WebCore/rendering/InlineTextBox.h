@@ -133,8 +133,8 @@ class InlineTextBox : public InlineBox {
                            BufferForAppendingHyphen* = 0) const;
 
  public:
-  virtual IntRect calculateBoundaries() const {
-    return IntRect(x(), y(), width(), height());
+  virtual FloatRect calculateBoundaries() const {
+    return FloatRect(x(), y(), width(), height());
   }
 
   virtual IntRect localSelectionRect(int startPos, int endPos);
