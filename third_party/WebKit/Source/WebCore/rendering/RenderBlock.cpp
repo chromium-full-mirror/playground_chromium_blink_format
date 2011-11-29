@@ -1227,7 +1227,7 @@ void RenderBlock::removeChild(RenderObject* oldChild) {
 
   RenderObject* child = prev ? prev : next;
   if (canMergeAnonymousBlocks && child && !child->previousSibling() &&
-      !child->nextSibling() && !isDeprecatedFlexibleBox()) {
+      !child->nextSibling() && !isFlexibleBoxIncludingDeprecated()) {
     // The removal has knocked us down to containing only a single anonymous
     // box.  We can go ahead and pull the content right back up into our
     // box.
