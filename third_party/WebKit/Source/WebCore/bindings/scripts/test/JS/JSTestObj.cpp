@@ -334,11 +334,19 @@ static const HashTableValue JSTestObjConstructorTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjCONST_JAVASCRIPT),
      (intptr_t)0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)},
+    {"classMethod", DontDelete | Function,
+     (intptr_t) static_cast<NativeFunction>(
+         jsTestObjConstructorFunctionClassMethod),
+     (intptr_t)0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)},
+    {"classMethodWithOptional", DontDelete | Function,
+     (intptr_t) static_cast<NativeFunction>(
+         jsTestObjConstructorFunctionClassMethodWithOptional),
+     (intptr_t)1 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)},
     {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
 static const HashTable JSTestObjConstructorTable = {
-    33, 31, JSTestObjConstructorTableValues, 0};
+    35, 31, JSTestObjConstructorTableValues, 0};
 
 #if ENABLE(Condition1)
 COMPILE_ASSERT(0 == TestObj::CONDITIONAL_CONST,
@@ -390,7 +398,7 @@ bool JSTestObjConstructor::getOwnPropertySlot(JSCell* cell,
                                               ExecState* exec,
                                               const Identifier& propertyName,
                                               PropertySlot& slot) {
-  return getStaticValueSlot<JSTestObjConstructor, JSDOMWrapper>(
+  return getStaticPropertySlot<JSTestObjConstructor, JSDOMWrapper>(
       exec, &JSTestObjConstructorTable,
       static_cast<JSTestObjConstructor*>(cell), propertyName, slot);
 }
@@ -400,7 +408,7 @@ bool JSTestObjConstructor::getOwnPropertyDescriptor(
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
-  return getStaticValueDescriptor<JSTestObjConstructor, JSDOMWrapper>(
+  return getStaticPropertyDescriptor<JSTestObjConstructor, JSDOMWrapper>(
       exec, &JSTestObjConstructorTable,
       static_cast<JSTestObjConstructor*>(object), propertyName, descriptor);
 }
@@ -631,14 +639,6 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionOverloadedMethod),
      (intptr_t)2 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)},
-    {"classMethod", DontDelete | Function,
-     (intptr_t) static_cast<NativeFunction>(
-         jsTestObjPrototypeFunctionClassMethod),
-     (intptr_t)0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)},
-    {"classMethodWithOptional", DontDelete | Function,
-     (intptr_t) static_cast<NativeFunction>(
-         jsTestObjPrototypeFunctionClassMethodWithOptional),
-     (intptr_t)1 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)},
     {0, 0, 0, 0 THUNK_GENERATOR(0) INTRINSIC(DFG::NoIntrinsic)}};
 
 #undef THUNK_GENERATOR
@@ -2373,29 +2373,16 @@ jsTestObjPrototypeFunctionOverloadedMethod(ExecState* exec) {
 }
 
 EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionClassMethod(ExecState* exec) {
-  JSValue thisValue = exec->hostThisValue();
-  if (!thisValue.inherits(&JSTestObj::s_info))
-    return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
-  ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
-  TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-  imp->classMethod();
+jsTestObjConstructorFunctionClassMethod(ExecState* exec) {
+  TestObj::classMethod();
   return JSValue::encode(jsUndefined());
 }
 
 EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionClassMethodWithOptional(ExecState* exec) {
-  JSValue thisValue = exec->hostThisValue();
-  if (!thisValue.inherits(&JSTestObj::s_info))
-    return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
-  ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
-  TestObj* imp = static_cast<TestObj*>(castedThis->impl());
-
+jsTestObjConstructorFunctionClassMethodWithOptional(ExecState* exec) {
   size_t argsCount = exec->argumentCount();
   if (argsCount <= 0) {
-    JSC::JSValue result = jsNumber(imp->classMethodWithOptional());
+    JSC::JSValue result = jsNumber(TestObj::classMethodWithOptional());
     return JSValue::encode(result);
   }
 
@@ -2403,7 +2390,7 @@ jsTestObjPrototypeFunctionClassMethodWithOptional(ExecState* exec) {
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
-  JSC::JSValue result = jsNumber(imp->classMethodWithOptional(arg));
+  JSC::JSValue result = jsNumber(TestObj::classMethodWithOptional(arg));
   return JSValue::encode(result);
 }
 
