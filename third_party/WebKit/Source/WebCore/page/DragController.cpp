@@ -403,8 +403,8 @@ bool DragController::tryDocumentDrag(DragData* dragData,
 }
 
 DragSourceAction DragController::delegateDragSourceAction(
-    const IntPoint& windowPoint) {
-  m_dragSourceAction = m_client->dragSourceActionMaskForPoint(windowPoint);
+    const IntPoint& rootViewPoint) {
+  m_dragSourceAction = m_client->dragSourceActionMaskForPoint(rootViewPoint);
   return m_dragSourceAction;
 }
 

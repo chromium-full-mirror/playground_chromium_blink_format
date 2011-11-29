@@ -61,9 +61,8 @@ class DragClient {
                                            Clipboard*) = 0;
   virtual DragDestinationAction actionMaskForDrag(DragData*) = 0;
 
-  // We work in window rather than view coordinates here.
   virtual DragSourceAction dragSourceActionMaskForPoint(
-      const IntPoint& windowPoint) = 0;
+      const IntPoint& rootViewPoint) = 0;
 
   virtual void startDrag(DragImageRef dragImage,
                          const IntPoint& dragImageOrigin,

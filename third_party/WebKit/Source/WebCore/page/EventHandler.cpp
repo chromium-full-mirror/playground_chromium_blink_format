@@ -980,7 +980,7 @@ DragSourceAction EventHandler::updateDragSourceActionsAllowed() const {
     return DragSourceActionNone;
 
   return page->dragController()->delegateDragSourceAction(
-      view->contentsToWindow(m_mouseDownPos));
+      view->contentsToRootView(m_mouseDownPos));
 }
 #endif  // ENABLE(DRAG_SUPPORT)
 
