@@ -1004,6 +1004,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<EFlexFlow>(
         rareNonInheritedData->m_flexibleBox->m_flexFlow);
   }
+  bool isColumnFlexFlow() const {
+    return flexFlow() == FlowColumn || flexFlow() == FlowColumnReverse;
+  }
 
 #if ENABLE(CSS_GRID_LAYOUT)
   Length gridColumns() const {
