@@ -113,7 +113,7 @@ void AXObjectCache::postPlatformNotification(AccessibilityObject* obj,
 void AXObjectCache::nodeTextChangePlatformNotification(AccessibilityObject*,
                                                        AXTextChange,
                                                        unsigned,
-                                                       unsigned) {}
+                                                       const String&) {}
 
 void AXObjectCache::handleFocusedUIElementChanged(
     RenderObject*,

@@ -57,7 +57,7 @@ void InsertNodeBeforeCommand::doApply() {
   if (AXObjectCache::accessibilityEnabled())
     document()->axObjectCache()->nodeTextChangeNotification(
         m_insertChild->renderer(), AXObjectCache::AXTextInserted, 0,
-        m_insertChild->nodeValue().length());
+        m_insertChild->nodeValue());
 }
 
 void InsertNodeBeforeCommand::doUnapply() {
@@ -68,7 +68,7 @@ void InsertNodeBeforeCommand::doUnapply() {
   if (AXObjectCache::accessibilityEnabled())
     document()->axObjectCache()->nodeTextChangeNotification(
         m_insertChild->renderer(), AXObjectCache::AXTextDeleted, 0,
-        m_insertChild->nodeValue().length());
+        m_insertChild->nodeValue());
 
   ExceptionCode ec;
   m_insertChild->remove(ec);

@@ -109,7 +109,7 @@ void AXObjectCache::postPlatformNotification(AccessibilityObject* obj,
 void AXObjectCache::nodeTextChangePlatformNotification(AccessibilityObject*,
                                                        AXTextChange,
                                                        unsigned,
-                                                       unsigned) {}
+                                                       const String&) {}
 
 AXID AXObjectCache::platformGenerateAXID() const {
   static AXID lastUsedID = 0;

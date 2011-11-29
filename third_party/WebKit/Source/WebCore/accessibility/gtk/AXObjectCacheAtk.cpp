@@ -165,8 +165,7 @@ void AXObjectCache::postPlatformNotification(AccessibilityObject* coreObject,
 static void emitTextChanged(AccessibilityObject* object,
                             AXObjectCache::AXTextChange textChange,
                             unsigned offset,
-                            unsigned count) {
-  // Get the axObject for the parent object
+                            const String& text) {
   AtkObject* wrapper = object->parentObjectUnignored()->wrapper();
   if (!wrapper || !ATK_IS_TEXT(wrapper))
     return;
@@ -175,31 +174,32 @@ static void emitTextChanged(AccessibilityObject* object,
   CString detail;
   switch (textChange) {
     case AXObjectCache::AXTextInserted:
-      detail = "text-changed::insert";
+      detail = "text-insert";
       break;
     case AXObjectCache::AXTextDeleted:
-      detail = "text-changed::delete";
+      detail = "text-remove";
       break;
   }
 
   if (!detail.isNull())
-    g_signal_emit_by_name(wrapper, detail.data(), offset, count);
+    g_signal_emit_by_name(wrapper, detail.data(), offset, text.length(),
+                          text.utf8().data());
 }
 
 void AXObjectCache::nodeTextChangePlatformNotification(
     AccessibilityObject* object,
     AXTextChange textChange,
     unsigned offset,
-    unsigned count) {
+    const String& text) {
   // Sanity check
-  if (count < 1 || !object || !object->isAccessibilityRenderObject())
+  if (!object || !object->isAccessibilityRenderObject() || text.isEmpty())
     return;
 
   Node* node = object->node();
   RefPtr<Range> range =
       Range::create(node->document(), node->parentNode(), 0, node, 0);
   emitTextChanged(object, textChange,
-                  offset + TextIterator::rangeLength(range.get()), count);
+                  offset + TextIterator::rangeLength(range.get()), text);
 }
 
 void AXObjectCache::handleFocusedUIElementChanged(

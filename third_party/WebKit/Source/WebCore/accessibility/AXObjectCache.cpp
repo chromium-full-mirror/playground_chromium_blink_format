@@ -538,13 +538,13 @@ void AXObjectCache::selectedChildrenChanged(RenderObject* renderer) {
 void AXObjectCache::nodeTextChangeNotification(RenderObject* renderer,
                                                AXTextChange textChange,
                                                unsigned offset,
-                                               unsigned count) {
+                                               const String& text) {
   if (!renderer)
     return;
 
   // Delegate on the right platform
   AccessibilityObject* obj = getOrCreate(renderer);
-  nodeTextChangePlatformNotification(obj, textChange, offset, count);
+  nodeTextChangePlatformNotification(obj, textChange, offset, text);
 }
 #endif
 

@@ -170,7 +170,7 @@ class AXObjectCache {
   void nodeTextChangeNotification(RenderObject*,
                                   AXTextChange,
                                   unsigned offset,
-                                  unsigned count);
+                                  const String&);
 
   bool nodeHasRole(Node*, const AtomicString& role);
 
@@ -179,7 +179,7 @@ class AXObjectCache {
   void nodeTextChangePlatformNotification(AccessibilityObject*,
                                           AXTextChange,
                                           unsigned offset,
-                                          unsigned count);
+                                          const String&);
 
  private:
   Document* m_document;
@@ -224,12 +224,12 @@ inline void AXObjectCache::postPlatformNotification(AccessibilityObject*,
 inline void AXObjectCache::nodeTextChangeNotification(RenderObject*,
                                                       AXTextChange,
                                                       unsigned,
-                                                      unsigned) {}
+                                                      const String&) {}
 inline void AXObjectCache::nodeTextChangePlatformNotification(
     AccessibilityObject*,
     AXTextChange,
     unsigned,
-    unsigned) {}
+    const String&) {}
 inline void AXObjectCache::handleFocusedUIElementChanged(RenderObject*,
                                                          RenderObject*) {}
 inline void AXObjectCache::handleScrolledToAnchor(const Node*) {}
