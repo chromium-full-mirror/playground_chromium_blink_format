@@ -56,7 +56,7 @@ JSC::JSValue toJS(JSC::ExecState* exec,
   if (!track)
     return jsNull();
 
-  JSDOMWrapper* wrapper = getCachedWrapper(currentWorld(exec), track);
+  JSObject* wrapper = getCachedWrapper(currentWorld(exec), track);
   if (wrapper)
     return wrapper;
 
