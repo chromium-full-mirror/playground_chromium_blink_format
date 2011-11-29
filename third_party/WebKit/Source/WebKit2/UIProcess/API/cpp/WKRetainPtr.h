@@ -199,6 +199,9 @@ inline bool operator!=(T* a, const WKRetainPtr<U>& b) {
 }
 
 template <typename T>
+inline WKRetainPtr<T> adoptWK(T) WARN_UNUSED_RETURN;
+
+template <typename T>
 inline WKRetainPtr<T> adoptWK(T o) {
   return WKRetainPtr<T>(AdoptWK, o);
 }
