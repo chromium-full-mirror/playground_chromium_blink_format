@@ -409,6 +409,18 @@ static inline RenderObject* containingIsolate(RenderObject* object,
   return 0;
 }
 
+static inline unsigned numberOfIsolateAncestors(RenderObject* object,
+                                                RenderObject* root) {
+  ASSERT(object);
+  unsigned count = 0;
+  while (object && object != root) {
+    if (isIsolatedInline(object))
+      count++;
+    object = object->parent();
+  }
+  return count;
+}
+
 // FIXME: This belongs on InlineBidiResolver, except it's a template
 // specialization
 // of BidiResolver which knows nothing about RenderObjects.
@@ -427,8 +439,8 @@ static inline void addPlaceholderRunForIsolatedInline(
 
 class IsolateTracker {
  public:
-  explicit IsolateTracker(bool inIsolate)
-      : m_nestedIsolateCount(inIsolate ? 1 : 0),
+  explicit IsolateTracker(unsigned nestedIsolateCount)
+      : m_nestedIsolateCount(nestedIsolateCount),
         m_haveAddedFakeRunForRootIsolate(false) {}
 
   void enterIsolate() { m_nestedIsolateCount++; }
@@ -480,7 +492,8 @@ inline void InlineBidiResolver::appendRun() {
     // an inline.
     // FIXME: Could this initialize from this->inIsolate() instead of walking up
     // the render tree?
-    IsolateTracker isolateTracker(containingIsolate(m_sor.m_obj, m_sor.root()));
+    IsolateTracker isolateTracker(
+        numberOfIsolateAncestors(m_sor.m_obj, m_sor.root()));
     int start = m_sor.m_pos;
     RenderObject* obj = m_sor.m_obj;
     while (obj && obj != m_eor.m_obj && obj != endOfLine.m_obj) {
