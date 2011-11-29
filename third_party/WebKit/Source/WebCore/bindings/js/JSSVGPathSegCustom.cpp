@@ -64,7 +64,7 @@ JSValue toJS(ExecState* exec,
   if (!object)
     return jsNull();
 
-  if (JSObject* wrapper = getCachedWrapper(currentWorld(exec), object))
+  if (JSDOMWrapper* wrapper = getCachedWrapper(currentWorld(exec), object))
     return wrapper;
 
   switch (object->pathSegType()) {

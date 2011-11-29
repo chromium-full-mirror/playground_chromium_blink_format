@@ -54,7 +54,7 @@ JSValue JSDocument::location(ExecState* exec) const {
     return jsNull();
 
   Location* location = frame->domWindow()->location();
-  if (JSObject* wrapper = getCachedWrapper(currentWorld(exec), location))
+  if (JSDOMWrapper* wrapper = getCachedWrapper(currentWorld(exec), location))
     return wrapper;
 
   JSLocation* jsLocation =
@@ -92,7 +92,7 @@ JSValue toJS(ExecState* exec,
   if (!document)
     return jsNull();
 
-  JSObject* wrapper = getCachedWrapper(currentWorld(exec), document);
+  JSDOMWrapper* wrapper = getCachedWrapper(currentWorld(exec), document);
   if (wrapper)
     return wrapper;
 
