@@ -55,7 +55,7 @@ class Node;
 
 #if ENABLE(INSPECTOR)
 
-class InspectorCSSAgent : public InspectorBaseAgent,
+class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
                           public InspectorDOMAgent::DOMListener {
   WTF_MAKE_NONCOPYABLE(InspectorCSSAgent);
 
@@ -63,13 +63,17 @@ class InspectorCSSAgent : public InspectorBaseAgent,
   static CSSStyleSheet* parentStyleSheet(CSSRule*);
   static CSSStyleRule* asCSSStyleRule(CSSRule*);
 
-  InspectorCSSAgent(InstrumentingAgents*, InspectorState*, InspectorDOMAgent*);
+  static PassOwnPtr<InspectorCSSAgent> create(
+      InstrumentingAgents* instrumentingAgents,
+      InspectorState* state,
+      InspectorDOMAgent* domAgent) {
+    return adoptPtr(
+        new InspectorCSSAgent(instrumentingAgents, state, domAgent));
+  }
   ~InspectorCSSAgent();
 
   bool forcePseudoState(Element*, CSSSelector::PseudoType);
-  virtual void setFrontend(InspectorFrontend*) {}
   virtual void clearFrontend();
-  virtual void restore() {}
   void reset();
 
   void getComputedStyleForNode(
@@ -122,6 +126,8 @@ class InspectorCSSAgent : public InspectorBaseAgent,
   void getSupportedCSSProperties(ErrorString*, RefPtr<InspectorArray>* result);
 
  private:
+  InspectorCSSAgent(InstrumentingAgents*, InspectorState*, InspectorDOMAgent*);
+
   typedef HashMap<String, RefPtr<InspectorStyleSheet>> IdToInspectorStyleSheet;
   typedef HashMap<CSSStyleSheet*, RefPtr<InspectorStyleSheet>>
       CSSStyleSheetToInspectorStyleSheet;

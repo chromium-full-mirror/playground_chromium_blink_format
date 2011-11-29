@@ -85,7 +85,8 @@ InspectorDOMDebuggerAgent::InspectorDOMDebuggerAgent(
     InspectorDOMAgent* domAgent,
     InspectorDebuggerAgent* debuggerAgent,
     InspectorAgent* inspectorAgent)
-    : InspectorBaseAgent(instrumentingAgents, inspectorState),
+    : InspectorBaseAgent<InspectorDOMDebuggerAgent>(instrumentingAgents,
+                                                    inspectorState),
       m_domAgent(domAgent),
       m_debuggerAgent(debuggerAgent),
       m_inspectorAgent(inspectorAgent) {

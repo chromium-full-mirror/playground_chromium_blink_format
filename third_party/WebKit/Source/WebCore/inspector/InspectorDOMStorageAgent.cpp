@@ -59,7 +59,7 @@ typedef HashMap<int, RefPtr<InspectorDOMStorageResource>>
 InspectorDOMStorageAgent::InspectorDOMStorageAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* state)
-    : InspectorBaseAgent(instrumentingAgents, state),
+    : InspectorBaseAgent<InspectorDOMStorageAgent>(instrumentingAgents, state),
       m_frontend(0),
       m_enabled(false) {
   m_instrumentingAgents->setInspectorDOMStorageAgent(this);

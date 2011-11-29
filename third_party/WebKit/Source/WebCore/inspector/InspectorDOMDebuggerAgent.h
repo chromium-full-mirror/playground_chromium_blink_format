@@ -54,8 +54,9 @@ class Node;
 
 typedef String ErrorString;
 
-class InspectorDOMDebuggerAgent : public InspectorBaseAgent,
-                                  public InspectorDebuggerAgent::Listener {
+class InspectorDOMDebuggerAgent
+    : public InspectorBaseAgent<InspectorDOMDebuggerAgent>,
+      public InspectorDebuggerAgent::Listener {
   WTF_MAKE_NONCOPYABLE(InspectorDOMDebuggerAgent);
 
  public:
@@ -87,9 +88,7 @@ class InspectorDOMDebuggerAgent : public InspectorBaseAgent,
                                   const String& eventName,
                                   bool synchronous);
 
-  virtual void setFrontend(InspectorFrontend*) {}
   virtual void clearFrontend();
-  virtual void restore() {}
 
  private:
   InspectorDOMDebuggerAgent(InstrumentingAgents*,

@@ -57,7 +57,7 @@ InspectorRuntimeAgent::InspectorRuntimeAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* state,
     InjectedScriptManager* injectedScriptManager)
-    : InspectorBaseAgent(instrumentingAgents, state),
+    : InspectorBaseAgent<InspectorRuntimeAgent>(instrumentingAgents, state),
       m_injectedScriptManager(injectedScriptManager)
 #if ENABLE(JAVASCRIPT_DEBUGGER)
       ,

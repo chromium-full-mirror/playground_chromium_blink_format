@@ -79,7 +79,6 @@ typedef pair<InstrumentingAgents*, int> InspectorInstrumentationCookie;
 class InspectorInstrumentation {
  public:
   static void didClearWindowObjectInWorld(Frame*, DOMWrapperWorld*);
-  static void inspectedPageDestroyed(Page*);
 
   static void willInsertDOMNode(Document*, Node*, Node* parent);
   static void didInsertDOMNode(Document*, Node*);
@@ -350,7 +349,6 @@ class InspectorInstrumentation {
   static void didClearWindowObjectInWorldImpl(InstrumentingAgents*,
                                               Frame*,
                                               DOMWrapperWorld*);
-  static void inspectedPageDestroyedImpl(InstrumentingAgents*);
 
   static void willInsertDOMNodeImpl(InstrumentingAgents*, Node*, Node* parent);
   static void didInsertDOMNodeImpl(InstrumentingAgents*, Node*);
@@ -646,14 +644,6 @@ inline void InspectorInstrumentation::didClearWindowObjectInWorld(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     didClearWindowObjectInWorldImpl(instrumentingAgents, frame, world);
-#endif
-}
-
-inline void InspectorInstrumentation::inspectedPageDestroyed(Page* page) {
-#if ENABLE(INSPECTOR)
-  if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForPage(page))
-    inspectedPageDestroyedImpl(instrumentingAgents);
 #endif
 }
 

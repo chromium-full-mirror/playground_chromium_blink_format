@@ -34,6 +34,7 @@
 #if ENABLE(INSPECTOR) && ENABLE(WORKERS)
 
 #include "InspectorRuntimeAgent.h"
+#include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
@@ -41,13 +42,21 @@ class WorkerContext;
 
 class WorkerRuntimeAgent : public InspectorRuntimeAgent {
  public:
+  static PassOwnPtr<WorkerRuntimeAgent> create(
+      InstrumentingAgents* instrumentingAgents,
+      InspectorState* state,
+      InjectedScriptManager* injectedScriptManager,
+      WorkerContext* context) {
+    return adoptPtr(new WorkerRuntimeAgent(instrumentingAgents, state,
+                                           injectedScriptManager, context));
+  }
+  virtual ~WorkerRuntimeAgent();
+
+ private:
   WorkerRuntimeAgent(InstrumentingAgents*,
                      InspectorState*,
                      InjectedScriptManager*,
                      WorkerContext*);
-  virtual ~WorkerRuntimeAgent();
-
- private:
   virtual ScriptState* scriptStateForFrameId(const String& frameId);
   virtual ScriptState* getDefaultInspectedState();
   WorkerContext* m_workerContext;

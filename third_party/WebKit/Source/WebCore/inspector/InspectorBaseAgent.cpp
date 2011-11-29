@@ -33,14 +33,6 @@
 
 #if ENABLE(INSPECTOR)
 
-namespace WebCore {
-
-InspectorBaseAgent::InspectorBaseAgent(InstrumentingAgents* instrumentingAgents,
-                                       InspectorState* inspectorState)
-    : m_instrumentingAgents(instrumentingAgents), m_state(inspectorState) {}
-
-InspectorBaseAgent::~InspectorBaseAgent() {}
-
-}  // namespace WebCore
+namespace WebCore {}  // namespace WebCore
 
 #endif  // ENABLE(INSPECTOR)

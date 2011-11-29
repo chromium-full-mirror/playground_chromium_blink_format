@@ -35,7 +35,7 @@
 #include "InspectorFrontend.h"
 #include "PlatformString.h"
 
-#include <wtf/PassRefPtr.h>
+#include <wtf/PassOwnPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
 
@@ -73,15 +73,15 @@ class WebSocketHandshakeResponse;
 
 typedef String ErrorString;
 
-class InspectorResourceAgent : public InspectorBaseAgent,
-                               public RefCounted<InspectorResourceAgent> {
+class InspectorResourceAgent
+    : public InspectorBaseAgent<InspectorResourceAgent> {
  public:
-  static PassRefPtr<InspectorResourceAgent> create(
+  static PassOwnPtr<InspectorResourceAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorPageAgent* pageAgent,
       InspectorClient* client,
       InspectorState* state) {
-    return adoptRef(new InspectorResourceAgent(instrumentingAgents, pageAgent,
+    return adoptPtr(new InspectorResourceAgent(instrumentingAgents, pageAgent,
                                                client, state));
   }
 
