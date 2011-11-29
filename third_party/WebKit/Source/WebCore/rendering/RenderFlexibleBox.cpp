@@ -161,15 +161,13 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
 
   setLogicalHeight(0);
   // We need to call both of these because we grab both crossAxisExtent and
-  // mainAxisExtent in layoutInlineDirection.
+  // mainAxisExtent in layoutFlexItems.
   computeLogicalWidth();
   computeLogicalHeight();
 
   m_overflow.clear();
 
-  // FIXME: This is no longer named correctly. This should just be
-  // layoutFlexItems.
-  layoutInlineDirection(relayoutChildren);
+  layoutFlexItems(relayoutChildren);
 
   LayoutUnit oldClientAfterEdge = clientLogicalBottom();
   computeLogicalHeight();
@@ -487,7 +485,7 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForFlexItem(
   return mainAxisLength.calcMinValue(mainAxisContentExtent());
 }
 
-void RenderFlexibleBox::layoutInlineDirection(bool relayoutChildren) {
+void RenderFlexibleBox::layoutFlexItems(bool relayoutChildren) {
   LayoutUnit preferredMainAxisExtent;
   float totalPositiveFlexibility;
   float totalNegativeFlexibility;
@@ -502,15 +500,15 @@ void RenderFlexibleBox::layoutInlineDirection(bool relayoutChildren) {
   FlexOrderIterator flexIterator(this, treeIterator.flexOrderValues());
   InflexibleFlexItemSize inflexibleItems;
   WTF::Vector<LayoutUnit> childSizes;
-  while (!runFreeSpaceAllocationAlgorithmInlineDirection(
+  while (!runFreeSpaceAllocationAlgorithm(
       flexIterator, availableFreeSpace, totalPositiveFlexibility,
       totalNegativeFlexibility, inflexibleItems, childSizes)) {
     ASSERT(totalPositiveFlexibility >= 0 && totalNegativeFlexibility >= 0);
     ASSERT(inflexibleItems.size() > 0);
   }
 
-  layoutAndPlaceChildrenInlineDirection(
-      flexIterator, childSizes, availableFreeSpace, totalPositiveFlexibility);
+  layoutAndPlaceChildren(flexIterator, childSizes, availableFreeSpace,
+                         totalPositiveFlexibility);
 }
 
 float RenderFlexibleBox::positiveFlexForChild(RenderBox* child) const {
@@ -583,7 +581,7 @@ void RenderFlexibleBox::computePreferredMainAxisExtent(
 }
 
 // Returns true if we successfully ran the algorithm and sized the flex items.
-bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithmInlineDirection(
+bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithm(
     FlexOrderIterator& iterator,
     LayoutUnit& availableFreeSpace,
     float& totalPositiveFlexibility,
@@ -665,7 +663,7 @@ void RenderFlexibleBox::setLogicalOverrideSize(RenderBox* child,
     child->setOverrideWidth(childPreferredSize);
 }
 
-void RenderFlexibleBox::layoutAndPlaceChildrenInlineDirection(
+void RenderFlexibleBox::layoutAndPlaceChildren(
     FlexOrderIterator& iterator,
     const WTF::Vector<LayoutUnit>& childSizes,
     LayoutUnit availableFreeSpace,
@@ -735,7 +733,7 @@ void RenderFlexibleBox::layoutAndPlaceChildrenInlineDirection(
     if (isColumnFlow())
       setLogicalHeight(startEdge);
   }
-  alignChildrenBlockDirection(iterator, maxAscent);
+  alignChildren(iterator, maxAscent);
 }
 
 void RenderFlexibleBox::adjustAlignmentForChild(RenderBox* child,
@@ -754,8 +752,8 @@ void RenderFlexibleBox::adjustAlignmentForChild(RenderBox* child,
     child->repaintDuringLayoutIfMoved(oldRect);
 }
 
-void RenderFlexibleBox::alignChildrenBlockDirection(FlexOrderIterator& iterator,
-                                                    LayoutUnit maxAscent) {
+void RenderFlexibleBox::alignChildren(FlexOrderIterator& iterator,
+                                      LayoutUnit maxAscent) {
   LayoutUnit crossExtent = crossAxisExtent();
 
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
