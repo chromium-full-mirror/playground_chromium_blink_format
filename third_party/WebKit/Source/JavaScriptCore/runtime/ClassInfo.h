@@ -185,7 +185,7 @@ struct MethodTable {
       &ClassName::defineOwnProperty,         \
       &ClassName::getOwnPropertyDescriptor,  \
   },                                         \
-      sizeof(ClassName)
+      sizeof(ClassName), ClassName::TypedArrayStorageType
 
 struct ClassInfo {
   /**
@@ -233,6 +233,8 @@ struct ClassInfo {
   MethodTable methodTable;
 
   size_t cellSize;
+
+  TypedArrayType typedArrayStorageType;
 };
 
 }  // namespace JSC
