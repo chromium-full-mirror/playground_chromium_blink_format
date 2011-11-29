@@ -44,6 +44,12 @@ class CSSInlineStyleDeclaration : public CSSElementStyleDeclaration {
       : CSSElementStyleDeclaration(/* isInline */ true) {}
 };
 
+inline CSSInlineStyleDeclaration* toCSSInlineStyleDeclaration(
+    CSSMutableStyleDeclaration* decl) {
+  ASSERT(!decl || decl->isInlineStyleDeclaration());
+  return static_cast<CSSInlineStyleDeclaration*>(decl);
+}
+
 }  // namespace WebCore
 
 #endif  // CSSInlineStyleDeclaration_h
