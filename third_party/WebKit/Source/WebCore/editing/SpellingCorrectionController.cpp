@@ -160,7 +160,7 @@ bool SpellingCorrectionController::isSpellingMarkerAllowed(
 
 void SpellingCorrectionController::show(PassRefPtr<Range> rangeToReplace,
                                         const String& replacement) {
-  FloatRect boundingBox = windowRectForRange(rangeToReplace.get());
+  FloatRect boundingBox = rootViewRectForRange(rangeToReplace.get());
   if (boundingBox.isEmpty())
     return;
   m_correctionPanelInfo.replacedString = plainText(rangeToReplace.get());
@@ -353,7 +353,7 @@ void SpellingCorrectionController::correctionPanelTimerFired(
       m_correctionPanelInfo.replacedString =
           plainText(m_correctionPanelInfo.rangeToBeReplaced.get());
       FloatRect boundingBox =
-          windowRectForRange(m_correctionPanelInfo.rangeToBeReplaced.get());
+          rootViewRectForRange(m_correctionPanelInfo.rangeToBeReplaced.get());
       if (!boundingBox.isEmpty())
         client()->showCorrectionPanel(
             m_correctionPanelInfo.panelType, boundingBox,
@@ -380,7 +380,7 @@ void SpellingCorrectionController::correctionPanelTimerFired(
       suggestions.remove(0);
       m_correctionPanelInfo.isActive = true;
       FloatRect boundingBox =
-          windowRectForRange(m_correctionPanelInfo.rangeToBeReplaced.get());
+          rootViewRectForRange(m_correctionPanelInfo.rangeToBeReplaced.get());
       if (!boundingBox.isEmpty())
         client()->showCorrectionPanel(
             m_correctionPanelInfo.panelType, boundingBox,
@@ -429,7 +429,7 @@ bool SpellingCorrectionController::isAutomaticSpellingCorrectionEnabled() {
   return client() && client()->isAutomaticSpellingCorrectionEnabled();
 }
 
-FloatRect SpellingCorrectionController::windowRectForRange(
+FloatRect SpellingCorrectionController::rootViewRectForRange(
     const Range* range) const {
   FrameView* view = m_frame->view();
   if (!view)
@@ -440,7 +440,7 @@ FloatRect SpellingCorrectionController::windowRectForRange(
   size_t size = textQuads.size();
   for (size_t i = 0; i < size; ++i)
     boundingRect.unite(textQuads[i].boundingBox());
-  return view->contentsToWindow(IntRect(boundingRect));
+  return view->contentsToRootView(IntRect(boundingRect));
 }
 
 void SpellingCorrectionController::respondToChangedSelection(
