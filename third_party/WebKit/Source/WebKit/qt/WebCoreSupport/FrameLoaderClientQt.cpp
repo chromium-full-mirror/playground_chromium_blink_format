@@ -383,8 +383,10 @@ void FrameLoaderClientQt::dispatchDidChangeLocationWithinPage() {
 }
 
 #if USE(V8)
-void FrameLoaderClientQt::didCreateScriptContextForFrame() {}
-void FrameLoaderClientQt::didDestroyScriptContextForFrame() {}
+void FrameLoaderClientQt::didCreateScriptContext(v8::Handle<v8::Context>, int) {
+}
+void FrameLoaderClientQt::willReleaseScriptContext(v8::Handle<v8::Context>,
+                                                   int) {}
 void FrameLoaderClientQt::didCreateIsolatedScriptContext() {}
 #endif
 

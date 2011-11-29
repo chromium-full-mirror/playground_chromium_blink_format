@@ -27,6 +27,7 @@
 #include "CallFrame.h"
 #elif USE(V8)
 #include "V8Binding.h"
+#include <QJSEngine>
 #endif
 #include "Document.h"
 #include "DocumentLoader.h"
@@ -717,10 +718,11 @@ void QWebFrame::addToJavaScriptWindowObject(
                       name.length()),
       runtimeObject, slot);
 #elif USE(V8)
-  QScriptEngine* engine = d->frame->script()->qtScriptEngine();
+  QJSEngine* engine = d->frame->script()->qtScriptEngine();
   if (!engine)
     return;
-  QScriptValue v = engine->newQObject(object, ownership);
+  QJSValue v =
+      engine->newQObject(object);  // FIXME: Ownership not propagated yet.
   engine->globalObject().property(QLatin1String("window")).setProperty(name, v);
 #endif
 }
@@ -1636,7 +1638,7 @@ QVariant QWebFrame::evaluateJavaScript(const QString& scriptSource) {
         proxy->globalObject(mainThreadNormalWorld())->globalExec(), v,
         QMetaType::Void, &distance);
 #elif USE(V8)
-    QScriptEngine* engine = d->frame->script()->qtScriptEngine();
+    QJSEngine* engine = d->frame->script()->qtScriptEngine();
     if (!engine)
       return rc;
     rc = engine->evaluate(scriptSource).toVariant();
