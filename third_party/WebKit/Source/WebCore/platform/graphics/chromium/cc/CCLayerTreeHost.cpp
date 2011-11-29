@@ -384,7 +384,8 @@ void CCLayerTreeHost::paintLayerContents(
 
       // Layers that start a new render surface will be painted when the render
       // surface's list is processed.
-      if (layer->renderSurface() && layer->renderSurface() != renderSurface)
+      if (CCLayerTreeHostCommon::renderSurfaceContributesToTarget<
+              LayerChromium>(layer, renderSurfaceLayer->id()))
         continue;
 
       layer->setLayerTreeHost(this);
@@ -423,7 +424,9 @@ void CCLayerTreeHost::updateCompositorResources(GraphicsContext3D* context,
     const LayerList& layerList = renderSurface->layerList();
     for (unsigned layerIndex = 0; layerIndex < layerList.size(); ++layerIndex) {
       LayerChromium* layer = layerList[layerIndex].get();
-      if (layer->renderSurface() && layer->renderSurface() != renderSurface)
+
+      if (CCLayerTreeHostCommon::renderSurfaceContributesToTarget<
+              LayerChromium>(layer, renderSurfaceLayer->id()))
         continue;
 
       layer->updateCompositorResources(context, updater);

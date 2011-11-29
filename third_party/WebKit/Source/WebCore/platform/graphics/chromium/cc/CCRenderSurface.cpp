@@ -34,6 +34,7 @@
 #include "LayerRendererChromium.h"
 #include "ManagedTexture.h"
 #include "TextStream.h"
+#include "cc/CCDamageTracker.h"
 #include "cc/CCLayerImpl.h"
 #include <wtf/text/CString.h>
 
@@ -44,7 +45,9 @@ CCRenderSurface::CCRenderSurface(CCLayerImpl* owningLayer)
       m_maskLayer(0),
       m_skipsDraw(false),
       m_surfacePropertyChanged(false),
-      m_drawOpacity(1) {}
+      m_drawOpacity(1) {
+  m_damageTracker = CCDamageTracker::create();
+}
 
 CCRenderSurface::~CCRenderSurface() {
   cleanupResources();
@@ -268,6 +271,12 @@ void CCRenderSurface::dumpSurface(TextStream& ts, int indent) const {
      << m_drawTransform.m33() << ", " << m_drawTransform.m34() << "  //  ";
   ts << m_drawTransform.m41() << ", " << m_drawTransform.m42() << ", "
      << m_drawTransform.m43() << ", " << m_drawTransform.m44() << "\n";
+
+  writeIndent(ts, indent + 1);
+  ts << "damageRect is pos(" << m_damageTracker->currentDamageRect().x() << ","
+     << m_damageTracker->currentDamageRect().y() << "), ";
+  ts << "size(" << m_damageTracker->currentDamageRect().width() << ","
+     << m_damageTracker->currentDamageRect().height() << ")\n";
 }
 
 int CCRenderSurface::owningLayerId() const {
@@ -304,6 +313,10 @@ bool CCRenderSurface::surfacePropertyChanged() const {
   //
   ASSERT(m_owningLayer);
   return m_surfacePropertyChanged || m_owningLayer->layerPropertyChanged();
+}
+
+bool CCRenderSurface::surfacePropertyChangedOnlyFromDescendant() const {
+  return m_surfacePropertyChanged && !m_owningLayer->layerPropertyChanged();
 }
 }
 #endif  // USE(ACCELERATED_COMPOSITING)
