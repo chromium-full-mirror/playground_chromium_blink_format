@@ -68,6 +68,11 @@ namespace WebCore {
 class LayerChromium;
 typedef LayerChromium PlatformLayer;
 }
+#elif PLATFORM(EFL)
+namespace WebCore {
+class TextureMapperPlatformLayer;
+typedef TextureMapperPlatformLayer PlatformLayer;
+};
 #else
 typedef void* PlatformLayer;
 #endif
@@ -437,7 +442,7 @@ class GraphicsLayer {
 
   bool usingTiledLayer() const { return m_usingTiledLayer; }
 
-#if PLATFORM(QT)
+#if PLATFORM(QT) || PLATFORM(EFL)
   // This allows several alternative GraphicsLayer implementations in the same
   // port,
   // e.g. if a different GraphicsLayer implementation is needed in WebKit1 vs.
@@ -522,7 +527,7 @@ class GraphicsLayer {
 
   int m_repaintCount;
 
-#if PLATFORM(QT)
+#if PLATFORM(QT) || PLATFORM(EFL)
   static GraphicsLayer::GraphicsLayerFactory* s_graphicsLayerFactory;
 #endif
 };
