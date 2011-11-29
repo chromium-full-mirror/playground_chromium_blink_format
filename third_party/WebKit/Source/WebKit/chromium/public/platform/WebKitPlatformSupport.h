@@ -72,6 +72,7 @@ class WebStorageNamespace;  // FIXME: Does this belong in platform?
 class WebThemeEngine;
 class WebThread;
 class WebURLLoader;
+class WebWorkerRunLoop;
 
 class WebKitPlatformSupport {
  public:
@@ -391,6 +392,9 @@ class WebKitPlatformSupport {
       WebPeerConnectionHandlerClient*) {
     return 0;
   }
+
+  virtual void didStartWorkerRunLoop(const WebWorkerRunLoop&) {}
+  virtual void didStopWorkerRunLoop(const WebWorkerRunLoop&) {}
 
  protected:
   ~WebKitPlatformSupport() {}
