@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2009 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -34,8 +35,6 @@
 #include <wtf/PassRefPtr.h>
 #include "VoidCallback.h"
 
-#if ENABLE(NOTIFICATIONS)
-
 namespace WebCore {
 
 class Document;
@@ -51,8 +50,6 @@ class NotificationPresenter {
     PermissionDenied       // User has explicitly denied permission
   };
 
-  virtual ~NotificationPresenter() {}
-
   // Requests that a notification be shown.
   virtual bool show(Notification*) = 0;
 
@@ -60,7 +57,7 @@ class NotificationPresenter {
   virtual void cancel(Notification*) = 0;
 
   // Informs the presenter that a Notification object has been destroyed
-  // (such as by a page transition).  The presenter may continue showing
+  // (such as by a page transition). The presenter may continue showing
   // the notification, but must not attempt to call the event handlers.
   virtual void notificationObjectDestroyed(Notification*) = 0;
 
@@ -75,10 +72,11 @@ class NotificationPresenter {
 
   // Checks the current level of permission.
   virtual Permission checkPermission(ScriptExecutionContext*) = 0;
+
+ protected:
+  virtual ~NotificationPresenter() {}
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(NOTIFICATIONS)
 
 #endif  // NotificationPresenter_h

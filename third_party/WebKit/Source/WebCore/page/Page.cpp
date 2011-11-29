@@ -55,6 +55,8 @@
 #include "MediaCanStartListener.h"
 #include "Navigator.h"
 #include "NetworkStateNotifier.h"
+#include "NotificationController.h"
+#include "NotificationPresenter.h"
 #include "PageGroup.h"
 #include "PluginData.h"
 #include "PluginView.h"
@@ -158,6 +160,11 @@ Page::Page(PageClients& pageClients)
                     this,
                     pageClients.deviceOrientationClient))
               : nullptr)
+#endif
+#if ENABLE(NOTIFICATIONS)
+      ,
+      m_notificationController(adoptPtr(
+          new NotificationController(this, pageClients.notificationClient)))
 #endif
 #if ENABLE(INPUT_SPEECH)
       ,
@@ -1075,6 +1082,7 @@ Page::PageClients::PageClients()
       deviceMotionClient(0),
       deviceOrientationClient(0),
       speechInputClient(0),
+      notificationClient(0),
       userMediaClient(0) {}
 
 Page::PageClients::~PageClients() {}

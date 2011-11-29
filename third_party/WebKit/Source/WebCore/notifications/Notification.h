@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2009 Google Inc. All rights reserved.
- * Copyright (C) 2009 Apple Inc. All rights reserved.
+ * Copyright (C) 2009, 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -64,15 +64,16 @@ class Notification : public RefCounted<Notification>,
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
+  Notification();
   static PassRefPtr<Notification> create(
-      const KURL& url,
-      ScriptExecutionContext* context,
-      ExceptionCode& ec,
+      const KURL&,
+      ScriptExecutionContext*,
+      ExceptionCode&,
       PassRefPtr<NotificationCenter> provider);
   static PassRefPtr<Notification> create(
-      const NotificationContents& contents,
-      ScriptExecutionContext* context,
-      ExceptionCode& ec,
+      const NotificationContents&,
+      ScriptExecutionContext*,
+      ExceptionCode&,
       PassRefPtr<NotificationCenter> provider);
 
   virtual ~Notification();
@@ -80,13 +81,20 @@ class Notification : public RefCounted<Notification>,
   void show();
   void cancel();
 
-  bool isHTML() { return m_isHTML; }
-  KURL url() { return m_notificationURL; }
-  KURL iconURL() { return m_contents.icon(); }
+  bool isHTML() const { return m_isHTML; }
+  void setHTML(bool isHTML) { m_isHTML = isHTML; }
+
+  KURL url() const { return m_notificationURL; }
+  void setURL(KURL url) { m_notificationURL = url; }
+
+  KURL iconURL() { return m_contents.icon; }
+
+  const NotificationContents& contents() const { return m_contents; }
   NotificationContents& contents() { return m_contents; }
 
   String dir() const { return m_direction; }
   void setDir(const String& dir) { m_direction = dir; }
+
   String replaceId() const { return m_replaceId; }
   void setReplaceId(const String& replaceId) { m_replaceId = replaceId; }
 

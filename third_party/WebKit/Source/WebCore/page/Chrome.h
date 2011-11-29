@@ -51,9 +51,6 @@ class Node;
 class Page;
 class PopupMenu;
 class PopupMenuClient;
-#if ENABLE(NOTIFICATIONS)
-class NotificationPresenter;
-#endif
 class SearchPopupMenu;
 
 struct FrameLoadRequest;
@@ -184,10 +181,6 @@ class Chrome : public HostWindow {
 
 #if PLATFORM(MAC)
   void focusNSView(NSView*);
-#endif
-
-#if ENABLE(NOTIFICATIONS)
-  NotificationPresenter* notificationPresenter() const;
 #endif
 
   bool selectItemWritingDirectionIsNatural();

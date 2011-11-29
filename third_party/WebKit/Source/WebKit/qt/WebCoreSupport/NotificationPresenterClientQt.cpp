@@ -90,7 +90,7 @@ const QString NotificationWrapper::title() const {
       NotificationPresenterClientQt::notificationPresenter()
           ->notificationForWrapper(this);
   if (notification)
-    return notification->contents().title();
+    return notification->contents().title;
 #endif
   return QString();
 }
@@ -101,7 +101,7 @@ const QString NotificationWrapper::message() const {
       NotificationPresenterClientQt::notificationPresenter()
           ->notificationForWrapper(this);
   if (notification)
-    return notification->contents().body();
+    return notification->contents().body;
 #endif
   return QString();
 }
@@ -201,8 +201,8 @@ void NotificationPresenterClientQt::displayNotification(
   if (notification->isHTML())
     message = notification->url().string();
   else {
-    title = notification->contents().title();
-    message = notification->contents().body();
+    title = notification->contents().title;
+    message = notification->contents().body;
   }
 
   if (m_platformPlugin.plugin() &&
@@ -243,8 +243,8 @@ void NotificationPresenterClientQt::displayNotification(
   wrapper->connect(wrapper->m_notificationIcon.get(), SIGNAL(messageClicked()),
                    wrapper, SLOT(notificationClicked()));
   wrapper->m_notificationIcon->show();
-  wrapper->m_notificationIcon->showMessage(notification->contents().title(),
-                                           notification->contents().body());
+  wrapper->m_notificationIcon->showMessage(notification->contents().title,
+                                           notification->contents().body);
 #endif
 }
 
@@ -255,7 +255,7 @@ void NotificationPresenterClientQt::cancel(Notification* notification) {
              QString(notification->url().string()).toUtf8().constData());
     else
       printf("DESKTOP NOTIFICATION CLOSED: %s\n",
-             QString(notification->contents().title()).toUtf8().constData());
+             QString(notification->contents().title).toUtf8().constData());
   }
 
   NotificationsQueue::Iterator iter = m_notifications.find(notification);
@@ -293,7 +293,7 @@ void NotificationPresenterClientQt::notificationClicked(const QString& title) {
     if (notification->isHTML())
       notificationTitle = notification->url().string();
     else
-      notificationTitle = notification->contents().title();
+      notificationTitle = notification->contents().title;
     if (notificationTitle == title)
       break;
     iter++;
@@ -442,11 +442,10 @@ void NotificationPresenterClientQt::detachNotification(
 void NotificationPresenterClientQt::dumpReplacedIdText(
     Notification* notification) {
   if (notification)
-    printf(
-        "REPLACING NOTIFICATION %s\n",
-        notification->isHTML()
-            ? QString(notification->url().string()).toUtf8().constData()
-            : QString(notification->contents().title()).toUtf8().constData());
+    printf("REPLACING NOTIFICATION %s\n",
+           notification->isHTML()
+               ? QString(notification->url().string()).toUtf8().constData()
+               : QString(notification->contents().title).toUtf8().constData());
 }
 
 void NotificationPresenterClientQt::dumpShowText(Notification* notification) {
@@ -454,12 +453,11 @@ void NotificationPresenterClientQt::dumpShowText(Notification* notification) {
     printf("DESKTOP NOTIFICATION: contents at %s\n",
            QString(notification->url().string()).toUtf8().constData());
   else {
-    printf(
-        "DESKTOP NOTIFICATION:%s icon %s, title %s, text %s\n",
-        notification->dir() == "rtl" ? "(RTL)" : "",
-        QString(notification->contents().icon().string()).toUtf8().constData(),
-        QString(notification->contents().title()).toUtf8().constData(),
-        QString(notification->contents().body()).toUtf8().constData());
+    printf("DESKTOP NOTIFICATION:%s icon %s, title %s, text %s\n",
+           notification->dir() == "rtl" ? "(RTL)" : "",
+           QString(notification->contents().icon.string()).toUtf8().constData(),
+           QString(notification->contents().title).toUtf8().constData(),
+           QString(notification->contents().body).toUtf8().constData());
   }
 }
 
