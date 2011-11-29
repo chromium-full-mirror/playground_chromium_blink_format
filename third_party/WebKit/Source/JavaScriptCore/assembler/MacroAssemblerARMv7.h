@@ -1414,6 +1414,11 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return m_assembler.executableOffsetFor(location);
   }
 
+  static FunctionPtr readCallTarget(CodeLocationCall call) {
+    return FunctionPtr(reinterpret_cast<void (*)()>(
+        ARMv7Assembler::readCallTarget(call.dataLocation())));
+  }
+
  protected:
   bool inUninterruptedSequence() { return m_inUninterruptedSequence; }
 
@@ -1508,10 +1513,6 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   ARMv7Assembler::Condition armV7Condition(DoubleCondition cond) {
     return static_cast<ARMv7Assembler::Condition>(cond);
-  }
-
-  static FunctionPtr readCallTarget(CodeLocationCall call) {
-    return ARMv7Assembler::readCallTarget(call.dataLocation());
   }
 
  private:

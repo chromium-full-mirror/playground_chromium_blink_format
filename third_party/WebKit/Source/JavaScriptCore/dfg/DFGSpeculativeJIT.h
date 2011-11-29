@@ -1519,7 +1519,7 @@ class SpeculativeJIT {
 
   ALWAYS_INLINE void setupArgumentsWithExecState(GPRReg arg1,
                                                  TrustedImm32 arg2,
-                                                 TrustedImm32 arg3) {
+                                                 TrustedImmPtr arg3) {
     m_jit.move(arg1, GPRInfo::argumentGPR1);
     m_jit.move(arg2, GPRInfo::argumentGPR2);
     m_jit.move(arg3, GPRInfo::argumentGPR3);
