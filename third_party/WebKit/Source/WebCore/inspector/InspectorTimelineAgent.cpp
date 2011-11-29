@@ -412,7 +412,9 @@ void InspectorTimelineAgent::didCompleteCurrentRecord(const String& type) {
 InspectorTimelineAgent::InspectorTimelineAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* state)
-    : InspectorBaseAgent<InspectorTimelineAgent>(instrumentingAgents, state),
+    : InspectorBaseAgent<InspectorTimelineAgent>("Timeline",
+                                                 instrumentingAgents,
+                                                 state),
       m_frontend(0),
       m_id(1),
       m_maxCallStackDepth(5) {}

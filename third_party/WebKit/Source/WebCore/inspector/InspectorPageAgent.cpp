@@ -288,7 +288,8 @@ InspectorPageAgent::InspectorPageAgent(
     Page* page,
     InspectorState* inspectorState,
     InjectedScriptManager* injectedScriptManager)
-    : InspectorBaseAgent<InspectorPageAgent>(instrumentingAgents,
+    : InspectorBaseAgent<InspectorPageAgent>("Page",
+                                             instrumentingAgents,
                                              inspectorState),
       m_page(page),
       m_injectedScriptManager(injectedScriptManager),

@@ -110,7 +110,8 @@ PassOwnPtr<InspectorWorkerAgent> InspectorWorkerAgent::create(
 InspectorWorkerAgent::InspectorWorkerAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* inspectorState)
-    : InspectorBaseAgent<InspectorWorkerAgent>(instrumentingAgents,
+    : InspectorBaseAgent<InspectorWorkerAgent>("Worker",
+                                               instrumentingAgents,
                                                inspectorState),
       m_inspectorFrontend(0) {
   m_instrumentingAgents->setInspectorWorkerAgent(this);

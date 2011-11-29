@@ -80,7 +80,8 @@ InspectorProfilerAgent::InspectorProfilerAgent(
     Page* inspectedPage,
     InspectorState* inspectorState,
     InjectedScriptManager* injectedScriptManager)
-    : InspectorBaseAgent<InspectorProfilerAgent>(instrumentingAgents,
+    : InspectorBaseAgent<InspectorProfilerAgent>("Profiler",
+                                                 instrumentingAgents,
                                                  inspectorState),
       m_consoleAgent(consoleAgent),
       m_inspectedPage(inspectedPage),

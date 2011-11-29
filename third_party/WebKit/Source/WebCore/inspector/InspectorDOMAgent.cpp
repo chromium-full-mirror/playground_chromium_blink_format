@@ -178,7 +178,8 @@ InspectorDOMAgent::InspectorDOMAgent(
     InspectorClient* client,
     InspectorState* inspectorState,
     InjectedScriptManager* injectedScriptManager)
-    : InspectorBaseAgent<InspectorDOMAgent>(instrumentingAgents,
+    : InspectorBaseAgent<InspectorDOMAgent>("DOM",
+                                            instrumentingAgents,
                                             inspectorState),
       m_pageAgent(pageAgent),
       m_client(client),

@@ -33,6 +33,13 @@
 
 #if ENABLE(INSPECTOR)
 
-namespace WebCore {}  // namespace WebCore
+namespace WebCore {
+
+InspectorBaseAgentInterface::InspectorBaseAgentInterface(const String& name)
+    : m_name(name) {}
+
+InspectorBaseAgentInterface::~InspectorBaseAgentInterface() {}
+
+}  // namespace WebCore
 
 #endif  // ENABLE(INSPECTOR)
