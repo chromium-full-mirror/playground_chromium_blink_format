@@ -632,6 +632,10 @@ class MIPSAssembler {
     ExecutableAllocator::cacheFlush(start, size);
   }
 
+  static void* readCallTarget(void* from) {
+    return readPointer(reinterpret_cast<void*>(getAbsoluteJumpAddress(from)));
+  }
+
   static void repatchInt32(void* from, int32_t to) {
     MIPSWord* insn = reinterpret_cast<MIPSWord*>(from);
     ASSERT((*insn & 0xffe00000) == 0x3c000000);  // lui
