@@ -306,6 +306,8 @@ class FrameLoader {
   // private again.
   void continueLoadAfterWillSubmitForm();
 
+  void setOriginalURLForDownloadRequest(ResourceRequest&);
+
   bool suppressOpenerInNewFrame() const { return m_suppressOpenerInNewFrame; }
 
   static ObjectContentType defaultObjectContentType(
