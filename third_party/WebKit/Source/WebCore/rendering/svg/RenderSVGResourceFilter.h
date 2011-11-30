@@ -74,7 +74,8 @@ class RenderSVGResourceFilter : public RenderSVGResourceContainer {
   virtual void postApplyResource(RenderObject*,
                                  GraphicsContext*&,
                                  unsigned short resourceMode,
-                                 const Path*);
+                                 const Path*,
+                                 const RenderSVGShape*);
 
   virtual FloatRect resourceBoundingBox(RenderObject*);
 

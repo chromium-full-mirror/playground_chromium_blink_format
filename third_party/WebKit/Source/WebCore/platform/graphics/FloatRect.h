@@ -70,6 +70,8 @@ class IntPoint;
 
 class FloatRect {
  public:
+  enum ContainsMode { InsideOrOnStroke, InsideButNotOnStroke };
+
   FloatRect() {}
   FloatRect(const FloatPoint& location, const FloatSize& size)
       : m_location(location), m_size(size) {}
@@ -152,6 +154,7 @@ class FloatRect {
 
   bool intersects(const FloatRect&) const;
   bool contains(const FloatRect&) const;
+  bool contains(const FloatPoint&, ContainsMode = InsideOrOnStroke) const;
 
   void intersect(const FloatRect&);
   void unite(const FloatRect&);
@@ -163,9 +166,6 @@ class FloatRect {
   // with floats.
   bool contains(float px, float py) const {
     return px >= x() && px <= maxX() && py >= y() && py <= maxY();
-  }
-  bool contains(const FloatPoint& point) const {
-    return contains(point.x(), point.y());
   }
 
   void inflateX(float dx) {

@@ -545,8 +545,8 @@ void write(TextStream& ts,
            int indent,
            RenderAsTextBehavior behavior) {
 #if ENABLE(SVG)
-  if (o.isSVGPath()) {
-    write(ts, *toRenderSVGPath(&o), indent);
+  if (o.isSVGShape()) {
+    write(ts, *toRenderSVGShape(&o), indent);
     return;
   }
   if (o.isSVGGradientStop()) {

@@ -415,7 +415,8 @@ void SVGInlineTextBox::releasePaintingResource(GraphicsContext*& context,
   ASSERT(parentRenderer);
 
   m_paintingResource->postApplyResource(parentRenderer, context,
-                                        m_paintingResourceMode, path);
+                                        m_paintingResourceMode, path,
+                                        /*RenderSVGShape*/ 0);
   m_paintingResource = 0;
 }
 
