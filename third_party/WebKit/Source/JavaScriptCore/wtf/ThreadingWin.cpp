@@ -145,6 +145,10 @@ typedef struct tagTHREADNAME_INFO {
 #pragma pack(pop)
 
 void initializeCurrentThreadInternal(const char* szThreadName) {
+#if COMPILER(MINGW)
+  // FIXME: Implement thread name setting with MingW.
+  UNUSED_PARAM(szThreadName);
+#else
   THREADNAME_INFO info;
   info.dwType = 0x1000;
   info.szName = szThreadName;
@@ -156,6 +160,7 @@ void initializeCurrentThreadInternal(const char* szThreadName) {
                    reinterpret_cast<ULONG_PTR*>(&info));
   } __except (EXCEPTION_CONTINUE_EXECUTION) {
   }
+#endif
 }
 
 static Mutex* atomicallyInitializedStaticMutex;
