@@ -349,11 +349,11 @@ class CSSStyleSelector {
   void applyDeclarations(bool important,
                          int startIndex,
                          int endIndex,
-                         bool& inheritedOnly);
+                         bool inheritedOnly);
   template <bool firstPass>
   void applyDeclaration(CSSMutableStyleDeclaration*,
                         bool isImportant,
-                        bool& inheritedOnly);
+                        bool inheritedOnly);
 
   void matchPageRules(RuleSet*,
                       bool isLeftPage,
@@ -449,9 +449,17 @@ class CSSStyleSelector {
   };
   static unsigned computeDeclarationHash(MatchedStyleDeclaration*,
                                          unsigned size);
-  const RenderStyle* findFromMatchedDeclarationCache(unsigned hash,
-                                                     const MatchResult&);
+  struct MatchedStyleDeclarationCacheItem {
+    Vector<MatchedStyleDeclaration> matchedStyleDeclarations;
+    MatchResult matchResult;
+    RefPtr<RenderStyle> renderStyle;
+    RefPtr<RenderStyle> parentRenderStyle;
+  };
+  const MatchedStyleDeclarationCacheItem* findFromMatchedDeclarationCache(
+      unsigned hash,
+      const MatchResult&);
   void addToMatchedDeclarationCache(const RenderStyle*,
+                                    const RenderStyle* parentStyle,
                                     unsigned hash,
                                     const MatchResult&);
 
@@ -464,11 +472,6 @@ class CSSStyleSelector {
   // for any !important rules.
   Vector<MatchedStyleDeclaration, 64> m_matchedDecls;
 
-  struct MatchedStyleDeclarationCacheItem {
-    Vector<MatchedStyleDeclaration> matchedStyleDeclarations;
-    MatchResult matchResult;
-    RefPtr<RenderStyle> renderStyle;
-  };
   typedef HashMap<unsigned, MatchedStyleDeclarationCacheItem>
       MatchedStyleDeclarationCache;
   MatchedStyleDeclarationCache m_matchStyleDeclarationCache;
