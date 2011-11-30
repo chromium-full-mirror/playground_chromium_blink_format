@@ -72,6 +72,10 @@ class RetainPtr {
       CFRetain(ptr);
   }
 
+#if COMPILER_SUPPORTS(CXX_RVALUE_REFERENCES)
+  RetainPtr(RetainPtr&& o) : m_ptr(o.leakRef()) {}
+#endif
+
   // Hash table deleted values, which are only constructed and never copied or
   // destroyed.
   RetainPtr(HashTableDeletedValueType) : m_ptr(hashTableDeletedValue()) {}
@@ -107,6 +111,13 @@ class RetainPtr {
   RetainPtr& operator=(PtrType);
   template <typename U>
   RetainPtr& operator=(U*);
+
+#if COMPILER_SUPPORTS(CXX_RVALUE_REFERENCES)
+  RetainPtr& operator=(RetainPtr&&);
+  template <typename U>
+  RetainPtr& operator=(RetainPtr<U>&&);
+#endif
+
 #if !HAVE(NULLPTR)
   RetainPtr& operator=(std::nullptr_t) {
     clear();
@@ -190,6 +201,33 @@ inline RetainPtr<T>& RetainPtr<T>::operator=(PtrType optr) {
 }
 
 template <typename T>
+template <typename U>
+inline RetainPtr<T>& RetainPtr<T>::operator=(U* optr) {
+  if (optr)
+    CFRetain(optr);
+  PtrType ptr = m_ptr;
+  m_ptr = optr;
+  if (ptr)
+    CFRelease(ptr);
+  return *this;
+}
+
+#if COMPILER_SUPPORTS(CXX_RVALUE_REFERENCES)
+template <typename T>
+inline RetainPtr<T>& RetainPtr<T>::operator=(RetainPtr<T>&& o) {
+  adoptCF(leakRef());
+  return *this;
+}
+
+template <typename T>
+template <typename U>
+inline RetainPtr<T>& RetainPtr<T>::operator=(RetainPtr<U>&& o) {
+  adoptCF(leakRef());
+  return *this;
+}
+#endif
+
+template <typename T>
 inline void RetainPtr<T>::adoptCF(PtrType optr) {
   PtrType ptr = m_ptr;
   m_ptr = optr;
@@ -205,18 +243,6 @@ inline void RetainPtr<T>::adoptNS(PtrType optr) {
   m_ptr = optr;
   if (ptr)
     CFRelease(ptr);
-}
-
-template <typename T>
-template <typename U>
-inline RetainPtr<T>& RetainPtr<T>::operator=(U* optr) {
-  if (optr)
-    CFRetain(optr);
-  PtrType ptr = m_ptr;
-  m_ptr = optr;
-  if (ptr)
-    CFRelease(ptr);
-  return *this;
 }
 
 template <typename T>
