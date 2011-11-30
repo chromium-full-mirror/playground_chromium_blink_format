@@ -142,6 +142,7 @@ PassRefPtr<SQLResultSet> SQLTransactionSync::executeSQL(
 ExceptionCode SQLTransactionSync::begin() {
   ASSERT(m_database->scriptExecutionContext()->isContextThread());
   if (!m_database->opened()) {
+    m_database->reportStartTransactionResult(1, SQLException::UNKNOWN_ERR, 0);
     m_database->setLastErrorMessage(
         "cannot begin transaction because the database is not open");
     return SQLException::UNKNOWN_ERR;
@@ -166,6 +167,9 @@ ExceptionCode SQLTransactionSync::begin() {
   // Check if begin() succeeded.
   if (!m_sqliteTransaction->inProgress()) {
     ASSERT(!m_database->sqliteDatabase().transactionInProgress());
+    m_database->reportStartTransactionResult(
+        2, SQLException::DATABASE_ERR,
+        m_database->sqliteDatabase().lastError());
     m_database->setLastErrorMessage(
         "unable to begin transaction", m_database->sqliteDatabase().lastError(),
         m_database->sqliteDatabase().lastErrorMsg());
@@ -180,6 +184,9 @@ ExceptionCode SQLTransactionSync::begin() {
   // the actual version. In single-process browsers, this is just a map lookup.
   String actualVersion;
   if (!m_database->getActualVersionForTransaction(actualVersion)) {
+    m_database->reportStartTransactionResult(
+        3, SQLException::DATABASE_ERR,
+        m_database->sqliteDatabase().lastError());
     m_database->setLastErrorMessage(
         "unable to read version", m_database->sqliteDatabase().lastError(),
         m_database->sqliteDatabase().lastErrorMsg());
@@ -188,6 +195,7 @@ ExceptionCode SQLTransactionSync::begin() {
   }
   m_hasVersionMismatch = !m_database->expectedVersion().isEmpty() &&
                          (m_database->expectedVersion() != actualVersion);
+  m_database->reportStartTransactionResult(0, -1, 0);  // OK
   return 0;
 }
 
@@ -207,6 +215,7 @@ ExceptionCode SQLTransactionSync::execute() {
 ExceptionCode SQLTransactionSync::commit() {
   ASSERT(m_database->scriptExecutionContext()->isContextThread());
   if (!m_database->opened()) {
+    m_database->reportCommitTransactionResult(1, SQLException::UNKNOWN_ERR, 0);
     m_database->setLastErrorMessage(
         "unable to commit transaction because the database is not open.");
     return SQLException::UNKNOWN_ERR;
@@ -220,6 +229,9 @@ ExceptionCode SQLTransactionSync::commit() {
 
   // If the commit failed, the transaction will still be marked as "in progress"
   if (m_sqliteTransaction->inProgress()) {
+    m_database->reportCommitTransactionResult(
+        2, SQLException::DATABASE_ERR,
+        m_database->sqliteDatabase().lastError());
     m_database->setLastErrorMessage(
         "unable to commit transaction",
         m_database->sqliteDatabase().lastError(),
@@ -238,6 +250,7 @@ ExceptionCode SQLTransactionSync::commit() {
   if (m_modifiedDatabase)
     m_transactionClient->didCommitWriteTransaction(database());
 
+  m_database->reportCommitTransactionResult(0, -1, 0);  // OK
   return 0;
 }
 

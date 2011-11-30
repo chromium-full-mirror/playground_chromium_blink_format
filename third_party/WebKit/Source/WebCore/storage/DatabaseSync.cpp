@@ -96,7 +96,8 @@ DatabaseSync::DatabaseSync(ScriptExecutionContext* context,
                        name,
                        expectedVersion,
                        displayName,
-                       estimatedSize) {}
+                       estimatedSize,
+                       SyncDatabase) {}
 
 DatabaseSync::~DatabaseSync() {
   ASSERT(m_scriptExecutionContext->isContextThread());
@@ -115,6 +116,7 @@ void DatabaseSync::changeVersion(
   ASSERT(m_scriptExecutionContext->isContextThread());
 
   if (sqliteDatabase().transactionInProgress()) {
+    reportChangeVersionResult(1, SQLException::DATABASE_ERR, 0);
     setLastErrorMessage("unable to changeVersion from within a transaction");
     ec = SQLException::DATABASE_ERR;
     return;
@@ -129,6 +131,8 @@ void DatabaseSync::changeVersion(
 
   String actualVersion;
   if (!getVersionFromDatabase(actualVersion)) {
+    reportChangeVersionResult(2, SQLException::UNKNOWN_ERR,
+                              sqliteDatabase().lastError());
     setLastErrorMessage("unable to read the current version",
                         sqliteDatabase().lastError(),
                         sqliteDatabase().lastErrorMsg());
@@ -137,6 +141,7 @@ void DatabaseSync::changeVersion(
   }
 
   if (actualVersion != oldVersion) {
+    reportChangeVersionResult(3, SQLException::VERSION_ERR, 0);
     setLastErrorMessage(
         "current version of the database and `oldVersion` argument do not "
         "match");
@@ -150,6 +155,8 @@ void DatabaseSync::changeVersion(
   }
 
   if (!setVersionInDatabase(newVersion)) {
+    reportChangeVersionResult(4, SQLException::UNKNOWN_ERR,
+                              sqliteDatabase().lastError());
     setLastErrorMessage("unable to set the new version",
                         sqliteDatabase().lastError(),
                         sqliteDatabase().lastErrorMsg());
@@ -162,6 +169,8 @@ void DatabaseSync::changeVersion(
     setCachedVersion(oldVersion);
     return;
   }
+
+  reportChangeVersionResult(0, -1, 0);  // OK
 
   setExpectedVersion(newVersion);
   setLastErrorMessage("");

@@ -64,8 +64,8 @@ class SQLStatement : public ThreadSafeRefCounted<SQLStatement> {
     return m_statementErrorCallbackWrapper.hasCallback();
   }
 
-  void setDatabaseDeletedError();
-  void setVersionMismatchedError();
+  void setDatabaseDeletedError(Database*);
+  void setVersionMismatchedError(Database*);
 
   bool performCallback(SQLTransaction*);
 
@@ -79,7 +79,7 @@ class SQLStatement : public ThreadSafeRefCounted<SQLStatement> {
                PassRefPtr<SQLStatementErrorCallback>,
                int permissions);
 
-  void setFailureDueToQuota();
+  void setFailureDueToQuota(Database*);
   void clearFailureDueToQuota();
 
   String m_statement;
