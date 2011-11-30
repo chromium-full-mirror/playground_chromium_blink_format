@@ -23,9 +23,13 @@
 
 #include <QtCore/QString>
 #include <QtCore/QUrl>
+#include <WKFrame.h>
+#include <WKGeolocationPermissionRequest.h>
 #include <WKPage.h>
+#include <WKSecurityOrigin.h>
 
 class QQuickWebView;
+class QWebPermissionRequest;
 
 class QtWebPageUIClient {
  public:
@@ -44,6 +48,7 @@ class QtWebPageUIClient {
                     const QStringList& selectedFileNames,
                     FileChooserType);
   void mouseDidMoveOverElement(const QUrl& linkURL, const QString& linkTitle);
+  void permissionRequest(QWebPermissionRequest*);
 
   // WKPageUIClient callbacks.
   static void runJavaScriptAlert(WKPageRef,
@@ -70,6 +75,12 @@ class QtWebPageUIClient {
                                       WKEventModifiers,
                                       WKTypeRef userData,
                                       const void* clientInfo);
+  static void policyForGeolocationPermissionRequest(
+      WKPageRef,
+      WKFrameRef,
+      WKSecurityOriginRef,
+      WKGeolocationPermissionRequestRef,
+      const void*);
 
   QQuickWebView* m_webView;
   QUrl m_lastHoveredURL;
