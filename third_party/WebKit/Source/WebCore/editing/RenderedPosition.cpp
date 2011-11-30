@@ -217,7 +217,7 @@ Position RenderedPosition::positionAtLeftBoundaryOfBiDiRun() const {
     return createLegacyEditingPosition(m_renderer->node(), m_offset);
 
   return createLegacyEditingPosition(nextLeafChild()->renderer()->node(),
-                                     m_offset);
+                                     nextLeafChild()->caretLeftmostOffset());
 }
 
 Position RenderedPosition::positionAtRightBoundaryOfBiDiRun() const {
@@ -227,7 +227,7 @@ Position RenderedPosition::positionAtRightBoundaryOfBiDiRun() const {
     return createLegacyEditingPosition(m_renderer->node(), m_offset);
 
   return createLegacyEditingPosition(prevLeafChild()->renderer()->node(),
-                                     m_offset);
+                                     prevLeafChild()->caretRightmostOffset());
 }
 
 LayoutRect RenderedPosition::absoluteRect(int* extraWidthToEndOfLine) const {
