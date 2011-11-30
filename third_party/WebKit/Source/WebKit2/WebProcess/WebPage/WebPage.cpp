@@ -1191,7 +1191,8 @@ void WebPage::mouseEvent(const WebMouseEvent& mouseEvent) {
   if (!handled) {
     CurrentEvent currentEvent(mouseEvent);
 
-    handled = handleMouseEvent(mouseEvent, m_page.get(), !windowIsFocused());
+    handled = handleMouseEvent(mouseEvent, m_page.get(),
+                               !m_page->focusController()->isActive());
   }
 
   send(Messages::WebPageProxy::DidReceiveEvent(
@@ -1210,7 +1211,8 @@ void WebPage::mouseEventSyncForTesting(const WebMouseEvent& mouseEvent,
 
   if (!handled) {
     CurrentEvent currentEvent(mouseEvent);
-    handled = handleMouseEvent(mouseEvent, m_page.get(), !windowIsFocused());
+    handled = handleMouseEvent(mouseEvent, m_page.get(),
+                               !m_page->focusController()->isActive());
   }
 }
 
