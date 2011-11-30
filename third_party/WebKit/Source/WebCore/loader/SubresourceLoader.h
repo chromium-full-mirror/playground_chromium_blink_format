@@ -47,9 +47,12 @@ class SubresourceLoader : public ResourceLoader {
                                               const ResourceRequest&,
                                               const ResourceLoaderOptions&);
 
+  void cancelIfNotFinishing();
+
  private:
   SubresourceLoader(Frame*, CachedResource*, const ResourceLoaderOptions&);
   virtual ~SubresourceLoader();
+
   virtual bool init(const ResourceRequest&);
 
   virtual void willSendRequest(ResourceRequest&,
