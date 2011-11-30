@@ -30,6 +30,12 @@
 #define COMPILER(WTF_FEATURE) \
   (defined WTF_COMPILER_##WTF_FEATURE && WTF_COMPILER_##WTF_FEATURE)
 
+/* COMPILER_SUPPORTS() - whether the compiler being used to build the project
+ * supports the given feature. */
+#define COMPILER_SUPPORTS(WTF_COMPILER_FEATURE)            \
+  (defined WTF_COMPILER_SUPPORTS_##WTF_COMPILER_FEATURE && \
+   WTF_COMPILER_SUPPORTS_##WTF_COMPILER_FEATURE)
+
 /* ==== COMPILER() - the compiler being used to build the project ==== */
 
 /* COMPILER(CLANG) - Clang  */
@@ -40,6 +46,11 @@
 #define __has_extension \
   __has_feature /* Compatibility with older versions of clang */
 #endif
+
+#define WTF_COMPILER_SUPPORTS_CXX_VARIADIC_TEMPLATES \
+  __has_feature(cxx_variadic_templates)
+#define WTF_COMPILER_SUPPORTS_CXX_RVALUE_REFERENCES \
+  __has_feature(cxx_rvalue_references)
 
 #endif
 
