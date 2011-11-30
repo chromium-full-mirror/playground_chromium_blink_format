@@ -561,7 +561,7 @@ void InspectorInstrumentation::didLoadResourceFromMemoryCacheImpl(
     DocumentLoader* loader,
     CachedResource* cachedResource) {
   InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
-  if (!inspectorAgent || !inspectorAgent->enabled())
+  if (!inspectorAgent || !inspectorAgent->developerExtrasEnabled())
     return;
   if (InspectorResourceAgent* resourceAgent =
           instrumentingAgents->inspectorResourceAgent())
@@ -808,7 +808,7 @@ void InspectorInstrumentation::didCommitLoadImpl(
     Page* page,
     DocumentLoader* loader) {
   InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
-  if (!inspectorAgent || !inspectorAgent->enabled())
+  if (!inspectorAgent || !inspectorAgent->developerExtrasEnabled())
     return;
 
   Frame* mainFrame = page->mainFrame();
@@ -988,7 +988,7 @@ void InspectorInstrumentation::didOpenDatabaseImpl(
     const String& name,
     const String& version) {
   InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
-  if (!inspectorAgent || !inspectorAgent->enabled())
+  if (!inspectorAgent || !inspectorAgent->developerExtrasEnabled())
     return;
   if (InspectorDatabaseAgent* dbAgent =
           instrumentingAgents->inspectorDatabaseAgent())
@@ -1012,7 +1012,7 @@ void InspectorInstrumentation::didUseDOMStorageImpl(
     bool isLocalStorage,
     Frame* frame) {
   InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
-  if (!inspectorAgent || !inspectorAgent->enabled())
+  if (!inspectorAgent || !inspectorAgent->developerExtrasEnabled())
     return;
   if (InspectorDOMStorageAgent* domStorageAgent =
           instrumentingAgents->inspectorDOMStorageAgent())
@@ -1085,7 +1085,7 @@ void InspectorInstrumentation::didCreateWebSocketImpl(
     const KURL& requestURL,
     const KURL&) {
   InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
-  if (!inspectorAgent || !inspectorAgent->enabled())
+  if (!inspectorAgent || !inspectorAgent->developerExtrasEnabled())
     return;
   if (InspectorResourceAgent* resourceAgent =
           instrumentingAgents->inspectorResourceAgent())
