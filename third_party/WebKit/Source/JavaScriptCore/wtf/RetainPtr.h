@@ -281,6 +281,20 @@ inline bool operator!=(T* a, const RetainPtr<U>& b) {
   return a != b.get();
 }
 
+template <typename T>
+inline RetainPtr<T> adoptCF(T) WARN_UNUSED_RETURN;
+template <typename T>
+inline RetainPtr<T> adoptCF(T o) {
+  return RetainPtr<T>(AdoptCF, o);
+}
+
+template <typename T>
+inline RetainPtr<T> adoptNS(T) WARN_UNUSED_RETURN;
+template <typename T>
+inline RetainPtr<T> adoptNS(T o) {
+  return RetainPtr<T>(AdoptNS, o);
+}
+
 template <typename P>
 struct HashTraits<RetainPtr<P>> : SimpleClassHashTraits<RetainPtr<P>> {};
 
@@ -309,6 +323,8 @@ struct DefaultHash<RetainPtr<P>> {
 
 using WTF::AdoptCF;
 using WTF::AdoptNS;
+using WTF::adoptCF;
+using WTF::adoptNS;
 using WTF::RetainPtr;
 
 #endif  // WTF_RetainPtr_h
