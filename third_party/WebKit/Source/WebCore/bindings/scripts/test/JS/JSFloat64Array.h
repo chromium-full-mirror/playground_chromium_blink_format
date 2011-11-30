@@ -82,7 +82,8 @@ class JSFloat64Array : public JSArrayBufferView {
   Float64Array* impl() const {
     return static_cast<Float64Array*>(Base::impl());
   }
-  static const TypedArrayType TypedArrayStorageType = TypedArrayFloat64;
+  static const JSC::TypedArrayType TypedArrayStorageType =
+      JSC::TypedArrayFloat64;
   intptr_t m_storageLength;
   void* m_storage;
 
