@@ -409,11 +409,12 @@ static inline RenderObject* containingIsolate(RenderObject* object,
   return 0;
 }
 
-static inline unsigned numberOfIsolateAncestors(RenderObject* object,
-                                                RenderObject* root) {
-  ASSERT(object);
+static inline unsigned numberOfIsolateAncestors(const InlineIterator& iter) {
+  RenderObject* object = iter.object();
+  if (!object)
+    return 0;
   unsigned count = 0;
-  while (object && object != root) {
+  while (object && object != iter.root()) {
     if (isIsolatedInline(object))
       count++;
     object = object->parent();
@@ -492,8 +493,7 @@ inline void InlineBidiResolver::appendRun() {
     // an inline.
     // FIXME: Could this initialize from this->inIsolate() instead of walking up
     // the render tree?
-    IsolateTracker isolateTracker(
-        numberOfIsolateAncestors(m_sor.m_obj, m_sor.root()));
+    IsolateTracker isolateTracker(numberOfIsolateAncestors(m_sor));
     int start = m_sor.m_pos;
     RenderObject* obj = m_sor.m_obj;
     while (obj && obj != m_eor.m_obj && obj != endOfLine.m_obj) {

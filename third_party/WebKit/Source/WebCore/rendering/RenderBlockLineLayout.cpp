@@ -1168,7 +1168,8 @@ static inline void constructBidiRuns(InlineBidiResolver& topResolver,
         bidiFirstSkippingEmptyInlines(isolatedSpan, &isolatedResolver);
     if (!startObj)
       continue;
-    isolatedResolver.setPosition(InlineIterator(isolatedSpan, startObj, 0));
+    isolatedResolver.setPositionIgnoringNestedIsolates(
+        InlineIterator(isolatedSpan, startObj, 0));
 
     // FIXME: isolatedEnd should probably equal end or the last char in
     // isolatedSpan.
@@ -1470,7 +1471,7 @@ void RenderBlock::layoutRunsAndFloatsInRange(
 
     layoutState.lineInfo().setEmpty(true);
 
-    InlineIterator oldEnd = end;
+    const InlineIterator oldEnd = end;
     bool isNewUBAParagraph = layoutState.lineInfo().previousLineBrokeCleanly();
     FloatingObject* lastFloatFromPreviousLine =
         (m_floatingObjects && !m_floatingObjects->set().isEmpty())
@@ -1567,7 +1568,7 @@ void RenderBlock::layoutRunsAndFloatsInRange(
               removeFloatingObjectsBelow(lastFloatFromPreviousLine,
                                          oldLogicalHeight);
               setLogicalHeight(oldLogicalHeight + adjustment);
-              resolver.setPosition(oldEnd);
+              resolver.setPositionIgnoringNestedIsolates(oldEnd);
               end = oldEnd;
               continue;
             }
@@ -1612,7 +1613,7 @@ void RenderBlock::layoutRunsAndFloatsInRange(
     }
 
     lineMidpointState.reset();
-    resolver.setPosition(end);
+    resolver.setPosition(end, numberOfIsolateAncestors(end));
   }
 }
 
@@ -1994,8 +1995,9 @@ RootInlineBox* RenderBlock::determineStartPosition(
 
   if (last) {
     setLogicalHeight(last->lineBottomWithLeading());
-    resolver.setPosition(
-        InlineIterator(this, last->lineBreakObj(), last->lineBreakPos()));
+    InlineIterator iter =
+        InlineIterator(this, last->lineBreakObj(), last->lineBreakPos());
+    resolver.setPosition(iter, numberOfIsolateAncestors(iter));
     resolver.setStatus(last->lineBreakBidiStatus());
   } else {
     TextDirection direction = style()->direction();
@@ -2009,8 +2011,9 @@ RootInlineBox* RenderBlock::determineStartPosition(
     }
     resolver.setStatus(
         BidiStatus(direction, style()->unicodeBidi() == Override));
-    resolver.setPosition(InlineIterator(
-        this, bidiFirstSkippingEmptyInlines(this, &resolver), 0));
+    InlineIterator iter =
+        InlineIterator(this, bidiFirstSkippingEmptyInlines(this, &resolver), 0);
+    resolver.setPosition(iter, numberOfIsolateAncestors(iter));
   }
   return curr;
 }
