@@ -296,7 +296,8 @@ static void printStructureStubInfo(const StructureStubInfo& stubInfo,
                  .data(),
              stubInfo.u.getByIdProtoList.listSize);
       return;
-    case access_put_by_id_transition:
+    case access_put_by_id_transition_normal:
+    case access_put_by_id_transition_direct:
       printf(
           "  [%4d] %s: %s, %s, %s\n", instructionOffset, "put_by_id_transition",
           pointerToSourceString(stubInfo.u.putByIdTransition.previousStructure)

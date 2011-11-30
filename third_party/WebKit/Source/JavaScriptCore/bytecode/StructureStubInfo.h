@@ -41,7 +41,8 @@ enum AccessType {
   access_get_by_id_chain,
   access_get_by_id_self_list,
   access_get_by_id_proto_list,
-  access_put_by_id_transition,
+  access_put_by_id_transition_normal,
+  access_put_by_id_transition_direct,
   access_put_by_id_replace,
   access_unset,
   access_get_by_id_generic,
@@ -68,7 +69,8 @@ inline bool isGetByIdAccess(AccessType accessType) {
 
 inline bool isPutByIdAccess(AccessType accessType) {
   switch (accessType) {
-    case access_put_by_id_transition:
+    case access_put_by_id_transition_normal:
+    case access_put_by_id_transition_direct:
     case access_put_by_id_replace:
     case access_put_by_id_generic:
       return true;
@@ -134,8 +136,12 @@ struct StructureStubInfo {
                              JSCell* owner,
                              Structure* previousStructure,
                              Structure* structure,
-                             StructureChain* chain) {
-    accessType = access_put_by_id_transition;
+                             StructureChain* chain,
+                             bool isDirect) {
+    if (isDirect)
+      accessType = access_put_by_id_transition_direct;
+    else
+      accessType = access_put_by_id_transition_normal;
 
     u.putByIdTransition.previousStructure.set(globalData, owner,
                                               previousStructure);

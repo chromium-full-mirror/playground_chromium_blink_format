@@ -763,7 +763,8 @@ static bool tryCachePutByID(ExecState* exec,
                            appropriatePutByIdFunction(slot, putKind));
 
       stubInfo.initPutByIdTransition(*globalData, codeBlock->ownerExecutable(),
-                                     oldStructure, structure, prototypeChain);
+                                     oldStructure, structure, prototypeChain,
+                                     putKind == Direct);
 
       return true;
     }

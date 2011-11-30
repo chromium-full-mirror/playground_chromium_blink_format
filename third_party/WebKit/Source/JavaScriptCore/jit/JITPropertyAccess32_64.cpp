@@ -1433,7 +1433,10 @@ void JIT::resetPatchGetById(RepatchBuffer& repatchBuffer,
 
 void JIT::resetPatchPutById(RepatchBuffer& repatchBuffer,
                             StructureStubInfo* stubInfo) {
-  repatchBuffer.relink(stubInfo->callReturnLocation, cti_op_put_by_id);
+  if (isDirectPutById(stubInfo))
+    repatchBuffer.relink(stubInfo->callReturnLocation, cti_op_put_by_id_direct);
+  else
+    repatchBuffer.relink(stubInfo->callReturnLocation, cti_op_put_by_id);
   repatchBuffer.repatch(
       stubInfo->hotPathBegin.dataLabelPtrAtOffset(patchOffsetPutByIdStructure),
       reinterpret_cast<void*>(-1));

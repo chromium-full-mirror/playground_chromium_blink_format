@@ -884,7 +884,7 @@ NEVER_INLINE void JITThunks::tryCachePutByID(CallFrame* callFrame,
     StructureChain* prototypeChain = structure->prototypeChain(callFrame);
     stubInfo->initPutByIdTransition(
         callFrame->globalData(), codeBlock->ownerExecutable(),
-        structure->previousID(), structure, prototypeChain);
+        structure->previousID(), structure, prototypeChain, direct);
     JIT::compilePutByIdTransition(callFrame->scopeChain()->globalData,
                                   codeBlock, stubInfo, structure->previousID(),
                                   structure, slot.cachedOffset(),
