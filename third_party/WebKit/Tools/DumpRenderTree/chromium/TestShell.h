@@ -158,9 +158,6 @@ class TestShell {
   void setThreadedCompositingEnabled(bool enabled) {
     m_threadedCompositingEnabled = enabled;
   }
-  bool threadedCompositingEnabled() const {
-    return m_threadedCompositingEnabled;
-  }
   void setCompositeToTexture(bool enabled) { m_compositeToTexture = enabled; }
   void setForceCompositingMode(bool enabled) {
     m_forceCompositingMode = enabled;

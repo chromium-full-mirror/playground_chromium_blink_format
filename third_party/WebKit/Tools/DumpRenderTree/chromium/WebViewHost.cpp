@@ -1190,12 +1190,9 @@ WebViewHost::WebViewHost(TestShell* shell)
     : m_shell(shell), m_webWidget(0), m_lastRequestedTextCheckingCompletion(0) {
   WTF::initializeThreading();
 
-  if (shell->threadedCompositingEnabled()) {
-    m_compositorThread =
-        adoptPtr(WebKit::webKitPlatformSupport()->createThread("Compositor"));
-    WebCompositor::initialize(m_compositorThread.get());
-  } else
-    WebCompositor::initialize(0);
+  m_compositorThread =
+      adoptPtr(WebKit::webKitPlatformSupport()->createThread("Compositor"));
+  WebCompositor::setThread(m_compositorThread.get());
 
   reset();
 }
@@ -1216,8 +1213,6 @@ WebViewHost::~WebViewHost() {
   webWidget()->close();
   if (m_inModalLoop)
     webkit_support::QuitMessageLoop();
-
-  WebCompositor::shutdown();
 }
 
 void WebViewHost::setWebWidget(WebKit::WebWidget* widget) {

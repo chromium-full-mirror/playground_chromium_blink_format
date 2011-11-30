@@ -88,7 +88,7 @@ void CCHeadsUpDisplay::onSwapBuffers() {
 
 bool CCHeadsUpDisplay::enabled() const {
   // FIXME: HUD does not work in compositor thread mode.
-  if (CCProxy::hasImplThread())
+  if (settings().enableCompositorThread)
     return false;
   return settings().showPlatformLayerTree || settings().showFPSCounter;
 }
