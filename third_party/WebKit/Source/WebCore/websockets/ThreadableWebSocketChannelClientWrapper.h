@@ -78,6 +78,7 @@ class ThreadableWebSocketChannelClientWrapper
   void didConnect();
   void didReceiveMessage(const String& message);
   void didReceiveBinaryData(PassOwnPtr<Vector<char>>);
+  void didUpdateBufferedAmount(unsigned long bufferedAmount);
   void didStartClosingHandshake();
   void didClose(unsigned long unhandledBufferedAmount,
                 WebSocketChannelClient::ClosingHandshakeCompletionStatus,
@@ -101,6 +102,10 @@ class ThreadableWebSocketChannelClientWrapper
       ScriptExecutionContext*,
       ThreadableWebSocketChannelClientWrapper*,
       PassOwnPtr<Vector<char>>);
+  static void didUpdateBufferedAmountCallback(
+      ScriptExecutionContext*,
+      ThreadableWebSocketChannelClientWrapper*,
+      unsigned long bufferedAmount);
   static void didStartClosingHandshakeCallback(
       ScriptExecutionContext*,
       ThreadableWebSocketChannelClientWrapper*);
