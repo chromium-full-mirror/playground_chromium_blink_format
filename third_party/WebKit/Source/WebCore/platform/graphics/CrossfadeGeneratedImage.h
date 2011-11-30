@@ -26,7 +26,6 @@
 #ifndef CrossfadeGeneratedImage_h
 #define CrossfadeGeneratedImage_h
 
-#include "CachedImage.h"
 #include "GeneratedImage.h"
 #include "Image.h"
 #include "ImageObserver.h"
@@ -36,22 +35,17 @@
 namespace WebCore {
 
 class CSSCrossfadeValue;
-class CrossfadeSubimageObserverProxy;
 
 class CrossfadeGeneratedImage : public GeneratedImage {
-  friend class CrossfadeSubimageObserverProxy;
-
  public:
-  static PassRefPtr<CrossfadeGeneratedImage> create(CachedImage* fromImage,
-                                                    CachedImage* toImage,
+  static PassRefPtr<CrossfadeGeneratedImage> create(Image* fromImage,
+                                                    Image* toImage,
                                                     float percentage,
-                                                    ImageObserver* observer,
                                                     IntSize crossfadeSize,
                                                     const IntSize& size) {
     return adoptRef(new CrossfadeGeneratedImage(fromImage, toImage, percentage,
-                                                observer, crossfadeSize, size));
+                                                crossfadeSize, size));
   }
-  virtual ~CrossfadeGeneratedImage();
 
  protected:
   virtual void draw(GraphicsContext*,
@@ -67,41 +61,20 @@ class CrossfadeGeneratedImage : public GeneratedImage {
                            CompositeOperator,
                            const FloatRect& destRect);
 
-  CrossfadeGeneratedImage(CachedImage* fromImage,
-                          CachedImage* toImage,
+  CrossfadeGeneratedImage(Image* fromImage,
+                          Image* toImage,
                           float percentage,
-                          ImageObserver*,
                           IntSize crossfadeSize,
                           const IntSize&);
-
-  void imageChanged(CachedImage*, const IntRect* = 0);
 
  private:
   void drawCrossfade(GraphicsContext*, const FloatRect& srcRect);
 
-  // These are owned by the CSSCrossfadeValue that owns us.
-  CachedImage* m_fromImage;
-  CachedImage* m_toImage;
+  Image* m_fromImage;
+  Image* m_toImage;
 
   float m_percentage;
   IntSize m_crossfadeSize;
-
-  ImageObserver* m_observer;
-  OwnPtr<CrossfadeSubimageObserverProxy> m_crossfadeSubimageObserver;
-};
-
-class CrossfadeSubimageObserverProxy : public CachedImageClient {
- public:
-  CrossfadeSubimageObserverProxy(CrossfadeGeneratedImage* ownerValue)
-      : m_ownerValue(ownerValue), m_ready(false) {}
-
-  virtual ~CrossfadeSubimageObserverProxy() {}
-  virtual void imageChanged(CachedImage*, const IntRect* = 0) OVERRIDE;
-  void setReady(bool ready) { m_ready = ready; }
-
- private:
-  CrossfadeGeneratedImage* m_ownerValue;
-  bool m_ready;
 };
 }
 
