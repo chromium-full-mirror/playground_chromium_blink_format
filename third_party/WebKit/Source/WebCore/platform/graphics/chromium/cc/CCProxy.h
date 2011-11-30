@@ -57,6 +57,7 @@ class CCProxy {
   static void setMainThread(CCThread*);
   static CCThread* mainThread();
 
+  static bool hasImplThread();
   static void setImplThread(CCThread*);
   static CCThread* implThread();
 
@@ -97,7 +98,7 @@ class CCProxy {
   virtual void loseCompositorContext(int numTimes) = 0;
 
 #ifndef NDEBUG
-  static void setImplThread(bool);
+  static void setCurrentThreadIsImplThread(bool);
 #endif
 
  protected:
