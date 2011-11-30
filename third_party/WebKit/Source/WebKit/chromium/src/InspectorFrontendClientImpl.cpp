@@ -73,9 +73,7 @@ void InspectorFrontendClientImpl::windowObjectCleared() {
   global->Set(v8::String::New("InspectorFrontendHost"), frontendHostObj);
 }
 
-void InspectorFrontendClientImpl::frontendLoaded() {
-  m_frontend->frontendLoaded();
-}
+void InspectorFrontendClientImpl::frontendLoaded() {}
 
 void InspectorFrontendClientImpl::moveWindowBy(float x, float y) {
   m_client->moveWindowBy(WebFloatPoint(x, y));
