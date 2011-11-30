@@ -31,6 +31,7 @@
 #if ENABLE(ICONDATABASE)
 #include "IconDatabaseClientQt.h"
 #endif
+#include "InitWebCoreQt.h"
 #include "Page.h"
 #include "PageCache.h"
 #include "Settings.h"
@@ -315,8 +316,10 @@ void QWebSettingsPrivate::apply() {
 */
 QWebSettings* QWebSettings::globalSettings() {
   static QWebSettings* global = 0;
-  if (!global)
+  if (!global) {
+    WebCore::initializeWebCoreQt();
     global = new QWebSettings;
+  }
   return global;
 }
 
@@ -734,6 +737,7 @@ QString QWebSettings::defaultTextEncoding() const {
     \sa iconDatabasePath(), clearIconDatabase()
 */
 void QWebSettings::setIconDatabasePath(const QString& path) {
+  WebCore::initializeWebCoreQt();
 #if ENABLE(ICONDATABASE)
   // Make sure that IconDatabaseClientQt is instantiated.
   WebCore::IconDatabaseClientQt::instance();
@@ -760,6 +764,7 @@ void QWebSettings::setIconDatabasePath(const QString& path) {
     \sa setIconDatabasePath(), clearIconDatabase()
 */
 QString QWebSettings::iconDatabasePath() {
+  WebCore::initializeWebCoreQt();
   if (WebCore::iconDatabase().isEnabled() && WebCore::iconDatabase().isOpen())
     return WebCore::iconDatabase().databasePath();
   else
@@ -770,6 +775,7 @@ QString QWebSettings::iconDatabasePath() {
     Clears the icon database.
 */
 void QWebSettings::clearIconDatabase() {
+  WebCore::initializeWebCoreQt();
   if (WebCore::iconDatabase().isEnabled() && WebCore::iconDatabase().isOpen())
     WebCore::iconDatabase().removeAllIcons();
 }
@@ -785,6 +791,7 @@ void QWebSettings::clearIconDatabase() {
     \sa setIconDatabasePath()
 */
 QIcon QWebSettings::iconForUrl(const QUrl& url) {
+  WebCore::initializeWebCoreQt();
   WebCore::Image* image = WebCore::iconDatabase().synchronousIconForPageURL(
       WebCore::KURL(url).string(), WebCore::IntSize(16, 16));
   if (!image)
@@ -802,6 +809,7 @@ QIcon QWebSettings::iconForUrl(const QUrl& url) {
 
 QWebPluginDatabase *QWebSettings::pluginDatabase()
 {
+    WebCore::initializeWebCoreQt();
     static QWebPluginDatabase* database = 0;
     if (!database)
         database = new QWebPluginDatabase();
@@ -841,6 +849,7 @@ static const char* resourceNameForWebGraphic(QWebSettings::WebGraphic type) {
     \sa webGraphic()
 */
 void QWebSettings::setWebGraphic(WebGraphic type, const QPixmap& graphic) {
+  WebCore::initializeWebCoreQt();
   WebCore::Image::setPlatformResource(resourceNameForWebGraphic(type), graphic);
 }
 
@@ -851,6 +860,7 @@ void QWebSettings::setWebGraphic(WebGraphic type, const QPixmap& graphic) {
     \sa setWebGraphic()
 */
 QPixmap QWebSettings::webGraphic(WebGraphic type) {
+  WebCore::initializeWebCoreQt();
   RefPtr<WebCore::Image> img =
       WebCore::Image::loadPlatformResource(resourceNameForWebGraphic(type));
   if (!img)
@@ -868,6 +878,7 @@ QPixmap QWebSettings::webGraphic(WebGraphic type) {
     \since 4.6
  */
 void QWebSettings::clearMemoryCaches() {
+  WebCore::initializeWebCoreQt();
   // Turn the cache on and off.  Disabling the object cache will remove all
   // resources from the cache.  They may still live on if they are referenced
   // by some Web page though.
@@ -912,6 +923,7 @@ void QWebSettings::setMaximumPagesInCache(int pages) {
     Returns the maximum number of web pages that are kept in the memory cache.
 */
 int QWebSettings::maximumPagesInCache() {
+  WebCore::initializeWebCoreQt();
   return WebCore::pageCache()->capacity();
 }
 
@@ -934,6 +946,7 @@ int QWebSettings::maximumPagesInCache() {
 void QWebSettings::setObjectCacheCapacities(int cacheMinDeadCapacity,
                                             int cacheMaxDead,
                                             int totalCapacity) {
+  WebCore::initializeWebCoreQt();
   bool disableCache = !cacheMinDeadCapacity && !cacheMaxDead && !totalCapacity;
   WebCore::memoryCache()->setDisabled(disableCache);
 
@@ -1054,6 +1067,7 @@ void QWebSettings::resetAttribute(WebAttribute attr) {
     \sa offlineStoragePath()
 */
 void QWebSettings::setOfflineStoragePath(const QString& path) {
+  WebCore::initializeWebCoreQt();
 #if ENABLE(SQL_DATABASE)
   WebCore::DatabaseTracker::tracker().setDatabaseDirectoryPath(path);
 #endif
@@ -1069,6 +1083,7 @@ void QWebSettings::setOfflineStoragePath(const QString& path) {
     \sa setOfflineStoragePath()
 */
 QString QWebSettings::offlineStoragePath() {
+  WebCore::initializeWebCoreQt();
 #if ENABLE(SQL_DATABASE)
   return WebCore::DatabaseTracker::tracker().databaseDirectoryPath();
 #else
@@ -1119,6 +1134,7 @@ qint64 QWebSettings::offlineStorageDefaultQuota() {
     \sa offlineWebApplicationCachePath()
 */
 void QWebSettings::setOfflineWebApplicationCachePath(const QString& path) {
+  WebCore::initializeWebCoreQt();
   WebCore::cacheStorage().setCacheDirectory(path);
 }
 
@@ -1131,6 +1147,7 @@ void QWebSettings::setOfflineWebApplicationCachePath(const QString& path) {
     \sa setOfflineWebApplicationCachePath()
 */
 QString QWebSettings::offlineWebApplicationCachePath() {
+  WebCore::initializeWebCoreQt();
   return WebCore::cacheStorage().cacheDirectory();
 }
 
@@ -1141,6 +1158,7 @@ QString QWebSettings::offlineWebApplicationCachePath() {
     to \a maximumSize.
 */
 void QWebSettings::setOfflineWebApplicationCacheQuota(qint64 maximumSize) {
+  WebCore::initializeWebCoreQt();
   WebCore::cacheStorage().empty();
   WebCore::cacheStorage().vacuumDatabaseFile();
   WebCore::cacheStorage().setMaximumSize(maximumSize);
@@ -1152,6 +1170,7 @@ void QWebSettings::setOfflineWebApplicationCacheQuota(qint64 maximumSize) {
     Returns the value of the quota for the offline web application cache.
 */
 qint64 QWebSettings::offlineWebApplicationCacheQuota() {
+  WebCore::initializeWebCoreQt();
   return WebCore::cacheStorage().maximumSize();
 }
 
@@ -1199,6 +1218,7 @@ QString QWebSettings::localStoragePath() const {
     \sa localStoragePath()
 */
 void QWebSettings::enablePersistentStorage(const QString& path) {
+  WebCore::initializeWebCoreQt();
 #ifndef QT_NO_DESKTOPSERVICES
   QString storagePath;
 

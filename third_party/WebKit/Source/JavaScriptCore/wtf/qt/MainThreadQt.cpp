@@ -61,21 +61,14 @@ bool MainThreadInvoker::event(QEvent* e) {
 
 Q_GLOBAL_STATIC(MainThreadInvoker, webkit_main_thread_invoker)
 
-void initializeMainThreadPlatform() {}
-
-void scheduleDispatchFunctionsOnMainThread() {
-  QObject* invoker = webkit_main_thread_invoker();
-  if (invoker->thread() != QCoreApplication::instance()->thread()) {
-    ASSERT(invoker->thread() == QThread::currentThread());
-    invoker->moveToThread(QCoreApplication::instance()->thread());
-  }
-  QCoreApplication::postEvent(
-      invoker,
-      new QEvent(static_cast<QEvent::Type>(s_mainThreadInvokerEventType)));
+void initializeMainThreadPlatform() {
+  webkit_main_thread_invoker();
 }
 
-bool isMainThread() {
-  return QThread::currentThread() == QCoreApplication::instance()->thread();
+void scheduleDispatchFunctionsOnMainThread() {
+  QCoreApplication::postEvent(
+      webkit_main_thread_invoker(),
+      new QEvent(static_cast<QEvent::Type>(s_mainThreadInvokerEventType)));
 }
 
 }  // namespace WTF
