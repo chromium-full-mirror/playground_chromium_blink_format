@@ -49,7 +49,7 @@ class SocketStreamHandleClient {
                                           const char* /*data*/,
                                           int /*length*/) {}
   virtual void didUpdateBufferedAmount(SocketStreamHandle*,
-                                       size_t bufferedAmount) {}
+                                       size_t /*bufferedAmount*/) {}
 
   virtual void didFailSocketStream(SocketStreamHandle*,
                                    const SocketStreamError&) {}

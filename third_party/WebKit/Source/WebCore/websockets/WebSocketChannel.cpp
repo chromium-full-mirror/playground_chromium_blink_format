@@ -330,7 +330,7 @@ void WebSocketChannel::didReceiveSocketStreamData(SocketStreamHandle* handle,
       break;
 }
 
-void WebSocketChannel::didUpdateBufferedAmount(SocketStreamHandle* handle,
+void WebSocketChannel::didUpdateBufferedAmount(SocketStreamHandle*,
                                                size_t bufferedAmount) {
   if (m_client)
     m_client->didUpdateBufferedAmount(bufferedAmount);

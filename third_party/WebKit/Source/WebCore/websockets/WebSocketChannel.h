@@ -91,8 +91,7 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   virtual void didReceiveSocketStreamData(SocketStreamHandle*,
                                           const char*,
                                           int);
-  virtual void didUpdateBufferedAmount(SocketStreamHandle*,
-                                       size_t bufferedAmount);
+  virtual void didUpdateBufferedAmount(SocketStreamHandle*, size_t);
   virtual void didFailSocketStream(SocketStreamHandle*,
                                    const SocketStreamError&);
   virtual void didReceiveAuthenticationChallenge(
