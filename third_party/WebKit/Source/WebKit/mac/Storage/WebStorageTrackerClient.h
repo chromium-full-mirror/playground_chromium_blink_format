@@ -39,4 +39,7 @@ class WebStorageTrackerClient : public WebCore::StorageTrackerClient {
 
  private:
   WebStorageTrackerClient();
+
+  // WebCore::StorageTrackerClient
+  virtual void didFinishLoadingOrigins() OVERRIDE;
 };

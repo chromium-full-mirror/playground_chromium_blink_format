@@ -89,7 +89,8 @@ StorageTracker::StorageTracker(const String& storagePath)
       m_client(0),
       m_thread(LocalStorageThread::create()),
       m_isActive(false),
-      m_needsInitialization(false) {}
+      m_needsInitialization(false),
+      m_finishedImportingOriginIdentifiers(false) {}
 
 String StorageTracker::trackerDatabasePath() {
   ASSERT(!m_databaseGuard.tryLock());
@@ -139,6 +140,18 @@ void StorageTracker::importOriginIdentifiers() {
   m_thread->scheduleTask(LocalStorageTask::createOriginIdentifiersImport());
 }
 
+void StorageTracker::notifyFinishedImportingOriginIdentifiersOnMainThread(
+    void*) {
+  tracker().finishedImportingOriginIdentifiers();
+}
+
+void StorageTracker::finishedImportingOriginIdentifiers() {
+  m_finishedImportingOriginIdentifiers = true;
+  MutexLocker lockClient(m_clientGuard);
+  if (m_client)
+    m_client->didFinishLoadingOrigins();
+}
+
 void StorageTracker::syncImportOriginIdentifiers() {
   ASSERT(m_isActive);
 
@@ -186,6 +199,8 @@ void StorageTracker::syncImportOriginIdentifiers() {
         m_client->dispatchDidModifyOrigin(*it);
     }
   }
+
+  callOnMainThread(notifyFinishedImportingOriginIdentifiersOnMainThread, 0);
 }
 
 void StorageTracker::syncFileSystemAndTrackerDatabase() {
