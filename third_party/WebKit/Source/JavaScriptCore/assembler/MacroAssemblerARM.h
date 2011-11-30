@@ -880,6 +880,11 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void nop() { m_assembler.nop(); }
 
+  static FunctionPtr readCallTarget(CodeLocationCall call) {
+    return FunctionPtr(reinterpret_cast<void (*)()>(
+        ARMAssembler::readCallTarget(call.dataLocation())));
+  }
+
  protected:
   ARMAssembler::Condition ARMCondition(RelationalCondition cond) {
     return static_cast<ARMAssembler::Condition>(cond);
