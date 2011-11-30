@@ -263,6 +263,7 @@ void SubresourceLoader::didFinishLoading(double finishTime) {
       m_resource->url().string().latin1().data());
 
   RefPtr<SubresourceLoader> protect(this);
+  CachedResourceHandle<CachedResource> protectResource(m_resource);
   m_state = Finishing;
   m_resource->setLoadFinishTime(finishTime);
   m_resource->data(resourceData(), true);
@@ -279,6 +280,7 @@ void SubresourceLoader::didFail(const ResourceError& error) {
       m_resource->url().string().latin1().data());
 
   RefPtr<SubresourceLoader> protect(this);
+  CachedResourceHandle<CachedResource> protectResource(m_resource);
   m_state = Finishing;
   m_resource->error(CachedResource::LoadError);
   if (!m_resource->isPreloaded())
