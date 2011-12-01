@@ -616,6 +616,8 @@ class RenderBlock : public RenderBox {
   bool simplifiedLayout();
   void simplifiedNormalFlowLayout();
 
+  void setDesiredColumnCountAndWidth(int, LayoutUnit);
+
   void computeOverflow(LayoutUnit oldClientAfterEdge,
                        bool recomputeFloats = false);
   virtual void addOverflowFromChildren();
@@ -1115,7 +1117,6 @@ class RenderBlock : public RenderBox {
 
   LayoutUnit desiredColumnWidth() const;
   unsigned desiredColumnCount() const;
-  void setDesiredColumnCountAndWidth(int count, LayoutUnit width);
 
   void paintContinuationOutlines(PaintInfo&, const LayoutPoint&);
 
@@ -1139,7 +1140,7 @@ class RenderBlock : public RenderBox {
   // Adjust from painting offsets to the local coords of this renderer
   void offsetForContents(LayoutPoint&) const;
 
-  void calcColumnWidth();
+  virtual void calcColumnWidth();
   bool layoutColumns(bool hasSpecifiedPageLogicalHeight,
                      LayoutUnit pageLogicalHeight,
                      LayoutStateMaintainer&);

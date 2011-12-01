@@ -454,6 +454,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   WebCore::Page::Pagination::Mode paginationMode() const {
     return m_paginationMode;
   }
+  void setPageLength(double);
+  double pageLength() const { return m_pageLength; }
   void setGapBetweenPages(double);
   double gapBetweenPages() const { return m_gapBetweenPages; }
   unsigned pageCount() const { return m_pageCount; }
@@ -1150,6 +1152,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   WebCore::IntSize m_fixedLayoutSize;
 
   WebCore::Page::Pagination::Mode m_paginationMode;
+  double m_pageLength;
   double m_gapBetweenPages;
 
   // If the process backing the web page is alive and kicking.

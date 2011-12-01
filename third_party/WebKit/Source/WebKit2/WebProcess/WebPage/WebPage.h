@@ -298,6 +298,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void setFixedLayoutSize(const WebCore::IntSize&);
 
   void setPaginationMode(uint32_t /* WebCore::Page::Pagination::Mode */);
+  void setPageLength(double);
   void setGapBetweenPages(double);
 
   bool drawsBackground() const { return m_drawsBackground; }
