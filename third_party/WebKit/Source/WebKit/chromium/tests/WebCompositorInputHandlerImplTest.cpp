@@ -25,43 +25,51 @@
 
 #include "config.h"
 
-#include "WebCompositorImpl.h"
+#include "WebCompositorInputHandlerImpl.h"
 
+#include "WebCompositor.h"
 #include "cc/CCSingleThreadProxy.h"
 
 #include <gtest/gtest.h>
 #include <wtf/OwnPtr.h>
 
-using WebKit::WebCompositor;
-using WebKit::WebCompositorImpl;
+using WebKit::WebCompositorInputHandler;
+using WebKit::WebCompositorInputHandlerImpl;
 
 namespace {
 
-TEST(WebCompositorImpl, fromIdentifier) {
+TEST(WebCompositorInputHandlerImpl, fromIdentifier) {
+  WebKit::WebCompositor::initialize(0);
 #ifndef NDEBUG
-  // WebCompositor APIs can only be called from the compositor thread.
+  // WebCompositorInputHandler APIs can only be called from the compositor
+  // thread.
   WebCore::DebugScopedSetImplThread alwaysImplThread;
 #endif
 
-  // Before creating any WebCompositors, lookups for any value should fail and
-  // not crash.
-  EXPECT_EQ(0, WebCompositor::fromIdentifier(2));
-  EXPECT_EQ(0, WebCompositor::fromIdentifier(0));
-  EXPECT_EQ(0, WebCompositor::fromIdentifier(-1));
+  // Before creating any WebCompositorInputHandlers, lookups for any value
+  // should fail and not crash.
+  EXPECT_EQ(0, WebCompositorInputHandler::fromIdentifier(2));
+  EXPECT_EQ(0, WebCompositorInputHandler::fromIdentifier(0));
+  EXPECT_EQ(0, WebCompositorInputHandler::fromIdentifier(-1));
 
   int compositorIdentifier = -1;
   {
-    OwnPtr<WebCompositorImpl> comp = WebCompositorImpl::create(0);
+    OwnPtr<WebCompositorInputHandlerImpl> comp =
+        WebCompositorInputHandlerImpl::create(0);
     compositorIdentifier = comp->identifier();
     // The compositor we just created should be locatable.
-    EXPECT_EQ(comp.get(), WebCompositor::fromIdentifier(compositorIdentifier));
+    EXPECT_EQ(comp.get(),
+              WebCompositorInputHandler::fromIdentifier(compositorIdentifier));
 
     // But nothing else.
-    EXPECT_EQ(0, WebCompositor::fromIdentifier(comp->identifier() + 10));
+    EXPECT_EQ(
+        0, WebCompositorInputHandler::fromIdentifier(comp->identifier() + 10));
   }
 
   // After the compositor is destroyed, its entry should be removed from the
   // map.
-  EXPECT_EQ(0, WebCompositor::fromIdentifier(compositorIdentifier));
+  EXPECT_EQ(0, WebCompositorInputHandler::fromIdentifier(compositorIdentifier));
+
+  WebKit::WebCompositor::shutdown();
 }
 }
