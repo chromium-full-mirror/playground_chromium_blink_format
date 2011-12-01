@@ -34,7 +34,7 @@
 namespace WTF {
 
 bool ArrayBuffer::transfer(ArrayBufferContents& result,
-                           Vector<ArrayBufferView*>& neuteredViews) {
+                           Vector<RefPtr<ArrayBufferView>>& neuteredViews) {
   RefPtr<ArrayBuffer> keepAlive(this);
 
   if (!m_contents.m_data) {

@@ -87,7 +87,9 @@ class ArrayBuffer : public RefCounted<ArrayBuffer> {
   void addView(ArrayBufferView*);
   void removeView(ArrayBufferView*);
 
-  bool transfer(ArrayBufferContents&, Vector<ArrayBufferView*>& neuteredViews);
+  bool transfer(ArrayBufferContents&,
+                Vector<RefPtr<ArrayBufferView>>& neuteredViews);
+  bool isNeutered() { return !m_contents.m_data; }
 
   ~ArrayBuffer() {}
 
