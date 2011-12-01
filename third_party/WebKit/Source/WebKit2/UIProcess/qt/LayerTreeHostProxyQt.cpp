@@ -611,6 +611,7 @@ void LayerTreeHostProxy::didRenderFrame() {
       Messages::LayerTreeHost::RenderNextFrame(),
       m_drawingAreaProxy->page()->pageID());
   pushUpdateToQueue(FlushLayerChangesMessage::create());
+  updateViewport();
 }
 
 void LayerTreeHostProxy::createDirectlyCompositedImage(
