@@ -50,7 +50,6 @@ class CSSFontFace;
 class CSSFontFaceRule;
 class CSSImageGeneratorValue;
 class CSSImageValue;
-class CSSRegionStyleRule;
 class CSSRuleList;
 class CSSSelector;
 class CSSStyleApplyProperty;
@@ -80,6 +79,7 @@ class StyledElement;
 class WebKitCSSKeyframeRule;
 class WebKitCSSKeyframesRule;
 class WebKitCSSFilterValue;
+class WebKitCSSRegionRule;
 class WebKitCSSShaderValue;
 
 class MediaQueryResult {
@@ -256,7 +256,7 @@ class CSSStyleSelector {
 
   void addKeyframeStyle(PassRefPtr<WebKitCSSKeyframesRule>);
   void addPageStyle(PassRefPtr<CSSPageRule>);
-  void addRegionStyleRule(PassRefPtr<CSSRegionStyleRule>);
+  void addRegionStyleRule(PassRefPtr<WebKitCSSRegionRule>);
 
   bool checkRegionStyle(Element*);
 
@@ -382,7 +382,7 @@ class CSSStyleSelector {
       KeyframesRuleMap;
   KeyframesRuleMap m_keyframesRuleMap;
 
-  typedef Vector<RefPtr<CSSRegionStyleRule>> RegionStyleRules;
+  typedef Vector<RefPtr<WebKitCSSRegionRule>> RegionStyleRules;
   RegionStyleRules m_regionStyleRules;
 
  public:

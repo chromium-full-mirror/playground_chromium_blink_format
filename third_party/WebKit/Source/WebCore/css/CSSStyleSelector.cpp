@@ -47,7 +47,6 @@
 #include "CSSPrimitiveValueMappings.h"
 #include "CSSPropertyNames.h"
 #include "CSSReflectValue.h"
-#include "CSSRegionStyleRule.h"
 #include "CSSRuleList.h"
 #include "CSSSelector.h"
 #include "CSSSelectorList.h"
@@ -110,6 +109,7 @@
 #endif
 #include "WebKitCSSKeyframeRule.h"
 #include "WebKitCSSKeyframesRule.h"
+#include "WebKitCSSRegionRule.h"
 #include "WebKitCSSTransformValue.h"
 #include "WebKitFontFamilyNames.h"
 #include "XMLNames.h"
@@ -475,7 +475,7 @@ CSSStyleSelector::CSSStyleSelector(
 }
 
 void CSSStyleSelector::addRegionStyleRule(
-    PassRefPtr<CSSRegionStyleRule> regionStyleRule) {
+    PassRefPtr<WebKitCSSRegionRule> regionStyleRule) {
   m_regionStyleRules.append(regionStyleRule);
 }
 
@@ -1879,7 +1879,7 @@ bool CSSStyleSelector::checkRegionStyle(Element* e) {
   m_checker.clearHasUnknownPseudoElements();
   m_checker.setPseudoStyle(NOPSEUDO);
 
-  for (Vector<RefPtr<CSSRegionStyleRule>>::iterator it =
+  for (Vector<RefPtr<WebKitCSSRegionRule>>::iterator it =
            m_regionStyleRules.begin();
        it != m_regionStyleRules.end(); ++it) {
     const CSSSelectorList& regionSelectorList = (*it)->selectorList();
@@ -2194,7 +2194,8 @@ void RuleSet::addRulesFromSheet(CSSStyleSheet* sheet,
       styleSelector->addKeyframeStyle(
           static_cast<WebKitCSSKeyframesRule*>(rule));
     else if (rule->isRegionStyleRule() && styleSelector)
-      styleSelector->addRegionStyleRule(static_cast<CSSRegionStyleRule*>(rule));
+      styleSelector->addRegionStyleRule(
+          static_cast<WebKitCSSRegionRule*>(rule));
   }
   if (m_autoShrinkToFitEnabled)
     shrinkToFit();

@@ -29,13 +29,13 @@
 
 #include "config.h"
 
-#include "CSSRegionStyleRule.h"
+#include "WebKitCSSRegionRule.h"
 
 #include "CSSParserValues.h"
 #include "CSSRuleList.h"
 
 namespace WebCore {
-CSSRegionStyleRule::CSSRegionStyleRule(
+WebKitCSSRegionRule::WebKitCSSRegionRule(
     CSSStyleSheet* parent,
     Vector<OwnPtr<CSSParserSelector>>* selectors,
     PassRefPtr<CSSRuleList> rules)
@@ -46,12 +46,12 @@ CSSRegionStyleRule::CSSRegionStyleRule(
   m_selectorList.adoptSelectorVector(*selectors);
 }
 
-CSSRegionStyleRule::~CSSRegionStyleRule() {
+WebKitCSSRegionRule::~WebKitCSSRegionRule() {
   for (unsigned index = 0; index < m_ruleList->length(); ++index)
     m_ruleList->item(index)->setParentRule(0);
 }
 
-String CSSRegionStyleRule::cssText() const {
+String WebKitCSSRegionRule::cssText() const {
   String result = "@-webkit-region ";
 
   // First add the selectors.
