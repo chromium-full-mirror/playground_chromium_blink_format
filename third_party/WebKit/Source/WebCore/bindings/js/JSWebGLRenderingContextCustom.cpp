@@ -56,6 +56,7 @@
 #include "OESTextureFloat.h"
 #include "OESVertexArrayObject.h"
 #include "WebGLBuffer.h"
+#include "WebGLCompressedTextures.h"
 #include "WebGLDebugRendererInfo.h"
 #include "WebGLDebugShaders.h"
 #include "WebGLExtension.h"
@@ -198,6 +199,9 @@ static JSValue toJS(ExecState* exec,
     case WebGLExtension::WebGLDebugShadersName:
       return toJS(exec, globalObject,
                   static_cast<WebGLDebugShaders*>(extension));
+    case WebGLExtension::WebKitWebGLCompressedTexturesName:
+      return toJS(exec, globalObject,
+                  static_cast<WebGLCompressedTextures*>(extension));
   }
   ASSERT_NOT_REACHED();
   return jsNull();

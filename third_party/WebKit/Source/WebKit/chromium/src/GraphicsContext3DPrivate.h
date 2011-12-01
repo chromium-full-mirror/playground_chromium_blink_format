@@ -172,6 +172,23 @@ class GraphicsContext3DPrivate {
                  GC3Dboolean alpha);
   void compileShader(Platform3DObject);
 
+  void compressedTexImage2D(GC3Denum target,
+                            GC3Dint level,
+                            GC3Denum internalformat,
+                            GC3Dsizei width,
+                            GC3Dsizei height,
+                            GC3Dint border,
+                            GC3Dsizei imageSize,
+                            const void* data);
+  void compressedTexSubImage2D(GC3Denum target,
+                               GC3Dint level,
+                               GC3Dint xoffset,
+                               GC3Dint yoffset,
+                               GC3Dsizei width,
+                               GC3Dsizei height,
+                               GC3Denum format,
+                               GC3Dsizei imageSize,
+                               const void* data);
   void copyTexImage2D(GC3Denum target,
                       GC3Dint level,
                       GC3Denum internalformat,

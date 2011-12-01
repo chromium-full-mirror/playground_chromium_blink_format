@@ -41,6 +41,8 @@ class WebGLExtension {
     OESVertexArrayObjectName,
     WebGLDebugRendererInfoName,
     WebGLDebugShadersName,
+    WebKitWebGLCompressedTexturesName,  // WEBKIT_ prefix until extension is
+                                        // official
   };
 
   void ref() { m_context->ref(); }

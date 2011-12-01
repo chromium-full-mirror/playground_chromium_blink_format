@@ -280,6 +280,23 @@ class WebGraphicsContext3D : public WebNonCopyable {
                          WGC3Dboolean alpha) = 0;
   virtual void compileShader(WebGLId shader) = 0;
 
+  virtual void compressedTexImage2D(WGC3Denum target,
+                                    WGC3Dint level,
+                                    WGC3Denum internalformat,
+                                    WGC3Dsizei width,
+                                    WGC3Dsizei height,
+                                    WGC3Dint border,
+                                    WGC3Dsizei imageSize,
+                                    const void* data) = 0;
+  virtual void compressedTexSubImage2D(WGC3Denum target,
+                                       WGC3Dint level,
+                                       WGC3Dint xoffset,
+                                       WGC3Dint yoffset,
+                                       WGC3Dsizei width,
+                                       WGC3Dsizei height,
+                                       WGC3Denum format,
+                                       WGC3Dsizei imageSize,
+                                       const void* data) = 0;
   virtual void copyTexImage2D(WGC3Denum target,
                               WGC3Dint level,
                               WGC3Denum internalformat,
