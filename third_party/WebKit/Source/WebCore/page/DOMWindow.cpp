@@ -1346,9 +1346,10 @@ PassRefPtr<CSSStyleDeclaration> DOMWindow::getComputedStyle(
   return computedStyle(elt, false, pseudoElt);
 }
 
-PassRefPtr<CSSRuleList> DOMWindow::getMatchedCSSRules(Element* element,
-                                                      const String&,
-                                                      bool authorOnly) const {
+PassRefPtr<CSSRuleList> DOMWindow::getMatchedCSSRules(
+    Element* element,
+    const String& pseudoElement,
+    bool authorOnly) const {
   if (!isCurrentlyDisplayedInFrame())
     return 0;
 
@@ -1360,8 +1361,11 @@ PassRefPtr<CSSRuleList> DOMWindow::getMatchedCSSRules(Element* element,
       rulesToInclude |= CSSStyleSelector::CrossOriginCSSRules;
   }
 
-  return m_frame->document()->styleSelector()->styleRulesForElement(
-      element, rulesToInclude);
+  PseudoId pseudoId =
+      CSSSelector::pseudoId(CSSSelector::parsePseudoType(pseudoElement));
+
+  return m_frame->document()->styleSelector()->pseudoStyleRulesForElement(
+      element, pseudoId, rulesToInclude);
 }
 
 PassRefPtr<WebKitPoint> DOMWindow::webkitConvertPointFromNodeToPage(
