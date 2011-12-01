@@ -117,7 +117,7 @@ bool JSTestNamedConstructorConstructor::getOwnPropertyDescriptor(
 }
 
 const ClassInfo JSTestNamedConstructorNamedConstructor::s_info = {
-    "TestNamedConstructorConstructor", &DOMConstructorObject::s_info, 0, 0,
+    "AudioConstructor", &DOMConstructorObject::s_info, 0, 0,
     CREATE_METHOD_TABLE(JSTestNamedConstructorNamedConstructor)};
 
 JSTestNamedConstructorNamedConstructor::JSTestNamedConstructorNamedConstructor(
