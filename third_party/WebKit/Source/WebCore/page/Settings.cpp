@@ -252,7 +252,14 @@ Settings::Settings(Page* page)
       ,
       m_suppressIncrementalRendering(false),
       m_backspaceKeyNavigationEnabled(true),
-      m_visualWordMovementEnabled(false),
+      m_visualWordMovementEnabled(false)
+#if ENABLE(VIDEO_TRACK)
+      ,
+      m_shouldDisplaySubtitles(false),
+      m_shouldDisplayCaptions(false),
+      m_shouldDisplayTextDescriptions(false)
+#endif
+      ,
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {
