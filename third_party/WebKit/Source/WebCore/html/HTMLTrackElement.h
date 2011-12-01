@@ -30,6 +30,7 @@
 
 #include "HTMLElement.h"
 #include "LoadableTextTrack.h"
+#include "TextTrack.h"
 
 namespace WebCore {
 
@@ -55,15 +56,14 @@ class HTMLTrackElement : public HTMLElement, public TextTrackClient {
   void setIsDefault(bool);
 
   enum ReadyState { NONE = 0, LOADING = 1, LOADED = 2, TRACK_ERROR = 3 };
-  ReadyState readyState() const { return m_readyState; }
+  ReadyState readyState();
+  void setReadyState(ReadyState);
 
   TextTrack* track();
 
   void scheduleLoad();
   virtual bool canLoadUrl(LoadableTextTrack*, const KURL&);
   virtual void didCompleteLoad(LoadableTextTrack*, bool /* loadingFailed */);
-
-  void setReadyState(ReadyState);
 
  private:
   HTMLTrackElement(const QualifiedName&, Document*);
@@ -93,7 +93,6 @@ class HTMLTrackElement : public HTMLElement, public TextTrackClient {
 
   LoadableTextTrack* ensureTrack();
 
-  HTMLTrackElement::ReadyState m_readyState;
   RefPtr<LoadableTextTrack> m_track;
 };
 }

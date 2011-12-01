@@ -77,7 +77,8 @@ TextTrack::TextTrack(ScriptExecutionContext* context,
       m_language(language),
       m_mode(TextTrack::HIDDEN),
       m_client(client),
-      m_trackType(type) {
+      m_trackType(type),
+      m_readinessState(NotLoaded) {
   setKind(kind);
 }
 
