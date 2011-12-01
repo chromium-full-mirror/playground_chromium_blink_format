@@ -63,7 +63,8 @@ class CloseEvent : public Event {
   unsigned short code() const { return m_code; }
   String reason() const { return m_reason; }
 
-  virtual const AtomicString& interfaceName() const {
+  // Event function.
+  virtual const AtomicString& interfaceName() const OVERRIDE {
     return eventNames().interfaceForCloseEvent;
   }
 
