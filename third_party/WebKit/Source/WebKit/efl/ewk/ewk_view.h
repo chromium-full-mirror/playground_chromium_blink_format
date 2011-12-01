@@ -154,10 +154,10 @@ struct _Ewk_View_Smart_Class {
   void (*zoom_weak_smooth_scale_set)(Ewk_View_Smart_Data* sd,
                                      Eina_Bool smooth_scale);
   void (*bg_color_set)(Ewk_View_Smart_Data* sd,
-                       unsigned char r,
-                       unsigned char g,
-                       unsigned char b,
-                       unsigned char a);
+                       unsigned char red,
+                       unsigned char green,
+                       unsigned char blue,
+                       unsigned char alpha);
   void (*flush)(Ewk_View_Smart_Data* sd);
   Eina_Bool (*pre_render_region)(Ewk_View_Smart_Data* sd,
                                  Evas_Coord x,
