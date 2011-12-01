@@ -156,11 +156,10 @@ CSSMutableStyleDeclaration::CSSMutableStyleDeclaration(
 
 CSSMutableStyleDeclaration::~CSSMutableStyleDeclaration() {}
 
-void CSSMutableStyleDeclaration::copyPropertiesAndStrictnessFrom(
+void CSSMutableStyleDeclaration::copyPropertiesFrom(
     const CSSMutableStyleDeclaration& other) {
   ASSERT(!m_iteratorCount);
   m_properties = other.m_properties;
-  m_strictParsing = other.m_strictParsing;
 }
 
 String CSSMutableStyleDeclaration::getPropertyValue(int propertyID) const {
