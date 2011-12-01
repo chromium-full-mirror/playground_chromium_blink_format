@@ -28,6 +28,10 @@
 #include "KURL.h"
 #include "PopupMenu.h"
 
+#if ENABLE(NOTIFICATIONS)
+#include "NotificationPresenter.h"
+#endif
+
 typedef struct _Evas_Object Evas_Object;
 
 namespace WebCore {
@@ -124,7 +128,7 @@ class ChromeClientEfl : public ChromeClient {
 #endif
 
 #if ENABLE(NOTIFICATIONS)
-  virtual NotificationPresenter* notificationPresenter() const;
+  virtual WebCore::NotificationPresenter* notificationPresenter() const;
 #endif
 
   virtual void reachedMaxAppCacheSize(int64_t spaceNeeded);
