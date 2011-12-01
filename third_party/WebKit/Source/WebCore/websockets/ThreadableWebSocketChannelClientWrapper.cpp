@@ -116,45 +116,38 @@ void ThreadableWebSocketChannelClientWrapper::clearClient() {
 }
 
 void ThreadableWebSocketChannelClientWrapper::didConnect() {
-  m_pendingTasks.append(createCallbackTask(
-      &ThreadableWebSocketChannelClientWrapper::didConnectCallback,
-      AllowCrossThreadAccess(this)));
+  m_pendingTasks.append(createCallbackTask(&didConnectCallback, this));
   if (!m_suspended)
     processPendingTasks();
 }
 
 void ThreadableWebSocketChannelClientWrapper::didReceiveMessage(
     const String& message) {
-  m_pendingTasks.append(createCallbackTask(
-      &ThreadableWebSocketChannelClientWrapper::didReceiveMessageCallback,
-      AllowCrossThreadAccess(this), message));
+  m_pendingTasks.append(
+      createCallbackTask(&didReceiveMessageCallback, this, message));
   if (!m_suspended)
     processPendingTasks();
 }
 
 void ThreadableWebSocketChannelClientWrapper::didReceiveBinaryData(
     PassOwnPtr<Vector<char>> binaryData) {
-  m_pendingTasks.append(createCallbackTask(
-      &ThreadableWebSocketChannelClientWrapper::didReceiveBinaryDataCallback,
-      AllowCrossThreadAccess(this), binaryData));
+  m_pendingTasks.append(
+      createCallbackTask(&didReceiveBinaryDataCallback, this, binaryData));
   if (!m_suspended)
     processPendingTasks();
 }
 
 void ThreadableWebSocketChannelClientWrapper::didUpdateBufferedAmount(
     unsigned long bufferedAmount) {
-  m_pendingTasks.append(createCallbackTask(
-      &ThreadableWebSocketChannelClientWrapper::didUpdateBufferedAmountCallback,
-      AllowCrossThreadAccess(this), bufferedAmount));
+  m_pendingTasks.append(createCallbackTask(&didUpdateBufferedAmountCallback,
+                                           this, bufferedAmount));
   if (!m_suspended)
     processPendingTasks();
 }
 
 void ThreadableWebSocketChannelClientWrapper::didStartClosingHandshake() {
   m_pendingTasks.append(
-      createCallbackTask(&ThreadableWebSocketChannelClientWrapper::
-                             didStartClosingHandshakeCallback,
-                         AllowCrossThreadAccess(this)));
+      createCallbackTask(&didStartClosingHandshakeCallback, this));
   if (!m_suspended)
     processPendingTasks();
 }
@@ -165,10 +158,9 @@ void ThreadableWebSocketChannelClientWrapper::didClose(
         closingHandshakeCompletion,
     unsigned short code,
     const String& reason) {
-  m_pendingTasks.append(createCallbackTask(
-      &ThreadableWebSocketChannelClientWrapper::didCloseCallback,
-      AllowCrossThreadAccess(this), unhandledBufferedAmount,
-      closingHandshakeCompletion, code, reason));
+  m_pendingTasks.append(
+      createCallbackTask(&didCloseCallback, this, unhandledBufferedAmount,
+                         closingHandshakeCompletion, code, reason));
   if (!m_suspended)
     processPendingTasks();
 }
@@ -194,7 +186,7 @@ void ThreadableWebSocketChannelClientWrapper::processPendingTasks() {
 
 void ThreadableWebSocketChannelClientWrapper::didConnectCallback(
     ScriptExecutionContext* context,
-    ThreadableWebSocketChannelClientWrapper* wrapper) {
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> wrapper) {
   ASSERT_UNUSED(context, !context);
   if (wrapper->m_client)
     wrapper->m_client->didConnect();
@@ -202,7 +194,7 @@ void ThreadableWebSocketChannelClientWrapper::didConnectCallback(
 
 void ThreadableWebSocketChannelClientWrapper::didReceiveMessageCallback(
     ScriptExecutionContext* context,
-    ThreadableWebSocketChannelClientWrapper* wrapper,
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> wrapper,
     const String& message) {
   ASSERT_UNUSED(context, !context);
   if (wrapper->m_client)
@@ -211,7 +203,7 @@ void ThreadableWebSocketChannelClientWrapper::didReceiveMessageCallback(
 
 void ThreadableWebSocketChannelClientWrapper::didReceiveBinaryDataCallback(
     ScriptExecutionContext* context,
-    ThreadableWebSocketChannelClientWrapper* wrapper,
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> wrapper,
     PassOwnPtr<Vector<char>> binaryData) {
   ASSERT_UNUSED(context, !context);
   if (wrapper->m_client)
@@ -220,7 +212,7 @@ void ThreadableWebSocketChannelClientWrapper::didReceiveBinaryDataCallback(
 
 void ThreadableWebSocketChannelClientWrapper::didUpdateBufferedAmountCallback(
     ScriptExecutionContext* context,
-    ThreadableWebSocketChannelClientWrapper* wrapper,
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> wrapper,
     unsigned long bufferedAmount) {
   ASSERT_UNUSED(context, !context);
   if (wrapper->m_client)
@@ -229,7 +221,7 @@ void ThreadableWebSocketChannelClientWrapper::didUpdateBufferedAmountCallback(
 
 void ThreadableWebSocketChannelClientWrapper::didStartClosingHandshakeCallback(
     ScriptExecutionContext* context,
-    ThreadableWebSocketChannelClientWrapper* wrapper) {
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> wrapper) {
   ASSERT_UNUSED(context, !context);
   if (wrapper->m_client)
     wrapper->m_client->didStartClosingHandshake();
@@ -237,7 +229,7 @@ void ThreadableWebSocketChannelClientWrapper::didStartClosingHandshakeCallback(
 
 void ThreadableWebSocketChannelClientWrapper::didCloseCallback(
     ScriptExecutionContext* context,
-    ThreadableWebSocketChannelClientWrapper* wrapper,
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> wrapper,
     unsigned long unhandledBufferedAmount,
     WebSocketChannelClient::ClosingHandshakeCompletionStatus
         closingHandshakeCompletion,
