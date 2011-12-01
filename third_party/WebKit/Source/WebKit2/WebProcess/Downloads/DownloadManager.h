@@ -57,7 +57,6 @@ class DownloadManager {
                                WebPage* initiatingPage,
                                WebCore::ResourceHandle*,
                                const WebCore::ResourceRequest&,
-                               const WebCore::ResourceRequest& initialRequest,
                                const WebCore::ResourceResponse&);
 
   void cancelDownload(uint64_t downloadID);

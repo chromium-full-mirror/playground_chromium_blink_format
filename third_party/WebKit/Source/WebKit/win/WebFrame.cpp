@@ -1844,7 +1844,6 @@ void WebFrame::dispatchUnableToImplementPolicy(const ResourceError& error) {
 
 void WebFrame::download(ResourceHandle* handle,
                         const ResourceRequest& request,
-                        const ResourceRequest&,
                         const ResourceResponse& response) {
   COMPtr<IWebDownloadDelegate> downloadDelegate;
   COMPtr<IWebView> webView;

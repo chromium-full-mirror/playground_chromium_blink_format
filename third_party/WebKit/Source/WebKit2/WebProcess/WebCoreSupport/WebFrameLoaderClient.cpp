@@ -1337,9 +1337,8 @@ bool WebFrameLoaderClient::canCachePage() const {
 
 void WebFrameLoaderClient::download(ResourceHandle* handle,
                                     const ResourceRequest& request,
-                                    const ResourceRequest& initialRequest,
                                     const ResourceResponse& response) {
-  m_frame->convertHandleToDownload(handle, request, initialRequest, response);
+  m_frame->convertHandleToDownload(handle, request, response);
 }
 
 PassRefPtr<Frame> WebFrameLoaderClient::createFrame(

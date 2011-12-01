@@ -267,7 +267,6 @@ class FrameLoaderClientEfl : public FrameLoaderClient {
   virtual bool canCachePage() const;
   virtual void download(ResourceHandle*,
                         const ResourceRequest&,
-                        const ResourceRequest&,
                         const ResourceResponse&);
 
   virtual PassRefPtr<WebCore::FrameNetworkingContext> createNetworkingContext();

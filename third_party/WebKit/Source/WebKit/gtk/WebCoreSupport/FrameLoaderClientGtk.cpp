@@ -1176,7 +1176,6 @@ void FrameLoaderClient::dispatchDidFailLoad(const ResourceError& error) {
 
 void FrameLoaderClient::download(ResourceHandle* handle,
                                  const ResourceRequest& request,
-                                 const ResourceRequest&,
                                  const ResourceResponse& response) {
   GRefPtr<WebKitNetworkRequest> networkRequest(adoptGRef(kitNew(request)));
   WebKitWebView* view = getViewFromFrame(m_frame);

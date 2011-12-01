@@ -148,7 +148,6 @@ void Download::start(WebPage*) {
 
 void Download::startWithHandle(WebPage*,
                                ResourceHandle* handle,
-                               const ResourceRequest& initialRequest,
                                const ResourceResponse& response) {
   ASSERT(!m_download);
 
@@ -175,8 +174,8 @@ void Download::startWithHandle(WebPage*,
       didFailCallback};
 
   m_download.adoptCF(CFURLDownloadCreateAndStartWithLoadingConnection(
-      0, connection, initialRequest.cfURLRequest(), response.cfURLResponse(),
-      &client));
+      0, connection, handle->firstRequest().cfURLRequest(),
+      response.cfURLResponse(), &client));
 
   // It is possible for CFURLDownloadCreateAndStartWithLoadingConnection() to
   // fail if the passed in CFURLConnection is not in a "downloadable state"

@@ -231,12 +231,11 @@ void WebFrame::startDownload(const WebCore::ResourceRequest& request) {
 
 void WebFrame::convertHandleToDownload(ResourceHandle* handle,
                                        const ResourceRequest& request,
-                                       const ResourceRequest& initialRequest,
                                        const ResourceResponse& response) {
   ASSERT(m_policyDownloadID);
 
-  DownloadManager::shared().convertHandleToDownload(
-      m_policyDownloadID, page(), handle, request, initialRequest, response);
+  DownloadManager::shared().convertHandleToDownload(m_policyDownloadID, page(),
+                                                    handle, request, response);
   m_policyDownloadID = 0;
 }
 

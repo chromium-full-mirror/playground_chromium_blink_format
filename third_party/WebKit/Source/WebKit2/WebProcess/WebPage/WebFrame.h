@@ -79,7 +79,6 @@ class WebFrame : public APIObject {
   void startDownload(const WebCore::ResourceRequest&);
   void convertHandleToDownload(WebCore::ResourceHandle*,
                                const WebCore::ResourceRequest&,
-                               const WebCore::ResourceRequest& initialRequest,
                                const WebCore::ResourceResponse&);
 
   String source() const;

@@ -765,7 +765,6 @@ void FrameLoaderClientEfl::dispatchDidFailLoad(const ResourceError& err) {
 
 void FrameLoaderClientEfl::download(ResourceHandle*,
                                     const ResourceRequest& request,
-                                    const ResourceRequest&,
                                     const ResourceResponse&) {
   if (!m_view)
     return;

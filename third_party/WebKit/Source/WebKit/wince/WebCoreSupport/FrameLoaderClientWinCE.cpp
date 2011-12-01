@@ -513,7 +513,6 @@ void FrameLoaderClientWinCE::dispatchDidFailLoad(const ResourceError&) {
 
 void FrameLoaderClientWinCE::download(ResourceHandle*,
                                       const WebCore::ResourceRequest&,
-                                      const WebCore::ResourceRequest&,
                                       const WebCore::ResourceResponse&) {
   notImplemented();
 }

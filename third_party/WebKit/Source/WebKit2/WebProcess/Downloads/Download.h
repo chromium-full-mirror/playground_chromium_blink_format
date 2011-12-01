@@ -84,7 +84,6 @@ class Download : public CoreIPC::MessageSender<Download> {
   void start(WebPage* initiatingWebPage);
   void startWithHandle(WebPage* initiatingPage,
                        WebCore::ResourceHandle*,
-                       const WebCore::ResourceRequest& initialRequest,
                        const WebCore::ResourceResponse&);
   void cancel();
 

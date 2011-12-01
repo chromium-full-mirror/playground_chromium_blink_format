@@ -51,7 +51,6 @@ void Download::start(WebPage* initiatingWebPage) {
 
 void Download::startWithHandle(WebPage* initiatingPage,
                                ResourceHandle* handle,
-                               const ResourceRequest& initialRequest,
                                const ResourceResponse& resp) {
   ASSERT(!m_qtDownloader);
   m_qtDownloader = new QtFileDownloader(

@@ -39,7 +39,6 @@ void Download::start(WebPage* initiatingWebPage) {
 
 void Download::startWithHandle(WebPage* initiatingPage,
                                ResourceHandle*,
-                               const ResourceRequest& initialRequest,
                                const ResourceResponse&) {
   notImplemented();
 }

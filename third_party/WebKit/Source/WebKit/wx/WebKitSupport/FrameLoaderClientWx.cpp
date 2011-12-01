@@ -618,7 +618,6 @@ WTF::PassRefPtr<DocumentLoader> FrameLoaderClientWx::createDocumentLoader(
 
 void FrameLoaderClientWx::download(ResourceHandle*,
                                    const ResourceRequest&,
-                                   const ResourceRequest&,
                                    const ResourceResponse&) {
   notImplemented();
 }

@@ -139,7 +139,6 @@ void Download::start(WebPage* initiatingWebPage) {
 
 void Download::startWithHandle(WebPage* initiatingPage,
                                ResourceHandle* resourceHandle,
-                               const ResourceRequest& initialRequest,
                                const ResourceResponse&) {
   ASSERT(m_downloadClient);
   ASSERT(m_resourceHandle);
