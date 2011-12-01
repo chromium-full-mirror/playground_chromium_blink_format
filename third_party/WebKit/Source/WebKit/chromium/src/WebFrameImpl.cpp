@@ -415,8 +415,8 @@ class ChromePrintContext : public PrintContext {
                                 float footerHeight,
                                 float userScaleFactor,
                                 float& outPageHeight) {
-    return PrintContext::computePageRects(printRect, headerHeight, footerHeight,
-                                          userScaleFactor, outPageHeight);
+    PrintContext::computePageRects(printRect, headerHeight, footerHeight,
+                                   userScaleFactor, outPageHeight);
   }
 
   virtual int pageCount() const { return PrintContext::pageCount(); }
