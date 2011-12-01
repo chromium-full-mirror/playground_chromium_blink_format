@@ -101,6 +101,13 @@ void WebPopupMenuProxyGtk::showPopupMenu(const IntRect& rect,
           ? m_client->currentlyProcessedMouseDownEvent()->nativeEvent()
           : 0);
 
+  // PopupMenu can fail to open when there is no mouse grab.
+  // Ensure WebCore does not go into some pesky state.
+  if (!gtk_widget_get_visible(m_popup->platformMenu())) {
+    m_client->failedToShowPopupMenu();
+    return;
+  }
+
   // WebPageProxy expects the menu to run in a nested run loop, since it
   // invalidates the
   // menu right after calling WebPopupMenuProxy::showPopupMenu().

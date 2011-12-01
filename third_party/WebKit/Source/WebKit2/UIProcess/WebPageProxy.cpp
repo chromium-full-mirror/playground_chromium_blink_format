@@ -2649,6 +2649,12 @@ NativeWebMouseEvent* WebPageProxy::currentlyProcessedMouseDownEvent() {
   return m_currentlyProcessedMouseDownEvent.get();
 }
 
+#if PLATFORM(GTK)
+void WebPageProxy::failedToShowPopupMenu() {
+  process()->send(Messages::WebPage::FailedToShowPopupMenu(), m_pageID);
+}
+#endif
+
 void WebPageProxy::showPopupMenu(const IntRect& rect,
                                  uint64_t textDirection,
                                  const Vector<WebPopupItem>& items,
