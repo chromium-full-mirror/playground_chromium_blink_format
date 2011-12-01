@@ -48,7 +48,8 @@ IDBIndexBackendImpl::IDBIndexBackendImpl(
     const String& name,
     const String& storeName,
     const String& keyPath,
-    bool unique)
+    bool unique,
+    bool multientry)
     : m_backingStore(backingStore),
       m_databaseId(databaseId),
       m_objectStoreBackend(objectStoreBackend),
@@ -56,7 +57,8 @@ IDBIndexBackendImpl::IDBIndexBackendImpl(
       m_name(name),
       m_storeName(storeName),
       m_keyPath(keyPath),
-      m_unique(unique) {}
+      m_unique(unique),
+      m_multientry(multientry) {}
 
 IDBIndexBackendImpl::IDBIndexBackendImpl(
     IDBBackingStore* backingStore,
@@ -65,7 +67,8 @@ IDBIndexBackendImpl::IDBIndexBackendImpl(
     const String& name,
     const String& storeName,
     const String& keyPath,
-    bool unique)
+    bool unique,
+    bool multientry)
     : m_backingStore(backingStore),
       m_databaseId(databaseId),
       m_objectStoreBackend(objectStoreBackend),
@@ -73,7 +76,8 @@ IDBIndexBackendImpl::IDBIndexBackendImpl(
       m_name(name),
       m_storeName(storeName),
       m_keyPath(keyPath),
-      m_unique(unique) {}
+      m_unique(unique),
+      m_multientry(multientry) {}
 
 IDBIndexBackendImpl::~IDBIndexBackendImpl() {}
 

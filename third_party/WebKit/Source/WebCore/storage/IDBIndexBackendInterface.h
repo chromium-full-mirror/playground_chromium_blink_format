@@ -50,6 +50,7 @@ class IDBIndexBackendInterface
   virtual String storeName() = 0;
   virtual String keyPath() = 0;
   virtual bool unique() = 0;
+  virtual bool multientry() = 0;
 
   virtual void openCursor(PassRefPtr<IDBKeyRange>,
                           unsigned short direction,

@@ -132,6 +132,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendProxy::createIndex(
     const String& name,
     const String& keyPath,
     bool unique,
+    bool multientry,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
   // The transaction pointer is guaranteed to be a pointer to a proxy object as,
@@ -140,7 +141,8 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendProxy::createIndex(
   IDBTransactionBackendProxy* transactionProxy =
       static_cast<IDBTransactionBackendProxy*>(transaction);
   OwnPtr<WebIDBIndex> index = adoptPtr(m_webIDBObjectStore->createIndex(
-      name, keyPath, unique, *transactionProxy->getWebIDBTransaction(), ec));
+      name, keyPath, unique, multientry,
+      *transactionProxy->getWebIDBTransaction(), ec));
   if (!index)
     return 0;
   return IDBIndexBackendProxy::create(index.release());

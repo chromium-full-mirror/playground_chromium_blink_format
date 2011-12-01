@@ -365,7 +365,7 @@ void IDBLevelDBBackingStore::getObjectStores(
       LOG_ERROR("Internal Indexed DB error.");
       return;
     }
-    // FIXME: Add encode/decode functions for bools
+    // FIXME: Add encode/decode functions for bools.
     bool autoIncrement = *it->value().begin();
 
     it->next();  // Is evicatble.
@@ -388,7 +388,7 @@ void IDBLevelDBBackingStore::getObjectStores(
 
     it->next();  // [optional] has key path (is not null)
     if (checkObjectStoreAndMetaDataType(it.get(), stopKey, objectStoreId, 6)) {
-      // FIXME: Add encode/decode functions for bools
+      // FIXME: Add encode/decode functions for bools.
       hasKeyPath = *it->value().begin();
       if (!hasKeyPath && !keyPath.isEmpty()) {
         LOG_ERROR("Internal Indexed DB error.");
@@ -766,12 +766,31 @@ bool IDBLevelDBBackingStore::forEachObjectStoreRecord(
   return true;
 }
 
+static bool checkIndexAndMetaDataKey(const LevelDBIterator* it,
+                                     const Vector<char>& stopKey,
+                                     int64_t indexId,
+                                     unsigned char metaDataType) {
+  if (!it->isValid() || compareKeys(it->key(), stopKey) >= 0)
+    return false;
+
+  IndexMetaDataKey metaDataKey;
+  const char* p = IndexMetaDataKey::decode(it->key().begin(), it->key().end(),
+                                           &metaDataKey);
+  ASSERT_UNUSED(p, p);
+  if (metaDataKey.indexId() != indexId)
+    return false;
+  if (metaDataKey.metaDataType() != metaDataType)
+    return false;
+  return true;
+}
+
 void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
                                         int64_t objectStoreId,
                                         Vector<int64_t>& foundIds,
                                         Vector<String>& foundNames,
                                         Vector<String>& foundKeyPaths,
-                                        Vector<bool>& foundUniqueFlags) {
+                                        Vector<bool>& foundUniqueFlags,
+                                        Vector<bool>& foundMultientryFlags) {
   const Vector<char> startKey =
       IndexMetaDataKey::encode(databaseId, objectStoreId, 0, 0);
   const Vector<char> stopKey =
@@ -781,10 +800,11 @@ void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
   ASSERT(foundNames.isEmpty());
   ASSERT(foundKeyPaths.isEmpty());
   ASSERT(foundUniqueFlags.isEmpty());
+  ASSERT(foundMultientryFlags.isEmpty());
 
   OwnPtr<LevelDBIterator> it = m_db->createIterator();
-  for (it->seek(startKey); it->isValid() && compareKeys(it->key(), stopKey) < 0;
-       it->next()) {
+  it->seek(startKey);
+  while (it->isValid() && compareKeys(it->key(), stopKey) < 0) {
     const char* p = it->key().begin();
     const char* limit = it->key().end();
 
@@ -796,25 +816,35 @@ void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
     ASSERT(!metaDataKey.metaDataType());
 
     String indexName = decodeString(it->value().begin(), it->value().end());
-    it->next();
-    if (!it->isValid()) {
+
+    it->next();  // unique flag
+    if (!checkIndexAndMetaDataKey(it.get(), stopKey, indexId, 1)) {
       LOG_ERROR("Internal Indexed DB error.");
       return;
     }
-
+    // FIXME: Add encode/decode functions for bools.
     bool indexUnique = *it->value().begin();
-    it->next();
-    if (!it->isValid()) {
+
+    it->next();  // keyPath
+    if (!checkIndexAndMetaDataKey(it.get(), stopKey, indexId, 2)) {
       LOG_ERROR("Internal Indexed DB error.");
       return;
     }
-
     String keyPath = decodeString(it->value().begin(), it->value().end());
+
+    it->next();  // [optional] multientry flag
+    bool indexMultientry = false;
+    if (checkIndexAndMetaDataKey(it.get(), stopKey, indexId, 3)) {
+      // FIXME: Add encode/decode functions for bools.
+      indexMultientry = *it->value().begin();
+      it->next();
+    }
 
     foundIds.append(indexId);
     foundNames.append(indexName);
     foundKeyPaths.append(keyPath);
     foundUniqueFlags.append(indexUnique);
+    foundMultientryFlags.append(indexMultientry);
   }
 }
 
@@ -841,6 +871,7 @@ bool IDBLevelDBBackingStore::createIndex(int64_t databaseId,
                                          const String& name,
                                          const String& keyPath,
                                          bool isUnique,
+                                         bool isMultientry,
                                          int64_t& indexId) {
   ASSERT(m_currentTransaction);
   indexId =
@@ -854,6 +885,8 @@ bool IDBLevelDBBackingStore::createIndex(int64_t databaseId,
       IndexMetaDataKey::encode(databaseId, objectStoreId, indexId, 1);
   const Vector<char> keyPathKey =
       IndexMetaDataKey::encode(databaseId, objectStoreId, indexId, 2);
+  const Vector<char> multientryKey =
+      IndexMetaDataKey::encode(databaseId, objectStoreId, indexId, 3);
 
   bool ok = putString(m_currentTransaction.get(), nameKey, name);
   if (!ok) {
@@ -868,6 +901,12 @@ bool IDBLevelDBBackingStore::createIndex(int64_t databaseId,
   }
 
   ok = putString(m_currentTransaction.get(), keyPathKey, keyPath);
+  if (!ok) {
+    LOG_ERROR("Internal Indexed DB error.");
+    return false;
+  }
+
+  ok = putInt(m_currentTransaction.get(), multientryKey, isMultientry);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;

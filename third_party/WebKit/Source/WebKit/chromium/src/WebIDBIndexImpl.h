@@ -49,6 +49,7 @@ class WebIDBIndexImpl : public WebIDBIndex {
   virtual WebString storeName() const;
   virtual WebString keyPath() const;
   virtual bool unique() const;
+  virtual bool multientry() const;
 
   virtual void openObjectCursor(const WebIDBKeyRange&,
                                 unsigned short direction,

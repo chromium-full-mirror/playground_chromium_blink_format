@@ -98,6 +98,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
       const String& name,
       const String& keyPath,
       bool unique,
+      bool multientry,
       IDBTransactionBackendInterface*,
       ExceptionCode&);
   virtual PassRefPtr<IDBIndexBackendInterface> index(const String& name,
@@ -115,8 +116,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   static bool populateIndex(IDBBackingStore&,
                             int64_t databaseId,
                             int64_t objectStoreId,
-                            int64_t indexId,
-                            const String& indexKeyPath);
+                            PassRefPtr<IDBIndexBackendImpl>);
 
  private:
   IDBObjectStoreBackendImpl(IDBBackingStore*,
