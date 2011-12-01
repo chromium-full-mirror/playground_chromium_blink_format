@@ -37,6 +37,7 @@ class EventTarget;
 class Node;
 class ScriptValue;
 class SerializedScriptValue;
+class Storage;
 class TrackBase;
 
 class JSDictionary {
@@ -85,6 +86,9 @@ class JSDictionary {
                            JSC::JSValue,
                            RefPtr<EventTarget>& result);
   static void convertValue(JSC::ExecState*, JSC::JSValue, RefPtr<Node>& result);
+  static void convertValue(JSC::ExecState*,
+                           JSC::JSValue,
+                           RefPtr<Storage>& result);
   static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            MessagePortArray& result);

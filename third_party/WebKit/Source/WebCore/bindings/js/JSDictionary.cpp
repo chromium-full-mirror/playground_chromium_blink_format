@@ -30,6 +30,7 @@
 #include "JSEventTarget.h"
 #include "JSMessagePortCustom.h"
 #include "JSNode.h"
+#include "JSStorage.h"
 #include "JSTrackCustom.h"
 #include "SerializedScriptValue.h"
 #include "ScriptValue.h"
@@ -125,6 +126,12 @@ void JSDictionary::convertValue(ExecState*,
                                 JSValue value,
                                 RefPtr<Node>& result) {
   result = toNode(value);
+}
+
+void JSDictionary::convertValue(ExecState*,
+                                JSValue value,
+                                RefPtr<Storage>& result) {
+  result = toStorage(value);
 }
 
 void JSDictionary::convertValue(ExecState* exec,

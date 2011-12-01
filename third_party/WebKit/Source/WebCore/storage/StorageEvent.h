@@ -33,6 +33,16 @@ namespace WebCore {
 
 class Storage;
 
+struct StorageEventInit : public EventInit {
+  StorageEventInit();
+
+  String key;
+  String oldValue;
+  String newValue;
+  String url;
+  RefPtr<Storage> storageArea;
+};
+
 class StorageEvent : public Event {
  public:
   static PassRefPtr<StorageEvent> create();
@@ -42,6 +52,8 @@ class StorageEvent : public Event {
                                          const String& newValue,
                                          const String& url,
                                          Storage* storageArea);
+  static PassRefPtr<StorageEvent> create(const AtomicString&,
+                                         const StorageEventInit&);
   virtual ~StorageEvent();
 
   const String& key() const { return m_key; }
@@ -75,6 +87,7 @@ class StorageEvent : public Event {
                const String& newValue,
                const String& url,
                Storage* storageArea);
+  StorageEvent(const AtomicString&, const StorageEventInit&);
 
   String m_key;
   String m_oldValue;
