@@ -1135,9 +1135,10 @@ void XMLHttpRequest::didReceiveData(const char* data, int len) {
 
     if (m_async) {
       bool lengthComputable =
-          expectedLength && m_receivedLength <= expectedLength;
-      m_progressEventThrottle.dispatchProgressEvent(
-          lengthComputable, m_receivedLength, expectedLength);
+          expectedLength > 0 && m_receivedLength <= expectedLength;
+      unsigned long long total = lengthComputable ? expectedLength : 0;
+      m_progressEventThrottle.dispatchProgressEvent(lengthComputable,
+                                                    m_receivedLength, total);
     }
 
     if (m_state != LOADING)
