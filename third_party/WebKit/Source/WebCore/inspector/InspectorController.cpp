@@ -77,8 +77,7 @@ InspectorController::InspectorController(Page* page,
       m_injectedScriptManager(InjectedScriptManager::createForPage()),
       m_state(adoptPtr(new InspectorState(inspectorClient))),
       m_page(page),
-      m_inspectorClient(inspectorClient),
-      m_openingFrontend(false) {
+      m_inspectorClient(inspectorClient) {
   OwnPtr<InspectorAgent> inspectorAgentPtr(
       InspectorAgent::create(page, m_injectedScriptManager.get(),
                              m_instrumentingAgents.get(), m_state.get()));
@@ -217,7 +216,6 @@ void InspectorController::didClearWindowObjectInWorld(Frame* frame,
 }
 
 void InspectorController::connectFrontend() {
-  m_openingFrontend = false;
   m_inspectorFrontend = adoptPtr(new InspectorFrontend(m_inspectorClient));
   // We can reconnect to existing front-end -> unmute state.
   m_state->unmute();
@@ -263,14 +261,11 @@ void InspectorController::show() {
   if (!enabled())
     return;
 
-  if (m_openingFrontend)
-    return;
-
   if (m_inspectorFrontend)
     m_inspectorClient->bringFrontendToFront();
   else {
-    m_openingFrontend = true;
     m_inspectorClient->openInspectorFrontend(this);
+    connectFrontend();
   }
 }
 

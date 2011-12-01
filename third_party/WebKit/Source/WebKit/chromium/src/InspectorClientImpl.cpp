@@ -97,9 +97,17 @@ void InspectorClientImpl::updateInspectorStateCookie(
     agent->updateInspectorStateCookie(inspectorState);
 }
 
+bool InspectorClientImpl::canClearBrowserCache() {
+  return true;
+}
+
 void InspectorClientImpl::clearBrowserCache() {
   if (WebDevToolsAgentImpl* agent = devToolsAgent())
     agent->clearBrowserCache();
+}
+
+bool InspectorClientImpl::canClearBrowserCookies() {
+  return true;
 }
 
 void InspectorClientImpl::clearBrowserCookies() {

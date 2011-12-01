@@ -62,6 +62,9 @@ class ScriptProfiler {
       HeapSnapshotProgress*) {
     return 0;
   }
+  static bool causesRecompilation() { return true; }
+  static bool isSampling() { return false; }
+  static bool hasHeapProfiler() { return false; }
 };
 
 }  // namespace WebCore

@@ -103,11 +103,17 @@ bool InspectorDebuggerAgent::enabled() {
   return m_state->getBoolean(DebuggerAgentState::debuggerEnabled);
 }
 
-void InspectorDebuggerAgent::getAgentCapabilities(
-    InspectorArray* capabilities) {
-  if (scriptDebugServer().canSetScriptSource())
-    capabilities->pushString(
-        InspectorFrontend::Debugger::capabilitySetScriptSource);
+void InspectorDebuggerAgent::causesRecompilation(ErrorString*, bool* result) {
+  *result = scriptDebugServer().causesRecompilation();
+}
+
+void InspectorDebuggerAgent::canSetScriptSource(ErrorString*, bool* result) {
+  *result = scriptDebugServer().canSetScriptSource();
+}
+
+void InspectorDebuggerAgent::supportsNativeBreakpoints(ErrorString*,
+                                                       bool* result) {
+  *result = scriptDebugServer().supportsNativeBreakpoints();
 }
 
 void InspectorDebuggerAgent::enable(ErrorString*) {

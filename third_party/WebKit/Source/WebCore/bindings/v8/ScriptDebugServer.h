@@ -87,6 +87,9 @@ class ScriptDebugServer {
                        ScriptValue* newCallFrames,
                        ScriptObject* result);
 
+  bool causesRecompilation() { return false; }
+  bool supportsNativeBreakpoints() { return true; }
+
   void recompileAllJSFunctionsSoon() {}
   void recompileAllJSFunctions(Timer<ScriptDebugServer>* = 0) {}
 
