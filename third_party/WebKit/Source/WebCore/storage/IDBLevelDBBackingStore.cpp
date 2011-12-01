@@ -1138,6 +1138,21 @@ class CursorImplCommon : public IDBBackingStore::Cursor {
   CursorImplCommon(LevelDBTransaction* transaction,
                    const CursorOptions& cursorOptions)
       : m_transaction(transaction), m_cursorOptions(cursorOptions) {}
+
+  CursorImplCommon(const CursorImplCommon* other)
+      : m_transaction(other->m_transaction),
+        m_cursorOptions(other->m_cursorOptions),
+        m_currentKey(other->m_currentKey) {
+    if (other->m_iterator) {
+      m_iterator = m_transaction->createIterator();
+
+      if (other->m_iterator->isValid()) {
+        m_iterator->seek(other->m_iterator->key());
+        ASSERT(m_iterator->isValid());
+      }
+    }
+  }
+
   virtual ~CursorImplCommon() {}
 
   LevelDBTransaction* m_transaction;
@@ -1260,6 +1275,10 @@ class ObjectStoreCursorImpl : public CursorImplCommon {
     return adoptRef(new ObjectStoreCursorImpl(transaction, cursorOptions));
   }
 
+  virtual PassRefPtr<IDBBackingStore::Cursor> clone() {
+    return adoptRef(new ObjectStoreCursorImpl(this));
+  }
+
   // CursorImplCommon
   virtual String value() { return m_currentValue; }
   virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
@@ -1277,6 +1296,9 @@ class ObjectStoreCursorImpl : public CursorImplCommon {
   ObjectStoreCursorImpl(LevelDBTransaction* transaction,
                         const CursorOptions& cursorOptions)
       : CursorImplCommon(transaction, cursorOptions) {}
+
+  ObjectStoreCursorImpl(const ObjectStoreCursorImpl* other)
+      : CursorImplCommon(other), m_currentValue(other->m_currentValue) {}
 
   String m_currentValue;
 };
@@ -1314,6 +1336,10 @@ class IndexKeyCursorImpl : public CursorImplCommon {
     return adoptRef(new IndexKeyCursorImpl(transaction, cursorOptions));
   }
 
+  virtual PassRefPtr<IDBBackingStore::Cursor> clone() {
+    return adoptRef(new IndexKeyCursorImpl(this));
+  }
+
   // CursorImplCommon
   virtual String value() {
     ASSERT_NOT_REACHED();
@@ -1335,6 +1361,9 @@ class IndexKeyCursorImpl : public CursorImplCommon {
   IndexKeyCursorImpl(LevelDBTransaction* transaction,
                      const CursorOptions& cursorOptions)
       : CursorImplCommon(transaction, cursorOptions) {}
+
+  IndexKeyCursorImpl(const IndexKeyCursorImpl* other)
+      : CursorImplCommon(other), m_primaryKey(other->m_primaryKey) {}
 
   RefPtr<IDBKey> m_primaryKey;
 };
@@ -1389,6 +1418,10 @@ class IndexCursorImpl : public CursorImplCommon {
     return adoptRef(new IndexCursorImpl(transaction, cursorOptions));
   }
 
+  virtual PassRefPtr<IDBBackingStore::Cursor> clone() {
+    return adoptRef(new IndexCursorImpl(this));
+  }
+
   // CursorImplCommon
   virtual String value() { return m_value; }
   virtual PassRefPtr<IDBKey> primaryKey() { return m_primaryKey; }
@@ -1407,6 +1440,12 @@ class IndexCursorImpl : public CursorImplCommon {
   IndexCursorImpl(LevelDBTransaction* transaction,
                   const CursorOptions& cursorOptions)
       : CursorImplCommon(transaction, cursorOptions) {}
+
+  IndexCursorImpl(const IndexCursorImpl* other)
+      : CursorImplCommon(other),
+        m_primaryKey(other->m_primaryKey),
+        m_value(other->m_value),
+        m_primaryLevelDBKey(other->m_primaryLevelDBKey) {}
 
   RefPtr<IDBKey> m_primaryKey;
   String m_value;

@@ -83,6 +83,10 @@ void IDBCursorBackendProxy::deleteFunction(PassRefPtr<IDBCallbacks> callbacks,
   m_idbCursor->deleteFunction(new WebIDBCallbacksImpl(callbacks), ec);
 }
 
+void IDBCursorBackendProxy::postSuccessHandlerCallback() {
+  m_idbCursor->postSuccessHandlerCallback();
+}
+
 }  // namespace WebKit
 
 #endif  // ENABLE(INDEXED_DATABASE)

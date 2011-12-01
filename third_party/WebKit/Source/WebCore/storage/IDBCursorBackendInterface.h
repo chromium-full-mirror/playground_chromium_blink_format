@@ -66,6 +66,11 @@ class IDBCursorBackendInterface
                                 PassRefPtr<IDBCallbacks>,
                                 ExceptionCode&) = 0;
   virtual void deleteFunction(PassRefPtr<IDBCallbacks>, ExceptionCode&) = 0;
+  virtual void prefetchContinue(int numberToFetch,
+                                PassRefPtr<IDBCallbacks>,
+                                ExceptionCode&) = 0;
+  virtual void prefetchReset(int usedPrefetches, int unusedPrefetches) = 0;
+  virtual void postSuccessHandlerCallback() = 0;
 };
 
 }  // namespace WebCore

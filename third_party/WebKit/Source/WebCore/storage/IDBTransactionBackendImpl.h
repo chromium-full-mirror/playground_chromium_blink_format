@@ -62,6 +62,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   }
   virtual void registerOpenCursor(IDBCursorBackendImpl*);
   virtual void unregisterOpenCursor(IDBCursorBackendImpl*);
+  virtual void addPendingEvents(int);
 
   void run();
 

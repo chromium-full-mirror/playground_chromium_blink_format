@@ -327,6 +327,14 @@ bool IDBRequest::dispatchEvent(PassRefPtr<Event> event) {
     targets.append(m_transaction->db());
   }
 
+  RefPtr<IDBCursor> cursorToNotify;
+  if (m_result) {
+    if (m_result->type() == IDBAny::IDBCursorType)
+      cursorToNotify = m_result->idbCursor();
+    else if (m_result->type() == IDBAny::IDBCursorWithValueType)
+      cursorToNotify = m_result->idbCursorWithValue();
+  }
+
   // FIXME: When we allow custom event dispatching, this will probably need to
   // change.
   ASSERT(event->type() == eventNames().successEvent ||
@@ -340,6 +348,9 @@ bool IDBRequest::dispatchEvent(PassRefPtr<Event> event) {
       m_result->type() != IDBAny::IDBCursorType &&
       m_result->type() != IDBAny::IDBCursorWithValueType)
     m_requestFinished = true;
+
+  if (cursorToNotify)
+    cursorToNotify->postSuccessHandlerCallback();
 
   if (m_transaction) {
     // If an error event and the default wasn't prevented...

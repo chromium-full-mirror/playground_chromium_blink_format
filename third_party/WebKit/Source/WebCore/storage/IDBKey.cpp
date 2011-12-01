@@ -30,7 +30,7 @@
 
 namespace WebCore {
 
-IDBKey::IDBKey() : m_type(InvalidType) {}
+IDBKey::IDBKey() : m_type(InvalidType), m_sizeEstimate(kOverheadSize) {}
 
 IDBKey::~IDBKey() {}
 

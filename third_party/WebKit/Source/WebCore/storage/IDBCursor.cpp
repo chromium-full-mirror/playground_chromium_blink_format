@@ -109,8 +109,8 @@ void IDBCursor::continueFunction(PassRefPtr<IDBKey> key, ExceptionCode& ec) {
   //        will be on the original context openCursor was called on. Is this
   //        right?
   if (m_request->resetReadyState(m_transaction.get())) {
-    m_backend->continueFunction(key, m_request, ec);
     m_request->setCursor(this);
+    m_backend->continueFunction(key, m_request, ec);
   } else
     ec = IDBDatabaseException::NOT_ALLOWED_ERR;
 }
@@ -126,6 +126,10 @@ PassRefPtr<IDBRequest> IDBCursor::deleteFunction(
     return 0;
   }
   return request.release();
+}
+
+void IDBCursor::postSuccessHandlerCallback() {
+  m_backend->postSuccessHandlerCallback();
 }
 
 }  // namespace WebCore

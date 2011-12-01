@@ -76,6 +76,8 @@ class IDBCursor : public RefCounted<IDBCursor> {
   PassRefPtr<IDBRequest> deleteFunction(ScriptExecutionContext*,
                                         ExceptionCode&);
 
+  void postSuccessHandlerCallback();
+
  protected:
   IDBCursor(PassRefPtr<IDBCursorBackendInterface>,
             IDBRequest*,
