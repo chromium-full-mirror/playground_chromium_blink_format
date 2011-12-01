@@ -20,9 +20,8 @@
 #ifndef GtkTypedefs_h
 #define GtkTypedefs_h
 
-/* Vanilla C code does not seem to be able to handle forward-declaration
- * typedefs. */
-#ifdef __cplusplus
+/* Vanilla C code does not seem to be able to handle forward-declaration typedefs. */
+#ifdef  __cplusplus
 
 typedef char gchar;
 typedef double gdouble;
