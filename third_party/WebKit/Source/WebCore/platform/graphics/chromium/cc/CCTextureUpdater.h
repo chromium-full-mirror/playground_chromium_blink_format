@@ -27,13 +27,12 @@
 #define CCTextureUpdater_h
 
 #include "IntRect.h"
+#include "LayerTextureUpdater.h"
 #include <wtf/Vector.h>
 
 namespace WebCore {
 
 class GraphicsContext3D;
-class LayerTextureUpdater;
-class ManagedTexture;
 class TextureAllocator;
 
 class CCTextureUpdater {
@@ -41,8 +40,7 @@ class CCTextureUpdater {
   CCTextureUpdater(TextureAllocator*);
   ~CCTextureUpdater();
 
-  void append(ManagedTexture*,
-              LayerTextureUpdater*,
+  void append(LayerTextureUpdater::Texture*,
               const IntRect& sourceRect,
               const IntRect& destRect);
 
@@ -57,8 +55,7 @@ class CCTextureUpdater {
 
  private:
   struct UpdateEntry {
-    ManagedTexture* m_texture;
-    LayerTextureUpdater* m_updater;
+    LayerTextureUpdater::Texture* m_texture;
     IntRect m_sourceRect;
     IntRect m_destRect;
   };
