@@ -112,6 +112,10 @@ void InspectorFrontendClientImpl::saveAs(const String& fileName,
   m_client->saveAs(fileName, content);
 }
 
+bool InspectorFrontendClientImpl::canSaveAs() {
+  return true;
+}
+
 void InspectorFrontendClientImpl::inspectedURLChanged(const String& url) {
   m_frontendPage->mainFrame()->document()->setTitle("Developer Tools - " + url);
 }
