@@ -34,6 +34,7 @@
 #include "KURL.h"
 #include "PlatformString.h"
 #include "SharedBuffer.h"
+#include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
@@ -72,7 +73,7 @@ class ChromiumDataObject : public RefCounted<ChromiumDataObject> {
   bool hasData() const;
 
   HashSet<String> types() const;
-  String getData(const String& type, bool& success);
+  String getData(const String& type, bool& success) const;
   bool setData(const String& type, const String& data);
 
   // Special handlers for URL/HTML metadata.
@@ -101,6 +102,8 @@ class ChromiumDataObject : public RefCounted<ChromiumDataObject> {
   void setFileContent(PassRefPtr<SharedBuffer> fileContent) {
     m_fileContent = fileContent;
   }
+  const HashMap<String, String>& customData() const { return m_customData; }
+  HashMap<String, String>& customData() { return m_customData; }
 
  private:
   explicit ChromiumDataObject(StorageMode);
@@ -122,6 +125,8 @@ class ChromiumDataObject : public RefCounted<ChromiumDataObject> {
 
   String m_fileContentFilename;
   RefPtr<SharedBuffer> m_fileContent;
+
+  HashMap<String, String> m_customData;
 
   // These two are linked. Setting m_url will set m_uriList to the same
   // string value; setting m_uriList will cause its contents to be parsed

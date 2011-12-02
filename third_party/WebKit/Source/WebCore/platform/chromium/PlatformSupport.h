@@ -115,6 +115,8 @@ class PlatformSupport {
                                 unsigned* fragmentEnd);
   static PassRefPtr<SharedBuffer> clipboardReadImage(
       PasteboardPrivate::ClipboardBuffer);
+  static String clipboardReadCustomData(PasteboardPrivate::ClipboardBuffer,
+                                        const String& type);
 
   // Only the clipboardRead functions take a buffer argument because
   // Chromium currently uses a different technique to write to alternate
