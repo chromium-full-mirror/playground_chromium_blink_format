@@ -60,8 +60,8 @@ bool WebIDBIndexImpl::unique() const {
   return m_backend->unique();
 }
 
-bool WebIDBIndexImpl::multientry() const {
-  return m_backend->multientry();
+bool WebIDBIndexImpl::multiEntry() const {
+  return m_backend->multiEntry();
 }
 
 void WebIDBIndexImpl::openObjectCursor(const WebIDBKeyRange& keyRange,

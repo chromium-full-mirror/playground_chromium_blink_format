@@ -70,7 +70,7 @@ class IDBObjectStoreBackendProxy
       const String& name,
       const String& keyPath,
       bool unique,
-      bool multientry,
+      bool multiEntry,
       WebCore::IDBTransactionBackendInterface*,
       WebCore::ExceptionCode&);
   PassRefPtr<WebCore::IDBIndexBackendInterface> index(const String& name,

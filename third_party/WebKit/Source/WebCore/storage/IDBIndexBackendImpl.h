@@ -49,10 +49,10 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
       const String& storeName,
       const String& keyPath,
       bool unique,
-      bool multientry) {
+      bool multiEntry) {
     return adoptRef(new IDBIndexBackendImpl(
         backingStore, databaseId, objectStoreBackend, id, name, storeName,
-        keyPath, unique, multientry));
+        keyPath, unique, multiEntry));
   }
   static PassRefPtr<IDBIndexBackendImpl> create(
       IDBBackingStore* backingStore,
@@ -62,10 +62,10 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
       const String& storeName,
       const String& keyPath,
       bool unique,
-      bool multientry) {
+      bool multiEntry) {
     return adoptRef(new IDBIndexBackendImpl(backingStore, databaseId,
                                             objectStoreBackend, name, storeName,
-                                            keyPath, unique, multientry));
+                                            keyPath, unique, multiEntry));
   }
   virtual ~IDBIndexBackendImpl();
 
@@ -83,7 +83,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   virtual String storeName() { return m_storeName; }
   virtual String keyPath() { return m_keyPath; }
   virtual bool unique() { return m_unique; }
-  virtual bool multientry() { return m_multientry; }
+  virtual bool multiEntry() { return m_multiEntry; }
 
   virtual void openCursor(PassRefPtr<IDBKeyRange>,
                           unsigned short direction,
@@ -113,7 +113,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                       const String& storeName,
                       const String& keyPath,
                       bool unique,
-                      bool multientry);
+                      bool multiEntry);
   IDBIndexBackendImpl(IDBBackingStore*,
                       int64_t databaseId,
                       const IDBObjectStoreBackendImpl*,
@@ -121,7 +121,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                       const String& storeName,
                       const String& keyPath,
                       bool unique,
-                      bool multientry);
+                      bool multiEntry);
 
   static void openCursorInternal(ScriptExecutionContext*,
                                  PassRefPtr<IDBIndexBackendImpl>,
@@ -147,7 +147,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   String m_storeName;
   String m_keyPath;
   bool m_unique;
-  bool m_multientry;
+  bool m_multiEntry;
 };
 
 }  // namespace WebCore

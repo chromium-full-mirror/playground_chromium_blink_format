@@ -98,7 +98,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
       const String& name,
       const String& keyPath,
       bool unique,
-      bool multientry,
+      bool multiEntry,
       IDBTransactionBackendInterface*,
       ExceptionCode&);
   virtual PassRefPtr<IDBIndexBackendInterface> index(const String& name,

@@ -95,7 +95,7 @@ class WebIDBObjectStore {
   virtual WebIDBIndex* createIndex(const WebString& name,
                                    const WebString& keyPath,
                                    bool unique,
-                                   bool multientry,
+                                   bool multiEntry,
                                    const WebIDBTransaction& transaction,
                                    WebExceptionCode& ec) {
     // FIXME: Assert not reached once implementing classes are updated.

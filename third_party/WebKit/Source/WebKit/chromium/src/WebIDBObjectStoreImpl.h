@@ -79,7 +79,7 @@ class WebIDBObjectStoreImpl : public WebIDBObjectStore {
   WebIDBIndex* createIndex(const WebString& name,
                            const WebString& keyPath,
                            bool unique,
-                           bool multientry,
+                           bool multiEntry,
                            const WebIDBTransaction&,
                            WebExceptionCode&);
   WebIDBIndex* index(const WebString& name, WebExceptionCode&);

@@ -300,7 +300,7 @@ void IDBObjectStoreBackendImpl::putInternal(
       return;
     }
 
-    if ((!index->multientry() || indexKey->type() != IDBKey::ArrayType) &&
+    if ((!index->multiEntry() || indexKey->type() != IDBKey::ArrayType) &&
         !index->addingKeyAllowed(indexKey.get(), key.get())) {
       callbacks->onError(IDBDatabaseError::create(
           IDBDatabaseException::CONSTRAINT_ERR,
@@ -309,7 +309,7 @@ void IDBObjectStoreBackendImpl::putInternal(
       return;
     }
 
-    if (index->multientry() && indexKey->type() == IDBKey::ArrayType) {
+    if (index->multiEntry() && indexKey->type() == IDBKey::ArrayType) {
       for (size_t j = 0; j < indexKey->array().size(); ++j) {
         if (!index->addingKeyAllowed(indexKey->array()[j].get(), key.get())) {
           callbacks->onError(IDBDatabaseError::create(
@@ -376,7 +376,7 @@ void IDBObjectStoreBackendImpl::putInternal(
       continue;
     RefPtr<IDBKey> indexKey = indexKeys[i];
 
-    if (!index->multientry() || indexKey->type() != IDBKey::ArrayType) {
+    if (!index->multiEntry() || indexKey->type() != IDBKey::ArrayType) {
       if (!objectStore->m_backingStore->putIndexDataForRecord(
               objectStore->m_databaseId, objectStore->id(), index->id(),
               *indexKey, recordIdentifier.get())) {
@@ -389,7 +389,7 @@ void IDBObjectStoreBackendImpl::putInternal(
         return;
       }
     } else {
-      ASSERT(index->multientry());
+      ASSERT(index->multiEntry());
       ASSERT(indexKey->type() == IDBKey::ArrayType);
       for (size_t j = 0; j < indexKey->array().size(); ++j) {
         if (!objectStore->m_backingStore->putIndexDataForRecord(
@@ -515,13 +515,13 @@ class PopulateIndexCallback
     if (!indexKey)
       return true;
 
-    if (!m_index->multientry() || indexKey->type() != IDBKey::ArrayType) {
+    if (!m_index->multiEntry() || indexKey->type() != IDBKey::ArrayType) {
       if (!m_backingStore.putIndexDataForRecord(m_databaseId, m_objectStoreId,
                                                 m_index->id(), *indexKey,
                                                 recordIdentifier))
         return false;
     } else {
-      ASSERT(m_index->multientry());
+      ASSERT(m_index->multiEntry());
       ASSERT(indexKey->type() == IDBKey::ArrayType);
       for (size_t i = 0; i < indexKey->array().size(); ++i) {
         if (!m_backingStore.putIndexDataForRecord(
@@ -558,7 +558,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
     const String& name,
     const String& keyPath,
     bool unique,
-    bool multientry,
+    bool multiEntry,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
   if (name.isNull()) {
@@ -576,7 +576,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
 
   RefPtr<IDBIndexBackendImpl> index =
       IDBIndexBackendImpl::create(m_backingStore.get(), m_databaseId, this,
-                                  name, m_name, keyPath, unique, multientry);
+                                  name, m_name, keyPath, unique, multiEntry);
   ASSERT(index->name() == name);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
@@ -602,7 +602,7 @@ void IDBObjectStoreBackendImpl::createIndexInternal(
   int64_t id;
   if (!objectStore->m_backingStore->createIndex(
           objectStore->m_databaseId, objectStore->id(), index->name(),
-          index->keyPath(), index->unique(), index->multientry(), id)) {
+          index->keyPath(), index->unique(), index->multiEntry(), id)) {
     transaction->abort();
     return;
   }
@@ -714,20 +714,20 @@ void IDBObjectStoreBackendImpl::loadIndexes() {
   Vector<String> names;
   Vector<String> keyPaths;
   Vector<bool> uniqueFlags;
-  Vector<bool> multientryFlags;
+  Vector<bool> multiEntryFlags;
   m_backingStore->getIndexes(m_databaseId, m_id, ids, names, keyPaths,
-                             uniqueFlags, multientryFlags);
+                             uniqueFlags, multiEntryFlags);
 
   ASSERT(names.size() == ids.size());
   ASSERT(keyPaths.size() == ids.size());
   ASSERT(uniqueFlags.size() == ids.size());
-  ASSERT(multientryFlags.size() == ids.size());
+  ASSERT(multiEntryFlags.size() == ids.size());
 
   for (size_t i = 0; i < ids.size(); i++)
     m_indexes.set(names[i], IDBIndexBackendImpl::create(
                                 m_backingStore.get(), m_databaseId, this,
                                 ids[i], names[i], m_name, keyPaths[i],
-                                uniqueFlags[i], multientryFlags[i]));
+                                uniqueFlags[i], multiEntryFlags[i]));
 }
 
 void IDBObjectStoreBackendImpl::removeIndexFromMap(

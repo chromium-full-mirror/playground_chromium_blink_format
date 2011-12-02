@@ -790,7 +790,7 @@ void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
                                         Vector<String>& foundNames,
                                         Vector<String>& foundKeyPaths,
                                         Vector<bool>& foundUniqueFlags,
-                                        Vector<bool>& foundMultientryFlags) {
+                                        Vector<bool>& foundMultiEntryFlags) {
   const Vector<char> startKey =
       IndexMetaDataKey::encode(databaseId, objectStoreId, 0, 0);
   const Vector<char> stopKey =
@@ -800,7 +800,7 @@ void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
   ASSERT(foundNames.isEmpty());
   ASSERT(foundKeyPaths.isEmpty());
   ASSERT(foundUniqueFlags.isEmpty());
-  ASSERT(foundMultientryFlags.isEmpty());
+  ASSERT(foundMultiEntryFlags.isEmpty());
 
   OwnPtr<LevelDBIterator> it = m_db->createIterator();
   it->seek(startKey);
@@ -832,11 +832,11 @@ void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
     }
     String keyPath = decodeString(it->value().begin(), it->value().end());
 
-    it->next();  // [optional] multientry flag
-    bool indexMultientry = false;
+    it->next();  // [optional] multiEntry flag
+    bool indexMultiEntry = false;
     if (checkIndexAndMetaDataKey(it.get(), stopKey, indexId, 3)) {
       // FIXME: Add encode/decode functions for bools.
-      indexMultientry = *it->value().begin();
+      indexMultiEntry = *it->value().begin();
       it->next();
     }
 
@@ -844,7 +844,7 @@ void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
     foundNames.append(indexName);
     foundKeyPaths.append(keyPath);
     foundUniqueFlags.append(indexUnique);
-    foundMultientryFlags.append(indexMultientry);
+    foundMultiEntryFlags.append(indexMultiEntry);
   }
 }
 
@@ -871,7 +871,7 @@ bool IDBLevelDBBackingStore::createIndex(int64_t databaseId,
                                          const String& name,
                                          const String& keyPath,
                                          bool isUnique,
-                                         bool isMultientry,
+                                         bool isMultiEntry,
                                          int64_t& indexId) {
   ASSERT(m_currentTransaction);
   indexId =
@@ -885,7 +885,7 @@ bool IDBLevelDBBackingStore::createIndex(int64_t databaseId,
       IndexMetaDataKey::encode(databaseId, objectStoreId, indexId, 1);
   const Vector<char> keyPathKey =
       IndexMetaDataKey::encode(databaseId, objectStoreId, indexId, 2);
-  const Vector<char> multientryKey =
+  const Vector<char> multiEntryKey =
       IndexMetaDataKey::encode(databaseId, objectStoreId, indexId, 3);
 
   bool ok = putString(m_currentTransaction.get(), nameKey, name);
@@ -906,7 +906,7 @@ bool IDBLevelDBBackingStore::createIndex(int64_t databaseId,
     return false;
   }
 
-  ok = putInt(m_currentTransaction.get(), multientryKey, isMultientry);
+  ok = putInt(m_currentTransaction.get(), multiEntryKey, isMultiEntry);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;

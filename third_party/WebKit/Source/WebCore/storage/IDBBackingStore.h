@@ -114,13 +114,13 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                           Vector<String>& foundNames,
                           Vector<String>& foundKeyPaths,
                           Vector<bool>& foundUniqueFlags,
-                          Vector<bool>& foundMultientryFlags) = 0;
+                          Vector<bool>& foundMultiEntryFlags) = 0;
   virtual bool createIndex(int64_t databaseId,
                            int64_t objectStoreId,
                            const String& name,
                            const String& keyPath,
                            bool isUnique,
-                           bool isMultientry,
+                           bool isMultiEntry,
                            int64_t& indexId) = 0;
   virtual void deleteIndex(int64_t databaseId,
                            int64_t objectStoreId,

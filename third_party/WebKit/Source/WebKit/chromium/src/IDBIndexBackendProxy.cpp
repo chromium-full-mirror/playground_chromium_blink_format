@@ -67,8 +67,8 @@ bool IDBIndexBackendProxy::unique() {
   return m_webIDBIndex->unique();
 }
 
-bool IDBIndexBackendProxy::multientry() {
-  return m_webIDBIndex->multientry();
+bool IDBIndexBackendProxy::multiEntry() {
+  return m_webIDBIndex->multiEntry();
 }
 
 void IDBIndexBackendProxy::openCursor(

@@ -100,13 +100,13 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                           Vector<String>& foundNames,
                           Vector<String>& foundKeyPaths,
                           Vector<bool>& foundUniqueFlags,
-                          Vector<bool>& foundMultientryFlags);
+                          Vector<bool>& foundMultiEntryFlags);
   virtual bool createIndex(int64_t databaseId,
                            int64_t objectStoreId,
                            const String& name,
                            const String& keyPath,
                            bool isUnique,
-                           bool isMultientry,
+                           bool isMultiEntry,
                            int64_t& indexId);
   virtual void deleteIndex(int64_t databaseId,
                            int64_t objectStoreId,

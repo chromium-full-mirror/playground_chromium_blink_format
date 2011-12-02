@@ -101,11 +101,11 @@ WebIDBIndex* WebIDBObjectStoreImpl::createIndex(
     const WebString& name,
     const WebString& keyPath,
     bool unique,
-    bool multientry,
+    bool multiEntry,
     const WebIDBTransaction& transaction,
     WebExceptionCode& ec) {
   RefPtr<IDBIndexBackendInterface> index = m_objectStore->createIndex(
-      name, keyPath, unique, multientry,
+      name, keyPath, unique, multiEntry,
       transaction.getIDBTransactionBackendInterface(), ec);
   if (!index)
     return 0;
