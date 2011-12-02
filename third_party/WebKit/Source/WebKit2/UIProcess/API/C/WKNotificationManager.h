@@ -38,6 +38,16 @@ WK_EXPORT void WKNotificationManagerSetProvider(
     WKNotificationManagerRef managerRef,
     const WKNotificationProvider* wkProvider);
 
+WK_EXPORT void WKNotificationManagerProviderDidShowNotification(
+    WKNotificationManagerRef managerRef,
+    uint64_t notificationID);
+WK_EXPORT void WKNotificationManagerProviderDidClickNotification(
+    WKNotificationManagerRef managerRef,
+    uint64_t notificationID);
+WK_EXPORT void WKNotificationManagerProviderDidCloseNotifications(
+    WKNotificationManagerRef managerRef,
+    WKArrayRef notificationIDs);
+
 #ifdef __cplusplus
 }
 #endif
