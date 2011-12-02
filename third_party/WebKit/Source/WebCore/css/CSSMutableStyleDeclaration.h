@@ -142,10 +142,6 @@ class CSSMutableStyleDeclaration : public CSSStyleDeclaration {
                          const String& value,
                          bool important,
                          bool multiLength = false);
-  void setStringProperty(int propertyId,
-                         const String& value,
-                         CSSPrimitiveValue::UnitTypes,
-                         bool important = false);  // parsed string value
   void setImageProperty(int propertyId,
                         const String& url,
                         bool important = false);
