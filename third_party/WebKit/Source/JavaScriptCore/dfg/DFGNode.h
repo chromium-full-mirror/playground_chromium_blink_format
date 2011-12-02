@@ -229,38 +229,57 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
                                                                         optimizations                                               \
                                                                         here,                                                       \
                                                                         */ /* this must be the directly subsequent property put. */ \
-      macro(GetByVal, NodeResultJS | NodeMustGenerate | NodeMightClobber)                                                           \
-          macro(PutByVal, NodeMustGenerate | NodeClobbersWorld) macro(                                                              \
-              PutByValAlias, NodeMustGenerate | NodeClobbersWorld)                                                                  \
-              macro(GetById,                                                                                                        \
-                    NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                            \
-                  macro(PutById, NodeMustGenerate | NodeClobbersWorld) macro(                                                       \
-                      PutByIdDirect, NodeMustGenerate | NodeClobbersWorld)                                                          \
-                      macro(CheckStructure, NodeMustGenerate) macro(                                                                \
-                          PutStructure, NodeMustGenerate | NodeClobbersWorld)                                                       \
-                          macro(GetPropertyStorage, NodeResultStorage) macro(                                                       \
-                              GetByOffset,                                                                                          \
-                              NodeResultJS) macro(PutByOffset,                                                                      \
-                                                  NodeMustGenerate |                                                                \
-                                                      NodeClobbersWorld)                                                            \
-                              macro(GetArrayLength, NodeResultInt32) macro(                                                         \
-                                  GetStringLength, NodeResultInt32)                                                                 \
-                                  macro(GetByteArrayLength,                                                                         \
-                                        NodeResultInt32) macro(GetScopeChain,                                                       \
-                                                               NodeResultJS)                                                        \
-                                      macro(GetScopedVar,                                                                           \
-                                            NodeResultJS | NodeMustGenerate)                                                        \
-                                          macro(PutScopedVar,                                                                       \
-                                                NodeMustGenerate |                                                                  \
-                                                    NodeClobbersWorld)                                                              \
-                                              macro(GetGlobalVar,                                                                   \
-                                                    NodeResultJS |                                                                  \
-                                                        NodeMustGenerate)                                                           \
-                                                  macro(PutGlobalVar,                                                               \
-                                                        NodeMustGenerate |                                                          \
+      macro(GetByVal,                                                                                                               \
+            NodeResultJS | NodeMustGenerate |                                                                                       \
+                NodeMightClobber) macro(PutByVal,                                                                                   \
+                                        NodeMustGenerate | NodeClobbersWorld)                                                       \
+          macro(PutByValAlias, NodeMustGenerate | NodeClobbersWorld) macro(                                                         \
+              GetById, NodeResultJS | NodeMustGenerate |                                                                            \
+                           NodeClobbersWorld) macro(PutById,                                                                        \
+                                                    NodeMustGenerate |                                                              \
+                                                        NodeClobbersWorld)                                                          \
+              macro(PutByIdDirect, NodeMustGenerate | NodeClobbersWorld) macro(                                                     \
+                  CheckStructure,                                                                                                   \
+                  NodeMustGenerate) macro(PutStructure, NodeMustGenerate |                                                          \
                                                             NodeClobbersWorld)                                                      \
-                                                      macro(CheckFunction,                                                          \
+                  macro(GetPropertyStorage, NodeResultStorage) macro(                                                               \
+                      GetByOffset, NodeResultJS) macro(PutByOffset,                                                                 \
+                                                       NodeMustGenerate |                                                           \
+                                                           NodeClobbersWorld)                                                       \
+                      macro(GetArrayLength, NodeResultInt32) macro(                                                                 \
+                          GetStringLength,                                                                                          \
+                          NodeResultInt32) macro(GetByteArrayLength,                                                                \
+                                                 NodeResultInt32)                                                                   \
+                          macro(GetInt8ArrayLength, NodeResultInt32) macro(                                                         \
+                              GetInt16ArrayLength,                                                                                  \
+                              NodeResultInt32) macro(GetInt32ArrayLength,                                                           \
+                                                     NodeResultInt32)                                                               \
+                              macro(GetUint8ArrayLength, NodeResultInt32) macro(                                                    \
+                                  GetUint16ArrayLength,                                                                             \
+                                  NodeResultInt32) macro(GetUint32ArrayLength,                                                      \
+                                                         NodeResultInt32)                                                           \
+                                  macro(GetFloat32ArrayLength,                                                                      \
+                                        NodeResultInt32)                                                                            \
+                                      macro(                                                                                        \
+                                          GetFloat64ArrayLength,                                                                    \
+                                          NodeResultInt32) macro(GetScopeChain,                                                     \
+                                                                 NodeResultJS)                                                      \
+                                          macro(                                                                                    \
+                                              GetScopedVar,                                                                         \
+                                              NodeResultJS | NodeMustGenerate)                                                      \
+                                              macro(PutScopedVar,                                                                   \
+                                                    NodeMustGenerate |                                                              \
+                                                        NodeClobbersWorld)                                                          \
+                                                  macro(GetGlobalVar,                                                               \
+                                                        NodeResultJS |                                                              \
                                                             NodeMustGenerate)                                                       \
+                                                      macro(                                                                        \
+                                                          PutGlobalVar,                                                             \
+                                                          NodeMustGenerate |                                                        \
+                                                              NodeClobbersWorld)                                                    \
+                                                          macro(                                                                    \
+                                                              CheckFunction,                                                        \
+                                                              NodeMustGenerate)                                                     \
                                                                                                                                     \
       /* Optimizations for array mutation. */                                                                                       \
       macro(ArrayPush, NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                         \
@@ -819,6 +838,30 @@ struct Node {
 
   bool shouldSpeculateByteArray() {
     return !!(prediction() & PredictByteArray);
+  }
+
+  bool shouldSpeculateInt8Array() { return prediction() == PredictInt8Array; }
+
+  bool shouldSpeculateInt16Array() { return prediction() == PredictInt16Array; }
+
+  bool shouldSpeculateInt32Array() { return prediction() == PredictInt32Array; }
+
+  bool shouldSpeculateUint8Array() { return prediction() == PredictUint8Array; }
+
+  bool shouldSpeculateUint16Array() {
+    return prediction() == PredictUint16Array;
+  }
+
+  bool shouldSpeculateUint32Array() {
+    return prediction() == PredictUint32Array;
+  }
+
+  bool shouldSpeculateFloat32Array() {
+    return prediction() == PredictFloat32Array;
+  }
+
+  bool shouldSpeculateFloat64Array() {
+    return prediction() == PredictFloat64Array;
   }
 
   bool shouldSpeculateArrayOrOther() {

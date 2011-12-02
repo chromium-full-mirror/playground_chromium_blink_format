@@ -521,6 +521,20 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     }
   }
 
+  void store16(RegisterID src, ArmAddress address) {
+    if (address.type == ArmAddress::HasIndex)
+      m_assembler.strh(src, address.base, address.u.index, address.u.scale);
+    else if (address.u.offset >= 0) {
+      ARMThumbImmediate armImm =
+          ARMThumbImmediate::makeUInt12(address.u.offset);
+      ASSERT(armImm.isValid());
+      m_assembler.strh(src, address.base, armImm);
+    } else {
+      ASSERT(address.u.offset >= -255);
+      m_assembler.strh(src, address.base, address.u.offset, true, false);
+    }
+  }
+
  public:
   void load32(ImplicitAddress address, RegisterID dest) {
     load32(setupArmAddress(address), dest);
@@ -633,6 +647,10 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   void store8(RegisterID src, BaseIndex address) {
     store8(src, setupArmAddress(address));
+  }
+
+  void store16(RegisterID src, BaseIndex address) {
+    store16(src, setupArmAddress(address));
   }
 
   // Floating-point operations:
@@ -825,6 +843,11 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   // Result is undefined if the value is outside of the integer range.
   void truncateDoubleToInt32(FPRegisterID src, RegisterID dest) {
     m_assembler.vcvt_floatingPointToSigned(fpTempRegisterAsSingle(), src);
+    m_assembler.vmov(dest, fpTempRegisterAsSingle());
+  }
+
+  void truncateDoubleToUint32(FPRegisterID src, RegisterID dest) {
+    m_assembler.vcvt_floatingPointToUnsigned(fpTempRegisterAsSingle(), src);
     m_assembler.vmov(dest, fpTempRegisterAsSingle());
   }
 
