@@ -74,6 +74,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
 
   bool forcePseudoState(Element*, CSSSelector::PseudoType);
   virtual void clearFrontend();
+  virtual void discardAgent();
   void reset();
 
   void getComputedStyleForNode(

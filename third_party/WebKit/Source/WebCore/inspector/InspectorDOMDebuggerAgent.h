@@ -89,6 +89,7 @@ class InspectorDOMDebuggerAgent
                                   bool synchronous);
 
   virtual void clearFrontend();
+  virtual void discardAgent();
 
  private:
   InspectorDOMDebuggerAgent(InstrumentingAgents*,

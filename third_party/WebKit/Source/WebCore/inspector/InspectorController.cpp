@@ -179,6 +179,9 @@ InspectorController::InspectorController(Page* page,
 }
 
 InspectorController::~InspectorController() {
+  for (Agents::iterator it = m_agents.begin(); it != m_agents.end(); ++it)
+    (*it)->discardAgent();
+
   ASSERT(!m_inspectorClient);
 }
 
