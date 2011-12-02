@@ -49,7 +49,7 @@ namespace WebCore {
 
 static v8::Handle<v8::Value> handlePostMessageCallback(
     const v8::Arguments& args,
-    bool doTransfer) {
+    bool extendedTransfer) {
   INC_STATS("DOM.Worker.postMessage");
   Worker* worker = V8Worker::toNative(args.Holder());
   MessagePortArray ports;
@@ -59,9 +59,8 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
       return v8::Undefined();
   }
   bool didThrow = false;
-  RefPtr<SerializedScriptValue> message =
-      SerializedScriptValue::create(args[0], doTransfer ? &ports : 0,
-                                    doTransfer ? &arrayBuffers : 0, didThrow);
+  RefPtr<SerializedScriptValue> message = SerializedScriptValue::create(
+      args[0], &ports, extendedTransfer ? &arrayBuffers : 0, didThrow);
   if (didThrow)
     return v8::Undefined();
   ExceptionCode ec = 0;
