@@ -73,7 +73,10 @@ class TextureManager {
   void releaseToken(TextureToken);
   bool hasTexture(TextureToken);
 
-  bool requestTexture(TextureToken, IntSize, GC3Denum textureFormat);
+  bool requestTexture(TextureToken,
+                      IntSize,
+                      GC3Denum textureFormat,
+                      unsigned& textureId);
 
   void protectTexture(TextureToken);
   void unprotectTexture(TextureToken);
@@ -103,6 +106,7 @@ class TextureManager {
 
   void addTexture(TextureToken, TextureInfo);
   void removeTexture(TextureToken, TextureInfo);
+  unsigned replaceTexture(TextureToken, TextureInfo);
 
   typedef HashMap<TextureToken, TextureInfo> TextureMap;
   TextureMap m_textures;
