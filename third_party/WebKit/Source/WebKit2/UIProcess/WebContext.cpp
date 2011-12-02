@@ -369,7 +369,7 @@ void WebContext::processDidFinishLaunching(WebProcessProxy* process) {
     SandboxExtension::Handle sampleLogSandboxHandle;
     double now = WTF::currentTime();
     String sampleLogFilePath =
-        String::format("WebProcess%llu", static_cast<uint64_t>(now));
+        String::format("WebProcess%llu", static_cast<unsigned long long>(now));
     sampleLogFilePath = SandboxExtension::createHandleForTemporaryFile(
         sampleLogFilePath, SandboxExtension::WriteOnly, sampleLogSandboxHandle);
 
@@ -852,7 +852,7 @@ void WebContext::startMemorySampler(const double interval) {
   SandboxExtension::Handle sampleLogSandboxHandle;
   double now = WTF::currentTime();
   String sampleLogFilePath =
-      String::format("WebProcess%llu", static_cast<uint64_t>(now));
+      String::format("WebProcess%llu", static_cast<unsigned long long>(now));
   sampleLogFilePath = SandboxExtension::createHandleForTemporaryFile(
       sampleLogFilePath, SandboxExtension::WriteOnly, sampleLogSandboxHandle);
 
