@@ -1003,7 +1003,10 @@ static v8::Handle<v8::Value> customArgsAndExceptionCallback(
   ExceptionCode ec = 0;
   {
     RefPtr<ScriptArguments> scriptArguments(createScriptArguments(args, 1));
-    RefPtr<ScriptCallStack> callStack(createScriptCallStack());
+    size_t maxStackSize = imp->shouldCaptureFullStackTrace()
+                              ? ScriptCallStack::maxCallStackSizeToCapture
+                              : 1;
+    RefPtr<ScriptCallStack> callStack(createScriptCallStack(maxStackSize));
     if (!callStack)
       return v8::Undefined();
     EXCEPTION_BLOCK(
