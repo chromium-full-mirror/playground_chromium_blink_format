@@ -143,6 +143,8 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::grantDesktopNotificationPermission);
   bindMethod("hasSpellingMarker", &LayoutTestController::hasSpellingMarker);
   bindMethod("isCommandEnabled", &LayoutTestController::isCommandEnabled);
+  bindMethod("hasCustomPageSizeStyle",
+             &LayoutTestController::hasCustomPageSizeStyle);
   bindMethod("isPageBoxVisible", &LayoutTestController::isPageBoxVisible);
   bindMethod("layerTreeAsText", &LayoutTestController::layerTreeAsText);
   bindMethod("loseCompositorContext",
@@ -1866,6 +1868,19 @@ void LayoutTestController::pageSizeAndMarginsInPixels(
                << marginTop << " " << marginRight << " " << marginBottom << " "
                << marginLeft;
   result->set(resultString.str());
+}
+
+void LayoutTestController::hasCustomPageSizeStyle(
+    const CppArgumentList& arguments,
+    CppVariant* result) {
+  result->set(false);
+  int pageIndex = 0;
+  if (!parsePageNumber(arguments, 0, &pageIndex))
+    return;
+  WebFrame* frame = m_shell->webView()->mainFrame();
+  if (!frame)
+    return;
+  result->set(frame->hasCustomPageSizeStyle(pageIndex));
 }
 
 void LayoutTestController::isPageBoxVisible(const CppArgumentList& arguments,
