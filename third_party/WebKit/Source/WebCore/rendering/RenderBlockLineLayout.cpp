@@ -1463,8 +1463,11 @@ void RenderBlock::layoutRunsAndFloatsInRange(
     if (checkForEndLineMatch) {
       layoutState.setEndLineMatched(matchedEndLine(
           layoutState, resolver, cleanLineStart, cleanLineBidiStatus));
-      if (layoutState.endLineMatched())
+      if (layoutState.endLineMatched()) {
+        resolver.setPosition(InlineIterator(resolver.position().root(), 0, 0),
+                             0);
         break;
+      }
     }
 
     lineMidpointState.reset();
@@ -1489,6 +1492,7 @@ void RenderBlock::layoutRunsAndFloatsInRange(
       resolver.markCurrentRunEmpty();  // FIXME: This can probably be replaced
                                        // by an ASSERT (or just removed).
       layoutState.setCheckForFloatsFromLastLine(true);
+      resolver.setPosition(InlineIterator(resolver.position().root(), 0, 0), 0);
       break;
     }
     ASSERT(end != resolver.position());
