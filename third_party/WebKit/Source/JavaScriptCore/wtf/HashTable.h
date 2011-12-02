@@ -33,6 +33,7 @@
 namespace WTF {
 
 #define DUMP_HASHTABLE_STATS 0
+
 // Enables internal WTF consistency checks that are invoked automatically.
 // Non-WTF callers can call checkTableConsistency() even if internal checks are
 // disabled.
@@ -402,14 +403,19 @@ struct Mover<T, false> {
   static void move(T& from, T& to) { to = from; }
 };
 
-template <typename Key, typename Value, typename HashFunctions>
+template <typename HashFunctions>
 class IdentityHashTranslator {
  public:
-  static unsigned hash(const Key& key) { return HashFunctions::hash(key); }
-  static bool equal(const Key& a, const Key& b) {
+  template <typename T>
+  static unsigned hash(const T& key) {
+    return HashFunctions::hash(key);
+  }
+  template <typename T>
+  static bool equal(const T& a, const T& b) {
     return HashFunctions::equal(a, b);
   }
-  static void translate(Value& location, const Key&, const Value& value) {
+  template <typename T, typename U>
+  static void translate(T& location, const U&, const T& value) {
     location = value;
   }
 };
@@ -439,8 +445,7 @@ class HashTable {
   typedef Traits ValueTraits;
   typedef Key KeyType;
   typedef Value ValueType;
-  typedef IdentityHashTranslator<Key, Value, HashFunctions>
-      IdentityTranslatorType;
+  typedef IdentityHashTranslator<HashFunctions> IdentityTranslatorType;
 
   HashTable();
   ~HashTable() {
@@ -467,34 +472,33 @@ class HashTable {
   bool isEmpty() const { return !m_keyCount; }
 
   pair<iterator, bool> add(const ValueType& value) {
-    return add<KeyType, ValueType, IdentityTranslatorType>(
-        Extractor::extract(value), value);
+    return add<IdentityTranslatorType>(Extractor::extract(value), value);
   }
 
   // A special version of add() that finds the object by hashing and comparing
   // with some other type, to avoid the cost of type conversion if the object is
   // already
   // in the table.
-  template <typename T, typename Extra, typename HashTranslator>
+  template <typename HashTranslator, typename T, typename Extra>
   pair<iterator, bool> add(const T& key, const Extra&);
-  template <typename T, typename Extra, typename HashTranslator>
+  template <typename HashTranslator, typename T, typename Extra>
   pair<iterator, bool> addPassingHashCode(const T& key, const Extra&);
 
   iterator find(const KeyType& key) {
-    return find<KeyType, IdentityTranslatorType>(key);
+    return find<IdentityTranslatorType>(key);
   }
   const_iterator find(const KeyType& key) const {
-    return find<KeyType, IdentityTranslatorType>(key);
+    return find<IdentityTranslatorType>(key);
   }
   bool contains(const KeyType& key) const {
-    return contains<KeyType, IdentityTranslatorType>(key);
+    return contains<IdentityTranslatorType>(key);
   }
 
-  template <typename T, typename HashTranslator>
+  template <typename HashTranslator, typename T>
   iterator find(const T&);
-  template <typename T, typename HashTranslator>
+  template <typename HashTranslator, typename T>
   const_iterator find(const T&) const;
-  template <typename T, typename HashTranslator>
+  template <typename HashTranslator, typename T>
   bool contains(const T&) const;
 
   void remove(const KeyType&);
@@ -514,9 +518,9 @@ class HashTable {
   }
 
   ValueType* lookup(const Key& key) {
-    return lookup<Key, IdentityTranslatorType>(key);
+    return lookup<IdentityTranslatorType>(key);
   }
-  template <typename T, typename HashTranslator>
+  template <typename HashTranslator, typename T>
   ValueType* lookup(const T&);
 
 #if !ASSERT_DISABLED
@@ -542,14 +546,14 @@ class HashTable {
   typedef pair<LookupType, unsigned> FullLookupType;
 
   LookupType lookupForWriting(const Key& key) {
-    return lookupForWriting<Key, IdentityTranslatorType>(key);
+    return lookupForWriting<IdentityTranslatorType>(key);
   };
-  template <typename T, typename HashTranslator>
+  template <typename HashTranslator, typename T>
   FullLookupType fullLookupForWriting(const T&);
-  template <typename T, typename HashTranslator>
+  template <typename HashTranslator, typename T>
   LookupType lookupForWriting(const T&);
 
-  template <typename T, typename HashTranslator>
+  template <typename HashTranslator, typename T>
   void checkKey(const T&);
 
   void removeAndInvalidateWithoutEntryConsistencyCheck(ValueType*);
@@ -663,7 +667,7 @@ template <typename Key,
           typename HashFunctions,
           typename Traits,
           typename KeyTraits>
-template <typename T, typename HashTranslator>
+template <typename HashTranslator, typename T>
 inline void
 HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::checkKey(
     const T&) {}
@@ -676,7 +680,7 @@ template <typename Key,
           typename HashFunctions,
           typename Traits,
           typename KeyTraits>
-template <typename T, typename HashTranslator>
+template <typename HashTranslator, typename T>
 void HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
     checkKey(const T& key) {
   if (!HashFunctions::safeToCompareToEmptyOrDeleted)
@@ -697,11 +701,11 @@ template <typename Key,
           typename HashFunctions,
           typename Traits,
           typename KeyTraits>
-template <typename T, typename HashTranslator>
+template <typename HashTranslator, typename T>
 inline Value*
 HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::lookup(
     const T& key) {
-  checkKey<T, HashTranslator>(key);
+  checkKey<HashTranslator>(key);
 
   int k = 0;
   int sizeMask = m_tableSizeMask;
@@ -751,7 +755,7 @@ template <typename Key,
           typename HashFunctions,
           typename Traits,
           typename KeyTraits>
-template <typename T, typename HashTranslator>
+template <typename HashTranslator, typename T>
 inline typename HashTable<Key,
                           Value,
                           Extractor,
@@ -761,7 +765,7 @@ inline typename HashTable<Key,
 HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
     lookupForWriting(const T& key) {
   ASSERT(m_table);
-  checkKey<T, HashTranslator>(key);
+  checkKey<HashTranslator>(key);
 
   int k = 0;
   ValueType* table = m_table;
@@ -814,7 +818,7 @@ template <typename Key,
           typename HashFunctions,
           typename Traits,
           typename KeyTraits>
-template <typename T, typename HashTranslator>
+template <typename HashTranslator, typename T>
 inline typename HashTable<Key,
                           Value,
                           Extractor,
@@ -824,7 +828,7 @@ inline typename HashTable<Key,
 HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
     fullLookupForWriting(const T& key) {
   ASSERT(m_table);
-  checkKey<T, HashTranslator>(key);
+  checkKey<HashTranslator>(key);
 
   int k = 0;
   ValueType* table = m_table;
@@ -912,7 +916,7 @@ template <typename Key,
           typename HashFunctions,
           typename Traits,
           typename KeyTraits>
-template <typename T, typename Extra, typename HashTranslator>
+template <typename HashTranslator, typename T, typename Extra>
 inline pair<typename HashTable<Key,
                                Value,
                                Extractor,
@@ -923,7 +927,7 @@ inline pair<typename HashTable<Key,
 HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::add(
     const T& key,
     const Extra& extra) {
-  checkKey<T, HashTranslator>(key);
+  checkKey<HashTranslator>(key);
 
   invalidateIterators();
 
@@ -1010,7 +1014,7 @@ template <typename Key,
           typename HashFunctions,
           typename Traits,
           typename KeyTraits>
-template <typename T, typename Extra, typename HashTranslator>
+template <typename HashTranslator, typename T, typename Extra>
 inline pair<typename HashTable<Key,
                                Value,
                                Extractor,
@@ -1020,7 +1024,7 @@ inline pair<typename HashTable<Key,
             bool>
 HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
     addPassingHashCode(const T& key, const Extra& extra) {
-  checkKey<T, HashTranslator>(key);
+  checkKey<HashTranslator>(key);
 
   invalidateIterators();
 
@@ -1029,7 +1033,7 @@ HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
 
   internalCheckTableConsistency();
 
-  FullLookupType lookupResult = fullLookupForWriting<T, HashTranslator>(key);
+  FullLookupType lookupResult = fullLookupForWriting<HashTranslator>(key);
 
   ValueType* entry = lookupResult.first.first;
   bool found = lookupResult.first.second;
@@ -1088,7 +1092,7 @@ template <typename Key,
           typename HashFunctions,
           typename Traits,
           typename KeyTraits>
-template <typename T, typename HashTranslator>
+template <typename HashTranslator, typename T>
 typename HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
     iterator
     HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::find(
@@ -1096,7 +1100,7 @@ typename HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
   if (!m_table)
     return end();
 
-  ValueType* entry = lookup<T, HashTranslator>(key);
+  ValueType* entry = lookup<HashTranslator>(key);
   if (!entry)
     return end();
 
@@ -1109,7 +1113,7 @@ template <typename Key,
           typename HashFunctions,
           typename Traits,
           typename KeyTraits>
-template <typename T, typename HashTranslator>
+template <typename HashTranslator, typename T>
 typename HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
     const_iterator
     HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::find(
@@ -1117,8 +1121,7 @@ typename HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
   if (!m_table)
     return end();
 
-  ValueType* entry =
-      const_cast<HashTable*>(this)->lookup<T, HashTranslator>(key);
+  ValueType* entry = const_cast<HashTable*>(this)->lookup<HashTranslator>(key);
   if (!entry)
     return end();
 
@@ -1131,13 +1134,13 @@ template <typename Key,
           typename HashFunctions,
           typename Traits,
           typename KeyTraits>
-template <typename T, typename HashTranslator>
+template <typename HashTranslator, typename T>
 bool HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
     contains(const T& key) const {
   if (!m_table)
     return false;
 
-  return const_cast<HashTable*>(this)->lookup<T, HashTranslator>(key);
+  return const_cast<HashTable*>(this)->lookup<HashTranslator>(key);
 }
 
 template <typename Key,
