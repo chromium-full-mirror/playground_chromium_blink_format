@@ -270,6 +270,8 @@ class CSSStyleSelector {
                                         RenderStyle* rootStyle,
                                         TransformOperations& outOperations);
 
+  void invalidateMatchedDeclarationCache();
+
 #if ENABLE(CSS_FILTERS)
   bool createFilterOperations(CSSValue* inValue,
                               RenderStyle* inStyle,
@@ -474,7 +476,7 @@ class CSSStyleSelector {
 
   typedef HashMap<unsigned, MatchedStyleDeclarationCacheItem>
       MatchedStyleDeclarationCache;
-  MatchedStyleDeclarationCache m_matchStyleDeclarationCache;
+  MatchedStyleDeclarationCache m_matchedStyleDeclarationCache;
 
   // A buffer used to hold the set of matched rules for an element, and a
   // temporary buffer used for

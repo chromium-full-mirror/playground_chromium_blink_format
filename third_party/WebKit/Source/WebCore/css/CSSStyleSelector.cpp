@@ -2484,8 +2484,8 @@ CSSStyleSelector::findFromMatchedDeclarationCache(
   ASSERT(hash);
 
   MatchedStyleDeclarationCache::iterator it =
-      m_matchStyleDeclarationCache.find(hash);
-  if (it == m_matchStyleDeclarationCache.end())
+      m_matchedStyleDeclarationCache.find(hash);
+  if (it == m_matchedStyleDeclarationCache.end())
     return 0;
   MatchedStyleDeclarationCacheItem& cacheItem = it->second;
   ASSERT(cacheItem.matchResult.isCacheable);
@@ -2517,7 +2517,11 @@ void CSSStyleSelector::addToMatchedDeclarationCache(
   // and never used as-is.
   cacheItem.renderStyle = RenderStyle::clone(style);
   cacheItem.parentRenderStyle = RenderStyle::clone(parentStyle);
-  m_matchStyleDeclarationCache.add(hash, cacheItem);
+  m_matchedStyleDeclarationCache.add(hash, cacheItem);
+}
+
+void CSSStyleSelector::invalidateMatchedDeclarationCache() {
+  m_matchedStyleDeclarationCache.clear();
 }
 
 static bool isCacheableInMatchedDeclarationCache(
