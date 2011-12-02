@@ -596,6 +596,10 @@ int RenderThemeChromiumSkia::menuListInternalPadding(RenderStyle* style,
   return padding;
 }
 
+bool RenderThemeChromiumSkia::shouldShowPlaceholderWhenFocused() const {
+  return true;
+}
+
 #if ENABLE(PROGRESS_TAG)
 
 //

@@ -198,6 +198,8 @@ class RenderThemeChromiumSkia : public RenderTheme {
 #endif
 
  private:
+  virtual bool shouldShowPlaceholderWhenFocused() const OVERRIDE;
+
   int menuListInternalPadding(RenderStyle*, int paddingType) const;
   bool paintMediaButtonInternal(GraphicsContext*, const IntRect&, Image*);
   IntRect convertToPaintingRect(RenderObject* inputRenderer,
