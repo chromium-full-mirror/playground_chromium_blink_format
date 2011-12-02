@@ -732,7 +732,9 @@ void Element::updateAfterAttributeChanged(Attribute* attr) {
     // If the content of an element changes due to an attribute change, notify
     // accessibility.
     document()->axObjectCache()->contentChanged(renderer());
-  } else if (attrName == aria_selectedAttr)
+  } else if (attrName == aria_checkedAttr)
+    document()->axObjectCache()->checkedStateChanged(renderer());
+  else if (attrName == aria_selectedAttr)
     document()->axObjectCache()->selectedChildrenChanged(renderer());
   else if (attrName == aria_expandedAttr)
     document()->axObjectCache()->handleAriaExpandedChange(renderer());

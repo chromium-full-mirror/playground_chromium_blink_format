@@ -88,6 +88,7 @@ class AXObjectCache {
   void detachWrapper(AccessibilityObject*);
   void attachWrapper(AccessibilityObject*);
   void childrenChanged(RenderObject*);
+  void checkedStateChanged(RenderObject*);
   void selectedChildrenChanged(RenderObject*);
   // Called by a node when text or a text equivalent (e.g. alt) attribute is
   // changed.
@@ -209,6 +210,7 @@ inline void AXObjectCache::handleActiveDescendantChanged(RenderObject*) {}
 inline void AXObjectCache::handleAriaRoleChanged(RenderObject*) {}
 inline void AXObjectCache::detachWrapper(AccessibilityObject*) {}
 inline void AXObjectCache::attachWrapper(AccessibilityObject*) {}
+inline void AXObjectCache::checkedStateChanged(RenderObject*) {}
 inline void AXObjectCache::selectedChildrenChanged(RenderObject*) {}
 inline void AXObjectCache::postNotification(RenderObject*,
                                             AXNotification,
