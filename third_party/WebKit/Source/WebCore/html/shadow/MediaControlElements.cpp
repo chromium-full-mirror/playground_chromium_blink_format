@@ -37,6 +37,7 @@
 #include "EventNames.h"
 #include "FloatConversion.h"
 #include "Frame.h"
+#include "HTMLMediaElement.h"
 #include "HTMLNames.h"
 #include "LocalizedStrings.h"
 #include "MediaControls.h"
@@ -53,6 +54,7 @@
 namespace WebCore {
 
 using namespace HTMLNames;
+using namespace std;
 
 // FIXME: These constants may need to be tweaked to better match the seeking in
 // the QuickTime plug-in.
@@ -80,9 +82,8 @@ MediaControlElementType mediaControlElementType(Node* node) {
 
 // ----------------------------
 
-MediaControlElement::MediaControlElement(HTMLMediaElement* mediaElement)
-    : HTMLDivElement(divTag, mediaElement->document()),
-      m_mediaElement(mediaElement) {}
+MediaControlElement::MediaControlElement(Document* document)
+    : HTMLDivElement(divTag, document), m_mediaController(0) {}
 
 void MediaControlElement::show() {
   ensureInlineStyleDecl()->removeProperty(CSSPropertyDisplay);
@@ -94,16 +95,15 @@ void MediaControlElement::hide() {
 
 // ----------------------------
 
-inline MediaControlPanelElement::MediaControlPanelElement(
-    HTMLMediaElement* mediaElement)
-    : MediaControlElement(mediaElement),
+inline MediaControlPanelElement::MediaControlPanelElement(Document* document)
+    : MediaControlElement(document),
       m_canBeDragged(false),
       m_isBeingDragged(false),
       m_opaque(true) {}
 
 PassRefPtr<MediaControlPanelElement> MediaControlPanelElement::create(
-    HTMLMediaElement* mediaElement) {
-  return adoptRef(new MediaControlPanelElement(mediaElement));
+    Document* document) {
+  return adoptRef(new MediaControlPanelElement(document));
 }
 
 MediaControlElementType MediaControlPanelElement::displayType() const {
@@ -244,13 +244,13 @@ void MediaControlPanelElement::setCanBeDragged(bool canBeDragged) {
 // ----------------------------
 
 inline MediaControlTimelineContainerElement::
-    MediaControlTimelineContainerElement(HTMLMediaElement* mediaElement)
-    : MediaControlElement(mediaElement) {}
+    MediaControlTimelineContainerElement(Document* document)
+    : MediaControlElement(document) {}
 
 PassRefPtr<MediaControlTimelineContainerElement>
-MediaControlTimelineContainerElement::create(HTMLMediaElement* mediaElement) {
+MediaControlTimelineContainerElement::create(Document* document) {
   RefPtr<MediaControlTimelineContainerElement> element =
-      adoptRef(new MediaControlTimelineContainerElement(mediaElement));
+      adoptRef(new MediaControlTimelineContainerElement(document));
   element->hide();
   return element.release();
 }
@@ -297,14 +297,13 @@ void RenderMediaVolumeSliderContainer::layout() {
 }
 
 inline MediaControlVolumeSliderContainerElement::
-    MediaControlVolumeSliderContainerElement(HTMLMediaElement* mediaElement)
-    : MediaControlElement(mediaElement) {}
+    MediaControlVolumeSliderContainerElement(Document* document)
+    : MediaControlElement(document) {}
 
 PassRefPtr<MediaControlVolumeSliderContainerElement>
-MediaControlVolumeSliderContainerElement::create(
-    HTMLMediaElement* mediaElement) {
+MediaControlVolumeSliderContainerElement::create(Document* document) {
   RefPtr<MediaControlVolumeSliderContainerElement> element =
-      adoptRef(new MediaControlVolumeSliderContainerElement(mediaElement));
+      adoptRef(new MediaControlVolumeSliderContainerElement(document));
   element->hide();
   return element.release();
 }
@@ -346,13 +345,13 @@ const AtomicString& MediaControlVolumeSliderContainerElement::shadowPseudoId()
 // ----------------------------
 
 inline MediaControlStatusDisplayElement::MediaControlStatusDisplayElement(
-    HTMLMediaElement* mediaElement)
-    : MediaControlElement(mediaElement), m_stateBeingDisplayed(Nothing) {}
+    Document* document)
+    : MediaControlElement(document), m_stateBeingDisplayed(Nothing) {}
 
 PassRefPtr<MediaControlStatusDisplayElement>
-MediaControlStatusDisplayElement::create(HTMLMediaElement* mediaElement) {
+MediaControlStatusDisplayElement::create(Document* document) {
   RefPtr<MediaControlStatusDisplayElement> element =
-      adoptRef(new MediaControlStatusDisplayElement(mediaElement));
+      adoptRef(new MediaControlStatusDisplayElement(document));
   element->hide();
   return element.release();
 }
@@ -361,10 +360,11 @@ void MediaControlStatusDisplayElement::update() {
   // Get the new state that we'll have to display.
   StateBeingDisplayed newStateToDisplay = Nothing;
 
-  if (mediaElement()->readyState() <= HTMLMediaElement::HAVE_METADATA &&
-      !mediaElement()->currentSrc().isEmpty())
+  if (mediaController()->readyState() <=
+          MediaControllerInterface::HAVE_METADATA &&
+      mediaController()->hasCurrentSrc())
     newStateToDisplay = Loading;
-  else if (mediaElement()->movieLoadType() == MediaPlayer::LiveStream)
+  else if (mediaController()->isLiveStream())
     newStateToDisplay = LiveBroadcast;
 
   if (newStateToDisplay == m_stateBeingDisplayed)
@@ -405,10 +405,10 @@ const AtomicString& MediaControlStatusDisplayElement::shadowPseudoId() const {
 // ----------------------------
 
 MediaControlInputElement::MediaControlInputElement(
-    HTMLMediaElement* mediaElement,
+    Document* document,
     MediaControlElementType displayType)
-    : HTMLInputElement(inputTag, mediaElement->document(), 0, false),
-      m_mediaElement(mediaElement),
+    : HTMLInputElement(inputTag, document, 0, false),
+      m_mediaController(0),
       m_displayType(displayType) {}
 
 void MediaControlInputElement::show() {
@@ -432,13 +432,13 @@ void MediaControlInputElement::setDisplayType(
 // ----------------------------
 
 inline MediaControlMuteButtonElement::MediaControlMuteButtonElement(
-    HTMLMediaElement* mediaElement,
+    Document* document,
     MediaControlElementType displayType)
-    : MediaControlInputElement(mediaElement, displayType) {}
+    : MediaControlInputElement(document, displayType) {}
 
 void MediaControlMuteButtonElement::defaultEventHandler(Event* event) {
   if (event->type() == eventNames().clickEvent) {
-    mediaElement()->setMuted(!mediaElement()->muted());
+    mediaController()->setMuted(!mediaController()->muted());
     event->setDefaultHandled();
   }
 
@@ -450,24 +450,25 @@ void MediaControlMuteButtonElement::changedMute() {
 }
 
 void MediaControlMuteButtonElement::updateDisplayType() {
-  setDisplayType(mediaElement()->muted() ? MediaUnMuteButton : MediaMuteButton);
+  setDisplayType(mediaController()->muted() ? MediaUnMuteButton
+                                            : MediaMuteButton);
 }
 
 // ----------------------------
 
 inline MediaControlPanelMuteButtonElement::MediaControlPanelMuteButtonElement(
-    HTMLMediaElement* mediaElement,
+    Document* document,
     MediaControls* controls)
-    : MediaControlMuteButtonElement(mediaElement, MediaMuteButton),
+    : MediaControlMuteButtonElement(document, MediaMuteButton),
       m_controls(controls) {}
 
 PassRefPtr<MediaControlPanelMuteButtonElement>
-MediaControlPanelMuteButtonElement::create(HTMLMediaElement* mediaElement,
+MediaControlPanelMuteButtonElement::create(Document* document,
                                            MediaControls* controls) {
   ASSERT(controls);
 
   RefPtr<MediaControlPanelMuteButtonElement> button =
-      adoptRef(new MediaControlPanelMuteButtonElement(mediaElement, controls));
+      adoptRef(new MediaControlPanelMuteButtonElement(document, controls));
   button->setType("button");
   return button.release();
 }
@@ -487,14 +488,13 @@ const AtomicString& MediaControlPanelMuteButtonElement::shadowPseudoId() const {
 // ----------------------------
 
 inline MediaControlVolumeSliderMuteButtonElement::
-    MediaControlVolumeSliderMuteButtonElement(HTMLMediaElement* mediaElement)
-    : MediaControlMuteButtonElement(mediaElement, MediaMuteButton) {}
+    MediaControlVolumeSliderMuteButtonElement(Document* document)
+    : MediaControlMuteButtonElement(document, MediaMuteButton) {}
 
 PassRefPtr<MediaControlVolumeSliderMuteButtonElement>
-MediaControlVolumeSliderMuteButtonElement::create(
-    HTMLMediaElement* mediaElement) {
+MediaControlVolumeSliderMuteButtonElement::create(Document* document) {
   RefPtr<MediaControlVolumeSliderMuteButtonElement> button =
-      adoptRef(new MediaControlVolumeSliderMuteButtonElement(mediaElement));
+      adoptRef(new MediaControlVolumeSliderMuteButtonElement(document));
   button->setType("button");
   return button.release();
 }
@@ -509,20 +509,23 @@ const AtomicString& MediaControlVolumeSliderMuteButtonElement::shadowPseudoId()
 // ----------------------------
 
 inline MediaControlPlayButtonElement::MediaControlPlayButtonElement(
-    HTMLMediaElement* mediaElement)
-    : MediaControlInputElement(mediaElement, MediaPlayButton) {}
+    Document* document)
+    : MediaControlInputElement(document, MediaPlayButton) {}
 
 PassRefPtr<MediaControlPlayButtonElement> MediaControlPlayButtonElement::create(
-    HTMLMediaElement* mediaElement) {
+    Document* document) {
   RefPtr<MediaControlPlayButtonElement> button =
-      adoptRef(new MediaControlPlayButtonElement(mediaElement));
+      adoptRef(new MediaControlPlayButtonElement(document));
   button->setType("button");
   return button.release();
 }
 
 void MediaControlPlayButtonElement::defaultEventHandler(Event* event) {
   if (event->type() == eventNames().clickEvent) {
-    mediaElement()->togglePlayState();
+    if (mediaController()->canPlay())
+      mediaController()->play();
+    else
+      mediaController()->pause();
     updateDisplayType();
     event->setDefaultHandled();
   }
@@ -530,8 +533,8 @@ void MediaControlPlayButtonElement::defaultEventHandler(Event* event) {
 }
 
 void MediaControlPlayButtonElement::updateDisplayType() {
-  setDisplayType(mediaElement()->canPlay() ? MediaPlayButton
-                                           : MediaPauseButton);
+  setDisplayType(mediaController()->canPlay() ? MediaPlayButton
+                                              : MediaPauseButton);
 }
 
 const AtomicString& MediaControlPlayButtonElement::shadowPseudoId() const {
@@ -542,9 +545,9 @@ const AtomicString& MediaControlPlayButtonElement::shadowPseudoId() const {
 // ----------------------------
 
 inline MediaControlSeekButtonElement::MediaControlSeekButtonElement(
-    HTMLMediaElement* mediaElement,
+    Document* document,
     MediaControlElementType displayType)
-    : MediaControlInputElement(mediaElement, displayType),
+    : MediaControlInputElement(document, displayType),
       m_actionOnStop(Nothing),
       m_seekType(Skip),
       m_seekTimer(this, &MediaControlSeekButtonElement::seekTimerFired) {}
@@ -570,17 +573,17 @@ void MediaControlSeekButtonElement::setActive(bool flag, bool pause) {
 }
 
 void MediaControlSeekButtonElement::startTimer() {
-  m_seekType = mediaElement()->supportsScanning() ? Scan : Skip;
+  m_seekType = mediaController()->supportsScanning() ? Scan : Skip;
 
   if (m_seekType == Skip) {
     // Seeking by skipping requires the video to be paused during seeking.
-    m_actionOnStop = mediaElement()->isPlaying() ? Play : Nothing;
-    mediaElement()->pause();
+    m_actionOnStop = mediaController()->paused() ? Nothing : Play;
+    mediaController()->pause();
   } else {
     // Seeking by scanning requires the video to be playing during seeking.
-    m_actionOnStop = mediaElement()->paused() ? Pause : Nothing;
-    mediaElement()->play();
-    mediaElement()->setPlaybackRate(nextRate());
+    m_actionOnStop = mediaController()->paused() ? Pause : Nothing;
+    mediaController()->play();
+    mediaController()->setPlaybackRate(nextRate());
   }
 
   m_seekTimer.start(0,
@@ -589,12 +592,13 @@ void MediaControlSeekButtonElement::startTimer() {
 
 void MediaControlSeekButtonElement::stopTimer() {
   if (m_seekType == Scan)
-    mediaElement()->setPlaybackRate(mediaElement()->defaultPlaybackRate());
+    mediaController()->setPlaybackRate(
+        mediaController()->defaultPlaybackRate());
 
   if (m_actionOnStop == Play)
-    mediaElement()->play();
+    mediaController()->play();
   else if (m_actionOnStop == Pause)
-    mediaElement()->pause();
+    mediaController()->pause();
 
   if (m_seekTimer.isActive())
     m_seekTimer.stop();
@@ -602,7 +606,7 @@ void MediaControlSeekButtonElement::stopTimer() {
 
 float MediaControlSeekButtonElement::nextRate() const {
   float rate =
-      std::min(cScanMaximumRate, fabsf(mediaElement()->playbackRate() * 2));
+      std::min(cScanMaximumRate, fabsf(mediaController()->playbackRate() * 2));
   if (!isForwardButton())
     rate *= -1;
   return rate;
@@ -613,22 +617,22 @@ void MediaControlSeekButtonElement::seekTimerFired(
   if (m_seekType == Skip) {
     ExceptionCode ec;
     float skipTime = isForwardButton() ? cSkipTime : -cSkipTime;
-    mediaElement()->setCurrentTime(mediaElement()->currentTime() + skipTime,
-                                   ec);
+    mediaController()->setCurrentTime(
+        mediaController()->currentTime() + skipTime, ec);
   } else
-    mediaElement()->setPlaybackRate(nextRate());
+    mediaController()->setPlaybackRate(nextRate());
 }
 
 // ----------------------------
 
 inline MediaControlSeekForwardButtonElement::
-    MediaControlSeekForwardButtonElement(HTMLMediaElement* mediaElement)
-    : MediaControlSeekButtonElement(mediaElement, MediaSeekForwardButton) {}
+    MediaControlSeekForwardButtonElement(Document* document)
+    : MediaControlSeekButtonElement(document, MediaSeekForwardButton) {}
 
 PassRefPtr<MediaControlSeekForwardButtonElement>
-MediaControlSeekForwardButtonElement::create(HTMLMediaElement* mediaElement) {
+MediaControlSeekForwardButtonElement::create(Document* document) {
   RefPtr<MediaControlSeekForwardButtonElement> button =
-      adoptRef(new MediaControlSeekForwardButtonElement(mediaElement));
+      adoptRef(new MediaControlSeekForwardButtonElement(document));
   button->setType("button");
   return button.release();
 }
@@ -643,13 +647,13 @@ const AtomicString& MediaControlSeekForwardButtonElement::shadowPseudoId()
 // ----------------------------
 
 inline MediaControlSeekBackButtonElement::MediaControlSeekBackButtonElement(
-    HTMLMediaElement* mediaElement)
-    : MediaControlSeekButtonElement(mediaElement, MediaSeekBackButton) {}
+    Document* document)
+    : MediaControlSeekButtonElement(document, MediaSeekBackButton) {}
 
 PassRefPtr<MediaControlSeekBackButtonElement>
-MediaControlSeekBackButtonElement::create(HTMLMediaElement* mediaElement) {
+MediaControlSeekBackButtonElement::create(Document* document) {
   RefPtr<MediaControlSeekBackButtonElement> button =
-      adoptRef(new MediaControlSeekBackButtonElement(mediaElement));
+      adoptRef(new MediaControlSeekBackButtonElement(document));
   button->setType("button");
   return button.release();
 }
@@ -663,20 +667,22 @@ const AtomicString& MediaControlSeekBackButtonElement::shadowPseudoId() const {
 // ----------------------------
 
 inline MediaControlRewindButtonElement::MediaControlRewindButtonElement(
-    HTMLMediaElement* element)
-    : MediaControlInputElement(element, MediaRewindButton) {}
+    Document* document)
+    : MediaControlInputElement(document, MediaRewindButton) {}
 
 PassRefPtr<MediaControlRewindButtonElement>
-MediaControlRewindButtonElement::create(HTMLMediaElement* mediaElement) {
+MediaControlRewindButtonElement::create(Document* document) {
   RefPtr<MediaControlRewindButtonElement> button =
-      adoptRef(new MediaControlRewindButtonElement(mediaElement));
+      adoptRef(new MediaControlRewindButtonElement(document));
   button->setType("button");
   return button.release();
 }
 
 void MediaControlRewindButtonElement::defaultEventHandler(Event* event) {
   if (event->type() == eventNames().clickEvent) {
-    mediaElement()->rewind(30);
+    ExceptionCode ignoredCode;
+    mediaController()->setCurrentTime(
+        max(0.0f, mediaController()->currentTime() - 30), ignoredCode);
     event->setDefaultHandled();
   }
   HTMLInputElement::defaultEventHandler(event);
@@ -691,14 +697,13 @@ const AtomicString& MediaControlRewindButtonElement::shadowPseudoId() const {
 // ----------------------------
 
 inline MediaControlReturnToRealtimeButtonElement::
-    MediaControlReturnToRealtimeButtonElement(HTMLMediaElement* mediaElement)
-    : MediaControlInputElement(mediaElement, MediaReturnToRealtimeButton) {}
+    MediaControlReturnToRealtimeButtonElement(Document* document)
+    : MediaControlInputElement(document, MediaReturnToRealtimeButton) {}
 
 PassRefPtr<MediaControlReturnToRealtimeButtonElement>
-MediaControlReturnToRealtimeButtonElement::create(
-    HTMLMediaElement* mediaElement) {
+MediaControlReturnToRealtimeButtonElement::create(Document* document) {
   RefPtr<MediaControlReturnToRealtimeButtonElement> button =
-      adoptRef(new MediaControlReturnToRealtimeButtonElement(mediaElement));
+      adoptRef(new MediaControlReturnToRealtimeButtonElement(document));
   button->setType("button");
   button->hide();
   return button.release();
@@ -707,7 +712,7 @@ MediaControlReturnToRealtimeButtonElement::create(
 void MediaControlReturnToRealtimeButtonElement::defaultEventHandler(
     Event* event) {
   if (event->type() == eventNames().clickEvent) {
-    mediaElement()->returnToRealtime();
+    mediaController()->returnToRealtime();
     event->setDefaultHandled();
   }
   HTMLInputElement::defaultEventHandler(event);
@@ -723,15 +728,13 @@ const AtomicString& MediaControlReturnToRealtimeButtonElement::shadowPseudoId()
 // ----------------------------
 
 inline MediaControlToggleClosedCaptionsButtonElement::
-    MediaControlToggleClosedCaptionsButtonElement(
-        HTMLMediaElement* mediaElement)
-    : MediaControlInputElement(mediaElement, MediaShowClosedCaptionsButton) {}
+    MediaControlToggleClosedCaptionsButtonElement(Document* document)
+    : MediaControlInputElement(document, MediaShowClosedCaptionsButton) {}
 
 PassRefPtr<MediaControlToggleClosedCaptionsButtonElement>
-MediaControlToggleClosedCaptionsButtonElement::create(
-    HTMLMediaElement* mediaElement) {
+MediaControlToggleClosedCaptionsButtonElement::create(Document* document) {
   RefPtr<MediaControlToggleClosedCaptionsButtonElement> button =
-      adoptRef(new MediaControlToggleClosedCaptionsButtonElement(mediaElement));
+      adoptRef(new MediaControlToggleClosedCaptionsButtonElement(document));
   button->setType("button");
   button->hide();
   return button.release();
@@ -740,9 +743,9 @@ MediaControlToggleClosedCaptionsButtonElement::create(
 void MediaControlToggleClosedCaptionsButtonElement::defaultEventHandler(
     Event* event) {
   if (event->type() == eventNames().clickEvent) {
-    mediaElement()->setClosedCaptionsVisible(
-        !mediaElement()->closedCaptionsVisible());
-    setChecked(mediaElement()->closedCaptionsVisible());
+    mediaController()->setClosedCaptionsVisible(
+        !mediaController()->closedCaptionsVisible());
+    setChecked(mediaController()->closedCaptionsVisible());
     updateDisplayType();
     event->setDefaultHandled();
   }
@@ -751,7 +754,7 @@ void MediaControlToggleClosedCaptionsButtonElement::defaultEventHandler(
 }
 
 void MediaControlToggleClosedCaptionsButtonElement::updateDisplayType() {
-  setDisplayType(mediaElement()->closedCaptionsVisible()
+  setDisplayType(mediaController()->closedCaptionsVisible()
                      ? MediaHideClosedCaptionsButton
                      : MediaShowClosedCaptionsButton);
 }
@@ -766,18 +769,17 @@ MediaControlToggleClosedCaptionsButtonElement::shadowPseudoId() const {
 // ----------------------------
 
 MediaControlTimelineElement::MediaControlTimelineElement(
-    HTMLMediaElement* mediaElement,
+    Document* document,
     MediaControls* controls)
-    : MediaControlInputElement(mediaElement, MediaSlider),
-      m_controls(controls) {}
+    : MediaControlInputElement(document, MediaSlider), m_controls(controls) {}
 
 PassRefPtr<MediaControlTimelineElement> MediaControlTimelineElement::create(
-    HTMLMediaElement* mediaElement,
+    Document* document,
     MediaControls* controls) {
   ASSERT(controls);
 
   RefPtr<MediaControlTimelineElement> timeline =
-      adoptRef(new MediaControlTimelineElement(mediaElement, controls));
+      adoptRef(new MediaControlTimelineElement(document, controls));
   timeline->setType("range");
   timeline->setAttribute(precisionAttr, "float");
   return timeline.release();
@@ -792,10 +794,10 @@ void MediaControlTimelineElement::defaultEventHandler(Event* event) {
     return;
 
   if (event->type() == eventNames().mousedownEvent)
-    mediaElement()->beginScrubbing();
+    mediaController()->beginScrubbing();
 
   if (event->type() == eventNames().mouseupEvent)
-    mediaElement()->endScrubbing();
+    mediaController()->endScrubbing();
 
   MediaControlInputElement::defaultEventHandler(event);
 
@@ -805,11 +807,11 @@ void MediaControlTimelineElement::defaultEventHandler(Event* event) {
     return;
 
   float time = narrowPrecisionToFloat(value().toDouble());
-  if (time != mediaElement()->currentTime()) {
+  if (time != mediaController()->currentTime()) {
     // FIXME: This is fired 3 times on every click. We should not be doing that
     // <http:/webkit.org/b/58160>.
     ExceptionCode ec;
-    mediaElement()->setCurrentTime(time, ec);
+    mediaController()->setCurrentTime(time, ec);
   }
 
   RenderSlider* slider = toRenderSlider(renderer());
@@ -833,17 +835,16 @@ const AtomicString& MediaControlTimelineElement::shadowPseudoId() const {
 // ----------------------------
 
 inline MediaControlVolumeSliderElement::MediaControlVolumeSliderElement(
-    HTMLMediaElement* mediaElement)
-    : MediaControlInputElement(mediaElement, MediaVolumeSlider) {}
+    Document* document)
+    : MediaControlInputElement(document, MediaVolumeSlider) {}
 
 PassRefPtr<MediaControlVolumeSliderElement>
-MediaControlVolumeSliderElement::create(HTMLMediaElement* mediaElement) {
+MediaControlVolumeSliderElement::create(Document* document) {
   RefPtr<MediaControlVolumeSliderElement> slider =
-      adoptRef(new MediaControlVolumeSliderElement(mediaElement));
+      adoptRef(new MediaControlVolumeSliderElement(document));
   slider->setType("range");
   slider->setAttribute(precisionAttr, "float");
   slider->setAttribute(maxAttr, "1");
-  slider->setAttribute(valueAttr, String::number(mediaElement->volume()));
   return slider.release();
 }
 
@@ -863,9 +864,9 @@ void MediaControlVolumeSliderElement::defaultEventHandler(Event* event) {
     return;
 
   float volume = narrowPrecisionToFloat(value().toDouble());
-  if (volume != mediaElement()->volume()) {
+  if (volume != mediaController()->volume()) {
     ExceptionCode ec = 0;
-    mediaElement()->setVolume(volume, ec);
+    mediaController()->setVolume(volume, ec);
     ASSERT(!ec);
   }
 }
@@ -884,18 +885,16 @@ const AtomicString& MediaControlVolumeSliderElement::shadowPseudoId() const {
 // ----------------------------
 
 inline MediaControlFullscreenVolumeSliderElement::
-    MediaControlFullscreenVolumeSliderElement(HTMLMediaElement* mediaElement)
-    : MediaControlVolumeSliderElement(mediaElement) {}
+    MediaControlFullscreenVolumeSliderElement(Document* document)
+    : MediaControlVolumeSliderElement(document) {}
 
 PassRefPtr<MediaControlFullscreenVolumeSliderElement>
-MediaControlFullscreenVolumeSliderElement::create(
-    HTMLMediaElement* mediaElement) {
+MediaControlFullscreenVolumeSliderElement::create(Document* document) {
   RefPtr<MediaControlFullscreenVolumeSliderElement> slider =
-      adoptRef(new MediaControlFullscreenVolumeSliderElement(mediaElement));
+      adoptRef(new MediaControlFullscreenVolumeSliderElement(document));
   slider->setType("range");
   slider->setAttribute(precisionAttr, "float");
   slider->setAttribute(maxAttr, "1");
-  slider->setAttribute(valueAttr, String::number(mediaElement->volume()));
   return slider.release();
 }
 
@@ -909,18 +908,18 @@ const AtomicString& MediaControlFullscreenVolumeSliderElement::shadowPseudoId()
 // ----------------------------
 
 inline MediaControlFullscreenButtonElement::MediaControlFullscreenButtonElement(
-    HTMLMediaElement* mediaElement,
+    Document* document,
     MediaControls* controls)
-    : MediaControlInputElement(mediaElement, MediaFullscreenButton),
+    : MediaControlInputElement(document, MediaFullscreenButton),
       m_controls(controls) {}
 
 PassRefPtr<MediaControlFullscreenButtonElement>
-MediaControlFullscreenButtonElement::create(HTMLMediaElement* mediaElement,
+MediaControlFullscreenButtonElement::create(Document* document,
                                             MediaControls* controls) {
   ASSERT(controls);
 
   RefPtr<MediaControlFullscreenButtonElement> button =
-      adoptRef(new MediaControlFullscreenButtonElement(mediaElement, controls));
+      adoptRef(new MediaControlFullscreenButtonElement(document, controls));
   button->setType("button");
   button->hide();
   return button.release();
@@ -936,14 +935,16 @@ void MediaControlFullscreenButtonElement::defaultEventHandler(Event* event) {
     // screen behavior.
     if (document()->settings() && document()->settings()->fullScreenEnabled()) {
       if (document()->webkitIsFullScreen() &&
-          document()->webkitCurrentFullScreenElement() == mediaElement())
+          document()->webkitCurrentFullScreenElement() ==
+              toParentMediaElement(this))
         document()->webkitCancelFullScreen();
       else
         document()->requestFullScreenForElement(
-            mediaElement(), 0, Document::ExemptIFrameAllowFulScreenRequirement);
+            toParentMediaElement(this), 0,
+            Document::ExemptIFrameAllowFulScreenRequirement);
     } else
 #endif
-      mediaElement()->enterFullscreen();
+      mediaController()->enterFullscreen();
     event->setDefaultHandled();
   }
   HTMLInputElement::defaultEventHandler(event);
@@ -959,14 +960,13 @@ const AtomicString& MediaControlFullscreenButtonElement::shadowPseudoId()
 // ----------------------------
 
 inline MediaControlFullscreenVolumeMinButtonElement::
-    MediaControlFullscreenVolumeMinButtonElement(HTMLMediaElement* mediaElement)
-    : MediaControlInputElement(mediaElement, MediaUnMuteButton) {}
+    MediaControlFullscreenVolumeMinButtonElement(Document* document)
+    : MediaControlInputElement(document, MediaUnMuteButton) {}
 
 PassRefPtr<MediaControlFullscreenVolumeMinButtonElement>
-MediaControlFullscreenVolumeMinButtonElement::create(
-    HTMLMediaElement* mediaElement) {
+MediaControlFullscreenVolumeMinButtonElement::create(Document* document) {
   RefPtr<MediaControlFullscreenVolumeMinButtonElement> button =
-      adoptRef(new MediaControlFullscreenVolumeMinButtonElement(mediaElement));
+      adoptRef(new MediaControlFullscreenVolumeMinButtonElement(document));
   button->setType("button");
   return button.release();
 }
@@ -975,7 +975,7 @@ void MediaControlFullscreenVolumeMinButtonElement::defaultEventHandler(
     Event* event) {
   if (event->type() == eventNames().clickEvent) {
     ExceptionCode code = 0;
-    mediaElement()->setVolume(0, code);
+    mediaController()->setVolume(0, code);
     event->setDefaultHandled();
   }
   HTMLInputElement::defaultEventHandler(event);
@@ -991,14 +991,13 @@ MediaControlFullscreenVolumeMinButtonElement::shadowPseudoId() const {
 // ----------------------------
 
 inline MediaControlFullscreenVolumeMaxButtonElement::
-    MediaControlFullscreenVolumeMaxButtonElement(HTMLMediaElement* mediaElement)
-    : MediaControlInputElement(mediaElement, MediaMuteButton) {}
+    MediaControlFullscreenVolumeMaxButtonElement(Document* document)
+    : MediaControlInputElement(document, MediaMuteButton) {}
 
 PassRefPtr<MediaControlFullscreenVolumeMaxButtonElement>
-MediaControlFullscreenVolumeMaxButtonElement::create(
-    HTMLMediaElement* mediaElement) {
+MediaControlFullscreenVolumeMaxButtonElement::create(Document* document) {
   RefPtr<MediaControlFullscreenVolumeMaxButtonElement> button =
-      adoptRef(new MediaControlFullscreenVolumeMaxButtonElement(mediaElement));
+      adoptRef(new MediaControlFullscreenVolumeMaxButtonElement(document));
   button->setType("button");
   return button.release();
 }
@@ -1007,7 +1006,7 @@ void MediaControlFullscreenVolumeMaxButtonElement::defaultEventHandler(
     Event* event) {
   if (event->type() == eventNames().clickEvent) {
     ExceptionCode code = 0;
-    mediaElement()->setVolume(1, code);
+    mediaController()->setVolume(1, code);
     event->setDefaultHandled();
   }
   HTMLInputElement::defaultEventHandler(event);
@@ -1049,8 +1048,8 @@ void RenderMediaControlTimeDisplay::layout() {
 }
 
 inline MediaControlTimeDisplayElement::MediaControlTimeDisplayElement(
-    HTMLMediaElement* mediaElement)
-    : MediaControlElement(mediaElement), m_currentValue(0) {}
+    Document* document)
+    : MediaControlElement(document), m_currentValue(0) {}
 
 void MediaControlTimeDisplayElement::setCurrentValue(float time) {
   m_currentValue = time;
@@ -1064,14 +1063,13 @@ RenderObject* MediaControlTimeDisplayElement::createRenderer(RenderArena* arena,
 // ----------------------------
 
 PassRefPtr<MediaControlTimeRemainingDisplayElement>
-MediaControlTimeRemainingDisplayElement::create(
-    HTMLMediaElement* mediaElement) {
-  return adoptRef(new MediaControlTimeRemainingDisplayElement(mediaElement));
+MediaControlTimeRemainingDisplayElement::create(Document* document) {
+  return adoptRef(new MediaControlTimeRemainingDisplayElement(document));
 }
 
 MediaControlTimeRemainingDisplayElement::
-    MediaControlTimeRemainingDisplayElement(HTMLMediaElement* mediaElement)
-    : MediaControlTimeDisplayElement(mediaElement) {}
+    MediaControlTimeRemainingDisplayElement(Document* document)
+    : MediaControlTimeDisplayElement(document) {}
 
 MediaControlElementType MediaControlTimeRemainingDisplayElement::displayType()
     const {
@@ -1088,13 +1086,13 @@ const AtomicString& MediaControlTimeRemainingDisplayElement::shadowPseudoId()
 // ----------------------------
 
 PassRefPtr<MediaControlCurrentTimeDisplayElement>
-MediaControlCurrentTimeDisplayElement::create(HTMLMediaElement* mediaElement) {
-  return adoptRef(new MediaControlCurrentTimeDisplayElement(mediaElement));
+MediaControlCurrentTimeDisplayElement::create(Document* document) {
+  return adoptRef(new MediaControlCurrentTimeDisplayElement(document));
 }
 
 MediaControlCurrentTimeDisplayElement::MediaControlCurrentTimeDisplayElement(
-    HTMLMediaElement* mediaElement)
-    : MediaControlTimeDisplayElement(mediaElement) {}
+    Document* document)
+    : MediaControlTimeDisplayElement(document) {}
 
 MediaControlElementType MediaControlCurrentTimeDisplayElement::displayType()
     const {

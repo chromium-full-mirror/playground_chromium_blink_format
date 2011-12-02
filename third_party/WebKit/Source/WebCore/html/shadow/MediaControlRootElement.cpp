@@ -30,6 +30,7 @@
 #include "MediaControlRootElement.h"
 
 #include "Chrome.h"
+#include "HTMLMediaElement.h"
 #include "MediaControlElements.h"
 #include "MouseEvent.h"
 #include "Page.h"
@@ -41,9 +42,9 @@ namespace WebCore {
 
 static const double timeWithoutMouseMovementBeforeHidingControls = 3;
 
-MediaControlRootElement::MediaControlRootElement(HTMLMediaElement* mediaElement)
-    : MediaControls(mediaElement),
-      m_mediaElement(mediaElement),
+MediaControlRootElement::MediaControlRootElement(Document* document)
+    : MediaControls(document),
+      m_mediaController(0),
       m_rewindButton(0),
       m_playButton(0),
       m_returnToRealTimeButton(0),
@@ -69,51 +70,47 @@ MediaControlRootElement::MediaControlRootElement(HTMLMediaElement* mediaElement)
           this,
           &MediaControlRootElement::hideFullscreenControlsTimerFired) {}
 
-PassRefPtr<MediaControls> MediaControls::create(
-    HTMLMediaElement* mediaElement) {
-  return MediaControlRootElement::create(mediaElement);
+PassRefPtr<MediaControls> MediaControls::create(Document* document) {
+  return MediaControlRootElement::create(document);
 }
 
 PassRefPtr<MediaControlRootElement> MediaControlRootElement::create(
-    HTMLMediaElement* mediaElement) {
-  if (!mediaElement->document()->page())
+    Document* document) {
+  if (!document->page())
     return 0;
 
   RefPtr<MediaControlRootElement> controls =
-      adoptRef(new MediaControlRootElement(mediaElement));
+      adoptRef(new MediaControlRootElement(document));
 
   RefPtr<MediaControlPanelElement> panel =
-      MediaControlPanelElement::create(mediaElement);
+      MediaControlPanelElement::create(document);
 
   ExceptionCode ec;
 
   RefPtr<MediaControlRewindButtonElement> rewindButton =
-      MediaControlRewindButtonElement::create(mediaElement);
+      MediaControlRewindButtonElement::create(document);
   controls->m_rewindButton = rewindButton.get();
   panel->appendChild(rewindButton.release(), ec, true);
   if (ec)
     return 0;
 
   RefPtr<MediaControlPlayButtonElement> playButton =
-      MediaControlPlayButtonElement::create(mediaElement);
+      MediaControlPlayButtonElement::create(document);
   controls->m_playButton = playButton.get();
   panel->appendChild(playButton.release(), ec, true);
   if (ec)
     return 0;
 
   RefPtr<MediaControlReturnToRealtimeButtonElement> returnToRealtimeButton =
-      MediaControlReturnToRealtimeButtonElement::create(mediaElement);
+      MediaControlReturnToRealtimeButtonElement::create(document);
   controls->m_returnToRealTimeButton = returnToRealtimeButton.get();
   panel->appendChild(returnToRealtimeButton.release(), ec, true);
   if (ec)
     return 0;
 
-  if (mediaElement->document()
-          ->page()
-          ->theme()
-          ->usesMediaControlStatusDisplay()) {
+  if (document->page()->theme()->usesMediaControlStatusDisplay()) {
     RefPtr<MediaControlStatusDisplayElement> statusDisplay =
-        MediaControlStatusDisplayElement::create(mediaElement);
+        MediaControlStatusDisplayElement::create(document);
     controls->m_statusDisplay = statusDisplay.get();
     panel->appendChild(statusDisplay.release(), ec, true);
     if (ec)
@@ -121,24 +118,24 @@ PassRefPtr<MediaControlRootElement> MediaControlRootElement::create(
   }
 
   RefPtr<MediaControlTimelineContainerElement> timelineContainer =
-      MediaControlTimelineContainerElement::create(mediaElement);
+      MediaControlTimelineContainerElement::create(document);
 
   RefPtr<MediaControlCurrentTimeDisplayElement> currentTimeDisplay =
-      MediaControlCurrentTimeDisplayElement::create(mediaElement);
+      MediaControlCurrentTimeDisplayElement::create(document);
   controls->m_currentTimeDisplay = currentTimeDisplay.get();
   timelineContainer->appendChild(currentTimeDisplay.release(), ec, true);
   if (ec)
     return 0;
 
   RefPtr<MediaControlTimelineElement> timeline =
-      MediaControlTimelineElement::create(mediaElement, controls.get());
+      MediaControlTimelineElement::create(document, controls.get());
   controls->m_timeline = timeline.get();
   timelineContainer->appendChild(timeline.release(), ec, true);
   if (ec)
     return 0;
 
   RefPtr<MediaControlTimeRemainingDisplayElement> timeRemainingDisplay =
-      MediaControlTimeRemainingDisplayElement::create(mediaElement);
+      MediaControlTimeRemainingDisplayElement::create(document);
   controls->m_timeRemainingDisplay = timeRemainingDisplay.get();
   timelineContainer->appendChild(timeRemainingDisplay.release(), ec, true);
   if (ec)
@@ -151,7 +148,7 @@ PassRefPtr<MediaControlRootElement> MediaControlRootElement::create(
 
   // FIXME: Only create when needed <http://webkit.org/b/57163>
   RefPtr<MediaControlSeekBackButtonElement> seekBackButton =
-      MediaControlSeekBackButtonElement::create(mediaElement);
+      MediaControlSeekBackButtonElement::create(document);
   controls->m_seekBackButton = seekBackButton.get();
   panel->appendChild(seekBackButton.release(), ec, true);
   if (ec)
@@ -159,16 +156,16 @@ PassRefPtr<MediaControlRootElement> MediaControlRootElement::create(
 
   // FIXME: Only create when needed <http://webkit.org/b/57163>
   RefPtr<MediaControlSeekForwardButtonElement> seekForwardButton =
-      MediaControlSeekForwardButtonElement::create(mediaElement);
+      MediaControlSeekForwardButtonElement::create(document);
   controls->m_seekForwardButton = seekForwardButton.get();
   panel->appendChild(seekForwardButton.release(), ec, true);
   if (ec)
     return 0;
 
-  if (mediaElement->document()->page()->theme()->supportsClosedCaptioning()) {
+  if (document->page()->theme()->supportsClosedCaptioning()) {
     RefPtr<MediaControlToggleClosedCaptionsButtonElement>
         toggleClosedCaptionsButton =
-            MediaControlToggleClosedCaptionsButtonElement::create(mediaElement);
+            MediaControlToggleClosedCaptionsButtonElement::create(document);
     controls->m_toggleClosedCaptionsButton = toggleClosedCaptionsButton.get();
     panel->appendChild(toggleClosedCaptionsButton.release(), ec, true);
     if (ec)
@@ -177,33 +174,30 @@ PassRefPtr<MediaControlRootElement> MediaControlRootElement::create(
 
   // FIXME: Only create when needed <http://webkit.org/b/57163>
   RefPtr<MediaControlFullscreenButtonElement> fullScreenButton =
-      MediaControlFullscreenButtonElement::create(mediaElement, controls.get());
+      MediaControlFullscreenButtonElement::create(document, controls.get());
   controls->m_fullScreenButton = fullScreenButton.get();
   panel->appendChild(fullScreenButton.release(), ec, true);
 
   RefPtr<MediaControlPanelMuteButtonElement> panelMuteButton =
-      MediaControlPanelMuteButtonElement::create(mediaElement, controls.get());
+      MediaControlPanelMuteButtonElement::create(document, controls.get());
   controls->m_panelMuteButton = panelMuteButton.get();
   panel->appendChild(panelMuteButton.release(), ec, true);
   if (ec)
     return 0;
 
-  if (mediaElement->document()
-          ->page()
-          ->theme()
-          ->usesMediaControlVolumeSlider()) {
+  if (document->page()->theme()->usesMediaControlVolumeSlider()) {
     RefPtr<MediaControlVolumeSliderContainerElement> volumeSliderContainer =
-        MediaControlVolumeSliderContainerElement::create(mediaElement);
+        MediaControlVolumeSliderContainerElement::create(document);
 
     RefPtr<MediaControlVolumeSliderElement> slider =
-        MediaControlVolumeSliderElement::create(mediaElement);
+        MediaControlVolumeSliderElement::create(document);
     controls->m_volumeSlider = slider.get();
     volumeSliderContainer->appendChild(slider.release(), ec, true);
     if (ec)
       return 0;
 
     RefPtr<MediaControlVolumeSliderMuteButtonElement> volumeSliderMuteButton =
-        MediaControlVolumeSliderMuteButtonElement::create(mediaElement);
+        MediaControlVolumeSliderMuteButtonElement::create(document);
     controls->m_volumeSliderMuteButton = volumeSliderMuteButton.get();
     volumeSliderContainer->appendChild(volumeSliderMuteButton.release(), ec,
                                        true);
@@ -219,14 +213,14 @@ PassRefPtr<MediaControlRootElement> MediaControlRootElement::create(
   // FIXME: Only create when needed <http://webkit.org/b/57163>
   RefPtr<MediaControlFullscreenVolumeMinButtonElement>
       fullScreenMinVolumeButton =
-          MediaControlFullscreenVolumeMinButtonElement::create(mediaElement);
+          MediaControlFullscreenVolumeMinButtonElement::create(document);
   controls->m_fullScreenMinVolumeButton = fullScreenMinVolumeButton.get();
   panel->appendChild(fullScreenMinVolumeButton.release(), ec, true);
   if (ec)
     return 0;
 
   RefPtr<MediaControlFullscreenVolumeSliderElement> fullScreenVolumeSlider =
-      MediaControlFullscreenVolumeSliderElement::create(mediaElement);
+      MediaControlFullscreenVolumeSliderElement::create(document);
   controls->m_fullScreenVolumeSlider = fullScreenVolumeSlider.get();
   panel->appendChild(fullScreenVolumeSlider.release(), ec, true);
   if (ec)
@@ -234,7 +228,7 @@ PassRefPtr<MediaControlRootElement> MediaControlRootElement::create(
 
   RefPtr<MediaControlFullscreenVolumeMaxButtonElement>
       fullScreenMaxVolumeButton =
-          MediaControlFullscreenVolumeMaxButtonElement::create(mediaElement);
+          MediaControlFullscreenVolumeMaxButtonElement::create(document);
   controls->m_fullScreenMaxVolumeButton = fullScreenMaxVolumeButton.get();
   panel->appendChild(fullScreenMaxVolumeButton.release(), ec, true);
   if (ec)
@@ -246,6 +240,55 @@ PassRefPtr<MediaControlRootElement> MediaControlRootElement::create(
     return 0;
 
   return controls.release();
+}
+
+void MediaControlRootElement::setMediaController(
+    MediaControllerInterface* controller) {
+  if (m_mediaController == controller)
+    return;
+  m_mediaController = controller;
+
+  if (m_rewindButton)
+    m_rewindButton->setMediaController(controller);
+  if (m_playButton)
+    m_playButton->setMediaController(controller);
+  if (m_returnToRealTimeButton)
+    m_returnToRealTimeButton->setMediaController(controller);
+  if (m_statusDisplay)
+    m_statusDisplay->setMediaController(controller);
+  if (m_currentTimeDisplay)
+    m_currentTimeDisplay->setMediaController(controller);
+  if (m_timeline)
+    m_timeline->setMediaController(controller);
+  if (m_timeRemainingDisplay)
+    m_timeRemainingDisplay->setMediaController(controller);
+  if (m_timelineContainer)
+    m_timelineContainer->setMediaController(controller);
+  if (m_seekBackButton)
+    m_seekBackButton->setMediaController(controller);
+  if (m_seekForwardButton)
+    m_seekForwardButton->setMediaController(controller);
+  if (m_toggleClosedCaptionsButton)
+    m_toggleClosedCaptionsButton->setMediaController(controller);
+  if (m_panelMuteButton)
+    m_panelMuteButton->setMediaController(controller);
+  if (m_volumeSlider)
+    m_volumeSlider->setMediaController(controller);
+  if (m_volumeSliderMuteButton)
+    m_volumeSliderMuteButton->setMediaController(controller);
+  if (m_volumeSliderContainer)
+    m_volumeSliderContainer->setMediaController(controller);
+  if (m_fullScreenButton)
+    m_fullScreenButton->setMediaController(controller);
+  if (m_fullScreenMinVolumeButton)
+    m_fullScreenMinVolumeButton->setMediaController(controller);
+  if (m_fullScreenVolumeSlider)
+    m_fullScreenVolumeSlider->setMediaController(controller);
+  if (m_fullScreenMaxVolumeButton)
+    m_fullScreenMaxVolumeButton->setMediaController(controller);
+  if (m_panel)
+    m_panel->setMediaController(controller);
+  reset();
 }
 
 void MediaControlRootElement::show() {
@@ -271,32 +314,32 @@ void MediaControlRootElement::reset() {
 
   updateStatusDisplay();
 
-  if (m_mediaElement->supportsFullscreen())
+  if (m_mediaController->supportsFullscreen())
     m_fullScreenButton->show();
   else
     m_fullScreenButton->hide();
 
-  float duration = m_mediaElement->duration();
+  float duration = m_mediaController->duration();
   if (isfinite(duration) ||
       page->theme()->hasOwnDisabledStateHandlingFor(MediaSliderPart)) {
     m_timeline->setDuration(duration);
     m_timelineContainer->show();
-    m_timeline->setPosition(m_mediaElement->currentTime());
+    m_timeline->setPosition(m_mediaController->currentTime());
     updateTimeDisplay();
   } else
     m_timelineContainer->hide();
 
-  if (m_mediaElement->hasAudio() ||
+  if (m_mediaController->hasAudio() ||
       page->theme()->hasOwnDisabledStateHandlingFor(MediaMuteButtonPart))
     m_panelMuteButton->show();
   else
     m_panelMuteButton->hide();
 
   if (m_volumeSlider)
-    m_volumeSlider->setVolume(m_mediaElement->volume());
+    m_volumeSlider->setVolume(m_mediaController->volume());
 
   if (m_toggleClosedCaptionsButton) {
-    if (m_mediaElement->hasClosedCaptions())
+    if (m_mediaController->hasClosedCaptions())
       m_toggleClosedCaptionsButton->show();
     else
       m_toggleClosedCaptionsButton->hide();
@@ -306,8 +349,9 @@ void MediaControlRootElement::reset() {
 
 #if ENABLE(FULLSCREEN_API)
   if (document()->webkitIsFullScreen() &&
-      document()->webkitCurrentFullScreenElement() == m_mediaElement) {
-    if (m_mediaElement->movieLoadType() == MediaPlayer::LiveStream) {
+      document()->webkitCurrentFullScreenElement() ==
+          toParentMediaElement(this)) {
+    if (m_mediaController->isLiveStream()) {
       m_seekBackButton->hide();
       m_seekForwardButton->hide();
       m_rewindButton->show();
@@ -320,7 +364,7 @@ void MediaControlRootElement::reset() {
     }
   } else
 #endif
-      if (m_mediaElement->movieLoadType() != MediaPlayer::LiveStream) {
+      if (!m_mediaController->isLiveStream()) {
     m_returnToRealTimeButton->hide();
     m_rewindButton->show();
   } else {
@@ -333,24 +377,24 @@ void MediaControlRootElement::reset() {
 
 void MediaControlRootElement::playbackStarted() {
   m_playButton->updateDisplayType();
-  m_timeline->setPosition(m_mediaElement->currentTime());
+  m_timeline->setPosition(m_mediaController->currentTime());
   updateTimeDisplay();
 
-  if (m_mediaElement->isFullscreen())
+  if (m_mediaController->isFullscreen())
     startHideFullscreenControlsTimer();
 }
 
 void MediaControlRootElement::playbackProgressed() {
-  m_timeline->setPosition(m_mediaElement->currentTime());
+  m_timeline->setPosition(m_mediaController->currentTime());
   updateTimeDisplay();
 
-  if (!m_isMouseOverControls && m_mediaElement->hasVideo())
+  if (!m_isMouseOverControls && m_mediaController->hasVideo())
     makeTransparent();
 }
 
 void MediaControlRootElement::playbackStopped() {
   m_playButton->updateDisplayType();
-  m_timeline->setPosition(m_mediaElement->currentTime());
+  m_timeline->setPosition(m_mediaController->currentTime());
   updateTimeDisplay();
   makeOpaque();
 
@@ -358,8 +402,8 @@ void MediaControlRootElement::playbackStopped() {
 }
 
 void MediaControlRootElement::updateTimeDisplay() {
-  float now = m_mediaElement->currentTime();
-  float duration = m_mediaElement->duration();
+  float now = m_mediaController->currentTime();
+  float duration = m_mediaController->duration();
 
   Page* page = document()->page();
   if (!page)
@@ -402,8 +446,7 @@ void MediaControlRootElement::updateStatusDisplay() {
 }
 
 void MediaControlRootElement::loadedMetadata() {
-  if (m_statusDisplay &&
-      m_mediaElement->movieLoadType() != MediaPlayer::LiveStream)
+  if (m_statusDisplay && m_mediaController->isLiveStream())
     m_statusDisplay->hide();
 
   reset();
@@ -422,11 +465,11 @@ void MediaControlRootElement::changedMute() {
 
 void MediaControlRootElement::changedVolume() {
   if (m_volumeSlider)
-    m_volumeSlider->setVolume(m_mediaElement->volume());
+    m_volumeSlider->setVolume(m_mediaController->volume());
 }
 
 void MediaControlRootElement::enteredFullscreen() {
-  if (m_mediaElement->movieLoadType() == MediaPlayer::LiveStream) {
+  if (m_mediaController->isLiveStream()) {
     m_seekBackButton->hide();
     m_seekForwardButton->hide();
     m_rewindButton->show();
@@ -440,7 +483,7 @@ void MediaControlRootElement::enteredFullscreen() {
 
   m_panel->setCanBeDragged(true);
 
-  if (Page* page = m_mediaElement->document()->page())
+  if (Page* page = document()->page())
     page->chrome()->setCursorHiddenUntilMouseMoves(true);
 
   startHideFullscreenControlsTimer();
@@ -470,7 +513,7 @@ void MediaControlRootElement::exitedFullscreen() {
 }
 
 void MediaControlRootElement::showVolumeSlider() {
-  if (!m_mediaElement->hasAudio())
+  if (!m_mediaController->hasAudio())
     return;
 
   if (m_volumeSliderContainer)
@@ -496,7 +539,7 @@ void MediaControlRootElement::defaultEventHandler(Event* event) {
   if (event->type() == eventNames().mouseoverEvent) {
     if (!containsRelatedTarget(event)) {
       m_isMouseOverControls = true;
-      if (!m_mediaElement->canPlay()) {
+      if (!m_mediaController->canPlay()) {
         makeOpaque();
         if (shouldHideControls())
           startHideFullscreenControlsTimer();
@@ -508,7 +551,7 @@ void MediaControlRootElement::defaultEventHandler(Event* event) {
       stopHideFullscreenControlsTimer();
     }
   } else if (event->type() == eventNames().mousemoveEvent) {
-    if (m_mediaElement->isFullscreen()) {
+    if (m_mediaController->isFullscreen()) {
       // When we get a mouse move in fullscreen mode, show the media controls,
       // and start a timer
       // that will hide the media controls after a 3 seconds without a mouse
@@ -521,7 +564,7 @@ void MediaControlRootElement::defaultEventHandler(Event* event) {
 }
 
 void MediaControlRootElement::startHideFullscreenControlsTimer() {
-  if (!m_mediaElement->isFullscreen())
+  if (!m_mediaController->isFullscreen())
     return;
 
   m_hideFullscreenControlsTimer.startOneShot(
@@ -530,16 +573,16 @@ void MediaControlRootElement::startHideFullscreenControlsTimer() {
 
 void MediaControlRootElement::hideFullscreenControlsTimerFired(
     Timer<MediaControlRootElement>*) {
-  if (!m_mediaElement->isPlaying())
+  if (m_mediaController->paused())
     return;
 
-  if (!m_mediaElement->isFullscreen())
+  if (!m_mediaController->isFullscreen())
     return;
 
   if (!shouldHideControls())
     return;
 
-  if (Page* page = m_mediaElement->document()->page())
+  if (Page* page = document()->page())
     page->chrome()->setCursorHiddenUntilMouseMoves(true);
 
   makeTransparent();
