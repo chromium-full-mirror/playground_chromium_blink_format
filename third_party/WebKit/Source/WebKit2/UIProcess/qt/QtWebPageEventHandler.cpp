@@ -195,6 +195,7 @@ bool QtWebPageEventHandler::handleHoverLeaveEvent(QHoverEvent* ev) {
   // to a very far region.
   QHoverEvent fakeEvent(QEvent::HoverMove, QPoint(INT_MIN, INT_MIN),
                         ev->oldPos());
+  fakeEvent.setTimestamp(ev->timestamp());
   return handleHoverMoveEvent(&fakeEvent);
 }
 
@@ -202,6 +203,7 @@ bool QtWebPageEventHandler::handleHoverMoveEvent(QHoverEvent* ev) {
   QMouseEvent me(QEvent::MouseMove, ev->pos(), Qt::NoButton, Qt::NoButton,
                  Qt::NoModifier);
   me.setAccepted(ev->isAccepted());
+  me.setTimestamp(ev->timestamp());
 
   return handleMouseMoveEvent(&me);
 }
