@@ -38,6 +38,7 @@ namespace WebKit {
 class WebFrame;
 class WebFrameClient;
 class WebView;
+class WebViewClient;
 
 namespace FrameTestHelpers {
 
@@ -48,7 +49,8 @@ void loadFrame(WebFrame*, const std::string& url);
 
 WebView* createWebViewAndLoad(const std::string& url,
                               bool enableJavascript = false,
-                              WebFrameClient* = 0);
+                              WebFrameClient* = 0,
+                              WebViewClient* = 0);
 
 }  // namespace FrameTestHelpers
 }  // namespace WebKit

@@ -1978,6 +1978,9 @@ void WebFrameImpl::createFrameView() {
   m_frame->createView(webView->size(), Color::white, webView->isTransparent(),
                       webView->fixedLayoutSize(),
                       webView->isFixedLayoutModeEnabled());
+  if (webView->shouldAutoResize())
+    m_frame->view()->enableAutoSizeMode(true, webView->minAutoSize(),
+                                        webView->maxAutoSize());
 
 #if ENABLE(GESTURE_RECOGNIZER)
   webView->resetGestureRecognizer();
