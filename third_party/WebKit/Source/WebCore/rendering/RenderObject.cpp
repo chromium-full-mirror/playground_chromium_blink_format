@@ -113,10 +113,11 @@ RenderObject* RenderObject::createObject(Node* node, RenderStyle* style) {
     RenderImage* image = new (arena) RenderImage(node);
     image->setStyle(style);
     if (const StyleImage* styleImage =
-            static_cast<const ImageContentData*>(contentData)->image())
+            static_cast<const ImageContentData*>(contentData)->image()) {
       image->setImageResource(RenderImageResourceStyleImage::create(
           const_cast<StyleImage*>(styleImage)));
-    else
+      image->setIsGeneratedContent();
+    } else
       image->setImageResource(RenderImageResource::create());
     return image;
   }
