@@ -138,10 +138,7 @@ class CSSMutableStyleDeclaration : public CSSStyleDeclaration {
 
   // setLengthProperty treats integers as pixels! (Needed for conversion of HTML
   // attributes.)
-  void setLengthProperty(int propertyId,
-                         const String& value,
-                         bool important,
-                         bool multiLength = false);
+  void setLengthProperty(int propertyId, const String& value, bool important);
   void setImageProperty(int propertyId,
                         const String& url,
                         bool important = false);

@@ -857,8 +857,7 @@ void CSSMutableStyleDeclaration::addParsedProperty(
 
 void CSSMutableStyleDeclaration::setLengthProperty(int propertyId,
                                                    const String& value,
-                                                   bool important,
-                                                   bool /*multiLength*/) {
+                                                   bool important) {
   ASSERT(!m_iteratorCount);
 
   bool parseMode = useStrictParsing();
