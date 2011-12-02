@@ -51,6 +51,7 @@ PassRefPtr<ScriptCallStack> createScriptCallStack(v8::Handle<v8::StackTrace>,
 PassRefPtr<ScriptCallStack> createScriptCallStack(
     size_t maxStackSize,
     bool emptyStackIsAllowed = false);
+PassRefPtr<ScriptCallStack> createScriptCallStack();
 PassRefPtr<ScriptArguments> createScriptArguments(
     const v8::Arguments& v8arguments,
     unsigned skipArgumentCount);

@@ -99,8 +99,6 @@ class Console : public RefCounted<Console> {
   void groupCollapsed(PassRefPtr<ScriptArguments>, PassRefPtr<ScriptCallStack>);
   void groupEnd();
 
-  bool shouldCaptureFullStackTrace() const;
-
   static bool shouldPrintExceptions();
   static void setShouldPrintExceptions(bool);
 
