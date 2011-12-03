@@ -8223,7 +8223,7 @@ void CSSParser::setReusableRegionSelectorVector(
     m_reusableRegionSelectorVector.swap(*selectors);
 }
 
-CSSRule* CSSParser::createRegionStylingRule(
+CSSRule* CSSParser::createRegionRule(
     Vector<OwnPtr<CSSParserSelector>>* regionSelector,
     CSSRuleList* rules) {
   if (!regionSelector || !rules)

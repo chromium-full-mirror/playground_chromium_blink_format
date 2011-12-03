@@ -59,7 +59,7 @@ String CSSRule::cssText() const {
       return static_cast<const WebKitCSSKeyframesRule*>(this)->cssText();
     case WEBKIT_KEYFRAME_RULE:
       return static_cast<const WebKitCSSKeyframeRule*>(this)->cssText();
-    case WEBKIT_REGION_STYLE_RULE:
+    case WEBKIT_REGION_RULE:
       return static_cast<const WebKitCSSRegionRule*>(this)->cssText();
   }
   ASSERT_NOT_REACHED();
@@ -95,7 +95,7 @@ void CSSRule::destroy() {
     case WEBKIT_KEYFRAME_RULE:
       delete static_cast<WebKitCSSKeyframeRule*>(this);
       return;
-    case WEBKIT_REGION_STYLE_RULE:
+    case WEBKIT_REGION_RULE:
       delete static_cast<WebKitCSSRegionRule*>(this);
       return;
   }

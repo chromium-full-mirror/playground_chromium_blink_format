@@ -479,7 +479,7 @@ CSSStyleSelector::CSSStyleSelector(
     document->renderer()->style()->font().update(fontSelector());
 }
 
-void CSSStyleSelector::addRegionStyleRule(
+void CSSStyleSelector::addRegionRule(
     PassRefPtr<WebKitCSSRegionRule> regionStyleRule) {
   m_regionStyleRules.append(regionStyleRule);
 }
@@ -2198,9 +2198,8 @@ void RuleSet::addRulesFromSheet(CSSStyleSheet* sheet,
     } else if (rule->isKeyframesRule())
       styleSelector->addKeyframeStyle(
           static_cast<WebKitCSSKeyframesRule*>(rule));
-    else if (rule->isRegionStyleRule() && styleSelector)
-      styleSelector->addRegionStyleRule(
-          static_cast<WebKitCSSRegionRule*>(rule));
+    else if (rule->isRegionRule() && styleSelector)
+      styleSelector->addRegionRule(static_cast<WebKitCSSRegionRule*>(rule));
   }
   if (m_autoShrinkToFitEnabled)
     shrinkToFit();
