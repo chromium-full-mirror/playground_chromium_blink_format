@@ -23,8 +23,8 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef CSSPrimitiveValueCache_h
-#define CSSPrimitiveValueCache_h
+#ifndef CSSValuePool_h
+#define CSSValuePool_h
 
 #include "CSSPrimitiveValue.h"
 #include <wtf/HashMap.h>
@@ -32,12 +32,12 @@
 
 namespace WebCore {
 
-class CSSPrimitiveValueCache : public RefCounted<CSSPrimitiveValueCache> {
+class CSSValuePool : public RefCounted<CSSValuePool> {
  public:
-  static PassRefPtr<CSSPrimitiveValueCache> create() {
-    return adoptRef(new CSSPrimitiveValueCache);
+  static PassRefPtr<CSSValuePool> create() {
+    return adoptRef(new CSSValuePool);
   }
-  ~CSSPrimitiveValueCache();
+  ~CSSValuePool();
 
   PassRefPtr<CSSPrimitiveValue> createIdentifierValue(int identifier);
   PassRefPtr<CSSPrimitiveValue> createColorValue(unsigned rgbValue);
@@ -53,7 +53,7 @@ class CSSPrimitiveValueCache : public RefCounted<CSSPrimitiveValueCache> {
   }
 
  private:
-  CSSPrimitiveValueCache();
+  CSSValuePool();
 
   typedef HashMap<int, RefPtr<CSSPrimitiveValue>> IdentifierValueCache;
   IdentifierValueCache m_identifierValueCache;

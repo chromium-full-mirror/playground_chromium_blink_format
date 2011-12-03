@@ -34,10 +34,10 @@
 #include "Attr.h"
 #include "Attribute.h"
 #include "CDATASection.h"
-#include "CSSPrimitiveValueCache.h"
 #include "CSSStyleSelector.h"
 #include "CSSStyleSheet.h"
 #include "CSSValueKeywords.h"
+#include "CSSValuePool.h"
 #include "CachedCSSStyleSheet.h"
 #include "CachedResourceLoader.h"
 #include "Chrome.h"
@@ -1819,10 +1819,10 @@ void Document::pageSizeAndMarginsInPixels(int pageIndex,
                    : style->marginLeft().calcValue(width);
 }
 
-PassRefPtr<CSSPrimitiveValueCache> Document::cssPrimitiveValueCache() const {
-  if (!m_cssPrimitiveValueCache)
-    m_cssPrimitiveValueCache = CSSPrimitiveValueCache::create();
-  return m_cssPrimitiveValueCache;
+PassRefPtr<CSSValuePool> Document::cssValuePool() const {
+  if (!m_cssValuePool)
+    m_cssValuePool = CSSValuePool::create();
+  return m_cssValuePool;
 }
 
 void Document::setIsViewSource(bool isViewSource) {
