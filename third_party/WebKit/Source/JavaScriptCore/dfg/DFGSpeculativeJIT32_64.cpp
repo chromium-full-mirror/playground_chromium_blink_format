@@ -3065,6 +3065,28 @@ void SpeculativeJIT::compile(Node& node) {
         break;
       }
 
+      if (at(node.child1()).shouldSpeculateFloat32Array()) {
+        compileGetByValOnFloatTypedArray(
+            m_jit.globalData()->float32ArrayDescriptor(), node, sizeof(float),
+            isFloat32ArrayPrediction(m_state.forNode(node.child1()).m_type)
+                ? NoTypedArrayTypeSpecCheck
+                : AllTypedArraySpecChecks);
+        if (!m_compileOkay)
+          return;
+        break;
+      }
+
+      if (at(node.child1()).shouldSpeculateFloat64Array()) {
+        compileGetByValOnFloatTypedArray(
+            m_jit.globalData()->float64ArrayDescriptor(), node, sizeof(double),
+            isFloat64ArrayPrediction(m_state.forNode(node.child1()).m_type)
+                ? NoTypedArrayTypeSpecCheck
+                : AllTypedArraySpecChecks);
+        if (!m_compileOkay)
+          return;
+        break;
+      }
+
       ASSERT(node.child3() == NoNode);
       SpeculateCellOperand base(this, node.child1());
       SpeculateStrictInt32Operand property(this, node.child2());
@@ -3238,6 +3260,30 @@ void SpeculativeJIT::compile(Node& node) {
         break;
       }
 
+      if (at(node.child1()).shouldSpeculateFloat32Array()) {
+        compilePutByValForFloatTypedArray(
+            m_jit.globalData()->float32ArrayDescriptor(), base.gpr(),
+            property.gpr(), node, sizeof(float),
+            isFloat32ArrayPrediction(m_state.forNode(node.child1()).m_type)
+                ? NoTypedArrayTypeSpecCheck
+                : AllTypedArraySpecChecks);
+        if (!m_compileOkay)
+          return;
+        break;
+      }
+
+      if (at(node.child1()).shouldSpeculateFloat64Array()) {
+        compilePutByValForFloatTypedArray(
+            m_jit.globalData()->float64ArrayDescriptor(), base.gpr(),
+            property.gpr(), node, sizeof(double),
+            isFloat64ArrayPrediction(m_state.forNode(node.child1()).m_type)
+                ? NoTypedArrayTypeSpecCheck
+                : AllTypedArraySpecChecks);
+        if (!m_compileOkay)
+          return;
+        break;
+      }
+
       JSValueOperand value(this, node.child3());
       GPRTemporary scratch(this);
 
@@ -3395,6 +3441,24 @@ void SpeculativeJIT::compile(Node& node) {
             m_jit.globalData()->uint32ArrayDescriptor(), base.gpr(),
             property.gpr(), node, sizeof(uint32_t), NoTypedArraySpecCheck,
             UnsignedTypedArray);
+        if (!m_compileOkay)
+          return;
+        break;
+      }
+
+      if (at(node.child1()).shouldSpeculateFloat32Array()) {
+        compilePutByValForFloatTypedArray(
+            m_jit.globalData()->float32ArrayDescriptor(), base.gpr(),
+            property.gpr(), node, sizeof(float), NoTypedArraySpecCheck);
+        if (!m_compileOkay)
+          return;
+        break;
+      }
+
+      if (at(node.child1()).shouldSpeculateFloat64Array()) {
+        compilePutByValForFloatTypedArray(
+            m_jit.globalData()->float64ArrayDescriptor(), base.gpr(),
+            property.gpr(), node, sizeof(double), NoTypedArraySpecCheck);
         if (!m_compileOkay)
           return;
         break;
