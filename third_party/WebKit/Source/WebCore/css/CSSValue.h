@@ -74,7 +74,7 @@ class CSSValue : public RefCounted<CSSValue> {
     return m_classType == ImageClass || m_classType == CursorImageClass;
   }
   bool isImplicitInitialValue() const {
-    return m_classType == InitialClass && m_isImplicit;
+    return m_classType == InitialClass && m_isImplicitInitialValue;
   }
   bool isInheritedValue() const { return m_classType == InheritedClass; }
   bool isInitialValue() const { return m_classType == InitialClass; }
@@ -170,7 +170,8 @@ class CSSValue : public RefCounted<CSSValue> {
       : m_primitiveUnitType(0),
         m_hasCachedCSSText(false),
         m_isQuirkValue(false),
-        m_isImplicit(false),
+        m_isImplicitInitialValue(false),
+        m_isSpaceSeparatedValueList(false),
         m_classType(classType) {}
 
   // NOTE: This class is non-virtual for memory and performance reasons.
@@ -191,7 +192,10 @@ class CSSValue : public RefCounted<CSSValue> {
   bool m_isQuirkValue : 1;
 
   // CSSInitialValue bits:
-  bool m_isImplicit : 1;
+  bool m_isImplicitInitialValue : 1;
+
+  // CSSValueList bits:
+  bool m_isSpaceSeparatedValueList : 1;
 
  private:
   unsigned char m_classType : ClassTypeBits;  // ClassType
