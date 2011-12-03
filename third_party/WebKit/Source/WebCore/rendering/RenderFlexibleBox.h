@@ -70,9 +70,11 @@ class RenderFlexibleBox : public RenderBlock {
   WritingMode transformedWritingMode() const;
   LayoutUnit flowAwareBorderStart() const;
   LayoutUnit flowAwareBorderBefore() const;
+  LayoutUnit flowAwareBorderEnd() const;
   LayoutUnit crossAxisBorderAndPaddingExtent() const;
   LayoutUnit flowAwarePaddingStart() const;
   LayoutUnit flowAwarePaddingBefore() const;
+  LayoutUnit flowAwarePaddingEnd() const;
   LayoutUnit flowAwareMarginStartForChild(RenderBox* child) const;
   LayoutUnit flowAwareMarginEndForChild(RenderBox* child) const;
   LayoutUnit flowAwareMarginBeforeForChild(RenderBox* child) const;
@@ -110,6 +112,10 @@ class RenderFlexibleBox : public RenderBlock {
                               const WTF::Vector<LayoutUnit>& childSizes,
                               LayoutUnit availableFreeSpace,
                               float totalPositiveFlexibility);
+  void layoutColumnReverse(FlexOrderIterator&,
+                           const WTF::Vector<LayoutUnit>& childSizes,
+                           LayoutUnit availableFreeSpace,
+                           float totalPositiveFlexibility);
   void alignChildren(FlexOrderIterator&, LayoutUnit maxAscent);
 };
 
