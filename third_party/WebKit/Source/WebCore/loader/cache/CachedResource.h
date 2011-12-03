@@ -88,6 +88,10 @@ class CachedResource {
     ,
     ShaderResource
 #endif
+#if ENABLE(VIDEO)
+    ,
+    MediaResource
+#endif
   };
 
   enum Status {
@@ -275,6 +279,8 @@ class CachedResource {
                            unsigned long long /* totalBytesToBeSent */) {}
 #if PLATFORM(CHROMIUM)
   virtual void didDownloadData(int) {}
+
+  static Type targetTypeToCachedResourceType(ResourceRequest::TargetType);
 #endif
 
   void setLoadFinishTime(double finishTime) { m_loadFinishTime = finishTime; }
