@@ -689,6 +689,8 @@ class RenderBox : public RenderBoxModelObject {
   void paintRootBoxFillLayers(const PaintInfo&);
 
  private:
+  bool shouldLayoutFixedElementRelativeToFrame(Frame*, FrameView*) const;
+
   bool includeVerticalScrollbarSize() const;
   bool includeHorizontalScrollbarSize() const;
 
