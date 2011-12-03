@@ -228,7 +228,7 @@ JSStringRef LayoutTestController::pathToLocalResource(JSContextRef context,
 
   const char* layoutTestsSuffix = urlCString.get() + strlen("file:///tmp/");
   GOwnPtr<char> testPath(
-      g_build_filename(getTopLevelPath().data(), layoutTestsSuffix));
+      g_build_filename(getTopLevelPath().data(), layoutTestsSuffix, NULL));
   return JSStringCreateWithUTF8CString(testPath.get());
 }
 
