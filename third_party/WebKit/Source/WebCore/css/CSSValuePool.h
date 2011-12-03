@@ -27,6 +27,7 @@
 #define CSSValuePool_h
 
 #include "CSSInheritedValue.h"
+#include "CSSInitialValue.h"
 #include "CSSPrimitiveValue.h"
 #include <wtf/HashMap.h>
 #include <wtf/RefPtr.h>
@@ -41,6 +42,8 @@ class CSSValuePool : public RefCounted<CSSValuePool> {
   ~CSSValuePool();
 
   PassRefPtr<CSSInheritedValue> createInheritedValue();
+  PassRefPtr<CSSInitialValue> createImplicitInitialValue();
+  PassRefPtr<CSSInitialValue> createExplicitInitialValue();
   PassRefPtr<CSSPrimitiveValue> createIdentifierValue(int identifier);
   PassRefPtr<CSSPrimitiveValue> createColorValue(unsigned rgbValue);
   PassRefPtr<CSSPrimitiveValue> createValue(double value,
@@ -58,6 +61,8 @@ class CSSValuePool : public RefCounted<CSSValuePool> {
   CSSValuePool();
 
   RefPtr<CSSInheritedValue> m_inheritedValue;
+  RefPtr<CSSInitialValue> m_implicitInitialValue;
+  RefPtr<CSSInitialValue> m_explicitInitialValue;
 
   typedef HashMap<int, RefPtr<CSSPrimitiveValue>> IdentifierValueCache;
   IdentifierValueCache m_identifierValueCache;
