@@ -67,7 +67,8 @@ void WebIDBFactoryImpl::open(const WebString& name,
                              WebFrame*,
                              const WebString& dataDir) {
   m_idbFactoryBackend->open(
-      name, IDBCallbacksProxy::create(adoptPtr(callbacks)), origin, 0, dataDir);
+      name, IDBCallbacksProxy::create(adoptPtr(callbacks)).get(), origin, 0,
+      dataDir);
 }
 
 void WebIDBFactoryImpl::deleteDatabase(const WebString& name,

@@ -58,11 +58,17 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
                                 PassRefPtr<SecurityOrigin>,
                                 Frame*,
                                 const String& dataDir);
+
   virtual void open(const String& name,
-                    PassRefPtr<IDBCallbacks>,
+                    IDBCallbacks*,
                     PassRefPtr<SecurityOrigin>,
                     Frame*,
                     const String& dataDir);
+  virtual void openFromWorker(const String& name,
+                              IDBCallbacks*,
+                              PassRefPtr<SecurityOrigin>,
+                              WorkerContext*,
+                              const String& dataDir);
   virtual void deleteDatabase(const String& name,
                               PassRefPtr<IDBCallbacks>,
                               PassRefPtr<SecurityOrigin>,
@@ -73,6 +79,10 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
   IDBFactoryBackendImpl();
   PassRefPtr<IDBBackingStore> openBackingStore(PassRefPtr<SecurityOrigin>,
                                                const String& dataDir);
+  void openInternal(const String& name,
+                    IDBCallbacks*,
+                    PassRefPtr<SecurityOrigin>,
+                    const String& dataDir);
 
   typedef HashMap<String, IDBDatabaseBackendImpl*> IDBDatabaseBackendMap;
   IDBDatabaseBackendMap m_databaseBackendMap;

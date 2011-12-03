@@ -34,12 +34,13 @@
 #include "IDBFactoryBackendInterface.h"
 
 namespace WebCore {
-class DOMStringList;
+class WorkerContext;
 }
 
 namespace WebKit {
 
 class WebIDBFactory;
+class WebSecurityOrigin;
 
 class IDBFactoryBackendProxy : public WebCore::IDBFactoryBackendInterface {
  public:
@@ -50,11 +51,18 @@ class IDBFactoryBackendProxy : public WebCore::IDBFactoryBackendInterface {
                                 PassRefPtr<WebCore::SecurityOrigin>,
                                 WebCore::Frame*,
                                 const String& dataDir);
+
   virtual void open(const String& name,
-                    PassRefPtr<WebCore::IDBCallbacks>,
+                    WebCore::IDBCallbacks*,
                     PassRefPtr<WebCore::SecurityOrigin>,
                     WebCore::Frame*,
                     const String& dataDir);
+  virtual void openFromWorker(const String& name,
+                              WebCore::IDBCallbacks*,
+                              PassRefPtr<WebCore::SecurityOrigin>,
+                              WebCore::WorkerContext*,
+                              const String& dataDir);
+
   virtual void deleteDatabase(const String& name,
                               PassRefPtr<WebCore::IDBCallbacks>,
                               PassRefPtr<WebCore::SecurityOrigin>,
@@ -63,6 +71,9 @@ class IDBFactoryBackendProxy : public WebCore::IDBFactoryBackendInterface {
 
  private:
   IDBFactoryBackendProxy();
+  bool allowIDBFromWorkerThread(WebCore::WorkerContext*,
+                                const String& name,
+                                const WebSecurityOrigin&);
 
   // We don't own this pointer (unlike all the other proxy classes which do).
   WebIDBFactory* m_webIDBFactory;

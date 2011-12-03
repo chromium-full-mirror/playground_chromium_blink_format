@@ -55,6 +55,7 @@ class EntryCallback;
 class EntrySync;
 class ErrorCallback;
 class FileSystemCallback;
+class IDBFactory;
 class NotificationCenter;
 class ScheduledAction;
 class WorkerInspectorController;
@@ -209,6 +210,9 @@ class WorkerContext : public RefCounted<WorkerContext>,
   void registerObserver(Observer*);
   void unregisterObserver(Observer*);
   void notifyObserversOfStop();
+#if ENABLE(INDEXED_DATABASE)
+  IDBFactory* webkitIndexedDB() const;
+#endif
 
  protected:
   WorkerContext(const KURL&, const String&, WorkerThread*);
@@ -263,6 +267,11 @@ class WorkerContext : public RefCounted<WorkerContext>,
   HashSet<Observer*> m_workerObservers;
 
   OwnPtr<WorkerEventQueue> m_eventQueue;
+
+#if ENABLE(INDEXED_DATABASE)
+  mutable RefPtr<IDBFactory> m_idbFactory;
+  mutable RefPtr<IDBFactoryBackendInterface> m_idbFactoryBackendInterface;
+#endif
 };
 
 }  // namespace WebCore
