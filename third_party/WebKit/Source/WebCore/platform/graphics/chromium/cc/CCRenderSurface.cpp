@@ -98,7 +98,7 @@ void CCRenderSurface::releaseContentsTexture() {
 }
 
 void CCRenderSurface::draw(LayerRendererChromium* layerRenderer,
-                           const IntRect&) {
+                           const FloatRect& surfaceDamageRect) {
   if (m_skipsDraw || !m_contentsTexture)
     return;
   // FIXME: By using the same RenderSurface for both the content and its
@@ -116,7 +116,15 @@ void CCRenderSurface::draw(LayerRendererChromium* layerRenderer,
   if (!m_maskLayer && m_owningLayer->replicaLayer())
     replicaMaskLayer = m_owningLayer->replicaLayer()->maskLayer();
 
-  if (m_owningLayer->parent() && m_owningLayer->parent()->usesLayerClipping())
+  if (m_owningLayer->parent() && m_owningLayer->parent()->usesLayerClipping() &&
+      layerRenderer->capabilities().usingPartialSwap) {
+    FloatRect clipAndDamageRect = m_clipRect;
+    clipAndDamageRect.intersect(surfaceDamageRect);
+    layerRenderer->setScissorToRect(enclosingIntRect(clipAndDamageRect));
+  } else if (layerRenderer->capabilities().usingPartialSwap)
+    layerRenderer->setScissorToRect(enclosingIntRect(surfaceDamageRect));
+  else if (m_owningLayer->parent() &&
+           m_owningLayer->parent()->usesLayerClipping())
     layerRenderer->setScissorToRect(m_clipRect);
   else
     GLC(layerRenderer->context(),
