@@ -65,7 +65,7 @@ CSSStyleSheet::CSSStyleSheet(Node* parentNode,
   ASSERT(isAcceptableCSSStyleSheetParent(parentNode));
 }
 
-CSSStyleSheet::CSSStyleSheet(CSSRule* ownerRule,
+CSSStyleSheet::CSSStyleSheet(CSSImportRule* ownerRule,
                              const String& href,
                              const KURL& baseURL,
                              const String& charset)

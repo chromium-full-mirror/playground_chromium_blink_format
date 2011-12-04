@@ -38,7 +38,7 @@ typedef int ExceptionCode;
 class CSSStyleSheet : public StyleSheet {
  public:
   static PassRefPtr<CSSStyleSheet> create() {
-    return adoptRef(new CSSStyleSheet(static_cast<CSSRule*>(0), String(),
+    return adoptRef(new CSSStyleSheet(static_cast<CSSImportRule*>(0), String(),
                                       KURL(), String()));
   }
   static PassRefPtr<CSSStyleSheet> create(Node* ownerNode) {
@@ -51,7 +51,7 @@ class CSSStyleSheet : public StyleSheet {
     return adoptRef(
         new CSSStyleSheet(ownerNode, originalURL, finalURL, charset));
   }
-  static PassRefPtr<CSSStyleSheet> create(CSSRule* ownerRule,
+  static PassRefPtr<CSSStyleSheet> create(CSSImportRule* ownerRule,
                                           const String& originalURL,
                                           const KURL& finalURL,
                                           const String& charset) {
@@ -72,7 +72,7 @@ class CSSStyleSheet : public StyleSheet {
     return static_cast<CSSStyleSheet*>(parentSheet);
   }
 
-  CSSRule* ownerRule() const { return parentRule(); }
+  CSSImportRule* ownerRule() const { return parentRule(); }
   PassRefPtr<CSSRuleList> cssRules(bool omitCharsetRules = false);
   unsigned insertRule(const String& rule, unsigned index, ExceptionCode&);
   void deleteRule(unsigned index, ExceptionCode&);
@@ -137,7 +137,7 @@ class CSSStyleSheet : public StyleSheet {
                 const String& originalURL,
                 const KURL& finalURL,
                 const String& charset);
-  CSSStyleSheet(CSSRule* ownerRule,
+  CSSStyleSheet(CSSImportRule* ownerRule,
                 const String& originalURL,
                 const KURL& finalURL,
                 const String& charset);
