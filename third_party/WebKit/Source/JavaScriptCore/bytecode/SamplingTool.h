@@ -196,7 +196,7 @@ struct ScriptSampleRecord {
   unsigned m_size;
 };
 
-typedef WTF::HashMap<ScriptExecutable*, ScriptSampleRecord*>
+typedef HashMap<ScriptExecutable*, OwnPtr<ScriptSampleRecord>>
     ScriptSampleRecordMap;
 
 class SamplingThread {
@@ -266,18 +266,12 @@ class SamplingTool {
         m_opcodeSampleCount(0)
 #if ENABLE(CODEBLOCK_SAMPLING)
         ,
-        m_scopeSampleMap(adoptPtr(new ScriptSampleRecordMap()))
+        m_scopeSampleMap(adoptPtr(new ScriptSampleRecordMap))
 #endif
   {
     memset(m_opcodeSamples, 0, sizeof(m_opcodeSamples));
     memset(m_opcodeSamplesInCTIFunctions, 0,
            sizeof(m_opcodeSamplesInCTIFunctions));
-  }
-
-  ~SamplingTool() {
-#if ENABLE(CODEBLOCK_SAMPLING)
-    deleteAllValues(*m_scopeSampleMap);
-#endif
   }
 
   void setup();
