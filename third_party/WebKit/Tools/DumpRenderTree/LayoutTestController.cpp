@@ -91,9 +91,9 @@ LayoutTestController::LayoutTestController(const std::string& testPathOrURL,
       m_deferMainResourceDataLoad(true),
       m_shouldPaintBrokenImage(true),
       m_shouldStayOnPageAfterHandlingBeforeUnload(false),
+      m_areDesktopNotificationPermissionRequestsIgnored(false),
       m_testPathOrURL(testPathOrURL),
-      m_expectedPixelHash(expectedPixelHash),
-      m_areDesktopNotificationPermissionRequestsIgnored(false) {}
+      m_expectedPixelHash(expectedPixelHash) {}
 
 PassRefPtr<LayoutTestController> LayoutTestController::create(
     const std::string& testPathOrURL,
