@@ -42,7 +42,11 @@ WEBPImageDecoder::WEBPImageDecoder(
       m_decoder(0),
       m_lastVisibleRow(0) {}
 
-WEBPImageDecoder::~WEBPImageDecoder() {}
+WEBPImageDecoder::~WEBPImageDecoder() {
+  if (m_decoder)
+    WebPIDelete(m_decoder);
+  m_decoder = 0;
+}
 
 bool WEBPImageDecoder::isSizeAvailable() {
   if (!ImageDecoder::isSizeAvailable())
