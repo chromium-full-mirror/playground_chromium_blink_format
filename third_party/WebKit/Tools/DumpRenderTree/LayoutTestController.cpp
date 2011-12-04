@@ -92,7 +92,8 @@ LayoutTestController::LayoutTestController(const std::string& testPathOrURL,
       m_shouldPaintBrokenImage(true),
       m_shouldStayOnPageAfterHandlingBeforeUnload(false),
       m_testPathOrURL(testPathOrURL),
-      m_expectedPixelHash(expectedPixelHash) {}
+      m_expectedPixelHash(expectedPixelHash),
+      m_areDesktopNotificationPermissionRequestsIgnored(false) {}
 
 PassRefPtr<LayoutTestController> LayoutTestController::create(
     const std::string& testPathOrURL,
@@ -3331,6 +3332,34 @@ static bool setGlobalFlagCallback(JSContextRef context,
   return true;
 }
 
+static JSValueRef ignoreDesktopNotificationPermissionRequestsCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  controller->ignoreDesktopNotificationPermissionRequests();
+  return JSValueMakeUndefined(context);
+}
+
+static JSValueRef simulateDesktopNotificationClickCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  JSRetainPtr<JSStringRef> title(
+      Adopt, JSValueToStringCopy(context, arguments[0], exception));
+  controller->simulateDesktopNotificationClick(title.get());
+  return JSValueMakeUndefined(context);
+}
+
 static JSValueRef setMinimumTimerIntervalCallback(JSContextRef context,
                                                   JSObjectRef function,
                                                   JSObjectRef thisObject,
@@ -3556,6 +3585,9 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"hasGrammarMarker", hasGrammarMarkerCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"ignoreDesktopNotificationPermissionRequests",
+       ignoreDesktopNotificationPermissionRequestsCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"isCommandEnabled", isCommandEnabledCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"isPageBoxVisible", isPageBoxVisibleCallback,
@@ -3754,6 +3786,9 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"showWebInspector", showWebInspectorCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"simulateDesktopNotificationClick",
+       simulateDesktopNotificationClickCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"testOnscreen", testOnscreenCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"testRepaint", testRepaintCallback,
@@ -3852,6 +3887,10 @@ bool LayoutTestController::checkDesktopNotificationPermission(
       return true;
   }
   return false;
+}
+
+void LayoutTestController::ignoreDesktopNotificationPermissionRequests() {
+  m_areDesktopNotificationPermissionRequestsIgnored = false;
 }
 
 void LayoutTestController::waitToDumpWatchdogTimerFired() {
