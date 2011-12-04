@@ -273,7 +273,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 #endif
 #endif
 
-  HashMap<OpaqueJSClass*, OpaqueJSClassContextData*> opaqueJSClassData;
+  HashMap<OpaqueJSClass*, OwnPtr<OpaqueJSClassContextData>> opaqueJSClassData;
 
   JSGlobalObject* dynamicGlobalObject;
 
