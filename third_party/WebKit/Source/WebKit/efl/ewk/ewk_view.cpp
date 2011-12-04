@@ -1510,7 +1510,7 @@ static Eina_Bool _ewk_view_editor_command(Ewk_View_Private_Data* priv,
       ->focusedOrMainFrame()
       ->editor()
       ->command(WTF::String::fromUTF8(command))
-      .execute(value);
+      .execute(WTF::String::fromUTF8(value));
 }
 
 Eina_Bool ewk_view_execute_editor_command(Evas_Object* ewkView,
