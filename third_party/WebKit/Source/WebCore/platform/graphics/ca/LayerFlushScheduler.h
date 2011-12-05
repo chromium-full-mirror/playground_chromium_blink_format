@@ -56,6 +56,7 @@ class LayerFlushScheduler {
   static void runLoopObserverCallback(CFRunLoopObserverRef,
                                       CFRunLoopActivity,
                                       void* context);
+  void runLoopObserverCallback();
 #endif
 };
 
