@@ -736,6 +736,10 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
                                                AccessibilitySearchCriteria*);
   static bool isAccessibilityTextSearchMatch(AccessibilityObject*,
                                              AccessibilitySearchCriteria*);
+  static bool objectMatchesSearchCriteriaWithResultLimit(
+      AccessibilityObject*,
+      AccessibilitySearchCriteria*,
+      AccessibilityChildrenVector&);
 
 #if PLATFORM(GTK)
   bool allowsTextRanges() const;
