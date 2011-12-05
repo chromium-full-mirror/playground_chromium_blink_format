@@ -214,7 +214,7 @@ static void fillMediaListChain(CSSRule* rule, InspectorArray* mediaArray) {
                                                  : MediaListSourceInlineSheet,
               sourceURL));
         }
-        parentRule = styleSheet->parentRule();
+        parentRule = styleSheet->ownerRule();
         if (parentRule)
           break;
         styleSheet = styleSheet->parentStyleSheet();
