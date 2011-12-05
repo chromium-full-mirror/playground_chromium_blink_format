@@ -180,6 +180,7 @@ class NativeExecutable : public ExecutableBase {
                                   MacroAssemblerCodeRef constructThunk,
                                   NativeFunction constructor,
                                   DFG::Intrinsic intrinsic) {
+    ASSERT(globalData.canUseJIT());
     NativeExecutable* executable;
     if (!callThunk) {
       executable = new (allocateCell<NativeExecutable>(globalData.heap))
@@ -195,10 +196,13 @@ class NativeExecutable : public ExecutableBase {
     globalData.heap.addFinalizer(executable, &finalize);
     return executable;
   }
-#else
+#endif
+
+#if ENABLE(INTERPRETER)
   static NativeExecutable* create(JSGlobalData& globalData,
                                   NativeFunction function,
                                   NativeFunction constructor) {
+    ASSERT(!globalData.canUseJIT());
     NativeExecutable* executable =
         new (allocateCell<NativeExecutable>(globalData.heap))
             NativeExecutable(globalData, function, constructor);
@@ -232,6 +236,7 @@ class NativeExecutable : public ExecutableBase {
                       JITCode callThunk,
                       JITCode constructThunk,
                       DFG::Intrinsic intrinsic) {
+    ASSERT(globalData.canUseJIT());
     Base::finishCreation(globalData);
     m_jitCodeForCall = callThunk;
     m_jitCodeForConstruct = constructThunk;
@@ -242,6 +247,13 @@ class NativeExecutable : public ExecutableBase {
 #else
     UNUSED_PARAM(intrinsic);
 #endif
+  }
+#endif
+
+#if ENABLE(INTERPRETER)
+  void finishCreation(JSGlobalData& globalData) {
+    ASSERT(!globalData.canUseJIT());
+    Base::finishCreation(globalData);
   }
 #endif
 

@@ -95,7 +95,8 @@ bool setUpStaticFunctionSlot(ExecState* exec,
     JSFunction* function;
     JSGlobalObject* globalObject = thisObj->globalObject();
 #if ENABLE(JIT)
-    if (entry->generator() || entry->intrinsic() != DFG::NoIntrinsic)
+    if (exec->globalData().canUseJIT() &&
+        (entry->generator() || entry->intrinsic() != DFG::NoIntrinsic))
       function = JSFunction::create(
           exec, globalObject, entry->functionLength(), propertyName,
           exec->globalData().getHostFunction(
