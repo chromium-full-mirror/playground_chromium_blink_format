@@ -434,7 +434,7 @@ class Node : public EventTarget,
   // associated document's
   // node tree, false otherwise.
   bool inDocument() const {
-    ASSERT(m_document || !getFlag(InDocumentFlag));
+    ASSERT(document() || !getFlag(InDocumentFlag));
     return getFlag(InDocumentFlag);
   }
 
