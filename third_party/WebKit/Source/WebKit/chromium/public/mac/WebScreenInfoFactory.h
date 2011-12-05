@@ -44,10 +44,10 @@ namespace WebKit {
 struct WebScreenInfo;
 
 class WebScreenInfoFactory {
-public:
-    WEBKIT_EXPORT static WebScreenInfo screenInfo(NSView*);
+ public:
+  WEBKIT_EXPORT static WebScreenInfo screenInfo(NSView*);
 };
 
-} // namespace WebKit
+}  // namespace WebKit
 
 #endif

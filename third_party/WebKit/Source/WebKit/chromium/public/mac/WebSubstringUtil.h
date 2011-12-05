@@ -44,14 +44,13 @@ class NSAttributedString;
 namespace WebKit {
 
 class WebSubstringUtil {
-public:
-    // Returns an autoreleased NSAttributedString that is a substring of the
-    // Frame at the given range, or nil on error.
-    WEBKIT_EXPORT static NSAttributedString* attributedSubstringInRange(WebFrame*,
-        size_t location,
-        size_t length);
+ public:
+  // Returns an autoreleased NSAttributedString that is a substring of the
+  // Frame at the given range, or nil on error.
+  WEBKIT_EXPORT static NSAttributedString*
+  attributedSubstringInRange(WebFrame*, size_t location, size_t length);
 };
 
-} // namespace WebKit
+}  // namespace WebKit
 
 #endif

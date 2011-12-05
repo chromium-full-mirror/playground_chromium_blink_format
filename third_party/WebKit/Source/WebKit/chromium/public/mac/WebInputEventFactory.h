@@ -49,14 +49,16 @@ class WebMouseWheelEvent;
 class WebGestureEvent;
 
 class WebInputEventFactory {
-public:
-    WEBKIT_EXPORT static WebKeyboardEvent keyboardEvent(NSEvent*);
-    WEBKIT_EXPORT static WebKeyboardEvent keyboardEvent(wchar_t character, int modifiers, double timeStampSeconds);
-    WEBKIT_EXPORT static WebMouseEvent mouseEvent(NSEvent*, NSView*);
-    WEBKIT_EXPORT static WebMouseWheelEvent mouseWheelEvent(NSEvent*, NSView*);
-    WEBKIT_EXPORT static WebGestureEvent gestureEvent(NSEvent *, NSView *);
+ public:
+  WEBKIT_EXPORT static WebKeyboardEvent keyboardEvent(NSEvent*);
+  WEBKIT_EXPORT static WebKeyboardEvent keyboardEvent(wchar_t character,
+                                                      int modifiers,
+                                                      double timeStampSeconds);
+  WEBKIT_EXPORT static WebMouseEvent mouseEvent(NSEvent*, NSView*);
+  WEBKIT_EXPORT static WebMouseWheelEvent mouseWheelEvent(NSEvent*, NSView*);
+  WEBKIT_EXPORT static WebGestureEvent gestureEvent(NSEvent*, NSView*);
 };
 
-} // namespace WebKit
+}  // namespace WebKit
 
 #endif
