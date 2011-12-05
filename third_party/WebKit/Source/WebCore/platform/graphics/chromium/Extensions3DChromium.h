@@ -48,6 +48,8 @@ class Extensions3DChromium : public Extensions3D {
   //   GL_CHROMIUM_rate_limit_offscreen_context
   //   GL_CHROMIUM_paint_framebuffer_canvas
   //   GL_CHROMIUM_iosurface (Mac OS X specific)
+  //   GL_ANGLE_texture_usage
+  //   GL_EXT_texture_storage
 
   // Extensions3D methods.
   virtual bool supports(const String&);
@@ -78,7 +80,14 @@ class Extensions3DChromium : public Extensions3D {
   enum {
     // GL_CHROMIUM_map_sub (enums inherited from GL_ARB_vertex_buffer_object)
     READ_ONLY = 0x88B8,
-    WRITE_ONLY = 0x88B9
+    WRITE_ONLY = 0x88B9,
+
+    // GL_ANGLE_texture_usage
+    GL_TEXTURE_USAGE_ANGLE = 0x93A2,
+    GL_FRAMEBUFFER_ATTACHMENT_ANGLE = 0x93A3,
+
+    // GL_EXT_texture_storage
+    BGRA8_EXT = 0x93A1
   };
 
   // GL_CHROMIUM_post_sub_buffer
@@ -131,6 +140,13 @@ class Extensions3DChromium : public Extensions3D {
                                    int height,
                                    uint32_t ioSurfaceId,
                                    unsigned plane);
+
+  // GL_EXT_texture_storage
+  void texStorage2DEXT(unsigned target,
+                       int levels,
+                       unsigned internalformat,
+                       int width,
+                       int height);
 
  private:
   // Instances of this class are strictly owned by the GraphicsContext3D
