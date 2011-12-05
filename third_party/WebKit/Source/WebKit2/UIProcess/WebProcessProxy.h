@@ -26,13 +26,13 @@
 #ifndef WebProcessProxy_h
 #define WebProcessProxy_h
 
-#include "Connection.h"
 #include "PlatformProcessIdentifier.h"
 #include "PluginInfoStore.h"
 #include "ProcessLauncher.h"
 #include "ProcessModel.h"
 #include "ResponsivenessTimer.h"
 #include "ThreadLauncher.h"
+#include "WebConnectionToWebProcess.h"
 #include "WebPageProxy.h"
 #include "WebProcessProxyMessages.h"
 #include <WebCore/LinkHash.h>
@@ -85,8 +85,9 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
   CoreIPC::Connection* connection() const {
     ASSERT(m_connection);
 
-    return m_connection.get();
+    return m_connection->connection();
   }
+  WebConnection* webConnection() const { return m_connection.get(); }
 
   WebContext* context() const { return m_context.get(); }
 
@@ -181,6 +182,7 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
 #endif
 
   // CoreIPC::Connection::Client
+  friend class WebConnectionToWebProcess;
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
                                  CoreIPC::ArgumentDecoder*);
@@ -192,9 +194,8 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
   virtual void syncMessageSendTimedOut(CoreIPC::Connection*);
-
 #if PLATFORM(WIN)
-  Vector<HWND> windowsToReceiveSentMessagesWhileWaitingForSyncReply();
+  virtual Vector<HWND> windowsToReceiveSentMessagesWhileWaitingForSyncReply();
 #endif
 
   // ResponsivenessTimer::Client
@@ -222,7 +223,11 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
       OwnPtr<CoreIPC::ArgumentEncoder>& reply);
 
   ResponsivenessTimer m_responsivenessTimer;
-  RefPtr<CoreIPC::Connection> m_connection;
+
+  // This is not a CoreIPC::Connection so that we can wrap the
+  // CoreIPC::Connection in
+  // an API object.
+  RefPtr<WebConnectionToWebProcess> m_connection;
 
   Vector<std::pair<CoreIPC::Connection::OutgoingMessage, unsigned>>
       m_pendingMessages;
@@ -274,7 +279,7 @@ bool WebProcessProxy::sendSync(const U& message,
   if (!m_connection)
     return false;
 
-  return m_connection->sendSync(message, reply, destinationID, timeout);
+  return connection()->sendSync(message, reply, destinationID, timeout);
 }
 
 }  // namespace WebKit
