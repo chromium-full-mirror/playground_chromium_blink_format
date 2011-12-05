@@ -279,13 +279,10 @@ Local<Unknown> Stringifier::stringify(Handle<Unknown> value) {
                         jsString(m_exec, result.toUString()));
 }
 
-void Stringifier::appendQuotedString(UStringBuilder& builder,
-                                     const UString& value) {
-  int length = value.length();
-
-  builder.append('"');
-
-  const UChar* data = value.characters();
+template <typename CharType>
+static void appendStringToUStringBuilder(UStringBuilder& builder,
+                                         const CharType* data,
+                                         int length) {
   for (int i = 0; i < length; ++i) {
     int start = i;
     while (i < length && (data[i] > 0x1F && data[i] != '"' && data[i] != '\\'))
@@ -325,7 +322,7 @@ void Stringifier::appendQuotedString(UStringBuilder& builder,
       default:
         static const char hexDigits[] = "0123456789abcdef";
         UChar ch = data[i];
-        UChar hex[] = {'\\',
+        LChar hex[] = {'\\',
                        'u',
                        hexDigits[(ch >> 12) & 0xF],
                        hexDigits[(ch >> 8) & 0xF],
@@ -335,6 +332,18 @@ void Stringifier::appendQuotedString(UStringBuilder& builder,
         break;
     }
   }
+}
+
+void Stringifier::appendQuotedString(UStringBuilder& builder,
+                                     const UString& value) {
+  int length = value.length();
+
+  builder.append('"');
+
+  if (value.is8Bit())
+    appendStringToUStringBuilder<LChar>(builder, value.characters8(), length);
+  else
+    appendStringToUStringBuilder<UChar>(builder, value.characters16(), length);
 
   builder.append('"');
 }
