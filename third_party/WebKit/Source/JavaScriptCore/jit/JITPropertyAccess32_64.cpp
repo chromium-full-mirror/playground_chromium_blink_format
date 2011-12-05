@@ -1440,10 +1440,10 @@ void JIT::resetPatchPutById(RepatchBuffer& repatchBuffer,
   repatchBuffer.repatch(
       stubInfo->hotPathBegin.dataLabelPtrAtOffset(patchOffsetPutByIdStructure),
       reinterpret_cast<void*>(-1));
-  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelCompactAtOffset(
+  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabel32AtOffset(
                             patchOffsetPutByIdPropertyMapOffset1),
                         0);
-  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelCompactAtOffset(
+  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabel32AtOffset(
                             patchOffsetPutByIdPropertyMapOffset2),
                         0);
 }
