@@ -39,6 +39,12 @@ class HTMLStyleElement : public HTMLElement, private StyleElement {
 
   void setType(const AtomicString&);
 
+#if ENABLE(STYLE_SCOPED)
+  bool scoped() const;
+  void setScoped(bool);
+  Element* scopingElement() const;
+#endif
+
   using StyleElement::sheet;
 
   bool disabled() const;
