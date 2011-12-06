@@ -2,7 +2,7 @@
  * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
  *           (C) 1999 Antti Koivisto (koivisto@kde.org)
  *           (C) 2001 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2004, 2005, 2006, 2007, 2009, 2010 Apple Inc. All rights
+ * Copyright (C) 2004, 2005, 2006, 2007, 2009, 2010, 2011 Apple Inc. All rights
  * reserved.
  *
  * This library is free software; you can redistribute it and/or
@@ -25,6 +25,7 @@
 #ifndef ContainerNode_h
 #define ContainerNode_h
 
+#include "ExceptionCodePlaceholder.h"
 #include "Node.h"
 
 namespace WebCore {
@@ -37,7 +38,7 @@ namespace Private {
 template <class GenericNode, class GenericNodeContainer>
 void addChildNodesToDeletionQueue(GenericNode*& head,
                                   GenericNode*& tail,
-                                  GenericNodeContainer* container);
+                                  GenericNodeContainer*);
 };
 
 class ContainerNode : public Node {
@@ -46,18 +47,22 @@ class ContainerNode : public Node {
 
   Node* firstChild() const { return m_firstChild; }
   Node* lastChild() const { return m_lastChild; }
+  bool hasChildNodes() const { return m_firstChild; }
+
+  unsigned childNodeCount() const;
+  Node* childNode(unsigned index) const;
 
   bool insertBefore(PassRefPtr<Node> newChild,
                     Node* refChild,
-                    ExceptionCode&,
+                    ExceptionCode& = ASSERT_NO_EXCEPTION,
                     bool shouldLazyAttach = false);
   bool replaceChild(PassRefPtr<Node> newChild,
                     Node* oldChild,
-                    ExceptionCode&,
+                    ExceptionCode& = ASSERT_NO_EXCEPTION,
                     bool shouldLazyAttach = false);
-  bool removeChild(Node* child, ExceptionCode&);
+  bool removeChild(Node* child, ExceptionCode& = ASSERT_NO_EXCEPTION);
   bool appendChild(PassRefPtr<Node> newChild,
-                   ExceptionCode&,
+                   ExceptionCode& = ASSERT_NO_EXCEPTION,
                    bool shouldLazyAttach = false);
 
   // These methods are only used during parsing.
@@ -67,57 +72,51 @@ class ContainerNode : public Node {
   void parserRemoveChild(Node*);
   void parserInsertBefore(PassRefPtr<Node> newChild, Node* refChild);
 
-  bool hasChildNodes() const { return m_firstChild; }
-  virtual void attach();
-  virtual void detach();
-  virtual void willRemove();
-  virtual LayoutRect getRect() const;
-  virtual void setFocus(bool = true);
-  virtual void setActive(bool active = true, bool pause = false);
-  virtual void setHovered(bool = true);
-  unsigned childNodeCount() const;
-  Node* childNode(unsigned index) const;
-
-  virtual void insertedIntoDocument();
-  virtual void removedFromDocument();
-  virtual void insertedIntoTree(bool deep);
-  virtual void removedFromTree(bool deep);
-  virtual void childrenChanged(bool createdByParser = false,
-                               Node* beforeChange = 0,
-                               Node* afterChange = 0,
-                               int childCountDelta = 0);
-
   // FIXME: It's not good to have two functions with such similar names,
   // especially public functions.
   // How do removeChildren and removeAllChildren differ?
   void removeChildren();
   void removeAllChildren();
+
   void takeAllChildrenFrom(ContainerNode*);
 
   void cloneChildNodes(ContainerNode* clone);
 
   bool dispatchBeforeLoadEvent(const String& sourceURL);
 
-  virtual void scheduleSetNeedsStyleRecalc(StyleChangeType = FullStyleChange);
-
-  static void queuePostAttachCallback(NodeCallback, Node*, unsigned = 0);
-  static bool postAttachCallbacksAreSuspended();
+  virtual void attach() OVERRIDE;
+  virtual void detach() OVERRIDE;
+  virtual void willRemove() OVERRIDE;
+  virtual LayoutRect getRect() const OVERRIDE;
+  virtual void setFocus(bool = true) OVERRIDE;
+  virtual void setActive(bool active = true, bool pause = false) OVERRIDE;
+  virtual void setHovered(bool = true) OVERRIDE;
+  virtual void insertedIntoDocument() OVERRIDE;
+  virtual void removedFromDocument() OVERRIDE;
+  virtual void insertedIntoTree(bool deep) OVERRIDE;
+  virtual void removedFromTree(bool deep) OVERRIDE;
+  virtual void childrenChanged(bool createdByParser = false,
+                               Node* beforeChange = 0,
+                               Node* afterChange = 0,
+                               int childCountDelta = 0) OVERRIDE;
+  virtual void scheduleSetNeedsStyleRecalc(
+      StyleChangeType = FullStyleChange) OVERRIDE;
 
  protected:
   ContainerNode(Document*, ConstructionType = CreateContainer);
 
+  static void queuePostAttachCallback(NodeCallback, Node*, unsigned = 0);
+  static bool postAttachCallbacksAreSuspended();
   void suspendPostAttachCallbacks();
   void resumePostAttachCallbacks();
 
   template <class GenericNode, class GenericNodeContainer>
-  friend void appendChildToContainer(GenericNode* child,
-                                     GenericNodeContainer* container);
+  friend void appendChildToContainer(GenericNode* child, GenericNodeContainer*);
 
   template <class GenericNode, class GenericNodeContainer>
-  friend void Private::addChildNodesToDeletionQueue(
-      GenericNode*& head,
-      GenericNode*& tail,
-      GenericNodeContainer* container);
+  friend void Private::addChildNodesToDeletionQueue(GenericNode*& head,
+                                                    GenericNode*& tail,
+                                                    GenericNodeContainer*);
 
   void setFirstChild(Node* child) { m_firstChild = child; }
   void setLastChild(Node* child) { m_lastChild = child; }
