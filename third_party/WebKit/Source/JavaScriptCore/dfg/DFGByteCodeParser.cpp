@@ -977,7 +977,7 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
       nextOffset += OPCODE_LENGTH(op_call_put_result);
     }
     JSFunction* expectedFunction;
-    DFG::Intrinsic intrinsic;
+    Intrinsic intrinsic;
     bool certainAboutExpectedFunction;
     if (callType == ConstantFunction) {
       expectedFunction =
@@ -1386,7 +1386,6 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
     }
 
     default:
-      ASSERT(intrinsic == NoIntrinsic);
       return false;
   }
 }

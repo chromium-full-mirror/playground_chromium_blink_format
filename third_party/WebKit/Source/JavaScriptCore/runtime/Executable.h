@@ -147,16 +147,14 @@ class ExecutableBase : public JSCell {
     return hasJITCodeForConstruct();
   }
 
-#if ENABLE(DFG_JIT)
   // Intrinsics are only for calls, currently.
-  DFG::Intrinsic intrinsic() const;
+  Intrinsic intrinsic() const;
 
-  DFG::Intrinsic intrinsicFor(CodeSpecializationKind kind) const {
+  Intrinsic intrinsicFor(CodeSpecializationKind kind) const {
     if (isCall(kind))
       return intrinsic();
-    return DFG::NoIntrinsic;
+    return NoIntrinsic;
   }
-#endif
 
  protected:
   JITCode m_jitCodeForCall;
@@ -179,7 +177,7 @@ class NativeExecutable : public ExecutableBase {
                                   NativeFunction function,
                                   MacroAssemblerCodeRef constructThunk,
                                   NativeFunction constructor,
-                                  DFG::Intrinsic intrinsic) {
+                                  Intrinsic intrinsic) {
     ASSERT(globalData.canUseJIT());
     NativeExecutable* executable;
     if (!callThunk) {
@@ -226,27 +224,21 @@ class NativeExecutable : public ExecutableBase {
 
   static const ClassInfo s_info;
 
-#if ENABLE(DFG_JIT)
-  DFG::Intrinsic intrinsic() const;
-#endif
+  Intrinsic intrinsic() const;
 
  protected:
 #if ENABLE(JIT)
   void finishCreation(JSGlobalData& globalData,
                       JITCode callThunk,
                       JITCode constructThunk,
-                      DFG::Intrinsic intrinsic) {
+                      Intrinsic intrinsic) {
     ASSERT(globalData.canUseJIT());
     Base::finishCreation(globalData);
     m_jitCodeForCall = callThunk;
     m_jitCodeForConstruct = constructThunk;
     m_jitCodeForCallWithArityCheck = callThunk.addressForCall();
     m_jitCodeForConstructWithArityCheck = constructThunk.addressForCall();
-#if ENABLE(DFG_JIT)
     m_intrinsic = intrinsic;
-#else
-    UNUSED_PARAM(intrinsic);
-#endif
   }
 #endif
 
@@ -254,6 +246,7 @@ class NativeExecutable : public ExecutableBase {
   void finishCreation(JSGlobalData& globalData) {
     ASSERT(!globalData.canUseJIT());
     Base::finishCreation(globalData);
+    m_intrinsic = NoIntrinsic;
   }
 #endif
 
@@ -272,7 +265,7 @@ class NativeExecutable : public ExecutableBase {
   NativeFunction m_function;
   NativeFunction m_constructor;
 
-  DFG::Intrinsic m_intrinsic;
+  Intrinsic m_intrinsic;
 };
 
 class ScriptExecutable : public ExecutableBase {

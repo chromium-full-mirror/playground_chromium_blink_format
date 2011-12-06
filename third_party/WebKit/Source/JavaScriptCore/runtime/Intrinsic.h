@@ -23,11 +23,10 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef DFGIntrinsic_h
-#define DFGIntrinsic_h
+#ifndef Intrinsic_h
+#define Intrinsic_h
 
 namespace JSC {
-namespace DFG {
 
 enum Intrinsic {
   NoIntrinsic,
@@ -38,9 +37,16 @@ enum Intrinsic {
   ArrayPushIntrinsic,
   ArrayPopIntrinsic,
   CharCodeAtIntrinsic,
-  CharAtIntrinsic
+  CharAtIntrinsic,
+  FromCharCodeIntrinsic,
+  PowIntrinsic,
+  FloorIntrinsic,
+  CeilIntrinsic,
+  RoundIntrinsic,
+  ExpIntrinsic,
+  LogIntrinsic,
 };
-}
-}  // namespace JSC::DFG
 
-#endif  // DFGIntrinsic_h
+}  // namespace JSC
+
+#endif  // Intrinsic_h

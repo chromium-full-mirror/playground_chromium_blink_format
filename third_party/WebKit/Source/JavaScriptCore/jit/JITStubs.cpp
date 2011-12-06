@@ -4058,14 +4058,14 @@ NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
             *globalData, JIT::compileCTINativeCall(globalData, function),
             function, MacroAssemblerCodeRef::createSelfManagedCodeRef(
                           ctiNativeConstruct()),
-            constructor, DFG::NoIntrinsic));
+            constructor, NoIntrinsic));
   return entry.first->second.get();
 }
 
 NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
                                               NativeFunction function,
                                               ThunkGenerator generator,
-                                              DFG::Intrinsic intrinsic) {
+                                              Intrinsic intrinsic) {
   std::pair<HostFunctionStubMap::iterator, bool> entry =
       m_hostFunctionStubMap->add(function, Weak<NativeExecutable>());
   if (!*entry.first->second) {
