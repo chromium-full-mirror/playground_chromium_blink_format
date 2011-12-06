@@ -62,9 +62,9 @@ struct StaticFunctionEntry {
   JSPropertyAttributes attributes;
 };
 
-typedef HashMap<RefPtr<StringImpl>, StaticValueEntry*>
+typedef HashMap<RefPtr<StringImpl>, OwnPtr<StaticValueEntry>>
     OpaqueJSClassStaticValuesTable;
-typedef HashMap<RefPtr<StringImpl>, StaticFunctionEntry*>
+typedef HashMap<RefPtr<StringImpl>, OwnPtr<StaticFunctionEntry>>
     OpaqueJSClassStaticFunctionsTable;
 
 struct OpaqueJSClass;
@@ -78,7 +78,6 @@ struct OpaqueJSClassContextData {
 
  public:
   OpaqueJSClassContextData(JSC::JSGlobalData&, OpaqueJSClass*);
-  ~OpaqueJSClassContextData();
 
   // It is necessary to keep OpaqueJSClass alive because of the following rare
   // scenario:
@@ -91,8 +90,8 @@ struct OpaqueJSClassContextData {
   // 4. When it is used, the old context data is found in JSGlobalData and used.
   RefPtr<OpaqueJSClass> m_class;
 
-  OpaqueJSClassStaticValuesTable* staticValues;
-  OpaqueJSClassStaticFunctionsTable* staticFunctions;
+  OwnPtr<OpaqueJSClassStaticValuesTable> staticValues;
+  OwnPtr<OpaqueJSClassStaticFunctionsTable> staticFunctions;
   JSC::Weak<JSC::JSObject> cachedPrototype;
 };
 
@@ -133,8 +132,8 @@ struct OpaqueJSClass : public ThreadSafeRefCounted<OpaqueJSClass> {
 
   // UStrings in these data members should not be put into any IdentifierTable.
   JSC::UString m_className;
-  OpaqueJSClassStaticValuesTable* m_staticValues;
-  OpaqueJSClassStaticFunctionsTable* m_staticFunctions;
+  OwnPtr<OpaqueJSClassStaticValuesTable> m_staticValues;
+  OwnPtr<OpaqueJSClassStaticFunctionsTable> m_staticFunctions;
 };
 
 #endif  // JSClassRef_h
