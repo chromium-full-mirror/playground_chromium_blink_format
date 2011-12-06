@@ -146,6 +146,12 @@ void QtPageClient::didFindZoomableArea(const IntPoint& target,
   m_eventHandler->didFindZoomableArea(target, area);
 }
 
+void QtPageClient::focusEditableArea(const IntRect& caret,
+                                     const IntRect& area) {
+  ASSERT(m_eventHandler);
+  m_eventHandler->focusEditableArea(caret, area);
+}
+
 void QtPageClient::didReceiveMessageFromNavigatorQtObject(
     const String& message) {
   m_qtWebPageProxy->didReceiveMessageFromNavigatorQtObject(message);

@@ -53,6 +53,8 @@ class QtWebPageEventHandler : public QObject {
 
   void didFindZoomableArea(const WebCore::IntPoint& target,
                            const WebCore::IntRect& area);
+  void focusEditableArea(const WebCore::IntRect& caret,
+                         const WebCore::IntRect& area);
   void doneWithTouchEvent(const NativeWebTouchEvent&, bool wasEventHandled);
   void resetGestureRecognizers();
 
