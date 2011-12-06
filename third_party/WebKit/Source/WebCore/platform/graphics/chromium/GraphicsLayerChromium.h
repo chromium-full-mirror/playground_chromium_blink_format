@@ -101,9 +101,6 @@ class GraphicsLayerChromium : public GraphicsLayer, public CCLayerDelegate {
   virtual void paintContents(GraphicsContext&, const IntRect& clip);
   virtual void notifySyncRequired();
 
-  // Exposed for tests.
-  LayerChromium* contentsLayer() const { return m_contentsLayer.get(); }
-
  private:
   void updateOpacityOnLayer();
 
@@ -133,6 +130,7 @@ class GraphicsLayerChromium : public GraphicsLayer, public CCLayerDelegate {
   void updateContentsScale();
 
   void setupContentsLayer(LayerChromium*);
+  LayerChromium* contentsLayer() const { return m_contentsLayer.get(); }
   float contentsScale() const;
 
   String m_nameBase;
