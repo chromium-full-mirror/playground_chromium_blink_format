@@ -182,13 +182,7 @@ void CrossOriginPreflightResultCache::appendEntry(
     const KURL& url,
     PassOwnPtr<CrossOriginPreflightResultCacheItem> preflightResult) {
   ASSERT(isMainThread());
-  CrossOriginPreflightResultCacheItem* resultPtr = preflightResult.leakPtr();
-  pair<CrossOriginPreflightResultHashMap::iterator, bool> addResult =
-      m_preflightHashMap.add(make_pair(origin, url), resultPtr);
-  if (!addResult.second) {
-    // FIXME: We need to delete the old value before replacing with the new one.
-    addResult.first->second = resultPtr;
-  }
+  m_preflightHashMap.set(make_pair(origin, url), preflightResult);
 }
 
 bool CrossOriginPreflightResultCache::canSkipPreflight(
@@ -199,7 +193,7 @@ bool CrossOriginPreflightResultCache::canSkipPreflight(
     const HTTPHeaderMap& requestHeaders) {
   ASSERT(isMainThread());
   CrossOriginPreflightResultHashMap::iterator cacheIt =
-      m_preflightHashMap.find(std::make_pair(origin, url));
+      m_preflightHashMap.find(make_pair(origin, url));
   if (cacheIt == m_preflightHashMap.end())
     return false;
 
@@ -207,14 +201,12 @@ bool CrossOriginPreflightResultCache::canSkipPreflight(
                                      requestHeaders))
     return true;
 
-  delete cacheIt->second;
   m_preflightHashMap.remove(cacheIt);
   return false;
 }
 
 void CrossOriginPreflightResultCache::empty() {
   ASSERT(isMainThread());
-  deleteAllValues(m_preflightHashMap);
   m_preflightHashMap.clear();
 }
 

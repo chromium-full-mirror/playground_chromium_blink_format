@@ -90,7 +90,8 @@ class CrossOriginPreflightResultCache {
  private:
   CrossOriginPreflightResultCache() {}
 
-  typedef HashMap<std::pair<String, KURL>, CrossOriginPreflightResultCacheItem*>
+  typedef HashMap<std::pair<String, KURL>,
+                  OwnPtr<CrossOriginPreflightResultCacheItem>>
       CrossOriginPreflightResultHashMap;
 
   CrossOriginPreflightResultHashMap m_preflightHashMap;
