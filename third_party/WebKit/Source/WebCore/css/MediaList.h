@@ -40,10 +40,6 @@ class MediaList : public RefCounted<MediaList> {
   static PassRefPtr<MediaList> create() {
     return adoptRef(new MediaList(0, false));
   }
-  static PassRefPtr<MediaList> create(CSSImportRule* parentRule,
-                                      const String& media) {
-    return adoptRef(new MediaList(parentRule, media));
-  }
   static PassRefPtr<MediaList> create(CSSStyleSheet* parentSheet,
                                       const String& media) {
     return adoptRef(new MediaList(parentSheet, media, false));
@@ -93,7 +89,6 @@ class MediaList : public RefCounted<MediaList> {
   MediaList(CSSStyleSheet* parentSheet,
             const String& media,
             bool fallbackToDescription);
-  MediaList(CSSImportRule* parentRule, const String& media);
 
   void notifyChanged();
 
