@@ -79,6 +79,11 @@ QQuickWebViewPrivate::QQuickWebViewPrivate(QQuickWebView* viewport,
   pageProxy->init(eventHandler.data());
 }
 
+QQuickWebViewPrivate::~QQuickWebViewPrivate() {
+  if (interactionEngine)
+    interactionEngine->disconnect();
+}
+
 void QQuickWebViewPrivate::enableMouseEvents() {
   Q_Q(QQuickWebView);
   q->setAcceptedMouseButtons(Qt::MouseButtonMask);
