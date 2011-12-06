@@ -30,11 +30,12 @@
 
 #include "config.h"
 
-#include <gtest/gtest.h>
-
 #include "DragImage.h"
+
 #include "Image.h"
 #include "NativeImageSkia.h"
+#include <gtest/gtest.h>
+#include <wtf/PassOwnPtr.h>
 
 using namespace WebCore;
 
@@ -47,13 +48,11 @@ class TestImage : public Image {
   }
 
   explicit TestImage(const IntSize& size) : Image(0), m_size(size) {
-    m_nativeImage = new NativeImageSkia();
+    m_nativeImage = adoptPtr(new NativeImageSkia());
     m_nativeImage->bitmap().setConfig(SkBitmap::kARGB_8888_Config, size.width(),
                                       size.height(), 0);
     m_nativeImage->bitmap().allocPixels();
   }
-
-  virtual ~TestImage() { delete m_nativeImage; }
 
   virtual IntSize size() const { return m_size; }
 
@@ -61,7 +60,7 @@ class TestImage : public Image {
     if (m_size.isZero())
       return 0;
 
-    return m_nativeImage;
+    return m_nativeImage.get();
   }
 
   // Stub implementations of pure virtual Image functions.
@@ -78,7 +77,7 @@ class TestImage : public Image {
  private:
   IntSize m_size;
 
-  NativeImagePtr m_nativeImage;
+  OwnPtr<NativeImagePtr> m_nativeImage;
 };
 
 TEST(DragImageTest, NullHandling) {
