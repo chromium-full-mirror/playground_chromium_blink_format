@@ -111,6 +111,9 @@ void AXObjectCache::nodeTextChangePlatformNotification(AccessibilityObject*,
                                                        unsigned,
                                                        const String&) {}
 
+void AXObjectCache::frameLoadingEventPlatformNotification(AccessibilityObject*,
+                                                          AXLoadingEvent) {}
+
 AXID AXObjectCache::platformGenerateAXID() const {
   static AXID lastUsedID = 0;
 

@@ -173,6 +173,15 @@ class AXObjectCache {
                                   unsigned offset,
                                   const String&);
 
+  enum AXLoadingEvent {
+    AXLoadingStarted,
+    AXLoadingReloaded,
+    AXLoadingFailed,
+    AXLoadingFinished
+  };
+
+  void frameLoadingEventNotification(Frame*, AXLoadingEvent);
+
   bool nodeHasRole(Node*, const AtomicString& role);
 
  protected:
@@ -181,6 +190,8 @@ class AXObjectCache {
                                           AXTextChange,
                                           unsigned offset,
                                           const String&);
+  void frameLoadingEventPlatformNotification(AccessibilityObject*,
+                                             AXLoadingEvent);
 
  private:
   Document* m_document;
@@ -232,6 +243,11 @@ inline void AXObjectCache::nodeTextChangePlatformNotification(
     AXTextChange,
     unsigned,
     const String&) {}
+inline void AXObjectCache::frameLoadingEventNotification(Frame*,
+                                                         AXLoadingEvent) {}
+inline void AXObjectCache::frameLoadingEventPlatformNotification(
+    AccessibilityObject*,
+    AXLoadingEvent) {}
 inline void AXObjectCache::handleFocusedUIElementChanged(RenderObject*,
                                                          RenderObject*) {}
 inline void AXObjectCache::handleScrolledToAnchor(const Node*) {}
