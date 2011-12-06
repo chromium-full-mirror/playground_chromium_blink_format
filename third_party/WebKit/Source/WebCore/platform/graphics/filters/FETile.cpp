@@ -67,7 +67,8 @@ void FETile::platformApplySoftware() {
 
   OwnPtr<ImageBuffer> tileImage;
   if (!SVGImageBufferTools::createImageBuffer(tileRect, tileRect, tileImage,
-                                              ColorSpaceDeviceRGB))
+                                              ColorSpaceDeviceRGB,
+                                              filter()->renderingMode()))
     return;
 
   GraphicsContext* tileImageContext = tileImage->context();

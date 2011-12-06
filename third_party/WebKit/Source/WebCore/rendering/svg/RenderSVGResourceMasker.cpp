@@ -117,7 +117,7 @@ bool RenderSVGResourceMasker::applyResource(RenderObject* object,
                                 : ColorSpaceDeviceRGB;
     if (!SVGImageBufferTools::createImageBuffer(
             absoluteTargetRect, clampedAbsoluteTargetRect,
-            maskerData->maskImage, colorSpace))
+            maskerData->maskImage, colorSpace, Unaccelerated))
       return false;
 
     GraphicsContext* maskImageContext = maskerData->maskImage->context();

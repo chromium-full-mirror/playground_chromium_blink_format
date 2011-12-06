@@ -39,7 +39,8 @@ class SVGImageBufferTools {
   static bool createImageBuffer(const FloatRect& absoluteTargetRect,
                                 const FloatRect& clampedAbsoluteTargetRect,
                                 OwnPtr<ImageBuffer>&,
-                                ColorSpace);
+                                ColorSpace,
+                                RenderingMode);
   static void renderSubtreeToImageBuffer(ImageBuffer*,
                                          RenderObject*,
                                          const AffineTransform&);

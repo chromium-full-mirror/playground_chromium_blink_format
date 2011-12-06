@@ -205,7 +205,7 @@ bool RenderSVGResourceClipper::applyClippingToContext(
   if (shouldCreateClipData && !clampedAbsoluteTargetRect.isEmpty()) {
     if (!SVGImageBufferTools::createImageBuffer(
             absoluteTargetRect, clampedAbsoluteTargetRect,
-            clipperData->clipMaskImage, ColorSpaceDeviceRGB))
+            clipperData->clipMaskImage, ColorSpaceDeviceRGB, Unaccelerated))
       return false;
 
     GraphicsContext* maskContext = clipperData->clipMaskImage->context();

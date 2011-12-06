@@ -100,9 +100,9 @@ static inline bool createMaskAndSwapContextForTextGradient(
     return false;
 
   OwnPtr<ImageBuffer> maskImage;
-  if (!SVGImageBufferTools::createImageBuffer(absoluteTargetRect,
-                                              clampedAbsoluteTargetRect,
-                                              maskImage, ColorSpaceDeviceRGB))
+  if (!SVGImageBufferTools::createImageBuffer(
+          absoluteTargetRect, clampedAbsoluteTargetRect, maskImage,
+          ColorSpaceDeviceRGB, Unaccelerated))
     return false;
 
   GraphicsContext* maskImageContext = maskImage->context();

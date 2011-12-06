@@ -94,6 +94,7 @@ class Internals : public RefCounted<Internals> {
                                                bool enabled,
                                                ExceptionCode&);
   void setAcceleratedDrawingEnabled(Document*, bool enabled, ExceptionCode&);
+  void setAcceleratedFiltersEnabled(Document*, bool enabled, ExceptionCode&);
 
   void setEnableScrollAnimator(Document*, bool enabled, ExceptionCode&);
   void setZoomAnimatorTransform(Document*,
