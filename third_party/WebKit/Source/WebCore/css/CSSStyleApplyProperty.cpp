@@ -1969,22 +1969,6 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                           &RenderStyle::initialOffset,
                           AutoEnabled>::createHandler());
 
-#if ENABLE(CSS_GRID_LAYOUT)
-  setPropertyHandler(
-      CSSPropertyWebkitGridColumns,
-      ApplyPropertyLength<&RenderStyle::gridColumns,
-                          &RenderStyle::setGridColumns,
-                          &RenderStyle::initialGridColumns, AutoEnabled,
-                          IntrinsicDisabled, MinIntrinsicDisabled, NoneEnabled,
-                          UndefinedEnabled>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitGridRows,
-      ApplyPropertyLength<&RenderStyle::gridRows, &RenderStyle::setGridRows,
-                          &RenderStyle::initialGridRows, AutoEnabled,
-                          IntrinsicDisabled, MinIntrinsicDisabled, NoneEnabled,
-                          UndefinedEnabled>::createHandler());
-#endif
-
   setPropertyHandler(
       CSSPropertyWidth,
       ApplyPropertyLength<&RenderStyle::width, &RenderStyle::setWidth,
