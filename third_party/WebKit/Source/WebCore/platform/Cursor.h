@@ -45,7 +45,7 @@ typedef HICON HCURSOR;
 #include "PlatformCursor.h"
 #endif
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) && !PLATFORM(IOS)
 #ifdef __OBJC__
 @class NSCursor;
 #else
@@ -85,7 +85,7 @@ class SharedCursor : public RefCounted<SharedCursor> {
   HCURSOR m_nativeCursor;
 };
 typedef RefPtr<SharedCursor> PlatformCursor;
-#elif PLATFORM(MAC)
+#elif PLATFORM(MAC) && !PLATFORM(IOS)
 typedef NSCursor* PlatformCursor;
 #elif PLATFORM(GTK)
 typedef GRefPtr<GdkCursor> PlatformCursor;
@@ -154,8 +154,14 @@ class Cursor {
 
   static const Cursor& fromType(Cursor::Type);
 
-  Cursor() : m_platformCursor(0) {}
+  Cursor()
+#if !PLATFORM(IOS)
+      : m_platformCursor(0)
+#endif
+  {
+  }
 
+#if !PLATFORM(IOS)
   Cursor(Image*, const IntPoint& hotSpot);
   Cursor(const Cursor&);
   ~Cursor();
@@ -186,6 +192,7 @@ class Cursor {
 #else
   mutable RetainPtr<NSCursor> m_platformCursor;
 #endif
+#endif  // !PLATFORM(IOS)
 };
 
 IntPoint determineHotSpot(Image*, const IntPoint& specifiedHotSpot);
