@@ -2062,7 +2062,9 @@ void SpeculativeJIT::compileGetByValOnFloatTypedArray(
   MacroAssembler::Jump inBounds = m_jit.branch32(
       MacroAssembler::Below, propertyReg,
       MacroAssembler::Address(baseReg, descriptor.m_lengthOffset));
-  m_jit.breakpoint();
+  GPRTemporary scratch(this);
+  m_jit.move(MacroAssembler::Imm32(0), scratch.gpr());
+  m_jit.convertInt32ToDouble(scratch.gpr(), resultReg);
   MacroAssembler::Jump outOfBounds = m_jit.jump();
   inBounds.link(&m_jit);
   switch (elementSize) {
