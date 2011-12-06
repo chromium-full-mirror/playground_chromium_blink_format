@@ -76,7 +76,6 @@ class KURL {
   // KURL object, or indiscernible from such.
   // It is usually best to avoid repeatedly parsing a string, unless memory
   // saving outweigh the possible slow-downs.
-  KURL(ParsedURLStringTag, const char*);
   KURL(ParsedURLStringTag, const String&);
   KURL(ParsedURLStringTag, const URLString&);
 #if USE(GOOGLEURL)

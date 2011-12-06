@@ -222,8 +222,9 @@ void FrameLoader::init() {
       FrameLoaderStateMachine::CreatingInitialEmptyDocument);
   setPolicyDocumentLoader(
       m_client
-          ->createDocumentLoader(ResourceRequest(KURL(ParsedURLString, "")),
-                                 SubstituteData())
+          ->createDocumentLoader(
+              ResourceRequest(KURL(ParsedURLString, emptyString())),
+              SubstituteData())
           .get());
   setProvisionalDocumentLoader(m_policyDocumentLoader.get());
   setState(FrameStateProvisional);

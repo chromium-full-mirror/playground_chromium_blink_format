@@ -1845,7 +1845,7 @@ Frame* DOMWindow::createWindow(const String& urlString,
   String referrer = firstFrame->loader()->outgoingReferrer();
 
   KURL completedURL = urlString.isEmpty()
-                          ? KURL(ParsedURLString, "")
+                          ? KURL(ParsedURLString, emptyString())
                           : firstFrame->document()->completeURL(urlString);
   ResourceRequest request(completedURL, referrer);
   FrameLoader::addHTTPOriginIfNeeded(request,
