@@ -591,6 +591,7 @@ class RenderObject : public CachedImageClient {
 
   virtual void updateDragState(bool dragOn);
 
+  // Inlined into RenderView.h for performance and to avoid a cyclic dependency.
   RenderView* view() const;
 
   // Returns true if this renderer is rooted, and optionally returns the hosting

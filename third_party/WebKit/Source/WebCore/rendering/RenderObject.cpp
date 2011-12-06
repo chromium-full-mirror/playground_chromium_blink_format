@@ -2369,10 +2369,6 @@ LayoutRect RenderObject::localCaretRect(InlineBox*,
   return LayoutRect();
 }
 
-RenderView* RenderObject::view() const {
-  return toRenderView(document()->renderer());
-}
-
 bool RenderObject::isRooted(RenderView** view) {
   RenderObject* o = this;
   while (o->parent())
