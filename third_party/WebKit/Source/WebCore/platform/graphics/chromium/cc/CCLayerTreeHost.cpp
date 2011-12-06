@@ -144,12 +144,6 @@ void CCLayerTreeHost::beginCommitOnImplThread(CCLayerTreeHostImpl* hostImpl) {
 // after the commit, but on the main thread.
 void CCLayerTreeHost::finishCommitOnImplThread(CCLayerTreeHostImpl* hostImpl) {
   ASSERT(CCProxy::isImplThread());
-  hostImpl->setSourceFrameNumber(frameNumber());
-  hostImpl->setHaveWheelEventHandlers(m_haveWheelEventHandlers);
-  hostImpl->setZoomAnimatorTransform(m_zoomAnimatorTransform);
-  hostImpl->setViewport(viewportSize());
-  hostImpl->setPageScaleFactorAndLimits(pageScale(), m_minPageScale,
-                                        m_maxPageScale);
 
   // Synchronize trees, if one exists at all...
   if (rootLayer())
@@ -157,6 +151,13 @@ void CCLayerTreeHost::finishCommitOnImplThread(CCLayerTreeHostImpl* hostImpl) {
         TreeSynchronizer::synchronizeTrees(rootLayer(), hostImpl->rootLayer()));
   else
     hostImpl->setRootLayer(0);
+
+  hostImpl->setSourceFrameNumber(frameNumber());
+  hostImpl->setHaveWheelEventHandlers(m_haveWheelEventHandlers);
+  hostImpl->setZoomAnimatorTransform(m_zoomAnimatorTransform);
+  hostImpl->setViewport(viewportSize());
+  hostImpl->setPageScaleFactorAndLimits(pageScale(), m_minPageScale,
+                                        m_maxPageScale);
 
   m_frameNumber++;
 }
