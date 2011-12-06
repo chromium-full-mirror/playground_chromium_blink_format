@@ -285,8 +285,6 @@ class V8Proxy {
   static void reportUnsafeAccessTo(Frame* target);
 
  private:
-  static void didLeaveScriptContext();
-
   void resetIsolatedWorlds();
 
   PassOwnPtr<v8::ScriptData> precompileScript(v8::Handle<v8::String>,

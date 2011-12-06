@@ -139,8 +139,8 @@ class V8BindingPerIsolateData {
   void setDOMDataStore(DOMDataStore* store) { m_domDataStore = store; }
 
   int recursionLevel() const { return m_recursionLevel; }
-  void incrementRecursionLevel() { ++m_recursionLevel; }
-  void decrementRecursionLevel() { --m_recursionLevel; }
+  int incrementRecursionLevel() { return ++m_recursionLevel; }
+  int decrementRecursionLevel() { return --m_recursionLevel; }
 
 #ifndef NDEBUG
   GlobalHandleMap& globalHandleMap() { return m_globalHandleMap; }
@@ -170,18 +170,6 @@ class V8BindingPerIsolateData {
 #ifndef NDEBUG
   GlobalHandleMap m_globalHandleMap;
 #endif
-};
-
-class V8RecursionScope {
-  WTF_MAKE_NONCOPYABLE(V8RecursionScope);
-
- public:
-  V8RecursionScope() {
-    V8BindingPerIsolateData::current()->incrementRecursionLevel();
-  }
-  ~V8RecursionScope() {
-    V8BindingPerIsolateData::current()->decrementRecursionLevel();
-  }
 };
 
 class ConstructorMode {
