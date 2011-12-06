@@ -75,7 +75,7 @@ class EventListenerMap {
     static const int minimumTableSize = 32;
   };
   typedef HashMap<AtomicString,
-                  EventListenerVector*,
+                  OwnPtr<EventListenerVector>,
                   AtomicStringHash,
                   EventListenerHashMapTraits>
       EventListenerHashMap;
