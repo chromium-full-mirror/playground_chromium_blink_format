@@ -98,7 +98,8 @@ bool CCLayerTreeHost::initialize() {
       m_proxy->layerRendererCapabilities().usingAcceleratedPainting;
 
   m_contentsTextureManager = TextureManager::create(
-      TextureManager::highLimitBytes(),
+      TextureManager::highLimitBytes(viewportSize()),
+      TextureManager::reclaimLimitBytes(viewportSize()),
       m_proxy->layerRendererCapabilities().maxTextureSize);
   return true;
 }
@@ -130,7 +131,7 @@ void CCLayerTreeHost::beginCommitOnImplThread(CCLayerTreeHostImpl* hostImpl) {
   TRACE_EVENT("CCLayerTreeHost::commitTo", this, 0);
 
   contentsTextureManager()->reduceMemoryToLimit(
-      TextureManager::reclaimLimitBytes());
+      TextureManager::reclaimLimitBytes(viewportSize()));
   contentsTextureManager()->deleteEvictedTextures(
       hostImpl->contentsTextureAllocator());
 }
@@ -230,6 +231,10 @@ void CCLayerTreeHost::setNeedsRedraw() {
 }
 
 void CCLayerTreeHost::setViewport(const IntSize& viewportSize) {
+  contentsTextureManager()->setMaxMemoryLimitBytes(
+      TextureManager::highLimitBytes(viewportSize));
+  contentsTextureManager()->setPreferredMemoryLimitBytes(
+      TextureManager::reclaimLimitBytes(viewportSize));
   m_viewportSize = viewportSize;
   setNeedsCommit();
 }
@@ -258,7 +263,7 @@ void CCLayerTreeHost::setVisible(bool visible) {
   m_visible = visible;
   if (!visible) {
     m_contentsTextureManager->reduceMemoryToLimit(
-        TextureManager::lowLimitBytes());
+        TextureManager::lowLimitBytes(viewportSize()));
     m_contentsTextureManager->unprotectAllTextures();
   }
 
@@ -277,7 +282,7 @@ void CCLayerTreeHost::didBecomeInvisibleOnImplThread(
         hostImpl->contentsTextureAllocator());
   else {
     contentsTextureManager()->reduceMemoryToLimit(
-        TextureManager::reclaimLimitBytes());
+        TextureManager::reclaimLimitBytes(viewportSize()));
     contentsTextureManager()->deleteEvictedTextures(
         hostImpl->contentsTextureAllocator());
   }
