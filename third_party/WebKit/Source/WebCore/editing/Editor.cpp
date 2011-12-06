@@ -2144,12 +2144,19 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
   // There shouldn't be pending autocorrection at this moment.
   ASSERT(!m_spellingCorrector->hasPendingCorrection());
 
+  bool shouldMarkSpelling = textCheckingOptions & TextCheckingTypeSpelling;
   bool shouldMarkGrammar = textCheckingOptions & TextCheckingTypeGrammar;
+  bool shouldPerformReplacement =
+      textCheckingOptions & TextCheckingTypeReplacement;
   bool shouldShowCorrectionPanel =
       textCheckingOptions & TextCheckingTypeShowCorrectionPanel;
+  bool shouldCheckForCorrection =
+      shouldShowCorrectionPanel ||
+      (textCheckingOptions & TextCheckingTypeCorrection);
 
   // This function is called with selections already expanded to word
   // boundaries.
+  ExceptionCode ec = 0;
   if (!client() || !spellingRange || (shouldMarkGrammar && !grammarRange))
     return;
 
@@ -2161,6 +2168,14 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
   if (!isSpellCheckingEnabledFor(editableNode))
     return;
 
+  // Expand the range to encompass entire paragraphs, since text checking needs
+  // that much context.
+  int selectionOffset = 0;
+  int ambiguousBoundaryOffset = -1;
+  bool selectionChanged = false;
+  bool restoreSelectionAfterChange = false;
+  bool adjustSelectionForParagraphBoundaries = false;
+
   TextCheckingParagraph spellingParagraph(spellingRange);
   TextCheckingParagraph grammarParagraph(shouldMarkGrammar ? grammarRange : 0);
 
@@ -2168,6 +2183,30 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
           ? (spellingParagraph.isRangeEmpty() && grammarParagraph.isEmpty())
           : spellingParagraph.isEmpty())
     return;
+
+  if (shouldPerformReplacement || shouldMarkSpelling ||
+      shouldCheckForCorrection) {
+    if (m_frame->selection()->selectionType() ==
+        VisibleSelection::CaretSelection) {
+      // Attempt to save the caret position so we can restore it later if needed
+      Position caretPosition = m_frame->selection()->end();
+      int offset = spellingParagraph.offsetTo(caretPosition, ec);
+      if (!ec) {
+        selectionOffset = offset;
+        restoreSelectionAfterChange = true;
+        if (selectionOffset > 0 &&
+            (selectionOffset > spellingParagraph.textLength() ||
+             spellingParagraph.textCharAt(selectionOffset - 1) ==
+                 newlineCharacter))
+          adjustSelectionForParagraphBoundaries = true;
+        if (selectionOffset > 0 &&
+            selectionOffset <= spellingParagraph.textLength() &&
+            isAmbiguousBoundaryCharacter(
+                spellingParagraph.textCharAt(selectionOffset - 1)))
+          ambiguousBoundaryOffset = selectionOffset - 1;
+      }
+    }
+  }
 
   bool asynchronous = m_frame && m_frame->settings() &&
                       m_frame->settings()->asynchronousSpellCheckingEnabled() &&
@@ -2195,54 +2234,6 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
                          spellingParagraph.textLength(),
                          resolveTextCheckingTypeMask(textCheckingOptions),
                          results);
-
-  markAndReplaceFor(textCheckingOptions, results, spellingParagraph,
-                    grammarParagraph);
-}
-
-void Editor::markAndReplaceFor(TextCheckingTypeMask textCheckingOptions,
-                               const Vector<TextCheckingResult>& results,
-                               const TextCheckingParagraph& spellingParagraph,
-                               const TextCheckingParagraph& grammarParagraph) {
-  bool shouldMarkSpelling = textCheckingOptions & TextCheckingTypeSpelling;
-  bool shouldMarkGrammar = textCheckingOptions & TextCheckingTypeGrammar;
-  bool shouldPerformReplacement =
-      textCheckingOptions & TextCheckingTypeReplacement;
-  bool shouldShowCorrectionPanel =
-      textCheckingOptions & TextCheckingTypeShowCorrectionPanel;
-  bool shouldCheckForCorrection =
-      shouldShowCorrectionPanel ||
-      (textCheckingOptions & TextCheckingTypeCorrection);
-
-  // Expand the range to encompass entire paragraphs, since text checking needs
-  // that much context.
-  int selectionOffset = 0;
-  int ambiguousBoundaryOffset = -1;
-  bool selectionChanged = false;
-  bool restoreSelectionAfterChange = false;
-  bool adjustSelectionForParagraphBoundaries = false;
-
-  if (shouldPerformReplacement || shouldMarkSpelling ||
-      shouldCheckForCorrection) {
-    if (m_frame->selection()->selectionType() ==
-        VisibleSelection::CaretSelection) {
-      // Attempt to save the caret position so we can restore it later if needed
-      Position caretPosition = m_frame->selection()->end();
-      selectionOffset =
-          spellingParagraph.offsetTo(caretPosition, ASSERT_NO_EXCEPTION);
-      restoreSelectionAfterChange = true;
-      if (selectionOffset > 0 &&
-          (selectionOffset > spellingParagraph.textLength() ||
-           spellingParagraph.textCharAt(selectionOffset - 1) ==
-               newlineCharacter))
-        adjustSelectionForParagraphBoundaries = true;
-      if (selectionOffset > 0 &&
-          selectionOffset <= spellingParagraph.textLength() &&
-          isAmbiguousBoundaryCharacter(
-              spellingParagraph.textCharAt(selectionOffset - 1)))
-        ambiguousBoundaryOffset = selectionOffset - 1;
-    }
-  }
 
   // If this checking is only for showing correction panel, we shouldn't bother
   // to mark misspellings.
@@ -2277,7 +2268,7 @@ void Editor::markAndReplaceFor(TextCheckingTypeMask textCheckingOptions,
           spellingParagraph.subrange(resultLocation, resultLength);
       if (!m_spellingCorrector->isSpellingMarkerAllowed(misspellingRange))
         continue;
-      misspellingRange->startContainer()->document()->markers()->addMarker(
+      misspellingRange->startContainer(ec)->document()->markers()->addMarker(
           misspellingRange.get(), DocumentMarker::Spelling);
     } else if (shouldMarkGrammar && result->type == TextCheckingTypeGrammar &&
                grammarParagraph.checkingRangeCovers(resultLocation,
@@ -2290,7 +2281,7 @@ void Editor::markAndReplaceFor(TextCheckingTypeMask textCheckingOptions,
                 resultLocation + detail->location, detail->length)) {
           RefPtr<Range> badGrammarRange = grammarParagraph.subrange(
               resultLocation + detail->location, detail->length);
-          badGrammarRange->startContainer()->document()->markers()->addMarker(
+          grammarRange->startContainer(ec)->document()->markers()->addMarker(
               badGrammarRange.get(), DocumentMarker::Grammar,
               detail->userDescription);
         }
@@ -2401,13 +2392,12 @@ void Editor::markAndReplaceFor(TextCheckingTypeMask textCheckingOptions,
   }
 
   if (selectionChanged) {
-    TextCheckingParagraph extendedParagraph(spellingParagraph);
     // Restore the caret position if we have made any replacements
-    extendedParagraph.expandRangeToNextEnd();
+    spellingParagraph.expandRangeToNextEnd();
     if (restoreSelectionAfterChange && selectionOffset >= 0 &&
-        selectionOffset <= extendedParagraph.rangeLength()) {
+        selectionOffset <= spellingParagraph.rangeLength()) {
       RefPtr<Range> selectionRange =
-          extendedParagraph.subrange(0, selectionOffset);
+          spellingParagraph.subrange(0, selectionOffset);
       m_frame->selection()->moveTo(selectionRange->endPosition(), DOWNSTREAM);
       if (adjustSelectionForParagraphBoundaries)
         m_frame->selection()->modify(FrameSelection::AlterationMove,
