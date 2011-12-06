@@ -504,6 +504,7 @@ bool Editor::shouldShowDeleteInterface(HTMLElement* element) const {
 void Editor::respondToChangedSelection(const VisibleSelection& oldSelection) {
   if (client())
     client()->respondToChangedSelection(m_frame);
+  setStartNewKillRingSequence(true);
   m_deleteButtonController->respondToChangedSelection(oldSelection);
   m_spellingCorrector->respondToChangedSelection(oldSelection);
 }
