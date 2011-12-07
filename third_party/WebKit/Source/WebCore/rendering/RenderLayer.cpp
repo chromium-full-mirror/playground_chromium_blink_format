@@ -4616,10 +4616,7 @@ void RenderLayer::dirtyNormalFlowList() {
 #endif
 }
 
-void RenderLayer::updateZOrderLists() {
-  if (!isStackingContext() || !m_zOrderListsDirty)
-    return;
-
+void RenderLayer::updateZOrderListsSlowCase() {
 #if USE(ACCELERATED_COMPOSITING)
   bool includeHiddenLayers = compositor()->inCompositingMode();
 #else
