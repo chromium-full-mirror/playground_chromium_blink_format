@@ -52,14 +52,8 @@ PageGroupLoadDeferrer::PageGroupLoadDeferrer(Page* page, bool deferSelf) {
         // the constructor will need to take a
         // ActiveDOMObject::ReasonForSuspension.
         for (Frame* frame = otherPage->mainFrame(); frame;
-             frame = frame->tree()->traverseNext()) {
-          frame->document()->suspendScriptedAnimationControllerCallbacks();
-          frame->document()->suspendActiveDOMObjects(
-              ActiveDOMObject::WillShowDialog);
-          frame->document()->scriptRunner()->suspend();
-          if (DocumentParser* parser = frame->document()->parser())
-            parser->suspendScheduledTasks();
-        }
+             frame = frame->tree()->traverseNext())
+          frame->document()->suspendScheduledTasks();
       }
     }
   }
@@ -76,13 +70,8 @@ PageGroupLoadDeferrer::~PageGroupLoadDeferrer() {
       page->setDefersLoading(false);
 
       for (Frame* frame = page->mainFrame(); frame;
-           frame = frame->tree()->traverseNext()) {
-        frame->document()->resumeActiveDOMObjects();
-        frame->document()->resumeScriptedAnimationControllerCallbacks();
-        frame->document()->scriptRunner()->resume();
-        if (DocumentParser* parser = frame->document()->parser())
-          parser->resumeScheduledTasks();
-      }
+           frame = frame->tree()->traverseNext())
+        frame->document()->resumeScheduledTasks();
     }
   }
 }

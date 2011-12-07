@@ -1288,6 +1288,9 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   bool isInDocumentWrite() { return m_writeRecursionDepth > 0; }
 
+  void suspendScheduledTasks();
+  void resumeScheduledTasks();
+
  protected:
   Document(Frame*, const KURL&, bool isXHTML, bool isHTML);
 
@@ -1345,6 +1348,10 @@ class Document : public TreeScope, public ScriptExecutionContext {
                                          HitTestResult&) const;
 
   void loadEventDelayTimerFired(Timer<Document>*);
+
+  void pendingTasksTimerFired(Timer<Document>*);
+
+  static void didReceiveTask(void*);
 
 #if ENABLE(PAGE_VISIBILITY_API)
   PageVisibilityState visibilityState() const;
@@ -1628,6 +1635,9 @@ class Document : public TreeScope, public ScriptExecutionContext {
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   OwnPtr<ScriptedAnimationController> m_scriptedAnimationController;
 #endif
+
+  Timer<Document> m_pendingTasksTimer;
+  Vector<OwnPtr<Task>> m_pendingTasks;
 };
 
 // Put these methods here, because they require the Document definition, but we
