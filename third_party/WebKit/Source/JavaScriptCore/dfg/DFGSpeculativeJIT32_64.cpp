@@ -1472,10 +1472,12 @@ void SpeculativeJIT::emitCall(Node& node) {
   GPRReg resultTagGPR = resultTag.gpr();
 
   JITCompiler::DataLabelPtr targetToCheck;
-  JITCompiler::Jump slowPath;
+  JITCompiler::JumpList slowPath;
 
-  slowPath = m_jit.branchPtrWithPatch(MacroAssembler::NotEqual,
-                                      calleePayloadGPR, targetToCheck);
+  slowPath.append(m_jit.branchPtrWithPatch(MacroAssembler::NotEqual,
+                                           calleePayloadGPR, targetToCheck));
+  slowPath.append(m_jit.branch32(MacroAssembler::NotEqual, calleeTagGPR,
+                                 TrustedImm32(JSValue::CellTag)));
   m_jit.loadPtr(
       MacroAssembler::Address(calleePayloadGPR,
                               OBJECT_OFFSETOF(JSFunction, m_scopeChain)),
