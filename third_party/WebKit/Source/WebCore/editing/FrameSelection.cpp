@@ -624,8 +624,6 @@ VisiblePosition FrameSelection::modifyExtendingRight(
       // FIXME: implement all of the above?
       pos = modifyExtendingForward(granularity);
       break;
-    case WebKitVisualWordGranularity:
-      break;
   }
   return pos;
 }
@@ -667,8 +665,6 @@ VisiblePosition FrameSelection::modifyExtendingForward(
       else
         pos = endOfDocument(pos);
       break;
-    case WebKitVisualWordGranularity:
-      break;
   }
 
   return pos;
@@ -688,7 +684,11 @@ VisiblePosition FrameSelection::modifyMovingRight(TextGranularity granularity) {
                   .right(true);
       break;
     case WordGranularity:
-      if (visualWordMovementEnabled()) {
+      if (visualWordMovementEnabled() ||
+          (m_frame &&
+           m_frame->editor()
+               ->behavior()
+               .shouldMoveLeftRightByWordInVisualOrder())) {
         pos = rightWordPosition(
             VisiblePosition(m_selection.extent(), m_selection.affinity()));
         break;
@@ -705,10 +705,6 @@ VisiblePosition FrameSelection::modifyMovingRight(TextGranularity granularity) {
     case LineBoundary:
       pos =
           rightBoundaryOfLine(startForPlatform(), directionOfEnclosingBlock());
-      break;
-    case WebKitVisualWordGranularity:
-      pos = rightWordPosition(
-          VisiblePosition(m_selection.extent(), m_selection.affinity()));
       break;
   }
   return pos;
@@ -766,8 +762,6 @@ VisiblePosition FrameSelection::modifyMovingForward(
       else
         pos = endOfDocument(pos);
       break;
-    case WebKitVisualWordGranularity:
-      break;
   }
   return pos;
 }
@@ -808,8 +802,6 @@ VisiblePosition FrameSelection::modifyExtendingLeft(
     case ParagraphBoundary:
     case DocumentBoundary:
       pos = modifyExtendingBackward(granularity);
-      break;
-    case WebKitVisualWordGranularity:
       break;
   }
   return pos;
@@ -860,8 +852,6 @@ VisiblePosition FrameSelection::modifyExtendingBackward(
       else
         pos = startOfDocument(pos);
       break;
-    case WebKitVisualWordGranularity:
-      break;
   }
   return pos;
 }
@@ -880,7 +870,11 @@ VisiblePosition FrameSelection::modifyMovingLeft(TextGranularity granularity) {
                   .left(true);
       break;
     case WordGranularity:
-      if (visualWordMovementEnabled()) {
+      if (visualWordMovementEnabled() ||
+          (m_frame &&
+           m_frame->editor()
+               ->behavior()
+               .shouldMoveLeftRightByWordInVisualOrder())) {
         pos = leftWordPosition(
             VisiblePosition(m_selection.extent(), m_selection.affinity()));
         break;
@@ -896,10 +890,6 @@ VisiblePosition FrameSelection::modifyMovingLeft(TextGranularity granularity) {
       break;
     case LineBoundary:
       pos = leftBoundaryOfLine(startForPlatform(), directionOfEnclosingBlock());
-      break;
-    case WebKitVisualWordGranularity:
-      pos = leftWordPosition(
-          VisiblePosition(m_selection.extent(), m_selection.affinity()));
       break;
   }
   return pos;
@@ -949,8 +939,6 @@ VisiblePosition FrameSelection::modifyMovingBackward(
         pos = startOfEditableContent(pos);
       else
         pos = startOfDocument(pos);
-      break;
-    case WebKitVisualWordGranularity:
       break;
   }
   return pos;
