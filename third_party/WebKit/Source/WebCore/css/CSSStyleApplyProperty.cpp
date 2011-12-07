@@ -746,17 +746,14 @@ enum BorderImageType { Image = 0, Mask };
 template <BorderImageType borderImageType,
           CSSPropertyID property,
           const NinePieceImage& (RenderStyle::*getterFunction)() const,
-          void (RenderStyle::*setterFunction)(const NinePieceImage&),
-          void (CSSStyleSelector::*mapNinePieceImage)(CSSPropertyID,
-                                                      CSSValue*,
-                                                      NinePieceImage&)>
+          void (RenderStyle::*setterFunction)(const NinePieceImage&)>
 class ApplyPropertyBorderImage {
  public:
   static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
     NinePieceImage image;
     if (borderImageType == Mask)
       image.setMaskDefaults();
-    (selector->*mapNinePieceImage)(property, value, image);
+    selector->mapNinePieceImage(property, value, image);
     (selector->style()->*setterFunction)(image);
   }
 
@@ -1848,22 +1845,19 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
 
   setPropertyHandler(
       CSSPropertyBorderImage,
-      ApplyPropertyBorderImage<
-          Image, CSSPropertyBorderImage, &RenderStyle::borderImage,
-          &RenderStyle::setBorderImage,
-          &CSSStyleSelector::mapNinePieceImage>::createHandler());
+      ApplyPropertyBorderImage<Image, CSSPropertyBorderImage,
+                               &RenderStyle::borderImage,
+                               &RenderStyle::setBorderImage>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitBorderImage,
-      ApplyPropertyBorderImage<
-          Image, CSSPropertyWebkitBorderImage, &RenderStyle::borderImage,
-          &RenderStyle::setBorderImage,
-          &CSSStyleSelector::mapNinePieceImage>::createHandler());
+      ApplyPropertyBorderImage<Image, CSSPropertyWebkitBorderImage,
+                               &RenderStyle::borderImage,
+                               &RenderStyle::setBorderImage>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskBoxImage,
-      ApplyPropertyBorderImage<
-          Mask, CSSPropertyWebkitMaskBoxImage, &RenderStyle::maskBoxImage,
-          &RenderStyle::setMaskBoxImage,
-          &CSSStyleSelector::mapNinePieceImage>::createHandler());
+      ApplyPropertyBorderImage<Mask, CSSPropertyWebkitMaskBoxImage,
+                               &RenderStyle::maskBoxImage,
+                               &RenderStyle::setMaskBoxImage>::createHandler());
 
   setPropertyHandler(
       CSSPropertyBorderImageOutset,
