@@ -158,7 +158,7 @@ WebContext::WebContext(ProcessModel processModel,
 
   addLanguageChangeObserver(this, languageChanged);
 
-  WebCore::InitializeLoggingChannelsIfNecessary();
+  WebCore::initializeLoggingChannelsIfNecessary();
 
 #ifndef NDEBUG
   webContextCounter.increment();
