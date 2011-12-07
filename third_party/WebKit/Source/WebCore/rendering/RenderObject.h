@@ -349,6 +349,10 @@ class RenderObject : public CachedImageClient {
 
   virtual bool isRenderFlowThread() const { return false; }
 
+  bool canHaveRegionStyle() const {
+    return isRenderBlock() && !isAnonymous() && !isRenderFlowThread();
+  }
+
   bool isRoot() const { return document()->documentElement() == m_node; }
   bool isBody() const;
   bool isHR() const;
@@ -773,7 +777,7 @@ class RenderObject : public CachedImageClient {
   virtual LayoutUnit minPreferredLogicalWidth() const { return 0; }
   virtual LayoutUnit maxPreferredLogicalWidth() const { return 0; }
 
-  RenderStyle* style() const { return m_style.get(); }
+  RenderStyle* style() const;
   RenderStyle* firstLineStyle() const {
     return document()->usesFirstLineRules() ? firstLineStyleSlowCase()
                                             : style();
