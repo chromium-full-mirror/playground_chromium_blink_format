@@ -5232,11 +5232,7 @@ DocumentLoader* Document::loader() const {
 
 #if ENABLE(MICRODATA)
 PassRefPtr<NodeList> Document::getItems(const String& typeNames) {
-  NodeRareData* data = ensureRareData();
-  if (!data->nodeLists()) {
-    data->setNodeLists(NodeListsNodeData::create());
-    treeScope()->addNodeListCache();
-  }
+  NodeListsNodeData* nodeLists = ensureRareData()->ensureNodeLists();
 
   // Since documet.getItem() is allowed for microdata, typeNames will be null
   // string.
@@ -5248,7 +5244,7 @@ PassRefPtr<NodeList> Document::getItems(const String& typeNames) {
           : typeNames;
 
   pair<NodeListsNodeData::MicroDataItemListCache::iterator, bool> result =
-      data->nodeLists()->m_microDataItemListCache.add(localTypeNames, 0);
+      nodeLists->m_microDataItemListCache.add(localTypeNames, 0);
   if (!result.second)
     return PassRefPtr<NodeList>(result.first->second);
 

@@ -126,6 +126,11 @@ class NodeRareData {
     m_nodeLists = lists;
   }
   NodeListsNodeData* nodeLists() const { return m_nodeLists.get(); }
+  NodeListsNodeData* ensureNodeLists(Node* node) {
+    if (!m_nodeLists)
+      createNodeLists(node);
+    return m_nodeLists.get();
+  }
 
   short tabIndex() const { return m_tabIndex; }
   void setTabIndexExplicitly(short index) {
@@ -233,6 +238,8 @@ class NodeRareData {
   }
 
  private:
+  void createNodeLists(Node*);
+
   TreeScope* m_treeScope;
   OwnPtr<NodeListsNodeData> m_nodeLists;
   OwnPtr<EventTargetData> m_eventTargetData;
