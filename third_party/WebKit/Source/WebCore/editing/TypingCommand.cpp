@@ -91,10 +91,8 @@ void TypingCommand::deleteSelection(Document* document, Options options) {
   if (!frame->selection()->isRange())
     return;
 
-  EditCommand* lastEditCommand = frame->editor()->lastEditCommand();
-  if (isOpenForMoreTypingCommand(lastEditCommand)) {
-    TypingCommand* lastTypingCommand =
-        static_cast<TypingCommand*>(lastEditCommand);
+  if (TypingCommand* lastTypingCommand =
+          lastTypingCommandIfStillOpenForTyping(frame)) {
     lastTypingCommand->setShouldPreventSpellChecking(options &
                                                      PreventSpellChecking);
     lastTypingCommand->deleteSelection(options & SmartDelete);
@@ -108,20 +106,16 @@ void TypingCommand::deleteKeyPressed(Document* document,
                                      Options options,
                                      TextGranularity granularity) {
   ASSERT(document);
-
-  Frame* frame = document->frame();
-  ASSERT(frame);
-
-  EditCommand* lastEditCommand = frame->editor()->lastEditCommand();
-  if (granularity == CharacterGranularity &&
-      isOpenForMoreTypingCommand(lastEditCommand)) {
-    TypingCommand* lastTypingCommand =
-        static_cast<TypingCommand*>(lastEditCommand);
-    updateSelectionIfDifferentFromCurrentSelection(lastTypingCommand, frame);
-    lastTypingCommand->setShouldPreventSpellChecking(options &
-                                                     PreventSpellChecking);
-    lastTypingCommand->deleteKeyPressed(granularity, options & KillRing);
-    return;
+  if (granularity == CharacterGranularity) {
+    if (TypingCommand* lastTypingCommand =
+            lastTypingCommandIfStillOpenForTyping(document->frame())) {
+      updateSelectionIfDifferentFromCurrentSelection(lastTypingCommand,
+                                                     document->frame());
+      lastTypingCommand->setShouldPreventSpellChecking(options &
+                                                       PreventSpellChecking);
+      lastTypingCommand->deleteKeyPressed(granularity, options & KillRing);
+      return;
+    }
   }
 
   TypingCommand::create(document, DeleteKey, "", options, granularity)->apply();
@@ -133,20 +127,17 @@ void TypingCommand::forwardDeleteKeyPressed(Document* document,
   // FIXME: Forward delete in TextEdit appears to open and close a new typing
   // command.
   ASSERT(document);
-
   Frame* frame = document->frame();
-  ASSERT(frame);
-
-  EditCommand* lastEditCommand = frame->editor()->lastEditCommand();
-  if (granularity == CharacterGranularity &&
-      isOpenForMoreTypingCommand(lastEditCommand)) {
-    TypingCommand* lastTypingCommand =
-        static_cast<TypingCommand*>(lastEditCommand);
-    updateSelectionIfDifferentFromCurrentSelection(lastTypingCommand, frame);
-    lastTypingCommand->setShouldPreventSpellChecking(options &
-                                                     PreventSpellChecking);
-    lastTypingCommand->forwardDeleteKeyPressed(granularity, options & KillRing);
-    return;
+  if (granularity == CharacterGranularity) {
+    if (TypingCommand* lastTypingCommand =
+            lastTypingCommandIfStillOpenForTyping(frame)) {
+      updateSelectionIfDifferentFromCurrentSelection(lastTypingCommand, frame);
+      lastTypingCommand->setShouldPreventSpellChecking(options &
+                                                       PreventSpellChecking);
+      lastTypingCommand->forwardDeleteKeyPressed(granularity,
+                                                 options & KillRing);
+      return;
+    }
   }
 
   TypingCommand::create(document, ForwardDeleteKey, "", options, granularity)
@@ -216,10 +207,8 @@ void TypingCommand::insertText(Document* document,
   // change EditCommand
   // to deal with custom selections in a general way that can be used by all of
   // the commands.
-  RefPtr<EditCommand> lastEditCommand = frame->editor()->lastEditCommand();
-  if (isOpenForMoreTypingCommand(lastEditCommand.get())) {
-    TypingCommand* lastTypingCommand =
-        static_cast<TypingCommand*>(lastEditCommand.get());
+  if (TypingCommand* lastTypingCommand =
+          lastTypingCommandIfStillOpenForTyping(frame.get())) {
     if (lastTypingCommand->endingSelection() != selectionForInsertion) {
       lastTypingCommand->setStartingSelection(selectionForInsertion);
       lastTypingCommand->setEndingSelection(selectionForInsertion);
@@ -249,14 +238,8 @@ void TypingCommand::insertText(Document* document,
 
 void TypingCommand::insertLineBreak(Document* document, Options options) {
   ASSERT(document);
-
-  Frame* frame = document->frame();
-  ASSERT(frame);
-
-  EditCommand* lastEditCommand = frame->editor()->lastEditCommand();
-  if (isOpenForMoreTypingCommand(lastEditCommand)) {
-    TypingCommand* lastTypingCommand =
-        static_cast<TypingCommand*>(lastEditCommand);
+  if (TypingCommand* lastTypingCommand =
+          lastTypingCommandIfStillOpenForTyping(document->frame())) {
     lastTypingCommand->setShouldRetainAutocorrectionIndicator(
         options & RetainAutocorrectionIndicator);
     lastTypingCommand->insertLineBreak();
@@ -269,14 +252,9 @@ void TypingCommand::insertLineBreak(Document* document, Options options) {
 void TypingCommand::insertParagraphSeparatorInQuotedContent(
     Document* document) {
   ASSERT(document);
-
-  Frame* frame = document->frame();
-  ASSERT(frame);
-
-  EditCommand* lastEditCommand = frame->editor()->lastEditCommand();
-  if (isOpenForMoreTypingCommand(lastEditCommand)) {
-    static_cast<TypingCommand*>(lastEditCommand)
-        ->insertParagraphSeparatorInQuotedContent();
+  if (TypingCommand* lastTypingCommand =
+          lastTypingCommandIfStillOpenForTyping(document->frame())) {
+    lastTypingCommand->insertParagraphSeparatorInQuotedContent();
     return;
   }
 
@@ -287,14 +265,8 @@ void TypingCommand::insertParagraphSeparatorInQuotedContent(
 void TypingCommand::insertParagraphSeparator(Document* document,
                                              Options options) {
   ASSERT(document);
-
-  Frame* frame = document->frame();
-  ASSERT(frame);
-
-  EditCommand* lastEditCommand = frame->editor()->lastEditCommand();
-  if (isOpenForMoreTypingCommand(lastEditCommand)) {
-    TypingCommand* lastTypingCommand =
-        static_cast<TypingCommand*>(lastEditCommand);
+  if (TypingCommand* lastTypingCommand =
+          lastTypingCommandIfStillOpenForTyping(document->frame())) {
     lastTypingCommand->setShouldRetainAutocorrectionIndicator(
         options & RetainAutocorrectionIndicator);
     lastTypingCommand->insertParagraphSeparator();
@@ -305,14 +277,22 @@ void TypingCommand::insertParagraphSeparator(Document* document,
       TypingCommand::create(document, InsertParagraphSeparator, "", options));
 }
 
-bool TypingCommand::isOpenForMoreTypingCommand(const EditCommand* cmd) {
-  return cmd && cmd->isTypingCommand() &&
-         static_cast<const TypingCommand*>(cmd)->isOpenForMoreTyping();
+TypingCommand* TypingCommand::lastTypingCommandIfStillOpenForTyping(
+    Frame* frame) {
+  ASSERT(frame);
+
+  EditCommand* lastEditCommand = frame->editor()->lastEditCommand();
+  if (!lastEditCommand || !lastEditCommand->isTypingCommand() ||
+      !static_cast<TypingCommand*>(lastEditCommand)->isOpenForMoreTyping())
+    return 0;
+
+  return static_cast<TypingCommand*>(lastEditCommand);
 }
 
-void TypingCommand::closeTyping(EditCommand* cmd) {
-  if (isOpenForMoreTypingCommand(cmd))
-    static_cast<TypingCommand*>(cmd)->closeTyping();
+void TypingCommand::closeTyping(Frame* frame) {
+  if (TypingCommand* lastTypingCommand =
+          lastTypingCommandIfStillOpenForTyping(frame))
+    lastTypingCommand->closeTyping();
 }
 
 void TypingCommand::doApply() {

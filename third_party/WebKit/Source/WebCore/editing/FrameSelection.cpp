@@ -284,7 +284,7 @@ void FrameSelection::setSelection(const VisibleSelection& newSelection,
   m_granularity = granularity;
 
   if (closeTyping)
-    TypingCommand::closeTyping(m_frame->editor()->lastEditCommand());
+    TypingCommand::closeTyping(m_frame);
 
   if (shouldClearTypingStyle)
     clearTypingStyle();
