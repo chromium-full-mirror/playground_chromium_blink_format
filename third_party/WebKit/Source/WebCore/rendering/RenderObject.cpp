@@ -1912,8 +1912,10 @@ StyleDifference RenderObject::adjustStyleDifference(
   return diff;
 }
 
-RenderStyle* RenderObject::style() const {
-  if (!inRenderFlowThread() || !canHaveRegionStyle() ||
+RenderStyle* RenderObject::styleSlowCase() const {
+  ASSERT(inRenderFlowThread());
+
+  if (!canHaveRegionStyle() ||
       !((view() && view()->currentRenderRegion() &&
          view()->currentRenderRegion()->hasCustomRegionStyle())))
     return m_style.get();
