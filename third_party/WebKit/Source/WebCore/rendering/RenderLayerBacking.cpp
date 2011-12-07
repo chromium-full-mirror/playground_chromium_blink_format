@@ -1167,13 +1167,18 @@ void RenderLayerBacking::paintIntoLayer(
 
   m_owningLayer->updateLayerListsIfNeeded();
 
+  bool shouldPaintContent = (m_owningLayer->hasVisibleContent() ||
+                             m_owningLayer->hasVisibleDescendant()) &&
+                            m_owningLayer->isSelfPaintingLayer();
+  if (!shouldPaintContent)
+    return;
+
   // Calculate the clip rects we should use.
   LayoutRect layerBounds;
   ClipRect damageRect, clipRectToApply, outlineRect;
   m_owningLayer->calculateRects(
       rootLayer, 0, paintDirtyRect, layerBounds, damageRect, clipRectToApply,
       outlineRect);  // FIXME: Incorrect for CSS regions.
-
   LayoutPoint paintOffset =
       toPoint(layerBounds.location() - m_owningLayer->renderBoxLocation());
 
@@ -1188,11 +1193,7 @@ void RenderLayerBacking::paintIntoLayer(
   if (paintingRoot && !renderer()->isDescendantOf(paintingRoot))
     paintingRootForRenderer = paintingRoot;
 
-  bool shouldPaint = (m_owningLayer->hasVisibleContent() ||
-                      m_owningLayer->hasVisibleDescendant()) &&
-                     m_owningLayer->isSelfPaintingLayer();
-
-  if (shouldPaint && (paintingPhase & GraphicsLayerPaintBackground)) {
+  if (paintingPhase & GraphicsLayerPaintBackground) {
     // Paint our background first, before painting any child layers.
     // Establish the clip used to paint our background.
     m_owningLayer->clipToRect(rootLayer, context, paintDirtyRect, damageRect,
@@ -1215,7 +1216,7 @@ void RenderLayerBacking::paintIntoLayer(
   bool forceBlackText = paintBehavior & PaintBehaviorForceBlackText;
   bool selectionOnly = paintBehavior & PaintBehaviorSelectionOnly;
 
-  if (shouldPaint && (paintingPhase & GraphicsLayerPaintForeground)) {
+  if (paintingPhase & GraphicsLayerPaintForeground) {
     // Set up the clip used when painting our children.
     m_owningLayer->clipToRect(rootLayer, context, paintDirtyRect,
                               clipRectToApply);
@@ -1260,7 +1261,7 @@ void RenderLayerBacking::paintIntoLayer(
                              0);
   }
 
-  if (shouldPaint && (paintingPhase & GraphicsLayerPaintMask)) {
+  if (paintingPhase & GraphicsLayerPaintMask) {
     if (renderer()->hasMask() && !selectionOnly && !damageRect.isEmpty()) {
       m_owningLayer->clipToRect(rootLayer, context, paintDirtyRect, damageRect,
                                 DoNotIncludeSelfForBorderRadius);
