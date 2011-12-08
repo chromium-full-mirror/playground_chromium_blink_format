@@ -132,6 +132,7 @@ class Text;
 class TextResourceDecoder;
 class DocumentParser;
 class TreeWalker;
+class WebKitNamedFlow;
 class XMLHttpRequest;
 class XPathEvaluator;
 class XPathExpression;
@@ -375,6 +376,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
                                               const String& qualifiedName,
                                               ExceptionCode&);
   PassRefPtr<Element> createElement(const QualifiedName&, bool createdByParser);
+
+  PassRefPtr<WebKitNamedFlow> webkitGetFlowByName(const String&);
 
   /**
    * Retrieve all nodes that intersect a rect in the window's document, until it

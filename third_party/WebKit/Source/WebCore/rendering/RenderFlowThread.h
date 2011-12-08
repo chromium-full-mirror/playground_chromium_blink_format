@@ -42,6 +42,7 @@ namespace WebCore {
 class RenderFlowThread;
 class RenderStyle;
 class RenderRegion;
+class WebKitNamedFlow;
 
 typedef ListHashSet<RenderFlowThread*> RenderFlowThreadList;
 typedef HashCountedSet<RenderFlowThread*> RenderFlowThreadCountedSet;
@@ -76,6 +77,7 @@ class RenderFlowThread : public RenderBlock {
 
   void addFlowChild(RenderObject* newChild, RenderObject* beforeChild = 0);
   void removeFlowChild(RenderObject*);
+  bool hasChildren() const { return !m_flowThreadChildList.isEmpty(); }
 
   void addRegionToThread(RenderRegion*);
   void removeRegionFromThread(RenderRegion*);
@@ -153,6 +155,8 @@ class RenderFlowThread : public RenderBlock {
                                     const RenderRegion* newStartRegion = 0,
                                     const RenderRegion* newEndRegion = 0);
 
+  WebKitNamedFlow* ensureNamedFlow();
+
  private:
   virtual const char* renderName() const { return "RenderFlowThread"; }
 
@@ -211,6 +215,7 @@ class RenderFlowThread : public RenderBlock {
   bool m_regionsInvalidated;
   bool m_regionsHaveUniformLogicalWidth;
   bool m_regionsHaveUniformLogicalHeight;
+  RefPtr<WebKitNamedFlow> m_namedFlow;
 };
 
 inline RenderFlowThread* toRenderFlowThread(RenderObject* object) {

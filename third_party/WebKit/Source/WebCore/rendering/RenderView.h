@@ -199,7 +199,8 @@ class RenderView : public RenderBlock {
 
   IntRect documentRect() const;
 
-  RenderFlowThread* renderFlowThreadWithName(const AtomicString& flowThread);
+  RenderFlowThread* ensureRenderFlowThreadWithName(
+      const AtomicString& flowThread);
   bool hasRenderFlowThreads() const {
     return m_renderFlowThreadList && !m_renderFlowThreadList->isEmpty();
   }

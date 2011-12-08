@@ -922,7 +922,7 @@ void RenderView::styleDidChange(StyleDifference diff,
   }
 }
 
-RenderFlowThread* RenderView::renderFlowThreadWithName(
+RenderFlowThread* RenderView::ensureRenderFlowThreadWithName(
     const AtomicString& flowThread) {
   if (!m_renderFlowThreadList)
     m_renderFlowThreadList = adoptPtr(new RenderFlowThreadList());

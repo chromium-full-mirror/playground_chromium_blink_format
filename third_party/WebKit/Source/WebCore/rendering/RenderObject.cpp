@@ -149,8 +149,8 @@ RenderObject* RenderObject::createObject(Node* node, RenderStyle* style) {
       // Only non-replaced block elements can become a region.
       if (!style->regionThread().isEmpty() && doc->renderView())
         return new (arena) RenderRegion(
-            node,
-            doc->renderView()->renderFlowThreadWithName(style->regionThread()));
+            node, doc->renderView()->ensureRenderFlowThreadWithName(
+                      style->regionThread()));
       return new (arena) RenderBlock(node);
     case LIST_ITEM:
       return new (arena) RenderListItem(node);
