@@ -436,11 +436,13 @@ void Editor::replaceSelectionWithFragment(PassRefPtr<DocumentFragment> fragment,
   if (!nodeToCheck)
     return;
 
-  m_spellChecker->requestCheckingFor(
+  RefPtr<Range> rangeToCheck =
+      Range::create(m_frame->document(), firstPositionInNode(nodeToCheck),
+                    lastPositionInNode(nodeToCheck));
+  m_spellChecker->requestCheckingFor(SpellCheckRequest::create(
       resolveTextCheckingTypeMask(TextCheckingTypeSpelling |
                                   TextCheckingTypeGrammar),
-      Range::create(m_frame->document(), firstPositionInNode(nodeToCheck),
-                    lastPositionInNode(nodeToCheck)));
+      rangeToCheck, rangeToCheck));
 }
 
 void Editor::replaceSelectionWithText(const String& text,
@@ -2171,9 +2173,11 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
                       m_frame->settings()->asynchronousSpellCheckingEnabled() &&
                       !shouldShowCorrectionPanel;
   if (asynchronous) {
-    m_spellChecker->requestCheckingFor(
-        resolveTextCheckingTypeMask(textCheckingOptions),
-        paragraphToCheck.paragraphRange());
+    // In asynchronous mode, we intentionally check paragraph-wide sentence.
+    RefPtr<Range> paragraphRange = paragraphToCheck.paragraphRange();
+    m_spellChecker->requestCheckingFor(SpellCheckRequest::create(
+        resolveTextCheckingTypeMask(textCheckingOptions), paragraphRange,
+        paragraphRange));
     return;
   }
 
