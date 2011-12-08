@@ -50,10 +50,6 @@ EventListenerMap::EventListenerMap()
 {
 }
 
-EventListenerMap::~EventListenerMap() {
-  clear();
-}
-
 bool EventListenerMap::isEmpty() const {
   if (m_hashMap)
     return m_hashMap->isEmpty();
