@@ -38,10 +38,6 @@ namespace WebCore {
 CachedRawResource::CachedRawResource(ResourceRequest& resourceRequest)
     : CachedResource(resourceRequest, RawResource), m_dataLength(0) {}
 
-CachedRawResource::CachedRawResource(ResourceRequest& resourceRequest,
-                                     Type type)
-    : CachedResource(resourceRequest, type), m_dataLength(0) {}
-
 void CachedRawResource::data(PassRefPtr<SharedBuffer> data,
                              bool allDataReceived) {
   CachedResourceHandle<CachedRawResource> protect(this);
