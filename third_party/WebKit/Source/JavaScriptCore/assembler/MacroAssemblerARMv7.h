@@ -548,6 +548,10 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     load32(setupArmAddress(address), dest);
   }
 
+  void load16Unaligned(BaseIndex address, RegisterID dest) {
+    load16(setupArmAddress(address), dest);
+  }
+
   void load32(const void* address, RegisterID dest) {
     move(TrustedImmPtr(address), addressTempRegister);
     m_assembler.ldr(dest, addressTempRegister,

@@ -509,6 +509,10 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     }
   }
 
+  void load16Unaligned(BaseIndex address, RegisterID dest) {
+    load16(address, dest);
+  }
+
   void load32WithUnalignedHalfWords(BaseIndex address, RegisterID dest) {
     if (address.offset >= -32768 && address.offset <= 32764 && !m_fixedWidth) {
       /*

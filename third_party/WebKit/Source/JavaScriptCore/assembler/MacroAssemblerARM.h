@@ -260,6 +260,10 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 #endif
 
+  void load16Unaligned(BaseIndex address, RegisterID dest) {
+    load16(address, dest);
+  }
+
   DataLabel32 load32WithAddressOffsetPatch(Address address, RegisterID dest) {
     DataLabel32 dataLabel(this);
     m_assembler.ldr_un_imm(ARMRegisters::S0, 0);
