@@ -1906,7 +1906,7 @@ StyleDifference RenderObject::adjustStyleDifference(
   return diff;
 }
 
-RenderStyle* RenderObject::styleSlowCase() const {
+RenderStyle* RenderObject::styleInRegion() const {
   ASSERT(inRenderFlowThread());
 
   if (!canHaveRegionStyle() ||

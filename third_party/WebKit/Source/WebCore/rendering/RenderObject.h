@@ -1070,7 +1070,7 @@ class RenderObject : public CachedImageClient {
   }
 
  private:
-  RenderStyle* styleSlowCase() const;
+  RenderStyle* styleInRegion() const;
   RenderStyle* firstLineStyleSlowCase() const;
   StyleDifference adjustStyleDifference(
       StyleDifference,
@@ -1233,7 +1233,7 @@ inline bool RenderObject::preservesNewline() const {
 inline RenderStyle* RenderObject::style() const {
   if (!inRenderFlowThread())
     return m_style.get();
-  return styleSlowCase();
+  return styleInRegion();
 }
 
 inline void makeMatrixRenderable(TransformationMatrix& matrix,
