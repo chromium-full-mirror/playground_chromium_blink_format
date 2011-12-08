@@ -39,6 +39,8 @@ class HTMLLIElement : public HTMLElement {
   virtual void parseMappedAttribute(Attribute*);
 
   virtual void attach();
+
+  void parseValue(const AtomicString&);
 };
 
 }  // namespace
