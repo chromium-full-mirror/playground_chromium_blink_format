@@ -855,6 +855,25 @@ class ApplyPropertyBorderImageModifier {
   }
 };
 
+template <CSSPropertyID id,
+          StyleImage* (RenderStyle::*getterFunction)() const,
+          void (RenderStyle::*setterFunction)(PassRefPtr<StyleImage>),
+          StyleImage* (*initialFunction)()>
+class ApplyPropertyBorderImageSource {
+ public:
+  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+    (selector->style()->*setterFunction)(selector->styleImage(id, value));
+  }
+  static PropertyHandler createHandler() {
+    PropertyHandler handler =
+        ApplyPropertyDefaultBase<StyleImage*, getterFunction,
+                                 PassRefPtr<StyleImage>, setterFunction,
+                                 StyleImage*, initialFunction>::createHandler();
+    return PropertyHandler(handler.inheritFunction(), handler.initialFunction(),
+                           &applyValue);
+  }
+};
+
 enum CounterBehavior { Increment = 0, Reset };
 template <CounterBehavior counterBehavior>
 class ApplyPropertyCounter {
@@ -1883,6 +1902,19 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
   setPropertyHandler(
       CSSPropertyWebkitMaskBoxImageWidth,
       ApplyPropertyBorderImageModifier<Mask, Width>::createHandler());
+
+  setPropertyHandler(
+      CSSPropertyBorderImageSource,
+      ApplyPropertyBorderImageSource<
+          CSSPropertyBorderImageSource, &RenderStyle::borderImageSource,
+          &RenderStyle::setBorderImageSource,
+          &RenderStyle::initialBorderImageSource>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitMaskBoxImageSource,
+      ApplyPropertyBorderImageSource<
+          CSSPropertyWebkitMaskBoxImageSource, &RenderStyle::maskBoxImageSource,
+          &RenderStyle::setMaskBoxImageSource,
+          &RenderStyle::initialMaskBoxImageSource>::createHandler());
 
   setPropertyHandler(CSSPropertyBorderTopLeftRadius,
                      ApplyPropertyBorderRadius<
