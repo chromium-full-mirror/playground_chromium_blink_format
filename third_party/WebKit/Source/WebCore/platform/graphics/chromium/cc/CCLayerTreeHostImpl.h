@@ -40,6 +40,7 @@ class GrContext;
 namespace WebCore {
 
 class CCCompletionEvent;
+class CCPageScaleAnimation;
 class CCLayerImpl;
 class LayerRendererChromium;
 class TextureAllocator;
@@ -122,6 +123,11 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient {
                                    float maxPageScale);
   float pageScale() const { return m_pageScale; }
 
+  void startPageScaleAnimation(const IntSize& targetPosition,
+                               bool anchorPoint,
+                               float pageScale,
+                               double durationMs);
+
   const CCSettings& settings() const { return m_settings; }
 
   PassOwnPtr<CCScrollAndScaleSet> processScrollDeltas();
@@ -152,6 +158,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient {
   float m_minPageScale, m_maxPageScale;
 
   bool m_pinchGestureActive;
+
+  OwnPtr<CCPageScaleAnimation> m_pageScaleAnimation;
 };
 };
 

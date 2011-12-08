@@ -75,6 +75,11 @@ class CCInputHandlerClient {
                                   const IntPoint& anchor) = 0;
   virtual void pinchGestureEnd() = 0;
 
+  virtual void startPageScaleAnimation(const IntSize& targetPosition,
+                                       bool anchorPoint,
+                                       float pageScale,
+                                       double durationMs) = 0;
+
  protected:
   CCInputHandlerClient() {}
   virtual ~CCInputHandlerClient() {}
