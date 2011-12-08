@@ -1316,12 +1316,18 @@ static v8::Handle<v8::Value> methodWithCallbackAndOptionalArgCallback(
   return v8::Handle<v8::Value>();
 }
 
+#if ENABLE(Condition1)
+
 static v8::Handle<v8::Value> conditionalMethod1Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.conditionalMethod1");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   return v8String(imp->conditionalMethod1());
 }
+
+#endif  // ENABLE(Condition1)
+
+#if ENABLE(Condition1) && ENABLE(Condition2)
 
 static v8::Handle<v8::Value> conditionalMethod2Callback(
     const v8::Arguments& args) {
@@ -1331,6 +1337,10 @@ static v8::Handle<v8::Value> conditionalMethod2Callback(
   return v8::Handle<v8::Value>();
 }
 
+#endif  // ENABLE(Condition1) && ENABLE(Condition2)
+
+#if ENABLE(Condition1) || ENABLE(Condition2)
+
 static v8::Handle<v8::Value> conditionalMethod3Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.conditionalMethod3");
@@ -1338,6 +1348,8 @@ static v8::Handle<v8::Value> conditionalMethod3Callback(
   imp->conditionalMethod3();
   return v8::Handle<v8::Value>();
 }
+
+#endif  // ENABLE(Condition1) || ENABLE(Condition2)
 
 static v8::Handle<v8::Value> overloadedMethod1Callback(
     const v8::Arguments& args) {
@@ -1493,6 +1505,8 @@ static v8::Handle<v8::Value> classMethodWithOptionalCallback(
   return v8::Integer::New(TestObj::classMethodWithOptional(arg));
 }
 
+#if ENABLE(Condition1)
+
 static v8::Handle<v8::Value> overloadedMethod11Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.overloadedMethod11");
@@ -1503,6 +1517,10 @@ static v8::Handle<v8::Value> overloadedMethod11Callback(
   TestObj::overloadedMethod1(arg);
   return v8::Handle<v8::Value>();
 }
+
+#endif  // ENABLE(Condition1)
+
+#if ENABLE(Condition1)
 
 static v8::Handle<v8::Value> overloadedMethod12Callback(
     const v8::Arguments& args) {
@@ -1516,6 +1534,10 @@ static v8::Handle<v8::Value> overloadedMethod12Callback(
   return v8::Handle<v8::Value>();
 }
 
+#endif  // ENABLE(Condition1)
+
+#if ENABLE(Condition1)
+
 static v8::Handle<v8::Value> overloadedMethod1Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.overloadedMethod1");
@@ -1527,6 +1549,8 @@ static v8::Handle<v8::Value> overloadedMethod1Callback(
   V8Proxy::throwTypeError();
   return notHandledByInterceptor();
 }
+
+#endif  // ENABLE(Condition1)
 
 static v8::Handle<v8::Value> enabledAtRuntimeMethod1Callback(
     const v8::Arguments& args) {
@@ -2030,10 +2054,12 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
             v8::FunctionTemplate::New(
                 TestObjInternal::classMethodWithOptionalCallback,
                 v8::Handle<v8::Value>(), v8::Local<v8::Signature>()));
+#if ENABLE(Condition1)
   desc->Set(v8::String::New("overloadedMethod1"),
             v8::FunctionTemplate::New(
                 TestObjInternal::overloadedMethod1Callback,
                 v8::Handle<v8::Value>(), v8::Local<v8::Signature>()));
+#endif  // ENABLE(Condition1)
   if (RuntimeEnabledFeatures::enabledAtRuntimeMethod1Enabled())
     proto->Set(v8::String::New("enabledAtRuntimeMethod1"),
                v8::FunctionTemplate::New(
