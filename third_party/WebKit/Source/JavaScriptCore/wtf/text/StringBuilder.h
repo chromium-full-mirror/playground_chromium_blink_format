@@ -33,7 +33,11 @@ namespace WTF {
 
 class StringBuilder {
  public:
-  StringBuilder() : m_length(0), m_is8Bit(true), m_bufferCharacters8(0) {}
+  StringBuilder()
+      : m_length(0),
+        m_is8Bit(true),
+        m_valid16BitShadowLength(0),
+        m_bufferCharacters8(0) {}
 
   void append(const UChar*, unsigned);
   void append(const LChar*, unsigned);
@@ -152,6 +156,11 @@ class StringBuilder {
     if (!m_string.isNull())
       return m_string.characters();
     ASSERT(m_buffer);
+    if (m_buffer->has16BitShadow() && m_valid16BitShadowLength < m_length)
+      m_buffer->upconvertCharacters(m_valid16BitShadowLength, m_length);
+
+    m_valid16BitShadowLength = m_length;
+
     return m_buffer->characters();
   }
 
@@ -159,6 +168,9 @@ class StringBuilder {
     m_length = 0;
     m_string = String();
     m_buffer = 0;
+    m_bufferCharacters8 = 0;
+    m_is8Bit = true;
+    m_valid16BitShadowLength = 0;
   }
 
  private:
@@ -180,6 +192,7 @@ class StringBuilder {
   String m_string;
   RefPtr<StringImpl> m_buffer;
   bool m_is8Bit;
+  mutable unsigned m_valid16BitShadowLength;
   union {
     LChar* m_bufferCharacters8;
     UChar* m_bufferCharacters16;
