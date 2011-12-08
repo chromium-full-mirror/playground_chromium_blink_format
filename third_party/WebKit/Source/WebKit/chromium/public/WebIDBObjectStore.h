@@ -118,6 +118,12 @@ class WebIDBObjectStore {
                           WebExceptionCode&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
+  virtual void count(const WebIDBKeyRange&,
+                     WebIDBCallbacks*,
+                     const WebIDBTransaction&,
+                     WebExceptionCode&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
 
  protected:
   WebIDBObjectStore() {}
