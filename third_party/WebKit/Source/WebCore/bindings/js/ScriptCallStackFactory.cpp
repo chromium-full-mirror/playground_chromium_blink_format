@@ -88,7 +88,8 @@ PassRefPtr<ScriptCallStack> createScriptCallStack(JSC::ExecState* exec,
   return ScriptCallStack::create(frames);
 }
 
-PassRefPtr<ScriptCallStack> createScriptCallStack(JSC::ExecState* exec) {
+PassRefPtr<ScriptCallStack> createScriptCallStackForInspector(
+    JSC::ExecState* exec) {
   size_t maxStackSize = 1;
   if (InspectorInstrumentation::hasFrontends()) {
     ScriptExecutionContext* scriptExecutionContext =

@@ -1003,7 +1003,7 @@ static v8::Handle<v8::Value> customArgsAndExceptionCallback(
   ExceptionCode ec = 0;
   {
     RefPtr<ScriptArguments> scriptArguments(createScriptArguments(args, 1));
-    RefPtr<ScriptCallStack> callStack(createScriptCallStack());
+    RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector());
     if (!callStack)
       return v8::Undefined();
     EXCEPTION_BLOCK(

@@ -114,7 +114,7 @@ PassRefPtr<ScriptCallStack> createScriptCallStack(size_t maxStackSize,
   return createScriptCallStack(stackTrace, maxStackSize, emptyStackIsAllowed);
 }
 
-PassRefPtr<ScriptCallStack> createScriptCallStack() {
+PassRefPtr<ScriptCallStack> createScriptCallStackForInspector() {
   size_t maxStackSize = 1;
   if (InspectorInstrumentation::hasFrontends()) {
     ScriptExecutionContext* scriptExecutionContext =
