@@ -35,6 +35,7 @@
 #include <QFileInfo>
 #include <QLibrary>
 #include <QObject>
+#include <qquickwebview_p.h>
 #include <QtGlobal>
 #include <wtf/Platform.h>
 #include <wtf/text/WTFString.h>
@@ -76,7 +77,9 @@ void TestController::notifyDone() {
   TestControllerRunLoop::instance()->stop();
 }
 
-void TestController::platformInitialize() {}
+void TestController::platformInitialize() {
+  QQuickWebView::platformInitialize();
+}
 
 void TestController::platformRunUntil(bool&, double timeout) {
   TestControllerRunLoop::instance()->start(static_cast<int>(timeout * 1000));
