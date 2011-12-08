@@ -430,6 +430,9 @@ class CSSParser {
                                        CSSParserValue* value,
                                        SizeParameterType prevParamType);
 
+  bool parseFontFaceSrcURI(CSSValueList*);
+  bool parseFontFaceSrcLocal(CSSValueList*);
+
   UChar* m_data;
   UChar* yytext;
   UChar* yy_c_buf_p;
