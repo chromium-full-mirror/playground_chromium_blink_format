@@ -102,6 +102,7 @@ class Internals : public RefCounted<Internals> {
                                 float tx,
                                 float ty,
                                 ExceptionCode&);
+  float getPageScaleFactor(Document*, ExceptionCode&);
   void setZoomParameters(Document*,
                          float scale,
                          float x,
@@ -146,13 +147,6 @@ class Internals : public RefCounted<Internals> {
 
   int lastSpellCheckRequestSequence(Document*, ExceptionCode&);
   int lastSpellCheckProcessedSequence(Document*, ExceptionCode&);
-
-  float pageScaleFactor(Document*, ExceptionCode&);
-  void setPageScaleFactor(Document*,
-                          float scaleFactor,
-                          int x,
-                          int y,
-                          ExceptionCode&);
 
   static const char* internalsId;
 
