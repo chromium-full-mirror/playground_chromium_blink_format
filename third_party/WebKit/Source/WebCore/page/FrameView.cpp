@@ -3106,10 +3106,9 @@ void FrameView::forceLayoutForPagination(
         horizontalWritingMode ? documentRect.width() : documentRect.height();
     if (docLogicalWidth > pageLogicalWidth) {
       int expectedPageWidth = std::min<float>(
-          documentRect.width(), originalPageSize.width() * maximumShrinkFactor);
-      int expectedPageHeight =
-          std::min<float>(documentRect.height(),
-                          originalPageSize.height() * maximumShrinkFactor);
+          documentRect.width(), pageSize.width() * maximumShrinkFactor);
+      int expectedPageHeight = std::min<float>(
+          documentRect.height(), pageSize.height() * maximumShrinkFactor);
       FloatSize maxPageSize = m_frame->resizePageRectsKeepingRatio(
           FloatSize(originalPageSize.width(), originalPageSize.height()),
           FloatSize(expectedPageWidth, expectedPageHeight));
