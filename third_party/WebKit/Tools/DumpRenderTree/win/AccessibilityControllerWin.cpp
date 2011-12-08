@@ -288,7 +288,7 @@ static void CALLBACK notificationListenerProc(HWINEVENTHOOK,
 
   COMPtr<IAccessible> childAccessible(Query, childDispatch);
 
-  sharedFrameLoadDelegate->accessibilityController()->notificationReceived(
+  sharedFrameLoadDelegate->accessibilityController()->winNotificationReceived(
       childAccessible, stringEvent(event));
 
   VariantClear(&vChild);
@@ -303,8 +303,15 @@ static COMPtr<IAccessibleComparable> comparableObject(
   return comparable;
 }
 
-void AccessibilityController::notificationReceived(PlatformUIElement element,
-                                                   const string& eventName) {
+bool AccessibilityController::addNotificationListener(
+    JSObjectRef functionCallback) {
+  return false;
+}
+
+void AccessibilityController::removeNotificationListener() {}
+
+void AccessibilityController::winNotificationReceived(PlatformUIElement element,
+                                                      const string& eventName) {
   for (HashMap<PlatformUIElement, JSObjectRef>::iterator it =
            m_notificationListeners.begin();
        it != m_notificationListeners.end(); ++it) {
@@ -340,7 +347,7 @@ void AccessibilityController::notificationReceived(PlatformUIElement element,
   }
 }
 
-void AccessibilityController::addNotificationListener(
+void AccessibilityController::winAddNotificationListener(
     PlatformUIElement element,
     JSObjectRef functionCallback) {
   if (!m_notificationsEventHook)

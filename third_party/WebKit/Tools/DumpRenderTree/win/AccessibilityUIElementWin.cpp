@@ -540,8 +540,8 @@ bool AccessibilityUIElement::addNotificationListener(
   if (!functionCallback)
     return false;
 
-  sharedFrameLoadDelegate->accessibilityController()->addNotificationListener(
-      m_element, functionCallback);
+  sharedFrameLoadDelegate->accessibilityController()
+      ->winAddNotificationListener(m_element, functionCallback);
   return true;
 }
 
