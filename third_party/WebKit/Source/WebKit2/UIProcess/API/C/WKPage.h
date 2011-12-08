@@ -439,6 +439,11 @@ typedef void (*WKPageSaveDataToFileInDownloadsFolderCallback)(
     const void* clientInfo);
 typedef bool (*WKPageShouldInterruptJavaScriptCallback)(WKPageRef page,
                                                         const void* clientInfo);
+typedef void (*WKPageDecidePolicyForNotificationPermissionRequestCallback)(
+    WKPageRef page,
+    WKSecurityOriginRef origin,
+    WKNotificationPermissionRequestRef permissionRequest,
+    const void* clientInfo);
 
 // Deprecated
 typedef WKPageRef (*WKPageCreateNewPageCallback_deprecatedForUseWithV0)(
@@ -504,6 +509,8 @@ struct WKPageUIClient {
   // Version 1
   WKPageCreateNewPageCallback createNewPage;
   WKPageMouseDidMoveOverElementCallback mouseDidMoveOverElement;
+  WKPageDecidePolicyForNotificationPermissionRequestCallback
+      decidePolicyForNotificationPermissionRequest;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 

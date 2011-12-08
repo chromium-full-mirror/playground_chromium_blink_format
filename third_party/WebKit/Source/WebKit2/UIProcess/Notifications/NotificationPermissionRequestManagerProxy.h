@@ -23,33 +23,40 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "WebNotification.h"
+#ifndef NotificationPermissionRequestManagerProxy_h
+#define NotificationPermissionRequestManagerProxy_h
 
-#include "ArgumentCoders.h"
-#include "ArgumentDecoder.h"
-#include "ArgumentEncoder.h"
-#include "Arguments.h"
+#include "NotificationPermissionRequest.h"
+#include <wtf/HashMap.h>
+#include <wtf/RefPtr.h>
 
 namespace WebKit {
 
-WebNotification::WebNotification() {}
+class GeolocationPermissionRequestProxy;
+class WebPageProxy;
 
-WebNotification::WebNotification(const String& title,
-                                 const String& body,
-                                 uint64_t notificationID)
-    : m_title(title), m_body(body), m_notificationID(notificationID) {}
+class NotificationPermissionRequestManagerProxy {
+ public:
+  explicit NotificationPermissionRequestManagerProxy(WebPageProxy*);
 
-WebNotification::~WebNotification() {}
+  void invalidateRequests();
 
-void WebNotification::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(CoreIPC::In(m_title, m_body, m_notificationID));
-}
+  // Create a request to be presented to the user.
+  PassRefPtr<NotificationPermissionRequest> createRequest(
+      uint64_t notificationID);
 
-bool WebNotification::decode(CoreIPC::ArgumentDecoder* decoder,
-                             WebNotification& notification) {
-  return decoder->decode(CoreIPC::Out(notification.m_title, notification.m_body,
-                                      notification.m_notificationID));
-}
+  // Called by NotificationPermissionRequest when a decision is made by the
+  // user.
+  void didReceiveNotificationPermissionDecision(uint64_t notificationID,
+                                                bool allow);
+
+ private:
+  typedef HashMap<uint64_t, RefPtr<NotificationPermissionRequest>>
+      PendingRequestMap;
+  PendingRequestMap m_pendingRequests;
+  WebPageProxy* m_page;
+};
 
 }  // namespace WebKit
+
+#endif  // NotificationPermissionRequestManagerProxy_h

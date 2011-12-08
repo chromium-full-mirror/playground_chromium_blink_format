@@ -23,30 +23,59 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebNotificationProvider_h
-#define WebNotificationProvider_h
+#ifndef WebNotification_h
+#define WebNotification_h
 
-#include "APIClient.h"
-#include "WKNotificationProvider.h"
-#include <wtf/Forward.h>
+#include "APIObject.h"
+#include <wtf/PassRefPtr.h>
+#include <wtf/text/WTFString.h>
+
+namespace CoreIPC {
+
+class ArgumentDecoder;
+class ArgumentEncoder;
+
+}  // namespace CoreIPC
 
 namespace WebKit {
 
-class WebNotification;
-class WebNotificationManagerProxy;
-
-class WebNotificationProvider
-    : public APIClient<WKNotificationProvider,
-                       kWKNotificationProviderCurrentVersion> {
+class WebNotification : public APIObject {
  public:
-  void show(WebNotification*);
-  void cancel(WebNotification*);
-  void didDestroyNotification(WebNotification*);
+  static const Type APIType = TypeNotification;
 
-  void addNotificationManager(WebNotificationManagerProxy*);
-  void removeNotificationManager(WebNotificationManagerProxy*);
+  static PassRefPtr<WebNotification> create(const String& title,
+                                            const String& body,
+                                            uint64_t notificationID) {
+    return adoptRef(new WebNotification(title, body, notificationID));
+  }
+
+  const String& title() const { return m_title; }
+
+  const String& body() const { return m_body; }
+
+  uint64_t notificationID() const { return m_notificationID; }
+
+  void encode(CoreIPC::ArgumentEncoder*) const;
+  static bool decode(CoreIPC::ArgumentDecoder*, WebNotification&);
+
+ private:
+  WebNotification(const String& title,
+                  const String& body,
+                  uint64_t notificationID);
+
+  virtual Type type() const { return APIType; }
+
+  String m_title;
+  String m_body;
+  uint64_t m_notificationID;
 };
+
+inline bool isNotificationIDValid(uint64_t id) {
+  // This check makes sure that the ID is not equal to values needed by
+  // HashMap for bucketing.
+  return id && id != static_cast<uint64_t>(-1);
+}
 
 }  // namespace WebKit
 
-#endif  // WebNotificationProvider_h
+#endif  // WebNotification_h

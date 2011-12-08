@@ -91,6 +91,7 @@ class APIObject : public RefCounted<APIObject> {
     TypeNavigationData,
     TypeNotification,
     TypeNotificationManager,
+    TypeNotificationPermissionRequest,
     TypeOpenPanelParameters,
     TypeOpenPanelResultListener,
     TypePage,

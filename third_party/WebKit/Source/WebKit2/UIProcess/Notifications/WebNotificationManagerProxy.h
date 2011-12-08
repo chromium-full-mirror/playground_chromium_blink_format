@@ -30,10 +30,12 @@
 #include "MessageID.h"
 #include "WebNotificationProvider.h"
 #include <wtf/HashMap.h>
+#include <wtf/OwnPtr.h>
 #include <wtf/PassRefPtr.h>
 
 namespace CoreIPC {
 class ArgumentDecoder;
+class ArgumentEncoder;
 class Connection;
 }
 
@@ -47,7 +49,6 @@ class WebNotificationManagerProxy : public APIObject {
   static const Type APIType = TypeNotificationManager;
 
   static PassRefPtr<WebNotificationManagerProxy> create(WebContext*);
-  virtual ~WebNotificationManagerProxy();
 
   void invalidate();
   void clearContext() { m_context = 0; }
@@ -61,6 +62,10 @@ class WebNotificationManagerProxy : public APIObject {
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
+  void didReceiveSyncMessage(CoreIPC::Connection*,
+                             CoreIPC::MessageID,
+                             CoreIPC::ArgumentDecoder*,
+                             OwnPtr<CoreIPC::ArgumentEncoder>&);
 
  private:
   explicit WebNotificationManagerProxy(WebContext*);
@@ -70,6 +75,11 @@ class WebNotificationManagerProxy : public APIObject {
   void didReceiveWebNotificationManagerProxyMessage(CoreIPC::Connection*,
                                                     CoreIPC::MessageID,
                                                     CoreIPC::ArgumentDecoder*);
+  void didReceiveSyncWebNotificationManagerProxyMessage(
+      CoreIPC::Connection*,
+      CoreIPC::MessageID,
+      CoreIPC::ArgumentDecoder*,
+      OwnPtr<CoreIPC::ArgumentEncoder>&);
 
   // Message handlers
   void show(const WTF::String& title,
@@ -77,6 +87,8 @@ class WebNotificationManagerProxy : public APIObject {
             uint64_t notificationID);
   void cancel(uint64_t notificationID);
   void didDestroyNotification(uint64_t notificationID);
+  void notificationPermissionLevel(const WTF::String& originIdentifier,
+                                   uint64_t& permissionLevel);
 
   typedef HashMap<uint64_t, RefPtr<WebNotification>> WebNotificationMap;
 

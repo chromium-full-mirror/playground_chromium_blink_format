@@ -23,56 +23,53 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebNotification_h
-#define WebNotification_h
+#ifndef NotificationPermissionRequestManager_h
+#define NotificationPermissionRequestManager_h
 
-#include "APIObject.h"
-#include <wtf/PassRefPtr.h>
-#include <wtf/text/WTFString.h>
+#include <WebCore/NotificationPresenter.h>
+#include <WebCore/VoidCallback.h>
+#include <wtf/HashMap.h>
+#include <wtf/RefCounted.h>
+#include <wtf/RefPtr.h>
 
-namespace CoreIPC {
-
-class ArgumentDecoder;
-class ArgumentEncoder;
-
-}  // namespace CoreIPC
+namespace WebCore {
+class Notification;
+class SecurityOrigin;
+}
 
 namespace WebKit {
 
-class WebNotification : public APIObject {
+class WebPage;
+
+/// FIXME: Need to keep a queue of pending notifications which permission is
+/// still being requested.
+class NotificationPermissionRequestManager
+    : public RefCounted<NotificationPermissionRequestManager> {
  public:
-  static const Type APIType = TypeNotification;
+  static PassRefPtr<NotificationPermissionRequestManager> create(WebPage*);
 
-  WebNotification();
-  static PassRefPtr<WebNotification> create(const String& title,
-                                            const String& body,
-                                            uint64_t notificationID) {
-    return adoptRef(new WebNotification(title, body, notificationID));
-  }
-  virtual ~WebNotification();
+  void startRequest(WebCore::SecurityOrigin*,
+                    PassRefPtr<WebCore::VoidCallback>);
+  void cancelRequest(WebCore::SecurityOrigin*);
 
-  const String& title() const { return m_title; }
+  // Synchronous call to retrieve permission level for given security origin
+  WebCore::NotificationPresenter::Permission permissionLevel(
+      WebCore::SecurityOrigin*);
 
-  const String& body() const { return m_body; }
-
-  uint64_t notificationID() const { return m_notificationID; }
-
-  void encode(CoreIPC::ArgumentEncoder*) const;
-  static bool decode(CoreIPC::ArgumentDecoder*, WebNotification&);
+  void didReceiveNotificationPermissionDecision(uint64_t notificationID,
+                                                bool allowed);
 
  private:
-  WebNotification(const String& title,
-                  const String& body,
-                  uint64_t notificationID);
+  NotificationPermissionRequestManager(WebPage*);
 
-  virtual Type type() const { return APIType; }
+  HashMap<uint64_t, RefPtr<WebCore::VoidCallback>> m_idToCallbackMap;
+  HashMap<RefPtr<WebCore::SecurityOrigin>, uint64_t> m_originToIDMap;
+  HashMap<uint64_t, RefPtr<WebCore::SecurityOrigin>> m_idToOriginMap;
 
-  String m_title;
-  String m_body;
-  uint64_t m_notificationID;
+  WebPage* m_page;
 };
 
-inline bool isNotificationIDValid(uint64_t id) {
+inline bool isRequestIDValid(uint64_t id) {
   // This check makes sure that the ID is not equal to values needed by
   // HashMap for bucketing.
   return id && id != static_cast<uint64_t>(-1);
@@ -80,4 +77,4 @@ inline bool isNotificationIDValid(uint64_t id) {
 
 }  // namespace WebKit
 
-#endif  // WebNotification_h
+#endif  // NotificationPermissionRequestManager_h

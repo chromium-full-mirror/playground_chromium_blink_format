@@ -36,6 +36,7 @@
 #if ENABLE(TOUCH_EVENTS)
 #include "NativeWebTouchEvent.h"
 #endif
+#include "NotificationPermissionRequestManagerProxy.h"
 #include "PlatformProcessIdentifier.h"
 #include "SandboxExtension.h"
 #include "ShareableBitmap.h"
@@ -885,6 +886,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void reattachToWebProcess();
   void reattachToWebProcessWithItem(WebBackForwardListItem*);
 
+  void requestNotificationPermission(uint64_t notificationID,
+                                     const String& originIdentifier);
+
 #if USE(TILED_BACKING_STORE)
   void pageDidRequestScroll(const WebCore::IntPoint&);
 #endif
@@ -1119,6 +1123,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   RefPtr<WebOpenPanelResultListenerProxy> m_openPanelResultListener;
   GeolocationPermissionRequestManagerProxy
       m_geolocationPermissionRequestManager;
+  NotificationPermissionRequestManagerProxy
+      m_notificationPermissionRequestManager;
 
   double m_estimatedProgress;
 

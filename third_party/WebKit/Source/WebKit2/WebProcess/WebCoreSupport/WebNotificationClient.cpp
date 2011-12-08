@@ -28,9 +28,12 @@
 
 #if ENABLE(NOTIFICATIONS)
 
+#include "NotificationPermissionRequestManager.h"
 #include "WebNotificationManager.h"
+#include "WebPage.h"
 #include "WebProcess.h"
 #include <WebCore/NotImplemented.h>
+#include <WebCore/ScriptExecutionContext.h>
 
 using namespace WebCore;
 
@@ -68,20 +71,25 @@ void WebNotificationClient::notificationObjectDestroyed(
 #endif
 }
 
-void WebNotificationClient::requestPermission(ScriptExecutionContext*,
-                                              PassRefPtr<VoidCallback>) {
-  notImplemented();
+void WebNotificationClient::requestPermission(
+    ScriptExecutionContext* context,
+    PassRefPtr<VoidCallback> callback) {
+  m_page->notificationPermissionRequestManager()->startRequest(
+      context->securityOrigin(), callback);
 }
 
 void WebNotificationClient::cancelRequestsForPermission(
-    ScriptExecutionContext*) {
-  notImplemented();
+    ScriptExecutionContext* context) {
+  m_page->notificationPermissionRequestManager()->cancelRequest(
+      context->securityOrigin());
 }
 
 NotificationPresenter::Permission WebNotificationClient::checkPermission(
-    ScriptExecutionContext*) {
-  notImplemented();
-  return NotificationPresenter::PermissionDenied;
+    ScriptExecutionContext* context) {
+  if (!context || !context->isDocument())
+    return NotificationPresenter::PermissionDenied;
+  return m_page->notificationPermissionRequestManager()->permissionLevel(
+      context->securityOrigin());
 }
 
 }  // namespace WebKit

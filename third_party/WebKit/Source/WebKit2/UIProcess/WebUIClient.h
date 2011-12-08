@@ -47,6 +47,7 @@ class APIObject;
 class GeolocationPermissionRequestProxy;
 class NativeWebKeyboardEvent;
 class NativeWebWheelEvent;
+class NotificationPermissionRequest;
 class WebData;
 class WebFrameProxy;
 class WebPageProxy;
@@ -131,6 +132,10 @@ class WebUIClient
       WebFrameProxy*,
       WebSecurityOrigin*,
       GeolocationPermissionRequestProxy*);
+  bool decidePolicyForNotificationPermissionRequest(
+      WebPageProxy*,
+      WebSecurityOrigin*,
+      NotificationPermissionRequest*);
 
   // Printing.
   float headerHeight(WebPageProxy*, WebFrameProxy*);

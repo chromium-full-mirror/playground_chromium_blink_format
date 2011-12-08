@@ -41,6 +41,10 @@ typedef void (*WKNotificationProviderCancelCallback)(
 typedef void (*WKNotificationProviderDidDestroyNotificationCallback)(
     WKNotificationRef notification,
     const void* clientInfo);
+typedef int (
+    *WKNotificationProviderPolicyForNotificationPermissionAtOriginCallback)(
+    WKSecurityOriginRef origin,
+    const void* clientInfo);
 typedef void (*WKNotificationProviderAddNotificationManagerCallback)(
     WKNotificationManagerRef manager,
     const void* clientInfo);
@@ -54,6 +58,8 @@ struct WKNotificationProvider {
   WKNotificationProviderShowCallback show;
   WKNotificationProviderCancelCallback cancel;
   WKNotificationProviderDidDestroyNotificationCallback didDestroyNotification;
+  WKNotificationProviderPolicyForNotificationPermissionAtOriginCallback
+      policyForNotificationPermissionAtOrigin;
   WKNotificationProviderAddNotificationManagerCallback addNotificationManager;
   WKNotificationProviderRemoveNotificationManagerCallback
       removeNotificationManager;
