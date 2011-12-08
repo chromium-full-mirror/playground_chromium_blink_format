@@ -43,6 +43,16 @@
 
 namespace WebCore {
 
+int screenHorizontalDPI(Widget* widget) {
+  notImplemented();
+  return 0;
+}
+
+int screenVerticalDPI(Widget* widget) {
+  notImplemented();
+  return 0;
+}
+
 int screenDepth(Widget* widget) {
   notImplemented();
   return 8;
