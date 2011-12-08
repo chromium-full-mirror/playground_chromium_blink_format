@@ -59,7 +59,7 @@ class CrossfadeGeneratedImage : public GeneratedImage {
                            const FloatPoint& phase,
                            ColorSpace styleColorSpace,
                            CompositeOperator,
-                           const FloatRect& destRect);
+                           const FloatRect& dstRect);
 
   CrossfadeGeneratedImage(Image* fromImage,
                           Image* toImage,
@@ -68,7 +68,7 @@ class CrossfadeGeneratedImage : public GeneratedImage {
                           const IntSize&);
 
  private:
-  void drawCrossfade(GraphicsContext*, const FloatRect& srcRect);
+  void drawCrossfade(GraphicsContext*);
 
   Image* m_fromImage;
   Image* m_toImage;

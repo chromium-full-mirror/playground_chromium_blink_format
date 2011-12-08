@@ -41,6 +41,11 @@ CSSImageValue::CSSImageValue()
 CSSImageValue::CSSImageValue(const String& url)
     : CSSPrimitiveValue(ImageClass, url, CSS_URI), m_accessedImage(false) {}
 
+CSSImageValue::CSSImageValue(const String& url, StyleImage* image)
+    : CSSPrimitiveValue(ImageClass, url, CSS_URI),
+      m_image(image),
+      m_accessedImage(true) {}
+
 CSSImageValue::~CSSImageValue() {}
 
 StyleImage* CSSImageValue::cachedOrPendingImage() {

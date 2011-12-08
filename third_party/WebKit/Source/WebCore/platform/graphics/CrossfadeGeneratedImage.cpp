@@ -46,8 +46,7 @@ CrossfadeGeneratedImage::CrossfadeGeneratedImage(Image* fromImage,
   m_size = size;
 }
 
-void CrossfadeGeneratedImage::drawCrossfade(GraphicsContext* context,
-                                            const FloatRect& srcRect) {
+void CrossfadeGeneratedImage::drawCrossfade(GraphicsContext* context) {
   float inversePercentage = 1 - m_percentage;
 
   IntSize fromImageSize = m_fromImage->size();
@@ -68,10 +67,6 @@ void CrossfadeGeneratedImage::drawCrossfade(GraphicsContext* context,
     context->scale(FloatSize(
         static_cast<float>(m_crossfadeSize.width()) / fromImageSize.width(),
         static_cast<float>(m_crossfadeSize.height()) / fromImageSize.height()));
-  context->translate(-srcRect.x() * fromImageSize.width() /
-                         static_cast<float>(m_crossfadeSize.width()),
-                     -srcRect.y() * fromImageSize.height() /
-                         static_cast<float>(m_crossfadeSize.height()));
   context->setAlpha(inversePercentage);
   context->drawImage(m_fromImage, ColorSpaceDeviceRGB, IntPoint());
   context->restore();
@@ -82,10 +77,6 @@ void CrossfadeGeneratedImage::drawCrossfade(GraphicsContext* context,
     context->scale(FloatSize(
         static_cast<float>(m_crossfadeSize.width()) / toImageSize.width(),
         static_cast<float>(m_crossfadeSize.height()) / toImageSize.height()));
-  context->translate(-srcRect.x() * toImageSize.width() /
-                         static_cast<float>(m_crossfadeSize.width()),
-                     -srcRect.y() * toImageSize.height() /
-                         static_cast<float>(m_crossfadeSize.height()));
   context->setAlpha(m_percentage);
   context->drawImage(m_toImage, ColorSpaceDeviceRGB, IntPoint(),
                      CompositePlusLighter);
@@ -99,13 +90,16 @@ void CrossfadeGeneratedImage::draw(GraphicsContext* context,
                                    const FloatRect& srcRect,
                                    ColorSpace,
                                    CompositeOperator compositeOp) {
-  UNUSED_PARAM(compositeOp);
-
   GraphicsContextStateSaver stateSaver(*context);
+  context->setCompositeOperation(compositeOp);
   context->clip(dstRect);
   context->translate(dstRect.x(), dstRect.y());
+  if (dstRect.size() != srcRect.size())
+    context->scale(FloatSize(dstRect.width() / srcRect.width(),
+                             dstRect.height() / srcRect.height()));
+  context->translate(-srcRect.x(), -srcRect.y());
 
-  drawCrossfade(context, srcRect);
+  drawCrossfade(context);
 }
 
 void CrossfadeGeneratedImage::drawPattern(
@@ -115,17 +109,17 @@ void CrossfadeGeneratedImage::drawPattern(
     const FloatPoint& phase,
     ColorSpace styleColorSpace,
     CompositeOperator compositeOp,
-    const FloatRect& destRect) {
+    const FloatRect& dstRect) {
   OwnPtr<ImageBuffer> imageBuffer = ImageBuffer::create(m_size);
   if (!imageBuffer)
     return;
 
   // Fill with the cross-faded image.
   GraphicsContext* graphicsContext = imageBuffer->context();
-  drawCrossfade(graphicsContext, FloatRect(FloatPoint(), m_crossfadeSize));
+  drawCrossfade(graphicsContext);
 
   // Tile the image buffer into the context.
   imageBuffer->drawPattern(context, srcRect, patternTransform, phase,
-                           styleColorSpace, compositeOp, destRect);
+                           styleColorSpace, compositeOp, dstRect);
 }
 }

@@ -38,6 +38,10 @@ class CSSImageValue : public CSSPrimitiveValue {
   static PassRefPtr<CSSImageValue> create(const String& url) {
     return adoptRef(new CSSImageValue(url));
   }
+  static PassRefPtr<CSSImageValue> create(const String& url,
+                                          StyleImage* image) {
+    return adoptRef(new CSSImageValue(url, image));
+  }
   ~CSSImageValue();
 
   StyleCachedImage* cachedImage(CachedResourceLoader*);
@@ -55,6 +59,7 @@ class CSSImageValue : public CSSPrimitiveValue {
  private:
   CSSImageValue();
   explicit CSSImageValue(const String& url);
+  explicit CSSImageValue(const String& url, StyleImage*);
 
   RefPtr<StyleImage> m_image;
   bool m_accessedImage;

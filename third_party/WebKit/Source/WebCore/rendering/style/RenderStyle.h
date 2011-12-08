@@ -1662,6 +1662,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
     }
   }
 
+  void setMaskImage(PassRefPtr<StyleImage> v) {
+    rareNonInheritedData.access()->m_mask.setImage(v);
+  }
+
   void setMaskBoxImage(const NinePieceImage& b) {
     SET_VAR(rareNonInheritedData, m_maskBoxImage, b)
   }
