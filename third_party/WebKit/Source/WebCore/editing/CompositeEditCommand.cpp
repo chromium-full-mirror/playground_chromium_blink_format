@@ -70,21 +70,57 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-CompositeEditCommand::CompositeEditCommand(Document* document)
-    : EditCommand(document) {}
+PassRefPtr<EditCommandComposition> EditCommandComposition::create(
+    Document* document,
+    const VisibleSelection& startingSelection,
+    const VisibleSelection endingSelection) {
+  return adoptRef(
+      new EditCommandComposition(document, startingSelection, endingSelection));
+}
 
-CompositeEditCommand::~CompositeEditCommand() {}
+void EditCommandComposition::doApply() {
+  ASSERT_NOT_REACHED();
+}
 
-void CompositeEditCommand::doUnapply() {
+void EditCommandComposition::doUnapply() {
   size_t size = m_commands.size();
   for (size_t i = size; i != 0; --i)
     m_commands[i - 1]->unapply();
 }
 
-void CompositeEditCommand::doReapply() {
+void EditCommandComposition::doReapply() {
   size_t size = m_commands.size();
   for (size_t i = 0; i != size; ++i)
     m_commands[i]->reapply();
+}
+
+void EditCommandComposition::append(SimpleEditCommand* command) {
+  m_commands.append(command);
+}
+
+CompositeEditCommand::CompositeEditCommand(Document* document)
+    : EditCommand(document) {}
+
+CompositeEditCommand::~CompositeEditCommand() {
+  ASSERT(isTopLevelCommand() || !m_composition);
+}
+
+void CompositeEditCommand::doUnapply() {
+  ASSERT_NOT_REACHED();
+}
+
+void CompositeEditCommand::doReapply() {
+  ASSERT_NOT_REACHED();
+}
+
+EditCommandComposition* CompositeEditCommand::ensureComposition() {
+  CompositeEditCommand* command = this;
+  while (command && command->parent())
+    command = command->parent();
+  if (!command->m_composition)
+    command->m_composition = EditCommandComposition::create(
+        document(), startingSelection(), endingSelection());
+  return command->m_composition.get();
 }
 
 //
@@ -92,22 +128,32 @@ void CompositeEditCommand::doReapply() {
 // composite commands
 //
 void CompositeEditCommand::applyCommandToComposite(
-    PassRefPtr<EditCommand> cmd) {
-  cmd->setParent(this);
-  cmd->apply();
-  m_commands.append(cmd);
+    PassRefPtr<EditCommand> prpCommand) {
+  RefPtr<EditCommand> command = prpCommand;
+  command->setParent(this);
+  command->apply();
+  if (command->isSimpleEditCommand()) {
+    command->setParent(0);
+    ensureComposition()->append(toSimpleEditCommand(command.get()));
+  }
+  m_commands.append(command.release());
 }
 
 void CompositeEditCommand::applyCommandToComposite(
-    PassRefPtr<CompositeEditCommand> command,
+    PassRefPtr<CompositeEditCommand> prpCommand,
     const VisibleSelection& selection) {
+  RefPtr<CompositeEditCommand> command = prpCommand;
   command->setParent(this);
   if (selection != command->endingSelection()) {
     command->setStartingSelection(selection);
     command->setEndingSelection(selection);
   }
   command->apply();
-  m_commands.append(command);
+  if (command->isSimpleEditCommand()) {
+    command->setParent(0);
+    ensureComposition()->append(toSimpleEditCommand(command.get()));
+  }
+  m_commands.append(command.release());
 }
 
 void CompositeEditCommand::applyStyle(const EditingStyle* style,
