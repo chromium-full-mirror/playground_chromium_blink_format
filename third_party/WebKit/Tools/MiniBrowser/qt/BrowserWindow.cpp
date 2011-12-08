@@ -97,6 +97,7 @@ void BrowserWindow::updateVisualMockTouchPoints(
       mockTouchPointItem =
           qobject_cast<QQuickItem*>(touchMockPointComponent.create());
       mockTouchPointItem->setObjectName(mockTouchPointIdentifier);
+      mockTouchPointItem->setProperty("pointId", QVariant(touchPoint.id));
       mockTouchPointItem->setParent(rootObject());
       mockTouchPointItem->setParentItem(rootObject());
     }
