@@ -45,18 +45,21 @@ namespace WebCore {
 
 InspectorMemoryAgent::~InspectorMemoryAgent() {}
 
-void InspectorMemoryAgent::getDOMNodeCount(ErrorString*, int* result) {
-  *result = ScriptProfiler::domNodeCount();
+void InspectorMemoryAgent::getDOMNodeCount(ErrorString*,
+                                           RefPtr<InspectorArray>* result) {
+  *result = ScriptProfiler::domNodeCount(m_page);
 }
 
 InspectorMemoryAgent::InspectorMemoryAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* state,
-    Page* page)
+    Page* page,
+    InspectorDOMAgent* domAgent)
     : InspectorBaseAgent<InspectorMemoryAgent>("Memory",
                                                instrumentingAgents,
                                                state),
-      m_page(page) {}
+      m_page(page),
+      m_domAgent(domAgent) {}
 
 }  // namespace WebCore
 
