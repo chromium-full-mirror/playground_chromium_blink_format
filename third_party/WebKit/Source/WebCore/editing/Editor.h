@@ -62,7 +62,6 @@ class SimpleFontData;
 class SpellChecker;
 class Text;
 class TextCheckerClient;
-class TextCheckingParagraph;
 struct TextCheckingResult;
 class TextEvent;
 
@@ -250,6 +249,10 @@ class Editor {
   void markMisspellingsAndBadGrammar(const VisibleSelection& spellingSelection,
                                      bool markGrammar,
                                      const VisibleSelection& grammarSelection);
+  void markAndReplaceFor(TextCheckingTypeMask,
+                         const Vector<TextCheckingResult>&,
+                         PassRefPtr<Range> checkingRange,
+                         PassRefPtr<Range> paragraphRange);
 
 #if USE(AUTOMATIC_TEXT_REPLACEMENT)
   void uppercaseWord();
@@ -480,10 +483,6 @@ class Editor {
   void markMisspellingsOrBadGrammar(const VisibleSelection&,
                                     bool checkSpelling,
                                     RefPtr<Range>& firstMisspellingRange);
-  void markAndReplaceFor(TextCheckingTypeMask,
-                         const Vector<TextCheckingResult>&,
-                         const TextCheckingParagraph& spellingParagraph,
-                         const TextCheckingParagraph& grammarParagraph);
   TextCheckingTypeMask resolveTextCheckingTypeMask(TextCheckingTypeMask);
 
   void selectComposition();
