@@ -124,7 +124,7 @@ class APIObject : public RefCounted<APIObject> {
   virtual Type type() const = 0;
 
  protected:
-  APIObject() {}
+  APIObject();
 };
 
 }  // namespace WebKit
