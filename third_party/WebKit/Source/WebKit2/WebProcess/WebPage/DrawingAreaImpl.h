@@ -93,6 +93,8 @@ class DrawingAreaImpl : public DrawingArea {
   virtual void suspendPainting();
   virtual void resumePainting();
 
+  virtual void pageCustomRepresentationChanged();
+
   void sendDidUpdateBackingStoreState();
 
   void enterAcceleratedCompositingMode(WebCore::GraphicsLayer*);
