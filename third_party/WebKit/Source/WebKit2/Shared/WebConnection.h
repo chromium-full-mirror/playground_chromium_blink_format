@@ -46,6 +46,8 @@ class WebConnection : public APIObject {
  protected:
   virtual Type type() const { return APIType; }
 
+  void forwardDidReceiveMessageToClient(const String&, APIObject*);
+
   WebConnectionClient m_client;
 };
 

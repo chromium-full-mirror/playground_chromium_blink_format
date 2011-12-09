@@ -378,6 +378,8 @@ void WebContext::processDidFinishLaunching(WebProcessProxy* process) {
             sampleLogSandboxHandle, sampleLogFilePath, m_memorySamplerInterval),
         0);
   }
+
+  m_connectionClient.didCreateConnection(this, process->webConnection());
 }
 
 void WebContext::disconnectProcess(WebProcessProxy* process) {

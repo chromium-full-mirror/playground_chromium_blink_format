@@ -64,6 +64,7 @@ typedef ::GModule* PlatformBundle;
 class ImmutableArray;
 class InjectedBundleScriptWorld;
 class WebCertificateInfo;
+class WebConnection;
 class WebFrame;
 class WebPage;
 class WebPageGroupProxy;
@@ -94,6 +95,8 @@ class InjectedBundle : public APIObject {
                             const String& certificateSystemStoreName,
                             const WebCertificateInfo*);
 #endif
+
+  WebConnection* webConnectionToUIProcess() const;
 
   // TestRunner only SPI
   void setShouldTrackVisitedLinks(bool);

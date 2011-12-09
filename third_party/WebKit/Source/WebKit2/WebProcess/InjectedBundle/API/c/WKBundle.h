@@ -73,6 +73,8 @@ WK_EXPORT void WKBundlePostSynchronousMessage(WKBundleRef bundle,
                                               WKTypeRef messageBody,
                                               WKTypeRef* returnData);
 
+WK_EXPORT WKConnectionRef WKBundleGetApplicationConnection(WKBundleRef bundle);
+
 WK_EXPORT void WKBundleReportException(JSContextRef, JSValueRef exception);
 
 #ifdef __cplusplus

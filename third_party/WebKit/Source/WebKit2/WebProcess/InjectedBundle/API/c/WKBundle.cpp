@@ -59,6 +59,10 @@ void WKBundlePostSynchronousMessage(WKBundleRef bundleRef,
     *returnDataRef = toAPI(returnData.release().leakRef());
 }
 
+WKConnectionRef WKBundleGetApplicationConnection(WKBundleRef bundleRef) {
+  return toAPI(toImpl(bundleRef)->webConnectionToUIProcess());
+}
+
 void WKBundleSetShouldTrackVisitedLinks(WKBundleRef bundleRef,
                                         bool shouldTrackVisitedLinks) {
   toImpl(bundleRef)->setShouldTrackVisitedLinks(shouldTrackVisitedLinks);
