@@ -71,6 +71,7 @@ class EditCommand : public RefCounted<EditCommand> {
 
   virtual bool shouldRetainAutocorrectionIndicator() const;
   virtual void setShouldRetainAutocorrectionIndicator(bool);
+  virtual bool shouldStopCaretBlinking() const { return false; }
 
  protected:
   EditCommand(Document*);

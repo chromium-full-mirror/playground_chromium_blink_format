@@ -1805,9 +1805,14 @@ void FrameSelection::updateAppearance() {
   bool shouldBlink =
       caretIsVisible() && isCaret() && (isContentEditable() || caretBrowsing);
 
+  EditCommand* lastEditCommand =
+      m_frame ? m_frame->editor()->lastEditCommand() : 0;
+  bool shouldStopBlinkingDueToTypingCommand =
+      lastEditCommand && lastEditCommand->shouldStopCaretBlinking();
+
   // If the caret moved, stop the blink timer so we can restart with a
   // black caret in the new location.
-  if (caretRectChanged || !shouldBlink)
+  if (caretRectChanged || !shouldBlink || shouldStopBlinkingDueToTypingCommand)
     m_caretBlinkTimer.stop();
 
   // Start blinking with a black caret. Be sure not to restart if we're

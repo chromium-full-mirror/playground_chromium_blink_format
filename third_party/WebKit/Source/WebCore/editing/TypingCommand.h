@@ -135,6 +135,7 @@ class TypingCommand : public CompositeEditCommand {
   virtual void setShouldRetainAutocorrectionIndicator(bool retain) {
     m_shouldRetainAutocorrectionIndicator = retain;
   }
+  virtual bool shouldStopCaretBlinking() const { return true; }
   void setShouldPreventSpellChecking(bool prevent) {
     m_shouldPreventSpellChecking = prevent;
   }
