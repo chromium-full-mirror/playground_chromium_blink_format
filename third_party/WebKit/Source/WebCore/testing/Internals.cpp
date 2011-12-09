@@ -689,4 +689,15 @@ int Internals::lastSpellCheckProcessedSequence(Document* document,
 
   return checker->lastProcessedSequence();
 }
+
+void Internals::setPerTileDrawingEnabled(Document* document,
+                                         bool enabled,
+                                         ExceptionCode& ec) {
+  if (!document || !document->settings()) {
+    ec = INVALID_ACCESS_ERR;
+    return;
+  }
+
+  document->settings()->setPerTileDrawingEnabled(enabled);
+}
 }

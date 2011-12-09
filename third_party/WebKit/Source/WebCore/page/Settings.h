@@ -682,6 +682,11 @@ class Settings {
   }
 #endif
 
+  void setPerTileDrawingEnabled(bool enabled) {
+    m_perTileDrawingEnabled = enabled;
+  }
+  bool perTileDrawingEnabled() const { return m_perTileDrawingEnabled; }
+
  private:
   Page* m_page;
 
@@ -818,6 +823,7 @@ class Settings {
   bool m_shouldDisplayCaptions : 1;
   bool m_shouldDisplayTextDescriptions : 1;
 #endif
+  bool m_perTileDrawingEnabled : 1;
 
   Timer<Settings> m_loadsImagesAutomaticallyTimer;
   void loadsImagesAutomaticallyTimerFired(Timer<Settings>*);
