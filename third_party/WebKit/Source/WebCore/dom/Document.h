@@ -819,7 +819,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   void attachRange(Range*);
   void detachRange(Range*);
 
-  void nodeChildrenChanged(ContainerNode*);
+  void updateRangesAfterChildrenChanged(ContainerNode*);
   // nodeChildrenWillBeRemoved is used when removing all node children at once.
   void nodeChildrenWillBeRemoved(ContainerNode*);
   // nodeWillBeRemoved is only safe when removing one node at a time.

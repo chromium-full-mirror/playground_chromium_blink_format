@@ -126,6 +126,7 @@ class NodeRareData {
     m_nodeLists = lists;
   }
   NodeListsNodeData* nodeLists() const { return m_nodeLists.get(); }
+
   NodeListsNodeData* ensureNodeLists(Node* node) {
     if (!m_nodeLists)
       createNodeLists(node);

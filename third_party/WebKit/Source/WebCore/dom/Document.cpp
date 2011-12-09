@@ -3507,7 +3507,7 @@ void Document::moveNodeIteratorsToNewDocument(Node* node,
   }
 }
 
-void Document::nodeChildrenChanged(ContainerNode* container) {
+void Document::updateRangesAfterChildrenChanged(ContainerNode* container) {
   if (!disableRangeMutation(page()) && !m_ranges.isEmpty()) {
     HashSet<Range*>::const_iterator end = m_ranges.end();
     for (HashSet<Range*>::const_iterator it = m_ranges.begin(); it != end; ++it)
