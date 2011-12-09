@@ -23,13 +23,30 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-module html {
-    interface [
-        Conditional=WEBGL,
-        GenerateIsReachable=ImplContext,
-        OmitConstructor
-    ] WebGLLoseContext {
-        [StrictTypeChecking] void loseContext();
-        [StrictTypeChecking] void restoreContext();
-    };
-}
+#ifndef WebKitLoseContext_h
+#define WebKitLoseContext_h
+
+#include "WebGLExtension.h"
+#include <wtf/PassOwnPtr.h>
+
+namespace WebCore {
+
+class WebGLRenderingContext;
+
+class WebKitLoseContext : public WebGLExtension {
+ public:
+  static PassOwnPtr<WebKitLoseContext> create(WebGLRenderingContext*);
+
+  virtual ~WebKitLoseContext();
+  virtual ExtensionName getName() const;
+
+  void loseContext();
+  void restoreContext();
+
+ private:
+  WebKitLoseContext(WebGLRenderingContext*);
+};
+
+}  // namespace WebCore
+
+#endif  // WebKitLoseContext_h
