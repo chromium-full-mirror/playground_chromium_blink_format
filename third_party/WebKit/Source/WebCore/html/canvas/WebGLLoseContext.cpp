@@ -23,13 +23,38 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-module html {
-    interface [
-        Conditional=WEBGL,
-        GenerateIsReachable=ImplContext,
-        OmitConstructor
-    ] WebKitLoseContext {
-        [StrictTypeChecking] void loseContext();
-        [StrictTypeChecking] void restoreContext();
-    };
+#include "config.h"
+
+#if ENABLE(WEBGL)
+
+#include "WebGLLoseContext.h"
+
+#include "WebGLRenderingContext.h"
+
+namespace WebCore {
+
+WebGLLoseContext::WebGLLoseContext(WebGLRenderingContext* context)
+    : WebGLExtension(context) {}
+
+WebGLLoseContext::~WebGLLoseContext() {}
+
+WebGLExtension::ExtensionName WebGLLoseContext::getName() const {
+  return WebKitWebGLLoseContextName;
 }
+
+PassOwnPtr<WebGLLoseContext> WebGLLoseContext::create(
+    WebGLRenderingContext* context) {
+  return adoptPtr(new WebGLLoseContext(context));
+}
+
+void WebGLLoseContext::loseContext() {
+  m_context->forceLostContext(WebGLRenderingContext::SyntheticLostContext);
+}
+
+void WebGLLoseContext::restoreContext() {
+  m_context->forceRestoreContext();
+}
+
+}  // namespace WebCore
+
+#endif  // ENABLE(WEBGL)
