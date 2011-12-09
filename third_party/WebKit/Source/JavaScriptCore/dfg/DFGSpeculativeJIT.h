@@ -2256,6 +2256,7 @@ class SpeculativeJIT {
     AllTypedArraySpecChecks
   };
   enum TypedArraySignedness { SignedTypedArray, UnsignedTypedArray };
+  void compileGetIndexedPropertyStorage(Node&);
   void compileGetByValOnIntTypedArray(const TypedArrayDescriptor&,
                                       Node&,
                                       size_t elementSize,

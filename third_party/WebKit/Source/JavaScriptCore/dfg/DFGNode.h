@@ -243,23 +243,25 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
                   NodeMustGenerate) macro(PutStructure, NodeMustGenerate |                                                          \
                                                             NodeClobbersWorld)                                                      \
                   macro(GetPropertyStorage, NodeResultStorage) macro(                                                               \
-                      GetByOffset, NodeResultJS) macro(PutByOffset,                                                                 \
-                                                       NodeMustGenerate |                                                           \
-                                                           NodeClobbersWorld)                                                       \
-                      macro(GetArrayLength, NodeResultInt32) macro(                                                                 \
-                          GetStringLength,                                                                                          \
-                          NodeResultInt32) macro(GetByteArrayLength,                                                                \
-                                                 NodeResultInt32)                                                                   \
-                          macro(GetInt8ArrayLength, NodeResultInt32) macro(                                                         \
-                              GetInt16ArrayLength,                                                                                  \
-                              NodeResultInt32) macro(GetInt32ArrayLength,                                                           \
+                      GetIndexedPropertyStorage,                                                                                    \
+                      NodeMustGenerate | NodeResultStorage)                                                                         \
+                      macro(GetByOffset, NodeResultJS) macro(                                                                       \
+                          PutByOffset,                                                                                              \
+                          NodeMustGenerate |                                                                                        \
+                              NodeClobbersWorld) macro(GetArrayLength,                                                              \
+                                                       NodeResultInt32)                                                             \
+                          macro(GetStringLength, NodeResultInt32) macro(                                                            \
+                              GetByteArrayLength,                                                                                   \
+                              NodeResultInt32) macro(GetInt8ArrayLength,                                                            \
                                                      NodeResultInt32)                                                               \
-                              macro(GetUint8ArrayLength, NodeResultInt32) macro(                                                    \
-                                  GetUint16ArrayLength,                                                                             \
-                                  NodeResultInt32) macro(GetUint32ArrayLength,                                                      \
+                              macro(GetInt16ArrayLength, NodeResultInt32) macro(                                                    \
+                                  GetInt32ArrayLength,                                                                              \
+                                  NodeResultInt32) macro(GetUint8ArrayLength,                                                       \
                                                          NodeResultInt32)                                                           \
-                                  macro(GetFloat32ArrayLength,                                                                      \
-                                        NodeResultInt32)                                                                            \
+                                  macro(GetUint16ArrayLength, NodeResultInt32) macro(                                               \
+                                      GetUint32ArrayLength,                                                                         \
+                                      NodeResultInt32) macro(GetFloat32ArrayLength,                                                 \
+                                                             NodeResultInt32)                                                       \
                                       macro(                                                                                        \
                                           GetFloat64ArrayLength,                                                                    \
                                           NodeResultInt32) macro(GetScopeChain,                                                     \
