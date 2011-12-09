@@ -36,6 +36,7 @@
 
 namespace WebCore {
 
+class HTMLMediaElement;
 class TextTrack;
 class TextTrackCue;
 class TextTrackCueList;
@@ -62,6 +63,9 @@ class TextTrack : public TrackBase {
         new TextTrack(context, client, kind, label, language, AddTrack));
   }
   virtual ~TextTrack();
+
+  void setMediaElement(HTMLMediaElement* element) { m_mediaElement = element; }
+  HTMLMediaElement* mediaElement() { return m_mediaElement; }
 
   String kind() const { return m_kind; }
   void setKind(const String&);
@@ -118,6 +122,7 @@ class TextTrack : public TrackBase {
   RefPtr<TextTrackCueList> m_cues;
 
  private:
+  HTMLMediaElement* m_mediaElement;
   String m_kind;
   String m_label;
   String m_language;

@@ -2322,7 +2322,7 @@ void HTMLMediaElement::trackWillBeRemoved(HTMLTrackElement* trackElement) {
   // then the user agent must remove the track element's corresponding text
   // track from the
   // media element's list of text tracks.
-  m_textTracks->remove(textTrack);
+  m_textTracks->remove(textTrack.get());
 }
 #endif
 
