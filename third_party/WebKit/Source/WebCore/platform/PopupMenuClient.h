@@ -63,10 +63,10 @@ class PopupMenuClient {
   virtual bool valueShouldChangeOnHotTrack() const = 0;
   virtual void setTextFromItem(unsigned listIndex) = 0;
 
-  virtual void listBoxSelectItem(int listIndex,
-                                 bool allowMultiplySelections,
-                                 bool shift,
-                                 bool fireOnChangeNow = true) {
+  virtual void listBoxSelectItem(int /*listIndex*/,
+                                 bool /*allowMultiplySelections*/,
+                                 bool /*shift*/,
+                                 bool /*fireOnChangeNow*/ = true) {
     ASSERT_NOT_REACHED();
   }
   virtual bool multiple() {
