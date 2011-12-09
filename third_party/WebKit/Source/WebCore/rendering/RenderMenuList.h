@@ -40,14 +40,8 @@ namespace WebCore {
 
 class RenderText;
 
-#if ENABLE(NO_LISTBOX_RENDERING)
-class RenderMenuList : public RenderDeprecatedFlexibleBox,
-                       private ListPopupMenuClient {
-#else
 class RenderMenuList : public RenderDeprecatedFlexibleBox,
                        private PopupMenuClient {
-#endif
-
  public:
   RenderMenuList(Element*);
   virtual ~RenderMenuList();
@@ -115,13 +109,11 @@ class RenderMenuList : public RenderDeprecatedFlexibleBox,
                                                 ScrollbarOrientation,
                                                 ScrollbarControlSize);
 
-#if ENABLE(NO_LISTBOX_RENDERING)
   virtual void listBoxSelectItem(int listIndex,
                                  bool allowMultiplySelections,
                                  bool shift,
                                  bool fireOnChangeNow = true);
   virtual bool multiple();
-#endif
 
   virtual bool hasLineIfEmpty() const { return true; }
 

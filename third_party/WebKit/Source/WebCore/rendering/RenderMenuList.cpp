@@ -350,7 +350,6 @@ void RenderMenuList::valueChanged(unsigned listIndex, bool fireOnChange) {
                                fireOnChange);
 }
 
-#if ENABLE(NO_LISTBOX_RENDERING)
 void RenderMenuList::listBoxSelectItem(int listIndex,
                                        bool allowMultiplySelections,
                                        bool shift,
@@ -362,7 +361,6 @@ void RenderMenuList::listBoxSelectItem(int listIndex,
 bool RenderMenuList::multiple() {
   return toHTMLSelectElement(node())->multiple();
 }
-#endif
 
 void RenderMenuList::didSetSelectedIndex(int listIndex) {
   didUpdateActiveOption(
