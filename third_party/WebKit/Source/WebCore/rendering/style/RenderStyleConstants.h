@@ -234,6 +234,7 @@ enum EFlexAlign {
   AlignBaseline
 };
 enum EFlexFlow { FlowRow, FlowRowReverse, FlowColumn, FlowColumnReverse };
+enum EFlexWrap { FlexNoWrap, FlexWrap, FlexWrapReverse };
 
 enum ETextSecurity { TSNONE, TSDISC, TSCIRCLE, TSSQUARE };
 

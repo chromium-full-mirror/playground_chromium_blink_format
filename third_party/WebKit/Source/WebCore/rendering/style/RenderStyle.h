@@ -1007,6 +1007,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
   bool isColumnFlexFlow() const {
     return flexFlow() == FlowColumn || flexFlow() == FlowColumnReverse;
   }
+  EFlexWrap flexWrap() const {
+    return static_cast<EFlexWrap>(
+        rareNonInheritedData->m_flexibleBox->m_flexWrap);
+  }
 
 #if ENABLE(CSS_GRID_LAYOUT)
   const Vector<Length>& gridColumns() const {
@@ -1860,6 +1864,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFlexFlow(EFlexFlow flow) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexFlow, flow);
   }
+  void setFlexWrap(EFlexWrap w) {
+    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexWrap, w);
+  }
 #if ENABLE(CSS_GRID_LAYOUT)
   void setGridColumns(const Vector<Length>& lengths) {
     SET_VAR(rareNonInheritedData.access()->m_grid, m_gridColumns, lengths);
@@ -2421,6 +2428,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static EFlexPack initialFlexPack() { return PackStart; }
   static EFlexAlign initialFlexAlign() { return AlignStretch; }
   static EFlexFlow initialFlexFlow() { return FlowRow; }
+  static EFlexWrap initialFlexWrap() { return FlexNoWrap; }
   static int initialMarqueeLoopCount() { return -1; }
   static int initialMarqueeSpeed() { return 85; }
   static Length initialMarqueeIncrement() { return Length(6, Fixed); }
