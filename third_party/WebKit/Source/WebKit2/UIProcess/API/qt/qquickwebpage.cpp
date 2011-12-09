@@ -284,6 +284,7 @@ QSGNode* QQuickWebPage::updatePaintNode(QSGNode* oldNode,
 
 void QQuickWebPagePrivate::resetPaintNode() {
   m_paintNode = 0;
+  pageProxy->purgeGLResources();
 }
 
 QQuickWebPagePrivate::~QQuickWebPagePrivate() {

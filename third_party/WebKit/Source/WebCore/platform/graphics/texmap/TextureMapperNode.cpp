@@ -695,6 +695,13 @@ void TextureMapperNode::removeContentsTile(int id) {
   m_externallyManagedTiles.remove(id);
 }
 
+void TextureMapperNode::purgeNodeTexturesRecursive() {
+  m_externallyManagedTiles.clear();
+
+  for (int i = m_children.size() - 1; i >= 0; --i)
+    m_children[i]->purgeNodeTexturesRecursive();
+}
+
 void TextureMapperNode::setTileBackBufferTextureForDirectlyCompositedImage(
     int id,
     const IntRect& sourceRect,

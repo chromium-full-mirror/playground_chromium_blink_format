@@ -176,6 +176,7 @@ class TextureMapperNode {
       BitmapTexture*);
   void clearAllDirectlyCompositedImageTiles();
   bool collectVisibleContentsRects(NodeRectMap&, const FloatRect&);
+  void purgeNodeTexturesRecursive();
 #endif
   void setID(int id) { m_id = id; }
   int id() const { return m_id; }

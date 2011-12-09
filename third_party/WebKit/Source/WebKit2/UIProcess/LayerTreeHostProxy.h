@@ -57,6 +57,7 @@ class LayerTreeHostProxy : public GraphicsLayerClient {
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
   void paintToCurrentGLContext(const TransformationMatrix&, float);
+  void purgeGLResources();
   void setVisibleContentsRectAndScale(const IntRect&, float);
   void setVisibleContentRectTrajectoryVector(const FloatPoint&);
 #if USE(TILED_BACKING_STORE)

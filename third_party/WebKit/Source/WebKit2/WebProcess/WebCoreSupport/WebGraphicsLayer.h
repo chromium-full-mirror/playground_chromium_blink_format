@@ -137,6 +137,8 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer
   void updateTileBuffersRecursively();
   void setContentsScale(float);
   void updateContentBuffers();
+  void purgeBackingStores();
+  void recreateBackingStoreIfNeeded();
 #endif
 
  private:

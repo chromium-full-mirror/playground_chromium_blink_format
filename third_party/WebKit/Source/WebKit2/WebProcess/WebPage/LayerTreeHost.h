@@ -89,6 +89,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   virtual void setVisibleContentRectForLayer(int layerID,
                                              const WebCore::IntRect&) {}
   virtual void renderNextFrame() {}
+  virtual void purgeBackingStores() {}
   virtual void didReceiveLayerTreeHostMessage(CoreIPC::Connection*,
                                               CoreIPC::MessageID,
                                               CoreIPC::ArgumentDecoder*);
