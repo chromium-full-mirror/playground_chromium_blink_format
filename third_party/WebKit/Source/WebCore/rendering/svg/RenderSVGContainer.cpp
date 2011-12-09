@@ -49,11 +49,11 @@ void RenderSVGContainer::layout() {
   // RenderSVGRoot disables layoutState for the SVG rendering tree.
   ASSERT(!view()->layoutStateEnabled());
 
-  // Allow RenderSVGViewportContainer to update its viewport.
-  calcViewport();
-
   LayoutRepainter repainter(*this,
                             checkForRepaintDuringLayout() || selfWillPaint());
+
+  // Allow RenderSVGViewportContainer to update its viewport.
+  calcViewport();
 
   // Allow RenderSVGTransformableContainer to update its transform.
   bool updatedTransform = calculateLocalTransform();
