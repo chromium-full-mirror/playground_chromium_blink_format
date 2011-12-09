@@ -77,7 +77,6 @@ class QtWebPageEventHandler : public QObject {
   bool handleMouseMoveEvent(QMouseEvent*);
   bool handleMousePressEvent(QMouseEvent*);
   bool handleMouseReleaseEvent(QMouseEvent*);
-  bool handleMouseDoubleClickEvent(QMouseEvent*);
   bool handleWheelEvent(QWheelEvent*);
   bool handleHoverLeaveEvent(QHoverEvent*);
   bool handleHoverMoveEvent(QHoverEvent*);
@@ -90,8 +89,10 @@ class QtWebPageEventHandler : public QObject {
 
   void touchEvent(QTouchEvent*);
 
-  QPoint m_tripleClick;
-  QBasicTimer m_tripleClickTimer;
+  QPoint m_lastClick;
+  QBasicTimer m_clickTimer;
+  Qt::MouseButton m_previousClickButton;
+  int m_clickCount;
 };
 
 #endif /* QtWebPageEventHandler_h */
