@@ -957,13 +957,14 @@ inline void CSSStyleSelector::initForStyleResolve(Element* e,
 
 void CSSStyleSelector::initForRegionStyling(RenderRegion* region) {
   setRegionForStyling(region);
+
+  if (!region)
+    return;
+
   // Mark that the set of rules comes from region styling since we need to
   // filter
   // the properties that can be applied.
   m_regionRules = adoptPtr(new RuleSet(true));
-
-  if (!region)
-    return;
 
   // From all the region style rules, select those that apply to the specified
   // region.
