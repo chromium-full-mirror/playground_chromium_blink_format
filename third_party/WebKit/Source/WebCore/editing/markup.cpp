@@ -50,6 +50,7 @@
 #include "HTMLBodyElement.h"
 #include "HTMLElement.h"
 #include "HTMLNames.h"
+#include "HTMLTextFormControlElement.h"
 #include "KURL.h"
 #include "MarkupAccumulator.h"
 #include "Range.h"
@@ -1025,6 +1026,7 @@ PassRefPtr<DocumentFragment> createFragmentFromText(Range* context,
       blockNode && blockNode->isElementNode() && !block->hasTagName(bodyTag) &&
       !block->hasTagName(htmlTag) &&
       block != editableRootForPosition(context->startPosition());
+  bool useLineBreak = enclosingTextFormControl(context->startPosition());
 
   Vector<String> list;
   string.split('\n', true, list);  // true gets us empty strings in the list
@@ -1037,6 +1039,9 @@ PassRefPtr<DocumentFragment> createFragmentFromText(Range* context,
       // For last line, use the "magic BR" rather than a P.
       element = createBreakElement(document);
       element->setAttribute(classAttr, AppleInterchangeNewline);
+    } else if (useLineBreak) {
+      element = createBreakElement(document);
+      fillContainerFromString(fragment.get(), s);
     } else {
       if (useClonesOfEnclosingBlock)
         element = block->cloneElementWithoutChildren();
