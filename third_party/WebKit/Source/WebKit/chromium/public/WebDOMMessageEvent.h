@@ -32,6 +32,7 @@
 
 #include "WebDOMEvent.h"
 #include "WebMessagePortChannel.h"
+#include "platform/WebSerializedScriptValue.h"
 
 #if WEBKIT_IMPLEMENTATION
 namespace WebCore {
@@ -43,7 +44,6 @@ namespace WebKit {
 
 class WebFrame;
 class WebString;
-class WebSerializedScriptValue;
 
 class WebDOMMessageEvent : public WebDOMEvent {
  public:
@@ -55,6 +55,9 @@ class WebDOMMessageEvent : public WebDOMEvent {
       const WebString& origin,
       const WebFrame* sourceFrame,
       const WebString& lastEventId);
+
+  WEBKIT_EXPORT WebSerializedScriptValue data() const;
+  WEBKIT_EXPORT WebString origin() const;
 };
 
 }  // namespace WebKit

@@ -69,4 +69,12 @@ void WebDOMMessageEvent::initMessageEvent(
                                            window, ports.release());
 }
 
+WebSerializedScriptValue WebDOMMessageEvent::data() const {
+  return WebSerializedScriptValue(constUnwrap<MessageEvent>()->data());
+}
+
+WebString WebDOMMessageEvent::origin() const {
+  return WebString(constUnwrap<MessageEvent>()->origin());
+}
+
 }  // namespace WebKit
