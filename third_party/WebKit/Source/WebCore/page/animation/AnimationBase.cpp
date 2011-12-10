@@ -449,6 +449,27 @@ class RefCountedPropertyWrapper : public PropertyWrapperGetter<T*> {
   void (RenderStyle::*m_setter)(PassRefPtr<T>);
 };
 
+class StyleImagePropertyWrapper : public RefCountedPropertyWrapper<StyleImage> {
+ public:
+  StyleImagePropertyWrapper(int prop,
+                            StyleImage* (RenderStyle::*getter)() const,
+                            void (RenderStyle::*setter)(PassRefPtr<StyleImage>))
+      : RefCountedPropertyWrapper<StyleImage>(prop, getter, setter) {}
+
+  virtual bool equals(const RenderStyle* a, const RenderStyle* b) const {
+    // If the style pointers are the same, don't bother doing the test.
+    // If either is null, return false. If both are null, return true.
+    if (a == b)
+      return true;
+    if (!a || !b)
+      return false;
+
+    StyleImage* imageA = (a->*m_getter)();
+    StyleImage* imageB = (b->*m_getter)();
+    return StyleImage::imagesEquivalent(imageA, imageB);
+  }
+};
+
 #if USE(ACCELERATED_COMPOSITING)
 class PropertyWrapperAcceleratedOpacity : public PropertyWrapper<float> {
  public:
@@ -780,6 +801,28 @@ class FillLayerRefCountedPropertyWrapper
   void (FillLayer::*m_setter)(PassRefPtr<T>);
 };
 
+class FillLayerStyleImagePropertyWrapper
+    : public FillLayerRefCountedPropertyWrapper<StyleImage> {
+ public:
+  FillLayerStyleImagePropertyWrapper(
+      StyleImage* (FillLayer::*getter)() const,
+      void (FillLayer::*setter)(PassRefPtr<StyleImage>))
+      : FillLayerRefCountedPropertyWrapper<StyleImage>(getter, setter) {}
+
+  virtual bool equals(const FillLayer* a, const FillLayer* b) const {
+    // If the style pointers are the same, don't bother doing the test.
+    // If either is null, return false. If both are null, return true.
+    if (a == b)
+      return true;
+    if (!a || !b)
+      return false;
+
+    StyleImage* imageA = (a->*m_getter)();
+    StyleImage* imageB = (b->*m_getter)();
+    return StyleImage::imagesEquivalent(imageA, imageB);
+  }
+};
+
 class FillLayersPropertyWrapper : public PropertyWrapperBase {
  public:
   typedef const FillLayer* (RenderStyle::*LayersGetter)() const;
@@ -809,9 +852,8 @@ class FillLayersPropertyWrapper : public PropertyWrapperBase {
             &FillLayer::sizeLength, &FillLayer::setSizeLength);
         break;
       case CSSPropertyBackgroundImage:
-        m_fillLayerPropertyWrapper =
-            new FillLayerRefCountedPropertyWrapper<StyleImage>(
-                &FillLayer::image, &FillLayer::setImage);
+        m_fillLayerPropertyWrapper = new FillLayerStyleImagePropertyWrapper(
+            &FillLayer::image, &FillLayer::setImage);
         break;
     }
   }
@@ -1052,21 +1094,21 @@ void AnimationBase::ensurePropertyMap() {
     gPropertyWrappers->append(new FillLayersPropertyWrapper(
         CSSPropertyBackgroundImage, &RenderStyle::backgroundLayers,
         &RenderStyle::accessBackgroundLayers));
-    gPropertyWrappers->append(new RefCountedPropertyWrapper<StyleImage>(
+    gPropertyWrappers->append(new StyleImagePropertyWrapper(
         CSSPropertyListStyleImage, &RenderStyle::listStyleImage,
         &RenderStyle::setListStyleImage));
-    gPropertyWrappers->append(new RefCountedPropertyWrapper<StyleImage>(
+    gPropertyWrappers->append(new StyleImagePropertyWrapper(
         CSSPropertyWebkitMaskImage, &RenderStyle::maskImage,
         &RenderStyle::setMaskImage));
 
-    gPropertyWrappers->append(new RefCountedPropertyWrapper<StyleImage>(
+    gPropertyWrappers->append(new StyleImagePropertyWrapper(
         CSSPropertyBorderImageSource, &RenderStyle::borderImageSource,
         &RenderStyle::setBorderImageSource));
     gPropertyWrappers->append(new PropertyWrapper<const NinePieceImage&>(
         CSSPropertyBorderImage, &RenderStyle::borderImage,
         &RenderStyle::setBorderImage));
 
-    gPropertyWrappers->append(new RefCountedPropertyWrapper<StyleImage>(
+    gPropertyWrappers->append(new StyleImagePropertyWrapper(
         CSSPropertyWebkitMaskBoxImageSource, &RenderStyle::maskBoxImageSource,
         &RenderStyle::setMaskBoxImageSource));
     gPropertyWrappers->append(new PropertyWrapper<const NinePieceImage&>(
