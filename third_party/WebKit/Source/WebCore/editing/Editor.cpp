@@ -953,6 +953,7 @@ void Editor::appliedEditing(PassRefPtr<CompositeEditCommand> cmd) {
       client()->registerCommandForUndo(
           toCompositeEditCommand(m_lastEditCommand.get())->ensureComposition());
   }
+
   respondToChangedContents(newSelection);
 }
 

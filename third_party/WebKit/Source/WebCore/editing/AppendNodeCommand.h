@@ -40,8 +40,12 @@ class AppendNodeCommand : public SimpleEditCommand {
  private:
   AppendNodeCommand(PassRefPtr<ContainerNode> parent, PassRefPtr<Node>);
 
-  virtual void doApply();
-  virtual void doUnapply();
+  virtual void doApply() OVERRIDE;
+  virtual void doUnapply() OVERRIDE;
+
+#ifndef NDEBUG
+  virtual void getNodesInCommand(HashSet<Node*>&) OVERRIDE;
+#endif
 
   RefPtr<ContainerNode> m_parent;
   RefPtr<Node> m_node;

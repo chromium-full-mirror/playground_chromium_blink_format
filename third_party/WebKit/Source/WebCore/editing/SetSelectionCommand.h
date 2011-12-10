@@ -42,8 +42,13 @@ class SetSelectionCommand : public SimpleEditCommand {
  private:
   SetSelectionCommand(const VisibleSelection&,
                       FrameSelection::SetSelectionOptions);
-  virtual void doApply();
-  virtual void doUnapply();
+
+  virtual void doApply() OVERRIDE;
+  virtual void doUnapply() OVERRIDE;
+
+#ifndef NDEBUG
+  virtual void getNodesInCommand(HashSet<Node*>&) OVERRIDE {}
+#endif
 
   FrameSelection::SetSelectionOptions m_options;
   VisibleSelection m_selectionToSet;

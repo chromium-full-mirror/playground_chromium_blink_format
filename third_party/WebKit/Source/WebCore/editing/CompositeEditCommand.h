@@ -48,6 +48,10 @@ class EditCommandComposition : public EditCommand {
   virtual void doReapply() OVERRIDE;
   void append(SimpleEditCommand*);
 
+#ifndef NDEBUG
+  virtual void getNodesInCommand(HashSet<Node*>&) OVERRIDE;
+#endif
+
  private:
   EditCommandComposition(Document* document,
                          const VisibleSelection& startingSelection,

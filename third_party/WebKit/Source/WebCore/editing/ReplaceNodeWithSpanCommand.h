@@ -51,8 +51,12 @@ class ReplaceNodeWithSpanCommand : public SimpleEditCommand {
  private:
   ReplaceNodeWithSpanCommand(PassRefPtr<HTMLElement>);
 
-  virtual void doApply();
-  virtual void doUnapply();
+  virtual void doApply() OVERRIDE;
+  virtual void doUnapply() OVERRIDE;
+
+#ifndef NDEBUG
+  virtual void getNodesInCommand(HashSet<Node*>&) OVERRIDE;
+#endif
 
   RefPtr<HTMLElement> m_elementToReplace;
   RefPtr<HTMLElement> m_spanElement;
