@@ -25,6 +25,7 @@
 #if defined(HAVE_WEBKIT2)
 #include "qquickwebpage_p.h"
 #include "qquickwebview_p.h"
+#include "qwebnavigationrequest_p.h"
 #include "qwebpermissionrequest_p.h"
 #include "qwebpreferences_p.h"
 
@@ -60,6 +61,9 @@ class WebKitQmlPlugin : public QDeclarativeExtensionPlugin {
     qmlRegisterUncreatableType<QWebPermissionRequest>(
         uri, 3, 0, "PermissionRequest",
         QObject::tr("Cannot create separate instance of PermissionRequest"));
+    qmlRegisterUncreatableType<QWebNavigationRequest>(
+        uri, 3, 0, "NavigationRequest",
+        QObject::tr("Cannot create separate instance of NavigationRequest"));
 #endif
   }
 };
