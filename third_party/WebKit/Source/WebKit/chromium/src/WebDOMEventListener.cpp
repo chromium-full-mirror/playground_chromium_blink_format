@@ -53,15 +53,15 @@ void WebDOMEventListener::notifyEventListenerDeleted(
 EventListenerWrapper* WebDOMEventListener::createEventListenerWrapper(
     const WebString& eventType,
     bool useCapture,
-    Node* node) {
-  return m_private->createEventListenerWrapper(eventType, useCapture, node);
+    EventTarget* target) {
+  return m_private->createEventListenerWrapper(eventType, useCapture, target);
 }
 
 EventListenerWrapper* WebDOMEventListener::getEventListenerWrapper(
     const WebString& eventType,
     bool useCapture,
-    Node* node) {
-  return m_private->getEventListenerWrapper(eventType, useCapture, node);
+    EventTarget* target) {
+  return m_private->getEventListenerWrapper(eventType, useCapture, target);
 }
 
 }  // namespace WebKit

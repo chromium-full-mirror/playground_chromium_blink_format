@@ -35,7 +35,7 @@
 
 #if WEBKIT_IMPLEMENTATION
 namespace WebCore {
-class Node;
+class EventTarget;
 }
 #endif
 
@@ -59,10 +59,10 @@ class WebDOMEventListener {
   void notifyEventListenerDeleted(EventListenerWrapper*);
   EventListenerWrapper* createEventListenerWrapper(const WebString& eventType,
                                                    bool useCapture,
-                                                   WebCore::Node* node);
+                                                   WebCore::EventTarget*);
   EventListenerWrapper* getEventListenerWrapper(const WebString& eventType,
                                                 bool useCapture,
-                                                WebCore::Node* node);
+                                                WebCore::EventTarget*);
 #endif
 
  private:
