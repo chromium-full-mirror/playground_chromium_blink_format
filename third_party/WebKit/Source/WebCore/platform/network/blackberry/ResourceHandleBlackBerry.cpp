@@ -117,11 +117,6 @@ bool ResourceHandle::start(NetworkingContext* context) {
                                               d->m_defersLoading);
 }
 
-bool ResourceHandle::supportsBufferedData() {
-  notImplemented();
-  return false;
-}
-
 void ResourceHandle::pauseLoad(bool pause) {
   if (NetworkManager::instance())
     NetworkManager::instance()->pauseLoad(this, pause);
@@ -193,11 +188,6 @@ void ResourceHandle::loadResourceSynchronously(NetworkingContext* context,
   error = syncLoader.resourceError();
   data = syncLoader.data();
   response = syncLoader.resourceResponse();
-}
-
-PassRefPtr<SharedBuffer> ResourceHandle::bufferedData() {
-  notImplemented();
-  return 0;
 }
 
 }  // namespace WebCore
