@@ -97,7 +97,6 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(
       return v8::Undefined();
 #endif
 
-#if ENABLE(WEBGL) || ENABLE(BLOB)
     case XMLHttpRequest::ResponseTypeArrayBuffer: {
       ExceptionCode ec = 0;
       ArrayBuffer* arrayBuffer = xmlHttpRequest->responseArrayBuffer(ec);
@@ -107,7 +106,6 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(
       }
       return toV8(arrayBuffer);
     }
-#endif
   }
 
   return v8::Undefined();
