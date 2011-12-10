@@ -98,8 +98,8 @@ void SharedMemory::Handle::adoptFromAttachment(int fileDescriptor,
 
 PassRefPtr<SharedMemory> SharedMemory::create(size_t size) {
 #if PLATFORM(QT)
-  QString tempName = QDir::temp().filePath(QLatin1String("qwkshm.XXXXXX"));
-  QByteArray tempNameCSTR = tempName.toLocal8Bit();
+  QByteArray tempNameCSTR("/qwkshm.");
+  tempNameCSTR += QByteArray::number(qrand(), 36);
   char* tempNameC = tempNameCSTR.data();
 #elif PLATFORM(GTK)
   GOwnPtr<gchar> tempName(
@@ -108,6 +108,13 @@ PassRefPtr<SharedMemory> SharedMemory::create(size_t size) {
 #endif
 
   int fileDescriptor;
+#if PLATFORM(QT)
+  while ((fileDescriptor = shm_open(tempNameC, O_CREAT | O_CLOEXEC | O_RDWR,
+                                    S_IRUSR | S_IWUSR)) == -1) {
+    if (errno != EINTR)
+      return 0;
+  }
+#else
   while ((fileDescriptor = mkstemp(tempNameC)) == -1) {
     if (errno != EINTR)
       return 0;
@@ -120,12 +127,16 @@ PassRefPtr<SharedMemory> SharedMemory::create(size_t size) {
       return 0;
     }
   }
-
+#endif
   while (ftruncate(fileDescriptor, size) == -1) {
     if (errno != EINTR) {
       while (close(fileDescriptor) == -1 && errno == EINTR) {
       }
+#if PLATFORM(QT)
+      shm_unlink(tempNameC);
+#else
       unlink(tempNameC);
+#endif
       return 0;
     }
   }
@@ -135,11 +146,19 @@ PassRefPtr<SharedMemory> SharedMemory::create(size_t size) {
   if (data == MAP_FAILED) {
     while (close(fileDescriptor) == -1 && errno == EINTR) {
     }
+#if PLATFORM(QT)
+    shm_unlink(tempNameC);
+#else
     unlink(tempNameC);
+#endif
     return 0;
   }
 
+#if PLATFORM(QT)
+  shm_unlink(tempNameC);
+#else
   unlink(tempNameC);
+#endif
 
   RefPtr<SharedMemory> instance = adoptRef(new SharedMemory());
   instance->m_data = data;
