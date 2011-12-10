@@ -28,6 +28,7 @@
 #include "Screen.h"
 #include "IntRect.h"
 #include "FloatRect.h"
+#include "NotImplemented.h"
 #include "Widget.h"
 
 #include <wx/defs.h>
@@ -36,12 +37,13 @@
 
 namespace WebCore {
 
-FloatRect scaleScreenRectToWidget(FloatRect rect, Widget*) {
-  return rect;
+int screenHorizontalDPI(Widget*) {
+  notImplemented();
+  return 0;
 }
-
-FloatRect scaleWidgetRectToScreen(FloatRect rect, Widget*) {
-  return rect;
+int screenVerticalDPI(Widget*) {
+  notImplemented();
+  return 0;
 }
 
 FloatRect screenRect(Widget* widget) {
