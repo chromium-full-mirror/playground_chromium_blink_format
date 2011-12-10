@@ -710,11 +710,18 @@ class ByteCodeParser {
 
       case ArithMul:
         if (m_inlineStackTop->m_profiledBlock->likelyToTakeDeepestSlowCase(
-                m_currentIndex))
+                m_currentIndex)) {
+#if DFG_ENABLE(DEBUG_VERBOSE)
+          printf("Making ArithMul @%u take deepest slow case.\n", nodeIndex);
+#endif
           m_graph[nodeIndex].mergeArithNodeFlags(NodeMayOverflow |
                                                  NodeMayNegZero);
-        else
+        } else {
+#if DFG_ENABLE(DEBUG_VERBOSE)
+          printf("Making ArithMul @%u take faster slow case.\n", nodeIndex);
+#endif
           m_graph[nodeIndex].mergeArithNodeFlags(NodeMayNegZero);
+        }
         break;
 
       default:
@@ -737,6 +744,16 @@ class ByteCodeParser {
     if (!m_inlineStackTop->m_profiledBlock->likelyToTakeSpecialFastCase(
             m_currentIndex))
       return nodeIndex;
+
+#if DFG_ENABLE(DEBUG_VERBOSE)
+    printf(
+        "Making %s @%u safe at bc#%u because special fast-case counter is at "
+        "%u\n",
+        Graph::opName(m_graph[nodeIndex].op), nodeIndex, m_currentIndex,
+        m_inlineStackTop->m_profiledBlock
+            ->specialFastCaseProfileForBytecodeOffset(m_currentIndex)
+            ->m_counter);
+#endif
 
     m_graph[nodeIndex].mergeArithNodeFlags(NodeMayOverflow | NodeMayNegZero);
 
@@ -941,10 +958,11 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
   enum { ConstantFunction, LinkedFunction, UnknownFunction } callType;
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  printf("Slow case count for call at @%lu bc#%u: %u.\n", m_graph.size(),
+  printf("Slow case count for call at @%lu bc#%u: %u/%u.\n", m_graph.size(),
          m_currentIndex, m_inlineStackTop->m_profiledBlock
                              ->rareCaseProfileForBytecodeOffset(m_currentIndex)
-                             ->m_counter);
+                             ->m_counter,
+         m_inlineStackTop->m_profiledBlock->executionEntryCount());
 #endif
 
   if (m_graph.isFunctionConstant(m_codeBlock, callTarget))
@@ -1407,6 +1425,11 @@ void ByteCodeParser::prepareToParseBlock() {
 bool ByteCodeParser::parseBlock(unsigned limit) {
   bool shouldContinueParsing = true;
 
+  Interpreter* interpreter = m_globalData->interpreter;
+  Instruction* instructionsBegin =
+      m_inlineStackTop->m_codeBlock->instructions().begin();
+  unsigned blockBegin = m_currentIndex;
+
   // If we are the first basic block, introduce markers for arguments. This
   // allows
   // us to track if a use of an argument may use the actual argument passed, as
@@ -1427,10 +1450,6 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
     }
   }
 
-  Interpreter* interpreter = m_globalData->interpreter;
-  Instruction* instructionsBegin =
-      m_inlineStackTop->m_codeBlock->instructions().begin();
-  unsigned blockBegin = m_currentIndex;
   while (true) {
     // Don't extend over jump destinations.
     if (m_currentIndex == limit) {
@@ -1933,6 +1952,14 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         StructureStubInfo& stubInfo =
             m_inlineStackTop->m_profiledBlock->getStubInfo(m_currentIndex);
 
+#if DFG_ENABLE(DEBUG_VERBOSE)
+        printf("Slow case count for GetById @%lu bc#%u: %u\n", m_graph.size(),
+               m_currentIndex,
+               m_inlineStackTop->m_profiledBlock
+                   ->rareCaseProfileForBytecodeOffset(m_currentIndex)
+                   ->m_counter);
+#endif
+
         size_t offset = notFound;
         StructureSet structureSet;
         if (stubInfo.seen &&
@@ -2036,6 +2063,14 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
           addToGraph(ForceOSRExit);
 
         bool alreadyGenerated = false;
+
+#if DFG_ENABLE(DEBUG_VERBOSE)
+        printf("Slow case count for PutById @%lu bc#%u: %u\n", m_graph.size(),
+               m_currentIndex,
+               m_inlineStackTop->m_profiledBlock
+                   ->rareCaseProfileForBytecodeOffset(m_currentIndex)
+                   ->m_counter);
+#endif
 
         if (stubInfo.seen &&
             !m_inlineStackTop->m_profiledBlock->likelyToTakeSlowCase(

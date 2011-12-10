@@ -48,8 +48,9 @@ inline bool compile(CompileMode compileMode,
   ASSERT(codeBlock->alternative()->getJITType() == JITCode::BaselineJIT);
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  fprintf(stderr, "DFG compiling code block %p, number of instructions = %u.\n",
-          codeBlock, codeBlock->instructionCount());
+  fprintf(stderr,
+          "DFG compiling code block %p(%p), number of instructions = %u.\n",
+          codeBlock, codeBlock->alternative(), codeBlock->instructionCount());
 #endif
 
   JSGlobalData* globalData = &exec->globalData();
