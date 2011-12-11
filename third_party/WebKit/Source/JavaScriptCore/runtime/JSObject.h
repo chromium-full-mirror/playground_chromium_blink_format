@@ -481,6 +481,8 @@ class JSFinalObject : public JSObject {
   explicit JSFinalObject(JSGlobalData& globalData, Structure* structure)
       : JSObject(globalData, structure, m_inlineStorage) {}
 
+  virtual void vtableAnchor();
+
   static const unsigned StructureFlags = JSObject::StructureFlags;
 
   WriteBarrierBase<Unknown>
