@@ -141,8 +141,6 @@ class WebMouseEvent : public WebEvent {
                 bool didActivateWebView);
 #endif
 
-  WebMouseEvent(const WebMouseEvent&, float pageScaleFactor);
-
   Button button() const { return static_cast<Button>(m_button); }
   const WebCore::IntPoint& position() const { return m_position; }
   const WebCore::IntPoint& globalPosition() const { return m_globalPosition; }
