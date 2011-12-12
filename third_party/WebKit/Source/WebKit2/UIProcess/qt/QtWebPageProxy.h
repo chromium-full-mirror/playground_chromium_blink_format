@@ -23,7 +23,6 @@
 
 #include "DrawingAreaProxy.h"
 #include "QtWebContext.h"
-#include "ShareableBitmap.h"
 #include "ViewportArguments.h"
 #include "WebPageProxy.h"
 #include <wtf/RefPtr.h>
@@ -37,7 +36,6 @@ QT_END_NAMESPACE
 class QtPageClient;
 class QQuickWebPage;
 class QQuickWebView;
-class QtWebError;
 class QtWebPageEventHandler;
 class QWebDownloadItem;
 class QWebNavigationHistory;
@@ -55,20 +53,6 @@ class QtWebPageProxy : public QObject {
   Q_OBJECT
 
  public:
-  enum WebAction {
-    NoWebAction = -1,
-
-    Back,
-    Forward,
-    Stop,
-    Reload,
-
-    Undo,
-    Redo,
-
-    WebActionCount
-  };
-
   QtWebPageProxy(QQuickWebPage*,
                  QQuickWebView*,
                  QtPageClient*,
@@ -96,7 +80,6 @@ class QtWebPageProxy : public QObject {
   bool canUndoRedo(WebPageProxy::UndoOrRedo);
   void executeUndoRedo(WebPageProxy::UndoOrRedo);
 
-  void selectionChanged(bool, bool, bool, bool);
   PassRefPtr<WebKit::WebPopupMenuProxy> createPopupMenuProxy(
       WebKit::WebPageProxy*);
 
@@ -114,7 +97,6 @@ class QtWebPageProxy : public QObject {
   void reload();
 
   void updateNavigationState();
-  void updateEditorActions();
 
   WKPageRef pageRef() const;
 
@@ -174,10 +156,6 @@ class QtWebPageProxy : public QObject {
   RefPtr<WebKit::WebPageProxy> m_webPageProxy;
 
  private:
-#if ENABLE(TOUCH_EVENTS)
-  void doneWithTouchEvent(const NativeWebTouchEvent&, bool wasEventHandled);
-#endif
-
   RefPtr<QtWebContext> m_context;
   OwnPtr<QWebNavigationHistory> m_navigationHistory;
 
