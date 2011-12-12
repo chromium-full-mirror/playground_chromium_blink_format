@@ -55,6 +55,8 @@ class TransformOperations {
     return false;
   }
 
+  bool operationsMatch(const TransformOperations&) const;
+
   void clear() { m_operations.clear(); }
 
   Vector<RefPtr<TransformOperation>>& operations() { return m_operations; }
