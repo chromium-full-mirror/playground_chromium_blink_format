@@ -134,12 +134,13 @@ Vector<HWND> WebConnectionToUIProcess::
 
 // CoreIPC::Connection::QueueClient
 
-bool WebConnectionToUIProcess::willProcessMessageOnClientRunLoop(
+void WebConnectionToUIProcess::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  return m_process->willProcessMessageOnClientRunLoop(connection, messageID,
-                                                      arguments);
+    CoreIPC::ArgumentDecoder* arguments,
+    bool& didHandleMessage) {
+  m_process->didReceiveWebProcessMessageOnConnectionWorkQueue(
+      connection, messageID, arguments, didHandleMessage);
 }
 
 }  // namespace WebKit

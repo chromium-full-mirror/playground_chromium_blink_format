@@ -732,15 +732,16 @@ void WebProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
 
 void WebProcess::syncMessageSendTimedOut(CoreIPC::Connection*) {}
 
-bool WebProcess::willProcessMessageOnClientRunLoop(
+void WebProcess::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  if (messageID.is<CoreIPC::MessageClassWebProcess>())
-    return willProcessWebProcessMessageOnClientRunLoop(connection, messageID,
-                                                       arguments);
-
-  return true;
+    CoreIPC::ArgumentDecoder* arguments,
+    bool& didHandleMessage) {
+  if (messageID.is<CoreIPC::MessageClassWebProcess>()) {
+    didReceiveWebProcessMessageOnConnectionWorkQueue(
+        connection, messageID, arguments, didHandleMessage);
+    return;
+  }
 }
 
 WebFrame* WebProcess::webFrame(uint64_t frameID) const {
