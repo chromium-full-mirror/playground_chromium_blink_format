@@ -2602,6 +2602,18 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                           CSSValueNoLimit>::createHandler());
 
   setPropertyHandler(
+      CSSPropertyWebkitLineGrid,
+      ApplyPropertyString<MapNoneToNull, &RenderStyle::lineGrid,
+                          &RenderStyle::setLineGrid,
+                          &RenderStyle::initialLineGrid>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitLineGridSnap,
+      ApplyPropertyDefault<LineGridSnap, &RenderStyle::lineGridSnap,
+                           LineGridSnap, &RenderStyle::setLineGridSnap,
+                           LineGridSnap,
+                           &RenderStyle::initialLineGridSnap>::createHandler());
+
+  setPropertyHandler(
       CSSPropertyWebkitTextCombine,
       ApplyPropertyDefault<TextCombine, &RenderStyle::textCombine, TextCombine,
                            &RenderStyle::setTextCombine, TextCombine,
