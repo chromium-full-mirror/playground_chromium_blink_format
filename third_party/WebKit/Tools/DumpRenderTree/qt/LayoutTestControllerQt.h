@@ -128,6 +128,7 @@ class LayoutTestController : public QObject {
   void dumpUserGestureInFrameLoadCallbacks();
   void dumpResourceLoadCallbacks();
   void dumpResourceResponseMIMETypes();
+  void dumpWillCacheResponse();
   void dumpHistoryCallbacks();
   void dumpConfigurationForViewport(int deviceDPI,
                                     int deviceWidth,
