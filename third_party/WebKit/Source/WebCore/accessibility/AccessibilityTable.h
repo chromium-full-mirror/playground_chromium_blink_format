@@ -41,7 +41,6 @@
 namespace WebCore {
 
 class AccessibilityTableCell;
-class AccessibilityTableHeaderContainer;
 
 class AccessibilityTable : public AccessibilityRenderObject {
  protected:
@@ -87,7 +86,7 @@ class AccessibilityTable : public AccessibilityRenderObject {
   AccessibilityChildrenVector m_rows;
   AccessibilityChildrenVector m_columns;
 
-  AccessibilityTableHeaderContainer* m_headerContainer;
+  RefPtr<AccessibilityObject> m_headerContainer;
   mutable bool m_isAccessibilityTable;
 
   bool hasARIARole() const;
