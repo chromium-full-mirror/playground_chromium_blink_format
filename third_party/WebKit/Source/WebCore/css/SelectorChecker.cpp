@@ -36,6 +36,7 @@
 #include "FocusController.h"
 #include "Frame.h"
 #include "FrameSelection.h"
+#include "HTMLAnchorElement.h"
 #include "HTMLFrameElementBase.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
@@ -236,18 +237,23 @@ EInsideLink SelectorChecker::determineLinkStateSlowCase(
     Element* element) const {
   ASSERT(element->isLink());
 
-  const AtomicString* attr = linkAttribute(element);
-  if (!attr || attr->isNull())
+  const AtomicString* attribute = linkAttribute(element);
+  if (!attribute || attribute->isNull())
     return NotInsideLink;
 
   // An empty href refers to the document itself which is always visited. It is
   // useful to check this explicitly so
   // that visited links can be tested in platform independent manner, without
   // explicit support in the test harness.
-  if (attr->isEmpty())
+  if (attribute->isEmpty())
     return InsideVisitedLink;
 
-  LinkHash hash = visitedLinkHash(m_document->baseURL(), *attr);
+  LinkHash hash;
+  if (element->hasTagName(aTag))
+    hash = static_cast<HTMLAnchorElement*>(element)->visitedLinkHash();
+  else
+    hash = visitedLinkHash(m_document->baseURL(), *attribute);
+
   if (!hash)
     return InsideUnvisitedLink;
 
@@ -263,7 +269,7 @@ EInsideLink SelectorChecker::determineLinkStateSlowCase(
 
 #if USE(PLATFORM_STRATEGIES)
   return platformStrategies()->visitedLinkStrategy()->isLinkVisited(
-             page, hash, m_document->baseURL(), *attr)
+             page, hash, m_document->baseURL(), *attribute)
              ? InsideVisitedLink
              : InsideUnvisitedLink;
 #else
@@ -1469,8 +1475,12 @@ void SelectorChecker::visitedStateChanged(LinkHash visitedHash) {
   if (!m_linksCheckedForVisitedState.contains(visitedHash))
     return;
   for (Node* node = m_document; node; node = node->traverseNextNode()) {
-    const AtomicString* attr = linkAttribute(node);
-    if (attr && visitedLinkHash(m_document->baseURL(), *attr) == visitedHash)
+    LinkHash hash = 0;
+    if (node->hasTagName(aTag))
+      hash = static_cast<HTMLAnchorElement*>(node)->visitedLinkHash();
+    else if (const AtomicString* attr = linkAttribute(node))
+      hash = visitedLinkHash(m_document->baseURL(), *attr);
+    if (hash == visitedHash)
       node->setNeedsStyleRecalc();
   }
 }

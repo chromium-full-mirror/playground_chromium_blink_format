@@ -51,7 +51,8 @@ HTMLAnchorElement::HTMLAnchorElement(const QualifiedName& tagName,
                                      Document* document)
     : HTMLElement(tagName, document),
       m_wasShiftKeyDownOnMouseDown(false),
-      m_linkRelations(0) {}
+      m_linkRelations(0),
+      m_cachedVisitedLinkHash(0) {}
 
 PassRefPtr<HTMLAnchorElement> HTMLAnchorElement::create(Document* document) {
   return adoptRef(new HTMLAnchorElement(aTag, document));
@@ -233,6 +234,7 @@ void HTMLAnchorElement::parseMappedAttribute(Attribute* attr) {
         attr->setValue(nullAtom);
       }
     }
+    invalidateCachedVisitedLinkHash();
   } else if (attr->name() == nameAttr) {
     invalidateNodeListsCacheAfterAttributeChanged();
   } else if (attr->name() == titleAttr) {
