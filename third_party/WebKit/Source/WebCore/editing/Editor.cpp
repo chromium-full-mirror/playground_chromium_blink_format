@@ -2170,16 +2170,19 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
   TextCheckingParagraph paragraphToCheck(rangeToCheck);
   if (paragraphToCheck.isRangeEmpty() || paragraphToCheck.isEmpty())
     return;
+  RefPtr<Range> paragraphRange = paragraphToCheck.paragraphRange();
 
   bool asynchronous = m_frame && m_frame->settings() &&
                       m_frame->settings()->asynchronousSpellCheckingEnabled() &&
                       !shouldShowCorrectionPanel;
+
+  // In asynchronous mode, we intentionally check paragraph-wide sentence.
+  RefPtr<SpellCheckRequest> request = SpellCheckRequest::create(
+      resolveTextCheckingTypeMask(textCheckingOptions),
+      asynchronous ? paragraphRange : rangeToCheck, paragraphRange);
+
   if (asynchronous) {
-    // In asynchronous mode, we intentionally check paragraph-wide sentence.
-    RefPtr<Range> paragraphRange = paragraphToCheck.paragraphRange();
-    m_spellChecker->requestCheckingFor(SpellCheckRequest::create(
-        resolveTextCheckingTypeMask(textCheckingOptions), paragraphRange,
-        paragraphRange));
+    m_spellChecker->requestCheckingFor(request);
     return;
   }
 
@@ -2188,15 +2191,16 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
                        paragraphToCheck.textLength(),
                        resolveTextCheckingTypeMask(textCheckingOptions),
                        results);
-  markAndReplaceFor(textCheckingOptions, results, rangeToCheck,
-                    paragraphToCheck.paragraphRange());
+  markAndReplaceFor(request, results);
 }
 
-void Editor::markAndReplaceFor(TextCheckingTypeMask textCheckingOptions,
-                               const Vector<TextCheckingResult>& results,
-                               PassRefPtr<Range> checkingRange,
-                               PassRefPtr<Range> paragraphRange) {
-  TextCheckingParagraph paragraph(checkingRange, paragraphRange);
+void Editor::markAndReplaceFor(PassRefPtr<SpellCheckRequest> request,
+                               const Vector<TextCheckingResult>& results) {
+  ASSERT(request);
+
+  TextCheckingTypeMask textCheckingOptions = request->mask();
+  TextCheckingParagraph paragraph(request->checkingRange(),
+                                  request->paragraphRange());
 
   bool shouldMarkSpelling = textCheckingOptions & TextCheckingTypeSpelling;
   bool shouldMarkGrammar = textCheckingOptions & TextCheckingTypeGrammar;
