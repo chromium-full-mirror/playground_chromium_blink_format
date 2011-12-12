@@ -93,7 +93,7 @@ void HTMLLinkElement::setDisabledState(bool disabled) {
     // If we change the disabled state while the sheet is still loading, then we
     // have to
     // perform three checks:
-    if (isLoading()) {
+    if (isStyleSheetLoading()) {
       // Check #1: The sheet becomes disabled while loading.
       if (m_disabledState == Disabled)
         removePendingSheet();
@@ -365,7 +365,7 @@ void HTMLLinkElement::setCSSStyleSheet(const String& href,
   m_sheet->checkLoaded();
 }
 
-bool HTMLLinkElement::isLoading() const {
+bool HTMLLinkElement::isStyleSheetLoading() const {
   if (m_loading)
     return true;
   if (!m_sheet)
@@ -382,7 +382,7 @@ void HTMLLinkElement::linkLoadingErrored() {
 }
 
 bool HTMLLinkElement::sheetLoaded() {
-  if (!isLoading()) {
+  if (!isStyleSheetLoading()) {
     removePendingSheet();
     return true;
   }
