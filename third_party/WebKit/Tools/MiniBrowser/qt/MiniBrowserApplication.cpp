@@ -167,7 +167,8 @@ void MiniBrowserApplication::sendTouchEvent(BrowserWindow* browserWindow) {
                                            QTouchEvent::TouchScreen,
                                            m_touchPoints.values());
 
-  browserWindow->updateVisualMockTouchPoints(m_touchPoints.values());
+  if (!m_windowOptions.useTraditionalDesktopBehavior())
+    browserWindow->updateVisualMockTouchPoints(m_touchPoints.values());
 
   // Get rid of touch-points that are no longer valid
   foreach (const QWindowSystemInterface::TouchPoint& touchPoint,
