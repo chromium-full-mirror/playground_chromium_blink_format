@@ -111,7 +111,8 @@ static bool logCanCacheFrameDecision(Frame* frame, int indentLevel) {
       PCLOG("   -Main document has an error");
       cannotCache = true;
     }
-    if (frame->loader()->subframeLoader()->containsPlugins()) {
+    if (frame->loader()->subframeLoader()->containsPlugins() &&
+        !frame->page()->settings()->pageCacheSupportsPlugins()) {
       PCLOG("   -Frame contains plugins");
       cannotCache = true;
     }
@@ -279,18 +280,9 @@ bool PageCache::canCachePageContainingThisFrame(Frame* frame) {
                 ->documentLoader()
                 ->substituteData()
                 .failingURL()
-                .isEmpty())
-         // FIXME: If we ever change this so that frames with plug-ins will be
-         // cached,
-         // we need to make sure that we don't cache frames that have
-         // outstanding NPObjects
-         // (objects created by the plug-in). Since there is no way to
-         // pause/resume a Netscape plug-in,
-         // they would need to be destroyed and then recreated, and there is no
-         // way that we can recreate
-         // the right NPObjects. See <rdar://problem/5197041> for more
-         // information.
-         && !frame->loader()->subframeLoader()->containsPlugins() &&
+                .isEmpty()) &&
+         (!frame->loader()->subframeLoader()->containsPlugins() ||
+          frame->page()->settings()->pageCacheSupportsPlugins()) &&
          !frame->document()->url().protocolIs("https") &&
          (!frame->domWindow() ||
           !frame->domWindow()->hasEventListeners(eventNames().unloadEvent))

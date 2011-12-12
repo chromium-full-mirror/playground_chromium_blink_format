@@ -163,6 +163,7 @@ Settings::Settings(Page* page)
       m_isDOMPasteAllowed(false),
       m_shrinksStandaloneImagesToFit(true),
       m_usesPageCache(false),
+      m_pageCacheSupportsPlugins(false),
       m_showsURLsInToolTips(false),
       m_showsToolTipOverTruncatedText(false),
       m_forceFTPDirectoryListings(false),

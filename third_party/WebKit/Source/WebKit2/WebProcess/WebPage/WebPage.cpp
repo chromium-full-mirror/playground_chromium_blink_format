@@ -1877,6 +1877,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::localFileContentSniffingEnabledKey()));
   settings->setUsesPageCache(
       store.getBoolValueForKey(WebPreferencesKey::usesPageCacheKey()));
+  settings->setPageCacheSupportsPlugins(store.getBoolValueForKey(
+      WebPreferencesKey::pageCacheSupportsPluginsKey()));
   settings->setAuthorAndUserStylesEnabled(store.getBoolValueForKey(
       WebPreferencesKey::authorAndUserStylesEnabledKey()));
   settings->setPaginateDuringLayoutEnabled(store.getBoolValueForKey(

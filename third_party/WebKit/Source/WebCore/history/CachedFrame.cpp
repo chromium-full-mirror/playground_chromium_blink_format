@@ -157,7 +157,6 @@ CachedFrame::CachedFrame(Frame* frame) : CachedFrameBase(frame) {
   // of the page cache
   m_view->detachCustomScrollbars();
 
-  m_document->documentWillBecomeInactive();
   frame->clearTimers();
   m_document->setInPageCache(true);
   frame->loader()->stopLoading(UnloadEventPolicyUnloadAndPageHide);
@@ -174,6 +173,7 @@ CachedFrame::CachedFrame(Frame* frame) : CachedFrameBase(frame) {
   // those create more objects.
   // FIXME: It's still possible to have objects created after suspending in some
   // cases, see http://webkit.org/b/53733 for more details.
+  m_document->documentWillBecomeInactive();
   m_document->suspendScriptedAnimationControllerCallbacks();
   m_document->suspendActiveDOMObjects(
       ActiveDOMObject::DocumentWillBecomeInactive);
