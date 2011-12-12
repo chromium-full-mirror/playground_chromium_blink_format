@@ -262,7 +262,7 @@ void SimpleEditCommand::addNodeAndDescendants(Node* startNode,
 }
 #endif
 
-void applyCommand(PassRefPtr<EditCommand> command) {
+void applyCommand(PassRefPtr<CompositeEditCommand> command) {
   command->apply();
 }
 
