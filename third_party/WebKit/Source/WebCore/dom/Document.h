@@ -1266,7 +1266,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   int webkitRequestAnimationFrame(PassRefPtr<RequestAnimationFrameCallback>,
                                   Element*);
-  void webkitCancelRequestAnimationFrame(int id);
+  void webkitCancelAnimationFrame(int id);
   void serviceScriptedAnimations(DOMTimeStamp);
 #endif
 

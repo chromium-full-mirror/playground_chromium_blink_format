@@ -295,7 +295,10 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   int webkitRequestAnimationFrame(PassRefPtr<RequestAnimationFrameCallback>,
                                   Element*);
-  void webkitCancelRequestAnimationFrame(int id);
+  void webkitCancelAnimationFrame(int id);
+  void webkitCancelRequestAnimationFrame(int id) {
+    webkitCancelAnimationFrame(id);
+  }
 #endif
 
   // Events

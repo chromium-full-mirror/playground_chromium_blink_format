@@ -5219,7 +5219,7 @@ int Document::webkitRequestAnimationFrame(
                                                          animationElement);
 }
 
-void Document::webkitCancelRequestAnimationFrame(int id) {
+void Document::webkitCancelAnimationFrame(int id) {
   if (!m_scriptedAnimationController)
     return;
   m_scriptedAnimationController->cancelCallback(id);
