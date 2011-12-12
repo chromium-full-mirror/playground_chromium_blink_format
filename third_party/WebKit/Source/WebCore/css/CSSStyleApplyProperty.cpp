@@ -1592,6 +1592,48 @@ class ApplyPropertyFlexFlow {
   }
 };
 
+class ApplyPropertyDisplay {
+ private:
+  static inline bool isValidDisplayValue(CSSStyleSelector* selector,
+                                         EDisplay displayPropertyValue) {
+#if ENABLE(SVG)
+    if (selector->element() && selector->element()->isSVGElement() &&
+        selector->style()->styleType() == NOPSEUDO)
+      return (displayPropertyValue == INLINE || displayPropertyValue == BLOCK ||
+              displayPropertyValue == NONE);
+#endif
+    return true;
+  }
+
+ public:
+  static void applyInheritValue(CSSStyleSelector* selector) {
+    EDisplay display = selector->parentStyle()->display();
+    if (!isValidDisplayValue(selector, display))
+      return;
+    selector->style()->setDisplay(display);
+  }
+
+  static void applyInitialValue(CSSStyleSelector* selector) {
+    selector->style()->setDisplay(RenderStyle::initialDisplay());
+  }
+
+  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+    if (!value->isPrimitiveValue())
+      return;
+
+    EDisplay display = *static_cast<CSSPrimitiveValue*>(value);
+
+    if (!isValidDisplayValue(selector, display))
+      return;
+
+    selector->style()->setDisplay(display);
+  }
+
+  static PropertyHandler createHandler() {
+    return PropertyHandler(&applyInheritValue, &applyInitialValue, &applyValue);
+  }
+};
+
 const CSSStyleApplyProperty&
 CSSStyleApplyProperty::sharedCSSStyleApplyProperty() {
   DEFINE_STATIC_LOCAL(CSSStyleApplyProperty, cssStyleApplyPropertyInstance, ());
@@ -1645,6 +1687,8 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
           &FillLayer::composite, &FillLayer::setComposite,
           &FillLayer::clearComposite, &FillLayer::initialFillComposite,
           &CSSStyleSelector::mapFillComposite>::createHandler());
+
+  setPropertyHandler(CSSPropertyDisplay, ApplyPropertyDisplay::createHandler());
 
   setPropertyHandler(
       CSSPropertyBackgroundImage,
