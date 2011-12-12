@@ -29,6 +29,8 @@
 
 #include "qquickwebpage_p_p.h"
 #include "qquickwebview_p_p.h"
+#include "qwebnavigationhistory_p.h"
+#include "qwebnavigationhistory_p_p.h"
 #include "qwebpreferences_p_p.h"
 
 #include <JavaScriptCore/InitializeThreading.h>
@@ -200,6 +202,10 @@ void QQuickWebViewPrivate::didChangeViewportProperties(
     return;
 
   interactionEngine->applyConstraints(computeViewportConstraints());
+}
+
+void QQuickWebViewPrivate::didChangeBackForwardList() {
+  pageProxy->navigationHistory()->d->reset();
 }
 
 void QQuickWebViewPrivate::scrollPositionRequested(const QPoint& pos) {
@@ -487,6 +493,10 @@ void QQuickWebViewExperimental::setConfirmDialog(
   emit confirmDialogChanged();
 }
 
+QWebNavigationHistory* QQuickWebViewExperimental::navigationHistory() const {
+  return d_ptr->pageProxy->navigationHistory();
+}
+
 QDeclarativeComponent* QQuickWebViewExperimental::promptDialog() const {
   Q_D(const QQuickWebView);
   return d->promptDialog;
@@ -518,6 +528,14 @@ void QQuickWebViewExperimental::setItemSelector(
 bool QQuickWebViewExperimental::useTraditionalDesktopBehaviour() const {
   Q_D(const QQuickWebView);
   return d->useTraditionalDesktopBehaviour;
+}
+
+void QQuickWebViewExperimental::goForwardTo(int index) {
+  d_ptr->pageProxy->goForwardTo(index);
+}
+
+void QQuickWebViewExperimental::goBackTo(int index) {
+  d_ptr->pageProxy->goBackTo(index);
 }
 
 QQuickWebView::QQuickWebView(QQuickItem* parent)

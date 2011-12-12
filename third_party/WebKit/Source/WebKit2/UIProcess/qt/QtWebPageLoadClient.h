@@ -40,6 +40,7 @@ class QtWebPageLoadClient {
   void didSameDocumentNavigationForFrame(const QUrl&);
   void didReceiveTitleForFrame(const QString&);
   void didFirstVisuallyNonEmptyLayoutForFrame();
+  void didChangeBackForwardList();
 
   void dispatchLoadSucceeded();
   void dispatchLoadFailed(WKErrorRef);
@@ -85,6 +86,10 @@ class QtWebPageLoadClient {
                                                      WKFrameRef,
                                                      WKTypeRef userData,
                                                      const void* clientInfo);
+  static void didChangeBackForwardList(WKPageRef,
+                                       WKBackForwardListItemRef,
+                                       WKArrayRef,
+                                       const void* clientInfo);
 
   QQuickWebView* m_webView;
   int m_loadProgress;

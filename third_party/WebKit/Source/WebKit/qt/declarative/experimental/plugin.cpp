@@ -21,6 +21,8 @@
 #include "qquickwebview_p.h"
 #include "qwebdownloaditem_p.h"
 
+#include "qwebnavigationhistory_p.h"
+
 #include <QtDeclarative/qdeclarative.h>
 #include <QtDeclarative/qdeclarativeextensionplugin.h>
 
@@ -47,6 +49,12 @@ class WebKitQmlExperimentalExtensionPlugin
     qmlRegisterUncreatableType<QWebDownloadItem>(
         uri, 3, 0, "DownloadItem",
         QObject::tr("Cannot create separate instance of DownloadItem"));
+    qmlRegisterUncreatableType<QWebNavigationListModel>(
+        uri, 3, 0, "NavigationListModel",
+        QObject::tr("Cannot create separate instance of NavigationListModel"));
+    qmlRegisterUncreatableType<QWebNavigationHistory>(
+        uri, 3, 0, "NavigationHistory",
+        QObject::tr("Cannot create separate instance of NavigationHistory"));
     qmlRegisterExtendedType<QQuickWebView, QQuickWebViewExperimentalExtension>(
         uri, 3, 0, "WebView");
     qmlRegisterUncreatableType<QQuickWebViewExperimental>(

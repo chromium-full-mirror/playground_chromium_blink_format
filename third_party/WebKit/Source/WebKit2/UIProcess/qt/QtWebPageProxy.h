@@ -40,8 +40,8 @@ class QQuickWebView;
 class QtWebError;
 class QtWebPageEventHandler;
 class QWebDownloadItem;
+class QWebNavigationHistory;
 class QWebPreferences;
-class QWKHistory;
 
 namespace WebKit {
 class QtWebContext;
@@ -104,8 +104,10 @@ class QtWebPageProxy : public QObject {
 
   bool canGoBack() const;
   void goBack();
+  void goBackTo(int index);
   bool canGoForward() const;
   void goForward();
+  void goForwardTo(int index);
   bool loading() const;
   void stop();
   bool canReload() const;
@@ -145,7 +147,7 @@ class QtWebPageProxy : public QObject {
   void renderToCurrentGLContext(const WebCore::TransformationMatrix&, float);
   void purgeGLResources();
 
-  QWKHistory* history() const;
+  QWebNavigationHistory* navigationHistory() const;
 
   void contextMenuItemSelected(const WebContextMenuItemData& data) {
     m_webPageProxy->contextMenuItemSelected(data);
@@ -177,7 +179,7 @@ class QtWebPageProxy : public QObject {
 #endif
 
   RefPtr<QtWebContext> m_context;
-  QWKHistory* m_history;
+  OwnPtr<QWebNavigationHistory> m_navigationHistory;
 
   mutable OwnPtr<QWebPreferences> m_preferences;
 
