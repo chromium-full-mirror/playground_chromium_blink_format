@@ -84,6 +84,7 @@ class SubresourceLoader : public ResourceLoader {
   enum SubresourceLoaderState {
     Uninitialized,
     Initialized,
+    Revalidating,
     Finishing,
     Releasing
   };
