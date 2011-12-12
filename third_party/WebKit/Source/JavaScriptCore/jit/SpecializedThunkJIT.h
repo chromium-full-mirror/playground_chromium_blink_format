@@ -47,12 +47,12 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
   }
 
   void loadDoubleArgument(int argument, FPRegisterID dst, RegisterID scratch) {
-    unsigned src = argumentToVirtualRegister(argument);
+    unsigned src = CallFrame::argumentOffset(argument);
     m_failures.append(emitLoadDouble(src, dst, scratch));
   }
 
   void loadCellArgument(int argument, RegisterID dst) {
-    unsigned src = argumentToVirtualRegister(argument);
+    unsigned src = CallFrame::argumentOffset(argument);
     m_failures.append(emitLoadJSCell(src, dst));
   }
 
@@ -63,7 +63,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
   }
 
   void loadInt32Argument(int argument, RegisterID dst, Jump& failTarget) {
-    unsigned src = argumentToVirtualRegister(argument);
+    unsigned src = CallFrame::argumentOffset(argument);
     failTarget = emitLoadInt32(src, dst);
   }
 
@@ -147,11 +147,6 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
   }
 
  private:
-  int argumentToVirtualRegister(unsigned argument) {
-    return -static_cast<int>(RegisterFile::CallFrameHeaderSize +
-                             (m_expectedArgCount - argument));
-  }
-
   void tagReturnAsInt32() {
 #if USE(JSVALUE64)
     orPtr(tagTypeNumberRegister, regT0);

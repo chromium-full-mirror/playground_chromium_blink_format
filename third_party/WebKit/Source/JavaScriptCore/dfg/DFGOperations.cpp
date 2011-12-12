@@ -766,11 +766,11 @@ inline void* linkFor(ExecState* execCallee,
       return 0;
     }
     codeBlock = &functionExecutable->generatedBytecodeFor(kind);
-    if (execCallee->argumentCountIncludingThis() ==
+    if (execCallee->argumentCountIncludingThis() <
         static_cast<size_t>(codeBlock->m_numParameters))
-      codePtr = functionExecutable->generatedJITCodeFor(kind).addressForCall();
-    else
       codePtr = functionExecutable->generatedJITCodeWithArityCheckFor(kind);
+    else
+      codePtr = functionExecutable->generatedJITCodeFor(kind).addressForCall();
   }
   CallLinkInfo& callLinkInfo =
       exec->codeBlock()->getCallLinkInfo(returnAddress);

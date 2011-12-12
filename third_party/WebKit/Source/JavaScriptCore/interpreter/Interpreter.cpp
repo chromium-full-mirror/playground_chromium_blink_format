@@ -396,44 +396,35 @@ ALWAYS_INLINE CallFrame* Interpreter::slideRegisterWindowForCall(
     RegisterFile* registerFile,
     CallFrame* callFrame,
     size_t registerOffset,
-    int argc) {
-  Register* r = callFrame->registers();
-  Register* newEnd = r + registerOffset + newCodeBlock->m_numCalleeRegisters;
+    int argumentCountIncludingThis) {
+  // This ensures enough space for the worst case scenario of zero arguments
+  // passed by the caller.
+  if (!registerFile->grow(callFrame->registers() + registerOffset +
+                          newCodeBlock->m_numParameters +
+                          newCodeBlock->m_numCalleeRegisters))
+    return 0;
 
-  if (LIKELY(argc ==
-             newCodeBlock->m_numParameters)) {  // correct number of arguments
-    if (UNLIKELY(!registerFile->grow(newEnd)))
-      return 0;
-    r += registerOffset;
-  } else if (argc < newCodeBlock->m_numParameters) {  // too few arguments --
-                                                      // fill in the blanks
-    size_t omittedArgCount = newCodeBlock->m_numParameters - argc;
-    registerOffset += omittedArgCount;
-    newEnd += omittedArgCount;
-    if (!registerFile->grow(newEnd))
-      return 0;
-    r += registerOffset;
-
-    Register* argv = r - RegisterFile::CallFrameHeaderSize - omittedArgCount;
-    for (size_t i = 0; i < omittedArgCount; ++i)
-      argv[i] = jsUndefined();
-  } else {  // too many arguments -- copy expected arguments, leaving the extra
-            // arguments behind
-    size_t numParameters = newCodeBlock->m_numParameters;
-    registerOffset += numParameters;
-    newEnd += numParameters;
-
-    if (!registerFile->grow(newEnd))
-      return 0;
-    r += registerOffset;
-
-    Register* argv =
-        r - RegisterFile::CallFrameHeaderSize - numParameters - argc;
-    for (size_t i = 0; i < numParameters; ++i)
-      argv[i + argc] = argv[i];
+  if (argumentCountIncludingThis >= newCodeBlock->m_numParameters) {
+    Register* newCallFrame = callFrame->registers() + registerOffset;
+    return CallFrame::create(newCallFrame);
   }
 
-  return CallFrame::create(r);
+  // Too few arguments -- copy arguments, then fill in missing arguments with
+  // undefined.
+  size_t delta = newCodeBlock->m_numParameters - argumentCountIncludingThis;
+  CallFrame* newCallFrame =
+      CallFrame::create(callFrame->registers() + registerOffset + delta);
+
+  Register* dst = &newCallFrame->uncheckedR(CallFrame::thisArgumentOffset());
+  Register* end = dst - argumentCountIncludingThis;
+  for (; dst != end; --dst)
+    *dst = *(dst - delta);
+
+  end -= delta;
+  for (; dst != end; --dst)
+    *dst = jsUndefined();
+
+  return newCallFrame;
 }
 
 #if ENABLE(INTERPRETER)
@@ -504,8 +495,7 @@ JSValue eval(CallFrame* callFrame) {
       return throwError(callFrame, exceptionValue);
   }
 
-  JSValue thisValue =
-      callerFrame->uncheckedR(callerCodeBlock->thisRegister()).jsValue();
+  JSValue thisValue = callerFrame->thisValue();
   ASSERT(isValidThisObject(thisValue, callFrame));
   Interpreter* interpreter = callFrame->globalData().interpreter;
   return interpreter->execute(eval, callFrame, thisValue, callerScopeChain,
@@ -531,17 +521,10 @@ CallFrame* loadVarargs(CallFrame* callFrame,
       return 0;
     }
 
-    unsigned parameterCount = callFrame->codeBlock()->m_numParameters;
-    Register* src = callFrame->registers() - RegisterFile::CallFrameHeaderSize -
-                    parameterCount;
-    if (argumentCountIncludingThis > parameterCount)
-      src -= argumentCountIncludingThis;
-    Register* dst = callFrame->registers() + firstFreeRegister;
-    dst[0] = thisValue;
-    for (unsigned i = 1; i < argumentCountIncludingThis; ++i)
-      dst[i] = src[i];
-
     newCallFrame->setArgumentCountIncludingThis(argumentCountIncludingThis);
+    newCallFrame->setThisValue(thisValue);
+    for (size_t i = 0; i < callFrame->argumentCount(); ++i)
+      newCallFrame->setArgument(i, callFrame->argument(i));
     return newCallFrame;
   }
 
@@ -553,10 +536,8 @@ CallFrame* loadVarargs(CallFrame* callFrame,
       callFrame->globalData().exception = createStackOverflowError(callFrame);
       return 0;
     }
-    Register* dst = callFrame->registers() + firstFreeRegister;
-    dst[0] = thisValue;
-
     newCallFrame->setArgumentCountIncludingThis(1);
+    newCallFrame->setThisValue(thisValue);
     return newCallFrame;
   }
 
@@ -577,11 +558,9 @@ CallFrame* loadVarargs(CallFrame* callFrame,
       callFrame->globalData().exception = createStackOverflowError(callFrame);
       return 0;
     }
-    Register* dst = callFrame->registers() + firstFreeRegister;
-    dst[0] = thisValue;
-    argsObject->copyToRegisters(callFrame, &dst[1], argCount);
-
     newCallFrame->setArgumentCountIncludingThis(argCount + 1);
+    newCallFrame->setThisValue(thisValue);
+    argsObject->copyToArguments(callFrame, newCallFrame, argCount);
     return newCallFrame;
   }
 
@@ -596,11 +575,9 @@ CallFrame* loadVarargs(CallFrame* callFrame,
       callFrame->globalData().exception = createStackOverflowError(callFrame);
       return 0;
     }
-    Register* dst = callFrame->registers() + firstFreeRegister;
-    dst[0] = thisValue;
-    array->copyToRegisters(callFrame, &dst[1], argCount);
-
     newCallFrame->setArgumentCountIncludingThis(argCount + 1);
+    newCallFrame->setThisValue(thisValue);
+    array->copyToArguments(callFrame, newCallFrame, argCount);
     return newCallFrame;
   }
 
@@ -616,15 +593,13 @@ CallFrame* loadVarargs(CallFrame* callFrame,
     callFrame->globalData().exception = createStackOverflowError(callFrame);
     return 0;
   }
-  Register* dst = callFrame->registers() + firstFreeRegister;
-  dst[0] = thisValue;
-  for (unsigned i = 0; i < argCount; ++i) {
-    dst[i + 1] = asObject(arguments)->get(callFrame, i);
+  newCallFrame->setArgumentCountIncludingThis(argCount + 1);
+  newCallFrame->setThisValue(thisValue);
+  for (size_t i = 0; i < argCount; ++i) {
+    newCallFrame->setArgument(i, asObject(arguments)->get(callFrame, i));
     if (UNLIKELY(callFrame->globalData().exception))
       return 0;
   }
-
-  newCallFrame->setArgumentCountIncludingThis(argCount + 1);
   return newCallFrame;
 }
 
@@ -807,7 +782,7 @@ NEVER_INLINE bool Interpreter::unwindCallFrame(CallFrame*& callFrame,
                                 ->uncheckedR(unmodifiedArgumentsRegister(
                                     oldCodeBlock->argumentsRegister()))
                                 .jsValue())
-      asArguments(arguments)->tearOff(callFrame->globalData());
+      asArguments(arguments)->tearOff(callFrame);
   }
 
   CallFrame* callerFrame = callFrame->callerFrame();
@@ -1148,7 +1123,7 @@ failedJSONP:
   ASSERT(codeBlock->m_numParameters == 1);  // 1 parameter for 'this'.
   newCallFrame->init(codeBlock, 0, scopeChain, CallFrame::noCaller(),
                      codeBlock->m_numParameters, 0);
-  newCallFrame->uncheckedR(newCallFrame->hostThisRegister()) = JSValue(thisObj);
+  newCallFrame->setThisValue(thisObj);
   TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
 
   Profiler** profiler = Profiler::enabledProfilerReference();
@@ -1200,14 +1175,13 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
   int argCount = 1 + args.size();  // implicit "this" parameter
   size_t registerOffset = argCount + RegisterFile::CallFrameHeaderSize;
 
-  if (!m_registerFile.grow(oldEnd + registerOffset))
+  CallFrame* newCallFrame = CallFrame::create(oldEnd + registerOffset);
+  if (!m_registerFile.grow(newCallFrame->registers()))
     return checkedReturn(throwStackOverflowError(callFrame));
 
-  CallFrame* newCallFrame = CallFrame::create(oldEnd);
-  size_t dst = 0;
-  newCallFrame->uncheckedR(0) = thisValue;
+  newCallFrame->setThisValue(thisValue);
   for (size_t i = 0; i < args.size(); ++i)
-    newCallFrame->uncheckedR(++dst) = args.at(i);
+    newCallFrame->setArgument(i, args.at(i));
 
   if (callType == CallTypeJS) {
     ScopeChainNode* callDataScopeChain = callData.js.scopeChain;
@@ -1225,8 +1199,8 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
 
     CodeBlock* newCodeBlock =
         &callData.js.functionExecutable->generatedBytecodeForCall();
-    newCallFrame = slideRegisterWindowForCall(
-        newCodeBlock, &m_registerFile, newCallFrame, registerOffset, argCount);
+    newCallFrame = slideRegisterWindowForCall(newCodeBlock, &m_registerFile,
+                                              newCallFrame, 0, argCount);
     if (UNLIKELY(!newCallFrame)) {
       m_registerFile.shrink(oldEnd);
       return checkedReturn(throwStackOverflowError(callFrame));
@@ -1266,7 +1240,6 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
 
   ASSERT(callType == CallTypeHost);
   ScopeChainNode* scopeChain = callFrame->scopeChain();
-  newCallFrame = CallFrame::create(newCallFrame->registers() + registerOffset);
   newCallFrame->init(0, 0, scopeChain, callFrame->addHostCallFrameFlag(),
                      argCount, function);
 
@@ -1315,10 +1288,10 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
   if (!m_registerFile.grow(oldEnd + registerOffset))
     return checkedReturn(throwStackOverflowError(callFrame));
 
-  CallFrame* newCallFrame = CallFrame::create(oldEnd);
-  size_t dst = 0;
+  CallFrame* newCallFrame = CallFrame::create(oldEnd + registerOffset);
+  newCallFrame->setThisValue(jsUndefined());
   for (size_t i = 0; i < args.size(); ++i)
-    newCallFrame->uncheckedR(++dst) = args.at(i);
+    newCallFrame->setArgument(i, args.at(i));
 
   if (constructType == ConstructTypeJS) {
     ScopeChainNode* constructDataScopeChain = constructData.js.scopeChain;
@@ -1337,8 +1310,8 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
 
     CodeBlock* newCodeBlock =
         &constructData.js.functionExecutable->generatedBytecodeForConstruct();
-    newCallFrame = slideRegisterWindowForCall(
-        newCodeBlock, &m_registerFile, newCallFrame, registerOffset, argCount);
+    newCallFrame = slideRegisterWindowForCall(newCodeBlock, &m_registerFile,
+                                              newCallFrame, 0, argCount);
     if (UNLIKELY(!newCallFrame)) {
       m_registerFile.shrink(oldEnd);
       return checkedReturn(throwStackOverflowError(callFrame));
@@ -1383,7 +1356,6 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
 
   ASSERT(constructType == ConstructTypeHost);
   ScopeChainNode* scopeChain = callFrame->scopeChain();
-  newCallFrame = CallFrame::create(newCallFrame->registers() + registerOffset);
   newCallFrame->init(0, 0, scopeChain, callFrame->addHostCallFrameFlag(),
                      argCount, constructor);
 
@@ -1420,24 +1392,24 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
     ScopeChainNode* scopeChain) {
   ASSERT(!scopeChain->globalData->exception);
 
-  if (m_reentryDepth >= MaxSmallThreadReentryDepth) {
-    if (m_reentryDepth >= callFrame->globalData().maxReentryDepth) {
-      throwStackOverflowError(callFrame);
-      return CallFrameClosure();
-    }
-  }
+  if (callFrame->globalData().isCollectorBusy())
+    return CallFrameClosure();
 
-  Register* oldEnd = m_registerFile.end();
-  if (!m_registerFile.grow(oldEnd + argumentCountIncludingThis)) {
+  if (m_reentryDepth >= MaxSmallThreadReentryDepth &&
+      m_reentryDepth >= callFrame->globalData().maxReentryDepth) {
     throwStackOverflowError(callFrame);
     return CallFrameClosure();
   }
 
-  CallFrame* newCallFrame = CallFrame::create(oldEnd);
-  // We initialise |this| unnecessarily here for the sake of code clarity
-  size_t dst = 0;
-  for (int i = 0; i < argumentCountIncludingThis; ++i)
-    newCallFrame->uncheckedR(dst++) = jsUndefined();
+  Register* oldEnd = m_registerFile.end();
+  size_t registerOffset =
+      argumentCountIncludingThis + RegisterFile::CallFrameHeaderSize;
+
+  CallFrame* newCallFrame = CallFrame::create(oldEnd + registerOffset);
+  if (!m_registerFile.grow(newCallFrame->registers())) {
+    throwStackOverflowError(callFrame);
+    return CallFrameClosure();
+  }
 
   JSObject* error = functionExecutable->compileForCall(callFrame, scopeChain);
   if (error) {
@@ -1448,9 +1420,7 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
   CodeBlock* codeBlock = &functionExecutable->generatedBytecodeForCall();
 
   newCallFrame = slideRegisterWindowForCall(
-      codeBlock, &m_registerFile, newCallFrame,
-      argumentCountIncludingThis + RegisterFile::CallFrameHeaderSize,
-      argumentCountIncludingThis);
+      codeBlock, &m_registerFile, newCallFrame, 0, argumentCountIncludingThis);
   if (UNLIKELY(!newCallFrame)) {
     throwStackOverflowError(callFrame);
     m_registerFile.shrink(oldEnd);
@@ -1593,7 +1563,7 @@ JSValue Interpreter::execute(EvalExecutable* eval,
   newCallFrame->init(codeBlock, 0, scopeChain,
                      callFrame->addHostCallFrameFlag(),
                      codeBlock->m_numParameters, 0);
-  newCallFrame->uncheckedR(newCallFrame->hostThisRegister()) = thisValue;
+  newCallFrame->setThisValue(thisValue);
 
   TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
 
@@ -3911,15 +3881,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       JSValue subscript = callFrame->r(property).jsValue();
       if (!arguments && subscript.isUInt32() &&
           subscript.asUInt32() < callFrame->argumentCount()) {
-        unsigned arg = subscript.asUInt32() + 1;
-        unsigned numParameters = callFrame->codeBlock()->m_numParameters;
-        if (arg < numParameters)
-          callFrame->uncheckedR(dst) = callFrame->r(
-              arg - RegisterFile::CallFrameHeaderSize - numParameters);
-        else
-          callFrame->uncheckedR(dst) =
-              callFrame->r(arg - RegisterFile::CallFrameHeaderSize -
-                           numParameters - callFrame->argumentCount() - 1);
+        callFrame->uncheckedR(dst) = callFrame->argument(subscript.asUInt32());
         vPC += OPCODE_LENGTH(op_get_argument_by_val);
         NEXT_INSTRUCTION();
       }
@@ -4777,11 +4739,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         ScopeChainNode* scopeChain = callFrame->scopeChain();
         CallFrame* newCallFrame =
             CallFrame::create(callFrame->registers() + registerOffset);
-        if (!registerFile->grow(newCallFrame->registers())) {
-          exceptionValue = createStackOverflowError(callFrame);
-          goto vm_throw;
-        }
-
         newCallFrame->init(0, vPC + OPCODE_LENGTH(op_call), scopeChain,
                            callFrame, argCount, asObject(v));
         JSValue returnValue;
@@ -4918,7 +4875,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
                      callFrame->r(unmodifiedArgumentsRegister(arguments))
                          .jsValue()) {
         if (!codeBlock->isStrictMode())
-          asArguments(argumentsValue)->tearOff(*globalData);
+          asArguments(argumentsValue)->tearOff(callFrame);
       }
 
       vPC += OPCODE_LENGTH(op_tear_off_activation);
@@ -4942,7 +4899,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (JSValue arguments =
               callFrame->r(unmodifiedArgumentsRegister(src1)).jsValue())
-        asArguments(arguments)->tearOff(*globalData);
+        asArguments(arguments)->tearOff(callFrame);
 
       vPC += OPCODE_LENGTH(op_tear_off_arguments);
       NEXT_INSTRUCTION();
@@ -5209,10 +5166,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         ScopeChainNode* scopeChain = callFrame->scopeChain();
         CallFrame* newCallFrame =
             CallFrame::create(callFrame->registers() + registerOffset);
-        if (!registerFile->grow(newCallFrame->registers())) {
-          exceptionValue = createStackOverflowError(callFrame);
-          goto vm_throw;
-        }
         newCallFrame->init(0, vPC + OPCODE_LENGTH(op_construct), scopeChain,
                            callFrame, argCount, asObject(v));
 
@@ -5641,8 +5594,10 @@ JSValue Interpreter::retrieveArguments(CallFrame* callFrame,
     return arguments;
   }
 
-  return Arguments::createAndTearOff(functionCallFrame->globalData(),
-                                     functionCallFrame);
+  Arguments* arguments =
+      Arguments::create(functionCallFrame->globalData(), functionCallFrame);
+  arguments->tearOff(functionCallFrame);
+  return JSValue(arguments);
 }
 
 JSValue Interpreter::retrieveCaller(CallFrame* callFrame,

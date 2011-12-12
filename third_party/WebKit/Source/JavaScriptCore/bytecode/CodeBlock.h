@@ -653,11 +653,11 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
                                     getValueProfileBytecodeOffset>(
         m_valueProfiles, m_valueProfiles.size(), bytecodeOffset);
   }
-  ValueProfile* valueProfileForArgument(int argumentIndex) {
-    int index = argumentIndex;
-    if (static_cast<unsigned>(index) >= m_valueProfiles.size())
+  ValueProfile* valueProfileForArgument(int argument) {
+    size_t index = argument;
+    if (index >= m_valueProfiles.size())
       return 0;
-    ValueProfile* result = valueProfile(argumentIndex);
+    ValueProfile* result = valueProfile(index);
     if (result->m_bytecodeOffset != -1)
       return 0;
     return result;
