@@ -99,6 +99,7 @@ void IDBFactoryBackendProxy::openFromWorker(
     PassRefPtr<SecurityOrigin> prpOrigin,
     WorkerContext* context,
     const String& dataDir) {
+#if ENABLE(WORKERS)
   WebSecurityOrigin origin(prpOrigin);
   if (!allowIDBFromWorkerThread(context, name, origin)) {
     callbacks->onError(WebIDBDatabaseError(
@@ -112,6 +113,7 @@ void IDBFactoryBackendProxy::openFromWorker(
   WebFrame* webFrame = webWorker->view()->mainFrame();
   m_webIDBFactory->open(name, new WebIDBCallbacksImpl(callbacks), origin,
                         webFrame, dataDir);
+#endif
 }
 
 void IDBFactoryBackendProxy::open(const String& name,

@@ -28,6 +28,8 @@
 #include "config.h"
 #include "WebWorkerRunLoop.h"
 
+#if ENABLE(WORKERS)
+
 #include "WorkerRunLoop.h"
 
 using namespace WebCore;
@@ -67,3 +69,5 @@ bool WebWorkerRunLoop::lessThan(const WebWorkerRunLoop& o) const {
   return m_workerRunLoop < o.m_workerRunLoop;
 }
 }
+
+#endif  // ENABLE(WORKERS)
