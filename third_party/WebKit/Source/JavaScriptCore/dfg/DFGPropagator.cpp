@@ -1108,6 +1108,7 @@ class Propagator {
             return index;
           break;
         case PutByVal:
+        case PutByValAlias:
           if (!byValIsPure(node))
             return NoNode;
           if (node.child1() == child1 &&
