@@ -168,6 +168,11 @@ void WebProcess::initialize(CoreIPC::Connection::Identifier serverIdentifier,
 
   m_connection =
       WebConnectionToUIProcess::create(this, serverIdentifier, runLoop);
+
+  m_connection->connection()->addQueueClient(&m_eventDispatcher);
+  m_connection->connection()->addQueueClient(this);
+
+  m_connection->connection()->open();
   m_runLoop = runLoop;
 
   startRandomCrashThreadIfRequested();
