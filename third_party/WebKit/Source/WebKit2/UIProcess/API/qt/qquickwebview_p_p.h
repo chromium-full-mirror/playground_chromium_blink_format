@@ -28,6 +28,7 @@
 #include "QtWebPagePolicyClient.h"
 #include "QtWebPageProxy.h"
 #include "QtWebPageUIClient.h"
+#include "QtWebUndoController.h"
 
 #include "qquickwebview_p.h"
 #include "qquickwebpage_p.h"
@@ -118,6 +119,8 @@ class QQuickWebViewPrivate {
     QSize contentsSize;
     QPoint position;
   };
+
+  QtWebUndoController undoController;
 
   QScopedPointer<QtPageClient> pageClient;
   QScopedPointer<QtWebPageEventHandler> eventHandler;

@@ -76,8 +76,8 @@ QQuickWebViewPrivate::QQuickWebViewPrivate(QQuickWebView* viewport,
       ->setAttribute(QWebPreferencesPrivate::AcceleratedCompositingEnabled,
                      true);
 
-  pageClient->setEventHandler(eventHandler.data());
-  pageClient->setPageProxy(pageProxy.data());
+  pageClient->initialize(pageProxy.data(), eventHandler.data(),
+                         &undoController);
 
   // Creates a page with the page creation parameters.
   pageProxy->init(eventHandler.data());
