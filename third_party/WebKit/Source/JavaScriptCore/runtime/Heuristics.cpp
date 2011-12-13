@@ -68,6 +68,8 @@ double couldTakeSlowCaseThreshold;
 unsigned likelyToTakeSlowCaseMinimumCount;
 unsigned couldTakeSlowCaseMinimumCount;
 
+double osrExitProminenceForFrequentExitSite;
+
 unsigned largeFailCountThresholdBase;
 unsigned largeFailCountThresholdBaseForLoop;
 
@@ -146,6 +148,8 @@ void initializeHeuristics() {
                                           // example for linking or caching.
   SET(likelyToTakeSlowCaseMinimumCount, 100);
   SET(couldTakeSlowCaseMinimumCount, 10);
+
+  SET(osrExitProminenceForFrequentExitSite, 0.3);
 
   SET(largeFailCountThresholdBase, 20);
   SET(largeFailCountThresholdBaseForLoop, 1);

@@ -33,6 +33,7 @@
 #include "CodeOrigin.h"
 #include "CompactJITCodeMap.h"
 #include "DFGCodeBlocks.h"
+#include "DFGExitProfile.h"
 #include "DFGOSREntry.h"
 #include "DFGOSRExit.h"
 #include "EvalCodeCache.h"
@@ -824,6 +825,13 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
                getJITCode().offsetOf(returnAddress.value()))
         ->codeOrigin;
   }
+
+  bool addFrequentExitSite(const DFG::FrequentExitSite& site) {
+    ASSERT(getJITType() == JITCode::BaselineJIT);
+    return m_exitProfile.add(site);
+  }
+
+  DFG::ExitProfile& exitProfile() { return m_exitProfile; }
 #endif
 
   // Constant Pool
@@ -1149,6 +1157,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 #if ENABLE(JIT)
   void reoptimize() {
     ASSERT(replacement() != this);
+    ASSERT(replacement()->alternative() == this);
+    replacement()->tallyFrequentExitSites();
     replacement()->jettison();
     countReoptimization();
     optimizeAfterWarmUp();
@@ -1176,6 +1186,12 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
  private:
   friend class DFGCodeBlocks;
+
+#if ENABLE(DFG_JIT)
+  void tallyFrequentExitSites();
+#else
+  void tallyFrequentExitSites() {}
+#endif
 
 #if !defined(NDEBUG) || ENABLE(OPCODE_SAMPLING)
   void dump(ExecState*,
@@ -1311,6 +1327,11 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   };
 
   OwnPtr<DFGData> m_dfgData;
+
+  // This is relevant to non-DFG code blocks that serve as the profiled code
+  // block
+  // for DFG code blocks.
+  DFG::ExitProfile m_exitProfile;
 #endif
 #if ENABLE(VALUE_PROFILER)
   SegmentedVector<ValueProfile, 8> m_valueProfiles;

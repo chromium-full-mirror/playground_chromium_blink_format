@@ -818,12 +818,12 @@ void SpeculativeJIT::compilePeepHoleObjectEquality(
   GPRReg op2GPR = op2.gpr();
 
   if (!predictionCheck(m_state.forNode(node.child1()).m_type))
-    speculationCheck(JSValueSource::unboxedCell(op1GPR), node.child1(),
+    speculationCheck(BadType, JSValueSource::unboxedCell(op1GPR), node.child1(),
                      m_jit.branchPtr(MacroAssembler::NotEqual,
                                      MacroAssembler::Address(op1GPR),
                                      MacroAssembler::TrustedImmPtr(vptr)));
   if (!predictionCheck(m_state.forNode(node.child2()).m_type))
-    speculationCheck(JSValueSource::unboxedCell(op2GPR), node.child2(),
+    speculationCheck(BadType, JSValueSource::unboxedCell(op2GPR), node.child2(),
                      m_jit.branchPtr(MacroAssembler::NotEqual,
                                      MacroAssembler::Address(op2GPR),
                                      MacroAssembler::TrustedImmPtr(vptr)));
@@ -1091,29 +1091,29 @@ void SpeculativeJIT::checkArgumentTypes() {
     PredictedType predictedType = variableAccessData->prediction();
 #if USE(JSVALUE64)
     if (isInt32Prediction(predictedType))
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branchPtr(MacroAssembler::Below,
                                        JITCompiler::addressFor(virtualRegister),
                                        GPRInfo::tagTypeNumberRegister));
     else if (isArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
                                            GPRInfo::tagMaskRegister));
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
     } else if (isByteArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
                                            GPRInfo::tagMaskRegister));
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(MacroAssembler::NotEqual,
                           MacroAssembler::Address(temp.gpr()),
                           MacroAssembler::TrustedImmPtr(
@@ -1123,17 +1123,17 @@ void SpeculativeJIT::checkArgumentTypes() {
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
       m_jit.xorPtr(TrustedImm32(static_cast<int32_t>(ValueFalse)), temp.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
                               TrustedImm32(static_cast<int32_t>(~1))));
     } else if (isInt8ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
                                            GPRInfo::tagMaskRegister));
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1141,11 +1141,11 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isInt16ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
                                            GPRInfo::tagMaskRegister));
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1153,11 +1153,11 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isInt32ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
                                            GPRInfo::tagMaskRegister));
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1165,11 +1165,11 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isUint8ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
                                            GPRInfo::tagMaskRegister));
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1177,11 +1177,11 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isUint16ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
                                            GPRInfo::tagMaskRegister));
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1189,11 +1189,11 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isUint32ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
                                            GPRInfo::tagMaskRegister));
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1201,11 +1201,11 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isFloat32ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
                                            GPRInfo::tagMaskRegister));
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1213,11 +1213,11 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isFloat64ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
                                            GPRInfo::tagMaskRegister));
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1225,49 +1225,49 @@ void SpeculativeJIT::checkArgumentTypes() {
     }
 #else
     if (isInt32Prediction(predictedType))
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual,
                                       JITCompiler::tagFor(virtualRegister),
                                       TrustedImm32(JSValue::Int32Tag)));
     else if (isArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual, temp.gpr(),
                                       TrustedImm32(JSValue::CellTag)));
       m_jit.load32(JITCompiler::payloadFor(virtualRegister), temp.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
     } else if (isByteArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual, temp.gpr(),
                                       TrustedImm32(JSValue::CellTag)));
       m_jit.load32(JITCompiler::payloadFor(virtualRegister), temp.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(MacroAssembler::NotEqual,
                           MacroAssembler::Address(temp.gpr()),
                           MacroAssembler::TrustedImmPtr(
                               m_jit.globalData()->jsByteArrayVPtr)));
     } else if (isBooleanPrediction(predictedType))
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual,
                                       JITCompiler::tagFor(virtualRegister),
                                       TrustedImm32(JSValue::BooleanTag)));
     else if (isInt8ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual, temp.gpr(),
                                       TrustedImm32(JSValue::CellTag)));
       m_jit.load32(JITCompiler::payloadFor(virtualRegister), temp.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1275,12 +1275,12 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isInt16ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual, temp.gpr(),
                                       TrustedImm32(JSValue::CellTag)));
       m_jit.load32(JITCompiler::payloadFor(virtualRegister), temp.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1288,12 +1288,12 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isInt32ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual, temp.gpr(),
                                       TrustedImm32(JSValue::CellTag)));
       m_jit.load32(JITCompiler::payloadFor(virtualRegister), temp.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1301,12 +1301,12 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isUint8ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual, temp.gpr(),
                                       TrustedImm32(JSValue::CellTag)));
       m_jit.load32(JITCompiler::payloadFor(virtualRegister), temp.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1314,12 +1314,12 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isUint16ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual, temp.gpr(),
                                       TrustedImm32(JSValue::CellTag)));
       m_jit.load32(JITCompiler::payloadFor(virtualRegister), temp.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1327,12 +1327,12 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isUint32ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual, temp.gpr(),
                                       TrustedImm32(JSValue::CellTag)));
       m_jit.load32(JITCompiler::payloadFor(virtualRegister), temp.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1340,12 +1340,12 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isFloat32ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual, temp.gpr(),
                                       TrustedImm32(JSValue::CellTag)));
       m_jit.load32(JITCompiler::payloadFor(virtualRegister), temp.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1353,12 +1353,12 @@ void SpeculativeJIT::checkArgumentTypes() {
     } else if (isFloat64ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
-      speculationCheck(JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::NotEqual, temp.gpr(),
                                       TrustedImm32(JSValue::CellTag)));
       m_jit.load32(JITCompiler::payloadFor(virtualRegister), temp.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          Uncountable, JSValueRegs(), NoNode,
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
               MacroAssembler::TrustedImmPtr(
@@ -1553,14 +1553,14 @@ void SpeculativeJIT::compileGetCharCodeAt(Node& node) {
 
   if (!isStringPrediction(m_state.forNode(node.child1()).m_type)) {
     ASSERT(!(at(node.child1()).prediction() & PredictString));
-    terminateSpeculativeExecution(JSValueRegs(), NoNode);
+    terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
     noResult(m_compileIndex);
     return;
   }
 
   // unsigned comparison so we can filter out negative indices and indices that
   // are too large
-  speculationCheck(JSValueRegs(), NoNode,
+  speculationCheck(Uncountable, JSValueRegs(), NoNode,
                    m_jit.branch32(MacroAssembler::AboveOrEqual, indexReg,
                                   MacroAssembler::Address(
                                       stringReg, JSString::offsetOfLength())));
@@ -1603,14 +1603,14 @@ void SpeculativeJIT::compileGetByValOnString(Node& node) {
 
   if (!isStringPrediction(m_state.forNode(node.child1()).m_type)) {
     ASSERT(!(at(node.child1()).prediction() & PredictString));
-    terminateSpeculativeExecution(JSValueRegs(), NoNode);
+    terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
     noResult(m_compileIndex);
     return;
   }
 
   // unsigned comparison so we can filter out negative indices and indices that
   // are too large
-  speculationCheck(JSValueRegs(), NoNode,
+  speculationCheck(Uncountable, JSValueRegs(), NoNode,
                    m_jit.branch32(MacroAssembler::AboveOrEqual, propertyReg,
                                   MacroAssembler::Address(
                                       baseReg, JSString::offsetOfLength())));
@@ -1639,7 +1639,7 @@ void SpeculativeJIT::compileGetByValOnString(Node& node) {
                scratchReg);
 
   // We only support ascii characters
-  speculationCheck(JSValueRegs(), NoNode,
+  speculationCheck(Uncountable, JSValueRegs(), NoNode,
                    m_jit.branch32(MacroAssembler::AboveOrEqual, scratchReg,
                                   TrustedImm32(0x100)));
 
@@ -1654,7 +1654,7 @@ void SpeculativeJIT::compileGetByValOnString(Node& node) {
   m_jit.loadPtr(MacroAssembler::BaseIndex(smallStringsReg, scratchReg,
                                           MacroAssembler::ScalePtr, 0),
                 scratchReg);
-  speculationCheck(JSValueRegs(), NoNode,
+  speculationCheck(Uncountable, JSValueRegs(), NoNode,
                    m_jit.branchTest32(MacroAssembler::Zero, scratchReg));
   cellResult(scratchReg, m_compileIndex);
 }
@@ -1729,7 +1729,7 @@ void SpeculativeJIT::compilePutByValForByteArray(GPRReg base,
 
   if (!isByteArrayPrediction(m_state.forNode(baseIndex).m_type))
     speculationCheck(
-        JSValueSource::unboxedCell(base), baseIndex,
+        BadType, JSValueSource::unboxedCell(base), baseIndex,
         m_jit.branchPtr(MacroAssembler::NotEqual, MacroAssembler::Address(base),
                         MacroAssembler::TrustedImmPtr(
                             m_jit.globalData()->jsByteArrayVPtr)));
@@ -1739,7 +1739,7 @@ void SpeculativeJIT::compilePutByValForByteArray(GPRReg base,
   if (at(valueIndex).isConstant()) {
     JSValue jsValue = valueOfJSConstant(valueIndex);
     if (!jsValue.isNumber()) {
-      terminateSpeculativeExecution(JSValueRegs(), NoNode);
+      terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
       noResult(m_compileIndex);
       return;
     }
@@ -1806,7 +1806,7 @@ void SpeculativeJIT::compileGetByValOnByteArray(Node& node) {
   GPRReg propertyReg = property.gpr();
 
   if (!isByteArrayPrediction(m_state.forNode(node.child1()).m_type)) {
-    terminateSpeculativeExecution(JSValueRegs(), NoNode);
+    terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
     noResult(m_compileIndex);
     return;
   }
@@ -1820,7 +1820,7 @@ void SpeculativeJIT::compileGetByValOnByteArray(Node& node) {
 
   // unsigned comparison so we can filter out negative indices and indices that
   // are too large
-  speculationCheck(JSValueRegs(), NoNode,
+  speculationCheck(Uncountable, JSValueRegs(), NoNode,
                    m_jit.branch32(MacroAssembler::AboveOrEqual, propertyReg,
                                   MacroAssembler::Address(
                                       storageReg, ByteArray::offsetOfSize())));
@@ -1844,7 +1844,7 @@ void SpeculativeJIT::compileGetTypedArrayLength(
 
   if (needsSpeculationCheck)
     speculationCheck(
-        JSValueSource::unboxedCell(baseGPR), node.child1(),
+        BadType, JSValueSource::unboxedCell(baseGPR), node.child1(),
         m_jit.branchPtr(MacroAssembler::NotEqual,
                         MacroAssembler::Address(baseGPR),
                         MacroAssembler::TrustedImmPtr(descriptor.m_vptr)));
@@ -1874,7 +1874,7 @@ void SpeculativeJIT::compileGetByValOnIntTypedArray(
 
   if (speculationRequirements != NoTypedArrayTypeSpecCheck) {
     ASSERT_NOT_REACHED();
-    terminateSpeculativeExecution(JSValueRegs(), NoNode);
+    terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
     noResult(m_compileIndex);
     return;
   }
@@ -1931,7 +1931,7 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
 
   if (speculationRequirements != NoTypedArrayTypeSpecCheck)
     speculationCheck(
-        JSValueSource::unboxedCell(base), baseIndex,
+        BadType, JSValueSource::unboxedCell(base), baseIndex,
         m_jit.branchPtr(MacroAssembler::NotEqual, MacroAssembler::Address(base),
                         MacroAssembler::TrustedImmPtr(descriptor.m_vptr)));
   GPRTemporary value;
@@ -1940,7 +1940,7 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
   if (at(valueIndex).isConstant()) {
     JSValue jsValue = valueOfJSConstant(valueIndex);
     if (!jsValue.isNumber()) {
-      terminateSpeculativeExecution(JSValueRegs(), NoNode);
+      terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
       noResult(m_compileIndex);
       return;
     }
@@ -2028,7 +2028,7 @@ void SpeculativeJIT::compileGetByValOnFloatTypedArray(
 
   if (speculationRequirements != NoTypedArrayTypeSpecCheck) {
     ASSERT_NOT_REACHED();
-    terminateSpeculativeExecution(JSValueRegs(), NoNode);
+    terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
     noResult(m_compileIndex);
     return;
   }
@@ -2082,7 +2082,7 @@ void SpeculativeJIT::compilePutByValForFloatTypedArray(
 
   if (speculationRequirements != NoTypedArrayTypeSpecCheck)
     speculationCheck(
-        JSValueSource::unboxedCell(base), baseIndex,
+        BadType, JSValueSource::unboxedCell(base), baseIndex,
         m_jit.branchPtr(MacroAssembler::NotEqual, MacroAssembler::Address(base),
                         MacroAssembler::TrustedImmPtr(descriptor.m_vptr)));
 
@@ -2130,7 +2130,8 @@ void SpeculativeJIT::compileInstanceOfForObject(Node&,
   m_jit.loadPtr(
       MacroAssembler::Address(prototypeReg, JSCell::structureOffset()),
       scratchReg);
-  speculationCheck(JSValueRegs(), NoNode, m_jit.branchIfNotObject(scratchReg));
+  speculationCheck(BadType, JSValueRegs(), NoNode,
+                   m_jit.branchIfNotObject(scratchReg));
 
   // Initialize scratchReg with the value being checked.
   m_jit.move(valueReg, scratchReg);
@@ -2299,7 +2300,7 @@ void SpeculativeJIT::compileSoftModulo(Node& node) {
   SpeculateIntegerOperand op2(this, node.child2());
   GPRReg op2Gpr = op2.gpr();
 
-  speculationCheck(JSValueRegs(), NoNode,
+  speculationCheck(Overflow, JSValueRegs(), NoNode,
                    m_jit.branchTest32(JITCompiler::Zero, op2Gpr));
 
 #if CPU(X86) || CPU(X86_64)
@@ -2444,7 +2445,7 @@ void SpeculativeJIT::compileArithMul(Node& node) {
     // domain.
 
     speculationCheck(
-        JSValueRegs(), NoNode,
+        Overflow, JSValueRegs(), NoNode,
         m_jit.branchMul32(MacroAssembler::Overflow, reg1, reg2, result.gpr()));
 
     // Check for negative zero, if the users of this node care about such
@@ -2453,10 +2454,10 @@ void SpeculativeJIT::compileArithMul(Node& node) {
       MacroAssembler::Jump resultNonZero =
           m_jit.branchTest32(MacroAssembler::NonZero, result.gpr());
       speculationCheck(
-          JSValueRegs(), NoNode,
+          NegativeZero, JSValueRegs(), NoNode,
           m_jit.branch32(MacroAssembler::LessThan, reg1, TrustedImm32(0)));
       speculationCheck(
-          JSValueRegs(), NoNode,
+          NegativeZero, JSValueRegs(), NoNode,
           m_jit.branch32(MacroAssembler::LessThan, reg2, TrustedImm32(0)));
       resultNonZero.link(&m_jit);
     }
@@ -2714,7 +2715,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
   PredictedType basePrediction = at(node.child2()).prediction();
   if (!(basePrediction & PredictInt32) && basePrediction) {
     ASSERT_NOT_REACHED();
-    terminateSpeculativeExecution(JSValueRegs(), NoNode);
+    terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
     noResult(m_compileIndex);
     return;
   }
@@ -2724,7 +2725,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
   if (at(node.child1()).prediction() == PredictString) {
     if (!isStringPrediction(m_state.forNode(node.child1()).m_type))
       speculationCheck(
-          JSValueSource::unboxedCell(baseReg), node.child1(),
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(baseReg),
               MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsStringVPtr)));
@@ -2733,7 +2734,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
                   storageReg);
 
     // Speculate that we're not accessing a rope
-    speculationCheck(JSValueRegs(), NoNode,
+    speculationCheck(Uncountable, JSValueRegs(), NoNode,
                      m_jit.branchTest32(MacroAssembler::Zero, storageReg));
 
     m_jit.loadPtr(MacroAssembler::Address(storageReg, StringImpl::dataOffset()),
@@ -2741,7 +2742,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
   } else if (at(node.child1()).shouldSpeculateByteArray()) {
     if (!isByteArrayPrediction(m_state.forNode(node.child1()).m_type))
       speculationCheck(
-          JSValueSource::unboxedCell(baseReg), node.child1(),
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(MacroAssembler::NotEqual,
                           MacroAssembler::Address(baseReg),
                           MacroAssembler::TrustedImmPtr(
@@ -2754,7 +2755,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
         m_jit.globalData()->int8ArrayDescriptor();
     if (!isInt8ArrayPrediction(m_state.forNode(node.child1()).m_type))
       speculationCheck(
-          JSValueSource::unboxedCell(baseReg), node.child1(),
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(MacroAssembler::NotEqual,
                           MacroAssembler::Address(baseReg),
                           MacroAssembler::TrustedImmPtr(descriptor.m_vptr)));
@@ -2765,7 +2766,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
         m_jit.globalData()->int16ArrayDescriptor();
     if (!isInt16ArrayPrediction(m_state.forNode(node.child1()).m_type))
       speculationCheck(
-          JSValueSource::unboxedCell(baseReg), node.child1(),
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(MacroAssembler::NotEqual,
                           MacroAssembler::Address(baseReg),
                           MacroAssembler::TrustedImmPtr(descriptor.m_vptr)));
@@ -2776,7 +2777,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
         m_jit.globalData()->int32ArrayDescriptor();
     if (!isInt32ArrayPrediction(m_state.forNode(node.child1()).m_type))
       speculationCheck(
-          JSValueSource::unboxedCell(baseReg), node.child1(),
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(MacroAssembler::NotEqual,
                           MacroAssembler::Address(baseReg),
                           MacroAssembler::TrustedImmPtr(descriptor.m_vptr)));
@@ -2787,7 +2788,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
         m_jit.globalData()->uint8ArrayDescriptor();
     if (!isUint8ArrayPrediction(m_state.forNode(node.child1()).m_type))
       speculationCheck(
-          JSValueSource::unboxedCell(baseReg), node.child1(),
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(MacroAssembler::NotEqual,
                           MacroAssembler::Address(baseReg),
                           MacroAssembler::TrustedImmPtr(descriptor.m_vptr)));
@@ -2798,7 +2799,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
         m_jit.globalData()->uint16ArrayDescriptor();
     if (!isUint16ArrayPrediction(m_state.forNode(node.child1()).m_type))
       speculationCheck(
-          JSValueSource::unboxedCell(baseReg), node.child1(),
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(MacroAssembler::NotEqual,
                           MacroAssembler::Address(baseReg),
                           MacroAssembler::TrustedImmPtr(descriptor.m_vptr)));
@@ -2809,7 +2810,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
         m_jit.globalData()->uint32ArrayDescriptor();
     if (!isUint32ArrayPrediction(m_state.forNode(node.child1()).m_type))
       speculationCheck(
-          JSValueSource::unboxedCell(baseReg), node.child1(),
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(MacroAssembler::NotEqual,
                           MacroAssembler::Address(baseReg),
                           MacroAssembler::TrustedImmPtr(descriptor.m_vptr)));
@@ -2820,7 +2821,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
         m_jit.globalData()->float32ArrayDescriptor();
     if (!isFloat32ArrayPrediction(m_state.forNode(node.child1()).m_type))
       speculationCheck(
-          JSValueSource::unboxedCell(baseReg), node.child1(),
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(MacroAssembler::NotEqual,
                           MacroAssembler::Address(baseReg),
                           MacroAssembler::TrustedImmPtr(descriptor.m_vptr)));
@@ -2831,7 +2832,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
         m_jit.globalData()->float64ArrayDescriptor();
     if (!isFloat64ArrayPrediction(m_state.forNode(node.child1()).m_type))
       speculationCheck(
-          JSValueSource::unboxedCell(baseReg), node.child1(),
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(MacroAssembler::NotEqual,
                           MacroAssembler::Address(baseReg),
                           MacroAssembler::TrustedImmPtr(descriptor.m_vptr)));
@@ -2840,7 +2841,7 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
   } else {
     if (!isArrayPrediction(m_state.forNode(node.child1()).m_type))
       speculationCheck(
-          JSValueSource::unboxedCell(baseReg), node.child1(),
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(
               MacroAssembler::NotEqual, MacroAssembler::Address(baseReg),
               MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
