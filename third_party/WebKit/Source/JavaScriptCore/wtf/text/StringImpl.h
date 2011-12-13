@@ -635,15 +635,10 @@ inline bool equal(const char* a, StringImpl* b) {
   return equal(b, reinterpret_cast<const LChar*>(a));
 }
 bool equal(const StringImpl*, const UChar*, unsigned);
-template <typename CharTypeL, typename CharTypeR>
-ALWAYS_INLINE bool equal(const CharTypeL*, const CharTypeR*, unsigned);
 
 // Do comparisons 8 or 4 bytes-at-a-time on architectures where it's safe.
 #if CPU(X86_64)
-template <>
-ALWAYS_INLINE bool equal<LChar, LChar>(const LChar* a,
-                                       const LChar* b,
-                                       unsigned length) {
+ALWAYS_INLINE bool equal(const LChar* a, const LChar* b, unsigned length) {
   unsigned dwordLength = length >> 3;
 
   if (dwordLength) {
@@ -683,10 +678,7 @@ ALWAYS_INLINE bool equal<LChar, LChar>(const LChar* a,
   return true;
 }
 
-template <>
-ALWAYS_INLINE bool equal<UChar, UChar>(const UChar* a,
-                                       const UChar* b,
-                                       unsigned length) {
+ALWAYS_INLINE bool equal(const UChar* a, const UChar* b, unsigned length) {
   unsigned dwordLength = length >> 2;
 
   if (dwordLength) {
@@ -717,10 +709,7 @@ ALWAYS_INLINE bool equal<UChar, UChar>(const UChar* a,
   return true;
 }
 #elif CPU(X86)
-template <>
-ALWAYS_INLINE bool equal<LChar, LChar>(const LChar* a,
-                                       const LChar* b,
-                                       unsigned length) {
+ALWAYS_INLINE bool equal(const LChar* a, const LChar* b, unsigned length) {
   const uint32_t* aCharacters = reinterpret_cast<const uint32_t*>(a);
   const uint32_t* bCharacters = reinterpret_cast<const uint32_t*>(b);
 
@@ -745,10 +734,7 @@ ALWAYS_INLINE bool equal<LChar, LChar>(const LChar* a,
   return true;
 }
 
-template <>
-ALWAYS_INLINE bool equal<UChar, UChar>(const UChar* a,
-                                       const UChar* b,
-                                       unsigned length) {
+ALWAYS_INLINE bool equal(const UChar* a, const UChar* b, unsigned length) {
   const uint32_t* aCharacters = reinterpret_cast<const uint32_t*>(a);
   const uint32_t* bCharacters = reinterpret_cast<const uint32_t*>(b);
 
@@ -765,12 +751,36 @@ ALWAYS_INLINE bool equal<UChar, UChar>(const UChar* a,
 
   return true;
 }
+#else
+ALWAYS_INLINE bool equal(const LChar* a, const LChar* b, unsigned length) {
+  for (unsigned i = 0; i != length; ++i) {
+    if (a[i] != b[i])
+      return false;
+  }
+
+  return true;
+}
+
+ALWAYS_INLINE bool equal(const UChar* a, const UChar* b, unsigned length) {
+  for (unsigned i = 0; i != length; ++i) {
+    if (a[i] != b[i])
+      return false;
+  }
+
+  return true;
+}
 #endif
 
-template <typename CharTypeL, typename CharTypeR>
-ALWAYS_INLINE bool equal(const CharTypeL* a,
-                         const CharTypeR* b,
-                         unsigned length) {
+ALWAYS_INLINE bool equal(const LChar* a, const UChar* b, unsigned length) {
+  for (unsigned i = 0; i != length; ++i) {
+    if (a[i] != b[i])
+      return false;
+  }
+
+  return true;
+}
+
+ALWAYS_INLINE bool equal(const UChar* a, const LChar* b, unsigned length) {
   for (unsigned i = 0; i != length; ++i) {
     if (a[i] != b[i])
       return false;
