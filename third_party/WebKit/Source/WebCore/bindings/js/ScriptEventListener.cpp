@@ -34,8 +34,6 @@
 #include "Attribute.h"
 #include "Document.h"
 #include "EventListener.h"
-#include "Executable.h"
-#include "JSFunction.h"
 #include "JSNode.h"
 #include "Frame.h"
 #include <runtime/JSLock.h>
@@ -112,25 +110,9 @@ String eventListenerHandlerBody(Document* document,
       scriptStateFromNode(jsListener->isolatedWorld(), document)));
 }
 
-bool eventListenerHandlerLocation(Document* document,
-                                  EventListener* eventListener,
-                                  String& sourceName,
-                                  int& lineNumber) {
-  const JSEventListener* jsListener = JSEventListener::cast(eventListener);
-  if (!jsListener)
-    return false;
-  JSC::JSObject* jsObject = jsListener->jsFunction(document);
-  if (!jsObject)
-    return false;
-  JSC::JSFunction* jsFunction = static_cast<JSFunction*>(jsObject);
-  if (!jsFunction || jsFunction->isHostFunction())
-    return false;
-  JSC::FunctionExecutable* funcExecutable = jsFunction->jsExecutable();
-  if (!funcExecutable)
-    return false;
-  lineNumber = funcExecutable->lineNo();
-  sourceName = ustringToString(funcExecutable->sourceURL());
-  return true;
+bool eventListenerHandlerLocation(Document*, EventListener*, String&, int&) {
+  // FIXME: Add support for getting function location.
+  return false;
 }
 
 }  // namespace WebCore
