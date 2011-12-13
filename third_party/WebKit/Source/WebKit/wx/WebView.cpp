@@ -329,6 +329,7 @@ wxWebView::wxWebView()
       m_title(wxEmptyString) {}
 
 wxWebView::wxWebView(wxWindow* parent,
+                     const wxString& url,
                      int id,
                      const wxPoint& position,
                      const wxSize& size,
@@ -339,10 +340,11 @@ wxWebView::wxWebView(wxWindow* parent,
       m_beingDestroyed(false),
       m_mouseWheelZooms(false),
       m_title(wxEmptyString) {
-  Create(parent, id, position, size, style, name);
+  Create(parent, url, id, position, size, style, name);
 }
 
 bool wxWebView::Create(wxWindow* parent,
+                       const wxString& url,
                        int id,
                        const wxPoint& position,
                        const wxSize& size,
@@ -407,7 +409,7 @@ bool wxWebView::Create(wxWindow* parent,
 
   // we need to do this so that objects like the focusController are properly
   // initialized so that the activate handler is run properly.
-  LoadURL(wxT("about:blank"));
+  LoadURL(url);
 
   m_isInitialized = true;
 

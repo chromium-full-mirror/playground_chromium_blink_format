@@ -298,7 +298,7 @@ bool MyApp::OnInit() {
 
   // create the main application window
   wxWebBrowserShell* webFrame =
-      new wxWebBrowserShell(_T("wxWebKit DumpRenderTree App"));
+      new wxWebBrowserShell(_T("wxWebKit DumpRenderTree App"), "about:blank");
   SetTopWindow(webFrame);
   webView = webFrame->webview;
   webView->SetSize(wxSize(maxViewWidth, maxViewHeight));

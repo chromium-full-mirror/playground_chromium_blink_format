@@ -113,6 +113,7 @@ class WXDLLIMPEXP_WEBKIT wxWebView : public wxWindow {
 #endif
 
       wxWebView(wxWindow* parent,
+                const wxString& url = "about:blank",
                 int id = wxID_ANY,
                 const wxPoint& point = wxDefaultPosition,
                 const wxSize& size = wxDefaultSize,
@@ -126,6 +127,7 @@ class WXDLLIMPEXP_WEBKIT wxWebView : public wxWindow {
 #endif
 
   bool Create(wxWindow* parent,
+              const wxString& url = "about:blank",
               int id = wxID_ANY,
               const wxPoint& point = wxDefaultPosition,
               const wxSize& size = wxDefaultSize,
