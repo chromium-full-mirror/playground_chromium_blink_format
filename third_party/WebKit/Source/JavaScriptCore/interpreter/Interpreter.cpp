@@ -552,7 +552,7 @@ CallFrame* loadVarargs(CallFrame* callFrame,
     unsigned argCount = argsObject->length(callFrame);
     CallFrame* newCallFrame =
         CallFrame::create(callFrame->registers() + firstFreeRegister +
-                          argCount + 1 + RegisterFile::CallFrameHeaderSize);
+                          CallFrame::offsetFor(argCount + 1));
     if (argCount > Arguments::MaxArguments ||
         !registerFile->grow(newCallFrame->registers())) {
       callFrame->globalData().exception = createStackOverflowError(callFrame);
@@ -569,7 +569,7 @@ CallFrame* loadVarargs(CallFrame* callFrame,
     unsigned argCount = array->length();
     CallFrame* newCallFrame =
         CallFrame::create(callFrame->registers() + firstFreeRegister +
-                          argCount + 1 + RegisterFile::CallFrameHeaderSize);
+                          CallFrame::offsetFor(argCount + 1));
     if (argCount > Arguments::MaxArguments ||
         !registerFile->grow(newCallFrame->registers())) {
       callFrame->globalData().exception = createStackOverflowError(callFrame);
@@ -586,8 +586,8 @@ CallFrame* loadVarargs(CallFrame* callFrame,
       argObject->get(callFrame, callFrame->propertyNames().length)
           .toUInt32(callFrame);
   CallFrame* newCallFrame =
-      CallFrame::create(callFrame->registers() + firstFreeRegister + argCount +
-                        1 + RegisterFile::CallFrameHeaderSize);
+      CallFrame::create(callFrame->registers() + firstFreeRegister +
+                        CallFrame::offsetFor(argCount + 1));
   if (argCount > Arguments::MaxArguments ||
       !registerFile->grow(newCallFrame->registers())) {
     callFrame->globalData().exception = createStackOverflowError(callFrame);
