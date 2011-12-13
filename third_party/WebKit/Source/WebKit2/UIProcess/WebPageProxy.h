@@ -319,9 +319,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 #if PLATFORM(MAC)
   void updateWindowIsVisible(bool windowIsVisible);
   void windowAndViewFramesChanged(
-      const WebCore::IntRect& windowFrameInScreenCoordinates,
-      const WebCore::IntRect& viewFrameInWindowCoordinates,
-      const WebCore::IntPoint& accessibilityViewCoordinates);
+      const WebCore::FloatRect& windowFrameInScreenCoordinates,
+      const WebCore::FloatRect& viewFrameInWindowCoordinates,
+      const WebCore::FloatPoint& accessibilityViewCoordinates);
 
   void setComposition(const String& text,
                       Vector<WebCore::CompositionUnderline> underlines,

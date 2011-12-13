@@ -433,13 +433,14 @@ void PluginView::setDeviceScaleFactor(float scaleFactor) {
 }
 
 void PluginView::windowAndViewFramesChanged(
-    const IntRect& windowFrameInScreenCoordinates,
-    const IntRect& viewFrameInWindowCoordinates) {
+    const FloatRect& windowFrameInScreenCoordinates,
+    const FloatRect& viewFrameInWindowCoordinates) {
   if (!m_isInitialized || !m_plugin)
     return;
 
-  m_plugin->windowAndViewFramesChanged(windowFrameInScreenCoordinates,
-                                       viewFrameInWindowCoordinates);
+  m_plugin->windowAndViewFramesChanged(
+      enclosingIntRect(windowFrameInScreenCoordinates),
+      enclosingIntRect(viewFrameInWindowCoordinates));
 }
 
 bool PluginView::sendComplexTextInput(uint64_t pluginComplexTextInputIdentifier,

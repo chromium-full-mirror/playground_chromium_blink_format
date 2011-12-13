@@ -321,10 +321,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void removePluginView(PluginView*);
 
   bool windowIsVisible() const { return m_windowIsVisible; }
-  const WebCore::IntRect& windowFrameInScreenCoordinates() const {
+  const WebCore::FloatRect& windowFrameInScreenCoordinates() const {
     return m_windowFrameInScreenCoordinates;
   }
-  const WebCore::IntRect& viewFrameInWindowCoordinates() const {
+  const WebCore::FloatRect& viewFrameInWindowCoordinates() const {
     return m_viewFrameInWindowCoordinates;
   }
 #elif PLATFORM(WIN)
@@ -405,7 +405,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
       const CoreIPC::DataReference& elemenToken,
       const CoreIPC::DataReference& windowToken);
   WKAccessibilityWebPageObject* accessibilityRemoteObject();
-  WebCore::IntPoint accessibilityPosition() const {
+  const WebCore::FloatPoint& accessibilityPosition() const {
     return m_accessibilityPosition;
   }
 
@@ -712,9 +712,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void setWindowIsVisible(bool windowIsVisible);
   void windowAndViewFramesChanged(
-      const WebCore::IntRect& windowFrameInScreenCoordinates,
-      const WebCore::IntRect& viewFrameInWindowCoordinates,
-      const WebCore::IntPoint& accessibilityViewCoordinates);
+      const WebCore::FloatRect& windowFrameInScreenCoordinates,
+      const WebCore::FloatRect& viewFrameInWindowCoordinates,
+      const WebCore::FloatPoint& accessibilityViewCoordinates);
 #endif
 
   void unapplyEditCommand(uint64_t commandID);
@@ -797,13 +797,13 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   bool m_isSmartInsertDeleteEnabled;
 
   // The frame of the containing window in screen coordinates.
-  WebCore::IntRect m_windowFrameInScreenCoordinates;
+  WebCore::FloatRect m_windowFrameInScreenCoordinates;
 
   // The frame of the view in window coordinates.
-  WebCore::IntRect m_viewFrameInWindowCoordinates;
+  WebCore::FloatRect m_viewFrameInWindowCoordinates;
 
   // The accessibility position of the view.
-  WebCore::IntPoint m_accessibilityPosition;
+  WebCore::FloatPoint m_accessibilityPosition;
 
   // All plug-in views on this web page.
   HashSet<PluginView*> m_pluginViews;

@@ -70,8 +70,8 @@ class PluginView : public WebCore::PluginViewBase,
   void setWindowIsFocused(bool);
   void setDeviceScaleFactor(float);
   void windowAndViewFramesChanged(
-      const WebCore::IntRect& windowFrameInScreenCoordinates,
-      const WebCore::IntRect& viewFrameInWindowCoordinates);
+      const WebCore::FloatRect& windowFrameInScreenCoordinates,
+      const WebCore::FloatRect& viewFrameInWindowCoordinates);
   bool sendComplexTextInput(uint64_t pluginComplexTextInputIdentifier,
                             const String& textInput);
 #endif

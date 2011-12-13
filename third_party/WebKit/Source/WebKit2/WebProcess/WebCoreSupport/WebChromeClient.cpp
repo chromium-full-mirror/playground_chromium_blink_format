@@ -100,6 +100,9 @@ void WebChromeClient::setWindowRect(const FloatRect& windowFrame) {
 }
 
 FloatRect WebChromeClient::windowRect() {
+#if PLATFORM(MAC)
+  return m_page->windowFrameInScreenCoordinates();
+#else
   FloatRect newWindowFrame;
 
   if (!WebProcess::shared().connection()->sendSync(
@@ -109,6 +112,7 @@ FloatRect WebChromeClient::windowRect() {
     return FloatRect();
 
   return newWindowFrame;
+#endif
 }
 
 FloatRect WebChromeClient::pageRect() {
