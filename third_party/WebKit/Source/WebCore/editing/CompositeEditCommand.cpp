@@ -73,10 +73,19 @@ using namespace HTMLNames;
 PassRefPtr<EditCommandComposition> EditCommandComposition::create(
     Document* document,
     const VisibleSelection& startingSelection,
-    const VisibleSelection endingSelection) {
-  return adoptRef(
-      new EditCommandComposition(document, startingSelection, endingSelection));
+    const VisibleSelection& endingSelection,
+    bool wasCreateLinkCommand) {
+  return adoptRef(new EditCommandComposition(
+      document, startingSelection, endingSelection, wasCreateLinkCommand));
 }
+
+EditCommandComposition::EditCommandComposition(
+    Document* document,
+    const VisibleSelection& startingSelection,
+    const VisibleSelection& endingSelection,
+    bool wasCreateLinkCommand)
+    : EditCommand(document, startingSelection, endingSelection),
+      m_wasCreateLinkCommand(wasCreateLinkCommand) {}
 
 void EditCommandComposition::doApply() {
   ASSERT_NOT_REACHED();
@@ -127,8 +136,13 @@ EditCommandComposition* CompositeEditCommand::ensureComposition() {
     command = command->parent();
   if (!command->m_composition)
     command->m_composition = EditCommandComposition::create(
-        document(), startingSelection(), endingSelection());
+        document(), startingSelection(), endingSelection(),
+        isCreateLinkCommand());
   return command->m_composition.get();
+}
+
+bool CompositeEditCommand::isCreateLinkCommand() const {
+  return false;
 }
 
 //

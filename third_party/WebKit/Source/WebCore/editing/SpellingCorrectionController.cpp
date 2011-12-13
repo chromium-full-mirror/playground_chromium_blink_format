@@ -514,8 +514,8 @@ void SpellingCorrectionController::respondToAppliedEditing(
 }
 
 void SpellingCorrectionController::respondToUnappliedEditing(
-    EditCommand* command) {
-  if (!command->isCreateLinkCommand())
+    EditCommandComposition* command) {
+  if (!command->wasCreateLinkCommand())
     return;
   RefPtr<Range> range =
       Range::create(m_frame->document(), command->startingSelection().start(),

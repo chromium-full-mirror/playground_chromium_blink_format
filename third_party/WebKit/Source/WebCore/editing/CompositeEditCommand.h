@@ -41,25 +41,28 @@ class EditCommandComposition : public EditCommand {
  public:
   static PassRefPtr<EditCommandComposition> create(Document*,
                                                    const VisibleSelection&,
-                                                   const VisibleSelection);
+                                                   const VisibleSelection&,
+                                                   bool wasCreateLinkCommand);
 
   virtual void doApply() OVERRIDE;
   virtual void doUnapply() OVERRIDE;
   virtual void doReapply() OVERRIDE;
   void append(SimpleEditCommand*);
+  bool wasCreateLinkCommand() const { return m_wasCreateLinkCommand; }
 
 #ifndef NDEBUG
   virtual void getNodesInCommand(HashSet<Node*>&);
 #endif
 
  private:
-  EditCommandComposition(Document* document,
+  EditCommandComposition(Document*,
                          const VisibleSelection& startingSelection,
-                         const VisibleSelection& endingSelection)
-      : EditCommand(document, startingSelection, endingSelection) {}
+                         const VisibleSelection& endingSelection,
+                         bool wasCreateLinkCommand);
   virtual bool isEditCommandComposition() const OVERRIDE { return true; }
 
   Vector<RefPtr<SimpleEditCommand>> m_commands;
+  bool m_wasCreateLinkCommand;
 };
 
 class CompositeEditCommand : public EditCommand {
@@ -71,6 +74,8 @@ class CompositeEditCommand : public EditCommand {
   }
   EditCommandComposition* composition() { return m_composition.get(); }
   EditCommandComposition* ensureComposition();
+
+  virtual bool isCreateLinkCommand() const;
 
  protected:
   explicit CompositeEditCommand(Document*);
