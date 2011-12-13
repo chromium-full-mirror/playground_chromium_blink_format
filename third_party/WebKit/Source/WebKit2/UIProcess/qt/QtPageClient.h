@@ -29,6 +29,7 @@
 
 class QtWebPageEventHandler;
 class QtWebUndoController;
+class QQuickWebView;
 
 using namespace WebKit;
 
@@ -37,26 +38,29 @@ class QtPageClient : public WebKit::PageClient {
   QtPageClient();
   ~QtPageClient();
 
-  virtual PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
+  // QQuickWebView.
   virtual void setViewNeedsDisplay(const WebCore::IntRect&);
+  virtual WebCore::IntSize viewSize();
+  virtual bool isViewFocused();
+  virtual bool isViewVisible();
+  virtual void didReceiveMessageFromNavigatorQtObject(const String&);
+  virtual void pageDidRequestScroll(const WebCore::IntPoint&);
+  virtual void didChangeContentsSize(const WebCore::IntSize&);
+  virtual void didChangeViewportProperties(const WebCore::ViewportArguments&);
+  virtual void processDidCrash();
+  virtual void didRelaunchProcess();
+
+  virtual PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
   virtual void displayView();
   virtual void scrollView(const WebCore::IntRect& scrollRect,
                           const WebCore::IntSize& scrollOffset);
-  virtual WebCore::IntSize viewSize();
   virtual bool isViewWindowActive();
-  virtual bool isViewFocused();
-  virtual bool isViewVisible();
   virtual bool isViewInWindow();
 #if USE(ACCELERATED_COMPOSITING)
   virtual void enterAcceleratedCompositingMode(const LayerTreeContext&);
   virtual void exitAcceleratedCompositingMode();
 #endif  // USE(ACCELERATED_COMPOSITING)
-  virtual void pageDidRequestScroll(const WebCore::IntPoint&);
-  virtual void processDidCrash();
   virtual void pageClosed() {}
-  virtual void didRelaunchProcess();
-  virtual void didChangeContentsSize(const WebCore::IntSize&);
-  virtual void didChangeViewportProperties(const WebCore::ViewportArguments&);
   virtual void startDrag(const WebCore::DragData&,
                          PassRefPtr<ShareableBitmap> dragImage);
   virtual void setCursor(const WebCore::Cursor&);
@@ -101,7 +105,6 @@ class QtPageClient : public WebKit::PageClient {
                                    const WebCore::IntRect&);
   virtual void focusEditableArea(const WebCore::IntRect&,
                                  const WebCore::IntRect&);
-  virtual void didReceiveMessageFromNavigatorQtObject(const String&);
   virtual void handleDownloadRequest(DownloadProxy*);
 
 #if ENABLE(TOUCH_EVENTS)
@@ -109,15 +112,18 @@ class QtPageClient : public WebKit::PageClient {
                                   bool wasEventHandled);
 #endif
 
-  void initialize(QtWebPageProxy* pageProxy,
+  void initialize(QQuickWebView* webView,
+                  QtWebPageProxy* pageProxy,
                   QtWebPageEventHandler* eventHandler,
                   QtWebUndoController* undoController) {
+    m_webView = webView;
     m_eventHandler = eventHandler;
     m_qtWebPageProxy = pageProxy;
     m_undoController = undoController;
   }
 
  private:
+  QQuickWebView* m_webView;
   QtWebPageProxy* m_qtWebPageProxy;
   QtWebPageEventHandler* m_eventHandler;
   QtWebUndoController* m_undoController;
