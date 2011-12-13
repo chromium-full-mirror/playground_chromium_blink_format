@@ -144,6 +144,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
   void updateAfterWidgetResize();
 
   // GraphicsLayerClient interface
+  virtual bool shouldUseTileCache(const GraphicsLayer*) const;
   virtual void notifyAnimationStarted(const GraphicsLayer*, double startTime);
   virtual void notifySyncRequired(const GraphicsLayer*);
 
@@ -210,6 +211,8 @@ class RenderLayerBacking : public GraphicsLayerClient {
   // Return the opacity value that this layer should use for compositing.
   float compositingOpacity(float rendererOpacity) const;
 
+  bool isMainFrameRenderViewLayer() const;
+
   // Returns true if this compositing layer has no visible content.
   bool isSimpleContainerCompositingLayer() const;
   // Returns true if this layer has content that needs to be rendered by
@@ -261,6 +264,8 @@ class RenderLayerBacking : public GraphicsLayerClient {
 
   bool m_artificiallyInflatedBounds;  // bounds had to be made non-zero to make
                                       // transform-origin work
+  bool m_isMainFrameRenderViewLayer;
+  bool m_usingTiledCacheLayer;
 };
 
 }  // namespace WebCore

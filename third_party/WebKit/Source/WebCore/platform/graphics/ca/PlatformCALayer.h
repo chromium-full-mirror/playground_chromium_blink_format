@@ -63,6 +63,7 @@ class PlatformCALayer : public RefCounted<PlatformCALayer> {
     LayerTypeWebLayer,
     LayerTypeTransformLayer,
     LayerTypeWebTiledLayer,
+    LayerTypeTileCacheLayer,
     LayerTypeRootLayer,
     LayerTypeCustom
   };

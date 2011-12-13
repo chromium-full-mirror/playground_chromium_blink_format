@@ -49,9 +49,6 @@ class PlatformCALayerClient;
 
 // Functions allows us to share implementation across WebTiledLayer and WebLayer
 void drawLayerContents(CGContextRef, CALayer*, WebCore::PlatformCALayer*);
-void setLayerNeedsDisplayInRect(CALayer*,
-                                WebCore::PlatformCALayerClient*,
-                                CGRect);
 
 #endif  // USE(ACCELERATED_COMPOSITING)
 
