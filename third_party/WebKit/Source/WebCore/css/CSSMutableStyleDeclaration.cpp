@@ -69,6 +69,9 @@ class StyleAttributeMutationScope {
 
     CSSInlineStyleDeclaration* inlineDecl =
         toCSSInlineStyleDeclaration(s_currentDecl);
+    if (!inlineDecl->element())
+      return;
+
     m_mutationRecipients =
         MutationObserverInterestGroup::createForAttributesMutation(
             inlineDecl->element(), HTMLNames::styleAttr);
@@ -106,7 +109,7 @@ class StyleAttributeMutationScope {
         toCSSInlineStyleDeclaration(s_currentDecl);
     s_currentDecl = 0;
     s_shouldNotifyInspector = false;
-    if (inlineDecl->element()->document())
+    if (inlineDecl->element() && inlineDecl->element()->document())
       InspectorInstrumentation::didInvalidateStyleAttr(
           inlineDecl->element()->document(), inlineDecl->element());
   }
