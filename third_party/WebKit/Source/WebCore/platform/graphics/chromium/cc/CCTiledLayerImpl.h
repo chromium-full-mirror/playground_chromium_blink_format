@@ -48,10 +48,6 @@ class CCTiledLayerImpl : public CCLayerImpl {
   virtual void dumpLayerProperties(TextStream&, int indent) const;
 
   void setSkipsDraw(bool skipsDraw) { m_skipsDraw = skipsDraw; }
-  void setTextureOrientation(
-      LayerTextureUpdater::Orientation textureOrientation) {
-    m_textureOrientation = textureOrientation;
-  }
   void setSampledTexelFormat(
       LayerTextureUpdater::SampledTexelFormat sampledTexelFormat) {
     m_sampledTexelFormat = sampledTexelFormat;
@@ -111,7 +107,6 @@ class CCTiledLayerImpl : public CCLayerImpl {
                  int edgeLocation);
 
   bool m_skipsDraw;
-  LayerTextureUpdater::Orientation m_textureOrientation;
   LayerTextureUpdater::SampledTexelFormat m_sampledTexelFormat;
 
   OwnPtr<CCLayerTilingData> m_tiler;

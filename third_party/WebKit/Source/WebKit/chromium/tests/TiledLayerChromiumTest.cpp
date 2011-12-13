@@ -68,7 +68,6 @@ class FakeLayerTextureUpdater : public LayerTextureUpdater {
       TextureManager* manager) {
     return adoptPtr(new Texture(ManagedTexture::create(manager)));
   }
-  virtual Orientation orientation() { return BottomUpOrientation; }
   virtual SampledTexelFormat sampledTexelFormat(GC3Denum) {
     return SampledTexelFormatRGBA;
   }

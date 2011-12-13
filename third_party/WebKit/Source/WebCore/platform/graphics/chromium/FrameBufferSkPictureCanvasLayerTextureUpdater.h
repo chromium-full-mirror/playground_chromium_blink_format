@@ -61,9 +61,6 @@ class FrameBufferSkPictureCanvasLayerTextureUpdater
 
   virtual PassOwnPtr<LayerTextureUpdater::Texture> createTexture(
       TextureManager*);
-  virtual Orientation orientation() {
-    return LayerTextureUpdater::TopDownOrientation;
-  }
   virtual SampledTexelFormat sampledTexelFormat(GC3Denum textureFormat);
   void updateTextureRect(GraphicsContext3D*,
                          TextureAllocator*,
