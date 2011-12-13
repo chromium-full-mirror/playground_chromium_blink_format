@@ -118,7 +118,6 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
   virtual void geometryChanged(const QRectF&, const QRectF&);
   virtual void focusInEvent(QFocusEvent*);
   virtual void focusOutEvent(QFocusEvent*);
-  virtual void touchEvent(QTouchEvent* event);
 
  private:
   Q_DECLARE_PRIVATE(QQuickWebView)
