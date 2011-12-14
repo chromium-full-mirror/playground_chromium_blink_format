@@ -255,6 +255,7 @@ Settings::Settings(Page* page)
       m_shouldDisplayTextDescriptions(false)
 #endif
       ,
+      m_perTileDrawingEnabled(false),
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {
