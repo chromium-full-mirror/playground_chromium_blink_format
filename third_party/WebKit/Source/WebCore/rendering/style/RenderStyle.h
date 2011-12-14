@@ -1000,12 +1000,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<EFlexAlign>(
         rareNonInheritedData->m_flexibleBox->m_flexAlign);
   }
-  EFlexFlow flexFlow() const {
-    return static_cast<EFlexFlow>(
-        rareNonInheritedData->m_flexibleBox->m_flexFlow);
+  EFlexDirection flexDirection() const {
+    return static_cast<EFlexDirection>(
+        rareNonInheritedData->m_flexibleBox->m_flexDirection);
   }
-  bool isColumnFlexFlow() const {
-    return flexFlow() == FlowColumn || flexFlow() == FlowColumnReverse;
+  bool isColumnFlexDirection() const {
+    return flexDirection() == FlowColumn ||
+           flexDirection() == FlowColumnReverse;
   }
   EFlexWrap flexWrap() const {
     return static_cast<EFlexWrap>(
@@ -1861,8 +1862,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFlexAlign(EFlexAlign a) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexAlign, a);
   }
-  void setFlexFlow(EFlexFlow flow) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexFlow, flow);
+  void setFlexDirection(EFlexDirection direction) {
+    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexDirection,
+            direction);
   }
   void setFlexWrap(EFlexWrap w) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexWrap, w);
@@ -2427,7 +2429,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static int initialFlexOrder() { return 0; }
   static EFlexPack initialFlexPack() { return PackStart; }
   static EFlexAlign initialFlexAlign() { return AlignStretch; }
-  static EFlexFlow initialFlexFlow() { return FlowRow; }
+  static EFlexDirection initialFlexDirection() { return FlowRow; }
   static EFlexWrap initialFlexWrap() { return FlexNoWrap; }
   static int initialMarqueeLoopCount() { return -1; }
   static int initialMarqueeSpeed() { return 85; }

@@ -1197,7 +1197,7 @@ inline CSSPrimitiveValue::operator EFlexPack() const {
 }
 
 template <>
-inline CSSPrimitiveValue::CSSPrimitiveValue(EFlexFlow e)
+inline CSSPrimitiveValue::CSSPrimitiveValue(EFlexDirection e)
     : CSSValue(PrimitiveClass) {
   m_primitiveUnitType = CSS_IDENT;
   switch (e) {
@@ -1217,7 +1217,7 @@ inline CSSPrimitiveValue::CSSPrimitiveValue(EFlexFlow e)
 }
 
 template <>
-inline CSSPrimitiveValue::operator EFlexFlow() const {
+inline CSSPrimitiveValue::operator EFlexDirection() const {
   switch (m_value.ident) {
     case CSSValueRow:
       return FlowRow;
