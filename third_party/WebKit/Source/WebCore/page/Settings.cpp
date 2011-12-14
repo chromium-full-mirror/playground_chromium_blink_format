@@ -256,6 +256,7 @@ Settings::Settings(Page* page)
 #endif
       ,
       m_perTileDrawingEnabled(false),
+      m_partialSwapEnabled(false),
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {
