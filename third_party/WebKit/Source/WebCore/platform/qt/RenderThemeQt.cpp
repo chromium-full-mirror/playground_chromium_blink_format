@@ -57,6 +57,7 @@
 #include "ScrollbarTheme.h"
 #include "TimeRanges.h"
 #include "UserAgentStyleSheets.h"
+#include <wtf/text/StringBuilder.h>
 
 #include <QGuiApplication>
 #include <QColor>
@@ -111,11 +112,15 @@ bool RenderThemeQt::isControlStyled(const RenderStyle* style,
 }
 
 String RenderThemeQt::extraDefaultStyleSheet() {
-  String result = RenderTheme::extraDefaultStyleSheet();
-  if (useMobileTheme())
-    result += String(themeQtNoListboxesUserAgentStyleSheet,
-                     sizeof(themeQtNoListboxesUserAgentStyleSheet));
-  return result;
+  StringBuilder result;
+  result.append(RenderTheme::extraDefaultStyleSheet());
+  if (useMobileTheme()) {
+    result.append(String(themeQtNoListboxesUserAgentStyleSheet,
+                         sizeof(themeQtNoListboxesUserAgentStyleSheet)));
+    result.append(String(mobileThemeQtUserAgentStyleSheet,
+                         sizeof(mobileThemeQtUserAgentStyleSheet)));
+  }
+  return result.toString();
 }
 
 bool RenderThemeQt::supportsHover(const RenderStyle*) const {
@@ -908,7 +913,8 @@ String RenderThemeQt::fileListNameForWidth(const Vector<String>& filenames,
 StylePainter::StylePainter(RenderThemeQt* theme, const PaintInfo& paintInfo)
     : painter(0) {
   Q_UNUSED(theme);
-  init(paintInfo.context ? paintInfo.context : 0);
+  ASSERT(paintInfo.context);
+  init(paintInfo.context);
 }
 
 StylePainter::StylePainter() : painter(0) {}
@@ -920,20 +926,20 @@ void StylePainter::init(GraphicsContext* context) {
     // the styles often assume being called with a pristine painter where no
     // brush is set,
     // so reset it manually
-    oldBrush = painter->brush();
+    m_previousBrush = painter->brush();
     painter->setBrush(Qt::NoBrush);
 
     // painting the widget with anti-aliasing will make it blurry
     // disable it here and restore it later
-    oldAntialiasing = painter->testRenderHint(QPainter::Antialiasing);
+    m_previousAntialiasing = painter->testRenderHint(QPainter::Antialiasing);
     painter->setRenderHint(QPainter::Antialiasing, false);
   }
 }
 
 StylePainter::~StylePainter() {
   if (painter) {
-    painter->setBrush(oldBrush);
-    painter->setRenderHints(QPainter::Antialiasing, oldAntialiasing);
+    painter->setBrush(m_previousBrush);
+    painter->setRenderHints(QPainter::Antialiasing, m_previousAntialiasing);
   }
 }
 }
