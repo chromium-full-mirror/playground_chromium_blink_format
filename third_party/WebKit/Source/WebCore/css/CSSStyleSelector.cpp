@@ -1399,6 +1399,7 @@ PassRefPtr<RenderStyle> CSSStyleSelector::styleForElement(
     bool allowSharing,
     bool resolveForRootDefault,
     RenderRegion* regionForStyling) {
+  UNUSED_PARAM(regionForStyling);
   // Once an element has a renderer, we don't try to destroy it, since otherwise
   // the renderer
   // will vanish if a style recalc happens during loading.
@@ -1595,6 +1596,7 @@ PassRefPtr<RenderStyle> CSSStyleSelector::pseudoStyleForElement(
     Element* e,
     RenderStyle* parentStyle,
     RenderRegion* regionForStyling) {
+  UNUSED_PARAM(regionForStyling);
   if (!e)
     return 0;
 
