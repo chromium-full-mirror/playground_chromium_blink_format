@@ -51,7 +51,7 @@ class QWEBKIT_EXPORT QWebNavigationListModel : public QAbstractListModel {
   QVariant data(const QModelIndex& index, int role) const;
 
  private:
-  QWebNavigationListModel(QObject* parent);
+  QWebNavigationListModel();
   QWebNavigationListModelPrivate* d;
   friend class QWebNavigationListModelPrivate;
   friend class QWebNavigationHistory;
@@ -81,8 +81,8 @@ class QWEBKIT_EXPORT QWebNavigationHistory : public QObject {
 
   QWebNavigationHistoryPrivate* d;
   friend class QWebNavigationHistoryPrivate;
-  friend class QtWebPageProxy;
   friend class QQuickWebViewPrivate;
+  friend class QQuickWebViewExperimental;
 };
 
 QML_DECLARE_TYPE(QWebNavigationHistory)

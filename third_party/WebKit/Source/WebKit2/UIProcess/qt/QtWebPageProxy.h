@@ -31,7 +31,6 @@ class QtPageClient;
 class QQuickWebPage;
 class QQuickWebView;
 class QWebDownloadItem;
-class QWebNavigationHistory;
 class QWebPreferences;
 
 namespace WebKit {
@@ -52,9 +51,6 @@ class QtWebPageProxy : public QObject {
                  WKPageGroupRef = 0);
   ~QtWebPageProxy();
 
-  void goBackTo(int index);
-  void goForwardTo(int index);
-
   WKPageRef pageRef() const;
 
   QWebPreferences* preferences() const;
@@ -72,8 +68,6 @@ class QtWebPageProxy : public QObject {
   void setTextZoomFactor(qreal zoomFactor);
   void setPageZoomFactor(qreal zoomFactor);
   void setPageAndTextZoomFactors(qreal pageZoomFactor, qreal textZoomFactor);
-
-  QWebNavigationHistory* navigationHistory() const;
 
   void contextMenuItemSelected(const WebContextMenuItemData& data) {
     m_webPageProxy->contextMenuItemSelected(data);
@@ -97,7 +91,6 @@ class QtWebPageProxy : public QObject {
 
  private:
   RefPtr<QtWebContext> m_context;
-  OwnPtr<QWebNavigationHistory> m_navigationHistory;
 
   mutable OwnPtr<QWebPreferences> m_preferences;
 
