@@ -21,8 +21,8 @@
 #ifndef HTMLPlugInImageElement_h
 #define HTMLPlugInImageElement_h
 
+#include "ActiveDOMObject.h"
 #include "HTMLPlugInElement.h"
-
 #include "RenderStyle.h"
 #include <wtf/OwnPtr.h>
 
@@ -42,7 +42,8 @@ enum PreferPlugInsForImagesOption {
 };
 
 // Base class for HTMLObjectElement and HTMLEmbedElement
-class HTMLPlugInImageElement : public HTMLPlugInElement {
+class HTMLPlugInImageElement : public HTMLPlugInElement,
+                               public ActiveDOMObject {
  public:
   virtual ~HTMLPlugInImageElement();
 
@@ -80,11 +81,9 @@ class HTMLPlugInImageElement : public HTMLPlugInElement {
   bool allowedToLoadFrameURL(const String& url);
   bool wouldLoadAsNetscapePlugin(const String& url, const String& serviceType);
 
-  virtual void willMoveToNewOwnerDocument() OVERRIDE;
-  virtual void didMoveToNewOwnerDocument() OVERRIDE;
-
-  virtual void documentWillBecomeInactive() OVERRIDE;
-  virtual void documentDidBecomeActive() OVERRIDE;
+  virtual bool canSuspend() const OVERRIDE;
+  virtual void suspend(ReasonForSuspension) OVERRIDE;
+  virtual void resume() OVERRIDE;
 
   virtual PassRefPtr<RenderStyle> customStyleForRenderer() OVERRIDE;
 

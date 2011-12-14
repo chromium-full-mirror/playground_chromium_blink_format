@@ -40,7 +40,8 @@ HTMLPlugInImageElement::HTMLPlugInImageElement(
     Document* document,
     bool createdByParser,
     PreferPlugInsForImagesOption preferPlugInsForImagesOption)
-    : HTMLPlugInElement(tagName, document)
+    : HTMLPlugInElement(tagName, document),
+      ActiveDOMObject(document, this)
       // m_needsWidgetUpdate(!createdByParser) allows HTMLObjectElement to delay
       // widget updates until after all children are parsed.  For
       // HTMLEmbedElement
@@ -213,24 +214,14 @@ void HTMLPlugInImageElement::finishParsingChildren() {
     setNeedsStyleRecalc();
 }
 
-void HTMLPlugInImageElement::willMoveToNewOwnerDocument() {
-  if (m_needsDocumentActivationCallbacks)
-    document()->unregisterForDocumentActivationCallbacks(this);
-
-  if (m_imageLoader)
-    m_imageLoader->elementWillMoveToNewOwnerDocument();
-
-  HTMLPlugInElement::willMoveToNewOwnerDocument();
+bool HTMLPlugInImageElement::canSuspend() const {
+  return true;
 }
 
-void HTMLPlugInImageElement::didMoveToNewOwnerDocument() {
-  if (m_needsDocumentActivationCallbacks)
-    document()->registerForDocumentActivationCallbacks(this);
+void HTMLPlugInImageElement::suspend(ReasonForSuspension reason) {
+  if (reason != DocumentWillBecomeInactive)
+    return;
 
-  HTMLPlugInElement::didMoveToNewOwnerDocument();
-}
-
-void HTMLPlugInImageElement::documentWillBecomeInactive() {
   if (RenderStyle* rs = renderStyle()) {
     m_customStyleForPageCache = RenderStyle::clone(rs);
     m_customStyleForPageCache->setDisplay(NONE);
@@ -240,19 +231,15 @@ void HTMLPlugInImageElement::documentWillBecomeInactive() {
 
   if (m_customStyleForPageCache)
     recalcStyle(Force);
-
-  HTMLPlugInElement::documentWillBecomeInactive();
 }
 
-void HTMLPlugInImageElement::documentDidBecomeActive() {
+void HTMLPlugInImageElement::resume() {
   clearHasCustomStyleForRenderer();
 
   if (m_customStyleForPageCache) {
     m_customStyleForPageCache = 0;
     recalcStyle(Force);
   }
-
-  HTMLPlugInElement::documentDidBecomeActive();
 }
 
 PassRefPtr<RenderStyle> HTMLPlugInImageElement::customStyleForRenderer() {
