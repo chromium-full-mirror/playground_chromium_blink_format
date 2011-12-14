@@ -47,6 +47,7 @@ enum ValueRecoveryTechnique {
   AlreadyInRegisterFileAsUnboxedInt32,
   AlreadyInRegisterFileAsUnboxedCell,
   AlreadyInRegisterFileAsUnboxedBoolean,
+  AlreadyInRegisterFileAsUnboxedDouble,
   // It's in a register.
   InGPR,
   UnboxedInt32InGPR,
@@ -92,6 +93,12 @@ class ValueRecovery {
   static ValueRecovery alreadyInRegisterFileAsUnboxedBoolean() {
     ValueRecovery result;
     result.m_technique = AlreadyInRegisterFileAsUnboxedBoolean;
+    return result;
+  }
+
+  static ValueRecovery alreadyInRegisterFileAsUnboxedDouble() {
+    ValueRecovery result;
+    result.m_technique = AlreadyInRegisterFileAsUnboxedDouble;
     return result;
   }
 
@@ -232,6 +239,9 @@ class ValueRecovery {
         break;
       case AlreadyInRegisterFileAsUnboxedBoolean:
         fprintf(out, "(bool)");
+        break;
+      case AlreadyInRegisterFileAsUnboxedDouble:
+        fprintf(out, "(double)");
         break;
       case InGPR:
         fprintf(out, "%%r%d", gpr());

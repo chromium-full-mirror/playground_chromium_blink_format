@@ -322,8 +322,11 @@ class JITCompiler : public AssemblyHelpers {
     }
     for (size_t local = 0; local < basicBlock.variablesAtHead.numberOfLocals();
          ++local) {
-      if (basicBlock.variablesAtHead.local(local) == NoNode)
+      NodeIndex nodeIndex = basicBlock.variablesAtHead.local(local);
+      if (nodeIndex == NoNode)
         entry->m_expectedValues.local(local).makeTop();
+      else if (m_graph[nodeIndex].variableAccessData()->shouldUseDoubleFormat())
+        entry->m_localsForcedDouble.set(local);
     }
 #else
     UNUSED_PARAM(basicBlock);

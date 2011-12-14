@@ -116,6 +116,16 @@ void* prepareOSREntry(ExecState* exec,
 
   for (size_t local = 0; local < entry->m_expectedValues.numberOfLocals();
        ++local) {
+    if (entry->m_localsForcedDouble.get(local)) {
+      if (!exec->registers()[local].jsValue().isNumber()) {
+#if ENABLE(JIT_VERBOSE_OSR)
+        printf("    OSR failed because variable %lu is %s, expected number.\n",
+               local, exec->registers()[local].jsValue().description());
+#endif
+        return 0;
+      }
+      continue;
+    }
     if (!entry->m_expectedValues.local(local).validate(
             exec->registers()[local].jsValue())) {
 #if ENABLE(JIT_VERBOSE_OSR)
@@ -148,11 +158,21 @@ void* prepareOSREntry(ExecState* exec,
   printf("    OSR should succeed.\n");
 #endif
 
-  // 3) Fix the call frame.
+#if USE(JSVALUE64)
+  // 3) Perform data format conversions.
+  for (size_t local = 0; local < entry->m_expectedValues.numberOfLocals();
+       ++local) {
+    if (entry->m_localsForcedDouble.get(local))
+      *bitwise_cast<double*>(exec->registers() + local) =
+          exec->registers()[local].jsValue().asNumber();
+  }
+#endif
+
+  // 4) Fix the call frame.
 
   exec->setCodeBlock(codeBlock);
 
-  // 4) Find and return the destination machine code address.
+  // 5) Find and return the destination machine code address.
 
   void* result = codeBlock->getJITCode().executableAddressAtOffset(
       entry->m_machineCodeOffset);
