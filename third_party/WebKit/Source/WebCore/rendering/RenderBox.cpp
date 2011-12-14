@@ -1000,7 +1000,8 @@ void RenderBox::paintBackground(const PaintInfo& paintInfo,
   if (isRoot())
     paintRootBoxFillLayers(paintInfo);
   else if (!isBody() ||
-           document()->documentElement()->renderer()->hasBackground()) {
+           (document()->documentElement()->renderer() &&
+            document()->documentElement()->renderer()->hasBackground())) {
     // The <body> only paints its background if the root element has defined a
     // background
     // independent of the body.
