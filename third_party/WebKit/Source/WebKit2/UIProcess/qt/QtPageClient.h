@@ -49,8 +49,8 @@ class QtPageClient : public WebKit::PageClient {
   virtual void didChangeViewportProperties(const WebCore::ViewportArguments&);
   virtual void processDidCrash();
   virtual void didRelaunchProcess();
-
   virtual PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
+
   virtual void displayView();
   virtual void scrollView(const WebCore::IntRect& scrollRect,
                           const WebCore::IntSize& scrollOffset);
@@ -95,11 +95,11 @@ class QtPageClient : public WebKit::PageClient {
   virtual void flashBackingStoreUpdates(
       const Vector<WebCore::IntRect>& updateRects);
   virtual void findStringInCustomRepresentation(const String&,
-                                                FindOptions,
+                                                WebKit::FindOptions,
                                                 unsigned maxMatchCount) {}
   virtual void countStringMatchesInCustomRepresentation(
       const String&,
-      FindOptions,
+      WebKit::FindOptions,
       unsigned maxMatchCount) {}
   virtual void didFindZoomableArea(const WebCore::IntPoint&,
                                    const WebCore::IntRect&);
