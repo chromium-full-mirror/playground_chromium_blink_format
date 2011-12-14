@@ -88,6 +88,9 @@ class KeyframeAnimation : public AnimationBase {
   virtual bool affectsProperty(int) const;
 
   void validateTransformFunctionList();
+#if ENABLE(CSS_FILTERS)
+  void checkForMatchingFilterFunctionLists();
+#endif
 
  private:
   KeyframeAnimation(const Animation* animation,

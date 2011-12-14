@@ -55,6 +55,8 @@ class FilterOperations {
     return index < m_operations.size() ? m_operations.at(index).get() : 0;
   }
 
+  bool operationsMatch(const FilterOperations&) const;
+
  private:
   Vector<RefPtr<FilterOperation>> m_operations;
 };
