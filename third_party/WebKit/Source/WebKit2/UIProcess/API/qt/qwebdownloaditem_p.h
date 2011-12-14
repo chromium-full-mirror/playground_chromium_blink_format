@@ -85,7 +85,7 @@ class QWEBKIT_EXPORT QWebDownloadItem : public QObject {
   QWebDownloadItemPrivate* d;
 
   friend class WebKit::QtDownloadManager;
-  friend class QtWebPageProxy;
+  friend class QQuickWebViewPrivate;
 };
 
 #endif  // qwebdownloaditem_p_h

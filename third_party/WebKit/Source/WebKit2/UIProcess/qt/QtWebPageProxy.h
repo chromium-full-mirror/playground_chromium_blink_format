@@ -21,16 +21,14 @@
 #ifndef QtWebPageProxy_h
 #define QtWebPageProxy_h
 
-#include "QtWebContext.h"
 #include "WebPageProxy.h"
+#include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
 #include <QMenu>
 #include <QSharedPointer>
 
 class QtPageClient;
-class QQuickWebPage;
 class QQuickWebView;
-class QWebDownloadItem;
 class QWebPreferences;
 
 namespace WebKit {
@@ -47,7 +45,7 @@ class QtWebPageProxy : public QObject {
  public:
   QtWebPageProxy(QQuickWebView*,
                  QtPageClient*,
-                 WKContextRef = 0,
+                 PassRefPtr<QtWebContext>,
                  WKPageGroupRef = 0);
   ~QtWebPageProxy();
 
@@ -73,14 +71,10 @@ class QtWebPageProxy : public QObject {
     m_webPageProxy->contextMenuItemSelected(data);
   }
 
-  void handleDownloadRequest(DownloadProxy*);
   void init();
 
   void showContextMenu(QSharedPointer<QMenu>);
   void hideContextMenu();
-
- public Q_SLOTS:
-  void didReceiveDownloadResponse(QWebDownloadItem* downloadItem);
 
  public:
   Q_SIGNAL void zoomableAreaFound(const QRect&);

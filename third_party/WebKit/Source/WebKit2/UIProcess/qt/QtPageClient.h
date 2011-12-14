@@ -50,6 +50,7 @@ class QtPageClient : public WebKit::PageClient {
   virtual void processDidCrash();
   virtual void didRelaunchProcess();
   virtual PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
+  virtual void handleDownloadRequest(DownloadProxy*);
 
   virtual void displayView();
   virtual void scrollView(const WebCore::IntRect& scrollRect,
@@ -105,7 +106,6 @@ class QtPageClient : public WebKit::PageClient {
                                    const WebCore::IntRect&);
   virtual void focusEditableArea(const WebCore::IntRect&,
                                  const WebCore::IntRect&);
-  virtual void handleDownloadRequest(DownloadProxy*);
 
 #if ENABLE(TOUCH_EVENTS)
   virtual void doneWithTouchEvent(const NativeWebTouchEvent&,

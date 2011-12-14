@@ -36,8 +36,11 @@
 #include <QtCore/QObject>
 #include <QtCore/QScopedPointer>
 #include <wtf/OwnPtr.h>
+#include <wtf/RefPtr.h>
 
 namespace WebKit {
+class DownloadProxy;
+class QtWebContext;
 class WebPageProxy;
 }
 class QtWebPageProxy;
@@ -84,6 +87,7 @@ class QQuickWebViewPrivate {
   void _q_onOpenPanelFilesSelected();
   void _q_onOpenPanelFinished(int result);
   void _q_onVisibleChanged();
+  void _q_onReceivedResponseFromDownload(QWebDownloadItem*);
 
   void chooseFiles(WKOpenPanelResultListenerRef,
                    const QStringList& selectedFileNames,
@@ -107,6 +111,7 @@ class QQuickWebViewPrivate {
   void processDidCrash();
   void didRelaunchProcess();
   PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
+  void handleDownloadRequest(DownloadProxy*);
 
  private:
   // This class is responsible for collecting and applying all properties
@@ -134,6 +139,8 @@ class QQuickWebViewPrivate {
     QSize contentsSize;
     QPoint position;
   };
+
+  RefPtr<QtWebContext> context;
 
   QtPageClient pageClient;
   QtWebUndoController undoController;
