@@ -924,7 +924,7 @@ EncodedJSValue DFG_OPERATION operationNewRegexp(ExecState* exec,
       exec->lexicalGlobalObject()->regExpStructure(), regexp));
 }
 
-DFGHandler DFG_OPERATION
+DFGHandlerEncoded DFG_OPERATION
 lookupExceptionHandler(ExecState* exec, ReturnAddressPtr faultLocation) {
   JSValue exceptionValue = exec->exception();
   ASSERT(exceptionValue);
@@ -936,7 +936,7 @@ lookupExceptionHandler(ExecState* exec, ReturnAddressPtr faultLocation) {
   void* catchRoutine = handler ? handler->nativeCode.executableAddress()
                                : (void*)ctiOpThrowNotCaught;
   ASSERT(catchRoutine);
-  return DFGHandler(exec, catchRoutine);
+  return dfgHandlerEncoded(exec, catchRoutine);
 }
 
 double DFG_OPERATION dfgConvertJSValueToNumber(ExecState* exec,
