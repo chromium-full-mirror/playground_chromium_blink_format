@@ -171,11 +171,11 @@ void Element::copyNonAttributeProperties(const Element*) {}
 static void enqueueAttributesMutationRecord(Element* target,
                                             const QualifiedName& attributeName,
                                             const AtomicString& oldValue) {
-  OwnPtr<MutationObserverInterestGroup> mutationRecipients =
-      MutationObserverInterestGroup::createForAttributesMutation(target,
-                                                                 attributeName);
-  mutationRecipients->enqueueMutationRecord(
-      MutationRecord::createAttributes(target, attributeName, oldValue));
+  if (OwnPtr<MutationObserverInterestGroup> mutationRecipients =
+          MutationObserverInterestGroup::createForAttributesMutation(
+              target, attributeName))
+    mutationRecipients->enqueueMutationRecord(
+        MutationRecord::createAttributes(target, attributeName, oldValue));
 }
 #endif
 

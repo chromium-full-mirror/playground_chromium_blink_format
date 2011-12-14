@@ -75,10 +75,8 @@ class StyleAttributeMutationScope {
     m_mutationRecipients =
         MutationObserverInterestGroup::createForAttributesMutation(
             inlineDecl->element(), HTMLNames::styleAttr);
-    if (m_mutationRecipients->isEmpty()) {
-      m_mutationRecipients.clear();
+    if (!m_mutationRecipients)
       return;
-    }
 
     AtomicString oldValue =
         m_mutationRecipients->isOldValueRequested()

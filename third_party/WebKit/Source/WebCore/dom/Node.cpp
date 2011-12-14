@@ -2745,6 +2745,13 @@ void Node::collectMatchingObserversForMutation(
   }
 }
 
+bool Node::mayHaveMutationObserversOfType(
+    WebKitMutationObserver::MutationType type) {
+  return document()->hasSubtreeMutationObserverOfType(type) ||
+         (hasRareData() && (rareData()->mutationObserverRegistry() ||
+                            rareData()->transientMutationObserverRegistry()));
+}
+
 void Node::getRegisteredMutationObserversOfType(
     HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>& observers,
     WebKitMutationObserver::MutationType type,
