@@ -130,6 +130,7 @@ class TypingCommand : public CompositeEditCommand {
   virtual bool isTypingCommand() const;
   virtual bool preservesTypingStyle() const { return m_preservesTypingStyle; }
   virtual bool shouldRetainAutocorrectionIndicator() const {
+    ASSERT(isTopLevelCommand());
     return m_shouldRetainAutocorrectionIndicator;
   }
   virtual void setShouldRetainAutocorrectionIndicator(bool retain) {

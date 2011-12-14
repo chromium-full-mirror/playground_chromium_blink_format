@@ -199,7 +199,7 @@ void IndentOutdentCommand::outdentParagraph() {
       }
     }
 
-    updateLayout();
+    document()->updateLayoutIgnorePendingStylesheets();
     visibleStartOfParagraph =
         VisiblePosition(visibleStartOfParagraph.deepEquivalent());
     visibleEndOfParagraph =

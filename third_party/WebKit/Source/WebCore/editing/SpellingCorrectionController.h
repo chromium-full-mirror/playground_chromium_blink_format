@@ -36,6 +36,7 @@
 
 namespace WebCore {
 
+class CompositeEditCommand;
 class EditorClient;
 class EditCommand;
 class EditCommandComposition;
@@ -105,7 +106,7 @@ class SpellingCorrectionController {
               const String& correction) UNLESS_ENABLED({
             UNUSED_PARAM(corrected);
             UNUSED_PARAM(correction);
-          }) void respondToAppliedEditing(EditCommand*)
+          }) void respondToAppliedEditing(CompositeEditCommand*)
               UNLESS_ENABLED({}) void respondToUnappliedEditing(
                   EditCommandComposition*)
                   UNLESS_ENABLED({}) void respondToChangedSelection(

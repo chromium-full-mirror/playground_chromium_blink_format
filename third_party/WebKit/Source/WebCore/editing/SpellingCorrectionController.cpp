@@ -503,7 +503,7 @@ void SpellingCorrectionController::respondToChangedSelection(
 }
 
 void SpellingCorrectionController::respondToAppliedEditing(
-    EditCommand* command) {
+    CompositeEditCommand* command) {
   if (command->isTopLevelCommand() &&
       !command->shouldRetainAutocorrectionIndicator())
     m_frame->document()->markers()->removeMarkers(

@@ -1805,7 +1805,7 @@ void FrameSelection::updateAppearance() {
   bool shouldBlink =
       caretIsVisible() && isCaret() && (isContentEditable() || caretBrowsing);
 
-  EditCommand* lastEditCommand =
+  CompositeEditCommand* lastEditCommand =
       m_frame ? m_frame->editor()->lastEditCommand() : 0;
   bool shouldStopBlinkingDueToTypingCommand =
       lastEditCommand && lastEditCommand->shouldStopCaretBlinking();
