@@ -129,41 +129,35 @@ class FunctionImpl<R()> : public FunctionImplBase {
 template <typename FunctionWrapper, typename FunctionType>
 class BoundFunctionImpl;
 
-template <typename FunctionWrapper>
-class BoundFunctionImpl<FunctionWrapper, typename FunctionWrapper::ResultType()>
+template <typename FunctionWrapper, typename R>
+class BoundFunctionImpl<FunctionWrapper, R()>
     : public FunctionImpl<typename FunctionWrapper::ResultType()> {
  public:
   explicit BoundFunctionImpl(FunctionWrapper functionWrapper)
       : m_functionWrapper(functionWrapper) {}
 
-  virtual typename FunctionWrapper::ResultType operator()() {
-    return m_functionWrapper();
-  }
+  virtual R operator()() { return m_functionWrapper(); }
 
  private:
   FunctionWrapper m_functionWrapper;
 };
 
-template <typename FunctionWrapper, typename P0>
-class BoundFunctionImpl<FunctionWrapper,
-                        typename FunctionWrapper::ResultType(P0)>
+template <typename FunctionWrapper, typename R, typename P0>
+class BoundFunctionImpl<FunctionWrapper, R(P0)>
     : public FunctionImpl<typename FunctionWrapper::ResultType()> {
  public:
   BoundFunctionImpl(FunctionWrapper functionWrapper, const P0& p0)
       : m_functionWrapper(functionWrapper), m_p0(p0) {}
 
-  virtual typename FunctionWrapper::ResultType operator()() {
-    return m_functionWrapper(m_p0);
-  }
+  virtual R operator()() { return m_functionWrapper(m_p0); }
 
  private:
   FunctionWrapper m_functionWrapper;
   P0 m_p0;
 };
 
-template <typename FunctionWrapper, typename P0, typename P1>
-class BoundFunctionImpl<FunctionWrapper,
-                        typename FunctionWrapper::ResultType(P0, P1)>
+template <typename FunctionWrapper, typename R, typename P0, typename P1>
+class BoundFunctionImpl<FunctionWrapper, R(P0, P1)>
     : public FunctionImpl<typename FunctionWrapper::ResultType()> {
  public:
   BoundFunctionImpl(FunctionWrapper functionWrapper, const P0& p0, const P1& p1)
