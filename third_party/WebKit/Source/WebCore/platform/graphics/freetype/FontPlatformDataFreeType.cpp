@@ -105,10 +105,6 @@ void setCairoFontOptionsFromFontConfigPattern(cairo_font_options_t* options,
           FcResultMatch &&
       !booleanResult)
     cairo_font_options_set_hint_style(options, CAIRO_HINT_STYLE_NONE);
-
-  // Turn off text metrics hinting, which quantizes metrics to pixels in device
-  // space.
-  cairo_font_options_set_hint_metrics(options, CAIRO_HINT_METRICS_OFF);
 }
 
 static cairo_font_options_t* getDefaultFontOptions() {
