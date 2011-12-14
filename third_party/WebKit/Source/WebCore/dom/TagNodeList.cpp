@@ -32,7 +32,7 @@ namespace WebCore {
 TagNodeList::TagNodeList(PassRefPtr<Node> rootNode,
                          const AtomicString& namespaceURI,
                          const AtomicString& localName)
-    : DynamicNodeList(rootNode),
+    : DynamicSubtreeNodeList(rootNode),
       m_namespaceURI(namespaceURI),
       m_localName(localName) {
   ASSERT(m_namespaceURI.isNull() || !m_namespaceURI.isEmpty());
@@ -40,9 +40,9 @@ TagNodeList::TagNodeList(PassRefPtr<Node> rootNode,
 
 TagNodeList::~TagNodeList() {
   if (m_namespaceURI == starAtom)
-    m_rootNode->removeCachedTagNodeList(this, m_localName);
+    rootNode()->removeCachedTagNodeList(this, m_localName);
   else
-    m_rootNode->removeCachedTagNodeList(
+    rootNode()->removeCachedTagNodeList(
         this, QualifiedName(nullAtom, m_localName, m_namespaceURI));
 }
 

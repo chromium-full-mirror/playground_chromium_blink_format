@@ -855,8 +855,7 @@ void ContainerNode::childrenChanged(bool changedByParser,
                         childCountDelta);
   if (!changedByParser && childCountDelta)
     document()->updateRangesAfterChildrenChanged(this);
-  if (treeScope()->hasNodeListCaches())
-    invalidateNodeListsCacheAfterChildrenChanged();
+  invalidateNodeListsCacheAfterChildrenChanged();
 }
 
 void ContainerNode::cloneChildNodes(ContainerNode* clone) {

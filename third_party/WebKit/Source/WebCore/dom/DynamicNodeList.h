@@ -49,29 +49,33 @@ class DynamicNodeList : public NodeList {
    protected:
     Caches();
   };
-
-  virtual ~DynamicNodeList();
-
-  bool hasOwnCaches() const { return m_ownsCaches; }
+  DynamicNodeList(PassRefPtr<Node> node) : m_node(node) {}
+  virtual ~DynamicNodeList() {}
 
   // DOM methods & attributes for NodeList
-  virtual unsigned length() const;
-  virtual Node* item(unsigned index) const;
+  virtual unsigned length() const = 0;
+  virtual Node* item(unsigned index) const = 0;
   virtual Node* itemWithName(const AtomicString&) const;
 
   // Other methods (not part of DOM)
-  void invalidateCache();
-  Node* rootNode() const { return m_rootNode.get(); }
+  Node* node() const { return m_node.get(); }
 
  protected:
-  DynamicNodeList(PassRefPtr<Node> rootNode);
-  DynamicNodeList(PassRefPtr<Node> rootNode, Caches*);
-
   virtual bool nodeMatches(Element*) const = 0;
+  RefPtr<Node> m_node;
+};
 
-  RefPtr<Node> m_rootNode;
+class DynamicSubtreeNodeList : public DynamicNodeList {
+ public:
+  virtual ~DynamicSubtreeNodeList();
+  virtual unsigned length() const OVERRIDE;
+  virtual Node* item(unsigned index) const OVERRIDE;
+  void invalidateCache();
+  Node* rootNode() const { return node(); }
+
+ protected:
+  DynamicSubtreeNodeList(PassRefPtr<Node> rootNode);
   mutable RefPtr<Caches> m_caches;
-  bool m_ownsCaches;
 
  private:
   virtual bool isDynamicNodeList() const;

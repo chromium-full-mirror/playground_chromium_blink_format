@@ -27,16 +27,16 @@
 
 namespace WebCore {
 
-ChildNodeList::ChildNodeList(PassRefPtr<Node> rootNode,
-                             DynamicNodeList::Caches* info)
-    : DynamicNodeList(rootNode, info) {}
+ChildNodeList::ChildNodeList(PassRefPtr<Node> node,
+                             DynamicNodeList::Caches* caches)
+    : DynamicNodeList(node), m_caches(caches) {}
 
 unsigned ChildNodeList::length() const {
   if (m_caches->isLengthCacheValid)
     return m_caches->cachedLength;
 
   unsigned len = 0;
-  for (Node* n = m_rootNode->firstChild(); n; n = n->nextSibling())
+  for (Node* n = node()->firstChild(); n; n = n->nextSibling())
     len++;
 
   m_caches->cachedLength = len;
@@ -47,7 +47,7 @@ unsigned ChildNodeList::length() const {
 
 Node* ChildNodeList::item(unsigned index) const {
   unsigned int pos = 0;
-  Node* n = m_rootNode->firstChild();
+  Node* n = node()->firstChild();
 
   if (m_caches->isItemCacheValid) {
     if (index == m_caches->lastItemOffset)
@@ -68,7 +68,7 @@ Node* ChildNodeList::item(unsigned index) const {
     int diff = index - pos;
     unsigned dist = abs(diff);
     if (dist > m_caches->cachedLength - 1 - index) {
-      n = m_rootNode->lastChild();
+      n = node()->lastChild();
       pos = m_caches->cachedLength - 1;
     }
   }
@@ -99,7 +99,7 @@ bool ChildNodeList::nodeMatches(Element* testNode) const {
   // Note: Due to the overrides of the length and item functions above,
   // this function will be called only by DynamicNodeList::itemWithName,
   // for an element that was located with getElementById.
-  return testNode->parentNode() == m_rootNode;
+  return testNode->parentNode() == node();
 }
 
 }  // namespace WebCore

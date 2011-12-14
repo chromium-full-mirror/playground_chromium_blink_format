@@ -46,7 +46,7 @@ bool JSNodeListOwner::isReachableFromOpaqueRoots(
   if (!jsNodeList->impl()->isDynamicNodeList())
     return false;
   return visitor.containsOpaqueRoot(
-      root(static_cast<DynamicNodeList*>(jsNodeList->impl())->rootNode()));
+      root(static_cast<DynamicNodeList*>(jsNodeList->impl())->node()));
 }
 
 bool JSNodeList::canGetItemsForName(ExecState*,
