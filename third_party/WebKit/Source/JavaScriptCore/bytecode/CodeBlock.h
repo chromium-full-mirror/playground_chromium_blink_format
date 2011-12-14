@@ -423,6 +423,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     m_dfgData->osrExit.append(osrExit);
   }
 
+  DFG::OSRExit& lastOSRExit() { return m_dfgData->osrExit.last(); }
+
   void appendSpeculationRecovery(const DFG::SpeculationRecovery& recovery) {
     createDFGDataIfNecessary();
     m_dfgData->speculationRecovery.append(recovery);

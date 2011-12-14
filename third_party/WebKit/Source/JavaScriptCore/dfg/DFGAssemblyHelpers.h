@@ -301,6 +301,8 @@ class AssemblyHelpers : public MacroAssembler {
 
   Vector<BytecodeAndMachineOffset>& decodedCodeMapFor(CodeBlock*);
 
+  static const double twoToThe32;
+
  protected:
   JSGlobalData* m_globalData;
   CodeBlock* m_codeBlock;
