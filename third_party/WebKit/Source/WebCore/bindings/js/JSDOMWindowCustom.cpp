@@ -158,14 +158,14 @@ bool JSDOMWindow::getOwnPropertySlot(JSCell* cell,
     // It ignores any custom properties that might be set on the DOMWindow
     // (including a custom prototype).
     entry = s_info.propHashTable(exec)->entry(exec, propertyName);
-    if (entry && !(entry->attributes() & Function) &&
+    if (entry && !(entry->attributes() & JSC::Function) &&
         entry->propertyGetter() == jsDOMWindowClosed) {
       slot.setCustom(thisObject, entry->propertyGetter());
       return true;
     }
     entry = JSDOMWindowPrototype::s_info.propHashTable(exec)->entry(
         exec, propertyName);
-    if (entry && (entry->attributes() & Function) &&
+    if (entry && (entry->attributes() & JSC::Function) &&
         entry->function() == jsDOMWindowPrototypeFunctionClose) {
       slot.setCustom(
           thisObject,
@@ -205,7 +205,7 @@ bool JSDOMWindow::getOwnPropertySlot(JSCell* cell,
   entry = JSDOMWindowPrototype::s_info.propHashTable(exec)->entry(exec,
                                                                   propertyName);
   if (entry) {
-    if (entry->attributes() & Function) {
+    if (entry->attributes() & JSC::Function) {
       if (entry->function() == jsDOMWindowPrototypeFunctionBlur) {
         if (!allowsAccess) {
           slot.setCustom(thisObject, nonCachingStaticFunctionGetter<
@@ -332,7 +332,7 @@ bool JSDOMWindow::getOwnPropertyDescriptor(JSObject* object,
     // It ignores any custom properties that might be set on the DOMWindow
     // (including a custom prototype).
     entry = s_info.propHashTable(exec)->entry(exec, propertyName);
-    if (entry && !(entry->attributes() & Function) &&
+    if (entry && !(entry->attributes() & JSC::Function) &&
         entry->propertyGetter() == jsDOMWindowClosed) {
       descriptor.setDescriptor(jsBoolean(true),
                                ReadOnly | DontDelete | DontEnum);
@@ -340,7 +340,7 @@ bool JSDOMWindow::getOwnPropertyDescriptor(JSObject* object,
     }
     entry = JSDOMWindowPrototype::s_info.propHashTable(exec)->entry(
         exec, propertyName);
-    if (entry && (entry->attributes() & Function) &&
+    if (entry && (entry->attributes() & JSC::Function) &&
         entry->function() == jsDOMWindowPrototypeFunctionClose) {
       PropertySlot slot;
       slot.setCustom(
