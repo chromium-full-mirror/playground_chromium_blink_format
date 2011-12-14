@@ -1060,7 +1060,7 @@ void HTMLSelectElement::menuListDefaultEventHandler(Event* event) {
 
     if (handled && static_cast<size_t>(listIndex) < listItems.size())
       selectOption(listToOptionIndex(listIndex),
-                   DeselectOtherOptions | UserDriven);
+                   DeselectOtherOptions | DispatchChangeEvent | UserDriven);
 
     if (handled)
       event->setDefaultHandled();
