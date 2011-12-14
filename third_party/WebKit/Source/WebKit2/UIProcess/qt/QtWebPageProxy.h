@@ -29,7 +29,6 @@
 
 class QtPageClient;
 class QQuickWebView;
-class QWebPreferences;
 
 namespace WebKit {
 class QtWebContext;
@@ -51,15 +50,8 @@ class QtWebPageProxy : public QObject {
 
   WKPageRef pageRef() const;
 
-  QWebPreferences* preferences() const;
-
   void setCustomUserAgent(const QString&);
   QString customUserAgent() const;
-
-  void setNavigatorQtObjectEnabled(bool);
-  bool navigatorQtObjectEnabled() const { return m_navigatorQtObjectEnabled; }
-
-  void postMessageToNavigatorQtObject(const QString&);
 
   qreal textZoomFactor() const;
   qreal pageZoomFactor() const;
@@ -85,10 +77,6 @@ class QtWebPageProxy : public QObject {
 
  private:
   RefPtr<QtWebContext> m_context;
-
-  mutable OwnPtr<QWebPreferences> m_preferences;
-
-  bool m_navigatorQtObjectEnabled;
 
   QSharedPointer<QMenu> activeMenu;
 };

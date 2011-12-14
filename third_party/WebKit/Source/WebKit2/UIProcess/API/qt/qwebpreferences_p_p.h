@@ -22,7 +22,7 @@
 
 #include "WKPreferences.h"
 
-class QtWebPageProxy;
+class QQuickWebViewPrivate;
 
 class QWebPreferencesPrivate {
  public:
@@ -35,7 +35,6 @@ class QWebPreferencesPrivate {
     XSSAuditingEnabled,
     FrameFlatteningEnabled,
     PrivateBrowsingEnabled,
-    AcceleratedCompositingEnabled,
     DnsPrefetchEnabled
   };
 
@@ -50,7 +49,7 @@ class QWebPreferencesPrivate {
 
   enum FontSizeType { MinimumFontSize, DefaultFontSize, DefaultFixedFontSize };
 
-  static QWebPreferences* createPreferences(QtWebPageProxy*);
+  static QWebPreferences* createPreferences(QQuickWebViewPrivate*);
 
   void setAttribute(WebAttribute attr, bool enable);
   bool testAttribute(WebAttribute attr) const;
@@ -63,7 +62,7 @@ class QWebPreferencesPrivate {
 
   WKPreferencesRef preferencesRef() const;
 
-  QtWebPageProxy* qtWebPageProxy;
+  QQuickWebViewPrivate* webViewPrivate;
 
   static QWebPreferencesPrivate* get(QWebPreferences*);
 };
