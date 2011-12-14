@@ -22,6 +22,7 @@
 #define SVGLength_h
 
 #if ENABLE(SVG)
+#include "AnimationUtilities.h"
 #include "SVGLengthContext.h"
 #include "SVGParsingError.h"
 #include "SVGPropertyTraits.h"
@@ -138,7 +139,7 @@ class SVGLength {
       float toPercent = valueAsPercentage() * 100;
       length.newValueSpecifiedUnits(
           LengthTypePercentage,
-          fromPercent + (toPercent - fromPercent) * progress, ec);
+          WebCore::blend(fromPercent, toPercent, progress), ec);
       if (ec)
         return SVGLength();
       return length;
@@ -150,10 +151,10 @@ class SVGLength {
       float toValue = valueInSpecifiedUnits();
       if (isZero())
         length.newValueSpecifiedUnits(
-            fromType, fromValue + (toValue - fromValue) * progress, ec);
+            fromType, WebCore::blend(fromValue, toValue, progress), ec);
       else
         length.newValueSpecifiedUnits(
-            toType, fromValue + (toValue - fromValue) * progress, ec);
+            toType, WebCore::blend(fromValue, toValue, progress), ec);
       if (ec)
         return SVGLength();
       return length;
@@ -176,7 +177,7 @@ class SVGLength {
 
     float toValue = valueInSpecifiedUnits();
     length.newValueSpecifiedUnits(
-        toType, fromValue + (toValue - fromValue) * progress, ec);
+        toType, WebCore::blend(fromValue, toValue, progress), ec);
 
     if (ec)
       return SVGLength();
