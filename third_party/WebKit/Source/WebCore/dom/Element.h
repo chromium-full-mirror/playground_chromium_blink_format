@@ -393,6 +393,11 @@ class Element : public ContainerNode {
 
   PassRefPtr<RenderStyle> styleForRenderer();
 
+#if ENABLE(MUTATION_OBSERVERS)
+  void enqueueAttributesMutationRecordIfRequested(const QualifiedName&,
+                                                  const AtomicString& oldValue);
+#endif
+
  protected:
   Element(const QualifiedName& tagName,
           Document* document,
