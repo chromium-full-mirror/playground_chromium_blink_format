@@ -46,13 +46,16 @@ class FakeCCSchedulerClient : public CCSchedulerClient {
   void reset() {
     m_actions.clear();
     m_hasMoreResourceUpdates = false;
+    m_canDraw = true;
   }
 
   void setHasMoreResourceUpdates(bool b) { m_hasMoreResourceUpdates = b; }
+  void setCanDraw(bool b) { m_canDraw = b; }
 
   int numActions() const { return static_cast<int>(m_actions.size()); }
   const char* action(int i) const { return m_actions[i]; }
 
+  virtual bool canDraw() { return m_canDraw; }
   virtual bool hasMoreResourceUpdates() const {
     return m_hasMoreResourceUpdates;
   }
@@ -71,6 +74,7 @@ class FakeCCSchedulerClient : public CCSchedulerClient {
 
  protected:
   bool m_hasMoreResourceUpdates;
+  bool m_canDraw;
   std::vector<const char*> m_actions;
 };
 
@@ -149,6 +153,7 @@ class SchedulerClientThatSetNeedsDrawInsideDraw : public CCSchedulerClient {
   int numDraws() const { return m_numDraws; }
 
   virtual bool hasMoreResourceUpdates() const { return false; }
+  virtual bool canDraw() { return true; }
   virtual void scheduledActionBeginFrame() {}
   virtual void scheduledActionDrawAndSwap() {
     // Only setNeedsRedraw the first time this is called
@@ -200,6 +205,7 @@ class SchedulerClientThatSetNeedsCommitInsideDraw : public CCSchedulerClient {
   int numDraws() const { return m_numDraws; }
 
   virtual bool hasMoreResourceUpdates() const { return false; }
+  virtual bool canDraw() { return true; }
   virtual void scheduledActionBeginFrame() {}
   virtual void scheduledActionDrawAndSwap() {
     // Only setNeedsCommit the first time this is called
