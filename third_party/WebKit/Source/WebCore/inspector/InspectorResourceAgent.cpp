@@ -101,12 +101,9 @@ static PassRefPtr<InspectorObject> buildObjectForHeaders(
 }
 
 static PassRefPtr<InspectorObject> buildObjectForTiming(
-    const ResourceLoadTiming& timing,
-    DocumentLoader* loader) {
+    const ResourceLoadTiming& timing) {
   RefPtr<InspectorObject> timingObject = InspectorObject::create();
-  timingObject->setNumber(
-      "requestTime",
-      timing.convertResourceLoadTimeToDocumentTime(loader->timing(), 0));
+  timingObject->setNumber("requestTime", timing.requestTime);
   timingObject->setNumber("proxyStart", timing.proxyStart);
   timingObject->setNumber("proxyEnd", timing.proxyEnd);
   timingObject->setNumber("dnsStart", timing.dnsStart);
@@ -134,8 +131,7 @@ static PassRefPtr<InspectorObject> buildObjectForResourceRequest(
 }
 
 static PassRefPtr<InspectorObject> buildObjectForResourceResponse(
-    const ResourceResponse& response,
-    DocumentLoader* loader) {
+    const ResourceResponse& response) {
   if (response.isNull())
     return 0;
 
@@ -158,7 +154,7 @@ static PassRefPtr<InspectorObject> buildObjectForResourceResponse(
   responseObject->setBoolean("fromDiskCache", response.wasCached());
   if (response.resourceLoadTiming())
     responseObject->setObject(
-        "timing", buildObjectForTiming(*response.resourceLoadTiming(), loader));
+        "timing", buildObjectForTiming(*response.resourceLoadTiming()));
 
   if (response.resourceLoadInfo()) {
     responseObject->setObject(
@@ -183,15 +179,14 @@ static PassRefPtr<InspectorObject> buildObjectForResourceResponse(
 }
 
 static PassRefPtr<InspectorObject> buildObjectForCachedResource(
-    const CachedResource& cachedResource,
-    DocumentLoader* loader) {
+    const CachedResource& cachedResource) {
   RefPtr<InspectorObject> resourceObject = InspectorObject::create();
   resourceObject->setString("url", cachedResource.url());
   resourceObject->setString(
       "type", InspectorPageAgent::cachedResourceTypeString(cachedResource));
   resourceObject->setNumber("bodySize", cachedResource.encodedSize());
   RefPtr<InspectorObject> resourceResponse =
-      buildObjectForResourceResponse(cachedResource.response(), loader);
+      buildObjectForResourceResponse(cachedResource.response());
   if (resourceResponse)
     resourceObject->setObject("response", resourceResponse);
   return resourceObject;
@@ -248,7 +243,7 @@ void InspectorResourceAgent::willSendRequest(
       requestId, m_pageAgent->frameId(loader->frame()),
       m_pageAgent->loaderId(loader), loader->url().string(),
       buildObjectForResourceRequest(request), currentTime(), initiatorObject,
-      callStackValue, buildObjectForResourceResponse(redirectResponse, loader));
+      callStackValue, buildObjectForResourceResponse(redirectResponse));
 }
 
 void InspectorResourceAgent::markResourceAsCached(unsigned long identifier) {
@@ -261,7 +256,7 @@ void InspectorResourceAgent::didReceiveResponse(
     const ResourceResponse& response) {
   String requestId = IdentifiersFactory::requestId(identifier);
   RefPtr<InspectorObject> resourceResponse =
-      buildObjectForResourceResponse(response, loader);
+      buildObjectForResourceResponse(response);
   InspectorPageAgent::ResourceType type = InspectorPageAgent::OtherResource;
   long cachedResourceSize = 0;
 
@@ -375,7 +370,7 @@ void InspectorResourceAgent::didLoadResourceFromMemoryCache(
 
   m_frontend->requestServedFromMemoryCache(
       requestId, frameId, loaderId, loader->url().string(), currentTime(),
-      initiatorObject, buildObjectForCachedResource(*resource, loader));
+      initiatorObject, buildObjectForCachedResource(*resource));
 }
 
 void InspectorResourceAgent::setInitialScriptContent(

@@ -153,7 +153,7 @@ void MainResourceLoader::continueAfterNavigationPolicy(
     stopLoadingForPolicyChange();
   else if (m_substituteData.isValid()) {
     // A redirect resulted in loading substitute data.
-    ASSERT(documentLoader()->timing()->redirectCount());
+    ASSERT(documentLoader()->timing()->redirectCount);
     handle()->cancel();
     handleDataLoadSoon(request);
   }
@@ -197,7 +197,7 @@ void MainResourceLoader::willSendRequest(
   // reference to this object; one example of this is 3266216.
   RefPtr<MainResourceLoader> protect(this);
 
-  ASSERT(documentLoader()->timing()->fetchStart());
+  ASSERT(documentLoader()->timing()->fetchStart);
   if (!redirectResponse.isNull()) {
     // If the redirecting url is not allowed to display content from the target
     // origin,
@@ -210,8 +210,21 @@ void MainResourceLoader::willSendRequest(
       cancel();
       return;
     }
-    documentLoader()->timing()->addRedirect(redirectResponse.url(),
-                                            newRequest.url());
+
+    DocumentLoadTiming* documentLoadTiming = documentLoader()->timing();
+
+    // Check if the redirected url is allowed to access the redirecting url's
+    // timing information.
+    RefPtr<SecurityOrigin> securityOrigin =
+        SecurityOrigin::create(newRequest.url());
+    if (!securityOrigin->canRequest(redirectResponse.url()))
+      documentLoadTiming->hasCrossOriginRedirect = true;
+
+    documentLoadTiming->redirectCount++;
+    if (!documentLoadTiming->redirectStart)
+      documentLoadTiming->redirectStart = documentLoadTiming->fetchStart;
+    documentLoadTiming->redirectEnd = currentTime();
+    documentLoadTiming->fetchStart = documentLoadTiming->redirectEnd;
   }
 
   // Update cookie policy base URL as URL changes, except for subframes, which
@@ -528,7 +541,7 @@ void MainResourceLoader::didReceiveData(const char* data,
   // reference to this object; one example of this is 3266216.
   RefPtr<MainResourceLoader> protect(this);
 
-  m_timeOfLastDataReceived = monotonicallyIncreasingTime();
+  m_timeOfLastDataReceived = currentTime();
 
   ResourceLoader::didReceiveData(data, length, encodedDataLength, allAtOnce);
 }
@@ -552,10 +565,11 @@ void MainResourceLoader::didFinishLoading(double finishTime) {
   if (m_loadingMultipartContent)
     dl->maybeFinishLoadingMultipartContent();
 
-  documentLoader()->timing()->setResponseEnd(
+  ASSERT(!documentLoader()->timing()->responseEnd);
+  documentLoader()->timing()->responseEnd =
       finishTime ? finishTime
                  : (m_timeOfLastDataReceived ? m_timeOfLastDataReceived
-                                             : monotonicallyIncreasingTime()));
+                                             : currentTime());
   frameLoader()->finishedLoading();
   ResourceLoader::didFinishLoading(finishTime);
 
@@ -670,9 +684,9 @@ bool MainResourceLoader::load(const ResourceRequest& r,
 
   m_substituteData = substituteData;
 
-  ASSERT(documentLoader()->timing()->navigationStart());
-  ASSERT(!documentLoader()->timing()->fetchStart());
-  documentLoader()->timing()->markFetchStart();
+  ASSERT(documentLoader()->timing()->navigationStart);
+  ASSERT(!documentLoader()->timing()->fetchStart);
+  documentLoader()->timing()->fetchStart = currentTime();
   ResourceRequest request(r);
 
   documentLoader()->applicationCacheHost()->maybeLoadMainResource(
