@@ -80,7 +80,7 @@ static const QColor highlightColor(16, 128, 221);
 static const QColor buttonGradientBottom(245, 245, 245);
 static const QColor shadowColor(80, 80, 80, 160);
 static const QPen borderPen(darkColor,
-                            0.3,
+                            0.4,
                             Qt::SolidLine,
                             Qt::RoundCap,
                             Qt::RoundJoin);
@@ -132,15 +132,17 @@ void StylePainterMobile::drawCheckableBackground(QPainter* painter,
                                                  bool checked,
                                                  bool enabled) const {
   QBrush brush;
-  if (checked && enabled) {
-    QLinearGradient gradient;
-    gradient.setStart(rect.bottomLeft());
-    gradient.setFinalStop(rect.topLeft());
-    gradient.setColorAt(0.0, highlightColor);
-    gradient.setColorAt(1.0, highlightColor.lighter());
-    brush = gradient;
-  } else
-    brush = Qt::lightGray;
+  QColor color = Qt::gray;
+  if (checked && enabled)
+    color = highlightColor;
+
+  QLinearGradient gradient;
+  gradient.setStart(rect.topLeft());
+  gradient.setFinalStop(rect.bottomLeft());
+  gradient.setColorAt(0.0, color);
+  gradient.setColorAt(1.0, color.lighter());
+  brush = gradient;
+
   drawRectangularControlBackground(painter, borderPen, rect, brush);
 }
 
@@ -227,14 +229,19 @@ QPixmap StylePainterMobile::findRadio(const QSize& size,
 void StylePainterMobile::drawMultipleComboButton(QPainter* painter,
                                                  const QSize& size,
                                                  const QColor& color) const {
-  const int dotSize = size.height() - 1;
+  const qreal dotDiameter = size.height();
+  const qreal dotRadii = dotDiameter / 2;
 
+  painter->setRenderHint(QPainter::Antialiasing, true);
   painter->setPen(color);
   painter->setBrush(color);
 
-  painter->drawEllipse(0, 0, dotSize, dotSize);
-  painter->drawEllipse(dotSize * 2, 0, dotSize, dotSize);
-  painter->drawEllipse(4 * dotSize, 0, dotSize, dotSize);
+  const qreal offsetFactor = 1.6;
+  for (int i = 0; i < 3; ++i) {
+    QPointF center(offsetFactor * dotRadii + i * offsetFactor * dotDiameter,
+                   dotRadii);
+    painter->drawEllipse(center, dotRadii, dotRadii);
+  }
 }
 
 void StylePainterMobile::drawSimpleComboButton(QPainter* painter,
