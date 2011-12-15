@@ -373,7 +373,7 @@ void QWebPreferences::setDefaultFixedFontSize(unsigned size) {
 
 WKPreferencesRef QWebPreferencesPrivate::preferencesRef() const {
   WKPageGroupRef pageGroupRef =
-      toAPI(webViewPrivate->webPageProxy()->pageGroup());
+      toAPI(webViewPrivate->webPageProxy->pageGroup());
   return WKPageGroupGetPreferences(pageGroupRef);
 }
 

@@ -141,7 +141,6 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
 
   friend class QtWebPageLoadClient;
   friend class QtWebPagePolicyClient;
-  friend class QtWebPageProxy;
   friend class QtWebPageUIClient;
   friend class WTR::PlatformWebView;
   friend class QQuickWebViewExperimental;
@@ -222,7 +221,6 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   QQuickWebViewPrivate* d_ptr;
   QWebViewportInfo* m_viewportInfo;
 
-  friend class QtWebPageProxy;
   friend class QtWebPageUIClient;
 
   Q_DECLARE_PRIVATE(QQuickWebView)
