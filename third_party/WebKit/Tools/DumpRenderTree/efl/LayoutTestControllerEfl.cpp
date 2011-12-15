@@ -524,11 +524,11 @@ long long LayoutTestController::applicationCacheDiskUsageForOrigin(
 }
 
 void LayoutTestController::clearAllDatabases() {
-  notImplemented();
+  ewk_settings_web_database_clear();
 }
 
-void LayoutTestController::setDatabaseQuota(unsigned long long) {
-  notImplemented();
+void LayoutTestController::setDatabaseQuota(unsigned long long quota) {
+  ewk_settings_web_database_default_quota_set(quota);
 }
 
 JSValueRef LayoutTestController::originsWithLocalStorage(JSContextRef context) {
