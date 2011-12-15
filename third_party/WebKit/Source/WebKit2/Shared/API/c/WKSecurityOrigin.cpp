@@ -50,6 +50,11 @@ WKSecurityOriginRef WKSecurityOriginCreate(WKStringRef protocol,
   return toAPI(securityOrigin.release().leakRef());
 }
 
+WKStringRef WKSecurityOriginCopyDatabaseIdentifier(
+    WKSecurityOriginRef securityOrigin) {
+  return toCopiedAPI(toImpl(securityOrigin)->databaseIdentifier());
+}
+
 WKStringRef WKSecurityOriginCopyProtocol(WKSecurityOriginRef securityOrigin) {
   return toCopiedAPI(toImpl(securityOrigin)->protocol());
 }

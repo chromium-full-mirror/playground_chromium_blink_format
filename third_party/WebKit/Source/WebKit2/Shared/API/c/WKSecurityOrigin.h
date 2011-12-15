@@ -41,6 +41,8 @@ WK_EXPORT WKSecurityOriginRef WKSecurityOriginCreate(WKStringRef protocol,
                                                      int port);
 
 WK_EXPORT WKStringRef
+WKSecurityOriginCopyDatabaseIdentifier(WKSecurityOriginRef securityOrigin);
+WK_EXPORT WKStringRef
 WKSecurityOriginCopyProtocol(WKSecurityOriginRef securityOrigin);
 WK_EXPORT WKStringRef
 WKSecurityOriginCopyHost(WKSecurityOriginRef securityOrigin);

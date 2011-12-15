@@ -74,6 +74,7 @@ void WebNotificationManagerProxy::didReceiveSyncMessage(
 
 void WebNotificationManagerProxy::show(const String& title,
                                        const String& body,
+                                       const String& originIdentifier,
                                        uint64_t notificationID) {
   if (!isNotificationIDValid(notificationID))
     return;
@@ -81,7 +82,7 @@ void WebNotificationManagerProxy::show(const String& title,
   m_provider.addNotificationManager(this);
 
   RefPtr<WebNotification> notification =
-      WebNotification::create(title, body, notificationID);
+      WebNotification::create(title, body, originIdentifier, notificationID);
   m_notifications.set(notificationID, notification);
   m_provider.show(notification.get());
 }

@@ -84,6 +84,7 @@ class WebNotificationManagerProxy : public APIObject {
   // Message handlers
   void show(const WTF::String& title,
             const WTF::String& body,
+            const WTF::String& originIdentifier,
             uint64_t notificationID);
   void cancel(uint64_t notificationID);
   void didDestroyNotification(uint64_t notificationID);
