@@ -23,38 +23,30 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
+#ifndef WebGLLoseContext_h
+#define WebGLLoseContext_h
 
-#if ENABLE(WEBGL)
-
-#include "WebKitLoseContext.h"
-
-#include "WebGLRenderingContext.h"
+#include "WebGLExtension.h"
+#include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
-WebKitLoseContext::WebKitLoseContext(WebGLRenderingContext* context)
-    : WebGLExtension(context) {}
+class WebGLRenderingContext;
 
-WebKitLoseContext::~WebKitLoseContext() {}
+class WebGLLoseContext : public WebGLExtension {
+ public:
+  static PassOwnPtr<WebGLLoseContext> create(WebGLRenderingContext*);
 
-WebGLExtension::ExtensionName WebKitLoseContext::getName() const {
-  return WebKitLoseContextName;
-}
+  virtual ~WebGLLoseContext();
+  virtual ExtensionName getName() const;
 
-PassOwnPtr<WebKitLoseContext> WebKitLoseContext::create(
-    WebGLRenderingContext* context) {
-  return adoptPtr(new WebKitLoseContext(context));
-}
+  void loseContext();
+  void restoreContext();
 
-void WebKitLoseContext::loseContext() {
-  m_context->forceLostContext(WebGLRenderingContext::SyntheticLostContext);
-}
-
-void WebKitLoseContext::restoreContext() {
-  m_context->forceRestoreContext();
-}
+ private:
+  WebGLLoseContext(WebGLRenderingContext*);
+};
 
 }  // namespace WebCore
 
-#endif  // ENABLE(WEBGL)
+#endif  // WebGLLoseContext_h
