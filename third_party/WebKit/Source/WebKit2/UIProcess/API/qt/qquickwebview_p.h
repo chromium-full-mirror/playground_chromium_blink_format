@@ -34,6 +34,7 @@ class QWebDownloadItem;
 class QWebNavigationHistory;
 class QWebPreferences;
 class QWebPermissionRequest;
+class QWebViewportInfo;
 
 namespace WTR {
 class PlatformWebView;
@@ -181,6 +182,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   Q_PROPERTY(
       bool useTraditionalDesktopBehaviour READ useTraditionalDesktopBehaviour
           WRITE setUseTraditionalDesktopBehaviour)
+  Q_PROPERTY(QWebViewportInfo* viewportInfo READ viewportInfo CONSTANT FINAL)
 
  public:
   QQuickWebViewExperimental(QQuickWebView* webView);
@@ -194,6 +196,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setPromptDialog(QDeclarativeComponent*);
   QDeclarativeComponent* itemSelector() const;
   void setItemSelector(QDeclarativeComponent*);
+
+  QWebViewportInfo* viewportInfo();
 
   bool useTraditionalDesktopBehaviour() const;
   QWebNavigationHistory* navigationHistory() const;
@@ -216,6 +220,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
  private:
   QQuickWebView* q_ptr;
   QQuickWebViewPrivate* d_ptr;
+  QWebViewportInfo* m_viewportInfo;
 
   friend class QtWebPageProxy;
   friend class QtWebPageUIClient;

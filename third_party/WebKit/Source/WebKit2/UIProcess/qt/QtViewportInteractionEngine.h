@@ -53,13 +53,15 @@ class QtViewportInteractionEngine : public QObject {
           minimumScale(0.25),
           maximumScale(1.8),
           devicePixelRatio(1.0),
-          isUserScalable(true) {}
+          isUserScalable(true),
+          layoutSize(QSize()) {}
 
     qreal initialScale;
     qreal minimumScale;
     qreal maximumScale;
     qreal devicePixelRatio;
     bool isUserScalable;
+    QSize layoutSize;
   };
 
   bool event(QEvent*);
@@ -97,6 +99,7 @@ class QtViewportInteractionEngine : public QObject {
                               const QRectF& targetArea);
   void focusEditableArea(const QRectF& caretArea, const QRectF& targetArea);
 
+  const Constraints& constraints() const { return m_constraints; }
  Q_SIGNALS:
   void contentSuspendRequested();
   void contentResumeRequested();
