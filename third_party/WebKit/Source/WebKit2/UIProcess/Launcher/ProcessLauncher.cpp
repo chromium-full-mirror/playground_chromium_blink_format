@@ -42,8 +42,8 @@ ProcessLauncher::ProcessLauncher(Client* client,
     : m_client(client), m_launchOptions(launchOptions), m_processIdentifier(0) {
   // Launch the process.
   m_isLaunching = true;
-  processLauncherWorkQueue().scheduleWork(
-      WorkItem::create(this, &ProcessLauncher::launchProcess));
+  processLauncherWorkQueue().dispatch(
+      bind(&ProcessLauncher::launchProcess, this));
 }
 
 void ProcessLauncher::didFinishLaunchingProcess(
