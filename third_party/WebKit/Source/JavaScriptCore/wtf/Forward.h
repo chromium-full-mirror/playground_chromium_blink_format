@@ -25,6 +25,8 @@
 
 namespace WTF {
 template <typename T>
+class Function;
+template <typename T>
 class ListRefPtr;
 template <typename T>
 class OwnArrayPtr;
@@ -63,6 +65,7 @@ class Uint16Array;
 class Uint32Array;
 }
 
+using WTF::Function;
 using WTF::ListRefPtr;
 using WTF::OwnArrayPtr;
 using WTF::OwnPtr;
