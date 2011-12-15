@@ -59,7 +59,6 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
       bool canGoForward READ canGoForward NOTIFY navigationStateChanged FINAL)
   Q_PROPERTY(bool loading READ loading NOTIFY navigationStateChanged FINAL)
   Q_PROPERTY(bool canReload READ canReload NOTIFY navigationStateChanged FINAL)
-  Q_PROPERTY(QWebPreferences* preferences READ preferences CONSTANT FINAL)
   Q_PROPERTY(QQuickWebPage* page READ page CONSTANT FINAL)
   Q_ENUMS(NavigationRequestAction)
   Q_ENUMS(ErrorType)
@@ -84,7 +83,6 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
   bool loading() const;
   bool canReload() const;
 
-  QWebPreferences* preferences() const;
   QQuickWebPage* page();
 
   QQuickWebViewExperimental* experimental() const;
@@ -178,6 +176,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  setPromptDialog NOTIFY promptDialogChanged)
   Q_PROPERTY(QDeclarativeComponent* itemSelector READ itemSelector WRITE
                  setItemSelector NOTIFY itemSelectorChanged)
+  Q_PROPERTY(QWebPreferences* preferences READ preferences CONSTANT FINAL)
   Q_PROPERTY(
       bool useTraditionalDesktopBehaviour READ useTraditionalDesktopBehaviour
           WRITE setUseTraditionalDesktopBehaviour)
@@ -198,6 +197,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
 
   QWebViewportInfo* viewportInfo();
 
+  QWebPreferences* preferences() const;
   bool useTraditionalDesktopBehaviour() const;
   QWebNavigationHistory* navigationHistory() const;
 
