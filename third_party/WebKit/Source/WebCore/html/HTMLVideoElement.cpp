@@ -47,15 +47,17 @@ namespace WebCore {
 using namespace HTMLNames;
 
 inline HTMLVideoElement::HTMLVideoElement(const QualifiedName& tagName,
-                                          Document* document)
-    : HTMLMediaElement(tagName, document) {
+                                          Document* document,
+                                          bool createdByParser)
+    : HTMLMediaElement(tagName, document, createdByParser) {
   ASSERT(hasTagName(videoTag));
 }
 
 PassRefPtr<HTMLVideoElement> HTMLVideoElement::create(
     const QualifiedName& tagName,
-    Document* document) {
-  return adoptRef(new HTMLVideoElement(tagName, document));
+    Document* document,
+    bool createdByParser) {
+  return adoptRef(new HTMLVideoElement(tagName, document, createdByParser));
 }
 
 bool HTMLVideoElement::rendererIsNeeded(const NodeRenderingContext& context) {
