@@ -106,7 +106,7 @@ ConstructType JSFloat64ArrayConstructor::getConstructData(
 /* Hash table for prototype */
 
 static const HashTableValue JSFloat64ArrayPrototypeTableValues[] = {
-    {"foo", DontDelete | Function,
+    {"foo", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(jsFloat64ArrayPrototypeFunctionFoo),
      (intptr_t)1, NoIntrinsic},
     {0, 0, 0, 0, NoIntrinsic}};

@@ -282,16 +282,16 @@ static const HashTableValue JSTestObjConstructorTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjCONST_JAVASCRIPT),
      (intptr_t)0, NoIntrinsic},
-    {"classMethod", DontDelete | Function,
+    {"classMethod", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjConstructorFunctionClassMethod),
      (intptr_t)0, NoIntrinsic},
-    {"classMethodWithOptional", DontDelete | Function,
+    {"classMethodWithOptional", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjConstructorFunctionClassMethodWithOptional),
      (intptr_t)1, NoIntrinsic},
 #if ENABLE(Condition1)
-    {"overloadedMethod1", DontDelete | Function,
+    {"overloadedMethod1", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjConstructorFunctionOverloadedMethod1),
      (intptr_t)1, NoIntrinsic},
@@ -433,152 +433,152 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjCONST_JAVASCRIPT),
      (intptr_t)0, NoIntrinsic},
-    {"voidMethod", DontDelete | Function,
+    {"voidMethod", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionVoidMethod),
      (intptr_t)0, NoIntrinsic},
-    {"voidMethodWithArgs", DontDelete | Function,
+    {"voidMethodWithArgs", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionVoidMethodWithArgs),
      (intptr_t)3, NoIntrinsic},
-    {"intMethod", DontDelete | Function,
+    {"intMethod", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionIntMethod),
      (intptr_t)0, NoIntrinsic},
-    {"intMethodWithArgs", DontDelete | Function,
+    {"intMethodWithArgs", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionIntMethodWithArgs),
      (intptr_t)3, NoIntrinsic},
-    {"objMethod", DontDelete | Function,
+    {"objMethod", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionObjMethod),
      (intptr_t)0, NoIntrinsic},
-    {"objMethodWithArgs", DontDelete | Function,
+    {"objMethodWithArgs", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionObjMethodWithArgs),
      (intptr_t)3, NoIntrinsic},
-    {"methodThatRequiresAllArgsAndThrows", DontDelete | Function,
+    {"methodThatRequiresAllArgsAndThrows", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionMethodThatRequiresAllArgsAndThrows),
      (intptr_t)2, NoIntrinsic},
-    {"serializedValue", DontDelete | Function,
+    {"serializedValue", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionSerializedValue),
      (intptr_t)1, NoIntrinsic},
-    {"idbKey", DontDelete | Function,
+    {"idbKey", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(jsTestObjPrototypeFunctionIdbKey),
      (intptr_t)1, NoIntrinsic},
-    {"optionsObject", DontDelete | Function,
+    {"optionsObject", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionOptionsObject),
      (intptr_t)2, NoIntrinsic},
-    {"methodWithException", DontDelete | Function,
+    {"methodWithException", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionMethodWithException),
      (intptr_t)0, NoIntrinsic},
-    {"customMethod", DontDelete | Function,
+    {"customMethod", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionCustomMethod),
      (intptr_t)0, NoIntrinsic},
-    {"customMethodWithArgs", DontDelete | Function,
+    {"customMethodWithArgs", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionCustomMethodWithArgs),
      (intptr_t)3, NoIntrinsic},
-    {"customArgsAndException", DontDelete | Function,
+    {"customArgsAndException", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionCustomArgsAndException),
      (intptr_t)1, NoIntrinsic},
-    {"addEventListener", DontDelete | Function,
+    {"addEventListener", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionAddEventListener),
      (intptr_t)3, NoIntrinsic},
-    {"removeEventListener", DontDelete | Function,
+    {"removeEventListener", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionRemoveEventListener),
      (intptr_t)3, NoIntrinsic},
-    {"withDynamicFrame", DontDelete | Function,
+    {"withDynamicFrame", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithDynamicFrame),
      (intptr_t)0, NoIntrinsic},
-    {"withDynamicFrameAndArg", DontDelete | Function,
+    {"withDynamicFrameAndArg", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithDynamicFrameAndArg),
      (intptr_t)1, NoIntrinsic},
-    {"withDynamicFrameAndOptionalArg", DontDelete | Function,
+    {"withDynamicFrameAndOptionalArg", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithDynamicFrameAndOptionalArg),
      (intptr_t)2, NoIntrinsic},
-    {"withDynamicFrameAndUserGesture", DontDelete | Function,
+    {"withDynamicFrameAndUserGesture", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithDynamicFrameAndUserGesture),
      (intptr_t)1, NoIntrinsic},
-    {"withDynamicFrameAndUserGestureASAD", DontDelete | Function,
+    {"withDynamicFrameAndUserGestureASAD", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithDynamicFrameAndUserGestureASAD),
      (intptr_t)2, NoIntrinsic},
-    {"withScriptStateVoid", DontDelete | Function,
+    {"withScriptStateVoid", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithScriptStateVoid),
      (intptr_t)0, NoIntrinsic},
-    {"withScriptStateObj", DontDelete | Function,
+    {"withScriptStateObj", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithScriptStateObj),
      (intptr_t)0, NoIntrinsic},
-    {"withScriptStateVoidException", DontDelete | Function,
+    {"withScriptStateVoidException", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithScriptStateVoidException),
      (intptr_t)0, NoIntrinsic},
-    {"withScriptStateObjException", DontDelete | Function,
+    {"withScriptStateObjException", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithScriptStateObjException),
      (intptr_t)0, NoIntrinsic},
-    {"withScriptExecutionContext", DontDelete | Function,
+    {"withScriptExecutionContext", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithScriptExecutionContext),
      (intptr_t)0, NoIntrinsic},
-    {"methodWithOptionalArg", DontDelete | Function,
+    {"methodWithOptionalArg", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionMethodWithOptionalArg),
      (intptr_t)1, NoIntrinsic},
-    {"methodWithNonOptionalArgAndOptionalArg", DontDelete | Function,
+    {"methodWithNonOptionalArgAndOptionalArg", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndOptionalArg),
      (intptr_t)2, NoIntrinsic},
-    {"methodWithNonOptionalArgAndTwoOptionalArgs", DontDelete | Function,
+    {"methodWithNonOptionalArgAndTwoOptionalArgs", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndTwoOptionalArgs),
      (intptr_t)3, NoIntrinsic},
-    {"methodWithCallbackArg", DontDelete | Function,
+    {"methodWithCallbackArg", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionMethodWithCallbackArg),
      (intptr_t)1, NoIntrinsic},
-    {"methodWithNonCallbackArgAndCallbackArg", DontDelete | Function,
+    {"methodWithNonCallbackArgAndCallbackArg", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionMethodWithNonCallbackArgAndCallbackArg),
      (intptr_t)2, NoIntrinsic},
-    {"methodWithCallbackAndOptionalArg", DontDelete | Function,
+    {"methodWithCallbackAndOptionalArg", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionMethodWithCallbackAndOptionalArg),
      (intptr_t)1, NoIntrinsic},
 #if ENABLE(Condition1)
-    {"conditionalMethod1", DontDelete | Function,
+    {"conditionalMethod1", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionConditionalMethod1),
      (intptr_t)0, NoIntrinsic},
 #endif
 #if ENABLE(Condition1) && ENABLE(Condition2)
-    {"conditionalMethod2", DontDelete | Function,
+    {"conditionalMethod2", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionConditionalMethod2),
      (intptr_t)0, NoIntrinsic},
 #endif
 #if ENABLE(Condition1) || ENABLE(Condition2)
-    {"conditionalMethod3", DontDelete | Function,
+    {"conditionalMethod3", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionConditionalMethod3),
      (intptr_t)0, NoIntrinsic},
 #endif
-    {"overloadedMethod", DontDelete | Function,
+    {"overloadedMethod", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionOverloadedMethod),
      (intptr_t)2, NoIntrinsic},

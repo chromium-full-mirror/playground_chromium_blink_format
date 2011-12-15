@@ -100,7 +100,7 @@ bool JSTestMediaQueryListListenerConstructor::getOwnPropertyDescriptor(
 /* Hash table for prototype */
 
 static const HashTableValue JSTestMediaQueryListListenerPrototypeTableValues[] =
-    {{"method", DontDelete | Function,
+    {{"method", DontDelete | JSC::Function,
       (intptr_t) static_cast<NativeFunction>(
           jsTestMediaQueryListListenerPrototypeFunctionMethod),
       (intptr_t)1, NoIntrinsic},
