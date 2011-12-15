@@ -292,7 +292,7 @@ void RenderSVGRoot::layout() {
       view()->frameView()->embeddedContentBox()) {
     if (!m_needsSizeNegotiationWithHostDocument)
       m_needsSizeNegotiationWithHostDocument =
-          !m_everHadLayout || oldSize != size();
+          !everHadLayout() || oldSize != size();
   } else
     ASSERT(!m_needsSizeNegotiationWithHostDocument);
 
