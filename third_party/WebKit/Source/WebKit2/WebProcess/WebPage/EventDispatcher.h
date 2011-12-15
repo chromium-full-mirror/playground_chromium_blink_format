@@ -55,7 +55,10 @@ class EventDispatcher : public CoreIPC::Connection::QueueClient {
       bool& didHandleMessage);
 
   // Message handlers
-  void wheelEvent(const WebWheelEvent&);
+  void wheelEvent(uint64_t pageID, const WebWheelEvent&);
+
+  // This is called on the main thread.
+  void dispatchWheelEvent(uint64_t pageID, const WebWheelEvent&);
 };
 
 }  // namespace WebKit
