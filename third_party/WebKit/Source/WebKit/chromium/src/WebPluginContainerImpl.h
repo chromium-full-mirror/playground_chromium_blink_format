@@ -38,7 +38,6 @@
 #include <wtf/OwnPtr.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/Vector.h>
-#include <wtf/text/WTFString.h>
 
 struct NPObject;
 
@@ -72,9 +71,6 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
       WebPlugin* webPlugin) {
     return adoptRef(new WebPluginContainerImpl(element, webPlugin));
   }
-
-  // PluginViewBase methods
-  virtual bool getFormValue(String&);
 
   // Widget methods
   virtual void setFrameRect(const WebCore::IntRect&);
