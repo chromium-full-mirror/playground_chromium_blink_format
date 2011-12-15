@@ -392,6 +392,9 @@ class Editor {
                   bool startInSelection);
 
   PassRefPtr<Range> rangeOfString(const String&, Range*, FindOptions);
+  PassRefPtr<Range> findStringAndScrollToVisible(const String&,
+                                                 Range*,
+                                                 FindOptions);
 
   const VisibleSelection& mark() const;  // Mark, to be used as emacs uses it.
   void setMark(const VisibleSelection&);
