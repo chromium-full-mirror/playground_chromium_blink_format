@@ -208,6 +208,12 @@ void InspectorInstrumentation::frameWindowDiscardedImpl(
     consoleAgent->frameWindowDiscarded(window);
 }
 
+void InspectorInstrumentation::mediaQueryResultChangedImpl(
+    InstrumentingAgents* instrumentingAgents) {
+  if (InspectorCSSAgent* cssAgent = instrumentingAgents->inspectorCSSAgent())
+    cssAgent->mediaQueryResultChanged();
+}
+
 void InspectorInstrumentation::mouseDidMoveOverElementImpl(
     InstrumentingAgents* instrumentingAgents,
     const HitTestResult& result,

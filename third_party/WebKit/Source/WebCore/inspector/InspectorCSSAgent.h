@@ -29,6 +29,7 @@
 #define InspectorCSSAgent_h
 
 #include "CSSSelector.h"
+#include "Document.h"
 #include "InspectorBaseAgent.h"
 #include "InspectorDOMAgent.h"
 #include "InspectorStyleSheet.h"
@@ -73,9 +74,14 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   ~InspectorCSSAgent();
 
   bool forcePseudoState(Element*, CSSSelector::PseudoType);
+  virtual void setFrontend(InspectorFrontend*);
   virtual void clearFrontend();
   virtual void discardAgent();
+  virtual void restore();
+  void enable(ErrorString*);
+  void disable(ErrorString*);
   void reset();
+  void mediaQueryResultChanged();
 
   void getComputedStyleForNode(
       ErrorString*,
@@ -159,6 +165,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
 
   void clearPseudoState(bool recalcStyles);
 
+  InspectorFrontend::CSS* m_frontend;
   InspectorDOMAgent* m_domAgent;
   RefPtr<Element> m_lastElementWithPseudoState;
   unsigned m_lastPseudoState;
