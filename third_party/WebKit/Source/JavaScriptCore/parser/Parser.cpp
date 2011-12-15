@@ -690,7 +690,7 @@ TreeStatement Parser<LexerType>::parseTryStatement(TreeBuilder& context) {
     ident = m_token.m_data.ident;
     next();
     AutoPopScopeRef catchScope(this, pushScope());
-    failIfFalseIfStrictWithNameAndMessage(catchScope->declareVariable(ident),
+    failIfFalseIfStrictWithNameAndMessage(declareVariable(ident),
                                           "Cannot declare a variable named",
                                           ident->impl(), "in strict mode");
     catchScope->preventNewDecls();
