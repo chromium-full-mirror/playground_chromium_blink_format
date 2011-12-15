@@ -123,6 +123,9 @@ class HTMLElementStack {
   void popHTMLBodyElement();
   void popAll();
 
+  static bool isMathMLTextIntegrationPoint(ContainerNode*);
+  static bool isHTMLIntegrationPoint(ContainerNode*);
+
   void remove(Element*);
   void removeHTMLHeadElement(Element*);
 
