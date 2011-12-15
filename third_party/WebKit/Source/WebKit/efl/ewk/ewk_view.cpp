@@ -3432,8 +3432,8 @@ void ewk_view_repaint(Evas_Object* ewkView,
 }
 
 void ewk_view_scroll(Evas_Object* ewkView,
-                     Evas_Coord dx,
-                     Evas_Coord dy,
+                     Evas_Coord deltaX,
+                     Evas_Coord deltaY,
                      Evas_Coord scrollX,
                      Evas_Coord scrollY,
                      Evas_Coord scrollWidth,
@@ -3444,8 +3444,8 @@ void ewk_view_scroll(Evas_Object* ewkView,
                      Evas_Coord centerHeight,
                      bool mainFrame) {
   DBG("ewkView=%p, delta: %d,%d, scroll: %d,%d+%dx%d, clip: %d,%d+%dx%d",
-      ewkView, dx, dy, scrollX, scrollY, scrollWidth, scrollHeight, centerX,
-      centerY, centerWidth, centerHeight);
+      ewkView, deltaX, deltaY, scrollX, scrollY, scrollWidth, scrollHeight,
+      centerX, centerY, centerWidth, centerHeight);
 
   if ((scrollX != centerX) || (scrollY != centerY) ||
       (scrollWidth != centerWidth) || (scrollHeight != centerHeight))
@@ -3455,9 +3455,9 @@ void ewk_view_scroll(Evas_Object* ewkView,
 
   EWK_VIEW_SD_GET_OR_RETURN(ewkView, smartData);
   EWK_VIEW_PRIV_GET_OR_RETURN(smartData, priv);
-  EINA_SAFETY_ON_TRUE_RETURN(!dx && !dy);
+  EINA_SAFETY_ON_TRUE_RETURN(!deltaX && !deltaY);
 
-  _ewk_view_scroll_add(priv, dx, dy, scrollX, scrollY, scrollWidth,
+  _ewk_view_scroll_add(priv, deltaX, deltaY, scrollX, scrollY, scrollWidth,
                        scrollHeight, mainFrame);
 
   _ewk_view_smart_changed(smartData);
