@@ -123,6 +123,7 @@ class CompositeEditCommand : public EditCommand {
   virtual void deleteTextFromNode(PassRefPtr<Text>,
                                   unsigned offset,
                                   unsigned count);
+  bool isRemovableBlock(const Node*);
   void insertNodeAfter(PassRefPtr<Node>, PassRefPtr<Node> refChild);
   void insertNodeAt(PassRefPtr<Node>, const Position&);
   void insertNodeAtTabSpanPosition(PassRefPtr<Node>, const Position&);

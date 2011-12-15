@@ -421,7 +421,8 @@ void Editor::replaceSelectionWithFragment(PassRefPtr<DocumentFragment> fragment,
     return;
 
   ReplaceSelectionCommand::CommandOptions options =
-      ReplaceSelectionCommand::PreventNesting;
+      ReplaceSelectionCommand::PreventNesting |
+      ReplaceSelectionCommand::SanitizeFragment;
   if (selectReplacement)
     options |= ReplaceSelectionCommand::SelectReplacement;
   if (smartReplace)
