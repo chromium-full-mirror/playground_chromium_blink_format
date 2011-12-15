@@ -67,11 +67,11 @@ class AllowDatabaseMainThreadBridge
  public:
   static PassRefPtr<AllowDatabaseMainThreadBridge> create(
       WebCore::WorkerLoaderProxy* workerLoaderProxy,
-      const WTF::String& mode,
+      const String& mode,
       NewWebCommonWorkerClient* commonClient,
       WebFrame* frame,
-      const WTF::String& name,
-      const WTF::String& displayName,
+      const String& name,
+      const String& displayName,
       unsigned long estimatedSize) {
     return adoptRef(new AllowDatabaseMainThreadBridge(
         workerLoaderProxy, mode, commonClient, frame, name, displayName,
@@ -87,44 +87,43 @@ class AllowDatabaseMainThreadBridge
   bool result() { return m_result; }
 
   // This method is invoked on the main thread.
-  void signalCompleted(bool result) {
+  void signalCompleted(const String& mode, bool result) {
     MutexLocker locker(m_mutex);
-    if (m_workerLoaderProxy)
-      m_workerLoaderProxy->postTaskForModeToWorkerContext(
-          createCallbackTask(&didComplete,
-                             WebCore::AllowCrossThreadAccess(this), result),
-          m_mode);
+    if (!m_workerLoaderProxy)
+      return;
+    m_workerLoaderProxy->postTaskForModeToWorkerContext(
+        createCallbackTask(&didComplete, this, result), mode);
   }
 
  private:
   AllowDatabaseMainThreadBridge(WebCore::WorkerLoaderProxy* workerLoaderProxy,
-                                const WTF::String& mode,
+                                const String& mode,
                                 NewWebCommonWorkerClient* commonClient,
                                 WebFrame* frame,
-                                const WTF::String& name,
-                                const WTF::String& displayName,
+                                const String& name,
+                                const String& displayName,
                                 unsigned long estimatedSize)
-      : m_workerLoaderProxy(workerLoaderProxy), m_mode(mode) {
+      : m_workerLoaderProxy(workerLoaderProxy) {
     WebWorkerBase::dispatchTaskToMainThread(createCallbackTask(
-        &allowDatabaseTask, WebCore::AllowCrossThreadAccess(commonClient),
-        WebCore::AllowCrossThreadAccess(frame), String(name),
-        String(displayName), estimatedSize,
-        WebCore::AllowCrossThreadAccess(this)));
+        &allowDatabaseTask, mode, WebCore::AllowCrossThreadAccess(commonClient),
+        WebCore::AllowCrossThreadAccess(frame), name, displayName,
+        estimatedSize, this));
   }
 
   static void allowDatabaseTask(
       WebCore::ScriptExecutionContext* context,
+      const String mode,
       NewWebCommonWorkerClient* commonClient,
       WebFrame* frame,
-      const WTF::String name,
-      const WTF::String displayName,
+      const String name,
+      const String displayName,
       unsigned long estimatedSize,
       PassRefPtr<AllowDatabaseMainThreadBridge> bridge) {
-    if (commonClient)
-      bridge->signalCompleted(
-          commonClient->allowDatabase(frame, name, displayName, estimatedSize));
-    else
-      bridge->signalCompleted(false);
+    bool allowDatabase = commonClient
+                             ? commonClient->allowDatabase(
+                                   frame, name, displayName, estimatedSize)
+                             : false;
+    bridge->signalCompleted(mode, allowDatabase);
   }
 
   static void didComplete(WebCore::ScriptExecutionContext* context,
@@ -136,7 +135,6 @@ class AllowDatabaseMainThreadBridge
   bool m_result;
   Mutex m_mutex;
   WebCore::WorkerLoaderProxy* m_workerLoaderProxy;
-  WTF::String m_mode;
 };
 
 bool allowDatabaseForWorker(NewWebCommonWorkerClient* commonClient,
@@ -158,8 +156,8 @@ bool allowDatabaseForWorker(NewWebCommonWorkerClient* commonClient,
 
   RefPtr<AllowDatabaseMainThreadBridge> bridge =
       AllowDatabaseMainThreadBridge::create(workerLoaderProxy, mode,
-                                            commonClient, frame, String(name),
-                                            String(displayName), estimatedSize);
+                                            commonClient, frame, name,
+                                            displayName, estimatedSize);
 
   // Either the bridge returns, or the queue gets terminated.
   if (runLoop.runInMode(workerContext, mode) == MessageQueueTerminated) {
