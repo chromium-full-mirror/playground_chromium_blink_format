@@ -70,6 +70,8 @@ PassRefPtr<WebPageProxy> WebUIClient::createNewPage(
   map.set("statusBarVisible",
           WebBoolean::create(windowFeatures.statusBarVisible));
   map.set("toolBarVisible", WebBoolean::create(windowFeatures.toolBarVisible));
+  map.set("locationBarVisible",
+          WebBoolean::create(windowFeatures.locationBarVisible));
   map.set("scrollbarsVisible",
           WebBoolean::create(windowFeatures.scrollbarsVisible));
   map.set("resizable", WebBoolean::create(windowFeatures.resizable));
