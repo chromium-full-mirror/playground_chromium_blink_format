@@ -37,6 +37,7 @@ class SurrogatePairAwareTextIterator {
                                  int endCharacter);
 
   bool consume(UChar32& character, unsigned& clusterLength);
+  bool hasTrailingVariationSelector(UChar32& selector, unsigned& clusterLength);
   void advance(unsigned advanceLength);
 
   int currentCharacter() const { return m_currentCharacter; }
