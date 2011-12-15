@@ -193,6 +193,7 @@ class WebChromeClient : public WebCore::ChromeClient {
 
   virtual bool selectItemWritingDirectionIsNatural();
   virtual bool selectItemAlignmentFollowsMenuWritingDirection();
+  virtual bool hasOpenedPopup() const;
   virtual PassRefPtr<WebCore::PopupMenu> createPopupMenu(
       WebCore::PopupMenuClient*) const;
   virtual PassRefPtr<WebCore::SearchPopupMenu> createSearchPopupMenu(

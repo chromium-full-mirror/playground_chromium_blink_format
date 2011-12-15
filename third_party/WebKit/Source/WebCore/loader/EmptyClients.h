@@ -162,6 +162,7 @@ class EmptyChromeClient : public ChromeClient {
   virtual bool selectItemAlignmentFollowsMenuWritingDirection() {
     return false;
   }
+  virtual bool hasOpenedPopup() const OVERRIDE { return false; }
   virtual PassRefPtr<PopupMenu> createPopupMenu(PopupMenuClient*) const {
     return adoptRef(new EmptyPopupMenu());
   }

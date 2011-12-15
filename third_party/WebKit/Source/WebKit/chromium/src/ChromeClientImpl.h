@@ -209,6 +209,7 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium {
 
   virtual bool selectItemWritingDirectionIsNatural();
   virtual bool selectItemAlignmentFollowsMenuWritingDirection();
+  virtual bool hasOpenedPopup() const OVERRIDE;
   virtual PassRefPtr<WebCore::PopupMenu> createPopupMenu(
       WebCore::PopupMenuClient*) const;
   virtual PassRefPtr<WebCore::SearchPopupMenu> createSearchPopupMenu(

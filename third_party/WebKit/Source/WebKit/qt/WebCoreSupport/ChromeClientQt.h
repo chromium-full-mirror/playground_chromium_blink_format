@@ -198,6 +198,7 @@ class ChromeClientQt : public ChromeClient {
 
   virtual bool selectItemWritingDirectionIsNatural();
   virtual bool selectItemAlignmentFollowsMenuWritingDirection();
+  virtual bool hasOpenedPopup() const;
   virtual PassRefPtr<PopupMenu> createPopupMenu(PopupMenuClient*) const;
   virtual PassRefPtr<SearchPopupMenu> createSearchPopupMenu(
       PopupMenuClient*) const;
