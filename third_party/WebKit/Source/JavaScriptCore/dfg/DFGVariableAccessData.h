@@ -86,7 +86,7 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
     // FIXME: make this work for arguments.
     return !operandIsArgument(operand()) &&
            ((isNumberPrediction(prediction()) &&
-             doubleVoteRatio() >= Heuristics::doubleVoteRatioForDoubleFormat) ||
+             doubleVoteRatio() >= Options::doubleVoteRatioForDoubleFormat) ||
             isDoublePrediction(prediction()));
   }
 

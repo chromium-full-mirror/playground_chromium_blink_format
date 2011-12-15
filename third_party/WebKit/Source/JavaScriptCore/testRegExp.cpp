@@ -56,8 +56,8 @@ using namespace WTF;
 
 static void cleanupGlobalData(JSGlobalData*);
 
-struct Options {
-  Options() : interactive(false), verbose(false) {}
+struct CommandLine {
+  CommandLine() : interactive(false), verbose(false) {}
 
   bool interactive;
   bool verbose;
@@ -518,7 +518,7 @@ static NO_RETURN void printUsageStatement(JSGlobalData* globalData,
 
 static void parseArguments(int argc,
                            char** argv,
-                           Options& options,
+                           CommandLine& options,
                            JSGlobalData* globalData) {
   int i = 1;
   for (; i < argc; ++i) {
@@ -538,7 +538,7 @@ static void parseArguments(int argc,
 int realMain(int argc, char** argv, JSGlobalData* globalData) {
   JSLock lock(SilenceAssertionsOnly);
 
-  Options options;
+  CommandLine options;
   parseArguments(argc, argv, options, globalData);
 
   GlobalObject* globalObject = GlobalObject::create(

@@ -2483,7 +2483,7 @@ bool CodeBlock::shouldOptimizeNow() {
   dumpValueProfiles();
 #endif
 
-  if (m_optimizationDelayCounter >= Heuristics::maximumOptimizationDelay)
+  if (m_optimizationDelayCounter >= Options::maximumOptimizationDelay)
     return true;
 
   unsigned numberOfNonArgumentValueProfiles = 0;
@@ -2520,13 +2520,13 @@ bool CodeBlock::shouldOptimizeNow() {
   if ((!numberOfNonArgumentValueProfiles ||
        (double)numberOfLiveNonArgumentValueProfiles /
                numberOfNonArgumentValueProfiles >=
-           Heuristics::desiredProfileLivenessRate) &&
+           Options::desiredProfileLivenessRate) &&
       (!numberOfValueProfiles() ||
        (double)numberOfSamplesInProfiles / ValueProfile::numberOfBuckets /
                numberOfValueProfiles() >=
-           Heuristics::desiredProfileFullnessRate) &&
+           Options::desiredProfileFullnessRate) &&
       static_cast<unsigned>(m_optimizationDelayCounter) + 1 >=
-          Heuristics::minimumOptimizationDelay)
+          Options::minimumOptimizationDelay)
     return true;
 
   ASSERT(m_optimizationDelayCounter < std::numeric_limits<uint8_t>::max());

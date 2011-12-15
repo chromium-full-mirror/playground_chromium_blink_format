@@ -31,7 +31,7 @@
 
 #include "ExecutableAllocator.h"
 #include "Heap.h"
-#include "Heuristics.h"
+#include "Options.h"
 #include "Identifier.h"
 #include "JSDateMath.h"
 #include "JSGlobalObject.h"
@@ -52,7 +52,7 @@ static pthread_once_t initializeThreadingKeyOnce = PTHREAD_ONCE_INIT;
 static void initializeThreadingOnce() {
   WTF::double_conversion::initialize();
   WTF::initializeThreading();
-  Heuristics::initializeHeuristics();
+  Options::initializeOptions();
 #if ENABLE(WRITE_BARRIER_PROFILING)
   WriteBarrierCounters::initialize();
 #endif

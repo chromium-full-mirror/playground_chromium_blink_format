@@ -100,8 +100,8 @@ struct Script {
   Script(bool isFile, char* argument) : isFile(isFile), argument(argument) {}
 };
 
-struct Options {
-  Options() : interactive(false), dump(false) {}
+struct CommandLine {
+  CommandLine() : interactive(false), dump(false) {}
 
   bool interactive;
   bool dump;
@@ -578,7 +578,7 @@ static NO_RETURN void printUsageStatement(JSGlobalData* globalData,
 
 static void parseArguments(int argc,
                            char** argv,
-                           Options& options,
+                           CommandLine& options,
                            JSGlobalData* globalData) {
   int i = 1;
   for (; i < argc; ++i) {
@@ -631,7 +631,7 @@ static void parseArguments(int argc,
 int jscmain(int argc, char** argv, JSGlobalData* globalData) {
   JSLock lock(SilenceAssertionsOnly);
 
-  Options options;
+  CommandLine options;
   parseArguments(argc, argv, options, globalData);
 
   GlobalObject* globalObject = GlobalObject::create(

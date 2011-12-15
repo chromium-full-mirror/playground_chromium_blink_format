@@ -668,7 +668,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
       AssemblyHelpers::BelowOrEqual, GPRInfo::regT2,
       AssemblyHelpers::Imm32(m_jit.codeBlock()->largeFailCountThreshold()));
   m_jit.mul32(
-      AssemblyHelpers::Imm32(Heuristics::desiredSpeculativeSuccessFailRatio),
+      AssemblyHelpers::Imm32(Options::desiredSpeculativeSuccessFailRatio),
       GPRInfo::regT2, GPRInfo::regT2);
 
   AssemblyHelpers::Jump lowFailRate = m_jit.branch32(
@@ -676,7 +676,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
 
   // Reoptimize as soon as possible.
   m_jit.store32(AssemblyHelpers::Imm32(
-                    Heuristics::executionCounterValueForOptimizeNextInvocation),
+                    Options::executionCounterValueForOptimizeNextInvocation),
                 AssemblyHelpers::Address(GPRInfo::regT0,
                                          CodeBlock::offsetOfExecuteCounter()));
   AssemblyHelpers::Jump doneAdjusting = m_jit.jump();

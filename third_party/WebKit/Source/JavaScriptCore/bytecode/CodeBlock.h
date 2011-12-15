@@ -37,7 +37,7 @@
 #include "DFGOSREntry.h"
 #include "DFGOSRExit.h"
 #include "EvalCodeCache.h"
-#include "Heuristics.h"
+#include "Options.h"
 #include "Instruction.h"
 #include "JITCode.h"
 #include "JITWriteBarrier.h"
@@ -683,17 +683,17 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   bool likelyToTakeSlowCase(int bytecodeOffset) {
     unsigned value =
         rareCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
-    return value >= Heuristics::likelyToTakeSlowCaseMinimumCount &&
+    return value >= Options::likelyToTakeSlowCaseMinimumCount &&
            static_cast<double>(value) / m_executionEntryCount >=
-               Heuristics::likelyToTakeSlowCaseThreshold;
+               Options::likelyToTakeSlowCaseThreshold;
   }
 
   bool couldTakeSlowCase(int bytecodeOffset) {
     unsigned value =
         rareCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
-    return value >= Heuristics::couldTakeSlowCaseMinimumCount &&
+    return value >= Options::couldTakeSlowCaseMinimumCount &&
            static_cast<double>(value) / m_executionEntryCount >=
-               Heuristics::couldTakeSlowCaseThreshold;
+               Options::couldTakeSlowCaseThreshold;
   }
 
   RareCaseProfile* addSpecialFastCaseProfile(int bytecodeOffset) {
@@ -716,10 +716,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   bool likelyToTakeSpecialFastCase(int bytecodeOffset) {
     unsigned specialFastCaseCount =
         specialFastCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
-    return specialFastCaseCount >=
-               Heuristics::likelyToTakeSlowCaseMinimumCount &&
+    return specialFastCaseCount >= Options::likelyToTakeSlowCaseMinimumCount &&
            static_cast<double>(specialFastCaseCount) / m_executionEntryCount >=
-               Heuristics::likelyToTakeSlowCaseThreshold;
+               Options::likelyToTakeSlowCaseThreshold;
   }
 
   bool likelyToTakeDeepestSlowCase(int bytecodeOffset) {
@@ -728,9 +727,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     unsigned specialFastCaseCount =
         specialFastCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
     unsigned value = slowCaseCount - specialFastCaseCount;
-    return value >= Heuristics::likelyToTakeSlowCaseMinimumCount &&
+    return value >= Options::likelyToTakeSlowCaseMinimumCount &&
            static_cast<double>(value) / m_executionEntryCount >=
-               Heuristics::likelyToTakeSlowCaseThreshold;
+               Options::likelyToTakeSlowCaseThreshold;
   }
 
   bool likelyToTakeAnySlowCase(int bytecodeOffset) {
@@ -739,9 +738,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     unsigned specialFastCaseCount =
         specialFastCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
     unsigned value = slowCaseCount + specialFastCaseCount;
-    return value >= Heuristics::likelyToTakeSlowCaseMinimumCount &&
+    return value >= Options::likelyToTakeSlowCaseMinimumCount &&
            static_cast<double>(value) / m_executionEntryCount >=
-               Heuristics::likelyToTakeSlowCaseThreshold;
+               Options::likelyToTakeSlowCaseThreshold;
   }
 
   unsigned executionEntryCount() const { return m_executionEntryCount; }
@@ -1001,24 +1000,23 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   // to avoid thrashing.
   unsigned reoptimizationRetryCounter() const {
     ASSERT(m_reoptimizationRetryCounter <=
-           Heuristics::reoptimizationRetryCounterMax);
+           Options::reoptimizationRetryCounterMax);
     return m_reoptimizationRetryCounter;
   }
 
   void countReoptimization() {
     m_reoptimizationRetryCounter++;
-    if (m_reoptimizationRetryCounter >
-        Heuristics::reoptimizationRetryCounterMax)
-      m_reoptimizationRetryCounter = Heuristics::reoptimizationRetryCounterMax;
+    if (m_reoptimizationRetryCounter > Options::reoptimizationRetryCounterMax)
+      m_reoptimizationRetryCounter = Options::reoptimizationRetryCounterMax;
   }
 
   int32_t counterValueForOptimizeAfterWarmUp() {
-    return Heuristics::executionCounterValueForOptimizeAfterWarmUp
+    return Options::executionCounterValueForOptimizeAfterWarmUp
            << reoptimizationRetryCounter();
   }
 
   int32_t counterValueForOptimizeAfterLongWarmUp() {
-    return Heuristics::executionCounterValueForOptimizeAfterLongWarmUp
+    return Options::executionCounterValueForOptimizeAfterLongWarmUp
            << reoptimizationRetryCounter();
   }
 
@@ -1038,8 +1036,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   // rarely wise, since optimization triggers are typically more
   // expensive than executing baseline code.
   void optimizeNextInvocation() {
-    m_executeCounter =
-        Heuristics::executionCounterValueForOptimizeNextInvocation;
+    m_executeCounter = Options::executionCounterValueForOptimizeNextInvocation;
   }
 
   // Call this to prevent optimization from happening again. Note that
@@ -1048,8 +1045,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   // is called if optimization failed, and we expect it to fail in
   // the future as well.
   void dontOptimizeAnytimeSoon() {
-    m_executeCounter =
-        Heuristics::executionCounterValueForDontOptimizeAnytimeSoon;
+    m_executeCounter = Options::executionCounterValueForDontOptimizeAnytimeSoon;
   }
 
   // Call this to reinitialize the counter to its starting state,
@@ -1087,7 +1083,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   // to trigger optimization if one of those functions becomes hot
   // in the baseline code.
   void optimizeSoon() {
-    m_executeCounter = Heuristics::executionCounterValueForOptimizeSoon
+    m_executeCounter = Options::executionCounterValueForOptimizeSoon
                        << reoptimizationRetryCounter();
   }
 
@@ -1127,23 +1123,23 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 #if ENABLE(JIT)
   // The number of failures that triggers the use of the ratio.
   unsigned largeFailCountThreshold() {
-    return Heuristics::largeFailCountThresholdBase
+    return Options::largeFailCountThresholdBase
            << baselineVersion()->reoptimizationRetryCounter();
   }
   unsigned largeFailCountThresholdForLoop() {
-    return Heuristics::largeFailCountThresholdBaseForLoop
+    return Options::largeFailCountThresholdBaseForLoop
            << baselineVersion()->reoptimizationRetryCounter();
   }
 
   bool shouldReoptimizeNow() {
-    return Heuristics::desiredSpeculativeSuccessFailRatio *
+    return Options::desiredSpeculativeSuccessFailRatio *
                    speculativeFailCounter() >=
                speculativeSuccessCounter() &&
            speculativeFailCounter() >= largeFailCountThreshold();
   }
 
   bool shouldReoptimizeFromLoopNow() {
-    return Heuristics::desiredSpeculativeSuccessFailRatio *
+    return Options::desiredSpeculativeSuccessFailRatio *
                    speculativeFailCounter() >=
                speculativeSuccessCounter() &&
            speculativeFailCounter() >= largeFailCountThresholdForLoop();

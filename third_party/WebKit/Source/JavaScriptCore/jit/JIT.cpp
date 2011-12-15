@@ -108,10 +108,9 @@ void JIT::emitOptimizationCheck(OptimizationCheckKind kind) {
     return;
 
   Jump skipOptimize = branchAdd32(
-      Signed,
-      TrustedImm32(kind == LoopOptimizationCheck
-                       ? Heuristics::executionCounterIncrementForLoop
-                       : Heuristics::executionCounterIncrementForReturn),
+      Signed, TrustedImm32(kind == LoopOptimizationCheck
+                               ? Options::executionCounterIncrementForLoop
+                               : Options::executionCounterIncrementForReturn),
       AbsoluteAddress(m_codeBlock->addressOfExecuteCounter()));
   JITStubCall stubCall(this, kind == LoopOptimizationCheck
                                  ? cti_optimize_from_loop
