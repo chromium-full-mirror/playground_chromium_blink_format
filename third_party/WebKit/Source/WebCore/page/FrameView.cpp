@@ -1271,6 +1271,14 @@ void FrameView::addWidgetToUpdate(RenderEmbeddedObject* object) {
   if (!m_widgetUpdateSet)
     m_widgetUpdateSet = adoptPtr(new RenderEmbeddedObjectSet);
 
+  // Tell the DOM element that it needs a widget update.
+  Node* node = object->node();
+  if (node->hasTagName(objectTag) || node->hasTagName(embedTag)) {
+    HTMLPlugInImageElement* pluginElement =
+        static_cast<HTMLPlugInImageElement*>(node);
+    pluginElement->setNeedsWidgetUpdate(true);
+  }
+
   m_widgetUpdateSet->add(object);
 }
 
@@ -2238,10 +2246,14 @@ void FrameView::updateWidget(RenderEmbeddedObject* object) {
     return;
 
   // FIXME: This could turn into a real virtual dispatch if we defined
-  // updateWidget(bool) on HTMLElement.
-  if (ownerElement->hasTagName(objectTag) || ownerElement->hasTagName(embedTag))
-    static_cast<HTMLPlugInImageElement*>(ownerElement)
-        ->updateWidget(CreateAnyWidgetType);
+  // updateWidget(PluginCreationOption) on HTMLElement.
+  if (ownerElement->hasTagName(objectTag) ||
+      ownerElement->hasTagName(embedTag)) {
+    HTMLPlugInImageElement* pluginElement =
+        static_cast<HTMLPlugInImageElement*>(ownerElement);
+    if (pluginElement->needsWidgetUpdate())
+      pluginElement->updateWidget(CreateAnyWidgetType);
+  }
 // FIXME: It is not clear that Media elements need or want this updateWidget()
 // call.
 #if ENABLE(PLUGIN_PROXY_FOR_VIDEO)
