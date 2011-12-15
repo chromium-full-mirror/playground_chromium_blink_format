@@ -720,7 +720,7 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
   int m_scrolls;
 };
 
-TEST_F(CCLayerTreeHostTestScrollSimple, runMultiThread) {
+TEST_F(CCLayerTreeHostTestScrollSimple, DISABLED_runMultiThread) {
   runTestThreaded();
 }
 
@@ -791,7 +791,7 @@ class CCLayerTreeHostTestScrollMultipleRedraw
   int m_scrolls;
 };
 
-TEST_F(CCLayerTreeHostTestScrollMultipleRedraw, runMultiThread) {
+TEST_F(CCLayerTreeHostTestScrollMultipleRedraw, DISABLED_runMultiThread) {
   runTestThreaded();
 }
 
