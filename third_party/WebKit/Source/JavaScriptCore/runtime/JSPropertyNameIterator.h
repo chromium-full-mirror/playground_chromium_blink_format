@@ -57,6 +57,8 @@ class JSPropertyNameIterator : public JSCell {
     return iterator;
   }
 
+  static void destroy(JSCell*);
+
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {

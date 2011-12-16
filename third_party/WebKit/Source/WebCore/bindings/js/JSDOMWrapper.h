@@ -43,6 +43,8 @@ class JSDOMWrapper : public JSC::JSNonFinalObject {
     return globalObject()->scriptExecutionContext();
   }
 
+  static const JSC::ClassInfo s_info;
+
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,
                                          JSC::JSValue prototype) {
@@ -52,11 +54,6 @@ class JSDOMWrapper : public JSC::JSNonFinalObject {
   }
 
  protected:
-  // An inline function cannot be the first non-abstract virtual function
-  // declared
-  // in the class as it results in the vtable being generated as a weak symbol.
-  virtual void virtualFunctionToPreventWeakVtable();
-
   explicit JSDOMWrapper(JSC::Structure* structure,
                         JSC::JSGlobalObject* globalObject)
       : JSNonFinalObject(globalObject->globalData(), structure) {

@@ -81,6 +81,8 @@ class DebuggerActivation : public JSNonFinalObject {
                            JSObject* setterFunction,
                            unsigned attributes);
 
+  static const ClassInfo s_info;
+
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {

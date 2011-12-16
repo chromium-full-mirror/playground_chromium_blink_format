@@ -60,6 +60,7 @@ using namespace JSC;
 namespace WebCore {
 
 ASSERT_CLASS_FITS_IN_CELL(JSTestObj);
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestObj);
 
 /* Hash table */
 
@@ -330,9 +331,11 @@ COMPILE_ASSERT(0x1abc == TestObj::CONST_VALUE_14,
 COMPILE_ASSERT(15 == TestObj::CONST_IMPL,
                TestObjEnumCONST_IMPLIsWrongUseDontCheckEnums);
 
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestObjConstructor);
+
 const ClassInfo JSTestObjConstructor::s_info = {
-    "TestObjConstructor", &DOMConstructorObject::s_info,
-    &JSTestObjConstructorTable, 0, CREATE_METHOD_TABLE(JSTestObjConstructor)};
+    "TestObjConstructor", &Base::s_info, &JSTestObjConstructorTable, 0,
+    CREATE_METHOD_TABLE(JSTestObjConstructor)};
 
 JSTestObjConstructor::JSTestObjConstructor(Structure* structure,
                                            JSDOMGlobalObject* globalObject)
@@ -587,8 +590,8 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
 static const HashTable JSTestObjPrototypeTable = {
     137, 127, JSTestObjPrototypeTableValues, 0};
 const ClassInfo JSTestObjPrototype::s_info = {
-    "TestObjPrototype", &JSC::JSNonFinalObject::s_info,
-    &JSTestObjPrototypeTable, 0, CREATE_METHOD_TABLE(JSTestObjPrototype)};
+    "TestObjPrototype", &Base::s_info, &JSTestObjPrototypeTable, 0,
+    CREATE_METHOD_TABLE(JSTestObjPrototype)};
 
 JSObject* JSTestObjPrototype::self(ExecState* exec,
                                    JSGlobalObject* globalObject) {
@@ -614,9 +617,8 @@ bool JSTestObjPrototype::getOwnPropertyDescriptor(
       exec, &JSTestObjPrototypeTable, thisObject, propertyName, descriptor);
 }
 
-const ClassInfo JSTestObj::s_info = {"TestObj", &JSDOMWrapper::s_info,
-                                     &JSTestObjTable, 0,
-                                     CREATE_METHOD_TABLE(JSTestObj)};
+const ClassInfo JSTestObj::s_info = {"TestObj", &Base::s_info, &JSTestObjTable,
+                                     0, CREATE_METHOD_TABLE(JSTestObj)};
 
 JSTestObj::JSTestObj(Structure* structure,
                      JSDOMGlobalObject* globalObject,

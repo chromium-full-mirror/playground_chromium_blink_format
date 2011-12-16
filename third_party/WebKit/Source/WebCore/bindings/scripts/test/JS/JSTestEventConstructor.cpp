@@ -33,6 +33,7 @@ using namespace JSC;
 namespace WebCore {
 
 ASSERT_CLASS_FITS_IN_CELL(JSTestEventConstructor);
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestEventConstructor);
 
 /* Hash table for constructor */
 
@@ -60,8 +61,10 @@ static const HashTableValue JSTestEventConstructorConstructorTableValues[] = {
 
 static const HashTable JSTestEventConstructorConstructorTable = {
     1, 0, JSTestEventConstructorConstructorTableValues, 0};
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestEventConstructorConstructor);
+
 const ClassInfo JSTestEventConstructorConstructor::s_info = {
-    "TestEventConstructorConstructor", &DOMConstructorObject::s_info,
+    "TestEventConstructorConstructor", &Base::s_info,
     &JSTestEventConstructorConstructorTable, 0,
     CREATE_METHOD_TABLE(JSTestEventConstructorConstructor)};
 
@@ -163,7 +166,7 @@ static const HashTableValue JSTestEventConstructorPrototypeTableValues[] = {
 static const HashTable JSTestEventConstructorPrototypeTable = {
     1, 0, JSTestEventConstructorPrototypeTableValues, 0};
 const ClassInfo JSTestEventConstructorPrototype::s_info = {
-    "TestEventConstructorPrototype", &JSC::JSNonFinalObject::s_info,
+    "TestEventConstructorPrototype", &Base::s_info,
     &JSTestEventConstructorPrototypeTable, 0,
     CREATE_METHOD_TABLE(JSTestEventConstructorPrototype)};
 
@@ -173,8 +176,8 @@ JSObject* JSTestEventConstructorPrototype::self(ExecState* exec,
 }
 
 const ClassInfo JSTestEventConstructor::s_info = {
-    "TestEventConstructor", &JSDOMWrapper::s_info, &JSTestEventConstructorTable,
-    0, CREATE_METHOD_TABLE(JSTestEventConstructor)};
+    "TestEventConstructor", &Base::s_info, &JSTestEventConstructorTable, 0,
+    CREATE_METHOD_TABLE(JSTestEventConstructor)};
 
 JSTestEventConstructor::JSTestEventConstructor(
     Structure* structure,

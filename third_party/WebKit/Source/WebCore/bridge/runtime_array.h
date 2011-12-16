@@ -49,7 +49,8 @@ class RuntimeArray : public JSArray {
   }
 
   typedef Bindings::Array BindingsArray;
-  virtual ~RuntimeArray();
+  ~RuntimeArray();
+  static void destroy(JSCell*);
 
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,

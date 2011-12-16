@@ -74,6 +74,10 @@ void JSDOMWindowBase::finishCreation(JSGlobalData& globalData,
   addStaticGlobals(staticGlobals, WTF_ARRAY_LENGTH(staticGlobals));
 }
 
+void JSDOMWindowBase::destroy(JSCell* cell) {
+  jsCast<JSDOMWindowBase*>(cell)->JSDOMWindowBase::~JSDOMWindowBase();
+}
+
 void JSDOMWindowBase::updateDocument() {
   ASSERT(m_impl->document());
   ExecState* exec = globalExec();

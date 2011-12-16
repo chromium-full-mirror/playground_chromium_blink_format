@@ -57,6 +57,7 @@ class JSNPObject : public JSC::JSNonFinalObject {
   }
 
   ~JSNPObject();
+  static void destroy(JSCell*);
 
   void invalidate();
 

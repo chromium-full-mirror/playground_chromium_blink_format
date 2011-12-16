@@ -122,7 +122,7 @@ class Structure : public JSCell {
 
   Structure* flattenDictionaryStructure(JSGlobalData&, JSObject*);
 
-  ~Structure();
+  static void destroy(JSCell*);
 
   // These should be used with caution.
   size_t addPropertyWithoutTransition(JSGlobalData&,
@@ -393,15 +393,17 @@ inline void JSCell::setStructure(JSGlobalData& globalData,
                                  Structure* structure) {
   ASSERT(structure->typeInfo().overridesVisitChildren() ==
          this->structure()->typeInfo().overridesVisitChildren());
+  ASSERT(structure->classInfo() == m_structure->classInfo());
   m_structure.set(globalData, this, structure);
 }
 
-inline const ClassInfo* JSCell::classInfo() const {
+inline const ClassInfo* JSCell::validatedClassInfo() const {
 #if ENABLE(GC_VALIDATION)
-  return m_structure.unvalidatedGet()->classInfo();
+  ASSERT(m_structure.unvalidatedGet()->classInfo() == m_classInfo);
 #else
-  return m_structure->classInfo();
+  ASSERT(m_structure->classInfo() == m_classInfo);
 #endif
+  return m_classInfo;
 }
 
 ALWAYS_INLINE void MarkStack::internalAppend(JSCell* cell) {
@@ -439,6 +441,24 @@ inline bool Structure::transitivelyTransitionedFrom(
       return true;
   }
   return false;
+}
+
+inline JSCell::JSCell(JSGlobalData& globalData, Structure* structure)
+    : m_classInfo(structure->classInfo()),
+      m_structure(globalData, this, structure) {}
+
+inline void JSCell::finishCreation(JSGlobalData& globalData,
+                                   Structure* structure,
+                                   CreatingEarlyCellTag) {
+#if ENABLE(GC_VALIDATION)
+  ASSERT(globalData.isInitializingObject());
+  globalData.setInitializingObject(false);
+  if (structure)
+#endif
+    m_structure.setEarlyValue(globalData, this, structure);
+  m_classInfo = structure->classInfo();
+  // Very first set of allocations won't have a real structure.
+  ASSERT(m_structure || !globalData.structureStructure);
 }
 
 }  // namespace JSC

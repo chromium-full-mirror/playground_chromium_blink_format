@@ -37,7 +37,7 @@ class RuntimeMethod : public InternalFunction {
  public:
   typedef InternalFunction Base;
 
-  virtual void vtableAnchor();
+  static void destroy(JSCell*);
 
   static RuntimeMethod* create(ExecState* exec,
                                JSGlobalObject* globalObject,

@@ -45,8 +45,9 @@ void JSString::RopeBuilder::expand() {
   append(jsString);
 }
 
-JSString::~JSString() {
-  ASSERT(vptr() == JSGlobalData::jsStringVPtr);
+void JSString::destroy(JSCell* cell) {
+  JSString* thisObject = jsCast<JSString*>(cell);
+  thisObject->JSString::~JSString();
 }
 
 void JSString::visitChildren(JSCell* cell, SlotVisitor& visitor) {

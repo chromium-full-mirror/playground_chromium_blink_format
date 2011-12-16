@@ -47,7 +47,7 @@ ALWAYS_INLINE JSValue jsString(ExecState* exec, JSString* s1, JSString* s2) {
   if ((length1 + length2) < length1)
     return throwOutOfMemoryError(exec);
 
-  return fixupVPtr(&globalData, JSString::create(globalData, s1, s2));
+  return JSString::create(globalData, s1, s2);
 }
 
 ALWAYS_INLINE JSValue jsString(ExecState* exec,
@@ -71,10 +71,8 @@ ALWAYS_INLINE JSValue jsString(ExecState* exec,
   if ((length1 + length2 + length3) < length3)
     return throwOutOfMemoryError(exec);
 
-  return fixupVPtr(
-      globalData,
-      JSString::create(exec->globalData(), jsString(globalData, u1),
-                       jsString(globalData, u2), jsString(globalData, u3)));
+  return JSString::create(exec->globalData(), jsString(globalData, u1),
+                          jsString(globalData, u2), jsString(globalData, u3));
 }
 
 ALWAYS_INLINE JSValue jsString(ExecState* exec,
@@ -238,8 +236,7 @@ ALWAYS_INLINE bool jsLess(CallFrame* callFrame, JSValue v1, JSValue v2) {
   if (v1.isNumber() && v2.isNumber())
     return v1.asNumber() < v2.asNumber();
 
-  JSGlobalData* globalData = &callFrame->globalData();
-  if (isJSString(globalData, v1) && isJSString(globalData, v2))
+  if (isJSString(v1) && isJSString(v2))
     return asString(v1)->value(callFrame) < asString(v2)->value(callFrame);
 
   double n1;
@@ -275,8 +272,7 @@ ALWAYS_INLINE bool jsLessEq(CallFrame* callFrame, JSValue v1, JSValue v2) {
   if (v1.isNumber() && v2.isNumber())
     return v1.asNumber() <= v2.asNumber();
 
-  JSGlobalData* globalData = &callFrame->globalData();
-  if (isJSString(globalData, v1) && isJSString(globalData, v2))
+  if (isJSString(v1) && isJSString(v2))
     return !(asString(v2)->value(callFrame) < asString(v1)->value(callFrame));
 
   double n1;

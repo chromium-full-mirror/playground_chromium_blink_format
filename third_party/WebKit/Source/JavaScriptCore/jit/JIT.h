@@ -476,7 +476,6 @@ class JIT : private JSInterfaceJIT {
 
   template <typename ClassType, typename StructureType>
   void emitAllocateBasicJSObject(StructureType,
-                                 void* vtable,
                                  RegisterID result,
                                  RegisterID storagePtr);
   template <typename T>

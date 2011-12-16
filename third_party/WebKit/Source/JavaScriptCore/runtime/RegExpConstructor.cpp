@@ -131,6 +131,10 @@ void RegExpConstructor::finishCreation(ExecState* exec,
                              jsNumber(2), ReadOnly | DontDelete | DontEnum);
 }
 
+void RegExpConstructor::destroy(JSCell* cell) {
+  jsCast<RegExpConstructor*>(cell)->RegExpConstructor::~RegExpConstructor();
+}
+
 RegExpMatchesArray::RegExpMatchesArray(ExecState* exec)
     : JSArray(exec->globalData(),
               exec->lexicalGlobalObject()->regExpMatchesArrayStructure()) {}
@@ -155,6 +159,10 @@ void RegExpMatchesArray::finishCreation(JSGlobalData& globalData,
 
 RegExpMatchesArray::~RegExpMatchesArray() {
   delete static_cast<RegExpConstructorPrivate*>(subclassData());
+}
+
+void RegExpMatchesArray::destroy(JSCell* cell) {
+  jsCast<RegExpMatchesArray*>(cell)->RegExpMatchesArray::~RegExpMatchesArray();
 }
 
 void RegExpMatchesArray::fillArrayInstance(ExecState* exec) {

@@ -33,6 +33,7 @@ using namespace JSC;
 namespace WebCore {
 
 ASSERT_CLASS_FITS_IN_CELL(JSTestSerializedScriptValueInterface);
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestSerializedScriptValueInterface);
 
 /* Hash table */
 
@@ -57,9 +58,10 @@ static const HashTableValue
 
 static const HashTable JSTestSerializedScriptValueInterfaceConstructorTable = {
     1, 0, JSTestSerializedScriptValueInterfaceConstructorTableValues, 0};
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestSerializedScriptValueInterfaceConstructor);
+
 const ClassInfo JSTestSerializedScriptValueInterfaceConstructor::s_info = {
-    "TestSerializedScriptValueInterfaceConstructor",
-    &DOMConstructorObject::s_info,
+    "TestSerializedScriptValueInterfaceConstructor", &Base::s_info,
     &JSTestSerializedScriptValueInterfaceConstructorTable, 0,
     CREATE_METHOD_TABLE(JSTestSerializedScriptValueInterfaceConstructor)};
 
@@ -113,8 +115,7 @@ static const HashTableValue
 static const HashTable JSTestSerializedScriptValueInterfacePrototypeTable = {
     1, 0, JSTestSerializedScriptValueInterfacePrototypeTableValues, 0};
 const ClassInfo JSTestSerializedScriptValueInterfacePrototype::s_info = {
-    "TestSerializedScriptValueInterfacePrototype",
-    &JSC::JSNonFinalObject::s_info,
+    "TestSerializedScriptValueInterfacePrototype", &Base::s_info,
     &JSTestSerializedScriptValueInterfacePrototypeTable, 0,
     CREATE_METHOD_TABLE(JSTestSerializedScriptValueInterfacePrototype)};
 
@@ -126,7 +127,7 @@ JSObject* JSTestSerializedScriptValueInterfacePrototype::self(
 }
 
 const ClassInfo JSTestSerializedScriptValueInterface::s_info = {
-    "TestSerializedScriptValueInterface", &JSDOMWrapper::s_info,
+    "TestSerializedScriptValueInterface", &Base::s_info,
     &JSTestSerializedScriptValueInterfaceTable, 0,
     CREATE_METHOD_TABLE(JSTestSerializedScriptValueInterface)};
 

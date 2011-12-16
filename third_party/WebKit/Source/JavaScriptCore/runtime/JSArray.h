@@ -79,8 +79,8 @@ class JSArray : public JSNonFinalObject {
  public:
   typedef JSNonFinalObject Base;
 
-  JSArray(VPtrStealingHackType);
-  virtual ~JSArray();
+  ~JSArray();
+  static void destroy(JSCell*);
 
   static JSArray* create(JSGlobalData& globalData, Structure* structure) {
     JSArray* array = new (allocateCell<JSArray>(globalData.heap))
@@ -259,11 +259,11 @@ inline JSArray* asArray(JSValue value) {
   return asArray(value.asCell());
 }
 
-inline bool isJSArray(JSGlobalData* globalData, JSCell* cell) {
-  return cell->vptr() == globalData->jsArrayVPtr;
+inline bool isJSArray(JSCell* cell) {
+  return cell->classInfo() == &JSArray::s_info;
 }
-inline bool isJSArray(JSGlobalData* globalData, JSValue v) {
-  return v.isCell() && isJSArray(globalData, v.asCell());
+inline bool isJSArray(JSValue v) {
+  return v.isCell() && isJSArray(v.asCell());
 }
 
 // Rule from ECMA 15.2 about what an array index is.

@@ -51,8 +51,6 @@ class RegExpObject : public JSNonFinalObject {
     return object;
   }
 
-  virtual ~RegExpObject();
-
   void setRegExp(JSGlobalData& globalData, RegExp* r) {
     d->regExp.set(globalData, this, r);
   }
@@ -95,6 +93,8 @@ class RegExpObject : public JSNonFinalObject {
  protected:
   RegExpObject(JSGlobalObject*, Structure*, RegExp*);
   void finishCreation(JSGlobalObject*);
+  static void destroy(JSCell*);
+
   static const unsigned StructureFlags = OverridesVisitChildren |
                                          OverridesGetOwnPropertySlot |
                                          Base::StructureFlags;

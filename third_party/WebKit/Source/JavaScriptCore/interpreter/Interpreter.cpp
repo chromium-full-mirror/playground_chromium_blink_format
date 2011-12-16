@@ -564,7 +564,7 @@ CallFrame* loadVarargs(CallFrame* callFrame,
     return newCallFrame;
   }
 
-  if (isJSArray(&callFrame->globalData(), arguments)) {
+  if (isJSArray(arguments)) {
     JSArray* array = asArray(arguments);
     unsigned argCount = array->length();
     CallFrame* newCallFrame =
@@ -1760,14 +1760,13 @@ NEVER_INLINE void Interpreter::tryCacheGetByID(CallFrame* callFrame,
     return;
   }
 
-  JSGlobalData* globalData = &callFrame->globalData();
-  if (isJSArray(globalData, baseValue) &&
+  if (isJSArray(baseValue) &&
       propertyName == callFrame->propertyNames().length) {
     vPC[0] = getOpcode(op_get_array_length);
     return;
   }
 
-  if (isJSString(globalData, baseValue) &&
+  if (isJSString(baseValue) &&
       propertyName == callFrame->propertyNames().length) {
     vPC[0] = getOpcode(op_get_string_length);
     return;
@@ -3596,7 +3595,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       int base = vPC[2].u.operand;
       JSValue baseValue = callFrame->r(base).jsValue();
-      if (LIKELY(isJSArray(globalData, baseValue))) {
+      if (LIKELY(isJSArray(baseValue))) {
         int dst = vPC[1].u.operand;
         callFrame->uncheckedR(dst) = jsNumber(asArray(baseValue)->length());
         vPC += OPCODE_LENGTH(op_get_array_length);
@@ -3621,7 +3620,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       int base = vPC[2].u.operand;
       JSValue baseValue = callFrame->r(base).jsValue();
-      if (LIKELY(isJSString(globalData, baseValue))) {
+      if (LIKELY(isJSString(baseValue))) {
         int dst = vPC[1].u.operand;
         callFrame->uncheckedR(dst) = jsNumber(asString(baseValue)->length());
         vPC += OPCODE_LENGTH(op_get_string_length);
@@ -3912,16 +3911,15 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(subscript.isUInt32())) {
         uint32_t i = subscript.asUInt32();
-        if (isJSArray(globalData, baseValue)) {
+        if (isJSArray(baseValue)) {
           JSArray* jsArray = asArray(baseValue);
           if (jsArray->canGetIndex(i))
             result = jsArray->getIndex(i);
           else
             result = jsArray->JSArray::get(callFrame, i);
-        } else if (isJSString(globalData, baseValue) &&
-                   asString(baseValue)->canGetIndex(i))
+        } else if (isJSString(baseValue) && asString(baseValue)->canGetIndex(i))
           result = asString(baseValue)->getIndex(callFrame, i);
-        else if (isJSByteArray(globalData, baseValue) &&
+        else if (isJSByteArray(baseValue) &&
                  asByteArray(baseValue)->canAccessIndex(i))
           result = asByteArray(baseValue)->getIndex(callFrame, i);
         else
@@ -3956,14 +3954,14 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(subscript.isUInt32())) {
         uint32_t i = subscript.asUInt32();
-        if (isJSArray(globalData, baseValue)) {
+        if (isJSArray(baseValue)) {
           JSArray* jsArray = asArray(baseValue);
           if (jsArray->canSetIndex(i))
             jsArray->setIndex(*globalData, i, callFrame->r(value).jsValue());
           else
             jsArray->JSArray::putByIndex(jsArray, callFrame, i,
                                          callFrame->r(value).jsValue());
-        } else if (isJSByteArray(globalData, baseValue) &&
+        } else if (isJSByteArray(baseValue) &&
                    asByteArray(baseValue)->canAccessIndex(i)) {
           JSByteArray* jsByteArray = asByteArray(baseValue);
           JSValue jsValue = callFrame->r(value).jsValue();

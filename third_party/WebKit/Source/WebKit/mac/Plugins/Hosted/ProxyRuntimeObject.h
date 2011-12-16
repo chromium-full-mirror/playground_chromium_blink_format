@@ -54,8 +54,6 @@ class ProxyRuntimeObject : public JSC::Bindings::RuntimeObject {
     return object;
   }
 
-  virtual ~ProxyRuntimeObject();
-
   ProxyInstance* getInternalProxyInstance() const;
 
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,

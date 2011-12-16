@@ -53,8 +53,6 @@ class JavaRuntimeObject : public RuntimeObject {
     return object;
   }
 
-  virtual ~JavaRuntimeObject();
-
   JavaInstance* getInternalJavaInstance() const;
 
   static const ClassInfo s_info;

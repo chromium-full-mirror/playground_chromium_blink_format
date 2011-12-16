@@ -53,7 +53,9 @@ JSDOMGlobalObject::JSDOMGlobalObject(
       m_currentEvent(0),
       m_world(world) {}
 
-JSDOMGlobalObject::~JSDOMGlobalObject() {}
+void JSDOMGlobalObject::destroy(JSCell* cell) {
+  jsCast<JSDOMGlobalObject*>(cell)->JSDOMGlobalObject::~JSDOMGlobalObject();
+}
 
 void JSDOMGlobalObject::finishCreation(JSGlobalData& globalData) {
   Base::finishCreation(globalData);
@@ -64,6 +66,17 @@ void JSDOMGlobalObject::finishCreation(JSGlobalData& globalData,
                                        JSGlobalThis* thisValue) {
   Base::finishCreation(globalData, thisValue);
   ASSERT(inherits(&s_info));
+}
+
+ScriptExecutionContext* JSDOMGlobalObject::scriptExecutionContext() const {
+  if (inherits(&JSDOMWindowBase::s_info))
+    return jsCast<const JSDOMWindowBase*>(this)->scriptExecutionContext();
+#if ENABLE(WORKERS)
+  if (inherits(&JSWorkerContextBase::s_info))
+    return jsCast<const JSWorkerContextBase*>(this)->scriptExecutionContext();
+#endif
+  ASSERT_NOT_REACHED();
+  return 0;
 }
 
 void JSDOMGlobalObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {

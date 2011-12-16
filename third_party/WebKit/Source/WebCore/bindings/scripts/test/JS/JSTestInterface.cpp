@@ -42,6 +42,7 @@ using namespace JSC;
 namespace WebCore {
 
 ASSERT_CLASS_FITS_IN_CELL(JSTestInterface);
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestInterface);
 
 /* Hash table */
 
@@ -76,10 +77,11 @@ static const HashTableValue JSTestInterfaceConstructorTableValues[] = {
 
 static const HashTable JSTestInterfaceConstructorTable = {
     1, 0, JSTestInterfaceConstructorTableValues, 0};
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestInterfaceConstructor);
+
 const ClassInfo JSTestInterfaceConstructor::s_info = {
-    "TestInterfaceConstructor", &DOMConstructorObject::s_info,
-    &JSTestInterfaceConstructorTable, 0,
-    CREATE_METHOD_TABLE(JSTestInterfaceConstructor)};
+    "TestInterfaceConstructor", &Base::s_info, &JSTestInterfaceConstructorTable,
+    0, CREATE_METHOD_TABLE(JSTestInterfaceConstructor)};
 
 JSTestInterfaceConstructor::JSTestInterfaceConstructor(
     Structure* structure,
@@ -169,8 +171,7 @@ static const HashTableValue JSTestInterfacePrototypeTableValues[] = {
 static const HashTable JSTestInterfacePrototypeTable = {
     1, 0, JSTestInterfacePrototypeTableValues, 0};
 const ClassInfo JSTestInterfacePrototype::s_info = {
-    "TestInterfacePrototype", &JSC::JSNonFinalObject::s_info,
-    &JSTestInterfacePrototypeTable, 0,
+    "TestInterfacePrototype", &Base::s_info, &JSTestInterfacePrototypeTable, 0,
     CREATE_METHOD_TABLE(JSTestInterfacePrototype)};
 
 JSObject* JSTestInterfacePrototype::self(ExecState* exec,
@@ -179,7 +180,7 @@ JSObject* JSTestInterfacePrototype::self(ExecState* exec,
 }
 
 const ClassInfo JSTestInterface::s_info = {
-    "TestInterface", &JSDOMWrapper::s_info, &JSTestInterfaceTable, 0,
+    "TestInterface", &Base::s_info, &JSTestInterfaceTable, 0,
     CREATE_METHOD_TABLE(JSTestInterface)};
 
 JSTestInterface::JSTestInterface(Structure* structure,

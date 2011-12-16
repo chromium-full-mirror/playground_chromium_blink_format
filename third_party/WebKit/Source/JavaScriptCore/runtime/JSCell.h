@@ -63,9 +63,6 @@ class JSCell {
   enum CreatingEarlyCellTag { CreatingEarlyCell };
   JSCell(CreatingEarlyCellTag);
 
-  enum VPtrStealingHackType { VPtrStealingHack };
-  explicit JSCell(VPtrStealingHackType) {}
-
  public:
   void* operator new(size_t, void* placementNewDestination) {
     return placementNewDestination;
@@ -73,7 +70,7 @@ class JSCell {
 
  protected:
   JSCell(JSGlobalData&, Structure*);
-  virtual ~JSCell();  // Invoked by GC finalization.
+  static void destroy(JSCell*);
 
  public:
   // Querying the type.
@@ -108,6 +105,7 @@ class JSCell {
 
   // Object operations, with the toObject operation included.
   const ClassInfo* classInfo() const;
+  const ClassInfo* validatedClassInfo() const;
   const MethodTable* methodTable() const;
   static void put(JSCell*,
                   ExecState*,
@@ -123,14 +121,6 @@ class JSCell {
 
   static JSObject* toThisObject(JSCell*, ExecState*);
 
-  void* vptr() const {
-    ASSERT(!isZapped());
-    return *reinterpret_cast<void* const*>(this);
-  }
-  void setVPtr(void* vptr) {
-    *reinterpret_cast<void**>(this) = vptr;
-    ASSERT(!isZapped());
-  }
   void zap() { *reinterpret_cast<uintptr_t**>(this) = 0; }
   bool isZapped() const { return !*reinterpret_cast<uintptr_t* const*>(this); }
 
@@ -146,6 +136,10 @@ class JSCell {
 
   static ptrdiff_t structureOffset() {
     return OBJECT_OFFSETOF(JSCell, m_structure);
+  }
+
+  static ptrdiff_t classInfoOffset() {
+    return OBJECT_OFFSETOF(JSCell, m_classInfo);
   }
 
   void* structureAddress() { return &m_structure; }
@@ -216,11 +210,9 @@ class JSCell {
                                        PropertyDescriptor&);
 
  private:
+  const ClassInfo* m_classInfo;
   WriteBarrier<Structure> m_structure;
 };
-
-inline JSCell::JSCell(JSGlobalData& globalData, Structure* structure)
-    : m_structure(globalData, this, structure) {}
 
 inline JSCell::JSCell(CreatingEarlyCellTag) {}
 
@@ -234,23 +226,12 @@ inline void JSCell::finishCreation(JSGlobalData& globalData) {
   ASSERT(m_structure);
 }
 
-inline void JSCell::finishCreation(JSGlobalData& globalData,
-                                   Structure* structure,
-                                   CreatingEarlyCellTag) {
-#if ENABLE(GC_VALIDATION)
-  ASSERT(globalData.isInitializingObject());
-  globalData.setInitializingObject(false);
-  if (structure)
-#endif
-    m_structure.setEarlyValue(globalData, this, structure);
-  // Very first set of allocations won't have a real structure.
-  ASSERT(m_structure || !globalData.structureStructure);
-}
-
-inline JSCell::~JSCell() {}
-
 inline Structure* JSCell::structure() const {
   return m_structure.get();
+}
+
+inline const ClassInfo* JSCell::classInfo() const {
+  return m_classInfo;
 }
 
 inline void JSCell::visitChildren(JSCell* cell, SlotVisitor& visitor) {

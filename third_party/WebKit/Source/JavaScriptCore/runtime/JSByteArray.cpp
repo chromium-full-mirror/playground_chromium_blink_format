@@ -41,11 +41,13 @@ JSByteArray::JSByteArray(ExecState* exec,
                          ByteArray* storage)
     : JSNonFinalObject(exec->globalData(), structure), m_storage(storage) {}
 
-#if !ASSERT_DISABLED
 JSByteArray::~JSByteArray() {
-  ASSERT(vptr() == JSGlobalData::jsByteArrayVPtr);
+  ASSERT(jsCast<JSByteArray*>(this));
 }
-#endif
+
+void JSByteArray::destroy(JSCell* cell) {
+  jsCast<JSByteArray*>(cell)->JSByteArray::~JSByteArray();
+}
 
 Structure* JSByteArray::createStructure(JSGlobalData& globalData,
                                         JSGlobalObject* globalObject,

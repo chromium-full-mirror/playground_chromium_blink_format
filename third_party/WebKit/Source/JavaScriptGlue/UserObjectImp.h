@@ -47,7 +47,8 @@ class UserObjectImp : public JSNonFinalObject {
     return object;
   }
 
-  virtual ~UserObjectImp();
+  ~UserObjectImp();
+  static void destroy(JSCell*);
 
   static const ClassInfo s_info;
 
@@ -58,7 +59,10 @@ class UserObjectImp : public JSNonFinalObject {
                                   PropertyNameArray&,
                                   EnumerationMode);
 
-  virtual JSValue callAsFunction(ExecState* exec);
+  JSValue callAsFunction(ExecState*);  // TODO: Figure out how to re-virtualize
+                                       // this without breaking the fact that we
+                                       // don't allow vptrs in the JSCell
+                                       // hierarchy.
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,
@@ -72,7 +76,10 @@ class UserObjectImp : public JSNonFinalObject {
   JSValue toPrimitive(
       ExecState*,
       PreferredPrimitiveType preferredType = NoPreference) const;
-  virtual bool toBoolean(ExecState* exec) const;
+  bool toBoolean(ExecState*) const;  // TODO: Figure out how to re-virtualize
+                                     // this without breaking the fact that we
+                                     // don't allow vptrs in the JSCell
+                                     // hierarchy.
 
   static void visitChildren(JSCell*, SlotVisitor&);
 

@@ -42,7 +42,7 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
 
  public:
   JSDOMWindowShell(PassRefPtr<DOMWindow>, JSC::Structure*, DOMWrapperWorld*);
-  virtual ~JSDOMWindowShell();
+  static void destroy(JSCell*);
 
   JSDOMWindow* window() const {
     return static_cast<JSDOMWindow*>(m_unwrappedObject.get());

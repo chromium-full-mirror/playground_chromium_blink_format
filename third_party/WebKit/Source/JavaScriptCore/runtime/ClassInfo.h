@@ -34,6 +34,9 @@ class HashEntry;
 struct HashTable;
 
 struct MethodTable {
+  typedef void (*DestroyFunctionPtr)(JSCell*);
+  DestroyFunctionPtr destroy;
+
   typedef void (*VisitChildrenFunctionPtr)(JSCell*, SlotVisitor&);
   VisitChildrenFunctionPtr visitChildren;
 
@@ -164,6 +167,7 @@ struct MethodTable {
 
 #define CREATE_METHOD_TABLE(ClassName)       \
   {                                          \
+      &ClassName::destroy,                   \
       &ClassName::visitChildren,             \
       &ClassName::getCallData,               \
       &ClassName::getConstructData,          \

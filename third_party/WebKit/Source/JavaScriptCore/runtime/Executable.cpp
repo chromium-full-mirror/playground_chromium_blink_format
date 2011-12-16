@@ -39,6 +39,10 @@ namespace JSC {
 const ClassInfo ExecutableBase::s_info = {"Executable", 0, 0, 0,
                                           CREATE_METHOD_TABLE(ExecutableBase)};
 
+void ExecutableBase::destroy(JSCell* cell) {
+  jsCast<ExecutableBase*>(cell)->ExecutableBase::~ExecutableBase();
+}
+
 inline void ExecutableBase::clearCode() {
 #if ENABLE(JIT)
   m_jitCodeForCall.clear();
@@ -63,7 +67,9 @@ const ClassInfo NativeExecutable::s_info = {
     "NativeExecutable", &ExecutableBase::s_info, 0, 0,
     CREATE_METHOD_TABLE(NativeExecutable)};
 
-NativeExecutable::~NativeExecutable() {}
+void NativeExecutable::destroy(JSCell* cell) {
+  jsCast<NativeExecutable*>(cell)->NativeExecutable::~NativeExecutable();
+}
 
 #if ENABLE(DFG_JIT)
 Intrinsic NativeExecutable::intrinsic() const {
@@ -93,6 +99,10 @@ const ClassInfo ScriptExecutable::s_info = {
     "ScriptExecutable", &ExecutableBase::s_info, 0, 0,
     CREATE_METHOD_TABLE(ScriptExecutable)};
 
+void ScriptExecutable::destroy(JSCell* cell) {
+  jsCast<ScriptExecutable*>(cell)->ScriptExecutable::~ScriptExecutable();
+}
+
 const ClassInfo EvalExecutable::s_info = {"EvalExecutable",
                                           &ScriptExecutable::s_info, 0, 0,
                                           CREATE_METHOD_TABLE(EvalExecutable)};
@@ -105,7 +115,9 @@ EvalExecutable::EvalExecutable(ExecState* exec,
                        source,
                        inStrictContext) {}
 
-EvalExecutable::~EvalExecutable() {}
+void EvalExecutable::destroy(JSCell* cell) {
+  jsCast<EvalExecutable*>(cell)->EvalExecutable::~EvalExecutable();
+}
 
 const ClassInfo ProgramExecutable::s_info = {
     "ProgramExecutable", &ScriptExecutable::s_info, 0, 0,
@@ -117,7 +129,9 @@ ProgramExecutable::ProgramExecutable(ExecState* exec, const SourceCode& source)
                        source,
                        false) {}
 
-ProgramExecutable::~ProgramExecutable() {}
+void ProgramExecutable::destroy(JSCell* cell) {
+  jsCast<ProgramExecutable*>(cell)->ProgramExecutable::~ProgramExecutable();
+}
 
 const ClassInfo FunctionExecutable::s_info = {
     "FunctionExecutable", &ScriptExecutable::s_info, 0, 0,
@@ -155,7 +169,9 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
       m_name(name),
       m_symbolTable(0) {}
 
-FunctionExecutable::~FunctionExecutable() {}
+void FunctionExecutable::destroy(JSCell* cell) {
+  jsCast<FunctionExecutable*>(cell)->FunctionExecutable::~FunctionExecutable();
+}
 
 JSObject* EvalExecutable::compileOptimized(ExecState* exec,
                                            ScopeChainNode* scopeChainNode) {

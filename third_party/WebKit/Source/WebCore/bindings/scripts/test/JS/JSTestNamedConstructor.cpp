@@ -32,6 +32,7 @@ using namespace JSC;
 namespace WebCore {
 
 ASSERT_CLASS_FITS_IN_CELL(JSTestNamedConstructor);
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestNamedConstructor);
 
 /* Hash table for constructor */
 
@@ -51,8 +52,10 @@ static const HashTableValue JSTestNamedConstructorConstructorTableValues[] = {
 
 static const HashTable JSTestNamedConstructorConstructorTable = {
     1, 0, JSTestNamedConstructorConstructorTableValues, 0};
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestNamedConstructorConstructor);
+
 const ClassInfo JSTestNamedConstructorConstructor::s_info = {
-    "TestNamedConstructorConstructor", &DOMConstructorObject::s_info,
+    "TestNamedConstructorConstructor", &Base::s_info,
     &JSTestNamedConstructorConstructorTable, 0,
     CREATE_METHOD_TABLE(JSTestNamedConstructorConstructor)};
 
@@ -95,7 +98,7 @@ bool JSTestNamedConstructorConstructor::getOwnPropertyDescriptor(
 }
 
 const ClassInfo JSTestNamedConstructorNamedConstructor::s_info = {
-    "AudioConstructor", &DOMConstructorObject::s_info, 0, 0,
+    "AudioConstructor", &Base::s_info, 0, 0,
     CREATE_METHOD_TABLE(JSTestNamedConstructorNamedConstructor)};
 
 JSTestNamedConstructorNamedConstructor::JSTestNamedConstructorNamedConstructor(
@@ -166,7 +169,7 @@ static const HashTableValue JSTestNamedConstructorPrototypeTableValues[] = {
 static const HashTable JSTestNamedConstructorPrototypeTable = {
     1, 0, JSTestNamedConstructorPrototypeTableValues, 0};
 const ClassInfo JSTestNamedConstructorPrototype::s_info = {
-    "TestNamedConstructorPrototype", &JSC::JSNonFinalObject::s_info,
+    "TestNamedConstructorPrototype", &Base::s_info,
     &JSTestNamedConstructorPrototypeTable, 0,
     CREATE_METHOD_TABLE(JSTestNamedConstructorPrototype)};
 
@@ -176,8 +179,8 @@ JSObject* JSTestNamedConstructorPrototype::self(ExecState* exec,
 }
 
 const ClassInfo JSTestNamedConstructor::s_info = {
-    "TestNamedConstructor", &JSDOMWrapper::s_info, &JSTestNamedConstructorTable,
-    0, CREATE_METHOD_TABLE(JSTestNamedConstructor)};
+    "TestNamedConstructor", &Base::s_info, &JSTestNamedConstructorTable, 0,
+    CREATE_METHOD_TABLE(JSTestNamedConstructor)};
 
 JSTestNamedConstructor::JSTestNamedConstructor(
     Structure* structure,

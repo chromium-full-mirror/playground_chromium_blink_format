@@ -47,8 +47,6 @@ class ScopeChainNode : public JSCell {
         globalObject(*globalData, this, globalObject),
         globalThis(*globalData, this, globalThis) {}
 
-  virtual ~ScopeChainNode();
-
  protected:
   void finishCreation(JSGlobalData* globalData, JSGlobalObject* globalObject) {
     Base::finishCreation(*globalData);

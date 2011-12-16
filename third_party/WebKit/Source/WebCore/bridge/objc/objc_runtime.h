@@ -140,6 +140,7 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
                         Structure*,
                         ObjcInstance*,
                         const Identifier& propertyName);
+  static void destroy(JSCell*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | JSObject::StructureFlags;
   static bool getOwnPropertySlot(JSCell*,
@@ -163,7 +164,10 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
                               ExecState*,
                               PreferredPrimitiveType);
 
-  virtual bool toBoolean(ExecState*) const;
+  bool toBoolean(ExecState*) const;  // FIXME: Currently this is broken because
+                                     // none of the superclasses are marked
+                                     // virtual. We need to solve this in the
+                                     // longer term.
 
   RefPtr<ObjcInstance> _instance;
   Identifier _item;

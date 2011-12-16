@@ -95,6 +95,11 @@ JSPropertyNameIterator* JSPropertyNameIterator::create(ExecState* exec,
   return jsPropertyNameIterator;
 }
 
+void JSPropertyNameIterator::destroy(JSCell* cell) {
+  jsCast<JSPropertyNameIterator*>(cell)
+      ->JSPropertyNameIterator::~JSPropertyNameIterator();
+}
+
 JSValue JSPropertyNameIterator::get(ExecState* exec, JSObject* base, size_t i) {
   JSValue identifier = m_jsStrings[i].get();
   if (m_cachedStructure.get() == base->structure() &&

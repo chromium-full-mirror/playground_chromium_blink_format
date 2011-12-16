@@ -85,7 +85,7 @@ class JSObject : public JSCell {
  public:
   typedef JSCell Base;
 
-  virtual void vtableAnchor();
+  static void destroy(JSCell*);
 
   static void visitChildren(JSCell*, SlotVisitor&);
 
@@ -332,6 +332,7 @@ class JSObject : public JSCell {
     ASSERT_UNUSED(inlineStorage, static_cast<void*>(inlineStorage) ==
                                      static_cast<void*>(this + 1));
     ASSERT(structure()->isObject());
+    ASSERT(classInfo());
   }
 
   static Structure* createStructure(JSGlobalData& globalData,
@@ -346,9 +347,6 @@ class JSObject : public JSCell {
   // To instantiate objects you likely want JSFinalObject, below.
   // To create derived types you likely want JSNonFinalObject, below.
   JSObject(JSGlobalData&, Structure*, PropertyStorage inlineStorage);
-  JSObject(VPtrStealingHackType, PropertyStorage inlineStorage)
-      : JSCell(VPtrStealingHack),
-        m_propertyStorage(inlineStorage, StorageBarrier::Unchecked) {}
 
  private:
   // Nobody should ever ask any of these questions on something already known to
@@ -421,10 +419,9 @@ class JSNonFinalObject : public JSObject {
                              TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
- protected:
-  explicit JSNonFinalObject(VPtrStealingHackType)
-      : JSObject(VPtrStealingHack, m_inlineStorage) {}
+  static void destroy(JSCell*);
 
+ protected:
   explicit JSNonFinalObject(JSGlobalData& globalData, Structure* structure)
       : JSObject(globalData, structure, m_inlineStorage) {}
 
@@ -434,6 +431,7 @@ class JSNonFinalObject : public JSObject {
         !(OBJECT_OFFSETOF(JSNonFinalObject, m_inlineStorage) % sizeof(double)));
     ASSERT(this->structure()->propertyStorageCapacity() ==
            JSNonFinalObject_inlineStorageCapacity);
+    ASSERT(classInfo());
   }
 
  private:
@@ -447,9 +445,6 @@ class JSFinalObject : public JSObject {
 
  public:
   typedef JSObject Base;
-
-  explicit JSFinalObject(VPtrStealingHackType)
-      : JSObject(VPtrStealingHack, m_inlineStorage) {}
 
   static JSFinalObject* create(ExecState* exec, Structure* structure) {
     JSFinalObject* finalObject =
@@ -475,19 +470,28 @@ class JSFinalObject : public JSObject {
     ASSERT(!(OBJECT_OFFSETOF(JSFinalObject, m_inlineStorage) % sizeof(double)));
     ASSERT(this->structure()->propertyStorageCapacity() ==
            JSFinalObject_inlineStorageCapacity);
+    ASSERT(classInfo());
   }
+
+  static void destroy(JSCell*);
 
  private:
   explicit JSFinalObject(JSGlobalData& globalData, Structure* structure)
       : JSObject(globalData, structure, m_inlineStorage) {}
-
-  virtual void vtableAnchor();
 
   static const unsigned StructureFlags = JSObject::StructureFlags;
 
   WriteBarrierBase<Unknown>
       m_inlineStorage[JSFinalObject_inlineStorageCapacity];
 };
+
+inline bool isJSFinalObject(JSCell* cell) {
+  return cell->classInfo() == &JSFinalObject::s_info;
+}
+
+inline bool isJSFinalObject(JSValue value) {
+  return value.isCell() && isJSFinalObject(value.asCell());
+}
 
 inline size_t JSObject::offsetOfInlineStorage() {
   ASSERT(OBJECT_OFFSETOF(JSFinalObject, m_inlineStorage) ==

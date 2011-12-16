@@ -92,8 +92,8 @@ ALWAYS_INLINE void JIT::emitGetFromCallFrameHeaderPtr(
 ALWAYS_INLINE void JIT::emitLoadCharacterString(RegisterID src,
                                                 RegisterID dst,
                                                 JumpList& failures) {
-  failures.append(branchPtr(NotEqual, Address(src),
-                            TrustedImmPtr(m_globalData->jsStringVPtr)));
+  failures.append(branchPtr(NotEqual, Address(src, JSCell::classInfoOffset()),
+                            TrustedImmPtr(&JSString::s_info)));
   failures.append(branch32(
       NotEqual,
       MacroAssembler::Address(src, ThunkHelpers::jsStringLengthOffset()),
@@ -433,7 +433,6 @@ ALWAYS_INLINE bool JIT::isOperandConstantImmediateChar(unsigned src) {
 
 template <typename ClassType, typename StructureType>
 inline void JIT::emitAllocateBasicJSObject(StructureType structure,
-                                           void* vtable,
                                            RegisterID result,
                                            RegisterID storagePtr) {
   MarkedSpace::SizeClass* sizeClass =
@@ -445,11 +444,12 @@ inline void JIT::emitAllocateBasicJSObject(StructureType structure,
   loadPtr(Address(result), storagePtr);
   storePtr(storagePtr, &sizeClass->firstFreeCell);
 
-  // initialize the object's vtable
-  storePtr(TrustedImmPtr(vtable), Address(result));
-
   // initialize the object's structure
   storePtr(structure, Address(result, JSCell::structureOffset()));
+
+  // initialize the object's classInfo pointer
+  storePtr(TrustedImmPtr(&ClassType::s_info),
+           Address(result, JSCell::classInfoOffset()));
 
   // initialize the inheritor ID
   storePtr(TrustedImmPtr(0), Address(result, JSObject::offsetOfInheritorID()));
@@ -463,8 +463,7 @@ template <typename T>
 inline void JIT::emitAllocateJSFinalObject(T structure,
                                            RegisterID result,
                                            RegisterID scratch) {
-  emitAllocateBasicJSObject<JSFinalObject>(
-      structure, m_globalData->jsFinalObjectVPtr, result, scratch);
+  emitAllocateBasicJSObject<JSFinalObject>(structure, result, scratch);
 }
 
 inline void JIT::emitAllocateJSFunction(FunctionExecutable* executable,
@@ -473,7 +472,7 @@ inline void JIT::emitAllocateJSFunction(FunctionExecutable* executable,
                                         RegisterID storagePtr) {
   emitAllocateBasicJSObject<JSFunction>(
       TrustedImmPtr(m_codeBlock->globalObject()->namedFunctionStructure()),
-      m_globalData->jsFunctionVPtr, result, storagePtr);
+      result, storagePtr);
 
   // store the function's scope chain
   storePtr(scopeChain, Address(result, JSFunction::offsetOfScopeChain()));

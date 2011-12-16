@@ -52,6 +52,10 @@ RuntimeArray::~RuntimeArray() {
   delete getConcreteArray();
 }
 
+void RuntimeArray::destroy(JSCell* cell) {
+  jsCast<RuntimeArray*>(cell)->RuntimeArray::~RuntimeArray();
+}
+
 JSValue RuntimeArray::lengthGetter(ExecState*,
                                    JSValue slotBase,
                                    const Identifier&) {

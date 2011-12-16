@@ -56,7 +56,9 @@ void JSDOMWindowShell::finishCreation(JSGlobalData& globalData,
   setWindow(window);
 }
 
-JSDOMWindowShell::~JSDOMWindowShell() {}
+void JSDOMWindowShell::destroy(JSCell* cell) {
+  jsCast<JSDOMWindowShell*>(cell)->JSDOMWindowShell::~JSDOMWindowShell();
+}
 
 void JSDOMWindowShell::setWindow(PassRefPtr<DOMWindow> domWindow) {
   // Replacing JSDOMWindow via telling JSDOMWindowShell to use the same

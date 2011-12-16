@@ -33,6 +33,7 @@ using namespace JSC;
 namespace WebCore {
 
 ASSERT_CLASS_FITS_IN_CELL(JSTestMediaQueryListListener);
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestMediaQueryListListener);
 
 /* Hash table */
 
@@ -53,8 +54,10 @@ static const HashTableValue
 
 static const HashTable JSTestMediaQueryListListenerConstructorTable = {
     1, 0, JSTestMediaQueryListListenerConstructorTableValues, 0};
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestMediaQueryListListenerConstructor);
+
 const ClassInfo JSTestMediaQueryListListenerConstructor::s_info = {
-    "TestMediaQueryListListenerConstructor", &DOMConstructorObject::s_info,
+    "TestMediaQueryListListenerConstructor", &Base::s_info,
     &JSTestMediaQueryListListenerConstructorTable, 0,
     CREATE_METHOD_TABLE(JSTestMediaQueryListListenerConstructor)};
 
@@ -109,7 +112,7 @@ static const HashTableValue JSTestMediaQueryListListenerPrototypeTableValues[] =
 static const HashTable JSTestMediaQueryListListenerPrototypeTable = {
     2, 1, JSTestMediaQueryListListenerPrototypeTableValues, 0};
 const ClassInfo JSTestMediaQueryListListenerPrototype::s_info = {
-    "TestMediaQueryListListenerPrototype", &JSC::JSNonFinalObject::s_info,
+    "TestMediaQueryListListenerPrototype", &Base::s_info,
     &JSTestMediaQueryListListenerPrototypeTable, 0,
     CREATE_METHOD_TABLE(JSTestMediaQueryListListenerPrototype)};
 
@@ -144,7 +147,7 @@ bool JSTestMediaQueryListListenerPrototype::getOwnPropertyDescriptor(
 }
 
 const ClassInfo JSTestMediaQueryListListener::s_info = {
-    "TestMediaQueryListListener", &JSDOMWrapper::s_info,
+    "TestMediaQueryListListener", &Base::s_info,
     &JSTestMediaQueryListListenerTable, 0,
     CREATE_METHOD_TABLE(JSTestMediaQueryListListener)};
 

@@ -36,6 +36,7 @@ using namespace JSC;
 namespace WebCore {
 
 ASSERT_CLASS_FITS_IN_CELL(JSFloat64Array);
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSFloat64Array);
 
 /* Hash table */
 
@@ -55,10 +56,11 @@ static const HashTableValue JSFloat64ArrayConstructorTableValues[] = {
 
 static const HashTable JSFloat64ArrayConstructorTable = {
     1, 0, JSFloat64ArrayConstructorTableValues, 0};
+ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSFloat64ArrayConstructor);
+
 const ClassInfo JSFloat64ArrayConstructor::s_info = {
-    "Float64ArrayConstructor", &DOMConstructorObject::s_info,
-    &JSFloat64ArrayConstructorTable, 0,
-    CREATE_METHOD_TABLE(JSFloat64ArrayConstructor)};
+    "Float64ArrayConstructor", &Base::s_info, &JSFloat64ArrayConstructorTable,
+    0, CREATE_METHOD_TABLE(JSFloat64ArrayConstructor)};
 
 JSFloat64ArrayConstructor::JSFloat64ArrayConstructor(
     Structure* structure,
@@ -119,8 +121,7 @@ static const HashTable* getJSFloat64ArrayPrototypeTable(ExecState* exec) {
 }
 
 const ClassInfo JSFloat64ArrayPrototype::s_info = {
-    "Float64ArrayPrototype", &JSC::JSNonFinalObject::s_info, 0,
-    getJSFloat64ArrayPrototypeTable,
+    "Float64ArrayPrototype", &Base::s_info, 0, getJSFloat64ArrayPrototypeTable,
     CREATE_METHOD_TABLE(JSFloat64ArrayPrototype)};
 
 JSObject* JSFloat64ArrayPrototype::self(ExecState* exec,
@@ -154,9 +155,9 @@ static const HashTable* getJSFloat64ArrayTable(ExecState* exec) {
   return getHashTableForGlobalData(exec->globalData(), &JSFloat64ArrayTable);
 }
 
-const ClassInfo JSFloat64Array::s_info = {
-    "Float64Array", &JSArrayBufferView::s_info, 0, getJSFloat64ArrayTable,
-    CREATE_METHOD_TABLE(JSFloat64Array)};
+const ClassInfo JSFloat64Array::s_info = {"Float64Array", &Base::s_info, 0,
+                                          getJSFloat64ArrayTable,
+                                          CREATE_METHOD_TABLE(JSFloat64Array)};
 
 JSFloat64Array::JSFloat64Array(Structure* structure,
                                JSDOMGlobalObject* globalObject,
@@ -166,7 +167,7 @@ JSFloat64Array::JSFloat64Array(Structure* structure,
 void JSFloat64Array::finishCreation(JSGlobalData& globalData) {
   Base::finishCreation(globalData);
   TypedArrayDescriptor descriptor(
-      vptr(), OBJECT_OFFSETOF(JSFloat64Array, m_storage),
+      &JSFloat64Array::s_info, OBJECT_OFFSETOF(JSFloat64Array, m_storage),
       OBJECT_OFFSETOF(JSFloat64Array, m_storageLength));
   globalData.registerTypedArrayDescriptor(impl(), descriptor);
   m_storage = impl()->data();

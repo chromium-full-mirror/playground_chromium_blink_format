@@ -75,6 +75,10 @@ JSNPObject::~JSNPObject() {
   ASSERT(!m_npObject);
 }
 
+void JSNPObject::destroy(JSCell* cell) {
+  jsCast<JSNPObject*>(cell)->JSNPObject::~JSNPObject();
+}
+
 void JSNPObject::invalidate() {
   ASSERT(m_npObject);
   ASSERT_GC_OBJECT_INHERITS(this, &s_info);

@@ -53,7 +53,9 @@ RuntimeMethod::RuntimeMethod(JSGlobalObject* globalObject,
     : InternalFunction(globalObject, structure),
       _methodList(adoptPtr(new MethodList(m))) {}
 
-void RuntimeMethod::vtableAnchor() {}
+void RuntimeMethod::destroy(JSCell* cell) {
+  jsCast<RuntimeMethod*>(cell)->RuntimeMethod::~RuntimeMethod();
+}
 
 void RuntimeMethod::finishCreation(JSGlobalData& globalData,
                                    const Identifier& ident) {

@@ -38,7 +38,9 @@ ClassInfo StructureChain::s_info = {"StructureChain", 0, 0, 0,
 StructureChain::StructureChain(JSGlobalData& globalData, Structure* structure)
     : JSCell(globalData, structure) {}
 
-StructureChain::~StructureChain() {}
+void StructureChain::destroy(JSCell* cell) {
+  jsCast<StructureChain*>(cell)->StructureChain::~StructureChain();
+}
 
 void StructureChain::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   StructureChain* thisObject = jsCast<StructureChain*>(cell);

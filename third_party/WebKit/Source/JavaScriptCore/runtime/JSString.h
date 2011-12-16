@@ -82,6 +82,8 @@ class JS_EXPORTCLASS JSString : public JSCell {
 
   typedef JSCell Base;
 
+  static void destroy(JSCell*);
+
   class RopeBuilder {
    public:
     RopeBuilder(JSGlobalData& globalData)
@@ -206,8 +208,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
     return newString;
   }
 
-  virtual ~JSString();
-
   const UString& value(ExecState* exec) const {
     if (isRope())
       resolveRope(exec);
@@ -257,8 +257,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
   static void visitChildren(JSCell*, SlotVisitor&);
 
  private:
-  JSString(VPtrStealingHackType) : JSCell(VPtrStealingHack) {}
-
   void resolveRope(ExecState*) const;
   void resolveRopeSlowCase8(LChar*) const;
   void resolveRopeSlowCase(UChar*) const;
@@ -302,25 +300,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
 
 JSString* asString(JSValue);
 
-// When an object is created from a different DLL, MSVC changes vptr to a
-// "local" one right after invoking a constructor,
-// see
-// <http://groups.google.com/group/microsoft.public.vc.language/msg/55cdcefeaf770212>.
-// This breaks isJSString(), and we don't need that hack anyway, so we change
-// vptr back to primary one.
-// The below function must be called by any inline function that invokes a
-// JSString constructor.
-#if COMPILER(MSVC) && !defined(BUILDING_JavaScriptCore)
-inline JSString* fixupVPtr(JSGlobalData* globalData, JSString* string) {
-  string->setVPtr(globalData->jsStringVPtr);
-  return string;
-}
-#else
-inline JSString* fixupVPtr(JSGlobalData*, JSString* string) {
-  return string;
-}
-#endif
-
 inline JSString* asString(JSValue value) {
   ASSERT(value.asCell()->isString());
   return static_cast<JSString*>(value.asCell());
@@ -333,8 +312,7 @@ inline JSString* jsEmptyString(JSGlobalData* globalData) {
 inline JSString* jsSingleCharacterString(JSGlobalData* globalData, UChar c) {
   if (c <= maxSingleCharacterString)
     return globalData->smallStrings.singleCharacterString(globalData, c);
-  return fixupVPtr(globalData,
-                   JSString::create(*globalData, UString(&c, 1).impl()));
+  return JSString::create(*globalData, UString(&c, 1).impl());
 }
 
 inline JSString* jsSingleCharacterSubstring(ExecState* exec,
@@ -345,23 +323,20 @@ inline JSString* jsSingleCharacterSubstring(ExecState* exec,
   UChar c = s[offset];
   if (c <= maxSingleCharacterString)
     return globalData->smallStrings.singleCharacterString(globalData, c);
-  return fixupVPtr(
-      globalData,
-      JSString::create(*globalData, StringImpl::create(s.impl(), offset, 1)));
+  return JSString::create(*globalData, StringImpl::create(s.impl(), offset, 1));
 }
 
 inline JSString* jsNontrivialString(JSGlobalData* globalData, const char* s) {
   ASSERT(s);
   ASSERT(s[0]);
   ASSERT(s[1]);
-  return fixupVPtr(globalData,
-                   JSString::create(*globalData, UString(s).impl()));
+  return JSString::create(*globalData, UString(s).impl());
 }
 
 inline JSString* jsNontrivialString(JSGlobalData* globalData,
                                     const UString& s) {
   ASSERT(s.length() > 1);
-  return fixupVPtr(globalData, JSString::create(*globalData, s.impl()));
+  return JSString::create(*globalData, s.impl());
 }
 
 inline JSString* JSString::getIndex(ExecState* exec, unsigned i) {
@@ -381,7 +356,7 @@ inline JSString* jsString(JSGlobalData* globalData, const UString& s) {
     if (c <= maxSingleCharacterString)
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }
-  return fixupVPtr(globalData, JSString::create(*globalData, s.impl()));
+  return JSString::create(*globalData, s.impl());
 }
 
 inline JSString* jsSubstring(ExecState* exec,
@@ -411,9 +386,8 @@ inline JSString* jsSubstring8(JSGlobalData* globalData,
     if (c <= maxSingleCharacterString)
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }
-  return fixupVPtr(globalData, JSString::createHasOtherOwner(
-                                   *globalData, StringImpl::create8(
-                                                    s.impl(), offset, length)));
+  return JSString::createHasOtherOwner(
+      *globalData, StringImpl::create8(s.impl(), offset, length));
 }
 
 inline JSString* jsSubstring(JSGlobalData* globalData,
@@ -430,9 +404,8 @@ inline JSString* jsSubstring(JSGlobalData* globalData,
     if (c <= maxSingleCharacterString)
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }
-  return fixupVPtr(globalData, JSString::createHasOtherOwner(
-                                   *globalData, StringImpl::create(
-                                                    s.impl(), offset, length)));
+  return JSString::createHasOtherOwner(
+      *globalData, StringImpl::create(s.impl(), offset, length));
 }
 
 inline JSString* jsOwnedString(JSGlobalData* globalData, const UString& s) {
@@ -444,12 +417,11 @@ inline JSString* jsOwnedString(JSGlobalData* globalData, const UString& s) {
     if (c <= maxSingleCharacterString)
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }
-  return fixupVPtr(globalData,
-                   JSString::createHasOtherOwner(*globalData, s.impl()));
+  return JSString::createHasOtherOwner(*globalData, s.impl());
 }
 
 inline JSString* jsStringBuilder(JSGlobalData* globalData) {
-  return fixupVPtr(globalData, JSString::createNull(*globalData));
+  return JSString::createNull(*globalData);
 }
 
 inline JSString* jsEmptyString(ExecState* exec) {
@@ -513,8 +485,8 @@ ALWAYS_INLINE bool JSString::getStringPropertySlot(ExecState* exec,
   return false;
 }
 
-inline bool isJSString(JSGlobalData* globalData, JSValue v) {
-  return v.isCell() && v.asCell()->vptr() == globalData->jsStringVPtr;
+inline bool isJSString(JSValue v) {
+  return v.isCell() && v.asCell()->classInfo() == &JSString::s_info;
 }
 
 inline bool JSCell::toBoolean(ExecState* exec) const {

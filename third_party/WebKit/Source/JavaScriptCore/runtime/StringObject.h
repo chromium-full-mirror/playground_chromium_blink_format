@@ -31,8 +31,6 @@ class StringObject : public JSWrapperObject {
  public:
   typedef JSWrapperObject Base;
 
-  virtual void vtableAnchor();
-
   static StringObject* create(ExecState* exec, Structure* structure) {
     JSString* string = jsEmptyString(exec);
     StringObject* object = new (allocateCell<StringObject>(*exec->heap()))

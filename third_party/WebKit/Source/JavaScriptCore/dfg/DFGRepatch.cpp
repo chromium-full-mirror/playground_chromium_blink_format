@@ -236,8 +236,7 @@ static bool tryCacheGetByID(ExecState* exec,
   CodeBlock* codeBlock = exec->codeBlock();
   JSGlobalData* globalData = &exec->globalData();
 
-  if (isJSArray(globalData, baseValue) &&
-      propertyName == exec->propertyNames().length) {
+  if (isJSArray(baseValue) && propertyName == exec->propertyNames().length) {
     GPRReg baseGPR = static_cast<GPRReg>(stubInfo.baseGPR);
 #if USE(JSVALUE32_64)
     GPRReg resultTagGPR = static_cast<GPRReg>(stubInfo.valueTagGPR);
@@ -257,8 +256,9 @@ static bool tryCacheGetByID(ExecState* exec,
     MacroAssembler::JumpList failureCases;
 
     failureCases.append(stubJit.branchPtr(
-        MacroAssembler::NotEqual, MacroAssembler::Address(baseGPR),
-        MacroAssembler::TrustedImmPtr(globalData->jsArrayVPtr)));
+        MacroAssembler::NotEqual,
+        MacroAssembler::Address(baseGPR, JSCell::classInfoOffset()),
+        MacroAssembler::TrustedImmPtr(&JSArray::s_info)));
 
     stubJit.loadPtr(MacroAssembler::Address(baseGPR, JSArray::storageOffset()),
                     scratchGPR);

@@ -36,6 +36,8 @@ class DateInstance : public JSWrapperObject {
   void finishCreation(JSGlobalData&);
   void finishCreation(JSGlobalData&, double);
 
+  static void destroy(JSCell*);
+
  public:
   typedef JSWrapperObject Base;
 

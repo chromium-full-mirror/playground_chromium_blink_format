@@ -192,7 +192,8 @@ class JSGlobalObject : public JSVariableObject {
   }
 
  public:
-  virtual ~JSGlobalObject();
+  ~JSGlobalObject();
+  static void destroy(JSCell*);
 
   static void visitChildren(JSCell*, SlotVisitor&);
 

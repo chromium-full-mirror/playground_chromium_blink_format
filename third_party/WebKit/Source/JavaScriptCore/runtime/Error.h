@@ -92,6 +92,8 @@ class StrictModeTypeErrorFunction : public InternalFunction {
                               const UString& message)
       : InternalFunction(globalObject, structure), m_message(message) {}
 
+  static void destroy(JSCell*);
+
  public:
   typedef InternalFunction Base;
 

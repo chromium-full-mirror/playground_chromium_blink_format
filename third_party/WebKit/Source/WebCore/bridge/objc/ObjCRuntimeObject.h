@@ -52,8 +52,6 @@ class ObjCRuntimeObject : public RuntimeObject {
     return object;
   }
 
-  virtual ~ObjCRuntimeObject();
-
   ObjcInstance* getInternalObjCInstance() const;
 
   static const ClassInfo s_info;

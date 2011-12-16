@@ -2243,18 +2243,18 @@ class SpeculativeJIT {
                                    JITCompiler::DoubleCondition);
   void compilePeepHoleObjectEquality(Node&,
                                      NodeIndex branchNodeIndex,
-                                     void* vptr,
+                                     const ClassInfo*,
                                      PredictionChecker);
-  void compileObjectEquality(Node&, void* vptr, PredictionChecker);
+  void compileObjectEquality(Node&, const ClassInfo*, PredictionChecker);
   void compileValueAdd(Node&);
   void compileObjectOrOtherLogicalNot(NodeIndex value,
-                                      void* vptr,
+                                      const ClassInfo*,
                                       bool needSpeculationCheck);
   void compileLogicalNot(Node&);
   void emitObjectOrOtherBranch(NodeIndex value,
                                BlockIndex taken,
                                BlockIndex notTaken,
-                               void* vptr,
+                               const ClassInfo*,
                                bool needSpeculationCheck);
   void emitBranch(Node&);
 
@@ -2334,10 +2334,10 @@ class SpeculativeJIT {
     m_jit.loadPtr(MacroAssembler::Address(resultGPR), scratchGPR);
     m_jit.storePtr(scratchGPR, &sizeClass->firstFreeCell);
 
-    // Initialize the object's vtable
+    // Initialize the object's classInfo pointer
     m_jit.storePtr(
-        MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsFinalObjectVPtr),
-        MacroAssembler::Address(resultGPR));
+        MacroAssembler::TrustedImmPtr(&JSFinalObject::s_info),
+        MacroAssembler::Address(resultGPR, JSCell::classInfoOffset()));
 
     // Initialize the object's inheritorID.
     m_jit.storePtr(

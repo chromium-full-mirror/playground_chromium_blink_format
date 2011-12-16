@@ -36,10 +36,7 @@ class SlotVisitor : public MarkStack {
   friend class HeapRootVisitor;
 
  public:
-  SlotVisitor(MarkStackThreadSharedData&,
-              void* jsArrayVPtr,
-              void* jsFinalObjectVPtr,
-              void* jsStringVPtr);
+  SlotVisitor(MarkStackThreadSharedData&);
 
   void donate() {
     ASSERT(m_isInParallelMode);
@@ -72,11 +69,8 @@ class SlotVisitor : public MarkStack {
   }
 };
 
-inline SlotVisitor::SlotVisitor(MarkStackThreadSharedData& shared,
-                                void* jsArrayVPtr,
-                                void* jsFinalObjectVPtr,
-                                void* jsStringVPtr)
-    : MarkStack(shared, jsArrayVPtr, jsFinalObjectVPtr, jsStringVPtr) {}
+inline SlotVisitor::SlotVisitor(MarkStackThreadSharedData& shared)
+    : MarkStack(shared) {}
 
 }  // namespace JSC
 

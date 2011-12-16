@@ -35,7 +35,6 @@ class JSActivation;
 class JSGlobalObject;
 class NativeExecutable;
 class SourceCode;
-class VPtrHackExecutable;
 namespace DFG {
 class SpeculativeJIT;
 class JITCompiler;
@@ -79,9 +78,7 @@ class JSFunction : public JSNonFinalObject {
     return function;
   }
 
-  virtual ~JSFunction();
-  virtual void vtableAnchor();  // FIXME: Remove this once optimizations no
-                                // longer rely on testing vtables
+  static void destroy(JSCell*);
 
   const UString& name(ExecState*);
   const UString displayName(ExecState*);
@@ -175,8 +172,6 @@ class JSFunction : public JSNonFinalObject {
   static void visitChildren(JSCell*, SlotVisitor&);
 
  private:
-  explicit JSFunction(VPtrStealingHackType);
-
   bool isHostFunctionNonInline() const;
 
   static JSValue argumentsGetter(ExecState*, JSValue, const Identifier&);

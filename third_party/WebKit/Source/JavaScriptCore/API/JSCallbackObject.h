@@ -190,6 +190,8 @@ class JSCallbackObject : public Parent {
  private:
   static UString className(const JSObject*);
 
+  static void destroy(JSCell*);
+
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

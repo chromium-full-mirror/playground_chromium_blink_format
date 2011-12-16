@@ -46,7 +46,7 @@ class RuntimeObject : public JSNonFinalObject {
     return object;
   }
 
-  virtual ~RuntimeObject();
+  static void destroy(JSCell*);
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,

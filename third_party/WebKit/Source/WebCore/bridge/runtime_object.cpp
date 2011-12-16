@@ -51,8 +51,10 @@ void RuntimeObject::finishCreation(JSGlobalObject* globalObject) {
   ASSERT(inherits(&s_info));
 }
 
-RuntimeObject::~RuntimeObject() {
-  ASSERT(!m_instance);
+void RuntimeObject::destroy(JSCell* cell) {
+  RuntimeObject* thisObject = jsCast<RuntimeObject*>(cell);
+  ASSERT(!thisObject->m_instance);
+  thisObject->RuntimeObject::~RuntimeObject();
 }
 
 void RuntimeObject::invalidate() {

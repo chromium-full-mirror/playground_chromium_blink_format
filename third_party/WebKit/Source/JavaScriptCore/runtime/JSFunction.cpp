@@ -84,8 +84,6 @@ JSFunction* JSFunction::create(ExecState* exec,
   return function;
 }
 
-JSFunction::JSFunction(VPtrStealingHackType) : Base(VPtrStealingHack) {}
-
 JSFunction::JSFunction(ExecState* exec,
                        JSGlobalObject* globalObject,
                        Structure* structure)
@@ -132,13 +130,10 @@ void JSFunction::finishCreation(ExecState* exec,
                   executable->nameValue());
 }
 
-JSFunction::~JSFunction() {
-  ASSERT(vptr() == JSGlobalData::jsFunctionVPtr);
-}
-
-void JSFunction::vtableAnchor() {
-  fprintf(stderr,
-          "We need something here that Visual Studio can't optimize away.\n");
+void JSFunction::destroy(JSCell* cell) {
+  JSFunction* thisObject = jsCast<JSFunction*>(cell);
+  ASSERT(thisObject->classInfo()->isSubClassOf(&JSFunction::s_info));
+  thisObject->JSFunction::~JSFunction();
 }
 
 void createDescriptorForThrowingProperty(ExecState* exec,
@@ -159,7 +154,7 @@ const UString JSFunction::displayName(ExecState* exec) {
   JSValue displayName = getDirect(
       exec->globalData(), exec->globalData().propertyNames->displayName);
 
-  if (displayName && isJSString(&exec->globalData(), displayName))
+  if (displayName && isJSString(displayName))
     return asString(displayName)->tryGetValue();
 
   return UString();
