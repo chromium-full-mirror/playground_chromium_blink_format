@@ -1080,7 +1080,7 @@ bool Editor::insertTextWithoutSendingTextEvent(const String& text,
           page->focusController()
               ->focusedOrMainFrame()
               ->selection()
-              ->revealSelection(ScrollAlignment::alignToEdgeIfNeeded);
+              ->revealSelection(ScrollAlignment::alignCenterIfNeeded);
     }
   }
 
@@ -2597,7 +2597,7 @@ void Editor::revealSelectionAfterEditingOperation() {
   if (m_ignoreCompositionSelectionChange)
     return;
 
-  m_frame->selection()->revealSelection(ScrollAlignment::alignToEdgeIfNeeded);
+  m_frame->selection()->revealSelection(ScrollAlignment::alignCenterIfNeeded);
 }
 
 void Editor::setIgnoreCompositionSelectionChange(bool ignore) {
