@@ -88,7 +88,7 @@ RenderObject* RenderObjectChildList::removeChildNode(RenderObject* owner,
   // exposed when the child
   // disappears gets repainted properly.
   if (!owner->documentBeingDestroyed() && fullRemove &&
-      oldChild->m_everHadLayout) {
+      oldChild->everHadLayout()) {
     oldChild->setNeedsLayoutAndPrefWidthsRecalc();
     if (oldChild->isBody())
       owner->view()->repaint();

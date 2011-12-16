@@ -1367,7 +1367,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
     return;
 
   LayoutRepainter repainter(*this,
-                            m_everHadLayout && checkForRepaintDuringLayout());
+                            everHadLayout() && checkForRepaintDuringLayout());
 
   LayoutUnit oldWidth = logicalWidth();
   LayoutUnit oldColumnWidth = desiredColumnWidth();
@@ -1407,7 +1407,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
       }
       setLogicalHeight(0);
     }
-    if (colInfo->columnHeight() != pageLogicalHeight && m_everHadLayout) {
+    if (colInfo->columnHeight() != pageLogicalHeight && everHadLayout()) {
       colInfo->setColumnHeight(pageLogicalHeight);
       pageLogicalHeightChanged = true;
     }
@@ -2409,7 +2409,7 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
   if (!child->needsLayout())
     child->markForPaginationRelayoutIfNeeded();
 
-  bool childHadLayout = child->m_everHadLayout;
+  bool childHadLayout = child->everHadLayout();
   bool childNeededLayout = child->needsLayout();
   if (childNeededLayout)
     child->layout();
@@ -4847,7 +4847,7 @@ bool RenderBlock::containsFloat(RenderBox* renderer) {
 void RenderBlock::markAllDescendantsWithFloatsForLayout(
     RenderBox* floatToRemove,
     bool inLayout) {
-  if (!m_everHadLayout)
+  if (!everHadLayout())
     return;
 
   setChildNeedsLayout(true, !inLayout);
@@ -5638,7 +5638,7 @@ bool RenderBlock::layoutColumns(bool hasSpecifiedPageLogicalHeight,
 
     if (columnHeight && columnHeight != pageLogicalHeight) {
       statePusher.pop();
-      m_everHadLayout = true;
+      setEverHadLayout(true);
       layoutBlock(false, columnHeight);
       return true;
     }
