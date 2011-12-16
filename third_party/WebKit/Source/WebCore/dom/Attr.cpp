@@ -122,6 +122,8 @@ void Attr::setValue(const AtomicString& value) {
   m_attribute->setValue(value);
   createTextChild();
   m_ignoreChildrenChanged--;
+
+  invalidateNodeListsCacheAfterAttributeChanged(m_attribute->name());
 }
 
 void Attr::setValue(const AtomicString& value, ExceptionCode&) {
@@ -177,7 +179,7 @@ void Attr::childrenChanged(bool changedByParser,
   Node::childrenChanged(changedByParser, beforeChange, afterChange,
                         childCountDelta);
 
-  invalidateNodeListsCacheAfterAttributeChanged();
+  invalidateNodeListsCacheAfterAttributeChanged(m_attribute->name());
 
   // FIXME: We should include entity references in the value
 
