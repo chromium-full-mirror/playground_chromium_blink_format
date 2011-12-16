@@ -2981,7 +2981,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       ScopeChainNode* scopeChain = callFrame->scopeChain();
       ScopeChainIterator iter = scopeChain->begin();
       ScopeChainIterator end = scopeChain->end();
-      ASSERT(iter != end);
+      ASSERT_UNUSED(end, iter != end);
       ASSERT(codeBlock == callFrame->codeBlock());
       bool checkTopLevel = codeBlock->codeType() == FunctionCode &&
                            codeBlock->needsFullScopeChain();
@@ -2992,7 +2992,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       }
       while (skip--) {
         ++iter;
-        ASSERT(iter != end);
+        ASSERT_UNUSED(end, iter != end);
       }
       ASSERT((*iter)->isVariableObject());
       JSVariableObject* scope = static_cast<JSVariableObject*>(iter->get());
@@ -3013,7 +3013,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       ScopeChainIterator iter = scopeChain->begin();
       ScopeChainIterator end = scopeChain->end();
       ASSERT(codeBlock == callFrame->codeBlock());
-      ASSERT(iter != end);
+      ASSERT_UNUSED(end, iter != end);
       bool checkTopLevel = codeBlock->codeType() == FunctionCode &&
                            codeBlock->needsFullScopeChain();
       ASSERT(skip || !checkTopLevel);
@@ -3023,7 +3023,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       }
       while (skip--) {
         ++iter;
-        ASSERT(iter != end);
+        ASSERT_UNUSED(end, iter != end);
       }
 
       ASSERT((*iter)->isVariableObject());

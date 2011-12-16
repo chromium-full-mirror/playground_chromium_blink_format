@@ -70,7 +70,7 @@ ParallelEnvironment::ParallelEnvironment(ThreadFunction threadFunction,
        i < s_maxNumberOfParallelThreads &&
        m_threads.size() < static_cast<unsigned>(maxNumberOfNewThreads);
        ++i) {
-    if (s_threadPool->size() < i + 1)
+    if (s_threadPool->size() < static_cast<unsigned>(i) + 1U)
       s_threadPool->append(ThreadPrivate::create());
 
     if ((*s_threadPool)[i]->tryLockFor(this))
