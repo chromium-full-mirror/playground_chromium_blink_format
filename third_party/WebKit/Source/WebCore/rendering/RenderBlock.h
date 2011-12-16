@@ -1373,7 +1373,7 @@ class RenderBlock : public RenderBox {
   RenderRegion* regionAtBlockOffset(LayoutUnit) const;
   RenderRegion* clampToStartAndEndRegions(RenderRegion*) const;
 
- private:
+ protected:
   struct FloatingObjectHashFunctions {
     static unsigned hash(FloatingObject* key) {
       return DefaultHash<RenderBox*>::Hash::hash(key->m_renderer);
@@ -1396,6 +1396,8 @@ class RenderBlock : public RenderBox {
   typedef FloatingObjectSet::const_iterator FloatingObjectSetIterator;
   typedef PODInterval<int, FloatingObject*> FloatingObjectInterval;
   typedef PODIntervalTree<int, FloatingObject*> FloatingObjectTree;
+  typedef PODFreeListArena<PODRedBlackTree<FloatingObjectInterval>::Node>
+      IntervalArena;
 
   template <FloatingObject::Type FloatTypeValue>
   class FloatIntervalSearchAdapter {
@@ -1424,12 +1426,13 @@ class RenderBlock : public RenderBox {
 
   class FloatingObjects {
    public:
-    FloatingObjects(bool horizontalWritingMode)
+    FloatingObjects(const RenderBlock* renderer, bool horizontalWritingMode)
         : m_placedFloatsTree(UninitializedTree),
           m_leftObjectsCount(0),
           m_rightObjectsCount(0),
           m_positionedObjectsCount(0),
-          m_horizontalWritingMode(horizontalWritingMode) {}
+          m_horizontalWritingMode(horizontalWritingMode),
+          m_renderer(renderer) {}
 
     void clear();
     void add(FloatingObject*);
@@ -1465,6 +1468,7 @@ class RenderBlock : public RenderBox {
     unsigned m_rightObjectsCount;
     unsigned m_positionedObjectsCount;
     bool m_horizontalWritingMode;
+    const RenderBlock* m_renderer;
   };
   OwnPtr<FloatingObjects> m_floatingObjects;
 

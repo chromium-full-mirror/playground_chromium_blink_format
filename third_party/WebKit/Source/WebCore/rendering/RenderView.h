@@ -24,6 +24,7 @@
 
 #include "FrameView.h"
 #include "LayoutState.h"
+#include "PODFreeListArena.h"
 #include "RenderBlock.h"
 #include <wtf/ListHashSet.h>
 #include <wtf/OwnPtr.h>
@@ -231,6 +232,8 @@ class RenderView : public RenderBlock {
 
   void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
+  IntervalArena* intervalArena();
+
  protected:
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,
@@ -338,6 +341,7 @@ class RenderView : public RenderBlock {
   OwnPtr<RenderFlowThreadList> m_renderFlowThreadList;
   RenderFlowThread* m_currentRenderFlowThread;
   RenderRegion* m_currentRenderRegion;
+  RefPtr<IntervalArena> m_intervalArena;
 };
 
 inline RenderView* toRenderView(RenderObject* object) {

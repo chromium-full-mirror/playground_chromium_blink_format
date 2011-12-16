@@ -72,7 +72,7 @@
 #ifndef PODRedBlackTree_h
 #define PODRedBlackTree_h
 
-#include "PODArena.h"
+#include "PODFreeListArena.h"
 #include <wtf/Assertions.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/RefPtr.h>
@@ -95,6 +95,8 @@ enum UninitializedTreeEnum { UninitializedTree };
 template <class T>
 class PODRedBlackTree {
  public:
+  class Node;
+
   // Visitor interface for walking all of the tree's elements.
   class Visitor {
    public:
@@ -119,9 +121,9 @@ class PODRedBlackTree {
   }
 
   // Constructs a new red-black tree, allocating temporary objects
-  // from a newly constructed PODArena.
+  // from a newly constructed PODFreeListArena.
   PODRedBlackTree()
-      : m_arena(PODArena::create()),
+      : m_arena(PODFreeListArena<Node>::create()),
         m_root(0),
         m_needsFullOrderingComparisons(false)
 #ifndef NDEBUG
@@ -133,7 +135,7 @@ class PODRedBlackTree {
 
   // Constructs a new red-black tree, allocating temporary objects
   // from the given PODArena.
-  explicit PODRedBlackTree(PassRefPtr<PODArena> arena)
+  explicit PODRedBlackTree(PassRefPtr<PODFreeListArena<Node>> arena)
       : m_arena(arena),
         m_root(0),
         m_needsFullOrderingComparisons(false)
@@ -149,6 +151,7 @@ class PODRedBlackTree {
   // Clearing will delete the contents of the tree. After this call
   // isInitialized will return false.
   void clear() {
+    markFree(m_root);
     m_arena = 0;
     m_root = 0;
   }
@@ -157,12 +160,17 @@ class PODRedBlackTree {
 
   void initIfNeeded() {
     if (!m_arena)
-      m_arena = PODArena::create();
+      m_arena = PODFreeListArena<Node>::create();
+  }
+
+  void initIfNeeded(PODFreeListArena<Node>* arena) {
+    if (!m_arena)
+      m_arena = arena;
   }
 
   void add(const T& data) {
     ASSERT(isInitialized());
-    Node* node = m_arena->allocateObject<Node, T>(data);
+    Node* node = m_arena->template allocateObject<T>(data);
     insertNode(node);
   }
 
@@ -223,7 +231,6 @@ class PODRedBlackTree {
   }
 #endif
 
- protected:
   enum Color { Red = 1, Black };
 
   // The base Node class which is stored in the tree. Nodes are only
@@ -270,6 +277,7 @@ class PODRedBlackTree {
     T m_data;
   };
 
+ protected:
   // Returns the root of the tree, which is needed by some subclasses.
   Node* root() const { return m_root; }
 
@@ -658,6 +666,8 @@ class PODRedBlackTree {
       propagateUpdates(xParent);
     if (y->color() == Black)
       deleteFixup(x, xParent);
+
+    m_arena->freeObject(y);
   }
 
   // Visits the subtree rooted at the given node in order.
@@ -667,6 +677,17 @@ class PODRedBlackTree {
     visitor->visit(node->data());
     if (node->right())
       visitInorderImpl(node->right(), visitor);
+  }
+
+  void markFree(Node* node) {
+    if (!node)
+      return;
+
+    if (node->left())
+      markFree(node->left());
+    if (node->right())
+      markFree(node->right());
+    m_arena->freeObject(node);
   }
 
   //----------------------------------------------------------------------
@@ -756,7 +777,7 @@ class PODRedBlackTree {
   //----------------------------------------------------------------------
   // Data members
 
-  RefPtr<PODArena> m_arena;
+  RefPtr<PODFreeListArena<Node>> m_arena;
   Node* m_root;
   bool m_needsFullOrderingComparisons;
 #ifndef NDEBUG

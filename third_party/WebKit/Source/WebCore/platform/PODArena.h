@@ -106,10 +106,9 @@ class PODArena : public RefCounted<PODArena> {
   enum { DefaultChunkSize = 16384 };
 
  protected:
-  ~PODArena() {}
+  virtual ~PODArena() {}
   friend class WTF::RefCounted<PODArena>;
 
- private:
   PODArena()
       : m_allocator(FastMallocAllocator::create()),
         m_current(0),
@@ -165,7 +164,7 @@ class PODArena : public RefCounted<PODArena> {
 
     // Frees the memory allocated from the Allocator in the
     // constructor.
-    ~Chunk() { m_allocator->free(m_base); }
+    virtual ~Chunk() { m_allocator->free(m_base); }
 
     // Returns a pointer to "size" bytes of storage, or 0 if this
     // Chunk could not satisfy the allocation.
@@ -182,7 +181,7 @@ class PODArena : public RefCounted<PODArena> {
       return result;
     }
 
-   private:
+   protected:
     Allocator* m_allocator;
     uint8_t* m_base;
     size_t m_size;
