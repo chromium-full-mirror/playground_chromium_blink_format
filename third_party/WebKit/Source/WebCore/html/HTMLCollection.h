@@ -32,6 +32,7 @@
 
 namespace WebCore {
 
+class Document;
 class Element;
 class Node;
 class NodeList;
@@ -42,6 +43,8 @@ class HTMLCollection : public RefCounted<HTMLCollection> {
  public:
   static PassRefPtr<HTMLCollection> create(PassRefPtr<Node> base,
                                            CollectionType);
+  static PassRefPtr<HTMLCollection> createForCachingOnDocument(Document*,
+                                                               CollectionType);
   virtual ~HTMLCollection();
 
   unsigned length() const;
@@ -57,12 +60,12 @@ class HTMLCollection : public RefCounted<HTMLCollection> {
 
   PassRefPtr<NodeList> tags(const String&);
 
-  Node* base() const { return m_base.get(); }
+  Node* base() const { return m_base; }
   CollectionType type() const { return static_cast<CollectionType>(m_type); }
 
  protected:
-  HTMLCollection(PassRefPtr<Node> base, CollectionType, CollectionCache*);
-  HTMLCollection(PassRefPtr<Node> base, CollectionType);
+  HTMLCollection(PassRefPtr<Node> base, CollectionType, CollectionCache* = 0);
+  HTMLCollection(Document*, CollectionType);
 
   CollectionCache* info() const { return m_info; }
   void resetCollectionInfo() const;
@@ -76,10 +79,11 @@ class HTMLCollection : public RefCounted<HTMLCollection> {
   virtual unsigned calcLength() const;
   virtual void updateNameCache() const;
 
+  bool m_baseIsRetained : 1;
   mutable bool m_ownsInfo : 1;
   unsigned m_type : 5;  // CollectionType
 
-  RefPtr<Node> m_base;
+  Node* m_base;
 
   mutable CollectionCache* m_info;
 };

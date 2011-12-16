@@ -1358,6 +1358,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
   PageVisibilityState visibilityState() const;
 #endif
 
+  const RefPtr<HTMLCollection>& cachedCollection(CollectionType);
+
   int m_guardRefCount;
 
   OwnPtr<CSSStyleSelector> m_styleSelector;
@@ -1556,6 +1558,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
   InheritedBool m_designMode;
 
   CheckedRadioButtons m_checkedRadioButtons;
+
+  RefPtr<HTMLCollection> m_collections[NumUnnamedDocumentCachedTypes];
 
   typedef HashMap<AtomicStringImpl*, CollectionCache*> NamedCollectionMap;
   FixedArray<CollectionCache, NumUnnamedDocumentCachedTypes> m_collectionInfo;
