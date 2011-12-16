@@ -270,6 +270,8 @@ class HTMLTreeBuilder {
   // http://www.whatwg.org/specs/web-apps/current-work/multipage/tokenization.html#pending-table-character-tokens
   StringBuilder m_pendingTableCharacters;
 
+  bool m_shouldSkipLeadingNewline;
+
   // We access parser because HTML5 spec requires that we be able to change the
   // state of the tokenizer
   // from within parser actions. We also need it to track the current position.
