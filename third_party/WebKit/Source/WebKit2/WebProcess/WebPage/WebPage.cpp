@@ -2470,9 +2470,9 @@ void WebPage::setWindowIsVisible(bool windowIsVisible) {
 }
 
 void WebPage::windowAndViewFramesChanged(
-    const WebCore::FloatRect& windowFrameInScreenCoordinates,
-    const WebCore::FloatRect& viewFrameInWindowCoordinates,
-    const WebCore::FloatPoint& accessibilityViewCoordinates) {
+    const WebCore::IntRect& windowFrameInScreenCoordinates,
+    const WebCore::IntRect& viewFrameInWindowCoordinates,
+    const WebCore::IntPoint& accessibilityViewCoordinates) {
   m_windowFrameInScreenCoordinates = windowFrameInScreenCoordinates;
   m_viewFrameInWindowCoordinates = viewFrameInWindowCoordinates;
   m_accessibilityPosition = accessibilityViewCoordinates;
@@ -2481,9 +2481,8 @@ void WebPage::windowAndViewFramesChanged(
   for (HashSet<PluginView *>::const_iterator it = m_pluginViews.begin(),
                                              end = m_pluginViews.end();
        it != end; ++it)
-    (*it)->windowAndViewFramesChanged(
-        enclosingIntRect(windowFrameInScreenCoordinates),
-        enclosingIntRect(viewFrameInWindowCoordinates));
+    (*it)->windowAndViewFramesChanged(windowFrameInScreenCoordinates,
+                                      viewFrameInWindowCoordinates);
 }
 
 #endif
