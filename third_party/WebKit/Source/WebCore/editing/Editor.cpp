@@ -955,8 +955,7 @@ void Editor::appliedEditing(PassRefPtr<CompositeEditCommand> cmd) {
     // different from the last command
     m_lastEditCommand = cmd;
     if (client())
-      client()->registerCommandForUndo(
-          toCompositeEditCommand(m_lastEditCommand.get())->ensureComposition());
+      client()->registerUndoStep(m_lastEditCommand->ensureComposition());
   }
 
   respondToChangedContents(newSelection);
@@ -974,7 +973,7 @@ void Editor::unappliedEditing(PassRefPtr<EditCommandComposition> cmd) {
 
   m_lastEditCommand = 0;
   if (client())
-    client()->registerCommandForRedo(cmd);
+    client()->registerRedoStep(cmd);
   respondToChangedContents(newSelection);
 }
 
@@ -989,7 +988,7 @@ void Editor::reappliedEditing(PassRefPtr<EditCommandComposition> cmd) {
 
   m_lastEditCommand = 0;
   if (client())
-    client()->registerCommandForUndo(cmd);
+    client()->registerUndoStep(cmd);
   respondToChangedContents(newSelection);
 }
 

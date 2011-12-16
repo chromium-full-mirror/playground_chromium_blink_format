@@ -631,7 +631,7 @@ static String undoNameForEditAction(EditAction editAction) {
   return String();
 }
 
-void WebEditorClient::registerCommandForUndo(PassRefPtr<UndoStep> step) {
+void WebEditorClient::registerUndoStep(PassRefPtr<UndoStep> step) {
   IWebUIDelegate* uiDelegate = 0;
   if (SUCCEEDED(m_webView->uiDelegate(&uiDelegate))) {
     String actionName = undoNameForEditAction(step->editingAction());
@@ -646,7 +646,7 @@ void WebEditorClient::registerCommandForUndo(PassRefPtr<UndoStep> step) {
   }
 }
 
-void WebEditorClient::registerCommandForRedo(PassRefPtr<UndoStep> step) {
+void WebEditorClient::registerRedoStep(PassRefPtr<UndoStep> step) {
   IWebUIDelegate* uiDelegate = 0;
   if (SUCCEEDED(m_webView->uiDelegate(&uiDelegate))) {
     WebEditorUndoCommand* undoCommand = new WebEditorUndoCommand(step, false);

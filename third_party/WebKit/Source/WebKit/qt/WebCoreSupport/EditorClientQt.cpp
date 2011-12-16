@@ -230,8 +230,7 @@ bool EditorClientQt::selectWordBeforeMenuEvent() {
   return false;
 }
 
-void EditorClientQt::registerCommandForUndo(
-    WTF::PassRefPtr<WebCore::UndoStep> step) {
+void EditorClientQt::registerUndoStep(WTF::PassRefPtr<WebCore::UndoStep> step) {
 #ifndef QT_NO_UNDOSTACK
   Frame* frame = m_page->d->page->focusController()->focusedOrMainFrame();
   if (m_inUndoRedo ||
@@ -242,8 +241,7 @@ void EditorClientQt::registerCommandForUndo(
 #endif  // QT_NO_UNDOSTACK
 }
 
-void EditorClientQt::registerCommandForRedo(
-    WTF::PassRefPtr<WebCore::UndoStep>) {}
+void EditorClientQt::registerRedoStep(WTF::PassRefPtr<WebCore::UndoStep>) {}
 
 void EditorClientQt::clearUndoRedoOperations() {
 #ifndef QT_NO_UNDOSTACK
