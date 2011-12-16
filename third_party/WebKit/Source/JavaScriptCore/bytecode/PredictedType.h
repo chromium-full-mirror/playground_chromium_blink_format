@@ -76,12 +76,16 @@ static const PredictedType PredictCell =
     0x00007fff;  // It's definitely a JSCell.
 static const PredictedType PredictInt32 =
     0x00008000;  // It's definitely an Int32.
+static const PredictedType PredictDoubleReal =
+    0x00010000;  // It's definitely a non-NaN double.
+static const PredictedType PredictDoubleNaN =
+    0x00020000;  // It's definitely a NaN.
 static const PredictedType PredictDouble =
-    0x00010000;  // It's definitely a Double.
+    0x00030000;  // It's either a non-NaN or a NaN double.
 static const PredictedType PredictNumber =
-    0x00018000;  // It's either an Int32 or a Double.
+    0x00038000;  // It's either an Int32 or a Double.
 static const PredictedType PredictBoolean =
-    0x00020000;  // It's definitely a Boolean.
+    0x00040000;  // It's definitely a Boolean.
 static const PredictedType PredictOther =
     0x40000000;  // It's definitely none of the above.
 static const PredictedType PredictTop =
@@ -171,8 +175,12 @@ inline bool isInt32Prediction(PredictedType value) {
   return value == PredictInt32;
 }
 
+inline bool isDoubleRealPrediction(PredictedType value) {
+  return value == PredictDoubleReal;
+}
+
 inline bool isDoublePrediction(PredictedType value) {
-  return value == PredictDouble;
+  return (value & PredictDouble) == value;
 }
 
 inline bool isNumberPrediction(PredictedType value) {
