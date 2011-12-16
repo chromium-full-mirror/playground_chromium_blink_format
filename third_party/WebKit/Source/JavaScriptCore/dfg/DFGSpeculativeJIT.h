@@ -2270,7 +2270,7 @@ class SpeculativeJIT {
   void compileValueToInt32(Node&);
   void compileUInt32ToNumber(Node&);
   void compileGetByValOnByteArray(Node&);
-  void compilePutByValForByteArray(GPRReg base, GPRReg property, Node&);
+  void compilePutByValForByteArray(Node&);
   void compileArithMul(Node&);
   void compileArithMod(Node&);
   void compileSoftModulo(Node&);
@@ -2290,8 +2290,6 @@ class SpeculativeJIT {
                                       TypedArraySpeculationRequirements,
                                       TypedArraySignedness);
   void compilePutByValForIntTypedArray(const TypedArrayDescriptor&,
-                                       GPRReg base,
-                                       GPRReg property,
                                        Node&,
                                        size_t elementSize,
                                        TypedArraySpeculationRequirements,
@@ -2301,8 +2299,6 @@ class SpeculativeJIT {
                                         size_t elementSize,
                                         TypedArraySpeculationRequirements);
   void compilePutByValForFloatTypedArray(const TypedArrayDescriptor&,
-                                         GPRReg base,
-                                         GPRReg property,
                                          Node&,
                                          size_t elementSize,
                                          TypedArraySpeculationRequirements);
