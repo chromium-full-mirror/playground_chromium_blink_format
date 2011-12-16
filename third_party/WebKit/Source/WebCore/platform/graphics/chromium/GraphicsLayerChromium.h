@@ -105,8 +105,6 @@ class GraphicsLayerChromium : public GraphicsLayer, public CCLayerDelegate {
   LayerChromium* contentsLayer() const { return m_contentsLayer.get(); }
 
  private:
-  void updateOpacityOnLayer();
-
   LayerChromium* primaryLayer() const {
     return m_transformLayer.get() ? m_transformLayer.get() : m_layer.get();
   }
@@ -121,8 +119,6 @@ class GraphicsLayerChromium : public GraphicsLayer, public CCLayerDelegate {
   void updateTransform();
   void updateChildrenTransform();
   void updateMasksToBounds();
-  void updateContentsOpaque();
-  void updateBackfaceVisibility();
   void updateLayerPreserves3D();
   void updateLayerDrawsContent();
   void updateLayerBackgroundColor();
