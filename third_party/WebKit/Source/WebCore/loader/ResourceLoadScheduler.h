@@ -68,6 +68,9 @@ class ResourceLoadScheduler {
 
   void servePendingRequests(
       ResourceLoadPriority minimumPriority = ResourceLoadPriorityVeryLow);
+  bool isSuspendingPendingRequests() const {
+    return !!m_suspendPendingRequestsCount;
+  }
   void suspendPendingRequests();
   void resumePendingRequests();
 
@@ -121,7 +124,7 @@ class ResourceLoadScheduler {
 
   Timer<ResourceLoadScheduler> m_requestTimer;
 
-  bool m_isSuspendingPendingRequests;
+  unsigned m_suspendPendingRequestsCount;
   bool m_isSerialLoadingEnabled;
 };
 
