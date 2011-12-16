@@ -84,6 +84,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   virtual void durationChanged();
   virtual void rateChanged();
   virtual void sizeChanged();
+  virtual void setOpaque(bool);
   virtual void sawUnsupportedTracks();
   virtual float volume() const;
   virtual void playbackStateChanged();
@@ -177,6 +178,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
 #if USE(ACCELERATED_COMPOSITING)
   RefPtr<WebCore::VideoLayerChromium> m_videoLayer;
   bool m_supportsAcceleratedCompositing;
+  bool m_opaque;
 #endif
   static bool m_isEnabled;
 
