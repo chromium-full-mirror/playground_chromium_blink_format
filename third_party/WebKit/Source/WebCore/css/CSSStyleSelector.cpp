@@ -1396,7 +1396,7 @@ PassRefPtr<RenderStyle> CSSStyleSelector::styleForElement(
     RenderStyle* defaultParent,
     bool allowSharing,
     bool resolveForRootDefault,
-    RenderRegion*) {
+    RenderRegion* regionForStyling) {
   // Once an element has a renderer, we don't try to destroy it, since otherwise
   // the renderer
   // will vanish if a style recalc happens during loading.
@@ -1413,6 +1413,7 @@ PassRefPtr<RenderStyle> CSSStyleSelector::styleForElement(
 
   initElement(element);
   initForStyleResolve(element, defaultParent);
+  initForRegionStyling(regionForStyling);
   if (allowSharing) {
     RenderStyle* sharedStyle = locateSharedStyle();
     if (sharedStyle)
@@ -1592,13 +1593,14 @@ PassRefPtr<RenderStyle> CSSStyleSelector::pseudoStyleForElement(
     PseudoId pseudo,
     Element* e,
     RenderStyle* parentStyle,
-    RenderRegion*) {
+    RenderRegion* regionForStyling) {
   if (!e)
     return 0;
 
   initElement(e);
 
   initForStyleResolve(e, parentStyle, pseudo);
+  initForRegionStyling(regionForStyling);
   m_style = RenderStyle::create();
 
   if (m_parentStyle)
