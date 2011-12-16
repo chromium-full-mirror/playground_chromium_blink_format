@@ -2184,8 +2184,9 @@ void WebViewImpl::copyImageAt(const WebPoint& point) {
 void WebViewImpl::dragSourceEndedAt(const WebPoint& clientPoint,
                                     const WebPoint& screenPoint,
                                     WebDragOperation operation) {
-  PlatformMouseEvent pme(clientPoint, screenPoint, LeftButton, MouseEventMoved,
-                         0, false, false, false, false, 0);
+  PlatformMouseEvent pme(clientPoint, screenPoint, LeftButton,
+                         PlatformEvent::MouseMoved, 0, false, false, false,
+                         false, 0);
   m_page->mainFrame()->eventHandler()->dragSourceEndedAt(
       pme, static_cast<DragOperation>(operation));
   m_dragScrollTimer->stop();

@@ -121,6 +121,6 @@ bool EventHandler::passWidgetMouseDownEventToWidget(
 }
 
 unsigned EventHandler::accessKeyModifiers() {
-  return PlatformKeyboardEvent::AltKey;
+  return PlatformEvent::AltKey;
 }
 }

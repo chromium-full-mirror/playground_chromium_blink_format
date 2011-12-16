@@ -105,8 +105,8 @@ void DragClientQt::startDrag(DragImageRef dragImage,
 
     // Send dragEnd event
     PlatformMouseEvent me(m_webPage->view()->mapFromGlobal(QCursor::pos()),
-                          QCursor::pos(), LeftButton, MouseEventMoved, 0, false,
-                          false, false, false, 0);
+                          QCursor::pos(), LeftButton, PlatformEvent::MouseMoved,
+                          0, false, false, false, false, 0);
     frame->eventHandler()->dragSourceEndedAt(
         me, dropActionToDragOperation(actualDropAction));
   }

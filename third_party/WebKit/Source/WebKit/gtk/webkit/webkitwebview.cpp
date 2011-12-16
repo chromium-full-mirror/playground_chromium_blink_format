@@ -453,8 +453,8 @@ static gboolean webkit_web_view_popup_menu_handler(GtkWidget* widget) {
 
   IntPoint globalPoint(convertWidgetPointToScreenPoint(widget, location));
   PlatformMouseEvent event(location, globalPoint, RightButton,
-                           MouseEventPressed, 0, false, false, false, false,
-                           gtk_get_current_event_time());
+                           PlatformEvent::MousePressed, 0, false, false, false,
+                           false, gtk_get_current_event_time());
   return webkit_web_view_forward_context_menu_event(WEBKIT_WEB_VIEW(widget),
                                                     event);
 }

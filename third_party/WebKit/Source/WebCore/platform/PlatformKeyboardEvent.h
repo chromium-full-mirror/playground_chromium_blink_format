@@ -27,7 +27,8 @@
 #ifndef PlatformKeyboardEvent_h
 #define PlatformKeyboardEvent_h
 
-#include "PlatformString.h"
+#include "PlatformEvent.h"
+#include <wtf/text/WTFString.h>
 
 #if PLATFORM(MAC)
 #include <wtf/RetainPtr.h>
@@ -65,44 +66,14 @@ typedef struct _Evas_Event_Key_Up Evas_Event_Key_Up;
 
 namespace WebCore {
 
-class PlatformKeyboardEvent {
-  WTF_MAKE_FAST_ALLOCATED;
-
+class PlatformKeyboardEvent : public PlatformEvent {
  public:
-  enum Type {
-    // KeyDown is sent by platforms such as Mac OS X, gtk and Qt, and has
-    // information about both physical pressed key, and its translation.
-    // For DOM processing, it needs to be disambiguated as RawKeyDown or Char
-    // event.
-    KeyDown,
-
-    // KeyUp is sent by all platforms.
-    KeyUp,
-
-    // These events are sent by platforms such as Windows and wxWidgets.
-    // RawKeyDown only has information about a physical key, and Char
-    // only has information about a character it was translated into.
-    RawKeyDown,
-    Char
-  };
-
-  enum ModifierKey {
-    AltKey = 1 << 0,
-    CtrlKey = 1 << 1,
-    MetaKey = 1 << 2,
-    ShiftKey = 1 << 3
-  };
-
   PlatformKeyboardEvent()
-      : m_type(KeyDown),
+      : PlatformEvent(PlatformEvent::KeyDown),
         m_autoRepeat(false),
         m_windowsVirtualKeyCode(0),
         m_nativeVirtualKeyCode(0),
-        m_isKeypad(false),
-        m_shiftKey(false),
-        m_ctrlKey(false),
-        m_altKey(false),
-        m_metaKey(false)
+        m_isKeypad(false)
 #if PLATFORM(WIN) || PLATFORM(CHROMIUM)
         ,
         m_isSystemKey(false)
@@ -118,7 +89,6 @@ class PlatformKeyboardEvent {
   {
   }
 
-  Type type() const { return m_type; }
   void disambiguateKeyDownEvent(
       Type,
       bool backwardCompatibilityMode = false);  // Only used on platforms that
@@ -153,14 +123,6 @@ class PlatformKeyboardEvent {
   bool isAutoRepeat() const { return m_autoRepeat; }
   void setIsAutoRepeat(bool in) { m_autoRepeat = in; }
   bool isKeypad() const { return m_isKeypad; }
-  bool shiftKey() const { return m_shiftKey; }
-  bool ctrlKey() const { return m_ctrlKey; }
-  bool altKey() const { return m_altKey; }
-  bool metaKey() const { return m_metaKey; }
-  unsigned modifiers() const {
-    return (altKey() ? AltKey : 0) | (ctrlKey() ? CtrlKey : 0) |
-           (metaKey() ? MetaKey : 0) | (shiftKey() ? ShiftKey : 0);
-  }
 
   static bool currentCapsLockState();
   static void getCurrentModifierState(bool& shiftKey,
@@ -208,7 +170,6 @@ class PlatformKeyboardEvent {
 #endif
 
  protected:
-  Type m_type;
   String m_text;
   String m_unmodifiedText;
   String m_keyIdentifier;
@@ -216,10 +177,6 @@ class PlatformKeyboardEvent {
   int m_windowsVirtualKeyCode;
   int m_nativeVirtualKeyCode;
   bool m_isKeypad;
-  bool m_shiftKey;
-  bool m_ctrlKey;
-  bool m_altKey;
-  bool m_metaKey;
 
 #if PLATFORM(MAC)
   RetainPtr<NSEvent> m_macEvent;

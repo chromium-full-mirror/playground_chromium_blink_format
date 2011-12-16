@@ -312,30 +312,33 @@ bool PopupContainer::handleTouchEvent(const PlatformTouchEvent&) {
 bool PopupContainer::handleGestureEvent(
     const PlatformGestureEvent& gestureEvent) {
   switch (gestureEvent.type()) {
-    case PlatformGestureEvent::TapType: {
+    case PlatformEvent::GestureTap: {
       PlatformMouseEvent fakeMouseMove(
           gestureEvent.position(), gestureEvent.globalPosition(), NoButton,
-          MouseEventMoved, /* clickCount */ 1, gestureEvent.shiftKey(),
-          gestureEvent.ctrlKey(), gestureEvent.altKey(), gestureEvent.metaKey(),
+          PlatformEvent::MouseMoved, /* clickCount */ 1,
+          gestureEvent.shiftKey(), gestureEvent.ctrlKey(),
+          gestureEvent.altKey(), gestureEvent.metaKey(),
           gestureEvent.timestamp());
       PlatformMouseEvent fakeMouseDown(
           gestureEvent.position(), gestureEvent.globalPosition(), LeftButton,
-          MouseEventPressed, /* clickCount */ 1, gestureEvent.shiftKey(),
-          gestureEvent.ctrlKey(), gestureEvent.altKey(), gestureEvent.metaKey(),
+          PlatformEvent::MousePressed, /* clickCount */ 1,
+          gestureEvent.shiftKey(), gestureEvent.ctrlKey(),
+          gestureEvent.altKey(), gestureEvent.metaKey(),
           gestureEvent.timestamp());
       PlatformMouseEvent fakeMouseUp(
           gestureEvent.position(), gestureEvent.globalPosition(), LeftButton,
-          MouseEventReleased, /* clickCount */ 1, gestureEvent.shiftKey(),
-          gestureEvent.ctrlKey(), gestureEvent.altKey(), gestureEvent.metaKey(),
+          PlatformEvent::MouseReleased, /* clickCount */ 1,
+          gestureEvent.shiftKey(), gestureEvent.ctrlKey(),
+          gestureEvent.altKey(), gestureEvent.metaKey(),
           gestureEvent.timestamp());
       // handleMouseMoveEvent(fakeMouseMove);
       handleMouseDownEvent(fakeMouseDown);
       handleMouseReleaseEvent(fakeMouseUp);
       return true;
     }
-    case PlatformGestureEvent::DoubleTapType:
+    case PlatformEvent::GestureDoubleTap:
       break;
-    case PlatformGestureEvent::ScrollUpdateType: {
+    case PlatformEvent::GestureScrollUpdate: {
       PlatformWheelEvent syntheticWheelEvent(
           gestureEvent.position(), gestureEvent.globalPosition(),
           gestureEvent.deltaX(), gestureEvent.deltaY(),
@@ -346,10 +349,12 @@ bool PopupContainer::handleGestureEvent(
       handleWheelEvent(syntheticWheelEvent);
       return true;
     }
-    case PlatformGestureEvent::ScrollBeginType:
-    case PlatformGestureEvent::ScrollEndType:
-    case PlatformGestureEvent::TapDownType:
+    case PlatformEvent::GestureScrollBegin:
+    case PlatformEvent::GestureScrollEnd:
+    case PlatformEvent::GestureTapDown:
       break;
+    default:
+      ASSERT_NOT_REACHED();
   }
   return false;
 }

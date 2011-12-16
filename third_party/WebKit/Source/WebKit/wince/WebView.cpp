@@ -358,8 +358,7 @@ bool WebView::handleKeyDown(WPARAM virtualKeyCode,
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
 
   PlatformKeyboardEvent keyEvent(m_windowHandle, virtualKeyCode, keyData,
-                                 PlatformKeyboardEvent::RawKeyDown,
-                                 systemKeyDown);
+                                 PlatformEvent::RawKeyDown, systemKeyDown);
   bool handled = frame->eventHandler()->keyEvent(keyEvent);
 
   // These events cannot be canceled, and we have no default handling for them.
@@ -384,7 +383,7 @@ bool WebView::handleKeyPress(WPARAM charCode,
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
 
   PlatformKeyboardEvent keyEvent(m_windowHandle, charCode, keyData,
-                                 PlatformKeyboardEvent::Char, systemKeyDown);
+                                 PlatformEvent::Char, systemKeyDown);
   // IE does not dispatch keypress event for WM_SYSCHAR.
   if (systemKeyDown)
     return frame->eventHandler()->handleAccessKey(keyEvent);
@@ -398,7 +397,7 @@ bool WebView::handleKeyUp(WPARAM virtualKeyCode,
                           LPARAM keyData,
                           bool systemKeyDown) {
   PlatformKeyboardEvent keyEvent(m_windowHandle, virtualKeyCode, keyData,
-                                 PlatformKeyboardEvent::KeyUp, systemKeyDown);
+                                 PlatformEvent::KeyUp, systemKeyDown);
 
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
   return frame->eventHandler()->keyEvent(keyEvent);

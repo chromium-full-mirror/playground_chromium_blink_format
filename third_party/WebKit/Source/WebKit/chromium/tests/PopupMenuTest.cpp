@@ -239,13 +239,15 @@ class SelectPopupMenuTest : public testing::Test {
 
   // Simulates a mouse event on the select popup.
   void simulateLeftMouseDownEvent(const IntPoint& point) {
-    PlatformMouseEvent mouseEvent(point, point, LeftButton, MouseEventPressed,
-                                  1, false, false, false, false, 0);
+    PlatformMouseEvent mouseEvent(point, point, LeftButton,
+                                  PlatformEvent::MousePressed, 1, false, false,
+                                  false, false, 0);
     m_webView->selectPopup()->handleMouseDownEvent(mouseEvent);
   }
   void simulateLeftMouseUpEvent(const IntPoint& point) {
-    PlatformMouseEvent mouseEvent(point, point, LeftButton, MouseEventReleased,
-                                  1, false, false, false, false, 0);
+    PlatformMouseEvent mouseEvent(point, point, LeftButton,
+                                  PlatformEvent::MouseReleased, 1, false, false,
+                                  false, false, 0);
     m_webView->selectPopup()->handleMouseReleaseEvent(mouseEvent);
   }
 
@@ -369,8 +371,9 @@ TEST_F(SelectPopupMenuTest, MouseOverItemClickOutside) {
   // safe).
   IntPoint row1Point(2, 18);
   // Simulate the mouse moving over the first item.
-  PlatformMouseEvent mouseEvent(row1Point, row1Point, NoButton, MouseEventMoved,
-                                1, false, false, false, false, 0);
+  PlatformMouseEvent mouseEvent(row1Point, row1Point, NoButton,
+                                PlatformEvent::MouseMoved, 1, false, false,
+                                false, false, 0);
   m_webView->selectPopup()->handleMouseMoveEvent(mouseEvent);
 
   // Click outside the popup.

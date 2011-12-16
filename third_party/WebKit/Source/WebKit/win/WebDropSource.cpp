@@ -90,10 +90,10 @@ PlatformMouseEvent generateMouseEvent(WebView* webView, bool isDrag) {
   HWND viewWindow;
   if (SUCCEEDED(webView->viewWindow((OLE_HANDLE*)&viewWindow)))
     ::ScreenToClient(viewWindow, (LPPOINT)&localpt);
-  return PlatformMouseEvent(IntPoint(localpt.x, localpt.y),
-                            IntPoint(pt.x, pt.y),
-                            isDrag ? LeftButton : NoButton, MouseEventMoved, 0,
-                            false, false, false, false, currentTime());
+  return PlatformMouseEvent(
+      IntPoint(localpt.x, localpt.y), IntPoint(pt.x, pt.y),
+      isDrag ? LeftButton : NoButton, PlatformEvent::MouseMoved, 0, false,
+      false, false, false, currentTime());
 }
 
 STDMETHODIMP WebDropSource::QueryContinueDrag(BOOL fEscapePressed,
