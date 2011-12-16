@@ -1492,8 +1492,7 @@ void HTMLSelectElement::typeAheadFind(KeyboardEvent* event) {
         toHTMLOptionElement(element)->textIndentedToRespectGroupLabel();
     if (stripLeadingWhiteSpace(text).foldCase().startsWith(
             prefixWithCaseFolded)) {
-      selectOption(listToOptionIndex(index),
-                   DeselectOtherOptions | DispatchChangeEvent | UserDriven);
+      selectOption(listToOptionIndex(index), DeselectOtherOptions | UserDriven);
       if (!usesMenuList())
         listBoxOnChange();
 
