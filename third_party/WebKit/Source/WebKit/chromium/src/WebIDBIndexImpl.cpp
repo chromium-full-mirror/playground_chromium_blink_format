@@ -84,6 +84,14 @@ void WebIDBIndexImpl::openKeyCursor(const WebIDBKeyRange& keyRange,
                            transaction.getIDBTransactionBackendInterface(), ec);
 }
 
+void WebIDBIndexImpl::count(const WebIDBKeyRange& keyRange,
+                            WebIDBCallbacks* callbacks,
+                            const WebIDBTransaction& transaction,
+                            WebExceptionCode& ec) {
+  m_backend->count(keyRange, IDBCallbacksProxy::create(adoptPtr(callbacks)),
+                   transaction.getIDBTransactionBackendInterface(), ec);
+}
+
 void WebIDBIndexImpl::getObject(const WebIDBKey& keyRange,
                                 WebIDBCallbacks* callbacks,
                                 const WebIDBTransaction& transaction,

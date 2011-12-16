@@ -114,6 +114,13 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                                     PassRefPtr<IDBKeyRange>,
                                     unsigned short direction,
                                     ExceptionCode&);
+  PassRefPtr<IDBRequest> count(ScriptExecutionContext* context,
+                               ExceptionCode& ec) {
+    return count(context, 0, ec);
+  }
+  PassRefPtr<IDBRequest> count(ScriptExecutionContext*,
+                               PassRefPtr<IDBKeyRange>,
+                               ExceptionCode&);
 
  private:
   IDBObjectStore(PassRefPtr<IDBObjectStoreBackendInterface>, IDBTransaction*);

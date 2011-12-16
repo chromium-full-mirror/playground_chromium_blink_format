@@ -90,6 +90,10 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                           PassRefPtr<IDBCallbacks>,
                           IDBTransactionBackendInterface*,
                           ExceptionCode&);
+  virtual void count(PassRefPtr<IDBKeyRange>,
+                     PassRefPtr<IDBCallbacks>,
+                     IDBTransactionBackendInterface*,
+                     ExceptionCode&);
   virtual void openKeyCursor(PassRefPtr<IDBKeyRange>,
                              unsigned short direction,
                              PassRefPtr<IDBCallbacks>,
@@ -130,6 +134,11 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                                  IDBCursorBackendInterface::CursorType,
                                  PassRefPtr<IDBCallbacks>,
                                  PassRefPtr<IDBTransactionBackendInterface>);
+  static void countInternal(ScriptExecutionContext*,
+                            PassRefPtr<IDBIndexBackendImpl>,
+                            PassRefPtr<IDBKeyRange>,
+                            PassRefPtr<IDBCallbacks>,
+                            PassRefPtr<IDBTransactionBackendInterface>);
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBIndexBackendImpl>,
                           PassRefPtr<IDBKey>,

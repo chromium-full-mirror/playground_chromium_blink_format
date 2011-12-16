@@ -84,6 +84,10 @@ class IDBObjectStoreBackendProxy
                           PassRefPtr<WebCore::IDBCallbacks>,
                           WebCore::IDBTransactionBackendInterface*,
                           WebCore::ExceptionCode&);
+  virtual void count(PassRefPtr<WebCore::IDBKeyRange>,
+                     PassRefPtr<WebCore::IDBCallbacks>,
+                     WebCore::IDBTransactionBackendInterface*,
+                     WebCore::ExceptionCode&);
 
  private:
   IDBObjectStoreBackendProxy(PassOwnPtr<WebIDBObjectStore>);

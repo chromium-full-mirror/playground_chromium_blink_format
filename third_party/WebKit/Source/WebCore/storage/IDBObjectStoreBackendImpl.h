@@ -112,6 +112,10 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                           PassRefPtr<IDBCallbacks>,
                           IDBTransactionBackendInterface*,
                           ExceptionCode&);
+  virtual void count(PassRefPtr<IDBKeyRange>,
+                     PassRefPtr<IDBCallbacks>,
+                     IDBTransactionBackendInterface*,
+                     ExceptionCode&);
 
   static bool populateIndex(IDBBackingStore&,
                             int64_t databaseId,
@@ -172,6 +176,11 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                                  unsigned short direction,
                                  PassRefPtr<IDBCallbacks>,
                                  PassRefPtr<IDBTransactionBackendInterface>);
+  static void countInternal(ScriptExecutionContext*,
+                            PassRefPtr<IDBObjectStoreBackendImpl>,
+                            PassRefPtr<IDBKeyRange>,
+                            PassRefPtr<IDBCallbacks>,
+                            PassRefPtr<IDBTransactionBackendInterface>);
 
   // These are used as setVersion transaction abort tasks.
   static void removeIndexFromMap(ScriptExecutionContext*,

@@ -57,6 +57,10 @@ class IDBIndexBackendInterface
                           PassRefPtr<IDBCallbacks>,
                           IDBTransactionBackendInterface*,
                           ExceptionCode&) = 0;
+  virtual void count(PassRefPtr<IDBKeyRange>,
+                     PassRefPtr<IDBCallbacks>,
+                     IDBTransactionBackendInterface*,
+                     ExceptionCode&) = 0;
   virtual void openKeyCursor(PassRefPtr<IDBKeyRange>,
                              unsigned short direction,
                              PassRefPtr<IDBCallbacks>,

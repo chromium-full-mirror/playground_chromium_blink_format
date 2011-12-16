@@ -80,6 +80,19 @@ PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
   return request;
 }
 
+PassRefPtr<IDBRequest> IDBIndex::count(ScriptExecutionContext* context,
+                                       PassRefPtr<IDBKeyRange> keyRange,
+                                       ExceptionCode& ec) {
+  RefPtr<IDBRequest> request =
+      IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
+  m_backend->count(keyRange, request, m_transaction->backend(), ec);
+  if (ec) {
+    request->markEarlyDeath();
+    return 0;
+  }
+  return request;
+}
+
 PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
                                                PassRefPtr<IDBKeyRange> keyRange,
                                                unsigned short direction,

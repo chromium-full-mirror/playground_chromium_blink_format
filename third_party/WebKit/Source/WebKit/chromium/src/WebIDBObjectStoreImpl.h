@@ -92,6 +92,10 @@ class WebIDBObjectStoreImpl : public WebIDBObjectStore {
                   WebIDBCallbacks*,
                   const WebIDBTransaction&,
                   WebExceptionCode&);
+  void count(const WebIDBKeyRange&,
+             WebIDBCallbacks*,
+             const WebIDBTransaction&,
+             WebExceptionCode&);
 
  private:
   WTF::RefPtr<WebCore::IDBObjectStoreBackendInterface> m_objectStore;

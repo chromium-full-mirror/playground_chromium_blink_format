@@ -91,6 +91,10 @@ class IDBObjectStoreBackendInterface
                           PassRefPtr<IDBCallbacks>,
                           IDBTransactionBackendInterface*,
                           ExceptionCode&) = 0;
+  virtual void count(PassRefPtr<IDBKeyRange>,
+                     PassRefPtr<IDBCallbacks>,
+                     IDBTransactionBackendInterface*,
+                     ExceptionCode&) = 0;
 };
 
 }  // namespace WebCore
