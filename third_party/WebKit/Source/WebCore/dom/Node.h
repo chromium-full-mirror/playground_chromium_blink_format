@@ -695,7 +695,6 @@ class Node : public EventTarget,
       HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>&,
       WebKitMutationObserver::MutationType,
       const AtomicString& attributeName = nullAtom);
-  bool mayHaveMutationObserversOfType(WebKitMutationObserver::MutationType);
   MutationObserverRegistration* registerMutationObserver(
       PassRefPtr<WebKitMutationObserver>);
   void unregisterMutationObserver(MutationObserverRegistration*);
