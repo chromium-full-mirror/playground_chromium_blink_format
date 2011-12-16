@@ -256,7 +256,12 @@ Settings::Settings(Page* page)
 #endif
       ,
       m_perTileDrawingEnabled(false),
-      m_partialSwapEnabled(false),
+      m_partialSwapEnabled(false)
+#if ENABLE(THREADED_SCROLLING)
+      ,
+      m_scrollingCoordinatorEnabled(false)
+#endif
+      ,
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {
