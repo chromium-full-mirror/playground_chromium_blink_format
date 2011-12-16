@@ -972,8 +972,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<EBoxOrient>(
         rareNonInheritedData->m_deprecatedFlexibleBox->orient);
   }
-  EBoxPack boxPack() const {
-    return static_cast<EBoxPack>(
+  EBoxAlignment boxPack() const {
+    return static_cast<EBoxAlignment>(
         rareNonInheritedData->m_deprecatedFlexibleBox->pack);
   }
 
@@ -1806,6 +1806,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   // For valid values of box-align see
   // http://www.w3.org/TR/2009/WD-css3-flexbox-20090723/#alignment
   void setBoxAlign(EBoxAlignment a) {
+    ASSERT(a == BSTRETCH || a == BSTART || a == BCENTER || a == BEND ||
+           a == BBASELINE);
     SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, align, a);
   }
   void setBoxDirection(EBoxDirection d) { inherited_flags._box_direction = d; }
@@ -1826,7 +1828,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setBoxOrient(EBoxOrient o) {
     SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, orient, o);
   }
-  void setBoxPack(EBoxPack p) {
+  void setBoxPack(EBoxAlignment p) {
     SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, pack, p);
   }
   void setBoxShadow(PassOwnPtr<ShadowData>, bool add = false);
@@ -2414,7 +2416,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static EBoxDirection initialBoxDirection() { return BNORMAL; }
   static EBoxLines initialBoxLines() { return SINGLE; }
   static EBoxOrient initialBoxOrient() { return HORIZONTAL; }
-  static EBoxPack initialBoxPack() { return Start; }
+  static EBoxAlignment initialBoxPack() { return BSTART; }
   static float initialBoxFlex() { return 0.0f; }
   static int initialBoxFlexGroup() { return 1; }
   static int initialBoxOrdinalGroup() { return 1; }
