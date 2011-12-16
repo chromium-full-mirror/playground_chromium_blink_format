@@ -76,10 +76,8 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual void didWriteSelectionToPasteboard() OVERRIDE;
   virtual void didSetSelectionTypesForPasteboard() OVERRIDE;
 
-  virtual void registerCommandForUndo(
-      PassRefPtr<WebCore::EditCommand>) OVERRIDE;
-  virtual void registerCommandForRedo(
-      PassRefPtr<WebCore::EditCommand>) OVERRIDE;
+  virtual void registerCommandForUndo(PassRefPtr<WebCore::UndoStep>) OVERRIDE;
+  virtual void registerCommandForRedo(PassRefPtr<WebCore::UndoStep>) OVERRIDE;
   virtual void clearUndoRedoOperations() OVERRIDE;
 
   virtual bool canCopyCut(WebCore::Frame*, bool defaultValue) const OVERRIDE;

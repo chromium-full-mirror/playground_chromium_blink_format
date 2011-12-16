@@ -2229,33 +2229,33 @@ void WebPage::willPerformLoadDragDestinationAction() {
       m_pendingDropSandboxExtension.release());
 }
 
-WebEditCommand* WebPage::webEditCommand(uint64_t commandID) {
-  return m_editCommandMap.get(commandID).get();
+WebUndoStep* WebPage::webUndoStep(uint64_t stepID) {
+  return m_undoStepMap.get(stepID).get();
 }
 
-void WebPage::addWebEditCommand(uint64_t commandID, WebEditCommand* command) {
-  m_editCommandMap.set(commandID, command);
+void WebPage::addWebUndoStep(uint64_t stepID, WebUndoStep* entry) {
+  m_undoStepMap.set(stepID, entry);
 }
 
-void WebPage::removeWebEditCommand(uint64_t commandID) {
-  m_editCommandMap.remove(commandID);
+void WebPage::removeWebEditCommand(uint64_t stepID) {
+  m_undoStepMap.remove(stepID);
 }
 
-void WebPage::unapplyEditCommand(uint64_t commandID) {
-  WebEditCommand* command = webEditCommand(commandID);
-  if (!command)
+void WebPage::unapplyEditCommand(uint64_t stepID) {
+  WebUndoStep* step = webUndoStep(stepID);
+  if (!step)
     return;
 
-  command->command()->unapply();
+  step->step()->unapply();
 }
 
-void WebPage::reapplyEditCommand(uint64_t commandID) {
-  WebEditCommand* command = webEditCommand(commandID);
-  if (!command)
+void WebPage::reapplyEditCommand(uint64_t stepID) {
+  WebUndoStep* step = webUndoStep(stepID);
+  if (!step)
     return;
 
   m_isInRedo = true;
-  command->command()->reapply();
+  step->step()->reapply();
   m_isInRedo = false;
 }
 

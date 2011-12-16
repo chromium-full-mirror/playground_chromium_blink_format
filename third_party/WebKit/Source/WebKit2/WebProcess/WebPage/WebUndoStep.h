@@ -23,19 +23,30 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "WebEditCommand.h"
+#ifndef WebUndoStep_h
+#define WebUndoStep_h
+
+#include <WebCore/UndoStep.h>
+#include <wtf/PassRefPtr.h>
+#include <wtf/RefPtr.h>
 
 namespace WebKit {
 
-static uint64_t generateCommandID() {
-  static uint64_t uniqueCommandID = 1;
-  return uniqueCommandID++;
-}
+class WebUndoStep : public RefCounted<WebUndoStep> {
+ public:
+  static PassRefPtr<WebUndoStep> create(PassRefPtr<WebCore::UndoStep>);
 
-PassRefPtr<WebEditCommand> WebEditCommand::create(
-    PassRefPtr<WebCore::EditCommand> command) {
-  return adoptRef(new WebEditCommand(command, generateCommandID()));
-}
+  WebCore::UndoStep* step() const { return m_step.get(); }
+  uint64_t stepID() const { return m_stepID; }
+
+ private:
+  WebUndoStep(PassRefPtr<WebCore::UndoStep> step, uint64_t stepID)
+      : m_step(step), m_stepID(stepID) {}
+
+  RefPtr<WebCore::UndoStep> m_step;
+  uint64_t m_stepID;
+};
 
 }  // namespace WebKit
+
+#endif  // WebEditCommand_h

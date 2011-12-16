@@ -82,8 +82,8 @@ class EditorClientImpl : public WebCore::EditorClient,
   virtual void didEndEditing();
   virtual void didWriteSelectionToPasteboard();
   virtual void didSetSelectionTypesForPasteboard();
-  virtual void registerCommandForUndo(PassRefPtr<WebCore::EditCommand>);
-  virtual void registerCommandForRedo(PassRefPtr<WebCore::EditCommand>);
+  virtual void registerCommandForUndo(PassRefPtr<WebCore::UndoStep>);
+  virtual void registerCommandForRedo(PassRefPtr<WebCore::UndoStep>);
   virtual void clearUndoRedoOperations();
   virtual bool canCopyCut(WebCore::Frame*, bool defaultValue) const;
   virtual bool canPaste(WebCore::Frame*, bool defaultValue) const;
@@ -147,9 +147,9 @@ class EditorClientImpl : public WebCore::EditorClient,
   WebViewImpl* m_webView;
   bool m_inRedo;
 
-  typedef Deque<RefPtr<WebCore::EditCommand>> EditCommandStack;
-  EditCommandStack m_undoStack;
-  EditCommandStack m_redoStack;
+  typedef Deque<RefPtr<WebCore::UndoStep>> UndoManagerStack;
+  UndoManagerStack m_undoStack;
+  UndoManagerStack m_redoStack;
 
   // This flag is set to false if spell check for this editor is manually
   // turned off. The default setting is SpellCheckAutomatic.
