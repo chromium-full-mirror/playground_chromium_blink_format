@@ -177,8 +177,10 @@ PassOwnPtr<CCLayerTreeHostImpl> CCLayerTreeHost::createLayerTreeHostImpl(
 }
 
 void CCLayerTreeHost::didRecreateGraphicsContext(bool success) {
-  if (rootLayer())
-    rootLayer()->cleanupResourcesRecursive();
+  if (m_rootLayer) {
+    m_rootLayer->setLayerTreeHost(0);
+    m_rootLayer->setLayerTreeHost(this);
+  }
   m_client->didRecreateGraphicsContext(success);
 }
 
@@ -228,6 +230,17 @@ void CCLayerTreeHost::setNeedsRedraw() {
     m_proxy->setNeedsRedraw();
   else
     m_client->scheduleComposite();
+}
+
+void CCLayerTreeHost::setRootLayer(PassRefPtr<LayerChromium> rootLayer) {
+  if (m_rootLayer == rootLayer)
+    return;
+
+  if (m_rootLayer)
+    m_rootLayer->setLayerTreeHost(0);
+  m_rootLayer = rootLayer;
+  if (m_rootLayer)
+    m_rootLayer->setLayerTreeHost(this);
 }
 
 void CCLayerTreeHost::setViewport(const IntSize& viewportSize) {
@@ -371,7 +384,6 @@ void CCLayerTreeHost::paintMaskAndReplicaForRenderSurface(
   // mask and replica should be painted.
 
   if (renderSurfaceLayer->maskLayer()) {
-    renderSurfaceLayer->maskLayer()->setLayerTreeHost(this);
     renderSurfaceLayer->maskLayer()->setVisibleLayerRect(
         IntRect(IntPoint(), renderSurfaceLayer->contentBounds()));
     renderSurfaceLayer->maskLayer()->paintContentsIfDirty();
@@ -379,11 +391,9 @@ void CCLayerTreeHost::paintMaskAndReplicaForRenderSurface(
 
   LayerChromium* replicaLayer = renderSurfaceLayer->replicaLayer();
   if (replicaLayer) {
-    replicaLayer->setLayerTreeHost(this);
     replicaLayer->paintContentsIfDirty();
 
     if (replicaLayer->maskLayer()) {
-      replicaLayer->maskLayer()->setLayerTreeHost(this);
       replicaLayer->maskLayer()->setVisibleLayerRect(
           IntRect(IntPoint(), replicaLayer->maskLayer()->contentBounds()));
       replicaLayer->maskLayer()->paintContentsIfDirty();
@@ -401,7 +411,6 @@ void CCLayerTreeHost::paintLayerContents(
     ASSERT(renderSurface);
     ASSERT(renderSurface->drawOpacity());
 
-    renderSurfaceLayer->setLayerTreeHost(this);
     paintMaskAndReplicaForRenderSurface(renderSurfaceLayer);
 
     const LayerList& layerList = renderSurface->layerList();
@@ -413,8 +422,6 @@ void CCLayerTreeHost::paintLayerContents(
       if (CCLayerTreeHostCommon::renderSurfaceContributesToTarget<
               LayerChromium>(layer, renderSurfaceLayer->id()))
         continue;
-
-      layer->setLayerTreeHost(this);
 
       ASSERT(layer->opacity());
       ASSERT(!layer->bounds().isEmpty());

@@ -177,9 +177,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   LayerChromium* rootLayer() { return m_rootLayer.get(); }
   const LayerChromium* rootLayer() const { return m_rootLayer.get(); }
-  void setRootLayer(PassRefPtr<LayerChromium> rootLayer) {
-    m_rootLayer = rootLayer;
-  }
+  void setRootLayer(PassRefPtr<LayerChromium>);
 
   const CCSettings& settings() const { return m_settings; }
 

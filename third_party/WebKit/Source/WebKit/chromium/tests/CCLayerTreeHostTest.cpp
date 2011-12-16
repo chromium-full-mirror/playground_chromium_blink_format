@@ -107,13 +107,16 @@ class MockLayerTreeHost : public CCLayerTreeHost {
       CCLayerTreeHostClient* client,
       PassRefPtr<LayerChromium> rootLayer,
       const CCSettings& settings) {
-    RefPtr<MockLayerTreeHost> layerTreeHost =
-        adoptRef(new MockLayerTreeHost(testHooks, client, rootLayer, settings));
+    RefPtr<MockLayerTreeHost> mock =
+        adoptRef(new MockLayerTreeHost(testHooks, client, settings));
+    mock->setRootLayer(rootLayer);
+    bool success = mock->initialize();
+    EXPECT_TRUE(success);
 
     // LayerTreeHostImpl won't draw if it has 1x1 viewport.
-    layerTreeHost->setViewport(IntSize(1, 1));
+    mock->setViewport(IntSize(1, 1));
 
-    return layerTreeHost;
+    return mock.release();
   }
 
   virtual PassOwnPtr<CCLayerTreeHostImpl> createLayerTreeHostImpl(
@@ -124,13 +127,8 @@ class MockLayerTreeHost : public CCLayerTreeHost {
  private:
   MockLayerTreeHost(TestHooks* testHooks,
                     CCLayerTreeHostClient* client,
-                    PassRefPtr<LayerChromium> rootLayer,
                     const CCSettings& settings)
-      : CCLayerTreeHost(client, settings), m_testHooks(testHooks) {
-    setRootLayer(rootLayer);
-    bool success = initialize();
-    EXPECT_TRUE(success);
-  }
+      : CCLayerTreeHost(client, settings), m_testHooks(testHooks) {}
 
   TestHooks* m_testHooks;
 };
@@ -432,7 +430,7 @@ class CCLayerTreeHostTestShortlived1 : public CCLayerTreeHostTest {
 
   virtual void beginTest() {
     // Kill the layerTreeHost immediately.
-    m_layerTreeHost->rootLayer()->setLayerTreeHost(0);
+    m_layerTreeHost->setRootLayer(0);
     m_layerTreeHost.clear();
 
     endTest();
@@ -456,7 +454,7 @@ class CCLayerTreeHostTestShortlived2 : public CCLayerTreeHostTest {
     postSetNeedsCommitToMainThread();
 
     // Kill the layerTreeHost immediately.
-    m_layerTreeHost->rootLayer()->setLayerTreeHost(0);
+    m_layerTreeHost->setRootLayer(0);
     m_layerTreeHost.clear();
 
     endTest();
@@ -476,7 +474,7 @@ class CCLayerTreeHostTestShortlived3 : public CCLayerTreeHostTest {
     postSetNeedsRedrawToMainThread();
 
     // Kill the layerTreeHost immediately.
-    m_layerTreeHost->rootLayer()->setLayerTreeHost(0);
+    m_layerTreeHost->setRootLayer(0);
     m_layerTreeHost.clear();
 
     endTest();
