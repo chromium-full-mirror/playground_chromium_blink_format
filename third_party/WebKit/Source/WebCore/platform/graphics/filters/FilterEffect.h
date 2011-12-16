@@ -133,6 +133,9 @@ class FilterEffect : public RefCounted<FilterEffect> {
 
   Filter* filter() { return m_filter; }
 
+  bool clipsToBounds() const { return m_clipsToBounds; }
+  void setClipsToBounds(bool value) { m_clipsToBounds = value; }
+
  protected:
   FilterEffect(Filter*);
 
@@ -178,6 +181,10 @@ class FilterEffect : public RefCounted<FilterEffect> {
   bool m_hasY;
   bool m_hasWidth;
   bool m_hasHeight;
+
+  // Should the effect clip to its primitive region, or expand to use the
+  // combined region of its inputs.
+  bool m_clipsToBounds;
 };
 
 }  // namespace WebCore

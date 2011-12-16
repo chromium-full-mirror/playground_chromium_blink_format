@@ -61,7 +61,10 @@ void FEOffset::determineAbsolutePaintRect() {
   Filter* filter = this->filter();
   paintRect.move(filter->applyHorizontalScale(m_dx),
                  filter->applyVerticalScale(m_dy));
-  paintRect.intersect(maxEffectRect());
+  if (clipsToBounds())
+    paintRect.intersect(maxEffectRect());
+  else
+    paintRect.unite(maxEffectRect());
   setAbsolutePaintRect(enclosingIntRect(paintRect));
 }
 

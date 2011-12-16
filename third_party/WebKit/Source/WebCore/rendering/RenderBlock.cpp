@@ -1675,7 +1675,7 @@ void RenderBlock::computeOverflow(LayoutUnit oldClientAfterEdge,
   }
 
   // Add visual overflow from box-shadow and border-image-outset.
-  addBoxShadowAndBorderOverflow();
+  addVisualEffectOverflow();
 }
 
 void RenderBlock::addOverflowFromBlockChildren() {

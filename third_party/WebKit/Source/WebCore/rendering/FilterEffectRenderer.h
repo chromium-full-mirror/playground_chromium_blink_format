@@ -71,6 +71,13 @@ class FilterEffectRenderer : public Filter {
   void prepare();
   void apply();
 
+  IntRect outputRect() const {
+    return lastEffect()->hasResult()
+               ? lastEffect()->requestedRegionOfInputImageData(
+                     IntRect(m_filterRegion))
+               : IntRect();
+  }
+
  private:
   void setMaxEffectRects(const FloatRect& effectRect) {
     for (size_t i = 0; i < m_effects.size(); ++i) {
