@@ -35,8 +35,11 @@ QSize QWebViewportInfo::contentsSize() const {
                m_webViewPrivate->pageView->height());
 }
 
-qreal QWebViewportInfo::currentScale() const {
-  return m_webViewPrivate->pageView->scale();
+QVariant QWebViewportInfo::currentScale() const {
+  if (!m_webViewPrivate->interactionEngine)
+    return QVariant();
+
+  return m_webViewPrivate->interactionEngine->currentCSSScale();
 }
 
 QVariant QWebViewportInfo::devicePixelRatio() const {
@@ -91,4 +94,5 @@ void QWebViewportInfo::didUpdateCurrentScale() {
 
 void QWebViewportInfo::didUpdateViewportConstraints() {
   emit viewportConstraintsUpdated();
+  emit currentScaleUpdated();
 }
