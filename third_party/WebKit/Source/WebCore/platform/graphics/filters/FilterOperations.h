@@ -40,6 +40,9 @@ class FilterOperations {
 
  public:
   FilterOperations();
+  FilterOperations(const FilterOperations& other) { *this = other; }
+
+  FilterOperations& operator=(const FilterOperations&);
 
   bool operator==(const FilterOperations&) const;
   bool operator!=(const FilterOperations& o) const { return !(*this == o); }

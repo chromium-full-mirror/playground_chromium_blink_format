@@ -175,6 +175,10 @@ class RenderLayerBacking : public GraphicsLayerClient {
     return m_layerForScrollCorner.get();
   }
 
+#if ENABLE(CSS_FILTERS)
+  bool canCompositeFilters() const { return m_canCompositeFilters; }
+#endif
+
  private:
   void createPrimaryGraphicsLayer();
   void destroyGraphicsLayers();
@@ -207,6 +211,9 @@ class RenderLayerBacking : public GraphicsLayerClient {
 
   void updateLayerOpacity(const RenderStyle*);
   void updateLayerTransform(const RenderStyle*);
+#if ENABLE(CSS_FILTERS)
+  void updateLayerFilters(const RenderStyle*);
+#endif
 
   // Return the opacity value that this layer should use for compositing.
   float compositingOpacity(float rendererOpacity) const;
@@ -266,6 +273,9 @@ class RenderLayerBacking : public GraphicsLayerClient {
                                       // transform-origin work
   bool m_isMainFrameRenderViewLayer;
   bool m_usingTiledCacheLayer;
+#if ENABLE(CSS_FILTERS)
+  bool m_canCompositeFilters;
+#endif
 };
 
 }  // namespace WebCore

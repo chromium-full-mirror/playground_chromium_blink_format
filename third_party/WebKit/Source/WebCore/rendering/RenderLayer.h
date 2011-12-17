@@ -603,10 +603,6 @@ class RenderLayer : public ScrollableArea {
     return m_transform && !m_transform->isAffine();
   }
 
-#if ENABLE(CSS_FILTERS)
-  bool hasFilter() const { return renderer()->hasFilter(); }
-#endif
-
   // Overloaded new operator. Derived classes must override operator new
   // in order to allocate out of the RenderArena.
   void* operator new(size_t, RenderArena*) throw();
@@ -644,6 +640,10 @@ class RenderLayer : public ScrollableArea {
   }
 
  private:
+#if ENABLE(CSS_FILTERS)
+  bool paintsWithFilters() const;
+#endif
+
   void updateZOrderListsSlowCase();
 
   void computeRepaintRects(IntPoint* offsetFromRoot = 0);

@@ -100,6 +100,10 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   // return true if we started an animation
   virtual void setOpacity(float);
 
+#if ENABLE(CSS_FILTERS)
+  virtual bool setFilters(const FilterOperations&);
+#endif
+
   virtual void setNeedsDisplay();
   virtual void setNeedsDisplayInRect(const FloatRect&);
   virtual void setContentsNeedsDisplay();
@@ -178,6 +182,10 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   }
 
   void updateOpacityOnLayer();
+
+#if ENABLE(CSS_FILTERS)
+  void updateFilters();
+#endif
 
   PlatformCALayer* primaryLayer() const {
     return m_structuralLayer.get() ? m_structuralLayer.get() : m_layer.get();
@@ -443,6 +451,9 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
     AcceleratesDrawingChanged = 1 << 22,
     ContentsScaleChanged = 1 << 23,
     ContentsVisibilityChanged = 1 << 24,
+#if ENABLE(CSS_FILTERS)
+    FiltersChanged = 1 << 25,
+#endif
   };
   typedef unsigned LayerChangeFlags;
   void noteLayerPropertyChanged(LayerChangeFlags flags);

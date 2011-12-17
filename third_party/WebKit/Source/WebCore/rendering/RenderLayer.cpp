@@ -268,6 +268,23 @@ bool RenderLayer::canRender3DTransforms() const {
 #endif
 }
 
+#if ENABLE(CSS_FILTERS)
+bool RenderLayer::paintsWithFilters() const {
+  // FIXME: Eventually there will be more factors than isComposited() to decide
+  // whether or not to render the filter
+  if (!renderer()->hasFilter())
+    return false;
+
+  if (!isComposited())
+    return true;
+
+  if (!m_backing || !m_backing->canCompositeFilters())
+    return true;
+
+  return false;
+}
+#endif
+
 LayoutPoint RenderLayer::computeOffsetFromRoot(bool& hasLayerOffset) const {
   hasLayerOffset = true;
 
@@ -2970,7 +2987,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
     return;
 
 #if ENABLE(CSS_FILTERS)
-  if (!p->paintingDisabled() && hasFilter() && !size().isZero() &&
+  if (!p->paintingDisabled() && paintsWithFilters() && !size().isZero() &&
       !(paintFlags & PaintLayerPaintingFilter)) {
     // Update the filter's image if necessary.
     // The filter is always built at this point.
@@ -4990,7 +5007,7 @@ void RenderLayer::updateReflectionStyle() {
 
 #if ENABLE(CSS_FILTERS)
 void RenderLayer::updateOrRemoveFilterEffect() {
-  if (hasFilter()) {
+  if (paintsWithFilters()) {
     if (!m_filter) {
       m_filter = FilterEffectRenderer::create();
       RenderingMode renderingMode =
