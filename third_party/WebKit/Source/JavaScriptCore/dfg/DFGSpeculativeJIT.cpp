@@ -1819,6 +1819,7 @@ void SpeculativeJIT::compilePutByValForByteArray(GPRReg base,
             MacroAssembler::Address(base, JSCell::classInfoOffset()),
             MacroAssembler::TrustedImmPtr(&JSByteArray::s_info)));
   GPRTemporary value;
+  GPRReg valueGPR;
 
   if (at(valueIndex).isConstant()) {
     JSValue jsValue = valueOfJSConstant(valueIndex);
@@ -1837,6 +1838,7 @@ void SpeculativeJIT::compilePutByValForByteArray(GPRReg base,
     GPRReg scratchReg = scratch.gpr();
     m_jit.move(Imm32((int)d), scratchReg);
     value.adopt(scratch);
+    valueGPR = scratchReg;
   } else if (!at(valueIndex).shouldNotSpeculateInteger()) {
     SpeculateIntegerOperand valueOp(this, valueIndex);
     GPRTemporary scratch(this);
@@ -1853,6 +1855,7 @@ void SpeculativeJIT::compilePutByValForByteArray(GPRReg base,
     clamped.link(&m_jit);
     inBounds.link(&m_jit);
     value.adopt(scratch);
+    valueGPR = scratchReg;
   } else {
     SpeculateDoubleOperand valueOp(this, valueIndex);
     GPRTemporary result(this);
@@ -1861,6 +1864,7 @@ void SpeculativeJIT::compilePutByValForByteArray(GPRReg base,
     GPRReg gpr = result.gpr();
     compileClampDoubleToByte(m_jit, gpr, fpr, floatScratch.fpr());
     value.adopt(result);
+    valueGPR = gpr;
   }
   ASSERT_UNUSED(valueGPR, valueGPR != property);
   ASSERT(valueGPR != base);
@@ -2020,6 +2024,7 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
             MacroAssembler::Address(base, JSCell::classInfoOffset()),
             MacroAssembler::TrustedImmPtr(descriptor.m_classInfo)));
   GPRTemporary value;
+  GPRReg valueGPR;
 
   if (at(valueIndex).isConstant()) {
     JSValue jsValue = valueOfJSConstant(valueIndex);
@@ -2033,12 +2038,14 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
     GPRReg scratchReg = scratch.gpr();
     m_jit.move(Imm32((int)d), scratchReg);
     value.adopt(scratch);
+    valueGPR = scratchReg;
   } else if (!at(valueIndex).shouldNotSpeculateInteger()) {
     SpeculateIntegerOperand valueOp(this, valueIndex);
     GPRTemporary scratch(this);
     GPRReg scratchReg = scratch.gpr();
     m_jit.move(valueOp.gpr(), scratchReg);
     value.adopt(scratch);
+    valueGPR = scratchReg;
   } else {
     SpeculateDoubleOperand valueOp(this, valueIndex);
     GPRTemporary result(this);
@@ -2056,6 +2063,7 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
       m_jit.truncateDoubleToUint32(fpr, gpr);
     fixed.link(&m_jit);
     value.adopt(result);
+    valueGPR = gpr;
   }
   ASSERT_UNUSED(valueGPR, valueGPR != property);
   ASSERT(valueGPR != base);
