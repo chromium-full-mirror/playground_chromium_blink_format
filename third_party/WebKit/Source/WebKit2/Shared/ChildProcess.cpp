@@ -92,8 +92,8 @@ void ChildProcess::didCloseOnConnectionWorkQueue(WorkQueue& workQueue,
   // the process will exit forcibly.
   static const double watchdogDelay = 10.0;
 
-  workQueue.scheduleWorkAfterDelay(WorkItem::create(watchdogCallback),
-                                   watchdogDelay);
+  workQueue.dispatchAfterDelay(bind(static_cast<void (*)()>(watchdogCallback)),
+                               watchdogDelay);
 }
 
 }  // namespace WebKit

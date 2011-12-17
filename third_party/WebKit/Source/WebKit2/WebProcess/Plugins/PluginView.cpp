@@ -1254,6 +1254,10 @@ void PluginView::protectPluginFromDestruction() {
     ref();
 }
 
+static void derefPluginView(PluginView* pluginView) {
+  pluginView->deref();
+}
+
 void PluginView::unprotectPluginFromDestruction() {
   if (m_isBeingDestroyed)
     return;
@@ -1268,7 +1272,7 @@ void PluginView::unprotectPluginFromDestruction() {
   // has
   // only one remaining reference, call deref() asynchronously.
   if (hasOneRef())
-    RunLoop::main()->scheduleWork(WorkItem::createDeref(this));
+    RunLoop::main()->dispatch(bind(derefPluginView, this));
   else
     deref();
 }
