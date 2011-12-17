@@ -46,19 +46,17 @@ PassRefPtr<WebLayerTreeViewImpl> WebLayerTreeViewImpl::create(
     const WebLayer& root,
     const WebLayerTreeView::Settings& settings) {
   RefPtr<WebLayerTreeViewImpl> host =
-      adoptRef(new WebLayerTreeViewImpl(client, root, settings));
+      adoptRef(new WebLayerTreeViewImpl(client, settings));
   if (!host->initialize())
     return 0;
+  host->setRootLayer(root);
   return host;
 }
 
 WebLayerTreeViewImpl::WebLayerTreeViewImpl(
     WebLayerTreeViewClient* client,
-    const WebLayer& root,
     const WebLayerTreeView::Settings& settings)
-    : CCLayerTreeHost(this, settings), m_client(client) {
-  setRootLayer(root);
-}
+    : CCLayerTreeHost(this, settings), m_client(client) {}
 
 WebLayerTreeViewImpl::~WebLayerTreeViewImpl() {}
 

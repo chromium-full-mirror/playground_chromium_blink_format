@@ -29,10 +29,10 @@
 
 #include "cc/CCLayerTreeHost.h"
 
+#include "CompositorFakeGraphicsContext3D.h"
 #include "ContentLayerChromium.h"
-#include "GraphicsContext3DPrivate.h"
+#include "FakeWebGraphicsContext3D.h"
 #include "LayerChromium.h"
-#include "MockWebGraphicsContext3D.h"
 #include "TextureManager.h"
 #include "WebCompositor.h"
 #include "WebKit.h"
@@ -109,13 +109,11 @@ class MockLayerTreeHost : public CCLayerTreeHost {
       const CCSettings& settings) {
     RefPtr<MockLayerTreeHost> mock =
         adoptRef(new MockLayerTreeHost(testHooks, client, settings));
-    mock->setRootLayer(rootLayer);
     bool success = mock->initialize();
     EXPECT_TRUE(success);
-
+    mock->setRootLayer(rootLayer);
     // LayerTreeHostImpl won't draw if it has 1x1 viewport.
     mock->setViewport(IntSize(1, 1));
-
     return mock.release();
   }
 
@@ -131,24 +129,6 @@ class MockLayerTreeHost : public CCLayerTreeHost {
       : CCLayerTreeHost(client, settings), m_testHooks(testHooks) {}
 
   TestHooks* m_testHooks;
-};
-
-// Test stub for WebGraphicsContext3D. Returns canned values needed for
-// compositor initialization.
-class CompositorMockWebGraphicsContext3D : public MockWebGraphicsContext3D {
- public:
-  static PassOwnPtr<CompositorMockWebGraphicsContext3D> create() {
-    return adoptPtr(new CompositorMockWebGraphicsContext3D());
-  }
-
-  virtual bool makeContextCurrent() { return true; }
-  virtual WebGLId createProgram() { return 1; }
-  virtual WebGLId createShader(WGC3Denum) { return 1; }
-  virtual void getShaderiv(WebGLId, WGC3Denum, WGC3Dint* value) { *value = 1; }
-  virtual void getProgramiv(WebGLId, WGC3Denum, WGC3Dint* value) { *value = 1; }
-
- private:
-  CompositorMockWebGraphicsContext3D() {}
 };
 
 // Implementation of CCLayerTreeHost callback interface.
@@ -167,15 +147,8 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
   }
 
   virtual PassRefPtr<GraphicsContext3D> createLayerTreeHostContext3D() {
-    OwnPtr<WebGraphicsContext3D> mock =
-        CompositorMockWebGraphicsContext3D::create();
-    GraphicsContext3D::Attributes attrs;
-    RefPtr<GraphicsContext3D> context =
-        GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-            mock.release(), attrs, 0,
-            GraphicsContext3D::RenderDirectlyToHostWindow,
-            GraphicsContext3DPrivate::ForUseOnAnotherThread);
-    return context;
+    return createCompositorMockGraphicsContext3D(
+        GraphicsContext3D::Attributes());
   }
 
   virtual void didCommitAndDrawFrame() {}
@@ -672,7 +645,7 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
     postSetNeedsCommitToMainThread();
   }
 
-  virtual void beginCommitOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void animateAndLayout(double frameBeginTime) {
     LayerChromium* root = m_layerTreeHost->rootLayer();
     if (!m_layerTreeHost->frameNumber())
       EXPECT_EQ(root->scrollPosition(), m_initialScroll);
@@ -832,7 +805,6 @@ class TestOpacityChangeLayerDelegate : public CCLayerDelegate {
 
   virtual bool drawsContent() const { return true; }
   virtual bool preserves3D() { return false; }
-  virtual void notifySyncRequired() {}
 
  private:
   CCLayerTreeHostTest* m_test;
