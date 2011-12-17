@@ -62,8 +62,7 @@ class FilterOperations {
   void getOutsets(LayoutUnit& top,
                   LayoutUnit& right,
                   LayoutUnit& bottom,
-                  LayoutUnit& left,
-                  const LayoutSize& borderBoxSize) const;
+                  LayoutUnit& left) const;
 
  private:
   Vector<RefPtr<FilterOperation>> m_operations;

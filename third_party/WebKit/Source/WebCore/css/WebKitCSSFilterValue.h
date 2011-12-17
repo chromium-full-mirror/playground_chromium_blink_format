@@ -46,9 +46,9 @@ class WebKitCSSFilterValue : public CSSValueList {
     HueRotateFilterOperation,
     InvertFilterOperation,
     OpacityFilterOperation,
-    GammaFilterOperation,
+    BrightnessFilterOperation,
+    ContrastFilterOperation,
     BlurFilterOperation,
-    SharpenFilterOperation,
     DropShadowFilterOperation
 #if ENABLE(CSS_SHADERS)
     ,

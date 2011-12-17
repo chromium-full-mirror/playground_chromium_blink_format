@@ -693,17 +693,24 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::valueForFilter(
                                       CSSPrimitiveValue::CSS_NUMBER));
         break;
       }
-      case FilterOperation::GAMMA: {
-        GammaFilterOperation* gammaOperation =
-            static_cast<GammaFilterOperation*>(filterOperation);
+      case FilterOperation::BRIGHTNESS: {
+        BasicComponentTransferFilterOperation* brightnessOperation =
+            static_cast<BasicComponentTransferFilterOperation*>(
+                filterOperation);
         filterValue = WebKitCSSFilterValue::create(
-            WebKitCSSFilterValue::GammaFilterOperation);
+            WebKitCSSFilterValue::BrightnessFilterOperation);
         filterValue->append(cssValuePool->createValue(
-            gammaOperation->amplitude(), CSSPrimitiveValue::CSS_NUMBER));
+            brightnessOperation->amount(), CSSPrimitiveValue::CSS_NUMBER));
+        break;
+      }
+      case FilterOperation::CONTRAST: {
+        BasicComponentTransferFilterOperation* contrastOperation =
+            static_cast<BasicComponentTransferFilterOperation*>(
+                filterOperation);
+        filterValue = WebKitCSSFilterValue::create(
+            WebKitCSSFilterValue::ContrastFilterOperation);
         filterValue->append(cssValuePool->createValue(
-            gammaOperation->exponent(), CSSPrimitiveValue::CSS_NUMBER));
-        filterValue->append(cssValuePool->createValue(
-            gammaOperation->offset(), CSSPrimitiveValue::CSS_NUMBER));
+            contrastOperation->amount(), CSSPrimitiveValue::CSS_NUMBER));
         break;
       }
       case FilterOperation::BLUR: {
@@ -712,22 +719,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::valueForFilter(
         filterValue = WebKitCSSFilterValue::create(
             WebKitCSSFilterValue::BlurFilterOperation);
         filterValue->append(zoomAdjustedPixelValue(
-            blurOperation->stdDeviationX().value(), style, cssValuePool));
-        filterValue->append(zoomAdjustedPixelValue(
-            blurOperation->stdDeviationY().value(), style, cssValuePool));
-        break;
-      }
-      case FilterOperation::SHARPEN: {
-        SharpenFilterOperation* sharpenOperation =
-            static_cast<SharpenFilterOperation*>(filterOperation);
-        filterValue = WebKitCSSFilterValue::create(
-            WebKitCSSFilterValue::SharpenFilterOperation);
-        filterValue->append(cssValuePool->createValue(
-            sharpenOperation->amount(), CSSPrimitiveValue::CSS_NUMBER));
-        filterValue->append(zoomAdjustedPixelValue(
-            sharpenOperation->radius().value(), style, cssValuePool));
-        filterValue->append(cssValuePool->createValue(
-            sharpenOperation->threshold(), CSSPrimitiveValue::CSS_NUMBER));
+            blurOperation->stdDeviation().value(), style, cssValuePool));
         break;
       }
       case FilterOperation::DROP_SHADOW: {

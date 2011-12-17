@@ -450,10 +450,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void getFilterOutsets(LayoutUnit& top,
                         LayoutUnit& right,
                         LayoutUnit& bottom,
-                        LayoutUnit& left,
-                        const LayoutSize& borderBoxSize) const {
+                        LayoutUnit& left) const {
     if (hasFilter())
-      filter().getOutsets(top, right, bottom, left, borderBoxSize);
+      filter().getOutsets(top, right, bottom, left);
     else {
       top = 0;
       right = 0;
