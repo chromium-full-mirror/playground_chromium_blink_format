@@ -186,8 +186,8 @@ class SVGSVGElement : public SVGStyledLocatableElement,
     SVGTests::synchronizeSystemLanguage(this);
   }
 
-  virtual void documentWillBecomeInactive();
-  virtual void documentDidBecomeActive();
+  virtual void documentWillSuspendForPageCache();
+  virtual void documentDidResumeFromPageCache();
 
   virtual AffineTransform localCoordinateSpaceTransform(
       SVGLocatable::CTMScope) const;

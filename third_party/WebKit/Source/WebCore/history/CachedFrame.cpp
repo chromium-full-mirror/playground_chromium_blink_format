@@ -138,7 +138,7 @@ void CachedFrameBase::restore() {
     m_document->page()->chrome()->client()->needTouchEvents(true);
 #endif
 
-  m_document->documentDidBecomeActive();
+  m_document->documentDidResumeFromPageCache();
 }
 
 CachedFrame::CachedFrame(Frame* frame) : CachedFrameBase(frame) {
@@ -173,7 +173,7 @@ CachedFrame::CachedFrame(Frame* frame) : CachedFrameBase(frame) {
   // those create more objects.
   // FIXME: It's still possible to have objects created after suspending in some
   // cases, see http://webkit.org/b/53733 for more details.
-  m_document->documentWillBecomeInactive();
+  m_document->documentWillSuspendForPageCache();
   m_document->suspendScriptedAnimationControllerCallbacks();
   m_document->suspendActiveDOMObjects(
       ActiveDOMObject::DocumentWillBecomeInactive);
