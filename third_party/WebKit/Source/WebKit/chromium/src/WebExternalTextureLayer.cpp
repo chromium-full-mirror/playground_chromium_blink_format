@@ -31,8 +31,9 @@
 
 namespace WebKit {
 
-WebExternalTextureLayer WebExternalTextureLayer::create() {
-  return WebExternalTextureLayer(WebExternalTextureLayerImpl::create());
+WebExternalTextureLayer WebExternalTextureLayer::create(
+    WebLayerClient* client) {
+  return WebExternalTextureLayer(WebExternalTextureLayerImpl::create(client));
 }
 
 void WebExternalTextureLayer::setTextureId(unsigned id) {

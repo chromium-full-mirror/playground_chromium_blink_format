@@ -44,6 +44,7 @@ class WebLayerTreeViewImpl : public WebCore::CCLayerTreeHost,
 
  private:
   WebLayerTreeViewImpl(WebLayerTreeViewClient*,
+                       const WebLayer& root,
                        const WebLayerTreeView::Settings&);
   virtual ~WebLayerTreeViewImpl();
   virtual void animateAndLayout(double frameBeginTime);

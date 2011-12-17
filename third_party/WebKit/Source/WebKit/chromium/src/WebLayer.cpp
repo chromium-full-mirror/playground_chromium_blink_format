@@ -74,12 +74,8 @@ SkMatrix44 skMatrix44FromTransformationMatrix(
 
 namespace WebKit {
 
-WebLayer WebLayer::create(WebLayerClient*) {
-  return WebLayer::create();
-}
-
-WebLayer WebLayer::create() {
-  return WebLayer(WebLayerImpl::create());
+WebLayer WebLayer::create(WebLayerClient* client) {
+  return WebLayer(WebLayerImpl::create(client));
 }
 
 void WebLayer::reset() {
