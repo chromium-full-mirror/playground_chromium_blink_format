@@ -144,7 +144,7 @@ void RenderMathMLRoot::paint(PaintInfo& info, const LayoutPoint& paintOffset) {
   adjustedPaintOffset.setY(adjustedPaintOffset.y() +
                            style()->paddingTop().value() - rootPad);
 
-  FloatPoint topStart(start - topStartShift, paintOffset.y());
+  FloatPoint topStart(start - topStartShift, adjustedPaintOffset.y());
   FloatPoint bottomLeft(start - gRadicalBottomPointXPos * frontWidth,
                         adjustedPaintOffset.y() + maxHeight + gRadicalBasePad);
   FloatPoint topLeft(
