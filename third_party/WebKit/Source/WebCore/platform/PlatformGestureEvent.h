@@ -37,7 +37,6 @@ class PlatformGestureEvent : public PlatformEvent {
  public:
   PlatformGestureEvent()
       : PlatformEvent(PlatformEvent::GestureScrollBegin),
-        m_timestamp(0),
         m_deltaX(0),
         m_deltaY(0) {}
 
@@ -51,10 +50,9 @@ class PlatformGestureEvent : public PlatformEvent {
                        bool ctrlKey,
                        bool altKey,
                        bool metaKey)
-      : PlatformEvent(type, shiftKey, ctrlKey, altKey, metaKey),
+      : PlatformEvent(type, shiftKey, ctrlKey, altKey, metaKey, timestamp),
         m_position(position),
         m_globalPosition(globalPosition),
-        m_timestamp(timestamp),
         m_deltaX(deltaX),
         m_deltaY(deltaY) {}
 
@@ -64,8 +62,6 @@ class PlatformGestureEvent : public PlatformEvent {
   const IntPoint& globalPosition() const {
     return m_globalPosition;
   }  // Screen coordinates.
-
-  double timestamp() const { return m_timestamp; }
 
   float deltaX() const { return m_deltaX; }
   float deltaY() const { return m_deltaY; }

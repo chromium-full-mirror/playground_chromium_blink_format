@@ -24,12 +24,12 @@
  */
 
 #include "config.h"
-#include "Assertions.h"
 #include "PlatformMouseEvent.h"
-#include <wtf/CurrentTime.h>
 
+#include "Assertions.h"
 #include <wx/defs.h>
 #include <wx/event.h>
+#include <wtf/CurrentTime.h>
 
 namespace WebCore {
 
@@ -56,8 +56,10 @@ PlatformMouseEvent::PlatformMouseEvent(const wxMouseEvent& event,
                     event.ShiftDown(),
                     event.CmdDown() || event.ControlDown(),
                     event.AltDown(),
-                    event.MetaDown())
-    : m_position(event.GetPosition()), m_globalPosition(globalPoint) {
+                    event.MetaDown(),
+                    WTF::currentTime()),
+      m_position(event.GetPosition()),
+      m_globalPosition(globalPoint) {
   if (event.LeftIsDown() || event.Button(wxMOUSE_BTN_LEFT))
     m_button = LeftButton;
   else if (event.RightIsDown() || event.Button(wxMOUSE_BTN_RIGHT))
@@ -69,7 +71,5 @@ PlatformMouseEvent::PlatformMouseEvent(const wxMouseEvent& event,
     m_clickCount = 0;
   else
     m_clickCount = clickCount;
-
-  m_timestamp = WTF::currentTime();
 }
 }

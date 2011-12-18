@@ -25,7 +25,9 @@
 
 #include "config.h"
 #include "PlatformWheelEvent.h"
+
 #include "Scrollbar.h"
+#include <wtf/CurrentTime.h>
 
 #include <wx/defs.h>
 #include <wx/event.h>
@@ -38,7 +40,8 @@ PlatformWheelEvent::PlatformWheelEvent(const wxMouseEvent& event,
                     event.ShiftDown(),
                     event.ControlDown(),
                     event.AltDown(),
-                    event.MetaDown()),
+                    event.MetaDown(),
+                    WTF::currentTime()),
       m_position(event.GetPosition()),
       m_globalPosition(globalPoint),
       m_granularity(ScrollByPixelWheelEvent),

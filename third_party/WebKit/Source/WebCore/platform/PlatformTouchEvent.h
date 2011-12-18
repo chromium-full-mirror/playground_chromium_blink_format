@@ -40,8 +40,7 @@ namespace WebCore {
 
 class PlatformTouchEvent : public PlatformEvent {
  public:
-  PlatformTouchEvent()
-      : PlatformEvent(PlatformEvent::TouchStart), m_timestamp(0) {}
+  PlatformTouchEvent() : PlatformEvent(PlatformEvent::TouchStart) {}
 
 #if PLATFORM(QT)
   PlatformTouchEvent(QTouchEvent*);
@@ -56,12 +55,8 @@ class PlatformTouchEvent : public PlatformEvent {
     return m_touchPoints;
   }
 
-  // Time in seconds.
-  double timestamp() const { return m_timestamp; }
-
  protected:
   Vector<PlatformTouchPoint> m_touchPoints;
-  double m_timestamp;
 };
 }
 

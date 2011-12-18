@@ -197,7 +197,8 @@ PlatformKeyboardEvent::PlatformKeyboardEvent(HWND,
                     GetKeyState(VK_SHIFT) & HIGH_BIT_MASK_SHORT,
                     GetKeyState(VK_CONTROL) & HIGH_BIT_MASK_SHORT,
                     GetKeyState(VK_MENU) & HIGH_BIT_MASK_SHORT,
-                    false),
+                    false,
+                    ::GetTickCount() * 0.001),
       m_text((type == PlatformEvent::Char) ? singleCharacterString(code)
                                            : String()),
       m_unmodifiedText((type == PlatformEvent::Char)

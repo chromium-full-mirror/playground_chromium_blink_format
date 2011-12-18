@@ -104,8 +104,7 @@ class PlatformWheelEvent : public PlatformEvent {
         ,
         m_hasPreciseScrollingDeltas(false),
         m_phase(PlatformWheelEventPhaseNone),
-        m_momentumPhase(PlatformWheelEventPhaseNone),
-        m_timestamp(0)
+        m_momentumPhase(PlatformWheelEventPhaseNone)
 #endif
   {
   }
@@ -121,7 +120,12 @@ class PlatformWheelEvent : public PlatformEvent {
                      bool ctrlKey,
                      bool altKey,
                      bool metaKey)
-      : PlatformEvent(PlatformEvent::Wheel, shiftKey, ctrlKey, altKey, metaKey),
+      : PlatformEvent(PlatformEvent::Wheel,
+                      shiftKey,
+                      ctrlKey,
+                      altKey,
+                      metaKey,
+                      0),
         m_position(position),
         m_globalPosition(globalPosition),
         m_deltaX(deltaX),
@@ -134,8 +138,7 @@ class PlatformWheelEvent : public PlatformEvent {
         ,
         m_hasPreciseScrollingDeltas(false),
         m_phase(PlatformWheelEventPhaseNone),
-        m_momentumPhase(PlatformWheelEventPhaseNone),
-        m_timestamp(0)
+        m_momentumPhase(PlatformWheelEventPhaseNone)
 #endif
   {
   }
@@ -225,7 +228,6 @@ class PlatformWheelEvent : public PlatformEvent {
   bool m_hasPreciseScrollingDeltas;
   PlatformWheelEventPhase m_phase;
   PlatformWheelEventPhase m_momentumPhase;
-  double m_timestamp;
 #endif
 };
 

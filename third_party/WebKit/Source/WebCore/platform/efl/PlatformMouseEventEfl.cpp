@@ -52,12 +52,12 @@ PlatformMouseEvent::PlatformMouseEvent(const Evas_Event_Mouse_Down* event,
                     evas_key_modifier_is_set(event->modifiers, "Shift"),
                     evas_key_modifier_is_set(event->modifiers, "Control"),
                     evas_key_modifier_is_set(event->modifiers, "Alt"),
-                    evas_key_modifier_is_set(event->modifiers, "Meta")),
+                    evas_key_modifier_is_set(event->modifiers, "Meta"),
+                    currentTime()),
       m_position(IntPoint(event->canvas.x - position.x(),
                           event->canvas.y - position.y())),
       m_globalPosition(IntPoint(event->canvas.x, event->canvas.y)),
-      m_button(MouseButton(event->button - 1)),
-      m_timestamp(currentTime()) {
+      m_button(MouseButton(event->button - 1)) {
   setClickCount(event->flags);
 }
 
@@ -67,12 +67,12 @@ PlatformMouseEvent::PlatformMouseEvent(const Evas_Event_Mouse_Up* event,
                     evas_key_modifier_is_set(event->modifiers, "Shift"),
                     evas_key_modifier_is_set(event->modifiers, "Control"),
                     evas_key_modifier_is_set(event->modifiers, "Alt"),
-                    evas_key_modifier_is_set(event->modifiers, "Meta")),
+                    evas_key_modifier_is_set(event->modifiers, "Meta"),
+                    currentTime()),
       m_position(IntPoint(event->canvas.x - position.x(),
                           event->canvas.y - position.y())),
       m_globalPosition(IntPoint(event->canvas.x, event->canvas.y)),
-      m_button(MouseButton(event->button - 1)),
-      m_timestamp(currentTime()) {
+      m_button(MouseButton(event->button - 1)) {
   setClickCount(event->flags);
 }
 
@@ -82,11 +82,11 @@ PlatformMouseEvent::PlatformMouseEvent(const Evas_Event_Mouse_Move* event,
                     evas_key_modifier_is_set(event->modifiers, "Shift"),
                     evas_key_modifier_is_set(event->modifiers, "Control"),
                     evas_key_modifier_is_set(event->modifiers, "Alt"),
-                    evas_key_modifier_is_set(event->modifiers, "Meta")),
+                    evas_key_modifier_is_set(event->modifiers, "Meta"),
+                    currentTime()),
       m_position(IntPoint(event->cur.canvas.x - position.x(),
                           event->cur.canvas.y - position.y())),
       m_globalPosition(IntPoint(event->cur.canvas.x, event->cur.canvas.y)),
       m_button(MouseButton(event->buttons - 1)),
-      m_clickCount(0),
-      m_timestamp(currentTime()) {}
+      m_clickCount(0) {}
 }

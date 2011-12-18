@@ -52,6 +52,7 @@ class WebKit2PlatformMouseEvent : public WebCore::PlatformMouseEvent {
     m_ctrlKey = webEvent.controlKey();
     m_altKey = webEvent.altKey();
     m_metaKey = webEvent.metaKey();
+    m_timestamp = webEvent.timestamp();
 
     // PlatformMouseEvent
     switch (webEvent.button()) {
@@ -74,7 +75,6 @@ class WebKit2PlatformMouseEvent : public WebCore::PlatformMouseEvent {
     m_position = webEvent.position();
     m_globalPosition = webEvent.globalPosition();
     m_clickCount = webEvent.clickCount();
-    m_timestamp = webEvent.timestamp();
 
     m_modifierFlags = 0;
     if (m_shiftKey)
@@ -105,6 +105,7 @@ class WebKit2PlatformWheelEvent : public WebCore::PlatformWheelEvent {
     m_ctrlKey = webEvent.controlKey();
     m_altKey = webEvent.altKey();
     m_metaKey = webEvent.metaKey();
+    m_timestamp = webEvent.timestamp();
 
     // PlatformWheelEvent
     m_position = webEvent.position();
@@ -123,7 +124,6 @@ class WebKit2PlatformWheelEvent : public WebCore::PlatformWheelEvent {
     m_momentumPhase =
         static_cast<WebCore::PlatformWheelEventPhase>(webEvent.momentumPhase());
     m_hasPreciseScrollingDeltas = webEvent.hasPreciseScrollingDeltas();
-    m_timestamp = webEvent.timestamp();
 #endif
   }
 };
@@ -157,6 +157,7 @@ class WebKit2PlatformKeyboardEvent : public WebCore::PlatformKeyboardEvent {
     m_ctrlKey = webEvent.controlKey();
     m_altKey = webEvent.altKey();
     m_metaKey = webEvent.metaKey();
+    m_timestamp = webEvent.timestamp();
 
     // PlatformKeyboardEvent
     m_text = webEvent.text();
@@ -203,11 +204,11 @@ class WebKit2PlatformGestureEvent : public WebCore::PlatformGestureEvent {
     m_ctrlKey = webEvent.controlKey();
     m_altKey = webEvent.altKey();
     m_metaKey = webEvent.metaKey();
+    m_timestamp = webEvent.timestamp();
 
     // PlatformGestureEvent
     m_position = webEvent.position();
     m_globalPosition = webEvent.globalPosition();
-    m_timestamp = webEvent.timestamp();
   }
 };
 
@@ -272,6 +273,7 @@ class WebKit2PlatformTouchEvent : public WebCore::PlatformTouchEvent {
     m_altKey = webEvent.altKey();
     m_shiftKey = webEvent.shiftKey();
     m_metaKey = webEvent.metaKey();
+    m_timestamp = webEvent.timestamp();
 
     // PlatformTouchEvent
     for (int i = 0; i < webEvent.touchPoints().size(); ++i)

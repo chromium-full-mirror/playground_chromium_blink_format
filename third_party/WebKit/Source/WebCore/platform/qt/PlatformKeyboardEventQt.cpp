@@ -33,6 +33,7 @@
 
 #include <QKeyEvent>
 #include <ctype.h>
+#include <wtf/CurrentTime.h>
 
 namespace WebCore {
 
@@ -622,6 +623,7 @@ PlatformKeyboardEvent::PlatformKeyboardEvent(QKeyEvent* event) {
       (state & Qt::ShiftModifier) ||
       event->key() == Qt::Key_Backtab;  // Simulate Shift+Tab with Key_Backtab
   m_qtEvent = event;
+  m_timestamp = WTF::currentTime();
 }
 
 void PlatformKeyboardEvent::disambiguateKeyDownEvent(Type type, bool) {
