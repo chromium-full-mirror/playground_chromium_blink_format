@@ -38,10 +38,6 @@
 
 namespace WebCore {
 class AccessibilityObject;
-#if ENABLE(INPUT_COLOR)
-class ColorChooser;
-class ColorChooserClient;
-#endif
 class Element;
 class FileChooser;
 class PopupContainer;
@@ -155,11 +151,6 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium {
   virtual void cancelGeolocationPermissionRequestForFrame(
       WebCore::Frame*,
       WebCore::Geolocation*);
-#if ENABLE(INPUT_COLOR)
-  virtual PassOwnPtr<WebCore::ColorChooser> createColorChooser(
-      WebCore::ColorChooserClient*,
-      const WebCore::Color&) OVERRIDE;
-#endif
   virtual void runOpenPanel(WebCore::Frame*, PassRefPtr<WebCore::FileChooser>);
   virtual void loadIconForFiles(const Vector<WTF::String>&,
                                 WebCore::FileIconLoader*);
