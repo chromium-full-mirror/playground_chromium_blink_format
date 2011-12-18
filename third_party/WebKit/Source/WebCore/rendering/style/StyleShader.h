@@ -36,6 +36,7 @@
 
 namespace WebCore {
 
+class CachedShader;
 class CSSValue;
 
 class StyleShader : public RefCounted<StyleShader> {
@@ -46,6 +47,8 @@ class StyleShader : public RefCounted<StyleShader> {
   ALWAYS_INLINE bool isPendingShader() const { return m_isPendingShader; }
 
   virtual PassRefPtr<CSSValue> cssValue() const = 0;
+
+  virtual CachedShader* cachedShader() const { return 0; }
 
  protected:
   StyleShader() : m_isCachedShader(false), m_isPendingShader(false) {}
