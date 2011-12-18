@@ -110,9 +110,7 @@ CallType JSHTMLAllCollection::getCallData(JSCell*, CallData& callData) {
 bool JSHTMLAllCollection::canGetItemsForName(ExecState*,
                                              HTMLAllCollection* collection,
                                              const Identifier& propertyName) {
-  Vector<RefPtr<Node>> namedItems;
-  collection->namedItems(identifierToAtomicString(propertyName), namedItems);
-  return !namedItems.isEmpty();
+  return collection->hasNamedItem(identifierToAtomicString(propertyName));
 }
 
 JSValue JSHTMLAllCollection::nameGetter(ExecState* exec,
