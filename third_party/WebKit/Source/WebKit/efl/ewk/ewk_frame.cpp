@@ -983,7 +983,7 @@ Eina_Bool ewk_frame_feed_touch_event(Evas_Object* ewkFrame,
 
   WebCore::PlatformTouchEvent touchEvent(
       points, WebCore::IntPoint(x, y),
-      static_cast<WebCore::TouchEventType>(action), metaState);
+      static_cast<WebCore::PlatformEvent::Type>(action), metaState);
   return smartData->frame->eventHandler()->handleTouchEvent(touchEvent);
 #else
   return false;

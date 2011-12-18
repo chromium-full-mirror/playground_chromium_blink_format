@@ -36,13 +36,9 @@ namespace WebCore {
 
 PlatformTouchEvent::PlatformTouchEvent(Eina_List* points,
                                        const IntPoint pos,
-                                       TouchEventType type,
+                                       PlatformEvent::Type type,
                                        int metaState)
-    : m_type(type),
-      m_ctrlKey(false),
-      m_altKey(false),
-      m_shiftKey(false),
-      m_metaKey(false) {
+    : PlatformEvent(type, false, false, false, false) {
   void* item;
 
   EINA_LIST_FREE(points, item) {
