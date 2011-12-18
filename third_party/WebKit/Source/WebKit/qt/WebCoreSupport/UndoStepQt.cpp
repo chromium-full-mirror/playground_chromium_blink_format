@@ -18,32 +18,32 @@
 */
 
 #include "config.h"
-#include "EditCommandQt.h"
+#include "UndoStepQt.h"
 
 using namespace WebCore;
 
 #ifndef QT_NO_UNDOCOMMAND
-EditCommandQt::EditCommandQt(WTF::RefPtr<UndoStep> cmd, QUndoCommand* parent)
-    : QUndoCommand(parent), m_cmd(cmd), m_first(true) {}
+UndoStepQt::UndoStepQt(WTF::RefPtr<UndoStep> step, QUndoCommand* parent)
+    : QUndoCommand(parent), m_step(step), m_first(true) {}
 #else
-EditCommandQt::EditCommandQt(WTF::RefPtr<UndoStep> cmd)
-    : m_cmd(cmd), m_first(true) {}
+UndoStepQt::UndoStepQt(WTF::RefPtr<UndoStep> step)
+    : m_step(step), m_first(true) {}
 #endif
 
-EditCommandQt::~EditCommandQt() {}
+UndoStepQt::~UndoStepQt() {}
 
-void EditCommandQt::redo() {
+void UndoStepQt::redo() {
   if (m_first) {
     m_first = false;
     return;
   }
-  if (m_cmd)
-    m_cmd->reapply();
+  if (m_step)
+    m_step->reapply();
 }
 
-void EditCommandQt::undo() {
-  if (m_cmd)
-    m_cmd->unapply();
+void UndoStepQt::undo() {
+  if (m_step)
+    m_step->unapply();
 }
 
 // vim: ts=4 sw=4 et

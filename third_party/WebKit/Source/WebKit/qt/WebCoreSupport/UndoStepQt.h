@@ -17,32 +17,31 @@
     Boston, MA 02110-1301, USA.
 */
 
-#ifndef EditCommandQt_h
-#define EditCommandQt_h
+#ifndef UndoStepQt_h
+#define UndoStepQt_h
 
-#include <UndoStep.h>
 #include <QUndoCommand>
-#include <qglobal.h>
+#include <UndoStep.h>
 #include <wtf/RefPtr.h>
 
-class EditCommandQt
+class UndoStepQt
 #ifndef QT_NO_UNDOCOMMAND
     : public QUndoCommand
 #endif
 {
  public:
 #ifndef QT_NO_UNDOCOMMAND
-  EditCommandQt(WTF::RefPtr<WebCore::UndoStep> cmd, QUndoCommand* parent = 0);
+  UndoStepQt(WTF::RefPtr<WebCore::UndoStep> step, QUndoCommand* parent = 0);
 #else
-  EditCommandQt(WTF::RefPtr<WebCore::UndoStep> cmd);
+  UndoStepQt(WTF::RefPtr<WebCore::UndoStep> step);
 #endif
-  ~EditCommandQt();
+  ~UndoStepQt();
 
   void redo();
   void undo();
 
  private:
-  WTF::RefPtr<WebCore::UndoStep> m_cmd;
+  WTF::RefPtr<WebCore::UndoStep> m_step;
   bool m_first;
 };
 
