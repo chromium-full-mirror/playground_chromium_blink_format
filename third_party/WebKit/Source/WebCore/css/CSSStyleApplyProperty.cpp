@@ -311,10 +311,11 @@ class ApplyPropertyColor {
     else {
       if (selector->applyPropertyToRegularStyle())
         (selector->style()->*setterFunction)(
-            selector->getColorFromPrimitiveValue(primitiveValue, false));
+            selector->colorFromPrimitiveValue(primitiveValue));
       if (selector->applyPropertyToVisitedLinkStyle())
         (selector->style()->*visitedLinkSetterFunction)(
-            selector->getColorFromPrimitiveValue(primitiveValue, true));
+            selector->colorFromPrimitiveValue(primitiveValue,
+                                              /* forVisitedLink */ true));
     }
   }
 
