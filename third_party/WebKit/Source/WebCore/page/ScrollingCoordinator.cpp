@@ -44,7 +44,8 @@ PassRefPtr<ScrollingCoordinator> ScrollingCoordinator::create(Page* page) {
   return adoptRef(new ScrollingCoordinator(page));
 }
 
-ScrollingCoordinator::ScrollingCoordinator(Page* page) : m_page(page) {}
+ScrollingCoordinator::ScrollingCoordinator(Page* page)
+    : m_page(page), m_didDispatchDidUpdateMainFrameScrollPosition(false) {}
 
 ScrollingCoordinator::~ScrollingCoordinator() {
   ASSERT(!m_page);
@@ -97,6 +98,26 @@ bool ScrollingCoordinator::handleWheelEvent(
   dispatchOnScrollingThread(bind(
       &ScrollingCoordinator::scrollByOnScrollingThread, this, scrollOffset));
   return true;
+}
+
+void ScrollingCoordinator::didUpdateMainFrameScrollPosition() {
+  ASSERT(isMainThread());
+
+  if (!m_page)
+    return;
+
+  IntPoint scrollPosition;
+
+  {
+    MutexLocker locker(m_mainFrameGeometryMutex);
+    ASSERT(m_didDispatchDidUpdateMainFrameScrollPosition);
+
+    scrollPosition = m_mainFrameScrollPosition;
+    m_didDispatchDidUpdateMainFrameScrollPosition = false;
+  }
+
+  if (FrameView* frameView = m_page->mainFrame()->view())
+    frameView->setScrollOffset(scrollPosition);
 }
 
 }  // namespace WebCore
