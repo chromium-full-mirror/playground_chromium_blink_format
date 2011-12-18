@@ -10,9 +10,6 @@
  * 2.  Redistributions in binary form must reproduce the above copyright
  *     notice, this list of conditions and the following disclaimer in the
  *     documentation and/or other materials provided with the distribution.
- * 3.  Neither the name of Apple Computer, Inc. ("Apple") nor the names of
- *     its contributors may be used to endorse or promote products derived
- *     from this software without specific prior written permission.
  *
  * THIS SOFTWARE IS PROVIDED BY APPLE AND ITS CONTRIBUTORS "AS IS" AND ANY
  * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
@@ -24,52 +21,34 @@
  * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- *
  */
 
 #include "config.h"
-#include "ColorChooser.h"
+#include "WebColorChooserClientImpl.h"
 
-#include <wtf/PassOwnPtr.h>
+#include "Color.h"
+#include "ColorChooserClient.h"
 
 #if ENABLE(INPUT_COLOR)
 
-namespace WebCore {
+namespace WebKit {
 
-ColorChooserClient::~ColorChooserClient() {
-  discardChooser();
-}
-
-ColorChooser* ColorChooserClient::newColorChooser() {
-  discardChooser();
-
-  m_chooser = ColorChooser::create(this);
-  return m_chooser.get();
-}
-
-void ColorChooserClient::discardChooser() {
-  if (m_chooser)
-    m_chooser->disconnectClient();
-  m_chooser.clear();
-}
-
-inline ColorChooser::ColorChooser(ColorChooserClient* client)
+WebColorChooserClientImpl::WebColorChooserClientImpl(
+    WebCore::ColorChooserClient* client)
     : m_client(client) {}
 
-PassRefPtr<ColorChooser> ColorChooser::create(ColorChooserClient* client) {
-  return adoptRef(new ColorChooser(client));
+WebColorChooserClientImpl::~WebColorChooserClientImpl() {}
+
+void WebColorChooserClientImpl::didChooseColor(const WebColor& color) {
+  if (!m_client)
+    return;
+  m_client->didChooseColor(WebCore::Color(static_cast<WebCore::RGBA32>(color)));
 }
 
-ColorChooser::~ColorChooser() {}
-
-void ColorChooser::didChooseColor(const Color& color) {
-  if (m_client)
-    m_client->didChooseColor(color);
-}
-
-void ColorChooser::didCleanup() {
-  if (m_client)
-    m_client->didCleanup();
+void WebColorChooserClientImpl::didEndChooser() {
+  if (!m_client)
+    return;
+  m_client->didEndChooser();
 }
 }
 
