@@ -159,6 +159,8 @@ class WebProcess : public ChildProcess,
   }
 #endif
 
+  EventDispatcher& eventDispatcher() { return m_eventDispatcher; }
+
  private:
   WebProcess();
 
