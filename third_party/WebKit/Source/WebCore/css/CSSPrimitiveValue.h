@@ -132,6 +132,9 @@ class CSSPrimitiveValue : public CSSValue {
   bool isPercentage() const {
     return m_primitiveUnitType == CSSPrimitiveValue::CSS_PERCENTAGE;
   }
+  bool isNumber() const {
+    return m_primitiveUnitType == CSSPrimitiveValue::CSS_NUMBER;
+  }
 
   static PassRefPtr<CSSPrimitiveValue> createIdentifier(int identifier) {
     return adoptRef(new CSSPrimitiveValue(identifier));

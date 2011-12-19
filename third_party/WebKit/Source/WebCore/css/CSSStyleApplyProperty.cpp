@@ -1193,6 +1193,47 @@ class ApplyPropertyTextDecoration {
   }
 };
 
+class ApplyPropertyLineHeight {
+ public:
+  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+    if (!value->isPrimitiveValue())
+      return;
+
+    CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
+    Length lineHeight;
+
+    if (primitiveValue->getIdent() == CSSValueNormal)
+      lineHeight = Length(-100.0, Percent);
+    else if (primitiveValue->isLength()) {
+      double multiplier = selector->style()->effectiveZoom();
+      if (selector->style()->textSizeAdjust()) {
+        if (Frame* frame = selector->document()->frame())
+          multiplier *= frame->textZoomFactor();
+      }
+      lineHeight = primitiveValue->computeLength<Length>(
+          selector->style(), selector->rootElementStyle(), multiplier);
+    } else if (primitiveValue->isPercentage()) {
+      // FIXME: percentage should not be restricted to an integer here.
+      lineHeight = Length(
+          (selector->style()->fontSize() * primitiveValue->getIntValue()) / 100,
+          Fixed);
+    } else if (primitiveValue->isNumber()) {
+      // FIXME: number and percentage values should produce the same type of
+      // Length (ie. Fixed or Percent).
+      lineHeight = Length(primitiveValue->getDoubleValue() * 100.0, Percent);
+    } else
+      return;
+    selector->style()->setLineHeight(lineHeight);
+  }
+  static PropertyHandler createHandler() {
+    PropertyHandler handler = ApplyPropertyDefaultBase<
+        Length, &RenderStyle::lineHeight, Length, &RenderStyle::setLineHeight,
+        Length, &RenderStyle::initialLineHeight>::createHandler();
+    return PropertyHandler(handler.inheritFunction(), handler.initialFunction(),
+                           &applyValue);
+  }
+};
+
 class ApplyPropertyPageSize {
  private:
   static Length mmLength(double mm) {
@@ -2400,6 +2441,9 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
       CSSPropertyTextIndent,
       ApplyPropertyLength<&RenderStyle::textIndent, &RenderStyle::setTextIndent,
                           &RenderStyle::initialTextIndent>::createHandler());
+
+  setPropertyHandler(CSSPropertyLineHeight,
+                     ApplyPropertyLineHeight::createHandler());
 
   setPropertyHandler(
       CSSPropertyListStyleImage,
