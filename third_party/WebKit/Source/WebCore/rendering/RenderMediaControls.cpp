@@ -226,6 +226,9 @@ bool RenderMediaControls::paintMediaControlsPart(MediaControlElementType part,
       break;
     case MediaControlsPanel:
       ASSERT_NOT_REACHED();
+    case MediaTextTrackDisplayContainer:
+    case MediaTextTrackDisplay:
+      ASSERT_NOT_REACHED();
       break;
   }
 
