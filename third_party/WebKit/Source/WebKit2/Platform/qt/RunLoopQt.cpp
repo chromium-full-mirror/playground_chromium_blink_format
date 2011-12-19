@@ -55,12 +55,31 @@ class RunLoop::TimerObject : public QObject {
   QMetaMethod m_method;
 };
 
+static QEventLoop* currentEventLoop;
+
 void RunLoop::run() {
-  QCoreApplication::exec();
+  static bool mainEventLoopIsRunning = false;
+  if (!mainEventLoopIsRunning) {
+    mainEventLoopIsRunning = true;
+    QCoreApplication::exec();
+    mainEventLoopIsRunning = false;
+  } else {
+    QEventLoop eventLoop;
+
+    QEventLoop* previousEventLoop = currentEventLoop;
+    currentEventLoop = &eventLoop;
+
+    eventLoop.exec();
+
+    currentEventLoop = previousEventLoop;
+  }
 }
 
 void RunLoop::stop() {
-  QCoreApplication::exit();
+  if (currentEventLoop)
+    currentEventLoop->exit();
+  else
+    QCoreApplication::exit();
 }
 
 RunLoop::RunLoop() : m_timerObject(new TimerObject(this)) {}
