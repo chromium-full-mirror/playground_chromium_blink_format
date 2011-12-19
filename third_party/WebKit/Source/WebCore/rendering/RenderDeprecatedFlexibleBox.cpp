@@ -624,11 +624,11 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
   RenderBlock::finishDelayUpdateScrollInfo();
 
   if (remainingSpace > 0 &&
-      ((style()->isLeftToRightDirection() && style()->boxPack() != BSTART) ||
-       (!style()->isLeftToRightDirection() && style()->boxPack() != BEND))) {
+      ((style()->isLeftToRightDirection() && style()->boxPack() != Start) ||
+       (!style()->isLeftToRightDirection() && style()->boxPack() != End))) {
     // Children must be repositioned.
     LayoutUnit offset = 0;
-    if (style()->boxPack() == BJUSTIFY) {
+    if (style()->boxPack() == Justify) {
       // Determine the total number of children.
       int totalChildren = 0;
       for (RenderBox* child = iterator.first(); child;
@@ -661,7 +661,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
         }
       }
     } else {
-      if (style()->boxPack() == BCENTER)
+      if (style()->boxPack() == Center)
         offset += remainingSpace / 2;
       else  // END for LTR, START for RTL
         offset += remainingSpace;
@@ -918,10 +918,10 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
 
   RenderBlock::finishDelayUpdateScrollInfo();
 
-  if (style()->boxPack() != BSTART && remainingSpace > 0) {
+  if (style()->boxPack() != Start && remainingSpace > 0) {
     // Children must be repositioned.
     LayoutUnit offset = 0;
-    if (style()->boxPack() == BJUSTIFY) {
+    if (style()->boxPack() == Justify) {
       // Determine the total number of children.
       int totalChildren = 0;
       for (RenderBox* child = iterator.first(); child;
@@ -954,7 +954,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
         }
       }
     } else {
-      if (style()->boxPack() == BCENTER)
+      if (style()->boxPack() == Center)
         offset += remainingSpace / 2;
       else  // END
         offset += remainingSpace;
