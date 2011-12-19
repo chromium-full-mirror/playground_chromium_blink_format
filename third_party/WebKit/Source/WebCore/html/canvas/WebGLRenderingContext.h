@@ -566,6 +566,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   unsigned getMaxVertexAttribs() const { return m_maxVertexAttribs; }
 
  private:
+  friend class WebGLFramebuffer;
   friend class WebGLObject;
   friend class OESVertexArrayObject;
   friend class WebGLDebugShaders;
