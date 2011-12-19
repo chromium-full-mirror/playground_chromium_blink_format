@@ -39,7 +39,7 @@ class JSStaticScopeObject : public JSVariableObject {
                                      JSValue value,
                                      unsigned attributes) {
     JSStaticScopeObject* scopeObject =
-        new (allocateCell<JSStaticScopeObject>(*exec->heap()))
+        new (NotNull, allocateCell<JSStaticScopeObject>(*exec->heap()))
             JSStaticScopeObject(exec);
     scopeObject->finishCreation(exec, identifier, value, attributes);
     return scopeObject;

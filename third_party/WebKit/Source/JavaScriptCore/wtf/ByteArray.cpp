@@ -34,6 +34,6 @@ PassRefPtr<ByteArray> ByteArray::create(size_t size) {
   unsigned char* buffer =
       new unsigned char[size + OBJECT_OFFSETOF(ByteArray, m_data)];
   ASSERT((reinterpret_cast<size_t>(buffer) & 3) == 0);
-  return adoptRef(new (buffer) ByteArray(size));
+  return adoptRef(new (NotNull, buffer) ByteArray(size));
 }
 }

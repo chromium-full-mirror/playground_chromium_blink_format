@@ -37,7 +37,7 @@ class StringConstructor : public InternalFunction {
                                    Structure* structure,
                                    StringPrototype* stringPrototype) {
     StringConstructor* constructor =
-        new (allocateCell<StringConstructor>(*exec->heap()))
+        new (NotNull, allocateCell<StringConstructor>(*exec->heap()))
             StringConstructor(globalObject, structure);
     constructor->finishCreation(exec, stringPrototype);
     return constructor;

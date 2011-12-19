@@ -68,7 +68,7 @@ template <typename T>
 struct VectorInitializer<true, false, T> {
   static void initialize(T* begin, T* end) {
     for (T* cur = begin; cur != end; ++cur)
-      new (cur) T;
+      new (NotNull, cur) T;
   }
 };
 
@@ -87,7 +87,7 @@ template <typename T>
 struct VectorMover<false, T> {
   static void move(const T* src, const T* srcEnd, T* dst) {
     while (src != srcEnd) {
-      new (dst) T(*src);
+      new (NotNull, dst) T(*src);
 #if COMPILER(SUNCC) && __SUNPRO_CC <= 0x590
       const_cast<T*>(src)->~T();  // Work around obscure SunCC 12 compiler bug.
 #else
@@ -105,7 +105,7 @@ struct VectorMover<false, T> {
       while (src != srcEnd) {
         --srcEnd;
         --dstEnd;
-        new (dstEnd) T(*srcEnd);
+        new (NotNull, dstEnd) T(*srcEnd);
         srcEnd->~T();
       }
     }
@@ -131,7 +131,7 @@ template <typename T>
 struct VectorCopier<false, T> {
   static void uninitializedCopy(const T* src, const T* srcEnd, T* dst) {
     while (src != srcEnd) {
-      new (dst) T(*src);
+      new (NotNull, dst) T(*src);
       ++dst;
       ++src;
     }
@@ -153,7 +153,7 @@ template <typename T>
 struct VectorFiller<false, T> {
   static void uninitializedFill(T* dst, T* dstEnd, const T& val) {
     while (dst != dstEnd) {
-      new (dst) T(val);
+      new (NotNull, dst) T(val);
       ++dst;
     }
   }
@@ -871,7 +871,7 @@ void Vector<T, inlineCapacity>::append(const U* data, size_t dataSize) {
     CRASH();
   T* dest = end();
   for (size_t i = 0; i < dataSize; ++i)
-    new (&dest[i]) T(data[i]);
+    new (NotNull, &dest[i]) T(data[i]);
   m_size = newSize;
 }
 
@@ -889,7 +889,7 @@ bool Vector<T, inlineCapacity>::tryAppend(const U* data, size_t dataSize) {
     return false;
   T* dest = end();
   for (size_t i = 0; i < dataSize; ++i)
-    new (&dest[i]) T(data[i]);
+    new (NotNull, &dest[i]) T(data[i]);
   m_size = newSize;
   return true;
 }
@@ -911,9 +911,9 @@ ALWAYS_INLINE void Vector<T, inlineCapacity>::append(const U& val) {
   // only assume it is a bug with the compiler. Casting is a bad solution,
   // however, because it subverts implicit conversions, so a better
   // one is needed.
-  new (end()) T(static_cast<T>(*ptr));
+  new (NotNull, end()) T(static_cast<T>(*ptr));
 #else
-  new (end()) T(*ptr);
+  new (NotNull, end()) T(*ptr);
 #endif
   ++m_size;
 }
@@ -926,7 +926,7 @@ template <typename U>
 inline void Vector<T, inlineCapacity>::uncheckedAppend(const U& val) {
   ASSERT(size() < capacity());
   const U* ptr = &val;
-  new (end()) T(*ptr);
+  new (NotNull, end()) T(*ptr);
   ++m_size;
 }
 
@@ -958,7 +958,7 @@ void Vector<T, inlineCapacity>::insert(size_t position,
   T* spot = begin() + position;
   TypeOperations::moveOverlapping(spot, end(), spot + dataSize);
   for (size_t i = 0; i < dataSize; ++i)
-    new (&spot[i]) T(data[i]);
+    new (NotNull, &spot[i]) T(data[i]);
   m_size = newSize;
 }
 
@@ -974,7 +974,7 @@ inline void Vector<T, inlineCapacity>::insert(size_t position, const U& val) {
   }
   T* spot = begin() + position;
   TypeOperations::moveOverlapping(spot, end(), spot + 1);
-  new (spot) T(*data);
+  new (NotNull, spot) T(*data);
   ++m_size;
 }
 

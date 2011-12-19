@@ -46,7 +46,8 @@ class StructureChain : public JSCell {
   typedef JSCell Base;
 
   static StructureChain* create(JSGlobalData& globalData, Structure* head) {
-    StructureChain* chain = new (allocateCell<StructureChain>(globalData.heap))
+    StructureChain* chain = new (NotNull,
+                                 allocateCell<StructureChain>(globalData.heap))
         StructureChain(globalData, globalData.structureChainStructure.get());
     chain->finishCreation(globalData, head);
     return chain;

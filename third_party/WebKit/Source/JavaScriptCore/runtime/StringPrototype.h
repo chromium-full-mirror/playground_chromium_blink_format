@@ -40,7 +40,7 @@ class StringPrototype : public StringObject {
                                  Structure* structure) {
     JSString* empty = jsEmptyString(exec);
     StringPrototype* prototype =
-        new (allocateCell<StringPrototype>(*exec->heap()))
+        new (NotNull, allocateCell<StringPrototype>(*exec->heap()))
             StringPrototype(exec, structure);
     prototype->finishCreation(exec, globalObject, empty);
     return prototype;

@@ -65,7 +65,7 @@ JSFunction* JSFunction::create(ExecState* exec,
                                NativeFunction nativeConstructor) {
   NativeExecutable* executable =
       exec->globalData().getHostFunction(nativeFunction, nativeConstructor);
-  JSFunction* function = new (allocateCell<JSFunction>(*exec->heap()))
+  JSFunction* function = new (NotNull, allocateCell<JSFunction>(*exec->heap()))
       JSFunction(exec, globalObject, globalObject->functionStructure());
   // Can't do this during initialization because getHostFunction might do a GC
   // allocation.
@@ -78,7 +78,7 @@ JSFunction* JSFunction::create(ExecState* exec,
                                int length,
                                const Identifier& name,
                                NativeExecutable* nativeExecutable) {
-  JSFunction* function = new (allocateCell<JSFunction>(*exec->heap()))
+  JSFunction* function = new (NotNull, allocateCell<JSFunction>(*exec->heap()))
       JSFunction(exec, globalObject, globalObject->functionStructure());
   function->finishCreation(exec, nativeExecutable, length, name);
   return function;

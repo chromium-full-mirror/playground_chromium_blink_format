@@ -37,7 +37,7 @@ class DebuggerActivation : public JSNonFinalObject {
   static DebuggerActivation* create(JSGlobalData& globalData,
                                     JSObject* object) {
     DebuggerActivation* activation =
-        new (allocateCell<DebuggerActivation>(globalData.heap))
+        new (NotNull, allocateCell<DebuggerActivation>(globalData.heap))
             DebuggerActivation(globalData);
     activation->finishCreation(globalData, object);
     return activation;

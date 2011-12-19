@@ -40,8 +40,9 @@ class RuntimeObject : public JSNonFinalObject {
                                JSGlobalObject* globalObject,
                                Structure* structure,
                                PassRefPtr<Instance> instance) {
-    RuntimeObject* object = new (allocateCell<RuntimeObject>(*exec->heap()))
-        RuntimeObject(exec, globalObject, structure, instance);
+    RuntimeObject* object =
+        new (NotNull, allocateCell<RuntimeObject>(*exec->heap()))
+            RuntimeObject(exec, globalObject, structure, instance);
     object->finishCreation(globalObject);
     return object;
   }

@@ -156,7 +156,7 @@ class JSGlobalObject : public JSVariableObject {
   static JSGlobalObject* create(JSGlobalData& globalData,
                                 Structure* structure) {
     JSGlobalObject* globalObject =
-        new (allocateCell<JSGlobalObject>(globalData.heap))
+        new (NotNull, allocateCell<JSGlobalObject>(globalData.heap))
             JSGlobalObject(globalData, structure);
     globalObject->finishCreation(globalData);
     return globalObject;

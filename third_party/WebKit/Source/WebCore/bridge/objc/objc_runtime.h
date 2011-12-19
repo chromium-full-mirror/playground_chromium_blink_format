@@ -109,7 +109,7 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
     Structure* domStructure =
         WebCore::deprecatedGetDOMStructure<ObjcFallbackObjectImp>(exec);
     ObjcFallbackObjectImp* fallbackObject =
-        new (allocateCell<ObjcFallbackObjectImp>(*exec->heap()))
+        new (NotNull, allocateCell<ObjcFallbackObjectImp>(*exec->heap()))
             ObjcFallbackObjectImp(globalObject, domStructure, instance,
                                   propertyName);
     fallbackObject->finishCreation(globalObject);

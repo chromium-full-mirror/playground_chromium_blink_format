@@ -35,8 +35,9 @@ class RegExpObject : public JSNonFinalObject {
                               JSGlobalObject* globalObject,
                               Structure* structure,
                               RegExp* regExp) {
-    RegExpObject* object = new (allocateCell<RegExpObject>(*exec->heap()))
-        RegExpObject(globalObject, structure, regExp);
+    RegExpObject* object =
+        new (NotNull, allocateCell<RegExpObject>(*exec->heap()))
+            RegExpObject(globalObject, structure, regExp);
     object->finishCreation(globalObject);
     return object;
   }
@@ -45,8 +46,9 @@ class RegExpObject : public JSNonFinalObject {
                               JSGlobalObject* globalObject,
                               Structure* structure,
                               RegExp* regExp) {
-    RegExpObject* object = new (allocateCell<RegExpObject>(globalData.heap))
-        RegExpObject(globalObject, structure, regExp);
+    RegExpObject* object =
+        new (NotNull, allocateCell<RegExpObject>(globalData.heap))
+            RegExpObject(globalObject, structure, regExp);
     object->finishCreation(globalObject);
     return object;
   }

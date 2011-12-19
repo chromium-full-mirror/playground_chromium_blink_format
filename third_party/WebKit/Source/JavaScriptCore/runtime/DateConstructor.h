@@ -37,7 +37,7 @@ class DateConstructor : public InternalFunction {
                                  Structure* structure,
                                  DatePrototype* datePrototype) {
     DateConstructor* constructor =
-        new (allocateCell<DateConstructor>(*exec->heap()))
+        new (NotNull, allocateCell<DateConstructor>(*exec->heap()))
             DateConstructor(globalObject, structure);
     constructor->finishCreation(exec, datePrototype);
     return constructor;

@@ -34,7 +34,7 @@ class ObjectPrototype : public JSNonFinalObject {
                                  JSGlobalObject* globalObject,
                                  Structure* structure) {
     ObjectPrototype* prototype =
-        new (allocateCell<ObjectPrototype>(*exec->heap()))
+        new (NotNull, allocateCell<ObjectPrototype>(*exec->heap()))
             ObjectPrototype(exec, structure);
     prototype->finishCreation(exec->globalData(), globalObject);
     return prototype;

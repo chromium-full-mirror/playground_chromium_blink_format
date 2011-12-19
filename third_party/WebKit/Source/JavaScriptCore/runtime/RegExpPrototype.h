@@ -36,7 +36,7 @@ class RegExpPrototype : public RegExpObject {
                                  Structure* structure,
                                  RegExp* regExp) {
     RegExpPrototype* prototype =
-        new (allocateCell<RegExpPrototype>(*exec->heap()))
+        new (NotNull, allocateCell<RegExpPrototype>(*exec->heap()))
             RegExpPrototype(globalObject, structure, regExp);
     prototype->finishCreation(globalObject);
     return prototype;

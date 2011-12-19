@@ -309,6 +309,13 @@ inline ArrayElementType* genericBinarySearch(ArrayType& array,
 
 }  // namespace WTF
 
+// This version of placement new omits a 0 check.
+enum NotNullTag { NotNull };
+inline void* operator new(size_t, NotNullTag, void* location) {
+  ASSERT(location);
+  return location;
+}
+
 using WTF::binarySearch;
 using WTF::bitwise_cast;
 using WTF::safeCast;

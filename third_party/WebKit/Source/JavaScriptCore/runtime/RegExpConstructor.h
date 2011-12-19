@@ -64,7 +64,7 @@ class RegExpConstructor : public InternalFunction {
                                    Structure* structure,
                                    RegExpPrototype* regExpPrototype) {
     RegExpConstructor* constructor =
-        new (allocateCell<RegExpConstructor>(*exec->heap()))
+        new (NotNull, allocateCell<RegExpConstructor>(*exec->heap()))
             RegExpConstructor(globalObject, structure);
     constructor->finishCreation(exec, regExpPrototype);
     return constructor;

@@ -69,7 +69,7 @@ class InterruptedExecutionError : public JSNonFinalObject {
 
   static InterruptedExecutionError* create(JSGlobalData& globalData) {
     InterruptedExecutionError* error =
-        new (allocateCell<InterruptedExecutionError>(globalData.heap))
+        new (NotNull, allocateCell<InterruptedExecutionError>(globalData.heap))
             InterruptedExecutionError(globalData);
     error->finishCreation(globalData);
     return error;
@@ -100,7 +100,7 @@ class TerminatedExecutionError : public JSNonFinalObject {
 
   static TerminatedExecutionError* create(JSGlobalData& globalData) {
     TerminatedExecutionError* error =
-        new (allocateCell<TerminatedExecutionError>(globalData.heap))
+        new (NotNull, allocateCell<TerminatedExecutionError>(globalData.heap))
             TerminatedExecutionError(globalData);
     error->finishCreation(globalData);
     return error;

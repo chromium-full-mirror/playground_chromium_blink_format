@@ -37,7 +37,7 @@ class NumberConstructor : public InternalFunction {
                                    Structure* structure,
                                    NumberPrototype* numberPrototype) {
     NumberConstructor* constructor =
-        new (allocateCell<NumberConstructor>(*exec->heap()))
+        new (NotNull, allocateCell<NumberConstructor>(*exec->heap()))
             NumberConstructor(globalObject, structure);
     constructor->finishCreation(exec, numberPrototype);
     return constructor;

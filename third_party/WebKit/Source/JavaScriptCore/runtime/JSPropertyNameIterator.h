@@ -51,7 +51,7 @@ class JSPropertyNameIterator : public JSCell {
       PropertyNameArrayData* propertyNameArrayData,
       size_t numCacheableSlot) {
     JSPropertyNameIterator* iterator = new (
-        allocateCell<JSPropertyNameIterator>(*exec->heap()))
+        NotNull, allocateCell<JSPropertyNameIterator>(*exec->heap()))
         JSPropertyNameIterator(exec, propertyNameArrayData, numCacheableSlot);
     iterator->finishCreation(exec, propertyNameArrayData);
     return iterator;

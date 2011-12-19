@@ -44,8 +44,9 @@ class RuntimeMethod : public InternalFunction {
                                Structure* structure,
                                const Identifier& name,
                                Bindings::MethodList& methodList) {
-    RuntimeMethod* method = new (allocateCell<RuntimeMethod>(*exec->heap()))
-        RuntimeMethod(globalObject, structure, methodList);
+    RuntimeMethod* method =
+        new (NotNull, allocateCell<RuntimeMethod>(*exec->heap()))
+            RuntimeMethod(globalObject, structure, methodList);
     method->finishCreation(exec->globalData(), name);
     return method;
   }

@@ -37,7 +37,7 @@ class ArrayConstructor : public InternalFunction {
                                   Structure* structure,
                                   ArrayPrototype* arrayPrototype) {
     ArrayConstructor* constructor =
-        new (allocateCell<ArrayConstructor>(*exec->heap()))
+        new (NotNull, allocateCell<ArrayConstructor>(*exec->heap()))
             ArrayConstructor(globalObject, structure);
     constructor->finishCreation(exec, arrayPrototype);
     return constructor;

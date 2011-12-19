@@ -42,7 +42,7 @@ class JSCallbackConstructor : public JSNonFinalObject {
       JSClassRef classRef,
       JSObjectCallAsConstructorCallback callback) {
     JSCallbackConstructor* constructor =
-        new (allocateCell<JSCallbackConstructor>(*exec->heap()))
+        new (NotNull, allocateCell<JSCallbackConstructor>(*exec->heap()))
             JSCallbackConstructor(globalObject, structure, classRef, callback);
     constructor->finishCreation(globalObject, classRef);
     return constructor;

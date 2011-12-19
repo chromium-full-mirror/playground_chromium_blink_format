@@ -37,7 +37,7 @@ class ObjectConstructor : public InternalFunction {
                                    Structure* structure,
                                    ObjectPrototype* objectPrototype) {
     ObjectConstructor* constructor =
-        new (allocateCell<ObjectConstructor>(*exec->heap()))
+        new (NotNull, allocateCell<ObjectConstructor>(*exec->heap()))
             ObjectConstructor(globalObject, structure);
     constructor->finishCreation(exec, objectPrototype);
     return constructor;

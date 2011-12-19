@@ -44,7 +44,7 @@ class JSCallbackFunction : public InternalFunction {
                                     JSObjectCallAsFunctionCallback callback,
                                     const Identifier& name) {
     JSCallbackFunction* function =
-        new (allocateCell<JSCallbackFunction>(*exec->heap()))
+        new (NotNull, allocateCell<JSCallbackFunction>(*exec->heap()))
             JSCallbackFunction(globalObject, callback);
     function->finishCreation(exec->globalData(), name);
     return function;

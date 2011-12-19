@@ -123,7 +123,7 @@ class JavaRuntimeMethod : public RuntimeMethod {
     Structure* domStructure =
         WebCore::deprecatedGetDOMStructure<JavaRuntimeMethod>(exec);
     JavaRuntimeMethod* method =
-        new (allocateCell<JavaRuntimeMethod>(*exec->heap()))
+        new (NotNull, allocateCell<JavaRuntimeMethod>(*exec->heap()))
             JavaRuntimeMethod(globalObject, domStructure, list);
     method->finishCreation(exec->globalData(), name);
     return method;

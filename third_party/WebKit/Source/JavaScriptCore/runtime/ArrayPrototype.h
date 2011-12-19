@@ -38,7 +38,7 @@ class ArrayPrototype : public JSArray {
                                 JSGlobalObject* globalObject,
                                 Structure* structure) {
     ArrayPrototype* prototype =
-        new (allocateCell<ArrayPrototype>(*exec->heap()))
+        new (NotNull, allocateCell<ArrayPrototype>(*exec->heap()))
             ArrayPrototype(globalObject, structure);
     prototype->finishCreation(globalObject);
     return prototype;

@@ -34,7 +34,7 @@ class NumberPrototype : public NumberObject {
                                  JSGlobalObject* globalObject,
                                  Structure* structure) {
     NumberPrototype* prototype =
-        new (allocateCell<NumberPrototype>(*exec->heap()))
+        new (NotNull, allocateCell<NumberPrototype>(*exec->heap()))
             NumberPrototype(exec, structure);
     prototype->finishCreation(exec, globalObject);
     return prototype;

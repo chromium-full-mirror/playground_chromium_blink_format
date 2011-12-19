@@ -83,7 +83,7 @@ class JSArray : public JSNonFinalObject {
   static void destroy(JSCell*);
 
   static JSArray* create(JSGlobalData& globalData, Structure* structure) {
-    JSArray* array = new (allocateCell<JSArray>(globalData.heap))
+    JSArray* array = new (NotNull, allocateCell<JSArray>(globalData.heap))
         JSArray(globalData, structure);
     array->finishCreation(globalData);
     return array;
@@ -93,7 +93,7 @@ class JSArray : public JSNonFinalObject {
                          Structure* structure,
                          unsigned initialLength,
                          ArrayCreationMode createMode) {
-    JSArray* array = new (allocateCell<JSArray>(globalData.heap))
+    JSArray* array = new (NotNull, allocateCell<JSArray>(globalData.heap))
         JSArray(globalData, structure);
     array->finishCreation(globalData, initialLength, createMode);
     return array;
@@ -102,7 +102,7 @@ class JSArray : public JSNonFinalObject {
   static JSArray* create(JSGlobalData& globalData,
                          Structure* structure,
                          const ArgList& initialValues) {
-    JSArray* array = new (allocateCell<JSArray>(globalData.heap))
+    JSArray* array = new (NotNull, allocateCell<JSArray>(globalData.heap))
         JSArray(globalData, structure);
     array->finishCreation(globalData, initialValues);
     return array;
@@ -112,7 +112,7 @@ class JSArray : public JSNonFinalObject {
                          Structure* structure,
                          const JSValue* values,
                          size_t length) {
-    JSArray* array = new (allocateCell<JSArray>(globalData.heap))
+    JSArray* array = new (NotNull, allocateCell<JSArray>(globalData.heap))
         JSArray(globalData, structure);
     array->finishCreation(globalData, values, length);
     return array;

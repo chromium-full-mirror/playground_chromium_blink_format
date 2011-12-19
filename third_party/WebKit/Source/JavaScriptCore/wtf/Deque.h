@@ -532,7 +532,7 @@ template <typename U>
 inline void Deque<T, inlineCapacity>::append(const U& value) {
   checkValidity();
   expandCapacityIfNeeded();
-  new (&m_buffer.buffer()[m_end]) T(value);
+  new (NotNull, &m_buffer.buffer()[m_end]) T(value);
   if (m_end == m_buffer.capacity() - 1)
     m_end = 0;
   else
@@ -549,7 +549,7 @@ inline void Deque<T, inlineCapacity>::prepend(const U& value) {
     m_start = m_buffer.capacity() - 1;
   else
     --m_start;
-  new (&m_buffer.buffer()[m_start]) T(value);
+  new (NotNull, &m_buffer.buffer()[m_start]) T(value);
   checkValidity();
 }
 

@@ -68,7 +68,7 @@ JSPropertyNameIterator* JSPropertyNameIterator::create(ExecState* exec,
     numCacheableSlots = o->structure()->propertyStorageSize();
 
   JSPropertyNameIterator* jsPropertyNameIterator =
-      new (allocateCell<JSPropertyNameIterator>(*exec->heap()))
+      new (NotNull, allocateCell<JSPropertyNameIterator>(*exec->heap()))
           JSPropertyNameIterator(exec, propertyNames.data(), numCacheableSlots);
   jsPropertyNameIterator->finishCreation(exec, propertyNames.data());
 

@@ -107,7 +107,7 @@ class GlobalObject : public JSGlobalObject {
   static GlobalObject* create(JSGlobalData& globalData,
                               Structure* structure,
                               const Vector<UString>& arguments) {
-    return new (allocateCell<GlobalObject>(globalData.heap))
+    return new (NotNull, allocateCell<GlobalObject>(globalData.heap))
         GlobalObject(globalData, structure, arguments);
   }
 

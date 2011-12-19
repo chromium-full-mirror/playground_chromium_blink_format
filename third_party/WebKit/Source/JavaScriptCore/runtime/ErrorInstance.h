@@ -43,8 +43,9 @@ class ErrorInstance : public JSNonFinalObject {
   static ErrorInstance* create(JSGlobalData& globalData,
                                Structure* structure,
                                const UString& message) {
-    ErrorInstance* instance = new (allocateCell<ErrorInstance>(globalData.heap))
-        ErrorInstance(globalData, structure);
+    ErrorInstance* instance =
+        new (NotNull, allocateCell<ErrorInstance>(globalData.heap))
+            ErrorInstance(globalData, structure);
     instance->finishCreation(globalData, message);
     return instance;
   }
@@ -52,8 +53,9 @@ class ErrorInstance : public JSNonFinalObject {
                                Structure* structure,
                                JSValue message) {
     if (message.isUndefined()) {
-      ErrorInstance* instance = new (allocateCell<ErrorInstance>(*exec->heap()))
-          ErrorInstance(exec->globalData(), structure);
+      ErrorInstance* instance =
+          new (NotNull, allocateCell<ErrorInstance>(*exec->heap()))
+              ErrorInstance(exec->globalData(), structure);
       instance->finishCreation(exec->globalData(), UString("", 0));
       return instance;
     }

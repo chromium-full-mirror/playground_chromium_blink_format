@@ -34,7 +34,7 @@ class FunctionPrototype : public InternalFunction {
                                    JSGlobalObject* globalObject,
                                    Structure* structure) {
     FunctionPrototype* prototype =
-        new (allocateCell<FunctionPrototype>(*exec->heap()))
+        new (NotNull, allocateCell<FunctionPrototype>(*exec->heap()))
             FunctionPrototype(globalObject, structure);
     prototype->finishCreation(exec, exec->propertyNames().nullIdentifier);
     return prototype;

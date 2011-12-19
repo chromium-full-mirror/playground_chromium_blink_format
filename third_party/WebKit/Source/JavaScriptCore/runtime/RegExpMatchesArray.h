@@ -35,7 +35,7 @@ class RegExpMatchesArray : public JSArray {
   static RegExpMatchesArray* create(ExecState* exec,
                                     RegExpConstructorPrivate* ctorPrivate) {
     RegExpMatchesArray* regExp =
-        new (allocateCell<RegExpMatchesArray>(*exec->heap()))
+        new (NotNull, allocateCell<RegExpMatchesArray>(*exec->heap()))
             RegExpMatchesArray(exec);
     regExp->finishCreation(exec->globalData(), ctorPrivate);
     return regExp;

@@ -52,7 +52,7 @@ class JSAPIValueWrapper : public JSCell {
 
   static JSAPIValueWrapper* create(ExecState* exec, JSValue value) {
     JSAPIValueWrapper* wrapper =
-        new (allocateCell<JSAPIValueWrapper>(*exec->heap()))
+        new (NotNull, allocateCell<JSAPIValueWrapper>(*exec->heap()))
             JSAPIValueWrapper(exec);
     wrapper->finishCreation(exec, value);
     return wrapper;

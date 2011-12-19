@@ -448,7 +448,7 @@ class JSFinalObject : public JSObject {
 
   static JSFinalObject* create(ExecState* exec, Structure* structure) {
     JSFinalObject* finalObject =
-        new (allocateCell<JSFinalObject>(*exec->heap()))
+        new (NotNull, allocateCell<JSFinalObject>(*exec->heap()))
             JSFinalObject(exec->globalData(), structure);
     finalObject->finishCreation(exec->globalData());
     return finalObject;

@@ -37,7 +37,7 @@ class BooleanConstructor : public InternalFunction {
                                     Structure* structure,
                                     BooleanPrototype* booleanPrototype) {
     BooleanConstructor* constructor =
-        new (allocateCell<BooleanConstructor>(*exec->heap()))
+        new (NotNull, allocateCell<BooleanConstructor>(*exec->heap()))
             BooleanConstructor(globalObject, structure);
     constructor->finishCreation(exec, booleanPrototype);
     return constructor;

@@ -46,7 +46,7 @@ class ObjCRuntimeObject : public RuntimeObject {
     Structure* structure =
         WebCore::deprecatedGetDOMStructure<ObjCRuntimeObject>(exec);
     ObjCRuntimeObject* object =
-        new (allocateCell<ObjCRuntimeObject>(*exec->heap()))
+        new (NotNull, allocateCell<ObjCRuntimeObject>(*exec->heap()))
             ObjCRuntimeObject(exec, globalObject, inst, structure);
     object->finishCreation(globalObject);
     return object;

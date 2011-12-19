@@ -47,8 +47,8 @@ class GetterSetter : public JSCell {
   typedef JSCell Base;
 
   static GetterSetter* create(ExecState* exec) {
-    GetterSetter* getterSetter =
-        new (allocateCell<GetterSetter>(*exec->heap())) GetterSetter(exec);
+    GetterSetter* getterSetter = new (
+        NotNull, allocateCell<GetterSetter>(*exec->heap())) GetterSetter(exec);
     getterSetter->finishCreation(exec->globalData());
     return getterSetter;
   }

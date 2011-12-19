@@ -183,12 +183,14 @@ class NativeExecutable : public ExecutableBase {
     ASSERT(globalData.canUseJIT());
     NativeExecutable* executable;
     if (!callThunk) {
-      executable = new (allocateCell<NativeExecutable>(globalData.heap))
-          NativeExecutable(globalData, function, constructor);
+      executable =
+          new (NotNull, allocateCell<NativeExecutable>(globalData.heap))
+              NativeExecutable(globalData, function, constructor);
       executable->finishCreation(globalData, JITCode(), JITCode(), intrinsic);
     } else {
-      executable = new (allocateCell<NativeExecutable>(globalData.heap))
-          NativeExecutable(globalData, function, constructor);
+      executable =
+          new (NotNull, allocateCell<NativeExecutable>(globalData.heap))
+              NativeExecutable(globalData, function, constructor);
       executable->finishCreation(globalData, JITCode::HostFunction(callThunk),
                                  JITCode::HostFunction(constructThunk),
                                  intrinsic);
@@ -204,7 +206,7 @@ class NativeExecutable : public ExecutableBase {
                                   NativeFunction constructor) {
     ASSERT(!globalData.canUseJIT());
     NativeExecutable* executable =
-        new (allocateCell<NativeExecutable>(globalData.heap))
+        new (NotNull, allocateCell<NativeExecutable>(globalData.heap))
             NativeExecutable(globalData, function, constructor);
     executable->finishCreation(globalData);
     globalData.heap.addFinalizer(executable, &finalize);
@@ -368,7 +370,7 @@ class EvalExecutable : public ScriptExecutable {
                                 const SourceCode& source,
                                 bool isInStrictContext) {
     EvalExecutable* executable =
-        new (allocateCell<EvalExecutable>(*exec->heap()))
+        new (NotNull, allocateCell<EvalExecutable>(*exec->heap()))
             EvalExecutable(exec, source, isInStrictContext);
     executable->finishCreation(exec->globalData());
     exec->globalData().heap.addFinalizer(executable, &finalize);
@@ -411,7 +413,7 @@ class ProgramExecutable : public ScriptExecutable {
 
   static ProgramExecutable* create(ExecState* exec, const SourceCode& source) {
     ProgramExecutable* executable =
-        new (allocateCell<ProgramExecutable>(*exec->heap()))
+        new (NotNull, allocateCell<ProgramExecutable>(*exec->heap()))
             ProgramExecutable(exec, source);
     executable->finishCreation(exec->globalData());
     exec->globalData().heap.addFinalizer(executable, &finalize);
@@ -488,7 +490,7 @@ class FunctionExecutable : public ScriptExecutable {
                                     int firstLine,
                                     int lastLine) {
     FunctionExecutable* executable =
-        new (allocateCell<FunctionExecutable>(*exec->heap()))
+        new (NotNull, allocateCell<FunctionExecutable>(*exec->heap()))
             FunctionExecutable(exec, name, source, forceUsesArguments,
                                parameters, isInStrictContext);
     executable->finishCreation(exec->globalData(), name, firstLine, lastLine);
@@ -505,7 +507,7 @@ class FunctionExecutable : public ScriptExecutable {
                                     int firstLine,
                                     int lastLine) {
     FunctionExecutable* executable =
-        new (allocateCell<FunctionExecutable>(globalData.heap))
+        new (NotNull, allocateCell<FunctionExecutable>(globalData.heap))
             FunctionExecutable(globalData, name, source, forceUsesArguments,
                                parameters, isInStrictContext);
     executable->finishCreation(globalData, name, firstLine, lastLine);

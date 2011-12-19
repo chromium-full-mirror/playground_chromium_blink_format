@@ -164,8 +164,8 @@ class JS_EXPORTCLASS JSString : public JSCell {
   }
 
   static JSString* createNull(JSGlobalData& globalData) {
-    JSString* newString =
-        new (allocateCell<JSString>(globalData.heap)) JSString(globalData);
+    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
+        JSString(globalData);
     newString->finishCreation(globalData);
     return newString;
   }
@@ -176,7 +176,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
     ASSERT(value);
     size_t length = value->length();
     size_t cost = value->cost();
-    JSString* newString = new (allocateCell<JSString>(globalData.heap))
+    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
         JSString(globalData, value);
     newString->finishCreation(globalData, length, cost);
     return newString;
@@ -184,8 +184,8 @@ class JS_EXPORTCLASS JSString : public JSCell {
   static JSString* create(JSGlobalData& globalData,
                           JSString* s1,
                           JSString* s2) {
-    JSString* newString =
-        new (allocateCell<JSString>(globalData.heap)) JSString(globalData);
+    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
+        JSString(globalData);
     newString->finishCreation(globalData, s1, s2);
     return newString;
   }
@@ -193,8 +193,8 @@ class JS_EXPORTCLASS JSString : public JSCell {
                           JSString* s1,
                           JSString* s2,
                           JSString* s3) {
-    JSString* newString =
-        new (allocateCell<JSString>(globalData.heap)) JSString(globalData);
+    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
+        JSString(globalData);
     newString->finishCreation(globalData, s1, s2, s3);
     return newString;
   }
@@ -202,7 +202,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
                                        PassRefPtr<StringImpl> value) {
     ASSERT(value);
     size_t length = value->length();
-    JSString* newString = new (allocateCell<JSString>(globalData.heap))
+    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
         JSString(globalData, value);
     newString->finishCreation(globalData, length);
     return newString;

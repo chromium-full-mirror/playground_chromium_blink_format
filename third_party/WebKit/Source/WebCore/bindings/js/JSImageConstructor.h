@@ -34,7 +34,7 @@ class JSImageConstructor : public DOMConstructorWithDocument {
                                     JSC::Structure* structure,
                                     JSDOMGlobalObject* globalObject) {
     JSImageConstructor* constructor =
-        new (JSC::allocateCell<JSImageConstructor>(*exec->heap()))
+        new (NotNull, JSC::allocateCell<JSImageConstructor>(*exec->heap()))
             JSImageConstructor(structure, globalObject);
     constructor->finishCreation(exec, globalObject);
     return constructor;

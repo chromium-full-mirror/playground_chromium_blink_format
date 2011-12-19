@@ -36,7 +36,7 @@ class ErrorPrototype : public ErrorInstance {
                                 JSGlobalObject* globalObject,
                                 Structure* structure) {
     ErrorPrototype* prototype =
-        new (allocateCell<ErrorPrototype>(*exec->heap()))
+        new (NotNull, allocateCell<ErrorPrototype>(*exec->heap()))
             ErrorPrototype(exec, structure);
     prototype->finishCreation(exec, globalObject);
     return prototype;

@@ -34,7 +34,7 @@ class BooleanPrototype : public BooleanObject {
                                   JSGlobalObject* globalObject,
                                   Structure* structure) {
     BooleanPrototype* prototype =
-        new (allocateCell<BooleanPrototype>(*exec->heap()))
+        new (NotNull, allocateCell<BooleanPrototype>(*exec->heap()))
             BooleanPrototype(exec, structure);
     prototype->finishCreation(exec, globalObject);
     return prototype;

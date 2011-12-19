@@ -47,7 +47,7 @@ class JavaRuntimeObject : public RuntimeObject {
     Structure* domStructure =
         WebCore::deprecatedGetDOMStructure<JavaRuntimeObject>(exec);
     JavaRuntimeObject* object =
-        new (allocateCell<JavaRuntimeObject>(*exec->heap()))
+        new (NotNull, allocateCell<JavaRuntimeObject>(*exec->heap()))
             JavaRuntimeObject(exec, globalObject, domStructure, javaInstance);
     object->finishCreation(globalObject);
     return object;

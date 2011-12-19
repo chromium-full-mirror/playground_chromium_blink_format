@@ -92,6 +92,7 @@
 #include <string.h>
 #include "Assertions.h"
 #include "FastMalloc.h"
+#include "StdLibExtras.h"
 #include "TypeTraits.h"
 
 #define WTF_MAKE_FAST_ALLOCATED                                                \
@@ -122,6 +123,10 @@
     ::WTF::fastMallocMatchValidateFree(                                        \
         p, ::WTF::Internal::AllocTypeClassNewArray);                           \
     ::WTF::fastFree(p);                                                        \
+  }                                                                            \
+  void* operator new(size_t, NotNullTag, void* location) {                     \
+    ASSERT(location);                                                          \
+    return location;                                                           \
   }                                                                            \
                                                                                \
  private:                                                                      \

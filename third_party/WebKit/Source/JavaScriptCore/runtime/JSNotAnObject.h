@@ -47,7 +47,8 @@ class JSNotAnObject : public JSNonFinalObject {
 
   static JSNotAnObject* create(ExecState* exec) {
     JSNotAnObject* object =
-        new (allocateCell<JSNotAnObject>(*exec->heap())) JSNotAnObject(exec);
+        new (NotNull, allocateCell<JSNotAnObject>(*exec->heap()))
+            JSNotAnObject(exec);
     object->finishCreation(exec->globalData());
     return object;
   }

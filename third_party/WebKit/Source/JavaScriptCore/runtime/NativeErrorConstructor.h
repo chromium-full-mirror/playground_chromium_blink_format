@@ -41,7 +41,7 @@ class NativeErrorConstructor : public InternalFunction {
                                         Structure* prototypeStructure,
                                         const UString& name) {
     NativeErrorConstructor* constructor =
-        new (allocateCell<NativeErrorConstructor>(*exec->heap()))
+        new (NotNull, allocateCell<NativeErrorConstructor>(*exec->heap()))
             NativeErrorConstructor(globalObject, structure);
     constructor->finishCreation(exec, globalObject, prototypeStructure, name);
     return constructor;

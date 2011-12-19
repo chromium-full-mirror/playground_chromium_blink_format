@@ -102,7 +102,7 @@ class StrictModeTypeErrorFunction : public InternalFunction {
                                              Structure* structure,
                                              const UString& message) {
     StrictModeTypeErrorFunction* function =
-        new (allocateCell<StrictModeTypeErrorFunction>(*exec->heap()))
+        new (NotNull, allocateCell<StrictModeTypeErrorFunction>(*exec->heap()))
             StrictModeTypeErrorFunction(globalObject, structure, message);
     function->finishCreation(exec->globalData(),
                              exec->globalData().propertyNames->emptyIdentifier);
