@@ -336,6 +336,7 @@ class Editor {
     return m_customCompositionUnderlines;
   }
 
+  void setIgnoreCompositionSelectionChange(bool);
   bool ignoreCompositionSelectionChange() const {
     return m_ignoreCompositionSelectionChange;
   }
@@ -492,7 +493,6 @@ class Editor {
   void selectComposition();
   enum SetCompositionMode { ConfirmComposition, CancelComposition };
   void setComposition(const String&, SetCompositionMode);
-  void setIgnoreCompositionSelectionChange(bool ignore);
 
   PassRefPtr<Range> firstVisibleRange(const String&, FindOptions);
   PassRefPtr<Range> lastVisibleRange(const String&, FindOptions);
