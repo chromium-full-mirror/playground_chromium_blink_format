@@ -60,7 +60,7 @@ bool EventHandler::passMouseReleaseEventToSubframe(
   return true;
 }
 
-bool EventHandler::passWheelEventToWidget(PlatformWheelEvent&, Widget*) {
+bool EventHandler::passWheelEventToWidget(const PlatformWheelEvent&, Widget*) {
   notImplemented();
   return false;
 }

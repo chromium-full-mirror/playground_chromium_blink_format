@@ -89,7 +89,7 @@ bool EventHandler::passMouseReleaseEventToSubframe(
   return true;
 }
 
-bool EventHandler::passWheelEventToWidget(PlatformWheelEvent& wheelEvent,
+bool EventHandler::passWheelEventToWidget(const PlatformWheelEvent& wheelEvent,
                                           Widget* widget) {
   // We can sometimes get a null widget!  EventHandlerMac handles a null
   // widget by returning false, so we do the same.

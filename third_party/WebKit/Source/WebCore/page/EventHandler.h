@@ -171,7 +171,7 @@ class EventHandler {
                             HitTestResult* hoveredNode = 0,
                             bool onlyUpdateScrollbars = false);
   bool handleMouseReleaseEvent(const PlatformMouseEvent&);
-  bool handleWheelEvent(PlatformWheelEvent&);
+  bool handleWheelEvent(const PlatformWheelEvent&);
   void defaultWheelEventHandler(Node*, WheelEvent*);
 
 #if ENABLE(GESTURE_EVENTS)
@@ -346,7 +346,7 @@ class EventHandler {
   bool passWidgetMouseDownEventToWidget(RenderWidget*);
 
   bool passMouseDownEventToWidget(Widget*);
-  bool passWheelEventToWidget(PlatformWheelEvent&, Widget*);
+  bool passWheelEventToWidget(const PlatformWheelEvent&, Widget*);
 
   void defaultSpaceEventHandler(KeyboardEvent*);
   void defaultBackspaceEventHandler(KeyboardEvent*);

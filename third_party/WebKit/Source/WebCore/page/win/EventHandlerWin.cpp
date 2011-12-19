@@ -77,7 +77,7 @@ bool EventHandler::passMouseReleaseEventToSubframe(
   return true;
 }
 
-bool EventHandler::passWheelEventToWidget(PlatformWheelEvent& wheelEvent,
+bool EventHandler::passWheelEventToWidget(const PlatformWheelEvent& wheelEvent,
                                           Widget* widget) {
   if (!widget->isFrameView())
     return false;
