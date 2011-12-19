@@ -64,6 +64,7 @@ class GenerationInfo {
     m_registerFormat = DataFormatNone;
     m_spillFormat = DataFormatNone;
     m_canFill = true;
+    ASSERT(m_useCount);
   }
   void initInteger(NodeIndex nodeIndex, uint32_t useCount, GPRReg gpr) {
     m_nodeIndex = nodeIndex;
@@ -72,6 +73,7 @@ class GenerationInfo {
     m_spillFormat = DataFormatNone;
     m_canFill = false;
     u.gpr = gpr;
+    ASSERT(m_useCount);
   }
 #if USE(JSVALUE64)
   void initJSValue(NodeIndex nodeIndex,
@@ -86,6 +88,7 @@ class GenerationInfo {
     m_spillFormat = DataFormatNone;
     m_canFill = false;
     u.gpr = gpr;
+    ASSERT(m_useCount);
   }
 #elif USE(JSVALUE32_64)
   void initJSValue(NodeIndex nodeIndex,
@@ -102,6 +105,7 @@ class GenerationInfo {
     m_canFill = false;
     u.v.tagGPR = tagGPR;
     u.v.payloadGPR = payloadGPR;
+    ASSERT(m_useCount);
   }
 #endif
   void initCell(NodeIndex nodeIndex, uint32_t useCount, GPRReg gpr) {
@@ -111,6 +115,7 @@ class GenerationInfo {
     m_spillFormat = DataFormatNone;
     m_canFill = false;
     u.gpr = gpr;
+    ASSERT(m_useCount);
   }
   void initBoolean(NodeIndex nodeIndex, uint32_t useCount, GPRReg gpr) {
     m_nodeIndex = nodeIndex;
@@ -119,6 +124,7 @@ class GenerationInfo {
     m_spillFormat = DataFormatNone;
     m_canFill = false;
     u.gpr = gpr;
+    ASSERT(m_useCount);
   }
   void initDouble(NodeIndex nodeIndex, uint32_t useCount, FPRReg fpr) {
     ASSERT(fpr != InvalidFPRReg);
@@ -128,6 +134,7 @@ class GenerationInfo {
     m_spillFormat = DataFormatNone;
     m_canFill = false;
     u.fpr = fpr;
+    ASSERT(m_useCount);
   }
   void initStorage(NodeIndex nodeIndex, uint32_t useCount, GPRReg gpr) {
     m_nodeIndex = nodeIndex;
@@ -136,6 +143,7 @@ class GenerationInfo {
     m_spillFormat = DataFormatNone;
     m_canFill = false;
     u.gpr = gpr;
+    ASSERT(m_useCount);
   }
 
   // Get the index of the node that produced this value.
@@ -144,7 +152,10 @@ class GenerationInfo {
   // Mark the value as having been used (decrement the useCount).
   // Returns true if this was the last use of the value, and any
   // associated machine registers may be freed.
-  bool use() { return !--m_useCount; }
+  bool use() {
+    ASSERT(m_useCount);
+    return !--m_useCount;
+  }
 
   // Used to check the operands of operations to see if they are on
   // their last use; in some cases it may be safe to reuse the same
