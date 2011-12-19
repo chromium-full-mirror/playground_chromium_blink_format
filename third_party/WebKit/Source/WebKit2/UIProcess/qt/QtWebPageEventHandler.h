@@ -28,6 +28,7 @@
 #include "WebPageProxy.h"
 #include <QBasicTimer>
 #include <QKeyEvent>
+#include <QInputMethodEvent>
 #include <QTouchEvent>
 #include <WKPage.h>
 
@@ -90,6 +91,7 @@ class QtWebPageEventHandler : public QObject {
   void timerEvent(QTimerEvent*);
 
   void touchEvent(QTouchEvent*);
+  void inputMethodEvent(QInputMethodEvent*);
 
   QPoint m_lastClick;
   QBasicTimer m_clickTimer;
