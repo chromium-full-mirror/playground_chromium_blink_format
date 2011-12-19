@@ -193,15 +193,12 @@ class Propagator {
       }
 
       case PutByVal: {
-        NodeIndex base = m_graph.m_varArgChildren[node.firstChild()];
-        NodeIndex property = m_graph.m_varArgChildren[node.firstChild() + 1];
-        NodeIndex value = m_graph.m_varArgChildren[node.firstChild() + 2];
-        changed |= m_graph[base].mergeArithNodeFlags(flags | NodeUsedAsNumber |
-                                                     NodeNeedsNegZero);
-        changed |=
-            m_graph[property].mergeArithNodeFlags(flags | NodeUsedAsNumber);
-        changed |= m_graph[value].mergeArithNodeFlags(flags | NodeUsedAsNumber |
-                                                      NodeNeedsNegZero);
+        changed |= m_graph[node.child1()].mergeArithNodeFlags(
+            flags | NodeUsedAsNumber | NodeNeedsNegZero);
+        changed |= m_graph[node.child2()].mergeArithNodeFlags(flags |
+                                                              NodeUsedAsNumber);
+        changed |= m_graph[node.child3()].mergeArithNodeFlags(
+            flags | NodeUsedAsNumber | NodeNeedsNegZero);
         break;
       }
 
@@ -974,14 +971,6 @@ class Propagator {
         }
         break;
       }
-      case PutByVal:
-      case PutByValAlias: {
-        NodeIndex storage = m_graph.m_varArgChildren[node.firstChild() + 3];
-        if (m_graph[storage].op == Nop)
-          node.children.variable.numChildren = 3;
-        break;
-      }
-
       case GetByVal:
       case StringCharAt:
       case StringCharCodeAt: {
@@ -1133,8 +1122,8 @@ class Propagator {
     return isBooleanPrediction(prediction) || !prediction;
   }
 
-  bool byValIndexIsPure(Node& node) {
-    PredictedType prediction = node.prediction();
+  bool byValIsPure(Node& node) {
+    PredictedType prediction = m_graph[node.child2()].prediction();
     return (prediction & PredictInt32) || !prediction;
   }
 
@@ -1155,7 +1144,7 @@ class Propagator {
       case LogicalNot:
         return !logicalNotIsPure(node);
       case GetByVal:
-        return !byValIndexIsPure(m_graph[node.child2()]);
+        return !byValIsPure(node);
       default:
         ASSERT_NOT_REACHED();
         return true;  // If by some oddity we hit this case in release build
@@ -1227,20 +1216,19 @@ class Propagator {
       Node& node = m_graph[index];
       switch (node.op) {
         case GetByVal:
-          if (!byValIndexIsPure(m_graph[node.child2()]))
+          if (!byValIsPure(node))
             return NoNode;
           if (node.child1() == child1 &&
               canonicalize(node.child2()) == canonicalize(child2))
             return index;
           break;
         case PutByVal:
-        case PutByValAlias: {
-          NodeIndex base = m_graph.m_varArgChildren[node.firstChild()];
-          NodeIndex property = m_graph.m_varArgChildren[node.firstChild() + 1];
-          if (!byValIndexIsPure(m_graph[property]))
+        case PutByValAlias:
+          if (!byValIsPure(node))
             return NoNode;
-          if (base == child1 && canonicalize(property) == canonicalize(child2))
-            return m_graph.m_varArgChildren[node.firstChild() + 2];
+          if (node.child1() == child1 &&
+              canonicalize(node.child2()) == canonicalize(child2))
+            return node.child3();
           // We must assume that the PutByVal will clobber the location we're
           // getting from.
           // FIXME: We can do better; if we know that the PutByVal is accessing
@@ -1248,7 +1236,6 @@ class Propagator {
           // different type than the GetByVal, then we know that they won't
           // clobber each other.
           return NoNode;
-        }
         case PutStructure:
         case PutByOffset:
           // GetByVal currently always speculates that it's accessing an
@@ -1306,16 +1293,14 @@ class Propagator {
           break;
 
         case PutByVal:
-        case PutByValAlias: {
-          NodeIndex property = m_graph.m_varArgChildren[node.firstChild() + 1];
-          if (byValIndexIsPure(m_graph[property])) {
+        case PutByValAlias:
+          if (byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
             // change.
             break;
           }
           return false;
-        }
 
         default:
           if (clobbersWorld(index))
@@ -1353,16 +1338,14 @@ class Propagator {
           break;
 
         case PutByVal:
-        case PutByValAlias: {
-          NodeIndex property = m_graph.m_varArgChildren[node.firstChild() + 1];
-          if (byValIndexIsPure(m_graph[property])) {
+        case PutByValAlias:
+          if (byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
             // change.
             break;
           }
           return NoNode;
-        }
 
         default:
           if (clobbersWorld(index))
@@ -1390,16 +1373,14 @@ class Propagator {
           break;
 
         case PutByVal:
-        case PutByValAlias: {
-          NodeIndex property = m_graph.m_varArgChildren[node.firstChild() + 1];
-          if (byValIndexIsPure(m_graph[property])) {
+        case PutByValAlias:
+          if (byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
             // change.
             break;
           }
           return NoNode;
-        }
 
         default:
           if (clobbersWorld(index))
@@ -1410,7 +1391,9 @@ class Propagator {
     return NoNode;
   }
 
-  NodeIndex getIndexedPropertyStorageLoadElimination(NodeIndex child1) {
+  NodeIndex getIndexedPropertyStorageLoadElimination(
+      NodeIndex child1,
+      bool hasIntegerIndexPrediction) {
     NodeIndex start = startIndexForChildren(child1);
     for (NodeIndex index = m_compileIndex; index-- > start;) {
       Node& node = m_graph[index];
@@ -1419,7 +1402,8 @@ class Propagator {
           PredictedType basePrediction = m_graph[node.child2()].prediction();
           bool nodeHasIntegerIndexPrediction =
               !(!(basePrediction & PredictInt32) && basePrediction);
-          if (node.child1() == child1 && nodeHasIntegerIndexPrediction)
+          if (node.child1() == child1 &&
+              hasIntegerIndexPrediction == nodeHasIntegerIndexPrediction)
             return index;
           break;
         }
@@ -1434,15 +1418,12 @@ class Propagator {
           // PutByValAlias can't change the indexed storage pointer
           break;
 
-        case PutByVal: {
-          NodeIndex base = m_graph.m_varArgChildren[node.firstChild()];
-          NodeIndex property = m_graph.m_varArgChildren[node.firstChild() + 1];
+        case PutByVal:
           if (isFixedIndexedStorageObjectPrediction(
-                  m_graph[base].prediction()) &&
-              byValIndexIsPure(m_graph[property]))
+                  m_graph[node.child1()].prediction()) &&
+              byValIsPure(node))
             break;
           return NoNode;
-        }
 
         default:
           if (clobbersWorld(index))
@@ -1625,18 +1606,15 @@ class Propagator {
         break;
 
       case GetByVal:
-        if (byValIndexIsPure(m_graph[node.child2()]))
+        if (byValIsPure(node))
           setReplacement(getByValLoadElimination(node.child1(), node.child2()));
         break;
 
-      case PutByVal: {
-        NodeIndex base = m_graph.m_varArgChildren[node.firstChild()];
-        NodeIndex property = m_graph.m_varArgChildren[node.firstChild() + 1];
-        if (byValIndexIsPure(m_graph[property]) &&
-            getByValLoadElimination(base, property) != NoNode)
+      case PutByVal:
+        if (byValIsPure(node) &&
+            getByValLoadElimination(node.child1(), node.child2()) != NoNode)
           node.op = PutByValAlias;
         break;
-      }
 
       case CheckStructure:
         if (checkStructureLoadElimination(node.structureSet(), node.child1()))
@@ -1652,9 +1630,8 @@ class Propagator {
         PredictedType basePrediction = m_graph[node.child2()].prediction();
         bool nodeHasIntegerIndexPrediction =
             !(!(basePrediction & PredictInt32) && basePrediction);
-        if (nodeHasIntegerIndexPrediction)
-          setReplacement(
-              getIndexedPropertyStorageLoadElimination(node.child1()));
+        setReplacement(getIndexedPropertyStorageLoadElimination(
+            node.child1(), nodeHasIntegerIndexPrediction));
         break;
       }
 
