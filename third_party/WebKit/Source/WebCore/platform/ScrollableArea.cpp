@@ -120,7 +120,6 @@ bool ScrollableArea::scroll(ScrollDirection direction,
 }
 
 void ScrollableArea::scrollToOffsetWithoutAnimation(const FloatPoint& offset) {
-  printf("scrollToOffsetWithoutAnimation: %g, %g\n", offset.x(), offset.y());
   scrollAnimator()->scrollToOffsetWithoutAnimation(offset);
 }
 
