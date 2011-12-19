@@ -2317,6 +2317,12 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
           &RenderStyle::initialOutlineOffset>::createHandler());
 
   setPropertyHandler(
+      CSSPropertyOutline,
+      ApplyPropertyExpanding<SuppressValue, CSSPropertyOutlineWidth,
+                             CSSPropertyOutlineColor,
+                             CSSPropertyOutlineStyle>::createHandler());
+
+  setPropertyHandler(
       CSSPropertyOverflowX,
       ApplyPropertyDefault<EOverflow, &RenderStyle::overflowX, EOverflow,
                            &RenderStyle::setOverflowX, EOverflow,
