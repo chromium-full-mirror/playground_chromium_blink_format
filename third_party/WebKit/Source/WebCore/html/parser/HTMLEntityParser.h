@@ -38,6 +38,8 @@ bool consumeHTMLEntity(SegmentedString&,
 
 // Used by the XML parser.  Not suitable for use in HTML parsing.  Use
 // consumeHTMLEntity instead.
+// FIXME: Move the XML parser to an entity decoding function works for non-BMP
+// characters!
 UChar decodeNamedEntity(const char*);
 }
 
