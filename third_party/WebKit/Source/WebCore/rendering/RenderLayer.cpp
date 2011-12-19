@@ -1493,7 +1493,9 @@ void RenderLayer::scrollToOffset(LayoutUnit x,
     y = min(max<LayoutUnit>(y, 0), maxY);
   }
 
-  ScrollableArea::scrollToOffsetWithoutAnimation(LayoutPoint(x, y));
+  LayoutPoint newScrollOffset(x, y);
+  if (newScrollOffset != LayoutPoint(scrollXOffset(), scrollYOffset()))
+    scrollToOffsetWithoutAnimation(newScrollOffset);
 }
 
 void RenderLayer::scrollTo(int x, int y) {
