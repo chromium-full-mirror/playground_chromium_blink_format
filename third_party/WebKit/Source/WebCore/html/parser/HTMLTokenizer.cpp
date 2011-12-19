@@ -123,8 +123,7 @@ MarkupTokenizerBase<HTMLToken, HTMLTokenizerState>::shouldSkipNullCharacters()
   return !m_forceNullCharacterReplacement &&
          (m_state == HTMLTokenizerState::DataState ||
           m_state == HTMLTokenizerState::RCDATAState ||
-          m_state == HTMLTokenizerState::RAWTEXTState ||
-          m_state == HTMLTokenizerState::PLAINTEXTState);
+          m_state == HTMLTokenizerState::RAWTEXTState);
 }
 
 void HTMLTokenizer::reset() {
