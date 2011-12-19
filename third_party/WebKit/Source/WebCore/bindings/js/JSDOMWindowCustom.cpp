@@ -592,6 +592,11 @@ JSValue JSDOMWindow::sharedWorker(ExecState* exec) const {
 }
 #endif
 
+// FIXME(haraken): This method will be removed, after all build systems support
+// the [Supplemental] IDL and use settingsForWindowWebAudio() in
+// JSDOMWindowWebAudioCustom.cpp
+// and settingsForWindowWebSocket() in JSDOMWindowWebSocketCustom.cpp (See bug
+// 74599)
 #if ENABLE(WEB_AUDIO) || ENABLE(WEB_SOCKETS)
 static Settings* settingsForWindow(const JSDOMWindow* window) {
   ASSERT(window);
@@ -601,6 +606,10 @@ static Settings* settingsForWindow(const JSDOMWindow* window) {
 }
 #endif
 
+// FIXME(haraken): This method will be removed, after all build systems support
+// the [Supplemental] IDL and use webkitAudioContext() in
+// JSDOMWindowWebAudioCustom.cpp.
+// (See bug 74599)
 #if ENABLE(WEB_AUDIO)
 JSValue JSDOMWindow::webkitAudioContext(ExecState* exec) const {
   Settings* settings = settingsForWindow(this);
@@ -610,6 +619,9 @@ JSValue JSDOMWindow::webkitAudioContext(ExecState* exec) const {
 }
 #endif
 
+// FIXME(haraken): This method will be removed, after all build systems support
+// the [Supplemental] IDL and use webSocket() in JSDOMWindowWebSocketCustom.cpp.
+// (See bug 74599)
 #if ENABLE(WEB_SOCKETS)
 JSValue JSDOMWindow::webSocket(ExecState* exec) const {
   if (!settingsForWindow(this))
