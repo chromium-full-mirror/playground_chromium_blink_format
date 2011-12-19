@@ -152,11 +152,12 @@ void FrameLoaderClientImpl::willReleaseScriptContext(
 #endif
 
 bool FrameLoaderClientImpl::allowScriptExtension(const String& extensionName,
-                                                 int extensionGroup) {
+                                                 int extensionGroup,
+                                                 int worldId) {
   WebViewImpl* webview = m_webFrame->viewImpl();
   if (webview && webview->permissionClient())
     return webview->permissionClient()->allowScriptExtension(
-        m_webFrame, extensionName, extensionGroup);
+        m_webFrame, extensionName, extensionGroup, worldId);
 
   return true;
 }

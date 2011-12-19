@@ -544,7 +544,8 @@ class EmptyFrameLoaderClient : public FrameLoaderClient {
   virtual void didCreateScriptContext(v8::Handle<v8::Context>, int worldId) {}
   virtual void willReleaseScriptContext(v8::Handle<v8::Context>, int worldId) {}
   virtual bool allowScriptExtension(const String& extensionName,
-                                    int extensionGroup) {
+                                    int extensionGroup,
+                                    int worldId) {
     return false;
   }
 #endif

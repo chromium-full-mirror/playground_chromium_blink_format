@@ -57,7 +57,7 @@ V8IsolatedContext::V8IsolatedContext(V8Proxy* proxy,
   // out the context.
   m_context = SharedPersistent<v8::Context>::create(
       proxy->windowShell()->createNewContext(v8::Handle<v8::Object>(),
-                                             extensionGroup));
+                                             extensionGroup, m_world->id()));
   if (m_context->get().IsEmpty())
     return;
 

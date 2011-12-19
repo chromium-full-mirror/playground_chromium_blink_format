@@ -363,7 +363,8 @@ class FrameLoaderClient {
   virtual void willReleaseScriptContext(v8::Handle<v8::Context>,
                                         int worldId) = 0;
   virtual bool allowScriptExtension(const String& extensionName,
-                                    int extensionGroup) = 0;
+                                    int extensionGroup,
+                                    int worldId) = 0;
 #endif
 
   virtual void registerForIconNotification(bool listen = true) = 0;
