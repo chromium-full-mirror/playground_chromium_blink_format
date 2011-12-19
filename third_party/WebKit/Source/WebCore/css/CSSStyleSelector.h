@@ -154,6 +154,7 @@ class CSSStyleSelector {
   void setTextSizeAdjust(bool b) {
     m_fontDirty |= style()->setTextSizeAdjust(b);
   }
+  bool hasParentNode() const { return m_parentNode; }
 
  private:
   void initForStyleResolve(Element*,
@@ -210,15 +211,6 @@ class CSSStyleSelector {
                             int pixelFontSize,
                             bool shouldUseFixedDefaultSize);
 
- private:
-  // When the CSS keyword "larger" is used, this function will attempt to match
-  // within the keyword
-  // table, and failing that, will simply multiply by 1.2.
-  float largerFontSize(float size, bool quirksMode) const;
-
-  // Like the previous function, but for the keyword "smaller".
-  float smallerFontSize(float size, bool quirksMode) const;
-
  public:
   void setStyle(PassRefPtr<RenderStyle> s) {
     m_style = s;
@@ -237,9 +229,9 @@ class CSSStyleSelector {
       float specifiedSize,
       ESmartMinimumForFontSize = UseSmartMinimumForFontFize);
 
- private:
   void setFontSize(FontDescription&, float size);
 
+ private:
   static float getComputedSizeFromSpecifiedSize(Document*,
                                                 RenderStyle*,
                                                 bool isAbsoluteSize,
