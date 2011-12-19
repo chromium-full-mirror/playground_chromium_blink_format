@@ -229,39 +229,40 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
                                                                         optimizations                                               \
                                                                         here,                                                       \
                                                                         */ /* this must be the directly subsequent property put. */ \
-      macro(GetByVal,                                                                                                               \
-            NodeResultJS | NodeMustGenerate |                                                                                       \
-                NodeMightClobber) macro(PutByVal,                                                                                   \
-                                        NodeMustGenerate | NodeClobbersWorld)                                                       \
-          macro(PutByValAlias, NodeMustGenerate | NodeClobbersWorld) macro(                                                         \
-              GetById, NodeResultJS | NodeMustGenerate |                                                                            \
-                           NodeClobbersWorld) macro(PutById,                                                                        \
+      macro(GetByVal, NodeResultJS | NodeMustGenerate | NodeMightClobber) macro(                                                    \
+          PutByVal, NodeMustGenerate | NodeClobbersWorld |                                                                          \
+                        NodeHasVarArgs) macro(PutByValAlias,                                                                        \
+                                              NodeMustGenerate |                                                                    \
+                                                  NodeClobbersWorld |                                                               \
+                                                  NodeHasVarArgs)                                                                   \
+          macro(GetById, NodeResultJS | NodeMustGenerate | NodeClobbersWorld) macro(                                                \
+              PutById, NodeMustGenerate |                                                                                           \
+                           NodeClobbersWorld) macro(PutByIdDirect,                                                                  \
                                                     NodeMustGenerate |                                                              \
                                                         NodeClobbersWorld)                                                          \
-              macro(PutByIdDirect, NodeMustGenerate | NodeClobbersWorld) macro(                                                     \
-                  CheckStructure,                                                                                                   \
-                  NodeMustGenerate) macro(PutStructure, NodeMustGenerate |                                                          \
-                                                            NodeClobbersWorld)                                                      \
-                  macro(GetPropertyStorage, NodeResultStorage) macro(                                                               \
-                      GetIndexedPropertyStorage,                                                                                    \
-                      NodeMustGenerate | NodeResultStorage)                                                                         \
-                      macro(GetByOffset, NodeResultJS) macro(                                                                       \
-                          PutByOffset,                                                                                              \
-                          NodeMustGenerate |                                                                                        \
-                              NodeClobbersWorld) macro(GetArrayLength,                                                              \
-                                                       NodeResultInt32)                                                             \
-                          macro(GetStringLength, NodeResultInt32) macro(                                                            \
-                              GetByteArrayLength,                                                                                   \
-                              NodeResultInt32) macro(GetInt8ArrayLength,                                                            \
+              macro(CheckStructure, NodeMustGenerate) macro(                                                                        \
+                  PutStructure,                                                                                                     \
+                  NodeMustGenerate |                                                                                                \
+                      NodeClobbersWorld) macro(GetPropertyStorage,                                                                  \
+                                               NodeResultStorage)                                                                   \
+                  macro(GetIndexedPropertyStorage, NodeResultStorage) macro(                                                        \
+                      GetByOffset, NodeResultJS) macro(PutByOffset,                                                                 \
+                                                       NodeMustGenerate |                                                           \
+                                                           NodeClobbersWorld)                                                       \
+                      macro(GetArrayLength, NodeResultInt32) macro(                                                                 \
+                          GetStringLength,                                                                                          \
+                          NodeResultInt32) macro(GetByteArrayLength,                                                                \
+                                                 NodeResultInt32)                                                                   \
+                          macro(GetInt8ArrayLength, NodeResultInt32) macro(                                                         \
+                              GetInt16ArrayLength,                                                                                  \
+                              NodeResultInt32) macro(GetInt32ArrayLength,                                                           \
                                                      NodeResultInt32)                                                               \
-                              macro(GetInt16ArrayLength, NodeResultInt32) macro(                                                    \
-                                  GetInt32ArrayLength,                                                                              \
-                                  NodeResultInt32) macro(GetUint8ArrayLength,                                                       \
+                              macro(GetUint8ArrayLength, NodeResultInt32) macro(                                                    \
+                                  GetUint16ArrayLength,                                                                             \
+                                  NodeResultInt32) macro(GetUint32ArrayLength,                                                      \
                                                          NodeResultInt32)                                                           \
-                                  macro(GetUint16ArrayLength, NodeResultInt32) macro(                                               \
-                                      GetUint32ArrayLength,                                                                         \
-                                      NodeResultInt32) macro(GetFloat32ArrayLength,                                                 \
-                                                             NodeResultInt32)                                                       \
+                                  macro(GetFloat32ArrayLength,                                                                      \
+                                        NodeResultInt32)                                                                            \
                                       macro(                                                                                        \
                                           GetFloat64ArrayLength,                                                                    \
                                           NodeResultInt32) macro(GetScopeChain,                                                     \
