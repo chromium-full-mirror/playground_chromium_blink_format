@@ -65,6 +65,8 @@ class IDBTransaction : public IDBTransactionCallbacks,
 
   void registerRequest(IDBRequest*);
   void unregisterRequest(IDBRequest*);
+  void objectStoreCreated(const String&, PassRefPtr<IDBObjectStore>);
+  void objectStoreDeleted(const String&);
 
   DEFINE_ATTRIBUTE_EVENT_LISTENER(abort);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(complete);
@@ -112,6 +114,9 @@ class IDBTransaction : public IDBTransactionCallbacks,
   bool m_contextStopped;
 
   ListHashSet<IDBRequest*> m_childRequests;
+
+  typedef HashMap<String, RefPtr<IDBObjectStore>> IDBObjectStoreMap;
+  IDBObjectStoreMap m_objectStoreMap;
 
   EventTargetData m_eventTargetData;
 };

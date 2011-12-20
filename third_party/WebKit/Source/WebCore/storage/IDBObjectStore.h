@@ -122,12 +122,17 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                                PassRefPtr<IDBKeyRange>,
                                ExceptionCode&);
 
+  void transactionFinished();
+
  private:
   IDBObjectStore(PassRefPtr<IDBObjectStoreBackendInterface>, IDBTransaction*);
   void removeTransactionFromPendingList();
 
   RefPtr<IDBObjectStoreBackendInterface> m_backend;
   RefPtr<IDBTransaction> m_transaction;
+
+  typedef HashMap<String, RefPtr<IDBIndex>> IDBIndexMap;
+  IDBIndexMap m_indexMap;
 };
 
 }  // namespace WebCore
