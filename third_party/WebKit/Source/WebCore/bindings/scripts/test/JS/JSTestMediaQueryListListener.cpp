@@ -221,7 +221,7 @@ jsTestMediaQueryListListenerPrototypeFunctionMethod(ExecState* exec) {
   JSTestMediaQueryListListener* castedThis =
       static_cast<JSTestMediaQueryListListener*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestMediaQueryListListener::s_info);
-  TestMediaQueryListListener* imp =
+  TestMediaQueryListListener* impl =
       static_cast<TestMediaQueryListListener*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
@@ -230,7 +230,7 @@ jsTestMediaQueryListListenerPrototypeFunctionMethod(ExecState* exec) {
                   MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined))));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  imp->method(listener);
+  impl->method(listener);
   return JSValue::encode(jsUndefined());
 }
 

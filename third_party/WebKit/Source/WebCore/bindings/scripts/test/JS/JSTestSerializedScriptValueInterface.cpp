@@ -185,11 +185,12 @@ JSValue jsTestSerializedScriptValueInterfaceValue(ExecState* exec,
   JSTestSerializedScriptValueInterface* castedThis =
       static_cast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
-  TestSerializedScriptValueInterface* imp =
+  TestSerializedScriptValueInterface* impl =
       static_cast<TestSerializedScriptValueInterface*>(castedThis->impl());
   JSValue result =
-      imp->value() ? imp->value()->deserialize(exec, castedThis->globalObject())
-                   : jsNull();
+      impl->value()
+          ? impl->value()->deserialize(exec, castedThis->globalObject())
+          : jsNull();
   return result;
 }
 

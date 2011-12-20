@@ -227,9 +227,9 @@ JSValue jsTestEventConstructorAttr1(ExecState* exec,
   JSTestEventConstructor* castedThis =
       static_cast<JSTestEventConstructor*>(asObject(slotBase));
   UNUSED_PARAM(exec);
-  TestEventConstructor* imp =
+  TestEventConstructor* impl =
       static_cast<TestEventConstructor*>(castedThis->impl());
-  JSValue result = jsString(exec, imp->attr1());
+  JSValue result = jsString(exec, impl->attr1());
   return result;
 }
 
@@ -239,9 +239,9 @@ JSValue jsTestEventConstructorAttr2(ExecState* exec,
   JSTestEventConstructor* castedThis =
       static_cast<JSTestEventConstructor*>(asObject(slotBase));
   UNUSED_PARAM(exec);
-  TestEventConstructor* imp =
+  TestEventConstructor* impl =
       static_cast<TestEventConstructor*>(castedThis->impl());
-  JSValue result = jsString(exec, imp->attr2());
+  JSValue result = jsString(exec, impl->attr2());
   return result;
 }
 

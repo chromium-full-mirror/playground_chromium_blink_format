@@ -289,7 +289,7 @@ jsFloat64ArrayPrototypeFunctionFoo(ExecState* exec) {
   JSFloat64Array* castedThis =
       static_cast<JSFloat64Array*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSFloat64Array::s_info);
-  Float64Array* imp = static_cast<Float64Array*>(castedThis->impl());
+  Float64Array* impl = static_cast<Float64Array*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   Float32Array* array(
@@ -298,7 +298,7 @@ jsFloat64ArrayPrototypeFunctionFoo(ExecState* exec) {
     return JSValue::encode(jsUndefined());
 
   JSC::JSValue result =
-      toJS(exec, castedThis->globalObject(), WTF::getPtr(imp->foo(array)));
+      toJS(exec, castedThis->globalObject(), WTF::getPtr(impl->foo(array)));
   return JSValue::encode(result);
 }
 
