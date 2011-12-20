@@ -84,9 +84,7 @@ PassRefPtr<ContentLayerChromium> ContentLayerChromium::create(
 ContentLayerChromium::ContentLayerChromium(CCLayerDelegate* delegate)
     : TiledLayerChromium(delegate) {}
 
-ContentLayerChromium::~ContentLayerChromium() {
-  cleanupResources();
-}
+ContentLayerChromium::~ContentLayerChromium() {}
 
 void ContentLayerChromium::cleanupResources() {
   m_textureUpdater.clear();
