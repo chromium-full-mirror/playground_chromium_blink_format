@@ -96,7 +96,6 @@ void QQuickWebViewPrivate::initialize(WKContextRef contextRef,
   navigationHistory = adoptPtr(
       QWebNavigationHistoryPrivate::createHistory(toAPI(webPageProxy.get())));
 
-  RefPtr<QtWebContext> context = QtWebContext::defaultContext();
   QtWebIconDatabaseClient* iconDatabase = context->iconDatabase();
   QObject::connect(iconDatabase, SIGNAL(iconChangedForPageURL(QUrl, QUrl)),
                    q_ptr, SLOT(_q_onIconChangedForPageURL(QUrl, QUrl)));
@@ -547,7 +546,6 @@ void QQuickWebViewPrivate::setIcon(const QUrl& iconURL) {
   String newPageURL = webPageProxy->mainFrame()->url();
 
   if (oldPageURL != newPageURL) {
-    RefPtr<QtWebContext> context = QtWebContext::defaultContext();
     QtWebIconDatabaseClient* iconDatabase = context->iconDatabase();
     if (!oldPageURL.isEmpty())
       iconDatabase->releaseIconForPageURL(oldPageURL);
