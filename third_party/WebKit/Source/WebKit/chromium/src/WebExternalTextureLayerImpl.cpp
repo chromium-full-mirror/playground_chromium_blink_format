@@ -26,7 +26,6 @@
 #include "config.h"
 #include "WebExternalTextureLayerImpl.h"
 
-#include "platform/WebLayerClient.h"
 #include "GraphicsContext.h"
 #include "platform/WebCanvas.h"
 
@@ -34,13 +33,12 @@ using namespace WebCore;
 
 namespace WebKit {
 
-PassRefPtr<WebExternalTextureLayerImpl> WebExternalTextureLayerImpl::create(
-    WebLayerClient* client) {
-  return adoptRef(new WebExternalTextureLayerImpl(client));
+PassRefPtr<WebExternalTextureLayerImpl> WebExternalTextureLayerImpl::create() {
+  return adoptRef(new WebExternalTextureLayerImpl());
 }
 
-WebExternalTextureLayerImpl::WebExternalTextureLayerImpl(WebLayerClient* client)
-    : PluginLayerChromium(this), m_client(client) {
+WebExternalTextureLayerImpl::WebExternalTextureLayerImpl()
+    : PluginLayerChromium(this) {
   setFlipped(false);
 }
 
@@ -54,10 +52,5 @@ bool WebExternalTextureLayerImpl::drawsContent() const {
 
 void WebExternalTextureLayerImpl::paintContents(GraphicsContext&,
                                                 const IntRect&) {}
-
-void WebExternalTextureLayerImpl::notifySyncRequired() {
-  if (m_client)
-    m_client->notifyNeedsComposite();
-}
 
 }  // namespace WebKit
