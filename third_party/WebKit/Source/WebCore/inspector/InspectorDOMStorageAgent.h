@@ -68,7 +68,7 @@ class InspectorDOMStorageAgent
   void disable(ErrorString*);
   void getDOMStorageEntries(ErrorString*,
                             int storageId,
-                            RefPtr<InspectorArray>& entries);
+                            RefPtr<InspectorArray>* entries);
   void setDOMStorageItem(ErrorString*,
                          int storageId,
                          const String& key,

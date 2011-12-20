@@ -211,14 +211,14 @@ String InspectorProfilerAgent::getCurrentUserInitiatedProfileName(
 
 void InspectorProfilerAgent::getProfileHeaders(
     ErrorString*,
-    RefPtr<InspectorArray>& headers) {
+    RefPtr<InspectorArray>* headers) {
   ProfilesMap::iterator profilesEnd = m_profiles.end();
   for (ProfilesMap::iterator it = m_profiles.begin(); it != profilesEnd; ++it)
-    headers->pushObject(createProfileHeader(*it->second));
+    (*headers)->pushObject(createProfileHeader(*it->second));
   HeapSnapshotsMap::iterator snapshotsEnd = m_snapshots.end();
   for (HeapSnapshotsMap::iterator it = m_snapshots.begin(); it != snapshotsEnd;
        ++it)
-    headers->pushObject(createSnapshotHeader(*it->second));
+    (*headers)->pushObject(createSnapshotHeader(*it->second));
 }
 
 namespace {
@@ -243,22 +243,23 @@ void InspectorProfilerAgent::getProfile(
     ErrorString*,
     const String& type,
     unsigned uid,
-    RefPtr<InspectorObject>& profileObject) {
+    RefPtr<InspectorObject>* profileObject) {
   if (type == CPUProfileType) {
     ProfilesMap::iterator it = m_profiles.find(uid);
     if (it != m_profiles.end()) {
-      profileObject = createProfileHeader(*it->second);
-      profileObject->setObject("head",
-                               it->second->buildInspectorObjectForHead());
+      *profileObject = createProfileHeader(*it->second);
+      (*profileObject)
+          ->setObject("head", it->second->buildInspectorObjectForHead());
       if (it->second->bottomUpHead())
-        profileObject->setObject(
-            "bottomUpHead", it->second->buildInspectorObjectForBottomUpHead());
+        (*profileObject)
+            ->setObject("bottomUpHead",
+                        it->second->buildInspectorObjectForBottomUpHead());
     }
   } else if (type == HeapProfileType) {
     HeapSnapshotsMap::iterator it = m_snapshots.find(uid);
     if (it != m_snapshots.end()) {
       RefPtr<ScriptHeapSnapshot> snapshot = it->second;
-      profileObject = createSnapshotHeader(*snapshot);
+      *profileObject = createSnapshotHeader(*snapshot);
       if (m_frontend) {
         OutputStream stream(m_frontend, uid);
         snapshot->writeJSON(&stream);
@@ -409,11 +410,11 @@ void InspectorProfilerAgent::toggleRecordButton(bool isProfiling) {
 void InspectorProfilerAgent::getObjectByHeapObjectId(
     ErrorString* error,
     int id,
-    RefPtr<InspectorObject>& result) {
+    RefPtr<InspectorObject>* result) {
   RefPtr<InspectorValue> heapObject =
       ScriptProfiler::objectByHeapObjectId(id, m_injectedScriptManager);
   if (!heapObject->isNull())
-    heapObject->asObject(&result);
+    heapObject->asObject(result);
   else
     *error = "Object is not available.";
 }

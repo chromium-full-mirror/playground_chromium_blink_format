@@ -81,7 +81,7 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
                                      const bool* const doNotPauseOnExceptions,
                                      const String* const frameId,
                                      const bool* const returnByValue,
-                                     RefPtr<InspectorObject>& result,
+                                     RefPtr<InspectorObject>* result,
                                      bool* wasThrown) {
   ScriptState* scriptState = 0;
   if (frameId) {
@@ -113,7 +113,7 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
 
   injectedScript.evaluate(
       errorString, expression, objectGroup ? *objectGroup : "",
-      asBool(includeCommandLineAPI), asBool(returnByValue), &result, wasThrown);
+      asBool(includeCommandLineAPI), asBool(returnByValue), result, wasThrown);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (pauseStateChanged)
@@ -127,7 +127,7 @@ void InspectorRuntimeAgent::callFunctionOn(
     const String& expression,
     const RefPtr<InspectorArray>* const optionalArguments,
     const bool* const returnByValue,
-    RefPtr<InspectorObject>& result,
+    RefPtr<InspectorObject>* result,
     bool* wasThrown) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(objectId);
@@ -139,13 +139,13 @@ void InspectorRuntimeAgent::callFunctionOn(
   if (optionalArguments)
     arguments = (*optionalArguments)->toJSONString();
   injectedScript.callFunctionOn(errorString, objectId, expression, arguments,
-                                asBool(returnByValue), &result, wasThrown);
+                                asBool(returnByValue), result, wasThrown);
 }
 
 void InspectorRuntimeAgent::getProperties(ErrorString* errorString,
                                           const String& objectId,
                                           const bool* const ownProperties,
-                                          RefPtr<InspectorArray>& result) {
+                                          RefPtr<InspectorArray>* result) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(objectId);
   if (injectedScript.hasNoValue()) {
@@ -153,7 +153,7 @@ void InspectorRuntimeAgent::getProperties(ErrorString* errorString,
     return;
   }
   injectedScript.getProperties(errorString, objectId,
-                               ownProperties ? *ownProperties : false, &result);
+                               ownProperties ? *ownProperties : false, result);
 }
 
 void InspectorRuntimeAgent::releaseObject(ErrorString*,

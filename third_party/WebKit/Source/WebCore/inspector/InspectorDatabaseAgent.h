@@ -68,7 +68,7 @@ class InspectorDatabaseAgent
   void disable(ErrorString*);
   void getDatabaseTableNames(ErrorString*,
                              int databaseId,
-                             RefPtr<InspectorArray>& names);
+                             RefPtr<InspectorArray>* names);
   void executeSQL(ErrorString*,
                   int databaseId,
                   const String& query,

@@ -151,7 +151,7 @@ class CounterVisitor : public DOMWrapperVisitor {
 InspectorMemoryAgent::~InspectorMemoryAgent() {}
 
 void InspectorMemoryAgent::getDOMNodeCount(ErrorString*,
-                                           RefPtr<InspectorArray>& result) {
+                                           RefPtr<InspectorArray>* result) {
   CounterVisitor counterVisitor(m_page);
   ScriptProfiler::visitJSDOMWrappers(&counterVisitor);
 
@@ -162,7 +162,7 @@ void InspectorMemoryAgent::getDOMNodeCount(ErrorString*,
       counterVisitor.visitNode(doc);
   }
 
-  result = counterVisitor.counters();
+  *result = counterVisitor.counters();
 }
 
 InspectorMemoryAgent::InspectorMemoryAgent(
