@@ -57,7 +57,7 @@ void QtWebPagePolicyClient::decidePolicyForNavigationAction(
                                           keyboardModifiers);
   emit m_webView->navigationRequested(&navigationRequest);
 
-  switch (QQuickWebView::NavigationRequestAction(navigationRequest.action())) {
+  switch (navigationRequest.action()) {
     case QQuickWebView::IgnoreRequest:
       WKFramePolicyListenerIgnore(listener);
       return;
