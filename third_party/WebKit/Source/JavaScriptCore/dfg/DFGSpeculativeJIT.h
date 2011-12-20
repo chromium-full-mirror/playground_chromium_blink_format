@@ -2725,12 +2725,7 @@ class GPRTemporary {
       m_jit->unlock(gpr());
   }
 
-  GPRReg gpr() {
-    // In some cases we have lazy allocation.
-    if (m_jit && m_gpr == InvalidGPRReg)
-      m_gpr = m_jit->allocate();
-    return m_gpr;
-  }
+  GPRReg gpr() { return m_gpr; }
 
  private:
   SpeculativeJIT* m_jit;

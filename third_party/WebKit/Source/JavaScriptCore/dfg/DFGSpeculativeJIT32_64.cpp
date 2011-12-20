@@ -2658,9 +2658,6 @@ void SpeculativeJIT::compile(Node& node) {
 
       SpeculateStrictInt32Operand property(this, node.child2());
       StorageOperand storage(this, node.child3());
-      GPRTemporary resultTag(this);
-      GPRTemporary resultPayload(this);
-
       GPRReg propertyReg = property.gpr();
       GPRReg storageReg = storage.gpr();
 
@@ -2686,6 +2683,9 @@ void SpeculativeJIT::compile(Node& node) {
                            MacroAssembler::Address(
                                baseReg, JSArray::vectorLengthOffset())));
       }
+
+      GPRTemporary resultTag(this);
+      GPRTemporary resultPayload(this);
 
       // FIXME: In cases where there are subsequent by_val accesses to the same
       // base it might help to cache
