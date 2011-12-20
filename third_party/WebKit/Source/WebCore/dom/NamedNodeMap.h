@@ -67,8 +67,6 @@ class NamedNodeMap : public RefCounted<NamedNodeMap> {
 
   // Internal interface.
 
-  void setAttributes(const NamedNodeMap&);
-
   Attribute* attributeItem(unsigned index) const {
     return m_attributes[index].get();
   }
@@ -124,6 +122,7 @@ class NamedNodeMap : public RefCounted<NamedNodeMap> {
                               bool shouldIgnoreAttributeCase) const;
   Attribute* getAttributeItemSlowCase(const String& name,
                                       bool shouldIgnoreAttributeCase) const;
+  void setAttributes(const NamedNodeMap&);
   void clearAttributes();
   int declCount() const;
 

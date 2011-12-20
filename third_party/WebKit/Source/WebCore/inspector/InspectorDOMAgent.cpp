@@ -599,9 +599,7 @@ void InspectorDOMAgent::setNodeName(ErrorString*,
     return;
 
   // Copy over the original node's attributes.
-  Element* oldElem = static_cast<Element*>(oldNode);
-  if (oldElem->attributes())
-    newElem->attributes()->setAttributes(*(oldElem->attributes(true)));
+  newElem->setAttributesFromElement(*toElement(oldNode));
 
   // Copy over the original node's children.
   Node* child;
