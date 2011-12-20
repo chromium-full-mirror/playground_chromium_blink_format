@@ -126,8 +126,8 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent> {
   void querySelectorAll(ErrorString*,
                         int nodeId,
                         const String& selectors,
-                        RefPtr<InspectorArray>* result);
-  void getDocument(ErrorString*, RefPtr<InspectorObject>* root);
+                        RefPtr<InspectorArray>& result);
+  void getDocument(ErrorString*, RefPtr<InspectorObject>& root);
   void requestChildNodes(ErrorString*, int nodeId);
   void setAttributeValue(ErrorString*,
                          int elementId,
@@ -148,7 +148,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent> {
   void setNodeValue(ErrorString*, int nodeId, const String& value);
   void getEventListenersForNode(ErrorString*,
                                 int nodeId,
-                                RefPtr<InspectorArray>* listenersArray);
+                                RefPtr<InspectorArray>& listenersArray);
   void performSearch(ErrorString*,
                      const String& whitespaceTrimmedQuery,
                      String* searchId,
@@ -157,13 +157,13 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent> {
                         const String& searchId,
                         int fromIndex,
                         int toIndex,
-                        RefPtr<InspectorArray>*);
+                        RefPtr<InspectorArray>&);
   void discardSearchResults(ErrorString*, const String& searchId);
   void resolveNode(ErrorString*,
                    int nodeId,
                    const String* const objectGroup,
-                   RefPtr<InspectorObject>* result);
-  void getAttributes(ErrorString*, int nodeId, RefPtr<InspectorArray>* result);
+                   RefPtr<InspectorObject>& result);
+  void getAttributes(ErrorString*, int nodeId, RefPtr<InspectorArray>& result);
   void setInspectModeEnabled(ErrorString*,
                              bool enabled,
                              const RefPtr<InspectorObject>* highlightConfig);

@@ -322,7 +322,7 @@ void InspectorDatabaseAgent::restore() {
 void InspectorDatabaseAgent::getDatabaseTableNames(
     ErrorString* error,
     int databaseId,
-    RefPtr<InspectorArray>* names) {
+    RefPtr<InspectorArray>& names) {
   if (!m_enabled) {
     *error = "Database agent is not enabled";
     return;
@@ -333,7 +333,7 @@ void InspectorDatabaseAgent::getDatabaseTableNames(
     Vector<String> tableNames = database->tableNames();
     unsigned length = tableNames.size();
     for (unsigned i = 0; i < length; ++i)
-      (*names)->pushString(tableNames[i]);
+      names->pushString(tableNames[i]);
   }
 }
 

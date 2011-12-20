@@ -111,7 +111,7 @@ void InspectorDOMStorageAgent::disable(ErrorString*) {
 void InspectorDOMStorageAgent::getDOMStorageEntries(
     ErrorString*,
     int storageId,
-    RefPtr<InspectorArray>* entries) {
+    RefPtr<InspectorArray>& entries) {
   InspectorDOMStorageResource* storageResource =
       getDOMStorageResourceForId(storageId);
   if (storageResource) {
@@ -123,7 +123,7 @@ void InspectorDOMStorageAgent::getDOMStorageEntries(
       RefPtr<InspectorArray> entry = InspectorArray::create();
       entry->pushString(name);
       entry->pushString(value);
-      (*entries)->pushArray(entry);
+      entries->pushArray(entry);
     }
   }
 }

@@ -62,7 +62,7 @@ class InspectorMemoryAgent : public InspectorBaseAgent<InspectorMemoryAgent> {
         new InspectorMemoryAgent(instrumentingAgents, state, page, domAgent));
   }
 
-  void getDOMNodeCount(ErrorString*, RefPtr<InspectorArray>* result);
+  void getDOMNodeCount(ErrorString*, RefPtr<InspectorArray>& result);
 
   ~InspectorMemoryAgent();
 

@@ -113,12 +113,12 @@ class InspectorPageAgent : public InspectorBaseAgent<InspectorPageAgent> {
               const String* optionalScriptToEvaluateOnLoad);
   void open(ErrorString*, const String& url, const bool* const inNewWindow);
   void getCookies(ErrorString*,
-                  RefPtr<InspectorArray>* cookies,
+                  RefPtr<InspectorArray>& cookies,
                   WTF::String* cookiesString);
   void deleteCookie(ErrorString*,
                     const String& cookieName,
                     const String& domain);
-  void getResourceTree(ErrorString*, RefPtr<InspectorObject>*);
+  void getResourceTree(ErrorString*, RefPtr<InspectorObject>&);
   void getResourceContent(ErrorString*,
                           const String& frameId,
                           const String& url,
@@ -130,12 +130,12 @@ class InspectorPageAgent : public InspectorBaseAgent<InspectorPageAgent> {
                         const String& query,
                         const bool* const optionalCaseSensitive,
                         const bool* const optionalIsRegex,
-                        RefPtr<InspectorArray>*);
+                        RefPtr<InspectorArray>&);
   void searchInResources(ErrorString*,
                          const String&,
                          const bool* const caseSensitive,
                          const bool* const isRegex,
-                         RefPtr<InspectorArray>*);
+                         RefPtr<InspectorArray>&);
 
   // InspectorInstrumentation API
   void didClearWindowObjectInWorld(Frame*, DOMWrapperWorld*);
