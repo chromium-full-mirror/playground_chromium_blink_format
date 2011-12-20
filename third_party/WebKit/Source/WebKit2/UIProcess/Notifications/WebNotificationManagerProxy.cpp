@@ -30,6 +30,7 @@
 #include "WebContext.h"
 #include "WebNotification.h"
 #include "WebNotificationManagerMessages.h"
+#include "WebPageProxy.h"
 #include "WebSecurityOrigin.h"
 #include <WebCore/NotificationContents.h>
 
@@ -72,7 +73,8 @@ void WebNotificationManagerProxy::didReceiveSyncMessage(
                                                    arguments, reply);
 }
 
-void WebNotificationManagerProxy::show(const String& title,
+void WebNotificationManagerProxy::show(WebPageProxy* page,
+                                       const String& title,
                                        const String& body,
                                        const String& originIdentifier,
                                        uint64_t notificationID) {
@@ -84,7 +86,7 @@ void WebNotificationManagerProxy::show(const String& title,
   RefPtr<WebNotification> notification =
       WebNotification::create(title, body, originIdentifier, notificationID);
   m_notifications.set(notificationID, notification);
-  m_provider.show(notification.get());
+  m_provider.show(page, notification.get());
 }
 
 void WebNotificationManagerProxy::cancel(uint64_t notificationID) {

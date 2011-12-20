@@ -33,6 +33,7 @@ extern "C" {
 #endif
 
 typedef void (*WKNotificationProviderShowCallback)(
+    WKPageRef page,
     WKNotificationRef notification,
     const void* clientInfo);
 typedef void (*WKNotificationProviderCancelCallback)(

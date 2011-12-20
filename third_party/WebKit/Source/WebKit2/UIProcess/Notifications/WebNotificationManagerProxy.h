@@ -43,6 +43,7 @@ namespace WebKit {
 
 class ImmutableArray;
 class WebContext;
+class WebPageProxy;
 
 class WebNotificationManagerProxy : public APIObject {
  public:
@@ -54,6 +55,12 @@ class WebNotificationManagerProxy : public APIObject {
   void clearContext() { m_context = 0; }
 
   void initializeProvider(const WKNotificationProvider*);
+
+  void show(WebPageProxy*,
+            const WTF::String& title,
+            const WTF::String& body,
+            const WTF::String& originIdentifier,
+            uint64_t notificationID);
 
   void providerDidShowNotification(uint64_t notificationID);
   void providerDidClickNotification(uint64_t notificationID);
@@ -82,10 +89,6 @@ class WebNotificationManagerProxy : public APIObject {
       OwnPtr<CoreIPC::ArgumentEncoder>&);
 
   // Message handlers
-  void show(const WTF::String& title,
-            const WTF::String& body,
-            const WTF::String& originIdentifier,
-            uint64_t notificationID);
   void cancel(uint64_t notificationID);
   void didDestroyNotification(uint64_t notificationID);
   void notificationPermissionLevel(const WTF::String& originIdentifier,
