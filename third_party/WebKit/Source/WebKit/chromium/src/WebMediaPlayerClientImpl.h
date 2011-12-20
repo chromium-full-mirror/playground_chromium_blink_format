@@ -145,6 +145,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   virtual bool supportsAcceleratedRendering() const;
 
   // VideoFrameProvider methods:
+  virtual void setVideoFrameProviderClient(VideoFrameProvider::Client*);
   virtual WebCore::VideoFrameChromium* getCurrentFrame();
   virtual void putCurrentFrame(WebCore::VideoFrameChromium*);
 #endif
@@ -169,6 +170,8 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   bool acceleratedRenderingInUse();
 #endif
 
+  Mutex m_compositingMutex;  // Guards m_currentVideoFrame and
+                             // m_videoFrameProviderClient.
   WebCore::MediaPlayer* m_mediaPlayer;
   OwnPtr<WebMediaPlayer> m_webMediaPlayer;
   OwnPtr<WebCore::VideoFrameChromium> m_currentVideoFrame;
@@ -179,6 +182,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   RefPtr<WebCore::VideoLayerChromium> m_videoLayer;
   bool m_supportsAcceleratedCompositing;
   bool m_opaque;
+  VideoFrameProvider::Client* m_videoFrameProviderClient;
 #endif
   static bool m_isEnabled;
 
