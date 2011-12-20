@@ -1546,9 +1546,9 @@ bool WebView::handleMouseEvent(UINT message, WPARAM wParam, LPARAM lParam) {
 
   setMouseActivated(false);
 
-  bool insideThreshold = abs(globalPrevPoint.x() - mouseEvent.pos().x()) <
+  bool insideThreshold = abs(globalPrevPoint.x() - mouseEvent.position().x()) <
                              ::GetSystemMetrics(SM_CXDOUBLECLK) &&
-                         abs(globalPrevPoint.y() - mouseEvent.pos().y()) <
+                         abs(globalPrevPoint.y() - mouseEvent.position().y()) <
                              ::GetSystemMetrics(SM_CYDOUBLECLK);
   LONG messageTime = ::GetMessageTime();
 
@@ -1573,7 +1573,7 @@ bool WebView::handleMouseEvent(UINT message, WPARAM wParam, LPARAM lParam) {
       globalClickCount = 1;
     globalPrevMouseDownTime = messageTime;
     globalPrevButton = mouseEvent.button();
-    globalPrevPoint = mouseEvent.pos();
+    globalPrevPoint = mouseEvent.position();
 
     mouseEvent.setClickCount(globalClickCount);
     handled =
@@ -1588,7 +1588,7 @@ bool WebView::handleMouseEvent(UINT message, WPARAM wParam, LPARAM lParam) {
              message == WM_RBUTTONUP) {
     // Record the global position and the button of the up.
     globalPrevButton = mouseEvent.button();
-    globalPrevPoint = mouseEvent.pos();
+    globalPrevPoint = mouseEvent.position();
     mouseEvent.setClickCount(globalClickCount);
     m_page->mainFrame()->eventHandler()->handleMouseReleaseEvent(mouseEvent);
     ::ReleaseCapture();

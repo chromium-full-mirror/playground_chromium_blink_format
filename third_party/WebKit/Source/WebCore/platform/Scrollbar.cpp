@@ -351,8 +351,8 @@ bool Scrollbar::mouseMoved(const PlatformMouseEvent& evt) {
                                                          m_dragOrigin);
     } else {
       moveThumb(m_orientation == HorizontalScrollbar
-                    ? convertFromContainingWindow(evt.pos()).x()
-                    : convertFromContainingWindow(evt.pos()).y(),
+                    ? convertFromContainingWindow(evt.position()).x()
+                    : convertFromContainingWindow(evt.position()).y(),
                 theme()->shouldDragDocumentInsteadOfThumb(this, evt));
     }
     return true;
@@ -360,8 +360,8 @@ bool Scrollbar::mouseMoved(const PlatformMouseEvent& evt) {
 
   if (m_pressedPart != NoPart)
     m_pressedPos = (orientation() == HorizontalScrollbar
-                        ? convertFromContainingWindow(evt.pos()).x()
-                        : convertFromContainingWindow(evt.pos()).y());
+                        ? convertFromContainingWindow(evt.position()).x()
+                        : convertFromContainingWindow(evt.position()).y());
 
   ScrollbarPart part = theme()->hitTest(this, evt);
   if (part != m_hoveredPart) {
@@ -428,8 +428,8 @@ bool Scrollbar::mouseDown(const PlatformMouseEvent& evt) {
 
   setPressedPart(theme()->hitTest(this, evt));
   int pressedPos = (orientation() == HorizontalScrollbar
-                        ? convertFromContainingWindow(evt.pos()).x()
-                        : convertFromContainingWindow(evt.pos()).y());
+                        ? convertFromContainingWindow(evt.position()).x()
+                        : convertFromContainingWindow(evt.position()).y());
 
   if ((m_pressedPart == BackTrackPart || m_pressedPart == ForwardTrackPart) &&
       theme()->shouldCenterOnThumb(this, evt)) {

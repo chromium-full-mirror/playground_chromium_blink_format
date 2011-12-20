@@ -154,10 +154,10 @@ class PlatformWheelEvent : public PlatformEvent {
     return copy;
   }
 
-  const IntPoint& pos() const {
+  const IntPoint& position() const {
     return m_position;
   }  // PlatformWindow coordinates.
-  const IntPoint& globalPos() const {
+  const IntPoint& globalPosition() const {
     return m_globalPosition;
   }  // Screen coordinates.
 

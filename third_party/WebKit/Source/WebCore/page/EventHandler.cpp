@@ -432,7 +432,7 @@ bool EventHandler::handleMousePressEventSingleClick(
   // Don't restart the selection when the mouse is pressed on an
   // existing selection so we can allow for text dragging.
   if (FrameView* view = m_frame->view()) {
-    LayoutPoint vPoint = view->windowToContents(event.event().pos());
+    LayoutPoint vPoint = view->windowToContents(event.event().position());
     if (!extendSelection && m_frame->selection()->contains(vPoint)) {
       m_mouseDownWasSingleClickInSelection = true;
       return false;
@@ -497,7 +497,7 @@ bool EventHandler::handleMousePressEvent(
   cancelFakeMouseMoveEvent();
 
   if (ScrollView* scrollView = m_frame->view()) {
-    if (scrollView->isPointInScrollbarCorner(event.event().pos()))
+    if (scrollView->isPointInScrollbarCorner(event.event().position()))
       return false;
   }
 
@@ -525,7 +525,8 @@ bool EventHandler::handleMousePressEvent(
     if (event.event().shiftKey() && singleClick) {
       m_svgPan = true;
       static_cast<SVGDocument*>(m_frame->document())
-          ->startPan(m_frame->view()->windowToContents(event.event().pos()));
+          ->startPan(
+              m_frame->view()->windowToContents(event.event().position()));
       return true;
     }
   }
@@ -540,7 +541,7 @@ bool EventHandler::handleMousePressEvent(
 
   m_mousePressNode = innerNode;
 #if ENABLE(DRAG_SUPPORT)
-  m_dragStartPos = event.event().pos();
+  m_dragStartPos = event.event().position();
 #endif
 
   bool swallowEvent = false;
@@ -664,7 +665,7 @@ bool EventHandler::eventMayStartDrag(const PlatformMouseEvent& event) const {
 
   updateDragSourceActionsAllowed();
   HitTestRequest request(HitTestRequest::ReadOnly);
-  HitTestResult result(view->windowToContents(event.pos()));
+  HitTestResult result(view->windowToContents(event.position()));
   m_frame->contentRenderer()->layer()->hitTest(request, result);
   DragState state;
   return result.innerNode() &&
@@ -815,7 +816,7 @@ bool EventHandler::handleMouseReleaseEvent(
   if (m_mouseDownWasSingleClickInSelection &&
       m_selectionInitiationState != ExtendedSelection
 #if ENABLE(DRAG_SUPPORT)
-      && m_dragStartPos == event.event().pos()
+      && m_dragStartPos == event.event().position()
 #endif
       && m_frame->selection()->isRange() &&
       event.event().button() != RightButton) {
@@ -1348,7 +1349,7 @@ OptionalCursor EventHandler::selectCursor(
         if (RenderLayer* layer = renderer->enclosingLayer()) {
           if (FrameView* view = m_frame->view())
             inResizer = layer->isPointInResizeControl(
-                view->windowToContents(event.event().pos()));
+                view->windowToContents(event.event().position()));
         }
       }
       if ((editable ||
@@ -1468,7 +1469,7 @@ bool EventHandler::handleMousePressEvent(const PlatformMouseEvent& mouseEvent) {
   cancelFakeMouseMoveEvent();
   m_mousePressed = true;
   m_capturesDragging = true;
-  m_currentMousePosition = mouseEvent.pos();
+  m_currentMousePosition = mouseEvent.position();
   m_mouseDownTimestamp = mouseEvent.timestamp();
 #if ENABLE(DRAG_SUPPORT)
   m_mouseDownMayStartDrag = false;
@@ -1476,7 +1477,7 @@ bool EventHandler::handleMousePressEvent(const PlatformMouseEvent& mouseEvent) {
   m_mouseDownMayStartSelect = false;
   m_mouseDownMayStartAutoscroll = false;
   if (FrameView* view = m_frame->view())
-    m_mouseDownPos = view->windowToContents(mouseEvent.pos());
+    m_mouseDownPos = view->windowToContents(mouseEvent.position());
   else {
     invalidateClick();
     return false;
@@ -1488,7 +1489,7 @@ bool EventHandler::handleMousePressEvent(const PlatformMouseEvent& mouseEvent) {
   // invalidated by what happens
   // when we dispatch the event.
   IntPoint documentPoint =
-      documentPointForWindowPoint(m_frame, mouseEvent.pos());
+      documentPointForWindowPoint(m_frame, mouseEvent.position());
   MouseEventWithHitTestResults mev = m_frame->document()->prepareMouseEvent(
       request, documentPoint, mouseEvent);
 
@@ -1544,7 +1545,7 @@ bool EventHandler::handleMousePressEvent(const PlatformMouseEvent& mouseEvent) {
   if (FrameView* view = m_frame->view()) {
     RenderLayer* layer =
         m_clickNode->renderer() ? m_clickNode->renderer()->enclosingLayer() : 0;
-    IntPoint p = view->windowToContents(mouseEvent.pos());
+    IntPoint p = view->windowToContents(mouseEvent.position());
     if (layer && layer->isPointInResizeControl(p)) {
       layer->setInResizeMode(true);
       m_resizeLayer = layer;
@@ -1600,7 +1601,8 @@ bool EventHandler::handleMousePressEvent(const PlatformMouseEvent& mouseEvent) {
     }
 
     FrameView* view = m_frame->view();
-    Scrollbar* scrollbar = view ? view->scrollbarAtPoint(mouseEvent.pos()) : 0;
+    Scrollbar* scrollbar =
+        view ? view->scrollbarAtPoint(mouseEvent.position()) : 0;
     if (!scrollbar)
       scrollbar = mev.scrollbar();
 
@@ -1624,7 +1626,7 @@ bool EventHandler::handleMouseDoubleClickEvent(
 
   // We get this instead of a second mouse-up
   m_mousePressed = false;
-  m_currentMousePosition = mouseEvent.pos();
+  m_currentMousePosition = mouseEvent.position();
 
   HitTestRequest request(HitTestRequest::Active);
   MouseEventWithHitTestResults mev = prepareMouseEvent(request, mouseEvent);
@@ -1708,7 +1710,7 @@ bool EventHandler::handleMouseMoveEvent(const PlatformMouseEvent& mouseEvent,
     return false;
 
   RefPtr<FrameView> protector(m_frame->view());
-  m_currentMousePosition = mouseEvent.pos();
+  m_currentMousePosition = mouseEvent.position();
 
   if (m_hoverTimer.isActive())
     m_hoverTimer.stop();
@@ -1753,7 +1755,7 @@ bool EventHandler::handleMouseMoveEvent(const PlatformMouseEvent& mouseEvent,
     m_resizeLayer->resize(mouseEvent, m_offsetFromResizeCorner);
   else {
     if (FrameView* view = m_frame->view())
-      scrollbar = view->scrollbarAtPoint(mouseEvent.pos());
+      scrollbar = view->scrollbarAtPoint(mouseEvent.position());
 
     if (!scrollbar)
       scrollbar = mev.scrollbar();
@@ -1833,7 +1835,7 @@ bool EventHandler::handleMouseReleaseEvent(
 #endif
 
   m_mousePressed = false;
-  m_currentMousePosition = mouseEvent.pos();
+  m_currentMousePosition = mouseEvent.position();
 
 #if ENABLE(SVG)
   if (m_svgPan) {
@@ -1903,9 +1905,10 @@ bool EventHandler::dispatchDragEvent(const AtomicString& eventType,
   view->resetDeferredRepaintDelay();
   RefPtr<MouseEvent> me = MouseEvent::create(
       eventType, true, true, m_frame->document()->defaultView(), 0,
-      event.globalX(), event.globalY(), event.x(), event.y(),
+      event.globalPosition().x(), event.globalPosition().y(),
+      event.position().x(), event.position().y(),
 #if ENABLE(POINTER_LOCK)
-      event.movementX(), event.movementY(),
+      event.movementDelta().x(), event.movementDelta().y(),
 #endif
       event.ctrlKey(), event.altKey(), event.shiftKey(), event.metaKey(), 0, 0,
       clipboard);
@@ -2099,7 +2102,7 @@ MouseEventWithHitTestResults EventHandler::prepareMouseEvent(
   ASSERT(m_frame->document());
 
   return m_frame->document()->prepareMouseEvent(
-      request, documentPointForWindowPoint(m_frame, mev.pos()), mev);
+      request, documentPointForWindowPoint(m_frame, mev.position()), mev);
 }
 
 #if ENABLE(SVG)
@@ -2265,7 +2268,7 @@ bool EventHandler::dispatchMouseEvent(const AtomicString& eventType,
   if (!swallowEvent && eventType == eventNames().mousedownEvent) {
     // If clicking on a frame scrollbar, do not mess up with content focus.
     if (FrameView* view = m_frame->view()) {
-      if (view->scrollbarAtPoint(mouseEvent.pos()))
+      if (view->scrollbarAtPoint(mouseEvent.position()))
         return false;
     }
 
@@ -2339,7 +2342,7 @@ bool EventHandler::handleWheelEvent(const PlatformWheelEvent& e) {
   if (!view)
     return false;
   setFrameWasScrolledByUser();
-  LayoutPoint vPoint = view->windowToContents(e.pos());
+  LayoutPoint vPoint = view->windowToContents(e.position());
 
   Node* node;
   bool isOverWidget;
@@ -2503,7 +2506,7 @@ bool EventHandler::sendContextMenuEvent(const PlatformMouseEvent& event) {
     return false;
 
   bool swallowEvent;
-  LayoutPoint viewportPos = v->windowToContents(event.pos());
+  LayoutPoint viewportPos = v->windowToContents(event.position());
   HitTestRequest request(HitTestRequest::Active);
   MouseEventWithHitTestResults mev =
       doc->prepareMouseEvent(request, viewportPos, event);
@@ -3157,7 +3160,7 @@ bool EventHandler::handleDrag(const MouseEventWithHitTestResults& event) {
     view->setCursor(pointerCursor());
   }
 
-  if (!dragHysteresisExceeded(event.event().pos()))
+  if (!dragHysteresisExceeded(event.event().position()))
     return true;
 
   // Once we're past the hysteresis point, we don't want to treat this gesture

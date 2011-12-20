@@ -341,7 +341,7 @@ static gboolean webkit_web_view_forward_context_menu_event(
   mainFrame->view()->setCursor(pointerCursor());
   if (page->frameCount()) {
     HitTestRequest request(HitTestRequest::Active);
-    IntPoint point = mainFrame->view()->windowToContents(event.pos());
+    IntPoint point = mainFrame->view()->windowToContents(event.position());
     MouseEventWithHitTestResults mev =
         mainFrame->document()->prepareMouseEvent(request, point, event);
 
@@ -404,8 +404,8 @@ static gboolean webkit_web_view_forward_context_menu_event(
 
   WebKitWebViewPrivate* priv = webView->priv;
   priv->currentMenu = menu;
-  priv->lastPopupXPosition = event.globalX();
-  priv->lastPopupYPosition = event.globalY();
+  priv->lastPopupXPosition = event.globalPosition().x();
+  priv->lastPopupYPosition = event.globalPosition().y();
 
   gtk_menu_popup(menu, 0, 0, &PopupMenuPositionFunc, webView,
                  event.button() + 1, gtk_get_current_event_time());
@@ -4844,7 +4844,8 @@ WebKitHitTestResult* webkit_web_view_get_hit_test_result(
   PlatformMouseEvent mouseEvent = PlatformMouseEvent(event);
   Frame* frame = core(webView)->focusController()->focusedOrMainFrame();
   HitTestRequest request(HitTestRequest::Active);
-  IntPoint documentPoint = documentPointForWindowPoint(frame, mouseEvent.pos());
+  IntPoint documentPoint =
+      documentPointForWindowPoint(frame, mouseEvent.position());
   MouseEventWithHitTestResults mev =
       frame->document()->prepareMouseEvent(request, documentPoint, mouseEvent);
 

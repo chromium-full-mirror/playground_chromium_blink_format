@@ -138,7 +138,7 @@ WheelEventDispatchMediator::WheelEventDispatchMediator(
   setEvent(WheelEvent::create(
       FloatPoint(event.wheelTicksX(), event.wheelTicksY()),
       FloatPoint(event.deltaX(), event.deltaY()), granularity(event), view,
-      event.globalPos(), event.pos(), event.ctrlKey(), event.altKey(),
+      event.globalPosition(), event.position(), event.ctrlKey(), event.altKey(),
       event.shiftKey(), event.metaKey(), event.directionInvertedFromDevice()));
 }
 
