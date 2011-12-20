@@ -402,7 +402,6 @@ class ScrollView : public Widget, public ScrollableArea {
                                   const IntRect& verticalOverhangArea,
                                   const IntRect& dirtyRect);
 
-  virtual void contentsResized() = 0;
   virtual void visibleContentsResized() = 0;
 
   IntRect fixedVisibleContentRect() const { return m_fixedVisibleContentRect; }

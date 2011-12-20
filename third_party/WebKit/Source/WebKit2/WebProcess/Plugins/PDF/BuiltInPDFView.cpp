@@ -695,7 +695,7 @@ void BuiltInPDFView::scrollbarStyleChanged(int, bool forceUpdate) {
   // disappear.
   updateScrollbars();
 
-  scrollAnimator()->contentsResized();
+  ScrollableArea::contentsResized();
 }
 
 IntPoint BuiltInPDFView::convertFromContainingViewToScrollbar(
