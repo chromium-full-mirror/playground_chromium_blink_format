@@ -70,9 +70,7 @@ WebInspectorClient::WebInspectorClient(WebView* webView)
   m_inspectedWebView->viewWindow((OLE_HANDLE*)&m_inspectedWebViewHwnd);
 }
 
-WebInspectorClient::~WebInspectorClient() {
-  m_frontendPage = 0;
-}
+WebInspectorClient::~WebInspectorClient() {}
 
 void WebInspectorClient::inspectorDestroyed() {
   closeInspectorFrontend();
@@ -221,8 +219,10 @@ void WebInspectorClient::updateHighlight() {
     m_highlight->update();
 }
 
-void WebInspectorClient::releaseFrontendClient() {
+void WebInspectorClient::releaseFrontend() {
   m_frontendClient = 0;
+  m_frontendPage = 0;
+  m_frontendHwnd = 0;
 }
 
 WebInspectorFrontendClient::WebInspectorFrontendClient(
@@ -425,7 +425,7 @@ void WebInspectorFrontendClient::showWindowWithoutNotifications() {
 
 void WebInspectorFrontendClient::destroyInspectorView(
     bool notifyInspectorController) {
-  m_inspectorClient->releaseFrontendClient();
+  m_inspectorClient->releaseFrontend();
 
   if (m_destroyingInspectorView)
     return;
@@ -436,7 +436,6 @@ void WebInspectorFrontendClient::destroyInspectorView(
   if (notifyInspectorController) {
     m_inspectedWebView->page()->inspectorController()->disconnectFrontend();
     m_inspectorClient->updateHighlight();
-    m_inspectorClient->frontendClosing();
   }
   ::DestroyWindow(m_frontendHwnd);
 }

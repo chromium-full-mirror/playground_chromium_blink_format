@@ -70,7 +70,7 @@ class WebInspectorClient : public WebCore::InspectorClient {
   bool inspectorStartsAttached();
   void setInspectorStartsAttached(bool);
 
-  void releaseFrontendPage();
+  void releaseFrontend();
 
  private:
   WTF::PassOwnPtr<WebCore::InspectorFrontendClientLocal::Settings>
