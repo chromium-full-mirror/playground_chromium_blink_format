@@ -265,7 +265,7 @@ void BuiltInPDFView::destroy() {
 
 void BuiltInPDFView::paint(GraphicsContext* graphicsContext,
                            const IntRect& dirtyRect) {
-  scrollAnimator()->contentAreaWillPaint();
+  contentAreaWillPaint();
 
   paintBackground(graphicsContext, dirtyRect);
 
@@ -478,7 +478,7 @@ void BuiltInPDFView::manualStreamDidFail(bool) {
 bool BuiltInPDFView::handleMouseEvent(const WebMouseEvent& event) {
   switch (event.type()) {
     case WebEvent::MouseMove:
-      scrollAnimator()->mouseMovedInContentArea();
+      mouseMovedInContentArea();
       // FIXME: Should also notify scrollbar to show hover effect. Should also
       // send mouseExited to hide it.
       break;
@@ -512,12 +512,12 @@ bool BuiltInPDFView::handleWheelEvent(const WebWheelEvent& event) {
 }
 
 bool BuiltInPDFView::handleMouseEnterEvent(const WebMouseEvent&) {
-  scrollAnimator()->mouseEnteredContentArea();
+  mouseEnteredContentArea();
   return false;
 }
 
 bool BuiltInPDFView::handleMouseLeaveEvent(const WebMouseEvent&) {
-  scrollAnimator()->mouseExitedContentArea();
+  mouseExitedContentArea();
   return false;
 }
 

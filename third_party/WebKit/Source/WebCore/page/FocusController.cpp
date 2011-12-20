@@ -634,9 +634,9 @@ void FocusController::setActive(bool active) {
                scrollableAreas->begin();
            it != end; ++it) {
         if (!active)
-          (*it)->scrollAnimator()->contentAreaDidHide();
+          (*it)->contentAreaDidHide();
         else
-          (*it)->scrollAnimator()->contentAreaDidShow();
+          (*it)->contentAreaDidShow();
       }
     }
   }
