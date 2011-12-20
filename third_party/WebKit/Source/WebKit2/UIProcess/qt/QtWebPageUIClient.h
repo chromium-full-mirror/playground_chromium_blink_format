@@ -43,7 +43,6 @@ class QtWebPageUIClient {
   QString runJavaScriptPrompt(const QString& message,
                               const QString& defaultValue,
                               bool& ok);
-  void setStatusText(const QString&);
   void runOpenPanel(WKOpenPanelResultListenerRef,
                     const QStringList& selectedFileNames,
                     FileChooserType);
@@ -64,7 +63,6 @@ class QtWebPageUIClient {
                                          WKStringRef defaultValue,
                                          WKFrameRef,
                                          const void* clientInfo);
-  static void setStatusText(WKPageRef, WKStringRef, const void* clientInfo);
   static void runOpenPanel(WKPageRef,
                            WKFrameRef,
                            WKOpenPanelParametersRef,

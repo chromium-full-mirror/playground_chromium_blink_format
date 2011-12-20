@@ -103,7 +103,6 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
 
  Q_SIGNALS:
   void titleChanged(const QString& title);
-  void statusBarMessageChanged(const QString& message);
   void loadStarted();
   void loadSucceeded();
   void loadFailed(QQuickWebView::ErrorDomain errorDomain,
