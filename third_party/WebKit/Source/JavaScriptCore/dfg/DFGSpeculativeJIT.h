@@ -877,12 +877,6 @@ class SpeculativeJIT {
   void nonSpeculativeValueToInt32(Node&);
   void nonSpeculativeUInt32ToNumber(Node&);
 
-  void nonSpeculativeKnownConstantArithOp(NodeType op,
-                                          NodeIndex regChild,
-                                          NodeIndex immChild,
-                                          bool commute);
-  void nonSpeculativeBasicArithOp(NodeType op, Node&);
-
 #if USE(JSVALUE64)
   JITCompiler::Call cachedGetById(
       GPRReg baseGPR,
