@@ -38,8 +38,8 @@ class JSTestEventConstructor : public JSDOMWrapper {
                                         JSDOMGlobalObject* globalObject,
                                         PassRefPtr<TestEventConstructor> impl) {
     JSTestEventConstructor* ptr =
-        new (JSC::allocateCell<JSTestEventConstructor>(
-            globalObject->globalData().heap))
+        new (NotNull, JSC::allocateCell<JSTestEventConstructor>(
+                          globalObject->globalData().heap))
             JSTestEventConstructor(structure, globalObject, impl);
     ptr->finishCreation(globalObject->globalData());
     return ptr;
@@ -113,6 +113,7 @@ class JSTestEventConstructorPrototype : public JSC::JSNonFinalObject {
       JSC::JSGlobalObject* globalObject,
       JSC::Structure* structure) {
     JSTestEventConstructorPrototype* ptr = new (
+        NotNull,
         JSC::allocateCell<JSTestEventConstructorPrototype>(globalData.heap))
         JSTestEventConstructorPrototype(globalData, globalObject, structure);
     ptr->finishCreation(globalData);
@@ -150,6 +151,7 @@ class JSTestEventConstructorConstructor : public DOMConstructorObject {
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject) {
     JSTestEventConstructorConstructor* ptr = new (
+        NotNull,
         JSC::allocateCell<JSTestEventConstructorConstructor>(*exec->heap()))
         JSTestEventConstructorConstructor(structure, globalObject);
     ptr->finishCreation(exec, globalObject);

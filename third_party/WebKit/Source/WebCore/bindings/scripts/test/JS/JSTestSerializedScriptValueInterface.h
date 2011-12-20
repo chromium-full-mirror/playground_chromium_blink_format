@@ -39,8 +39,8 @@ class JSTestSerializedScriptValueInterface : public JSDOMWrapper {
       JSDOMGlobalObject* globalObject,
       PassRefPtr<TestSerializedScriptValueInterface> impl) {
     JSTestSerializedScriptValueInterface* ptr =
-        new (JSC::allocateCell<JSTestSerializedScriptValueInterface>(
-            globalObject->globalData().heap))
+        new (NotNull, JSC::allocateCell<JSTestSerializedScriptValueInterface>(
+                          globalObject->globalData().heap))
             JSTestSerializedScriptValueInterface(structure, globalObject, impl);
     ptr->finishCreation(globalObject->globalData());
     return ptr;
@@ -120,8 +120,9 @@ class JSTestSerializedScriptValueInterfacePrototype
       JSC::JSGlobalObject* globalObject,
       JSC::Structure* structure) {
     JSTestSerializedScriptValueInterfacePrototype* ptr =
-        new (JSC::allocateCell<JSTestSerializedScriptValueInterfacePrototype>(
-            globalData.heap))
+        new (NotNull,
+             JSC::allocateCell<JSTestSerializedScriptValueInterfacePrototype>(
+                 globalData.heap))
             JSTestSerializedScriptValueInterfacePrototype(
                 globalData, globalObject, structure);
     ptr->finishCreation(globalData);
@@ -161,8 +162,9 @@ class JSTestSerializedScriptValueInterfaceConstructor
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject) {
     JSTestSerializedScriptValueInterfaceConstructor* ptr =
-        new (JSC::allocateCell<JSTestSerializedScriptValueInterfaceConstructor>(
-            *exec->heap()))
+        new (NotNull,
+             JSC::allocateCell<JSTestSerializedScriptValueInterfaceConstructor>(
+                 *exec->heap()))
             JSTestSerializedScriptValueInterfaceConstructor(structure,
                                                             globalObject);
     ptr->finishCreation(exec, globalObject);

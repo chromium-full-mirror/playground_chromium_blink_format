@@ -37,8 +37,8 @@ class JSTestMediaQueryListListener : public JSDOMWrapper {
       JSDOMGlobalObject* globalObject,
       PassRefPtr<TestMediaQueryListListener> impl) {
     JSTestMediaQueryListListener* ptr =
-        new (JSC::allocateCell<JSTestMediaQueryListListener>(
-            globalObject->globalData().heap))
+        new (NotNull, JSC::allocateCell<JSTestMediaQueryListListener>(
+                          globalObject->globalData().heap))
             JSTestMediaQueryListListener(structure, globalObject, impl);
     ptr->finishCreation(globalObject->globalData());
     return ptr;
@@ -115,8 +115,8 @@ class JSTestMediaQueryListListenerPrototype : public JSC::JSNonFinalObject {
       JSC::JSGlobalObject* globalObject,
       JSC::Structure* structure) {
     JSTestMediaQueryListListenerPrototype* ptr =
-        new (JSC::allocateCell<JSTestMediaQueryListListenerPrototype>(
-            globalData.heap))
+        new (NotNull, JSC::allocateCell<JSTestMediaQueryListListenerPrototype>(
+                          globalData.heap))
             JSTestMediaQueryListListenerPrototype(globalData, globalObject,
                                                   structure);
     ptr->finishCreation(globalData);
@@ -162,10 +162,10 @@ class JSTestMediaQueryListListenerConstructor : public DOMConstructorObject {
       JSC::ExecState* exec,
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject) {
-    JSTestMediaQueryListListenerConstructor* ptr =
-        new (JSC::allocateCell<JSTestMediaQueryListListenerConstructor>(
-            *exec->heap()))
-            JSTestMediaQueryListListenerConstructor(structure, globalObject);
+    JSTestMediaQueryListListenerConstructor* ptr = new (
+        NotNull, JSC::allocateCell<JSTestMediaQueryListListenerConstructor>(
+                     *exec->heap()))
+        JSTestMediaQueryListListenerConstructor(structure, globalObject);
     ptr->finishCreation(exec, globalObject);
     return ptr;
   }

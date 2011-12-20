@@ -35,9 +35,9 @@ class JSTestObj : public JSDOMWrapper {
   static JSTestObj* create(JSC::Structure* structure,
                            JSDOMGlobalObject* globalObject,
                            PassRefPtr<TestObj> impl) {
-    JSTestObj* ptr =
-        new (JSC::allocateCell<JSTestObj>(globalObject->globalData().heap))
-            JSTestObj(structure, globalObject, impl);
+    JSTestObj* ptr = new (
+        NotNull, JSC::allocateCell<JSTestObj>(globalObject->globalData().heap))
+        JSTestObj(structure, globalObject, impl);
     ptr->finishCreation(globalObject->globalData());
     return ptr;
   }
@@ -122,7 +122,7 @@ class JSTestObjPrototype : public JSC::JSNonFinalObject {
                                     JSC::JSGlobalObject* globalObject,
                                     JSC::Structure* structure) {
     JSTestObjPrototype* ptr =
-        new (JSC::allocateCell<JSTestObjPrototype>(globalData.heap))
+        new (NotNull, JSC::allocateCell<JSTestObjPrototype>(globalData.heap))
             JSTestObjPrototype(globalData, globalObject, structure);
     ptr->finishCreation(globalData);
     return ptr;
@@ -168,7 +168,7 @@ class JSTestObjConstructor : public DOMConstructorObject {
                                       JSC::Structure* structure,
                                       JSDOMGlobalObject* globalObject) {
     JSTestObjConstructor* ptr =
-        new (JSC::allocateCell<JSTestObjConstructor>(*exec->heap()))
+        new (NotNull, JSC::allocateCell<JSTestObjConstructor>(*exec->heap()))
             JSTestObjConstructor(structure, globalObject);
     ptr->finishCreation(exec, globalObject);
     return ptr;

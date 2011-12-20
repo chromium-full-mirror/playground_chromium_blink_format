@@ -36,8 +36,8 @@ class JSTestNamedConstructor : public JSDOMWrapper {
                                         JSDOMGlobalObject* globalObject,
                                         PassRefPtr<TestNamedConstructor> impl) {
     JSTestNamedConstructor* ptr =
-        new (JSC::allocateCell<JSTestNamedConstructor>(
-            globalObject->globalData().heap))
+        new (NotNull, JSC::allocateCell<JSTestNamedConstructor>(
+                          globalObject->globalData().heap))
             JSTestNamedConstructor(structure, globalObject, impl);
     ptr->finishCreation(globalObject->globalData());
     return ptr;
@@ -111,6 +111,7 @@ class JSTestNamedConstructorPrototype : public JSC::JSNonFinalObject {
       JSC::JSGlobalObject* globalObject,
       JSC::Structure* structure) {
     JSTestNamedConstructorPrototype* ptr = new (
+        NotNull,
         JSC::allocateCell<JSTestNamedConstructorPrototype>(globalData.heap))
         JSTestNamedConstructorPrototype(globalData, globalObject, structure);
     ptr->finishCreation(globalData);
@@ -148,6 +149,7 @@ class JSTestNamedConstructorConstructor : public DOMConstructorObject {
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject) {
     JSTestNamedConstructorConstructor* ptr = new (
+        NotNull,
         JSC::allocateCell<JSTestNamedConstructorConstructor>(*exec->heap()))
         JSTestNamedConstructorConstructor(structure, globalObject);
     ptr->finishCreation(exec, globalObject);
@@ -187,8 +189,8 @@ class JSTestNamedConstructorNamedConstructor
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject) {
     JSTestNamedConstructorNamedConstructor* constructor =
-        new (JSC::allocateCell<JSTestNamedConstructorNamedConstructor>(
-            *exec->heap()))
+        new (NotNull, JSC::allocateCell<JSTestNamedConstructorNamedConstructor>(
+                          *exec->heap()))
             JSTestNamedConstructorNamedConstructor(structure, globalObject);
     constructor->finishCreation(exec, globalObject);
     return constructor;

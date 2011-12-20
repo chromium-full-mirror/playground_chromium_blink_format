@@ -37,8 +37,8 @@ class JSTestInterface : public JSDOMWrapper {
   static JSTestInterface* create(JSC::Structure* structure,
                                  JSDOMGlobalObject* globalObject,
                                  PassRefPtr<TestInterface> impl) {
-    JSTestInterface* ptr = new (
-        JSC::allocateCell<JSTestInterface>(globalObject->globalData().heap))
+    JSTestInterface* ptr = new (NotNull, JSC::allocateCell<JSTestInterface>(
+                                             globalObject->globalData().heap))
         JSTestInterface(structure, globalObject, impl);
     ptr->finishCreation(globalObject->globalData());
     return ptr;
@@ -116,9 +116,9 @@ class JSTestInterfacePrototype : public JSC::JSNonFinalObject {
   static JSTestInterfacePrototype* create(JSC::JSGlobalData& globalData,
                                           JSC::JSGlobalObject* globalObject,
                                           JSC::Structure* structure) {
-    JSTestInterfacePrototype* ptr =
-        new (JSC::allocateCell<JSTestInterfacePrototype>(globalData.heap))
-            JSTestInterfacePrototype(globalData, globalObject, structure);
+    JSTestInterfacePrototype* ptr = new (
+        NotNull, JSC::allocateCell<JSTestInterfacePrototype>(globalData.heap))
+        JSTestInterfacePrototype(globalData, globalObject, structure);
     ptr->finishCreation(globalData);
     return ptr;
   }
@@ -152,9 +152,9 @@ class JSTestInterfaceConstructor : public DOMConstructorObject {
   static JSTestInterfaceConstructor* create(JSC::ExecState* exec,
                                             JSC::Structure* structure,
                                             JSDOMGlobalObject* globalObject) {
-    JSTestInterfaceConstructor* ptr =
-        new (JSC::allocateCell<JSTestInterfaceConstructor>(*exec->heap()))
-            JSTestInterfaceConstructor(structure, globalObject);
+    JSTestInterfaceConstructor* ptr = new (
+        NotNull, JSC::allocateCell<JSTestInterfaceConstructor>(*exec->heap()))
+        JSTestInterfaceConstructor(structure, globalObject);
     ptr->finishCreation(exec, globalObject);
     return ptr;
   }
