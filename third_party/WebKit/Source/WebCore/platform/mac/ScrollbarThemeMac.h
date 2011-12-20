@@ -28,9 +28,7 @@
 
 #include "ScrollbarThemeComposite.h"
 
-#if USE(SCROLLBAR_PAINTER)
 typedef id ScrollbarPainter;
-#endif
 
 namespace WebCore {
 
@@ -43,9 +41,11 @@ class ScrollbarThemeMac : public ScrollbarThemeComposite {
 
   virtual void updateEnabledState(Scrollbar*);
 
+#if !PLATFORM(CHROMIUM)
   virtual bool paint(Scrollbar*,
                      GraphicsContext* context,
                      const IntRect& damageRect);
+#endif
 
   virtual int scrollbarThickness(ScrollbarControlSize = RegularScrollbar);
 
@@ -61,12 +61,11 @@ class ScrollbarThemeMac : public ScrollbarThemeComposite {
   virtual void registerScrollbar(Scrollbar*);
   virtual void unregisterScrollbar(Scrollbar*);
 
-#if USE(SCROLLBAR_PAINTER)
   void setNewPainterForScrollbar(Scrollbar*, ScrollbarPainter);
   ScrollbarPainter painterForScrollbar(Scrollbar*);
 
   static bool isCurrentlyDrawingIntoLayer();
-#endif
+  static void setIsCurrentlyDrawingIntoLayer(bool);
 
  protected:
   virtual bool hasButtons(Scrollbar*);
@@ -87,6 +86,7 @@ class ScrollbarThemeMac : public ScrollbarThemeComposite {
   virtual bool shouldCenterOnThumb(Scrollbar*, const PlatformMouseEvent&);
   virtual bool shouldDragDocumentInsteadOfThumb(Scrollbar*,
                                                 const PlatformMouseEvent&);
+  int scrollbarPartToHIPressedState(ScrollbarPart);
 };
 }
 
