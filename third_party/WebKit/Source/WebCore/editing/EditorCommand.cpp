@@ -1316,6 +1316,20 @@ static bool executeScrollPageForward(Frame* frame,
       ScrollBlockDirectionForward, ScrollByPage);
 }
 
+static bool executeScrollLineUp(Frame* frame,
+                                Event*,
+                                EditorCommandSource,
+                                const String&) {
+  return frame->eventHandler()->scrollRecursively(ScrollUp, ScrollByLine);
+}
+
+static bool executeScrollLineDown(Frame* frame,
+                                  Event*,
+                                  EditorCommandSource,
+                                  const String&) {
+  return frame->eventHandler()->scrollRecursively(ScrollDown, ScrollByLine);
+}
+
 static bool executeScrollToBeginningOfDocument(Frame* frame,
                                                Event*,
                                                EditorCommandSource,
@@ -2226,6 +2240,12 @@ static const CommandMap& createCommandMap() {
     {"ScrollPageForward",
      {executeScrollPageForward, supportedFromMenuOrKeyBinding, enabled,
       stateNone, valueNull, notTextInsertion, doNotAllowExecutionWhenDisabled}},
+    {"ScrollLineUp",
+     {executeScrollLineUp, supportedFromMenuOrKeyBinding, enabled, stateNone,
+      valueNull, notTextInsertion, doNotAllowExecutionWhenDisabled}},
+    {"ScrollLineDown",
+     {executeScrollLineDown, supportedFromMenuOrKeyBinding, enabled, stateNone,
+      valueNull, notTextInsertion, doNotAllowExecutionWhenDisabled}},
     {"ScrollToBeginningOfDocument",
      {executeScrollToBeginningOfDocument, supportedFromMenuOrKeyBinding,
       enabled, stateNone, valueNull, notTextInsertion,
