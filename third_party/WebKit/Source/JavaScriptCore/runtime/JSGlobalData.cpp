@@ -263,6 +263,8 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
   jitStubs = adoptPtr(new JITThunks(this));
 #endif
 
+  interpreter->initialize(this->canUseJIT());
+
   heap.notifyIsSafeToCollect();
 }
 

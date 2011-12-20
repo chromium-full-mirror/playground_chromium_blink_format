@@ -92,9 +92,12 @@ class Interpreter {
  public:
   Interpreter();
 
+  void initialize(bool canUseJIT);
+
   RegisterFile& registerFile() { return m_registerFile; }
 
   Opcode getOpcode(OpcodeID id) {
+    ASSERT(m_initialized);
 #if ENABLE(COMPUTED_GOTO_INTERPRETER)
     return m_opcodeTable[id];
 #else
@@ -103,8 +106,14 @@ class Interpreter {
   }
 
   OpcodeID getOpcodeID(Opcode opcode) {
+    ASSERT(m_initialized);
 #if ENABLE(COMPUTED_GOTO_INTERPRETER)
     ASSERT(isOpcode(opcode));
+    if (!m_enabled) {
+      OpcodeID result = static_cast<OpcodeID>(bitwise_cast<uintptr_t>(opcode));
+      ASSERT(result == m_opcodeIDTable.get(opcode));
+      return result;
+    }
     return m_opcodeIDTable.get(opcode);
 #else
     return opcode;
@@ -247,6 +256,11 @@ class Interpreter {
   HashMap<Opcode, OpcodeID>
       m_opcodeIDTable;  // Maps Opcode => OpcodeID for decompiling
 #endif
+
+#if !ASSERT_DISABLED
+  bool m_initialized;
+#endif
+  bool m_enabled;
 };
 
 // This value must not be an object that would require this conversion
