@@ -59,9 +59,8 @@ class WebKitQmlExperimentalExtensionPlugin
     qmlRegisterExtendedType<QQuickWebView, QQuickWebViewExperimentalExtension>(
         uri, 3, 0, "WebView");
     qmlRegisterUncreatableType<QQuickWebViewExperimental>(
-        uri, 3, 0, "QQuickWebViewExperimental",
-        QObject::tr(
-            "Cannot create separate instance of QQuickWebViewExperimental"));
+        uri, 3, 0, "WebViewExperimental",
+        QObject::tr("Cannot create separate instance of WebViewExperimental"));
     qmlRegisterUncreatableType<QWebViewportInfo>(
         uri, 3, 0, "QWebViewportInfo",
         QObject::tr("Cannot create separate instance of QWebViewportInfo"));

@@ -32,6 +32,7 @@ class QtWebPagePolicyClient {
 
  private:
   void decidePolicyForNavigationAction(const QUrl&,
+                                       const QUrl&,
                                        Qt::MouseButton,
                                        Qt::KeyboardModifiers,
                                        WKFramePolicyListenerRef);
