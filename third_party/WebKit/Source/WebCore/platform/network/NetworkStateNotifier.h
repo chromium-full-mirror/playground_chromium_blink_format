@@ -69,6 +69,10 @@ class NetworkStateNotifier {
   void setOnLine(bool);
 #endif
 
+#if PLATFORM(BLACKBERRY)
+  void networkStateChange(bool online);
+#endif
+
  private:
   bool m_isOnLine;
   void (*m_networkStateChangedFunction)();
@@ -100,8 +104,9 @@ class NetworkStateNotifier {
 #endif
 };
 
-#if !PLATFORM(MAC) && !PLATFORM(WIN) && \
-    !(PLATFORM(QT) && !defined(QT_NO_BEARERMANAGEMENT))
+#if !PLATFORM(MAC) && !PLATFORM(WIN) &&                    \
+    !(PLATFORM(QT) && !defined(QT_NO_BEARERMANAGEMENT)) && \
+    !PLATFORM(BLACKBERRY)
 
 inline NetworkStateNotifier::NetworkStateNotifier()
     : m_isOnLine(true), m_networkStateChangedFunction(0) {}
