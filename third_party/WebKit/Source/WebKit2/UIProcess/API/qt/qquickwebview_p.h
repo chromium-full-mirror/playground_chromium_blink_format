@@ -60,7 +60,7 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
   Q_PROPERTY(bool loading READ loading NOTIFY navigationStateChanged FINAL)
   Q_PROPERTY(bool canReload READ canReload NOTIFY navigationStateChanged FINAL)
   Q_ENUMS(NavigationRequestAction)
-  Q_ENUMS(ErrorType)
+  Q_ENUMS(ErrorDomain)
 
  public:
   enum NavigationRequestAction {
@@ -69,7 +69,12 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
     DownloadRequest
   };
 
-  enum ErrorType { EngineError, NetworkError, HttpError, DownloadError };
+  enum ErrorDomain {
+    InternalErrorDomain,
+    NetworkErrorDomain,
+    HttpErrorDomain,
+    DownloadErrorDomain
+  };
   QQuickWebView(QQuickItem* parent = 0);
   virtual ~QQuickWebView();
 
@@ -103,9 +108,10 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
   void statusBarMessageChanged(const QString& message);
   void loadStarted();
   void loadSucceeded();
-  void loadFailed(QQuickWebView::ErrorType errorType,
+  void loadFailed(QQuickWebView::ErrorDomain errorDomain,
                   int errorCode,
-                  const QUrl& url);
+                  const QUrl& url,
+                  const QString& description);
   void loadProgressChanged(int progress);
   void urlChanged(const QUrl& url);
   void linkHovered(const QUrl& url, const QString& title);
