@@ -46,7 +46,9 @@ class WebScrollbarPainterControllerDelegate;
 class WebScrollbarPainterDelegate;
 #endif
 
+#if USE(SCROLLBAR_PAINTER)
 typedef id ScrollbarPainterController;
+#endif
 
 #if !ENABLE(RUBBER_BANDING)
 class ScrollElasticityControllerClient {};
@@ -87,11 +89,13 @@ class ScrollAnimatorMac : public ScrollAnimator,
 
   virtual void setIsActive();
 
+#if USE(SCROLLBAR_PAINTER)
   void updateScrollerStyle();
 
   bool scrollbarPaintTimerIsActive() const;
   void startScrollbarPaintTimer();
   void stopScrollbarPaintTimer();
+#endif
 
   void setVisibleScrollerThumbRect(const IntRect&);
 
@@ -99,6 +103,7 @@ class ScrollAnimatorMac : public ScrollAnimator,
   RetainPtr<id> m_scrollAnimationHelper;
   RetainPtr<WebScrollAnimationHelperDelegate> m_scrollAnimationHelperDelegate;
 
+#if USE(SCROLLBAR_PAINTER)
   RetainPtr<ScrollbarPainterController> m_scrollbarPainterController;
   RetainPtr<WebScrollbarPainterControllerDelegate>
       m_scrollbarPainterControllerDelegate;
@@ -107,6 +112,7 @@ class ScrollAnimatorMac : public ScrollAnimator,
 
   void initialScrollbarPaintTimerFired(Timer<ScrollAnimatorMac>*);
   Timer<ScrollAnimatorMac> m_initialScrollbarPaintTimer;
+#endif
 
   virtual void notifyPositionChanged();
   virtual void contentAreaWillPaint() const;
