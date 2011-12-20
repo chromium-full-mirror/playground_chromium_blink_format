@@ -77,7 +77,7 @@ class InspectorController {
   void setInspectorFrontendClient(PassOwnPtr<InspectorFrontendClient>);
   bool hasInspectorFrontendClient() const;
   void didClearWindowObjectInWorld(Frame*, DOMWrapperWorld*);
-  void setInspectorExtensionAPI(const String& source);
+  void setInjectedScriptForOrigin(const String& origin, const String& source);
 
   void dispatchMessageFromFrontend(const String& message);
 
