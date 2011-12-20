@@ -921,12 +921,13 @@ EncodedJSValue DFG_OPERATION operationNewRegexp(ExecState* exec,
       exec->lexicalGlobalObject()->regExpStructure(), regexp));
 }
 
-DFGHandlerEncoded DFG_OPERATION
-lookupExceptionHandler(ExecState* exec, ReturnAddressPtr faultLocation) {
+DFGHandlerEncoded DFG_OPERATION lookupExceptionHandler(ExecState* exec,
+                                                       uint32_t callIndex) {
   JSValue exceptionValue = exec->exception();
   ASSERT(exceptionValue);
 
-  unsigned vPCIndex = exec->codeBlock()->bytecodeOffset(faultLocation);
+  unsigned vPCIndex =
+      exec->codeBlock()->bytecodeOffsetForCallAtIndex(callIndex);
   HandlerInfo* handler = exec->globalData().interpreter->throwException(
       exec, exceptionValue, vPCIndex);
 

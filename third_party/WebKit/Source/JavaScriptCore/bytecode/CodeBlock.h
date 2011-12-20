@@ -369,6 +369,17 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
         ->bytecodeOffset;
   }
 
+  unsigned bytecodeOffsetForCallAtIndex(unsigned index) {
+    if (!m_rareData)
+      return 1;
+    Vector<CallReturnOffsetToBytecodeOffset>& callIndices =
+        m_rareData->m_callReturnIndexVector;
+    if (!callIndices.size())
+      return 1;
+    ASSERT(index < m_rareData->m_callReturnIndexVector.size());
+    return m_rareData->m_callReturnIndexVector[index].bytecodeOffset;
+  }
+
   void unlinkCalls();
 
   bool hasIncomingCalls() {

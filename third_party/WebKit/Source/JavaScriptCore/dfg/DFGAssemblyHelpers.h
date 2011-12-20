@@ -66,8 +66,6 @@ class AssemblyHelpers : public MacroAssembler {
   void restoreReturnAddressBeforeReturn(GPRReg reg) { push(reg); }
 
   void restoreReturnAddressBeforeReturn(Address address) { push(address); }
-
-  void getPCAfterCall(GPRReg gpr) { peek(gpr, -1); }
 #endif  // CPU(X86_64) || CPU(X86)
 
 #if CPU(ARM)
@@ -82,8 +80,6 @@ class AssemblyHelpers : public MacroAssembler {
   ALWAYS_INLINE void restoreReturnAddressBeforeReturn(Address address) {
     loadPtr(address, linkRegister);
   }
-
-  ALWAYS_INLINE void getPCAfterCall(GPRReg gpr) { move(ARMRegisters::lr, gpr); }
 #endif
 
   void emitGetFromCallFrameHeaderPtr(RegisterFile::CallFrameHeaderEntry entry,
