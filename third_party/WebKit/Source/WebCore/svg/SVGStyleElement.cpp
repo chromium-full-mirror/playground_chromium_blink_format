@@ -58,8 +58,8 @@ const AtomicString& SVGStyleElement::type() const {
   return n.isNull() ? defaultValue : n;
 }
 
-void SVGStyleElement::setType(const AtomicString& type, ExceptionCode& ec) {
-  setAttribute(SVGNames::typeAttr, type, ec);
+void SVGStyleElement::setType(const AtomicString& type, ExceptionCode&) {
+  setAttribute(SVGNames::typeAttr, type);
 }
 
 const AtomicString& SVGStyleElement::media() const {
@@ -68,16 +68,16 @@ const AtomicString& SVGStyleElement::media() const {
   return n.isNull() ? defaultValue : n;
 }
 
-void SVGStyleElement::setMedia(const AtomicString& media, ExceptionCode& ec) {
-  setAttribute(SVGNames::mediaAttr, media, ec);
+void SVGStyleElement::setMedia(const AtomicString& media, ExceptionCode&) {
+  setAttribute(SVGNames::mediaAttr, media);
 }
 
 String SVGStyleElement::title() const {
   return fastGetAttribute(SVGNames::titleAttr);
 }
 
-void SVGStyleElement::setTitle(const AtomicString& title, ExceptionCode& ec) {
-  setAttribute(SVGNames::titleAttr, title, ec);
+void SVGStyleElement::setTitle(const AtomicString& title, ExceptionCode&) {
+  setAttribute(SVGNames::titleAttr, title);
 }
 
 bool SVGStyleElement::isSupportedAttribute(const QualifiedName& attrName) {

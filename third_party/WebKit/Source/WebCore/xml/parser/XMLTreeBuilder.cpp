@@ -331,7 +331,7 @@ void XMLTreeBuilder::processAttributes(const AtomicXMLToken& token,
       QualifiedName qName(
           attribute->prefix(), attribute->localName(),
           stackItem.namespaceForPrefix(attribute->prefix(), nullAtom));
-      newElement->setAttribute(qName, attribute->value(), ec);
+      newElement->setAttribute(qName, attribute->value());
     }
     if (ec) {
       m_parser->stopParsing();
