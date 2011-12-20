@@ -208,6 +208,7 @@ class WebContext : public APIObject {
     m_overrideDatabaseDirectory = dir;
   }
   void setIconDatabasePath(const String&);
+  String iconDatabasePath() const;
   void setLocalStorageDirectory(const String& dir) {
     m_overrideLocalStorageDirectory = dir;
   }
@@ -304,7 +305,6 @@ class WebContext : public APIObject {
   String databaseDirectory() const;
   String platformDefaultDatabaseDirectory() const;
 
-  String iconDatabasePath() const;
   String platformDefaultIconDatabasePath() const;
 
   String localStorageDirectory() const;
