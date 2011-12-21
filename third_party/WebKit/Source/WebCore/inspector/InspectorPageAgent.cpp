@@ -447,7 +447,7 @@ static Vector<KURL> allResourcesURLsForFrame(Frame* frame) {
 }
 
 void InspectorPageAgent::getCookies(ErrorString*,
-                                    RefPtr<InspectorArray>* cookies,
+                                    RefPtr<InspectorArray>& cookies,
                                     WTF::String* cookiesString) {
   // If we can get raw cookies.
   ListHashSet<Cookie> rawCookiesList;
@@ -489,7 +489,7 @@ void InspectorPageAgent::getCookies(ErrorString*,
   }
 
   if (rawCookiesImplemented)
-    *cookies = buildArrayForCookies(rawCookiesList);
+    cookies = buildArrayForCookies(rawCookiesList);
   else
     *cookiesString = stringCookiesList;
 }
@@ -511,8 +511,8 @@ void InspectorPageAgent::deleteCookie(ErrorString*,
 }
 
 void InspectorPageAgent::getResourceTree(ErrorString*,
-                                         RefPtr<InspectorObject>* object) {
-  *object = buildObjectForFrameTree(m_page->mainFrame());
+                                         RefPtr<InspectorObject>& object) {
+  object = buildObjectForFrameTree(m_page->mainFrame());
 }
 
 void InspectorPageAgent::getResourceContent(ErrorString* errorString,
@@ -549,8 +549,8 @@ void InspectorPageAgent::searchInResource(
     const String& query,
     const bool* const optionalCaseSensitive,
     const bool* const optionalIsRegex,
-    RefPtr<InspectorArray>* results) {
-  *results = InspectorArray::create();
+    RefPtr<InspectorArray>& results) {
+  results = InspectorArray::create();
 
   bool isRegex = optionalIsRegex ? *optionalIsRegex : false;
   bool caseSensitive = optionalCaseSensitive ? *optionalCaseSensitive : false;
@@ -577,8 +577,8 @@ void InspectorPageAgent::searchInResource(
   if (!success)
     return;
 
-  *results = ContentSearchUtils::searchInTextByLines(content, query,
-                                                     caseSensitive, isRegex);
+  results = ContentSearchUtils::searchInTextByLines(content, query,
+                                                    caseSensitive, isRegex);
 }
 
 static PassRefPtr<InspectorObject> buildObjectForSearchResult(
@@ -598,7 +598,7 @@ void InspectorPageAgent::searchInResources(
     const String& text,
     const bool* const optionalCaseSensitive,
     const bool* const optionalIsRegex,
-    RefPtr<InspectorArray>* results) {
+    RefPtr<InspectorArray>& results) {
   RefPtr<InspectorArray> searchResults = InspectorArray::create();
 
   bool isRegex = optionalIsRegex ? *optionalIsRegex : false;
@@ -630,7 +630,7 @@ void InspectorPageAgent::searchInResources(
     }
   }
 
-  *results = searchResults;
+  results = searchResults;
 }
 
 void InspectorPageAgent::didClearWindowObjectInWorld(Frame* frame,

@@ -95,11 +95,11 @@ class InspectorProfilerAgent
   bool enabled() { return m_enabled; }
   String getCurrentUserInitiatedProfileName(
       bool incrementProfileNumber = false);
-  void getProfileHeaders(ErrorString* error, RefPtr<InspectorArray>* headers);
+  void getProfileHeaders(ErrorString* error, RefPtr<InspectorArray>& headers);
   void getProfile(ErrorString* error,
                   const String& type,
                   unsigned uid,
-                  RefPtr<InspectorObject>* profileObject);
+                  RefPtr<InspectorObject>& profileObject);
   void removeProfile(ErrorString* error, const String& type, unsigned uid);
 
   virtual void setFrontend(InspectorFrontend*);
@@ -111,7 +111,7 @@ class InspectorProfilerAgent
 
   void getObjectByHeapObjectId(ErrorString*,
                                int id,
-                               RefPtr<InspectorObject>* result);
+                               RefPtr<InspectorObject>& result);
 
  private:
   typedef HashMap<unsigned int, RefPtr<ScriptProfile>> ProfilesMap;

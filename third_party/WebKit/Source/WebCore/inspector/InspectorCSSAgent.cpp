@@ -314,7 +314,7 @@ void InspectorCSSAgent::clearFrontend() {
   m_frontend = 0;
   clearPseudoState(true);
   String errorString;
-  stopSelectorProfiler(&errorString);
+  stopSelectorProfilerImpl(&errorString);
 }
 
 void InspectorCSSAgent::discardAgent() {
@@ -391,9 +391,9 @@ void InspectorCSSAgent::getMatchedStylesForNode(
     const RefPtr<InspectorArray>* forcedPseudoClasses,
     bool* needPseudo,
     bool* needInherited,
-    RefPtr<InspectorArray>* matchedCSSRules,
-    RefPtr<InspectorArray>* pseudoIdRules,
-    RefPtr<InspectorArray>* inheritedEntries) {
+    RefPtr<InspectorArray>& matchedCSSRules,
+    RefPtr<InspectorArray>& pseudoIdRules,
+    RefPtr<InspectorArray>& inheritedEntries) {
   Element* element = elementForId(errorString, nodeId);
   if (!element)
     return;
@@ -405,7 +405,7 @@ void InspectorCSSAgent::getMatchedStylesForNode(
   CSSStyleSelector* selector = element->ownerDocument()->styleSelector();
   RefPtr<CSSRuleList> matchedRules =
       selector->styleRulesForElement(element, CSSStyleSelector::AllCSSRules);
-  *matchedCSSRules = buildArrayForRuleList(matchedRules.get());
+  matchedCSSRules = buildArrayForRuleList(matchedRules.get());
 
   // Pseudo elements.
   if (!needPseudo || *needPseudo) {
@@ -424,7 +424,7 @@ void InspectorCSSAgent::getMatchedStylesForNode(
       }
     }
 
-    *pseudoIdRules = pseudoElements.release();
+    pseudoIdRules = pseudoElements.release();
   }
 
   // Inherited styles.
@@ -454,15 +454,15 @@ void InspectorCSSAgent::getMatchedStylesForNode(
       parentElement = parentElement->parentElement();
     }
 
-    *inheritedEntries = inheritedStyles.release();
+    inheritedEntries = inheritedStyles.release();
   }
 }
 
 void InspectorCSSAgent::getInlineStylesForNode(
     ErrorString* errorString,
     int nodeId,
-    RefPtr<InspectorObject>* inlineStyle,
-    RefPtr<InspectorArray>* attributes) {
+    RefPtr<InspectorObject>& inlineStyle,
+    RefPtr<InspectorArray>& attributes) {
   Element* element = elementForId(errorString, nodeId);
   if (!element)
     return;
@@ -472,15 +472,15 @@ void InspectorCSSAgent::getInlineStylesForNode(
   if (!styleSheet)
     return;
 
-  *inlineStyle = styleSheet->buildObjectForStyle(element->style());
-  *attributes = buildArrayForAttributeStyles(element);
+  inlineStyle = styleSheet->buildObjectForStyle(element->style());
+  attributes = buildArrayForAttributeStyles(element);
 }
 
 void InspectorCSSAgent::getComputedStyleForNode(
     ErrorString* errorString,
     int nodeId,
     const RefPtr<InspectorArray>* forcedPseudoClasses,
-    RefPtr<InspectorArray>* style) {
+    RefPtr<InspectorArray>& style) {
   Element* element = elementForId(errorString, nodeId);
   if (!element)
     return;
@@ -492,11 +492,11 @@ void InspectorCSSAgent::getComputedStyleForNode(
       computedStyle(element, true);
   RefPtr<InspectorStyle> inspectorStyle =
       InspectorStyle::create(InspectorCSSId(), computedStyleInfo, 0);
-  *style = inspectorStyle->buildArrayForComputedStyle();
+  style = inspectorStyle->buildArrayForComputedStyle();
 }
 
 void InspectorCSSAgent::getAllStyleSheets(ErrorString*,
-                                          RefPtr<InspectorArray>* styleInfos) {
+                                          RefPtr<InspectorArray>& styleInfos) {
   Vector<Document*> documents = m_domAgent->documents();
   for (Vector<Document*>::iterator it = documents.begin();
        it != documents.end(); ++it) {
@@ -505,7 +505,7 @@ void InspectorCSSAgent::getAllStyleSheets(ErrorString*,
       StyleSheet* styleSheet = list->item(i);
       if (styleSheet->isCSSStyleSheet())
         collectStyleSheets(static_cast<CSSStyleSheet*>(styleSheet),
-                           styleInfos->get());
+                           styleInfos.get());
     }
   }
 }
@@ -513,13 +513,13 @@ void InspectorCSSAgent::getAllStyleSheets(ErrorString*,
 void InspectorCSSAgent::getStyleSheet(
     ErrorString* errorString,
     const String& styleSheetId,
-    RefPtr<InspectorObject>* styleSheetObject) {
+    RefPtr<InspectorObject>& styleSheetObject) {
   InspectorStyleSheet* inspectorStyleSheet =
       assertStyleSheetForId(errorString, styleSheetId);
   if (!inspectorStyleSheet)
     return;
 
-  *styleSheetObject = inspectorStyleSheet->buildObjectForStyleSheet();
+  styleSheetObject = inspectorStyleSheet->buildObjectForStyleSheet();
 }
 
 void InspectorCSSAgent::getStyleSheetText(ErrorString* errorString,
@@ -553,7 +553,7 @@ void InspectorCSSAgent::setPropertyText(
     int propertyIndex,
     const String& text,
     bool overwrite,
-    RefPtr<InspectorObject>* result) {
+    RefPtr<InspectorObject>& result) {
   InspectorCSSId compoundId(fullStyleId);
   ASSERT(!compoundId.isEmpty());
 
@@ -565,7 +565,7 @@ void InspectorCSSAgent::setPropertyText(
   bool success = inspectorStyleSheet->setPropertyText(
       errorString, compoundId, propertyIndex, text, overwrite);
   if (success)
-    *result = inspectorStyleSheet->buildObjectForStyle(
+    result = inspectorStyleSheet->buildObjectForStyle(
         inspectorStyleSheet->styleForId(compoundId));
 }
 
@@ -574,7 +574,7 @@ void InspectorCSSAgent::toggleProperty(
     const RefPtr<InspectorObject>& fullStyleId,
     int propertyIndex,
     bool disable,
-    RefPtr<InspectorObject>* result) {
+    RefPtr<InspectorObject>& result) {
   InspectorCSSId compoundId(fullStyleId);
   ASSERT(!compoundId.isEmpty());
 
@@ -586,7 +586,7 @@ void InspectorCSSAgent::toggleProperty(
   bool success = inspectorStyleSheet->toggleProperty(errorString, compoundId,
                                                      propertyIndex, disable);
   if (success)
-    *result = inspectorStyleSheet->buildObjectForStyle(
+    result = inspectorStyleSheet->buildObjectForStyle(
         inspectorStyleSheet->styleForId(compoundId));
 }
 
@@ -594,7 +594,7 @@ void InspectorCSSAgent::setRuleSelector(
     ErrorString* errorString,
     const RefPtr<InspectorObject>& fullRuleId,
     const String& selector,
-    RefPtr<InspectorObject>* result) {
+    RefPtr<InspectorObject>& result) {
   InspectorCSSId compoundId(fullRuleId);
   ASSERT(!compoundId.isEmpty());
 
@@ -607,14 +607,14 @@ void InspectorCSSAgent::setRuleSelector(
   if (!success)
     return;
 
-  *result = inspectorStyleSheet->buildObjectForRule(
+  result = inspectorStyleSheet->buildObjectForRule(
       inspectorStyleSheet->ruleForId(compoundId));
 }
 
 void InspectorCSSAgent::addRule(ErrorString*,
                                 const int contextNodeId,
                                 const String& selector,
-                                RefPtr<InspectorObject>* result) {
+                                RefPtr<InspectorObject>& result) {
   Node* node = m_domAgent->nodeForId(contextNodeId);
   if (!node)
     return;
@@ -627,17 +627,17 @@ void InspectorCSSAgent::addRule(ErrorString*,
   if (!newRule)
     return;
 
-  *result = inspectorStyleSheet->buildObjectForRule(newRule);
+  result = inspectorStyleSheet->buildObjectForRule(newRule);
 }
 
 void InspectorCSSAgent::getSupportedCSSProperties(
     ErrorString*,
-    RefPtr<InspectorArray>* cssProperties) {
+    RefPtr<InspectorArray>& cssProperties) {
   RefPtr<InspectorArray> properties = InspectorArray::create();
   for (int i = 0; i < numCSSProperties; ++i)
     properties->pushString(propertyNameStrings[i]);
 
-  *cssProperties = properties.release();
+  cssProperties = properties.release();
 }
 
 void InspectorCSSAgent::startSelectorProfiler(ErrorString*) {
@@ -646,8 +646,14 @@ void InspectorCSSAgent::startSelectorProfiler(ErrorString*) {
   m_state->setBoolean(CSSAgentState::isSelectorProfiling, true);
 }
 
-void InspectorCSSAgent::stopSelectorProfiler(ErrorString*,
-                                             RefPtr<InspectorObject>* result) {
+void InspectorCSSAgent::stopSelectorProfiler(ErrorString* errorString,
+                                             RefPtr<InspectorObject>& result) {
+  stopSelectorProfilerImpl(errorString, &result);
+}
+
+void InspectorCSSAgent::stopSelectorProfilerImpl(
+    ErrorString*,
+    RefPtr<InspectorObject>* result) {
   if (!m_state->getBoolean(CSSAgentState::isSelectorProfiling))
     return;
   m_state->setBoolean(CSSAgentState::isSelectorProfiling, false);

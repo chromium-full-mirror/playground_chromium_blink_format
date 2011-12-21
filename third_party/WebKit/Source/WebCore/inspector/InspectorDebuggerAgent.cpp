@@ -206,7 +206,7 @@ void InspectorDebuggerAgent::setBreakpointByUrl(
     const int* const optionalColumnNumber,
     const String* const optionalCondition,
     String* outBreakpointId,
-    RefPtr<InspectorArray>* locations) {
+    RefPtr<InspectorArray>& locations) {
   if (!optionalURL == !optionalURLRegex) {
     *errorString = "Either url or urlRegex must be specified.";
     return;
@@ -241,7 +241,7 @@ void InspectorDebuggerAgent::setBreakpointByUrl(
     RefPtr<InspectorObject> location =
         resolveBreakpoint(breakpointId, it->first, breakpoint);
     if (location)
-      (*locations)->pushObject(location);
+      locations->pushObject(location);
   }
   *outBreakpointId = breakpointId;
 }
@@ -267,7 +267,7 @@ void InspectorDebuggerAgent::setBreakpoint(
     PassRefPtr<InspectorObject> location,
     const String* const optionalCondition,
     String* outBreakpointId,
-    RefPtr<InspectorObject>* actualLocation) {
+    RefPtr<InspectorObject>& actualLocation) {
   String scriptId;
   int lineNumber;
   int columnNumber;
@@ -284,8 +284,8 @@ void InspectorDebuggerAgent::setBreakpoint(
       m_breakpointIdToDebugServerBreakpointIds.end())
     return;
   ScriptBreakpoint breakpoint(lineNumber, columnNumber, condition);
-  *actualLocation = resolveBreakpoint(breakpointId, scriptId, breakpoint);
-  if (*actualLocation)
+  actualLocation = resolveBreakpoint(breakpointId, scriptId, breakpoint);
+  if (actualLocation)
     *outBreakpointId = breakpointId;
   else
     *errorString = "Could not resolve breakpoint";
@@ -388,14 +388,14 @@ void InspectorDebuggerAgent::searchInContent(
     const String& query,
     const bool* const optionalCaseSensitive,
     const bool* const optionalIsRegex,
-    RefPtr<InspectorArray>* results) {
+    RefPtr<InspectorArray>& results) {
   bool isRegex = optionalIsRegex ? *optionalIsRegex : false;
   bool caseSensitive = optionalCaseSensitive ? *optionalCaseSensitive : false;
 
   ScriptsMap::iterator it = m_scripts.find(scriptId);
   if (it != m_scripts.end())
-    *results = ContentSearchUtils::searchInTextByLines(it->second.source, query,
-                                                       caseSensitive, isRegex);
+    results = ContentSearchUtils::searchInTextByLines(it->second.source, query,
+                                                      caseSensitive, isRegex);
   else
     *error = "No script for id: " + scriptId;
 }
@@ -405,18 +405,18 @@ void InspectorDebuggerAgent::setScriptSource(
     const String& scriptId,
     const String& newContent,
     const bool* const preview,
-    RefPtr<InspectorArray>* newCallFrames,
-    RefPtr<InspectorObject>* result) {
+    RefPtr<InspectorArray>& newCallFrames,
+    RefPtr<InspectorObject>& result) {
   bool previewOnly = preview && *preview;
   ScriptObject resultObject;
   if (!scriptDebugServer().setScriptSource(scriptId, newContent, previewOnly,
                                            error, &m_currentCallStack,
                                            &resultObject))
     return;
-  *newCallFrames = currentCallFrames();
+  newCallFrames = currentCallFrames();
   RefPtr<InspectorObject> object = scriptToInspectorObject(resultObject);
   if (object)
-    *result = object;
+    result = object;
 }
 
 void InspectorDebuggerAgent::getScriptSource(ErrorString* error,
@@ -432,14 +432,14 @@ void InspectorDebuggerAgent::getScriptSource(ErrorString* error,
 void InspectorDebuggerAgent::getFunctionLocation(
     ErrorString* errorString,
     const String& functionId,
-    RefPtr<InspectorObject>* location) {
+    RefPtr<InspectorObject>& location) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(functionId);
   if (injectedScript.hasNoValue()) {
     *errorString = "Inspected frame has gone";
     return;
   }
-  injectedScript.getFunctionLocation(errorString, functionId, location);
+  injectedScript.getFunctionLocation(errorString, functionId, &location);
 }
 
 void InspectorDebuggerAgent::schedulePauseOnNextStatement(
@@ -520,7 +520,7 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
     const String* const objectGroup,
     const bool* const includeCommandLineAPI,
     const bool* const returnByValue,
-    RefPtr<InspectorObject>* result,
+    RefPtr<InspectorObject>& result,
     bool* wasThrown) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(callFrameId);
@@ -532,7 +532,7 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
       errorString, m_currentCallStack, callFrameId, expression,
       objectGroup ? *objectGroup : "",
       includeCommandLineAPI ? *includeCommandLineAPI : false,
-      returnByValue ? *returnByValue : false, result, wasThrown);
+      returnByValue ? *returnByValue : false, &result, wasThrown);
 }
 
 PassRefPtr<InspectorArray> InspectorDebuggerAgent::currentCallFrames() {

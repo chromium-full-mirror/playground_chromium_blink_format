@@ -347,7 +347,7 @@ HTMLElement* InspectorDOMAgent::assertHTMLElement(ErrorString* errorString,
 }
 
 void InspectorDOMAgent::getDocument(ErrorString*,
-                                    RefPtr<InspectorObject>* root) {
+                                    RefPtr<InspectorObject>& root) {
   m_state->setBoolean(DOMAgentState::documentRequested, true);
 
   if (!m_document)
@@ -358,7 +358,7 @@ void InspectorDOMAgent::getDocument(ErrorString*,
   reset();
   m_document = doc;
 
-  *root = buildObjectForNode(m_document.get(), 2, &m_documentNodeToIdMap);
+  root = buildObjectForNode(m_document.get(), 2, &m_documentNodeToIdMap);
 }
 
 void InspectorDOMAgent::pushChildNodesToFrontend(int nodeId) {
@@ -420,7 +420,7 @@ void InspectorDOMAgent::querySelector(ErrorString* errorString,
 void InspectorDOMAgent::querySelectorAll(ErrorString* errorString,
                                          int nodeId,
                                          const String& selectors,
-                                         RefPtr<InspectorArray>* result) {
+                                         RefPtr<InspectorArray>& result) {
   Node* node = assertNode(errorString, nodeId);
   if (!node)
     return;
@@ -433,7 +433,7 @@ void InspectorDOMAgent::querySelectorAll(ErrorString* errorString,
   }
 
   for (unsigned i = 0; i < nodes->length(); ++i)
-    (*result)->pushNumber(pushNodePathToFrontend(nodes->item(i)));
+    result->pushNumber(pushNodePathToFrontend(nodes->item(i)));
 }
 
 int InspectorDOMAgent::pushNodePathToFrontend(Node* nodeToPush) {
@@ -718,7 +718,7 @@ void InspectorDOMAgent::setNodeValue(ErrorString* errorString,
 void InspectorDOMAgent::getEventListenersForNode(
     ErrorString*,
     int nodeId,
-    RefPtr<InspectorArray>* listenersArray) {
+    RefPtr<InspectorArray>& listenersArray) {
   Node* node = nodeForId(nodeId);
   EventTargetData* d;
 
@@ -769,9 +769,8 @@ void InspectorDOMAgent::getEventListenersForNode(
     for (size_t j = 0; j < vector.size(); ++j) {
       const RegisteredEventListener& listener = vector[j];
       if (listener.useCapture)
-        (*listenersArray)
-            ->pushObject(buildObjectForEventListener(listener, info.eventType,
-                                                     info.node));
+        listenersArray->pushObject(
+            buildObjectForEventListener(listener, info.eventType, info.node));
     }
   }
 
@@ -782,9 +781,8 @@ void InspectorDOMAgent::getEventListenersForNode(
     for (size_t j = 0; j < vector.size(); ++j) {
       const RegisteredEventListener& listener = vector[j];
       if (!listener.useCapture)
-        (*listenersArray)
-            ->pushObject(buildObjectForEventListener(listener, info.eventType,
-                                                     info.node));
+        listenersArray->pushObject(
+            buildObjectForEventListener(listener, info.eventType, info.node));
     }
   }
 }
@@ -899,7 +897,7 @@ void InspectorDOMAgent::getSearchResults(ErrorString* errorString,
                                          const String& searchId,
                                          int fromIndex,
                                          int toIndex,
-                                         RefPtr<InspectorArray>* nodeIds) {
+                                         RefPtr<InspectorArray>& nodeIds) {
   SearchResults::iterator it = m_searchResults.find(searchId);
   if (it == m_searchResults.end()) {
     *errorString = "No search session with given id found";
@@ -913,7 +911,7 @@ void InspectorDOMAgent::getSearchResults(ErrorString* errorString,
   }
 
   for (int i = fromIndex; i < toIndex; ++i)
-    (*nodeIds)->pushNumber(pushNodePathToFrontend((it->second)[i].get()));
+    nodeIds->pushNumber(pushNodePathToFrontend((it->second)[i].get()));
 }
 
 void InspectorDOMAgent::discardSearchResults(ErrorString*,
@@ -1114,7 +1112,7 @@ void InspectorDOMAgent::moveTo(ErrorString* error,
 void InspectorDOMAgent::resolveNode(ErrorString* error,
                                     int nodeId,
                                     const String* const objectGroup,
-                                    RefPtr<InspectorObject>* result) {
+                                    RefPtr<InspectorObject>& result) {
   String objectGroupName = objectGroup ? *objectGroup : "";
   Node* node = nodeForId(nodeId);
   if (!node) {
@@ -1126,17 +1124,17 @@ void InspectorDOMAgent::resolveNode(ErrorString* error,
     *error = "Node with given id does not belong to the document";
     return;
   }
-  *result = object;
+  result = object;
 }
 
 void InspectorDOMAgent::getAttributes(ErrorString* errorString,
                                       int nodeId,
-                                      RefPtr<InspectorArray>* result) {
+                                      RefPtr<InspectorArray>& result) {
   Element* element = assertElement(errorString, nodeId);
   if (!element)
     return;
 
-  *result = buildArrayForElementAttributes(element);
+  result = buildArrayForElementAttributes(element);
 }
 
 void InspectorDOMAgent::requestNode(ErrorString*,
