@@ -83,6 +83,10 @@ CaretBase::CaretBase(CaretVisibility visibility)
 
 DragCaretController::DragCaretController() : CaretBase(Visible) {}
 
+PassOwnPtr<DragCaretController> DragCaretController::create() {
+  return adoptPtr(new DragCaretController);
+}
+
 bool DragCaretController::isContentRichlyEditable() const {
   return isRichlyEditablePosition(m_position.deepEquivalent());
 }

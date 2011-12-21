@@ -41,8 +41,10 @@ class BackForwardController {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  BackForwardController(Page*, PassRefPtr<BackForwardList>);
   ~BackForwardController();
+
+  static PassOwnPtr<BackForwardController> create(Page*,
+                                                  PassRefPtr<BackForwardList>);
 
   BackForwardList* client() const { return m_client.get(); }
 
@@ -72,6 +74,8 @@ class BackForwardController {
   void markPagesForFullStyleRecalc();
 
  private:
+  BackForwardController(Page*, PassRefPtr<BackForwardList>);
+
   Page* m_page;
   RefPtr<BackForwardList> m_client;
 };

@@ -46,8 +46,9 @@ class ContextMenuController {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  ContextMenuController(Page*, ContextMenuClient*);
   ~ContextMenuController();
+
+  static PassOwnPtr<ContextMenuController> create(Page*, ContextMenuClient*);
 
   ContextMenuClient* client() const { return m_client; }
 
@@ -69,6 +70,8 @@ class ContextMenuController {
   const HitTestResult& hitTestResult() { return m_hitTestResult; }
 
  private:
+  ContextMenuController(Page*, ContextMenuClient*);
+
   PassOwnPtr<ContextMenu> createContextMenu(Event*);
   void showContextMenu(Event*);
 

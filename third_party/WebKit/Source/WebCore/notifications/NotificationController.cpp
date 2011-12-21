@@ -29,6 +29,7 @@
 #if ENABLE(NOTIFICATIONS)
 
 #include "NotificationPresenter.h"
+#include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
@@ -37,6 +38,12 @@ NotificationController::NotificationController(Page* page,
     : m_page(page), m_client(client) {}
 
 NotificationController::~NotificationController() {}
+
+PassOwnPtr<NotificationController> NotificationController::create(
+    Page* page,
+    NotificationPresenter* client) {
+  return adoptPtr(new NotificationController(page, client));
+}
 
 }  // namespace WebCore
 

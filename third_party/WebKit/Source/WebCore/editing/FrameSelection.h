@@ -96,7 +96,7 @@ class DragCaretController : private CaretBase {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  DragCaretController();
+  static PassOwnPtr<DragCaretController> create();
 
   RenderObject* caretRenderer() const;
   void paintDragCaret(Frame*,
@@ -115,6 +115,8 @@ class DragCaretController : private CaretBase {
   void nodeWillBeRemoved(Node*);
 
  private:
+  DragCaretController();
+
   VisiblePosition m_position;
 };
 

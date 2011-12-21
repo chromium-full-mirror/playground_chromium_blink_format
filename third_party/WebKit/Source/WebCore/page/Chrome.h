@@ -60,8 +60,9 @@ struct WindowFeatures;
 
 class Chrome : public HostWindow {
  public:
-  Chrome(Page*, ChromeClient*);
   ~Chrome();
+
+  static PassOwnPtr<Chrome> create(Page*, ChromeClient*);
 
   ChromeClient* client() { return m_client; }
 
@@ -194,6 +195,8 @@ class Chrome : public HostWindow {
 #endif
 
  private:
+  Chrome(Page*, ChromeClient*);
+
   Page* m_page;
   ChromeClient* m_client;
 };

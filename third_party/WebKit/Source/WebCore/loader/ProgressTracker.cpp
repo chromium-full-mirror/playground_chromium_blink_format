@@ -79,6 +79,10 @@ ProgressTracker::~ProgressTracker() {
   deleteAllValues(m_progressItems);
 }
 
+PassOwnPtr<ProgressTracker> ProgressTracker::create() {
+  return adoptPtr(new ProgressTracker);
+}
+
 double ProgressTracker::estimatedProgress() const {
   return m_progressValue;
 }

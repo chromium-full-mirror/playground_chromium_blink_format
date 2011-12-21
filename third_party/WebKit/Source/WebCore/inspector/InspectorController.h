@@ -64,8 +64,10 @@ class InspectorController {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  InspectorController(Page*, InspectorClient*);
   ~InspectorController();
+
+  static PassOwnPtr<InspectorController> create(Page*, InspectorClient*);
+
   void inspectedPageDestroyed();
 
   bool enabled() const;
@@ -107,6 +109,8 @@ class InspectorController {
       int maximumSingleResourceContentSize);
 
  private:
+  InspectorController(Page*, InspectorClient*);
+
   friend class PostWorkerNotificationToFrontendTask;
   friend InstrumentingAgents* instrumentationForPage(Page*);
 

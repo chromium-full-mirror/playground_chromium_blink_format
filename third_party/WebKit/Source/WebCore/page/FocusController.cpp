@@ -94,6 +94,10 @@ FocusController::FocusController(Page* page)
       m_isFocused(false),
       m_isChangingFocusedFrame(false) {}
 
+PassOwnPtr<FocusController> FocusController::create(Page* page) {
+  return adoptPtr(new FocusController(page));
+}
+
 void FocusController::setFocusedFrame(PassRefPtr<Frame> frame) {
   ASSERT(!frame || frame->page() == m_page);
   if (m_focusedFrame == frame || m_isChangingFocusedFrame)

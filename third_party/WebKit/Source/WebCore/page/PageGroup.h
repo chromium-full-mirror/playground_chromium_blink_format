@@ -48,9 +48,9 @@ class PageGroup {
 
  public:
   PageGroup(const String& name);
-  PageGroup(Page*);
   ~PageGroup();
 
+  static PassOwnPtr<PageGroup> create(Page*);
   static PageGroup* pageGroup(const String& groupName);
 
   static void closeLocalStorage();
@@ -120,6 +120,8 @@ class PageGroup {
   GroupSettings* groupSettings() const { return m_groupSettings.get(); }
 
  private:
+  PageGroup(Page*);
+
   void addVisitedLink(LinkHash stringHash);
   void resetUserStyleCacheInAllFrames();
 
