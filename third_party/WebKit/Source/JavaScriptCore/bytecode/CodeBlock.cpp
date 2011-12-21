@@ -2107,6 +2107,9 @@ void CodeBlock::stronglyVisitStrongReferences(SlotVisitor& visitor) {
 #endif
 
 #if ENABLE(VALUE_PROFILER)
+  for (unsigned profileIndex = 0;
+       profileIndex < numberOfArgumentValueProfiles(); ++profileIndex)
+    valueProfileForArgument(profileIndex)->computeUpdatedPrediction();
   for (unsigned profileIndex = 0; profileIndex < numberOfValueProfiles();
        ++profileIndex)
     valueProfile(profileIndex)->computeUpdatedPrediction();
@@ -2486,13 +2489,12 @@ bool CodeBlock::shouldOptimizeNow() {
   if (m_optimizationDelayCounter >= Options::maximumOptimizationDelay)
     return true;
 
-  unsigned numberOfNonArgumentValueProfiles = 0;
   unsigned numberOfLiveNonArgumentValueProfiles = 0;
   unsigned numberOfSamplesInProfiles =
       0;  // If this divided by ValueProfile::numberOfBuckets equals
           // numberOfValueProfiles() then value profiles are full.
-  for (unsigned i = 0; i < numberOfValueProfiles(); ++i) {
-    ValueProfile* profile = valueProfile(i);
+  for (unsigned i = 0; i < totalNumberOfValueProfiles(); ++i) {
+    ValueProfile* profile = getFromAllValueProfiles(i);
     unsigned numSamples = profile->totalNumberOfSamples();
     if (numSamples > ValueProfile::numberOfBuckets)
       numSamples = ValueProfile::numberOfBuckets;  // We don't want profiles
@@ -2503,7 +2505,6 @@ bool CodeBlock::shouldOptimizeNow() {
       profile->computeUpdatedPrediction();
       continue;
     }
-    numberOfNonArgumentValueProfiles++;
     if (profile->numberOfSamples() || profile->m_prediction != PredictNone)
       numberOfLiveNonArgumentValueProfiles++;
     profile->computeUpdatedPrediction();
@@ -2511,19 +2512,17 @@ bool CodeBlock::shouldOptimizeNow() {
 
 #if ENABLE(JIT_VERBOSE_OSR)
   printf("Profile hotness: %lf, %lf\n",
-         (double)numberOfLiveNonArgumentValueProfiles /
-             numberOfNonArgumentValueProfiles,
+         (double)numberOfLiveNonArgumentValueProfiles / numberOfValueProfiles(),
          (double)numberOfSamplesInProfiles / ValueProfile::numberOfBuckets /
              numberOfValueProfiles());
 #endif
 
-  if ((!numberOfNonArgumentValueProfiles ||
-       (double)numberOfLiveNonArgumentValueProfiles /
-               numberOfNonArgumentValueProfiles >=
+  if ((!numberOfValueProfiles() ||
+       (double)numberOfLiveNonArgumentValueProfiles / numberOfValueProfiles() >=
            Options::desiredProfileLivenessRate) &&
-      (!numberOfValueProfiles() ||
+      (!totalNumberOfValueProfiles() ||
        (double)numberOfSamplesInProfiles / ValueProfile::numberOfBuckets /
-               numberOfValueProfiles() >=
+               totalNumberOfValueProfiles() >=
            Options::desiredProfileFullnessRate) &&
       static_cast<unsigned>(m_optimizationDelayCounter) + 1 >=
           Options::minimumOptimizationDelay)
@@ -2564,8 +2563,8 @@ void CodeBlock::tallyFrequentExitSites() {
 #if ENABLE(VERBOSE_VALUE_PROFILE)
 void CodeBlock::dumpValueProfiles() {
   fprintf(stderr, "ValueProfile for %p:\n", this);
-  for (unsigned i = 0; i < numberOfValueProfiles(); ++i) {
-    ValueProfile* profile = valueProfile(i);
+  for (unsigned i = 0; i < totalNumberOfValueProfiles(); ++i) {
+    ValueProfile* profile = getFromAllValueProfiles(i);
     if (profile->m_bytecodeOffset < 0) {
       ASSERT(profile->m_bytecodeOffset == -1);
       fprintf(stderr, "   arg = %u: ", i);
