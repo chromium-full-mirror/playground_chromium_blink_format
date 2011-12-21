@@ -229,7 +229,9 @@ AbstractDatabase::AbstractDatabase(ScriptExecutionContext* context,
   DatabaseTracker::tracker().addOpenDatabase(this);
 }
 
-AbstractDatabase::~AbstractDatabase() {}
+AbstractDatabase::~AbstractDatabase() {
+  ASSERT(!m_opened);
+}
 
 void AbstractDatabase::closeDatabase() {
   if (!m_opened)
