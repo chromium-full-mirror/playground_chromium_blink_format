@@ -523,10 +523,9 @@ void HTMLInputElement::setType(const String& type) {
   // attribute in other browsers and then fix this. Note that setting to null
   // *does* remove
   // the attribute and setAttribute implements that.
-  if (type.isEmpty()) {
-    ExceptionCode ec;
-    removeAttribute(typeAttr, ec);
-  } else
+  if (type.isEmpty())
+    removeAttribute(typeAttr);
+  else
     setAttribute(typeAttr, type);
 }
 

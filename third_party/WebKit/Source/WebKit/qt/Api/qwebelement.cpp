@@ -442,8 +442,7 @@ bool QWebElement::hasAttributeNS(const QString& namespaceUri,
 void QWebElement::removeAttribute(const QString& name) {
   if (!m_element)
     return;
-  ExceptionCode exception = 0;
-  m_element->removeAttribute(name, exception);
+  m_element->removeAttribute(name);
 }
 
 /*!
@@ -456,8 +455,7 @@ void QWebElement::removeAttributeNS(const QString& namespaceUri,
                                     const QString& name) {
   if (!m_element)
     return;
-  WebCore::ExceptionCode exception = 0;
-  m_element->removeAttributeNS(namespaceUri, name, exception);
+  m_element->removeAttributeNS(namespaceUri, name);
 }
 
 /*!

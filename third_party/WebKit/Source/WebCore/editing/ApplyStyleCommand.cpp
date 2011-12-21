@@ -1129,9 +1129,7 @@ void ApplyStyleCommand::pushDownInlineStyleAroundNode(EditingStyle* style,
         for (size_t i = 0; i < elementsToPushDown.size(); i++) {
           RefPtr<Element> wrapper =
               elementsToPushDown[i]->cloneElementWithoutChildren();
-          ExceptionCode ec = 0;
-          wrapper->removeAttribute(styleAttr, ec);
-          ASSERT(!ec);
+          wrapper->removeAttribute(styleAttr);
           surroundNodeRangeWithElement(child, child, wrapper);
         }
       }
