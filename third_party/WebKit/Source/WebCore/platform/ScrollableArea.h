@@ -36,7 +36,6 @@ class GraphicsContext;
 class PlatformGestureEvent;
 class PlatformWheelEvent;
 class ScrollAnimator;
-class ScrollableAreaClient;
 #if USE(ACCELERATED_COMPOSITING)
 class GraphicsLayer;
 #endif
@@ -242,7 +241,7 @@ class ScrollableArea {
   void setScrollOffsetFromInternals(const IntPoint&);
 
  protected:
-  explicit ScrollableArea(ScrollableAreaClient* = 0);
+  ScrollableArea();
   virtual ~ScrollableArea();
 
   void setScrollOrigin(const IntPoint&);
@@ -266,8 +265,6 @@ class ScrollableArea {
   bool hasLayerForScrollCorner() const;
 
  private:
-  ScrollableAreaClient* m_client;
-
   // NOTE: Only called from the ScrollAnimator.
   friend class ScrollAnimator;
   void setScrollOffsetFromAnimation(const IntPoint&);
