@@ -187,12 +187,6 @@ class ScrollableArea {
   }
   virtual IntPoint currentMousePosition() const { return IntPoint(); }
 
-  virtual void didStartRubberBand(const IntSize&) const {
-    ASSERT_NOT_REACHED();
-  }
-  virtual void didCompleteRubberBand(const IntSize&) const {
-    ASSERT_NOT_REACHED();
-  }
   virtual void didStartAnimatedScroll() const {}
   virtual void didCompleteAnimatedScroll() const {}
 
