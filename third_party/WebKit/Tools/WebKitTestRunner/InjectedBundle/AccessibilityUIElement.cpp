@@ -415,6 +415,12 @@ JSRetainPtr<JSStringRef> AccessibilityUIElement::stringForTextMarkerRange(
     AccessibilityTextMarkerRange*) {
   return 0;
 }
+bool AccessibilityUIElement::
+    attributedStringForTextMarkerRangeContainsAttribute(
+        JSStringRef,
+        AccessibilityTextMarkerRange*) {
+  return false;
+}
 #endif
 
 }  // namespace WTR
