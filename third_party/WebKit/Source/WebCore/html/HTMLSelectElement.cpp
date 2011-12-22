@@ -1124,15 +1124,6 @@ void HTMLSelectElement::menuListDefaultEventHandler(Event* event) {
       dispatchChangeEventForMenuList();
       handled = true;
     }
-#else
-    int listIndex = optionToListIndex(selectedIndex());
-    if (keyCode == '\r') {
-      // listIndex should already be selected, but this will fire the onchange
-      // handler.
-      selectOption(listToOptionIndex(listIndex),
-                   DeselectOtherOptions | DispatchChangeEvent | UserDriven);
-      handled = true;
-    }
 #endif
     if (handled)
       event->setDefaultHandled();
@@ -1492,7 +1483,8 @@ void HTMLSelectElement::typeAheadFind(KeyboardEvent* event) {
         toHTMLOptionElement(element)->textIndentedToRespectGroupLabel();
     if (stripLeadingWhiteSpace(text).foldCase().startsWith(
             prefixWithCaseFolded)) {
-      selectOption(listToOptionIndex(index), DeselectOtherOptions | UserDriven);
+      selectOption(listToOptionIndex(index),
+                   DeselectOtherOptions | DispatchChangeEvent | UserDriven);
       if (!usesMenuList())
         listBoxOnChange();
 
