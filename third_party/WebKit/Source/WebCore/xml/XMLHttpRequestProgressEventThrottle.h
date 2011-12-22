@@ -51,6 +51,7 @@ class XMLHttpRequestProgressEventThrottle : public TimerBase {
                              unsigned long long total);
   void dispatchEvent(PassRefPtr<Event>,
                      ProgressEventAction = DoNotFlushProgressEvent);
+  void dispatchEventAndLoadEnd(PassRefPtr<Event>);
 
   void suspend();
   void resume();
