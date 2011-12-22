@@ -79,7 +79,7 @@ PassRefPtr<FilterOperation> BasicComponentTransferFilterOperation::blend(
       static_cast<const BasicComponentTransferFilterOperation*>(from);
   double fromAmount = fromOp ? fromOp->amount() : passthroughAmount();
   return BasicComponentTransferFilterOperation::create(
-      fromAmount + (m_amount - fromAmount) * progress, m_type);
+      WebCore::blend(fromAmount, m_amount, progress), m_type);
 }
 
 double BasicComponentTransferFilterOperation::passthroughAmount() const {
@@ -88,6 +88,10 @@ double BasicComponentTransferFilterOperation::passthroughAmount() const {
       return 1;
     case INVERT:
       return 0;
+    case CONTRAST:
+      return 1;
+    case BRIGHTNESS:
+      return 1;
     default:
       ASSERT_NOT_REACHED();
       return 0;
@@ -113,9 +117,9 @@ PassRefPtr<FilterOperation> GammaFilterOperation::blend(
   double fromExponent = fromOp ? fromOp->exponent() : 1;
   double fromOffset = fromOp ? fromOp->offset() : 0;
   return GammaFilterOperation::create(
-      WebCore::blend(m_amplitude, fromAmplitude, progress),
-      WebCore::blend(m_exponent, fromExponent, progress),
-      WebCore::blend(m_offset, fromOffset, progress), m_type);
+      WebCore::blend(fromAmplitude, m_amplitude, progress),
+      WebCore::blend(fromExponent, m_exponent, progress),
+      WebCore::blend(fromOffset, m_offset, progress), m_type);
 }
 
 PassRefPtr<FilterOperation> BlurFilterOperation::blend(
@@ -159,10 +163,10 @@ PassRefPtr<FilterOperation> DropShadowFilterOperation::blend(
   Color fromColor = fromOp ? fromOp->color() : Color(Color::transparent);
 
   return DropShadowFilterOperation::create(
-      WebCore::blend(m_x, fromX, progress),
-      WebCore::blend(m_y, fromY, progress),
-      WebCore::blend(m_stdDeviation, fromStdDeviation, progress),
-      WebCore::blend(m_color, fromColor, progress), m_type);
+      WebCore::blend(fromX, m_x, progress),
+      WebCore::blend(fromY, m_y, progress),
+      WebCore::blend(fromStdDeviation, m_stdDeviation, progress),
+      WebCore::blend(fromColor, m_color, progress), m_type);
 }
 
 }  // namespace WebCore
