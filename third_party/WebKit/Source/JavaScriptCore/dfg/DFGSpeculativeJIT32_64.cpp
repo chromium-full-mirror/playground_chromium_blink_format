@@ -3502,7 +3502,7 @@ void SpeculativeJIT::compile(Node& node) {
                                         TrustedImm32(JSValue::NullTag)));
 
         m_jit.move(MacroAssembler::TrustedImmPtr(
-                       m_jit.globalObjectFor(node.codeOrigin)),
+                       m_jit.globalThisObjectFor(node.codeOrigin)),
                    scratchGPR);
         cellResult(scratchGPR, m_compileIndex);
         break;
