@@ -529,20 +529,14 @@ static Eina_Bool _ewk_view_smart_run_javascript_prompt(
 }
 
 // Event Handling //////////////////////////////////////////////////////
-static void _ewk_view_on_focus_in(void* data,
-                                  Evas* eventType,
-                                  Evas_Object* callback,
-                                  void* eventInfo) {
+static void _ewk_view_on_focus_in(void* data, Evas*, Evas_Object*, void*) {
   Ewk_View_Smart_Data* smartData = static_cast<Ewk_View_Smart_Data*>(data);
   EINA_SAFETY_ON_NULL_RETURN(smartData->api);
   EINA_SAFETY_ON_NULL_RETURN(smartData->api->focus_in);
   smartData->api->focus_in(smartData);
 }
 
-static void _ewk_view_on_focus_out(void* data,
-                                   Evas* eventType,
-                                   Evas_Object* callback,
-                                   void* eventInfo) {
+static void _ewk_view_on_focus_out(void* data, Evas*, Evas_Object*, void*) {
   Ewk_View_Smart_Data* smartData = static_cast<Ewk_View_Smart_Data*>(data);
   EINA_SAFETY_ON_NULL_RETURN(smartData->api);
   EINA_SAFETY_ON_NULL_RETURN(smartData->api->focus_out);
@@ -550,8 +544,8 @@ static void _ewk_view_on_focus_out(void* data,
 }
 
 static void _ewk_view_on_mouse_wheel(void* data,
-                                     Evas* eventType,
-                                     Evas_Object* callback,
+                                     Evas*,
+                                     Evas_Object*,
                                      void* eventInfo) {
   Evas_Event_Mouse_Wheel* wheelEvent =
       static_cast<Evas_Event_Mouse_Wheel*>(eventInfo);
@@ -562,8 +556,8 @@ static void _ewk_view_on_mouse_wheel(void* data,
 }
 
 static void _ewk_view_on_mouse_down(void* data,
-                                    Evas* eventType,
-                                    Evas_Object* callback,
+                                    Evas*,
+                                    Evas_Object*,
                                     void* eventInfo) {
   Evas_Event_Mouse_Down* downEvent =
       static_cast<Evas_Event_Mouse_Down*>(eventInfo);
@@ -574,8 +568,8 @@ static void _ewk_view_on_mouse_down(void* data,
 }
 
 static void _ewk_view_on_mouse_up(void* data,
-                                  Evas* eventType,
-                                  Evas_Object* callback,
+                                  Evas*,
+                                  Evas_Object*,
                                   void* eventInfo) {
   Evas_Event_Mouse_Up* upEvent = static_cast<Evas_Event_Mouse_Up*>(eventInfo);
   Ewk_View_Smart_Data* smartData = static_cast<Ewk_View_Smart_Data*>(data);
@@ -585,8 +579,8 @@ static void _ewk_view_on_mouse_up(void* data,
 }
 
 static void _ewk_view_on_mouse_move(void* data,
-                                    Evas* eventType,
-                                    Evas_Object* callback,
+                                    Evas*,
+                                    Evas_Object*,
                                     void* eventInfo) {
   Evas_Event_Mouse_Move* moveEvent =
       static_cast<Evas_Event_Mouse_Move*>(eventInfo);
@@ -597,8 +591,8 @@ static void _ewk_view_on_mouse_move(void* data,
 }
 
 static void _ewk_view_on_key_down(void* data,
-                                  Evas* eventType,
-                                  Evas_Object* callback,
+                                  Evas*,
+                                  Evas_Object*,
                                   void* eventInfo) {
   Evas_Event_Key_Down* downEvent = static_cast<Evas_Event_Key_Down*>(eventInfo);
   Ewk_View_Smart_Data* smartData = static_cast<Ewk_View_Smart_Data*>(data);
@@ -608,8 +602,8 @@ static void _ewk_view_on_key_down(void* data,
 }
 
 static void _ewk_view_on_key_up(void* data,
-                                Evas* eventType,
-                                Evas_Object* callback,
+                                Evas*,
+                                Evas_Object*,
                                 void* eventInfo) {
   Evas_Event_Key_Up* upEvent = static_cast<Evas_Event_Key_Up*>(eventInfo);
   Ewk_View_Smart_Data* smartData = static_cast<Ewk_View_Smart_Data*>(data);
