@@ -193,14 +193,13 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
 
   class AudioClientImpl : public WebKit::WebAudioSourceProviderClient {
    public:
-    AudioClientImpl() : m_client(0) {}
+    AudioClientImpl(WebCore::AudioSourceProviderClient* client)
+        : m_client(client) {}
 
     virtual ~AudioClientImpl() {}
 
     // WebAudioSourceProviderClient
     virtual void setFormat(size_t numberOfChannels, float sampleRate);
-
-    void wrap(WebCore::AudioSourceProviderClient* client) { m_client = client; }
 
    private:
     WebCore::AudioSourceProviderClient* m_client;
@@ -224,7 +223,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
 
    private:
     WebAudioSourceProvider* m_webAudioSourceProvider;
-    AudioClientImpl m_client;
+    OwnPtr<AudioClientImpl> m_client;
   };
 
   AudioSourceProviderImpl m_audioSourceProvider;
