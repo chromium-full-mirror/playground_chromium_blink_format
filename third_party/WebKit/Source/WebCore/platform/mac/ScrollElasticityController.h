@@ -39,9 +39,6 @@ class ScrollElasticityControllerClient {
   virtual ~ScrollElasticityControllerClient() {}
 
  public:
-  virtual bool isHorizontalScrollerPinnedToMinimumPosition() = 0;
-  virtual bool isHorizontalScrollerPinnedToMaximumPosition() = 0;
-
   virtual IntSize stretchAmount() = 0;
 
   virtual void startSnapRubberbandTimer() = 0;
@@ -68,11 +65,6 @@ class ScrollElasticityController {
   bool m_inScrollGesture;
   bool m_momentumScrollInProgress;
   bool m_ignoreMomentumScrolls;
-  bool m_scrollerInitiallyPinnedOnLeft;
-  bool m_scrollerInitiallyPinnedOnRight;
-
-  int m_cumulativeHorizontalScroll;
-  bool m_didCumulativeHorizontalScrollEverSwitchToOppositeDirectionOfPin;
 
   CFTimeInterval m_lastMomentumScrollTimestamp;
   FloatSize m_overflowScrollDelta;
