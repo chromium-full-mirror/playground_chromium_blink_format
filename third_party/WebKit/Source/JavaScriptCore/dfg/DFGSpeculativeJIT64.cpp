@@ -887,7 +887,7 @@ void SpeculativeJIT::nonSpeculativePeepholeStrictEq(Node& node,
     silentFillAllRegisters(resultGPR);
 
     addBranch(m_jit.branchTest32(
-                  invert ? JITCompiler::NonZero : JITCompiler::Zero, resultGPR),
+                  invert ? JITCompiler::Zero : JITCompiler::NonZero, resultGPR),
               taken);
   } else {
     m_jit.orPtr(arg1GPR, arg2GPR, resultGPR);
