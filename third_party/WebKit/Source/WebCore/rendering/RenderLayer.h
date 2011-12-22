@@ -486,7 +486,7 @@ class RenderLayer : public ScrollableArea
     PaintLayerPaintingOverlayScrollbars = 1 << 4
 #if ENABLE(CSS_FILTERS)
     ,
-    PaintLayerPaintingFilter = 1 << 5
+    PaintLayerAppliedFilters = 1 << 5
 #endif
   };
 
@@ -703,6 +703,14 @@ class RenderLayer : public ScrollableArea
                   RenderRegion* = 0,
                   OverlapTestRequestMap* = 0,
                   PaintLayerFlags = 0);
+  void paintLayerContents(RenderLayer* rootLayer,
+                          GraphicsContext*,
+                          const LayoutRect& paintDirtyRect,
+                          PaintBehavior,
+                          RenderObject* paintingRoot,
+                          RenderRegion* = 0,
+                          OverlapTestRequestMap* = 0,
+                          PaintLayerFlags = 0);
   void paintList(Vector<RenderLayer*>*,
                  RenderLayer* rootLayer,
                  GraphicsContext* p,
@@ -864,7 +872,7 @@ class RenderLayer : public ScrollableArea
 
 #if ENABLE(CSS_FILTERS)
   void updateOrRemoveFilterEffect();
-  void updateFilterBackingStore();
+  void updateFilterBackingStore(const FloatRect& filterRect);
 #endif
 
   void parentClipRects(
