@@ -61,9 +61,6 @@ class DrawingAreaImpl : public DrawingArea {
   }
   virtual void forceRepaint();
 
-  virtual void enableDisplayThrottling();
-  virtual void disableDisplayThrottling();
-
   virtual void didInstallPageOverlay();
   virtual void didUninstallPageOverlay();
   virtual void setPageOverlayNeedsDisplay(const WebCore::IntRect&);
@@ -152,12 +149,6 @@ class DrawingAreaImpl : public DrawingArea {
   // won't paint until painting has resumed again.
   bool m_isPaintingSuspended;
   bool m_alwaysUseCompositing;
-
-  // Whether we should throttle displays to a set update rate on the WebProcess
-  // side.
-  bool m_shouldThrottleDisplay;
-
-  double m_lastDisplayTime;
 
   RunLoop::Timer<DrawingAreaImpl> m_displayTimer;
   RunLoop::Timer<DrawingAreaImpl> m_exitCompositingTimer;
