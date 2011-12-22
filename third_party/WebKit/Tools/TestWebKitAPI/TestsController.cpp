@@ -26,6 +26,7 @@
 #include "config.h"
 #include "TestsController.h"
 
+#include <wtf/MainThread.h>
 #include <wtf/Threading.h>
 
 namespace TestWebKitAPI {
@@ -36,6 +37,8 @@ TestsController& TestsController::shared() {
 }
 
 TestsController::TestsController() {
+  WTF::initializeMainThread();
+
   // FIXME: We currently initialize threading here to avoid assertion failures
   // from
   // the ThreadRestrictionVerifier -
