@@ -37,6 +37,10 @@
 #include "FilterEffect.h"
 #include <wtf/RefPtr.h>
 
+namespace JSC {
+class ByteArray;
+}
+
 namespace WebCore {
 
 class CachedShader;
@@ -45,6 +49,7 @@ class CustomFilterShader;
 class Document;
 class DrawingBuffer;
 class GraphicsContext3D;
+class IntSize;
 class Texture;
 
 class FECustomFilter : public FilterEffect {
@@ -72,6 +77,13 @@ class FECustomFilter : public FilterEffect {
                  unsigned meshColumns,
                  CustomFilterOperation::MeshBoxType,
                  CustomFilterOperation::MeshType);
+
+  void initializeContext(const IntSize& contextSize);
+  void resizeContext(const IntSize& newContextSize);
+  void bindVertexAttribute(int attributeLocation,
+                           unsigned size,
+                           unsigned& offset);
+  void bindProgramAndBuffers(ByteArray* srcPixelArray);
 
   Document* m_document;
 

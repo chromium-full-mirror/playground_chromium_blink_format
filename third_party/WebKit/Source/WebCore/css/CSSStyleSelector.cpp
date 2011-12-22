@@ -5793,8 +5793,8 @@ PassRefPtr<CustomFilterOperation> CSSStyleSelector::createCustomFilterOperation(
           ? styleShader(shadersList->itemWithoutBoundsCheck(1))
           : 0;
 
-  unsigned meshRows = 0;
-  unsigned meshColumns = 0;
+  unsigned meshRows = 1;
+  unsigned meshColumns = 1;
   CustomFilterOperation::MeshBoxType meshBoxType =
       CustomFilterOperation::FILTER_BOX;
   CustomFilterOperation::MeshType meshType = CustomFilterOperation::ATTACHED;
