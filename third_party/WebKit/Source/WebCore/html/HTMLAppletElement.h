@@ -47,8 +47,10 @@ class HTMLAppletElement : public HTMLPlugInElement {
   void setupApplet() const;
   bool canEmbedJava() const;
 
-  virtual bool shouldRegisterAsNamedItem() const OVERRIDE { return true; }
-  virtual bool shouldRegisterAsExtraNamedItem() const OVERRIDE { return true; }
+  virtual void insertedIntoDocument();
+  virtual void removedFromDocument();
+
+  AtomicString m_id;
 };
 }
 

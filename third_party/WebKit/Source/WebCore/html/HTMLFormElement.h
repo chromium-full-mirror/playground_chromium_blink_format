@@ -137,8 +137,6 @@ class HTMLFormElement : public HTMLElement {
   virtual void willMoveToNewOwnerDocument();
   virtual void didMoveToNewOwnerDocument();
 
-  virtual bool shouldRegisterAsNamedItem() const OVERRIDE { return true; }
-
   void submit(Event*,
               bool activateSubmitButton,
               bool processingUserGesture,
@@ -180,6 +178,8 @@ class HTMLFormElement : public HTMLElement {
 
   bool m_wasMalformed;
   bool m_wasDemoted;
+
+  AtomicString m_name;
 };
 
 }  // namespace WebCore
