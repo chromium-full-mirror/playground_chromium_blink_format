@@ -68,8 +68,6 @@ class DrawingArea {
                       const WebCore::IntSize& scrollOffset) = 0;
 
   // FIXME: These should be pure virtual.
-  virtual void enableDisplayThrottling() {}
-  virtual void disableDisplayThrottling() {}
   virtual void pageBackgroundTransparencyChanged() {}
   virtual void forceRepaint() {}
   virtual void setLayerTreeStateIsFrozen(bool) {}
