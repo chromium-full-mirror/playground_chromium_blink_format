@@ -82,6 +82,8 @@ class HTMLFormControlElement : public HTMLElement,
 
   void setName(const AtomicString& name);
 
+  virtual const AtomicString& formControlName() const OVERRIDE;
+  virtual const AtomicString& formControlType() const OVERRIDE = 0;
   virtual bool isEnabledFormControl() const { return !disabled(); }
   virtual bool isReadOnlyFormControl() const { return readOnly(); }
 
@@ -132,7 +134,6 @@ class HTMLFormControlElement : public HTMLElement,
   virtual void removedFromDocument();
   virtual void willMoveToNewOwnerDocument();
 
-  virtual const AtomicString& formControlName() const;
   virtual bool supportsFocus() const;
   virtual bool isKeyboardFocusable(KeyboardEvent*) const;
   virtual bool isMouseFocusable() const;
@@ -147,8 +148,6 @@ class HTMLFormControlElement : public HTMLElement,
   virtual bool recalcWillValidate() const;
 
  private:
-  virtual const AtomicString& formControlType() const = 0;
-
   virtual void refFormAssociatedElement() { ref(); }
   virtual void derefFormAssociatedElement() { deref(); }
 
@@ -189,6 +188,10 @@ class HTMLFormControlElementWithState : public HTMLFormControlElement {
 
   virtual bool canContainRangeEndPoint() const { return false; }
 
+  bool shouldSaveAndRestoreFormControlState() const;
+  virtual bool saveFormControlState(String&) const { return false; }
+  virtual void restoreFormControlState(const String&) {}
+
  protected:
   HTMLFormControlElementWithState(const QualifiedName& tagName,
                                   Document*,
@@ -198,9 +201,6 @@ class HTMLFormControlElementWithState : public HTMLFormControlElement {
   virtual void finishParsingChildren();
   virtual void willMoveToNewOwnerDocument();
   virtual void didMoveToNewOwnerDocument();
-
- private:
-  virtual bool shouldSaveAndRestoreFormControlState() const;
 };
 
 }  // namespace
