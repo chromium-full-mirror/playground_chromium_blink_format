@@ -100,6 +100,7 @@ PassRefPtr<Document> XSLTProcessor::createDocumentFromSource(
       result->setTransformSourceDocument(oldDocument);
       result->setSecurityOrigin(oldDocument->securityOrigin());
       result->setCookieURL(oldDocument->cookieURL());
+      result->setFirstPartyForCookies(oldDocument->firstPartyForCookies());
     }
 
     frame->setDocument(result);
