@@ -146,7 +146,7 @@ class RenderInline : public RenderBoxModelObject {
                            HitTestAction);
 
   virtual bool requiresLayer() const {
-    return isRelPositioned() || isTransparent() || hasMask();
+    return isRelPositioned() || isTransparent() || hasMask() || hasFilter();
   }
 
   virtual LayoutUnit offsetLeft() const;

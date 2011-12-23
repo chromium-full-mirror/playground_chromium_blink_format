@@ -65,7 +65,6 @@ class RenderTableRow : public RenderBox {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
-  // The only time rows get a layer is when they have transparency.
   virtual bool requiresLayer() const {
     return isTransparent() || hasOverflowClip() || hasTransform() ||
            hasMask() || hasFilter();
