@@ -167,9 +167,11 @@ inline bool isFloat64ArrayPrediction(PredictedType value) {
 }
 
 inline bool isActionableMutableArrayPrediction(PredictedType value) {
-  return isArrayPrediction(value) || isByteArrayPrediction(value) ||
-         isInt8ArrayPrediction(value) || isInt16ArrayPrediction(value) ||
-         isInt32ArrayPrediction(value) || isUint8ArrayPrediction(value) ||
+  return isArrayPrediction(value) || isByteArrayPrediction(value)
+#if CPU(X86) || CPU(X86_64)
+         || isInt8ArrayPrediction(value) || isInt16ArrayPrediction(value)
+#endif
+         || isInt32ArrayPrediction(value) || isUint8ArrayPrediction(value) ||
          isUint16ArrayPrediction(value) || isUint32ArrayPrediction(value)
 #if CPU(X86) || CPU(X86_64)
          || isFloat32ArrayPrediction(value)
