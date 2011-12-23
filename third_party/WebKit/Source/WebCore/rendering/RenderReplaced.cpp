@@ -634,9 +634,6 @@ LayoutRect RenderReplaced::clippedOverflowRectForRepaint(
   }
 
   if (style()) {
-    if (style()->hasAppearance())
-      // The theme may wish to inflate the rect used when repainting.
-      theme()->adjustRepaintRect(this, r);
     if (v)
       r.inflate(style()->outlineSize());
   }
