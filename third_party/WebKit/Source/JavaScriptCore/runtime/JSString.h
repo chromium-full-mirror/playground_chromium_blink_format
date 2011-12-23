@@ -239,8 +239,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
   JSString* getIndex(ExecState*, unsigned);
   JSString* getIndexSlowCase(ExecState*, unsigned);
 
-  JSValue replaceCharacter(ExecState*, UChar, const UString& replacement);
-
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
