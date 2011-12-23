@@ -118,6 +118,8 @@ class HTMLElement : public StyledElement {
  private:
   virtual String nodeName() const;
 
+  void mapLanguageAttributeToLocale(Attribute*);
+
   void setContentEditable(Attribute*);
 
   virtual HTMLFormElement* virtualForm() const;
