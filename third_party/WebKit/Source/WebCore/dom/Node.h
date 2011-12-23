@@ -329,6 +329,7 @@ class Node : public EventTarget,
   virtual bool sheetLoaded() { return true; }
   virtual void startLoadingDynamicSheet() { ASSERT_NOT_REACHED(); }
 
+  bool hasName() const { return getFlag(HasNameFlag); }
   bool hasID() const { return getFlag(HasIDFlag); }
   bool hasClass() const { return getFlag(HasClassFlag); }
   bool active() const { return getFlag(IsActiveFlag); }
@@ -347,6 +348,7 @@ class Node : public EventTarget,
   }
   bool isLink() const { return getFlag(IsLinkFlag); }
 
+  void setHasName(bool f) { setFlag(f, HasNameFlag); }
   void setHasID(bool f) { setFlag(f, HasIDFlag); }
   void setHasClass(bool f) { setFlag(f, HasClassFlag); }
   void setChildNeedsStyleRecalc() { setFlag(ChildNeedsStyleRecalcFlag); }
@@ -743,6 +745,8 @@ class Node : public EventTarget,
     HasCustomWillOrDidRecalcStyleFlag = 1 << 28,
     HasCustomStyleForRendererFlag = 1 << 29,
 
+    HasNameFlag = 1 << 30,
+
 #if ENABLE(SVG)
     DefaultNodeFlags = IsParsingChildrenFinishedFlag |
                        IsStyleAttributeValidFlag |
@@ -752,7 +756,7 @@ class Node : public EventTarget,
 #endif
   };
 
-  // 2 bits remaining
+  // 1 bit remaining
 
   bool getFlag(NodeFlags mask) const { return m_nodeFlags & mask; }
   void setFlag(bool f, NodeFlags mask) const {
