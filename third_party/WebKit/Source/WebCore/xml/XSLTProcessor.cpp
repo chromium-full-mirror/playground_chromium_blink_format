@@ -28,6 +28,7 @@
 
 #include "DOMImplementation.h"
 #include "CachedResourceLoader.h"
+#include "ContentSecurityPolicy.h"
 #include "DocumentFragment.h"
 #include "Frame.h"
 #include "FrameLoader.h"
@@ -101,6 +102,8 @@ PassRefPtr<Document> XSLTProcessor::createDocumentFromSource(
       result->setSecurityOrigin(oldDocument->securityOrigin());
       result->setCookieURL(oldDocument->cookieURL());
       result->setFirstPartyForCookies(oldDocument->firstPartyForCookies());
+      result->contentSecurityPolicy()->copyStateFrom(
+          oldDocument->contentSecurityPolicy());
     }
 
     frame->setDocument(result);

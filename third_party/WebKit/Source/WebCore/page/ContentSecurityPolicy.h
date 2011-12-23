@@ -44,6 +44,8 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
   }
   ~ContentSecurityPolicy();
 
+  void copyStateFrom(const ContentSecurityPolicy*);
+
   enum HeaderType { ReportOnly, EnforcePolicy };
 
   void didReceiveHeader(const String&, HeaderType);
@@ -98,6 +100,7 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
   ScriptExecutionContext* m_scriptExecutionContext;
 
   bool m_reportOnly;
+  String m_header;
   OwnPtr<CSPDirective> m_defaultSrc;
   OwnPtr<CSPDirective> m_scriptSrc;
   OwnPtr<CSPDirective> m_objectSrc;
