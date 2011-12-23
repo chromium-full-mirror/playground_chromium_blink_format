@@ -206,6 +206,10 @@ class ResourceHandle : public RefCounted<ResourceHandle>
 
   void setDefersLoading(bool);
 
+#if PLATFORM(BLACKBERRY)
+  void pauseLoad(bool);
+#endif
+
   ResourceRequest& firstRequest();
   const String& lastHTTPMethod() const;
 
