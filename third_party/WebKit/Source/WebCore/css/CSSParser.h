@@ -80,7 +80,6 @@ class CSSParser {
   static bool parseSystemColor(RGBA32& color, const String&, Document*);
   PassRefPtr<CSSPrimitiveValue> parseValidPrimitive(int propId,
                                                     CSSParserValue*);
-  bool parseColor(CSSMutableStyleDeclaration*, const String&);
   bool parseDeclaration(CSSMutableStyleDeclaration*,
                         const String&,
                         RefPtr<CSSStyleSourceData>* = 0,
@@ -194,7 +193,7 @@ class CSSParser {
   bool parseColorFromValue(CSSParserValue*, RGBA32&);
   void parseSelector(const String&, Document* doc, CSSSelectorList&);
 
-  static bool parseColor(const String&, RGBA32& rgb, bool strict);
+  static bool fastParseColor(RGBA32&, const String&, bool strict);
 
   bool parseFontStyle(bool important);
   bool parseFontVariant(bool important);
@@ -397,6 +396,7 @@ class CSSParser {
 
  private:
   void setStyleSheet(CSSStyleSheet*);
+  void ensureCSSValuePool();
 
   void recheckAtKeyword(const UChar* str, int len);
 
@@ -432,6 +432,8 @@ class CSSParser {
 
   bool parseFontFaceSrcURI(CSSValueList*);
   bool parseFontFaceSrcLocal(CSSValueList*);
+
+  bool parseColor(const String&);
 
   UChar* m_data;
   UChar* yytext;
