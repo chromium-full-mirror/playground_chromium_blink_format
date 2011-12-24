@@ -53,6 +53,7 @@ class StyledElement : public Element {
   void addCSSProperty(Attribute*, int id, int value);
   void addCSSImageProperty(Attribute*, int propertyID, const String& url);
   void addCSSColor(Attribute*, int id, const String& color);
+  void removeCSSProperty(Attribute*, int id);
 
   static CSSMappedAttributeDeclaration* getMappedAttributeDecl(
       MappedAttributeEntry,

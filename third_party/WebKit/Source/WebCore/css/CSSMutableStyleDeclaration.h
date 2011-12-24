@@ -134,13 +134,6 @@ class CSSMutableStyleDeclaration : public CSSStyleDeclaration {
     removeProperty(propertyID, true, false);
   }
 
-  // setLengthProperty treats integers as pixels! (Needed for conversion of HTML
-  // attributes.)
-  void setLengthProperty(int propertyId, const String& value, bool important);
-  void setImageProperty(int propertyId,
-                        const String& url,
-                        bool important = false);
-
   // The following parses an entire new style declaration.
   void parseDeclaration(const String& styleDeclaration);
 
@@ -172,6 +165,9 @@ class CSSMutableStyleDeclaration : public CSSStyleDeclaration {
  protected:
   CSSMutableStyleDeclaration(CSSRule* parentRule);
   CSSMutableStyleDeclaration();
+
+  void setPropertyInternal(const CSSProperty&, CSSProperty* slot = 0);
+  String removeProperty(int propertyID, bool notifyChanged, bool returnText);
 
  private:
   CSSMutableStyleDeclaration(CSSRule* parentRule, const Vector<CSSProperty>&);
@@ -218,8 +214,6 @@ class CSSMutableStyleDeclaration : public CSSStyleDeclaration {
                    const String& value,
                    bool important,
                    bool notifyChanged);
-  void setPropertyInternal(const CSSProperty&, CSSProperty* slot = 0);
-  String removeProperty(int propertyID, bool notifyChanged, bool returnText);
   bool removeShorthandProperty(int propertyID, bool notifyChanged);
   bool removePropertiesInSet(const int* set,
                              unsigned length,

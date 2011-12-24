@@ -333,7 +333,8 @@ static bool parseColorValue(CSSMutableStyleDeclaration* declaration,
                             int propertyId,
                             const String& string,
                             bool important,
-                            bool strict) {
+                            bool strict,
+                            CSSStyleSheet* contextStyleSheet = 0) {
   if (!string.length())
     return false;
   if (!isColorPropertyID(propertyId))
@@ -354,7 +355,8 @@ static bool parseColorValue(CSSMutableStyleDeclaration* declaration,
     validPrimitive = true;
   }
 
-  CSSStyleSheet* styleSheet = declaration->parentStyleSheet();
+  CSSStyleSheet* styleSheet =
+      contextStyleSheet ? contextStyleSheet : declaration->parentStyleSheet();
   if (!styleSheet)
     return false;
   Document* document = styleSheet->findDocument();
@@ -424,7 +426,8 @@ static bool parseSimpleLengthValue(CSSMutableStyleDeclaration* declaration,
                                    int propertyId,
                                    const String& string,
                                    bool important,
-                                   bool strict) {
+                                   bool strict,
+                                   CSSStyleSheet* contextStyleSheet = 0) {
   const UChar* characters = string.characters();
   unsigned length = string.length();
   if (!characters || !length)
@@ -458,7 +461,8 @@ static bool parseSimpleLengthValue(CSSMutableStyleDeclaration* declaration,
   if (number < 0 && !acceptsNegativeNumbers)
     return false;
 
-  CSSStyleSheet* styleSheet = declaration->parentStyleSheet();
+  CSSStyleSheet* styleSheet =
+      contextStyleSheet ? contextStyleSheet : declaration->parentStyleSheet();
   if (!styleSheet)
     return false;
   Document* document = styleSheet->findDocument();
@@ -469,6 +473,25 @@ static bool parseSimpleLengthValue(CSSMutableStyleDeclaration* declaration,
                        important);
   declaration->addParsedProperty(property);
   return true;
+}
+
+bool CSSParser::parseMappedAttributeValue(
+    CSSMappedAttributeDeclaration* declaration,
+    StyledElement* element,
+    int propertyId,
+    const String& value) {
+  ASSERT(declaration);
+  ASSERT(element);
+  ASSERT(element->document());
+  CSSStyleSheet* elementSheet = element->document()->elementSheet();
+  if (parseSimpleLengthValue(declaration, propertyId, value, false, false,
+                             elementSheet))
+    return true;
+  if (parseColorValue(declaration, propertyId, value, false, false,
+                      elementSheet))
+    return true;
+  CSSParser parser(false);
+  return parser.parseValue(declaration, propertyId, value, false, elementSheet);
 }
 
 bool CSSParser::parseValue(CSSMutableStyleDeclaration* declaration,
@@ -488,8 +511,12 @@ bool CSSParser::parseValue(CSSMutableStyleDeclaration* declaration,
 bool CSSParser::parseValue(CSSMutableStyleDeclaration* declaration,
                            int propertyId,
                            const String& string,
-                           bool important) {
-  setStyleSheet(declaration->parentStyleSheet());
+                           bool important,
+                           CSSStyleSheet* contextStyleSheet) {
+  if (contextStyleSheet)
+    setStyleSheet(contextStyleSheet);
+  else
+    setStyleSheet(declaration->parentStyleSheet());
 
   setupParser("@-webkit-value{", string, "} ");
 

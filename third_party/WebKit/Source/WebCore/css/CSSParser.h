@@ -42,6 +42,7 @@
 namespace WebCore {
 
 class CSSBorderImageSliceValue;
+class CSSMappedAttributeDeclaration;
 class CSSMutableStyleDeclaration;
 class CSSPrimitiveValue;
 class CSSValuePool;
@@ -52,12 +53,13 @@ class CSSSelectorList;
 class CSSStyleSheet;
 class CSSValue;
 class CSSValueList;
+class CSSWrapShape;
 class Document;
 class MediaList;
 class MediaQueryExp;
+class StyledElement;
 class WebKitCSSKeyframeRule;
 class WebKitCSSKeyframesRule;
-class CSSWrapShape;
 
 class CSSParser {
  public:
@@ -85,6 +87,11 @@ class CSSParser {
                         RefPtr<CSSStyleSourceData>* = 0,
                         CSSStyleSheet* contextStyleSheet = 0);
   bool parseMediaQuery(MediaList*, const String&);
+
+  static bool parseMappedAttributeValue(CSSMappedAttributeDeclaration*,
+                                        StyledElement*,
+                                        int propertyId,
+                                        const String&);
 
   Document* findDocument() const;
 
@@ -414,7 +421,8 @@ class CSSParser {
   bool parseValue(CSSMutableStyleDeclaration*,
                   int propId,
                   const String&,
-                  bool important);
+                  bool important,
+                  CSSStyleSheet* contextStyleSheet = 0);
 
   enum SizeParameterType {
     None,
