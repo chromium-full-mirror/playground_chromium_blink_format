@@ -68,7 +68,7 @@ class AllowDatabaseMainThreadBridge
   static PassRefPtr<AllowDatabaseMainThreadBridge> create(
       WebCore::WorkerLoaderProxy* workerLoaderProxy,
       const String& mode,
-      WebCommonWorkerClient* commonClient,
+      NewWebCommonWorkerClient* commonClient,
       WebFrame* frame,
       const String& name,
       const String& displayName,
@@ -98,7 +98,7 @@ class AllowDatabaseMainThreadBridge
  private:
   AllowDatabaseMainThreadBridge(WebCore::WorkerLoaderProxy* workerLoaderProxy,
                                 const String& mode,
-                                WebCommonWorkerClient* commonClient,
+                                NewWebCommonWorkerClient* commonClient,
                                 WebFrame* frame,
                                 const String& name,
                                 const String& displayName,
@@ -113,7 +113,7 @@ class AllowDatabaseMainThreadBridge
   static void allowDatabaseTask(
       WebCore::ScriptExecutionContext* context,
       const String mode,
-      WebCommonWorkerClient* commonClient,
+      NewWebCommonWorkerClient* commonClient,
       WebFrame* frame,
       const String name,
       const String displayName,
@@ -137,7 +137,7 @@ class AllowDatabaseMainThreadBridge
   WebCore::WorkerLoaderProxy* m_workerLoaderProxy;
 };
 
-bool allowDatabaseForWorker(WebCommonWorkerClient* commonClient,
+bool allowDatabaseForWorker(NewWebCommonWorkerClient* commonClient,
                             WebFrame* frame,
                             const WebString& name,
                             const WebString& displayName,
@@ -198,8 +198,9 @@ bool DatabaseObserver::canEstablishDatabase(
         static_cast<WorkerContext*>(scriptExecutionContext);
     WorkerLoaderProxy* workerLoaderProxy =
         &workerContext->thread()->workerLoaderProxy();
-    WebWorkerBase* webWorker = static_cast<WebWorkerBase*>(workerLoaderProxy);
-    return allowDatabaseForWorker(webWorker->commonClient(),
+    NewWebWorkerBase* webWorker =
+        static_cast<NewWebWorkerBase*>(workerLoaderProxy);
+    return allowDatabaseForWorker(webWorker->newCommonClient(),
                                   webWorker->view()->mainFrame(), name,
                                   displayName, estimatedSize);
 #else
