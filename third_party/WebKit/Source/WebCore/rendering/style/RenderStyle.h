@@ -427,7 +427,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
       const RenderStyle* parentStyle);
   static PassRefPtr<RenderStyle> clone(const RenderStyle*);
 
-  ~RenderStyle();
+  ~RenderStyle() {}
 
   void inheritFrom(const RenderStyle* inheritParent);
   void copyNonInheritedFrom(const RenderStyle*);
