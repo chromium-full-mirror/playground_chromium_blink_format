@@ -72,9 +72,7 @@ class FontFaceStyleDeclaration : public CSSElementStyleDeclaration {
 
  private:
   FontFaceStyleDeclaration(SVGFontFaceElement* element)
-      : CSSElementStyleDeclaration(/* isInline */ false) {
-    setElement(element);
-  }
+      : CSSElementStyleDeclaration(element, /* isInline */ false) {}
 };
 
 inline SVGFontFaceElement::SVGFontFaceElement(const QualifiedName& tagName,
