@@ -3513,7 +3513,7 @@ void AccessibilityRenderObject::childrenChanged() {
 
     // If this element is an ARIA text control, notify the AT of changes.
     if (parent->isARIATextControl() && !parent->isNativeTextControl() &&
-        !parent->node()->isContentEditable())
+        !parent->node()->rendererIsEditable())
       axObjectCache()->postNotification(parent, parent->document(),
                                         AXObjectCache::AXValueChanged, true);
   }
