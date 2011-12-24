@@ -37,14 +37,16 @@ namespace WebCore {
 
 static void mouseEventModifiersFromQtKeyboardModifiers(
     Qt::KeyboardModifiers keyboardModifiers,
-    bool& altKey,
-    bool& ctrlKey,
-    bool& metaKey,
-    bool& shiftKey) {
-  altKey = keyboardModifiers & Qt::AltModifier;
-  ctrlKey = keyboardModifiers & Qt::ControlModifier;
-  metaKey = keyboardModifiers & Qt::MetaModifier;
-  shiftKey = keyboardModifiers & Qt::ShiftModifier;
+    unsigned& modifiers) {
+  modifiers = 0;
+  if (keyboardModifiers & Qt::ShiftModifier)
+    modifiers |= PlatformEvent::ShiftKey;
+  if (keyboardModifiers & Qt::ControlModifier)
+    modifiers |= PlatformEvent::CtrlKey;
+  if (keyboardModifiers & Qt::AltModifier)
+    modifiers |= PlatformEvent::AltKey;
+  if (keyboardModifiers & Qt::MetaModifier)
+    modifiers |= PlatformEvent::MetaKey;
 }
 
 static void mouseEventTypeAndMouseButtonFromQEvent(
@@ -133,8 +135,7 @@ PlatformMouseEvent::PlatformMouseEvent(QGraphicsSceneMouseEvent* event,
   m_globalPosition = IntPoint(event->screenPos());
 
   m_clickCount = clickCount;
-  mouseEventModifiersFromQtKeyboardModifiers(event->modifiers(), m_altKey,
-                                             m_ctrlKey, m_metaKey, m_shiftKey);
+  mouseEventModifiersFromQtKeyboardModifiers(event->modifiers(), m_modifiers);
 }
 #endif  // QT_NO_GRAPHICSVIEW
 
@@ -163,8 +164,7 @@ PlatformMouseEvent::PlatformMouseEvent(QInputEvent* event, int clickCount) {
   }
 
   m_clickCount = clickCount;
-  mouseEventModifiersFromQtKeyboardModifiers(event->modifiers(), m_altKey,
-                                             m_ctrlKey, m_metaKey, m_shiftKey);
+  mouseEventModifiersFromQtKeyboardModifiers(event->modifiers(), m_modifiers);
 }
 }
 

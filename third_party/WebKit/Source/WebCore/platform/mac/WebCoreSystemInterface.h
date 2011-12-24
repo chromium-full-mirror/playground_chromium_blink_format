@@ -201,6 +201,7 @@ extern void (*wkGetWheelEventDeltas)(NSEvent*,
                                      float* deltaX,
                                      float* deltaY,
                                      BOOL* continuous);
+extern UInt8 (*wkGetNSEventKeyChar)(NSEvent*);
 extern BOOL (*wkHitTestMediaUIPart)(int part,
                                     int themeStyle,
                                     CGRect bounds,
