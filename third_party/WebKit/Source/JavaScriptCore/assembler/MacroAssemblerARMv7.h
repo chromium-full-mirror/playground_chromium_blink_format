@@ -479,6 +479,8 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     }
   }
 
+  void load16Signed(ArmAddress, RegisterID) { unreachableForPlatform(); }
+
   void load8(ArmAddress address, RegisterID dest) {
     if (address.type == ArmAddress::HasIndex)
       m_assembler.ldrb(dest, address.base, address.u.index, address.u.scale);
@@ -492,6 +494,8 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
       m_assembler.ldrb(dest, address.base, address.u.offset, true, false);
     }
   }
+
+  void load8Signed(ArmAddress, RegisterID) { unreachableForPlatform(); }
 
   void store32(RegisterID src, ArmAddress address) {
     if (address.type == ArmAddress::HasIndex)
@@ -562,9 +566,13 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     load8(setupArmAddress(address), dest);
   }
 
+  void load8Signed(ImplicitAddress, RegisterID) { unreachableForPlatform(); }
+
   void load8(BaseIndex address, RegisterID dest) {
     load8(setupArmAddress(address), dest);
   }
+
+  void load8Signed(BaseIndex, RegisterID) { unreachableForPlatform(); }
 
   DataLabel32 load32WithAddressOffsetPatch(Address address, RegisterID dest) {
     DataLabel32 label =
@@ -604,6 +612,8 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
                      address.scale);
   }
 
+  void load16Signed(BaseIndex, RegisterID) { unreachableForPlatform(); }
+
   void load16(ImplicitAddress address, RegisterID dest) {
     ARMThumbImmediate armImm = ARMThumbImmediate::makeUInt12(address.offset);
     if (armImm.isValid())
@@ -613,6 +623,8 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
       m_assembler.ldrh(dest, address.base, dataTempRegister);
     }
   }
+
+  void load16Signed(ImplicitAddress, RegisterID) { unreachableForPlatform(); }
 
   DataLabel32 store32WithAddressOffsetPatch(RegisterID src, Address address) {
     DataLabel32 label =
