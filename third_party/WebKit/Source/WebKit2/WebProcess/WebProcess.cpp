@@ -1039,8 +1039,9 @@ void WebProcess::downloadRequest(uint64_t downloadID,
   WebPage* initiatingPage = initiatingPageID ? webPage(initiatingPageID) : 0;
 
   ResourceRequest requestWithOriginalURL = request;
-  initiatingPage->mainFrame()->loader()->setOriginalURLForDownloadRequest(
-      requestWithOriginalURL);
+  if (initiatingPage)
+    initiatingPage->mainFrame()->loader()->setOriginalURLForDownloadRequest(
+        requestWithOriginalURL);
 
   DownloadManager::shared().startDownload(downloadID, initiatingPage,
                                           requestWithOriginalURL);
