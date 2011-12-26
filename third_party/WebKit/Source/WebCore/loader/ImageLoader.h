@@ -49,7 +49,7 @@ class ImageLoader : public CachedImageClient {
   // behavior).
   void updateFromElementIgnoringPreviousError();
 
-  void elementWillMoveToNewOwnerDocument();
+  void elementDidMoveToNewDocument();
 
   Element* element() const { return m_element; }
   bool imageComplete() const { return m_imageComplete; }

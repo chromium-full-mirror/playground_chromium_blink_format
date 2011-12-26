@@ -507,9 +507,9 @@ void HTMLObjectElement::addSubresourceAttributeURLs(
     addSubresourceURL(urls, document()->completeURL(useMap));
 }
 
-void HTMLObjectElement::willMoveToNewOwnerDocument() {
-  FormAssociatedElement::willMoveToNewOwnerDocument();
-  HTMLPlugInImageElement::willMoveToNewOwnerDocument();
+void HTMLObjectElement::didMoveToNewDocument(Document* oldDocument) {
+  FormAssociatedElement::didMoveToNewDocument(oldDocument);
+  HTMLPlugInImageElement::didMoveToNewDocument(oldDocument);
 }
 
 void HTMLObjectElement::insertedIntoTree(bool deep) {

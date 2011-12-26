@@ -80,7 +80,7 @@ class HTMLObjectElement : public HTMLPlugInImageElement,
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
   virtual void insertedIntoDocument();
   virtual void removedFromDocument();
-  virtual void willMoveToNewOwnerDocument();
+  virtual void didMoveToNewDocument(Document* oldDocument) OVERRIDE;
 
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,

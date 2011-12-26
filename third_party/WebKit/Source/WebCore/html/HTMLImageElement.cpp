@@ -340,9 +340,9 @@ void HTMLImageElement::addSubresourceAttributeURLs(
   addSubresourceURL(urls, document()->completeURL(getAttribute(usemapAttr)));
 }
 
-void HTMLImageElement::willMoveToNewOwnerDocument() {
-  m_imageLoader.elementWillMoveToNewOwnerDocument();
-  HTMLElement::willMoveToNewOwnerDocument();
+void HTMLImageElement::didMoveToNewDocument(Document* oldDocument) {
+  m_imageLoader.elementDidMoveToNewDocument();
+  HTMLElement::didMoveToNewDocument(oldDocument);
 }
 
 bool HTMLImageElement::isServerMap() const {

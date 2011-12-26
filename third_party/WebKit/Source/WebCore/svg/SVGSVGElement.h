@@ -130,8 +130,7 @@ class SVGSVGElement : public SVGStyledLocatableElement,
   Element* getElementById(const AtomicString&) const;
 
  protected:
-  virtual void willMoveToNewOwnerDocument();
-  virtual void didMoveToNewOwnerDocument();
+  virtual void didMoveToNewDocument(Document* oldDocument) OVERRIDE;
 
  private:
   SVGSVGElement(const QualifiedName&, Document*);

@@ -132,7 +132,7 @@ class HTMLFormControlElement : public HTMLElement,
   virtual void removedFromTree(bool deep);
   virtual void insertedIntoDocument();
   virtual void removedFromDocument();
-  virtual void willMoveToNewOwnerDocument();
+  virtual void didMoveToNewDocument(Document* oldDocument) OVERRIDE;
 
   virtual bool supportsFocus() const;
   virtual bool isKeyboardFocusable(KeyboardEvent*) const;
@@ -199,8 +199,7 @@ class HTMLFormControlElementWithState : public HTMLFormControlElement {
 
   virtual bool shouldAutocomplete() const;
   virtual void finishParsingChildren();
-  virtual void willMoveToNewOwnerDocument();
-  virtual void didMoveToNewOwnerDocument();
+  virtual void didMoveToNewDocument(Document* oldDocument) OVERRIDE;
 };
 
 }  // namespace

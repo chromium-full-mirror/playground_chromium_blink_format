@@ -189,9 +189,9 @@ void HTMLFormControlElement::attach() {
   resumePostAttachCallbacks();
 }
 
-void HTMLFormControlElement::willMoveToNewOwnerDocument() {
-  FormAssociatedElement::willMoveToNewOwnerDocument();
-  HTMLElement::willMoveToNewOwnerDocument();
+void HTMLFormControlElement::didMoveToNewDocument(Document* oldDocument) {
+  FormAssociatedElement::didMoveToNewDocument(oldDocument);
+  HTMLElement::didMoveToNewDocument(oldDocument);
 }
 
 void HTMLFormControlElement::insertedIntoTree(bool deep) {
@@ -476,14 +476,12 @@ HTMLFormControlElementWithState::~HTMLFormControlElementWithState() {
   document()->unregisterFormElementWithState(this);
 }
 
-void HTMLFormControlElementWithState::willMoveToNewOwnerDocument() {
-  document()->unregisterFormElementWithState(this);
-  HTMLFormControlElement::willMoveToNewOwnerDocument();
-}
-
-void HTMLFormControlElementWithState::didMoveToNewOwnerDocument() {
+void HTMLFormControlElementWithState::didMoveToNewDocument(
+    Document* oldDocument) {
+  if (oldDocument)
+    oldDocument->unregisterFormElementWithState(this);
   document()->registerFormElementWithState(this);
-  HTMLFormControlElement::didMoveToNewOwnerDocument();
+  HTMLFormControlElement::didMoveToNewDocument(oldDocument);
 }
 
 bool HTMLFormControlElementWithState::shouldAutocomplete() const {
