@@ -777,10 +777,6 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
                    AssemblyHelpers::payloadFor((VirtualRegister)(
                        inlineCallFrame->stackOffset + RegisterFile::ReturnPC)));
     m_jit.store32(
-        AssemblyHelpers::Imm32(JSValue::Int32Tag),
-        AssemblyHelpers::tagFor((VirtualRegister)(
-            inlineCallFrame->stackOffset + RegisterFile::ArgumentCount)));
-    m_jit.store32(
         AssemblyHelpers::Imm32(inlineCallFrame->arguments.size()),
         AssemblyHelpers::payloadFor((VirtualRegister)(
             inlineCallFrame->stackOffset + RegisterFile::ArgumentCount)));

@@ -956,7 +956,6 @@ class SpeculativeJIT {
                                        static_cast<int>(sizeof(Register)));
   }
 
-#if USE(JSVALUE32_64)
   MacroAssembler::Address callFrameTagSlot(int slot) {
     return MacroAssembler::Address(
         GPRInfo::callFrameRegister,
@@ -990,7 +989,6 @@ class SpeculativeJIT {
                 static_cast<int>(sizeof(Register)) +
             OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
   }
-#endif
 
   void emitCall(Node&);
 

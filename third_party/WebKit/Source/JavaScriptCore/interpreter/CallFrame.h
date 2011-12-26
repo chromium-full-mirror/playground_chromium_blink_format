@@ -215,7 +215,7 @@ class ExecState : private Register {
   // Access to arguments.
   size_t argumentCount() const { return argumentCountIncludingThis() - 1; }
   size_t argumentCountIncludingThis() const {
-    return this[RegisterFile::ArgumentCount].i();
+    return this[RegisterFile::ArgumentCount].payload();
   }
   static int argumentOffset(size_t argument) {
     return s_firstArgumentOffset - argument;
@@ -262,8 +262,7 @@ class ExecState : private Register {
   }
 
   void setArgumentCountIncludingThis(int count) {
-    static_cast<Register*>(this)[RegisterFile::ArgumentCount] =
-        Register::withInt(count);
+    static_cast<Register*>(this)[RegisterFile::ArgumentCount].payload() = count;
   }
   void setCallee(JSObject* callee) {
     static_cast<Register*>(this)[RegisterFile::Callee] =

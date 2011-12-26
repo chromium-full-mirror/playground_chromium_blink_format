@@ -165,8 +165,6 @@ void JIT::compileLoadVarargs(Instruction* instruction) {
         regT3));
 
     // Initialize ArgumentCount.
-    store32(TrustedImm32(JSValue::Int32Tag),
-            tagFor(RegisterFile::ArgumentCount, regT3));
     store32(regT2, payloadFor(RegisterFile::ArgumentCount, regT3));
 
     // Initialize 'this'.
@@ -269,8 +267,6 @@ void JIT::compileOpCall(OpcodeID opcodeID,
     addPtr(TrustedImm32(registerOffset * sizeof(Register)), callFrameRegister,
            regT3);
 
-    store32(TrustedImm32(JSValue::Int32Tag),
-            tagFor(RegisterFile::ArgumentCount, regT3));
     store32(TrustedImm32(argCount),
             payloadFor(RegisterFile::ArgumentCount, regT3));
   }  // regT3 holds newCallFrame with ArgumentCount initialized.

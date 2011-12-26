@@ -725,10 +725,9 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
     m_jit.storePtr(AssemblyHelpers::TrustedImmPtr(jumpTarget),
                    AssemblyHelpers::addressFor((VirtualRegister)(
                        inlineCallFrame->stackOffset + RegisterFile::ReturnPC)));
-    m_jit.storePtr(
-        AssemblyHelpers::TrustedImmPtr(
-            JSValue::encode(jsNumber(inlineCallFrame->arguments.size()))),
-        AssemblyHelpers::addressFor((VirtualRegister)(
+    m_jit.store32(
+        AssemblyHelpers::TrustedImm32(inlineCallFrame->arguments.size()),
+        AssemblyHelpers::payloadFor((VirtualRegister)(
             inlineCallFrame->stackOffset + RegisterFile::ArgumentCount)));
     m_jit.storePtr(
         AssemblyHelpers::TrustedImmPtr(inlineCallFrame->callee.get()),

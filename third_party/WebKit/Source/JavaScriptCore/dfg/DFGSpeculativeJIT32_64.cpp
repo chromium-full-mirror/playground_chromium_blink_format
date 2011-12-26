@@ -1032,8 +1032,6 @@ void SpeculativeJIT::emitCall(Node& node) {
 
   m_jit.store32(MacroAssembler::TrustedImm32(numPassedArgs + dummyThisArgument),
                 callFramePayloadSlot(RegisterFile::ArgumentCount));
-  m_jit.store32(MacroAssembler::TrustedImm32(JSValue::Int32Tag),
-                callFrameTagSlot(RegisterFile::ArgumentCount));
   m_jit.storePtr(GPRInfo::callFrameRegister,
                  callFramePayloadSlot(RegisterFile::CallerFrame));
   m_jit.store32(calleePayloadGPR, callFramePayloadSlot(RegisterFile::Callee));
