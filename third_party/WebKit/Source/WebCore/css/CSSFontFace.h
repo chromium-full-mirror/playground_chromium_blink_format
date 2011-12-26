@@ -27,6 +27,7 @@
 #define CSSFontFace_h
 
 #include "FontTraitsMask.h"
+#include <wtf/Forward.h>
 #include <wtf/HashSet.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
@@ -46,7 +47,6 @@ class CSSFontFace : public RefCounted<CSSFontFace> {
                                         bool isLocalFallback = false) {
     return adoptRef(new CSSFontFace(traitsMask, isLocalFallback));
   }
-  ~CSSFontFace();
 
   FontTraitsMask traitsMask() const { return m_traitsMask; }
 
@@ -65,7 +65,7 @@ class CSSFontFace : public RefCounted<CSSFontFace> {
 
   bool isLocalFallback() const { return m_isLocalFallback; }
 
-  void addSource(CSSFontFaceSource*);
+  void addSource(PassOwnPtr<CSSFontFaceSource>);
 
   void fontLoaded(CSSFontFaceSource*);
 
@@ -97,7 +97,7 @@ class CSSFontFace : public RefCounted<CSSFontFace> {
   FontTraitsMask m_traitsMask;
   Vector<UnicodeRange> m_ranges;
   HashSet<CSSSegmentedFontFace*> m_segmentedFontFaces;
-  Vector<CSSFontFaceSource*> m_sources;
+  Vector<OwnPtr<CSSFontFaceSource>> m_sources;
   CSSFontFaceSource* m_activeSource;
   bool m_isLocalFallback;
 };
