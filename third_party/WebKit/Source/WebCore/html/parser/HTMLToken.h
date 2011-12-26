@@ -46,7 +46,7 @@ class HTMLTokenTypes {
     WTF_MAKE_NONCOPYABLE(DoctypeData);
 
    public:
-    DoctypeData() : DoctypeDataBase(), m_forceQuirks(false) {}
+    DoctypeData() : m_forceQuirks(false) {}
 
     bool m_forceQuirks;
   };

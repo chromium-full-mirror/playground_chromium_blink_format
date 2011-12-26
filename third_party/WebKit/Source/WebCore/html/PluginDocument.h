@@ -31,6 +31,7 @@ namespace WebCore {
 
 class Node;
 class Widget;
+
 class PluginDocument : public HTMLDocument {
  public:
   static PassRefPtr<PluginDocument> create(Frame* frame, const KURL& url) {
@@ -42,9 +43,7 @@ class PluginDocument : public HTMLDocument {
   Widget* pluginWidget();
   Node* pluginNode();
 
-  virtual bool isPluginDocument() const { return true; }
-
-  virtual void detach();
+  virtual void detach() OVERRIDE;
 
   void cancelManualPluginLoad();
 
@@ -53,7 +52,8 @@ class PluginDocument : public HTMLDocument {
  private:
   PluginDocument(Frame*, const KURL&);
 
-  virtual PassRefPtr<DocumentParser> createParser();
+  virtual PassRefPtr<DocumentParser> createParser() OVERRIDE;
+  virtual bool isPluginDocument() const OVERRIDE { return true; }
 
   void setShouldLoadPluginManually(bool loadManually) {
     m_shouldLoadPluginManually = loadManually;
