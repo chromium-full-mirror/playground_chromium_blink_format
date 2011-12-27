@@ -59,15 +59,12 @@ Canvas2DLayerChromium::Canvas2DLayerChromium(GraphicsContext3D* context,
       m_context(context),
       m_size(size),
       m_backTextureId(0),
-      m_fbo(0),
-      m_useDoubleBuffering(CCProxy::hasImplThread()) {
-  if (m_useDoubleBuffering)
-    GLC(m_context, m_fbo = m_context->createFramebuffer());
+      m_fbo(0) {
+  GLC(m_context, m_fbo = m_context->createFramebuffer());
 }
 
 Canvas2DLayerChromium::~Canvas2DLayerChromium() {
-  if (m_useDoubleBuffering && m_fbo)
-    GLC(m_context, m_context->deleteFramebuffer(m_fbo));
+  GLC(m_context, m_context->deleteFramebuffer(m_fbo));
 }
 
 void Canvas2DLayerChromium::setTextureId(unsigned textureId) {
@@ -92,8 +89,7 @@ void Canvas2DLayerChromium::paintContentsIfDirty() {
   if (!drawsContent())
     return;
 
-  if (m_useDoubleBuffering)
-    m_frontTexture->reserve(m_size, GraphicsContext3D::RGBA);
+  m_frontTexture->reserve(m_size, GraphicsContext3D::RGBA);
 
   if (!needsDisplay())
     return;
@@ -120,7 +116,7 @@ void Canvas2DLayerChromium::setLayerTreeHost(CCLayerTreeHost* host) {
 }
 
 void Canvas2DLayerChromium::setTextureManager(TextureManager* textureManager) {
-  if (textureManager && m_useDoubleBuffering)
+  if (textureManager)
     m_frontTexture = ManagedTexture::create(textureManager);
   else
     m_frontTexture.clear();
@@ -129,7 +125,7 @@ void Canvas2DLayerChromium::setTextureManager(TextureManager* textureManager) {
 void Canvas2DLayerChromium::updateCompositorResources(
     GraphicsContext3D* context,
     CCTextureUpdater& updater) {
-  if (!m_backTextureId || !m_frontTexture ||
+  if (!m_backTextureId ||
       !m_frontTexture->isValid(m_size, GraphicsContext3D::RGBA))
     return;
 
@@ -140,13 +136,9 @@ void Canvas2DLayerChromium::updateCompositorResources(
       context->framebufferTexture2D(
           GraphicsContext3D::FRAMEBUFFER, GraphicsContext3D::COLOR_ATTACHMENT0,
           GraphicsContext3D::TEXTURE_2D, m_backTextureId, 0));
-  // FIXME: The copy operation will fail if the m_backTexture is allocated as
-  // BGRA since glCopyTex(Sub)Image2D doesn't
-  //        support the BGRA format. See bug
-  //        https://bugs.webkit.org/show_bug.cgi?id=75142
-  GLC(context,
-      context->copyTexSubImage2D(GraphicsContext3D::TEXTURE_2D, 0, 0, 0, 0, 0,
-                                 m_size.width(), m_size.height()));
+  GLC(context, context->copyTexImage2D(GraphicsContext3D::TEXTURE_2D, 0,
+                                       GraphicsContext3D::RGBA, 0, 0,
+                                       m_size.width(), m_size.height(), 0));
   GLC(context, context->bindFramebuffer(GraphicsContext3D::FRAMEBUFFER, 0));
   GLC(context, context->flush());
 }
@@ -155,20 +147,15 @@ void Canvas2DLayerChromium::pushPropertiesTo(CCLayerImpl* layer) {
   CanvasLayerChromium::pushPropertiesTo(layer);
 
   CCCanvasLayerImpl* canvasLayer = static_cast<CCCanvasLayerImpl*>(layer);
-  if (m_useDoubleBuffering)
-    canvasLayer->setTextureId(m_frontTexture->textureId());
-  else
-    canvasLayer->setTextureId(m_backTextureId);
+  canvasLayer->setTextureId(m_frontTexture->textureId());
 }
 
 void Canvas2DLayerChromium::unreserveContentsTexture() {
-  if (m_useDoubleBuffering)
-    m_frontTexture->unreserve();
+  m_frontTexture->unreserve();
 }
 
 void Canvas2DLayerChromium::cleanupResources() {
-  if (m_useDoubleBuffering)
-    m_frontTexture.clear();
+  m_frontTexture.clear();
 }
 }
 
