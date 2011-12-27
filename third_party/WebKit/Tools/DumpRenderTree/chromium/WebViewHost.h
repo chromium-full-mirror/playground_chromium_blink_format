@@ -55,6 +55,7 @@ class WebDeviceOrientationClientMock;
 class WebGeolocationClient;
 class WebGeolocationClientMock;
 class WebGeolocationServiceMock;
+class WebSharedWorkerClient;
 class WebSpeechInputController;
 class WebSpeechInputControllerMock;
 class WebSpeechInputListener;
@@ -216,7 +217,7 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   virtual WebKit::WebPlugin* createPlugin(WebKit::WebFrame*,
                                           const WebKit::WebPluginParams&);
   virtual WebKit::WebWorker* createWorker(WebKit::WebFrame*,
-                                          WebKit::WebWorkerClient*);
+                                          WebKit::WebSharedWorkerClient*);
   virtual WebKit::WebMediaPlayer* createMediaPlayer(
       WebKit::WebFrame*,
       WebKit::WebMediaPlayerClient*);

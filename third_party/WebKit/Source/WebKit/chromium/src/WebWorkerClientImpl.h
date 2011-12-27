@@ -59,8 +59,8 @@ class WebFrameImpl;
 // In essence, this class wraps WorkerMessagingProxy.
 class WebWorkerClientImpl : public WebCore::WorkerContextProxy,
                             public WebCore::WorkerObjectProxy,
-                            public NewWebWorkerBase,
-                            public NewWebCommonWorkerClient {
+                            public WebWorkerBase,
+                            public WebCommonWorkerClient {
  public:
   // WebCore::WorkerContextProxy Factory.
   static WebCore::WorkerContextProxy* createWorkerContextProxy(
@@ -125,7 +125,7 @@ class WebWorkerClientImpl : public WebCore::WorkerContextProxy,
                               WebFileSystemCallbacks*);
 
   // WebCommentWorkerBase methods:
-  virtual NewWebCommonWorkerClient* newCommonClient() { return this; }
+  virtual WebCommonWorkerClient* commonClient() { return this; }
   virtual WebView* view() const;
 
  private:
