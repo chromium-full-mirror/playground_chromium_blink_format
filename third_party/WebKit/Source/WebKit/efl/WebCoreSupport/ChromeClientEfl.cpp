@@ -483,7 +483,7 @@ void ChromeClientEfl::scroll(const IntSize& scrollDelta,
   ewk_view_scroll(m_view, scrollDelta.width(), scrollDelta.height(),
                   rectToScroll.x(), rectToScroll.y(), rectToScroll.width(),
                   rectToScroll.height(), clipRect.x(), clipRect.y(),
-                  clipRect.width(), clipRect.height(), EINA_TRUE);
+                  clipRect.width(), clipRect.height());
 }
 
 void ChromeClientEfl::cancelGeolocationPermissionRequestForFrame(Frame*) {

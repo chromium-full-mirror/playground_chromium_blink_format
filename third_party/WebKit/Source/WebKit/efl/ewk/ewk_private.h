@@ -170,8 +170,7 @@ void ewk_view_scroll(Evas_Object* ewkView,
                      Evas_Coord centerX,
                      Evas_Coord centerY,
                      Evas_Coord centerW,
-                     Evas_Coord centerHeight,
-                     bool mainFrame);
+                     Evas_Coord centerHeight);
 WebCore::Page* ewk_view_core_page_get(const Evas_Object* ewkView);
 
 WTF::PassRefPtr<WebCore::Frame> ewk_view_frame_create(

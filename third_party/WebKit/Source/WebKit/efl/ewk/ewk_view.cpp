@@ -342,8 +342,7 @@ static void _ewk_view_scroll_add(Ewk_View_Private_Data* priv,
                                  Evas_Coord x,
                                  Evas_Coord y,
                                  Evas_Coord width,
-                                 Evas_Coord height,
-                                 Eina_Bool mainScroll) {
+                                 Evas_Coord height) {
   Ewk_Scroll_Request* rect;
   Ewk_Scroll_Request* rect_end;
   Evas_Coord x2 = x + width, y2 = y + height;
@@ -391,7 +390,6 @@ static void _ewk_view_scroll_add(Ewk_View_Private_Data* priv,
   rect->y2 = y2;
   rect->dx = deltaX;
   rect->dy = deltaY;
-  rect->main_scroll = mainScroll;
   DBG("add scroll in region: %d, %d+%dx%d %+03d, %+03d", x, y, width, height,
       deltaX, deltaY);
 
@@ -3451,8 +3449,7 @@ void ewk_view_scroll(Evas_Object* ewkView,
                      Evas_Coord centerX,
                      Evas_Coord centerY,
                      Evas_Coord centerWidth,
-                     Evas_Coord centerHeight,
-                     bool mainFrame) {
+                     Evas_Coord centerHeight) {
   DBG("ewkView=%p, delta: %d,%d, scroll: %d,%d+%dx%d, clip: %d,%d+%dx%d",
       ewkView, deltaX, deltaY, scrollX, scrollY, scrollWidth, scrollHeight,
       centerX, centerY, centerWidth, centerHeight);
@@ -3468,7 +3465,7 @@ void ewk_view_scroll(Evas_Object* ewkView,
   EINA_SAFETY_ON_TRUE_RETURN(!deltaX && !deltaY);
 
   _ewk_view_scroll_add(priv, deltaX, deltaY, scrollX, scrollY, scrollWidth,
-                       scrollHeight, mainFrame);
+                       scrollHeight);
 
   _ewk_view_smart_changed(smartData);
 }
