@@ -76,7 +76,8 @@ void JSStaticScopeObject::put(JSCell* cell,
       return;
     }
   }
-  if (thisObject->symbolTablePut(exec->globalData(), propertyName, value))
+  if (thisObject->symbolTablePut(exec, propertyName, value,
+                                 slot.isStrictMode()))
     return;
 
   ASSERT_NOT_REACHED();

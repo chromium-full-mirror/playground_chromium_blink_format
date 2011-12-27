@@ -394,7 +394,8 @@ inline bool lookupPut(ExecState* exec,
                       const Identifier& propertyName,
                       JSValue value,
                       const HashTable* table,
-                      ThisImp* thisObj) {
+                      ThisImp* thisObj,
+                      bool shouldThrow = false) {
   const HashEntry* entry = table->entry(exec, propertyName);
 
   if (!entry)
@@ -405,6 +406,8 @@ inline bool lookupPut(ExecState* exec,
     thisObj->putDirect(exec->globalData(), propertyName, value);
   else if (!(entry->attributes() & ReadOnly))
     entry->propertyPutter()(exec, thisObj, value);
+  else if (shouldThrow)
+    throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
 
   return true;
 }
@@ -422,7 +425,8 @@ inline void lookupPut(ExecState* exec,
                       const HashTable* table,
                       ThisImp* thisObj,
                       PutPropertySlot& slot) {
-  if (!lookupPut<ThisImp>(exec, propertyName, value, table, thisObj))
+  if (!lookupPut<ThisImp>(exec, propertyName, value, table, thisObj,
+                          slot.isStrictMode()))
     ParentImp::put(thisObj, exec, propertyName, value,
                    slot);  // not found: forward to parent
 }
