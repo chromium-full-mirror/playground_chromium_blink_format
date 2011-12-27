@@ -105,6 +105,10 @@ void PlatformKeyboardEvent::getCurrentModifierState(bool& shiftKey,
   altKey = currentModifiers & ::optionKey;
   metaKey = currentModifiers & ::cmdKey;
 #else
+  shiftKey = false;
+  ctrlKey = false;
+  altKey = false;
+  metaKey = false;
   notImplemented();
 #endif
 }
