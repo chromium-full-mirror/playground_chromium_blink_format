@@ -55,7 +55,7 @@ class WebKit2PlatformMouseEvent : public WebCore::PlatformMouseEvent {
       m_modifiers |= CtrlKey;
     if (webEvent.altKey())
       m_modifiers |= AltKey;
-    if (webEvent.altKey())
+    if (webEvent.metaKey())
       m_modifiers |= MetaKey;
 
     m_timestamp = webEvent.timestamp();
@@ -89,7 +89,7 @@ class WebKit2PlatformMouseEvent : public WebCore::PlatformMouseEvent {
       m_modifierFlags |= WebEvent::ControlKey;
     if (webEvent.altKey())
       m_modifierFlags |= WebEvent::AltKey;
-    if (webEvent.altKey())
+    if (webEvent.metaKey())
       m_modifierFlags |= WebEvent::MetaKey;
 
 #if PLATFORM(WIN)
@@ -115,7 +115,7 @@ class WebKit2PlatformWheelEvent : public WebCore::PlatformWheelEvent {
       m_modifiers |= CtrlKey;
     if (webEvent.altKey())
       m_modifiers |= AltKey;
-    if (webEvent.altKey())
+    if (webEvent.metaKey())
       m_modifiers |= MetaKey;
 
     m_timestamp = webEvent.timestamp();
@@ -173,7 +173,7 @@ class WebKit2PlatformKeyboardEvent : public WebCore::PlatformKeyboardEvent {
       m_modifiers |= CtrlKey;
     if (webEvent.altKey())
       m_modifiers |= AltKey;
-    if (webEvent.altKey())
+    if (webEvent.metaKey())
       m_modifiers |= MetaKey;
 
     m_timestamp = webEvent.timestamp();
@@ -221,7 +221,7 @@ class WebKit2PlatformGestureEvent : public WebCore::PlatformGestureEvent {
       m_modifiers |= CtrlKey;
     if (webEvent.altKey())
       m_modifiers |= AltKey;
-    if (webEvent.altKey())
+    if (webEvent.metaKey())
       m_modifiers |= MetaKey;
 
     m_timestamp = webEvent.timestamp();
@@ -296,7 +296,7 @@ class WebKit2PlatformTouchEvent : public WebCore::PlatformTouchEvent {
       m_modifiers |= CtrlKey;
     if (webEvent.altKey())
       m_modifiers |= AltKey;
-    if (webEvent.altKey())
+    if (webEvent.metaKey())
       m_modifiers |= MetaKey;
 
     m_timestamp = webEvent.timestamp();
