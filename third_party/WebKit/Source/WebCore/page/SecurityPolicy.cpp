@@ -33,8 +33,6 @@
 #include <wtf/MainThread.h>
 #include "OriginAccessEntry.h"
 #include "SecurityOrigin.h"
-#include <wtf/OwnPtr.h>
-#include <wtf/PassOwnPtr.h>
 #include <wtf/text/StringHash.h>
 
 namespace WebCore {
@@ -43,7 +41,7 @@ static SecurityPolicy::LocalLoadPolicy localLoadPolicy =
     SecurityPolicy::AllowLocalLoadsForLocalOnly;
 
 typedef Vector<OriginAccessEntry> OriginAccessWhiteList;
-typedef HashMap<String, OwnPtr<OriginAccessWhiteList>> OriginAccessMap;
+typedef HashMap<String, OriginAccessWhiteList*> OriginAccessMap;
 
 static OriginAccessMap& originAccessMap() {
   DEFINE_STATIC_LOCAL(OriginAccessMap, originAccessMap, ());
@@ -135,11 +133,11 @@ void SecurityPolicy::addOriginAccessWhitelistEntry(
 
   String sourceString = sourceOrigin.toString();
   pair<OriginAccessMap::iterator, bool> result =
-      originAccessMap().add(sourceString, nullptr);
+      originAccessMap().add(sourceString, 0);
   if (result.second)
-    result.first->second = adoptPtr(new OriginAccessWhiteList);
+    result.first->second = new OriginAccessWhiteList;
 
-  OriginAccessWhiteList* list = result.first->second.get();
+  OriginAccessWhiteList* list = result.first->second;
   list->append(OriginAccessEntry(destinationProtocol, destinationDomain,
                                  allowDestinationSubdomains
                                      ? OriginAccessEntry::AllowSubdomains
@@ -162,7 +160,7 @@ void SecurityPolicy::removeOriginAccessWhitelistEntry(
   if (it == map.end())
     return;
 
-  OriginAccessWhiteList* list = it->second.get();
+  OriginAccessWhiteList* list = it->second;
   size_t index = list->find(OriginAccessEntry(
       destinationProtocol, destinationDomain,
       allowDestinationSubdomains ? OriginAccessEntry::AllowSubdomains
@@ -181,7 +179,9 @@ void SecurityPolicy::removeOriginAccessWhitelistEntry(
 
 void SecurityPolicy::resetOriginAccessWhitelists() {
   ASSERT(isMainThread());
-  originAccessMap().clear();
+  OriginAccessMap& map = originAccessMap();
+  deleteAllValues(map);
+  map.clear();
 }
 
 }  // namespace WebCore
