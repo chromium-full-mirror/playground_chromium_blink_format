@@ -75,9 +75,7 @@ ProgressTracker::ProgressTracker()
       m_progressValue(0),
       m_numProgressTrackedFrames(0) {}
 
-ProgressTracker::~ProgressTracker() {
-  deleteAllValues(m_progressItems);
-}
+ProgressTracker::~ProgressTracker() {}
 
 PassOwnPtr<ProgressTracker> ProgressTracker::create() {
   return adoptPtr(new ProgressTracker);
@@ -88,7 +86,6 @@ double ProgressTracker::estimatedProgress() const {
 }
 
 void ProgressTracker::reset() {
-  deleteAllValues(m_progressItems);
   m_progressItems.clear();
 
   m_totalPageAndResourceBytesToLoad = 0;
@@ -186,7 +183,7 @@ void ProgressTracker::incrementProgress(unsigned long identifier,
     item->estimatedLength = estimatedLength;
   } else
     m_progressItems.set(identifier,
-                        adoptPtr(new ProgressItem(estimatedLength)).leakPtr());
+                        adoptPtr(new ProgressItem(estimatedLength)));
 }
 
 void ProgressTracker::incrementProgress(unsigned long identifier,
@@ -274,10 +271,8 @@ void ProgressTracker::completeProgress(unsigned long identifier) {
   // Adjust the total expected bytes to account for any overage/underage.
   long long delta = item->bytesReceived - item->estimatedLength;
   m_totalPageAndResourceBytesToLoad += delta;
-  item->estimatedLength = item->bytesReceived;
 
   m_progressItems.remove(identifier);
-  delete item;
 }
 
 unsigned long ProgressTracker::createUniqueIdentifier() {
