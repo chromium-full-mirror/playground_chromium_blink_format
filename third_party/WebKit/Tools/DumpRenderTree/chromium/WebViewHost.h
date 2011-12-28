@@ -296,10 +296,6 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
                               long long size,
                               bool create,
                               WebKit::WebFileSystemCallbacks*);
-  virtual bool willCheckAndDispatchMessageEvent(
-      WebKit::WebFrame* source,
-      WebKit::WebSecurityOrigin target,
-      WebKit::WebDOMMessageEvent);
 
   WebKit::WebDeviceOrientationClientMock* deviceOrientationClientMock();
 
