@@ -96,7 +96,7 @@ class RefPtr {
   RefPtr& operator=(T*);
   RefPtr& operator=(const PassRefPtr<T>&);
   RefPtr& operator=(const NonNullPassRefPtr<T>&);
-#if !HAVE(NULLPTR)
+#if !COMPILER_SUPPORTS(CXX_NULLPTR)
   RefPtr& operator=(std::nullptr_t) {
     clear();
     return *this;
