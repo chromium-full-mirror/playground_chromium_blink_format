@@ -51,7 +51,7 @@ namespace WebKit {
 
 class AsyncFileSystem;
 class MainThreadFileSystemCallbacks;
-class WebCommonWorkerClient;
+class NewWebCommonWorkerClient;
 class ThreadableCallbacksBridgeWrapper;
 class WebFileSystemCallbacks;
 struct WebFileInfo;
@@ -92,7 +92,7 @@ class WorkerFileSystemCallbacksBridge
 
   // Methods that create an instance and post an initial request task to the
   // main thread. They must be called on the worker thread.
-  void postOpenFileSystemToMainThread(WebCommonWorkerClient*,
+  void postOpenFileSystemToMainThread(NewWebCommonWorkerClient*,
                                       WebFileSystem::Type,
                                       long long size,
                                       bool create,
@@ -150,7 +150,7 @@ class WorkerFileSystemCallbacksBridge
 
   // Methods that are to be called on the main thread.
   static void openFileSystemOnMainThread(WebCore::ScriptExecutionContext*,
-                                         WebCommonWorkerClient*,
+                                         NewWebCommonWorkerClient*,
                                          WebFileSystem::Type,
                                          long long size,
                                          bool create,
