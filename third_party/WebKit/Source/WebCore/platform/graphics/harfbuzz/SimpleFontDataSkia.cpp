@@ -31,18 +31,17 @@
 #include "config.h"
 #include "SimpleFontData.h"
 
+#include "FloatRect.h"
 #include "Font.h"
 #include "FontCache.h"
-#include "FloatRect.h"
 #include "FontDescription.h"
 #include "Logging.h"
-#include "VDMXParser.h"
-
 #include "SkFontHost.h"
 #include "SkPaint.h"
 #include "SkTime.h"
 #include "SkTypeface.h"
 #include "SkTypes.h"
+#include "VDMXParser.h"
 
 namespace WebCore {
 
@@ -139,8 +138,8 @@ void SimpleFontData::platformInit() {
     GlyphPage* glyphPageZero = GlyphPageTreeNode::getRootChild(this, 0)->page();
 
     if (glyphPageZero) {
-      static const UChar32 x_char = 'x';
-      const Glyph xGlyph = glyphPageZero->glyphDataForCharacter(x_char).glyph;
+      static const UChar32 xChar = 'x';
+      const Glyph xGlyph = glyphPageZero->glyphDataForCharacter(xChar).glyph;
 
       if (xGlyph)
         m_avgCharWidth = widthForGlyph(xGlyph);
@@ -200,7 +199,7 @@ bool SimpleFontData::containsCharacters(const UChar* characters,
     // textToGlyphs takes a byte count so we double the character count.
     int count = paint.textToGlyphs(characters, n * 2, glyphs);
     for (int i = 0; i < count; i++) {
-      if (0 == glyphs[i])
+      if (!glyphs[i])
         return false;  // missing glyph
     }
 

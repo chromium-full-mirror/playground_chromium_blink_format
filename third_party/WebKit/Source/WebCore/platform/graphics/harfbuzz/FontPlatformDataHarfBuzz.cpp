@@ -32,8 +32,8 @@
 #include "FontPlatformData.h"
 
 #include "NotImplemented.h"
-#include "PlatformSupport.h"
 #include "PlatformString.h"
+#include "PlatformSupport.h"
 
 #include "SkAdvancedTypefaceMetrics.h"
 #include "SkPaint.h"
@@ -181,7 +181,7 @@ SkFontID FontPlatformData::uniqueID() const {
 }
 
 bool FontPlatformData::operator==(const FontPlatformData& a) const {
-  // If either of the typeface pointers are invalid (either NULL or the
+  // If either of the typeface pointers are invalid (either 0 or the
   // special deleted value) then we test for pointer equality. Otherwise, we
   // call SkTypeface::Equal on the valid pointers.
   bool typefacesEqual;
