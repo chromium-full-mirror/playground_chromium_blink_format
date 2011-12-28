@@ -273,7 +273,7 @@ void InspectorResourceAgent::didReceiveResponse(
       cachedResourceSize = cachedResource->encodedSize();
       // Use mime type from cached resource in case the one in response is
       // empty.
-      if (response.mimeType().isEmpty())
+      if (resourceResponse && response.mimeType().isEmpty())
         resourceResponse->setString("mimeType",
                                     cachedResource->response().mimeType());
 
