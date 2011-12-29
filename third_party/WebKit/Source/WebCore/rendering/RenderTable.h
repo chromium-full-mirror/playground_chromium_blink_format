@@ -140,9 +140,18 @@ class RenderTable : public RenderBlock {
 
   Vector<ColumnStruct>& columns() { return m_columns; }
   Vector<LayoutUnit>& columnPositions() { return m_columnPos; }
-  RenderTableSection* header() const { return m_head; }
-  RenderTableSection* footer() const { return m_foot; }
-  RenderTableSection* firstBody() const { return m_firstBody; }
+  RenderTableSection* header() const {
+    ASSERT(!needsSectionRecalc());
+    return m_header;
+  }
+  RenderTableSection* footer() const {
+    ASSERT(!needsSectionRecalc());
+    return m_footer;
+  }
+  RenderTableSection* firstBody() const {
+    ASSERT(!needsSectionRecalc());
+    return m_firstBody;
+  }
 
   // This function returns 0 if the table has no section.
   RenderTableSection* topSection() const;
@@ -214,7 +223,7 @@ class RenderTable : public RenderBlock {
     return m_currentBorder;
   }
 
-  bool hasSections() const { return m_head || m_foot || m_firstBody; }
+  bool hasSections() const { return header() || footer() || firstBody(); }
 
   void recalcSectionsIfNeeded() const {
     if (m_needsSectionRecalc)
@@ -271,8 +280,8 @@ class RenderTable : public RenderBlock {
   mutable Vector<ColumnStruct> m_columns;
 
   mutable Vector<RenderBlock*> m_captions;
-  mutable RenderTableSection* m_head;
-  mutable RenderTableSection* m_foot;
+  mutable RenderTableSection* m_header;
+  mutable RenderTableSection* m_footer;
   mutable RenderTableSection* m_firstBody;
 
   OwnPtr<TableLayout> m_tableLayout;
@@ -291,11 +300,11 @@ class RenderTable : public RenderBlock {
 };
 
 inline RenderTableSection* RenderTable::topSection() const {
-  if (m_head)
-    return m_head;
-  if (m_firstBody)
-    return m_firstBody;
-  return m_foot;
+  if (header())
+    return header();
+  if (firstBody())
+    return firstBody();
+  return footer();
 }
 
 inline RenderTable* toRenderTable(RenderObject* object) {
