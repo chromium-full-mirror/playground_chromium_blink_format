@@ -32,8 +32,8 @@
 #define TestWebWorker_h
 
 #include "WebMessagePortChannel.h"
-#include "WebSharedWorkerClient.h"
 #include "WebWorker.h"
+#include "WebWorkerClient.h"
 #include <wtf/RefCounted.h>
 
 namespace WebKit {
@@ -43,7 +43,7 @@ class WebURL;
 }
 
 class TestWebWorker : public WebKit::WebWorker,
-                      public WebKit::WebSharedWorkerClient,
+                      public WebKit::WebWorkerClient,
                       public WTF::RefCounted<TestWebWorker> {
  public:
   TestWebWorker() {
@@ -91,7 +91,7 @@ class TestWebWorker : public WebKit::WebWorker,
     // Releases the reference held for worker context object.
     deref();
   }
-  virtual WebKit::WebWorker* createWorker(WebKit::WebSharedWorkerClient*) {
+  virtual WebKit::WebWorker* createWorker(WebKit::WebWorkerClient*) {
     return 0;
   }
   virtual WebKit::WebNotificationPresenter* notificationPresenter() {
