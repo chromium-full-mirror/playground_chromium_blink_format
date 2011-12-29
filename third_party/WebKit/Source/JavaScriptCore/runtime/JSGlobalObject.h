@@ -517,7 +517,7 @@ inline JSArray* constructEmptyArray(ExecState* exec,
                                     JSGlobalObject* globalObject,
                                     unsigned initialLength) {
   return JSArray::create(exec->globalData(), globalObject->arrayStructure(),
-                         initialLength, CreateInitialized);
+                         initialLength);
 }
 
 inline JSArray* constructEmptyArray(ExecState* exec, unsigned initialLength) {

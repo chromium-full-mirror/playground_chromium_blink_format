@@ -105,7 +105,7 @@ static inline JSObject* constructArrayWithSizeQuirk(ExecState* exec,
           createRangeError(
               exec, "Array size is not a small enough positive integer."));
     return JSArray::create(exec->globalData(), globalObject->arrayStructure(),
-                           n, CreateInitialized);
+                           n);
   }
 
   // otherwise the array is constructed with the arguments in it
