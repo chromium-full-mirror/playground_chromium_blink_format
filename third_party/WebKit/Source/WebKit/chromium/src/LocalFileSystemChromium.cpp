@@ -80,7 +80,7 @@ class AllowFileSystemMainThreadBridge
   static PassRefPtr<AllowFileSystemMainThreadBridge> create(
       WebCore::WorkerLoaderProxy* workerLoaderProxy,
       const WTF::String& mode,
-      NewWebCommonWorkerClient* commonClient) {
+      WebCommonWorkerClient* commonClient) {
     return adoptRef(new AllowFileSystemMainThreadBridge(workerLoaderProxy, mode,
                                                         commonClient));
   }
@@ -106,7 +106,7 @@ class AllowFileSystemMainThreadBridge
  private:
   AllowFileSystemMainThreadBridge(WebCore::WorkerLoaderProxy* workerLoaderProxy,
                                   const WTF::String& mode,
-                                  NewWebCommonWorkerClient* commonClient)
+                                  WebCommonWorkerClient* commonClient)
       : m_workerLoaderProxy(workerLoaderProxy), m_mode(mode) {
     WebWorkerBase::dispatchTaskToMainThread(createCallbackTask(
         &allowFileSystemTask, AllowCrossThreadAccess(commonClient),
@@ -115,7 +115,7 @@ class AllowFileSystemMainThreadBridge
 
   static void allowFileSystemTask(
       WebCore::ScriptExecutionContext* context,
-      NewWebCommonWorkerClient* commonClient,
+      WebCommonWorkerClient* commonClient,
       PassRefPtr<AllowFileSystemMainThreadBridge> bridge) {
     if (commonClient)
       bridge->signalCompleted(commonClient->allowFileSystem());
@@ -135,7 +135,7 @@ class AllowFileSystemMainThreadBridge
   WTF::String m_mode;
 };
 
-bool allowFileSystemForWorker(NewWebCommonWorkerClient* commonClient) {
+bool allowFileSystemForWorker(WebCommonWorkerClient* commonClient) {
   WorkerScriptController* controller =
       WorkerScriptController::controllerForContext();
   WorkerContext* workerContext = controller->workerContext();
@@ -161,7 +161,7 @@ bool allowFileSystemForWorker(NewWebCommonWorkerClient* commonClient) {
   return bridge->result();
 }
 
-void openFileSystemForWorker(NewWebCommonWorkerClient* commonClient,
+void openFileSystemForWorker(WebCommonWorkerClient* commonClient,
                              WebFileSystem::Type type,
                              long long size,
                              bool create,
@@ -226,13 +226,12 @@ static void openFileSystemHelper(ScriptExecutionContext* context,
     WorkerContext* workerContext = static_cast<WorkerContext*>(context);
     WorkerLoaderProxy* workerLoaderProxy =
         &workerContext->thread()->workerLoaderProxy();
-    NewWebWorkerBase* webWorker =
-        static_cast<NewWebWorkerBase*>(workerLoaderProxy);
-    if (!allowFileSystemForWorker(webWorker->newCommonClient()))
+    WebWorkerBase* webWorker = static_cast<WebWorkerBase*>(workerLoaderProxy);
+    if (!allowFileSystemForWorker(webWorker->commonClient()))
       allowed = false;
     else
       openFileSystemForWorker(
-          webWorker->newCommonClient(), static_cast<WebFileSystem::Type>(type),
+          webWorker->commonClient(), static_cast<WebFileSystem::Type>(type),
           size, create == CreateIfNotPresent,
           new WebFileSystemCallbacksImpl(callbacks, type, context, synchronous),
           synchronous);
