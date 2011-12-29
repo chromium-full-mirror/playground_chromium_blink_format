@@ -49,6 +49,8 @@ PassRefPtr<InspectorArray> searchInTextByLines(const String& text,
                                                const bool caseSensitive,
                                                const bool isRegex);
 
+String findSourceMapURL(const String& content);
+
 }  // namespace ContentSearchUtils
 }  // namespace WebCore
 
