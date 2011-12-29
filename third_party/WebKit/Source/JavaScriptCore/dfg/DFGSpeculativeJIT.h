@@ -469,16 +469,27 @@ class SpeculativeJIT {
       JSValue v = valueOfJSConstant(nodeIndex);
       m_jit.move(info.tagGPR() == target ? Imm32(v.tag()) : Imm32(v.payload()),
                  target);
-    } else if (info.spillFormat() == DataFormatInteger) {
-      ASSERT(registerFormat == DataFormatJSInteger);
-      if (info.payloadGPR() == target)
-        m_jit.load32(JITCompiler::payloadFor(spillMe), target);
-      else
-        m_jit.move(TrustedImm32(JSValue::Int32Tag), target);
-    } else
-      m_jit.load32(info.tagGPR() == target ? JITCompiler::tagFor(spillMe)
-                                           : JITCompiler::payloadFor(spillMe),
-                   target);
+    } else if (info.payloadGPR() == target)
+      m_jit.load32(JITCompiler::payloadFor(spillMe), target);
+    else {  // Fill the Tag
+      switch (info.spillFormat()) {
+        case DataFormatInteger:
+          ASSERT(registerFormat == DataFormatJSInteger);
+          m_jit.move(TrustedImm32(JSValue::Int32Tag), target);
+          break;
+        case DataFormatCell:
+          ASSERT(registerFormat == DataFormatJSCell);
+          m_jit.move(TrustedImm32(JSValue::CellTag), target);
+          break;
+        case DataFormatBoolean:
+          ASSERT(registerFormat == DataFormatJSBoolean);
+          m_jit.move(TrustedImm32(JSValue::BooleanTag), target);
+          break;
+        default:
+          m_jit.load32(JITCompiler::tagFor(spillMe), target);
+          break;
+      }
+    }
 #endif
   }
 
@@ -626,16 +637,16 @@ class SpeculativeJIT {
         return;
       }
 
+      case DataFormatInteger: {
+        m_jit.store32(info.gpr(), JITCompiler::payloadFor(spillMe));
+        info.spill(DataFormatInteger);
+        return;
+      }
+
 #if USE(JSVALUE64)
       case DataFormatDouble: {
         m_jit.storeDouble(info.fpr(), JITCompiler::addressFor(spillMe));
         info.spill(DataFormatDouble);
-        return;
-      }
-
-      case DataFormatInteger: {
-        m_jit.store32(info.gpr(), JITCompiler::payloadFor(spillMe));
-        info.spill(DataFormatInteger);
         return;
       }
 
@@ -654,6 +665,13 @@ class SpeculativeJIT {
         info.spill((DataFormat)(spillFormat | DataFormatJS));
         return;
 #elif USE(JSVALUE32_64)
+      case DataFormatCell:
+      case DataFormatBoolean: {
+        m_jit.store32(info.gpr(), JITCompiler::payloadFor(spillMe));
+        info.spill(spillFormat);
+        return;
+      }
+
       case DataFormatDouble:
       case DataFormatJSDouble: {
         // On JSVALUE32_64 boxing a double is a no-op.
@@ -661,30 +679,13 @@ class SpeculativeJIT {
         info.spill(DataFormatJSDouble);
         return;
       }
-      default:
-        // The following code handles JSValues, int32s, cells and booleans.
-        ASSERT(
-            spillFormat == DataFormatInteger || spillFormat == DataFormatCell ||
-            spillFormat == DataFormatBoolean || (spillFormat & DataFormatJS));
 
-        if (spillFormat & DataFormatJS) {  // JSValue
-          m_jit.store32(info.tagGPR(), JITCompiler::tagFor(spillMe));
-          m_jit.store32(info.payloadGPR(), JITCompiler::payloadFor(spillMe));
-        } else {
-          GPRReg reg = info.gpr();
-          m_jit.store32(reg, JITCompiler::payloadFor(spillMe));
-          // We need to box int32s, booleans and cells.
-          if (spillFormat == DataFormatInteger)
-            m_jit.store32(TrustedImm32(JSValue::Int32Tag),
-                          JITCompiler::tagFor(spillMe));
-          else if (spillFormat == DataFormatCell)
-            m_jit.store32(TrustedImm32(JSValue::CellTag),
-                          JITCompiler::tagFor(spillMe));
-          else
-            m_jit.store32(TrustedImm32(JSValue::BooleanTag),
-                          JITCompiler::tagFor(spillMe));
-        }
-        info.spill((DataFormat)(spillFormat | DataFormatJS));
+      default:
+        // The following code handles JSValues.
+        ASSERT(spillFormat & DataFormatJS);
+        m_jit.store32(info.tagGPR(), JITCompiler::tagFor(spillMe));
+        m_jit.store32(info.payloadGPR(), JITCompiler::payloadFor(spillMe));
+        info.spill(spillFormat);
         return;
 #endif
     }
@@ -700,6 +701,7 @@ class SpeculativeJIT {
   bool isKnownNotNumber(NodeIndex);
 
   bool isKnownBoolean(NodeIndex);
+  bool isKnownNotBoolean(NodeIndex);
 
   bool isKnownNotCell(NodeIndex);
 

@@ -62,6 +62,8 @@ enum ValueRecoveryTechnique {
   // It's in the register file, at a different location, and it's unboxed.
   Int32DisplacedInRegisterFile,
   DoubleDisplacedInRegisterFile,
+  CellDisplacedInRegisterFile,
+  BooleanDisplacedInRegisterFile,
   // It's a constant.
   Constant,
   // Don't know how to recover it.
@@ -157,6 +159,14 @@ class ValueRecovery {
         result.m_technique = DoubleDisplacedInRegisterFile;
         break;
 
+      case DataFormatCell:
+        result.m_technique = CellDisplacedInRegisterFile;
+        break;
+
+      case DataFormatBoolean:
+        result.m_technique = BooleanDisplacedInRegisterFile;
+        break;
+
       default:
         ASSERT(dataFormat != DataFormatNone && dataFormat != DataFormatStorage);
         result.m_technique = DisplacedInRegisterFile;
@@ -216,7 +226,9 @@ class ValueRecovery {
   VirtualRegister virtualRegister() const {
     ASSERT(m_technique == DisplacedInRegisterFile ||
            m_technique == Int32DisplacedInRegisterFile ||
-           m_technique == DoubleDisplacedInRegisterFile);
+           m_technique == DoubleDisplacedInRegisterFile ||
+           m_technique == CellDisplacedInRegisterFile ||
+           m_technique == BooleanDisplacedInRegisterFile);
     return m_source.virtualReg;
   }
 
@@ -271,6 +283,12 @@ class ValueRecovery {
         break;
       case DoubleDisplacedInRegisterFile:
         fprintf(out, "*double(%d)", virtualRegister());
+        break;
+      case CellDisplacedInRegisterFile:
+        fprintf(out, "*cell(%d)", virtualRegister());
+        break;
+      case BooleanDisplacedInRegisterFile:
+        fprintf(out, "*bool(%d)", virtualRegister());
         break;
       case Constant:
         fprintf(out, "[%s]", constant().description());
