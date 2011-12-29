@@ -2462,7 +2462,14 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
           properties, WTF_ARRAY_LENGTH(properties));
     }
     case CSSPropertyListStyle:
-    case CSSPropertyMargin:
+      break;
+    case CSSPropertyMargin: {
+      const int properties[4] = {CSSPropertyMarginTop, CSSPropertyMarginRight,
+                                 CSSPropertyMarginBottom,
+                                 CSSPropertyMarginLeft};
+      return getCSSPropertyValuesForShorthandProperties(
+          properties, WTF_ARRAY_LENGTH(properties));
+    }
     case CSSPropertyOutline:
       break;
     case CSSPropertyPadding: {
