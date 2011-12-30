@@ -8344,7 +8344,7 @@ WebKitCSSKeyframeRule* CSSParser::createKeyframeRule(CSSParserValueList* keys) {
       WebKitCSSKeyframeRule::create(m_styleSheet);
   keyframe->setKeyText(keyString);
   keyframe->setDeclaration(CSSMutableStyleDeclaration::create(
-      0, m_parsedProperties, m_numParsedProperties));
+      keyframe.get(), m_parsedProperties, m_numParsedProperties));
 
   clearProperties();
 
