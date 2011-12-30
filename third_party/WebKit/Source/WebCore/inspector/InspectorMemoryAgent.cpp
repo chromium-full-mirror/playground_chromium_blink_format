@@ -109,7 +109,7 @@ class DOMTreeStatistics {
     collectListenersInfo(node);
   }
 
-  void collectCharacterData(Node* node) {}
+  void collectCharacterData(Node*) {}
 
   void collectNodeNameInfo(Node* node) {
     String name = nodeName(node);
