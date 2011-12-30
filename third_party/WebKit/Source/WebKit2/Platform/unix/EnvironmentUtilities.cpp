@@ -93,7 +93,7 @@ void stripValuesEndingWithString(const char* environmentVariable,
   // ends with it.
   match = strstr(componentStart, searchValue);
   while (match != NULL) {
-    if (match[searchLength + 1] == '\0')
+    if (match[searchLength] == '\0')
       break;
     match = strstr(match + 1, searchValue);
   }
