@@ -37,7 +37,7 @@ class QualifiedName;
 
 class HTMLFormCollection : public HTMLCollection {
  public:
-  static PassRefPtr<HTMLFormCollection> create(PassRefPtr<HTMLFormElement>);
+  static PassRefPtr<HTMLFormCollection> create(HTMLFormElement*);
 
   virtual ~HTMLFormCollection();
 
@@ -47,7 +47,7 @@ class HTMLFormCollection : public HTMLCollection {
   virtual Node* namedItem(const AtomicString& name) const;
 
  private:
-  HTMLFormCollection(PassRefPtr<HTMLFormElement>);
+  HTMLFormCollection(HTMLFormElement*);
 
   virtual void updateNameCache() const;
   virtual unsigned calcLength() const;
