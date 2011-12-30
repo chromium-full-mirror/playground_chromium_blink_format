@@ -48,7 +48,7 @@ CSSStyleRule::CSSStyleRule(CSSStyleSheet* parent,
 
 CSSStyleRule::~CSSStyleRule() {
   if (m_style)
-    m_style->setParentRule(0);
+    m_style->clearParentRule();
   cleanup();
 }
 
