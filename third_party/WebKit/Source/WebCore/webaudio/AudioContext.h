@@ -111,9 +111,11 @@ class AudioContext : public ActiveDOMObject,
 
   PassRefPtr<AudioBuffer> createBuffer(unsigned numberOfChannels,
                                        size_t numberOfFrames,
-                                       float sampleRate);
-  PassRefPtr<AudioBuffer> createBuffer(ArrayBuffer* arrayBuffer,
-                                       bool mixToMono);
+                                       float sampleRate,
+                                       ExceptionCode&);
+  PassRefPtr<AudioBuffer> createBuffer(ArrayBuffer*,
+                                       bool mixToMono,
+                                       ExceptionCode&);
 
   // Asynchronous audio file data decoding.
   void decodeAudioData(ArrayBuffer*,
