@@ -645,13 +645,6 @@ void HTMLTableElement::addSharedGroupDecls(
   results.append(decl);
 }
 
-CollectionCache* HTMLTableElement::collectionCache() const {
-  if (!m_collectionCache)
-    m_collectionCache = adoptPtr(new CollectionCache());
-
-  return m_collectionCache.get();
-}
-
 void HTMLTableElement::attach() {
   ASSERT(!attached());
   HTMLElement::attach();
@@ -662,7 +655,9 @@ bool HTMLTableElement::isURLAttribute(Attribute* attr) const {
 }
 
 PassRefPtr<HTMLCollection> HTMLTableElement::rows() {
-  return HTMLTableRowsCollection::create(this);
+  if (!m_rowsCollection)
+    m_rowsCollection = HTMLTableRowsCollection::create(this);
+  return m_rowsCollection;
 }
 
 PassRefPtr<HTMLCollection> HTMLTableElement::tBodies() {

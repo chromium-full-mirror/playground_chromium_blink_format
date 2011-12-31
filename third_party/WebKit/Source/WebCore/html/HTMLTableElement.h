@@ -32,6 +32,7 @@ namespace WebCore {
 
 class HTMLCollection;
 class HTMLTableCaptionElement;
+class HTMLTableRowsCollection;
 class HTMLTableSectionElement;
 
 class HTMLTableElement : public HTMLElement {
@@ -67,8 +68,6 @@ class HTMLTableElement : public HTMLElement {
 
   void addSharedCellDecls(Vector<CSSMutableStyleDeclaration*>&);
   void addSharedGroupDecls(bool rows, Vector<CSSMutableStyleDeclaration*>&);
-
-  CollectionCache* collectionCache() const;
 
  private:
   HTMLTableElement(const QualifiedName&, Document*);
@@ -123,7 +122,7 @@ class HTMLTableElement : public HTMLElement {
 
   unsigned short m_padding;
   RefPtr<CSSMappedAttributeDeclaration> m_paddingDecl;
-  mutable OwnPtr<CollectionCache> m_collectionCache;
+  RefPtr<HTMLTableRowsCollection> m_rowsCollection;
 };
 
 }  // namespace
