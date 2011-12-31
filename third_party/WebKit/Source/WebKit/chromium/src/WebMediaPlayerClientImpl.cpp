@@ -203,6 +203,10 @@ WebKit::WebURL WebMediaPlayerClientImpl::sourceURL() const {
 #endif
 }
 
+void WebMediaPlayerClientImpl::disableAcceleratedCompositing() {
+  m_supportsAcceleratedCompositing = false;
+}
+
 // MediaPlayerPrivateInterface -------------------------------------------------
 
 void WebMediaPlayerClientImpl::load(const String& url) {
