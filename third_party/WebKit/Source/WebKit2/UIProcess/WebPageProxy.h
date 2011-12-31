@@ -649,9 +649,11 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                PassRefPtr<ComputedPagesCallback>);
 #if PLATFORM(MAC) || PLATFORM(WIN)
   void drawRectToPDF(WebFrameProxy*,
+                     const PrintInfo&,
                      const WebCore::IntRect&,
                      PassRefPtr<DataCallback>);
   void drawPagesToPDF(WebFrameProxy*,
+                      const PrintInfo&,
                       uint32_t first,
                       uint32_t count,
                       PassRefPtr<DataCallback>);

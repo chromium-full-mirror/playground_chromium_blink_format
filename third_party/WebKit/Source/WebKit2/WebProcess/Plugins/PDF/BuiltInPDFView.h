@@ -137,6 +137,10 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   virtual WebCore::Scrollbar* horizontalScrollbar();
   virtual WebCore::Scrollbar* verticalScrollbar();
 
+  virtual RetainPtr<CGPDFDocumentRef> pdfDocumentForPrinting() const OVERRIDE {
+    return m_pdfDocument;
+  }
+
   // ScrollableArea methods.
   virtual WebCore::IntRect scrollCornerRect() const;
   virtual WebCore::ScrollableArea* enclosingScrollableArea() const;

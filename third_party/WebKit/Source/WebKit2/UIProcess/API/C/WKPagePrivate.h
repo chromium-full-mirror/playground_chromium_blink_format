@@ -103,9 +103,10 @@ typedef void (*WKPageDrawToPDFFunction)(WKDataRef data,
                                         void* functionContext);
 WK_EXPORT void WKPageBeginPrinting(WKPageRef page,
                                    WKFrameRef frame,
-                                   WKPrintInfo);
+                                   WKPrintInfo printInfo);
 WK_EXPORT void WKPageDrawPagesToPDF(WKPageRef page,
                                     WKFrameRef frame,
+                                    WKPrintInfo printInfo,
                                     uint32_t first,
                                     uint32_t count,
                                     WKPageDrawToPDFFunction callback,
