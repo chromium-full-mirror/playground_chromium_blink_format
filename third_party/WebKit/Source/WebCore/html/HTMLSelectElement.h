@@ -27,9 +27,9 @@
 #ifndef HTMLSelectElement_h
 #define HTMLSelectElement_h
 
-#include "CollectionCache.h"
 #include "Event.h"
 #include "HTMLFormControlElement.h"
+#include "HTMLOptionsCollection.h"
 #include <wtf/Vector.h>
 
 namespace WebCore {
@@ -88,11 +88,6 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
 
   Node* namedItem(const AtomicString& name);
   Node* item(unsigned index);
-
-  CollectionCache* collectionInfo() {
-    m_collectionInfo.checkConsistency();
-    return &m_collectionInfo;
-  }
 
   void scrollToSelection();
 
@@ -189,7 +184,8 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
                                Node* afterChange = 0,
                                int childCountDelta = 0);
 
-  CollectionCache m_collectionInfo;
+  RefPtr<HTMLOptionsCollection> m_optionsCollection;
+
   // m_listItems contains HTMLOptionElement, HTMLOptGroupElement, and
   // HTMLHRElement objects.
   mutable Vector<HTMLElement*> m_listItems;

@@ -35,8 +35,7 @@ typedef int ExceptionCode;
 
 class HTMLOptionsCollection : public HTMLCollection {
  public:
-  static PassRefPtr<HTMLOptionsCollection> create(
-      PassRefPtr<HTMLSelectElement>);
+  static PassRefPtr<HTMLOptionsCollection> create(HTMLSelectElement*);
 
   void add(PassRefPtr<HTMLOptionElement>, ExceptionCode&);
   void add(PassRefPtr<HTMLOptionElement>, int index, ExceptionCode&);
@@ -47,8 +46,10 @@ class HTMLOptionsCollection : public HTMLCollection {
 
   void setLength(unsigned, ExceptionCode&);
 
+  void invalidateCache();
+
  private:
-  HTMLOptionsCollection(PassRefPtr<HTMLSelectElement>);
+  HTMLOptionsCollection(HTMLSelectElement*);
 };
 
 }  // namespace
