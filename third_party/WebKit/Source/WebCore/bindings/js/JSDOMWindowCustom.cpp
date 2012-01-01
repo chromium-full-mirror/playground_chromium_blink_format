@@ -129,7 +129,7 @@ static JSValue namedItemGetter(ExecState* exec,
   ASSERT(document->isHTMLDocument());
 
   RefPtr<HTMLCollection> collection =
-      document->windowNamedItems(identifierToString(propertyName));
+      document->windowNamedItems(identifierToAtomicString(propertyName));
   if (collection->length() == 1)
     return toJS(exec, thisObj, collection->firstItem());
   return toJS(exec, thisObj, collection.get());

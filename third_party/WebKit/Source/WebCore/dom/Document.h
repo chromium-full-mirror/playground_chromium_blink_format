@@ -100,6 +100,7 @@ class HTMLFrameOwnerElement;
 class HTMLHeadElement;
 class HTMLInputElement;
 class HTMLMapElement;
+class HTMLNameCollection;
 class HitTestRequest;
 class HitTestResult;
 class IntPoint;
@@ -138,8 +139,6 @@ class XPathEvaluator;
 class XPathExpression;
 class XPathNSResolver;
 class XPathResult;
-
-struct CollectionCache;
 
 #if ENABLE(SVG)
 class SVGDocumentExtensions;
@@ -454,12 +453,10 @@ class Document : public TreeScope, public ScriptExecutionContext {
   PassRefPtr<HTMLCollection> anchors();
   PassRefPtr<HTMLCollection> objects();
   PassRefPtr<HTMLCollection> scripts();
-  PassRefPtr<HTMLCollection> windowNamedItems(const String& name);
-  PassRefPtr<HTMLCollection> documentNamedItems(const String& name);
+  PassRefPtr<HTMLCollection> windowNamedItems(const AtomicString& name);
+  PassRefPtr<HTMLCollection> documentNamedItems(const AtomicString& name);
 
   PassRefPtr<HTMLAllCollection> all();
-
-  CollectionCache* nameCollectionInfo(CollectionType, const AtomicString& name);
 
   // Other methods (not part of DOM)
   bool isHTMLDocument() const { return m_isHTML; }
@@ -1560,10 +1557,10 @@ class Document : public TreeScope, public ScriptExecutionContext {
   RefPtr<HTMLCollection> m_collections[NumUnnamedDocumentCachedTypes];
   RefPtr<HTMLAllCollection> m_allCollection;
 
-  typedef HashMap<AtomicStringImpl*, OwnPtr<CollectionCache>>
+  typedef HashMap<AtomicStringImpl*, RefPtr<HTMLNameCollection>>
       NamedCollectionMap;
-  FixedArray<NamedCollectionMap, NumNamedDocumentCachedTypes>
-      m_nameCollectionInfo;
+  NamedCollectionMap m_documentNamedItemCollections;
+  NamedCollectionMap m_windowNamedItemCollections;
 
   RefPtr<XPathEvaluator> m_xpathEvaluator;
 
