@@ -165,7 +165,7 @@ HTMLTableRowElement* HTMLTableRowsCollection::lastRow(HTMLTableElement* table) {
 // undefined and can
 // differ between compilers.
 HTMLTableRowsCollection::HTMLTableRowsCollection(HTMLTableElement* table)
-    : HTMLCollection(table, OtherCollection, /* retainBaseNode */ false) {}
+    : HTMLCollection(table, OtherCollection) {}
 
 PassRefPtr<HTMLTableRowsCollection> HTMLTableRowsCollection::create(
     HTMLTableElement* table) {

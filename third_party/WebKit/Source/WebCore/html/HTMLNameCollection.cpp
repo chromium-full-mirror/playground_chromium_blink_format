@@ -36,8 +36,7 @@ using namespace HTMLNames;
 HTMLNameCollection::HTMLNameCollection(Document* document,
                                        CollectionType type,
                                        const AtomicString& name)
-    : HTMLCollection(document, type, /* retainBaseNode */ false),
-      m_name(name) {}
+    : HTMLCollection(document, type), m_name(name) {}
 
 Element* HTMLNameCollection::itemAfter(Element* previous) const {
   if (!base())
