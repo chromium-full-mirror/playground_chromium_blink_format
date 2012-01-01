@@ -68,7 +68,7 @@ void stripValuesEndingWithString(const char* environmentVariable,
     char* nextColon = strstr(componentStart, ":");
     while (nextColon && nextColon < match) {
       componentStart = nextColon;
-      nextColon = strstr(componentStart, ":");
+      nextColon = strstr(componentStart + 1, ":");
     }
 
     // Copy over everything right of the match to the current component start,
@@ -106,7 +106,7 @@ void stripValuesEndingWithString(const char* environmentVariable,
     char* nextColon = strstr(componentStart, ":");
     while (nextColon && nextColon < match) {
       componentStart = nextColon;
-      nextColon = strstr(componentStart, ":");
+      nextColon = strstr(componentStart + 1, ":");
     }
 
     // Whether componentStart points to the original string or the last colon,
