@@ -1,7 +1,8 @@
 /*
  * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
  *           (C) 1999 Antti Koivisto (koivisto@kde.org)
- * Copyright (C) 2003, 2004, 2005, 2006, 2007 Apple Inc. All rights reserved.
+ * Copyright (C) 2003, 2004, 2005, 2006, 2007, 2011, 2012 Apple Inc. All rights
+ * reserved.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -35,7 +36,7 @@ using namespace HTMLNames;
 HTMLNameCollection::HTMLNameCollection(Document* document,
                                        CollectionType type,
                                        const AtomicString& name)
-    : HTMLCollection(document, type, 0, /* retainBaseNode */ false),
+    : HTMLCollection(document, type, /* retainBaseNode */ false),
       m_name(name) {}
 
 Element* HTMLNameCollection::itemAfter(Element* previous) const {
