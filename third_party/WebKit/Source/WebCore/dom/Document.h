@@ -31,7 +31,6 @@
 #define Document_h
 
 #include "CheckedRadioButtons.h"
-#include "CollectionCache.h"
 #include "CollectionType.h"
 #include "Color.h"
 #include "DOMTimeStamp.h"
@@ -139,6 +138,8 @@ class XPathEvaluator;
 class XPathExpression;
 class XPathNSResolver;
 class XPathResult;
+
+struct CollectionCache;
 
 #if ENABLE(SVG)
 class SVGDocumentExtensions;
@@ -457,14 +458,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
   PassRefPtr<HTMLCollection> documentNamedItems(const String& name);
 
   PassRefPtr<HTMLAllCollection> all();
-
-  CollectionCache* collectionInfo(CollectionType type) {
-    ASSERT(type >= FirstUnnamedDocumentCachedType);
-    unsigned index = type - FirstUnnamedDocumentCachedType;
-    ASSERT(index < NumUnnamedDocumentCachedTypes);
-    m_collectionInfo[index].checkConsistency();
-    return &m_collectionInfo[index];
-  }
 
   CollectionCache* nameCollectionInfo(CollectionType, const AtomicString& name);
 
@@ -1569,7 +1562,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   typedef HashMap<AtomicStringImpl*, OwnPtr<CollectionCache>>
       NamedCollectionMap;
-  FixedArray<CollectionCache, NumUnnamedDocumentCachedTypes> m_collectionInfo;
   FixedArray<NamedCollectionMap, NumNamedDocumentCachedTypes>
       m_nameCollectionInfo;
 
