@@ -97,6 +97,11 @@ HTMLSelectElement::HTMLSelectElement(const QualifiedName& tagName,
   ASSERT(hasTagName(selectTag));
 }
 
+HTMLSelectElement::~HTMLSelectElement() {
+  if (m_optionsCollection)
+    m_optionsCollection->detachFromNode();
+}
+
 PassRefPtr<HTMLSelectElement> HTMLSelectElement::create(
     const QualifiedName& tagName,
     Document* document,
