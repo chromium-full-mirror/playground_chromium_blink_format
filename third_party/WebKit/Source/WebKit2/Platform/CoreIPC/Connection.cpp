@@ -51,7 +51,7 @@ class Connection::SyncMessageState
   bool waitWhileDispatchingSentWin32Messages(
       double absoluteTime,
       const Vector<HWND>& windowsToReceiveMessages) {
-    return RunLoop::dispatchSentMessagesUntil(
+    return Connection::dispatchSentMessagesUntil(
         windowsToReceiveMessages, m_waitForSyncReplySemaphore, absoluteTime);
   }
 #endif
