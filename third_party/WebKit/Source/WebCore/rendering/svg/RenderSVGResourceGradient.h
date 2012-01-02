@@ -44,7 +44,6 @@ class GraphicsContext;
 class RenderSVGResourceGradient : public RenderSVGResourceContainer {
  public:
   RenderSVGResourceGradient(SVGGradientElement*);
-  virtual ~RenderSVGResourceGradient();
 
   virtual void removeAllClientsFromCache(bool markForInvalidation = true);
   virtual void removeClientFromCache(RenderObject*,
@@ -74,7 +73,7 @@ class RenderSVGResourceGradient : public RenderSVGResourceContainer {
 
  private:
   bool m_shouldCollectGradientAttributes : 1;
-  HashMap<RenderObject*, GradientData*> m_gradient;
+  HashMap<RenderObject*, OwnPtr<GradientData>> m_gradientMap;
 
 #if USE(CG)
   GraphicsContext* m_savedContext;
