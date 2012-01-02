@@ -132,7 +132,6 @@ class LayerFlushController : public WebCore::LayerFlushSchedulerClient {
   BOOL tabKeyCyclesThroughElementsChanged;
   BOOL becomingFirstResponder;
   BOOL becomingFirstResponderFromOutside;
-  BOOL hoverFeedbackSuspended;
   BOOL usesPageCache;
   BOOL catchesDelegateExceptions;
   BOOL cssAnimationsSuspended;
