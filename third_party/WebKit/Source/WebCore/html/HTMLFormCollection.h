@@ -52,8 +52,6 @@ class HTMLFormCollection : public HTMLCollection {
   virtual void updateNameCache() const;
   virtual unsigned calcLength() const;
 
-  static CollectionCache* formCollectionInfo(HTMLFormElement*);
-
   Element* getNamedItem(const QualifiedName& attrName,
                         const AtomicString& name) const;
   Element* getNamedFormItem(const QualifiedName& attrName,
