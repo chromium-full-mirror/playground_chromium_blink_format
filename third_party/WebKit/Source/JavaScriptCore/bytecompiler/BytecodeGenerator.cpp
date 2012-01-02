@@ -1939,6 +1939,8 @@ RegisterID* BytecodeGenerator::emitCall(OpcodeID opcodeID,
   instructions().append(
       callArguments.argumentCountIncludingThis());        // argCount
   instructions().append(callArguments.registerOffset());  // registerOffset
+  instructions().append(0);
+  instructions().append(0);
   if (dst != ignoredResult()) {
     emitOpcode(op_call_put_result);
     instructions().append(dst->index());  // dst
@@ -2052,6 +2054,8 @@ RegisterID* BytecodeGenerator::emitConstruct(RegisterID* dst,
   instructions().append(
       callArguments.argumentCountIncludingThis());        // argCount
   instructions().append(callArguments.registerOffset());  // registerOffset
+  instructions().append(0);
+  instructions().append(0);
   if (dst != ignoredResult()) {
     emitOpcode(op_call_put_result);
     instructions().append(dst->index());  // dst
