@@ -654,6 +654,15 @@ bool RenderThemeGtk::paintTextField(RenderObject* renderObject,
   return false;
 }
 
+static void applySliderStyleContextClasses(GtkStyleContext* context,
+                                           ControlPart part) {
+  gtk_style_context_add_class(context, GTK_STYLE_CLASS_SCALE);
+  if (part == SliderHorizontalPart || part == SliderThumbHorizontalPart)
+    gtk_style_context_add_class(context, GTK_STYLE_CLASS_HORIZONTAL);
+  else if (part == SliderVerticalPart || part == SliderThumbVerticalPart)
+    gtk_style_context_add_class(context, GTK_STYLE_CLASS_VERTICAL);
+}
+
 bool RenderThemeGtk::paintSliderTrack(RenderObject* renderObject,
                                       const PaintInfo& paintInfo,
                                       const IntRect& rect) {
@@ -667,7 +676,7 @@ bool RenderThemeGtk::paintSliderTrack(RenderObject* renderObject,
 
   gtk_style_context_set_direction(
       context, gtkTextDirection(renderObject->style()->direction()));
-  gtk_style_context_add_class(context, GTK_STYLE_CLASS_SCALE);
+  applySliderStyleContextClasses(context, part);
   gtk_style_context_add_class(context, GTK_STYLE_CLASS_TROUGH);
 
   if (!isEnabled(renderObject) || isReadOnlyControl(renderObject))
@@ -705,7 +714,7 @@ bool RenderThemeGtk::paintSliderThumb(RenderObject* renderObject,
 
   gtk_style_context_set_direction(
       context, gtkTextDirection(renderObject->style()->direction()));
-  gtk_style_context_add_class(context, GTK_STYLE_CLASS_SCALE);
+  applySliderStyleContextClasses(context, part);
   gtk_style_context_add_class(context, GTK_STYLE_CLASS_SLIDER);
 
   guint flags = 0;

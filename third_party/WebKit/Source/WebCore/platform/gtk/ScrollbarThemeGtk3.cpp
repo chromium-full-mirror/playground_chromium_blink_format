@@ -61,6 +61,15 @@ void ScrollbarThemeGtk::updateThemeProperties() {
   updateScrollbarsFrameThickness();
 }
 
+static void applyScrollbarStyleContextClasses(
+    GtkStyleContext* context,
+    ScrollbarOrientation orientation) {
+  gtk_style_context_add_class(context, GTK_STYLE_CLASS_SCROLLBAR);
+  gtk_style_context_add_class(context, orientation == VerticalScrollbar
+                                           ? GTK_STYLE_CLASS_VERTICAL
+                                           : GTK_STYLE_CLASS_HORIZONTAL);
+}
+
 void ScrollbarThemeGtk::paintTrackBackground(GraphicsContext* context,
                                              Scrollbar* scrollbar,
                                              const IntRect& rect) {
@@ -76,7 +85,7 @@ void ScrollbarThemeGtk::paintTrackBackground(GraphicsContext* context,
 
   gtk_style_context_save(m_context);
 
-  gtk_style_context_add_class(m_context, GTK_STYLE_CLASS_SCROLLBAR);
+  applyScrollbarStyleContextClasses(m_context, scrollbar->orientation());
   gtk_style_context_add_class(m_context, GTK_STYLE_CLASS_TROUGH);
 
   gtk_render_background(m_context, context->platformContext()->cr(),
@@ -93,7 +102,7 @@ void ScrollbarThemeGtk::paintScrollbarBackground(GraphicsContext* context,
                                                  Scrollbar* scrollbar) {
   gtk_style_context_save(m_context);
 
-  gtk_style_context_add_class(m_context, GTK_STYLE_CLASS_SCROLLBAR);
+  applyScrollbarStyleContextClasses(m_context, scrollbar->orientation());
   gtk_style_context_add_class(m_context, "scrolled-window");
   gtk_render_frame(m_context, context->platformContext()->cr(), scrollbar->x(),
                    scrollbar->y(), scrollbar->width(), scrollbar->height());
@@ -106,7 +115,8 @@ void ScrollbarThemeGtk::paintThumb(GraphicsContext* context,
                                    const IntRect& rect) {
   gtk_style_context_save(m_context);
 
-  gtk_style_context_add_class(m_context, GTK_STYLE_CLASS_SCROLLBAR);
+  ScrollbarOrientation orientation = scrollbar->orientation();
+  applyScrollbarStyleContextClasses(m_context, orientation);
   gtk_style_context_add_class(m_context, GTK_STYLE_CLASS_SLIDER);
 
   guint flags = 0;
@@ -118,7 +128,7 @@ void ScrollbarThemeGtk::paintThumb(GraphicsContext* context,
 
   gtk_render_slider(m_context, context->platformContext()->cr(), rect.x(),
                     rect.y(), rect.width(), rect.height(),
-                    scrollbar->orientation() == VerticalScrollbar
+                    orientation == VerticalScrollbar
                         ? GTK_ORIENTATION_VERTICAL
                         : GTK_ORIENTATION_HORIZONTAL);
 
@@ -131,7 +141,8 @@ void ScrollbarThemeGtk::paintButton(GraphicsContext* context,
                                     ScrollbarPart part) {
   gtk_style_context_save(m_context);
 
-  gtk_style_context_add_class(m_context, GTK_STYLE_CLASS_SCROLLBAR);
+  ScrollbarOrientation orientation = scrollbar->orientation();
+  applyScrollbarStyleContextClasses(m_context, orientation);
 
   guint flags = 0;
   if ((BackButtonStartPart == part && scrollbar->currentPos()) ||
@@ -170,7 +181,7 @@ void ScrollbarThemeGtk::paintButton(GraphicsContext* context,
   }
 
   gdouble angle;
-  if (scrollbar->orientation() == VerticalScrollbar) {
+  if (orientation == VerticalScrollbar) {
     angle = (part == ForwardButtonEndPart || part == ForwardButtonStartPart)
                 ? G_PI
                 : 0;
