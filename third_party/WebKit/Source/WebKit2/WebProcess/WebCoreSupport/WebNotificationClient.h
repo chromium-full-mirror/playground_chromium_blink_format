@@ -48,6 +48,7 @@ class WebNotificationClient : public WebCore::NotificationPresenter {
   virtual bool show(WebCore::Notification*) OVERRIDE;
   virtual void cancel(WebCore::Notification*) OVERRIDE;
   virtual void notificationObjectDestroyed(WebCore::Notification*) OVERRIDE;
+  virtual void notificationControllerDestroyed() OVERRIDE;
   virtual void requestPermission(WebCore::ScriptExecutionContext*,
                                  PassRefPtr<WebCore::VoidCallback>) OVERRIDE;
   virtual void cancelRequestsForPermission(

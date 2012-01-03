@@ -34,6 +34,7 @@ class NotificationPresenterClientEfl : public NotificationPresenter {
   virtual bool show(Notification*);
   virtual void cancel(Notification*);
   virtual void notificationObjectDestroyed(Notification*);
+  virtual void notificationControllerDestroyed();
   virtual void requestPermission(ScriptExecutionContext*,
                                  PassRefPtr<VoidCallback>);
   virtual NotificationPresenter::Permission checkPermission(

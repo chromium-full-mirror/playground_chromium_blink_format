@@ -89,6 +89,8 @@ void NotificationPresenterImpl::notificationObjectDestroyed(
   cancel(notification);
 }
 
+void NotificationPresenterImpl::notificationControllerDestroyed() {}
+
 void NotificationPresenterImpl::requestPermission(
     ScriptExecutionContext* context,
     PassRefPtr<VoidCallback> callback) {

@@ -43,6 +43,10 @@ void NotificationPresenterClientEfl::notificationObjectDestroyed(
   notImplemented();
 }
 
+void NotificationPresenterClientEfl::notificationControllerDestroyed() {
+  notImplemented();
+}
+
 void NotificationPresenterClientEfl::requestPermission(
     ScriptExecutionContext* context,
     PassRefPtr<VoidCallback> callback) {

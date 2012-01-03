@@ -71,6 +71,10 @@ void WebNotificationClient::notificationObjectDestroyed(
 #endif
 }
 
+void WebNotificationClient::notificationControllerDestroyed() {
+  delete this;
+}
+
 void WebNotificationClient::requestPermission(
     ScriptExecutionContext* context,
     PassRefPtr<VoidCallback> callback) {

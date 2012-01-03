@@ -37,7 +37,10 @@ NotificationController::NotificationController(Page* page,
                                                NotificationPresenter* client)
     : m_page(page), m_client(client) {}
 
-NotificationController::~NotificationController() {}
+NotificationController::~NotificationController() {
+  if (m_client)
+    m_client->notificationControllerDestroyed();
+}
 
 PassOwnPtr<NotificationController> NotificationController::create(
     Page* page,

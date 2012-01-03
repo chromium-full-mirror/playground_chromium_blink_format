@@ -322,6 +322,8 @@ void NotificationPresenterClientQt::notificationObjectDestroyed(
     delete m_notifications.take(notification);
 }
 
+void NotificationPresenterClientQt::notificationControllerDestroyed() {}
+
 void NotificationPresenterClientQt::requestPermission(
     ScriptExecutionContext* context,
     PassRefPtr<VoidCallback> callback) {
