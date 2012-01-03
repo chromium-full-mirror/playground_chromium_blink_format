@@ -201,4 +201,9 @@ String BaseDateAndTimeInputType::convertFromVisibleValue(
   return serializeWithMilliseconds(parsedValue);
 }
 
+String BaseDateAndTimeInputType::sanitizeValue(
+    const String& proposedValue) const {
+  return typeMismatchFor(proposedValue) ? String() : proposedValue;
+}
+
 }  // namespace WebCore
