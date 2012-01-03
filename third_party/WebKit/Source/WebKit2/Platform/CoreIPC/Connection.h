@@ -387,7 +387,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   // set of HWNDs until the semaphore is signaled or absoluteTime is reached.
   // Returns true if the
   // semaphore is signaled, false otherwise.
-  static void dispatchSentMessagesUntil(const Vector<HWND>& windows,
+  static bool dispatchSentMessagesUntil(const Vector<HWND>& windows,
                                         CoreIPC::BinarySemaphore& semaphore,
                                         double absoluteTime);
 
