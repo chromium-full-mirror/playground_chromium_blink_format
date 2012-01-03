@@ -128,7 +128,6 @@ class JSGlobalObject : public JSVariableObject {
   WriteBarrier<Structure> m_regExpStructure;
   WriteBarrier<Structure> m_stringObjectStructure;
   WriteBarrier<Structure> m_internalFunctionStructure;
-  WriteBarrier<Structure> m_strictModeTypeErrorFunctionStructure;
 
   Debugger* m_debugger;
 
@@ -321,9 +320,6 @@ class JSGlobalObject : public JSVariableObject {
   }
   Structure* internalFunctionStructure() const {
     return m_internalFunctionStructure.get();
-  }
-  Structure* strictModeTypeErrorFunctionStructure() const {
-    return m_strictModeTypeErrorFunctionStructure.get();
   }
   Structure* regExpMatchesArrayStructure() const {
     return m_regExpMatchesArrayStructure.get();

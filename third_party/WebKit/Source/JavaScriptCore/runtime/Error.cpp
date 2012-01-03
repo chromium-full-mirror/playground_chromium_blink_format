@@ -186,11 +186,4 @@ void StrictModeTypeErrorFunction::destroy(JSCell* cell) {
       ->StrictModeTypeErrorFunction::~StrictModeTypeErrorFunction();
 }
 
-JSValue createTypeErrorFunction(ExecState* exec, const UString& message) {
-  JSGlobalObject* globalObject = exec->lexicalGlobalObject();
-  return StrictModeTypeErrorFunction::create(
-      exec, globalObject, globalObject->strictModeTypeErrorFunctionStructure(),
-      message);
-}
-
 }  // namespace JSC
