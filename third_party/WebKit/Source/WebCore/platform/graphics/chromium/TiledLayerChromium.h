@@ -55,6 +55,8 @@ class TiledLayerChromium : public LayerChromium {
 
   virtual void setNeedsDisplayRect(const FloatRect&);
 
+  virtual void setIsNonCompositedContent(bool);
+
   // Reserves all existing and valid tile textures to protect them from being
   // recycled by the texture manager.
   void protectTileTextures(const IntRect& contentRect);
@@ -67,10 +69,10 @@ class TiledLayerChromium : public LayerChromium {
 
   // Exposed to subclasses for testing.
   void setTileSize(const IntSize&);
-  void createTiler(CCLayerTilingData::BorderTexelOption);
   void setTextureFormat(GC3Denum textureFormat) {
     m_textureFormat = textureFormat;
   }
+  void setBorderTexelOption(CCLayerTilingData::BorderTexelOption);
 
   virtual void createTextureUpdater(const CCLayerTreeHost*) = 0;
   virtual LayerTextureUpdater* textureUpdater() const = 0;
@@ -125,7 +127,6 @@ class TiledLayerChromium : public LayerChromium {
   LayerTextureUpdater::SampledTexelFormat m_sampledTexelFormat;
 
   TilingOption m_tilingOption;
-  IntSize m_tileSize;
   OwnPtr<CCLayerTilingData> m_tiler;
 };
 }

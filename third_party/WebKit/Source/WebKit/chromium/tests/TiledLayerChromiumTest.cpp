@@ -90,7 +90,7 @@ class FakeTiledLayerChromium : public TiledLayerChromium {
         m_textureManager(textureManager) {
     setTileSize(IntSize(100, 100));
     setTextureFormat(GraphicsContext3D::RGBA);
-    createTiler(CCLayerTilingData::NoBorderTexels);
+    setBorderTexelOption(CCLayerTilingData::NoBorderTexels);
   }
   virtual ~FakeTiledLayerChromium() {}
 
