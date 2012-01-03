@@ -708,12 +708,6 @@ bool RenderThemeGtk::paintSliderThumb(RenderObject* renderObject,
   gtk_style_context_add_class(context, GTK_STYLE_CLASS_SCALE);
   gtk_style_context_add_class(context, GTK_STYLE_CLASS_SLIDER);
 
-  gint troughBorder;
-  gtk_style_context_get_style(context, "trough-border", &troughBorder, NULL);
-
-  IntRect sliderRect(rect);
-  sliderRect.inflate(-troughBorder);
-
   guint flags = 0;
   if (!isEnabled(renderObject) || isReadOnlyControl(renderObject))
     flags |= GTK_STATE_FLAG_INSENSITIVE;
@@ -724,10 +718,10 @@ bool RenderThemeGtk::paintSliderThumb(RenderObject* renderObject,
   gtk_style_context_set_state(context, static_cast<GtkStateFlags>(flags));
 
   gtk_render_slider(context, paintInfo.context->platformContext()->cr(),
-                    sliderRect.x(), sliderRect.y(), sliderRect.width(),
-                    sliderRect.height(), part == SliderThumbHorizontalPart
-                                             ? GTK_ORIENTATION_HORIZONTAL
-                                             : GTK_ORIENTATION_VERTICAL);
+                    rect.x(), rect.y(), rect.width(), rect.height(),
+                    part == SliderThumbHorizontalPart
+                        ? GTK_ORIENTATION_HORIZONTAL
+                        : GTK_ORIENTATION_VERTICAL);
 
   gtk_style_context_restore(context);
 
