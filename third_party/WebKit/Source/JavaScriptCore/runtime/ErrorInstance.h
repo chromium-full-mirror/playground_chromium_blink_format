@@ -56,7 +56,7 @@ class ErrorInstance : public JSNonFinalObject {
       ErrorInstance* instance =
           new (NotNull, allocateCell<ErrorInstance>(*exec->heap()))
               ErrorInstance(exec->globalData(), structure);
-      instance->finishCreation(exec->globalData(), UString("", 0));
+      instance->finishCreation(exec->globalData(), UString());
       return instance;
     }
     return create(exec->globalData(), structure, message.toString(exec));
@@ -72,8 +72,9 @@ class ErrorInstance : public JSNonFinalObject {
   void finishCreation(JSGlobalData& globalData, const UString& message) {
     Base::finishCreation(globalData);
     ASSERT(inherits(&s_info));
-    putDirect(globalData, globalData.propertyNames->message,
-              jsString(&globalData, message), DontEnum);
+    if (!message.isNull())
+      putDirect(globalData, globalData.propertyNames->message,
+                jsString(&globalData, message), DontEnum);
   }
 
   bool m_appendSourceToMessage;
