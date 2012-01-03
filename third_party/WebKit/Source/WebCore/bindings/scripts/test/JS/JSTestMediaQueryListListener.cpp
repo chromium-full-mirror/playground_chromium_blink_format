@@ -172,6 +172,12 @@ JSObject* JSTestMediaQueryListListener::createPrototype(
           globalObject->objectPrototype()));
 }
 
+void JSTestMediaQueryListListener::destroy(JSC::JSCell* cell) {
+  JSTestMediaQueryListListener* thisObject =
+      jsCast<JSTestMediaQueryListListener*>(cell);
+  thisObject->releaseImplIfNotNull();
+}
+
 bool JSTestMediaQueryListListener::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,

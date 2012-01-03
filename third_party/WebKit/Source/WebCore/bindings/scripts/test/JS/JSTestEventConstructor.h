@@ -54,6 +54,7 @@ class JSTestEventConstructor : public JSDOMWrapper {
                                        JSC::ExecState*,
                                        const JSC::Identifier& propertyName,
                                        JSC::PropertyDescriptor&);
+  static void destroy(JSC::JSCell*);
   static const JSC::ClassInfo s_info;
 
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
@@ -69,6 +70,13 @@ class JSTestEventConstructor : public JSDOMWrapper {
   void releaseImpl() {
     m_impl->deref();
     m_impl = 0;
+  }
+
+  void releaseImplIfNotNull() {
+    if (m_impl) {
+      m_impl->deref();
+      m_impl = 0;
+    }
   }
 
  private:

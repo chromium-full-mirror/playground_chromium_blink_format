@@ -639,6 +639,11 @@ JSObject* JSTestObj::createPrototype(ExecState* exec,
                                           globalObject->objectPrototype()));
 }
 
+void JSTestObj::destroy(JSC::JSCell* cell) {
+  JSTestObj* thisObject = jsCast<JSTestObj*>(cell);
+  thisObject->releaseImplIfNotNull();
+}
+
 bool JSTestObj::getOwnPropertySlot(JSCell* cell,
                                    ExecState* exec,
                                    const Identifier& propertyName,

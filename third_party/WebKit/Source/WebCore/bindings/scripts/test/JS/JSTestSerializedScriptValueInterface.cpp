@@ -153,6 +153,12 @@ JSObject* JSTestSerializedScriptValueInterface::createPrototype(
           globalObject->objectPrototype()));
 }
 
+void JSTestSerializedScriptValueInterface::destroy(JSC::JSCell* cell) {
+  JSTestSerializedScriptValueInterface* thisObject =
+      jsCast<JSTestSerializedScriptValueInterface*>(cell);
+  thisObject->releaseImplIfNotNull();
+}
+
 bool JSTestSerializedScriptValueInterface::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,

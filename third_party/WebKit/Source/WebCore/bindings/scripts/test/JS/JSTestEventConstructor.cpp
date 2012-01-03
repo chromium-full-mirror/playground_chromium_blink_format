@@ -200,6 +200,11 @@ JSObject* JSTestEventConstructor::createPrototype(
           globalObject->objectPrototype()));
 }
 
+void JSTestEventConstructor::destroy(JSC::JSCell* cell) {
+  JSTestEventConstructor* thisObject = jsCast<JSTestEventConstructor*>(cell);
+  thisObject->releaseImplIfNotNull();
+}
+
 bool JSTestEventConstructor::getOwnPropertySlot(JSCell* cell,
                                                 ExecState* exec,
                                                 const Identifier& propertyName,

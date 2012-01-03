@@ -56,6 +56,7 @@ class JSTestObj : public JSDOMWrapper {
                   const JSC::Identifier& propertyName,
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
+  static void destroy(JSC::JSCell*);
   static const JSC::ClassInfo s_info;
 
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
@@ -82,6 +83,13 @@ class JSTestObj : public JSDOMWrapper {
   void releaseImpl() {
     m_impl->deref();
     m_impl = 0;
+  }
+
+  void releaseImplIfNotNull() {
+    if (m_impl) {
+      m_impl->deref();
+      m_impl = 0;
+    }
   }
 
  private:
