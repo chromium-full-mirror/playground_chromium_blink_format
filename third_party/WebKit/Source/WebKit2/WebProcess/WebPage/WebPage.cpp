@@ -2892,7 +2892,7 @@ void WebPage::drawRectToPDF(uint64_t frameID,
   RetainPtr<CFMutableDataRef> pdfPageData(AdoptCF, CFDataCreateMutable(0, 0));
 
   if (coreFrame) {
-#if !USE(GC)
+#if !USE(CG)
     UNUSED_PARAM(printInfo);
 
     ASSERT(coreFrame->document()->printing());
