@@ -34,8 +34,8 @@
 #include "LayerRendererChromium.h"
 #include "TraceEvent.h"
 #include "cc/CCDamageTracker.h"
-#include "cc/CCLayerTreeHostCommon.h"
 #include "cc/CCLayerTreeHost.h"
+#include "cc/CCLayerTreeHostCommon.h"
 #include "cc/CCPageScaleAnimation.h"
 #include "cc/CCRenderSurfaceDrawQuad.h"
 #include "cc/CCThreadTask.h"
@@ -230,7 +230,7 @@ void CCLayerTreeHostImpl::calculateRenderPasses(
 
   if (layerRendererCapabilities().usingPartialSwap)
     trackDamageForAllSurfaces(rootLayer(), renderSurfaceLayerList);
-  FloatRect rootDamageRect =
+  m_rootDamageRect =
       rootLayer()->renderSurface()->damageTracker()->currentDamageRect();
 
   for (int surfaceIndex = renderSurfaceLayerList.size() - 1; surfaceIndex >= 0;
@@ -244,7 +244,7 @@ void CCLayerTreeHostImpl::calculateRenderPasses(
     FloatRect surfaceDamageRect;
     if (layerRendererCapabilities().usingPartialSwap)
       surfaceDamageRect =
-          damageInSurfaceSpace(renderSurfaceLayer, rootDamageRect);
+          damageInSurfaceSpace(renderSurfaceLayer, m_rootDamageRect);
     pass->setSurfaceDamageRect(surfaceDamageRect);
 
     const CCLayerList& layerList = renderSurface->layerList();
@@ -308,7 +308,7 @@ TextureAllocator* CCLayerTreeHostImpl::contentsTextureAllocator() const {
 
 void CCLayerTreeHostImpl::swapBuffers() {
   ASSERT(m_layerRenderer && !isContextLost());
-  m_layerRenderer->swapBuffers();
+  m_layerRenderer->swapBuffers(enclosingIntRect(m_rootDamageRect));
 }
 
 void CCLayerTreeHostImpl::onSwapBuffersComplete() {
