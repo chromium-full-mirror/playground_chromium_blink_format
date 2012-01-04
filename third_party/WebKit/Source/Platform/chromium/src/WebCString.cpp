@@ -29,9 +29,9 @@
  */
 
 #include "config.h"
-#include "platform/WebCString.h"
+#include <public/WebCString.h>
 
-#include "platform/WebString.h"
+#include <public/WebString.h>
 #include <wtf/text/CString.h>
 
 namespace WebKit {

@@ -29,12 +29,12 @@
  */
 
 #include "config.h"
-#include "platform/WebString.h"
+#include <public/WebString.h>
 
-#include "PlatformString.h"
-#include "platform/WebCString.h"
+#include <public/WebCString.h>
 #include <wtf/text/AtomicString.h>
 #include <wtf/text/CString.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebKit {
 
