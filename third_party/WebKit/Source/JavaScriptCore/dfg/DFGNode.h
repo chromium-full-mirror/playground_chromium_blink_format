@@ -782,7 +782,13 @@ struct Node {
 
   void setRefCount(unsigned refCount) { m_refCount = refCount; }
 
-  void deref() { m_refCount--; }
+  // Derefs the node and returns true if the ref count reached zero.
+  // In general you don't want to use this directly; use Graph::deref
+  // instead.
+  bool deref() {
+    ASSERT(m_refCount);
+    return !--m_refCount;
+  }
 
   NodeIndex child1() {
     ASSERT(!(op & NodeHasVarArgs));
