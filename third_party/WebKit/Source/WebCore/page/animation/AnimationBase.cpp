@@ -2057,7 +2057,6 @@ double AnimationBase::timeToNextService() {
 double AnimationBase::fractionalTime(double scale,
                                      double elapsedTime,
                                      double offset) const {
-  // double fractionalTime = elapsedTime / m_animation->duration();
   double fractionalTime =
       m_animation->duration() ? (elapsedTime / m_animation->duration()) : 1;
   // FIXME: startTime can be before the current animation "frame" time. This is
