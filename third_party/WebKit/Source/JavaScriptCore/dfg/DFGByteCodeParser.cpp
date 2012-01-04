@@ -90,6 +90,10 @@ class ByteCodeParser {
                   Instruction* currentInstruction,
                   NodeType op,
                   CodeSpecializationKind);
+  void emitFunctionCheck(JSFunction* expectedFunction,
+                         NodeIndex callTarget,
+                         int registerOffset,
+                         CodeSpecializationKind);
   // Handle inlining. Return true if it succeeded, false if we need to plant a
   // call.
   bool handleInlining(bool usesResult,
@@ -1037,7 +1041,7 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
 
     if (intrinsic != NoIntrinsic) {
       if (!certainAboutExpectedFunction)
-        addToGraph(CheckFunction, OpInfo(expectedFunction), callTarget);
+        emitFunctionCheck(expectedFunction, callTarget, registerOffset, kind);
 
       if (handleIntrinsic(usesResult, resultOperand, intrinsic, registerOffset,
                           argumentCountIncludingThis, prediction)) {
@@ -1062,6 +1066,18 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
   }
 
   addCall(interpreter, currentInstruction, op);
+}
+
+void ByteCodeParser::emitFunctionCheck(JSFunction* expectedFunction,
+                                       NodeIndex callTarget,
+                                       int registerOffset,
+                                       CodeSpecializationKind kind) {
+  NodeIndex thisArgument;
+  if (kind == CodeForCall)
+    thisArgument = get(registerOffset + argumentToOperand(0));
+  else
+    thisArgument = NoNode;
+  addToGraph(CheckFunction, OpInfo(expectedFunction), callTarget, thisArgument);
 }
 
 bool ByteCodeParser::handleInlining(bool usesResult,
@@ -1130,7 +1146,8 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   // the callee
   // are flushed.
   if (!certainAboutExpectedFunction)
-    addToGraph(CheckFunction, OpInfo(expectedFunction), callTargetNodeIndex);
+    emitFunctionCheck(expectedFunction, callTargetNodeIndex, registerOffset,
+                      kind);
 
   // FIXME: Don't flush constants!
 
