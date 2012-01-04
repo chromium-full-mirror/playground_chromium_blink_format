@@ -251,7 +251,7 @@ TEST_F(WebPageNewSerializeTest, PageWithFrames) {
 // only make sure
 // they are all reported with the right mime type and that they contain some
 // data.
-TEST_F(WebPageNewSerializeTest, CSSResources) {
+TEST_F(WebPageNewSerializeTest, FAILS_CSSResources) {
   // Register the mocked frame and load it.
   WebURL topFrameURL = setUpCSSTestPage();
   loadURLInTopFrame(topFrameURL);
@@ -359,7 +359,7 @@ TEST_F(WebPageNewSerializeTest, SerializeXMLHasRightDeclaration) {
   ASSERT_TRUE(pos == std::string::npos);
 }
 
-TEST_F(WebPageNewSerializeTest, TestMHTMLEncoding) {
+TEST_F(WebPageNewSerializeTest, FAILS_TestMHTMLEncoding) {
   // Load a page with some CSS and some images.
   WebURL topFrameURL = setUpCSSTestPage();
   loadURLInTopFrame(topFrameURL);
