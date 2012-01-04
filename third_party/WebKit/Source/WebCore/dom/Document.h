@@ -224,7 +224,11 @@ enum PageshowEventPersistence {
   PageshowEventPersisted = 1
 };
 
-enum StyleSelectorUpdateFlag { RecalcStyleImmediately, DeferRecalcStyle };
+enum StyleSelectorUpdateFlag {
+  RecalcStyleImmediately,
+  DeferRecalcStyle,
+  RecalcStyleIfNeeded
+};
 
 class Document : public TreeScope, public ScriptExecutionContext {
  public:
@@ -493,7 +497,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   }
 
   /**
-   * Updates the pending sheet count and then calls updateStyleSelector.
+   * Updates the pending sheet count and then calls updateActiveStylesheets.
    */
   void removePendingSheet();
 
@@ -538,7 +542,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
    * objects.
    */
   void styleSelectorChanged(StyleSelectorUpdateFlag);
-  void recalcStyleSelector();
 
   bool usesSiblingRules() const {
     return m_usesSiblingRules || m_usesSiblingRulesOverride;
@@ -1337,6 +1340,16 @@ class Document : public TreeScope, public ScriptExecutionContext {
   void buildAccessKeyMap(TreeScope* root);
 
   void createStyleSelector();
+  void combineCSSFeatureFlags();
+  void resetCSSFeatureFlags();
+
+  bool updateActiveStylesheets(StyleSelectorUpdateFlag);
+  void collectActiveStylesheets(Vector<RefPtr<StyleSheet>>&);
+  bool testAddedStylesheetRequiresStyleRecalc(CSSStyleSheet*);
+  void analyzeStylesheetChange(StyleSelectorUpdateFlag,
+                               const Vector<RefPtr<StyleSheet>>& newStylesheets,
+                               bool& requiresStyleSelectorReset,
+                               bool& requiresStyleRecalc);
 
   void deleteCustomFonts();
 
@@ -1448,6 +1461,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   RefPtr<StyleSheetList> m_styleSheets;  // All of the stylesheets that are
                                          // currently in effect for our media
                                          // type and stylesheet set.
+  bool m_hadActiveLoadingStylesheet;
 
   typedef ListHashSet<Node*, 32> StyleSheetCandidateListHashSet;
   StyleSheetCandidateListHashSet

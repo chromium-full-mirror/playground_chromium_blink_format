@@ -117,6 +117,12 @@ class SelectorChecker {
   };
   static unsigned determineLinkMatchType(const CSSSelector*);
 
+  // Find the ids or classes selectors are scoped to. The selectors only apply
+  // to elements in subtrees where the root element matches the scope.
+  static bool determineSelectorScopes(const CSSSelectorList&,
+                                      HashSet<AtomicStringImpl*>& idScopes,
+                                      HashSet<AtomicStringImpl*>& classScopes);
+
  private:
   bool checkOneSelector(CSSSelector*,
                         Element*,
