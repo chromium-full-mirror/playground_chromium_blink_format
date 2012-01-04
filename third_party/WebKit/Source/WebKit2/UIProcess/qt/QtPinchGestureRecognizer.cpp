@@ -126,10 +126,10 @@ bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
                   .length();
           const qreal totalScaleFactor =
               currentSpanDistance / initialSpanDistance;
-          const QPointF touchCenterInViewCoordinates =
+          const QPointF touchCenterInPageViewCoordinates =
               computePinchCenter(point1, point2);
           interactionEngine()->pinchGestureRequestUpdate(
-              touchCenterInViewCoordinates, totalScaleFactor);
+              touchCenterInPageViewCoordinates, totalScaleFactor);
           return true;
           break;
       }

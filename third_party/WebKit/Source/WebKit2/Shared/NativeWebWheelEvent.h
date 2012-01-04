@@ -49,8 +49,7 @@ class NativeWebWheelEvent : public WebWheelEvent {
 #elif PLATFORM(WIN)
   NativeWebWheelEvent(HWND, UINT message, WPARAM, LPARAM);
 #elif PLATFORM(QT)
-  explicit NativeWebWheelEvent(QWheelEvent*,
-                               const QTransform& fromItemTransform);
+  explicit NativeWebWheelEvent(QWheelEvent*);
 #elif PLATFORM(GTK)
   NativeWebWheelEvent(const NativeWebWheelEvent&);
   NativeWebWheelEvent(GdkEvent*);
