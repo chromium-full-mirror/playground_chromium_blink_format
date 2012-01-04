@@ -68,10 +68,15 @@ static const int editingProperties[] = {
     CSSPropertyWebkitTextStrokeWidth,
 };
 
+enum EditingPropertiesType {
+  OnlyInheritableEditingProperties,
+  AllEditingProperties
+};
+
 static PassRefPtr<CSSMutableStyleDeclaration> copyEditingProperties(
     CSSStyleDeclaration* style,
-    bool includeNonInheritableProperties = false) {
-  if (includeNonInheritableProperties)
+    EditingPropertiesType type = OnlyInheritableEditingProperties) {
+  if (type == AllEditingProperties)
     return style->copyPropertiesInSet(editingProperties,
                                       WTF_ARRAY_LENGTH(editingProperties));
   return style->copyPropertiesInSet(editingProperties + 2,
@@ -87,10 +92,11 @@ static inline bool isEditingProperty(int id) {
 }
 
 static PassRefPtr<CSSMutableStyleDeclaration> editingStyleFromComputedStyle(
-    PassRefPtr<CSSComputedStyleDeclaration> style) {
+    PassRefPtr<CSSComputedStyleDeclaration> style,
+    EditingPropertiesType type = OnlyInheritableEditingProperties) {
   if (!style)
     return CSSMutableStyleDeclaration::create();
-  return copyEditingProperties(style.get());
+  return copyEditingProperties(style.get(), type);
 }
 
 static RefPtr<CSSMutableStyleDeclaration> getPropertiesNotIn(
@@ -568,9 +574,10 @@ void EditingStyle::removeStyleAddedByNode(Node* node) {
   if (!node || !node->parentNode())
     return;
   RefPtr<CSSMutableStyleDeclaration> parentStyle =
-      editingStyleFromComputedStyle(computedStyle(node->parentNode()));
+      editingStyleFromComputedStyle(computedStyle(node->parentNode()),
+                                    AllEditingProperties);
   RefPtr<CSSMutableStyleDeclaration> nodeStyle =
-      editingStyleFromComputedStyle(computedStyle(node));
+      editingStyleFromComputedStyle(computedStyle(node), AllEditingProperties);
   parentStyle->diff(nodeStyle.get());
   nodeStyle->diff(m_mutableStyle.get());
 }
@@ -578,10 +585,12 @@ void EditingStyle::removeStyleAddedByNode(Node* node) {
 void EditingStyle::removeStyleConflictingWithStyleOfNode(Node* node) {
   if (!node || !node->parentNode() || !m_mutableStyle)
     return;
+
   RefPtr<CSSMutableStyleDeclaration> parentStyle =
-      editingStyleFromComputedStyle(computedStyle(node->parentNode()));
+      editingStyleFromComputedStyle(computedStyle(node->parentNode()),
+                                    AllEditingProperties);
   RefPtr<CSSMutableStyleDeclaration> nodeStyle =
-      editingStyleFromComputedStyle(computedStyle(node));
+      editingStyleFromComputedStyle(computedStyle(node), AllEditingProperties);
   parentStyle->diff(nodeStyle.get());
 
   CSSMutableStyleDeclaration::const_iterator end = nodeStyle->end();
@@ -1006,10 +1015,14 @@ void EditingStyle::mergeInlineStyleOfElement(
       mergeStyle(element->inlineStyleDecl(), mode);
       return;
     case OnlyEditingInheritableProperties:
+      mergeStyle(copyEditingProperties(element->inlineStyleDecl(),
+                                       OnlyInheritableEditingProperties)
+                     .get(),
+                 mode);
+      return;
     case EditingPropertiesInEffect:
-      mergeStyle(copyEditingProperties(
-                     element->inlineStyleDecl(),
-                     propertiesToInclude == EditingPropertiesInEffect)
+      mergeStyle(copyEditingProperties(element->inlineStyleDecl(),
+                                       AllEditingProperties)
                      .get(),
                  mode);
       return;
