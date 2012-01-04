@@ -60,7 +60,6 @@ class ImageLayerChromium : public TiledLayerChromium {
  private:
   explicit ImageLayerChromium(CCLayerDelegate*);
 
-  virtual void cleanupResources();
   virtual void createTextureUpdater(const CCLayerTreeHost*);
   void setTilingOption(TilingOption);
 

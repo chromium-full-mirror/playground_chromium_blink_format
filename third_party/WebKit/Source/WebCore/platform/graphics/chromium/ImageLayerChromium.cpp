@@ -139,11 +139,6 @@ ImageLayerChromium::ImageLayerChromium(CCLayerDelegate* delegate)
 
 ImageLayerChromium::~ImageLayerChromium() {}
 
-void ImageLayerChromium::cleanupResources() {
-  m_textureUpdater.clear();
-  TiledLayerChromium::cleanupResources();
-}
-
 void ImageLayerChromium::setContents(Image* contents) {
   // setContents() currently gets called whenever there is any
   // style change that affects the layer even if that change doesn't
