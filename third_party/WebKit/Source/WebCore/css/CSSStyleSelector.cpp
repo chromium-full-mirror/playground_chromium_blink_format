@@ -83,7 +83,6 @@
 #include "PerspectiveTransformOperation.h"
 #include "QuotesData.h"
 #include "Rect.h"
-#include "RenderRegion.h"
 #include "RenderScrollbar.h"
 #include "RenderScrollbarTheme.h"
 #include "RenderStyleConstants.h"
@@ -171,10 +170,7 @@ using namespace HTMLNames;
 
 class RuleData {
  public:
-  RuleData(CSSStyleRule*,
-           CSSSelector*,
-           unsigned position,
-           bool regionStyleRule = false);
+  RuleData(CSSStyleRule*, CSSSelector*, unsigned position);
 
   unsigned position() const { return m_position; }
   CSSStyleRule* rule() const { return m_rule; }
@@ -190,7 +186,6 @@ class RuleData {
   }
   unsigned specificity() const { return m_specificity; }
   unsigned linkMatchType() const { return m_linkMatchType; }
-  bool regionStyleRule() const { return m_regionStyleRule; }
 
   // Try to balance between memory usage (there can be lots of RuleData objects)
   // and good filtering performance.
@@ -206,13 +201,12 @@ class RuleData {
   // This number was picked fairly arbitrarily. We can probably lower it if we
   // need to.
   // Some simple testing showed <100,000 RuleData's on large sites.
-  unsigned m_position : 25;
+  unsigned m_position : 26;
   unsigned m_hasFastCheckableSelector : 1;
   unsigned m_hasMultipartSelector : 1;
   unsigned m_hasRightmostSelectorMatchingHTMLBasedOnRuleHash : 1;
   unsigned m_containsUncommonAttributeSelector : 1;
   unsigned m_linkMatchType : 2;  //  SelectorChecker::LinkMatchMask
-  unsigned m_regionStyleRule : 1;
   // Use plain array instead of a Vector to minimize memory overhead.
   unsigned m_descendantSelectorIdentifierHashes[maximumIdentifierCount];
 };
@@ -232,7 +226,7 @@ class RuleSet {
   WTF_MAKE_NONCOPYABLE(RuleSet);
 
  public:
-  RuleSet(bool regionStyleRules = false);
+  RuleSet();
 
   typedef HashMap<AtomicStringImpl*, OwnPtr<Vector<RuleData>>> AtomRuleMap;
 
@@ -285,7 +279,6 @@ class RuleSet {
   Vector<RuleData> m_pageRules;
   unsigned m_ruleCount;
   bool m_autoShrinkToFitEnabled;
-  bool m_regionStyleRules;
 };
 
 static RuleSet* defaultStyle;
@@ -381,7 +374,6 @@ CSSStyleSelector::CSSStyleSelector(
       m_rootElementStyle(0),
       m_element(0),
       m_styledElement(0),
-      m_regionForStyling(0),
       m_elementLinkState(NotInsideLink),
       m_parentNode(0),
       m_lineHeightValue(0),
@@ -391,7 +383,6 @@ CSSStyleSelector::CSSStyleSelector(
       m_fontSelector(CSSFontSelector::create(document)),
       m_applyPropertyToRegularStyle(true),
       m_applyPropertyToVisitedLinkStyle(false),
-      m_applyPropertyToRegionStyle(false),
       m_applyProperty(CSSStyleApplyProperty::sharedCSSStyleApplyProperty())
 #if ENABLE(CSS_SHADERS)
       ,
@@ -670,13 +661,11 @@ CSSStyleSelector::MatchedStyleDeclaration::MatchedStyleDeclaration() {
 
 void CSSStyleSelector::addMatchedDeclaration(
     CSSMutableStyleDeclaration* styleDeclaration,
-    unsigned linkMatchType,
-    bool regionStyleRule) {
+    unsigned linkMatchType) {
   m_matchedDecls.grow(m_matchedDecls.size() + 1);
   MatchedStyleDeclaration& newDeclaration = m_matchedDecls.last();
   newDeclaration.styleDeclaration = styleDeclaration;
   newDeclaration.linkMatchType = linkMatchType;
-  newDeclaration.regionStyleRule = regionStyleRule;
 }
 
 void CSSStyleSelector::matchRules(RuleSet* rules,
@@ -747,7 +736,7 @@ void CSSStyleSelector::matchRules(RuleSet* rules,
                           ? SelectorChecker::MatchLink
                           : SelectorChecker::MatchVisited;
     addMatchedDeclaration(m_matchedRules[i]->rule()->declaration(),
-                          linkMatchType, m_matchedRules[i]->regionStyleRule());
+                          linkMatchType);
   }
 }
 
@@ -923,10 +912,6 @@ void CSSStyleSelector::matchAllRules(MatchResult& result) {
     matchRules(m_authorStyle.get(), result.firstAuthorRule,
                result.lastAuthorRule, false);
 
-  if (m_regionForStyling)
-    matchRules(m_regionRules.get(), result.firstAuthorRule,
-               result.lastAuthorRule, false);
-
   // Now check our inline style attribute.
   if (m_matchAuthorAndUserStyles && m_styledElement) {
     CSSMutableStyleDeclaration* inlineDecl = m_styledElement->inlineStyleDecl();
@@ -980,41 +965,6 @@ inline void CSSStyleSelector::initForStyleResolve(Element* e,
   m_ruleList = 0;
 
   m_fontDirty = false;
-}
-
-inline void CSSStyleSelector::initForRegionStyling(RenderRegion* region) {
-  setRegionForStyling(region);
-
-  if (region)
-    initRegionRules(region);
-}
-
-void CSSStyleSelector::initRegionRules(RenderRegion* region) {
-  ASSERT(region);
-  // Mark that the set of rules comes from region styling since we need to
-  // filter
-  // the properties that can be applied.
-  m_regionRules = adoptPtr(new RuleSet(true));
-
-  // From all the region style rules, select those that apply to the specified
-  // region.
-  for (Vector<RefPtr<WebKitCSSRegionRule>>::iterator it =
-           m_regionStyleRules.begin();
-       it != m_regionStyleRules.end(); ++it) {
-    const CSSSelectorList& regionSelectorList = (*it)->selectorList();
-    for (CSSSelector* s = regionSelectorList.first(); s;
-         s = regionSelectorList.next(s)) {
-      if (!m_checker.checkSelector(s, static_cast<Element*>(region->node())))
-        continue;
-      CSSRuleList* regionStylingRules = (*it)->cssRules();
-      for (unsigned index = 0; index < regionStylingRules->length(); ++index) {
-        CSSRule* regionStylingRule = regionStylingRules->item(index);
-        if (regionStylingRule->isStyleRule())
-          m_regionRules->addStyleRule(
-              static_cast<CSSStyleRule*>(regionStylingRule));
-      }
-    }
-  }
 }
 
 static const unsigned cStyleSearchThreshold = 10;
@@ -1408,8 +1358,7 @@ PassRefPtr<RenderStyle> CSSStyleSelector::styleForElement(
     Element* element,
     RenderStyle* defaultParent,
     bool allowSharing,
-    bool resolveForRootDefault,
-    RenderRegion* regionForStyling) {
+    bool resolveForRootDefault) {
   // Once an element has a renderer, we don't try to destroy it, since otherwise
   // the renderer
   // will vanish if a style recalc happens during loading.
@@ -1426,7 +1375,6 @@ PassRefPtr<RenderStyle> CSSStyleSelector::styleForElement(
 
   initElement(element);
   initForStyleResolve(element, defaultParent);
-  initForRegionStyling(regionForStyling);
   if (allowSharing) {
     RenderStyle* sharedStyle = locateSharedStyle();
     if (sharedStyle)
@@ -1606,15 +1554,13 @@ void CSSStyleSelector::keyframeStylesForAnimation(
 PassRefPtr<RenderStyle> CSSStyleSelector::pseudoStyleForElement(
     PseudoId pseudo,
     Element* e,
-    RenderStyle* parentStyle,
-    RenderRegion* regionForStyling) {
+    RenderStyle* parentStyle) {
   if (!e)
     return 0;
 
   initElement(e);
 
   initForStyleResolve(e, parentStyle, pseudo);
-  initForRegionStyling(regionForStyling);
   m_style = RenderStyle::create();
 
   if (m_parentStyle)
@@ -2138,10 +2084,7 @@ static inline bool containsUncommonAttributeSelector(
   return false;
 }
 
-RuleData::RuleData(CSSStyleRule* rule,
-                   CSSSelector* selector,
-                   unsigned position,
-                   bool regionStyleRule)
+RuleData::RuleData(CSSStyleRule* rule, CSSSelector* selector, unsigned position)
     : m_rule(rule),
       m_selector(selector),
       m_specificity(selector->specificity()),
@@ -2153,16 +2096,12 @@ RuleData::RuleData(CSSStyleRule* rule,
           isSelectorMatchingHTMLBasedOnRuleHash(selector)),
       m_containsUncommonAttributeSelector(
           WebCore::containsUncommonAttributeSelector(selector)),
-      m_linkMatchType(SelectorChecker::determineLinkMatchType(selector)),
-      m_regionStyleRule(regionStyleRule) {
+      m_linkMatchType(SelectorChecker::determineLinkMatchType(selector)) {
   SelectorChecker::collectIdentifierHashes(
       m_selector, m_descendantSelectorIdentifierHashes, maximumIdentifierCount);
 }
 
-RuleSet::RuleSet(bool regionStyleRules)
-    : m_ruleCount(0),
-      m_autoShrinkToFitEnabled(true),
-      m_regionStyleRules(regionStyleRules) {}
+RuleSet::RuleSet() : m_ruleCount(0), m_autoShrinkToFitEnabled(true) {}
 
 void RuleSet::addToRuleSet(AtomicStringImpl* key,
                            AtomRuleMap& map,
@@ -2173,7 +2112,7 @@ void RuleSet::addToRuleSet(AtomicStringImpl* key,
   OwnPtr<Vector<RuleData>>& rules = map.add(key, nullptr).first->second;
   if (!rules)
     rules = adoptPtr(new Vector<RuleData>);
-  rules->append(RuleData(rule, selector, m_ruleCount++, m_regionStyleRules));
+  rules->append(RuleData(rule, selector, m_ruleCount++));
 }
 
 void RuleSet::addRule(CSSStyleRule* rule, CSSSelector* sel) {
@@ -2518,12 +2457,9 @@ void CSSStyleSelector::applyDeclarations(bool isImportant,
     m_applyPropertyToVisitedLinkStyle = false;
     return;
   }
-  for (int i = startIndex; i <= endIndex; ++i) {
-    m_applyPropertyToRegionStyle = m_matchedDecls[i].regionStyleRule;
+  for (int i = startIndex; i <= endIndex; ++i)
     applyDeclaration<applyFirst>(m_matchedDecls[i].styleDeclaration,
                                  isImportant, inheritedOnly);
-    m_applyPropertyToRegionStyle = false;
-  }
 }
 
 unsigned CSSStyleSelector::computeDeclarationHash(
@@ -2843,19 +2779,6 @@ inline bool isValidVisitedLinkProperty(int id) {
   return false;
 }
 
-// http://dev.w3.org/csswg/css3-regions/#the-at-region-style-rule
-// FIXME: add incremental support for other region styling properties.
-inline bool isValidRegionStyleProperty(int id) {
-  switch (static_cast<CSSPropertyID>(id)) {
-    case CSSPropertyBackgroundColor:
-      return true;
-    default:
-      break;
-  }
-
-  return false;
-}
-
 // SVG handles zooming in a different way compared to CSS. The whole document is
 // scaled instead
 // of each individual length value in the render style / tree.
@@ -2950,10 +2873,6 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
     // :visited.
     return;
   }
-
-  // Filter region style property
-  if (applyPropertyToRegionStyle() && !isValidRegionStyleProperty(id))
-    return;
 
   CSSPropertyID property = static_cast<CSSPropertyID>(id);
 
