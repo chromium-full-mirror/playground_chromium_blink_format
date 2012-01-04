@@ -50,8 +50,6 @@ class HTMLLabelElement : public HTMLElement {
   virtual void defaultEventHandler(Event*);
 
   void focus(bool restorePreviousSelection = true);
-
-  virtual void parseMappedAttribute(Attribute*);
 };
 
 }  // namespace
