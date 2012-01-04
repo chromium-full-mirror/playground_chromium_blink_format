@@ -134,6 +134,18 @@ class HTMLTokenizer
   // they call reset() first).
   bool nextToken(SegmentedString&, HTMLToken&);
 
+  // Returns a copy of any characters buffered internally by the tokenizer.
+  // The tokenizer buffers characters when searching for the </script> token
+  // that terminates a script element.
+  String bufferedCharacters() const;
+
+  size_t numberOfBufferedCharacters() const {
+    // Notice that we add 2 to the length of the m_temporaryBuffer to
+    // account for the "</" characters, which are effecitvely buffered in
+    // the tokenizer's state machine.
+    return m_temporaryBuffer.size() ? m_temporaryBuffer.size() + 2 : 0;
+  }
+
   // Updates the tokenizer's state according to the given tag name. This is
   // an approximation of how the tree builder would update the tokenizer's
   // state. This method is useful for approximating HTML tokenization. To
@@ -161,7 +173,7 @@ class HTMLTokenizer
   void setShouldAllowCDATA(bool value) { m_shouldAllowCDATA = value; }
 
  private:
-  HTMLTokenizer(bool usePreHTML5ParserQuirks);
+  explicit HTMLTokenizer(bool usePreHTML5ParserQuirks);
 
   inline bool processEntity(SegmentedString&);
 
