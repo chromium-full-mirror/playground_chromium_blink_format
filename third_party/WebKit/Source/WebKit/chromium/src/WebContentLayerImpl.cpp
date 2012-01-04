@@ -44,21 +44,16 @@ PassRefPtr<WebContentLayerImpl> WebContentLayerImpl::create(
 }
 
 WebContentLayerImpl::WebContentLayerImpl(WebContentLayerClient* contentClient)
-    : ContentLayerChromium(this),
-      m_contentClient(contentClient),
-      m_drawsContent(true) {}
+    : ContentLayerChromium(this), m_contentClient(contentClient) {
+  setIsDrawable(true);
+}
 
 WebContentLayerImpl::~WebContentLayerImpl() {
   setDelegate(0);
 }
 
 void WebContentLayerImpl::setDrawsContent(bool drawsContent) {
-  m_drawsContent = drawsContent;
-  setNeedsCommit();
-}
-
-bool WebContentLayerImpl::drawsContent() const {
-  return m_drawsContent;
+  setIsDrawable(drawsContent);
 }
 
 void WebContentLayerImpl::paintContents(GraphicsContext& gc,

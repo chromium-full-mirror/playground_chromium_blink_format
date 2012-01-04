@@ -39,7 +39,6 @@ class WebContentLayerImpl : public WebCore::ContentLayerChromium,
       WebContentLayerClient* contentClient);
 
   void setDrawsContent(bool);
-  virtual bool drawsContent() const;
 
  protected:
   explicit WebContentLayerImpl(WebContentLayerClient* contentClient);

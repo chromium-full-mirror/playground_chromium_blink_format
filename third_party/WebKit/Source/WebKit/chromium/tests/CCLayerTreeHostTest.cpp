@@ -805,7 +805,6 @@ class TestOpacityChangeLayerDelegate : public CCLayerDelegate {
     m_test->layerTreeHost()->rootLayer()->setOpacity(0);
   }
 
-  virtual bool drawsContent() const { return true; }
   virtual bool preserves3D() { return false; }
 
  private:
@@ -852,6 +851,7 @@ class ContentLayerChromiumWithUpdateTracking : public ContentLayerChromium {
         m_idlePaintContentsCount(0),
         m_updateCount(0) {
     setBounds(IntSize(10, 10));
+    setIsDrawable(true);
   }
 
   int m_paintContentsCount;

@@ -49,8 +49,6 @@ class VideoLayerChromium : public LayerChromium {
 
   virtual PassRefPtr<CCLayerImpl> createCCLayerImpl();
 
-  virtual bool drawsContent() const { return true; }
-
  private:
   VideoLayerChromium(CCLayerDelegate*, VideoFrameProvider*);
 

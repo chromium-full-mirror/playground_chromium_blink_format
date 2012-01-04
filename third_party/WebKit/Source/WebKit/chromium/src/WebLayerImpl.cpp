@@ -34,14 +34,15 @@ PassRefPtr<WebLayerImpl> WebLayerImpl::create() {
   return adoptRef(new WebLayerImpl());
 }
 
-WebLayerImpl::WebLayerImpl() : LayerChromium(this) {}
+WebLayerImpl::WebLayerImpl() : LayerChromium(this) {
+  // Make sure that this layer does not draw content. This way we don't have to
+  // override
+  // the base class implementation of drawsContent().
+  ASSERT(!drawsContent());
+}
 
 WebLayerImpl::~WebLayerImpl() {
   setDelegate(0);
-}
-
-bool WebLayerImpl::drawsContent() const {
-  return false;
 }
 
 void WebLayerImpl::paintContents(GraphicsContext&, const IntRect& clip) {}
