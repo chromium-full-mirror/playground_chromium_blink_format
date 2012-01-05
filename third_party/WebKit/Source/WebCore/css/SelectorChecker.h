@@ -55,6 +55,7 @@ class SelectorChecker {
   enum SelectorMatch {
     SelectorMatches,
     SelectorFailsLocally,
+    SelectorFailsAllSiblings,
     SelectorFailsCompletely
   };
   enum VisitedMatchType { VisitedMatchDisabled, VisitedMatchEnabled };
