@@ -533,10 +533,8 @@ LRESULT CALLBACK WndProc(HWND hWnd,
 
         if ((y > window.top) && (y < window.top + dragBarHeight))
           return HTCAPTION;
-
-        return CallWindowProc(parentProc, hWnd, message, wParam, lParam);
       }
-      break;
+      return CallWindowProc(parentProc, hWnd, message, wParam, lParam);
     case WM_COMMAND: {
       int wmId = LOWORD(wParam);
       int wmEvent = HIWORD(wParam);
@@ -566,7 +564,6 @@ LRESULT CALLBACK WndProc(HWND hWnd,
       break;
     default:
       return CallWindowProc(parentProc, hWnd, message, wParam, lParam);
-      break;
   }
 
   return 0;
