@@ -300,7 +300,7 @@ void Navigator::webkitGetUserMedia(
 #endif
 
 #if ENABLE(GAMEPAD)
-GamepadList* Navigator::webkitGamepads() {
+GamepadList* Navigator::gamepads() {
   if (!m_gamepads)
     m_gamepads = GamepadList::create();
   sampleGamepads(m_gamepads.get());
