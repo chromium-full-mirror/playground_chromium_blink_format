@@ -113,6 +113,7 @@ class Arguments : public JSNonFinalObject {
   void finishCreation(CallFrame*);
 
  private:
+  static void destroy(JSCell*);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier& propertyName,
