@@ -60,6 +60,12 @@
 
 #if PLATFORM(QT)
 #include "ArgumentCodersQt.h"
+#include "QtNetworkAccessManager.h"
+#include "QtNetworkReply.h"
+#include "QtNetworkReplyData.h"
+#include "QtNetworkRequestData.h"
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #endif
 
 #if PLATFORM(GTK)
@@ -600,6 +606,12 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void contextMenuShowing() { m_isShowingContextMenu = true; }
 
+#if PLATFORM(QT)
+  void registerApplicationScheme(const String& scheme);
+  void applicationSchemeReply(const QtNetworkReplyData&);
+  void receivedApplicationSchemeRequest(const QNetworkRequest&,
+                                        QtNetworkReply*);
+#endif
   void wheelEvent(const WebWheelEvent&);
 #if ENABLE(GESTURE_EVENTS)
   void gestureEvent(const WebGestureEvent&);
@@ -896,6 +908,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
 #if PLATFORM(WIN)
   bool m_gestureReachedScrollingLimit;
+#endif
+#if PLATFORM(QT)
+  HashMap<String, QtNetworkReply*> m_applicationSchemeReplies;
 #endif
 };
 

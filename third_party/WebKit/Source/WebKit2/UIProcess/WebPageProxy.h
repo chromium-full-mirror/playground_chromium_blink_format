@@ -36,6 +36,9 @@
 #if ENABLE(TOUCH_EVENTS)
 #include "NativeWebTouchEvent.h"
 #endif
+#if PLATFORM(QT)
+#include "QtNetworkRequestData.h"
+#endif
 #include "NotificationPermissionRequestManagerProxy.h"
 #include "PlatformProcessIdentifier.h"
 #include "SandboxExtension.h"
@@ -91,6 +94,10 @@ struct TextCheckingResult;
 struct ViewportArguments;
 struct WindowFeatures;
 }
+
+#if PLATFORM(QT)
+class QQuickNetworkReply;
+#endif
 
 #if PLATFORM(MAC)
 #ifdef __OBJC__
@@ -315,6 +322,11 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
     return m_maintainsInactiveSelection;
   }
   void setMaintainsInactiveSelection(bool);
+#if PLATFORM(QT)
+  void registerApplicationScheme(const String& scheme);
+  void resolveApplicationSchemeRequest(QtNetworkRequestData);
+  void sendApplicationSchemeReply(const QQuickNetworkReply*);
+#endif
 
 #if PLATFORM(QT)
   void setComposition(const String& text,
@@ -1249,6 +1261,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   static WKPageDebugPaintFlags s_debugPaintFlags;
 
   bool m_shouldSendEventsSynchronously;
+
+#if PLATFORM(QT)
+  WTF::HashSet<RefPtr<QtNetworkRequestData>> m_applicationSchemeRequests;
+#endif
 };
 
 }  // namespace WebKit
