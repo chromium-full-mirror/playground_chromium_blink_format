@@ -26,6 +26,7 @@
 // This file would be called String.h, but that conflicts with <string.h>
 // on systems without case-sensitive file systems.
 
+#include "ASCIIFastPath.h"
 #include "StringImpl.h"
 
 #ifdef __OBJC__
@@ -62,8 +63,6 @@ struct StringHash;
 
 // Declarations of string operations
 
-template <typename CharType>
-inline bool charactersAreAllASCII(const CharType* characters, size_t length);
 WTF_EXPORT_PRIVATE int charactersToIntStrict(const LChar*,
                                              size_t,
                                              bool* ok = 0,
@@ -687,16 +686,6 @@ inline NSString* nsStringNilIfEmpty(const String& str) {
   return str.isEmpty() ? nil : (NSString*)str;
 }
 #endif
-
-template <typename CharType>
-inline bool charactersAreAllASCII(const CharType* characters, size_t length) {
-  CharType ored = 0;
-  for (size_t i = 0; i < length; ++i)
-    ored |= characters[i];
-
-  CharType lowBits = 0x7F;
-  return !(ored & ~lowBits);
-}
 
 inline bool String::containsOnlyASCII() const {
   if (isEmpty())
