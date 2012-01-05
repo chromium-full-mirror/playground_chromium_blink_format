@@ -124,10 +124,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
     return m_sublayerTransform;
   }
 
-  TransformationMatrix zoomAnimatorTransform() const {
-    return TransformationMatrix();
-  }
-
   void setTransform(const TransformationMatrix&);
   const TransformationMatrix& transform() const { return m_transform; }
 
