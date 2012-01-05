@@ -2864,8 +2864,7 @@ bool QWebPage::acceptNavigationRequest(QWebFrame* frame,
         return true;
 
       case DelegateExternalLinks:
-        if (WebCore::SchemeRegistry::shouldTreatURLSchemeAsLocal(
-                request.url().scheme()))
+        if (SchemeRegistry::shouldTreatURLSchemeAsLocal(request.url().scheme()))
           return true;
         emit linkClicked(request.url());
         return false;
