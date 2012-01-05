@@ -80,6 +80,7 @@ struct NodeListsNodeData {
   }
 
   void invalidateCaches();
+  void invalidateCachesThatDependOnAttributes();
 
 #if ENABLE(MICRODATA)
   void invalidateMicrodataItemListCaches();
