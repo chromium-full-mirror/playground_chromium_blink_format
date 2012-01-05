@@ -28,8 +28,41 @@
 
 namespace WebCore {
 
+DynamicSubtreeNodeList::SubtreeCaches::SubtreeCaches()
+    : m_cachedItem(0),
+      m_isLengthCacheValid(false),
+      m_isItemCacheValid(false),
+      m_domTreeVersionAtTimeOfCaching(0) {}
+
+void DynamicSubtreeNodeList::SubtreeCaches::setLengthCache(Node* node,
+                                                           unsigned length) {
+  if (m_isItemCacheValid && !domVersionIsConsistent()) {
+    m_cachedItem = node;
+    m_isItemCacheValid = false;
+  }
+  m_cachedLength = length;
+  m_isLengthCacheValid = true;
+  m_domTreeVersionAtTimeOfCaching = node->document()->domTreeVersion();
+}
+
+void DynamicSubtreeNodeList::SubtreeCaches::setItemCache(Node* item,
+                                                         unsigned offset) {
+  if (m_isLengthCacheValid && !domVersionIsConsistent())
+    m_isLengthCacheValid = false;
+  m_cachedItem = item;
+  m_cachedItemOffset = offset;
+  m_isItemCacheValid = true;
+  m_domTreeVersionAtTimeOfCaching = item->document()->domTreeVersion();
+}
+
+void DynamicSubtreeNodeList::SubtreeCaches::reset() {
+  m_cachedItem = 0;
+  m_isLengthCacheValid = false;
+  m_isItemCacheValid = false;
+}
+
 DynamicSubtreeNodeList::DynamicSubtreeNodeList(PassRefPtr<Node> node)
-    : DynamicNodeList(node), m_caches(Caches::create()) {
+    : DynamicNodeList(node) {
   rootNode()->registerDynamicSubtreeNodeList(this);
 }
 
@@ -38,16 +71,15 @@ DynamicSubtreeNodeList::~DynamicSubtreeNodeList() {
 }
 
 unsigned DynamicSubtreeNodeList::length() const {
-  if (m_caches->isLengthCacheValid)
-    return m_caches->cachedLength;
+  if (m_caches.isLengthCacheValid())
+    return m_caches.cachedLength();
 
   unsigned length = 0;
 
   for (Node* n = node()->firstChild(); n; n = n->traverseNextNode(rootNode()))
     length += n->isElementNode() && nodeMatches(static_cast<Element*>(n));
 
-  m_caches->cachedLength = length;
-  m_caches->isLengthCacheValid = true;
+  m_caches.setLengthCache(node(), length);
 
   return length;
 }
@@ -60,9 +92,7 @@ Node* DynamicSubtreeNodeList::itemForwardsFromCurrent(
   for (Node* n = start; n; n = n->traverseNextNode(rootNode())) {
     if (n->isElementNode() && nodeMatches(static_cast<Element*>(n))) {
       if (!remainingOffset) {
-        m_caches->lastItem = n;
-        m_caches->lastItemOffset = offset;
-        m_caches->isItemCacheValid = true;
+        m_caches.setItemCache(n, offset);
         return n;
       }
       --remainingOffset;
@@ -80,9 +110,7 @@ Node* DynamicSubtreeNodeList::itemBackwardsFromCurrent(
   for (Node* n = start; n; n = n->traversePreviousNode(rootNode())) {
     if (n->isElementNode() && nodeMatches(static_cast<Element*>(n))) {
       if (!remainingOffset) {
-        m_caches->lastItem = n;
-        m_caches->lastItemOffset = offset;
-        m_caches->isItemCacheValid = true;
+        m_caches.setItemCache(n, offset);
         return n;
       }
       ++remainingOffset;
@@ -95,13 +123,13 @@ Node* DynamicSubtreeNodeList::itemBackwardsFromCurrent(
 Node* DynamicSubtreeNodeList::item(unsigned offset) const {
   int remainingOffset = offset;
   Node* start = node()->firstChild();
-  if (m_caches->isItemCacheValid) {
-    if (offset == m_caches->lastItemOffset)
-      return m_caches->lastItem;
-    else if (offset > m_caches->lastItemOffset ||
-             m_caches->lastItemOffset - offset < offset) {
-      start = m_caches->lastItem;
-      remainingOffset -= m_caches->lastItemOffset;
+  if (m_caches.isItemCacheValid()) {
+    if (offset == m_caches.cachedItemOffset())
+      return m_caches.cachedItem();
+    if (offset > m_caches.cachedItemOffset() ||
+        m_caches.cachedItemOffset() - offset < offset) {
+      start = m_caches.cachedItem();
+      remainingOffset -= m_caches.cachedItemOffset();
     }
   }
 
@@ -138,18 +166,17 @@ bool DynamicSubtreeNodeList::isDynamicNodeList() const {
 }
 
 void DynamicSubtreeNodeList::invalidateCache() {
-  m_caches->reset();
+  m_caches.reset();
 }
 
 DynamicSubtreeNodeList::Caches::Caches()
     : lastItem(0), isLengthCacheValid(false), isItemCacheValid(false) {}
 
-PassRefPtr<DynamicSubtreeNodeList::Caches>
-DynamicSubtreeNodeList::Caches::create() {
+PassRefPtr<DynamicNodeList::Caches> DynamicNodeList::Caches::create() {
   return adoptRef(new Caches());
 }
 
-void DynamicSubtreeNodeList::Caches::reset() {
+void DynamicNodeList::Caches::reset() {
   lastItem = 0;
   isLengthCacheValid = false;
   isItemCacheValid = false;
