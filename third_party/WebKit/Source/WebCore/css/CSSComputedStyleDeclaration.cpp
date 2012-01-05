@@ -2406,8 +2406,14 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return valueForFilter(style.get());
 #endif
     /* Shorthand properties, currently not supported see bug 13658*/
-    case CSSPropertyBackground:
-      break;
+    case CSSPropertyBackground: {
+      const int properties[5] = {
+          CSSPropertyBackgroundColor, CSSPropertyBackgroundImage,
+          CSSPropertyBackgroundRepeat, CSSPropertyBackgroundAttachment,
+          CSSPropertyBackgroundPosition};
+      return getCSSPropertyValuesForShorthandProperties(
+          properties, WTF_ARRAY_LENGTH(properties));
+    }
     case CSSPropertyBorder: {
       RefPtr<CSSValue> value =
           getPropertyCSSValue(CSSPropertyBorderTop, DoNotUpdateLayout);
