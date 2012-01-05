@@ -77,6 +77,8 @@ struct WebFileSystemEntry;
 class WorkerFileSystemCallbacksBridge
     : public ThreadSafeRefCounted<WorkerFileSystemCallbacksBridge> {
  public:
+  ~WorkerFileSystemCallbacksBridge();
+
   void stop();
 
   static PassRefPtr<WorkerFileSystemCallbacksBridge> create(
@@ -141,12 +143,9 @@ class WorkerFileSystemCallbacksBridge
                                     const String& mode);
 
  private:
-  friend class ThreadSafeRefCounted<WorkerFileSystemCallbacksBridge>;
-
   WorkerFileSystemCallbacksBridge(WebCore::WorkerLoaderProxy*,
                                   WebCore::ScriptExecutionContext*,
                                   WebFileSystemCallbacks*);
-  ~WorkerFileSystemCallbacksBridge();
 
   // Methods that are to be called on the main thread.
   static void openFileSystemOnMainThread(
