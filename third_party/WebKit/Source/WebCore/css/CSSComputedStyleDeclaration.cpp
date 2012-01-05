@@ -2442,6 +2442,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
           properties, WTF_ARRAY_LENGTH(properties));
     }
     case CSSPropertyBorderImage:
+      return valueForNinePieceImage(style->borderImage(), cssValuePool);
     case CSSPropertyBorderRadius:
       break;
     case CSSPropertyBorderRight: {
