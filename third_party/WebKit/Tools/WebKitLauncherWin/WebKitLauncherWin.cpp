@@ -91,11 +91,14 @@ int APIENTRY _tWinMain(HINSTANCE instance, HINSTANCE, LPTSTR commandLine, int) {
     return 1;
   SetEnvironmentVariable(TEXT("WEBKITNIGHTLY"), exePath);
 
+  tstring finalCommandLine = TEXT('"') + browserExe + TEXT("\" ") + commandLine;
+
   // Launch Safari as a child process
   STARTUPINFO startupInfo = {0};
   startupInfo.cb = sizeof(startupInfo);
   PROCESS_INFORMATION processInfo = {0};
-  if (!CreateProcess(browserExe.c_str(), commandLine, 0, 0, FALSE,
+  if (!CreateProcess(browserExe.c_str(),
+                     const_cast<LPTSTR>(finalCommandLine.c_str()), 0, 0, FALSE,
                      NORMAL_PRIORITY_CLASS | CREATE_UNICODE_ENVIRONMENT, 0,
                      path.c_str(), &startupInfo, &processInfo))
     MessageBox(
