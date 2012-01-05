@@ -7899,7 +7899,7 @@ RenderRegion* RenderBlock::regionAtBlockOffset(LayoutUnit blockOffset) const {
     return 0;
 
   RenderFlowThread* flowThread = enclosingRenderFlowThread();
-  if (!flowThread || !flowThread->hasValidRegions())
+  if (!flowThread || !flowThread->hasValidRegionInfo())
     return 0;
 
   return flowThread->renderRegionForLine(
@@ -7922,7 +7922,7 @@ bool RenderBlock::logicalWidthChangedInRegions() const {
     return false;
 
   RenderFlowThread* flowThread = enclosingRenderFlowThread();
-  if (!flowThread || !flowThread->hasValidRegions())
+  if (!flowThread || !flowThread->hasValidRegionInfo())
     return 0;
 
   return flowThread->logicalWidthChangedInRegions(

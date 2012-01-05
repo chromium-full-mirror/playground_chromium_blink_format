@@ -105,6 +105,9 @@ class RenderFlowThread : public RenderBlock {
     m_regionsInvalidated = true;
     setNeedsLayout(true);
   }
+  bool hasValidRegionInfo() const {
+    return !m_regionsInvalidated && hasValidRegions();
+  }
 
   static PassRefPtr<RenderStyle> createFlowThreadStyle(
       RenderStyle* parentStyle);
