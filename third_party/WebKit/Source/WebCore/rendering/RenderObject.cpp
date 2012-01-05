@@ -732,8 +732,8 @@ RenderBlock* RenderObject::containingBlock() const {
     while (o && (o->style()->position() == StaticPosition ||
                  (o->isInline() && !o->isReplaced())) &&
            !o->isRenderView() && !(o->hasTransform() && o->isRenderBlock())) {
-      // For relpositioned inlines, we return the nearest enclosing block.  We
-      // don't try
+      // For relpositioned inlines, we return the nearest non-anonymous
+      // enclosing block. We don't try
       // to return the inline itself.  This allows us to avoid having a
       // positioned objects
       // list in all RenderInlines and lets us return a strongly-typed
@@ -742,8 +742,13 @@ RenderBlock* RenderObject::containingBlock() const {
       // obtain the
       // inline directly.
       if (o->style()->position() == RelativePosition && o->isInline() &&
-          !o->isReplaced())
-        return o->containingBlock();
+          !o->isReplaced()) {
+        RenderBlock* relPositionedInlineContainingBlock = o->containingBlock();
+        while (relPositionedInlineContainingBlock->isAnonymousBlock())
+          relPositionedInlineContainingBlock =
+              relPositionedInlineContainingBlock->containingBlock();
+        return relPositionedInlineContainingBlock;
+      }
 #if ENABLE(SVG)
       if (o->isSVGForeignObject())  // foreignObject is the containing block for
                                     // contents inside it
