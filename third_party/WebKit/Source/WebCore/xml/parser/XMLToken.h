@@ -415,7 +415,7 @@ class AtomicXMLToken : public AtomicMarkupTokenBase<XMLToken> {
 
   AtomicXMLToken(XMLTokenTypes::Type type,
                  AtomicString name,
-                 PassRefPtr<NamedNodeMap> attributes = 0)
+                 PassOwnPtr<NamedNodeMap> attributes = nullptr)
       : AtomicMarkupTokenBase<XMLToken>(type, name, attributes) {}
 
   const AtomicString& prefix() const {

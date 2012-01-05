@@ -241,7 +241,7 @@ class Element : public ContainerNode {
   virtual void attributeChanged(Attribute*, bool preserveDecls = false);
 
   // Only called by the parser immediately after element construction.
-  void parserSetAttributeMap(PassRefPtr<NamedNodeMap>,
+  void parserSetAttributeMap(PassOwnPtr<NamedNodeMap>,
                              FragmentScriptingPermission);
 
   NamedNodeMap* attributeMap() const { return m_attributeMap.get(); }
@@ -487,7 +487,7 @@ class Element : public ContainerNode {
                                         const AtomicString& newName);
 
  private:
-  mutable RefPtr<NamedNodeMap> m_attributeMap;
+  mutable OwnPtr<NamedNodeMap> m_attributeMap;
 };
 
 inline Element* toElement(Node* node) {

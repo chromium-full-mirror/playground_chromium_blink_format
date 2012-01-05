@@ -90,7 +90,7 @@ class AtomicHTMLToken : public AtomicMarkupTokenBase<HTMLToken> {
 
   AtomicHTMLToken(HTMLTokenTypes::Type type,
                   AtomicString name,
-                  PassRefPtr<NamedNodeMap> attributes = 0)
+                  PassOwnPtr<NamedNodeMap> attributes = nullptr)
       : AtomicMarkupTokenBase<HTMLToken>(type, name, attributes) {}
 
   bool forceQuirks() const {

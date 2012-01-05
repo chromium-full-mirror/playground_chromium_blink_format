@@ -728,7 +728,7 @@ static bool isAttributeToRemove(const QualifiedName& name,
 }
 
 void Element::parserSetAttributeMap(
-    PassRefPtr<NamedNodeMap> list,
+    PassOwnPtr<NamedNodeMap> list,
     FragmentScriptingPermission scriptingPermission) {
   ASSERT(!inDocument());
   ASSERT(!parentNode());
