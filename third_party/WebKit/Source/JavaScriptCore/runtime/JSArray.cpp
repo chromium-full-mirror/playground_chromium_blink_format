@@ -916,10 +916,6 @@ void JSArray::shiftCount(ExecState* exec, unsigned count) {
 
 void JSArray::unshiftCount(ExecState* exec, unsigned count) {
   ArrayStorage* storage = m_storage;
-
-  ASSERT(m_indexBias >= 0);
-  ASSERT(count >= 0);
-
   unsigned length = storage->m_length;
 
   if (length != storage->m_numValuesInVector) {
