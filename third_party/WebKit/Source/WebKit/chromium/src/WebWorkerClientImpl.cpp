@@ -91,7 +91,9 @@ void WebWorkerClientImpl::startWorkerContext(const KURL& scriptURL,
                                              const String& sourceCode,
                                              WorkerThreadStartMode startMode) {
   RefPtr<DedicatedWorkerThread> thread = DedicatedWorkerThread::create(
-      scriptURL, userAgent, sourceCode, *this, *this, startMode);
+      scriptURL, userAgent, sourceCode, *this, *this, startMode,
+      m_scriptExecutionContext->contentSecurityPolicy()->policy(),
+      m_scriptExecutionContext->contentSecurityPolicy()->headerType());
   m_proxy->workerThreadCreated(thread);
   thread->start();
 }

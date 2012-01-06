@@ -33,6 +33,7 @@
 
 #if ENABLE(SHARED_WORKERS)
 
+#include "ContentSecurityPolicy.h"
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
 #include <wtf/Noncopyable.h>
@@ -65,7 +66,9 @@ class DefaultSharedWorkerRepository {
   void workerScriptLoaded(SharedWorkerProxy&,
                           const String& userAgent,
                           const String& workerScript,
-                          PassOwnPtr<MessagePortChannel>);
+                          PassOwnPtr<MessagePortChannel>,
+                          const String& contentSecurityPolicy,
+                          ContentSecurityPolicy::HeaderType);
 
   // Internal implementation of SharedWorkerRepository::connect()
   void connectToWorker(PassRefPtr<SharedWorker>,

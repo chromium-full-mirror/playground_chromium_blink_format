@@ -45,10 +45,13 @@ PassRefPtr<SharedWorkerThread> SharedWorkerThread::create(
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
     WorkerReportingProxy& workerReportingProxy,
-    WorkerThreadStartMode startMode) {
-  return adoptRef(new SharedWorkerThread(name, scriptURL, userAgent, sourceCode,
-                                         workerLoaderProxy,
-                                         workerReportingProxy, startMode));
+    WorkerThreadStartMode startMode,
+    const String& contentSecurityPolicy,
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+  return adoptRef(
+      new SharedWorkerThread(name, scriptURL, userAgent, sourceCode,
+                             workerLoaderProxy, workerReportingProxy, startMode,
+                             contentSecurityPolicy, contentSecurityPolicyType));
 }
 
 SharedWorkerThread::SharedWorkerThread(
@@ -58,21 +61,29 @@ SharedWorkerThread::SharedWorkerThread(
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
     WorkerReportingProxy& workerReportingProxy,
-    WorkerThreadStartMode startMode)
+    WorkerThreadStartMode startMode,
+    const String& contentSecurityPolicy,
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType)
     : WorkerThread(url,
                    userAgent,
                    sourceCode,
                    workerLoaderProxy,
                    workerReportingProxy,
-                   startMode),
+                   startMode,
+                   contentSecurityPolicy,
+                   contentSecurityPolicyType),
       m_name(name.isolatedCopy()) {}
 
 SharedWorkerThread::~SharedWorkerThread() {}
 
 PassRefPtr<WorkerContext> SharedWorkerThread::createWorkerContext(
     const KURL& url,
-    const String& userAgent) {
-  return SharedWorkerContext::create(m_name, url, userAgent, this);
+    const String& userAgent,
+    const String& contentSecurityPolicy,
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+  return SharedWorkerContext::create(m_name, url, userAgent, this,
+                                     contentSecurityPolicy,
+                                     contentSecurityPolicyType);
 }
 
 }  // namespace WebCore

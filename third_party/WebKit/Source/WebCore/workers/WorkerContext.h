@@ -29,6 +29,7 @@
 
 #if ENABLE(WORKERS)
 
+#include "ContentSecurityPolicy.h"
 #include "EventListener.h"
 #include "EventNames.h"
 #include "EventTarget.h"
@@ -215,7 +216,11 @@ class WorkerContext : public RefCounted<WorkerContext>,
 #endif
 
  protected:
-  WorkerContext(const KURL&, const String&, WorkerThread*);
+  WorkerContext(const KURL&,
+                const String&,
+                WorkerThread*,
+                const String& contentSecurityPolicy,
+                ContentSecurityPolicy::HeaderType);
 
   virtual void logExceptionToConsole(const String& errorMessage,
                                      int lineNumber,

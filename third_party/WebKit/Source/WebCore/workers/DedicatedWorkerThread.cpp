@@ -45,10 +45,12 @@ PassRefPtr<DedicatedWorkerThread> DedicatedWorkerThread::create(
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
     WorkerObjectProxy& workerObjectProxy,
-    WorkerThreadStartMode startMode) {
-  return adoptRef(new DedicatedWorkerThread(scriptURL, userAgent, sourceCode,
-                                            workerLoaderProxy,
-                                            workerObjectProxy, startMode));
+    WorkerThreadStartMode startMode,
+    const String& contentSecurityPolicy,
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+  return adoptRef(new DedicatedWorkerThread(
+      scriptURL, userAgent, sourceCode, workerLoaderProxy, workerObjectProxy,
+      startMode, contentSecurityPolicy, contentSecurityPolicyType));
 }
 
 DedicatedWorkerThread::DedicatedWorkerThread(
@@ -57,21 +59,28 @@ DedicatedWorkerThread::DedicatedWorkerThread(
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
     WorkerObjectProxy& workerObjectProxy,
-    WorkerThreadStartMode startMode)
+    WorkerThreadStartMode startMode,
+    const String& contentSecurityPolicy,
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType)
     : WorkerThread(url,
                    userAgent,
                    sourceCode,
                    workerLoaderProxy,
                    workerObjectProxy,
-                   startMode),
+                   startMode,
+                   contentSecurityPolicy,
+                   contentSecurityPolicyType),
       m_workerObjectProxy(workerObjectProxy) {}
 
 DedicatedWorkerThread::~DedicatedWorkerThread() {}
 
 PassRefPtr<WorkerContext> DedicatedWorkerThread::createWorkerContext(
     const KURL& url,
-    const String& userAgent) {
-  return DedicatedWorkerContext::create(url, userAgent, this);
+    const String& userAgent,
+    const String& contentSecurityPolicy,
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+  return DedicatedWorkerContext::create(
+      url, userAgent, this, contentSecurityPolicy, contentSecurityPolicyType);
 }
 
 void DedicatedWorkerThread::runEventLoop() {

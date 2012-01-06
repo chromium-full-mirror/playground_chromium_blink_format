@@ -33,6 +33,7 @@
 
 #if ENABLE(WORKERS)
 
+#include "ContentSecurityPolicy.h"
 #include "MessagePort.h"
 #include "WorkerContext.h"
 
@@ -46,8 +47,12 @@ class DedicatedWorkerContext : public WorkerContext {
   static PassRefPtr<DedicatedWorkerContext> create(
       const KURL& url,
       const String& userAgent,
-      DedicatedWorkerThread* thread) {
-    return adoptRef(new DedicatedWorkerContext(url, userAgent, thread));
+      DedicatedWorkerThread* thread,
+      const String& contentSecurityPolicy,
+      ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+    return adoptRef(new DedicatedWorkerContext(url, userAgent, thread,
+                                               contentSecurityPolicy,
+                                               contentSecurityPolicyType));
   }
 
   virtual bool isDedicatedWorkerContext() const { return true; }
@@ -73,7 +78,11 @@ class DedicatedWorkerContext : public WorkerContext {
   DedicatedWorkerThread* thread();
 
  private:
-  DedicatedWorkerContext(const KURL&, const String&, DedicatedWorkerThread*);
+  DedicatedWorkerContext(const KURL&,
+                         const String& userAgent,
+                         DedicatedWorkerThread*,
+                         const String& contentSecurityPolicy,
+                         ContentSecurityPolicy::HeaderType);
 };
 
 }  // namespace WebCore

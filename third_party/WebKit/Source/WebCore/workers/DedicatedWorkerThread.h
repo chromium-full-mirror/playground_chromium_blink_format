@@ -32,6 +32,7 @@
 
 #if ENABLE(WORKERS)
 
+#include "ContentSecurityPolicy.h"
 #include "WorkerThread.h"
 
 namespace WebCore {
@@ -40,19 +41,24 @@ class WorkerObjectProxy;
 
 class DedicatedWorkerThread : public WorkerThread {
  public:
-  static PassRefPtr<DedicatedWorkerThread> create(const KURL& scriptURL,
-                                                  const String& userAgent,
-                                                  const String& sourceCode,
-                                                  WorkerLoaderProxy&,
-                                                  WorkerObjectProxy&,
-                                                  WorkerThreadStartMode);
+  static PassRefPtr<DedicatedWorkerThread> create(
+      const KURL& scriptURL,
+      const String& userAgent,
+      const String& sourceCode,
+      WorkerLoaderProxy&,
+      WorkerObjectProxy&,
+      WorkerThreadStartMode,
+      const String& contentSecurityPolicy,
+      ContentSecurityPolicy::HeaderType);
   WorkerObjectProxy& workerObjectProxy() const { return m_workerObjectProxy; }
   ~DedicatedWorkerThread();
 
  protected:
   virtual PassRefPtr<WorkerContext> createWorkerContext(
-      const KURL& url,
-      const String& userAgent);
+      const KURL&,
+      const String& userAgent,
+      const String& contentSecurityPolicy,
+      ContentSecurityPolicy::HeaderType);
   virtual void runEventLoop();
 
  private:
@@ -61,7 +67,9 @@ class DedicatedWorkerThread : public WorkerThread {
                         const String& sourceCode,
                         WorkerLoaderProxy&,
                         WorkerObjectProxy&,
-                        WorkerThreadStartMode);
+                        WorkerThreadStartMode,
+                        const String& contentSecurityPolicy,
+                        ContentSecurityPolicy::HeaderType);
 
   WorkerObjectProxy& m_workerObjectProxy;
 };

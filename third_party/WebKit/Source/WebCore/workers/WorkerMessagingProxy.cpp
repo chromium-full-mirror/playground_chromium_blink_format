@@ -31,6 +31,7 @@
 
 #include "WorkerMessagingProxy.h"
 
+#include "ContentSecurityPolicy.h"
 #include "CrossThreadTask.h"
 #include "DedicatedWorkerContext.h"
 #include "DedicatedWorkerThread.h"
@@ -288,7 +289,9 @@ void WorkerMessagingProxy::startWorkerContext(const KURL& scriptURL,
                                               const String& sourceCode,
                                               WorkerThreadStartMode startMode) {
   RefPtr<DedicatedWorkerThread> thread = DedicatedWorkerThread::create(
-      scriptURL, userAgent, sourceCode, *this, *this, startMode);
+      scriptURL, userAgent, sourceCode, *this, *this, startMode,
+      m_scriptExecutionContext->contentSecurityPolicy()->policy(),
+      m_scriptExecutionContext->contentSecurityPolicy()->headerType());
   workerThreadCreated(thread);
   thread->start();
 }

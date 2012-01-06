@@ -33,6 +33,7 @@
 
 #if ENABLE(SHARED_WORKERS)
 
+#include "ContentSecurityPolicy.h"
 #include "WorkerContext.h"
 
 namespace WebCore {
@@ -43,11 +44,16 @@ class SharedWorkerThread;
 class SharedWorkerContext : public WorkerContext {
  public:
   typedef WorkerContext Base;
-  static PassRefPtr<SharedWorkerContext> create(const String& name,
-                                                const KURL& url,
-                                                const String& userAgent,
-                                                SharedWorkerThread* thread) {
-    return adoptRef(new SharedWorkerContext(name, url, userAgent, thread));
+  static PassRefPtr<SharedWorkerContext> create(
+      const String& name,
+      const KURL& url,
+      const String& userAgent,
+      SharedWorkerThread* thread,
+      const String& contentSecurityPolicy,
+      ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+    return adoptRef(new SharedWorkerContext(name, url, userAgent, thread,
+                                            contentSecurityPolicy,
+                                            contentSecurityPolicyType));
   }
   virtual ~SharedWorkerContext();
 
@@ -66,7 +72,9 @@ class SharedWorkerContext : public WorkerContext {
   SharedWorkerContext(const String& name,
                       const KURL&,
                       const String&,
-                      SharedWorkerThread*);
+                      SharedWorkerThread*,
+                      const String& contentSecurityPolicy,
+                      ContentSecurityPolicy::HeaderType);
 
   virtual void logExceptionToConsole(const String& errorMessage,
                                      int lineNumber,
