@@ -42,11 +42,10 @@
 
 namespace WebCore {
 
-NativeImageSkia::NativeImageSkia()
-    : m_resizeRequests(0), m_isDataComplete(false) {}
+NativeImageSkia::NativeImageSkia() : m_resizeRequests(0) {}
 
 NativeImageSkia::NativeImageSkia(const SkBitmap& other)
-    : m_image(other), m_resizeRequests(0), m_isDataComplete(false) {}
+    : m_image(other), m_resizeRequests(0) {}
 
 NativeImageSkia::~NativeImageSkia() {}
 
@@ -71,7 +70,7 @@ SkBitmap NativeImageSkia::resizedBitmap(
               const_cast<NativeImageSkia*>(this), 0);
 #endif
   if (!hasResizedBitmap(srcSubset, destWidth, destHeight)) {
-    bool shouldCache = m_isDataComplete &&
+    bool shouldCache = isDataComplete() &&
                        shouldCacheResampling(srcSubset, destWidth, destHeight,
                                              destVisibleSubset);
 
@@ -85,6 +84,7 @@ SkBitmap NativeImageSkia::resizedBitmap(
       SkBitmap resizedImage = skia::ImageOperations::Resize(
           subset, skia::ImageOperations::RESIZE_LANCZOS3, destWidth, destHeight,
           destVisibleSubset);
+      resizedImage.setImmutable();
       return resizedImage;
     } else {
 #if PLATFORM(CHROMIUM)
@@ -94,6 +94,7 @@ SkBitmap NativeImageSkia::resizedBitmap(
           subset, skia::ImageOperations::RESIZE_LANCZOS3, destWidth,
           destHeight);
     }
+    m_resizedImage.setImmutable();
   }
 
   SkBitmap visibleBitmap;
@@ -123,7 +124,7 @@ bool NativeImageSkia::shouldCacheResampling(
   // the future, were we know how much of the frame has been decoded, so when
   // we incrementally draw more of the image, we only have to resample the
   // parts that are changed.
-  if (!m_isDataComplete)
+  if (!isDataComplete())
     return false;
 
   // If the destination bitmap is small, we'll always allow caching, since
