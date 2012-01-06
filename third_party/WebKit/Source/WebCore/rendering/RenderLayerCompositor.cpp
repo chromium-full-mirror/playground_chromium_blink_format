@@ -1459,6 +1459,7 @@ bool RenderLayerCompositor::requiresCompositingLayer(
          clipsCompositingDescendants(layer) ||
          requiresCompositingForAnimation(renderer) ||
          requiresCompositingForFullScreen(renderer) ||
+         requiresCompositingForFilters(renderer) ||
          requiresCompositingForPosition(renderer, layer);
 }
 
@@ -1666,6 +1667,19 @@ bool RenderLayerCompositor::requiresCompositingForFullScreen(
 #if ENABLE(FULLSCREEN_API)
   return renderer->isRenderFullScreen() &&
          m_renderView->document()->isAnimatingFullScreen();
+#else
+  UNUSED_PARAM(renderer);
+  return false;
+#endif
+}
+
+bool RenderLayerCompositor::requiresCompositingForFilters(
+    RenderObject* renderer) const {
+#if ENABLE(CSS_FILTERS)
+  if (!(m_compositingTriggers & ChromeClient::FilterTrigger))
+    return false;
+
+  return renderer->hasFilter();
 #else
   UNUSED_PARAM(renderer);
   return false;
