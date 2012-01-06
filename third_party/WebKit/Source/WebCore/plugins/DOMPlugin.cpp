@@ -27,15 +27,11 @@
 namespace WebCore {
 
 DOMPlugin::DOMPlugin(PluginData* pluginData, Frame* frame, unsigned index)
-    : m_pluginData(pluginData), m_frame(frame), m_index(index) {
-  if (m_frame)
-    m_frame->addDestructionObserver(this);
-}
+    : FrameDestructionObserver(frame),
+      m_pluginData(pluginData),
+      m_index(index) {}
 
-DOMPlugin::~DOMPlugin() {
-  if (m_frame)
-    m_frame->removeDestructionObserver(this);
-}
+DOMPlugin::~DOMPlugin() {}
 
 String DOMPlugin::name() const {
   return pluginInfo().name;

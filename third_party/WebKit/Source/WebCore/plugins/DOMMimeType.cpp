@@ -33,15 +33,11 @@ namespace WebCore {
 DOMMimeType::DOMMimeType(PassRefPtr<PluginData> pluginData,
                          Frame* frame,
                          unsigned index)
-    : m_pluginData(pluginData), m_frame(frame), m_index(index) {
-  if (m_frame)
-    m_frame->addDestructionObserver(this);
-}
+    : FrameDestructionObserver(frame),
+      m_pluginData(pluginData),
+      m_index(index) {}
 
-DOMMimeType::~DOMMimeType() {
-  if (m_frame)
-    m_frame->removeDestructionObserver(this);
-}
+DOMMimeType::~DOMMimeType() {}
 
 const String& DOMMimeType::type() const {
   return mimeClassInfo().type;
