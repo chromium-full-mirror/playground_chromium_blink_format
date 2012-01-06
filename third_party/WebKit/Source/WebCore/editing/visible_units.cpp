@@ -582,11 +582,12 @@ bool isEndOfLine(const VisiblePosition& p) {
 }
 
 // The first leaf before node that has the same editability as node.
-static Node* previousLeafWithSameEditability(Node* node) {
-  bool editable = node->rendererIsEditable();
+static Node* previousLeafWithSameEditability(Node* node,
+                                             EditableType editableType) {
+  bool editable = node->rendererIsEditable(editableType);
   Node* n = node->previousLeafNode();
   while (n) {
-    if (editable == n->rendererIsEditable())
+    if (editable == n->rendererIsEditable(editableType))
       return n;
     n = n->previousLeafNode();
   }
@@ -620,10 +621,12 @@ static inline IntPoint absoluteLineDirectionPointToLocalPointInBlock(
 }
 
 VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
-                                     int lineDirectionPoint) {
+                                     int lineDirectionPoint,
+                                     EditableType editableType) {
   Position p = visiblePosition.deepEquivalent();
   Node* node = p.deprecatedNode();
-  Node* highestRoot = highestEditableRoot(p);
+  Node* highestRoot = highestEditableRoot(p, editableType);
+
   if (!node)
     return VisiblePosition();
 
@@ -651,11 +654,12 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
     // editable
     // block and find the last root line box in that block.
     Node* startBlock = enclosingNodeWithNonInlineRenderer(node);
-    Node* n = previousLeafWithSameEditability(node);
+    Node* n = previousLeafWithSameEditability(node, editableType);
     while (n && startBlock == enclosingNodeWithNonInlineRenderer(n))
-      n = previousLeafWithSameEditability(n);
+      n = previousLeafWithSameEditability(n, editableType);
     while (n) {
-      if (highestEditableRoot(firstPositionInOrBeforeNode(n)) != highestRoot)
+      if (highestEditableRoot(firstPositionInOrBeforeNode(n), editableType) !=
+          highestRoot)
         break;
       Position pos = n->hasTagName(brTag)
                          ? positionBeforeNode(n)
@@ -670,7 +674,7 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
 
         return VisiblePosition(pos, DOWNSTREAM);
       }
-      n = previousLeafWithSameEditability(n);
+      n = previousLeafWithSameEditability(n, editableType);
     }
   }
 
@@ -691,8 +695,8 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
   // line.
   // Move to the start of the content in this block, which effectively moves us
   // to the start of the line we're on.
-  Element* rootElement = node->rendererIsEditable()
-                             ? node->rootEditableElement()
+  Element* rootElement = node->rendererIsEditable(editableType)
+                             ? node->rootEditableElement(editableType)
                              : node->document()->documentElement();
   if (!rootElement)
     return VisiblePosition();
@@ -713,14 +717,16 @@ static Node* nextLeafWithSameEditability(Node* node, int offset) {
   return 0;
 }
 
-static Node* nextLeafWithSameEditability(Node* node) {
+static Node* nextLeafWithSameEditability(
+    Node* node,
+    EditableType editableType = ContentIsEditable) {
   if (!node)
     return 0;
 
-  bool editable = node->rendererIsEditable();
+  bool editable = node->rendererIsEditable(editableType);
   Node* n = node->nextLeafNode();
   while (n) {
-    if (editable == n->rendererIsEditable())
+    if (editable == n->rendererIsEditable(editableType))
       return n;
     n = n->nextLeafNode();
   }
@@ -728,10 +734,12 @@ static Node* nextLeafWithSameEditability(Node* node) {
 }
 
 VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
-                                 int lineDirectionPoint) {
+                                 int lineDirectionPoint,
+                                 EditableType editableType) {
   Position p = visiblePosition.deepEquivalent();
   Node* node = p.deprecatedNode();
-  Node* highestRoot = highestEditableRoot(p);
+  Node* highestRoot = highestEditableRoot(p, editableType);
+
   if (!node)
     return VisiblePosition();
 
@@ -761,9 +769,10 @@ VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
     Node* startBlock = enclosingNodeWithNonInlineRenderer(node);
     Node* n = nextLeafWithSameEditability(node, p.deprecatedEditingOffset());
     while (n && startBlock == enclosingNodeWithNonInlineRenderer(n))
-      n = nextLeafWithSameEditability(n);
+      n = nextLeafWithSameEditability(n, editableType);
     while (n) {
-      if (highestEditableRoot(firstPositionInOrBeforeNode(n)) != highestRoot)
+      if (highestEditableRoot(firstPositionInOrBeforeNode(n), editableType) !=
+          highestRoot)
         break;
       Position pos = createLegacyEditingPosition(n, caretMinOffset(n));
       if (pos.isCandidate()) {
@@ -777,7 +786,7 @@ VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
 
         return VisiblePosition(pos, DOWNSTREAM);
       }
-      n = nextLeafWithSameEditability(n);
+      n = nextLeafWithSameEditability(n, editableType);
     }
   }
 
@@ -797,8 +806,8 @@ VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
   // Could not find a next line. This means we must already be on the last line.
   // Move to the end of the content in this block, which effectively moves us
   // to the end of the line we're on.
-  Element* rootElement = node->rendererIsEditable()
-                             ? node->rootEditableElement()
+  Element* rootElement = node->rendererIsEditable(editableType)
+                             ? node->rootEditableElement(editableType)
                              : node->document()->documentElement();
   if (!rootElement)
     return VisiblePosition();

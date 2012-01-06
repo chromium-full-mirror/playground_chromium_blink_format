@@ -57,9 +57,11 @@ VisiblePosition nextSentencePosition(const VisiblePosition&);
 VisiblePosition startOfLine(const VisiblePosition&);
 VisiblePosition endOfLine(const VisiblePosition&);
 VisiblePosition previousLinePosition(const VisiblePosition&,
-                                     int lineDirectionPoint);
+                                     int lineDirectionPoint,
+                                     EditableType = ContentIsEditable);
 VisiblePosition nextLinePosition(const VisiblePosition&,
-                                 int lineDirectionPoint);
+                                 int lineDirectionPoint,
+                                 EditableType = ContentIsEditable);
 bool inSameLine(const VisiblePosition&, const VisiblePosition&);
 bool isStartOfLine(const VisiblePosition&);
 bool isEndOfLine(const VisiblePosition&);

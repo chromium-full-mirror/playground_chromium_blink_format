@@ -27,6 +27,7 @@
 #ifndef Node_h
 #define Node_h
 
+#include "EditingBoundary.h"
 #include "EventTarget.h"
 #include "KURLHash.h"
 #include "LayoutTypes.h"
@@ -308,6 +309,7 @@ class Node : public EventTarget,
   Element* enclosingBlockFlowElement() const;
 
   Element* rootEditableElement() const;
+  Element* rootEditableElement(EditableType) const;
 
   bool inSameContainingBlockFlowElement(Node*);
 
@@ -393,10 +395,29 @@ class Node : public EventTarget,
   bool isContentEditable();
   bool isContentRichlyEditable();
 
-  bool rendererIsEditable() const { return rendererIsEditable(Editable); }
-  bool rendererIsRichlyEditable() const {
-    return rendererIsEditable(RichlyEditable);
+  bool rendererIsEditable(EditableType editableType = ContentIsEditable) const {
+    switch (editableType) {
+      case ContentIsEditable:
+        return rendererIsEditable(Editable);
+      case HasEditableAXRole:
+        return isEditableToAccessibility(Editable);
+    }
+    ASSERT_NOT_REACHED();
+    return false;
   }
+
+  bool rendererIsRichlyEditable(
+      EditableType editableType = ContentIsEditable) const {
+    switch (editableType) {
+      case ContentIsEditable:
+        return rendererIsEditable(RichlyEditable);
+      case HasEditableAXRole:
+        return isEditableToAccessibility(RichlyEditable);
+    }
+    ASSERT_NOT_REACHED();
+    return false;
+  }
+
   virtual bool shouldUseInputMethod();
   virtual LayoutRect getRect() const;
   LayoutRect renderRect(bool* isReplaced);
@@ -815,6 +836,7 @@ class Node : public EventTarget,
 
   enum EditableLevel { Editable, RichlyEditable };
   bool rendererIsEditable(EditableLevel) const;
+  bool isEditableToAccessibility(EditableLevel) const;
 
   void setStyleChange(StyleChangeType);
 

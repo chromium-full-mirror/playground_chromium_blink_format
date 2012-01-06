@@ -33,6 +33,8 @@ enum EditingBoundaryCrossingRule {
   CannotCrossEditingBoundary,
   CanSkipOverEditingBoundary
 };
+
+enum EditableType { ContentIsEditable, HasEditableAXRole };
 }
 
 #endif  // EditingBoundary_h
