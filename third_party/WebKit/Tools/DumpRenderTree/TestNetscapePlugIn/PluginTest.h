@@ -123,6 +123,7 @@ class PluginTest {
                         NPCoordinateSpace destSpace);
 #endif
 
+  bool executeScript(const NPString*, NPVariant* result);
   void executeScript(const char*);
   void log(const char* format, ...);
 
