@@ -28,7 +28,7 @@
 #define HTMLSelectElement_h
 
 #include "Event.h"
-#include "HTMLFormControlElementWithState.h"
+#include "HTMLFormControlElement.h"
 #include <wtf/Vector.h>
 
 namespace WebCore {
