@@ -176,6 +176,8 @@ void StorageAreaProxy::storageEvent(const String& key,
 }
 
 bool StorageAreaProxy::canAccessStorage(Frame* frame) const {
+  if (!frame->page())
+    return false;
   WebKit::WebFrameImpl* webFrame = WebKit::WebFrameImpl::fromFrame(frame);
   WebKit::WebViewImpl* webView = webFrame->viewImpl();
   return !webView->permissionClient() ||
