@@ -289,12 +289,10 @@ class String {
   }
 
   // Case insensitive string matching.
-  WTF_EXPORT_PRIVATE size_t findIgnoringCase(const LChar* str,
-                                             unsigned start = 0) const {
+  size_t findIgnoringCase(const LChar* str, unsigned start = 0) const {
     return m_impl ? m_impl->findIgnoringCase(str, start) : notFound;
   }
-  WTF_EXPORT_PRIVATE size_t findIgnoringCase(const String& str,
-                                             unsigned start = 0) const {
+  size_t findIgnoringCase(const String& str, unsigned start = 0) const {
     return m_impl ? m_impl->findIgnoringCase(str.impl(), start) : notFound;
   }
   size_t reverseFindIgnoringCase(const String& str,
@@ -338,9 +336,7 @@ class String {
 
   WTF_EXPORT_PRIVATE void append(const String&);
   WTF_EXPORT_PRIVATE void append(LChar);
-  inline WTF_EXPORT_PRIVATE void append(char c) {
-    append(static_cast<LChar>(c));
-  };
+  void append(char c) { append(static_cast<LChar>(c)); };
   WTF_EXPORT_PRIVATE void append(UChar);
   WTF_EXPORT_PRIVATE void append(const UChar*, unsigned length);
   WTF_EXPORT_PRIVATE void insert(const String&, unsigned pos);
@@ -496,11 +492,10 @@ class String {
   // the input data contains invalid UTF-8 sequences.
   WTF_EXPORT_PRIVATE static String fromUTF8(const LChar*, size_t);
   WTF_EXPORT_PRIVATE static String fromUTF8(const LChar*);
-  inline WTF_EXPORT_PRIVATE static String fromUTF8(const char* s,
-                                                   size_t length) {
+  static String fromUTF8(const char* s, size_t length) {
     return fromUTF8(reinterpret_cast<const LChar*>(s), length);
   };
-  inline WTF_EXPORT_PRIVATE static String fromUTF8(const char* s) {
+  static String fromUTF8(const char* s) {
     return fromUTF8(reinterpret_cast<const LChar*>(s));
   };
 
@@ -508,9 +503,7 @@ class String {
   // Latin-1 if the string is not valid UTF-8.
   WTF_EXPORT_PRIVATE static String fromUTF8WithLatin1Fallback(const LChar*,
                                                               size_t);
-  inline WTF_EXPORT_PRIVATE static String fromUTF8WithLatin1Fallback(
-      const char* s,
-      size_t length) {
+  static String fromUTF8WithLatin1Fallback(const char* s, size_t length) {
     return fromUTF8WithLatin1Fallback(reinterpret_cast<const LChar*>(s),
                                       length);
   };
@@ -535,7 +528,7 @@ class String {
   // Hash table deleted values, which are only constructed and never copied or
   // destroyed.
   String(WTF::HashTableDeletedValueType) : m_impl(WTF::HashTableDeletedValue) {}
-  WTF_EXPORT_PRIVATE bool isHashTableDeletedValue() const {
+  bool isHashTableDeletedValue() const {
     return m_impl.isHashTableDeletedValue();
   }
 
