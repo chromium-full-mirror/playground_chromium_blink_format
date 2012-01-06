@@ -3923,8 +3923,9 @@ void SpeculativeJIT::compile(Node& node) {
       m_jit.loadPtr(
           MacroAssembler::Address(baseGPR, JSByteArray::offsetOfStorage()),
           resultGPR);
-      m_jit.load32(MacroAssembler::Address(baseGPR, ByteArray::offsetOfSize()),
-                   resultGPR);
+      m_jit.load32(
+          MacroAssembler::Address(resultGPR, ByteArray::offsetOfSize()),
+          resultGPR);
 
       integerResult(resultGPR, m_compileIndex);
       break;
