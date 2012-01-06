@@ -51,12 +51,19 @@ IDBCursorBackendImpl::IDBCursorBackendImpl(
       m_direction(direction),
       m_cursorType(cursorType),
       m_transaction(transaction),
-      m_objectStore(objectStore) {
+      m_objectStore(objectStore),
+      m_closed(false) {
   m_transaction->registerOpenCursor(this);
 }
 
 IDBCursorBackendImpl::~IDBCursorBackendImpl() {
   m_transaction->unregisterOpenCursor(this);
+  // Order is important, the cursors have to be destructed before the
+  // objectStore.
+  m_cursor.clear();
+  m_savedCursor.clear();
+
+  m_objectStore.clear();
 }
 
 unsigned short IDBCursorBackendImpl::direction() const {
@@ -199,6 +206,8 @@ void IDBCursorBackendImpl::prefetchReset(int usedPrefetches,
   m_cursor = m_savedCursor;
   m_savedCursor = 0;
 
+  if (m_closed)
+    return;
   if (m_cursor) {
     for (int i = 0; i < usedPrefetches; ++i) {
       bool ok = m_cursor->continueFunction();
@@ -208,6 +217,7 @@ void IDBCursorBackendImpl::prefetchReset(int usedPrefetches,
 }
 
 void IDBCursorBackendImpl::close() {
+  m_closed = true;
   if (m_cursor)
     m_cursor->close();
 }
