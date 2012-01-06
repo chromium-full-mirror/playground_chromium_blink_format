@@ -265,8 +265,7 @@ void AudioBus::sumFrom(const AudioBus& sourceBus) {
     OP GAIN_DEZIPPER                       \
   }                                        \
   gain = totalDesiredGain;                 \
-  for (; k < framesToProcess; ++k)         \
-  OP
+  OP##_V
 
 #define STEREO_SUM                                           \
   {                                                          \
@@ -277,6 +276,11 @@ void AudioBus::sumFrom(const AudioBus& sourceBus) {
     *destinationL++ = sumL;                                  \
     *destinationR++ = sumR;                                  \
   }
+
+// FIXME: this can be optimized with additional VectorMath functions.
+#define STEREO_SUM_V               \
+  for (; k < framesToProcess; ++k) \
+  STEREO_SUM
 
 // Mono -> stereo (mix equally into L and R)
 // FIXME: Really we should apply an equal-power scaling factor here, since we're
@@ -292,12 +296,20 @@ void AudioBus::sumFrom(const AudioBus& sourceBus) {
     *destinationR++ = sumR;                                                 \
   }
 
+#define MONO2STEREO_SUM_V          \
+  for (; k < framesToProcess; ++k) \
+  MONO2STEREO_SUM
+
 #define MONO_SUM                                                               \
   {                                                                            \
     float sum = DenormalDisabler::flushDenormalFloatToZero(*destinationL +     \
                                                            gain * *sourceL++); \
     *destinationL++ = sum;                                                     \
   }
+
+#define MONO_SUM_V                 \
+  for (; k < framesToProcess; ++k) \
+  MONO_SUM
 
 #define STEREO_NO_SUM                                               \
   {                                                                 \
@@ -307,6 +319,12 @@ void AudioBus::sumFrom(const AudioBus& sourceBus) {
         DenormalDisabler::flushDenormalFloatToZero(gain * sampleL); \
     *destinationR++ =                                               \
         DenormalDisabler::flushDenormalFloatToZero(gain * sampleR); \
+  }
+
+#define STEREO_NO_SUM_V                                             \
+  {                                                                 \
+    vsmul(sourceL, 1, &gain, destinationL, 1, framesToProcess - k); \
+    vsmul(sourceR, 1, &gain, destinationR, 1, framesToProcess - k); \
   }
 
 // Mono -> stereo (mix equally into L and R)
@@ -321,12 +339,21 @@ void AudioBus::sumFrom(const AudioBus& sourceBus) {
         DenormalDisabler::flushDenormalFloatToZero(gain * sample); \
   }
 
+#define MONO2STEREO_NO_SUM_V                                        \
+  {                                                                 \
+    vsmul(sourceL, 1, &gain, destinationL, 1, framesToProcess - k); \
+    vsmul(sourceL, 1, &gain, destinationR, 1, framesToProcess - k); \
+  }
+
 #define MONO_NO_SUM                                                 \
   {                                                                 \
     float sampleL = *sourceL++;                                     \
     *destinationL++ =                                               \
         DenormalDisabler::flushDenormalFloatToZero(gain * sampleL); \
   }
+
+#define MONO_NO_SUM_V \
+  { vsmul(sourceL, 1, &gain, destinationL, 1, framesToProcess - k); }
 
 void AudioBus::processWithGainFromMonoStereo(const AudioBus& sourceBus,
                                              double* lastMixGain,
@@ -337,7 +364,6 @@ void AudioBus::processWithGainFromMonoStereo(const AudioBus& sourceBus,
   // so we "de-zipper" by slowly changing the gain each sample-frame until we've
   // achieved the target gain.
 
-  // FIXME: optimize this method (SSE, etc.)
   // FIXME: targetGain and lastMixGain should be changed to floats instead of
   // doubles.
 
@@ -394,11 +420,6 @@ void AudioBus::processWithGainFromMonoStereo(const AudioBus& sourceBus,
     if (this == &sourceBus && *lastMixGain == targetGain && targetGain == 1.0)
       return;
 
-    // FIXME: if (framesToDezipper == 0) and
-    // DenormalDisabler::flushDenormalFloatToZero() is a NOP (gcc vs. Visual
-    // Studio)
-    // then we can further optimize the PROCESS_WITH_GAIN codepaths below using
-    // vsmul().
     if (sourceR && destinationR) {
       // Stereo
       PROCESS_WITH_GAIN(STEREO_NO_SUM)
