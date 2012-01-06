@@ -547,18 +547,19 @@ EncodedJSValue JSC_HOST_CALL dateProtoFuncToISOString(ExecState* exec) {
   char buffer[29];
   // If the year is outside the bounds of 0 and 9999 inclusive we want to use
   // the extended year format (ES 15.9.1.15.1).
+  int ms = static_cast<int>(fmod(thisDateObj->internalNumber(), msPerSecond));
+  if (ms < 0)
+    ms += msPerSecond;
   if (gregorianDateTime->year > 8099 || gregorianDateTime->year < -1900)
     snprintf(buffer, sizeof(buffer) - 1, "%+07d-%02d-%02dT%02d:%02d:%02d.%03dZ",
              1900 + gregorianDateTime->year, gregorianDateTime->month + 1,
              gregorianDateTime->monthDay, gregorianDateTime->hour,
-             gregorianDateTime->minute, gregorianDateTime->second,
-             static_cast<int>(fmod(thisDateObj->internalNumber(), 1000)));
+             gregorianDateTime->minute, gregorianDateTime->second, ms);
   else
     snprintf(buffer, sizeof(buffer) - 1, "%04d-%02d-%02dT%02d:%02d:%02d.%03dZ",
              1900 + gregorianDateTime->year, gregorianDateTime->month + 1,
              gregorianDateTime->monthDay, gregorianDateTime->hour,
-             gregorianDateTime->minute, gregorianDateTime->second,
-             static_cast<int>(fmod(thisDateObj->internalNumber(), 1000)));
+             gregorianDateTime->minute, gregorianDateTime->second, ms);
   buffer[sizeof(buffer) - 1] = 0;
   return JSValue::encode(jsNontrivialString(exec, buffer));
 }
