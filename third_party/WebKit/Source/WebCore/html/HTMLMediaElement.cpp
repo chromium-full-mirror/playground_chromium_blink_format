@@ -3633,6 +3633,8 @@ bool HTMLMediaElement::createMediaControls() {
       m_mediaController ? m_mediaController.get()
                         : static_cast<MediaControllerInterface*>(this));
   controls->reset();
+  if (isFullscreen())
+    controls->enteredFullscreen();
 
   ensureShadowRoot()->appendChild(controls, ec);
   return true;
