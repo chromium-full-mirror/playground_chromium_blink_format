@@ -26,7 +26,7 @@
 #include "config.h"
 #include "SchemeRegistry.h"
 
-namespace Platform {
+namespace WebCore {
 
 static URLSchemesMap& localURLSchemes() {
   DEFINE_STATIC_LOCAL(URLSchemesMap, localSchemes, ());
@@ -255,4 +255,4 @@ bool SchemeRegistry::allowsDatabaseAccessInPrivateBrowsing(
   return schemesAllowingDatabaseAccessInPrivateBrowsing().contains(scheme);
 }
 
-}  // namespace Platform
+}  // namespace WebCore
