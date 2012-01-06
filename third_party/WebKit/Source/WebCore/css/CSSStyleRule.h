@@ -59,7 +59,7 @@ class CSSStyleRule : public CSSRule {
 
   void addSubresourceStyleURLs(ListHashSet<KURL>& urls);
 
-  int sourceLine() { return m_sourceLine; }
+  using CSSRule::sourceLine;
 
  protected:
   CSSStyleRule(CSSStyleSheet* parent,
