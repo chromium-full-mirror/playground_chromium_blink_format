@@ -28,6 +28,7 @@
 #include "cc/CCRenderPass.h"
 
 #include "cc/CCLayerImpl.h"
+#include "cc/CCQuadCuller.h"
 #include "cc/CCRenderSurfaceDrawQuad.h"
 #include "cc/CCSharedQuadState.h"
 
@@ -62,5 +63,9 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(CCLayerImpl* layer) {
       sharedQuadState.get(), surface->contentRect(), layer,
       surfaceDamageRect()));
   m_sharedQuadStateList.append(sharedQuadState.release());
+}
+
+void CCRenderPass::optimizeQuads() {
+  CCQuadCuller::cullOccludedQuads(m_quadList);
 }
 }
