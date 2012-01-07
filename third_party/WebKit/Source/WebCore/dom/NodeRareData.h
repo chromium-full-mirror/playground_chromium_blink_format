@@ -223,7 +223,7 @@ class NodeRareData {
 
   HTMLPropertiesCollection* properties(Node* node) {
     if (!m_properties)
-      m_properties = adoptPtr(HTMLPropertiesCollection::create(node));
+      m_properties = HTMLPropertiesCollection::create(node);
 
     return m_properties.get();
   }
@@ -264,7 +264,7 @@ class NodeRareData {
   mutable RefPtr<DOMSettableTokenList> m_itemProp;
   mutable RefPtr<DOMSettableTokenList> m_itemRef;
   mutable RefPtr<DOMSettableTokenList> m_itemType;
-  mutable OwnPtr<HTMLPropertiesCollection> m_properties;
+  mutable RefPtr<HTMLPropertiesCollection> m_properties;
 #endif
 };
 

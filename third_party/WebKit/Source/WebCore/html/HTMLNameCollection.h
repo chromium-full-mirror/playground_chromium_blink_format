@@ -33,10 +33,10 @@ class Document;
 
 class HTMLNameCollection : public HTMLCollection {
  public:
-  static PassOwnPtr<HTMLNameCollection> create(Document* document,
+  static PassRefPtr<HTMLNameCollection> create(Document* document,
                                                CollectionType type,
                                                const AtomicString& name) {
-    return adoptPtr(new HTMLNameCollection(document, type, name));
+    return adoptRef(new HTMLNameCollection(document, type, name));
   }
 
  private:

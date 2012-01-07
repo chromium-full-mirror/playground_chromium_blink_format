@@ -55,7 +55,10 @@ HTMLTableElement::HTMLTableElement(const QualifiedName& tagName,
   ASSERT(hasTagName(tableTag));
 }
 
-HTMLTableElement::~HTMLTableElement() {}
+HTMLTableElement::~HTMLTableElement() {
+  if (m_rowsCollection)
+    m_rowsCollection->detachFromNode();
+}
 
 PassRefPtr<HTMLTableElement> HTMLTableElement::create(Document* document) {
   return adoptRef(new HTMLTableElement(tableTag, document));

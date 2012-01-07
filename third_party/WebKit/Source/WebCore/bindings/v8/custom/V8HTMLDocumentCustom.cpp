@@ -84,7 +84,7 @@ v8::Handle<v8::Value> V8HTMLDocument::GetNamedProperty(
       !htmlDocument->hasExtraNamedItem(key.impl()))
     return v8::Handle<v8::Value>();
 
-  HTMLCollection* items = htmlDocument->documentNamedItems(key);
+  RefPtr<HTMLCollection> items = htmlDocument->documentNamedItems(key);
   if (!items->length())
     return v8::Handle<v8::Value>();
 
@@ -98,7 +98,7 @@ v8::Handle<v8::Value> V8HTMLDocument::GetNamedProperty(
     return toV8(node);
   }
 
-  return toV8(items);
+  return toV8(items.release());
 }
 
 // HTMLDocument ----------------------------------------------------------------

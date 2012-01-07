@@ -128,11 +128,11 @@ static JSValue namedItemGetter(ExecState* exec,
   ASSERT(document);
   ASSERT(document->isHTMLDocument());
 
-  HTMLCollection* collection =
+  RefPtr<HTMLCollection> collection =
       document->windowNamedItems(identifierToAtomicString(propertyName));
   if (collection->length() == 1)
     return toJS(exec, thisObj, collection->firstItem());
-  return toJS(exec, thisObj, collection);
+  return toJS(exec, thisObj, collection.get());
 }
 
 bool JSDOMWindow::getOwnPropertySlot(JSCell* cell,
