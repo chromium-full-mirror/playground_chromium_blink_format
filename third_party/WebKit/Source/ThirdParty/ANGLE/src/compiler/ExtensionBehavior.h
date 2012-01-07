@@ -9,7 +9,13 @@
 
 #include "compiler/Common.h"
 
-typedef enum { EBhRequire, EBhEnable, EBhWarn, EBhDisable } TBehavior;
+typedef enum {
+  EBhRequire,
+  EBhEnable,
+  EBhWarn,
+  EBhDisable,
+  EBhUndefined,
+} TBehavior;
 
 inline const char* getBehaviorString(TBehavior b) {
   switch (b) {

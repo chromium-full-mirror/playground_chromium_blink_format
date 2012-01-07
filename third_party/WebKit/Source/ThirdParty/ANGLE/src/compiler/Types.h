@@ -97,6 +97,7 @@ class TType {
         arrayInformationType(0),
         structure(0),
         structureSize(0),
+        deepestStructNesting(0),
         fieldName(0),
         mangled(0),
         typeName(0) {}
@@ -112,12 +113,14 @@ class TType {
         arrayInformationType(0),
         structure(0),
         structureSize(0),
+        deepestStructNesting(0),
         fieldName(0),
         mangled(0),
         typeName(0) {
     if (p.userDef) {
       structure = p.userDef->getStruct();
       typeName = NewPoolTString(p.userDef->getTypeName().c_str());
+      computeDeepestStructNesting();
     }
   }
   TType(TTypeList* userDef, const TString& n, TPrecision p = EbpUndefined)
@@ -132,6 +135,7 @@ class TType {
         arrayInformationType(0),
         structure(userDef),
         structureSize(0),
+        deepestStructNesting(0),
         fieldName(0),
         mangled(0) {
     typeName = NewPoolTString(n.c_str());
@@ -176,6 +180,7 @@ class TType {
 
     structureSize = copyOf.structureSize;
     maxArraySize = copyOf.maxArraySize;
+    deepestStructNesting = copyOf.deepestStructNesting;
     assert(copyOf.arrayInformationType == 0);
     arrayInformationType = 0;  // arrayInformationType should not be set for
                                // builtIn symbol table level
@@ -240,7 +245,10 @@ class TType {
   bool isScalar() const { return size == 1 && !matrix && !structure; }
 
   TTypeList* getStruct() const { return structure; }
-  void setStruct(TTypeList* s) { structure = s; }
+  void setStruct(TTypeList* s) {
+    structure = s;
+    computeDeepestStructNesting();
+  }
 
   const TString& getTypeName() const {
     assert(typeName);
@@ -302,9 +310,24 @@ class TType {
   }
   TString getCompleteString() const;
 
+  // If this type is a struct, returns the deepest struct nesting of
+  // any field in the struct. For example:
+  //   struct nesting1 {
+  //     vec4 position;
+  //   };
+  //   struct nesting2 {
+  //     nesting1 field1;
+  //     vec4 field2;
+  //   };
+  // For type "nesting2", this method would return 2 -- the number
+  // of structures through which indirection must occur to reach the
+  // deepest field (nesting2.field1.position).
+  int getDeepestStructNesting() const { return deepestStructNesting; }
+
  protected:
   void buildMangledName(TString&);
   int getStructSize() const;
+  void computeDeepestStructNesting();
 
   TBasicType type : 6;
   TPrecision precision;
@@ -318,6 +341,7 @@ class TType {
 
   TTypeList* structure;  // 0 unless this is a struct
   mutable int structureSize;
+  int deepestStructNesting;
 
   TString* fieldName;  // for structure field names
   TString* mangled;

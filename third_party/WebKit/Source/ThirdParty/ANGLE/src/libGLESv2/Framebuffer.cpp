@@ -48,17 +48,17 @@ Renderbuffer* Framebuffer::lookupRenderbuffer(GLenum type,
 }
 
 void Framebuffer::setColorbuffer(GLenum type, GLuint colorbuffer) {
-  mColorbufferType = type;
+  mColorbufferType = (colorbuffer != 0) ? type : GL_NONE;
   mColorbufferPointer.set(lookupRenderbuffer(type, colorbuffer));
 }
 
 void Framebuffer::setDepthbuffer(GLenum type, GLuint depthbuffer) {
-  mDepthbufferType = type;
+  mDepthbufferType = (depthbuffer != 0) ? type : GL_NONE;
   mDepthbufferPointer.set(lookupRenderbuffer(type, depthbuffer));
 }
 
 void Framebuffer::setStencilbuffer(GLenum type, GLuint stencilbuffer) {
-  mStencilbufferType = type;
+  mStencilbufferType = (stencilbuffer != 0) ? type : GL_NONE;
   mStencilbufferPointer.set(lookupRenderbuffer(type, stencilbuffer));
 }
 
@@ -156,34 +156,16 @@ unsigned int Framebuffer::getStencilbufferSerial() {
   return 0;
 }
 
-Colorbuffer* Framebuffer::getColorbuffer() {
-  Renderbuffer* rb = mColorbufferPointer.get();
-
-  if (rb != NULL && rb->isColorbuffer()) {
-    return static_cast<Colorbuffer*>(rb->getStorage());
-  } else {
-    return NULL;
-  }
+Renderbuffer* Framebuffer::getColorbuffer() {
+  return mColorbufferPointer.get();
 }
 
-DepthStencilbuffer* Framebuffer::getDepthbuffer() {
-  Renderbuffer* rb = mDepthbufferPointer.get();
-
-  if (rb != NULL && rb->isDepthbuffer()) {
-    return static_cast<DepthStencilbuffer*>(rb->getStorage());
-  } else {
-    return NULL;
-  }
+Renderbuffer* Framebuffer::getDepthbuffer() {
+  return mDepthbufferPointer.get();
 }
 
-DepthStencilbuffer* Framebuffer::getStencilbuffer() {
-  Renderbuffer* rb = mStencilbufferPointer.get();
-
-  if (rb != NULL && rb->isStencilbuffer()) {
-    return static_cast<DepthStencilbuffer*>(rb->getStorage());
-  } else {
-    return NULL;
-  }
+Renderbuffer* Framebuffer::getStencilbuffer() {
+  return mStencilbufferPointer.get();
 }
 
 GLenum Framebuffer::getColorbufferType() {
@@ -212,7 +194,7 @@ GLuint Framebuffer::getStencilbufferHandle() {
 
 bool Framebuffer::hasStencil() {
   if (mStencilbufferType != GL_NONE) {
-    DepthStencilbuffer* stencilbufferObject = getStencilbuffer();
+    Renderbuffer* stencilbufferObject = getStencilbuffer();
 
     if (stencilbufferObject) {
       return stencilbufferObject->getStencilSize() > 0;
@@ -228,7 +210,7 @@ GLenum Framebuffer::completeness() {
   int samples = -1;
 
   if (mColorbufferType != GL_NONE) {
-    Colorbuffer* colorbuffer = getColorbuffer();
+    Renderbuffer* colorbuffer = getColorbuffer();
 
     if (!colorbuffer) {
       return GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT;
@@ -247,10 +229,10 @@ GLenum Framebuffer::completeness() {
         return GL_FRAMEBUFFER_UNSUPPORTED;
       }
 
-      if ((colorbuffer->getType() == GL_FLOAT &&
-           !getContext()->supportsFloatRenderableTextures()) ||
-          (colorbuffer->getType() == GL_HALF_FLOAT_OES &&
-           !getContext()->supportsHalfFloatRenderableTextures())) {
+      if ((dx2es::IsFloat32Format(colorbuffer->getD3DFormat()) &&
+           !getContext()->supportsFloat32RenderableTextures()) ||
+          (dx2es::IsFloat16Format(colorbuffer->getD3DFormat()) &&
+           !getContext()->supportsFloat16RenderableTextures())) {
         return GL_FRAMEBUFFER_UNSUPPORTED;
       }
 
@@ -268,8 +250,8 @@ GLenum Framebuffer::completeness() {
     return GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT;
   }
 
-  DepthStencilbuffer* depthbuffer = NULL;
-  DepthStencilbuffer* stencilbuffer = NULL;
+  Renderbuffer* depthbuffer = NULL;
+  Renderbuffer* stencilbuffer = NULL;
 
   if (mDepthbufferType != GL_NONE) {
     if (mDepthbufferType != GL_RENDERBUFFER) {
@@ -343,19 +325,21 @@ GLenum Framebuffer::completeness() {
   return GL_FRAMEBUFFER_COMPLETE;
 }
 
-DefaultFramebuffer::DefaultFramebuffer(Colorbuffer* color,
+DefaultFramebuffer::DefaultFramebuffer(Colorbuffer* colorbuffer,
                                        DepthStencilbuffer* depthStencil) {
-  mColorbufferType = GL_RENDERBUFFER;
-  mDepthbufferType =
-      (depthStencil->getDepthSize() != 0) ? GL_RENDERBUFFER : GL_NONE;
-  mStencilbufferType =
-      (depthStencil->getStencilSize() != 0) ? GL_RENDERBUFFER : GL_NONE;
-
-  mColorbufferPointer.set(new Renderbuffer(0, color));
+  mColorbufferPointer.set(new Renderbuffer(0, colorbuffer));
 
   Renderbuffer* depthStencilRenderbuffer = new Renderbuffer(0, depthStencil);
   mDepthbufferPointer.set(depthStencilRenderbuffer);
   mStencilbufferPointer.set(depthStencilRenderbuffer);
+
+  mColorbufferType = GL_RENDERBUFFER;
+  mDepthbufferType = (depthStencilRenderbuffer->getDepthSize() != 0)
+                         ? GL_RENDERBUFFER
+                         : GL_NONE;
+  mStencilbufferType = (depthStencilRenderbuffer->getStencilSize() != 0)
+                           ? GL_RENDERBUFFER
+                           : GL_NONE;
 }
 
 int Framebuffer::getSamples() {

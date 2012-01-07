@@ -20,6 +20,7 @@ enum { INITIAL_INDEX_BUFFER_SIZE = 4096 * sizeof(GLuint) };
 }
 
 namespace gl {
+unsigned int IndexBuffer::mCurrentSerial = 1;
 
 IndexDataManager::IndexDataManager(Context* context, IDirect3DDevice9* device)
     : mDevice(device) {
@@ -201,6 +202,7 @@ GLenum IndexDataManager::prepareIndexData(GLenum type,
   }
 
   translated->indexBuffer = indexBuffer->getBuffer();
+  translated->serial = indexBuffer->getSerial();
   translated->startIndex = streamOffset / indexSize(format);
 
   if (buffer) {
@@ -237,6 +239,7 @@ IndexBuffer::IndexBuffer(IDirect3DDevice9* device, UINT size, D3DFORMAT format)
     HRESULT result =
         device->CreateIndexBuffer(size, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY,
                                   format, pool, &mIndexBuffer, NULL);
+    mSerial = issueSerial();
 
     if (FAILED(result)) {
       ERR("Out of memory allocating an index buffer of size %lu.", size);
@@ -252,6 +255,14 @@ IndexBuffer::~IndexBuffer() {
 
 IDirect3DIndexBuffer9* IndexBuffer::getBuffer() const {
   return mIndexBuffer;
+}
+
+unsigned int IndexBuffer::getSerial() const {
+  return mSerial;
+}
+
+unsigned int IndexBuffer::issueSerial() {
+  return mCurrentSerial++;
 }
 
 void IndexBuffer::unmap() {
@@ -303,6 +314,7 @@ void StreamingIndexBuffer::reserveSpace(UINT requiredSpace, GLenum type) {
         mBufferSize, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY,
         type == GL_UNSIGNED_INT ? D3DFMT_INDEX32 : D3DFMT_INDEX16, pool,
         &mIndexBuffer, NULL);
+    mSerial = issueSerial();
 
     if (FAILED(result)) {
       ERR("Out of memory allocating a vertex buffer of size %lu.", mBufferSize);
@@ -350,6 +362,7 @@ void StaticIndexBuffer::reserveSpace(UINT requiredSpace, GLenum type) {
         requiredSpace, D3DUSAGE_WRITEONLY,
         type == GL_UNSIGNED_INT ? D3DFMT_INDEX32 : D3DFMT_INDEX16, pool,
         &mIndexBuffer, NULL);
+    mSerial = issueSerial();
 
     if (FAILED(result)) {
       ERR("Out of memory allocating a vertex buffer of size %lu.", mBufferSize);
@@ -372,16 +385,17 @@ UINT StaticIndexBuffer::lookupRange(intptr_t offset,
                                     GLsizei count,
                                     UINT* minIndex,
                                     UINT* maxIndex) {
-  for (unsigned int range = 0; range < mCache.size(); range++) {
-    if (mCache[range].offset == offset && mCache[range].count == count) {
-      *minIndex = mCache[range].minIndex;
-      *maxIndex = mCache[range].maxIndex;
+  IndexRange range = {offset, count};
 
-      return mCache[range].streamOffset;
-    }
+  std::map<IndexRange, IndexResult>::iterator res = mCache.find(range);
+
+  if (res == mCache.end()) {
+    return -1;
   }
 
-  return -1;
+  *minIndex = res->second.minIndex;
+  *maxIndex = res->second.maxIndex;
+  return res->second.streamOffset;
 }
 
 void StaticIndexBuffer::addRange(intptr_t offset,
@@ -389,7 +403,8 @@ void StaticIndexBuffer::addRange(intptr_t offset,
                                  UINT minIndex,
                                  UINT maxIndex,
                                  UINT streamOffset) {
-  IndexRange indexRange = {offset, count, minIndex, maxIndex, streamOffset};
-  mCache.push_back(indexRange);
+  IndexRange indexRange = {offset, count};
+  IndexResult indexResult = {minIndex, maxIndex, streamOffset};
+  mCache[indexRange] = indexResult;
 }
 }

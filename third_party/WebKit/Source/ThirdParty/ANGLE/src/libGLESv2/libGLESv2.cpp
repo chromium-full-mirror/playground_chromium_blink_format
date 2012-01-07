@@ -48,13 +48,83 @@ bool validImageSize(GLint level, GLsizei width, GLsizei height) {
   return false;
 }
 
+bool validateSubImageParams(bool compressed,
+                            GLsizei width,
+                            GLsizei height,
+                            GLint xoffset,
+                            GLint yoffset,
+                            GLint level,
+                            GLenum format,
+                            gl::Texture* texture) {
+  if (!texture) {
+    return error(GL_INVALID_OPERATION, false);
+  }
+
+  if (compressed != texture->isCompressed()) {
+    return error(GL_INVALID_OPERATION, false);
+  }
+
+  if (format != GL_NONE && format != texture->getInternalFormat()) {
+    return error(GL_INVALID_OPERATION, false);
+  }
+
+  if (compressed) {
+    if ((width % 4 != 0 && width != texture->getWidth(0)) ||
+        (height % 4 != 0 && height != texture->getHeight(0))) {
+      return error(GL_INVALID_OPERATION, false);
+    }
+  }
+
+  if (xoffset + width > texture->getWidth(level) ||
+      yoffset + height > texture->getHeight(level)) {
+    return error(GL_INVALID_VALUE, false);
+  }
+
+  return true;
+}
+
+// check for combinations of format and type that are valid for ReadPixels
+bool validReadFormatType(GLenum format, GLenum type) {
+  switch (format) {
+    case GL_RGBA:
+      switch (type) {
+        case GL_UNSIGNED_BYTE:
+          break;
+        default:
+          return false;
+      }
+      break;
+    case GL_BGRA_EXT:
+      switch (type) {
+        case GL_UNSIGNED_BYTE:
+        case GL_UNSIGNED_SHORT_4_4_4_4_REV_EXT:
+        case GL_UNSIGNED_SHORT_1_5_5_5_REV_EXT:
+          break;
+        default:
+          return false;
+      }
+      break;
+    case gl::IMPLEMENTATION_COLOR_READ_FORMAT:
+      switch (type) {
+        case gl::IMPLEMENTATION_COLOR_READ_TYPE:
+          break;
+        default:
+          return false;
+      }
+      break;
+    default:
+      return false;
+  }
+  return true;
+}
+
 extern "C" {
 
 void __stdcall glActiveTexture(GLenum texture) {
   EVENT("(GLenum texture = 0x%X)", texture);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (texture < GL_TEXTURE0 ||
@@ -74,7 +144,7 @@ void __stdcall glAttachShader(GLuint program, GLuint shader) {
   EVENT("(GLuint program = %d, GLuint shader = %d)", program, shader);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -117,7 +187,7 @@ void __stdcall glBindAttribLocation(GLuint program,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -145,7 +215,7 @@ void __stdcall glBindBuffer(GLenum target, GLuint buffer) {
   EVENT("(GLenum target = 0x%X, GLuint buffer = %d)", target, buffer);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       switch (target) {
@@ -173,7 +243,7 @@ void __stdcall glBindFramebuffer(GLenum target, GLuint framebuffer) {
       return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (target == GL_READ_FRAMEBUFFER_ANGLE || target == GL_FRAMEBUFFER) {
@@ -198,7 +268,7 @@ void __stdcall glBindRenderbuffer(GLenum target, GLuint renderbuffer) {
       return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->bindRenderbuffer(renderbuffer);
@@ -212,7 +282,7 @@ void __stdcall glBindTexture(GLenum target, GLuint texture) {
   EVENT("(GLenum target = 0x%X, GLuint texture = %d)", target, texture);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Texture* textureObject = context->getTexture(texture);
@@ -248,7 +318,7 @@ void __stdcall glBlendColor(GLclampf red,
       red, green, blue, alpha);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setBlendColor(gl::clamp01(red), gl::clamp01(green),
@@ -285,7 +355,7 @@ void __stdcall glBlendEquationSeparate(GLenum modeRGB, GLenum modeAlpha) {
         return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setBlendEquation(modeRGB, modeAlpha);
@@ -406,7 +476,7 @@ void __stdcall glBlendFuncSeparate(GLenum srcRGB,
       return error(GL_INVALID_OPERATION);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setBlendFactors(srcRGB, dstRGB, srcAlpha, dstAlpha);
@@ -439,7 +509,7 @@ void __stdcall glBufferData(GLenum target,
         return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Buffer* buffer;
@@ -484,7 +554,7 @@ void __stdcall glBufferSubData(GLenum target,
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Buffer* buffer;
@@ -524,7 +594,7 @@ GLenum __stdcall glCheckFramebufferStatus(GLenum target) {
       return error(GL_INVALID_ENUM, 0);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Framebuffer* framebuffer = NULL;
@@ -547,7 +617,7 @@ void __stdcall glClear(GLbitfield mask) {
   EVENT("(GLbitfield mask = %X)", mask);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->clear(mask);
@@ -567,7 +637,7 @@ void __stdcall glClearColor(GLclampf red,
       red, green, blue, alpha);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setClearColor(red, green, blue, alpha);
@@ -581,7 +651,7 @@ void __stdcall glClearDepthf(GLclampf depth) {
   EVENT("(GLclampf depth = %f)", depth);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setClearDepth(depth);
@@ -595,7 +665,7 @@ void __stdcall glClearStencil(GLint s) {
   EVENT("(GLint s = %d)", s);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setClearStencil(s);
@@ -615,7 +685,7 @@ void __stdcall glColorMask(GLboolean red,
       red, green, blue, alpha);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setColorMask(red == GL_TRUE, green == GL_TRUE, blue == GL_TRUE,
@@ -630,7 +700,7 @@ void __stdcall glCompileShader(GLuint shader) {
   EVENT("(GLuint shader = %d)", shader);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Shader* shaderObject = context->getShader(shader);
@@ -673,6 +743,8 @@ void __stdcall glCompressedTexImage2D(GLenum target,
     switch (internalformat) {
       case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:
       case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:
+      case GL_COMPRESSED_RGBA_S3TC_DXT3_ANGLE:
+      case GL_COMPRESSED_RGBA_S3TC_DXT5_ANGLE:
         break;
       default:
         return error(GL_INVALID_ENUM);
@@ -682,7 +754,7 @@ void __stdcall glCompressedTexImage2D(GLenum target,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (level > context->getMaximumTextureLevel()) {
@@ -715,9 +787,28 @@ void __stdcall glCompressedTexImage2D(GLenum target,
           return error(GL_INVALID_ENUM);
       }
 
-      if (!context->supportsCompressedTextures()) {
-        return error(GL_INVALID_ENUM);  // in this case, it's as though the
-                                        // internal format switch failed
+      switch (internalformat) {
+        case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:
+        case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:
+          if (!context->supportsDXT1Textures()) {
+            return error(GL_INVALID_ENUM);  // in this case, it's as though the
+                                            // internal format switch failed
+          }
+          break;
+        case GL_COMPRESSED_RGBA_S3TC_DXT3_ANGLE:
+          if (!context->supportsDXT3Textures()) {
+            return error(GL_INVALID_ENUM);  // in this case, it's as though the
+                                            // internal format switch failed
+          }
+          break;
+        case GL_COMPRESSED_RGBA_S3TC_DXT5_ANGLE:
+          if (!context->supportsDXT5Textures()) {
+            return error(GL_INVALID_ENUM);  // in this case, it's as though the
+                                            // internal format switch failed
+          }
+          break;
+        default:
+          UNREACHABLE();
       }
 
       if (imageSize !=
@@ -732,12 +823,20 @@ void __stdcall glCompressedTexImage2D(GLenum target,
           return error(GL_INVALID_OPERATION);
         }
 
+        if (texture->isImmutable()) {
+          return error(GL_INVALID_OPERATION);
+        }
+
         texture->setCompressedImage(level, internalformat, width, height,
                                     imageSize, data);
       } else {
         gl::TextureCubeMap* texture = context->getTextureCubeMap();
 
         if (!texture) {
+          return error(GL_INVALID_OPERATION);
+        }
+
+        if (texture->isImmutable()) {
           return error(GL_INVALID_OPERATION);
         }
 
@@ -791,6 +890,8 @@ void __stdcall glCompressedTexSubImage2D(GLenum target,
     switch (format) {
       case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:
       case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:
+      case GL_COMPRESSED_RGBA_S3TC_DXT3_ANGLE:
+      case GL_COMPRESSED_RGBA_S3TC_DXT5_ANGLE:
         break;
       default:
         return error(GL_INVALID_ENUM);
@@ -800,16 +901,35 @@ void __stdcall glCompressedTexSubImage2D(GLenum target,
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (level > context->getMaximumTextureLevel()) {
         return error(GL_INVALID_VALUE);
       }
 
-      if (!context->supportsCompressedTextures()) {
-        return error(GL_INVALID_ENUM);  // in this case, it's as though the
-                                        // format switch has failed.
+      switch (format) {
+        case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:
+        case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:
+          if (!context->supportsDXT1Textures()) {
+            return error(GL_INVALID_ENUM);  // in this case, it's as though the
+                                            // internal format switch failed
+          }
+          break;
+        case GL_COMPRESSED_RGBA_S3TC_DXT3_ANGLE:
+          if (!context->supportsDXT3Textures()) {
+            return error(GL_INVALID_ENUM);  // in this case, it's as though the
+                                            // internal format switch failed
+          }
+          break;
+        case GL_COMPRESSED_RGBA_S3TC_DXT5_ANGLE:
+          if (!context->supportsDXT5Textures()) {
+            return error(GL_INVALID_ENUM);  // in this case, it's as though the
+                                            // internal format switch failed
+          }
+          break;
+        default:
+          UNREACHABLE();
       }
 
       if (imageSize != gl::ComputeCompressedSize(width, height, format)) {
@@ -820,45 +940,23 @@ void __stdcall glCompressedTexSubImage2D(GLenum target,
         return error(GL_INVALID_OPERATION);  // we wait to check the offsets
                                              // until this point, because the
                                              // multiple-of-four restriction
-        // does not exist unless DXT1 textures are supported.
+        // does not exist unless DXT textures are supported.
       }
 
       if (target == GL_TEXTURE_2D) {
         gl::Texture2D* texture = context->getTexture2D();
-
-        if (!texture) {
-          return error(GL_INVALID_OPERATION);
+        if (validateSubImageParams(true, width, height, xoffset, yoffset, level,
+                                   GL_NONE, texture)) {
+          texture->subImageCompressed(level, xoffset, yoffset, width, height,
+                                      format, imageSize, data);
         }
-
-        if (!texture->isCompressed()) {
-          return error(GL_INVALID_OPERATION);
-        }
-
-        if ((width % 4 != 0 && width != texture->getWidth()) ||
-            (height % 4 != 0 && height != texture->getHeight())) {
-          return error(GL_INVALID_OPERATION);
-        }
-
-        texture->subImageCompressed(level, xoffset, yoffset, width, height,
-                                    format, imageSize, data);
       } else if (gl::IsCubemapTextureTarget(target)) {
         gl::TextureCubeMap* texture = context->getTextureCubeMap();
-
-        if (!texture) {
-          return error(GL_INVALID_OPERATION);
+        if (validateSubImageParams(true, width, height, xoffset, yoffset, level,
+                                   GL_NONE, texture)) {
+          texture->subImageCompressed(target, level, xoffset, yoffset, width,
+                                      height, format, imageSize, data);
         }
-
-        if (!texture->isCompressed()) {
-          return error(GL_INVALID_OPERATION);
-        }
-
-        if ((width % 4 != 0 && width != texture->getWidth()) ||
-            (height % 4 != 0 && height != texture->getHeight())) {
-          return error(GL_INVALID_OPERATION);
-        }
-
-        texture->subImageCompressed(target, level, xoffset, yoffset, width,
-                                    height, format, imageSize, data);
       } else {
         UNREACHABLE();
       }
@@ -891,9 +989,13 @@ void __stdcall glCopyTexImage2D(GLenum target,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
+      if (level > context->getMaximumTextureLevel()) {
+        return error(GL_INVALID_VALUE);
+      }
+
       switch (target) {
         case GL_TEXTURE_2D:
           if (width > (context->getMaximumTextureDimension() >> level) ||
@@ -931,7 +1033,7 @@ void __stdcall glCopyTexImage2D(GLenum target,
         return error(GL_INVALID_OPERATION);
       }
 
-      gl::Colorbuffer* source = framebuffer->getColorbuffer();
+      gl::Renderbuffer* source = framebuffer->getColorbuffer();
       GLenum colorbufferFormat = source->getInternalFormat();
 
       // [OpenGL ES 2.0.24] table 3.9
@@ -964,7 +1066,21 @@ void __stdcall glCopyTexImage2D(GLenum target,
           break;
         case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:
         case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:
-          if (context->supportsCompressedTextures()) {
+          if (context->supportsDXT1Textures()) {
+            return error(GL_INVALID_OPERATION);
+          } else {
+            return error(GL_INVALID_ENUM);
+          }
+          break;
+        case GL_COMPRESSED_RGBA_S3TC_DXT3_ANGLE:
+          if (context->supportsDXT3Textures()) {
+            return error(GL_INVALID_OPERATION);
+          } else {
+            return error(GL_INVALID_ENUM);
+          }
+          break;
+        case GL_COMPRESSED_RGBA_S3TC_DXT5_ANGLE:
+          if (context->supportsDXT5Textures()) {
             return error(GL_INVALID_OPERATION);
           } else {
             return error(GL_INVALID_ENUM);
@@ -981,12 +1097,20 @@ void __stdcall glCopyTexImage2D(GLenum target,
           return error(GL_INVALID_OPERATION);
         }
 
+        if (texture->isImmutable()) {
+          return error(GL_INVALID_OPERATION);
+        }
+
         texture->copyImage(level, internalformat, x, y, width, height,
                            framebuffer);
       } else if (gl::IsCubemapTextureTarget(target)) {
         gl::TextureCubeMap* texture = context->getTextureCubeMap();
 
         if (!texture) {
+          return error(GL_INVALID_OPERATION);
+        }
+
+        if (texture->isImmutable()) {
           return error(GL_INVALID_OPERATION);
         }
 
@@ -1032,7 +1156,7 @@ void __stdcall glCopyTexSubImage2D(GLenum target,
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (level > context->getMaximumTextureLevel()) {
@@ -1050,7 +1174,7 @@ void __stdcall glCopyTexSubImage2D(GLenum target,
         return error(GL_INVALID_OPERATION);
       }
 
-      gl::Colorbuffer* source = framebuffer->getColorbuffer();
+      gl::Renderbuffer* source = framebuffer->getColorbuffer();
       GLenum colorbufferFormat = source->getInternalFormat();
       gl::Texture* texture = NULL;
 
@@ -1061,8 +1185,9 @@ void __stdcall glCopyTexSubImage2D(GLenum target,
       } else
         UNREACHABLE();
 
-      if (!texture) {
-        return error(GL_INVALID_OPERATION);
+      if (!validateSubImageParams(false, width, height, xoffset, yoffset, level,
+                                  GL_NONE, texture)) {
+        return;  // error already registered by validateSubImageParams
       }
 
       GLenum textureFormat = texture->getInternalFormat();
@@ -1097,6 +1222,8 @@ void __stdcall glCopyTexSubImage2D(GLenum target,
           break;
         case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:
         case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:
+        case GL_COMPRESSED_RGBA_S3TC_DXT3_ANGLE:
+        case GL_COMPRESSED_RGBA_S3TC_DXT5_ANGLE:
           return error(GL_INVALID_OPERATION);
         default:
           return error(GL_INVALID_OPERATION);
@@ -1116,7 +1243,7 @@ GLuint __stdcall glCreateProgram(void) {
   EVENT("()");
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       return context->createProgram();
@@ -1132,7 +1259,7 @@ GLuint __stdcall glCreateShader(GLenum type) {
   EVENT("(GLenum type = 0x%X)", type);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       switch (type) {
@@ -1158,7 +1285,7 @@ void __stdcall glCullFace(GLenum mode) {
       case GL_FRONT:
       case GL_BACK:
       case GL_FRONT_AND_BACK: {
-        gl::Context* context = gl::getContext();
+        gl::Context* context = gl::getNonLostContext();
 
         if (context) {
           context->setCullMode(mode);
@@ -1180,7 +1307,7 @@ void __stdcall glDeleteBuffers(GLsizei n, const GLuint* buffers) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       for (int i = 0; i < n; i++) {
@@ -1200,7 +1327,7 @@ void __stdcall glDeleteFencesNV(GLsizei n, const GLuint* fences) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       for (int i = 0; i < n; i++) {
@@ -1221,7 +1348,7 @@ void __stdcall glDeleteFramebuffers(GLsizei n, const GLuint* framebuffers) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       for (int i = 0; i < n; i++) {
@@ -1243,7 +1370,7 @@ void __stdcall glDeleteProgram(GLuint program) {
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (!context->getProgram(program)) {
@@ -1270,7 +1397,7 @@ void __stdcall glDeleteRenderbuffers(GLsizei n, const GLuint* renderbuffers) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       for (int i = 0; i < n; i++) {
@@ -1290,7 +1417,7 @@ void __stdcall glDeleteShader(GLuint shader) {
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (!context->getShader(shader)) {
@@ -1316,7 +1443,7 @@ void __stdcall glDeleteTextures(GLsizei n, const GLuint* textures) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       for (int i = 0; i < n; i++) {
@@ -1348,7 +1475,7 @@ void __stdcall glDepthFunc(GLenum func) {
         return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setDepthFunc(func);
@@ -1362,7 +1489,7 @@ void __stdcall glDepthMask(GLboolean flag) {
   EVENT("(GLboolean flag = %d)", flag);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setDepthMask(flag != GL_FALSE);
@@ -1376,7 +1503,7 @@ void __stdcall glDepthRangef(GLclampf zNear, GLclampf zFar) {
   EVENT("(GLclampf zNear = %f, GLclampf zFar = %f)", zNear, zFar);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setDepthRange(zNear, zFar);
@@ -1390,7 +1517,7 @@ void __stdcall glDetachShader(GLuint program, GLuint shader) {
   EVENT("(GLuint program = %d, GLuint shader = %d)", program, shader);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -1428,7 +1555,7 @@ void __stdcall glDisable(GLenum cap) {
   EVENT("(GLenum cap = 0x%X)", cap);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       switch (cap) {
@@ -1476,7 +1603,7 @@ void __stdcall glDisableVertexAttribArray(GLuint index) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setEnableVertexAttribArray(index, false);
@@ -1495,7 +1622,7 @@ void __stdcall glDrawArrays(GLenum mode, GLint first, GLsizei count) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->drawArrays(mode, first, count);
@@ -1519,7 +1646,7 @@ void __stdcall glDrawElements(GLenum mode,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       switch (type) {
@@ -1546,7 +1673,7 @@ void __stdcall glEnable(GLenum cap) {
   EVENT("(GLenum cap = 0x%X)", cap);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       switch (cap) {
@@ -1594,7 +1721,7 @@ void __stdcall glEnableVertexAttribArray(GLuint index) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setEnableVertexAttribArray(index, true);
@@ -1608,7 +1735,7 @@ void __stdcall glFinishFenceNV(GLuint fence) {
   EVENT("(GLuint fence = %d)", fence);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Fence* fenceObject = context->getFence(fence);
@@ -1628,10 +1755,10 @@ void __stdcall glFinish(void) {
   EVENT("()");
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
-      context->finish();
+      context->sync(true);
     }
   } catch (std::bad_alloc&) {
     return error(GL_OUT_OF_MEMORY);
@@ -1642,10 +1769,10 @@ void __stdcall glFlush(void) {
   EVENT("()");
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
-      context->flush();
+      context->sync(false);
     }
   } catch (std::bad_alloc&) {
     return error(GL_OUT_OF_MEMORY);
@@ -1665,11 +1792,11 @@ void __stdcall glFramebufferRenderbuffer(GLenum target,
   try {
     if ((target != GL_FRAMEBUFFER && target != GL_DRAW_FRAMEBUFFER_ANGLE &&
          target != GL_READ_FRAMEBUFFER_ANGLE) ||
-        renderbuffertarget != GL_RENDERBUFFER) {
+        (renderbuffertarget != GL_RENDERBUFFER && renderbuffer != 0)) {
       return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Framebuffer* framebuffer = NULL;
@@ -1682,7 +1809,7 @@ void __stdcall glFramebufferRenderbuffer(GLenum target,
         framebufferHandle = context->getDrawFramebufferHandle();
       }
 
-      if (framebufferHandle == 0 || !framebuffer) {
+      if (!framebuffer || (framebufferHandle == 0 && renderbuffer != 0)) {
         return error(GL_INVALID_OPERATION);
       }
 
@@ -1731,7 +1858,7 @@ void __stdcall glFramebufferTexture2D(GLenum target,
         return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (texture == 0) {
@@ -1812,7 +1939,7 @@ void __stdcall glFrontFace(GLenum mode) {
     switch (mode) {
       case GL_CW:
       case GL_CCW: {
-        gl::Context* context = gl::getContext();
+        gl::Context* context = gl::getNonLostContext();
 
         if (context) {
           context->setFrontFace(mode);
@@ -1834,7 +1961,7 @@ void __stdcall glGenBuffers(GLsizei n, GLuint* buffers) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       for (int i = 0; i < n; i++) {
@@ -1850,7 +1977,7 @@ void __stdcall glGenerateMipmap(GLenum target) {
   EVENT("(GLenum target = 0x%X)", target);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Texture* texture;
@@ -1887,7 +2014,7 @@ void __stdcall glGenFencesNV(GLsizei n, GLuint* fences) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       for (int i = 0; i < n; i++) {
@@ -1907,7 +2034,7 @@ void __stdcall glGenFramebuffers(GLsizei n, GLuint* framebuffers) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       for (int i = 0; i < n; i++) {
@@ -1927,7 +2054,7 @@ void __stdcall glGenRenderbuffers(GLsizei n, GLuint* renderbuffers) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       for (int i = 0; i < n; i++) {
@@ -1947,7 +2074,7 @@ void __stdcall glGenTextures(GLsizei n, GLuint* textures) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       for (int i = 0; i < n; i++) {
@@ -1977,7 +2104,7 @@ void __stdcall glGetActiveAttrib(GLuint program,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -2020,7 +2147,7 @@ void __stdcall glGetActiveUniform(GLuint program,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -2058,7 +2185,7 @@ void __stdcall glGetAttachedShaders(GLuint program,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -2082,7 +2209,7 @@ int __stdcall glGetAttribLocation(GLuint program, const GLchar* name) {
   EVENT("(GLuint program = %d, const GLchar* name = %s)", program, name);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -2112,7 +2239,7 @@ void __stdcall glGetBooleanv(GLenum pname, GLboolean* params) {
   EVENT("(GLenum pname = 0x%X, GLboolean* params = 0x%0.8p)", pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (!(context->getBooleanv(pname, params))) {
@@ -2168,7 +2295,7 @@ void __stdcall glGetBufferParameteriv(GLenum target,
         target, pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Buffer* buffer;
@@ -2222,7 +2349,7 @@ void __stdcall glGetFenceivNV(GLuint fence, GLenum pname, GLint* params) {
         fence, pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Fence* fenceObject = context->getFence(fence);
@@ -2242,7 +2369,7 @@ void __stdcall glGetFloatv(GLenum pname, GLfloat* params) {
   EVENT("(GLenum pname = 0x%X, GLfloat* params = 0x%0.8p)", pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (!(context->getFloatv(pname, params))) {
@@ -2298,7 +2425,7 @@ void __stdcall glGetFramebufferAttachmentParameteriv(GLenum target,
       target, attachment, pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (target != GL_FRAMEBUFFER && target != GL_DRAW_FRAMEBUFFER_ANGLE &&
@@ -2388,11 +2515,27 @@ void __stdcall glGetFramebufferAttachmentParameteriv(GLenum target,
   }
 }
 
+GLenum __stdcall glGetGraphicsResetStatusEXT(void) {
+  EVENT("()");
+
+  try {
+    gl::Context* context = gl::getContext();
+
+    if (context) {
+      return context->getResetStatus();
+    }
+
+    return GL_NO_ERROR;
+  } catch (std::bad_alloc&) {
+    return GL_OUT_OF_MEMORY;
+  }
+}
+
 void __stdcall glGetIntegerv(GLenum pname, GLint* params) {
   EVENT("(GLenum pname = 0x%X, GLint* params = 0x%0.8p)", pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (!(context->getIntegerv(pname, params))) {
@@ -2450,7 +2593,7 @@ void __stdcall glGetProgramiv(GLuint program, GLenum pname, GLint* params) {
         program, pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -2510,7 +2653,7 @@ void __stdcall glGetProgramInfoLog(GLuint program,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -2533,7 +2676,7 @@ void __stdcall glGetRenderbufferParameteriv(GLenum target,
         target, pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (target != GL_RENDERBUFFER) {
@@ -2596,7 +2739,7 @@ void __stdcall glGetShaderiv(GLuint shader, GLenum pname, GLint* params) {
         shader, pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Shader* shaderObject = context->getShader(shader);
@@ -2621,6 +2764,9 @@ void __stdcall glGetShaderiv(GLuint shader, GLenum pname, GLint* params) {
         case GL_SHADER_SOURCE_LENGTH:
           *params = shaderObject->getSourceLength();
           return;
+        case GL_TRANSLATED_SHADER_SOURCE_LENGTH_ANGLE:
+          *params = shaderObject->getTranslatedSourceLength();
+          return;
         default:
           return error(GL_INVALID_ENUM);
       }
@@ -2644,7 +2790,7 @@ void __stdcall glGetShaderInfoLog(GLuint shader,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Shader* shaderObject = context->getShader(shader);
@@ -2719,7 +2865,7 @@ void __stdcall glGetShaderSource(GLuint shader,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Shader* shaderObject = context->getShader(shader);
@@ -2735,17 +2881,48 @@ void __stdcall glGetShaderSource(GLuint shader,
   }
 }
 
+void __stdcall glGetTranslatedShaderSourceANGLE(GLuint shader,
+                                                GLsizei bufsize,
+                                                GLsizei* length,
+                                                GLchar* source) {
+  EVENT(
+      "(GLuint shader = %d, GLsizei bufsize = %d, GLsizei* length = 0x%0.8p, "
+      "GLchar* source = 0x%0.8p)",
+      shader, bufsize, length, source);
+
+  try {
+    if (bufsize < 0) {
+      return error(GL_INVALID_VALUE);
+    }
+
+    gl::Context* context = gl::getNonLostContext();
+
+    if (context) {
+      gl::Shader* shaderObject = context->getShader(shader);
+
+      if (!shaderObject) {
+        return error(GL_INVALID_OPERATION);
+      }
+
+      shaderObject->getTranslatedSource(bufsize, length, source);
+    }
+  } catch (std::bad_alloc&) {
+    return error(GL_OUT_OF_MEMORY);
+  }
+}
+
 const GLubyte* __stdcall glGetString(GLenum name) {
   EVENT("(GLenum name = 0x%X)", name);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     switch (name) {
       case GL_VENDOR:
         return (GLubyte*)"Google Inc.";
       case GL_RENDERER:
-        return (GLubyte*)"ANGLE";
+        return (GLubyte*)((context != NULL) ? context->getRendererString()
+                                            : "ANGLE");
       case GL_VERSION:
         return (GLubyte*)"OpenGL ES 2.0 (ANGLE " VERSION_STRING ")";
       case GL_SHADING_LANGUAGE_VERSION:
@@ -2771,7 +2948,7 @@ void __stdcall glGetTexParameterfv(GLenum target,
       target, pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Texture* texture;
@@ -2800,6 +2977,12 @@ void __stdcall glGetTexParameterfv(GLenum target,
         case GL_TEXTURE_WRAP_T:
           *params = (GLfloat)texture->getWrapT();
           break;
+        case GL_TEXTURE_IMMUTABLE_FORMAT_EXT:
+          *params = (GLfloat)(texture->isImmutable() ? GL_TRUE : GL_FALSE);
+          break;
+        case GL_TEXTURE_USAGE_ANGLE:
+          *params = (GLfloat)texture->getUsage();
+          break;
         default:
           return error(GL_INVALID_ENUM);
       }
@@ -2814,7 +2997,7 @@ void __stdcall glGetTexParameteriv(GLenum target, GLenum pname, GLint* params) {
         target, pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Texture* texture;
@@ -2843,6 +3026,12 @@ void __stdcall glGetTexParameteriv(GLenum target, GLenum pname, GLint* params) {
         case GL_TEXTURE_WRAP_T:
           *params = texture->getWrapT();
           break;
+        case GL_TEXTURE_IMMUTABLE_FORMAT_EXT:
+          *params = texture->isImmutable() ? GL_TRUE : GL_FALSE;
+          break;
+        case GL_TEXTURE_USAGE_ANGLE:
+          *params = texture->getUsage();
+          break;
         default:
           return error(GL_INVALID_ENUM);
       }
@@ -2852,12 +3041,21 @@ void __stdcall glGetTexParameteriv(GLenum target, GLenum pname, GLint* params) {
   }
 }
 
-void __stdcall glGetUniformfv(GLuint program, GLint location, GLfloat* params) {
-  EVENT("(GLuint program = %d, GLint location = %d, GLfloat* params = 0x%0.8p)",
-        program, location, params);
+void __stdcall glGetnUniformfvEXT(GLuint program,
+                                  GLint location,
+                                  GLsizei bufSize,
+                                  GLfloat* params) {
+  EVENT(
+      "(GLuint program = %d, GLint location = %d, GLsizei bufSize = %d, "
+      "GLfloat* params = 0x%0.8p)",
+      program, location, bufSize, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    if (bufSize < 0) {
+      return error(GL_INVALID_VALUE);
+    }
+
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (program == 0) {
@@ -2870,7 +3068,7 @@ void __stdcall glGetUniformfv(GLuint program, GLint location, GLfloat* params) {
         return error(GL_INVALID_OPERATION);
       }
 
-      if (!programObject->getUniformfv(location, params)) {
+      if (!programObject->getUniformfv(location, &bufSize, params)) {
         return error(GL_INVALID_OPERATION);
       }
     }
@@ -2879,12 +3077,48 @@ void __stdcall glGetUniformfv(GLuint program, GLint location, GLfloat* params) {
   }
 }
 
-void __stdcall glGetUniformiv(GLuint program, GLint location, GLint* params) {
-  EVENT("(GLuint program = %d, GLint location = %d, GLint* params = 0x%0.8p)",
+void __stdcall glGetUniformfv(GLuint program, GLint location, GLfloat* params) {
+  EVENT("(GLuint program = %d, GLint location = %d, GLfloat* params = 0x%0.8p)",
         program, location, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
+
+    if (context) {
+      if (program == 0) {
+        return error(GL_INVALID_VALUE);
+      }
+
+      gl::Program* programObject = context->getProgram(program);
+
+      if (!programObject || !programObject->isLinked()) {
+        return error(GL_INVALID_OPERATION);
+      }
+
+      if (!programObject->getUniformfv(location, NULL, params)) {
+        return error(GL_INVALID_OPERATION);
+      }
+    }
+  } catch (std::bad_alloc&) {
+    return error(GL_OUT_OF_MEMORY);
+  }
+}
+
+void __stdcall glGetnUniformivEXT(GLuint program,
+                                  GLint location,
+                                  GLsizei bufSize,
+                                  GLint* params) {
+  EVENT(
+      "(GLuint program = %d, GLint location = %d, GLsizei bufSize = %d, GLint* "
+      "params = 0x%0.8p)",
+      program, location, bufSize, params);
+
+  try {
+    if (bufSize < 0) {
+      return error(GL_INVALID_VALUE);
+    }
+
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (program == 0) {
@@ -2901,7 +3135,38 @@ void __stdcall glGetUniformiv(GLuint program, GLint location, GLint* params) {
         return error(GL_INVALID_OPERATION);
       }
 
-      if (!programObject->getUniformiv(location, params)) {
+      if (!programObject->getUniformiv(location, &bufSize, params)) {
+        return error(GL_INVALID_OPERATION);
+      }
+    }
+  } catch (std::bad_alloc&) {
+    return error(GL_OUT_OF_MEMORY);
+  }
+}
+
+void __stdcall glGetUniformiv(GLuint program, GLint location, GLint* params) {
+  EVENT("(GLuint program = %d, GLint location = %d, GLint* params = 0x%0.8p)",
+        program, location, params);
+
+  try {
+    gl::Context* context = gl::getNonLostContext();
+
+    if (context) {
+      if (program == 0) {
+        return error(GL_INVALID_VALUE);
+      }
+
+      gl::Program* programObject = context->getProgram(program);
+
+      if (!programObject || !programObject->isLinked()) {
+        return error(GL_INVALID_OPERATION);
+      }
+
+      if (!programObject) {
+        return error(GL_INVALID_OPERATION);
+      }
+
+      if (!programObject->getUniformiv(location, NULL, params)) {
         return error(GL_INVALID_OPERATION);
       }
     }
@@ -2914,7 +3179,7 @@ int __stdcall glGetUniformLocation(GLuint program, const GLchar* name) {
   EVENT("(GLuint program = %d, const GLchar* name = 0x%0.8p)", program, name);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (strstr(name, "gl_") == name) {
       return -1;
@@ -2935,7 +3200,7 @@ int __stdcall glGetUniformLocation(GLuint program, const GLchar* name) {
         return error(GL_INVALID_OPERATION, -1);
       }
 
-      return programObject->getUniformLocation(name, false);
+      return programObject->getUniformLocation(name);
     }
   } catch (std::bad_alloc&) {
     return error(GL_OUT_OF_MEMORY, -1);
@@ -2951,7 +3216,7 @@ void __stdcall glGetVertexAttribfv(GLuint index,
         index, pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (index >= gl::MAX_VERTEX_ATTRIBS) {
@@ -2999,7 +3264,7 @@ void __stdcall glGetVertexAttribiv(GLuint index, GLenum pname, GLint* params) {
         index, pname, params);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (index >= gl::MAX_VERTEX_ATTRIBS) {
@@ -3052,7 +3317,7 @@ void __stdcall glGetVertexAttribPointerv(GLuint index,
         index, pname, pointer);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (index >= gl::MAX_VERTEX_ATTRIBS) {
@@ -3083,7 +3348,7 @@ void __stdcall glHint(GLenum target, GLenum mode) {
         return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
     switch (target) {
       case GL_GENERATE_MIPMAP_HINT:
         if (context)
@@ -3105,7 +3370,7 @@ GLboolean __stdcall glIsBuffer(GLuint buffer) {
   EVENT("(GLuint buffer = %d)", buffer);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context && buffer) {
       gl::Buffer* bufferObject = context->getBuffer(buffer);
@@ -3125,7 +3390,7 @@ GLboolean __stdcall glIsEnabled(GLenum cap) {
   EVENT("(GLenum cap = 0x%X)", cap);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       switch (cap) {
@@ -3162,7 +3427,7 @@ GLboolean __stdcall glIsFenceNV(GLuint fence) {
   EVENT("(GLuint fence = %d)", fence);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Fence* fenceObject = context->getFence(fence);
@@ -3184,7 +3449,7 @@ GLboolean __stdcall glIsFramebuffer(GLuint framebuffer) {
   EVENT("(GLuint framebuffer = %d)", framebuffer);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context && framebuffer) {
       gl::Framebuffer* framebufferObject = context->getFramebuffer(framebuffer);
@@ -3204,7 +3469,7 @@ GLboolean __stdcall glIsProgram(GLuint program) {
   EVENT("(GLuint program = %d)", program);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context && program) {
       gl::Program* programObject = context->getProgram(program);
@@ -3224,7 +3489,7 @@ GLboolean __stdcall glIsRenderbuffer(GLuint renderbuffer) {
   EVENT("(GLuint renderbuffer = %d)", renderbuffer);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context && renderbuffer) {
       gl::Renderbuffer* renderbufferObject =
@@ -3245,7 +3510,7 @@ GLboolean __stdcall glIsShader(GLuint shader) {
   EVENT("(GLuint shader = %d)", shader);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context && shader) {
       gl::Shader* shaderObject = context->getShader(shader);
@@ -3265,7 +3530,7 @@ GLboolean __stdcall glIsTexture(GLuint texture) {
   EVENT("(GLuint texture = %d)", texture);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context && texture) {
       gl::Texture* textureObject = context->getTexture(texture);
@@ -3289,7 +3554,7 @@ void __stdcall glLineWidth(GLfloat width) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setLineWidth(width);
@@ -3303,7 +3568,7 @@ void __stdcall glLinkProgram(GLuint program) {
   EVENT("(GLuint program = %d)", program);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -3327,7 +3592,7 @@ void __stdcall glPixelStorei(GLenum pname, GLint param) {
   EVENT("(GLenum pname = 0x%X, GLint param = %d)", pname, param);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       switch (pname) {
@@ -3347,6 +3612,10 @@ void __stdcall glPixelStorei(GLenum pname, GLint param) {
           context->setPackAlignment(param);
           break;
 
+        case GL_PACK_REVERSE_ROW_ORDER_ANGLE:
+          context->setPackReverseRowOrder(param != 0);
+          break;
+
         default:
           return error(GL_INVALID_ENUM);
       }
@@ -3360,10 +3629,43 @@ void __stdcall glPolygonOffset(GLfloat factor, GLfloat units) {
   EVENT("(GLfloat factor = %f, GLfloat units = %f)", factor, units);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setPolygonOffsetParams(factor, units);
+    }
+  } catch (std::bad_alloc&) {
+    return error(GL_OUT_OF_MEMORY);
+  }
+}
+
+void __stdcall glReadnPixelsEXT(GLint x,
+                                GLint y,
+                                GLsizei width,
+                                GLsizei height,
+                                GLenum format,
+                                GLenum type,
+                                GLsizei bufSize,
+                                GLvoid* data) {
+  EVENT(
+      "(GLint x = %d, GLint y = %d, GLsizei width = %d, GLsizei height = %d, "
+      "GLenum format = 0x%X, GLenum type = 0x%X, GLsizei bufSize = 0x%d, "
+      "GLvoid *data = 0x%0.8p)",
+      x, y, width, height, format, type, bufSize, data);
+
+  try {
+    if (width < 0 || height < 0 || bufSize < 0) {
+      return error(GL_INVALID_VALUE);
+    }
+
+    if (!validReadFormatType(format, type)) {
+      return error(GL_INVALID_OPERATION);
+    }
+
+    gl::Context* context = gl::getNonLostContext();
+
+    if (context) {
+      context->readPixels(x, y, width, height, format, type, &bufSize, data);
     }
   } catch (std::bad_alloc&) {
     return error(GL_OUT_OF_MEMORY);
@@ -3387,41 +3689,14 @@ void __stdcall glReadPixels(GLint x,
       return error(GL_INVALID_VALUE);
     }
 
-    switch (format) {
-      case GL_RGBA:
-        switch (type) {
-          case GL_UNSIGNED_BYTE:
-            break;
-          default:
-            return error(GL_INVALID_OPERATION);
-        }
-        break;
-      case GL_BGRA_EXT:
-        switch (type) {
-          case GL_UNSIGNED_BYTE:
-          case GL_UNSIGNED_SHORT_4_4_4_4_REV_EXT:
-          case GL_UNSIGNED_SHORT_1_5_5_5_REV_EXT:
-            break;
-          default:
-            return error(GL_INVALID_OPERATION);
-        }
-        break;
-      case gl::IMPLEMENTATION_COLOR_READ_FORMAT:
-        switch (type) {
-          case gl::IMPLEMENTATION_COLOR_READ_TYPE:
-            break;
-          default:
-            return error(GL_INVALID_OPERATION);
-        }
-        break;
-      default:
-        return error(GL_INVALID_OPERATION);
+    if (!validReadFormatType(format, type)) {
+      return error(GL_INVALID_OPERATION);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
-      context->readPixels(x, y, width, height, format, type, pixels);
+      context->readPixels(x, y, width, height, format, type, NULL, pixels);
     }
   } catch (std::bad_alloc&) {
     return error(GL_OUT_OF_MEMORY);
@@ -3466,7 +3741,7 @@ void __stdcall glRenderbufferStorageMultisampleANGLE(GLenum target,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (width > context->getMaximumRenderbufferDimension() ||
@@ -3522,7 +3797,7 @@ void __stdcall glSampleCoverage(GLclampf value, GLboolean invert) {
   EVENT("(GLclampf value = %f, GLboolean invert = %d)", value, invert);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setSampleCoverageParams(gl::clamp01(value), invert == GL_TRUE);
@@ -3540,7 +3815,7 @@ void __stdcall glSetFenceNV(GLuint fence, GLenum condition) {
       return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Fence* fenceObject = context->getFence(fence);
@@ -3565,7 +3840,7 @@ void __stdcall glScissor(GLint x, GLint y, GLsizei width, GLsizei height) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setScissorParams(x, y, width, height);
@@ -3608,7 +3883,7 @@ void __stdcall glShaderSource(GLuint shader,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Shader* shaderObject = context->getShader(shader);
@@ -3665,7 +3940,7 @@ void __stdcall glStencilFuncSeparate(GLenum face,
         return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (face == GL_FRONT || face == GL_FRONT_AND_BACK) {
@@ -3698,7 +3973,7 @@ void __stdcall glStencilMaskSeparate(GLenum face, GLuint mask) {
         return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (face == GL_FRONT || face == GL_FRONT_AND_BACK) {
@@ -3779,7 +4054,7 @@ void __stdcall glStencilOpSeparate(GLenum face,
         return error(GL_INVALID_ENUM);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (face == GL_FRONT || face == GL_FRONT_AND_BACK) {
@@ -3799,7 +4074,7 @@ GLboolean __stdcall glTestFenceNV(GLuint fence) {
   EVENT("(GLuint fence = %d)", fence);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Fence* fenceObject = context->getFence(fence);
@@ -3890,6 +4165,8 @@ void __stdcall glTexImage2D(GLenum target,
       case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:  // error cases for compressed
                                              // textures are handled below
       case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:
+      case GL_COMPRESSED_RGBA_S3TC_DXT3_ANGLE:
+      case GL_COMPRESSED_RGBA_S3TC_DXT5_ANGLE:
         break;
       default:
         return error(GL_INVALID_VALUE);
@@ -3899,9 +4176,13 @@ void __stdcall glTexImage2D(GLenum target,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
+      if (level > context->getMaximumTextureLevel()) {
+        return error(GL_INVALID_VALUE);
+      }
+
       switch (target) {
         case GL_TEXTURE_2D:
           if (width > (context->getMaximumTextureDimension() >> level) ||
@@ -3928,21 +4209,39 @@ void __stdcall glTexImage2D(GLenum target,
           return error(GL_INVALID_ENUM);
       }
 
-      if (format == GL_COMPRESSED_RGB_S3TC_DXT1_EXT ||
-          format == GL_COMPRESSED_RGBA_S3TC_DXT1_EXT) {
-        if (context->supportsCompressedTextures()) {
-          return error(GL_INVALID_OPERATION);
-        } else {
-          return error(GL_INVALID_ENUM);
-        }
+      switch (format) {
+        case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:
+        case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:
+          if (context->supportsDXT1Textures()) {
+            return error(GL_INVALID_OPERATION);
+          } else {
+            return error(GL_INVALID_ENUM);
+          }
+          break;
+        case GL_COMPRESSED_RGBA_S3TC_DXT3_ANGLE:
+          if (context->supportsDXT3Textures()) {
+            return error(GL_INVALID_OPERATION);
+          } else {
+            return error(GL_INVALID_ENUM);
+          }
+          break;
+        case GL_COMPRESSED_RGBA_S3TC_DXT5_ANGLE:
+          if (context->supportsDXT5Textures()) {
+            return error(GL_INVALID_OPERATION);
+          } else {
+            return error(GL_INVALID_ENUM);
+          }
+          break;
+        default:
+          break;
       }
 
       if (type == GL_FLOAT) {
-        if (!context->supportsFloatTextures()) {
+        if (!context->supportsFloat32Textures()) {
           return error(GL_INVALID_ENUM);
         }
       } else if (type == GL_HALF_FLOAT_OES) {
-        if (!context->supportsHalfFloatTextures()) {
+        if (!context->supportsFloat16Textures()) {
           return error(GL_INVALID_ENUM);
         }
       }
@@ -3954,12 +4253,20 @@ void __stdcall glTexImage2D(GLenum target,
           return error(GL_INVALID_OPERATION);
         }
 
+        if (texture->isImmutable()) {
+          return error(GL_INVALID_OPERATION);
+        }
+
         texture->setImage(level, width, height, format, type,
                           context->getUnpackAlignment(), pixels);
       } else {
         gl::TextureCubeMap* texture = context->getTextureCubeMap();
 
         if (!texture) {
+          return error(GL_INVALID_OPERATION);
+        }
+
+        if (texture->isImmutable()) {
           return error(GL_INVALID_OPERATION);
         }
 
@@ -4013,7 +4320,7 @@ void __stdcall glTexParameteri(GLenum target, GLenum pname, GLint param) {
         pname, param);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Texture* texture;
@@ -4050,6 +4357,11 @@ void __stdcall glTexParameteri(GLenum target, GLenum pname, GLint param) {
             return error(GL_INVALID_ENUM);
           }
           break;
+        case GL_TEXTURE_USAGE_ANGLE:
+          if (!texture->setUsage((GLenum)param)) {
+            return error(GL_INVALID_ENUM);
+          }
+          break;
         default:
           return error(GL_INVALID_ENUM);
       }
@@ -4063,6 +4375,135 @@ void __stdcall glTexParameteriv(GLenum target,
                                 GLenum pname,
                                 const GLint* params) {
   glTexParameteri(target, pname, *params);
+}
+
+void __stdcall glTexStorage2DEXT(GLenum target,
+                                 GLsizei levels,
+                                 GLenum internalformat,
+                                 GLsizei width,
+                                 GLsizei height) {
+  EVENT(
+      "(GLenum target = 0x%X, GLsizei levels = %d, GLenum internalformat = "
+      "0x%X, GLsizei width = %d, GLsizei height = %d)",
+      target, levels, internalformat, width, height);
+
+  try {
+    if (target != GL_TEXTURE_2D && target != GL_TEXTURE_CUBE_MAP) {
+      return error(GL_INVALID_ENUM);
+    }
+
+    if (width < 1 || height < 1 || levels < 1) {
+      return error(GL_INVALID_VALUE);
+    }
+
+    if (target == GL_TEXTURE_CUBE_MAP && width != height) {
+      return error(GL_INVALID_VALUE);
+    }
+
+    if (levels != 1 && levels != gl::log2(std::max(width, height)) + 1) {
+      return error(GL_INVALID_OPERATION);
+    }
+
+    GLenum format = gl::ExtractFormat(internalformat);
+    GLenum type = gl::ExtractType(internalformat);
+
+    if (format == GL_NONE || type == GL_NONE) {
+      return error(GL_INVALID_ENUM);
+    }
+
+    gl::Context* context = gl::getNonLostContext();
+
+    if (context) {
+      switch (target) {
+        case GL_TEXTURE_2D:
+          if (width > context->getMaximumTextureDimension() ||
+              height > context->getMaximumTextureDimension()) {
+            return error(GL_INVALID_VALUE);
+          }
+          break;
+        case GL_TEXTURE_CUBE_MAP:
+          if (width > context->getMaximumCubeTextureDimension() ||
+              height > context->getMaximumCubeTextureDimension()) {
+            return error(GL_INVALID_VALUE);
+          }
+          break;
+        default:
+          return error(GL_INVALID_ENUM);
+      }
+
+      if (levels != 1 && !context->supportsNonPower2Texture()) {
+        if (!gl::isPow2(width) || !gl::isPow2(height)) {
+          return error(GL_INVALID_OPERATION);
+        }
+      }
+
+      switch (internalformat) {
+        case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:
+        case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:
+          if (!context->supportsDXT1Textures()) {
+            return error(GL_INVALID_ENUM);
+          }
+          break;
+        case GL_COMPRESSED_RGBA_S3TC_DXT3_ANGLE:
+          if (!context->supportsDXT3Textures()) {
+            return error(GL_INVALID_ENUM);
+          }
+          break;
+        case GL_COMPRESSED_RGBA_S3TC_DXT5_ANGLE:
+          if (!context->supportsDXT5Textures()) {
+            return error(GL_INVALID_ENUM);
+          }
+          break;
+        case GL_RGBA32F_EXT:
+        case GL_RGB32F_EXT:
+        case GL_ALPHA32F_EXT:
+        case GL_LUMINANCE32F_EXT:
+        case GL_LUMINANCE_ALPHA32F_EXT:
+          if (!context->supportsFloat32Textures()) {
+            return error(GL_INVALID_ENUM);
+          }
+          break;
+        case GL_RGBA16F_EXT:
+        case GL_RGB16F_EXT:
+        case GL_ALPHA16F_EXT:
+        case GL_LUMINANCE16F_EXT:
+        case GL_LUMINANCE_ALPHA16F_EXT:
+          if (!context->supportsFloat16Textures()) {
+            return error(GL_INVALID_ENUM);
+          }
+          break;
+      }
+
+      if (target == GL_TEXTURE_2D) {
+        gl::Texture2D* texture = context->getTexture2D();
+
+        if (!texture || texture->id() == 0) {
+          return error(GL_INVALID_OPERATION);
+        }
+
+        if (texture->isImmutable()) {
+          return error(GL_INVALID_OPERATION);
+        }
+
+        texture->storage(levels, internalformat, width, height);
+      } else if (target == GL_TEXTURE_CUBE_MAP) {
+        gl::TextureCubeMap* texture = context->getTextureCubeMap();
+
+        if (!texture || texture->id() == 0) {
+          return error(GL_INVALID_OPERATION);
+        }
+
+        if (texture->isImmutable()) {
+          return error(GL_INVALID_OPERATION);
+        }
+
+        texture->storage(levels, internalformat, width);
+      } else
+        UNREACHABLE();
+    }
+  } catch (std::bad_alloc&) {
+    return error(GL_OUT_OF_MEMORY);
+  }
 }
 
 void __stdcall glTexSubImage2D(GLenum target,
@@ -4104,7 +4545,7 @@ void __stdcall glTexSubImage2D(GLenum target,
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (level > context->getMaximumTextureLevel()) {
@@ -4112,41 +4553,30 @@ void __stdcall glTexSubImage2D(GLenum target,
       }
 
       if (format == GL_FLOAT) {
-        if (!context->supportsFloatTextures()) {
+        if (!context->supportsFloat32Textures()) {
           return error(GL_INVALID_ENUM);
         }
       } else if (format == GL_HALF_FLOAT_OES) {
-        if (!context->supportsHalfFloatTextures()) {
+        if (!context->supportsFloat16Textures()) {
           return error(GL_INVALID_ENUM);
         }
       }
 
       if (target == GL_TEXTURE_2D) {
         gl::Texture2D* texture = context->getTexture2D();
-
-        if (!texture) {
-          return error(GL_INVALID_OPERATION);
+        if (validateSubImageParams(false, width, height, xoffset, yoffset,
+                                   level, format, texture)) {
+          texture->subImage(level, xoffset, yoffset, width, height, format,
+                            type, context->getUnpackAlignment(), pixels);
         }
-
-        if (texture->isCompressed()) {
-          return error(GL_INVALID_OPERATION);
-        }
-
-        if (format != texture->getInternalFormat()) {
-          return error(GL_INVALID_OPERATION);
-        }
-
-        texture->subImage(level, xoffset, yoffset, width, height, format, type,
-                          context->getUnpackAlignment(), pixels);
       } else if (gl::IsCubemapTextureTarget(target)) {
         gl::TextureCubeMap* texture = context->getTextureCubeMap();
-
-        if (!texture) {
-          return error(GL_INVALID_OPERATION);
+        if (validateSubImageParams(false, width, height, xoffset, yoffset,
+                                   level, format, texture)) {
+          texture->subImage(target, level, xoffset, yoffset, width, height,
+                            format, type, context->getUnpackAlignment(),
+                            pixels);
         }
-
-        texture->subImage(target, level, xoffset, yoffset, width, height,
-                          format, type, context->getUnpackAlignment(), pixels);
       } else {
         UNREACHABLE();
       }
@@ -4173,7 +4603,7 @@ void __stdcall glUniform1fv(GLint location, GLsizei count, const GLfloat* v) {
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* program = context->getCurrentProgram();
@@ -4208,7 +4638,7 @@ void __stdcall glUniform1iv(GLint location, GLsizei count, const GLint* v) {
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* program = context->getCurrentProgram();
@@ -4245,7 +4675,7 @@ void __stdcall glUniform2fv(GLint location, GLsizei count, const GLfloat* v) {
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* program = context->getCurrentProgram();
@@ -4282,7 +4712,7 @@ void __stdcall glUniform2iv(GLint location, GLsizei count, const GLint* v) {
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* program = context->getCurrentProgram();
@@ -4319,7 +4749,7 @@ void __stdcall glUniform3fv(GLint location, GLsizei count, const GLfloat* v) {
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* program = context->getCurrentProgram();
@@ -4356,7 +4786,7 @@ void __stdcall glUniform3iv(GLint location, GLsizei count, const GLint* v) {
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* program = context->getCurrentProgram();
@@ -4397,7 +4827,7 @@ void __stdcall glUniform4fv(GLint location, GLsizei count, const GLfloat* v) {
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* program = context->getCurrentProgram();
@@ -4434,7 +4864,7 @@ void __stdcall glUniform4iv(GLint location, GLsizei count, const GLint* v) {
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* program = context->getCurrentProgram();
@@ -4470,7 +4900,7 @@ void __stdcall glUniformMatrix2fv(GLint location,
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* program = context->getCurrentProgram();
@@ -4506,7 +4936,7 @@ void __stdcall glUniformMatrix3fv(GLint location,
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* program = context->getCurrentProgram();
@@ -4542,7 +4972,7 @@ void __stdcall glUniformMatrix4fv(GLint location,
       return;
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* program = context->getCurrentProgram();
@@ -4564,7 +4994,7 @@ void __stdcall glUseProgram(GLuint program) {
   EVENT("(GLuint program = %d)", program);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -4592,7 +5022,7 @@ void __stdcall glValidateProgram(GLuint program) {
   EVENT("(GLuint program = %d)", program);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Program* programObject = context->getProgram(program);
@@ -4620,7 +5050,7 @@ void __stdcall glVertexAttrib1f(GLuint index, GLfloat x) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       GLfloat vals[4] = {x, 0, 0, 1};
@@ -4639,7 +5069,7 @@ void __stdcall glVertexAttrib1fv(GLuint index, const GLfloat* values) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       GLfloat vals[4] = {values[0], 0, 0, 1};
@@ -4658,7 +5088,7 @@ void __stdcall glVertexAttrib2f(GLuint index, GLfloat x, GLfloat y) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       GLfloat vals[4] = {x, y, 0, 1};
@@ -4677,7 +5107,7 @@ void __stdcall glVertexAttrib2fv(GLuint index, const GLfloat* values) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       GLfloat vals[4] = {values[0], values[1], 0, 1};
@@ -4697,7 +5127,7 @@ void __stdcall glVertexAttrib3f(GLuint index, GLfloat x, GLfloat y, GLfloat z) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       GLfloat vals[4] = {x, y, z, 1};
@@ -4716,7 +5146,7 @@ void __stdcall glVertexAttrib3fv(GLuint index, const GLfloat* values) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       GLfloat vals[4] = {values[0], values[1], values[2], 1};
@@ -4742,7 +5172,7 @@ void __stdcall glVertexAttrib4f(GLuint index,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       GLfloat vals[4] = {x, y, z, w};
@@ -4761,7 +5191,7 @@ void __stdcall glVertexAttrib4fv(GLuint index, const GLfloat* values) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setVertexAttrib(index, values);
@@ -4808,7 +5238,7 @@ void __stdcall glVertexAttribPointer(GLuint index,
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setVertexAttribState(index, context->getArrayBuffer(), size,
@@ -4828,7 +5258,7 @@ void __stdcall glViewport(GLint x, GLint y, GLsizei width, GLsizei height) {
       return error(GL_INVALID_VALUE);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       context->setViewportParams(x, y, width, height);
@@ -4875,7 +5305,7 @@ void __stdcall glBlitFramebufferANGLE(GLint srcX0,
       return error(GL_INVALID_OPERATION);
     }
 
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       if (context->getReadFramebufferHandle() ==
@@ -4946,6 +5376,19 @@ __eglMustCastToProperFunctionPointerType __stdcall glGetProcAddress(
       {"glFinishFenceNV",
        (__eglMustCastToProperFunctionPointerType)glFinishFenceNV},
       {"glSetFenceNV", (__eglMustCastToProperFunctionPointerType)glSetFenceNV},
+      {"glGetTranslatedShaderSourceANGLE",
+       (__eglMustCastToProperFunctionPointerType)
+           glGetTranslatedShaderSourceANGLE},
+      {"glTexStorage2DEXT",
+       (__eglMustCastToProperFunctionPointerType)glTexStorage2DEXT},
+      {"glGetGraphicsResetStatusEXT",
+       (__eglMustCastToProperFunctionPointerType)glGetGraphicsResetStatusEXT},
+      {"glReadnPixelsEXT",
+       (__eglMustCastToProperFunctionPointerType)glReadnPixelsEXT},
+      {"glGetnUniformfvEXT",
+       (__eglMustCastToProperFunctionPointerType)glGetnUniformfvEXT},
+      {"glGetnUniformivEXT",
+       (__eglMustCastToProperFunctionPointerType)glGetnUniformivEXT},
   };
 
   for (int ext = 0; ext < sizeof(glExtensions) / sizeof(Extension); ext++) {
@@ -4958,21 +5401,29 @@ __eglMustCastToProperFunctionPointerType __stdcall glGetProcAddress(
   return NULL;
 }
 
-void __stdcall glBindTexImage(egl::Surface* surface) {
+// Non-public functions used by EGL
+
+bool __stdcall glBindTexImage(egl::Surface* surface) {
   EVENT("(egl::Surface* surface = 0x%0.8p)", surface);
 
   try {
-    gl::Context* context = gl::getContext();
+    gl::Context* context = gl::getNonLostContext();
 
     if (context) {
       gl::Texture2D* textureObject = context->getTexture2D();
+
+      if (textureObject->isImmutable()) {
+        return false;
+      }
 
       if (textureObject) {
         textureObject->bindTexImage(surface);
       }
     }
   } catch (std::bad_alloc&) {
-    return error(GL_OUT_OF_MEMORY);
+    return error(GL_OUT_OF_MEMORY, false);
   }
+
+  return true;
 }
 }

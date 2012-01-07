@@ -477,6 +477,10 @@ bool TOutputTraverser::visitAggregate(Visit visit, TIntermAggregate* node) {
       out << "component-wise multiply";
       break;
 
+    case EOpDeclaration:
+      out << "Declaration: ";
+      break;
+
     default:
       out.message(EPrefixError, "Bad aggregation op");
   }

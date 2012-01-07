@@ -331,44 +331,49 @@ bool TOutputGLSLBase::visitBinary(Visit visit, TIntermBinary* node) {
 }
 
 bool TOutputGLSLBase::visitUnary(Visit visit, TIntermUnary* node) {
+  TString preString;
+  TString postString = ")";
+
   switch (node->getOp()) {
     case EOpNegative:
-      writeTriplet(visit, "(-", NULL, ")");
+      preString = "(-";
       break;
     case EOpVectorLogicalNot:
-      writeTriplet(visit, "not(", NULL, ")");
+      preString = "not(";
       break;
     case EOpLogicalNot:
-      writeTriplet(visit, "(!", NULL, ")");
+      preString = "(!";
       break;
 
     case EOpPostIncrement:
-      writeTriplet(visit, "(", NULL, "++)");
+      preString = "(";
+      postString = "++)";
       break;
     case EOpPostDecrement:
-      writeTriplet(visit, "(", NULL, "--)");
+      preString = "(";
+      postString = "--)";
       break;
     case EOpPreIncrement:
-      writeTriplet(visit, "(++", NULL, ")");
+      preString = "(++";
       break;
     case EOpPreDecrement:
-      writeTriplet(visit, "(--", NULL, ")");
+      preString = "(--";
       break;
 
     case EOpConvIntToBool:
     case EOpConvFloatToBool:
       switch (node->getOperand()->getType().getNominalSize()) {
         case 1:
-          writeTriplet(visit, "bool(", NULL, ")");
+          preString = "bool(";
           break;
         case 2:
-          writeTriplet(visit, "bvec2(", NULL, ")");
+          preString = "bvec2(";
           break;
         case 3:
-          writeTriplet(visit, "bvec3(", NULL, ")");
+          preString = "bvec3(";
           break;
         case 4:
-          writeTriplet(visit, "bvec4(", NULL, ")");
+          preString = "bvec4(";
           break;
         default:
           UNREACHABLE();
@@ -378,16 +383,16 @@ bool TOutputGLSLBase::visitUnary(Visit visit, TIntermUnary* node) {
     case EOpConvIntToFloat:
       switch (node->getOperand()->getType().getNominalSize()) {
         case 1:
-          writeTriplet(visit, "float(", NULL, ")");
+          preString = "float(";
           break;
         case 2:
-          writeTriplet(visit, "vec2(", NULL, ")");
+          preString = "vec2(";
           break;
         case 3:
-          writeTriplet(visit, "vec3(", NULL, ")");
+          preString = "vec3(";
           break;
         case 4:
-          writeTriplet(visit, "vec4(", NULL, ")");
+          preString = "vec4(";
           break;
         default:
           UNREACHABLE();
@@ -397,16 +402,16 @@ bool TOutputGLSLBase::visitUnary(Visit visit, TIntermUnary* node) {
     case EOpConvBoolToInt:
       switch (node->getOperand()->getType().getNominalSize()) {
         case 1:
-          writeTriplet(visit, "int(", NULL, ")");
+          preString = "int(";
           break;
         case 2:
-          writeTriplet(visit, "ivec2(", NULL, ")");
+          preString = "ivec2(";
           break;
         case 3:
-          writeTriplet(visit, "ivec3(", NULL, ")");
+          preString = "ivec3(";
           break;
         case 4:
-          writeTriplet(visit, "ivec4(", NULL, ")");
+          preString = "ivec4(";
           break;
         default:
           UNREACHABLE();
@@ -414,93 +419,97 @@ bool TOutputGLSLBase::visitUnary(Visit visit, TIntermUnary* node) {
       break;
 
     case EOpRadians:
-      writeTriplet(visit, "radians(", NULL, ")");
+      preString = "radians(";
       break;
     case EOpDegrees:
-      writeTriplet(visit, "degrees(", NULL, ")");
+      preString = "degrees(";
       break;
     case EOpSin:
-      writeTriplet(visit, "sin(", NULL, ")");
+      preString = "sin(";
       break;
     case EOpCos:
-      writeTriplet(visit, "cos(", NULL, ")");
+      preString = "cos(";
       break;
     case EOpTan:
-      writeTriplet(visit, "tan(", NULL, ")");
+      preString = "tan(";
       break;
     case EOpAsin:
-      writeTriplet(visit, "asin(", NULL, ")");
+      preString = "asin(";
       break;
     case EOpAcos:
-      writeTriplet(visit, "acos(", NULL, ")");
+      preString = "acos(";
       break;
     case EOpAtan:
-      writeTriplet(visit, "atan(", NULL, ")");
+      preString = "atan(";
       break;
 
     case EOpExp:
-      writeTriplet(visit, "exp(", NULL, ")");
+      preString = "exp(";
       break;
     case EOpLog:
-      writeTriplet(visit, "log(", NULL, ")");
+      preString = "log(";
       break;
     case EOpExp2:
-      writeTriplet(visit, "exp2(", NULL, ")");
+      preString = "exp2(";
       break;
     case EOpLog2:
-      writeTriplet(visit, "log2(", NULL, ")");
+      preString = "log2(";
       break;
     case EOpSqrt:
-      writeTriplet(visit, "sqrt(", NULL, ")");
+      preString = "sqrt(";
       break;
     case EOpInverseSqrt:
-      writeTriplet(visit, "inversesqrt(", NULL, ")");
+      preString = "inversesqrt(";
       break;
 
     case EOpAbs:
-      writeTriplet(visit, "abs(", NULL, ")");
+      preString = "abs(";
       break;
     case EOpSign:
-      writeTriplet(visit, "sign(", NULL, ")");
+      preString = "sign(";
       break;
     case EOpFloor:
-      writeTriplet(visit, "floor(", NULL, ")");
+      preString = "floor(";
       break;
     case EOpCeil:
-      writeTriplet(visit, "ceil(", NULL, ")");
+      preString = "ceil(";
       break;
     case EOpFract:
-      writeTriplet(visit, "fract(", NULL, ")");
+      preString = "fract(";
       break;
 
     case EOpLength:
-      writeTriplet(visit, "length(", NULL, ")");
+      preString = "length(";
       break;
     case EOpNormalize:
-      writeTriplet(visit, "normalize(", NULL, ")");
+      preString = "normalize(";
       break;
 
     case EOpDFdx:
-      writeTriplet(visit, "dFdx(", NULL, ")");
+      preString = "dFdx(";
       break;
     case EOpDFdy:
-      writeTriplet(visit, "dFdy(", NULL, ")");
+      preString = "dFdy(";
       break;
     case EOpFwidth:
-      writeTriplet(visit, "fwidth(", NULL, ")");
+      preString = "fwidth(";
       break;
 
     case EOpAny:
-      writeTriplet(visit, "any(", NULL, ")");
+      preString = "any(";
       break;
     case EOpAll:
-      writeTriplet(visit, "all(", NULL, ")");
+      preString = "all(";
       break;
 
     default:
       UNREACHABLE();
       break;
   }
+
+  if (visit == PreVisit && node->getUseEmulatedFunction())
+    preString = BuiltInFunctionEmulator::GetEmulatedFunctionName(preString);
+  writeTriplet(visit, preString.c_str(), NULL, postString.c_str());
 
   return true;
 }
@@ -540,6 +549,8 @@ bool TOutputGLSLBase::visitSelection(Visit visit, TIntermSelection* node) {
 bool TOutputGLSLBase::visitAggregate(Visit visit, TIntermAggregate* node) {
   bool visitChildren = true;
   TInfoSinkBase& out = objSink();
+  TString preString;
+  bool delayedWrite = false;
   switch (node->getOp()) {
     case EOpSequence: {
       // Scope the sequences except when at the global scope.
@@ -568,8 +579,8 @@ bool TOutputGLSLBase::visitAggregate(Visit visit, TIntermAggregate* node) {
     case EOpPrototype: {
       // Function declaration.
       ASSERT(visit == PreVisit);
-      TString returnType = getTypeName(node->getType());
-      out << returnType << " " << node->getName();
+      writeVariableType(node->getType());
+      out << " " << node->getName();
 
       out << "(";
       writeFunctionParameters(node->getSequence());
@@ -702,81 +713,107 @@ bool TOutputGLSLBase::visitAggregate(Visit visit, TIntermAggregate* node) {
       break;
 
     case EOpLessThan:
-      writeTriplet(visit, "lessThan(", ", ", ")");
+      preString = "lessThan(";
+      delayedWrite = true;
       break;
     case EOpGreaterThan:
-      writeTriplet(visit, "greaterThan(", ", ", ")");
+      preString = "greaterThan(";
+      delayedWrite = true;
       break;
     case EOpLessThanEqual:
-      writeTriplet(visit, "lessThanEqual(", ", ", ")");
+      preString = "lessThanEqual(";
+      delayedWrite = true;
       break;
     case EOpGreaterThanEqual:
-      writeTriplet(visit, "greaterThanEqual(", ", ", ")");
+      preString = "greaterThanEqual(";
+      delayedWrite = true;
       break;
     case EOpVectorEqual:
-      writeTriplet(visit, "equal(", ", ", ")");
+      preString = "equal(";
+      delayedWrite = true;
       break;
     case EOpVectorNotEqual:
-      writeTriplet(visit, "notEqual(", ", ", ")");
+      preString = "notEqual(";
+      delayedWrite = true;
       break;
     case EOpComma:
       writeTriplet(visit, NULL, ", ", NULL);
       break;
 
     case EOpMod:
-      writeTriplet(visit, "mod(", ", ", ")");
+      preString = "mod(";
+      delayedWrite = true;
       break;
     case EOpPow:
-      writeTriplet(visit, "pow(", ", ", ")");
+      preString = "pow(";
+      delayedWrite = true;
       break;
     case EOpAtan:
-      writeTriplet(visit, "atan(", ", ", ")");
+      preString = "atan(";
+      delayedWrite = true;
       break;
     case EOpMin:
-      writeTriplet(visit, "min(", ", ", ")");
+      preString = "min(";
+      delayedWrite = true;
       break;
     case EOpMax:
-      writeTriplet(visit, "max(", ", ", ")");
+      preString = "max(";
+      delayedWrite = true;
       break;
     case EOpClamp:
-      writeTriplet(visit, "clamp(", ", ", ")");
+      preString = "clamp(";
+      delayedWrite = true;
       break;
     case EOpMix:
-      writeTriplet(visit, "mix(", ", ", ")");
+      preString = "mix(";
+      delayedWrite = true;
       break;
     case EOpStep:
-      writeTriplet(visit, "step(", ", ", ")");
+      preString = "step(";
+      delayedWrite = true;
       break;
     case EOpSmoothStep:
-      writeTriplet(visit, "smoothstep(", ", ", ")");
+      preString = "smoothstep(";
+      delayedWrite = true;
       break;
 
     case EOpDistance:
-      writeTriplet(visit, "distance(", ", ", ")");
+      preString = "distance(";
+      delayedWrite = true;
       break;
     case EOpDot:
-      writeTriplet(visit, "dot(", ", ", ")");
+      preString = "dot(";
+      delayedWrite = true;
       break;
     case EOpCross:
-      writeTriplet(visit, "cross(", ", ", ")");
+      preString = "cross(";
+      delayedWrite = true;
       break;
     case EOpFaceForward:
-      writeTriplet(visit, "faceforward(", ", ", ")");
+      preString = "faceforward(";
+      delayedWrite = true;
       break;
     case EOpReflect:
-      writeTriplet(visit, "reflect(", ", ", ")");
+      preString = "reflect(";
+      delayedWrite = true;
       break;
     case EOpRefract:
-      writeTriplet(visit, "refract(", ", ", ")");
+      preString = "refract(";
+      delayedWrite = true;
       break;
     case EOpMul:
-      writeTriplet(visit, "matrixCompMult(", ", ", ")");
+      preString = "matrixCompMult(";
+      delayedWrite = true;
       break;
 
     default:
       UNREACHABLE();
       break;
   }
+  if (delayedWrite && visit == PreVisit && node->getUseEmulatedFunction())
+    preString = BuiltInFunctionEmulator::GetEmulatedFunctionName(preString);
+  if (delayedWrite)
+    writeTriplet(visit, preString.c_str(), ", ", ")");
   return visitChildren;
 }
 

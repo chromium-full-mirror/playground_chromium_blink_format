@@ -65,6 +65,8 @@ void Buffer::bufferSubData(const void* data, GLsizeiptr size, GLintptr offset) {
       (mStaticIndexBuffer && mStaticIndexBuffer->size() != 0)) {
     invalidateStaticData();
   }
+
+  mUnmodifiedDataUse = 0;
 }
 
 StaticVertexBuffer* Buffer::getStaticVertexBuffer() {
