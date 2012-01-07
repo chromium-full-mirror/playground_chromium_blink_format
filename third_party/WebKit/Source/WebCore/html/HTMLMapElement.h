@@ -41,7 +41,7 @@ class HTMLMapElement : public HTMLElement {
   bool mapMouseEvent(LayoutPoint location, const LayoutSize&, HitTestResult&);
 
   HTMLImageElement* imageElement();
-  PassRefPtr<HTMLCollection> areas();
+  HTMLCollection* areas();
 
  private:
   HTMLMapElement(const QualifiedName&, Document*);

@@ -2416,7 +2416,7 @@ AccessibilityObject* AccessibilityRenderObject::accessibilityParentForImageMap(
 void AccessibilityRenderObject::getDocumentLinks(
     AccessibilityChildrenVector& result) {
   Document* document = m_renderer->document();
-  RefPtr<HTMLCollection> coll = document->links();
+  HTMLCollection* coll = document->links();
   Node* curr = coll->firstItem();
   while (curr) {
     RenderObject* obj = curr->renderer();

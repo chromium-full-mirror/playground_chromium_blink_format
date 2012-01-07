@@ -167,13 +167,12 @@ HTMLTableRowElement* HTMLTableRowsCollection::lastRow(HTMLTableElement* table) {
 HTMLTableRowsCollection::HTMLTableRowsCollection(HTMLTableElement* table)
     : HTMLCollection(table, OtherCollection) {}
 
-PassRefPtr<HTMLTableRowsCollection> HTMLTableRowsCollection::create(
+PassOwnPtr<HTMLTableRowsCollection> HTMLTableRowsCollection::create(
     HTMLTableElement* table) {
-  return adoptRef(new HTMLTableRowsCollection(table));
+  return adoptPtr(new HTMLTableRowsCollection(table));
 }
 
 Element* HTMLTableRowsCollection::itemAfter(Element* previous) const {
-  ASSERT(base());
   ASSERT(!previous || previous->hasLocalName(trTag));
   return rowAfter(static_cast<HTMLTableElement*>(base()),
                   static_cast<HTMLTableRowElement*>(previous));

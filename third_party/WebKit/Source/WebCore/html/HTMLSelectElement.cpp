@@ -97,11 +97,6 @@ HTMLSelectElement::HTMLSelectElement(const QualifiedName& tagName,
   ASSERT(hasTagName(selectTag));
 }
 
-HTMLSelectElement::~HTMLSelectElement() {
-  if (m_optionsCollection)
-    m_optionsCollection->detachFromNode();
-}
-
 PassRefPtr<HTMLSelectElement> HTMLSelectElement::create(
     const QualifiedName& tagName,
     Document* document,
@@ -347,10 +342,10 @@ RenderObject* HTMLSelectElement::createRenderer(RenderArena* arena,
   return new (arena) RenderListBox(this);
 }
 
-PassRefPtr<HTMLOptionsCollection> HTMLSelectElement::options() {
+HTMLOptionsCollection* HTMLSelectElement::options() {
   if (!m_optionsCollection)
     m_optionsCollection = HTMLOptionsCollection::create(this);
-  return m_optionsCollection;
+  return m_optionsCollection.get();
 }
 
 void HTMLSelectElement::updateListItemSelectedStates() {
