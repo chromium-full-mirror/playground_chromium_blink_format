@@ -43,22 +43,17 @@ class ElementRareData : public NodeRareData {
   using NodeRareData::needsFocusAppearanceUpdateSoonAfterAttach;
   using NodeRareData::setNeedsFocusAppearanceUpdateSoonAfterAttach;
 
-  typedef FixedArray<RefPtr<HTMLCollection>, NumNodeCollectionTypes>
+  typedef FixedArray<OwnPtr<HTMLCollection>, NumNodeCollectionTypes>
       CachedHTMLCollectionArray;
 
   bool hasCachedHTMLCollections() const { return m_cachedCollections; }
-
-  HTMLCollection* cachedHTMLCollection(CollectionType type) const {
-    ASSERT(m_cachedCollections);
-    return (*m_cachedCollections)[type - FirstNodeCollectionType].get();
-  }
 
   HTMLCollection* ensureCachedHTMLCollection(Element* element,
                                              CollectionType type) {
     if (!m_cachedCollections)
       m_cachedCollections = adoptPtr(new CachedHTMLCollectionArray);
 
-    RefPtr<HTMLCollection>& collection =
+    OwnPtr<HTMLCollection>& collection =
         (*m_cachedCollections)[type - FirstNodeCollectionType];
     if (!collection)
       collection = HTMLCollection::create(element, type);

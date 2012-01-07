@@ -40,7 +40,7 @@ class HTMLElement : public StyledElement {
   static PassRefPtr<HTMLElement> create(const QualifiedName& tagName,
                                         Document*);
 
-  PassRefPtr<HTMLCollection> children();
+  HTMLCollection* children();
 
   virtual String title() const;
 

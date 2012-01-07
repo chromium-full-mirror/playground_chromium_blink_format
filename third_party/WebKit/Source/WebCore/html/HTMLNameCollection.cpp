@@ -39,9 +39,6 @@ HTMLNameCollection::HTMLNameCollection(Document* document,
     : HTMLCollection(document, type), m_name(name) {}
 
 Element* HTMLNameCollection::itemAfter(Element* previous) const {
-  if (!base())
-    return 0;
-
   ASSERT(previous != base());
 
   Node* current;
