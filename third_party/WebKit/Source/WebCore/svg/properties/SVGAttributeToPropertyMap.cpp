@@ -31,7 +31,7 @@ void SVGAttributeToPropertyMap::addProperties(SVGAttributeToPropertyMap& map) {
   AttributeToPropertiesMap::iterator end = map.m_map.end();
   for (AttributeToPropertiesMap::iterator it = map.m_map.begin(); it != end;
        ++it) {
-    PropertiesVector* vector = it->second.get();
+    PropertiesVector* vector = it->second;
     ASSERT(vector);
 
     PropertiesVector::iterator vectorEnd = vector->end();
@@ -44,11 +44,13 @@ void SVGAttributeToPropertyMap::addProperties(SVGAttributeToPropertyMap& map) {
 void SVGAttributeToPropertyMap::addProperty(const SVGPropertyInfo* info) {
   ASSERT(info);
   ASSERT(info->attributeName != anyQName());
-  OwnPtr<PropertiesVector>& vector =
-      m_map.add(info->attributeName, nullptr).first->second;
-  if (!vector)
-    vector = adoptPtr(new PropertiesVector);
+  if (PropertiesVector* vector = m_map.get(info->attributeName)) {
+    vector->append(info);
+    return;
+  }
+  PropertiesVector* vector = new PropertiesVector;
   vector->append(info);
+  m_map.set(info->attributeName, vector);
 }
 
 void SVGAttributeToPropertyMap::animatedPropertiesForAttribute(
@@ -84,7 +86,7 @@ void SVGAttributeToPropertyMap::synchronizeProperties(
   ASSERT(contextElement);
   AttributeToPropertiesMap::iterator end = m_map.end();
   for (AttributeToPropertiesMap::iterator it = m_map.begin(); it != end; ++it) {
-    PropertiesVector* vector = it->second.get();
+    PropertiesVector* vector = it->second;
     ASSERT(vector);
 
     PropertiesVector::iterator vectorEnd = vector->end();

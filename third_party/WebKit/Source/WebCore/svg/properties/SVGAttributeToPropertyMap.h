@@ -33,6 +33,9 @@ struct SVGPropertyInfo;
 
 class SVGAttributeToPropertyMap {
  public:
+  SVGAttributeToPropertyMap() {}
+  ~SVGAttributeToPropertyMap() { deleteAllValues(m_map); }
+
   bool isEmpty() const { return m_map.isEmpty(); }
 
   void addProperties(SVGAttributeToPropertyMap&);
@@ -58,8 +61,7 @@ class SVGAttributeToPropertyMap {
       const SVGPropertyInfo*);
 
   typedef Vector<const SVGPropertyInfo*> PropertiesVector;
-  typedef HashMap<QualifiedName, OwnPtr<PropertiesVector>>
-      AttributeToPropertiesMap;
+  typedef HashMap<QualifiedName, PropertiesVector*> AttributeToPropertiesMap;
   AttributeToPropertiesMap m_map;
 };
 }
