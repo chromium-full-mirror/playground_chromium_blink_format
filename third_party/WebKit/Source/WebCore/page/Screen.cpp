@@ -37,15 +37,7 @@
 
 namespace WebCore {
 
-Screen::Screen(Frame* frame) : m_frame(frame) {}
-
-Frame* Screen::frame() const {
-  return m_frame;
-}
-
-void Screen::disconnectFrame() {
-  m_frame = 0;
-}
+Screen::Screen(Frame* frame) : DOMWindowProperty(frame) {}
 
 unsigned Screen::horizontalDPI() const {
   if (!m_frame)

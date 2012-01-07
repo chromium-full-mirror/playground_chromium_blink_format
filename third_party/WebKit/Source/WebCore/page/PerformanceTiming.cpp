@@ -49,15 +49,7 @@ static unsigned long long toIntegerMilliseconds(double seconds) {
   return static_cast<unsigned long long>(seconds * 1000.0);
 }
 
-PerformanceTiming::PerformanceTiming(Frame* frame) : m_frame(frame) {}
-
-Frame* PerformanceTiming::frame() const {
-  return m_frame;
-}
-
-void PerformanceTiming::disconnectFrame() {
-  m_frame = 0;
-}
+PerformanceTiming::PerformanceTiming(Frame* frame) : DOMWindowProperty(frame) {}
 
 unsigned long long PerformanceTiming::navigationStart() const {
   DocumentLoadTiming* timing = documentLoadTiming();

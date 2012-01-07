@@ -29,6 +29,7 @@
 #ifndef DOMSelection_h
 #define DOMSelection_h
 
+#include "DOMWindowProperty.h"
 #include <wtf/Forward.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
@@ -42,14 +43,11 @@ class VisibleSelection;
 
 typedef int ExceptionCode;
 
-class DOMSelection : public RefCounted<DOMSelection> {
+class DOMSelection : public RefCounted<DOMSelection>, public DOMWindowProperty {
  public:
   static PassRefPtr<DOMSelection> create(Frame* frame) {
     return adoptRef(new DOMSelection(frame));
   }
-
-  Frame* frame() const;
-  void disconnectFrame();
 
   // Safari Selection Object API
   // These methods return the valid equivalents of internal editing positions.
@@ -98,13 +96,12 @@ class DOMSelection : public RefCounted<DOMSelection> {
   void empty();
 
  private:
-  DOMSelection(Frame*);
+  explicit DOMSelection(Frame*);
 
   // Convenience method for accessors, does not NULL check m_frame.
   const VisibleSelection& visibleSelection() const;
 
   bool isValidForPosition(Node*) const;
-  Frame* m_frame;
 };
 
 }  // namespace WebCore

@@ -39,11 +39,7 @@
 
 namespace WebCore {
 
-Location::Location(Frame* frame) : m_frame(frame) {}
-
-void Location::disconnectFrame() {
-  m_frame = 0;
-}
+Location::Location(Frame* frame) : DOMWindowProperty(frame) {}
 
 inline const KURL& Location::url() const {
   ASSERT(m_frame);

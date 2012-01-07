@@ -41,7 +41,7 @@ PassRefPtr<Storage> Storage::create(Frame* frame,
 }
 
 Storage::Storage(Frame* frame, PassRefPtr<StorageArea> storageArea)
-    : m_frame(frame), m_storageArea(storageArea) {
+    : DOMWindowProperty(frame), m_storageArea(storageArea) {
   ASSERT(m_frame);
   ASSERT(m_storageArea);
 }

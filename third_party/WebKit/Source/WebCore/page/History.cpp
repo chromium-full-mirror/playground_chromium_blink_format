@@ -40,15 +40,7 @@
 
 namespace WebCore {
 
-History::History(Frame* frame) : m_frame(frame) {}
-
-Frame* History::frame() const {
-  return m_frame;
-}
-
-void History::disconnectFrame() {
-  m_frame = 0;
-}
+History::History(Frame* frame) : DOMWindowProperty(frame) {}
 
 unsigned History::length() const {
   if (!m_frame)

@@ -51,15 +51,7 @@ static Node* selectionShadowAncestor(Frame* frame) {
   return shadowAncestor;
 }
 
-DOMSelection::DOMSelection(Frame* frame) : m_frame(frame) {}
-
-Frame* DOMSelection::frame() const {
-  return m_frame;
-}
-
-void DOMSelection::disconnectFrame() {
-  m_frame = 0;
-}
+DOMSelection::DOMSelection(Frame* frame) : DOMWindowProperty(frame) {}
 
 const VisibleSelection& DOMSelection::visibleSelection() const {
   ASSERT(m_frame);

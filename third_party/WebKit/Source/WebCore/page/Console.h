@@ -30,6 +30,7 @@
 #define Console_h
 
 #include "ConsoleTypes.h"
+#include "DOMWindowProperty.h"
 #include "ScriptProfile.h"
 #include "ScriptState.h"
 #include <wtf/Forward.h>
@@ -48,15 +49,12 @@ class ScriptCallStack;
 typedef Vector<RefPtr<ScriptProfile>> ProfilesArray;
 #endif
 
-class Console : public RefCounted<Console> {
+class Console : public RefCounted<Console>, public DOMWindowProperty {
  public:
   static PassRefPtr<Console> create(Frame* frame) {
     return adoptRef(new Console(frame));
   }
   virtual ~Console();
-
-  Frame* frame() const;
-  void disconnectFrame();
 
   void addMessage(MessageSource,
                   MessageType,
@@ -102,7 +100,7 @@ class Console : public RefCounted<Console> {
   static bool shouldPrintExceptions();
   static void setShouldPrintExceptions(bool);
 
-  MemoryInfo* memory() const;
+  PassRefPtr<MemoryInfo> memory() const;
 
  private:
   inline Page* page() const;
@@ -112,13 +110,11 @@ class Console : public RefCounted<Console> {
                   PassRefPtr<ScriptCallStack>,
                   bool acceptNoArguments = false);
 
-  Console(Frame*);
+  explicit Console(Frame*);
 
-  Frame* m_frame;
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   ProfilesArray m_profiles;
 #endif
-  mutable RefPtr<MemoryInfo> m_memory;
 };
 
 }  // namespace WebCore

@@ -29,7 +29,7 @@
 
 namespace WebCore {
 
-DOMPluginArray::DOMPluginArray(Frame* frame) : m_frame(frame) {}
+DOMPluginArray::DOMPluginArray(Frame* frame) : DOMWindowProperty(frame) {}
 
 DOMPluginArray::~DOMPluginArray() {}
 

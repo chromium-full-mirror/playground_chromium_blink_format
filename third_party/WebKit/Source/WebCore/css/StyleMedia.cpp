@@ -35,7 +35,7 @@
 
 namespace WebCore {
 
-StyleMedia::StyleMedia(Frame* frame) : m_frame(frame) {}
+StyleMedia::StyleMedia(Frame* frame) : DOMWindowProperty(frame) {}
 
 String StyleMedia::type() const {
   FrameView* view = m_frame ? m_frame->view() : 0;

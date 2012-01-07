@@ -41,6 +41,7 @@ class Crypto;
 class DOMApplicationCache;
 class DOMSelection;
 class DOMURL;
+class DOMWindowProperty;
 class Database;
 class DatabaseCallback;
 class Document;
@@ -99,6 +100,9 @@ class DOMWindow : public RefCounted<DOMWindow>,
   virtual DOMWindow* toDOMWindow();
 
   virtual void frameDestroyed() OVERRIDE;
+
+  void registerProperty(DOMWindowProperty*);
+  void unregisterProperty(DOMWindowProperty*);
 
   void clear();
 
@@ -510,6 +514,9 @@ class DOMWindow : public RefCounted<DOMWindow>,
   KURL m_url;
 
   bool m_shouldPrintWhenFinishedLoading;
+
+  HashSet<DOMWindowProperty*> m_properties;
+
   mutable RefPtr<Screen> m_screen;
   mutable RefPtr<DOMSelection> m_selection;
   mutable RefPtr<History> m_history;

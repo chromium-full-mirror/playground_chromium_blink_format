@@ -39,15 +39,8 @@
 
 namespace WebCore {
 
-PerformanceNavigation::PerformanceNavigation(Frame* frame) : m_frame(frame) {}
-
-Frame* PerformanceNavigation::frame() const {
-  return m_frame;
-}
-
-void PerformanceNavigation::disconnectFrame() {
-  m_frame = 0;
-}
+PerformanceNavigation::PerformanceNavigation(Frame* frame)
+    : DOMWindowProperty(frame) {}
 
 unsigned short PerformanceNavigation::type() const {
   if (!m_frame)

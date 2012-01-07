@@ -29,7 +29,7 @@
 
 namespace WebCore {
 
-DOMMimeTypeArray::DOMMimeTypeArray(Frame* frame) : m_frame(frame) {}
+DOMMimeTypeArray::DOMMimeTypeArray(Frame* frame) : DOMWindowProperty(frame) {}
 
 DOMMimeTypeArray::~DOMMimeTypeArray() {}
 

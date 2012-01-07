@@ -35,15 +35,8 @@
 
 namespace WebCore {
 
-BarInfo::BarInfo(Frame* frame, Type type) : m_frame(frame), m_type(type) {}
-
-Frame* BarInfo::frame() const {
-  return m_frame;
-}
-
-void BarInfo::disconnectFrame() {
-  m_frame = 0;
-}
+BarInfo::BarInfo(Frame* frame, Type type)
+    : DOMWindowProperty(frame), m_type(type) {}
 
 BarInfo::Type BarInfo::type() const {
   return m_type;

@@ -33,6 +33,7 @@
 
 #if ENABLE(WEB_TIMING)
 
+#include "DOMWindowProperty.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 
@@ -44,14 +45,12 @@ struct DocumentTiming;
 class Frame;
 class ResourceLoadTiming;
 
-class PerformanceTiming : public RefCounted<PerformanceTiming> {
+class PerformanceTiming : public RefCounted<PerformanceTiming>,
+                          public DOMWindowProperty {
  public:
   static PassRefPtr<PerformanceTiming> create(Frame* frame) {
     return adoptRef(new PerformanceTiming(frame));
   }
-
-  Frame* frame() const;
-  void disconnectFrame();
 
   unsigned long long navigationStart() const;
   unsigned long long unloadEventStart() const;
@@ -76,7 +75,7 @@ class PerformanceTiming : public RefCounted<PerformanceTiming> {
   unsigned long long loadEventEnd() const;
 
  private:
-  PerformanceTiming(Frame*);
+  explicit PerformanceTiming(Frame*);
 
   const DocumentTiming* documentTiming() const;
   DocumentLoader* documentLoader() const;
@@ -84,8 +83,6 @@ class PerformanceTiming : public RefCounted<PerformanceTiming> {
   ResourceLoadTiming* resourceLoadTiming() const;
   unsigned long long resourceLoadTimeRelativeToAbsolute(int) const;
   unsigned long long monotonicTimeToIntegerMilliseconds(double) const;
-
-  Frame* m_frame;
 };
 }
 
