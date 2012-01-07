@@ -28,6 +28,7 @@
 #define DOMWindow_h
 
 #include "EventTarget.h"
+#include "FrameDestructionObserver.h"
 #include "KURL.h"
 
 namespace WebCore {
@@ -83,7 +84,9 @@ enum SetLocationLocking {
   LockHistoryAndBackForwardList
 };
 
-class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
+class DOMWindow : public RefCounted<DOMWindow>,
+                  public EventTarget,
+                  public FrameDestructionObserver {
  public:
   static PassRefPtr<DOMWindow> create(Frame* frame) {
     return adoptRef(new DOMWindow(frame));
@@ -95,8 +98,7 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
 
   virtual DOMWindow* toDOMWindow();
 
-  Frame* frame() const { return m_frame; }
-  void disconnectFrame();
+  virtual void frameDestroyed() OVERRIDE;
 
   void clear();
 
@@ -481,7 +483,7 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
 #endif
 
  private:
-  DOMWindow(Frame*);
+  explicit DOMWindow(Frame*);
 
   // FIXME: When this DOMWindow is no longer the active DOMWindow (i.e.,
   // when its document is no longer the document that is displayed in its
@@ -508,7 +510,6 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   KURL m_url;
 
   bool m_shouldPrintWhenFinishedLoading;
-  Frame* m_frame;
   mutable RefPtr<Screen> m_screen;
   mutable RefPtr<DOMSelection> m_selection;
   mutable RefPtr<History> m_history;

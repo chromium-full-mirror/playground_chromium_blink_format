@@ -392,12 +392,10 @@ bool DOMWindow::canShowModalDialogNow(const Frame* frame) {
 }
 
 DOMWindow::DOMWindow(Frame* frame)
-    : m_shouldPrintWhenFinishedLoading(false), m_frame(frame) {}
+    : FrameDestructionObserver(frame),
+      m_shouldPrintWhenFinishedLoading(false) {}
 
 DOMWindow::~DOMWindow() {
-  if (m_frame)
-    m_frame->clearFormerDOMWindow(this);
-
   ASSERT(!m_screen);
   ASSERT(!m_selection);
   ASSERT(!m_history);
@@ -459,8 +457,8 @@ void DOMWindow::setSecurityOrigin(SecurityOrigin* securityOrigin) {
   m_securityOrigin = securityOrigin;
 }
 
-void DOMWindow::disconnectFrame() {
-  m_frame = 0;
+void DOMWindow::frameDestroyed() {
+  FrameDestructionObserver::frameDestroyed();
   clear();
 }
 
