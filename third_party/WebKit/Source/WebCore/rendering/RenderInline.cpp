@@ -153,7 +153,7 @@ void RenderInline::styleDidChange(StyleDifference diff,
   if (!m_alwaysCreateLineBoxes) {
     bool alwaysCreateLineBoxes = hasSelfPaintingLayer() ||
                                  hasBoxDecorations() || style()->hasPadding() ||
-                                 style()->hasMargin() || style()->hasOutline();
+                                 style()->hasMargin() || hasOutline();
     if (oldStyle && alwaysCreateLineBoxes) {
       dirtyLineBoxes(false);
       setNeedsLayout(true);
