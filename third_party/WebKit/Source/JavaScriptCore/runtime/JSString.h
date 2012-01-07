@@ -72,7 +72,7 @@ JSString* jsOwnedString(ExecState*, const UString&);
 
 JSString* jsStringBuilder(JSGlobalData*);
 
-class JS_EXPORTCLASS JSString : public JSCell {
+class JSString : public JSCell {
  public:
   friend class JIT;
   friend class JSGlobalData;
