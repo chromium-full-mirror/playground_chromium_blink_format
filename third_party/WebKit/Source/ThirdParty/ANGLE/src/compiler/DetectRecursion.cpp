@@ -50,7 +50,7 @@ bool DetectRecursion::FunctionNode::detectRecursion() {
 DetectRecursion::DetectRecursion() : currentFunction(NULL) {}
 
 DetectRecursion::~DetectRecursion() {
-  for (int i = 0; i < functions.size(); ++i)
+  for (size_t i = 0; i < functions.size(); ++i)
     delete functions[i];
 }
 
