@@ -50,6 +50,10 @@ TransformationMatrix::operator CGAffineTransform() const {
       narrowPrecisionToCGFloat(e()), narrowPrecisionToCGFloat(f()));
 }
 
+AffineTransform::AffineTransform(const CGAffineTransform& t) {
+  setMatrix(t.a, t.b, t.c, t.d, t.tx, t.ty);
+}
+
 AffineTransform::operator CGAffineTransform() const {
   return CGAffineTransformMake(
       narrowPrecisionToCGFloat(a()), narrowPrecisionToCGFloat(b()),
