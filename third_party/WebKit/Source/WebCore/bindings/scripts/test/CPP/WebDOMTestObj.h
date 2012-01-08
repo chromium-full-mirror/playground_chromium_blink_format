@@ -178,9 +178,6 @@ class WebDOMTestObj : public WebDOMObject {
   void removeEventListener(const WebDOMString& type,
                            const WebDOMEventListener& listener,
                            bool useCapture);
-  void withDynamicFrame();
-  void withDynamicFrameAndArg(int intArg);
-  void withDynamicFrameAndOptionalArg(int intArg, int optionalArg);
   void withScriptStateVoid();
   WebDOMTestObj withScriptStateObj();
   void withScriptStateVoidException();

@@ -361,8 +361,6 @@ JSC::JSValue objectToStringFunctionGetter(JSC::ExecState*,
                                           JSC::JSValue,
                                           const JSC::Identifier& propertyName);
 
-Frame* toDynamicFrame(JSC::ExecState*);
-
 inline JSC::JSValue jsString(JSC::ExecState* exec, const String& s) {
   StringImpl* stringImpl = s.impl();
   if (!stringImpl || !stringImpl->length())
