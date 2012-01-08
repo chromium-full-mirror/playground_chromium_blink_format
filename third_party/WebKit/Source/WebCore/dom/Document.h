@@ -344,11 +344,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   DOMImplementation* implementation();
 
-  Element* documentElement() const {
-    if (!m_documentElement)
-      cacheDocumentElement();
-    return m_documentElement.get();
-  }
+  Element* documentElement() const { return m_documentElement.get(); }
 
   virtual PassRefPtr<Element> createElement(const AtomicString& tagName,
                                             ExceptionCode&);
@@ -1335,8 +1331,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
   void updateFocusAppearanceTimerFired(Timer<Document>*);
   void updateBaseURL();
 
-  void cacheDocumentElement() const;
-
   void buildAccessKeyMap(TreeScope* root);
 
   void createStyleSelector();
@@ -1444,7 +1438,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   RefPtr<Node> m_focusedNode;
   RefPtr<Node> m_hoverNode;
   RefPtr<Node> m_activeNode;
-  mutable RefPtr<Element> m_documentElement;
+  RefPtr<Element> m_documentElement;
 
   uint64_t m_domTreeVersion;
   static uint64_t s_globalTreeVersion;
