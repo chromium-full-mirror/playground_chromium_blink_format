@@ -36,7 +36,6 @@
 #include "ScriptArguments.h"
 #include "ScriptCallStack.h"
 #include "ScriptCallStackFactory.h"
-#include "ScriptController.h"
 #include "SerializedScriptValue.h"
 #include "TestObj.h"
 #include <runtime/Error.h>
@@ -511,14 +510,6 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithDynamicFrameAndOptionalArg),
      (intptr_t)2, NoIntrinsic},
-    {"withDynamicFrameAndUserGesture", DontDelete | JSC::Function,
-     (intptr_t) static_cast<NativeFunction>(
-         jsTestObjPrototypeFunctionWithDynamicFrameAndUserGesture),
-     (intptr_t)1, NoIntrinsic},
-    {"withDynamicFrameAndUserGestureASAD", DontDelete | JSC::Function,
-     (intptr_t) static_cast<NativeFunction>(
-         jsTestObjPrototypeFunctionWithDynamicFrameAndUserGestureASAD),
-     (intptr_t)2, NoIntrinsic},
     {"withScriptStateVoid", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithScriptStateVoid),
@@ -588,7 +579,7 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
     {0, 0, 0, 0, NoIntrinsic}};
 
 static const HashTable JSTestObjPrototypeTable = {
-    137, 127, JSTestObjPrototypeTableValues, 0};
+    136, 127, JSTestObjPrototypeTableValues, 0};
 const ClassInfo JSTestObjPrototype::s_info = {
     "TestObjPrototype", &Base::s_info, &JSTestObjPrototypeTable, 0,
     CREATE_METHOD_TABLE(JSTestObjPrototype)};
@@ -1801,62 +1792,6 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndOptionalArg(ExecState* exec) {
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   impl->withDynamicFrameAndOptionalArg(dynamicFrame, intArg, optionalArg);
-  return JSValue::encode(jsUndefined());
-}
-
-EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionWithDynamicFrameAndUserGesture(ExecState* exec) {
-  JSValue thisValue = exec->hostThisValue();
-  if (!thisValue.inherits(&JSTestObj::s_info))
-    return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
-  ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
-  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  if (exec->argumentCount() < 1)
-    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
-  Frame* dynamicFrame = toDynamicFrame(exec);
-  if (!dynamicFrame)
-    return JSValue::encode(jsUndefined());
-  int intArg(
-      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
-  if (exec->hadException())
-    return JSValue::encode(jsUndefined());
-  impl->withDynamicFrameAndUserGesture(
-      dynamicFrame, intArg, ScriptController::processingUserGesture());
-  return JSValue::encode(jsUndefined());
-}
-
-EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionWithDynamicFrameAndUserGestureASAD(ExecState* exec) {
-  JSValue thisValue = exec->hostThisValue();
-  if (!thisValue.inherits(&JSTestObj::s_info))
-    return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
-  ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
-  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  if (exec->argumentCount() < 1)
-    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
-  Frame* dynamicFrame = toDynamicFrame(exec);
-  if (!dynamicFrame)
-    return JSValue::encode(jsUndefined());
-  int intArg(
-      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).toInt32(exec));
-  if (exec->hadException())
-    return JSValue::encode(jsUndefined());
-
-  size_t argsCount = exec->argumentCount();
-  if (argsCount <= 1) {
-    impl->withDynamicFrameAndUserGestureASAD(dynamicFrame, intArg);
-    return JSValue::encode(jsUndefined());
-  }
-
-  int optionalArg(
-      MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined).toInt32(exec));
-  if (exec->hadException())
-    return JSValue::encode(jsUndefined());
-  impl->withDynamicFrameAndUserGestureASAD(
-      dynamicFrame, intArg, optionalArg,
-      ScriptController::processingUserGesture());
   return JSValue::encode(jsUndefined());
 }
 

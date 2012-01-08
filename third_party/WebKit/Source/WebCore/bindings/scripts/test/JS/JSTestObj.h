@@ -248,10 +248,6 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndArg(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionWithDynamicFrameAndOptionalArg(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionWithDynamicFrameAndUserGesture(JSC::ExecState*);
-JSC::EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionWithDynamicFrameAndUserGestureASAD(JSC::ExecState*);
-JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionWithScriptStateVoid(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionWithScriptStateObj(JSC::ExecState*);
