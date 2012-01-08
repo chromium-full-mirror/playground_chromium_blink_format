@@ -55,7 +55,7 @@ class BindingSecurity : public BindingSecurityBase {
 
   // Check if it is safe to access the given node from the
   // current security context.
-  static bool checkNodeSecurity(State<Binding>*, Node* target);
+  static bool allowAccessToNode(State<Binding>*, Node* target);
 
   static bool allowPopUp(State<Binding>*);
   static bool allowSettingFrameSrcToJavascriptUrl(State<Binding>*,
@@ -104,7 +104,7 @@ bool BindingSecurity<Binding>::canAccessFrame(State<Binding>* state,
 }
 
 template <class Binding>
-bool BindingSecurity<Binding>::checkNodeSecurity(State<Binding>* state,
+bool BindingSecurity<Binding>::allowAccessToNode(State<Binding>* state,
                                                  Node* node) {
   if (!node)
     return false;
@@ -135,7 +135,7 @@ bool BindingSecurity<Binding>::allowSettingFrameSrcToJavascriptUrl(
     const String& value) {
   if (protocolIsJavaScript(stripLeadingAndTrailingHTMLSpaces(value))) {
     Node* contentDoc = frame->contentDocument();
-    if (contentDoc && !checkNodeSecurity(state, contentDoc))
+    if (contentDoc && !allowAccessToNode(state, contentDoc))
       return false;
   }
   return true;

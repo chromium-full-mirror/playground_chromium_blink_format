@@ -220,18 +220,18 @@ DOMWindow* firstDOMWindow(ExecState* exec) {
   return asJSDOMWindow(exec->dynamicGlobalObject())->impl();
 }
 
-bool checkNodeSecurity(ExecState* exec, Node* node) {
-  return node && allowsAccessFromFrame(exec, node->document()->frame());
+bool allowAccessToNode(ExecState* exec, Node* node) {
+  return node && allowAccessToFrame(exec, node->document()->frame());
 }
 
-bool allowsAccessFromFrame(ExecState* exec, Frame* frame) {
+bool allowAccessToFrame(ExecState* exec, Frame* frame) {
   if (!frame)
     return false;
   JSDOMWindow* window = toJSDOMWindow(frame, currentWorld(exec));
   return window && window->allowsAccessFrom(exec);
 }
 
-bool allowsAccessFromFrame(ExecState* exec, Frame* frame, String& message) {
+bool allowAccessToFrame(ExecState* exec, Frame* frame, String& message) {
   if (!frame)
     return false;
   JSDOMWindow* window = toJSDOMWindow(frame, currentWorld(exec));
