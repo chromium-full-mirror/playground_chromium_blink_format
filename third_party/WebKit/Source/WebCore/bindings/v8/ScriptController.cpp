@@ -98,11 +98,6 @@ bool ScriptController::canAccessFromCurrentOrigin(Frame* frame) {
          V8BindingSecurity::canAccessFrame(V8BindingState::Only(), frame, true);
 }
 
-bool ScriptController::isSafeScript(Frame* target) {
-  return V8BindingSecurity::canAccessFrame(V8BindingState::Only(), target,
-                                           true);
-}
-
 ScriptController::ScriptController(Frame* frame)
     : m_frame(frame),
       m_sourceURL(0),
