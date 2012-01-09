@@ -1334,6 +1334,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   void buildAccessKeyMap(TreeScope* root);
 
   void createStyleSelector();
+  void clearStyleSelector();
   void combineCSSFeatureFlags();
   void resetCSSFeatureFlags();
 
@@ -1647,6 +1648,10 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   Timer<Document> m_pendingTasksTimer;
   Vector<OwnPtr<Task>> m_pendingTasks;
+
+#ifndef NDEBUG
+  bool m_updatingStyleSelector;
+#endif
 };
 
 // Put these methods here, because they require the Document definition, but we

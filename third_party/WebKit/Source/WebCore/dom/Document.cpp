@@ -514,6 +514,10 @@ Document::Document(Frame* frame, const KURL& url, bool isXHTML, bool isHTML)
 
   static int docID = 0;
   m_docID = docID++;
+
+#ifndef NDEBUG
+  m_updatingStyleSelector = false;
+#endif
 }
 
 static void histogramMutationEventUsage(const unsigned short& listenerTypes) {
@@ -728,7 +732,7 @@ void Document::setDocType(PassRefPtr<DocumentType> docType) {
   if (m_docType)
     m_docType->setTreeScopeRecursively(this);
   // Doctype affects the interpretation of the stylesheets.
-  m_styleSelector.clear();
+  clearStyleSelector();
 }
 
 DOMImplementation* Document::implementation() {
@@ -750,7 +754,7 @@ void Document::childrenChanged(bool changedByParser,
   m_documentElement = newDocumentElement;
   // The root style used for media query matching depends on the document
   // element.
-  m_styleSelector.clear();
+  clearStyleSelector();
 }
 
 PassRefPtr<Element> Document::createElement(const AtomicString& name,
@@ -1869,6 +1873,11 @@ void Document::createStyleSelector() {
       pageGroupUserSheets(), m_userSheets.get(), !inQuirksMode(),
       matchAuthorAndUserStyles));
   combineCSSFeatureFlags();
+}
+
+inline void Document::clearStyleSelector() {
+  ASSERT(!m_updatingStyleSelector);
+  m_styleSelector.clear();
 }
 
 void Document::attach() {
@@ -3317,6 +3326,8 @@ void Document::analyzeStylesheetChange(
 }
 
 bool Document::updateActiveStylesheets(StyleSelectorUpdateFlag updateFlag) {
+  ASSERT(!m_updatingStyleSelector);
+
   if (m_inStyleRecalc) {
     // SVG <use> element may manage to invalidate style selector in the middle
     // of a style recalc.
@@ -3339,10 +3350,20 @@ bool Document::updateActiveStylesheets(StyleSelectorUpdateFlag updateFlag) {
                           requiresStyleSelectorReset, requiresFullStyleRecalc);
 
   if (requiresStyleSelectorReset)
-    m_styleSelector.clear();
+    clearStyleSelector();
   else {
-    m_styleSelector->appendAuthorStylesheets(m_styleSheets->length(),
-                                             newStylesheets);
+#ifndef NDEBUG
+    m_updatingStyleSelector = true;
+#endif
+    // Detach the style selector temporarily so it can't get deleted during
+    // appendAuthorStylesheets
+    OwnPtr<CSSStyleSelector> detachedStyleSelector = m_styleSelector.release();
+    detachedStyleSelector->appendAuthorStylesheets(m_styleSheets->length(),
+                                                   newStylesheets);
+    m_styleSelector = detachedStyleSelector.release();
+#ifndef NDEBUG
+    m_updatingStyleSelector = false;
+#endif
     resetCSSFeatureFlags();
   }
   m_styleSheets->swap(newStylesheets);
