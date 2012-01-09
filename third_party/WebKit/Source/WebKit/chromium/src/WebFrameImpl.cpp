@@ -1991,7 +1991,7 @@ void WebFrameImpl::createFrameView() {
   m_frame->createView(webView->size(), Color::white, webView->isTransparent(),
                       webView->fixedLayoutSize(),
                       isMainFrame ? webView->isFixedLayoutModeEnabled() : 0);
-  if (webView->shouldAutoResize())
+  if (webView->shouldAutoResize() && isMainFrame)
     m_frame->view()->enableAutoSizeMode(true, webView->minAutoSize(),
                                         webView->maxAutoSize());
 
