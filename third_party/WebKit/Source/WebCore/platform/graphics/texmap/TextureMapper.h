@@ -145,6 +145,9 @@ class TextureMapper {
   virtual void beginPainting() {}
   virtual void endPainting() {}
 
+  virtual void releaseTextureToPool(BitmapTexture* surface);
+  virtual PassRefPtr<BitmapTexture> acquireTextureFromPool(const IntSize&);
+
  protected:
   TextureMapper()
       : m_interpolationQuality(InterpolationDefault),
@@ -155,6 +158,7 @@ class TextureMapper {
   TextDrawingModeFlags m_textDrawingMode;
   TransformationMatrix m_transform;
   IntSize m_viewportSize;
+  Vector<RefPtr<BitmapTexture>> m_texturePool;
 };
 };
 
