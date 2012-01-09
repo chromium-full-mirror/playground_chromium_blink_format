@@ -424,7 +424,7 @@ class ListHashSetReverseIterator {
   typedef ListHashSet<ValueArg, inlineCapacity, HashArg> ListHashSetType;
   typedef ListHashSetReverseIterator<ValueArg, inlineCapacity, HashArg>
       reverse_iterator;
-  typedef ListHashSetConstIterator<ValueArg, inlineCapacity, HashArg>
+  typedef ListHashSetConstReverseIterator<ValueArg, inlineCapacity, HashArg>
       const_reverse_iterator;
   typedef ListHashSetNode<ValueArg, inlineCapacity> Node;
   typedef ValueArg ValueType;
