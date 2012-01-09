@@ -79,7 +79,8 @@ bool MiniBrowserApplication::notify(QObject* target, QEvent* event) {
   // device
   // with touch screen, and we should not have touch mocking.
 
-  if (!event->spontaneous() || m_realTouchEventReceived)
+  if (!event->spontaneous() || m_realTouchEventReceived ||
+      !m_windowOptions.touchMockingEnabled())
     return QApplication::notify(target, event);
 
   if (isTouchEvent(event) &&
