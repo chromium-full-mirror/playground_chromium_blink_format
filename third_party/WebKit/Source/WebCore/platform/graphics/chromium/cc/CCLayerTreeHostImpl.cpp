@@ -379,7 +379,7 @@ bool CCLayerTreeHostImpl::initializeLayerRenderer(
   return m_layerRenderer;
 }
 
-void CCLayerTreeHostImpl::setViewport(const IntSize& viewportSize) {
+void CCLayerTreeHostImpl::setViewportSize(const IntSize& viewportSize) {
   if (viewportSize == m_viewportSize)
     return;
 
