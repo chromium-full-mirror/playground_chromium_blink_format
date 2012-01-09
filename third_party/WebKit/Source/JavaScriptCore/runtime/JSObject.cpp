@@ -877,8 +877,8 @@ bool JSObject::defineOwnProperty(JSObject* object,
   if (descriptor.isGenericDescriptor()) {
     if (!current.attributesEqual(descriptor)) {
       object->methodTable()->deleteProperty(object, exec, propertyName);
-      putDescriptor(exec, object, propertyName, descriptor,
-                    current.attributesWithOverride(descriptor), current);
+      return putDescriptor(exec, object, propertyName, descriptor,
+                           current.attributesWithOverride(descriptor), current);
     }
     return true;
   }
