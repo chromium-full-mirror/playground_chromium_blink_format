@@ -52,7 +52,7 @@ const size_t MaxFFTSize = 32768;
 namespace WebCore {
 
 ConvolverNode::ConvolverNode(AudioContext* context, float sampleRate)
-    : AudioNode(context, sampleRate) {
+    : AudioNode(context, sampleRate), m_normalize(true) {
   addInput(adoptPtr(new AudioNodeInput(this)));
   addOutput(adoptPtr(new AudioNodeOutput(this, 2)));
 
@@ -143,7 +143,7 @@ void ConvolverNode::setBuffer(AudioBuffer* buffer) {
   bool useBackgroundThreads = !context()->isOfflineContext();
   OwnPtr<Reverb> reverb =
       adoptPtr(new Reverb(&bufferBus, AudioNode::ProcessingSizeInFrames,
-                          MaxFFTSize, 2, useBackgroundThreads));
+                          MaxFFTSize, 2, useBackgroundThreads, m_normalize));
 
   {
     // Synchronize with process().

@@ -49,7 +49,8 @@ class Reverb {
          size_t renderSliceSize,
          size_t maxFFTSize,
          size_t numberOfChannels,
-         bool useBackgroundThreads);
+         bool useBackgroundThreads,
+         bool normalize);
 
   void process(AudioBus* sourceBus,
                AudioBus* destinationBus,
