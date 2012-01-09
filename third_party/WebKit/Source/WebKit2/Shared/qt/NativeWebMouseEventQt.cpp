@@ -31,9 +31,11 @@
 namespace WebKit {
 
 NativeWebMouseEvent::NativeWebMouseEvent(QMouseEvent* event,
+                                         const QTransform& fromItemTransform,
                                          int eventClickCount)
-    : WebMouseEvent(
-          WebEventFactory::createWebMouseEvent(event, eventClickCount)),
+    : WebMouseEvent(WebEventFactory::createWebMouseEvent(event,
+                                                         fromItemTransform,
+                                                         eventClickCount)),
       m_nativeEvent(event) {}
 
 }  // namespace WebKit
