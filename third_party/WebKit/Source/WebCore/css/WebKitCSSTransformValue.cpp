@@ -33,7 +33,7 @@
 namespace WebCore {
 
 WebKitCSSTransformValue::WebKitCSSTransformValue(TransformOperationType op)
-    : CSSValueList(WebKitCSSTransformClass, false), m_type(op) {}
+    : CSSValueList(WebKitCSSTransformClass, CommaSeparator), m_type(op) {}
 
 String WebKitCSSTransformValue::customCssText() const {
   String result;

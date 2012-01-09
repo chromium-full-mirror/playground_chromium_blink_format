@@ -37,10 +37,13 @@ class CSSInitialValue : public CSSValue {
 
   String customCssText() const;
 
+  bool isImplicit() const { return m_isImplicit; }
+
  private:
-  CSSInitialValue(bool implicit) : CSSValue(InitialClass) {
-    m_isImplicitInitialValue = implicit;
-  }
+  CSSInitialValue(bool implicit)
+      : CSSValue(InitialClass), m_isImplicit(implicit) {}
+
+  bool m_isImplicit;
 };
 
 }  // namespace WebCore

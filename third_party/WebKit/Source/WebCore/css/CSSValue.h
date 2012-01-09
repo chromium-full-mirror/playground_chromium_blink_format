@@ -73,9 +73,7 @@ class CSSValue : public RefCounted<CSSValue> {
   bool isImageValue() const {
     return m_classType == ImageClass || m_classType == CursorImageClass;
   }
-  bool isImplicitInitialValue() const {
-    return m_classType == InitialClass && m_isImplicitInitialValue;
-  }
+  bool isImplicitInitialValue() const;
   bool isInheritedValue() const { return m_classType == InheritedClass; }
   bool isInitialValue() const { return m_classType == InitialClass; }
   bool isReflectValue() const { return m_classType == ReflectClass; }
@@ -164,14 +162,16 @@ class CSSValue : public RefCounted<CSSValue> {
     // Do not append non-list class types here.
   };
 
+  static const size_t ValueListSeparatorBits = 2;
+  enum ValueListSeparator { SpaceSeparator, CommaSeparator, SlashSeparator };
+
   ClassType classType() const { return static_cast<ClassType>(m_classType); }
 
   explicit CSSValue(ClassType classType)
       : m_primitiveUnitType(0),
         m_hasCachedCSSText(false),
         m_isQuirkValue(false),
-        m_isImplicitInitialValue(false),
-        m_isSpaceSeparatedValueList(false),
+        m_valueListSeparator(SpaceSeparator),
         m_classType(classType) {}
 
   // NOTE: This class is non-virtual for memory and performance reasons.
@@ -191,11 +191,7 @@ class CSSValue : public RefCounted<CSSValue> {
   mutable bool m_hasCachedCSSText : 1;
   bool m_isQuirkValue : 1;
 
-  // CSSInitialValue bits:
-  bool m_isImplicitInitialValue : 1;
-
-  // CSSValueList bits:
-  bool m_isSpaceSeparatedValueList : 1;
+  unsigned char m_valueListSeparator : ValueListSeparatorBits;
 
  private:
   unsigned char m_classType : ClassTypeBits;  // ClassType
