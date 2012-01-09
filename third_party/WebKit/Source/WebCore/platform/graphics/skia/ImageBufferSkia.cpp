@@ -92,6 +92,15 @@ static SkCanvas* createAcceleratedCanvas(const IntSize& size,
   return canvas;
 }
 
+static SkCanvas* createNonPlatformCanvas(const IntSize& size) {
+  SkCanvas* canvas = new SkCanvas();
+  canvas
+      ->setDevice(new SkDevice(SkBitmap::kARGB_8888_Config, size.width(),
+                               size.height()))
+      ->unref();
+  return canvas;
+}
+
 ImageBuffer::ImageBuffer(const IntSize& size,
                          ColorSpace,
                          RenderingMode renderingMode,
@@ -101,6 +110,8 @@ ImageBuffer::ImageBuffer(const IntSize& size,
 
   if (renderingMode == Accelerated)
     canvas = adoptPtr(createAcceleratedCanvas(size, &m_data));
+  else if (renderingMode == UnacceleratedNonPlatformBuffer)
+    canvas = adoptPtr(createNonPlatformCanvas(size));
 
   if (!canvas)
     canvas = adoptPtr(

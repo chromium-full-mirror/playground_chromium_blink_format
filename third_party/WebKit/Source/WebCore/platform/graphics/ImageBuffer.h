@@ -54,7 +54,12 @@ class IntRect;
 
 enum Multiply { Premultiplied, Unmultiplied };
 
-enum RenderingMode { Unaccelerated, Accelerated };
+enum RenderingMode {
+  Unaccelerated,
+  UnacceleratedNonPlatformBuffer,  // Use plain memory allocation rather than
+                                   // platform API to allocate backing store.
+  Accelerated
+};
 
 enum BackingStoreCopy {
   CopyBackingStore,     // Guarantee subsequent draws don't affect the copy.

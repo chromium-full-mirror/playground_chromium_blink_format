@@ -478,7 +478,12 @@ void HTMLCanvasElement::createImageBuffer() const {
     return;
 
   RenderingMode renderingMode =
-      shouldAccelerate(bufferSize) ? Accelerated : Unaccelerated;
+      shouldAccelerate(bufferSize) ? Accelerated :
+#if USE(SKIA)
+                                   UnacceleratedNonPlatformBuffer;
+#else
+                                   Unaccelerated;
+#endif
   m_imageBuffer =
       ImageBuffer::create(bufferSize, ColorSpaceDeviceRGB, renderingMode);
   if (!m_imageBuffer)
