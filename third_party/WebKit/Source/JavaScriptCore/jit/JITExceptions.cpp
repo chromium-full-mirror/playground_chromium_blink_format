@@ -32,6 +32,8 @@
 #include "JSGlobalData.h"
 #include "JSValue.h"
 
+#if ENABLE(ASSEMBLER)
+
 namespace JSC {
 
 ExceptionHandler genericThrow(JSGlobalData* globalData,
@@ -73,3 +75,5 @@ ExceptionHandler jitThrow(JSGlobalData* globalData,
                       callFrame->codeBlock()->bytecodeOffset(faultLocation));
 }
 }
+
+#endif

@@ -29,6 +29,8 @@
 #include "JSValue.h"
 #include "MacroAssemblerCodeRef.h"
 
+#if ENABLE(ASSEMBLER)
+
 namespace JSC {
 
 class ExecState;
@@ -53,5 +55,7 @@ ExceptionHandler jitThrow(JSGlobalData*,
                           ReturnAddressPtr faultLocation);
 
 }  // namespace JSC
+
+#endif
 
 #endif  // JITExceptions_h
