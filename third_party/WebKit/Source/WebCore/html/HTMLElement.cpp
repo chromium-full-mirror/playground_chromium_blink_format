@@ -693,7 +693,7 @@ static Element* contextElementForInsertion(const String& where,
   if (equalIgnoringCase(where, "beforeBegin") ||
       equalIgnoringCase(where, "afterEnd")) {
     ContainerNode* parent = element->parentNode();
-    if (parent && parent->isDocumentNode()) {
+    if (parent && !parent->isElementNode()) {
       ec = NO_MODIFICATION_ALLOWED_ERR;
       return 0;
     }
