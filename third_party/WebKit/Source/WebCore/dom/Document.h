@@ -1343,7 +1343,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   void analyzeStylesheetChange(StyleSelectorUpdateFlag,
                                const Vector<RefPtr<StyleSheet>>& newStylesheets,
                                bool& requiresStyleSelectorReset,
-                               bool& requiresStyleRecalc);
+                               bool& requiresFullStyleRecalc);
 
   void deleteCustomFonts();
 
