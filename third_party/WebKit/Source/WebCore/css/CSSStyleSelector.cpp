@@ -534,7 +534,6 @@ void CSSStyleSelector::addKeyframeStyle(
 
 CSSStyleSelector::~CSSStyleSelector() {
   m_fontSelector->clearDocument();
-  deleteAllValues(m_viewportDependentMediaQueryResults);
 }
 
 CSSStyleSelector::Features::Features()
@@ -5257,7 +5256,7 @@ void CSSStyleSelector::addViewportDependentMediaQueryResult(
     const MediaQueryExp* expr,
     bool result) {
   m_viewportDependentMediaQueryResults.append(
-      new MediaQueryResult(*expr, result));
+      adoptPtr(new MediaQueryResult(*expr, result)));
 }
 
 bool CSSStyleSelector::affectedByViewportChange() const {
