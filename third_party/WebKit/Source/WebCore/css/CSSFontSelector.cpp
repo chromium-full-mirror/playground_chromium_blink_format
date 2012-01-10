@@ -261,9 +261,7 @@ void CSSFontSelector::addFontFaceRule(const CSSFontFaceRule* fontFaceRule) {
           foundSVGFont ||
           (settings && settings->downloadableBinaryFontsEnabled());
       if (allowDownloading && item->isSupportedFormat() && m_document) {
-        ResourceRequest request(m_document->completeURL(item->resource()));
-        CachedFont* cachedFont =
-            m_document->cachedResourceLoader()->requestFont(request);
+        CachedFont* cachedFont = item->cachedFont(m_document);
         if (cachedFont) {
           source =
               adoptPtr(new CSSFontFaceSource(item->resource(), cachedFont));
