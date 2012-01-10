@@ -136,6 +136,14 @@ class JSTestInterfacePrototype : public JSC::JSNonFinalObject {
   }
 
   static const JSC::ClassInfo s_info;
+  static bool getOwnPropertySlot(JSC::JSCell*,
+                                 JSC::ExecState*,
+                                 const JSC::Identifier&,
+                                 JSC::PropertySlot&);
+  static bool getOwnPropertyDescriptor(JSC::JSObject*,
+                                       JSC::ExecState*,
+                                       const JSC::Identifier&,
+                                       JSC::PropertyDescriptor&);
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,
                                          JSC::JSValue prototype) {
@@ -151,7 +159,8 @@ class JSTestInterfacePrototype : public JSC::JSNonFinalObject {
       : JSC::JSNonFinalObject(globalData, structure) {}
 
  protected:
-  static const unsigned StructureFlags = Base::StructureFlags;
+  static const unsigned StructureFlags =
+      JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
 };
 
 class JSTestInterfaceConstructor : public DOMConstructorObject {
@@ -197,6 +206,12 @@ class JSTestInterfaceConstructor : public DOMConstructorObject {
   static JSC::ConstructType getConstructData(JSC::JSCell*, JSC::ConstructData&);
 };
 
+// Functions
+
+JSC::EncodedJSValue JSC_HOST_CALL
+jsTestInterfacePrototypeFunctionSupplementalMethod1(JSC::ExecState*);
+JSC::EncodedJSValue JSC_HOST_CALL
+jsTestInterfacePrototypeFunctionSupplementalMethod2(JSC::ExecState*);
 // Attributes
 
 JSC::JSValue jsTestInterfaceSupplementalStr1(JSC::ExecState*,
