@@ -412,14 +412,6 @@ void JSArray::putDescriptor(ExecState* exec,
       descriptor.attributesOverridingCurrent(oldDescriptor);
 }
 
-static bool sameValue(ExecState* exec, JSValue a, JSValue b) {
-  if (a.isNumber())
-    return b.isNumber() &&
-           bitwise_cast<uint64_t>(a.asNumber()) ==
-               bitwise_cast<uint64_t>(b.asNumber());
-  return JSValue::strictEqual(exec, a, b);
-}
-
 static bool reject(ExecState* exec, bool throwException, const char* message) {
   if (throwException)
     throwTypeError(exec, message);
@@ -509,7 +501,7 @@ bool JSArray::defineOwnNumericProperty(ExecState* exec,
   // 7. If the [[Configurable]] field of current is false then
   if (!current.configurable()) {
     // 7.a. Reject, if the [[Configurable]] field of Desc is true.
-    if (!descriptor.configurable())
+    if (descriptor.configurablePresent() && !descriptor.configurable())
       return reject(exec, throwException,
                     "Attempting to change configurable attribute of "
                     "unconfigurable property.");

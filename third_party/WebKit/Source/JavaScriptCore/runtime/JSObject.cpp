@@ -911,7 +911,7 @@ bool JSObject::defineOwnProperty(JSObject* object,
       }
       if (!current.writable()) {
         if (descriptor.value() ||
-            !JSValue::strictEqual(exec, current.value(), descriptor.value())) {
+            !sameValue(exec, current.value(), descriptor.value())) {
           if (throwException)
             throwError(
                 exec,
