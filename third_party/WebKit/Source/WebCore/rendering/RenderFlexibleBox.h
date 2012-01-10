@@ -107,6 +107,9 @@ class RenderFlexibleBox : public RenderBlock {
                                        InflexibleFlexItemSize&,
                                        WTF::Vector<LayoutUnit>& childSizes);
   void setLogicalOverrideSize(RenderBox* child, LayoutUnit childPreferredSize);
+  void prepareChildForPositionedLayout(RenderBox* child,
+                                       LayoutUnit mainAxisOffset,
+                                       LayoutUnit crossAxisOffset);
   void layoutAndPlaceChildren(FlexOrderIterator&,
                               const WTF::Vector<LayoutUnit>& childSizes,
                               LayoutUnit availableFreeSpace,
