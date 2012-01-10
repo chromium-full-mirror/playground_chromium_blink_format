@@ -47,7 +47,7 @@ CCDebugBorderDrawQuad::CCDebugBorderDrawQuad(
       m_color(color),
       m_width(width) {
   m_quadOpaque = false;
-  if (m_color.alpha() != 1)
+  if (m_color.hasAlpha())
     m_needsBlending = true;
 }
 }

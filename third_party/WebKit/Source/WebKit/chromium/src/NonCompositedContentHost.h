@@ -68,6 +68,8 @@ class NonCompositedContentHost : public WebCore::GraphicsLayerClient {
     return m_graphicsLayer.get();
   }
 
+  void setShowDebugBorders(bool);
+
  protected:
   explicit NonCompositedContentHost(
       PassOwnPtr<WebCore::LayerPainterChromium> contentPaint);
@@ -90,6 +92,7 @@ class NonCompositedContentHost : public WebCore::GraphicsLayerClient {
   OwnPtr<WebCore::LayerPainterChromium> m_contentPaint;
   WebCore::IntSize m_viewportSize;
   int m_layerAdjustX;
+  bool m_showDebugBorders;
 };
 
 }  // namespace WebKit
