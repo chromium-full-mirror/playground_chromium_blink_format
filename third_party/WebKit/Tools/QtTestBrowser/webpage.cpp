@@ -47,6 +47,7 @@
 #ifndef QT_NO_LINEEDIT
 #include <QLineEdit>
 #endif
+#include <QProgressBar>
 #include <QtNetwork/QNetworkReply>
 #include <QtNetwork/QNetworkRequest>
 #include <QtNetwork/QNetworkProxy>
@@ -214,11 +215,9 @@ QObject* WebPage::createPlugin(const QString& classId,
     return l;
   }
 
-#ifndef QT_NO_UITOOLS
-  QUiLoader loader;
-  return loader.createWidget(classId, view());
-#else
-  Q_UNUSED(classId);
+  if (classId == QLatin1String("QProgressBar"))
+    return new QProgressBar(view());
+  if (classId == QLatin1String("QLabel"))
+    return new QLabel(view());
   return 0;
-#endif
 }
