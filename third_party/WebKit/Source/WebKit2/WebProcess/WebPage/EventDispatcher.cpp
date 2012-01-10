@@ -77,7 +77,8 @@ void EventDispatcher::didReceiveMessageOnConnectionWorkQueue(
   }
 }
 
-void EventDispatcher::wheelEvent(uint64_t pageID,
+void EventDispatcher::wheelEvent(CoreIPC::Connection*,
+                                 uint64_t pageID,
                                  const WebWheelEvent& wheelEvent) {
 #if ENABLE(THREADED_SCROLLING)
   MutexLocker locker(m_scrollingCoordinatorsMutex);
@@ -97,7 +98,8 @@ void EventDispatcher::wheelEvent(uint64_t pageID,
 }
 
 #if ENABLE(GESTURE_EVENTS)
-void EventDispatcher::gestureEvent(uint64_t pageID,
+void EventDispatcher::gestureEvent(CoreIPC::Connection*,
+                                   uint64_t pageID,
                                    const WebGestureEvent& gestureEvent) {
 #if ENABLE(THREADED_SCROLLING)
   MutexLocker locker(m_scrollingCoordinatorsMutex);
