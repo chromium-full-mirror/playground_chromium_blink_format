@@ -187,9 +187,6 @@ class SimpleFontData : public FontData {
   void setMissingGlyphData(const GlyphData& glyphData) {
     m_missingGlyphData = glyphData;
   }
-  void updateGlyphWithVariationSelector(UChar32 character,
-                                        UChar32 selector,
-                                        Glyph&) const;
 
 #ifndef NDEBUG
   virtual String description() const;
