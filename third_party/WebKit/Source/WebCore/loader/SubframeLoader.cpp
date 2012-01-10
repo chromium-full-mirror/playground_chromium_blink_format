@@ -119,7 +119,7 @@ bool SubframeLoader::requestPlugin(HTMLPlugInImageElement* ownerElement,
        // whether or not they are
        // permitted, rather than WebKit.
        && !MIMETypeRegistry::isApplicationPluginMIMEType(mimeType)) ||
-      (!settings->isJavaEnabled() &&
+      ((!settings || !settings->isJavaEnabled()) &&
        MIMETypeRegistry::isJavaAppletMIMEType(mimeType)))
     return false;
 

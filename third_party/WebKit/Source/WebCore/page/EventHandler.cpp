@@ -822,7 +822,8 @@ bool EventHandler::handleMouseReleaseEvent(
       event.event().button() != RightButton) {
     VisibleSelection newSelection;
     Node* node = targetNode(event);
-    bool caretBrowsing = m_frame->settings()->caretBrowsingEnabled();
+    bool caretBrowsing =
+        m_frame->settings() && m_frame->settings()->caretBrowsingEnabled();
     if (node && (caretBrowsing || node->rendererIsEditable()) &&
         node->renderer()) {
       VisiblePosition pos =
