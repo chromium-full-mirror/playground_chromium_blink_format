@@ -77,6 +77,15 @@ void BrowserWindow::load(const QString& url) {
                             Q_ARG(QVariant, completedUrl));
 }
 
+void BrowserWindow::reload() {
+  QMetaObject::invokeMethod(rootObject(), "reload", Qt::DirectConnection);
+}
+
+void BrowserWindow::focusAddressBar() {
+  QMetaObject::invokeMethod(rootObject(), "focusAddressBar",
+                            Qt::DirectConnection);
+}
+
 BrowserWindow* BrowserWindow::newWindow(const QString& url) {
   BrowserWindow* window = new BrowserWindow();
   window->load(url);

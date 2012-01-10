@@ -42,6 +42,8 @@ class BrowserWindow : public QQuickView {
   BrowserWindow(WindowOptions* = 0);
   ~BrowserWindow();
   void load(const QString& url);
+  void reload();
+  void focusAddressBar();
   QQuickWebView* webView() const;
 
   void updateVisualMockTouchPoints(
