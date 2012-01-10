@@ -55,8 +55,6 @@ WebConnectionToWebProcess::WebConnectionToWebProcess(
   m_connection->setShouldCloseConnectionOnProcessTermination(
       process->processIdentifier());
 #endif
-
-  m_connection->open();
 }
 
 void WebConnectionToWebProcess::invalidate() {
