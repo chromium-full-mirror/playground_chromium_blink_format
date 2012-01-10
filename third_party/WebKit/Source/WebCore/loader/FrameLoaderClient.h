@@ -80,6 +80,9 @@ class HTMLMediaElement;
 #endif
 class HTMLPlugInElement;
 class IntSize;
+#if ENABLE(WEB_INTENTS)
+class IntentRequest;
+#endif
 class KURL;
 class MessageEvent;
 class NavigationAction;
@@ -440,6 +443,10 @@ class FrameLoaderClient {
                                                 MessageEvent*) const {
     return false;
   }
+
+#if ENABLE(WEB_INTENTS)
+  virtual void dispatchIntent(PassRefPtr<IntentRequest> intentRequest) {}
+#endif
 };
 
 }  // namespace WebCore
