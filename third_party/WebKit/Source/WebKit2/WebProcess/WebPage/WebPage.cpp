@@ -407,10 +407,6 @@ EditorState WebPage::editorState() const {
   if (!scope)
     return result;
 
-  if (selectionRoot)
-    result.editorRect =
-        frame->view()->contentsToWindow(selectionRoot->getRect());
-
   RefPtr<Range> range;
   if (result.hasComposition && (range = frame->editor()->compositionRange())) {
     frame->editor()->getCompositionSelection(result.anchorPosition,
@@ -432,7 +428,7 @@ EditorState WebPage::editorState() const {
   }
 
   if (range)
-    result.cursorRect = frame->view()->contentsToWindow(
+    result.microFocus = frame->view()->contentsToWindow(
         frame->editor()->firstRectForRange(range.get()));
 
   // FIXME: We should only transfer innerText when it changes and do this on the
