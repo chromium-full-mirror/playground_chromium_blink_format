@@ -253,6 +253,15 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
  public:
   virtual ~CodeBlock();
 
+  int numParameters() const { return m_numParameters; }
+  void setNumParameters(int newValue);
+  void addParameter();
+
+  int* addressOfNumParameters() { return &m_numParameters; }
+  static ptrdiff_t offsetOfNumParameters() {
+    return OBJECT_OFFSETOF(CodeBlock, m_numParameters);
+  }
+
   CodeBlock* alternative() { return m_alternative.get(); }
   PassOwnPtr<CodeBlock> releaseAlternative() { return m_alternative.release(); }
   void setAlternative(PassOwnPtr<CodeBlock> alternative) {
@@ -656,10 +665,10 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 #endif
 
 #if ENABLE(VALUE_PROFILER)
-  void setArgumentValueProfileSize(unsigned size) {
-    m_argumentValueProfiles.resize(size);
-  }
   unsigned numberOfArgumentValueProfiles() {
+    ASSERT(m_numParameters >= 0);
+    ASSERT(m_argumentValueProfiles.size() ==
+           static_cast<unsigned>(m_numParameters));
     return m_argumentValueProfiles.size();
   }
   ValueProfile* valueProfileForArgument(unsigned argumentIndex) {
@@ -1203,7 +1212,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   int m_numCalleeRegisters;
   int m_numVars;
   int m_numCapturedVars;
-  int m_numParameters;
   bool m_isConstructor;
 
   // This is public because otherwise we would have many friends.
@@ -1282,6 +1290,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     if (!m_rareData)
       m_rareData = adoptPtr(new RareData);
   }
+
+  int m_numParameters;
 
   WriteBarrier<ScriptExecutable> m_ownerExecutable;
   JSGlobalData* m_globalData;

@@ -765,7 +765,7 @@ inline void* linkFor(ExecState* execCallee,
     }
     codeBlock = &functionExecutable->generatedBytecodeFor(kind);
     if (execCallee->argumentCountIncludingThis() <
-        static_cast<size_t>(codeBlock->m_numParameters))
+        static_cast<size_t>(codeBlock->numParameters()))
       codePtr = functionExecutable->generatedJITCodeWithArityCheckFor(kind);
     else
       codePtr = functionExecutable->generatedJITCodeFor(kind).addressForCall();

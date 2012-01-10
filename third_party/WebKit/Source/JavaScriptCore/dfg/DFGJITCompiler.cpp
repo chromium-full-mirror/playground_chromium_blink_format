@@ -305,7 +305,7 @@ void JITCompiler::compileFunction(JITCode& entry,
   load32(
       AssemblyHelpers::payloadFor((VirtualRegister)RegisterFile::ArgumentCount),
       GPRInfo::regT1);
-  branch32(AboveOrEqual, GPRInfo::regT1, Imm32(m_codeBlock->m_numParameters))
+  branch32(AboveOrEqual, GPRInfo::regT1, Imm32(m_codeBlock->numParameters()))
       .linkTo(fromArityCheck, this);
   move(stackPointerRegister, GPRInfo::argumentGPR0);
   poke(GPRInfo::callFrameRegister,
