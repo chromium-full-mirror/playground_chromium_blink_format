@@ -110,6 +110,7 @@ class PageClient {
                                  const WebCore::IntRect&) = 0;
   virtual void didReceiveMessageFromNavigatorQtObject(const String&) = 0;
   virtual void handleDownloadRequest(DownloadProxy*) = 0;
+  virtual void updateTextInputState() = 0;
 #endif
 
 #if PLATFORM(QT) || PLATFORM(GTK)
@@ -156,6 +157,10 @@ class PageClient {
 
   virtual void doneWithKeyEvent(const NativeWebKeyboardEvent&,
                                 bool wasEventHandled) = 0;
+#if ENABLE(GESTURE_EVENTS)
+  virtual void doneWithGestureEvent(const WebGestureEvent&,
+                                    bool wasEventHandled) = 0;
+#endif
 #if ENABLE(TOUCH_EVENTS)
   virtual void doneWithTouchEvent(const NativeWebTouchEvent&,
                                   bool wasEventHandled) = 0;
