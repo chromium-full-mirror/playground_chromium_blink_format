@@ -2288,11 +2288,11 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
       ApplyPropertyDefault<EFlexPack, &RenderStyle::flexPack, EFlexPack,
                            &RenderStyle::setFlexPack, EFlexPack,
                            &RenderStyle::initialFlexPack>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitFlexAlign,
-      ApplyPropertyDefault<EFlexAlign, &RenderStyle::flexAlign, EFlexAlign,
-                           &RenderStyle::setFlexAlign, EFlexAlign,
-                           &RenderStyle::initialFlexAlign>::createHandler());
+  setPropertyHandler(CSSPropertyWebkitFlexItemAlign,
+                     ApplyPropertyDefault<
+                         EFlexAlign, &RenderStyle::flexItemAlign, EFlexAlign,
+                         &RenderStyle::setFlexItemAlign, EFlexAlign,
+                         &RenderStyle::initialFlexItemAlign>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitFlexDirection,
       ApplyPropertyDefault<

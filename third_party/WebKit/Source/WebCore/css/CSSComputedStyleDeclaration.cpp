@@ -138,7 +138,7 @@ static const int computedProperties[] = {
     CSSPropertyWebkitDashboardRegion,
 #endif
     CSSPropertyWebkitFlexOrder, CSSPropertyWebkitFlexPack,
-    CSSPropertyWebkitFlexAlign, CSSPropertyWebkitFlexDirection,
+    CSSPropertyWebkitFlexItemAlign, CSSPropertyWebkitFlexDirection,
     CSSPropertyWebkitFlexFlow, CSSPropertyWebkitFlexWrap,
     CSSPropertyWebkitFontSmoothing,
 #if ENABLE(CSS_GRID_LAYOUT)
@@ -1692,8 +1692,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
                                        CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyWebkitFlexPack:
       return cssValuePool->createValue(style->flexPack());
-    case CSSPropertyWebkitFlexAlign:
-      return cssValuePool->createValue(style->flexAlign());
+    case CSSPropertyWebkitFlexItemAlign:
+      return cssValuePool->createValue(style->flexItemAlign());
     case CSSPropertyWebkitFlexDirection:
       return cssValuePool->createValue(style->flexDirection());
     case CSSPropertyWebkitFlexWrap:

@@ -2026,7 +2026,7 @@ bool RenderBox::sizesToIntrinsicLogicalWidth(LogicalWidthType widthType) const {
   // stretched size to avoid an extra layout when applying alignment.
   if (parent()->isFlexibleBox() &&
       (!parent()->style()->isColumnFlexDirection() ||
-       style()->flexAlign() != AlignStretch))
+       style()->flexItemAlign() != AlignStretch))
     return true;
 
   // Flexible horizontal boxes lay out children at their intrinsic widths.  Also
