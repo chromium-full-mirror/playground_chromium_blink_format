@@ -26,6 +26,7 @@
 
 #include "ExceptionCode.h"
 #include "JSDOMBinding.h"
+#include "JSTestInterfaceCustom.h"
 #include "TestInterface.h"
 #include "TestSupplemental.h"
 #include <runtime/Error.h>
@@ -281,6 +282,8 @@ void JSTestInterface::put(JSCell* cell,
                           PutPropertySlot& slot) {
   JSTestInterface* thisObject = jsCast<JSTestInterface*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
+  if (thisObject->putDelegate(exec, propertyName, value, slot))
+    return;
   lookupPut<JSTestInterface, Base>(exec, propertyName, value,
                                    &JSTestInterfaceTable, thisObject, slot);
 }

@@ -64,7 +64,7 @@ static const BatchedAttribute TestEventConstructorAttrs[] = {
      static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
     // Attribute 'attr2' (Type: 'readonly attribute' ExtAttr:
-    // 'InitializedAtConstructor')
+    // 'InitializedByConstructor')
     {"attr2", TestEventConstructorInternal::attr2AttrGetter, 0, 0 /* no data */,
      static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
@@ -101,6 +101,7 @@ v8::Handle<v8::Value> V8TestEventConstructor::constructorCallback(
 
 bool fillTestEventConstructorInit(TestEventConstructorInit& eventInit,
                                   const OptionsObject& options) {
+  options.get("attr2", eventInit.attr2);
   return true;
 }
 

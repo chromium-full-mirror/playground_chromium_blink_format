@@ -148,6 +148,8 @@ JSTestEventConstructorConstructor::constructJSTestEventConstructor(
 
 bool fillTestEventConstructorInit(TestEventConstructorInit& eventInit,
                                   JSDictionary& dictionary) {
+  if (!dictionary.tryGetProperty("attr2", eventInit.attr2))
+    return false;
   return true;
 }
 

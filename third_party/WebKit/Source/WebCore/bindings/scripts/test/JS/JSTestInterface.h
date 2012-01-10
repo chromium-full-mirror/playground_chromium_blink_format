@@ -58,6 +58,10 @@ class JSTestInterface : public JSDOMWrapper {
                   const JSC::Identifier& propertyName,
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
+  bool putDelegate(JSC::ExecState*,
+                   const JSC::Identifier&,
+                   JSC::JSValue,
+                   JSC::PutPropertySlot&);
   static void destroy(JSC::JSCell*);
   static const JSC::ClassInfo s_info;
 
