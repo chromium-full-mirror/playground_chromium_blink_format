@@ -98,7 +98,7 @@ void ContainerNode::takeAllChildrenFrom(ContainerNode* oldParent) {
     // (if the document changed or oldParent was in a shadow tree, AND *this is
     // in a shadow tree).
     // Can we do better?
-    child->setTreeScopeRecursively(treeScope());
+    treeScope()->adoptIfNeeded(child.get());
     if (attached() && !child->attached())
       child->attach();
   }
@@ -178,7 +178,7 @@ bool ContainerNode::insertBefore(PassRefPtr<Node> newChild,
     InspectorInstrumentation::willInsertDOMNode(document(), child, this);
 #endif
 
-    child->setTreeScopeRecursively(treeScope());
+    treeScope()->adoptIfNeeded(child);
 
     insertBeforeCommon(next.get(), child);
 
@@ -337,7 +337,7 @@ bool ContainerNode::replaceChild(PassRefPtr<Node> newChild,
     InspectorInstrumentation::willInsertDOMNode(document(), child.get(), this);
 #endif
 
-    child->setTreeScopeRecursively(treeScope());
+    treeScope()->adoptIfNeeded(child.get());
 
     // Add child after "prev".
     forbidEventDispatch();
@@ -516,7 +516,7 @@ void ContainerNode::removeBetween(Node* previousChild,
   oldChild->setNextSibling(0);
   oldChild->setParent(0);
 
-  oldChild->setTreeScopeRecursively(document());
+  document()->adoptIfNeeded(oldChild);
 
   allowEventDispatch();
 }
@@ -574,7 +574,7 @@ void ContainerNode::removeChildren() {
     n->setPreviousSibling(0);
     n->setNextSibling(0);
     n->setParent(0);
-    n->setTreeScopeRecursively(document());
+    document()->adoptIfNeeded(n.get());
 
     m_firstChild = next;
     if (n == m_lastChild)
@@ -663,7 +663,7 @@ bool ContainerNode::appendChild(PassRefPtr<Node> newChild,
     InspectorInstrumentation::willInsertDOMNode(document(), child, this);
 #endif
 
-    child->setTreeScopeRecursively(treeScope());
+    treeScope()->adoptIfNeeded(child);
 
     // Append child to the end of the list
     forbidEventDispatch();
@@ -712,7 +712,7 @@ void ContainerNode::parserAddChild(PassRefPtr<Node> newChild) {
   Node* last = m_lastChild;
   // FIXME: This method should take a PassRefPtr.
   appendChildToContainer<Node, ContainerNode>(newChild.get(), this);
-  newChild->setTreeScopeRecursively(treeScope());
+  treeScope()->adoptIfNeeded(newChild.get());
 
   allowEventDispatch();
 
