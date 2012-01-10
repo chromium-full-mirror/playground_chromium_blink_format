@@ -97,7 +97,9 @@ class FEGaussianBlur : public FilterEffect {
                                 unsigned kernelSizeX,
                                 unsigned kernelSizeY,
                                 IntSize& paintSize);
-  void platformApplySkia();
+#if USE(SKIA)
+  virtual bool platformApplySkia();
+#endif
 
   float m_stdX;
   float m_stdY;
