@@ -99,6 +99,8 @@ class MediaControlRootElementChromium : public MediaControls {
   void updateTextTrackDisplay();
 #endif
 
+  void bufferingProgressed();
+
   virtual bool shouldHideControls();
 
  private:

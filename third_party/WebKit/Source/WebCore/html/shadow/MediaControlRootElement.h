@@ -112,6 +112,8 @@ class MediaControlRootElement : public MediaControls {
 
   virtual bool shouldHideControls();
 
+  void bufferingProgressed();
+
  private:
   MediaControlRootElement(Document*);
 
