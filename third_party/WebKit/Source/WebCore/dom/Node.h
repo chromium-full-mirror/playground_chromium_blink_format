@@ -616,8 +616,9 @@ class Node : public EventTarget,
 
   void registerDynamicSubtreeNodeList(DynamicSubtreeNodeList*);
   void unregisterDynamicSubtreeNodeList(DynamicSubtreeNodeList*);
-  void invalidateNodeListsCacheAfterAttributeChanged();
+  void invalidateNodeListsCacheAfterAttributeChanged(const QualifiedName&);
   void invalidateNodeListsCacheAfterChildrenChanged();
+  void notifyLocalNodeListsLabelChanged();
   void removeCachedClassNodeList(ClassNodeList*, const String&);
 
   void removeCachedNameNodeList(NameNodeList*, const String&);
@@ -702,6 +703,8 @@ class Node : public EventTarget,
   virtual EventTargetData* ensureEventTargetData();
 
 #if ENABLE(MICRODATA)
+  void itemTypeAttributeChanged();
+
   DOMSettableTokenList* itemProp();
   DOMSettableTokenList* itemRef();
   DOMSettableTokenList* itemType();
