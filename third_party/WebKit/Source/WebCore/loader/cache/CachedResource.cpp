@@ -226,7 +226,7 @@ void CachedResource::load(CachedResourceLoader* cachedResourceLoader,
   m_loader = resourceLoadScheduler()->scheduleSubresourceLoad(
       cachedResourceLoader->document()->frame(), this, m_resourceRequest,
       m_resourceRequest.priority(), options);
-  if (!m_loader || m_loader->reachedTerminalState()) {
+  if (!m_loader) {
     // FIXME: What if resources in other frames were waiting for this
     // revalidation?
     LOG(ResourceLoading, "Cannot start loading '%s'",
@@ -238,7 +238,6 @@ void CachedResource::load(CachedResourceLoader* cachedResourceLoader,
   }
 
   m_status = Pending;
-  cachedResourceLoader->incrementRequestCount(this);
 }
 
 void CachedResource::checkNotify() {
