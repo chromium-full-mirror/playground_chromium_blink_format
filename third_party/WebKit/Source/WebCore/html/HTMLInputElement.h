@@ -203,8 +203,6 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   String defaultValue() const;
   void setDefaultValue(const String&);
 
-  void setDefaultName(const AtomicString&);
-
   Vector<String> acceptMIMETypes();
   String accept() const;
   String alt() const;
@@ -263,6 +261,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
                    HTMLFormElement*,
                    bool createdByParser);
   void createShadowSubtree();
+  void setInitialName(const AtomicString&);
   virtual void defaultEventHandler(Event*);
 
  private:
