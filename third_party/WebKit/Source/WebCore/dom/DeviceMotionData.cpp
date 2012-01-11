@@ -93,7 +93,8 @@ PassRefPtr<DeviceMotionData> DeviceMotionData::create(
                            rotationRate, canProvideInterval, interval));
 }
 
-DeviceMotionData::DeviceMotionData() : m_canProvideInterval(false) {}
+DeviceMotionData::DeviceMotionData()
+    : m_canProvideInterval(false), m_interval(0) {}
 
 DeviceMotionData::DeviceMotionData(
     PassRefPtr<Acceleration> acceleration,
