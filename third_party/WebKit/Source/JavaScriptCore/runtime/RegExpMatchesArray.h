@@ -32,15 +32,15 @@ class RegExpMatchesArray : public JSArray {
  public:
   typedef JSArray Base;
 
-  static RegExpMatchesArray* create(ExecState* exec,
-                                    RegExpConstructorPrivate* ctorPrivate) {
+  static RegExpMatchesArray* create(
+      ExecState* exec,
+      const RegExpConstructorPrivate& ctorPrivate) {
     RegExpMatchesArray* regExp =
         new (NotNull, allocateCell<RegExpMatchesArray>(*exec->heap()))
             RegExpMatchesArray(exec);
     regExp->finishCreation(exec->globalData(), ctorPrivate);
     return regExp;
   }
-  ~RegExpMatchesArray();
   static void destroy(JSCell*);
 
   static JS_EXPORTDATA const ClassInfo s_info;
@@ -53,7 +53,7 @@ class RegExpMatchesArray : public JSArray {
   }
 
  protected:
-  void finishCreation(JSGlobalData&, RegExpConstructorPrivate* data);
+  void finishCreation(JSGlobalData&, const RegExpConstructorPrivate& data);
 
  private:
   static bool getOwnPropertySlot(JSCell* cell,
@@ -61,7 +61,7 @@ class RegExpMatchesArray : public JSArray {
                                  const Identifier& propertyName,
                                  PropertySlot& slot) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
-    if (thisObject->subclassData())
+    if (!thisObject->m_didFillArrayInstance)
       thisObject->fillArrayInstance(exec);
     return JSArray::getOwnPropertySlot(thisObject, exec, propertyName, slot);
   }
@@ -71,7 +71,7 @@ class RegExpMatchesArray : public JSArray {
                                         unsigned propertyName,
                                         PropertySlot& slot) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
-    if (thisObject->subclassData())
+    if (!thisObject->m_didFillArrayInstance)
       thisObject->fillArrayInstance(exec);
     return JSArray::getOwnPropertySlotByIndex(thisObject, exec, propertyName,
                                               slot);
@@ -82,7 +82,7 @@ class RegExpMatchesArray : public JSArray {
                                        const Identifier& propertyName,
                                        PropertyDescriptor& descriptor) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(object);
-    if (thisObject->subclassData())
+    if (!thisObject->m_didFillArrayInstance)
       thisObject->fillArrayInstance(exec);
     return JSArray::getOwnPropertyDescriptor(thisObject, exec, propertyName,
                                              descriptor);
@@ -94,7 +94,7 @@ class RegExpMatchesArray : public JSArray {
                   JSValue v,
                   PutPropertySlot& slot) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
-    if (thisObject->subclassData())
+    if (!thisObject->m_didFillArrayInstance)
       thisObject->fillArrayInstance(exec);
     JSArray::put(thisObject, exec, propertyName, v, slot);
   }
@@ -104,7 +104,7 @@ class RegExpMatchesArray : public JSArray {
                          unsigned propertyName,
                          JSValue v) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
-    if (thisObject->subclassData())
+    if (!thisObject->m_didFillArrayInstance)
       thisObject->fillArrayInstance(exec);
     JSArray::putByIndex(thisObject, exec, propertyName, v);
   }
@@ -113,7 +113,7 @@ class RegExpMatchesArray : public JSArray {
                              ExecState* exec,
                              const Identifier& propertyName) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
-    if (thisObject->subclassData())
+    if (!thisObject->m_didFillArrayInstance)
       thisObject->fillArrayInstance(exec);
     return JSArray::deleteProperty(thisObject, exec, propertyName);
   }
@@ -122,7 +122,7 @@ class RegExpMatchesArray : public JSArray {
                                     ExecState* exec,
                                     unsigned propertyName) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
-    if (thisObject->subclassData())
+    if (!thisObject->m_didFillArrayInstance)
       thisObject->fillArrayInstance(exec);
     return JSArray::deletePropertyByIndex(thisObject, exec, propertyName);
   }
@@ -133,12 +133,15 @@ class RegExpMatchesArray : public JSArray {
       PropertyNameArray& arr,
       EnumerationMode mode = ExcludeDontEnumProperties) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(object);
-    if (thisObject->subclassData())
+    if (!thisObject->m_didFillArrayInstance)
       thisObject->fillArrayInstance(exec);
     JSArray::getOwnPropertyNames(thisObject, exec, arr, mode);
   }
 
   void fillArrayInstance(ExecState*);
+
+  RegExpResult m_regExpResult;
+  bool m_didFillArrayInstance;
 };
 }
 
