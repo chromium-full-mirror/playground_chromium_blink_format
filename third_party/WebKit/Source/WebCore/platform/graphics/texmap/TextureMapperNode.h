@@ -227,7 +227,7 @@ class TextureMapperNode {
                                double);
   bool hasOpacityAnimation() const;
   bool hasTransformAnimation() const;
-
+  bool hasMoreThanOneTile() const;
   struct TransformData {
     TransformationMatrix target;
     TransformationMatrix replica;
