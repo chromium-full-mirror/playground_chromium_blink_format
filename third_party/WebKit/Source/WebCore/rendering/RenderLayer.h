@@ -651,11 +651,12 @@ class RenderLayer : public ScrollableArea
     m_containsDirtyOverlayScrollbars = dirtyScrollbars;
   }
 
- private:
 #if ENABLE(CSS_FILTERS)
   bool paintsWithFilters() const;
+  FilterEffectRenderer* filter() const { return m_filter.get(); }
 #endif
 
+ private:
   void updateZOrderListsSlowCase();
 
   void computeRepaintRects(IntPoint* offsetFromRoot = 0);
@@ -871,7 +872,6 @@ class RenderLayer : public ScrollableArea
 
 #if ENABLE(CSS_FILTERS)
   void updateOrRemoveFilterEffect();
-  void updateFilterBackingStore(const FloatRect& filterRect);
 #endif
 
   void parentClipRects(
