@@ -691,6 +691,9 @@ void LayoutTestController::overridePreference(const QString& name,
   else if (name == "WebKitHixie76WebSocketProtocolEnabled")
     DumpRenderTreeSupportQt::setHixie76WebSocketProtocolEnabled(
         m_topLoadingFrame->page(), value.toBool());
+  else if (name == "WebKitAcceleratedCompositingEnabled")
+    settings->setAttribute(QWebSettings::AcceleratedCompositingEnabled,
+                           value.toBool());
   else
     printf(
         "ERROR: LayoutTestController::overridePreference() does not support "
