@@ -41,7 +41,6 @@ class RenderFlowThread;
 class RenderRegion : public RenderReplaced {
  public:
   explicit RenderRegion(Node*, RenderFlowThread*);
-  virtual ~RenderRegion();
 
   virtual bool isRenderRegion() const { return true; }
 
@@ -79,7 +78,7 @@ class RenderRegion : public RenderReplaced {
                                               LayoutUnit logicalLeftInset,
                                               LayoutUnit logicalRightInset,
                                               bool containingBlockChainIsInset);
-  RenderBoxRegionInfo* takeRenderBoxRegionInfo(const RenderBox*);
+  PassOwnPtr<RenderBoxRegionInfo> takeRenderBoxRegionInfo(const RenderBox*);
   void removeRenderBoxRegionInfo(const RenderBox*);
 
   void deleteAllRenderBoxRegionInfo();
@@ -107,7 +106,7 @@ class RenderRegion : public RenderReplaced {
   // is unique to the region. For now it just holds logical width information
   // for RenderBlocks, but eventually
   // it will also hold a custom style for any box (for region styling).
-  HashMap<const RenderBox*, RenderBoxRegionInfo*> m_renderBoxRegionInfo;
+  HashMap<const RenderBox*, OwnPtr<RenderBoxRegionInfo>> m_renderBoxRegionInfo;
 
   bool m_isValid;
   bool m_hasCustomRegionStyle;
