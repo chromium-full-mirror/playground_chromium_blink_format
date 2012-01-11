@@ -344,18 +344,18 @@ void FilterEffectRenderer::build(Document* document,
 #endif
 }
 
-#if ENABLE(CSS_SHADERS)
-void FilterEffectRenderer::notifyCustomFilterProgramLoaded(
-    CustomFilterProgram*) {
-  m_observer->filterNeedsRepaint();
-}
-
 void FilterEffectRenderer::updateBackingStore(const FloatRect& filterRect) {
   if (!filterRect.isZero()) {
     FloatRect currentSourceRect = sourceImageRect();
     if (filterRect != currentSourceRect)
       setSourceImageRect(filterRect);
   }
+}
+
+#if ENABLE(CSS_SHADERS)
+void FilterEffectRenderer::notifyCustomFilterProgramLoaded(
+    CustomFilterProgram*) {
+  m_observer->filterNeedsRepaint();
 }
 
 void FilterEffectRenderer::removeCustomFilterClients() {
