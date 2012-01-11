@@ -3019,12 +3019,13 @@ void ByteCodeParser::parseCodeBlock() {
           // have a lower bytecode index that the one we're about to give to
           // this block.
           if (m_inlineStackTop->m_blockLinkingTargets.isEmpty() ||
-              m_inlineStackTop->m_blockLinkingTargets.last() !=
-                  m_currentIndex) {
+              m_graph.m_blocks[m_inlineStackTop->m_blockLinkingTargets.last()]
+                      ->bytecodeBegin != m_currentIndex) {
             // Make the block linkable.
-            ASSERT(m_inlineStackTop->m_blockLinkingTargets.isEmpty() ||
-                   m_inlineStackTop->m_blockLinkingTargets.last() <
-                       m_currentIndex);
+            ASSERT(
+                m_inlineStackTop->m_blockLinkingTargets.isEmpty() ||
+                m_graph.m_blocks[m_inlineStackTop->m_blockLinkingTargets.last()]
+                        ->bytecodeBegin < m_currentIndex);
             m_inlineStackTop->m_blockLinkingTargets.append(
                 m_graph.m_blocks.size() - 1);
           }
