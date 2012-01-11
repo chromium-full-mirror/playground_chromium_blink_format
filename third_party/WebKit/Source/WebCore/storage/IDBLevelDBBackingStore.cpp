@@ -760,7 +760,8 @@ bool IDBLevelDBBackingStore::forEachObjectStoreRecord(
         LevelDBRecordIdentifier::create(encodeIDBKey(*primaryKey), version);
     String idbValue = decodeString(q, it->value().end());
 
-    callback.callback(ri.get(), idbValue);
+    if (!callback.callback(ri.get(), idbValue))
+      return false;
   }
 
   return true;
