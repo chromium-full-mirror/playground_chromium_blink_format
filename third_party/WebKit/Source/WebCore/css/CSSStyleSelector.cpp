@@ -127,6 +127,7 @@
 #if ENABLE(CSS_SHADERS)
 #include "CustomFilterOperation.h"
 #include "StyleCachedShader.h"
+#include "StyleCustomFilterProgram.h"
 #include "StylePendingShader.h"
 #include "StyleShader.h"
 #include "WebKitCSSShaderValue.h"
@@ -5796,20 +5797,23 @@ void CSSStyleSelector::loadPendingShaders() {
     if (filterOperation->getOperationType() == FilterOperation::CUSTOM) {
       CustomFilterOperation* customFilter =
           static_cast<CustomFilterOperation*>(filterOperation.get());
-      if (customFilter->vertexShader() &&
-          customFilter->vertexShader()->isPendingShader()) {
+      ASSERT(customFilter->program());
+      StyleCustomFilterProgram* program =
+          static_cast<StyleCustomFilterProgram*>(customFilter->program());
+      if (program->vertexShader() &&
+          program->vertexShader()->isPendingShader()) {
         WebKitCSSShaderValue* shaderValue =
-            static_cast<StylePendingShader*>(customFilter->vertexShader())
+            static_cast<StylePendingShader*>(program->vertexShader())
                 ->cssShaderValue();
-        customFilter->setVertexShader(
+        program->setVertexShader(
             shaderValue->cachedShader(cachedResourceLoader));
       }
-      if (customFilter->fragmentShader() &&
-          customFilter->fragmentShader()->isPendingShader()) {
+      if (program->fragmentShader() &&
+          program->fragmentShader()->isPendingShader()) {
         WebKitCSSShaderValue* shaderValue =
-            static_cast<StylePendingShader*>(customFilter->fragmentShader())
+            static_cast<StylePendingShader*>(program->fragmentShader())
                 ->cssShaderValue();
-        customFilter->setFragmentShader(
+        program->setFragmentShader(
             shaderValue->cachedShader(cachedResourceLoader));
       }
     }
@@ -5889,9 +5893,10 @@ PassRefPtr<CustomFilterOperation> CSSStyleSelector::createCustomFilterOperation(
       }
     }
   }
-
-  return CustomFilterOperation::create(vertexShader, fragmentShader, meshRows,
-                                       meshColumns, meshBoxType, meshType);
+  RefPtr<StyleCustomFilterProgram> program = StyleCustomFilterProgram::create(
+      vertexShader.release(), fragmentShader.release());
+  return CustomFilterOperation::create(program.release(), meshRows, meshColumns,
+                                       meshBoxType, meshType);
 }
 #endif
 

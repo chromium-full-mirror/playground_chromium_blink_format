@@ -50,14 +50,14 @@ class Document;
 class DrawingBuffer;
 class GraphicsContext3D;
 class IntSize;
+class CustomFilterProgram;
 class Texture;
 
 class FECustomFilter : public FilterEffect {
  public:
   static PassRefPtr<FECustomFilter> create(Filter*,
                                            Document*,
-                                           const String& vertexShader,
-                                           const String& fragmentShader,
+                                           PassRefPtr<CustomFilterProgram>,
                                            unsigned meshRows,
                                            unsigned meshColumns,
                                            CustomFilterOperation::MeshBoxType,
@@ -71,8 +71,7 @@ class FECustomFilter : public FilterEffect {
  private:
   FECustomFilter(Filter*,
                  Document*,
-                 const String& vertexShader,
-                 const String& fragmentShader,
+                 PassRefPtr<CustomFilterProgram>,
                  unsigned meshRows,
                  unsigned meshColumns,
                  CustomFilterOperation::MeshBoxType,
@@ -94,8 +93,7 @@ class FECustomFilter : public FilterEffect {
   RefPtr<CustomFilterMesh> m_mesh;
   IntSize m_contextSize;
 
-  String m_vertexShader;
-  String m_fragmentShader;
+  RefPtr<CustomFilterProgram> m_program;
 
   unsigned m_meshRows;
   unsigned m_meshColumns;
