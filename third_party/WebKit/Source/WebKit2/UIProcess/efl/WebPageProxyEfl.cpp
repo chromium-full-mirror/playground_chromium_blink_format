@@ -33,8 +33,8 @@
 
 namespace WebKit {
 
-Evas_Object* WebPageProxy::viewObject() {
-  return static_cast<PageClientImpl*>(m_pageClient)->viewObject();
+Evas_Object* WebPageProxy::viewWidget() {
+  return static_cast<PageClientImpl*>(m_pageClient)->viewWidget();
 }
 
 String WebPageProxy::standardUserAgent(
