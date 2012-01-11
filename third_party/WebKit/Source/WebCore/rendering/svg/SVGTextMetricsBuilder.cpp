@@ -114,11 +114,10 @@ void SVGTextMetricsBuilder::advanceComplexText(bool startsSurrogatePair) {
 }
 
 void SVGTextMetricsBuilder::measureTextRenderer(
-    RenderSVGInlineText* text,
+    RenderSVGInlineText*,
     const UChar*& lastCharacter,
     Vector<SVGTextMetrics>* textMetricsValues) {
-  ASSERT(text);
-  ASSERT(textMetricsValues->isEmpty());
+  ASSERT(textMetricsValues ? textMetricsValues->isEmpty() : true);
   while (!m_finished) {
     advance();
 
