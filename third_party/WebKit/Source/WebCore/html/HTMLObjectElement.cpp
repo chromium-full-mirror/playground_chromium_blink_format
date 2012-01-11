@@ -62,20 +62,13 @@ inline HTMLObjectElement::HTMLObjectElement(const QualifiedName& tagName,
                              document,
                              createdByParser,
                              ShouldNotPreferPlugInsForImages),
-      FormAssociatedElement(form),
       m_docNamedItem(true),
       m_useFallbackContent(false) {
   ASSERT(hasTagName(objectTag));
-  if (!this->form())
-    setForm(findFormAncestor());
-  if (this->form())
-    this->form()->registerFormElement(this);
+  setForm(form ? form : findFormAncestor());
 }
 
-inline HTMLObjectElement::~HTMLObjectElement() {
-  if (form())
-    form()->removeFormElement(this);
-}
+inline HTMLObjectElement::~HTMLObjectElement() {}
 
 PassRefPtr<HTMLObjectElement> HTMLObjectElement::create(
     const QualifiedName& tagName,
