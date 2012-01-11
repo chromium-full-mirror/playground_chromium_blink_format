@@ -5383,7 +5383,7 @@ struct ShadowParseContext {
 
   void commitLength(CSSParserValue* v) {
     RefPtr<CSSPrimitiveValue> val = m_cssValuePool->createValue(
-        v->fValue, (CSSPrimitiveValue::UnitTypes)v->unit);
+        v->fValue, static_cast<CSSPrimitiveValue::UnitTypes>(v->unit));
 
     if (allowX) {
       x = val.release();
@@ -5847,7 +5847,7 @@ class BorderImageSliceParseContext {
 
   void commitNumber(CSSParserValue* v) {
     RefPtr<CSSPrimitiveValue> val = m_cssValuePool->createValue(
-        v->fValue, (CSSPrimitiveValue::UnitTypes)v->unit);
+        v->fValue, static_cast<CSSPrimitiveValue::UnitTypes>(v->unit));
     if (!m_top)
       m_top = val;
     else if (!m_right)
@@ -5879,26 +5879,26 @@ class BorderImageSliceParseContext {
     if (!m_right) {
       m_right = m_cssValuePool->createValue(
           m_top->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_top->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_top->primitiveType()));
       m_bottom = m_cssValuePool->createValue(
           m_top->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_top->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_top->primitiveType()));
       m_left = m_cssValuePool->createValue(
           m_top->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_top->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_top->primitiveType()));
     }
     if (!m_bottom) {
       m_bottom = m_cssValuePool->createValue(
           m_top->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_top->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_top->primitiveType()));
       m_left = m_cssValuePool->createValue(
           m_right->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_right->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_right->primitiveType()));
     }
     if (!m_left)
       m_left = m_cssValuePool->createValue(
           m_right->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_right->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_right->primitiveType()));
 
     // Now build a rect value to hold all four of our primitive values.
     RefPtr<Quad> quad = Quad::create();
@@ -5987,8 +5987,8 @@ class BorderImageQuadParseContext {
     if (v->id == CSSValueAuto)
       val = m_cssValuePool->createIdentifierValue(v->id);
     else
-      val = m_cssValuePool->createValue(v->fValue,
-                                        (CSSPrimitiveValue::UnitTypes)v->unit);
+      val = m_cssValuePool->createValue(
+          v->fValue, static_cast<CSSPrimitiveValue::UnitTypes>(v->unit));
 
     if (!m_top)
       m_top = val;
@@ -6014,26 +6014,26 @@ class BorderImageQuadParseContext {
     if (!m_right) {
       m_right = m_cssValuePool->createValue(
           m_top->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_top->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_top->primitiveType()));
       m_bottom = m_cssValuePool->createValue(
           m_top->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_top->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_top->primitiveType()));
       m_left = m_cssValuePool->createValue(
           m_top->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_top->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_top->primitiveType()));
     }
     if (!m_bottom) {
       m_bottom = m_cssValuePool->createValue(
           m_top->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_top->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_top->primitiveType()));
       m_left = m_cssValuePool->createValue(
           m_right->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_right->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_right->primitiveType()));
     }
     if (!m_left)
       m_left = m_cssValuePool->createValue(
           m_right->getDoubleValue(),
-          (CSSPrimitiveValue::UnitTypes)m_right->primitiveType());
+          static_cast<CSSPrimitiveValue::UnitTypes>(m_right->primitiveType()));
 
     // Now build a quad value to hold all four of our primitive values.
     RefPtr<Quad> quad = Quad::create();
@@ -6271,8 +6271,8 @@ static PassRefPtr<CSSPrimitiveValue> parseDeprecatedGradientPoint(
           cssValuePool->createValue(50., CSSPrimitiveValue::CSS_PERCENTAGE);
   } else if (a->unit == CSSPrimitiveValue::CSS_NUMBER ||
              a->unit == CSSPrimitiveValue::CSS_PERCENTAGE)
-    result = cssValuePool->createValue(a->fValue,
-                                       (CSSPrimitiveValue::UnitTypes)a->unit);
+    result = cssValuePool->createValue(
+        a->fValue, static_cast<CSSPrimitiveValue::UnitTypes>(a->unit));
   return result;
 }
 
