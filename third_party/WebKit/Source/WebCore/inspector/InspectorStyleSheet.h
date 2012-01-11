@@ -164,6 +164,7 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
       PassRefPtr<CSSStyleSheet> pageStyleSheet,
       const String& origin,
       const String& documentURL);
+  static String styleSheetURL(CSSStyleSheet* pageStyleSheet);
 
   virtual ~InspectorStyleSheet();
 

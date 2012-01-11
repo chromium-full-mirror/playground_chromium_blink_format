@@ -62,7 +62,6 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   WTF_MAKE_NONCOPYABLE(InspectorCSSAgent);
 
  public:
-  static CSSStyleSheet* parentStyleSheet(CSSRule*);
   static CSSStyleRule* asCSSStyleRule(CSSRule*);
 
   static PassOwnPtr<InspectorCSSAgent> create(
