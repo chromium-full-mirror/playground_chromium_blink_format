@@ -217,8 +217,6 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   // WebKit::WebFrameClient
   virtual WebKit::WebPlugin* createPlugin(WebKit::WebFrame*,
                                           const WebKit::WebPluginParams&);
-  virtual WebKit::WebWorker* createWorker(WebKit::WebFrame*,
-                                          WebKit::WebSharedWorkerClient*);
   virtual WebKit::WebMediaPlayer* createMediaPlayer(
       WebKit::WebFrame*,
       WebKit::WebMediaPlayerClient*);
