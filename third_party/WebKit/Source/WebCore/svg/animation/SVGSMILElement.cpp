@@ -132,7 +132,9 @@ SVGSMILElement::SVGSMILElement(const QualifiedName& tagName, Document* doc)
       m_cachedRepeatDur(invalidCachedTime),
       m_cachedRepeatCount(invalidCachedTime),
       m_cachedMin(invalidCachedTime),
-      m_cachedMax(invalidCachedTime) {}
+      m_cachedMax(invalidCachedTime) {
+  reset();
+}
 
 SVGSMILElement::~SVGSMILElement() {
   disconnectConditions();
@@ -164,6 +166,19 @@ static inline QualifiedName constructQualifiedName(
     return anyQName();
 
   return QualifiedName(nullAtom, localName, namespaceURI);
+}
+
+void SVGSMILElement::reset() {
+  m_activeState = Inactive;
+  m_isWaitingForFirstInterval = true;
+  m_intervalBegin = SMILTime::unresolved();
+  m_intervalEnd = SMILTime::unresolved();
+  m_previousIntervalBegin = SMILTime::unresolved();
+  m_lastPercent = 0;
+  m_lastRepeat = 0;
+  m_nextProgressTime = 0;
+
+  resolveFirstInterval();
 }
 
 void SVGSMILElement::insertedIntoDocument() {

@@ -61,6 +61,7 @@ class SMILTimeContainer : public RefCounted<SMILTimeContainer> {
   void begin();
   void pause();
   void resume();
+  void setElapsed(SMILTime);
 
   void setDocumentOrderIndexesDirty() { m_documentOrderIndexesDirty = true; }
 
@@ -85,6 +86,7 @@ class SMILTimeContainer : public RefCounted<SMILTimeContainer> {
   double m_beginTime;
   double m_pauseTime;
   double m_accumulatedPauseTime;
+  double m_presetStartTime;
 
   bool m_documentOrderIndexesDirty;
 
