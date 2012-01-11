@@ -78,6 +78,8 @@ class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
                                const IntSize& /* tileSize */,
                                int /* borderTexels */,
                                float /* contentsScale */) {}
+
+  virtual void setOpaque(bool) {}
 };
 
 }  // namespace WebCore

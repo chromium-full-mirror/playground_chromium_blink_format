@@ -132,6 +132,13 @@ void ContentLayerChromium::createTextureUpdater(const CCLayerTreeHost* host) {
   m_textureUpdater = BitmapCanvasLayerTextureUpdater::create(
       ContentLayerPainter::create(m_delegate),
       host->layerRendererCapabilities().usingMapSub);
+  m_textureUpdater->setOpaque(opaque());
+}
+
+void ContentLayerChromium::setOpaque(bool opaque) {
+  LayerChromium::setOpaque(opaque);
+  if (m_textureUpdater)
+    m_textureUpdater->setOpaque(opaque);
 }
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

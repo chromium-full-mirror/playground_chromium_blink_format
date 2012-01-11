@@ -77,6 +77,8 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
                          const IntRect& sourceRect,
                          const IntRect& destRect);
 
+  virtual void setOpaque(bool);
+
  private:
   BitmapCanvasLayerTextureUpdater(PassOwnPtr<LayerPainterChromium>,
                                   bool useMapTexSubImage);

@@ -110,5 +110,9 @@ void BitmapCanvasLayerTextureUpdater::updateTextureRect(
                        texture->format(), context);
 }
 
+void BitmapCanvasLayerTextureUpdater::setOpaque(bool opaque) {
+  m_canvas.setOpaque(opaque);
+}
+
 }  // namespace WebCore
 #endif  // USE(ACCELERATED_COMPOSITING)
