@@ -75,6 +75,8 @@ class FontDescription {
     PictographFamily
   };
 
+  enum Kerning { AutoKerning, NormalKerning, NoneKerning };
+
   FontDescription()
       : m_specifiedSize(0),
         m_computedSize(0),
@@ -88,6 +90,7 @@ class FontDescription {
         m_genericFamily(NoFamily),
         m_usePrinterFont(false),
         m_renderingMode(NormalRenderingMode),
+        m_kerning(AutoKerning),
         m_keywordSize(0),
         m_fontSmoothing(AutoSmoothing),
         m_textRendering(AutoTextRendering),
@@ -125,6 +128,7 @@ class FontDescription {
   FontRenderingMode renderingMode() const {
     return static_cast<FontRenderingMode>(m_renderingMode);
   }
+  Kerning kerning() const { return static_cast<Kerning>(m_kerning); }
   unsigned keywordSize() const { return m_keywordSize; }
   FontSmoothingMode fontSmoothing() const {
     return static_cast<FontSmoothingMode>(m_fontSmoothing);
@@ -176,6 +180,7 @@ class FontDescription {
   void setUsePrinterFont(bool p) { m_usePrinterFont = p; }
 #endif
   void setRenderingMode(FontRenderingMode mode) { m_renderingMode = mode; }
+  void setKerning(Kerning kerning) { m_kerning = kerning; }
   void setKeywordSize(unsigned s) { m_keywordSize = s; }
   void setFontSmoothing(FontSmoothingMode smoothing) {
     m_fontSmoothing = smoothing;
@@ -229,6 +234,7 @@ class FontDescription {
 
   unsigned m_renderingMode : 1;  // Used to switch between CG and GDI text on
                                  // Windows.
+  unsigned m_kerning : 2;        // Kerning
 
   unsigned m_keywordSize : 4;  // We cache whether or not a font is currently
                                // represented by a CSS keyword (e.g., medium).
@@ -256,7 +262,7 @@ inline bool FontDescription::operator==(const FontDescription& other) const {
          m_genericFamily == other.m_genericFamily &&
          m_usePrinterFont == other.m_usePrinterFont &&
          m_renderingMode == other.m_renderingMode &&
-         m_keywordSize == other.m_keywordSize &&
+         m_kerning == other.m_kerning && m_keywordSize == other.m_keywordSize &&
          m_fontSmoothing == other.m_fontSmoothing &&
          m_textRendering == other.m_textRendering &&
          m_isSpecifiedFont == other.m_isSpecifiedFont &&

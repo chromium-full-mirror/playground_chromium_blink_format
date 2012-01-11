@@ -140,7 +140,7 @@ static const int computedProperties[] = {
     CSSPropertyWebkitFlexOrder, CSSPropertyWebkitFlexPack,
     CSSPropertyWebkitFlexItemAlign, CSSPropertyWebkitFlexDirection,
     CSSPropertyWebkitFlexFlow, CSSPropertyWebkitFlexWrap,
-    CSSPropertyWebkitFontSmoothing,
+    CSSPropertyWebkitFontKerning, CSSPropertyWebkitFontSmoothing,
 #if ENABLE(CSS_GRID_LAYOUT)
     CSSPropertyWebkitGridColumns, CSSPropertyWebkitGridRows,
 #endif
@@ -2098,6 +2098,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
           style->matchNearestMailBlockquoteColor());
     case CSSPropertyResize:
       return cssValuePool->createValue(style->resize());
+    case CSSPropertyWebkitFontKerning:
+      return cssValuePool->createValue(style->fontDescription().kerning());
     case CSSPropertyWebkitFontSmoothing:
       return cssValuePool->createValue(
           style->fontDescription().fontSmoothing());

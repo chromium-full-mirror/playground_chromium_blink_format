@@ -2326,6 +2326,11 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                         &FontDescription::setTextRenderingMode,
                         AutoTextRendering>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitFontKerning,
+      ApplyPropertyFont<FontDescription::Kerning, &FontDescription::kerning,
+                        &FontDescription::setKerning,
+                        FontDescription::AutoKerning>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitFontSmoothing,
       ApplyPropertyFont<FontSmoothingMode, &FontDescription::fontSmoothing,
                         &FontDescription::setFontSmoothing,
