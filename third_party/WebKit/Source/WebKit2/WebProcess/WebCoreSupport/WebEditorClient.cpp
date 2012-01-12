@@ -285,7 +285,7 @@ void WebEditorClient::redo() {
                    Messages::WebPageProxy::ExecuteUndoRedo::Reply(result));
 }
 
-#if !PLATFORM(GTK) && !PLATFORM(MAC)
+#if !PLATFORM(GTK) && !PLATFORM(MAC) && !PLATFORM(EFL)
 void WebEditorClient::handleKeyboardEvent(KeyboardEvent* event) {
   if (m_page->handleEditingKeyboardEvent(event))
     event->setDefaultHandled();
