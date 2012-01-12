@@ -57,9 +57,7 @@ class Internals : public RefCounted<Internals> {
   void removeShadowRoot(Element* host, ExceptionCode&);
   Element* includerFor(Node*, ExceptionCode&);
   String shadowPseudoId(Element*, ExceptionCode&);
-  PassRefPtr<Element> createShadowContentElement(Document*,
-                                                 const String&,
-                                                 ExceptionCode&);
+  PassRefPtr<Element> createShadowContentElement(Document*, ExceptionCode&);
   Element* getElementByIdInShadowRoot(Node* shadowRoot,
                                       const String& id,
                                       ExceptionCode&);

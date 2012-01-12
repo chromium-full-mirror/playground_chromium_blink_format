@@ -43,7 +43,7 @@ class SummaryContentElement : public ShadowContentElement {
 
  private:
   SummaryContentElement(Document* document)
-      : ShadowContentElement(HTMLNames::divTag, document, emptyAtom) {}
+      : ShadowContentElement(HTMLNames::divTag, document) {}
 };
 
 PassRefPtr<SummaryContentElement> SummaryContentElement::create(

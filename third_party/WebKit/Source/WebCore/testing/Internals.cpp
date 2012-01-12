@@ -120,14 +120,13 @@ bool Internals::isPreloaded(Document* document, const String& url) {
 }
 
 PassRefPtr<Element> Internals::createShadowContentElement(Document* document,
-                                                          const String& select,
                                                           ExceptionCode& ec) {
   if (!document) {
     ec = INVALID_ACCESS_ERR;
     return 0;
   }
 
-  return ShadowContentElement::create(document, select);
+  return ShadowContentElement::create(document);
 }
 
 Element* Internals::getElementByIdInShadowRoot(Node* shadowRoot,
