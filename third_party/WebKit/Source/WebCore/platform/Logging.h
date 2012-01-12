@@ -59,6 +59,7 @@ extern WTFLogChannel LogPlugins;
 extern WTFLogChannel LogArchives;
 extern WTFLogChannel LogProgress;
 extern WTFLogChannel LogFileAPI;
+extern WTFLogChannel LogWebAudio;
 
 void initializeLoggingChannelsIfNecessary();
 WTFLogChannel* getChannelFromName(const String& channelName);
