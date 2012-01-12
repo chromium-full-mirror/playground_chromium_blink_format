@@ -2680,9 +2680,7 @@ void ewk_view_paint_context_clip(Ewk_View_Paint_Context* context,
                                  const Eina_Rectangle* area) {
   EINA_SAFETY_ON_NULL_RETURN(context);
   EINA_SAFETY_ON_NULL_RETURN(area);
-
-  context->graphicContext->clip(
-      WebCore::IntRect(area->x, area->y, area->w, area->h));
+  context->graphicContext->clip(WebCore::IntRect(*area));
 }
 
 void ewk_view_paint_context_paint(Ewk_View_Paint_Context* context,
@@ -2690,7 +2688,7 @@ void ewk_view_paint_context_paint(Ewk_View_Paint_Context* context,
   EINA_SAFETY_ON_NULL_RETURN(context);
   EINA_SAFETY_ON_NULL_RETURN(area);
 
-  WebCore::IntRect rect(area->x, area->y, area->w, area->h);
+  WebCore::IntRect rect(*area);
 
   if (context->view->isTransparent())
     context->graphicContext->clearRect(rect);
@@ -2702,7 +2700,7 @@ void ewk_view_paint_context_paint_contents(Ewk_View_Paint_Context* context,
   EINA_SAFETY_ON_NULL_RETURN(context);
   EINA_SAFETY_ON_NULL_RETURN(area);
 
-  WebCore::IntRect rect(area->x, area->y, area->w, area->h);
+  WebCore::IntRect rect(*area);
 
   if (context->view->isTransparent())
     context->graphicContext->clearRect(rect);
@@ -2738,7 +2736,7 @@ Eina_Bool ewk_view_paint(Ewk_View_Private_Data* priv,
   if (view->needsLayout())
     view->forceLayout();
   WebCore::GraphicsContext graphicsContext(cr);
-  WebCore::IntRect rect(area->x, area->y, area->w, area->h);
+  WebCore::IntRect rect(*area);
 
   cairo_save(cr);
   graphicsContext.save();
@@ -2762,7 +2760,7 @@ Eina_Bool ewk_view_paint_contents(Ewk_View_Private_Data* priv,
   EINA_SAFETY_ON_NULL_RETURN_VAL(view, false);
 
   WebCore::GraphicsContext graphicsContext(cr);
-  WebCore::IntRect rect(area->x, area->y, area->w, area->h);
+  WebCore::IntRect rect(*area);
 
   cairo_save(cr);
   graphicsContext.save();
