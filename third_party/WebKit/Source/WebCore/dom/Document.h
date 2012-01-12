@@ -329,6 +329,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
 #endif
 #if ENABLE(FULLSCREEN_API)
   DEFINE_ATTRIBUTE_EVENT_LISTENER(webkitfullscreenchange);
+  DEFINE_ATTRIBUTE_EVENT_LISTENER(webkitfullscreenerror);
 #endif
 #if ENABLE(PAGE_VISIBILITY_API)
   DEFINE_ATTRIBUTE_EVENT_LISTENER(webkitvisibilitychange);
@@ -1621,6 +1622,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   RenderFullScreen* m_fullScreenRenderer;
   Timer<Document> m_fullScreenChangeDelayTimer;
   Deque<RefPtr<Element>> m_fullScreenChangeEventTargetQueue;
+  Deque<RefPtr<Element>> m_fullScreenErrorEventTargetQueue;
   bool m_isAnimatingFullScreen;
   LayoutRect m_savedPlaceholderFrameRect;
   RefPtr<RenderStyle> m_savedPlaceholderRenderStyle;

@@ -368,6 +368,9 @@ void HTMLElement::parseMappedAttribute(Attribute* attr) {
   } else if (attr->name() == onwebkitfullscreenchangeAttr) {
     setAttributeEventListener(eventNames().webkitfullscreenchangeEvent,
                               createAttributeEventListener(this, attr));
+  } else if (attr->name() == onwebkitfullscreenerrorAttr) {
+    setAttributeEventListener(eventNames().webkitfullscreenerrorEvent,
+                              createAttributeEventListener(this, attr));
 #endif
   }
 }
