@@ -36,26 +36,23 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
+static const AtomicString& summaryQuerySelector() {
+  DEFINE_STATIC_LOCAL(AtomicString, selector, ("summary:first-of-type"));
+  return selector;
+};
+
 class DetailsContentElement : public ShadowContentElement {
  public:
   static PassRefPtr<DetailsContentElement> create(Document*);
 
  private:
   DetailsContentElement(Document* document)
-      : ShadowContentElement(HTMLNames::divTag, document) {}
-
-  virtual bool shouldInclude(Node*);
+      : ShadowContentElement(HTMLNames::divTag, document, WTF::emptyAtom) {}
 };
 
 PassRefPtr<DetailsContentElement> DetailsContentElement::create(
     Document* document) {
   return adoptRef(new DetailsContentElement(document));
-}
-
-bool DetailsContentElement::shouldInclude(Node* node) {
-  HTMLDetailsElement* details =
-      static_cast<HTMLDetailsElement*>(shadowAncestorNode());
-  return details->mainSummary() != node;
 }
 
 class DetailsSummaryElement : public ShadowContentElement {
@@ -64,20 +61,14 @@ class DetailsSummaryElement : public ShadowContentElement {
 
  private:
   DetailsSummaryElement(Document* document)
-      : ShadowContentElement(HTMLNames::divTag, document) {}
-
-  virtual bool shouldInclude(Node*);
+      : ShadowContentElement(HTMLNames::divTag,
+                             document,
+                             summaryQuerySelector()) {}
 };
 
 PassRefPtr<DetailsSummaryElement> DetailsSummaryElement::create(
     Document* document) {
   return adoptRef(new DetailsSummaryElement(document));
-}
-
-bool DetailsSummaryElement::shouldInclude(Node* node) {
-  HTMLDetailsElement* details =
-      static_cast<HTMLDetailsElement*>(shadowAncestorNode());
-  return details->mainSummary() == node;
 }
 
 PassRefPtr<HTMLDetailsElement> HTMLDetailsElement::create(
