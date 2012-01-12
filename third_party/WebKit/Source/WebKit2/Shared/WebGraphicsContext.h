@@ -32,7 +32,7 @@
 
 #if USE(CG)
 #include <wtf/RetainPtr.h>
-#elif PLATFORM(GTK)
+#elif USE(CAIRO)
 #include "RefPtrCairo.h"
 #endif
 
@@ -49,7 +49,7 @@ class WebGraphicsContext : public APIObject {
 
 #if USE(CG)
   CGContextRef platformContext() { return m_platformContext.get(); }
-#elif PLATFORM(GTK)
+#elif USE(CAIRO)
   cairo_t* platformContext() { return m_platformContext.get(); }
 #endif
 
@@ -60,7 +60,7 @@ class WebGraphicsContext : public APIObject {
 
 #if USE(CG)
   RetainPtr<CGContextRef> m_platformContext;
-#elif PLATFORM(GTK)
+#elif USE(CAIRO)
   RefPtr<cairo_t> m_platformContext;
 #endif
 };
