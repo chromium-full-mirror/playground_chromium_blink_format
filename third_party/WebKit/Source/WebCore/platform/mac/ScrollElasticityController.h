@@ -62,6 +62,8 @@ class ScrollElasticityController {
 
   void beginScrollGesture();
 
+  void snapRubberBandTimerFired();
+
  private:
   void stopSnapRubberbandTimer();
 
