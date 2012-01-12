@@ -97,7 +97,7 @@ void IDBObjectStoreBackendImpl::get(PassRefPtr<IDBKey> prpKey,
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBObjectStoreBackendImpl::getInternal,
                              objectStore, key, callbacks)))
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
 void IDBObjectStoreBackendImpl::getInternal(
@@ -177,7 +177,7 @@ void IDBObjectStoreBackendImpl::put(
   if (!transaction->scheduleTask(createCallbackTask(
           &IDBObjectStoreBackendImpl::putInternal, objectStore, value, key,
           putMode, callbacks, transaction)))
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
 PassRefPtr<IDBKey> IDBObjectStoreBackendImpl::selectKeyForPut(
@@ -431,7 +431,7 @@ void IDBObjectStoreBackendImpl::deleteFunction(
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBObjectStoreBackendImpl::deleteInternal,
                              objectStore, key, callbacks)))
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
 void IDBObjectStoreBackendImpl::deleteInternal(
@@ -479,7 +479,7 @@ void IDBObjectStoreBackendImpl::clear(
 
   if (!transaction->scheduleTask(createCallbackTask(
           &IDBObjectStoreBackendImpl::clearInternal, objectStore, callbacks)))
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
 void IDBObjectStoreBackendImpl::clearInternal(
@@ -590,7 +590,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
                              objectStore, index, transactionPtr),
           createCallbackTask(&IDBObjectStoreBackendImpl::removeIndexFromMap,
                              objectStore, index))) {
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
     return 0;
   }
 
@@ -655,7 +655,7 @@ void IDBObjectStoreBackendImpl::deleteIndex(
                              objectStore, index, transactionPtr),
           createCallbackTask(&IDBObjectStoreBackendImpl::addIndexToMap,
                              objectStore, index))) {
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
     return;
   }
   m_indexes.remove(name);
@@ -684,7 +684,7 @@ void IDBObjectStoreBackendImpl::openCursor(
   if (!transaction->scheduleTask(createCallbackTask(
           &IDBObjectStoreBackendImpl::openCursorInternal, objectStore, range,
           direction, callbacks, transactionPtr))) {
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
   }
 }
 
@@ -721,7 +721,7 @@ void IDBObjectStoreBackendImpl::count(
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBObjectStoreBackendImpl::countInternal, this,
                              range, callbacks, transaction)))
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
 void IDBObjectStoreBackendImpl::countInternal(

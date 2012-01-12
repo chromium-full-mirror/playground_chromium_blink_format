@@ -140,7 +140,7 @@ void IDBIndexBackendImpl::openCursor(
   if (!transaction->scheduleTask(createCallbackTask(
           &openCursorInternal, index, keyRange, direction,
           IDBCursorBackendInterface::IndexCursor, callbacks, transaction)))
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
 void IDBIndexBackendImpl::openKeyCursor(
@@ -156,7 +156,7 @@ void IDBIndexBackendImpl::openKeyCursor(
   if (!transaction->scheduleTask(createCallbackTask(
           &openCursorInternal, index, keyRange, direction,
           IDBCursorBackendInterface::IndexKeyCursor, callbacks, transaction)))
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
 void IDBIndexBackendImpl::countInternal(
@@ -189,7 +189,7 @@ void IDBIndexBackendImpl::count(PassRefPtr<IDBKeyRange> range,
                                 ExceptionCode& ec) {
   if (!transaction->scheduleTask(createCallbackTask(&countInternal, this, range,
                                                     callbacks, transaction)))
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
 void IDBIndexBackendImpl::getInternal(ScriptExecutionContext*,
@@ -232,7 +232,7 @@ void IDBIndexBackendImpl::get(PassRefPtr<IDBKey> prpKey,
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   if (!transaction->scheduleTask(
           createCallbackTask(&getInternal, index, key, true, callbacks)))
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
 void IDBIndexBackendImpl::getKey(PassRefPtr<IDBKey> prpKey,
@@ -244,7 +244,7 @@ void IDBIndexBackendImpl::getKey(PassRefPtr<IDBKey> prpKey,
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   if (!transaction->scheduleTask(
           createCallbackTask(&getInternal, index, key, false, callbacks)))
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
 bool IDBIndexBackendImpl::addingKeyAllowed(const IDBKey* indexKey,
