@@ -111,7 +111,7 @@ void JIT::emitOptimizationCheck(OptimizationCheckKind kind) {
       Signed, TrustedImm32(kind == LoopOptimizationCheck
                                ? Options::executionCounterIncrementForLoop
                                : Options::executionCounterIncrementForReturn),
-      AbsoluteAddress(m_codeBlock->addressOfExecuteCounter()));
+      AbsoluteAddress(m_codeBlock->addressOfJITExecuteCounter()));
   JITStubCall stubCall(this, kind == LoopOptimizationCheck
                                  ? cti_optimize_from_loop
                                  : cti_optimize_from_ret);

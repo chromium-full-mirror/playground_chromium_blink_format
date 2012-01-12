@@ -782,8 +782,8 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
   // Reoptimize as soon as possible.
   m_jit.store32(AssemblyHelpers::Imm32(
                     Options::executionCounterValueForOptimizeNextInvocation),
-                AssemblyHelpers::Address(GPRInfo::regT0,
-                                         CodeBlock::offsetOfExecuteCounter()));
+                AssemblyHelpers::Address(
+                    GPRInfo::regT0, CodeBlock::offsetOfJITExecuteCounter()));
   AssemblyHelpers::Jump doneAdjusting = m_jit.jump();
 
   fewFails.link(&m_jit);
@@ -793,7 +793,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
       AssemblyHelpers::Imm32(
           m_jit.baselineCodeBlock()->counterValueForOptimizeAfterLongWarmUp()),
       AssemblyHelpers::Address(GPRInfo::regT0,
-                               CodeBlock::offsetOfExecuteCounter()));
+                               CodeBlock::offsetOfJITExecuteCounter()));
 
   doneAdjusting.link(&m_jit);
 
