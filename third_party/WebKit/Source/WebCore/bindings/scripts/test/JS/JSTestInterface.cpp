@@ -307,8 +307,7 @@ JSValue jsTestInterfaceSupplementalStr3(ExecState* exec,
                                         const Identifier&) {
   JSTestInterface* castedThis =
       static_cast<JSTestInterface*>(asObject(slotBase));
-  TestInterface* impl = static_cast<TestInterface*>(castedThis->impl());
-  return castedThis->supplementalStr3(impl, exec);
+  return castedThis->supplementalStr3(exec);
 }
 
 #endif
@@ -351,9 +350,7 @@ void setJSTestInterfaceSupplementalStr2(ExecState* exec,
 void setJSTestInterfaceSupplementalStr3(ExecState* exec,
                                         JSObject* thisObject,
                                         JSValue value) {
-  JSTestInterface* castedThis = static_cast<JSTestInterface*>(thisObject);
-  TestInterface* impl = static_cast<TestInterface*>(castedThis->impl());
-  castedThis->setSupplementalStr3(impl, exec, value);
+  static_cast<JSTestInterface*>(thisObject)->setSupplementalStr3(exec, value);
 }
 
 #endif
