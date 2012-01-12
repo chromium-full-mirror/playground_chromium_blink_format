@@ -34,6 +34,8 @@
 
 namespace WebCore {
 
+class PlatformWheelEvent;
+
 class ScrollElasticityControllerClient {
  protected:
   virtual ~ScrollElasticityControllerClient() {}
@@ -64,6 +66,7 @@ class ScrollElasticityController {
 
   void beginScrollGesture();
 
+  bool handleWheelEvent(const PlatformWheelEvent&);
   void snapRubberBandTimerFired();
 
  private:

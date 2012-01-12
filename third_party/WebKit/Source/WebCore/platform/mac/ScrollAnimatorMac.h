@@ -145,7 +145,6 @@ class ScrollAnimatorMac : public ScrollAnimator,
 
   bool pinnedInDirection(float deltaX, float deltaY);
   void snapRubberBandTimerFired(Timer<ScrollAnimatorMac>*);
-  bool smoothScrollWithEvent(const PlatformWheelEvent&);
   void beginScrollGesture();
   void endScrollGesture();
 
