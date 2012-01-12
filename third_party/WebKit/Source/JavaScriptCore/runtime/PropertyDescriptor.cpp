@@ -74,20 +74,28 @@ JSValue PropertyDescriptor::setter() const {
   return m_setter;
 }
 
+JSObject* PropertyDescriptor::getterObject() const {
+  ASSERT(isAccessorDescriptor() && getterPresent());
+  return m_getter.isObject() ? asObject(m_getter) : 0;
+}
+
+JSObject* PropertyDescriptor::setterObject() const {
+  ASSERT(isAccessorDescriptor() && setterPresent());
+  return m_setter.isObject() ? asObject(m_setter) : 0;
+}
+
 void PropertyDescriptor::setDescriptor(JSValue value, unsigned attributes) {
   ASSERT(value);
   ASSERT(value.isGetterSetter() == !!(attributes & Accessor));
 
   m_attributes = attributes;
   if (value.isGetterSetter()) {
+    m_attributes &= ~ReadOnly;  // FIXME: we should be able to ASSERT this!
+
     GetterSetter* accessor = asGetterSetter(value);
-
-    m_getter = accessor->getter();
-    m_setter = accessor->setter();
-    ASSERT(m_getter || m_setter);
-
+    m_getter = accessor->getter() ? accessor->getter() : jsUndefined();
+    m_setter = accessor->setter() ? accessor->setter() : jsUndefined();
     m_seenAttributes = EnumerablePresent | ConfigurablePresent;
-    m_attributes &= ~ReadOnly;
   } else {
     m_value = value;
     m_seenAttributes =
@@ -98,11 +106,11 @@ void PropertyDescriptor::setDescriptor(JSValue value, unsigned attributes) {
 void PropertyDescriptor::setAccessorDescriptor(GetterSetter* accessor,
                                                unsigned attributes) {
   ASSERT(attributes & Accessor);
-  ASSERT(accessor->getter() || accessor->setter());
+  attributes &= ~ReadOnly;  // FIXME: we should be able to ASSERT this!
+
   m_attributes = attributes;
-  m_getter = accessor->getter();
-  m_setter = accessor->setter();
-  m_attributes &= ~ReadOnly;
+  m_getter = accessor->getter() ? accessor->getter() : jsUndefined();
+  m_setter = accessor->setter() ? accessor->setter() : jsUndefined();
   m_seenAttributes = EnumerablePresent | ConfigurablePresent;
 }
 
@@ -195,6 +203,7 @@ unsigned PropertyDescriptor::attributesWithOverride(
 
 unsigned PropertyDescriptor::attributesOverridingCurrent(
     const PropertyDescriptor& current) const {
+  unsigned currentAttributes = current.m_attributes;
   unsigned overrideMask = 0;
   if (writablePresent())
     overrideMask |= ReadOnly;
@@ -204,6 +213,6 @@ unsigned PropertyDescriptor::attributesOverridingCurrent(
     overrideMask |= DontDelete;
   if (isAccessorDescriptor())
     overrideMask |= Accessor;
-  return (m_attributes & overrideMask) | (current.m_attributes & ~overrideMask);
+  return (m_attributes & overrideMask) | (currentAttributes & ~overrideMask);
 }
 }

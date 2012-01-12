@@ -200,12 +200,12 @@ objectConstructorGetOwnPropertyDescriptor(ExecState* exec) {
     description->putDirect(exec->globalData(), exec->propertyNames().writable,
                            jsBoolean(descriptor.writable()), 0);
   } else {
-    description->putDirect(
-        exec->globalData(), exec->propertyNames().get,
-        descriptor.getter() ? descriptor.getter() : jsUndefined(), 0);
-    description->putDirect(
-        exec->globalData(), exec->propertyNames().set,
-        descriptor.setter() ? descriptor.setter() : jsUndefined(), 0);
+    ASSERT(descriptor.getter());
+    ASSERT(descriptor.setter());
+    description->putDirect(exec->globalData(), exec->propertyNames().get,
+                           descriptor.getter(), 0);
+    description->putDirect(exec->globalData(), exec->propertyNames().set,
+                           descriptor.setter(), 0);
   }
 
   description->putDirect(exec->globalData(), exec->propertyNames().enumerable,
@@ -315,8 +315,7 @@ static bool toPropertyDescriptor(ExecState* exec,
         throwError(exec, createTypeError(exec, "Getter must be a function."));
         return false;
       }
-    } else
-      get = JSValue();
+    }
     desc.setGetter(get);
   }
 
@@ -331,9 +330,7 @@ static bool toPropertyDescriptor(ExecState* exec,
         throwError(exec, createTypeError(exec, "Setter must be a function."));
         return false;
       }
-    } else
-      set = JSValue();
-
+    }
     desc.setSetter(set);
   }
 
