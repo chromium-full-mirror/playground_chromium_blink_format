@@ -498,10 +498,15 @@ void InputFieldSpeechButtonElement::setRecognitionResult(
     return;
 
   RefPtr<InputFieldSpeechButtonElement> holdRefButton(this);
-  if (document() && document()->domWindow())
+  if (document() && document()->domWindow()) {
+    // Call selectionChanged, causing the element to cache the selection,
+    // so that the text event inserts the text in this element even if
+    // focus has moved away from it.
+    input->selectionChanged(false);
     input->dispatchEvent(TextEvent::create(
         document()->domWindow(),
         results.isEmpty() ? "" : results[0]->utterance(), TextEventInputOther));
+  }
 
   // This event is sent after the text event so the website can perform actions
   // using the input field content immediately.
