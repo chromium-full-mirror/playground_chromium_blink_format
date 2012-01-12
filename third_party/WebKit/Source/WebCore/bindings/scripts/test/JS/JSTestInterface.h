@@ -77,6 +77,9 @@ class JSTestInterface : public JSDOMWrapper {
 
   // Custom attributes
   JSC::JSValue supplementalStr3(TestInterface*, JSC::ExecState*) const;
+
+  // Custom functions
+  JSC::JSValue supplementalMethod3(JSC::ExecState*);
   TestInterface* impl() const { return m_impl; }
   void releaseImpl() {
     m_impl->deref();
@@ -212,6 +215,8 @@ JSC::EncodedJSValue JSC_HOST_CALL
 jsTestInterfacePrototypeFunctionSupplementalMethod1(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestInterfacePrototypeFunctionSupplementalMethod2(JSC::ExecState*);
+JSC::EncodedJSValue JSC_HOST_CALL
+jsTestInterfacePrototypeFunctionSupplementalMethod3(JSC::ExecState*);
 // Attributes
 
 JSC::JSValue jsTestInterfaceSupplementalStr1(JSC::ExecState*,
