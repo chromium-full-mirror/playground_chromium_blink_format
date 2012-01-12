@@ -53,9 +53,10 @@ class CCFrameRateController {
 
   void setClient(CCFrameRateControllerClient* client) { m_client = client; }
 
-  void setActive(bool active) { m_timeSource->setActive(active); }
+  void setActive(bool);
 
   void setMaxPendingFrames(int);
+
   // Use the following methods to adjust target frame rate.
   //
   // Multiple frames can be in-progress, but for every didBeginFrame, a

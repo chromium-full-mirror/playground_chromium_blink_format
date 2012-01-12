@@ -90,6 +90,7 @@ class FakeCCTimeSource : public WebCore::CCTimeSource {
     m_client = client;
   }
   virtual void setActive(bool b) { m_active = b; }
+  virtual bool active() const { return m_active; }
 
   void tick() {
     ASSERT(m_active);
