@@ -252,7 +252,7 @@ bool JSFunction::getOwnPropertySlot(JSCell* cell,
         thisObject->initializeGetterSetterProperty(
             exec, propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
-            DontDelete | DontEnum | Getter | Setter);
+            DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertySlot(thisObject, exec, propertyName, slot);
         ASSERT(result);
       }
@@ -275,7 +275,7 @@ bool JSFunction::getOwnPropertySlot(JSCell* cell,
         thisObject->initializeGetterSetterProperty(
             exec, propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
-            DontDelete | DontEnum | Getter | Setter);
+            DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertySlot(thisObject, exec, propertyName, slot);
         ASSERT(result);
       }
@@ -313,7 +313,7 @@ bool JSFunction::getOwnPropertyDescriptor(JSObject* object,
         thisObject->initializeGetterSetterProperty(
             exec, propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
-            DontDelete | DontEnum | Getter | Setter);
+            DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertyDescriptor(thisObject, exec, propertyName,
                                                 descriptor);
         ASSERT(result);
@@ -341,7 +341,7 @@ bool JSFunction::getOwnPropertyDescriptor(JSObject* object,
         thisObject->initializeGetterSetterProperty(
             exec, propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
-            DontDelete | DontEnum | Getter | Setter);
+            DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertyDescriptor(thisObject, exec, propertyName,
                                                 descriptor);
         ASSERT(result);

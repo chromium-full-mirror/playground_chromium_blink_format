@@ -414,7 +414,7 @@ void JSObject::defineGetter(JSObject* thisObject,
   PutPropertySlot slot;
   GetterSetter* getterSetter = GetterSetter::create(exec);
   thisObject->putDirectInternal(globalData, propertyName, getterSetter,
-                                attributes | Getter, true, slot, 0);
+                                attributes | Accessor, true, slot, 0);
 
   // putDirect will change our Structure if we add a new property. For
   // getters and setters, though, we also need to change our Structure
@@ -437,15 +437,12 @@ void JSObject::initializeGetterSetterProperty(ExecState* exec,
   // Set an inital property on an object; the property must not already exist &
   // the attribute flags must be set correctly.
   ASSERT(structure()->get(exec->globalData(), propertyName) == WTF::notFound);
-  ASSERT(static_cast<bool>(getterSetter->getter()) ==
-         static_cast<bool>(attributes & Getter));
-  ASSERT(static_cast<bool>(getterSetter->setter()) ==
-         static_cast<bool>(attributes & Setter));
+  ASSERT(static_cast<bool>(attributes & Accessor));
 
   JSGlobalData& globalData = exec->globalData();
   PutPropertySlot slot;
-  putDirectInternal(globalData, propertyName, getterSetter, attributes | Getter,
-                    true, slot, 0);
+  putDirectInternal(globalData, propertyName, getterSetter, attributes, true,
+                    slot, 0);
 
   // putDirect will change our Structure if we add a new property. For
   // getters and setters, though, we also need to change our Structure
@@ -479,7 +476,7 @@ void JSObject::defineSetter(JSObject* thisObject,
   PutPropertySlot slot;
   GetterSetter* getterSetter = GetterSetter::create(exec);
   thisObject->putDirectInternal(exec->globalData(), propertyName, getterSetter,
-                                attributes | Setter, true, slot, 0);
+                                attributes | Accessor, true, slot, 0);
 
   // putDirect will change our Structure if we add a new property. For
   // getters and setters, though, we also need to change our Structure
@@ -789,12 +786,12 @@ static bool putDescriptor(ExecState* exec,
         oldDescriptor.isAccessorDescriptor()) {
       GetterSetter* accessor = GetterSetter::create(exec);
       if (oldDescriptor.getter()) {
-        attributes |= Getter;
+        attributes |= Accessor;
         accessor->setGetter(exec->globalData(),
                             asObject(oldDescriptor.getter()));
       }
       if (oldDescriptor.setter()) {
-        attributes |= Setter;
+        attributes |= Accessor;
         accessor->setSetter(exec->globalData(),
                             asObject(oldDescriptor.setter()));
       }
@@ -807,8 +804,8 @@ static bool putDescriptor(ExecState* exec,
       newValue = descriptor.value();
     else if (oldDescriptor.value())
       newValue = oldDescriptor.value();
-    target->methodTable()->putWithAttributes(
-        target, exec, propertyName, newValue, attributes & ~(Getter | Setter));
+    target->methodTable()->putWithAttributes(target, exec, propertyName,
+                                             newValue, attributes & ~Accessor);
     return true;
   }
   attributes &= ~ReadOnly;
@@ -973,10 +970,8 @@ bool JSObject::defineOwnProperty(JSObject* object,
   }
   object->methodTable()->deleteProperty(object, exec, propertyName);
   unsigned attrs = current.attributesWithOverride(descriptor);
-  if (descriptor.setter())
-    attrs |= Setter;
-  if (descriptor.getter())
-    attrs |= Getter;
+  if (descriptor.setter() || descriptor.getter())
+    attrs |= Accessor;
   object->putDirect(exec->globalData(), propertyName, getterSetter, attrs);
   return true;
 }

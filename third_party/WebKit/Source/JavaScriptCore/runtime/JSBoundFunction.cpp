@@ -139,11 +139,11 @@ void JSBoundFunction::finishCreation(ExecState* exec,
   initializeGetterSetterProperty(
       exec, exec->propertyNames().arguments,
       globalObject()->throwTypeErrorGetterSetter(exec),
-      DontDelete | DontEnum | Getter | Setter);
+      DontDelete | DontEnum | Accessor);
   initializeGetterSetterProperty(
       exec, exec->propertyNames().caller,
       globalObject()->throwTypeErrorGetterSetter(exec),
-      DontDelete | DontEnum | Getter | Setter);
+      DontDelete | DontEnum | Accessor);
 }
 
 void JSBoundFunction::visitChildren(JSCell* cell, SlotVisitor& visitor) {
