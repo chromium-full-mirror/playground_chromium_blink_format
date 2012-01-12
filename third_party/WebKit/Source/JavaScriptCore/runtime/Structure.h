@@ -108,7 +108,10 @@ class Structure : public JSCell {
   static Structure* despecifyFunctionTransition(JSGlobalData&,
                                                 Structure*,
                                                 const Identifier&);
-  static Structure* getterSetterTransition(JSGlobalData&, Structure*);
+  static Structure* attributeChangeTransition(JSGlobalData&,
+                                              Structure*,
+                                              const Identifier& propertyName,
+                                              unsigned attributes);
   static Structure* toCacheableDictionaryTransition(JSGlobalData&, Structure*);
   static Structure* toUncacheableDictionaryTransition(JSGlobalData&,
                                                       Structure*);

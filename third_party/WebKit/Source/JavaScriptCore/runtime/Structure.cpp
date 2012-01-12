@@ -454,18 +454,30 @@ Structure* Structure::despecifyFunctionTransition(
   return transition;
 }
 
-Structure* Structure::getterSetterTransition(JSGlobalData& globalData,
-                                             Structure* structure) {
-  Structure* transition = create(globalData, structure);
+Structure* Structure::attributeChangeTransition(JSGlobalData& globalData,
+                                                Structure* structure,
+                                                const Identifier& propertyName,
+                                                unsigned attributes) {
+  if (!structure->isUncacheableDictionary()) {
+    Structure* transition = create(globalData, structure);
 
-  // Don't set m_offset, as one can not transition to this.
+    // Don't set m_offset, as one can not transition to this.
 
-  structure->materializePropertyMapIfNecessary(globalData);
-  transition->m_propertyTable =
-      structure->copyPropertyTableForPinning(globalData, transition);
-  transition->pin();
+    structure->materializePropertyMapIfNecessary(globalData);
+    transition->m_propertyTable =
+        structure->copyPropertyTableForPinning(globalData, transition);
+    transition->pin();
 
-  return transition;
+    structure = transition;
+  }
+
+  ASSERT(structure->m_propertyTable);
+  PropertyMapEntry* entry =
+      structure->m_propertyTable->find(propertyName.impl()).first;
+  ASSERT(entry);
+  entry->attributes = attributes;
+
+  return structure;
 }
 
 Structure* Structure::toDictionaryTransition(JSGlobalData& globalData,
