@@ -1072,8 +1072,10 @@ void InjectedBundlePage::willAddMessageToConsole(WKStringRef message,
         messageString.substr(0, fileProtocolStart) +
         lastFileURLPathComponent(messageString.substr(fileProtocolStart));
 
-  InjectedBundle::shared().os() << "CONSOLE MESSAGE: line " << lineNumber
-                                << ": " << messageString << "\n";
+  InjectedBundle::shared().os() << "CONSOLE MESSAGE: ";
+  if (lineNumber)
+    InjectedBundle::shared().os() << "line " << lineNumber << ": ";
+  InjectedBundle::shared().os() << messageString << "\n";
 }
 
 void InjectedBundlePage::willSetStatusbarText(WKStringRef statusbarText) {
