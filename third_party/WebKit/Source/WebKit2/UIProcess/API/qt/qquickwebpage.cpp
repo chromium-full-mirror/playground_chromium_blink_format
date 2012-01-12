@@ -30,8 +30,9 @@
 #include <QtQuick/QSGGeometryNode>
 #include <QtQuick/QSGMaterial>
 
-QQuickWebPage::QQuickWebPage(QQuickItem* parent)
-    : QQuickItem(parent), d(new QQuickWebPagePrivate(this)) {
+QQuickWebPage::QQuickWebPage(QQuickWebView* viewportItem)
+    : QQuickItem(viewportItem),
+      d(new QQuickWebPagePrivate(this, viewportItem)) {
   setFlag(ItemHasContents);
 
   // We do the transform from the top left so the viewport can assume the
@@ -59,8 +60,10 @@ void QQuickWebPage::geometryChanged(const QRectF& newGeometry,
     d->setDrawingAreaSize(newGeometry.size().toSize());
 }
 
-QQuickWebPagePrivate::QQuickWebPagePrivate(QQuickWebPage* q)
+QQuickWebPagePrivate::QQuickWebPagePrivate(QQuickWebPage* q,
+                                           QQuickWebView* viewportItem)
     : q(q),
+      viewportItem(viewportItem),
       webPageProxy(0),
       sgUpdateQueue(q),
       paintingIsInitialized(false),
@@ -70,7 +73,8 @@ QQuickWebPagePrivate::QQuickWebPagePrivate(QQuickWebPage* q)
 
 void QQuickWebPagePrivate::initialize(WebKit::WebPageProxy* webPageProxy) {
   this->webPageProxy = webPageProxy;
-  eventHandler.reset(new QtWebPageEventHandler(toAPI(webPageProxy), q));
+  eventHandler.reset(
+      new QtWebPageEventHandler(toAPI(webPageProxy), q, viewportItem));
 }
 
 static float computeEffectiveOpacity(const QQuickItem* item) {
