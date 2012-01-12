@@ -98,7 +98,6 @@ class AudioBus {
                                                     unsigned startFrame,
                                                     unsigned endFrame);
 
-#if !PLATFORM(MAC)
   // Creates a new AudioBus by sample-rate converting sourceBus to the
   // newSampleRate.
   // setSampleRate() must have been previously called on sourceBus.
@@ -108,7 +107,6 @@ class AudioBus {
       AudioBus* sourceBus,
       bool mixToMono,
       double newSampleRate);
-#endif
 
   // Creates a new AudioBus by mixing all the channels down to mono.
   // If sourceBus is already mono, then the returned AudioBus will simply be a

@@ -34,9 +34,7 @@
 
 #include "DenormalDisabler.h"
 
-#if !PLATFORM(MAC)
 #include "SincResampler.h"
-#endif
 #include "VectorMath.h"
 #include <algorithm>
 #include <assert.h>
@@ -501,7 +499,6 @@ void AudioBus::sumWithGainFrom(const AudioBus& sourceBus,
   processWithGainFrom(sourceBus, lastMixGain, targetGain, true);
 }
 
-#if !PLATFORM(MAC)
 PassOwnPtr<AudioBus> AudioBus::createBySampleRateConverting(
     AudioBus* sourceBus,
     bool mixToMono,
@@ -560,7 +557,6 @@ PassOwnPtr<AudioBus> AudioBus::createBySampleRateConverting(
   destinationBus->setSampleRate(newSampleRate);
   return destinationBus.release();
 }
-#endif  // !PLATFORM(MAC)
 
 PassOwnPtr<AudioBus> AudioBus::createByMixingToMono(AudioBus* sourceBus) {
   switch (sourceBus->numberOfChannels()) {
