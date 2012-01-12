@@ -1113,6 +1113,10 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
                       int location,
                       Vector<Instruction>::const_iterator&,
                       const char* op) const;
+  void printCallOp(ExecState*,
+                   int location,
+                   Vector<Instruction>::const_iterator&,
+                   const char* op) const;
   void printPutByIdOp(ExecState*,
                       int location,
                       Vector<Instruction>::const_iterator&,
