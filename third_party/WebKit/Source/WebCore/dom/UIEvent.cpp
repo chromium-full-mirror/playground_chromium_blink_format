@@ -101,8 +101,7 @@ void UIEvent::warnDeprecatedLayerXYUsage() {
        "They will be removed from the engine in the near future."));
   if (m_view)
     m_view->console()->addMessage(JSMessageSource, LogMessageType,
-                                  WarningMessageLevel, consoleMessage, 1,
-                                  String());
+                                  WarningMessageLevel, consoleMessage);
 }
 
 PassRefPtr<FocusInEventDispatchMediator> FocusInEventDispatchMediator::create(

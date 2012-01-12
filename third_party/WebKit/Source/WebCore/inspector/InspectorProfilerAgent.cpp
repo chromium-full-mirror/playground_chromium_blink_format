@@ -121,8 +121,8 @@ void InspectorProfilerAgent::addProfileFinishedMessageToConsole(
                               '/', encodeWithURLEscapeSequences(title), '#',
                               String::number(profile->uid()), "\" finished.");
   m_consoleAgent->addMessageToConsole(JSMessageSource, LogMessageType,
-                                      LogMessageLevel, message, lineNumber,
-                                      sourceURL);
+                                      LogMessageLevel, message, sourceURL,
+                                      lineNumber);
 }
 
 void InspectorProfilerAgent::addStartProfilingMessageToConsole(
@@ -135,8 +135,8 @@ void InspectorProfilerAgent::addStartProfilingMessageToConsole(
       makeString("Profile \"webkit-profile://", CPUProfileType, '/',
                  encodeWithURLEscapeSequences(title), "#0\" started.");
   m_consoleAgent->addMessageToConsole(JSMessageSource, LogMessageType,
-                                      LogMessageLevel, message, lineNumber,
-                                      sourceURL);
+                                      LogMessageLevel, message, sourceURL,
+                                      lineNumber);
 }
 
 void InspectorProfilerAgent::collectGarbage(WebCore::ErrorString*) {

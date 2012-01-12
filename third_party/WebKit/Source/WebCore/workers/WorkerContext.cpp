@@ -293,8 +293,8 @@ EventTarget* WorkerContext::errorEventTarget() {
 }
 
 void WorkerContext::logExceptionToConsole(const String& errorMessage,
-                                          int lineNumber,
                                           const String& sourceURL,
+                                          int lineNumber,
                                           PassRefPtr<ScriptCallStack>) {
   thread()->workerReportingProxy().postExceptionToWorkerObject(
       errorMessage, lineNumber, sourceURL);
@@ -304,8 +304,8 @@ void WorkerContext::addMessage(MessageSource source,
                                MessageType type,
                                MessageLevel level,
                                const String& message,
-                               unsigned lineNumber,
                                const String& sourceURL,
+                               unsigned lineNumber,
                                PassRefPtr<ScriptCallStack> callStack) {
   if (!isContextThread()) {
     postTask(AddConsoleMessageTask::create(source, type, level, message));
@@ -313,7 +313,7 @@ void WorkerContext::addMessage(MessageSource source,
   }
   thread()->workerReportingProxy().postConsoleMessageToWorkerObject(
       source, type, level, message, lineNumber, sourceURL);
-  addMessageToWorkerConsole(source, type, level, message, lineNumber, sourceURL,
+  addMessageToWorkerConsole(source, type, level, message, sourceURL, lineNumber,
                             callStack);
 }
 
@@ -322,8 +322,8 @@ void WorkerContext::addMessageToWorkerConsole(
     MessageType type,
     MessageLevel level,
     const String& message,
-    unsigned lineNumber,
     const String& sourceURL,
+    unsigned lineNumber,
     PassRefPtr<ScriptCallStack> callStack) {
   ASSERT(isContextThread());
   if (callStack)
@@ -331,7 +331,7 @@ void WorkerContext::addMessageToWorkerConsole(
                                                   message, 0, callStack);
   else
     InspectorInstrumentation::addMessageToConsole(
-        this, source, type, level, message, lineNumber, sourceURL);
+        this, source, type, level, message, sourceURL, lineNumber);
 }
 
 #if ENABLE(NOTIFICATIONS)

@@ -215,9 +215,10 @@ static void postConsoleMessageTask(ScriptExecutionContext* document,
                                    MessageType type,
                                    MessageLevel level,
                                    const String& message,
-                                   unsigned lineNumber,
-                                   const String& sourceURL) {
-  document->addMessage(source, type, level, message, lineNumber, sourceURL, 0);
+                                   const String& sourceURL,
+                                   unsigned lineNumber) {
+  document->addConsoleMessage(source, type, level, message, sourceURL,
+                              lineNumber);
 }
 
 void SharedWorkerProxy::postConsoleMessageToWorkerObject(
@@ -231,8 +232,8 @@ void SharedWorkerProxy::postConsoleMessageToWorkerObject(
   for (HashSet<Document*>::iterator iter = m_workerDocuments.begin();
        iter != m_workerDocuments.end(); ++iter)
     (*iter)->postTask(createCallbackTask(&postConsoleMessageTask, source, type,
-                                         level, message, lineNumber,
-                                         sourceURL));
+                                         level, message, sourceURL,
+                                         lineNumber));
 }
 
 #if ENABLE(INSPECTOR)

@@ -1075,13 +1075,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
   bool isDNSPrefetchEnabled() const { return m_isDNSPrefetchEnabled; }
   void parseDNSPrefetchControlHeader(const String&);
 
-  virtual void addMessage(MessageSource,
-                          MessageType,
-                          MessageLevel,
-                          const String& message,
-                          unsigned lineNumber,
-                          const String& sourceURL,
-                          PassRefPtr<ScriptCallStack>);
   virtual void postTask(PassOwnPtr<Task>);  // Executes the task on context's
                                             // thread asynchronously.
 
@@ -1264,8 +1257,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   virtual EventTarget* errorEventTarget();
   virtual void logExceptionToConsole(const String& errorMessage,
-                                     int lineNumber,
                                      const String& sourceURL,
+                                     int lineNumber,
                                      PassRefPtr<ScriptCallStack>);
 
   void initDNSPrefetch();
@@ -1324,6 +1317,14 @@ class Document : public TreeScope, public ScriptExecutionContext {
                                            // loss for direct calls.
   virtual KURL virtualCompleteURL(const String&)
       const;  // Same as completeURL() for the same reason as above.
+
+  virtual void addMessage(MessageSource,
+                          MessageType,
+                          MessageLevel,
+                          const String& message,
+                          const String& sourceURL,
+                          unsigned lineNumber,
+                          PassRefPtr<ScriptCallStack>);
 
   virtual double minimumTimerInterval() const;
 

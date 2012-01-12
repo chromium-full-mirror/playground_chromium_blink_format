@@ -115,13 +115,6 @@ class WorkerContext : public RefCounted<WorkerContext>,
   void clearInterval(int timeoutId);
 
   // ScriptExecutionContext
-  virtual void addMessage(MessageSource,
-                          MessageType,
-                          MessageLevel,
-                          const String& message,
-                          unsigned lineNumber,
-                          const String& sourceURL,
-                          PassRefPtr<ScriptCallStack>);
   virtual WorkerEventQueue* eventQueue() const;
 
 #if ENABLE(NOTIFICATIONS)
@@ -223,15 +216,15 @@ class WorkerContext : public RefCounted<WorkerContext>,
                 ContentSecurityPolicy::HeaderType);
 
   virtual void logExceptionToConsole(const String& errorMessage,
-                                     int lineNumber,
                                      const String& sourceURL,
+                                     int lineNumber,
                                      PassRefPtr<ScriptCallStack>);
   void addMessageToWorkerConsole(MessageSource,
                                  MessageType,
                                  MessageLevel,
                                  const String& message,
-                                 unsigned lineNumber,
                                  const String& sourceURL,
+                                 unsigned lineNumber,
                                  PassRefPtr<ScriptCallStack>);
 
  private:
@@ -245,6 +238,14 @@ class WorkerContext : public RefCounted<WorkerContext>,
 
   virtual const KURL& virtualURL() const;
   virtual KURL virtualCompleteURL(const String&) const;
+
+  virtual void addMessage(MessageSource,
+                          MessageType,
+                          MessageLevel,
+                          const String& message,
+                          const String& sourceURL,
+                          unsigned lineNumber,
+                          PassRefPtr<ScriptCallStack>);
 
   virtual EventTarget* errorEventTarget();
 

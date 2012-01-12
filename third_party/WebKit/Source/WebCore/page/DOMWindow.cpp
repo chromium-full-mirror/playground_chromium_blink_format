@@ -892,7 +892,7 @@ void DOMWindow::postMessageTimerFired(PassOwnPtr<PostMessageTimer> t) {
                        ". Recipient has origin " +
                        document()->securityOrigin()->toString() + ".\n";
       console()->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
-                            message, 0, String());
+                            message);
       return;
     }
   }
@@ -1721,7 +1721,7 @@ void DOMWindow::printErrorMessage(const String& message) {
   // FIXME: Add arguments so that we can provide a correct source URL and line
   // number.
   console()->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
-                        message, 1, String());
+                        message);
 }
 
 String DOMWindow::crossDomainAccessErrorMessage(DOMWindow* activeWindow) {

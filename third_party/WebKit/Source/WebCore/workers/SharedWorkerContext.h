@@ -77,8 +77,8 @@ class SharedWorkerContext : public WorkerContext {
                       ContentSecurityPolicy::HeaderType);
 
   virtual void logExceptionToConsole(const String& errorMessage,
-                                     int lineNumber,
                                      const String& sourceURL,
+                                     int lineNumber,
                                      PassRefPtr<ScriptCallStack>);
 
   String m_name;

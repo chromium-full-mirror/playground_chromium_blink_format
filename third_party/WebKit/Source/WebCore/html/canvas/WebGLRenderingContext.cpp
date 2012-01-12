@@ -5032,7 +5032,7 @@ bool WebGLRenderingContext::validateStencilFunc(GC3Denum func) {
 
 void WebGLRenderingContext::printWarningToConsole(const String& message) {
   canvas()->document()->frame()->domWindow()->console()->addMessage(
-      HTMLMessageSource, LogMessageType, WarningMessageLevel, message, 0,
+      HTMLMessageSource, LogMessageType, WarningMessageLevel, message,
       canvas()->document()->url().string());
 }
 

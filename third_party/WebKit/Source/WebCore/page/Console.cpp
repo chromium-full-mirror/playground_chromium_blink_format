@@ -127,17 +127,8 @@ void Console::addMessage(MessageSource source,
                          MessageType type,
                          MessageLevel level,
                          const String& message,
-                         unsigned lineNumber,
-                         const String& sourceURL) {
-  addMessage(source, type, level, message, lineNumber, sourceURL, 0);
-}
-
-void Console::addMessage(MessageSource source,
-                         MessageType type,
-                         MessageLevel level,
-                         const String& message,
-                         unsigned lineNumber,
                          const String& sourceURL,
+                         unsigned lineNumber,
                          PassRefPtr<ScriptCallStack> callStack) {
   Page* page = this->page();
   if (!page)
@@ -151,7 +142,7 @@ void Console::addMessage(MessageSource source,
                                                   message, 0, callStack);
   else
     InspectorInstrumentation::addMessageToConsole(
-        page, source, type, level, message, lineNumber, sourceURL);
+        page, source, type, level, message, sourceURL, lineNumber);
 
   if (!Console::shouldPrintExceptions())
     return;
@@ -356,7 +347,7 @@ void Console::groupCollapsed(PassRefPtr<ScriptArguments> arguments,
 void Console::groupEnd() {
   InspectorInstrumentation::addMessageToConsole(
       page(), ConsoleAPIMessageSource, EndGroupMessageType, LogMessageLevel,
-      String(), 0, String());
+      String(), String(), 0);
 }
 
 void Console::warn(PassRefPtr<ScriptArguments> arguments,

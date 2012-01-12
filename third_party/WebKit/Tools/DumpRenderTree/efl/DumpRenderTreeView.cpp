@@ -47,7 +47,10 @@ static void onConsoleMessage(Ewk_View_Smart_Data*,
                              const char* message,
                              unsigned int lineNumber,
                              const char*) {
-  printf("CONSOLE MESSAGE: line %u: %s\n", lineNumber, message);
+  printf("CONSOLE MESSAGE: ");
+  if (lineNumber)
+    printf("line %u: ", lineNumber);
+  printf("%s\n", message);
 }
 
 static void onJavaScriptAlert(Ewk_View_Smart_Data*,

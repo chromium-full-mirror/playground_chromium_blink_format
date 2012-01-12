@@ -430,8 +430,7 @@ void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
                           ("Refused to display document because display "
                            "forbidden by X-Frame-Options.\n"));
       m_frame->domWindow()->console()->addMessage(
-          JSMessageSource, LogMessageType, ErrorMessageLevel, consoleMessage, 1,
-          String());
+          JSMessageSource, LogMessageType, ErrorMessageLevel, consoleMessage);
 
       cancel();
       return;

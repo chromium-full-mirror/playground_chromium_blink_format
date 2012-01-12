@@ -61,13 +61,13 @@ inline void InspectorInstrumentation::addMessageToConsole(
     MessageType type,
     MessageLevel level,
     const String& message,
-    unsigned lineNumber,
-    const String& scriptId) {
+    const String& scriptId,
+    unsigned lineNumber) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     addMessageToConsoleImpl(instrumentingAgents, source, type, level, message,
-                            lineNumber, scriptId);
+                            scriptId, lineNumber);
 #endif
 }
 
@@ -94,13 +94,13 @@ inline void InspectorInstrumentation::addMessageToConsole(
     MessageType type,
     MessageLevel level,
     const String& message,
-    unsigned lineNumber,
-    const String& scriptId) {
+    const String& scriptId,
+    unsigned lineNumber) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForWorkerContext(workerContext))
     addMessageToConsoleImpl(instrumentingAgents, source, type, level, message,
-                            lineNumber, scriptId);
+                            scriptId, lineNumber);
 #endif
 }
 #endif

@@ -181,38 +181,38 @@ void WebSocket::connect(const String& url,
   m_url = KURL(KURL(), url);
 
   if (!m_url.isValid()) {
-    scriptExecutionContext()->addMessage(
+    scriptExecutionContext()->addConsoleMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
-        "Invalid url for WebSocket " + m_url.string(), 0,
-        scriptExecutionContext()->securityOrigin()->toString(), 0);
+        "Invalid url for WebSocket " + m_url.string(),
+        scriptExecutionContext()->securityOrigin()->toString());
     m_state = CLOSED;
     ec = SYNTAX_ERR;
     return;
   }
 
   if (!m_url.protocolIs("ws") && !m_url.protocolIs("wss")) {
-    scriptExecutionContext()->addMessage(
+    scriptExecutionContext()->addConsoleMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
-        "Wrong url scheme for WebSocket " + m_url.string(), 0,
-        scriptExecutionContext()->securityOrigin()->toString(), 0);
+        "Wrong url scheme for WebSocket " + m_url.string(),
+        scriptExecutionContext()->securityOrigin()->toString());
     m_state = CLOSED;
     ec = SYNTAX_ERR;
     return;
   }
   if (m_url.hasFragmentIdentifier()) {
-    scriptExecutionContext()->addMessage(
+    scriptExecutionContext()->addConsoleMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
-        "URL has fragment component " + m_url.string(), 0,
-        scriptExecutionContext()->securityOrigin()->toString(), 0);
+        "URL has fragment component " + m_url.string(),
+        scriptExecutionContext()->securityOrigin()->toString());
     m_state = CLOSED;
     ec = SYNTAX_ERR;
     return;
   }
   if (!portAllowed(m_url)) {
-    scriptExecutionContext()->addMessage(
+    scriptExecutionContext()->addConsoleMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
-        "WebSocket port " + String::number(m_url.port()) + " blocked", 0,
-        scriptExecutionContext()->securityOrigin()->toString(), 0);
+        "WebSocket port " + String::number(m_url.port()) + " blocked",
+        scriptExecutionContext()->securityOrigin()->toString());
     m_state = CLOSED;
     ec = SECURITY_ERR;
     return;
@@ -239,11 +239,11 @@ void WebSocket::connect(const String& url,
       protocolString = joinStrings(protocols, ",");
     }
     if (!isValidProtocolStringHixie76(protocolString)) {
-      scriptExecutionContext()->addMessage(
+      scriptExecutionContext()->addConsoleMessage(
           JSMessageSource, LogMessageType, ErrorMessageLevel,
           "Wrong protocol for WebSocket '" +
               encodeProtocolString(protocolString) + "'",
-          0, scriptExecutionContext()->securityOrigin()->toString(), 0);
+          scriptExecutionContext()->securityOrigin()->toString());
       m_state = CLOSED;
       ec = SYNTAX_ERR;
       return;
@@ -263,11 +263,11 @@ void WebSocket::connect(const String& url,
     // reasonable way to handle this conflict.
     for (size_t i = 0; i < protocols.size(); ++i) {
       if (!isValidProtocolString(protocols[i])) {
-        scriptExecutionContext()->addMessage(
+        scriptExecutionContext()->addConsoleMessage(
             JSMessageSource, LogMessageType, ErrorMessageLevel,
             "Wrong protocol for WebSocket '" +
                 encodeProtocolString(protocols[i]) + "'",
-            0, scriptExecutionContext()->securityOrigin()->toString(), 0);
+            scriptExecutionContext()->securityOrigin()->toString());
         m_state = CLOSED;
         ec = SYNTAX_ERR;
         return;
@@ -276,11 +276,11 @@ void WebSocket::connect(const String& url,
     HashSet<String> visited;
     for (size_t i = 0; i < protocols.size(); ++i) {
       if (visited.contains(protocols[i])) {
-        scriptExecutionContext()->addMessage(
+        scriptExecutionContext()->addConsoleMessage(
             JSMessageSource, LogMessageType, ErrorMessageLevel,
             "WebSocket protocols contain duplicates: '" +
                 encodeProtocolString(protocols[i]) + "'",
-            0, scriptExecutionContext()->securityOrigin()->toString(), 0);
+            scriptExecutionContext()->securityOrigin()->toString());
         m_state = CLOSED;
         ec = SYNTAX_ERR;
         return;

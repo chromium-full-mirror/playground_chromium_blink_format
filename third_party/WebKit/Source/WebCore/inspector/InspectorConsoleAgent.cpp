@@ -87,7 +87,7 @@ void InspectorConsoleAgent::enable(ErrorString*) {
         OtherMessageSource, LogMessageType, WarningMessageLevel,
         String::format("%d console messages are not shown.",
                        m_expiredConsoleMessageCount),
-        0, "", "");
+        "", 0, "");
     expiredMessage.addToFrontend(m_frontend, m_injectedScriptManager);
   }
 
@@ -151,12 +151,12 @@ void InspectorConsoleAgent::addMessageToConsole(MessageSource source,
                                                 MessageType type,
                                                 MessageLevel level,
                                                 const String& message,
-                                                unsigned lineNumber,
-                                                const String& scriptId) {
+                                                const String& scriptId,
+                                                unsigned lineNumber) {
   if (!developerExtrasEnabled())
     return;
   addConsoleMessage(adoptPtr(
-      new ConsoleMessage(source, type, level, message, lineNumber, scriptId)));
+      new ConsoleMessage(source, type, level, message, scriptId, lineNumber)));
 }
 
 void InspectorConsoleAgent::startTiming(const String& title) {
@@ -186,7 +186,7 @@ void InspectorConsoleAgent::stopTiming(const String& title,
   String message = title + String::format(": %.0fms", elapsed);
   const ScriptCallFrame& lastCaller = callStack->at(0);
   addMessageToConsole(JSMessageSource, LogMessageType, LogMessageLevel, message,
-                      lastCaller.lineNumber(), lastCaller.sourceURL());
+                      lastCaller.sourceURL(), lastCaller.lineNumber());
 }
 
 void InspectorConsoleAgent::count(PassRefPtr<ScriptArguments> arguments,
@@ -212,7 +212,7 @@ void InspectorConsoleAgent::count(PassRefPtr<ScriptArguments> arguments,
 
   String message = title + ": " + String::number(count);
   addMessageToConsole(JSMessageSource, LogMessageType, LogMessageLevel, message,
-                      lastCaller.lineNumber(), lastCaller.sourceURL());
+                      lastCaller.sourceURL(), lastCaller.lineNumber());
 }
 
 void InspectorConsoleAgent::frameWindowDiscarded(DOMWindow* window) {
@@ -233,8 +233,8 @@ void InspectorConsoleAgent::resourceRetrievedByXMLHttpRequest(
     String message = "XHR finished loading: \"" + url + "\".";
     String requestId = IdentifiersFactory::requestId(identifier);
     addConsoleMessage(adoptPtr(new ConsoleMessage(
-        NetworkMessageSource, LogMessageType, LogMessageLevel, message,
-        sendLineNumber, sendURL, requestId)));
+        NetworkMessageSource, LogMessageType, LogMessageLevel, message, sendURL,
+        sendLineNumber, requestId)));
   }
 }
 

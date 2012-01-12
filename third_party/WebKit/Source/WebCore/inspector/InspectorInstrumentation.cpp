@@ -956,12 +956,12 @@ void InspectorInstrumentation::addMessageToConsoleImpl(
     MessageType type,
     MessageLevel level,
     const String& message,
-    unsigned lineNumber,
-    const String& scriptId) {
+    const String& scriptId,
+    unsigned lineNumber) {
   if (InspectorConsoleAgent* consoleAgent =
           instrumentingAgents->inspectorConsoleAgent())
-    consoleAgent->addMessageToConsole(source, type, level, message, lineNumber,
-                                      scriptId);
+    consoleAgent->addMessageToConsole(source, type, level, message, scriptId,
+                                      lineNumber);
 }
 
 void InspectorInstrumentation::consoleCountImpl(

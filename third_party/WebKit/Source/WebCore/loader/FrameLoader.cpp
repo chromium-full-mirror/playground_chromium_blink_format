@@ -994,8 +994,7 @@ bool FrameLoader::checkIfDisplayInsecureContent(SecurityOrigin* context,
                    " displayed insecure content from " + url.string() + ".\n";
 
   m_frame->domWindow()->console()->addMessage(HTMLMessageSource, LogMessageType,
-                                              WarningMessageLevel, message, 1,
-                                              String());
+                                              WarningMessageLevel, message);
 
   if (allowed)
     m_client->didDisplayInsecureContent();
@@ -1016,8 +1015,7 @@ bool FrameLoader::checkIfRunInsecureContent(SecurityOrigin* context,
                    " ran insecure content from " + url.string() + ".\n";
 
   m_frame->domWindow()->console()->addMessage(HTMLMessageSource, LogMessageType,
-                                              WarningMessageLevel, message, 1,
-                                              String());
+                                              WarningMessageLevel, message);
 
   if (allowed)
     m_client->didRunInsecureContent(context, url);
@@ -1546,7 +1544,7 @@ void FrameLoader::reportLocalLoadFailed(Frame* frame, const String& url) {
 
   frame->domWindow()->console()->addMessage(
       JSMessageSource, LogMessageType, ErrorMessageLevel,
-      "Not allowed to load local resource: " + url, 0, String());
+      "Not allowed to load local resource: " + url);
 }
 
 const ResourceRequest& FrameLoader::initialRequest() const {
@@ -1746,8 +1744,7 @@ bool FrameLoader::shouldAllowNavigation(Frame* targetFrame) const {
 
     // FIXME: should we print to the console of the activeFrame as well?
     targetFrame->domWindow()->console()->addMessage(
-        JSMessageSource, LogMessageType, ErrorMessageLevel, message, 1,
-        String());
+        JSMessageSource, LogMessageType, ErrorMessageLevel, message);
   }
 
   return false;

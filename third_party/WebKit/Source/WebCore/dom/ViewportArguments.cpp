@@ -443,7 +443,7 @@ void reportViewportWarning(Document* document,
 
   frame->domWindow()->console()->addMessage(
       HTMLMessageSource, LogMessageType, viewportErrorMessageLevel(errorCode),
-      message, parserLineNumber(document), document->url().string());
+      message, document->url().string(), parserLineNumber(document));
 }
 
 }  // namespace WebCore

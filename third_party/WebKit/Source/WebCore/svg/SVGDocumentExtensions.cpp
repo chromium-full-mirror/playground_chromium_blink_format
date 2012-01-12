@@ -191,7 +191,7 @@ static void reportMessage(Document* document,
   if (Frame* frame = document->frame())
     frame->domWindow()->console()->addMessage(
         JSMessageSource, LogMessageType, level, message,
-        parserLineNumber(document), document->documentURI());
+        document->documentURI(), parserLineNumber(document));
 }
 
 void SVGDocumentExtensions::reportWarning(const String& message) {

@@ -57,8 +57,8 @@ class ConsoleMessage {
                  MessageType,
                  MessageLevel,
                  const String& m,
-                 unsigned li,
                  const String& u,
+                 unsigned li,
                  const String& requestId = String());
   ConsoleMessage(MessageSource,
                  MessageType,
@@ -92,8 +92,8 @@ class ConsoleMessage {
   String m_message;
   RefPtr<ScriptArguments> m_arguments;
   RefPtr<ScriptCallStack> m_callStack;
-  unsigned m_line;
   String m_url;
+  unsigned m_line;
   unsigned m_repeatCount;
   String m_requestId;
 };

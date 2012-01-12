@@ -807,8 +807,7 @@ void WebFrameImpl::addMessageToConsole(const WebConsoleMessage& message) {
   }
 
   frame()->domWindow()->console()->addMessage(
-      OtherMessageSource, LogMessageType, webCoreMessageLevel, message.text, 1,
-      String());
+      OtherMessageSource, LogMessageType, webCoreMessageLevel, message.text);
 }
 
 void WebFrameImpl::collectGarbage() {

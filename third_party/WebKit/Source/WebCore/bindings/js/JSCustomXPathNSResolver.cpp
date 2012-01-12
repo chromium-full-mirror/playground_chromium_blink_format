@@ -78,8 +78,7 @@ String JSCustomXPathNSResolver::lookupNamespaceURI(const String& prefix) {
       // FIXME: Pass actual line number and source URL.
       m_globalObject->impl()->console()->addMessage(
           JSMessageSource, LogMessageType, ErrorMessageLevel,
-          "XPathNSResolver does not have a lookupNamespaceURI method.", 0,
-          String());
+          "XPathNSResolver does not have a lookupNamespaceURI method.");
       return String();
     }
     function = m_customResolver;

@@ -153,7 +153,7 @@ void XSLTProcessor::parseErrorFunc(void* userData, xmlError* error) {
   }
 
   console->addMessage(XMLMessageSource, LogMessageType, level, error->message,
-                      error->line, error->file);
+                      error->file, error->line);
 }
 
 // FIXME: There seems to be no way to control the ctxt pointer for loading here,

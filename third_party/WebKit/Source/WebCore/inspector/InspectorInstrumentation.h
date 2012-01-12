@@ -244,8 +244,8 @@ class InspectorInstrumentation {
                                   MessageType,
                                   MessageLevel,
                                   const String& message,
-                                  unsigned lineNumber,
-                                  const String&);
+                                  const String&,
+                                  unsigned lineNumber);
 #if ENABLE(WORKERS)
   static void addMessageToConsole(WorkerContext*,
                                   MessageSource,
@@ -259,8 +259,8 @@ class InspectorInstrumentation {
                                   MessageType,
                                   MessageLevel,
                                   const String& message,
-                                  unsigned lineNumber,
-                                  const String&);
+                                  const String&,
+                                  unsigned lineNumber);
 #endif
   static void consoleCount(Page*,
                            PassRefPtr<ScriptArguments>,
@@ -549,8 +549,8 @@ class InspectorInstrumentation {
                                       MessageType,
                                       MessageLevel,
                                       const String& message,
-                                      unsigned lineNumber,
-                                      const String& scriptId);
+                                      const String& scriptId,
+                                      unsigned lineNumber);
   static void consoleCountImpl(InstrumentingAgents*,
                                PassRefPtr<ScriptArguments>,
                                PassRefPtr<ScriptCallStack>);
