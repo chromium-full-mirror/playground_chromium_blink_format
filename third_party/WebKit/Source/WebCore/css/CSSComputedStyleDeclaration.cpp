@@ -139,10 +139,10 @@ static const int computedProperties[] = {
     CSSPropertyWebkitDashboardRegion,
 #endif
     CSSPropertyWebkitFlexOrder, CSSPropertyWebkitFlexPack,
-    CSSPropertyWebkitFlexItemAlign, CSSPropertyWebkitFlexDirection,
-    CSSPropertyWebkitFlexFlow, CSSPropertyWebkitFlexWrap,
-    CSSPropertyWebkitFontKerning, CSSPropertyWebkitFontSmoothing,
-    CSSPropertyWebkitFontVariantLigatures,
+    CSSPropertyWebkitFlexAlign, CSSPropertyWebkitFlexItemAlign,
+    CSSPropertyWebkitFlexDirection, CSSPropertyWebkitFlexFlow,
+    CSSPropertyWebkitFlexWrap, CSSPropertyWebkitFontKerning,
+    CSSPropertyWebkitFontSmoothing, CSSPropertyWebkitFontVariantLigatures,
 #if ENABLE(CSS_GRID_LAYOUT)
     CSSPropertyWebkitGridColumns, CSSPropertyWebkitGridRows,
 #endif
@@ -1698,7 +1698,12 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
                                        CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyWebkitFlexPack:
       return cssValuePool->createValue(style->flexPack());
+    case CSSPropertyWebkitFlexAlign:
+      return cssValuePool->createValue(style->flexAlign());
     case CSSPropertyWebkitFlexItemAlign:
+      if (m_node && m_node->parentNode() && style->flexItemAlign() == AlignAuto)
+        return cssValuePool->createValue(
+            m_node->parentNode()->computedStyle()->flexAlign());
       return cssValuePool->createValue(style->flexItemAlign());
     case CSSPropertyWebkitFlexDirection:
       return cssValuePool->createValue(style->flexDirection());

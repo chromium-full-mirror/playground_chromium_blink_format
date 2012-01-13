@@ -2012,10 +2012,15 @@ bool RenderBox::sizesToIntrinsicLogicalWidth(LogicalWidthType widthType) const {
   // In the case of columns that have a stretch alignment, we go ahead and
   // layout at the
   // stretched size to avoid an extra layout when applying alignment.
-  if (parent()->isFlexibleBox() &&
-      (!parent()->style()->isColumnFlexDirection() ||
-       style()->flexItemAlign() != AlignStretch))
-    return true;
+  if (parent()->isFlexibleBox()) {
+    if (!parent()->style()->isColumnFlexDirection())
+      return true;
+    EFlexAlign itemAlign = style()->flexItemAlign();
+    if (itemAlign != AlignStretch &&
+        (itemAlign != AlignAuto ||
+         parent()->style()->flexAlign() != AlignStretch))
+      return true;
+  }
 
   // Flexible horizontal boxes lay out children at their intrinsic widths.  Also
   // vertical boxes
