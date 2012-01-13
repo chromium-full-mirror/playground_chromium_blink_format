@@ -41,9 +41,8 @@ namespace WebCore {
 
 using namespace VectorMath;
 
-void AudioChannel::scale(double scale) {
-  float s = static_cast<float>(scale);
-  vsmul(data(), 1, &s, data(), 1, length());
+void AudioChannel::scale(float scale) {
+  vsmul(data(), 1, &scale, data(), 1, length());
 }
 
 void AudioChannel::copyFrom(const AudioChannel* sourceChannel) {

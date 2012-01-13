@@ -114,11 +114,11 @@ class AudioBus {
   static PassOwnPtr<AudioBus> createByMixingToMono(AudioBus* sourceBus);
 
   // Scales all samples by the same amount.
-  void scale(double scale);
+  void scale(float scale);
 
   // Master gain for this bus - used with sumWithGainFrom() below
-  void setGain(double gain) { m_busGain = gain; }
-  double gain() { return m_busGain; }
+  void setGain(float gain) { m_busGain = gain; }
+  float gain() { return m_busGain; }
 
   void reset() { m_isFirstTime = true; }  // for de-zippering
 
@@ -138,11 +138,11 @@ class AudioBus {
   // which is unique for every "stream" which will be summed to this bus.
   // This represents the dezippering memory.
   void copyWithGainFrom(const AudioBus& sourceBus,
-                        double* lastMixGain,
-                        double targetGain);
+                        float* lastMixGain,
+                        float targetGain);
   void sumWithGainFrom(const AudioBus& sourceBus,
-                       double* lastMixGain,
-                       double targetGain);
+                       float* lastMixGain,
+                       float targetGain);
 
   // Copies the sourceBus by scaling with sample-accurate gain values.
   void copyWithSampleAccurateGainValuesFrom(const AudioBus& sourceBus,
@@ -163,12 +163,12 @@ class AudioBus {
   AudioBus(){};
 
   void processWithGainFrom(const AudioBus& sourceBus,
-                           double* lastMixGain,
-                           double targetGain,
+                           float* lastMixGain,
+                           float targetGain,
                            bool sumToBus);
   void processWithGainFromMonoStereo(const AudioBus& sourceBus,
-                                     double* lastMixGain,
-                                     double targetGain,
+                                     float* lastMixGain,
+                                     float targetGain,
                                      bool sumToBus);
 
   size_t m_length;
@@ -177,7 +177,7 @@ class AudioBus {
 
   int m_layout;
 
-  double m_busGain;
+  float m_busGain;
   bool m_isFirstTime;
   float m_sampleRate;  // 0.0 if unknown or N/A
 };

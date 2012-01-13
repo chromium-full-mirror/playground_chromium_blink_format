@@ -157,7 +157,7 @@ class AudioBufferSourceNode : public AudioSourceNode {
   double totalPitchRate();
 
   // m_lastGain provides continuity when we dynamically adjust the gain.
-  double m_lastGain;
+  float m_lastGain;
 
   // We optionally keep track of a panner node which has a doppler shift that is
   // incorporated into the pitch rate.
