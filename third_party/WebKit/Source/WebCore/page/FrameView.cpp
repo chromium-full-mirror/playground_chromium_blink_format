@@ -138,7 +138,6 @@ FrameView::FrameView(Frame* frame)
       m_inLayoutParentView(false)
 #endif
       ,
-      m_hasPendingPostLayoutTasks(false),
       m_inSynchronousPostLayout(false),
       m_postLayoutTasksTimer(this, &FrameView::postLayoutTimerFired),
       m_isTransparent(false),
@@ -187,7 +186,7 @@ PassRefPtr<FrameView> FrameView::create(Frame* frame,
 }
 
 FrameView::~FrameView() {
-  if (m_hasPendingPostLayoutTasks) {
+  if (m_postLayoutTasksTimer.isActive()) {
     m_postLayoutTasksTimer.stop();
     m_actionScheduler->clear();
   }
@@ -233,7 +232,6 @@ void FrameView::reset() {
   m_layoutSchedulingEnabled = true;
   m_inLayout = false;
   m_inSynchronousPostLayout = false;
-  m_hasPendingPostLayoutTasks = false;
   m_layoutCount = 0;
   m_nestedLayoutCount = 0;
   m_postLayoutTasksTimer.stop();
@@ -1003,12 +1001,12 @@ void FrameView::layout(bool allowSubtree) {
                                                   false);
 
     if (!m_nestedLayoutCount && !m_inSynchronousPostLayout &&
-        m_hasPendingPostLayoutTasks && !inSubframeLayoutWithFrameFlattening) {
+        m_postLayoutTasksTimer.isActive() &&
+        !inSubframeLayoutWithFrameFlattening) {
       // This is a new top-level layout. If there are any remaining tasks from
       // the previous
       // layout, finish them now.
       m_inSynchronousPostLayout = true;
-      m_postLayoutTasksTimer.stop();
       performPostLayoutTasks();
       m_inSynchronousPostLayout = false;
     }
@@ -1205,7 +1203,7 @@ void FrameView::layout(bool allowSubtree) {
     updateOverflowStatus(layoutWidth() < contentsWidth(),
                          layoutHeight() < contentsHeight());
 
-  if (!m_hasPendingPostLayoutTasks) {
+  if (!m_postLayoutTasksTimer.isActive()) {
     if (!m_inSynchronousPostLayout) {
       if (inSubframeLayoutWithFrameFlattening) {
         if (RenderView* root = rootRenderer(this))
@@ -1218,7 +1216,7 @@ void FrameView::layout(bool allowSubtree) {
       }
     }
 
-    if (!m_hasPendingPostLayoutTasks &&
+    if (!m_postLayoutTasksTimer.isActive() &&
         (needsLayout() || m_inSynchronousPostLayout ||
          inSubframeLayoutWithFrameFlattening)) {
       // If we need layout or are already in a synchronous call to
@@ -1228,7 +1226,6 @@ void FrameView::layout(bool allowSubtree) {
       // can make us need to update again, and we can get stuck in a nasty cycle
       // unless
       // we call it through the timer here.
-      m_hasPendingPostLayoutTasks = true;
       m_postLayoutTasksTimer.startOneShot(0);
       if (needsLayout()) {
         m_actionScheduler->pause();
@@ -2124,8 +2121,6 @@ void FrameView::setNeedsLayout() {
 }
 
 void FrameView::unscheduleRelayout() {
-  m_postLayoutTasksTimer.stop();
-
   if (!m_layoutTimer.isActive())
     return;
 
@@ -2306,15 +2301,14 @@ bool FrameView::updateWidgets() {
 }
 
 void FrameView::flushAnyPendingPostLayoutTasks() {
-  if (!m_hasPendingPostLayoutTasks)
+  if (!m_postLayoutTasksTimer.isActive())
     return;
 
-  m_postLayoutTasksTimer.stop();
   performPostLayoutTasks();
 }
 
 void FrameView::performPostLayoutTasks() {
-  m_hasPendingPostLayoutTasks = false;
+  m_postLayoutTasksTimer.stop();
 
   m_frame->selection()->setCaretRectNeedsUpdate();
   m_frame->selection()->updateAppearance();
