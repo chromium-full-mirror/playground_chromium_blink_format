@@ -128,6 +128,12 @@ void vsma(const float* sourceP,
             framesToProcess);
 }
 
+void vsvesq(const float* sourceP,
+            int sourceStride,
+            float* sumP,
+            size_t framesToProcess) {
+  vDSP_svesq(const_cast<float*>(sourceP), sourceStride, sumP, framesToProcess);
+}
 #else
 
 void vsma(const float* sourceP,
@@ -469,6 +475,22 @@ void zvmul(const float* real1P,
   }
 }
 
+void vsvesq(const float* sourceP,
+            int sourceStride,
+            float* sumP,
+            size_t framesToProcess) {
+  // FIXME: optimize for SSE
+  int n = framesToProcess;
+  float sum = 0;
+  while (n--) {
+    float sample = *sourceP;
+    sum += sample * sample;
+    sourceP += sourceStride;
+  }
+
+  ASSERT(sumP);
+  *sumP = sum;
+}
 #endif  // OS(DARWIN)
 
 }  // namespace VectorMath

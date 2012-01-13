@@ -57,6 +57,12 @@ void vadd(const float* source1P,
           int destStride,
           size_t framesToProcess);
 
+// Sums the squares of a float vector's elements.
+void vsvesq(const float* sourceP,
+            int sourceStride,
+            float* sumP,
+            size_t framesToProcess);
+
 // For an element-by-element multiply of two float vectors.
 void vmul(const float* source1P,
           int sourceStride1,
