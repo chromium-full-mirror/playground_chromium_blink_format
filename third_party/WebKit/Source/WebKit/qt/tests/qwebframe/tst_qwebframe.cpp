@@ -2083,9 +2083,12 @@ void tst_QWebFrame::enumerate_data() {
                                      << "dp1"
                                      << "dp2"
                                      << "dp3"
-                                     // inherited slots
+                                     // inherited signals and slots
                                      << "destroyed(QObject*)"
                                      << "destroyed()"
+#if QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
+                                     << "objectNameChanged(QString)"
+#endif
                                      << "deleteLater()"
                                      // not included because it's private:
                                      // << "_q_reregisterTimers(void*)"
