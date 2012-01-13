@@ -97,7 +97,6 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
   virtual void onVersionChange(const String& requestedVersion);
 
   // ActiveDOMObject
-  virtual bool hasPendingActivity() const OVERRIDE;
   virtual void stop() OVERRIDE;
 
   // EventTarget
