@@ -223,10 +223,6 @@ class JSValue {
            const Identifier& propertyName,
            JSValue,
            PutPropertySlot&);
-  void putDirect(ExecState*,
-                 const Identifier& propertyName,
-                 JSValue,
-                 PutPropertySlot&);
   void put(ExecState*, unsigned propertyName, JSValue);
 
   JSObject* toThisObject(ExecState*) const;

@@ -233,9 +233,8 @@ bool JSFunction::getOwnPropertySlot(JSCell* cell,
       prototype->putDirect(exec->globalData(),
                            exec->propertyNames().constructor, thisObject,
                            DontEnum);
-      PutPropertySlot slot;
       thisObject->putDirect(exec->globalData(), exec->propertyNames().prototype,
-                            prototype, DontDelete | DontEnum, false, slot);
+                            prototype, DontDelete | DontEnum);
       location = thisObject->getDirectLocation(exec->globalData(),
                                                exec->propertyNames().prototype);
     }
