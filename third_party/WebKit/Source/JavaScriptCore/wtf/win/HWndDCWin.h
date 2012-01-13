@@ -34,6 +34,9 @@ class HWndDC {
  public:
   explicit HWndDC(HWND hwnd) : m_hwnd(hwnd), m_hdc(::GetDC(hwnd)) {}
 
+  HWndDC(HWND hwnd, HRGN hrgnClip, DWORD flags)
+      : m_hwnd(hwnd), m_hdc(::GetDCEx(hwnd, hrgnClip, flags)) {}
+
   ~HWndDC() {
     if (m_hdc)
       ::ReleaseDC(m_hwnd, m_hdc);
