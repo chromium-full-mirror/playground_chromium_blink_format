@@ -1054,7 +1054,7 @@ JSValue Interpreter::execute(ProgramExecutable* program,
                                            JSONPPath[0].m_pathEntryName,
                                            JSONPValue, slot);
         } else
-          globalObject->methodTable()->putWithAttributes(
+          globalObject->methodTable()->putDirectVirtual(
               globalObject, callFrame, JSONPPath[0].m_pathEntryName, JSONPValue,
               DontEnum | DontDelete);
         // var declarations return undefined

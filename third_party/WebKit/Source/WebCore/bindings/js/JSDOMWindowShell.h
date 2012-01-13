@@ -99,11 +99,11 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
                   const JSC::Identifier& propertyName,
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
-  static void putWithAttributes(JSC::JSObject*,
-                                JSC::ExecState*,
-                                const JSC::Identifier& propertyName,
-                                JSC::JSValue,
-                                unsigned attributes);
+  static void putDirectVirtual(JSC::JSObject*,
+                               JSC::ExecState*,
+                               const JSC::Identifier& propertyName,
+                               JSC::JSValue,
+                               unsigned attributes);
   static bool deleteProperty(JSC::JSCell*,
                              JSC::ExecState*,
                              const JSC::Identifier& propertyName);

@@ -124,14 +124,14 @@ void JSDOMWindowShell::put(JSCell* cell,
                                            propertyName, value, slot);
 }
 
-void JSDOMWindowShell::putWithAttributes(JSObject* object,
-                                         ExecState* exec,
-                                         const Identifier& propertyName,
-                                         JSValue value,
-                                         unsigned attributes) {
+void JSDOMWindowShell::putDirectVirtual(JSObject* object,
+                                        ExecState* exec,
+                                        const Identifier& propertyName,
+                                        JSValue value,
+                                        unsigned attributes) {
   JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(object);
-  thisObject->window()->putWithAttributes(thisObject->window(), exec,
-                                          propertyName, value, attributes);
+  thisObject->window()->putDirectVirtual(thisObject->window(), exec,
+                                         propertyName, value, attributes);
 }
 
 bool JSDOMWindowShell::defineOwnProperty(JSC::JSObject* object,

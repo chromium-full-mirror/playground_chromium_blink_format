@@ -129,17 +129,14 @@ JSObject* addErrorInfo(JSGlobalData* globalData,
   const UString& sourceURL = source.provider()->url();
 
   if (line != -1)
-    error->putWithAttributes(globalData,
-                             Identifier(globalData, linePropertyName),
-                             jsNumber(line), ReadOnly | DontDelete);
+    error->putDirect(*globalData, Identifier(globalData, linePropertyName),
+                     jsNumber(line), ReadOnly | DontDelete);
   if (sourceID != -1)
-    error->putWithAttributes(globalData,
-                             Identifier(globalData, sourceIdPropertyName),
-                             jsNumber((double)sourceID), ReadOnly | DontDelete);
+    error->putDirect(*globalData, Identifier(globalData, sourceIdPropertyName),
+                     jsNumber((double)sourceID), ReadOnly | DontDelete);
   if (!sourceURL.isNull())
-    error->putWithAttributes(
-        globalData, Identifier(globalData, sourceURLPropertyName),
-        jsString(globalData, sourceURL), ReadOnly | DontDelete);
+    error->putDirect(*globalData, Identifier(globalData, sourceURLPropertyName),
+                     jsString(globalData, sourceURL), ReadOnly | DontDelete);
 
   return error;
 }

@@ -129,7 +129,7 @@ struct MethodTable {
                                                const Identifier& propertyName,
                                                JSValue,
                                                unsigned attributes);
-  PutWithAttributesFunctionPtr putWithAttributes;
+  PutWithAttributesFunctionPtr putDirectVirtual;
 
   typedef bool (*DefineOwnPropertyFunctionPtr)(JSObject*,
                                                ExecState*,
@@ -185,7 +185,7 @@ struct MethodTable {
       &ClassName::getPropertyNames,          \
       &ClassName::className,                 \
       &ClassName::hasInstance,               \
-      &ClassName::putWithAttributes,         \
+      &ClassName::putDirectVirtual,          \
       &ClassName::defineOwnProperty,         \
       &ClassName::getOwnPropertyDescriptor,  \
   },                                         \

@@ -174,8 +174,8 @@ void JSObject::put(JSCell* cell,
        obj = asObject(prototype)) {
     prototype = obj->prototype();
     if (prototype.isNull()) {
-      if (!thisObject->putDirectInternal(globalData, propertyName, value, 0,
-                                         true, slot, getJSFunction(value)) &&
+      if (!thisObject->putDirectInternal<PutModePut>(
+              globalData, propertyName, value, 0, slot, getJSFunction(value)) &&
           slot.isStrictMode())
         throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
       return;
@@ -225,8 +225,8 @@ void JSObject::put(JSCell* cell,
       break;
   }
 
-  if (!thisObject->putDirectInternal(globalData, propertyName, value, 0, true,
-                                     slot, getJSFunction(value)) &&
+  if (!thisObject->putDirectInternal<PutModePut>(
+          globalData, propertyName, value, 0, slot, getJSFunction(value)) &&
       slot.isStrictMode())
     throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
   return;
@@ -242,23 +242,15 @@ void JSObject::putByIndex(JSCell* cell,
       thisObject, exec, Identifier::from(exec, propertyName), value, slot);
 }
 
-void JSObject::putWithAttributes(JSObject* object,
-                                 ExecState* exec,
-                                 const Identifier& propertyName,
-                                 JSValue value,
-                                 unsigned attributes) {
+void JSObject::putDirectVirtual(JSObject* object,
+                                ExecState* exec,
+                                const Identifier& propertyName,
+                                JSValue value,
+                                unsigned attributes) {
   PutPropertySlot slot;
-  object->putDirectInternal(exec->globalData(), propertyName, value, attributes,
-                            true, slot, getJSFunction(value));
-}
-
-void JSObject::putWithAttributes(JSGlobalData* globalData,
-                                 const Identifier& propertyName,
-                                 JSValue value,
-                                 unsigned attributes) {
-  PutPropertySlot slot;
-  putDirectInternal(*globalData, propertyName, value, attributes, true, slot,
-                    getJSFunction(value));
+  object->putDirectInternal<PutModeDefineOwnProperty>(
+      exec->globalData(), propertyName, value, attributes, slot,
+      getJSFunction(value));
 }
 
 bool JSObject::hasProperty(ExecState* exec,
@@ -413,8 +405,8 @@ void JSObject::defineGetter(JSObject* thisObject,
   JSGlobalData& globalData = exec->globalData();
   PutPropertySlot slot;
   GetterSetter* getterSetter = GetterSetter::create(exec);
-  thisObject->putDirectInternal(globalData, propertyName, getterSetter,
-                                attributes | Accessor, true, slot, 0);
+  thisObject->putDirectInternal<PutModeDefineOwnProperty>(
+      globalData, propertyName, getterSetter, attributes | Accessor, slot, 0);
 
   // putDirect will change our Structure if we add a new property. For
   // getters and setters, though, we also need to change our Structure
@@ -440,8 +432,8 @@ void JSObject::initializeGetterSetterProperty(ExecState* exec,
 
   JSGlobalData& globalData = exec->globalData();
   PutPropertySlot slot;
-  putDirectInternal(globalData, propertyName, getterSetter, attributes, true,
-                    slot, 0);
+  putDirectInternal<PutModeDefineOwnProperty>(
+      globalData, propertyName, getterSetter, attributes, slot, 0);
 
   // putDirect will change our Structure if we add a new property. For
   // getters and setters, though, we also need to change our Structure
@@ -473,8 +465,9 @@ void JSObject::defineSetter(JSObject* thisObject,
 
   PutPropertySlot slot;
   GetterSetter* getterSetter = GetterSetter::create(exec);
-  thisObject->putDirectInternal(exec->globalData(), propertyName, getterSetter,
-                                attributes | Accessor, true, slot, 0);
+  thisObject->putDirectInternal<PutModeDefineOwnProperty>(
+      exec->globalData(), propertyName, getterSetter, attributes | Accessor,
+      slot, 0);
 
   // putDirect will change our Structure if we add a new property. For
   // getters and setters, though, we also need to change our Structure
@@ -790,8 +783,8 @@ static bool putDescriptor(ExecState* exec,
         attributes |= Accessor;
         accessor->setSetter(exec->globalData(), oldDescriptor.setterObject());
       }
-      target->methodTable()->putWithAttributes(target, exec, propertyName,
-                                               accessor, attributes);
+      target->methodTable()->putDirectVirtual(target, exec, propertyName,
+                                              accessor, attributes);
       return true;
     }
     JSValue newValue = jsUndefined();
@@ -799,8 +792,8 @@ static bool putDescriptor(ExecState* exec,
       newValue = descriptor.value();
     else if (oldDescriptor.value())
       newValue = oldDescriptor.value();
-    target->methodTable()->putWithAttributes(target, exec, propertyName,
-                                             newValue, attributes & ~Accessor);
+    target->methodTable()->putDirectVirtual(target, exec, propertyName,
+                                            newValue, attributes & ~Accessor);
     return true;
   }
   attributes &= ~ReadOnly;

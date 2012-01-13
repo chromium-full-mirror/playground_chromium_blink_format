@@ -50,11 +50,11 @@ class JSVariableObject : public JSNonFinalObject {
 
   static void destroy(JSCell*);
 
-  static NO_RETURN_DUE_TO_ASSERT void putWithAttributes(JSObject*,
-                                                        ExecState*,
-                                                        const Identifier&,
-                                                        JSValue,
-                                                        unsigned attributes);
+  static NO_RETURN_DUE_TO_ASSERT void putDirectVirtual(JSObject*,
+                                                       ExecState*,
+                                                       const Identifier&,
+                                                       JSValue,
+                                                       unsigned attributes);
 
   static bool deleteProperty(JSCell*, ExecState*, const Identifier&);
   static void getOwnPropertyNames(JSObject*,

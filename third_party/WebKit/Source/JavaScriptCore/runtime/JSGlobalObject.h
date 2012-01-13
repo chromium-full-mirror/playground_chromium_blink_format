@@ -211,11 +211,11 @@ class JSGlobalObject : public JSVariableObject {
                   JSValue,
                   PutPropertySlot&);
 
-  static void putWithAttributes(JSObject*,
-                                ExecState*,
-                                const Identifier& propertyName,
-                                JSValue,
-                                unsigned attributes);
+  static void putDirectVirtual(JSObject*,
+                               ExecState*,
+                               const Identifier& propertyName,
+                               JSValue,
+                               unsigned attributes);
 
   static void defineGetter(JSObject*,
                            ExecState*,

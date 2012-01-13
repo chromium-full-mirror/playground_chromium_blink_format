@@ -188,7 +188,7 @@ class JSCell {
                           ExecState*,
                           JSValue,
                           JSValue prototypeProperty);
-  static NO_RETURN_DUE_TO_ASSERT void putWithAttributes(
+  static NO_RETURN_DUE_TO_ASSERT void putDirectVirtual(
       JSObject*,
       ExecState*,
       const Identifier& propertyName,

@@ -86,13 +86,13 @@ void DebuggerActivation::put(JSCell* cell,
                                                exec, propertyName, value, slot);
 }
 
-void DebuggerActivation::putWithAttributes(JSObject* object,
-                                           ExecState* exec,
-                                           const Identifier& propertyName,
-                                           JSValue value,
-                                           unsigned attributes) {
+void DebuggerActivation::putDirectVirtual(JSObject* object,
+                                          ExecState* exec,
+                                          const Identifier& propertyName,
+                                          JSValue value,
+                                          unsigned attributes) {
   DebuggerActivation* thisObject = jsCast<DebuggerActivation*>(object);
-  thisObject->m_activation->methodTable()->putWithAttributes(
+  thisObject->m_activation->methodTable()->putDirectVirtual(
       thisObject->m_activation.get(), exec, propertyName, value, attributes);
 }
 
