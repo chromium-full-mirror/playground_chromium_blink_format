@@ -2093,7 +2093,7 @@ DEFINE_STUB_FUNCTION(void, optimize_from_loop) {
   printf(
       "Entered optimize_from_loop with executeCounter = %d, "
       "reoptimizationRetryCounter = %u, optimizationDelayCounter = %u\n",
-      codeBlock->executeCounter(), codeBlock->reoptimizationRetryCounter(),
+      codeBlock->jitExecuteCounter(), codeBlock->reoptimizationRetryCounter(),
       codeBlock->optimizationDelayCounter());
 #endif
 
@@ -2219,7 +2219,7 @@ DEFINE_STUB_FUNCTION(void, optimize_from_ret) {
   printf(
       "Entered optimize_from_ret with executeCounter = %d, "
       "reoptimizationRetryCounter = %u, optimizationDelayCounter = %u\n",
-      codeBlock->executeCounter(), codeBlock->reoptimizationRetryCounter(),
+      codeBlock->jitExecuteCounter(), codeBlock->reoptimizationRetryCounter(),
       codeBlock->optimizationDelayCounter());
 #endif
 
