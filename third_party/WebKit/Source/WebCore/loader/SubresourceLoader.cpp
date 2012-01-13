@@ -193,7 +193,7 @@ void SubresourceLoader::didReceiveResponse(const ResourceResponse& response) {
       memoryCache()->revalidationSucceeded(m_resource, response);
       if (!reachedTerminalState()) {
         ResourceLoader::didReceiveResponse(response);
-        didFinishLoading(currentTime());
+        didFinishLoading(monotonicallyIncreasingTime());
       }
       return;
     }
