@@ -26,7 +26,7 @@
 #ifndef WebGLBuffer_h
 #define WebGLBuffer_h
 
-#include "WebGLObject.h"
+#include "WebGLSharedObject.h"
 
 #include <wtf/ArrayBuffer.h>
 #include <wtf/Forward.h>
@@ -35,9 +35,9 @@
 
 namespace WebCore {
 
-class WebGLBuffer : public WebGLObject {
+class WebGLBuffer : public WebGLSharedObject {
  public:
-  virtual ~WebGLBuffer() { deleteObject(); }
+  virtual ~WebGLBuffer();
 
   static PassRefPtr<WebGLBuffer> create(WebGLRenderingContext*);
 
@@ -66,7 +66,7 @@ class WebGLBuffer : public WebGLObject {
  protected:
   WebGLBuffer(WebGLRenderingContext*);
 
-  virtual void deleteObjectImpl(Platform3DObject o);
+  virtual void deleteObjectImpl(GraphicsContext3D*, Platform3DObject);
 
  private:
   virtual bool isBuffer() const { return true; }

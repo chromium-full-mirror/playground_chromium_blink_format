@@ -29,6 +29,7 @@
 
 #include "WebGLShader.h"
 
+#include "WebGLContextGroup.h"
 #include "WebGLRenderingContext.h"
 
 namespace WebCore {
@@ -39,12 +40,17 @@ PassRefPtr<WebGLShader> WebGLShader::create(WebGLRenderingContext* ctx,
 }
 
 WebGLShader::WebGLShader(WebGLRenderingContext* ctx, GC3Denum type)
-    : WebGLObject(ctx), m_type(type), m_source("") {
-  setObject(context()->graphicsContext3D()->createShader(type));
+    : WebGLSharedObject(ctx), m_type(type), m_source("") {
+  setObject(ctx->graphicsContext3D()->createShader(type));
 }
 
-void WebGLShader::deleteObjectImpl(Platform3DObject object) {
-  context()->graphicsContext3D()->deleteShader(object);
+WebGLShader::~WebGLShader() {
+  deleteObject(0);
+}
+
+void WebGLShader::deleteObjectImpl(GraphicsContext3D* context3d,
+                                   Platform3DObject object) {
+  context3d->deleteShader(object);
 }
 }
 
