@@ -483,11 +483,14 @@ class RenderLayer : public ScrollableArea
     PaintLayerAppliedTransform = 1 << 1,
     PaintLayerTemporaryClipRects = 1 << 2,
     PaintLayerPaintingReflection = 1 << 3,
-    PaintLayerPaintingOverlayScrollbars = 1 << 4
-#if ENABLE(CSS_FILTERS)
-    ,
-    PaintLayerAppliedFilters = 1 << 5
-#endif
+    PaintLayerPaintingOverlayScrollbars = 1 << 4,
+    PaintLayerPaintingCompositingBackgroundPhase = 1 << 5,
+    PaintLayerPaintingCompositingForegroundPhase = 1 << 6,
+    PaintLayerPaintingCompositingMaskPhase = 1 << 7,
+    PaintLayerPaintingCompositingAllPhases =
+        (PaintLayerPaintingCompositingBackgroundPhase |
+         PaintLayerPaintingCompositingForegroundPhase |
+         PaintLayerPaintingCompositingMaskPhase)
   };
 
   typedef unsigned PaintLayerFlags;
@@ -704,6 +707,14 @@ class RenderLayer : public ScrollableArea
                   RenderRegion* = 0,
                   OverlapTestRequestMap* = 0,
                   PaintLayerFlags = 0);
+  void paintLayerContentsAndReflection(RenderLayer* rootLayer,
+                                       GraphicsContext*,
+                                       const LayoutRect& paintDirtyRect,
+                                       PaintBehavior,
+                                       RenderObject* paintingRoot,
+                                       RenderRegion* = 0,
+                                       OverlapTestRequestMap* = 0,
+                                       PaintLayerFlags = 0);
   void paintLayerContents(RenderLayer* rootLayer,
                           GraphicsContext*,
                           const LayoutRect& paintDirtyRect,
