@@ -28,10 +28,15 @@
 #include "ShadowContentElement.h"
 
 #include "HTMLNames.h"
+#include "QualifiedName.h"
+#include "ShadowContentSelectorQuery.h"
 #include "ShadowInclusionSelector.h"
 #include "ShadowRoot.h"
+#include <wtf/StdLibExtras.h>
 
 namespace WebCore {
+
+using HTMLNames::selectAttr;
 
 PassRefPtr<ShadowContentElement> ShadowContentElement::create(
     Document* document) {
@@ -75,7 +80,11 @@ void ShadowContentElement::detach() {
   StyledElement::detach();
 }
 
-bool ShadowContentElement::shouldInclude(Node*) {
-  return true;
+const AtomicString& ShadowContentElement::select() const {
+  return getAttribute(selectAttr);
+}
+
+void ShadowContentElement::setSelect(const AtomicString& selectValue) {
+  setAttribute(selectAttr, selectValue);
 }
 }
