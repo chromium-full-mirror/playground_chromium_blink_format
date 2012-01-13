@@ -52,9 +52,7 @@ IntentRequest::IntentRequest(ScriptExecutionContext* context,
     : ActiveDOMObject(context, this),
       m_intent(intent),
       m_successCallback(successCallback),
-      m_errorCallback(errorCallback) {
-  setPendingActivity(this);
-}
+      m_errorCallback(errorCallback) {}
 
 void IntentRequest::contextDestroyed() {
   ContextDestructionObserver::contextDestroyed();
@@ -78,7 +76,6 @@ void IntentRequest::postResult(SerializedScriptValue* data) {
 
   m_successCallback.clear();
   m_errorCallback.clear();
-  unsetPendingActivity(this);
 }
 
 void IntentRequest::postFailure(SerializedScriptValue* data) {
@@ -92,7 +89,6 @@ void IntentRequest::postFailure(SerializedScriptValue* data) {
 
   m_successCallback.clear();
   m_errorCallback.clear();
-  unsetPendingActivity(this);
 }
 
 }  // namespace WebCore
