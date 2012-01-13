@@ -179,7 +179,7 @@ namespace WTF {
 
 namespace Internal {
 #if !ENABLE(WTF_MALLOC_VALIDATION)
-void fastMallocMatchFailed(void*);
+WTF_EXPORT_PRIVATE void fastMallocMatchFailed(void*);
 #else
 COMPILE_ASSERT(((sizeof(ValidationHeader) % sizeof(AllocAlignmentInteger)) ==
                 0),
@@ -394,7 +394,7 @@ size_t fastMallocSize(const void* p) {
 // FastMalloc is disabled.
 // It will never be used in this case, so it's type and value are less
 // interesting than its presence.
-extern "C" const int jscore_fastmalloc_introspection = 0;
+extern "C" WTF_EXPORT_PRIVATE const int jscore_fastmalloc_introspection = 0;
 #endif
 
 #else  // FORCE_SYSTEM_MALLOC

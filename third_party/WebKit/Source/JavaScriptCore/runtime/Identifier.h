@@ -69,14 +69,14 @@ class Identifier {
     return Identifier(globalData, add8(globalData, s, length));
   }
 
-  static Identifier from(ExecState* exec, unsigned y);
-  static Identifier from(ExecState* exec, int y);
+  JS_EXPORT_PRIVATE static Identifier from(ExecState* exec, unsigned y);
+  JS_EXPORT_PRIVATE static Identifier from(ExecState* exec, int y);
   static Identifier from(ExecState* exec, double y);
   static Identifier from(JSGlobalData*, unsigned y);
   static Identifier from(JSGlobalData*, int y);
   static Identifier from(JSGlobalData*, double y);
 
-  static uint32_t toUInt32(const UString&, bool& ok);
+  JS_EXPORT_PRIVATE static uint32_t toUInt32(const UString&, bool& ok);
   uint32_t toUInt32(bool& ok) const { return toUInt32(m_string, ok); }
   unsigned toArrayIndex(bool& ok) const;
 
@@ -101,7 +101,7 @@ class Identifier {
     return ::equal(a, b);
   }
 
-  static PassRefPtr<StringImpl> add(
+  JS_EXPORT_PRIVATE static PassRefPtr<StringImpl> add(
       ExecState*,
       const char*);  // Only to be used with string literals.
   static PassRefPtr<StringImpl> add(
@@ -145,11 +145,13 @@ class Identifier {
     return addSlowCase(globalData, r);
   }
 
-  static PassRefPtr<StringImpl> addSlowCase(ExecState*, StringImpl* r);
-  static PassRefPtr<StringImpl> addSlowCase(JSGlobalData*, StringImpl* r);
+  JS_EXPORT_PRIVATE static PassRefPtr<StringImpl> addSlowCase(ExecState*,
+                                                              StringImpl* r);
+  JS_EXPORT_PRIVATE static PassRefPtr<StringImpl> addSlowCase(JSGlobalData*,
+                                                              StringImpl* r);
 
-  static void checkCurrentIdentifierTable(ExecState*);
-  static void checkCurrentIdentifierTable(JSGlobalData*);
+  JS_EXPORT_PRIVATE static void checkCurrentIdentifierTable(ExecState*);
+  JS_EXPORT_PRIVATE static void checkCurrentIdentifierTable(JSGlobalData*);
 };
 
 template <>

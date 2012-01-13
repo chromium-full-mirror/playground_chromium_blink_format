@@ -86,13 +86,14 @@ class Structure : public JSCell {
  public:
   static void dumpStatistics();
 
-  static Structure* addPropertyTransition(JSGlobalData&,
-                                          Structure*,
-                                          const Identifier& propertyName,
-                                          unsigned attributes,
-                                          JSCell* specificValue,
-                                          size_t& offset);
-  static Structure* addPropertyTransitionToExistingStructure(
+  JS_EXPORT_PRIVATE static Structure* addPropertyTransition(
+      JSGlobalData&,
+      Structure*,
+      const Identifier& propertyName,
+      unsigned attributes,
+      JSCell* specificValue,
+      size_t& offset);
+  JS_EXPORT_PRIVATE static Structure* addPropertyTransitionToExistingStructure(
       Structure*,
       const Identifier& propertyName,
       unsigned attributes,
@@ -102,12 +103,10 @@ class Structure : public JSCell {
                                              Structure*,
                                              const Identifier& propertyName,
                                              size_t& offset);
-  static Structure* changePrototypeTransition(JSGlobalData&,
-                                              Structure*,
-                                              JSValue prototype);
-  static Structure* despecifyFunctionTransition(JSGlobalData&,
-                                                Structure*,
-                                                const Identifier&);
+  JS_EXPORT_PRIVATE static Structure*
+  changePrototypeTransition(JSGlobalData&, Structure*, JSValue prototype);
+  JS_EXPORT_PRIVATE static Structure*
+  despecifyFunctionTransition(JSGlobalData&, Structure*, const Identifier&);
   static Structure* attributeChangeTransition(JSGlobalData&,
                                               Structure*,
                                               const Identifier& propertyName,
@@ -129,10 +128,11 @@ class Structure : public JSCell {
   static void destroy(JSCell*);
 
   // These should be used with caution.
-  size_t addPropertyWithoutTransition(JSGlobalData&,
-                                      const Identifier& propertyName,
-                                      unsigned attributes,
-                                      JSCell* specificValue);
+  JS_EXPORT_PRIVATE size_t
+  addPropertyWithoutTransition(JSGlobalData&,
+                               const Identifier& propertyName,
+                               unsigned attributes,
+                               JSCell* specificValue);
   size_t removePropertyWithoutTransition(JSGlobalData&,
                                          const Identifier& propertyName);
   void setPrototypeWithoutTransition(JSGlobalData& globalData,
@@ -182,10 +182,10 @@ class Structure : public JSCell {
 
   size_t get(JSGlobalData&, const Identifier& propertyName);
   size_t get(JSGlobalData&, const UString& name);
-  size_t get(JSGlobalData&,
-             StringImpl* propertyName,
-             unsigned& attributes,
-             JSCell*& specificValue);
+  JS_EXPORT_PRIVATE size_t get(JSGlobalData&,
+                               StringImpl* propertyName,
+                               unsigned& attributes,
+                               JSCell*& specificValue);
   size_t get(JSGlobalData& globalData,
              const Identifier& propertyName,
              unsigned& attributes,
@@ -208,8 +208,9 @@ class Structure : public JSCell {
     return m_propertyTable ? m_propertyTable->isEmpty() : m_offset == noOffset;
   }
 
-  void despecifyDictionaryFunction(JSGlobalData&,
-                                   const Identifier& propertyName);
+  JS_EXPORT_PRIVATE void despecifyDictionaryFunction(
+      JSGlobalData&,
+      const Identifier& propertyName);
   void disableSpecificFunctionTracking() {
     m_specificFunctionThrashCount = maxSpecificFunctionThrashCount;
   }
@@ -254,11 +255,11 @@ class Structure : public JSCell {
   static JS_EXPORTDATA const ClassInfo s_info;
 
  private:
-  Structure(JSGlobalData&,
-            JSGlobalObject*,
-            JSValue prototype,
-            const TypeInfo&,
-            const ClassInfo*);
+  JS_EXPORT_PRIVATE Structure(JSGlobalData&,
+                              JSGlobalObject*,
+                              JSValue prototype,
+                              const TypeInfo&,
+                              const ClassInfo*);
   Structure(JSGlobalData&);
   Structure(JSGlobalData&, const Structure*);
 
@@ -296,7 +297,7 @@ class Structure : public JSCell {
   PassOwnPtr<PropertyTable> copyPropertyTable(JSGlobalData&, Structure* owner);
   PassOwnPtr<PropertyTable> copyPropertyTableForPinning(JSGlobalData&,
                                                         Structure* owner);
-  void materializePropertyMap(JSGlobalData&);
+  JS_EXPORT_PRIVATE void materializePropertyMap(JSGlobalData&);
   void materializePropertyMapIfNecessary(JSGlobalData& globalData) {
     ASSERT(structure()->classInfo() == &s_info);
     if (!m_propertyTable && m_previous)

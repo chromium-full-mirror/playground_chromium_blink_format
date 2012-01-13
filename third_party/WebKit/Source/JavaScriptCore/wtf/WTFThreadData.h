@@ -80,8 +80,8 @@ class WTFThreadData {
   WTF_MAKE_NONCOPYABLE(WTFThreadData);
 
  public:
-  WTFThreadData();
-  ~WTFThreadData();
+  WTF_EXPORT_PRIVATE WTFThreadData();
+  WTF_EXPORT_PRIVATE ~WTFThreadData();
 
   AtomicStringTable* atomicStringTable() { return m_atomicStringTable; }
 

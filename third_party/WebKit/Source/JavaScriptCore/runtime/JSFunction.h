@@ -40,7 +40,8 @@ class SpeculativeJIT;
 class JITCompiler;
 }
 
-EncodedJSValue JSC_HOST_CALL callHostFunctionAsConstructor(ExecState*);
+JS_EXPORT_PRIVATE EncodedJSValue JSC_HOST_CALL
+callHostFunctionAsConstructor(ExecState*);
 
 class JSFunction : public JSNonFinalObject {
   friend class JIT;
@@ -51,7 +52,7 @@ class JSFunction : public JSNonFinalObject {
  public:
   typedef JSNonFinalObject Base;
 
-  static JSFunction* create(
+  JS_EXPORT_PRIVATE static JSFunction* create(
       ExecState*,
       JSGlobalObject*,
       int length,
@@ -77,7 +78,7 @@ class JSFunction : public JSNonFinalObject {
 
   static void destroy(JSCell*);
 
-  const UString& name(ExecState*);
+  JS_EXPORT_PRIVATE const UString& name(ExecState*);
   const UString displayName(ExecState*);
   const UString calculatedDisplayName(ExecState*);
 
@@ -102,7 +103,7 @@ class JSFunction : public JSNonFinalObject {
   inline bool isHostFunction() const;
   FunctionExecutable* jsExecutable() const;
 
-  const SourceCode* sourceCode() const;
+  JS_EXPORT_PRIVATE const SourceCode* sourceCode() const;
 
   static JS_EXPORTDATA const ClassInfo s_info;
 
@@ -134,7 +135,7 @@ class JSFunction : public JSNonFinalObject {
       OverridesVisitChildren | OverridesGetPropertyNames |
       JSObject::StructureFlags;
 
-  JSFunction(ExecState*, JSGlobalObject*, Structure*);
+  JS_EXPORT_PRIVATE JSFunction(ExecState*, JSGlobalObject*, Structure*);
   JSFunction(ExecState*, FunctionExecutable*, ScopeChainNode*);
 
   void finishCreation(ExecState*,
@@ -169,7 +170,7 @@ class JSFunction : public JSNonFinalObject {
   static void visitChildren(JSCell*, SlotVisitor&);
 
  private:
-  bool isHostFunctionNonInline() const;
+  JS_EXPORT_PRIVATE bool isHostFunctionNonInline() const;
 
   static JSValue argumentsGetter(ExecState*, JSValue, const Identifier&);
   static JSValue callerGetter(ExecState*, JSValue, const Identifier&);

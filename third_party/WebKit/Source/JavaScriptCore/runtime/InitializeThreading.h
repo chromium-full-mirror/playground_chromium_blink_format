@@ -35,7 +35,7 @@ namespace JSC {
 // repeatedly.
 // Darwin is an exception to this rule: it is OK to call this function from any
 // thread, even reentrantly.
-void initializeThreading();
+JS_EXPORT_PRIVATE void initializeThreading();
 }
 
 #endif  // InitializeThreading_h

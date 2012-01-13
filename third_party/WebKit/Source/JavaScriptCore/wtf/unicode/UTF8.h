@@ -64,22 +64,23 @@ typedef enum {
 // to the replacement character; otherwise (when the flag is set to strict)
 // they constitute an error.
 
-ConversionResult convertUTF8ToUTF16(const char** sourceStart,
-                                    const char* sourceEnd,
-                                    UChar** targetStart,
-                                    UChar* targetEnd,
-                                    bool strict = true);
+WTF_EXPORT_PRIVATE ConversionResult convertUTF8ToUTF16(const char** sourceStart,
+                                                       const char* sourceEnd,
+                                                       UChar** targetStart,
+                                                       UChar* targetEnd,
+                                                       bool strict = true);
 
 ConversionResult convertLatin1ToUTF8(const LChar** sourceStart,
                                      const LChar* sourceEnd,
                                      char** targetStart,
                                      char* targetEnd);
 
-ConversionResult convertUTF16ToUTF8(const UChar** sourceStart,
-                                    const UChar* sourceEnd,
-                                    char** targetStart,
-                                    char* targetEnd,
-                                    bool strict = true);
+WTF_EXPORT_PRIVATE ConversionResult
+convertUTF16ToUTF8(const UChar** sourceStart,
+                   const UChar* sourceEnd,
+                   char** targetStart,
+                   char* targetEnd,
+                   bool strict = true);
 
 unsigned calculateStringHashAndLengthFromUTF8(const char* data,
                                               const char* dataEnd,

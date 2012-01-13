@@ -107,9 +107,10 @@ intptr_t charactersToIntPtrStrict(const UChar*,
 int charactersToInt(const LChar*,
                     size_t,
                     bool* ok = 0);  // ignores trailing garbage
-int charactersToInt(const UChar*,
-                    size_t,
-                    bool* ok = 0);  // ignores trailing garbage
+WTF_EXPORT_PRIVATE int charactersToInt(
+    const UChar*,
+    size_t,
+    bool* ok = 0);  // ignores trailing garbage
 unsigned charactersToUInt(const LChar*,
                           size_t,
                           bool* ok = 0);  // ignores trailing garbage
@@ -147,10 +148,10 @@ float charactersToFloat(const LChar*,
                         size_t,
                         bool* ok = 0,
                         bool* didReadNumber = 0);
-float charactersToFloat(const UChar*,
-                        size_t,
-                        bool* ok = 0,
-                        bool* didReadNumber = 0);
+WTF_EXPORT_PRIVATE float charactersToFloat(const UChar*,
+                                           size_t,
+                                           bool* ok = 0,
+                                           bool* didReadNumber = 0);
 
 enum FloatConversionFlags {
   ShouldRoundSignificantFigures = 1 << 0,

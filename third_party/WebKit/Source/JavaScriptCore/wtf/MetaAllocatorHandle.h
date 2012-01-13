@@ -47,7 +47,7 @@ class MetaAllocatorHandle : public RefCounted<MetaAllocatorHandle> {
   }
 
  public:
-  ~MetaAllocatorHandle();
+  WTF_EXPORT_PRIVATE ~MetaAllocatorHandle();
 
   static PassRefPtr<MetaAllocatorHandle> createSelfManagedHandle(
       void* start,
@@ -64,7 +64,7 @@ class MetaAllocatorHandle : public RefCounted<MetaAllocatorHandle> {
 
   size_t sizeInBytes() { return m_sizeInBytes; }
 
-  void shrink(size_t newSizeInBytes);
+  WTF_EXPORT_PRIVATE void shrink(size_t newSizeInBytes);
 
   bool isManaged() { return !!m_allocator; }
 

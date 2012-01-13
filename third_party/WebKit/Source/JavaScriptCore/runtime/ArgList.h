@@ -92,7 +92,7 @@ class MarkedArgumentBuffer {
   static void markLists(HeapRootVisitor&, ListSet&);
 
  private:
-  void slowAppend(JSValue);
+  JS_EXPORT_PRIVATE void slowAppend(JSValue);
 
   EncodedJSValue& slotFor(int item) const { return m_buffer[-item]; }
 
@@ -143,7 +143,7 @@ class ArgList {
   bool isEmpty() const { return !m_argCount; }
   size_t size() const { return m_argCount; }
 
-  void getSlice(int startIndex, ArgList& result) const;
+  JS_EXPORT_PRIVATE void getSlice(int startIndex, ArgList& result) const;
 
  private:
   JSValue* m_args;

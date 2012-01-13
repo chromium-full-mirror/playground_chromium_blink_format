@@ -39,8 +39,8 @@ class StringBuilder {
         m_valid16BitShadowLength(0),
         m_bufferCharacters8(0) {}
 
-  void append(const UChar*, unsigned);
-  void append(const LChar*, unsigned);
+  WTF_EXPORT_PRIVATE void append(const UChar*, unsigned);
+  WTF_EXPORT_PRIVATE void append(const LChar*, unsigned);
 
   ALWAYS_INLINE void append(const char* characters, unsigned length) {
     append(reinterpret_cast<const LChar*>(characters), length);
@@ -117,11 +117,11 @@ class StringBuilder {
 
   bool isEmpty() const { return !length(); }
 
-  void reserveCapacity(unsigned newCapacity);
+  WTF_EXPORT_PRIVATE void reserveCapacity(unsigned newCapacity);
 
-  void resize(unsigned newSize);
+  WTF_EXPORT_PRIVATE void resize(unsigned newSize);
 
-  void shrinkToFit();
+  WTF_EXPORT_PRIVATE void shrinkToFit();
 
   UChar operator[](unsigned i) const {
     ASSERT(i < m_length);
@@ -186,7 +186,7 @@ class StringBuilder {
   CharType* appendUninitializedSlow(unsigned length);
   template <typename CharType>
   ALWAYS_INLINE CharType* getBufferCharacters();
-  void reifyString();
+  WTF_EXPORT_PRIVATE void reifyString();
 
   unsigned m_length;
   String m_string;

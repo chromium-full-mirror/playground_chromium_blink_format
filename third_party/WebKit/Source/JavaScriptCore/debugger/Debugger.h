@@ -78,9 +78,9 @@ class JS_EXPORT_PRIVATE Debugger {
 
 // This function exists only for backwards compatibility with existing
 // WebScriptDebugger clients.
-JSValue evaluateInGlobalCallFrame(const UString&,
-                                  JSValue& exception,
-                                  JSGlobalObject*);
+JS_EXPORT_PRIVATE JSValue evaluateInGlobalCallFrame(const UString&,
+                                                    JSValue& exception,
+                                                    JSGlobalObject*);
 
 }  // namespace JSC
 

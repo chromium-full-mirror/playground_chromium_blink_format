@@ -52,7 +52,7 @@ class OSAllocator {
                                   bool writable = true,
                                   bool executable = false,
                                   bool includesGuardPages = false);
-  static void releaseDecommitted(void*, size_t);
+  WTF_EXPORT_PRIVATE static void releaseDecommitted(void*, size_t);
 
   // These methods are symmetric; they commit or decommit a region of VM
   // (uncommitted VM should
@@ -68,11 +68,12 @@ class OSAllocator {
   // decommitAndRelease should be called on a region of VM allocated by a single
   // reservation,
   // the memory must all currently be in a committed state.
-  static void* reserveAndCommit(size_t,
-                                Usage = UnknownUsage,
-                                bool writable = true,
-                                bool executable = false,
-                                bool includesGuardPages = false);
+  WTF_EXPORT_PRIVATE static void* reserveAndCommit(
+      size_t,
+      Usage = UnknownUsage,
+      bool writable = true,
+      bool executable = false,
+      bool includesGuardPages = false);
   static void decommitAndRelease(void* base, size_t size);
 
   // These methods are akin to reserveAndCommit/decommitAndRelease, above -

@@ -142,7 +142,7 @@ struct HashTable {
       createTable(&exec->globalData());
   }
 
-  void deleteTable() const;
+  JS_EXPORT_PRIVATE void deleteTable() const;
 
   // Find an entry in the table, and return the entry.
   ALWAYS_INLINE const HashEntry* entry(JSGlobalData* globalData,
@@ -222,14 +222,14 @@ struct HashTable {
   }
 
   // Convert the hash table keys to identifiers.
-  void createTable(JSGlobalData*) const;
+  JS_EXPORT_PRIVATE void createTable(JSGlobalData*) const;
 };
 
-bool setUpStaticFunctionSlot(ExecState*,
-                             const HashEntry*,
-                             JSObject* thisObject,
-                             const Identifier& propertyName,
-                             PropertySlot&);
+JS_EXPORT_PRIVATE bool setUpStaticFunctionSlot(ExecState*,
+                                               const HashEntry*,
+                                               JSObject* thisObject,
+                                               const Identifier& propertyName,
+                                               PropertySlot&);
 
 /**
  * This method does it all (looking in the hashtable, checking for function
