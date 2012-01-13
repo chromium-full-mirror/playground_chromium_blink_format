@@ -198,6 +198,8 @@ void LayerTreeHostProxy::paintToCurrentGLContext(
     currentRootLayer->syncCompositingStateForThisLayerOnly();
   }
 
+  node->paint();
+
   TextureMapperNode::NodeRectMap nodeVisualContentsRectMap;
   if (node->collectVisibleContentsRects(nodeVisualContentsRectMap,
                                         viewportRect)) {
@@ -214,7 +216,6 @@ void LayerTreeHostProxy::paintToCurrentGLContext(
       setVisibleContentsRectForLayer(layerID, visibleRect);
     }
   }
-  node->paint();
 
   m_textureMapper->endPainting();
 

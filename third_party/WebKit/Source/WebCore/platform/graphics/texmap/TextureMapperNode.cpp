@@ -44,7 +44,7 @@ TextureMapperNode* TextureMapperNode::rootLayer() {
 }
 
 void TextureMapperNode::setTransform(const TransformationMatrix& matrix) {
-  m_transforms.base = matrix;
+  m_transform.setLocalTransform(matrix);
 }
 
 int TextureMapperNode::countDescendantsWithContent() const {
@@ -66,50 +66,24 @@ void TextureMapperNode::computeOverlapsIfNeeded() {
   m_state.mightHaveOverlaps = countDescendantsWithContent() > 1;
 }
 
-void TextureMapperNode::computeTransformsSelf() {
-  float originX = m_state.anchorPoint.x() * m_size.width();
-  float originY = m_state.anchorPoint.y() * m_size.height();
-
-  TransformationMatrix parentTransform;
-  if (m_parent)
-    parentTransform = m_parent->m_transforms.forDescendants;
-  else if (m_effectTarget)
-    parentTransform = m_effectTarget->m_transforms.target;
-  m_transforms.target =
-      TransformationMatrix(parentTransform)
-          .translate3d(originX + m_state.pos.x(), originY + m_state.pos.y(),
-                       m_state.anchorPoint.z())
-          .multiply(m_transforms.base);
-
-  // The descendants transform will take it from here, if needed.
-  m_transforms.forDescendants = m_transforms.target;
-  m_transforms.target.translate3d(-originX, -originY, -m_state.anchorPoint.z());
-
-  if (m_children.isEmpty())
-    return;
-
-  // In case a parent had preserves3D and this layer has not, flatten our
-  // children.
-  if (!m_state.preserves3D)
-    m_transforms.forDescendants = m_transforms.forDescendants.to2dTransform();
-  m_transforms.forDescendants.multiply(m_state.childrenTransform);
-  m_transforms.forDescendants.translate3d(-originX, -originY,
-                                          -m_state.anchorPoint.z());
-}
-
 void TextureMapperNode::computeTransformsRecursive() {
   if (m_size.isEmpty() && m_state.masksToBounds)
     return;
 
   // Compute transforms recursively on the way down to leafs.
-  computeTransformsSelf();
+  TransformationMatrix parentTransform;
+  if (m_parent)
+    parentTransform = m_parent->m_transform.combinedForChildren();
+  else if (m_effectTarget)
+    parentTransform = m_effectTarget->m_transform.combined();
+  m_transform.combineTransforms(parentTransform);
 
   m_state.visible =
-      m_state.backfaceVisibility || m_transforms.target.inverse().m33() >= 0;
+      m_state.backfaceVisibility || m_transform.combined().inverse().m33() >= 0;
 
   if (m_parent && m_parent->m_state.preserves3D)
-    m_transforms.centerZ =
-        m_transforms.target
+    m_centerZ =
+        m_transform.combined()
             .mapPoint(FloatPoint3D(m_size.width() / 2, m_size.height() / 2, 0))
             .z();
 
@@ -201,6 +175,7 @@ bool TextureMapperNode::collectVisibleContentsRects(
     const FloatRect& rootVisibleRect) {
   if (!m_state.visible)
     return false;
+
   bool exists = false;
 
   for (int i = 0; i < m_children.size(); ++i)
@@ -217,7 +192,7 @@ bool TextureMapperNode::collectVisibleContentsRects(
              exists;
 
   // Non-invertible layers are not visible.
-  if (!m_transforms.target.isInvertible())
+  if (!m_transform.combined().isInvertible())
     return exists;
 
   static const int tilingThreshold = 256;
@@ -225,7 +200,7 @@ bool TextureMapperNode::collectVisibleContentsRects(
   IntRect visibleContentsRect(0, 0, m_size.width(), m_size.height());
   if (m_size.width() > tilingThreshold || m_size.height() > tilingThreshold) {
     IntRect visibleRectInLocalCoordinates =
-        enclosingIntRect(TransformationMatrix(m_transforms.target)
+        enclosingIntRect(TransformationMatrix(m_transform.combined())
                              .inverse()
                              .mapRect(rootVisibleRect));
     if (!visibleRectInLocalCoordinates.isEmpty())
@@ -414,8 +389,8 @@ void TextureMapperNode::paintSelf(const TextureMapperPaintOptions& options) {
 
       float replicaOpacity = 1.0;
       if (m_state.replicaLayer) {
-        replicaMatrix =
-            m_state.replicaLayer->m_transforms.target.scale(1.0 / tile.scale);
+        replicaMatrix = m_state.replicaLayer->m_transform.combined().scale(
+            1.0 / tile.scale);
         replicaOpacity = opacity * m_state.replicaLayer->m_opacity;
       }
       BitmapTexture& texture = *tile.frontBuffer.texture;
@@ -424,7 +399,7 @@ void TextureMapperNode::paintSelf(const TextureMapperPaintOptions& options) {
             texture, rect, replicaMatrix, replicaOpacity,
             replicaMaskTexture ? replicaMaskTexture.get() : maskTexture.get());
       options.textureMapper->drawTexture(
-          texture, rect, m_transforms.target, opacity,
+          texture, rect, m_transform.combined(), opacity,
           options.isSurface ? 0 : maskTexture.get());
     }
     return;
@@ -437,7 +412,7 @@ void TextureMapperNode::paintSelf(const TextureMapperPaintOptions& options) {
     if (m_state.replicaLayer && !options.isSurface) {
       options.textureMapper->drawTexture(
           *texture, targetRectForTileRect(targetRect, m_ownedTiles[i].rect),
-          m_state.replicaLayer->m_transforms.target,
+          m_state.replicaLayer->m_transform.combined(),
           opacity * m_state.replicaLayer->m_opacity,
           replicaMaskTexture ? replicaMaskTexture.get() : maskTexture.get());
     }
@@ -445,7 +420,7 @@ void TextureMapperNode::paintSelf(const TextureMapperPaintOptions& options) {
     const FloatRect rect =
         targetRectForTileRect(targetRect, m_ownedTiles[i].rect);
     options.textureMapper->drawTexture(
-        *texture, rect, m_transforms.target, opacity,
+        *texture, rect, m_transform.combined(), opacity,
         options.isSurface ? 0 : maskTexture.get());
   }
 
@@ -454,11 +429,11 @@ void TextureMapperNode::paintSelf(const TextureMapperPaintOptions& options) {
     if (m_state.replicaLayer && !options.isSurface)
       m_currentContent.media->paintToTextureMapper(
           options.textureMapper, targetRect,
-          m_state.replicaLayer->m_transforms.target,
+          m_state.replicaLayer->m_transform.combined(),
           opacity * m_state.replicaLayer->m_opacity,
           replicaMaskTexture ? replicaMaskTexture.get() : maskTexture.get());
     m_currentContent.media->paintToTextureMapper(
-        options.textureMapper, targetRect, m_transforms.target, opacity,
+        options.textureMapper, targetRect, m_transform.combined(), opacity,
         options.isSurface ? 0 : maskTexture.get());
   }
 }
@@ -467,8 +442,7 @@ int TextureMapperNode::compareGraphicsLayersZValue(const void* a,
                                                    const void* b) {
   TextureMapperNode* const* nodeA = static_cast<TextureMapperNode* const*>(a);
   TextureMapperNode* const* nodeB = static_cast<TextureMapperNode* const*>(b);
-  return int(((*nodeA)->m_transforms.centerZ - (*nodeB)->m_transforms.centerZ) *
-             1000);
+  return int(((*nodeA)->m_centerZ - (*nodeB)->m_centerZ) * 1000);
 }
 
 void TextureMapperNode::sortByZOrder(Vector<TextureMapperNode*>& array,
@@ -484,7 +458,7 @@ void TextureMapperNode::paintSelfAndChildren(
   bool hasClip = m_state.masksToBounds && !m_children.isEmpty();
   if (hasClip)
     options.textureMapper->beginClip(
-        m_transforms.forDescendants,
+        m_transform.combined(),
         FloatRect(0, 0, m_size.width(), m_size.height()));
 
   paintSelf(options);
@@ -524,8 +498,8 @@ bool TextureMapperNode::paintReflection(
   // the contents
   // intermediate surface, applied in the viewport coordinate system.
   TransformationMatrix replicaMatrix =
-      m_state.replicaLayer->m_transforms.target;
-  replicaMatrix.multiply(m_transforms.target.inverse());
+      m_state.replicaLayer->m_transform.combined();
+  replicaMatrix.multiply(m_transform.combined().inverse());
 
   // The mask has to be adjusted to target coordinates.
   if (maskTexture) {
@@ -533,7 +507,7 @@ bool TextureMapperNode::paintReflection(
         options.textureMapper->viewportSize());
     options.textureMapper->bindSurface(maskSurface.get());
     options.textureMapper->drawTexture(*maskTexture.get(), entireRect(),
-                                       m_transforms.target, 1, 0);
+                                       m_transform.combined(), 1, 0);
     maskTexture = maskSurface;
   }
 
@@ -543,7 +517,7 @@ bool TextureMapperNode::paintReflection(
         options.textureMapper->viewportSize());
     options.textureMapper->bindSurface(replicaMaskSurface.get());
     options.textureMapper->drawTexture(*replicaMaskTexture.get(), entireRect(),
-                                       m_transforms.target, 1, 0);
+                                       m_transform.combined(), 1, 0);
     replicaMaskTexture = replicaMaskSurface;
   }
 
@@ -868,7 +842,13 @@ void TextureMapperNode::syncCompositingStateSelf(
   if (!hasOpacityAnimation())
     m_opacity = m_state.opacity;
   if (!hasTransformAnimation())
-    m_transforms.base = m_state.transform;
+    m_transform.setLocalTransform(m_state.transform);
+
+  m_transform.setPosition(m_state.pos);
+  m_transform.setAnchorPoint(m_state.anchorPoint);
+  m_transform.setSize(m_state.size);
+  m_transform.setFlattening(!m_state.preserves3D);
+  m_transform.setChildrenTransform(m_state.childrenTransform);
 }
 
 bool TextureMapperNode::descendantsOrSelfHaveRunningAnimations() const {

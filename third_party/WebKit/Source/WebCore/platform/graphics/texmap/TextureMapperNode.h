@@ -25,6 +25,7 @@
 #include "GraphicsLayer.h"
 #include "Image.h"
 #include "IntPointHash.h"
+#include "LayerTransform.h"
 #include "TextureMapper.h"
 #include "Timer.h"
 #include "TransformOperations.h"
@@ -135,7 +136,11 @@ class TextureMapperNode {
   };
 
   TextureMapperNode()
-      : m_parent(0), m_effectTarget(0), m_opacity(1), m_textureMapper(0) {}
+      : m_parent(0),
+        m_effectTarget(0),
+        m_opacity(1),
+        m_centerZ(0),
+        m_textureMapper(0) {}
 
   virtual ~TextureMapperNode();
 
@@ -182,8 +187,6 @@ class TextureMapperNode {
  private:
   TextureMapperNode* rootLayer();
   void computeTransformsRecursive();
-  void computeTransformsSelf();
-  void computeVisibleRect(const FloatRect& rootVisibleRect);
   void computeOverlapsIfNeeded();
   void computeTiles();
   void swapContentsBuffers();
@@ -226,15 +229,8 @@ class TextureMapperNode {
   bool hasOpacityAnimation() const;
   bool hasTransformAnimation() const;
   bool hasMoreThanOneTile() const;
-  struct TransformData {
-    TransformationMatrix target;
-    TransformationMatrix forDescendants;
-    TransformationMatrix base;
-    float centerZ;
-    TransformData() {}
-  };
 
-  TransformData m_transforms;
+  LayerTransform m_transform;
 
   inline FloatRect targetRect() const {
     return m_currentContent.contentType == HTMLContentType
@@ -290,6 +286,7 @@ class TextureMapperNode {
   TextureMapperNode* m_effectTarget;
   FloatSize m_size;
   float m_opacity;
+  float m_centerZ;
   String m_name;
   int m_id;
 
