@@ -55,7 +55,6 @@ void ScriptRunner::queueScriptForExecution(
 
   Element* element = scriptElement->element();
   ASSERT(element);
-  ASSERT(element->inDocument());
 
   m_document->incrementLoadEventDelayCount();
 
