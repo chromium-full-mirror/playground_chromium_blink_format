@@ -251,7 +251,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   GraphicsLayer* layerForScrollCorner() const {
     return m_layerForScrollCorner.get();
   }
-#if PLATFORM(CHROMIUM) && ENABLE(RUBBER_BANDING)
+#if ENABLE(RUBBER_BANDING)
   GraphicsLayer* layerForOverhangAreas() const {
     return m_layerForOverhangAreas.get();
   }
@@ -358,7 +358,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   bool requiresHorizontalScrollbarLayer() const;
   bool requiresVerticalScrollbarLayer() const;
   bool requiresScrollCornerLayer() const;
-#if PLATFORM(CHROMIUM) && ENABLE(RUBBER_BANDING)
+#if ENABLE(RUBBER_BANDING)
   bool requiresOverhangAreasLayer() const;
 #endif
 
@@ -405,7 +405,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   OwnPtr<GraphicsLayer> m_layerForHorizontalScrollbar;
   OwnPtr<GraphicsLayer> m_layerForVerticalScrollbar;
   OwnPtr<GraphicsLayer> m_layerForScrollCorner;
-#if PLATFORM(CHROMIUM) && ENABLE(RUBBER_BANDING)
+#if ENABLE(RUBBER_BANDING)
   OwnPtr<GraphicsLayer> m_layerForOverhangAreas;
 #endif
 #if PROFILE_LAYER_REBUILD
