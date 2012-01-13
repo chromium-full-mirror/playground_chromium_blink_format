@@ -350,6 +350,9 @@ class RenderObject : public CachedImageClient {
 #endif
 
   virtual bool isRenderFlowThread() const { return false; }
+  bool canHaveRegionStyle() const {
+    return isRenderBlock() && !isAnonymous() && !isRenderFlowThread();
+  }
 
   bool isRoot() const { return document()->documentElement() == m_node; }
   bool isBody() const;
@@ -1093,6 +1096,7 @@ class RenderObject : public CachedImageClient {
   }
 
  private:
+  RenderStyle* styleInRegion() const;
   RenderStyle* firstLineStyleSlowCase() const;
   StyleDifference adjustStyleDifference(
       StyleDifference,

@@ -40,6 +40,7 @@ enum ESmartMinimumForFontSize {
   DoNotUseSmartMinimumForFontSize,
   UseSmartMinimumForFontFize
 };
+enum ERegionStyleEnabled { DoNotUseInRegionStyle, UseInRegionStyle };
 
 class CSSFontSelector;
 class CSSMutableStyleDeclaration;
@@ -67,6 +68,7 @@ class KeyframeList;
 class KeyframeValue;
 class MediaQueryEvaluator;
 class Node;
+class RenderRegion;
 class RuleData;
 class RuleSet;
 class Settings;
@@ -119,13 +121,16 @@ class CSSStyleSelector {
   PassRefPtr<RenderStyle> styleForElement(Element*,
                                           RenderStyle* parentStyle = 0,
                                           bool allowSharing = true,
-                                          bool resolveForRootDefault = false);
+                                          bool resolveForRootDefault = false,
+                                          RenderRegion* regionForStyling = 0);
 
   void keyframeStylesForAnimation(Element*, const RenderStyle*, KeyframeList&);
 
-  PassRefPtr<RenderStyle> pseudoStyleForElement(PseudoId,
-                                                Element*,
-                                                RenderStyle* parentStyle = 0);
+  PassRefPtr<RenderStyle> pseudoStyleForElement(
+      PseudoId,
+      Element*,
+      RenderStyle* parentStyle = 0,
+      RenderRegion* regionForStyling = 0);
 
   PassRefPtr<RenderStyle> styleForPage(int pageIndex);
 
@@ -169,6 +174,8 @@ class CSSStyleSelector {
                            RenderStyle* parentStyle = 0,
                            PseudoId = NOPSEUDO);
   void initElement(Element*);
+  void initForRegionStyling(RenderRegion*);
+  void initRegionRules(RenderRegion*);
   void collectFeatures();
   RenderStyle* locateSharedStyle();
   bool matchesRuleSet(RuleSet*);
@@ -179,6 +186,10 @@ class CSSStyleSelector {
   PassRefPtr<RenderStyle> styleForKeyframe(const RenderStyle*,
                                            const WebKitCSSKeyframeRule*,
                                            KeyframeValue&);
+  void setRegionForStyling(RenderRegion* region) {
+    m_regionForStyling = region;
+  }
+  RenderRegion* regionForStyling() const { return m_regionForStyling; }
 
  public:
   // These methods will give back the set of rules that matched for a given
@@ -318,7 +329,8 @@ class CSSStyleSelector {
   void addMatchedRule(const RuleData* rule) { m_matchedRules.append(rule); }
   void addMatchedDeclaration(
       CSSMutableStyleDeclaration*,
-      unsigned linkMatchType = SelectorChecker::MatchAll);
+      unsigned linkMatchType = SelectorChecker::MatchAll,
+      ERegionStyleEnabled useInRegionStyle = DoNotUseInRegionStyle);
 
   struct MatchResult {
     MatchResult()
@@ -378,6 +390,7 @@ class CSSStyleSelector {
 
   OwnPtr<RuleSet> m_authorStyle;
   OwnPtr<RuleSet> m_userStyle;
+  OwnPtr<RuleSet> m_regionRules;
 
   Features m_features;
 
@@ -407,6 +420,9 @@ class CSSStyleSelector {
   }
   bool applyPropertyToVisitedLinkStyle() const {
     return m_applyPropertyToVisitedLinkStyle;
+  }
+  bool applyPropertyToRegionStyle() const {
+    return m_applyPropertyToRegionStyle;
   }
 
  private:
@@ -457,7 +473,10 @@ class CSSStyleSelector {
 
     RefPtr<CSSMutableStyleDeclaration> styleDeclaration;
     union {
-      unsigned linkMatchType;
+      struct {
+        unsigned linkMatchType : 31;
+        unsigned useInRegionStyle : 1;  // ERegionStyleEnabled
+      };
       // Used to make sure all memory is zero-initialized since we compute the
       // hash over the bytes of this object.
       void* possiblyPaddedMember;
@@ -519,6 +538,7 @@ class CSSStyleSelector {
   RenderStyle* m_rootElementStyle;
   Element* m_element;
   StyledElement* m_styledElement;
+  RenderRegion* m_regionForStyling;
   EInsideLink m_elementLinkState;
   ContainerNode* m_parentNode;
   CSSValue* m_lineHeightValue;
@@ -531,6 +551,7 @@ class CSSStyleSelector {
 
   bool m_applyPropertyToRegularStyle;
   bool m_applyPropertyToVisitedLinkStyle;
+  bool m_applyPropertyToRegionStyle;
   const CSSStyleApplyProperty& m_applyProperty;
 
 #if ENABLE(CSS_SHADERS)
