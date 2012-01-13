@@ -54,6 +54,8 @@ class TileCache {
                                       const IntSize& tileSize);
 
   void tileCacheLayerBoundsChanged();
+
+  void setNeedsDisplay();
   void setNeedsDisplayInRect(const IntRect&);
   void drawLayer(WebTileLayer*, CGContextRef);
 
