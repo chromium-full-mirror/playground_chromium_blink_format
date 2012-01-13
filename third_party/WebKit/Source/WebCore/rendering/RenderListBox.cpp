@@ -488,7 +488,7 @@ bool RenderListBox::isPointInOverflowControl(
     HitTestResult& result,
     const LayoutPoint& pointInContainer,
     const LayoutPoint& accumulatedOffset) {
-  if (!m_vBar)
+  if (!m_vBar || !m_vBar->shouldParticipateInHitTesting())
     return false;
 
   LayoutRect vertRect(

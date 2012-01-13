@@ -2758,7 +2758,7 @@ bool RenderLayer::hitTestOverflowControls(HitTestResult& result,
 
   int resizeControlSize = max(resizeControlRect.height(), 0);
 
-  if (m_vBar) {
+  if (m_vBar && m_vBar->shouldParticipateInHitTesting()) {
     LayoutRect vBarRect(box->width() - box->borderRight() - m_vBar->width(),
                         box->borderTop(), m_vBar->width(),
                         box->height() -
@@ -2771,7 +2771,7 @@ bool RenderLayer::hitTestOverflowControls(HitTestResult& result,
   }
 
   resizeControlSize = max(resizeControlRect.width(), 0);
-  if (m_hBar) {
+  if (m_hBar && m_hBar->shouldParticipateInHitTesting()) {
     LayoutRect hBarRect(box->borderLeft(),
                         box->height() - box->borderBottom() - m_hBar->height(),
                         box->width() -
