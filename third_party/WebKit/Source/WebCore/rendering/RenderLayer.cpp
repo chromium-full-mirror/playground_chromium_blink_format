@@ -3138,7 +3138,7 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
         beginTransparencyLayers(context, rootLayer, paintBehavior);
 
 #if ENABLE(CSS_FILTERS)
-      if (filterPainter.haveFilterEffect())
+      if (filterPainter.haveFilterEffect() && !context->paintingDisabled())
         context = filterPainter.beginFilterEffect(
             this, context, transparencyClipBox(this, rootLayer, paintBehavior));
 #endif
@@ -3176,7 +3176,8 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
       // If the filter was not started yet, start it now, after the transparency
       // layer was lazily created.
       if (filterPainter.haveFilterEffect() &&
-          !filterPainter.hasStartedFilterEffect())
+          !filterPainter.hasStartedFilterEffect() &&
+          !context->paintingDisabled())
         context = filterPainter.beginFilterEffect(
             this, context, transparencyClipBox(this, rootLayer, paintBehavior));
 #endif
