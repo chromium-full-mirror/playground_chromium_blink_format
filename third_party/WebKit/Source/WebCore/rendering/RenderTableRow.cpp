@@ -246,11 +246,21 @@ bool RenderTableRow::nodeAtPoint(const HitTestRequest& request,
   return false;
 }
 
+void RenderTableRow::paintOutlineForRowIfNeeded(
+    PaintInfo& paintInfo,
+    const LayoutPoint& paintOffset) {
+  PaintPhase paintPhase = paintInfo.phase;
+  if ((paintPhase == PaintPhaseOutline ||
+       paintPhase == PaintPhaseSelfOutline) &&
+      style()->visibility() == VISIBLE)
+    paintOutline(paintInfo.context, LayoutRect(paintOffset, size()));
+}
+
 void RenderTableRow::paint(PaintInfo& paintInfo,
                            const LayoutPoint& paintOffset) {
   ASSERT(hasSelfPaintingLayer());
-  if (!layer())
-    return;
+
+  paintOutlineForRowIfNeeded(paintInfo, paintOffset);
   for (RenderObject* child = firstChild(); child;
        child = child->nextSibling()) {
     if (child->isTableCell()) {
