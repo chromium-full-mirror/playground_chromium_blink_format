@@ -1100,6 +1100,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<EFlexPack>(
         rareNonInheritedData->m_flexibleBox->m_flexPack);
   }
+  EFlexAlign flexAlign() const {
+    return static_cast<EFlexAlign>(
+        rareNonInheritedData->m_flexibleBox->m_flexAlign);
+  }
   EFlexAlign flexItemAlign() const {
     return static_cast<EFlexAlign>(
         rareNonInheritedData->m_flexibleBox->m_flexItemAlign);
@@ -1959,6 +1963,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFlexPack(EFlexPack p) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexPack, p);
   }
+  void setFlexAlign(EFlexAlign a) {
+    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexAlign, a);
+  }
   void setFlexItemAlign(EFlexAlign a) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexItemAlign, a);
   }
@@ -2530,8 +2537,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static float initialFlexboxHeightNegativeFlex() { return 0; }
   static int initialFlexOrder() { return 0; }
   static EFlexPack initialFlexPack() { return PackStart; }
-  // FIXME: When we add in flex-align, default flex-item-align to AlignAuto.
-  static EFlexAlign initialFlexItemAlign() { return AlignStretch; }
+  static EFlexAlign initialFlexAlign() { return AlignStretch; }
+  static EFlexAlign initialFlexItemAlign() { return AlignAuto; }
   static EFlexDirection initialFlexDirection() { return FlowRow; }
   static EFlexWrap initialFlexWrap() { return FlexNoWrap; }
   static int initialMarqueeLoopCount() { return -1; }

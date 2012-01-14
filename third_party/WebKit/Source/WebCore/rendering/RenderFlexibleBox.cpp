@@ -654,6 +654,13 @@ void RenderFlexibleBox::prepareChildForPositionedLayout(
   }
 }
 
+static EFlexAlign flexAlignForChild(RenderBox* child) {
+  EFlexAlign align = child->style()->flexItemAlign();
+  if (align == AlignAuto)
+    return child->parent()->style()->flexAlign();
+  return align;
+}
+
 void RenderFlexibleBox::layoutAndPlaceChildren(
     FlexOrderIterator& iterator,
     const WTF::Vector<LayoutUnit>& childSizes,
@@ -684,7 +691,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     child->setChildNeedsLayout(true);
     child->layoutIfNeeded();
 
-    if (child->style()->flexItemAlign() == AlignBaseline) {
+    if (flexAlignForChild(child) == AlignBaseline) {
       LayoutUnit ascent = marginBoxAscent(child);
       LayoutUnit descent = (crossAxisMarginExtentForChild(child) +
                             crossAxisExtentForChild(child)) -
@@ -816,9 +823,9 @@ void RenderFlexibleBox::alignChildren(FlexOrderIterator& iterator,
     }
 
     // FIXME: Make sure this does the right thing with column flows.
-    switch (child->style()->flexItemAlign()) {
+    switch (flexAlignForChild(child)) {
       case AlignAuto:
-        // FIXME: Handle this once we add flex-align.
+        ASSERT_NOT_REACHED();
         break;
       case AlignStretch: {
         if (!isColumnFlow() && child->style()->logicalHeight().isAuto()) {
