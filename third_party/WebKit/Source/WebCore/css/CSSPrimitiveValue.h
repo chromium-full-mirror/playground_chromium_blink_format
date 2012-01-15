@@ -123,18 +123,19 @@ class CSSPrimitiveValue : public CSSValue {
   };
 
   static bool isUnitTypeLength(int type) {
-    return (type > CSSPrimitiveValue::CSS_PERCENTAGE &&
-            type < CSSPrimitiveValue::CSS_DEG) ||
-           type == CSSPrimitiveValue::CSS_REMS;
+    return (type > CSS_PERCENTAGE && type < CSS_DEG) || type == CSS_REMS;
   }
 
+  bool isFontRelativeLength() const {
+    return m_primitiveUnitType == CSS_EMS || m_primitiveUnitType == CSS_EXS ||
+           m_primitiveUnitType == CSS_REMS;
+  }
+  bool isIdent() const { return m_primitiveUnitType == CSS_IDENT; }
   bool isLength() const { return isUnitTypeLength(m_primitiveUnitType); }
-  bool isPercentage() const {
-    return m_primitiveUnitType == CSSPrimitiveValue::CSS_PERCENTAGE;
-  }
-  bool isNumber() const {
-    return m_primitiveUnitType == CSSPrimitiveValue::CSS_NUMBER;
-  }
+  bool isNumber() const { return m_primitiveUnitType == CSS_NUMBER; }
+  bool isPercentage() const { return m_primitiveUnitType == CSS_PERCENTAGE; }
+  bool isString() const { return m_primitiveUnitType == CSS_STRING; }
+  bool isURI() const { return m_primitiveUnitType == CSS_URI; }
 
   static PassRefPtr<CSSPrimitiveValue> createIdentifier(int identifier) {
     return adoptRef(new CSSPrimitiveValue(identifier));
