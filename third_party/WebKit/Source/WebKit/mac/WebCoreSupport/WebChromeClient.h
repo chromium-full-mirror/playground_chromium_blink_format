@@ -198,7 +198,6 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual bool supportsFullscreenForNode(const WebCore::Node*) OVERRIDE;
   virtual void enterFullscreenForNode(WebCore::Node*) OVERRIDE;
   virtual void exitFullscreenForNode(WebCore::Node*) OVERRIDE;
-  virtual void fullScreenRendererChanged(WebCore::RenderBox*) OVERRIDE;
 #endif
 
 #if ENABLE(FULLSCREEN_API)
@@ -206,6 +205,7 @@ class WebChromeClient : public WebCore::ChromeClient {
                                             bool withKeyboard) OVERRIDE;
   virtual void enterFullScreenForElement(WebCore::Element*) OVERRIDE;
   virtual void exitFullScreenForElement(WebCore::Element*) OVERRIDE;
+  virtual void fullScreenRendererChanged(WebCore::RenderBox*) OVERRIDE;
 #endif
 
   // FIXME: Remove once all ports are using client-based geolocation.
