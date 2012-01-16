@@ -48,6 +48,8 @@ class StyleSheetList : public RefCounted<StyleSheetList> {
 
   HTMLStyleElement* getNamedItem(const String&) const;
 
+  const StyleSheetVector& vector() const { return m_sheets; }
+
   void swap(StyleSheetVector& sheets) { m_sheets.swap(sheets); }
 
   Document* document() { return m_doc; }
