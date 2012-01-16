@@ -45,14 +45,18 @@ class WebDeviceOrientation {
                        bool canProvideBeta,
                        double beta,
                        bool canProvideGamma,
-                       double gamma)
+                       double gamma,
+                       bool canProvideAbsolute = false,
+                       bool absolute = false)
       : m_isNull(false),
         m_canProvideAlpha(canProvideAlpha),
         m_alpha(alpha),
         m_canProvideBeta(canProvideBeta),
         m_beta(beta),
         m_canProvideGamma(canProvideGamma),
-        m_gamma(gamma) {}
+        m_gamma(gamma),
+        m_canProvideAbsolute(canProvideAbsolute),
+        m_absolute(absolute) {}
 
   static WebDeviceOrientation nullOrientation() {
     return WebDeviceOrientation();
@@ -65,6 +69,8 @@ class WebDeviceOrientation {
   double beta() { return m_beta; }
   bool canProvideGamma() { return m_canProvideGamma; }
   double gamma() { return m_gamma; }
+  bool canProvideAbsolute() { return m_canProvideAbsolute; }
+  bool absolute() { return m_absolute; }
 
 #if WEBKIT_IMPLEMENTATION
   WebDeviceOrientation(const WTF::PassRefPtr<WebCore::DeviceOrientation>&);
@@ -81,7 +87,9 @@ class WebDeviceOrientation {
         m_canProvideBeta(false),
         m_beta(0),
         m_canProvideGamma(false),
-        m_gamma(0) {}
+        m_gamma(0),
+        m_canProvideAbsolute(false),
+        m_absolute(false) {}
 
   bool m_isNull;
   bool m_canProvideAlpha;
@@ -90,6 +98,8 @@ class WebDeviceOrientation {
   double m_beta;
   bool m_canProvideGamma;
   double m_gamma;
+  bool m_canProvideAbsolute;
+  bool m_absolute;
 };
 
 }  // namespace WebKit

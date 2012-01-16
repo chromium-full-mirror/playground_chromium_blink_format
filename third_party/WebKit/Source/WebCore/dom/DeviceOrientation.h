@@ -39,14 +39,18 @@ class DeviceOrientation : public RefCounted<DeviceOrientation> {
                                               bool canProvideBeta,
                                               double beta,
                                               bool canProvideGamma,
-                                              double gamma);
+                                              double gamma,
+                                              bool canProvideAbsolute = false,
+                                              bool absolute = false);
 
   double alpha() const;
   double beta() const;
   double gamma() const;
+  bool absolute() const;
   bool canProvideAlpha() const;
   bool canProvideBeta() const;
   bool canProvideGamma() const;
+  bool canProvideAbsolute() const;
 
  private:
   DeviceOrientation();
@@ -55,14 +59,18 @@ class DeviceOrientation : public RefCounted<DeviceOrientation> {
                     bool canProvideBeta,
                     double beta,
                     bool canProvideGamma,
-                    double gamma);
+                    double gamma,
+                    bool canProvideAbsolute,
+                    bool absolute);
 
   bool m_canProvideAlpha;
   bool m_canProvideBeta;
   bool m_canProvideGamma;
+  bool m_canProvideAbsolute;
   double m_alpha;
   double m_beta;
   double m_gamma;
+  bool m_absolute;
 };
 
 }  // namespace WebCore
