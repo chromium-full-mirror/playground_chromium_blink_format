@@ -985,7 +985,7 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
   enum { ConstantFunction, LinkedFunction, UnknownFunction } callType;
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  printf("Slow case count for call at @%lu bc#%u: %u/%u; exit profile: %d.\n",
+  printf("Slow case count for call at @%zu bc#%u: %u/%u; exit profile: %d.\n",
          m_graph.size(), m_currentIndex,
          m_inlineStackTop->m_profiledBlock
              ->rareCaseProfileForBytecodeOffset(m_currentIndex)
@@ -1290,7 +1290,7 @@ bool ByteCodeParser::handleInlining(bool usesResult,
       new BasicBlock(nextOffset, m_graph.size(), m_numArguments, m_numLocals));
 #if DFG_ENABLE(DEBUG_VERBOSE)
   printf(
-      "Creating inline epilogue basic block %p, #%lu for %p bc#%u at inline "
+      "Creating inline epilogue basic block %p, #%zu for %p bc#%u at inline "
       "depth %u.\n",
       block.get(), m_graph.m_blocks.size(), m_inlineStackTop->executable(),
       m_currentIndex,
@@ -2017,7 +2017,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
             m_inlineStackTop->m_profiledBlock->getStubInfo(m_currentIndex);
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-        printf("Slow case count for GetById @%lu bc#%u: %u; exit profile: %d\n",
+        printf("Slow case count for GetById @%zu bc#%u: %u; exit profile: %d\n",
                m_graph.size(), m_currentIndex,
                m_inlineStackTop->m_profiledBlock
                    ->rareCaseProfileForBytecodeOffset(m_currentIndex)
@@ -2133,7 +2133,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         bool alreadyGenerated = false;
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-        printf("Slow case count for PutById @%lu bc#%u: %u; exit profile: %d\n",
+        printf("Slow case count for PutById @%zu bc#%u: %u; exit profile: %d\n",
                m_graph.size(), m_currentIndex,
                m_inlineStackTop->m_profiledBlock
                    ->rareCaseProfileForBytecodeOffset(m_currentIndex)
@@ -3043,7 +3043,7 @@ void ByteCodeParser::parseCodeBlock() {
               m_currentIndex, m_graph.size(), m_numArguments, m_numLocals));
 #if DFG_ENABLE(DEBUG_VERBOSE)
           printf(
-              "Creating basic block %p, #%lu for %p bc#%u at inline depth "
+              "Creating basic block %p, #%zu for %p bc#%u at inline depth "
               "%u.\n",
               block.get(), m_graph.m_blocks.size(),
               m_inlineStackTop->executable(), m_currentIndex,

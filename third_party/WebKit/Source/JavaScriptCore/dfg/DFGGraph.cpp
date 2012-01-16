@@ -386,7 +386,7 @@ void Graph::predictArgumentTypes(CodeBlock* codeBlock) {
         ->predict(profile->computeUpdatedPrediction());
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    printf("Argument [%lu] prediction: %s\n", arg,
+    printf("Argument [%zu] prediction: %s\n", arg,
            predictionToString(
                at(m_arguments[arg]).variableAccessData()->prediction()));
 #endif

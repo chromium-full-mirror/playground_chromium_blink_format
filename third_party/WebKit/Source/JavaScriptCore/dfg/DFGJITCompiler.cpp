@@ -121,7 +121,7 @@ void JITCompiler::link(LinkBuffer& linkBuffer) {
 // Link the code, populate data in CodeBlock data structures.
 #if DFG_ENABLE(DEBUG_VERBOSE)
   fprintf(
-      stderr, "JIT code for %p start at [%p, %p). Size = %lu.\n", m_codeBlock,
+      stderr, "JIT code for %p start at [%p, %p). Size = %zu.\n", m_codeBlock,
       linkBuffer.debugAddress(),
       static_cast<char*>(linkBuffer.debugAddress()) + linkBuffer.debugSize(),
       linkBuffer.debugSize());
