@@ -128,6 +128,13 @@ void vsma(const float* sourceP,
             framesToProcess);
 }
 
+void vmaxmgv(const float* sourceP,
+             int sourceStride,
+             float* maxP,
+             size_t framesToProcess) {
+  vDSP_maxmgv(sourceP, sourceStride, maxP, framesToProcess);
+}
+
 void vsvesq(const float* sourceP,
             int sourceStride,
             float* sumP,
@@ -490,6 +497,22 @@ void vsvesq(const float* sourceP,
 
   ASSERT(sumP);
   *sumP = sum;
+}
+
+void vmaxmgv(const float* sourceP,
+             int sourceStride,
+             float* maxP,
+             size_t framesToProcess) {
+  // FIXME: optimize for SSE
+  int n = framesToProcess;
+  float max = 0;
+  while (n--) {
+    max = std::max(max, fabsf(*sourceP));
+    sourceP += sourceStride;
+  }
+
+  ASSERT(maxP);
+  *maxP = max;
 }
 #endif  // OS(DARWIN)
 

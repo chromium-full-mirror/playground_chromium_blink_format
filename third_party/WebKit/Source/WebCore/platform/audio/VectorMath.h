@@ -57,6 +57,12 @@ void vadd(const float* source1P,
           int destStride,
           size_t framesToProcess);
 
+// Finds the maximum magnitude of a float vector.
+void vmaxmgv(const float* sourceP,
+             int sourceStride,
+             float* maxP,
+             size_t framesToProcess);
+
 // Sums the squares of a float vector's elements.
 void vsvesq(const float* sourceP,
             int sourceStride,
