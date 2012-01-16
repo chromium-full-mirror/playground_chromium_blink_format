@@ -40,7 +40,7 @@ class StyledElement : public Element {
   virtual ~StyledElement();
 
   size_t mappedAttributeCount() const {
-    return attributeMap() && attributeMap()->mappedAttributeCount();
+    return attributeMap() ? attributeMap()->mappedAttributeCount() : 0;
   }
   bool isMappedAttribute(const QualifiedName& name) const {
     MappedAttributeEntry res = eNone;
