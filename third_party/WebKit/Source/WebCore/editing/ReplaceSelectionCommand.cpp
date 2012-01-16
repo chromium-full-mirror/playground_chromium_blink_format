@@ -927,6 +927,9 @@ void ReplaceSelectionCommand::doApply() {
       !selection.start().deprecatedNode())
     return;
 
+  if (!selection.rootEditableElement())
+    return;
+
   ReplacementFragment fragment(document(), m_documentFragment.get(),
                                m_matchStyle, selection);
   if (performTrivialReplace(fragment))
