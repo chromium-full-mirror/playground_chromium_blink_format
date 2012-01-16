@@ -1659,7 +1659,8 @@ bool RenderLayerCompositor::requiresCompositingForAnimation(
 bool RenderLayerCompositor::requiresCompositingWhenDescendantsAreCompositing(
     RenderObject* renderer) const {
   return renderer->hasTransform() || renderer->isTransparent() ||
-         renderer->hasMask() || renderer->hasReflection();
+         renderer->hasMask() || renderer->hasReflection() ||
+         renderer->hasFilter();
 }
 
 bool RenderLayerCompositor::requiresCompositingForFullScreen(
