@@ -56,6 +56,7 @@ class DOMApplicationCache : public RefCounted<DOMApplicationCache>,
   unsigned short status() const;
   void update(ExceptionCode&);
   void swapCache(ExceptionCode&);
+  void abort();
 
   // EventTarget impl
 

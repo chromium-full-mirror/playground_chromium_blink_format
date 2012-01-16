@@ -84,6 +84,8 @@ class ApplicationCacheGroup : ResourceHandleClient {
                                                       // context.
   void cacheDestroyed(ApplicationCache*);
 
+  void abort(Frame*);
+
   bool cacheIsBeingUpdated(const ApplicationCache* cache) const {
     return cache == m_cacheBeingUpdated;
   }
