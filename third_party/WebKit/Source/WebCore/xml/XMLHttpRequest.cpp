@@ -946,6 +946,10 @@ String XMLHttpRequest::getAllResponseHeaders(ExceptionCode& ec) const {
 
   StringBuilder stringBuilder;
 
+  HTTPHeaderSet accessControlExposeHeaderSet;
+  parseAccessControlExposeHeadersAllowList(
+      m_response.httpHeaderField("Access-Control-Expose-Headers"),
+      accessControlExposeHeaderSet);
   HTTPHeaderMap::const_iterator end = m_response.httpHeaderFields().end();
   for (HTTPHeaderMap::const_iterator it = m_response.httpHeaderFields().begin();
        it != end; ++it) {
@@ -963,7 +967,8 @@ String XMLHttpRequest::getAllResponseHeaders(ExceptionCode& ec) const {
       continue;
 
     if (!m_sameOriginRequest &&
-        !isOnAccessControlResponseHeaderWhitelist(it->first))
+        !isOnAccessControlResponseHeaderWhitelist(it->first) &&
+        !accessControlExposeHeaderSet.contains(it->first))
       continue;
 
     stringBuilder.append(it->first);
@@ -991,7 +996,13 @@ String XMLHttpRequest::getResponseHeader(const AtomicString& name,
     return String();
   }
 
-  if (!m_sameOriginRequest && !isOnAccessControlResponseHeaderWhitelist(name)) {
+  HTTPHeaderSet accessControlExposeHeaderSet;
+  parseAccessControlExposeHeadersAllowList(
+      m_response.httpHeaderField("Access-Control-Expose-Headers"),
+      accessControlExposeHeaderSet);
+
+  if (!m_sameOriginRequest && !isOnAccessControlResponseHeaderWhitelist(name) &&
+      !accessControlExposeHeaderSet.contains(name)) {
     logConsoleError(scriptExecutionContext(),
                     "Refused to get unsafe header \"" + name + "\"");
     return String();

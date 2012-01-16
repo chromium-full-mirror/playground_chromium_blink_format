@@ -30,8 +30,11 @@
 #include "ResourceHandle.h"
 #include "ResourceRequest.h"
 #include <wtf/Forward.h>
+#include <wtf/HashSet.h>
 
 namespace WebCore {
+
+typedef HashSet<String, CaseFoldingHash> HTTPHeaderSet;
 
 class HTTPHeaderMap;
 class ResourceResponse;
@@ -55,6 +58,8 @@ bool passesAccessControlCheck(const ResourceResponse&,
                               StoredCredentials,
                               SecurityOrigin*,
                               String& errorDescription);
+void parseAccessControlExposeHeadersAllowList(const String& headerValue,
+                                              HTTPHeaderSet&);
 
 }  // namespace WebCore
 
