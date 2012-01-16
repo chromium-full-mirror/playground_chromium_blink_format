@@ -25,7 +25,6 @@
 #include "RenderSVGInlineText.h"
 #include "RenderSVGText.h"
 #include "SVGTextRunRenderingContext.h"
-#include "WidthIterator.h"
 
 namespace WebCore {
 
@@ -50,6 +49,9 @@ bool SVGTextMetricsBuilder::advance() {
 #if PLATFORM(QT)
   advanceComplexText();
 #else
+  // FIXME: Enabling the simple code path, affects some layout test results, so
+  // this will be landed seperated.
+  m_isComplexText = true;
   if (m_isComplexText)
     advanceComplexText();
   else
@@ -92,7 +94,9 @@ void SVGTextMetricsBuilder::advanceComplexText() {
       m_text, m_textPosition, metricsLength);
   m_complexStartToCurrentMetrics = SVGTextMetrics::measureCharacterRange(
       m_text, 0, m_textPosition + metricsLength);
-  ASSERT(m_currentMetrics.length() == metricsLength);
+
+  // FIXME: Re-enable this assertion, once SVG Fonts stop using this code path.
+  // ASSERT(m_currentMetrics.length() == metricsLength);
 
   // Frequent case for Arabic text: when measuring a single character the arabic
   // isolated form is taken
@@ -179,13 +183,8 @@ void SVGTextMetricsBuilder::measureTextRenderer(RenderSVGInlineText* text,
             data->allCharactersMap->find(data->valueListPosition +
                                          m_textPosition -
                                          data->skippedCharacters + 1);
-        if (it != data->allCharactersMap->end()) {
-          // FIXME: Yes this is nonsense for now. This will use
-          // attributes->characterDataMap(), as soon as its available, in a
-          // follow-up commit.
-          SVGCharacterDataMap map;
-          map.set(m_textPosition + 1, it->second);
-        }
+        if (it != data->allCharactersMap->end())
+          attributes->characterDataMap().set(m_textPosition + 1, it->second);
       }
       textMetricsValues->append(m_currentMetrics);
     }

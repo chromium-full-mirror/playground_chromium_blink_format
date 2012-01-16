@@ -26,7 +26,7 @@
 
 #include "AffineTransform.h"
 #include "RenderSVGBlock.h"
-#include "SVGTextLayoutAttributes.h"
+#include "SVGTextLayoutAttributesBuilder.h"
 
 namespace WebCore {
 
@@ -52,6 +52,8 @@ class RenderSVGText : public RenderSVGBlock {
     return m_layoutAttributes;
   }
   bool needsReordering() const { return m_needsReordering; }
+
+  void rebuildLayoutAttributes(bool performFullRebuild = false);
 
  private:
   virtual const char* renderName() const { return "RenderSVGText"; }
@@ -106,6 +108,7 @@ class RenderSVGText : public RenderSVGBlock {
   bool m_needsPositioningValuesUpdate : 1;
   bool m_needsTransformUpdate : 1;
   AffineTransform m_localTransform;
+  SVGTextLayoutAttributesBuilder m_layoutAttributesBuilder;
   Vector<SVGTextLayoutAttributes> m_layoutAttributes;
 };
 
