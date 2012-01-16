@@ -1615,14 +1615,6 @@ PassRefPtr<FrameNetworkingContext>
 WebFrameLoaderClient::createNetworkingContext() {
   RefPtr<WebFrameNetworkingContext> context =
       WebFrameNetworkingContext::create(m_frame);
-#if PLATFORM(QT)
-  // We encapsulate the WebPage pointer as a property of the originating
-  // QObject.
-  QObject* originatingObject = context->originatingObject();
-  ASSERT(originatingObject);
-  originatingObject->setProperty(
-      "PagePointer", QVariant::fromValue(static_cast<void*>(m_frame->page())));
-#endif
   return context.release();
 }
 
