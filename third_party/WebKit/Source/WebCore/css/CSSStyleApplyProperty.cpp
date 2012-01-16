@@ -1847,6 +1847,9 @@ class ApplyPropertyDisplay {
         selector->style()->styleType() == NOPSEUDO)
       return (displayPropertyValue == INLINE || displayPropertyValue == BLOCK ||
               displayPropertyValue == NONE);
+#else
+    UNUSED_PARAM(selector);
+    UNUSED_PARAM(displayPropertyValue);
 #endif
     return true;
   }
