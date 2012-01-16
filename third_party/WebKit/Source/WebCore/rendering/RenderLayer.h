@@ -255,6 +255,7 @@ class RenderLayer : public ScrollableArea
   RenderLayer* transparentPaintingAncestor();
   void beginTransparencyLayers(GraphicsContext*,
                                const RenderLayer* rootLayer,
+                               const LayoutRect& paintDirtyRect,
                                PaintBehavior);
 
   bool hasReflection() const { return renderer()->hasReflection(); }
@@ -896,6 +897,9 @@ class RenderLayer : public ScrollableArea
       RenderRegion*,
       bool temporaryClipRects,
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize) const;
+  LayoutRect paintingExtent(const RenderLayer* rootLayer,
+                            const LayoutRect& paintDirtyRect,
+                            PaintBehavior);
 
   RenderLayer* enclosingTransformedAncestor() const;
 

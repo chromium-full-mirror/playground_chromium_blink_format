@@ -1095,8 +1095,16 @@ static LayoutRect transparencyClipBox(const RenderLayer* layer,
   return clipRect;
 }
 
+LayoutRect RenderLayer::paintingExtent(const RenderLayer* rootLayer,
+                                       const LayoutRect& paintDirtyRect,
+                                       PaintBehavior paintBehavior) {
+  return intersection(transparencyClipBox(this, rootLayer, paintBehavior),
+                      paintDirtyRect);
+}
+
 void RenderLayer::beginTransparencyLayers(GraphicsContext* context,
                                           const RenderLayer* rootLayer,
+                                          const LayoutRect& paintDirtyRect,
                                           PaintBehavior paintBehavior) {
   if (context->paintingDisabled() ||
       (paintsWithTransparency(paintBehavior) && m_usedTransparency))
@@ -1104,16 +1112,18 @@ void RenderLayer::beginTransparencyLayers(GraphicsContext* context,
 
   RenderLayer* ancestor = transparentPaintingAncestor();
   if (ancestor)
-    ancestor->beginTransparencyLayers(context, rootLayer, paintBehavior);
+    ancestor->beginTransparencyLayers(context, rootLayer, paintDirtyRect,
+                                      paintBehavior);
 
   if (paintsWithTransparency(paintBehavior)) {
     m_usedTransparency = true;
     context->save();
-    LayoutRect clipRect = transparencyClipBox(this, rootLayer, paintBehavior);
+    LayoutRect clipRect =
+        paintingExtent(rootLayer, paintDirtyRect, paintBehavior);
     context->clip(clipRect);
     context->beginTransparencyLayer(renderer()->opacity());
 #ifdef REVEAL_TRANSPARENCY_LAYERS
-    context->setFillColor(Color(0, 0, 0.5f, 0.2f), ColorSpaceDeviceRGB);
+    context->setFillColor(Color(0.0f, 0.0f, 0.5f, 0.2f), ColorSpaceDeviceRGB);
     context->fillRect(clipRect);
 #endif
   }
@@ -2998,9 +3008,11 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
     // layer from the parent now, assuming there is a parent
     if (paintFlags & PaintLayerHaveTransparency) {
       if (parent())
-        parent()->beginTransparencyLayers(context, rootLayer, paintBehavior);
+        parent()->beginTransparencyLayers(context, rootLayer, paintDirtyRect,
+                                          paintBehavior);
       else
-        beginTransparencyLayers(context, rootLayer, paintBehavior);
+        beginTransparencyLayers(context, rootLayer, paintDirtyRect,
+                                paintBehavior);
     }
 
     // Make sure the parent's clip rects have been calculated.
@@ -3135,12 +3147,14 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
       // Begin transparency layers lazily now that we know we have to paint
       // something.
       if (haveTransparency)
-        beginTransparencyLayers(context, rootLayer, paintBehavior);
+        beginTransparencyLayers(context, rootLayer, paintDirtyRect,
+                                paintBehavior);
 
 #if ENABLE(CSS_FILTERS)
       if (filterPainter.haveFilterEffect() && !context->paintingDisabled())
         context = filterPainter.beginFilterEffect(
-            this, context, transparencyClipBox(this, rootLayer, paintBehavior));
+            this, context,
+            paintingExtent(rootLayer, paintDirtyRect, paintBehavior));
 #endif
 
       // Paint our background first, before painting any child layers.
@@ -3170,7 +3184,8 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
       // Begin transparency layers lazily now that we know we have to paint
       // something.
       if (haveTransparency)
-        beginTransparencyLayers(context, rootLayer, paintBehavior);
+        beginTransparencyLayers(context, rootLayer, paintDirtyRect,
+                                paintBehavior);
 
 #if ENABLE(CSS_FILTERS)
       // If the filter was not started yet, start it now, after the transparency
@@ -3179,7 +3194,8 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
           !filterPainter.hasStartedFilterEffect() &&
           !context->paintingDisabled())
         context = filterPainter.beginFilterEffect(
-            this, context, transparencyClipBox(this, rootLayer, paintBehavior));
+            this, context,
+            paintingExtent(rootLayer, paintDirtyRect, paintBehavior));
 #endif
       // Set up the clip used when painting our children.
       clipToRect(rootLayer, context, paintDirtyRect, clipRectToApply);
