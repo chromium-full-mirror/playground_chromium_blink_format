@@ -515,7 +515,6 @@ static void paintWebView(WebKitWebView* webView,
 
   Vector<IntRect> rects = dirtyRegion.rects();
   coalesceRectsIfPossible(dirtyRegion.bounds(), rects);
-  frame->view()->updateLayoutAndStyleIfNeededRecursive();
 
   RefPtr<cairo_t> backingStoreContext =
       adoptRef(cairo_create(webView->priv->backingStore->cairoSurface()));
@@ -570,6 +569,7 @@ void ChromeClient::paint(WebCore::Timer<ChromeClient>*) {
     return;
 
   performAllPendingScrolls();
+  frame->view()->updateLayoutAndStyleIfNeededRecursive();
   paintWebView(m_webView, frame, m_dirtyRegion);
 
   const IntRect& rect = m_dirtyRegion.bounds();
