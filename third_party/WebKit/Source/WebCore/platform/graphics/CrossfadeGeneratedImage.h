@@ -47,6 +47,13 @@ class CrossfadeGeneratedImage : public GeneratedImage {
                                                 crossfadeSize, size));
   }
 
+  virtual void setContainerSize(const IntSize&) {}
+  virtual bool usesContainerSize() const { return false; }
+  virtual bool hasRelativeWidth() const { return false; }
+  virtual bool hasRelativeHeight() const { return false; }
+
+  virtual IntSize size() const { return m_crossfadeSize; }
+
  protected:
   virtual void draw(GraphicsContext*,
                     const FloatRect& dstRect,
