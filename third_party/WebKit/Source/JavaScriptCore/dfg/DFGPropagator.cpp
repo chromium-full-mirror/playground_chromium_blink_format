@@ -487,6 +487,11 @@ class Propagator {
         break;
       }
 
+      case GetByIdFlush:
+        if (node.getHeapPrediction())
+          changed |= mergePrediction(node.getHeapPrediction());
+        break;
+
       case GetByVal: {
         if (m_graph[node.child1()].shouldSpeculateUint32Array() ||
             m_graph[node.child1()].shouldSpeculateFloat32Array() ||

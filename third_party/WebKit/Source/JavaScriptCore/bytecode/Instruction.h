@@ -113,6 +113,8 @@ struct PolymorphicAccessStructureList {
     }
   } list[POLYMORPHIC_LIST_CACHE_SIZE];
 
+  PolymorphicAccessStructureList() {}
+
   PolymorphicAccessStructureList(
       JSGlobalData& globalData,
       JSCell* owner,

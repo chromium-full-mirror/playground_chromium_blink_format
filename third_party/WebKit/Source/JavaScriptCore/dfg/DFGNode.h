@@ -235,16 +235,20 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
                                         NodeMustGenerate | NodeClobbersWorld)                                                       \
           macro(PutByValAlias, NodeMustGenerate | NodeClobbersWorld) macro(                                                         \
               GetById, NodeResultJS | NodeMustGenerate |                                                                            \
-                           NodeClobbersWorld) macro(PutById,                                                                        \
-                                                    NodeMustGenerate |                                                              \
+                           NodeClobbersWorld) macro(GetByIdFlush,                                                                   \
+                                                    NodeResultJS |                                                                  \
+                                                        NodeMustGenerate |                                                          \
                                                         NodeClobbersWorld)                                                          \
-              macro(PutByIdDirect, NodeMustGenerate | NodeClobbersWorld) macro(                                                     \
-                  CheckStructure,                                                                                                   \
-                  NodeMustGenerate) macro(PutStructure, NodeMustGenerate |                                                          \
-                                                            NodeClobbersWorld)                                                      \
-                  macro(GetPropertyStorage, NodeResultStorage) macro(                                                               \
-                      GetIndexedPropertyStorage,                                                                                    \
-                      NodeMustGenerate | NodeResultStorage)                                                                         \
+              macro(PutById, NodeMustGenerate | NodeClobbersWorld) macro(                                                           \
+                  PutByIdDirect,                                                                                                    \
+                  NodeMustGenerate |                                                                                                \
+                      NodeClobbersWorld) macro(CheckStructure,                                                                      \
+                                               NodeMustGenerate)                                                                    \
+                  macro(PutStructure, NodeMustGenerate | NodeClobbersWorld) macro(                                                  \
+                      GetPropertyStorage,                                                                                           \
+                      NodeResultStorage) macro(GetIndexedPropertyStorage,                                                           \
+                                               NodeMustGenerate |                                                                   \
+                                                   NodeResultStorage)                                                               \
                       macro(GetByOffset, NodeResultJS) macro(                                                                       \
                           PutByOffset,                                                                                              \
                           NodeMustGenerate |                                                                                        \
@@ -537,6 +541,7 @@ struct Node {
   bool hasIdentifier() {
     switch (op) {
       case GetById:
+      case GetByIdFlush:
       case PutById:
       case PutByIdDirect:
       case Resolve:
@@ -700,6 +705,7 @@ struct Node {
   bool hasHeapPrediction() {
     switch (op) {
       case GetById:
+      case GetByIdFlush:
       case GetByVal:
       case Call:
       case Construct:
