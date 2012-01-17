@@ -2807,8 +2807,7 @@ bool CSSComputedStyleDeclaration::cssPropertyMatches(
           style->fontDescription().keywordSize());
       CSSPrimitiveValue* primitiveValue =
           static_cast<CSSPrimitiveValue*>(property->value());
-      if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_IDENT &&
-          primitiveValue->getIdent() == sizeValue)
+      if (primitiveValue->isIdent() && primitiveValue->getIdent() == sizeValue)
         return true;
     }
   }

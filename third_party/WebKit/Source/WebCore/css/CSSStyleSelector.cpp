@@ -2461,23 +2461,19 @@ static Length convertToLength(CSSPrimitiveValue* primitiveValue,
     if (ok)
       *ok = false;
   } else {
-    int type = primitiveValue->primitiveType();
-
-    if (!style && (type == CSSPrimitiveValue::CSS_EMS ||
-                   type == CSSPrimitiveValue::CSS_EXS ||
-                   type == CSSPrimitiveValue::CSS_REMS)) {
+    if (!style && primitiveValue->isFontRelativeLength()) {
       if (ok)
         *ok = false;
-    } else if (CSSPrimitiveValue::isUnitTypeLength(type)) {
+    } else if (primitiveValue->isLength()) {
       if (toFloat)
         l = Length(
             primitiveValue->computeLength<double>(style, rootStyle, multiplier),
             Fixed);
       else
         l = primitiveValue->computeLength<Length>(style, rootStyle, multiplier);
-    } else if (type == CSSPrimitiveValue::CSS_PERCENTAGE)
+    } else if (primitiveValue->isPercentage())
       l = Length(primitiveValue->getDoubleValue(), Percent);
-    else if (type == CSSPrimitiveValue::CSS_NUMBER)
+    else if (primitiveValue->isNumber())
       l = Length(primitiveValue->getDoubleValue() * 100.0, Percent);
     else if (ok)
       *ok = false;
@@ -2954,8 +2950,7 @@ static bool createGridTrackBreadth(CSSPrimitiveValue* primitiveValue,
     return true;
   }
 
-  int type = primitiveValue->primitiveType();
-  if (CSSPrimitiveValue::isUnitTypeLength(type)) {
+  if (primitiveValue->isLength()) {
     length = primitiveValue->computeLength<Length>(
         selector->style(), selector->rootElementStyle(),
         selector->style()->effectiveZoom());
@@ -2963,7 +2958,7 @@ static bool createGridTrackBreadth(CSSPrimitiveValue* primitiveValue,
     return true;
   }
 
-  if (type == CSSPrimitiveValue::CSS_PERCENTAGE) {
+  if (primitiveValue->isPercentage()) {
     length = Length(primitiveValue->getDoubleValue(), Percent);
     return true;
   }
@@ -3144,8 +3139,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         top = right = bottom = left = Length();
       } else if (!primitiveValue) {
         return;
-      } else if (primitiveValue->primitiveType() ==
-                 CSSPrimitiveValue::CSS_RECT) {
+      } else if (primitiveValue->isRect()) {
         Rect* rect = primitiveValue->getRectValue();
         if (!rect)
           return;
@@ -3198,75 +3192,66 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
 
           CSSPrimitiveValue* contentValue =
               static_cast<CSSPrimitiveValue*>(item);
-          switch (contentValue->primitiveType()) {
-            case CSSPrimitiveValue::CSS_STRING:
-              m_style->setContent(contentValue->getStringValue().impl(),
-                                  didSet);
-              didSet = true;
+
+          if (contentValue->isString()) {
+            m_style->setContent(contentValue->getStringValue().impl(), didSet);
+            didSet = true;
+          } else if (contentValue->isAttr()) {
+            // FIXME: Can a namespace be specified for an attr(foo)?
+            if (m_style->styleType() == NOPSEUDO)
+              m_style->setUnique();
+            else
+              m_parentStyle->setUnique();
+            QualifiedName attr(nullAtom, contentValue->getStringValue().impl(),
+                               nullAtom);
+            const AtomicString& value = m_element->getAttribute(attr);
+            m_style->setContent(value.isNull() ? emptyAtom : value.impl(),
+                                didSet);
+            didSet = true;
+            // register the fact that the attribute value affects the style
+            m_features.attrsInRules.add(attr.localName().impl());
+          } else if (contentValue->isURI()) {
+            if (!contentValue->isImageValue())
               break;
-            case CSSPrimitiveValue::CSS_ATTR: {
-              // FIXME: Can a namespace be specified for an attr(foo)?
-              if (m_style->styleType() == NOPSEUDO)
-                m_style->setUnique();
-              else
-                m_parentStyle->setUnique();
-              QualifiedName attr(
-                  nullAtom, contentValue->getStringValue().impl(), nullAtom);
-              const AtomicString& value = m_element->getAttribute(attr);
-              m_style->setContent(value.isNull() ? emptyAtom : value.impl(),
-                                  didSet);
-              didSet = true;
-              // register the fact that the attribute value affects the style
-              m_features.attrsInRules.add(attr.localName().impl());
-              break;
-            }
-            case CSSPrimitiveValue::CSS_URI: {
-              if (!contentValue->isImageValue())
+            m_style->setContent(cachedOrPendingFromValue(
+                                    CSSPropertyContent,
+                                    static_cast<CSSImageValue*>(contentValue)),
+                                didSet);
+            didSet = true;
+          } else if (contentValue->isCounter()) {
+            Counter* counterValue = contentValue->getCounterValue();
+            EListStyleType listStyleType = NoneListStyle;
+            int listStyleIdent = counterValue->listStyleIdent();
+            if (listStyleIdent != CSSValueNone)
+              listStyleType =
+                  static_cast<EListStyleType>(listStyleIdent - CSSValueDisc);
+            OwnPtr<CounterContent> counter = adoptPtr(
+                new CounterContent(counterValue->identifier(), listStyleType,
+                                   counterValue->separator()));
+            m_style->setContent(counter.release(), didSet);
+            didSet = true;
+          } else {
+            switch (contentValue->getIdent()) {
+              case CSSValueOpenQuote:
+                m_style->setContent(OPEN_QUOTE, didSet);
+                didSet = true;
                 break;
-              m_style->setContent(
-                  cachedOrPendingFromValue(
-                      CSSPropertyContent,
-                      static_cast<CSSImageValue*>(contentValue)),
-                  didSet);
-              didSet = true;
-              break;
+              case CSSValueCloseQuote:
+                m_style->setContent(CLOSE_QUOTE, didSet);
+                didSet = true;
+                break;
+              case CSSValueNoOpenQuote:
+                m_style->setContent(NO_OPEN_QUOTE, didSet);
+                didSet = true;
+                break;
+              case CSSValueNoCloseQuote:
+                m_style->setContent(NO_CLOSE_QUOTE, didSet);
+                didSet = true;
+                break;
+              default:
+                // normal and none do not have any effect.
+                {}
             }
-            case CSSPrimitiveValue::CSS_COUNTER: {
-              Counter* counterValue = contentValue->getCounterValue();
-              EListStyleType listStyleType = NoneListStyle;
-              int listStyleIdent = counterValue->listStyleIdent();
-              if (listStyleIdent != CSSValueNone)
-                listStyleType =
-                    static_cast<EListStyleType>(listStyleIdent - CSSValueDisc);
-              OwnPtr<CounterContent> counter = adoptPtr(
-                  new CounterContent(counterValue->identifier(), listStyleType,
-                                     counterValue->separator()));
-              m_style->setContent(counter.release(), didSet);
-              didSet = true;
-              break;
-            }
-            case CSSPrimitiveValue::CSS_IDENT:
-              switch (contentValue->getIdent()) {
-                case CSSValueOpenQuote:
-                  m_style->setContent(OPEN_QUOTE, didSet);
-                  didSet = true;
-                  break;
-                case CSSValueCloseQuote:
-                  m_style->setContent(CLOSE_QUOTE, didSet);
-                  didSet = true;
-                  break;
-                case CSSValueNoOpenQuote:
-                  m_style->setContent(NO_OPEN_QUOTE, didSet);
-                  didSet = true;
-                  break;
-                case CSSValueNoCloseQuote:
-                  m_style->setContent(NO_CLOSE_QUOTE, didSet);
-                  didSet = true;
-                  break;
-                default:
-                  // normal and none do not have any effect.
-                  {}
-              }
           }
         }
         if (!didSet)
@@ -3293,13 +3278,12 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
           CSSValue* item = i.value();
           ASSERT(item->isPrimitiveValue());
           primitiveValue = static_cast<CSSPrimitiveValue*>(item);
-          ASSERT(primitiveValue->primitiveType() ==
-                 CSSPrimitiveValue::CSS_STRING);
+          ASSERT(primitiveValue->isString());
           quotes[i.index()] = primitiveValue->getStringValue();
         }
         m_style->setQuotes(adoptRef(data));
       } else if (primitiveValue) {
-        ASSERT(primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_IDENT);
+        ASSERT(primitiveValue->isIdent());
         if (primitiveValue->getIdent() == CSSValueNone)
           m_style->setQuotes(adoptRef(QuotesData::create(0)));
       }
@@ -3355,12 +3339,10 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         CSSPrimitiveValue* contentValue = static_cast<CSSPrimitiveValue*>(item);
         AtomicString face;
         Settings* settings = m_checker.document()->settings();
-        if (contentValue->primitiveType() == CSSPrimitiveValue::CSS_STRING) {
+        if (contentValue->isString()) {
           if (contentValue->isFontFamilyValue())
             face = static_cast<FontFamilyValue*>(contentValue)->familyName();
-        } else if (contentValue->primitiveType() ==
-                       CSSPrimitiveValue::CSS_IDENT &&
-                   settings) {
+        } else if (settings) {
           switch (contentValue->getIdent()) {
             case CSSValueWebkitBody:
               face = settings->standardFontFamily();
@@ -3606,8 +3588,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       RefPtr<StyleReflection> reflection = StyleReflection::create();
       reflection->setDirection(reflectValue->direction());
       if (reflectValue->offset()) {
-        int type = reflectValue->offset()->primitiveType();
-        if (type == CSSPrimitiveValue::CSS_PERCENTAGE)
+        if (reflectValue->offset()->isPercentage())
           reflection->setOffset(
               Length(reflectValue->offset()->getDoubleValue(), Percent));
         else
@@ -3624,8 +3605,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
     }
     case CSSPropertyOpacity:
       HANDLE_INHERIT_AND_INITIAL(opacity, Opacity)
-      if (!primitiveValue ||
-          primitiveValue->primitiveType() != CSSPrimitiveValue::CSS_NUMBER)
+      if (!primitiveValue || !primitiveValue->isNumber())
         return;  // Error case.
       // Clamp opacity to the range 0-1
       m_style->setOpacity(
@@ -3722,7 +3702,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         return;
       if (primitiveValue->getIdent() == CSSValueInfinite)
         m_style->setMarqueeLoopCount(-1);  // -1 means repeat forever.
-      else if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_NUMBER)
+      else if (primitiveValue->isNumber())
         m_style->setMarqueeLoopCount(primitiveValue->getIntValue());
       return;
     }
@@ -3730,8 +3710,8 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       HANDLE_INHERIT_AND_INITIAL(marqueeSpeed, MarqueeSpeed)
       if (!primitiveValue)
         return;
-      if (primitiveValue->getIdent()) {
-        switch (primitiveValue->getIdent()) {
+      if (int ident = primitiveValue->getIdent()) {
+        switch (ident) {
           case CSSValueSlow:
             m_style->setMarqueeSpeed(500);  // 500 msec.
             break;
@@ -3742,12 +3722,11 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
             m_style->setMarqueeSpeed(10);  // 10msec. Super fast.
             break;
         }
-      } else if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_S)
-        m_style->setMarqueeSpeed(1000 * primitiveValue->getIntValue());
-      else if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_MS)
-        m_style->setMarqueeSpeed(primitiveValue->getIntValue());
-      else if (primitiveValue->primitiveType() ==
-               CSSPrimitiveValue::CSS_NUMBER)  // For scrollamount support.
+      } else if (primitiveValue->isTime())
+        m_style->setMarqueeSpeed(
+            primitiveValue
+                ->computeTime<int, CSSPrimitiveValue::Milliseconds>());
+      else if (primitiveValue->isNumber())  // For scrollamount support.
         m_style->setMarqueeSpeed(primitiveValue->getIntValue());
       return;
     }
@@ -3808,12 +3787,11 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       HANDLE_INHERIT_AND_INITIAL(lineClamp, LineClamp)
       if (!primitiveValue)
         return;
-      int type = primitiveValue->primitiveType();
-      if (type == CSSPrimitiveValue::CSS_NUMBER)
+      if (primitiveValue->isNumber())
         m_style->setLineClamp(LineClampValue(
             primitiveValue->getIntValue(CSSPrimitiveValue::CSS_NUMBER),
             LineClampLineCount));
-      else if (type == CSSPrimitiveValue::CSS_PERCENTAGE)
+      else if (primitiveValue->isPercentage())
         m_style->setLineClamp(LineClampValue(
             primitiveValue->getIntValue(CSSPrimitiveValue::CSS_PERCENTAGE),
             LineClampPercentage));
@@ -3940,11 +3918,10 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       }
 
       float perspectiveValue;
-      int type = primitiveValue->primitiveType();
-      if (CSSPrimitiveValue::isUnitTypeLength(type))
+      if (primitiveValue->isLength())
         perspectiveValue = primitiveValue->computeLength<float>(
             style(), m_rootElementStyle, zoomFactor);
-      else if (type == CSSPrimitiveValue::CSS_NUMBER) {
+      else if (primitiveValue->isNumber()) {
         // For backward compatibility, treat valueless numbers as px.
         perspectiveValue =
             CSSPrimitiveValue::create(primitiveValue->getDoubleValue(),
@@ -4103,7 +4080,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         return;
       if (primitiveValue->getIdent() == CSSValueAuto)
         m_style->setWrapShapeInside(0);
-      else if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_SHAPE)
+      else if (primitiveValue->isShape())
         m_style->setWrapShapeInside(primitiveValue->getShapeValue());
       return;
 
@@ -4113,7 +4090,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         return;
       if (primitiveValue->getIdent() == CSSValueAuto)
         m_style->setWrapShapeOutside(0);
-      else if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_SHAPE)
+      else if (primitiveValue->isShape())
         m_style->setWrapShapeOutside(primitiveValue->getShapeValue());
       return;
 
@@ -4542,27 +4519,25 @@ void CSSStyleSelector::mapFillSize(CSSPropertyID,
       pair ? static_cast<CSSPrimitiveValue*>(pair->second()) : 0;
 
   Length firstLength, secondLength;
-  int firstType = first->primitiveType();
-  int secondType = second ? second->primitiveType() : 0;
 
   float zoomFactor = m_style->effectiveZoom();
 
   if (first->getIdent() == CSSValueAuto)
     firstLength = Length();
-  else if (CSSPrimitiveValue::isUnitTypeLength(firstType))
+  else if (first->isLength())
     firstLength =
         first->computeLength<Length>(style(), m_rootElementStyle, zoomFactor);
-  else if (firstType == CSSPrimitiveValue::CSS_PERCENTAGE)
+  else if (first->isPercentage())
     firstLength = Length(first->getDoubleValue(), Percent);
   else
     return;
 
   if (!second || second->getIdent() == CSSValueAuto)
     secondLength = Length();
-  else if (CSSPrimitiveValue::isUnitTypeLength(secondType))
+  else if (second->isLength())
     secondLength =
         second->computeLength<Length>(style(), m_rootElementStyle, zoomFactor);
-  else if (secondType == CSSPrimitiveValue::CSS_PERCENTAGE)
+  else if (second->isPercentage())
     secondLength = Length(second->getDoubleValue(), Percent);
   else
     return;
@@ -4587,11 +4562,10 @@ void CSSStyleSelector::mapFillXPosition(CSSPropertyID,
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
   Length l;
-  int type = primitiveValue->primitiveType();
-  if (CSSPrimitiveValue::isUnitTypeLength(type))
+  if (primitiveValue->isLength())
     l = primitiveValue->computeLength<Length>(style(), m_rootElementStyle,
                                               zoomFactor);
-  else if (type == CSSPrimitiveValue::CSS_PERCENTAGE)
+  else if (primitiveValue->isPercentage())
     l = Length(primitiveValue->getDoubleValue(), Percent);
   else
     return;
@@ -4613,11 +4587,10 @@ void CSSStyleSelector::mapFillYPosition(CSSPropertyID,
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
   Length l;
-  int type = primitiveValue->primitiveType();
-  if (CSSPrimitiveValue::isUnitTypeLength(type))
+  if (primitiveValue->isLength())
     l = primitiveValue->computeLength<Length>(style(), m_rootElementStyle,
                                               zoomFactor);
-  else if (type == CSSPrimitiveValue::CSS_PERCENTAGE)
+  else if (primitiveValue->isPercentage())
     l = Length(primitiveValue->getDoubleValue(), Percent);
   else
     return;
@@ -4635,10 +4608,8 @@ void CSSStyleSelector::mapAnimationDelay(Animation* animation,
     return;
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
-  if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_S)
-    animation->setDelay(primitiveValue->getFloatValue());
-  else
-    animation->setDelay(primitiveValue->getFloatValue() / 1000.0f);
+  animation->setDelay(
+      primitiveValue->computeTime<float, CSSPrimitiveValue::Seconds>());
 }
 
 void CSSStyleSelector::mapAnimationDirection(Animation* layer,
@@ -4668,10 +4639,8 @@ void CSSStyleSelector::mapAnimationDuration(Animation* animation,
     return;
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
-  if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_S)
-    animation->setDuration(primitiveValue->getFloatValue());
-  else if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_MS)
-    animation->setDuration(primitiveValue->getFloatValue() / 1000.0f);
+  animation->setDuration(
+      primitiveValue->computeTime<float, CSSPrimitiveValue::Seconds>());
 }
 
 void CSSStyleSelector::mapAnimationFillMode(Animation* layer, CSSValue* value) {
@@ -4896,23 +4865,23 @@ void CSSStyleSelector::mapNinePieceImageSlice(CSSValue* value,
   // Set up a length box to represent our image slices.
   LengthBox box;
   Quad* slices = borderImageSlice->slices();
-  if (slices->top()->primitiveType() == CSSPrimitiveValue::CSS_PERCENTAGE)
+  if (slices->top()->isPercentage())
     box.m_top = Length(slices->top()->getDoubleValue(), Percent);
   else
     box.m_top = Length(
         slices->top()->getIntValue(CSSPrimitiveValue::CSS_NUMBER), Fixed);
-  if (slices->bottom()->primitiveType() == CSSPrimitiveValue::CSS_PERCENTAGE)
+  if (slices->bottom()->isPercentage())
     box.m_bottom = Length(slices->bottom()->getDoubleValue(), Percent);
   else
     box.m_bottom = Length(
         (int)slices->bottom()->getFloatValue(CSSPrimitiveValue::CSS_NUMBER),
         Fixed);
-  if (slices->left()->primitiveType() == CSSPrimitiveValue::CSS_PERCENTAGE)
+  if (slices->left()->isPercentage())
     box.m_left = Length(slices->left()->getDoubleValue(), Percent);
   else
     box.m_left = Length(
         slices->left()->getIntValue(CSSPrimitiveValue::CSS_NUMBER), Fixed);
-  if (slices->right()->primitiveType() == CSSPrimitiveValue::CSS_PERCENTAGE)
+  if (slices->right()->isPercentage())
     box.m_right = Length(slices->right()->getDoubleValue(), Percent);
   else
     box.m_right = Length(
@@ -4937,9 +4906,9 @@ LengthBox CSSStyleSelector::mapNinePieceImageQuad(CSSValue* value) {
   LengthBox box;  // Defaults to 'auto' so we don't have to handle that
                   // explicitly below.
   Quad* slices = borderWidths->getQuadValue();
-  if (slices->top()->primitiveType() == CSSPrimitiveValue::CSS_NUMBER)
+  if (slices->top()->isNumber())
     box.m_top = Length(slices->top()->getIntValue(), Relative);
-  else if (slices->top()->primitiveType() == CSSPrimitiveValue::CSS_PERCENTAGE)
+  else if (slices->top()->isPercentage())
     box.m_top =
         Length(slices->top()->getDoubleValue(CSSPrimitiveValue::CSS_PERCENTAGE),
                Percent);
@@ -4947,10 +4916,9 @@ LengthBox CSSStyleSelector::mapNinePieceImageQuad(CSSValue* value) {
     box.m_top =
         slices->top()->computeLength<Length>(style(), rootElementStyle(), zoom);
 
-  if (slices->right()->primitiveType() == CSSPrimitiveValue::CSS_NUMBER)
+  if (slices->right()->isNumber())
     box.m_right = Length(slices->right()->getIntValue(), Relative);
-  else if (slices->right()->primitiveType() ==
-           CSSPrimitiveValue::CSS_PERCENTAGE)
+  else if (slices->right()->isPercentage())
     box.m_right = Length(
         slices->right()->getDoubleValue(CSSPrimitiveValue::CSS_PERCENTAGE),
         Percent);
@@ -4958,10 +4926,9 @@ LengthBox CSSStyleSelector::mapNinePieceImageQuad(CSSValue* value) {
     box.m_right = slices->right()->computeLength<Length>(
         style(), rootElementStyle(), zoom);
 
-  if (slices->bottom()->primitiveType() == CSSPrimitiveValue::CSS_NUMBER)
+  if (slices->bottom()->isNumber())
     box.m_bottom = Length(slices->bottom()->getIntValue(), Relative);
-  else if (slices->bottom()->primitiveType() ==
-           CSSPrimitiveValue::CSS_PERCENTAGE)
+  else if (slices->bottom()->isPercentage())
     box.m_bottom = Length(
         slices->bottom()->getDoubleValue(CSSPrimitiveValue::CSS_PERCENTAGE),
         Percent);
@@ -4969,9 +4936,9 @@ LengthBox CSSStyleSelector::mapNinePieceImageQuad(CSSValue* value) {
     box.m_bottom = slices->bottom()->computeLength<Length>(
         style(), rootElementStyle(), zoom);
 
-  if (slices->left()->primitiveType() == CSSPrimitiveValue::CSS_NUMBER)
+  if (slices->left()->isNumber())
     box.m_left = Length(slices->left()->getIntValue(), Relative);
-  else if (slices->left()->primitiveType() == CSSPrimitiveValue::CSS_PERCENTAGE)
+  else if (slices->left()->isPercentage())
     box.m_left = Length(
         slices->left()->getDoubleValue(CSSPrimitiveValue::CSS_PERCENTAGE),
         Percent);
@@ -5300,15 +5267,13 @@ static Color colorForCSSValue(int cssValueId) {
 
 Color CSSStyleSelector::colorFromPrimitiveValue(CSSPrimitiveValue* value,
                                                 bool forVisitedLink) const {
-  if (value->primitiveType() == CSSPrimitiveValue::CSS_RGBCOLOR)
+  if (value->isRGBColor())
     return Color(value->getRGBA32Value());
 
-  if (value->primitiveType() != CSSPrimitiveValue::CSS_IDENT)
-    return Color();
-
   int ident = value->getIdent();
-
   switch (ident) {
+    case 0:
+      return Color();
     case CSSValueWebkitText:
       return m_element->document()->textColor();
     case CSSValueWebkitLink:
@@ -5569,14 +5534,7 @@ bool CSSStyleSelector::createTransformOperations(
         break;
       }
       case WebKitCSSTransformValue::RotateTransformOperation: {
-        double angle = firstValue->getDoubleValue();
-        if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_RAD)
-          angle = rad2deg(angle);
-        else if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_GRAD)
-          angle = grad2deg(angle);
-        else if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_TURN)
-          angle = turn2deg(angle);
-
+        double angle = firstValue->computeDegrees();
         operations.operations().append(RotateTransformOperation::create(
             0, 0, 1, angle,
             getTransformOperationType(transformValue->operationType())));
@@ -5588,11 +5546,7 @@ bool CSSStyleSelector::createTransformOperations(
         double x = 0;
         double y = 0;
         double z = 0;
-        double angle = firstValue->getDoubleValue();
-        if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_RAD)
-          angle = rad2deg(angle);
-        else if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_GRAD)
-          angle = grad2deg(angle);
+        double angle = firstValue->computeDegrees();
 
         if (transformValue->operationType() ==
             WebKitCSSTransformValue::RotateXTransformOperation)
@@ -5619,11 +5573,7 @@ bool CSSStyleSelector::createTransformOperations(
         double x = firstValue->getDoubleValue();
         double y = secondValue->getDoubleValue();
         double z = thirdValue->getDoubleValue();
-        double angle = fourthValue->getDoubleValue();
-        if (fourthValue->primitiveType() == CSSPrimitiveValue::CSS_RAD)
-          angle = rad2deg(angle);
-        else if (fourthValue->primitiveType() == CSSPrimitiveValue::CSS_GRAD)
-          angle = grad2deg(angle);
+        double angle = fourthValue->computeDegrees();
         operations.operations().append(RotateTransformOperation::create(
             x, y, z, angle,
             getTransformOperationType(transformValue->operationType())));
@@ -5634,13 +5584,7 @@ bool CSSStyleSelector::createTransformOperations(
       case WebKitCSSTransformValue::SkewYTransformOperation: {
         double angleX = 0;
         double angleY = 0;
-        double angle = firstValue->getDoubleValue();
-        if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_RAD)
-          angle = rad2deg(angle);
-        else if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_GRAD)
-          angle = grad2deg(angle);
-        else if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_TURN)
-          angle = turn2deg(angle);
+        double angle = firstValue->computeDegrees();
         if (transformValue->operationType() ==
             WebKitCSSTransformValue::SkewYTransformOperation)
           angleY = angle;
@@ -5651,15 +5595,7 @@ bool CSSStyleSelector::createTransformOperations(
             if (transformValue->length() > 1) {
               CSSPrimitiveValue* secondValue = static_cast<CSSPrimitiveValue*>(
                   transformValue->itemWithoutBoundsCheck(1));
-              angleY = secondValue->getDoubleValue();
-              if (secondValue->primitiveType() == CSSPrimitiveValue::CSS_RAD)
-                angleY = rad2deg(angleY);
-              else if (secondValue->primitiveType() ==
-                       CSSPrimitiveValue::CSS_GRAD)
-                angleY = grad2deg(angleY);
-              else if (secondValue->primitiveType() ==
-                       CSSPrimitiveValue::CSS_TURN)
-                angleY = turn2deg(angleY);
+              angleY = secondValue->computeDegrees();
             }
           }
         }
@@ -5754,7 +5690,7 @@ bool CSSStyleSelector::createTransformOperations(
       case WebKitCSSTransformValue::PerspectiveTransformOperation: {
         bool ok = true;
         Length p = Length(0, Fixed);
-        if (CSSPrimitiveValue::isUnitTypeLength(firstValue->primitiveType()))
+        if (firstValue->isLength())
           p = convertToFloatLength(firstValue, style, rootStyle, zoomFactor,
                                    &ok);
         else {
@@ -5904,7 +5840,7 @@ PassRefPtr<CustomFilterOperation> CSSStyleSelector::createCustomFilterOperation(
     if (iterator.hasMore() && iterator.isPrimitiveValue()) {
       CSSPrimitiveValue* primitiveValue =
           static_cast<CSSPrimitiveValue*>(iterator.value());
-      if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_NUMBER) {
+      if (primitiveValue->isNumber()) {
         // If only one integer value is specified, it will set both
         // the rows and the columns.
         meshRows = meshColumns = primitiveValue->getIntValue();
@@ -5914,8 +5850,7 @@ PassRefPtr<CustomFilterOperation> CSSStyleSelector::createCustomFilterOperation(
         if (iterator.hasMore() && iterator.isPrimitiveValue()) {
           CSSPrimitiveValue* primitiveValue =
               static_cast<CSSPrimitiveValue*>(iterator.value());
-          if (primitiveValue->primitiveType() ==
-              CSSPrimitiveValue::CSS_NUMBER) {
+          if (primitiveValue->isNumber()) {
             meshColumns = primitiveValue->getIntValue();
             iterator.advance();
           }
@@ -6013,7 +5948,7 @@ bool CSSStyleSelector::createFilterOperations(CSSValue* inValue,
         double amount = 1;
         if (filterValue->length() == 1) {
           amount = firstValue->getDoubleValue();
-          if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_PERCENTAGE)
+          if (firstValue->isPercentage())
             amount /= 100;
         }
 
@@ -6023,15 +5958,8 @@ bool CSSStyleSelector::createFilterOperations(CSSValue* inValue,
       }
       case WebKitCSSFilterValue::HueRotateFilterOperation: {
         double angle = 0;
-        if (filterValue->length() == 1) {
-          angle = firstValue->getDoubleValue();
-          if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_RAD)
-            angle = rad2deg(angle);
-          else if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_GRAD)
-            angle = grad2deg(angle);
-          else if (firstValue->primitiveType() == CSSPrimitiveValue::CSS_TURN)
-            angle = turn2deg(angle);
-        }
+        if (filterValue->length() == 1)
+          angle = firstValue->computeDegrees();
 
         operations.operations().append(
             BasicColorMatrixFilterOperation::create(angle, operationType));
