@@ -53,7 +53,11 @@ class SVGTextLayoutEngine {
   WTF_MAKE_NONCOPYABLE(SVGTextLayoutEngine);
 
  public:
-  SVGTextLayoutEngine(Vector<SVGTextLayoutAttributes>&);
+  SVGTextLayoutEngine(Vector<SVGTextLayoutAttributes*>&);
+
+  Vector<SVGTextLayoutAttributes*>& layoutAttributes() {
+    return m_layoutAttributes;
+  }
   SVGTextChunkBuilder& chunkLayoutBuilder() { return m_chunkLayoutBuilder; }
 
   void beginTextPathLayout(RenderObject*, SVGTextLayoutEngine& lineLayout);
@@ -62,17 +66,12 @@ class SVGTextLayoutEngine {
   void layoutInlineTextBox(SVGInlineTextBox*);
   void finishLayout();
 
-  Vector<SVGTextLayoutAttributes>& layoutAttributes() {
-    return m_layoutAttributes;
-  }
-
  private:
   void updateCharacerPositionIfNeeded(float& x, float& y);
   void updateCurrentTextPosition(float x, float y, float glyphAdvance);
   void updateRelativePositionAdjustmentsIfNeeded(float dx, float dy);
 
-  void recordTextFragment(SVGInlineTextBox*,
-                          Vector<SVGTextMetrics>& textMetricValues);
+  void recordTextFragment(SVGInlineTextBox*, Vector<SVGTextMetrics>&);
   bool parentDefinesTextLength(RenderObject*) const;
 
   void layoutTextOnLineOrPath(SVGInlineTextBox*,
@@ -80,23 +79,25 @@ class SVGTextLayoutEngine {
                               const RenderStyle*);
   void finalizeTransformMatrices(Vector<SVGInlineTextBox*>&);
 
-  bool currentLogicalCharacterAttributes(SVGTextLayoutAttributes&);
-  bool currentLogicalCharacterMetrics(SVGTextLayoutAttributes&,
+  bool currentLogicalCharacterAttributes(SVGTextLayoutAttributes*&);
+  bool currentLogicalCharacterMetrics(SVGTextLayoutAttributes*&,
                                       SVGTextMetrics&);
   bool currentVisualCharacterMetrics(SVGInlineTextBox*,
-                                     RenderSVGInlineText*,
+                                     Vector<SVGTextMetrics>&,
                                      SVGTextMetrics&);
 
   void advanceToNextLogicalCharacter(const SVGTextMetrics&);
   void advanceToNextVisualCharacter(const SVGTextMetrics&);
 
  private:
-  Vector<SVGTextLayoutAttributes> m_layoutAttributes;
+  Vector<SVGTextLayoutAttributes*>& m_layoutAttributes;
+
   Vector<SVGInlineTextBox*> m_lineLayoutBoxes;
   Vector<SVGInlineTextBox*> m_pathLayoutBoxes;
   SVGTextChunkBuilder m_chunkLayoutBuilder;
 
   SVGTextFragment m_currentTextFragment;
+  unsigned m_layoutAttributesPosition;
   unsigned m_logicalCharacterOffset;
   unsigned m_logicalMetricsListOffset;
   unsigned m_visualCharacterOffset;

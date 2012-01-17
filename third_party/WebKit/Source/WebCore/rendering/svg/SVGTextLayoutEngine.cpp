@@ -36,8 +36,9 @@
 namespace WebCore {
 
 SVGTextLayoutEngine::SVGTextLayoutEngine(
-    Vector<SVGTextLayoutAttributes>& layoutAttributes)
+    Vector<SVGTextLayoutAttributes*>& layoutAttributes)
     : m_layoutAttributes(layoutAttributes),
+      m_layoutAttributesPosition(0),
       m_logicalCharacterOffset(0),
       m_logicalMetricsListOffset(0),
       m_visualCharacterOffset(0),
@@ -353,44 +354,45 @@ void SVGTextLayoutEngine::finishLayout() {
 }
 
 bool SVGTextLayoutEngine::currentLogicalCharacterAttributes(
-    SVGTextLayoutAttributes& logicalAttributes) {
-  if (m_layoutAttributes.isEmpty())
+    SVGTextLayoutAttributes*& logicalAttributes) {
+  if (m_layoutAttributesPosition == m_layoutAttributes.size())
     return false;
 
-  logicalAttributes = m_layoutAttributes.first();
-  if (m_logicalCharacterOffset != logicalAttributes.context()->textLength())
+  logicalAttributes = m_layoutAttributes[m_layoutAttributesPosition];
+  ASSERT(logicalAttributes);
+
+  if (m_logicalCharacterOffset != logicalAttributes->context()->textLength())
     return true;
 
-  m_layoutAttributes.remove(0);
-  if (m_layoutAttributes.isEmpty())
+  ++m_layoutAttributesPosition;
+  if (m_layoutAttributesPosition == m_layoutAttributes.size())
     return false;
 
-  logicalAttributes = m_layoutAttributes.first();
+  logicalAttributes = m_layoutAttributes[m_layoutAttributesPosition];
   m_logicalMetricsListOffset = 0;
   m_logicalCharacterOffset = 0;
   return true;
 }
 
 bool SVGTextLayoutEngine::currentLogicalCharacterMetrics(
-    SVGTextLayoutAttributes& logicalAttributes,
+    SVGTextLayoutAttributes*& logicalAttributes,
     SVGTextMetrics& logicalMetrics) {
-  logicalMetrics = SVGTextMetrics(SVGTextMetrics::SkippedSpaceMetrics);
-  Vector<SVGTextMetrics>& textMetricsValues =
-      logicalAttributes.textMetricsValues();
-  unsigned textMetricsSize = textMetricsValues.size();
+  Vector<SVGTextMetrics>* textMetricsValues =
+      &logicalAttributes->textMetricsValues();
+  unsigned textMetricsSize = textMetricsValues->size();
   while (true) {
     if (m_logicalMetricsListOffset == textMetricsSize) {
       if (!currentLogicalCharacterAttributes(logicalAttributes))
         return false;
 
-      textMetricsValues = logicalAttributes.textMetricsValues();
-      textMetricsSize = textMetricsValues.size();
+      textMetricsValues = &logicalAttributes->textMetricsValues();
+      textMetricsSize = textMetricsValues->size();
       continue;
     }
 
     ASSERT(textMetricsSize);
     ASSERT(m_logicalMetricsListOffset < textMetricsSize);
-    logicalMetrics = textMetricsValues.at(m_logicalMetricsListOffset);
+    logicalMetrics = textMetricsValues->at(m_logicalMetricsListOffset);
     if (logicalMetrics.isEmpty() ||
         (!logicalMetrics.width() && !logicalMetrics.height())) {
       advanceToNextLogicalCharacter(logicalMetrics);
@@ -407,13 +409,10 @@ bool SVGTextLayoutEngine::currentLogicalCharacterMetrics(
 
 bool SVGTextLayoutEngine::currentVisualCharacterMetrics(
     SVGInlineTextBox* textBox,
-    RenderSVGInlineText* text,
-    SVGTextMetrics& metrics) {
-  SVGTextLayoutAttributes& attributes = text->layoutAttributes();
-  Vector<SVGTextMetrics>& textMetricsValues = attributes.textMetricsValues();
-  ASSERT(!textMetricsValues.isEmpty());
-
-  unsigned textMetricsSize = textMetricsValues.size();
+    Vector<SVGTextMetrics>& visualMetricsValues,
+    SVGTextMetrics& visualMetrics) {
+  ASSERT(!visualMetricsValues.isEmpty());
+  unsigned textMetricsSize = visualMetricsValues.size();
   unsigned boxStart = textBox->start();
   unsigned boxLength = textBox->len();
 
@@ -421,12 +420,10 @@ bool SVGTextLayoutEngine::currentVisualCharacterMetrics(
     return false;
 
   while (m_visualMetricsListOffset < textMetricsSize) {
-    SVGTextMetrics& visualMetrics =
-        textMetricsValues.at(m_visualMetricsListOffset);
-
     // Advance to text box start location.
     if (m_visualCharacterOffset < boxStart) {
-      advanceToNextVisualCharacter(visualMetrics);
+      advanceToNextVisualCharacter(
+          visualMetricsValues[m_visualMetricsListOffset]);
       continue;
     }
 
@@ -434,7 +431,7 @@ bool SVGTextLayoutEngine::currentVisualCharacterMetrics(
     if (m_visualCharacterOffset >= boxStart + boxLength)
       return false;
 
-    metrics = visualMetrics;
+    visualMetrics = visualMetricsValues[m_visualMetricsListOffset];
     return true;
   }
 
@@ -468,11 +465,13 @@ void SVGTextLayoutEngine::layoutTextOnLineOrPath(SVGInlineTextBox* textBox,
   m_visualMetricsListOffset = 0;
   m_visualCharacterOffset = 0;
 
-  Vector<SVGTextMetrics>& textMetricsValues =
-      text->layoutAttributes().textMetricsValues();
-  const UChar* characters = text->characters();
+  Vector<SVGTextMetrics>& visualMetricsValues =
+      text->layoutAttributes()->textMetricsValues();
+  ASSERT(!visualMetricsValues.isEmpty());
 
+  const UChar* characters = text->characters();
   const Font& font = style->font();
+
   SVGTextLayoutEngineSpacing spacingLayout(font);
   SVGTextLayoutEngineBaseline baselineLayout(font);
 
@@ -490,7 +489,8 @@ void SVGTextLayoutEngine::layoutTextOnLineOrPath(SVGInlineTextBox* textBox,
     // Find the start of the current text box in this list, respecting
     // ligatures.
     SVGTextMetrics visualMetrics(SVGTextMetrics::SkippedSpaceMetrics);
-    if (!currentVisualCharacterMetrics(textBox, text, visualMetrics))
+    if (!currentVisualCharacterMetrics(textBox, visualMetricsValues,
+                                       visualMetrics))
       break;
 
     if (visualMetrics.isEmpty()) {
@@ -498,16 +498,17 @@ void SVGTextLayoutEngine::layoutTextOnLineOrPath(SVGInlineTextBox* textBox,
       continue;
     }
 
-    SVGTextLayoutAttributes logicalAttributes(0);
+    SVGTextLayoutAttributes* logicalAttributes = 0;
     if (!currentLogicalCharacterAttributes(logicalAttributes))
       break;
 
+    ASSERT(logicalAttributes);
     SVGTextMetrics logicalMetrics(SVGTextMetrics::SkippedSpaceMetrics);
     if (!currentLogicalCharacterMetrics(logicalAttributes, logicalMetrics))
       break;
 
     SVGCharacterDataMap& characterDataMap =
-        logicalAttributes.characterDataMap();
+        logicalAttributes->characterDataMap();
     SVGCharacterData data;
     SVGCharacterDataMap::iterator it =
         characterDataMap.find(m_logicalCharacterOffset + 1);
@@ -523,7 +524,7 @@ void SVGTextLayoutEngine::layoutTextOnLineOrPath(SVGInlineTextBox* textBox,
     // processing.
     if (m_visualCharacterOffset == textBox->start())
       textBox->setStartsNewTextChunk(
-          logicalAttributes.context()->characterStartsNewTextChunk(
+          logicalAttributes->context()->characterStartsNewTextChunk(
               m_logicalCharacterOffset));
 
     float angle =
@@ -652,7 +653,7 @@ void SVGTextLayoutEngine::layoutTextOnLineOrPath(SVGInlineTextBox* textBox,
     // If we already started a fragment, close it now.
     if (didStartTextFragment && shouldStartNewFragment) {
       applySpacingToNextCharacter = false;
-      recordTextFragment(textBox, textMetricsValues);
+      recordTextFragment(textBox, visualMetricsValues);
     }
 
     // Eventually start a new fragment, if not yet done.
@@ -719,7 +720,7 @@ void SVGTextLayoutEngine::layoutTextOnLineOrPath(SVGInlineTextBox* textBox,
     return;
 
   // Close last open fragment, if needed.
-  recordTextFragment(textBox, textMetricsValues);
+  recordTextFragment(textBox, visualMetricsValues);
 }
 }
 

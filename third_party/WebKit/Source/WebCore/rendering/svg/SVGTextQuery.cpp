@@ -169,10 +169,10 @@ void SVGTextQuery::modifyStartEndPositionsRespectingLigatures(
     Data* queryData,
     int& startPosition,
     int& endPosition) const {
-  SVGTextLayoutAttributes& layoutAttributes =
+  SVGTextLayoutAttributes* layoutAttributes =
       queryData->textRenderer->layoutAttributes();
   Vector<SVGTextMetrics>& textMetricsValues =
-      layoutAttributes.textMetricsValues();
+      layoutAttributes->textMetricsValues();
   unsigned boxStart = queryData->textBox->start();
   unsigned boxLength = queryData->textBox->len();
 
@@ -180,7 +180,7 @@ void SVGTextQuery::modifyStartEndPositionsRespectingLigatures(
   unsigned textMetricsSize = textMetricsValues.size();
 
   unsigned positionOffset = 0;
-  unsigned positionSize = layoutAttributes.context()->textLength();
+  unsigned positionSize = layoutAttributes->context()->textLength();
 
   bool alterStartPosition = true;
   bool alterEndPosition = true;

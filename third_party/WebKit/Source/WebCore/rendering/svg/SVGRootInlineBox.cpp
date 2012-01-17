@@ -86,7 +86,7 @@ void SVGRootInlineBox::computePerCharacterLayoutInformation() {
   ASSERT(textRoot);
 
   textRoot->rebuildLayoutAttributes();
-  Vector<SVGTextLayoutAttributes>& layoutAttributes =
+  Vector<SVGTextLayoutAttributes*>& layoutAttributes =
       textRoot->layoutAttributes();
   if (layoutAttributes.isEmpty())
     return;
@@ -265,7 +265,7 @@ static inline void swapItemsInLayoutAttributes(
 }
 
 static inline void findFirstAndLastAttributesInVector(
-    Vector<SVGTextLayoutAttributes>& attributes,
+    Vector<SVGTextLayoutAttributes*>& attributes,
     RenderSVGInlineText* firstContext,
     RenderSVGInlineText* lastContext,
     SVGTextLayoutAttributes*& first,
@@ -275,11 +275,11 @@ static inline void findFirstAndLastAttributesInVector(
 
   unsigned attributesSize = attributes.size();
   for (unsigned i = 0; i < attributesSize; ++i) {
-    SVGTextLayoutAttributes& current = attributes[i];
-    if (!first && firstContext == current.context())
-      first = &current;
-    if (!last && lastContext == current.context())
-      last = &current;
+    SVGTextLayoutAttributes* current = attributes[i];
+    if (!first && firstContext == current->context())
+      first = current;
+    if (!last && lastContext == current->context())
+      last = current;
     if (first && last)
       break;
   }
@@ -293,8 +293,8 @@ static inline void reverseInlineBoxRangeAndValueListsIfNeeded(
     Vector<InlineBox*>::iterator first,
     Vector<InlineBox*>::iterator last) {
   ASSERT(userData);
-  Vector<SVGTextLayoutAttributes>& attributes =
-      *reinterpret_cast<Vector<SVGTextLayoutAttributes>*>(userData);
+  Vector<SVGTextLayoutAttributes*>& attributes =
+      *reinterpret_cast<Vector<SVGTextLayoutAttributes*>*>(userData);
 
   // This is a copy of std::reverse(first, last). It additionally assures that
   // the metrics map within the renderers belonging to the InlineBoxes are
@@ -339,7 +339,7 @@ static inline void reverseInlineBoxRangeAndValueListsIfNeeded(
 }
 
 void SVGRootInlineBox::reorderValueLists(
-    Vector<SVGTextLayoutAttributes>& attributes) {
+    Vector<SVGTextLayoutAttributes*>& attributes) {
   Vector<InlineBox*> leafBoxesInLogicalOrder;
   collectLeafBoxesInLogicalOrder(leafBoxesInLogicalOrder,
                                  reverseInlineBoxRangeAndValueListsIfNeeded,
