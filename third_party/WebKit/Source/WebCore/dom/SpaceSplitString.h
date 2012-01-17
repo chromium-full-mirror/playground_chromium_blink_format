@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2007, 2008, 2010, 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2007, 2008, 2010, 2011, 2012 Apple Inc. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -21,21 +21,19 @@
 #ifndef SpaceSplitString_h
 #define SpaceSplitString_h
 
-#include <wtf/OwnPtr.h>
-#include <wtf/PassOwnPtr.h>
+#include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
 #include <wtf/text/AtomicString.h>
 
 namespace WebCore {
 
-class SpaceSplitStringData {
-  WTF_MAKE_NONCOPYABLE(SpaceSplitStringData);
-  WTF_MAKE_FAST_ALLOCATED;
-
+class SpaceSplitStringData : public RefCounted<SpaceSplitStringData> {
  public:
-  SpaceSplitStringData(const String& string, bool shouldFoldCase) {
-    createVector(string, shouldFoldCase);
-  }
+  static PassRefPtr<SpaceSplitStringData> create(const AtomicString&);
+  static PassRefPtr<SpaceSplitStringData> createUnique(
+      const SpaceSplitStringData&);
+
+  ~SpaceSplitStringData();
 
   bool contains(const AtomicString& string) {
     size_t size = m_vector.size();
@@ -58,20 +56,23 @@ class SpaceSplitStringData {
   }
 
  private:
-  void createVector(const String&, bool shouldFoldCase);
+  SpaceSplitStringData(const AtomicString&);
+  SpaceSplitStringData(const SpaceSplitStringData&);
 
-  Vector<AtomicString, 2> m_vector;
+  void createVector(const String&);
+
+  AtomicString m_keyString;
+  Vector<AtomicString, 4> m_vector;
 };
 
 class SpaceSplitString {
  public:
   SpaceSplitString() {}
-  SpaceSplitString(const String& string, bool shouldFoldCase)
-      : m_data(adoptPtr(new SpaceSplitStringData(string, shouldFoldCase))) {}
-
-  void set(const String& string, bool shouldFoldCase) {
-    m_data = adoptPtr(new SpaceSplitStringData(string, shouldFoldCase));
+  SpaceSplitString(const AtomicString& string, bool shouldFoldCase) {
+    set(string, shouldFoldCase);
   }
+
+  void set(const AtomicString&, bool shouldFoldCase);
   void clear() { m_data.clear(); }
 
   bool contains(const AtomicString& string) const {
@@ -91,7 +92,12 @@ class SpaceSplitString {
   }
 
  private:
-  OwnPtr<SpaceSplitStringData> m_data;
+  void ensureUnique() {
+    if (m_data && !m_data->hasOneRef())
+      m_data = SpaceSplitStringData::createUnique(*m_data);
+  }
+
+  RefPtr<SpaceSplitStringData> m_data;
 };
 
 }  // namespace WebCore
