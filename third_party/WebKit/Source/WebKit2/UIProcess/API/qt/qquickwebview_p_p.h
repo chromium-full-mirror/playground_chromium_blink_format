@@ -101,6 +101,12 @@ class QQuickWebViewPrivate {
                               const QString& defaultValue,
                               bool& ok);
 
+  void handleAuthenticationRequiredRequest(const QString& hostname,
+                                           const QString& realm,
+                                           const QString& prefilledUsername,
+                                           QString& username,
+                                           QString& password);
+
   void setUseTraditionalDesktopBehaviour(bool enable);
   void setViewInAttachedProperties(QObject*);
   void setIcon(const QUrl&);
@@ -153,6 +159,7 @@ class QQuickWebViewPrivate {
   QDeclarativeComponent* alertDialog;
   QDeclarativeComponent* confirmDialog;
   QDeclarativeComponent* promptDialog;
+  QDeclarativeComponent* authenticationDialog;
   QDeclarativeComponent* itemSelector;
 
   WebCore::ViewportArguments viewportArguments;

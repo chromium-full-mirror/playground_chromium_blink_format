@@ -217,6 +217,9 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  setConfirmDialog NOTIFY confirmDialogChanged)
   Q_PROPERTY(QDeclarativeComponent* promptDialog READ promptDialog WRITE
                  setPromptDialog NOTIFY promptDialogChanged)
+  Q_PROPERTY(
+      QDeclarativeComponent* authenticationDialog READ authenticationDialog
+          WRITE setAuthenticationDialog NOTIFY authenticationDialogChanged)
   Q_PROPERTY(QDeclarativeComponent* itemSelector READ itemSelector WRITE
                  setItemSelector NOTIFY itemSelectorChanged)
   Q_PROPERTY(QWebPreferences* preferences READ preferences CONSTANT FINAL)
@@ -240,6 +243,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setConfirmDialog(QDeclarativeComponent*);
   QDeclarativeComponent* promptDialog() const;
   void setPromptDialog(QDeclarativeComponent*);
+  QDeclarativeComponent* authenticationDialog() const;
+  void setAuthenticationDialog(QDeclarativeComponent*);
   QDeclarativeComponent* itemSelector() const;
   void setItemSelector(QDeclarativeComponent*);
 
@@ -275,6 +280,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void alertDialogChanged();
   void confirmDialogChanged();
   void promptDialogChanged();
+  void authenticationDialogChanged();
   void itemSelectorChanged();
   void downloadRequested(QWebDownloadItem* downloadItem);
   void permissionRequested(QWebPermissionRequest* permission);
