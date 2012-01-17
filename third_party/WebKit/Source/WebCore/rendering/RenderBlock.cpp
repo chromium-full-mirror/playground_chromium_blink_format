@@ -224,6 +224,9 @@ void RenderBlock::willBeDestroyed() {
 
   m_lineBoxes.deleteLineBoxes(renderArena());
 
+  if (lineGridBox())
+    lineGridBox()->destroy(renderArena());
+
   if (UNLIKELY(gDelayedUpdateScrollInfoSet != 0))
     gDelayedUpdateScrollInfoSet->remove(this);
 
@@ -2293,6 +2296,11 @@ void RenderBlock::layoutBlockChildren(bool relayoutChildren,
 
   setLogicalHeight(beforeEdge);
 
+  // Lay out our hypothetical grid line as though it occurs at the top of the
+  // block.
+  if (view()->layoutState()->currentLineGrid() == this)
+    layoutLineGridBox();
+
   // The margin struct caches all our current margin collapsing state.  The
   // compact struct caches state when we encounter compacts,
   MarginInfo marginInfo(this, beforeEdge, afterEdge);
@@ -2678,14 +2686,14 @@ bool RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
         r->tryLayoutDoingPositionedMovementOnly())
       r->setNeedsLayout(false);
 
-    // If we are in a flow thread, go ahead and compute a vertical position for
-    // our object now.
+    // If we are paginated or in a line grid, go ahead and compute a vertical
+    // position for our object now.
     // If it's wrong we'll lay out again.
     LayoutUnit oldLogicalTop = 0;
-    bool checkForPaginationRelayout =
-        r->needsLayout() && view()->layoutState()->isPaginated() &&
-        view()->layoutState()->pageLogicalHeight();
-    if (checkForPaginationRelayout) {
+    bool needsBlockDirectionLocationSetBeforeLayout =
+        r->needsLayout() &&
+        view()->layoutState()->needsBlockDirectionLocationSetBeforeLayout();
+    if (needsBlockDirectionLocationSetBeforeLayout) {
       if (isHorizontalWritingMode() == r->isHorizontalWritingMode())
         r->computeLogicalHeight();
       else
@@ -2696,7 +2704,8 @@ bool RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
     r->layoutIfNeeded();
 
     // Lay out again if our estimate was wrong.
-    if (checkForPaginationRelayout && logicalTopForChild(r) != oldLogicalTop) {
+    if (needsBlockDirectionLocationSetBeforeLayout &&
+        logicalTopForChild(r) != oldLogicalTop) {
       r->setChildNeedsLayout(true, false);
       r->layoutIfNeeded();
     }
@@ -3965,9 +3974,10 @@ RenderBlock::FloatingObject* RenderBlock::insertFloatingObject(RenderBox* o) {
         view()->layoutState()->pageLogicalHeightChanged())
       o->setChildNeedsLayout(true, false);
 
-    bool affectedByPagination =
-        isChildRenderBlock && view()->layoutState()->m_pageLogicalHeight;
-    if (!affectedByPagination ||
+    bool needsBlockDirectionLocationSetBeforeLayout =
+        isChildRenderBlock &&
+        view()->layoutState()->needsBlockDirectionLocationSetBeforeLayout();
+    if (!needsBlockDirectionLocationSetBeforeLayout ||
         isWritingModeRoot())  // We are unsplittable if we're a block flow root.
       o->layoutIfNeeded();
     else {
@@ -4192,14 +4202,14 @@ bool RenderBlock::positionNewFloats() {
     setLogicalTopForChild(
         childBox, floatLogicalLocation.y() + marginBeforeForChild(childBox));
 
-    if (view()->layoutState()->isPaginated()) {
-      RenderBlock* childBlock =
-          childBox->isRenderBlock() ? toRenderBlock(childBox) : 0;
+    LayoutState* layoutState = view()->layoutState();
+    bool isPaginated = layoutState->isPaginated();
+    if (isPaginated && !childBox->needsLayout())
+      childBox->markForPaginationRelayoutIfNeeded();
 
-      if (!childBox->needsLayout())
-        childBox->markForPaginationRelayoutIfNeeded();
-      childBox->layoutIfNeeded();
+    childBox->layoutIfNeeded();
 
+    if (isPaginated) {
       // If we are unsplittable and don't fit, then we need to move down.
       // We include our margins as part of the unsplittable area.
       LayoutUnit newLogicalTop =
@@ -4209,6 +4219,8 @@ bool RenderBlock::positionNewFloats() {
       // Note that an unsplittable child can't also have a pagination strut, so
       // this is
       // exclusive with the case above.
+      RenderBlock* childBlock =
+          childBox->isRenderBlock() ? toRenderBlock(childBox) : 0;
       if (childBlock && childBlock->paginationStrut()) {
         newLogicalTop += childBlock->paginationStrut();
         childBlock->setPaginationStrut(0);
@@ -7565,6 +7577,29 @@ LayoutUnit RenderBlock::applyAfterBreak(RenderBox* child,
     return nextPageLogicalTop(logicalOffset, IncludePageBoundary);
   }
   return logicalOffset;
+}
+
+LayoutUnit RenderBlock::pageLogicalTopForOffset(LayoutUnit offset) const {
+  RenderView* renderView = view();
+  LayoutUnit firstPageLogicalTop =
+      isHorizontalWritingMode()
+          ? renderView->layoutState()->m_pageOffset.height()
+          : renderView->layoutState()->m_pageOffset.width();
+  LayoutUnit blockLogicalTop =
+      isHorizontalWritingMode()
+          ? renderView->layoutState()->m_layoutOffset.height()
+          : renderView->layoutState()->m_layoutOffset.width();
+
+  LayoutUnit cumulativeOffset = offset + blockLogicalTop;
+  if (!inRenderFlowThread()) {
+    LayoutUnit pageLogicalHeight =
+        renderView->layoutState()->pageLogicalHeight();
+    if (!pageLogicalHeight)
+      return 0;
+    return cumulativeOffset -
+           (cumulativeOffset - firstPageLogicalTop) % pageLogicalHeight;
+  }
+  return enclosingRenderFlowThread()->regionLogicalTopForLine(cumulativeOffset);
 }
 
 LayoutUnit RenderBlock::pageLogicalHeightForOffset(LayoutUnit offset) const {

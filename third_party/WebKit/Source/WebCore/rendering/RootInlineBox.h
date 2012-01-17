@@ -238,6 +238,7 @@ class RootInlineBox : public InlineFlowBox {
 
   Node* getLogicalStartBoxWithNode(InlineBox*&) const;
   Node* getLogicalEndBoxWithNode(InlineBox*&) const;
+
 #ifndef NDEBUG
   virtual const char* boxName() const;
 #endif
@@ -245,6 +246,8 @@ class RootInlineBox : public InlineFlowBox {
   void setHasEllipsisBox(bool hasEllipsisBox) {
     m_hasEllipsisBoxOrHyphen = hasEllipsisBox;
   }
+
+  LayoutUnit lineGridSnapAdjustment(LayoutUnit delta = 0) const;
 
   int beforeAnnotationsAdjustment() const;
 

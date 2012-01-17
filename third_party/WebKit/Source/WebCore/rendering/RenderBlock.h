@@ -342,6 +342,18 @@ class RenderBlock : public RenderBox {
   }
   void setPageLogicalOffset(int);
 
+  RootInlineBox* lineGridBox() const {
+    return m_rareData ? m_rareData->m_lineGridBox : 0;
+  }
+  void setLineGridBox(RootInlineBox* box) {
+    if (!m_rareData)
+      m_rareData = adoptPtr(new RenderBlockRareData(this));
+    if (m_rareData->m_lineGridBox)
+      m_rareData->m_lineGridBox->destroy(renderArena());
+    m_rareData->m_lineGridBox = box;
+  }
+  void layoutLineGridBox();
+
   // Accessors for logical width/height and margins in the containing block's
   // block-flow direction.
   enum ApplyLayoutDeltaMode { ApplyLayoutDelta, DoNotApplyLayoutDelta };
@@ -1332,10 +1344,14 @@ class RenderBlock : public RenderBox {
                                             // shifts to the top of the next
                                             // page/column.
 
+ public:
+  LayoutUnit pageLogicalTopForOffset(LayoutUnit offset) const;
   LayoutUnit pageLogicalHeightForOffset(LayoutUnit offset) const;
   LayoutUnit pageRemainingLogicalHeightForOffset(
       LayoutUnit offset,
       PageBoundaryRule = IncludePageBoundary) const;
+
+ protected:
   bool pushToNextPageWithMinimumLogicalHeight(
       LayoutUnit& adjustment,
       LayoutUnit logicalOffset,
@@ -1488,7 +1504,8 @@ class RenderBlock : public RenderBox {
                     positiveMarginAfterDefault(block),
                     negativeMarginAfterDefault(block)),
           m_paginationStrut(0),
-          m_pageLogicalOffset(0) {}
+          m_pageLogicalOffset(0),
+          m_lineGridBox(0) {}
 
     static LayoutUnit positiveMarginBeforeDefault(const RenderBlock* block) {
       return std::max<LayoutUnit>(block->marginBefore(), 0);
@@ -1505,8 +1522,10 @@ class RenderBlock : public RenderBox {
     }
 
     MarginValues m_margins;
-    int m_paginationStrut;
-    int m_pageLogicalOffset;
+    LayoutUnit m_paginationStrut;
+    LayoutUnit m_pageLogicalOffset;
+
+    RootInlineBox* m_lineGridBox;
   };
 
   OwnPtr<RenderBlockRareData> m_rareData;
