@@ -57,6 +57,7 @@ void MediaStreamCenter::endLocalMediaStream(
 // FIXME: remove when real implementations are available
 // Empty implementations for ports that build with MEDIA_STREAM enabled by
 // default.
+
 MediaStreamCenter::MediaStreamCenter() {}
 
 MediaStreamCenter::~MediaStreamCenter() {}
@@ -71,6 +72,8 @@ void MediaStreamCenter::didSetMediaStreamTrackEnabled(MediaStreamDescriptor*,
                                                       unsigned) {}
 
 void MediaStreamCenter::didStopLocalMediaStream(MediaStreamDescriptor*) {}
+
+void MediaStreamCenter::didConstructMediaStream(MediaStreamDescriptor*) {}
 
 }  // namespace WebCore
 
