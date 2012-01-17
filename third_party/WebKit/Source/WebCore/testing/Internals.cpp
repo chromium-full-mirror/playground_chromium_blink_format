@@ -109,8 +109,9 @@ PassRefPtr<Internals> Internals::create() {
 Internals::~Internals() {}
 
 Internals::Internals()
-    : passwordEchoDurationInSecondsBackedUp(false),
-      passwordEchoEnabledBackedUp(false) {}
+    : m_passwordEchoDurationInSecondsBackup(0),
+      m_passwordEchoDurationInSecondsBackedUp(false),
+      m_passwordEchoEnabledBackedUp(false) {}
 
 bool Internals::isPreloaded(Document* document, const String& url) {
   if (!document)
@@ -415,9 +416,9 @@ void Internals::setPasswordEchoEnabled(Document* document,
     return;
   }
 
-  if (!passwordEchoEnabledBackedUp) {
-    passwordEchoEnabledBackup = document->settings()->passwordEchoEnabled();
-    passwordEchoEnabledBackedUp = true;
+  if (!m_passwordEchoEnabledBackedUp) {
+    m_passwordEchoEnabledBackup = document->settings()->passwordEchoEnabled();
+    m_passwordEchoEnabledBackedUp = true;
   }
   document->settings()->setPasswordEchoEnabled(enabled);
 }
@@ -430,10 +431,10 @@ void Internals::setPasswordEchoDurationInSeconds(Document* document,
     return;
   }
 
-  if (!passwordEchoDurationInSecondsBackedUp) {
-    passwordEchoDurationInSecondsBackup =
+  if (!m_passwordEchoDurationInSecondsBackedUp) {
+    m_passwordEchoDurationInSecondsBackup =
         document->settings()->passwordEchoDurationInSeconds();
-    passwordEchoDurationInSecondsBackedUp = true;
+    m_passwordEchoDurationInSecondsBackedUp = true;
   }
   document->settings()->setPasswordEchoDurationInSeconds(durationInSeconds);
 }
@@ -490,15 +491,15 @@ void Internals::reset(Document* document) {
   if (!document || !document->settings())
     return;
 
-  if (passwordEchoDurationInSecondsBackedUp) {
+  if (m_passwordEchoDurationInSecondsBackedUp) {
     document->settings()->setPasswordEchoDurationInSeconds(
-        passwordEchoDurationInSecondsBackup);
-    passwordEchoDurationInSecondsBackedUp = false;
+        m_passwordEchoDurationInSecondsBackup);
+    m_passwordEchoDurationInSecondsBackedUp = false;
   }
 
-  if (passwordEchoEnabledBackedUp) {
-    document->settings()->setPasswordEchoEnabled(passwordEchoEnabledBackup);
-    passwordEchoEnabledBackedUp = false;
+  if (m_passwordEchoEnabledBackedUp) {
+    document->settings()->setPasswordEchoEnabled(m_passwordEchoEnabledBackup);
+    m_passwordEchoEnabledBackedUp = false;
   }
 
   if (Page* page = document->page())
