@@ -46,6 +46,7 @@
 namespace WebCore {
 
 class DOMStringList;
+class DOMWrapperVisitor;
 class EventListener;
 class EventTarget;
 
@@ -120,6 +121,7 @@ class V8BindingPerIsolateData {
   }
 
   StringCache* stringCache() { return &m_stringCache; }
+  void visitJSExternalStrings(DOMWrapperVisitor*);
 
   DOMDataList& allStores() { return m_domDataList; }
 
