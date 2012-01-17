@@ -485,7 +485,7 @@ static bool tryBuildGetByIDList(ExecState* exec,
 #if USE(JSVALUE64)
       stubJit.move(GPRInfo::returnValueGPR, resultGPR);
 #else
-      stubJit.setupResults(resultTagGPR, resultGPR);
+      stubJit.setupResults(resultGPR, resultTagGPR);
 #endif
       success =
           stubJit.emitExceptionCheck(CCallHelpers::InvertedExceptionCheck);
