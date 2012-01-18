@@ -133,7 +133,7 @@ ResourceRequest createAccessControlPreflightRequest(
     }
 
     preflightRequest.setHTTPHeaderField("Access-Control-Request-Headers",
-                                        headerBuffer.toString());
+                                        headerBuffer.toString().lower());
   }
 
   return preflightRequest;
