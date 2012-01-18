@@ -66,6 +66,8 @@ class CustomFilterShader : public RefCounted<CustomFilterShader> {
   int contentSamplerLocation() const { return m_contentSamplerLocation; }
   int samplerSizeLocation() const { return m_samplerSizeLocation; }
 
+  int uniformLocationByName(const String&);
+
   bool isInitialized() const { return m_isInitialized; }
 
   Platform3DObject program() const { return m_program; }

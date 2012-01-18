@@ -164,6 +164,12 @@ void CustomFilterShader::initializeParameterLocations() {
       m_context->getUniformLocation(m_program, "s_contentTexture");
 }
 
+int CustomFilterShader::uniformLocationByName(const String& name) {
+  ASSERT(m_isInitialized);
+  // FIXME: Improve this by caching the uniform locations.
+  return m_context->getUniformLocation(m_program, name);
+}
+
 CustomFilterShader::~CustomFilterShader() {
   if (m_program)
     m_context->deleteProgram(m_program);

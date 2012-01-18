@@ -45,12 +45,13 @@ namespace WebCore {
 
 class CachedShader;
 class CustomFilterMesh;
+class CustomFilterNumberParameter;
+class CustomFilterProgram;
 class CustomFilterShader;
 class Document;
 class DrawingBuffer;
 class GraphicsContext3D;
 class IntSize;
-class CustomFilterProgram;
 class Texture;
 
 class FECustomFilter : public FilterEffect {
@@ -58,6 +59,7 @@ class FECustomFilter : public FilterEffect {
   static PassRefPtr<FECustomFilter> create(Filter*,
                                            Document*,
                                            PassRefPtr<CustomFilterProgram>,
+                                           const CustomFilterParameterList&,
                                            unsigned meshRows,
                                            unsigned meshColumns,
                                            CustomFilterOperation::MeshBoxType,
@@ -72,6 +74,7 @@ class FECustomFilter : public FilterEffect {
   FECustomFilter(Filter*,
                  Document*,
                  PassRefPtr<CustomFilterProgram>,
+                 const CustomFilterParameterList&,
                  unsigned meshRows,
                  unsigned meshColumns,
                  CustomFilterOperation::MeshBoxType,
@@ -82,6 +85,9 @@ class FECustomFilter : public FilterEffect {
   void bindVertexAttribute(int attributeLocation,
                            unsigned size,
                            unsigned& offset);
+  void bindProgramNumberParameters(int uniformLocation,
+                                   CustomFilterNumberParameter*);
+  void bindProgramParameters();
   void bindProgramAndBuffers(ByteArray* srcPixelArray);
 
   Document* m_document;
@@ -94,6 +100,7 @@ class FECustomFilter : public FilterEffect {
   IntSize m_contextSize;
 
   RefPtr<CustomFilterProgram> m_program;
+  CustomFilterParameterList m_parameters;
 
   unsigned m_meshRows;
   unsigned m_meshColumns;
