@@ -121,7 +121,7 @@ void RenderReplaced::paint(PaintInfo& paintInfo,
     paintOutline(paintInfo.context, paintRect);
 
   if (paintInfo.phase != PaintPhaseForeground &&
-      paintInfo.phase != PaintPhaseSelection)
+      paintInfo.phase != PaintPhaseSelection && !canHaveChildren())
     return;
 
   if (!paintInfo.shouldPaintWithinRoot(this))
