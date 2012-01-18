@@ -330,6 +330,8 @@ class CachedResource {
   bool m_inCache : 1;
   bool m_loading : 1;
 
+  bool m_switchingClientsToRevalidatedResource : 1;
+
   unsigned m_type : 4;    // Type
   unsigned m_status : 3;  // Status
 

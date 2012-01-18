@@ -83,12 +83,7 @@ class SubresourceLoader : public ResourceLoader {
   bool errorLoadingResource();
   void sendDataToResource(const char*, int);
 
-  enum SubresourceLoaderState {
-    Uninitialized,
-    Initialized,
-    Revalidating,
-    Finishing
-  };
+  enum SubresourceLoaderState { Uninitialized, Initialized, Finishing };
 
   class RequestCountTracker {
    public:
