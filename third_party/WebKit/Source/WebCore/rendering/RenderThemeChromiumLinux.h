@@ -83,6 +83,8 @@ class RenderThemeChromiumLinux : public RenderThemeChromiumSkia {
                                     const PaintInfo&,
                                     const IntRect&);
 
+  virtual bool popsMenuBySpaceOrReturn() const OVERRIDE { return true; }
+
 #if ENABLE(PROGRESS_TAG)
   virtual bool paintProgressBar(RenderObject*,
                                 const PaintInfo&,

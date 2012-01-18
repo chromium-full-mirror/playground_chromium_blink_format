@@ -82,6 +82,8 @@ class RenderThemeMac : public RenderTheme {
                                       const PaintInfo&,
                                       const IntRect&);
 
+  virtual bool popsMenuByArrowKeys() const OVERRIDE { return true; }
+
 #if ENABLE(METER_TAG)
   virtual IntSize meterSizeForBounds(const RenderMeter*, const IntRect&) const;
   virtual bool paintMeter(RenderObject*, const PaintInfo&, const IntRect&);
