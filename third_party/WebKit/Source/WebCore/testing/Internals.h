@@ -158,6 +158,9 @@ class Internals : public RefCounted<Internals>,
 
   void setPerTileDrawingEnabled(Document*, bool enabled, ExceptionCode&);
 
+  Vector<String> userPreferredLanguages() const;
+  void setUserPreferredLanguages(const Vector<String>&);
+
   static const char* internalsId;
 
  private:

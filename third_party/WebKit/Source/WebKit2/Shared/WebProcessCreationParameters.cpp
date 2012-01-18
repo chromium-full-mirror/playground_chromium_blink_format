@@ -69,7 +69,7 @@ void WebProcessCreationParameters::encode(
 #if ENABLE(PLUGIN_PROCESS)
   encoder->encode(disablePluginProcessMessageTimeout);
 #endif
-  encoder->encode(languageCode);
+  encoder->encode(languages);
   encoder->encode(textCheckerState);
   encoder->encode(fullKeyboardAccessEnabled);
   encoder->encode(defaultRequestTimeoutInterval);
@@ -142,7 +142,7 @@ bool WebProcessCreationParameters::decode(
     return false;
 #endif
 
-  if (!decoder->decode(parameters.languageCode))
+  if (!decoder->decode(parameters.languages))
     return false;
   if (!decoder->decode(parameters.textCheckerState))
     return false;
