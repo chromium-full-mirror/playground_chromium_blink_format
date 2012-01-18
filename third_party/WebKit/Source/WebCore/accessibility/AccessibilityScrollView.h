@@ -40,10 +40,6 @@ class AccessibilityScrollView : public AccessibilityObject {
   virtual AccessibilityRole roleValue() const { return ScrollAreaRole; }
   ScrollView* scrollView() const { return m_scrollView.get(); }
 
- protected:
-  virtual ScrollableArea* getScrollableAreaIfScrollable() const;
-  virtual void scrollTo(const IntPoint&) const;
-
  private:
   AccessibilityScrollView(ScrollView*);
 
