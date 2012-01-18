@@ -88,7 +88,8 @@ class FakeLayerTextureUpdater : public LayerTextureUpdater {
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize&,
                                int,
-                               float);
+                               float,
+                               IntRect*);
 
  private:
   int m_prepareCount;
@@ -163,7 +164,8 @@ void FakeLayerTextureUpdater::setRectToInvalidate(
 void FakeLayerTextureUpdater::prepareToUpdate(const IntRect& contentRect,
                                               const IntSize&,
                                               int,
-                                              float) {
+                                              float,
+                                              IntRect* resultingOpaqueRect) {
   m_prepareCount++;
   m_lastUpdateRect = contentRect;
   if (!m_rectToInvalidate.isEmpty()) {
@@ -171,6 +173,7 @@ void FakeLayerTextureUpdater::prepareToUpdate(const IntRect& contentRect,
     m_rectToInvalidate = IntRect();
     m_layer = 0;
   }
+  *resultingOpaqueRect = IntRect();
 }
 
 TEST(TiledLayerChromiumTest, pushDirtyTiles) {

@@ -53,11 +53,17 @@ class SkPictureCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
                                int borderTexels,
-                               float contentsScale);
+                               float contentsScale,
+                               IntRect* resultingOpaqueRect);
   void drawPicture(SkCanvas*);
 
+  virtual void setOpaque(bool);
+
  private:
-  SkPicture m_picture;  // Recording canvas.
+  // Recording canvas.
+  SkPicture m_picture;
+  // True when it is known that all output pixels will be opaque.
+  bool m_layerIsOpaque;
 };
 
 }  // namespace WebCore

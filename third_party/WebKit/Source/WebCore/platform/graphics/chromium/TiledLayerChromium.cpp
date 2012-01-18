@@ -424,9 +424,11 @@ void TiledLayerChromium::prepareToUpdateTiles(bool idle,
   // so we grab a local reference here to hold the updater alive until the paint
   // completes.
   RefPtr<LayerTextureUpdater> protector(textureUpdater());
+  IntRect opaqueRect;  // FIXME: unused. remove this and store in the layer to
+                       // pass to impl for draw culling
   textureUpdater()->prepareToUpdate(m_paintRect, m_tiler->tileSize(),
-                                    m_tiler->hasBorderTexels(),
-                                    contentsScale());
+                                    m_tiler->hasBorderTexels(), contentsScale(),
+                                    &opaqueRect);
   for (int j = top; j <= bottom; ++j) {
     for (int i = left; i <= right; ++i) {
       UpdatableTile* tile = tileAt(i, j);
