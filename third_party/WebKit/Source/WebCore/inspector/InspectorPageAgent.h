@@ -136,6 +136,9 @@ class InspectorPageAgent : public InspectorBaseAgent<InspectorPageAgent> {
                          const bool* const caseSensitive,
                          const bool* const isRegex,
                          RefPtr<InspectorArray>&);
+  void setDocumentContent(ErrorString*,
+                          const String& frameId,
+                          const String& html);
 
   // InspectorInstrumentation API
   void didClearWindowObjectInWorld(Frame*, DOMWrapperWorld*);
