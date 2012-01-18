@@ -113,8 +113,6 @@ class QtPageClient : public WebKit::PageClient {
       unsigned maxMatchCount) {}
   virtual void didFindZoomableArea(const WebCore::IntPoint&,
                                    const WebCore::IntRect&);
-  virtual void focusEditableArea(const WebCore::IntRect&,
-                                 const WebCore::IntRect&);
   virtual void updateTextInputState();
   virtual void doneWithGestureEvent(const WebGestureEvent&,
                                     bool wasEventHandled);
