@@ -150,6 +150,7 @@
 #include "JSUint16ArrayCustom.cpp"
 #include "JSUint32ArrayCustom.cpp"
 #include "JSUint8ArrayCustom.cpp"
+#include "JSUint8ClampedArrayCustom.cpp"
 #include "JSWebKitAnimationCustom.cpp"
 #include "JSWebKitAnimationListCustom.cpp"
 #include "JSWebKitCSSKeyframeRuleCustom.cpp"

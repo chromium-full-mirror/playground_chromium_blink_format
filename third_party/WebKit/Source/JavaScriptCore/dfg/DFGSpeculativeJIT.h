@@ -1806,6 +1806,7 @@ class SpeculativeJIT {
     AllTypedArraySpecChecks
   };
   enum TypedArraySignedness { SignedTypedArray, UnsignedTypedArray };
+  enum TypedArrayRounding { TruncateRounding, ClampRounding };
   void compileGetIndexedPropertyStorage(Node&);
   void compileGetByValOnIntTypedArray(const TypedArrayDescriptor&,
                                       Node&,
@@ -1818,7 +1819,8 @@ class SpeculativeJIT {
                                        Node&,
                                        size_t elementSize,
                                        TypedArraySpeculationRequirements,
-                                       TypedArraySignedness);
+                                       TypedArraySignedness,
+                                       TypedArrayRounding = TruncateRounding);
   void compileGetByValOnFloatTypedArray(const TypedArrayDescriptor&,
                                         Node&,
                                         size_t elementSize,

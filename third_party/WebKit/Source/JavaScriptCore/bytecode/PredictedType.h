@@ -54,46 +54,50 @@ static const PredictedType PredictInt32Array =
     0x00000040;  // It's definitely an Int32Array or one of its subclasses.
 static const PredictedType PredictUint8Array =
     0x00000080;  // It's definitely an Uint8Array or one of its subclasses.
+static const PredictedType PredictUint8ClampedArray =
+    0x00000100;  // It's definitely an Uint8ClampedArray or one of its
+                 // subclasses.
 static const PredictedType PredictUint16Array =
-    0x00000100;  // It's definitely an Uint16Array or one of its subclasses.
+    0x00000200;  // It's definitely an Uint16Array or one of its subclasses.
 static const PredictedType PredictUint32Array =
-    0x00000200;  // It's definitely an Uint32Array or one of its subclasses.
+    0x00000400;  // It's definitely an Uint32Array or one of its subclasses.
 static const PredictedType PredictFloat32Array =
-    0x00000400;  // It's definitely an Uint16Array or one of its subclasses.
-static const PredictedType PredictFloat64Array =
     0x00000800;  // It's definitely an Uint16Array or one of its subclasses.
+static const PredictedType PredictFloat64Array =
+    0x00001000;  // It's definitely an Uint16Array or one of its subclasses.
 static const PredictedType PredictObjectOther =
-    0x00001000;  // It's definitely an object but not JSFinalObject, JSArray,
+    0x00002000;  // It's definitely an object but not JSFinalObject, JSArray,
                  // JSByteArray, or JSFunction.
 static const PredictedType PredictObjectMask =
-    0x00001fff;  // Bitmask used for testing for any kind of object prediction.
+    0x00003fff;  // Bitmask used for testing for any kind of object prediction.
 static const PredictedType PredictString =
-    0x00002000;  // It's definitely a JSString.
+    0x00004000;  // It's definitely a JSString.
 static const PredictedType PredictCellOther =
-    0x00004000;  // It's definitely a JSCell but not a subclass of JSObject and
+    0x00008000;  // It's definitely a JSCell but not a subclass of JSObject and
                  // definitely not a JSString.
 static const PredictedType PredictCell =
-    0x00007fff;  // It's definitely a JSCell.
+    0x0000ffff;  // It's definitely a JSCell.
 static const PredictedType PredictInt32 =
-    0x00008000;  // It's definitely an Int32.
+    0x00010000;  // It's definitely an Int32.
 static const PredictedType PredictDoubleReal =
-    0x00010000;  // It's definitely a non-NaN double.
+    0x00020000;  // It's definitely a non-NaN double.
 static const PredictedType PredictDoubleNaN =
-    0x00020000;  // It's definitely a NaN.
+    0x00040000;  // It's definitely a NaN.
 static const PredictedType PredictDouble =
-    0x00030000;  // It's either a non-NaN or a NaN double.
+    0x00060000;  // It's either a non-NaN or a NaN double.
 static const PredictedType PredictNumber =
-    0x00038000;  // It's either an Int32 or a Double.
+    0x00070000;  // It's either an Int32 or a Double.
 static const PredictedType PredictBoolean =
-    0x00040000;  // It's definitely a Boolean.
+    0x00080000;  // It's definitely a Boolean.
 static const PredictedType PredictOther =
     0x40000000;  // It's definitely none of the above.
 static const PredictedType PredictTop =
     0x7fffffff;  // It can be any of the above.
 static const PredictedType FixedIndexedStorageMask =
     PredictByteArray | PredictInt8Array | PredictInt16Array |
-    PredictInt32Array | PredictUint8Array | PredictUint16Array |
-    PredictUint32Array | PredictFloat32Array | PredictFloat64Array;
+    PredictInt32Array | PredictUint8Array | PredictUint8ClampedArray |
+    PredictUint16Array | PredictUint32Array | PredictFloat32Array |
+    PredictFloat64Array;
 
 typedef bool (*PredictionChecker)(PredictedType);
 
@@ -150,6 +154,10 @@ inline bool isUint8ArrayPrediction(PredictedType value) {
   return value == PredictUint8Array;
 }
 
+inline bool isUint8ClampedArrayPrediction(PredictedType value) {
+  return value == PredictUint8ClampedArray;
+}
+
 inline bool isUint16ArrayPrediction(PredictedType value) {
   return value == PredictUint16Array;
 }
@@ -172,6 +180,7 @@ inline bool isActionableMutableArrayPrediction(PredictedType value) {
          || isInt8ArrayPrediction(value) || isInt16ArrayPrediction(value)
 #endif
          || isInt32ArrayPrediction(value) || isUint8ArrayPrediction(value) ||
+         isUint8ClampedArrayPrediction(value) ||
          isUint16ArrayPrediction(value) || isUint32ArrayPrediction(value)
 #if CPU(X86) || CPU(X86_64)
          || isFloat32ArrayPrediction(value)

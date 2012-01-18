@@ -1196,6 +1196,20 @@ void SpeculativeJIT::checkArgumentTypes() {
               MacroAssembler::Address(temp.gpr(), JSCell::classInfoOffset()),
               MacroAssembler::TrustedImmPtr(
                   m_jit.globalData()->uint8ArrayDescriptor().m_classInfo)));
+    } else if (isUint8ClampedArrayPrediction(predictedType)) {
+      GPRTemporary temp(this);
+      m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
+                       m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
+                                           GPRInfo::tagMaskRegister));
+      speculationCheck(
+          Uncountable, JSValueRegs(), NoNode,
+          m_jit.branchPtr(
+              MacroAssembler::NotEqual,
+              MacroAssembler::Address(temp.gpr(), JSCell::classInfoOffset()),
+              MacroAssembler::TrustedImmPtr(m_jit.globalData()
+                                                ->uint8ClampedArrayDescriptor()
+                                                .m_classInfo)));
     } else if (isUint16ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
@@ -1342,6 +1356,21 @@ void SpeculativeJIT::checkArgumentTypes() {
               MacroAssembler::Address(temp.gpr(), JSCell::classInfoOffset()),
               MacroAssembler::TrustedImmPtr(
                   m_jit.globalData()->uint8ArrayDescriptor().m_classInfo)));
+    } else if (isUint8ClampedArrayPrediction(predictedType)) {
+      GPRTemporary temp(this);
+      m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
+      speculationCheck(Uncountable, JSValueRegs(), NoNode,
+                       m_jit.branch32(MacroAssembler::NotEqual, temp.gpr(),
+                                      TrustedImm32(JSValue::CellTag)));
+      m_jit.load32(JITCompiler::payloadFor(virtualRegister), temp.gpr());
+      speculationCheck(
+          Uncountable, JSValueRegs(), NoNode,
+          m_jit.branchPtr(
+              MacroAssembler::NotEqual,
+              MacroAssembler::Address(temp.gpr(), JSCell::classInfoOffset()),
+              MacroAssembler::TrustedImmPtr(m_jit.globalData()
+                                                ->uint8ClampedArrayDescriptor()
+                                                .m_classInfo)));
     } else if (isUint16ArrayPrediction(predictedType)) {
       GPRTemporary temp(this);
       m_jit.load32(JITCompiler::tagFor(virtualRegister), temp.gpr());
@@ -1785,6 +1814,28 @@ void SpeculativeJIT::compileUInt32ToNumber(Node& node) {
   integerResult(result.gpr(), m_compileIndex, op1.format());
 }
 
+static double clampDoubleToByte(double d) {
+  d += 0.5;
+  if (!(d > 0))
+    d = 0;
+  else if (d > 255)
+    d = 255;
+  return d;
+}
+
+static void compileClampIntegerToByte(JITCompiler& jit, GPRReg result) {
+  MacroAssembler::Jump inBounds = jit.branch32(
+      MacroAssembler::BelowOrEqual, result, JITCompiler::TrustedImm32(0xff));
+  MacroAssembler::Jump tooBig = jit.branch32(
+      MacroAssembler::GreaterThan, result, JITCompiler::TrustedImm32(0xff));
+  jit.xorPtr(result, result);
+  MacroAssembler::Jump clamped = jit.jump();
+  tooBig.link(&jit);
+  jit.move(JITCompiler::TrustedImm32(255), result);
+  clamped.link(&jit);
+  inBounds.link(&jit);
+}
+
 static void compileClampDoubleToByte(JITCompiler& jit,
                                      GPRReg result,
                                      FPRReg source,
@@ -1841,15 +1892,10 @@ void SpeculativeJIT::compilePutByValForByteArray(GPRReg base,
       noResult(m_compileIndex);
       return;
     }
-    double d = jsValue.asNumber();
-    d += 0.5;
-    if (!(d > 0))
-      d = 0;
-    else if (d > 255)
-      d = 255;
+    int clampedValue = clampDoubleToByte(jsValue.asNumber());
     GPRTemporary scratch(this);
     GPRReg scratchReg = scratch.gpr();
-    m_jit.move(Imm32((int)d), scratchReg);
+    m_jit.move(Imm32(clampedValue), scratchReg);
     value.adopt(scratch);
     valueGPR = scratchReg;
   } else if (!at(valueIndex).shouldNotSpeculateInteger()) {
@@ -1857,16 +1903,7 @@ void SpeculativeJIT::compilePutByValForByteArray(GPRReg base,
     GPRTemporary scratch(this);
     GPRReg scratchReg = scratch.gpr();
     m_jit.move(valueOp.gpr(), scratchReg);
-    MacroAssembler::Jump inBounds = m_jit.branch32(
-        MacroAssembler::BelowOrEqual, scratchReg, TrustedImm32(0xff));
-    MacroAssembler::Jump tooBig = m_jit.branch32(
-        MacroAssembler::GreaterThan, scratchReg, TrustedImm32(0xff));
-    m_jit.xorPtr(scratchReg, scratchReg);
-    MacroAssembler::Jump clamped = m_jit.jump();
-    tooBig.link(&m_jit);
-    m_jit.move(TrustedImm32(255), scratchReg);
-    clamped.link(&m_jit);
-    inBounds.link(&m_jit);
+    compileClampIntegerToByte(m_jit, scratchReg);
     value.adopt(scratch);
     valueGPR = scratchReg;
   } else {
@@ -2035,7 +2072,8 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
     Node& node,
     size_t elementSize,
     TypedArraySpeculationRequirements speculationRequirements,
-    TypedArraySignedness signedness) {
+    TypedArraySignedness signedness,
+    TypedArrayRounding rounding) {
   NodeIndex baseIndex = node.child1();
   NodeIndex valueIndex = node.child3();
 
@@ -2057,9 +2095,13 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
       return;
     }
     double d = jsValue.asNumber();
+    if (rounding == ClampRounding) {
+      ASSERT(elementSize == 1);
+      d = clampDoubleToByte(d);
+    }
     GPRTemporary scratch(this);
     GPRReg scratchReg = scratch.gpr();
-    m_jit.move(Imm32((int)d), scratchReg);
+    m_jit.move(Imm32(static_cast<int>(d)), scratchReg);
     value.adopt(scratch);
     valueGPR = scratchReg;
   } else if (!at(valueIndex).shouldNotSpeculateInteger()) {
@@ -2067,8 +2109,22 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
     GPRTemporary scratch(this);
     GPRReg scratchReg = scratch.gpr();
     m_jit.move(valueOp.gpr(), scratchReg);
+    if (rounding == ClampRounding) {
+      ASSERT(elementSize == 1);
+      compileClampIntegerToByte(m_jit, scratchReg);
+    }
     value.adopt(scratch);
     valueGPR = scratchReg;
+  } else if (rounding == ClampRounding) {
+    ASSERT(elementSize == 1);
+    SpeculateDoubleOperand valueOp(this, valueIndex);
+    GPRTemporary result(this);
+    FPRTemporary floatScratch(this);
+    FPRReg fpr = valueOp.fpr();
+    GPRReg gpr = result.gpr();
+    compileClampDoubleToByte(m_jit, gpr, fpr, floatScratch.fpr());
+    value.adopt(result);
+    valueGPR = gpr;
   } else {
     SpeculateDoubleOperand valueOp(this, valueIndex);
     GPRTemporary result(this);
@@ -2922,6 +2978,17 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
           m_jit.branchPtr(
               MacroAssembler::NotEqual,
               MacroAssembler::Address(baseReg, JSCell::classInfoOffset()),
+              MacroAssembler::TrustedImmPtr(descriptor.m_classInfo)));
+    m_jit.loadPtr(MacroAssembler::Address(baseReg, descriptor.m_storageOffset),
+                  storageReg);
+  } else if (at(node.child1()).shouldSpeculateUint8ClampedArray()) {
+    const TypedArrayDescriptor& descriptor =
+        m_jit.globalData()->uint8ClampedArrayDescriptor();
+    if (!isUint8ClampedArrayPrediction(m_state.forNode(node.child1()).m_type))
+      speculationCheck(
+          BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
+          m_jit.branchPtr(
+              MacroAssembler::NotEqual, MacroAssembler::Address(baseReg),
               MacroAssembler::TrustedImmPtr(descriptor.m_classInfo)));
     m_jit.loadPtr(MacroAssembler::Address(baseReg, descriptor.m_storageOffset),
                   storageReg);
