@@ -28,35 +28,54 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ShadowContentSelectorQuery_h
-#define ShadowContentSelectorQuery_h
+#ifndef HTMLContentElement_h
+#define HTMLContentElement_h
 
-#include "CSSSelectorList.h"
-#include "SelectorChecker.h"
-#include "SelectorQuery.h"
+#include "HTMLElement.h"
 #include <wtf/Forward.h>
-#include <wtf/Vector.h>
 
 namespace WebCore {
 
-class Document;
-class Node;
-class ShadowContentElement;
+class ContentSelectorQuery;
+class ShadowInclusionList;
 
-class ShadowContentSelectorQuery {
-  WTF_MAKE_NONCOPYABLE(ShadowContentSelectorQuery);
-
+// NOTE: Current implementation doesn't support dynamic insertion/deletion of
+// HTMLContentElement.
+// You should create HTMLContentElement during the host construction.
+class HTMLContentElement : public HTMLElement {
  public:
-  explicit ShadowContentSelectorQuery(ShadowContentElement*);
+  static PassRefPtr<HTMLContentElement> create(Document*);
 
-  bool matches(Node*) const;
+  virtual ~HTMLContentElement();
+  virtual void attach();
+  virtual void detach();
+
+  const AtomicString& select() const;
+
+  // FIXME: Currently this constructor accepts wider query than shadow dom spec.
+  // For example, a selector query should not include contextual selectors.
+  // See https://bugs.webkit.org/show_bug.cgi?id=75946
+  // FIXME: Currently we don't support setting select value dynamically.
+  // See https://bugs.webkit.org/show_bug.cgi?id=76261
+  void setSelect(const AtomicString&);
+
+  const ShadowInclusionList* inclusions() const { return m_inclusions.get(); }
+
+ protected:
+  HTMLContentElement(const QualifiedName&, Document*);
 
  private:
-  ShadowContentElement* m_contentElement;
-  SelectorDataList m_selectors;
-  CSSSelectorList m_selectorList;
-  SelectorChecker m_selectorChecker;
+  virtual bool isContentElement() const { return true; }
+  virtual bool rendererIsNeeded(const NodeRenderingContext&) { return false; }
+  virtual RenderObject* createRenderer(RenderArena*, RenderStyle*) { return 0; }
+
+  OwnPtr<ShadowInclusionList> m_inclusions;
 };
+
+inline HTMLContentElement* toHTMLContentElement(Node* node) {
+  ASSERT(!node || node->isContentElement());
+  return static_cast<HTMLContentElement*>(node);
+}
 }
 
 #endif
