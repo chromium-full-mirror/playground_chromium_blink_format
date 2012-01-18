@@ -123,6 +123,20 @@ static void printMessageSourceAndLevelPrefix(MessageSource source,
   printf("%s %s:", sourceString, levelString);
 }
 
+void addMessage(MessageSource,
+                MessageType,
+                MessageLevel,
+                const String& message,
+                PassRefPtr<ScriptCallStack>);
+
+void Console::addMessage(MessageSource source,
+                         MessageType type,
+                         MessageLevel level,
+                         const String& message,
+                         PassRefPtr<ScriptCallStack> callStack) {
+  addMessage(source, type, level, message, String(), 0, callStack);
+}
+
 void Console::addMessage(MessageSource source,
                          MessageType type,
                          MessageLevel level,

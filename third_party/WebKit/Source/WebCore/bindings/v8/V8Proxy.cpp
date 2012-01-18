@@ -43,6 +43,8 @@
 #include "IDBFactoryBackendInterface.h"
 #include "InspectorInstrumentation.h"
 #include "PlatformSupport.h"
+#include "ScriptCallStack.h"
+#include "ScriptCallStackFactory.h"
 #include "ScriptSourceCode.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
@@ -136,11 +138,15 @@ void V8Proxy::reportUnsafeAccessTo(Frame* target) {
                sourceDocument->url().string() +
                ". Domains, protocols and ports must match.\n";
 
+  RefPtr<ScriptCallStack> stackTrace =
+      createScriptCallStack(ScriptCallStack::maxCallStackSizeToCapture, true);
+
   // NOTE: Safari prints the message in the target page, but it seems like
   // it should be in the source page. Even for delayed messages, we put it in
   // the source page.
   sourceDocument->addConsoleMessage(JSMessageSource, LogMessageType,
-                                    ErrorMessageLevel, str);
+                                    ErrorMessageLevel, str,
+                                    stackTrace.release());
 }
 
 static void handleFatalErrorInV8() {

@@ -83,6 +83,8 @@
 #include "PlatformScreen.h"
 #include "ScheduledAction.h"
 #include "Screen.h"
+#include "ScriptCallStack.h"
+#include "ScriptCallStackFactory.h"
 #include "SecurityOrigin.h"
 #include "SerializedScriptValue.h"
 #include "Settings.h"
@@ -128,13 +130,15 @@ class PostMessageTimer : public TimerBase {
                    const String& sourceOrigin,
                    PassRefPtr<DOMWindow> source,
                    PassOwnPtr<MessagePortChannelArray> channels,
-                   SecurityOrigin* targetOrigin)
+                   SecurityOrigin* targetOrigin,
+                   PassRefPtr<ScriptCallStack> stackTrace)
       : m_window(window),
         m_message(message),
         m_origin(sourceOrigin),
         m_source(source),
         m_channels(channels),
-        m_targetOrigin(targetOrigin) {}
+        m_targetOrigin(targetOrigin),
+        m_stackTrace(stackTrace) {}
 
   PassRefPtr<MessageEvent> event(ScriptExecutionContext* context) {
     OwnPtr<MessagePortArray> messagePorts =
@@ -143,6 +147,7 @@ class PostMessageTimer : public TimerBase {
                                 m_source);
   }
   SecurityOrigin* targetOrigin() const { return m_targetOrigin.get(); }
+  ScriptCallStack* stackTrace() const { return m_stackTrace.get(); }
 
  private:
   virtual void fired() {
@@ -156,6 +161,7 @@ class PostMessageTimer : public TimerBase {
   RefPtr<DOMWindow> m_source;
   OwnPtr<MessagePortChannelArray> m_channels;
   RefPtr<SecurityOrigin> m_targetOrigin;
+  RefPtr<ScriptCallStack> m_stackTrace;
 };
 
 typedef HashCountedSet<DOMWindow*> DOMWindowSet;
@@ -860,9 +866,17 @@ void DOMWindow::postMessage(PassRefPtr<SerializedScriptValue> message,
     return;
   String sourceOrigin = sourceDocument->securityOrigin()->toString();
 
+  // Capture stack trace only when inspector front-end is loaded as it may be
+  // time consuming.
+  RefPtr<ScriptCallStack> stackTrace;
+  if (InspectorInstrumentation::hasFrontends())
+    stackTrace =
+        createScriptCallStack(ScriptCallStack::maxCallStackSizeToCapture, true);
+
   // Schedule the message.
   PostMessageTimer* timer = new PostMessageTimer(
-      this, message, sourceOrigin, source, channels.release(), target.get());
+      this, message, sourceOrigin, source, channels.release(), target.get(),
+      stackTrace.release());
   timer->startOneShot(0);
 }
 
@@ -892,7 +906,7 @@ void DOMWindow::postMessageTimerFired(PassOwnPtr<PostMessageTimer> t) {
                        ". Recipient has origin " +
                        document()->securityOrigin()->toString() + ".\n";
       console()->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
-                            message);
+                            message, timer->stackTrace());
       return;
     }
   }
@@ -1720,8 +1734,10 @@ void DOMWindow::printErrorMessage(const String& message) {
 
   // FIXME: Add arguments so that we can provide a correct source URL and line
   // number.
+  RefPtr<ScriptCallStack> stackTrace =
+      createScriptCallStack(ScriptCallStack::maxCallStackSizeToCapture, true);
   console()->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
-                        message);
+                        message, stackTrace.release());
 }
 
 String DOMWindow::crossDomainAccessErrorMessage(DOMWindow* activeWindow) {
