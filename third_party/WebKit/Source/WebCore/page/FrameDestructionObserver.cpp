@@ -30,15 +30,22 @@
 
 namespace WebCore {
 
-FrameDestructionObserver::FrameDestructionObserver(Frame* frame)
-    : m_frame(frame) {
-  if (m_frame)
-    m_frame->addDestructionObserver(this);
+FrameDestructionObserver::FrameDestructionObserver(Frame* frame) : m_frame(0) {
+  observeFrame(frame);
 }
 
 FrameDestructionObserver::~FrameDestructionObserver() {
+  observeFrame(0);
+}
+
+void FrameDestructionObserver::observeFrame(Frame* frame) {
   if (m_frame)
     m_frame->removeDestructionObserver(this);
+
+  m_frame = frame;
+
+  if (m_frame)
+    m_frame->addDestructionObserver(this);
 }
 
 void FrameDestructionObserver::frameDestroyed() {
