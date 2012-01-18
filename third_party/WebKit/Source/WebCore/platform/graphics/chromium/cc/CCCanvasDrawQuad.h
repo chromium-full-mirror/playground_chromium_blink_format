@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,25 +23,30 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
+#ifndef CCCanvasDrawQuad_h
+#define CCCanvasDrawQuad_h
 
-#include "cc/CCCustomLayerDrawQuad.h"
+#include "cc/CCDrawQuad.h"
+#include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
-PassOwnPtr<CCCustomLayerDrawQuad> CCCustomLayerDrawQuad::create(
-    const CCSharedQuadState* sharedQuadState,
-    const IntRect& quadRect,
-    CCLayerImpl* layer) {
-  return adoptPtr(new CCCustomLayerDrawQuad(sharedQuadState, quadRect, layer));
+class CCLayerImpl;
+class CCCanvasDrawQuad : public CCDrawQuad {
+  WTF_MAKE_NONCOPYABLE(CCCanvasDrawQuad);
+
+ public:
+  static PassOwnPtr<CCCanvasDrawQuad> create(const CCSharedQuadState*,
+                                             const IntRect&,
+                                             CCLayerImpl*);
+
+  CCLayerImpl* layer() const { return m_layer; }
+
+ private:
+  CCCanvasDrawQuad(const CCSharedQuadState*, const IntRect&, CCLayerImpl*);
+
+  CCLayerImpl* m_layer;
+};
 }
 
-CCCustomLayerDrawQuad::CCCustomLayerDrawQuad(
-    const CCSharedQuadState* sharedQuadState,
-    const IntRect& quadRect,
-    CCLayerImpl* layer)
-    : CCDrawQuad(sharedQuadState, CCDrawQuad::CustomLayer, quadRect),
-      m_layer(layer) {
-  ASSERT(m_layer);
-}
-}
+#endif

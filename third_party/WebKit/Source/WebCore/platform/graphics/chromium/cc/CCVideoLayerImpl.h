@@ -46,6 +46,8 @@ class CCVideoLayerImpl : public CCLayerImpl, public VideoFrameProvider::Client {
   }
   virtual ~CCVideoLayerImpl();
 
+  virtual void appendQuads(CCQuadList&, const CCSharedQuadState*);
+
   typedef ProgramBinding<VertexShaderPosTexTransform,
                          FragmentShaderRGBATexFlipAlpha>
       RGBAProgram;

@@ -40,6 +40,8 @@ class CCPluginLayerImpl : public CCLayerImpl {
   }
   virtual ~CCPluginLayerImpl();
 
+  virtual void appendQuads(CCQuadList&, const CCSharedQuadState*);
+
   typedef ProgramBinding<VertexShaderPosTexStretch, FragmentShaderRGBATexAlpha>
       Program;
   typedef ProgramBinding<VertexShaderPosTexStretch,
