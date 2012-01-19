@@ -63,6 +63,9 @@ class DynamicNodeList : public NodeList {
  protected:
   virtual bool nodeMatches(Element*) const = 0;
   RefPtr<Node> m_node;
+
+ private:
+  virtual bool isDynamicNodeList() const OVERRIDE { return true; }
 };
 
 class DynamicSubtreeNodeList : public DynamicNodeList {
@@ -78,7 +81,6 @@ class DynamicSubtreeNodeList : public DynamicNodeList {
   mutable RefPtr<Caches> m_caches;
 
  private:
-  virtual bool isDynamicNodeList() const;
   Node* itemForwardsFromCurrent(Node* start,
                                 unsigned offset,
                                 int remainingOffset) const;

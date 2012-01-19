@@ -27,9 +27,12 @@
 
 namespace WebCore {
 
-ChildNodeList::ChildNodeList(PassRefPtr<Node> node,
-                             DynamicNodeList::Caches* caches)
-    : DynamicNodeList(node), m_caches(caches) {}
+ChildNodeList::ChildNodeList(PassRefPtr<Node> node)
+    : DynamicNodeList(node), m_caches(Caches::create()) {}
+
+ChildNodeList::~ChildNodeList() {
+  node()->removeCachedChildNodeList();
+}
 
 unsigned ChildNodeList::length() const {
   if (m_caches->isLengthCacheValid)
