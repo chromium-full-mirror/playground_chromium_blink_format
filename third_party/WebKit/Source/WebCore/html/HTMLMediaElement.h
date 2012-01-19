@@ -501,6 +501,8 @@ class HTMLMediaElement : public HTMLElement,
 
   virtual void* preDispatchEventHandler(Event*);
 
+  void changeNetworkStateFromLoadingToIdle();
+
 #if ENABLE(MICRODATA)
   virtual String itemValueText() const;
   virtual void setItemValueText(const String&, ExceptionCode&);
