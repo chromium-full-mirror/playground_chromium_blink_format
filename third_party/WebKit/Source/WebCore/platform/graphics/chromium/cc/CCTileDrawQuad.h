@@ -38,7 +38,6 @@ class CCTileDrawQuad : public CCDrawQuad {
  public:
   static PassOwnPtr<CCTileDrawQuad> create(const CCSharedQuadState*,
                                            const IntRect& quadRect,
-                                           const IntRect& opaqueRect,
                                            Platform3DObject textureId,
                                            const IntPoint& textureOffset,
                                            const IntSize& textureSize,
@@ -67,7 +66,6 @@ class CCTileDrawQuad : public CCDrawQuad {
  private:
   CCTileDrawQuad(const CCSharedQuadState*,
                  const IntRect& quadRect,
-                 const IntRect& opaqueRect,
                  Platform3DObject textureId,
                  const IntPoint& textureOffset,
                  const IntSize& textureSize,

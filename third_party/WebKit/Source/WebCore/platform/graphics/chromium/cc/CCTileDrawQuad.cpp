@@ -32,7 +32,6 @@ namespace WebCore {
 PassOwnPtr<CCTileDrawQuad> CCTileDrawQuad::create(
     const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    const IntRect& opaqueRect,
     Platform3DObject textureId,
     const IntPoint& textureOffset,
     const IntSize& textureSize,
@@ -42,15 +41,14 @@ PassOwnPtr<CCTileDrawQuad> CCTileDrawQuad::create(
     bool topEdgeAA,
     bool rightEdgeAA,
     bool bottomEdgeAA) {
-  return adoptPtr(new CCTileDrawQuad(sharedQuadState, quadRect, opaqueRect,
-                                     textureId, textureOffset, textureSize,
-                                     textureFilter, swizzleContents, leftEdgeAA,
-                                     topEdgeAA, rightEdgeAA, bottomEdgeAA));
+  return adoptPtr(new CCTileDrawQuad(sharedQuadState, quadRect, textureId,
+                                     textureOffset, textureSize, textureFilter,
+                                     swizzleContents, leftEdgeAA, topEdgeAA,
+                                     rightEdgeAA, bottomEdgeAA));
 }
 
 CCTileDrawQuad::CCTileDrawQuad(const CCSharedQuadState* sharedQuadState,
                                const IntRect& quadRect,
-                               const IntRect& opaqueRect,
                                Platform3DObject textureId,
                                const IntPoint& textureOffset,
                                const IntSize& textureSize,
@@ -72,6 +70,5 @@ CCTileDrawQuad::CCTileDrawQuad(const CCSharedQuadState* sharedQuadState,
       m_bottomEdgeAA(bottomEdgeAA) {
   if (isAntialiased())
     m_needsBlending = true;
-  m_opaqueRect = opaqueRect;
 }
 }

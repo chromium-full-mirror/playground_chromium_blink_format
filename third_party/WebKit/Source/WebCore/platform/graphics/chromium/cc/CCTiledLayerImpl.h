@@ -50,10 +50,7 @@ class CCTiledLayerImpl : public CCLayerImpl {
 
   void setSkipsDraw(bool skipsDraw) { m_skipsDraw = skipsDraw; }
   void setTilingData(const CCLayerTilingData& tiler);
-  void pushTileProperties(int,
-                          int,
-                          Platform3DObject textureId,
-                          const IntRect& opaqueRect);
+  void syncTextureId(int, int, Platform3DObject textureId);
 
   void setContentsSwizzled(bool contentsSwizzled) {
     m_contentsSwizzled = contentsSwizzled;

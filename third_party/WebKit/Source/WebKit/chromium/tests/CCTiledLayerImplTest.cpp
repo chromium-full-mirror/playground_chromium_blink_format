@@ -52,14 +52,11 @@ static PassRefPtr<CCTiledLayerImpl> createLayer(
   layer->setTilingData(*tiler);
   layer->setSkipsDraw(false);
   layer->setVisibleLayerRect(IntRect(IntPoint(), layerSize));
-  layer->setDrawOpacity(1);
 
   int textureId = 1;
   for (int i = 0; i < tiler->numTilesX(); ++i)
     for (int j = 0; j < tiler->numTilesY(); ++j)
-      layer->pushTileProperties(i, j,
-                                static_cast<Platform3DObject>(textureId++),
-                                IntRect(0, 0, 1, 1));
+      layer->syncTextureId(i, j, static_cast<Platform3DObject>(textureId++));
 
   return layer.release();
 }
@@ -148,8 +145,7 @@ TEST(CCTiledLayerImplTest, checkerboarding) {
 
   for (int i = 0; i < numTilesX; ++i)
     for (int j = 0; j < numTilesY; ++j)
-      layer->pushTileProperties(i, j, static_cast<Platform3DObject>(0),
-                                IntRect());
+      layer->syncTextureId(i, j, static_cast<Platform3DObject>(0));
 
   // All checkerboarding
   {
@@ -169,12 +165,11 @@ static bool completelyContains(const Region& container, const IntRect& rect) {
   return tester.isEmpty();
 }
 
-static PassOwnPtr<CCSharedQuadState> getQuads(
-    CCQuadList& quads,
-    IntSize tileSize,
-    const IntSize& layerSize,
-    CCLayerTilingData::BorderTexelOption borderTexelOption,
-    const IntRect& visibleLayerRect) {
+static void getQuads(CCQuadList& quads,
+                     IntSize tileSize,
+                     const IntSize& layerSize,
+                     CCLayerTilingData::BorderTexelOption borderTexelOption,
+                     const IntRect& visibleLayerRect) {
   RefPtr<CCTiledLayerImpl> layer =
       createLayer(tileSize, layerSize, borderTexelOption);
   layer->setVisibleLayerRect(visibleLayerRect);
@@ -182,8 +177,6 @@ static PassOwnPtr<CCSharedQuadState> getQuads(
 
   OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState();
   layer->appendQuads(quads, sharedQuadState.get());
-  return sharedQuadState.release();  // The shared data must be owned as long as
-                                     // the quad list exists.
 }
 
 // Align with expected and actual output
@@ -220,9 +213,8 @@ static void coverageVisibleRectOnTileBoundaries(
 
   IntSize layerSize(1000, 1000);
   CCQuadList quads;
-  OwnPtr<CCSharedQuadState> sharedState;
-  sharedState = getQuads(quads, IntSize(100, 100), layerSize, borders,
-                         IntRect(IntPoint(), layerSize));
+  getQuads(quads, IntSize(100, 100), layerSize, borders,
+           IntRect(IntPoint(), layerSize));
   verifyQuadsExactlyCoverRect(quads, IntRect(IntPoint(), layerSize));
 }
 WITH_AND_WITHOUT_BORDER_TEST(coverageVisibleRectOnTileBoundaries);
@@ -238,9 +230,8 @@ static void coverageVisibleRectIntersectsTiles(
 
   IntSize layerSize(250, 250);
   CCQuadList quads;
-  OwnPtr<CCSharedQuadState> sharedState;
-  sharedState = getQuads(quads, IntSize(50, 50), IntSize(250, 250),
-                         CCLayerTilingData::NoBorderTexels, visibleLayerRect);
+  getQuads(quads, IntSize(50, 50), IntSize(250, 250),
+           CCLayerTilingData::NoBorderTexels, visibleLayerRect);
   verifyQuadsExactlyCoverRect(quads, visibleLayerRect);
 }
 WITH_AND_WITHOUT_BORDER_TEST(coverageVisibleRectIntersectsTiles);
@@ -252,9 +243,8 @@ static void coverageVisibleRectIntersectsBounds(
   IntSize layerSize(220, 210);
   IntRect visibleLayerRect(IntPoint(), layerSize);
   CCQuadList quads;
-  OwnPtr<CCSharedQuadState> sharedState;
-  sharedState = getQuads(quads, IntSize(100, 100), layerSize,
-                         CCLayerTilingData::NoBorderTexels, visibleLayerRect);
+  getQuads(quads, IntSize(100, 100), layerSize,
+           CCLayerTilingData::NoBorderTexels, visibleLayerRect);
   verifyQuadsExactlyCoverRect(quads, visibleLayerRect);
 }
 WITH_AND_WITHOUT_BORDER_TEST(coverageVisibleRectIntersectsBounds);
@@ -265,10 +255,8 @@ TEST(CCTiledLayerImplTest, textureInfoForLayerNoBorders) {
   IntSize tileSize(50, 50);
   IntSize layerSize(250, 250);
   CCQuadList quads;
-  OwnPtr<CCSharedQuadState> sharedState;
-  sharedState =
-      getQuads(quads, tileSize, layerSize, CCLayerTilingData::NoBorderTexels,
-               IntRect(IntPoint(), layerSize));
+  getQuads(quads, tileSize, layerSize, CCLayerTilingData::NoBorderTexels,
+           IntRect(IntPoint(), layerSize));
 
   for (size_t i = 0; i < quads.size(); ++i) {
     ASSERT_EQ(quads[i]->material(), CCDrawQuad::TiledContent) << quadString
@@ -278,27 +266,6 @@ TEST(CCTiledLayerImplTest, textureInfoForLayerNoBorders) {
     EXPECT_NE(quad->textureId(), 0u) << quadString << i;
     EXPECT_EQ(quad->textureOffset(), IntPoint()) << quadString << i;
     EXPECT_EQ(quad->textureSize(), tileSize) << quadString << i;
-    EXPECT_EQ(IntRect(0, 0, 1, 1), quad->opaqueRect()) << quadString << i;
-  }
-}
-
-TEST(CCTiledLayerImplTest, tileOpaqueRectForLayerNoBorders) {
-  DebugScopedSetImplThread scopedImplThread;
-
-  IntSize tileSize(50, 50);
-  IntSize layerSize(250, 250);
-  CCQuadList quads;
-  OwnPtr<CCSharedQuadState> sharedState;
-  sharedState =
-      getQuads(quads, tileSize, layerSize, CCLayerTilingData::NoBorderTexels,
-               IntRect(IntPoint(), layerSize));
-
-  for (size_t i = 0; i < quads.size(); ++i) {
-    ASSERT_EQ(quads[i]->material(), CCDrawQuad::TiledContent) << quadString
-                                                              << i;
-    CCTileDrawQuad* quad = static_cast<CCTileDrawQuad*>(quads[i].get());
-
-    EXPECT_EQ(IntRect(0, 0, 1, 1), quad->opaqueRect()) << quadString << i;
   }
 }
 
