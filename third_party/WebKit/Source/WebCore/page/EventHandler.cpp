@@ -2073,16 +2073,20 @@ void EventHandler::cancelDragAndDrop(const PlatformMouseEvent& event,
   clearDragState();
 }
 
-void EventHandler::performDragAndDrop(const PlatformMouseEvent& event,
+bool EventHandler::performDragAndDrop(const PlatformMouseEvent& event,
                                       Clipboard* clipboard) {
   Frame* targetFrame;
+  bool preventedDefault = false;
   if (targetIsFrame(m_dragTarget.get(), targetFrame)) {
     if (targetFrame)
-      targetFrame->eventHandler()->performDragAndDrop(event, clipboard);
+      preventedDefault =
+          targetFrame->eventHandler()->performDragAndDrop(event, clipboard);
   } else if (m_dragTarget.get())
-    dispatchDragEvent(eventNames().dropEvent, m_dragTarget.get(), event,
-                      clipboard);
-  clearDragState();
+    preventedDefault = dispatchDragEvent(eventNames().dropEvent,
+                                         m_dragTarget.get(), event, clipboard);
+  if (preventedDefault)
+    clearDragState();
+  return preventedDefault;
 }
 
 void EventHandler::clearDragState() {
@@ -3053,6 +3057,14 @@ void EventHandler::dragSourceEndedAt(const PlatformMouseEvent& event,
   // In case the drag was ended due to an escape key press we need to ensure
   // that consecutive mousemove events don't reinitiate the drag and drop.
   m_mouseDownMayStartDrag = false;
+}
+
+void EventHandler::updateDragStateAfterEditDragIfNeeded(
+    Element* rootEditableElement) {
+  // If inserting the dragged contents removed the drag source, we still want to
+  // fire dragend at the root editble element.
+  if (dragState().m_dragSrc && !dragState().m_dragSrc->inDocument())
+    dragState().m_dragSrc = rootEditableElement;
 }
 
 // returns if we should continue "default processing", i.e., whether
