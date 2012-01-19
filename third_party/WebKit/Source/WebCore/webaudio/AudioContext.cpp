@@ -188,10 +188,6 @@ void AudioContext::constructCommon() {
   FFTFrame::initialize();
 
   m_listener = AudioListener::create();
-  m_temporaryMonoBus =
-      adoptPtr(new AudioBus(1, AudioNode::ProcessingSizeInFrames));
-  m_temporaryStereoBus =
-      adoptPtr(new AudioBus(2, AudioNode::ProcessingSizeInFrames));
 }
 
 AudioContext::~AudioContext() {
@@ -261,16 +257,6 @@ void AudioContext::uninitialize() {
 
     deleteMarkedNodes();
 
-    // Because the AudioBuffers are garbage collected, we can't delete them
-    // here.
-    // Instead, at least release the potentially large amount of allocated
-    // memory for the audio data.
-    // Note that we do this *after* the context is uninitialized and stops
-    // processing audio.
-    for (unsigned i = 0; i < m_allocatedBuffers.size(); ++i)
-      m_allocatedBuffers[i]->releaseMemory();
-    m_allocatedBuffers.clear();
-
     m_isInitialized = false;
   }
 }
@@ -315,10 +301,6 @@ Document* AudioContext::document() const {
 
 bool AudioContext::hasDocument() {
   return m_document;
-}
-
-void AudioContext::refBuffer(PassRefPtr<AudioBuffer> buffer) {
-  m_allocatedBuffers.append(buffer);
 }
 
 PassRefPtr<AudioBuffer> AudioContext::createBuffer(unsigned numberOfChannels,
