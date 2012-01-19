@@ -337,21 +337,25 @@ class CSSStyleSelector {
       CSSMutableStyleDeclaration*,
       unsigned linkMatchType = SelectorChecker::MatchAll);
 
-  struct MatchResult {
-    MatchResult()
+  struct MatchRanges {
+    MatchRanges()
         : firstUARule(-1),
           lastUARule(-1),
           firstAuthorRule(-1),
           lastAuthorRule(-1),
           firstUserRule(-1),
-          lastUserRule(-1),
-          isCacheable(true) {}
+          lastUserRule(-1) {}
     int firstUARule;
     int lastUARule;
     int firstAuthorRule;
     int lastAuthorRule;
     int firstUserRule;
     int lastUserRule;
+  };
+
+  struct MatchResult {
+    MatchResult() : isCacheable(true) {}
+    MatchRanges ranges;
     bool isCacheable;
   };
   void matchAllRules(MatchResult&);
@@ -493,7 +497,7 @@ class CSSStyleSelector {
                                          unsigned size);
   struct MatchedStyleDeclarationCacheItem {
     Vector<MatchedStyleDeclaration> matchedStyleDeclarations;
-    MatchResult matchResult;
+    MatchRanges ranges;
     RefPtr<RenderStyle> renderStyle;
     RefPtr<RenderStyle> parentRenderStyle;
   };
@@ -569,8 +573,8 @@ class CSSStyleSelector {
                          const MatchedStyleDeclaration&);
   friend bool operator!=(const MatchedStyleDeclaration&,
                          const MatchedStyleDeclaration&);
-  friend bool operator==(const MatchResult&, const MatchResult&);
-  friend bool operator!=(const MatchResult&, const MatchResult&);
+  friend bool operator==(const MatchRanges&, const MatchRanges&);
+  friend bool operator!=(const MatchRanges&, const MatchRanges&);
 };
 
 }  // namespace WebCore
