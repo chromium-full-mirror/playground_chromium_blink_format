@@ -2314,9 +2314,11 @@ void RenderBlock::LineBreaker::skipLeadingWhitespace(
           m_block->insertFloatingObject(toRenderBox(object)),
           lastFloatFromPreviousLine, lineInfo, width);
     else if (object->isText() && object->style()->hasTextCombine() &&
-             object->isCombineText()) {
+             object->isCombineText() &&
+             !toRenderCombineText(object)->isCombined()) {
       toRenderCombineText(object)->combineText();
-      continue;
+      if (toRenderCombineText(object)->isCombined())
+        continue;
     }
     resolver.increment();
   }
