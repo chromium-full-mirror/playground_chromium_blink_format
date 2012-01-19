@@ -103,16 +103,17 @@ RenderBlock::MarginInfo::MarginInfo(RenderBlock* block,
   // if we had any border/padding (obviously), if we're the root or HTML
   // elements, or if
   // we're positioned, floating, a table cell.
+  RenderStyle* blockStyle = block->style();
   m_canCollapseWithChildren =
       !block->isRenderView() && !block->isRoot() && !block->isPositioned() &&
       !block->isFloating() && !block->isTableCell() &&
       !block->hasOverflowClip() && !block->isInlineBlockOrInlineTable() &&
-      !block->isWritingModeRoot() && block->style()->hasAutoColumnCount() &&
-      block->style()->hasAutoColumnWidth() && !block->style()->columnSpan();
+      !block->isWritingModeRoot() && blockStyle->hasAutoColumnCount() &&
+      blockStyle->hasAutoColumnWidth() && !blockStyle->columnSpan();
 
   m_canCollapseMarginBeforeWithChildren =
-      m_canCollapseWithChildren && (beforeBorderPadding == 0) &&
-      block->style()->marginBeforeCollapse() != MSEPARATE;
+      m_canCollapseWithChildren && !beforeBorderPadding &&
+      blockStyle->marginBeforeCollapse() != MSEPARATE;
 
   // If any height other than auto is specified in CSS, then we don't collapse
   // our bottom
@@ -123,13 +124,13 @@ RenderBlock::MarginInfo::MarginInfo(RenderBlock* block,
   // with it.  We also don't collapse if we have any bottom border/padding.
   m_canCollapseMarginAfterWithChildren =
       m_canCollapseWithChildren && (afterBorderPadding == 0) &&
-      (block->style()->logicalHeight().isAuto() &&
-       block->style()->logicalHeight().value() == 0) &&
-      block->style()->marginAfterCollapse() != MSEPARATE;
+      (blockStyle->logicalHeight().isAuto() &&
+       !blockStyle->logicalHeight().value()) &&
+      blockStyle->marginAfterCollapse() != MSEPARATE;
 
   m_quirkContainer = block->isTableCell() || block->isBody() ||
-                     block->style()->marginBeforeCollapse() == MDISCARD ||
-                     block->style()->marginAfterCollapse() == MDISCARD;
+                     blockStyle->marginBeforeCollapse() == MDISCARD ||
+                     blockStyle->marginAfterCollapse() == MDISCARD;
 
   m_positiveMargin = m_canCollapseMarginBeforeWithChildren
                          ? block->maxPositiveMarginBefore()
@@ -235,20 +236,21 @@ void RenderBlock::willBeDestroyed() {
 
 void RenderBlock::styleWillChange(StyleDifference diff,
                                   const RenderStyle* newStyle) {
+  RenderStyle* oldStyle = style();
   s_canPropagateFloatIntoSibling =
-      style() ? !isFloatingOrPositioned() && !avoidsFloats() : false;
+      oldStyle ? !isFloatingOrPositioned() && !avoidsFloats() : false;
 
   setReplaced(newStyle->isDisplayInlineType());
 
-  if (style() && parent() && diff == StyleDifferenceLayout &&
-      style()->position() != newStyle->position()) {
+  if (oldStyle && parent() && diff == StyleDifferenceLayout &&
+      oldStyle->position() != newStyle->position()) {
     if (newStyle->position() == StaticPosition)
       // Clear our positioned objects list. Our absolutely positioned
       // descendants will be
       // inserted into our containing block's positioned objects list during
       // layout.
       removePositionedObjects(0);
-    else if (style()->position() == StaticPosition) {
+    else if (oldStyle->position() == StaticPosition) {
       // Remove our absolutely positioned descendants from their current
       // containing block.
       // They will be inserted into our positioned objects list during layout.
@@ -1419,10 +1421,11 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
   }
 
   RenderView* renderView = view();
+  RenderStyle* styleToUse = style();
   LayoutStateMaintainer statePusher(
       renderView, this, locationOffset(),
       hasColumns() || hasTransform() || hasReflection() ||
-          style()->isFlippedBlocksWritingMode(),
+          styleToUse->isFlippedBlocksWritingMode(),
       pageLogicalHeight, pageLogicalHeightChanged, colInfo);
 
   if (inRenderFlowThread()) {
@@ -1464,8 +1467,8 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
   if (!isCell) {
     initMaxMarginValues();
 
-    setMarginBeforeQuirk(style()->marginBefore().quirk());
-    setMarginAfterQuirk(style()->marginAfter().quirk());
+    setMarginBeforeQuirk(styleToUse->marginBefore().quirk());
+    setMarginAfterQuirk(styleToUse->marginAfter().quirk());
 
     Node* n = node();
     if (n && n->hasTagName(formTag) &&
@@ -1481,9 +1484,9 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
 
   // For overflow:scroll blocks, ensure we have both scrollbars in place always.
   if (scrollsOverflow()) {
-    if (style()->overflowX() == OSCROLL)
+    if (styleToUse->overflowX() == OSCROLL)
       layer()->setHasHorizontalScrollbar(true);
-    if (style()->overflowY() == OSCROLL)
+    if (styleToUse->overflowY() == OSCROLL)
       layer()->setHasVerticalScrollbar(true);
   }
 
@@ -1562,7 +1565,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
   // Repaint with our new bounds if they are different from our old bounds.
   bool didFullRepaint = repainter.repaintAfterLayout();
   if (!didFullRepaint && repaintLogicalTop != repaintLogicalBottom &&
-      (style()->visibility() == VISIBLE ||
+      (styleToUse->visibility() == VISIBLE ||
        enclosingLayer()->hasVisibleContent())) {
     // FIXME: We could tighten up the left and right invalidation points if we
     // let layoutInlineChildren fill them in based off the particular lines
@@ -2331,9 +2334,10 @@ void RenderBlock::layoutBlockChildren(bool relayoutChildren,
     // their percentage isn't going to be turned into
     // an auto value.  Add a method to determine this, so that we can avoid the
     // relayout.
-    if (relayoutChildren || ((child->style()->logicalHeight().isPercent() ||
-                              child->style()->logicalMinHeight().isPercent() ||
-                              child->style()->logicalMaxHeight().isPercent()) &&
+    RenderStyle* childStyle = child->style();
+    if (relayoutChildren || ((childStyle->logicalHeight().isPercent() ||
+                              childStyle->logicalMinHeight().isPercent() ||
+                              childStyle->logicalMaxHeight().isPercent()) &&
                              !isRenderView()))
       child->setChildNeedsLayout(true, false);
 
@@ -2373,7 +2377,8 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
 
   // Do not allow a collapse if the margin-before-collapse style is set to
   // SEPARATE.
-  if (child->style()->marginBeforeCollapse() == MSEPARATE) {
+  RenderStyle* childStyle = child->style();
+  if (childStyle->marginBeforeCollapse() == MSEPARATE) {
     marginInfo.setAtBeforeSideOfBlock(false);
     marginInfo.clearMargin();
   }
@@ -2487,7 +2492,7 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
   // Update our height now that the child has been placed in the correct
   // position.
   setLogicalHeight(logicalHeight() + logicalHeightForChild(child));
-  if (child->style()->marginAfterCollapse() == MSEPARATE) {
+  if (childStyle->marginAfterCollapse() == MSEPARATE) {
     setLogicalHeight(logicalHeight() + marginAfterForChild(child));
     marginInfo.clearMargin();
   }
@@ -5938,10 +5943,11 @@ void RenderBlock::computePreferredLogicalWidths() {
 
   updateFirstLetter();
 
-  if (!isTableCell() && style()->logicalWidth().isFixed() &&
-      style()->logicalWidth().value() > 0)
+  RenderStyle* styleToUse = style();
+  if (!isTableCell() && styleToUse->logicalWidth().isFixed() &&
+      styleToUse->logicalWidth().value() > 0)
     m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth =
-        computeContentBoxLogicalWidth(style()->logicalWidth().value());
+        computeContentBoxLogicalWidth(styleToUse->logicalWidth().value());
   else {
     m_minPreferredLogicalWidth = 0;
     m_maxPreferredLogicalWidth = 0;
@@ -5954,7 +5960,7 @@ void RenderBlock::computePreferredLogicalWidths() {
     m_maxPreferredLogicalWidth =
         max(m_minPreferredLogicalWidth, m_maxPreferredLogicalWidth);
 
-    if (!style()->autoWrap() && childrenInline()) {
+    if (!styleToUse->autoWrap() && childrenInline()) {
       m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth;
 
       // A horizontal marquee with inline children has no minimum width.
@@ -5963,7 +5969,7 @@ void RenderBlock::computePreferredLogicalWidths() {
     }
 
     int scrollbarWidth = 0;
-    if (hasOverflowClip() && style()->overflowY() == OSCROLL) {
+    if (hasOverflowClip() && styleToUse->overflowY() == OSCROLL) {
       layer()->setHasVerticalScrollbar(true);
       scrollbarWidth = verticalScrollbarWidth();
       m_maxPreferredLogicalWidth += scrollbarWidth;
@@ -5982,23 +5988,23 @@ void RenderBlock::computePreferredLogicalWidths() {
     m_minPreferredLogicalWidth += scrollbarWidth;
   }
 
-  if (style()->logicalMinWidth().isFixed() &&
-      style()->logicalMinWidth().value() > 0) {
-    m_maxPreferredLogicalWidth =
-        max(m_maxPreferredLogicalWidth,
-            computeContentBoxLogicalWidth(style()->logicalMinWidth().value()));
-    m_minPreferredLogicalWidth =
-        max(m_minPreferredLogicalWidth,
-            computeContentBoxLogicalWidth(style()->logicalMinWidth().value()));
+  if (styleToUse->logicalMinWidth().isFixed() &&
+      styleToUse->logicalMinWidth().value() > 0) {
+    m_maxPreferredLogicalWidth = max(
+        m_maxPreferredLogicalWidth,
+        computeContentBoxLogicalWidth(styleToUse->logicalMinWidth().value()));
+    m_minPreferredLogicalWidth = max(
+        m_minPreferredLogicalWidth,
+        computeContentBoxLogicalWidth(styleToUse->logicalMinWidth().value()));
   }
 
-  if (style()->logicalMaxWidth().isFixed()) {
-    m_maxPreferredLogicalWidth =
-        min(m_maxPreferredLogicalWidth,
-            computeContentBoxLogicalWidth(style()->logicalMaxWidth().value()));
-    m_minPreferredLogicalWidth =
-        min(m_minPreferredLogicalWidth,
-            computeContentBoxLogicalWidth(style()->logicalMaxWidth().value()));
+  if (styleToUse->logicalMaxWidth().isFixed()) {
+    m_maxPreferredLogicalWidth = min(
+        m_maxPreferredLogicalWidth,
+        computeContentBoxLogicalWidth(styleToUse->logicalMaxWidth().value()));
+    m_minPreferredLogicalWidth = min(
+        m_minPreferredLogicalWidth,
+        computeContentBoxLogicalWidth(styleToUse->logicalMaxWidth().value()));
   }
 
   LayoutUnit borderAndPadding = borderAndPaddingLogicalWidth();
@@ -6087,13 +6093,13 @@ static int getBPMWidth(int childValue, Length cssUnit) {
 
 static int getBorderPaddingMargin(const RenderBoxModelObject* child,
                                   bool endOfInline) {
-  RenderStyle* cstyle = child->style();
+  RenderStyle* childStyle = child->style();
   if (endOfInline)
-    return getBPMWidth(child->marginEnd(), cstyle->marginEnd()) +
-           getBPMWidth(child->paddingEnd(), cstyle->paddingEnd()) +
+    return getBPMWidth(child->marginEnd(), childStyle->marginEnd()) +
+           getBPMWidth(child->paddingEnd(), childStyle->paddingEnd()) +
            child->borderEnd();
-  return getBPMWidth(child->marginStart(), cstyle->marginStart()) +
-         getBPMWidth(child->paddingStart(), cstyle->paddingStart()) +
+  return getBPMWidth(child->marginStart(), childStyle->marginStart()) +
+         getBPMWidth(child->paddingStart(), childStyle->paddingStart()) +
          child->borderStart();
 }
 
@@ -6123,6 +6129,7 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
   float inlineMax = 0;
   float inlineMin = 0;
 
+  RenderStyle* styleToUse = style();
   RenderBlock* containingBlock = this->containingBlock();
   LayoutUnit cw = containingBlock ? containingBlock->contentLogicalWidth() : 0;
 
@@ -6137,10 +6144,10 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
   // Not supporting the quirk has caused us to mis-render some real sites. (See
   // Bugzilla 10517.)
   bool allowImagesToBreak = !document()->inQuirksMode() || !isTableCell() ||
-                            !style()->logicalWidth().isIntrinsicOrAuto();
+                            !styleToUse->logicalWidth().isIntrinsicOrAuto();
 
   bool autoWrap, oldAutoWrap;
-  autoWrap = oldAutoWrap = style()->autoWrap();
+  autoWrap = oldAutoWrap = styleToUse->autoWrap();
 
   InlineMinMaxIterator childIterator(this);
   bool addedTextIndent = false;  // Only gets added in once.
@@ -6197,7 +6204,7 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
       // the width of the last non-breakable run and use that to start a new
       // line
       // (unless we end in whitespace).
-      RenderStyle* cstyle = child->style();
+      RenderStyle* childStyle = child->style();
       float childMin = 0;
       float childMax = 0;
 
@@ -6218,8 +6225,8 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
         } else {
           // Inline replaced elts add in their margins to their min/max values.
           float margins = 0;
-          Length startMargin = cstyle->marginStart();
-          Length endMargin = cstyle->marginEnd();
+          Length startMargin = childStyle->marginStart();
+          Length endMargin = childStyle->marginEnd();
           if (startMargin.isFixed())
             margins += startMargin.value();
           if (endMargin.isFixed())
@@ -6240,9 +6247,9 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
         if (child->isFloating()) {
           clearPreviousFloat =
               (prevFloat && ((prevFloat->style()->floating() == LeftFloat &&
-                              (child->style()->clear() & CLEFT)) ||
+                              (childStyle->clear() & CLEFT)) ||
                              (prevFloat->style()->floating() == RightFloat &&
-                              (child->style()->clear() & CRIGHT))));
+                              (childStyle->clear() & CRIGHT))));
           prevFloat = child;
         } else
           clearPreviousFloat = false;
@@ -6265,7 +6272,7 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
         LayoutUnit ti = 0;
         if (!addedTextIndent) {
           addedTextIndent = true;
-          ti = style()->textIndent().calcMinValue(cw);
+          ti = styleToUse->textIndent().calcMinValue(cw);
           childMin += ti;
           childMax += ti;
         }
@@ -6337,7 +6344,7 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
         LayoutUnit ti = 0;
         if (!addedTextIndent) {
           addedTextIndent = true;
-          ti = style()->textIndent().calcMinValue(cw);
+          ti = styleToUse->textIndent().calcMinValue(cw);
           childMin += ti;
           beginMin += ti;
           childMax += ti;
@@ -6397,7 +6404,7 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
     oldAutoWrap = autoWrap;
   }
 
-  if (style()->collapseWhiteSpace())
+  if (styleToUse->collapseWhiteSpace())
     stripTrailingSpace(inlineMax, inlineMin, trailingSpaceChild);
 
   updatePreferredWidth(m_minPreferredLogicalWidth, inlineMin);
@@ -6408,7 +6415,8 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
 #define BLOCK_MAX_WIDTH 15000
 
 void RenderBlock::computeBlockPreferredLogicalWidths() {
-  bool nowrap = style()->whiteSpace() == NOWRAP;
+  RenderStyle* styleToUse = style();
+  bool nowrap = styleToUse->whiteSpace() == NOWRAP;
 
   RenderObject* child = firstChild();
   RenderBlock* containingBlock = this->containingBlock();
@@ -6420,15 +6428,16 @@ void RenderBlock::computeBlockPreferredLogicalWidths() {
       continue;
     }
 
+    RenderStyle* childStyle = child->style();
     if (child->isFloating() ||
         (child->isBox() && toRenderBox(child)->avoidsFloats())) {
       LayoutUnit floatTotalWidth = floatLeftWidth + floatRightWidth;
-      if (child->style()->clear() & CLEFT) {
+      if (childStyle->clear() & CLEFT) {
         m_maxPreferredLogicalWidth =
             max(floatTotalWidth, m_maxPreferredLogicalWidth);
         floatLeftWidth = 0;
       }
-      if (child->style()->clear() & CRIGHT) {
+      if (childStyle->clear() & CRIGHT) {
         m_maxPreferredLogicalWidth =
             max(floatTotalWidth, m_maxPreferredLogicalWidth);
         floatRightWidth = 0;
@@ -6439,8 +6448,8 @@ void RenderBlock::computeBlockPreferredLogicalWidths() {
     // (variable).
     // Auto and percentage margins simply become 0 when computing min/max width.
     // Fixed margins can be added in as is.
-    Length startMarginLength = child->style()->marginStartUsing(style());
-    Length endMarginLength = child->style()->marginEndUsing(style());
+    Length startMarginLength = childStyle->marginStartUsing(styleToUse);
+    Length endMarginLength = childStyle->marginEndUsing(styleToUse);
     LayoutUnit margin = 0;
     LayoutUnit marginStart = 0;
     LayoutUnit marginEnd = 0;
@@ -6483,7 +6492,7 @@ void RenderBlock::computeBlockPreferredLogicalWidths() {
         // is smaller than the float width.
         bool ltr = containingBlock
                        ? containingBlock->style()->isLeftToRightDirection()
-                       : style()->isLeftToRightDirection();
+                       : styleToUse->isLeftToRightDirection();
         LayoutUnit marginLogicalLeft = ltr ? marginStart : marginEnd;
         LayoutUnit marginLogicalRight = ltr ? marginEnd : marginStart;
         LayoutUnit maxLeft = marginLogicalLeft > 0
@@ -6501,7 +6510,7 @@ void RenderBlock::computeBlockPreferredLogicalWidths() {
     }
 
     if (child->isFloating()) {
-      if (style()->floating() == LeftFloat)
+      if (styleToUse->floating() == LeftFloat)
         floatLeftWidth += w;
       else
         floatRightWidth += w;
