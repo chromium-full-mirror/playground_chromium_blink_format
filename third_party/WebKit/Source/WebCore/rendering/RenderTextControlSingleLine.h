@@ -100,6 +100,7 @@ class RenderTextControlSingleLine : public RenderTextControl,
   virtual RenderStyle* textBaseStyle() const;
 
   EVisibility visibilityForCancelButton() const;
+  bool textShouldBeTruncated() const;
   const AtomicString& autosaveName() const;
 
   // PopupMenuClient methods
