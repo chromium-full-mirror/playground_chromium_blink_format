@@ -899,6 +899,8 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncMatch(ExecState* exec) {
     reg = RegExp::create(exec->globalData(),
                          a0.isUndefined() ? UString("") : a0.toString(exec),
                          NoFlags);
+    if (!reg->isValid())
+      return throwVMError(exec, createSyntaxError(exec, reg->errorMessage()));
   }
   RegExpConstructor* regExpConstructor =
       exec->lexicalGlobalObject()->regExpConstructor();
@@ -951,6 +953,8 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSearch(ExecState* exec) {
     reg = RegExp::create(exec->globalData(),
                          a0.isUndefined() ? UString("") : a0.toString(exec),
                          NoFlags);
+    if (!reg->isValid())
+      return throwVMError(exec, createSyntaxError(exec, reg->errorMessage()));
   }
   RegExpConstructor* regExpConstructor =
       exec->lexicalGlobalObject()->regExpConstructor();
