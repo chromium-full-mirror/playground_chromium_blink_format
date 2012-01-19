@@ -54,7 +54,7 @@ EqualPowerPanner::EqualPowerPanner(float sampleRate)
 
 void EqualPowerPanner::pan(double azimuth,
                            double /*elevation*/,
-                           AudioBus* inputBus,
+                           const AudioBus* inputBus,
                            AudioBus* outputBus,
                            size_t framesToProcess) {
   // FIXME: implement stereo sources
@@ -70,11 +70,12 @@ void EqualPowerPanner::pan(double azimuth,
   if (!isOutputSafe)
     return;
 
-  AudioChannel* channel = inputBus->channel(0);
-  float* sourceP = channel->data();
-  float* destinationL = outputBus->channelByType(AudioBus::ChannelLeft)->data();
+  const AudioChannel* channel = inputBus->channel(0);
+  const float* sourceP = channel->data();
+  float* destinationL =
+      outputBus->channelByType(AudioBus::ChannelLeft)->mutableData();
   float* destinationR =
-      outputBus->channelByType(AudioBus::ChannelRight)->data();
+      outputBus->channelByType(AudioBus::ChannelRight)->mutableData();
 
   if (!sourceP || !destinationL || !destinationR)
     return;

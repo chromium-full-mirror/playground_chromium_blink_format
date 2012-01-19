@@ -59,7 +59,7 @@ class ReverbConvolver {
                   bool useBackgroundThreads);
   ~ReverbConvolver();
 
-  void process(AudioChannel* sourceChannel,
+  void process(const AudioChannel* sourceChannel,
                AudioChannel* destinationChannel,
                size_t framesToProcess);
   void reset();

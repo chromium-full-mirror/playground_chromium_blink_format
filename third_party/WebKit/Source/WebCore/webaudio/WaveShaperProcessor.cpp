@@ -55,7 +55,7 @@ void WaveShaperProcessor::setCurve(Float32Array* curve) {
   m_curve = curve;
 }
 
-void WaveShaperProcessor::process(AudioBus* source,
+void WaveShaperProcessor::process(const AudioBus* source,
                                   AudioBus* destination,
                                   size_t framesToProcess) {
   if (!isInitialized()) {
@@ -71,7 +71,8 @@ void WaveShaperProcessor::process(AudioBus* source,
     // WaveShaperDSPKernel into the output channel.
     for (unsigned i = 0; i < m_kernels.size(); ++i)
       m_kernels[i]->process(source->channel(i)->data(),
-                            destination->channel(i)->data(), framesToProcess);
+                            destination->channel(i)->mutableData(),
+                            framesToProcess);
 
     m_processLock.unlock();
   } else {

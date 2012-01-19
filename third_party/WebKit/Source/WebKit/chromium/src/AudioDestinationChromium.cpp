@@ -162,8 +162,8 @@ void AudioDestinationChromium::FIFO::consume(AudioBus* destination,
 
   for (size_t channelIndex = 0; channelIndex < numberOfChannels;
        ++channelIndex) {
-    float* destinationData = destination->channel(channelIndex)->data();
-    float* sourceData = m_fifoAudioBus.channel(channelIndex)->data();
+    float* destinationData = destination->channel(channelIndex)->mutableData();
+    const float* sourceData = m_fifoAudioBus.channel(channelIndex)->data();
 
     bool isCopyGood = ((m_readIndex < m_fifoLength) &&
                        (m_readIndex + part1Length) <= m_fifoLength &&
@@ -225,8 +225,8 @@ void AudioDestinationChromium::FIFO::fillBuffer(size_t numberOfFrames) {
 
     for (size_t channelIndex = 0; channelIndex < numberOfChannels;
          ++channelIndex) {
-      float* destination = m_fifoAudioBus.channel(channelIndex)->data();
-      float* source = m_tempBus.channel(channelIndex)->data();
+      float* destination = m_fifoAudioBus.channel(channelIndex)->mutableData();
+      const float* source = m_tempBus.channel(channelIndex)->data();
 
       bool isCopyGood = (part1Length <= m_providerSize &&
                          (part1Length + part2Length) <= m_providerSize &&

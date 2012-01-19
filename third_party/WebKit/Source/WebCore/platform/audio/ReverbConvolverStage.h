@@ -49,7 +49,7 @@ class ReverbConvolverStage {
   // delay so that stages will perform
   // their heavy work (FFT processing) on different slices to balance the load
   // in a real-time thread.
-  ReverbConvolverStage(float* impulseResponse,
+  ReverbConvolverStage(const float* impulseResponse,
                        size_t responseLength,
                        size_t reverbTotalLatency,
                        size_t stageOffset,
@@ -61,7 +61,7 @@ class ReverbConvolverStage {
 
   // WARNING: framesToProcess must be such that it evenly divides the delay
   // buffer size (stage_offset).
-  void process(float* source, size_t framesToProcess);
+  void process(const float* source, size_t framesToProcess);
 
   void processInBackground(ReverbConvolver* convolver, size_t framesToProcess);
 

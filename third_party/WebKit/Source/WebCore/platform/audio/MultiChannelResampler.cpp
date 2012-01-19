@@ -83,7 +83,7 @@ class ChannelProvider : public AudioSourceProvider {
     // Copy the channel data from what we received from m_multiChannelProvider.
     ASSERT(m_currentChannel <= m_numberOfChannels);
     if (m_currentChannel < m_numberOfChannels) {
-      memcpy(bus->channel(0)->data(),
+      memcpy(bus->channel(0)->mutableData(),
              m_multiChannelBus->channel(m_currentChannel)->data(),
              sizeof(float) * framesToProcess);
       ++m_currentChannel;
@@ -130,9 +130,9 @@ void MultiChannelResampler::process(AudioSourceProvider* provider,
     // call it for the remaining
     // channels, since they all buffer in the same way and are processing the
     // same number of frames.
-    m_kernels[channelIndex]->process(&channelProvider,
-                                     destination->channel(channelIndex)->data(),
-                                     framesToProcess);
+    m_kernels[channelIndex]->process(
+        &channelProvider, destination->channel(channelIndex)->mutableData(),
+        framesToProcess);
   }
 }
 

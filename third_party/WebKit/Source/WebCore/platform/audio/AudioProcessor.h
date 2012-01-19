@@ -54,7 +54,7 @@ class AudioProcessor {
 
   // Processes the source to destination bus.  The number of channels must match
   // in source and destination.
-  virtual void process(AudioBus* source,
+  virtual void process(const AudioBus* source,
                        AudioBus* destination,
                        size_t framesToProcess) = 0;
 

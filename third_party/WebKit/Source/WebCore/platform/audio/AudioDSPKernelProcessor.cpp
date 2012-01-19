@@ -69,7 +69,7 @@ void AudioDSPKernelProcessor::uninitialize() {
   m_initialized = false;
 }
 
-void AudioDSPKernelProcessor::process(AudioBus* source,
+void AudioDSPKernelProcessor::process(const AudioBus* source,
                                       AudioBus* destination,
                                       size_t framesToProcess) {
   ASSERT(source && destination);
@@ -90,7 +90,8 @@ void AudioDSPKernelProcessor::process(AudioBus* source,
 
   for (unsigned i = 0; i < m_kernels.size(); ++i)
     m_kernels[i]->process(source->channel(i)->data(),
-                          destination->channel(i)->data(), framesToProcess);
+                          destination->channel(i)->mutableData(),
+                          framesToProcess);
 }
 
 // Resets filter state

@@ -66,7 +66,7 @@ class DynamicsCompressor {
 
   DynamicsCompressor(bool isStereo, float sampleRate);
 
-  void process(AudioBus* sourceBus,
+  void process(const AudioBus* sourceBus,
                AudioBus* destinationBus,
                unsigned framesToProcess);
   void reset();

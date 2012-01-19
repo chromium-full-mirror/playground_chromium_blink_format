@@ -52,7 +52,7 @@ class Reverb {
          bool useBackgroundThreads,
          bool normalize);
 
-  void process(AudioBus* sourceBus,
+  void process(const AudioBus* sourceBus,
                AudioBus* destinationBus,
                size_t framesToProcess);
   void reset();

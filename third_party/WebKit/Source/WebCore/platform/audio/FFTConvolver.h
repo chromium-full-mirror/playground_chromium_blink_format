@@ -49,7 +49,7 @@ class FFTConvolver {
   //
   // Processing in-place is allowed...
   void process(FFTFrame* fftKernel,
-               float* sourceP,
+               const float* sourceP,
                float* destP,
                size_t framesToProcess);
 

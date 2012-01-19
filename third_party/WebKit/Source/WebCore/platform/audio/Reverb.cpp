@@ -146,7 +146,7 @@ void Reverb::initialize(AudioBus* impulseResponseBuffer,
     m_tempBuffer = adoptPtr(new AudioBus(2, MaxFrameSize));
 }
 
-void Reverb::process(AudioBus* sourceBus,
+void Reverb::process(const AudioBus* sourceBus,
                      AudioBus* destinationBus,
                      size_t framesToProcess) {
   // Do a fairly comprehensive sanity check.
@@ -170,7 +170,7 @@ void Reverb::process(AudioBus* sourceBus,
   }
 
   AudioChannel* destinationChannelL = destinationBus->channel(0);
-  AudioChannel* sourceChannelL = sourceBus->channel(0);
+  const AudioChannel* sourceChannelL = sourceBus->channel(0);
 
   // Handle input -> output matrixing...
   size_t numInputChannels = sourceBus->numberOfChannels();
@@ -180,7 +180,7 @@ void Reverb::process(AudioBus* sourceBus,
   if (numInputChannels == 2 && numReverbChannels == 2 &&
       numOutputChannels == 2) {
     // 2 -> 2 -> 2
-    AudioChannel* sourceChannelR = sourceBus->channel(1);
+    const AudioChannel* sourceChannelR = sourceBus->channel(1);
     AudioChannel* destinationChannelR = destinationBus->channel(1);
     m_convolvers[0]->process(sourceChannelL, destinationChannelL,
                              framesToProcess);
@@ -209,7 +209,7 @@ void Reverb::process(AudioBus* sourceBus,
     ASSERT(isCopySafe);
     if (!isCopySafe)
       return;
-    memcpy(destinationChannelR->data(), destinationChannelL->data(),
+    memcpy(destinationChannelR->mutableData(), destinationChannelL->data(),
            sizeof(float) * framesToProcess);
   } else if (numInputChannels == 1 && numReverbChannels == 1 &&
              numOutputChannels == 1) {
@@ -219,7 +219,7 @@ void Reverb::process(AudioBus* sourceBus,
   } else if (numInputChannels == 2 && numReverbChannels == 4 &&
              numOutputChannels == 2) {
     // 2 -> 4 -> 2 ("True" stereo)
-    AudioChannel* sourceChannelR = sourceBus->channel(1);
+    const AudioChannel* sourceChannelR = sourceBus->channel(1);
     AudioChannel* destinationChannelR = destinationBus->channel(1);
 
     AudioChannel* tempChannelL = m_tempBuffer->channel(0);

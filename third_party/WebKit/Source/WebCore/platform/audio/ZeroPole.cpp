@@ -36,7 +36,7 @@
 
 namespace WebCore {
 
-void ZeroPole::process(float* source,
+void ZeroPole::process(const float* source,
                        float* destination,
                        unsigned framesToProcess) {
   float zero = m_zero;

@@ -62,7 +62,7 @@ class AudioDSPKernelProcessor : public AudioProcessor {
   // AudioProcessor methods
   virtual void initialize();
   virtual void uninitialize();
-  virtual void process(AudioBus* source,
+  virtual void process(const AudioBus* source,
                        AudioBus* destination,
                        size_t framesToProcess);
   virtual void reset();

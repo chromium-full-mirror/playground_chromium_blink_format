@@ -42,7 +42,7 @@ class HRTFPanner : public Panner {
   // Panner
   virtual void pan(double azimuth,
                    double elevation,
-                   AudioBus* inputBus,
+                   const AudioBus* inputBus,
                    AudioBus* outputBus,
                    size_t framesToProcess);
   virtual void reset();

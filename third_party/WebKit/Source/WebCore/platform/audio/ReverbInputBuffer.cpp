@@ -37,7 +37,7 @@ namespace WebCore {
 ReverbInputBuffer::ReverbInputBuffer(size_t length)
     : m_buffer(length), m_writeIndex(0) {}
 
-void ReverbInputBuffer::write(float* sourceP, size_t numberOfFrames) {
+void ReverbInputBuffer::write(const float* sourceP, size_t numberOfFrames) {
   size_t bufferLength = m_buffer.size();
   bool isCopySafe = m_writeIndex + numberOfFrames <= bufferLength;
   ASSERT(isCopySafe);

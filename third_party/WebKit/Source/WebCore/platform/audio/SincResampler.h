@@ -48,7 +48,7 @@ class SincResampler {
 
   // Processes numberOfSourceFrames from source to produce numberOfSourceFrames
   // / scaleFactor frames in destination.
-  void process(float* source,
+  void process(const float* source,
                float* destination,
                unsigned numberOfSourceFrames);
 
@@ -83,7 +83,7 @@ class SincResampler {
   // Source is copied into this buffer for each processing pass.
   AudioFloatArray m_inputBuffer;
 
-  float* m_source;
+  const float* m_source;
   unsigned m_sourceFramesAvailable;
 
   // m_sourceProvider is used to provide the audio input stream to the

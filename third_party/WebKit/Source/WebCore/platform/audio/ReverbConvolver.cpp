@@ -97,7 +97,7 @@ ReverbConvolver::ReverbConvolver(AudioChannel* impulseResponse,
   // Otherwise, assume we're being run from a command-line tool.
   bool hasRealtimeConstraint = useBackgroundThreads;
 
-  float* response = impulseResponse->data();
+  const float* response = impulseResponse->data();
   size_t totalResponseLength = impulseResponse->length();
 
   // Because we're not using direct-convolution in the leading portion, the
@@ -202,7 +202,7 @@ void ReverbConvolver::backgroundThreadEntry() {
   }
 }
 
-void ReverbConvolver::process(AudioChannel* sourceChannel,
+void ReverbConvolver::process(const AudioChannel* sourceChannel,
                               AudioChannel* destinationChannel,
                               size_t framesToProcess) {
   bool isSafe = sourceChannel && destinationChannel &&
@@ -212,8 +212,8 @@ void ReverbConvolver::process(AudioChannel* sourceChannel,
   if (!isSafe)
     return;
 
-  float* source = sourceChannel->data();
-  float* destination = destinationChannel->data();
+  const float* source = sourceChannel->data();
+  float* destination = destinationChannel->mutableData();
   bool isDataSafe = source && destination;
   ASSERT(isDataSafe);
   if (!isDataSafe)

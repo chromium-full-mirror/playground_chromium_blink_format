@@ -55,7 +55,7 @@ class Panner {
 
   virtual void pan(double azimuth,
                    double elevation,
-                   AudioBus* inputBus,
+                   const AudioBus* inputBus,
                    AudioBus* outputBus,
                    size_t framesToProcess) = 0;
 

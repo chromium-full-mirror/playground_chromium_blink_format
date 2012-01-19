@@ -40,7 +40,7 @@ class EqualPowerPanner : public Panner {
 
   virtual void pan(double azimuth,
                    double elevation,
-                   AudioBus* inputBus,
+                   const AudioBus* inputBus,
                    AudioBus* outputBuf,
                    size_t framesToProcess);
 

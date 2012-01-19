@@ -76,7 +76,7 @@ class FFTFrame {
 
   static void initialize();
   static void cleanup();
-  void doFFT(float* data);
+  void doFFT(const float* data);
   void doInverseFFT(float* data);
   void multiply(const FFTFrame& frame);  // multiplies ourself with frame :
                                          // effectively operator*=()
@@ -94,7 +94,7 @@ class FFTFrame {
                                                       const FFTFrame& frame2,
                                                       double x);
 
-  void doPaddedFFT(float* data,
+  void doPaddedFFT(const float* data,
                    size_t dataSize);  // zero-padding with dataSize <= fftSize
   double extractAverageGroupDelay();
   void addConstantGroupDelay(double sampleFrameDelay);

@@ -122,7 +122,7 @@ void BiquadProcessor::checkForDirtyCoefficients() {
   }
 }
 
-void BiquadProcessor::process(AudioBus* source,
+void BiquadProcessor::process(const AudioBus* source,
                               AudioBus* destination,
                               size_t framesToProcess) {
   if (!isInitialized()) {
@@ -136,7 +136,8 @@ void BiquadProcessor::process(AudioBus* source,
   // BiquadDSPKernel into the output channel.
   for (unsigned i = 0; i < m_kernels.size(); ++i)
     m_kernels[i]->process(source->channel(i)->data(),
-                          destination->channel(i)->data(), framesToProcess);
+                          destination->channel(i)->mutableData(),
+                          framesToProcess);
 }
 
 void BiquadProcessor::setType(FilterType type) {
