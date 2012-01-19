@@ -54,6 +54,7 @@ class AsyncFileSystemChromium : public AsyncFileSystem {
 
   virtual ~AsyncFileSystemChromium();
 
+  virtual String toURL(const String& originString, const String& fullPath);
   virtual void move(const String& sourcePath,
                     const String& destinationPath,
                     PassOwnPtr<AsyncFileSystemCallbacks>);
