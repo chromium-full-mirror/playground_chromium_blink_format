@@ -261,6 +261,7 @@ Settings::Settings(Page* page)
       m_scrollingCoordinatorEnabled(false)
 #endif
       ,
+      m_notificationsEnabled(true),
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {

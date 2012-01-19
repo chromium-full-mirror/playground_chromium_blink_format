@@ -34,8 +34,10 @@
 #include "WebNotificationManagerProxyMessages.h"
 #include "WebPageProxyMessages.h"
 #include <WebCore/Notification.h>
+#include <WebCore/Page.h>
 #include <WebCore/ScriptExecutionContext.h>
 #include <WebCore/SecurityOrigin.h>
+#include <WebCore/Settings.h>
 #endif
 
 using namespace WebCore;
@@ -61,9 +63,41 @@ void WebNotificationManager::didReceiveMessage(
   didReceiveWebNotificationManagerMessage(connection, messageID, arguments);
 }
 
+void WebNotificationManager::initialize(
+    const HashMap<String, bool>& permissions) {
+  m_permissionsMap = permissions;
+}
+
+void WebNotificationManager::didUpdateNotificationDecision(
+    const String& originString,
+    bool allowed) {
+  m_permissionsMap.set(originString, allowed);
+}
+
+void WebNotificationManager::didRemoveNotificationDecisions(
+    const Vector<String>& originStrings) {
+  size_t count = originStrings.size();
+  for (size_t i = 0; i < count; ++i)
+    m_permissionsMap.remove(originStrings[i]);
+}
+
+NotificationPresenter::Permission WebNotificationManager::policyForOrigin(
+    WebCore::SecurityOrigin* origin) const {
+  if (!origin)
+    return NotificationPresenter::PermissionNotAllowed;
+
+  HashMap<String, bool>::const_iterator it =
+      m_permissionsMap.find(origin->toString());
+  if (it != m_permissionsMap.end())
+    return it->second ? NotificationPresenter::PermissionAllowed
+                      : NotificationPresenter::PermissionDenied;
+
+  return NotificationPresenter::PermissionNotAllowed;
+}
+
 bool WebNotificationManager::show(Notification* notification, WebPage* page) {
 #if ENABLE(NOTIFICATIONS)
-  if (!notification)
+  if (!notification || !page->corePage()->settings()->notificationsEnabled())
     return true;
 
   uint64_t notificationID = generateNotificationID();
@@ -73,9 +107,7 @@ bool WebNotificationManager::show(Notification* notification, WebPage* page) {
   m_process->connection()->send(
       Messages::WebPageProxy::ShowNotification(
           notification->contents().title, notification->contents().body,
-          notification->scriptExecutionContext()
-              ->securityOrigin()
-              ->databaseIdentifier(),
+          notification->scriptExecutionContext()->securityOrigin()->toString(),
           notificationID),
       page->pageID());
 #endif
@@ -84,7 +116,7 @@ bool WebNotificationManager::show(Notification* notification, WebPage* page) {
 
 void WebNotificationManager::cancel(Notification* notification, WebPage* page) {
 #if ENABLE(NOTIFICATIONS)
-  if (!notification)
+  if (!notification || !page->corePage()->settings()->notificationsEnabled())
     return;
 
   uint64_t notificationID = m_notificationMap.get(notification);

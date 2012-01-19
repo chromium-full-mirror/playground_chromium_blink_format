@@ -35,11 +35,11 @@ namespace WebKit {
 
 WebNotification::WebNotification(const String& title,
                                  const String& body,
-                                 const String& originIdentifier,
+                                 const String& originString,
                                  uint64_t notificationID)
     : m_title(title),
       m_body(body),
-      m_origin(WebSecurityOrigin::create(originIdentifier)),
+      m_origin(WebSecurityOrigin::createFromString(originString)),
       m_notificationID(notificationID) {}
 
 }  // namespace WebKit

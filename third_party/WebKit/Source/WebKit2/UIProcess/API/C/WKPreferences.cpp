@@ -701,3 +701,12 @@ bool WKPreferencesGetShouldDisplayTextDescriptions(
     WKPreferencesRef preferencesRef) {
   return toImpl(preferencesRef)->shouldDisplayTextDescriptions();
 }
+
+void WKPreferencesSetNotificationsEnabled(WKPreferencesRef preferencesRef,
+                                          bool enabled) {
+  toImpl(preferencesRef)->setNotificationsEnabled(enabled);
+}
+
+bool WKPreferencesGetNotificationsEnabled(WKPreferencesRef preferencesRef) {
+  return toImpl(preferencesRef)->notificationsEnabled();
+}

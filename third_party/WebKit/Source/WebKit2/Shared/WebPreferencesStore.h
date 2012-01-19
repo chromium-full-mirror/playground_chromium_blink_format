@@ -48,204 +48,208 @@ namespace WebKit {
 #define DEFAULT_WEBKIT_TABSTOLINKS_ENABLED false
 #endif
 
-#define FOR_EACH_WEBKIT_BOOL_PREFERENCE(macro)                                                                       \
-  macro(JavaScriptEnabled, javaScriptEnabled, Bool, bool, true) macro(                                               \
-      LoadsImagesAutomatically, loadsImagesAutomatically, Bool, bool,                                                \
-      true) macro(LoadsSiteIconsIgnoringImageLoadingPreference,                                                      \
-                  loadsSiteIconsIgnoringImageLoadingPreference, Bool, bool,                                          \
-                  false) macro(PluginsEnabled, pluginsEnabled, Bool, bool,                                           \
-                               true)                                                                                 \
-      macro(JavaEnabled, javaEnabled, Bool, bool, true) macro(                                                       \
-          OfflineWebApplicationCacheEnabled,                                                                         \
-          offlineWebApplicationCacheEnabled, Bool, bool,                                                             \
-          false) macro(LocalStorageEnabled, localStorageEnabled, Bool, bool,                                         \
-                       true) macro(DatabasesEnabled, databasesEnabled, Bool,                                         \
-                                   bool,                                                                             \
-                                   true) macro(XSSAuditorEnabled,                                                    \
-                                               xssAuditorEnabled, Bool, bool,                                        \
-                                               true) macro(FrameFlatteningEnabled,                                   \
-                                                           frameFlatteningEnabled,                                   \
-                                                           Bool, bool, false)                                        \
-          macro(DeveloperExtrasEnabled, developerExtrasEnabled, Bool, bool, false) macro(                            \
-              PrivateBrowsingEnabled,                                                                                \
-              privateBrowsingEnabled,                                                                                \
-              Bool,                                                                                                  \
-              bool,                                                                                                  \
-              false) macro(TextAreasAreResizable, textAreasAreResizable, Bool,                                       \
-                           bool,                                                                                     \
-                           true) macro(JavaScriptCanOpenWindowsAutomatically,                                        \
-                                       javaScriptCanOpenWindowsAutomatically,                                        \
-                                       Bool,                                                                         \
-                                       bool,                                                                         \
-                                       true) macro(HyperlinkAuditingEnabled,                                         \
-                                                   hyperlinkAuditingEnabled,                                         \
-                                                   Bool,                                                             \
-                                                   bool,                                                             \
-                                                   true)                                                             \
-              macro(NeedsSiteSpecificQuirks, needsSiteSpecificQuirks, Bool,                                          \
-                    bool,                                                                                            \
-                    false) macro(AcceleratedCompositingEnabled,                                                      \
-                                 acceleratedCompositingEnabled, Bool, bool,                                          \
-                                 true) macro(AcceleratedDrawingEnabled,                                              \
-                                             acceleratedDrawingEnabled, Bool,                                        \
-                                             bool,                                                                   \
-                                             false)                                                                  \
-                  macro(CanvasUsesAcceleratedDrawing, canvasUsesAcceleratedDrawing, Bool, bool, true) macro(         \
-                      CompositingBordersVisible,                                                                     \
-                      compositingBordersVisible,                                                                     \
-                      Bool,                                                                                          \
-                      bool,                                                                                          \
-                      false) macro(CompositingRepaintCountersVisible,                                                \
-                                   compositingRepaintCountersVisible,                                                \
-                                   Bool,                                                                             \
-                                   bool,                                                                             \
-                                   false)                                                                            \
-                      macro(WebGLEnabled, webGLEnabled, Bool, bool, false) macro(                                    \
-                          ForceFTPDirectoryListings,                                                                 \
-                          forceFTPDirectoryListings,                                                                 \
-                          Bool,                                                                                      \
-                          bool,                                                                                      \
-                          false) macro(TabsToLinks, tabsToLinks, Bool, bool,                                         \
-                                       DEFAULT_WEBKIT_TABSTOLINKS_ENABLED)                                           \
-                          macro(DNSPrefetchingEnabled,                                                               \
-                                dnsPrefetchingEnabled, Bool, bool,                                                   \
-                                false) macro(WebArchiveDebugModeEnabled,                                             \
-                                             webArchiveDebugModeEnabled,                                             \
-                                             Bool,                                                                   \
-                                             bool,                                                                   \
-                                             false)                                                                  \
-                              macro(                                                                                 \
-                                  LocalFileContentSniffingEnabled,                                                   \
-                                  localFileContentSniffingEnabled,                                                   \
-                                  Bool,                                                                              \
-                                  bool,                                                                              \
-                                  false) macro(UsesPageCache, usesPageCache,                                         \
-                                               Bool,                                                                 \
-                                               bool,                                                                 \
-                                               true) macro(PageCacheSupportsPlugins,                                 \
-                                                           pageCacheSupportsPlugins,                                 \
-                                                           Bool,                                                     \
-                                                           bool,                                                     \
-                                                           true) macro(AuthorAndUserStylesEnabled,                   \
-                                                                       authorAndUserStylesEnabled,                   \
-                                                                       Bool,                                         \
-                                                                       bool,                                         \
-                                                                       true)                                         \
-                                  macro(PaginateDuringLayoutEnabled,                                                 \
-                                        paginateDuringLayoutEnabled, Bool,                                           \
-                                        bool,                                                                        \
-                                        false) macro(DOMPasteAllowed,                                                \
-                                                     domPasteAllowed, Bool,                                          \
-                                                     bool,                                                           \
-                                                     false)                                                          \
-                                      macro(                                                                         \
-                                          JavaScriptCanAccessClipboard,                                              \
-                                          javaScriptCanAccessClipboard,                                              \
-                                          Bool,                                                                      \
-                                          bool,                                                                      \
-                                          false) macro(ShouldPrintBackgrounds,                                       \
-                                                       shouldPrintBackgrounds,                                       \
-                                                       Bool,                                                         \
-                                                       bool,                                                         \
-                                                       false)                                                        \
-                                          macro(                                                                     \
-                                              FullScreenEnabled,                                                     \
-                                              fullScreenEnabled,                                                     \
-                                              Bool,                                                                  \
-                                              bool,                                                                  \
-                                              false) macro(WebSecurityEnabled,                                       \
-                                                           webSecurityEnabled,                                       \
-                                                           Bool,                                                     \
-                                                           bool,                                                     \
-                                                           true) macro(AllowUniversalAccessFromFileURLs,             \
-                                                                       allowUniversalAccessFromFileURLs,             \
-                                                                       Bool,                                         \
-                                                                       bool,                                         \
-                                                                       false)                                        \
-                                              macro(                                                                 \
-                                                  AllowFileAccessFromFileURLs,                                       \
-                                                  allowFileAccessFromFileURLs,                                       \
-                                                  Bool,                                                              \
-                                                  bool,                                                              \
-                                                  false) macro(AVFoundationEnabled,                                  \
-                                                               isAVFoundationEnabled,                                \
-                                                               Bool,                                                 \
-                                                               bool,                                                 \
-                                                               DEFAULT_WEBKIT_AVFOUNDATION_ENABLED)                  \
-                                                  macro(                                                             \
-                                                      Hixie76WebSocketProtocolEnabled,                               \
-                                                      hixie76WebSocketProtocolEnabled,                               \
-                                                      Bool,                                                          \
-                                                      bool,                                                          \
-                                                      true)                                                          \
-                                                      macro(                                                         \
-                                                          MediaPlaybackRequiresUserGesture,                          \
-                                                          mediaPlaybackRequiresUserGesture,                          \
-                                                          Bool,                                                      \
-                                                          bool,                                                      \
-                                                          false) macro(MediaPlaybackAllowsInline,                    \
-                                                                       mediaPlaybackAllowsInline,                    \
-                                                                       Bool,                                         \
-                                                                       bool,                                         \
-                                                                       true) macro(InspectorStartsAttached,          \
-                                                                                   inspectorStartsAttached,          \
-                                                                                   Bool,                             \
-                                                                                   bool,                             \
-                                                                                   true)                             \
-                                                          macro(                                                     \
-                                                              ShowsToolTipOverTruncatedText,                         \
-                                                              showsToolTipOverTruncatedText,                         \
-                                                              Bool,                                                  \
-                                                              bool,                                                  \
-                                                              false) macro(MockScrollbarsEnabled,                    \
-                                                                           mockScrollbarsEnabled,                    \
-                                                                           Bool,                                     \
-                                                                           bool,                                     \
-                                                                           false)                                    \
-                                                              macro(                                                 \
-                                                                  WebAudioEnabled,                                   \
-                                                                  webAudioEnabled,                                   \
-                                                                  Bool,                                              \
-                                                                  bool,                                              \
-                                                                  false) macro(ApplicationChromeModeEnabled,         \
-                                                                               applicationChromeMode,                \
-                                                                               Bool,                                 \
-                                                                               bool,                                 \
-                                                                               false)                                \
-                                                                  macro(                                             \
-                                                                      SuppressIncrementalRendering,                  \
-                                                                      suppressIncrementalRendering,                  \
-                                                                      Bool,                                          \
-                                                                      bool,                                          \
-                                                                      false) macro(BackspaceKeyNavigationEnabled,    \
-                                                                                   backspaceKeyNavigationEnabled,    \
-                                                                                   Bool,                             \
-                                                                                   bool,                             \
-                                                                                   true)                             \
-                                                                      macro(                                         \
-                                                                          CaretBrowsingEnabled,                      \
-                                                                          caretBrowsingEnabled,                      \
-                                                                          Bool,                                      \
-                                                                          bool,                                      \
-                                                                          false)                                     \
-                                                                          macro(                                     \
-                                                                              ShouldDisplaySubtitles,                \
-                                                                              shouldDisplaySubtitles,                \
-                                                                              Bool,                                  \
-                                                                              bool,                                  \
-                                                                              false)                                 \
-                                                                              macro(                                 \
-                                                                                  ShouldDisplayCaptions,             \
-                                                                                  shouldDisplayCaptions,             \
-                                                                                  Bool,                              \
-                                                                                  bool,                              \
-                                                                                  false)                             \
-                                                                                  macro(                             \
-                                                                                      ShouldDisplayTextDescriptions, \
-                                                                                      shouldDisplayTextDescriptions, \
-                                                                                      Bool,                          \
-                                                                                      bool,                          \
-                                                                                      false)
+#define FOR_EACH_WEBKIT_BOOL_PREFERENCE(macro)                                                                    \
+  macro(JavaScriptEnabled, javaScriptEnabled, Bool, bool, true) macro(                                            \
+      LoadsImagesAutomatically, loadsImagesAutomatically, Bool, bool,                                             \
+      true) macro(LoadsSiteIconsIgnoringImageLoadingPreference,                                                   \
+                  loadsSiteIconsIgnoringImageLoadingPreference, Bool, bool,                                       \
+                  false) macro(PluginsEnabled, pluginsEnabled, Bool, bool,                                        \
+                               true)                                                                              \
+      macro(JavaEnabled, javaEnabled, Bool, bool, true) macro(                                                    \
+          OfflineWebApplicationCacheEnabled,                                                                      \
+          offlineWebApplicationCacheEnabled, Bool, bool,                                                          \
+          false) macro(LocalStorageEnabled, localStorageEnabled, Bool, bool,                                      \
+                       true) macro(DatabasesEnabled, databasesEnabled, Bool,                                      \
+                                   bool,                                                                          \
+                                   true) macro(XSSAuditorEnabled,                                                 \
+                                               xssAuditorEnabled, Bool, bool,                                     \
+                                               true) macro(FrameFlatteningEnabled,                                \
+                                                           frameFlatteningEnabled,                                \
+                                                           Bool, bool, false)                                     \
+          macro(DeveloperExtrasEnabled, developerExtrasEnabled, Bool, bool, false) macro(                         \
+              PrivateBrowsingEnabled,                                                                             \
+              privateBrowsingEnabled,                                                                             \
+              Bool,                                                                                               \
+              bool,                                                                                               \
+              false) macro(TextAreasAreResizable, textAreasAreResizable, Bool,                                    \
+                           bool,                                                                                  \
+                           true) macro(JavaScriptCanOpenWindowsAutomatically,                                     \
+                                       javaScriptCanOpenWindowsAutomatically,                                     \
+                                       Bool,                                                                      \
+                                       bool,                                                                      \
+                                       true) macro(HyperlinkAuditingEnabled,                                      \
+                                                   hyperlinkAuditingEnabled,                                      \
+                                                   Bool,                                                          \
+                                                   bool,                                                          \
+                                                   true)                                                          \
+              macro(NeedsSiteSpecificQuirks, needsSiteSpecificQuirks, Bool,                                       \
+                    bool,                                                                                         \
+                    false) macro(AcceleratedCompositingEnabled,                                                   \
+                                 acceleratedCompositingEnabled, Bool, bool,                                       \
+                                 true) macro(AcceleratedDrawingEnabled,                                           \
+                                             acceleratedDrawingEnabled, Bool,                                     \
+                                             bool,                                                                \
+                                             false)                                                               \
+                  macro(CanvasUsesAcceleratedDrawing, canvasUsesAcceleratedDrawing, Bool, bool, true) macro(      \
+                      CompositingBordersVisible,                                                                  \
+                      compositingBordersVisible,                                                                  \
+                      Bool,                                                                                       \
+                      bool,                                                                                       \
+                      false) macro(CompositingRepaintCountersVisible,                                             \
+                                   compositingRepaintCountersVisible,                                             \
+                                   Bool,                                                                          \
+                                   bool,                                                                          \
+                                   false)                                                                         \
+                      macro(WebGLEnabled, webGLEnabled, Bool, bool, false) macro(                                 \
+                          ForceFTPDirectoryListings,                                                              \
+                          forceFTPDirectoryListings,                                                              \
+                          Bool,                                                                                   \
+                          bool,                                                                                   \
+                          false) macro(TabsToLinks, tabsToLinks, Bool, bool,                                      \
+                                       DEFAULT_WEBKIT_TABSTOLINKS_ENABLED)                                        \
+                          macro(DNSPrefetchingEnabled,                                                            \
+                                dnsPrefetchingEnabled, Bool, bool,                                                \
+                                false) macro(WebArchiveDebugModeEnabled,                                          \
+                                             webArchiveDebugModeEnabled,                                          \
+                                             Bool,                                                                \
+                                             bool,                                                                \
+                                             false)                                                               \
+                              macro(                                                                              \
+                                  LocalFileContentSniffingEnabled,                                                \
+                                  localFileContentSniffingEnabled,                                                \
+                                  Bool,                                                                           \
+                                  bool,                                                                           \
+                                  false) macro(UsesPageCache, usesPageCache,                                      \
+                                               Bool,                                                              \
+                                               bool,                                                              \
+                                               true) macro(PageCacheSupportsPlugins,                              \
+                                                           pageCacheSupportsPlugins,                              \
+                                                           Bool,                                                  \
+                                                           bool,                                                  \
+                                                           true) macro(AuthorAndUserStylesEnabled,                \
+                                                                       authorAndUserStylesEnabled,                \
+                                                                       Bool,                                      \
+                                                                       bool,                                      \
+                                                                       true)                                      \
+                                  macro(PaginateDuringLayoutEnabled,                                              \
+                                        paginateDuringLayoutEnabled, Bool,                                        \
+                                        bool,                                                                     \
+                                        false) macro(DOMPasteAllowed,                                             \
+                                                     domPasteAllowed, Bool,                                       \
+                                                     bool,                                                        \
+                                                     false)                                                       \
+                                      macro(                                                                      \
+                                          JavaScriptCanAccessClipboard,                                           \
+                                          javaScriptCanAccessClipboard,                                           \
+                                          Bool,                                                                   \
+                                          bool,                                                                   \
+                                          false) macro(ShouldPrintBackgrounds,                                    \
+                                                       shouldPrintBackgrounds,                                    \
+                                                       Bool,                                                      \
+                                                       bool,                                                      \
+                                                       false)                                                     \
+                                          macro(                                                                  \
+                                              FullScreenEnabled,                                                  \
+                                              fullScreenEnabled,                                                  \
+                                              Bool,                                                               \
+                                              bool,                                                               \
+                                              false) macro(WebSecurityEnabled,                                    \
+                                                           webSecurityEnabled,                                    \
+                                                           Bool,                                                  \
+                                                           bool,                                                  \
+                                                           true) macro(AllowUniversalAccessFromFileURLs,          \
+                                                                       allowUniversalAccessFromFileURLs,          \
+                                                                       Bool,                                      \
+                                                                       bool,                                      \
+                                                                       false)                                     \
+                                              macro(                                                              \
+                                                  AllowFileAccessFromFileURLs,                                    \
+                                                  allowFileAccessFromFileURLs,                                    \
+                                                  Bool,                                                           \
+                                                  bool,                                                           \
+                                                  false) macro(AVFoundationEnabled,                               \
+                                                               isAVFoundationEnabled,                             \
+                                                               Bool,                                              \
+                                                               bool,                                              \
+                                                               DEFAULT_WEBKIT_AVFOUNDATION_ENABLED)               \
+                                                  macro(                                                          \
+                                                      Hixie76WebSocketProtocolEnabled,                            \
+                                                      hixie76WebSocketProtocolEnabled,                            \
+                                                      Bool,                                                       \
+                                                      bool,                                                       \
+                                                      true)                                                       \
+                                                      macro(                                                      \
+                                                          MediaPlaybackRequiresUserGesture,                       \
+                                                          mediaPlaybackRequiresUserGesture,                       \
+                                                          Bool,                                                   \
+                                                          bool,                                                   \
+                                                          false) macro(MediaPlaybackAllowsInline,                 \
+                                                                       mediaPlaybackAllowsInline,                 \
+                                                                       Bool,                                      \
+                                                                       bool,                                      \
+                                                                       true) macro(InspectorStartsAttached,       \
+                                                                                   inspectorStartsAttached,       \
+                                                                                   Bool,                          \
+                                                                                   bool,                          \
+                                                                                   true)                          \
+                                                          macro(                                                  \
+                                                              ShowsToolTipOverTruncatedText,                      \
+                                                              showsToolTipOverTruncatedText,                      \
+                                                              Bool,                                               \
+                                                              bool,                                               \
+                                                              false) macro(MockScrollbarsEnabled,                 \
+                                                                           mockScrollbarsEnabled,                 \
+                                                                           Bool,                                  \
+                                                                           bool,                                  \
+                                                                           false)                                 \
+                                                              macro(                                              \
+                                                                  WebAudioEnabled,                                \
+                                                                  webAudioEnabled,                                \
+                                                                  Bool,                                           \
+                                                                  bool,                                           \
+                                                                  false) macro(ApplicationChromeModeEnabled,      \
+                                                                               applicationChromeMode,             \
+                                                                               Bool,                              \
+                                                                               bool,                              \
+                                                                               false)                             \
+                                                                  macro(                                          \
+                                                                      SuppressIncrementalRendering,               \
+                                                                      suppressIncrementalRendering,               \
+                                                                      Bool,                                       \
+                                                                      bool,                                       \
+                                                                      false) macro(BackspaceKeyNavigationEnabled, \
+                                                                                   backspaceKeyNavigationEnabled, \
+                                                                                   Bool,                          \
+                                                                                   bool,                          \
+                                                                                   true)                          \
+                                                                      macro(                                      \
+                                                                          CaretBrowsingEnabled,                   \
+                                                                          caretBrowsingEnabled,                   \
+                                                                          Bool,                                   \
+                                                                          bool,                                   \
+                                                                          false) macro(ShouldDisplaySubtitles,    \
+                                                                                       shouldDisplaySubtitles,    \
+                                                                                       Bool,                      \
+                                                                                       bool,                      \
+                                                                                       false)                     \
+                                                                          macro(                                  \
+                                                                              ShouldDisplayCaptions,              \
+                                                                              shouldDisplayCaptions,              \
+                                                                              Bool,                               \
+                                                                              bool,                               \
+                                                                              false)                              \
+                                                                              macro(                              \
+                                                                                  ShouldDisplayTextDescriptions,  \
+                                                                                  shouldDisplayTextDescriptions,  \
+                                                                                  Bool,                           \
+                                                                                  bool,                           \
+                                                                                  false)                          \
+                                                                                  macro(                          \
+                                                                                      NotificationsEnabled,       \
+                                                                                      notificationsEnabled,       \
+                                                                                      Bool,                       \
+                                                                                      bool,                       \
+                                                                                      true)
 
 #define FOR_EACH_WEBKIT_DOUBLE_PREFERENCE(macro) \
   macro(PDFScaleFactor, pdfScaleFactor, Double, double, 0)

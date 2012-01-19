@@ -47,10 +47,10 @@ class WebNotification : public APIObject {
 
   static PassRefPtr<WebNotification> create(const String& title,
                                             const String& body,
-                                            const String& originIdentifier,
+                                            const String& originString,
                                             uint64_t notificationID) {
     return adoptRef(
-        new WebNotification(title, body, originIdentifier, notificationID));
+        new WebNotification(title, body, originString, notificationID));
   }
 
   const String& title() const { return m_title; }
@@ -62,7 +62,7 @@ class WebNotification : public APIObject {
  private:
   WebNotification(const String& title,
                   const String& body,
-                  const String& originIdentifier,
+                  const String& originString,
                   uint64_t notificationID);
 
   virtual Type type() const { return APIType; }

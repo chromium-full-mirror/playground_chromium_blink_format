@@ -3543,7 +3543,7 @@ void WebPageProxy::exceededDatabaseQuota(uint64_t frameID,
   MESSAGE_CHECK(frame);
 
   RefPtr<WebSecurityOrigin> origin =
-      WebSecurityOrigin::create(originIdentifier);
+      WebSecurityOrigin::createFromDatabaseIdentifier(originIdentifier);
 
   newQuota = m_uiClient.exceededDatabaseQuota(
       this, frame, origin.get(), databaseName, displayName, currentQuota,
@@ -3557,8 +3557,10 @@ void WebPageProxy::requestGeolocationPermissionForFrame(
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
 
+  // FIXME: Geolocation should probably be using toString() as its string
+  // representation instead of databaseIdentifier().
   RefPtr<WebSecurityOrigin> origin =
-      WebSecurityOrigin::create(originIdentifier);
+      WebSecurityOrigin::createFromDatabaseIdentifier(originIdentifier);
   RefPtr<GeolocationPermissionRequestProxy> request =
       m_geolocationPermissionRequestManager.createRequest(geolocationID);
 
@@ -3567,14 +3569,13 @@ void WebPageProxy::requestGeolocationPermissionForFrame(
     request->deny();
 }
 
-void WebPageProxy::requestNotificationPermission(
-    uint64_t requestID,
-    const String& originIdentifier) {
+void WebPageProxy::requestNotificationPermission(uint64_t requestID,
+                                                 const String& originString) {
   if (!isRequestIDValid(requestID))
     return;
 
   RefPtr<WebSecurityOrigin> origin =
-      WebSecurityOrigin::create(originIdentifier);
+      WebSecurityOrigin::createFromString(originString);
   RefPtr<NotificationPermissionRequest> request =
       m_notificationPermissionRequestManager.createRequest(requestID);
 
@@ -3585,10 +3586,10 @@ void WebPageProxy::requestNotificationPermission(
 
 void WebPageProxy::showNotification(const String& title,
                                     const String& body,
-                                    const String& originIdentifier,
+                                    const String& originString,
                                     uint64_t notificationID) {
   m_process->context()->notificationManagerProxy()->show(
-      this, title, body, originIdentifier, notificationID);
+      this, title, body, originString, notificationID);
 }
 
 float WebPageProxy::headerHeight(WebFrameProxy* frame) {

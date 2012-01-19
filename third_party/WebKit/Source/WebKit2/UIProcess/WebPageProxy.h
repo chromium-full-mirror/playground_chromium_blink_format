@@ -923,10 +923,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void reattachToWebProcessWithItem(WebBackForwardListItem*);
 
   void requestNotificationPermission(uint64_t notificationID,
-                                     const String& originIdentifier);
+                                     const String& originString);
   void showNotification(const String& title,
                         const String& body,
-                        const String& originIdentifier,
+                        const String& originString,
                         uint64_t notificationID);
 
 #if USE(TILED_BACKING_STORE)

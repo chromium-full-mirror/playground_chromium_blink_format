@@ -2014,6 +2014,11 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::shouldDisplayTextDescriptionsKey()));
 #endif
 
+#if ENABLE(NOTIFICATIONS)
+  settings->setNotificationsEnabled(
+      store.getBoolValueForKey(WebPreferencesKey::notificationsEnabledKey()));
+#endif
+
   platformPreferencesDidChange(store);
 }
 
