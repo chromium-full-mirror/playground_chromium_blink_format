@@ -43,8 +43,7 @@ class RenderSVGRoot : public RenderReplaced {
   bool isEmbeddedThroughFrameContainingSVGDocument() const;
 
   virtual void computeIntrinsicRatioInformation(
-      FloatSize& intrinsicSize,
-      float& intrinsicRatio,
+      FloatSize& intrinsicRatio,
       bool& isPercentageIntrinsicSize) const;
   const RenderObjectChildList* children() const { return &m_children; }
   RenderObjectChildList* children() { return &m_children; }

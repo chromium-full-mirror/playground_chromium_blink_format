@@ -68,8 +68,7 @@ class RenderImage : public RenderReplaced {
   virtual bool needsPreferredWidthsRecalculation() const;
   virtual RenderBox* embeddedContentBox() const;
   virtual void computeIntrinsicRatioInformation(
-      FloatSize& intrinsicSize,
-      float& intrinsicRatio,
+      FloatSize& intrinsicRatio,
       bool& isPercentageIntrinsicSize) const;
 
   virtual void styleDidChange(StyleDifference, const RenderStyle*);

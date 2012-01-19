@@ -631,8 +631,7 @@ class RenderBox : public RenderBoxModelObject {
 
   virtual bool needsPreferredWidthsRecalculation() const;
   virtual void computeIntrinsicRatioInformation(
-      FloatSize& /* intrinsicSize */,
-      float& /* intrinsicRatio */,
+      FloatSize& /* intrinsicRatio */,
       bool& /* isPercentageIntrinsicSize */) const {}
 
  protected:

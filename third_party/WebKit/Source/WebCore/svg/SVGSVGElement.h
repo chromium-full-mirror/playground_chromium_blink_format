@@ -73,15 +73,13 @@ class SVGSVGElement : public SVGStyledLocatableElement,
 
   SVGViewSpec* currentView() const;
 
-  // RenderSVGRoot wants to query the intrinsic size, by only examining the
-  // width/height attributes.
-  Length intrinsicWidthIgnoringCSSProperties() const;
-  Length intrinsicHeightIgnoringCSSProperties() const;
-  Length intrinsicWidth() const;
-  Length intrinsicHeight() const;
-  FloatSize currentViewportSize() const;
-  FloatRect currentViewBoxRect() const;
+  enum CalculateViewBoxMode {
+    CalculateViewBoxInHostDocument,
+    CalculateViewBoxInCurrentDocument
+  };
 
+  FloatRect currentViewBoxRect(
+      CalculateViewBoxMode = CalculateViewBoxInCurrentDocument) const;
   float currentScale() const;
   void setCurrentScale(float scale);
 
@@ -130,9 +128,6 @@ class SVGSVGElement : public SVGStyledLocatableElement,
   bool isOutermostSVG() const;
 
   Element* getElementById(const AtomicString&) const;
-
-  bool widthAttributeEstablishesViewport() const;
-  bool heightAttributeEstablishesViewport() const;
 
  protected:
   virtual void didMoveToNewDocument(Document* oldDocument) OVERRIDE;

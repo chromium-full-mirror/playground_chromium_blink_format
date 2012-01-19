@@ -36,8 +36,7 @@ class RenderReplaced : public RenderBox {
       bool includeMaxWidth = true) const;
   virtual LayoutUnit computeReplacedLogicalHeight() const;
 
-  bool hasReplacedLogicalWidth() const;
-  bool hasReplacedLogicalHeight() const;
+  bool logicalHeightIsAuto() const;
 
  protected:
   virtual void willBeDestroyed();
