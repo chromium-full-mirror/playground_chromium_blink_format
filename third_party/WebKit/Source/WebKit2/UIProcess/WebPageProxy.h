@@ -717,6 +717,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   void printMainFrame();
 
+  void setMediaVolume(float);
+
   // WebPopupMenuProxy::Client
   virtual NativeWebMouseEvent* currentlyProcessedMouseDownEvent();
 
@@ -1270,6 +1272,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   static WKPageDebugPaintFlags s_debugPaintFlags;
 
   bool m_shouldSendEventsSynchronously;
+
+  float m_mediaVolume;
 
 #if PLATFORM(QT)
   WTF::HashSet<RefPtr<QtNetworkRequestData>> m_applicationSchemeRequests;

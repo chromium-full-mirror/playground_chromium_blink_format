@@ -77,6 +77,8 @@ struct WebPageCreationParameters {
 
   float deviceScaleFactor;
 
+  float mediaVolume;
+
 #if PLATFORM(MAC)
   bool isSmartInsertDeleteEnabled;
 #endif

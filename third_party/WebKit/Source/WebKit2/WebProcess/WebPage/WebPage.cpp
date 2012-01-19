@@ -281,6 +281,8 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
 
   m_drawingArea->setPaintingEnabled(true);
 
+  setMediaVolume(parameters.mediaVolume);
+
 #ifndef NDEBUG
   webPageCounter.increment();
 #endif
@@ -3060,6 +3062,10 @@ void WebPage::drawPagesToPDF(uint64_t frameID,
       callbackID));
 }
 #endif
+
+void WebPage::setMediaVolume(float volume) {
+  m_page->setMediaVolume(volume);
+}
 
 void WebPage::runModal() {
   if (m_isClosed)

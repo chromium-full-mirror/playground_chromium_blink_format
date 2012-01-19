@@ -554,6 +554,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                       uint64_t callbackID);
 #endif
 
+  void setMediaVolume(float);
+
   bool mainFrameHasCustomRepresentation() const;
 
   void didChangeScrollOffsetForMainFrame();

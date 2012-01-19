@@ -212,7 +212,8 @@ WebPageProxy::WebPageProxy(PageClient* pageClient,
       m_mainFrameIsPinnedToRightSide(false),
       m_pageCount(0),
       m_renderTreeSize(0),
-      m_shouldSendEventsSynchronously(false) {
+      m_shouldSendEventsSynchronously(false),
+      m_mediaVolume(1) {
 #ifndef NDEBUG
   webPageProxyCounter.increment();
 #endif
@@ -2496,6 +2497,18 @@ void WebPageProxy::printMainFrame() {
   printFrame(m_mainFrame->frameID());
 }
 
+void WebPageProxy::setMediaVolume(float volume) {
+  if (volume == m_mediaVolume)
+    return;
+
+  m_mediaVolume = volume;
+
+  if (!isValid())
+    return;
+
+  process()->send(Messages::WebPage::SetMediaVolume(volume), m_pageID);
+}
+
 #if PLATFORM(QT)
 void WebPageProxy::didChangeContentsSize(const IntSize& size) {
   m_pageClient->didChangeContentsSize(size);
@@ -3474,6 +3487,7 @@ WebPageCreationParameters WebPageProxy::creationParameters() const {
       m_uiClient.canRunBeforeUnloadConfirmPanel();
   parameters.canRunModal = m_uiClient.canRunModal();
   parameters.deviceScaleFactor = m_intrinsicDeviceScaleFactor;
+  parameters.mediaVolume = m_mediaVolume;
 
 #if PLATFORM(MAC)
   parameters.isSmartInsertDeleteEnabled = m_isSmartInsertDeleteEnabled;
