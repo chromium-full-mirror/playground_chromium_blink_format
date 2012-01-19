@@ -51,7 +51,7 @@ AudioNodeOutput::AudioNodeOutput(AudioNode* node, unsigned numberOfChannels)
       m_actualDestinationBus(0),
       m_isEnabled(true),
       m_renderingFanOutCount(0) {
-  ASSERT(numberOfChannels >= 0 && numberOfChannels <= MaxNumberOfChannels);
+  ASSERT(numberOfChannels <= MaxNumberOfChannels);
 
   m_internalBus = adoptPtr(
       new AudioBus(numberOfChannels, AudioNode::ProcessingSizeInFrames));
