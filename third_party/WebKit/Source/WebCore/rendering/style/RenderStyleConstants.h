@@ -556,7 +556,7 @@ enum ColumnAxis { HorizontalColumnAxis, VerticalColumnAxis, AutoColumnAxis };
 enum LineGridSnap {
   LineGridSnapNone,
   LineGridSnapBaseline,
-  LineGridSnapBounds
+  LineGridSnapContain
 };
 
 enum WrapFlow {
