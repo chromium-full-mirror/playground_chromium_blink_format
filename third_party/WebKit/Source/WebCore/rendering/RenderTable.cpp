@@ -508,7 +508,7 @@ void RenderTable::recalcCollapsedBorders() {
            cell = cell->nextSibling()) {
         if (!cell->isTableCell())
           continue;
-        ASSERT(cell->table() == this);
+        ASSERT(toRenderTableCell(cell)->table() == this);
         toRenderTableCell(cell)->collectBorderValues(m_collapsedBorders);
       }
     }
