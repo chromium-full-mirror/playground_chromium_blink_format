@@ -961,7 +961,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
                                  ExceptionCode&);
 
   // Checks to make sure prefix and namespace do not conflict (per DOM Core 3)
-  static bool hasPrefixNamespaceMismatch(const QualifiedName&);
+  static bool hasValidNamespaceForElements(const QualifiedName&);
+  static bool hasValidNamespaceForAttributes(const QualifiedName&);
 
   HTMLElement* body() const;
   void setBody(PassRefPtr<HTMLElement>, ExceptionCode&);
