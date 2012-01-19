@@ -24,6 +24,7 @@ Boston, MA 02110-1301, USA.
 #include "GraphicsLayer.h"
 #include "Image.h"
 #include "IntSize.h"
+#include "LayerTransform.h"
 #include "RunLoop.h"
 #include "ShareableBitmap.h"
 #include "TiledBackingStore.h"
@@ -98,7 +99,7 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer
   void setNeedsDisplay();
   void setNeedsDisplayInRect(const FloatRect&);
   void setContentsNeedsDisplay();
-  void setVisibleContentRect(const IntRect&);
+  void setVisibleContentRectAndScale(const IntRect&, float scale);
   void setVisibleContentRectTrajectoryVector(const FloatPoint&);
   virtual void syncCompositingState(const FloatRect&);
   virtual void syncCompositingStateForThisLayerOnly();
@@ -136,7 +137,6 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer
 
   bool isReadyForTileBufferSwap() const;
   void updateTileBuffersRecursively();
-  void setContentsScale(float);
   void updateContentBuffers();
   void purgeBackingStores();
   void recreateBackingStoreIfNeeded();
@@ -147,7 +147,8 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer
   RefPtr<Image> m_image;
   GraphicsLayer* m_maskTarget;
   FloatRect m_needsDisplayRect;
-  IntRect m_visibleContentRect;
+  IntRect m_pageVisibleRect;
+  LayerTransform m_layerTransform;
   bool m_needsDisplay : 1;
   bool m_modified : 1;
   bool m_contentNeedsDisplay : 1;
@@ -157,6 +158,8 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer
   void notifyChange();
 
 #if USE(TILED_BACKING_STORE)
+  void computeTransformedVisibleRect();
+
   WebKit::WebLayerTreeTileClient* m_layerTreeTileClient;
   OwnPtr<WebCore::TiledBackingStore> m_mainBackingStore;
   OwnPtr<WebCore::TiledBackingStore> m_previousBackingStore;

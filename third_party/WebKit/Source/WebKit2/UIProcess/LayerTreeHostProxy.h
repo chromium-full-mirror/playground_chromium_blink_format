@@ -71,7 +71,6 @@ class LayerTreeHostProxy : public WebCore::GraphicsLayerClient {
   void didReceiveLayerTreeHostProxyMessage(CoreIPC::Connection*,
                                            CoreIPC::MessageID,
                                            CoreIPC::ArgumentDecoder*);
-  void setVisibleContentsRectForLayer(WebLayerID, const WebCore::IntRect&);
   void updateViewport();
 #endif
 
