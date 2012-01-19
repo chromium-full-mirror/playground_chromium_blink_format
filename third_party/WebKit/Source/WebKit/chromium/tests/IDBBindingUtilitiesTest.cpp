@@ -175,8 +175,8 @@ TEST(InjectIDBKeyTest, SubProperty) {
 
   checkInjectionFails(IDBKey::createString("zoo"),
                       SerializedScriptValue::create(object), "foo.bar.baz");
-  checkInjectionFails(IDBKey::createString("zoo"),
-                      SerializedScriptValue::create(object), "foo.xyz.foo");
+  checkInjection(IDBKey::createString("zoo"),
+                 SerializedScriptValue::create(object), "foo.xyz.foo");
 }
 
 }  // namespace
