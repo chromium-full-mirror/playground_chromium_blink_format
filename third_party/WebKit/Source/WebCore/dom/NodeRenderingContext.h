@@ -80,6 +80,7 @@ class NodeRenderingContext {
     AttachStraight,
     AttachContentLight,
     AttachContentForwarded,
+    AttachContentFallback,
   };
 
   TreeLocation m_location;
