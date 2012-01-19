@@ -2679,7 +2679,6 @@ CSSStyleSelector::findFromMatchedDeclarationCache(
   if (it == m_matchedStyleDeclarationCache.end())
     return 0;
   MatchedStyleDeclarationCacheItem& cacheItem = it->second;
-  ASSERT(cacheItem.matchResult.isCacheable);
 
   size_t size = m_matchedDecls.size();
   if (size != cacheItem.matchedStyleDeclarations.size())
