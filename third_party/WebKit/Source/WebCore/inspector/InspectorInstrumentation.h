@@ -154,6 +154,8 @@ class InspectorInstrumentation {
   static void didProcessRule(const InspectorInstrumentationCookie&);
 
   static void applyUserAgentOverride(Frame*, String*);
+  static void applyScreenWidthOverride(Frame*, long*);
+  static void applyScreenHeightOverride(Frame*, long*);
   static void willSendRequest(Frame*,
                               unsigned long identifier,
                               DocumentLoader*,
@@ -450,6 +452,8 @@ class InspectorInstrumentation {
   static void didProcessRuleImpl(const InspectorInstrumentationCookie&);
 
   static void applyUserAgentOverrideImpl(InstrumentingAgents*, String*);
+  static void applyScreenWidthOverrideImpl(InstrumentingAgents*, long*);
+  static void applyScreenHeightOverrideImpl(InstrumentingAgents*, long*);
   static void willSendRequestImpl(InstrumentingAgents*,
                                   unsigned long identifier,
                                   DocumentLoader*,
@@ -1139,6 +1143,26 @@ inline void InspectorInstrumentation::applyUserAgentOverride(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     applyUserAgentOverrideImpl(instrumentingAgents, userAgent);
+#endif
+}
+
+inline void InspectorInstrumentation::applyScreenWidthOverride(Frame* frame,
+                                                               long* width) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(void());
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForFrame(frame))
+    applyScreenWidthOverrideImpl(instrumentingAgents, width);
+#endif
+}
+
+inline void InspectorInstrumentation::applyScreenHeightOverride(Frame* frame,
+                                                                long* height) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(void());
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForFrame(frame))
+    applyScreenHeightOverrideImpl(instrumentingAgents, height);
 #endif
 }
 

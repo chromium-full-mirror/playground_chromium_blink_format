@@ -139,6 +139,7 @@ class InspectorPageAgent : public InspectorBaseAgent<InspectorPageAgent> {
   void setDocumentContent(ErrorString*,
                           const String& frameId,
                           const String& html);
+  void setScreenSizeOverride(ErrorString*, const int width, const int height);
 
   // InspectorInstrumentation API
   void didClearWindowObjectInWorld(Frame*, DOMWrapperWorld*);
@@ -147,6 +148,8 @@ class InspectorPageAgent : public InspectorBaseAgent<InspectorPageAgent> {
   void frameNavigated(DocumentLoader*);
   void frameDetached(Frame*);
   void loaderDetachedFromFrame(DocumentLoader*);
+  void applyScreenWidthOverride(long*);
+  void applyScreenHeightOverride(long*);
 
   // Inspector Controller API
   virtual void setFrontend(InspectorFrontend*);
@@ -167,6 +170,9 @@ class InspectorPageAgent : public InspectorBaseAgent<InspectorPageAgent> {
                      Page*,
                      InspectorState*,
                      InjectedScriptManager*);
+  void updateFrameViewFixedLayout(int, int);
+  void setFrameViewFixedLayout(int, int);
+  void clearFrameViewFixedLayout();
 
   PassRefPtr<InspectorObject> buildObjectForFrame(Frame*);
   PassRefPtr<InspectorObject> buildObjectForFrameTree(Frame*);
@@ -179,6 +185,8 @@ class InspectorPageAgent : public InspectorBaseAgent<InspectorPageAgent> {
   HashMap<Frame*, String> m_frameToIdentifier;
   HashMap<String, Frame*> m_identifierToFrame;
   HashMap<DocumentLoader*, String> m_loaderToIdentifier;
+  OwnPtr<IntSize> m_originalFixedLayoutSize;
+  bool m_originalUseFixedLayout;
 };
 
 }  // namespace WebCore
