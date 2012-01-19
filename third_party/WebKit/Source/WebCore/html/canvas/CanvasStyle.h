@@ -124,7 +124,7 @@ class CanvasStyle : public RefCounted<CanvasStyle> {
   RefPtr<CanvasPattern> m_pattern;
 
   struct CMYKAValues {
-    CMYKAValues() {}
+    CMYKAValues() : c(0), m(0), y(0), k(0), a(0) {}
     CMYKAValues(float cyan,
                 float magenta,
                 float yellow,

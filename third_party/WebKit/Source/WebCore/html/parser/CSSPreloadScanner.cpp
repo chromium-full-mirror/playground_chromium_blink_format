@@ -37,7 +37,7 @@
 namespace WebCore {
 
 CSSPreloadScanner::CSSPreloadScanner(Document* document)
-    : m_state(Initial), m_document(document) {}
+    : m_state(Initial), m_scanningBody(false), m_document(document) {}
 
 void CSSPreloadScanner::reset() {
   m_state = Initial;
