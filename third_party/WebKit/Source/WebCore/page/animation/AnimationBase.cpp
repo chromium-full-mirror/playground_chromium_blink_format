@@ -92,6 +92,13 @@ static inline int blendFunc(const AnimationBase*,
   return blend(from, to, progress);
 }
 
+static inline unsigned blendFunc(const AnimationBase*,
+                                 unsigned from,
+                                 unsigned to,
+                                 double progress) {
+  return blend(from, to, progress);
+}
+
 static inline double blendFunc(const AnimationBase*,
                                double from,
                                double to,
@@ -1119,16 +1126,16 @@ void AnimationBase::ensurePropertyMap() {
         CSSPropertyMaxHeight, &RenderStyle::maxHeight,
         &RenderStyle::setMaxHeight));
 
-    gPropertyWrappers->append(new PropertyWrapper<unsigned short>(
+    gPropertyWrappers->append(new PropertyWrapper<unsigned>(
         CSSPropertyBorderLeftWidth, &RenderStyle::borderLeftWidth,
         &RenderStyle::setBorderLeftWidth));
-    gPropertyWrappers->append(new PropertyWrapper<unsigned short>(
+    gPropertyWrappers->append(new PropertyWrapper<unsigned>(
         CSSPropertyBorderRightWidth, &RenderStyle::borderRightWidth,
         &RenderStyle::setBorderRightWidth));
-    gPropertyWrappers->append(new PropertyWrapper<unsigned short>(
+    gPropertyWrappers->append(new PropertyWrapper<unsigned>(
         CSSPropertyBorderTopWidth, &RenderStyle::borderTopWidth,
         &RenderStyle::setBorderTopWidth));
-    gPropertyWrappers->append(new PropertyWrapper<unsigned short>(
+    gPropertyWrappers->append(new PropertyWrapper<unsigned>(
         CSSPropertyBorderBottomWidth, &RenderStyle::borderBottomWidth,
         &RenderStyle::setBorderBottomWidth));
     gPropertyWrappers->append(new PropertyWrapper<Length>(

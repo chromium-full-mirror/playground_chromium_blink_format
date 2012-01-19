@@ -2170,39 +2170,40 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
   setPropertyHandler(
       CSSPropertyBorderTopWidth,
       ApplyPropertyComputeLength<
-          unsigned short, &RenderStyle::borderTopWidth,
+          unsigned, &RenderStyle::borderTopWidth,
           &RenderStyle::setBorderTopWidth, &RenderStyle::initialBorderWidth,
           NormalDisabled, ThicknessEnabled>::createHandler());
   setPropertyHandler(
       CSSPropertyBorderRightWidth,
       ApplyPropertyComputeLength<
-          unsigned short, &RenderStyle::borderRightWidth,
+          unsigned, &RenderStyle::borderRightWidth,
           &RenderStyle::setBorderRightWidth, &RenderStyle::initialBorderWidth,
           NormalDisabled, ThicknessEnabled>::createHandler());
   setPropertyHandler(
       CSSPropertyBorderBottomWidth,
       ApplyPropertyComputeLength<
-          unsigned short, &RenderStyle::borderBottomWidth,
+          unsigned, &RenderStyle::borderBottomWidth,
           &RenderStyle::setBorderBottomWidth, &RenderStyle::initialBorderWidth,
           NormalDisabled, ThicknessEnabled>::createHandler());
   setPropertyHandler(
       CSSPropertyBorderLeftWidth,
       ApplyPropertyComputeLength<
-          unsigned short, &RenderStyle::borderLeftWidth,
+          unsigned, &RenderStyle::borderLeftWidth,
           &RenderStyle::setBorderLeftWidth, &RenderStyle::initialBorderWidth,
           NormalDisabled, ThicknessEnabled>::createHandler());
   setPropertyHandler(
       CSSPropertyOutlineWidth,
       ApplyPropertyComputeLength<
           unsigned short, &RenderStyle::outlineWidth,
-          &RenderStyle::setOutlineWidth, &RenderStyle::initialBorderWidth,
+          &RenderStyle::setOutlineWidth, &RenderStyle::initialOutlineWidth,
           NormalDisabled, ThicknessEnabled>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitColumnRuleWidth,
-      ApplyPropertyComputeLength<
-          unsigned short, &RenderStyle::columnRuleWidth,
-          &RenderStyle::setColumnRuleWidth, &RenderStyle::initialBorderWidth,
-          NormalDisabled, ThicknessEnabled>::createHandler());
+      ApplyPropertyComputeLength<unsigned short, &RenderStyle::columnRuleWidth,
+                                 &RenderStyle::setColumnRuleWidth,
+                                 &RenderStyle::initialColumnRuleWidth,
+                                 NormalDisabled,
+                                 ThicknessEnabled>::createHandler());
 
   setPropertyHandler(
       CSSPropertyBorderTop,

@@ -354,6 +354,15 @@ int CSSPrimitiveValue::computeLength(RenderStyle* style,
 }
 
 template <>
+unsigned CSSPrimitiveValue::computeLength(RenderStyle* style,
+                                          RenderStyle* rootStyle,
+                                          double multiplier,
+                                          bool computingFontSize) {
+  return roundForImpreciseConversion<unsigned, UINT_MAX, 0>(
+      computeLengthDouble(style, rootStyle, multiplier, computingFontSize));
+}
+
+template <>
 Length CSSPrimitiveValue::computeLength(RenderStyle* style,
                                         RenderStyle* rootStyle,
                                         double multiplier,

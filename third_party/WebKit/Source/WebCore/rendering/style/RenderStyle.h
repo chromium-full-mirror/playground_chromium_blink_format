@@ -657,7 +657,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   bool hasBorderRadius() const { return surround->border.hasBorderRadius(); }
 
-  unsigned short borderLeftWidth() const {
+  unsigned borderLeftWidth() const {
     return surround->border.borderLeftWidth();
   }
   EBorderStyle borderLeftStyle() const {
@@ -666,7 +666,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   bool borderLeftIsTransparent() const {
     return surround->border.left().isTransparent();
   }
-  unsigned short borderRightWidth() const {
+  unsigned borderRightWidth() const {
     return surround->border.borderRightWidth();
   }
   EBorderStyle borderRightStyle() const {
@@ -675,14 +675,12 @@ class RenderStyle : public RefCounted<RenderStyle> {
   bool borderRightIsTransparent() const {
     return surround->border.right().isTransparent();
   }
-  unsigned short borderTopWidth() const {
-    return surround->border.borderTopWidth();
-  }
+  unsigned borderTopWidth() const { return surround->border.borderTopWidth(); }
   EBorderStyle borderTopStyle() const { return surround->border.top().style(); }
   bool borderTopIsTransparent() const {
     return surround->border.top().isTransparent();
   }
-  unsigned short borderBottomWidth() const {
+  unsigned borderBottomWidth() const {
     return surround->border.borderBottomWidth();
   }
   EBorderStyle borderBottomStyle() const {
@@ -1630,7 +1628,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
                                        bool includeLogicalLeftEdge,
                                        bool includeLogicalRightEdge) const;
 
-  void setBorderLeftWidth(unsigned short v) {
+  void setBorderLeftWidth(unsigned v) {
     SET_VAR(surround, border.m_left.m_width, v)
   }
   void setBorderLeftStyle(EBorderStyle v) {
@@ -1639,7 +1637,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setBorderLeftColor(const Color& v) {
     SET_VAR(surround, border.m_left.m_color, v)
   }
-  void setBorderRightWidth(unsigned short v) {
+  void setBorderRightWidth(unsigned v) {
     SET_VAR(surround, border.m_right.m_width, v)
   }
   void setBorderRightStyle(EBorderStyle v) {
@@ -1648,7 +1646,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setBorderRightColor(const Color& v) {
     SET_VAR(surround, border.m_right.m_color, v)
   }
-  void setBorderTopWidth(unsigned short v) {
+  void setBorderTopWidth(unsigned v) {
     SET_VAR(surround, border.m_top.m_width, v)
   }
   void setBorderTopStyle(EBorderStyle v) {
@@ -1657,7 +1655,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setBorderTopColor(const Color& v) {
     SET_VAR(surround, border.m_top.m_color, v)
   }
-  void setBorderBottomWidth(unsigned short v) {
+  void setBorderBottomWidth(unsigned v) {
     SET_VAR(surround, border.m_bottom.m_width, v)
   }
   void setBorderBottomStyle(EBorderStyle v) {
@@ -2503,7 +2501,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static ECursor initialCursor() { return CURSOR_AUTO; }
   static Color initialColor() { return Color::black; }
   static StyleImage* initialListStyleImage() { return 0; }
-  static unsigned short initialBorderWidth() { return 3; }
+  static unsigned initialBorderWidth() { return 3; }
+  static unsigned short initialColumnRuleWidth() { return 3; }
+  static unsigned short initialOutlineWidth() { return 3; }
   static int initialLetterWordSpacing() { return 0; }
   static Length initialSize() { return Length(); }
   static Length initialMinSize() { return Length(0, Fixed); }
