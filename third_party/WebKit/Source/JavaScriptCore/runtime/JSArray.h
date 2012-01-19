@@ -109,12 +109,9 @@ class SparseArrayValueMap {
 struct ArrayStorage {
   unsigned m_length;  // The "length" property on the array
   unsigned m_numValuesInVector;
-  SparseArrayValueMap* m_sparseValueMap;
-  void* subclassData;  // A JSArray subclass can use this to fill the vector
-                       // lazily.
-  void* m_allocBase;   // Pointer to base address returned by malloc().  Keeping
-                       // this pointer does eliminate false positives from the
-                       // leak detector.
+  void* m_allocBase;  // Pointer to base address returned by malloc().  Keeping
+                      // this pointer does eliminate false positives from the
+                      // leak detector.
 #if CHECK_ARRAY_CONSISTENCY
   bool m_inCompactInitialization;
 #endif
@@ -255,7 +252,7 @@ class JSArray : public JSNonFinalObject {
   }
 
   bool inSparseMode() {
-    SparseArrayValueMap* map = m_storage->m_sparseValueMap;
+    SparseArrayValueMap* map = m_sparseValueMap;
     return map && map->sparseMode();
   }
 
@@ -303,7 +300,7 @@ class JSArray : public JSNonFinalObject {
 
  private:
   bool isLengthWritable() {
-    SparseArrayValueMap* map = m_storage->m_sparseValueMap;
+    SparseArrayValueMap* map = m_sparseValueMap;
     return !map || !map->lengthIsReadOnly();
   }
 
@@ -324,10 +321,10 @@ class JSArray : public JSNonFinalObject {
   void putByIndexBeyondVectorLength(ExecState*, unsigned propertyName, JSValue);
 
   unsigned getNewVectorLength(unsigned desiredLength);
-  bool increaseVectorLength(unsigned newLength);
-  bool unshiftCountSlowCase(unsigned count);
+  bool increaseVectorLength(JSGlobalData&, unsigned newLength);
+  bool unshiftCountSlowCase(JSGlobalData&, unsigned count);
 
-  unsigned compactForSorting();
+  unsigned compactForSorting(JSGlobalData&);
 
   enum ConsistencyCheckType {
     NormalConsistencyCheck,
@@ -340,6 +337,11 @@ class JSArray : public JSNonFinalObject {
   unsigned
       m_indexBias;  // The number of JSValue sized blocks before ArrayStorage.
   ArrayStorage* m_storage;
+
+  // FIXME: Maybe SparseArrayValueMap should be put into its own JSCell?
+  SparseArrayValueMap* m_sparseValueMap;
+  void* m_subclassData;  // A JSArray subclass can use this to fill the vector
+                         // lazily.
 };
 
 JSArray* asArray(JSValue);
