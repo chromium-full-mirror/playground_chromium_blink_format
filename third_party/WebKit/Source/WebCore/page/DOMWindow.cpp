@@ -1800,6 +1800,14 @@ Frame* DOMWindow::createWindow(const String& urlString,
   KURL completedURL = urlString.isEmpty()
                           ? KURL(ParsedURLString, emptyString())
                           : firstFrame->document()->completeURL(urlString);
+  if (!completedURL.isValid()) {
+    // Don't expose client code to invalid URLs.
+    activeWindow->printErrorMessage(
+        "Unable to open a window with invalid URL '" + completedURL.string() +
+        "'.\n");
+    return 0;
+  }
+
   ResourceRequest request(completedURL, referrer);
   FrameLoader::addHTTPOriginIfNeeded(request,
                                      firstFrame->loader()->outgoingOrigin());
