@@ -59,7 +59,6 @@ class CSSValue : public RefCounted<CSSValue> {
   bool isValueList() const { return m_classType >= ValueListClass; }
 
   bool isAspectRatioValue() const { return m_classType == AspectRatioClass; }
-  bool isBorderImageValue() const { return m_classType == BorderImageClass; }
   bool isBorderImageSliceValue() const {
     return m_classType == BorderImageSliceClass;
   }
@@ -130,7 +129,6 @@ class CSSValue : public RefCounted<CSSValue> {
 
     // Other class types.
     AspectRatioClass,
-    BorderImageClass,
     BorderImageSliceClass,
     FontFeatureClass,
     FontClass,

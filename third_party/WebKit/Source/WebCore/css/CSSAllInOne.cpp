@@ -27,8 +27,8 @@
 // Windows release build.
 
 #include "CSSAspectRatioValue.cpp"
+#include "CSSBorderImage.cpp"
 #include "CSSBorderImageSliceValue.cpp"
-#include "CSSBorderImageValue.cpp"
 #include "CSSCanvasValue.cpp"
 #include "CSSCharsetRule.cpp"
 #include "CSSComputedStyleDeclaration.cpp"
