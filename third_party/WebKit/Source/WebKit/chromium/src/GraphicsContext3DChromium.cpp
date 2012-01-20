@@ -1019,6 +1019,14 @@ bool GraphicsContext3DPrivate::isExtensionEnabled(const String& name) {
   return m_enabledExtensions.contains(mappedName);
 }
 
+void GraphicsContext3DPrivate::setVisibilityCHROMIUM(bool visibility) {
+  // TODO(mmocny): remove visibility once chromium patch lands
+  m_impl->setVisibilityCHROMIUM(visibility);
+  m_impl->setResourceUsageCHROMIUM(
+      visibility ? WebKit::WebGraphicsContext3D::RESOURCE_USAGE_FULL
+                 : WebKit::WebGraphicsContext3D::RESOURCE_USAGE_LESS);
+}
+
 DELEGATE_TO_IMPL_4(postSubBufferCHROMIUM, int, int, int, int)
 
 DELEGATE_TO_IMPL_4R(mapBufferSubDataCHROMIUM,
@@ -1040,8 +1048,6 @@ DELEGATE_TO_IMPL_9R(mapTexSubImage2DCHROMIUM,
                     GC3Denum,
                     void*)
 DELEGATE_TO_IMPL_1(unmapTexSubImage2DCHROMIUM, const void*)
-
-DELEGATE_TO_IMPL_1(setVisibilityCHROMIUM, bool);
 
 DELEGATE_TO_IMPL_10(blitFramebufferCHROMIUM,
                     GC3Dint,

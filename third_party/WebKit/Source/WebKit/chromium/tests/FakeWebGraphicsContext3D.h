@@ -86,7 +86,7 @@ class FakeWebGraphicsContext3D : public WebGraphicsContext3D {
   }
   virtual void unmapTexSubImage2DCHROMIUM(const void*) {}
 
-  virtual void setVisibilityCHROMIUM(bool visible) {}
+  virtual void setResourceUsageCHROMIUM(ResourceUsage) {}
 
   virtual WebString getRequestableExtensionsCHROMIUM() { return WebString(); }
   virtual void requestExtensionCHROMIUM(const char*) {}
