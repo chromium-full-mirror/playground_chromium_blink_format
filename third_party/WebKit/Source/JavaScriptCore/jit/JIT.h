@@ -495,6 +495,7 @@ class JIT : private JSInterfaceJIT {
   void emitValueProfilingSite(unsigned bytecodeOffset);
   void emitValueProfilingSite();
 #else
+  void emitValueProfilingSite(unsigned) {}
   void emitValueProfilingSite() {}
 #endif
 
