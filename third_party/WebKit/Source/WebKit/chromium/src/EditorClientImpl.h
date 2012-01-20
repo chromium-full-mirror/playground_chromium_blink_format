@@ -113,6 +113,11 @@ class EditorClientImpl : public WebCore::EditorClient,
                                     WTF::Vector<WebCore::GrammarDetail>&,
                                     int* badGrammarLocation,
                                     int* badGrammarLength);
+  virtual void checkTextOfParagraph(
+      const UChar*,
+      int length,
+      WebCore::TextCheckingTypeMask checkingTypes,
+      WTF::Vector<WebCore::TextCheckingResult>& results);
   virtual WTF::String getAutoCorrectSuggestionForMisspelledWord(
       const WTF::String&);
   virtual void updateSpellingUIWithGrammarString(const WTF::String&,
