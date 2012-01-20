@@ -233,7 +233,8 @@ class RenderLayerBacking : public GraphicsLayerClient {
   Color rendererBackgroundColor() const;
   void updateBackgroundColor();
 
-  bool hasVisibleNonCompositingDescendants() const;
+  bool containsNonEmptyRenderers() const;
+  bool hasVisibleNonCompositingDescendantLayers() const;
 
   void paintIntoLayer(RenderLayer* rootLayer,
                       GraphicsContext*,
