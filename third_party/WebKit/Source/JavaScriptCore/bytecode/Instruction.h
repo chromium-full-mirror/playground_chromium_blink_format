@@ -52,6 +52,7 @@ namespace JSC {
 class JSCell;
 class Structure;
 class StructureChain;
+struct ValueProfile;
 
 #if ENABLE(JIT)
 typedef MacroAssemblerCodeRef PolymorphicAccessStructureListStubRoutineType;
@@ -205,6 +206,8 @@ struct Instruction {
     u.getterFunc = getterFunc;
   }
 
+  Instruction(ValueProfile* profile) { u.profile = profile; }
+
   union {
     Opcode opcode;
     int operand;
@@ -212,6 +215,7 @@ struct Instruction {
     WriteBarrierBase<StructureChain> structureChain;
     WriteBarrierBase<JSCell> jsCell;
     PropertySlot::GetValueFunc getterFunc;
+    ValueProfile* profile;
   } u;
 
  private:

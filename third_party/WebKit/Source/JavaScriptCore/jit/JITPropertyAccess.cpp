@@ -129,7 +129,7 @@ void JIT::emit_op_get_by_val(Instruction* currentInstruction) {
           regT0);
   addSlowCase(branchTestPtr(Zero, regT0));
 
-  emitValueProfilingSite(FirstProfilingSite);
+  emitValueProfilingSite();
   emitPutVirtualRegister(dst);
 }
 
@@ -163,7 +163,7 @@ void JIT::emitSlow_op_get_by_val(Instruction* currentInstruction,
   stubCall.addArgument(property, regT2);
   stubCall.call(dst);
 
-  emitValueProfilingSite(SubsequentProfilingSite);
+  emitValueProfilingSite();
 }
 
 void JIT::compileGetDirectOffset(RegisterID base,
@@ -377,7 +377,7 @@ void JIT::emit_op_method_check(Instruction* currentInstruction) {
   compileGetByIdHotPath(baseVReg, ident);
 
   match.link(this);
-  emitValueProfilingSite(FirstProfilingSite);
+  emitValueProfilingSite(m_bytecodeOffset + OPCODE_LENGTH(op_method_check));
   emitPutVirtualRegister(resultVReg);
 
   // We've already generated the following get_by_id, so make sure it's skipped
@@ -394,7 +394,7 @@ void JIT::emitSlow_op_method_check(Instruction* currentInstruction,
       &(m_codeBlock->identifier(currentInstruction[3].u.operand));
 
   compileGetByIdSlowCase(resultVReg, baseVReg, ident, iter, true);
-  emitValueProfilingSite(SubsequentProfilingSite);
+  emitValueProfilingSite(m_bytecodeOffset + OPCODE_LENGTH(op_method_check));
 
   // We've already generated the following get_by_id, so make sure it's skipped
   // over.
@@ -409,7 +409,7 @@ void JIT::emit_op_get_by_id(Instruction* currentInstruction) {
 
   emitGetVirtualRegister(baseVReg, regT0);
   compileGetByIdHotPath(baseVReg, ident);
-  emitValueProfilingSite(FirstProfilingSite);
+  emitValueProfilingSite();
   emitPutVirtualRegister(resultVReg);
 }
 
@@ -464,7 +464,7 @@ void JIT::emitSlow_op_get_by_id(Instruction* currentInstruction,
       &(m_codeBlock->identifier(currentInstruction[3].u.operand));
 
   compileGetByIdSlowCase(resultVReg, baseVReg, ident, iter, false);
-  emitValueProfilingSite(SubsequentProfilingSite);
+  emitValueProfilingSite();
 }
 
 void JIT::compileGetByIdSlowCase(int resultVReg,
@@ -1243,7 +1243,7 @@ void JIT::emit_op_get_scoped_var(Instruction* currentInstruction) {
   loadPtr(Address(regT0, JSVariableObject::offsetOfRegisters()), regT0);
   loadPtr(Address(regT0, currentInstruction[2].u.operand * sizeof(Register)),
           regT0);
-  emitValueProfilingSite(FirstProfilingSite);
+  emitValueProfilingSite();
   emitPutVirtualRegister(currentInstruction[1].u.operand);
 }
 
@@ -1281,7 +1281,7 @@ void JIT::emit_op_get_global_var(Instruction* currentInstruction) {
   loadPtr(&globalObject->m_registers, regT0);
   loadPtr(Address(regT0, currentInstruction[2].u.operand * sizeof(Register)),
           regT0);
-  emitValueProfilingSite(FirstProfilingSite);
+  emitValueProfilingSite();
   emitPutVirtualRegister(currentInstruction[1].u.operand);
 }
 

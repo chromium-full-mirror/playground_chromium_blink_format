@@ -190,7 +190,7 @@ void CodeBlock::printGetByIdOp(ExecState* exec,
   int id0 = (++it)->u.operand;
   printf("[%4d] %s\t %s, %s, %s\n", location, op, registerName(exec, r0).data(),
          registerName(exec, r1).data(), idName(id0, m_identifiers[id0]).data());
-  it += 4;
+  it += 5;
 }
 
 void CodeBlock::printCallOp(ExecState* exec,
@@ -862,6 +862,7 @@ void CodeBlock::dump(ExecState* exec,
       printf("[%4d] resolve\t\t %s, %s\n", location,
              registerName(exec, r0).data(),
              idName(id0, m_identifiers[id0]).data());
+      it++;
       break;
     }
     case op_resolve_skip: {
@@ -871,6 +872,7 @@ void CodeBlock::dump(ExecState* exec,
       printf("[%4d] resolve_skip\t %s, %s, %d\n", location,
              registerName(exec, r0).data(),
              idName(id0, m_identifiers[id0]).data(), skipLevels);
+      it++;
       break;
     }
     case op_resolve_global: {
@@ -879,7 +881,7 @@ void CodeBlock::dump(ExecState* exec,
       printf("[%4d] resolve_global\t %s, %s\n", location,
              registerName(exec, r0).data(),
              idName(id0, m_identifiers[id0]).data());
-      it += 2;
+      it += 3;
       break;
     }
     case op_resolve_global_dynamic: {
@@ -892,6 +894,7 @@ void CodeBlock::dump(ExecState* exec,
              registerName(exec, r0).data(),
              valueToSourceString(exec, scope).utf8().data(),
              idName(id0, m_identifiers[id0]).data(), depth);
+      ++it;
       break;
     }
     case op_get_scoped_var: {
@@ -900,6 +903,7 @@ void CodeBlock::dump(ExecState* exec,
       int skipLevels = (++it)->u.operand;
       printf("[%4d] get_scoped_var\t %s, %d, %d\n", location,
              registerName(exec, r0).data(), index, skipLevels);
+      it++;
       break;
     }
     case op_put_scoped_var: {
@@ -915,6 +919,7 @@ void CodeBlock::dump(ExecState* exec,
       int index = (++it)->u.operand;
       printf("[%4d] get_global_var\t %s, %d\n", location,
              registerName(exec, r0).data(), index);
+      it++;
       break;
     }
     case op_put_global_var: {
@@ -931,6 +936,7 @@ void CodeBlock::dump(ExecState* exec,
       printf("[%4d] resolve_base%s\t %s, %s\n", location,
              isStrict ? "_strict" : "", registerName(exec, r0).data(),
              idName(id0, m_identifiers[id0]).data());
+      it++;
       break;
     }
     case op_ensure_property_exists: {
@@ -948,6 +954,7 @@ void CodeBlock::dump(ExecState* exec,
       printf("[%4d] resolve_with_base %s, %s, %s\n", location,
              registerName(exec, r0).data(), registerName(exec, r1).data(),
              idName(id0, m_identifiers[id0]).data());
+      it++;
       break;
     }
     case op_resolve_with_this: {
@@ -957,6 +964,7 @@ void CodeBlock::dump(ExecState* exec,
       printf("[%4d] resolve_with_this %s, %s, %s\n", location,
              registerName(exec, r0).data(), registerName(exec, r1).data(),
              idName(id0, m_identifiers[id0]).data());
+      it++;
       break;
     }
     case op_get_by_id: {
@@ -1072,6 +1080,7 @@ void CodeBlock::dump(ExecState* exec,
       printf("[%4d] get_by_val\t %s, %s, %s\n", location,
              registerName(exec, r0).data(), registerName(exec, r1).data(),
              registerName(exec, r2).data());
+      it++;
       break;
     }
     case op_get_argument_by_val: {
@@ -1361,6 +1370,7 @@ void CodeBlock::dump(ExecState* exec,
       int r0 = (++it)->u.operand;
       printf("[%4d] op_call_put_result\t\t %s\n", location,
              registerName(exec, r0).data());
+      it++;
       break;
     }
     case op_ret_object_or_this: {
