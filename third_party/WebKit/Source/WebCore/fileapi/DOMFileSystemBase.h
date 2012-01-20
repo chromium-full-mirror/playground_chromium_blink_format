@@ -64,6 +64,12 @@ class DOMFileSystemBase : public RefCounted<DOMFileSystemBase> {
   }
   virtual ~DOMFileSystemBase();
 
+  static const char kPersistentPathPrefix[];
+  static const size_t kPersistentPathPrefixLength;
+  static const char kTemporaryPathPrefix[];
+  static const size_t kTemporaryPathPrefixLength;
+  static const char kExternalPathPrefix[];
+  static const size_t kExternalPathPrefixLength;
   static bool crackFileSystemURL(const KURL&,
                                  AsyncFileSystem::Type&,
                                  String& filePath);

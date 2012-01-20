@@ -421,6 +421,7 @@ class DOMWindow : public RefCounted<DOMWindow>,
   enum FileSystemType {
     TEMPORARY,
     PERSISTENT,
+    EXTERNAL,
   };
   void webkitRequestFileSystem(int type,
                                long long size,
