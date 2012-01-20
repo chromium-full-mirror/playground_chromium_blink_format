@@ -25,7 +25,6 @@ Boston, MA 02110-1301, USA.
 #include "Image.h"
 #include "IntSize.h"
 #include "LayerTransform.h"
-#include "RunLoop.h"
 #include "ShareableBitmap.h"
 #include "TiledBackingStore.h"
 #include "TiledBackingStoreClient.h"
@@ -34,6 +33,7 @@ Boston, MA 02110-1301, USA.
 #include "UpdateInfo.h"
 #include "WebLayerTreeInfo.h"
 #include "WebProcess.h"
+#include <WebCore/RunLoop.h>
 
 #if USE(ACCELERATED_COMPOSITING)
 

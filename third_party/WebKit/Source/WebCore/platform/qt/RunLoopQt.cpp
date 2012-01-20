@@ -27,12 +27,14 @@
 #include "config.h"
 #include "RunLoop.h"
 
-#include <QCoreApplication>
 #include <QAbstractEventDispatcher>
-#include <QObject>
+#include <QCoreApplication>
 #include <QMetaMethod>
 #include <QMetaObject>
+#include <QObject>
 #include <QTimerEvent>
+
+namespace WebCore {
 
 class RunLoop::TimerObject : public QObject {
   Q_OBJECT
@@ -142,3 +144,5 @@ bool RunLoop::TimerBase::isActive() const {
 }
 
 #include "RunLoopQt.moc"
+
+}  // namespace WebCore

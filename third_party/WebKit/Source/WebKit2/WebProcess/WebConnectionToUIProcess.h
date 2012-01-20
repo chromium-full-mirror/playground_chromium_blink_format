@@ -37,7 +37,7 @@ class WebConnectionToUIProcess : public WebConnection,
                                  CoreIPC::Connection::Client {
  public:
   static PassRefPtr<WebConnectionToUIProcess>
-  create(WebProcess*, CoreIPC::Connection::Identifier, RunLoop*);
+  create(WebProcess*, CoreIPC::Connection::Identifier, WebCore::RunLoop*);
 
   CoreIPC::Connection* connection() { return m_connection.get(); }
 
@@ -46,7 +46,7 @@ class WebConnectionToUIProcess : public WebConnection,
  private:
   WebConnectionToUIProcess(WebProcess*,
                            CoreIPC::Connection::Identifier,
-                           RunLoop*);
+                           WebCore::RunLoop*);
 
   // WebConnection
   virtual void postMessage(const String&, APIObject*);

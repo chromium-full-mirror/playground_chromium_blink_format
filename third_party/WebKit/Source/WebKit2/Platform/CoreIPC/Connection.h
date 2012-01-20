@@ -50,7 +50,9 @@ class QSocketNotifier;
 #include "PlatformProcessIdentifier.h"
 #endif
 
+namespace WebCore {
 class RunLoop;
+}
 
 namespace CoreIPC {
 
@@ -133,12 +135,10 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   typedef int Identifier;
 #endif
 
-  static PassRefPtr<Connection> createServerConnection(Identifier,
-                                                       Client*,
-                                                       RunLoop* clientRunLoop);
-  static PassRefPtr<Connection> createClientConnection(Identifier,
-                                                       Client*,
-                                                       RunLoop* clientRunLoop);
+  static PassRefPtr<Connection>
+  createServerConnection(Identifier, Client*, WebCore::RunLoop* clientRunLoop);
+  static PassRefPtr<Connection>
+  createClientConnection(Identifier, Client*, WebCore::RunLoop* clientRunLoop);
   ~Connection();
 
 #if OS(DARWIN)
@@ -249,7 +249,10 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   typedef Message<ArgumentEncoder> OutgoingMessage;
 
  private:
-  Connection(Identifier, bool isServer, Client*, RunLoop* clientRunLoop);
+  Connection(Identifier,
+             bool isServer,
+             Client*,
+             WebCore::RunLoop* clientRunLoop);
   void platformInitialize(Identifier);
   void platformInvalidate();
 
@@ -304,7 +307,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
 
   bool m_isConnected;
   WorkQueue m_connectionQueue;
-  RunLoop* m_clientRunLoop;
+  WebCore::RunLoop* m_clientRunLoop;
 
   Vector<QueueClient*> m_connectionQueueClients;
 

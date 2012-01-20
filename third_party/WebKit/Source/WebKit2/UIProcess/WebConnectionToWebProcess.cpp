@@ -30,6 +30,8 @@
 #include "WebContextUserMessageCoders.h"
 #include "WebProcessProxy.h"
 
+using namespace WebCore;
+
 namespace WebKit {
 
 PassRefPtr<WebConnectionToWebProcess> WebConnectionToWebProcess::create(

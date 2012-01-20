@@ -27,8 +27,9 @@
 #include "config.h"
 #include "RunLoop.h"
 
-#include "WKBase.h"
 #include <glib.h>
+
+namespace WebCore {
 
 RunLoop::RunLoop() {
   m_runLoopContext = g_main_context_default();
@@ -123,3 +124,5 @@ void RunLoop::TimerBase::stop() {
 bool RunLoop::TimerBase::isActive() const {
   return m_timerSource;
 }
+
+}  // namespace WebCore

@@ -26,8 +26,7 @@
 #ifndef NPJSObjectWrapperMap_h
 #define NPJSObjectWrapperMap_h
 
-#include "RunLoop.h"
-
+#include <WebCore/RunLoop.h>
 #include <heap/Weak.h>
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
@@ -100,7 +99,7 @@ class NPRuntimeObjectMap : private JSC::WeakHandleOwner {
   HashMap<JSC::JSObject*, NPJSObject*> m_npJSObjects;
   HashMap<NPObject*, JSC::Weak<JSNPObject>> m_jsNPObjects;
   Vector<NPObject*> m_npObjectsToFinalize;
-  RunLoop::Timer<NPRuntimeObjectMap> m_finalizationTimer;
+  WebCore::RunLoop::Timer<NPRuntimeObjectMap> m_finalizationTimer;
 };
 
 }  // namespace WebKit
