@@ -32,15 +32,20 @@ namespace WebCore {
 PassOwnPtr<CCCanvasDrawQuad> CCCanvasDrawQuad::create(
     const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    CCLayerImpl* layer) {
-  return adoptPtr(new CCCanvasDrawQuad(sharedQuadState, quadRect, layer));
+    unsigned textureId,
+    bool hasAlpha,
+    bool premultipliedAlpha) {
+  return adoptPtr(new CCCanvasDrawQuad(sharedQuadState, quadRect, textureId,
+                                       hasAlpha, premultipliedAlpha));
 }
 
 CCCanvasDrawQuad::CCCanvasDrawQuad(const CCSharedQuadState* sharedQuadState,
                                    const IntRect& quadRect,
-                                   CCLayerImpl* layer)
+                                   unsigned textureId,
+                                   bool hasAlpha,
+                                   bool premultipliedAlpha)
     : CCDrawQuad(sharedQuadState, CCDrawQuad::CanvasContent, quadRect),
-      m_layer(layer) {
-  ASSERT(m_layer);
-}
+      m_textureId(textureId),
+      m_hasAlpha(hasAlpha),
+      m_premultipliedAlpha(premultipliedAlpha) {}
 }
