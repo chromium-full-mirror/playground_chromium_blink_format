@@ -86,34 +86,38 @@ namespace WebKit {
                     bool,                                                                                         \
                     false) macro(AcceleratedCompositingEnabled,                                                   \
                                  acceleratedCompositingEnabled, Bool, bool,                                       \
-                                 true) macro(AcceleratedDrawingEnabled,                                           \
-                                             acceleratedDrawingEnabled, Bool,                                     \
-                                             bool,                                                                \
-                                             false)                                                               \
-                  macro(CanvasUsesAcceleratedDrawing, canvasUsesAcceleratedDrawing, Bool, bool, true) macro(      \
-                      CompositingBordersVisible,                                                                  \
-                      compositingBordersVisible,                                                                  \
-                      Bool,                                                                                       \
-                      bool,                                                                                       \
-                      false) macro(CompositingRepaintCountersVisible,                                             \
-                                   compositingRepaintCountersVisible,                                             \
-                                   Bool,                                                                          \
-                                   bool,                                                                          \
-                                   false)                                                                         \
-                      macro(WebGLEnabled, webGLEnabled, Bool, bool, false) macro(                                 \
-                          ForceFTPDirectoryListings,                                                              \
-                          forceFTPDirectoryListings,                                                              \
-                          Bool,                                                                                   \
-                          bool,                                                                                   \
-                          false) macro(TabsToLinks, tabsToLinks, Bool, bool,                                      \
-                                       DEFAULT_WEBKIT_TABSTOLINKS_ENABLED)                                        \
-                          macro(DNSPrefetchingEnabled,                                                            \
-                                dnsPrefetchingEnabled, Bool, bool,                                                \
-                                false) macro(WebArchiveDebugModeEnabled,                                          \
-                                             webArchiveDebugModeEnabled,                                          \
-                                             Bool,                                                                \
-                                             bool,                                                                \
-                                             false)                                                               \
+                                 true)                                                                            \
+                  macro(AcceleratedDrawingEnabled, acceleratedDrawingEnabled,                                     \
+                        Bool,                                                                                     \
+                        bool,                                                                                     \
+                        false) macro(CanvasUsesAcceleratedDrawing,                                                \
+                                     canvasUsesAcceleratedDrawing, Bool, bool,                                    \
+                                     true) macro(CompositingBordersVisible,                                       \
+                                                 compositingBordersVisible,                                       \
+                                                 Bool,                                                            \
+                                                 bool,                                                            \
+                                                 false)                                                           \
+                      macro(                                                                                      \
+                          CompositingRepaintCountersVisible,                                                      \
+                          compositingRepaintCountersVisible, Bool, bool,                                          \
+                          false) macro(CSSCustomFilterEnabled,                                                    \
+                                       cssCustomFilterEnabled,                                                    \
+                                       Bool,                                                                      \
+                                       bool,                                                                      \
+                                       true) macro(WebGLEnabled, webGLEnabled,                                    \
+                                                   Bool,                                                          \
+                                                   bool,                                                          \
+                                                   false) macro(ForceFTPDirectoryListings,                        \
+                                                                forceFTPDirectoryListings,                        \
+                                                                Bool, bool, false)                                \
+                          macro(TabsToLinks, tabsToLinks, Bool, bool, DEFAULT_WEBKIT_TABSTOLINKS_ENABLED) macro(  \
+                              DNSPrefetchingEnabled,                                                              \
+                              dnsPrefetchingEnabled, Bool, bool,                                                  \
+                              false) macro(WebArchiveDebugModeEnabled,                                            \
+                                           webArchiveDebugModeEnabled,                                            \
+                                           Bool,                                                                  \
+                                           bool,                                                                  \
+                                           false)                                                                 \
                               macro(                                                                              \
                                   LocalFileContentSniffingEnabled,                                                \
                                   localFileContentSniffingEnabled,                                                \

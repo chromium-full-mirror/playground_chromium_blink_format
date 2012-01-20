@@ -1961,6 +1961,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::compositingBordersVisibleKey()));
   settings->setShowRepaintCounter(store.getBoolValueForKey(
       WebPreferencesKey::compositingRepaintCountersVisibleKey()));
+  settings->setCSSCustomFilterEnabled(
+      store.getBoolValueForKey(WebPreferencesKey::cssCustomFilterEnabledKey()));
   settings->setWebGLEnabled(
       store.getBoolValueForKey(WebPreferencesKey::webGLEnabledKey()));
   settings->setMediaPlaybackRequiresUserGesture(store.getBoolValueForKey(
