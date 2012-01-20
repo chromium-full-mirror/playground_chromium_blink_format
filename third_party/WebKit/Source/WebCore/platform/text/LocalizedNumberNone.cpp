@@ -37,12 +37,12 @@ using namespace std;
 
 namespace WebCore {
 
-double parseLocalizedNumber(const String&) {
-  return numeric_limits<double>::quiet_NaN();
+String convertToLocalizedNumber(const String& canonicalNumberString, unsigned) {
+  return canonicalNumberString;
 }
 
-String formatLocalizedNumber(double, unsigned) {
-  return String();
+String convertFromLocalizedNumber(const String& localizedNumberString) {
+  return localizedNumberString;
 }
 
 }  // namespace WebCore
