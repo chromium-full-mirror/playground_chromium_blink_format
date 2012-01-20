@@ -281,9 +281,7 @@ bool NodeRenderingContext::shouldCreateRenderer() const {
     if (!parentRenderer->canHaveChildren())
       return false;
 
-    if (m_visualParentShadowRoot &&
-        !m_parentNodeForRenderingAndStyle
-             ->canHaveLightChildRendererWithShadow())
+    if (m_visualParentShadowRoot)
       return false;
   }
 
