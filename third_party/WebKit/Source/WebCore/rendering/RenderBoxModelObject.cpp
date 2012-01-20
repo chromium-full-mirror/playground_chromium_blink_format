@@ -1290,13 +1290,11 @@ bool RenderBoxModelObject::paintNinePieceImage(
 
   // If both values are ‘auto’ then the intrinsic width and/or height of the
   // image should be used, if any.
-  IntSize containerSize =
-      imageSize.isEmpty() ? borderImageRect.size() : imageSize;
-  styleImage->setContainerSizeForRenderer(this, containerSize,
+  styleImage->setContainerSizeForRenderer(this, imageSize,
                                           style->effectiveZoom());
 
-  int imageWidth = imageSize.width();
-  int imageHeight = imageSize.height();
+  int imageWidth = imageSize.width() / style->effectiveZoom();
+  int imageHeight = imageSize.height() / style->effectiveZoom();
 
   int topSlice = min<int>(
       imageHeight, ninePieceImage.imageSlices().top().calcValue(imageHeight));
