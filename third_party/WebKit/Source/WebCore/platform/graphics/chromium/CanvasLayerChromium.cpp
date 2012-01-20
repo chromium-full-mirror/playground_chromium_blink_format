@@ -40,8 +40,7 @@
 
 namespace WebCore {
 
-CanvasLayerChromium::CanvasLayerChromium(CCLayerDelegate* delegate)
-    : LayerChromium(delegate) {}
+CanvasLayerChromium::CanvasLayerChromium() : LayerChromium() {}
 
 PassRefPtr<CCLayerImpl> CanvasLayerChromium::createCCLayerImpl() {
   return CCCanvasLayerImpl::create(m_layerId);

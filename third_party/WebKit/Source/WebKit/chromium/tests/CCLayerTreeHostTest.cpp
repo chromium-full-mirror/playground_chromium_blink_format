@@ -367,7 +367,7 @@ void CCLayerTreeHostTest::doBeginTest() {
   ASSERT(isMainThread());
   m_client = MockLayerTreeHostClient::create(this);
 
-  RefPtr<LayerChromium> rootLayer = LayerChromium::create(0);
+  RefPtr<LayerChromium> rootLayer = LayerChromium::create();
   m_layerTreeHost =
       MockLayerTreeHost::create(this, m_client.get(), rootLayer, m_settings);
   ASSERT_TRUE(m_layerTreeHost);
@@ -799,7 +799,7 @@ TEST_F(CCLayerTreeHostTestSetVisible, runMultiThread) {
   runTest(true);
 }
 
-class TestOpacityChangeLayerDelegate : public CCLayerDelegate {
+class TestOpacityChangeLayerDelegate : public ContentLayerDelegate {
  public:
   TestOpacityChangeLayerDelegate(CCLayerTreeHostTest* test) : m_test(test) {}
 
@@ -817,7 +817,7 @@ class TestOpacityChangeLayerDelegate : public CCLayerDelegate {
 class ContentLayerChromiumWithUpdateTracking : public ContentLayerChromium {
  public:
   static PassRefPtr<ContentLayerChromiumWithUpdateTracking> create(
-      CCLayerDelegate* delegate) {
+      ContentLayerDelegate* delegate) {
     return adoptRef(new ContentLayerChromiumWithUpdateTracking(delegate));
   }
 
@@ -848,7 +848,8 @@ class ContentLayerChromiumWithUpdateTracking : public ContentLayerChromium {
   }
 
  private:
-  explicit ContentLayerChromiumWithUpdateTracking(CCLayerDelegate* delegate)
+  explicit ContentLayerChromiumWithUpdateTracking(
+      ContentLayerDelegate* delegate)
       : ContentLayerChromium(delegate),
         m_paintContentsCount(0),
         m_idlePaintContentsCount(0),

@@ -56,7 +56,7 @@ class TestLayerChromium : public LayerChromium {
   void setDrawsContent(bool drawsContent) { m_drawsContent = drawsContent; }
 
  private:
-  TestLayerChromium() : LayerChromium(0), m_drawsContent(true) {
+  TestLayerChromium() : LayerChromium(), m_drawsContent(true) {
     setBounds(IntSize(100, 100));
     setDrawableContentRect(IntRect(0, 0, 100, 100));
   }

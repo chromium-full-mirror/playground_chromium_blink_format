@@ -49,7 +49,8 @@ class ContentLayerPainter : public LayerPainterChromium {
   WTF_MAKE_NONCOPYABLE(ContentLayerPainter);
 
  public:
-  static PassOwnPtr<ContentLayerPainter> create(CCLayerDelegate* delegate) {
+  static PassOwnPtr<ContentLayerPainter> create(
+      ContentLayerDelegate* delegate) {
     return adoptPtr(new ContentLayerPainter(delegate));
   }
 
@@ -70,19 +71,19 @@ class ContentLayerPainter : public LayerPainterChromium {
   }
 
  private:
-  explicit ContentLayerPainter(CCLayerDelegate* delegate)
+  explicit ContentLayerPainter(ContentLayerDelegate* delegate)
       : m_delegate(delegate) {}
 
-  CCLayerDelegate* m_delegate;
+  ContentLayerDelegate* m_delegate;
 };
 
 PassRefPtr<ContentLayerChromium> ContentLayerChromium::create(
-    CCLayerDelegate* delegate) {
+    ContentLayerDelegate* delegate) {
   return adoptRef(new ContentLayerChromium(delegate));
 }
 
-ContentLayerChromium::ContentLayerChromium(CCLayerDelegate* delegate)
-    : TiledLayerChromium(delegate) {}
+ContentLayerChromium::ContentLayerChromium(ContentLayerDelegate* delegate)
+    : TiledLayerChromium(), m_delegate(delegate) {}
 
 ContentLayerChromium::~ContentLayerChromium() {}
 

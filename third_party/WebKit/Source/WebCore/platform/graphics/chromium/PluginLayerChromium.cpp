@@ -36,13 +36,12 @@
 
 namespace WebCore {
 
-PassRefPtr<PluginLayerChromium> PluginLayerChromium::create(
-    CCLayerDelegate* delegate) {
-  return adoptRef(new PluginLayerChromium(delegate));
+PassRefPtr<PluginLayerChromium> PluginLayerChromium::create() {
+  return adoptRef(new PluginLayerChromium);
 }
 
-PluginLayerChromium::PluginLayerChromium(CCLayerDelegate* delegate)
-    : LayerChromium(delegate),
+PluginLayerChromium::PluginLayerChromium()
+    : LayerChromium(),
       m_textureId(0),
       m_flipped(true),
       m_uvRect(0, 0, 1, 1),

@@ -38,20 +38,15 @@ PassRefPtr<WebExternalTextureLayerImpl> WebExternalTextureLayerImpl::create() {
 }
 
 WebExternalTextureLayerImpl::WebExternalTextureLayerImpl()
-    : PluginLayerChromium(this) {
+    : PluginLayerChromium() {
   setFlipped(false);
   setIsDrawable(true);
 }
 
-WebExternalTextureLayerImpl::~WebExternalTextureLayerImpl() {
-  setDelegate(0);
-}
+WebExternalTextureLayerImpl::~WebExternalTextureLayerImpl() {}
 
 bool WebExternalTextureLayerImpl::drawsContent() const {
   return !!textureId() && LayerChromium::drawsContent();
 }
-
-void WebExternalTextureLayerImpl::paintContents(GraphicsContext&,
-                                                const IntRect&) {}
 
 }  // namespace WebKit

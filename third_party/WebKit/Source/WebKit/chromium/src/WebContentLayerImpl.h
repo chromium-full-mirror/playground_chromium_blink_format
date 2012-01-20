@@ -33,7 +33,7 @@ namespace WebKit {
 class WebContentLayerClient;
 
 class WebContentLayerImpl : public WebCore::ContentLayerChromium,
-                            public WebCore::CCLayerDelegate {
+                            public WebCore::ContentLayerDelegate {
  public:
   static PassRefPtr<WebContentLayerImpl> create(
       WebContentLayerClient* contentClient);
@@ -43,6 +43,8 @@ class WebContentLayerImpl : public WebCore::ContentLayerChromium,
  protected:
   explicit WebContentLayerImpl(WebContentLayerClient* contentClient);
   virtual ~WebContentLayerImpl();
+
+  // ContentLayerDelegate implementation.
   virtual void paintContents(WebCore::GraphicsContext&,
                              const WebCore::IntRect& clip);
 

@@ -43,7 +43,7 @@ class CanvasLayerChromium : public LayerChromium {
   virtual PassRefPtr<CCLayerImpl> createCCLayerImpl();
 
  protected:
-  explicit CanvasLayerChromium(CCLayerDelegate*);
+  CanvasLayerChromium();
 };
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

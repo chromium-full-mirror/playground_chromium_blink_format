@@ -130,13 +130,12 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
   LayerTextureSubImage m_texSubImage;
 };
 
-PassRefPtr<ImageLayerChromium> ImageLayerChromium::create(
-    CCLayerDelegate* delegate) {
-  return adoptRef(new ImageLayerChromium(delegate));
+PassRefPtr<ImageLayerChromium> ImageLayerChromium::create() {
+  return adoptRef(new ImageLayerChromium());
 }
 
-ImageLayerChromium::ImageLayerChromium(CCLayerDelegate* delegate)
-    : TiledLayerChromium(delegate), m_imageForCurrentFrame(0) {}
+ImageLayerChromium::ImageLayerChromium()
+    : TiledLayerChromium(), m_imageForCurrentFrame(0) {}
 
 ImageLayerChromium::~ImageLayerChromium() {}
 
