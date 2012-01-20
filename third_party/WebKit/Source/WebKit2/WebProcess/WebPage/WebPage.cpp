@@ -191,6 +191,9 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
 #elif PLATFORM(WIN)
       ,
       m_nativeWindow(parameters.nativeWindow)
+#elif PLATFORM(GTK)
+      ,
+      m_accessibilityObject(0)
 #endif
       ,
       m_setCanStartMediaTimer(WebProcess::shared().runLoop(),

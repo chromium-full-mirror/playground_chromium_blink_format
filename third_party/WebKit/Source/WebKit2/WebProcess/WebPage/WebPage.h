@@ -70,6 +70,7 @@
 
 #if PLATFORM(GTK)
 #include "ArgumentCodersGtk.h"
+#include "WebPageAccessibilityObject.h"
 #endif
 
 #if ENABLE(TOUCH_EVENTS)
@@ -483,6 +484,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void gestureWillBegin(const WebCore::IntPoint&, bool& canBeginPanning);
   void gestureDidScroll(const WebCore::IntSize&);
   void gestureDidEnd();
+
+#elif PLATFORM(GTK)
+  void updateAccessibilityTree();
 #endif
 
   void setCompositionForTesting(const String& compositionString,
@@ -847,6 +851,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   HWND m_nativeWindow;
 
   RefPtr<WebCore::Node> m_gestureTargetNode;
+#elif PLATFORM(GTK)
+  WebPageAccessibilityObject* m_accessibilityObject;
 #endif
 
   WebCore::RunLoop::Timer<WebPage> m_setCanStartMediaTimer;

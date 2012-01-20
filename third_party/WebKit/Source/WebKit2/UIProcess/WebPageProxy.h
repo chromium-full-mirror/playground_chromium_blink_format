@@ -662,6 +662,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void setSmartInsertDeleteEnabled(bool);
 #endif
 
+#if PLATFORM(GTK)
+  String accessibilityPlugID() const { return m_accessibilityPlugID; }
+#endif
+
   void beginPrinting(WebFrameProxy*, const PrintInfo&);
   void endPrinting();
   void computePagesForPrinting(WebFrameProxy*,
@@ -969,6 +973,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
 #if PLATFORM(GTK)
   void getEditorCommandsForKeyEvent(const AtomicString&, Vector<String>&);
+  void bindAccessibilityTree(const String&);
 #endif
 #if PLATFORM(EFL)
   void getEditorCommandsForKeyEvent(Vector<String>&);
@@ -1245,6 +1250,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
 #if PLATFORM(MAC)
   bool m_isSmartInsertDeleteEnabled;
+#endif
+
+#if PLATFORM(GTK)
+  String m_accessibilityPlugID;
 #endif
 
   int64_t m_spellDocumentTag;

@@ -51,6 +51,10 @@ void WebPageProxy::getEditorCommandsForKeyEvent(
                                              commandsList);
 }
 
+void WebPageProxy::bindAccessibilityTree(const String& plugID) {
+  m_accessibilityPlugID = plugID;
+}
+
 void WebPageProxy::saveRecentSearches(const String&, const Vector<String>&) {
   notImplemented();
 }
