@@ -1949,6 +1949,9 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getBoolValueForKey(
           WebPreferencesKey::acceleratedCompositingEnabledKey()) &&
       LayerTreeHost::supportsAcceleratedCompositing());
+  settings->setForceCompositingMode(
+      store.getBoolValueForKey(WebPreferencesKey::forceCompositingModeKey()) &&
+      LayerTreeHost::supportsAcceleratedCompositing());
   settings->setAcceleratedDrawingEnabled(
       store.getBoolValueForKey(
           WebPreferencesKey::acceleratedDrawingEnabledKey()) &&

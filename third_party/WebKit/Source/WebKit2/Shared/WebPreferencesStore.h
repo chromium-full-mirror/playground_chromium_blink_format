@@ -86,10 +86,13 @@ namespace WebKit {
                     bool,                                                                                         \
                     false) macro(AcceleratedCompositingEnabled,                                                   \
                                  acceleratedCompositingEnabled, Bool, bool,                                       \
-                                 true)                                                                            \
-                  macro(AcceleratedDrawingEnabled, acceleratedDrawingEnabled,                                     \
-                        Bool,                                                                                     \
-                        bool,                                                                                     \
+                                 true) macro(ForceCompositingMode,                                                \
+                                             forceCompositingMode,                                                \
+                                             Bool,                                                                \
+                                             bool,                                                                \
+                                             true)                                                                \
+                  macro(AcceleratedDrawingEnabled,                                                                \
+                        acceleratedDrawingEnabled, Bool, bool,                                                    \
                         false) macro(CanvasUsesAcceleratedDrawing,                                                \
                                      canvasUsesAcceleratedDrawing, Bool, bool,                                    \
                                      true) macro(CompositingBordersVisible,                                       \
