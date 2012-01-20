@@ -245,6 +245,13 @@ class RuntimeEnabledFeatures {
   }
 #endif
 
+#if ENABLE(SHADOW_DOM)
+  static bool shadowDOMEnabled() { return isShadowDOMEnabled; }
+  static void setShadowDOMEnabled(bool isEnabled) {
+    isShadowDOMEnabled = isEnabled;
+  }
+#endif
+
  private:
   // Never instantiate.
   RuntimeEnabledFeatures() {}
@@ -300,6 +307,10 @@ class RuntimeEnabledFeatures {
 
 #if ENABLE(VIDEO_TRACK)
   static bool isVideoTrackEnabled;
+#endif
+
+#if ENABLE(SHADOW_DOM)
+  static bool isShadowDOMEnabled;
 #endif
 };
 
