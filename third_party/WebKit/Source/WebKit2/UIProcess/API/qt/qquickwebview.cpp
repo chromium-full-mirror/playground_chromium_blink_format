@@ -112,7 +112,6 @@ void QQuickWebViewPrivate::initialize(WKContextRef contextRef,
   setUseTraditionalDesktopBehaviour(false);
   webPageProxy->pageGroup()->preferences()->setAcceleratedCompositingEnabled(
       true);
-  webPageProxy->pageGroup()->preferences()->setForceCompositingMode(true);
 
   pageClient.initialize(q_ptr, pageViewPrivate->eventHandler.data(),
                         &undoController);
