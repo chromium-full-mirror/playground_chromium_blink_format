@@ -38,6 +38,8 @@ namespace WebCore {
 
 class CachedImage;
 class ChromiumDataObject;
+class DataTransferItem;
+class DataTransferItemListChromium;
 class Frame;
 class IntPoint;
 
@@ -45,7 +47,7 @@ class ClipboardChromium : public Clipboard, public CachedImageClient {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  ~ClipboardChromium() {}
+  ~ClipboardChromium();
 
   static PassRefPtr<ClipboardChromium> create(ClipboardType,
                                               PassRefPtr<ChromiumDataObject>,
@@ -87,6 +89,11 @@ class ClipboardChromium : public Clipboard, public CachedImageClient {
 
 #if ENABLE(DATA_TRANSFER_ITEMS)
   virtual PassRefPtr<DataTransferItemList> items();
+
+  // Internal routines to keep the list returned by items() (i.e. m_itemList)
+  // synchronized with the content of the clipboard data.
+  void mayUpdateItems(Vector<RefPtr<DataTransferItem>>& items);
+  bool storageHasUpdated() const;
 #endif
 
  private:
@@ -100,7 +107,12 @@ class ClipboardChromium : public Clipboard, public CachedImageClient {
   RefPtr<ChromiumDataObject> m_dataObject;
   Frame* m_frame;
 
+#if ENABLE(DATA_TRANSFER_ITEMS)
+  RefPtr<DataTransferItemListChromium> m_itemList;
+#endif
+
   uint64_t m_originalSequenceNumber;
+  bool m_dragStorageUpdated;
 };
 
 }  // namespace WebCore
