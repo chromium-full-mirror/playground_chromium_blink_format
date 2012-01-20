@@ -105,6 +105,11 @@ void RenderSVGInline::absoluteQuads(Vector<FloatQuad>& quads,
         false, wasFixed));
 }
 
+void RenderSVGInline::willBeDestroyed() {
+  SVGResourcesCache::clientDestroyed(this);
+  RenderInline::willBeDestroyed();
+}
+
 void RenderSVGInline::styleWillChange(StyleDifference diff,
                                       const RenderStyle* newStyle) {
   if (diff == StyleDifferenceLayout)
