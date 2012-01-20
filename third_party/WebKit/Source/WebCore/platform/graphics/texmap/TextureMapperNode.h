@@ -44,12 +44,13 @@ class GraphicsLayerTextureMapper;
 class TextureMapperPaintOptions {
  public:
   BitmapTexture* surface;
-  TextureMapper* textureMapper;
-
+  BitmapTexture* mask;
   float opacity;
-  bool isSurface;
+  TransformationMatrix transform;
+  IntSize offset;
+  TextureMapper* textureMapper;
   TextureMapperPaintOptions()
-      : surface(0), textureMapper(0), opacity(1), isSurface(false) {}
+      : surface(0), mask(0), opacity(1), textureMapper(0) {}
 };
 
 class TextureMapperAnimation : public RefCounted<TextureMapperAnimation> {
@@ -188,8 +189,9 @@ class TextureMapperNode {
   void computeTransformsRecursive();
   void computeOverlapsIfNeeded();
   void computeTiles();
+  IntRect intermediateSurfaceRect(const TransformationMatrix&);
+  IntRect intermediateSurfaceRect();
   void swapContentsBuffers();
-  int countDescendantsWithContent() const;
   FloatRect targetRectForTileRect(const FloatRect& totalTargetRect,
                                   const FloatRect& tileRect) const;
   void invalidateViewport(const FloatRect&);
@@ -206,12 +208,10 @@ class TextureMapperNode {
     return m_ownedTiles.isEmpty() ? 0 : m_ownedTiles[0].texture.get();
   }
 
-  void paintRecursive(TextureMapperPaintOptions);
-  bool paintReflection(const TextureMapperPaintOptions&,
-                       BitmapTexture* surface);
+  void paintRecursive(const TextureMapperPaintOptions&);
   void paintSelf(const TextureMapperPaintOptions&);
-  void paintSelfAndChildren(const TextureMapperPaintOptions&,
-                            TextureMapperPaintOptions& optionsForDescendants);
+  void paintSelfAndChildren(const TextureMapperPaintOptions&);
+  void paintSelfAndChildrenWithReplica(const TextureMapperPaintOptions&);
   void renderContent(TextureMapper*, GraphicsLayer*);
 
   void syncAnimations(GraphicsLayerTextureMapper*);
@@ -227,7 +227,8 @@ class TextureMapperNode {
                                double);
   bool hasOpacityAnimation() const;
   bool hasTransformAnimation() const;
-  bool hasMoreThanOneTile() const;
+  bool isVisible() const;
+  bool shouldPaintToIntermediateSurface() const;
 
   LayerTransform m_transform;
 
