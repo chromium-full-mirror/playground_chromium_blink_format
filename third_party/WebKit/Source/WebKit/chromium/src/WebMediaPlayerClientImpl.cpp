@@ -548,7 +548,7 @@ void WebMediaPlayerClientImpl::setVideoFrameProviderClient(
 VideoFrameChromium* WebMediaPlayerClientImpl::getCurrentFrame() {
   MutexLocker locker(m_compositingMutex);
   ASSERT(!m_currentVideoFrame);
-  if (m_webMediaPlayer && !m_currentVideoFrame) {
+  if (m_webMediaPlayer) {
     WebVideoFrame* webkitVideoFrame = m_webMediaPlayer->getCurrentFrame();
     if (webkitVideoFrame)
       m_currentVideoFrame =
@@ -559,14 +559,14 @@ VideoFrameChromium* WebMediaPlayerClientImpl::getCurrentFrame() {
 
 void WebMediaPlayerClientImpl::putCurrentFrame(VideoFrameChromium* videoFrame) {
   MutexLocker locker(m_compositingMutex);
-  if (videoFrame && videoFrame == m_currentVideoFrame) {
-    if (m_webMediaPlayer) {
-      m_webMediaPlayer->putCurrentFrame(
-          VideoFrameChromiumImpl::toWebVideoFrame(videoFrame));
-    }
-    ASSERT(videoFrame == m_currentVideoFrame);
-    m_currentVideoFrame.clear();
+  ASSERT(videoFrame == m_currentVideoFrame);
+  if (!videoFrame)
+    return;
+  if (m_webMediaPlayer) {
+    m_webMediaPlayer->putCurrentFrame(
+        VideoFrameChromiumImpl::toWebVideoFrame(videoFrame));
   }
+  m_currentVideoFrame.clear();
 }
 #endif
 
