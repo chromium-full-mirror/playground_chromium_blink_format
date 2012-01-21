@@ -267,7 +267,8 @@ void AudioBus::sumFrom(const AudioBus& sourceBus) {
   for (k = 0; k < framesToDezipper; ++k) { \
     OP GAIN_DEZIPPER                       \
   }                                        \
-  gain = totalDesiredGain;                 \
+  if (!framesToDezipper)                   \
+    gain = totalDesiredGain;               \
   OP##_V
 
 #define STEREO_SUM                                           \
