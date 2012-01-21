@@ -42,14 +42,7 @@
 #include <wtf/CurrentTime.h>
 #include <wtf/MainThread.h>
 
-using namespace std;
 using namespace WTF;
-
-namespace {
-
-static const size_t textureUpdatesPerFrame = numeric_limits<size_t>::max();
-
-}  // anonymous namespace
 
 namespace WebCore {
 
@@ -463,8 +456,9 @@ bool CCThreadProxy::canDraw() {
 void CCThreadProxy::scheduledActionUpdateMoreResources() {
   TRACE_EVENT("CCThreadProxy::scheduledActionUpdateMoreResources", this, 0);
   ASSERT(m_currentTextureUpdaterOnImplThread);
+  static const int UpdatesPerFrame = 99999;
   m_currentTextureUpdaterOnImplThread->update(m_layerTreeHostImpl->context(),
-                                              textureUpdatesPerFrame);
+                                              UpdatesPerFrame);
 }
 
 void CCThreadProxy::scheduledActionCommit() {
@@ -595,10 +589,6 @@ void CCThreadProxy::layerTreeHostClosedOnImplThread(
   m_inputHandlerOnImplThread.clear();
   m_schedulerOnImplThread.clear();
   completion->signal();
-}
-
-bool CCThreadProxy::partialTextureUpdateCapability() const {
-  return textureUpdatesPerFrame == numeric_limits<size_t>::max();
 }
 
 }  // namespace WebCore
