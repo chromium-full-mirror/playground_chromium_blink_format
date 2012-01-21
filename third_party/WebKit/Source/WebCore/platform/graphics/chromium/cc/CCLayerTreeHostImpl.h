@@ -68,7 +68,6 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient {
   virtual ~CCLayerTreeHostImpl();
 
   // CCInputHandlerTarget implementation
-  virtual double currentTimeMs() const;
   virtual void setNeedsRedraw();
   virtual CCInputHandlerClient::ScrollStatus scrollBegin(const IntPoint&);
   virtual void scrollBy(const IntSize&);
@@ -128,6 +127,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient {
   void startPageScaleAnimation(const IntSize& targetPosition,
                                bool anchorPoint,
                                float pageScale,
+                               double startTimeMs,
                                double durationMs);
 
   const CCSettings& settings() const { return m_settings; }
