@@ -253,7 +253,8 @@ void FilterEffectRenderer::build(Document* document,
                 filterOperation);
         ComponentTransferFunction transferFunction;
         transferFunction.type = FECOMPONENTTRANSFER_TYPE_LINEAR;
-        transferFunction.slope =
+        transferFunction.slope = 1;
+        transferFunction.intercept =
             narrowPrecisionToFloat(componentTransferOperation->amount());
 
         ComponentTransferFunction nullFunction;
