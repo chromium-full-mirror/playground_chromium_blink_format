@@ -113,7 +113,7 @@ class RenderMenuList : public RenderDeprecatedFlexibleBox,
                                  bool allowMultiplySelections,
                                  bool shift,
                                  bool fireOnChangeNow = true);
-  virtual bool multiple();
+  virtual bool multiple() const;
 
   virtual bool hasLineIfEmpty() const { return true; }
 

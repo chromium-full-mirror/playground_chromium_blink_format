@@ -69,7 +69,7 @@ class PopupMenuClient {
                                  bool /*fireOnChangeNow*/ = true) {
     ASSERT_NOT_REACHED();
   }
-  virtual bool multiple() {
+  virtual bool multiple() const {
     ASSERT_NOT_REACHED();
     return false;
   }

@@ -361,7 +361,7 @@ void RenderMenuList::listBoxSelectItem(int listIndex,
       listIndex, allowMultiplySelections, shift, fireOnChangeNow);
 }
 
-bool RenderMenuList::multiple() {
+bool RenderMenuList::multiple() const {
   return toHTMLSelectElement(node())->multiple();
 }
 
