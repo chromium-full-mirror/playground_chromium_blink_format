@@ -432,10 +432,6 @@ class DOMWindow : public RefCounted<DOMWindow>,
                                        PassRefPtr<ErrorCallback>);
 #endif
 
-#if ENABLE(INDEXED_DATABASE)
-  IDBFactory* webkitIndexedDB() const;
-#endif
-
 #if ENABLE(NOTIFICATIONS)
   NotificationCenter* webkitNotifications() const;
   // Renders webkitNotifications object safely inoperable, disconnects
@@ -477,6 +473,11 @@ class DOMWindow : public RefCounted<DOMWindow>,
   // frame), we would like to zero out m_frame to avoid being confused
   // by the document that is currently active in m_frame.
   bool isCurrentlyDisplayedInFrame() const;
+
+#if ENABLE(INDEXED_DATABASE)
+  IDBFactory* idbFactory() { return m_idbFactory.get(); }
+  void setIDBFactory(PassRefPtr<IDBFactory>);
+#endif
 
  private:
   explicit DOMWindow(Frame*);
