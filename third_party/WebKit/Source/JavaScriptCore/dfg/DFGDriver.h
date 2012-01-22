@@ -30,24 +30,24 @@
 
 namespace JSC {
 
-class ExecState;
 class CodeBlock;
 class JITCode;
+class JSGlobalData;
 class MacroAssemblerCodePtr;
 
 namespace DFG {
 
 #if ENABLE(DFG_JIT)
-bool tryCompile(ExecState*, CodeBlock*, JITCode&);
-bool tryCompileFunction(ExecState*,
+bool tryCompile(JSGlobalData&, CodeBlock*, JITCode&);
+bool tryCompileFunction(JSGlobalData&,
                         CodeBlock*,
                         JITCode&,
                         MacroAssemblerCodePtr& jitCodeWithArityCheck);
 #else
-inline bool tryCompile(ExecState*, CodeBlock*, JITCode&) {
+inline bool tryCompile(JSGlobalData&, CodeBlock*, JITCode&) {
   return false;
 }
-inline bool tryCompileFunction(ExecState*,
+inline bool tryCompileFunction(JSGlobalData&,
                                CodeBlock*,
                                JITCode&,
                                MacroAssemblerCodePtr&) {

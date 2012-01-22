@@ -247,7 +247,7 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
   }
 
 #if ENABLE(JIT)
-  if (!jitCompileIfAppropriate(exec, m_evalCodeBlock, m_jitCodeForCall,
+  if (!jitCompileIfAppropriate(*globalData, m_evalCodeBlock, m_jitCodeForCall,
                                jitType))
     return 0;
 #endif
@@ -393,8 +393,8 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
   }
 
 #if ENABLE(JIT)
-  if (!jitCompileIfAppropriate(exec, m_programCodeBlock, m_jitCodeForCall,
-                               jitType))
+  if (!jitCompileIfAppropriate(*globalData, m_programCodeBlock,
+                               m_jitCodeForCall, jitType))
     return 0;
 #endif
 
@@ -590,7 +590,7 @@ JSObject* FunctionExecutable::compileForCallInternal(
 
 #if ENABLE(JIT)
   if (!jitCompileFunctionIfAppropriate(
-          exec, m_codeBlockForCall, m_jitCodeForCall,
+          exec->globalData(), m_codeBlockForCall, m_jitCodeForCall,
           m_jitCodeForCallWithArityCheck, m_symbolTable, jitType))
     return 0;
 #endif
@@ -643,7 +643,7 @@ JSObject* FunctionExecutable::compileForConstructInternal(
 
 #if ENABLE(JIT)
   if (!jitCompileFunctionIfAppropriate(
-          exec, m_codeBlockForConstruct, m_jitCodeForConstruct,
+          exec->globalData(), m_codeBlockForConstruct, m_jitCodeForConstruct,
           m_jitCodeForConstructWithArityCheck, m_symbolTable, jitType))
     return 0;
 #endif
