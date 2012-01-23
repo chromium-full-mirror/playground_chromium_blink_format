@@ -162,7 +162,7 @@ void MediaControlPanelElement::endDrag() {
 }
 
 void MediaControlPanelElement::setPosition(const LayoutPoint& position) {
-  CSSInlineStyleDeclaration* style = ensureInlineStyleDecl();
+  CSSElementStyleDeclaration* style = ensureInlineStyleDecl();
 
   double left = position.x();
   double top = position.y();
@@ -181,7 +181,7 @@ void MediaControlPanelElement::setPosition(const LayoutPoint& position) {
 }
 
 void MediaControlPanelElement::resetPosition() {
-  CSSInlineStyleDeclaration* style = ensureInlineStyleDecl();
+  CSSElementStyleDeclaration* style = ensureInlineStyleDecl();
 
   style->removeProperty(CSSPropertyLeft);
   style->removeProperty(CSSPropertyTop);
@@ -201,7 +201,7 @@ void MediaControlPanelElement::makeOpaque() {
           ? document()->page()->theme()->mediaControlsFadeInDuration()
           : 0;
 
-  CSSInlineStyleDeclaration* style = ensureInlineStyleDecl();
+  CSSElementStyleDeclaration* style = ensureInlineStyleDecl();
   style->setProperty(CSSPropertyWebkitTransitionProperty, CSSPropertyOpacity);
   style->setProperty(CSSPropertyWebkitTransitionDuration, duration,
                      CSSPrimitiveValue::CSS_S);
@@ -214,7 +214,7 @@ void MediaControlPanelElement::makeTransparent() {
   if (!m_opaque)
     return;
 
-  CSSInlineStyleDeclaration* style = ensureInlineStyleDecl();
+  CSSElementStyleDeclaration* style = ensureInlineStyleDecl();
   style->setProperty(CSSPropertyWebkitTransitionProperty, CSSPropertyOpacity);
   style->setProperty(
       CSSPropertyWebkitTransitionDuration,

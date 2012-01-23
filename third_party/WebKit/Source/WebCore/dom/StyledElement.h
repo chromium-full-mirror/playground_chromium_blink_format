@@ -26,7 +26,7 @@
 #ifndef StyledElement_h
 #define StyledElement_h
 
-#include "CSSInlineStyleDeclaration.h"
+#include "CSSElementStyleDeclaration.h"
 #include "Element.h"
 #include "MappedAttributeEntry.h"
 
@@ -79,10 +79,10 @@ class StyledElement : public Element {
       Vector<CSSMutableStyleDeclaration*>&) {}
   void invalidateStyleAttribute();
 
-  CSSInlineStyleDeclaration* inlineStyleDecl() const {
+  CSSElementStyleDeclaration* inlineStyleDecl() const {
     return m_inlineStyleDecl.get();
   }
-  CSSInlineStyleDeclaration* ensureInlineStyleDecl();
+  CSSElementStyleDeclaration* ensureInlineStyleDecl();
   virtual CSSStyleDeclaration* style() OVERRIDE;
 
   const SpaceSplitString& classNames() const;
@@ -117,7 +117,7 @@ class StyledElement : public Element {
   void destroyInlineStyleDecl();
   virtual void updateStyleAttribute() const;
 
-  RefPtr<CSSInlineStyleDeclaration> m_inlineStyleDecl;
+  RefPtr<CSSElementStyleDeclaration> m_inlineStyleDecl;
 };
 
 inline const SpaceSplitString& StyledElement::classNames() const {

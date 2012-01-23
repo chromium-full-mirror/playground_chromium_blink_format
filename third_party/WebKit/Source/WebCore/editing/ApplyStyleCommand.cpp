@@ -416,7 +416,7 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
     }
     lastStyledNode = node;
 
-    CSSInlineStyleDeclaration* inlineStyleDecl =
+    CSSElementStyleDeclaration* inlineStyleDecl =
         element->ensureInlineStyleDecl();
     float currentFontSize = computedFontSize(node);
     float desiredFontSize = max(
@@ -1580,7 +1580,7 @@ void ApplyStyleCommand::addInlineStyleIfNeeded(
 
   if (styleChange.cssStyle().length()) {
     if (styleContainer) {
-      if (CSSInlineStyleDeclaration* existingStyle =
+      if (CSSElementStyleDeclaration* existingStyle =
               styleContainer->inlineStyleDecl())
         setNodeAttribute(styleContainer, styleAttr,
                          existingStyle->cssText() + styleChange.cssStyle());
