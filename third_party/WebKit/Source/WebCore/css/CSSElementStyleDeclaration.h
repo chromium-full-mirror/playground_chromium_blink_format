@@ -41,7 +41,9 @@ class CSSElementStyleDeclaration : public CSSMutableStyleDeclaration {
     return adoptRef(new CSSElementStyleDeclaration(element, true));
   }
   static PassRefPtr<CSSElementStyleDeclaration> createForSVGFontFaceElement(
-      SVGFontFaceElement*);
+      StyledElement* element) {
+    return adoptRef(new CSSElementStyleDeclaration(element, false));
+  }
 
   StyledElement* element() const { return m_element; }
   void clearElement() { m_element = 0; }
