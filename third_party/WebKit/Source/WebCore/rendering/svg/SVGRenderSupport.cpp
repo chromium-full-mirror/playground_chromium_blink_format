@@ -216,8 +216,7 @@ void SVGRenderSupport::computeContainerBoundingBoxes(
           transform.mapRect(current->repaintRectInLocalCoordinates()));
     }
 
-    if (isFirstChild)
-      isFirstChild = false;
+    isFirstChild = false;
   }
 }
 
