@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2008 Nuanti Ltd.
- * Copyright (C) 2009 Igalia S.L.
  * Copyright (C) 2009 Jan Alonzo
+ * Copyright (C) 2009, 2010, 2011, 2012 Igalia S.L.
  *
  * Portions from Mozilla a11y, copyright as follows:
  *
@@ -29,7 +29,7 @@
  */
 
 #include "config.h"
-#include "AccessibilityObjectWrapperAtk.h"
+#include "WebKitAccessibleWrapperAtk.h"
 
 #if HAVE(ACCESSIBILITY)
 
@@ -48,11 +48,11 @@
 #include "Frame.h"
 #include "FrameView.h"
 #include "GOwnPtr.h"
-#include "HostWindow.h"
 #include "HTMLNames.h"
 #include "HTMLSelectElement.h"
 #include "HTMLTableCaptionElement.h"
 #include "HTMLTableElement.h"
+#include "HostWindow.h"
 #include "InlineTextBox.h"
 #include "IntRect.h"
 #include "NotImplemented.h"
@@ -152,7 +152,7 @@ static AccessibilityObject* core(AtkValue* value) {
   return core(ATK_OBJECT(value));
 }
 
-static gchar* webkit_accessible_text_get_text(AtkText* text,
+static gchar* webkit_accessible_text_get_text(AtkText*,
                                               gint startOffset,
                                               gint endOffset);
 
@@ -870,7 +870,7 @@ GType webkit_accessible_get_type(void) {
 }
 
 static gboolean webkit_accessible_action_do_action(AtkAction* action, gint i) {
-  g_return_val_if_fail(i == 0, FALSE);
+  g_return_val_if_fail(!i, FALSE);
   return core(action)->performDefaultAction();
 }
 
@@ -880,7 +880,7 @@ static gint webkit_accessible_action_get_n_actions(AtkAction* action) {
 
 static const gchar* webkit_accessible_action_get_description(AtkAction* action,
                                                              gint i) {
-  g_return_val_if_fail(i == 0, 0);
+  g_return_val_if_fail(!i, 0);
   // TODO: Need a way to provide/localize action descriptions.
   notImplemented();
   return "";
@@ -888,14 +888,14 @@ static const gchar* webkit_accessible_action_get_description(AtkAction* action,
 
 static const gchar* webkit_accessible_action_get_keybinding(AtkAction* action,
                                                             gint i) {
-  g_return_val_if_fail(i == 0, 0);
+  g_return_val_if_fail(!i, 0);
   // FIXME: Construct a proper keybinding string.
   return returnString(core(action)->accessKey().string());
 }
 
 static const gchar* webkit_accessible_action_get_name(AtkAction* action,
                                                       gint i) {
-  g_return_val_if_fail(i == 0, 0);
+  g_return_val_if_fail(!i, 0);
   return returnString(core(action)->actionVerb());
 }
 
@@ -1016,7 +1016,7 @@ static gboolean webkit_accessible_selection_clear_selection(
         static_cast<AccessibilityListBox*>(coreSelection);
     listBox->setSelectedChildren(selectedItems);
     listBox->selectedChildren(selectedItems);
-    return selectedItems.size() == 0;
+    return !selectedItems.size();
   }
   return false;
 }
@@ -1575,7 +1575,7 @@ static gint compareAttribute(const AtkAttribute* a, const AtkAttribute* b) {
 }
 
 // Returns an AtkAttributeSet with the elements of a1 which are either
-// not present or different in a2.  Neither a1 nor a2 should be used
+// not present or different in a2. Neither a1 nor a2 should be used
 // after calling this function.
 static AtkAttributeSet* attributeSetDifference(AtkAttributeSet* a1,
                                                AtkAttributeSet* a2) {
