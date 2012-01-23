@@ -111,7 +111,7 @@ class InspectorPageAgent : public InspectorBaseAgent<InspectorPageAgent> {
   void reload(ErrorString*,
               const bool* const optionalIgnoreCache,
               const String* optionalScriptToEvaluateOnLoad);
-  void open(ErrorString*, const String& url, const bool* const inNewWindow);
+  void navigate(ErrorString*, const String& url);
   void getCookies(ErrorString*,
                   RefPtr<InspectorArray>& cookies,
                   WTF::String* cookiesString);
