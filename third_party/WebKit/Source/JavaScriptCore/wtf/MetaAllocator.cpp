@@ -185,19 +185,19 @@ void* MetaAllocator::findAndRemoveFreeSpace(size_t sizeInBytes) {
   if (!node)
     return 0;
 
-  ASSERT(node->m_key >= sizeInBytes);
+  ASSERT(node->m_sizeInBytes >= sizeInBytes);
 
   m_freeSpaceSizeMap.remove(node);
 
   void* result;
 
-  if (node->m_key == sizeInBytes) {
+  if (node->m_sizeInBytes == sizeInBytes) {
     // Easy case: perfect fit, so just remove the node entirely.
-    result = node->m_value;
+    result = node->m_start;
 
-    m_freeSpaceStartAddressMap.remove(node->m_value);
+    m_freeSpaceStartAddressMap.remove(node->m_start);
     m_freeSpaceEndAddressMap.remove(reinterpret_cast<void*>(
-        reinterpret_cast<uintptr_t>(node->m_value) + node->m_key));
+        reinterpret_cast<uintptr_t>(node->m_start) + node->m_sizeInBytes));
     freeFreeSpaceNode(node);
   } else {
     // Try to be a good citizen and ensure that the returned chunk of memory
@@ -208,16 +208,16 @@ void* MetaAllocator::findAndRemoveFreeSpace(size_t sizeInBytes) {
     // fewer committed pages and fewer failures in general.
 
     uintptr_t firstPage =
-        reinterpret_cast<uintptr_t>(node->m_value) >> m_logPageSize;
-    uintptr_t lastPage =
-        (reinterpret_cast<uintptr_t>(node->m_value) + node->m_key - 1) >>
-        m_logPageSize;
+        reinterpret_cast<uintptr_t>(node->m_start) >> m_logPageSize;
+    uintptr_t lastPage = (reinterpret_cast<uintptr_t>(node->m_start) +
+                          node->m_sizeInBytes - 1) >>
+                         m_logPageSize;
 
     uintptr_t lastPageForLeftAllocation =
-        (reinterpret_cast<uintptr_t>(node->m_value) + sizeInBytes - 1) >>
+        (reinterpret_cast<uintptr_t>(node->m_start) + sizeInBytes - 1) >>
         m_logPageSize;
     uintptr_t firstPageForRightAllocation =
-        (reinterpret_cast<uintptr_t>(node->m_value) + node->m_key -
+        (reinterpret_cast<uintptr_t>(node->m_start) + node->m_sizeInBytes -
          sizeInBytes) >>
         m_logPageSize;
 
@@ -225,28 +225,28 @@ void* MetaAllocator::findAndRemoveFreeSpace(size_t sizeInBytes) {
         lastPage - firstPageForRightAllocation + 1) {
       // Allocate in the left side of the returned chunk, and slide the node to
       // the right.
-      result = node->m_value;
+      result = node->m_start;
 
-      m_freeSpaceStartAddressMap.remove(node->m_value);
+      m_freeSpaceStartAddressMap.remove(node->m_start);
 
-      node->m_key -= sizeInBytes;
-      node->m_value = reinterpret_cast<void*>(
-          reinterpret_cast<uintptr_t>(node->m_value) + sizeInBytes);
+      node->m_sizeInBytes -= sizeInBytes;
+      node->m_start = reinterpret_cast<void*>(
+          reinterpret_cast<uintptr_t>(node->m_start) + sizeInBytes);
 
       m_freeSpaceSizeMap.insert(node);
-      m_freeSpaceStartAddressMap.add(node->m_value, node);
+      m_freeSpaceStartAddressMap.add(node->m_start, node);
     } else {
       // Allocate in the right size of the returned chunk, and slide the node to
       // the left;
 
       result =
-          reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(node->m_value) +
-                                  node->m_key - sizeInBytes);
+          reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(node->m_start) +
+                                  node->m_sizeInBytes - sizeInBytes);
 
       m_freeSpaceEndAddressMap.remove(reinterpret_cast<void*>(
-          reinterpret_cast<uintptr_t>(node->m_value) + node->m_key));
+          reinterpret_cast<uintptr_t>(node->m_start) + node->m_sizeInBytes));
 
-      node->m_key -= sizeInBytes;
+      node->m_sizeInBytes -= sizeInBytes;
 
       m_freeSpaceSizeMap.insert(node);
       m_freeSpaceEndAddressMap.add(result, node);
@@ -277,7 +277,7 @@ size_t MetaAllocator::debugFreeSpaceSize() {
   size_t result = 0;
   for (FreeSpaceNode* node = m_freeSpaceSizeMap.first(); node;
        node = node->successor())
-    result += node->m_key;
+    result += node->m_sizeInBytes;
   return result;
 #else
   CRASH();
@@ -300,13 +300,13 @@ void MetaAllocator::addFreeSpace(void* start, size_t sizeInBytes) {
     // remove its end from the end address map.
 
     ASSERT(reinterpret_cast<void*>(
-               reinterpret_cast<uintptr_t>(leftNeighbor->second->m_value) +
-               leftNeighbor->second->m_key) == leftNeighbor->first);
+               reinterpret_cast<uintptr_t>(leftNeighbor->second->m_start) +
+               leftNeighbor->second->m_sizeInBytes) == leftNeighbor->first);
 
     FreeSpaceNode* leftNode = leftNeighbor->second;
 
-    void* leftStart = leftNode->m_value;
-    size_t leftSize = leftNode->m_key;
+    void* leftStart = leftNode->m_start;
+    size_t leftSize = leftNode->m_sizeInBytes;
     void* leftEnd = reinterpret_cast<void*>(
         reinterpret_cast<uintptr_t>(leftStart) + leftSize);
 
@@ -320,11 +320,11 @@ void MetaAllocator::addFreeSpace(void* start, size_t sizeInBytes) {
       // Freeing something in the middle of free blocks. Coalesce both left and
       // right, whilst removing the right neighbor from the maps.
 
-      ASSERT(rightNeighbor->second->m_value == rightNeighbor->first);
+      ASSERT(rightNeighbor->second->m_start == rightNeighbor->first);
 
       FreeSpaceNode* rightNode = rightNeighbor->second;
       void* rightStart = rightNeighbor->first;
-      size_t rightSize = rightNode->m_key;
+      size_t rightSize = rightNode->m_sizeInBytes;
       void* rightEnd = reinterpret_cast<void*>(
           reinterpret_cast<uintptr_t>(rightStart) + rightSize);
 
@@ -339,12 +339,12 @@ void MetaAllocator::addFreeSpace(void* start, size_t sizeInBytes) {
 
       freeFreeSpaceNode(rightNode);
 
-      leftNode->m_key += sizeInBytes + rightSize;
+      leftNode->m_sizeInBytes += sizeInBytes + rightSize;
 
       m_freeSpaceSizeMap.insert(leftNode);
       m_freeSpaceEndAddressMap.add(rightEnd, leftNode);
     } else {
-      leftNode->m_key += sizeInBytes;
+      leftNode->m_sizeInBytes += sizeInBytes;
 
       m_freeSpaceSizeMap.insert(leftNode);
       m_freeSpaceEndAddressMap.add(end, leftNode);
@@ -355,7 +355,7 @@ void MetaAllocator::addFreeSpace(void* start, size_t sizeInBytes) {
     if (rightNeighbor != m_freeSpaceStartAddressMap.end()) {
       FreeSpaceNode* rightNode = rightNeighbor->second;
       void* rightStart = rightNeighbor->first;
-      size_t rightSize = rightNode->m_key;
+      size_t rightSize = rightNode->m_sizeInBytes;
       void* rightEnd = reinterpret_cast<void*>(
           reinterpret_cast<uintptr_t>(rightStart) + rightSize);
 
@@ -367,8 +367,8 @@ void MetaAllocator::addFreeSpace(void* start, size_t sizeInBytes) {
       m_freeSpaceSizeMap.remove(rightNode);
       m_freeSpaceStartAddressMap.remove(rightStart);
 
-      rightNode->m_key += sizeInBytes;
-      rightNode->m_value = start;
+      rightNode->m_sizeInBytes += sizeInBytes;
+      rightNode->m_start = start;
 
       m_freeSpaceSizeMap.insert(rightNode);
       m_freeSpaceStartAddressMap.add(start, rightNode);
@@ -377,8 +377,8 @@ void MetaAllocator::addFreeSpace(void* start, size_t sizeInBytes) {
 
       FreeSpaceNode* node = allocFreeSpaceNode();
 
-      node->m_key = sizeInBytes;
-      node->m_value = start;
+      node->m_sizeInBytes = sizeInBytes;
+      node->m_start = start;
 
       m_freeSpaceSizeMap.insert(node);
       m_freeSpaceStartAddressMap.add(start, node);
