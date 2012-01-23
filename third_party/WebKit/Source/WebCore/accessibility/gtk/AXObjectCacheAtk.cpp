@@ -32,11 +32,11 @@
 namespace WebCore {
 
 void AXObjectCache::detachWrapper(AccessibilityObject* obj) {
-  webkit_accessible_detach(WEBKIT_ACCESSIBLE(obj->wrapper()));
+  webkitAccessibleDetach(WEBKIT_ACCESSIBLE(obj->wrapper()));
 }
 
 void AXObjectCache::attachWrapper(AccessibilityObject* obj) {
-  AtkObject* atkObj = ATK_OBJECT(webkit_accessible_new(obj));
+  AtkObject* atkObj = ATK_OBJECT(webkitAccessibleNew(obj));
   obj->setWrapper(atkObj);
   g_object_unref(atkObj);
 }
