@@ -1385,8 +1385,9 @@ class SH4Assembler {
         readPCrelativeAddress((*instructionPtr & 0xff), instructionPtr));
   }
 
-  PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData& globalData) {
-    return m_buffer.executableCopy(globalData);
+  PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData& globalData,
+                                                    void* ownerUID) {
+    return m_buffer.executableCopy(globalData, ownerUID);
   }
 
   void prefix(uint16_t pre) { m_buffer.putByte(pre); }

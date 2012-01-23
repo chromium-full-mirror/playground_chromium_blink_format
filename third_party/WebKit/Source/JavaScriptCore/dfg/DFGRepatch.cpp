@@ -218,7 +218,7 @@ static void generateProtoChainAccessStub(ExecState* exec,
   emitRestoreScratch(stubJit, needToRestoreScratch, scratchGPR, success, fail,
                      failureCases);
 
-  LinkBuffer patchBuffer(*globalData, &stubJit);
+  LinkBuffer patchBuffer(*globalData, &stubJit, exec->codeBlock());
 
   linkRestoreScratch(patchBuffer, needToRestoreScratch, success, fail,
                      failureCases, successLabel, slowCaseLabel);
@@ -282,7 +282,7 @@ static bool tryCacheGetByID(ExecState* exec,
     emitRestoreScratch(stubJit, needToRestoreScratch, scratchGPR, success, fail,
                        failureCases);
 
-    LinkBuffer patchBuffer(*globalData, &stubJit);
+    LinkBuffer patchBuffer(*globalData, &stubJit, codeBlock);
 
     linkRestoreScratch(patchBuffer, needToRestoreScratch, stubInfo, success,
                        fail, failureCases);
@@ -518,7 +518,7 @@ static bool tryBuildGetByIDList(ExecState* exec,
       isDirect = true;
     }
 
-    LinkBuffer patchBuffer(*globalData, &stubJit);
+    LinkBuffer patchBuffer(*globalData, &stubJit, codeBlock);
 
     CodeLocationLabel lastProtoBegin;
     if (listIndex)
@@ -823,7 +823,7 @@ static bool tryCachePutByID(ExecState* exec,
       } else
         success = stubJit.jump();
 
-      LinkBuffer patchBuffer(*globalData, &stubJit);
+      LinkBuffer patchBuffer(*globalData, &stubJit, codeBlock);
       patchBuffer.link(success, stubInfo.callReturnLocation.labelAtOffset(
                                     stubInfo.deltaCallToDone));
       if (needToRestoreScratch)

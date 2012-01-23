@@ -114,7 +114,8 @@ class ExecutableAllocator {
 #endif
 
   PassRefPtr<ExecutableMemoryHandle> allocate(JSGlobalData&,
-                                              size_t sizeInBytes);
+                                              size_t sizeInBytes,
+                                              void* ownerUID);
 
 #if ENABLE(ASSEMBLER_WX_EXCLUSIVE)
   static void makeWritable(void* start, size_t size) {

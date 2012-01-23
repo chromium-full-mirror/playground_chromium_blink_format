@@ -111,7 +111,10 @@ bool ExecutableAllocator::underMemoryPressure() {
 
 PassRefPtr<ExecutableMemoryHandle> ExecutableAllocator::allocate(
     JSGlobalData& globalData,
-    size_t sizeInBytes) {
+    size_t sizeInBytes,
+    void* ownerUID) {
+  UNUSED_PARAM(ownerUID);
+
   RefPtr<ExecutableMemoryHandle> result = allocator->allocate(sizeInBytes);
   if (!result) {
     releaseExecutableMemory(globalData);

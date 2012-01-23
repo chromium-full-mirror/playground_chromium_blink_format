@@ -1022,7 +1022,7 @@ NEVER_INLINE void JITThunks::tryCacheGetByID(CallFrame* callFrame,
                            count, propertyName, slot, offset, returnAddress);
 }
 
-#ifndef NDEBUG
+#if !defined(NDEBUG) && !ENABLE(CODE_PROFILING)
 
 extern "C" {
 

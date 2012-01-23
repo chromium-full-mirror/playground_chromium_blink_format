@@ -1639,8 +1639,9 @@ class X86Assembler {
     return b.m_offset - a.m_offset;
   }
 
-  PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData& globalData) {
-    return m_formatter.executableCopy(globalData);
+  PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData& globalData,
+                                                    void* ownerUID) {
+    return m_formatter.executableCopy(globalData, ownerUID);
   }
 
 #ifndef NDEBUG
@@ -2011,9 +2012,9 @@ class X86Assembler {
     }
     void* data() const { return m_buffer.data(); }
 
-    PassRefPtr<ExecutableMemoryHandle> executableCopy(
-        JSGlobalData& globalData) {
-      return m_buffer.executableCopy(globalData);
+    PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData& globalData,
+                                                      void* ownerUID) {
+      return m_buffer.executableCopy(globalData, ownerUID);
     }
 
 #ifndef NDEBUG
