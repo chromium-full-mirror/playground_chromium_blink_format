@@ -51,6 +51,7 @@ class CSSStyleRule : public CSSRule {
     m_selectorList.adoptSelectorVector(selectors);
   }
   void setDeclaration(PassRefPtr<CSSMutableStyleDeclaration> style) {
+    ASSERT(style->parentRule() == this);
     m_style = style;
   }
 

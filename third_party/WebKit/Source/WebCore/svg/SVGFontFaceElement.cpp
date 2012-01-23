@@ -51,7 +51,7 @@ inline SVGFontFaceElement::SVGFontFaceElement(const QualifiedName& tagName,
     : SVGElement(tagName, document),
       m_fontFaceRule(CSSFontFaceRule::create()),
       m_styleDeclaration(
-          CSSElementStyleDeclaration::createForSVGFontFaceElement(this)) {
+          CSSMutableStyleDeclaration::createForSVGFontFaceElement(this)) {
   ASSERT(hasTagName(font_faceTag));
   m_styleDeclaration->setStrictParsing(true);
   m_fontFaceRule->setDeclaration(m_styleDeclaration.get());
