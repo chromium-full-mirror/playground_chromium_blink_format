@@ -48,8 +48,8 @@ class SVGFilter : public Filter {
       const FloatPoint& point) const {
     return m_absoluteTransform.inverse().mapPoint(point);
   }
-  FloatRect mapLocalRectToAbsoluteRect(const FloatRect& rect) const {
-    return m_absoluteTransform.mapRect(rect);
+  const AffineTransform& absoluteTransform() const {
+    return m_absoluteTransform;
   }
 
   virtual float applyHorizontalScale(float value) const;
