@@ -50,6 +50,7 @@ using namespace HTMLNames;
 HTMLAnchorElement::HTMLAnchorElement(const QualifiedName& tagName,
                                      Document* document)
     : HTMLElement(tagName, document),
+      m_hasRootEditableElementForSelectionOnMouseDown(false),
       m_wasShiftKeyDownOnMouseDown(false),
       m_linkRelations(0),
       m_cachedVisitedLinkHash(0) {}
@@ -62,6 +63,10 @@ PassRefPtr<HTMLAnchorElement> HTMLAnchorElement::create(
     const QualifiedName& tagName,
     Document* document) {
   return adoptRef(new HTMLAnchorElement(tagName, document));
+}
+
+HTMLAnchorElement::~HTMLAnchorElement() {
+  clearRootEditableElementForSelectionOnMouseDown();
 }
 
 // This function does not allow leading spaces before the port number.
@@ -164,15 +169,15 @@ void HTMLAnchorElement::defaultEventHandler(Event* event) {
           event->isMouseEvent() &&
           static_cast<MouseEvent*>(event)->button() != RightButton &&
           document()->frame() && document()->frame()->selection()) {
-        m_rootEditableElementForSelectionOnMouseDown =
-            document()->frame()->selection()->rootEditableElement();
+        setRootEditableElementForSelectionOnMouseDown(
+            document()->frame()->selection()->rootEditableElement());
         m_wasShiftKeyDownOnMouseDown =
             static_cast<MouseEvent*>(event)->shiftKey();
       } else if (event->type() == eventNames().mouseoverEvent) {
         // These are cleared on mouseover and not mouseout because their values
         // are needed for drag events,
         // but drag events happen after mouse out events.
-        m_rootEditableElementForSelectionOnMouseDown = 0;
+        clearRootEditableElementForSelectionOnMouseDown();
         m_wasShiftKeyDownOnMouseDown = false;
       }
     }
@@ -542,7 +547,7 @@ bool HTMLAnchorElement::treatLinkAsLiveForEventType(EventType eventType) const {
     case EditableLinkLiveWhenNotFocused:
       return eventType == MouseEventWithShiftKey ||
              (eventType == MouseEventWithoutShiftKey &&
-              m_rootEditableElementForSelectionOnMouseDown !=
+              rootEditableElementForSelectionOnMouseDown() !=
                   rootEditableElement());
 
     case EditableLinkOnlyLiveWithShiftKey:
@@ -595,4 +600,36 @@ void HTMLAnchorElement::setItemValueText(const String& value,
   setAttribute(hrefAttr, value, ec);
 }
 #endif
+
+typedef HashMap<const HTMLAnchorElement*, RefPtr<Element>>
+    RootEditableElementMap;
+
+static RootEditableElementMap& rootEditableElementMap() {
+  DEFINE_STATIC_LOCAL(RootEditableElementMap, map, ());
+  return map;
+}
+
+Element* HTMLAnchorElement::rootEditableElementForSelectionOnMouseDown() const {
+  if (!m_hasRootEditableElementForSelectionOnMouseDown)
+    return 0;
+  return rootEditableElementMap().get(this).get();
+}
+
+void HTMLAnchorElement::clearRootEditableElementForSelectionOnMouseDown() {
+  if (!m_hasRootEditableElementForSelectionOnMouseDown)
+    return;
+  rootEditableElementMap().remove(this);
+  m_hasRootEditableElementForSelectionOnMouseDown = false;
+}
+
+void HTMLAnchorElement::setRootEditableElementForSelectionOnMouseDown(
+    Element* element) {
+  if (!element) {
+    clearRootEditableElementForSelectionOnMouseDown();
+    return;
+  }
+
+  rootEditableElementMap().set(this, element);
+  m_hasRootEditableElementForSelectionOnMouseDown = true;
+}
 }
