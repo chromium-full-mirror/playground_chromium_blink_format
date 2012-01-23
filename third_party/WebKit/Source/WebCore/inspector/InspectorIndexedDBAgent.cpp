@@ -52,7 +52,7 @@
 
 #include <wtf/Vector.h>
 
-using WebCore::TypeBuilder::IndexedDB::FrameWithDatabaseNames;
+using WebCore::TypeBuilder::IndexedDB::SecurityOriginWithDatabaseNames;
 
 namespace WebCore {
 
@@ -104,9 +104,9 @@ class GetDatabaseNamesCallback : public InspectorIDBCallback {
  public:
   static PassRefPtr<GetDatabaseNamesCallback> create(
       PassRefPtr<InspectorIndexedDBAgent::FrontendProvider> frontendProvider,
-      const String& frameId,
+      int requestId,
       const String& securityOrigin) {
-    return adoptRef(new GetDatabaseNamesCallback(frontendProvider, frameId,
+    return adoptRef(new GetDatabaseNamesCallback(frontendProvider, requestId,
                                                  securityOrigin));
   }
 
@@ -120,25 +120,24 @@ class GetDatabaseNamesCallback : public InspectorIDBCallback {
     for (size_t i = 0; i < databaseNamesList->length(); ++i)
       databaseNames->pushString(databaseNamesList->item(i));
 
-    RefPtr<FrameWithDatabaseNames> result =
-        FrameWithDatabaseNames::create()
-            .setFrameId(m_frameId)
+    RefPtr<SecurityOriginWithDatabaseNames> result =
+        SecurityOriginWithDatabaseNames::create()
             .setSecurityOrigin(m_securityOrigin)
             .setDatabaseNames(databaseNames);
 
-    m_frontendProvider->frontend()->databaseNamesLoaded(result);
+    m_frontendProvider->frontend()->databaseNamesLoaded(m_requestId, result);
   }
 
  private:
   GetDatabaseNamesCallback(
       PassRefPtr<InspectorIndexedDBAgent::FrontendProvider> frontendProvider,
-      const String& frameId,
+      int requestId,
       const String& securityOrigin)
       : m_frontendProvider(frontendProvider),
-        m_frameId(frameId),
+        m_requestId(requestId),
         m_securityOrigin(securityOrigin) {}
   RefPtr<InspectorIndexedDBAgent::FrontendProvider> m_frontendProvider;
-  String m_frameId;
+  int m_requestId;
   String m_securityOrigin;
 };
 
@@ -182,6 +181,7 @@ void InspectorIndexedDBAgent::disable(ErrorString*) {
 
 void InspectorIndexedDBAgent::requestDatabaseNamesForFrame(
     ErrorString* error,
+    int requestId,
     const String& frameId) {
   Frame* frame = m_pageAgent->frameForId(frameId);
   Document* document = frame ? frame->document() : 0;
@@ -195,7 +195,7 @@ void InspectorIndexedDBAgent::requestDatabaseNamesForFrame(
   }
 
   RefPtr<GetDatabaseNamesCallback> callback = GetDatabaseNamesCallback::create(
-      m_frontendProvider, frameId, document->securityOrigin()->toString());
+      m_frontendProvider, requestId, document->securityOrigin()->toString());
   GroupSettings* groupSettings = document->page()->group().groupSettings();
   idbBackend->getDatabaseNames(callback.get(), document->securityOrigin(),
                                document->frame(),
