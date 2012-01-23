@@ -40,7 +40,7 @@
 
 namespace WebCore {
 
-PassRefPtr<DataTransferItem> DataTransferItem::create(
+PassRefPtr<DataTransferItemQt> DataTransferItemQt::create(
     PassRefPtr<Clipboard> owner,
     ScriptExecutionContext* context,
     const String& data,
@@ -50,7 +50,7 @@ PassRefPtr<DataTransferItem> DataTransferItem::create(
                                          kindString, type, data));
 }
 
-PassRefPtr<DataTransferItem> DataTransferItem::create(
+PassRefPtr<DataTransferItemQt> DataTransferItemQt::create(
     PassRefPtr<Clipboard> owner,
     ScriptExecutionContext* context,
     PassRefPtr<File> file) {
@@ -77,8 +77,10 @@ DataTransferItemQt::DataTransferItemQt(PassRefPtr<Clipboard> owner,
                                        const String& kind,
                                        const String& type,
                                        const String& data)
-    : DataTransferItem(owner, kind, type),
+    : m_owner(owner),
       m_context(context),
+      m_kind(kind),
+      m_type(type),
       m_dataSource(source),
       m_data(data) {}
 
@@ -86,14 +88,14 @@ DataTransferItemQt::DataTransferItemQt(PassRefPtr<Clipboard> owner,
                                        ScriptExecutionContext* context,
                                        DataSource source,
                                        PassRefPtr<File> file)
-    : DataTransferItem(owner,
-                       DataTransferItem::kindFile,
-                       file.get() ? file->type() : ""),
+    : m_owner(owner),
       m_context(context),
-      m_source(source),
-      m_file(file) {}
+      m_kind(kindFile),
+      m_type(file.get() ? file->type() : "");
+, m_source(source), m_file(file) {}
 
-void DataTransferItemQt::getAsString(PassRefPtr<StringCallback> callback) {
+void DataTransferItemQt::getAsString(
+    PassRefPtr<StringCallback> callback) const {
   if ((owner()->policy() != ClipboardReadable &&
        owner()->policy() != ClipboardWritable) ||
       kind() != kindString)
@@ -122,7 +124,7 @@ void DataTransferItemQt::getAsString(PassRefPtr<StringCallback> callback) {
   callback->scheduleCallback(m_context, data);
 }
 
-PassRefPtr<Blob> DataTransferItemQt::getAsFile() {
+PassRefPtr<Blob> DataTransferItemQt::getAsFile() const {
   if (kind() == kindFile && m_dataSource == InternalSource)
     return m_file;
 

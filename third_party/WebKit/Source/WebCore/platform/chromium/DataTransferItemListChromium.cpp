@@ -56,7 +56,7 @@ PassRefPtr<DataTransferItemListChromium> DataTransferItemListChromium::create(
 DataTransferItemListChromium::DataTransferItemListChromium(
     PassRefPtr<Clipboard> owner,
     ScriptExecutionContext* context)
-    : DataTransferItemList(owner, context) {}
+    : m_owner(owner), m_context(context) {}
 
 size_t DataTransferItemListChromium::length() {
   if (m_owner->policy() == ClipboardNumb)
