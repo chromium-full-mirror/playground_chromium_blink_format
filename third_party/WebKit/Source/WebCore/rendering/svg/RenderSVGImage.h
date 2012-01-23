@@ -41,8 +41,9 @@ class RenderSVGImage : public RenderSVGModelObject {
   RenderSVGImage(SVGImageElement*);
   virtual ~RenderSVGImage();
 
+  bool updateImageViewport();
+  virtual void setNeedsBoundariesUpdate() { m_needsBoundariesUpdate = true; }
   virtual void setNeedsTransformUpdate() { m_needsTransformUpdate = true; }
-  virtual void updateFromElement();
 
   RenderImageResource* imageResource() { return m_imageResource.get(); }
   const RenderImageResource* imageResource() const {
@@ -76,8 +77,9 @@ class RenderSVGImage : public RenderSVGModelObject {
                                 HitTestAction);
 
   virtual AffineTransform localTransform() const { return m_localTransform; }
+  void calculateImageViewport();
 
-  bool m_updateCachedRepaintRect : 1;
+  bool m_needsBoundariesUpdate : 1;
   bool m_needsTransformUpdate : 1;
   AffineTransform m_localTransform;
   FloatRect m_objectBoundingBox;
