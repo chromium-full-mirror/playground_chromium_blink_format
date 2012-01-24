@@ -454,8 +454,9 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
               m_layoutStruct[pos].logicalWidth.isPercent()
                   ? m_layoutStruct[pos].logicalWidth.percent()
                   : m_layoutStruct[pos].effectiveLogicalWidth.percent();
-          m_layoutStruct[pos].effectiveMinLogicalWidth =
-              percent * cellMinLogicalWidth / totalPercent;
+          m_layoutStruct[pos].effectiveMinLogicalWidth = max(
+              m_layoutStruct[pos].effectiveMinLogicalWidth,
+              static_cast<int>(percent * cellMinLogicalWidth / totalPercent));
           m_layoutStruct[pos].effectiveMaxLogicalWidth =
               percent * cellMaxLogicalWidth / totalPercent;
         }
