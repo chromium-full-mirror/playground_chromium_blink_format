@@ -224,7 +224,7 @@ class CSSPrimitiveValue : public CSSValue {
   template <typename T>
   T computeLength(RenderStyle* currStyle,
                   RenderStyle* rootStyle,
-                  double multiplier = 1.0,
+                  float multiplier = 1.0f,
                   bool computingFontSize = false);
 
   // use with care!!!
@@ -368,7 +368,7 @@ class CSSPrimitiveValue : public CSSValue {
 
   double computeLengthDouble(RenderStyle* currentStyle,
                              RenderStyle* rootStyle,
-                             double multiplier,
+                             float multiplier,
                              bool computingFontSize);
 
   union {

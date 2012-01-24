@@ -347,7 +347,7 @@ double CSSPrimitiveValue::computeDegrees() {
 template <>
 int CSSPrimitiveValue::computeLength(RenderStyle* style,
                                      RenderStyle* rootStyle,
-                                     double multiplier,
+                                     float multiplier,
                                      bool computingFontSize) {
   return roundForImpreciseConversion<int, INT_MAX, INT_MIN>(
       computeLengthDouble(style, rootStyle, multiplier, computingFontSize));
@@ -356,7 +356,7 @@ int CSSPrimitiveValue::computeLength(RenderStyle* style,
 template <>
 unsigned CSSPrimitiveValue::computeLength(RenderStyle* style,
                                           RenderStyle* rootStyle,
-                                          double multiplier,
+                                          float multiplier,
                                           bool computingFontSize) {
   return roundForImpreciseConversion<unsigned, UINT_MAX, 0>(
       computeLengthDouble(style, rootStyle, multiplier, computingFontSize));
@@ -365,7 +365,7 @@ unsigned CSSPrimitiveValue::computeLength(RenderStyle* style,
 template <>
 Length CSSPrimitiveValue::computeLength(RenderStyle* style,
                                         RenderStyle* rootStyle,
-                                        double multiplier,
+                                        float multiplier,
                                         bool computingFontSize) {
   // FIXME: Length.h no longer expects 28 bit integers, so these bounds should
   // be INT_MAX and INT_MIN
@@ -378,7 +378,7 @@ Length CSSPrimitiveValue::computeLength(RenderStyle* style,
 template <>
 short CSSPrimitiveValue::computeLength(RenderStyle* style,
                                        RenderStyle* rootStyle,
-                                       double multiplier,
+                                       float multiplier,
                                        bool computingFontSize) {
   return roundForImpreciseConversion<short, SHRT_MAX, SHRT_MIN>(
       computeLengthDouble(style, rootStyle, multiplier, computingFontSize));
@@ -387,7 +387,7 @@ short CSSPrimitiveValue::computeLength(RenderStyle* style,
 template <>
 unsigned short CSSPrimitiveValue::computeLength(RenderStyle* style,
                                                 RenderStyle* rootStyle,
-                                                double multiplier,
+                                                float multiplier,
                                                 bool computingFontSize) {
   return roundForImpreciseConversion<unsigned short, USHRT_MAX, 0>(
       computeLengthDouble(style, rootStyle, multiplier, computingFontSize));
@@ -396,7 +396,7 @@ unsigned short CSSPrimitiveValue::computeLength(RenderStyle* style,
 template <>
 float CSSPrimitiveValue::computeLength(RenderStyle* style,
                                        RenderStyle* rootStyle,
-                                       double multiplier,
+                                       float multiplier,
                                        bool computingFontSize) {
   return static_cast<float>(
       computeLengthDouble(style, rootStyle, multiplier, computingFontSize));
@@ -405,14 +405,14 @@ float CSSPrimitiveValue::computeLength(RenderStyle* style,
 template <>
 double CSSPrimitiveValue::computeLength(RenderStyle* style,
                                         RenderStyle* rootStyle,
-                                        double multiplier,
+                                        float multiplier,
                                         bool computingFontSize) {
   return computeLengthDouble(style, rootStyle, multiplier, computingFontSize);
 }
 
 double CSSPrimitiveValue::computeLengthDouble(RenderStyle* style,
                                               RenderStyle* rootStyle,
-                                              double multiplier,
+                                              float multiplier,
                                               bool computingFontSize) {
   unsigned short type = primitiveType();
 
@@ -471,7 +471,7 @@ double CSSPrimitiveValue::computeLengthDouble(RenderStyle* style,
   }
 
   double result = getDoubleValue() * factor;
-  if (!applyZoomMultiplier || multiplier == 1.0)
+  if (!applyZoomMultiplier || multiplier == 1.0f)
     return result;
 
   // Any original result that was >= 1 should not be allowed to fall below 1.
