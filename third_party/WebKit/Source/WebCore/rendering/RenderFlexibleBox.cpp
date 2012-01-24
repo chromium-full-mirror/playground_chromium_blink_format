@@ -601,12 +601,15 @@ static bool hasPackingSpace(LayoutUnit availableFreeSpace,
 
 static LayoutUnit initialPackingOffset(LayoutUnit availableFreeSpace,
                                        float totalPositiveFlexibility,
-                                       EFlexPack flexPack) {
+                                       EFlexPack flexPack,
+                                       size_t numberOfChildren) {
   if (hasPackingSpace(availableFreeSpace, totalPositiveFlexibility)) {
     if (flexPack == PackEnd)
       return availableFreeSpace;
     if (flexPack == PackCenter)
       return availableFreeSpace / 2;
+    if (flexPack == PackDistribute && numberOfChildren)
+      return availableFreeSpace / (2 * numberOfChildren);
   }
   return 0;
 }
@@ -616,8 +619,12 @@ static LayoutUnit packingSpaceBetweenChildren(LayoutUnit availableFreeSpace,
                                               EFlexPack flexPack,
                                               size_t numberOfChildren) {
   if (hasPackingSpace(availableFreeSpace, totalPositiveFlexibility) &&
-      flexPack == PackJustify && numberOfChildren > 1)
-    return availableFreeSpace / (numberOfChildren - 1);
+      numberOfChildren > 1) {
+    if (flexPack == PackJustify)
+      return availableFreeSpace / (numberOfChildren - 1);
+    if (flexPack == PackDistribute)
+      return availableFreeSpace / numberOfChildren;
+  }
   return 0;
 }
 
@@ -667,8 +674,9 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     LayoutUnit availableFreeSpace,
     float totalPositiveFlexibility) {
   LayoutUnit mainAxisOffset = flowAwareBorderStart() + flowAwarePaddingStart();
-  mainAxisOffset += initialPackingOffset(
-      availableFreeSpace, totalPositiveFlexibility, style()->flexPack());
+  mainAxisOffset +=
+      initialPackingOffset(availableFreeSpace, totalPositiveFlexibility,
+                           style()->flexPack(), childSizes.size());
 
   LayoutUnit crossAxisOffset =
       flowAwareBorderBefore() + flowAwarePaddingBefore();
@@ -759,8 +767,9 @@ void RenderFlexibleBox::layoutColumnReverse(
   // just moving the children to a new position.
   LayoutUnit mainAxisOffset =
       logicalHeight() - flowAwareBorderEnd() - flowAwarePaddingEnd();
-  mainAxisOffset -= initialPackingOffset(
-      availableFreeSpace, totalPositiveFlexibility, style()->flexPack());
+  mainAxisOffset -=
+      initialPackingOffset(availableFreeSpace, totalPositiveFlexibility,
+                           style()->flexPack(), childSizes.size());
 
   LayoutUnit crossAxisOffset =
       flowAwareBorderBefore() + flowAwarePaddingBefore();

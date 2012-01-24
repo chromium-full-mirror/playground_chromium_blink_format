@@ -1757,7 +1757,8 @@ bool CSSParser::parseValue(int propId, bool important) {
       break;
     case CSSPropertyWebkitFlexPack:
       validPrimitive = id == CSSValueStart || id == CSSValueEnd ||
-                       id == CSSValueCenter || id == CSSValueJustify;
+                       id == CSSValueCenter || id == CSSValueJustify ||
+                       id == CSSValueDistribute;
       break;
     case CSSPropertyWebkitFlexAlign:
       validPrimitive = id == CSSValueStart || id == CSSValueEnd ||
