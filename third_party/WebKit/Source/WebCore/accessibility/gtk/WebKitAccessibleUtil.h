@@ -28,6 +28,7 @@
 namespace WebCore {
 class AccessibilityObject;
 class IntRect;
+class VisibleSelection;
 }
 
 AtkAttributeSet* addToAtkAttributeSet(AtkAttributeSet*,
@@ -43,5 +44,8 @@ void contentsRelativeToAtkCoordinateType(WebCore::AccessibilityObject*,
                                          gint* height = 0);
 
 const char* returnString(const String&);
+
+bool selectionBelongsToObject(WebCore::AccessibilityObject*,
+                              WebCore::VisibleSelection&);
 
 #endif  // WebKitAccessibleUtil_h
