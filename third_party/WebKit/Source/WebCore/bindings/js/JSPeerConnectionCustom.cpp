@@ -57,7 +57,7 @@ JSPeerConnectionConstructor::constructJSPeerConnection(ExecState* exec) {
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
 
   String serverConfiguration =
-      ustringToString(exec->argument(0).toString(exec));
+      ustringToString(exec->argument(0).toString(exec)->value(exec));
   if (exec->hadException())
     return JSValue::encode(JSValue());
 
