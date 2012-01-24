@@ -26,6 +26,7 @@
 #include "config.h"
 #include "FontPlatformData.h"
 
+#include "HWndDC.h"
 #include "PlatformString.h"
 #include <wtf/HashMap.h>
 #include <wtf/RetainPtr.h>
@@ -58,7 +59,7 @@ FontPlatformData::FontPlatformData(HFONT font,
       m_syntheticBold(bold),
       m_syntheticOblique(oblique),
       m_useGDI(useGDI) {
-  HDC hdc = GetDC(0);
+  HWndDC hdc(0);
   SaveDC(hdc);
 
   SelectObject(hdc, font);
@@ -80,7 +81,6 @@ FontPlatformData::FontPlatformData(HFONT font,
   }
 
   RestoreDC(hdc, -1);
-  ReleaseDC(0, hdc);
 }
 
 #ifndef NDEBUG
