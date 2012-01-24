@@ -124,8 +124,8 @@ class LayerTreeHostProxy : public WebCore::GraphicsLayerClient {
                   int,
                   const WebCore::IntRect&,
                   const WebCore::IntRect&,
-                  const QImage&);
-  void createImage(int64_t, const QImage&);
+                  ShareableBitmap*);
+  void createImage(int64_t, ShareableBitmap*);
   void destroyImage(int64_t);
   void assignImageToLayer(WebCore::GraphicsLayer*, int64_t imageID);
   void flushLayerChanges();

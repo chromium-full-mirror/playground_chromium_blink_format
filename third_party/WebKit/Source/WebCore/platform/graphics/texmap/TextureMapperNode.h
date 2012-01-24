@@ -167,8 +167,7 @@ class TextureMapperNode {
   void setContentsTileBackBuffer(int id,
                                  const IntRect& sourceRect,
                                  const IntRect& targetRect,
-                                 void* bits,
-                                 BitmapTexture::PixelFormat);
+                                 const void* bits);
   void setTileBackBufferTextureForDirectlyCompositedImage(
       int id,
       const IntRect& sourceRect,

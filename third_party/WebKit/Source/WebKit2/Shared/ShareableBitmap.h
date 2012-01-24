@@ -157,6 +157,7 @@ class ShareableBitmap : public RefCounted<ShareableBitmap> {
   // This is only safe to use when we know that the contents of the shareable
   // bitmap won't change.
   QImage createQImage();
+  void swizzleRGB();
 #endif
 
  private:
