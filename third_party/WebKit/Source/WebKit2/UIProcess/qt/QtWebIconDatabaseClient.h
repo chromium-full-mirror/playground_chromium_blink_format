@@ -60,7 +60,7 @@ class QtWebIconDatabaseClient : public QObject {
                                       WKURLRef pageURL,
                                       const void* clientInfo);
   uint64_t m_contextId;
-  WebKit::WebIconDatabase* m_iconDatabase;
+  RefPtr<WebKit::WebIconDatabase> m_iconDatabase;
   Mutex m_imageLock;
 };
 }
