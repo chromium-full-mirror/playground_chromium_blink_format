@@ -48,7 +48,7 @@ static const char* const exceptionDescriptions[] = {
     "application, or that too many calls are being made on file resources.",
     "An ongoing operation was aborted, typically with a call to abort().",
     "The requested file could not be read, typically due to permission "
-    "problems that have occured after a reference to a file was acquired.",
+    "problems that have occurred after a reference to a file was acquired.",
     "A URI supplied to the API was malformed, or the resulting Data URL has "
     "exceeded the URL length limitations for Data URLs.",
     "An attempt was made to write to a file or directory which could not be "

@@ -89,7 +89,7 @@ static const char* const coreExceptionDescriptions[] = {
     "agent.",
     // FIXME: Couldn't find a description in the HTML/DOM specifications for
     // NETWORK_ERR, ABORT_ERR, URL_MISMATCH_ERR, and QUOTA_EXCEEDED_ERR
-    "A network error occured.", "The user aborted a request.",
+    "A network error occurred.", "The user aborted a request.",
     "A worker global scope represented an absolute URL that is not equal to "
     "the resulting absolute URL.",
     "An attempt was made to add something to storage that exceeded the quota.",

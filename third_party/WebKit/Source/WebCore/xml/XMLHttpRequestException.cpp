@@ -35,7 +35,7 @@ namespace WebCore {
 static const char* const exceptionNames[] = {"NETWORK_ERR", "ABORT_ERR"};
 
 static const char* const exceptionDescriptions[] = {
-    "A network error occured in synchronous requests.",
+    "A network error occurred in synchronous requests.",
     "The user aborted a request in synchronous requests."};
 
 COMPILE_ASSERT(WTF_ARRAY_LENGTH(exceptionNames) ==
