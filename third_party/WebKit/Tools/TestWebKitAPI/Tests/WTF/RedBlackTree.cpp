@@ -34,6 +34,16 @@ using namespace WTF;
 
 namespace TestWebKitAPI {
 
+class TestNode : public RedBlackTree<TestNode, char>::Node {
+ public:
+  TestNode(char key, unsigned value) : m_key(key), m_value(value) {}
+
+  char key() { return m_key }
+
+  char m_key;
+  unsigned m_value;
+};
+
 class RedBlackTreeTest : public testing::Test {
  public:
   unsigned m_counter;
@@ -115,20 +125,20 @@ class RedBlackTreeTest : public testing::Test {
   }
 
   // This deliberately passes a copy of the vector.
-  void assertEqual(RedBlackTree<char, unsigned>& asTree, PairVector asVector) {
-    for (RedBlackTree<char, unsigned>::Node* current = asTree.first(); current;
+  void assertEqual(RedBlackTree<TestNode, char>& asTree, PairVector asVector) {
+    for (TestNode* current = asTree.first(); current;
          current = current->successor())
       assertFoundAndRemove(asVector, current->m_key, current->m_value);
   }
 
-  void assertSameValuesForKey(RedBlackTree<char, unsigned>& asTree,
-                              RedBlackTree<char, unsigned>::Node* node,
+  void assertSameValuesForKey(RedBlackTree<TestNode, char>& asTree,
+                              TestNode* node,
                               PairVector foundValues,
                               char key) {
     if (node) {
       EXPECT_EQ(node->m_key, key);
 
-      RedBlackTree<char, unsigned>::Node* prevNode = node;
+      TestNode* prevNode = node;
       do {
         node = prevNode;
         prevNode = prevNode->predecessor();
@@ -158,7 +168,7 @@ class RedBlackTreeTest : public testing::Test {
   //  !x  Remove all elements equal to x
   void testDriver(const char* controlString) {
     PairVector asVector;
-    RedBlackTree<char, unsigned> asTree;
+    RedBlackTree<TestNode, char> asTree;
 
     for (const char* current = controlString; *current; current += 2) {
       char command = current[0];
@@ -170,15 +180,14 @@ class RedBlackTreeTest : public testing::Test {
 
       switch (command) {
         case '+': {
-          RedBlackTree<char, unsigned>::Node* node =
-              new RedBlackTree<char, unsigned>::Node(key, value);
+          TestNode* node = new TestNode(key, value);
           asTree.insert(node);
           asVector.append(Pair(key, value));
           break;
         }
 
         case '*': {
-          RedBlackTree<char, unsigned>::Node* node = asTree.findExact(key);
+          TestNode* node = asTree.findExact(key);
           if (node)
             EXPECT_EQ(node->m_key, key);
           assertSameValuesForKey(asTree, node, findExact(asVector, key), key);
@@ -186,8 +195,7 @@ class RedBlackTreeTest : public testing::Test {
         }
 
         case '@': {
-          RedBlackTree<char, unsigned>::Node* node =
-              asTree.findLeastGreaterThanOrEqual(key);
+          TestNode* node = asTree.findLeastGreaterThanOrEqual(key);
           if (node) {
             EXPECT_TRUE(node->m_key >= key);
             assertSameValuesForKey(asTree, node,
@@ -200,7 +208,7 @@ class RedBlackTreeTest : public testing::Test {
 
         case '!': {
           while (true) {
-            RedBlackTree<char, unsigned>::Node* node = asTree.remove(key);
+            TestNode* node = asTree.remove(key);
             if (node) {
               EXPECT_EQ(node->m_key, key);
               assertFoundAndRemove(asVector, node->m_key, node->m_value);
