@@ -140,12 +140,21 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                  GC3Dboolean alpha);
   void compileShader(WebGLShader*, ExceptionCode&);
 
-  // void compressedTexImage2D(GC3Denum target, GC3Dint level, GC3Denum
-  // internalformat, GC3Dsizei width, GC3Dsizei height, GC3Dint border,
-  // GC3Dsizei imageSize, const void* data);
-  // void compressedTexSubImage2D(GC3Denum target, GC3Dint level, GC3Dint
-  // xoffset, GC3Dint yoffset, GC3Dsizei width, GC3Dsizei GC3Dsizei height,
-  // GC3Denum format, GC3Dsizei imageSize, const void* data);
+  void compressedTexImage2D(GC3Denum target,
+                            GC3Dint level,
+                            GC3Denum internalformat,
+                            GC3Dsizei width,
+                            GC3Dsizei height,
+                            GC3Dint border,
+                            ArrayBufferView* data);
+  void compressedTexSubImage2D(GC3Denum target,
+                               GC3Dint level,
+                               GC3Dint xoffset,
+                               GC3Dint yoffset,
+                               GC3Dsizei width,
+                               GC3Dsizei height,
+                               GC3Denum format,
+                               ArrayBufferView* data);
 
   void copyTexImage2D(GC3Denum target,
                       GC3Dint level,
