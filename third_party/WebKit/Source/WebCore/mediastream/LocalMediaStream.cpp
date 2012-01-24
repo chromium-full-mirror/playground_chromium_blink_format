@@ -38,15 +38,18 @@ namespace WebCore {
 
 PassRefPtr<LocalMediaStream> LocalMediaStream::create(
     ScriptExecutionContext* context,
-    const MediaStreamSourceVector& sources) {
-  return adoptRef(new LocalMediaStream(context, sources));
+    const MediaStreamSourceVector& audioSources,
+    const MediaStreamSourceVector& videoSources) {
+  return adoptRef(new LocalMediaStream(context, audioSources, videoSources));
 }
 
 LocalMediaStream::LocalMediaStream(ScriptExecutionContext* context,
-                                   const MediaStreamSourceVector& sources)
-    : MediaStream(
-          context,
-          MediaStreamDescriptor::create(createCanonicalUUIDString(), sources)),
+                                   const MediaStreamSourceVector& audioSources,
+                                   const MediaStreamSourceVector& videoSources)
+    : MediaStream(context,
+                  MediaStreamDescriptor::create(createCanonicalUUIDString(),
+                                                audioSources,
+                                                videoSources)),
       m_stopTimer(this, &LocalMediaStream::stopTimerFired) {}
 
 void LocalMediaStream::stop() {

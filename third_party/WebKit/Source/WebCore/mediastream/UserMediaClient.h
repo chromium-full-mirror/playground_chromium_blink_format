@@ -43,6 +43,7 @@ class UserMediaClient {
   virtual void pageDestroyed() = 0;
 
   virtual void requestUserMedia(PassRefPtr<UserMediaRequest>,
+                                const MediaStreamSourceVector&,
                                 const MediaStreamSourceVector&) = 0;
   virtual void cancelUserMediaRequest(UserMediaRequest*) = 0;
 

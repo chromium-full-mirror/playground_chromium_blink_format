@@ -38,6 +38,7 @@
 
 namespace WebCore {
 
+class MediaStreamComponent;
 class MediaStreamDescriptor;
 
 class MediaStreamSourcesQueryClient
@@ -49,7 +50,8 @@ class MediaStreamSourcesQueryClient
   virtual bool video() const = 0;
 
   virtual void mediaStreamSourcesQueryCompleted(
-      const MediaStreamSourceVector&) = 0;
+      const MediaStreamSourceVector& audioSources,
+      const MediaStreamSourceVector& videoSources) = 0;
 };
 
 class MediaStreamCenter {
@@ -67,7 +69,7 @@ class MediaStreamCenter {
 
   // Calls from the DOM objects to notify the platform
   void didSetMediaStreamTrackEnabled(MediaStreamDescriptor*,
-                                     unsigned componentIndex);
+                                     MediaStreamComponent*);
   void didStopLocalMediaStream(MediaStreamDescriptor*);
   void didConstructMediaStream(MediaStreamDescriptor*);
 

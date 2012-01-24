@@ -38,6 +38,7 @@
 #include "WebViewClient.h"
 #include "WebViewImpl.h"
 #include "platform/WebMediaStreamSource.h"
+#include <wtf/RefPtr.h>
 
 using namespace WebCore;
 
@@ -49,10 +50,22 @@ UserMediaClientImpl::UserMediaClientImpl(WebViewImpl* webView)
 void UserMediaClientImpl::pageDestroyed() {}
 
 void UserMediaClientImpl::requestUserMedia(
-    PassRefPtr<UserMediaRequest> request,
-    const MediaStreamSourceVector& sources) {
-  if (m_client)
-    m_client->requestUserMedia(request, sources);
+    PassRefPtr<UserMediaRequest> prpRequest,
+    const MediaStreamSourceVector& audioSources,
+    const MediaStreamSourceVector& videoSources) {
+  if (m_client) {
+    RefPtr<UserMediaRequest> request = prpRequest;
+
+    // FIXME: Cleanup when the chromium code has switched to the split sources
+    // implementation.
+    MediaStreamSourceVector combinedSources;
+    combinedSources.append(audioSources);
+    combinedSources.append(videoSources);
+    m_client->requestUserMedia(PassRefPtr<UserMediaRequest>(request.get()),
+                               combinedSources);
+
+    m_client->requestUserMedia(request.release(), audioSources, videoSources);
+  }
 }
 
 void UserMediaClientImpl::cancelUserMediaRequest(UserMediaRequest* request) {

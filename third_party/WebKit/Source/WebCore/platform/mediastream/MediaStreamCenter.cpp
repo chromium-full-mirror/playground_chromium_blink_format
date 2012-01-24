@@ -64,12 +64,12 @@ MediaStreamCenter::~MediaStreamCenter() {}
 
 void MediaStreamCenter::queryMediaStreamSources(
     PassRefPtr<MediaStreamSourcesQueryClient> client) {
-  MediaStreamSourceVector sources;
-  client->mediaStreamSourcesQueryCompleted(sources);
+  MediaStreamSourceVector audioSources, videoSources;
+  client->mediaStreamSourcesQueryCompleted(audioSources, videoSources);
 }
 
 void MediaStreamCenter::didSetMediaStreamTrackEnabled(MediaStreamDescriptor*,
-                                                      unsigned) {}
+                                                      MediaStreamComponent*) {}
 
 void MediaStreamCenter::didStopLocalMediaStream(MediaStreamDescriptor*) {}
 

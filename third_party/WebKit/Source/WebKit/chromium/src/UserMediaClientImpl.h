@@ -51,6 +51,7 @@ class UserMediaClientImpl : public WebCore::UserMediaClient {
   // WebCore::UserMediaClient ----------------------------------------------
   virtual void pageDestroyed();
   virtual void requestUserMedia(PassRefPtr<WebCore::UserMediaRequest>,
+                                const WebCore::MediaStreamSourceVector&,
                                 const WebCore::MediaStreamSourceVector&);
   virtual void cancelUserMediaRequest(WebCore::UserMediaRequest*);
 
