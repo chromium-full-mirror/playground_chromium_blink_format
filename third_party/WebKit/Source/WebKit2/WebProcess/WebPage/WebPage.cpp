@@ -1952,9 +1952,6 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getBoolValueForKey(
           WebPreferencesKey::acceleratedCompositingEnabledKey()) &&
       LayerTreeHost::supportsAcceleratedCompositing());
-  settings->setForceCompositingMode(
-      store.getBoolValueForKey(WebPreferencesKey::forceCompositingModeKey()) &&
-      LayerTreeHost::supportsAcceleratedCompositing());
   settings->setAcceleratedDrawingEnabled(
       store.getBoolValueForKey(
           WebPreferencesKey::acceleratedDrawingEnabledKey()) &&
@@ -1977,6 +1974,20 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::mediaPlaybackAllowsInlineKey()));
   settings->setMockScrollbarsEnabled(
       store.getBoolValueForKey(WebPreferencesKey::mockScrollbarsEnabledKey()));
+
+// <rdar://problem/10697417>: It is necessary to force compositing when
+// accelerate drawing
+// is enabled on Mac so that scrollbars are always in their own layers.
+#if PLATFORM(MAC)
+  if (settings->acceleratedDrawingEnabled())
+    settings->setForceCompositingMode(
+        LayerTreeHost::supportsAcceleratedCompositing());
+  else
+#endif
+    settings->setForceCompositingMode(
+        store.getBoolValueForKey(
+            WebPreferencesKey::forceCompositingModeKey()) &&
+        LayerTreeHost::supportsAcceleratedCompositing());
 
 #if ENABLE(SQL_DATABASE)
   AbstractDatabase::setIsAvailable(
