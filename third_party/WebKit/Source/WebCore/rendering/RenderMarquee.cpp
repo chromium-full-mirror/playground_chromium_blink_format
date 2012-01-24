@@ -119,7 +119,7 @@ int RenderMarquee::computePosition(EMarqueeDirection dir,
     bool ltr = s->isLeftToRightDirection();
     int clientWidth = box->clientWidth();
     int contentWidth =
-        ltr ? box->maxXLayoutOverflow() : box->minXLayoutOverflow();
+        ltr ? box->maxPreferredLogicalWidth() : box->minPreferredLogicalWidth();
     if (ltr)
       contentWidth += (box->paddingRight() - box->borderLeft());
     else {
