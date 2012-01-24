@@ -1798,6 +1798,23 @@ void RenderLayerCompositor::paintContents(const GraphicsLayer* graphicsLayer,
   }
 }
 
+bool RenderLayerCompositor::showDebugBorders(const GraphicsLayer* layer) const {
+  if (layer == m_layerForHorizontalScrollbar ||
+      layer == m_layerForVerticalScrollbar || layer == m_layerForScrollCorner)
+    return m_showDebugBorders;
+
+  return false;
+}
+
+bool RenderLayerCompositor::showRepaintCounter(
+    const GraphicsLayer* layer) const {
+  if (layer == m_layerForHorizontalScrollbar ||
+      layer == m_layerForVerticalScrollbar || layer == m_layerForScrollCorner)
+    return m_showDebugBorders;
+
+  return false;
+}
+
 float RenderLayerCompositor::deviceScaleFactor() const {
   Frame* frame = m_renderView->frameView()->frame();
   if (!frame)

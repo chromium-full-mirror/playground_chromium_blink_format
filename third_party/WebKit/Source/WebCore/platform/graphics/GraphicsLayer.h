@@ -410,10 +410,10 @@ class GraphicsLayer {
   }
 
   bool showDebugBorders() const {
-    return m_client ? m_client->showDebugBorders() : false;
+    return m_client ? m_client->showDebugBorders(this) : false;
   }
   bool showRepaintCounter() const {
-    return m_client ? m_client->showRepaintCounter() : false;
+    return m_client ? m_client->showRepaintCounter(this) : false;
   }
 
   void updateDebugIndicators();

@@ -1070,8 +1070,8 @@ class WebView : public IWebView,
                              WebCore::GraphicsContext&,
                              WebCore::GraphicsLayerPaintingPhase,
                              const WebCore::IntRect& inClip);
-  virtual bool showDebugBorders() const;
-  virtual bool showRepaintCounter() const;
+  virtual bool showDebugBorders(const WebCore::GraphicsLayer*) const;
+  virtual bool showRepaintCounter(const WebCore::GraphicsLayer*) const;
 
   // CACFLayerTreeHostClient
   virtual void flushPendingGraphicsLayerChanges();
