@@ -445,7 +445,7 @@ class FrameLoaderClient {
   }
 
 #if ENABLE(WEB_INTENTS)
-  virtual void dispatchIntent(PassRefPtr<IntentRequest> intentRequest) {}
+  virtual void dispatchIntent(PassRefPtr<IntentRequest>) = 0;
 #endif
 };
 
