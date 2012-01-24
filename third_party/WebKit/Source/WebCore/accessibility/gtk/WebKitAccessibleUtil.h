@@ -30,6 +30,10 @@ class AccessibilityObject;
 class IntRect;
 }
 
+AtkAttributeSet* addToAtkAttributeSet(AtkAttributeSet*,
+                                      const char* name,
+                                      const char* value);
+
 void contentsRelativeToAtkCoordinateType(WebCore::AccessibilityObject*,
                                          AtkCoordType,
                                          WebCore::IntRect,
