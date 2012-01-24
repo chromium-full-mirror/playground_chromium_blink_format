@@ -38,7 +38,7 @@ class TestNode : public RedBlackTree<TestNode, char>::Node {
  public:
   TestNode(char key, unsigned value) : m_key(key), m_value(value) {}
 
-  char key() { return m_key }
+  char key() { return m_key; }
 
   char m_key;
   unsigned m_value;
