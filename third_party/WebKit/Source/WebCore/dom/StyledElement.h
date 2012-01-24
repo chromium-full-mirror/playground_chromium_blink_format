@@ -80,14 +80,10 @@ class StyledElement : public Element {
   void invalidateStyleAttribute();
 
   CSSMutableStyleDeclaration* inlineStyleDecl() const {
-    return attributeMap() ? attributeMap()->inlineStyleDecl() : 0;
+    return m_inlineStyleDecl.get();
   }
-  CSSMutableStyleDeclaration* ensureInlineStyleDecl() {
-    return attributes(false)->ensureInlineStyleDecl();
-  }
-  virtual CSSStyleDeclaration* style() OVERRIDE {
-    return ensureInlineStyleDecl();
-  }
+  CSSMutableStyleDeclaration* ensureInlineStyleDecl();
+  virtual CSSStyleDeclaration* style() OVERRIDE;
 
   const SpaceSplitString& classNames() const;
 
@@ -117,11 +113,11 @@ class StyledElement : public Element {
  private:
   void createMappedDecl(Attribute*);
 
+  void createInlineStyleDecl();
+  void destroyInlineStyleDecl();
   virtual void updateStyleAttribute() const;
-  void destroyInlineStyleDecl() {
-    if (attributeMap())
-      attributeMap()->destroyInlineStyleDecl();
-  }
+
+  RefPtr<CSSMutableStyleDeclaration> m_inlineStyleDecl;
 };
 
 inline const SpaceSplitString& StyledElement::classNames() const {
