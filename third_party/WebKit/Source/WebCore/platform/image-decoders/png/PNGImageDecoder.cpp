@@ -224,7 +224,11 @@ bool PNGImageDecoder::setFailed() {
   return ImageDecoder::setFailed();
 }
 
-static ColorProfile readColorProfile(png_structp png, png_infop info) {
+static void readColorProfile(png_structp png,
+                             png_infop info,
+                             ColorProfile& colorProfile) {
+  ASSERT(colorProfile.isEmpty());
+
 #ifdef PNG_iCCP_SUPPORTED
   char* profileName;
   int compressionType;
@@ -234,14 +238,23 @@ static ColorProfile readColorProfile(png_structp png, png_infop info) {
   png_bytep profile;
 #endif
   png_uint_32 profileLength;
-  if (png_get_iCCP(png, info, &profileName, &compressionType, &profile,
-                   &profileLength)) {
-    ColorProfile colorProfile;
-    colorProfile.append(profile, profileLength);
-    return colorProfile;
-  }
+  if (!png_get_iCCP(png, info, &profileName, &compressionType, &profile,
+                    &profileLength))
+    return;
+
+  // Only accept RGB color profiles from input class devices.
+  bool ignoreProfile = false;
+  char* profileData = reinterpret_cast<char*>(profile);
+  if (profileLength < ImageDecoder::iccColorProfileHeaderLength)
+    ignoreProfile = true;
+  else if (!ImageDecoder::rgbColorProfile(profileData, profileLength))
+    ignoreProfile = true;
+  else if (!ImageDecoder::inputDeviceColorProfile(profileData, profileLength))
+    ignoreProfile = true;
+
+  if (!ignoreProfile)
+    colorProfile.append(profileData, profileLength);
 #endif
-  return ColorProfile();
 }
 
 void PNGImageDecoder::headerAvailable() {
@@ -287,7 +300,7 @@ void PNGImageDecoder::headerAvailable() {
     // the color profile or we'd need to decode into a gray-scale image buffer
     // and
     // hand that to CoreGraphics.
-    m_colorProfile = readColorProfile(png, info);
+    readColorProfile(png, info, m_colorProfile);
   }
 
   // The options we set here match what Mozilla does.
