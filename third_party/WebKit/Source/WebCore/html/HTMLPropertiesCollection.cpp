@@ -55,11 +55,11 @@ static inline bool compareTreeOrder(Node* node1, Node* node2) {
 }
 
 PassOwnPtr<HTMLPropertiesCollection> HTMLPropertiesCollection::create(
-    PassRefPtr<Node> itemNode) {
+    Node* itemNode) {
   return adoptPtr(new HTMLPropertiesCollection(itemNode));
 }
 
-HTMLPropertiesCollection::HTMLPropertiesCollection(PassRefPtr<Node> itemNode)
+HTMLPropertiesCollection::HTMLPropertiesCollection(Node* itemNode)
     : HTMLCollection(itemNode, ItemProperties),
       m_propertyNames(DOMStringList::create()) {}
 
