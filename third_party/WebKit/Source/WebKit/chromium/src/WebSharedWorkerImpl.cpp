@@ -357,15 +357,6 @@ void WebSharedWorkerImpl::connectTask(ScriptExecutionContext* context,
   workerContext->dispatchEvent(createConnectEvent(port));
 }
 
-void WebSharedWorkerImpl::startWorkerContext(const WebURL& url,
-                                             const WebString& name,
-                                             const WebString& userAgent,
-                                             const WebString& sourceCode,
-                                             long long cacheId) {
-  startWorkerContext(url, name, userAgent, sourceCode, "",
-                     WebContentSecurityPolicyTypeReportOnly, cacheId);
-}
-
 void WebSharedWorkerImpl::startWorkerContext(
     const WebURL& url,
     const WebString& name,
