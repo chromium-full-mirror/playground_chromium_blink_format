@@ -244,9 +244,8 @@ String HTMLEmbedElement::itemValueText() const {
   return getURLAttribute(srcAttr);
 }
 
-void HTMLEmbedElement::setItemValueText(const String& value,
-                                        ExceptionCode& ec) {
-  setAttribute(srcAttr, value, ec);
+void HTMLEmbedElement::setItemValueText(const String& value, ExceptionCode&) {
+  setAttribute(srcAttr, value);
 }
 #endif
 }

@@ -595,9 +595,8 @@ String HTMLAnchorElement::itemValueText() const {
   return getURLAttribute(hrefAttr);
 }
 
-void HTMLAnchorElement::setItemValueText(const String& value,
-                                         ExceptionCode& ec) {
-  setAttribute(hrefAttr, value, ec);
+void HTMLAnchorElement::setItemValueText(const String& value, ExceptionCode&) {
+  setAttribute(hrefAttr, value);
 }
 #endif
 

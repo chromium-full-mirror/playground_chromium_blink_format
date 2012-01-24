@@ -3761,9 +3761,8 @@ String HTMLMediaElement::itemValueText() const {
   return getURLAttribute(srcAttr);
 }
 
-void HTMLMediaElement::setItemValueText(const String& value,
-                                        ExceptionCode& ec) {
-  setAttribute(srcAttr, value, ec);
+void HTMLMediaElement::setItemValueText(const String& value, ExceptionCode&) {
+  setAttribute(srcAttr, value);
 }
 #endif
 

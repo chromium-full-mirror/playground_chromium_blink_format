@@ -116,9 +116,8 @@ String HTMLSourceElement::itemValueText() const {
   return getURLAttribute(srcAttr);
 }
 
-void HTMLSourceElement::setItemValueText(const String& value,
-                                         ExceptionCode& ec) {
-  setAttribute(srcAttr, value, ec);
+void HTMLSourceElement::setItemValueText(const String& value, ExceptionCode&) {
+  setAttribute(srcAttr, value);
 }
 #endif
 }

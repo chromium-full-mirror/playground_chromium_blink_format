@@ -358,9 +358,8 @@ String HTMLTrackElement::itemValueText() const {
   return getURLAttribute(srcAttr);
 }
 
-void HTMLTrackElement::setItemValueText(const String& value,
-                                        ExceptionCode& ec) {
-  setAttribute(srcAttr, value, ec);
+void HTMLTrackElement::setItemValueText(const String& value, ExceptionCode&) {
+  setAttribute(srcAttr, value);
 }
 #endif
 }
