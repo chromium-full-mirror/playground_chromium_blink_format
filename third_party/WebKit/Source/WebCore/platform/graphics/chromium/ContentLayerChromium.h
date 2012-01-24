@@ -56,6 +56,7 @@ class ContentLayerChromium : public TiledLayerChromium {
 
   void clearDelegate() { m_delegate = 0; }
 
+  virtual bool drawsContent() const;
   virtual void paintContentsIfDirty();
   virtual void idlePaintContentsIfDirty();
 
