@@ -348,6 +348,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   }
   virtual bool isRequiredFormControl() const;
   virtual bool recalcWillValidate() const;
+  virtual void requiredAttributeChanged() OVERRIDE;
 
   void updateType();
 
