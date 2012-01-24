@@ -44,7 +44,7 @@ DataTransferItemListQt::DataTransferItemListQt(PassRefPtr<Clipboard> owner,
                                                ScriptExecutionContext* context)
     : m_owner(clipboard), m_context(context) {}
 
-size_t DataTransferItemListQt::length() {
+size_t DataTransferItemListQt::length() const {
   if (m_owner->policy() == ClipboardNumb)
     return 0;
 

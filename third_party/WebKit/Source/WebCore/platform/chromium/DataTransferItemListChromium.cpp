@@ -58,7 +58,7 @@ DataTransferItemListChromium::DataTransferItemListChromium(
     ScriptExecutionContext* context)
     : m_owner(owner), m_context(context) {}
 
-size_t DataTransferItemListChromium::length() {
+size_t DataTransferItemListChromium::length() const {
   if (m_owner->policy() == ClipboardNumb)
     return 0;
   clipboardChromium()->mayUpdateItems(m_items);
