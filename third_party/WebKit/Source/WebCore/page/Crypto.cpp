@@ -39,8 +39,9 @@ namespace {
 
 bool isIntegerArray(ArrayBufferView* array) {
   return array->isByteArray() || array->isUnsignedByteArray() ||
-         array->isShortArray() || array->isUnsignedShortArray() ||
-         array->isIntArray() || array->isUnsignedIntArray();
+         array->isUnsignedByteClampedArray() || array->isShortArray() ||
+         array->isUnsignedShortArray() || array->isIntArray() ||
+         array->isUnsignedIntArray();
 }
 }
 
