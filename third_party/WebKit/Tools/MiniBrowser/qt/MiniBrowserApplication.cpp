@@ -187,7 +187,7 @@ void MiniBrowserApplication::sendTouchEvent(BrowserWindow* browserWindow) {
   }
 
   m_pendingFakeTouchEventCount++;
-  QWindowSystemInterface::handleTouchEvent(browserWindow, QEvent::None, device,
+  QWindowSystemInterface::handleTouchEvent(browserWindow, device,
                                            m_touchPoints.values());
 
   if (!m_windowOptions.useTraditionalDesktopBehavior())
