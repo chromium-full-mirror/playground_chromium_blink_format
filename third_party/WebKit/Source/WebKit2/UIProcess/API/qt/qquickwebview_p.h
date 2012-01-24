@@ -44,7 +44,7 @@ class PlatformWebView;
 }
 
 namespace WebKit {
-class QtNetworkRequestData;
+class QtRefCountedNetworkRequestData;
 }
 
 namespace WTF {
@@ -273,7 +273,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
       QDeclarativeListProperty<QQuickUrlSchemeDelegate>*);
   QDeclarativeListProperty<QQuickUrlSchemeDelegate> schemeDelegates();
   void invokeApplicationSchemeHandler(
-      WTF::PassRefPtr<WebKit::QtNetworkRequestData>);
+      WTF::PassRefPtr<WebKit::QtRefCountedNetworkRequestData>);
   void sendApplicationSchemeReply(QQuickNetworkReply*);
 
  public Q_SLOTS:

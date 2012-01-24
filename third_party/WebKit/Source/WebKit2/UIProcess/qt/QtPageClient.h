@@ -53,7 +53,8 @@ class QtPageClient : public WebKit::PageClient {
   virtual void didRelaunchProcess();
   virtual PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
   virtual void handleDownloadRequest(DownloadProxy*);
-  virtual void handleApplicationSchemeRequest(PassRefPtr<QtNetworkRequestData>);
+  virtual void handleApplicationSchemeRequest(
+      PassRefPtr<QtRefCountedNetworkRequestData>);
   virtual void handleAuthenticationRequiredRequest(
       const String& hostname,
       const String& realm,

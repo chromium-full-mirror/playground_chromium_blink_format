@@ -34,6 +34,7 @@
 #include "WebPreferences.h"
 
 #include "qquicknetworkreply_p.h"
+#include "qquicknetworkrequest_p.h"
 #include "qquickwebpage_p_p.h"
 #include "qquickwebview_p_p.h"
 #include "qwebdownloaditem_p_p.h"
@@ -838,16 +839,18 @@ QQuickWebViewExperimental::schemeDelegates() {
 }
 
 void QQuickWebViewExperimental::invokeApplicationSchemeHandler(
-    PassRefPtr<QtNetworkRequestData> request) {
+    PassRefPtr<QtRefCountedNetworkRequestData> request) {
+  RefPtr<QtRefCountedNetworkRequestData> req = request;
   const QObjectList children = schemeParent->children();
   for (int index = 0; index < children.count(); index++) {
     QQuickUrlSchemeDelegate* delegate =
         qobject_cast<QQuickUrlSchemeDelegate*>(children.at(index));
     if (!delegate)
       continue;
-    if (!delegate->scheme().compare(QString(request->m_scheme),
+    if (!delegate->scheme().compare(QString(req->data().m_scheme),
                                     Qt::CaseInsensitive)) {
-      delegate->reply()->setNetworkRequestData(request);
+      delegate->request()->setNetworkRequestData(req);
+      delegate->reply()->setNetworkRequestData(req);
       emit delegate->receivedRequest();
       return;
     }
