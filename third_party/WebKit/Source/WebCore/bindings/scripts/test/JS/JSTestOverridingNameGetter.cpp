@@ -248,7 +248,8 @@ jsTestOverridingNameGetterPrototypeFunctionAnotherFunction(ExecState* exec) {
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).isEmpty()
           ? UString()
           : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)
-                .toString(exec)));
+                .toString(exec)
+                ->value(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   impl->anotherFunction(str);

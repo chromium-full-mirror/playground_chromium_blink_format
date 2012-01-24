@@ -135,14 +135,16 @@ JSTestInterfaceConstructor::constructJSTestInterface(ExecState* exec) {
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).isEmpty()
           ? UString()
           : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)
-                .toString(exec)));
+                .toString(exec)
+                ->value(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   const String& str2(ustringToString(
       MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined).isEmpty()
           ? UString()
           : MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined)
-                .toString(exec)));
+                .toString(exec)
+                ->value(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   ScriptExecutionContext* context = jsConstructor->scriptExecutionContext();
@@ -341,7 +343,8 @@ void setJSTestInterfaceSupplementalStr2(ExecState* exec,
   TestInterface* impl = static_cast<TestInterface*>(castedThis->impl());
   TestSupplemental::setSupplementalStr2(
       impl,
-      ustringToString(value.isEmpty() ? UString() : value.toString(exec)));
+      ustringToString(value.isEmpty() ? UString()
+                                      : value.toString(exec)->value(exec)));
 }
 
 #endif
@@ -399,7 +402,8 @@ jsTestInterfacePrototypeFunctionSupplementalMethod2(ExecState* exec) {
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).isEmpty()
           ? UString()
           : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)
-                .toString(exec)));
+                .toString(exec)
+                ->value(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   TestObj* objArg(

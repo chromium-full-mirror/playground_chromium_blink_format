@@ -121,7 +121,7 @@ JSTestEventConstructorConstructor::constructJSTestEventConstructor(
             exec, "Constructor associated execution context is unavailable"));
 
   AtomicString eventType =
-      ustringToAtomicString(exec->argument(0).toString(exec));
+      ustringToAtomicString(exec->argument(0).toString(exec)->value(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 

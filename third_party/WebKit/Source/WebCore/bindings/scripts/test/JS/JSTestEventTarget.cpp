@@ -332,7 +332,7 @@ jsTestEventTargetPrototypeFunctionAddEventListener(ExecState* exec) {
   if (!listener.isObject())
     return JSValue::encode(jsUndefined());
   impl->addEventListener(
-      ustringToAtomicString(exec->argument(0).toString(exec)),
+      ustringToAtomicString(exec->argument(0).toString(exec)->value(exec)),
       JSEventListener::create(asObject(listener), castedThis, false,
                               currentWorld(exec)),
       exec->argument(2).toBoolean(exec));
@@ -354,7 +354,7 @@ jsTestEventTargetPrototypeFunctionRemoveEventListener(ExecState* exec) {
   if (!listener.isObject())
     return JSValue::encode(jsUndefined());
   impl->removeEventListener(
-      ustringToAtomicString(exec->argument(0).toString(exec)),
+      ustringToAtomicString(exec->argument(0).toString(exec)->value(exec)),
       JSEventListener::create(asObject(listener), castedThis, false,
                               currentWorld(exec))
           .get(),

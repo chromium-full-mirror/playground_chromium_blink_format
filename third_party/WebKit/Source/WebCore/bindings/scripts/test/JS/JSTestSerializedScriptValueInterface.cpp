@@ -120,7 +120,8 @@ EncodedJSValue JSC_HOST_CALL JSTestSerializedScriptValueInterfaceConstructor::
       MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).isEmpty()
           ? UString()
           : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)
-                .toString(exec)));
+                .toString(exec)
+                ->value(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   RefPtr<SerializedScriptValue> value(SerializedScriptValue::create(
