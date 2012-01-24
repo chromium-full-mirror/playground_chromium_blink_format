@@ -55,9 +55,11 @@ void ScrollbarThemeGtk::updateThemeProperties() {
       m_context, "min-slider-length", &m_minThumbLength, "slider-width",
       &m_thumbFatness, "trough-border", &m_troughBorderWidth, "stepper-size",
       &m_stepperSize, "stepper-spacing", &m_stepperSpacing,
-      "trough-under-steppers", &m_troughUnderSteppers,
-      "has-secondary-backward-stepper", &m_hasBackButtonEndPart,
-      "has-secondary-forward-stepper", &m_hasForwardButtonStartPart, NULL);
+      "trough-under-steppers", &m_troughUnderSteppers, "has-backward-stepper",
+      &m_hasBackButtonStartPart, "has-forward-stepper",
+      &m_hasForwardButtonEndPart, "has-secondary-backward-stepper",
+      &m_hasBackButtonEndPart, "has-secondary-forward-stepper",
+      &m_hasForwardButtonStartPart, NULL);
   updateScrollbarsFrameThickness();
 }
 
