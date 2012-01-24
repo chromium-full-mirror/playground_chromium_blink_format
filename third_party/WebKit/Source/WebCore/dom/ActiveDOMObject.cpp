@@ -39,7 +39,7 @@ ContextDestructionObserver::ContextDestructionObserver(
   if (!m_scriptExecutionContext)
     return;
 
-  ASSERT(m_scriptExecutionContext->isContextThread() && 1);
+  ASSERT(m_scriptExecutionContext->isContextThread());
   m_scriptExecutionContext->didCreateDestructionObserver(this);
 }
 
@@ -47,7 +47,7 @@ ContextDestructionObserver::~ContextDestructionObserver() {
   if (!m_scriptExecutionContext)
     return;
 
-  ASSERT(m_scriptExecutionContext->isContextThread() && 2);
+  ASSERT(m_scriptExecutionContext->isContextThread());
   m_scriptExecutionContext->willDestroyDestructionObserver(this);
 }
 
@@ -62,7 +62,7 @@ ActiveDOMObject::ActiveDOMObject(ScriptExecutionContext* scriptExecutionContext,
   if (!m_scriptExecutionContext)
     return;
 
-  ASSERT(m_scriptExecutionContext->isContextThread() && 3);
+  ASSERT(m_scriptExecutionContext->isContextThread());
   m_scriptExecutionContext->didCreateActiveDOMObject(this, upcastPointer);
 }
 
@@ -70,7 +70,7 @@ ActiveDOMObject::~ActiveDOMObject() {
   if (!m_scriptExecutionContext)
     return;
 
-  ASSERT(m_scriptExecutionContext->isContextThread() && 4);
+  ASSERT(m_scriptExecutionContext->isContextThread());
   m_scriptExecutionContext->willDestroyActiveDOMObject(this);
 }
 

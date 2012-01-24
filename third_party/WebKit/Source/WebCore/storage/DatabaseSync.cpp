@@ -55,7 +55,7 @@ PassRefPtr<DatabaseSync> DatabaseSync::openDatabaseSync(
     unsigned long estimatedSize,
     PassRefPtr<DatabaseCallback> creationCallback,
     ExceptionCode& ec) {
-  ASSERT(context->isContextThread() && 20);
+  ASSERT(context->isContextThread());
 
   if (!DatabaseTracker::tracker().canEstablishDatabase(
           context, name, displayName, estimatedSize)) {
@@ -100,7 +100,7 @@ DatabaseSync::DatabaseSync(ScriptExecutionContext* context,
                        SyncDatabase) {}
 
 DatabaseSync::~DatabaseSync() {
-  ASSERT(m_scriptExecutionContext->isContextThread() && 21);
+  ASSERT(m_scriptExecutionContext->isContextThread());
 
   if (opened()) {
     DatabaseTracker::tracker().removeOpenDatabase(this);
@@ -113,7 +113,7 @@ void DatabaseSync::changeVersion(
     const String& newVersion,
     PassRefPtr<SQLTransactionSyncCallback> changeVersionCallback,
     ExceptionCode& ec) {
-  ASSERT(m_scriptExecutionContext->isContextThread() && 22);
+  ASSERT(m_scriptExecutionContext->isContextThread());
 
   if (sqliteDatabase().transactionInProgress()) {
     reportChangeVersionResult(1, SQLException::DATABASE_ERR, 0);
@@ -191,7 +191,7 @@ void DatabaseSync::runTransaction(
     PassRefPtr<SQLTransactionSyncCallback> callback,
     bool readOnly,
     ExceptionCode& ec) {
-  ASSERT(m_scriptExecutionContext->isContextThread() && 23);
+  ASSERT(m_scriptExecutionContext->isContextThread());
 
   if (sqliteDatabase().transactionInProgress()) {
     setLastErrorMessage(
