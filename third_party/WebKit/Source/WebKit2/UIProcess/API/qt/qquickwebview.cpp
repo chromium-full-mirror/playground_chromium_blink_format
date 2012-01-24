@@ -881,7 +881,6 @@ QQuickWebView::QQuickWebView(QQuickItem* parent)
       m_experimental(new QQuickWebViewExperimental(this)) {
   Q_D(QQuickWebView);
   d->initialize();
-  d->initializeTouch(this);
 }
 
 QQuickWebView::QQuickWebView(WKContextRef contextRef,
