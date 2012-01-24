@@ -47,9 +47,7 @@ using namespace std;
 namespace WebCore {
 
 RenderInline::RenderInline(Node* node)
-    : RenderBoxModelObject(node),
-      m_lineHeight(-1),
-      m_alwaysCreateLineBoxes(false) {
+    : RenderBoxModelObject(node), m_alwaysCreateLineBoxes(false) {
   setChildrenInline(true);
 }
 
@@ -148,8 +146,6 @@ void RenderInline::styleDidChange(StyleDifference diff,
     currCont->setStyle(newStyle);
     currCont->setContinuation(nextCont);
   }
-
-  m_lineHeight = -1;
 
   if (!m_alwaysCreateLineBoxes) {
     bool alwaysCreateLineBoxes =
@@ -1531,10 +1527,7 @@ LayoutUnit RenderInline::lineHeight(
       return s->computedLineHeight();
   }
 
-  if (m_lineHeight == -1)
-    m_lineHeight = style()->computedLineHeight();
-
-  return m_lineHeight;
+  return style()->computedLineHeight();
 }
 
 LayoutUnit RenderInline::baselinePosition(
