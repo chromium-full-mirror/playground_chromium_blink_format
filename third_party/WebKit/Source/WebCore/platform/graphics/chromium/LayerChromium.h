@@ -238,6 +238,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   // For layers that may do updating outside the compositor's control (i.e.
   // plugin layers), this information
   // is not available and the update rect will remain empty.
+  // Note this rect is in layer space (not content space).
   FloatRect m_updateRect;
 
   RefPtr<LayerChromium> m_maskLayer;
