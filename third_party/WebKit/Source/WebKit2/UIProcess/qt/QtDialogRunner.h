@@ -50,6 +50,9 @@ class QtDialogRunner : public QEventLoop {
                              const QString& hostname,
                              const QString& realm,
                              const QString& prefilledUsername);
+  bool initForCertificateVerification(QDeclarativeComponent*,
+                                      QQuickItem*,
+                                      const QString& hostname);
 
   QQuickItem* dialog() const { return m_dialog.get(); }
 

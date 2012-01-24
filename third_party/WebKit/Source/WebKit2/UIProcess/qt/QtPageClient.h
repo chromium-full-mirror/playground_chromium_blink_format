@@ -60,6 +60,8 @@ class QtPageClient : public WebKit::PageClient {
       const String& prefilledUsername,
       String& username,
       String& password);
+  virtual void handleCertificateVerificationRequest(const String& hostname,
+                                                    bool& ignoreErrors);
 
   virtual void displayView();
   virtual void scrollView(const WebCore::IntRect& scrollRect,

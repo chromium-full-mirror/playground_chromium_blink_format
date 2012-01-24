@@ -337,7 +337,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                      const String& prefilledUsername,
                                      String& username,
                                      String& password);
-#endif
+  void certificateVerificationRequest(const String& hostname,
+                                      bool& ignoreErrors);
+#endif  // PLATFORM(QT).
 
 #if PLATFORM(QT)
   void setComposition(const String& text,

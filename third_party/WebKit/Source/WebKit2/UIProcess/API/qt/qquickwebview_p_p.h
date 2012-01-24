@@ -107,6 +107,7 @@ class QQuickWebViewPrivate {
                                            const QString& prefilledUsername,
                                            QString& username,
                                            QString& password);
+  bool handleCertificateVerificationRequest(const QString& hostname);
 
   void setUseTraditionalDesktopBehaviour(bool enable);
   void setViewInAttachedProperties(QObject*);
@@ -161,6 +162,7 @@ class QQuickWebViewPrivate {
   QDeclarativeComponent* confirmDialog;
   QDeclarativeComponent* promptDialog;
   QDeclarativeComponent* authenticationDialog;
+  QDeclarativeComponent* certificateVerificationDialog;
   QDeclarativeComponent* itemSelector;
 
   WebCore::ViewportArguments viewportArguments;
