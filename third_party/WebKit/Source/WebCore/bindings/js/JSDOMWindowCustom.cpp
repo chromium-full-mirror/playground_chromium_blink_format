@@ -554,7 +554,7 @@ void JSDOMWindow::setLocation(ExecState* exec, JSValue value) {
   }
 #endif
 
-  UString locationString = value.toString(exec);
+  UString locationString = value.toString(exec)->value(exec);
   if (exec->hadException())
     return;
 
@@ -603,7 +603,8 @@ JSValue JSDOMWindow::open(ExecState* exec) {
   AtomicString frameName =
       exec->argument(1).isUndefinedOrNull()
           ? "_blank"
-          : ustringToAtomicString(exec->argument(1).toString(exec));
+          : ustringToAtomicString(
+                exec->argument(1).toString(exec)->value(exec));
   if (exec->hadException())
     return jsUndefined();
   String windowFeaturesString =
@@ -779,7 +780,7 @@ JSValue JSDOMWindow::addEventListener(ExecState* exec) {
     return jsUndefined();
 
   impl()->addEventListener(
-      ustringToAtomicString(exec->argument(0).toString(exec)),
+      ustringToAtomicString(exec->argument(0).toString(exec)->value(exec)),
       JSEventListener::create(asObject(listener), this, false,
                               currentWorld(exec)),
       exec->argument(2).toBoolean(exec));
@@ -796,7 +797,7 @@ JSValue JSDOMWindow::removeEventListener(ExecState* exec) {
     return jsUndefined();
 
   impl()->removeEventListener(
-      ustringToAtomicString(exec->argument(0).toString(exec)),
+      ustringToAtomicString(exec->argument(0).toString(exec)->value(exec)),
       JSEventListener::create(asObject(listener), this, false,
                               currentWorld(exec))
           .get(),

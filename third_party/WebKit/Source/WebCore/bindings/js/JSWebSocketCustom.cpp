@@ -64,7 +64,8 @@ JSWebSocketConstructor::constructJSWebSocket(ExecState* exec) {
   if (!exec->argumentCount())
     return throwVMError(exec, createSyntaxError(exec, "Not enough arguments"));
 
-  String urlString = ustringToString(exec->argument(0).toString(exec));
+  String urlString =
+      ustringToString(exec->argument(0).toString(exec)->value(exec));
   if (exec->hadException())
     return throwVMError(exec, createSyntaxError(exec, "wrong URL"));
   RefPtr<WebSocket> webSocket = WebSocket::create(context);
@@ -77,15 +78,16 @@ JSWebSocketConstructor::constructJSWebSocket(ExecState* exec) {
       Vector<String> protocols;
       JSArray* protocolsArray = asArray(protocolsValue);
       for (unsigned i = 0; i < protocolsArray->length(); ++i) {
-        String protocol =
-            ustringToString(protocolsArray->getIndex(i).toString(exec));
+        String protocol = ustringToString(
+            protocolsArray->getIndex(i).toString(exec)->value(exec));
         if (exec->hadException())
           return JSValue::encode(JSValue());
         protocols.append(protocol);
       }
       webSocket->connect(urlString, protocols, ec);
     } else {
-      String protocol = ustringToString(protocolsValue.toString(exec));
+      String protocol =
+          ustringToString(protocolsValue.toString(exec)->value(exec));
       if (exec->hadException())
         return JSValue::encode(JSValue());
       webSocket->connect(urlString, protocol, ec);
@@ -108,7 +110,7 @@ JSValue JSWebSocket::send(ExecState* exec) {
   else if (message.inherits(&JSBlob::s_info))
     result = impl()->send(toBlob(message), ec);
   else {
-    String stringMessage = ustringToString(message.toString(exec));
+    String stringMessage = ustringToString(message.toString(exec)->value(exec));
     if (exec->hadException())
       return jsUndefined();
     result = impl()->send(stringMessage, ec);
@@ -139,7 +141,7 @@ JSValue JSWebSocket::close(ExecState* exec) {
       x = clampTo(x, minValue, maxValue);
     code = clampToInteger(x);
     if (argumentCount >= 2) {
-      reason = ustringToString(exec->argument(1).toString(exec));
+      reason = ustringToString(exec->argument(1).toString(exec)->value(exec));
       if (exec->hadException()) {
         setDOMException(exec, SYNTAX_ERR);
         return jsUndefined();

@@ -236,10 +236,6 @@ double JSString::toNumber(ExecState* exec) const {
   return jsToNumber(value(exec));
 }
 
-UString JSString::toString(ExecState* exec) const {
-  return value(exec);
-}
-
 inline StringObject* StringObject::create(ExecState* exec,
                                           JSGlobalObject* globalObject,
                                           JSString* string) {

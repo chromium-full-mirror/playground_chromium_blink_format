@@ -49,17 +49,13 @@ class ErrorInstance : public JSNonFinalObject {
     instance->finishCreation(globalData, message);
     return instance;
   }
+
   static ErrorInstance* create(ExecState* exec,
                                Structure* structure,
                                JSValue message) {
-    if (message.isUndefined()) {
-      ErrorInstance* instance =
-          new (NotNull, allocateCell<ErrorInstance>(*exec->heap()))
-              ErrorInstance(exec->globalData(), structure);
-      instance->finishCreation(exec->globalData(), UString());
-      return instance;
-    }
-    return create(exec->globalData(), structure, message.toString(exec));
+    return create(exec->globalData(), structure,
+                  message.isUndefined() ? UString()
+                                        : message.toString(exec)->value(exec));
   }
 
   bool appendSourceToMessage() { return m_appendSourceToMessage; }

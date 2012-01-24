@@ -166,7 +166,8 @@ void NPRuntimeObjectMap::convertJSValueToNPVariant(ExecState* exec,
   }
 
   if (value.isString()) {
-    NPString npString = createNPString(value.toString(exec).utf8());
+    NPString npString =
+        createNPString(value.toString(exec)->value(exec).utf8());
     STRINGN_TO_NPVARIANT(npString.UTF8Characters, npString.UTF8Length, variant);
     return;
   }

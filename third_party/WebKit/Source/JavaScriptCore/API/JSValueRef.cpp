@@ -297,7 +297,7 @@ JSStringRef JSValueToStringCopy(JSContextRef ctx,
   JSValue jsValue = toJS(exec, value);
 
   RefPtr<OpaqueJSString> stringRef(
-      OpaqueJSString::create(jsValue.toString(exec)));
+      OpaqueJSString::create(jsValue.toString(exec)->value(exec)));
   if (exec->hadException()) {
     if (exception)
       *exception = toRef(exec, exec->exception());

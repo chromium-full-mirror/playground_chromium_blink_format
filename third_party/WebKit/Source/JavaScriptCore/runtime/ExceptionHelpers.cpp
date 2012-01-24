@@ -110,8 +110,9 @@ JSObject* createUndefinedVariableError(ExecState* exec,
 JSObject* createInvalidParamError(ExecState* exec,
                                   const char* op,
                                   JSValue value) {
-  UString errorMessage = makeUString(
-      "'", value.toString(exec), "' is not a valid argument for '", op, "'");
+  UString errorMessage =
+      makeUString("'", value.toString(exec)->value(exec),
+                  "' is not a valid argument for '", op, "'");
   JSObject* exception = createTypeError(exec, errorMessage);
   ASSERT(exception->isErrorInstance());
   static_cast<ErrorInstance*>(exception)->setAppendSourceToMessage();
@@ -119,8 +120,8 @@ JSObject* createInvalidParamError(ExecState* exec,
 }
 
 JSObject* createNotAConstructorError(ExecState* exec, JSValue value) {
-  UString errorMessage =
-      makeUString("'", value.toString(exec), "' is not a constructor");
+  UString errorMessage = makeUString("'", value.toString(exec)->value(exec),
+                                     "' is not a constructor");
   JSObject* exception = createTypeError(exec, errorMessage);
   ASSERT(exception->isErrorInstance());
   static_cast<ErrorInstance*>(exception)->setAppendSourceToMessage();
@@ -128,8 +129,8 @@ JSObject* createNotAConstructorError(ExecState* exec, JSValue value) {
 }
 
 JSObject* createNotAFunctionError(ExecState* exec, JSValue value) {
-  UString errorMessage =
-      makeUString("'", value.toString(exec), "' is not a function");
+  UString errorMessage = makeUString("'", value.toString(exec)->value(exec),
+                                     "' is not a function");
   JSObject* exception = createTypeError(exec, errorMessage);
   ASSERT(exception->isErrorInstance());
   static_cast<ErrorInstance*>(exception)->setAppendSourceToMessage();
@@ -138,7 +139,7 @@ JSObject* createNotAFunctionError(ExecState* exec, JSValue value) {
 
 JSObject* createNotAnObjectError(ExecState* exec, JSValue value) {
   UString errorMessage =
-      makeUString("'", value.toString(exec), "' is not an object");
+      makeUString("'", value.toString(exec)->value(exec), "' is not an object");
   JSObject* exception = createTypeError(exec, errorMessage);
   ASSERT(exception->isErrorInstance());
   static_cast<ErrorInstance*>(exception)->setAppendSourceToMessage();

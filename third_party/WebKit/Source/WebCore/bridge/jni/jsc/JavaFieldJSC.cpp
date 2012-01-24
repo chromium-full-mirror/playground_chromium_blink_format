@@ -91,8 +91,10 @@ jvalue JavaField::dispatchValueFromInstance(ExecState* exec,
         dispatchJNICall(exec, rootObject->nativeHandle(), fieldJInstance, false,
                         returnType, mid, args, result, 0, exceptionDescription);
         if (exceptionDescription)
-          throwError(exec,
-                     createError(exec, exceptionDescription.toString(exec)));
+          throwError(
+              exec,
+              createError(exec,
+                          exceptionDescription.toString(exec)->value(exec)));
       }
     }
   }
@@ -158,7 +160,7 @@ JSValue JavaField::valueFromInstance(ExecState* exec, const Instance* i) const {
 
   LOG(LiveConnect, "JavaField::valueFromInstance getting %s = %s",
       UString(name().impl()).utf8().data(),
-      jsresult.toString(exec).ascii().data());
+      jsresult.toString(exec)->value(exec).ascii().data());
 
   return jsresult;
 }
@@ -188,8 +190,10 @@ void JavaField::dispatchSetValueToInstance(ExecState* exec,
                         JavaTypeVoid, mid, args, result, 0,
                         exceptionDescription);
         if (exceptionDescription)
-          throwError(exec,
-                     createError(exec, exceptionDescription.toString(exec)));
+          throwError(
+              exec,
+              createError(exec,
+                          exceptionDescription.toString(exec)->value(exec)));
       }
     }
   }
@@ -204,7 +208,7 @@ void JavaField::setValueToInstance(ExecState* exec,
 
   LOG(LiveConnect, "JavaField::setValueToInstance setting value %s to %s",
       UString(name().impl()).utf8().data(),
-      aValue.toString(exec).ascii().data());
+      aValue.toString(exec)->value(exec).ascii().data());
 
   switch (m_type) {
     case JavaTypeArray:

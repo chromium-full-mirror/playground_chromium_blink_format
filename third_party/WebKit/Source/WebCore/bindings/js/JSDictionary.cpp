@@ -95,7 +95,7 @@ void JSDictionary::convertValue(ExecState* exec,
 void JSDictionary::convertValue(ExecState* exec,
                                 JSValue value,
                                 String& result) {
-  result = ustringToString(value.toString(exec));
+  result = ustringToString(value.toString(exec)->value(exec));
 }
 
 void JSDictionary::convertValue(ExecState* exec,

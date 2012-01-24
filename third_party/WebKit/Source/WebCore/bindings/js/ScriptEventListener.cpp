@@ -109,8 +109,9 @@ String eventListenerHandlerBody(Document* document,
   JSC::JSObject* jsFunction = jsListener->jsFunction(document);
   if (!jsFunction)
     return "";
-  return ustringToString(jsFunction->toString(
-      scriptStateFromNode(jsListener->isolatedWorld(), document)));
+  ScriptState* scriptState =
+      scriptStateFromNode(jsListener->isolatedWorld(), document);
+  return ustringToString(jsFunction->toString(scriptState)->value(scriptState));
 }
 
 bool eventListenerHandlerLocation(Document* document,

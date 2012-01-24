@@ -207,7 +207,7 @@ JSValue JavaInstance::invokeMethod(ExecState* exec,
                                     javaTypeFromClassName(javaClassName.data()),
                                     javaClassName.data());
     LOG(LiveConnect, "JavaInstance::invokeMethod arg[%d] = %s", i,
-        exec->argument(i).toString(exec).ascii().data());
+        exec->argument(i).toString(exec)->value(exec).ascii().data());
   }
 
   jvalue result;
@@ -231,7 +231,9 @@ JSValue JavaInstance::invokeMethod(ExecState* exec,
                         jMethod->isStatic(), jMethod->returnType(), methodId,
                         jArgs.data(), result, callingURL, exceptionDescription);
     if (exceptionDescription) {
-      throwError(exec, createError(exec, exceptionDescription.toString(exec)));
+      throwError(
+          exec,
+          createError(exec, exceptionDescription.toString(exec)->value(exec)));
       return jsUndefined();
     }
   }

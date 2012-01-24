@@ -80,7 +80,7 @@ bool JSDOMStringMap::putDelegate(ExecState* exec,
                                  const Identifier& propertyName,
                                  JSValue value,
                                  PutPropertySlot&) {
-  String stringValue = ustringToString(value.toString(exec));
+  String stringValue = ustringToString(value.toString(exec)->value(exec));
   if (exec->hadException())
     return false;
   ExceptionCode ec = 0;

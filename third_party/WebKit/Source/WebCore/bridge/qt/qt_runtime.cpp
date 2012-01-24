@@ -359,7 +359,7 @@ QVariant convertValueToQVariant(ExecState* exec,
         else
           dist = 6;
       } else {
-        UString str = value.toString(exec);
+        UString str = value.toString(exec)->value(exec);
         ret = QVariant(
             QChar(str.length() ? *(const ushort*)str.impl()->characters() : 0));
         if (type == String)
@@ -375,7 +375,7 @@ QVariant convertValueToQVariant(ExecState* exec,
           *distance = 1;
         return QString();
       } else {
-        UString ustring = value.toString(exec);
+        UString ustring = value.toString(exec)->value(exec);
         ret = QVariant(QString((const QChar*)ustring.impl()->characters(),
                                ustring.length()));
         if (type == String)
@@ -465,7 +465,7 @@ QVariant convertValueToQVariant(ExecState* exec,
         int len = rtarray->getLength();
         for (int i = 0; i < len; ++i) {
           JSValue val = rtarray->getConcreteArray()->valueAt(exec, i);
-          UString ustring = val.toString(exec);
+          UString ustring = val.toString(exec)->value(exec);
           QString qstring = QString((const QChar*)ustring.impl()->characters(),
                                     ustring.length());
 
@@ -480,7 +480,7 @@ QVariant convertValueToQVariant(ExecState* exec,
         int len = array->length();
         for (int i = 0; i < len; ++i) {
           JSValue val = array->get(exec, i);
-          UString ustring = val.toString(exec);
+          UString ustring = val.toString(exec)->value(exec);
           QString qstring = QString((const QChar*)ustring.impl()->characters(),
                                     ustring.length());
 
@@ -490,7 +490,7 @@ QVariant convertValueToQVariant(ExecState* exec,
         ret = QVariant(result);
       } else {
         // Make a single length array
-        UString ustring = value.toString(exec);
+        UString ustring = value.toString(exec)->value(exec);
         QString qstring = QString((const QChar*)ustring.impl()->characters(),
                                   ustring.length());
         QStringList result;
@@ -508,7 +508,7 @@ QVariant convertValueToQVariant(ExecState* exec,
                                   arr->length()));
         dist = 0;
       } else {
-        UString ustring = value.toString(exec);
+        UString ustring = value.toString(exec)->value(exec);
         ret = QVariant(QString((const QChar*)ustring.impl()->characters(),
                                ustring.length())
                            .toLatin1());
@@ -555,7 +555,7 @@ QVariant convertValueToQVariant(ExecState* exec,
         }
 #ifndef QT_NO_DATESTRING
       } else if (type == String) {
-        UString ustring = value.toString(exec);
+        UString ustring = value.toString(exec)->value(exec);
         QString qstring = QString((const QChar*)ustring.impl()->characters(),
                                   ustring.length());
 
@@ -606,7 +606,7 @@ QVariant convertValueToQVariant(ExecState* exec,
                         RegExpObject *re = static_cast<RegExpObject*>(object);
         */
         // Attempt to convert.. a bit risky
-        UString ustring = value.toString(exec);
+        UString ustring = value.toString(exec)->value(exec);
         QString qstring = QString((const QChar*)ustring.impl()->characters(),
                                   ustring.length());
 
@@ -628,7 +628,7 @@ QVariant convertValueToQVariant(ExecState* exec,
           qConvDebug() << "couldn't parse a JS regexp";
         }
       } else if (type == String) {
-        UString ustring = value.toString(exec);
+        UString ustring = value.toString(exec)->value(exec);
         QString qstring = QString((const QChar*)ustring.impl()->characters(),
                                   ustring.length());
 
@@ -1732,7 +1732,7 @@ EncodedJSValue QtRuntimeConnectionMethod::call(ExecState* exec) {
             funcObject = asObj;
           } else {
             // Convert it to a string
-            UString funcName = exec->argument(1).toString(exec);
+            UString funcName = exec->argument(1).toString(exec)->value(exec);
             Identifier funcIdent(exec, funcName);
 
             // ### DropAllLocks

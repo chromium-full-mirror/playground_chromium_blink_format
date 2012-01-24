@@ -71,7 +71,8 @@ JSValue JSClipboard::clearData(ExecState* exec) {
   }
 
   if (exec->argumentCount() == 1) {
-    clipboard->clearData(ustringToString(exec->argument(0).toString(exec)));
+    clipboard->clearData(
+        ustringToString(exec->argument(0).toString(exec)->value(exec)));
     return jsUndefined();
   }
 
@@ -92,7 +93,7 @@ JSValue JSClipboard::getData(ExecState* exec) {
 
   bool success;
   String result = clipboard->getData(
-      ustringToString(exec->argument(0).toString(exec)), success);
+      ustringToString(exec->argument(0).toString(exec)->value(exec)), success);
   if (!success)
     return jsUndefined();
 

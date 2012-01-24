@@ -344,7 +344,7 @@ int main(int argc, char** argv) {
 
         if (comp.complType() == Throw) {
           Value exVal = comp.value();
-          char* msg = exVal.toString(exec).ascii();
+          char* msg = exVal.toString(exec)->value(exec).ascii();
           int lineno = -1;
           if (exVal.type() == ObjectType) {
             Value lineVal =
