@@ -99,6 +99,9 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("closeWebInspector", &LayoutTestController::closeWebInspector);
   bindMethod("counterValueForElementById",
              &LayoutTestController::counterValueForElementById);
+#if ENABLE(POINTER_LOCK)
+  bindMethod("didLosePointerLock", &LayoutTestController::didLosePointerLock);
+#endif
   bindMethod("disableImageLoading", &LayoutTestController::disableImageLoading);
   bindMethod("display", &LayoutTestController::display);
   bindMethod("displayInvalidatedRegion",
@@ -236,6 +239,12 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::setMockGeolocationPosition);
   bindMethod("setPageVisibility", &LayoutTestController::setPageVisibility);
   bindMethod("setPluginsEnabled", &LayoutTestController::setPluginsEnabled);
+#if ENABLE(POINTER_LOCK)
+  bindMethod("setPointerLockWillFailAsynchronously",
+             &LayoutTestController::setPointerLockWillFailAsynchronously);
+  bindMethod("setPointerLockWillFailSynchronously",
+             &LayoutTestController::setPointerLockWillFailSynchronously);
+#endif
   bindMethod("setPopupBlockingEnabled",
              &LayoutTestController::setPopupBlockingEnabled);
   bindMethod("setPOSIXLocale", &LayoutTestController::setPOSIXLocale);
@@ -2410,3 +2419,25 @@ void LayoutTestController::setAudioData(const CppArgumentList& arguments,
 
   setShouldDumpAsAudio(true);
 }
+
+#if ENABLE(POINTER_LOCK)
+void LayoutTestController::didLosePointerLock(const CppArgumentList&,
+                                              CppVariant* result) {
+  m_shell->webViewHost()->didLosePointerLock();
+  result->setNull();
+}
+
+void LayoutTestController::setPointerLockWillFailAsynchronously(
+    const CppArgumentList&,
+    CppVariant* result) {
+  m_shell->webViewHost()->setPointerLockWillFailAsynchronously();
+  result->setNull();
+}
+
+void LayoutTestController::setPointerLockWillFailSynchronously(
+    const CppArgumentList&,
+    CppVariant* result) {
+  m_shell->webViewHost()->setPointerLockWillFailSynchronously();
+  result->setNull();
+}
+#endif
