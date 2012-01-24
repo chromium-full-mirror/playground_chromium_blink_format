@@ -240,7 +240,9 @@ void PageSerializer::serializeFrame(Frame* frame) {
     Element* element = toElement(node);
     // We have to process in-line style as it might contain some resources
     // (typically background images).
-    retrieveResourcesForCSSDeclaration(element->style());
+    if (element->isStyledElement())
+      retrieveResourcesForCSSDeclaration(
+          static_cast<StyledElement*>(element)->inlineStyleDecl());
 
     if (element->hasTagName(HTMLNames::imgTag)) {
       HTMLImageElement* imageElement = static_cast<HTMLImageElement*>(element);
@@ -332,7 +334,7 @@ void PageSerializer::retrieveResourcesForCSSRule(CSSStyleRule* rule) {
 }
 
 void PageSerializer::retrieveResourcesForCSSDeclaration(
-    CSSStyleDeclaration* styleDeclaration) {
+    CSSMutableStyleDeclaration* styleDeclaration) {
   if (!styleDeclaration)
     return;
 

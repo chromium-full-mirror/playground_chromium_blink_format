@@ -125,6 +125,8 @@ class CSSMutableStyleDeclaration : public CSSStyleDeclaration {
 
   virtual PassRefPtr<CSSMutableStyleDeclaration> copy() const;
 
+  using CSSStyleDeclaration::getPropertyCSSValue;
+
   bool setProperty(int propertyID, int value, bool important = false) {
     return setProperty(propertyID, value, important, true);
   }

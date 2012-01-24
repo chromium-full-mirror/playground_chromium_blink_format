@@ -128,10 +128,11 @@ class HTMLElementEquivalent {
     return !m_tagName || element->hasTagName(*m_tagName);
   }
   virtual bool hasAttribute() const { return false; }
-  virtual bool propertyExistsInStyle(CSSStyleDeclaration* style) const {
+  virtual bool propertyExistsInStyle(CSSMutableStyleDeclaration* style) const {
     return style && style->getPropertyCSSValue(m_propertyID);
   }
-  virtual bool valueIsPresentInStyle(Element*, CSSStyleDeclaration*) const;
+  virtual bool valueIsPresentInStyle(Element*,
+                                     CSSMutableStyleDeclaration*) const;
   virtual void addToStyle(Element*, EditingStyle*) const;
 
  protected:
@@ -164,7 +165,7 @@ HTMLElementEquivalent::HTMLElementEquivalent(CSSPropertyID id,
 
 bool HTMLElementEquivalent::valueIsPresentInStyle(
     Element* element,
-    CSSStyleDeclaration* style) const {
+    CSSMutableStyleDeclaration* style) const {
   RefPtr<CSSValue> value = style->getPropertyCSSValue(m_propertyID);
   return matches(element) && value && value->isPrimitiveValue() &&
          static_cast<CSSPrimitiveValue*>(value.get())->getIdent() ==
@@ -182,8 +183,9 @@ class HTMLTextDecorationEquivalent : public HTMLElementEquivalent {
       const QualifiedName& tagName) {
     return adoptPtr(new HTMLTextDecorationEquivalent(primitiveValue, tagName));
   }
-  virtual bool propertyExistsInStyle(CSSStyleDeclaration*) const;
-  virtual bool valueIsPresentInStyle(Element*, CSSStyleDeclaration*) const;
+  virtual bool propertyExistsInStyle(CSSMutableStyleDeclaration*) const;
+  virtual bool valueIsPresentInStyle(Element*,
+                                     CSSMutableStyleDeclaration*) const;
 
  private:
   HTMLTextDecorationEquivalent(int primitiveValue,
@@ -198,14 +200,14 @@ HTMLTextDecorationEquivalent::HTMLTextDecorationEquivalent(
 {}
 
 bool HTMLTextDecorationEquivalent::propertyExistsInStyle(
-    CSSStyleDeclaration* style) const {
+    CSSMutableStyleDeclaration* style) const {
   return style->getPropertyCSSValue(CSSPropertyWebkitTextDecorationsInEffect) ||
          style->getPropertyCSSValue(CSSPropertyTextDecoration);
 }
 
 bool HTMLTextDecorationEquivalent::valueIsPresentInStyle(
     Element* element,
-    CSSStyleDeclaration* style) const {
+    CSSMutableStyleDeclaration* style) const {
   RefPtr<CSSValue> styleValue =
       style->getPropertyCSSValue(CSSPropertyWebkitTextDecorationsInEffect);
   if (!styleValue)
@@ -234,7 +236,8 @@ class HTMLAttributeEquivalent : public HTMLElementEquivalent {
            elem->hasAttribute(m_attrName);
   }
   virtual bool hasAttribute() const { return true; }
-  virtual bool valueIsPresentInStyle(Element*, CSSStyleDeclaration*) const;
+  virtual bool valueIsPresentInStyle(Element*,
+                                     CSSMutableStyleDeclaration*) const;
   virtual void addToStyle(Element*, EditingStyle*) const;
   virtual PassRefPtr<CSSValue> attributeValueAsCSSValue(Element*) const;
   inline const QualifiedName& attributeName() const { return m_attrName; }
@@ -259,7 +262,7 @@ HTMLAttributeEquivalent::HTMLAttributeEquivalent(CSSPropertyID id,
 
 bool HTMLAttributeEquivalent::valueIsPresentInStyle(
     Element* element,
-    CSSStyleDeclaration* style) const {
+    CSSMutableStyleDeclaration* style) const {
   RefPtr<CSSValue> value = attributeValueAsCSSValue(element);
   RefPtr<CSSValue> styleValue = style->getPropertyCSSValue(m_propertyID);
 
