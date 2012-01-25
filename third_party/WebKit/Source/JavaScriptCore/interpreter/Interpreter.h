@@ -76,6 +76,16 @@ class TopCallFrameSetter {
   CallFrame* oldCallFrame;
 };
 
+class NativeCallFrameTracer {
+ public:
+  ALWAYS_INLINE NativeCallFrameTracer(JSGlobalData* global,
+                                      CallFrame* callFrame) {
+    ASSERT(global);
+    ASSERT(callFrame);
+    global->topCallFrame = callFrame;
+  }
+};
+
 #if PLATFORM(IOS)
 // We use a smaller reentrancy limit on iPhone because of the high amount of
 // stack space required on the web thread.
