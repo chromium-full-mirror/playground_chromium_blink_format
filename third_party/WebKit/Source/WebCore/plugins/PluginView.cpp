@@ -588,7 +588,8 @@ NPError PluginView::getURLNotify(const char* url,
 
   frameLoadRequest.setFrameName(target);
   frameLoadRequest.resourceRequest().setHTTPMethod("GET");
-  frameLoadRequest.resourceRequest().setURL(makeURL(m_baseURL, url));
+  frameLoadRequest.resourceRequest().setURL(
+      makeURL(m_parentFrame->document()->baseURL(), url));
 
   return load(frameLoadRequest, true, notifyData);
 }
@@ -599,7 +600,8 @@ NPError PluginView::getURL(const char* url, const char* target) {
 
   frameLoadRequest.setFrameName(target);
   frameLoadRequest.resourceRequest().setHTTPMethod("GET");
-  frameLoadRequest.resourceRequest().setURL(makeURL(m_baseURL, url));
+  frameLoadRequest.resourceRequest().setURL(
+      makeURL(m_parentFrame->document()->baseURL(), url));
 
   return load(frameLoadRequest, false, 0);
 }
@@ -855,9 +857,6 @@ PluginView::PluginView(Frame* parentFrame,
       m_element(element),
       m_isStarted(false),
       m_url(url),
-      m_baseURL(m_parentFrame->document()
-                    ->baseURL())  // FIXME: No need for this member variable!
-      ,
       m_status(PluginStatusLoadedSuccessfully),
       m_requestTimer(this, &PluginView::requestTimerFired),
       m_invalidateTimer(this, &PluginView::invalidateTimerFired),
@@ -1258,7 +1257,8 @@ NPError PluginView::handlePost(const char* url,
   }
 
   frameLoadRequest.resourceRequest().setHTTPMethod("POST");
-  frameLoadRequest.resourceRequest().setURL(makeURL(m_baseURL, url));
+  frameLoadRequest.resourceRequest().setURL(
+      makeURL(m_parentFrame->document()->baseURL(), url));
   frameLoadRequest.resourceRequest().addHTTPHeaderFields(headerFields);
   frameLoadRequest.resourceRequest().setHTTPBody(
       FormData::create(postData, postDataLength));
@@ -1459,7 +1459,7 @@ NPError PluginView::getValueForURL(NPNURLVariable variable,
 
   switch (variable) {
     case NPNURLVCookie: {
-      KURL u(m_baseURL, url);
+      KURL u(m_parentFrame->document()->baseURL(), url);
       if (u.isValid()) {
         Frame* frame = getFrame(parentFrame(), m_element);
         if (frame) {
@@ -1481,7 +1481,7 @@ NPError PluginView::getValueForURL(NPNURLVariable variable,
       break;
     }
     case NPNURLVProxy: {
-      KURL u(m_baseURL, url);
+      KURL u(m_parentFrame->document()->baseURL(), url);
       if (u.isValid()) {
         Frame* frame = getFrame(parentFrame(), m_element);
         const FrameLoader* frameLoader = frame ? frame->loader() : 0;
@@ -1525,7 +1525,7 @@ NPError PluginView::setValueForURL(NPNURLVariable variable,
 
   switch (variable) {
     case NPNURLVCookie: {
-      KURL u(m_baseURL, url);
+      KURL u(m_parentFrame->document()->baseURL(), url);
       if (u.isValid()) {
         const String cookieStr = String::fromUTF8(value, len);
         Frame* frame = getFrame(parentFrame(), m_element);
