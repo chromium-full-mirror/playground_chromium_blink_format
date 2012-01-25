@@ -60,6 +60,9 @@ class PositionIterator {
   bool atEndOfNode() const;
   bool isCandidate() const;
 
+  void moveToLeafNodeStart();
+  void moveToLeafNodeEnd();
+
  private:
   Node* m_anchorNode;
   Node*
