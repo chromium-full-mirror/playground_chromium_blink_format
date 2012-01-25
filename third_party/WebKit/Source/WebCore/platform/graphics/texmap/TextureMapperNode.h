@@ -27,10 +27,9 @@
 #include "IntPointHash.h"
 #include "LayerTransform.h"
 #include "TextureMapper.h"
+#include "TextureMapperAnimation.h"
 #include "Timer.h"
 #include "TransformOperations.h"
-#include "TranslateTransformOperation.h"
-#include "UnitBezier.h"
 #include <wtf/CurrentTime.h>
 #include <wtf/HashMap.h>
 #include <wtf/RefCounted.h>
@@ -53,25 +52,7 @@ class TextureMapperPaintOptions {
       : surface(0), mask(0), opacity(1), textureMapper(0) {}
 };
 
-class TextureMapperAnimation : public RefCounted<TextureMapperAnimation> {
- public:
-  String name;
-  KeyframeValueList keyframes;
-  IntSize boxSize;
-  RefPtr<Animation> animation;
-  bool paused;
-  Vector<TransformOperation::OperationType> functionList;
-  bool listsMatch;
-  bool hasBigRotation;
-  double startTime;
-  TextureMapperAnimation(const KeyframeValueList&);
-  static PassRefPtr<TextureMapperAnimation> create(
-      const KeyframeValueList& values) {
-    return adoptRef(new TextureMapperAnimation(values));
-  }
-};
-
-class TextureMapperNode {
+class TextureMapperNode : public TextureMapperAnimationClient {
  public:
   // This set of flags help us defer which properties of the layer have been
   // modified by the compositor, so we can know what to look for in the next
@@ -213,19 +194,7 @@ class TextureMapperNode {
   void paintSelfAndChildrenWithReplica(const TextureMapperPaintOptions&);
   void renderContent(TextureMapper*, GraphicsLayer*);
 
-  void syncAnimations(GraphicsLayerTextureMapper*);
-  void applyAnimation(const TextureMapperAnimation&, double runningTime);
-  void applyAnimationFrame(const TextureMapperAnimation&,
-                           const AnimationValue* from,
-                           const AnimationValue* to,
-                           float progress);
-  void applyOpacityAnimation(float fromOpacity, float toOpacity, double);
-  void applyTransformAnimation(const TextureMapperAnimation&,
-                               const TransformOperations* start,
-                               const TransformOperations* end,
-                               double);
-  bool hasOpacityAnimation() const;
-  bool hasTransformAnimation() const;
+  void syncAnimations();
   bool isVisible() const;
   bool shouldPaintToIntermediateSurface() const;
 
@@ -337,8 +306,7 @@ class TextureMapperNode {
 
   State m_state;
   TextureMapper* m_textureMapper;
-
-  Vector<RefPtr<TextureMapperAnimation>> m_animations;
+  TextureMapperAnimations m_animations;
 };
 
 TextureMapperNode* toTextureMapperNode(GraphicsLayer*);
