@@ -54,7 +54,8 @@ template <ExpandValueBehavior expandValue,
           CSSPropertyID one = CSSPropertyInvalid,
           CSSPropertyID two = CSSPropertyInvalid,
           CSSPropertyID three = CSSPropertyInvalid,
-          CSSPropertyID four = CSSPropertyInvalid>
+          CSSPropertyID four = CSSPropertyInvalid,
+          CSSPropertyID five = CSSPropertyInvalid>
 class ApplyPropertyExpanding {
  public:
   template <CSSPropertyID id>
@@ -74,6 +75,7 @@ class ApplyPropertyExpanding {
     applyInheritValue<two>(selector);
     applyInheritValue<three>(selector);
     applyInheritValue<four>(selector);
+    applyInheritValue<five>(selector);
   }
 
   template <CSSPropertyID id>
@@ -93,6 +95,7 @@ class ApplyPropertyExpanding {
     applyInitialValue<two>(selector);
     applyInitialValue<three>(selector);
     applyInitialValue<four>(selector);
+    applyInitialValue<five>(selector);
   }
 
   template <CSSPropertyID id>
@@ -115,6 +118,7 @@ class ApplyPropertyExpanding {
     applyValue<two>(selector, value);
     applyValue<three>(selector, value);
     applyValue<four>(selector, value);
+    applyValue<five>(selector, value);
   }
   static PropertyHandler createHandler() {
     return PropertyHandler(&applyInheritValue, &applyInitialValue, &applyValue);
@@ -1074,7 +1078,7 @@ class ApplyPropertyBorderImageModifier {
     NinePieceImage image(getValue(selector->style()));
     switch (modifier) {
       case Outset:
-        image.setOutset(LengthBox());
+        image.setOutset(LengthBox(0));
         break;
       case Repeat:
         image.setHorizontalRule(StretchImageRule);
@@ -2303,9 +2307,11 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
 
   setPropertyHandler(
       CSSPropertyBorderImage,
-      ApplyPropertyBorderImage<Image, CSSPropertyBorderImage,
-                               &RenderStyle::borderImage,
-                               &RenderStyle::setBorderImage>::createHandler());
+      ApplyPropertyExpanding<SuppressValue, CSSPropertyBorderImageSource,
+                             CSSPropertyBorderImageSlice,
+                             CSSPropertyBorderImageWidth,
+                             CSSPropertyBorderImageOutset,
+                             CSSPropertyBorderImageRepeat>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitBorderImage,
       ApplyPropertyBorderImage<Image, CSSPropertyWebkitBorderImage,
