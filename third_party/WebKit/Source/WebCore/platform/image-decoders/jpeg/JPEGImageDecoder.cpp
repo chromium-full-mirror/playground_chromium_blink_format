@@ -123,31 +123,6 @@ struct decoder_source_mgr {
   JPEGImageReader* decoder;
 };
 
-#if USE(ICCJPEG)
-
-#define iccProfileHeaderSize 128
-
-static bool rgbColorProfile(const char* profileData, unsigned profileLength) {
-  ASSERT(profileLength >= iccProfileHeaderSize);
-
-  if (!memcmp(&profileData[16], "RGB ", 4))
-    return true;
-  return false;
-}
-
-static bool inputDeviceColorProfile(const char* profileData,
-                                    unsigned profileLength) {
-  ASSERT(profileLength >= iccProfileHeaderSize);
-
-  if (!memcmp(&profileData[12], "mntr", 4))
-    return true;
-  if (!memcmp(&profileData[12], "scnr", 4))
-    return true;
-  return false;
-}
-
-#endif
-
 static ColorProfile readColorProfile(jpeg_decompress_struct* info) {
 #if USE(ICCJPEG)
   JOCTET* profile;
@@ -159,11 +134,11 @@ static ColorProfile readColorProfile(jpeg_decompress_struct* info) {
   // Only accept RGB color profiles from input class devices.
   bool ignoreProfile = false;
   char* profileData = reinterpret_cast<char*>(profile);
-  if (profileLength < iccProfileHeaderSize)
+  if (profileLength < ImageDecoder::iccColorProfileHeaderLength)
     ignoreProfile = true;
-  else if (!rgbColorProfile(profileData, profileLength))
+  else if (!ImageDecoder::rgbColorProfile(profileData, profileLength))
     ignoreProfile = true;
-  else if (!inputDeviceColorProfile(profileData, profileLength))
+  else if (!ImageDecoder::inputDeviceColorProfile(profileData, profileLength))
     ignoreProfile = true;
 
   ColorProfile colorProfile;
