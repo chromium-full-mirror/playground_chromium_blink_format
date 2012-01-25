@@ -1123,6 +1123,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return flexDirection() == FlowColumn ||
            flexDirection() == FlowColumnReverse;
   }
+  bool isReverseFlexDirection() const {
+    return flexDirection() == FlowRowReverse ||
+           flexDirection() == FlowColumnReverse;
+  }
   EFlexWrap flexWrap() const {
     return static_cast<EFlexWrap>(
         rareNonInheritedData->m_flexibleBox->m_flexWrap);

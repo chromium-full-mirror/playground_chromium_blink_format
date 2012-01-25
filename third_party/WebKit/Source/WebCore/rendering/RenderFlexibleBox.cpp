@@ -168,6 +168,14 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
 
   m_overflow.clear();
 
+  // For overflow:scroll blocks, ensure we have both scrollbars in place always.
+  if (scrollsOverflow()) {
+    if (style()->overflowX() == OSCROLL)
+      layer()->setHasHorizontalScrollbar(true);
+    if (style()->overflowY() == OSCROLL)
+      layer()->setHasVerticalScrollbar(true);
+  }
+
   layoutFlexItems(relayoutChildren);
 
   LayoutUnit oldClientAfterEdge = clientLogicalBottom();
@@ -184,6 +192,12 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
   statePusher.pop();
 
   updateLayerTransform();
+
+  // Update our scroll information if we're overflow:auto/scroll/hidden now that
+  // we know if
+  // we overflow or not.
+  if (hasOverflowClip())
+    layer()->updateScrollInfoAfterLayout();
 
   repainter.repaintAfterLayout();
 
@@ -677,6 +691,9 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
   mainAxisOffset +=
       initialPackingOffset(availableFreeSpace, totalPositiveFlexibility,
                            style()->flexPack(), childSizes.size());
+  if (style()->flexDirection() == FlowRowReverse)
+    mainAxisOffset += isHorizontalFlow() ? verticalScrollbarWidth()
+                                         : horizontalScrollbarHeight();
 
   LayoutUnit crossAxisOffset =
       flowAwareBorderBefore() + flowAwarePaddingBefore();
@@ -770,6 +787,8 @@ void RenderFlexibleBox::layoutColumnReverse(
   mainAxisOffset -=
       initialPackingOffset(availableFreeSpace, totalPositiveFlexibility,
                            style()->flexPack(), childSizes.size());
+  mainAxisOffset -= isHorizontalFlow() ? verticalScrollbarWidth()
+                                       : horizontalScrollbarHeight();
 
   LayoutUnit crossAxisOffset =
       flowAwareBorderBefore() + flowAwarePaddingBefore();
