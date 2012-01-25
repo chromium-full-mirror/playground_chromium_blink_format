@@ -57,6 +57,9 @@ class HTMLStyleElement : public HTMLElement, private StyleElement {
   virtual void parseMappedAttribute(Attribute*);
   virtual void insertedIntoDocument();
   virtual void removedFromDocument();
+#if ENABLE(STYLE_SCOPED)
+  virtual void willRemove();
+#endif
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
@@ -74,6 +77,11 @@ class HTMLStyleElement : public HTMLElement, private StyleElement {
 
   virtual const AtomicString& media() const;
   virtual const AtomicString& type() const;
+
+  void registerWithScopingNode();
+  void unregisterWithScopingNode();
+
+  bool m_isRegisteredWithScopingNode;
 };
 
 }  // namespace
