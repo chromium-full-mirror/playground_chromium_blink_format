@@ -84,10 +84,6 @@ class WindowOptions {
         ,
         useQGLWidgetViewport(false)
 #endif
-#if defined(Q_WS_X11)
-        ,
-        useTestFonts(false)
-#endif
         ,
         printLoadedUrls(false),
         startMaximized(false) {
@@ -110,9 +106,6 @@ class WindowOptions {
   quint64 offlineStorageDefaultQuotaSize;
 #ifndef QT_NO_OPENGL
   bool useQGLWidgetViewport;
-#endif
-#if defined(Q_WS_X11)
-  bool useTestFonts;
 #endif
   bool printLoadedUrls;
   QUrl inspectorUrl;

@@ -106,8 +106,6 @@ class DumpRenderTree : public QObject {
   WebPage* webPage() const { return m_page; }
   QList<WebPage*> getAllPages() const;
 
-  static void initializeFonts();
-
   void processArgsLine(const QStringList&);
   void setRedirectOutputFileName(const QString& fileName) {
     m_redirectOutputFileName = fileName;
