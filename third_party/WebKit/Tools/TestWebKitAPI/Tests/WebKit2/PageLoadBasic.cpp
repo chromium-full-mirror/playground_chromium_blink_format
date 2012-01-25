@@ -102,6 +102,7 @@ static void decidePolicyForNavigationAction(
   State* state = reinterpret_cast<State*>(const_cast<void*>(clientInfo));
   EXPECT_FALSE(state->didStartProvisionalLoadForFrame);
   EXPECT_FALSE(state->didCommitLoadForFrame);
+  EXPECT_TRUE(mouseButton = kWKEventMouseButtonNoButton);
 
   state->didDecidePolicyForNavigationAction = true;
 
@@ -118,6 +119,7 @@ static void decidePolicyForNewWindowAction(WKPageRef page,
                                            WKFramePolicyListenerRef listener,
                                            WKTypeRef userData,
                                            const void* clientInfo) {
+  EXPECT_TRUE(mouseButton = kWKEventMouseButtonNoButton);
   WKFramePolicyListenerUse(listener);
 }
 

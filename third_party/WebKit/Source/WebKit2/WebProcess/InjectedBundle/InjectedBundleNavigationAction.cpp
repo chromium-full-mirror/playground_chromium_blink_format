@@ -93,10 +93,10 @@ InjectedBundleNavigationAction::create(WebFrame* frame,
 InjectedBundleNavigationAction::InjectedBundleNavigationAction(
     WebFrame* frame,
     const NavigationAction& navigationAction,
-    PassRefPtr<FormState> prpFormState) {
-  m_navigationType = navigationAction.type();
-  m_modifiers = modifiersForNavigationAction(navigationAction);
-
+    PassRefPtr<FormState> prpFormState)
+    : m_navigationType(navigationAction.type()),
+      m_modifiers(modifiersForNavigationAction(navigationAction)),
+      m_mouseButton(WebMouseEvent::NoButton) {
   if (const MouseEvent* mouseEvent =
           mouseEventForNavigationAction(navigationAction)) {
     m_hitTestResult = InjectedBundleHitTestResult::create(
