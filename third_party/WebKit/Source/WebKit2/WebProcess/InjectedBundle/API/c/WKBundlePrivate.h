@@ -120,6 +120,9 @@ WK_EXPORT void WKBundleSetJavaScriptCanAccessClipboard(
 WK_EXPORT void WKBundleSetPrivateBrowsingEnabled(WKBundleRef bundle,
                                                  WKBundlePageGroupRef pageGroup,
                                                  bool enabled);
+WK_EXPORT void WKBundleSetPopupBlockingEnabled(WKBundleRef bundle,
+                                               WKBundlePageGroupRef pageGroup,
+                                               bool enabled);
 WK_EXPORT void WKBundleSetAuthorAndUserStylesEnabled(
     WKBundleRef bundle,
     WKBundlePageGroupRef pageGroup,

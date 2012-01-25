@@ -199,6 +199,12 @@ void WKBundleSetPrivateBrowsingEnabled(WKBundleRef bundleRef,
   toImpl(bundleRef)->setPrivateBrowsingEnabled(toImpl(pageGroupRef), enabled);
 }
 
+void WKBundleSetPopupBlockingEnabled(WKBundleRef bundleRef,
+                                     WKBundlePageGroupRef pageGroupRef,
+                                     bool enabled) {
+  toImpl(bundleRef)->setPopupBlockingEnabled(toImpl(pageGroupRef), enabled);
+}
+
 void WKBundleSwitchNetworkLoaderToNewTestingSession(WKBundleRef bundleRef) {
   toImpl(bundleRef)->switchNetworkLoaderToNewTestingSession();
 }

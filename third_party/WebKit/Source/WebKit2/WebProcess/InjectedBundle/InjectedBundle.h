@@ -109,6 +109,7 @@ class InjectedBundle : public APIObject {
   void setFrameFlatteningEnabled(WebPageGroupProxy*, bool);
   void setJavaScriptCanAccessClipboard(WebPageGroupProxy*, bool);
   void setPrivateBrowsingEnabled(WebPageGroupProxy*, bool);
+  void setPopupBlockingEnabled(WebPageGroupProxy*, bool);
   void switchNetworkLoaderToNewTestingSession();
   void setAuthorAndUserStylesEnabled(WebPageGroupProxy*, bool);
   void addOriginAccessWhitelistEntry(const String&,
