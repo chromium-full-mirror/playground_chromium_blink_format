@@ -37,9 +37,8 @@ inline void CSSMappedAttributeDeclaration::setNeedsStyleRecalc(
 }
 
 CSSMappedAttributeDeclaration::~CSSMappedAttributeDeclaration() {
-  if (m_entryType != ePersistent)
-    StyledElement::removeMappedAttributeDecl(m_entryType, m_attrName,
-                                             m_attrValue);
+  StyledElement::removeMappedAttributeDecl(m_entryType, m_attrName,
+                                           m_attrValue);
 }
 
 void CSSMappedAttributeDeclaration::setMappedImageProperty(

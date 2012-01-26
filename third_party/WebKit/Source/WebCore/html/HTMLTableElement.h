@@ -66,8 +66,8 @@ class HTMLTableElement : public HTMLElement {
 
   virtual void attach();
 
-  void addSharedCellDecls(Vector<CSSMutableStyleDeclaration*>&);
-  void addSharedGroupDecls(bool rows, Vector<CSSMutableStyleDeclaration*>&);
+  PassRefPtr<CSSMutableStyleDeclaration> additionalCellStyle();
+  PassRefPtr<CSSMutableStyleDeclaration> additionalGroupStyle(bool rows);
 
  private:
   HTMLTableElement(const QualifiedName&, Document*);
@@ -77,16 +77,11 @@ class HTMLTableElement : public HTMLElement {
   virtual bool isURLAttribute(Attribute*) const;
 
   // Used to obtain either a solid or outset border decl and to deal with the
-  // frame
-  // and rules attributes.
-  virtual bool canHaveAdditionalAttributeStyleDecls() const { return true; }
-  virtual void additionalAttributeStyleDecls(
-      Vector<CSSMutableStyleDeclaration*>&);
+  // frame and rules attributes.
+  virtual PassRefPtr<CSSMutableStyleDeclaration> additionalAttributeStyle()
+      OVERRIDE;
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
-
-  void addSharedCellBordersDecl(Vector<CSSMutableStyleDeclaration*>&);
-  void addSharedCellPaddingDecl(Vector<CSSMutableStyleDeclaration*>&);
 
   enum TableRules {
     UnsetRules,
@@ -106,6 +101,8 @@ class HTMLTableElement : public HTMLElement {
 
   CellBorders cellBorders() const;
 
+  PassRefPtr<CSSMutableStyleDeclaration> createSharedCellStyle();
+
   HTMLTableSectionElement* lastBody() const;
 
   bool m_borderAttr;       // Sets a precise border width and creates an outset
@@ -121,8 +118,8 @@ class HTMLTableElement : public HTMLElement {
                            // are present, to none otherwise).
 
   unsigned short m_padding;
-  RefPtr<CSSMappedAttributeDeclaration> m_paddingDecl;
   OwnPtr<HTMLTableRowsCollection> m_rowsCollection;
+  RefPtr<CSSMutableStyleDeclaration> m_sharedCellStyle;
 };
 
 }  // namespace

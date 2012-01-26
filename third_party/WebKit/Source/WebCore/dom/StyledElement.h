@@ -74,9 +74,9 @@ class StyledElement : public Element {
                                      Attribute*,
                                      CSSMappedAttributeDeclaration*);
 
-  virtual bool canHaveAdditionalAttributeStyleDecls() const { return false; }
-  virtual void additionalAttributeStyleDecls(
-      Vector<CSSMutableStyleDeclaration*>&) {}
+  virtual PassRefPtr<CSSMutableStyleDeclaration> additionalAttributeStyle() {
+    return 0;
+  }
   void invalidateStyleAttribute();
 
   CSSMutableStyleDeclaration* inlineStyleDecl() const {
