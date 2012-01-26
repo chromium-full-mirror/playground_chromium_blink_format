@@ -1147,7 +1147,7 @@ size_t DFG_OPERATION dfgConvertJSValueToBoolean(ExecState* exec,
 }
 
 #if DFG_ENABLE(VERBOSE_SPECULATION_FAILURE)
-void DFG_OPERATION debugOperationPrintSpeculationFailure(ExecState*,
+void DFG_OPERATION debugOperationPrintSpeculationFailure(ExecState* exec,
                                                          void* debugInfoRaw) {
   JSGlobalData* globalData = &exec->globalData();
   NativeCallFrameTracer tracer(globalData, exec);
