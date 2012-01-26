@@ -65,7 +65,7 @@ class RenderSVGResourceMasker : public RenderSVGResourceContainer {
   static RenderSVGResourceType s_resourceType;
 
  private:
-  void drawContentIntoMaskImage(MaskerData*,
+  bool drawContentIntoMaskImage(MaskerData*,
                                 ColorSpace,
                                 const SVGMaskElement*,
                                 RenderObject*);

@@ -298,6 +298,8 @@ PassOwnPtr<ImageBuffer> RenderSVGResourcePattern::createTileImage(
     if (!node->isSVGElement() || !static_cast<SVGElement*>(node)->isStyled() ||
         !node->renderer())
       continue;
+    if (node->renderer()->needsLayout())
+      return nullptr;
     SVGImageBufferTools::renderSubtreeToImageBuffer(
         tileImage.get(), node->renderer(), contentTransformation);
   }

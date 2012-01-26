@@ -54,7 +54,7 @@ RenderSVGResourceType RenderSVGResourceClipper::s_resourceType =
     ClipperResourceType;
 
 RenderSVGResourceClipper::RenderSVGResourceClipper(SVGClipPathElement* node)
-    : RenderSVGResourceContainer(node), m_invalidationBlocked(false) {}
+    : RenderSVGResourceContainer(node) {}
 
 RenderSVGResourceClipper::~RenderSVGResourceClipper() {
   if (m_clipper.isEmpty())
@@ -66,9 +66,6 @@ RenderSVGResourceClipper::~RenderSVGResourceClipper() {
 
 void RenderSVGResourceClipper::removeAllClientsFromCache(
     bool markForInvalidation) {
-  if (m_invalidationBlocked)
-    return;
-
   m_clipBoundaries = FloatRect();
   if (!m_clipper.isEmpty()) {
     deleteAllValues(m_clipper);
@@ -83,9 +80,6 @@ void RenderSVGResourceClipper::removeAllClientsFromCache(
 void RenderSVGResourceClipper::removeClientFromCache(RenderObject* client,
                                                      bool markForInvalidation) {
   ASSERT(client);
-  if (m_invalidationBlocked)
-    return;
-
   if (m_clipper.contains(client))
     delete m_clipper.take(client);
 
@@ -229,7 +223,10 @@ bool RenderSVGResourceClipper::applyClippingToContext(
       }
     }
 
-    drawContentIntoMaskImage(clipperData, objectBoundingBox);
+    if (!drawContentIntoMaskImage(clipperData, objectBoundingBox)) {
+      stateSaver.restore();
+      clipperData->clipMaskImage.clear();
+    }
   }
 
   if (!clipperData->clipMaskImage)
@@ -244,6 +241,7 @@ bool RenderSVGResourceClipper::applyClippingToContext(
 bool RenderSVGResourceClipper::drawContentIntoMaskImage(
     ClipperData* clipperData,
     const FloatRect& objectBoundingBox) {
+  ASSERT(frame());
   ASSERT(clipperData);
   ASSERT(clipperData->clipMaskImage);
 
@@ -261,6 +259,16 @@ bool RenderSVGResourceClipper::drawContentIntoMaskImage(
     maskContext->concatCTM(maskContentTransformation);
   }
 
+  // Switch to a paint behavior where all children of this <clipPath> will be
+  // rendered using special constraints:
+  // - fill-opacity/stroke-opacity/opacity set to 1
+  // - masker/filter not applied when rendering the children
+  // - fill is set to the initial fill paint server (solid, black)
+  // - stroke is set to the initial stroke paint server (none)
+  PaintBehavior oldBehavior = frame()->view()->paintBehavior();
+  frame()->view()->setPaintBehavior(oldBehavior |
+                                    PaintBehaviorRenderingSVGMask);
+
   // Draw all clipPath children into a global mask.
   for (Node* childNode = node()->firstChild(); childNode;
        childNode = childNode->nextSibling()) {
@@ -268,6 +276,10 @@ bool RenderSVGResourceClipper::drawContentIntoMaskImage(
     if (!childNode->isSVGElement() ||
         !static_cast<SVGElement*>(childNode)->isStyled() || !renderer)
       continue;
+    if (renderer->needsLayout()) {
+      frame()->view()->setPaintBehavior(oldBehavior);
+      return false;
+    }
     RenderStyle* style = renderer->style();
     if (!style || style->display() == NONE || style->visibility() != VISIBLE)
       continue;
@@ -287,34 +299,7 @@ bool RenderSVGResourceClipper::drawContentIntoMaskImage(
     if (!renderer->isSVGShape() && !renderer->isSVGText())
       continue;
 
-    // Save the old RenderStyle of the current object for restoring after
-    // drawing
-    // it to the MaskImage. The new intermediate RenderStyle needs to inherit
-    // from
-    // the old one.
-    RefPtr<RenderStyle> oldRenderStyle = renderer->style();
-    RefPtr<RenderStyle> newRenderStyle =
-        RenderStyle::clone(oldRenderStyle.get());
-    SVGRenderStyle* svgStyle = newRenderStyle.get()->accessSVGStyle();
-    svgStyle->setFillPaint(SVGRenderStyle::initialFillPaintType(),
-                           SVGRenderStyle::initialFillPaintColor(),
-                           SVGRenderStyle::initialFillPaintUri());
-    svgStyle->setStrokePaint(SVGRenderStyle::initialStrokePaintType(),
-                             SVGRenderStyle::initialStrokePaintColor(),
-                             SVGRenderStyle::initialStrokePaintUri());
-    svgStyle->setFillRule(newClipRule);
-    newRenderStyle.get()->setOpacity(1);
-    svgStyle->setFillOpacity(1);
-    svgStyle->setStrokeOpacity(1);
-    svgStyle->setFilterResource(String());
-    svgStyle->setMaskerResource(String());
-
-    // The setStyle() call results in a styleDidChange() call, which in turn
-    // invalidations the resources.
-    // As we're mutating the resource on purpose, block updates until we've
-    // resetted the style again.
-    m_invalidationBlocked = true;
-    renderer->setStyle(newRenderStyle.release());
+    maskContext->setFillRule(newClipRule);
 
     // In the case of a <use> element, we obtained its renderere above, to
     // retrieve its clipRule.
@@ -326,11 +311,9 @@ bool RenderSVGResourceClipper::drawContentIntoMaskImage(
         clipperData->clipMaskImage.get(),
         isUseElement ? childNode->renderer() : renderer,
         maskContentTransformation);
-
-    renderer->setStyle(oldRenderStyle.release());
-    m_invalidationBlocked = false;
   }
 
+  frame()->view()->setPaintBehavior(oldBehavior);
   return true;
 }
 

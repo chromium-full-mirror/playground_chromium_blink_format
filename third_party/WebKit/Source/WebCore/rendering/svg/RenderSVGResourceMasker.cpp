@@ -130,7 +130,11 @@ bool RenderSVGResourceMasker::applyResource(RenderObject* object,
                                 -clampedAbsoluteTargetRect.y());
     maskImageContext->concatCTM(absoluteTransform);
 
-    drawContentIntoMaskImage(maskerData, colorSpace, maskElement, object);
+    if (!drawContentIntoMaskImage(maskerData, colorSpace, maskElement,
+                                  object)) {
+      maskImageContext->restore();
+      maskerData->maskImage.clear();
+    }
   }
 
   if (!maskerData->maskImage)
@@ -142,7 +146,7 @@ bool RenderSVGResourceMasker::applyResource(RenderObject* object,
   return true;
 }
 
-void RenderSVGResourceMasker::drawContentIntoMaskImage(
+bool RenderSVGResourceMasker::drawContentIntoMaskImage(
     MaskerData* maskerData,
     ColorSpace colorSpace,
     const SVGMaskElement* maskElement,
@@ -170,6 +174,8 @@ void RenderSVGResourceMasker::drawContentIntoMaskImage(
     if (!node->isSVGElement() || !static_cast<SVGElement*>(node)->isStyled() ||
         !renderer)
       continue;
+    if (renderer->needsLayout())
+      return false;
     RenderStyle* style = renderer->style();
     if (!style || style->display() == NONE || style->visibility() != VISIBLE)
       continue;
@@ -187,6 +193,7 @@ void RenderSVGResourceMasker::drawContentIntoMaskImage(
 
   // Create the luminance mask.
   maskerData->maskImage->convertToLuminanceMask();
+  return true;
 }
 
 void RenderSVGResourceMasker::calculateMaskContentRepaintRect() {
