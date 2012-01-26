@@ -179,8 +179,6 @@ class ScriptController {
   Frame* m_frame;
   const String* m_sourceURL;
 
-  bool m_inExecuteScript;
-
   bool m_paused;
 
   // The root object used for objects bound outside the context of a plugin,
