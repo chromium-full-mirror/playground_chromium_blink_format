@@ -1121,7 +1121,8 @@
 #define ENABLE_COMPARE_AND_SWAP 1
 #endif
 
-#if !defined(ENABLE_PARALLEL_GC) && (PLATFORM(MAC) || PLATFORM(IOS)) && \
+#if !defined(ENABLE_PARALLEL_GC) &&                     \
+    (PLATFORM(MAC) || PLATFORM(IOS) || PLATFORM(QT)) && \
     ENABLE(COMPARE_AND_SWAP)
 #define ENABLE_PARALLEL_GC 1
 #endif
