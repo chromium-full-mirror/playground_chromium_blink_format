@@ -200,6 +200,8 @@ void WebEditorClient::respondToChangedSelection(Frame* frame) {
   unsigned end;
   m_page->send(Messages::WebPageProxy::DidChangeCompositionSelection(
       frame->editor()->getCompositionSelection(start, end)));
+#elif PLATFORM(GTK)
+  setSelectionPrimaryClipboardIfNeeded(frame);
 #endif
 }
 
