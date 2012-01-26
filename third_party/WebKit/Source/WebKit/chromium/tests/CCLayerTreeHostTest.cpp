@@ -369,8 +369,6 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
   };
 
   virtual void runTest(bool threaded) {
-    m_settings.refreshRate = 100.0;
-
     if (threaded) {
       m_webThread = adoptPtr(
           webKitPlatformSupport()->createThread("CCLayerTreeHostTest"));
