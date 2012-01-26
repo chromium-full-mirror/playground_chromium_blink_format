@@ -27,41 +27,33 @@
 #include "config.h"
 #include "ClipboardChromium.h"
 
-#include "ChromiumDataObject.h"
-
 namespace WebCore {
 
-// Filename length and character-set limits vary by filesystem, and there's no
-// real way to tell what filesystem is in use. Since HFS+ is by far the most
-// common, we'll abide by its limits, which are 255 Unicode characters (slightly
-// simplified; really it uses Normalization Form D, but the differences aren't
-// really worth dealing with here.)
-static const unsigned MaxHFSFilenameLength = 255;
+// On POSIX systems, the typical filename length limit is 255 character units.
+// HFS+'s limit is
+// actually 255 Unicode characters using Apple's modification of Normzliation
+// Form D, but the
+// differences aren't really worth dealing with here.
+static const unsigned maxFilenameLength = 255;
 
 static bool isInvalidFileCharacter(UChar c) {
-  // HFS+ basically allows anything but '/'. For sanity's sake we'll disallow
-  // control characters.
+  // HFS+ disallows '/' and Linux systems also disallow null. For sanity's sake
+  // we'll also
+  // disallow control characters.
   return c < ' ' || c == 0x7F || c == '/';
 }
 
-String ClipboardChromium::validateFileName(const String& title,
-                                           ChromiumDataObject* dataObject) {
+void ClipboardChromium::validateFilename(String& name, String& extension) {
   // Remove any invalid file system characters, especially "/".
-  String result = title.removeCharacters(isInvalidFileCharacter);
-  String extension =
-      dataObject->fileExtension().removeCharacters(&isInvalidFileCharacter);
+  name = name.removeCharacters(&isInvalidFileCharacter);
+  extension = extension.removeCharacters(&isInvalidFileCharacter);
 
   // Remove a ridiculously-long extension.
-  if (extension.length() >= MaxHFSFilenameLength)
-    extension = "";
+  if (extension.length() >= maxFilenameLength)
+    extension = String();
 
-  // Truncate an overly-long filename.
-  int overflow = result.length() + extension.length() - MaxHFSFilenameLength;
-  if (overflow > 0)
-    result.remove(result.length() - overflow, overflow);
-
-  dataObject->setFileExtension(extension);
-  return result;
+  // Truncate an overly-long filename, reserving one character for a dot.
+  name.truncate(maxFilenameLength - extension.length() - 1);
 }
 
 }  // namespace WebCore
