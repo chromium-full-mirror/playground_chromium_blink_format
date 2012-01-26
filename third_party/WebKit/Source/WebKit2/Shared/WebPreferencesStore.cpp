@@ -46,8 +46,7 @@ FOR_EACH_WEBKIT_PREFERENCE(DEFINE_KEY_GETTERS)
 
 }  // namespace WebPreferencesKey
 
-static bool hasXSSAuditorEnabledTestRunnerOverride;
-static bool xssAuditorEnabledTestRunnerOverride;
+static HashMap<String, bool> boolTestRunnerOverridesMap;
 
 WebPreferencesStore::WebPreferencesStore() {}
 
@@ -68,21 +67,16 @@ bool WebPreferencesStore::decode(CoreIPC::ArgumentDecoder* decoder,
     return false;
   if (!decoder->decode(result.m_doubleValues))
     return false;
-
-  if (hasXSSAuditorEnabledTestRunnerOverride)
-    result.m_boolValues.set(WebPreferencesKey::xssAuditorEnabledKey(),
-                            xssAuditorEnabledTestRunnerOverride);
-
   return true;
 }
 
-void WebPreferencesStore::overrideXSSAuditorEnabledForTestRunner(bool enabled) {
-  hasXSSAuditorEnabledTestRunnerOverride = true;
-  xssAuditorEnabledTestRunnerOverride = enabled;
+void WebPreferencesStore::overrideBoolValueForKey(const String& key,
+                                                  bool value) {
+  boolTestRunnerOverridesMap.set(key, value);
 }
 
 void WebPreferencesStore::removeTestRunnerOverrides() {
-  hasXSSAuditorEnabledTestRunnerOverride = false;
+  boolTestRunnerOverridesMap.clear();
 }
 
 template <typename MappedType>
@@ -180,6 +174,11 @@ bool WebPreferencesStore::setBoolValueForKey(const String& key, bool value) {
 }
 
 bool WebPreferencesStore::getBoolValueForKey(const String& key) const {
+  // FIXME: Extend overriding to other key types used from LayoutTestController.
+  HashMap<String, bool>::const_iterator it =
+      boolTestRunnerOverridesMap.find(key);
+  if (it != boolTestRunnerOverridesMap.end())
+    return it->second;
   return valueForKey(m_boolValues, key);
 }
 

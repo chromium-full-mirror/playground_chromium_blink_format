@@ -219,6 +219,9 @@ WK_EXPORT void WKPreferencesSetApplicationChromeModeEnabled(
 WK_EXPORT bool WKPreferencesGetApplicationChromeModeEnabled(
     WKPreferencesRef preferencesRef);
 
+WK_EXPORT void WKPreferencesResetTestRunnerOverrides(
+    WKPreferencesRef preferencesRef);
+
 #ifdef __cplusplus
 }
 #endif

@@ -98,10 +98,12 @@ WK_EXPORT void WKBundleRemoveAllUserContent(WKBundleRef bundle,
 
 // Will make WebProcess ignore this preference until a preferences change
 // notification, only for WebKitTestRunner use.
-WK_EXPORT void WKBundleOverrideXSSAuditorEnabledForTestRunner(
+WK_EXPORT void WKBundleOverrideBoolPreferenceForTestRunner(
     WKBundleRef bundle,
     WKBundlePageGroupRef pageGroup,
+    WKStringRef preference,
     bool enabled);
+
 WK_EXPORT void WKBundleSetAllowUniversalAccessFromFileURLs(
     WKBundleRef bundle,
     WKBundlePageGroupRef pageGroup,

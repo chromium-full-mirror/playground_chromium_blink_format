@@ -377,9 +377,11 @@ void LayoutTestController::setCanOpenWindows(bool) {
 }
 
 void LayoutTestController::setXSSAuditorEnabled(bool enabled) {
-  WKBundleOverrideXSSAuditorEnabledForTestRunner(
+  WKRetainPtr<WKStringRef> key(
+      AdoptWK, WKStringCreateWithUTF8CString("WebKitXSSAuditorEnabled"));
+  WKBundleOverrideBoolPreferenceForTestRunner(
       InjectedBundle::shared().bundle(), InjectedBundle::shared().pageGroup(),
-      true);
+      key.get(), enabled);
 }
 
 void LayoutTestController::setAllowUniversalAccessFromFileURLs(bool enabled) {
@@ -681,6 +683,13 @@ void LayoutTestController::callFocusWebViewCallback() {
 
 void LayoutTestController::callSetBackingScaleFactorCallback() {
   callLayoutTestControllerCallback(SetBackingScaleFactorCallbackID);
+}
+
+void LayoutTestController::overridePreference(JSStringRef preference,
+                                              bool value) {
+  WKBundleOverrideBoolPreferenceForTestRunner(
+      InjectedBundle::shared().bundle(), InjectedBundle::shared().pageGroup(),
+      toWK(preference).get(), value);
 }
 
 }  // namespace WTR

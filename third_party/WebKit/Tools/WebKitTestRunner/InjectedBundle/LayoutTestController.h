@@ -237,6 +237,8 @@ class LayoutTestController : public JSWrappable {
   void callFocusWebViewCallback();
   void callSetBackingScaleFactorCallback();
 
+  void overridePreference(JSStringRef preference, bool value);
+
   JSRetainPtr<JSStringRef> platformName();
 
  private:

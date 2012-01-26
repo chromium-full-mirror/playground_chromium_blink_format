@@ -157,12 +157,13 @@ void WKBundleRemoveAllUserContent(WKBundleRef bundleRef,
   toImpl(bundleRef)->removeAllUserContent(toImpl(pageGroupRef));
 }
 
-void WKBundleOverrideXSSAuditorEnabledForTestRunner(
+void WKBundleOverrideBoolPreferenceForTestRunner(
     WKBundleRef bundleRef,
     WKBundlePageGroupRef pageGroupRef,
+    WKStringRef preference,
     bool enabled) {
-  toImpl(bundleRef)->overrideXSSAuditorEnabledForTestRunner(
-      toImpl(pageGroupRef), enabled);
+  toImpl(bundleRef)->overrideBoolPreferenceForTestRunner(
+      toImpl(pageGroupRef), toImpl(preference)->string(), enabled);
 }
 
 void WKBundleSetAllowUniversalAccessFromFileURLs(
