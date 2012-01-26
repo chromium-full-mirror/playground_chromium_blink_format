@@ -113,6 +113,9 @@ WK_EXPORT void WKBundleSetAllowFileAccessFromFileURLs(
 WK_EXPORT void WKBundleSetFrameFlatteningEnabled(WKBundleRef bundle,
                                                  WKBundlePageGroupRef pageGroup,
                                                  bool enabled);
+WK_EXPORT void WKBundleSetGeolocationPermission(WKBundleRef bundle,
+                                                WKBundlePageGroupRef pageGroup,
+                                                bool enabled);
 WK_EXPORT void WKBundleSetJavaScriptCanAccessClipboard(
     WKBundleRef bundle,
     WKBundlePageGroupRef pageGroup,
