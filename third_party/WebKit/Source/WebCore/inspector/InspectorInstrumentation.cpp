@@ -289,14 +289,6 @@ void InspectorInstrumentation::didRemoveTimerImpl(
     timelineAgent->didRemoveTimer(timerId);
 }
 
-#if USE(JSC)  // It is disabled for JSC see WK-BUG 40119
-InspectorInstrumentationCookie InspectorInstrumentation::willCallFunctionImpl(
-    InstrumentingAgents*,
-    const String&,
-    int) {
-  return InspectorInstrumentationCookie();
-}
-#else
 InspectorInstrumentationCookie InspectorInstrumentation::willCallFunctionImpl(
     InstrumentingAgents* instrumentingAgents,
     const String& scriptName,
@@ -309,7 +301,6 @@ InspectorInstrumentationCookie InspectorInstrumentation::willCallFunctionImpl(
   }
   return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
-#endif
 
 void InspectorInstrumentation::didCallFunctionImpl(
     const InspectorInstrumentationCookie& cookie) {

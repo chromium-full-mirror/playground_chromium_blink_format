@@ -82,9 +82,10 @@ void JSEventListener::handleEvent(
   if (!globalObject)
     return;
 
+  Frame* frame = 0;
   if (scriptExecutionContext->isDocument()) {
     JSDOMWindow* window = static_cast<JSDOMWindow*>(globalObject);
-    Frame* frame = window->impl()->frame();
+    frame = window->impl()->frame();
     if (!frame)
       return;
     // The window must still be active in its frame. See
@@ -133,8 +134,9 @@ void JSEventListener::handleEvent(
                             : jsFunction;
     JSValue retval =
         scriptExecutionContext->isDocument()
-            ? JSMainThreadExecState::call(exec, handleEventFunction, callType,
-                                          callData, thisValue, args)
+            ? JSMainThreadExecState::instrumentedCall(
+                  frame ? frame->page() : 0, exec, handleEventFunction,
+                  callType, callData, thisValue, args)
             : JSC::call(exec, handleEventFunction, callType, callData,
                         thisValue, args);
     globalData.timeoutChecker.stop();
