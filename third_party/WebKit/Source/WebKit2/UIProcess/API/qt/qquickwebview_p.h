@@ -137,7 +137,7 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
 
  protected:
   virtual void geometryChanged(const QRectF&, const QRectF&);
-
+  virtual void componentComplete();
   virtual void keyPressEvent(QKeyEvent*);
   virtual void keyReleaseEvent(QKeyEvent*);
   virtual void inputMethodEvent(QInputMethodEvent*);
