@@ -397,6 +397,11 @@ LayoutUnit RenderFlexibleBox::crossAxisMarginExtentForChild(
                             : child->marginLeft() + child->marginRight();
 }
 
+LayoutUnit RenderFlexibleBox::crossAxisScrollbarExtent() const {
+  return isHorizontalFlow() ? horizontalScrollbarHeight()
+                            : verticalScrollbarWidth();
+}
+
 LayoutPoint RenderFlexibleBox::flowAwareLocationForChild(
     RenderBox* child) const {
   return isHorizontalFlow() ? child->location()
@@ -725,19 +730,18 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
       maxAscent = std::max(maxAscent, ascent);
       maxDescent = std::max(maxDescent, descent);
 
-      // FIXME: add flowAwareScrollbarLogicalHeight.
       if (crossAxisLength().isAuto())
         setCrossAxisExtent(std::max(crossAxisExtent(),
                                     crossAxisBorderAndPaddingExtent() +
                                         crossAxisMarginExtentForChild(child) +
                                         maxAscent + maxDescent +
-                                        scrollbarLogicalHeight()));
+                                        crossAxisScrollbarExtent()));
     } else if (crossAxisLength().isAuto())
       setCrossAxisExtent(
           std::max(crossAxisExtent(), crossAxisBorderAndPaddingExtent() +
                                           crossAxisMarginExtentForChild(child) +
                                           crossAxisExtentForChild(child) +
-                                          scrollbarLogicalHeight()));
+                                          crossAxisScrollbarExtent()));
 
     mainAxisOffset += flowAwareMarginStartForChild(child);
 
@@ -756,7 +760,8 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
         childSizes.size());
 
     if (isColumnFlow())
-      setLogicalHeight(mainAxisOffset);
+      setLogicalHeight(mainAxisOffset + flowAwareBorderEnd() +
+                       flowAwarePaddingEnd() + scrollbarLogicalHeight());
   }
 
   if (style()->flexDirection() == FlowColumnReverse) {
