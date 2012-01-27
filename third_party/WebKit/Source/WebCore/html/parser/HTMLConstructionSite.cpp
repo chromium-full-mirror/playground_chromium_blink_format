@@ -109,9 +109,11 @@ void HTMLConstructionSite::attachLater(ContainerNode* parent,
 
   // Add as a sibling of the parent if we have reached the maximum depth
   // allowed.
-  if (m_openElements.stackDepth() > m_maximumDOMTreeDepth)
+  if (m_openElements.stackDepth() > m_maximumDOMTreeDepth &&
+      task.parent->parentNode())
     task.parent = task.parent->parentNode();
 
+  ASSERT(task.parent);
   m_attachmentQueue.append(task);
 }
 
@@ -534,6 +536,7 @@ void HTMLConstructionSite::fosterParent(PassRefPtr<Node> node) {
   HTMLConstructionSiteTask task;
   findFosterSite(task);
   task.child = node;
+  ASSERT(task.parent);
   m_attachmentQueue.append(task);
 }
 }
