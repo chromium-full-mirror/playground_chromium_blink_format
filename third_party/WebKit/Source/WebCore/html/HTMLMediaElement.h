@@ -31,6 +31,7 @@
 
 #include "HTMLElement.h"
 #include "ActiveDOMObject.h"
+#include "GenericEventQueue.h"
 #include "MediaCanStartListener.h"
 #include "MediaControllerInterface.h"
 #include "MediaPlayer.h"
@@ -298,6 +299,8 @@ class HTMLMediaElement : public HTMLElement,
   MediaController* controller() const;
   void setController(PassRefPtr<MediaController>);
 
+  virtual bool dispatchEvent(PassRefPtr<Event>);
+
  protected:
   HTMLMediaElement(const QualifiedName&, Document*, bool);
   virtual ~HTMLMediaElement();
@@ -402,7 +405,6 @@ class HTMLMediaElement : public HTMLElement,
 #endif
 
   void loadTimerFired(Timer<HTMLMediaElement>*);
-  void asyncEventTimerFired(Timer<HTMLMediaElement>*);
   void progressEventTimerFired(Timer<HTMLMediaElement>*);
   void playbackProgressTimerFired(Timer<HTMLMediaElement>*);
   void startPlaybackProgressTimer();
@@ -523,11 +525,10 @@ class HTMLMediaElement : public HTMLElement,
 #endif
 
   Timer<HTMLMediaElement> m_loadTimer;
-  Timer<HTMLMediaElement> m_asyncEventTimer;
   Timer<HTMLMediaElement> m_progressEventTimer;
   Timer<HTMLMediaElement> m_playbackProgressTimer;
-  Vector<RefPtr<Event>> m_pendingEvents;
   RefPtr<TimeRanges> m_playedTimeRanges;
+  GenericEventQueue m_asyncEventQueue;
 
   float m_playbackRate;
   float m_defaultPlaybackRate;
