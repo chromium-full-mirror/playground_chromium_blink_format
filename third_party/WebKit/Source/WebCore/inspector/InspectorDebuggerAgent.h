@@ -116,9 +116,9 @@ class InspectorDebuggerAgent
   void getScriptSource(ErrorString*,
                        const String& scriptId,
                        String* scriptSource);
-  void getFunctionLocation(ErrorString*,
-                           const String& functionId,
-                           RefPtr<InspectorObject>& location);
+  void getFunctionDetails(ErrorString*,
+                          const String& functionId,
+                          RefPtr<InspectorObject>& details);
   void schedulePauseOnNextStatement(const String& breakReason,
                                     PassRefPtr<InspectorObject> data);
   void cancelPauseOnNextStatement();

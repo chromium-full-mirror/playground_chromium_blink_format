@@ -101,10 +101,10 @@ void InjectedScript::evaluateOnCallFrame(ErrorString* errorString,
   makeEvalCall(errorString, function, result, wasThrown);
 }
 
-void InjectedScript::getFunctionLocation(ErrorString* errorString,
-                                         const String& functionId,
-                                         RefPtr<InspectorObject>* result) {
-  ScriptFunctionCall function(m_injectedScriptObject, "getFunctionLocation");
+void InjectedScript::getFunctionDetails(ErrorString* errorString,
+                                        const String& functionId,
+                                        RefPtr<InspectorObject>* result) {
+  ScriptFunctionCall function(m_injectedScriptObject, "getFunctionDetails");
   function.appendArgument(functionId);
   RefPtr<InspectorValue> resultValue;
   makeCall(function, &resultValue);
