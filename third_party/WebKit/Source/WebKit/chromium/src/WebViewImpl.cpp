@@ -2956,6 +2956,11 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
         WebViewImplContentPainter::create(this));
     m_nonCompositedContentHost->setShowDebugBorders(
         page()->settings()->showDebugBorders());
+
+    if (page() && page()->mainFrame()->view())
+      m_nonCompositedContentHost->setBackgroundColor(
+          page()->mainFrame()->view()->documentBackgroundColor());
+
     m_layerTreeHost = CCLayerTreeHost::create(this, ccSettings);
     if (m_layerTreeHost) {
       m_layerTreeHost->setHaveWheelEventHandlers(m_haveWheelEventHandlers);

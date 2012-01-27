@@ -404,7 +404,10 @@ void TiledLayerChromium::prepareToUpdateTiles(bool idle,
                                            m_textureFormat)) {
         m_skipsIdlePaint = true;
         if (!idle) {
-          m_skipsDraw = true;
+          // If the background covers the viewport, always draw this
+          // layer so that checkerboarded tiles will still draw.
+          if (!backgroundCoversViewport())
+            m_skipsDraw = true;
           cleanupResources();
         }
         return;
