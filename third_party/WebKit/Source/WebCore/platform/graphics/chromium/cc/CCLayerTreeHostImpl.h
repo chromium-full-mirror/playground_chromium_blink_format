@@ -67,7 +67,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient {
                                                 CCLayerTreeHostImplClient*);
   virtual ~CCLayerTreeHostImpl();
 
-  // CCInputHandlerTarget implementation
+  // CCInputHandlerClient implementation
   virtual void setNeedsRedraw();
   virtual CCInputHandlerClient::ScrollStatus scrollBegin(const IntPoint&);
   virtual void scrollBy(const IntSize&);
@@ -76,6 +76,11 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient {
   virtual void pinchGestureBegin();
   virtual void pinchGestureUpdate(float, const IntPoint&);
   virtual void pinchGestureEnd();
+  virtual void startPageScaleAnimation(const IntSize& targetPosition,
+                                       bool anchorPoint,
+                                       float pageScale,
+                                       double startTimeMs,
+                                       double durationMs);
 
   // Virtual for testing
   virtual void beginCommit();
@@ -124,12 +129,6 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient {
                                    float maxPageScale);
   float pageScale() const { return m_pageScale; }
 
-  void startPageScaleAnimation(const IntSize& targetPosition,
-                               bool anchorPoint,
-                               float pageScale,
-                               double startTimeMs,
-                               double durationMs);
-
   const CCSettings& settings() const { return m_settings; }
 
   PassOwnPtr<CCScrollAndScaleSet> processScrollDeltas();
@@ -151,6 +150,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient {
                                  const CCLayerList& renderSurfaceLayerList);
   void calculateRenderPasses(CCRenderPassList&);
   void optimizeRenderPasses(CCRenderPassList&);
+  IntSize contentSize() const;
 
   OwnPtr<LayerRendererChromium> m_layerRenderer;
   RefPtr<CCLayerImpl> m_rootLayerImpl;
