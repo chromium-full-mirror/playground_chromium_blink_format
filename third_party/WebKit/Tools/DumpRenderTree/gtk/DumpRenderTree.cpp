@@ -77,6 +77,7 @@ volatile bool done;
 static bool printSeparators;
 static int dumpPixels;
 static int dumpTree = 1;
+static int useTimeoutWatchdog = 1;
 
 AccessibilityController* axController = 0;
 RefPtr<LayoutTestController> gLayoutTestController;
@@ -391,6 +392,14 @@ static void dumpBackForwardListForAllWebViews() {
     dumpBackForwardListForWebView(WEBKIT_WEB_VIEW(currentView->data));
 }
 
+void setWaitToDumpWatchdog(guint timer) {
+  waitToDumpWatchdog = timer;
+}
+
+bool shouldSetWaitToDumpWatchdog() {
+  return !waitToDumpWatchdog && useTimeoutWatchdog;
+}
+
 static void invalidateAnyPreviousWaitToDumpWatchdog() {
   if (waitToDumpWatchdog) {
     g_source_remove(waitToDumpWatchdog);
@@ -493,10 +502,12 @@ static void runTestingServerLoop() {
 }
 
 static void initializeGlobalsFromCommandLineOptions(int argc, char* argv[]) {
-  struct option options[] = {{"notree", no_argument, &dumpTree, false},
-                             {"pixel-tests", no_argument, &dumpPixels, true},
-                             {"tree", no_argument, &dumpTree, true},
-                             {NULL, 0, NULL, 0}};
+  struct option options[] = {
+      {"notree", no_argument, &dumpTree, false},
+      {"pixel-tests", no_argument, &dumpPixels, true},
+      {"tree", no_argument, &dumpTree, true},
+      {"no-timeout", no_argument, &useTimeoutWatchdog, false},
+      {NULL, 0, NULL, 0}};
 
   int option;
   while ((option = getopt_long(argc, (char* const*)argv, "", options, NULL)) !=
