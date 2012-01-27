@@ -672,6 +672,9 @@ class RenderBlock : public RenderBox {
   void makeChildrenNonInline(RenderObject* insertionPoint = 0);
   virtual void removeLeftoverAnonymousBlock(RenderBlock* child);
 
+  static void collapseAnonymousBoxChild(RenderBlock* parent,
+                                        RenderObject* child);
+
   virtual void dirtyLinesFromChangedChild(RenderObject* child) {
     m_lineBoxes.dirtyLinesFromChangedChild(this, child);
   }
