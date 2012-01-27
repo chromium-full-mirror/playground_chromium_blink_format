@@ -240,13 +240,6 @@ class WebView : public WebWidget {
   // Sets the ratio as computed by computeViewportAttributes.
   virtual void setDeviceScaleFactor(float) = 0;
 
-  // Indicates whether position:fixed elements should be laid out relative
-  // to the frame or relative to the page.
-  virtual bool shouldLayoutFixedElementsRelativeToFrame() const = 0;
-
-  // Sets the relative layout of position:fixed elements.
-  virtual void setShouldLayoutFixedElementsRelativeToFrame(bool) = 0;
-
   // Fixed Layout --------------------------------------------------------
 
   // In fixed layout mode, the layout of the page is independent of the

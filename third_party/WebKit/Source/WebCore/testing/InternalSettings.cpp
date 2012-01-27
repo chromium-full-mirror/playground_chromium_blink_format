@@ -239,11 +239,11 @@ void InternalSettings::setPasswordEchoDurationInSeconds(
   settings()->setPasswordEchoDurationInSeconds(durationInSeconds);
 }
 
-void InternalSettings::setShouldLayoutFixedElementsRelativeToFrame(
+void InternalSettings::setFixedElementsLayoutRelativeToFrame(
     bool enabled,
     ExceptionCode& ec) {
   InternalSettingsGuardForFrameView();
-  frame()->view()->setShouldLayoutFixedElementsRelativeToFrame(enabled);
+  settings()->setFixedElementsLayoutRelativeToFrame(enabled);
 }
 
 void InternalSettings::setUnifiedTextCheckingEnabled(bool enabled,
