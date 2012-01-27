@@ -5620,9 +5620,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 #endif  // ENABLE(INTERPRETER)
 }
 
-JSValue Interpreter::retrieveArguments(CallFrame* callFrame,
-                                       JSFunction* function) const {
-  CallFrame* functionCallFrame = findFunctionCallFrame(callFrame, function);
+JSValue Interpreter::retrieveArgumentsFromVMCode(CallFrame* callFrame,
+                                                 JSFunction* function) const {
+  CallFrame* functionCallFrame =
+      findFunctionCallFrameFromVMCode(callFrame, function);
   if (!functionCallFrame)
     return jsNull();
 
@@ -5647,9 +5648,10 @@ JSValue Interpreter::retrieveArguments(CallFrame* callFrame,
   return JSValue(arguments);
 }
 
-JSValue Interpreter::retrieveCaller(CallFrame* callFrame,
-                                    JSFunction* function) const {
-  CallFrame* functionCallFrame = findFunctionCallFrame(callFrame, function);
+JSValue Interpreter::retrieveCallerFromVMCode(CallFrame* callFrame,
+                                              JSFunction* function) const {
+  CallFrame* functionCallFrame =
+      findFunctionCallFrameFromVMCode(callFrame, function);
   if (!functionCallFrame)
     return jsNull();
 
@@ -5697,9 +5699,9 @@ void Interpreter::retrieveLastCaller(CallFrame* callFrame,
   function = callerFrame->callee();
 }
 
-CallFrame* Interpreter::findFunctionCallFrame(CallFrame* callFrame,
-                                              JSFunction* function) {
-  for (CallFrame* candidate = callFrame; candidate;
+CallFrame* Interpreter::findFunctionCallFrameFromVMCode(CallFrame* callFrame,
+                                                        JSFunction* function) {
+  for (CallFrame* candidate = callFrame->trueCallFrameFromVMCode(); candidate;
        candidate = candidate->trueCallerFrame()) {
     if (candidate->callee() == function)
       return candidate;

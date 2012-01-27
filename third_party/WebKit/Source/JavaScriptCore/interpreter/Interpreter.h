@@ -155,8 +155,9 @@ class Interpreter {
                   ScopeChainNode*,
                   int globalRegisterOffset);
 
-  JSValue retrieveArguments(CallFrame*, JSFunction*) const;
-  JS_EXPORT_PRIVATE JSValue retrieveCaller(CallFrame*, JSFunction*) const;
+  JSValue retrieveArgumentsFromVMCode(CallFrame*, JSFunction*) const;
+  JS_EXPORT_PRIVATE JSValue retrieveCallerFromVMCode(CallFrame*,
+                                                     JSFunction*) const;
   JS_EXPORT_PRIVATE void retrieveLastCaller(CallFrame*,
                                             int& lineNumber,
                                             intptr_t& sourceID,
@@ -239,7 +240,7 @@ class Interpreter {
       size_t registerOffset,
       int argc);
 
-  static CallFrame* findFunctionCallFrame(CallFrame*, JSFunction*);
+  static CallFrame* findFunctionCallFrameFromVMCode(CallFrame*, JSFunction*);
 
   JSValue privateExecute(ExecutionFlag, RegisterFile*, CallFrame*);
 

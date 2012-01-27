@@ -1191,7 +1191,7 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   // Make sure that the area used by the call frame is reserved.
   for (int arg = inlineCallFrameStart + RegisterFile::CallFrameHeaderSize +
                  codeBlock->m_numVars;
-       arg-- > inlineCallFrameStart + 1;)
+       arg-- > inlineCallFrameStart;)
     m_preservedVars.set(m_inlineStackTop->remapOperand(arg));
 
   // Make sure that we have enough locals.

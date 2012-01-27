@@ -196,7 +196,7 @@ JSValue JSFunction::argumentsGetter(ExecState* exec,
                                     const Identifier&) {
   JSFunction* thisObj = asFunction(slotBase);
   ASSERT(!thisObj->isHostFunction());
-  return exec->interpreter()->retrieveArguments(exec, thisObj);
+  return exec->interpreter()->retrieveArgumentsFromVMCode(exec, thisObj);
 }
 
 JSValue JSFunction::callerGetter(ExecState* exec,
@@ -204,7 +204,7 @@ JSValue JSFunction::callerGetter(ExecState* exec,
                                  const Identifier&) {
   JSFunction* thisObj = asFunction(slotBase);
   ASSERT(!thisObj->isHostFunction());
-  return exec->interpreter()->retrieveCaller(exec, thisObj);
+  return exec->interpreter()->retrieveCallerFromVMCode(exec, thisObj);
 }
 
 JSValue JSFunction::lengthGetter(ExecState*,
@@ -320,7 +320,7 @@ bool JSFunction::getOwnPropertyDescriptor(JSObject* object,
       return result;
     }
     descriptor.setDescriptor(
-        exec->interpreter()->retrieveArguments(exec, thisObject),
+        exec->interpreter()->retrieveArgumentsFromVMCode(exec, thisObject),
         ReadOnly | DontEnum | DontDelete);
     return true;
   }
@@ -348,7 +348,7 @@ bool JSFunction::getOwnPropertyDescriptor(JSObject* object,
       return result;
     }
     descriptor.setDescriptor(
-        exec->interpreter()->retrieveCaller(exec, thisObject),
+        exec->interpreter()->retrieveCallerFromVMCode(exec, thisObject),
         ReadOnly | DontEnum | DontDelete);
     return true;
   }
