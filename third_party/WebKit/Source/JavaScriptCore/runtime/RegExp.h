@@ -79,7 +79,7 @@ class RegExp : public JSCell {
                              TypeInfo(LeafType, 0), &s_info);
   }
 
-  static JS_EXPORTDATA const ClassInfo s_info;
+  static const ClassInfo s_info;
 
   RegExpKey key() { return RegExpKey(m_flags, m_patternString); }
 
