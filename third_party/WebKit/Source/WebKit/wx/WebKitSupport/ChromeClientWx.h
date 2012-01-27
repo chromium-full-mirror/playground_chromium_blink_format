@@ -168,6 +168,8 @@ class ChromeClientWx : public ChromeClient {
   }
   virtual void numWheelEventHandlersChanged(unsigned) {}
 
+  virtual bool hasOpenedPopup() const;
+
  private:
   wxWebView* m_webView;
 };

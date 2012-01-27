@@ -443,4 +443,9 @@ PassRefPtr<SearchPopupMenu> ChromeClientWx::createSearchPopupMenu(
     PopupMenuClient* client) const {
   return adoptRef(new SearchPopupMenuWx(client));
 }
+
+bool ChromeClientWx::hasOpenedPopup() const {
+  notImplemented();
+  return false;
+}
 }

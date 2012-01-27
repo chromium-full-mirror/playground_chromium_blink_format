@@ -375,15 +375,14 @@ wxString wxWebFrame::RunScript(const wxString& javascript) {
       if (jsEnabled) {
         JSC::JSValue result =
             controller->executeScript(javascript, true).jsValue();
-        if (result)
+        if (result) {
+          JSC::ExecState* exec =
+              m_impl->frame->script()
+                  ->globalObject(WebCore::mainThreadNormalWorld())
+                  ->globalExec();
           returnValue = wxString(
-              result
-                  .toString(m_impl->frame->script()
-                                ->globalObject(WebCore::mainThreadNormalWorld())
-                                ->globalExec())
-                  .utf8()
-                  .data(),
-              wxConvUTF8);
+              result.toString(exec)->value(exec).utf8().data(), wxConvUTF8);
+        }
       }
     }
   }
