@@ -44,10 +44,6 @@ class FEImage : public FilterEffect {
       const String&,
       const SVGPreserveAspectRatio&);
 
-  void setAbsoluteSubregion(const FloatRect& absoluteSubregion) {
-    m_absoluteSubregion = absoluteSubregion;
-  }
-
   virtual void platformApplySoftware();
   virtual void dump();
 
@@ -69,7 +65,6 @@ class FEImage : public FilterEffect {
   Document* m_document;
   String m_href;
   SVGPreserveAspectRatio m_preserveAspectRatio;
-  FloatRect m_absoluteSubregion;
 };
 
 }  // namespace WebCore
