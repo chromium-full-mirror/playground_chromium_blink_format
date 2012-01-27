@@ -173,7 +173,7 @@ void InjectedBundle::overrideBoolPreferenceForTestRunner(
 
 #if ENABLE(WEB_SOCKETS)
   OVERRIDE_PREFERENCE_AND_SET_IN_EXISTING_PAGES(
-      "WebKitHixie76WebSocketProtocolEnabled", UseHixie76WebSocketProtocol,
+      WebKitHixie76WebSocketProtocolEnabled, UseHixie76WebSocketProtocol,
       hixie76WebSocketProtocolEnabled)
 #endif
 
