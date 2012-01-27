@@ -686,6 +686,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                       uint32_t first,
                       uint32_t count,
                       PassRefPtr<DataCallback>);
+#elif PLATFORM(GTK)
+  void drawPagesForPrinting(WebFrameProxy*,
+                            const PrintInfo&,
+                            PassRefPtr<VoidCallback>);
 #endif
 
   const String& pendingAPIRequestURL() const { return m_pendingAPIRequestURL; }

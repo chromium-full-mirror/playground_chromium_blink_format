@@ -72,6 +72,7 @@
 #if PLATFORM(GTK)
 #include "ArgumentCodersGtk.h"
 #include "WebPageAccessibilityObject.h"
+#include "WebPrintOperationGtk.h"
 #endif
 
 #if ENABLE(TOUCH_EVENTS)
@@ -563,6 +564,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                       uint32_t first,
                       uint32_t count,
                       uint64_t callbackID);
+#elif PLATFORM(GTK)
+  void drawPagesForPrinting(uint64_t frameID,
+                            const PrintInfo&,
+                            uint64_t callbackID);
 #endif
 
   void setMediaVolume(float);
@@ -909,6 +914,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
       m_notificationPermissionRequestManager;
 
   OwnPtr<WebCore::PrintContext> m_printContext;
+#if PLATFORM(GTK)
+  RefPtr<WebPrintOperationGtk> m_printOperation;
+#endif
 
   SandboxExtensionTracker m_sandboxExtensionTracker;
   uint64_t m_pageID;

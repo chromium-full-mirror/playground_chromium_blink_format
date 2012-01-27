@@ -3786,6 +3786,27 @@ void WebPageProxy::drawPagesToPDF(WebFrameProxy* frame,
                       ? CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply
                       : 0);
 }
+#elif PLATFORM(GTK)
+void WebPageProxy::drawPagesForPrinting(
+    WebFrameProxy* frame,
+    const PrintInfo& printInfo,
+    PassRefPtr<VoidCallback> didPrintCallback) {
+  RefPtr<VoidCallback> callback = didPrintCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
+  uint64_t callbackID = callback->callbackID();
+  m_voidCallbacks.set(callbackID, callback.get());
+  m_isInPrintingMode = true;
+  process()->send(Messages::WebPage::DrawPagesForPrinting(
+                      frame->frameID(), printInfo, callbackID),
+                  m_pageID,
+                  m_isPerformingDOMPrintOperation
+                      ? CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply
+                      : 0);
+}
 #endif
 
 void WebPageProxy::flashBackingStoreUpdates(
