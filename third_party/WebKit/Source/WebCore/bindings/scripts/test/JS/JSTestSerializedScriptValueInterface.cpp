@@ -230,7 +230,7 @@ JSValue jsTestSerializedScriptValueInterfaceValue(ExecState* exec,
       static_cast<TestSerializedScriptValueInterface*>(castedThis->impl());
   JSValue result =
       impl->value()
-          ? impl->value()->deserialize(exec, castedThis->globalObject())
+          ? impl->value()->deserialize(exec, castedThis->globalObject(), 0)
           : jsNull();
   return result;
 }
