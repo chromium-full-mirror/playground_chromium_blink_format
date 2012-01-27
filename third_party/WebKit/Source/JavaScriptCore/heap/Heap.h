@@ -24,7 +24,6 @@
 #ifndef Heap_h
 #define Heap_h
 
-#include "AllocationSpace.h"
 #include "DFGCodeBlocks.h"
 #include "HandleHeap.h"
 #include "HandleStack.h"
@@ -90,7 +89,7 @@ class Heap {
   destroy();  // JSGlobalData must call destroy() before ~Heap().
 
   JSGlobalData* globalData() const { return m_globalData; }
-  AllocationSpace& objectSpace() { return m_objectSpace; }
+  MarkedSpace& objectSpace() { return m_objectSpace; }
   MachineThreads& machineThreads() { return m_machineThreads; }
 
   JS_EXPORT_PRIVATE GCActivityCallback* activityCallback();
@@ -149,8 +148,8 @@ class Heap {
   void getConservativeRegisterRoots(HashSet<JSCell*>& roots);
 
  private:
+  friend class MarkedSpace;
   friend class MarkedBlock;
-  friend class AllocationSpace;
   friend class BumpSpace;
   friend class SlotVisitor;
   friend class CodeBlock;
@@ -205,7 +204,7 @@ class Heap {
   size_t m_highWaterMark;
 
   OperationInProgress m_operationInProgress;
-  AllocationSpace m_objectSpace;
+  MarkedSpace m_objectSpace;
   BumpSpace m_storageSpace;
 
   DoublyLinkedList<HeapBlock> m_freeBlocks;
