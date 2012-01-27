@@ -43,6 +43,16 @@ class WebDOMTestInterface : public WebDOMObject {
   WebDOMTestInterface& operator=(const WebDOMTestInterface&);
   virtual ~WebDOMTestInterface();
 
+  enum {
+#if ENABLE(Condition11) || ENABLE(Condition12)
+    WEBDOM_SUPPLEMENTALCONSTANT1 = 1,
+#endif
+#if ENABLE(Condition11) || ENABLE(Condition12)
+    WEBDOM_SUPPLEMENTALCONSTANT2 = 2
+#endif
+
+  };
+
 #if ENABLE(Condition11) || ENABLE(Condition12)
   WebDOMString supplementalStr1() const;
 #endif
