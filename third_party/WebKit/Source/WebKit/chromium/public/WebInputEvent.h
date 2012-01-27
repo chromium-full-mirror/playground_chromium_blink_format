@@ -104,6 +104,8 @@ class WebInputEvent {
     GestureFlingStart,
     GestureFlingCancel,
     GestureTap,
+    GestureTapDown,
+    GestureDoubleTap,
 
     // WebTouchEvent
     TouchStart,
