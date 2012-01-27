@@ -77,6 +77,7 @@ class NotificationController;
 class NotificationPresenter;
 class PageGroup;
 class PluginData;
+class PointerLockController;
 class ProgressTracker;
 class Range;
 class RenderTheme;
@@ -217,6 +218,11 @@ class Page {
 #if ENABLE(NOTIFICATIONS)
   NotificationController* notificationController() const {
     return m_notificationController.get();
+  }
+#endif
+#if ENABLE(POINTER_LOCK)
+  PointerLockController* pointerLockController() const {
+    return m_pointerLockController.get();
   }
 #endif
 #if ENABLE(INPUT_SPEECH)
@@ -441,6 +447,9 @@ class Page {
 #endif
 #if ENABLE(NOTIFICATIONS)
   OwnPtr<NotificationController> m_notificationController;
+#endif
+#if ENABLE(POINTER_LOCK)
+  OwnPtr<PointerLockController> m_pointerLockController;
 #endif
 #if ENABLE(INPUT_SPEECH)
   SpeechInputClient* m_speechInputClient;
