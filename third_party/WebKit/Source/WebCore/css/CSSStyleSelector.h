@@ -267,7 +267,6 @@ class CSSStyleSelector {
   }
 
   void addKeyframeStyle(PassRefPtr<WebKitCSSKeyframesRule>);
-  void addPageStyle(PassRefPtr<CSSPageRule>);
 
   bool checkRegionStyle(Element* regionElement);
 
