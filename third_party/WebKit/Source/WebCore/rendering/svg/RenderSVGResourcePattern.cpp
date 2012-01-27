@@ -269,7 +269,7 @@ PassOwnPtr<ImageBuffer> RenderSVGResourcePattern::createTileImage(
 
   OwnPtr<ImageBuffer> tileImage;
 
-  if (!SVGImageBufferTools::createImageBuffer(
+  if (!SVGImageBufferTools::createImageBufferForPattern(
           absoluteTileBoundaries, clampedAbsoluteTileBoundaries, tileImage,
           ColorSpaceDeviceRGB, Unaccelerated))
     return nullptr;

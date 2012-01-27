@@ -252,7 +252,11 @@ bool RenderSVGResourceFilter::applyResource(RenderObject* object,
     return false;
   }
 
-  absoluteDrawingRegion.scale(scale.width(), scale.height());
+  // Change the coordinate transformation applied to the filtered element to
+  // reflect the resolution of the filter.
+  AffineTransform effectiveTransform;
+  effectiveTransform.scale(scale.width(), scale.height());
+  effectiveTransform.multiply(filterData->shearFreeAbsoluteTransform);
 
   OwnPtr<ImageBuffer> sourceGraphic;
   RenderingMode renderingMode =
@@ -260,8 +264,8 @@ bool RenderSVGResourceFilter::applyResource(RenderObject* object,
           ? Accelerated
           : Unaccelerated;
   if (!SVGImageBufferTools::createImageBuffer(
-          absoluteDrawingRegion, absoluteDrawingRegion, sourceGraphic,
-          ColorSpaceLinearRGB, renderingMode)) {
+          drawingRegion, effectiveTransform, sourceGraphic, ColorSpaceLinearRGB,
+          renderingMode)) {
     ASSERT(!m_filter.contains(object));
     filterData->savedContext = context;
     m_filter.set(object, filterData.leakPtr());
@@ -274,14 +278,6 @@ bool RenderSVGResourceFilter::applyResource(RenderObject* object,
   GraphicsContext* sourceGraphicContext = sourceGraphic->context();
   ASSERT(sourceGraphicContext);
 
-  sourceGraphicContext->translate(-absoluteDrawingRegion.x(),
-                                  -absoluteDrawingRegion.y());
-  if (scale.width() != 1 || scale.height() != 1)
-    sourceGraphicContext->scale(scale);
-
-  sourceGraphicContext->concatCTM(filterData->shearFreeAbsoluteTransform);
-  sourceGraphicContext->clearRect(
-      FloatRect(FloatPoint(), absoluteDrawingRegion.size()));
   filterData->sourceGraphicBuffer = sourceGraphic.release();
   filterData->savedContext = context;
 
