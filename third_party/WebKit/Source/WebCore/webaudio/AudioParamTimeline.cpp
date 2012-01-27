@@ -162,12 +162,6 @@ float AudioParamTimeline::valuesForTimeRange(float startTime,
   return value;
 }
 
-// Returns the rounded down integer sample-frame for the time and sample-rate.
-static unsigned timeToSampleFrame(double time, float sampleRate) {
-  double k = 0.5 / sampleRate;
-  return static_cast<unsigned>((time + k) * sampleRate);
-}
-
 float AudioParamTimeline::valuesForTimeRangeImpl(float startTime,
                                                  float endTime,
                                                  float defaultValue,
@@ -199,7 +193,7 @@ float AudioParamTimeline::valuesForTimeRangeImpl(float startTime,
   if (firstEventTime > startTime) {
     float fillToTime = min(endTime, firstEventTime);
     unsigned fillToFrame =
-        timeToSampleFrame(fillToTime - startTime, sampleRate);
+        AudioUtilities::timeToSampleFrame(fillToTime - startTime, sampleRate);
     fillToFrame = min(fillToFrame, numberOfValues);
     for (; writeIndex < fillToFrame; ++writeIndex)
       values[writeIndex] = defaultValue;
@@ -234,7 +228,7 @@ float AudioParamTimeline::valuesForTimeRangeImpl(float startTime,
 
     float fillToTime = min(endTime, time2);
     unsigned fillToFrame =
-        timeToSampleFrame(fillToTime - startTime, sampleRate);
+        AudioUtilities::timeToSampleFrame(fillToTime - startTime, sampleRate);
     fillToFrame = min(fillToFrame, numberOfValues);
 
     ParamEvent::Type nextEventType =
@@ -327,7 +321,8 @@ float AudioParamTimeline::valuesForTimeRangeImpl(float startTime,
           unsigned nextEventFillToFrame = fillToFrame;
           float nextEventFillToTime = fillToTime;
           fillToTime = min(endTime, time1 + duration);
-          fillToFrame = timeToSampleFrame(fillToTime - startTime, sampleRate);
+          fillToFrame = AudioUtilities::timeToSampleFrame(
+              fillToTime - startTime, sampleRate);
           fillToFrame = min(fillToFrame, numberOfValues);
 
           // Index into the curve data using a floating-point value.

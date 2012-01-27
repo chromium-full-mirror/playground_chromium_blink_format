@@ -35,13 +35,14 @@
 #include "AudioContext.h"
 #include "AudioNodeInput.h"
 #include "AudioNodeOutput.h"
+#include "AudioUtilities.h"
 #include "DenormalDisabler.h"
 
 namespace WebCore {
 
 AudioDestinationNode::AudioDestinationNode(AudioContext* context,
                                            float sampleRate)
-    : AudioNode(context, sampleRate), m_currentTime(0.0) {
+    : AudioNode(context, sampleRate), m_currentSampleFrame(0) {
   addInput(adoptPtr(new AudioNodeInput(this)));
 
   setNodeType(NodeTypeDestination);
@@ -87,8 +88,8 @@ void AudioDestinationNode::provideInput(AudioBus* destinationBus,
   // quantum.
   context()->handlePostRenderTasks();
 
-  // Advance current time.
-  m_currentTime += numberOfFrames / sampleRate();
+  // Advance current sample-frame.
+  m_currentSampleFrame += numberOfFrames;
 }
 
 }  // namespace WebCore

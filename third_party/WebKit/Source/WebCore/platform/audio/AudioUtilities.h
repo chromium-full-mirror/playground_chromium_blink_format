@@ -42,6 +42,8 @@ float decibelsToLinear(float);
 // for the specific sampleRate.
 float discreteTimeConstantForSampleRate(float timeConstant, float sampleRate);
 
+// Convert the time to a sample frame at the given sample rate.
+size_t timeToSampleFrame(double time, double sampleRate);
 }  // AudioUtilites
 
 }  // WebCore
