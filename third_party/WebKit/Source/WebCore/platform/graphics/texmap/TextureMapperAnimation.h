@@ -43,7 +43,6 @@ class TextureMapperAnimation {
                          const IntSize&,
                          const Animation*,
                          double,
-                         const Vector<TransformOperation::OperationType>&,
                          bool);
   void apply(TextureMapperAnimationClient*);
   void pause(double);
@@ -61,7 +60,6 @@ class TextureMapperAnimation {
   IntSize m_boxSize;
   RefPtr<Animation> m_animation;
   String m_name;
-  Vector<TransformOperation::OperationType> m_functionList;
   bool m_listsMatch;
   bool m_hasBigRotation;
   double m_startTime;

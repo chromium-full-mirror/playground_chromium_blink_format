@@ -416,7 +416,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
                                        PlatformCALayer* toLayer);
 
   bool appendToUncommittedAnimations(const KeyframeValueList&,
-                                     const TransformOperationList&,
+                                     const TransformOperations*,
                                      const Animation*,
                                      const String& animationName,
                                      const IntSize& boxSize,

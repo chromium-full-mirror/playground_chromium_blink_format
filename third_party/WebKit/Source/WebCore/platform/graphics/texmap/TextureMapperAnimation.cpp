@@ -101,7 +101,6 @@ static TransformationMatrix applyTransformAnimation(
     const TransformOperations* to,
     double progress,
     const IntSize& boxSize,
-    const Vector<TransformOperation::OperationType> functionList,
     bool listsMatch) {
   TransformationMatrix matrix;
 
@@ -158,12 +157,10 @@ TextureMapperAnimation::TextureMapperAnimation(
     const IntSize& boxSize,
     const Animation* animation,
     double timeOffset,
-    const Vector<TransformOperation::OperationType>& functionList,
     bool listsMatch)
     : m_keyframes(keyframes),
       m_boxSize(boxSize),
       m_animation(Animation::create(animation)),
-      m_functionList(functionList),
       m_listsMatch(listsMatch),
       m_startTime(WTF::currentTime() - timeOffset),
       m_pauseTime(0),
@@ -183,7 +180,7 @@ void TextureMapperAnimation::applyInternal(TextureMapperAnimationClient* client,
       client->setTransform(applyTransformAnimation(
           static_cast<const TransformAnimationValue*>(from)->value(),
           static_cast<const TransformAnimationValue*>(to)->value(), progress,
-          m_boxSize, m_functionList, m_listsMatch));
+          m_boxSize, m_listsMatch));
       return;
     default:
       ASSERT_NOT_REACHED();

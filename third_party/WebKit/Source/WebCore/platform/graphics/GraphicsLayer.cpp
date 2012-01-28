@@ -368,19 +368,15 @@ static inline const TransformOperations* operationsAt(
       ->value();
 }
 
-void GraphicsLayer::fetchTransformOperationList(
+int GraphicsLayer::validateTransformOperations(
     const KeyframeValueList& valueList,
-    TransformOperationList& list,
-    bool& isValid,
     bool& hasBigRotation) {
   ASSERT(valueList.property() == AnimatedPropertyWebkitTransform);
 
-  list.clear();
-  isValid = false;
   hasBigRotation = false;
 
   if (valueList.size() < 2)
-    return;
+    return -1;
 
   // Empty transforms match anything, so find the first non-empty entry as the
   // reference.
@@ -391,7 +387,7 @@ void GraphicsLayer::fetchTransformOperationList(
   }
 
   if (firstIndex >= valueList.size())
-    return;
+    return -1;
 
   const TransformOperations* firstVal = operationsAt(valueList, firstIndex);
 
@@ -404,20 +400,16 @@ void GraphicsLayer::fetchTransformOperationList(
       continue;
 
     if (!firstVal->operationsMatch(*val))
-      return;
+      return -1;
   }
 
-  // Keyframes are valid, fill in the list.
-  isValid = true;
-
+  // Keyframes are valid, check for big rotations.
   double lastRotAngle = 0.0;
   double maxRotAngle = -1.0;
 
-  list.resize(firstVal->operations().size());
   for (size_t j = 0; j < firstVal->operations().size(); ++j) {
     TransformOperation::OperationType type =
         firstVal->operations().at(j)->getOperationType();
-    list[j] = type;
 
     // if this is a rotation entry, we need to see if any angle differences are
     // >= 180 deg
@@ -448,6 +440,8 @@ void GraphicsLayer::fetchTransformOperationList(
   }
 
   hasBigRotation = maxRotAngle >= 180.0;
+
+  return firstIndex;
 }
 
 static void writeIndent(TextStream& ts, int indent) {
