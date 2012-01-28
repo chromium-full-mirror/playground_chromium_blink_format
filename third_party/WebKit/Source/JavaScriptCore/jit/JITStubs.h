@@ -59,6 +59,7 @@ class PropertySlot;
 class PutPropertySlot;
 class RegisterFile;
 class RegExp;
+class Structure;
 
 template <typename T>
 class Weak;
@@ -85,6 +86,7 @@ union JITStubArg {
     return static_cast<JSGlobalObject*>(asPointer);
   }
   JSString* jsString() { return static_cast<JSString*>(asPointer); }
+  Structure* structure() { return static_cast<Structure*>(asPointer); }
   ReturnAddressPtr returnAddress() { return ReturnAddressPtr(asPointer); }
 };
 
