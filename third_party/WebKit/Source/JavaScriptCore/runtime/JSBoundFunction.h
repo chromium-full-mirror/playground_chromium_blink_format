@@ -59,7 +59,7 @@ class JSBoundFunction : public JSFunction {
                              TypeInfo(JSFunctionType, StructureFlags), &s_info);
   }
 
-  static const ClassInfo s_info;
+  static JS_EXPORTDATA const ClassInfo s_info;
 
  protected:
   const static unsigned StructureFlags =
