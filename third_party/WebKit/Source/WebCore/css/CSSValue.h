@@ -88,6 +88,7 @@ class CSSValue : public RefCounted<CSSValue> {
     return m_classType == LineBoxContainClass;
   }
   bool isFlexValue() const { return m_classType == FlexClass; }
+  bool isCalculationValue() const { return m_classType == CalculationClass; }
 #if ENABLE(CSS_FILTERS)
   bool isWebKitCSSFilterValue() const {
     return m_classType == WebKitCSSFilterClass;
@@ -143,6 +144,7 @@ class CSSValue : public RefCounted<CSSValue> {
     UnicodeRangeClass,
     LineBoxContainClass,
     FlexClass,
+    CalculationClass,
 #if ENABLE(CSS_FILTERS) && ENABLE(CSS_SHADERS)
     WebKitCSSShaderClass,
 #endif
