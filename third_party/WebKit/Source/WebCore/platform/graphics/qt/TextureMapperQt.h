@@ -80,9 +80,8 @@ class TextureMapperQt : public TextureMapper {
   virtual void endPainting();
 
   static void initialize(QPainter* painter) {
-    if (painter)
-      painter->setRenderHints(
-          QPainter::Antialiasing | QPainter::SmoothPixmapTransform, false);
+    painter->setRenderHints(
+        QPainter::Antialiasing | QPainter::SmoothPixmapTransform, false);
   }
 
   static PassOwnPtr<TextureMapper> create() {

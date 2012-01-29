@@ -77,8 +77,6 @@ class QQuickWebViewPrivate {
   void didChangeViewportProperties(const WebCore::ViewportArguments& args);
   void didChangeBackForwardList();
 
-  void setNeedsDisplay();
-
   void updateDesktopViewportSize();
   void updateTouchViewportSize();
   QtViewportInteractionEngine::Constraints computeViewportConstraints();
@@ -112,14 +110,10 @@ class QQuickWebViewPrivate {
   bool handleCertificateVerificationRequest(const QString& hostname);
 
   void setUseTraditionalDesktopBehaviour(bool enable);
-  void setRenderToOffscreenBuffer(bool enable) {
-    m_renderToOffscreenBuffer = enable;
-  }
   void setViewInAttachedProperties(QObject*);
   void setIcon(const QUrl&);
 
   bool navigatorQtObjectEnabled() const;
-  bool renderToOffscreenBuffer() const { return m_renderToOffscreenBuffer; }
   void setNavigatorQtObjectEnabled(bool);
 
   // PageClient.
@@ -179,7 +173,6 @@ class QQuickWebViewPrivate {
   bool isTransitioningToNewPage;
   bool pageIsSuspended;
   bool m_navigatorQtObjectEnabled;
-  bool m_renderToOffscreenBuffer;
   QUrl m_iconURL;
 };
 

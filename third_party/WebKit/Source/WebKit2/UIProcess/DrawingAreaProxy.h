@@ -27,7 +27,6 @@
 #ifndef DrawingAreaProxy_h
 #define DrawingAreaProxy_h
 
-#include "BackingStore.h"
 #include "DrawingAreaInfo.h"
 #include <WebCore/IntRect.h>
 #include <WebCore/IntSize.h>
@@ -94,7 +93,6 @@ class DrawingAreaProxy {
   virtual bool isBackingStoreReady() const { return true; }
   virtual void paintToCurrentGLContext(const WebCore::TransformationMatrix&,
                                        float opacity) {}
-  virtual void paintLayerTree(BackingStore::PlatformGraphicsContext) {}
   LayerTreeHostProxy* layerTreeHostProxy() const {
     return m_layerTreeHostProxy.get();
   }
