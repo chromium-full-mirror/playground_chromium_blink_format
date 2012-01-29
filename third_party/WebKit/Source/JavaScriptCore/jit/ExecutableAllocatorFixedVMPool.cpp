@@ -29,8 +29,8 @@
 
 #if ENABLE(EXECUTABLE_ALLOCATOR_FIXED)
 
+#include "CodeProfiling.h"
 #include <errno.h>
-
 #include <sys/mman.h>
 #include <unistd.h>
 #include <wtf/MetaAllocator.h>
@@ -94,6 +94,7 @@ static FixedVMPoolExecutableAllocator* allocator;
 void ExecutableAllocator::initializeAllocator() {
   ASSERT(!allocator);
   allocator = new FixedVMPoolExecutableAllocator();
+  CodeProfiling::notifyAllocator(allocator);
 }
 
 ExecutableAllocator::ExecutableAllocator(JSGlobalData&) {
@@ -113,12 +114,11 @@ PassRefPtr<ExecutableMemoryHandle> ExecutableAllocator::allocate(
     JSGlobalData& globalData,
     size_t sizeInBytes,
     void* ownerUID) {
-  UNUSED_PARAM(ownerUID);
-
-  RefPtr<ExecutableMemoryHandle> result = allocator->allocate(sizeInBytes);
+  RefPtr<ExecutableMemoryHandle> result =
+      allocator->allocate(sizeInBytes, ownerUID);
   if (!result) {
     releaseExecutableMemory(globalData);
-    result = allocator->allocate(sizeInBytes);
+    result = allocator->allocate(sizeInBytes, ownerUID);
     if (!result)
       CRASH();
   }

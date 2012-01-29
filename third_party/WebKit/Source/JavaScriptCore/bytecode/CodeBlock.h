@@ -415,7 +415,21 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*) = 0;
   virtual void jettison() = 0;
   virtual CodeBlock* replacement() = 0;
-  virtual bool canCompileWithDFG() = 0;
+
+  enum CompileWithDFGState{CompileWithDFGFalse, CompileWithDFGTrue,
+                           CompileWithDFGUnset};
+
+  virtual bool canCompileWithDFGInternal() = 0;
+  bool canCompileWithDFG() {
+    bool result = canCompileWithDFGInternal();
+    m_canCompileWithDFGState =
+        result ? CompileWithDFGTrue : CompileWithDFGFalse;
+    return result;
+  }
+  CompileWithDFGState canCompileWithDFGState() {
+    return m_canCompileWithDFGState;
+  }
+
   bool hasOptimizedReplacement() {
     ASSERT(getJITType() == JITCode::BaselineJIT);
     bool result = replacement()->getJITType() > getJITType();
@@ -1320,6 +1334,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   friend void WTF::deleteOwnedPtr<RareData>(RareData*);
 #endif
   OwnPtr<RareData> m_rareData;
+  CompileWithDFGState m_canCompileWithDFGState;
 };
 
 // Program code is not marked by any function, so we make the global object
@@ -1372,7 +1387,7 @@ class ProgramCodeBlock : public GlobalCodeBlock {
   virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
   virtual void jettison();
   virtual CodeBlock* replacement();
-  virtual bool canCompileWithDFG();
+  virtual bool canCompileWithDFGInternal();
 #endif
 };
 
@@ -1410,7 +1425,7 @@ class EvalCodeBlock : public GlobalCodeBlock {
   virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
   virtual void jettison();
   virtual CodeBlock* replacement();
-  virtual bool canCompileWithDFG();
+  virtual bool canCompileWithDFGInternal();
 #endif
 
  private:
@@ -1458,7 +1473,7 @@ class FunctionCodeBlock : public CodeBlock {
   virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
   virtual void jettison();
   virtual CodeBlock* replacement();
-  virtual bool canCompileWithDFG();
+  virtual bool canCompileWithDFGInternal();
 #endif
 };
 

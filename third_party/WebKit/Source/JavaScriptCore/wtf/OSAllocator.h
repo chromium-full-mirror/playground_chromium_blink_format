@@ -26,6 +26,7 @@
 #ifndef OSAllocator_h
 #define OSAllocator_h
 
+#include <algorithm>
 #include <wtf/UnusedParam.h>
 #include <wtf/VMTags.h>
 #include <wtf/VMTags.h>
@@ -90,6 +91,19 @@ class OSAllocator {
                                  size_t releaseSize,
                                  void* decommitBase,
                                  size_t decommitSize);
+
+  // Reallocate an existing, committed allocation.
+  // The prior allocation must be fully comitted, and the new size will also be
+  // fully committed.
+  // This interface is provided since it may be possible to optimize this
+  // operation on some platforms.
+  template <typename T>
+  static T* reallocateCommitted(T*,
+                                size_t oldSize,
+                                size_t newSize,
+                                Usage = UnknownUsage,
+                                bool writable = true,
+                                bool executable = false);
 };
 
 inline void* OSAllocator::reserveAndCommit(size_t reserveSize,
@@ -124,6 +138,19 @@ inline void OSAllocator::decommitAndRelease(void* releaseBase,
 
 inline void OSAllocator::decommitAndRelease(void* base, size_t size) {
   decommitAndRelease(base, size, base, size);
+}
+
+template <typename T>
+inline T* OSAllocator::reallocateCommitted(T* oldBase,
+                                           size_t oldSize,
+                                           size_t newSize,
+                                           Usage usage,
+                                           bool writable,
+                                           bool executable) {
+  void* newBase = reserveAndCommit(newSize, usage, writable, executable);
+  memcpy(newBase, oldBase, std::min(oldSize, newSize));
+  decommitAndRelease(oldBase, oldSize);
+  return static_cast<T*>(newBase);
 }
 
 }  // namespace WTF

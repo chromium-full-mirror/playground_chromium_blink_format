@@ -68,7 +68,8 @@ class MetaAllocator {
   virtual ~MetaAllocator();
 
   WTF_EXPORT_PRIVATE PassRefPtr<MetaAllocatorHandle> allocate(
-      size_t sizeInBytes);
+      size_t sizeInBytes,
+      void* ownerUID);
 
   void trackAllocations(MetaAllocatorTracker* tracker) { m_tracker = tracker; }
 
