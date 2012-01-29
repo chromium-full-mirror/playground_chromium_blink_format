@@ -36,49 +36,49 @@ QSize QWebViewportInfo::contentsSize() const {
 
 QVariant QWebViewportInfo::currentScale() const {
   if (!m_webViewPrivate->interactionEngine)
-    return QVariant(1.0);
+    return QVariant();
 
   return m_webViewPrivate->interactionEngine->currentCSSScale();
 }
 
 QVariant QWebViewportInfo::devicePixelRatio() const {
   if (!m_webViewPrivate->interactionEngine)
-    return QVariant(1.0);
+    return QVariant();
 
   return m_webViewPrivate->interactionEngine->constraints().devicePixelRatio;
 }
 
 QVariant QWebViewportInfo::initialScale() const {
   if (!m_webViewPrivate->interactionEngine)
-    return QVariant(1.0);
+    return QVariant();
 
   return m_webViewPrivate->interactionEngine->constraints().initialScale;
 }
 
 QVariant QWebViewportInfo::minimumScale() const {
   if (!m_webViewPrivate->interactionEngine)
-    return QVariant(0.25);
+    return QVariant();
 
   return m_webViewPrivate->interactionEngine->constraints().minimumScale;
 }
 
 QVariant QWebViewportInfo::maximumScale() const {
   if (!m_webViewPrivate->interactionEngine)
-    return QVariant(1.8);
+    return QVariant();
 
   return m_webViewPrivate->interactionEngine->constraints().maximumScale;
 }
 
 QVariant QWebViewportInfo::isScalable() const {
   if (!m_webViewPrivate->interactionEngine)
-    return QVariant(true);
+    return QVariant();
 
   return m_webViewPrivate->interactionEngine->constraints().isUserScalable;
 }
 
 QVariant QWebViewportInfo::layoutSize() const {
   if (!m_webViewPrivate->interactionEngine)
-    return QVariant(QSize());
+    return QVariant();
 
   return m_webViewPrivate->interactionEngine->constraints().layoutSize;
 }
