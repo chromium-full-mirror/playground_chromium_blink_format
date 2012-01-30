@@ -100,13 +100,13 @@ bool screenIsMonochrome(Widget* widget) {
 #endif
 }
 
-FloatRect screenRect(Widget* widget) {
-  MONITORINFOEX monitorInfo = monitorInfoForWidget(widget);
+FloatRect screenRect(FrameView* frameView) {
+  MONITORINFOEX monitorInfo = monitorInfoForWidget(frameView);
   return monitorInfo.rcMonitor;
 }
 
-FloatRect screenAvailableRect(Widget* widget) {
-  MONITORINFOEX monitorInfo = monitorInfoForWidget(widget);
+FloatRect screenAvailableRect(FrameView* frameView) {
+  MONITORINFOEX monitorInfo = monitorInfoForWidget(frameView);
   return monitorInfo.rcWork;
 }
 
