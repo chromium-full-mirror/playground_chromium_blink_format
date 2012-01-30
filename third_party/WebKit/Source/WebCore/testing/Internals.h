@@ -73,6 +73,7 @@ class Internals : public RefCounted<Internals>,
   Element* getElementByIdInShadowRoot(Node* shadowRoot,
                                       const String& id,
                                       ExceptionCode&);
+  bool isValidContentSelect(Element* contentElement, ExceptionCode&);
 
 #if ENABLE(INPUT_COLOR)
   void selectColorInColorChooser(Element*, const String& colorValue);
