@@ -1136,11 +1136,6 @@ static bool canMergeContiguousAnonymousBlocks(RenderObject* oldChild,
       oldChild->virtualContinuation())
     return false;
 
-#if ENABLE(DETAILS)
-  if (oldChild->parent() && oldChild->parent()->isDetails())
-    return false;
-#endif
-
   if ((prev &&
        (!prev->isAnonymousBlock() || toRenderBlock(prev)->continuation() ||
         toRenderBlock(prev)->beingDestroyed())) ||
