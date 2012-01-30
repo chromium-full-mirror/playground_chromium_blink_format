@@ -458,7 +458,7 @@ PassRefPtr<CSSValue> SVGStyledElement::getPresentationAttribute(
         SVGStyledElement::cssPropertyIdForSVGAttributeName(cssSVGAttr->name());
     addCSSProperty(cssSVGAttr, propId, cssSVGAttr->value());
   }
-  return cssSVGAttr->decl()->getPropertyCSSValue(name);
+  return cssSVGAttr->decl()->getPropertyCSSValue(cssPropertyID(name));
 }
 
 bool SVGStyledElement::instanceUpdatesBlocked() const {

@@ -552,8 +552,9 @@ void ReplaceSelectionCommand::removeRedundantStylesAndKeepStyleSpanInline(
         continue;
       } else
         removeNodeAttribute(element, styleAttr);
-    } else if (newInlineStyle->style()->length() != inlineStyle->length())
-      setNodeAttribute(element, styleAttr, newInlineStyle->style()->cssText());
+    } else if (newInlineStyle->style()->propertyCount() !=
+               inlineStyle->propertyCount())
+      setNodeAttribute(element, styleAttr, newInlineStyle->style()->asText());
 
     // FIXME: Tolerate differences in id, class, and style attributes.
     if (isNonTableCellHTMLBlockElement(element) &&
@@ -738,7 +739,7 @@ static bool handleStyleSpansBeforeInsertion(ReplacementFragment& fragment,
   Node* wrappingStyleSpan = topNode;
   RefPtr<EditingStyle> styleAtInsertionPos =
       EditingStyle::create(insertionPos.parentAnchoredEquivalent());
-  String styleText = styleAtInsertionPos->style()->cssText();
+  String styleText = styleAtInsertionPos->style()->asText();
 
   // FIXME: This string comparison is a naive way of comparing two styles.
   // We should be taking the diff and check that the diff is empty.
@@ -819,7 +820,7 @@ void ReplaceSelectionCommand::handleStyleSpans(InsertedNodes& insertedNodes) {
     insertedNodes.willRemoveNodePreservingChildren(wrappingStyleSpan);
     removeNodePreservingChildren(wrappingStyleSpan);
   } else
-    setNodeAttribute(wrappingStyleSpan, styleAttr, style->style()->cssText());
+    setNodeAttribute(wrappingStyleSpan, styleAttr, style->style()->asText());
 }
 
 void ReplaceSelectionCommand::mergeEndIfNeeded() {

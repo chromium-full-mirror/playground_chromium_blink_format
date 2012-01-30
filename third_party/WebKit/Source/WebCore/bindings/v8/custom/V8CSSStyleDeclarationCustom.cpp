@@ -206,7 +206,8 @@ v8::Handle<v8::Value> V8CSSStyleDeclaration::namedPropertyGetter(
     return notHandledByInterceptor();
 
   CSSStyleDeclaration* imp = V8CSSStyleDeclaration::toNative(info.Holder());
-  RefPtr<CSSValue> cssValue = imp->getPropertyCSSValue(propInfo->propID);
+  RefPtr<CSSValue> cssValue = imp->getPropertyCSSValueInternal(
+      static_cast<CSSPropertyID>(propInfo->propID));
   if (cssValue) {
     if (propInfo->hadPixelOrPosPrefix && cssValue->isPrimitiveValue()) {
       return v8::Number::New(static_cast<CSSPrimitiveValue*>(cssValue.get())
@@ -215,7 +216,8 @@ v8::Handle<v8::Value> V8CSSStyleDeclaration::namedPropertyGetter(
     return v8StringOrNull(cssValue->cssText());
   }
 
-  String result = imp->getPropertyValue(propInfo->propID);
+  String result = imp->getPropertyValueInternal(
+      static_cast<CSSPropertyID>(propInfo->propID));
   if (result.isNull())
     result = "";  // convert null to empty string.
 
@@ -237,7 +239,8 @@ v8::Handle<v8::Value> V8CSSStyleDeclaration::namedPropertySetter(
     propertyValue.append("px");
 
   ExceptionCode ec = 0;
-  imp->setProperty(propInfo->propID, propertyValue, false, ec);
+  imp->setPropertyInternal(static_cast<CSSPropertyID>(propInfo->propID),
+                           propertyValue, false, ec);
 
   if (ec)
     throwError(ec);

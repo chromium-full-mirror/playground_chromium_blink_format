@@ -221,7 +221,7 @@ void StyledMarkupAccumulator::appendStyleNodeOpenTag(
   DEFINE_STATIC_LOCAL(const String, divStyle, ("<div style=\""));
   DEFINE_STATIC_LOCAL(const String, styleSpanOpen, ("<span style=\""));
   out.append(isBlock ? divStyle : styleSpanOpen);
-  appendAttributeValue(out, style->cssText(), document->isHTMLDocument());
+  appendAttributeValue(out, style->asText(), document->isHTMLDocument());
   out.append('\"');
   out.append('>');
 }
@@ -374,7 +374,7 @@ void StyledMarkupAccumulator::appendElement(
     if (!newInlineStyle->isEmpty()) {
       DEFINE_STATIC_LOCAL(const String, stylePrefix, (" style=\""));
       out.append(stylePrefix);
-      appendAttributeValue(out, newInlineStyle->style()->cssText(),
+      appendAttributeValue(out, newInlineStyle->style()->asText(),
                            documentIsHTML);
       out.append('\"');
     }

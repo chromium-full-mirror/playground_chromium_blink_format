@@ -73,8 +73,9 @@ enum EditingPropertiesType {
   AllEditingProperties
 };
 
+template <class StyleDeclarationType>
 static PassRefPtr<CSSMutableStyleDeclaration> copyEditingProperties(
-    CSSStyleDeclaration* style,
+    StyleDeclarationType* style,
     EditingPropertiesType type = OnlyInheritableEditingProperties) {
   if (type == AllEditingProperties)
     return style->copyPropertiesInSet(editingProperties,
@@ -364,7 +365,8 @@ static RGBA32 cssValueToRGBA(CSSValue* colorValue) {
 }
 
 static inline RGBA32 getRGBAFontColor(CSSStyleDeclaration* style) {
-  return cssValueToRGBA(style->getPropertyCSSValue(CSSPropertyColor).get());
+  return cssValueToRGBA(
+      style->getPropertyCSSValueInternal(CSSPropertyColor).get());
 }
 
 static inline RGBA32 rgbaBackgroundColorInEffect(Node* node) {
@@ -409,12 +411,10 @@ void EditingStyle::removeTextFillAndStrokeColorsIfNeeded(
   // If a node's text fill color is invalid, then its children use
   // their font-color as their text fill color (they don't
   // inherit it).  Likewise for stroke color.
-  ExceptionCode ec = 0;
   if (!renderStyle->textFillColor().isValid())
-    m_mutableStyle->removeProperty(CSSPropertyWebkitTextFillColor, ec);
+    m_mutableStyle->removeProperty(CSSPropertyWebkitTextFillColor);
   if (!renderStyle->textStrokeColor().isValid())
-    m_mutableStyle->removeProperty(CSSPropertyWebkitTextStrokeColor, ec);
-  ASSERT(!ec);
+    m_mutableStyle->removeProperty(CSSPropertyWebkitTextStrokeColor);
 }
 
 void EditingStyle::setProperty(int propertyID,
@@ -423,8 +423,7 @@ void EditingStyle::setProperty(int propertyID,
   if (!m_mutableStyle)
     m_mutableStyle = CSSMutableStyleDeclaration::create();
 
-  ExceptionCode ec;
-  m_mutableStyle->setProperty(propertyID, value, important, ec);
+  m_mutableStyle->setProperty(propertyID, value, important);
 }
 
 void EditingStyle::replaceFontSizeByKeywordIfPossible(
@@ -515,7 +514,7 @@ void EditingStyle::setStyle(PassRefPtr<CSSMutableStyleDeclaration> style) {
 }
 
 void EditingStyle::overrideWithStyle(const CSSMutableStyleDeclaration* style) {
-  if (!style || !style->length())
+  if (!style || style->isEmpty())
     return;
   if (!m_mutableStyle)
     m_mutableStyle = CSSMutableStyleDeclaration::create();
@@ -581,8 +580,8 @@ void EditingStyle::removeStyleAddedByNode(Node* node) {
                                     AllEditingProperties);
   RefPtr<CSSMutableStyleDeclaration> nodeStyle =
       editingStyleFromComputedStyle(computedStyle(node), AllEditingProperties);
-  parentStyle->diff(nodeStyle.get());
-  nodeStyle->diff(m_mutableStyle.get());
+  nodeStyle->removeEquivalentProperties(parentStyle.get());
+  m_mutableStyle->removeEquivalentProperties(nodeStyle.get());
 }
 
 void EditingStyle::removeStyleConflictingWithStyleOfNode(Node* node) {
@@ -594,7 +593,7 @@ void EditingStyle::removeStyleConflictingWithStyleOfNode(Node* node) {
                                     AllEditingProperties);
   RefPtr<CSSMutableStyleDeclaration> nodeStyle =
       editingStyleFromComputedStyle(computedStyle(node), AllEditingProperties);
-  parentStyle->diff(nodeStyle.get());
+  nodeStyle->removeEquivalentProperties(parentStyle.get());
 
   CSSMutableStyleDeclaration::const_iterator end = nodeStyle->end();
   for (CSSMutableStyleDeclaration::const_iterator it = nodeStyle->begin();
@@ -650,9 +649,9 @@ TriState EditingStyle::triStateOfStyle(
     difference->removePropertiesInSet(textOnlyProperties,
                                       WTF_ARRAY_LENGTH(textOnlyProperties));
 
-  if (!difference->length())
+  if (difference->isEmpty())
     return TrueTriState;
-  if (difference->length() == m_mutableStyle->length())
+  if (difference->propertyCount() == m_mutableStyle->propertyCount())
     return FalseTriState;
 
   return MixedTriState;
@@ -892,8 +891,8 @@ bool EditingStyle::extractConflictingImplicitStyleOfAttributes(
 
 bool EditingStyle::styleIsPresentInComputedStyleOfNode(Node* node) const {
   return !m_mutableStyle ||
-         !getPropertiesNotIn(m_mutableStyle.get(), computedStyle(node).get())
-              ->length();
+         getPropertiesNotIn(m_mutableStyle.get(), computedStyle(node).get())
+             ->isEmpty();
 }
 
 bool EditingStyle::elementIsStyledSpanOrHTMLEquivalent(
@@ -972,7 +971,8 @@ void EditingStyle::prepareToApplyAt(
     direction = m_mutableStyle->getPropertyCSSValue(CSSPropertyDirection);
   }
 
-  style->m_mutableStyle->diff(m_mutableStyle.get());
+  m_mutableStyle->removeEquivalentProperties(style->m_mutableStyle.get());
+
   if (getRGBAFontColor(m_mutableStyle.get()) ==
       getRGBAFontColor(style->m_mutableStyle.get()))
     m_mutableStyle->removeProperty(CSSPropertyColor);
@@ -1139,7 +1139,6 @@ void EditingStyle::mergeStyle(CSSMutableStyleDeclaration* style,
   for (CSSMutableStyleDeclaration::const_iterator it = style->begin();
        it != end; ++it) {
     RefPtr<CSSValue> value = m_mutableStyle->getPropertyCSSValue(it->id());
-    ExceptionCode ec;
 
     // text decorations never override values
     if ((it->id() == CSSPropertyTextDecoration ||
@@ -1156,7 +1155,7 @@ void EditingStyle::mergeStyle(CSSMutableStyleDeclaration* style,
 
     if (mode == OverrideValues || (mode == DoNotOverrideValues && !value))
       m_mutableStyle->setProperty(it->id(), it->value()->cssText(),
-                                  it->isImportant(), ec);
+                                  it->isImportant());
   }
 }
 
@@ -1231,7 +1230,7 @@ void EditingStyle::mergeStyleFromRulesForSerialization(StyledElement* element) {
 static void removePropertiesInStyle(
     CSSMutableStyleDeclaration* styleToRemovePropertiesFrom,
     CSSMutableStyleDeclaration* style) {
-  Vector<int> propertiesToRemove(style->length());
+  Vector<int> propertiesToRemove(style->propertyCount());
   size_t i = 0;
   CSSMutableStyleDeclaration::const_iterator end = style->end();
   for (CSSMutableStyleDeclaration::const_iterator it = style->begin();
@@ -1253,7 +1252,7 @@ void EditingStyle::removeStyleFromRulesAndContext(StyledElement* element,
   RefPtr<CSSMutableStyleDeclaration> styleFromMatchedRules =
       styleFromMatchedRulesForElement(element,
                                       CSSStyleSelector::AllButEmptyCSSRules);
-  if (styleFromMatchedRules && styleFromMatchedRules->length())
+  if (styleFromMatchedRules && !styleFromMatchedRules->isEmpty())
     m_mutableStyle =
         getPropertiesNotIn(m_mutableStyle.get(), styleFromMatchedRules.get());
 
@@ -1288,7 +1287,7 @@ void EditingStyle::removeStyleFromRulesAndContext(StyledElement* element,
 }
 
 void EditingStyle::removePropertiesInElementDefaultStyle(Element* element) {
-  if (!m_mutableStyle || !m_mutableStyle->length())
+  if (!m_mutableStyle || m_mutableStyle->isEmpty())
     return;
 
   RefPtr<CSSMutableStyleDeclaration> defaultStyle =
@@ -1424,7 +1423,7 @@ StyleChange::StyleChange(EditingStyle* style, const Position& position)
         style->style()->getPropertyValue(CSSPropertyDirection));
 
   // Save the result for later
-  m_cssStyle = mutableStyle->cssText().stripWhiteSpace();
+  m_cssStyle = mutableStyle->asText().stripWhiteSpace();
 }
 
 static void setTextDecorationProperty(CSSMutableStyleDeclaration* style,
@@ -1540,7 +1539,7 @@ static void diffTextDecorations(CSSMutableStyleDeclaration* style,
 static bool fontWeightIsBold(CSSStyleDeclaration* style) {
   ASSERT(style);
   RefPtr<CSSValue> fontWeight =
-      style->getPropertyCSSValue(CSSPropertyFontWeight);
+      style->getPropertyCSSValueInternal(CSSPropertyFontWeight);
 
   if (!fontWeight)
     return false;
@@ -1597,35 +1596,36 @@ RefPtr<CSSMutableStyleDeclaration> getPropertiesNotIn(
   RefPtr<CSSMutableStyleDeclaration> result =
       styleWithRedundantProperties->copy();
 
-  baseStyle->diff(result.get());
+  result->removeEquivalentProperties(baseStyle);
 
   RefPtr<CSSValue> baseTextDecorationsInEffect =
-      baseStyle->getPropertyCSSValue(CSSPropertyWebkitTextDecorationsInEffect);
+      baseStyle->getPropertyCSSValueInternal(
+          CSSPropertyWebkitTextDecorationsInEffect);
   diffTextDecorations(result.get(), CSSPropertyTextDecoration,
                       baseTextDecorationsInEffect.get());
   diffTextDecorations(result.get(), CSSPropertyWebkitTextDecorationsInEffect,
                       baseTextDecorationsInEffect.get());
 
-  if (baseStyle->getPropertyCSSValue(CSSPropertyFontSize) &&
+  if (baseStyle->getPropertyCSSValueInternal(CSSPropertyFontSize) &&
       fontWeightIsBold(result.get()) == fontWeightIsBold(baseStyle))
     result->removeProperty(CSSPropertyFontWeight);
 
-  if (baseStyle->getPropertyCSSValue(CSSPropertyColor) &&
+  if (baseStyle->getPropertyCSSValueInternal(CSSPropertyColor) &&
       getRGBAFontColor(result.get()) == getRGBAFontColor(baseStyle))
     result->removeProperty(CSSPropertyColor);
 
-  if (baseStyle->getPropertyCSSValue(CSSPropertyTextAlign) &&
+  if (baseStyle->getPropertyCSSValueInternal(CSSPropertyTextAlign) &&
       getTextAlignment(result.get()) == getTextAlignment(baseStyle))
     result->removeProperty(CSSPropertyTextAlign);
 
   return result;
 }
 
-int getIdentifierValue(CSSStyleDeclaration* style, int propertyID) {
+int getIdentifierValue(CSSStyleDeclaration* style, CSSPropertyID propertyID) {
   if (!style)
     return 0;
 
-  RefPtr<CSSValue> value = style->getPropertyCSSValue(propertyID);
+  RefPtr<CSSValue> value = style->getPropertyCSSValueInternal(propertyID);
   if (!value || !value->isPrimitiveValue())
     return 0;
 
@@ -1665,7 +1665,7 @@ int legacyFontSizeFromCSSValue(Document* document,
 
 bool hasTransparentBackgroundColor(CSSStyleDeclaration* style) {
   RefPtr<CSSValue> cssValue =
-      style->getPropertyCSSValue(CSSPropertyBackgroundColor);
+      style->getPropertyCSSValueInternal(CSSPropertyBackgroundColor);
   if (!cssValue)
     return true;
 

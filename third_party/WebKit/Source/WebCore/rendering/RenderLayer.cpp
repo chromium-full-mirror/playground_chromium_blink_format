@@ -1849,20 +1849,16 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
       static_cast<StyledElement*>(element)->ensureInlineStyleDecl();
   bool isBoxSizingBorder = renderer->style()->boxSizing() == BORDER_BOX;
 
-  ExceptionCode ec;
-
   if (resize != RESIZE_VERTICAL && difference.width()) {
     if (element->isFormControlElement()) {
       // Make implicit margins from the theme explicit (see
       // <http://bugs.webkit.org/show_bug.cgi?id=9547>).
       styleDeclaration->setProperty(
           CSSPropertyMarginLeft,
-          String::number(renderer->marginLeft() / zoomFactor) + "px", false,
-          ec);
+          String::number(renderer->marginLeft() / zoomFactor) + "px", false);
       styleDeclaration->setProperty(
           CSSPropertyMarginRight,
-          String::number(renderer->marginRight() / zoomFactor) + "px", false,
-          ec);
+          String::number(renderer->marginRight() / zoomFactor) + "px", false);
     }
     LayoutUnit baseWidth =
         renderer->width() -
@@ -1870,7 +1866,7 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
     baseWidth = baseWidth / zoomFactor;
     styleDeclaration->setProperty(
         CSSPropertyWidth, String::number(baseWidth + difference.width()) + "px",
-        false, ec);
+        false);
   }
 
   if (resize != RESIZE_HORIZONTAL && difference.height()) {
@@ -1879,11 +1875,10 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
       // <http://bugs.webkit.org/show_bug.cgi?id=9547>).
       styleDeclaration->setProperty(
           CSSPropertyMarginTop,
-          String::number(renderer->marginTop() / zoomFactor) + "px", false, ec);
+          String::number(renderer->marginTop() / zoomFactor) + "px", false);
       styleDeclaration->setProperty(
           CSSPropertyMarginBottom,
-          String::number(renderer->marginBottom() / zoomFactor) + "px", false,
-          ec);
+          String::number(renderer->marginBottom() / zoomFactor) + "px", false);
     }
     LayoutUnit baseHeight =
         renderer->height() -
@@ -1891,7 +1886,7 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
     baseHeight = baseHeight / zoomFactor;
     styleDeclaration->setProperty(
         CSSPropertyHeight,
-        String::number(baseHeight + difference.height()) + "px", false, ec);
+        String::number(baseHeight + difference.height()) + "px", false);
   }
 
   document->updateLayout();
