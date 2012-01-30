@@ -1682,8 +1682,12 @@ CodeBlock::CodeBlock(CopyParsedBlockTag, CodeBlock& other, SymbolTable* symTab)
       m_speculativeSuccessCounter(0),
       m_speculativeFailCounter(0),
       m_optimizationDelayCounter(0),
-      m_reoptimizationRetryCounter(0),
-      m_canCompileWithDFGState(CompileWithDFGUnset) {
+      m_reoptimizationRetryCounter(0)
+#if ENABLE(JIT)
+      ,
+      m_canCompileWithDFGState(CompileWithDFGUnset)
+#endif
+{
   setNumParameters(other.numParameters());
   optimizeAfterWarmUp();
 
