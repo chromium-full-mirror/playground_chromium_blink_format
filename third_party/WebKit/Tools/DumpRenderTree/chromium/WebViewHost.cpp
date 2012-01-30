@@ -32,7 +32,6 @@
 #include "WebViewHost.h"
 
 #include "LayoutTestController.h"
-#include "MockWebSpeechInputController.h"
 #include "TestNavigationController.h"
 #include "TestShell.h"
 #include "TestWebPlugin.h"
@@ -56,6 +55,7 @@
 #include "platform/WebRect.h"
 #include "WebScreenInfo.h"
 #include "platform/WebSize.h"
+#include "WebSpeechInputControllerMock.h"
 #include "WebStorageNamespace.h"
 #include "WebTextCheckingCompletion.h"
 #include "WebTextCheckingResult.h"
@@ -673,7 +673,7 @@ WebSpeechInputController* WebViewHost::speechInputController(
     WebKit::WebSpeechInputListener* listener) {
   if (!m_speechInputControllerMock)
     m_speechInputControllerMock =
-        MockWebSpeechInputController::create(listener);
+        adoptPtr(WebSpeechInputControllerMock::create(listener));
   return m_speechInputControllerMock.get();
 }
 
