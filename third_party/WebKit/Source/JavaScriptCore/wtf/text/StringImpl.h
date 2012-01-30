@@ -621,7 +621,7 @@ ALWAYS_INLINE const LChar* StringImpl::getCharacters<LChar>() const {
 
 template <>
 ALWAYS_INLINE const UChar* StringImpl::getCharacters<UChar>() const {
-  return characters16();
+  return characters();
 }
 
 WTF_EXPORT_PRIVATE bool equal(const StringImpl*, const StringImpl*);
