@@ -129,7 +129,7 @@ TextureMapperQt::TextureMapperQt() : m_currentSurface(0) {}
 
 void TextureMapperQt::setGraphicsContext(GraphicsContext* context) {
   m_context = context;
-  m_painter = context->platformContext();
+  m_painter = context ? context->platformContext() : 0;
   initialize(m_painter);
 }
 

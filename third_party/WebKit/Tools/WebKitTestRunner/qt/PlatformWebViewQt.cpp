@@ -45,7 +45,6 @@ class WrapperWindow : public QQuickView {
       : QQuickView(QUrl(
             "data:text/plain,import QtQuick 2.0\nItem { objectName: 'root' }")),
         m_view(view) {
-    QQuickWebViewExperimental(view).setUseTraditionalDesktopBehaviour(true);
     connect(this, SIGNAL(statusChanged(QQuickView::Status)),
             SLOT(handleStatusChanged(QQuickView::Status)));
   }
@@ -75,7 +74,11 @@ PlatformWebView::PlatformWebView(WKContextRef contextRef,
     : m_view(new QQuickWebView(contextRef, pageGroupRef)),
       m_window(new WrapperWindow(m_view)),
       m_windowIsKey(true),
-      m_modalEventLoop(0) {}
+      m_modalEventLoop(0) {
+  QQuickWebViewExperimental experimental(m_view);
+  experimental.setUseTraditionalDesktopBehaviour(true);
+  experimental.setRenderToOffscreenBuffer(true);
+}
 
 PlatformWebView::~PlatformWebView() {
   delete m_window;
