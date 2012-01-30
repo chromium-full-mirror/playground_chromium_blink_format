@@ -55,7 +55,9 @@ class ImageBufferData {
   Checked<unsigned, RecordOverflow> m_bytesPerRow;
   CGColorSpaceRef m_colorSpace;
   RetainPtr<IOSurfaceRef> m_surface;
+#if defined(BUILDING_ON_LION)
   mutable double m_lastFlushTime;
+#endif
 
   PassRefPtr<ByteArray> getData(const IntRect& rect,
                                 const IntSize& size,
