@@ -40,29 +40,17 @@ using namespace WTF;
 namespace WebCore {
 
 CSSStyleDeclaration::CSSStyleDeclaration(CSSRule* parentRule)
-    : m_strictParsing(!parentRule || parentRule->useStrictParsing())
-#ifndef NDEBUG
-      ,
-      m_iteratorCount(0)
-#endif
-      ,
+    : m_strictParsing(!parentRule || parentRule->useStrictParsing()),
       m_isElementStyleDeclaration(false),
       m_isInlineStyleDeclaration(false),
-      m_parent(parentRule) {
-}
+      m_parent(parentRule) {}
 
 CSSStyleDeclaration::CSSStyleDeclaration(StyledElement* parentElement,
                                          bool isInline)
-    : m_strictParsing(false)
-#ifndef NDEBUG
-      ,
-      m_iteratorCount(0)
-#endif
-      ,
+    : m_strictParsing(false),
       m_isElementStyleDeclaration(true),
       m_isInlineStyleDeclaration(isInline),
-      m_parent(parentElement) {
-}
+      m_parent(parentElement) {}
 
 CSSStyleSheet* CSSStyleDeclaration::parentStyleSheet() const {
   if (m_isElementStyleDeclaration) {
