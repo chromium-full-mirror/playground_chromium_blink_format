@@ -160,6 +160,7 @@ bool WebGraphicsLayer::replaceChild(GraphicsLayer* oldChild,
     return false;
   notifyChange();
   toWebGraphicsLayer(oldChild)->notifyChange();
+  toWebGraphicsLayer(oldChild)->setLayerTreeTileClient(0);
   toWebGraphicsLayer(newChild)->setVisibleContentRectAndScale(m_pageVisibleRect,
                                                               m_contentsScale);
   toWebGraphicsLayer(newChild)->notifyChange();
@@ -172,6 +173,7 @@ void WebGraphicsLayer::removeFromParent() {
   GraphicsLayer::removeFromParent();
 
   notifyChange();
+  setLayerTreeTileClient(0);
 }
 
 void WebGraphicsLayer::setPosition(const FloatPoint& p) {
