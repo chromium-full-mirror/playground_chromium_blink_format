@@ -800,7 +800,7 @@ class RenderObject : public CachedImageClient {
   virtual LayoutUnit minPreferredLogicalWidth() const { return 0; }
   virtual LayoutUnit maxPreferredLogicalWidth() const { return 0; }
 
-  RenderStyle* style() const;
+  RenderStyle* style() const { return m_style.get(); }
   RenderStyle* firstLineStyle() const {
     return document()->usesFirstLineRules() ? firstLineStyleSlowCase()
                                             : style();
@@ -1096,7 +1096,6 @@ class RenderObject : public CachedImageClient {
   }
 
  private:
-  RenderStyle* styleInRegion() const;
   RenderStyle* firstLineStyleSlowCase() const;
   StyleDifference adjustStyleDifference(
       StyleDifference,
@@ -1332,10 +1331,6 @@ inline bool RenderObject::preservesNewline() const {
 #endif
 
   return style()->preserveNewline();
-}
-
-inline RenderStyle* RenderObject::style() const {
-  return m_style.get();
 }
 
 inline void makeMatrixRenderable(TransformationMatrix& matrix,

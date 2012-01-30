@@ -821,8 +821,8 @@ RenderRegion* RenderFlowThread::lastRegion() const {
   return 0;
 }
 
-void RenderFlowThread::clearRenderObjectCustomStyle(
-    const RenderObject* object,
+void RenderFlowThread::clearRenderBoxCustomStyle(
+    const RenderBox* box,
     const RenderRegion* oldStartRegion,
     const RenderRegion* oldEndRegion,
     const RenderRegion* newStartRegion,
@@ -842,7 +842,7 @@ void RenderFlowThread::clearRenderObjectCustomStyle(
       insideNewRegionRange = true;
 
     if (!(insideOldRegionRange && insideNewRegionRange))
-      region->clearObjectStyleInRegion(object);
+      region->clearBoxStyleInRegion(box);
 
     if (oldEndRegion == region)
       insideOldRegionRange = false;
@@ -886,8 +886,8 @@ void RenderFlowThread::setRegionRangeForBox(
       break;
   }
 
-  clearRenderObjectCustomStyle(box, range.startRegion(), range.endRegion(),
-                               startRegion, endRegion);
+  clearRenderBoxCustomStyle(box, range.startRegion(), range.endRegion(),
+                            startRegion, endRegion);
   range.setRange(startRegion, endRegion);
 }
 
