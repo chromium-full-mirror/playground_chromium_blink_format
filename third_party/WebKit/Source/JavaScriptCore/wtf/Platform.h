@@ -377,6 +377,9 @@
 #define WTF_OS_WINDOWS 1
 #endif
 
+#define WTF_OS_WIN ERROR "USE WINDOWS WITH OS NOT WIN"
+#define WTF_OS_MAC ERROR "USE MAC_OS_X WITH OS NOT MAC"
+
 /* OS(UNIX) - Any Unix-like system */
 #if OS(AIX) || OS(ANDROID) || OS(DARWIN) || OS(FREEBSD) || OS(LINUX) ||     \
     OS(NETBSD) || OS(OPENBSD) || OS(QNX) || OS(SOLARIS) || defined(unix) || \
