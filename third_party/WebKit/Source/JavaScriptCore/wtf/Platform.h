@@ -657,7 +657,7 @@
 #endif
 #endif
 
-#if !OS(WINDOWS) && !OS(SOLARIS) && !OS(QNX) && !OS(RVCT) && !OS(ANDROID)
+#if !OS(WINDOWS) && !OS(SOLARIS) && !OS(RVCT) && !OS(ANDROID)
 #define HAVE_TM_GMTOFF 1
 #define HAVE_TM_ZONE 1
 #define HAVE_TIMEGM 1
