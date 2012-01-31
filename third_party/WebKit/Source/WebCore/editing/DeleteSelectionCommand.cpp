@@ -500,6 +500,8 @@ void DeleteSelectionCommand::handleGeneralDelete() {
       !startNode->hasTagName(tableTag)) {
     startOffset = 0;
     startNode = startNode->traverseNextNode();
+    if (!startNode)
+      return;
   }
 
   if (startOffset >= caretMaxOffset(startNode) && startNode->isTextNode()) {
