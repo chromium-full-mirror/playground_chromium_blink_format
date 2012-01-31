@@ -122,6 +122,8 @@ bool NetworkManager::startJob(
       }
     } else if (type == ProtectionSpaceServerFTP)
       authType = BlackBerry::Platform::NetworkRequest::AuthFTP;
+    else if (type == ProtectionSpaceProxyHTTP)
+      authType = BlackBerry::Platform::NetworkRequest::AuthProxy;
 
     if (authType != BlackBerry::Platform::NetworkRequest::AuthNone)
       platformRequest.setCredentials(username.utf8().data(),
