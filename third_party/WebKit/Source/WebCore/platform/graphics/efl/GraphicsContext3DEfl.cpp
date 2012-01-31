@@ -896,6 +896,11 @@ void GraphicsContext3D::setContextLostCallback(
   notImplemented();
 }
 
+void GraphicsContext3D::setErrorMessageCallback(
+    PassOwnPtr<ErrorMessageCallback>) {
+  notImplemented();
+}
+
 bool GraphicsContext3D::getImageData(Image* image,
                                      GC3Denum format,
                                      GC3Denum type,

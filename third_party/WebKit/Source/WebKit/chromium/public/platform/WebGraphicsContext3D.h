@@ -116,6 +116,12 @@ class WebGraphicsContext3D : public WebNonCopyable {
     virtual ~WebGraphicsContextLostCallback() {}
   };
 
+  class WebGraphicsErrorMessageCallback {
+   public:
+    virtual void onErrorMessage(const WebString&, WGC3Dint) = 0;
+    virtual ~WebGraphicsErrorMessageCallback() {}
+  };
+
   class WebGraphicsSwapBuffersCompleteCallbackCHROMIUM {
    public:
     virtual void onSwapBuffersComplete() = 0;
@@ -588,6 +594,8 @@ class WebGraphicsContext3D : public WebNonCopyable {
 
   virtual void setContextLostCallback(
       WebGraphicsContextLostCallback* callback) {}
+  virtual void setErrorMessageCallback(
+      WebGraphicsErrorMessageCallback* callback) {}
   // GL_ARB_robustness
   //
   // This entry point must provide slightly different semantics than

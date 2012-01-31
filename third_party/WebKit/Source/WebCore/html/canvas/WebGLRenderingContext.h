@@ -586,6 +586,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   friend class OESVertexArrayObject;
   friend class WebGLDebugShaders;
   friend class WebGLCompressedTextures;
+  friend class WebGLRenderingContextErrorMessageCallback;
 
   WebGLRenderingContext(HTMLCanvasElement*,
                         PassRefPtr<GraphicsContext3D>,
