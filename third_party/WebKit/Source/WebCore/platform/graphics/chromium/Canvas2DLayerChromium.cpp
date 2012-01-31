@@ -90,8 +90,7 @@ bool Canvas2DLayerChromium::drawsContent() const {
           GraphicsContext3D::NO_ERROR);
 }
 
-void Canvas2DLayerChromium::paintContentsIfDirty(
-    const Region& /* occludedScreenSpace */) {
+void Canvas2DLayerChromium::paintContentsIfDirty() {
   if (!drawsContent())
     return;
 

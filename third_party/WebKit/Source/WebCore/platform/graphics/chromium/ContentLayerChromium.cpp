@@ -91,8 +91,7 @@ bool ContentLayerChromium::drawsContent() const {
   return TiledLayerChromium::drawsContent() && m_delegate;
 }
 
-void ContentLayerChromium::paintContentsIfDirty(
-    const Region& /* occludedScreenSpace */) {
+void ContentLayerChromium::paintContentsIfDirty() {
   updateTileSizeAndTilingOption();
 
   IntRect layerRect;

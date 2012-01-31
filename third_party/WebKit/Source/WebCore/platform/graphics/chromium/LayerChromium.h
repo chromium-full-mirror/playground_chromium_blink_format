@@ -54,7 +54,6 @@ class CCLayerImpl;
 class CCLayerTreeHost;
 class CCTextureUpdater;
 class GraphicsContext3D;
-class Region;
 
 // Base class for composited layers. Special layer types are derived from
 // this class.
@@ -163,7 +162,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   // These methods typically need to be overwritten by derived classes.
   virtual bool drawsContent() const { return m_isDrawable; }
-  virtual void paintContentsIfDirty(const Region& /* occludedScreenSpace */) {}
+  virtual void paintContentsIfDirty() {}
   virtual void idlePaintContentsIfDirty() {}
   virtual void updateCompositorResources(GraphicsContext3D*,
                                          CCTextureUpdater&) {}
@@ -197,14 +196,10 @@ class LayerChromium : public RefCounted<LayerChromium> {
   void setTargetRenderSurface(RenderSurfaceChromium* surface) {
     m_targetRenderSurface = surface;
   }
-  // This moves from layer space, with origin in the center to target space with
-  // origin in the top left
   const TransformationMatrix& drawTransform() const { return m_drawTransform; }
   void setDrawTransform(const TransformationMatrix& matrix) {
     m_drawTransform = matrix;
   }
-  // This moves from layer space, with origin the top left to screen space with
-  // origin in the top left
   const TransformationMatrix& screenSpaceTransform() const {
     return m_screenSpaceTransform;
   }
@@ -217,11 +212,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
   }
   float contentsScale() const { return m_contentsScale; }
   void setContentsScale(float);
-
-  TransformationMatrix contentToScreenSpaceTransform() const;
-
-  // Adds any opaque visible pixels to the occluded region.
-  virtual void addSelfToOccludedScreenSpace(Region& occludedScreenSpace);
 
   // Returns true if any of the layer's descendants has content to draw.
   bool descendantDrawsContent();
@@ -244,8 +234,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
   // layerRendererContext(). Subclasses should override this method if they
   // hold context-dependent resources such as textures.
   virtual void cleanupResources();
-
-  bool isPaintedAxisAlignedInScreen() const;
 
   void setNeedsCommit();
 
