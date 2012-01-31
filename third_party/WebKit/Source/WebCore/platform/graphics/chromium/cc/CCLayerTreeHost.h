@@ -51,6 +51,7 @@ class CCLayerTreeHostImpl;
 class CCTextureUpdater;
 class GraphicsContext3D;
 class LayerPainterChromium;
+class Region;
 class TextureAllocator;
 class TextureManager;
 
@@ -212,7 +213,9 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   typedef Vector<OwnPtr<ManagedTexture>> TextureList;
 
   enum PaintType { PaintVisible, PaintIdle };
-  static void paintContentsIfDirty(LayerChromium*, PaintType);
+  static void paintContentsIfDirty(LayerChromium*,
+                                   PaintType,
+                                   const Region& occludedScreenSpace);
   void paintLayerContents(const LayerList&, PaintType);
   void paintMaskAndReplicaForRenderSurface(LayerChromium*, PaintType);
 

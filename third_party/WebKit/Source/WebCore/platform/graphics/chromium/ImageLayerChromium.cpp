@@ -153,7 +153,8 @@ void ImageLayerChromium::setContents(Image* contents) {
   setNeedsDisplay();
 }
 
-void ImageLayerChromium::paintContentsIfDirty() {
+void ImageLayerChromium::paintContentsIfDirty(
+    const Region& /* occludedScreenSpace */) {
   if (m_needsDisplay) {
     m_textureUpdater->updateFromImage(m_contents->nativeImageForCurrentFrame());
     updateTileSizeAndTilingOption();
