@@ -150,6 +150,9 @@ void QQuickWebViewPrivate::initializeDesktop(QQuickWebView* viewport) {
         interactionEngine.data(),
         SIGNAL(viewportTrajectoryVectorChanged(const QPointF&)), viewport,
         SLOT(_q_viewportTrajectoryVectorChanged(const QPointF&)));
+    QObject::disconnect(interactionEngine.data(),
+                        SIGNAL(visibleContentRectAndScaleChanged()), viewport,
+                        SLOT(_q_updateVisibleContentRectAndScale()));
   }
   interactionEngine.reset(0);
   pageView->d->eventHandler->setViewportInteractionEngine(0);
@@ -171,6 +174,9 @@ void QQuickWebViewPrivate::initializeTouch(QQuickWebView* viewport) {
                    SIGNAL(viewportTrajectoryVectorChanged(const QPointF&)),
                    viewport,
                    SLOT(_q_viewportTrajectoryVectorChanged(const QPointF&)));
+  QObject::connect(interactionEngine.data(),
+                   SIGNAL(visibleContentRectAndScaleChanged()), viewport,
+                   SLOT(_q_updateVisibleContentRectAndScale()));
   updateTouchViewportSize();
 }
 
@@ -230,7 +236,7 @@ void QQuickWebViewPrivate::_q_resume() {
     postTransitionState->apply();
   }
 
-  updateVisibleContentRectAndScale();
+  _q_updateVisibleContentRectAndScale();
 }
 
 void QQuickWebViewPrivate::didChangeContentsSize(const QSize& newSize) {
@@ -312,7 +318,7 @@ void QQuickWebViewPrivate::handleDownloadRequest(DownloadProxy* download) {
   context->downloadManager()->addDownload(download, downloadItem);
 }
 
-void QQuickWebViewPrivate::updateVisibleContentRectAndScale() {
+void QQuickWebViewPrivate::_q_updateVisibleContentRectAndScale() {
   DrawingAreaProxy* drawingArea = webPageProxy->drawingArea();
   if (!drawingArea)
     return;
@@ -383,7 +389,7 @@ void QQuickWebViewPrivate::updateTouchViewportSize() {
   webPageProxy->setViewportSize(viewportSize);
 
   interactionEngine->applyConstraints(computeViewportConstraints());
-  updateVisibleContentRectAndScale();
+  _q_updateVisibleContentRectAndScale();
 }
 
 void QQuickWebViewPrivate::PostTransitionState::apply() {
