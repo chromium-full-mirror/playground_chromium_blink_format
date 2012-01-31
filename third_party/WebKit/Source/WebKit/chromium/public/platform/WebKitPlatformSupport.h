@@ -372,6 +372,8 @@ class WebKitPlatformSupport {
       const WebGraphicsContext3D::Attributes&) {
     return 0;
   }
+  // Deprecated.
+  virtual WebGraphicsContext3D* createGraphicsContext3D() { return 0; }
 
   // Audio --------------------------------------------------------------
 
