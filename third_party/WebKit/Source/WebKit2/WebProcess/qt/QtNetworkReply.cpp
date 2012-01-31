@@ -43,8 +43,6 @@ QtNetworkReply::QtNetworkReply(const QNetworkRequest& req,
   setOperation(QNetworkAccessManager::GetOperation);
   setUrl(req.url());
   setOpenMode(QIODevice::ReadOnly);
-  setHeader(QNetworkRequest::ContentTypeHeader,
-            QVariant(QString::fromLocal8Bit("text/html; charset=UTF-16")));
 }
 
 void QtNetworkReply::setData(const SharedMemory::Handle& handle,
@@ -60,7 +58,7 @@ void QtNetworkReply::setData(const SharedMemory::Handle& handle,
 }
 
 void QtNetworkReply::setReplyData(const QtNetworkReplyData& replyData) {
-  if (!replyData.m_contentType.isNull())
+  if (!replyData.m_contentType.isEmpty())
     setHeader(QNetworkRequest::ContentTypeHeader,
               QString(replyData.m_contentType));
   setHeader(QNetworkRequest::ContentLengthHeader,
