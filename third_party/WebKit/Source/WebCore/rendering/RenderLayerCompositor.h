@@ -224,7 +224,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   // frames.
   void frameViewDidChangeLocation(const LayoutPoint& contentsOffset);
   void frameViewDidChangeSize();
-  void frameViewDidScroll(const LayoutPoint& = LayoutPoint());
+  void frameViewDidScroll();
 
   String layerTreeAsText(bool showDebugInfo = false);
 
