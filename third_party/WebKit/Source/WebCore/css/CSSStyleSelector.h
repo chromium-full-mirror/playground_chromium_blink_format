@@ -370,6 +370,9 @@ class CSSStyleSelector {
   void matchAuthorRules(int& firstRuleIndex,
                         int& lastRuleIndex,
                         bool includeEmptyRules);
+  void matchScopedAuthorRules(int& firstRuleIndex,
+                              int& lastRuleIndex,
+                              bool includeEmptyRules);
   void collectMatchingRules(RuleSet*,
                             int& firstRuleIndex,
                             int& lastRuleIndex,
