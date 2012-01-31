@@ -73,6 +73,8 @@ class InspectorDOMDebuggerAgent
   void removeXHRBreakpoint(ErrorString*, const String& url);
   void setEventListenerBreakpoint(ErrorString*, const String& eventName);
   void removeEventListenerBreakpoint(ErrorString*, const String& eventName);
+  void setInstrumentationBreakpoint(ErrorString*, const String& eventName);
+  void removeInstrumentationBreakpoint(ErrorString*, const String& eventName);
   void setDOMBreakpoint(ErrorString*, int nodeId, const String& type);
   void removeDOMBreakpoint(ErrorString*, int nodeId, const String& type);
 
@@ -84,7 +86,7 @@ class InspectorDOMDebuggerAgent
   void didRemoveDOMNode(Node*);
   void willModifyDOMAttr(Element*);
   void willSendXMLHttpRequest(const String& url);
-  void pauseOnNativeEventIfNeeded(const String& categoryType,
+  void pauseOnNativeEventIfNeeded(bool isDOMEvent,
                                   const String& eventName,
                                   bool synchronous);
 
@@ -110,6 +112,8 @@ class InspectorDOMDebuggerAgent
   void updateSubtreeBreakpoints(Node*, uint32_t rootMask, bool set);
   bool hasBreakpoint(Node*, int type);
   void discardBindings();
+  void setBreakpoint(ErrorString*, const String& eventName);
+  void removeBreakpoint(ErrorString*, const String& eventName);
 
   void clear();
 

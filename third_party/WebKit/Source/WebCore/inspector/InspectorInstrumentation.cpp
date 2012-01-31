@@ -71,9 +71,6 @@
 
 namespace WebCore {
 
-static const char* const listenerEventCategoryType = "listener";
-static const char* const instrumentationEventCategoryType = "instrumentation";
-
 static const char* const setTimerEventName = "setTimer";
 static const char* const clearTimerEventName = "clearTimer";
 static const char* const timerFiredEventName = "timerFired";
@@ -270,9 +267,8 @@ void InspectorInstrumentation::didInstallTimerImpl(
     int timerId,
     int timeout,
     bool singleShot) {
-  pauseOnNativeEventIfNeeded(instrumentingAgents,
-                             instrumentationEventCategoryType,
-                             setTimerEventName, true);
+  pauseOnNativeEventIfNeeded(instrumentingAgents, false, setTimerEventName,
+                             true);
   if (InspectorTimelineAgent* timelineAgent =
           instrumentingAgents->inspectorTimelineAgent())
     timelineAgent->didInstallTimer(timerId, timeout, singleShot);
@@ -281,9 +277,8 @@ void InspectorInstrumentation::didInstallTimerImpl(
 void InspectorInstrumentation::didRemoveTimerImpl(
     InstrumentingAgents* instrumentingAgents,
     int timerId) {
-  pauseOnNativeEventIfNeeded(instrumentingAgents,
-                             instrumentationEventCategoryType,
-                             clearTimerEventName, true);
+  pauseOnNativeEventIfNeeded(instrumentingAgents, false, clearTimerEventName,
+                             true);
   if (InspectorTimelineAgent* timelineAgent =
           instrumentingAgents->inspectorTimelineAgent())
     timelineAgent->didRemoveTimer(timerId);
@@ -350,8 +345,7 @@ InspectorInstrumentationCookie InspectorInstrumentation::willDispatchEventImpl(
 InspectorInstrumentationCookie InspectorInstrumentation::willHandleEventImpl(
     InstrumentingAgents* instrumentingAgents,
     Event* event) {
-  pauseOnNativeEventIfNeeded(instrumentingAgents, listenerEventCategoryType,
-                             event->type(), false);
+  pauseOnNativeEventIfNeeded(instrumentingAgents, true, event->type(), false);
   return InspectorInstrumentationCookie(instrumentingAgents, 0);
 }
 
@@ -409,9 +403,8 @@ void InspectorInstrumentation::didEvaluateScriptImpl(
 InspectorInstrumentationCookie InspectorInstrumentation::willFireTimerImpl(
     InstrumentingAgents* instrumentingAgents,
     int timerId) {
-  pauseOnNativeEventIfNeeded(instrumentingAgents,
-                             instrumentationEventCategoryType,
-                             timerFiredEventName, false);
+  pauseOnNativeEventIfNeeded(instrumentingAgents, false, timerFiredEventName,
+                             false);
 
   int timelineAgentId = 0;
   if (InspectorTimelineAgent* timelineAgent =
@@ -1237,13 +1230,13 @@ bool InspectorInstrumentation::hasFrontendForScriptContext(
 
 void InspectorInstrumentation::pauseOnNativeEventIfNeeded(
     InstrumentingAgents* instrumentingAgents,
-    const String& categoryType,
+    bool isDOMEvent,
     const String& eventName,
     bool synchronous) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDOMDebuggerAgent* domDebuggerAgent =
           instrumentingAgents->inspectorDOMDebuggerAgent())
-    domDebuggerAgent->pauseOnNativeEventIfNeeded(categoryType, eventName,
+    domDebuggerAgent->pauseOnNativeEventIfNeeded(isDOMEvent, eventName,
                                                  synchronous);
 #endif
 }

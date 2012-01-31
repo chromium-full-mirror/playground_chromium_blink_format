@@ -660,7 +660,7 @@ class InspectorInstrumentation {
 
   static bool collectingHTMLParseErrors(InstrumentingAgents*);
   static void pauseOnNativeEventIfNeeded(InstrumentingAgents*,
-                                         const String& categoryType,
+                                         bool isDOMEvent,
                                          const String& eventName,
                                          bool synchronous);
   static void cancelPauseOnNativeEvent(InstrumentingAgents*);
