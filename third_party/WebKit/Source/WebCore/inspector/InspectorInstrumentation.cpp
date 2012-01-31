@@ -336,9 +336,6 @@ InspectorInstrumentationCookie InspectorInstrumentation::willDispatchEventImpl(
     DOMWindow* window,
     Node* node,
     const Vector<EventContext>& ancestors) {
-  pauseOnNativeEventIfNeeded(instrumentingAgents, listenerEventCategoryType,
-                             event.type(), false);
-
   int timelineAgentId = 0;
   InspectorTimelineAgent* timelineAgent =
       instrumentingAgents->inspectorTimelineAgent();
@@ -350,10 +347,21 @@ InspectorInstrumentationCookie InspectorInstrumentation::willDispatchEventImpl(
   return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
-void InspectorInstrumentation::didDispatchEventImpl(
+InspectorInstrumentationCookie InspectorInstrumentation::willHandleEventImpl(
+    InstrumentingAgents* instrumentingAgents,
+    Event* event) {
+  pauseOnNativeEventIfNeeded(instrumentingAgents, listenerEventCategoryType,
+                             event->type(), false);
+  return InspectorInstrumentationCookie(instrumentingAgents, 0);
+}
+
+void InspectorInstrumentation::didHandleEventImpl(
     const InspectorInstrumentationCookie& cookie) {
   cancelPauseOnNativeEvent(cookie.first);
+}
 
+void InspectorInstrumentation::didDispatchEventImpl(
+    const InspectorInstrumentationCookie& cookie) {
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
     timelineAgent->didDispatchEvent();
 }
@@ -363,9 +371,6 @@ InspectorInstrumentation::willDispatchEventOnWindowImpl(
     InstrumentingAgents* instrumentingAgents,
     const Event& event,
     DOMWindow* window) {
-  pauseOnNativeEventIfNeeded(instrumentingAgents, listenerEventCategoryType,
-                             event.type(), false);
-
   int timelineAgentId = 0;
   InspectorTimelineAgent* timelineAgent =
       instrumentingAgents->inspectorTimelineAgent();
@@ -378,8 +383,6 @@ InspectorInstrumentation::willDispatchEventOnWindowImpl(
 
 void InspectorInstrumentation::didDispatchEventOnWindowImpl(
     const InspectorInstrumentationCookie& cookie) {
-  cancelPauseOnNativeEvent(cookie.first);
-
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
     timelineAgent->didDispatchEvent();
 }
