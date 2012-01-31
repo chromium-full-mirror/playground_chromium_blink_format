@@ -122,8 +122,8 @@ class StyledElement : public Element {
 
 inline const SpaceSplitString& StyledElement::classNames() const {
   ASSERT(hasClass());
-  ASSERT(attributeMap());
-  return attributeMap()->classNames();
+  ASSERT(attributeData());
+  return attributeData()->classNames();
 }
 
 inline void StyledElement::invalidateStyleAttribute() {
