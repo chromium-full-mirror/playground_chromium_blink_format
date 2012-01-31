@@ -920,6 +920,10 @@ void GraphicsLayerCA::syncCompositingStateForThisLayerOnly() {
   commitLayerChangesAfterSublayers();
 }
 
+void GraphicsLayerCA::visibleRectChanged() {
+  m_layer->visibleRectChanged();
+}
+
 void GraphicsLayerCA::recursiveCommitChanges(
     const TransformState& state,
     float pageScaleFactor,

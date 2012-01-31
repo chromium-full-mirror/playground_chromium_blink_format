@@ -35,5 +35,6 @@ class TileCache;
 }
 
 - (CALayer*)tileContainerLayer;
+- (void)visibleRectChanged;
 
 @end
