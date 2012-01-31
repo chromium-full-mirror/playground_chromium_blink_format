@@ -330,7 +330,7 @@ void PageSerializer::addImageToResources(CachedImage* image,
 }
 
 void PageSerializer::retrieveResourcesForCSSRule(CSSStyleRule* rule) {
-  retrieveResourcesForCSSDeclaration(rule->style());
+  retrieveResourcesForCSSDeclaration(rule->declaration());
 }
 
 void PageSerializer::retrieveResourcesForCSSDeclaration(

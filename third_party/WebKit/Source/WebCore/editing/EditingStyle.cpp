@@ -1169,7 +1169,7 @@ static PassRefPtr<CSSMutableStyleDeclaration> styleFromMatchedRulesForElement(
     for (unsigned i = 0; i < matchedRules->length(); i++) {
       if (matchedRules->item(i)->type() == CSSRule::STYLE_RULE) {
         RefPtr<CSSMutableStyleDeclaration> s =
-            static_cast<CSSStyleRule*>(matchedRules->item(i))->style();
+            static_cast<CSSStyleRule*>(matchedRules->item(i))->declaration();
         style->merge(s.get(), true);
       }
     }
