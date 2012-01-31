@@ -43,7 +43,7 @@ AudioBasicProcessorNode::AudioBasicProcessorNode(AudioContext* context,
                                                  float sampleRate)
     : AudioNode(context, sampleRate) {
   addInput(adoptPtr(new AudioNodeInput(this)));
-  addOutput(adoptPtr(new AudioNodeOutput(this, 0)));
+  addOutput(adoptPtr(new AudioNodeOutput(this, 1)));
 
   // The subclass must create m_processor.
 }
