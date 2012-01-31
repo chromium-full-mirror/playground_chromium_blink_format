@@ -108,6 +108,9 @@ bool RenderRegion::isLastRegion() const {
 }
 
 void RenderRegion::setRegionBoxesRegionStyle() {
+  if (!hasCustomRegionStyle())
+    return;
+
   for (RenderBoxRegionInfoMap::iterator iter = m_renderBoxRegionInfo.begin(),
                                         end = m_renderBoxRegionInfo.end();
        iter != end; ++iter) {
@@ -126,6 +129,9 @@ void RenderRegion::setRegionBoxesRegionStyle() {
 }
 
 void RenderRegion::restoreRegionBoxesOriginalStyle() {
+  if (!hasCustomRegionStyle())
+    return;
+
   for (RenderBoxRegionInfoMap::iterator iter = m_renderBoxRegionInfo.begin(),
                                         end = m_renderBoxRegionInfo.end();
        iter != end; ++iter) {
