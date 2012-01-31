@@ -139,8 +139,7 @@ bool StyleAttributeMutationScope::s_shouldDeliver = false;
 
 }  // namespace
 
-CSSMutableStyleDeclaration::CSSMutableStyleDeclaration()
-    : CSSStyleDeclaration(0) {
+CSSMutableStyleDeclaration::CSSMutableStyleDeclaration() {
   // This constructor is used for various inline style declarations, so disable
   // strict parsing.
   m_strictParsing = false;
@@ -181,9 +180,8 @@ CSSMutableStyleDeclaration::CSSMutableStyleDeclaration(
   }
 }
 
-CSSMutableStyleDeclaration::CSSMutableStyleDeclaration(StyledElement* element,
-                                                       bool isInline)
-    : CSSStyleDeclaration(element, isInline) {}
+CSSMutableStyleDeclaration::CSSMutableStyleDeclaration(StyledElement* element)
+    : CSSStyleDeclaration(element) {}
 
 CSSMutableStyleDeclaration::~CSSMutableStyleDeclaration() {}
 
@@ -674,15 +672,13 @@ String CSSMutableStyleDeclaration::removeProperty(int propertyID,
 }
 
 void CSSMutableStyleDeclaration::setNeedsStyleRecalc() {
-  if (isElementStyleDeclaration() && parentElement()) {
+  if (isInlineStyleDeclaration()) {
     StyledElement* element = parentElement();
-    if (!isInlineStyleDeclaration())
-      element->setNeedsStyleRecalc(FullStyleChange);
-    else {
-      element->setNeedsStyleRecalc(InlineStyleChange);
-      element->invalidateStyleAttribute();
-      StyleAttributeMutationScope(this).didInvalidateStyleAttr();
-    }
+    if (!element)
+      return;
+    element->setNeedsStyleRecalc(InlineStyleChange);
+    element->invalidateStyleAttribute();
+    StyleAttributeMutationScope(this).didInvalidateStyleAttr();
     return;
   }
 

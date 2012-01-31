@@ -56,7 +56,7 @@ class CSSMutableStyleDeclaration : public CSSStyleDeclaration {
   }
   static PassRefPtr<CSSMutableStyleDeclaration> createInline(
       StyledElement* element) {
-    return adoptRef(new CSSMutableStyleDeclaration(element, true));
+    return adoptRef(new CSSMutableStyleDeclaration(element));
   }
 
   unsigned propertyCount() const { return m_properties.size(); }
@@ -139,7 +139,7 @@ class CSSMutableStyleDeclaration : public CSSStyleDeclaration {
   CSSMutableStyleDeclaration(CSSRule* parentRule,
                              const CSSProperty* const*,
                              int numProperties);
-  CSSMutableStyleDeclaration(StyledElement*, bool isInline);
+  CSSMutableStyleDeclaration(StyledElement*);
 
   virtual PassRefPtr<CSSMutableStyleDeclaration> makeMutable();
 
