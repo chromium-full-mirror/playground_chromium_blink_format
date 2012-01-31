@@ -30,9 +30,7 @@ CSSFontFaceRule::CSSFontFaceRule(CSSStyleSheet* parent)
     : CSSRule(parent, CSSRule::FONT_FACE_RULE) {}
 
 CSSFontFaceRule::~CSSFontFaceRule() {
-  // FIXME: SVGFontFaceElement's style declaration should probably be parented
-  // to the rule too.
-  if (m_style && !m_style->isElementStyleDeclaration())
+  if (m_style)
     m_style->clearParentRule();
 }
 
