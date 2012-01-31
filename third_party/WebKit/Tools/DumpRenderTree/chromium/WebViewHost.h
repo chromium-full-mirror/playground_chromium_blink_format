@@ -152,6 +152,9 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   virtual WebKit::WebWidget* createPopupMenu(const WebKit::WebPopupMenuInfo&);
   virtual WebKit::WebStorageNamespace* createSessionStorageNamespace(
       unsigned quota);
+  virtual WebKit::WebGraphicsContext3D* createGraphicsContext3D(
+      const WebKit::WebGraphicsContext3D::Attributes&,
+      bool direct);
   virtual void didAddMessageToConsole(const WebKit::WebConsoleMessage&,
                                       const WebKit::WebString& sourceName,
                                       unsigned sourceLine);
