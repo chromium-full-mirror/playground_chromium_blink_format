@@ -78,9 +78,11 @@ class SelectorChecker {
                                       unsigned* identifierHashes,
                                       unsigned maximumIdentifierCount);
 
+  void setupParentStack(Element* parent);
   void pushParent(Element* parent);
-  void popParent(Element* parent);
-  bool parentStackIsConsistent(ContainerNode* parentNode) const {
+  void popParent() { popParentStackFrame(); }
+  bool parentStackIsEmpty() const { return m_parentStack.isEmpty(); }
+  bool parentStackIsConsistent(const ContainerNode* parentNode) const {
     return !m_parentStack.isEmpty() &&
            m_parentStack.last().element == parentNode;
   }
