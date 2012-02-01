@@ -797,6 +797,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void didFirstLayoutForFrame(uint64_t frameID, CoreIPC::ArgumentDecoder*);
   void didFirstVisuallyNonEmptyLayoutForFrame(uint64_t frameID,
                                               CoreIPC::ArgumentDecoder*);
+  void didNewFirstVisuallyNonEmptyLayout(CoreIPC::ArgumentDecoder*);
   void didRemoveFrameFromHierarchy(uint64_t frameID, CoreIPC::ArgumentDecoder*);
   void didDisplayInsecureContentForFrame(uint64_t frameID,
                                          CoreIPC::ArgumentDecoder*);

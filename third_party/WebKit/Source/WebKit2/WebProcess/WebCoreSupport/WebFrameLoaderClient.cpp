@@ -623,6 +623,18 @@ void WebFrameLoaderClient::dispatchDidFirstVisuallyNonEmptyLayout() {
       m_frame->frameID(), InjectedBundleUserMessageEncoder(userData.get())));
 }
 
+void WebFrameLoaderClient::dispatchDidNewFirstVisuallyNonEmptyLayout() {
+  WebPage* webPage = m_frame->page();
+  if (!webPage)
+    return;
+
+  RefPtr<APIObject> userData;
+
+  // Notify the UIProcess.
+  webPage->send(Messages::WebPageProxy::DidNewFirstVisuallyNonEmptyLayout(
+      InjectedBundleUserMessageEncoder(userData.get())));
+}
+
 void WebFrameLoaderClient::dispatchDidLayout() {
   WebPage* webPage = m_frame->page();
   if (!webPage)

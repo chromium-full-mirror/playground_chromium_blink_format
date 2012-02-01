@@ -80,6 +80,7 @@ class PluginData;
 class PointerLockController;
 class ProgressTracker;
 class Range;
+class RenderObject;
 class RenderTheme;
 class VisibleSelection;
 class ScrollableArea;
@@ -411,6 +412,11 @@ class Page {
 
   PlatformDisplayID displayID() const { return m_displayID; }
 
+  void setRelevantRepaintedObjectsCounterThreshold(uint64_t);
+  void startCountingRelevantRepaintedObjects();
+  void addRelevantRepaintedObject(RenderObject*,
+                                  const IntRect& objectPaintRect);
+
  private:
   void initGroup();
 
@@ -527,6 +533,9 @@ class Page {
   PageVisibilityState m_visibilityState;
 #endif
   PlatformDisplayID m_displayID;
+
+  HashSet<RenderObject*> m_relevantPaintedRenderObjects;
+  bool m_isCountingRelevantRepaintedObjects;
 };
 
 }  // namespace WebCore

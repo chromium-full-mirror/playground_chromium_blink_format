@@ -144,6 +144,10 @@ typedef bool (*WKPageShouldGoToBackForwardListItemCallback)(
 typedef void (*WKPageDidFailToInitializePluginCallback)(WKPageRef page,
                                                         WKStringRef mimeType,
                                                         const void* clientInfo);
+typedef void (*WKPageDidNewFirstVisuallyNonEmptyLayoutCallback)(
+    WKPageRef page,
+    WKTypeRef userData,
+    const void* clientInfo);
 
 struct WKPageLoaderClient {
   int version;
@@ -187,6 +191,11 @@ struct WKPageLoaderClient {
 
   // Version 1
   WKPageDidDetectXSSForFrameCallback didDetectXSSForFrame;
+
+  // FIXME: didFirstVisuallyNonEmptyLayoutForFrame and
+  // didNewFirstVisuallyNonEmptyLayout should be merged.
+  WKPageDidNewFirstVisuallyNonEmptyLayoutCallback
+      didNewFirstVisuallyNonEmptyLayout;
 };
 typedef struct WKPageLoaderClient WKPageLoaderClient;
 

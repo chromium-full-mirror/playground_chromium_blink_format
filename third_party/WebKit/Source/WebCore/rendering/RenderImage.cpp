@@ -346,6 +346,11 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo,
     if (!img || img->isNull())
       return;
 
+    if (Frame* frame = this->frame()) {
+      if (Page* page = frame->page())
+        page->addRelevantRepaintedObject(this, paintInfo.rect);
+    }
+
 #if PLATFORM(MAC)
     if (style()->highlight() != nullAtom &&
         !paintInfo.context->paintingDisabled())

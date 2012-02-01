@@ -162,6 +162,11 @@ void RenderEmbeddedObject::paintReplaced(PaintInfo& paintInfo,
                                   replacementTextRect, font, run, textWidth))
     return;
 
+  if (Frame* frame = this->frame()) {
+    if (Page* page = frame->page())
+      page->addRelevantRepaintedObject(this, paintInfo.rect);
+  }
+
   GraphicsContextStateSaver stateSaver(*context);
   context->clip(contentRect);
   context->setAlpha(m_missingPluginIndicatorIsPressed

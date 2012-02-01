@@ -282,6 +282,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   String renderTreeExternalRepresentation() const;
   uint64_t renderTreeSize() const;
+  void setPaintedObjectsCounterThreshold(uint64_t);
 
   void setTracksRepaints(bool);
   bool isTrackingRepaints() const;

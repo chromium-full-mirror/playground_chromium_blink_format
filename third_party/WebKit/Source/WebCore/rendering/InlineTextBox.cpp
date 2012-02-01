@@ -573,6 +573,11 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
     // When only painting the selection, don't bother to paint if there is none.
     return;
 
+  if (Frame* frame = renderer()->frame()) {
+    if (Page* page = frame->page())
+      page->addRelevantRepaintedObject(renderer(), paintInfo.rect);
+  }
+
   if (m_truncation != cNoTruncation) {
     if (renderer()->containingBlock()->style()->isLeftToRightDirection() !=
         isLeftToRightDirection()) {

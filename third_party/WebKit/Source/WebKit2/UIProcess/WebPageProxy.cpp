@@ -1973,6 +1973,16 @@ void WebPageProxy::didFirstVisuallyNonEmptyLayoutForFrame(
                                                         userData.get());
 }
 
+void WebPageProxy::didNewFirstVisuallyNonEmptyLayout(
+    CoreIPC::ArgumentDecoder* arguments) {
+  RefPtr<APIObject> userData;
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
+  if (!arguments->decode(messageDecoder))
+    return;
+
+  m_loaderClient.didNewFirstVisuallyNonEmptyLayout(this, userData.get());
+}
+
 void WebPageProxy::didRemoveFrameFromHierarchy(
     uint64_t frameID,
     CoreIPC::ArgumentDecoder* arguments) {
