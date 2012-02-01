@@ -113,6 +113,7 @@ static void releaseImageData(void*, const void* data, size_t) {
 ImageBuffer::ImageBuffer(const IntSize& size,
                          ColorSpace imageColorSpace,
                          RenderingMode renderingMode,
+                         DeferralMode,
                          bool& success)
     : m_data(size), m_size(size) {
   success = false;  // Make early return mean failure.

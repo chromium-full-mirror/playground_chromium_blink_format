@@ -36,6 +36,8 @@
 #include "CanvasLayerChromium.h"
 #include "ManagedTexture.h"
 
+class SkCanvas;
+
 namespace WebCore {
 
 class GraphicsContext3D;
@@ -61,6 +63,8 @@ class Canvas2DLayerChromium : public CanvasLayerChromium {
   virtual void unreserveContentsTexture();
   virtual void cleanupResources();
 
+  void setCanvas(SkCanvas*);
+
  private:
   Canvas2DLayerChromium(GraphicsContext3D*, const IntSize&);
 
@@ -79,6 +83,7 @@ class Canvas2DLayerChromium : public CanvasLayerChromium {
   // synchronize its draws with the canvas updates.
   bool m_useDoubleBuffering;
   OwnPtr<ManagedTexture> m_frontTexture;
+  SkCanvas* m_canvas;
 };
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

@@ -54,6 +54,7 @@ ImageBufferData::ImageBufferData(const IntSize& size)
 ImageBuffer::ImageBuffer(const IntSize& size,
                          ColorSpace,
                          RenderingMode,
+                         DeferralMode,
                          bool& success)
     : m_data(size), m_size(size) {
   success = false;  // Make early return mean error.

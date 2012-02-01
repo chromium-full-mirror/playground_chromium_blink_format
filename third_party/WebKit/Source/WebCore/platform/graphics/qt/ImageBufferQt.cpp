@@ -96,6 +96,7 @@ QImage ImageBufferData::toQImage() const {
 ImageBuffer::ImageBuffer(const IntSize& size,
                          ColorSpace,
                          RenderingMode,
+                         DeferralMode,
                          bool& success)
     : m_data(size), m_size(size) {
   success = m_data.m_painter && m_data.m_painter->isActive();
