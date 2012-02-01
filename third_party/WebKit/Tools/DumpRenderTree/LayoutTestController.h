@@ -141,6 +141,7 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   void addMockSpeechInputResult(JSStringRef result,
                                 double confidence,
                                 JSStringRef language);
+  void setMockSpeechInputDumpRect(bool flag);
   void setPersistentUserStyleSheetLocation(JSStringRef path);
   void setPluginsEnabled(bool flag);
   void setPopupBlockingEnabled(bool flag);

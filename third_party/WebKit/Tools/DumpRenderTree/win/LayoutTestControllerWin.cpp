@@ -454,6 +454,11 @@ void LayoutTestController::addMockSpeechInputResult(JSStringRef result,
   // See https://bugs.webkit.org/show_bug.cgi?id=39485.
 }
 
+void LayoutTestController::setMockSpeechInputDumpRect(bool flag) {
+  // FIXME: Implement for speech input layout tests.
+  // See https://bugs.webkit.org/show_bug.cgi?id=39485.
+}
+
 void LayoutTestController::startSpeechInput(JSContextRef inputElement) {
   // FIXME: Implement for speech input layout tests.
   // See https://bugs.webkit.org/show_bug.cgi?id=39485.

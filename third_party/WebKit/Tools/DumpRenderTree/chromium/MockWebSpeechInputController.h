@@ -29,6 +29,7 @@
 #if ENABLE(INPUT_SPEECH)
 
 #include "Task.h"
+#include "platform/WebRect.h"
 #include "WebSpeechInputController.h"
 #include "WebSpeechInputResult.h"
 #include <wtf/Compiler.h>
@@ -39,7 +40,6 @@
 #include <wtf/text/StringHash.h>
 
 namespace WebKit {
-struct WebRect;
 class WebSecurityOrigin;
 class WebSpeechInputListener;
 class WebString;
@@ -53,6 +53,7 @@ class MockWebSpeechInputController : public WebKit::WebSpeechInputController {
   void addMockRecognitionResult(const WebKit::WebString& result,
                                 double confidence,
                                 const WebKit::WebString& language);
+  void setDumpRect(bool);
   void clearResults();
 
   // WebSpeechInputController implementation:
@@ -86,10 +87,12 @@ class MockWebSpeechInputController : public WebKit::WebSpeechInputController {
 
   bool m_recording;
   int m_requestId;
+  WebKit::WebRect m_requestRect;
   String m_language;
 
   HashMap<String, Vector<WebKit::WebSpeechInputResult>> m_recognitionResults;
   Vector<WebKit::WebSpeechInputResult> m_resultsForEmptyLanguage;
+  bool m_dumpRect;
 };
 
 #endif  // ENABLE(INPUT_SPEECH)
