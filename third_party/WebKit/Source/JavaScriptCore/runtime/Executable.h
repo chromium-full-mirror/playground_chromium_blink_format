@@ -483,16 +483,17 @@ class FunctionExecutable : public ScriptExecutable {
 
   static FunctionExecutable* create(ExecState* exec,
                                     const Identifier& name,
+                                    const Identifier& inferredName,
                                     const SourceCode& source,
                                     bool forceUsesArguments,
                                     FunctionParameters* parameters,
                                     bool isInStrictContext,
                                     int firstLine,
                                     int lastLine) {
-    FunctionExecutable* executable =
-        new (NotNull, allocateCell<FunctionExecutable>(*exec->heap()))
-            FunctionExecutable(exec, name, source, forceUsesArguments,
-                               parameters, isInStrictContext);
+    FunctionExecutable* executable = new (
+        NotNull, allocateCell<FunctionExecutable>(*exec->heap()))
+        FunctionExecutable(exec, name, inferredName, source, forceUsesArguments,
+                           parameters, isInStrictContext);
     executable->finishCreation(exec->globalData(), name, firstLine, lastLine);
     exec->globalData().heap.addFinalizer(executable, &finalize);
     return executable;
@@ -500,16 +501,17 @@ class FunctionExecutable : public ScriptExecutable {
 
   static FunctionExecutable* create(JSGlobalData& globalData,
                                     const Identifier& name,
+                                    const Identifier& inferredName,
                                     const SourceCode& source,
                                     bool forceUsesArguments,
                                     FunctionParameters* parameters,
                                     bool isInStrictContext,
                                     int firstLine,
                                     int lastLine) {
-    FunctionExecutable* executable =
-        new (NotNull, allocateCell<FunctionExecutable>(globalData.heap))
-            FunctionExecutable(globalData, name, source, forceUsesArguments,
-                               parameters, isInStrictContext);
+    FunctionExecutable* executable = new (
+        NotNull, allocateCell<FunctionExecutable>(globalData.heap))
+        FunctionExecutable(globalData, name, inferredName, source,
+                           forceUsesArguments, parameters, isInStrictContext);
     executable->finishCreation(globalData, name, firstLine, lastLine);
     globalData.heap.addFinalizer(executable, &finalize);
     return executable;
@@ -644,6 +646,7 @@ class FunctionExecutable : public ScriptExecutable {
   }
 
   const Identifier& name() { return m_name; }
+  const Identifier& inferredName() { return m_inferredName; }
   JSString* nameValue() const { return m_nameValue.get(); }
   size_t parameterCount() const {
     return m_parameters->size();
@@ -688,12 +691,14 @@ class FunctionExecutable : public ScriptExecutable {
  private:
   FunctionExecutable(JSGlobalData&,
                      const Identifier& name,
+                     const Identifier& inferredName,
                      const SourceCode&,
                      bool forceUsesArguments,
                      FunctionParameters*,
                      bool);
   FunctionExecutable(ExecState*,
                      const Identifier& name,
+                     const Identifier& inferredName,
                      const SourceCode&,
                      bool forceUsesArguments,
                      FunctionParameters*,
@@ -722,6 +727,7 @@ class FunctionExecutable : public ScriptExecutable {
   OwnPtr<FunctionCodeBlock> m_codeBlockForCall;
   OwnPtr<FunctionCodeBlock> m_codeBlockForConstruct;
   Identifier m_name;
+  Identifier m_inferredName;
   WriteBarrier<JSString> m_nameValue;
   SharedSymbolTable* m_symbolTable;
 };

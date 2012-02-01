@@ -1879,6 +1879,12 @@ class FunctionBodyNode : public ScopeNode {
   void finishParsing(PassRefPtr<FunctionParameters>, const Identifier&);
 
   const Identifier& ident() { return m_ident; }
+  void setInferredName(const Identifier& inferredName) {
+    m_inferredName = inferredName;
+  }
+  const Identifier& inferredName() {
+    return m_inferredName.isEmpty() ? m_ident : m_inferredName;
+  }
 
   static const bool scopeIsFunction = true;
 
@@ -1895,6 +1901,7 @@ class FunctionBodyNode : public ScopeNode {
                    int numConstants);
 
   Identifier m_ident;
+  Identifier m_inferredName;
   RefPtr<FunctionParameters> m_parameters;
 };
 

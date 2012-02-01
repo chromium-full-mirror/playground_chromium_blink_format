@@ -351,6 +351,8 @@ class ASTBuilder {
                                       int start,
                                       int divot,
                                       int end) {
+    if (rhs->isFuncExprNode())
+      static_cast<FuncExprNode*>(rhs)->body()->setInferredName(ident);
     AssignResolveNode* node = new (m_globalData)
         AssignResolveNode(lineNumber, ident, rhs, rhsHasAssignment);
     setExceptionLocation(node, start, divot, end);
@@ -390,6 +392,7 @@ class ASTBuilder {
                                              int bodyEndLine) {
     ASSERT(name);
     body->setLoc(bodyStartLine, bodyEndLine);
+    body->setInferredName(*name);
     return new (m_globalData) PropertyNode(
         m_globalData, *name,
         new (m_globalData) FuncExprNode(
@@ -419,6 +422,8 @@ class ASTBuilder {
   PropertyNode* createProperty(const Identifier* propertyName,
                                ExpressionNode* node,
                                PropertyNode::Type type) {
+    if (node->isFuncExprNode())
+      static_cast<FuncExprNode*>(node)->body()->setInferredName(*propertyName);
     return new (m_globalData)
         PropertyNode(m_globalData, *propertyName, node, type);
   }
@@ -1329,6 +1334,9 @@ ExpressionNode* ASTBuilder::makeAssignNode(int lineNumber,
   if (loc->isResolveNode()) {
     ResolveNode* resolve = static_cast<ResolveNode*>(loc);
     if (op == OpEqual) {
+      if (expr->isFuncExprNode())
+        static_cast<FuncExprNode*>(expr)->body()->setInferredName(
+            resolve->identifier());
       AssignResolveNode* node = new (m_globalData) AssignResolveNode(
           lineNumber, resolve->identifier(), expr, exprHasAssignments);
       setExceptionLocation(node, start, divot, end);
@@ -1354,10 +1362,14 @@ ExpressionNode* ASTBuilder::makeAssignNode(int lineNumber,
   }
   ASSERT(loc->isDotAccessorNode());
   DotAccessorNode* dot = static_cast<DotAccessorNode*>(loc);
-  if (op == OpEqual)
+  if (op == OpEqual) {
+    if (expr->isFuncExprNode())
+      static_cast<FuncExprNode*>(expr)->body()->setInferredName(
+          dot->identifier());
     return new (m_globalData) AssignDotNode(
         lineNumber, dot->base(), dot->identifier(), expr, exprHasAssignments,
         dot->divot(), dot->divot() - start, end - dot->divot());
+  }
 
   ReadModifyDotNode* node = new (m_globalData)
       ReadModifyDotNode(lineNumber, dot->base(), dot->identifier(), op, expr,

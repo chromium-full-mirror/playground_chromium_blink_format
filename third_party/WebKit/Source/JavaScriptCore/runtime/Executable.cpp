@@ -140,6 +140,7 @@ const ClassInfo FunctionExecutable::s_info = {
 
 FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
                                        const Identifier& name,
+                                       const Identifier& inferredName,
                                        const SourceCode& source,
                                        bool forceUsesArguments,
                                        FunctionParameters* parameters,
@@ -152,10 +153,12 @@ FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
       m_forceUsesArguments(forceUsesArguments),
       m_parameters(parameters),
       m_name(name),
+      m_inferredName(inferredName),
       m_symbolTable(0) {}
 
 FunctionExecutable::FunctionExecutable(ExecState* exec,
                                        const Identifier& name,
+                                       const Identifier& inferredName,
                                        const SourceCode& source,
                                        bool forceUsesArguments,
                                        FunctionParameters* parameters,
@@ -168,6 +171,7 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
       m_forceUsesArguments(forceUsesArguments),
       m_parameters(parameters),
       m_name(name),
+      m_inferredName(inferredName),
       m_symbolTable(0) {}
 
 void FunctionExecutable::destroy(JSCell* cell) {
@@ -766,10 +770,10 @@ FunctionExecutable* FunctionExecutable::fromGlobalCode(
   FunctionBodyNode* body = static_cast<FuncExprNode*>(funcExpr)->body();
   ASSERT(body);
 
-  return FunctionExecutable::create(exec->globalData(), functionName,
-                                    body->source(), body->usesArguments(),
-                                    body->parameters(), body->isStrictMode(),
-                                    body->lineNo(), body->lastLine());
+  return FunctionExecutable::create(
+      exec->globalData(), functionName, functionName, body->source(),
+      body->usesArguments(), body->parameters(), body->isStrictMode(),
+      body->lineNo(), body->lastLine());
 }
 
 UString FunctionExecutable::paramString() const {
