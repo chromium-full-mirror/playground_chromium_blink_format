@@ -553,11 +553,11 @@ PassRefPtr<EditingStyle> EditingStyle::extractAndRemoveTextDirection() {
   textDirection->m_mutableStyle = CSSMutableStyleDeclaration::create();
   textDirection->m_mutableStyle->setProperty(
       CSSPropertyUnicodeBidi, CSSValueEmbed,
-      m_mutableStyle->getPropertyPriority(CSSPropertyUnicodeBidi));
+      m_mutableStyle->propertyIsImportant(CSSPropertyUnicodeBidi));
   textDirection->m_mutableStyle->setProperty(
       CSSPropertyDirection,
       m_mutableStyle->getPropertyValue(CSSPropertyDirection),
-      m_mutableStyle->getPropertyPriority(CSSPropertyDirection));
+      m_mutableStyle->propertyIsImportant(CSSPropertyDirection));
 
   m_mutableStyle->removeProperty(CSSPropertyUnicodeBidi);
   m_mutableStyle->removeProperty(CSSPropertyDirection);
@@ -618,7 +618,7 @@ void EditingStyle::collapseTextDecorationProperties() {
   if (textDecorationsInEffect->isValueList())
     m_mutableStyle->setProperty(
         CSSPropertyTextDecoration, textDecorationsInEffect->cssText(),
-        m_mutableStyle->getPropertyPriority(CSSPropertyTextDecoration));
+        m_mutableStyle->propertyIsImportant(CSSPropertyTextDecoration));
   else
     m_mutableStyle->removeProperty(CSSPropertyTextDecoration);
   m_mutableStyle->removeProperty(CSSPropertyWebkitTextDecorationsInEffect);
@@ -718,7 +718,7 @@ bool EditingStyle::conflictsWithInlineStyleOfElement(
         extractedStyle->setProperty(
             CSSPropertyTextDecoration,
             inlineStyle->getPropertyValue(CSSPropertyTextDecoration),
-            inlineStyle->getPropertyPriority(CSSPropertyTextDecoration));
+            inlineStyle->propertyIsImportant(CSSPropertyTextDecoration));
       continue;
     }
 
@@ -733,7 +733,7 @@ bool EditingStyle::conflictsWithInlineStyleOfElement(
       if (extractedStyle)
         extractedStyle->setProperty(
             propertyID, inlineStyle->getPropertyValue(propertyID),
-            inlineStyle->getPropertyPriority(propertyID));
+            inlineStyle->propertyIsImportant(propertyID));
     }
 
     if (!conflictingProperties)
@@ -744,7 +744,7 @@ bool EditingStyle::conflictsWithInlineStyleOfElement(
     if (extractedStyle)
       extractedStyle->setProperty(propertyID,
                                   inlineStyle->getPropertyValue(propertyID),
-                                  inlineStyle->getPropertyPriority(propertyID));
+                                  inlineStyle->propertyIsImportant(propertyID));
   }
 
   return conflictingProperties && !conflictingProperties->isEmpty();
@@ -1425,11 +1425,11 @@ static void setTextDecorationProperty(CSSMutableStyleDeclaration* style,
                                       int propertyID) {
   if (newTextDecoration->length())
     style->setProperty(propertyID, newTextDecoration->cssText(),
-                       style->getPropertyPriority(propertyID));
+                       style->propertyIsImportant(propertyID));
   else {
     // text-decoration: none is redundant since it does not remove any text
     // decorations.
-    ASSERT(!style->getPropertyPriority(propertyID));
+    ASSERT(!style->propertyIsImportant(propertyID));
     style->removeProperty(propertyID);
   }
 }
