@@ -293,11 +293,11 @@ void Graph::dump(NodeIndex nodeIndex, CodeBlock* codeBlock) {
              node.variableAccessData()->shouldUseDoubleFormat()
                  ? ", forcing double"
                  : "");
+    else if (node.hasHeapPrediction())
+      printf("  predicting %s", predictionToString(node.getHeapPrediction()));
     else if (node.hasVarNumber())
       printf("  predicting %s",
              predictionToString(getGlobalVarPrediction(node.varNumber())));
-    else if (node.hasHeapPrediction())
-      printf("  predicting %s", predictionToString(node.getHeapPrediction()));
   }
 
   printf("\n");
