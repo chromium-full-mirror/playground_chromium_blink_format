@@ -683,6 +683,7 @@ class Node : public EventTarget,
   void dispatchSimulatedClick(PassRefPtr<Event> underlyingEvent,
                               bool sendMouseEvents = false,
                               bool showPressedLook = true);
+  bool dispatchBeforeLoadEvent(const String& sourceURL);
 
   virtual void dispatchFocusEvent(PassRefPtr<Node> oldFocusedNode);
   virtual void dispatchBlurEvent(PassRefPtr<Node> newFocusedNode);
