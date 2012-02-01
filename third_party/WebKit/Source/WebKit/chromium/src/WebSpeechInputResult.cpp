@@ -41,7 +41,8 @@ WebSpeechInputResult::WebSpeechInputResult(
     const PassRefPtr<WebCore::SpeechInputResult>& value)
     : m_private(value) {}
 
-void WebSpeechInputResult::set(const WebString& utterance, double confidence) {
+void WebSpeechInputResult::assign(const WebString& utterance,
+                                  double confidence) {
   m_private = WebCore::SpeechInputResult::create(utterance, confidence);
 }
 
