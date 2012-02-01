@@ -1984,7 +1984,7 @@ bool EventHandler::updateDragAndDrop(const PlatformMouseEvent& event,
 
   // Drag events should never go to text nodes (following IE, and proper
   // mouseover/out dispatch)
-  Node* newTarget = targetNode(mev);
+  RefPtr<Node> newTarget = targetNode(mev);
   if (newTarget && newTarget->isTextNode())
     newTarget = newTarget->parentNode();
   if (newTarget)
@@ -1998,7 +1998,7 @@ bool EventHandler::updateDragAndDrop(const PlatformMouseEvent& event,
     // Moreover, this ordering conforms to section 7.9.4 of the HTML 5 spec.
     // <http://dev.w3.org/html5/spec/Overview.html#drag-and-drop-processing-model>.
     Frame* targetFrame;
-    if (targetIsFrame(newTarget, targetFrame)) {
+    if (targetIsFrame(newTarget.get(), targetFrame)) {
       if (targetFrame)
         accept =
             targetFrame->eventHandler()->updateDragAndDrop(event, clipboard);
@@ -2010,10 +2010,10 @@ bool EventHandler::updateDragAndDrop(const PlatformMouseEvent& event,
         // since there is none
         dispatchDragSrcEvent(eventNames().dragEvent, event);
       }
-      accept = dispatchDragEvent(eventNames().dragenterEvent, newTarget, event,
-                                 clipboard);
+      accept = dispatchDragEvent(eventNames().dragenterEvent, newTarget.get(),
+                                 event, clipboard);
       if (!accept)
-        accept = findDropZone(newTarget, clipboard);
+        accept = findDropZone(newTarget.get(), clipboard);
     }
 
     if (targetIsFrame(m_dragTarget.get(), targetFrame)) {
@@ -2033,7 +2033,7 @@ bool EventHandler::updateDragAndDrop(const PlatformMouseEvent& event,
     }
   } else {
     Frame* targetFrame;
-    if (targetIsFrame(newTarget, targetFrame)) {
+    if (targetIsFrame(newTarget.get(), targetFrame)) {
       if (targetFrame)
         accept =
             targetFrame->eventHandler()->updateDragAndDrop(event, clipboard);
@@ -2046,10 +2046,10 @@ bool EventHandler::updateDragAndDrop(const PlatformMouseEvent& event,
         // since there is none
         dispatchDragSrcEvent(eventNames().dragEvent, event);
       }
-      accept = dispatchDragEvent(eventNames().dragoverEvent, newTarget, event,
-                                 clipboard);
+      accept = dispatchDragEvent(eventNames().dragoverEvent, newTarget.get(),
+                                 event, clipboard);
       if (!accept)
-        accept = findDropZone(newTarget, clipboard);
+        accept = findDropZone(newTarget.get(), clipboard);
       m_shouldOnlyFireDragOverEvent = false;
     }
   }
