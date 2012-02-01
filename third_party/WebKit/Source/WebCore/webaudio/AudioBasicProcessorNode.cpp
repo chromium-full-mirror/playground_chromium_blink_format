@@ -129,6 +129,8 @@ void AudioBasicProcessorNode::checkNumberOfChannelsForInput(
     processor()->setNumberOfChannels(numberOfChannels);
     initialize();
   }
+
+  AudioNode::checkNumberOfChannelsForInput(input);
 }
 
 unsigned AudioBasicProcessorNode::numberOfChannels() {

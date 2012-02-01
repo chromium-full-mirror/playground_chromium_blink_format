@@ -150,7 +150,7 @@ class AudioNode {
   // This potentially gives us enough information to perform a lazy
   // initialization or, if necessary, a re-initialization.
   // Called from main thread.
-  virtual void checkNumberOfChannelsForInput(AudioNodeInput*) {}
+  virtual void checkNumberOfChannelsForInput(AudioNodeInput*);
 
 #if DEBUG_AUDIONODE_REFERENCES
   static void printNodeCounts();
