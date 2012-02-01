@@ -37,15 +37,13 @@
                   macro(isPrototypeOf) macro(length) macro(message) macro(     \
                       multiline) macro(name) macro(now) macro(parse)           \
                       macro(propertyIsEnumerable) macro(prototype) macro(set)  \
-                          macro(source) macro(stack) macro(test)               \
-                              macro(toExponential) macro(toFixed)              \
-                                  macro(toISOString) macro(toJSON)             \
-                                      macro(toLocaleString) macro(toPrecision) \
-                                          macro(toString) macro(UTC)           \
-                                              macro(value) macro(valueOf)      \
-                                                  macro(writable)              \
-                                                      macro(displayName)       \
-                                                          macro(undefined)
+                          macro(source) macro(test) macro(toExponential)       \
+                              macro(toFixed) macro(toISOString) macro(toJSON)  \
+                                  macro(toLocaleString) macro(toPrecision)     \
+                                      macro(toString) macro(UTC) macro(value)  \
+                                          macro(valueOf) macro(writable)       \
+                                              macro(displayName)               \
+                                                  macro(undefined)
 
 #define JSC_COMMON_IDENTIFIERS_EACH_KEYWORD(macro) \
     macro(null) \
