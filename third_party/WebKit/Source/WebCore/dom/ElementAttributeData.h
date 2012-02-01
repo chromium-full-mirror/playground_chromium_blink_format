@@ -27,6 +27,7 @@
 #ifndef ElementAttributeData_h
 #define ElementAttributeData_h
 
+#include "CSSMutableStyleDeclaration.h"
 #include "SpaceSplitString.h"
 
 namespace WebCore {
@@ -51,6 +52,7 @@ class ElementAttributeData {
 
   ElementAttributeData() {}
 
+  RefPtr<CSSMutableStyleDeclaration> m_inlineStyleDecl;
   SpaceSplitString m_classNames;
   AtomicString m_idForStyleResolution;
 };
