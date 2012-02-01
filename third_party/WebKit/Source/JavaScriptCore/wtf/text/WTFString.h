@@ -133,10 +133,10 @@ intptr_t charactersToIntPtr(const UChar*,
                             size_t,
                             bool* ok = 0);  // ignores trailing garbage
 
-double charactersToDouble(const LChar*,
-                          size_t,
-                          bool* ok = 0,
-                          bool* didReadNumber = 0);
+WTF_EXPORT_PRIVATE double charactersToDouble(const LChar*,
+                                             size_t,
+                                             bool* ok = 0,
+                                             bool* didReadNumber = 0);
 WTF_EXPORT_PRIVATE double charactersToDouble(const UChar*,
                                              size_t,
                                              bool* ok = 0,

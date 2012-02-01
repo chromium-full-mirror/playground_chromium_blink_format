@@ -243,9 +243,9 @@ class Interpreter {
                                     StackFrameCodeType,
                                     const UString&,
                                     int);
-  static void getStackTrace(JSGlobalData*,
-                            int line,
-                            Vector<StackFrame>& results);
+  JS_EXPORT_PRIVATE static void getStackTrace(JSGlobalData*,
+                                              int line,
+                                              Vector<StackFrame>& results);
 
   void dumpSampleData(ExecState* exec);
   void startSampling();

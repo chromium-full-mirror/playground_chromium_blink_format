@@ -252,7 +252,7 @@ class JSValue {
 
   inline const JSValue asValue() const { return *this; }
   JS_EXPORT_PRIVATE double toNumberSlowCase(ExecState*) const;
-  JSString* toStringSlowCase(ExecState*) const;
+  JS_EXPORT_PRIVATE JSString* toStringSlowCase(ExecState*) const;
   JS_EXPORT_PRIVATE JSObject* toObjectSlowCase(ExecState*,
                                                JSGlobalObject*) const;
   JS_EXPORT_PRIVATE JSObject* toThisObjectSlowCase(ExecState*) const;
