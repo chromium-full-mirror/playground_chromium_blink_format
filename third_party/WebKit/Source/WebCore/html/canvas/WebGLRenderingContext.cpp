@@ -423,7 +423,8 @@ WebGLRenderingContext::WebGLRenderingContext(
       m_videoCache(4),
       m_contextLost(false),
       m_contextLostMode(SyntheticLostContext),
-      m_attributes(attributes) {
+      m_attributes(attributes),
+      m_synthesizedErrorsToConsole(false) {
   ASSERT(m_context);
   m_contextGroup = WebGLContextGroup::create();
   m_contextGroup->addContext(this);
@@ -799,7 +800,8 @@ void WebGLRenderingContext::activeTexture(GC3Denum texture, ExceptionCode& ec) {
   if (isContextLost())
     return;
   if (texture - GraphicsContext3D::TEXTURE0 >= m_textureUnits.size()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "activeTexture",
+                      "texture unit out of range");
     return;
   }
   m_activeTextureUnit = texture - GraphicsContext3D::TEXTURE0;
@@ -815,11 +817,12 @@ void WebGLRenderingContext::attachShader(WebGLProgram* program,
                                          WebGLShader* shader,
                                          ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(program) ||
-      !validateWebGLObject(shader))
+  if (isContextLost() || !validateWebGLObject("attachShader", program) ||
+      !validateWebGLObject("attachShader", shader))
     return;
   if (!program->attachShader(shader)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "attachShader",
+                      "shader attachment already has shader");
     return;
   }
   m_context->attachShader(objectOrZero(program), objectOrZero(shader));
@@ -832,24 +835,26 @@ void WebGLRenderingContext::bindAttribLocation(WebGLProgram* program,
                                                const String& name,
                                                ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(program))
+  if (isContextLost() || !validateWebGLObject("bindAttribLocation", program))
     return;
-  if (!validateLocationLength(name))
+  if (!validateLocationLength("bindAttribLocation", name))
     return;
-  if (!validateString(name))
+  if (!validateString("bindAttribLocation", name))
     return;
   m_context->bindAttribLocation(objectOrZero(program), index, name);
   cleanupAfterGraphicsCall(false);
 }
 
-bool WebGLRenderingContext::checkObjectToBeBound(WebGLObject* object,
+bool WebGLRenderingContext::checkObjectToBeBound(const char* functionName,
+                                                 WebGLObject* object,
                                                  bool& deleted) {
   deleted = false;
   if (isContextLost())
     return false;
   if (object) {
     if (!object->validate(contextGroup(), this)) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+      synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                        "object not from this context");
       return false;
     }
     deleted = !object->object();
@@ -862,12 +867,13 @@ void WebGLRenderingContext::bindBuffer(GC3Denum target,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   bool deleted;
-  if (!checkObjectToBeBound(buffer, deleted))
+  if (!checkObjectToBeBound("bindBuffer", buffer, deleted))
     return;
   if (deleted)
     buffer = 0;
   if (buffer && buffer->getTarget() && buffer->getTarget() != target) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "bindBuffer",
+                      "buffers can not be used with multiple targets");
     return;
   }
   if (target == GraphicsContext3D::ARRAY_BUFFER)
@@ -875,7 +881,8 @@ void WebGLRenderingContext::bindBuffer(GC3Denum target,
   else if (target == GraphicsContext3D::ELEMENT_ARRAY_BUFFER)
     m_boundVertexArrayObject->setElementArrayBuffer(buffer);
   else {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "bindBuffer",
+                      "invalid target");
     return;
   }
 
@@ -890,12 +897,13 @@ void WebGLRenderingContext::bindFramebuffer(GC3Denum target,
                                             ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   bool deleted;
-  if (!checkObjectToBeBound(buffer, deleted))
+  if (!checkObjectToBeBound("bindFramebuffer", buffer, deleted))
     return;
   if (deleted)
     buffer = 0;
   if (target != GraphicsContext3D::FRAMEBUFFER) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "bindFramebuffer",
+                      "invalid target");
     return;
   }
   m_framebufferBinding = buffer;
@@ -914,12 +922,13 @@ void WebGLRenderingContext::bindRenderbuffer(GC3Denum target,
                                              ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   bool deleted;
-  if (!checkObjectToBeBound(renderBuffer, deleted))
+  if (!checkObjectToBeBound("bindRenderbuffer", renderBuffer, deleted))
     return;
   if (deleted)
     renderBuffer = 0;
   if (target != GraphicsContext3D::RENDERBUFFER) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "bindRenderbuffer",
+                      "invalid target");
     return;
   }
   m_renderbufferBinding = renderBuffer;
@@ -934,12 +943,13 @@ void WebGLRenderingContext::bindTexture(GC3Denum target,
                                         ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   bool deleted;
-  if (!checkObjectToBeBound(texture, deleted))
+  if (!checkObjectToBeBound("bindTexture", texture, deleted))
     return;
   if (deleted)
     texture = 0;
   if (texture && texture->getTarget() && texture->getTarget() != target) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "bindTexture",
+                      "textures can not be used with multiple targets");
     return;
   }
   GC3Dint maxLevel = 0;
@@ -954,7 +964,8 @@ void WebGLRenderingContext::bindTexture(GC3Denum target,
     m_textureUnits[m_activeTextureUnit].m_textureCubeMapBinding = texture;
     maxLevel = m_maxCubeMapTextureLevel;
   } else {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "bindTexture",
+                      "invalid target");
     return;
   }
   m_context->bindTexture(target, objectOrZero(texture));
@@ -984,7 +995,7 @@ void WebGLRenderingContext::blendColor(GC3Dfloat red,
 }
 
 void WebGLRenderingContext::blendEquation(GC3Denum mode) {
-  if (isContextLost() || !validateBlendEquation(mode))
+  if (isContextLost() || !validateBlendEquation("blendEquation", mode))
     return;
   m_context->blendEquation(mode);
   cleanupAfterGraphicsCall(false);
@@ -992,15 +1003,16 @@ void WebGLRenderingContext::blendEquation(GC3Denum mode) {
 
 void WebGLRenderingContext::blendEquationSeparate(GC3Denum modeRGB,
                                                   GC3Denum modeAlpha) {
-  if (isContextLost() || !validateBlendEquation(modeRGB) ||
-      !validateBlendEquation(modeAlpha))
+  if (isContextLost() || !validateBlendEquation("blendEquation", modeRGB) ||
+      !validateBlendEquation("blendEquation", modeAlpha))
     return;
   m_context->blendEquationSeparate(modeRGB, modeAlpha);
   cleanupAfterGraphicsCall(false);
 }
 
 void WebGLRenderingContext::blendFunc(GC3Denum sfactor, GC3Denum dfactor) {
-  if (isContextLost() || !validateBlendFuncFactors(sfactor, dfactor))
+  if (isContextLost() ||
+      !validateBlendFuncFactors("blendFunc", sfactor, dfactor))
     return;
   m_context->blendFunc(sfactor, dfactor);
   cleanupAfterGraphicsCall(false);
@@ -1010,7 +1022,8 @@ void WebGLRenderingContext::blendFuncSeparate(GC3Denum srcRGB,
                                               GC3Denum dstRGB,
                                               GC3Denum srcAlpha,
                                               GC3Denum dstAlpha) {
-  if (isContextLost() || !validateBlendFuncFactors(srcRGB, dstRGB))
+  // Note: Alpha does not have the same restrictions as RGB.
+  if (isContextLost() || !validateBlendFuncFactors("blendFunc", srcRGB, dstRGB))
     return;
   m_context->blendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);
   cleanupAfterGraphicsCall(false);
@@ -1023,16 +1036,19 @@ void WebGLRenderingContext::bufferData(GC3Denum target,
   UNUSED_PARAM(ec);
   if (isContextLost())
     return;
-  WebGLBuffer* buffer = validateBufferDataParameters(target, usage);
+  WebGLBuffer* buffer =
+      validateBufferDataParameters("bufferData", target, usage);
   if (!buffer)
     return;
   if (size < 0) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferData",
+                      "size < 0");
     return;
   }
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
     if (!buffer->associateBufferData(size)) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+      synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferData",
+                        "invalid buffer");
       return;
     }
   }
@@ -1048,16 +1064,19 @@ void WebGLRenderingContext::bufferData(GC3Denum target,
   UNUSED_PARAM(ec);
   if (isContextLost())
     return;
-  WebGLBuffer* buffer = validateBufferDataParameters(target, usage);
+  WebGLBuffer* buffer =
+      validateBufferDataParameters("bufferData", target, usage);
   if (!buffer)
     return;
   if (!data) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferData",
+                      "no data");
     return;
   }
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
     if (!buffer->associateBufferData(data)) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+      synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferData",
+                        "invalid buffer");
       return;
     }
   }
@@ -1073,16 +1092,19 @@ void WebGLRenderingContext::bufferData(GC3Denum target,
   UNUSED_PARAM(ec);
   if (isContextLost())
     return;
-  WebGLBuffer* buffer = validateBufferDataParameters(target, usage);
+  WebGLBuffer* buffer =
+      validateBufferDataParameters("bufferData", target, usage);
   if (!buffer)
     return;
   if (!data) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferData",
+                      "no data");
     return;
   }
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
     if (!buffer->associateBufferData(data)) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+      synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferData",
+                        "invalid buffer");
       return;
     }
   }
@@ -1098,19 +1120,21 @@ void WebGLRenderingContext::bufferSubData(GC3Denum target,
   UNUSED_PARAM(ec);
   if (isContextLost())
     return;
-  WebGLBuffer* buffer =
-      validateBufferDataParameters(target, GraphicsContext3D::STATIC_DRAW);
+  WebGLBuffer* buffer = validateBufferDataParameters(
+      "bufferSubData", target, GraphicsContext3D::STATIC_DRAW);
   if (!buffer)
     return;
   if (offset < 0) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferSubData",
+                      "offset < 0");
     return;
   }
   if (!data)
     return;
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
     if (!buffer->associateBufferSubData(offset, data)) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+      synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferSubData",
+                        "offset out of range");
       return;
     }
   }
@@ -1126,19 +1150,21 @@ void WebGLRenderingContext::bufferSubData(GC3Denum target,
   UNUSED_PARAM(ec);
   if (isContextLost())
     return;
-  WebGLBuffer* buffer =
-      validateBufferDataParameters(target, GraphicsContext3D::STATIC_DRAW);
+  WebGLBuffer* buffer = validateBufferDataParameters(
+      "bufferSubData", target, GraphicsContext3D::STATIC_DRAW);
   if (!buffer)
     return;
   if (offset < 0) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferSubData",
+                      "offset < 0");
     return;
   }
   if (!data)
     return;
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
     if (!buffer->associateBufferSubData(offset, data)) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+      synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferSubData",
+                        "offset out of range");
       return;
     }
   }
@@ -1152,7 +1178,8 @@ GC3Denum WebGLRenderingContext::checkFramebufferStatus(GC3Denum target) {
   if (isContextLost())
     return GraphicsContext3D::FRAMEBUFFER_UNSUPPORTED;
   if (target != GraphicsContext3D::FRAMEBUFFER) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "checkFramebufferStatus",
+                      "invalid target");
     return 0;
   }
   if (!m_framebufferBinding || !m_framebufferBinding->object())
@@ -1172,13 +1199,14 @@ void WebGLRenderingContext::clear(GC3Dbitfield mask) {
       ~(GraphicsContext3D::COLOR_BUFFER_BIT |
         GraphicsContext3D::DEPTH_BUFFER_BIT |
         GraphicsContext3D::STENCIL_BUFFER_BIT)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "clear",
+                      "invalid mask");
     return;
   }
   if (m_framebufferBinding &&
       !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
-    m_context->synthesizeGLError(
-        GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION, "clear",
+                      "can not render to framebuffer");
     return;
   }
   if (!clearIfComposited(mask))
@@ -1241,7 +1269,7 @@ void WebGLRenderingContext::colorMask(GC3Dboolean red,
 void WebGLRenderingContext::compileShader(WebGLShader* shader,
                                           ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(shader))
+  if (isContextLost() || !validateWebGLObject("compileShader", shader))
     return;
   m_context->compileShader(objectOrZero(shader));
   cleanupAfterGraphicsCall(false);
@@ -1258,7 +1286,8 @@ void WebGLRenderingContext::compressedTexImage2D(GC3Denum /*target*/,
     return;
 
   // FIXME: implement this.
-  m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+  synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "compressedTexImage2D",
+                    "invalid internalformat");
 }
 
 void WebGLRenderingContext::compressedTexSubImage2D(GC3Denum /*target*/,
@@ -1273,7 +1302,8 @@ void WebGLRenderingContext::compressedTexSubImage2D(GC3Denum /*target*/,
     return;
 
   // FIXME: implement this.
-  m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+  synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "compressedTexSubImage2D",
+                    "invalid format");
 }
 
 void WebGLRenderingContext::copyTexImage2D(GC3Denum target,
@@ -1286,26 +1316,28 @@ void WebGLRenderingContext::copyTexImage2D(GC3Denum target,
                                            GC3Dint border) {
   if (isContextLost())
     return;
-  if (!validateTexFuncParameters(target, level, internalformat, width, height,
-                                 border, internalformat,
-                                 GraphicsContext3D::UNSIGNED_BYTE))
+  if (!validateTexFuncParameters(
+          "copyTexImage2D", target, level, internalformat, width, height,
+          border, internalformat, GraphicsContext3D::UNSIGNED_BYTE))
     return;
-  WebGLTexture* tex = validateTextureBinding(target, true);
+  WebGLTexture* tex = validateTextureBinding("copyTexImage2D", target, true);
   if (!tex)
     return;
   if (!isTexInternalFormatColorBufferCombinationValid(
           internalformat, getBoundFramebufferColorFormat())) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "copyTexImage2D",
+                      "framebuffer is incompatible format");
     return;
   }
   if (!isGLES2NPOTStrict() && level && WebGLTexture::isNPOT(width, height)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "copyTexImage2D",
+                      "level > 0 not power of 2");
     return;
   }
   if (m_framebufferBinding &&
       !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
-    m_context->synthesizeGLError(
-        GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION,
+                      "copyTexImage2D", "framebuffer not readable");
     return;
   }
   clearIfComposited();
@@ -1351,28 +1383,31 @@ void WebGLRenderingContext::copyTexSubImage2D(GC3Denum target,
                                               GC3Dsizei height) {
   if (isContextLost())
     return;
-  if (!validateTexFuncLevel(target, level))
+  if (!validateTexFuncLevel("copyTexSubImage2D", target, level))
     return;
-  WebGLTexture* tex = validateTextureBinding(target, true);
+  WebGLTexture* tex = validateTextureBinding("copyTexSubImage2D", target, true);
   if (!tex)
     return;
-  if (!validateSize(xoffset, yoffset) || !validateSize(width, height))
+  if (!validateSize("copyTexSubImage2D", xoffset, yoffset) ||
+      !validateSize("copyTexSubImage2D", width, height))
     return;
   if (xoffset + width > tex->getWidth(target, level) ||
       yoffset + height > tex->getHeight(target, level)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "copyTexSubImage2D",
+                      "rectangle out of range");
     return;
   }
   if (!isTexInternalFormatColorBufferCombinationValid(
           tex->getInternalFormat(target, level),
           getBoundFramebufferColorFormat())) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "copyTexSubImage2D",
+                      "framebuffer is incompatible format");
     return;
   }
   if (m_framebufferBinding &&
       !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
-    m_context->synthesizeGLError(
-        GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION,
+                      "copyTexSubImage2D", "framebuffer not readable");
     return;
   }
   clearIfComposited();
@@ -1395,12 +1430,13 @@ void WebGLRenderingContext::copyTexSubImage2D(GC3Denum target,
         GC3Denum error = m_context->computeImageSizeInBytes(
             format, type, width, height, m_unpackAlignment, &size, 0);
         if (error != GraphicsContext3D::NO_ERROR) {
-          m_context->synthesizeGLError(error);
+          synthesizeGLError(error, "copyTexSubImage2D", "bad dimensions");
           return;
         }
         zero = adoptArrayPtr(new unsigned char[size]);
         if (!zero) {
-          m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+          synthesizeGLError(GraphicsContext3D::INVALID_VALUE,
+                            "copyTexSubImage2D", "out of memory");
           return;
         }
         memset(zero.get(), 0, size);
@@ -1471,7 +1507,8 @@ PassRefPtr<WebGLShader> WebGLRenderingContext::createShader(GC3Denum type,
     return 0;
   if (type != GraphicsContext3D::VERTEX_SHADER &&
       type != GraphicsContext3D::FRAGMENT_SHADER) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "createShader",
+                      "invalid shader type");
     return 0;
   }
 
@@ -1491,7 +1528,8 @@ bool WebGLRenderingContext::deleteObject(WebGLObject* object) {
   if (isContextLost() || !object)
     return false;
   if (!object->validate(contextGroup(), this)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "delete",
+                      "object does not belong to this context");
     return false;
   }
   if (object->object())
@@ -1591,7 +1629,8 @@ void WebGLRenderingContext::depthRange(GC3Dfloat zNear, GC3Dfloat zFar) {
   if (isContextLost())
     return;
   if (zNear > zFar) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "depthRange",
+                      "zNear > zFar");
     return;
   }
   m_context->depthRange(zNear, zFar);
@@ -1602,11 +1641,12 @@ void WebGLRenderingContext::detachShader(WebGLProgram* program,
                                          WebGLShader* shader,
                                          ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(program) ||
-      !validateWebGLObject(shader))
+  if (isContextLost() || !validateWebGLObject("detachShader", program) ||
+      !validateWebGLObject("detachShader", shader))
     return;
   if (!program->detachShader(shader)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "detachShader",
+                      "shader not attached");
     return;
   }
   m_context->detachShader(objectOrZero(program), objectOrZero(shader));
@@ -1615,7 +1655,7 @@ void WebGLRenderingContext::detachShader(WebGLProgram* program,
 }
 
 void WebGLRenderingContext::disable(GC3Denum cap) {
-  if (isContextLost() || !validateCapability(cap))
+  if (isContextLost() || !validateCapability("disable", cap))
     return;
   if (cap == GraphicsContext3D::SCISSOR_TEST) {
     m_scissorEnabled = false;
@@ -1632,7 +1672,8 @@ void WebGLRenderingContext::disableVertexAttribArray(GC3Duint index,
   if (isContextLost())
     return;
   if (index >= m_maxVertexAttribs) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE,
+                      "disableVertexAttribArray", "index out of range");
     return;
   }
 
@@ -1837,13 +1878,16 @@ bool WebGLRenderingContext::validateRenderingState(int numElementsRequired) {
   return numElementsRequired <= smallestNumElements;
 }
 
-bool WebGLRenderingContext::validateWebGLObject(WebGLObject* object) {
+bool WebGLRenderingContext::validateWebGLObject(const char* functionName,
+                                                WebGLObject* object) {
   if (!object || !object->object()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "no object or object deleted");
     return false;
   }
   if (!object->validate(contextGroup(), this)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                      "object does not belong to this context");
     return false;
   }
   return true;
@@ -1855,14 +1899,15 @@ void WebGLRenderingContext::drawArrays(GC3Denum mode,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
 
-  if (isContextLost() || !validateDrawMode(mode))
+  if (isContextLost() || !validateDrawMode("drawArrays", mode))
     return;
 
-  if (!validateStencilSettings())
+  if (!validateStencilSettings("drawArrays"))
     return;
 
   if (first < 0 || count < 0) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "drawArrays",
+                      "first or count < 0");
     return;
   }
 
@@ -1875,20 +1920,22 @@ void WebGLRenderingContext::drawArrays(GC3Denum mode,
     CheckedInt<GC3Dint> checkedCount(count);
     CheckedInt<GC3Dint> checkedSum = checkedFirst + checkedCount;
     if (!checkedSum.valid() || !validateRenderingState(checkedSum.value())) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+      synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "drawArrays",
+                        "attempt to access out of bounds arrays");
       return;
     }
   } else {
     if (!validateRenderingState(0)) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+      synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "drawArrays",
+                        "attribs not setup correctly");
       return;
     }
   }
 
   if (m_framebufferBinding &&
       !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
-    m_context->synthesizeGLError(
-        GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION,
+                      "drawArrays", "framebuffer can not be rendered to");
     return;
   }
 
@@ -1914,10 +1961,10 @@ void WebGLRenderingContext::drawElements(GC3Denum mode,
                                          ExceptionCode& ec) {
   UNUSED_PARAM(ec);
 
-  if (isContextLost() || !validateDrawMode(mode))
+  if (isContextLost() || !validateDrawMode("drawElements", mode))
     return;
 
-  if (!validateStencilSettings())
+  if (!validateStencilSettings("drawElements"))
     return;
 
   switch (type) {
@@ -1925,12 +1972,14 @@ void WebGLRenderingContext::drawElements(GC3Denum mode,
     case GraphicsContext3D::UNSIGNED_SHORT:
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "drawElements",
+                        "invalid type");
       return;
   }
 
   if (count < 0 || offset < 0) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "drawElements",
+                      "count or offset < 0");
     return;
   }
 
@@ -1938,7 +1987,8 @@ void WebGLRenderingContext::drawElements(GC3Denum mode,
     return;
 
   if (!m_boundVertexArrayObject->getElementArrayBuffer()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "drawElements",
+                      "no ELEMENT_ARRAY_BUFFER bound");
     return;
   }
 
@@ -1946,7 +1996,9 @@ void WebGLRenderingContext::drawElements(GC3Denum mode,
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
     // Ensure we have a valid rendering state
     if (!validateElementArraySize(count, type, offset)) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+      synthesizeGLError(
+          GraphicsContext3D::INVALID_OPERATION, "drawElements",
+          "request out of bounds for current ELEMENT_ARRAY_BUFFER");
       return;
     }
     if (!count)
@@ -1955,21 +2007,23 @@ void WebGLRenderingContext::drawElements(GC3Denum mode,
         !validateRenderingState(numElements)) {
       if (!validateIndexArrayPrecise(count, type, offset, numElements) ||
           !validateRenderingState(numElements)) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+        synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "drawElements",
+                          "attempt to access out of bounds arrays");
         return;
       }
     }
   } else {
     if (!validateRenderingState(0)) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+      synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "drawElements",
+                        "attribs not setup correctly");
       return;
     }
   }
 
   if (m_framebufferBinding &&
       !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
-    m_context->synthesizeGLError(
-        GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION,
+                      "drawElements", "framebuffer can not be rendered to");
     return;
   }
   clearIfComposited();
@@ -1991,7 +2045,7 @@ void WebGLRenderingContext::drawElements(GC3Denum mode,
 }
 
 void WebGLRenderingContext::enable(GC3Denum cap) {
-  if (isContextLost() || !validateCapability(cap))
+  if (isContextLost() || !validateCapability("enable", cap))
     return;
   if (cap == GraphicsContext3D::SCISSOR_TEST) {
     m_scissorEnabled = true;
@@ -2008,7 +2062,8 @@ void WebGLRenderingContext::enableVertexAttribArray(GC3Duint index,
   if (isContextLost())
     return;
   if (index >= m_maxVertexAttribs) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE,
+                      "enableVertexAttribArray", "index out of range");
     return;
   }
 
@@ -2040,21 +2095,27 @@ void WebGLRenderingContext::framebufferRenderbuffer(GC3Denum target,
                                                     WebGLRenderbuffer* buffer,
                                                     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateFramebufferFuncParameters(target, attachment))
+  if (isContextLost() ||
+      !validateFramebufferFuncParameters("framebufferRenderbuffer", target,
+                                         attachment))
     return;
   if (renderbuffertarget != GraphicsContext3D::RENDERBUFFER) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM,
+                      "framebufferRenderbuffer", "invalid target");
     return;
   }
   if (buffer && !buffer->validate(contextGroup(), this)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
+                      "framebufferRenderbuffer",
+                      "no buffer or buffer not from this context");
     return;
   }
   // Don't allow the default framebuffer to be mutated; all current
   // implementations use an FBO internally in place of the default
   // FBO.
   if (!m_framebufferBinding || !m_framebufferBinding->object()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
+                      "framebufferRenderbuffer", "no framebuffer bound");
     return;
   }
   Platform3DObject bufferObject = objectOrZero(buffer);
@@ -2134,21 +2195,27 @@ void WebGLRenderingContext::framebufferTexture2D(GC3Denum target,
                                                  GC3Dint level,
                                                  ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateFramebufferFuncParameters(target, attachment))
+  if (isContextLost() ||
+      !validateFramebufferFuncParameters("framebufferTexture2D", target,
+                                         attachment))
     return;
   if (level) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "framebufferTexture2D",
+                      "level not 0");
     return;
   }
   if (texture && !texture->validate(contextGroup(), this)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
+                      "framebufferTexture2D",
+                      "no texture or texture not from this context");
     return;
   }
   // Don't allow the default framebuffer to be mutated; all current
   // implementations use an FBO internally in place of the default
   // FBO.
   if (!m_framebufferBinding || !m_framebufferBinding->object()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
+                      "framebufferTexture2D", "no framebuffer bound");
     return;
   }
   m_context->framebufferTexture2D(target, attachment, textarget,
@@ -2168,11 +2235,12 @@ void WebGLRenderingContext::frontFace(GC3Denum mode) {
 void WebGLRenderingContext::generateMipmap(GC3Denum target) {
   if (isContextLost())
     return;
-  WebGLTexture* tex = validateTextureBinding(target, false);
+  WebGLTexture* tex = validateTextureBinding("generateMipmap", target, false);
   if (!tex)
     return;
   if (!tex->canGenerateMipmaps()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "generateMipmap",
+                      "level 0 not power of 2 or not all the same size");
     return;
   }
 // generateMipmap won't work properly if minFilter is not NEAREST_MIPMAP_LINEAR
@@ -2200,7 +2268,7 @@ PassRefPtr<WebGLActiveInfo> WebGLRenderingContext::getActiveAttrib(
     GC3Duint index,
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(program))
+  if (isContextLost() || !validateWebGLObject("getActiveAttrib", program))
     return 0;
   ActiveInfo info;
   if (!m_context->getActiveAttrib(objectOrZero(program), index, info))
@@ -2213,7 +2281,7 @@ PassRefPtr<WebGLActiveInfo> WebGLRenderingContext::getActiveUniform(
     GC3Duint index,
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(program))
+  if (isContextLost() || !validateWebGLObject("getActiveUniform", program))
     return 0;
   ActiveInfo info;
   if (!m_context->getActiveUniform(objectOrZero(program), index, info))
@@ -2230,7 +2298,7 @@ bool WebGLRenderingContext::getAttachedShaders(
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   shaderObjects.clear();
-  if (isContextLost() || !validateWebGLObject(program))
+  if (isContextLost() || !validateWebGLObject("getAttachedShaders", program))
     return false;
 
   const GC3Denum shaderType[] = {GraphicsContext3D::VERTEX_SHADER,
@@ -2247,9 +2315,9 @@ GC3Dint WebGLRenderingContext::getAttribLocation(WebGLProgram* program,
                                                  const String& name) {
   if (isContextLost())
     return -1;
-  if (!validateLocationLength(name))
+  if (!validateLocationLength("getAttribLocation", name))
     return -1;
-  if (!validateString(name))
+  if (!validateString("getAttribLocation", name))
     return -1;
   return m_context->getAttribLocation(objectOrZero(program), name);
 }
@@ -2262,13 +2330,15 @@ WebGLGetInfo WebGLRenderingContext::getBufferParameter(GC3Denum target,
     return WebGLGetInfo();
   if (target != GraphicsContext3D::ARRAY_BUFFER &&
       target != GraphicsContext3D::ELEMENT_ARRAY_BUFFER) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "getBufferParameter",
+                      "invalid target");
     return WebGLGetInfo();
   }
 
   if (pname != GraphicsContext3D::BUFFER_SIZE &&
       pname != GraphicsContext3D::BUFFER_USAGE) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "getBufferParameter",
+                      "invalid parameter name");
     return WebGLGetInfo();
   }
 
@@ -2359,11 +2429,15 @@ WebGLGetInfo WebGLRenderingContext::getFramebufferAttachmentParameter(
     GC3Denum pname,
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateFramebufferFuncParameters(target, attachment))
+  if (isContextLost() ||
+      !validateFramebufferFuncParameters("getFramebufferAttachmentParameter",
+                                         target, attachment))
     return WebGLGetInfo();
 
   if (!m_framebufferBinding || !m_framebufferBinding->object()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
+                      "getFramebufferAttachmentParameter",
+                      "no framebuffer bound");
     return WebGLGetInfo();
   }
 
@@ -2373,7 +2447,9 @@ WebGLGetInfo WebGLRenderingContext::getFramebufferAttachmentParameter(
       return WebGLGetInfo(GraphicsContext3D::NONE);
     // OpenGL ES 2.0 specifies INVALID_ENUM in this case, while desktop GL
     // specifies INVALID_OPERATION.
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM,
+                      "getFramebufferAttachmentParameter",
+                      "invalid parameter name");
     return WebGLGetInfo();
   }
 
@@ -2394,7 +2470,9 @@ WebGLGetInfo WebGLRenderingContext::getFramebufferAttachmentParameter(
         return WebGLGetInfo(value);
       }
       default:
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+        synthesizeGLError(GraphicsContext3D::INVALID_ENUM,
+                          "getFramebufferAttachmentParameter",
+                          "invalid parameter name for texture attachment");
         return WebGLGetInfo();
     }
   } else {
@@ -2405,7 +2483,9 @@ WebGLGetInfo WebGLRenderingContext::getFramebufferAttachmentParameter(
         return WebGLGetInfo(PassRefPtr<WebGLRenderbuffer>(
             reinterpret_cast<WebGLRenderbuffer*>(object)));
       default:
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+        synthesizeGLError(GraphicsContext3D::INVALID_ENUM,
+                          "getFramebufferAttachmentParameter",
+                          "invalid parameter name for renderbuffer attachment");
         return WebGLGetInfo();
     }
   }
@@ -2610,17 +2690,23 @@ WebGLGetInfo WebGLRenderingContext::getParameter(GC3Denum pname,
       if (m_oesStandardDerivatives)
         return getUnsignedIntParameter(
             Extensions3D::FRAGMENT_SHADER_DERIVATIVE_HINT_OES);
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(
+          GraphicsContext3D::INVALID_ENUM, "getParameter",
+          "invalid parameter name, OES_standard_derivatives not enabled");
       return WebGLGetInfo();
     case WebGLDebugRendererInfo::UNMASKED_RENDERER_WEBGL:
       if (m_webglDebugRendererInfo)
         return WebGLGetInfo(m_context->getString(GraphicsContext3D::RENDERER));
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(
+          GraphicsContext3D::INVALID_ENUM, "getParameter",
+          "invalid parameter name, WEBGL_debug_renderer_info not enabled");
       return WebGLGetInfo();
     case WebGLDebugRendererInfo::UNMASKED_VENDOR_WEBGL:
       if (m_webglDebugRendererInfo)
         return WebGLGetInfo(m_context->getString(GraphicsContext3D::VENDOR));
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(
+          GraphicsContext3D::INVALID_ENUM, "getParameter",
+          "invalid parameter name, WEBGL_debug_renderer_info not enabled");
       return WebGLGetInfo();
     case Extensions3D::VERTEX_ARRAY_BINDING_OES:  // OES_vertex_array_object
       if (m_oesVertexArrayObject) {
@@ -2629,10 +2715,13 @@ WebGLGetInfo WebGLRenderingContext::getParameter(GC3Denum pname,
               PassRefPtr<WebGLVertexArrayObjectOES>(m_boundVertexArrayObject));
         return WebGLGetInfo();
       }
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(
+          GraphicsContext3D::INVALID_ENUM, "getParameter",
+          "invalid parameter name, OES_vertex_array_object not enabled");
       return WebGLGetInfo();
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "getParameter",
+                        "invalid parameter name");
       return WebGLGetInfo();
   }
 }
@@ -2641,7 +2730,7 @@ WebGLGetInfo WebGLRenderingContext::getProgramParameter(WebGLProgram* program,
                                                         GC3Denum pname,
                                                         ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(program))
+  if (isContextLost() || !validateWebGLObject("getProgramParameter", program))
     return WebGLGetInfo();
 
   WebGLStateRestorer(this, false);
@@ -2660,7 +2749,8 @@ WebGLGetInfo WebGLRenderingContext::getProgramParameter(WebGLProgram* program,
       m_context->getProgramiv(objectOrZero(program), pname, &value);
       return WebGLGetInfo(value);
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "getProgramParameter",
+                        "invalid parameter name");
       return WebGLGetInfo();
   }
 }
@@ -2670,7 +2760,7 @@ String WebGLRenderingContext::getProgramInfoLog(WebGLProgram* program,
   UNUSED_PARAM(ec);
   if (isContextLost())
     return String();
-  if (!validateWebGLObject(program))
+  if (!validateWebGLObject("getProgramInfoLog", program))
     return "";
   WebGLStateRestorer(this, false);
   return m_context->getProgramInfoLog(objectOrZero(program));
@@ -2684,11 +2774,13 @@ WebGLGetInfo WebGLRenderingContext::getRenderbufferParameter(
   if (isContextLost())
     return WebGLGetInfo();
   if (target != GraphicsContext3D::RENDERBUFFER) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM,
+                      "getRenderbufferParameter", "invalid target");
     return WebGLGetInfo();
   }
   if (!m_renderbufferBinding || !m_renderbufferBinding->object()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
+                      "getRenderbufferParameter", "no renderbuffer bound");
     return WebGLGetInfo();
   }
 
@@ -2719,7 +2811,8 @@ WebGLGetInfo WebGLRenderingContext::getRenderbufferParameter(
       case GraphicsContext3D::RENDERBUFFER_INTERNAL_FORMAT:
         return WebGLGetInfo(m_renderbufferBinding->getInternalFormat());
       default:
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+        synthesizeGLError(GraphicsContext3D::INVALID_ENUM,
+                          "getRenderbufferParameter", "invalid parameter name");
         return WebGLGetInfo();
     }
     return WebGLGetInfo(value);
@@ -2741,7 +2834,8 @@ WebGLGetInfo WebGLRenderingContext::getRenderbufferParameter(
     case GraphicsContext3D::RENDERBUFFER_INTERNAL_FORMAT:
       return WebGLGetInfo(m_renderbufferBinding->getInternalFormat());
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM,
+                        "getRenderbufferParameter", "invalid parameter name");
       return WebGLGetInfo();
   }
 }
@@ -2750,7 +2844,7 @@ WebGLGetInfo WebGLRenderingContext::getShaderParameter(WebGLShader* shader,
                                                        GC3Denum pname,
                                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(shader))
+  if (isContextLost() || !validateWebGLObject("getShaderParameter", shader))
     return WebGLGetInfo();
   WebGLStateRestorer(this, false);
   GC3Dint value = 0;
@@ -2764,7 +2858,8 @@ WebGLGetInfo WebGLRenderingContext::getShaderParameter(WebGLShader* shader,
       m_context->getShaderiv(objectOrZero(shader), pname, &value);
       return WebGLGetInfo(static_cast<unsigned int>(value));
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "getShaderParameter",
+                        "invalid parameter name");
       return WebGLGetInfo();
   }
 }
@@ -2774,7 +2869,7 @@ String WebGLRenderingContext::getShaderInfoLog(WebGLShader* shader,
   UNUSED_PARAM(ec);
   if (isContextLost())
     return String();
-  if (!validateWebGLObject(shader))
+  if (!validateWebGLObject("getShaderInfoLog", shader))
     return "";
   WebGLStateRestorer(this, false);
   return m_context->getShaderInfoLog(objectOrZero(shader));
@@ -2785,7 +2880,7 @@ String WebGLRenderingContext::getShaderSource(WebGLShader* shader,
   UNUSED_PARAM(ec);
   if (isContextLost())
     return String();
-  if (!validateWebGLObject(shader))
+  if (!validateWebGLObject("getShaderSource", shader))
     return "";
   return shader->getSource();
 }
@@ -2818,7 +2913,7 @@ WebGLGetInfo WebGLRenderingContext::getTexParameter(GC3Denum target,
   UNUSED_PARAM(ec);
   if (isContextLost())
     return WebGLGetInfo();
-  WebGLTexture* tex = validateTextureBinding(target, false);
+  WebGLTexture* tex = validateTextureBinding("getTexParameter", target, false);
   if (!tex)
     return WebGLGetInfo();
   WebGLStateRestorer(this, false);
@@ -2831,7 +2926,8 @@ WebGLGetInfo WebGLRenderingContext::getTexParameter(GC3Denum target,
       m_context->getTexParameteriv(target, pname, &value);
       return WebGLGetInfo(static_cast<unsigned int>(value));
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "getTexParameter",
+                        "invalid parameter name");
       return WebGLGetInfo();
   }
 }
@@ -2841,10 +2937,11 @@ WebGLGetInfo WebGLRenderingContext::getUniform(
     const WebGLUniformLocation* uniformLocation,
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(program))
+  if (isContextLost() || !validateWebGLObject("getUniform", program))
     return WebGLGetInfo();
   if (!uniformLocation || uniformLocation->program() != program) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "getUniform",
+                      "no uniformlocation or not valid for this program");
     return WebGLGetInfo();
   }
   GC3Dint location = uniformLocation->location();
@@ -2946,7 +3043,8 @@ WebGLGetInfo WebGLRenderingContext::getUniform(
             break;
           default:
             // Can't handle this type
-            m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+            synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "getUniform",
+                              "unhandled type");
             return WebGLGetInfo();
         }
         switch (baseType) {
@@ -2983,7 +3081,8 @@ WebGLGetInfo WebGLRenderingContext::getUniform(
   }
   // If we get here, something went wrong in our unfortunately complex logic
   // above
-  m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+  synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "getUniform",
+                    "unknown error");
   return WebGLGetInfo();
 }
 
@@ -2992,11 +3091,11 @@ PassRefPtr<WebGLUniformLocation> WebGLRenderingContext::getUniformLocation(
     const String& name,
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(program))
+  if (isContextLost() || !validateWebGLObject("getUniformLocation", program))
     return 0;
-  if (!validateLocationLength(name))
+  if (!validateLocationLength("getUniformLocation", name))
     return 0;
-  if (!validateString(name))
+  if (!validateString("getUniformLocation", name))
     return 0;
   WebGLStateRestorer(this, false);
   GC3Dint uniformLocation =
@@ -3014,7 +3113,8 @@ WebGLGetInfo WebGLRenderingContext::getVertexAttrib(GC3Duint index,
     return WebGLGetInfo();
   WebGLStateRestorer(this, false);
   if (index >= m_maxVertexAttribs) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "getVertexAttrib",
+                      "index out of range");
     return WebGLGetInfo();
   }
   const WebGLVertexArrayObjectOES::VertexAttribState& state =
@@ -3041,7 +3141,8 @@ WebGLGetInfo WebGLRenderingContext::getVertexAttrib(GC3Duint index,
       return WebGLGetInfo(
           Float32Array::create(m_vertexAttribValue[index].value, 4));
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "getVertexAttrib",
+                        "invalid parameter name");
       return WebGLGetInfo();
   }
 }
@@ -3070,7 +3171,8 @@ void WebGLRenderingContext::hint(GC3Denum target, GC3Denum mode) {
       break;
   }
   if (!isValid) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "hint",
+                      "invalid target");
     return;
   }
   m_context->hint(target, mode);
@@ -3092,7 +3194,7 @@ bool WebGLRenderingContext::isContextLost() {
 }
 
 GC3Dboolean WebGLRenderingContext::isEnabled(GC3Denum cap) {
-  if (!validateCapability(cap) || isContextLost())
+  if (isContextLost() || !validateCapability("isEnabled", cap))
     return 0;
   return m_context->isEnabled(cap);
 }
@@ -3153,7 +3255,7 @@ void WebGLRenderingContext::lineWidth(GC3Dfloat width) {
 void WebGLRenderingContext::linkProgram(WebGLProgram* program,
                                         ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(program))
+  if (isContextLost() || !validateWebGLObject("linkProgram", program))
     return;
   if (!isGLES2Compliant()) {
     if (!program->getAttachedShader(GraphicsContext3D::VERTEX_SHADER) ||
@@ -3190,7 +3292,9 @@ void WebGLRenderingContext::pixelStorei(GC3Denum pname, GC3Dint param) {
           param == GraphicsContext3D::NONE)
         m_unpackColorspaceConversion = static_cast<GC3Denum>(param);
       else {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+        synthesizeGLError(
+            GraphicsContext3D::INVALID_VALUE, "pixelStorei",
+            "invalid parameter for UNPACK_COLORSPACE_CONVERSION_WEBGL");
         return;
       }
       break;
@@ -3204,12 +3308,14 @@ void WebGLRenderingContext::pixelStorei(GC3Denum pname, GC3Dint param) {
         m_context->pixelStorei(pname, param);
         cleanupAfterGraphicsCall(false);
       } else {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+        synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "pixelStorei",
+                          "invalid parameter for alignment");
         return;
       }
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "pixelStorei",
+                        "invalid parameter name");
       return;
   }
 }
@@ -3236,7 +3342,8 @@ void WebGLRenderingContext::readPixels(GC3Dint x,
   ASSERT(canvas()->originClean());
   // Validate input parameters.
   if (!pixels) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "readPixels",
+                      "no destination ArrayBufferView");
     return;
   }
   switch (format) {
@@ -3245,7 +3352,8 @@ void WebGLRenderingContext::readPixels(GC3Dint x,
     case GraphicsContext3D::RGBA:
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "readPixels",
+                        "invalid format");
       return;
   }
   switch (type) {
@@ -3255,23 +3363,26 @@ void WebGLRenderingContext::readPixels(GC3Dint x,
     case GraphicsContext3D::UNSIGNED_SHORT_5_5_5_1:
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "readPixels",
+                        "invalid type");
       return;
   }
   if (format != GraphicsContext3D::RGBA ||
       type != GraphicsContext3D::UNSIGNED_BYTE) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "readPixels",
+                      "format not RGBA or type not UNSIGNED_BYTE");
     return;
   }
   // Validate array type against pixel type.
   if (!pixels->isUnsignedByteArray()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "readPixels",
+                      "ArrayBufferView not Uint8Array");
     return;
   }
   if (m_framebufferBinding &&
       !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
-    m_context->synthesizeGLError(
-        GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION,
+                      "readPixels", "framebuffer not readable");
     return;
   }
   // Calculate array size, taking into consideration of PACK_ALIGNMENT.
@@ -3281,11 +3392,12 @@ void WebGLRenderingContext::readPixels(GC3Dint x,
       format, type, width, height, m_packAlignment, &totalBytesRequired,
       &padding);
   if (error != GraphicsContext3D::NO_ERROR) {
-    m_context->synthesizeGLError(error);
+    synthesizeGLError(error, "readPixels", "invalid dimensions");
     return;
   }
   if (pixels->byteLength() < totalBytesRequired) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "readPixels",
+                      "ArrayBufferView not large enough for dimensions");
     return;
   }
   clearIfComposited();
@@ -3328,14 +3440,16 @@ void WebGLRenderingContext::renderbufferStorage(GC3Denum target,
   if (isContextLost())
     return;
   if (target != GraphicsContext3D::RENDERBUFFER) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "renderbufferStorage",
+                      "invalid target");
     return;
   }
   if (!m_renderbufferBinding || !m_renderbufferBinding->object()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
+                      "renderbufferStorage", "no bound renderbuffer");
     return;
   }
-  if (!validateSize(width, height))
+  if (!validateSize("renderbufferStorage", width, height))
     return;
   switch (internalformat) {
     case GraphicsContext3D::DEPTH_COMPONENT16:
@@ -3360,7 +3474,8 @@ void WebGLRenderingContext::renderbufferStorage(GC3Denum target,
       m_renderbufferBinding->setInternalFormat(internalformat);
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "renderbufferStorage",
+                        "invalid internalformat");
   }
 }
 
@@ -3378,7 +3493,7 @@ void WebGLRenderingContext::scissor(GC3Dint x,
                                     GC3Dsizei height) {
   if (isContextLost())
     return;
-  if (!validateSize(width, height))
+  if (!validateSize("scissor", width, height))
     return;
   m_context->scissor(x, y, width, height);
   cleanupAfterGraphicsCall(false);
@@ -3388,10 +3503,10 @@ void WebGLRenderingContext::shaderSource(WebGLShader* shader,
                                          const String& string,
                                          ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(shader))
+  if (isContextLost() || !validateWebGLObject("shaderSource", shader))
     return;
   String stringWithoutComments = StripComments(string).result();
-  if (!validateString(stringWithoutComments))
+  if (!validateString("shaderSource", stringWithoutComments))
     return;
   shader->setSource(string);
   m_context->shaderSource(objectOrZero(shader), stringWithoutComments);
@@ -3403,7 +3518,7 @@ void WebGLRenderingContext::stencilFunc(GC3Denum func,
                                         GC3Duint mask) {
   if (isContextLost())
     return;
-  if (!validateStencilFunc(func))
+  if (!validateStencilFunc("stencilFunc", func))
     return;
   m_stencilFuncRef = ref;
   m_stencilFuncRefBack = ref;
@@ -3419,7 +3534,7 @@ void WebGLRenderingContext::stencilFuncSeparate(GC3Denum face,
                                                 GC3Duint mask) {
   if (isContextLost())
     return;
-  if (!validateStencilFunc(func))
+  if (!validateStencilFunc("stencilFuncSeparate", func))
     return;
   switch (face) {
     case GraphicsContext3D::FRONT_AND_BACK:
@@ -3437,7 +3552,8 @@ void WebGLRenderingContext::stencilFuncSeparate(GC3Denum face,
       m_stencilFuncMaskBack = mask;
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "stencilFuncSeparate",
+                        "invalid face");
       return;
   }
   m_context->stencilFuncSeparate(face, func, ref, mask);
@@ -3468,7 +3584,8 @@ void WebGLRenderingContext::stencilMaskSeparate(GC3Denum face, GC3Duint mask) {
       m_stencilMaskBack = mask;
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "stencilMaskSeparate",
+                        "invalid face");
       return;
   }
   m_context->stencilMaskSeparate(face, mask);
@@ -3506,15 +3623,16 @@ void WebGLRenderingContext::texImage2DBase(GC3Denum target,
                                            ExceptionCode& ec) {
   // FIXME: For now we ignore any errors returned
   ec = 0;
-  if (!validateTexFuncParameters(target, level, internalformat, width, height,
-                                 border, format, type))
+  if (!validateTexFuncParameters("texImage2D", target, level, internalformat,
+                                 width, height, border, format, type))
     return;
-  WebGLTexture* tex = validateTextureBinding(target, true);
+  WebGLTexture* tex = validateTextureBinding("texImage2D", target, true);
   if (!tex)
     return;
   if (!isGLES2NPOTStrict()) {
     if (level && WebGLTexture::isNPOT(width, height)) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+      synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texImage2D",
+                        "level > 0 not power of 2");
       return;
     }
   }
@@ -3546,7 +3664,8 @@ void WebGLRenderingContext::texImage2DImpl(GC3Denum target,
   if (!m_context->extractImageData(
           image, format, type, flipY, premultiplyAlpha,
           m_unpackColorspaceConversion == GraphicsContext3D::NONE, data)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texImage2D",
+                      "bad image data");
     return;
   }
   if (m_unpackAlignment != 1)
@@ -3569,7 +3688,7 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
                                        ArrayBufferView* pixels,
                                        ExceptionCode& ec) {
   if (isContextLost() ||
-      !validateTexFuncData(width, height, format, type, pixels))
+      !validateTexFuncData("texImage2D", width, height, format, type, pixels))
     return;
   void* data = pixels ? pixels->baseAddress() : 0;
   Vector<uint8_t> tempData;
@@ -3604,7 +3723,8 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
   Vector<uint8_t> data;
   if (!m_context->extractImageData(pixels, format, type, m_unpackFlipY,
                                    m_unpackPremultiplyAlpha, data)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texImage2D",
+                      "bad image data");
     return;
   }
   if (m_unpackAlignment != 1)
@@ -3626,7 +3746,7 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
   ec = 0;
   if (isContextLost())
     return;
-  if (!validateHTMLImageElement(image))
+  if (!validateHTMLImageElement("texImage2D", image))
     return;
   if (wouldTaintOrigin(image)) {
     ec = SECURITY_ERR;
@@ -3649,7 +3769,8 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
   if (isContextLost())
     return;
   if (!canvas || !canvas->buffer()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texImage2D",
+                      "no canvas");
     return;
   }
   if (wouldTaintOrigin(canvas)) {
@@ -3671,13 +3792,15 @@ PassRefPtr<Image> WebGLRenderingContext::videoFrameToImage(
     HTMLVideoElement* video,
     ExceptionCode& ec) {
   if (!video || !video->videoWidth() || !video->videoHeight()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texImage2D",
+                      "no video");
     return 0;
   }
   IntSize size(video->videoWidth(), video->videoHeight());
   ImageBuffer* buf = m_videoCache.imageBuffer(size);
   if (!buf) {
-    m_context->synthesizeGLError(GraphicsContext3D::OUT_OF_MEMORY);
+    synthesizeGLError(GraphicsContext3D::OUT_OF_MEMORY, "texImage2D",
+                      "out of memory");
     return 0;
   }
   if (wouldTaintOrigin(video)) {
@@ -3715,7 +3838,7 @@ void WebGLRenderingContext::texParameter(GC3Denum target,
                                          bool isFloat) {
   if (isContextLost())
     return;
-  WebGLTexture* tex = validateTextureBinding(target, false);
+  WebGLTexture* tex = validateTextureBinding("texParameter", target, false);
   if (!tex)
     return;
   switch (pname) {
@@ -3730,12 +3853,14 @@ void WebGLRenderingContext::texParameter(GC3Denum target,
           (!isFloat && parami != GraphicsContext3D::CLAMP_TO_EDGE &&
            parami != GraphicsContext3D::MIRRORED_REPEAT &&
            parami != GraphicsContext3D::REPEAT)) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+        synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "texParameter",
+                          "invalid parameter");
         return;
       }
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "texParameter",
+                        "invalid parameter name");
       return;
   }
   if (isFloat) {
@@ -3774,22 +3899,24 @@ void WebGLRenderingContext::texSubImage2DBase(GC3Denum target,
   ec = 0;
   if (isContextLost())
     return;
-  if (!validateTexFuncParameters(target, level, format, width, height, 0,
-                                 format, type))
+  if (!validateTexFuncParameters("texSubImage2D", target, level, format, width,
+                                 height, 0, format, type))
     return;
-  if (!validateSize(xoffset, yoffset))
+  if (!validateSize("texSubImage2D", xoffset, yoffset))
     return;
-  WebGLTexture* tex = validateTextureBinding(target, true);
+  WebGLTexture* tex = validateTextureBinding("texSubImage2D", target, true);
   if (!tex)
     return;
   if (xoffset + width > tex->getWidth(target, level) ||
       yoffset + height > tex->getHeight(target, level)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texSubImage2D",
+                      "dimensions out of range");
     return;
   }
   if (tex->getInternalFormat(target, level) != format ||
       tex->getType(target, level) != type) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "texSubImage2D",
+                      "type and format do not match texture");
     return;
   }
   m_context->texSubImage2D(target, level, xoffset, yoffset, width, height,
@@ -3814,7 +3941,8 @@ void WebGLRenderingContext::texSubImage2DImpl(GC3Denum target,
   if (!m_context->extractImageData(
           image, format, type, flipY, premultiplyAlpha,
           m_unpackColorspaceConversion == GraphicsContext3D::NONE, data)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texSubImage2D",
+                      "bad image");
     return;
   }
   texSubImage2DBase(target, level, xoffset, yoffset, image->width(),
@@ -3832,7 +3960,8 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
                                           ArrayBufferView* pixels,
                                           ExceptionCode& ec) {
   if (isContextLost() ||
-      !validateTexFuncData(width, height, format, type, pixels))
+      !validateTexFuncData("texSubImage2D", width, height, format, type,
+                           pixels))
     return;
   void* data = pixels ? pixels->baseAddress() : 0;
   Vector<uint8_t> tempData;
@@ -3868,7 +3997,8 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
   Vector<uint8_t> data;
   if (!m_context->extractImageData(pixels, format, type, m_unpackFlipY,
                                    m_unpackPremultiplyAlpha, data)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texSubImage2D",
+                      "bad image data");
     return;
   }
   texSubImage2DBase(target, level, xoffset, yoffset, pixels->width(),
@@ -3886,7 +4016,7 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
   ec = 0;
   if (isContextLost())
     return;
-  if (!validateHTMLImageElement(image))
+  if (!validateHTMLImageElement("texSubImage2D", image))
     return;
   if (wouldTaintOrigin(image)) {
     ec = SECURITY_ERR;
@@ -3909,7 +4039,8 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
   if (isContextLost())
     return;
   if (!canvas || !canvas->buffer()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texSubImage2D",
+                      "no canvas");
     return;
   }
   if (wouldTaintOrigin(canvas)) {
@@ -3954,7 +4085,8 @@ void WebGLRenderingContext::uniform1f(const WebGLUniformLocation* location,
     return;
 
   if (location->program() != m_currentProgram) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "uniform1f",
+                      "location not for current program");
     return;
   }
 
@@ -3966,7 +4098,8 @@ void WebGLRenderingContext::uniform1fv(const WebGLUniformLocation* location,
                                        Float32Array* v,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, 1))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform1fv", location, v, 1))
     return;
 
   m_context->uniform1fv(location->location(), v->data(), v->length());
@@ -3978,7 +4111,8 @@ void WebGLRenderingContext::uniform1fv(const WebGLUniformLocation* location,
                                        GC3Dsizei size,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, size, 1))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform1fv", location, v, size, 1))
     return;
 
   m_context->uniform1fv(location->location(), v, size);
@@ -3993,7 +4127,8 @@ void WebGLRenderingContext::uniform1i(const WebGLUniformLocation* location,
     return;
 
   if (location->program() != m_currentProgram) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "uniform1i",
+                      "location not for current program");
     return;
   }
 
@@ -4005,7 +4140,8 @@ void WebGLRenderingContext::uniform1iv(const WebGLUniformLocation* location,
                                        Int32Array* v,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, 1))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform1iv", location, v, 1))
     return;
 
   m_context->uniform1iv(location->location(), v->data(), v->length());
@@ -4017,7 +4153,8 @@ void WebGLRenderingContext::uniform1iv(const WebGLUniformLocation* location,
                                        GC3Dsizei size,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, size, 1))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform1iv", location, v, size, 1))
     return;
 
   m_context->uniform1iv(location->location(), v, size);
@@ -4033,7 +4170,8 @@ void WebGLRenderingContext::uniform2f(const WebGLUniformLocation* location,
     return;
 
   if (location->program() != m_currentProgram) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "uniform2f",
+                      "location not for current program");
     return;
   }
 
@@ -4045,7 +4183,8 @@ void WebGLRenderingContext::uniform2fv(const WebGLUniformLocation* location,
                                        Float32Array* v,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, 2))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform2fv", location, v, 2))
     return;
 
   m_context->uniform2fv(location->location(), v->data(), v->length() / 2);
@@ -4057,7 +4196,8 @@ void WebGLRenderingContext::uniform2fv(const WebGLUniformLocation* location,
                                        GC3Dsizei size,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, size, 2))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform2fv", location, v, size, 2))
     return;
 
   m_context->uniform2fv(location->location(), v, size / 2);
@@ -4073,7 +4213,8 @@ void WebGLRenderingContext::uniform2i(const WebGLUniformLocation* location,
     return;
 
   if (location->program() != m_currentProgram) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "uniform2i",
+                      "location not for current program");
     return;
   }
 
@@ -4085,7 +4226,8 @@ void WebGLRenderingContext::uniform2iv(const WebGLUniformLocation* location,
                                        Int32Array* v,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, 2))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform2iv", location, v, 2))
     return;
 
   m_context->uniform2iv(location->location(), v->data(), v->length() / 2);
@@ -4097,7 +4239,8 @@ void WebGLRenderingContext::uniform2iv(const WebGLUniformLocation* location,
                                        GC3Dsizei size,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, size, 2))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform2iv", location, v, size, 2))
     return;
 
   m_context->uniform2iv(location->location(), v, size / 2);
@@ -4114,7 +4257,8 @@ void WebGLRenderingContext::uniform3f(const WebGLUniformLocation* location,
     return;
 
   if (location->program() != m_currentProgram) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "uniform3f",
+                      "location not for current program");
     return;
   }
 
@@ -4126,7 +4270,8 @@ void WebGLRenderingContext::uniform3fv(const WebGLUniformLocation* location,
                                        Float32Array* v,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, 3))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform3fv", location, v, 3))
     return;
 
   m_context->uniform3fv(location->location(), v->data(), v->length() / 3);
@@ -4138,7 +4283,8 @@ void WebGLRenderingContext::uniform3fv(const WebGLUniformLocation* location,
                                        GC3Dsizei size,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, size, 3))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform3fv", location, v, size, 3))
     return;
 
   m_context->uniform3fv(location->location(), v, size / 3);
@@ -4155,7 +4301,8 @@ void WebGLRenderingContext::uniform3i(const WebGLUniformLocation* location,
     return;
 
   if (location->program() != m_currentProgram) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "uniform3i",
+                      "location not for current program");
     return;
   }
 
@@ -4167,7 +4314,8 @@ void WebGLRenderingContext::uniform3iv(const WebGLUniformLocation* location,
                                        Int32Array* v,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, 3))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform3iv", location, v, 3))
     return;
 
   m_context->uniform3iv(location->location(), v->data(), v->length() / 3);
@@ -4179,7 +4327,8 @@ void WebGLRenderingContext::uniform3iv(const WebGLUniformLocation* location,
                                        GC3Dsizei size,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, size, 3))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform3iv", location, v, size, 3))
     return;
 
   m_context->uniform3iv(location->location(), v, size / 3);
@@ -4197,7 +4346,8 @@ void WebGLRenderingContext::uniform4f(const WebGLUniformLocation* location,
     return;
 
   if (location->program() != m_currentProgram) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "uniform4f",
+                      "location not for current program");
     return;
   }
 
@@ -4209,7 +4359,8 @@ void WebGLRenderingContext::uniform4fv(const WebGLUniformLocation* location,
                                        Float32Array* v,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, 4))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform4fv", location, v, 4))
     return;
 
   m_context->uniform4fv(location->location(), v->data(), v->length() / 4);
@@ -4221,7 +4372,8 @@ void WebGLRenderingContext::uniform4fv(const WebGLUniformLocation* location,
                                        GC3Dsizei size,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, size, 4))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform4fv", location, v, size, 4))
     return;
 
   m_context->uniform4fv(location->location(), v, size / 4);
@@ -4239,7 +4391,8 @@ void WebGLRenderingContext::uniform4i(const WebGLUniformLocation* location,
     return;
 
   if (location->program() != m_currentProgram) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "uniform4i",
+                      "location not for current program");
     return;
   }
 
@@ -4251,7 +4404,8 @@ void WebGLRenderingContext::uniform4iv(const WebGLUniformLocation* location,
                                        Int32Array* v,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, 4))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform4iv", location, v, 4))
     return;
 
   m_context->uniform4iv(location->location(), v->data(), v->length() / 4);
@@ -4263,7 +4417,8 @@ void WebGLRenderingContext::uniform4iv(const WebGLUniformLocation* location,
                                        GC3Dsizei size,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateUniformParameters(location, v, size, 4))
+  if (isContextLost() ||
+      !validateUniformParameters("uniform4iv", location, v, size, 4))
     return;
 
   m_context->uniform4iv(location->location(), v, size / 4);
@@ -4277,7 +4432,8 @@ void WebGLRenderingContext::uniformMatrix2fv(
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   if (isContextLost() ||
-      !validateUniformMatrixParameters(location, transpose, v, 4))
+      !validateUniformMatrixParameters("uniformMatrix2fv", location, transpose,
+                                       v, 4))
     return;
   m_context->uniformMatrix2fv(location->location(), transpose, v->data(),
                               v->length() / 4);
@@ -4292,7 +4448,8 @@ void WebGLRenderingContext::uniformMatrix2fv(
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   if (isContextLost() ||
-      !validateUniformMatrixParameters(location, transpose, v, size, 4))
+      !validateUniformMatrixParameters("uniformMatrix2fv", location, transpose,
+                                       v, size, 4))
     return;
   m_context->uniformMatrix2fv(location->location(), transpose, v, size / 4);
   cleanupAfterGraphicsCall(false);
@@ -4305,7 +4462,8 @@ void WebGLRenderingContext::uniformMatrix3fv(
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   if (isContextLost() ||
-      !validateUniformMatrixParameters(location, transpose, v, 9))
+      !validateUniformMatrixParameters("uniformMatrix3fv", location, transpose,
+                                       v, 9))
     return;
   m_context->uniformMatrix3fv(location->location(), transpose, v->data(),
                               v->length() / 9);
@@ -4320,7 +4478,8 @@ void WebGLRenderingContext::uniformMatrix3fv(
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   if (isContextLost() ||
-      !validateUniformMatrixParameters(location, transpose, v, size, 9))
+      !validateUniformMatrixParameters("uniformMatrix3fv", location, transpose,
+                                       v, size, 9))
     return;
   m_context->uniformMatrix3fv(location->location(), transpose, v, size / 9);
   cleanupAfterGraphicsCall(false);
@@ -4333,7 +4492,8 @@ void WebGLRenderingContext::uniformMatrix4fv(
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   if (isContextLost() ||
-      !validateUniformMatrixParameters(location, transpose, v, 16))
+      !validateUniformMatrixParameters("uniformMatrix4fv", location, transpose,
+                                       v, 16))
     return;
   m_context->uniformMatrix4fv(location->location(), transpose, v->data(),
                               v->length() / 16);
@@ -4348,7 +4508,8 @@ void WebGLRenderingContext::uniformMatrix4fv(
     ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   if (isContextLost() ||
-      !validateUniformMatrixParameters(location, transpose, v, size, 16))
+      !validateUniformMatrixParameters("uniformMatrix4fv", location, transpose,
+                                       v, size, 16))
     return;
   m_context->uniformMatrix4fv(location->location(), transpose, v, size / 16);
   cleanupAfterGraphicsCall(false);
@@ -4358,12 +4519,13 @@ void WebGLRenderingContext::useProgram(WebGLProgram* program,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   bool deleted;
-  if (!checkObjectToBeBound(program, deleted))
+  if (!checkObjectToBeBound("useProgram", program, deleted))
     return;
   if (deleted)
     program = 0;
   if (program && !program->getLinkStatus()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "useProgram",
+                      "program not valid");
     cleanupAfterGraphicsCall(false);
     return;
   }
@@ -4381,57 +4543,57 @@ void WebGLRenderingContext::useProgram(WebGLProgram* program,
 void WebGLRenderingContext::validateProgram(WebGLProgram* program,
                                             ExceptionCode& ec) {
   UNUSED_PARAM(ec);
-  if (isContextLost() || !validateWebGLObject(program))
+  if (isContextLost() || !validateWebGLObject("validateProgram", program))
     return;
   m_context->validateProgram(objectOrZero(program));
   cleanupAfterGraphicsCall(false);
 }
 
 void WebGLRenderingContext::vertexAttrib1f(GC3Duint index, GC3Dfloat v0) {
-  vertexAttribfImpl(index, 1, v0, 0.0f, 0.0f, 1.0f);
+  vertexAttribfImpl("vertexAttrib1f", index, 1, v0, 0.0f, 0.0f, 1.0f);
 }
 
 void WebGLRenderingContext::vertexAttrib1fv(GC3Duint index, Float32Array* v) {
-  vertexAttribfvImpl(index, v, 1);
+  vertexAttribfvImpl("vertexAttrib1fv", index, v, 1);
 }
 
 void WebGLRenderingContext::vertexAttrib1fv(GC3Duint index,
                                             GC3Dfloat* v,
                                             GC3Dsizei size) {
-  vertexAttribfvImpl(index, v, size, 1);
+  vertexAttribfvImpl("vertexAttrib1fv", index, v, size, 1);
 }
 
 void WebGLRenderingContext::vertexAttrib2f(GC3Duint index,
                                            GC3Dfloat v0,
                                            GC3Dfloat v1) {
-  vertexAttribfImpl(index, 2, v0, v1, 0.0f, 1.0f);
+  vertexAttribfImpl("vertexAttrib2f", index, 2, v0, v1, 0.0f, 1.0f);
 }
 
 void WebGLRenderingContext::vertexAttrib2fv(GC3Duint index, Float32Array* v) {
-  vertexAttribfvImpl(index, v, 2);
+  vertexAttribfvImpl("vertexAttrib2fv", index, v, 2);
 }
 
 void WebGLRenderingContext::vertexAttrib2fv(GC3Duint index,
                                             GC3Dfloat* v,
                                             GC3Dsizei size) {
-  vertexAttribfvImpl(index, v, size, 2);
+  vertexAttribfvImpl("vertexAttrib2fv", index, v, size, 2);
 }
 
 void WebGLRenderingContext::vertexAttrib3f(GC3Duint index,
                                            GC3Dfloat v0,
                                            GC3Dfloat v1,
                                            GC3Dfloat v2) {
-  vertexAttribfImpl(index, 3, v0, v1, v2, 1.0f);
+  vertexAttribfImpl("vertexAttrib3f", index, 3, v0, v1, v2, 1.0f);
 }
 
 void WebGLRenderingContext::vertexAttrib3fv(GC3Duint index, Float32Array* v) {
-  vertexAttribfvImpl(index, v, 3);
+  vertexAttribfvImpl("vertexAttrib3fv", index, v, 3);
 }
 
 void WebGLRenderingContext::vertexAttrib3fv(GC3Duint index,
                                             GC3Dfloat* v,
                                             GC3Dsizei size) {
-  vertexAttribfvImpl(index, v, size, 3);
+  vertexAttribfvImpl("vertexAttrib3fv", index, v, size, 3);
 }
 
 void WebGLRenderingContext::vertexAttrib4f(GC3Duint index,
@@ -4439,17 +4601,17 @@ void WebGLRenderingContext::vertexAttrib4f(GC3Duint index,
                                            GC3Dfloat v1,
                                            GC3Dfloat v2,
                                            GC3Dfloat v3) {
-  vertexAttribfImpl(index, 4, v0, v1, v2, v3);
+  vertexAttribfImpl("vertexAttrib4f", index, 4, v0, v1, v2, v3);
 }
 
 void WebGLRenderingContext::vertexAttrib4fv(GC3Duint index, Float32Array* v) {
-  vertexAttribfvImpl(index, v, 4);
+  vertexAttribfvImpl("vertexAttrib4fv", index, v, 4);
 }
 
 void WebGLRenderingContext::vertexAttrib4fv(GC3Duint index,
                                             GC3Dfloat* v,
                                             GC3Dsizei size) {
-  vertexAttribfvImpl(index, v, size, 4);
+  vertexAttribfvImpl("vertexAttrib4fv", index, v, size, 4);
 }
 
 void WebGLRenderingContext::vertexAttribPointer(GC3Duint index,
@@ -4470,30 +4632,37 @@ void WebGLRenderingContext::vertexAttribPointer(GC3Duint index,
     case GraphicsContext3D::FLOAT:
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "vertexAttribPointer",
+                        "invalid type");
       return;
   }
   if (index >= m_maxVertexAttribs) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "vertexAttribPointer",
+                      "index out of range");
     return;
   }
   if (size < 1 || size > 4 || stride < 0 || stride > 255 || offset < 0) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "vertexAttribPointer",
+                      "bad size, stride or offset");
     return;
   }
   if (!m_boundArrayBuffer) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
+                      "vertexAttribPointer", "no bound ARRAY_BUFFER");
     return;
   }
   // Determine the number of elements the bound buffer can hold, given the
   // offset, size, type and stride
   unsigned int typeSize = sizeInBytes(type);
   if (!typeSize) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, "vertexAttribPointer",
+                      "invalid type");
     return;
   }
   if ((stride % typeSize) || (offset % typeSize)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
+                      "vertexAttribPointer",
+                      "stride or offset not valid for type");
     return;
   }
   GC3Dsizei bytesPerElement = size * typeSize;
@@ -4520,7 +4689,7 @@ void WebGLRenderingContext::viewport(GC3Dint x,
                                      GC3Dsizei height) {
   if (isContextLost())
     return;
-  if (!validateSize(width, height))
+  if (!validateSize("viewport", width, height))
     return;
   m_context->viewport(x, y, width, height);
   cleanupAfterGraphicsCall(false);
@@ -4529,7 +4698,8 @@ void WebGLRenderingContext::viewport(GC3Dint x,
 void WebGLRenderingContext::forceLostContext(
     WebGLRenderingContext::LostContextMode mode) {
   if (isContextLost()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "loseContext",
+                      "context already lost");
     return;
   }
 
@@ -4554,7 +4724,8 @@ void WebGLRenderingContext::loseContextImpl(
     if (m_context->getError() == GraphicsContext3D::NO_ERROR)
       break;
   }
-  m_context->synthesizeGLError(GraphicsContext3D::CONTEXT_LOST_WEBGL);
+  synthesizeGLError(GraphicsContext3D::CONTEXT_LOST_WEBGL, "loseContext",
+                    "context lost");
 
   // Don't allow restoration unless the context lost event has both been
   // dispatched and its default behavior prevented.
@@ -4567,13 +4738,15 @@ void WebGLRenderingContext::loseContextImpl(
 
 void WebGLRenderingContext::forceRestoreContext() {
   if (!isContextLost()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "restoreContext",
+                      "context not lost");
     return;
   }
 
   if (!m_restoreAllowed) {
     if (m_contextLostMode == SyntheticLostContext)
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+      synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "restoreContext",
+                        "context restoration not allowed");
     return;
   }
 
@@ -4811,6 +4984,7 @@ int WebGLRenderingContext::getBoundFramebufferHeight() {
 }
 
 WebGLTexture* WebGLRenderingContext::validateTextureBinding(
+    const char* functionName,
     GC3Denum target,
     bool useSixEnumsForCubeMap) {
   WebGLTexture* tex = 0;
@@ -4825,56 +4999,69 @@ WebGLTexture* WebGLRenderingContext::validateTextureBinding(
     case GraphicsContext3D::TEXTURE_CUBE_MAP_POSITIVE_Z:
     case GraphicsContext3D::TEXTURE_CUBE_MAP_NEGATIVE_Z:
       if (!useSixEnumsForCubeMap) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+        synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                          "invalid texture target");
         return 0;
       }
       tex = m_textureUnits[m_activeTextureUnit].m_textureCubeMapBinding.get();
       break;
     case GraphicsContext3D::TEXTURE_CUBE_MAP:
       if (useSixEnumsForCubeMap) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+        synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                          "invalid texture target");
         return 0;
       }
       tex = m_textureUnits[m_activeTextureUnit].m_textureCubeMapBinding.get();
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                        "invalid texture target");
       return 0;
   }
   if (!tex)
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                      "no texture");
   return tex;
 }
 
-bool WebGLRenderingContext::validateLocationLength(const String& string) {
+bool WebGLRenderingContext::validateLocationLength(const char* functionName,
+                                                   const String& string) {
   const unsigned maxWebGLLocationLength = 256;
   if (string.length() > maxWebGLLocationLength) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "location length > 256");
     return false;
   }
   return true;
 }
 
-bool WebGLRenderingContext::validateSize(GC3Dint x, GC3Dint y) {
+bool WebGLRenderingContext::validateSize(const char* functionName,
+                                         GC3Dint x,
+                                         GC3Dint y) {
   if (x < 0 || y < 0) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "size < 0");
     return false;
   }
   return true;
 }
 
-bool WebGLRenderingContext::validateString(const String& string) {
+bool WebGLRenderingContext::validateString(const char* functionName,
+                                           const String& string) {
   for (size_t i = 0; i < string.length(); ++i) {
     if (!validateCharacter(string[i])) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+      synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                        "string not ASCII");
       return false;
     }
   }
   return true;
 }
 
-bool WebGLRenderingContext::validateTexFuncFormatAndType(GC3Denum format,
-                                                         GC3Denum type) {
+bool WebGLRenderingContext::validateTexFuncFormatAndType(
+    const char* functionName,
+    GC3Denum format,
+    GC3Denum type) {
   switch (format) {
     case GraphicsContext3D::ALPHA:
     case GraphicsContext3D::LUMINANCE:
@@ -4883,7 +5070,8 @@ bool WebGLRenderingContext::validateTexFuncFormatAndType(GC3Denum format,
     case GraphicsContext3D::RGBA:
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                        "invalid texture format");
       return false;
   }
 
@@ -4896,10 +5084,12 @@ bool WebGLRenderingContext::validateTexFuncFormatAndType(GC3Denum format,
     case GraphicsContext3D::FLOAT:
       if (m_oesTextureFloat)
         break;
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                        "invalid texture type");
       return false;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                        "invalid texture type");
       return false;
   }
 
@@ -4910,7 +5100,8 @@ bool WebGLRenderingContext::validateTexFuncFormatAndType(GC3Denum format,
     case GraphicsContext3D::LUMINANCE_ALPHA:
       if (type != GraphicsContext3D::UNSIGNED_BYTE &&
           type != GraphicsContext3D::FLOAT) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+        synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                          "invalid type for format");
         return false;
       }
       break;
@@ -4918,7 +5109,8 @@ bool WebGLRenderingContext::validateTexFuncFormatAndType(GC3Denum format,
       if (type != GraphicsContext3D::UNSIGNED_BYTE &&
           type != GraphicsContext3D::UNSIGNED_SHORT_5_6_5 &&
           type != GraphicsContext3D::FLOAT) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+        synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                          "invalid type for RGB format");
         return false;
       }
       break;
@@ -4927,7 +5119,8 @@ bool WebGLRenderingContext::validateTexFuncFormatAndType(GC3Denum format,
           type != GraphicsContext3D::UNSIGNED_SHORT_4_4_4_4 &&
           type != GraphicsContext3D::UNSIGNED_SHORT_5_5_5_1 &&
           type != GraphicsContext3D::FLOAT) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+        synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                          "invalid type for RGBA format");
         return false;
       }
       break;
@@ -4938,16 +5131,19 @@ bool WebGLRenderingContext::validateTexFuncFormatAndType(GC3Denum format,
   return true;
 }
 
-bool WebGLRenderingContext::validateTexFuncLevel(GC3Denum target,
+bool WebGLRenderingContext::validateTexFuncLevel(const char* functionName,
+                                                 GC3Denum target,
                                                  GC3Dint level) {
   if (level < 0) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "level < 0");
     return false;
   }
   switch (target) {
     case GraphicsContext3D::TEXTURE_2D:
       if (level > m_maxTextureLevel) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+        synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                          "level out of range");
         return false;
       }
       break;
@@ -4958,7 +5154,8 @@ bool WebGLRenderingContext::validateTexFuncLevel(GC3Denum target,
     case GraphicsContext3D::TEXTURE_CUBE_MAP_POSITIVE_Z:
     case GraphicsContext3D::TEXTURE_CUBE_MAP_NEGATIVE_Z:
       if (level > m_maxCubeMapTextureLevel) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+        synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                          "level out of range");
         return false;
       }
       break;
@@ -4968,7 +5165,8 @@ bool WebGLRenderingContext::validateTexFuncLevel(GC3Denum target,
   return true;
 }
 
-bool WebGLRenderingContext::validateTexFuncParameters(GC3Denum target,
+bool WebGLRenderingContext::validateTexFuncParameters(const char* functionName,
+                                                      GC3Denum target,
                                                       GC3Dint level,
                                                       GC3Denum internalformat,
                                                       GC3Dsizei width,
@@ -4979,19 +5177,21 @@ bool WebGLRenderingContext::validateTexFuncParameters(GC3Denum target,
   // We absolutely have to validate the format and type combination.
   // The texImage2D entry points taking HTMLImage, etc. will produce
   // temporary data based on this combination, so it must be legal.
-  if (!validateTexFuncFormatAndType(format, type) ||
-      !validateTexFuncLevel(target, level))
+  if (!validateTexFuncFormatAndType(functionName, format, type) ||
+      !validateTexFuncLevel(functionName, target, level))
     return false;
 
   if (width < 0 || height < 0) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "width or height < 0");
     return false;
   }
 
   switch (target) {
     case GraphicsContext3D::TEXTURE_2D:
       if (width > m_maxTextureSize || height > m_maxTextureSize) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+        synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                          "width or height out of range");
         return false;
       }
       break;
@@ -5002,29 +5202,35 @@ bool WebGLRenderingContext::validateTexFuncParameters(GC3Denum target,
     case GraphicsContext3D::TEXTURE_CUBE_MAP_POSITIVE_Z:
     case GraphicsContext3D::TEXTURE_CUBE_MAP_NEGATIVE_Z:
       if (width != height || width > m_maxCubeMapTextureSize) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+        synthesizeGLError(
+            GraphicsContext3D::INVALID_VALUE, functionName,
+            "width != height or width or height out of range for cube map");
         return false;
       }
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                        "invalid target");
       return false;
   }
 
   if (format != internalformat) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                      "format != internalformat");
     return false;
   }
 
   if (border) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "border != 0");
     return false;
   }
 
   return true;
 }
 
-bool WebGLRenderingContext::validateTexFuncData(GC3Dsizei width,
+bool WebGLRenderingContext::validateTexFuncData(const char* functionName,
+                                                GC3Dsizei width,
                                                 GC3Dsizei height,
                                                 GC3Denum format,
                                                 GC3Denum type,
@@ -5032,13 +5238,15 @@ bool WebGLRenderingContext::validateTexFuncData(GC3Dsizei width,
   if (!pixels)
     return true;
 
-  if (!validateTexFuncFormatAndType(format, type))
+  if (!validateTexFuncFormatAndType(functionName, format, type))
     return false;
 
   switch (type) {
     case GraphicsContext3D::UNSIGNED_BYTE:
       if (!pixels->isUnsignedByteArray()) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+        synthesizeGLError(
+            GraphicsContext3D::INVALID_OPERATION, functionName,
+            "type UNSIGNED_BYTE but ArrayBufferView not Uint8Array");
         return false;
       }
       break;
@@ -5046,13 +5254,16 @@ bool WebGLRenderingContext::validateTexFuncData(GC3Dsizei width,
     case GraphicsContext3D::UNSIGNED_SHORT_4_4_4_4:
     case GraphicsContext3D::UNSIGNED_SHORT_5_5_5_1:
       if (!pixels->isUnsignedShortArray()) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+        synthesizeGLError(
+            GraphicsContext3D::INVALID_OPERATION, functionName,
+            "type UNSIGNED_SHORT but ArrayBufferView not Uint16Array");
         return false;
       }
       break;
     case GraphicsContext3D::FLOAT:  // OES_texture_float
       if (!pixels->isFloatArray()) {
-        m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+        synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                          "type FLOAT but ArrayBufferView not Float32Array");
         return false;
       }
       break;
@@ -5064,17 +5275,19 @@ bool WebGLRenderingContext::validateTexFuncData(GC3Dsizei width,
   GC3Denum error = m_context->computeImageSizeInBytes(
       format, type, width, height, m_unpackAlignment, &totalBytesRequired, 0);
   if (error != GraphicsContext3D::NO_ERROR) {
-    m_context->synthesizeGLError(error);
+    synthesizeGLError(error, functionName, "invalid texture dimensions");
     return false;
   }
   if (pixels->byteLength() < totalBytesRequired) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                      "ArrayBufferView not big enough for request");
     return false;
   }
   return true;
 }
 
-bool WebGLRenderingContext::validateDrawMode(GC3Denum mode) {
+bool WebGLRenderingContext::validateDrawMode(const char* functionName,
+                                             GC3Denum mode) {
   switch (mode) {
     case GraphicsContext3D::POINTS:
     case GraphicsContext3D::LINE_STRIP:
@@ -5085,22 +5298,25 @@ bool WebGLRenderingContext::validateDrawMode(GC3Denum mode) {
     case GraphicsContext3D::TRIANGLES:
       return true;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                        "invalid draw mode");
       return false;
   }
 }
 
-bool WebGLRenderingContext::validateStencilSettings() {
+bool WebGLRenderingContext::validateStencilSettings(const char* functionName) {
   if (m_stencilMask != m_stencilMaskBack ||
       m_stencilFuncRef != m_stencilFuncRefBack ||
       m_stencilFuncMask != m_stencilFuncMaskBack) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                      "front and back stencils settings do not match");
     return false;
   }
   return true;
 }
 
-bool WebGLRenderingContext::validateStencilFunc(GC3Denum func) {
+bool WebGLRenderingContext::validateStencilFunc(const char* functionName,
+                                                GC3Denum func) {
   switch (func) {
     case GraphicsContext3D::NEVER:
     case GraphicsContext3D::LESS:
@@ -5112,7 +5328,8 @@ bool WebGLRenderingContext::validateStencilFunc(GC3Denum func) {
     case GraphicsContext3D::ALWAYS:
       return true;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                        "invalid function");
       return false;
   }
 }
@@ -5124,10 +5341,12 @@ void WebGLRenderingContext::printWarningToConsole(const String& message) {
 }
 
 bool WebGLRenderingContext::validateFramebufferFuncParameters(
+    const char* functionName,
     GC3Denum target,
     GC3Denum attachment) {
   if (target != GraphicsContext3D::FRAMEBUFFER) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+    synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                      "invalid target");
     return false;
   }
   switch (attachment) {
@@ -5137,25 +5356,29 @@ bool WebGLRenderingContext::validateFramebufferFuncParameters(
     case GraphicsContext3D::DEPTH_STENCIL_ATTACHMENT:
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                        "invalid attachment");
       return false;
   }
   return true;
 }
 
-bool WebGLRenderingContext::validateBlendEquation(GC3Denum mode) {
+bool WebGLRenderingContext::validateBlendEquation(const char* functionName,
+                                                  GC3Denum mode) {
   switch (mode) {
     case GraphicsContext3D::FUNC_ADD:
     case GraphicsContext3D::FUNC_SUBTRACT:
     case GraphicsContext3D::FUNC_REVERSE_SUBTRACT:
       return true;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                        "invalid mode");
       return false;
   }
 }
 
-bool WebGLRenderingContext::validateBlendFuncFactors(GC3Denum src,
+bool WebGLRenderingContext::validateBlendFuncFactors(const char* functionName,
+                                                     GC3Denum src,
                                                      GC3Denum dst) {
   if (((src == GraphicsContext3D::CONSTANT_COLOR ||
         src == GraphicsContext3D::ONE_MINUS_CONSTANT_COLOR) &&
@@ -5165,13 +5388,15 @@ bool WebGLRenderingContext::validateBlendFuncFactors(GC3Denum src,
         dst == GraphicsContext3D::ONE_MINUS_CONSTANT_COLOR) &&
        (src == GraphicsContext3D::CONSTANT_ALPHA ||
         src == GraphicsContext3D::ONE_MINUS_CONSTANT_ALPHA))) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                      "incompatible src and dst");
     return false;
   }
   return true;
 }
 
-bool WebGLRenderingContext::validateCapability(GC3Denum cap) {
+bool WebGLRenderingContext::validateCapability(const char* functionName,
+                                               GC3Denum cap) {
   switch (cap) {
     case GraphicsContext3D::BLEND:
     case GraphicsContext3D::CULL_FACE:
@@ -5184,58 +5409,68 @@ bool WebGLRenderingContext::validateCapability(GC3Denum cap) {
     case GraphicsContext3D::STENCIL_TEST:
       return true;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                        "invalid capability");
       return false;
   }
 }
 
 bool WebGLRenderingContext::validateUniformParameters(
+    const char* functionName,
     const WebGLUniformLocation* location,
     Float32Array* v,
     GC3Dsizei requiredMinSize) {
   if (!v) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "no array");
     return false;
   }
-  return validateUniformMatrixParameters(location, false, v->data(),
-                                         v->length(), requiredMinSize);
+  return validateUniformMatrixParameters(
+      functionName, location, false, v->data(), v->length(), requiredMinSize);
 }
 
 bool WebGLRenderingContext::validateUniformParameters(
+    const char* functionName,
     const WebGLUniformLocation* location,
     Int32Array* v,
     GC3Dsizei requiredMinSize) {
   if (!v) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "no array");
     return false;
   }
-  return validateUniformMatrixParameters(location, false, v->data(),
-                                         v->length(), requiredMinSize);
+  return validateUniformMatrixParameters(
+      functionName, location, false, v->data(), v->length(), requiredMinSize);
 }
 
 bool WebGLRenderingContext::validateUniformParameters(
+    const char* functionName,
     const WebGLUniformLocation* location,
     void* v,
     GC3Dsizei size,
     GC3Dsizei requiredMinSize) {
-  return validateUniformMatrixParameters(location, false, v, size,
+  return validateUniformMatrixParameters(functionName, location, false, v, size,
                                          requiredMinSize);
 }
 
 bool WebGLRenderingContext::validateUniformMatrixParameters(
+    const char* functionName,
     const WebGLUniformLocation* location,
     GC3Dboolean transpose,
     Float32Array* v,
     GC3Dsizei requiredMinSize) {
   if (!v) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "no array");
     return false;
   }
-  return validateUniformMatrixParameters(location, transpose, v->data(),
-                                         v->length(), requiredMinSize);
+  return validateUniformMatrixParameters(functionName, location, transpose,
+                                         v->data(), v->length(),
+                                         requiredMinSize);
 }
 
 bool WebGLRenderingContext::validateUniformMatrixParameters(
+    const char* functionName,
     const WebGLUniformLocation* location,
     GC3Dboolean transpose,
     void* v,
@@ -5244,25 +5479,30 @@ bool WebGLRenderingContext::validateUniformMatrixParameters(
   if (!location)
     return false;
   if (location->program() != m_currentProgram) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                      "location is not from current program");
     return false;
   }
   if (!v) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "no array");
     return false;
   }
   if (transpose) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "transpose not FALSE");
     return false;
   }
   if (size < requiredMinSize || (size % requiredMinSize)) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "invalid size");
     return false;
   }
   return true;
 }
 
 WebGLBuffer* WebGLRenderingContext::validateBufferDataParameters(
+    const char* functionName,
     GC3Denum target,
     GC3Denum usage) {
   WebGLBuffer* buffer = 0;
@@ -5274,11 +5514,13 @@ WebGLBuffer* WebGLRenderingContext::validateBufferDataParameters(
       buffer = m_boundArrayBuffer.get();
       break;
     default:
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+      synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                        "invalid target");
       return 0;
   }
   if (!buffer) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, functionName,
+                      "no buffer");
     return 0;
   }
   switch (usage) {
@@ -5287,24 +5529,29 @@ WebGLBuffer* WebGLRenderingContext::validateBufferDataParameters(
     case GraphicsContext3D::DYNAMIC_DRAW:
       return buffer;
   }
-  m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
+  synthesizeGLError(GraphicsContext3D::INVALID_ENUM, functionName,
+                    "invalid usage");
   return 0;
 }
 
-bool WebGLRenderingContext::validateHTMLImageElement(HTMLImageElement* image) {
+bool WebGLRenderingContext::validateHTMLImageElement(const char* functionName,
+                                                     HTMLImageElement* image) {
   if (!image || !image->cachedImage()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "no image");
     return false;
   }
   const KURL& url = image->cachedImage()->response().url();
   if (url.isNull() || url.isEmpty() || !url.isValid()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "invalid image");
     return false;
   }
   return true;
 }
 
-void WebGLRenderingContext::vertexAttribfImpl(GC3Duint index,
+void WebGLRenderingContext::vertexAttribfImpl(const char* functionName,
+                                              GC3Duint index,
                                               GC3Dsizei expectedSize,
                                               GC3Dfloat v0,
                                               GC3Dfloat v1,
@@ -5313,7 +5560,8 @@ void WebGLRenderingContext::vertexAttribfImpl(GC3Duint index,
   if (isContextLost())
     return;
   if (index >= m_maxVertexAttribs) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "index out of range");
     return;
   }
   // In GL, we skip setting vertexAttrib0 values.
@@ -5341,34 +5589,40 @@ void WebGLRenderingContext::vertexAttribfImpl(GC3Duint index,
   attribValue.value[3] = v3;
 }
 
-void WebGLRenderingContext::vertexAttribfvImpl(GC3Duint index,
+void WebGLRenderingContext::vertexAttribfvImpl(const char* functionName,
+                                               GC3Duint index,
                                                Float32Array* v,
                                                GC3Dsizei expectedSize) {
   if (isContextLost())
     return;
   if (!v) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "no array");
     return;
   }
-  vertexAttribfvImpl(index, v->data(), v->length(), expectedSize);
+  vertexAttribfvImpl(functionName, index, v->data(), v->length(), expectedSize);
 }
 
-void WebGLRenderingContext::vertexAttribfvImpl(GC3Duint index,
+void WebGLRenderingContext::vertexAttribfvImpl(const char* functionName,
+                                               GC3Duint index,
                                                GC3Dfloat* v,
                                                GC3Dsizei size,
                                                GC3Dsizei expectedSize) {
   if (isContextLost())
     return;
   if (!v) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "no array");
     return;
   }
   if (size < expectedSize) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "invalid size");
     return;
   }
   if (index >= m_maxVertexAttribs) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "index out of range");
     return;
   }
   // In GL, we skip setting vertexAttrib0 values.
@@ -5543,7 +5797,8 @@ void WebGLRenderingContext::maybeRestoreContext(Timer<WebGLRenderingContext>*) {
     else
       // This likely shouldn't happen but is the best way to report it to the
       // WebGL app.
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+      synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "",
+                        "error restoring context");
     return;
   }
 
@@ -5594,6 +5849,40 @@ ImageBuffer* WebGLRenderingContext::LRUImageBufferCache::imageBuffer(
 void WebGLRenderingContext::LRUImageBufferCache::bubbleToFront(int idx) {
   for (int i = idx; i > 0; --i)
     m_buffers[i].swap(m_buffers[i - 1]);
+}
+
+namespace {
+
+String GetErrorString(GC3Denum error) {
+  switch (error) {
+    case GraphicsContext3D::INVALID_ENUM:
+      return "INVALID_ENUM";
+    case GraphicsContext3D::INVALID_VALUE:
+      return "INVALID_VALUE";
+    case GraphicsContext3D::INVALID_OPERATION:
+      return "INVALID_OPERATION";
+    case GraphicsContext3D::OUT_OF_MEMORY:
+      return "OUT_OF_MEMORY";
+    case GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION:
+      return "INVALID_FRAMEBUFFER_OPERATION";
+    case GraphicsContext3D::CONTEXT_LOST_WEBGL:
+      return "CONTEXT_LOST_WEBGL";
+    default:
+      return String::format("WebGL ERROR(%04x)", error);
+  }
+}
+
+}  // namespace anonymous
+
+void WebGLRenderingContext::synthesizeGLError(GC3Denum error,
+                                              const char* functionName,
+                                              const char* description) {
+  if (m_synthesizedErrorsToConsole) {
+    String str = String("WebGL: ") + GetErrorString(error) + ": " +
+                 String(functionName) + ": " + String(description);
+    printWarningToConsole(str);
+  }
+  m_context->synthesizeGLError(error);
 }
 
 }  // namespace WebCore

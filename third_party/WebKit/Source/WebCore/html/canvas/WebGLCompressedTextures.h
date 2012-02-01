@@ -65,7 +65,8 @@ class WebGLCompressedTextures : public WebGLExtension {
  private:
   WebGLCompressedTextures(WebGLRenderingContext*);
 
-  bool validateCompressedTexFuncData(GC3Dsizei width,
+  bool validateCompressedTexFuncData(const char* functionName,
+                                     GC3Dsizei width,
                                      GC3Dsizei height,
                                      GC3Denum format,
                                      ArrayBufferView* pixels);
