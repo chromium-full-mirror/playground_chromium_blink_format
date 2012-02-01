@@ -501,22 +501,23 @@ static bool parseSimpleLengthValue(CSSMutableStyleDeclaration* declaration,
 }
 
 bool CSSParser::parseMappedAttributeValue(
-    CSSMappedAttributeDeclaration* declaration,
+    CSSMappedAttributeDeclaration* mappedAttribute,
     StyledElement* element,
     int propertyId,
     const String& value) {
-  ASSERT(declaration);
+  ASSERT(mappedAttribute);
   ASSERT(element);
   ASSERT(element->document());
   CSSStyleSheet* elementSheet = element->document()->elementSheet();
-  if (parseSimpleLengthValue(declaration, propertyId, value, false, false,
-                             elementSheet))
+  if (parseSimpleLengthValue(mappedAttribute->declaration(), propertyId, value,
+                             false, false, elementSheet))
     return true;
-  if (parseColorValue(declaration, propertyId, value, false, false,
-                      elementSheet))
+  if (parseColorValue(mappedAttribute->declaration(), propertyId, value, false,
+                      false, elementSheet))
     return true;
   CSSParser parser(false);
-  return parser.parseValue(declaration, propertyId, value, false, elementSheet);
+  return parser.parseValue(mappedAttribute->declaration(), propertyId, value,
+                           false, elementSheet);
 }
 
 bool CSSParser::parseValue(CSSMutableStyleDeclaration* declaration,

@@ -70,9 +70,18 @@ class Attribute : public RefCounted<Attribute> {
 
   PassRefPtr<Attribute> clone() const;
 
-  CSSMappedAttributeDeclaration* decl() const { return m_styleDecl.get(); }
-  void setDecl(PassRefPtr<CSSMappedAttributeDeclaration> decl) {
-    m_styleDecl = decl;
+  CSSMutableStyleDeclaration* decl() const {
+    return m_mappedAttributeDeclaration
+               ? m_mappedAttributeDeclaration->declaration()
+               : 0;
+  }
+
+  CSSMappedAttributeDeclaration* mappedAttributeDeclaration() const {
+    return m_mappedAttributeDeclaration.get();
+  }
+  void setMappedAttributeDeclaration(
+      PassRefPtr<CSSMappedAttributeDeclaration> decl) {
+    m_mappedAttributeDeclaration = decl;
   }
 
   void setValue(const AtomicString& value) { m_value = value; }
@@ -94,7 +103,7 @@ class Attribute : public RefCounted<Attribute> {
         m_hasAttr(false),
         m_name(name),
         m_value(value),
-        m_styleDecl(styleDecl) {}
+        m_mappedAttributeDeclaration(styleDecl) {}
 
   Attribute(const AtomicString& name,
             const AtomicString& value,
@@ -104,7 +113,7 @@ class Attribute : public RefCounted<Attribute> {
         m_hasAttr(false),
         m_name(nullAtom, name, nullAtom),
         m_value(value),
-        m_styleDecl(styleDecl) {}
+        m_mappedAttributeDeclaration(styleDecl) {}
 
   void bindAttr(Attr*);
   void unbindAttr(Attr*);
@@ -116,7 +125,7 @@ class Attribute : public RefCounted<Attribute> {
 
   QualifiedName m_name;
   AtomicString m_value;
-  RefPtr<CSSMappedAttributeDeclaration> m_styleDecl;
+  RefPtr<CSSMappedAttributeDeclaration> m_mappedAttributeDeclaration;
 };
 
 }  // namespace WebCore

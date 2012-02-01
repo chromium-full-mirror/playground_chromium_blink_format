@@ -45,7 +45,8 @@ void CSSMappedAttributeDeclaration::setMappedImageProperty(
     StyledElement* element,
     int propertyId,
     const String& url) {
-  setPropertyInternal(CSSProperty(propertyId, CSSImageValue::create(url)));
+  m_declaration->setProperty(
+      CSSProperty(propertyId, CSSImageValue::create(url)));
   setNeedsStyleRecalc(element);
 }
 
@@ -60,7 +61,7 @@ void CSSMappedAttributeDeclaration::setMappedProperty(StyledElement* element,
                                                       int propertyId,
                                                       int value) {
   ASSERT(element->document());
-  setPropertyInternal(CSSProperty(
+  m_declaration->setProperty(CSSProperty(
       propertyId,
       element->document()->cssValuePool()->createIdentifierValue(value)));
   setNeedsStyleRecalc(element);
@@ -82,7 +83,7 @@ void CSSMappedAttributeDeclaration::setMappedProperty(StyledElement* element,
 
 void CSSMappedAttributeDeclaration::removeMappedProperty(StyledElement* element,
                                                          int propertyId) {
-  removeProperty(propertyId, false, false);
+  m_declaration->removeProperty(propertyId, false, false);
   setNeedsStyleRecalc(element);
 }
 }
