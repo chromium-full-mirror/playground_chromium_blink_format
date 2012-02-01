@@ -133,8 +133,7 @@ class JSArray : public JSNonFinalObject {
  public:
   typedef JSNonFinalObject Base;
 
-  JS_EXPORT_PRIVATE ~JSArray();
-  JS_EXPORT_PRIVATE static void destroy(JSCell*);
+  static void finalize(JSCell*);
 
   static JSArray* create(JSGlobalData& globalData,
                          Structure* structure,
@@ -313,7 +312,9 @@ class JSArray : public JSNonFinalObject {
                                 unsigned,
                                 PropertyDescriptor&,
                                 bool throwException);
-  void enterSparseMode(JSGlobalData&);
+  void enterDictionaryMode(JSGlobalData&);
+  void allocateSparseMap(JSGlobalData&);
+  void deallocateSparseMap();
 
   bool getOwnPropertySlotSlowCase(ExecState*,
                                   unsigned propertyName,
