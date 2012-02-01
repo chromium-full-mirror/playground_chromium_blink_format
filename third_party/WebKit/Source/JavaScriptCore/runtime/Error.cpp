@@ -39,7 +39,6 @@
 namespace JSC {
 
 static const char* linePropertyName = "line";
-static const char* sourceIdPropertyName = "sourceId";
 static const char* sourceURLPropertyName = "sourceURL";
 
 JSObject* createError(JSGlobalObject* globalObject, const UString& message) {
@@ -128,15 +127,11 @@ JSObject* addErrorInfo(JSGlobalData* globalData,
                        int line,
                        const SourceCode& source,
                        const Vector<StackFrame>& stackTrace) {
-  intptr_t sourceID = source.provider()->asID();
   const UString& sourceURL = source.provider()->url();
 
   if (line != -1)
     error->putDirect(*globalData, Identifier(globalData, linePropertyName),
                      jsNumber(line), ReadOnly | DontDelete);
-  if (sourceID != -1)
-    error->putDirect(*globalData, Identifier(globalData, sourceIdPropertyName),
-                     jsNumber((double)sourceID), ReadOnly | DontDelete);
   if (!sourceURL.isNull())
     error->putDirect(*globalData, Identifier(globalData, sourceURLPropertyName),
                      jsString(globalData, sourceURL), ReadOnly | DontDelete);
@@ -183,7 +178,6 @@ JSObject* addErrorInfo(ExecState* exec,
 
 bool hasErrorInfo(ExecState* exec, JSObject* error) {
   return error->hasProperty(exec, Identifier(exec, linePropertyName)) ||
-         error->hasProperty(exec, Identifier(exec, sourceIdPropertyName)) ||
          error->hasProperty(exec, Identifier(exec, sourceURLPropertyName));
 }
 
