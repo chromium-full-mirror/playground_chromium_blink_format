@@ -255,6 +255,10 @@ class RenderTable : public RenderBlock {
 
   virtual void computeLogicalWidth();
 
+  LayoutUnit convertStyleLogicalWidthToComputedWidth(
+      const Length& styleLogicalWidth,
+      LayoutUnit availableWidth);
+
   virtual LayoutRect overflowClipRect(
       const LayoutPoint& location,
       RenderRegion*,
