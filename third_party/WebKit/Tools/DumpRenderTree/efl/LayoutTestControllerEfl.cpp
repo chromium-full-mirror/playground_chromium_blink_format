@@ -704,12 +704,15 @@ bool LayoutTestController::hasGrammarMarker(int, int) {
   return false;
 }
 
-void LayoutTestController::dumpConfigurationForViewport(int,
-                                                        int,
-                                                        int,
-                                                        int,
-                                                        int) {
-  notImplemented();
+void LayoutTestController::dumpConfigurationForViewport(int deviceDPI,
+                                                        int deviceWidth,
+                                                        int deviceHeight,
+                                                        int availableWidth,
+                                                        int availableHeight) {
+  DumpRenderTreeSupportEfl::dumpConfigurationForViewport(
+      browser->mainView(), deviceDPI,
+      WebCore::IntSize(deviceWidth, deviceHeight),
+      WebCore::IntSize(availableWidth, availableHeight));
 }
 
 void LayoutTestController::setSerializeHTTPLoads(bool) {
