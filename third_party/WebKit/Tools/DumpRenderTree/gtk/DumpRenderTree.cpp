@@ -1118,16 +1118,156 @@ static void frameCreatedCallback(WebKitWebView* webView,
                    G_CALLBACK(webFrameLoadStatusNotified), NULL);
 }
 
+static CString pathFromSoupURI(SoupURI* uri) {
+  if (!uri)
+    return CString();
+
+  if (g_str_equal(uri->scheme, "http")) {
+    GOwnPtr<char> uriString(soup_uri_to_string(uri, FALSE));
+    return CString(uriString.get());
+  }
+
+  GOwnPtr<gchar> pathDirname(
+      g_path_get_basename(g_path_get_dirname(uri->path)));
+  GOwnPtr<gchar> pathBasename(g_path_get_basename(uri->path));
+  GOwnPtr<gchar> urlPath(
+      g_strdup_printf("%s/%s", pathDirname.get(), pathBasename.get()));
+  return CString(urlPath.get());
+}
+
+static CString convertSoupMessageToURLPath(SoupMessage* soupMessage) {
+  if (!soupMessage)
+    return CString();
+  if (SoupURI* requestURI = soup_message_get_uri(soupMessage))
+    return pathFromSoupURI(requestURI);
+  return CString();
+}
+
+static CString convertNetworkRequestToURLPath(WebKitNetworkRequest* request) {
+  return convertSoupMessageToURLPath(
+      webkit_network_request_get_message(request));
+}
+
+static CString convertWebResourceToURLPath(WebKitWebResource* webResource) {
+  SoupURI* uri = soup_uri_new(webkit_web_resource_get_uri(webResource));
+  CString urlPath(pathFromSoupURI(uri));
+  soup_uri_free(uri);
+  return urlPath;
+}
+
+static CString urlSuitableForTestResult(const char* uriString) {
+  if (!g_str_has_prefix(uriString, "file://"))
+    return CString(uriString);
+
+  GOwnPtr<gchar> basename(g_path_get_basename(uriString));
+  return CString(basename.get());
+}
+
+static CString descriptionSuitableForTestResult(SoupURI* uri) {
+  if (!uri)
+    return CString("");
+
+  GOwnPtr<char> uriString(soup_uri_to_string(uri, false));
+  return urlSuitableForTestResult(uriString.get());
+}
+
+static CString descriptionSuitableForTestResult(
+    WebKitWebView* webView,
+    WebKitWebFrame* webFrame,
+    WebKitWebResource* webResource) {
+  SoupURI* uri = soup_uri_new(webkit_web_resource_get_uri(webResource));
+  CString description;
+  WebKitWebDataSource* dataSource = webkit_web_frame_get_data_source(webFrame);
+
+  if (webResource == webkit_web_data_source_get_main_resource(dataSource) &&
+      (!webkit_web_view_get_progress(webView) ||
+       g_str_equal(uri->scheme, "file")))
+    description = CString("<unknown>");
+  else
+    description = convertWebResourceToURLPath(webResource);
+
+  if (uri)
+    soup_uri_free(uri);
+
+  return description;
+}
+
+static CString descriptionSuitableForTestResult(
+    GError* error,
+    WebKitWebResource* webResource) {
+  const gchar* errorDomain = g_quark_to_string(error->domain);
+  CString resourceURIString(
+      urlSuitableForTestResult(webkit_web_resource_get_uri(webResource)));
+
+  if (g_str_equal(errorDomain, "webkit-network-error-quark"))
+    errorDomain = "NSURLErrorDomain";
+
+  // TODO: the other ports get the failingURL from the ResourceError
+  GOwnPtr<char> errorString(
+      g_strdup_printf("<NSError domain %s, code %d, failing URL \"%s\">",
+                      errorDomain, error->code, resourceURIString.data()));
+  return CString(errorString.get());
+}
+
+static CString descriptionSuitableForTestResult(WebKitNetworkRequest* request) {
+  SoupMessage* soupMessage = webkit_network_request_get_message(request);
+
+  if (!soupMessage) {
+    g_printerr("GRR\n");
+    return CString("");
+  }
+
+  SoupURI* requestURI = soup_message_get_uri(soupMessage);
+  SoupURI* mainDocumentURI = soup_message_get_first_party(soupMessage);
+  CString requestURIString(descriptionSuitableForTestResult(requestURI));
+  CString mainDocumentURIString(
+      descriptionSuitableForTestResult(mainDocumentURI));
+  CString path(convertNetworkRequestToURLPath(request));
+  GOwnPtr<char> description(g_strdup_printf(
+      "<NSURLRequest URL %s, main document URL %s, http method %s>",
+      path.data(), mainDocumentURIString.data(),
+      soupMessage ? soupMessage->method : "(none)"));
+  return CString(description.get());
+}
+
+static CString descriptionSuitableForTestResult(
+    WebKitNetworkResponse* response) {
+  if (!response)
+    return CString("(null)");
+
+  int statusCode = 0;
+  CString responseURIString(
+      urlSuitableForTestResult(webkit_network_response_get_uri(response)));
+  SoupMessage* soupMessage = webkit_network_response_get_message(response);
+  CString path;
+
+  if (soupMessage) {
+    statusCode = soupMessage->status_code;
+    path = convertSoupMessageToURLPath(soupMessage);
+  } else
+    path = CString("");
+
+  GOwnPtr<char> description(g_strdup_printf(
+      "<NSURLResponse %s, http status code %d>", path.data(), statusCode));
+  return CString(description.get());
+}
+
 static void willSendRequestCallback(WebKitWebView* webView,
-                                    WebKitWebFrame*,
-                                    WebKitWebResource*,
+                                    WebKitWebFrame* webFrame,
+                                    WebKitWebResource* resource,
                                     WebKitNetworkRequest* request,
-                                    WebKitNetworkResponse*) {
+                                    WebKitNetworkResponse* response) {
   if (!done && gLayoutTestController->willSendRequestReturnsNull()) {
     // As requested by the LayoutTestController, don't perform the request.
     webkit_network_request_set_uri(request, "about:blank");
     return;
   }
+
+  if (!done && gLayoutTestController->dumpResourceLoadCallbacks())
+    printf("%s - willSendRequest %s redirectResponse %s\n",
+           convertNetworkRequestToURLPath(request).data(),
+           descriptionSuitableForTestResult(request).data(),
+           descriptionSuitableForTestResult(response).data());
 
   SoupMessage* soupMessage = webkit_network_request_get_message(request);
   SoupURI* uri = soup_uri_new(webkit_network_request_get_uri(request));
@@ -1137,9 +1277,13 @@ static void willSendRequestCallback(WebKitWebView* webView,
       g_ascii_strncasecmp(uri->host, "localhost", 9)) {
     printf("Blocked access to external URL %s\n",
            soup_uri_to_string(uri, FALSE));
+    // Cancel load of blocked resource to avoid potential
+    // network-related timeouts in tests.
+    webkit_network_request_set_uri(request, "about:blank");
     soup_uri_free(uri);
     return;
   }
+
   if (uri)
     soup_uri_free(uri);
 
@@ -1150,6 +1294,45 @@ static void willSendRequestCallback(WebKitWebView* webView,
          header != clearHeaders.end(); ++header)
       soup_message_headers_remove(soupMessage->request_headers,
                                   header->c_str());
+  }
+}
+
+static void didReceiveResponse(WebKitWebView* webView,
+                               WebKitWebFrame*,
+                               WebKitWebResource* webResource,
+                               WebKitNetworkResponse* response) {
+  if (!done && gLayoutTestController->dumpResourceLoadCallbacks()) {
+    CString responseDescription(descriptionSuitableForTestResult(response));
+    CString path(convertWebResourceToURLPath(webResource));
+    printf("%s - didReceiveResponse %s\n", path.data(),
+           responseDescription.data());
+  }
+
+  // TODO: add "has MIME type" whenever dumpResourceResponseMIMETypes() is
+  // supported.
+  // See https://bugs.webkit.org/show_bug.cgi?id=58222.
+}
+
+static void didFinishLoading(WebKitWebView* webView,
+                             WebKitWebFrame* webFrame,
+                             WebKitWebResource* webResource) {
+  if (!done && gLayoutTestController->dumpResourceLoadCallbacks())
+    printf("%s - didFinishLoading\n",
+           descriptionSuitableForTestResult(webView, webFrame, webResource)
+               .data());
+}
+
+static void didFailLoadingWithError(WebKitWebView* webView,
+                                    WebKitWebFrame* webFrame,
+                                    WebKitWebResource* webResource,
+                                    GError* webError) {
+  if (!done && gLayoutTestController->dumpResourceLoadCallbacks()) {
+    CString webErrorString(
+        descriptionSuitableForTestResult(webError, webResource));
+    printf(
+        "%s - didFailLoadingWithError: %s\n",
+        descriptionSuitableForTestResult(webView, webFrame, webResource).data(),
+        webErrorString.data());
   }
 }
 
@@ -1180,8 +1363,9 @@ static WebKitWebView* createWebView() {
       "signal::drag-end", dragEndCallback, 0, "signal::drag-failed",
       dragFailedCallback, 0, "signal::frame-created", frameCreatedCallback, 0,
       "signal::resource-request-starting", willSendRequestCallback, 0,
-
-      NULL);
+      "signal::resource-response-received", didReceiveResponse, 0,
+      "signal::resource-load-finished", didFinishLoading, 0,
+      "signal::resource-load-failed", didFailLoadingWithError, 0, NULL);
   connectEditingCallbacks(view);
 
   WebKitWebInspector* inspector = webkit_web_view_get_inspector(view);
