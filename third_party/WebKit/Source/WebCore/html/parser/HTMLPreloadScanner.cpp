@@ -47,7 +47,7 @@ namespace {
 
 class PreloadTask {
  public:
-  PreloadTask(const HTMLToken& token)
+  explicit PreloadTask(const HTMLToken& token)
       : m_tagName(token.name().data(), token.name().size()),
         m_linkIsStyleSheet(false),
         m_linkMediaAttributeIsScreen(true),
@@ -57,7 +57,7 @@ class PreloadTask {
 
   void processAttributes(const HTMLToken::AttributeList& attributes) {
     if (m_tagName != imgTag && m_tagName != inputTag && m_tagName != linkTag &&
-        m_tagName != scriptTag)
+        m_tagName != scriptTag && m_tagName != baseTag)
       return;
 
     for (HTMLToken::AttributeList::const_iterator iter = attributes.begin();
@@ -85,6 +85,9 @@ class PreloadTask {
         else if (attributeName == typeAttr)
           m_inputIsImage =
               equalIgnoringCase(attributeValue, InputTypeNames::image());
+      } else if (m_tagName == baseTag) {
+        if (attributeName == hrefAttr)
+          m_baseElementHref = stripLeadingAndTrailingHTMLSpaces(attributeValue);
       }
     }
   }
@@ -118,13 +121,13 @@ class PreloadTask {
     m_urlToLoad = stripLeadingAndTrailingHTMLSpaces(attributeValue);
   }
 
-  void preload(Document* document, bool scanningBody) {
+  void preload(Document* document, bool scanningBody, const KURL& baseURL) {
     if (m_urlToLoad.isEmpty())
       return;
 
     CachedResourceLoader* cachedResourceLoader =
         document->cachedResourceLoader();
-    ResourceRequest request = document->completeURL(m_urlToLoad);
+    ResourceRequest request = document->completeURL(m_urlToLoad, baseURL);
     if (m_tagName == scriptTag)
       cachedResourceLoader->preload(CachedResource::Script, request, m_charset,
                                     scanningBody);
@@ -138,11 +141,13 @@ class PreloadTask {
   }
 
   const AtomicString& tagName() const { return m_tagName; }
+  const String& baseElementHref() const { return m_baseElementHref; }
 
  private:
   AtomicString m_tagName;
   String m_urlToLoad;
   String m_charset;
+  String m_baseElementHref;
   bool m_linkIsStyleSheet;
   bool m_linkMediaAttributeIsScreen;
   bool m_inputIsImage;
@@ -163,6 +168,10 @@ void HTMLPreloadScanner::appendToEnd(const SegmentedString& source) {
 }
 
 void HTMLPreloadScanner::scan() {
+  // When we start scanning, our best prediction of the baseElementURL is the
+  // real one!
+  m_predictedBaseElementURL = m_document->baseElementURL();
+
   // FIXME: We should save and re-use these tokens in HTMLDocumentParser if
   // the pending script doesn't end up calling document.write.
   while (m_tokenizer->nextToken(m_source, m_token)) {
@@ -193,10 +202,24 @@ void HTMLPreloadScanner::processToken() {
   if (task.tagName() == styleTag)
     m_inStyle = true;
 
-  task.preload(m_document, scanningBody());
+  if (task.tagName() == baseTag)
+    updatePredictedBaseElementURL(
+        KURL(m_document->url(), task.baseElementHref()));
+
+  task.preload(m_document, scanningBody(), m_predictedBaseElementURL.isEmpty()
+                                               ? m_document->baseURL()
+                                               : m_predictedBaseElementURL);
 }
 
 bool HTMLPreloadScanner::scanningBody() const {
   return m_document->body() || m_bodySeen;
+}
+
+void HTMLPreloadScanner::updatePredictedBaseElementURL(
+    const KURL& baseElementURL) {
+  // The first <base> element is the one that wins.
+  if (!m_predictedBaseElementURL.isEmpty())
+    return;
+  m_predictedBaseElementURL = baseElementURL;
 }
 }
