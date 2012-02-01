@@ -49,6 +49,9 @@ class StorageTracker {
                                 StorageTrackerClient*);
   static StorageTracker& tracker();
 
+  void setDatabaseDirectoryPath(const String&);
+  String databaseDirectoryPath() const;
+
   void setOriginDetails(const String& originIdentifier,
                         const String& databaseFile);
 
