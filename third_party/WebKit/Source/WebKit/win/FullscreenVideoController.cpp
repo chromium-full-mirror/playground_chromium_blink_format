@@ -207,6 +207,7 @@ class FullscreenVideoController::LayerClient
   virtual bool platformCALayerContentsOpaque() const { return false; }
   virtual bool platformCALayerDrawsContent() const { return false; }
   virtual void platformCALayerLayerDidDisplay(PlatformLayer*) {}
+  virtual void platformCALayerDidCreateTiles() {}
 
   FullscreenVideoController* m_parent;
 };
