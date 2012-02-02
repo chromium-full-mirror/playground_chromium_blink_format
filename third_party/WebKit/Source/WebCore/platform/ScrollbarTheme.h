@@ -36,6 +36,10 @@ class PlatformMouseEvent;
 class Scrollbar;
 class ScrollView;
 
+#if USE(ACCELERATED_COMPOSITING) && ENABLE(RUBBER_BANDING)
+class GraphicsLayer;
+#endif
+
 class ScrollbarTheme {
   WTF_MAKE_NONCOPYABLE(ScrollbarTheme);
   WTF_MAKE_FAST_ALLOCATED;
@@ -105,6 +109,10 @@ class ScrollbarTheme {
                                   const IntRect&,
                                   const IntRect&,
                                   const IntRect&) {}
+
+#if USE(ACCELERATED_COMPOSITING) && ENABLE(RUBBER_BANDING)
+  virtual void setUpOverhangAreasLayerContents(GraphicsLayer*) {}
+#endif
 
   virtual bool shouldCenterOnThumb(Scrollbar*, const PlatformMouseEvent&) {
     return false;
