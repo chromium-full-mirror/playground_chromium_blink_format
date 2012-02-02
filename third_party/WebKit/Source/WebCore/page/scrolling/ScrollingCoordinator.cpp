@@ -35,6 +35,7 @@
 #include "Page.h"
 #include "PlatformWheelEvent.h"
 #include "ScrollAnimator.h"
+#include "ScrollingThread.h"
 #include <wtf/Functional.h>
 #include <wtf/MainThread.h>
 #include <wtf/PassRefPtr.h>
@@ -108,7 +109,7 @@ bool ScrollingCoordinator::handleWheelEvent(
     deltaY = 0;
 
   IntSize scrollOffset = IntSize(-deltaX, -deltaY);
-  dispatchOnScrollingThread(bind(
+  ScrollingThread::dispatch(bind(
       &ScrollingCoordinator::scrollByOnScrollingThread, this, scrollOffset));
   return true;
 }
