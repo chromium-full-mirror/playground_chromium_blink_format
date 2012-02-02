@@ -1644,9 +1644,7 @@ class X86Assembler {
     return m_formatter.executableCopy(globalData, ownerUID);
   }
 
-#ifndef NDEBUG
   unsigned debugOffset() { return m_formatter.debugOffset(); }
-#endif
 
   void nop() { m_formatter.oneByteOp(OP_NOP); }
 
@@ -2017,9 +2015,7 @@ class X86Assembler {
       return m_buffer.executableCopy(globalData, ownerUID);
     }
 
-#ifndef NDEBUG
     unsigned debugOffset() { return m_buffer.debugOffset(); }
-#endif
 
    private:
     // Internals; ModRm and REX formatters.

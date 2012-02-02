@@ -60,7 +60,6 @@ OSRExit::OSRExit(ExitKind kind,
         jit->computeValueRecoveryFor(jit->m_variables[variable]);
 }
 
-#ifndef NDEBUG
 void OSRExit::dump(FILE* out) const {
   for (unsigned argument = 0; argument < m_arguments.size(); ++argument)
     m_arguments[argument].dump(out);
@@ -68,7 +67,6 @@ void OSRExit::dump(FILE* out) const {
   for (unsigned variable = 0; variable < m_variables.size(); ++variable)
     m_variables[variable].dump(out);
 }
-#endif
 
 bool OSRExit::considerAddingAsFrequentExitSiteSlow(
     CodeBlock* dfgCodeBlock,

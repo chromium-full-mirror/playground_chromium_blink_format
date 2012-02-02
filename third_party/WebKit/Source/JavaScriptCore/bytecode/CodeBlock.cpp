@@ -59,8 +59,6 @@ namespace JSC {
 using namespace DFG;
 #endif
 
-#if !defined(NDEBUG) || ENABLE(OPCODE_SAMPLING)
-
 static UString escapeQuotes(const UString& str) {
   UString result = str;
   size_t pos = 0;
@@ -1503,8 +1501,6 @@ void CodeBlock::dump(ExecState* exec,
     }
   }
 }
-
-#endif  // !defined(NDEBUG) || ENABLE(OPCODE_SAMPLING)
 
 #if DUMP_CODE_BLOCK_STATISTICS
 static HashSet<CodeBlock*> liveCodeBlockSet;

@@ -249,7 +249,6 @@ class StructureAbstractValue {
     return m_structure == other.m_structure;
   }
 
-#ifndef NDEBUG
   void dump(FILE* out) const {
     if (isTop()) {
       fprintf(out, "TOP");
@@ -261,7 +260,6 @@ class StructureAbstractValue {
       fprintf(out, "%p", m_structure);
     fprintf(out, "]");
   }
-#endif
 
  private:
   static Structure* topValue() { return reinterpret_cast<Structure*>(1); }
@@ -415,13 +413,11 @@ struct AbstractValue {
     // complexity of the code.
   }
 
-#ifndef NDEBUG
   void dump(FILE* out) const {
     fprintf(out, "(%s, ", predictionToString(m_type));
     m_structure.dump(out);
     fprintf(out, ")");
   }
-#endif
 
   StructureAbstractValue m_structure;
   PredictedType m_type;

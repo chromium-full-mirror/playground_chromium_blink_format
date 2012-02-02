@@ -260,7 +260,6 @@ class GPRInfo {
     return result;
   }
 
-#ifndef NDEBUG
   static const char* debugName(GPRReg reg) {
     ASSERT(reg != InvalidGPRReg);
     ASSERT(reg < 8);
@@ -269,7 +268,7 @@ class GPRInfo {
     };
     return nameForRegister[reg];
   }
-#endif
+
  private:
   static const unsigned InvalidIndex = 0xffffffff;
 };
@@ -343,7 +342,6 @@ class GPRInfo {
     return result;
   }
 
-#ifndef NDEBUG
   static const char* debugName(GPRReg reg) {
     ASSERT(reg != InvalidGPRReg);
     ASSERT(reg < 16);
@@ -352,7 +350,7 @@ class GPRInfo {
         "r8",  "r9",  "r10", "r11", "r12", "r13", "r14", "r15"};
     return nameForRegister[reg];
   }
-#endif
+
  private:
   static const unsigned InvalidIndex = 0xffffffff;
 };
@@ -426,7 +424,6 @@ class GPRInfo {
     return result;
   }
 
-#ifndef NDEBUG
   static const char* debugName(GPRReg reg) {
     ASSERT(reg != InvalidGPRReg);
     ASSERT(reg < 16);
@@ -435,7 +432,7 @@ class GPRInfo {
         "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15"};
     return nameForRegister[reg];
   }
-#endif
+
  private:
   static const unsigned InvalidIndex = 0xffffffff;
 };

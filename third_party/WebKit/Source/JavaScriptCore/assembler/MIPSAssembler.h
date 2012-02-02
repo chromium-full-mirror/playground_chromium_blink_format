@@ -550,9 +550,7 @@ class MIPSAssembler {
     return result.release();
   }
 
-#ifndef NDEBUG
   unsigned debugOffset() { return m_buffer.debugOffset(); }
-#endif
 
   static unsigned getCallReturnOffset(AssemblerLabel call) {
     // The return address is after a call and a delay slot instruction

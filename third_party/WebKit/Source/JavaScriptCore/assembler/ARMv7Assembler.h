@@ -2094,9 +2094,7 @@ class ARMv7Assembler {
     return reinterpret_cast<void*>(readInt32(where));
   }
 
-#ifndef NDEBUG
   unsigned debugOffset() { return m_formatter.debugOffset(); }
-#endif
 
  private:
   // VFP operations commonly take one or more 5-bit operands, typically
@@ -2637,9 +2635,7 @@ class ARMv7Assembler {
     }
     void* data() const { return m_buffer.data(); }
 
-#ifndef NDEBUG
     unsigned debugOffset() { return m_buffer.debugOffset(); }
-#endif
 
    private:
     AssemblerBuffer m_buffer;

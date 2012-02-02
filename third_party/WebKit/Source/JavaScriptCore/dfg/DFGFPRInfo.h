@@ -73,7 +73,6 @@ class FPRInfo {
   static FPRReg toRegister(unsigned index) { return (FPRReg)index; }
   static unsigned toIndex(FPRReg reg) { return (unsigned)reg; }
 
-#ifndef NDEBUG
   static const char* debugName(FPRReg reg) {
     ASSERT(reg != InvalidFPRReg);
 #if CPU(X86_64)
@@ -88,7 +87,6 @@ class FPRInfo {
 #endif
     return nameForRegister[reg];
   }
-#endif
 };
 
 #endif
@@ -124,7 +122,6 @@ class FPRInfo {
   static FPRReg toRegister(unsigned index) { return (FPRReg)index; }
   static unsigned toIndex(FPRReg reg) { return (unsigned)reg; }
 
-#ifndef NDEBUG
   static const char* debugName(FPRReg reg) {
     ASSERT(reg != InvalidFPRReg);
     ASSERT(reg < 32);
@@ -145,7 +142,6 @@ class FPRInfo {
                                               "d29", "d30", "d31"};
     return nameForRegister[reg];
   }
-#endif
 };
 
 #endif

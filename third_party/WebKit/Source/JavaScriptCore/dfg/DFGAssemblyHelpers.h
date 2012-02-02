@@ -40,9 +40,7 @@
 namespace JSC {
 namespace DFG {
 
-#ifndef NDEBUG
 typedef void (*V_DFGDebugOperation_EP)(ExecState*, void*);
-#endif
 
 class AssemblyHelpers : public MacroAssembler {
  public:
@@ -148,7 +146,6 @@ class AssemblyHelpers : public MacroAssembler {
                    TrustedImm32(ObjectType));
   }
 
-#ifndef NDEBUG
   // Add a debug call. This call has no effect on JIT code execution state.
   void debugCall(V_DFGDebugOperation_EP function, void* argument) {
     EncodedJSValue* buffer =
@@ -182,7 +179,6 @@ class AssemblyHelpers : public MacroAssembler {
     for (unsigned i = 0; i < GPRInfo::numberOfRegisters; ++i)
       loadPtr(buffer + i, GPRInfo::toRegister(i));
   }
-#endif
 
 // These methods JIT generate dynamic, debug-only checks - akin to ASSERTs.
 #if DFG_ENABLE(JIT_ASSERT)

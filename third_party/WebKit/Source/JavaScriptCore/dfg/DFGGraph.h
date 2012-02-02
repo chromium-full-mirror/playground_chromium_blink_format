@@ -107,7 +107,6 @@ class Graph : public Vector<Node, 64> {
     node.children.fixed.child3 = NoNode;
   }
 
-#ifndef NDEBUG
   // CodeBlock is optional, but may allow additional information to be dumped
   // (e.g. Identifier names).
   void dump(CodeBlock* = 0);
@@ -117,7 +116,6 @@ class Graph : public Vector<Node, 64> {
   // the
   // preceding node.
   void dumpCodeOrigin(NodeIndex);
-#endif
 
   BlockIndex blockIndexForBytecodeOffset(Vector<BlockIndex>& blocks,
                                          unsigned bytecodeBegin);
@@ -195,12 +193,10 @@ class Graph : public Vector<Node, 64> {
     return asFunction(function);
   }
 
-#ifndef NDEBUG
   static const char* opName(NodeType);
 
   // This is O(n), and should only be used for verbose dumps.
   const char* nameOfVariableAccessData(VariableAccessData*);
-#endif
 
   void predictArgumentTypes(CodeBlock*);
 

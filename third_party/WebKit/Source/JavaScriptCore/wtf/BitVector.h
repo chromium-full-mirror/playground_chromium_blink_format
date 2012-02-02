@@ -26,12 +26,9 @@
 #ifndef BitVector_h
 #define BitVector_h
 
+#include <stdio.h>
 #include <wtf/Assertions.h>
 #include <wtf/StdLibExtras.h>
-
-#ifndef NDEBUG
-#include <stdio.h>
-#endif
 
 namespace WTF {
 
@@ -151,9 +148,7 @@ class BitVector {
       clear(bit);
   }
 
-#ifndef NDEBUG
   void dump(FILE* out);
-#endif
 
  private:
   static unsigned bitsInPointer() { return sizeof(void*) << 3; }
