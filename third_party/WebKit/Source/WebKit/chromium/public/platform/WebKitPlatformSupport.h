@@ -59,8 +59,10 @@ class WebCookieJar;
 class WebFileSystem;
 class WebFileUtilities;
 class WebGraphicsContext3D;
-class WebIDBFactory;          // FIXME: Does this belong in platform?
-class WebIDBKey;              // FIXME: Does this belong in platform?
+class WebIDBFactory;  // FIXME: Does this belong in platform?
+class WebIDBKey;      // FIXME: Does this belong in platform?
+class WebMediaStreamCenter;
+class WebMediaStreamCenterClient;
 class WebMessagePortChannel;  // FIXME: Does this belong in platform?
 class WebMimeRegistry;
 class WebPeerConnectionHandler;
@@ -397,6 +399,10 @@ class WebKitPlatformSupport {
   // resources.
   virtual WebPeerConnectionHandler* createPeerConnectionHandler(
       WebPeerConnectionHandlerClient*) {
+    return 0;
+  }
+  virtual WebMediaStreamCenter* createMediaStreamCenter(
+      WebMediaStreamCenterClient*) {
     return 0;
   }
 

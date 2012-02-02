@@ -77,7 +77,7 @@ void UserMediaRequest::start() {
   MediaStreamCenter::instance().queryMediaStreamSources(this);
 }
 
-void UserMediaRequest::mediaStreamSourcesQueryCompleted(
+void UserMediaRequest::didCompleteQuery(
     const MediaStreamSourceVector& audioSources,
     const MediaStreamSourceVector& videoSources) {
   if (m_client)
