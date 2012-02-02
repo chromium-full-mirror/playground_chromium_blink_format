@@ -2047,7 +2047,7 @@ static const BatchedAttribute TestObjAttrs[] = {
      static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
     // Attribute 'contentDocument' (Type: 'readonly attribute' ExtAttr:
-    // 'CheckFrameSecurity')
+    // 'CheckAccessToNode')
     {"contentDocument", TestObjInternal::contentDocumentAttrGetter, 0,
      0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
