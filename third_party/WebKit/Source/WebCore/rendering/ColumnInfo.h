@@ -45,7 +45,8 @@ class ColumnInfo {
         m_minimumColumnHeight(0),
         m_forcedBreaks(0),
         m_maximumDistanceBetweenForcedBreaks(0),
-        m_forcedBreakOffset(0) {}
+        m_forcedBreakOffset(0),
+        m_paginationUnit(Column) {}
 
   LayoutUnit desiredColumnWidth() const { return m_desiredColumnWidth; }
   void setDesiredColumnWidth(LayoutUnit width) { m_desiredColumnWidth = width; }
@@ -98,6 +99,12 @@ class ColumnInfo {
     m_forcedBreakOffset = offsetFromFirstPage;
   }
 
+  enum PaginationUnit { Column, Page };
+  PaginationUnit paginationUnit() const { return m_paginationUnit; }
+  void setPaginationUnit(PaginationUnit paginationUnit) {
+    m_paginationUnit = paginationUnit;
+  }
+
  private:
   LayoutUnit m_desiredColumnWidth;
   unsigned m_desiredColumnCount;
@@ -110,6 +117,7 @@ class ColumnInfo {
                        // information to balance around forced breaks properly.
   int m_maximumDistanceBetweenForcedBreaks;
   int m_forcedBreakOffset;
+  PaginationUnit m_paginationUnit;
 };
 }
 
