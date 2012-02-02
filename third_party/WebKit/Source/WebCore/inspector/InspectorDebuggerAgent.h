@@ -175,6 +175,8 @@ class InspectorDebuggerAgent
                         const ScriptValue& exception);
   virtual void didContinue();
 
+  void setPauseOnExceptionsImpl(ErrorString*, int);
+
   PassRefPtr<InspectorObject> resolveBreakpoint(const String& breakpointId,
                                                 const String& scriptId,
                                                 const ScriptBreakpoint&);
