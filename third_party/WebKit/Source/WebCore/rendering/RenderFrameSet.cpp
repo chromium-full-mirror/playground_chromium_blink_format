@@ -180,7 +180,7 @@ bool RenderFrameSet::nodeAtPoint(const HitTestRequest& request,
                 m_isResizing;
 
   if (inside && frameSet()->noResize() && !request.readOnly() &&
-      !result.innerNode()) {
+      !result.innerNode() && !request.touchMove()) {
     result.setInnerNode(node());
     result.setInnerNonSharedNode(node());
   }
