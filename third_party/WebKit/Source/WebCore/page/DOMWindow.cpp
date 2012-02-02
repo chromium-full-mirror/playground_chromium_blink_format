@@ -105,7 +105,6 @@
 #if ENABLE(FILE_SYSTEM)
 #include "AsyncFileSystem.h"
 #include "DOMFileSystem.h"
-#include "DOMFileSystemBase.h"
 #include "EntryCallback.h"
 #include "ErrorCallback.h"
 #include "FileError.h"
@@ -746,9 +745,7 @@ void DOMWindow::webkitRequestFileSystem(
 
   AsyncFileSystem::Type fileSystemType =
       static_cast<AsyncFileSystem::Type>(type);
-  if (fileSystemType != AsyncFileSystem::Temporary &&
-      fileSystemType != AsyncFileSystem::Persistent &&
-      fileSystemType != AsyncFileSystem::External) {
+  if (!AsyncFileSystem::isValidType(fileSystemType)) {
     DOMFileSystem::scheduleCallback(
         document, errorCallback,
         FileError::create(FileError::INVALID_MODIFICATION_ERR));
@@ -785,7 +782,7 @@ void DOMWindow::webkitResolveLocalFileSystemURL(
   AsyncFileSystem::Type type;
   String filePath;
   if (!completedURL.isValid() ||
-      !DOMFileSystemBase::crackFileSystemURL(completedURL, type, filePath)) {
+      !AsyncFileSystem::crackFileSystemURL(completedURL, type, filePath)) {
     DOMFileSystem::scheduleCallback(document, errorCallback,
                                     FileError::create(FileError::ENCODING_ERR));
     return;
@@ -795,10 +792,6 @@ void DOMWindow::webkitResolveLocalFileSystemURL(
       document, type, ResolveURICallbacks::create(
                           successCallback, errorCallback, document, filePath));
 }
-
-COMPILE_ASSERT(static_cast<int>(DOMWindow::EXTERNAL) ==
-                   static_cast<int>(AsyncFileSystem::External),
-               enum_mismatch);
 
 COMPILE_ASSERT(static_cast<int>(DOMWindow::TEMPORARY) ==
                    static_cast<int>(AsyncFileSystem::Temporary),

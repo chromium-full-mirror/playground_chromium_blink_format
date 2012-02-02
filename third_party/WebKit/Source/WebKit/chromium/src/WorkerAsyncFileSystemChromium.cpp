@@ -61,13 +61,10 @@ WorkerAsyncFileSystemChromium::WorkerAsyncFileSystemChromium(
     AsyncFileSystem::Type type,
     const WebKit::WebURL& rootURL,
     bool synchronous)
-    : AsyncFileSystem(type),
+    : AsyncFileSystemChromium(type, rootURL),
       m_scriptExecutionContext(context),
-      m_webFileSystem(webKitPlatformSupport()->fileSystem()),
       m_workerContext(static_cast<WorkerContext*>(context)),
-      m_synchronous(synchronous),
-      m_filesystemRootURL(rootURL) {
-  ASSERT(m_webFileSystem);
+      m_synchronous(synchronous) {
   ASSERT(m_scriptExecutionContext->isWorkerContext());
 
   WorkerLoaderProxy* workerLoaderProxy =
@@ -274,16 +271,6 @@ WorkerAsyncFileSystemChromium::createWorkerFileSystemCallbacksBridge(
       m_worker, m_scriptExecutionContext,
       new WebKit::WebFileSystemCallbacksImpl(callbacks));
   return m_bridgeForCurrentOperation;
-}
-
-KURL WorkerAsyncFileSystemChromium::virtualPathToFileSystemURL(
-    const String& virtualPath) const {
-  ASSERT(!m_filesystemRootURL.isEmpty());
-  KURL url = m_filesystemRootURL;
-  // Remove the extra leading slash.
-  url.setPath(url.path() +
-              encodeWithURLEscapeSequences(virtualPath.substring(1)));
-  return url;
 }
 
 }  // namespace WebCore

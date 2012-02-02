@@ -154,7 +154,6 @@ class WorkerContext : public RefCounted<WorkerContext>,
   enum FileSystemType {
     TEMPORARY,
     PERSISTENT,
-    EXTERNAL,
   };
   void webkitRequestFileSystem(int type,
                                long long size,

@@ -54,6 +54,7 @@ class AsyncFileSystemChromium : public AsyncFileSystem {
 
   virtual ~AsyncFileSystemChromium();
 
+  virtual String toURL(const String& originString, const String& fullPath);
   virtual void move(const String& sourcePath,
                     const String& destinationPath,
                     PassOwnPtr<AsyncFileSystemCallbacks>);
@@ -81,7 +82,7 @@ class AsyncFileSystemChromium : public AsyncFileSystem {
                             const String& path,
                             PassOwnPtr<AsyncFileSystemCallbacks>);
 
- private:
+ protected:
   AsyncFileSystemChromium(AsyncFileSystem::Type, const KURL& rootURL);
   WebKit::WebFileSystem* m_webFileSystem;
 
