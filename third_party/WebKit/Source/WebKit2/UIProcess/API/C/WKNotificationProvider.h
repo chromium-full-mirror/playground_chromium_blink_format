@@ -51,6 +51,9 @@ typedef void (*WKNotificationProviderRemoveNotificationManagerCallback)(
 typedef WKDictionaryRef (
     *WKNotificationProviderNotificationPermissionsCallback)(
     const void* clientInfo);
+typedef void (*WKNotificationProviderClearNotificationsCallback)(
+    WKArrayRef notificationIDs,
+    const void* clientInfo);
 
 struct WKNotificationProvider {
   int version;
@@ -62,6 +65,7 @@ struct WKNotificationProvider {
   WKNotificationProviderRemoveNotificationManagerCallback
       removeNotificationManager;
   WKNotificationProviderNotificationPermissionsCallback notificationPermissions;
+  WKNotificationProviderClearNotificationsCallback clearNotifications;
 };
 typedef struct WKNotificationProvider WKNotificationProvider;
 

@@ -33,6 +33,7 @@
 #include "WebNotification.h"
 #include "WebNotificationManagerProxyMessages.h"
 #include "WebPageProxyMessages.h"
+#include <WebCore/Document.h>
 #include <WebCore/Notification.h>
 #include <WebCore/Page.h>
 #include <WebCore/ScriptExecutionContext.h>
@@ -112,14 +113,26 @@ bool WebNotificationManager::show(Notification* notification, WebPage* page) {
   m_notificationMap.set(notification, notificationID);
   m_notificationIDMap.set(notificationID, notification);
 
+  NotificationContextMap::iterator it =
+      m_notificationContextMap.find(notification->scriptExecutionContext());
+  if (it == m_notificationContextMap.end()) {
+    pair<NotificationContextMap::iterator, bool> addedPair =
+        m_notificationContextMap.add(notification->scriptExecutionContext(),
+                                     Vector<uint64_t>());
+    it = addedPair.first;
+  }
+  it->second.append(notificationID);
+
   m_process->connection()->send(
       Messages::WebPageProxy::ShowNotification(
           notification->contents().title, notification->contents().body,
           notification->scriptExecutionContext()->securityOrigin()->toString(),
           notificationID),
       page->pageID());
-#endif
   return true;
+#else
+  return false;
+#endif
 }
 
 void WebNotificationManager::cancel(Notification* notification, WebPage* page) {
@@ -134,6 +147,21 @@ void WebNotificationManager::cancel(Notification* notification, WebPage* page) {
   m_process->connection()->send(
       Messages::WebNotificationManagerProxy::Cancel(notificationID),
       page->pageID());
+#endif
+}
+
+void WebNotificationManager::clearNotifications(
+    WebCore::ScriptExecutionContext* context,
+    WebPage* page) {
+#if ENABLE(NOTIFICATIONS)
+  NotificationContextMap::iterator it = m_notificationContextMap.find(context);
+  if (it == m_notificationContextMap.end())
+    return;
+
+  m_process->connection()->send(
+      Messages::WebNotificationManagerProxy::ClearNotifications(it->second),
+      page->pageID());
+  m_notificationContextMap.remove(it);
 #endif
 }
 
@@ -190,6 +218,13 @@ void WebNotificationManager::didCloseNotifications(
     RefPtr<Notification> notification = m_notificationIDMap.get(notificationID);
     if (!notification)
       continue;
+
+    NotificationContextMap::iterator it =
+        m_notificationContextMap.find(notification->scriptExecutionContext());
+    ASSERT(it != m_notificationContextMap.end());
+    size_t index = it->second.find(notificationID);
+    ASSERT(index != notFound);
+    it->second.remove(index);
 
     notification->dispatchCloseEvent();
   }

@@ -158,6 +158,8 @@ void WebDesktopNotificationsDelegate::notificationObjectDestroyed(
         NotificationCOMWrapper::create(object));
 }
 
+void WebDesktopNotificationsDelegate::notificationControllerDestroyed() {}
+
 void WebDesktopNotificationsDelegate::requestPermission(
     SecurityOrigin* origin,
     PassRefPtr<VoidCallback> callback) {
@@ -165,6 +167,9 @@ void WebDesktopNotificationsDelegate::requestPermission(
   if (hasNotificationDelegate())
     notificationDelegate()->requestNotificationPermission(org);
 }
+
+void WebDesktopNotificationsDelegate::cancelRequestsForPermission(
+    ScriptExecutionContext* context) {}
 
 NotificationPresenter::Permission
 WebDesktopNotificationsDelegate::checkPermission(const KURL& url) {
