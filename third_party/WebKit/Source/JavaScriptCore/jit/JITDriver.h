@@ -58,10 +58,6 @@ inline bool jitCompileIfAppropriate(JSGlobalData& globalData,
     }
     jitCode = JIT::compile(&globalData, codeBlock.get());
   }
-#if !ENABLE(OPCODE_SAMPLING)
-  if (!BytecodeGenerator::dumpsGeneratedCode())
-    codeBlock->handleBytecodeDiscardingOpportunity();
-#endif
   codeBlock->setJITCode(jitCode, MacroAssemblerCodePtr());
 
   return true;
@@ -94,10 +90,6 @@ inline bool jitCompileFunctionIfAppropriate(
     jitCode =
         JIT::compile(&globalData, codeBlock.get(), &jitCodeWithArityCheck);
   }
-#if !ENABLE(OPCODE_SAMPLING)
-  if (!BytecodeGenerator::dumpsGeneratedCode())
-    codeBlock->handleBytecodeDiscardingOpportunity();
-#endif
 
   codeBlock->setJITCode(jitCode, jitCodeWithArityCheck);
 
