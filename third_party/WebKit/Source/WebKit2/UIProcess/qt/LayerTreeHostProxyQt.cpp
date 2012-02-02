@@ -172,7 +172,8 @@ LayerTreeHostProxy::~LayerTreeHostProxy() {}
 // This function needs to be reentrant.
 void LayerTreeHostProxy::paintToCurrentGLContext(
     const TransformationMatrix& matrix,
-    float opacity) {
+    float opacity,
+    const FloatRect& clipRect) {
   if (!m_textureMapper)
     m_textureMapper = TextureMapperGL::create();
   ASSERT(dynamic_cast<TextureMapperGL*>(m_textureMapper.get()));
@@ -193,6 +194,7 @@ void LayerTreeHostProxy::paintToCurrentGLContext(
   node->setTextureMapper(m_textureMapper.get());
   m_textureMapper->beginPainting();
   m_textureMapper->bindSurface(0);
+  m_textureMapper->beginClip(TransformationMatrix(), clipRect);
 
   if (currentRootLayer->opacity() != opacity ||
       currentRootLayer->transform() != matrix) {
@@ -202,6 +204,7 @@ void LayerTreeHostProxy::paintToCurrentGLContext(
   }
 
   node->paint();
+  m_textureMapper->endClip();
   m_textureMapper->endPainting();
 
   if (node->descendantsOrSelfHaveRunningAnimations()) {

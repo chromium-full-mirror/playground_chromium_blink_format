@@ -92,7 +92,8 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
   virtual void setVisibleContentRectTrajectoryVector(
       const WebCore::FloatPoint&);
   virtual void paintToCurrentGLContext(const WebCore::TransformationMatrix&,
-                                       float opacity);
+                                       float opacity,
+                                       const WebCore::FloatRect&);
   virtual void paintLayerTree(BackingStore::PlatformGraphicsContext);
   void didReceiveLayerTreeHostProxyMessage(CoreIPC::Connection*,
                                            CoreIPC::MessageID,

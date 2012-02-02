@@ -93,7 +93,8 @@ class DrawingAreaProxy {
   virtual WebCore::IntRect contentsRect() const;
   virtual bool isBackingStoreReady() const { return true; }
   virtual void paintToCurrentGLContext(const WebCore::TransformationMatrix&,
-                                       float opacity) {}
+                                       float,
+                                       const WebCore::FloatRect&) {}
   virtual void paintLayerTree(BackingStore::PlatformGraphicsContext) {}
   LayerTreeHostProxy* layerTreeHostProxy() const {
     return m_layerTreeHostProxy.get();

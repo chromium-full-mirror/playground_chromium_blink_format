@@ -411,9 +411,10 @@ void DrawingAreaProxyImpl::paintLayerTree(
 
 void DrawingAreaProxyImpl::paintToCurrentGLContext(
     const TransformationMatrix& matrix,
-    float opacity) {
+    float opacity,
+    const FloatRect& clipRect) {
   if (m_layerTreeHostProxy)
-    m_layerTreeHostProxy->paintToCurrentGLContext(matrix, opacity);
+    m_layerTreeHostProxy->paintToCurrentGLContext(matrix, opacity, clipRect);
 }
 #endif
 

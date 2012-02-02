@@ -54,7 +54,9 @@ class LayerTreeHostProxy : public WebCore::GraphicsLayerClient {
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
-  void paintToCurrentGLContext(const WebCore::TransformationMatrix&, float);
+  void paintToCurrentGLContext(const WebCore::TransformationMatrix&,
+                               float,
+                               const WebCore::FloatRect&);
   void paintToGraphicsContext(BackingStore::PlatformGraphicsContext);
   void purgeGLResources();
   void setVisibleContentsRectAndScale(const WebCore::IntRect&, float);
