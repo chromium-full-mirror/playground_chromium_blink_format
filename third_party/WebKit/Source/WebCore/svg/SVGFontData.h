@@ -76,9 +76,6 @@ class SVGFontData : public SimpleFontData::AdditionalFontData {
                         UChar* buffer,
                         const SimpleFontData*) const;
 
-  String createStringWithMirroredCharacters(const UChar* characters,
-                                            unsigned length) const;
-
   // Ths SVGFontFaceElement is kept alive --
   // 1) in the external font case: by the CSSFontFaceSource, which holds a
   // reference to the external SVG document

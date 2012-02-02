@@ -97,7 +97,7 @@ static inline SVGGlyph::ArabicForm processArabicFormDetection(
 }
 
 Vector<SVGGlyph::ArabicForm> charactersWithArabicForm(const String& input,
-                                                      bool rtl) {
+                                                      bool mirror) {
   Vector<SVGGlyph::ArabicForm> forms;
   unsigned length = input.length();
 
@@ -115,7 +115,7 @@ Vector<SVGGlyph::ArabicForm> charactersWithArabicForm(const String& input,
   bool lastCharShapesRight = false;
 
   // Start identifying arabic forms
-  if (rtl) {
+  if (mirror) {
     for (int i = length - 1; i >= 0; --i)
       forms.prepend(processArabicFormDetection(
           input[i], lastCharShapesRight, forms.isEmpty() ? 0 : &forms.first()));
