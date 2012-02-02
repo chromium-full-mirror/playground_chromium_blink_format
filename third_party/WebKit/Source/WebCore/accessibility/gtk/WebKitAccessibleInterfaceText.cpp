@@ -106,8 +106,15 @@ static gchar* textForRenderer(RenderObject* renderer) {
       // If the next sibling is a BR, we'll add the newline when we examine that
       // child.
       if (!box->nextOnLineExists() &&
-          (!object->nextSibling() || !object->nextSibling()->isBR()))
+          !(object->nextSibling() && object->nextSibling()->isBR())) {
+        // If there was a '\n' in the last position of the
+        // current text box, it would have been converted to a
+        // space in String::replace(), so remove it first.
+        if (renderText->characters()[box->end()] == '\n')
+          g_string_erase(resultText, resultText->len - 1, -1);
+
         g_string_append(resultText, "\n");
+      }
       box = box->nextTextBox();
     }
   }
