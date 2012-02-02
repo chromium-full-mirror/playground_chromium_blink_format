@@ -1022,6 +1022,8 @@ JSValue Interpreter::execute(ProgramExecutable* program,
   Vector<JSONPData> JSONPData;
   bool parseResult;
   const UString programSource = program->source().toString();
+  if (programSource.isNull())
+    return jsUndefined();
   if (programSource.is8Bit()) {
     LiteralParser<LChar> literalParser(callFrame, programSource.characters8(),
                                        programSource.length(), JSONP);
