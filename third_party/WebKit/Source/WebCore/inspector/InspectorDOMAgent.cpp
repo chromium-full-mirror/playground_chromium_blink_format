@@ -532,7 +532,7 @@ void InspectorDOMAgent::setAttributesAsText(ErrorString* errorString,
     return;
   }
 
-  const NamedNodeMap* attrMap = toHTMLElement(child)->attributes(true);
+  const NamedNodeMap* attrMap = toHTMLElement(child)->updatedAttributes();
   if (!attrMap && name) {
     element->removeAttribute(*name);
     return;
@@ -804,7 +804,7 @@ void InspectorDOMAgent::performSearch(ErrorString*,
           }
           // Go through all attributes and serialize them.
           const NamedNodeMap* attrMap =
-              static_cast<Element*>(node)->attributes(true);
+              static_cast<Element*>(node)->updatedAttributes();
           if (!attrMap)
             break;
 
@@ -1206,7 +1206,7 @@ PassRefPtr<InspectorArray> InspectorDOMAgent::buildArrayForElementAttributes(
     Element* element) {
   RefPtr<InspectorArray> attributesValue = InspectorArray::create();
   // Go through all attributes and serialize them.
-  const NamedNodeMap* attrMap = element->attributes(true);
+  const NamedNodeMap* attrMap = element->updatedAttributes();
   if (!attrMap)
     return attributesValue.release();
   unsigned numAttrs = attrMap->length();

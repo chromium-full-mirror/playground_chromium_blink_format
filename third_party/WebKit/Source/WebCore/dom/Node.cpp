@@ -1726,14 +1726,16 @@ bool Node::isEqualNode(Node* other) const {
   if (nodeValue() != other->nodeValue())
     return false;
 
-  NamedNodeMap* attributes = this->attributes();
-  NamedNodeMap* otherAttributes = other->attributes();
+  if (isElementNode()) {
+    NamedNodeMap* attributes = toElement(this)->updatedAttributes();
+    NamedNodeMap* otherAttributes = toElement(other)->updatedAttributes();
 
-  if (!attributes && otherAttributes)
-    return false;
+    if (attributes && !attributes->mapsEquivalent(otherAttributes))
+      return false;
 
-  if (attributes && !attributes->mapsEquivalent(otherAttributes))
-    return false;
+    if (otherAttributes && !otherAttributes->mapsEquivalent(attributes))
+      return false;
+  }
 
   Node* child = firstChild();
   Node* otherChild = other->firstChild();
@@ -1795,9 +1797,7 @@ bool Node::isDefaultNamespace(
       if (elem->prefix().isNull())
         return elem->namespaceURI() == namespaceURI;
 
-      if (elem->hasAttributes()) {
-        NamedNodeMap* attrs = elem->attributes();
-
+      if (NamedNodeMap* attrs = elem->updatedAttributes()) {
         for (unsigned i = 0; i < attrs->length(); i++) {
           Attribute* attr = attrs->attributeItem(i);
 
@@ -1882,9 +1882,7 @@ String Node::lookupNamespaceURI(const String& prefix) const {
       if (!elem->namespaceURI().isNull() && elem->prefix() == prefix)
         return elem->namespaceURI();
 
-      if (elem->hasAttributes()) {
-        NamedNodeMap* attrs = elem->attributes();
-
+      if (NamedNodeMap* attrs = elem->updatedAttributes()) {
         for (unsigned i = 0; i < attrs->length(); i++) {
           Attribute* attr = attrs->attributeItem(i);
 
@@ -1938,9 +1936,7 @@ String Node::lookupNamespacePrefix(const AtomicString& _namespaceURI,
   if (originalElement->lookupNamespaceURI(prefix()) == _namespaceURI)
     return prefix();
 
-  if (hasAttributes()) {
-    NamedNodeMap* attrs = attributes();
-
+  if (NamedNodeMap* attrs = toElement(this)->updatedAttributes()) {
     for (unsigned i = 0; i < attrs->length(); i++) {
       Attribute* attr = attrs->attributeItem(i);
 
@@ -2091,7 +2087,7 @@ unsigned short Node::compareDocumentPosition(Node* otherNode) {
     // We are comparing two attributes on the same node.  Crawl our attribute
     // map
     // and see which one we hit first.
-    NamedNodeMap* map = attr1->ownerElement()->attributes(true);
+    NamedNodeMap* map = attr1->ownerElement()->updatedAttributes();
     unsigned length = map->length();
     for (unsigned i = 0; i < length; ++i) {
       // If neither of the two determining nodes is a child node and nodeType is

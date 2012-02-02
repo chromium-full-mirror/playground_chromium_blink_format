@@ -585,7 +585,7 @@ XMLDocumentParser::XMLDocumentParser(
 
   for (; !elemStack.isEmpty(); elemStack.removeLast()) {
     Element* element = elemStack.last();
-    if (NamedNodeMap* attrs = element->attributes()) {
+    if (NamedNodeMap* attrs = element->updatedAttributes()) {
       for (unsigned i = 0; i < attrs->length(); i++) {
         Attribute* attr = attrs->attributeItem(i);
         if (attr->localName() == xmlnsAtom)

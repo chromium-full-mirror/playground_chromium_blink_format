@@ -312,8 +312,7 @@ bool CompositeEditCommand::isRemovableBlock(const Node* node) {
       !node->hasTagName(divTag))
     return false;
 
-  const NamedNodeMap* attributeMap = node->attributes();
-  if (!attributeMap || attributeMap->isEmpty())
+  if (!node->isElementNode() || !toElement(node)->hasAttributes())
     return true;
 
   return false;

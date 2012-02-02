@@ -236,7 +236,11 @@ class Element : public ContainerNode {
 
   void setBooleanAttribute(const QualifiedName& name, bool);
 
-  NamedNodeMap* attributes(bool readonly = false) const;
+  // For exposing to DOM only.
+  NamedNodeMap* attributes() const { return ensureUpdatedAttributes(); }
+
+  NamedNodeMap* ensureUpdatedAttributes() const;
+  NamedNodeMap* updatedAttributes() const;
 
   // This method is called whenever an attribute is added, changed or removed.
   virtual void attributeChanged(Attribute*, bool preserveDecls = false);
@@ -246,13 +250,13 @@ class Element : public ContainerNode {
                              FragmentScriptingPermission);
 
   NamedNodeMap* attributeMap() const { return m_attributeMap.get(); }
-  NamedNodeMap* ensureAttributeMap();
+  NamedNodeMap* ensureAttributeMap() const;
 
   ElementAttributeData* attributeData() const {
     return m_attributeMap ? m_attributeMap->attributeData() : 0;
   }
   ElementAttributeData* ensureAttributeData() const {
-    return attributes()->attributeData();
+    return ensureUpdatedAttributes()->attributeData();
   }
 
   void setAttributesFromElement(const Element&);
@@ -444,6 +448,8 @@ class Element : public ContainerNode {
   HTMLCollection* ensureCachedHTMLCollection(CollectionType);
 
  private:
+  void updateInvalidAttributes() const;
+
   void scrollByUnits(int units, ScrollGranularity);
 
   virtual void setPrefix(const AtomicString&, ExceptionCode&);
@@ -540,23 +546,19 @@ inline Element* Node::parentElement() const {
   return parent && parent->isElementNode() ? toElement(parent) : 0;
 }
 
-inline NamedNodeMap* Element::attributes(bool readonly) const {
-  if (!isStyleAttributeValid())
-    updateStyleAttribute();
+inline NamedNodeMap* Element::ensureUpdatedAttributes() const {
+  updateInvalidAttributes();
+  return ensureAttributeMap();
+}
 
-#if ENABLE(SVG)
-  if (!areSVGAttributesValid())
-    updateAnimatedSVGAttribute(anyQName());
-#endif
-
-  if (!readonly && !m_attributeMap)
-    createAttributeMap();
+inline NamedNodeMap* Element::updatedAttributes() const {
+  updateInvalidAttributes();
   return m_attributeMap.get();
 }
 
 inline void Element::setAttributesFromElement(const Element& other) {
-  if (NamedNodeMap* attributeMap = other.attributes(true))
-    attributes(false)->setAttributes(*attributeMap);
+  if (NamedNodeMap* attributeMap = other.updatedAttributes())
+    ensureUpdatedAttributes()->setAttributes(*attributeMap);
 }
 
 inline void Element::updateName(const AtomicString& oldName,
@@ -636,10 +638,20 @@ inline void Element::setIdAttribute(const AtomicString& value) {
   setAttribute(document()->idAttributeName(), value);
 }
 
-inline NamedNodeMap* Element::ensureAttributeMap() {
+inline NamedNodeMap* Element::ensureAttributeMap() const {
   if (!m_attributeMap)
     createAttributeMap();
   return m_attributeMap.get();
+}
+
+inline void Element::updateInvalidAttributes() const {
+  if (!isStyleAttributeValid())
+    updateStyleAttribute();
+
+#if ENABLE(SVG)
+  if (!areSVGAttributesValid())
+    updateAnimatedSVGAttribute(anyQName());
+#endif
 }
 
 inline Element* firstElementChild(const ContainerNode* container) {
