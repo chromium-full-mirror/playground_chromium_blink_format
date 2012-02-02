@@ -928,15 +928,13 @@ inline ThrowNode::ThrowNode(int lineNumber, ExpressionNode* expr)
 inline TryNode::TryNode(int lineNumber,
                         StatementNode* tryBlock,
                         const Identifier& exceptionIdent,
-                        bool catchHasEval,
                         StatementNode* catchBlock,
                         StatementNode* finallyBlock)
     : StatementNode(lineNumber),
       m_tryBlock(tryBlock),
       m_exceptionIdent(exceptionIdent),
       m_catchBlock(catchBlock),
-      m_finallyBlock(finallyBlock),
-      m_catchHasEval(catchHasEval) {}
+      m_finallyBlock(finallyBlock) {}
 
 inline ParameterNode::ParameterNode(const Identifier& ident)
     : m_ident(ident), m_next(0) {}

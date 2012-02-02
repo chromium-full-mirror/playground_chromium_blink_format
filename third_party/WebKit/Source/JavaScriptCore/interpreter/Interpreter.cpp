@@ -1545,7 +1545,8 @@ JSValue Interpreter::execute(EvalExecutable* eval,
   JSObject* variableObject;
   for (ScopeChainNode* node = scopeChain;; node = node->next.get()) {
     ASSERT(node);
-    if (node->object->isVariableObject()) {
+    if (node->object->isVariableObject() &&
+        !node->object->isStaticScopeObject()) {
       variableObject = static_cast<JSVariableObject*>(node->object.get());
       break;
     }

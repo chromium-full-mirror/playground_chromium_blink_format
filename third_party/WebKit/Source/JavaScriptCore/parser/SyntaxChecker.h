@@ -294,14 +294,7 @@ class SyntaxChecker {
   int createContinueStatement(int, const Identifier*, int, int, int, int) {
     return 1;
   }
-  int createTryStatement(int,
-                         int,
-                         const Identifier*,
-                         bool,
-                         int,
-                         int,
-                         int,
-                         int) {
+  int createTryStatement(int, int, const Identifier*, int, int, int, int) {
     return 1;
   }
   int createSwitchStatement(int, int, int, int, int, int, int) { return 1; }

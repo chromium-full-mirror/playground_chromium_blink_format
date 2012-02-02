@@ -670,7 +670,6 @@ TreeStatement Parser<LexerType>::parseTryStatement(TreeBuilder& context) {
   ASSERT(match(TRY));
   TreeStatement tryBlock = 0;
   const Identifier* ident = &m_globalData->propertyNames->nullIdentifier;
-  bool catchHasEval = false;
   TreeStatement catchBlock = 0;
   TreeStatement finallyBlock = 0;
   int firstLine = tokenLine();
@@ -695,11 +694,9 @@ TreeStatement Parser<LexerType>::parseTryStatement(TreeBuilder& context) {
     catchScope->preventNewDecls();
     consumeOrFail(CLOSEPAREN);
     matchOrFail(OPENBRACE);
-    int initialEvalCount = context.evalCount();
     catchBlock = parseBlockStatement(context);
     failIfFalseWithMessage(catchBlock,
                            "'try' must have a catch or finally block");
-    catchHasEval = initialEvalCount != context.evalCount();
     failIfFalse(popScope(catchScope, TreeBuilder::NeedsFreeVariableInfo));
   }
 
@@ -711,8 +708,8 @@ TreeStatement Parser<LexerType>::parseTryStatement(TreeBuilder& context) {
   }
   failIfFalse(catchBlock || finallyBlock);
   return context.createTryStatement(m_lexer->lastLineNumber(), tryBlock, ident,
-                                    catchHasEval, catchBlock, finallyBlock,
-                                    firstLine, lastLine);
+                                    catchBlock, finallyBlock, firstLine,
+                                    lastLine);
 }
 
 template <typename LexerType>

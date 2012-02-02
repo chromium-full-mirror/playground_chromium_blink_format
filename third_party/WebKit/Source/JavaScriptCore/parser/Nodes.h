@@ -1652,7 +1652,6 @@ class TryNode : public StatementNode {
   TryNode(int,
           StatementNode* tryBlock,
           const Identifier& exceptionIdent,
-          bool catchHasEval,
           StatementNode* catchBlock,
           StatementNode* finallyBlock);
 
@@ -1663,7 +1662,6 @@ class TryNode : public StatementNode {
   const Identifier& m_exceptionIdent;
   StatementNode* m_catchBlock;
   StatementNode* m_finallyBlock;
-  bool m_catchHasEval;
 };
 
 class ParameterNode : public ParserArenaFreeable {
