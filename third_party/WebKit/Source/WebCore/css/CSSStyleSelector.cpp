@@ -2749,7 +2749,7 @@ static inline bool isInsideRegionRule(
     CSSMutableStyleDeclaration* styleDeclaration) {
   ASSERT(styleDeclaration);
 
-  CSSRule* parentRule = styleDeclaration->parentRule();
+  CSSRule* parentRule = styleDeclaration->parentRuleInternal();
   while (parentRule) {
     if (parentRule->isRegionRule())
       return true;
@@ -2764,8 +2764,8 @@ void CSSStyleSelector::applyDeclaration(
     bool isImportant,
     bool inheritedOnly) {
   InspectorInstrumentationCookie cookie =
-      InspectorInstrumentation::willProcessRule(document(),
-                                                styleDeclaration->parentRule());
+      InspectorInstrumentation::willProcessRule(
+          document(), styleDeclaration->parentRuleInternal());
   bool styleDeclarationInsideRegionRule =
       m_regionForStyling ? isInsideRegionRule(styleDeclaration) : false;
 

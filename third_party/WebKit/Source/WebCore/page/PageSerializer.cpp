@@ -243,7 +243,7 @@ void PageSerializer::serializeFrame(Frame* frame) {
     // (typically background images).
     if (element->isStyledElement())
       retrieveResourcesForCSSDeclaration(
-          static_cast<StyledElement*>(element)->inlineStyleDecl());
+          static_cast<StyledElement*>(element)->inlineStyleDecl(), document);
 
     if (element->hasTagName(HTMLNames::imgTag)) {
       HTMLImageElement* imageElement = static_cast<HTMLImageElement*>(element);
@@ -282,10 +282,10 @@ void PageSerializer::serializeCSSStyleSheet(CSSStyleSheet* styleSheet,
       if (i < styleSheet->length() - 1)
         cssText.append("\n\n");
     }
+    Document* document = styleSheet->findDocument();
     // Some rules have resources associated with them that we need to retrieve.
     if (rule->isImportRule()) {
       CSSImportRule* importRule = static_cast<CSSImportRule*>(rule);
-      Document* document = styleSheet->findDocument();
       KURL importURL = document->completeURL(importRule->href());
       if (m_resourceURLs.contains(importURL))
         continue;
@@ -295,7 +295,7 @@ void PageSerializer::serializeCSSStyleSheet(CSSStyleSheet* styleSheet,
       // point if the actual otf/eot file can
       // be retrieved from the CSSFontFaceRule object.
     } else if (rule->isStyleRule())
-      retrieveResourcesForCSSRule(static_cast<CSSStyleRule*>(rule));
+      retrieveResourcesForCSSRule(static_cast<CSSStyleRule*>(rule), document);
   }
 
   if (url.isValid() && !m_resourceURLs.contains(url)) {
@@ -330,17 +330,16 @@ void PageSerializer::addImageToResources(CachedImage* image,
   m_resourceURLs.add(url);
 }
 
-void PageSerializer::retrieveResourcesForCSSRule(CSSStyleRule* rule) {
-  retrieveResourcesForCSSDeclaration(rule->declaration());
+void PageSerializer::retrieveResourcesForCSSRule(CSSStyleRule* rule,
+                                                 Document* document) {
+  retrieveResourcesForCSSDeclaration(rule->declaration(), document);
 }
 
 void PageSerializer::retrieveResourcesForCSSDeclaration(
-    CSSMutableStyleDeclaration* styleDeclaration) {
+    CSSMutableStyleDeclaration* styleDeclaration,
+    Document* document) {
   if (!styleDeclaration)
     return;
-
-  CSSStyleSheet* cssStyleSheet = styleDeclaration->parentStyleSheet();
-  ASSERT(cssStyleSheet);
 
   // The background-image and list-style-image (for ul or ol) are the CSS
   // properties
@@ -361,7 +360,6 @@ void PageSerializer::retrieveResourcesForCSSDeclaration(
     CachedImage* image =
         static_cast<StyleCachedImage*>(styleImage)->cachedImage();
 
-    Document* document = cssStyleSheet->findDocument();
     KURL url = document->completeURL(image->url());
     addImageToResources(image, 0, url);
   }

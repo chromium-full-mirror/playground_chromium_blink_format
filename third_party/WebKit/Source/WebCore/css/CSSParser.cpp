@@ -350,7 +350,7 @@ static bool parseColorValue(CSSMutableStyleDeclaration* declaration,
   }
 
   CSSStyleSheet* styleSheet =
-      contextStyleSheet ? contextStyleSheet : declaration->parentStyleSheet();
+      contextStyleSheet ? contextStyleSheet : declaration->contextStyleSheet();
   if (!styleSheet)
     return false;
   Document* document = styleSheet->findDocument();
@@ -487,7 +487,7 @@ static bool parseSimpleLengthValue(CSSMutableStyleDeclaration* declaration,
     return false;
 
   CSSStyleSheet* styleSheet =
-      contextStyleSheet ? contextStyleSheet : declaration->parentStyleSheet();
+      contextStyleSheet ? contextStyleSheet : declaration->contextStyleSheet();
   if (!styleSheet)
     return false;
   Document* document = styleSheet->findDocument();
@@ -542,7 +542,7 @@ bool CSSParser::parseValue(CSSMutableStyleDeclaration* declaration,
   if (contextStyleSheet)
     setStyleSheet(contextStyleSheet);
   else
-    setStyleSheet(declaration->parentStyleSheet());
+    setStyleSheet(declaration->contextStyleSheet());
 
   setupParser("@-webkit-value{", string, "} ");
 
@@ -652,7 +652,7 @@ bool CSSParser::parseDeclaration(CSSMutableStyleDeclaration* declaration,
   if (contextStyleSheet)
     setStyleSheet(contextStyleSheet);
   else
-    setStyleSheet(declaration->parentStyleSheet());
+    setStyleSheet(declaration->contextStyleSheet());
   if (styleSourceData) {
     m_currentRuleData = CSSRuleSourceData::create();
     m_currentRuleData->styleSourceData = CSSStyleSourceData::create();
