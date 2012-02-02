@@ -381,12 +381,6 @@ JSC::JSValue jsTestObjReflectedURLAttr(JSC::ExecState*,
 void setJSTestObjReflectedURLAttr(JSC::ExecState*,
                                   JSC::JSObject*,
                                   JSC::JSValue);
-JSC::JSValue jsTestObjReflectedNonEmptyURLAttr(JSC::ExecState*,
-                                               JSC::JSValue,
-                                               const JSC::Identifier&);
-void setJSTestObjReflectedNonEmptyURLAttr(JSC::ExecState*,
-                                          JSC::JSObject*,
-                                          JSC::JSValue);
 JSC::JSValue jsTestObjReflectedStringAttr(JSC::ExecState*,
                                           JSC::JSValue,
                                           const JSC::Identifier&);
@@ -411,12 +405,6 @@ JSC::JSValue jsTestObjReflectedCustomURLAttr(JSC::ExecState*,
 void setJSTestObjReflectedCustomURLAttr(JSC::ExecState*,
                                         JSC::JSObject*,
                                         JSC::JSValue);
-JSC::JSValue jsTestObjReflectedCustomNonEmptyURLAttr(JSC::ExecState*,
-                                                     JSC::JSValue,
-                                                     const JSC::Identifier&);
-void setJSTestObjReflectedCustomNonEmptyURLAttr(JSC::ExecState*,
-                                                JSC::JSObject*,
-                                                JSC::JSValue);
 JSC::JSValue jsTestObjAttrWithGetterException(JSC::ExecState*,
                                               JSC::JSValue,
                                               const JSC::Identifier&);

@@ -139,10 +139,6 @@ static const HashTableValue JSTestObjTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjReflectedURLAttr),
      (intptr_t)setJSTestObjReflectedURLAttr, NoIntrinsic},
-    {"reflectedNonEmptyURLAttr", DontDelete,
-     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
-         jsTestObjReflectedNonEmptyURLAttr),
-     (intptr_t)setJSTestObjReflectedNonEmptyURLAttr, NoIntrinsic},
     {"reflectedStringAttr", DontDelete,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjReflectedStringAttr),
@@ -159,10 +155,6 @@ static const HashTableValue JSTestObjTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjReflectedCustomURLAttr),
      (intptr_t)setJSTestObjReflectedCustomURLAttr, NoIntrinsic},
-    {"reflectedCustomNonEmptyURLAttr", DontDelete,
-     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
-         jsTestObjReflectedCustomNonEmptyURLAttr),
-     (intptr_t)setJSTestObjReflectedCustomNonEmptyURLAttr, NoIntrinsic},
     {"attrWithGetterException", DontDelete,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjAttrWithGetterException),
@@ -897,18 +889,6 @@ JSValue jsTestObjReflectedURLAttr(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjReflectedNonEmptyURLAttr(ExecState* exec,
-                                          JSValue slotBase,
-                                          const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
-  UNUSED_PARAM(exec);
-  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  JSValue result =
-      jsString(exec, impl->getNonEmptyURLAttribute(
-                         WebCore::HTMLNames::reflectednonemptyurlattrAttr));
-  return result;
-}
-
 JSValue jsTestObjReflectedStringAttr(ExecState* exec,
                                      JSValue slotBase,
                                      const Identifier&) {
@@ -952,18 +932,6 @@ JSValue jsTestObjReflectedCustomURLAttr(ExecState* exec,
   JSValue result = jsString(
       exec,
       impl->getURLAttribute(WebCore::HTMLNames::customContentURLAttrAttr));
-  return result;
-}
-
-JSValue jsTestObjReflectedCustomNonEmptyURLAttr(ExecState* exec,
-                                                JSValue slotBase,
-                                                const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
-  UNUSED_PARAM(exec);
-  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  JSValue result =
-      jsString(exec, impl->getNonEmptyURLAttribute(
-                         WebCore::HTMLNames::customContentNonEmptyURLAttrAttr));
   return result;
 }
 
@@ -1390,15 +1358,6 @@ void setJSTestObjReflectedURLAttr(ExecState* exec,
                      valueToStringWithNullCheck(exec, value));
 }
 
-void setJSTestObjReflectedNonEmptyURLAttr(ExecState* exec,
-                                          JSObject* thisObject,
-                                          JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
-  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  impl->setAttribute(WebCore::HTMLNames::reflectednonemptyurlattrAttr,
-                     valueToStringWithNullCheck(exec, value));
-}
-
 void setJSTestObjReflectedStringAttr(ExecState* exec,
                                      JSObject* thisObject,
                                      JSValue value) {
@@ -1432,15 +1391,6 @@ void setJSTestObjReflectedCustomURLAttr(ExecState* exec,
   JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setAttribute(WebCore::HTMLNames::customContentURLAttrAttr,
-                     valueToStringWithNullCheck(exec, value));
-}
-
-void setJSTestObjReflectedCustomNonEmptyURLAttr(ExecState* exec,
-                                                JSObject* thisObject,
-                                                JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
-  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  impl->setAttribute(WebCore::HTMLNames::customContentNonEmptyURLAttrAttr,
                      valueToStringWithNullCheck(exec, value));
 }
 

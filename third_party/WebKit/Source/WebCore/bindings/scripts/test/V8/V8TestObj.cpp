@@ -377,26 +377,6 @@ static void reflectedURLAttrAttrSetter(v8::Local<v8::String> name,
   return;
 }
 
-static v8::Handle<v8::Value> reflectedNonEmptyURLAttrAttrGetter(
-    v8::Local<v8::String> name,
-    const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedNonEmptyURLAttr._get");
-  TestObj* imp = V8TestObj::toNative(info.Holder());
-  return v8String(imp->getNonEmptyURLAttribute(
-      WebCore::HTMLNames::reflectednonemptyurlattrAttr));
-}
-
-static void reflectedNonEmptyURLAttrAttrSetter(v8::Local<v8::String> name,
-                                               v8::Local<v8::Value> value,
-                                               const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedNonEmptyURLAttr._set");
-  TestObj* imp = V8TestObj::toNative(info.Holder());
-  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK_VOID(V8Parameter<WithNullCheck>, v,
-                                             value);
-  imp->setAttribute(WebCore::HTMLNames::reflectednonemptyurlattrAttr, v);
-  return;
-}
-
 static v8::Handle<v8::Value> reflectedStringAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
@@ -474,27 +454,6 @@ static void reflectedCustomURLAttrAttrSetter(v8::Local<v8::String> name,
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK_VOID(V8Parameter<WithNullCheck>, v,
                                              value);
   imp->setAttribute(WebCore::HTMLNames::customContentURLAttrAttr, v);
-  return;
-}
-
-static v8::Handle<v8::Value> reflectedCustomNonEmptyURLAttrAttrGetter(
-    v8::Local<v8::String> name,
-    const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedCustomNonEmptyURLAttr._get");
-  TestObj* imp = V8TestObj::toNative(info.Holder());
-  return v8String(imp->getNonEmptyURLAttribute(
-      WebCore::HTMLNames::customContentNonEmptyURLAttrAttr));
-}
-
-static void reflectedCustomNonEmptyURLAttrAttrSetter(
-    v8::Local<v8::String> name,
-    v8::Local<v8::Value> value,
-    const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedCustomNonEmptyURLAttr._set");
-  TestObj* imp = V8TestObj::toNative(info.Holder());
-  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK_VOID(V8Parameter<WithNullCheck>, v,
-                                             value);
-  imp->setAttribute(WebCore::HTMLNames::customContentNonEmptyURLAttrAttr, v);
   return;
 }
 
@@ -1940,13 +1899,6 @@ static const BatchedAttribute TestObjAttrs[] = {
      TestObjInternal::reflectedURLAttrAttrSetter, 0 /* no data */,
      static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
-    // Attribute 'reflectedNonEmptyURLAttr' (Type: 'attribute' ExtAttr: 'URL
-    // NonEmpty Reflect')
-    {"reflectedNonEmptyURLAttr",
-     TestObjInternal::reflectedNonEmptyURLAttrAttrGetter,
-     TestObjInternal::reflectedNonEmptyURLAttrAttrSetter, 0 /* no data */,
-     static_cast<v8::AccessControl>(v8::DEFAULT),
-     static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
     // Attribute 'reflectedStringAttr' (Type: 'attribute' ExtAttr: 'Reflect')
     {"reflectedStringAttr", TestObjInternal::reflectedStringAttrAttrGetter,
      TestObjInternal::reflectedStringAttrAttrSetter, 0 /* no data */,
@@ -1971,13 +1923,6 @@ static const BatchedAttribute TestObjAttrs[] = {
     {"reflectedCustomURLAttr",
      TestObjInternal::reflectedCustomURLAttrAttrGetter,
      TestObjInternal::reflectedCustomURLAttrAttrSetter, 0 /* no data */,
-     static_cast<v8::AccessControl>(v8::DEFAULT),
-     static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
-    // Attribute 'reflectedCustomNonEmptyURLAttr' (Type: 'attribute' ExtAttr:
-    // 'URL NonEmpty Reflect')
-    {"reflectedCustomNonEmptyURLAttr",
-     TestObjInternal::reflectedCustomNonEmptyURLAttrAttrGetter,
-     TestObjInternal::reflectedCustomNonEmptyURLAttrAttrSetter, 0 /* no data */,
      static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
     // Attribute 'attrWithGetterException' (Type: 'attribute' ExtAttr: '')

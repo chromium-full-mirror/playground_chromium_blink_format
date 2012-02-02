@@ -801,28 +801,6 @@ void webkit_dom_test_obj_set_reflected_url_attr(WebKitDOMTestObj* self,
   item->setAttribute(WebCore::HTMLNames::reflectedurlattrAttr, converted_value);
 }
 
-gchar* webkit_dom_test_obj_get_reflected_non_empty_url_attr(
-    WebKitDOMTestObj* self) {
-  g_return_val_if_fail(self, 0);
-  WebCore::JSMainThreadNullState state;
-  WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(item->getNonEmptyURLAttribute(
-      WebCore::HTMLNames::reflectednonemptyurlattrAttr));
-  return res;
-}
-
-void webkit_dom_test_obj_set_reflected_non_empty_url_attr(
-    WebKitDOMTestObj* self,
-    const gchar* value) {
-  g_return_if_fail(self);
-  WebCore::JSMainThreadNullState state;
-  WebCore::TestObj* item = WebKit::core(self);
-  g_return_if_fail(value);
-  WTF::String converted_value = WTF::String::fromUTF8(value);
-  item->setAttribute(WebCore::HTMLNames::reflectednonemptyurlattrAttr,
-                     converted_value);
-}
-
 gchar* webkit_dom_test_obj_get_reflected_string_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
@@ -901,28 +879,6 @@ void webkit_dom_test_obj_set_reflected_custom_url_attr(WebKitDOMTestObj* self,
   g_return_if_fail(value);
   WTF::String converted_value = WTF::String::fromUTF8(value);
   item->setAttribute(WebCore::HTMLNames::customContentURLAttrAttr,
-                     converted_value);
-}
-
-gchar* webkit_dom_test_obj_get_reflected_custom_non_empty_url_attr(
-    WebKitDOMTestObj* self) {
-  g_return_val_if_fail(self, 0);
-  WebCore::JSMainThreadNullState state;
-  WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(item->getNonEmptyURLAttribute(
-      WebCore::HTMLNames::customContentNonEmptyURLAttrAttr));
-  return res;
-}
-
-void webkit_dom_test_obj_set_reflected_custom_non_empty_url_attr(
-    WebKitDOMTestObj* self,
-    const gchar* value) {
-  g_return_if_fail(self);
-  WebCore::JSMainThreadNullState state;
-  WebCore::TestObj* item = WebKit::core(self);
-  g_return_if_fail(value);
-  WTF::String converted_value = WTF::String::fromUTF8(value);
-  item->setAttribute(WebCore::HTMLNames::customContentNonEmptyURLAttrAttr,
                      converted_value);
 }
 
@@ -1374,12 +1330,10 @@ enum {
   PROP_REFLECTED_UNSIGNED_INTEGRAL_ATTR,
   PROP_REFLECTED_BOOLEAN_ATTR,
   PROP_REFLECTED_URL_ATTR,
-  PROP_REFLECTED_NON_EMPTY_URL_ATTR,
   PROP_REFLECTED_STRING_ATTR,
   PROP_REFLECTED_CUSTOM_INTEGRAL_ATTR,
   PROP_REFLECTED_CUSTOM_BOOLEAN_ATTR,
   PROP_REFLECTED_CUSTOM_URL_ATTR,
-  PROP_REFLECTED_CUSTOM_NON_EMPTY_URL_ATTR,
   PROP_ATTR_WITH_GETTER_EXCEPTION,
   PROP_ATTR_WITH_SETTER_EXCEPTION,
   PROP_STRING_ATTR_WITH_GETTER_EXCEPTION,
@@ -1480,11 +1434,6 @@ static void webkit_dom_test_obj_set_property(GObject* object,
                              WTF::String::fromUTF8(g_value_get_string(value)));
       break;
     }
-    case PROP_REFLECTED_NON_EMPTY_URL_ATTR: {
-      coreSelf->setAttribute(WebCore::HTMLNames::reflectednonemptyurlattrAttr,
-                             WTF::String::fromUTF8(g_value_get_string(value)));
-      break;
-    }
     case PROP_REFLECTED_STRING_ATTR: {
       coreSelf->setAttribute(WebCore::HTMLNames::customContentStringAttrAttr,
                              WTF::String::fromUTF8(g_value_get_string(value)));
@@ -1505,12 +1454,6 @@ static void webkit_dom_test_obj_set_property(GObject* object,
     case PROP_REFLECTED_CUSTOM_URL_ATTR: {
       coreSelf->setAttribute(WebCore::HTMLNames::customContentURLAttrAttr,
                              WTF::String::fromUTF8(g_value_get_string(value)));
-      break;
-    }
-    case PROP_REFLECTED_CUSTOM_NON_EMPTY_URL_ATTR: {
-      coreSelf->setAttribute(
-          WebCore::HTMLNames::customContentNonEmptyURLAttrAttr,
-          WTF::String::fromUTF8(g_value_get_string(value)));
       break;
     }
     case PROP_ATTR_WITH_GETTER_EXCEPTION: {
@@ -1661,12 +1604,6 @@ static void webkit_dom_test_obj_get_property(GObject* object,
                               WebCore::HTMLNames::reflectedurlattrAttr)));
       break;
     }
-    case PROP_REFLECTED_NON_EMPTY_URL_ATTR: {
-      g_value_take_string(
-          value, convertToUTF8String(coreSelf->getNonEmptyURLAttribute(
-                     WebCore::HTMLNames::reflectednonemptyurlattrAttr)));
-      break;
-    }
     case PROP_REFLECTED_STRING_ATTR: {
       g_value_take_string(
           value, convertToUTF8String(coreSelf->getAttribute(
@@ -1689,12 +1626,6 @@ static void webkit_dom_test_obj_get_property(GObject* object,
       g_value_take_string(value,
                           convertToUTF8String(coreSelf->getURLAttribute(
                               WebCore::HTMLNames::customContentURLAttrAttr)));
-      break;
-    }
-    case PROP_REFLECTED_CUSTOM_NON_EMPTY_URL_ATTR: {
-      g_value_take_string(
-          value, convertToUTF8String(coreSelf->getNonEmptyURLAttribute(
-                     WebCore::HTMLNames::customContentNonEmptyURLAttrAttr)));
       break;
     }
     case PROP_ATTR_WITH_GETTER_EXCEPTION: {
@@ -2020,21 +1951,6 @@ static void webkit_dom_test_obj_class_init(
           "",                                              /* default */
           WEBKIT_PARAM_READWRITE));
   g_object_class_install_property(
-      gobjectClass, PROP_REFLECTED_NON_EMPTY_URL_ATTR,
-      g_param_spec_string(
-          "reflected-non-empty-url-attr",          /* name */
-          "test_obj_reflected-non-empty-url-attr", /* short description */
-          "read-write  gchar* TestObj.reflected-non-empty-url-attr", /* longer -
-                                                                        could do
-                                                                        with
-                                                                        some
-                                                                        extra
-                                                                        doc
-                                                                        stuff
-                                                                        here */
-          "", /* default */
-          WEBKIT_PARAM_READWRITE));
-  g_object_class_install_property(
       gobjectClass, PROP_REFLECTED_STRING_ATTR,
       g_param_spec_string(
           "reflected-string-attr",          /* name */
@@ -2090,24 +2006,6 @@ static void webkit_dom_test_obj_class_init(
                                                                      */
           "",                                                     /* default */
           WEBKIT_PARAM_READWRITE));
-  g_object_class_install_property(gobjectClass,
-                                  PROP_REFLECTED_CUSTOM_NON_EMPTY_URL_ATTR,
-                                  g_param_spec_string("reflected-custom-non-"
-                                                      "empty-url-attr", /* name
-                                                                           */
-                                                      "test_obj_reflected-"
-                                                      "custom-non-empty-url-"
-                                                      "attr", /* short
-                                                                 description */
-                                                      "read-write  gchar* "
-                                                      "TestObj.reflected-"
-                                                      "custom-non-empty-url-"
-                                                      "attr", /* longer - could
-                                                                 do with some
-                                                                 extra doc stuff
-                                                                 here */
-                                                      "",     /* default */
-                                                      WEBKIT_PARAM_READWRITE));
   g_object_class_install_property(
       gobjectClass, PROP_ATTR_WITH_GETTER_EXCEPTION,
       g_param_spec_long(
