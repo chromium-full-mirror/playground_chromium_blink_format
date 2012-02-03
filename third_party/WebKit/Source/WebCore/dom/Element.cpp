@@ -1406,6 +1406,11 @@ void Element::childrenChanged(bool changedByParser,
   else
     checkForSiblingStyleChanges(this, renderStyle(), false, beforeChange,
                                 afterChange, childCountDelta);
+
+  if (hasRareData()) {
+    if (ShadowRoot* root = shadowRoot())
+      root->hostChildrenChanged();
+  }
 }
 
 void Element::beginParsingChildren() {
