@@ -156,8 +156,7 @@ class Interpreter {
                   int globalRegisterOffset);
 
   JSValue retrieveArgumentsFromVMCode(CallFrame*, JSFunction*) const;
-  JS_EXPORT_PRIVATE JSValue retrieveCallerFromVMCode(CallFrame*,
-                                                     JSFunction*) const;
+  JSValue retrieveCallerFromVMCode(CallFrame*, JSFunction*) const;
   JS_EXPORT_PRIVATE void retrieveLastCaller(CallFrame*,
                                             int& lineNumber,
                                             intptr_t& sourceID,
