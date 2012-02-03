@@ -101,6 +101,8 @@ class ScriptDebugServer {
   static void interruptAndRun(PassOwnPtr<Task>);
   void runPendingTasks();
 
+  bool isPaused();
+
  protected:
   ScriptDebugServer();
   ~ScriptDebugServer() {}
@@ -123,8 +125,6 @@ class ScriptDebugServer {
                               v8::Handle<v8::Object> sourceObject);
 
   void ensureDebuggerScriptCompiled();
-
-  bool isPaused();
 
   PauseOnExceptionsState m_pauseOnExceptionsState;
   OwnHandle<v8::Object> m_debuggerScript;

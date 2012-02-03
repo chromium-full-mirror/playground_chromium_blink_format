@@ -539,7 +539,8 @@ void MainResourceLoader::didFinishLoading(double finishTime) {
 #if !USE(CF)
   ASSERT(
       shouldLoadAsEmptyDocument(frameLoader()->activeDocumentLoader()->url()) ||
-      !defersLoading());
+      !defersLoading() ||
+      InspectorInstrumentation::isDebuggerPaused(m_frame.get()));
 #endif
 
   // The additional processing can do anything including possibly removing the
