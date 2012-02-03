@@ -28,8 +28,13 @@
 
 #if ENABLE(THREADED_SCROLLING)
 
+#include "GraphicsLayer.h"
 #include "IntRect.h"
 #include <wtf/PassOwnPtr.h>
+
+#if PLATFORM(MAC)
+#include <wtf/RetainPtr.h>
+#endif
 
 namespace WebCore {
 
@@ -46,13 +51,20 @@ class ScrollingTreeState {
   static PassOwnPtr<ScrollingTreeState> create();
   ~ScrollingTreeState();
 
-  enum ChangedProperty { ViewportRect = 1 << 0, ContentsSize = 1 << 1 };
+  enum ChangedProperty {
+    ViewportRect = 1 << 0,
+    ContentsSize = 1 << 1,
+    ScrollLayer = 1 << 2,
+  };
 
   const IntRect& viewportRect() const { return m_viewportRect; }
   void setViewportRect(const IntRect&);
 
   const IntSize& contentsSize() const { return m_contentsSize; }
   void setContentsSize(const IntSize&);
+
+  PlatformLayer* platformScrollLayer() const;
+  void setScrollLayer(const GraphicsLayer*);
 
  private:
   ScrollingTreeState();
@@ -61,6 +73,10 @@ class ScrollingTreeState {
 
   IntRect m_viewportRect;
   IntSize m_contentsSize;
+
+#if PLATFORM(MAC)
+  RetainPtr<PlatformLayer> m_platformScrollLayer;
+#endif
 };
 
 }  // namespace WebCore
