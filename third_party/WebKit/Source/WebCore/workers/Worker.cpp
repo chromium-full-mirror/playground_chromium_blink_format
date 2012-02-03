@@ -74,6 +74,7 @@ PassRefPtr<Worker> Worker::create(ScriptExecutionContext* context,
   worker->m_scriptLoader->loadAsynchronously(
       context, scriptURL, DenyCrossOriginRequests, worker.get());
 
+  worker->suspendIfNeeded();
   InspectorInstrumentation::didCreateWorker(context, worker->asID(),
                                             scriptURL.string(), false);
 
