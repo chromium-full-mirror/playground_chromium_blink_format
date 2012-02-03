@@ -819,7 +819,7 @@ QString QWebElement::styleProperty(const QString& name,
   if (!propID)
     return QString();
 
-  CSSMutableStyleDeclaration* style =
+  StylePropertySet* style =
       static_cast<StyledElement*>(m_element)->ensureInlineStyleDecl();
 
   if (strategy == InlineStyle)
@@ -885,7 +885,7 @@ void QWebElement::setStyleProperty(const QString& name, const QString& value) {
     return;
 
   int propID = cssPropertyID(name);
-  CSSMutableStyleDeclaration* style =
+  StylePropertySet* style =
       static_cast<StyledElement*>(m_element)->ensureInlineStyleDecl();
   if (!propID || !style)
     return;

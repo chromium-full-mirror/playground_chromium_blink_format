@@ -74,19 +74,17 @@ class StyledElement : public Element {
                                      Attribute*,
                                      CSSMappedAttributeDeclaration*);
 
-  virtual PassRefPtr<CSSMutableStyleDeclaration> additionalAttributeStyle() {
-    return 0;
-  }
+  virtual PassRefPtr<StylePropertySet> additionalAttributeStyle() { return 0; }
   void invalidateStyleAttribute();
 
-  CSSMutableStyleDeclaration* inlineStyleDecl() const {
+  StylePropertySet* inlineStyleDecl() const {
     return attributeMap() ? attributeMap()->inlineStyleDecl() : 0;
   }
-  CSSMutableStyleDeclaration* ensureInlineStyleDecl() {
+  StylePropertySet* ensureInlineStyleDecl() {
     return ensureAttributeMap()->ensureInlineStyleDecl();
   }
   virtual CSSStyleDeclaration* style() OVERRIDE {
-    return ensureInlineStyleDecl();
+    return ensureInlineStyleDecl()->ensureCSSStyleDeclaration();
   }
 
   const SpaceSplitString& classNames() const;

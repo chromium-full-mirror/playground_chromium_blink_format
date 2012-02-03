@@ -336,7 +336,7 @@ void PageSerializer::retrieveResourcesForCSSRule(CSSStyleRule* rule,
 }
 
 void PageSerializer::retrieveResourcesForCSSDeclaration(
-    CSSMutableStyleDeclaration* styleDeclaration,
+    StylePropertySet* styleDeclaration,
     Document* document) {
   if (!styleDeclaration)
     return;

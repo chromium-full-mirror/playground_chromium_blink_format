@@ -124,7 +124,7 @@ static void adjustBubblePosition(const LayoutRect& hostRect,
     hostY -= containerLocation.y() + container->borderTop();
   }
 
-  CSSMutableStyleDeclaration* style = bubble->ensureInlineStyleDecl();
+  StylePropertySet* style = bubble->ensureInlineStyleDecl();
   style->setProperty(CSSPropertyTop, hostY + hostRect.height(),
                      CSSPrimitiveValue::CSS_PX);
   // The 'left' value of ::-webkit-validation-bubble-arrow.

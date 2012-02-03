@@ -415,8 +415,7 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
     }
     lastStyledNode = node;
 
-    CSSMutableStyleDeclaration* inlineStyleDecl =
-        element->ensureInlineStyleDecl();
+    StylePropertySet* inlineStyleDecl = element->ensureInlineStyleDecl();
     float currentFontSize = computedFontSize(node);
     float desiredFontSize = max(
         MinimumFontSize, startingFontSizes.get(node) + style->fontSizeDelta());
@@ -559,7 +558,7 @@ void ApplyStyleCommand::removeEmbeddingUpToEnclosingBlock(
       // other attributes, like we (should) do with B and I elements.
       removeNodeAttribute(element, dirAttr);
     } else {
-      RefPtr<CSSMutableStyleDeclaration> inlineStyle =
+      RefPtr<StylePropertySet> inlineStyle =
           element->ensureInlineStyleDecl()->copy();
       inlineStyle->setProperty(CSSPropertyUnicodeBidi, CSSValueNormal);
       inlineStyle->removeProperty(CSSPropertyDirection);
@@ -805,7 +804,7 @@ void ApplyStyleCommand::applyInlineStyleToNodeRange(EditingStyle* style,
         break;
       // Add to this element's inline style and skip over its contents.
       HTMLElement* element = toHTMLElement(node);
-      RefPtr<CSSMutableStyleDeclaration> inlineStyle =
+      RefPtr<StylePropertySet> inlineStyle =
           element->ensureInlineStyleDecl()->copy();
       inlineStyle->merge(style->style());
       setNodeAttribute(element, styleAttr, inlineStyle->asText());
@@ -1007,7 +1006,7 @@ bool ApplyStyleCommand::removeCSSStyle(EditingStyle* style,
                                                 properties))
     return false;
 
-  CSSMutableStyleDeclaration* inlineStyle = element->inlineStyleDecl();
+  StylePropertySet* inlineStyle = element->inlineStyleDecl();
   ASSERT(inlineStyle);
   // FIXME: We should use a mass-removal function here but we don't have an
   // undoable one yet.
@@ -1503,7 +1502,7 @@ void ApplyStyleCommand::addBlockStyle(const StyleChange& styleChange,
     return;
 
   String cssText = styleChange.cssStyle();
-  if (CSSMutableStyleDeclaration* decl = block->inlineStyleDecl())
+  if (StylePropertySet* decl = block->inlineStyleDecl())
     cssText += decl->asText();
   setNodeAttribute(block, styleAttr, cssText);
 }
@@ -1579,8 +1578,7 @@ void ApplyStyleCommand::addInlineStyleIfNeeded(
 
   if (styleChange.cssStyle().length()) {
     if (styleContainer) {
-      if (CSSMutableStyleDeclaration* existingStyle =
-              styleContainer->inlineStyleDecl())
+      if (StylePropertySet* existingStyle = styleContainer->inlineStyleDecl())
         setNodeAttribute(styleContainer, styleAttr,
                          existingStyle->asText() + styleChange.cssStyle());
       else

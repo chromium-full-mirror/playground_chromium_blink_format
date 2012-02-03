@@ -1845,7 +1845,7 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
       currentSize;
 
   ASSERT(element->isStyledElement());
-  CSSMutableStyleDeclaration* styleDeclaration =
+  StylePropertySet* styleDeclaration =
       static_cast<StyledElement*>(element)->ensureInlineStyleDecl();
   bool isBoxSizingBorder = renderer->style()->boxSizing() == BORDER_BOX;
 

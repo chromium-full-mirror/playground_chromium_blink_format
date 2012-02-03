@@ -323,7 +323,7 @@ static inline bool isColorPropertyID(int propertyId) {
   }
 }
 
-static bool parseColorValue(CSSMutableStyleDeclaration* declaration,
+static bool parseColorValue(StylePropertySet* declaration,
                             int propertyId,
                             const String& string,
                             bool important,
@@ -416,7 +416,7 @@ static inline bool isSimpleLengthPropertyID(int propertyId,
   }
 }
 
-static bool parseSimpleLengthValue(CSSMutableStyleDeclaration* declaration,
+static bool parseSimpleLengthValue(StylePropertySet* declaration,
                                    int propertyId,
                                    const String& string,
                                    bool important,
@@ -520,7 +520,7 @@ bool CSSParser::parseMappedAttributeValue(
                            false, elementSheet);
 }
 
-bool CSSParser::parseValue(CSSMutableStyleDeclaration* declaration,
+bool CSSParser::parseValue(StylePropertySet* declaration,
                            int propertyId,
                            const String& string,
                            bool important,
@@ -534,7 +534,7 @@ bool CSSParser::parseValue(CSSMutableStyleDeclaration* declaration,
   return parser.parseValue(declaration, propertyId, string, important);
 }
 
-bool CSSParser::parseValue(CSSMutableStyleDeclaration* declaration,
+bool CSSParser::parseValue(StylePropertySet* declaration,
                            int propertyId,
                            const String& string,
                            bool important,
@@ -642,7 +642,7 @@ void CSSParser::parseSelector(const String& string,
   ASSERT(dummyStyleSheet->hasOneRef());
 }
 
-bool CSSParser::parseDeclaration(CSSMutableStyleDeclaration* declaration,
+bool CSSParser::parseDeclaration(StylePropertySet* declaration,
                                  const String& string,
                                  RefPtr<CSSStyleSourceData>* styleSourceData,
                                  CSSStyleSheet* contextStyleSheet) {
@@ -9379,7 +9379,7 @@ CSSRule* CSSParser::createStyleRule(
     rule->adoptSelectorVector(*selectors);
     if (m_hasFontFaceOnlyValues)
       deleteFontFaceOnlyValues();
-    rule->setDeclaration(CSSMutableStyleDeclaration::create(
+    rule->setDeclaration(StylePropertySet::create(
         rule.get(), m_parsedProperties, m_numParsedProperties));
     result = rule.get();
     m_parsedRules.append(rule.release());
@@ -9422,8 +9422,8 @@ CSSRule* CSSParser::createFontFaceRule() {
     }
   }
   RefPtr<CSSFontFaceRule> rule = CSSFontFaceRule::create(m_styleSheet);
-  rule->setDeclaration(CSSMutableStyleDeclaration::create(
-      rule.get(), m_parsedProperties, m_numParsedProperties));
+  rule->setDeclaration(StylePropertySet::create(rule.get(), m_parsedProperties,
+                                                m_numParsedProperties));
   clearProperties();
   CSSFontFaceRule* result = rule.get();
   m_parsedRules.append(rule.release());
@@ -9508,7 +9508,7 @@ CSSRule* CSSParser::createPageRule(PassOwnPtr<CSSParserSelector> pageSelector) {
     Vector<OwnPtr<CSSParserSelector>> selectorVector;
     selectorVector.append(pageSelector);
     rule->adoptSelectorVector(selectorVector);
-    rule->setDeclaration(CSSMutableStyleDeclaration::create(
+    rule->setDeclaration(StylePropertySet::create(
         rule.get(), m_parsedProperties, m_numParsedProperties));
     pageRule = rule.get();
     m_parsedRules.append(rule.release());
@@ -9598,7 +9598,7 @@ WebKitCSSKeyframeRule* CSSParser::createKeyframeRule(CSSParserValueList* keys) {
   RefPtr<WebKitCSSKeyframeRule> keyframe =
       WebKitCSSKeyframeRule::create(m_styleSheet);
   keyframe->setKeyText(keyString);
-  keyframe->setDeclaration(CSSMutableStyleDeclaration::create(
+  keyframe->setDeclaration(StylePropertySet::create(
       keyframe.get(), m_parsedProperties, m_numParsedProperties));
 
   clearProperties();

@@ -70,7 +70,7 @@ class Attribute : public RefCounted<Attribute> {
 
   PassRefPtr<Attribute> clone() const;
 
-  CSSMutableStyleDeclaration* decl() const {
+  StylePropertySet* decl() const {
     return m_mappedAttributeDeclaration
                ? m_mappedAttributeDeclaration->declaration()
                : 0;

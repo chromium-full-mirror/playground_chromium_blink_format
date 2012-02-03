@@ -46,7 +46,6 @@ namespace WebCore {
 
 class CSSBorderImageSliceValue;
 class CSSMappedAttributeDeclaration;
-class CSSMutableStyleDeclaration;
 class CSSPrimitiveValue;
 class CSSValuePool;
 class CSSProperty;
@@ -60,6 +59,7 @@ class CSSWrapShape;
 class Document;
 class MediaList;
 class MediaQueryExp;
+class StylePropertySet;
 class StyledElement;
 class WebKitCSSKeyframeRule;
 class WebKitCSSKeyframesRule;
@@ -76,7 +76,7 @@ class CSSParser {
   PassRefPtr<CSSRule> parseRule(CSSStyleSheet*, const String&);
   PassRefPtr<WebKitCSSKeyframeRule> parseKeyframeRule(CSSStyleSheet*,
                                                       const String&);
-  static bool parseValue(CSSMutableStyleDeclaration*,
+  static bool parseValue(StylePropertySet*,
                          int propId,
                          const String&,
                          bool important,
@@ -85,7 +85,7 @@ class CSSParser {
   static bool parseSystemColor(RGBA32& color, const String&, Document*);
   PassRefPtr<CSSPrimitiveValue> parseValidPrimitive(int propId,
                                                     CSSParserValue*);
-  bool parseDeclaration(CSSMutableStyleDeclaration*,
+  bool parseDeclaration(StylePropertySet*,
                         const String&,
                         RefPtr<CSSStyleSourceData>* = 0,
                         CSSStyleSheet* contextStyleSheet = 0);
@@ -441,7 +441,7 @@ class CSSParser {
   bool isGeneratedImageValue(CSSParserValue*) const;
   bool parseGeneratedImage(CSSParserValueList*, RefPtr<CSSValue>&);
 
-  bool parseValue(CSSMutableStyleDeclaration*,
+  bool parseValue(StylePropertySet*,
                   int propId,
                   const String&,
                   bool important,

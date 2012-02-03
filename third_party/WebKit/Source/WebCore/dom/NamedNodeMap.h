@@ -107,10 +107,10 @@ class NamedNodeMap {
   ElementAttributeData* attributeData() { return &m_attributeData; }
   const ElementAttributeData* attributeData() const { return &m_attributeData; }
 
-  CSSMutableStyleDeclaration* inlineStyleDecl() {
+  StylePropertySet* inlineStyleDecl() {
     return attributeData()->m_inlineStyleDecl.get();
   }
-  CSSMutableStyleDeclaration* ensureInlineStyleDecl();
+  StylePropertySet* ensureInlineStyleDecl();
   void destroyInlineStyleDecl();
 
  private:

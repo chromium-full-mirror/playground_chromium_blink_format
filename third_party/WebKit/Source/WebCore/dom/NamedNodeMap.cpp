@@ -324,12 +324,11 @@ bool NamedNodeMap::mapsEquivalent(const NamedNodeMap* otherMap) const {
   return true;
 }
 
-CSSMutableStyleDeclaration* NamedNodeMap::ensureInlineStyleDecl() {
+StylePropertySet* NamedNodeMap::ensureInlineStyleDecl() {
   if (!attributeData()->m_inlineStyleDecl) {
     ASSERT(m_element->isStyledElement());
     attributeData()->m_inlineStyleDecl =
-        CSSMutableStyleDeclaration::createInline(
-            static_cast<StyledElement*>(m_element));
+        StylePropertySet::createInline(static_cast<StyledElement*>(m_element));
     attributeData()->m_inlineStyleDecl->setStrictParsing(
         m_element->isHTMLElement() && !m_element->document()->inQuirksMode());
   }

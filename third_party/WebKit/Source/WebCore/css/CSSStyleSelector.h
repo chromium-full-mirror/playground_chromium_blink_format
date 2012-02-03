@@ -42,7 +42,6 @@ enum ESmartMinimumForFontSize {
 };
 
 class CSSFontSelector;
-class CSSMutableStyleDeclaration;
 class CSSPageRule;
 class CSSPrimitiveValue;
 class CSSProperty;
@@ -74,6 +73,7 @@ class RuleSet;
 class Settings;
 class StyleImage;
 class StylePendingImage;
+class StylePropertySet;
 class StyleShader;
 class StyleSheet;
 class StyleSheetList;
@@ -337,7 +337,7 @@ class CSSStyleSelector {
 
   void addMatchedRule(const RuleData* rule) { m_matchedRules.append(rule); }
   void addMatchedDeclaration(
-      CSSMutableStyleDeclaration*,
+      StylePropertySet*,
       unsigned linkMatchType = SelectorChecker::MatchAll);
 
   struct MatchRanges {
@@ -398,7 +398,7 @@ class CSSStyleSelector {
                          int endIndex,
                          bool inheritedOnly);
   template <bool firstPass>
-  void applyDeclaration(CSSMutableStyleDeclaration*,
+  void applyDeclaration(StylePropertySet*,
                         bool isImportant,
                         bool inheritedOnly);
 
@@ -495,7 +495,7 @@ class CSSStyleSelector {
   struct MatchedStyleDeclaration {
     MatchedStyleDeclaration() : possiblyPaddedMember(0) {}
 
-    RefPtr<CSSMutableStyleDeclaration> styleDeclaration;
+    RefPtr<StylePropertySet> styleDeclaration;
     union {
       unsigned linkMatchType;
       // Used to make sure all memory is zero-initialized since we compute the

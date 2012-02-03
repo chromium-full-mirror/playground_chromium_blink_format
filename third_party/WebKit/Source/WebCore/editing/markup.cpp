@@ -70,8 +70,7 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-static bool propertyMissingOrEqualToNone(CSSMutableStyleDeclaration*,
-                                         int propertyID);
+static bool propertyMissingOrEqualToNone(StylePropertySet*, int propertyID);
 
 class AttributeChange {
  public:
@@ -134,14 +133,12 @@ class StyledMarkupAccumulator : public MarkupAccumulator {
   void wrapWithNode(Node*,
                     bool convertBlocksToInlines = false,
                     RangeFullySelectsNode = DoesFullySelectNode);
-  void wrapWithStyleNode(CSSMutableStyleDeclaration*,
-                         Document*,
-                         bool isBlock = false);
+  void wrapWithStyleNode(StylePropertySet*, Document*, bool isBlock = false);
   String takeResults();
 
  private:
   void appendStyleNodeOpenTag(StringBuilder&,
-                              CSSMutableStyleDeclaration*,
+                              StylePropertySet*,
                               Document*,
                               bool isBlock = false);
   const String styleNodeCloseTag(bool isBlock = false);
@@ -201,21 +198,19 @@ void StyledMarkupAccumulator::wrapWithNode(
     m_nodes->append(node);
 }
 
-void StyledMarkupAccumulator::wrapWithStyleNode(
-    CSSMutableStyleDeclaration* style,
-    Document* document,
-    bool isBlock) {
+void StyledMarkupAccumulator::wrapWithStyleNode(StylePropertySet* style,
+                                                Document* document,
+                                                bool isBlock) {
   StringBuilder openTag;
   appendStyleNodeOpenTag(openTag, style, document, isBlock);
   m_reversedPrecedingMarkup.append(openTag.toString());
   appendString(styleNodeCloseTag(isBlock));
 }
 
-void StyledMarkupAccumulator::appendStyleNodeOpenTag(
-    StringBuilder& out,
-    CSSMutableStyleDeclaration* style,
-    Document* document,
-    bool isBlock) {
+void StyledMarkupAccumulator::appendStyleNodeOpenTag(StringBuilder& out,
+                                                     StylePropertySet* style,
+                                                     Document* document,
+                                                     bool isBlock) {
   // wrappingStyleForSerialization should have removed
   // -webkit-text-decorations-in-effect
   ASSERT(propertyMissingOrEqualToNone(
@@ -526,7 +521,7 @@ static inline Node* ancestorToRetainStructureAndAppearanceWithNoRenderer(
   return ancestorToRetainStructureAndAppearanceForBlock(commonAncestorBlock);
 }
 
-static bool propertyMissingOrEqualToNone(CSSMutableStyleDeclaration* style,
+static bool propertyMissingOrEqualToNone(StylePropertySet* style,
                                          int propertyID) {
   if (!style)
     return false;

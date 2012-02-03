@@ -43,14 +43,14 @@ RemoveCSSPropertyCommand::RemoveCSSPropertyCommand(
 }
 
 void RemoveCSSPropertyCommand::doApply() {
-  CSSMutableStyleDeclaration* style = m_element->inlineStyleDecl();
+  StylePropertySet* style = m_element->inlineStyleDecl();
   m_oldValue = style->getPropertyValue(m_property);
   m_important = style->propertyIsImportant(m_property);
   style->removeProperty(m_property);
 }
 
 void RemoveCSSPropertyCommand::doUnapply() {
-  CSSMutableStyleDeclaration* style = m_element->inlineStyleDecl();
+  StylePropertySet* style = m_element->inlineStyleDecl();
   style->setProperty(m_property, m_oldValue, m_important);
 }
 

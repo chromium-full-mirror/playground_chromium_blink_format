@@ -2846,13 +2846,11 @@ bool CSSComputedStyleDeclaration::cssPropertyMatches(
   return value && value->cssText() == property->value()->cssText();
 }
 
-PassRefPtr<CSSMutableStyleDeclaration> CSSComputedStyleDeclaration::copy()
-    const {
+PassRefPtr<StylePropertySet> CSSComputedStyleDeclaration::copy() const {
   return copyPropertiesInSet(computedProperties, numComputedProperties);
 }
 
-PassRefPtr<CSSMutableStyleDeclaration>
-CSSComputedStyleDeclaration::makeMutable() {
+PassRefPtr<StylePropertySet> CSSComputedStyleDeclaration::makeMutable() {
   return copy();
 }
 
@@ -2902,9 +2900,9 @@ CSSComputedStyleDeclaration::getCSSPropertyValuesForSidesShorthand(
   return list.release();
 }
 
-PassRefPtr<CSSMutableStyleDeclaration>
-CSSComputedStyleDeclaration::copyPropertiesInSet(const int* set,
-                                                 unsigned length) const {
+PassRefPtr<StylePropertySet> CSSComputedStyleDeclaration::copyPropertiesInSet(
+    const int* set,
+    unsigned length) const {
   Vector<CSSProperty> list;
   list.reserveInitialCapacity(length);
   for (unsigned i = 0; i < length; ++i) {
@@ -2912,7 +2910,7 @@ CSSComputedStyleDeclaration::copyPropertiesInSet(const int* set,
     if (value)
       list.append(CSSProperty(set[i], value.release(), false));
   }
-  return CSSMutableStyleDeclaration::create(list);
+  return StylePropertySet::create(list);
 }
 
 CSSRule* CSSComputedStyleDeclaration::parentRule() const {

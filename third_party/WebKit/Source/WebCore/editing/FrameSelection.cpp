@@ -2008,7 +2008,7 @@ void DragCaretController::paintDragCaret(Frame* frame,
 #endif
 }
 
-PassRefPtr<CSSMutableStyleDeclaration> FrameSelection::copyTypingStyle() const {
+PassRefPtr<StylePropertySet> FrameSelection::copyTypingStyle() const {
   if (!m_typingStyle || !m_typingStyle->style())
     return 0;
   return m_typingStyle->style()->copy();

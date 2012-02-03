@@ -43,7 +43,6 @@ namespace WebCore {
 
 class CSSStyleDeclaration;
 class CSSComputedStyleDeclaration;
-class CSSMutableStyleDeclaration;
 class CSSPrimitiveValue;
 class CSSValue;
 class Document;
@@ -53,6 +52,7 @@ class Node;
 class Position;
 class QualifiedName;
 class RenderStyle;
+class StylePropertySet;
 class StyledElement;
 class VisibleSelection;
 
@@ -93,6 +93,10 @@ class EditingStyle : public RefCounted<EditingStyle> {
     return adoptRef(new EditingStyle(position, propertiesToInclude));
   }
 
+  static PassRefPtr<EditingStyle> create(const StylePropertySet* style) {
+    return adoptRef(new EditingStyle(style));
+  }
+
   static PassRefPtr<EditingStyle> create(const CSSStyleDeclaration* style) {
     return adoptRef(new EditingStyle(style));
   }
@@ -103,11 +107,11 @@ class EditingStyle : public RefCounted<EditingStyle> {
 
   ~EditingStyle();
 
-  CSSMutableStyleDeclaration* style() { return m_mutableStyle.get(); }
+  StylePropertySet* style() { return m_mutableStyle.get(); }
   bool textDirection(WritingDirection&) const;
   bool isEmpty() const;
-  void setStyle(PassRefPtr<CSSMutableStyleDeclaration>);
-  void overrideWithStyle(const CSSMutableStyleDeclaration*);
+  void setStyle(PassRefPtr<StylePropertySet>);
+  void overrideWithStyle(const StylePropertySet*);
   void clear();
   PassRefPtr<EditingStyle> copy() const;
   PassRefPtr<EditingStyle> extractAndRemoveBlockProperties();
@@ -180,6 +184,7 @@ class EditingStyle : public RefCounted<EditingStyle> {
   EditingStyle();
   EditingStyle(Node*, PropertiesToInclude);
   EditingStyle(const Position&, PropertiesToInclude);
+  EditingStyle(const StylePropertySet*);
   EditingStyle(const CSSStyleDeclaration*);
   EditingStyle(int propertyID, const String& value);
   void init(Node*, PropertiesToInclude);
@@ -197,9 +202,9 @@ class EditingStyle : public RefCounted<EditingStyle> {
   void mergeInlineAndImplicitStyleOfElement(StyledElement*,
                                             CSSPropertyOverrideMode,
                                             PropertiesToInclude);
-  void mergeStyle(CSSMutableStyleDeclaration*, CSSPropertyOverrideMode);
+  void mergeStyle(StylePropertySet*, CSSPropertyOverrideMode);
 
-  RefPtr<CSSMutableStyleDeclaration> m_mutableStyle;
+  RefPtr<StylePropertySet> m_mutableStyle;
   bool m_shouldUseFixedDefaultFontSize;
   float m_fontSizeDelta;
 
@@ -241,7 +246,7 @@ class StyleChange {
 
  private:
   void extractTextStyles(Document*,
-                         CSSMutableStyleDeclaration*,
+                         StylePropertySet*,
                          bool shouldUseFixedFontDefaultSize);
 
   String m_cssStyle;
@@ -259,6 +264,7 @@ class StyleChange {
 // FIXME: Remove these functions or make them non-global to discourage using
 // CSSStyleDeclaration directly.
 int getIdentifierValue(CSSStyleDeclaration*, CSSPropertyID);
+int getIdentifierValue(StylePropertySet*, CSSPropertyID);
 
 }  // namespace WebCore
 

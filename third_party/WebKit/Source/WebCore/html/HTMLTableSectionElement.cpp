@@ -48,7 +48,7 @@ PassRefPtr<HTMLTableSectionElement> HTMLTableSectionElement::create(
   return adoptRef(new HTMLTableSectionElement(tagName, document));
 }
 
-PassRefPtr<CSSMutableStyleDeclaration>
+PassRefPtr<StylePropertySet>
 HTMLTableSectionElement::additionalAttributeStyle() {
   ContainerNode* p = parentNode();
   while (p && !p->hasTagName(tableTag))

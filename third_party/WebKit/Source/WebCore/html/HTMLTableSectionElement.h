@@ -57,8 +57,7 @@ class HTMLTableSectionElement : public HTMLTablePartElement {
  private:
   HTMLTableSectionElement(const QualifiedName& tagName, Document*);
 
-  virtual PassRefPtr<CSSMutableStyleDeclaration> additionalAttributeStyle()
-      OVERRIDE;
+  virtual PassRefPtr<StylePropertySet> additionalAttributeStyle() OVERRIDE;
 };
 
 }  // namespace
