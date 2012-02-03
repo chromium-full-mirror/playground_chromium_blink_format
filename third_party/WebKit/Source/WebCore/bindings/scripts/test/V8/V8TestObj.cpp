@@ -2216,7 +2216,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
     static const BatchedAttribute attrData =  // Attribute
                                               // 'enabledAtRuntimeAttr1' (Type:
                                               // 'attribute' ExtAttr:
-                                              // 'EnabledAtRuntime')
+                                              // 'V8EnabledAtRuntime')
         {"enabledAtRuntimeAttr1",
          TestObjInternal::enabledAtRuntimeAttr1AttrGetter,
          TestObjInternal::enabledAtRuntimeAttr1AttrSetter,
@@ -2230,7 +2230,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
     static const BatchedAttribute attrData =  // Attribute
                                               // 'enabledAtRuntimeAttr2' (Type:
                                               // 'attribute' ExtAttr:
-                                              // 'EnabledAtRuntime')
+                                              // 'V8EnabledAtRuntime')
         {"enabledAtRuntimeAttr2",
          TestObjInternal::enabledAtRuntimeAttr2AttrGetter,
          TestObjInternal::enabledAtRuntimeAttr2AttrSetter,
