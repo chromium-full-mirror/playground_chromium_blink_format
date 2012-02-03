@@ -148,7 +148,7 @@ class TextureMapperNode : public TextureMapperAnimationClient {
   void setContentsTileBackBuffer(int id,
                                  const IntRect& sourceRect,
                                  const IntRect& targetRect,
-                                 const void* bits);
+                                 const void*);
   void setTileBackBufferTextureForDirectlyCompositedImage(
       int id,
       const IntRect& sourceRect,

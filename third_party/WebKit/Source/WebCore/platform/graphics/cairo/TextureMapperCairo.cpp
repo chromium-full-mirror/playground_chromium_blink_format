@@ -101,10 +101,6 @@ void TextureMapperCairo::drawTexture(const BitmapTexture& texture,
   notImplemented();
 }
 
-PassOwnPtr<TextureMapper> TextureMapper::create(GraphicsContext* context) {
-  return adoptPtr(new TextureMapperCairo);
-}
-
 PassRefPtr<BitmapTexture> TextureMapperCairo::createTexture() {
   return adoptRef(new BitmapTextureCairo());
 }

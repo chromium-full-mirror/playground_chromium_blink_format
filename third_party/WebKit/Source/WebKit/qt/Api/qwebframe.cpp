@@ -347,7 +347,6 @@ void QWebFramePrivate::renderCompositedLayers(GraphicsContext* context,
   textureMapper->setImageInterpolationQuality(
       context->imageInterpolationQuality());
   textureMapper->setTextDrawingMode(context->textDrawingMode());
-  textureMapper->setViewportSize(frame->view()->frameRect().size());
   QPainter* painter = context->platformContext();
   const QTransform transform = painter->worldTransform();
   const TransformationMatrix matrix(
