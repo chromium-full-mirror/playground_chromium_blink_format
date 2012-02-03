@@ -653,6 +653,9 @@ class RenderBlock : public RenderBox {
   }
 #endif
 
+  void computeInitialRegionRangeForBlock();
+  void computeRegionRangeForBlock();
+
  private:
   virtual RenderObjectChildList* virtualChildren() { return children(); }
   virtual const RenderObjectChildList* virtualChildren() const {
@@ -685,6 +688,7 @@ class RenderBlock : public RenderBox {
                                     RenderObject* beforeChild);
   void addChildToAnonymousColumnBlocks(RenderObject* newChild,
                                        RenderObject* beforeChild);
+
   virtual void addChildIgnoringAnonymousColumnBlocks(
       RenderObject* newChild,
       RenderObject* beforeChild = 0);

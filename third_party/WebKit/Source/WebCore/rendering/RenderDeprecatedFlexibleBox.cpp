@@ -240,6 +240,13 @@ void RenderDeprecatedFlexibleBox::layoutBlock(bool relayoutChildren,
                                     hasTransform() || hasReflection() ||
                                         style()->isFlippedBlocksWritingMode());
 
+  if (inRenderFlowThread()) {
+    // Regions changing widths can force us to relayout our children.
+    if (logicalWidthChangedInRegions())
+      relayoutChildren = true;
+  }
+  computeInitialRegionRangeForBlock();
+
   LayoutSize previousSize = size();
 
   computeLogicalWidth();
@@ -279,6 +286,8 @@ void RenderDeprecatedFlexibleBox::layoutBlock(bool relayoutChildren,
 
   bool needAnotherLayoutPass =
       layoutPositionedObjects(relayoutChildren || isRoot());
+
+  computeRegionRangeForBlock();
 
   if (!isFloatingOrPositioned() && height() == 0) {
     // We are a block with no border and padding and a computed height

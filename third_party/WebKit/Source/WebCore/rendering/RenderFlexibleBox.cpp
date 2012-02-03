@@ -158,6 +158,13 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
                                     hasTransform() || hasReflection() ||
                                         style()->isFlippedBlocksWritingMode());
 
+  if (inRenderFlowThread()) {
+    // Regions changing widths can force us to relayout our children.
+    if (logicalWidthChangedInRegions())
+      relayoutChildren = true;
+  }
+  computeInitialRegionRangeForBlock();
+
   IntSize previousSize = size();
 
   setLogicalHeight(0);
@@ -185,6 +192,8 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
     relayoutChildren = true;
 
   layoutPositionedObjects(relayoutChildren || isRoot());
+
+  computeRegionRangeForBlock();
 
   // FIXME: css3/flexbox/repaint-rtl-column.html seems to repaint more overflow
   // than it needs to.
