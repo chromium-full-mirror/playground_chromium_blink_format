@@ -56,7 +56,9 @@ class WebSocket : public RefCounted<WebSocket>,
  public:
   static void setIsAvailable(bool);
   static bool isAvailable();
-  static PassRefPtr<WebSocket> create(ScriptExecutionContext*);
+  static PassRefPtr<WebSocket> create(ScriptExecutionContext* context) {
+    return adoptRef(new WebSocket(context));
+  }
   virtual ~WebSocket();
 
   enum State { CONNECTING = 0, OPEN = 1, CLOSING = 2, CLOSED = 3 };

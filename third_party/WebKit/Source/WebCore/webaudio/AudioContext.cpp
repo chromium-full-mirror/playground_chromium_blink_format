@@ -106,9 +106,7 @@ PassRefPtr<AudioContext> AudioContext::create(Document* document) {
   if (s_hardwareContextCount >= MaxHardwareContexts)
     return 0;
 
-  RefPtr<AudioContext> audioContext(adoptRef(new AudioContext(document)));
-  audioContext->suspendIfNeeded();
-  return audioContext.release();
+  return adoptRef(new AudioContext(document));
 }
 
 PassRefPtr<AudioContext> AudioContext::createOfflineContext(

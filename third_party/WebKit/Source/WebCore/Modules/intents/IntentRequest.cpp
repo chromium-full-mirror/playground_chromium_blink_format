@@ -41,10 +41,8 @@ PassRefPtr<IntentRequest> IntentRequest::create(
     PassRefPtr<Intent> intent,
     PassRefPtr<IntentResultCallback> successCallback,
     PassRefPtr<IntentResultCallback> errorCallback) {
-  RefPtr<IntentRequest> intentRequest(adoptRef(
-      new IntentRequest(context, intent, successCallback, errorCallback)));
-  intentRequest->suspendIfNeeded();
-  return intentRequest.release();
+  return adoptRef(
+      new IntentRequest(context, intent, successCallback, errorCallback));
 }
 
 IntentRequest::IntentRequest(ScriptExecutionContext* context,

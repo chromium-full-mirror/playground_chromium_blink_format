@@ -98,7 +98,6 @@ PassRefPtr<EventSource> EventSource::create(ScriptExecutionContext* context,
 
   source->setPendingActivity(source.get());
   source->connect();
-  source->suspendIfNeeded();
 
   return source.release();
 }
