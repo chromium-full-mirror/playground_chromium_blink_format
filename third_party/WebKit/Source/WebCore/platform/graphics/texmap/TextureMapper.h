@@ -137,7 +137,9 @@ class TextureMapper {
 #if USE(TEXTURE_MAPPER_GL)
   static PassOwnPtr<TextureMapper> platformCreateAccelerated();
 #else
-  static PassOwnPtr<TextureMapper> platformCreateAccelerated() { return 0; }
+  static PassOwnPtr<TextureMapper> platformCreateAccelerated() {
+    return PassOwnPtr<TextureMapper>();
+  }
 #endif
   InterpolationQuality m_interpolationQuality;
   TextDrawingModeFlags m_textDrawingMode;
