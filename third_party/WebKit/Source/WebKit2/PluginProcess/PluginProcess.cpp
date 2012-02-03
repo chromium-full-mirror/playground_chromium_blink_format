@@ -38,6 +38,10 @@
 #include <WebCore/NotImplemented.h>
 #include <WebCore/RunLoop.h>
 
+#if PLATFORM(MAC)
+#include <crt_externs.h>
+#endif
+
 #if USE(UNIX_DOMAIN_SOCKETS)
 #include <errno.h>
 #include <fcntl.h>
@@ -117,7 +121,7 @@ NetscapePluginModule* PluginProcess::netscapePluginModule() {
     if (m_pluginModule) {
       if (m_pluginModule->pluginQuirks().contains(
               PluginQuirks::PrognameShouldBeWebKitPluginHost))
-        setprogname("WebKitPluginHost");
+        *const_cast<const char**>(_NSGetProgname()) = "WebKitPluginHost";
     }
 #endif
   }
