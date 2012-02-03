@@ -45,6 +45,7 @@ class GraphicsLayer;
 class Page;
 class PlatformWheelEvent;
 class ScrollingTree;
+class ScrollingTreeState;
 
 #if ENABLE(GESTURE_EVENTS)
 class PlatformGestureEvent;
@@ -110,6 +111,8 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
  private:
   Page* m_page;
   RefPtr<ScrollingTree> m_scrollingTree;
+
+  OwnPtr<ScrollingTreeState> m_scrollingTreeState;
 
   Mutex m_mainFrameGeometryMutex;
   IntRect m_mainFrameVisibleContentRect;
