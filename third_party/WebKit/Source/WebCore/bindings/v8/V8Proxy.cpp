@@ -196,7 +196,7 @@ bool V8Proxy::handleOutOfMemory() {
   Frame* frame = V8Proxy::retrieveFrame(context);
 
   V8Proxy* proxy = V8Proxy::retrieve(frame);
-  if (proxy && frame->script()->canExecuteScripts(NotAboutToExecuteScript)) {
+  if (proxy) {
     // Clean m_context, and event handlers.
     proxy->clearForClose();
 
@@ -714,11 +714,8 @@ int V8Proxy::contextDebugId(v8::Handle<v8::Context> context) {
 v8::Local<v8::Context> toV8Context(ScriptExecutionContext* context,
                                    const WorldContextHandle& worldContext) {
   if (context->isDocument()) {
-    if (V8Proxy* proxy = V8Proxy::retrieve(context)) {
-      Frame* frame = static_cast<Document*>(context)->frame();
-      if (frame->script()->canExecuteScripts(NotAboutToExecuteScript))
-        return worldContext.adjustedContext(proxy);
-    }
+    if (V8Proxy* proxy = V8Proxy::retrieve(context))
+      return worldContext.adjustedContext(proxy);
 #if ENABLE(WORKERS)
   } else if (context->isWorkerContext()) {
     if (WorkerContextExecutionProxy* proxy =
