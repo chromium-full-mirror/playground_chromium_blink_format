@@ -73,7 +73,7 @@ bool JSHistory::getOwnPropertySlotDelegate(ExecState* exec,
   // so if access is
   // allowed, return false so the normal lookup will take place.
   String message;
-  if (allowAccessToFrame(exec, impl()->frame(), message))
+  if (shouldAllowAccessToFrame(exec, impl()->frame(), message))
     return false;
 
   // Check for the few functions that we allow, even when called cross-domain.
@@ -116,7 +116,7 @@ bool JSHistory::getOwnPropertyDescriptorDelegate(
   }
 
   // Throw out all cross domain access
-  if (!allowAccessToFrame(exec, impl()->frame()))
+  if (!shouldAllowAccessToFrame(exec, impl()->frame()))
     return true;
 
   // Check for the few functions that we allow, even when called cross-domain.
@@ -163,7 +163,7 @@ bool JSHistory::putDelegate(ExecState* exec,
                             JSValue,
                             PutPropertySlot&) {
   // Only allow putting by frames in the same origin.
-  if (!allowAccessToFrame(exec, impl()->frame()))
+  if (!shouldAllowAccessToFrame(exec, impl()->frame()))
     return true;
   return false;
 }
@@ -173,7 +173,7 @@ bool JSHistory::deleteProperty(JSCell* cell,
                                const Identifier& propertyName) {
   JSHistory* thisObject = jsCast<JSHistory*>(cell);
   // Only allow deleting by frames in the same origin.
-  if (!allowAccessToFrame(exec, thisObject->impl()->frame()))
+  if (!shouldAllowAccessToFrame(exec, thisObject->impl()->frame()))
     return false;
   return Base::deleteProperty(thisObject, exec, propertyName);
 }
@@ -184,7 +184,7 @@ void JSHistory::getOwnPropertyNames(JSObject* object,
                                     EnumerationMode mode) {
   JSHistory* thisObject = jsCast<JSHistory*>(object);
   // Only allow the history object to enumerated by frames in the same origin.
-  if (!allowAccessToFrame(exec, thisObject->impl()->frame()))
+  if (!shouldAllowAccessToFrame(exec, thisObject->impl()->frame()))
     return;
   Base::getOwnPropertyNames(thisObject, exec, propertyNames, mode);
 }

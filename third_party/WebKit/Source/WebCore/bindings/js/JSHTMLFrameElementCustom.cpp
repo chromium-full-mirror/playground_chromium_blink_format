@@ -46,7 +46,7 @@ static inline bool allowSettingJavascriptURL(ExecState* exec,
                                              const String& value) {
   if (protocolIsJavaScript(stripLeadingAndTrailingHTMLSpaces(value))) {
     Document* contentDocument = imp->contentDocument();
-    if (contentDocument && !allowAccessToNode(exec, contentDocument))
+    if (contentDocument && !shouldAllowAccessToNode(exec, contentDocument))
       return false;
   }
   return true;
