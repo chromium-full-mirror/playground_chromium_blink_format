@@ -27,6 +27,7 @@
 #include "DFGCodeBlocks.h"
 #include "HandleHeap.h"
 #include "HandleStack.h"
+#include "MarkedAllocator.h"
 #include "MarkedBlock.h"
 #include "MarkedBlockSet.h"
 #include "MarkedSpace.h"
@@ -98,8 +99,8 @@ class Heap {
   // true if an allocation or collection is in progress
   inline bool isBusy();
 
-  MarkedSpace::SizeClass& sizeClassForObject(size_t bytes) {
-    return m_objectSpace.sizeClassFor(bytes);
+  MarkedAllocator& allocatorForObject(size_t bytes) {
+    return m_objectSpace.allocatorFor(bytes);
   }
   void* allocate(size_t);
   CheckedBoolean tryAllocateStorage(size_t, void**);
@@ -149,6 +150,7 @@ class Heap {
 
  private:
   friend class MarkedSpace;
+  friend class MarkedAllocator;
   friend class MarkedBlock;
   friend class BumpSpace;
   friend class SlotVisitor;
@@ -174,7 +176,7 @@ class Heap {
   // MarkedBlock.)
   void canonicalizeCellLivenessData();
 
-  void resetAllocator();
+  void resetAllocators();
   void freeBlocks(MarkedBlock*);
 
   void clearMarks();
