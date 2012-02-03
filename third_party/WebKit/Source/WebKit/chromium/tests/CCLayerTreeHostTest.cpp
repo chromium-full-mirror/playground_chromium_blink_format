@@ -976,6 +976,9 @@ class CCLayerTreeHostTestSetViewportSize : public CCLayerTreeHostTest {
   virtual void beginTest() {
     IntSize viewportSize(10, 10);
     layerTreeHost()->setViewportSize(viewportSize);
+
+    layerTreeHost()->updateLayers();
+
     EXPECT_EQ(viewportSize, layerTreeHost()->viewportSize());
     EXPECT_EQ(TextureManager::highLimitBytes(viewportSize),
               layerTreeHost()->contentsTextureManager()->maxMemoryLimitBytes());
