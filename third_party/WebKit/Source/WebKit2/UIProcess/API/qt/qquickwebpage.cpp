@@ -49,17 +49,6 @@ QtSGUpdateQueue* QQuickWebPage::sceneGraphUpdateQueue() const {
   return &d->sgUpdateQueue;
 }
 
-void QQuickWebPage::geometryChanged(const QRectF& newGeometry,
-                                    const QRectF& oldGeometry) {
-  QQuickItem::geometryChanged(newGeometry, oldGeometry);
-
-  if (!d->useTraditionalDesktopBehaviour)
-    return;
-
-  if (newGeometry.size() != oldGeometry.size())
-    d->setDrawingAreaSize(newGeometry.size().toSize());
-}
-
 QQuickWebPagePrivate::QQuickWebPagePrivate(QQuickWebPage* q,
                                            QQuickWebView* viewportItem)
     : q(q),
@@ -68,8 +57,7 @@ QQuickWebPagePrivate::QQuickWebPagePrivate(QQuickWebPage* q,
       sgUpdateQueue(q),
       paintingIsInitialized(false),
       m_paintNode(0),
-      contentsScale(1),
-      useTraditionalDesktopBehaviour(false) {}
+      contentsScale(1) {}
 
 void QQuickWebPagePrivate::initialize(WebKit::WebPageProxy* webPageProxy) {
   this->webPageProxy = webPageProxy;
@@ -208,14 +196,6 @@ QSGNode* QQuickWebPage::updatePaintNode(QSGNode* oldNode,
   }
 
   return proxyNode;
-}
-
-bool QQuickWebPage::usesTraditionalDesktopBehaviour() const {
-  return d->useTraditionalDesktopBehaviour;
-}
-
-void QQuickWebPage::setUsesTraditionalDesktopBehaviour(bool enable) {
-  d->useTraditionalDesktopBehaviour = enable;
 }
 
 QtWebPageEventHandler* QQuickWebPage::eventHandler() const {

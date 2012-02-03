@@ -228,9 +228,6 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   Q_PROPERTY(QDeclarativeComponent* itemSelector READ itemSelector WRITE
                  setItemSelector NOTIFY itemSelectorChanged)
   Q_PROPERTY(QWebPreferences* preferences READ preferences CONSTANT FINAL)
-  Q_PROPERTY(
-      bool useTraditionalDesktopBehaviour READ useTraditionalDesktopBehaviour
-          WRITE setUseTraditionalDesktopBehaviour)
   Q_PROPERTY(QWebViewportInfo* viewportInfo READ viewportInfo CONSTANT FINAL)
   Q_PROPERTY(QDeclarativeListProperty<QQuickUrlSchemeDelegate>
                  urlSchemeDelegates READ schemeDelegates)
@@ -254,8 +251,6 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setCertificateVerificationDialog(QDeclarativeComponent*);
   QDeclarativeComponent* itemSelector() const;
   void setItemSelector(QDeclarativeComponent*);
-  bool useTraditionalDesktopBehaviour() const;
-  void setUseTraditionalDesktopBehaviour(bool enable);
 
   QWebViewportInfo* viewportInfo();
 
@@ -281,6 +276,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   // C++ only
   bool renderToOffscreenBuffer() const;
   void setRenderToOffscreenBuffer(bool enable);
+  static void setFlickableViewportEnabled(bool enable);
+  static bool flickableViewportEnabled();
 
  public Q_SLOTS:
   void goBackTo(int index);

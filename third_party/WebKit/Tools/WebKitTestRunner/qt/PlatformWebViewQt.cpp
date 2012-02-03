@@ -76,7 +76,6 @@ PlatformWebView::PlatformWebView(WKContextRef contextRef,
       m_windowIsKey(true),
       m_modalEventLoop(0) {
   QQuickWebViewExperimental experimental(m_view);
-  experimental.setUseTraditionalDesktopBehaviour(true);
   experimental.setRenderToOffscreenBuffer(true);
 }
 
