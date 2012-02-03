@@ -264,7 +264,12 @@ Settings::Settings(Page* page)
       m_scrollingCoordinatorEnabled(false)
 #endif
       ,
-      m_notificationsEnabled(true),
+      m_notificationsEnabled(true)
+#if ENABLE(TOUCH_EVENTS)
+      ,
+      m_touchEventEmulationEnabled(false)
+#endif
+      ,
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {
