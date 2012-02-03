@@ -190,7 +190,7 @@ void QtViewportInteractionEngine::setItemRectVisible(const QRectF& itemRect) {
 
   qreal itemScale = m_viewport->width() / itemRect.width();
 
-  m_content->setContentScale(itemScale);
+  m_content->setContentsScale(itemScale);
 
   // We need to animate the content but the position represents the viewport
   // hence we need to invert the position here.
@@ -260,7 +260,7 @@ bool QtViewportInteractionEngine::event(QEvent* event) {
       const QRectF contentRect =
           m_viewport->mapRectFromItem(m_content, m_content->boundingRect());
       const QRectF posRange =
-          computePosRangeForItemAtScale(m_content->contentScale());
+          computePosRangeForItemAtScale(m_content->contentsScale());
       prepareEvent->setContentPosRange(posRange);
       prepareEvent->setViewportSize(viewportRect.size());
 
@@ -324,7 +324,8 @@ void QtViewportInteractionEngine::wheelEvent(QWheelEvent* ev) {
   else
     newPos.ry() += delta;
 
-  QRectF endPosRange = computePosRangeForItemAtScale(m_content->contentScale());
+  QRectF endPosRange =
+      computePosRangeForItemAtScale(m_content->contentsScale());
   m_content->setPos(
       -boundPosition(endPosRange.topLeft(), newPos, endPosRange.bottomRight()));
 
@@ -338,7 +339,7 @@ void QtViewportInteractionEngine::pagePositionRequest(
   if (m_suspendCount)
     return;
 
-  qreal endItemScale = m_content->contentScale();  // Stay at same scale.
+  qreal endItemScale = m_content->contentsScale();  // Stay at same scale.
 
   QRectF endPosRange = computePosRangeForItemAtScale(endItemScale);
   QPointF endPosition =
@@ -354,7 +355,7 @@ void QtViewportInteractionEngine::pagePositionRequest(
 
 QRectF QtViewportInteractionEngine::computePosRangeForItemAtScale(
     qreal itemScale) const {
-  const QSizeF contentItemSize = m_content->contentSize() * itemScale;
+  const QSizeF contentItemSize = m_content->contentsSize() * itemScale;
   const QSizeF viewportItemSize = m_viewport->boundingRect().size();
 
   const qreal horizontalRange =
@@ -496,7 +497,7 @@ void QtViewportInteractionEngine::applyConstraints(
 
   if (!m_hadUserInteraction) {
     qreal initialScale = innerBoundedCSSScale(m_constraints.initialScale);
-    m_content->setContentScale(itemScaleFromCSS(initialScale));
+    m_content->setContentsScale(itemScaleFromCSS(initialScale));
   }
 
   // If the web app changes successively changes the viewport on purpose
@@ -505,7 +506,7 @@ void QtViewportInteractionEngine::applyConstraints(
 }
 
 qreal QtViewportInteractionEngine::currentCSSScale() {
-  return cssScaleFromItem(m_content->contentScale());
+  return cssScaleFromItem(m_content->contentsScale());
 }
 
 bool QtViewportInteractionEngine::scrollAnimationActive() const {
@@ -585,7 +586,7 @@ void QtViewportInteractionEngine::pinchGestureStarted(
   m_scaleUpdateDeferrer = adoptPtr(new ViewportUpdateDeferrer(this));
 
   m_lastPinchCenterInViewportCoordinates = pinchCenterInViewportCoordinates;
-  m_pinchStartScale = m_content->contentScale();
+  m_pinchStartScale = m_content->contentsScale();
 
   // Reset the tiling look-ahead vector so that tiles all around the viewport
   // will be requested on pinch-end.
@@ -647,7 +648,7 @@ void QtViewportInteractionEngine::scaleContent(
     qreal cssScale) {
   QPointF oldPinchCenterOnViewport =
       m_viewport->mapFromWebContent(centerInCSSCoordinates);
-  m_content->setContentScale(itemScaleFromCSS(cssScale));
+  m_content->setContentsScale(itemScaleFromCSS(cssScale));
   QPointF newPinchCenterOnViewport =
       m_viewport->mapFromWebContent(centerInCSSCoordinates);
   m_content->setPos(m_content->pos() -
