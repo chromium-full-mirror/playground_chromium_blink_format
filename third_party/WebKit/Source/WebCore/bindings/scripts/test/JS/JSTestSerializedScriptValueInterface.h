@@ -55,6 +55,11 @@ class JSTestSerializedScriptValueInterface : public JSDOMWrapper {
                                        JSC::ExecState*,
                                        const JSC::Identifier& propertyName,
                                        JSC::PropertyDescriptor&);
+  static void put(JSC::JSCell*,
+                  JSC::ExecState*,
+                  const JSC::Identifier& propertyName,
+                  JSC::JSValue,
+                  JSC::PutPropertySlot&);
   static void destroy(JSC::JSCell*);
   static const JSC::ClassInfo s_info;
 
@@ -67,6 +72,10 @@ class JSTestSerializedScriptValueInterface : public JSDOMWrapper {
   }
 
   static JSC::JSValue getConstructor(JSC::ExecState*, JSC::JSGlobalObject*);
+  JSC::WriteBarrier<JSC::Unknown> m_cachedValue;
+  JSC::WriteBarrier<JSC::Unknown> m_cachedReadonlyValue;
+  static void visitChildren(JSCell*, JSC::SlotVisitor&);
+
   TestSerializedScriptValueInterface* impl() const { return m_impl; }
   void releaseImpl() {
     m_impl->deref();
@@ -89,8 +98,9 @@ class JSTestSerializedScriptValueInterface : public JSDOMWrapper {
       JSDOMGlobalObject*,
       PassRefPtr<TestSerializedScriptValueInterface>);
   void finishCreation(JSC::JSGlobalData&);
-  static const unsigned StructureFlags =
-      JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
+  static const unsigned StructureFlags = JSC::OverridesGetOwnPropertySlot |
+                                         JSC::OverridesVisitChildren |
+                                         Base::StructureFlags;
 };
 
 class JSTestSerializedScriptValueInterfaceOwner : public JSC::WeakHandleOwner {
@@ -153,7 +163,8 @@ class JSTestSerializedScriptValueInterfacePrototype
       : JSC::JSNonFinalObject(globalData, structure) {}
 
  protected:
-  static const unsigned StructureFlags = Base::StructureFlags;
+  static const unsigned StructureFlags =
+      JSC::OverridesVisitChildren | Base::StructureFlags;
 };
 
 class JSTestSerializedScriptValueInterfaceConstructor
@@ -210,6 +221,24 @@ class JSTestSerializedScriptValueInterfaceConstructor
 JSC::JSValue jsTestSerializedScriptValueInterfaceValue(JSC::ExecState*,
                                                        JSC::JSValue,
                                                        const JSC::Identifier&);
+void setJSTestSerializedScriptValueInterfaceValue(JSC::ExecState*,
+                                                  JSC::JSObject*,
+                                                  JSC::JSValue);
+JSC::JSValue jsTestSerializedScriptValueInterfaceReadonlyValue(
+    JSC::ExecState*,
+    JSC::JSValue,
+    const JSC::Identifier&);
+JSC::JSValue jsTestSerializedScriptValueInterfaceCachedValue(
+    JSC::ExecState*,
+    JSC::JSValue,
+    const JSC::Identifier&);
+void setJSTestSerializedScriptValueInterfaceCachedValue(JSC::ExecState*,
+                                                        JSC::JSObject*,
+                                                        JSC::JSValue);
+JSC::JSValue jsTestSerializedScriptValueInterfaceCachedReadonlyValue(
+    JSC::ExecState*,
+    JSC::JSValue,
+    const JSC::Identifier&);
 JSC::JSValue jsTestSerializedScriptValueInterfaceConstructor(
     JSC::ExecState*,
     JSC::JSValue,
