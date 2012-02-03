@@ -40,6 +40,7 @@ class CCPluginLayerImpl : public CCLayerImpl {
   }
   virtual ~CCPluginLayerImpl();
 
+  virtual void willDraw(LayerRendererChromium*);
   virtual void appendQuads(CCQuadList&, const CCSharedQuadState*);
 
   typedef ProgramBinding<VertexShaderPosTexStretch, FragmentShaderRGBATexAlpha>
@@ -53,8 +54,6 @@ class CCPluginLayerImpl : public CCLayerImpl {
   typedef ProgramBinding<VertexShaderPosTexTransform,
                          FragmentShaderRGBATexRectFlipAlpha>
       TexRectProgramFlip;
-
-  virtual void draw(LayerRendererChromium*);
 
   virtual void dumpLayerProperties(TextStream&, int indent) const;
 
