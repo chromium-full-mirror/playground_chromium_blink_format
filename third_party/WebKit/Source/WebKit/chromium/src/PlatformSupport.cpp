@@ -1136,15 +1136,15 @@ bool PlatformSupport::screenIsMonochrome(Widget* widget) {
   return client->screenInfo().isMonochrome;
 }
 
-IntRect PlatformSupport::screenRect(FrameView* frameView) {
-  WebWidgetClient* client = toWebWidgetClient(frameView);
+IntRect PlatformSupport::screenRect(Widget* widget) {
+  WebWidgetClient* client = toWebWidgetClient(widget);
   if (!client)
     return IntRect();
   return client->screenInfo().rect;
 }
 
-IntRect PlatformSupport::screenAvailableRect(FrameView* frameView) {
-  WebWidgetClient* client = toWebWidgetClient(frameView);
+IntRect PlatformSupport::screenAvailableRect(Widget* widget) {
+  WebWidgetClient* client = toWebWidgetClient(widget);
   if (!client)
     return IntRect();
   return client->screenInfo().availableRect;
