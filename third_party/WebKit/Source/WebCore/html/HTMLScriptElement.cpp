@@ -66,10 +66,10 @@ void HTMLScriptElement::childrenChanged(bool changedByParser,
                                childCountDelta);
 }
 
-void HTMLScriptElement::attributeChanged(Attribute* attr, bool preserveDecls) {
+void HTMLScriptElement::attributeChanged(Attribute* attr) {
   if (attr->name() == asyncAttr)
     handleAsyncAttribute();
-  HTMLElement::attributeChanged(attr, preserveDecls);
+  HTMLElement::attributeChanged(attr);
 }
 
 void HTMLScriptElement::parseMappedAttribute(Attribute* attr) {

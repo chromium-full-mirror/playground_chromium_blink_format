@@ -638,7 +638,7 @@ PassRefPtr<Attribute> Element::createAttribute(const QualifiedName& name,
   return Attribute::create(name, value);
 }
 
-void Element::attributeChanged(Attribute* attr, bool) {
+void Element::attributeChanged(Attribute* attr) {
   if (isIdAttributeName(attr->name()))
     idAttributeChanged(attr);
   recalcStyleIfNeededAfterAttributeChanged(attr);

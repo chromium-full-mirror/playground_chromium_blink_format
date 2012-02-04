@@ -56,7 +56,7 @@ class HTMLScriptElement : public HTMLElement, public ScriptElement {
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
                                int childCountDelta = 0);
-  virtual void attributeChanged(Attribute*, bool preserveDecls = false);
+  virtual void attributeChanged(Attribute*) OVERRIDE;
 
   virtual bool isURLAttribute(Attribute*) const;
 

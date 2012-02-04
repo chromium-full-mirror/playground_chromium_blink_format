@@ -97,8 +97,8 @@ void HTMLTrackElement::parseMappedAttribute(Attribute* attribute) {
     HTMLElement::parseMappedAttribute(attribute);
 }
 
-void HTMLTrackElement::attributeChanged(Attribute* attr, bool preserveDecls) {
-  HTMLElement::attributeChanged(attr, preserveDecls);
+void HTMLTrackElement::attributeChanged(Attribute* attr) {
+  HTMLElement::attributeChanged(attr);
 
   if (!RuntimeEnabledFeatures::webkitVideoTrackEnabled())
     return;
