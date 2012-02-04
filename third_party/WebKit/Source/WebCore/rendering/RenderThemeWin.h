@@ -217,8 +217,8 @@ class RenderThemeWin : public RenderTheme {
   virtual bool paintMediaVolumeSliderThumb(RenderObject*,
                                            const PaintInfo&,
                                            const IntRect&);
-  virtual IntPoint volumeSliderOffsetFromMuteButton(RenderBox*,
-                                                    const IntSize&) const;
+  virtual LayoutPoint volumeSliderOffsetFromMuteButton(RenderBox*,
+                                                       const LayoutSize&) const;
 #endif
 
   virtual bool shouldShowPlaceholderWhenFocused() const { return true; }

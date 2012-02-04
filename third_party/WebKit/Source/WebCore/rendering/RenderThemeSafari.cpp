@@ -334,7 +334,7 @@ IntRect RenderThemeSafari::inflateRect(const IntRect& r,
   return result;
 }
 
-int RenderThemeSafari::baselinePosition(const RenderObject* o) const {
+LayoutUnit RenderThemeSafari::baselinePosition(const RenderObject* o) const {
   if (!o->isBox())
     return 0;
 

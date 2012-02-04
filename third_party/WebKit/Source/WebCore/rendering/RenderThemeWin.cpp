@@ -920,14 +920,14 @@ void RenderThemeWin::adjustSearchFieldStyle(CSSStyleSelector* selector,
 bool RenderThemeWin::paintSearchFieldCancelButton(RenderObject* o,
                                                   const PaintInfo& paintInfo,
                                                   const IntRect& r) {
-  IntRect bounds = r;
+  LayoutRect bounds = r;
   ASSERT(o->parent());
   if (!o->parent() || !o->parent()->isBox())
     return false;
 
   RenderBox* parentRenderBox = toRenderBox(o->parent());
 
-  IntRect parentBox = parentRenderBox->absoluteContentBox();
+  LayoutRect parentBox = parentRenderBox->absoluteContentBox();
 
   // Make sure the scaled button stays square and will fit in its parent's box
   bounds.setHeight(
@@ -989,13 +989,13 @@ bool RenderThemeWin::paintSearchFieldResultsDecoration(
     RenderObject* o,
     const PaintInfo& paintInfo,
     const IntRect& r) {
-  IntRect bounds = r;
+  LayoutRect bounds = r;
   ASSERT(o->parent());
   if (!o->parent() || !o->parent()->isBox())
     return false;
 
   RenderBox* parentRenderBox = toRenderBox(o->parent());
-  IntRect parentBox = parentRenderBox->absoluteContentBox();
+  LayoutRect parentBox = parentRenderBox->absoluteContentBox();
 
   // Make sure the scaled decoration stays square and will fit in its parent's
   // box
@@ -1036,7 +1036,7 @@ void RenderThemeWin::adjustSearchFieldResultsButtonStyle(
 bool RenderThemeWin::paintSearchFieldResultsButton(RenderObject* o,
                                                    const PaintInfo& paintInfo,
                                                    const IntRect& r) {
-  IntRect bounds = r;
+  LayoutRect bounds = r;
   ASSERT(o->parent());
   if (!o->parent())
     return false;
@@ -1044,14 +1044,14 @@ bool RenderThemeWin::paintSearchFieldResultsButton(RenderObject* o,
     return false;
 
   RenderBox* parentRenderBox = toRenderBox(o->parent());
-  IntRect parentBox = parentRenderBox->absoluteContentBox();
+  LayoutRect parentBox = parentRenderBox->absoluteContentBox();
 
   // Make sure the scaled decoration will fit in its parent's box
   bounds.setHeight(min(parentBox.height(), bounds.height()));
-  bounds.setWidth(min(
-      parentBox.width(),
-      static_cast<int>(bounds.height() * defaultSearchFieldResultsButtonWidth /
-                       defaultSearchFieldResultsDecorationSize)));
+  bounds.setWidth(min<LayoutUnit>(parentBox.width(),
+                                  bounds.height() *
+                                      defaultSearchFieldResultsButtonWidth /
+                                      defaultSearchFieldResultsDecorationSize));
 
   // Center the button vertically.  Round up though, so if it has to be one
   // pixel off-center, it will
@@ -1255,9 +1255,9 @@ bool RenderThemeWin::paintMediaVolumeSliderThumb(RenderObject* o,
                                                      paintInfo, r);
 }
 
-IntPoint RenderThemeWin::volumeSliderOffsetFromMuteButton(
+LayoutPoint RenderThemeWin::volumeSliderOffsetFromMuteButton(
     RenderBox* muteButtonBox,
-    const IntSize& size) const {
+    const LayoutSize& size) const {
   return RenderMediaControls::volumeSliderOffsetFromMuteButton(muteButtonBox,
                                                                size);
 }

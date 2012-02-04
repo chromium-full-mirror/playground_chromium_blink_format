@@ -115,7 +115,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
   // position cannot be determined by examining child content. Checkboxes and
   // radio buttons are examples of
   // controls that need to do this.
-  virtual int baselinePosition(const RenderObject*) const;
+  virtual LayoutUnit baselinePosition(const RenderObject*) const;
 
   // A method for asking if a control is a container or not.  Leaf controls have
   // to have some special behavior (like
@@ -140,7 +140,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
   // checkbox).  When these controls repaint,
   // the theme needs to communicate this inflated rect to the engine so that it
   // can invalidate the whole control.
-  virtual void adjustRepaintRect(const RenderObject*, IntRect&);
+  virtual void adjustRepaintRect(const RenderObject*, LayoutRect&);
 
   // This method is called whenever a relevant state changes on a particular
   // themed object, e.g., the mouse becomes pressed
@@ -212,7 +212,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
   // Method for painting the caps lock indicator
   virtual bool paintCapsLockIndicator(RenderObject*,
                                       const PaintInfo&,
-                                      const IntRect&) {
+                                      const LayoutRect&) {
     return 0;
   };
 
@@ -240,12 +240,13 @@ class RenderTheme : public RefCounted<RenderTheme> {
                                                   float duration) const;
 
   // Returns the media volume slider container's offset from the mute button.
-  virtual IntPoint volumeSliderOffsetFromMuteButton(RenderBox*,
-                                                    const IntSize&) const;
+  virtual LayoutPoint volumeSliderOffsetFromMuteButton(RenderBox*,
+                                                       const LayoutSize&) const;
 #endif
 
 #if ENABLE(METER_TAG)
-  virtual IntSize meterSizeForBounds(const RenderMeter*, const IntRect&) const;
+  virtual LayoutSize meterSizeForBounds(const RenderMeter*,
+                                        const LayoutRect&) const;
   virtual bool supportsMeter(ControlPart) const;
 #endif
 
