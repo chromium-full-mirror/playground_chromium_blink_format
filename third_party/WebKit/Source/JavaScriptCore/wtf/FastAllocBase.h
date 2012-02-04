@@ -130,7 +130,7 @@
   }                                                                            \
                                                                                \
  private:                                                                      \
-  typedef int ThisIsHereToForceASemicolonAfterThisMacro
+  typedef int __thisIsHereToForceASemicolonAfterThisMacro
 
 namespace WTF {
 
