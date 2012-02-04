@@ -78,9 +78,10 @@ PassRefPtr<DetailsSummaryElement> DetailsSummaryElement::create(
   defaultSummary->appendChild(
       Text::create(document, defaultDetailsSummaryText()), ASSERT_NO_EXCEPTION);
 
-  DetailsSummaryElement* elem = new DetailsSummaryElement(document);
+  RefPtr<DetailsSummaryElement> elem =
+      adoptRef(new DetailsSummaryElement(document));
   elem->appendChild(defaultSummary);
-  return adoptRef(elem);
+  return elem.release();
 }
 
 PassRefPtr<HTMLDetailsElement> HTMLDetailsElement::create(
