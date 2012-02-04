@@ -205,10 +205,22 @@ void IDBObjectStoreBackendImpl::put(
     }
   }
 
-  if (!transaction->scheduleTask(createCallbackTask(
-          &IDBObjectStoreBackendImpl::putInternal, objectStore, value, key,
-          putMode, callbacks, transaction)))
+  if (!transaction->scheduleTask(
+          createCallbackTask(&IDBObjectStoreBackendImpl::putInternal,
+                             objectStore, value, key, putMode, callbacks,
+                             transaction),
+          // FIXME: One of these per put() is overkill, since it's simply a
+          // cache invalidation.
+          createCallbackTask(
+              &IDBObjectStoreBackendImpl::revertAutoIncrementKeyCache,
+              objectStore)))
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+}
+
+void IDBObjectStoreBackendImpl::revertAutoIncrementKeyCache(
+    ScriptExecutionContext*,
+    PassRefPtr<IDBObjectStoreBackendImpl> objectStore) {
+  objectStore->resetAutoIncrementKeyCache();
 }
 
 void IDBObjectStoreBackendImpl::putInternal(
@@ -242,6 +254,7 @@ void IDBObjectStoreBackendImpl::putInternal(
           RefPtr<SerializedScriptValue> valueAfterInjection =
               injectKeyIntoKeyPath(autoIncKey, value, objectStore->m_keyPath);
           if (!valueAfterInjection) {
+            objectStore->resetAutoIncrementKeyCache();
             callbacks->onError(IDBDatabaseError::create(
                 IDBDatabaseException::DATA_ERR,
                 "The generated key could not be inserted into the object using "
@@ -267,6 +280,7 @@ void IDBObjectStoreBackendImpl::putInternal(
       objectStore->m_backingStore->keyExistsInObjectStore(
           objectStore->m_databaseId, objectStore->id(), *key,
           recordIdentifier.get())) {
+    objectStore->resetAutoIncrementKeyCache();
     callbacks->onError(
         IDBDatabaseError::create(IDBDatabaseException::CONSTRAINT_ERR,
                                  "Key already exists in the object store."));
@@ -288,6 +302,7 @@ void IDBObjectStoreBackendImpl::putInternal(
 
     if ((!index->multiEntry() || indexKey->type() != IDBKey::ArrayType) &&
         !index->addingKeyAllowed(indexKey.get(), key.get())) {
+      objectStore->resetAutoIncrementKeyCache();
       callbacks->onError(IDBDatabaseError::create(
           IDBDatabaseException::CONSTRAINT_ERR,
           "One of the derived (from a keyPath) keys for an index does not "
@@ -298,6 +313,7 @@ void IDBObjectStoreBackendImpl::putInternal(
     if (index->multiEntry() && indexKey->type() == IDBKey::ArrayType) {
       for (size_t j = 0; j < indexKey->array().size(); ++j) {
         if (!index->addingKeyAllowed(indexKey->array()[j].get(), key.get())) {
+          objectStore->resetAutoIncrementKeyCache();
           callbacks->onError(IDBDatabaseError::create(
               IDBDatabaseException::CONSTRAINT_ERR,
               "One of the derived (from a keyPath) keys for an index does not "

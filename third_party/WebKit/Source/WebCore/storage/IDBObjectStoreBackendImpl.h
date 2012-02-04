@@ -184,6 +184,9 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   static void addIndexToMap(ScriptExecutionContext*,
                             PassRefPtr<IDBObjectStoreBackendImpl>,
                             PassRefPtr<IDBIndexBackendImpl>);
+  static void revertAutoIncrementKeyCache(
+      ScriptExecutionContext*,
+      PassRefPtr<IDBObjectStoreBackendImpl>);
 
   RefPtr<IDBBackingStore> m_backingStore;
 
