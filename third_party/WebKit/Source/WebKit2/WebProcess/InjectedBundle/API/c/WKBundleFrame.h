@@ -95,6 +95,14 @@ WKBundleFrameCopyMIMETypeForResourceWithURL(WKBundleFrameRef frame,
 
 WK_EXPORT WKDataRef WKBundleFrameCopyWebArchive(WKBundleFrameRef frame);
 
+typedef bool (*WKBundleFrameFrameFilterCallback)(WKBundleFrameRef frame,
+                                                 WKBundleFrameRef subframe,
+                                                 void* context);
+WK_EXPORT WKDataRef WKBundleFrameCopyWebArchiveFilteringSubframes(
+    WKBundleFrameRef frame,
+    WKBundleFrameFrameFilterCallback frameFilterCallback,
+    void* context);
+
 #ifdef __cplusplus
 }
 #endif

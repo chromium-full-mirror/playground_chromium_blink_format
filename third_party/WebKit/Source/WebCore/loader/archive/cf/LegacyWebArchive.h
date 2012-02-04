@@ -37,6 +37,12 @@ class Frame;
 class Node;
 class Range;
 
+class FrameFilter {
+ public:
+  virtual ~FrameFilter() {}
+  virtual bool shouldIncludeSubframe(Frame*) const = 0;
+};
+
 class LegacyWebArchive : public Archive {
  public:
   static PassRefPtr<LegacyWebArchive> create();
@@ -46,7 +52,7 @@ class LegacyWebArchive : public Archive {
       PassRefPtr<ArchiveResource> mainResource,
       Vector<PassRefPtr<ArchiveResource>>& subresources,
       Vector<PassRefPtr<LegacyWebArchive>>& subframeArchives);
-  static PassRefPtr<LegacyWebArchive> create(Node*);
+  static PassRefPtr<LegacyWebArchive> create(Node*, FrameFilter* = 0);
   static PassRefPtr<LegacyWebArchive> create(Frame*);
   static PassRefPtr<LegacyWebArchive> createFromSelection(Frame*);
   static PassRefPtr<LegacyWebArchive> create(Range*);
@@ -62,7 +68,8 @@ class LegacyWebArchive : public Archive {
 
   static PassRefPtr<LegacyWebArchive> create(const String& markupString,
                                              Frame*,
-                                             const Vector<Node*>& nodes);
+                                             const Vector<Node*>& nodes,
+                                             FrameFilter*);
   static PassRefPtr<ArchiveResource> createResource(CFDictionaryRef);
   static ResourceResponse createResourceResponseFromMacArchivedData(CFDataRef);
   static ResourceResponse createResourceResponseFromPropertyListData(
