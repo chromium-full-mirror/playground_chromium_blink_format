@@ -68,8 +68,6 @@ class HTMLFrameSetElement : public HTMLElement {
  private:
   HTMLFrameSetElement(const QualifiedName&, Document*);
 
-  virtual bool mapToEntry(const QualifiedName& attrName,
-                          MappedAttributeEntry& result) const;
   virtual void parseMappedAttribute(Attribute*);
 
   virtual void attach();

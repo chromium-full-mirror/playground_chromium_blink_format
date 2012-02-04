@@ -35,7 +35,6 @@ class HTMLTablePartElement : public HTMLElement {
   HTMLTablePartElement(const QualifiedName& tagName, Document* document)
       : HTMLElement(tagName, document) {}
 
-  virtual bool mapToEntry(const QualifiedName&, MappedAttributeEntry&) const;
   virtual void parseMappedAttribute(Attribute*);
 };
 

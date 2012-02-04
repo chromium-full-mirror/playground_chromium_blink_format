@@ -38,8 +38,7 @@ static AttributeAttrMap& attributeAttrMap() {
 }
 
 PassRefPtr<Attribute> Attribute::clone() const {
-  return adoptRef(new Attribute(m_name, m_value, m_isMappedAttribute,
-                                m_mappedAttributeDeclaration.get()));
+  return adoptRef(new Attribute(m_name, m_value, m_isMappedAttribute));
 }
 
 Attr* Attribute::attr() const {

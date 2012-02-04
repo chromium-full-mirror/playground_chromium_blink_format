@@ -36,7 +36,6 @@ class HTMLDivElement : public HTMLElement {
   HTMLDivElement(const QualifiedName&, Document*);
 
  private:
-  virtual bool mapToEntry(const QualifiedName&, MappedAttributeEntry&) const;
   virtual void parseMappedAttribute(Attribute*);
 };
 

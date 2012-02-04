@@ -43,14 +43,6 @@ class CSSMappedAttributeDeclaration
 
   ~CSSMappedAttributeDeclaration();
 
-  void setMappedState(MappedAttributeEntry type,
-                      const QualifiedName& name,
-                      const AtomicString& val) {
-    m_entryType = type;
-    m_attrName = name;
-    m_attrValue = val;
-  }
-
   void setMappedProperty(StyledElement*, int propertyId, int value);
   void setMappedProperty(StyledElement*, int propertyId, const String& value);
   void setMappedImageProperty(StyledElement*,
@@ -68,17 +60,11 @@ class CSSMappedAttributeDeclaration
   StylePropertySet* declaration() const { return m_declaration.get(); }
 
  private:
-  CSSMappedAttributeDeclaration()
-      : m_declaration(StylePropertySet::create()),
-        m_entryType(eNone),
-        m_attrName(anyQName()) {}
+  CSSMappedAttributeDeclaration() : m_declaration(StylePropertySet::create()) {}
 
   void setNeedsStyleRecalc(StyledElement*);
 
   RefPtr<StylePropertySet> m_declaration;
-  MappedAttributeEntry m_entryType;
-  QualifiedName m_attrName;
-  AtomicString m_attrValue;
 };
 
 }  // namespace

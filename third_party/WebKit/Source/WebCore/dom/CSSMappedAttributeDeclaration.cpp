@@ -36,10 +36,7 @@ inline void CSSMappedAttributeDeclaration::setNeedsStyleRecalc(
   element->setNeedsStyleRecalc(FullStyleChange);
 }
 
-CSSMappedAttributeDeclaration::~CSSMappedAttributeDeclaration() {
-  StyledElement::removeMappedAttributeDecl(m_entryType, m_attrName,
-                                           m_attrValue);
-}
+CSSMappedAttributeDeclaration::~CSSMappedAttributeDeclaration() {}
 
 void CSSMappedAttributeDeclaration::setMappedImageProperty(
     StyledElement* element,
@@ -75,8 +72,10 @@ void CSSMappedAttributeDeclaration::setMappedProperty(StyledElement* element,
     return;
   }
 
-  if (!CSSParser::parseMappedAttributeValue(this, element, propertyId, value))
+  if (!CSSParser::parseMappedAttributeValue(this, element, propertyId, value)) {
+    removeMappedProperty(element, propertyId);
     return;
+  }
 
   setNeedsStyleRecalc(element);
 }
