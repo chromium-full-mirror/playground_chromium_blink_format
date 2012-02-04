@@ -28,6 +28,8 @@
 
 #if ENABLE(THREADED_SCROLLING)
 
+#include "ScrollingTreeState.h"
+
 namespace WebCore {
 
 ScrollingTreeNode::ScrollingTreeNode(ScrollingTree* scrollingTree)
@@ -35,8 +37,12 @@ ScrollingTreeNode::ScrollingTreeNode(ScrollingTree* scrollingTree)
 
 ScrollingTreeNode::~ScrollingTreeNode() {}
 
-void ScrollingTreeNode::update(ScrollingTreeState*) {
-  // FIXME: Update the tree node properties.
+void ScrollingTreeNode::update(ScrollingTreeState* state) {
+  if (state->changedProperties() & ScrollingTreeState::ViewportRect)
+    m_viewportRect = state->viewportRect();
+
+  if (state->changedProperties() & ScrollingTreeState::ContentsSize)
+    m_contentsSize = state->contentsSize();
 }
 
 }  // namespace WebCore
