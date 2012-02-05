@@ -44,7 +44,7 @@ PassOwnPtr<CCDamageTracker> CCDamageTracker::create() {
   return adoptPtr(new CCDamageTracker());
 }
 
-CCDamageTracker::CCDamageTracker() {
+CCDamageTracker::CCDamageTracker() : m_forceFullDamageNextUpdate(false) {
   m_currentRectHistory = adoptPtr(new RectMap);
   m_nextRectHistory = adoptPtr(new RectMap);
 }
@@ -150,6 +150,8 @@ void CCDamageTracker::updateDamageRectForNextFrame(
           ->surfacePropertyChangedOnlyFromDescendant()) {
     m_currentDamageRect =
         FloatRect(layer->targetRenderSurface()->contentRect());
+    // FIXME: this early exit is incorrect:
+    // https://bugs.webkit.org/show_bug.cgi?id=76924
     return;
   }
 
@@ -159,9 +161,15 @@ void CCDamageTracker::updateDamageRectForNextFrame(
       computeDamageFromSurfaceMask(targetSurfaceMaskLayer);
   FloatRect damageFromLeftoverRects = computeDamageFromLeftoverRects();
 
-  m_currentDamageRect = damageFromActiveLayers;
-  m_currentDamageRect.uniteIfNonZero(damageFromSurfaceMask);
-  m_currentDamageRect.uniteIfNonZero(damageFromLeftoverRects);
+  if (m_forceFullDamageNextUpdate) {
+    m_currentDamageRect =
+        FloatRect(layer->targetRenderSurface()->contentRect());
+    m_forceFullDamageNextUpdate = false;
+  } else {
+    m_currentDamageRect = damageFromActiveLayers;
+    m_currentDamageRect.uniteIfNonZero(damageFromSurfaceMask);
+    m_currentDamageRect.uniteIfNonZero(damageFromLeftoverRects);
+  }
 
   // The next history map becomes the current map for the next frame.
   swap(m_currentRectHistory, m_nextRectHistory);

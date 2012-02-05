@@ -45,6 +45,7 @@ class CCDamageTracker {
   static PassOwnPtr<CCDamageTracker> create();
   ~CCDamageTracker();
 
+  void forceFullDamageNextUpdate() { m_forceFullDamageNextUpdate = true; }
   void updateDamageRectForNextFrame(
       const Vector<RefPtr<CCLayerImpl>>& layerList,
       int targetSurfaceLayerID,
@@ -77,6 +78,7 @@ class CCDamageTracker {
   OwnPtr<RectMap> m_nextRectHistory;
 
   FloatRect m_currentDamageRect;
+  bool m_forceFullDamageNextUpdate;
 };
 
 }  // namespace WebCore
