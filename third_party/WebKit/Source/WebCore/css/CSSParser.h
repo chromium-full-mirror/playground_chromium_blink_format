@@ -45,7 +45,6 @@
 namespace WebCore {
 
 class CSSBorderImageSliceValue;
-class CSSMappedAttributeDeclaration;
 class CSSPrimitiveValue;
 class CSSValuePool;
 class CSSProperty;
@@ -90,11 +89,6 @@ class CSSParser {
                         RefPtr<CSSStyleSourceData>* = 0,
                         CSSStyleSheet* contextStyleSheet = 0);
   bool parseMediaQuery(MediaList*, const String&);
-
-  static bool parseMappedAttributeValue(CSSMappedAttributeDeclaration*,
-                                        StyledElement*,
-                                        int propertyId,
-                                        const String&);
 
   Document* findDocument() const;
 

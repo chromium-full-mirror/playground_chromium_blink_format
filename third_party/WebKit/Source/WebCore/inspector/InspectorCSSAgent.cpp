@@ -793,15 +793,14 @@ PassRefPtr<InspectorArray> InspectorCSSAgent::buildArrayForAttributeStyles(
   if (!element->isStyledElement())
     return InspectorArray::create();
 
-  CSSMappedAttributeDeclaration* attributeStyle =
+  StylePropertySet* attributeStyle =
       static_cast<StyledElement*>(element)->attributeStyle();
-  if (!attributeStyle || !attributeStyle->declaration())
+  if (!attributeStyle)
     return InspectorArray::create();
 
   RefPtr<InspectorObject> attrStyleObject = InspectorObject::create();
   RefPtr<InspectorStyle> inspectorStyle = InspectorStyle::create(
-      InspectorCSSId(),
-      attributeStyle->declaration()->ensureCSSStyleDeclaration(), 0);
+      InspectorCSSId(), attributeStyle->ensureCSSStyleDeclaration(), 0);
   attrStyleObject->setString("name", "");
   attrStyleObject->setObject("style", inspectorStyle->buildObjectForStyle());
 

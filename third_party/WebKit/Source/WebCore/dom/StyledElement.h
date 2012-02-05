@@ -33,7 +33,6 @@
 namespace WebCore {
 
 class Attribute;
-class CSSMappedAttributeDeclaration;
 
 class StyledElement : public Element {
  public:
@@ -71,10 +70,10 @@ class StyledElement : public Element {
     return ensureInlineStyleDecl()->ensureCSSStyleDeclaration();
   }
 
-  CSSMappedAttributeDeclaration* attributeStyle() const {
+  StylePropertySet* attributeStyle() const {
     return attributeMap() ? attributeMap()->attributeStyle() : 0;
   }
-  CSSMappedAttributeDeclaration* ensureAttributeStyle() {
+  StylePropertySet* ensureAttributeStyle() {
     return ensureAttributeMap()->ensureAttributeStyle();
   }
 
