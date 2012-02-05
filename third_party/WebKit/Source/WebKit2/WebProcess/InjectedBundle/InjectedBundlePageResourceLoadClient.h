@@ -71,6 +71,7 @@ class InjectedBundlePageResourceLoadClient
                               WebFrame*,
                               uint64_t identifier,
                               const WebCore::ResourceError&);
+  bool shouldCacheResponse(WebPage*, WebFrame*, uint64_t identifier);
 };
 
 }  // namespace WebKit

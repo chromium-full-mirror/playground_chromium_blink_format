@@ -114,4 +114,15 @@ void InjectedBundlePageResourceLoadClient::didFailLoadForResource(
                                   toAPI(error), m_client.clientInfo);
 }
 
+bool InjectedBundlePageResourceLoadClient::shouldCacheResponse(
+    WebPage* page,
+    WebFrame* frame,
+    uint64_t identifier) {
+  if (!m_client.shouldCacheResponse)
+    return true;
+
+  return m_client.shouldCacheResponse(toAPI(page), toAPI(frame), identifier,
+                                      m_client.clientInfo);
+}
+
 }  // namespace WebKit

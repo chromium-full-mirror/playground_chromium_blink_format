@@ -312,10 +312,17 @@ typedef void (*WKBundlePageDidFailLoadForResourceCallback)(
     uint64_t resourceIdentifier,
     WKErrorRef,
     const void* clientInfo);
+typedef bool (*WKBundlePageShouldCacheResponseCallback)(
+    WKBundlePageRef,
+    WKBundleFrameRef,
+    uint64_t resourceIdentifier,
+    const void* clientInfo);
 
 struct WKBundlePageResourceLoadClient {
   int version;
   const void* clientInfo;
+
+  // Version 0.
   WKBundlePageDidInitiateLoadForResourceCallback didInitiateLoadForResource;
 
   // willSendRequestForFrame is supposed to return a retained reference to the
@@ -328,10 +335,13 @@ struct WKBundlePageResourceLoadClient {
       didReceiveContentLengthForResource;
   WKBundlePageDidFinishLoadForResourceCallback didFinishLoadForResource;
   WKBundlePageDidFailLoadForResourceCallback didFailLoadForResource;
+
+  // Version 1.
+  WKBundlePageShouldCacheResponseCallback shouldCacheResponse;
 };
 typedef struct WKBundlePageResourceLoadClient WKBundlePageResourceLoadClient;
 
-enum { kWKBundlePageResourceLoadClientCurrentVersion = 0 };
+enum { kWKBundlePageResourceLoadClientCurrentVersion = 1 };
 
 enum {
   WKBundlePageUIElementVisibilityUnknown,
