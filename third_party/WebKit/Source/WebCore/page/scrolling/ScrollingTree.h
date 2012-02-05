@@ -36,6 +36,7 @@
 
 namespace WebCore {
 
+class IntPoint;
 class PlatformWheelEvent;
 class ScrollingCoordinator;
 class ScrollingTreeNode;
@@ -66,6 +67,8 @@ class ScrollingTree : public ThreadSafeRefCounted<ScrollingTree> {
 
   void invalidate();
   void commitNewTreeState(PassOwnPtr<ScrollingTreeState>);
+
+  void updateMainFrameScrollPosition(const IntPoint& scrollPosition);
 
  private:
   explicit ScrollingTree(ScrollingCoordinator*);
