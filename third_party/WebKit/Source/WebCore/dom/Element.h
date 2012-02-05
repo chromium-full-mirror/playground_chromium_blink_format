@@ -414,6 +414,9 @@ class Element : public ContainerNode {
 
   PassRefPtr<RenderStyle> styleForRenderer();
 
+  PassRefPtr<Attribute> createAttribute(const QualifiedName&,
+                                        const AtomicString& value);
+
  protected:
   Element(const QualifiedName& tagName,
           Document* document,
@@ -459,8 +462,6 @@ class Element : public ContainerNode {
   void setAttributeInternal(size_t index,
                             const QualifiedName&,
                             const AtomicString& value);
-  virtual PassRefPtr<Attribute> createAttribute(const QualifiedName&,
-                                                const AtomicString& value);
 
 #ifndef NDEBUG
   virtual void formatForDebugger(char* buffer, unsigned length) const;

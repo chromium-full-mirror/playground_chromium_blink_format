@@ -478,7 +478,7 @@ PassOwnPtr<NamedNodeMap> HTMLTreeBuilder::attributesForIsindexInput(
   }
 
   RefPtr<Attribute> mappedAttribute =
-      Attribute::createMapped(nameAttr, isindexTag.localName());
+      Attribute::create(nameAttr, isindexTag.localName());
   attributes->insertAttribute(mappedAttribute.release(), false);
   return attributes.release();
 }

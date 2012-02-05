@@ -425,7 +425,7 @@ PassRefPtr<CSSValue> SVGStyledElement::getPresentationAttribute(
 
   QualifiedName attributeName(nullAtom, name, nullAtom);
   Attribute* attr = attributeMap()->getAttributeItem(attributeName);
-  if (!attr || !attr->isMappedAttribute())
+  if (!attr)
     return 0;
 
   RefPtr<StylePropertySet> style = StylePropertySet::create();

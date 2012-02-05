@@ -488,7 +488,7 @@ inline void AtomicMarkupTokenBase<Token>::initializeAttributes(
 
     String value(attribute.m_value.data(), attribute.m_value.size());
     m_attributes->insertAttribute(
-        Attribute::createMapped(nameForAttribute(attribute), value), false);
+        Attribute::create(nameForAttribute(attribute), value), false);
   }
 }
 }
