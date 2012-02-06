@@ -1547,8 +1547,11 @@ bool DOMWindow::addEventListener(const AtomicString& eventType,
   if (!EventTarget::addEventListener(eventType, listener, useCapture))
     return false;
 
-  if (Document* document = this->document())
+  if (Document* document = this->document()) {
     document->addListenerTypeIfNeeded(eventType);
+    if (eventType == eventNames().mousewheelEvent)
+      document->didAddWheelEventHandler();
+  }
 
   if (eventType == eventNames().unloadEvent)
     addUnloadEventListener(this);
@@ -1572,6 +1575,11 @@ bool DOMWindow::removeEventListener(const AtomicString& eventType,
                                     bool useCapture) {
   if (!EventTarget::removeEventListener(eventType, listener, useCapture))
     return false;
+
+  if (Document* document = this->document()) {
+    if (eventType == eventNames().mousewheelEvent)
+      document->didRemoveWheelEventHandler();
+  }
 
   if (eventType == eventNames().unloadEvent)
     removeUnloadEventListener(this);

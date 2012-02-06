@@ -122,6 +122,8 @@ class Internals : public RefCounted<Internals>,
                                  ExceptionCode&);
   bool shouldDisplayTrackKind(Document*, const String& kind, ExceptionCode&);
 
+  unsigned wheelEventHandlerCount(Document*, ExceptionCode&);
+
   static const char* internalsId;
 
   InternalSettings* settings() const { return m_settings.get(); }
