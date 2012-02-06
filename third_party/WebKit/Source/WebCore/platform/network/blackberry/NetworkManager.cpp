@@ -178,10 +178,10 @@ bool NetworkManager::startJob(
   }
 
   if (url.protocolIs("about")) {
-    // Try to handle the url internally; if it isn't recognized, continue and
-    // pass it to the client.
-    if (networkJob->loadAboutURL())
-      return true;
+    // If the protocol matches "about", loadAboutURL should recognize and handle
+    // it.
+    networkJob->loadAboutURL();
+    return true;
   }
 
   int result = networkJob->streamOpen();
