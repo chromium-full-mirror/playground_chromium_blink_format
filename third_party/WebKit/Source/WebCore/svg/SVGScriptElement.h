@@ -50,7 +50,7 @@ class SVGScriptElement : public SVGElement,
                    bool alreadyStarted);
 
   bool isSupportedAttribute(const QualifiedName&);
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual void insertedIntoDocument();
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,

@@ -35,7 +35,7 @@ class HTMLTablePartElement : public HTMLElement {
   HTMLTablePartElement(const QualifiedName& tagName, Document* document)
       : HTMLElement(tagName, document) {}
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
 };
 
 }  // namespace

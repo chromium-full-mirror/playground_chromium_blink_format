@@ -53,7 +53,7 @@ class SVGFontFaceElement : public SVGElement {
  private:
   SVGFontFaceElement(const QualifiedName&, Document*);
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
 
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,

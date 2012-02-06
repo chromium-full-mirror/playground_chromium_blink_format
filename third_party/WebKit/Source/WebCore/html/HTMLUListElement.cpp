@@ -47,13 +47,13 @@ PassRefPtr<HTMLUListElement> HTMLUListElement::create(
   return adoptRef(new HTMLUListElement(tagName, document));
 }
 
-void HTMLUListElement::parseMappedAttribute(Attribute* attr) {
+void HTMLUListElement::parseAttribute(Attribute* attr) {
   if (attr->name() == typeAttr)
     if (attr->value().isNull())
       removeCSSProperty(CSSPropertyListStyleType);
     else
       addCSSProperty(CSSPropertyListStyleType, attr->value());
   else
-    HTMLElement::parseMappedAttribute(attr);
+    HTMLElement::parseAttribute(attr);
 }
 }

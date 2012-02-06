@@ -113,7 +113,7 @@ class SVGElement : public StyledElement {
              Document*,
              ConstructionType = CreateSVGElement);
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
 
   virtual void finishParsingChildren();
   virtual void attributeChanged(Attribute*) OVERRIDE;

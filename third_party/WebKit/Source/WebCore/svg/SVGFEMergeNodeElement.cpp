@@ -63,9 +63,9 @@ bool SVGFEMergeNodeElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGFEMergeNodeElement::parseMappedAttribute(Attribute* attr) {
+void SVGFEMergeNodeElement::parseAttribute(Attribute* attr) {
   if (!isSupportedAttribute(attr->name())) {
-    SVGElement::parseMappedAttribute(attr);
+    SVGElement::parseAttribute(attr);
     return;
   }
 

@@ -126,7 +126,7 @@ class HTMLFormElement : public HTMLElement {
 
   virtual void handleLocalEvents(Event*);
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
 
   virtual bool isURLAttribute(Attribute*) const;
 

@@ -40,7 +40,7 @@ class SVGFELightElement : public SVGElement {
 
  private:
   bool isSupportedAttribute(const QualifiedName&);
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,

@@ -126,7 +126,7 @@ class HTMLFormControlElement : public HTMLElement,
                          Document*,
                          HTMLFormElement*);
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual void requiredAttributeChanged();
   virtual void attach();
   virtual void insertedIntoTree(bool deep);

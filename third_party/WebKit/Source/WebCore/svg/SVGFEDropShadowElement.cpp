@@ -103,9 +103,9 @@ bool SVGFEDropShadowElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGFEDropShadowElement::parseMappedAttribute(Attribute* attr) {
+void SVGFEDropShadowElement::parseAttribute(Attribute* attr) {
   if (!isSupportedAttribute(attr->name())) {
-    SVGFilterPrimitiveStandardAttributes::parseMappedAttribute(attr);
+    SVGFilterPrimitiveStandardAttributes::parseAttribute(attr);
     return;
   }
 

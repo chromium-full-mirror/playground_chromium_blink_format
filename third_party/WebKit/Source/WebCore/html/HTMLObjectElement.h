@@ -73,7 +73,7 @@ class HTMLObjectElement : public HTMLPlugInImageElement,
                     HTMLFormElement*,
                     bool createdByParser);
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual void insertedIntoTree(bool deep);
   virtual void removedFromTree(bool deep);
 

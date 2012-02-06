@@ -36,7 +36,7 @@ class SVGFEMergeNodeElement : public SVGElement {
   SVGFEMergeNodeElement(const QualifiedName&, Document*);
 
   bool isSupportedAttribute(const QualifiedName&);
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual void svgAttributeChanged(const QualifiedName&);
 
   BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGFEMergeNodeElement)

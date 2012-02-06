@@ -43,7 +43,7 @@ PassRefPtr<HTMLMetaElement> HTMLMetaElement::create(
   return adoptRef(new HTMLMetaElement(tagName, document));
 }
 
-void HTMLMetaElement::parseMappedAttribute(Attribute* attr) {
+void HTMLMetaElement::parseAttribute(Attribute* attr) {
   if (attr->name() == http_equivAttr)
     process();
   else if (attr->name() == contentAttr)
@@ -51,7 +51,7 @@ void HTMLMetaElement::parseMappedAttribute(Attribute* attr) {
   else if (attr->name() == nameAttr) {
     // Do nothing
   } else
-    HTMLElement::parseMappedAttribute(attr);
+    HTMLElement::parseAttribute(attr);
 }
 
 void HTMLMetaElement::insertedIntoDocument() {

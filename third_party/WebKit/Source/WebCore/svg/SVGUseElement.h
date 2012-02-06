@@ -62,7 +62,7 @@ class SVGUseElement : public SVGStyledTransformableElement,
   virtual void buildPendingResource();
 
   bool isSupportedAttribute(const QualifiedName&);
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual void svgAttributeChanged(const QualifiedName&);
 
   virtual bool willRecalcStyle(StyleChange);

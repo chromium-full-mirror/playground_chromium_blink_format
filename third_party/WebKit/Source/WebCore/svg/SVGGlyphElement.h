@@ -47,7 +47,7 @@ class SVGGlyphElement : public SVGStyledElement {
   SVGGlyphElement(const QualifiedName&, Document*);
 
   // FIXME: svgAttributeChanged missing.
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
 
   virtual void insertedIntoDocument();
   virtual void removedFromDocument();

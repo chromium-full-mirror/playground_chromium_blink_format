@@ -121,7 +121,7 @@ void HTMLTextAreaElement::childrenChanged(bool changedByParser,
                                childCountDelta);
 }
 
-void HTMLTextAreaElement::parseMappedAttribute(Attribute* attr) {
+void HTMLTextAreaElement::parseAttribute(Attribute* attr) {
   if (attr->name() == rowsAttr) {
     int rows = attr->value().toInt();
     if (rows <= 0)
@@ -176,7 +176,7 @@ void HTMLTextAreaElement::parseMappedAttribute(Attribute* attr) {
   } else if (attr->name() == maxlengthAttr)
     setNeedsValidityCheck();
   else
-    HTMLTextFormControlElement::parseMappedAttribute(attr);
+    HTMLTextFormControlElement::parseAttribute(attr);
 }
 
 RenderObject* HTMLTextAreaElement::createRenderer(RenderArena* arena,

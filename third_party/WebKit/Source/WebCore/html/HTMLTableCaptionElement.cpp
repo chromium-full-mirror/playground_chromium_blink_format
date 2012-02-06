@@ -46,13 +46,13 @@ PassRefPtr<HTMLTableCaptionElement> HTMLTableCaptionElement::create(
   return adoptRef(new HTMLTableCaptionElement(tagName, document));
 }
 
-void HTMLTableCaptionElement::parseMappedAttribute(Attribute* attr) {
+void HTMLTableCaptionElement::parseAttribute(Attribute* attr) {
   if (attr->name() == alignAttr) {
     if (!attr->value().isEmpty())
       addCSSProperty(CSSPropertyCaptionSide, attr->value());
     else
       removeCSSProperty(CSSPropertyCaptionSide);
   } else
-    HTMLElement::parseMappedAttribute(attr);
+    HTMLElement::parseAttribute(attr);
 }
 }

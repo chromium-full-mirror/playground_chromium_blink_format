@@ -47,7 +47,7 @@ PassRefPtr<HTMLLIElement> HTMLLIElement::create(const QualifiedName& tagName,
   return adoptRef(new HTMLLIElement(tagName, document));
 }
 
-void HTMLLIElement::parseMappedAttribute(Attribute* attr) {
+void HTMLLIElement::parseAttribute(Attribute* attr) {
   if (attr->name() == valueAttr) {
     if (renderer() && renderer()->isListItem())
       parseValue(attr->value());
@@ -67,7 +67,7 @@ void HTMLLIElement::parseMappedAttribute(Attribute* attr) {
     else
       addCSSProperty(CSSPropertyListStyleType, attr->value());
   } else
-    HTMLElement::parseMappedAttribute(attr);
+    HTMLElement::parseAttribute(attr);
 }
 
 void HTMLLIElement::attach() {

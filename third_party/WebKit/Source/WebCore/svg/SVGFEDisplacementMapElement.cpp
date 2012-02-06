@@ -87,9 +87,9 @@ bool SVGFEDisplacementMapElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGFEDisplacementMapElement::parseMappedAttribute(Attribute* attr) {
+void SVGFEDisplacementMapElement::parseAttribute(Attribute* attr) {
   if (!isSupportedAttribute(attr->name())) {
-    SVGFilterPrimitiveStandardAttributes::parseMappedAttribute(attr);
+    SVGFilterPrimitiveStandardAttributes::parseAttribute(attr);
     return;
   }
 

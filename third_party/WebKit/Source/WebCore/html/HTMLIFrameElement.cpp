@@ -49,7 +49,7 @@ PassRefPtr<HTMLIFrameElement> HTMLIFrameElement::create(
   return adoptRef(new HTMLIFrameElement(tagName, document));
 }
 
-void HTMLIFrameElement::parseMappedAttribute(Attribute* attr) {
+void HTMLIFrameElement::parseAttribute(Attribute* attr) {
   if (attr->name() == widthAttr)
     addCSSLength(CSSPropertyWidth, attr->value());
   else if (attr->name() == heightAttr)
@@ -78,7 +78,7 @@ void HTMLIFrameElement::parseMappedAttribute(Attribute* attr) {
                         ? SandboxNone
                         : SecurityContext::parseSandboxPolicy(attr->value()));
   else
-    HTMLFrameElementBase::parseMappedAttribute(attr);
+    HTMLFrameElementBase::parseAttribute(attr);
 }
 
 bool HTMLIFrameElement::rendererIsNeeded(const NodeRenderingContext& context) {

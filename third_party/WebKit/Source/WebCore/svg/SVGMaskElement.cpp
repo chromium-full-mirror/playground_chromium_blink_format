@@ -107,11 +107,11 @@ bool SVGMaskElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGMaskElement::parseMappedAttribute(Attribute* attr) {
+void SVGMaskElement::parseAttribute(Attribute* attr) {
   SVGParsingError parseError = NoError;
 
   if (!isSupportedAttribute(attr->name()))
-    SVGStyledElement::parseMappedAttribute(attr);
+    SVGStyledElement::parseAttribute(attr);
   else if (attr->name() == SVGNames::maskUnitsAttr) {
     SVGUnitTypes::SVGUnitType propertyValue =
         SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(attr->value());
@@ -136,9 +136,9 @@ void SVGMaskElement::parseMappedAttribute(Attribute* attr) {
   else if (attr->name() == SVGNames::heightAttr)
     setHeightBaseValue(
         SVGLength::construct(LengthModeHeight, attr->value(), parseError));
-  else if (SVGTests::parseMappedAttribute(attr) ||
-           SVGLangSpace::parseMappedAttribute(attr) ||
-           SVGExternalResourcesRequired::parseMappedAttribute(attr)) {
+  else if (SVGTests::parseAttribute(attr) ||
+           SVGLangSpace::parseAttribute(attr) ||
+           SVGExternalResourcesRequired::parseAttribute(attr)) {
   } else
     ASSERT_NOT_REACHED();
 

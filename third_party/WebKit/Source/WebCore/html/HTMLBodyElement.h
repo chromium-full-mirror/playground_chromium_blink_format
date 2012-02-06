@@ -70,7 +70,7 @@ class HTMLBodyElement : public HTMLElement {
  private:
   HTMLBodyElement(const QualifiedName&, Document*);
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
 
   virtual void insertedIntoDocument();
 

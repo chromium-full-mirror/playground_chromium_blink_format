@@ -38,7 +38,7 @@ class HTMLTableCaptionElement : public HTMLTablePartElement {
  private:
   HTMLTableCaptionElement(const QualifiedName&, Document*);
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
 };
 
 }  // namespace

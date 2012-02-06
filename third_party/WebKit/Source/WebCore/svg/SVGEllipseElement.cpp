@@ -85,11 +85,11 @@ bool SVGEllipseElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGEllipseElement::parseMappedAttribute(Attribute* attr) {
+void SVGEllipseElement::parseAttribute(Attribute* attr) {
   SVGParsingError parseError = NoError;
 
   if (!isSupportedAttribute(attr->name()))
-    SVGStyledTransformableElement::parseMappedAttribute(attr);
+    SVGStyledTransformableElement::parseAttribute(attr);
   else if (attr->name() == SVGNames::cxAttr)
     setCxBaseValue(
         SVGLength::construct(LengthModeWidth, attr->value(), parseError));
@@ -102,9 +102,9 @@ void SVGEllipseElement::parseMappedAttribute(Attribute* attr) {
   else if (attr->name() == SVGNames::ryAttr)
     setRyBaseValue(SVGLength::construct(LengthModeHeight, attr->value(),
                                         parseError, ForbidNegativeLengths));
-  else if (SVGTests::parseMappedAttribute(attr) ||
-           SVGLangSpace::parseMappedAttribute(attr) ||
-           SVGExternalResourcesRequired::parseMappedAttribute(attr)) {
+  else if (SVGTests::parseAttribute(attr) ||
+           SVGLangSpace::parseAttribute(attr) ||
+           SVGExternalResourcesRequired::parseAttribute(attr)) {
   } else
     ASSERT_NOT_REACHED();
 

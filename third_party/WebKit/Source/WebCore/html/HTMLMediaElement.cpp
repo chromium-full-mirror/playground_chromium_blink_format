@@ -342,7 +342,7 @@ void HTMLMediaElement::attributeChanged(Attribute* attr) {
 #endif
 }
 
-void HTMLMediaElement::parseMappedAttribute(Attribute* attr) {
+void HTMLMediaElement::parseAttribute(Attribute* attr) {
   const QualifiedName& attrName = attr->name();
 
   if (attrName == preloadAttr) {
@@ -442,7 +442,7 @@ void HTMLMediaElement::parseMappedAttribute(Attribute* attr) {
     setAttributeEventListener(eventNames().webkitendfullscreenEvent,
                               createAttributeEventListener(this, attr));
   else
-    HTMLElement::parseMappedAttribute(attr);
+    HTMLElement::parseAttribute(attr);
 }
 
 void HTMLMediaElement::finishParsingChildren() {

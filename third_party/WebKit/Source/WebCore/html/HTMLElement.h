@@ -103,7 +103,7 @@ class HTMLElement : public StyledElement {
   void addHTMLAlignment(Attribute*);
   void removeHTMLAlignment();
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
   void applyBorderAttribute(Attribute*);
 
   virtual void childrenChanged(bool changedByParser = false,

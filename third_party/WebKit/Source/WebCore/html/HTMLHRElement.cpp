@@ -46,7 +46,7 @@ PassRefPtr<HTMLHRElement> HTMLHRElement::create(const QualifiedName& tagName,
   return adoptRef(new HTMLHRElement(tagName, document));
 }
 
-void HTMLHRElement::parseMappedAttribute(Attribute* attr) {
+void HTMLHRElement::parseAttribute(Attribute* attr) {
   if (attr->name() == alignAttr) {
     if (attr->value().isNull()) {
       removeCSSProperties(CSSPropertyMarginLeft, CSSPropertyMarginRight);
@@ -114,6 +114,6 @@ void HTMLHRElement::parseMappedAttribute(Attribute* attr) {
       }
     }
   } else
-    HTMLElement::parseMappedAttribute(attr);
+    HTMLElement::parseAttribute(attr);
 }
 }

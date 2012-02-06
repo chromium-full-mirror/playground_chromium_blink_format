@@ -72,7 +72,7 @@ void HTMLScriptElement::attributeChanged(Attribute* attr) {
   HTMLElement::attributeChanged(attr);
 }
 
-void HTMLScriptElement::parseMappedAttribute(Attribute* attr) {
+void HTMLScriptElement::parseAttribute(Attribute* attr) {
   const QualifiedName& attrName = attr->name();
 
   if (attrName == srcAttr)
@@ -84,7 +84,7 @@ void HTMLScriptElement::parseMappedAttribute(Attribute* attr) {
     setAttributeEventListener(eventNames().beforeloadEvent,
                               createAttributeEventListener(this, attr));
   else
-    HTMLElement::parseMappedAttribute(attr);
+    HTMLElement::parseAttribute(attr);
 }
 
 void HTMLScriptElement::insertedIntoDocument() {

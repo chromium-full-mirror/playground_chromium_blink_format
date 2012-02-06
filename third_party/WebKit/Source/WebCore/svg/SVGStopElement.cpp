@@ -61,9 +61,9 @@ bool SVGStopElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGStopElement::parseMappedAttribute(Attribute* attr) {
+void SVGStopElement::parseAttribute(Attribute* attr) {
   if (!isSupportedAttribute(attr->name())) {
-    SVGStyledElement::parseMappedAttribute(attr);
+    SVGStyledElement::parseAttribute(attr);
     return;
   }
 

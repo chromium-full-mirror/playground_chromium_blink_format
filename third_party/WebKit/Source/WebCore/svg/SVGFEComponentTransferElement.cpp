@@ -68,9 +68,9 @@ bool SVGFEComponentTransferElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGFEComponentTransferElement::parseMappedAttribute(Attribute* attr) {
+void SVGFEComponentTransferElement::parseAttribute(Attribute* attr) {
   if (!isSupportedAttribute(attr->name())) {
-    SVGFilterPrimitiveStandardAttributes::parseMappedAttribute(attr);
+    SVGFilterPrimitiveStandardAttributes::parseAttribute(attr);
     return;
   }
 

@@ -95,9 +95,9 @@ bool SVGAnimateTransformElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGAnimateTransformElement::parseMappedAttribute(Attribute* attr) {
+void SVGAnimateTransformElement::parseAttribute(Attribute* attr) {
   if (!isSupportedAttribute(attr->name())) {
-    SVGAnimationElement::parseMappedAttribute(attr);
+    SVGAnimationElement::parseAttribute(attr);
     return;
   }
 

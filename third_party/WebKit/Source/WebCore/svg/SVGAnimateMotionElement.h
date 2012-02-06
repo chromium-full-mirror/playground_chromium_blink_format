@@ -38,7 +38,7 @@ class SVGAnimateMotionElement : public SVGAnimationElement {
   virtual bool hasValidAttributeType();
 
   bool isSupportedAttribute(const QualifiedName&);
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
 
   virtual void resetToBaseValue(const String&);
   virtual bool calculateFromAndToValues(const String& fromString,

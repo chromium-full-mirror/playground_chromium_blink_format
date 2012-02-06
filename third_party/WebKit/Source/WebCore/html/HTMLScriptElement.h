@@ -50,7 +50,7 @@ class HTMLScriptElement : public HTMLElement, public ScriptElement {
                     bool wasInsertedByParser,
                     bool alreadyStarted);
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual void insertedIntoDocument();
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,

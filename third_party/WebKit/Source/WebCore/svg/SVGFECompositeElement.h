@@ -83,7 +83,7 @@ class SVGFECompositeElement : public SVGFilterPrimitiveStandardAttributes {
   SVGFECompositeElement(const QualifiedName&, Document*);
 
   bool isSupportedAttribute(const QualifiedName&);
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual bool setFilterEffectAttribute(FilterEffect*, const QualifiedName&);
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual PassRefPtr<FilterEffect> build(SVGFilterBuilder*, Filter*);

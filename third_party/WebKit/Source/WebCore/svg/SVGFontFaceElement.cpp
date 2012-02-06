@@ -112,7 +112,7 @@ static int cssPropertyIdForSVGAttributeName(const QualifiedName& attrName) {
   return propertyNameToIdMap->get(attrName.localName().impl());
 }
 
-void SVGFontFaceElement::parseMappedAttribute(Attribute* attr) {
+void SVGFontFaceElement::parseAttribute(Attribute* attr) {
   int propId = cssPropertyIdForSVGAttributeName(attr->name());
   if (propId > 0) {
     m_fontFaceRule->declaration()->setProperty(propId, attr->value(), false);
@@ -120,7 +120,7 @@ void SVGFontFaceElement::parseMappedAttribute(Attribute* attr) {
     return;
   }
 
-  SVGElement::parseMappedAttribute(attr);
+  SVGElement::parseAttribute(attr);
 }
 
 unsigned SVGFontFaceElement::unitsPerEm() const {

@@ -41,7 +41,7 @@ class SVGFontFaceUriElement : public SVGElement, public CachedFontClient {
  private:
   SVGFontFaceUriElement(const QualifiedName&, Document*);
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
                                Node* afterChange = 0,

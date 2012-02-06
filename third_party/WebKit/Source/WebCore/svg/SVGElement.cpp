@@ -264,7 +264,7 @@ void SVGElement::setCorrespondingElement(SVGElement* correspondingElement) {
   ensureRareSVGData()->setCorrespondingElement(correspondingElement);
 }
 
-void SVGElement::parseMappedAttribute(Attribute* attr) {
+void SVGElement::parseAttribute(Attribute* attr) {
   // standard events
   if (attr->name() == onloadAttr)
     setAttributeEventListener(eventNames().loadEvent,
@@ -297,7 +297,7 @@ void SVGElement::parseMappedAttribute(Attribute* attr) {
     setAttributeEventListener(eventNames().DOMActivateEvent,
                               createAttributeEventListener(this, attr));
   else
-    StyledElement::parseMappedAttribute(attr);
+    StyledElement::parseAttribute(attr);
 }
 
 void SVGElement::animatedPropertyTypeForAttribute(

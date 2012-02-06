@@ -85,7 +85,7 @@ RenderWidget* HTMLObjectElement::renderWidgetForJSBindings() {
                         // RenderPart.
 }
 
-void HTMLObjectElement::parseMappedAttribute(Attribute* attr) {
+void HTMLObjectElement::parseAttribute(Attribute* attr) {
   if (attr->name() == formAttr)
     formAttributeChanged();
   else if (attr->name() == typeAttr) {
@@ -120,7 +120,7 @@ void HTMLObjectElement::parseMappedAttribute(Attribute* attr) {
   else if (attr->name() == borderAttr)
     applyBorderAttribute(attr);
   else
-    HTMLPlugInImageElement::parseMappedAttribute(attr);
+    HTMLPlugInImageElement::parseAttribute(attr);
 }
 
 static void mapDataParamToSrc(Vector<String>* paramNames,

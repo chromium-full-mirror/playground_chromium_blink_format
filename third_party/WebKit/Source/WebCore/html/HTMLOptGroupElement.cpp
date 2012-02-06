@@ -77,8 +77,8 @@ void HTMLOptGroupElement::childrenChanged(bool changedByParser,
                                           afterChange, childCountDelta);
 }
 
-void HTMLOptGroupElement::parseMappedAttribute(Attribute* attr) {
-  HTMLFormControlElement::parseMappedAttribute(attr);
+void HTMLOptGroupElement::parseAttribute(Attribute* attr) {
+  HTMLFormControlElement::parseAttribute(attr);
   recalcSelectOptions();
 }
 

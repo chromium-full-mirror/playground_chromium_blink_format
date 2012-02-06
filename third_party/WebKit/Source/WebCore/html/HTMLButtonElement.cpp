@@ -81,7 +81,7 @@ const AtomicString& HTMLButtonElement::formControlType() const {
   return emptyAtom;
 }
 
-void HTMLButtonElement::parseMappedAttribute(Attribute* attr) {
+void HTMLButtonElement::parseAttribute(Attribute* attr) {
   if (attr->name() == typeAttr) {
     if (equalIgnoringCase(attr->value(), "reset"))
       m_type = RESET;
@@ -95,7 +95,7 @@ void HTMLButtonElement::parseMappedAttribute(Attribute* attr) {
     // not Opera.
     // See http://bugs.webkit.org/show_bug.cgi?id=12071
   } else
-    HTMLFormControlElement::parseMappedAttribute(attr);
+    HTMLFormControlElement::parseAttribute(attr);
 }
 
 void HTMLButtonElement::defaultEventHandler(Event* event) {

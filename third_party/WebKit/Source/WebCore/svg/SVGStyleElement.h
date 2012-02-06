@@ -55,7 +55,7 @@ class SVGStyleElement : public SVGElement,
   SVGStyleElement(const QualifiedName&, Document*, bool createdByParser);
 
   bool isSupportedAttribute(const QualifiedName&);
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual void insertedIntoDocument();
   virtual void removedFromDocument();
   virtual void childrenChanged(bool changedByParser = false,

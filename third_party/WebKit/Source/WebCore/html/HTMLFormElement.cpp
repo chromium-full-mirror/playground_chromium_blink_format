@@ -367,7 +367,7 @@ void HTMLFormElement::reset() {
   m_isInResetFunction = false;
 }
 
-void HTMLFormElement::parseMappedAttribute(Attribute* attr) {
+void HTMLFormElement::parseAttribute(Attribute* attr) {
   if (attr->name() == actionAttr)
     m_attributes.parseAction(attr->value());
   else if (attr->name() == targetAttr)
@@ -390,7 +390,7 @@ void HTMLFormElement::parseMappedAttribute(Attribute* attr) {
     setAttributeEventListener(eventNames().resetEvent,
                               createAttributeEventListener(this, attr));
   else
-    HTMLElement::parseMappedAttribute(attr);
+    HTMLElement::parseAttribute(attr);
 }
 
 template <class T, size_t n>

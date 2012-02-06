@@ -102,8 +102,7 @@ AffineTransform SVGFitToViewBox::viewBoxToViewTransform(
                                     viewWidth, viewHeight);
 }
 
-bool SVGFitToViewBox::parseMappedAttribute(Document* document,
-                                           Attribute* attr) {
+bool SVGFitToViewBox::parseAttribute(Document* document, Attribute* attr) {
   if (attr->name() == SVGNames::viewBoxAttr) {
     FloatRect viewBox;
     if (!attr->value().isNull())

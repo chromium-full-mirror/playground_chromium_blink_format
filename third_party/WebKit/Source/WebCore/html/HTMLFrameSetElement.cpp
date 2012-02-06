@@ -65,7 +65,7 @@ PassRefPtr<HTMLFrameSetElement> HTMLFrameSetElement::create(
   return adoptRef(new HTMLFrameSetElement(tagName, document));
 }
 
-void HTMLFrameSetElement::parseMappedAttribute(Attribute* attr) {
+void HTMLFrameSetElement::parseAttribute(Attribute* attr) {
   if (attr->name() == rowsAttr) {
     if (!attr->isNull()) {
       m_rowLengths = newLengthArray(attr->value().string(), m_totalRows);
@@ -167,7 +167,7 @@ void HTMLFrameSetElement::parseMappedAttribute(Attribute* attr) {
         eventNames().popstateEvent,
         createAttributeEventListener(document()->frame(), attr));
   else
-    HTMLElement::parseMappedAttribute(attr);
+    HTMLElement::parseAttribute(attr);
 }
 
 bool HTMLFrameSetElement::rendererIsNeeded(

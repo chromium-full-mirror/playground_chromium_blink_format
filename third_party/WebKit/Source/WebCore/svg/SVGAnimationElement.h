@@ -85,7 +85,7 @@ class SVGAnimationElement : public SVGSMILElement,
   SVGAnimationElement(const QualifiedName&, Document*);
 
   bool isSupportedAttribute(const QualifiedName&);
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
 
   enum AttributeType { AttributeTypeCSS, AttributeTypeXML, AttributeTypeAuto };
   AttributeType attributeType() const;

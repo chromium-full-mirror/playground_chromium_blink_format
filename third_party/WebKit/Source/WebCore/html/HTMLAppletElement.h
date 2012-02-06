@@ -34,7 +34,7 @@ class HTMLAppletElement : public HTMLPlugInElement {
  private:
   HTMLAppletElement(const QualifiedName&, Document*);
 
-  virtual void parseMappedAttribute(Attribute*);
+  virtual void parseAttribute(Attribute*) OVERRIDE;
 
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);

@@ -41,7 +41,7 @@ class SVGTests {
   bool hasExtension(const String&) const;
   bool isValid() const;
 
-  bool parseMappedAttribute(Attribute*);
+  bool parseAttribute(Attribute*);
   bool isKnownAttribute(const QualifiedName&);
 
   void addSupportedAttributes(HashSet<QualifiedName>&);

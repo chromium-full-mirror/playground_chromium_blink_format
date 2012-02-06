@@ -45,7 +45,7 @@ PassRefPtr<HTMLParagraphElement> HTMLParagraphElement::create(
   return adoptRef(new HTMLParagraphElement(tagName, document));
 }
 
-void HTMLParagraphElement::parseMappedAttribute(Attribute* attr) {
+void HTMLParagraphElement::parseAttribute(Attribute* attr) {
   if (attr->name() == alignAttr) {
     if (attr->value().isNull())
       removeCSSProperty(CSSPropertyTextAlign);
@@ -59,6 +59,6 @@ void HTMLParagraphElement::parseMappedAttribute(Attribute* attr) {
     else
       addCSSProperty(CSSPropertyTextAlign, attr->value());
   } else
-    HTMLElement::parseMappedAttribute(attr);
+    HTMLElement::parseAttribute(attr);
 }
 }

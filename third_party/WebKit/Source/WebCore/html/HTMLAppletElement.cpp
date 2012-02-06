@@ -48,13 +48,13 @@ PassRefPtr<HTMLAppletElement> HTMLAppletElement::create(
   return adoptRef(new HTMLAppletElement(tagName, document));
 }
 
-void HTMLAppletElement::parseMappedAttribute(Attribute* attr) {
+void HTMLAppletElement::parseAttribute(Attribute* attr) {
   if (attr->name() == altAttr || attr->name() == archiveAttr ||
       attr->name() == codeAttr || attr->name() == codebaseAttr ||
       attr->name() == mayscriptAttr || attr->name() == objectAttr) {
     // Do nothing.
   } else
-    HTMLPlugInElement::parseMappedAttribute(attr);
+    HTMLPlugInElement::parseAttribute(attr);
 }
 
 bool HTMLAppletElement::rendererIsNeeded(const NodeRenderingContext& context) {

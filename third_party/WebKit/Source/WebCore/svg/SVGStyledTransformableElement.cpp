@@ -102,9 +102,9 @@ bool SVGStyledTransformableElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGStyledTransformableElement::parseMappedAttribute(Attribute* attr) {
+void SVGStyledTransformableElement::parseAttribute(Attribute* attr) {
   if (!isSupportedAttribute(attr->name())) {
-    SVGStyledLocatableElement::parseMappedAttribute(attr);
+    SVGStyledLocatableElement::parseAttribute(attr);
     return;
   }
 
