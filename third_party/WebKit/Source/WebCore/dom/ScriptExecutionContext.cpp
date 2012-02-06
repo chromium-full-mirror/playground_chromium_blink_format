@@ -91,7 +91,8 @@ void ScriptExecutionContext::AddConsoleMessageTask::performTask(
 ScriptExecutionContext::ScriptExecutionContext()
     : m_iteratingActiveDOMObjects(false),
       m_inDestructor(false),
-      m_inDispatchErrorEvent(false)
+      m_inDispatchErrorEvent(false),
+      m_activeDOMObjectsAreSuspended(false)
 #if ENABLE(SQL_DATABASE)
       ,
       m_hasOpenDatabases(false)
@@ -101,7 +102,6 @@ ScriptExecutionContext::ScriptExecutionContext()
 
 ScriptExecutionContext::~ScriptExecutionContext() {
   m_inDestructor = true;
-
   for (HashSet<ContextDestructionObserver*>::iterator iter =
            m_destructionObservers.begin();
        iter != m_destructionObservers.end();
@@ -215,6 +215,7 @@ bool ScriptExecutionContext::canSuspendActiveDOMObjects() {
            m_activeDOMObjects.begin();
        iter != activeObjectsEnd; ++iter) {
     ASSERT(iter->first->scriptExecutionContext() == this);
+    ASSERT(iter->first->suspendIfNeededCalled());
     if (!iter->first->canSuspend()) {
       m_iteratingActiveDOMObjects = false;
       return false;
@@ -235,12 +236,16 @@ void ScriptExecutionContext::suspendActiveDOMObjects(
            m_activeDOMObjects.begin();
        iter != activeObjectsEnd; ++iter) {
     ASSERT(iter->first->scriptExecutionContext() == this);
+    ASSERT(iter->first->suspendIfNeededCalled());
     iter->first->suspend(why);
   }
   m_iteratingActiveDOMObjects = false;
+  m_activeDOMObjectsAreSuspended = true;
+  m_reasonForSuspendingActiveDOMObjects = why;
 }
 
 void ScriptExecutionContext::resumeActiveDOMObjects() {
+  m_activeDOMObjectsAreSuspended = false;
   // No protection against m_activeDOMObjects changing during iteration:
   // resume() shouldn't execute arbitrary JS.
   m_iteratingActiveDOMObjects = true;
@@ -250,6 +255,7 @@ void ScriptExecutionContext::resumeActiveDOMObjects() {
            m_activeDOMObjects.begin();
        iter != activeObjectsEnd; ++iter) {
     ASSERT(iter->first->scriptExecutionContext() == this);
+    ASSERT(iter->first->suspendIfNeededCalled());
     iter->first->resume();
   }
   m_iteratingActiveDOMObjects = false;
@@ -265,6 +271,7 @@ void ScriptExecutionContext::stopActiveDOMObjects() {
            m_activeDOMObjects.begin();
        iter != activeObjectsEnd; ++iter) {
     ASSERT(iter->first->scriptExecutionContext() == this);
+    ASSERT(iter->first->suspendIfNeededCalled());
     iter->first->stop();
   }
   m_iteratingActiveDOMObjects = false;
@@ -272,6 +279,14 @@ void ScriptExecutionContext::stopActiveDOMObjects() {
   // Also close MessagePorts. If they were ActiveDOMObjects (they could be) then
   // they could be stopped instead.
   closeMessagePorts();
+}
+
+void ScriptExecutionContext::suspendActiveDOMObjectIfNeeded(
+    ActiveDOMObject* object) {
+  ASSERT(m_activeDOMObjects.contains(object));
+  // Ensure all ActiveDOMObjects are suspended also newly created ones.
+  if (m_activeDOMObjectsAreSuspended)
+    object->suspend(m_reasonForSuspendingActiveDOMObjects);
 }
 
 void ScriptExecutionContext::didCreateActiveDOMObject(ActiveDOMObject* object,
