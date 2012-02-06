@@ -53,7 +53,8 @@ class ResourceResponse;
 typedef String ErrorString;
 
 class InspectorApplicationCacheAgent
-    : public InspectorBaseAgent<InspectorApplicationCacheAgent> {
+    : public InspectorBaseAgent<InspectorApplicationCacheAgent>,
+      public InspectorBackendDispatcher::ApplicationCacheCommandHandler {
   WTF_MAKE_NONCOPYABLE(InspectorApplicationCacheAgent);
   WTF_MAKE_FAST_ALLOCATED;
 
@@ -77,14 +78,16 @@ class InspectorApplicationCacheAgent
   void networkStateChanged();
 
   // ApplicationCache API for InspectorFrontend
-  void enable(ErrorString*);
-  void getFramesWithManifests(ErrorString*, RefPtr<InspectorArray>& result);
-  void getManifestForFrame(ErrorString*,
-                           const String& frameId,
-                           String* manifestURL);
-  void getApplicationCacheForFrame(ErrorString*,
+  virtual void enable(ErrorString*);
+  virtual void getFramesWithManifests(ErrorString*,
+                                      RefPtr<InspectorArray>& result);
+  virtual void getManifestForFrame(ErrorString*,
                                    const String& frameId,
-                                   RefPtr<InspectorObject>& applicationCache);
+                                   String* manifestURL);
+  virtual void getApplicationCacheForFrame(
+      ErrorString*,
+      const String& frameId,
+      RefPtr<InspectorObject>& applicationCache);
 
  private:
   InspectorApplicationCacheAgent(InstrumentingAgents*,

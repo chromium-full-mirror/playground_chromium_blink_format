@@ -46,7 +46,8 @@ class InspectorState;
 class InstrumentingAgents;
 
 class InspectorFileSystemAgent
-    : public InspectorBaseAgent<InspectorFileSystemAgent> {
+    : public InspectorBaseAgent<InspectorFileSystemAgent>,
+      public InspectorBackendDispatcher::FileSystemCommandHandler {
  public:
   static PassOwnPtr<InspectorFileSystemAgent> create(InstrumentingAgents*,
                                                      InspectorState*);
@@ -55,8 +56,8 @@ class InspectorFileSystemAgent
   void didOpenFileSystem(PassRefPtr<DOMFileSystem>);
   void fileSystemInvalidated(PassRefPtr<DOMFileSystem>);
 
-  void enable(ErrorString*);
-  void disable(ErrorString*);
+  virtual void enable(ErrorString*);
+  virtual void disable(ErrorString*);
 
   virtual void setFrontend(InspectorFrontend*);
   virtual void clearFrontend();

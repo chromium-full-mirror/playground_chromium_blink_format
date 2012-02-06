@@ -327,8 +327,8 @@ void InspectorCSSAgent::getMatchedStylesForNode(
     ErrorString* errorString,
     int nodeId,
     const RefPtr<InspectorArray>* forcedPseudoClasses,
-    bool* needPseudo,
-    bool* needInherited,
+    const bool* needPseudo,
+    const bool* needInherited,
     RefPtr<InspectorArray>& matchedCSSRules,
     RefPtr<InspectorArray>& pseudoIdRules,
     RefPtr<InspectorArray>& inheritedEntries) {

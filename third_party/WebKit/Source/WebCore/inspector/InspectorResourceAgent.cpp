@@ -550,7 +550,7 @@ void InspectorResourceAgent::setUserAgentOverride(ErrorString*,
 
 void InspectorResourceAgent::setExtraHTTPHeaders(
     ErrorString*,
-    PassRefPtr<InspectorObject> headers) {
+    const RefPtr<InspectorObject>& headers) {
   m_state->setObject(ResourceAgentState::extraRequestHeaders, headers);
 }
 

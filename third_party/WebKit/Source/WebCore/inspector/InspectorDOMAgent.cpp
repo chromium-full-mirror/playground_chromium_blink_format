@@ -1014,7 +1014,7 @@ void InspectorDOMAgent::highlightRect(
 void InspectorDOMAgent::highlightNode(
     ErrorString*,
     int nodeId,
-    const RefPtr<InspectorObject> highlightConfig) {
+    const RefPtr<InspectorObject>& highlightConfig) {
   if (Node* node = nodeForId(nodeId)) {
     if (setHighlightDataFromConfig(highlightConfig.get())) {
       m_highlightData->node = node;

@@ -242,8 +242,9 @@ class OutputStream : public ScriptHeapSnapshot::OutputStream {
 void InspectorProfilerAgent::getProfile(
     ErrorString*,
     const String& type,
-    unsigned uid,
+    int rawUid,
     RefPtr<InspectorObject>& profileObject) {
+  unsigned uid = static_cast<unsigned>(rawUid);
   if (type == CPUProfileType) {
     ProfilesMap::iterator it = m_profiles.find(uid);
     if (it != m_profiles.end()) {
@@ -269,7 +270,8 @@ void InspectorProfilerAgent::getProfile(
 
 void InspectorProfilerAgent::removeProfile(ErrorString*,
                                            const String& type,
-                                           unsigned uid) {
+                                           int rawUid) {
+  unsigned uid = static_cast<unsigned>(rawUid);
   if (type == CPUProfileType) {
     if (m_profiles.contains(uid))
       m_profiles.remove(uid);

@@ -167,7 +167,7 @@ void InspectorWorkerAgent::disconnectFromWorker(ErrorString* error,
 void InspectorWorkerAgent::sendMessageToWorker(
     ErrorString* error,
     int workerId,
-    PassRefPtr<InspectorObject> message) {
+    const RefPtr<InspectorObject>& message) {
   WorkerFrontendChannel* channel = m_idToChannel.get(workerId);
   if (channel)
     channel->proxy()->sendMessageToInspector(message->toJSONString());

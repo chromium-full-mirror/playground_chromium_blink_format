@@ -278,7 +278,7 @@ static bool parseLocation(ErrorString* errorString,
 
 void InspectorDebuggerAgent::setBreakpoint(
     ErrorString* errorString,
-    PassRefPtr<InspectorObject> location,
+    const RefPtr<InspectorObject>& location,
     const String* const optionalCondition,
     String* outBreakpointId,
     RefPtr<InspectorObject>& actualLocation) {
@@ -328,7 +328,7 @@ void InspectorDebuggerAgent::removeBreakpoint(ErrorString*,
 
 void InspectorDebuggerAgent::continueToLocation(
     ErrorString* errorString,
-    PassRefPtr<InspectorObject> location) {
+    const RefPtr<InspectorObject>& location) {
   if (!m_continueToLocationBreakpointId.isEmpty()) {
     scriptDebugServer().removeBreakpoint(m_continueToLocationBreakpointId);
     m_continueToLocationBreakpointId = "";
