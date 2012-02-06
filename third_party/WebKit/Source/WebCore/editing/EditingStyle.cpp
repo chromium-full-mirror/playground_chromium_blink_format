@@ -922,8 +922,7 @@ bool EditingStyle::elementIsStyledSpanOrHTMLEquivalent(
     }
   }
 
-  const NamedNodeMap* attributeMap = element->attributeMap();
-  if (!attributeMap || attributeMap->isEmpty())
+  if (!element->hasAttributes())
     return elementIsSpanOrElementEquivalent;  // span, b, etc... without any
                                               // attributes
 
@@ -955,8 +954,8 @@ bool EditingStyle::elementIsStyledSpanOrHTMLEquivalent(
   }
 
   // font with color attribute, span with style attribute, etc...
-  ASSERT(matchedAttributes <= attributeMap->length());
-  return matchedAttributes >= attributeMap->length();
+  ASSERT(matchedAttributes <= element->attributeCount());
+  return matchedAttributes >= element->attributeCount();
 }
 
 void EditingStyle::prepareToApplyAt(

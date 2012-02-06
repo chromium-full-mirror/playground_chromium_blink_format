@@ -55,8 +55,7 @@ static Element* highestVisuallyEquivalentDivBelowRoot(Element* startBlock) {
   while (!curBlock->nextSibling() &&
          curBlock->parentElement()->hasTagName(divTag) &&
          curBlock->parentElement()->parentElement()) {
-    NamedNodeMap* attributes = curBlock->parentElement()->updatedAttributes();
-    if (attributes && !attributes->isEmpty())
+    if (curBlock->parentElement()->hasAttributes())
       break;
     curBlock = curBlock->parentElement();
   }
