@@ -197,6 +197,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
                       int targetNodeId,
                       const int* anchorNodeId,
                       int* newNodeId);
+  virtual void setTouchEmulationEnabled(ErrorString*, bool);
 
   Node* highlightedNode() const;
 
@@ -289,6 +290,10 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   Node* nodeForPath(const String& path);
 
   void discardBindings();
+
+#if ENABLE(TOUCH_EVENTS)
+  void updateTouchEventEmulationInPage(bool);
+#endif
 
   InspectorPageAgent* m_pageAgent;
   InspectorClient* m_client;
