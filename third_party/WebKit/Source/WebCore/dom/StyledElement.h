@@ -69,7 +69,7 @@ class StyledElement : public Element {
     return attributeData() ? attributeData()->attributeStyle() : 0;
   }
   StylePropertySet* ensureAttributeStyle() {
-    return ensureAttributeData()->ensureAttributeStyle();
+    return ensureAttributeData()->ensureAttributeStyle(this);
   }
 
   const SpaceSplitString& classNames() const;

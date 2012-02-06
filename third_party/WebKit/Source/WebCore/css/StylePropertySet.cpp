@@ -185,11 +185,13 @@ bool StyleAttributeMutationScope::s_shouldDeliver = false;
 
 StylePropertySet::StylePropertySet()
     : m_strictParsing(false),
+      m_parentIsElement(false),
       m_isInlineStyleDeclaration(false),
       m_parent(static_cast<CSSRule*>(0)) {}
 
 StylePropertySet::StylePropertySet(CSSRule* parentRule)
     : m_strictParsing(!parentRule || parentRule->useStrictParsing()),
+      m_parentIsElement(false),
       m_isInlineStyleDeclaration(false),
       m_parent(parentRule) {}
 
@@ -197,6 +199,7 @@ StylePropertySet::StylePropertySet(CSSRule* parentRule,
                                    const Vector<CSSProperty>& properties)
     : m_properties(properties),
       m_strictParsing(!parentRule || parentRule->useStrictParsing()),
+      m_parentIsElement(false),
       m_isInlineStyleDeclaration(false),
       m_parent(parentRule) {
   m_properties.shrinkToFit();
@@ -206,6 +209,7 @@ StylePropertySet::StylePropertySet(CSSRule* parentRule,
                                    const CSSProperty* const* properties,
                                    int numProperties)
     : m_strictParsing(!parentRule || parentRule->useStrictParsing()),
+      m_parentIsElement(false),
       m_isInlineStyleDeclaration(false),
       m_parent(parentRule) {
   m_properties.reserveInitialCapacity(numProperties);
@@ -227,9 +231,11 @@ StylePropertySet::StylePropertySet(CSSRule* parentRule,
   }
 }
 
-StylePropertySet::StylePropertySet(StyledElement* parentElement)
+StylePropertySet::StylePropertySet(StyledElement* parentElement,
+                                   bool isInlineStyle)
     : m_strictParsing(false),
-      m_isInlineStyleDeclaration(true),
+      m_parentIsElement(true),
+      m_isInlineStyleDeclaration(isInlineStyle),
       m_parent(parentElement) {}
 
 StylePropertySet::~StylePropertySet() {}
@@ -247,7 +253,7 @@ void StylePropertySet::deref() {
 }
 
 CSSStyleSheet* StylePropertySet::contextStyleSheet() const {
-  if (m_isInlineStyleDeclaration) {
+  if (m_parentIsElement) {
     Document* document = m_parent.element ? m_parent.element->document() : 0;
     return document ? document->elementSheet() : 0;
   }
@@ -738,10 +744,16 @@ String StylePropertySet::removeProperty(int propertyID,
 }
 
 void StylePropertySet::setNeedsStyleRecalc() {
-  if (isInlineStyleDeclaration()) {
+  if (m_parentIsElement) {
     StyledElement* element = parentElement();
     if (!element)
       return;
+
+    if (!m_isInlineStyleDeclaration) {
+      element->setNeedsStyleRecalc();
+      return;
+    }
+
     element->setNeedsStyleRecalc(InlineStyleChange);
     element->invalidateStyleAttribute();
     StyleAttributeMutationScope(this).didInvalidateStyleAttr();
