@@ -115,16 +115,6 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
                                JSC::ExecState*,
                                JSC::PropertyNameArray&,
                                JSC::EnumerationMode);
-  static void defineGetter(JSC::JSObject*,
-                           JSC::ExecState*,
-                           const JSC::Identifier& propertyName,
-                           JSC::JSObject* getterFunction,
-                           unsigned attributes);
-  static void defineSetter(JSC::JSObject*,
-                           JSC::ExecState*,
-                           const JSC::Identifier& propertyName,
-                           JSC::JSObject* setterFunction,
-                           unsigned attributes);
   static bool defineOwnProperty(JSC::JSObject*,
                                 JSC::ExecState*,
                                 const JSC::Identifier& propertyName,

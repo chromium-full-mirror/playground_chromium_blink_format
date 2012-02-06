@@ -31,6 +31,7 @@
 #include "CallFrame.h"
 #include "ExceptionHelpers.h"
 #include "FunctionPrototype.h"
+#include "GetterSetter.h"
 #include "JSArray.h"
 #include "JSGlobalObject.h"
 #include "JSNotAnObject.h"
@@ -252,8 +253,8 @@ bool JSFunction::getOwnPropertySlot(JSCell* cell,
       bool result =
           Base::getOwnPropertySlot(thisObject, exec, propertyName, slot);
       if (!result) {
-        thisObject->initializeGetterSetterProperty(
-            exec, propertyName,
+        thisObject->putDirectAccessor(
+            exec->globalData(), propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
             DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertySlot(thisObject, exec, propertyName, slot);
@@ -275,8 +276,8 @@ bool JSFunction::getOwnPropertySlot(JSCell* cell,
       bool result =
           Base::getOwnPropertySlot(thisObject, exec, propertyName, slot);
       if (!result) {
-        thisObject->initializeGetterSetterProperty(
-            exec, propertyName,
+        thisObject->putDirectAccessor(
+            exec->globalData(), propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
             DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertySlot(thisObject, exec, propertyName, slot);
@@ -313,8 +314,8 @@ bool JSFunction::getOwnPropertyDescriptor(JSObject* object,
       bool result = Base::getOwnPropertyDescriptor(thisObject, exec,
                                                    propertyName, descriptor);
       if (!result) {
-        thisObject->initializeGetterSetterProperty(
-            exec, propertyName,
+        thisObject->putDirectAccessor(
+            exec->globalData(), propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
             DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertyDescriptor(thisObject, exec, propertyName,
@@ -341,8 +342,8 @@ bool JSFunction::getOwnPropertyDescriptor(JSObject* object,
       bool result = Base::getOwnPropertyDescriptor(thisObject, exec,
                                                    propertyName, descriptor);
       if (!result) {
-        thisObject->initializeGetterSetterProperty(
-            exec, propertyName,
+        thisObject->putDirectAccessor(
+            exec->globalData(), propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
             DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertyDescriptor(thisObject, exec, propertyName,

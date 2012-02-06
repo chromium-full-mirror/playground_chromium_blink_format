@@ -267,28 +267,6 @@ class JSObject : public JSCell {
     propertyStorage()[offset].setUndefined();
   }
 
-  JS_EXPORT_PRIVATE void fillGetterPropertySlot(
-      PropertySlot&,
-      WriteBarrierBase<Unknown>* location);
-  void initializeGetterSetterProperty(ExecState*,
-                                      const Identifier&,
-                                      GetterSetter*,
-                                      unsigned attributes);
-
-  JS_EXPORT_PRIVATE static void defineGetter(JSObject*,
-                                             ExecState*,
-                                             const Identifier& propertyName,
-                                             JSObject* getterFunction,
-                                             unsigned attributes = 0);
-  JS_EXPORT_PRIVATE static void defineSetter(JSObject*,
-                                             ExecState*,
-                                             const Identifier& propertyName,
-                                             JSObject* setterFunction,
-                                             unsigned attributes = 0);
-  JS_EXPORT_PRIVATE JSValue lookupGetter(ExecState*,
-                                         const Identifier& propertyName);
-  JS_EXPORT_PRIVATE JSValue lookupSetter(ExecState*,
-                                         const Identifier& propertyName);
   JS_EXPORT_PRIVATE static bool defineOwnProperty(
       JSObject*,
       ExecState*,
@@ -409,6 +387,9 @@ class JSObject : public JSCell {
   bool inlineGetOwnPropertySlot(ExecState*,
                                 const Identifier& propertyName,
                                 PropertySlot&);
+  JS_EXPORT_PRIVATE void fillGetterPropertySlot(
+      PropertySlot&,
+      WriteBarrierBase<Unknown>* location);
 
   const HashEntry* findPropertyHashEntry(ExecState*,
                                          const Identifier& propertyName) const;
