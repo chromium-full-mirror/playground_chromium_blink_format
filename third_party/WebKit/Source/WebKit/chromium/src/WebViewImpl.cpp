@@ -1199,8 +1199,9 @@ void WebViewImpl::doPixelReadbackToCanvas(WebCanvas* canvas,
       ByteArray::create(rect.width() * rect.height() * 4));
   if (imageBuffer && pixelArray) {
     m_layerTreeHost->compositeAndReadback(pixelArray->data(), invertRect);
-    imageBuffer->putByteArray(Premultiplied, pixelArray.get(), rect.size(),
-                              IntRect(IntPoint(), rect.size()), IntPoint());
+    imageBuffer->putUnmultipliedImageData(
+        Premultiplied, pixelArray.get(), rect.size(),
+        IntRect(IntPoint(), rect.size()), IntPoint());
     gc.save();
     gc.translate(IntSize(0, bitmapHeight));
     gc.scale(FloatSize(1.0f, -1.0f));
