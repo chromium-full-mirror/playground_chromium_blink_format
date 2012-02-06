@@ -37,10 +37,6 @@ class StyledElement : public Element {
  public:
   virtual ~StyledElement();
 
-  size_t mappedAttributeCount() const {
-    return attributeMap() ? attributeMap()->mappedAttributeCount() : 0;
-  }
-
   void addCSSLength(int id, const String& value);
   void addCSSProperty(int id, const String& value);
   void addCSSProperty(int id, int value);
@@ -60,20 +56,20 @@ class StyledElement : public Element {
   void invalidateStyleAttribute();
 
   StylePropertySet* inlineStyleDecl() const {
-    return attributeMap() ? attributeMap()->inlineStyleDecl() : 0;
+    return attributeData() ? attributeData()->inlineStyleDecl() : 0;
   }
   StylePropertySet* ensureInlineStyleDecl() {
-    return ensureAttributeMap()->ensureInlineStyleDecl();
+    return ensureAttributeData()->ensureInlineStyleDecl(this);
   }
   virtual CSSStyleDeclaration* style() OVERRIDE {
     return ensureInlineStyleDecl()->ensureCSSStyleDeclaration();
   }
 
   StylePropertySet* attributeStyle() const {
-    return attributeMap() ? attributeMap()->attributeStyle() : 0;
+    return attributeData() ? attributeData()->attributeStyle() : 0;
   }
   StylePropertySet* ensureAttributeStyle() {
-    return ensureAttributeMap()->ensureAttributeStyle();
+    return ensureAttributeData()->ensureAttributeStyle();
   }
 
   const SpaceSplitString& classNames() const;
@@ -99,8 +95,8 @@ class StyledElement : public Element {
   virtual void updateStyleAttribute() const;
 
   void destroyInlineStyleDecl() {
-    if (attributeMap())
-      attributeMap()->destroyInlineStyleDecl();
+    if (attributeData())
+      attributeData()->destroyInlineStyleDecl();
   }
 };
 
