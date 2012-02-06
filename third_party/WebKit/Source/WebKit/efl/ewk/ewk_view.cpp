@@ -686,6 +686,7 @@ static Ewk_View_Private_Data* _ewk_view_priv_new(
   priv->pageSettings->setOfflineWebApplicationCacheEnabled(true);
   priv->pageSettings->setUsesPageCache(true);
   priv->pageSettings->setUsesEncodingDetector(false);
+  priv->pageSettings->setWebGLEnabled(true);
 
   url = priv->pageSettings->userStyleSheetLocation();
   priv->settings.userStylesheet =
