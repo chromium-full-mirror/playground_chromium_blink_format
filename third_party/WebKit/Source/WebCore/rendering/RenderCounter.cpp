@@ -320,8 +320,8 @@ static bool planCounter(RenderObject* object,
 static bool findPlaceForCounter(RenderObject* counterOwner,
                                 const AtomicString& identifier,
                                 bool isReset,
-                                CounterNode*& parent,
-                                CounterNode*& previousSibling) {
+                                RefPtr<CounterNode>& parent,
+                                RefPtr<CounterNode>& previousSibling) {
   // We cannot stop searching for counters with the same identifier before we
   // also
   // check this renderer, because it may affect the positioning in the tree of
@@ -381,8 +381,9 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
             // counter that is attached
             // to an ancestor of the placed counter's owner renderer we know we
             // are a sibling of that node.
-            ASSERT(currentCounter->parent() ==
-                   previousSiblingProtector->parent());
+            if (currentCounter->parent() != previousSiblingProtector->parent())
+              return false;
+
             parent = currentCounter->parent();
             previousSibling = previousSiblingProtector.get();
             return true;
@@ -480,12 +481,12 @@ static CounterNode* makeCounterNode(RenderObject* object,
   if (!planCounter(object, identifier, isReset, value) && !alwaysCreateCounter)
     return 0;
 
-  CounterNode* newParent = 0;
-  CounterNode* newPreviousSibling = 0;
+  RefPtr<CounterNode> newParent = 0;
+  RefPtr<CounterNode> newPreviousSibling = 0;
   RefPtr<CounterNode> newNode = CounterNode::create(object, isReset, value);
   if (findPlaceForCounter(object, identifier, isReset, newParent,
                           newPreviousSibling))
-    newParent->insertAfter(newNode.get(), newPreviousSibling, identifier);
+    newParent->insertAfter(newNode.get(), newPreviousSibling.get(), identifier);
   CounterMap* nodeMap;
   if (object->hasCounterNodeMap())
     nodeMap = counterMaps().get(object);
@@ -680,8 +681,8 @@ static void updateCounters(RenderObject* renderer) {
       makeCounterNode(renderer, AtomicString(it->first.get()), false);
       continue;
     }
-    CounterNode* newParent = 0;
-    CounterNode* newPreviousSibling;
+    RefPtr<CounterNode> newParent = 0;
+    RefPtr<CounterNode> newPreviousSibling = 0;
 
     findPlaceForCounter(renderer, AtomicString(it->first.get()),
                         node->hasResetType(), newParent, newPreviousSibling);
@@ -693,7 +694,8 @@ static void updateCounters(RenderObject* renderer) {
     if (parent)
       parent->removeChild(node.get());
     if (newParent)
-      newParent->insertAfter(node.get(), newPreviousSibling, it->first.get());
+      newParent->insertAfter(node.get(), newPreviousSibling.get(),
+                             it->first.get());
   }
 }
 
