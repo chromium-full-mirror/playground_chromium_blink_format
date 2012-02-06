@@ -59,8 +59,6 @@ PassRefPtr<Worker> Worker::create(ScriptExecutionContext* context,
                                   ExceptionCode& ec) {
   RefPtr<Worker> worker = adoptRef(new Worker(context));
 
-  worker->suspendIfNeeded();
-
   KURL scriptURL = worker->resolveURL(url, ec);
   if (scriptURL.isEmpty())
     return 0;

@@ -107,9 +107,7 @@ static void destroyOnContextThread(
 }
 
 ActiveDOMCallback::ActiveDOMCallback(ScriptExecutionContext* context)
-    : m_impl(adoptPtr(new ActiveDOMObjectCallbackImpl(context))) {
-  m_impl->suspendIfNeeded();
-}
+    : m_impl(adoptPtr(new ActiveDOMObjectCallbackImpl(context))) {}
 
 ActiveDOMCallback::~ActiveDOMCallback() {
   destroyOnContextThread(m_impl.release());

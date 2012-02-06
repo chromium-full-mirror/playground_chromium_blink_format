@@ -57,10 +57,7 @@ PassRefPtr<HTMLVideoElement> HTMLVideoElement::create(
     const QualifiedName& tagName,
     Document* document,
     bool createdByParser) {
-  RefPtr<HTMLVideoElement> videoElement(
-      adoptRef(new HTMLVideoElement(tagName, document, createdByParser)));
-  videoElement->suspendIfNeeded();
-  return videoElement.release();
+  return adoptRef(new HTMLVideoElement(tagName, document, createdByParser));
 }
 
 bool HTMLVideoElement::rendererIsNeeded(const NodeRenderingContext& context) {
