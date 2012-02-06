@@ -164,6 +164,7 @@ class SpeculativeJIT {
   void linkOSREntries(LinkBuffer&);
 
   Node& at(NodeIndex nodeIndex) { return m_jit.graph()[nodeIndex]; }
+  Node& at(NodeUse nodeUse) { return at(nodeUse.index()); }
 
   GPRReg fillInteger(NodeIndex, DataFormat& returnFormat);
   FPRReg fillDouble(NodeIndex);
@@ -187,6 +188,7 @@ class SpeculativeJIT {
     GenerationInfo& info = m_generationInfo[virtualRegister];
     return info.canReuse();
   }
+  bool canReuse(NodeUse nodeUse) { return canReuse(nodeUse.index()); }
   GPRReg reuse(GPRReg reg) {
     m_gprs.lock(reg);
     return reg;
@@ -279,6 +281,7 @@ class SpeculativeJIT {
       m_gprs.release(info.gpr());
 #endif
   }
+  void use(NodeUse nodeUse) { use(nodeUse.index()); }
 
   static void markCellCard(MacroAssembler&,
                            GPRReg ownerGPR,
@@ -292,7 +295,7 @@ class SpeculativeJIT {
 
   void writeBarrier(GPRReg ownerGPR,
                     GPRReg valueGPR,
-                    NodeIndex valueIndex,
+                    NodeUse valueUse,
                     WriteBarrierUseKind,
                     GPRReg scratchGPR1 = InvalidGPRReg,
                     GPRReg scratchGPR2 = InvalidGPRReg);
@@ -303,7 +306,7 @@ class SpeculativeJIT {
                     GPRReg scratchGPR2 = InvalidGPRReg);
   void writeBarrier(JSCell* owner,
                     GPRReg valueGPR,
-                    NodeIndex valueIndex,
+                    NodeUse valueUse,
                     WriteBarrierUseKind,
                     GPRReg scratchGPR1 = InvalidGPRReg);
 
@@ -881,7 +884,7 @@ class SpeculativeJIT {
 
     // Check if the lastNode is a branch on this node.
     Node& lastNode = at(lastNodeIndex);
-    return lastNode.op == Branch && lastNode.child1() == m_compileIndex
+    return lastNode.op == Branch && lastNode.child1().index() == m_compileIndex
                ? lastNodeIndex
                : NoNode;
   }
@@ -903,7 +906,7 @@ class SpeculativeJIT {
   void cachedPutById(CodeOrigin,
                      GPRReg base,
                      GPRReg value,
-                     NodeIndex valueIndex,
+                     NodeUse valueUse,
                      GPRReg scratchGPR,
                      unsigned identifierNumber,
                      PutKind,
@@ -923,19 +926,19 @@ class SpeculativeJIT {
                      GPRReg basePayloadGPR,
                      GPRReg valueTagGPR,
                      GPRReg valuePayloadGPR,
-                     NodeIndex valueIndex,
+                     NodeUse valueUse,
                      GPRReg scratchGPR,
                      unsigned identifierNumber,
                      PutKind,
                      JITCompiler::Jump slowPathTarget = JITCompiler::Jump());
 #endif
 
-  void nonSpeculativeNonPeepholeCompareNull(NodeIndex operand,
+  void nonSpeculativeNonPeepholeCompareNull(NodeUse operand,
                                             bool invert = false);
-  void nonSpeculativePeepholeBranchNull(NodeIndex operand,
+  void nonSpeculativePeepholeBranchNull(NodeUse operand,
                                         NodeIndex branchNodeIndex,
                                         bool invert = false);
-  bool nonSpeculativeCompareNull(Node&, NodeIndex operand, bool invert = false);
+  bool nonSpeculativeCompareNull(Node&, NodeUse operand, bool invert = false);
 
   void nonSpeculativePeepholeBranch(Node&,
                                     NodeIndex branchNodeIndex,
@@ -1779,11 +1782,11 @@ class SpeculativeJIT {
                                      PredictionChecker);
   void compileObjectEquality(Node&, const ClassInfo*, PredictionChecker);
   void compileValueAdd(Node&);
-  void compileObjectOrOtherLogicalNot(NodeIndex value,
+  void compileObjectOrOtherLogicalNot(NodeUse value,
                                       const ClassInfo*,
                                       bool needSpeculationCheck);
   void compileLogicalNot(Node&);
-  void emitObjectOrOtherBranch(NodeIndex value,
+  void emitObjectOrOtherBranch(NodeUse value,
                                BlockIndex taken,
                                BlockIndex notTaken,
                                const ClassInfo*,
@@ -1793,7 +1796,7 @@ class SpeculativeJIT {
   void compileIntegerCompare(Node&, MacroAssembler::RelationalCondition);
   void compileDoubleCompare(Node&, MacroAssembler::DoubleCondition);
 
-  bool compileStrictEqForConstant(Node&, NodeIndex value, JSValue constant);
+  bool compileStrictEqForConstant(Node&, NodeUse value, JSValue constant);
 
   bool compileStrictEq(Node&);
 
@@ -1905,6 +1908,12 @@ class SpeculativeJIT {
                                              m_jit.valueProfileFor(nodeIndex),
                                              jumpToFail, this));
   }
+  void speculationCheck(ExitKind kind,
+                        JSValueSource jsValueSource,
+                        NodeUse nodeUse,
+                        MacroAssembler::Jump jumpToFail) {
+    speculationCheck(kind, jsValueSource, nodeUse.index(), jumpToFail);
+  }
   // Add a set of speculation checks without additional recovery.
   void speculationCheck(ExitKind kind,
                         JSValueSource jsValueSource,
@@ -1913,6 +1922,12 @@ class SpeculativeJIT {
     Vector<MacroAssembler::Jump, 16> JumpVector = jumpsToFail.jumps();
     for (unsigned i = 0; i < JumpVector.size(); ++i)
       speculationCheck(kind, jsValueSource, nodeIndex, JumpVector[i]);
+  }
+  void speculationCheck(ExitKind kind,
+                        JSValueSource jsValueSource,
+                        NodeUse nodeUse,
+                        MacroAssembler::JumpList& jumpsToFail) {
+    speculationCheck(kind, jsValueSource, nodeUse.index(), jumpsToFail);
   }
   // Add a speculation check with additional recovery.
   void speculationCheck(ExitKind kind,
@@ -1927,6 +1942,14 @@ class SpeculativeJIT {
         kind, jsValueSource, m_jit.valueProfileFor(nodeIndex), jumpToFail, this,
         m_jit.codeBlock()->numberOfSpeculationRecoveries()));
   }
+  void speculationCheck(ExitKind kind,
+                        JSValueSource jsValueSource,
+                        NodeUse nodeUse,
+                        MacroAssembler::Jump jumpToFail,
+                        const SpeculationRecovery& recovery) {
+    speculationCheck(kind, jsValueSource, nodeUse.index(), jumpToFail,
+                     recovery);
+  }
 
   // Called when we statically determine that a speculation will fail.
   void terminateSpeculativeExecution(ExitKind kind,
@@ -1939,6 +1962,11 @@ class SpeculativeJIT {
       return;
     speculationCheck(kind, jsValueRegs, nodeIndex, m_jit.jump());
     m_compileOkay = false;
+  }
+  void terminateSpeculativeExecution(ExitKind kind,
+                                     JSValueRegs jsValueRegs,
+                                     NodeUse nodeUse) {
+    terminateSpeculativeExecution(kind, jsValueRegs, nodeUse.index());
   }
 
   template <bool strict>
@@ -2028,9 +2056,9 @@ class SpeculativeJIT {
 
 class IntegerOperand {
  public:
-  explicit IntegerOperand(SpeculativeJIT* jit, NodeIndex index)
+  explicit IntegerOperand(SpeculativeJIT* jit, NodeUse use)
       : m_jit(jit),
-        m_index(index),
+        m_index(use.index()),
         m_gprOrInvalid(InvalidGPRReg)
 #ifndef NDEBUG
         ,
@@ -2038,7 +2066,7 @@ class IntegerOperand {
 #endif
   {
     ASSERT(m_jit);
-    if (jit->isFilled(index))
+    if (jit->isFilled(m_index))
       gpr();
   }
 
@@ -2072,10 +2100,10 @@ class IntegerOperand {
 
 class DoubleOperand {
  public:
-  explicit DoubleOperand(SpeculativeJIT* jit, NodeIndex index)
-      : m_jit(jit), m_index(index), m_fprOrInvalid(InvalidFPRReg) {
+  explicit DoubleOperand(SpeculativeJIT* jit, NodeUse use)
+      : m_jit(jit), m_index(use.index()), m_fprOrInvalid(InvalidFPRReg) {
     ASSERT(m_jit);
-    if (jit->isFilledDouble(index))
+    if (jit->isFilledDouble(m_index))
       fpr();
   }
 
@@ -2102,9 +2130,9 @@ class DoubleOperand {
 
 class JSValueOperand {
  public:
-  explicit JSValueOperand(SpeculativeJIT* jit, NodeIndex index)
+  explicit JSValueOperand(SpeculativeJIT* jit, NodeUse use)
       : m_jit(jit),
-        m_index(index)
+        m_index(use.index())
 #if USE(JSVALUE64)
         ,
         m_gprOrInvalid(InvalidGPRReg)
@@ -2115,12 +2143,12 @@ class JSValueOperand {
   {
     ASSERT(m_jit);
 #if USE(JSVALUE64)
-    if (jit->isFilled(index))
+    if (jit->isFilled(m_index))
       gpr();
 #elif USE(JSVALUE32_64)
     m_register.pair.tagGPR = InvalidGPRReg;
     m_register.pair.payloadGPR = InvalidGPRReg;
-    if (jit->isFilled(index))
+    if (jit->isFilled(m_index))
       fill();
 #endif
   }
@@ -2204,10 +2232,10 @@ class JSValueOperand {
 
 class StorageOperand {
  public:
-  explicit StorageOperand(SpeculativeJIT* jit, NodeIndex index)
-      : m_jit(jit), m_index(index), m_gprOrInvalid(InvalidGPRReg) {
+  explicit StorageOperand(SpeculativeJIT* jit, NodeUse use)
+      : m_jit(jit), m_index(use.index()), m_gprOrInvalid(InvalidGPRReg) {
     ASSERT(m_jit);
-    if (jit->isFilled(index))
+    if (jit->isFilled(m_index))
       gpr();
   }
 
@@ -2347,9 +2375,9 @@ class FPRResult : public FPRTemporary {
 
 class SpeculateIntegerOperand {
  public:
-  explicit SpeculateIntegerOperand(SpeculativeJIT* jit, NodeIndex index)
+  explicit SpeculateIntegerOperand(SpeculativeJIT* jit, NodeUse use)
       : m_jit(jit),
-        m_index(index),
+        m_index(use.index()),
         m_gprOrInvalid(InvalidGPRReg)
 #ifndef NDEBUG
         ,
@@ -2357,7 +2385,7 @@ class SpeculateIntegerOperand {
 #endif
   {
     ASSERT(m_jit);
-    if (jit->isFilled(index))
+    if (jit->isFilled(m_index))
       gpr();
   }
 
@@ -2389,10 +2417,10 @@ class SpeculateIntegerOperand {
 
 class SpeculateStrictInt32Operand {
  public:
-  explicit SpeculateStrictInt32Operand(SpeculativeJIT* jit, NodeIndex index)
-      : m_jit(jit), m_index(index), m_gprOrInvalid(InvalidGPRReg) {
+  explicit SpeculateStrictInt32Operand(SpeculativeJIT* jit, NodeUse use)
+      : m_jit(jit), m_index(use.index()), m_gprOrInvalid(InvalidGPRReg) {
     ASSERT(m_jit);
-    if (jit->isFilled(index))
+    if (jit->isFilled(m_index))
       gpr();
   }
 
@@ -2419,10 +2447,10 @@ class SpeculateStrictInt32Operand {
 
 class SpeculateDoubleOperand {
  public:
-  explicit SpeculateDoubleOperand(SpeculativeJIT* jit, NodeIndex index)
-      : m_jit(jit), m_index(index), m_fprOrInvalid(InvalidFPRReg) {
+  explicit SpeculateDoubleOperand(SpeculativeJIT* jit, NodeUse use)
+      : m_jit(jit), m_index(use.index()), m_fprOrInvalid(InvalidFPRReg) {
     ASSERT(m_jit);
-    if (jit->isFilled(index))
+    if (jit->isFilled(m_index))
       fpr();
   }
 
@@ -2447,10 +2475,10 @@ class SpeculateDoubleOperand {
 
 class SpeculateCellOperand {
  public:
-  explicit SpeculateCellOperand(SpeculativeJIT* jit, NodeIndex index)
-      : m_jit(jit), m_index(index), m_gprOrInvalid(InvalidGPRReg) {
+  explicit SpeculateCellOperand(SpeculativeJIT* jit, NodeUse use)
+      : m_jit(jit), m_index(use.index()), m_gprOrInvalid(InvalidGPRReg) {
     ASSERT(m_jit);
-    if (jit->isFilled(index))
+    if (jit->isFilled(m_index))
       gpr();
   }
 
@@ -2477,10 +2505,10 @@ class SpeculateCellOperand {
 
 class SpeculateBooleanOperand {
  public:
-  explicit SpeculateBooleanOperand(SpeculativeJIT* jit, NodeIndex index)
-      : m_jit(jit), m_index(index), m_gprOrInvalid(InvalidGPRReg) {
+  explicit SpeculateBooleanOperand(SpeculativeJIT* jit, NodeUse use)
+      : m_jit(jit), m_index(use.index()), m_gprOrInvalid(InvalidGPRReg) {
     ASSERT(m_jit);
-    if (jit->isFilled(index))
+    if (jit->isFilled(m_index))
       gpr();
   }
 

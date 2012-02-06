@@ -148,7 +148,8 @@ class Propagator {
 
       case ArithAdd:
       case ValueAdd: {
-        if (isNotNegZero(node.child1()) || isNotNegZero(node.child2()))
+        if (isNotNegZero(node.child1().index()) ||
+            isNotNegZero(node.child2().index()))
           flags &= ~NodeNeedsNegZero;
 
         changed |= m_graph[node.child1()].mergeArithNodeFlags(flags);
@@ -157,7 +158,8 @@ class Propagator {
       }
 
       case ArithSub: {
-        if (isNotZero(node.child1()) || isNotZero(node.child2()))
+        if (isNotZero(node.child1().index()) ||
+            isNotZero(node.child2().index()))
           flags &= ~NodeNeedsNegZero;
 
         changed |= m_graph[node.child1()].mergeArithNodeFlags(flags);
@@ -219,13 +221,13 @@ class Propagator {
                 m_graph[m_graph.m_varArgChildren[childIdx]].mergeArithNodeFlags(
                     flags);
         } else {
-          if (node.child1() == NoNode)
+          if (!node.child1())
             break;
           changed |= m_graph[node.child1()].mergeArithNodeFlags(flags);
-          if (node.child2() == NoNode)
+          if (!node.child2())
             break;
           changed |= m_graph[node.child2()].mergeArithNodeFlags(flags);
-          if (node.child3() == NoNode)
+          if (!node.child3())
             break;
           changed |= m_graph[node.child3()].mergeArithNodeFlags(flags);
         }
@@ -707,20 +709,20 @@ class Propagator {
       propagateNodePredictions(m_graph[m_compileIndex]);
   }
 
-  void vote(NodeIndex nodeIndex, VariableAccessData::Ballot ballot) {
-    switch (m_graph[nodeIndex].op) {
+  void vote(NodeUse nodeUse, VariableAccessData::Ballot ballot) {
+    switch (m_graph[nodeUse].op) {
       case ValueToNumber:
       case ValueToDouble:
       case ValueToInt32:
       case UInt32ToNumber:
-        nodeIndex = m_graph[nodeIndex].child1();
+        nodeUse = m_graph[nodeUse].child1();
         break;
       default:
         break;
     }
 
-    if (m_graph[nodeIndex].op == GetLocal)
-      m_graph[nodeIndex].variableAccessData()->vote(ballot);
+    if (m_graph[nodeUse].op == GetLocal)
+      m_graph[nodeUse].variableAccessData()->vote(ballot);
   }
 
   void vote(Node& node, VariableAccessData::Ballot ballot) {
@@ -731,13 +733,13 @@ class Propagator {
       return;
     }
 
-    if (node.child1() == NoNode)
+    if (!node.child1())
       return;
     vote(node.child1(), ballot);
-    if (node.child2() == NoNode)
+    if (!node.child2())
       return;
     vote(node.child2(), ballot);
-    if (node.child3() == NoNode)
+    if (!node.child3())
       return;
     vote(node.child3(), ballot);
   }
@@ -872,12 +874,12 @@ class Propagator {
     } while (m_changed);
   }
 
-  void toDouble(NodeIndex nodeIndex) {
-    if (m_graph[nodeIndex].op == ValueToNumber) {
+  void toDouble(NodeUse nodeUse) {
+    if (m_graph[nodeUse].op == ValueToNumber) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      printf("  @%u -> ValueToDouble", nodeIndex);
+      printf("  @%u -> ValueToDouble", nodeUse.index());
 #endif
-      m_graph[nodeIndex].op = ValueToDouble;
+      m_graph[nodeUse].op = ValueToDouble;
     }
   }
 
@@ -1022,8 +1024,8 @@ class Propagator {
       case GetByVal:
       case StringCharAt:
       case StringCharCodeAt: {
-        if (node.child3() != NoNode && m_graph[node.child3()].op == Nop)
-          node.children.fixed.child3 = NoNode;
+        if (!!node.child3() && m_graph[node.child3()].op == Nop)
+          node.children.child3() = NodeUse();
         break;
       }
       default:
@@ -1048,12 +1050,15 @@ class Propagator {
       return NoNode;
 
     if (m_graph[nodeIndex].op == ValueToNumber)
-      nodeIndex = m_graph[nodeIndex].child1();
+      nodeIndex = m_graph[nodeIndex].child1().index();
 
     if (m_graph[nodeIndex].op == ValueToInt32)
-      nodeIndex = m_graph[nodeIndex].child1();
+      nodeIndex = m_graph[nodeIndex].child1().index();
 
     return nodeIndex;
+  }
+  NodeIndex canonicalize(NodeUse nodeUse) {
+    return canonicalize(nodeUse.indexUnchecked());
   }
 
   // Computes where the search for a candidate for CSE should start. Don't call
@@ -1105,7 +1110,9 @@ class Propagator {
 
   NodeIndex startIndex() {
     Node& node = m_graph[m_compileIndex];
-    return startIndexForChildren(node.child1(), node.child2(), node.child3());
+    return startIndexForChildren(node.child1().indexUnchecked(),
+                                 node.child2().indexUnchecked(),
+                                 node.child3().indexUnchecked());
   }
 
   NodeIndex endIndexForPureCSE() {
@@ -1251,7 +1258,7 @@ class Propagator {
         case PutGlobalVar:
           if (node.varNumber() == varNumber &&
               m_codeBlock->globalObjectFor(node.codeOrigin) == globalObject)
-            return node.child1();
+            return node.child1().index();
           break;
         default:
           break;
@@ -1280,7 +1287,7 @@ class Propagator {
             return NoNode;
           if (node.child1() == child1 &&
               canonicalize(node.child2()) == canonicalize(child2))
-            return node.child3();
+            return node.child3().index();
           // We must assume that the PutByVal will clobber the location we're
           // getting from.
           // FIXME: We can do better; if we know that the PutByVal is accessing
@@ -1380,7 +1387,7 @@ class Propagator {
           if (m_graph.m_storageAccessData[node.storageAccessDataIndex()]
                   .identifierNumber == identifierNumber) {
             if (node.child2() == child1)
-              return node.child3();
+              return node.child3().index();
             return NoNode;
           }
           break;
@@ -1496,21 +1503,21 @@ class Propagator {
     return NoNode;
   }
 
-  void performSubstitution(NodeIndex& child, bool addRef = true) {
+  void performSubstitution(NodeUse& child, bool addRef = true) {
     // Check if this operand is actually unused.
-    if (child == NoNode)
+    if (!child)
       return;
 
     // Check if there is any replacement.
-    NodeIndex replacement = m_replacements[child];
+    NodeIndex replacement = m_replacements[child.index()];
     if (replacement == NoNode)
       return;
 
-    child = replacement;
+    child.setIndex(replacement);
 
     // There is definitely a replacement. Assert that the replacement does not
     // have a replacement.
-    ASSERT(m_replacements[child] == NoNode);
+    ASSERT(m_replacements[child.index()] == NoNode);
 
     if (addRef)
       m_graph[child].ref();
@@ -1557,9 +1564,9 @@ class Propagator {
            childIdx < node.firstChild() + node.numChildren(); childIdx++)
         performSubstitution(m_graph.m_varArgChildren[childIdx], shouldGenerate);
     } else {
-      performSubstitution(node.children.fixed.child1, shouldGenerate);
-      performSubstitution(node.children.fixed.child2, shouldGenerate);
-      performSubstitution(node.children.fixed.child3, shouldGenerate);
+      performSubstitution(node.children.child1(), shouldGenerate);
+      performSubstitution(node.children.child2(), shouldGenerate);
+      performSubstitution(node.children.child3(), shouldGenerate);
     }
 
     if (!shouldGenerate)
@@ -1660,22 +1667,25 @@ class Propagator {
 
       case GetByVal:
         if (byValIsPure(node))
-          setReplacement(getByValLoadElimination(node.child1(), node.child2()));
+          setReplacement(getByValLoadElimination(node.child1().index(),
+                                                 node.child2().index()));
         break;
 
       case PutByVal:
         if (byValIsPure(node) &&
-            getByValLoadElimination(node.child1(), node.child2()) != NoNode)
+            getByValLoadElimination(node.child1().index(),
+                                    node.child2().index()) != NoNode)
           node.op = PutByValAlias;
         break;
 
       case CheckStructure:
-        if (checkStructureLoadElimination(node.structureSet(), node.child1()))
+        if (checkStructureLoadElimination(node.structureSet(),
+                                          node.child1().index()))
           eliminate();
         break;
 
       case CheckFunction:
-        if (checkFunctionElimination(node.function(), node.child1()))
+        if (checkFunctionElimination(node.function(), node.child1().index()))
           eliminate();
         break;
 
@@ -1684,19 +1694,20 @@ class Propagator {
         bool nodeHasIntegerIndexPrediction =
             !(!(basePrediction & PredictInt32) && basePrediction);
         setReplacement(getIndexedPropertyStorageLoadElimination(
-            node.child1(), nodeHasIntegerIndexPrediction));
+            node.child1().index(), nodeHasIntegerIndexPrediction));
         break;
       }
 
       case GetPropertyStorage:
-        setReplacement(getPropertyStorageLoadElimination(node.child1()));
+        setReplacement(
+            getPropertyStorageLoadElimination(node.child1().index()));
         break;
 
       case GetByOffset:
         setReplacement(getByOffsetLoadElimination(
             m_graph.m_storageAccessData[node.storageAccessDataIndex()]
                 .identifierNumber,
-            node.child1()));
+            node.child1().index()));
         break;
 
       default:

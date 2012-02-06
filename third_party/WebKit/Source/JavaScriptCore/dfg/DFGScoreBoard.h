@@ -28,7 +28,7 @@
 
 #if ENABLE(DFG_JIT)
 
-#include <dfg/DFGGraph.h>
+#include "DFGGraph.h"
 #include <wtf/BitVector.h>
 #include <wtf/Vector.h>
 
@@ -108,6 +108,7 @@ class ScoreBoard {
       m_free.append(index);
     }
   }
+  void use(NodeUse child) { use(child.indexUnchecked()); }
 
   unsigned highWatermark() { return m_highWatermark; }
 
