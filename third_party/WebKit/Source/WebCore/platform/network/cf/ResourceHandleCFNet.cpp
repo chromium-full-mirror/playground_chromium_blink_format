@@ -767,7 +767,7 @@ void ResourceHandle::didReceiveAuthenticationChallenge(
 
     KURL urlToStore;
     if (challenge.failureResponse().httpStatusCode() == 401)
-      urlToStore = firstRequest().url();
+      urlToStore = challenge.failureResponse().url();
     CredentialStorage::set(core(credential.get()), challenge.protectionSpace(),
                            urlToStore);
 
@@ -798,7 +798,7 @@ void ResourceHandle::didReceiveAuthenticationChallenge(
           // Store the credential back, possibly adding it as a default for this
           // directory.
           CredentialStorage::set(credential, challenge.protectionSpace(),
-                                 firstRequest().url());
+                                 challenge.failureResponse().url());
         }
         RetainPtr<CFURLCredentialRef> cfCredential(AdoptCF,
                                                    createCF(credential));
@@ -853,7 +853,7 @@ void ResourceHandle::receivedCredential(
 
     KURL urlToStore;
     if (challenge.failureResponse().httpStatusCode() == 401)
-      urlToStore = firstRequest().url();
+      urlToStore = challenge.failureResponse().url();
     CredentialStorage::set(webCredential, challenge.protectionSpace(),
                            urlToStore);
 
