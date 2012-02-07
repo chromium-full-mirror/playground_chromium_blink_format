@@ -49,6 +49,7 @@ class ManagedTexture {
   }
   ~ManagedTexture();
 
+  void setTextureManager(TextureManager*);
   void clearManager() { m_textureManager = 0; }
 
   bool isValid(const IntSize&, unsigned format);
@@ -77,6 +78,8 @@ class ManagedTexture {
                  IntSize,
                  unsigned format,
                  unsigned textureId);
+
+  void clear();
 
   TextureManager* m_textureManager;
   TextureToken m_token;

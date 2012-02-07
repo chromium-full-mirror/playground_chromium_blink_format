@@ -58,6 +58,8 @@ class TiledLayerChromium : public LayerChromium {
 
   virtual void setIsNonCompositedContent(bool);
 
+  virtual void setLayerTreeHost(CCLayerTreeHost*);
+
   // Reserves all existing and valid tile textures to protect them from being
   // recycled by the texture manager.
   void protectTileTextures(const IntRect& layerRect);
@@ -69,7 +71,6 @@ class TiledLayerChromium : public LayerChromium {
  protected:
   TiledLayerChromium();
 
-  virtual void cleanupResources();
   void updateTileSizeAndTilingOption();
   void updateBounds();
 
