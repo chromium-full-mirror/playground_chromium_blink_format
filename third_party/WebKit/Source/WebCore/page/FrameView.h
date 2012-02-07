@@ -356,6 +356,17 @@ class FrameView : public ScrollView {
     return m_trackedRepaintRects;
   }
 
+  typedef HashSet<ScrollableArea*> ScrollableAreaSet;
+  void addScrollableArea(ScrollableArea*);
+  void removeScrollableArea(ScrollableArea*);
+  bool containsScrollableArea(ScrollableArea*) const;
+  const ScrollableAreaSet* scrollableAreas() const {
+    return m_scrollableAreas.get();
+  }
+
+  virtual void addChild(PassRefPtr<Widget>) OVERRIDE;
+  virtual void removeChild(Widget*) OVERRIDE;
+
  protected:
   virtual bool scrollContentsFastPath(const IntSize& scrollDelta,
                                       const IntRect& rectToScroll,
@@ -426,7 +437,6 @@ class FrameView : public ScrollView {
 #endif
 
   virtual void notifyPageThatContentAreaWillPaint() const;
-  virtual void disconnectFromPage() { m_page = 0; }
 
   virtual bool scrollAnimatorEnabled() const;
 
@@ -530,8 +540,6 @@ class FrameView : public ScrollView {
   // Renderer to hold our custom scroll corner.
   RenderScrollbarPart* m_scrollCorner;
 
-  Page* m_page;
-
   // If true, automatically resize the frame view around its content.
   bool m_shouldAutoSize;
   bool m_inAutoSize;
@@ -539,6 +547,8 @@ class FrameView : public ScrollView {
   IntSize m_minAutoSize;
   // The upper bound on the size when autosizing.
   IntSize m_maxAutoSize;
+
+  OwnPtr<ScrollableAreaSet> m_scrollableAreas;
 
   static double s_deferredRepaintDelay;
   static double s_initialDeferredRepaintDelayDuringLoading;

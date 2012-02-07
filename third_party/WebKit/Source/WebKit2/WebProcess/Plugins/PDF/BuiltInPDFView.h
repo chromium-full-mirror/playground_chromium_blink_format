@@ -169,7 +169,6 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
     return m_verticalScrollbar.get();
   }
   virtual bool isOnActivePage() const;
-  virtual void disconnectFromPage() { m_frame = 0; }
   virtual bool shouldSuspendScrollAnimations() const {
     return false;
   }  // If we return true, ScrollAnimatorMac will keep cycling a timer forever,

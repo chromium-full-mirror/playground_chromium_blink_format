@@ -1772,8 +1772,10 @@ bool EventHandler::mouseMoved(const PlatformMouseEvent& event) {
     return result;
 
   if (RenderLayer* layer = layerForNode(hoveredNode.innerNode())) {
-    if (page->containsScrollableArea(layer))
-      layer->mouseMovedInContentArea();
+    if (FrameView* frameView = m_frame->view()) {
+      if (frameView->containsScrollableArea(layer))
+        layer->mouseMovedInContentArea();
+    }
   }
 
   if (FrameView* frameView = m_frame->view())
@@ -2296,8 +2298,12 @@ void EventHandler::updateMouseEventTargetNode(
                         (!layerForNodeUnderMouse ||
                          layerForNodeUnderMouse != layerForLastNode))) {
       // The mouse has moved between layers.
-      if (page->containsScrollableArea(layerForLastNode))
-        layerForLastNode->mouseExitedContentArea();
+      if (Frame* frame = m_lastNodeUnderMouse->document()->frame()) {
+        if (FrameView* frameView = frame->view()) {
+          if (frameView->containsScrollableArea(layerForLastNode))
+            layerForLastNode->mouseExitedContentArea();
+        }
+      }
     }
 
     if (m_nodeUnderMouse &&
@@ -2312,8 +2318,12 @@ void EventHandler::updateMouseEventTargetNode(
                         (!layerForLastNode ||
                          layerForNodeUnderMouse != layerForLastNode))) {
       // The mouse has moved between layers.
-      if (page->containsScrollableArea(layerForNodeUnderMouse))
-        layerForNodeUnderMouse->mouseEnteredContentArea();
+      if (Frame* frame = m_nodeUnderMouse->document()->frame()) {
+        if (FrameView* frameView = frame->view()) {
+          if (frameView->containsScrollableArea(layerForNodeUnderMouse))
+            layerForNodeUnderMouse->mouseEnteredContentArea();
+        }
+      }
     }
 
     if (m_lastNodeUnderMouse &&

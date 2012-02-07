@@ -370,7 +370,7 @@ void BuiltInPDFView::calculateSizes() {
 }
 
 bool BuiltInPDFView::initialize(const Parameters& parameters) {
-  m_frame->coreFrame()->page()->addScrollableArea(this);
+  m_frame->coreFrame()->view()->addScrollableArea(this);
 
   // Load the src URL if needed.
   m_sourceURL = parameters.url;
@@ -383,8 +383,8 @@ bool BuiltInPDFView::initialize(const Parameters& parameters) {
 
 void BuiltInPDFView::destroy() {
   if (m_frame) {
-    if (Page* page = m_frame->coreFrame()->page())
-      page->removeScrollableArea(this);
+    if (FrameView* frameView = m_frame->coreFrame()->view())
+      frameView->removeScrollableArea(this);
   }
 
   destroyScrollbar(HorizontalScrollbar);
