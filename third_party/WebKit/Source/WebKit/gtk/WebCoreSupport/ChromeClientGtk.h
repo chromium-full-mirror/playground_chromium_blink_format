@@ -204,6 +204,8 @@ class ChromeClient : public WebCore::ChromeClient {
   Vector<IntSize> m_scrollOffsets;
   double m_lastDisplayTime;
   unsigned int m_repaintSoonSourceId;
+
+  void invalidateWidgetRect(const IntRect&);
 };
 }
 
