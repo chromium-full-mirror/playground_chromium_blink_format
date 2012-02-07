@@ -35,6 +35,7 @@
 #include "InjectedScriptManager.h"
 #include "InspectorBaseAgent.h"
 #include "InspectorFrontend.h"
+#include "InspectorHistory.h"
 #include "InspectorValues.h"
 #include "Timer.h"
 
@@ -198,6 +199,8 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
                       const int* anchorNodeId,
                       int* newNodeId);
   virtual void setTouchEmulationEnabled(ErrorString*, bool);
+  virtual void undo(ErrorString*);
+  virtual void markUndoableState(ErrorString*);
 
   Node* highlightedNode() const;
 
@@ -232,6 +235,8 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
 
   void drawHighlight(GraphicsContext&) const;
   void getHighlight(Highlight*) const;
+
+  InspectorHistory* history() { return m_history.get(); }
 
   // We represent embedded doms as a part of the same hierarchy. Hence we treat
   // children of frame owners differently.
@@ -314,6 +319,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   OwnPtr<HighlightData> m_highlightData;
   RefPtr<Node> m_nodeToFocus;
   bool m_searchingForNode;
+  OwnPtr<InspectorHistory> m_history;
 };
 
 #endif  // ENABLE(INSPECTOR)
