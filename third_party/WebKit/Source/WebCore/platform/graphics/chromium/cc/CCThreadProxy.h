@@ -113,7 +113,6 @@ class CCThreadProxy : public CCProxy,
                                            LayerRendererCapabilities*);
   void setVisibleOnImplThread(CCCompletionEvent*, bool visible);
   void layerTreeHostClosedOnImplThread(CCCompletionEvent*);
-  void resetDamageTrackerOnImplThread();
 
   // Accessed on main thread only.
   bool m_animateRequested;
