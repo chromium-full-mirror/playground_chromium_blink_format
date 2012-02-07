@@ -130,7 +130,8 @@ class InspectorStyle : public RefCounted<InspectorStyle> {
   bool setPropertyText(ErrorString*,
                        unsigned index,
                        const String& text,
-                       bool overwrite);
+                       bool overwrite,
+                       String* oldText);
   bool toggleProperty(ErrorString*, unsigned index, bool disable);
 
  private:
@@ -184,13 +185,14 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
                        const InspectorCSSId&,
                        unsigned propertyIndex,
                        const String& text,
-                       bool overwrite);
+                       bool overwrite,
+                       String* oldPropertyText);
   bool toggleProperty(ErrorString*,
                       const InspectorCSSId&,
                       unsigned propertyIndex,
                       bool disable);
 
-  virtual bool text(String* result) const;
+  virtual bool getText(String* result) const;
   virtual CSSStyleDeclaration* styleForId(const InspectorCSSId&) const;
 
  protected:
@@ -252,7 +254,7 @@ class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
   create(const String& id, PassRefPtr<Element> element, const String& origin);
 
   void didModifyElementAttribute();
-  virtual bool text(String* result) const;
+  virtual bool getText(String* result) const;
   virtual CSSStyleDeclaration* styleForId(const InspectorCSSId& id) const {
     ASSERT_UNUSED(id, !id.ordinal());
     return inlineStyle();
