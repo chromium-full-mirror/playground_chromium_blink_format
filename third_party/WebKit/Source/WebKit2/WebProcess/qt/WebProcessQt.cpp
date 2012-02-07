@@ -97,7 +97,6 @@ void WebProcess::platformSetCacheModel(CacheModel cacheModel) {
       qobject_cast<QNetworkDiskCache*>(m_networkAccessManager->cache());
   ASSERT(diskCache);
 
-  ASSERT(WebCore::platformInfo());
   uint64_t physicalMemorySizeInMegabytes =
       physicalMemorySizeInBytes() / 1024 / 1024;
 
