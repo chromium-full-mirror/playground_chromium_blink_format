@@ -155,7 +155,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   void updateAccessibilityRole();
 
   // Should be called on the root accessibility object to kick off a hit test.
-  virtual AccessibilityObject* accessibilityHitTest(const IntPoint&) const;
+  virtual AccessibilityObject* accessibilityHitTest(const LayoutPoint&) const;
 
   virtual Element* actionElement() const;
   Element* mouseButtonListener() const;
@@ -167,7 +167,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   virtual LayoutRect boundingBoxRect() const;
   virtual LayoutRect elementRect() const;
   virtual LayoutSize size() const;
-  virtual LayoutPoint clickPoint();
+  virtual IntPoint clickPoint();
 
   void setRenderer(RenderObject* renderer) { m_renderer = renderer; }
   virtual RenderObject* renderer() const { return m_renderer; }
@@ -229,7 +229,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
 
   virtual VisiblePositionRange visiblePositionRange() const;
   virtual VisiblePositionRange visiblePositionRangeForLine(unsigned) const;
-  virtual LayoutRect boundsForVisiblePositionRange(
+  virtual IntRect boundsForVisiblePositionRange(
       const VisiblePositionRange&) const;
   virtual void setSelectedVisiblePositionRange(
       const VisiblePositionRange&) const;
@@ -254,7 +254,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   virtual PlainTextRange doAXRangeForIndex(unsigned) const;
 
   virtual String doAXStringForRange(const PlainTextRange&) const;
-  virtual LayoutRect doAXBoundsForRange(const PlainTextRange&) const;
+  virtual IntRect doAXBoundsForRange(const PlainTextRange&) const;
 
   virtual String stringValueForMSAA() const;
   virtual String stringRoleForMSAA() const;

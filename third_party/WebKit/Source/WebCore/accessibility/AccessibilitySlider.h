@@ -48,7 +48,7 @@ class AccessibilitySlider : public AccessibilityRenderObject {
   HTMLInputElement* element() const;
   virtual bool accessibilityIsIgnored() const;
   virtual AccessibilityObject* elementAccessibilityHitTest(
-      const IntPoint&) const;
+      const LayoutPoint&) const;
 
   virtual AccessibilityRole roleValue() const { return SliderRole; }
   virtual bool isSlider() const { return true; }

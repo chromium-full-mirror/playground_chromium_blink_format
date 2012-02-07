@@ -33,6 +33,7 @@
 #define SubframeLoader_h
 
 #include "FrameLoaderTypes.h"
+#include "LayoutTypes.h"
 #include "PlatformString.h"
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
@@ -87,7 +88,7 @@ class SubframeLoader {
 #endif
 
   PassRefPtr<Widget> createJavaAppletWidget(
-      const IntSize&,
+      const LayoutSize&,
       HTMLAppletElement*,
       const HashMap<String, String>& args);
 

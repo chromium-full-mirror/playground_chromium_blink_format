@@ -541,9 +541,9 @@ PassRefPtr<ClientRect> Element::getBoundingClientRect() {
   return ClientRect::create(result);
 }
 
-LayoutRect Element::screenRect() const {
+IntRect Element::screenRect() const {
   if (!renderer())
-    return LayoutRect();
+    return IntRect();
   // FIXME: this should probably respect transforms
   return renderer()->view()->frameView()->contentsToScreen(
       renderer()->absoluteBoundingBoxRectIgnoringTransforms());

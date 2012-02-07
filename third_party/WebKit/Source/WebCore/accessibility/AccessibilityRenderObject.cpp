@@ -705,7 +705,7 @@ bool AccessibilityRenderObject::isOffScreen() const {
   ASSERT(m_renderer);
   LayoutRect contentRect = m_renderer->absoluteClippedOverflowRect();
   FrameView* view = m_renderer->frame()->view();
-  FloatRect viewRect = view->visibleContentRect();
+  IntRect viewRect = view->visibleContentRect();
   viewRect.intersect(contentRect);
   return viewRect.isEmpty();
 }
@@ -1493,7 +1493,7 @@ LayoutSize AccessibilityRenderObject::size() const {
   return rect.size();
 }
 
-LayoutPoint AccessibilityRenderObject::clickPoint() {
+IntPoint AccessibilityRenderObject::clickPoint() {
   // Headings are usually much wider than their textual content. If the mid
   // point is used, often it can be wrong.
   if (isHeading() && children().size() == 1)
@@ -1507,13 +1507,13 @@ LayoutPoint AccessibilityRenderObject::clickPoint() {
   VisibleSelection visSelection = selection();
   VisiblePositionRange range = VisiblePositionRange(visSelection.visibleStart(),
                                                     visSelection.visibleEnd());
-  LayoutRect bounds = boundsForVisiblePositionRange(range);
+  IntRect bounds = boundsForVisiblePositionRange(range);
 #if PLATFORM(MAC)
   bounds.setLocation(
       m_renderer->document()->view()->screenToContents(bounds.location()));
 #endif
-  return LayoutPoint(bounds.x() + (bounds.width() / 2),
-                     bounds.y() - (bounds.height() / 2));
+  return IntPoint(bounds.x() + (bounds.width() / 2),
+                  bounds.y() - (bounds.height() / 2));
 }
 
 AccessibilityObject* AccessibilityRenderObject::internalLinkElement() const {
@@ -2624,10 +2624,10 @@ bool AccessibilityRenderObject::nodeIsTextControl(const Node* node) const {
   return axObjectForNode->isTextControl();
 }
 
-LayoutRect AccessibilityRenderObject::boundsForVisiblePositionRange(
+IntRect AccessibilityRenderObject::boundsForVisiblePositionRange(
     const VisiblePositionRange& visiblePositionRange) const {
   if (visiblePositionRange.isNull())
-    return LayoutRect();
+    return IntRect();
 
   // Create a mutable VisiblePositionRange.
   VisiblePositionRange range(visiblePositionRange);
@@ -2851,16 +2851,16 @@ String AccessibilityRenderObject::doAXStringForRange(
 // specified by the given range. This is the bounding rectangle a sighted user
 // would see
 // on the display screen, in pixels.
-LayoutRect AccessibilityRenderObject::doAXBoundsForRange(
+IntRect AccessibilityRenderObject::doAXBoundsForRange(
     const PlainTextRange& range) const {
   if (allowsTextRanges())
     return boundsForVisiblePositionRange(visiblePositionRangeForRange(range));
-  return LayoutRect();
+  return IntRect();
 }
 
 AccessibilityObject* AccessibilityRenderObject::accessibilityImageMapHitTest(
     HTMLAreaElement* area,
-    const IntPoint& point) const {
+    const LayoutPoint& point) const {
   if (!area)
     return 0;
 

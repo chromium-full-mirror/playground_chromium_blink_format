@@ -596,9 +596,9 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
       const PlainTextRange&) const;
 
   String stringForVisiblePositionRange(const VisiblePositionRange&) const;
-  virtual LayoutRect boundsForVisiblePositionRange(
+  virtual IntRect boundsForVisiblePositionRange(
       const VisiblePositionRange&) const {
-    return LayoutRect();
+    return IntRect();
   }
   int lengthForVisiblePositionRange(const VisiblePositionRange&) const;
   virtual void setSelectedVisiblePositionRange(
@@ -653,8 +653,8 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   virtual String doAXStringForRange(const PlainTextRange&) const {
     return String();
   }
-  virtual LayoutRect doAXBoundsForRange(const PlainTextRange&) const {
-    return LayoutRect();
+  virtual IntRect doAXBoundsForRange(const PlainTextRange&) const {
+    return IntRect();
   }
   String listMarkerTextForNodeAndPosition(Node*, const VisiblePosition&) const;
 

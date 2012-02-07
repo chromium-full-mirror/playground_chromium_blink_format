@@ -99,7 +99,7 @@ const AtomicString& AccessibilitySlider::getAttribute(
 }
 
 AccessibilityObject* AccessibilitySlider::elementAccessibilityHitTest(
-    const IntPoint& point) const {
+    const LayoutPoint& point) const {
   if (m_children.size()) {
     ASSERT(m_children.size() == 1);
     if (m_children[0]->elementRect().contains(point))

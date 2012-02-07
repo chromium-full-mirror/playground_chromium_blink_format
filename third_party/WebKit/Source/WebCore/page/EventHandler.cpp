@@ -1569,7 +1569,7 @@ bool EventHandler::handleMousePressEvent(const PlatformMouseEvent& mouseEvent) {
   // Save the document point we generate in case the window coordinate is
   // invalidated by what happens
   // when we dispatch the event.
-  IntPoint documentPoint =
+  LayoutPoint documentPoint =
       documentPointForWindowPoint(m_frame, mouseEvent.position());
   MouseEventWithHitTestResults mev = m_frame->document()->prepareMouseEvent(
       request, documentPoint, mouseEvent);

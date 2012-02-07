@@ -222,7 +222,7 @@ PassRefPtr<Widget> SubframeLoader::loadMediaPlayerProxyPlugin(
 #endif  // ENABLE(PLUGIN_PROXY_FOR_VIDEO)
 
 PassRefPtr<Widget> SubframeLoader::createJavaAppletWidget(
-    const IntSize& size,
+    const LayoutSize& size,
     HTMLAppletElement* element,
     const HashMap<String, String>& args) {
   String baseURLString;

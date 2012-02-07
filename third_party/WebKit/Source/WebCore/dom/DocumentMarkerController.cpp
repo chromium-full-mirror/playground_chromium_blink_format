@@ -416,9 +416,9 @@ Vector<DocumentMarker*> DocumentMarkerController::markersInRange(
   return foundMarkers;
 }
 
-Vector<LayoutRect> DocumentMarkerController::renderedRectsForMarkers(
+Vector<IntRect> DocumentMarkerController::renderedRectsForMarkers(
     DocumentMarker::MarkerType markerType) {
-  Vector<LayoutRect> result;
+  Vector<IntRect> result;
 
   if (!possiblyHasMarkers(markerType))
     return result;
