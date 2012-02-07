@@ -70,6 +70,8 @@ void SVGAnimatedColorAnimator::calculateFromAndByValues(
 
   from = constructFromString(fromString);
   to = constructFromString(byString);
+
+  to->color() = ColorDistance::addColorsAndClamp(from->color(), to->color());
 }
 
 void SVGAnimatedColorAnimator::calculateAnimatedValue(
