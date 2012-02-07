@@ -878,7 +878,7 @@ void DOMWindow::postMessageTimerFired(PassOwnPtr<PostMessageTimer> t) {
   // postMessage calls across WebKit instances.
   if (isCurrentlyDisplayedInFrame() &&
       m_frame->loader()->client()->willCheckAndDispatchMessageEvent(
-          timer->targetOrigin(), PassRefPtr<MessageEvent>(event).leakRef()))
+          timer->targetOrigin(), event.get()))
     return;
 
   if (timer->targetOrigin()) {
