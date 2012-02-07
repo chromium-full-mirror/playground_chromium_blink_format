@@ -30,14 +30,6 @@
 
 namespace WebCore {
 
-/*
- * WARNING:
- * --------
- *
- * The order of the values in the enums have to agree with the order specified
- * in CSSValueKeywords.in, otherwise some optimizations in the parser will fail,
- * and produce invalid results.
- */
 static const size_t PrintColorAdjustBits = 1;
 enum PrintColorAdjust { PrintColorAdjustEconomy, PrintColorAdjustExact };
 
@@ -116,7 +108,8 @@ enum EBorderCollapse { BSEPARATE = 0, BCOLLAPSE = 1 };
 
 // These have been defined in the order of their precedence for
 // border-collapsing. Do
-// not change this order!
+// not change this order! This order also must match the order in
+// CSSValueKeywords.in.
 enum EBorderStyle {
   BNONE,
   BHIDDEN,
@@ -375,6 +368,8 @@ enum EAnimPlayState { AnimPlayStatePlaying = 0x0, AnimPlayStatePaused = 0x1 };
 
 enum EWhiteSpace { NORMAL, PRE, PRE_WRAP, PRE_LINE, NOWRAP, KHTML_NOWRAP };
 
+// The order of this enum must match the order of the text align values in
+// CSSValueKeywords.in.
 enum ETextAlign {
   TAAUTO,
   LEFT,
@@ -457,6 +452,8 @@ enum ECursor {
   CURSOR_NONE
 };
 
+// The order of this enum must match the order of the display values in
+// CSSValueKeywords.in.
 enum EDisplay {
   INLINE,
   BLOCK,
