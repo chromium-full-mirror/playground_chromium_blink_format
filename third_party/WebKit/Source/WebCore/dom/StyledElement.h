@@ -59,7 +59,7 @@ class StyledElement : public Element {
     return attributeData() ? attributeData()->inlineStyleDecl() : 0;
   }
   StylePropertySet* ensureInlineStyleDecl() {
-    return ensureAttributeData()->ensureInlineStyleDecl(this);
+    return ensureAttributeDataWithoutUpdate()->ensureInlineStyleDecl(this);
   }
   virtual CSSStyleDeclaration* style() OVERRIDE {
     return ensureInlineStyleDecl()->ensureCSSStyleDeclaration();
@@ -69,7 +69,7 @@ class StyledElement : public Element {
     return attributeData() ? attributeData()->attributeStyle() : 0;
   }
   StylePropertySet* ensureAttributeStyle() {
-    return ensureAttributeData()->ensureAttributeStyle(this);
+    return ensureAttributeDataWithoutUpdate()->ensureAttributeStyle(this);
   }
 
   const SpaceSplitString& classNames() const;

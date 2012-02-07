@@ -271,6 +271,12 @@ class Element : public ContainerNode {
     return ensureUpdatedAttributes()->attributeData();
   }
 
+  // FIXME: This method should be removed once AttributeData is moved to
+  // Element.
+  ElementAttributeData* ensureAttributeDataWithoutUpdate() const {
+    return ensureAttributeMap()->attributeData();
+  }
+
   void setAttributesFromElement(const Element&);
 
   virtual void copyNonAttributeProperties(const Element* source);
