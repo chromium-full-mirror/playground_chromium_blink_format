@@ -99,14 +99,14 @@ struct Eina_Iterator_Ewk_Frame {
   } while (0)
 #endif
 
-#define EWK_FRAME_SD_GET(ewkFrame, ptr) \
-  Ewk_Frame_Smart_Data* ptr =           \
+#define EWK_FRAME_SD_GET(ewkFrame, pointer) \
+  Ewk_Frame_Smart_Data* pointer =           \
       static_cast<Ewk_Frame_Smart_Data*>(evas_object_smart_data_get(ewkFrame))
 
-#define EWK_FRAME_SD_GET_OR_RETURN(ewkFrame, ptr, ...)     \
+#define EWK_FRAME_SD_GET_OR_RETURN(ewkFrame, pointer, ...) \
   EWK_FRAME_TYPE_CHECK(ewkFrame, __VA_ARGS__);             \
-  EWK_FRAME_SD_GET(ewkFrame, ptr);                         \
-  if (!ptr) {                                              \
+  EWK_FRAME_SD_GET(ewkFrame, pointer);                     \
+  if (!pointer) {                                          \
     CRITICAL("no smart data for object %p (%s)", ewkFrame, \
              evas_object_type_get(ewkFrame));              \
     return __VA_ARGS__;                                    \
@@ -492,10 +492,10 @@ Eina_Bool ewk_frame_editable_set(Evas_Object* ewkFrame, Eina_Bool editable) {
 char* ewk_frame_selection_get(const Evas_Object* ewkFrame) {
   EWK_FRAME_SD_GET_OR_RETURN(ewkFrame, smartData, 0);
   EINA_SAFETY_ON_NULL_RETURN_VAL(smartData->frame, 0);
-  WTF::CString s = smartData->frame->editor()->selectedText().utf8();
-  if (s.isNull())
+  WTF::CString selectedText = smartData->frame->editor()->selectedText().utf8();
+  if (selectedText.isNull())
     return 0;
-  return strdup(s.data());
+  return strdup(selectedText.data());
 }
 
 Eina_Bool ewk_frame_text_search(const Evas_Object* ewkFrame,
@@ -862,8 +862,9 @@ void ewk_frame_paint_full_set(Evas_Object* ewkFrame, Eina_Bool flag) {
 Eina_Bool ewk_frame_feed_focus_in(Evas_Object* ewkFrame) {
   EWK_FRAME_SD_GET_OR_RETURN(ewkFrame, smartData, false);
   EINA_SAFETY_ON_NULL_RETURN_VAL(smartData->frame, false);
-  WebCore::FocusController* c = smartData->frame->page()->focusController();
-  c->setFocusedFrame(smartData->frame);
+  WebCore::FocusController* focusController =
+      smartData->frame->page()->focusController();
+  focusController->setFocusedFrame(smartData->frame);
   return true;
 }
 

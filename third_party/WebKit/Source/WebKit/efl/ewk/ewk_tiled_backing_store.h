@@ -62,10 +62,10 @@ struct _Ewk_Tile_Stats {
 };
 
 struct _Ewk_Tile {
-  Eina_Tiler* updates;    /**< updated/dirty areas */
-  Ewk_Tile_Stats stats;   /**< tile usage statistics */
-  unsigned long col, row; /**< tile tile position */
-  Evas_Coord x, y;        /**< tile coordinate position */
+  Eina_Tiler* updates;       /**< updated/dirty areas */
+  Ewk_Tile_Stats stats;      /**< tile usage statistics */
+  unsigned long column, row; /**< tile tile position */
+  Evas_Coord x, y;           /**< tile coordinate position */
 
   /** Never ever change those after tile is created (respect const!) */
   const Evas_Coord width, height; /**< tile size (see TILE_SIZE_AT_ZOOM()) */
