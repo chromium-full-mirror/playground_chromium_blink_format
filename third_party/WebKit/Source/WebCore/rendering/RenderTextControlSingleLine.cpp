@@ -663,8 +663,8 @@ int RenderTextControlSingleLine::clientInsetRight() const {
   return height() / 2;
 }
 
-int RenderTextControlSingleLine::clientPaddingLeft() const {
-  int padding = paddingLeft();
+LayoutUnit RenderTextControlSingleLine::clientPaddingLeft() const {
+  LayoutUnit padding = paddingLeft();
 
   HTMLElement* resultsButton = resultsButtonElement();
   if (RenderBox* resultsRenderer =
@@ -676,8 +676,8 @@ int RenderTextControlSingleLine::clientPaddingLeft() const {
   return padding;
 }
 
-int RenderTextControlSingleLine::clientPaddingRight() const {
-  int padding = paddingRight();
+LayoutUnit RenderTextControlSingleLine::clientPaddingRight() const {
+  LayoutUnit padding = paddingRight();
 
   HTMLElement* cancelButton = cancelButtonElement();
   if (RenderBox* cancelRenderer = cancelButton ? cancelButton->renderBox() : 0)
