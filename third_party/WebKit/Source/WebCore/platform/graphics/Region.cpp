@@ -62,6 +62,10 @@ Vector<IntRect> Region::rects() const {
   return rects;
 }
 
+bool Region::contains(const Region& region) const {
+  return WebCore::intersect(region, *this) == region;
+}
+
 Region::Shape::Shape() {}
 
 Region::Shape::Shape(const IntRect& rect) {
@@ -274,7 +278,7 @@ Region::Shape Region::Shape::shapeOperation(const Shape& shape1,
     SegmentIterator s1 = segments1;
     SegmentIterator s2 = segments2;
 
-    Vector<int> segments;
+    Vector<int, 32> segments;
 
     // Now iterate over the segments in each span and construct a new vector of
     // segments.
