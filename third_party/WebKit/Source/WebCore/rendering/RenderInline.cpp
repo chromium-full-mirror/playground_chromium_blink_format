@@ -413,7 +413,7 @@ void RenderInline::splitFlow(RenderObject* beforeChild,
     madeNewBeforeBlock = true;
   }
 
-  RenderBlock* post = block->createAnonymousBlock();
+  RenderBlock* post = block->createAnonymousBlockWithSameTypeAs(pre);
 
   RenderObject* boxFirst =
       madeNewBeforeBlock ? block->firstChild() : pre->nextSibling();
