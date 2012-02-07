@@ -2763,7 +2763,7 @@ String WebGLRenderingContext::getProgramInfoLog(WebGLProgram* program,
   if (!validateWebGLObject("getProgramInfoLog", program))
     return "";
   WebGLStateRestorer(this, false);
-  return m_context->getProgramInfoLog(objectOrZero(program));
+  return ensureNotNull(m_context->getProgramInfoLog(objectOrZero(program)));
 }
 
 WebGLGetInfo WebGLRenderingContext::getRenderbufferParameter(
@@ -2872,7 +2872,7 @@ String WebGLRenderingContext::getShaderInfoLog(WebGLShader* shader,
   if (!validateWebGLObject("getShaderInfoLog", shader))
     return "";
   WebGLStateRestorer(this, false);
-  return m_context->getShaderInfoLog(objectOrZero(shader));
+  return ensureNotNull(m_context->getShaderInfoLog(objectOrZero(shader)));
 }
 
 String WebGLRenderingContext::getShaderSource(WebGLShader* shader,
@@ -2882,7 +2882,7 @@ String WebGLRenderingContext::getShaderSource(WebGLShader* shader,
     return String();
   if (!validateWebGLObject("getShaderSource", shader))
     return "";
-  return shader->getSource();
+  return ensureNotNull(shader->getSource());
 }
 
 Vector<String> WebGLRenderingContext::getSupportedExtensions() {
@@ -5816,6 +5816,12 @@ void WebGLRenderingContext::maybeRestoreContext(Timer<WebGLRenderingContext>*) {
   initializeNewContext();
   canvas()->dispatchEvent(WebGLContextEvent::create(
       eventNames().webglcontextrestoredEvent, false, true, ""));
+}
+
+String WebGLRenderingContext::ensureNotNull(const String& text) const {
+  if (text.isNull())
+    return WTF::emptyString();
+  return text;
 }
 
 WebGLRenderingContext::LRUImageBufferCache::LRUImageBufferCache(int capacity)

@@ -1030,6 +1030,8 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                          const char* functionName,
                          const char* description);
 
+  String ensureNotNull(const String&) const;
+
   friend class WebGLStateRestorer;
 };
 
