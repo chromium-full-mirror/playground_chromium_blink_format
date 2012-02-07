@@ -201,18 +201,11 @@ static inline const char* arithNodeFlagsAsString(ArithNodeFlags flags) {
       /* Nodes for arithmetic operations. */                                                                                        \
       macro(ArithAdd, NodeResultNumber) macro(ArithSub, NodeResultNumber)                                                           \
           macro(ArithMul, NodeResultNumber) macro(ArithDiv, NodeResultNumber)                                                       \
-              macro(ArithMod, NodeResultNumber) macro(                                                                              \
-                  ArithAbs, NodeResultNumber) macro(ArithMin,                                                                       \
-                                                    NodeResultNumber)                                                               \
-                  macro(ArithMax, NodeResultNumber) macro(                                                                          \
-                      ArithSqrt, NodeResultNumber) /* Arithmetic operators                                                          \
-                                                      call ToNumber on their                                                        \
-                                                      operands. */                                                                  \
-      macro(ValueToNumber, NodeResultNumber | NodeMustGenerate)                                                                     \
-                                                                                                                                    \
-      /* A variant of ValueToNumber, which a hint that the parents will always                                                      \
-         use this as a double. */                                                                                                   \
-      macro(ValueToDouble, NodeResultNumber | NodeMustGenerate)                                                                     \
+              macro(ArithMod, NodeResultNumber)                                                                                     \
+                  macro(ArithAbs, NodeResultNumber)                                                                                 \
+                      macro(ArithMin, NodeResultNumber)                                                                             \
+                          macro(ArithMax, NodeResultNumber)                                                                         \
+                              macro(ArithSqrt, NodeResultNumber)                                                                    \
                                                                                                                                     \
       /* Add of values may either be arithmetic, or result in string                                                                \
          concatenation. */                                                                                                          \
@@ -553,8 +546,6 @@ struct Node {
 
   bool hasArithNodeFlags() {
     switch (op) {
-      case ValueToNumber:
-      case ValueToDouble:
       case UInt32ToNumber:
       case ArithAdd:
       case ArithSub:
