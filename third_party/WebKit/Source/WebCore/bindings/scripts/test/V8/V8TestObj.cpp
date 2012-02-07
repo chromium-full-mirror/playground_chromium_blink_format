@@ -2157,32 +2157,32 @@ static const BatchedConstant TestObjConsts[] = {
 
 #if ENABLE(Condition1)
 COMPILE_ASSERT(0 == TestObj::CONDITIONAL_CONST,
-               TestObjEnumCONDITIONAL_CONSTIsWrongUseDontCheckEnums);
+               TestObjEnumCONDITIONAL_CONSTIsWrongUseDoNotCheckConstants);
 #endif
 COMPILE_ASSERT(0 == TestObj::CONST_VALUE_0,
-               TestObjEnumCONST_VALUE_0IsWrongUseDontCheckEnums);
+               TestObjEnumCONST_VALUE_0IsWrongUseDoNotCheckConstants);
 COMPILE_ASSERT(1 == TestObj::CONST_VALUE_1,
-               TestObjEnumCONST_VALUE_1IsWrongUseDontCheckEnums);
+               TestObjEnumCONST_VALUE_1IsWrongUseDoNotCheckConstants);
 COMPILE_ASSERT(2 == TestObj::CONST_VALUE_2,
-               TestObjEnumCONST_VALUE_2IsWrongUseDontCheckEnums);
+               TestObjEnumCONST_VALUE_2IsWrongUseDoNotCheckConstants);
 COMPILE_ASSERT(4 == TestObj::CONST_VALUE_4,
-               TestObjEnumCONST_VALUE_4IsWrongUseDontCheckEnums);
+               TestObjEnumCONST_VALUE_4IsWrongUseDoNotCheckConstants);
 COMPILE_ASSERT(8 == TestObj::CONST_VALUE_8,
-               TestObjEnumCONST_VALUE_8IsWrongUseDontCheckEnums);
+               TestObjEnumCONST_VALUE_8IsWrongUseDoNotCheckConstants);
 COMPILE_ASSERT(-1 == TestObj::CONST_VALUE_9,
-               TestObjEnumCONST_VALUE_9IsWrongUseDontCheckEnums);
+               TestObjEnumCONST_VALUE_9IsWrongUseDoNotCheckConstants);
 COMPILE_ASSERT("my constant string" == TestObj::CONST_VALUE_10,
-               TestObjEnumCONST_VALUE_10IsWrongUseDontCheckEnums);
+               TestObjEnumCONST_VALUE_10IsWrongUseDoNotCheckConstants);
 COMPILE_ASSERT(0xffffffff == TestObj::CONST_VALUE_11,
-               TestObjEnumCONST_VALUE_11IsWrongUseDontCheckEnums);
+               TestObjEnumCONST_VALUE_11IsWrongUseDoNotCheckConstants);
 COMPILE_ASSERT(0x01 == TestObj::CONST_VALUE_12,
-               TestObjEnumCONST_VALUE_12IsWrongUseDontCheckEnums);
+               TestObjEnumCONST_VALUE_12IsWrongUseDoNotCheckConstants);
 COMPILE_ASSERT(0X20 == TestObj::CONST_VALUE_13,
-               TestObjEnumCONST_VALUE_13IsWrongUseDontCheckEnums);
+               TestObjEnumCONST_VALUE_13IsWrongUseDoNotCheckConstants);
 COMPILE_ASSERT(0x1abc == TestObj::CONST_VALUE_14,
-               TestObjEnumCONST_VALUE_14IsWrongUseDontCheckEnums);
+               TestObjEnumCONST_VALUE_14IsWrongUseDoNotCheckConstants);
 COMPILE_ASSERT(15 == TestObj::CONST_IMPL,
-               TestObjEnumCONST_IMPLIsWrongUseDontCheckEnums);
+               TestObjEnumCONST_IMPLIsWrongUseDoNotCheckConstants);
 
 v8::Handle<v8::Value> V8TestObj::constructorCallback(
     const v8::Arguments& args) {
