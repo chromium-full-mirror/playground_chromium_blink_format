@@ -101,6 +101,11 @@ bool SelectorDataList::canUseIdLookup(Node* rootNode) const {
   return true;
 }
 
+static inline bool isTreeScopeRoot(Node* node) {
+  ASSERT(node);
+  return node->isDocumentNode() || node->isShadowRoot();
+}
+
 template <bool firstMatchOnly>
 void SelectorDataList::execute(const SelectorChecker& selectorChecker,
                                Node* rootNode,
@@ -108,9 +113,9 @@ void SelectorDataList::execute(const SelectorChecker& selectorChecker,
   if (canUseIdLookup(rootNode)) {
     ASSERT(m_selectors.size() == 1);
     CSSSelector* selector = m_selectors[0].selector;
-    Element* element = rootNode->document()->getElementById(selector->value());
+    Element* element = rootNode->treeScope()->getElementById(selector->value());
     if (!element ||
-        !(rootNode->isDocumentNode() || element->isDescendantOf(rootNode)))
+        !(isTreeScopeRoot(rootNode) || element->isDescendantOf(rootNode)))
       return;
     if (selectorChecker.checkSelector(m_selectors[0].selector, element,
                                       m_selectors[0].isFastCheckable))
