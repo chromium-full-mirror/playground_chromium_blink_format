@@ -293,8 +293,7 @@ PassRefPtr<InspectorArray> InspectorStyle::buildArrayForComputedStyle() const {
 bool InspectorStyle::setPropertyText(ErrorString* errorString,
                                      unsigned index,
                                      const String& propertyText,
-                                     bool overwrite,
-                                     String* oldText) {
+                                     bool overwrite) {
   ASSERT(m_parentStyleSheet);
   DEFINE_STATIC_LOCAL(String, bogusPropertyName, ("-webkit-boguz-propertee"));
 
@@ -347,10 +346,9 @@ bool InspectorStyle::setPropertyText(ErrorString* errorString,
 
   InspectorStyleTextEditor editor(&allProperties, &m_disabledProperties, text,
                                   newLineAndWhitespaceDelimiters());
-  if (overwrite) {
-    *oldText = allProperties.at(index).rawText;
+  if (overwrite)
     editor.replaceProperty(index, propertyText);
-  } else
+  else
     editor.insertProperty(index, propertyText,
                           sourceData->styleSourceData->styleBodyRange.length());
 
@@ -410,7 +408,7 @@ bool InspectorStyle::styleText(String* result) const {
     return false;
 
   String styleSheetText;
-  bool success = m_parentStyleSheet->getText(&styleSheetText);
+  bool success = m_parentStyleSheet->text(&styleSheetText);
   if (!success)
     return false;
 
@@ -782,7 +780,7 @@ bool InspectorStyleSheet::setRuleSelector(const InspectorCSSId& id,
 
 CSSStyleRule* InspectorStyleSheet::addRule(const String& selector) {
   String styleSheetText;
-  bool success = getText(&styleSheetText);
+  bool success = text(&styleSheetText);
   if (!success)
     return 0;
 
@@ -828,7 +826,7 @@ PassRefPtr<InspectorObject> InspectorStyleSheet::buildObjectForStyleSheet() {
   result->setArray("rules", cssRules.release());
 
   String styleSheetText;
-  bool success = getText(&styleSheetText);
+  bool success = text(&styleSheetText);
   if (success)
     result->setString("text", styleSheetText);
 
@@ -909,7 +907,7 @@ PassRefPtr<InspectorObject> InspectorStyleSheet::buildObjectForStyle(
   // Style text cannot be retrieved without stylesheet, so set cssText here.
   if (sourceData) {
     String sheetText;
-    bool success = getText(&sheetText);
+    bool success = text(&sheetText);
     if (success) {
       const SourceRange& bodyRange =
           sourceData->styleSourceData->styleBodyRange;
@@ -926,8 +924,7 @@ bool InspectorStyleSheet::setPropertyText(ErrorString* errorString,
                                           const InspectorCSSId& id,
                                           unsigned propertyIndex,
                                           const String& text,
-                                          bool overwrite,
-                                          String* oldText) {
+                                          bool overwrite) {
   RefPtr<InspectorStyle> inspectorStyle = inspectorStyleForId(id);
   if (!inspectorStyle) {
     *errorString = "No style found for given id";
@@ -935,7 +932,7 @@ bool InspectorStyleSheet::setPropertyText(ErrorString* errorString,
   }
 
   return inspectorStyle->setPropertyText(errorString, propertyIndex, text,
-                                         overwrite, oldText);
+                                         overwrite);
 }
 
 bool InspectorStyleSheet::toggleProperty(ErrorString* errorString,
@@ -959,7 +956,7 @@ bool InspectorStyleSheet::toggleProperty(ErrorString* errorString,
   return success;
 }
 
-bool InspectorStyleSheet::getText(String* result) const {
+bool InspectorStyleSheet::text(String* result) const {
   if (!ensureText())
     return false;
   *result = m_parsedStyleSheet->text();
@@ -1320,7 +1317,7 @@ void InspectorStyleSheetForInlineStyle::didModifyElementAttribute() {
   m_ruleSourceData.clear();
 }
 
-bool InspectorStyleSheetForInlineStyle::getText(String* result) const {
+bool InspectorStyleSheetForInlineStyle::text(String* result) const {
   if (!m_isStyleTextValid) {
     m_styleText = elementStyleText();
     m_isStyleTextValid = true;
