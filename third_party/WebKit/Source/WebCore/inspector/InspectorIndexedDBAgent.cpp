@@ -190,7 +190,7 @@ void ExecutableWithDatabase::start(IDBFactoryBackendInterface* idbFactory,
 static PassRefPtr<IDBTransactionBackendInterface> transactionForDatabase(
     IDBDatabaseBackendInterface* idbDatabase,
     const String& objectStoreName) {
-  ExceptionCode ec;
+  ExceptionCode ec = 0;
   RefPtr<DOMStringList> transactionObjectStoreNamesList =
       DOMStringList::create();
   transactionObjectStoreNamesList->append(objectStoreName);
@@ -205,7 +205,7 @@ static PassRefPtr<IDBTransactionBackendInterface> transactionForDatabase(
 static PassRefPtr<IDBObjectStoreBackendInterface> objectStoreForTransaction(
     IDBTransactionBackendInterface* idbTransaction,
     const String& objectStoreName) {
-  ExceptionCode ec;
+  ExceptionCode ec = 0;
   RefPtr<IDBObjectStoreBackendInterface> idbObjectStore =
       idbTransaction->objectStore(objectStoreName, ec);
   if (ec)
@@ -216,7 +216,7 @@ static PassRefPtr<IDBObjectStoreBackendInterface> objectStoreForTransaction(
 static PassRefPtr<IDBIndexBackendInterface> indexForObjectStore(
     IDBObjectStoreBackendInterface* idbObjectStore,
     const String& indexName) {
-  ExceptionCode ec;
+  ExceptionCode ec = 0;
   RefPtr<IDBIndexBackendInterface> idbIndex =
       idbObjectStore->index(indexName, ec);
   if (ec)
