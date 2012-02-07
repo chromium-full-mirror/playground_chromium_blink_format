@@ -527,6 +527,10 @@ void WebGLRenderingContext::initializeNewContext() {
 void WebGLRenderingContext::setupFlags() {
   ASSERT(m_context);
 
+  Page* p = canvas()->document()->page();
+  if (p && p->settings()->webGLErrorsToConsoleEnabled())
+    m_synthesizedErrorsToConsole = true;
+
   m_isGLES2Compliant = m_context->isGLES2Compliant();
   m_isErrorGeneratedOnOutOfBoundsAccesses =
       m_context->getExtensions()->isEnabled("GL_CHROMIUM_strict_attribs");
