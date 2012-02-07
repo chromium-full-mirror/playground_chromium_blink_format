@@ -82,15 +82,11 @@ class Pasteboard {
 
  public:
 #if PLATFORM(MAC)
+  // This is required to support OS X services.
   void writeSelectionForTypes(NSArray* pasteboardTypes,
                               Range* selectedRange,
                               bool canSmartCopyOrDelete,
                               Frame*);
-  void writeURLForTypes(NSArray* types,
-                        const KURL&,
-                        const String& titleStr,
-                        Frame*);
-
   Pasteboard(const String& pasteboardName);
 #endif
 
@@ -99,10 +95,6 @@ class Pasteboard {
   void writePlainText(const String&);
   void writeURL(const KURL&, const String&, Frame* = 0);
   void writeImage(Node*, const KURL&, const String& title);
-#if PLATFORM(MAC)
-  void writeFileWrapperAsRTFDAttachment(NSFileWrapper*);
-  String asURL(Frame*);
-#endif
   void writeClipboard(Clipboard*);
   void clear();
   bool canSmartReplace();
@@ -126,12 +118,6 @@ class Pasteboard {
 
 #if PLATFORM(MAC)
   RetainPtr<NSPasteboard> m_pasteboard;
-  PassRefPtr<DocumentFragment> documentFragmentWithImageResource(
-      Frame* frame,
-      PassRefPtr<ArchiveResource> resource);
-  PassRefPtr<DocumentFragment> documentFragmentWithRtf(Frame* frame,
-                                                       NSString* pboardType);
-  NSURL* getBestURL(Frame*);
 #endif
 
 #if PLATFORM(WIN)
