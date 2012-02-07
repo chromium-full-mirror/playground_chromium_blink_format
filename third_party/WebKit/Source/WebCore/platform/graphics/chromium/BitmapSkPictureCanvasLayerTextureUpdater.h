@@ -33,6 +33,8 @@
 #include "PlatformColor.h"
 #include "SkPictureCanvasLayerTextureUpdater.h"
 
+class SkDevice;
+
 namespace WebCore {
 
 // This class records the contentRect into an SkPicture, then software
@@ -58,7 +60,7 @@ class BitmapSkPictureCanvasLayerTextureUpdater
       return m_textureUpdater;
     }
 
-    OwnArrayPtr<uint8_t> m_pixelData;
+    OwnPtr<SkDevice> m_device;
     BitmapSkPictureCanvasLayerTextureUpdater* m_textureUpdater;
   };
 
