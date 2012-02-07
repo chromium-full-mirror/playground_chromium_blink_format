@@ -29,6 +29,10 @@
 namespace WebCore {
 
 enum EUnicodeBidi { UBNormal, Embed, Override, Isolate, Plaintext };
+
+inline bool isIsolated(const EUnicodeBidi& unicodeBidi) {
+  return unicodeBidi == Isolate || unicodeBidi == Plaintext;
+}
 }
 
 #endif

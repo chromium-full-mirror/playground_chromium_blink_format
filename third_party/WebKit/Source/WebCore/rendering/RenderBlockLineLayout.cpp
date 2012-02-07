@@ -271,8 +271,7 @@ static LayoutUnit inlineLogicalWidth(RenderObject* child,
   return extraWidth;
 }
 
-static void determineParagraphDirection(TextDirection& dir,
-                                        InlineIterator iter) {
+static void determineDirectionality(TextDirection& dir, InlineIterator iter) {
   while (!iter.atEnd()) {
     if (iter.atParagraphSeparator())
       return;
@@ -1175,23 +1174,32 @@ static inline void constructBidiRuns(InlineBidiResolver& topResolver,
     // to take a RenderObject and do this logic there, but that would be a
     // layering
     // violation for BidiResolver (which knows nothing about RenderObject).
-    RenderInline* isolatedSpan =
+    RenderInline* isolatedInline =
         toRenderInline(containingIsolate(startObj, currentRoot));
     InlineBidiResolver isolatedResolver;
-    isolatedResolver.setStatus(
-        statusWithDirection(isolatedSpan->style()->direction()));
+    EUnicodeBidi unicodeBidi = isolatedInline->style()->unicodeBidi();
+    TextDirection direction;
+    if (unicodeBidi == Plaintext)
+      determineDirectionality(
+          direction, InlineIterator(isolatedInline, isolatedRun->object(), 0));
+    else {
+      ASSERT(unicodeBidi == Isolate);
+      direction = isolatedInline->style()->direction();
+    }
+    isolatedResolver.setStatus(statusWithDirection(direction));
 
     // FIXME: The fact that we have to construct an Iterator here
     // currently prevents this code from moving into BidiResolver.
-    if (!bidiFirstSkippingEmptyInlines(isolatedSpan, &isolatedResolver))
+    if (!bidiFirstSkippingEmptyInlines(isolatedInline, &isolatedResolver))
       continue;
+
     // The starting position is the beginning of the first run within the
     // isolate that was identified
     // during the earlier call to createBidiRunsForLine. This can be but is not
     // necessarily the
     // first run within the isolate.
     InlineIterator iter =
-        InlineIterator(isolatedSpan, startObj, isolatedRun->m_start);
+        InlineIterator(isolatedInline, startObj, isolatedRun->m_start);
     isolatedResolver.setPositionIgnoringNestedIsolates(iter);
 
     // We stop at the next end of line; we may re-enter this isolate in the next
@@ -1508,7 +1516,7 @@ void RenderBlock::layoutRunsAndFloatsInRange(
         resolver, layoutState.lineInfo(), lineBreakIteratorInfo,
         lastFloatFromPreviousLine, consecutiveHyphenatedLines);
     if (resolver.position().atEnd()) {
-      // FIXME: We shouldn't be creating any runs in findNextLineBreak to begin
+      // FIXME: We shouldn't be creating any runs in nextLineBreak to begin
       // with!
       // Once BidiRunList is separated from BidiResolver this will not be
       // needed.
@@ -1536,7 +1544,7 @@ void RenderBlock::layoutRunsAndFloatsInRange(
       if (isNewUBAParagraph && styleToUse->unicodeBidi() == Plaintext &&
           !resolver.context()->parent()) {
         TextDirection direction = styleToUse->direction();
-        determineParagraphDirection(direction, resolver.position());
+        determineDirectionality(direction, resolver.position());
         resolver.setStatus(
             BidiStatus(direction, styleToUse->unicodeBidi() == Override));
       }
@@ -2034,14 +2042,10 @@ RootInlineBox* RenderBlock::determineStartPosition(
     resolver.setStatus(last->lineBreakBidiStatus());
   } else {
     TextDirection direction = style()->direction();
-    if (style()->unicodeBidi() == Plaintext) {
-      // FIXME: Why does "unicode-bidi: plaintext"
-      // bidiFirstIncludingEmptyInlines when all other line layout code uses
-      // bidiFirstSkippingEmptyInlines?
-      determineParagraphDirection(
+    if (style()->unicodeBidi() == Plaintext)
+      determineDirectionality(
           direction,
-          InlineIterator(this, bidiFirstIncludingEmptyInlines(this), 0));
-    }
+          InlineIterator(this, bidiFirstSkippingEmptyInlines(this), 0));
     resolver.setStatus(
         BidiStatus(direction, style()->unicodeBidi() == Override));
     InlineIterator iter =
