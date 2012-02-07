@@ -40,7 +40,7 @@ class RenderSlider : public RenderBlock {
   virtual const char* renderName() const { return "RenderSlider"; }
   virtual bool isSlider() const { return true; }
 
-  virtual int baselinePosition(
+  virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,

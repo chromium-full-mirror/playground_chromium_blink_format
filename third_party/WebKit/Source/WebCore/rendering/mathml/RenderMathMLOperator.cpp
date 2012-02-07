@@ -348,7 +348,7 @@ RenderBlock* RenderMathMLOperator::createGlyph(UChar glyph,
   return container;
 }
 
-int RenderMathMLOperator::baselinePosition(
+LayoutUnit RenderMathMLOperator::baselinePosition(
     FontBaseline,
     bool firstLine,
     LineDirectionMode lineDirection,

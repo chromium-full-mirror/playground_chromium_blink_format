@@ -64,7 +64,7 @@ class RenderThemeGtk : public RenderTheme {
   // position cannot be determined by examining child content. Checkboxes and
   // radio buttons are examples of
   // controls that need to do this.
-  virtual int baselinePosition(const RenderObject*) const;
+  virtual LayoutUnit baselinePosition(const RenderObject*) const;
 
   // The platform selection color.
   virtual Color platformActiveSelectionBackgroundColor() const;

@@ -37,7 +37,7 @@ class RenderMathMLRow : public RenderMathMLBlock {
   RenderMathMLRow(Node* container);
   virtual bool isRenderMathMLRow() const { return true; }
   virtual int nonOperatorHeight() const;
-  virtual int baselinePosition(
+  virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,

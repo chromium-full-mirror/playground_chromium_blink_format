@@ -41,7 +41,7 @@ class RenderMathMLOperator : public RenderMathMLBlock {
   virtual void stretchToHeight(int pixelHeight);
   virtual void updateFromElement();
   virtual bool isChildAllowed(RenderObject*, RenderStyle*) const;
-  virtual int baselinePosition(
+  virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,

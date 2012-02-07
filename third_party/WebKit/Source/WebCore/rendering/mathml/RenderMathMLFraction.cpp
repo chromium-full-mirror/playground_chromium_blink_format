@@ -165,7 +165,7 @@ void RenderMathMLFraction::paint(PaintInfo& info,
                                   adjustedPaintOffset.y()));
 }
 
-int RenderMathMLFraction::baselinePosition(
+LayoutUnit RenderMathMLFraction::baselinePosition(
     FontBaseline,
     bool firstLine,
     LineDirectionMode lineDirection,

@@ -38,7 +38,7 @@ class RenderMathMLFraction : public RenderMathMLBlock {
   RenderMathMLFraction(Element* fraction);
   virtual void addChild(RenderObject* child, RenderObject* beforeChild = 0);
   virtual void updateFromElement();
-  virtual int baselinePosition(
+  virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,

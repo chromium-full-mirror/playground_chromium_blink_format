@@ -40,7 +40,7 @@ class RenderMathMLSubSup : public RenderMathMLBlock {
   virtual bool hasBase() const { return true; }
   virtual int nonOperatorHeight() const;
   virtual void stretchToHeight(int pixelHeight);
-  virtual int baselinePosition(
+  virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,

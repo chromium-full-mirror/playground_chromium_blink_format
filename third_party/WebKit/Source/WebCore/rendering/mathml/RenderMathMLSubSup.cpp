@@ -177,7 +177,7 @@ void RenderMathMLSubSup::layout() {
   }
 }
 
-int RenderMathMLSubSup::baselinePosition(
+LayoutUnit RenderMathMLSubSup::baselinePosition(
     FontBaseline,
     bool firstLine,
     LineDirectionMode direction,
@@ -186,7 +186,7 @@ int RenderMathMLSubSup::baselinePosition(
   if (!base)
     return offsetHeight();
 
-  int baseline = offsetHeight();
+  LayoutUnit baseline = offsetHeight();
   if (!base || !base->isBoxModelObject())
     return baseline;
 

@@ -59,10 +59,11 @@ class RenderListMarker : public RenderBox {
 
   virtual InlineBox* createInlineBox();
 
-  virtual int lineHeight(bool firstLine,
-                         LineDirectionMode,
-                         LinePositionMode = PositionOnContainingLine) const;
-  virtual int baselinePosition(
+  virtual LayoutUnit lineHeight(
+      bool firstLine,
+      LineDirectionMode,
+      LinePositionMode = PositionOnContainingLine) const;
+  virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,
