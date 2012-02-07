@@ -411,7 +411,8 @@ void CCThreadProxy::beginFrameAndCommit(
   // updateLayers.
   m_commitRequested = false;
 
-  m_layerTreeHost->updateLayers();
+  if (!m_layerTreeHost->updateLayers())
+    return;
 
   // Before applying scrolls and calling animate, we set m_animateRequested to
   // false.
