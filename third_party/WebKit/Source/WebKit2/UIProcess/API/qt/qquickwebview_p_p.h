@@ -69,6 +69,8 @@ class QQuickWebViewPrivate {
   void enableMouseEvents();
   void disableMouseEvents();
 
+  virtual void loadDidSucceed();
+  virtual void onComponentComplete() {}
   virtual void loadDidCommit() {}
   virtual void didFinishFirstNonEmptyLayout() {}
   virtual void didChangeViewportProperties(
@@ -179,6 +181,8 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
   virtual void initialize(WKContextRef contextRef = 0,
                           WKPageGroupRef pageGroupRef = 0);
 
+  virtual void loadDidSucceed();
+  virtual void onComponentComplete();
   virtual void loadDidCommit();
   virtual void didFinishFirstNonEmptyLayout();
   virtual void didChangeViewportProperties(
@@ -215,6 +219,7 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
   OwnPtr<PostTransitionState> postTransitionState;
   bool isTransitioningToNewPage;
   bool pageIsSuspended;
+  bool loadSuccessDispatchIsPending;
 };
 
 #endif  // qquickwebview_p_p_h
