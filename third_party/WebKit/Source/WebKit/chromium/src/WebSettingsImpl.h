@@ -96,6 +96,7 @@ class WebSettingsImpl : public WebSettings {
   virtual void setExperimentalWebGLEnabled(bool);
   virtual void setOpenGLMultisamplingEnabled(bool);
   virtual void setPrivilegedWebGLExtensionsEnabled(bool);
+  virtual void setWebGLErrorsToConsoleEnabled(bool);
   virtual void setShowDebugBorders(bool);
   virtual void setShowFPSCounter(bool);
   virtual bool showFPSCounter() const { return m_showFPSCounter; }
