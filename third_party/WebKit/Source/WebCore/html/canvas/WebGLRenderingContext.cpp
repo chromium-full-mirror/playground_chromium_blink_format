@@ -399,7 +399,7 @@ PassOwnPtr<WebGLRenderingContext> WebGLRenderingContext::create(
   RefPtr<GraphicsContext3D> context(
       GraphicsContext3D::create(attributes, hostWindow));
 
-  if (!context) {
+  if (!context || !context->makeContextCurrent()) {
     canvas->dispatchEvent(WebGLContextEvent::create(
         eventNames().webglcontextcreationerrorEvent, false, true,
         "Could not create a WebGL context."));
