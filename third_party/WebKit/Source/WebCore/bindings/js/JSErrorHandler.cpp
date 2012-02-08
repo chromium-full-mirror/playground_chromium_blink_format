@@ -36,6 +36,7 @@
 #include "Event.h"
 #include "EventNames.h"
 #include "JSEvent.h"
+#include "JSMainThreadExecState.h"
 #include <runtime/JSLock.h>
 
 using namespace JSC;
@@ -100,7 +101,10 @@ void JSErrorHandler::handleEvent(ScriptExecutionContext* scriptExecutionContext,
 
     globalData.timeoutChecker.start();
     JSValue returnValue =
-        JSC::call(exec, jsFunction, callType, callData, thisValue, args);
+        scriptExecutionContext->isDocument()
+            ? JSMainThreadExecState::call(exec, jsFunction, callType, callData,
+                                          thisValue, args)
+            : JSC::call(exec, jsFunction, callType, callData, thisValue, args);
     globalData.timeoutChecker.stop();
 
     globalObject->setCurrentEvent(savedEvent);
