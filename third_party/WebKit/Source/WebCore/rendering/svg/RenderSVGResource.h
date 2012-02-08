@@ -97,9 +97,6 @@ class RenderSVGResource {
   static void markForLayoutAndParentResourceInvalidation(
       RenderObject*,
       bool needsLayout = true);
-
- private:
-  static void removeFromFilterCache(RenderObject*);
 };
 }
 
