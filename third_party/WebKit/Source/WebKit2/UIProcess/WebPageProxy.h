@@ -946,6 +946,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                      const String& originString);
   void showNotification(const String& title,
                         const String& body,
+                        const String& iconURL,
                         const String& originString,
                         uint64_t notificationID);
 

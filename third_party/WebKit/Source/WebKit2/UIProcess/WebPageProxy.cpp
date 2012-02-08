@@ -3638,10 +3638,11 @@ void WebPageProxy::requestNotificationPermission(uint64_t requestID,
 
 void WebPageProxy::showNotification(const String& title,
                                     const String& body,
+                                    const String& iconURL,
                                     const String& originString,
                                     uint64_t notificationID) {
   m_process->context()->notificationManagerProxy()->show(
-      this, title, body, originString, notificationID);
+      this, title, body, iconURL, originString, notificationID);
 }
 
 float WebPageProxy::headerHeight(WebFrameProxy* frame) {

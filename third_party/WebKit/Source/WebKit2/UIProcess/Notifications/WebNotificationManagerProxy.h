@@ -63,6 +63,7 @@ class WebNotificationManagerProxy : public APIObject {
   void show(WebPageProxy*,
             const String& title,
             const String& body,
+            const String& iconURL,
             const String& originString,
             uint64_t notificationID);
 
