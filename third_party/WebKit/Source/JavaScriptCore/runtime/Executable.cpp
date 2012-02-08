@@ -154,7 +154,7 @@ FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
       m_parameters(parameters),
       m_name(name),
       m_inferredName(inferredName.isNull()
-                         ? exec->globalData().propertyNames->emptyIdentifier
+                         ? globalData.propertyNames->emptyIdentifier
                          : inferredName),
       m_symbolTable(0) {}
 
