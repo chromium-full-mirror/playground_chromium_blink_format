@@ -281,8 +281,8 @@ int PrintContext::pageNumberForElement(Element* element,
                        pageRect.width());
   printContext.computePageRectsWithPageSize(scaledPageSize, false);
 
-  int top = box->offsetTop();
-  int left = box->offsetLeft();
+  int top = box->pixelSnappedOffsetTop();
+  int left = box->pixelSnappedOffsetLeft();
   size_t pageNumber = 0;
   for (; pageNumber < printContext.pageCount(); pageNumber++) {
     const IntRect& page = printContext.pageRect(pageNumber);

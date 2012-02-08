@@ -282,6 +282,8 @@ class RenderLayer : public ScrollableArea
 
   LayoutUnit scrollWidth();
   LayoutUnit scrollHeight();
+  int pixelSnappedScrollWidth();
+  int pixelSnappedScrollHeight();
 
   void panScrollFromPoint(const LayoutPoint&);
 

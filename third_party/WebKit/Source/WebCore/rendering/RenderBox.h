@@ -54,6 +54,11 @@ class RenderBox : public RenderBoxModelObject {
   LayoutUnit width() const { return m_frameRect.width(); }
   LayoutUnit height() const { return m_frameRect.height(); }
 
+  // FIXME: The implementation for these functions will change once we move to
+  // subpixel layout. See bug 60318.
+  int pixelSnappedWidth() const { return m_frameRect.width(); }
+  int pixelSnappedHeight() const { return m_frameRect.height(); }
+
   // These represent your location relative to your container as a physical
   // offset.
   // In layout related methods you almost always want the logical location (e.g.
@@ -253,6 +258,11 @@ class RenderBox : public RenderBoxModelObject {
   virtual LayoutUnit offsetWidth() const { return width(); }
   virtual LayoutUnit offsetHeight() const { return height(); }
 
+  // FIXME: The implementation for these functions will change once we move to
+  // subpixel layout. See bug 60318.
+  virtual int pixelSnappedOffsetWidth() const { return pixelSnappedWidth(); }
+  virtual int pixelSnappedOffsetHeight() const { return pixelSnappedHeight(); }
+
   // More IE extensions.  clientWidth and clientHeight represent the interior of
   // an object
   // excluding border and scrollbar.  clientLeft/Top are just the
@@ -262,10 +272,12 @@ class RenderBox : public RenderBoxModelObject {
   LayoutUnit clientWidth() const;
   LayoutUnit clientHeight() const;
   LayoutUnit clientLogicalWidth() const {
-    return style()->isHorizontalWritingMode() ? clientWidth() : clientHeight();
+    return style()->isHorizontalWritingMode() ? pixelSnappedClientWidth()
+                                              : pixelSnappedClientHeight();
   }
   LayoutUnit clientLogicalHeight() const {
-    return style()->isHorizontalWritingMode() ? clientHeight() : clientWidth();
+    return style()->isHorizontalWritingMode() ? pixelSnappedClientHeight()
+                                              : pixelSnappedClientWidth();
   }
   LayoutUnit clientLogicalBottom() const {
     return borderBefore() + clientLogicalHeight();
@@ -273,6 +285,9 @@ class RenderBox : public RenderBoxModelObject {
   LayoutRect clientBoxRect() const {
     return LayoutRect(clientLeft(), clientTop(), clientWidth(), clientHeight());
   }
+
+  int pixelSnappedClientWidth() const;
+  int pixelSnappedClientHeight() const;
 
   // scrollWidth/scrollHeight will be the same as clientWidth/clientHeight
   // unless the

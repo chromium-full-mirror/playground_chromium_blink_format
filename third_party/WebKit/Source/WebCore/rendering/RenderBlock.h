@@ -214,6 +214,20 @@ class RenderBlock : public RenderBox {
                      logicalRightOffsetForLine(position, firstLine);
   }
 
+  // FIXME: The implementation for these functions will change once we move to
+  // subpixel layout. See bug 60318.
+  int pixelSnappedLogicalRightOffsetForLine(LayoutUnit position,
+                                            bool firstLine) const {
+    return logicalRightOffsetForLine(
+        position, logicalRightOffsetForContent(position), firstLine, 0);
+  }
+
+  int pixelSnappedLogicalLeftOffsetForLine(LayoutUnit position,
+                                           bool firstLine) const {
+    return logicalLeftOffsetForLine(
+        position, logicalLeftOffsetForContent(position), firstLine, 0);
+  }
+
   LayoutUnit startAlignedOffsetForLine(RenderBox* child,
                                        LayoutUnit position,
                                        bool firstLine);
@@ -815,6 +829,15 @@ class RenderBlock : public RenderBox {
     LayoutUnit width() const { return m_frameRect.width(); }
     LayoutUnit height() const { return m_frameRect.height(); }
 
+    // FIXME: The implementation for these functions will change once we move to
+    // subpixel layout. See bug 60318.
+    int pixelSnappedX() const { return x(); }
+    int pixelSnappedMaxX() const { return maxX(); }
+    int pixelSnappedY() const { return y(); }
+    int pixelSnappedMaxY() const { return maxY(); }
+    int pixelSnappedWidth() const { return width(); }
+    int pixelSnappedHeight() const { return height(); }
+
     void setX(LayoutUnit x) {
       ASSERT(!isInPlacedTree());
       m_frameRect.setX(x);
@@ -876,6 +899,21 @@ class RenderBlock : public RenderBox {
   }
   LayoutUnit logicalWidthForFloat(const FloatingObject* child) const {
     return isHorizontalWritingMode() ? child->width() : child->height();
+  }
+
+  // FIXME: The implementation for these functions will change once we move to
+  // subpixel layout. See bug 60318.
+  int pixelSnappedLogicalTopForFloat(const FloatingObject* child) const {
+    return logicalTopForFloat(child);
+  }
+  int pixelSnappedLogicalBottomForFloat(const FloatingObject* child) const {
+    return logicalBottomForFloat(child);
+  }
+  int pixelSnappedLogicalLeftForFloat(const FloatingObject* child) const {
+    return logicalLeftForFloat(child);
+  }
+  int pixelSnappedLogicalRightForFloat(const FloatingObject* child) const {
+    return logicalRightForFloat(child);
   }
 
   void setLogicalTopForFloat(FloatingObject* child, LayoutUnit logicalTop) {
