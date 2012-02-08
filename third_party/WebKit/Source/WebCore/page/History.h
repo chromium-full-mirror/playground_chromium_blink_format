@@ -46,6 +46,8 @@ class History : public RefCounted<History>, public DOMWindowProperty {
   }
 
   unsigned length() const;
+  SerializedScriptValue* state();
+  bool stateChanged() const;
   void back();
   void forward();
   void go(int distance);
@@ -65,6 +67,10 @@ class History : public RefCounted<History>, public DOMWindowProperty {
   explicit History(Frame*);
 
   KURL urlForState(const String& url);
+
+  SerializedScriptValue* stateInternal() const;
+
+  SerializedScriptValue* m_lastStateObjectRequested;
 };
 
 }  // namespace WebCore
