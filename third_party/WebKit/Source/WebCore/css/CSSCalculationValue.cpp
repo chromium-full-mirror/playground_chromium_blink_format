@@ -71,6 +71,10 @@ String CSSCalcValue::customCssText() const {
   return "";
 }
 
+double CSSCalcValue::doubleValue() const {
+  return m_expression->doubleValue();
+}
+
 CSSCalcExpressionNode::~CSSCalcExpressionNode() {}
 
 class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
@@ -81,6 +85,21 @@ class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
   }
 
   virtual String cssText() const { return m_value->cssText(); }
+
+  virtual double doubleValue() const {
+    switch (m_category) {
+      case CalcNumber:
+      case CalcPercent:
+        return m_value->getDoubleValue();
+      case CalcLength:
+      case CalcPercentLength:
+      case CalcPercentNumber:
+      case CalcOther:
+        ASSERT_NOT_REACHED();
+        break;
+    }
+    return 0;
+  }
 
  private:
   explicit CSSCalcPrimitiveValue(CSSPrimitiveValue* value, bool isInteger)
@@ -145,6 +164,10 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
         new CSSCalcBinaryOperation(leftSide, rightSide, op, newCategory));
   }
 
+  virtual double doubleValue() const {
+    return evaluate(m_leftSide->doubleValue(), m_rightSide->doubleValue());
+  }
+
  private:
   CSSCalcBinaryOperation(PassRefPtr<CSSCalcExpressionNode> leftSide,
                          PassRefPtr<CSSCalcExpressionNode> rightSide,
@@ -155,6 +178,26 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
         m_leftSide(leftSide),
         m_rightSide(rightSide),
         m_operator(op) {}
+
+  double evaluate(double leftValue, double rightValue) const {
+    switch (m_operator) {
+      case CalcAdd:
+        return leftValue + rightValue;
+      case CalcSubtract:
+        return leftValue - rightValue;
+      case CalcMultiply:
+        return leftValue * rightValue;
+      case CalcDivide:
+        if (rightValue)
+          return leftValue / rightValue;
+        return std::numeric_limits<double>::quiet_NaN();
+      case CalcMod:
+        // FIXME calc() : mod has been removed from the spec, need to remove
+        // this enum value
+        return 0;
+    }
+    return 0;
+  }
 
   const RefPtr<CSSCalcExpressionNode> m_leftSide;
   const RefPtr<CSSCalcExpressionNode> m_rightSide;

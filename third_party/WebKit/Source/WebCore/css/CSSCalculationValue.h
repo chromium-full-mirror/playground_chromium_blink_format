@@ -58,6 +58,7 @@ enum CalculationCategory {
 class CSSCalcExpressionNode : public RefCounted<CSSCalcExpressionNode> {
  public:
   virtual ~CSSCalcExpressionNode() = 0;
+  virtual double doubleValue() const = 0;
 
   CalculationCategory category() const { return m_category; }
   bool isInteger() const { return m_isInteger; }
@@ -78,6 +79,7 @@ class CSSCalcValue : public CSSValue {
 
   CalculationCategory category() const { return m_expression->category(); }
   bool isInt() const { return m_expression->isInteger(); }
+  double doubleValue() const;
 
   String customCssText() const;
 
