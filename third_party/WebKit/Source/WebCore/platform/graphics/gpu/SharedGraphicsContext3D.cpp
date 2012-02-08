@@ -39,6 +39,8 @@ GraphicsContext3D* SharedGraphicsContext3D::get() {
   attributes.shareResources = true;
   static GraphicsContext3D* context =
       GraphicsContext3D::create(attributes, 0).leakRef();
+  if (context && !context->makeContextCurrent())
+    context = 0;
   return context;
 }
 }
