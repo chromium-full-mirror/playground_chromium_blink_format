@@ -28,22 +28,51 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "platform/WebFloatQuad.h"
+#ifndef WebFloatQuad_h
+#define WebFloatQuad_h
+
+#include "WebCommon.h"
+#include "WebFloatPoint.h"
+#include "WebRect.h"
+
+#include <algorithm>
+#include <cmath>
+
+#if WEBKIT_IMPLEMENTATION
+#include "FloatQuad.h"
+#endif
 
 namespace WebKit {
 
-WebRect WebFloatQuad::enclosingRect() const {
-  int left = static_cast<int>(
-      floorf(std::min(std::min(std::min(p[0].x, p[1].x), p[2].x), p[3].x)));
-  int top = static_cast<int>(
-      floorf(std::min(std::min(std::min(p[0].y, p[1].y), p[2].y), p[3].y)));
-  int right = static_cast<int>(
-      ceilf(std::max(std::max(std::max(p[0].x, p[1].x), p[2].x), p[3].x)));
-  int bottom = static_cast<int>(
-      ceilf(std::max(std::max(std::max(p[0].y, p[1].y), p[2].y), p[3].y)));
+struct WebFloatQuad {
+  WebFloatPoint p[4];
 
-  return WebRect(left, top, right - left, bottom - top);
-}
+  WebFloatQuad() {}
+
+  WebFloatQuad(const WebFloatPoint& p0,
+               const WebFloatPoint& p1,
+               const WebFloatPoint& p2,
+               const WebFloatPoint& p3) {
+    p[0] = p0;
+    p[1] = p1;
+    p[2] = p2;
+    p[3] = p3;
+  }
+
+  WEBKIT_EXPORT WebRect enclosingRect() const;
+
+#if WEBKIT_IMPLEMENTATION
+  WebFloatQuad& operator=(const WebCore::FloatQuad& q) {
+    p[0] = q.p1();
+    p[1] = q.p2();
+    p[2] = q.p3();
+    p[3] = q.p4();
+    return *this;
+  }
+  WebFloatQuad(const WebCore::FloatQuad& q) { *this = q; }
+#endif
+};
 
 }  // namespace WebKit
+
+#endif
