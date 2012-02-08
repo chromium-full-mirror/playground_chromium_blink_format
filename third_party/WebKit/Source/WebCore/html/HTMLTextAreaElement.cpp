@@ -87,10 +87,9 @@ PassRefPtr<HTMLTextAreaElement> HTMLTextAreaElement::create(
 }
 
 void HTMLTextAreaElement::createShadowSubtree() {
-  ASSERT(!shadowRoot());
-  RefPtr<ShadowRoot> root = ShadowRoot::create(this, ASSERT_NO_EXCEPTION);
-  root->appendChild(TextControlInnerTextElement::create(document()),
-                    ASSERT_NO_EXCEPTION);
+  ExceptionCode ec = 0;
+  ensureShadowRoot()->appendChild(
+      TextControlInnerTextElement::create(document()), ec);
 }
 
 const AtomicString& HTMLTextAreaElement::formControlType() const {
