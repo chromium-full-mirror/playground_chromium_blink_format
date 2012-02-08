@@ -52,15 +52,7 @@ class RenderMathMLBlock : public RenderBlock {
 #endif
 
  protected:
-  int getBoxModelObjectHeight(RenderObject* object) {
-    if (object && object->isBoxModelObject()) {
-      RenderBoxModelObject* box = toRenderBoxModelObject(object);
-      return box->offsetHeight();
-    }
-
-    return 0;
-  }
-  int getBoxModelObjectHeight(const RenderObject* object) {
+  static LayoutUnit getBoxModelObjectHeight(const RenderObject* object) {
     if (object && object->isBoxModelObject()) {
       const RenderBoxModelObject* box = toRenderBoxModelObject(object);
       return box->offsetHeight();
@@ -68,15 +60,7 @@ class RenderMathMLBlock : public RenderBlock {
 
     return 0;
   }
-  int getBoxModelObjectWidth(RenderObject* object) {
-    if (object && object->isBoxModelObject()) {
-      RenderBoxModelObject* box = toRenderBoxModelObject(object);
-      return box->offsetWidth();
-    }
-
-    return 0;
-  }
-  int getBoxModelObjectWidth(const RenderObject* object) {
+  static LayoutUnit getBoxModelObjectWidth(const RenderObject* object) {
     if (object && object->isBoxModelObject()) {
       const RenderBoxModelObject* box = toRenderBoxModelObject(object);
       return box->offsetWidth();
@@ -103,6 +87,9 @@ inline const RenderMathMLBlock* toRenderMathMLBlock(
   ASSERT(!object || object->isRenderMathMLBlock());
   return static_cast<const RenderMathMLBlock*>(object);
 }
+
+// This will catch anyone doing an unnecessary cast.
+void toRenderMathMLBlock(const RenderMathMLBlock*);
 }
 
 #endif  // ENABLE(MATHML)
