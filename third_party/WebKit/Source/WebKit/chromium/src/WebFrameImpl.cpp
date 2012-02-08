@@ -2008,10 +2008,6 @@ void WebFrameImpl::createFrameView() {
   if (webView->shouldAutoResize() && isMainFrame)
     m_frame->view()->enableAutoSizeMode(true, webView->minAutoSize(),
                                         webView->maxAutoSize());
-
-#if ENABLE(GESTURE_RECOGNIZER)
-  webView->resetGestureRecognizer();
-#endif
 }
 
 WebFrameImpl* WebFrameImpl::fromFrame(Frame* frame) {
