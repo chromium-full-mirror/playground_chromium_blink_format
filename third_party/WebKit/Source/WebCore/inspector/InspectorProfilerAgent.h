@@ -112,6 +112,7 @@ class InspectorProfilerAgent
 
   virtual void getObjectByHeapObjectId(ErrorString*,
                                        int id,
+                                       const String* objectGroup,
                                        RefPtr<InspectorObject>& result);
 
  private:
