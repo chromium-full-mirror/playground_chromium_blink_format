@@ -99,7 +99,8 @@ void BitmapCanvasLayerTextureUpdater::prepareToUpdate(
                    : PlatformCanvas::Painter::SubpixelText;
   PlatformCanvas::Painter canvasPainter(&m_canvas, textOption);
   canvasPainter.skiaContext()->setTrackOpaqueRegion(!layerIsOpaque);
-  paintContents(*canvasPainter.context(), contentRect, contentsScale);
+  paintContents(*canvasPainter.context(), *canvasPainter.skiaContext(),
+                contentRect, contentsScale);
 
   if (!layerIsOpaque)
     *resultingOpaqueRect = canvasPainter.skiaContext()->opaqueRegion().asRect();

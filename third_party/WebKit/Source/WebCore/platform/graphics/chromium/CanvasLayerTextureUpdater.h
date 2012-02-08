@@ -34,6 +34,7 @@ namespace WebCore {
 
 class GraphicsContext3D;
 class LayerPainterChromium;
+class PlatformContextSkia;
 
 // Base class for BitmapCanvasLayerTextureUpdater and
 // SkPictureCanvasLayerTextureUpdater that reduces code duplication between
@@ -46,6 +47,7 @@ class CanvasLayerTextureUpdater : public LayerTextureUpdater {
   explicit CanvasLayerTextureUpdater(PassOwnPtr<LayerPainterChromium>);
 
   void paintContents(GraphicsContext&,
+                     PlatformContextSkia&,
                      const IntRect& contentRect,
                      float contentsScale);
   const IntRect& contentRect() const { return m_contentRect; }
