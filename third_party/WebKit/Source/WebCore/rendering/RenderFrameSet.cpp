@@ -69,7 +69,7 @@ static Color borderFillColor() {
 }
 
 void RenderFrameSet::paintColumnBorder(const PaintInfo& paintInfo,
-                                       const IntRect& borderRect) {
+                                       const LayoutRect& borderRect) {
   if (!paintInfo.rect.intersects(borderRect))
     return;
 
@@ -98,7 +98,7 @@ void RenderFrameSet::paintColumnBorder(const PaintInfo& paintInfo,
 }
 
 void RenderFrameSet::paintRowBorder(const PaintInfo& paintInfo,
-                                    const IntRect& borderRect) {
+                                    const LayoutRect& borderRect) {
   if (!paintInfo.rect.intersects(borderRect))
     return;
 

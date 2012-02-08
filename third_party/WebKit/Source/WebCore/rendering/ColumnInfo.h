@@ -79,8 +79,8 @@ class ColumnInfo {
   LayoutUnit minimumColumnHeight() const { return m_minimumColumnHeight; }
 
   int forcedBreaks() const { return m_forcedBreaks; }
-  int forcedBreakOffset() const { return m_forcedBreakOffset; }
-  int maximumDistanceBetweenForcedBreaks() const {
+  LayoutUnit forcedBreakOffset() const { return m_forcedBreakOffset; }
+  LayoutUnit maximumDistanceBetweenForcedBreaks() const {
     return m_maximumDistanceBetweenForcedBreaks;
   }
   void clearForcedBreaks() {
@@ -115,8 +115,8 @@ class ColumnInfo {
   LayoutUnit m_minimumColumnHeight;
   int m_forcedBreaks;  // FIXME: We will ultimately need to cache more
                        // information to balance around forced breaks properly.
-  int m_maximumDistanceBetweenForcedBreaks;
-  int m_forcedBreakOffset;
+  LayoutUnit m_maximumDistanceBetweenForcedBreaks;
+  LayoutUnit m_forcedBreakOffset;
   PaginationUnit m_paginationUnit;
 };
 }
