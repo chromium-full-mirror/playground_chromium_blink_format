@@ -18,28 +18,28 @@
     Boston, MA 02110-1301, USA.
 */
 
-#ifndef JSTestOverridingNameGetter_h
-#define JSTestOverridingNameGetter_h
+#ifndef JSTestCustomNamedGetter_h
+#define JSTestCustomNamedGetter_h
 
 #include "JSDOMBinding.h"
-#include "TestOverridingNameGetter.h"
+#include "TestCustomNamedGetter.h"
 #include <runtime/JSGlobalObject.h>
 #include <runtime/JSObject.h>
 #include <runtime/ObjectPrototype.h>
 
 namespace WebCore {
 
-class JSTestOverridingNameGetter : public JSDOMWrapper {
+class JSTestCustomNamedGetter : public JSDOMWrapper {
  public:
   typedef JSDOMWrapper Base;
-  static JSTestOverridingNameGetter* create(
+  static JSTestCustomNamedGetter* create(
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject,
-      PassRefPtr<TestOverridingNameGetter> impl) {
-    JSTestOverridingNameGetter* ptr =
-        new (NotNull, JSC::allocateCell<JSTestOverridingNameGetter>(
+      PassRefPtr<TestCustomNamedGetter> impl) {
+    JSTestCustomNamedGetter* ptr =
+        new (NotNull, JSC::allocateCell<JSTestCustomNamedGetter>(
                           globalObject->globalData().heap))
-            JSTestOverridingNameGetter(structure, globalObject, impl);
+            JSTestCustomNamedGetter(structure, globalObject, impl);
     ptr->finishCreation(globalObject->globalData());
     return ptr;
   }
@@ -65,7 +65,7 @@ class JSTestOverridingNameGetter : public JSDOMWrapper {
   }
 
   static JSC::JSValue getConstructor(JSC::ExecState*, JSC::JSGlobalObject*);
-  TestOverridingNameGetter* impl() const { return m_impl; }
+  TestCustomNamedGetter* impl() const { return m_impl; }
   void releaseImpl() {
     m_impl->deref();
     m_impl = 0;
@@ -79,26 +79,26 @@ class JSTestOverridingNameGetter : public JSDOMWrapper {
   }
 
  private:
-  TestOverridingNameGetter* m_impl;
+  TestCustomNamedGetter* m_impl;
 
  protected:
-  JSTestOverridingNameGetter(JSC::Structure*,
-                             JSDOMGlobalObject*,
-                             PassRefPtr<TestOverridingNameGetter>);
+  JSTestCustomNamedGetter(JSC::Structure*,
+                          JSDOMGlobalObject*,
+                          PassRefPtr<TestCustomNamedGetter>);
   void finishCreation(JSC::JSGlobalData&);
   static const unsigned StructureFlags =
       JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
 
  private:
   static bool canGetItemsForName(JSC::ExecState*,
-                                 TestOverridingNameGetter*,
+                                 TestCustomNamedGetter*,
                                  const JSC::Identifier&);
   static JSC::JSValue nameGetter(JSC::ExecState*,
                                  JSC::JSValue,
                                  const JSC::Identifier&);
 };
 
-class JSTestOverridingNameGetterOwner : public JSC::WeakHandleOwner {
+class JSTestCustomNamedGetterOwner : public JSC::WeakHandleOwner {
   virtual bool isReachableFromOpaqueRoots(JSC::Handle<JSC::Unknown>,
                                           void* context,
                                           JSC::SlotVisitor&);
@@ -106,34 +106,31 @@ class JSTestOverridingNameGetterOwner : public JSC::WeakHandleOwner {
 };
 
 inline JSC::WeakHandleOwner* wrapperOwner(DOMWrapperWorld*,
-                                          TestOverridingNameGetter*) {
-  DEFINE_STATIC_LOCAL(JSTestOverridingNameGetterOwner,
-                      jsTestOverridingNameGetterOwner, ());
-  return &jsTestOverridingNameGetterOwner;
+                                          TestCustomNamedGetter*) {
+  DEFINE_STATIC_LOCAL(JSTestCustomNamedGetterOwner,
+                      jsTestCustomNamedGetterOwner, ());
+  return &jsTestCustomNamedGetterOwner;
 }
 
-inline void* wrapperContext(DOMWrapperWorld* world, TestOverridingNameGetter*) {
+inline void* wrapperContext(DOMWrapperWorld* world, TestCustomNamedGetter*) {
   return world;
 }
 
-JSC::JSValue toJS(JSC::ExecState*,
-                  JSDOMGlobalObject*,
-                  TestOverridingNameGetter*);
-TestOverridingNameGetter* toTestOverridingNameGetter(JSC::JSValue);
+JSC::JSValue toJS(JSC::ExecState*, JSDOMGlobalObject*, TestCustomNamedGetter*);
+TestCustomNamedGetter* toTestCustomNamedGetter(JSC::JSValue);
 
-class JSTestOverridingNameGetterPrototype : public JSC::JSNonFinalObject {
+class JSTestCustomNamedGetterPrototype : public JSC::JSNonFinalObject {
  public:
   typedef JSC::JSNonFinalObject Base;
   static JSC::JSObject* self(JSC::ExecState*, JSC::JSGlobalObject*);
-  static JSTestOverridingNameGetterPrototype* create(
+  static JSTestCustomNamedGetterPrototype* create(
       JSC::JSGlobalData& globalData,
       JSC::JSGlobalObject* globalObject,
       JSC::Structure* structure) {
-    JSTestOverridingNameGetterPrototype* ptr = new (
+    JSTestCustomNamedGetterPrototype* ptr = new (
         NotNull,
-        JSC::allocateCell<JSTestOverridingNameGetterPrototype>(globalData.heap))
-        JSTestOverridingNameGetterPrototype(globalData, globalObject,
-                                            structure);
+        JSC::allocateCell<JSTestCustomNamedGetterPrototype>(globalData.heap))
+        JSTestCustomNamedGetterPrototype(globalData, globalObject, structure);
     ptr->finishCreation(globalData);
     return ptr;
   }
@@ -156,9 +153,9 @@ class JSTestOverridingNameGetterPrototype : public JSC::JSNonFinalObject {
   }
 
  private:
-  JSTestOverridingNameGetterPrototype(JSC::JSGlobalData& globalData,
-                                      JSC::JSGlobalObject*,
-                                      JSC::Structure* structure)
+  JSTestCustomNamedGetterPrototype(JSC::JSGlobalData& globalData,
+                                   JSC::JSGlobalObject*,
+                                   JSC::Structure* structure)
       : JSC::JSNonFinalObject(globalData, structure) {}
 
  protected:
@@ -166,21 +163,21 @@ class JSTestOverridingNameGetterPrototype : public JSC::JSNonFinalObject {
       JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
 };
 
-class JSTestOverridingNameGetterConstructor : public DOMConstructorObject {
+class JSTestCustomNamedGetterConstructor : public DOMConstructorObject {
  private:
-  JSTestOverridingNameGetterConstructor(JSC::Structure*, JSDOMGlobalObject*);
+  JSTestCustomNamedGetterConstructor(JSC::Structure*, JSDOMGlobalObject*);
   void finishCreation(JSC::ExecState*, JSDOMGlobalObject*);
 
  public:
   typedef DOMConstructorObject Base;
-  static JSTestOverridingNameGetterConstructor* create(
+  static JSTestCustomNamedGetterConstructor* create(
       JSC::ExecState* exec,
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject) {
-    JSTestOverridingNameGetterConstructor* ptr = new (
+    JSTestCustomNamedGetterConstructor* ptr = new (
         NotNull,
-        JSC::allocateCell<JSTestOverridingNameGetterConstructor>(*exec->heap()))
-        JSTestOverridingNameGetterConstructor(structure, globalObject);
+        JSC::allocateCell<JSTestCustomNamedGetterConstructor>(*exec->heap()))
+        JSTestCustomNamedGetterConstructor(structure, globalObject);
     ptr->finishCreation(exec, globalObject);
     return ptr;
   }
@@ -211,12 +208,12 @@ class JSTestOverridingNameGetterConstructor : public DOMConstructorObject {
 // Functions
 
 JSC::EncodedJSValue JSC_HOST_CALL
-jsTestOverridingNameGetterPrototypeFunctionAnotherFunction(JSC::ExecState*);
+jsTestCustomNamedGetterPrototypeFunctionAnotherFunction(JSC::ExecState*);
 // Attributes
 
-JSC::JSValue jsTestOverridingNameGetterConstructor(JSC::ExecState*,
-                                                   JSC::JSValue,
-                                                   const JSC::Identifier&);
+JSC::JSValue jsTestCustomNamedGetterConstructor(JSC::ExecState*,
+                                                JSC::JSValue,
+                                                const JSC::Identifier&);
 
 }  // namespace WebCore
 
