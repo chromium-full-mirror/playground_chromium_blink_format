@@ -2647,7 +2647,9 @@ void FrameView::notifyPageThatContentAreaWillPaint() const {
        it != end; ++it) {
     ScrollableArea* scrollableArea = *it;
 
-    ASSERT(scrollableArea->isOnActivePage());
+    if (!scrollableArea->isOnActivePage())
+      continue;
+
     scrollableArea->contentAreaWillPaint();
   }
 }
