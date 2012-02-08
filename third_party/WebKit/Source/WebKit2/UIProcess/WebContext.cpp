@@ -127,15 +127,8 @@ WebContext::WebContext(ProcessModel processModel,
       m_injectedBundlePath(injectedBundlePath),
       m_visitedLinkProvider(this),
       m_alwaysUsesComplexTextCodePath(false),
-      m_shouldUseFontSmoothing(true)
-#if PLATFORM(QT)
-      ,
-      m_cacheModel(CacheModelPrimaryWebBrowser)
-#else
-      ,
-      m_cacheModel(CacheModelDocumentViewer)
-#endif
-      ,
+      m_shouldUseFontSmoothing(true),
+      m_cacheModel(CacheModelDocumentViewer),
       m_memorySamplerEnabled(false),
       m_memorySamplerInterval(1400.0),
       m_applicationCacheManagerProxy(

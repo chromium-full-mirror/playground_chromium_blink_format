@@ -100,7 +100,6 @@ void WebProcessCreationParameters::encode(
 #endif
 #if PLATFORM(QT)
   encoder->encode(cookieStorageDirectory);
-  encoder->encode(diskCacheDirectory);
 #endif
 
 #if ENABLE(NOTIFICATIONS)
@@ -200,8 +199,6 @@ bool WebProcessCreationParameters::decode(
 
 #if PLATFORM(QT)
   if (!decoder->decode(parameters.cookieStorageDirectory))
-    return false;
-  if (!decoder->decode(parameters.diskCacheDirectory))
     return false;
 #endif
 
