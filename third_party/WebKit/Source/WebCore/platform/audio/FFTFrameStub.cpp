@@ -30,7 +30,7 @@
 #if ENABLE(WEB_AUDIO)
 
 #if !OS(DARWIN) && !USE(WEBAUDIO_MKL) && !USE(WEBAUDIO_FFMPEG) && \
-    !USE(WEBAUDIO_GSTREAMER)
+    !USE(WEBAUDIO_GSTREAMER) && !USE(WEBAUDIO_IPP)
 
 #include "FFTFrame.h"
 
@@ -86,6 +86,7 @@ float* FFTFrame::imagData() const {
 
 }  // namespace WebCore
 
-#endif  // !OS(DARWIN) && !USE(WEBAUDIO_MKL) && !USE(WEBAUDIO_GSTREAMER)
+#endif  // !OS(DARWIN) && !USE(WEBAUDIO_MKL) && !USE(WEBAUDIO_FFMPEG) &&
+        // !USE(WEBAUDIO_GSTREAMER) && !USE(WEBAUDIO_IPP)
 
 #endif  // ENABLE(WEB_AUDIO)
