@@ -218,7 +218,10 @@ class ScrollableArea {
 
   // Returns the bounding box of this scrollable area, in the coordinate system
   // of the enclosing scroll view.
-  virtual IntRect scrollableAreaBoundingBox() const { ASSERT_NOT_REACHED(); }
+  virtual IntRect scrollableAreaBoundingBox() const {
+    ASSERT_NOT_REACHED();
+    return IntRect();
+  }
 
   bool isPinnedInBothDirections(const IntSize&) const;
   bool isPinnedHorizontallyInDirection(int horizontalScrollDelta) const;
