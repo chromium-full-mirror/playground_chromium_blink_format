@@ -123,8 +123,14 @@ void QtNetworkAccessManager::onSslErrors(QNetworkReply* reply,
           Messages::WebPageProxy::CertificateVerificationRequest(hostname),
           Messages::WebPageProxy::CertificateVerificationRequest::Reply(
               ignoreErrors))) {
-    if (ignoreErrors)
+    if (ignoreErrors) {
+#ifndef QT_NO_OPENSSL
       reply->ignoreSslErrors(qSslErrors);
+#else
+      Q_UNUSED(qSslErrors);
+      reply->ignoreSslErrors();
+#endif
+    }
   }
 }
 }
