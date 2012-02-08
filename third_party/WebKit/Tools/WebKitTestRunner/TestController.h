@@ -128,6 +128,7 @@ class TestController {
   OwnPtr<TestInvocation> m_currentInvocation;
 
   bool m_dumpPixels;
+  bool m_skipPixelTestOption;
   bool m_verbose;
   bool m_printSeparators;
   bool m_usingServerMode;
