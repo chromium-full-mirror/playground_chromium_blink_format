@@ -80,7 +80,7 @@ void emulateDrawingOneFrame(CCLayerImpl* root) {
   // surfaces to ancestors.
   for (int i = renderSurfaceLayerList.size() - 1; i >= 0; --i) {
     CCRenderSurface* targetSurface = renderSurfaceLayerList[i]->renderSurface();
-    targetSurface->damageTracker()->updateDamageRectForNextFrame(
+    targetSurface->damageTracker()->updateDamageTrackingState(
         targetSurface->layerList(), targetSurface->owningLayerId(),
         renderSurfaceLayerList[i]->maskLayer());
   }

@@ -158,7 +158,7 @@ void CCLayerTreeHostImpl::trackDamageForAllSurfaces(
         renderSurfaceLayerList[surfaceIndex].get();
     CCRenderSurface* renderSurface = renderSurfaceLayer->renderSurface();
     ASSERT(renderSurface);
-    renderSurface->damageTracker()->updateDamageRectForNextFrame(
+    renderSurface->damageTracker()->updateDamageTrackingState(
         renderSurface->layerList(), renderSurfaceLayer->id(),
         renderSurfaceLayer->maskLayer());
   }
