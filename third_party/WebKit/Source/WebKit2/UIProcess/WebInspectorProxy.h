@@ -34,6 +34,7 @@
 #include <wtf/Forward.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
+#include <wtf/text/WTFString.h>
 
 #if PLATFORM(MAC)
 #include <wtf/RetainPtr.h>
@@ -82,6 +83,8 @@ class WebInspectorProxy : public APIObject
   void close();
 
 #if PLATFORM(MAC)
+  void createInspectorWindow();
+  void updateInspectorWindowTitle() const;
   void inspectedViewFrameDidChange();
 #elif PLATFORM(GTK)
   void windowDestroyed();
@@ -190,6 +193,7 @@ class WebInspectorProxy : public APIObject
   RetainPtr<WKWebInspectorWKView> m_inspectorView;
   RetainPtr<NSWindow> m_inspectorWindow;
   RetainPtr<WKWebInspectorProxyObjCAdapter> m_inspectorProxyObjCAdapter;
+  String m_urlString;
 #elif PLATFORM(WIN)
   HWND m_inspectorWindow;
   RefPtr<WebView> m_inspectorView;
