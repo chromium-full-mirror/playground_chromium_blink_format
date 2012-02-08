@@ -217,6 +217,7 @@ class JIT : private JSInterfaceJIT {
                                   size_t cachedOffset,
                                   ReturnAddressPtr returnAddress) {
     JIT jit(globalData, codeBlock);
+    jit.m_bytecodeOffset = stubInfo->bytecodeIndex;
     jit.privateCompileGetByIdProto(stubInfo, structure, prototypeStructure,
                                    ident, slot, cachedOffset, returnAddress,
                                    callFrame);
@@ -233,6 +234,7 @@ class JIT : private JSInterfaceJIT {
       const PropertySlot& slot,
       size_t cachedOffset) {
     JIT jit(globalData, codeBlock);
+    jit.m_bytecodeOffset = stubInfo->bytecodeIndex;
     jit.privateCompileGetByIdSelfList(stubInfo, polymorphicStructures,
                                       currentIndex, structure, ident, slot,
                                       cachedOffset);
@@ -250,6 +252,7 @@ class JIT : private JSInterfaceJIT {
       const PropertySlot& slot,
       size_t cachedOffset) {
     JIT jit(globalData, codeBlock);
+    jit.m_bytecodeOffset = stubInfo->bytecodeIndex;
     jit.privateCompileGetByIdProtoList(
         stubInfo, prototypeStructureList, currentIndex, structure,
         prototypeStructure, ident, slot, cachedOffset, callFrame);
@@ -268,6 +271,7 @@ class JIT : private JSInterfaceJIT {
       const PropertySlot& slot,
       size_t cachedOffset) {
     JIT jit(globalData, codeBlock);
+    jit.m_bytecodeOffset = stubInfo->bytecodeIndex;
     jit.privateCompileGetByIdChainList(stubInfo, prototypeStructureList,
                                        currentIndex, structure, chain, count,
                                        ident, slot, cachedOffset, callFrame);
@@ -285,6 +289,7 @@ class JIT : private JSInterfaceJIT {
                                   size_t cachedOffset,
                                   ReturnAddressPtr returnAddress) {
     JIT jit(globalData, codeBlock);
+    jit.m_bytecodeOffset = stubInfo->bytecodeIndex;
     jit.privateCompileGetByIdChain(stubInfo, structure, chain, count, ident,
                                    slot, cachedOffset, returnAddress,
                                    callFrame);
@@ -300,6 +305,7 @@ class JIT : private JSInterfaceJIT {
                                        ReturnAddressPtr returnAddress,
                                        bool direct) {
     JIT jit(globalData, codeBlock);
+    jit.m_bytecodeOffset = stubInfo->bytecodeIndex;
     jit.privateCompilePutByIdTransition(stubInfo, oldStructure, newStructure,
                                         cachedOffset, chain, returnAddress,
                                         direct);
@@ -610,9 +616,9 @@ class JIT : private JSInterfaceJIT {
   static const int patchOffsetGetByIdPropertyMapOffset2 = 22;
   static const int patchOffsetGetByIdPutResult = 22;
 #if ENABLE(OPCODE_SAMPLING)
-  static const int patchOffsetGetByIdSlowCaseCall = 37;
+  static const int patchOffsetGetByIdSlowCaseCall = 44;
 #else
-  static const int patchOffsetGetByIdSlowCaseCall = 33;
+  static const int patchOffsetGetByIdSlowCaseCall = 40;
 #endif
   static const int patchOffsetOpCallCompareToJump = 6;
 
@@ -635,7 +641,7 @@ class JIT : private JSInterfaceJIT {
 #if ENABLE(OPCODE_SAMPLING)
 #error "OPCODE_SAMPLING is not yet supported"
 #else
-  static const int patchOffsetGetByIdSlowCaseCall = 40;
+  static const int patchOffsetGetByIdSlowCaseCall = 48;
 #endif
   static const int patchOffsetOpCallCompareToJump = 12;
 
@@ -674,7 +680,7 @@ class JIT : private JSInterfaceJIT {
 #if ENABLE(OPCODE_SAMPLING)
 #error "OPCODE_SAMPLING is not yet supported"
 #else
-  static const int patchOffsetGetByIdSlowCaseCall = 40;
+  static const int patchOffsetGetByIdSlowCaseCall = 48;
 #endif
   static const int patchOffsetOpCallCompareToJump = 16;
 
@@ -887,9 +893,9 @@ class JIT : private JSInterfaceJIT {
   static const int patchOffsetGetByIdPropertyMapOffset = 28;
   static const int patchOffsetGetByIdPutResult = 28;
 #if ENABLE(OPCODE_SAMPLING)
-  static const int patchOffsetGetByIdSlowCaseCall = 64;
+  static const int patchOffsetGetByIdSlowCaseCall = 72;
 #else
-  static const int patchOffsetGetByIdSlowCaseCall = 54;
+  static const int patchOffsetGetByIdSlowCaseCall = 62;
 #endif
   static const int patchOffsetOpCallCompareToJump = 9;
 
