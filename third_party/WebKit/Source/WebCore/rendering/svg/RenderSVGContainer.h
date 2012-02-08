@@ -78,6 +78,8 @@ class RenderSVGContainer : public RenderSVGModelObject {
     return true;
   }
 
+  virtual void determineIfLayoutSizeChanged() {}
+
   bool selfWillPaint();
   void updateCachedBoundaries();
 
