@@ -114,6 +114,9 @@ class DumpRenderTree : public QObject {
     m_redirectErrorFileName = fileName;
   }
 
+  void setTimeout(int);
+  void setShouldTimeout(bool flag);
+
  public Q_SLOTS:
   void initJSObjects();
 
