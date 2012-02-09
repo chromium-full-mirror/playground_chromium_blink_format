@@ -87,11 +87,11 @@ bool invokeCallback(v8::Persistent<v8::Object> callback,
 
   v8::Handle<v8::Object> thisObject = v8::Context::GetCurrent()->Global();
 
-  Page* page = scriptExecutionContext && scriptExecutionContext->isDocument()
-                   ? static_cast<Document*>(scriptExecutionContext)->page()
-                   : 0;
+  Frame* frame = scriptExecutionContext && scriptExecutionContext->isDocument()
+                     ? static_cast<Document*>(scriptExecutionContext)->frame()
+                     : 0;
   v8::Handle<v8::Value> result = V8Proxy::instrumentedCallFunction(
-      page, callbackFunction, thisObject, argc, argv);
+      frame, callbackFunction, thisObject, argc, argv);
 
   callbackReturnValue = !result.IsEmpty() && result->BooleanValue();
   return exceptionCatcher.HasCaught();

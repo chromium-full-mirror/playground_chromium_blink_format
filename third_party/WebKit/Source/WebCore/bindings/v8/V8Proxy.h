@@ -57,7 +57,6 @@ class CachedScript;
 class DOMWindow;
 class Frame;
 class Node;
-class Page;
 class ScriptExecutionContext;
 class ScriptSourceCode;
 class SecurityOrigin;
@@ -174,7 +173,7 @@ class V8Proxy {
   // call the function with the given receiver and arguments and report times to
   // DevTools.
   static v8::Local<v8::Value> instrumentedCallFunction(
-      Page*,
+      Frame*,
       v8::Handle<v8::Function>,
       v8::Handle<v8::Object> receiver,
       int argc,
