@@ -190,6 +190,8 @@ void WebWorkerClientImpl::workerContextDestroyed() {
 }
 
 bool WebWorkerClientImpl::allowFileSystem() {
+  if (m_proxy->askedToTerminate())
+    return false;
   WebKit::WebViewImpl* webView = m_webFrame->viewImpl();
   if (!webView)
     return false;
@@ -209,6 +211,8 @@ bool WebWorkerClientImpl::allowDatabase(WebFrame*,
                                         const WebString& name,
                                         const WebString& displayName,
                                         unsigned long estimatedSize) {
+  if (m_proxy->askedToTerminate())
+    return false;
   WebKit::WebViewImpl* webView = m_webFrame->viewImpl();
   if (!webView)
     return false;
@@ -218,6 +222,8 @@ bool WebWorkerClientImpl::allowDatabase(WebFrame*,
 }
 
 WebView* WebWorkerClientImpl::view() const {
+  if (m_proxy->askedToTerminate())
+    return 0;
   return m_webFrame->view();
 }
 
