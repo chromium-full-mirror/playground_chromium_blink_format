@@ -150,7 +150,6 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
         break;
 
       case CalcDivide:
-      case CalcMod:
         if (rightCategory != CalcNumber || rightSide->isZero())
           return 0;
         newCategory = leftCategory;
@@ -191,10 +190,6 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
         if (rightValue)
           return leftValue / rightValue;
         return std::numeric_limits<double>::quiet_NaN();
-      case CalcMod:
-        // FIXME calc() : mod has been removed from the spec, need to remove
-        // this enum value
-        return 0;
     }
     return 0;
   }
@@ -294,8 +289,7 @@ class CSSCalcExpressionNodeParser {
 
     while (*index < tokens->size() - 1) {
       char operatorCharacter = operatorValue(tokens, *index);
-      if (operatorCharacter != CalcMultiply &&
-          operatorCharacter != CalcDivide && operatorCharacter != CalcMod)
+      if (operatorCharacter != CalcMultiply && operatorCharacter != CalcDivide)
         break;
       ++*index;
 
