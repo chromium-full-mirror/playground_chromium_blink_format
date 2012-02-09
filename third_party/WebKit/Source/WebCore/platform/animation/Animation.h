@@ -97,7 +97,9 @@ class Animation : public RefCounted<Animation> {
 
   enum AnimationDirection {
     AnimationDirectionNormal,
-    AnimationDirectionAlternate
+    AnimationDirectionAlternate,
+    AnimationDirectionReverse,
+    AnimationDirectionAlternateReverse
   };
   AnimationDirection direction() const {
     return static_cast<AnimationDirection>(m_direction);
@@ -186,7 +188,7 @@ class Animation : public RefCounted<Animation> {
   double m_delay;
   double m_duration;
   RefPtr<TimingFunction> m_timingFunction;
-  unsigned m_direction : 1;  // AnimationDirection
+  unsigned m_direction : 2;  // AnimationDirection
   unsigned m_fillMode : 2;
 
   unsigned m_playState : 2;
