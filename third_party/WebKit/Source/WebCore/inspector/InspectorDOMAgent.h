@@ -35,7 +35,6 @@
 #include "InjectedScriptManager.h"
 #include "InspectorBaseAgent.h"
 #include "InspectorFrontend.h"
-#include "InspectorHistory.h"
 #include "InspectorValues.h"
 #include "Timer.h"
 
@@ -52,13 +51,14 @@
 namespace WebCore {
 class ContainerNode;
 class CharacterData;
+class DOMEditor;
 class Document;
 class Element;
 class Event;
 class GraphicsContext;
 class InspectorClient;
-class InspectorDOMAgent;
 class InspectorFrontend;
+class InspectorHistory;
 class InspectorPageAgent;
 class IntRect;
 class HitTestResult;
@@ -252,14 +252,6 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   Node* assertNode(ErrorString*, int nodeId);
 
  private:
-  class DOMAction;
-  class RemoveChildAction;
-  class InsertBeforeAction;
-  class RemoveAttributeAction;
-  class SetAttributeAction;
-  class SetOuterHTMLAction;
-  class ReplaceWholeTextAction;
-
   InspectorDOMAgent(InstrumentingAgents*,
                     InspectorPageAgent*,
                     InspectorClient*,
@@ -328,6 +320,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   RefPtr<Node> m_nodeToFocus;
   bool m_searchingForNode;
   OwnPtr<InspectorHistory> m_history;
+  OwnPtr<DOMEditor> m_domEditor;
 };
 
 #endif  // ENABLE(INSPECTOR)

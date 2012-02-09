@@ -42,7 +42,7 @@
 #include "ContentSearchUtils.h"
 #include "Cookie.h"
 #include "CookieJar.h"
-#include "DOMEditor.h"
+#include "DOMPatchSupport.h"
 #include "Document.h"
 #include "DocumentLoader.h"
 #include "Frame.h"
@@ -644,8 +644,8 @@ void InspectorPageAgent::setDocumentContent(ErrorString* errorString,
     *errorString = "No Document instance to set HTML for";
     return;
   }
-  DOMEditor editor(document);
-  editor.patchDocument(html);
+  DOMPatchSupport patcher(document);
+  patcher.patchDocument(html);
 }
 
 void InspectorPageAgent::setScreenSizeOverride(ErrorString* errorString,
