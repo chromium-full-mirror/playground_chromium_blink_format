@@ -239,9 +239,9 @@ jsTestCustomNamedGetterPrototypeFunctionAnotherFunction(ExecState* exec) {
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   const String& str(ustringToString(
-      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefinedValue).isEmpty()
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).isEmpty()
           ? UString()
-          : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefinedValue)
+          : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)
                 .toString(exec)
                 ->value(exec)));
   if (exec->hadException())

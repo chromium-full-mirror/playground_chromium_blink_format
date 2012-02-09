@@ -80,13 +80,12 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
   ExceptionCode ec = 0;
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, str1,
-      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue));
+      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined));
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, str2,
-      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefinedValue));
+      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined));
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
-      V8Parameter<>, str3,
-      MAYBE_MISSING_PARAMETER(args, 2, MissingIsNullValue));
+      V8Parameter<>, str3, MAYBE_MISSING_PARAMETER(args, 2, MissingIsEmpty));
 
   RefPtr<TestNamedConstructor> impl =
       TestNamedConstructor::createForJSConstructor(document, str1, str2, str3,

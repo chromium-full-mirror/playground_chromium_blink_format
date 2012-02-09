@@ -129,15 +129,15 @@ EncodedJSValue JSC_HOST_CALL JSTestSerializedScriptValueInterfaceConstructor::
   if (exec->argumentCount() < 2)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   const String& hello(ustringToString(
-      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefinedValue).isEmpty()
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined).isEmpty()
           ? UString()
-          : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefinedValue)
+          : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)
                 .toString(exec)
                 ->value(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   RefPtr<SerializedScriptValue> value(SerializedScriptValue::create(
-      exec, MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefinedValue)));
+      exec, MAYBE_MISSING_PARAMETER(exec, 1, MissingIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   RefPtr<TestSerializedScriptValueInterface> object =

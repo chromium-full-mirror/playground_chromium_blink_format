@@ -59,9 +59,9 @@ static v8::Handle<v8::Value> fooCallback(const v8::Arguments& args) {
   EXCEPTION_BLOCK(
       Float32Array*, array,
       V8Float32Array::HasInstance(
-          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue))
+          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
           ? V8Float32Array::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue)))
+                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
           : 0);
   return toV8(imp->foo(array));
 }

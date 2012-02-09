@@ -498,7 +498,7 @@ inline bool V8Parameter<WithUndefinedOrNullCheck>::prepare() {
   return V8ParameterBase::prepareBase();
 }
 
-enum ParameterMissingPolicy { MissingIsUndefinedValue, MissingIsNullValue };
+enum ParameterMissingPolicy { MissingIsUndefined, MissingIsEmpty };
 
 }  // namespace WebCore
 
