@@ -36,7 +36,7 @@ class LayerTreeHostQt : public LayerTreeHost,
                         WebCore::GraphicsLayerClient
 #if USE(TILED_BACKING_STORE)
                         ,
-                        public WebLayerTreeTileClient
+                        public WebGraphicsLayerClient
 #endif
 {
  public:
@@ -86,7 +86,8 @@ class LayerTreeHostQt : public LayerTreeHost,
   virtual void setVisibleContentRectTrajectoryVector(
       const WebCore::FloatPoint&);
   virtual void didSyncCompositingStateForLayer(const WebLayerInfo&);
-  virtual void didDeleteLayer(WebLayerID);
+  virtual void attachLayer(WebCore::WebGraphicsLayer*);
+  virtual void detachLayer(WebCore::WebGraphicsLayer*);
 #endif
 
  protected:
@@ -121,6 +122,7 @@ class LayerTreeHostQt : public LayerTreeHost,
   // The page overlay layer. Will be null if there's no page overlay.
   OwnPtr<WebCore::GraphicsLayer> m_pageOverlayLayer;
 
+  HashSet<WebCore::WebGraphicsLayer*> m_registeredLayers;
   HashMap<int64_t, int> m_directlyCompositedImageRefCounts;
 
   bool m_notifyAfterScheduledLayerFlush;
@@ -128,6 +130,8 @@ class LayerTreeHostQt : public LayerTreeHost,
 #if USE(TILED_BACKING_STORE)
   bool m_waitingForUIProcess;
   bool m_isSuspended;
+  WebCore::IntRect m_visibleContentsRect;
+  float m_contentsScale;
 #endif
   LayerTreeContext m_layerTreeContext;
   bool m_shouldSyncFrame;

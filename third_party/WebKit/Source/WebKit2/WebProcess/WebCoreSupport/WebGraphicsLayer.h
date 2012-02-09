@@ -38,19 +38,25 @@ Boston, MA 02110-1301, USA.
 
 #if USE(ACCELERATED_COMPOSITING)
 
+namespace WebCore {
+class WebGraphicsLayer;
+}
+
 namespace WebKit {
 
-class WebLayerTreeTileClient {
+class WebGraphicsLayerClient {
  public:
   // TiledBackingStoreRemoteTileClient
   virtual void createTile(WebLayerID, int tileID, const UpdateInfo&) = 0;
   virtual void updateTile(WebLayerID, int tileID, const UpdateInfo&) = 0;
   virtual void removeTile(WebLayerID, int tileID) = 0;
+
   virtual bool layerTreeTileUpdatesAllowed() const = 0;
   virtual int64_t adoptImageBackingStore(WebCore::Image*) = 0;
   virtual void releaseImageBackingStore(int64_t) = 0;
   virtual void didSyncCompositingStateForLayer(const WebLayerInfo&) = 0;
-  virtual void didDeleteLayer(WebLayerID) = 0;
+  virtual void attachLayer(WebCore::WebGraphicsLayer*) = 0;
+  virtual void detachLayer(WebCore::WebGraphicsLayer*) = 0;
 };
 }
 
@@ -133,8 +139,7 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer
   virtual void updateTile(int tileID, const WebKit::UpdateInfo&);
   virtual void removeTile(int tileID);
 
-  void setLayerTreeTileClient(WebKit::WebLayerTreeTileClient*);
-  WebKit::WebLayerTreeTileClient* layerTreeTileClient() const;
+  void setWebGraphicsLayerClient(WebKit::WebGraphicsLayerClient*);
 
   bool isReadyForTileBufferSwap() const;
   void updateTileBuffersRecursively();
@@ -165,7 +170,7 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer
 #if USE(TILED_BACKING_STORE)
   void computeTransformedVisibleRect();
 
-  WebKit::WebLayerTreeTileClient* m_layerTreeTileClient;
+  WebKit::WebGraphicsLayerClient* m_webGraphicsLayerClient;
   OwnPtr<WebCore::TiledBackingStore> m_mainBackingStore;
   OwnPtr<WebCore::TiledBackingStore> m_previousBackingStore;
   float m_contentsScale;
