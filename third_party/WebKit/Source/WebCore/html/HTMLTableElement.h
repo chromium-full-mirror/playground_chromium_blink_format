@@ -66,8 +66,8 @@ class HTMLTableElement : public HTMLElement {
 
   virtual void attach();
 
-  PassRefPtr<StylePropertySet> additionalCellStyle();
-  PassRefPtr<StylePropertySet> additionalGroupStyle(bool rows);
+  StylePropertySet* additionalCellStyle();
+  StylePropertySet* additionalGroupStyle(bool rows);
 
  private:
   HTMLTableElement(const QualifiedName&, Document*);
@@ -77,7 +77,7 @@ class HTMLTableElement : public HTMLElement {
 
   // Used to obtain either a solid or outset border decl and to deal with the
   // frame and rules attributes.
-  virtual PassRefPtr<StylePropertySet> additionalAttributeStyle() OVERRIDE;
+  virtual StylePropertySet* additionalAttributeStyle() OVERRIDE;
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 

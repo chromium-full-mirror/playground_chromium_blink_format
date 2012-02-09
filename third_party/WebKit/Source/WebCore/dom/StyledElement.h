@@ -52,7 +52,7 @@ class StyledElement : public Element {
                            int id8 = CSSPropertyInvalid);
   void removeCSSProperty(int id) { removeCSSProperties(id); }
 
-  virtual PassRefPtr<StylePropertySet> additionalAttributeStyle() { return 0; }
+  virtual StylePropertySet* additionalAttributeStyle() { return 0; }
   void invalidateStyleAttribute();
 
   StylePropertySet* inlineStyleDecl() const {

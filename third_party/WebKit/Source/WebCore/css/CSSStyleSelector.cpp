@@ -1136,12 +1136,12 @@ void CSSStyleSelector::matchAllRules(MatchResult& result) {
     // applied
     // after all attributes, since their mapped style depends on the values of
     // multiple attributes.
-    if (RefPtr<StylePropertySet> additionalStyle =
+    if (StylePropertySet* additionalStyle =
             m_styledElement->additionalAttributeStyle()) {
       if (result.ranges.firstAuthorRule == -1)
         result.ranges.firstAuthorRule = m_matchedDecls.size();
       result.ranges.lastAuthorRule = m_matchedDecls.size();
-      addMatchedDeclaration(additionalStyle.get());
+      addMatchedDeclaration(additionalStyle);
       result.isCacheable = false;
     }
 
@@ -1381,9 +1381,9 @@ bool CSSStyleSelector::canShareStyleWithElement(StyledElement* element) const {
   if (!!element->attributeStyle() != !!m_styledElement->attributeStyle())
     return false;
   StylePropertySet* additionalAttributeStyleA =
-      element->additionalAttributeStyle().get();
+      element->additionalAttributeStyle();
   StylePropertySet* additionalAttributeStyleB =
-      m_styledElement->additionalAttributeStyle().get();
+      m_styledElement->additionalAttributeStyle();
   if (!additionalAttributeStyleA != !additionalAttributeStyleB)
     return false;
   if (element->isLink() != m_element->isLink())
