@@ -112,7 +112,6 @@ class LayerTreeHostQt : public LayerTreeHost,
   void cancelPendingLayerFlush();
   void performScheduledLayerFlush();
   void sendLayersToUI();
-  void recreateBackingStoreIfNeeded();
 
   OwnPtr<WebCore::GraphicsLayer> m_rootLayer;
 
@@ -139,7 +138,6 @@ class LayerTreeHostQt : public LayerTreeHost,
   void layerFlushTimerFired(WebCore::Timer<LayerTreeHostQt>*);
   WebCore::Timer<LayerTreeHostQt> m_layerFlushTimer;
   bool m_layerFlushSchedulingEnabled;
-  bool m_shouldRecreateBackingStore;
 };
 }
 

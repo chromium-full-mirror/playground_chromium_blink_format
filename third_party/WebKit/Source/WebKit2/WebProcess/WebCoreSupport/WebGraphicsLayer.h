@@ -144,7 +144,6 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer
   bool isReadyForTileBufferSwap() const;
   void updateContentBuffers();
   void purgeBackingStores();
-  void recreateBackingStoreIfNeeded();
 #endif
 
  private:

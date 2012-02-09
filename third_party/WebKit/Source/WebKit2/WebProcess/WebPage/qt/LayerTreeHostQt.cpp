@@ -76,8 +76,7 @@ LayerTreeHostQt::LayerTreeHostQt(WebPage* webPage)
       m_shouldSyncFrame(false),
       m_shouldSyncRootLayer(true),
       m_layerFlushTimer(this, &LayerTreeHostQt::layerFlushTimerFired),
-      m_layerFlushSchedulingEnabled(true),
-      m_shouldRecreateBackingStore(false) {
+      m_layerFlushSchedulingEnabled(true) {
   // Create a root layer.
   m_rootLayer = GraphicsLayer::create(this);
   WebGraphicsLayer* webRootLayer = toWebGraphicsLayer(m_rootLayer.get());
@@ -222,8 +221,6 @@ void LayerTreeHostQt::setPageOverlayNeedsDisplay(const WebCore::IntRect& rect) {
 }
 
 bool LayerTreeHostQt::flushPendingLayerChanges() {
-  recreateBackingStoreIfNeeded();
-
   bool didSync = m_webPage->corePage()
                      ->mainFrame()
                      ->view()
@@ -418,6 +415,7 @@ void LayerTreeHostQt::updateTile(WebLayerID layerID,
   m_webPage->send(Messages::LayerTreeHostProxy::UpdateTileForLayer(
       layerID, tileID, updateInfo));
 }
+
 void LayerTreeHostQt::removeTile(WebLayerID layerID, int tileID) {
   m_webPage->send(
       Messages::LayerTreeHostProxy::RemoveTileForLayer(layerID, tileID));
@@ -454,20 +452,13 @@ bool LayerTreeHostQt::layerTreeTileUpdatesAllowed() const {
 }
 
 void LayerTreeHostQt::purgeBackingStores() {
-  m_shouldRecreateBackingStore = true;
-  WebGraphicsLayer* webRootLayer = toWebGraphicsLayer(m_rootLayer.get());
-  webRootLayer->purgeBackingStores();
+  HashSet<WebCore::WebGraphicsLayer*>::iterator end = m_registeredLayers.end();
+  for (HashSet<WebCore::WebGraphicsLayer*>::iterator it =
+           m_registeredLayers.begin();
+       it != end; ++it)
+    (*it)->purgeBackingStores();
 
   ASSERT(!m_directlyCompositedImageRefCounts.size());
-}
-
-void LayerTreeHostQt::recreateBackingStoreIfNeeded() {
-  if (!m_shouldRecreateBackingStore)
-    return;
-
-  m_shouldRecreateBackingStore = false;
-  WebGraphicsLayer* webRootLayer = toWebGraphicsLayer(m_rootLayer.get());
-  webRootLayer->recreateBackingStoreIfNeeded();
 }
 #endif
 
