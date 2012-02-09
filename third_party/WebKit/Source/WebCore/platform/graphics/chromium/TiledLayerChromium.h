@@ -113,6 +113,9 @@ class TiledLayerChromium : public LayerChromium {
   void createTilerIfNeeded();
   void setTilingOption(TilingOption);
 
+  bool tileOnlyNeedsPartialUpdate(UpdatableTile*);
+  bool tileNeedsBufferedUpdate(UpdatableTile*);
+
   void prepareToUpdateTiles(bool idle,
                             int left,
                             int top,

@@ -36,6 +36,7 @@
 #include "cc/CCLayerTreeHostCommon.h"
 #include "cc/CCProxy.h"
 
+#include <limits>
 #include <wtf/HashMap.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/PassRefPtr.h>
@@ -78,7 +79,7 @@ struct CCSettings {
         refreshRate(0),
         perTilePainting(false),
         partialSwapEnabled(false),
-        partialTextureUpdates(true) {}
+        maxPartialTextureUpdates(std::numeric_limits<size_t>::max()) {}
 
   bool acceleratePainting;
   bool compositeOffscreen;
@@ -87,7 +88,7 @@ struct CCSettings {
   double refreshRate;
   bool perTilePainting;
   bool partialSwapEnabled;
-  bool partialTextureUpdates;
+  size_t maxPartialTextureUpdates;
 };
 
 // Provides information on an Impl's rendering capabilities back to the
@@ -199,6 +200,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   void startRateLimiter(GraphicsContext3D*);
   void stopRateLimiter(GraphicsContext3D*);
 
+  bool requestPartialTextureUpdate();
   void deleteTextureAfterCommit(PassOwnPtr<ManagedTexture>);
 
  protected:
@@ -252,6 +254,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   bool m_triggerIdlePaints;
 
   TextureList m_deleteTextureAfterCommitList;
+  size_t m_partialTextureUpdateRequests;
 };
 }
 
