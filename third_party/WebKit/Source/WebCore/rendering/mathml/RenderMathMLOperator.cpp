@@ -38,11 +38,11 @@ namespace WebCore {
 
 using namespace MathMLNames;
 
-RenderMathMLOperator::RenderMathMLOperator(Node* container)
-    : RenderMathMLBlock(container), m_stretchHeight(0), m_operator(0) {}
+RenderMathMLOperator::RenderMathMLOperator(Element* element)
+    : RenderMathMLBlock(element), m_stretchHeight(0), m_operator(0) {}
 
-RenderMathMLOperator::RenderMathMLOperator(Node* container, UChar operatorChar)
-    : RenderMathMLBlock(container),
+RenderMathMLOperator::RenderMathMLOperator(Node* node, UChar operatorChar)
+    : RenderMathMLBlock(node),
       m_stretchHeight(0),
       m_operator(convertHyphenMinusToMinusSign(operatorChar)) {}
 
@@ -130,7 +130,7 @@ void RenderMathMLOperator::updateFromElement() {
   // This boolean indicates whether stretching is disabled via the markup.
   bool stretchDisabled = false;
 
-  // We made need the element later if we can't stretch.
+  // We may need the element later if we can't stretch.
   if (node()->nodeType() == Node::ELEMENT_NODE) {
     if (Element* mo = static_cast<Element*>(node())) {
       AtomicString stretchyAttr = mo->getAttribute(MathMLNames::stretchyAttr);
@@ -292,7 +292,7 @@ void RenderMathMLOperator::updateFromElement() {
   }
 }
 
-RefPtr<RenderStyle> RenderMathMLOperator::createStackableStyle(
+PassRefPtr<RenderStyle> RenderMathMLOperator::createStackableStyle(
     int size,
     int topRelative) {
   RefPtr<RenderStyle> newStyle = RenderStyle::create();
@@ -318,7 +318,7 @@ RefPtr<RenderStyle> RenderMathMLOperator::createStackableStyle(
     newStyle->setPosition(RelativePosition);
   }
 
-  return newStyle;
+  return newStyle.release();
 }
 
 RenderBlock* RenderMathMLOperator::createGlyph(UChar glyph,
@@ -326,7 +326,7 @@ RenderBlock* RenderMathMLOperator::createGlyph(UChar glyph,
                                                int charRelative,
                                                int topRelative) {
   RenderBlock* container = new (renderArena()) RenderMathMLBlock(node());
-  container->setStyle(createStackableStyle(size, topRelative).release());
+  container->setStyle(createStackableStyle(size, topRelative));
   addChild(container);
   RenderBlock* parent = container;
   if (charRelative) {

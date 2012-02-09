@@ -38,9 +38,8 @@ using namespace MathMLNames;
 
 static const double gOverSpacingAdjustment = 0.5;
 
-RenderMathMLUnderOver::RenderMathMLUnderOver(Node* expression)
-    : RenderMathMLBlock(expression) {
-  Element* element = static_cast<Element*>(expression);
+RenderMathMLUnderOver::RenderMathMLUnderOver(Element* element)
+    : RenderMathMLBlock(element) {
   // Determine what kind of under/over expression we have by element name
 
   if (element->hasLocalName(MathMLNames::munderTag))

@@ -65,8 +65,8 @@ const float gRadicalLineThickness = 0.02f;
 // Radical thick line thickness (%)
 const float gRadicalThickLineThickness = 0.1f;
 
-RenderMathMLRoot::RenderMathMLRoot(Node* expression)
-    : RenderMathMLBlock(expression) {}
+RenderMathMLRoot::RenderMathMLRoot(Element* element)
+    : RenderMathMLBlock(element) {}
 
 void RenderMathMLRoot::addChild(RenderObject* child, RenderObject*) {
   if (isEmpty()) {

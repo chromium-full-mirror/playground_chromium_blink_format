@@ -36,7 +36,8 @@ namespace WebCore {
 
 using namespace MathMLNames;
 
-RenderMathMLRow::RenderMathMLRow(Node* row) : RenderMathMLBlock(row) {}
+RenderMathMLRow::RenderMathMLRow(Element* element)
+    : RenderMathMLBlock(element) {}
 
 int RenderMathMLRow::nonOperatorHeight() const {
   int maxHeight = 0;
