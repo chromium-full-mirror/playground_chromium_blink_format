@@ -261,7 +261,6 @@ class HTMLInputElement : public HTMLTextFormControlElement {
                    HTMLFormElement*,
                    bool createdByParser);
   void createShadowSubtree();
-  void setInitialName(const AtomicString&);
   virtual void defaultEventHandler(Event*);
 
  private:
