@@ -262,8 +262,7 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndTwoOptionalArgs(
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionMethodWithOptionalString(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionMethodWithOptionalIsTreatAsUndefinedString(
-    JSC::ExecState*);
+jsTestObjPrototypeFunctionMethodWithOptionalIsUndefinedString(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionMethodWithOptionalIsNullStringString(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL

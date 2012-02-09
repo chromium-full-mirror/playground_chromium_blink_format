@@ -140,9 +140,9 @@ JSTestNamedConstructorNamedConstructor::constructJSTestNamedConstructor(
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   const String& str3(ustringToString(
-      MAYBE_MISSING_PARAMETER(exec, 2, MissingIsUndefinedValue).isEmpty()
+      MAYBE_MISSING_PARAMETER(exec, 2, MissingIsNullValue).isEmpty()
           ? UString()
-          : MAYBE_MISSING_PARAMETER(exec, 2, MissingIsUndefinedValue)
+          : MAYBE_MISSING_PARAMETER(exec, 2, MissingIsNullValue)
                 .toString(exec)
                 ->value(exec)));
   if (exec->hadException())

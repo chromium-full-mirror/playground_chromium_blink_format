@@ -571,9 +571,9 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionMethodWithOptionalString),
      (intptr_t)1, NoIntrinsic},
-    {"methodWithOptionalIsTreatAsUndefinedString", DontDelete | JSC::Function,
+    {"methodWithOptionalIsUndefinedString", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
-         jsTestObjPrototypeFunctionMethodWithOptionalIsTreatAsUndefinedString),
+         jsTestObjPrototypeFunctionMethodWithOptionalIsUndefinedString),
      (intptr_t)1, NoIntrinsic},
     {"methodWithOptionalIsNullStringString", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
@@ -650,7 +650,7 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
     {0, 0, 0, 0, NoIntrinsic}};
 
 static const HashTable JSTestObjPrototypeTable = {
-    265, 255, JSTestObjPrototypeTableValues, 0};
+    266, 255, JSTestObjPrototypeTableValues, 0};
 const ClassInfo JSTestObjPrototype::s_info = {
     "TestObjPrototype", &Base::s_info, &JSTestObjPrototypeTable, 0,
     CREATE_METHOD_TABLE(JSTestObjPrototype)};
@@ -2136,8 +2136,7 @@ jsTestObjPrototypeFunctionMethodWithOptionalString(ExecState* exec) {
 }
 
 EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionMethodWithOptionalIsTreatAsUndefinedString(
-    ExecState* exec) {
+jsTestObjPrototypeFunctionMethodWithOptionalIsUndefinedString(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
@@ -2152,7 +2151,7 @@ jsTestObjPrototypeFunctionMethodWithOptionalIsTreatAsUndefinedString(
                 ->value(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  impl->methodWithOptionalIsTreatAsUndefinedString(str);
+  impl->methodWithOptionalIsUndefinedString(str);
   return JSValue::encode(jsUndefined());
 }
 
@@ -2166,9 +2165,9 @@ jsTestObjPrototypeFunctionMethodWithOptionalIsNullStringString(
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   const String& str(ustringToString(
-      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefinedValue).isEmpty()
+      MAYBE_MISSING_PARAMETER(exec, 0, MissingIsNullValue).isEmpty()
           ? UString()
-          : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefinedValue)
+          : MAYBE_MISSING_PARAMETER(exec, 0, MissingIsNullValue)
                 .toString(exec)
                 ->value(exec)));
   if (exec->hadException())
@@ -2640,7 +2639,7 @@ jsTestObjPrototypeFunctionConvert5(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
-  e*(toe(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefinedValue)));
+  e*(toe(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsNullValue)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   impl->convert5();

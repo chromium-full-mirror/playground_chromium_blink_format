@@ -347,7 +347,7 @@ void webkit_dom_test_obj_method_with_optional_string(WebKitDOMTestObj* self,
   item->methodWithOptionalString(converted_str);
 }
 
-void webkit_dom_test_obj_method_with_optional_is_treat_as_undefined_string(
+void webkit_dom_test_obj_method_with_optional_is_undefined_string(
     WebKitDOMTestObj* self,
     const gchar* str) {
   g_return_if_fail(self);
@@ -355,7 +355,7 @@ void webkit_dom_test_obj_method_with_optional_is_treat_as_undefined_string(
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(str);
   WTF::String converted_str = WTF::String::fromUTF8(str);
-  item->methodWithOptionalIsTreatAsUndefinedString(converted_str);
+  item->methodWithOptionalIsUndefinedString(converted_str);
 }
 
 void webkit_dom_test_obj_method_with_optional_is_null_string_string(
