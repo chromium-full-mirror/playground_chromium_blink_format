@@ -798,7 +798,9 @@ PassOwnPtr<ImageBuffer> GraphicsContext::createCompatibleBuffer(
       static_cast<int>(ceil(size.width() * transform.xScale())),
       static_cast<int>(ceil(size.height() * transform.yScale())));
 
-  OwnPtr<ImageBuffer> buffer = ImageBuffer::create(scaledSize);
+  OwnPtr<ImageBuffer> buffer =
+      ImageBuffer::create(scaledSize, ColorSpaceDeviceRGB,
+                          isAcceleratedContext() ? Accelerated : Unaccelerated);
   if (!buffer)
     return nullptr;
 
