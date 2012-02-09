@@ -87,7 +87,7 @@ class RenderFlexibleBox : public RenderBlock {
   void adjustAlignmentForChild(RenderBox* child, LayoutUnit);
   LayoutUnit mainAxisBorderAndPaddingExtentForChild(RenderBox* child) const;
   LayoutUnit mainAxisScrollbarExtentForChild(RenderBox* child) const;
-  LayoutUnit preferredMainAxisContentExtentForFlexItem(RenderBox* child) const;
+  LayoutUnit preferredMainAxisContentExtentForChild(RenderBox* child) const;
 
   void layoutFlexItems(bool relayoutChildren);
 
@@ -97,11 +97,11 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit availableAlignmentSpaceForChild(RenderBox*);
   LayoutUnit marginBoxAscent(RenderBox*);
 
-  void computePreferredMainAxisExtent(bool relayoutChildren,
-                                      TreeOrderIterator&,
-                                      LayoutUnit&,
-                                      float& totalPositiveFlexibility,
-                                      float& totalNegativeFlexibility);
+  void computeMainAxisPreferredSizes(bool relayoutChildren,
+                                     TreeOrderIterator&,
+                                     WTF::Vector<LayoutUnit>&,
+                                     float& totalPositiveFlexibility,
+                                     float& totalNegativeFlexibility);
   bool runFreeSpaceAllocationAlgorithm(FlexOrderIterator&,
                                        LayoutUnit& availableFreeSpace,
                                        float& totalPositiveFlexibility,

@@ -438,7 +438,7 @@ LayoutUnit RenderFlexibleBox::mainAxisScrollbarExtentForChild(
                             : child->horizontalScrollbarHeight();
 }
 
-LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForFlexItem(
+LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
     RenderBox* child) const {
   Length mainAxisLength = mainAxisLengthForChild(child);
   if (mainAxisLength.isAuto()) {
@@ -452,14 +452,17 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForFlexItem(
 }
 
 void RenderFlexibleBox::layoutFlexItems(bool relayoutChildren) {
-  LayoutUnit preferredMainAxisExtent;
   float totalPositiveFlexibility;
   float totalNegativeFlexibility;
   TreeOrderIterator treeIterator(this);
 
-  computePreferredMainAxisExtent(
-      relayoutChildren, treeIterator, preferredMainAxisExtent,
-      totalPositiveFlexibility, totalNegativeFlexibility);
+  WTF::Vector<LayoutUnit> preferredSizes;
+  computeMainAxisPreferredSizes(relayoutChildren, treeIterator, preferredSizes,
+                                totalPositiveFlexibility,
+                                totalNegativeFlexibility);
+  LayoutUnit preferredMainAxisExtent = 0;
+  for (size_t i = 0; i < preferredSizes.size(); ++i)
+    preferredMainAxisExtent += preferredSizes[i];
   LayoutUnit availableFreeSpace =
       mainAxisContentExtent() - preferredMainAxisExtent;
 
@@ -503,19 +506,20 @@ LayoutUnit RenderFlexibleBox::marginBoxAscent(RenderBox* child) {
   return ascent + flowAwareMarginBeforeForChild(child);
 }
 
-void RenderFlexibleBox::computePreferredMainAxisExtent(
+void RenderFlexibleBox::computeMainAxisPreferredSizes(
     bool relayoutChildren,
     TreeOrderIterator& iterator,
-    LayoutUnit& preferredMainAxisExtent,
+    WTF::Vector<LayoutUnit>& preferredSizes,
     float& totalPositiveFlexibility,
     float& totalNegativeFlexibility) {
-  preferredMainAxisExtent = 0;
   totalPositiveFlexibility = totalNegativeFlexibility = 0;
 
   LayoutUnit flexboxAvailableContentExtent = mainAxisContentExtent();
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
-    if (child->isPositioned())
+    if (child->isPositioned()) {
+      preferredSizes.append(0);
       continue;
+    }
 
     child->clearOverrideSize();
     if (mainAxisLengthForChild(child).isAuto()) {
@@ -523,6 +527,9 @@ void RenderFlexibleBox::computePreferredMainAxisExtent(
         child->setChildNeedsLayout(true);
       child->layoutIfNeeded();
     }
+
+    LayoutUnit preferredSize = mainAxisBorderAndPaddingExtentForChild(child) +
+                               preferredMainAxisContentExtentForChild(child);
 
     // We set the margins because we want to make sure 'auto' has a margin
     // of 0 and because if we're not auto sizing, we don't do a layout that
@@ -532,17 +539,16 @@ void RenderFlexibleBox::computePreferredMainAxisExtent(
           flexboxAvailableContentExtent));
       child->setMarginRight(child->style()->marginRight().calcMinValue(
           flexboxAvailableContentExtent));
-      preferredMainAxisExtent += child->marginLeft() + child->marginRight();
+      preferredSize += child->marginLeft() + child->marginRight();
     } else {
       child->setMarginTop(child->style()->marginTop().calcMinValue(
           flexboxAvailableContentExtent));
       child->setMarginBottom(child->style()->marginBottom().calcMinValue(
           flexboxAvailableContentExtent));
-      preferredMainAxisExtent += child->marginTop() + child->marginBottom();
+      preferredSize += child->marginTop() + child->marginBottom();
     }
 
-    preferredMainAxisExtent += mainAxisBorderAndPaddingExtentForChild(child);
-    preferredMainAxisExtent += preferredMainAxisContentExtentForFlexItem(child);
+    preferredSizes.append(preferredSize);
 
     totalPositiveFlexibility += positiveFlexForChild(child);
     totalNegativeFlexibility += negativeFlexForChild(child);
@@ -570,7 +576,7 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithm(
     if (inflexibleItems.contains(child))
       childPreferredSize = inflexibleItems.get(child);
     else {
-      childPreferredSize = preferredMainAxisContentExtentForFlexItem(child);
+      childPreferredSize = preferredMainAxisContentExtentForChild(child);
       if (availableFreeSpace > 0 && totalPositiveFlexibility > 0) {
         childPreferredSize +=
             lroundf(availableFreeSpace * positiveFlexForChild(child) /
@@ -585,9 +591,8 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithm(
                 childLogicalMaxWidth.calcValue(flexboxAvailableContentExtent)) {
           childPreferredSize =
               childLogicalMaxWidth.calcValue(flexboxAvailableContentExtent);
-          availableFreeSpace -=
-              childPreferredSize -
-              preferredMainAxisContentExtentForFlexItem(child);
+          availableFreeSpace -= childPreferredSize -
+                                preferredMainAxisContentExtentForChild(child);
           totalPositiveFlexibility -= positiveFlexForChild(child);
 
           inflexibleItems.set(child, childPreferredSize);
@@ -607,9 +612,8 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithm(
                 childLogicalMinWidth.calcValue(flexboxAvailableContentExtent)) {
           childPreferredSize =
               childLogicalMinWidth.calcValue(flexboxAvailableContentExtent);
-          availableFreeSpace +=
-              preferredMainAxisContentExtentForFlexItem(child) -
-              childPreferredSize;
+          availableFreeSpace += preferredMainAxisContentExtentForChild(child) -
+                                childPreferredSize;
           totalNegativeFlexibility -= negativeFlexForChild(child);
 
           inflexibleItems.set(child, childPreferredSize);
