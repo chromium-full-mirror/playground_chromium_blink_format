@@ -2955,11 +2955,10 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                           &RenderStyle::setLineGrid,
                           &RenderStyle::initialLineGrid>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitLineGridSnap,
-      ApplyPropertyDefault<LineGridSnap, &RenderStyle::lineGridSnap,
-                           LineGridSnap, &RenderStyle::setLineGridSnap,
-                           LineGridSnap,
-                           &RenderStyle::initialLineGridSnap>::createHandler());
+      CSSPropertyWebkitLineSnap,
+      ApplyPropertyDefault<LineSnap, &RenderStyle::lineSnap, LineSnap,
+                           &RenderStyle::setLineSnap, LineSnap,
+                           &RenderStyle::initialLineSnap>::createHandler());
 
   setPropertyHandler(
       CSSPropertyWebkitTextCombine,

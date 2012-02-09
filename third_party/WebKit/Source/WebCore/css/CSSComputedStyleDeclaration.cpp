@@ -154,7 +154,7 @@ static const int computedProperties[] = {
     CSSPropertyWebkitHyphenateLimitLines, CSSPropertyWebkitHyphens,
     CSSPropertyWebkitLineBoxContain, CSSPropertyWebkitLineBreak,
     CSSPropertyWebkitLineClamp, CSSPropertyWebkitLineGrid,
-    CSSPropertyWebkitLineGridSnap, CSSPropertyWebkitLocale,
+    CSSPropertyWebkitLineSnap, CSSPropertyWebkitLocale,
     CSSPropertyWebkitMarginBeforeCollapse, CSSPropertyWebkitMarginAfterCollapse,
     CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
     CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
@@ -2514,8 +2514,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
         return cssValuePool->createIdentifierValue(CSSValueNone);
       return cssValuePool->createValue(style->lineGrid(),
                                        CSSPrimitiveValue::CSS_STRING);
-    case CSSPropertyWebkitLineGridSnap:
-      return CSSPrimitiveValue::create(style->lineGridSnap());
+    case CSSPropertyWebkitLineSnap:
+      return CSSPrimitiveValue::create(style->lineSnap());
     case CSSPropertyWebkitWritingMode:
       return cssValuePool->createValue(style->writingMode());
     case CSSPropertyWebkitTextCombine:

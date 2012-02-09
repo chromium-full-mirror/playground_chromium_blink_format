@@ -98,7 +98,7 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
   unsigned m_lineBoxContain : 7;      // LineBoxContain
   // CSS Image Values Level 3
   unsigned m_imageRendering : 2;  // EImageRendering
-  unsigned m_lineGridSnap : 2;    // LineGridSnap
+  unsigned m_lineSnap : 2;        // LineSnap
 
   AtomicString hyphenationString;
   short hyphenationLimitBefore;
