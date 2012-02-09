@@ -51,6 +51,7 @@ class WebGraphicsLayerClient {
   virtual void updateTile(WebLayerID, int tileID, const UpdateInfo&) = 0;
   virtual void removeTile(WebLayerID, int tileID) = 0;
 
+  virtual WebCore::IntRect visibleContentsRect() const = 0;
   virtual bool layerTreeTileUpdatesAllowed() const = 0;
   virtual int64_t adoptImageBackingStore(WebCore::Image*) = 0;
   virtual void releaseImageBackingStore(int64_t) = 0;
@@ -106,7 +107,7 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer
   void setNeedsDisplay();
   void setNeedsDisplayInRect(const FloatRect&);
   void setContentsNeedsDisplay();
-  void setVisibleContentRectAndScale(const IntRect&, float scale);
+  void setContentsScale(float);
   void setVisibleContentRectTrajectoryVector(const FloatPoint&);
   virtual void syncCompositingState(const FloatRect&);
   virtual void syncCompositingStateForThisLayerOnly();
@@ -141,6 +142,7 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer
 
   void setWebGraphicsLayerClient(WebKit::WebGraphicsLayerClient*);
 
+  void adjustVisibleRect();
   bool isReadyForTileBufferSwap() const;
   void updateContentBuffers();
   void purgeBackingStores();
@@ -151,7 +153,6 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer
   RefPtr<Image> m_image;
   GraphicsLayer* m_maskTarget;
   FloatRect m_needsDisplayRect;
-  IntRect m_pageVisibleRect;
   LayerTransform m_layerTransform;
   bool m_needsDisplay : 1;
   bool m_modified : 1;

@@ -462,22 +462,14 @@ void WebGraphicsLayer::setVisibleContentRectTrajectoryVector(
     m_mainBackingStore->setVisibleRectTrajectoryVector(trajectoryVector);
 }
 
-void WebGraphicsLayer::setVisibleContentRectAndScale(
-    const IntRect& pageVisibleRect,
-    float scale) {
-  if (m_pageVisibleRect == pageVisibleRect && m_contentsScale == scale)
-    return;
-
-  m_pageVisibleRect = pageVisibleRect;
+void WebGraphicsLayer::setContentsScale(float scale) {
   m_contentsScale = scale;
-
-  if (!m_mainBackingStore || m_mainBackingStore->contentsScale() != scale) {
+  if (m_mainBackingStore && m_mainBackingStore->contentsScale() != scale) {
     m_previousBackingStore = m_mainBackingStore.release();
     m_mainBackingStore = adoptPtr(new TiledBackingStore(
         this, TiledBackingStoreRemoteTileBackend::create(this)));
     m_mainBackingStore->setContentsScale(scale);
-  } else
-    m_mainBackingStore->adjustVisibleRect();
+  }
 }
 
 void WebGraphicsLayer::tiledBackingStorePaint(GraphicsContext* context,
@@ -520,7 +512,7 @@ IntRect WebGraphicsLayer::tiledBackingStoreVisibleRect() {
   // so it might spread further than the real visible area (and then even more
   // amplified by the cover rect multiplier).
   return m_layerTransform.combined().inverse().clampedBoundsOfProjectedQuad(
-      FloatQuad(FloatRect(m_pageVisibleRect)));
+      FloatQuad(FloatRect(m_webGraphicsLayerClient->visibleContentsRect())));
 }
 
 Color WebGraphicsLayer::tiledBackingStoreBackgroundColor() const {
@@ -604,6 +596,11 @@ void WebGraphicsLayer::setWebGraphicsLayerClient(
   m_webGraphicsLayerClient = client;
   if (client)
     client->attachLayer(this);
+}
+
+void WebGraphicsLayer::adjustVisibleRect() {
+  if (m_mainBackingStore)
+    m_mainBackingStore->adjustVisibleRect();
 }
 
 void WebGraphicsLayer::computeTransformedVisibleRect() {
