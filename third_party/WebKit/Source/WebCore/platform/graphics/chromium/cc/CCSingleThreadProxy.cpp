@@ -198,6 +198,7 @@ void CCSingleThreadProxy::setNeedsCommit() {
 void CCSingleThreadProxy::setNeedsRedraw() {
   // FIXME: Once we move render_widget scheduling into this class, we can
   // treat redraw requests more efficiently than commitAndRedraw requests.
+  m_layerTreeHostImpl->setFullRootLayerDamage();
   setNeedsCommit();
 }
 
