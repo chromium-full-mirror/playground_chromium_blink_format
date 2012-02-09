@@ -22,6 +22,7 @@
 #define qquickwebview_p_p_h
 
 #include "DrawingAreaProxy.h"
+#include "QtFlickProvider.h"
 #include "QtPageClient.h"
 #include "QtViewportInteractionEngine.h"
 #include "QtWebPageLoadClient.h"
@@ -68,6 +69,9 @@ class QQuickWebViewPrivate {
 
   void enableMouseEvents();
   void disableMouseEvents();
+
+  virtual QPointF pageItemPos();
+  virtual void updateContentsSize(const QSizeF&) {}
 
   virtual void loadDidSucceed();
   virtual void onComponentComplete() {}
@@ -146,6 +150,7 @@ class QQuickWebViewPrivate {
 
   QScopedPointer<QQuickWebPage> pageView;
   QQuickWebView* q_ptr;
+  QtFlickProvider* flickProvider;
 
   QDeclarativeComponent* alertDialog;
   QDeclarativeComponent* confirmDialog;
@@ -158,6 +163,8 @@ class QQuickWebViewPrivate {
   QFileDialog* fileDialog;
   WKOpenPanelResultListenerRef openPanelResultListener;
 
+  bool userDidOverrideContentWidth;
+  bool userDidOverrideContentHeight;
   bool m_navigatorQtObjectEnabled;
   bool m_renderToOffscreenBuffer;
   QUrl m_iconURL;
@@ -180,6 +187,9 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
   virtual ~QQuickWebViewFlickablePrivate();
   virtual void initialize(WKContextRef contextRef = 0,
                           WKPageGroupRef pageGroupRef = 0);
+
+  virtual QPointF pageItemPos();
+  virtual void updateContentsSize(const QSizeF&);
 
   virtual void loadDidSucceed();
   virtual void onComponentComplete();
