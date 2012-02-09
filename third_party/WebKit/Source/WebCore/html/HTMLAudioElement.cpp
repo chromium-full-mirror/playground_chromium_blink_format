@@ -46,7 +46,10 @@ PassRefPtr<HTMLAudioElement> HTMLAudioElement::create(
     const QualifiedName& tagName,
     Document* document,
     bool createdByParser) {
-  return adoptRef(new HTMLAudioElement(tagName, document, createdByParser));
+  RefPtr<HTMLAudioElement> audioElement(
+      adoptRef(new HTMLAudioElement(tagName, document, createdByParser)));
+  audioElement->suspendIfNeeded();
+  return audioElement.release();
 }
 
 PassRefPtr<HTMLAudioElement> HTMLAudioElement::createForJSConstructor(
@@ -59,6 +62,7 @@ PassRefPtr<HTMLAudioElement> HTMLAudioElement::createForJSConstructor(
     audio->setSrc(src);
     audio->scheduleLoad(HTMLMediaElement::MediaResource);
   }
+  audio->suspendIfNeeded();
   return audio.release();
 }
 }

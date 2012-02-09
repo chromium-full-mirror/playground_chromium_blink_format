@@ -113,6 +113,9 @@ class ScriptExecutionContext : public SecurityContext {
                          const String& message,
                          PassRefPtr<ScriptCallStack>);
 
+#if ENABLE(BLOB)
+  PublicURLManager& publicURLManager();
+#endif
   // Active objects are not garbage collected even if inaccessible, e.g. because
   // their activity may result in callbacks being invoked.
   bool canSuspendActiveDOMObjects();
@@ -123,11 +126,17 @@ class ScriptExecutionContext : public SecurityContext {
   virtual void resumeActiveDOMObjects();
   virtual void stopActiveDOMObjects();
 
-#if ENABLE(BLOB)
-  PublicURLManager& publicURLManager();
-#endif
+  bool activeDOMObjectsAreSuspended() const {
+    return m_activeDOMObjectsAreSuspended;
+  }
+
+  // Called from the constructor and destructors of ActiveDOMObject.
   void didCreateActiveDOMObject(ActiveDOMObject*, void* upcastPointer);
   void willDestroyActiveDOMObject(ActiveDOMObject*);
+
+  // Called after the construction of an ActiveDOMObject to synchronize suspend
+  // state.
+  void suspendActiveDOMObjectIfNeeded(ActiveDOMObject*);
 
   typedef const HashMap<ActiveDOMObject*, void*> ActiveDOMObjectsMap;
   ActiveDOMObjectsMap& activeDOMObjects() const { return m_activeDOMObjects; }
@@ -251,6 +260,9 @@ class ScriptExecutionContext : public SecurityContext {
 #if ENABLE(BLOB)
   OwnPtr<PublicURLManager> m_publicURLManager;
 #endif
+
+  bool m_activeDOMObjectsAreSuspended;
+  ActiveDOMObject::ReasonForSuspension m_reasonForSuspendingActiveDOMObjects;
 
 #if ENABLE(SQL_DATABASE)
   RefPtr<DatabaseThread> m_databaseThread;

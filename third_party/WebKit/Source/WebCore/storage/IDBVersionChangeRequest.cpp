@@ -37,7 +37,10 @@ PassRefPtr<IDBVersionChangeRequest> IDBVersionChangeRequest::create(
     ScriptExecutionContext* context,
     PassRefPtr<IDBAny> source,
     const String& version) {
-  return adoptRef(new IDBVersionChangeRequest(context, source, version));
+  RefPtr<IDBVersionChangeRequest> request(
+      adoptRef(new IDBVersionChangeRequest(context, source, version)));
+  request->suspendIfNeeded();
+  return request.release();
 }
 
 IDBVersionChangeRequest::IDBVersionChangeRequest(

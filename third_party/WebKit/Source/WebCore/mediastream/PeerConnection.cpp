@@ -47,6 +47,7 @@ PassRefPtr<PeerConnection> PeerConnection::create(
       new PeerConnection(context, serverConfiguration, signalingCallback));
   connection->setPendingActivity(connection.get());
   connection->scheduleInitialNegotiation();
+  connection->suspendIfNeeded();
 
   return connection.release();
 }

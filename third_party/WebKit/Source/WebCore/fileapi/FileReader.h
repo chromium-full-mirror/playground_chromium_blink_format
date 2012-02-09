@@ -54,9 +54,7 @@ class FileReader : public RefCounted<FileReader>,
                    public EventTarget,
                    public FileReaderLoaderClient {
  public:
-  static PassRefPtr<FileReader> create(ScriptExecutionContext* context) {
-    return adoptRef(new FileReader(context));
-  }
+  static PassRefPtr<FileReader> create(ScriptExecutionContext*);
 
   virtual ~FileReader();
 
