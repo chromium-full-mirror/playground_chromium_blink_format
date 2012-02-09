@@ -2845,7 +2845,8 @@ void RenderBlock::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
       (phase == PaintPhaseBlockBackground ||
        phase == PaintPhaseChildBlockBackground) &&
       paintInfo.shouldPaintWithinRoot(this))
-    layer()->paintOverflowControls(paintInfo.context, adjustedPaintOffset,
+    layer()->paintOverflowControls(paintInfo.context,
+                                   roundedIntPoint(adjustedPaintOffset),
                                    paintInfo.rect);
 }
 

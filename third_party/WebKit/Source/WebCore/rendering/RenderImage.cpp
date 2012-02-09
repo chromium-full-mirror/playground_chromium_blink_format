@@ -313,8 +313,9 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo,
           centerY = 0;
         imageOffset = LayoutSize(leftBorder + leftPad + centerX + 1,
                                  topBorder + topPad + centerY + 1);
-        context->drawImage(image.get(), style()->colorSpace(),
-                           IntRect(paintOffset + imageOffset, imageSize));
+        context->drawImage(
+            image.get(), style()->colorSpace(),
+            IntRect(roundedIntPoint(paintOffset + imageOffset), imageSize));
         errorPictureDrawn = true;
       }
 

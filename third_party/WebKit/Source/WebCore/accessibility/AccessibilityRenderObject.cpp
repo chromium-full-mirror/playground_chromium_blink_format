@@ -2708,7 +2708,7 @@ VisiblePosition AccessibilityRenderObject::visiblePositionForPoint(
   while (1) {
     LayoutPoint ourpoint;
 #if PLATFORM(MAC)
-    ourpoint = frameView->screenToContents(point);
+    ourpoint = frameView->screenToContents(roundedIntPoint(point));
 #else
     ourpoint = point;
 #endif
@@ -2897,7 +2897,7 @@ AccessibilityObject* AccessibilityRenderObject::accessibilityHitTest(
 
   if (node->hasTagName(areaTag))
     return accessibilityImageMapHitTest(static_cast<HTMLAreaElement*>(node),
-                                        point);
+                                        roundedIntPoint(point));
 
   if (node->hasTagName(optionTag))
     node = static_cast<HTMLOptionElement*>(node)->ownerSelectElement();

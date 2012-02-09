@@ -1246,7 +1246,7 @@ void RenderLayerBacking::paintContents(const GraphicsLayer* graphicsLayer,
     context.save();
     context.translate(-scrollCornerAndResizer.x(), -scrollCornerAndResizer.y());
     LayoutRect transformedClip = clip;
-    transformedClip.moveBy(scrollCornerAndResizer.location());
+    transformedClip.moveBy(roundedIntPoint(scrollCornerAndResizer.location()));
     m_owningLayer->paintScrollCorner(&context, LayoutPoint(), transformedClip);
     m_owningLayer->paintResizer(&context, LayoutPoint(), transformedClip);
     context.restore();

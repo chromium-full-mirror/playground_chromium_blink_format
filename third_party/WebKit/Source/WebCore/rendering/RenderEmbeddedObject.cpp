@@ -201,7 +201,7 @@ bool RenderEmbeddedObject::getReplacementTextGeometry(
     TextRun& run,
     float& textWidth) const {
   contentRect = contentBoxRect();
-  contentRect.moveBy(accumulatedOffset);
+  contentRect.moveBy(roundedIntPoint(accumulatedOffset));
 
   FontDescription fontDescription;
   RenderTheme::defaultTheme()->systemFont(CSSValueWebkitSmallControl,
