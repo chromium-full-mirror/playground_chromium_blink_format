@@ -2336,7 +2336,7 @@ void RenderBlock::layoutBlockChildren(bool relayoutChildren,
 
   // Lay out our hypothetical grid line as though it occurs at the top of the
   // block.
-  if (view()->layoutState()->currentLineGrid() == this)
+  if (view()->layoutState()->lineGrid() == this)
     layoutLineGridBox();
 
   // The margin struct caches all our current margin collapsing state.  The

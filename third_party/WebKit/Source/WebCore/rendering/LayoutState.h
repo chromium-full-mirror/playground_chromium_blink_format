@@ -49,7 +49,7 @@ class LayoutState {
         m_pageLogicalHeight(0),
         m_pageLogicalHeightChanged(false),
         m_columnInfo(0),
-        m_currentLineGrid(0),
+        m_lineGrid(0),
         m_next(0)
 #ifndef NDEBUG
         ,
@@ -92,13 +92,16 @@ class LayoutState {
   LayoutUnit pageLogicalHeight() const { return m_pageLogicalHeight; }
   bool pageLogicalHeightChanged() const { return m_pageLogicalHeightChanged; }
 
-  RenderBlock* currentLineGrid() const { return m_currentLineGrid; }
-  LayoutSize currentLineGridOffset() const { return m_currentLineGridOffset; }
+  RenderBlock* lineGrid() const { return m_lineGrid; }
+  LayoutSize lineGridOffset() const { return m_lineGridOffset; }
+  LayoutSize lineGridPaginationOrigin() const {
+    return m_lineGridPaginationOrigin;
+  }
 
   LayoutSize layoutOffset() const { return m_layoutOffset; }
 
   bool needsBlockDirectionLocationSetBeforeLayout() const {
-    return m_currentLineGrid || (m_isPaginated && m_pageLogicalHeight);
+    return m_lineGrid || (m_isPaginated && m_pageLogicalHeight);
   }
 
  private:
@@ -107,6 +110,8 @@ class LayoutState {
 
   void propagateLineGridInfo(RenderBox*);
   void establishLineGrid(RenderBlock*);
+
+  void computeLineGridPaginationOrigin(RenderBox*);
 
  public:
   bool m_clipped;
@@ -137,8 +142,9 @@ class LayoutState {
 
   // The current line grid that we're snapping to and the offset of the start of
   // the grid.
-  RenderBlock* m_currentLineGrid;
-  LayoutSize m_currentLineGridOffset;
+  RenderBlock* m_lineGrid;
+  LayoutSize m_lineGridOffset;
+  LayoutSize m_lineGridPaginationOrigin;
 
   LayoutState* m_next;
 #ifndef NDEBUG

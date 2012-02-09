@@ -256,7 +256,7 @@ class RenderView : public RenderBlock {
     // layoutDelta too.
     if (!doingFullRepaint() || m_layoutState->isPaginated() ||
         renderer->hasColumns() || renderer->inRenderFlowThread() ||
-        m_layoutState->currentLineGrid() ||
+        m_layoutState->lineGrid() ||
         (renderer->style()->lineGrid() != RenderStyle::initialLineGrid() &&
          renderer->isBlockFlow())) {
       m_layoutState = new (renderArena())
