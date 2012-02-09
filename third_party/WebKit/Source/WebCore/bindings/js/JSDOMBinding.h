@@ -43,11 +43,11 @@
 
 namespace WebCore {
 
-enum ParameterMissingPolicy { MissingIsUndefined, MissingIsEmpty };
+enum ParameterMissingPolicy { MissingIsUndefinedValue, MissingIsNullValue };
 
-#define MAYBE_MISSING_PARAMETER(exec, index, policy)                  \
-  (((policy) == MissingIsEmpty && (index) >= (exec)->argumentCount()) \
-       ? (JSValue())                                                  \
+#define MAYBE_MISSING_PARAMETER(exec, index, policy)                      \
+  (((policy) == MissingIsNullValue && (index) >= (exec)->argumentCount()) \
+       ? (JSValue())                                                      \
        : ((exec)->argument(index)))
 
 class Frame;

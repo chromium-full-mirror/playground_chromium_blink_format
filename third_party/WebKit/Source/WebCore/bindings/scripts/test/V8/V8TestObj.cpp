@@ -1011,16 +1011,16 @@ static v8::Handle<v8::Value> voidMethodWithArgsCallback(
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
-                                   args, 0, MissingIsUndefined)));
+                                   args, 0, MissingIsUndefinedValue)));
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, strArg,
-      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined));
+      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefinedValue));
   EXCEPTION_BLOCK(
       TestObj*, objArg,
       V8TestObj::HasInstance(
-          MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefined))
+          MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefinedValue))
           ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefinedValue)))
           : 0);
   imp->voidMethodWithArgs(intArg, strArg, objArg);
   return v8::Handle<v8::Value>();
@@ -1039,16 +1039,16 @@ static v8::Handle<v8::Value> intMethodWithArgsCallback(
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
-                                   args, 0, MissingIsUndefined)));
+                                   args, 0, MissingIsUndefinedValue)));
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, strArg,
-      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined));
+      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefinedValue));
   EXCEPTION_BLOCK(
       TestObj*, objArg,
       V8TestObj::HasInstance(
-          MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefined))
+          MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefinedValue))
           ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefinedValue)))
           : 0);
   return v8::Integer::New(imp->intMethodWithArgs(intArg, strArg, objArg));
 }
@@ -1066,16 +1066,16 @@ static v8::Handle<v8::Value> objMethodWithArgsCallback(
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
-                                   args, 0, MissingIsUndefined)));
+                                   args, 0, MissingIsUndefinedValue)));
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, strArg,
-      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined));
+      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefinedValue));
   EXCEPTION_BLOCK(
       TestObj*, objArg,
       V8TestObj::HasInstance(
-          MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefined))
+          MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefinedValue))
           ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefinedValue)))
           : 0);
   return toV8(imp->objMethodWithArgs(intArg, strArg, objArg));
 }
@@ -1090,13 +1090,13 @@ static v8::Handle<v8::Value> methodThatRequiresAllArgsAndThrowsCallback(
   {
     STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
         V8Parameter<>, strArg,
-        MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined));
+        MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue));
     EXCEPTION_BLOCK(
         TestObj*, objArg,
         V8TestObj::HasInstance(
-            MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined))
+            MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefinedValue))
             ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                  MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined)))
+                  MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefinedValue)))
             : 0);
     RefPtr<TestObj> result =
         imp->methodThatRequiresAllArgsAndThrows(strArg, objArg, ec);
@@ -1130,8 +1130,8 @@ static v8::Handle<v8::Value> idbKeyCallback(const v8::Arguments& args) {
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(RefPtr<IDBKey>, key,
-                  createIDBKeyFromValue(
-                      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)));
+                  createIDBKeyFromValue(MAYBE_MISSING_PARAMETER(
+                      args, 0, MissingIsUndefinedValue)));
   imp->idbKey(key);
   return v8::Handle<v8::Value>();
 }
@@ -1142,7 +1142,7 @@ static v8::Handle<v8::Value> optionsObjectCallback(const v8::Arguments& args) {
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(OptionsObject, oo,
-                  MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined));
+                  MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue));
   if (args.Length() > 0 && !oo.isUndefinedOrNull() && !oo.isObject()) {
     ec = TYPE_MISMATCH_ERR;
     V8Proxy::setDOMException(ec);
@@ -1153,7 +1153,7 @@ static v8::Handle<v8::Value> optionsObjectCallback(const v8::Arguments& args) {
     return v8::Handle<v8::Value>();
   }
   EXCEPTION_BLOCK(OptionsObject, ooo,
-                  MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined));
+                  MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefinedValue));
   if (args.Length() > 1 && !ooo.isUndefinedOrNull() && !ooo.isObject()) {
     ec = TYPE_MISMATCH_ERR;
     V8Proxy::setDOMException(ec);
@@ -1193,9 +1193,10 @@ static v8::Handle<v8::Value> customArgsAndExceptionCallback(
       return v8::Undefined();
     EXCEPTION_BLOCK(
         log*, intArg,
-        V8log::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
+        V8log::HasInstance(
+            MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue))
             ? V8log::toNative(v8::Handle<v8::Object>::Cast(
-                  MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
+                  MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue)))
             : 0);
     imp->customArgsAndException(intArg, scriptArguments, callStack, ec);
     if (UNLIKELY(ec))
@@ -1316,8 +1317,8 @@ static v8::Handle<v8::Value> methodWithOptionalArgCallback(
     imp->methodWithOptionalArg();
     return v8::Handle<v8::Value>();
   }
-  EXCEPTION_BLOCK(
-      int, opt, toInt32(MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)));
+  EXCEPTION_BLOCK(int, opt, toInt32(MAYBE_MISSING_PARAMETER(
+                                args, 0, MissingIsUndefinedValue)));
   imp->methodWithOptionalArg(opt);
   return v8::Handle<v8::Value>();
 }
@@ -1329,13 +1330,13 @@ static v8::Handle<v8::Value> methodWithNonOptionalArgAndOptionalArgCallback(
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, nonOpt, toInt32(MAYBE_MISSING_PARAMETER(
-                                   args, 0, MissingIsUndefined)));
+                                   args, 0, MissingIsUndefinedValue)));
   if (args.Length() <= 1) {
     imp->methodWithNonOptionalArgAndOptionalArg(nonOpt);
     return v8::Handle<v8::Value>();
   }
-  EXCEPTION_BLOCK(
-      int, opt, toInt32(MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined)));
+  EXCEPTION_BLOCK(int, opt, toInt32(MAYBE_MISSING_PARAMETER(
+                                args, 1, MissingIsUndefinedValue)));
   imp->methodWithNonOptionalArgAndOptionalArg(nonOpt, opt);
   return v8::Handle<v8::Value>();
 }
@@ -1347,20 +1348,56 @@ static v8::Handle<v8::Value> methodWithNonOptionalArgAndTwoOptionalArgsCallback(
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, nonOpt, toInt32(MAYBE_MISSING_PARAMETER(
-                                   args, 0, MissingIsUndefined)));
+                                   args, 0, MissingIsUndefinedValue)));
   if (args.Length() <= 1) {
     imp->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt);
     return v8::Handle<v8::Value>();
   }
-  EXCEPTION_BLOCK(
-      int, opt1, toInt32(MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined)));
+  EXCEPTION_BLOCK(int, opt1, toInt32(MAYBE_MISSING_PARAMETER(
+                                 args, 1, MissingIsUndefinedValue)));
   if (args.Length() <= 2) {
     imp->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt, opt1);
     return v8::Handle<v8::Value>();
   }
-  EXCEPTION_BLOCK(
-      int, opt2, toInt32(MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefined)));
+  EXCEPTION_BLOCK(int, opt2, toInt32(MAYBE_MISSING_PARAMETER(
+                                 args, 2, MissingIsUndefinedValue)));
   imp->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt, opt1, opt2);
+  return v8::Handle<v8::Value>();
+}
+
+static v8::Handle<v8::Value> methodWithOptionalStringCallback(
+    const v8::Arguments& args) {
+  INC_STATS("DOM.TestObj.methodWithOptionalString");
+  TestObj* imp = V8TestObj::toNative(args.Holder());
+  if (args.Length() <= 0) {
+    imp->methodWithOptionalString();
+    return v8::Handle<v8::Value>();
+  }
+  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
+      V8Parameter<>, str,
+      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue));
+  imp->methodWithOptionalString(str);
+  return v8::Handle<v8::Value>();
+}
+
+static v8::Handle<v8::Value> methodWithOptionalIsTreatAsUndefinedStringCallback(
+    const v8::Arguments& args) {
+  INC_STATS("DOM.TestObj.methodWithOptionalIsTreatAsUndefinedString");
+  TestObj* imp = V8TestObj::toNative(args.Holder());
+  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
+      V8Parameter<>, str,
+      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue));
+  imp->methodWithOptionalIsTreatAsUndefinedString(str);
+  return v8::Handle<v8::Value>();
+}
+
+static v8::Handle<v8::Value> methodWithOptionalIsNullStringStringCallback(
+    const v8::Arguments& args) {
+  INC_STATS("DOM.TestObj.methodWithOptionalIsNullStringString");
+  TestObj* imp = V8TestObj::toNative(args.Holder());
+  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
+      V8Parameter<>, str, MAYBE_MISSING_PARAMETER(args, 0, MissingIsNullValue));
+  imp->methodWithOptionalIsNullStringString(str);
   return v8::Handle<v8::Value>();
 }
 
@@ -1385,7 +1422,7 @@ static v8::Handle<v8::Value> methodWithNonCallbackArgAndCallbackArgCallback(
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, nonCallback, toInt32(MAYBE_MISSING_PARAMETER(
-                                        args, 0, MissingIsUndefined)));
+                                        args, 0, MissingIsUndefinedValue)));
   if (args.Length() <= 1 || !args[1]->IsObject())
     return throwError(TYPE_MISMATCH_ERR);
   RefPtr<TestCallback> callback =
@@ -1452,13 +1489,13 @@ static v8::Handle<v8::Value> overloadedMethod1Callback(
   EXCEPTION_BLOCK(
       TestObj*, objArg,
       V8TestObj::HasInstance(
-          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
+          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue))
           ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue)))
           : 0);
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, strArg,
-      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined));
+      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefinedValue));
   imp->overloadedMethod(objArg, strArg);
   return v8::Handle<v8::Value>();
 }
@@ -1472,16 +1509,16 @@ static v8::Handle<v8::Value> overloadedMethod2Callback(
   EXCEPTION_BLOCK(
       TestObj*, objArg,
       V8TestObj::HasInstance(
-          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
+          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue))
           ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue)))
           : 0);
   if (args.Length() <= 1) {
     imp->overloadedMethod(objArg);
     return v8::Handle<v8::Value>();
   }
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
-                                   args, 1, MissingIsUndefined)));
+                                   args, 1, MissingIsUndefinedValue)));
   imp->overloadedMethod(objArg, intArg);
   return v8::Handle<v8::Value>();
 }
@@ -1494,7 +1531,7 @@ static v8::Handle<v8::Value> overloadedMethod3Callback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, strArg,
-      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined));
+      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue));
   imp->overloadedMethod(strArg);
   return v8::Handle<v8::Value>();
 }
@@ -1506,7 +1543,7 @@ static v8::Handle<v8::Value> overloadedMethod4Callback(
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
-                                   args, 0, MissingIsUndefined)));
+                                   args, 0, MissingIsUndefinedValue)));
   imp->overloadedMethod(intArg);
   return v8::Handle<v8::Value>();
 }
@@ -1532,8 +1569,8 @@ static v8::Handle<v8::Value> overloadedMethod6Callback(
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(RefPtr<DOMStringList>, listArg,
-                  v8ValueToWebCoreDOMStringList(
-                      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)));
+                  v8ValueToWebCoreDOMStringList(MAYBE_MISSING_PARAMETER(
+                      args, 0, MissingIsUndefinedValue)));
   imp->overloadedMethod(listArg);
   return v8::Handle<v8::Value>();
 }
@@ -1545,8 +1582,8 @@ static v8::Handle<v8::Value> overloadedMethod7Callback(
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(RefPtr<DOMStringList>, arrayArg,
-                  v8ValueToWebCoreDOMStringList(
-                      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)));
+                  v8ValueToWebCoreDOMStringList(MAYBE_MISSING_PARAMETER(
+                      args, 0, MissingIsUndefinedValue)));
   imp->overloadedMethod(arrayArg);
   return v8::Handle<v8::Value>();
 }
@@ -1592,8 +1629,8 @@ static v8::Handle<v8::Value> classMethodWithOptionalCallback(
   if (args.Length() <= 0) {
     return v8::Integer::New(TestObj::classMethodWithOptional());
   }
-  EXCEPTION_BLOCK(
-      int, arg, toInt32(MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)));
+  EXCEPTION_BLOCK(int, arg, toInt32(MAYBE_MISSING_PARAMETER(
+                                args, 0, MissingIsUndefinedValue)));
   return v8::Integer::New(TestObj::classMethodWithOptional(arg));
 }
 
@@ -1604,8 +1641,8 @@ static v8::Handle<v8::Value> overloadedMethod11Callback(
   INC_STATS("DOM.TestObj.overloadedMethod11");
   if (args.Length() < 1)
     return throwError("Not enough arguments", V8Proxy::TypeError);
-  EXCEPTION_BLOCK(
-      int, arg, toInt32(MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)));
+  EXCEPTION_BLOCK(int, arg, toInt32(MAYBE_MISSING_PARAMETER(
+                                args, 0, MissingIsUndefinedValue)));
   TestObj::overloadedMethod1(arg);
   return v8::Handle<v8::Value>();
 }
@@ -1621,7 +1658,7 @@ static v8::Handle<v8::Value> overloadedMethod12Callback(
     return throwError("Not enough arguments", V8Proxy::TypeError);
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, type,
-      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined));
+      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue));
   TestObj::overloadedMethod1(type);
   return v8::Handle<v8::Value>();
 }
@@ -1652,9 +1689,10 @@ static v8::Handle<v8::Value> enabledAtRuntimeMethod1Callback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
       int, intArg,
-      V8int::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
+      V8int::HasInstance(
+          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue))
           ? V8int::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue)))
           : 0);
   imp->enabledAtRuntimeMethod1(intArg);
   return v8::Handle<v8::Value>();
@@ -1668,9 +1706,10 @@ static v8::Handle<v8::Value> enabledAtRuntimeMethod2Callback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
       int, intArg,
-      V8int::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
+      V8int::HasInstance(
+          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue))
           ? V8int::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue)))
           : 0);
   imp->enabledAtRuntimeMethod2(intArg);
   return v8::Handle<v8::Value>();
@@ -1701,9 +1740,10 @@ static v8::Handle<v8::Value> convert1Callback(const v8::Arguments& args) {
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
       a*, ,
-      V8a::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
+      V8a::HasInstance(
+          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue))
           ? V8a::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue)))
           : 0);
   imp->convert1();
   return v8::Handle<v8::Value>();
@@ -1716,9 +1756,10 @@ static v8::Handle<v8::Value> convert2Callback(const v8::Arguments& args) {
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
       b*, ,
-      V8b::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
+      V8b::HasInstance(
+          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue))
           ? V8b::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue)))
           : 0);
   imp->convert2();
   return v8::Handle<v8::Value>();
@@ -1731,9 +1772,10 @@ static v8::Handle<v8::Value> convert3Callback(const v8::Arguments& args) {
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
       c*, ,
-      V8c::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
+      V8c::HasInstance(
+          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue))
           ? V8c::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue)))
           : 0);
   imp->convert3();
   return v8::Handle<v8::Value>();
@@ -1746,9 +1788,10 @@ static v8::Handle<v8::Value> convert4Callback(const v8::Arguments& args) {
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
       d*, ,
-      V8d::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
+      V8d::HasInstance(
+          MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue))
           ? V8d::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue)))
           : 0);
   imp->convert4();
   return v8::Handle<v8::Value>();
@@ -1761,9 +1804,9 @@ static v8::Handle<v8::Value> convert5Callback(const v8::Arguments& args) {
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
       e*, ,
-      V8e::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
+      V8e::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, MissingIsNullValue))
           ? V8e::toNative(v8::Handle<v8::Object>::Cast(
-                MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
+                MAYBE_MISSING_PARAMETER(args, 0, MissingIsNullValue)))
           : 0);
   imp->convert5();
   return v8::Handle<v8::Value>();
@@ -1801,16 +1844,17 @@ static v8::Handle<v8::Value> strictFunctionCallback(const v8::Arguments& args) {
   {
     STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
         V8Parameter<>, str,
-        MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined));
+        MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefinedValue));
     EXCEPTION_BLOCK(
-        float, a,
-        static_cast<float>(MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined)
-                               ->NumberValue()));
+        float, a, static_cast<float>(
+                      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefinedValue)
+                          ->NumberValue()));
     EXCEPTION_BLOCK(
         int, b,
-        V8int::HasInstance(MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefined))
+        V8int::HasInstance(
+            MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefinedValue))
             ? V8int::toNative(v8::Handle<v8::Object>::Cast(
-                  MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefined)))
+                  MAYBE_MISSING_PARAMETER(args, 2, MissingIsUndefinedValue)))
             : 0);
     RefPtr<bool> result = imp->strictFunction(str, a, b, ec);
     if (UNLIKELY(ec))
@@ -2115,6 +2159,12 @@ static const BatchedCallback TestObjCallbacks[] = {
      TestObjInternal::methodWithNonOptionalArgAndOptionalArgCallback},
     {"methodWithNonOptionalArgAndTwoOptionalArgs",
      TestObjInternal::methodWithNonOptionalArgAndTwoOptionalArgsCallback},
+    {"methodWithOptionalString",
+     TestObjInternal::methodWithOptionalStringCallback},
+    {"methodWithOptionalIsTreatAsUndefinedString",
+     TestObjInternal::methodWithOptionalIsTreatAsUndefinedStringCallback},
+    {"methodWithOptionalIsNullStringString",
+     TestObjInternal::methodWithOptionalIsNullStringStringCallback},
     {"methodWithCallbackArg", TestObjInternal::methodWithCallbackArgCallback},
     {"methodWithNonCallbackArgAndCallbackArg",
      TestObjInternal::methodWithNonCallbackArgAndCallbackArgCallback},

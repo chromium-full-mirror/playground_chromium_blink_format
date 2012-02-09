@@ -892,6 +892,29 @@ void WebDOMTestObj::methodWithNonOptionalArgAndTwoOptionalArgs(int nonOpt,
   impl()->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt, opt1, opt2);
 }
 
+void WebDOMTestObj::methodWithOptionalString(const WebDOMString& str) {
+  if (!impl())
+    return;
+
+  impl()->methodWithOptionalString(str);
+}
+
+void WebDOMTestObj::methodWithOptionalIsTreatAsUndefinedString(
+    const WebDOMString& str) {
+  if (!impl())
+    return;
+
+  impl()->methodWithOptionalIsTreatAsUndefinedString(str);
+}
+
+void WebDOMTestObj::methodWithOptionalIsNullStringString(
+    const WebDOMString& str) {
+  if (!impl())
+    return;
+
+  impl()->methodWithOptionalIsNullStringString(str);
+}
+
 #if ENABLE(Condition1)
 WebDOMString WebDOMTestObj::conditionalMethod1() {
   if (!impl())
