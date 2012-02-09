@@ -637,6 +637,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void gestureEvent(const WebGestureEvent&);
 #endif
 
+  void numWheelEventHandlersChanged(unsigned);
+  void recomputeShortCircuitHorizontalWheelEventsState();
+
  private:
   WebPage(uint64_t pageID, const WebPageCreationParameters&);
 
@@ -931,6 +934,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   bool m_cachedMainFrameIsPinnedToLeftSide;
   bool m_cachedMainFrameIsPinnedToRightSide;
+  bool m_canShortCircuitHorizontalWheelEvents;
+  unsigned m_numWheelEventHandlers;
 
   unsigned m_cachedPageCount;
 
