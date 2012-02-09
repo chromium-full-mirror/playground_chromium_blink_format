@@ -59,33 +59,16 @@ class SelectorChecker {
     SelectorFailsCompletely
   };
   enum VisitedMatchType { VisitedMatchDisabled, VisitedMatchEnabled };
-
-  struct SelectorCheckingContext {
-    // Initial selector constructor
-    SelectorCheckingContext(CSSSelector* selector,
-                            Element* element,
-                            VisitedMatchType visitedMatchType,
-                            RenderStyle* elementStyle = 0,
-                            RenderStyle* elementParentStyle = 0)
-        : selector(selector),
-          element(element),
-          visitedMatchType(visitedMatchType),
-          elementStyle(elementStyle),
-          elementParentStyle(elementParentStyle),
-          isSubSelector(false) {}
-
-    CSSSelector* selector;
-    Element* element;
-    VisitedMatchType visitedMatchType;
-    RenderStyle* elementStyle;
-    RenderStyle* elementParentStyle;
-    bool isSubSelector;
-  };
-
   bool checkSelector(CSSSelector*,
                      Element*,
                      bool isFastCheckableSelector = false) const;
-  SelectorMatch checkSelector(const SelectorCheckingContext&, PseudoId&) const;
+  SelectorMatch checkSelector(CSSSelector*,
+                              Element*,
+                              PseudoId& dynamicPseudo,
+                              bool isSubSelector,
+                              VisitedMatchType,
+                              RenderStyle* = 0,
+                              RenderStyle* elementParentStyle = 0) const;
   static bool isFastCheckableSelector(const CSSSelector*);
   bool fastCheckSelector(const CSSSelector*, const Element*) const;
 
@@ -144,7 +127,13 @@ class SelectorChecker {
                                       HashSet<AtomicStringImpl*>& classScopes);
 
  private:
-  bool checkOneSelector(const SelectorCheckingContext&, PseudoId&) const;
+  bool checkOneSelector(CSSSelector*,
+                        Element*,
+                        PseudoId& dynamicPseudo,
+                        bool isSubSelector,
+                        VisitedMatchType,
+                        RenderStyle*,
+                        RenderStyle* elementParentStyle) const;
   bool checkScrollbarPseudoClass(CSSSelector*, PseudoId& dynamicPseudo) const;
   static bool isFrameFocused(const Element*);
 
