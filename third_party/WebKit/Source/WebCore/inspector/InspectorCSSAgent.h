@@ -92,7 +92,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   virtual void getInlineStylesForNode(ErrorString*,
                                       int nodeId,
                                       RefPtr<InspectorObject>& inlineStyle,
-                                      RefPtr<InspectorArray>& attributes);
+                                      RefPtr<InspectorObject>& attributes);
   virtual void getMatchedStylesForNode(
       ErrorString*,
       int nodeId,
@@ -173,7 +173,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   String detectOrigin(CSSStyleSheet* pageStyleSheet, Document* ownerDocument);
 
   PassRefPtr<InspectorArray> buildArrayForRuleList(CSSRuleList* ruleList);
-  PassRefPtr<InspectorArray> buildArrayForAttributeStyles(Element*);
+  PassRefPtr<InspectorObject> buildObjectForAttributesStyle(Element*);
 
   // InspectorDOMAgent::DOMListener interface
   virtual void didRemoveDocument(Document*);
