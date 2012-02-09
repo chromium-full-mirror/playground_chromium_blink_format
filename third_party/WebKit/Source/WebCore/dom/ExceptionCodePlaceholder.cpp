@@ -37,10 +37,12 @@ namespace WebCore {
 
 NoExceptionAssertionChecker::NoExceptionAssertionChecker(const char* file,
                                                          int line)
-    : ExceptionCodePlaceholder(0), m_file(file), m_line(line) {}
+    : ExceptionCodePlaceholder(defaultExceptionCode),
+      m_file(file),
+      m_line(line) {}
 
 NoExceptionAssertionChecker::~NoExceptionAssertionChecker() {
-  ASSERT_AT(!m_code, m_file, m_line, "");
+  ASSERT_AT(!m_code || m_code == defaultExceptionCode, m_file, m_line, "");
 }
 
 #endif
