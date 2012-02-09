@@ -471,9 +471,14 @@ void WebViewHost::finishLastTextCheck() {
                                 &misspelledPosition, &misspelledLength);
     if (!misspelledLength)
       break;
-    results.append(WebTextCheckingResult(WebTextCheckingResult::ErrorSpelling,
-                                         offset + misspelledPosition,
-                                         misspelledLength));
+    Vector<WebString> suggestions;
+    m_spellcheck.fillSuggestionList(
+        WebString(text.characters() + misspelledPosition, misspelledLength),
+        &suggestions);
+    results.append(WebTextCheckingResult(
+        WebTextCheckingTypeSpelling, offset + misspelledPosition,
+        misspelledLength,
+        suggestions.isEmpty() ? WebString() : suggestions[0]));
     text = text.substring(misspelledPosition + misspelledLength);
     offset += misspelledPosition + misspelledLength;
   }

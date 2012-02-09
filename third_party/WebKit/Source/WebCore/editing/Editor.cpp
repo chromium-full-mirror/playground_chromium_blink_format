@@ -2282,7 +2282,8 @@ void Editor::markAndReplaceFor(PassRefPtr<SpellCheckRequest> request,
       if (!m_spellingCorrector->isSpellingMarkerAllowed(misspellingRange))
         continue;
       misspellingRange->startContainer()->document()->markers()->addMarker(
-          misspellingRange.get(), DocumentMarker::Spelling);
+          misspellingRange.get(), DocumentMarker::Spelling,
+          result->replacement);
     } else if (shouldMarkGrammar && result->type == TextCheckingTypeGrammar &&
                paragraph.checkingRangeCovers(resultLocation, resultLength)) {
       ASSERT(resultLength > 0 && resultLocation >= 0);

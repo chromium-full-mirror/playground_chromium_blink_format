@@ -275,10 +275,10 @@ unsigned Internals::markerCountForNode(Node* node,
   return node->document()->markers()->markersFor(node, markerTypes).size();
 }
 
-PassRefPtr<Range> Internals::markerRangeForNode(Node* node,
-                                                const String& markerType,
-                                                unsigned index,
-                                                ExceptionCode& ec) {
+DocumentMarker* Internals::markerAt(Node* node,
+                                    const String& markerType,
+                                    unsigned index,
+                                    ExceptionCode& ec) {
   if (!node) {
     ec = INVALID_ACCESS_ERR;
     return 0;
@@ -294,8 +294,28 @@ PassRefPtr<Range> Internals::markerRangeForNode(Node* node,
       node->document()->markers()->markersFor(node, markerTypes);
   if (markers.size() <= index)
     return 0;
-  return Range::create(node->document(), node, markers[index]->startOffset(),
-                       node, markers[index]->endOffset());
+  return markers[index];
+}
+
+PassRefPtr<Range> Internals::markerRangeForNode(Node* node,
+                                                const String& markerType,
+                                                unsigned index,
+                                                ExceptionCode& ec) {
+  DocumentMarker* marker = markerAt(node, markerType, index, ec);
+  if (!marker)
+    return 0;
+  return Range::create(node->document(), node, marker->startOffset(), node,
+                       marker->endOffset());
+}
+
+String Internals::markerDescriptionForNode(Node* node,
+                                           const String& markerType,
+                                           unsigned index,
+                                           ExceptionCode& ec) {
+  DocumentMarker* marker = markerAt(node, markerType, index, ec);
+  if (!marker)
+    return String();
+  return marker->description();
 }
 
 void Internals::setScrollViewPosition(Document* document,

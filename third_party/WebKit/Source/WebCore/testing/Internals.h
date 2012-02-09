@@ -36,6 +36,7 @@ namespace WebCore {
 
 class ClientRect;
 class Document;
+class DocumentMarker;
 class Element;
 class InternalSettings;
 class Node;
@@ -83,9 +84,13 @@ class Internals : public RefCounted<Internals>,
 
   unsigned markerCountForNode(Node*, const String&, ExceptionCode&);
   PassRefPtr<Range> markerRangeForNode(Node*,
-                                       const String&,
-                                       unsigned,
+                                       const String& markerType,
+                                       unsigned index,
                                        ExceptionCode&);
+  String markerDescriptionForNode(Node*,
+                                  const String& markerType,
+                                  unsigned index,
+                                  ExceptionCode&);
 
   void setScrollViewPosition(Document*, long x, long y, ExceptionCode&);
 
@@ -130,6 +135,10 @@ class Internals : public RefCounted<Internals>,
 
  private:
   explicit Internals(Document*);
+  DocumentMarker* markerAt(Node*,
+                           const String& markerType,
+                           unsigned index,
+                           ExceptionCode&);
 
   RefPtr<InternalSettings> m_settings;
 };
