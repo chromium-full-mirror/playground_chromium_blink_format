@@ -1540,7 +1540,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
         positionList->append(zoomAdjustedPixelValueForLength(
             currLayer->xPosition(), style.get(), cssValuePool));
         positionList->append(zoomAdjustedPixelValueForLength(
-            currLayer->xPosition(), style.get(), cssValuePool));
+            currLayer->yPosition(), style.get(), cssValuePool));
         list->append(positionList);
       }
 
