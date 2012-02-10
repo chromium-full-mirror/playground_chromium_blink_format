@@ -252,6 +252,15 @@ jsTestObjPrototypeFunctionWithScriptStateObjException(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionWithScriptExecutionContext(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
+jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptState(
+    JSC::ExecState*);
+JSC::EncodedJSValue JSC_HOST_CALL
+jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptStateObjException(
+    JSC::ExecState*);
+JSC::EncodedJSValue JSC_HOST_CALL
+jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptStateWithSpaces(
+    JSC::ExecState*);
+JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionMethodWithOptionalArg(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndOptionalArg(
@@ -465,6 +474,31 @@ JSC::JSValue jsTestObjWithScriptExecutionContextAttributeRaises(
 void setJSTestObjWithScriptExecutionContextAttributeRaises(JSC::ExecState*,
                                                            JSC::JSObject*,
                                                            JSC::JSValue);
+JSC::JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttribute(
+    JSC::ExecState*,
+    JSC::JSValue,
+    const JSC::Identifier&);
+void setJSTestObjWithScriptExecutionContextAndScriptStateAttribute(
+    JSC::ExecState*,
+    JSC::JSObject*,
+    JSC::JSValue);
+JSC::JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttributeRaises(
+    JSC::ExecState*,
+    JSC::JSValue,
+    const JSC::Identifier&);
+void setJSTestObjWithScriptExecutionContextAndScriptStateAttributeRaises(
+    JSC::ExecState*,
+    JSC::JSObject*,
+    JSC::JSValue);
+JSC::JSValue
+jsTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
+    JSC::ExecState*,
+    JSC::JSValue,
+    const JSC::Identifier&);
+void setJSTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
+    JSC::ExecState*,
+    JSC::JSObject*,
+    JSC::JSValue);
 JSC::JSValue jsTestObjScriptStringAttr(JSC::ExecState*,
                                        JSC::JSValue,
                                        const JSC::Identifier&);

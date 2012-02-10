@@ -308,6 +308,45 @@ void webkit_dom_test_obj_with_script_execution_context(WebKitDOMTestObj* self) {
   item->withScriptExecutionContext();
 }
 
+void webkit_dom_test_obj_with_script_execution_context_and_script_state(
+    WebKitDOMTestObj* self) {
+  g_return_if_fail(self);
+  WebCore::JSMainThreadNullState state;
+  WebCore::TestObj* item = WebKit::core(self);
+  item->withScriptExecutionContextAndScriptState();
+}
+
+WebKitDOMTestObj*
+webkit_dom_test_obj_with_script_execution_context_and_script_state_obj_exception(
+    WebKitDOMTestObj* self,
+    GError** error) {
+  g_return_val_if_fail(self, 0);
+  WebCore::JSMainThreadNullState state;
+  WebCore::TestObj* item = WebKit::core(self);
+  WebCore::ExceptionCode ec = 0;
+  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(
+      item->withScriptExecutionContextAndScriptStateObjException(ec));
+  if (ec) {
+    WebCore::ExceptionCodeDescription ecdesc(ec);
+    g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
+                        ecdesc.name);
+  }
+  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
+  return res;
+}
+
+WebKitDOMTestObj*
+webkit_dom_test_obj_with_script_execution_context_and_script_state_with_spaces(
+    WebKitDOMTestObj* self) {
+  g_return_val_if_fail(self, 0);
+  WebCore::JSMainThreadNullState state;
+  WebCore::TestObj* item = WebKit::core(self);
+  PassRefPtr<WebCore::TestObj> g_res =
+      WTF::getPtr(item->withScriptExecutionContextAndScriptStateWithSpaces());
+  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
+  return res;
+}
+
 void webkit_dom_test_obj_method_with_optional_arg(WebKitDOMTestObj* self,
                                                   glong opt) {
   g_return_if_fail(self);
@@ -1149,6 +1188,103 @@ void webkit_dom_test_obj_set_with_script_execution_context_attribute_raises(
   }
 }
 
+WebKitDOMTestObj*
+webkit_dom_test_obj_get_with_script_execution_context_and_script_state_attribute(
+    WebKitDOMTestObj* self) {
+  g_return_val_if_fail(self, 0);
+  WebCore::JSMainThreadNullState state;
+  WebCore::TestObj* item = WebKit::core(self);
+  PassRefPtr<WebCore::TestObj> g_res =
+      WTF::getPtr(item->withScriptExecutionContextAndScriptStateAttribute());
+  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
+  return res;
+}
+
+void webkit_dom_test_obj_set_with_script_execution_context_and_script_state_attribute(
+    WebKitDOMTestObj* self,
+    WebKitDOMTestObj* value) {
+  g_return_if_fail(self);
+  WebCore::JSMainThreadNullState state;
+  WebCore::TestObj* item = WebKit::core(self);
+  g_return_if_fail(value);
+  WebCore::TestObj* converted_value = NULL;
+  if (value != NULL) {
+    converted_value = WebKit::core(value);
+    g_return_if_fail(converted_value);
+  }
+  item->setWithScriptExecutionContextAndScriptStateAttribute(converted_value);
+}
+
+WebKitDOMTestObj*
+webkit_dom_test_obj_get_with_script_execution_context_and_script_state_attribute_raises(
+    WebKitDOMTestObj* self,
+    GError** error) {
+  g_return_val_if_fail(self, 0);
+  WebCore::JSMainThreadNullState state;
+  WebCore::TestObj* item = WebKit::core(self);
+  WebCore::ExceptionCode ec = 0;
+  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(
+      item->withScriptExecutionContextAndScriptStateAttributeRaises(ec));
+  if (ec) {
+    WebCore::ExceptionCodeDescription ecdesc(ec);
+    g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
+                        ecdesc.name);
+  }
+  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
+  return res;
+}
+
+void webkit_dom_test_obj_set_with_script_execution_context_and_script_state_attribute_raises(
+    WebKitDOMTestObj* self,
+    WebKitDOMTestObj* value,
+    GError** error) {
+  g_return_if_fail(self);
+  WebCore::JSMainThreadNullState state;
+  WebCore::TestObj* item = WebKit::core(self);
+  g_return_if_fail(value);
+  WebCore::TestObj* converted_value = NULL;
+  if (value != NULL) {
+    converted_value = WebKit::core(value);
+    g_return_if_fail(converted_value);
+  }
+  WebCore::ExceptionCode ec = 0;
+  item->setWithScriptExecutionContextAndScriptStateAttributeRaises(
+      converted_value, ec);
+  if (ec) {
+    WebCore::ExceptionCodeDescription ecdesc(ec);
+    g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
+                        ecdesc.name);
+  }
+}
+
+WebKitDOMTestObj*
+webkit_dom_test_obj_get_with_script_execution_context_and_script_state_with_spaces_attribute(
+    WebKitDOMTestObj* self) {
+  g_return_val_if_fail(self, 0);
+  WebCore::JSMainThreadNullState state;
+  WebCore::TestObj* item = WebKit::core(self);
+  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(
+      item->withScriptExecutionContextAndScriptStateWithSpacesAttribute());
+  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
+  return res;
+}
+
+void webkit_dom_test_obj_set_with_script_execution_context_and_script_state_with_spaces_attribute(
+    WebKitDOMTestObj* self,
+    WebKitDOMTestObj* value) {
+  g_return_if_fail(self);
+  WebCore::JSMainThreadNullState state;
+  WebCore::TestObj* item = WebKit::core(self);
+  g_return_if_fail(value);
+  WebCore::TestObj* converted_value = NULL;
+  if (value != NULL) {
+    converted_value = WebKit::core(value);
+    g_return_if_fail(converted_value);
+  }
+  item->setWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
+      converted_value);
+}
+
 gchar* webkit_dom_test_obj_get_script_string_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
@@ -1374,6 +1510,9 @@ enum {
   PROP_WITH_SCRIPT_EXECUTION_CONTEXT_ATTRIBUTE,
   PROP_WITH_SCRIPT_STATE_ATTRIBUTE_RAISES,
   PROP_WITH_SCRIPT_EXECUTION_CONTEXT_ATTRIBUTE_RAISES,
+  PROP_WITH_SCRIPT_EXECUTION_CONTEXT_AND_SCRIPT_STATE_ATTRIBUTE,
+  PROP_WITH_SCRIPT_EXECUTION_CONTEXT_AND_SCRIPT_STATE_ATTRIBUTE_RAISES,
+  PROP_WITH_SCRIPT_EXECUTION_CONTEXT_AND_SCRIPT_STATE_WITH_SPACES_ATTRIBUTE,
   PROP_SCRIPT_STRING_ATTR,
 #if ENABLE(Condition1)
   PROP_CONDITIONAL_ATTR1,
@@ -1702,6 +1841,26 @@ static void webkit_dom_test_obj_get_property(GObject* object,
       WebCore::ExceptionCode ec = 0;
       RefPtr<WebCore::TestObj> ptr =
           coreSelf->withScriptExecutionContextAttributeRaises(ec);
+      g_value_set_object(value, WebKit::kit(ptr.get()));
+      break;
+    }
+    case PROP_WITH_SCRIPT_EXECUTION_CONTEXT_AND_SCRIPT_STATE_ATTRIBUTE: {
+      RefPtr<WebCore::TestObj> ptr =
+          coreSelf->withScriptExecutionContextAndScriptStateAttribute();
+      g_value_set_object(value, WebKit::kit(ptr.get()));
+      break;
+    }
+    case PROP_WITH_SCRIPT_EXECUTION_CONTEXT_AND_SCRIPT_STATE_ATTRIBUTE_RAISES: {
+      WebCore::ExceptionCode ec = 0;
+      RefPtr<WebCore::TestObj> ptr =
+          coreSelf->withScriptExecutionContextAndScriptStateAttributeRaises(ec);
+      g_value_set_object(value, WebKit::kit(ptr.get()));
+      break;
+    }
+    case PROP_WITH_SCRIPT_EXECUTION_CONTEXT_AND_SCRIPT_STATE_WITH_SPACES_ATTRIBUTE: {
+      RefPtr<WebCore::TestObj> ptr =
+          coreSelf
+              ->withScriptExecutionContextAndScriptStateWithSpacesAttribute();
       g_value_set_object(value, WebKit::kit(ptr.get()));
       break;
     }
@@ -2146,6 +2305,46 @@ static void webkit_dom_test_obj_class_init(
                                        stuff here */
                           WEBKIT_TYPE_DOM_TEST_OBJ, /* gobject type */
                           WEBKIT_PARAM_READWRITE));
+  g_object_class_install_property(
+      gobjectClass,
+      PROP_WITH_SCRIPT_EXECUTION_CONTEXT_AND_SCRIPT_STATE_ATTRIBUTE,
+      g_param_spec_object("with-script-execution-context-and-script-state-"
+                          "attribute", /* name */
+                          "test_obj_with-script-execution-context-and-script-"
+                          "state-attribute", /* short description */
+                          "read-write  WebKitDOMTestObj* "
+                          "TestObj.with-script-execution-context-and-script-"
+                          "state-attribute", /* longer - could do with some
+                                                extra doc stuff here */
+                          WEBKIT_TYPE_DOM_TEST_OBJ, /* gobject type */
+                          WEBKIT_PARAM_READWRITE));
+  g_object_class_install_property(
+      gobjectClass,
+      PROP_WITH_SCRIPT_EXECUTION_CONTEXT_AND_SCRIPT_STATE_ATTRIBUTE_RAISES,
+      g_param_spec_object("with-script-execution-context-and-script-state-"
+                          "attribute-raises", /* name */
+                          "test_obj_with-script-execution-context-and-script-"
+                          "state-attribute-raises", /* short description */
+                          "read-write  WebKitDOMTestObj* "
+                          "TestObj.with-script-execution-context-and-script-"
+                          "state-attribute-raises", /* longer - could do with
+                                                       some extra doc stuff here
+                                                       */
+                          WEBKIT_TYPE_DOM_TEST_OBJ, /* gobject type */
+                          WEBKIT_PARAM_READWRITE));
+  g_object_class_install_property(
+      gobjectClass,
+      PROP_WITH_SCRIPT_EXECUTION_CONTEXT_AND_SCRIPT_STATE_WITH_SPACES_ATTRIBUTE,
+      g_param_spec_object(
+          "with-script-execution-context-and-script-state-with-spaces-"
+          "attribute", /* name */
+          "test_obj_with-script-execution-context-and-script-state-with-spaces-"
+          "attribute", /* short description */
+          "read-write  WebKitDOMTestObj* "
+          "TestObj.with-script-execution-context-and-script-state-with-spaces-"
+          "attribute", /* longer - could do with some extra doc stuff here */
+          WEBKIT_TYPE_DOM_TEST_OBJ, /* gobject type */
+          WEBKIT_PARAM_READWRITE));
   g_object_class_install_property(
       gobjectClass, PROP_SCRIPT_STRING_ATTR,
       g_param_spec_string(

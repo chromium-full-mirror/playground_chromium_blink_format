@@ -191,6 +191,23 @@ static const HashTableValue JSTestObjTableValues[] = {
          jsTestObjWithScriptExecutionContextAttributeRaises),
      (intptr_t)setJSTestObjWithScriptExecutionContextAttributeRaises,
      NoIntrinsic},
+    {"withScriptExecutionContextAndScriptStateAttribute", DontDelete,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestObjWithScriptExecutionContextAndScriptStateAttribute),
+     (intptr_t)setJSTestObjWithScriptExecutionContextAndScriptStateAttribute,
+     NoIntrinsic},
+    {"withScriptExecutionContextAndScriptStateAttributeRaises", DontDelete,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestObjWithScriptExecutionContextAndScriptStateAttributeRaises),
+     (intptr_t)
+         setJSTestObjWithScriptExecutionContextAndScriptStateAttributeRaises,
+     NoIntrinsic},
+    {"withScriptExecutionContextAndScriptStateWithSpacesAttribute", DontDelete,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute),
+     (intptr_t)
+         setJSTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute,
+     NoIntrinsic},
     {"scriptStringAttr", DontDelete | ReadOnly,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjScriptStringAttr),
@@ -554,6 +571,20 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
     {"withScriptExecutionContext", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionWithScriptExecutionContext),
+     (intptr_t)0, NoIntrinsic},
+    {"withScriptExecutionContextAndScriptState", DontDelete | JSC::Function,
+     (intptr_t) static_cast<NativeFunction>(
+         jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptState),
+     (intptr_t)0, NoIntrinsic},
+    {"withScriptExecutionContextAndScriptStateObjException",
+     DontDelete | JSC::Function,
+     (intptr_t) static_cast<NativeFunction>(
+         jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptStateObjException),
+     (intptr_t)0, NoIntrinsic},
+    {"withScriptExecutionContextAndScriptStateWithSpaces",
+     DontDelete | JSC::Function,
+     (intptr_t) static_cast<NativeFunction>(
+         jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptStateWithSpaces),
      (intptr_t)0, NoIntrinsic},
     {"methodWithOptionalArg", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
@@ -1053,6 +1084,63 @@ JSValue jsTestObjWithScriptExecutionContextAttributeRaises(ExecState* exec,
   return result;
 }
 
+JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttribute(
+    ExecState* exec,
+    JSValue slotBase,
+    const Identifier&) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  ScriptExecutionContext* scriptContext =
+      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return jsUndefined();
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  JSValue result =
+      toJS(exec, castedThis->globalObject(),
+           WTF::getPtr(impl->withScriptExecutionContextAndScriptStateAttribute(
+               exec, scriptContext)));
+  return result;
+}
+
+JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttributeRaises(
+    ExecState* exec,
+    JSValue slotBase,
+    const Identifier&) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  ExceptionCode ec = 0;
+  ScriptExecutionContext* scriptContext =
+      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return jsUndefined();
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  JSC::JSValue result = toJS(
+      exec, castedThis->globalObject(),
+      WTF::getPtr(impl->withScriptExecutionContextAndScriptStateAttributeRaises(
+          exec, scriptContext, ec)));
+  setDOMException(exec, ec);
+  return result;
+}
+
+JSValue jsTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
+    ExecState* exec,
+    JSValue slotBase,
+    const Identifier&) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  ScriptExecutionContext* scriptContext =
+      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return jsUndefined();
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  JSValue result = toJS(
+      exec, castedThis->globalObject(),
+      WTF::getPtr(
+          impl->withScriptExecutionContextAndScriptStateWithSpacesAttribute(
+              exec, scriptContext)));
+  return result;
+}
+
 JSValue jsTestObjScriptStringAttr(ExecState* exec,
                                   JSValue slotBase,
                                   const Identifier&) {
@@ -1503,6 +1591,53 @@ void setJSTestObjWithScriptExecutionContextAttributeRaises(ExecState* exec,
   impl->setWithScriptExecutionContextAttributeRaises(scriptContext,
                                                      toTestObj(value), ec);
   setDOMException(exec, ec);
+}
+
+void setJSTestObjWithScriptExecutionContextAndScriptStateAttribute(
+    ExecState* exec,
+    JSObject* thisObject,
+    JSValue value) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  ScriptExecutionContext* scriptContext =
+      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return;
+  impl->setWithScriptExecutionContextAndScriptStateAttribute(
+      exec, scriptContext, toTestObj(value));
+}
+
+void setJSTestObjWithScriptExecutionContextAndScriptStateAttributeRaises(
+    ExecState* exec,
+    JSObject* thisObject,
+    JSValue value) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  ExceptionCode ec = 0;
+  ScriptExecutionContext* scriptContext =
+      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return;
+  impl->setWithScriptExecutionContextAndScriptStateAttributeRaises(
+      exec, scriptContext, toTestObj(value), ec);
+  setDOMException(exec, ec);
+}
+
+void setJSTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
+    ExecState* exec,
+    JSObject* thisObject,
+    JSValue value) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  ScriptExecutionContext* scriptContext =
+      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return;
+  impl->setWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
+      exec, scriptContext, toTestObj(value));
 }
 
 #if ENABLE(Condition1)
@@ -2014,6 +2149,74 @@ jsTestObjPrototypeFunctionWithScriptExecutionContext(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   impl->withScriptExecutionContext(scriptContext);
   return JSValue::encode(jsUndefined());
+}
+
+EncodedJSValue JSC_HOST_CALL
+jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptState(
+    ExecState* exec) {
+  JSValue thisValue = exec->hostThisValue();
+  if (!thisValue.inherits(&JSTestObj::s_info))
+    return throwVMTypeError(exec);
+  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  ScriptExecutionContext* scriptContext =
+      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return JSValue::encode(jsUndefined());
+  impl->withScriptExecutionContextAndScriptState(exec, scriptContext);
+  return JSValue::encode(jsUndefined());
+}
+
+EncodedJSValue JSC_HOST_CALL
+jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptStateObjException(
+    ExecState* exec) {
+  JSValue thisValue = exec->hostThisValue();
+  if (!thisValue.inherits(&JSTestObj::s_info))
+    return throwVMTypeError(exec);
+  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  ExceptionCode ec = 0;
+  ScriptExecutionContext* scriptContext =
+      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return JSValue::encode(jsUndefined());
+
+  JSC::JSValue result = toJS(
+      exec, castedThis->globalObject(),
+      WTF::getPtr(impl->withScriptExecutionContextAndScriptStateObjException(
+          exec, scriptContext, ec)));
+  setDOMException(exec, ec);
+  if (exec->hadException())
+    return JSValue::encode(jsUndefined());
+  return JSValue::encode(result);
+}
+
+EncodedJSValue JSC_HOST_CALL
+jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptStateWithSpaces(
+    ExecState* exec) {
+  JSValue thisValue = exec->hostThisValue();
+  if (!thisValue.inherits(&JSTestObj::s_info))
+    return throwVMTypeError(exec);
+  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  ScriptExecutionContext* scriptContext =
+      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return JSValue::encode(jsUndefined());
+
+  JSC::JSValue result =
+      toJS(exec, castedThis->globalObject(),
+           WTF::getPtr(impl->withScriptExecutionContextAndScriptStateWithSpaces(
+               exec, scriptContext)));
+  if (exec->hadException())
+    return JSValue::encode(jsUndefined());
+  return JSValue::encode(result);
 }
 
 EncodedJSValue JSC_HOST_CALL
