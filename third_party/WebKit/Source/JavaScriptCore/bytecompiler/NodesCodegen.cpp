@@ -150,7 +150,7 @@ RegisterID* ThisNode::emitBytecode(BytecodeGenerator& generator,
 // ------------------------------ ResolveNode ----------------------------------
 
 bool ResolveNode::isPure(BytecodeGenerator& generator) const {
-  return generator.isLocal(m_ident);
+  return generator.resolve(m_ident).isStatic();
 }
 
 RegisterID* ResolveNode::emitBytecode(BytecodeGenerator& generator,
@@ -931,7 +931,7 @@ RegisterID* PrefixResolveNode::emitBytecode(BytecodeGenerator& generator,
                                             RegisterID* dst) {
   ResolveResult resolveResult = generator.resolve(m_ident);
   if (RegisterID* local = resolveResult.local()) {
-    if (generator.isLocalConstant(m_ident)) {
+    if (resolveResult.isReadOnly()) {
       if (dst == generator.ignoredResult())
         return 0;
       RefPtr<RegisterID> r0 =
