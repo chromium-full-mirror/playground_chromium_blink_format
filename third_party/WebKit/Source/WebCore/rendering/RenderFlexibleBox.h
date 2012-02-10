@@ -51,7 +51,10 @@ class RenderFlexibleBox : public RenderBlock {
   bool isHorizontalFlow() const;
 
  private:
-  class TreeOrderIterator;
+  struct FlexOrderHashTraits;
+  typedef HashSet<int, DefaultHash<int>::Hash, FlexOrderHashTraits>
+      FlexOrderHashSet;
+
   class FlexOrderIterator;
   typedef WTF::HashMap<const RenderBox*, LayoutUnit> InflexibleFlexItemSize;
   typedef WTF::Vector<RenderBox*> OrderedFlexItemList;
@@ -98,7 +101,7 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit availableAlignmentSpaceForChild(RenderBox*);
   LayoutUnit marginBoxAscent(RenderBox*);
 
-  void computeMainAxisPreferredSizes(bool relayoutChildren, TreeOrderIterator&);
+  void computeMainAxisPreferredSizes(bool relayoutChildren, FlexOrderHashSet&);
   void computeFlexOrder(FlexOrderIterator&,
                         OrderedFlexItemList& orderedChildren,
                         LayoutUnit& preferredMainAxisExtent,
