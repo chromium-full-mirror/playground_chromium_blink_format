@@ -54,6 +54,7 @@ class RenderFlexibleBox : public RenderBlock {
   class TreeOrderIterator;
   class FlexOrderIterator;
   typedef WTF::HashMap<const RenderBox*, LayoutUnit> InflexibleFlexItemSize;
+  typedef WTF::Vector<RenderBox*> OrderedFlexItemList;
 
   bool hasOrthogonalFlow(RenderBox* child) const;
   bool isColumnFlow() const;
@@ -97,12 +98,13 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit availableAlignmentSpaceForChild(RenderBox*);
   LayoutUnit marginBoxAscent(RenderBox*);
 
-  void computeMainAxisPreferredSizes(bool relayoutChildren,
-                                     TreeOrderIterator&,
-                                     WTF::Vector<LayoutUnit>&,
-                                     float& totalPositiveFlexibility,
-                                     float& totalNegativeFlexibility);
-  bool runFreeSpaceAllocationAlgorithm(FlexOrderIterator&,
+  void computeMainAxisPreferredSizes(bool relayoutChildren, TreeOrderIterator&);
+  void computeFlexOrder(FlexOrderIterator&,
+                        OrderedFlexItemList& orderedChildren,
+                        LayoutUnit& preferredMainAxisExtent,
+                        float& totalPositiveFlexibility,
+                        float& totalNegativeFlexibility);
+  bool runFreeSpaceAllocationAlgorithm(const OrderedFlexItemList&,
                                        LayoutUnit& availableFreeSpace,
                                        float& totalPositiveFlexibility,
                                        float& totalNegativeFlexibility,
@@ -112,15 +114,15 @@ class RenderFlexibleBox : public RenderBlock {
   void prepareChildForPositionedLayout(RenderBox* child,
                                        LayoutUnit mainAxisOffset,
                                        LayoutUnit crossAxisOffset);
-  void layoutAndPlaceChildren(FlexOrderIterator&,
+  void layoutAndPlaceChildren(const OrderedFlexItemList&,
                               const WTF::Vector<LayoutUnit>& childSizes,
                               LayoutUnit availableFreeSpace,
                               float totalPositiveFlexibility);
-  void layoutColumnReverse(FlexOrderIterator&,
+  void layoutColumnReverse(const OrderedFlexItemList&,
                            const WTF::Vector<LayoutUnit>& childSizes,
                            LayoutUnit availableFreeSpace,
                            float totalPositiveFlexibility);
-  void alignChildren(FlexOrderIterator&, LayoutUnit maxAscent);
+  void alignChildren(const OrderedFlexItemList&, LayoutUnit maxAscent);
 };
 
 }  // namespace WebCore
