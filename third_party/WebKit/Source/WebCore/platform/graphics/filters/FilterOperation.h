@@ -82,10 +82,28 @@ class FilterOperation : public RefCounted<FilterOperation> {
     return o.getOperationType() == m_type;
   }
 
+  virtual bool isDefault() const { return false; }
+
  protected:
   FilterOperation(OperationType type) : m_type(type) {}
 
   OperationType m_type;
+};
+
+class DefaultFilterOperation : public FilterOperation {
+ public:
+  static PassRefPtr<DefaultFilterOperation> create(OperationType type) {
+    return adoptRef(new DefaultFilterOperation(type));
+  }
+
+ private:
+  virtual bool operator==(const FilterOperation& o) const {
+    return isSameType(o);
+  }
+
+  virtual bool isDefault() const { return true; }
+
+  DefaultFilterOperation(OperationType type) : FilterOperation(type) {}
 };
 
 class PassthroughFilterOperation : public FilterOperation {

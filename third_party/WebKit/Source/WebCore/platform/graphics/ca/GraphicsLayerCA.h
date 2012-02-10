@@ -219,13 +219,19 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
                                               const String& animationName,
                                               double timeOffset,
                                               const IntSize& boxSize);
+#if ENABLE(CSS_FILTERS)
+  bool createFilterAnimationsFromKeyframes(const KeyframeValueList&,
+                                           const Animation*,
+                                           const String& animationName,
+                                           double timeOffset);
+#endif
 
   // Return autoreleased animation (use RetainPtr?)
   PassRefPtr<PlatformCAAnimation> createBasicAnimation(const Animation*,
-                                                       AnimatedPropertyID,
+                                                       const String& keyPath,
                                                        bool additive);
   PassRefPtr<PlatformCAAnimation> createKeyframeAnimation(const Animation*,
-                                                          AnimatedPropertyID,
+                                                          const String&,
                                                           bool additive);
   void setupAnimation(PlatformCAAnimation*, const Animation*, bool additive);
 
@@ -253,6 +259,20 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
                                       TransformOperation::OperationType,
                                       bool isMatrixAnimation,
                                       const IntSize& boxSize);
+
+#if ENABLE(CSS_FILTERS)
+  bool setFilterAnimationEndpoints(const KeyframeValueList&,
+                                   const Animation*,
+                                   PlatformCAAnimation*,
+                                   int functionIndex,
+                                   int internalFilterPropertyIndex);
+  bool setFilterAnimationKeyframes(const KeyframeValueList&,
+                                   const Animation*,
+                                   PlatformCAAnimation*,
+                                   int functionIndex,
+                                   int internalFilterPropertyIndex,
+                                   FilterOperation::OperationType);
+#endif
 
   bool animationIsRunning(const String& animationName) const {
     return m_runningAnimations.find(animationName) != m_runningAnimations.end();
@@ -413,10 +433,9 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
                                        const String& animationIdentifier,
                                        PlatformCALayer* fromLayer,
                                        PlatformCALayer* toLayer);
-  void moveOrCopyAnimationsForProperty(MoveOrCopy,
-                                       AnimatedPropertyID,
-                                       PlatformCALayer* fromLayer,
-                                       PlatformCALayer* toLayer);
+  void moveOrCopyAnimations(MoveOrCopy,
+                            PlatformCALayer* fromLayer,
+                            PlatformCALayer* toLayer);
 
   bool appendToUncommittedAnimations(const KeyframeValueList&,
                                      const TransformOperations*,
@@ -426,6 +445,14 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
                                      int animationIndex,
                                      double timeOffset,
                                      bool isMatrixAnimation);
+#if ENABLE(CSS_FILTERS)
+  bool appendToUncommittedAnimations(const KeyframeValueList&,
+                                     const FilterOperation*,
+                                     const Animation*,
+                                     const String& animationName,
+                                     int animationIndex,
+                                     double timeOffset);
+#endif
 
   enum LayerChange {
     NoChange = 0,
