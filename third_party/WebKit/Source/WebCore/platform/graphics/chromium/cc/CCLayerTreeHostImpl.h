@@ -135,6 +135,11 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient {
   // draw cycle.
   void setFullRootLayerDamage();
 
+  void startPageScaleAnimation(const IntSize& tragetPosition,
+                               bool useAnchor,
+                               float scale,
+                               double durationSec);
+
  protected:
   CCLayerTreeHostImpl(const CCSettings&, CCLayerTreeHostImplClient*);
   CCLayerTreeHostImplClient* m_client;

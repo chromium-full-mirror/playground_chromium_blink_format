@@ -42,6 +42,7 @@
 namespace WebCore {
 
 class IntRect;
+class IntSize;
 class KURL;
 class ResourceError;
 class ResourceRequest;
@@ -75,6 +76,10 @@ struct CrossThreadCopierBase<false, false, ThreadableLoaderOptions>
 template <>
 struct CrossThreadCopierBase<false, false, IntRect>
     : public CrossThreadCopierPassThrough<IntRect> {};
+
+template <>
+struct CrossThreadCopierBase<false, false, IntSize>
+    : public CrossThreadCopierPassThrough<IntSize> {};
 
 // Custom copy methods.
 template <typename T>
