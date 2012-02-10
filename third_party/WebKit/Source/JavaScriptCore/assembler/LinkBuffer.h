@@ -77,7 +77,12 @@ class LinkBuffer {
 
  public:
   LinkBuffer(JSGlobalData& globalData, MacroAssembler* masm, void* ownerUID)
-      : m_size(0),
+      : m_size(0)
+#if ENABLE(BRANCH_COMPACTION)
+        ,
+        m_initialSize(0)
+#endif
+        ,
         m_code(0),
         m_assembler(masm),
         m_globalData(&globalData)
@@ -211,14 +216,14 @@ class LinkBuffer {
     m_size = m_assembler->m_assembler.codeSize();
     ASSERT(m_code);
 #else
-    size_t initialSize = m_assembler->m_assembler.codeSize();
+    m_initialSize = m_assembler->m_assembler.codeSize();
     m_executableMemory = m_globalData->executableAllocator.allocate(
-        *m_globalData, initialSize, ownerUID);
+        *m_globalData, m_initialSize, ownerUID);
     if (!m_executableMemory)
       return;
     m_code = (uint8_t*)m_executableMemory->start();
     ASSERT(m_code);
-    ExecutableAllocator::makeWritable(m_code, initialSize);
+    ExecutableAllocator::makeWritable(m_code, m_initialSize);
     uint8_t* inData = (uint8_t*)m_assembler->unlinkedCode();
     uint8_t* outData = reinterpret_cast<uint8_t*>(m_code);
     int readPtr = 0;
@@ -270,8 +275,8 @@ class LinkBuffer {
       jumpsToLink[i].setFrom(writePtr);
     }
     // Copy everything after the last jump
-    memcpy(outData + writePtr, inData + readPtr, initialSize - readPtr);
-    m_assembler->recordLinkOffsets(readPtr, initialSize, readPtr - writePtr);
+    memcpy(outData + writePtr, inData + readPtr, m_initialSize - readPtr);
+    m_assembler->recordLinkOffsets(readPtr, m_initialSize, readPtr - writePtr);
 
     for (unsigned i = 0; i < jumpCount; ++i) {
       uint8_t* location = outData + jumpsToLink[i].from();
@@ -281,11 +286,11 @@ class LinkBuffer {
     }
 
     jumpsToLink.clear();
-    m_size = writePtr + initialSize - readPtr;
+    m_size = writePtr + m_initialSize - readPtr;
     m_executableMemory->shrink(m_size);
 
 #if DUMP_LINK_STATISTICS
-    dumpLinkStatistics(m_code, initialSize, m_size);
+    dumpLinkStatistics(m_code, m_initialSize, m_size);
 #endif
 #if DUMP_CODE
     dumpCode(m_code, m_size);
@@ -299,7 +304,11 @@ class LinkBuffer {
     m_completed = true;
 #endif
 
+#if ENABLE(BRANCH_COMPACTION)
+    ExecutableAllocator::makeExecutable(code(), m_initialSize);
+#else
     ExecutableAllocator::makeExecutable(code(), m_size);
+#endif
     ExecutableAllocator::cacheFlush(code(), m_size);
   }
 
@@ -355,6 +364,9 @@ class LinkBuffer {
 
   RefPtr<ExecutableMemoryHandle> m_executableMemory;
   size_t m_size;
+#if ENABLE(BRANCH_COMPACTION)
+  size_t m_initialSize;
+#endif
   void* m_code;
   MacroAssembler* m_assembler;
   JSGlobalData* m_globalData;
