@@ -44,6 +44,7 @@
 @class DOMc;
 @class DOMd;
 @class DOMe;
+@class DOMlog;
 @class NSString;
 @protocol DOMEventListener;
 
@@ -138,9 +139,6 @@ enum {
 - (DOMTestObj*)withScriptExecutionContextAndScriptStateWithSpacesAttribute;
 - (void)setWithScriptExecutionContextAndScriptStateWithSpacesAttribute:
     (DOMTestObj*)newWithScriptExecutionContextAndScriptStateWithSpacesAttribute;
-- (DOMTestObj*)withScriptArgumentsAndCallStackAttribute;
-- (void)setWithScriptArgumentsAndCallStackAttribute:
-    (DOMTestObj*)newWithScriptArgumentsAndCallStackAttribute;
 - (NSString*)scriptStringAttr;
 #if ENABLE(Condition1)
 - (int)conditionalAttr1;
@@ -199,6 +197,7 @@ enum {
 - (void)customMethodWithArgs:(int)intArg
                       strArg:(NSString*)strArg
                       objArg:(DOMTestObj*)objArg;
+- (void)customArgsAndException:(DOMlog*)intArg;
 - (void)addEventListener:(NSString*)type
                 listener:(id<DOMEventListener>)listener
               useCapture:(BOOL)useCapture;
@@ -213,7 +212,6 @@ enum {
 - (void)withScriptExecutionContextAndScriptState;
 - (DOMTestObj*)withScriptExecutionContextAndScriptStateObjException;
 - (DOMTestObj*)withScriptExecutionContextAndScriptStateWithSpaces;
-- (void)withScriptArgumentsAndCallStack;
 - (void)methodWithOptionalArg:(int)opt;
 - (void)methodWithNonOptionalArgAndOptionalArg:(int)nonOpt opt:(int)opt;
 - (void)methodWithNonOptionalArgAndTwoOptionalArgs:(int)nonOpt

@@ -236,6 +236,8 @@ jsTestObjPrototypeFunctionCustomMethod(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionCustomMethodWithArgs(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
+jsTestObjPrototypeFunctionCustomArgsAndException(JSC::ExecState*);
+JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionAddEventListener(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionRemoveEventListener(JSC::ExecState*);
@@ -258,8 +260,6 @@ jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptStateObjException(
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptStateWithSpaces(
     JSC::ExecState*);
-JSC::EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionWithScriptArgumentsAndCallStack(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionMethodWithOptionalArg(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
@@ -499,13 +499,6 @@ void setJSTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
     JSC::ExecState*,
     JSC::JSObject*,
     JSC::JSValue);
-JSC::JSValue jsTestObjWithScriptArgumentsAndCallStackAttribute(
-    JSC::ExecState*,
-    JSC::JSValue,
-    const JSC::Identifier&);
-void setJSTestObjWithScriptArgumentsAndCallStackAttribute(JSC::ExecState*,
-                                                          JSC::JSObject*,
-                                                          JSC::JSValue);
 JSC::JSValue jsTestObjScriptStringAttr(JSC::ExecState*,
                                        JSC::JSValue,
                                        const JSC::Identifier&);
