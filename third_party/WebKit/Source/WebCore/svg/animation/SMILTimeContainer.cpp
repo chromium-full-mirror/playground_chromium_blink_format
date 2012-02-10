@@ -212,7 +212,7 @@ String SMILTimeContainer::baseValueFor(ElementAttributePair key) {
   if (SVGAnimationElement::isTargetAttributeCSSProperty(targetElement,
                                                         attributeName))
     baseValue =
-        computedStyle(targetElement)
+        CSSComputedStyleDeclaration::create(targetElement)
             ->getPropertyValue(cssPropertyID(attributeName.localName()));
   else
     baseValue = targetElement->getAttribute(attributeName);

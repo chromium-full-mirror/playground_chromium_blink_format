@@ -480,8 +480,8 @@ HTMLElement* ApplyStyleCommand::splitAncestorsWithUnicodeBidi(
   Node* nextHighestAncestorWithUnicodeBidi = 0;
   int highestAncestorUnicodeBidi = 0;
   for (Node* n = node->parentNode(); n != block; n = n->parentNode()) {
-    int unicodeBidi =
-        getIdentifierValue(computedStyle(n).get(), CSSPropertyUnicodeBidi);
+    int unicodeBidi = getIdentifierValue(
+        CSSComputedStyleDeclaration::create(n).get(), CSSPropertyUnicodeBidi);
     if (unicodeBidi && unicodeBidi != CSSValueNormal) {
       highestAncestorUnicodeBidi = unicodeBidi;
       nextHighestAncestorWithUnicodeBidi = highestAncestorWithUnicodeBidi;
@@ -537,8 +537,9 @@ void ApplyStyleCommand::removeEmbeddingUpToEnclosingBlock(
       continue;
 
     StyledElement* element = static_cast<StyledElement*>(n);
-    int unicodeBidi = getIdentifierValue(computedStyle(element).get(),
-                                         CSSPropertyUnicodeBidi);
+    int unicodeBidi =
+        getIdentifierValue(CSSComputedStyleDeclaration::create(element).get(),
+                           CSSPropertyUnicodeBidi);
     if (!unicodeBidi || unicodeBidi == CSSValueNormal)
       continue;
 
@@ -569,8 +570,8 @@ void ApplyStyleCommand::removeEmbeddingUpToEnclosingBlock(
 static Node* highestEmbeddingAncestor(Node* startNode, Node* enclosingNode) {
   for (Node* n = startNode; n && n != enclosingNode; n = n->parentNode()) {
     if (n->isHTMLElement() &&
-        getIdentifierValue(computedStyle(n).get(), CSSPropertyUnicodeBidi) ==
-            CSSValueEmbed)
+        getIdentifierValue(CSSComputedStyleDeclaration::create(n).get(),
+                           CSSPropertyUnicodeBidi) == CSSValueEmbed)
       return n;
   }
 
@@ -1620,7 +1621,8 @@ float ApplyStyleCommand::computedFontSize(Node* node) {
   if (!node)
     return 0;
 
-  RefPtr<CSSComputedStyleDeclaration> style = computedStyle(node);
+  RefPtr<CSSComputedStyleDeclaration> style =
+      CSSComputedStyleDeclaration::create(node);
   if (!style)
     return 0;
 

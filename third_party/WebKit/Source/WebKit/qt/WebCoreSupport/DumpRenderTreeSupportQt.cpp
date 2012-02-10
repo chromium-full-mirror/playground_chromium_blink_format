@@ -650,7 +650,7 @@ QVariantMap DumpRenderTreeSupportQt::computedStyleIncludingVisitedInfo(
     return res;
 
   RefPtr<WebCore::CSSComputedStyleDeclaration> computedStyleDeclaration =
-      computedStyle(webElement, true);
+      CSSComputedStyleDeclaration::create(webElement, true);
   CSSStyleDeclaration* style = static_cast<WebCore::CSSStyleDeclaration*>(
       computedStyleDeclaration.get());
   for (unsigned i = 0; i < style->length(); i++) {

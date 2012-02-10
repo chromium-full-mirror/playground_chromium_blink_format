@@ -1314,7 +1314,7 @@ PassRefPtr<CSSStyleDeclaration> DOMWindow::getComputedStyle(
   if (!elt)
     return 0;
 
-  return computedStyle(elt, false, pseudoElt);
+  return CSSComputedStyleDeclaration::create(elt, false, pseudoElt);
 }
 
 PassRefPtr<CSSRuleList> DOMWindow::getMatchedCSSRules(

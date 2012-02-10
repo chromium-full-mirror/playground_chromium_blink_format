@@ -390,7 +390,7 @@ void EditingStyle::init(Node* node, PropertiesToInclude propertiesToInclude) {
     node = node->parentNode();
 
   RefPtr<CSSComputedStyleDeclaration> computedStyleAtPosition =
-      computedStyle(node);
+      CSSComputedStyleDeclaration::create(node);
   m_mutableStyle =
       propertiesToInclude == AllProperties && computedStyleAtPosition
           ? computedStyleAtPosition->copy()
@@ -586,9 +586,10 @@ void EditingStyle::removeStyleAddedByNode(Node* node) {
   if (!node || !node->parentNode())
     return;
   RefPtr<StylePropertySet> parentStyle = editingStyleFromComputedStyle(
-      computedStyle(node->parentNode()), AllEditingProperties);
-  RefPtr<StylePropertySet> nodeStyle =
-      editingStyleFromComputedStyle(computedStyle(node), AllEditingProperties);
+      CSSComputedStyleDeclaration::create(node->parentNode()),
+      AllEditingProperties);
+  RefPtr<StylePropertySet> nodeStyle = editingStyleFromComputedStyle(
+      CSSComputedStyleDeclaration::create(node), AllEditingProperties);
   nodeStyle->removeEquivalentProperties(
       parentStyle->ensureCSSStyleDeclaration());
   m_mutableStyle->removeEquivalentProperties(
@@ -600,9 +601,10 @@ void EditingStyle::removeStyleConflictingWithStyleOfNode(Node* node) {
     return;
 
   RefPtr<StylePropertySet> parentStyle = editingStyleFromComputedStyle(
-      computedStyle(node->parentNode()), AllEditingProperties);
-  RefPtr<StylePropertySet> nodeStyle =
-      editingStyleFromComputedStyle(computedStyle(node), AllEditingProperties);
+      CSSComputedStyleDeclaration::create(node->parentNode()),
+      AllEditingProperties);
+  RefPtr<StylePropertySet> nodeStyle = editingStyleFromComputedStyle(
+      CSSComputedStyleDeclaration::create(node), AllEditingProperties);
   nodeStyle->removeEquivalentProperties(
       parentStyle->ensureCSSStyleDeclaration());
 
@@ -679,7 +681,8 @@ TriState EditingStyle::triStateOfStyle(
   TriState state = FalseTriState;
   for (Node* node = selection.start().deprecatedNode(); node;
        node = node->traverseNextNode()) {
-    RefPtr<CSSComputedStyleDeclaration> nodeStyle = computedStyle(node);
+    RefPtr<CSSComputedStyleDeclaration> nodeStyle =
+        CSSComputedStyleDeclaration::create(node);
     if (nodeStyle) {
       TriState nodeState = triStateOfStyle(
           nodeStyle.get(), node->isTextNode()
@@ -901,7 +904,8 @@ bool EditingStyle::extractConflictingImplicitStyleOfAttributes(
 
 bool EditingStyle::styleIsPresentInComputedStyleOfNode(Node* node) const {
   return !m_mutableStyle ||
-         getPropertiesNotIn(m_mutableStyle.get(), computedStyle(node).get())
+         getPropertiesNotIn(m_mutableStyle.get(),
+                            CSSComputedStyleDeclaration::create(node).get())
              ->isEmpty();
 }
 
@@ -1211,7 +1215,7 @@ void EditingStyle::mergeStyleFromRulesForSerialization(StyledElement* element) {
   // FIXME: There are others like this, see <rdar://problem/5195123> Slashdot
   // copy/paste fidelity problem
   RefPtr<CSSComputedStyleDeclaration> computedStyleForElement =
-      computedStyle(element);
+      CSSComputedStyleDeclaration::create(element);
   RefPtr<StylePropertySet> fromComputedStyle = StylePropertySet::create();
   {
     unsigned propertyCount = m_mutableStyle->propertyCount();
@@ -1713,7 +1717,8 @@ bool hasTransparentBackgroundColor(StylePropertySet* style) {
 
 PassRefPtr<CSSValue> backgroundColorInEffect(Node* node) {
   for (Node* ancestor = node; ancestor; ancestor = ancestor->parentNode()) {
-    RefPtr<CSSComputedStyleDeclaration> ancestorStyle = computedStyle(ancestor);
+    RefPtr<CSSComputedStyleDeclaration> ancestorStyle =
+        CSSComputedStyleDeclaration::create(ancestor);
     if (!hasTransparentBackgroundColor(ancestorStyle.get()))
       return ancestorStyle->getPropertyCSSValue(CSSPropertyBackgroundColor);
   }

@@ -1642,8 +1642,8 @@ static bool isClickableElement(Element* element, RefPtr<NodeList> list) {
          element->webkitMatchesSelector(
              "a,*:link,*:visited,*[role=button],button,input,select,label",
              ec) ||
-         computedStyle(element)->getPropertyValue(cssPropertyID("cursor")) ==
-             "pointer";
+         CSSComputedStyleDeclaration::create(element)->getPropertyValue(
+             cssPropertyID("cursor")) == "pointer";
 }
 
 static bool isValidFrameOwner(Element* element) {

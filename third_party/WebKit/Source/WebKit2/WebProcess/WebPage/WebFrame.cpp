@@ -662,7 +662,8 @@ JSValueRef WebFrame::computedStyleIncludingVisitedInfo(JSObjectRef element) {
     return JSValueMakeUndefined(toRef(exec));
 
   RefPtr<CSSComputedStyleDeclaration> style =
-      computedStyle(static_cast<JSElement*>(toJS(element))->impl(), true);
+      CSSComputedStyleDeclaration::create(
+          static_cast<JSElement*>(toJS(element))->impl(), true);
 
   JSLock lock(SilenceAssertionsOnly);
   return toRef(exec, toJS(exec, globalObject, style.get()));

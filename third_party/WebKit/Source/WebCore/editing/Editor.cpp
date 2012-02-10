@@ -548,7 +548,8 @@ WritingDirection Editor::textDirectionForSelection(
       if (!n->isStyledElement())
         continue;
 
-      RefPtr<CSSComputedStyleDeclaration> style = computedStyle(n);
+      RefPtr<CSSComputedStyleDeclaration> style =
+          CSSComputedStyleDeclaration::create(n);
       RefPtr<CSSValue> unicodeBidi =
           style->getPropertyCSSValue(CSSPropertyUnicodeBidi);
       if (!unicodeBidi || !unicodeBidi->isPrimitiveValue())
@@ -586,7 +587,8 @@ WritingDirection Editor::textDirectionForSelection(
     if (!node->isStyledElement())
       continue;
 
-    RefPtr<CSSComputedStyleDeclaration> style = computedStyle(node);
+    RefPtr<CSSComputedStyleDeclaration> style =
+        CSSComputedStyleDeclaration::create(node);
     RefPtr<CSSValue> unicodeBidi =
         style->getPropertyCSSValue(CSSPropertyUnicodeBidi);
     if (!unicodeBidi || !unicodeBidi->isPrimitiveValue())

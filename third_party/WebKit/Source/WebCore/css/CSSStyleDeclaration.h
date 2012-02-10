@@ -35,11 +35,15 @@ class StyledElement;
 
 typedef int ExceptionCode;
 
-class CSSStyleDeclaration : public RefCounted<CSSStyleDeclaration> {
+class CSSStyleDeclaration {
   WTF_MAKE_NONCOPYABLE(CSSStyleDeclaration);
+  WTF_MAKE_FAST_ALLOCATED;
 
  public:
   virtual ~CSSStyleDeclaration() {}
+
+  virtual void ref() = 0;
+  virtual void deref() = 0;
 
   virtual CSSRule* parentRule() const = 0;
   virtual String cssText() const = 0;

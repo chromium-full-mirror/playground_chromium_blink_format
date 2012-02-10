@@ -604,7 +604,7 @@ void InspectorCSSAgent::getComputedStyleForNode(
       element, forcedPseudoClasses ? forcedPseudoClasses->get() : 0);
 
   RefPtr<CSSComputedStyleDeclaration> computedStyleInfo =
-      computedStyle(element, true);
+      CSSComputedStyleDeclaration::create(element, true);
   RefPtr<InspectorStyle> inspectorStyle =
       InspectorStyle::create(InspectorCSSId(), computedStyleInfo, 0);
   style = inspectorStyle->buildArrayForComputedStyle();

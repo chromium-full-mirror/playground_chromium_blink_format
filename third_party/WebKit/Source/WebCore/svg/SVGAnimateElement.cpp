@@ -60,7 +60,7 @@ static inline void getPropertyValue(SVGElement* svgParent,
                                     const QualifiedName& attributeName,
                                     String& value) {
   ASSERT(svgParent->isStyled());
-  value = computedStyle(svgParent)->getPropertyValue(
+  value = CSSComputedStyleDeclaration::create(svgParent)->getPropertyValue(
       cssPropertyID(attributeName.localName()));
 }
 
