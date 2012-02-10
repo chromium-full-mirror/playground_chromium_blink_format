@@ -135,14 +135,7 @@ class JSArray : public JSNonFinalObject {
 
   static void finalize(JSCell*);
 
-  static JSArray* create(JSGlobalData& globalData,
-                         Structure* structure,
-                         unsigned initialLength = 0) {
-    JSArray* array = new (NotNull, allocateCell<JSArray>(globalData.heap))
-        JSArray(globalData, structure);
-    array->finishCreation(globalData, initialLength);
-    return array;
-  }
+  static JSArray* create(JSGlobalData&, Structure*, unsigned initialLength = 0);
 
   // tryCreateUninitialized is used for fast construction of arrays whose size
   // and
@@ -153,13 +146,9 @@ class JSArray : public JSNonFinalObject {
   //   initialLength.
   //   - called 'completeInitialization' after all properties have been
   //   initialized.
-  static JSArray* tryCreateUninitialized(JSGlobalData& globalData,
-                                         Structure* structure,
-                                         unsigned initialLength) {
-    JSArray* array = new (NotNull, allocateCell<JSArray>(globalData.heap))
-        JSArray(globalData, structure);
-    return array->tryFinishCreationUninitialized(globalData, initialLength);
-  }
+  static JSArray* tryCreateUninitialized(JSGlobalData&,
+                                         Structure*,
+                                         unsigned initialLength);
 
   JS_EXPORT_PRIVATE static bool defineOwnProperty(JSObject*,
                                                   ExecState*,
@@ -344,6 +333,23 @@ class JSArray : public JSNonFinalObject {
   void* m_subclassData;  // A JSArray subclass can use this to fill the vector
                          // lazily.
 };
+
+inline JSArray* JSArray::create(JSGlobalData& globalData,
+                                Structure* structure,
+                                unsigned initialLength) {
+  JSArray* array = new (NotNull, allocateCell<JSArray>(globalData.heap))
+      JSArray(globalData, structure);
+  array->finishCreation(globalData, initialLength);
+  return array;
+}
+
+inline JSArray* JSArray::tryCreateUninitialized(JSGlobalData& globalData,
+                                                Structure* structure,
+                                                unsigned initialLength) {
+  JSArray* array = new (NotNull, allocateCell<JSArray>(globalData.heap))
+      JSArray(globalData, structure);
+  return array->tryFinishCreationUninitialized(globalData, initialLength);
+}
 
 JSArray* asArray(JSValue);
 

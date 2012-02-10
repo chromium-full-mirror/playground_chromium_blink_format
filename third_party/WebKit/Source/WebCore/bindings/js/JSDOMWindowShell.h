@@ -61,7 +61,10 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
   static JSDOMWindowShell* create(PassRefPtr<DOMWindow> window,
                                   JSC::Structure* structure,
                                   DOMWrapperWorld* world) {
-    JSDOMWindowShell* shell = new JSDOMWindowShell(structure, world);
+    JSC::Heap& heap = JSDOMWindow::commonJSGlobalData()->heap;
+    JSDOMWindowShell* shell =
+        new (NotNull, JSC::allocateCell<JSDOMWindowShell>(heap))
+            JSDOMWindowShell(structure, world);
     shell->finishCreation(*world->globalData(), window);
     return shell;
   }
@@ -80,7 +83,6 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
   void finishCreation(JSC::JSGlobalData&, PassRefPtr<DOMWindow>);
 
  private:
-  void* operator new(size_t);
   static const unsigned StructureFlags = JSC::OverridesGetOwnPropertySlot |
                                          JSC::OverridesGetPropertyNames |
                                          Base::StructureFlags;

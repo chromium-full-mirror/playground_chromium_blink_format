@@ -90,8 +90,6 @@ class JSObject : public JSCell {
  public:
   typedef JSCell Base;
 
-  JS_EXPORT_PRIVATE static void destroy(JSCell*);
-
   JS_EXPORT_PRIVATE static void visitChildren(JSCell*, SlotVisitor&);
 
   JS_EXPORT_PRIVATE static UString className(const JSObject*);
@@ -427,8 +425,6 @@ class JSNonFinalObject : public JSObject {
                              TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
-  JS_EXPORT_PRIVATE static void destroy(JSCell*);
-
  protected:
   explicit JSNonFinalObject(JSGlobalData& globalData, Structure* structure)
       : JSObject(globalData, structure, m_inlineStorage) {}
@@ -446,6 +442,8 @@ class JSNonFinalObject : public JSObject {
   WriteBarrier<Unknown> m_inlineStorage[JSNonFinalObject_inlineStorageCapacity];
 };
 
+class JSFinalObject;
+
 // JSFinalObject is a type of JSObject that contains sufficent internal
 // storage to fully make use of the colloctor cell containing it.
 class JSFinalObject : public JSObject {
@@ -454,14 +452,7 @@ class JSFinalObject : public JSObject {
  public:
   typedef JSObject Base;
 
-  static JSFinalObject* create(ExecState* exec, Structure* structure) {
-    JSFinalObject* finalObject =
-        new (NotNull, allocateCell<JSFinalObject>(*exec->heap()))
-            JSFinalObject(exec->globalData(), structure);
-    finalObject->finishCreation(exec->globalData());
-    return finalObject;
-  }
-
+  static JSFinalObject* create(ExecState*, Structure*);
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
                                     JSValue prototype) {
@@ -481,8 +472,6 @@ class JSFinalObject : public JSObject {
     ASSERT(classInfo());
   }
 
-  static void destroy(JSCell*);
-
  private:
   explicit JSFinalObject(JSGlobalData& globalData, Structure* structure)
       : JSObject(globalData, structure, m_inlineStorage) {}
@@ -492,6 +481,15 @@ class JSFinalObject : public JSObject {
   WriteBarrierBase<Unknown>
       m_inlineStorage[JSFinalObject_inlineStorageCapacity];
 };
+
+inline JSFinalObject* JSFinalObject::create(ExecState* exec,
+                                            Structure* structure) {
+  JSFinalObject* finalObject =
+      new (NotNull, allocateCell<JSFinalObject>(*exec->heap()))
+          JSFinalObject(exec->globalData(), structure);
+  finalObject->finishCreation(exec->globalData());
+  return finalObject;
+}
 
 inline bool isJSFinalObject(JSCell* cell) {
   return cell->classInfo() == &JSFinalObject::s_info;

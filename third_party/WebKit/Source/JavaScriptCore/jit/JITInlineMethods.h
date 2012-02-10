@@ -435,12 +435,17 @@ ALWAYS_INLINE bool JIT::isOperandConstantImmediateChar(unsigned src) {
          asString(getConstantOperand(src).asCell())->length() == 1;
 }
 
-template <typename ClassType, typename StructureType>
+template <typename ClassType, bool destructor, typename StructureType>
 inline void JIT::emitAllocateBasicJSObject(StructureType structure,
                                            RegisterID result,
                                            RegisterID storagePtr) {
-  MarkedAllocator* allocator =
-      &m_globalData->heap.allocatorForObject(sizeof(ClassType));
+  MarkedAllocator* allocator = 0;
+  if (destructor)
+    allocator =
+        &m_globalData->heap.allocatorForObjectWithDestructor(sizeof(ClassType));
+  else
+    allocator = &m_globalData->heap.allocatorForObjectWithoutDestructor(
+        sizeof(ClassType));
   loadPtr(&allocator->m_firstFreeCell, result);
   addSlowCase(branchTestPtr(Zero, result));
 
@@ -467,14 +472,15 @@ template <typename T>
 inline void JIT::emitAllocateJSFinalObject(T structure,
                                            RegisterID result,
                                            RegisterID scratch) {
-  emitAllocateBasicJSObject<JSFinalObject>(structure, result, scratch);
+  emitAllocateBasicJSObject<JSFinalObject, false, T>(structure, result,
+                                                     scratch);
 }
 
 inline void JIT::emitAllocateJSFunction(FunctionExecutable* executable,
                                         RegisterID scopeChain,
                                         RegisterID result,
                                         RegisterID storagePtr) {
-  emitAllocateBasicJSObject<JSFunction>(
+  emitAllocateBasicJSObject<JSFunction, true>(
       TrustedImmPtr(m_codeBlock->globalObject()->namedFunctionStructure()),
       result, storagePtr);
 

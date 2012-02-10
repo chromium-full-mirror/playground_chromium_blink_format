@@ -1855,7 +1855,8 @@ class SpeculativeJIT {
                                  GPRReg scratchGPR,
                                  MacroAssembler::JumpList& slowPath) {
     MarkedAllocator* allocator =
-        &m_jit.globalData()->heap.allocatorForObject(sizeof(JSFinalObject));
+        &m_jit.globalData()->heap.allocatorForObjectWithoutDestructor(
+            sizeof(JSFinalObject));
 
     m_jit.loadPtr(&allocator->m_firstFreeCell, resultGPR);
     slowPath.append(m_jit.branchTestPtr(MacroAssembler::Zero, resultGPR));

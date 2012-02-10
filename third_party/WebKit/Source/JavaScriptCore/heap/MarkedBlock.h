@@ -95,8 +95,11 @@ class MarkedBlock : public HeapBlock {
     void returnValue() {}
   };
 
-  static MarkedBlock* create(Heap*, size_t cellSize);
-  static MarkedBlock* recycle(MarkedBlock*, Heap*, size_t cellSize);
+  static MarkedBlock* create(Heap*, size_t cellSize, bool cellsNeedDestruction);
+  static MarkedBlock* recycle(MarkedBlock*,
+                              Heap*,
+                              size_t cellSize,
+                              bool cellsNeedDestruction);
   static void destroy(MarkedBlock*);
 
   static bool isAtomAligned(const void*);
@@ -123,6 +126,7 @@ class MarkedBlock : public HeapBlock {
   bool markCountIsZero();  // Faster than markCount().
 
   size_t cellSize();
+  bool cellsNeedDestruction();
 
   size_t size();
   size_t capacity();
@@ -166,14 +170,19 @@ class MarkedBlock : public HeapBlock {
       atomSize - 1;  // atomSize must be a power of two.
 
   enum BlockState { New, FreeListed, Allocated, Marked, Zapped };
+  template <bool destructorCallNeeded>
+  FreeCell* sweepHelper(SweepMode = SweepOnly);
 
   typedef char Atom[atomSize];
 
-  MarkedBlock(PageAllocationAligned&, Heap*, size_t cellSize);
+  MarkedBlock(PageAllocationAligned&,
+              Heap*,
+              size_t cellSize,
+              bool cellsNeedDestruction);
   Atom* atoms();
   size_t atomNumber(const void*);
   void callDestructor(JSCell*);
-  template <BlockState, SweepMode>
+  template <BlockState, SweepMode, bool destructorCallNeeded>
   FreeCell* specializedSweep();
 
 #if ENABLE(GGC)
@@ -187,6 +196,7 @@ class MarkedBlock : public HeapBlock {
 #else
   WTF::Bitmap<atomsPerBlock, WTF::BitmapNotAtomic> m_marks;
 #endif
+  bool m_cellsNeedDestruction;
   BlockState m_state;
   Heap* m_heap;
 };
@@ -239,6 +249,10 @@ inline bool MarkedBlock::markCountIsZero() {
 
 inline size_t MarkedBlock::cellSize() {
   return m_atomsPerCell * atomSize;
+}
+
+inline bool MarkedBlock::cellsNeedDestruction() {
+  return m_cellsNeedDestruction;
 }
 
 inline size_t MarkedBlock::size() {
