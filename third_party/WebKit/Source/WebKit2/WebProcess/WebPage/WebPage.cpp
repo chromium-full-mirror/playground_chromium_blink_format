@@ -739,44 +739,16 @@ void WebPage::setDefersLoading(bool defersLoading) {
   m_page->setDefersLoading(defersLoading);
 }
 
-void WebPage::reload(bool reloadFromOrigin) {
-  SendStopResponsivenessTimer stopper(this);
-
-  m_mainFrame->coreFrame()->loader()->reload(reloadFromOrigin);
-}
-
-void WebPage::goForward(
-    uint64_t backForwardItemID,
-    const SandboxExtension::Handle& sandboxExtensionHandle) {
-  SendStopResponsivenessTimer stopper(this);
-
-  HistoryItem* item = WebBackForwardListProxy::itemForID(backForwardItemID);
-  ASSERT(item);
-  if (!item)
-    return;
-
-  m_sandboxExtensionTracker.beginLoad(m_mainFrame.get(),
-                                      sandboxExtensionHandle);
-  m_page->goToItem(item, FrameLoadTypeForward);
-}
-
-void WebPage::goBack(uint64_t backForwardItemID,
+void WebPage::reload(bool reloadFromOrigin,
                      const SandboxExtension::Handle& sandboxExtensionHandle) {
   SendStopResponsivenessTimer stopper(this);
 
-  HistoryItem* item = WebBackForwardListProxy::itemForID(backForwardItemID);
-  ASSERT(item);
-  if (!item)
-    return;
-
   m_sandboxExtensionTracker.beginLoad(m_mainFrame.get(),
                                       sandboxExtensionHandle);
-  m_page->goToItem(item, FrameLoadTypeBack);
+  m_mainFrame->coreFrame()->loader()->reload(reloadFromOrigin);
 }
 
-void WebPage::goToBackForwardItem(
-    uint64_t backForwardItemID,
-    const SandboxExtension::Handle& sandboxExtensionHandle) {
+void WebPage::goForward(uint64_t backForwardItemID) {
   SendStopResponsivenessTimer stopper(this);
 
   HistoryItem* item = WebBackForwardListProxy::itemForID(backForwardItemID);
@@ -784,8 +756,28 @@ void WebPage::goToBackForwardItem(
   if (!item)
     return;
 
-  m_sandboxExtensionTracker.beginLoad(m_mainFrame.get(),
-                                      sandboxExtensionHandle);
+  m_page->goToItem(item, FrameLoadTypeForward);
+}
+
+void WebPage::goBack(uint64_t backForwardItemID) {
+  SendStopResponsivenessTimer stopper(this);
+
+  HistoryItem* item = WebBackForwardListProxy::itemForID(backForwardItemID);
+  ASSERT(item);
+  if (!item)
+    return;
+
+  m_page->goToItem(item, FrameLoadTypeBack);
+}
+
+void WebPage::goToBackForwardItem(uint64_t backForwardItemID) {
+  SendStopResponsivenessTimer stopper(this);
+
+  HistoryItem* item = WebBackForwardListProxy::itemForID(backForwardItemID);
+  ASSERT(item);
+  if (!item)
+    return;
+
   m_page->goToItem(item, FrameLoadTypeIndexedBackForward);
 }
 
@@ -1483,10 +1475,9 @@ uint64_t WebPage::restoreSession(const SessionState& sessionState) {
 }
 
 void WebPage::restoreSessionAndNavigateToCurrentItem(
-    const SessionState& sessionState,
-    const SandboxExtension::Handle& sandboxExtensionHandle) {
+    const SessionState& sessionState) {
   if (uint64_t currentItemID = restoreSession(sessionState))
-    goToBackForwardItem(currentItemID, sandboxExtensionHandle);
+    goToBackForwardItem(currentItemID);
 }
 
 #if ENABLE(TOUCH_EVENTS)
