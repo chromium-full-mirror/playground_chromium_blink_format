@@ -111,13 +111,13 @@ static v8::Handle<v8::Value> supplementalMethod2Callback(
   {
     STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
         V8Parameter<>, strArg,
-        MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined));
+        MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
     EXCEPTION_BLOCK(
         TestObj*, objArg,
         V8TestObj::HasInstance(
-            MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined))
+            MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined))
             ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                  MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined)))
+                  MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)))
             : 0);
     ScriptExecutionContext* scriptContext = getScriptExecutionContext();
     if (!scriptContext)
@@ -207,10 +207,10 @@ v8::Handle<v8::Value> V8TestInterface::constructorCallback(
   ExceptionCode ec = 0;
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, str1,
-      MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined));
+      MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, str2,
-      MAYBE_MISSING_PARAMETER(args, 1, MissingIsUndefined));
+      MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
 
   ScriptExecutionContext* context = getScriptExecutionContext();
   if (!context)

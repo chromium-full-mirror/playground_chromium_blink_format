@@ -293,7 +293,7 @@ jsFloat64ArrayPrototypeFunctionFoo(ExecState* exec) {
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   Float32Array* array(
-      toFloat32Array(MAYBE_MISSING_PARAMETER(exec, 0, MissingIsUndefined)));
+      toFloat32Array(MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 

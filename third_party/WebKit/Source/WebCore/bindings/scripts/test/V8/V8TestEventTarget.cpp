@@ -52,7 +52,7 @@ static v8::Handle<v8::Value> itemCallback(const v8::Arguments& args) {
   ExceptionCode ec = 0;
   {
     EXCEPTION_BLOCK(int, index, toUInt32(MAYBE_MISSING_PARAMETER(
-                                    args, 0, MissingIsUndefined)));
+                                    args, 0, DefaultIsUndefined)));
     if (UNLIKELY(index < 0)) {
       ec = INDEX_SIZE_ERR;
       goto fail;
@@ -104,9 +104,9 @@ static v8::Handle<v8::Value> dispatchEventCallback(const v8::Arguments& args) {
     EXCEPTION_BLOCK(
         Event*, evt,
         V8Event::HasInstance(
-            MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined))
+            MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
             ? V8Event::toNative(v8::Handle<v8::Object>::Cast(
-                  MAYBE_MISSING_PARAMETER(args, 0, MissingIsUndefined)))
+                  MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
             : 0);
     bool result = imp->dispatchEvent(evt, ec);
     if (UNLIKELY(ec))
