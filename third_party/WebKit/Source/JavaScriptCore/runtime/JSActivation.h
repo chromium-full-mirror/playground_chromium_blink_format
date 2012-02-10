@@ -100,6 +100,8 @@ class JSActivation : public JSVariableObject {
                              &s_info);
   }
 
+  bool isValidScopedLookup(int index) { return index < m_numCapturedVars; }
+
  protected:
   void finishCreation(CallFrame*);
   static const unsigned StructureFlags =

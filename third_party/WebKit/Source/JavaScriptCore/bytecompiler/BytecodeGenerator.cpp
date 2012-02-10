@@ -32,6 +32,7 @@
 #include "BytecodeGenerator.h"
 
 #include "BatchedTransitionOptimizer.h"
+#include "JSActivation.h"
 #include "JSFunction.h"
 #include "Interpreter.h"
 #include "ScopeChain.h"
@@ -1270,6 +1271,11 @@ ResolveResult BytecodeGenerator::resolve(const Identifier& property) {
         return ResolveResult::indexedGlobalResolve(entry.getIndex(),
                                                    currentScope, flags);
       }
+#if !ASSERT_DISABLED
+      if (JSActivation* activation =
+              jsDynamicCast<JSActivation*>(currentVariableObject))
+        ASSERT(activation->isValidScopedLookup(entry.getIndex()));
+#endif
       return ResolveResult::lexicalResolve(entry.getIndex(), depth, flags);
     }
     bool scopeRequiresDynamicChecks = false;
