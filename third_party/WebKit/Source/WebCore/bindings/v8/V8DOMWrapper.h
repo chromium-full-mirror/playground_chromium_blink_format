@@ -142,18 +142,29 @@ class V8DOMWrapper {
                                                    WrapperTypeInfo*,
                                                    void* impl);
 
-  static v8::Handle<v8::Object> getWrapper(Node* node) {
+  static v8::Handle<v8::Object> getExistingWrapper(Node* node) {
     ASSERT(isMainThread());
     if (LIKELY(!IsolatedWorld::count())) {
       v8::Persistent<v8::Object>* wrapper = node->wrapper();
-      if (wrapper)
+      if (LIKELY(!!wrapper))
+        return *wrapper;
+    }
+    return getExistingWrapperSlow(node);
+  }
+
+  static v8::Handle<v8::Value> getWrapper(Node* node) {
+    ASSERT(isMainThread());
+    if (LIKELY(!IsolatedWorld::count())) {
+      v8::Persistent<v8::Object>* wrapper = node->wrapper();
+      if (LIKELY(!!wrapper))
         return *wrapper;
     }
     return getWrapperSlow(node);
   }
 
  private:
-  static v8::Handle<v8::Object> getWrapperSlow(Node*);
+  static v8::Handle<v8::Object> getExistingWrapperSlow(Node*);
+  static v8::Handle<v8::Value> getWrapperSlow(Node*);
 };
 }
 
