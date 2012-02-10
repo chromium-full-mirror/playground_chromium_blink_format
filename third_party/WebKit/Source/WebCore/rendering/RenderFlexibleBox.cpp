@@ -441,8 +441,7 @@ void RenderFlexibleBox::layoutFlexItems(bool relayoutChildren) {
     ASSERT(inflexibleItems.size() > 0);
   }
 
-  layoutAndPlaceChildren(orderedChildren, childSizes, availableFreeSpace,
-                         totalPositiveFlexibility);
+  layoutAndPlaceChildren(orderedChildren, childSizes, availableFreeSpace);
 }
 
 float RenderFlexibleBox::positiveFlexForChild(RenderBox* child) const {
@@ -607,32 +606,27 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithm(
   return true;
 }
 
-static bool hasPackingSpace(LayoutUnit availableFreeSpace,
-                            float totalPositiveFlexibility) {
-  return availableFreeSpace > 0 && !totalPositiveFlexibility;
-}
-
 static LayoutUnit initialPackingOffset(LayoutUnit availableFreeSpace,
-                                       float totalPositiveFlexibility,
                                        EFlexPack flexPack,
                                        size_t numberOfChildren) {
-  if (hasPackingSpace(availableFreeSpace, totalPositiveFlexibility)) {
+  if (availableFreeSpace > 0) {
     if (flexPack == PackEnd)
       return availableFreeSpace;
     if (flexPack == PackCenter)
       return availableFreeSpace / 2;
     if (flexPack == PackDistribute && numberOfChildren)
       return availableFreeSpace / (2 * numberOfChildren);
+  } else if (availableFreeSpace < 0) {
+    if (flexPack == PackCenter || flexPack == PackDistribute)
+      return availableFreeSpace / 2;
   }
   return 0;
 }
 
 static LayoutUnit packingSpaceBetweenChildren(LayoutUnit availableFreeSpace,
-                                              float totalPositiveFlexibility,
                                               EFlexPack flexPack,
                                               size_t numberOfChildren) {
-  if (hasPackingSpace(availableFreeSpace, totalPositiveFlexibility) &&
-      numberOfChildren > 1) {
+  if (availableFreeSpace > 0 && numberOfChildren > 1) {
     if (flexPack == PackJustify)
       return availableFreeSpace / (numberOfChildren - 1);
     if (flexPack == PackDistribute)
@@ -684,12 +678,10 @@ static EFlexAlign flexAlignForChild(RenderBox* child) {
 void RenderFlexibleBox::layoutAndPlaceChildren(
     const OrderedFlexItemList& children,
     const WTF::Vector<LayoutUnit>& childSizes,
-    LayoutUnit availableFreeSpace,
-    float totalPositiveFlexibility) {
+    LayoutUnit availableFreeSpace) {
   LayoutUnit mainAxisOffset = flowAwareBorderStart() + flowAwarePaddingStart();
-  mainAxisOffset +=
-      initialPackingOffset(availableFreeSpace, totalPositiveFlexibility,
-                           style()->flexPack(), childSizes.size());
+  mainAxisOffset += initialPackingOffset(
+      availableFreeSpace, style()->flexPack(), childSizes.size());
   if (style()->flexDirection() == FlowRowReverse)
     mainAxisOffset += isHorizontalFlow() ? verticalScrollbarWidth()
                                          : horizontalScrollbarHeight();
@@ -704,8 +696,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     if (child->isPositioned()) {
       prepareChildForPositionedLayout(child, mainAxisOffset, crossAxisOffset);
       mainAxisOffset += packingSpaceBetweenChildren(
-          availableFreeSpace, totalPositiveFlexibility, style()->flexPack(),
-          childSizes.size());
+          availableFreeSpace, style()->flexPack(), childSizes.size());
       continue;
     }
     LayoutUnit childPreferredSize =
@@ -749,8 +740,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     mainAxisOffset += childMainExtent + flowAwareMarginEndForChild(child);
 
     mainAxisOffset += packingSpaceBetweenChildren(
-        availableFreeSpace, totalPositiveFlexibility, style()->flexPack(),
-        childSizes.size());
+        availableFreeSpace, style()->flexPack(), childSizes.size());
 
     if (isColumnFlow())
       setLogicalHeight(mainAxisOffset + flowAwareBorderEnd() +
@@ -763,8 +753,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     // on the height of the flexbox, which we only know after we've positioned
     // all the flex items.
     computeLogicalHeight();
-    layoutColumnReverse(children, childSizes, availableFreeSpace,
-                        totalPositiveFlexibility);
+    layoutColumnReverse(children, childSizes, availableFreeSpace);
   }
 
   alignChildren(children, maxAscent);
@@ -773,8 +762,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
 void RenderFlexibleBox::layoutColumnReverse(
     const OrderedFlexItemList& children,
     const WTF::Vector<LayoutUnit>& childSizes,
-    LayoutUnit availableFreeSpace,
-    float totalPositiveFlexibility) {
+    LayoutUnit availableFreeSpace) {
   // This is similar to the logic in layoutAndPlaceChildren, except we place the
   // children
   // starting from the end of the flexbox. We also don't need to layout anything
@@ -782,9 +770,8 @@ void RenderFlexibleBox::layoutColumnReverse(
   // just moving the children to a new position.
   LayoutUnit mainAxisOffset =
       logicalHeight() - flowAwareBorderEnd() - flowAwarePaddingEnd();
-  mainAxisOffset -=
-      initialPackingOffset(availableFreeSpace, totalPositiveFlexibility,
-                           style()->flexPack(), childSizes.size());
+  mainAxisOffset -= initialPackingOffset(
+      availableFreeSpace, style()->flexPack(), childSizes.size());
   mainAxisOffset -= isHorizontalFlow() ? verticalScrollbarWidth()
                                        : horizontalScrollbarHeight();
 
@@ -795,8 +782,7 @@ void RenderFlexibleBox::layoutColumnReverse(
     if (child->isPositioned()) {
       child->layer()->setStaticBlockPosition(mainAxisOffset);
       mainAxisOffset -= packingSpaceBetweenChildren(
-          availableFreeSpace, totalPositiveFlexibility, style()->flexPack(),
-          childSizes.size());
+          availableFreeSpace, style()->flexPack(), childSizes.size());
       continue;
     }
     mainAxisOffset -=
@@ -812,8 +798,7 @@ void RenderFlexibleBox::layoutColumnReverse(
 
     mainAxisOffset -= flowAwareMarginStartForChild(child);
     mainAxisOffset -= packingSpaceBetweenChildren(
-        availableFreeSpace, totalPositiveFlexibility, style()->flexPack(),
-        childSizes.size());
+        availableFreeSpace, style()->flexPack(), childSizes.size());
   }
 }
 

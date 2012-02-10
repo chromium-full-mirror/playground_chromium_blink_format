@@ -119,12 +119,10 @@ class RenderFlexibleBox : public RenderBlock {
                                        LayoutUnit crossAxisOffset);
   void layoutAndPlaceChildren(const OrderedFlexItemList&,
                               const WTF::Vector<LayoutUnit>& childSizes,
-                              LayoutUnit availableFreeSpace,
-                              float totalPositiveFlexibility);
+                              LayoutUnit availableFreeSpace);
   void layoutColumnReverse(const OrderedFlexItemList&,
                            const WTF::Vector<LayoutUnit>& childSizes,
-                           LayoutUnit availableFreeSpace,
-                           float totalPositiveFlexibility);
+                           LayoutUnit availableFreeSpace);
   void alignChildren(const OrderedFlexItemList&, LayoutUnit maxAscent);
 };
 
