@@ -1199,6 +1199,7 @@ static PassRefPtr<CSSValue> fillRepeatToCSSValue(EFillRepeat xRepeat,
 }
 
 static PassRefPtr<CSSValue> fillSizeToCSSValue(const FillSize& fillSize,
+                                               const RenderStyle* style,
                                                CSSValuePool* cssValuePool) {
   if (fillSize.type == Contain)
     return cssValuePool->createIdentifierValue(CSSValueContain);
@@ -1207,11 +1208,14 @@ static PassRefPtr<CSSValue> fillSizeToCSSValue(const FillSize& fillSize,
     return cssValuePool->createIdentifierValue(CSSValueCover);
 
   if (fillSize.size.height().isAuto())
-    return cssValuePool->createValue(fillSize.size.width());
+    return zoomAdjustedPixelValueForLength(fillSize.size.width(), style,
+                                           cssValuePool);
 
   RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
-  list->append(cssValuePool->createValue(fillSize.size.width()));
-  list->append(cssValuePool->createValue(fillSize.size.height()));
+  list->append(zoomAdjustedPixelValueForLength(fillSize.size.width(), style,
+                                               cssValuePool));
+  list->append(zoomAdjustedPixelValueForLength(fillSize.size.height(), style,
+                                               cssValuePool));
   return list.release();
 }
 
@@ -1430,12 +1434,13 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
                                     ? style->maskLayers()
                                     : style->backgroundLayers();
       if (!layers->next())
-        return fillSizeToCSSValue(layers->size(), cssValuePool);
+        return fillSizeToCSSValue(layers->size(), style.get(), cssValuePool);
 
       RefPtr<CSSValueList> list = CSSValueList::createCommaSeparated();
       for (const FillLayer* currLayer = layers; currLayer;
            currLayer = currLayer->next())
-        list->append(fillSizeToCSSValue(currLayer->size(), cssValuePool));
+        list->append(
+            fillSizeToCSSValue(currLayer->size(), style.get(), cssValuePool));
 
       return list.release();
     }
@@ -1520,8 +1525,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
                                     : style->backgroundLayers();
       if (!layers->next()) {
         RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
-        list->append(cssValuePool->createValue(layers->xPosition()));
-        list->append(cssValuePool->createValue(layers->yPosition()));
+        list->append(zoomAdjustedPixelValueForLength(
+            layers->xPosition(), style.get(), cssValuePool));
+        list->append(zoomAdjustedPixelValueForLength(
+            layers->yPosition(), style.get(), cssValuePool));
         return list.release();
       }
 
@@ -1530,8 +1537,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
            currLayer = currLayer->next()) {
         RefPtr<CSSValueList> positionList =
             CSSValueList::createSpaceSeparated();
-        positionList->append(cssValuePool->createValue(currLayer->xPosition()));
-        positionList->append(cssValuePool->createValue(currLayer->yPosition()));
+        positionList->append(zoomAdjustedPixelValueForLength(
+            currLayer->xPosition(), style.get(), cssValuePool));
+        positionList->append(zoomAdjustedPixelValueForLength(
+            currLayer->xPosition(), style.get(), cssValuePool));
         list->append(positionList);
       }
 
@@ -1954,18 +1963,22 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       const Length& maxHeight = style->maxHeight();
       if (maxHeight.isUndefined())
         return cssValuePool->createIdentifierValue(CSSValueNone);
-      return cssValuePool->createValue(maxHeight);
+      return zoomAdjustedPixelValueForLength(maxHeight, style.get(),
+                                             cssValuePool);
     }
     case CSSPropertyMaxWidth: {
       const Length& maxWidth = style->maxWidth();
       if (maxWidth.isUndefined())
         return cssValuePool->createIdentifierValue(CSSValueNone);
-      return cssValuePool->createValue(maxWidth);
+      return zoomAdjustedPixelValueForLength(maxWidth, style.get(),
+                                             cssValuePool);
     }
     case CSSPropertyMinHeight:
-      return cssValuePool->createValue(style->minHeight());
+      return zoomAdjustedPixelValueForLength(style->minHeight(), style.get(),
+                                             cssValuePool);
     case CSSPropertyMinWidth:
-      return cssValuePool->createValue(style->minWidth());
+      return zoomAdjustedPixelValueForLength(style->minWidth(), style.get(),
+                                             cssValuePool);
     case CSSPropertyOpacity:
       return cssValuePool->createValue(style->opacity(),
                                        CSSPrimitiveValue::CSS_NUMBER);
@@ -1999,24 +2012,28 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       if (renderer && renderer->isBox())
         return zoomAdjustedPixelValue(toRenderBox(renderer)->paddingTop(false),
                                       style.get(), cssValuePool);
-      return cssValuePool->createValue(style->paddingTop());
+      return zoomAdjustedPixelValueForLength(style->paddingTop(), style.get(),
+                                             cssValuePool);
     case CSSPropertyPaddingRight:
       if (renderer && renderer->isBox())
         return zoomAdjustedPixelValue(
             toRenderBox(renderer)->paddingRight(false), style.get(),
             cssValuePool);
-      return cssValuePool->createValue(style->paddingRight());
+      return zoomAdjustedPixelValueForLength(style->paddingRight(), style.get(),
+                                             cssValuePool);
     case CSSPropertyPaddingBottom:
       if (renderer && renderer->isBox())
         return zoomAdjustedPixelValue(
             toRenderBox(renderer)->paddingBottom(false), style.get(),
             cssValuePool);
-      return cssValuePool->createValue(style->paddingBottom());
+      return zoomAdjustedPixelValueForLength(style->paddingBottom(),
+                                             style.get(), cssValuePool);
     case CSSPropertyPaddingLeft:
       if (renderer && renderer->isBox())
         return zoomAdjustedPixelValue(toRenderBox(renderer)->paddingLeft(false),
                                       style.get(), cssValuePool);
-      return cssValuePool->createValue(style->paddingLeft());
+      return zoomAdjustedPixelValueForLength(style->paddingLeft(), style.get(),
+                                             cssValuePool);
     case CSSPropertyPageBreakAfter:
       return cssValuePool->createValue(style->pageBreakAfter());
     case CSSPropertyPageBreakBefore:
@@ -2071,7 +2088,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
         }
       }
     case CSSPropertyTextIndent:
-      return cssValuePool->createValue(style->textIndent());
+      return zoomAdjustedPixelValueForLength(style->textIndent(), style.get(),
+                                             cssValuePool);
     case CSSPropertyTextShadow:
       return valueForShadow(style->textShadow(), propertyID, style.get());
     case CSSPropertyTextRendering:
