@@ -35,8 +35,11 @@
 
 #include "KURL.h"
 #include "PlatformString.h"
+#include "WebSocketExtensionDispatcher.h"
+#include "WebSocketExtensionProcessor.h"
 #include "WebSocketHandshakeRequest.h"
 #include "WebSocketHandshakeResponse.h"
+#include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
@@ -83,10 +86,11 @@ class WebSocketHandshake {
   String serverSetCookie2() const;
   String serverUpgrade() const;
   String serverConnection() const;
-  String serverWebSocketAccept() const;      // Only for hybi-10 handshake.
-  String serverWebSocketExtensions() const;  // Only for hybi-10 handshake.
+  String serverWebSocketAccept() const;  // Only for hybi-10 handshake.
 
   const WebSocketHandshakeResponse& serverHandshakeResponse() const;
+
+  void addExtensionProcessor(PassOwnPtr<WebSocketExtensionProcessor>);
 
  private:
   KURL httpURLForAuthenticationAndCookies() const;
@@ -122,6 +126,8 @@ class WebSocketHandshake {
   // For hybi-10 handshake.
   String m_secWebSocketKey;
   String m_expectedAccept;
+
+  WebSocketExtensionDispatcher m_extensionDispatcher;
 };
 
 }  // namespace WebCore
