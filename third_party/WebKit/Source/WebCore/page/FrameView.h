@@ -196,6 +196,7 @@ class FrameView : public ScrollView {
 
   void addSlowRepaintObject();
   void removeSlowRepaintObject();
+  bool hasSlowRepaintObjects() const { return m_slowRepaintObjectCount; }
 
   void addFixedObject();
   void removeFixedObject();
