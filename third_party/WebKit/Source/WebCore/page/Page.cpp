@@ -1091,7 +1091,7 @@ void Page::addRelevantRepaintedObject(RenderObject* object,
   // The objects are only relevant if they are being painted within the
   // viewRect().
   if (RenderView* view = object->view()) {
-    if (!objectPaintRect.intersects(view->viewRect()))
+    if (!objectPaintRect.intersects(pixelSnappedIntRect(view->viewRect())))
       return;
   }
 
