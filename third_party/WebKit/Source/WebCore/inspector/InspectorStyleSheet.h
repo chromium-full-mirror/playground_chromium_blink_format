@@ -29,6 +29,7 @@
 #define InspectorStyleSheet_h
 
 #include "CSSPropertySourceData.h"
+#include "ExceptionCode.h"
 #include "InspectorStyleTextEditor.h"
 #include "InspectorValues.h"
 #include "PlatformString.h"
@@ -127,12 +128,12 @@ class InspectorStyle : public RefCounted<InspectorStyle> {
   PassRefPtr<InspectorObject> buildObjectForStyle() const;
   PassRefPtr<InspectorArray> buildArrayForComputedStyle() const;
   bool hasDisabledProperties() const { return !m_disabledProperties.isEmpty(); }
-  bool setPropertyText(ErrorString*,
-                       unsigned index,
+  bool setPropertyText(unsigned index,
                        const String& text,
                        bool overwrite,
-                       String* oldText);
-  bool toggleProperty(ErrorString*, unsigned index, bool disable);
+                       String* oldText,
+                       ExceptionCode&);
+  bool toggleProperty(unsigned index, bool disable, ExceptionCode&);
 
  private:
   InspectorStyle(const InspectorCSSId& styleId,
@@ -181,16 +182,16 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   PassRefPtr<InspectorObject> buildObjectForStyleSheetInfo();
   PassRefPtr<InspectorObject> buildObjectForRule(CSSStyleRule*);
   PassRefPtr<InspectorObject> buildObjectForStyle(CSSStyleDeclaration*);
-  bool setPropertyText(ErrorString*,
-                       const InspectorCSSId&,
+  bool setPropertyText(const InspectorCSSId&,
                        unsigned propertyIndex,
                        const String& text,
                        bool overwrite,
-                       String* oldPropertyText);
-  bool toggleProperty(ErrorString*,
-                      const InspectorCSSId&,
+                       String* oldPropertyText,
+                       ExceptionCode&);
+  bool toggleProperty(const InspectorCSSId&,
                       unsigned propertyIndex,
-                      bool disable);
+                      bool disable,
+                      ExceptionCode&);
 
   virtual bool getText(String* result) const;
   virtual CSSStyleDeclaration* styleForId(const InspectorCSSId&) const;

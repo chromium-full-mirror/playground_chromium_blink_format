@@ -644,8 +644,7 @@ void InspectorPageAgent::setDocumentContent(ErrorString* errorString,
     *errorString = "No Document instance to set HTML for";
     return;
   }
-  DOMPatchSupport patcher(document);
-  patcher.patchDocument(html);
+  DOMPatchSupport::patchDocument(document, html);
 }
 
 void InspectorPageAgent::setScreenSizeOverride(ErrorString* errorString,

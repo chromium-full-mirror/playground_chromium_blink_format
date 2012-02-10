@@ -113,6 +113,8 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
                                           injectedScriptManager));
   }
 
+  static String toErrorString(const ExceptionCode&);
+
   ~InspectorDOMAgent();
 
   virtual void setFrontend(InspectorFrontend*);
