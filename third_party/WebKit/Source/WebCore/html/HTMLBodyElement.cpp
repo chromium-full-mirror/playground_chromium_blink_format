@@ -60,7 +60,8 @@ PassRefPtr<HTMLBodyElement> HTMLBodyElement::create(
 
 HTMLBodyElement::~HTMLBodyElement() {}
 
-static inline bool isRespectedPresentationAttribute(Attribute* attr) {
+static inline bool isRespectedPresentationAttributeForHTMLBodyElement(
+    Attribute* attr) {
   return attr->name() == backgroundAttr || attr->name() == marginwidthAttr ||
          attr->name() == leftmarginAttr || attr->name() == marginheightAttr ||
          attr->name() == topmarginAttr || attr->name() == bgcolorAttr ||
@@ -91,13 +92,13 @@ void HTMLBodyElement::collectStyleForAttribute(Attribute* attr,
     if (equalIgnoringCase(attr->value(), "fixed"))
       style->setProperty(CSSPropertyBackgroundAttachment, CSSValueFixed);
   } else {
-    ASSERT(!isRespectedPresentationAttribute(attr));
+    ASSERT(!isRespectedPresentationAttributeForHTMLBodyElement(attr));
     HTMLElement::collectStyleForAttribute(attr, style);
   }
 }
 
 void HTMLBodyElement::parseAttribute(Attribute* attr) {
-  if (isRespectedPresentationAttribute(attr))
+  if (isRespectedPresentationAttributeForHTMLBodyElement(attr))
     setNeedsAttributeStyleUpdate();
   else if (attr->name() == vlinkAttr || attr->name() == alinkAttr ||
            attr->name() == linkAttr) {

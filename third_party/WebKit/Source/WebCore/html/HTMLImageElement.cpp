@@ -83,7 +83,8 @@ PassRefPtr<HTMLImageElement> HTMLImageElement::createForJSConstructor(
   return image.release();
 }
 
-static inline bool isRespectedPresentationAttribute(Attribute* attr) {
+static inline bool isRespectedPresentationAttributeForHTMLImageElement(
+    Attribute* attr) {
   return attr->name() == widthAttr || attr->name() == heightAttr ||
          attr->name() == borderAttr || attr->name() == vspaceAttr ||
          attr->name() == hspaceAttr || attr->name() == alignAttr ||
@@ -109,14 +110,14 @@ void HTMLImageElement::collectStyleForAttribute(Attribute* attr,
   else if (attr->name() == valignAttr)
     style->setProperty(CSSPropertyVerticalAlign, attr->value());
   else {
-    ASSERT(!isRespectedPresentationAttribute(attr));
+    ASSERT(!isRespectedPresentationAttributeForHTMLImageElement(attr));
     HTMLElement::collectStyleForAttribute(attr, style);
   }
 }
 
 void HTMLImageElement::parseAttribute(Attribute* attr) {
   const QualifiedName& attrName = attr->name();
-  if (isRespectedPresentationAttribute(attr))
+  if (isRespectedPresentationAttributeForHTMLImageElement(attr))
     setNeedsAttributeStyleUpdate();
   else if (attrName == altAttr) {
     if (renderer() && renderer()->isImage())
