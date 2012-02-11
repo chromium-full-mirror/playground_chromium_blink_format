@@ -103,6 +103,8 @@ class ScrollAnimator {
     return true;
   }
 
+  virtual void notifyContentAreaScrolled() {}
+
  protected:
   ScrollAnimator(ScrollableArea*);
 

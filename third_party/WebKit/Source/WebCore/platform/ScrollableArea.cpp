@@ -149,6 +149,8 @@ void ScrollableArea::notifyScrollPositionChanged(const IntPoint& position) {
         !hasLayerForVerticalScrollbar())
       verticalScrollbar->invalidate();
   }
+
+  scrollAnimator()->notifyContentAreaScrolled();
 }
 
 void ScrollableArea::zoomAnimatorTransformChanged(float,

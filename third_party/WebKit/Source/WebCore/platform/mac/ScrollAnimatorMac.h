@@ -115,6 +115,8 @@ class ScrollAnimatorMac : public ScrollAnimator,
 
   virtual bool shouldScrollbarParticipateInHitTesting(Scrollbar*);
 
+  virtual void notifyContentAreaScrolled() OVERRIDE;
+
   FloatPoint adjustScrollPositionIfNecessary(const FloatPoint&) const;
 
   void immediateScrollTo(const FloatPoint&);
