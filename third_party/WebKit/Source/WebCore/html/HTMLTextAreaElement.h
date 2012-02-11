@@ -104,6 +104,7 @@ class HTMLTextAreaElement : public HTMLTextFormControlElement {
                                Node* afterChange = 0,
                                int childCountDelta = 0);
   virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
   virtual bool appendFormData(FormDataList&, bool);
   virtual void reset();

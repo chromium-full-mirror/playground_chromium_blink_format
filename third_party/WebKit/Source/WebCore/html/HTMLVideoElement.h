@@ -81,6 +81,7 @@ class HTMLVideoElement : public HTMLMediaElement {
   virtual void attach();
   virtual void detach();
   virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
   virtual bool isVideo() const { return true; }
   virtual bool hasVideo() const { return player() && player()->hasVideo(); }
   virtual bool supportsFullscreen() const;

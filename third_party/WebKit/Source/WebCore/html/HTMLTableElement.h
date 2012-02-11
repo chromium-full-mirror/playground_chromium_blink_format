@@ -73,6 +73,7 @@ class HTMLTableElement : public HTMLElement {
   HTMLTableElement(const QualifiedName&, Document*);
 
   virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
   virtual bool isURLAttribute(Attribute*) const;
 
   // Used to obtain either a solid or outset border decl and to deal with the

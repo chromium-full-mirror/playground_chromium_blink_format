@@ -85,6 +85,14 @@ RenderWidget* HTMLObjectElement::renderWidgetForJSBindings() {
                         // RenderPart.
 }
 
+void HTMLObjectElement::collectStyleForAttribute(Attribute* attr,
+                                                 StylePropertySet* style) {
+  if (attr->name() == borderAttr)
+    applyBorderAttributeToStyle(attr, style);
+  else
+    HTMLPlugInImageElement::collectStyleForAttribute(attr, style);
+}
+
 void HTMLObjectElement::parseAttribute(Attribute* attr) {
   if (attr->name() == formAttr)
     formAttributeChanged();
@@ -118,7 +126,7 @@ void HTMLObjectElement::parseAttribute(Attribute* attr) {
     setAttributeEventListener(eventNames().beforeloadEvent,
                               createAttributeEventListener(this, attr));
   else if (attr->name() == borderAttr)
-    applyBorderAttribute(attr);
+    setNeedsAttributeStyleUpdate();
   else
     HTMLPlugInImageElement::parseAttribute(attr);
 }

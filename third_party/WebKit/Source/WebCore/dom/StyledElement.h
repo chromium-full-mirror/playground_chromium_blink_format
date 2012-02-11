@@ -37,21 +37,6 @@ class StyledElement : public Element {
  public:
   virtual ~StyledElement();
 
-  void addCSSLength(int id, const String& value);
-  void addCSSProperty(int id, const String& value);
-  void addCSSProperty(int id, int value);
-  void addCSSImageProperty(int propertyID, const String& url);
-  void addCSSColor(int id, const String& color);
-  void removeCSSProperties(int id1,
-                           int id2 = CSSPropertyInvalid,
-                           int id3 = CSSPropertyInvalid,
-                           int id4 = CSSPropertyInvalid,
-                           int id5 = CSSPropertyInvalid,
-                           int id6 = CSSPropertyInvalid,
-                           int id7 = CSSPropertyInvalid,
-                           int id8 = CSSPropertyInvalid);
-  void removeCSSProperty(int id) { removeCSSProperties(id); }
-
   virtual StylePropertySet* additionalAttributeStyle() { return 0; }
   void invalidateStyleAttribute();
 
@@ -65,12 +50,7 @@ class StyledElement : public Element {
     return ensureInlineStyleDecl()->ensureCSSStyleDeclaration();
   }
 
-  StylePropertySet* attributeStyle() const {
-    return attributeData() ? attributeData()->attributeStyle() : 0;
-  }
-  StylePropertySet* ensureAttributeStyle() {
-    return ensureAttributeDataWithoutUpdate()->ensureAttributeStyle(this);
-  }
+  StylePropertySet* attributeStyle();
 
   const SpaceSplitString& classNames() const;
 
@@ -80,9 +60,13 @@ class StyledElement : public Element {
                 ConstructionType type)
       : Element(name, document, type) {}
 
+  void setNeedsAttributeStyleUpdate();
+
   virtual void attributeChanged(Attribute*) OVERRIDE;
   virtual void parseAttribute(Attribute*);
   virtual void copyNonAttributeProperties(const Element*);
+
+  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) {}
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 
@@ -93,6 +77,8 @@ class StyledElement : public Element {
 
  private:
   virtual void updateStyleAttribute() const;
+
+  void updateAttributeStyle();
 
   void destroyInlineStyleDecl() {
     if (attributeData())
@@ -108,6 +94,17 @@ inline const SpaceSplitString& StyledElement::classNames() const {
 
 inline void StyledElement::invalidateStyleAttribute() {
   clearIsStyleAttributeValid();
+}
+
+inline StylePropertySet* StyledElement::attributeStyle() {
+  if (attributeStyleDirty())
+    updateAttributeStyle();
+  return attributeData() ? attributeData()->attributeStyle() : 0;
+}
+
+inline void StyledElement::setNeedsAttributeStyleUpdate() {
+  setAttributeStyleDirty();
+  setNeedsStyleRecalc();
 }
 
 }  // namespace

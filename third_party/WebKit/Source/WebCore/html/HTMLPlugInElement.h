@@ -61,6 +61,7 @@ class HTMLPlugInElement : public HTMLFrameOwnerElement {
   virtual void detach();
   virtual void removedFromDocument();
   virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
 
   bool m_inBeforeLoadEventHandler;
   // Subclasses should use guardedDispatchBeforeLoadEvent instead of calling

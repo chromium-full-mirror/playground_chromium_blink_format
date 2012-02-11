@@ -86,8 +86,6 @@ class HTMLElement : public StyledElement {
 
   HTMLFormElement* form() const { return virtualForm(); }
 
-  static void addHTMLAlignmentToStyledElement(StyledElement*, Attribute*);
-
   HTMLFormElement* findFormAncestor() const;
 
   TextDirection directionalityIfhasDirAutoAttribute(bool& isAuto) const;
@@ -100,11 +98,18 @@ class HTMLElement : public StyledElement {
  protected:
   HTMLElement(const QualifiedName& tagName, Document*);
 
-  void addHTMLAlignment(Attribute*);
-  void removeHTMLAlignment();
+  static void addHTMLLengthToStyle(StylePropertySet*,
+                                   int propertyID,
+                                   const String& value);
+  static void addHTMLColorToStyle(StylePropertySet*,
+                                  int propertyID,
+                                  const String& color);
+
+  void applyAlignmentAttributeToStyle(Attribute*, StylePropertySet*);
+  void applyBorderAttributeToStyle(Attribute*, StylePropertySet*);
 
   virtual void parseAttribute(Attribute*) OVERRIDE;
-  void applyBorderAttribute(Attribute*);
+  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
 
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
@@ -117,9 +122,7 @@ class HTMLElement : public StyledElement {
  private:
   virtual String nodeName() const;
 
-  void mapLanguageAttributeToLocale(Attribute*);
-
-  void setContentEditable(Attribute*);
+  void mapLanguageAttributeToLocale(Attribute*, StylePropertySet*);
 
   virtual HTMLFormElement* virtualForm() const;
 

@@ -74,6 +74,8 @@ class HTMLObjectElement : public HTMLPlugInImageElement,
                     bool createdByParser);
 
   virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
+
   virtual void insertedIntoTree(bool deep);
   virtual void removedFromTree(bool deep);
 
