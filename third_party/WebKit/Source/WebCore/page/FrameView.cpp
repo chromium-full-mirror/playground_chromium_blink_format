@@ -1814,6 +1814,8 @@ bool FrameView::requestScrollPositionUpdate(const IntPoint& position) {
             page->scrollingCoordinator())
       return scrollingCoordinator->requestScrollPositionUpdate(this, position);
   }
+#else
+  UNUSED_PARAM(position);
 #endif
 
   return false;
