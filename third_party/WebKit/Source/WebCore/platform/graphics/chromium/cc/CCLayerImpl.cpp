@@ -368,6 +368,11 @@ void CCLayerImpl::setBackgroundCoversViewport(bool backgroundCoversViewport) {
   m_layerPropertyChanged = true;
 }
 
+void CCLayerImpl::setFilters(const FilterOperations& filters) {
+  m_filters = filters;
+  noteLayerPropertyChangedForSubtree();
+}
+
 void CCLayerImpl::setMasksToBounds(bool masksToBounds) {
   if (m_masksToBounds == masksToBounds)
     return;

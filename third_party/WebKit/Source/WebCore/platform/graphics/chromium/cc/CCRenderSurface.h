@@ -28,10 +28,12 @@
 
 #if USE(ACCELERATED_COMPOSITING)
 
+#include "FilterOperations.h"
 #include "FloatRect.h"
 #include "IntRect.h"
 #include "ProgramBinding.h"
 #include "ShaderChromium.h"
+#include "SkBitmap.h"
 #include "TextureManager.h"
 #include "TransformationMatrix.h"
 #include "cc/CCLayerQuad.h"
@@ -73,6 +75,10 @@ class CCRenderSurface {
     m_drawTransform = drawTransform;
   }
   const TransformationMatrix& drawTransform() const { return m_drawTransform; }
+
+  void setFilters(const FilterOperations& filters) { m_filters = filters; }
+  const FilterOperations& filters() const { return m_filters; }
+  SkBitmap applyFilters(LayerRendererChromium*);
 
   void setReplicaDrawTransform(
       const TransformationMatrix& replicaDrawTransform) {
@@ -125,7 +131,8 @@ class CCRenderSurface {
  private:
   void drawLayer(LayerRendererChromium*,
                  CCLayerImpl*,
-                 const TransformationMatrix&);
+                 const TransformationMatrix&,
+                 const SkBitmap& filterBitmap);
   template <class T>
   void drawSurface(LayerRendererChromium*,
                    CCLayerImpl*,
@@ -136,7 +143,8 @@ class CCRenderSurface {
                    const T* program,
                    int shaderMaskSamplerLocation,
                    int shaderQuadLocation,
-                   int shaderEdgeLocation);
+                   int shaderEdgeLocation,
+                   const SkBitmap& filterBitmap);
 
   CCLayerImpl* m_owningLayer;
   CCLayerImpl* m_maskLayer;
@@ -150,6 +158,7 @@ class CCRenderSurface {
   TransformationMatrix m_drawTransform;
   TransformationMatrix m_replicaDrawTransform;
   TransformationMatrix m_originTransform;
+  FilterOperations m_filters;
   IntRect m_clipRect;
   Vector<RefPtr<CCLayerImpl>> m_layerList;
 

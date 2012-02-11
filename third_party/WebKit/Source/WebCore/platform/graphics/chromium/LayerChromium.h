@@ -33,6 +33,7 @@
 
 #if USE(ACCELERATED_COMPOSITING)
 
+#include "FilterOperations.h"
 #include "FloatPoint.h"
 #include "GraphicsContext.h"
 #include "PlatformString.h"
@@ -110,6 +111,9 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   void setOpacity(float);
   float opacity() const { return m_opacity; }
+
+  void setFilters(const FilterOperations&);
+  const FilterOperations& filters() const { return m_filters; }
 
   virtual void setOpaque(bool);
   bool opaque() const { return m_opaque; }
@@ -293,6 +297,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   Color m_debugBorderColor;
   float m_debugBorderWidth;
   float m_opacity;
+  FilterOperations m_filters;
   float m_anchorPointZ;
   bool m_isDrawable;
   bool m_masksToBounds;
