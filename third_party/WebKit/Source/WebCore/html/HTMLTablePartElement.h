@@ -30,12 +30,16 @@
 
 namespace WebCore {
 
+class HTMLTableElement;
+
 class HTMLTablePartElement : public HTMLElement {
  protected:
   HTMLTablePartElement(const QualifiedName& tagName, Document* document)
       : HTMLElement(tagName, document) {}
 
   virtual void parseAttribute(Attribute*) OVERRIDE;
+
+  HTMLTableElement* findParentTable() const;
 };
 
 }  // namespace
