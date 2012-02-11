@@ -70,7 +70,7 @@ static Color borderFillColor() {
 
 void RenderFrameSet::paintColumnBorder(const PaintInfo& paintInfo,
                                        const LayoutRect& borderRect) {
-  if (!paintInfo.rect.intersects(borderRect))
+  if (!paintInfo.rect.intersects(pixelSnappedIntRect(borderRect)))
     return;
 
   // FIXME: We should do something clever when borders from distinct framesets
@@ -99,7 +99,7 @@ void RenderFrameSet::paintColumnBorder(const PaintInfo& paintInfo,
 
 void RenderFrameSet::paintRowBorder(const PaintInfo& paintInfo,
                                     const LayoutRect& borderRect) {
-  if (!paintInfo.rect.intersects(borderRect))
+  if (!paintInfo.rect.intersects(pixelSnappedIntRect(borderRect)))
     return;
 
   // FIXME: We should do something clever when borders from distinct framesets
@@ -606,7 +606,7 @@ void RenderFrameSet::positionFramesWithFlattening() {
     int height = m_rows.m_sizes[r];
 
     for (int c = 0; c < cols; c++) {
-      IntRect oldFrameRect = child->frameRect();
+      IntRect oldFrameRect = pixelSnappedIntRect(child->frameRect());
 
       int width = m_cols.m_sizes[c];
 
@@ -657,7 +657,7 @@ void RenderFrameSet::positionFramesWithFlattening() {
     xPos = 0;
     for (int c = 0; c < cols; c++) {
       // ensure the rows and columns are filled
-      IntRect oldRect = child->frameRect();
+      IntRect oldRect = pixelSnappedIntRect(child->frameRect());
 
       child->setLocation(IntPoint(xPos, yPos));
       child->setHeight(m_rows.m_sizes[r]);

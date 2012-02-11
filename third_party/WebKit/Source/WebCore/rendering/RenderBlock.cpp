@@ -2984,7 +2984,7 @@ void RenderBlock::paintColumnContents(PaintInfo& paintInfo,
     }
     colRect.moveBy(paintOffset);
     PaintInfo info(paintInfo);
-    info.rect.intersect(colRect);
+    info.rect.intersect(pixelSnappedIntRect(colRect));
 
     if (!info.rect.isEmpty()) {
       GraphicsContextStateSaver stateSaver(*context);
@@ -3561,7 +3561,7 @@ GapRects RenderBlock::selectionGaps(
         rootBlock->flipForWritingMode(floatBox);
         floatBox.move(rootBlockPhysicalPosition.x(),
                       rootBlockPhysicalPosition.y());
-        paintInfo->context->clipOut(floatBox);
+        paintInfo->context->clipOut(pixelSnappedIntRect(floatBox));
       }
     }
   }

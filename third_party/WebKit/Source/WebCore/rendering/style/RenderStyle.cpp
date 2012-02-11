@@ -991,7 +991,7 @@ RoundedRect RenderStyle::getRoundedBorderFor(
     const LayoutRect& borderRect,
     bool includeLogicalLeftEdge,
     bool includeLogicalRightEdge) const {
-  RoundedRect roundedRect(borderRect);
+  RoundedRect roundedRect(pixelSnappedIntRect(borderRect));
   if (hasBorderRadius()) {
     RoundedRect::Radii radii =
         calcRadiiFor(surround->border, borderRect.size());
@@ -1035,7 +1035,7 @@ RoundedRect RenderStyle::getRoundedInnerBorderFor(
                        borderRect.width() - leftWidth - rightWidth,
                        borderRect.height() - topWidth - bottomWidth);
 
-  RoundedRect roundedRect(innerRect);
+  RoundedRect roundedRect(pixelSnappedIntRect(innerRect));
 
   if (hasBorderRadius()) {
     RoundedRect::Radii radii = getRoundedBorderFor(borderRect).radii();

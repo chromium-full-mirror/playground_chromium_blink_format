@@ -723,7 +723,8 @@ void RenderBoxModelObject::paintFillLayerExtended(
                                    includeLeftEdge, includeRightEdge);
       context->fillRoundedRect(border, bgColor, style()->colorSpace());
     } else
-      context->fillRect(rect, bgColor, style()->colorSpace());
+      context->fillRect(pixelSnappedIntRect(rect), bgColor,
+                        style()->colorSpace());
 
     return;
   }
@@ -783,7 +784,7 @@ void RenderBoxModelObject::paintFillLayerExtended(
     // what we need
     // to actually render, so we should intersect the dirty rect with the border
     // box of the background.
-    LayoutRect maskRect = rect;
+    IntRect maskRect = pixelSnappedIntRect(rect);
     maskRect.intersect(paintInfo.rect);
 
     // Now create the mask.
@@ -855,7 +856,7 @@ void RenderBoxModelObject::paintFillLayerExtended(
 
   // Paint the color first underneath all images.
   if (!bgLayer->next()) {
-    LayoutRect backgroundRect(scrolledPaintRect);
+    IntRect backgroundRect(pixelSnappedIntRect(scrolledPaintRect));
     backgroundRect.intersect(paintInfo.rect);
     // If we have an alpha and we are painting the root element, go ahead and
     // blend with the base background color.
@@ -1206,7 +1207,7 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
       positioningAreaSize = LayoutSize(paintRect.width() - left - right,
                                        paintRect.height() - top - bottom);
   } else {
-    geometry.setDestRect(viewRect());
+    geometry.setDestRect(pixelSnappedIntRect(viewRect()));
     positioningAreaSize = geometry.destRect().size();
   }
 
@@ -2301,7 +2302,7 @@ void RenderBoxModelObject::drawBoxSideFromPath(
 
   graphicsContext->setStrokeStyle(NoStroke);
   graphicsContext->setFillColor(color, style->colorSpace());
-  graphicsContext->drawRect(borderRect);
+  graphicsContext->drawRect(pixelSnappedIntRect(borderRect));
 }
 #else
 void RenderBoxModelObject::paintBorder(const PaintInfo& info,
@@ -3178,7 +3179,8 @@ void RenderBoxModelObject::paintBoxShadow(const PaintInfo& info,
         if (!rectToClipOut.isEmpty())
           context->clipOutRoundedRect(rectToClipOut);
 
-        RoundedRect influenceRect(shadowRect, border.radii());
+        RoundedRect influenceRect(pixelSnappedIntRect(shadowRect),
+                                  border.radii());
         influenceRect.expandRadii(2 * shadowBlur + shadowSpread);
         if (allCornersClippedOut(influenceRect, info.rect))
           context->fillRect(fillRect.rect(), Color::black, s->colorSpace());
@@ -3209,7 +3211,7 @@ void RenderBoxModelObject::paintBoxShadow(const PaintInfo& info,
         }
 
         if (!rectToClipOut.isEmpty())
-          context->clipOut(rectToClipOut);
+          context->clipOut(pixelSnappedIntRect(rectToClipOut));
         context->fillRect(fillRect.rect(), Color::black, s->colorSpace());
       }
     } else {
@@ -3256,7 +3258,7 @@ void RenderBoxModelObject::paintBoxShadow(const PaintInfo& info,
 
       LayoutRect outerRect = areaCastingShadowInHole(
           border.rect(), shadowBlur, shadowSpread, shadowOffset);
-      RoundedRect roundedHole(holeRect, border.radii());
+      RoundedRect roundedHole(pixelSnappedIntRect(holeRect), border.radii());
 
       GraphicsContextStateSaver stateSaver(*context);
       if (hasBorderRadius) {
@@ -3281,8 +3283,8 @@ void RenderBoxModelObject::paintBoxShadow(const PaintInfo& info,
         context->setShadow(shadowOffset, shadowBlur, shadowColor,
                            s->colorSpace());
 
-      context->fillRectWithRoundedHole(outerRect, roundedHole, fillColor,
-                                       s->colorSpace());
+      context->fillRectWithRoundedHole(pixelSnappedIntRect(outerRect),
+                                       roundedHole, fillColor, s->colorSpace());
     }
   }
 }
