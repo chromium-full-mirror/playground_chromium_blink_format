@@ -51,6 +51,7 @@ class InspectorDOMAgent;
 class InspectorDebuggerAgent;
 class InspectorFrontend;
 class InspectorFrontendClient;
+class InspectorPageAgent;
 class InspectorProfilerAgent;
 class InspectorResourceAgent;
 class InspectorState;
@@ -111,6 +112,8 @@ class InspectorController {
       int maximumResourcesContentSize,
       int maximumSingleResourceContentSize);
 
+  InspectorPageAgent* pageAgent() const { return m_pageAgent; }
+
  private:
   InspectorController(Page*, InspectorClient*);
 
@@ -124,6 +127,7 @@ class InspectorController {
   InspectorAgent* m_inspectorAgent;
   InspectorDOMAgent* m_domAgent;
   InspectorResourceAgent* m_resourceAgent;
+  InspectorPageAgent* m_pageAgent;
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   InspectorDebuggerAgent* m_debuggerAgent;
   InspectorProfilerAgent* m_profilerAgent;
