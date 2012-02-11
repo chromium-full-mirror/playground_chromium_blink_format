@@ -505,7 +505,7 @@ String Frame::matchLabelsAgainstElement(const Vector<String>& labels,
   // code, which would require converting the NSArray of NSStrings to a Vector
   // of Strings somewhere along the way.
   String resultFromNameAttribute =
-      matchLabelsAgainstString(labels, element->getAttribute(nameAttr));
+      matchLabelsAgainstString(labels, element->getNameAttribute());
   if (!resultFromNameAttribute.isEmpty())
     return resultFromNameAttribute;
 
