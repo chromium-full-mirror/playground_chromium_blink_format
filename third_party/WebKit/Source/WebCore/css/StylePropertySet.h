@@ -213,6 +213,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   bool m_strictParsing : 1;
   bool m_parentIsElement : 1;
   bool m_isInlineStyleDeclaration : 1;
+  mutable bool m_hasCSSOMWrapper : 1;
 
   union Parent {
     Parent(CSSRule* rule) : rule(rule) {}
@@ -220,8 +221,6 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
     CSSRule* rule;
     StyledElement* element;
   } m_parent;
-
-  mutable OwnPtr<PropertySetCSSStyleDeclaration> m_cssStyleDeclaration;
 
   friend class PropertySetCSSStyleDeclaration;
 };
