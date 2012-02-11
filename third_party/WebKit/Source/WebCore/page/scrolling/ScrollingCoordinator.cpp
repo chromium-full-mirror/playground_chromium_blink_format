@@ -183,7 +183,7 @@ void ScrollingCoordinator::updateMainFrameScrollPosition(
     return;
 
   frameView->setConstrainsScrollingToContentEdge(false);
-  frameView->scrollToOffsetWithoutAnimation(scrollPosition);
+  frameView->notifyScrollPositionChanged(scrollPosition);
   frameView->setConstrainsScrollingToContentEdge(true);
 }
 
@@ -200,7 +200,7 @@ void ScrollingCoordinator::updateMainFrameScrollPositionAndScrollLayerPosition(
     return;
 
   frameView->setConstrainsScrollingToContentEdge(false);
-  frameView->scrollToOffsetWithoutAnimation(scrollPosition);
+  frameView->notifyScrollPositionChanged(scrollPosition);
   frameView->setConstrainsScrollingToContentEdge(true);
 
   scrollLayer->setPosition(-frameView->scrollPosition());

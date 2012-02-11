@@ -120,32 +120,9 @@ void ScrollableArea::scrollToOffsetWithoutAnimation(
         FloatPoint(scrollAnimator()->currentPosition().x(), offset));
 }
 
-void ScrollableArea::zoomAnimatorTransformChanged(float,
-                                                  float,
-                                                  float,
-                                                  ZoomAnimationState) {
-  // Requires FrameView to override this.
-}
-
-bool ScrollableArea::handleWheelEvent(const PlatformWheelEvent& wheelEvent) {
-  return scrollAnimator()->handleWheelEvent(wheelEvent);
-}
-
-#if ENABLE(GESTURE_EVENTS)
-void ScrollableArea::handleGestureEvent(
-    const PlatformGestureEvent& gestureEvent) {
-  scrollAnimator()->handleGestureEvent(gestureEvent);
-}
-#endif
-
-// NOTE: Only called from Internals for testing.
-void ScrollableArea::setScrollOffsetFromInternals(const IntPoint& offset) {
-  setScrollOffsetFromAnimation(offset);
-}
-
-void ScrollableArea::setScrollOffsetFromAnimation(const IntPoint& offset) {
+void ScrollableArea::notifyScrollPositionChanged(const IntPoint& position) {
   // Tell the derived class to scroll its contents.
-  setScrollOffset(offset);
+  setScrollOffset(position);
 
   Scrollbar* verticalScrollbar = this->verticalScrollbar();
 
@@ -172,6 +149,33 @@ void ScrollableArea::setScrollOffsetFromAnimation(const IntPoint& offset) {
         !hasLayerForVerticalScrollbar())
       verticalScrollbar->invalidate();
   }
+}
+
+void ScrollableArea::zoomAnimatorTransformChanged(float,
+                                                  float,
+                                                  float,
+                                                  ZoomAnimationState) {
+  // Requires FrameView to override this.
+}
+
+bool ScrollableArea::handleWheelEvent(const PlatformWheelEvent& wheelEvent) {
+  return scrollAnimator()->handleWheelEvent(wheelEvent);
+}
+
+#if ENABLE(GESTURE_EVENTS)
+void ScrollableArea::handleGestureEvent(
+    const PlatformGestureEvent& gestureEvent) {
+  scrollAnimator()->handleGestureEvent(gestureEvent);
+}
+#endif
+
+// NOTE: Only called from Internals for testing.
+void ScrollableArea::setScrollOffsetFromInternals(const IntPoint& offset) {
+  setScrollOffsetFromAnimation(offset);
+}
+
+void ScrollableArea::setScrollOffsetFromAnimation(const IntPoint& offset) {
+  notifyScrollPositionChanged(offset);
 }
 
 void ScrollableArea::willStartLiveResize() {
