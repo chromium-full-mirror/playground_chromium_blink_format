@@ -45,6 +45,7 @@ class ScrollingTreeNodeMac : public ScrollingTreeNode,
   // ScrollingTreeNode member functions.
   virtual void update(ScrollingTreeState*) OVERRIDE;
   virtual void handleWheelEvent(const PlatformWheelEvent&) OVERRIDE;
+  virtual void setScrollPosition(const IntPoint&) OVERRIDE;
 
   // ScrollElasticityController member functions.
   virtual bool allowsHorizontalStretching() OVERRIDE;
@@ -62,7 +63,7 @@ class ScrollingTreeNodeMac : public ScrollingTreeNode,
   virtual void stopSnapRubberbandTimer() OVERRIDE;
 
   IntPoint scrollPosition() const;
-  void setScrollPosition(const IntPoint&);
+  void setScrollLayerPosition(const IntPoint&);
 
   void scrollBy(const IntSize&);
 
