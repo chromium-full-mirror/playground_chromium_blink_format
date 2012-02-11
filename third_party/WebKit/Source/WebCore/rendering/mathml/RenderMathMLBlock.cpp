@@ -47,7 +47,7 @@ bool RenderMathMLBlock::isChildAllowed(RenderObject* child,
   return child->node() && child->node()->nodeType() == Node::ELEMENT_NODE;
 }
 
-PassRefPtr<RenderStyle> RenderMathMLBlock::makeBlockStyle() {
+PassRefPtr<RenderStyle> RenderMathMLBlock::createBlockStyle() {
   RefPtr<RenderStyle> newStyle = RenderStyle::create();
   newStyle->inheritFrom(style());
   newStyle->setDisplay(BLOCK);
