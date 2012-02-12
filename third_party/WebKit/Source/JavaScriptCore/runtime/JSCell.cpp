@@ -204,6 +204,11 @@ void JSCell::putDirectVirtual(JSObject*,
   ASSERT_NOT_REACHED();
 }
 
+bool JSCell::allowsAccessFrom(JSObject*, ExecState*) {
+  ASSERT_NOT_REACHED();
+  return false;
+}
+
 bool JSCell::defineOwnProperty(JSObject*,
                                ExecState*,
                                const Identifier&,

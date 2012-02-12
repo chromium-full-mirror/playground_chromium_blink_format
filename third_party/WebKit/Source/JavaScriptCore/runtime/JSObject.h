@@ -123,6 +123,7 @@ class JSObject : public JSCell {
                                                          ExecState*,
                                                          const Identifier&,
                                                          PropertyDescriptor&);
+  JS_EXPORT_PRIVATE static bool allowsAccessFrom(JSObject*, ExecState*);
 
   JS_EXPORT_PRIVATE static void put(JSCell*,
                                     ExecState*,
@@ -648,12 +649,6 @@ ALWAYS_INLINE bool JSObject::inlineGetOwnPropertySlot(
     return true;
   }
 
-  // non-standard Netscape extension
-  if (propertyName == exec->propertyNames().underscoreProto) {
-    slot.setValue(prototype());
-    return true;
-  }
-
   return false;
 }
 
@@ -963,8 +958,6 @@ inline JSValue JSValue::get(ExecState* exec,
                             PropertySlot& slot) const {
   if (UNLIKELY(!isCell())) {
     JSObject* prototype = synthesizePrototype(exec);
-    if (propertyName == exec->propertyNames().underscoreProto)
-      return prototype;
     if (!prototype->getPropertySlot(exec, propertyName, slot))
       return jsUndefined();
     return slot.getValue(exec, propertyName);

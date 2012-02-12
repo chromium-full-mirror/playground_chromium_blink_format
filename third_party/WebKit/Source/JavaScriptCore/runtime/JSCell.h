@@ -197,6 +197,7 @@ class JSCell {
                                        ExecState*,
                                        const Identifier&,
                                        PropertyDescriptor&);
+  static bool allowsAccessFrom(JSObject*, ExecState*);
 
  private:
   const ClassInfo* m_classInfo;

@@ -163,14 +163,12 @@ EncodedJSValue JSC_HOST_CALL objectConstructorGetPrototypeOf(ExecState* exec) {
         exec,
         createTypeError(
             exec, "Requested prototype of a value that is not an object."));
+  JSObject* object = asObject(exec->argument(0));
 
-  // This uses JSValue::get() instead of directly accessing the prototype from
-  // the object
-  // (using JSObject::prototype()) in order to allow objects to override the
-  // behavior, such
-  // as returning jsUndefined() for cross-origin access.
-  return JSValue::encode(
-      exec->argument(0).get(exec, exec->propertyNames().underscoreProto));
+  if (!object->methodTable()->allowsAccessFrom(object, exec))
+    return JSValue::encode(jsUndefined());
+
+  return JSValue::encode(object->prototype());
 }
 
 EncodedJSValue JSC_HOST_CALL
