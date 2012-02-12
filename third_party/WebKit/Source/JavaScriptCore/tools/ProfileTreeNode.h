@@ -82,8 +82,8 @@ class ProfileTreeNode {
       // in this node (samples directly within this node, excluding samples in
       // children.
       for (unsigned i = 0; i < indent; ++i)
-        fprintf(stdout, "    ");
-      fprintf(stdout, "% 8lld: %s (%lld stack top)\n",
+        dataLog("    ");
+      dataLog("% 8lld: %s (%lld stack top)\n",
               static_cast<long long>(entry->second.count()),
               entry->first.utf8().data(),
               static_cast<long long>(entry->second.count() -

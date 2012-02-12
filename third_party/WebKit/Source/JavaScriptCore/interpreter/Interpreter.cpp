@@ -656,14 +656,14 @@ void Interpreter::dumpCallFrame(CallFrame* callFrame) {
 }
 
 void Interpreter::dumpRegisters(CallFrame* callFrame) {
-  printf("Register frame: \n\n");
-  printf(
+  dataLog("Register frame: \n\n");
+  dataLog(
       "------------------------------------------------------------------------"
       "-----\n");
-  printf(
+  dataLog(
       "            use            |   address  |                value          "
       "     \n");
-  printf(
+  dataLog(
       "------------------------------------------------------------------------"
       "-----\n");
 
@@ -676,12 +676,12 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
        codeBlock->numParameters();
   v = (*it).jsValue();
 #if USE(JSVALUE32_64)
-  printf("[this]                     | %10p | %-16s 0x%llx \n", it,
-         v.description(), JSValue::encode(v));
+  dataLog("[this]                     | %10p | %-16s 0x%llx \n", it,
+          v.description(), JSValue::encode(v));
   ++it;
 #else
-  printf("[this]                     | %10p | %-16s %p \n", it, v.description(),
-         JSValue::encode(v));
+  dataLog("[this]                     | %10p | %-16s %p \n", it,
+          v.description(), JSValue::encode(v));
   ++it;
 #endif
   end = it + max(codeBlock->numParameters() - 1, 0);  // - 1 to skip "this"
@@ -689,31 +689,31 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
     do {
       v = (*it).jsValue();
 #if USE(JSVALUE32_64)
-      printf("[param]                    | %10p | %-16s 0x%llx \n", it,
-             v.description(), JSValue::encode(v));
+      dataLog("[param]                    | %10p | %-16s 0x%llx \n", it,
+              v.description(), JSValue::encode(v));
 #else
-      printf("[param]                    | %10p | %-16s %p \n", it,
-             v.description(), JSValue::encode(v));
+      dataLog("[param]                    | %10p | %-16s %p \n", it,
+              v.description(), JSValue::encode(v));
 #endif
       ++it;
     } while (it != end);
   }
-  printf(
+  dataLog(
       "------------------------------------------------------------------------"
       "-----\n");
-  printf("[CodeBlock]                | %10p | %p \n", it, (*it).codeBlock());
+  dataLog("[CodeBlock]                | %10p | %p \n", it, (*it).codeBlock());
   ++it;
-  printf("[ScopeChain]               | %10p | %p \n", it, (*it).scopeChain());
+  dataLog("[ScopeChain]               | %10p | %p \n", it, (*it).scopeChain());
   ++it;
-  printf("[CallerRegisters]          | %10p | %d \n", it, (*it).i());
+  dataLog("[CallerRegisters]          | %10p | %d \n", it, (*it).i());
   ++it;
-  printf("[ReturnPC]                 | %10p | %p \n", it, (*it).vPC());
+  dataLog("[ReturnPC]                 | %10p | %p \n", it, (*it).vPC());
   ++it;
-  printf("[ArgumentCount]            | %10p | %d \n", it, (*it).i());
+  dataLog("[ArgumentCount]            | %10p | %d \n", it, (*it).i());
   ++it;
-  printf("[Callee]                   | %10p | %p \n", it, (*it).function());
+  dataLog("[Callee]                   | %10p | %p \n", it, (*it).function());
   ++it;
-  printf(
+  dataLog(
       "------------------------------------------------------------------------"
       "-----\n");
 
@@ -724,17 +724,17 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
     do {
       v = (*it).jsValue();
 #if USE(JSVALUE32_64)
-      printf("[r%2d]                      | %10p | %-16s 0x%llx \n",
-             registerCount, it, v.description(), JSValue::encode(v));
+      dataLog("[r%2d]                      | %10p | %-16s 0x%llx \n",
+              registerCount, it, v.description(), JSValue::encode(v));
 #else
-      printf("[r%2d]                      | %10p | %-16s %p \n", registerCount,
-             it, v.description(), JSValue::encode(v));
+      dataLog("[r%2d]                      | %10p | %-16s %p \n", registerCount,
+              it, v.description(), JSValue::encode(v));
 #endif
       ++it;
       ++registerCount;
     } while (it != end);
   }
-  printf(
+  dataLog(
       "------------------------------------------------------------------------"
       "-----\n");
 
@@ -743,17 +743,17 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
     do {
       v = (*it).jsValue();
 #if USE(JSVALUE32_64)
-      printf("[r%2d]                      | %10p | %-16s 0x%llx \n",
-             registerCount, it, v.description(), JSValue::encode(v));
+      dataLog("[r%2d]                      | %10p | %-16s 0x%llx \n",
+              registerCount, it, v.description(), JSValue::encode(v));
 #else
-      printf("[r%2d]                      | %10p | %-16s %p \n", registerCount,
-             it, v.description(), JSValue::encode(v));
+      dataLog("[r%2d]                      | %10p | %-16s %p \n", registerCount,
+              it, v.description(), JSValue::encode(v));
 #endif
       ++it;
       ++registerCount;
     } while (it != end);
   }
-  printf(
+  dataLog(
       "------------------------------------------------------------------------"
       "-----\n");
 }

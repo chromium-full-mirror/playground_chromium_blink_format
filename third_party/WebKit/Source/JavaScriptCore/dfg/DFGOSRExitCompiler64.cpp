@@ -37,16 +37,16 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
                                   SpeculationRecovery* recovery) {
 // 1) Pro-forma stuff.
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  fprintf(stderr, "OSR exit for Node @%d (", (int)exit.m_nodeIndex);
+  dataLog("OSR exit for Node @%d (", (int)exit.m_nodeIndex);
   for (CodeOrigin codeOrigin = exit.m_codeOrigin;;
        codeOrigin = codeOrigin.inlineCallFrame->caller) {
-    fprintf(stderr, "bc#%u", codeOrigin.bytecodeIndex);
+    dataLog("bc#%u", codeOrigin.bytecodeIndex);
     if (!codeOrigin.inlineCallFrame)
       break;
-    fprintf(stderr, " -> %p ", codeOrigin.inlineCallFrame->executable.get());
+    dataLog(" -> %p ", codeOrigin.inlineCallFrame->executable.get());
   }
-  fprintf(stderr, ")  ");
-  exit.dump(stderr);
+  dataLog(")  ");
+  exit.dump(WTF::dataFile());
 #endif
 #if DFG_ENABLE(VERBOSE_SPECULATION_FAILURE)
   SpeculationFailureDebugInfo* debugInfo = new SpeculationFailureDebugInfo;
@@ -198,24 +198,24 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
   }
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  fprintf(stderr, "  ");
+  dataLog("  ");
   if (numberOfPoisonedVirtualRegisters)
-    fprintf(stderr, "Poisoned=%u ", numberOfPoisonedVirtualRegisters);
+    dataLog("Poisoned=%u ", numberOfPoisonedVirtualRegisters);
   if (numberOfDisplacedVirtualRegisters)
-    fprintf(stderr, "Displaced=%u ", numberOfDisplacedVirtualRegisters);
+    dataLog("Displaced=%u ", numberOfDisplacedVirtualRegisters);
   if (haveUnboxedInt32s)
-    fprintf(stderr, "UnboxedInt32 ");
+    dataLog("UnboxedInt32 ");
   if (haveUnboxedDoubles)
-    fprintf(stderr, "UnboxedDoubles ");
+    dataLog("UnboxedDoubles ");
   if (haveUInt32s)
-    fprintf(stderr, "UInt32 ");
+    dataLog("UInt32 ");
   if (haveFPRs)
-    fprintf(stderr, "FPR ");
+    dataLog("FPR ");
   if (haveConstants)
-    fprintf(stderr, "Constants ");
+    dataLog("Constants ");
   if (haveUndefined)
-    fprintf(stderr, "Undefined ");
-  fprintf(stderr, " ");
+    dataLog("Undefined ");
+  dataLog(" ");
 #endif
 
   EncodedJSValue* scratchBuffer =
@@ -766,7 +766,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
   m_jit.jump(GPRInfo::regT1);
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  fprintf(stderr, "-> %p\n", jumpTarget);
+  dataLog("-> %p\n", jumpTarget);
 #endif
 }
 }

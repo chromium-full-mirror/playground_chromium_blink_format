@@ -161,8 +161,7 @@ class DeletableSamplingCounter : public AbstractSamplingCounter {
 
   ~DeletableSamplingCounter() {
     if (!s_completed)
-      fprintf(
-          stderr,
+      dataFile(
           "DeletableSamplingCounter \"%s\" deleted early (with count %lld)\n",
           m_name, m_counter);
     // Our m_referer pointer should know where the pointer to this node is,

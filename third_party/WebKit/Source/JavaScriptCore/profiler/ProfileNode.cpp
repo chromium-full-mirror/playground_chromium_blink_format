@@ -32,6 +32,7 @@
 #include "Profiler.h"
 #include <stdio.h>
 #include <wtf/DateMath.h>
+#include <wtf/DataLog.h>
 #include <wtf/text/StringHash.h>
 
 #if OS(WINDOWS)
@@ -284,9 +285,9 @@ void ProfileNode::resetChildrensSiblings() {
 void ProfileNode::debugPrintData(int indentLevel) const {
   // Print function names
   for (int i = 0; i < indentLevel; ++i)
-    printf("  ");
+    dataLog("  ");
 
-  printf(
+  dataLog(
       "Function Name %s %d SelfTime %.3fms/%.3f%% TotalTime %.3fms/%.3f%% "
       "VSelf %.3fms VTotal %.3fms Visible %s Next Sibling %s\n",
       functionName().utf8().data(), m_numberOfCalls, m_actualSelfTime,
@@ -306,20 +307,20 @@ void ProfileNode::debugPrintData(int indentLevel) const {
 double ProfileNode::debugPrintDataSampleStyle(
     int indentLevel,
     FunctionCallHashCount& countedFunctions) const {
-  printf("    ");
+  dataLog("    ");
 
   // Print function names
   const char* name = functionName().utf8().data();
   double sampleCount = m_actualTotalTime * 1000;
   if (indentLevel) {
     for (int i = 0; i < indentLevel; ++i)
-      printf("  ");
+      dataLog("  ");
 
     countedFunctions.add(functionName().impl());
 
-    printf("%.0f %s\n", sampleCount ? sampleCount : 1, name);
+    dataLog("%.0f %s\n", sampleCount ? sampleCount : 1, name);
   } else
-    printf("%s\n", name);
+    dataLog("%s\n", name);
 
   ++indentLevel;
 
@@ -334,12 +335,12 @@ double ProfileNode::debugPrintDataSampleStyle(
   sumOfChildrensCount *= 1000;  //
   // Print remainder of samples to match sample's output
   if (sumOfChildrensCount < sampleCount) {
-    printf("    ");
+    dataLog("    ");
     while (indentLevel--)
-      printf("  ");
+      dataLog("  ");
 
-    printf("%.0f %s\n", sampleCount - sumOfChildrensCount,
-           functionName().utf8().data());
+    dataLog("%.0f %s\n", sampleCount - sumOfChildrensCount,
+            functionName().utf8().data());
   }
 
   return m_actualTotalTime;
