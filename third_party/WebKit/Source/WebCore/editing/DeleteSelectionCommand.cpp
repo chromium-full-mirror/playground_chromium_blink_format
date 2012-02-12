@@ -505,7 +505,7 @@ void DeleteSelectionCommand::handleGeneralDelete() {
   }
 
   if (startOffset >= caretMaxOffset(startNode) && startNode->isTextNode()) {
-    Text* text = static_cast<Text*>(startNode);
+    Text* text = toText(startNode);
     if (text->length() > (unsigned)caretMaxOffset(startNode))
       deleteTextFromNode(text, caretMaxOffset(startNode),
                          text->length() - caretMaxOffset(startNode));
@@ -524,7 +524,7 @@ void DeleteSelectionCommand::handleGeneralDelete() {
     if (m_downstreamEnd.deprecatedEditingOffset() - startOffset > 0) {
       if (startNode->isTextNode()) {
         // in a text node that needs to be trimmed
-        Text* text = static_cast<Text*>(startNode);
+        Text* text = toText(startNode);
         deleteTextFromNode(
             text, startOffset,
             m_downstreamEnd.deprecatedEditingOffset() - startOffset);
@@ -549,7 +549,7 @@ void DeleteSelectionCommand::handleGeneralDelete() {
     if (startOffset > 0) {
       if (startNode->isTextNode()) {
         // in a text node that needs to be trimmed
-        Text* text = static_cast<Text*>(node.get());
+        Text* text = toText(node.get());
         deleteTextFromNode(text, startOffset, text->length() - startOffset);
         node = node->traverseNextNode();
       } else {
@@ -557,7 +557,7 @@ void DeleteSelectionCommand::handleGeneralDelete() {
       }
     } else if (startNode == m_upstreamEnd.deprecatedNode() &&
                startNode->isTextNode()) {
-      Text* text = static_cast<Text*>(m_upstreamEnd.deprecatedNode());
+      Text* text = toText(m_upstreamEnd.deprecatedNode());
       deleteTextFromNode(text, 0, m_upstreamEnd.deprecatedEditingOffset());
     }
 
@@ -600,7 +600,7 @@ void DeleteSelectionCommand::handleGeneralDelete() {
       } else {
         if (m_downstreamEnd.deprecatedNode()->isTextNode()) {
           // in a text node that needs to be trimmed
-          Text* text = static_cast<Text*>(m_downstreamEnd.deprecatedNode());
+          Text* text = toText(m_downstreamEnd.deprecatedNode());
           if (m_downstreamEnd.deprecatedEditingOffset() > 0) {
             deleteTextFromNode(text, 0,
                                m_downstreamEnd.deprecatedEditingOffset());
@@ -643,7 +643,7 @@ void DeleteSelectionCommand::fixupWhitespace() {
   if (m_leadingWhitespace.isNotNull() &&
       !m_leadingWhitespace.isRenderedCharacter() &&
       m_leadingWhitespace.deprecatedNode()->isTextNode()) {
-    Text* textNode = static_cast<Text*>(m_leadingWhitespace.deprecatedNode());
+    Text* textNode = toText(m_leadingWhitespace.deprecatedNode());
     ASSERT(!textNode->renderer() ||
            textNode->renderer()->style()->collapseWhiteSpace());
     replaceTextInNodePreservingMarkers(
@@ -653,7 +653,7 @@ void DeleteSelectionCommand::fixupWhitespace() {
   if (m_trailingWhitespace.isNotNull() &&
       !m_trailingWhitespace.isRenderedCharacter() &&
       m_trailingWhitespace.deprecatedNode()->isTextNode()) {
-    Text* textNode = static_cast<Text*>(m_trailingWhitespace.deprecatedNode());
+    Text* textNode = toText(m_trailingWhitespace.deprecatedNode());
     ASSERT(!textNode->renderer() ||
            textNode->renderer()->style()->collapseWhiteSpace());
     replaceTextInNodePreservingMarkers(

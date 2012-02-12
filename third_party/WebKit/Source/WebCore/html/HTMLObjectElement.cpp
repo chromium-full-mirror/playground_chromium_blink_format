@@ -235,7 +235,7 @@ bool HTMLObjectElement::hasFallbackContent() const {
     // Ignore whitespace-only text, and <param> tags, any other content is
     // fallback content.
     if (child->isTextNode()) {
-      if (!static_cast<Text*>(child)->containsOnlyWhitespace())
+      if (!toText(child)->containsOnlyWhitespace())
         return true;
     } else if (!child->hasTagName(paramTag))
       return true;
@@ -451,7 +451,7 @@ void HTMLObjectElement::updateDocNamedItem() {
           !element->hasTagName(paramTag))
         isNamedItem = false;
     } else if (child->isTextNode()) {
-      if (!static_cast<Text*>(child)->containsOnlyWhitespace())
+      if (!toText(child)->containsOnlyWhitespace())
         isNamedItem = false;
     } else
       isNamedItem = false;

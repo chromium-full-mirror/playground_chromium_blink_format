@@ -666,7 +666,7 @@ void ReplaceSelectionCommand::removeUnrenderedTextNodesAtEnds(
 
   Node* lastLeafInserted = insertedNodes.lastLeafInserted();
   if (lastLeafInserted && lastLeafInserted->isTextNode() &&
-      !nodeHasVisibleRenderText(static_cast<Text*>(lastLeafInserted)) &&
+      !nodeHasVisibleRenderText(toText(lastLeafInserted)) &&
       !enclosingNodeWithTag(firstPositionInOrBeforeNode(lastLeafInserted),
                             selectTag) &&
       !enclosingNodeWithTag(firstPositionInOrBeforeNode(lastLeafInserted),
@@ -682,7 +682,7 @@ void ReplaceSelectionCommand::removeUnrenderedTextNodesAtEnds(
   Node* firstNodeInserted = insertedNodes.firstNodeInserted();
   lastLeafInserted = insertedNodes.lastLeafInserted();
   if (firstNodeInserted && firstNodeInserted->isTextNode() &&
-      !nodeHasVisibleRenderText(static_cast<Text*>(firstNodeInserted))) {
+      !nodeHasVisibleRenderText(toText(firstNodeInserted))) {
     insertedNodes.willRemoveNode(firstNodeInserted);
     removeNode(firstNodeInserted);
   }
@@ -1400,7 +1400,7 @@ void ReplaceSelectionCommand::addSpacesForSmartReplace() {
         !endNode->renderer() ||
         endNode->renderer()->style()->collapseWhiteSpace();
     if (endNode->isTextNode()) {
-      Text* text = static_cast<Text*>(endNode);
+      Text* text = toText(endNode);
       // FIXME: we shouldn't always be inserting the space at the end
       insertTextIntoNode(text, text->length(),
                          collapseWhiteSpace ? nonBreakingSpaceString() : " ");
@@ -1433,7 +1433,7 @@ void ReplaceSelectionCommand::addSpacesForSmartReplace() {
         !startNode->renderer() ||
         startNode->renderer()->style()->collapseWhiteSpace();
     if (startNode->isTextNode()) {
-      insertTextIntoNode(static_cast<Text*>(startNode), startOffset,
+      insertTextIntoNode(toText(startNode), startOffset,
                          collapseWhiteSpace ? nonBreakingSpaceString() : " ");
       if (m_endOfInsertedContent.containerNode() == startNode &&
           m_endOfInsertedContent.offsetInContainerNode())
@@ -1514,8 +1514,7 @@ Node* ReplaceSelectionCommand::insertAsListItems(
   if (isMiddle) {
     int textNodeOffset = insertPos.offsetInContainerNode();
     if (insertPos.deprecatedNode()->isTextNode() && textNodeOffset > 0)
-      splitTextNode(static_cast<Text*>(insertPos.deprecatedNode()),
-                    textNodeOffset);
+      splitTextNode(toText(insertPos.deprecatedNode()), textNodeOffset);
     splitTreeToNode(insertPos.deprecatedNode(), lastNode, true);
   }
 
@@ -1576,7 +1575,7 @@ bool ReplaceSelectionCommand::performTrivialReplace(
 
   Node* nodeAfterInsertionPos =
       endingSelection().end().downstream().anchorNode();
-  Text* textNode = static_cast<Text*>(fragment.firstChild());
+  Text* textNode = toText(fragment.firstChild());
   // Our fragment creation code handles tabs, spaces, and newlines, so we don't
   // have to worry about those here.
 

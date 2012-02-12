@@ -417,9 +417,9 @@ static VisiblePosition startPositionForLine(const VisiblePosition& c,
     }
   }
 
-  return startNode->isTextNode() ? Position(static_cast<Text*>(startNode),
-                                            toInlineTextBox(startBox)->start())
-                                 : positionBeforeNode(startNode);
+  return startNode->isTextNode()
+             ? Position(toText(startNode), toInlineTextBox(startBox)->start())
+             : positionBeforeNode(startNode);
 }
 
 static VisiblePosition startOfLine(const VisiblePosition& c,
@@ -500,7 +500,7 @@ static VisiblePosition endPositionForLine(const VisiblePosition& c,
     int endOffset = endTextBox->start();
     if (!endTextBox->isLineBreak())
       endOffset += endTextBox->len();
-    pos = Position(static_cast<Text*>(endNode), endOffset);
+    pos = Position(toText(endNode), endOffset);
   } else
     pos = positionAfterNode(endNode);
 
@@ -935,8 +935,7 @@ VisiblePosition startOfParagraph(
           i = max(0, o);
         while (--i >= 0) {
           if (chars[i] == '\n')
-            return VisiblePosition(Position(static_cast<Text*>(n), i + 1),
-                                   DOWNSTREAM);
+            return VisiblePosition(Position(toText(n), i + 1), DOWNSTREAM);
         }
       }
       node = n;
@@ -1016,8 +1015,7 @@ VisiblePosition endOfParagraph(
         int o = n == startNode ? offset : 0;
         for (int i = o; i < length; ++i) {
           if (chars[i] == '\n')
-            return VisiblePosition(Position(static_cast<Text*>(n), i),
-                                   DOWNSTREAM);
+            return VisiblePosition(Position(toText(n), i), DOWNSTREAM);
         }
       }
       node = n;

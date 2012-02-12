@@ -1073,7 +1073,7 @@ bool lineBreakExistsAtPosition(const Position& position) {
       !position.anchorNode()->renderer()->style()->preserveNewline())
     return false;
 
-  Text* textNode = static_cast<Text*>(position.anchorNode());
+  Text* textNode = toText(position.anchorNode());
   unsigned offset = position.offsetInContainerNode();
   return offset < textNode->length() && textNode->data()[offset] == '\n';
 }

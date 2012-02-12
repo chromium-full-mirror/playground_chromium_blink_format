@@ -1580,7 +1580,7 @@ void Editor::setComposition(const String& text,
 
     if (baseNode && baseNode == extentNode && baseNode->isTextNode() &&
         baseOffset + text.length() == extentOffset) {
-      m_compositionNode = static_cast<Text*>(baseNode);
+      m_compositionNode = toText(baseNode);
       m_compositionStart = baseOffset;
       m_compositionEnd = extentOffset;
       m_customCompositionUnderlines = underlines;

@@ -154,7 +154,7 @@ void HTMLOptionElement::setText(const String& text, ExceptionCode& ec) {
   // a text node.
   Node* child = firstChild();
   if (child && child->isTextNode() && !child->nextSibling())
-    static_cast<Text*>(child)->setData(text, ec);
+    toText(child)->setData(text, ec);
   else {
     removeChildren();
     appendChild(Text::create(document(), text), ec);

@@ -362,7 +362,7 @@ void InsertParagraphSeparatorCommand::doApply() {
   // after the preserved newline, causing the newline to be turned into a nbsp.
   if (leadingWhitespace.isNotNull() &&
       leadingWhitespace.deprecatedNode()->isTextNode()) {
-    Text* textNode = static_cast<Text*>(leadingWhitespace.deprecatedNode());
+    Text* textNode = toText(leadingWhitespace.deprecatedNode());
     ASSERT(!textNode->renderer() ||
            textNode->renderer()->style()->collapseWhiteSpace());
     replaceTextInNodePreservingMarkers(
@@ -372,7 +372,7 @@ void InsertParagraphSeparatorCommand::doApply() {
 
   // Split at pos if in the middle of a text node.
   if (insertionPosition.deprecatedNode()->isTextNode()) {
-    Text* textNode = static_cast<Text*>(insertionPosition.deprecatedNode());
+    Text* textNode = toText(insertionPosition.deprecatedNode());
     bool atEnd = (unsigned)insertionPosition.deprecatedEditingOffset() >=
                  textNode->length();
     if (insertionPosition.deprecatedEditingOffset() > 0 && !atEnd) {
@@ -444,9 +444,8 @@ void InsertParagraphSeparatorCommand::doApply() {
                  ->collapseWhiteSpace());
       deleteInsignificantTextDownstream(insertionPosition);
       if (insertionPosition.deprecatedNode()->isTextNode())
-        insertTextIntoNode(
-            static_cast<Text*>(insertionPosition.deprecatedNode()), 0,
-            nonBreakingSpaceString());
+        insertTextIntoNode(toText(insertionPosition.deprecatedNode()), 0,
+                           nonBreakingSpaceString());
     }
   }
 

@@ -1204,7 +1204,7 @@ String AccessibilityRenderObject::stringValue() const {
 // ARIA Implementer's Guide.
 static String accessibleNameForNode(Node* node) {
   if (node->isTextNode())
-    return static_cast<Text*>(node)->data();
+    return toText(node)->data();
 
   if (node->hasTagName(inputTag))
     return static_cast<HTMLInputElement*>(node)->value();
