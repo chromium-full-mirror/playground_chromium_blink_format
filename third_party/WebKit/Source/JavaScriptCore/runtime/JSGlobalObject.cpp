@@ -247,16 +247,6 @@ void JSGlobalObject::reset(JSValue prototype) {
       ObjectPrototype::create(
           exec, this, ObjectPrototype::createStructure(exec->globalData(), this,
                                                        jsNull())));
-  GetterSetter* protoAccessor = GetterSetter::create(exec);
-  protoAccessor->setGetter(
-      exec->globalData(),
-      JSFunction::create(exec, this, 0, Identifier(), globalFuncProtoGetter));
-  protoAccessor->setSetter(
-      exec->globalData(),
-      JSFunction::create(exec, this, 0, Identifier(), globalFuncProtoSetter));
-  m_objectPrototype->putDirectAccessor(exec->globalData(),
-                                       exec->propertyNames().underscoreProto,
-                                       protoAccessor, Accessor | DontEnum);
   m_functionPrototype->structure()->setPrototypeWithoutTransition(
       exec->globalData(), m_objectPrototype.get());
 

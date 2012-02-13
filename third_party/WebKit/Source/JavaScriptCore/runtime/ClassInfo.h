@@ -129,9 +129,6 @@ struct MethodTable {
                                                       const Identifier&,
                                                       PropertyDescriptor&);
   GetOwnPropertyDescriptorFunctionPtr getOwnPropertyDescriptor;
-
-  typedef bool (*AllowsAccessFromFunctionPtr)(JSObject*, ExecState*);
-  AllowsAccessFromFunctionPtr allowsAccessFrom;
 };
 
 #define CREATE_MEMBER_CHECKER(member)                             \
@@ -175,7 +172,6 @@ struct MethodTable {
       &ClassName::putDirectVirtual,          \
       &ClassName::defineOwnProperty,         \
       &ClassName::getOwnPropertyDescriptor,  \
-      &ClassName::allowsAccessFrom,          \
   },                                         \
       sizeof(ClassName), ClassName::TypedArrayStorageType
 
