@@ -280,7 +280,9 @@ bool PageCache::canCachePageContainingThisFrame(Frame* frame) {
            !documentLoader->substituteData().failingURL().isEmpty()) &&
          (!frameLoader->subframeLoader()->containsPlugins() ||
           frame->page()->settings()->pageCacheSupportsPlugins()) &&
-         !document->url().protocolIs("https") &&
+         (!document->url().protocolIs("https") ||
+          (!documentLoader->response().cacheControlContainsNoCache() &&
+           !documentLoader->response().cacheControlContainsNoStore())) &&
          (!frame->domWindow() ||
           !frame->domWindow()->hasEventListeners(eventNames().unloadEvent))
 #if ENABLE(SQL_DATABASE)
