@@ -221,37 +221,11 @@ class InspectorCSSAgent::StyleSheetAction : public InspectorHistory::Action {
   WTF_MAKE_NONCOPYABLE(StyleSheetAction);
 
  public:
-  StyleSheetAction(const String& name,
-                   InspectorCSSAgent* cssAgent,
-                   const String& styleSheetId)
-      : InspectorHistory::Action(name),
-        m_cssAgent(cssAgent),
-        m_styleSheetId(styleSheetId) {}
-
-  virtual bool perform(ExceptionCode& ec) {
-    ErrorString errorString;
-    InspectorStyleSheet* styleSheet =
-        m_cssAgent->assertStyleSheetForId(&errorString, m_styleSheetId);
-    if (!styleSheet)
-      return false;
-    return perform(styleSheet, ec);
-  }
-
-  virtual bool undo(ExceptionCode& ec) {
-    InspectorStyleSheet* styleSheet =
-        m_cssAgent->assertStyleSheetForId(0, m_styleSheetId);
-    if (!styleSheet)
-      return false;
-    return undo(styleSheet, ec);
-  }
-
-  virtual bool perform(InspectorStyleSheet*, ExceptionCode&) = 0;
-
-  virtual bool undo(InspectorStyleSheet*, ExceptionCode&) = 0;
+  StyleSheetAction(const String& name, InspectorStyleSheet* styleSheet)
+      : InspectorHistory::Action(name), m_styleSheet(styleSheet) {}
 
  protected:
-  InspectorCSSAgent* m_cssAgent;
-  String m_styleSheetId;
+  RefPtr<InspectorStyleSheet> m_styleSheet;
 };
 
 class InspectorCSSAgent::SetStyleSheetTextAction
@@ -259,29 +233,24 @@ class InspectorCSSAgent::SetStyleSheetTextAction
   WTF_MAKE_NONCOPYABLE(SetStyleSheetTextAction);
 
  public:
-  SetStyleSheetTextAction(InspectorCSSAgent* cssAgent,
-                          const String& styleSheetId,
-                          const String& text)
-      : InspectorCSSAgent::StyleSheetAction("SetStyleSheetText",
-                                            cssAgent,
-                                            styleSheetId),
+  SetStyleSheetTextAction(InspectorStyleSheet* styleSheet, const String& text)
+      : InspectorCSSAgent::StyleSheetAction("SetStyleSheetText", styleSheet),
         m_text(text) {}
 
-  virtual bool perform(InspectorStyleSheet* inspectorStyleSheet,
-                       ExceptionCode&) {
-    if (!inspectorStyleSheet->getText(&m_oldText))
+  virtual bool perform(ExceptionCode&) {
+    if (!m_styleSheet->getText(&m_oldText))
       return false;
 
-    if (inspectorStyleSheet->setText(m_text)) {
-      inspectorStyleSheet->reparseStyleSheet(m_text);
+    if (m_styleSheet->setText(m_text)) {
+      m_styleSheet->reparseStyleSheet(m_text);
       return true;
     }
     return false;
   }
 
-  virtual bool undo(InspectorStyleSheet* inspectorStyleSheet, ExceptionCode&) {
-    if (inspectorStyleSheet->setText(m_oldText)) {
-      inspectorStyleSheet->reparseStyleSheet(m_oldText);
+  virtual bool undo(ExceptionCode&) {
+    if (m_styleSheet->setText(m_oldText)) {
+      m_styleSheet->reparseStyleSheet(m_oldText);
       return true;
     }
     return false;
@@ -297,15 +266,12 @@ class InspectorCSSAgent::SetPropertyTextAction
   WTF_MAKE_NONCOPYABLE(SetPropertyTextAction);
 
  public:
-  SetPropertyTextAction(InspectorCSSAgent* cssAgent,
-                        const String& styleSheetId,
+  SetPropertyTextAction(InspectorStyleSheet* styleSheet,
                         const InspectorCSSId& cssId,
                         unsigned propertyIndex,
                         const String& text,
                         bool overwrite)
-      : InspectorCSSAgent::StyleSheetAction("SetPropertyText",
-                                            cssAgent,
-                                            styleSheetId),
+      : InspectorCSSAgent::StyleSheetAction("SetPropertyText", styleSheet),
         m_cssId(cssId),
         m_propertyIndex(propertyIndex),
         m_text(text),
@@ -315,10 +281,9 @@ class InspectorCSSAgent::SetPropertyTextAction
     return mergeId() + ": " + m_oldText + " -> " + m_text;
   }
 
-  virtual bool perform(InspectorStyleSheet* inspectorStyleSheet,
-                       ExceptionCode& ec) {
+  virtual bool perform(ExceptionCode& ec) {
     String oldText;
-    bool result = inspectorStyleSheet->setPropertyText(
+    bool result = m_styleSheet->setPropertyText(
         m_cssId, m_propertyIndex, m_text, m_overwrite, &oldText, ec);
     m_oldText = oldText.stripWhiteSpace();
     // FIXME: remove this once the model handles this case.
@@ -327,17 +292,16 @@ class InspectorCSSAgent::SetPropertyTextAction
     return result;
   }
 
-  virtual bool undo(InspectorStyleSheet* inspectorStyleSheet,
-                    ExceptionCode& ec) {
+  virtual bool undo(ExceptionCode& ec) {
     String placeholder;
-    return inspectorStyleSheet->setPropertyText(m_cssId, m_propertyIndex,
-                                                m_overwrite ? m_oldText : "",
-                                                true, &placeholder, ec);
+    return m_styleSheet->setPropertyText(m_cssId, m_propertyIndex,
+                                         m_overwrite ? m_oldText : "", true,
+                                         &placeholder, ec);
   }
 
   virtual String mergeId() {
     return String::format("SetPropertyText %s:%u:%s",
-                          m_styleSheetId.utf8().data(), m_propertyIndex,
+                          m_styleSheet->id().utf8().data(), m_propertyIndex,
                           m_overwrite ? "true" : "false");
   }
 
@@ -362,34 +326,87 @@ class InspectorCSSAgent::TogglePropertyAction
   WTF_MAKE_NONCOPYABLE(TogglePropertyAction);
 
  public:
-  TogglePropertyAction(InspectorCSSAgent* cssAgent,
-                       const String& styleSheetId,
+  TogglePropertyAction(InspectorStyleSheet* styleSheet,
                        const InspectorCSSId& cssId,
                        unsigned propertyIndex,
                        bool disable)
-      : InspectorCSSAgent::StyleSheetAction("ToggleProperty",
-                                            cssAgent,
-                                            styleSheetId),
+      : InspectorCSSAgent::StyleSheetAction("ToggleProperty", styleSheet),
         m_cssId(cssId),
         m_propertyIndex(propertyIndex),
         m_disable(disable) {}
 
-  virtual bool perform(InspectorStyleSheet* inspectorStyleSheet,
-                       ExceptionCode& ec) {
-    return inspectorStyleSheet->toggleProperty(m_cssId, m_propertyIndex,
-                                               m_disable, ec);
+  virtual bool perform(ExceptionCode& ec) {
+    return m_styleSheet->toggleProperty(m_cssId, m_propertyIndex, m_disable,
+                                        ec);
   }
 
-  virtual bool undo(InspectorStyleSheet* inspectorStyleSheet,
-                    ExceptionCode& ec) {
-    return inspectorStyleSheet->toggleProperty(m_cssId, m_propertyIndex,
-                                               !m_disable, ec);
+  virtual bool undo(ExceptionCode& ec) {
+    return m_styleSheet->toggleProperty(m_cssId, m_propertyIndex, !m_disable,
+                                        ec);
   }
 
  private:
   InspectorCSSId m_cssId;
   unsigned m_propertyIndex;
   bool m_disable;
+};
+
+class InspectorCSSAgent::SetRuleSelectorAction
+    : public InspectorCSSAgent::StyleSheetAction {
+  WTF_MAKE_NONCOPYABLE(SetRuleSelectorAction);
+
+ public:
+  SetRuleSelectorAction(InspectorStyleSheet* styleSheet,
+                        const InspectorCSSId& cssId,
+                        const String& selector)
+      : InspectorCSSAgent::StyleSheetAction("SetRuleSelector", styleSheet),
+        m_cssId(cssId),
+        m_selector(selector) {}
+
+  virtual bool perform(ExceptionCode& ec) {
+    m_oldSelector = m_styleSheet->ruleSelector(m_cssId, ec);
+    if (ec)
+      return false;
+    return m_styleSheet->setRuleSelector(m_cssId, m_selector, ec);
+  }
+
+  virtual bool undo(ExceptionCode& ec) {
+    return m_styleSheet->setRuleSelector(m_cssId, m_oldSelector, ec);
+  }
+
+ private:
+  InspectorCSSId m_cssId;
+  String m_selector;
+  String m_oldSelector;
+};
+
+class InspectorCSSAgent::AddRuleAction
+    : public InspectorCSSAgent::StyleSheetAction {
+  WTF_MAKE_NONCOPYABLE(AddRuleAction);
+
+ public:
+  AddRuleAction(InspectorStyleSheet* styleSheet, const String& selector)
+      : InspectorCSSAgent::StyleSheetAction("AddRule", styleSheet),
+        m_selector(selector) {}
+
+  virtual bool perform(ExceptionCode& ec) {
+    CSSStyleRule* cssStyleRule = m_styleSheet->addRule(m_selector, ec);
+    if (ec)
+      return false;
+    m_newId = m_styleSheet->ruleId(cssStyleRule);
+    return true;
+  }
+
+  virtual bool undo(ExceptionCode& ec) {
+    return m_styleSheet->deleteRule(m_newId, ec);
+  }
+
+  InspectorCSSId newRuleId() { return m_newId; }
+
+ private:
+  InspectorCSSId m_newId;
+  String m_selector;
+  String m_oldSelector;
 };
 
 // static
@@ -651,9 +668,14 @@ void InspectorCSSAgent::getStyleSheetText(ErrorString* errorString,
 void InspectorCSSAgent::setStyleSheetText(ErrorString* errorString,
                                           const String& styleSheetId,
                                           const String& text) {
+  InspectorStyleSheet* inspectorStyleSheet =
+      assertStyleSheetForId(errorString, styleSheetId);
+  if (!inspectorStyleSheet)
+    return;
+
   ExceptionCode ec = 0;
   m_domAgent->history()->perform(
-      adoptPtr(new SetStyleSheetTextAction(this, styleSheetId, text)), ec);
+      adoptPtr(new SetStyleSheetTextAction(inspectorStyleSheet, text)), ec);
   *errorString = InspectorDOMAgent::toErrorString(ec);
   m_domAgent->history()->markUndoableState();
 }
@@ -675,9 +697,8 @@ void InspectorCSSAgent::setPropertyText(
 
   ExceptionCode ec = 0;
   bool success = m_domAgent->history()->perform(
-      adoptPtr(new SetPropertyTextAction(this, compoundId.styleSheetId(),
-                                         compoundId, propertyIndex, text,
-                                         overwrite)),
+      adoptPtr(new SetPropertyTextAction(inspectorStyleSheet, compoundId,
+                                         propertyIndex, text, overwrite)),
       ec);
   if (success)
     result = inspectorStyleSheet->buildObjectForStyle(
@@ -701,8 +722,8 @@ void InspectorCSSAgent::toggleProperty(
 
   ExceptionCode ec = 0;
   bool success = m_domAgent->history()->perform(
-      adoptPtr(new TogglePropertyAction(this, compoundId.styleSheetId(),
-                                        compoundId, propertyIndex, disable)),
+      adoptPtr(new TogglePropertyAction(inspectorStyleSheet, compoundId,
+                                        propertyIndex, disable)),
       ec);
   if (success)
     result = inspectorStyleSheet->buildObjectForStyle(
@@ -724,31 +745,51 @@ void InspectorCSSAgent::setRuleSelector(
   if (!inspectorStyleSheet)
     return;
 
-  bool success = inspectorStyleSheet->setRuleSelector(compoundId, selector);
-  if (!success)
-    return;
+  ExceptionCode ec = 0;
+  bool success = m_domAgent->history()->perform(
+      adoptPtr(
+          new SetRuleSelectorAction(inspectorStyleSheet, compoundId, selector)),
+      ec);
+  if (success)
+    result = inspectorStyleSheet->buildObjectForStyle(
+        inspectorStyleSheet->styleForId(compoundId));
+  *errorString = InspectorDOMAgent::toErrorString(ec);
 
-  result = inspectorStyleSheet->buildObjectForRule(
-      inspectorStyleSheet->ruleForId(compoundId));
+  if (success)
+    result = inspectorStyleSheet->buildObjectForRule(
+        inspectorStyleSheet->ruleForId(compoundId));
+  m_domAgent->history()->markUndoableState();
 }
 
-void InspectorCSSAgent::addRule(ErrorString*,
+void InspectorCSSAgent::addRule(ErrorString* errorString,
                                 const int contextNodeId,
                                 const String& selector,
                                 RefPtr<InspectorObject>& result) {
-  Node* node = m_domAgent->nodeForId(contextNodeId);
+  Node* node = m_domAgent->assertNode(errorString, contextNodeId);
   if (!node)
     return;
 
   InspectorStyleSheet* inspectorStyleSheet =
       viaInspectorStyleSheet(node->document(), true);
-  if (!inspectorStyleSheet)
+  if (!inspectorStyleSheet) {
+    *errorString = "No target stylesheet found";
     return;
-  CSSStyleRule* newRule = inspectorStyleSheet->addRule(selector);
-  if (!newRule)
-    return;
+  }
 
-  result = inspectorStyleSheet->buildObjectForRule(newRule);
+  ExceptionCode ec = 0;
+  OwnPtr<AddRuleAction> action =
+      adoptPtr(new AddRuleAction(inspectorStyleSheet, selector));
+  AddRuleAction* rawAction = action.get();
+  bool success = m_domAgent->history()->perform(action.release(), ec);
+  if (!success) {
+    *errorString = InspectorDOMAgent::toErrorString(ec);
+    return;
+  }
+
+  InspectorCSSId ruleId = rawAction->newRuleId();
+  CSSStyleRule* rule = inspectorStyleSheet->ruleForId(ruleId);
+  result = inspectorStyleSheet->buildObjectForRule(rule);
+  m_domAgent->history()->markUndoableState();
 }
 
 void InspectorCSSAgent::getSupportedCSSProperties(

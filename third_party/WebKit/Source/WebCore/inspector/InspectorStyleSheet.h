@@ -175,8 +175,12 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   CSSStyleSheet* pageStyleSheet() const { return m_pageStyleSheet.get(); }
   void reparseStyleSheet(const String&);
   bool setText(const String&);
-  bool setRuleSelector(const InspectorCSSId&, const String& selector);
-  CSSStyleRule* addRule(const String& selector);
+  String ruleSelector(const InspectorCSSId&, ExceptionCode&);
+  bool setRuleSelector(const InspectorCSSId&,
+                       const String& selector,
+                       ExceptionCode&);
+  CSSStyleRule* addRule(const String& selector, ExceptionCode&);
+  bool deleteRule(const InspectorCSSId&, ExceptionCode&);
   CSSStyleRule* ruleForId(const InspectorCSSId&) const;
   PassRefPtr<InspectorObject> buildObjectForStyleSheet();
   PassRefPtr<InspectorObject> buildObjectForStyleSheetInfo();
@@ -195,6 +199,11 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
 
   virtual bool getText(String* result) const;
   virtual CSSStyleDeclaration* styleForId(const InspectorCSSId&) const;
+
+  InspectorCSSId ruleId(CSSStyleRule*) const;
+  InspectorCSSId styleId(CSSStyleDeclaration* style) const {
+    return ruleOrStyleId(style);
+  }
 
  protected:
   InspectorStyleSheet(const String& id,
@@ -217,6 +226,8 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   virtual bool setStyleText(CSSStyleDeclaration*, const String&);
 
  private:
+  friend class InspectorStyle;
+
   static void fixUnparsedPropertyRanges(CSSRuleSourceData* ruleData,
                                         const String& styleSheetText);
   static void collectFlatRules(PassRefPtr<CSSRuleList>,
@@ -227,10 +238,6 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   bool styleSheetTextWithChangedStyle(CSSStyleDeclaration*,
                                       const String& newStyleText,
                                       String* result);
-  InspectorCSSId ruleId(CSSStyleRule* rule) const;
-  InspectorCSSId styleId(CSSStyleDeclaration* style) const {
-    return ruleOrStyleId(style);
-  }
   void revalidateStyle(CSSStyleDeclaration*);
   bool originalStyleSheetText(String* result) const;
   bool resourceStyleSheetText(String* result) const;
@@ -245,14 +252,12 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   ParsedStyleSheet* m_parsedStyleSheet;
   InspectorStyleMap m_inspectorStyles;
   mutable Vector<CSSStyleRule*> m_flatRules;
-
-  friend class InspectorStyle;
 };
 
 class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
  public:
   static PassRefPtr<InspectorStyleSheetForInlineStyle>
-  create(const String& id, PassRefPtr<Element> element, const String& origin);
+  create(const String& id, PassRefPtr<Element>, const String& origin);
 
   void didModifyElementAttribute();
   virtual bool getText(String* result) const;
@@ -263,7 +268,7 @@ class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
 
  protected:
   InspectorStyleSheetForInlineStyle(const String& id,
-                                    PassRefPtr<Element> element,
+                                    PassRefPtr<Element>,
                                     const String& origin);
 
   virtual Document* ownerDocument() const;
