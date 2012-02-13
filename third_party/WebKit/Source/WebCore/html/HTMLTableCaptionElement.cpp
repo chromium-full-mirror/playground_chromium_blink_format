@@ -36,7 +36,7 @@ using namespace HTMLNames;
 inline HTMLTableCaptionElement::HTMLTableCaptionElement(
     const QualifiedName& tagName,
     Document* document)
-    : HTMLTablePartElement(tagName, document) {
+    : HTMLElement(tagName, document) {
   ASSERT(hasTagName(captionTag));
 }
 
@@ -49,8 +49,7 @@ PassRefPtr<HTMLTableCaptionElement> HTMLTableCaptionElement::create(
 bool HTMLTableCaptionElement::isPresentationAttribute(Attribute* attr) const {
   if (attr->name() == alignAttr)
     return true;
-  return HTMLElement::isPresentationAttribute(
-      attr);  // Note that we are bypassing HTMLTablePartElement here.
+  return HTMLElement::isPresentationAttribute(attr);
 }
 
 void HTMLTableCaptionElement::collectStyleForAttribute(
@@ -60,12 +59,6 @@ void HTMLTableCaptionElement::collectStyleForAttribute(
     if (!attr->isEmpty())
       style->setProperty(CSSPropertyCaptionSide, attr->value());
   } else
-    HTMLElement::collectStyleForAttribute(
-        attr, style);  // Note that we are bypassing HTMLTablePartElement here.
-}
-
-void HTMLTableCaptionElement::parseAttribute(Attribute* attr) {
-  HTMLElement::parseAttribute(
-      attr);  // Note that we are bypassing HTMLTablePartElement here.
+    HTMLElement::collectStyleForAttribute(attr, style);
 }
 }
