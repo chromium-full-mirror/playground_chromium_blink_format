@@ -716,7 +716,7 @@ class JIT : private JSInterfaceJIT {
 #if ENABLE(OPCODE_SAMPLING)
 #error "OPCODE_SAMPLING is not yet supported"
 #else
-  static const int patchOffsetGetByIdSlowCaseCall = 56;
+  static const int patchOffsetGetByIdSlowCaseCall = 64;
 #endif
   static const int patchOffsetOpCallCompareToJump = 32;
   static const int patchOffsetMethodCheckProtoObj = 32;
@@ -734,7 +734,7 @@ class JIT : private JSInterfaceJIT {
 #if ENABLE(OPCODE_SAMPLING)
 #error "OPCODE_SAMPLING is not yet supported"
 #else
-  static const int patchOffsetGetByIdSlowCaseCall = 56;
+  static const int patchOffsetGetByIdSlowCaseCall = 64;
 #endif
   static const int patchOffsetOpCallCompareToJump = 32;
   static const int patchOffsetMethodCheckProtoObj = 32;
