@@ -31,8 +31,6 @@
 #include "ContextMenuClient.h"
 #include "ContextMenuController.h"
 #include "DOMWindow.h"
-#include "DeviceMotionController.h"
-#include "DeviceOrientationController.h"
 #include "DocumentMarkerController.h"
 #include "DragController.h"
 #include "EditorClient.h"
@@ -151,19 +149,6 @@ Page::Page(PageClients& pageClients)
       ,
       m_geolocationController(
           GeolocationController::create(this, pageClients.geolocationClient))
-#endif
-#if ENABLE(DEVICE_ORIENTATION)
-      ,
-      m_deviceMotionController(
-          RuntimeEnabledFeatures::deviceMotionEnabled()
-              ? DeviceMotionController::create(pageClients.deviceMotionClient)
-              : nullptr),
-      m_deviceOrientationController(
-          RuntimeEnabledFeatures::deviceOrientationEnabled()
-              ? DeviceOrientationController::create(
-                    this,
-                    pageClients.deviceOrientationClient)
-              : nullptr)
 #endif
 #if ENABLE(NOTIFICATIONS)
       ,
@@ -1106,6 +1091,16 @@ void Page::addRelevantRepaintedObject(RenderObject* object,
   }
 }
 
+void Page::provideSupplement(const AtomicString& name,
+                             PassOwnPtr<PageSupplement> supplement) {
+  ASSERT(!m_suppliments.get(name.impl()));
+  m_suppliments.set(name.impl(), supplement);
+}
+
+PageSupplement* Page::requireSupplement(const AtomicString& name) {
+  return m_suppliments.get(name.impl());
+}
+
 Page::PageClients::PageClients()
     : chromeClient(0),
       contextMenuClient(0),
@@ -1113,8 +1108,6 @@ Page::PageClients::PageClients()
       dragClient(0),
       inspectorClient(0),
       geolocationClient(0),
-      deviceMotionClient(0),
-      deviceOrientationClient(0),
       speechInputClient(0),
       notificationClient(0),
       userMediaClient(0) {}

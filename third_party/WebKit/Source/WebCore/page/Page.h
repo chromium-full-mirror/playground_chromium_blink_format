@@ -25,11 +25,13 @@
 #include "FrameLoaderTypes.h"
 #include "FindOptions.h"
 #include "LayoutTypes.h"
+#include "PageSupplement.h"
 #include "PageVisibilityState.h"
 #include "PlatformScreen.h"
 #include "PlatformString.h"
 #include "ViewportArguments.h"
 #include <wtf/Forward.h>
+#include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/Noncopyable.h>
 
@@ -53,10 +55,6 @@ class Chrome;
 class ChromeClient;
 class ContextMenuClient;
 class ContextMenuController;
-class DeviceMotionClient;
-class DeviceMotionController;
-class DeviceOrientationClient;
-class DeviceOrientationController;
 class Document;
 class DragCaretController;
 class DragClient;
@@ -123,8 +121,6 @@ class Page {
     DragClient* dragClient;
     InspectorClient* inspectorClient;
     GeolocationClient* geolocationClient;
-    DeviceMotionClient* deviceMotionClient;
-    DeviceOrientationClient* deviceOrientationClient;
     RefPtr<BackForwardList> backForwardClient;
     SpeechInputClient* speechInputClient;
     NotificationPresenter* notificationClient;
@@ -205,14 +201,6 @@ class Page {
 #if ENABLE(CLIENT_BASED_GEOLOCATION)
   GeolocationController* geolocationController() const {
     return m_geolocationController.get();
-  }
-#endif
-#if ENABLE(DEVICE_ORIENTATION)
-  DeviceMotionController* deviceMotionController() const {
-    return m_deviceMotionController.get();
-  }
-  DeviceOrientationController* deviceOrientationController() const {
-    return m_deviceOrientationController.get();
   }
 #endif
 #if ENABLE(NOTIFICATIONS)
@@ -411,8 +399,15 @@ class Page {
   void addRelevantRepaintedObject(RenderObject*,
                                   const IntRect& objectPaintRect);
 
+  void provideSupplement(const AtomicString&, PassOwnPtr<PageSupplement>);
+  PageSupplement* requireSupplement(const AtomicString&);
+
  private:
   void initGroup();
+  void notifyDestroyedToSupplements();
+
+  typedef HashMap<AtomicStringImpl*, OwnPtr<PageSupplement>> PageSupplementMap;
+  PageSupplementMap m_suppliments;
 
 #if ASSERT_DISABLED
   void checkFrameCountConsistency() const {}
@@ -440,10 +435,6 @@ class Page {
 #endif
 #if ENABLE(CLIENT_BASED_GEOLOCATION)
   OwnPtr<GeolocationController> m_geolocationController;
-#endif
-#if ENABLE(DEVICE_ORIENTATION)
-  OwnPtr<DeviceMotionController> m_deviceMotionController;
-  OwnPtr<DeviceOrientationController> m_deviceOrientationController;
 #endif
 #if ENABLE(NOTIFICATIONS)
   OwnPtr<NotificationController> m_notificationController;
