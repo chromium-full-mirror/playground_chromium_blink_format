@@ -2511,7 +2511,7 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                      ApplyPropertyOutlineStyle::createHandler());
   setPropertyHandler(
       CSSPropertyOutlineColor,
-      ApplyPropertyColor<InheritFromParent, &RenderStyle::outlineColor,
+      ApplyPropertyColor<NoInheritFromParent, &RenderStyle::outlineColor,
                          &RenderStyle::setOutlineColor,
                          &RenderStyle::setVisitedLinkOutlineColor,
                          &RenderStyle::color>::createHandler());
