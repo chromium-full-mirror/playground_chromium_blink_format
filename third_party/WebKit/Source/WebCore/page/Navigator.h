@@ -34,11 +34,8 @@ namespace WebCore {
 class DOMMimeTypeArray;
 class DOMPluginArray;
 class Frame;
-class GamepadList;
 class Geolocation;
 class PointerLock;
-class NavigatorUserMediaErrorCallback;
-class NavigatorUserMediaSuccessCallback;
 class PluginData;
 
 typedef int ExceptionCode;
@@ -77,13 +74,6 @@ class Navigator : public NavigatorBase,
                                const String& url,
                                const String& title,
                                ExceptionCode&);
-#endif
-
-#if ENABLE(MEDIA_STREAM)
-  virtual void webkitGetUserMedia(const String& options,
-                                  PassRefPtr<NavigatorUserMediaSuccessCallback>,
-                                  PassRefPtr<NavigatorUserMediaErrorCallback>,
-                                  ExceptionCode&);
 #endif
 
   void provideSupplement(const AtomicString&, PassOwnPtr<NavigatorSupplement>);
