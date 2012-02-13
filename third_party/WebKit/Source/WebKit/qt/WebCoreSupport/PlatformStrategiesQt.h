@@ -36,6 +36,7 @@
 
 namespace WebCore {
 class Page;
+class PasteboardStrategy;
 }
 
 class PlatformStrategiesQt : public WebCore::PlatformStrategies,
@@ -54,6 +55,7 @@ class PlatformStrategiesQt : public WebCore::PlatformStrategies,
   virtual WebCore::PluginStrategy* createPluginStrategy();
   virtual WebCore::LocalizationStrategy* createLocalizationStrategy();
   virtual WebCore::VisitedLinkStrategy* createVisitedLinkStrategy();
+  virtual WebCore::PasteboardStrategy* createPasteboardStrategy();
 
   // WebCore::CookiesStrategy
   virtual void notifyCookiesChanged();
