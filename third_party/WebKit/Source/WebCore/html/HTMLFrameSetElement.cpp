@@ -65,6 +65,12 @@ PassRefPtr<HTMLFrameSetElement> HTMLFrameSetElement::create(
   return adoptRef(new HTMLFrameSetElement(tagName, document));
 }
 
+bool HTMLFrameSetElement::isPresentationAttribute(Attribute* attr) const {
+  if (attr->name() == bordercolorAttr)
+    return true;
+  return HTMLElement::isPresentationAttribute(attr);
+}
+
 void HTMLFrameSetElement::collectStyleForAttribute(Attribute* attr,
                                                    StylePropertySet* style) {
   if (attr->name() == bordercolorAttr)
@@ -106,10 +112,9 @@ void HTMLFrameSetElement::parseAttribute(Attribute* attr) {
       m_borderSet = true;
     } else
       m_borderSet = false;
-  } else if (attr->name() == bordercolorAttr) {
+  } else if (attr->name() == bordercolorAttr)
     m_borderColorSet = !attr->isEmpty();
-    setNeedsAttributeStyleUpdate();
-  } else if (attr->name() == onloadAttr)
+  else if (attr->name() == onloadAttr)
     document()->setWindowAttributeEventListener(
         eventNames().loadEvent,
         createAttributeEventListener(document()->frame(), attr));

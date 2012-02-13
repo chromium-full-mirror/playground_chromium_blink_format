@@ -46,13 +46,14 @@ PassRefPtr<MathMLElement> MathMLElement::create(const QualifiedName& tagName,
   return adoptRef(new MathMLElement(tagName, document));
 }
 
-static inline bool isRespectedPresentationAttributeForMathMLElement(
-    Attribute* attr) {
-  return attr->name() == mathbackgroundAttr || attr->name() == mathsizeAttr ||
-         attr->name() == mathcolorAttr || attr->name() == fontsizeAttr ||
-         attr->name() == backgroundAttr || attr->name() == colorAttr ||
-         attr->name() == fontstyleAttr || attr->name() == fontweightAttr ||
-         attr->name() == fontfamilyAttr;
+bool MathMLElement::isPresentationAttribute(Attribute* attr) const {
+  if (attr->name() == mathbackgroundAttr || attr->name() == mathsizeAttr ||
+      attr->name() == mathcolorAttr || attr->name() == fontsizeAttr ||
+      attr->name() == backgroundAttr || attr->name() == colorAttr ||
+      attr->name() == fontstyleAttr || attr->name() == fontweightAttr ||
+      attr->name() == fontfamilyAttr)
+    return true;
+  return StyledElement::isPresentationAttribute(attr);
 }
 
 void MathMLElement::collectStyleForAttribute(Attribute* attr,
@@ -82,16 +83,9 @@ void MathMLElement::collectStyleForAttribute(Attribute* attr,
   else if (attr->name() == fontfamilyAttr)
     style->setProperty(CSSPropertyFontFamily, attr->value());
   else {
-    ASSERT(!isRespectedPresentationAttributeForMathMLElement(attr));
+    ASSERT(!isPresentationAttribute(attr));
     StyledElement::collectStyleForAttribute(attr, style);
   }
-}
-
-void MathMLElement::parseAttribute(Attribute* attr) {
-  if (isRespectedPresentationAttributeForMathMLElement(attr))
-    setNeedsAttributeStyleUpdate();
-  else
-    StyledElement::parseAttribute(attr);
 }
 }
 

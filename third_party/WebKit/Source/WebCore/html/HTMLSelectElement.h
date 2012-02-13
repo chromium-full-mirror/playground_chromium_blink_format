@@ -130,6 +130,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   virtual void restoreFormControlState(const String&);
 
   virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual bool isPresentationAttribute(Attribute*) const OVERRIDE;
 
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
   virtual bool appendFormData(FormDataList&, bool);

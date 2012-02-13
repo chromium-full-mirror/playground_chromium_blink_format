@@ -83,12 +83,13 @@ PassRefPtr<HTMLImageElement> HTMLImageElement::createForJSConstructor(
   return image.release();
 }
 
-static inline bool isRespectedPresentationAttributeForHTMLImageElement(
-    Attribute* attr) {
-  return attr->name() == widthAttr || attr->name() == heightAttr ||
-         attr->name() == borderAttr || attr->name() == vspaceAttr ||
-         attr->name() == hspaceAttr || attr->name() == alignAttr ||
-         attr->name() == valignAttr;
+bool HTMLImageElement::isPresentationAttribute(Attribute* attr) const {
+  if (attr->name() == widthAttr || attr->name() == heightAttr ||
+      attr->name() == borderAttr || attr->name() == vspaceAttr ||
+      attr->name() == hspaceAttr || attr->name() == alignAttr ||
+      attr->name() == valignAttr)
+    return true;
+  return HTMLElement::isPresentationAttribute(attr);
 }
 
 void HTMLImageElement::collectStyleForAttribute(Attribute* attr,
@@ -109,17 +110,13 @@ void HTMLImageElement::collectStyleForAttribute(Attribute* attr,
     applyAlignmentAttributeToStyle(attr, style);
   else if (attr->name() == valignAttr)
     style->setProperty(CSSPropertyVerticalAlign, attr->value());
-  else {
-    ASSERT(!isRespectedPresentationAttributeForHTMLImageElement(attr));
+  else
     HTMLElement::collectStyleForAttribute(attr, style);
-  }
 }
 
 void HTMLImageElement::parseAttribute(Attribute* attr) {
   const QualifiedName& attrName = attr->name();
-  if (isRespectedPresentationAttributeForHTMLImageElement(attr))
-    setNeedsAttributeStyleUpdate();
-  else if (attrName == altAttr) {
+  if (attrName == altAttr) {
     if (renderer() && renderer()->isImage())
       toRenderImage(renderer())->updateAltText();
   } else if (attrName == srcAttr)

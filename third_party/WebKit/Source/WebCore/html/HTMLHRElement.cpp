@@ -46,11 +46,12 @@ PassRefPtr<HTMLHRElement> HTMLHRElement::create(const QualifiedName& tagName,
   return adoptRef(new HTMLHRElement(tagName, document));
 }
 
-static inline bool isRespectedPresentationAttributeForHTMLHRElement(
-    Attribute* attr) {
-  return attr->name() == alignAttr || attr->name() == widthAttr ||
-         attr->name() == colorAttr || attr->name() == noshadeAttr ||
-         attr->name() == sizeAttr;
+bool HTMLHRElement::isPresentationAttribute(Attribute* attr) const {
+  if (attr->name() == alignAttr || attr->name() == widthAttr ||
+      attr->name() == colorAttr || attr->name() == noshadeAttr ||
+      attr->name() == sizeAttr)
+    return true;
+  return HTMLElement::isPresentationAttribute(attr);
 }
 
 void HTMLHRElement::collectStyleForAttribute(Attribute* attr,
@@ -102,16 +103,7 @@ void HTMLHRElement::collectStyleForAttribute(Attribute* attr,
       addHTMLLengthToStyle(
           style, CSSPropertyHeight,
           String::number(size - 2));  // FIXME: Pass as integer.
-  } else {
-    ASSERT(!isRespectedPresentationAttributeForHTMLHRElement(attr));
+  } else
     HTMLElement::collectStyleForAttribute(attr, style);
-  }
-}
-
-void HTMLHRElement::parseAttribute(Attribute* attr) {
-  if (isRespectedPresentationAttributeForHTMLHRElement(attr))
-    setNeedsAttributeStyleUpdate();
-  else
-    HTMLElement::parseAttribute(attr);
 }
 }

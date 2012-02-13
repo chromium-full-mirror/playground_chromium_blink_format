@@ -49,10 +49,11 @@ PassRefPtr<HTMLIFrameElement> HTMLIFrameElement::create(
   return adoptRef(new HTMLIFrameElement(tagName, document));
 }
 
-static inline bool isRespectedPresentationAttributeForHTMLIFrameElement(
-    Attribute* attr) {
-  return attr->name() == widthAttr || attr->name() == heightAttr ||
-         attr->name() == alignAttr || attr->name() == frameborderAttr;
+bool HTMLIFrameElement::isPresentationAttribute(Attribute* attr) const {
+  if (attr->name() == widthAttr || attr->name() == heightAttr ||
+      attr->name() == alignAttr || attr->name() == frameborderAttr)
+    return true;
+  return HTMLFrameElementBase::isPresentationAttribute(attr);
 }
 
 void HTMLIFrameElement::collectStyleForAttribute(Attribute* attr,
@@ -72,16 +73,12 @@ void HTMLIFrameElement::collectStyleForAttribute(Attribute* attr,
       addHTMLLengthToStyle(style, CSSPropertyBorderWidth,
                            "0");  // FIXME: Pass as integer.
     }
-  } else {
-    ASSERT(!isRespectedPresentationAttributeForHTMLIFrameElement(attr));
+  } else
     HTMLFrameElementBase::collectStyleForAttribute(attr, style);
-  }
 }
 
 void HTMLIFrameElement::parseAttribute(Attribute* attr) {
-  if (isRespectedPresentationAttributeForHTMLIFrameElement(attr))
-    setNeedsAttributeStyleUpdate();
-  else if (attr->name() == nameAttr) {
+  if (attr->name() == nameAttr) {
     const AtomicString& newName = attr->value();
     if (inDocument() && document()->isHTMLDocument()) {
       HTMLDocument* document = static_cast<HTMLDocument*>(this->document());

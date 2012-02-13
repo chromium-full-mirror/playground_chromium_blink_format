@@ -38,11 +38,12 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-static inline bool isRespectedPresentationAttributeForHTMLTablePartElement(
-    Attribute* attr) {
-  return attr->name() == bgcolorAttr || attr->name() == backgroundAttr ||
-         attr->name() == bordercolorAttr || attr->name() == valignAttr ||
-         attr->name() == alignAttr || attr->name() == heightAttr;
+bool HTMLTablePartElement::isPresentationAttribute(Attribute* attr) const {
+  if (attr->name() == bgcolorAttr || attr->name() == backgroundAttr ||
+      attr->name() == bordercolorAttr || attr->name() == valignAttr ||
+      attr->name() == alignAttr || attr->name() == heightAttr)
+    return true;
+  return HTMLElement::isPresentationAttribute(attr);
 }
 
 void HTMLTablePartElement::collectStyleForAttribute(Attribute* attr,
@@ -81,17 +82,8 @@ void HTMLTablePartElement::collectStyleForAttribute(Attribute* attr,
   } else if (attr->name() == heightAttr) {
     if (!attr->value().isEmpty())
       addHTMLLengthToStyle(style, CSSPropertyHeight, attr->value());
-  } else {
-    ASSERT(!isRespectedPresentationAttributeForHTMLTablePartElement(attr));
+  } else
     HTMLElement::collectStyleForAttribute(attr, style);
-  }
-}
-
-void HTMLTablePartElement::parseAttribute(Attribute* attr) {
-  if (isRespectedPresentationAttributeForHTMLTablePartElement(attr))
-    setNeedsAttributeStyleUpdate();
-  else
-    HTMLElement::parseAttribute(attr);
 }
 
 HTMLTableElement* HTMLTablePartElement::findParentTable() const {

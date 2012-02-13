@@ -37,7 +37,7 @@ class HTMLHRElement : public HTMLElement {
  private:
   HTMLHRElement(const QualifiedName&, Document*);
 
-  virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual bool isPresentationAttribute(Attribute*) const OVERRIDE;
   virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
 };
 
