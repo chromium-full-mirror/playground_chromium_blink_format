@@ -64,10 +64,11 @@ double BaseDateAndTimeInputType::valueAsNumber() const {
   return parseToDouble(element()->value(), numeric_limits<double>::quiet_NaN());
 }
 
-void BaseDateAndTimeInputType::setValueAsNumber(double newValue,
-                                                bool sendChangeEvent,
-                                                ExceptionCode&) const {
-  element()->setValue(serialize(newValue), sendChangeEvent);
+void BaseDateAndTimeInputType::setValueAsNumber(
+    double newValue,
+    TextFieldEventBehavior eventBehavior,
+    ExceptionCode&) const {
+  element()->setValue(serialize(newValue), eventBehavior);
 }
 
 bool BaseDateAndTimeInputType::typeMismatchFor(const String& value) const {

@@ -101,7 +101,7 @@ bool BaseCheckableInputType::storesValueSeparateFromAttribute() {
 
 void BaseCheckableInputType::setValue(const String& sanitizedValue,
                                       bool,
-                                      bool) {
+                                      TextFieldEventBehavior) {
   element()->setAttribute(valueAttr, sanitizedValue);
 }
 

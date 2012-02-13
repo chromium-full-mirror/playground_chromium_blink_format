@@ -75,9 +75,9 @@ double RangeInputType::valueAsNumber() const {
 }
 
 void RangeInputType::setValueAsNumber(double newValue,
-                                      bool sendChangeEvent,
+                                      TextFieldEventBehavior eventBehavior,
                                       ExceptionCode&) const {
-  element()->setValue(serialize(newValue), sendChangeEvent);
+  element()->setValue(serialize(newValue), eventBehavior);
 }
 
 bool RangeInputType::supportsRequired() const {
@@ -213,8 +213,8 @@ void RangeInputType::handleKeydownEvent(KeyboardEvent* event) {
 
   if (newValue != current) {
     ExceptionCode ec;
-    bool sendChangeEvent = true;
-    setValueAsNumber(newValue, sendChangeEvent, ec);
+    TextFieldEventBehavior eventBehavior = DispatchChangeEvent;
+    setValueAsNumber(newValue, eventBehavior, ec);
 
     if (AXObjectCache::accessibilityEnabled())
       element()->document()->axObjectCache()->postNotification(
@@ -280,8 +280,8 @@ void RangeInputType::minOrMaxAttributeChanged() {
 
 void RangeInputType::setValue(const String& value,
                               bool valueChanged,
-                              bool sendChangeEvent) {
-  InputType::setValue(value, valueChanged, sendChangeEvent);
+                              TextFieldEventBehavior eventBehavior) {
+  InputType::setValue(value, valueChanged, eventBehavior);
 
   if (!valueChanged)
     return;

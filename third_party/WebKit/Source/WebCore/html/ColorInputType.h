@@ -57,7 +57,7 @@ class ColorInputType : public InputType, public ColorChooserClient {
   virtual void createShadowSubtree() OVERRIDE;
   virtual void setValue(const String&,
                         bool valueChanged,
-                        bool sendChangeEvent) OVERRIDE;
+                        TextFieldEventBehavior) OVERRIDE;
   virtual void handleDOMActivateEvent(Event*) OVERRIDE;
   virtual void detach() OVERRIDE;
 

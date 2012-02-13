@@ -47,7 +47,7 @@ class RangeInputType : public InputType {
   virtual const AtomicString& formControlType() const OVERRIDE;
   virtual double valueAsNumber() const OVERRIDE;
   virtual void setValueAsNumber(double,
-                                bool sendChangeEvent,
+                                TextFieldEventBehavior,
                                 ExceptionCode&) const OVERRIDE;
   virtual bool supportsRequired() const OVERRIDE;
   virtual bool rangeUnderflow(const String&) const OVERRIDE;
@@ -71,7 +71,7 @@ class RangeInputType : public InputType {
   virtual void minOrMaxAttributeChanged() OVERRIDE;
   virtual void setValue(const String&,
                         bool valueChanged,
-                        bool sendChangeEvent) OVERRIDE;
+                        TextFieldEventBehavior) OVERRIDE;
   virtual String fallbackValue() const OVERRIDE;
   virtual String sanitizeValue(const String& proposedValue) const OVERRIDE;
   virtual bool shouldRespectListAttribute() OVERRIDE;

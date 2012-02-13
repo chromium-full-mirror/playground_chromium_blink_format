@@ -182,7 +182,9 @@ double InputType::valueAsNumber() const {
   return numeric_limits<double>::quiet_NaN();
 }
 
-void InputType::setValueAsNumber(double, bool, ExceptionCode& ec) const {
+void InputType::setValueAsNumber(double,
+                                 TextFieldEventBehavior,
+                                 ExceptionCode& ec) const {
   ec = INVALID_STATE_ERR;
 }
 
@@ -447,8 +449,8 @@ bool InputType::storesValueSeparateFromAttribute() {
 
 void InputType::setValue(const String& sanitizedValue,
                          bool,
-                         bool sendChangeEvent) {
-  element()->setValueInternal(sanitizedValue, sendChangeEvent);
+                         TextFieldEventBehavior eventBehavior) {
+  element()->setValueInternal(sanitizedValue, eventBehavior);
   element()->setNeedsStyleRecalc();
 }
 

@@ -44,7 +44,7 @@ class NumberInputType : public TextFieldInputType {
   virtual const AtomicString& formControlType() const OVERRIDE;
   virtual double valueAsNumber() const OVERRIDE;
   virtual void setValueAsNumber(double,
-                                bool sendChangeEvent,
+                                TextFieldEventBehavior,
                                 ExceptionCode&) const OVERRIDE;
   virtual bool typeMismatchFor(const String&) const OVERRIDE;
   virtual bool typeMismatch() const OVERRIDE;

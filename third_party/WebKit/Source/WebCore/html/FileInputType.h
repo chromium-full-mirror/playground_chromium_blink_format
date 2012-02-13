@@ -66,7 +66,7 @@ class FileInputType : public BaseButtonInputType,
   virtual bool storesValueSeparateFromAttribute() OVERRIDE;
   virtual void setValue(const String&,
                         bool valueChanged,
-                        bool sendChangeEvent) OVERRIDE;
+                        TextFieldEventBehavior) OVERRIDE;
   virtual void receiveDroppedFiles(const Vector<String>&) OVERRIDE;
   virtual Icon* icon() const OVERRIDE;
   virtual bool isFileUpload() const OVERRIDE;

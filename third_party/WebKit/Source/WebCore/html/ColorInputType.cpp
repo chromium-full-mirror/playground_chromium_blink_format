@@ -114,8 +114,8 @@ void ColorInputType::createShadowSubtree() {
 
 void ColorInputType::setValue(const String& value,
                               bool valueChanged,
-                              bool sendChangeEvent) {
-  InputType::setValue(value, valueChanged, sendChangeEvent);
+                              TextFieldEventBehavior eventBehavior) {
+  InputType::setValue(value, valueChanged, eventBehavior);
 
   if (!valueChanged)
     return;

@@ -80,7 +80,7 @@ double NumberInputType::valueAsNumber() const {
 }
 
 void NumberInputType::setValueAsNumber(double newValue,
-                                       bool sendChangeEvent,
+                                       TextFieldEventBehavior eventBehavior,
                                        ExceptionCode& ec) const {
   if (newValue < -numeric_limits<float>::max()) {
     ec = INVALID_STATE_ERR;
@@ -90,7 +90,7 @@ void NumberInputType::setValueAsNumber(double newValue,
     ec = INVALID_STATE_ERR;
     return;
   }
-  element()->setValue(serialize(newValue), sendChangeEvent);
+  element()->setValue(serialize(newValue), eventBehavior);
 }
 
 bool NumberInputType::typeMismatchFor(const String& value) const {

@@ -130,7 +130,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   virtual HTMLElement* placeholderElement() const;
 
   bool checked() const { return m_isChecked; }
-  void setChecked(bool, bool sendChangeEvent = false);
+  void setChecked(bool, TextFieldEventBehavior = DispatchNoEvent);
 
   // 'indeterminate' is a state independent of the checked state that causes the
   // control to draw in a way that hides the actual state.
@@ -147,7 +147,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   void setType(const String&);
 
   String value() const;
-  void setValue(const String&, bool sendChangeEvent = false);
+  void setValue(const String&, TextFieldEventBehavior = DispatchNoEvent);
   void setValueForUser(const String&);
   // Checks if the specified string would be a valid value.
   // We should not call this for types with no string value such as CHECKBOX and
@@ -173,7 +173,9 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   void setValueAsDate(double, ExceptionCode&);
 
   double valueAsNumber() const;
-  void setValueAsNumber(double, ExceptionCode&, bool sendChangeEvent = false);
+  void setValueAsNumber(double,
+                        ExceptionCode&,
+                        TextFieldEventBehavior = DispatchNoEvent);
 
   virtual String placeholder() const;
   virtual void setPlaceholder(const String&);
@@ -240,7 +242,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   // Otherwise, they would be private.
   CheckedRadioButtons& checkedRadioButtons() const;
   void updateCheckedRadioButtons();
-  void setValueInternal(const String&, bool sendChangeEvent);
+  void setValueInternal(const String&, TextFieldEventBehavior);
 
   void cacheSelectionInResponseToSetValue(int caretOffset) {
     cacheSelection(caretOffset, caretOffset, SelectionHasNoDirection);
@@ -361,7 +363,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   // value.
   void applyStep(double count,
                  AnyStepHandling,
-                 bool sendChangeEvent,
+                 TextFieldEventBehavior,
                  ExceptionCode&);
   double alignValueForStep(double value,
                            double step,

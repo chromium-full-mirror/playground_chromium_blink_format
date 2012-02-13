@@ -32,6 +32,7 @@
 #ifndef InputType_h
 #define InputType_h
 
+#include "HTMLTextFormControlElement.h"
 #include <wtf/Forward.h>
 #include <wtf/FastAllocBase.h>
 #include <wtf/Noncopyable.h>
@@ -136,7 +137,7 @@ class InputType {
   virtual void setValueAsDate(double, ExceptionCode&) const;
   virtual double valueAsNumber() const;
   virtual void setValueAsNumber(double,
-                                bool sendChangeEvent,
+                                TextFieldEventBehavior,
                                 ExceptionCode&) const;
 
   // Validation functions
@@ -237,7 +238,9 @@ class InputType {
   virtual bool shouldSendChangeEventAfterCheckedChanged();
   virtual bool canSetValue(const String&);
   virtual bool storesValueSeparateFromAttribute();
-  virtual void setValue(const String&, bool valueChanged, bool sendChangeEvent);
+  virtual void setValue(const String&,
+                        bool valueChanged,
+                        TextFieldEventBehavior);
   virtual void dispatchChangeEventInResponseToSetValue();
   virtual bool shouldResetOnDocumentActivation();
   virtual bool shouldRespectListAttribute();

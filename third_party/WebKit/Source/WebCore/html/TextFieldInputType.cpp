@@ -72,8 +72,8 @@ bool TextFieldInputType::canSetSuggestedValue() {
 
 void TextFieldInputType::setValue(const String& sanitizedValue,
                                   bool valueChanged,
-                                  bool sendChangeEvent) {
-  InputType::setValue(sanitizedValue, valueChanged, sendChangeEvent);
+                                  TextFieldEventBehavior eventBehavior) {
+  InputType::setValue(sanitizedValue, valueChanged, eventBehavior);
 
   if (valueChanged)
     element()->updateInnerTextValue();
