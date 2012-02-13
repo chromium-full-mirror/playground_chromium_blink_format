@@ -27,10 +27,10 @@
 #include "config.h"
 #include "ShadowRoot.h"
 
-#include "ContentInclusionSelector.h"
 #include "Document.h"
 #include "Element.h"
 #include "HTMLContentElement.h"
+#include "HTMLContentSelector.h"
 #include "HTMLNames.h"
 #include "NodeRareData.h"
 #include "SVGNames.h"
@@ -171,13 +171,13 @@ void ShadowRoot::setNeedsReattachHostChildrenAndShadow() {
     shadowHost()->setNeedsStyleRecalc();
 }
 
-HTMLContentElement* ShadowRoot::includerFor(Node* node) const {
-  if (!m_inclusions)
+HTMLContentElement* ShadowRoot::insertionPointFor(Node* node) const {
+  if (!m_selector)
     return 0;
-  ShadowInclusion* found = m_inclusions->findFor(node);
+  HTMLContentSeleciton* found = m_selector->findFor(node);
   if (!found)
     return 0;
-  return found->includer();
+  return found->insertionPoint();
 }
 
 void ShadowRoot::hostChildrenChanged() {
@@ -189,8 +189,8 @@ void ShadowRoot::hostChildrenChanged() {
   setNeedsReattachHostChildrenAndShadow();
 }
 
-bool ShadowRoot::isInclusionSelectorActive() const {
-  return m_inclusions && m_inclusions->hasCandidates();
+bool ShadowRoot::isSelectorActive() const {
+  return m_selector && m_selector->hasCandidates();
 }
 
 bool ShadowRoot::hasContentElement() const {
@@ -211,13 +211,13 @@ void ShadowRoot::setApplyAuthorSheets(bool value) {
 }
 
 void ShadowRoot::attach() {
-  // Children of m_inclusions is populated lazily in
-  // ensureInclusions(), and here we just ensure that
+  // Children of m_selector is populated lazily in
+  // ensureSelector(), and here we just ensure that
   // it is in clean state.
-  ASSERT(!m_inclusions || !m_inclusions->hasCandidates());
+  ASSERT(!m_selector || !m_selector->hasCandidates());
   DocumentFragment::attach();
-  if (m_inclusions)
-    m_inclusions->didSelect();
+  if (m_selector)
+    m_selector->didSelect();
 }
 
 void ShadowRoot::reattachHostChildrenAndShadow() {
@@ -240,14 +240,14 @@ void ShadowRoot::reattachHostChildrenAndShadow() {
   }
 }
 
-ContentInclusionSelector* ShadowRoot::inclusions() const {
-  return m_inclusions.get();
+HTMLContentSelector* ShadowRoot::selector() const {
+  return m_selector.get();
 }
 
-ContentInclusionSelector* ShadowRoot::ensureInclusions() {
-  if (!m_inclusions)
-    m_inclusions = adoptPtr(new ContentInclusionSelector());
-  m_inclusions->willSelectOver(this);
-  return m_inclusions.get();
+HTMLContentSelector* ShadowRoot::ensureSelector() {
+  if (!m_selector)
+    m_selector = adoptPtr(new HTMLContentSelector());
+  m_selector->willSelectOver(this);
+  return m_selector.get();
 }
 }
