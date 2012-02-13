@@ -54,6 +54,7 @@ class JSTestMediaQueryListListener : public JSDOMWrapper {
                                        const JSC::Identifier& propertyName,
                                        JSC::PropertyDescriptor&);
   static void destroy(JSC::JSCell*);
+  ~JSTestMediaQueryListListener();
   static const JSC::ClassInfo s_info;
 
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,

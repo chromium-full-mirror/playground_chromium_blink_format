@@ -44,8 +44,6 @@ using namespace JSC;
 namespace WebCore {
 
 ASSERT_CLASS_FITS_IN_CELL(JSTestInterface);
-ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestInterface);
-
 /* Hash table */
 
 static const HashTableValue JSTestInterfaceTableValues[] = {
@@ -104,8 +102,6 @@ COMPILE_ASSERT(
 COMPILE_ASSERT(2 == TestInterface::CONST_IMPL,
                TestInterfaceEnumCONST_IMPLIsWrongUseDoNotCheckConstants);
 #endif
-
-ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSTestInterfaceConstructor);
 
 const ClassInfo JSTestInterfaceConstructor::s_info = {
     "TestInterfaceConstructor", &Base::s_info, &JSTestInterfaceConstructorTable,
@@ -287,7 +283,11 @@ JSObject* JSTestInterface::createPrototype(ExecState* exec,
 
 void JSTestInterface::destroy(JSC::JSCell* cell) {
   JSTestInterface* thisObject = jsCast<JSTestInterface*>(cell);
-  thisObject->releaseImplIfNotNull();
+  thisObject->JSTestInterface::~JSTestInterface();
+}
+
+JSTestInterface::~JSTestInterface() {
+  releaseImplIfNotNull();
 }
 
 bool JSTestInterface::getOwnPropertySlot(JSCell* cell,

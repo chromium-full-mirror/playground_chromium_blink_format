@@ -56,6 +56,7 @@ class JSTestEventTarget : public JSDOMWrapper {
                                         unsigned propertyName,
                                         JSC::PropertySlot&);
   static void destroy(JSC::JSCell*);
+  ~JSTestEventTarget();
   static const JSC::ClassInfo s_info;
 
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
