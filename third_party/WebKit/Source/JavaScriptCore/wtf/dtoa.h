@@ -49,9 +49,12 @@ WTF_EXPORT_PRIVATE void dtoaRoundDP(DtoaBuffer result,
                                     int& exponent,
                                     unsigned& precision);
 
+enum AllowTrailingJunkTag { DisallowTrailingJunk = 0, AllowTrailingJunk };
+
 // s00: input string. Must not be 0 and must be terminated by 0.
 // se: *se will have the last consumed character position + 1.
-WTF_EXPORT_PRIVATE double strtod(const char* s00, char** se);
+template <AllowTrailingJunkTag allowTrailingJunk>
+double strtod(const char* s00, char** se);
 
 // Size = 80 for sizeof(DtoaBuffer) + some sign bits, decimal point, 'e',
 // exponent digits.

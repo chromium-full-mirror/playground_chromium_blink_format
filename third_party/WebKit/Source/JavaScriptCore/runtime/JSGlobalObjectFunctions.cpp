@@ -313,7 +313,7 @@ ALWAYS_INLINE static double parseInt(const UString& s,
   }
   if (number >= mantissaOverflowLowerBound) {
     if (radix == 10)
-      number = WTF::strtod(
+      number = WTF::strtod<WTF::AllowTrailingJunk>(
           s.substringSharingImpl(firstDigitPosition, p - firstDigitPosition)
               .utf8()
               .data(),
@@ -385,7 +385,8 @@ static double jsStrDecimalLiteral(const CharType*& data, const CharType* end) {
   }
   byteBuffer.append(0);
   char* endOfNumber;
-  double number = WTF::strtod(byteBuffer.data(), &endOfNumber);
+  double number =
+      WTF::strtod<WTF::AllowTrailingJunk>(byteBuffer.data(), &endOfNumber);
 
   // Check if strtod found a number; if so return it.
   ptrdiff_t consumed = endOfNumber - byteBuffer.data();
