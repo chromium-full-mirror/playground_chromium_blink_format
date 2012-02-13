@@ -408,7 +408,8 @@ class CSSStyleSelector {
                       bool isLeftPage,
                       bool isFirstPage,
                       const String& pageName);
-  void matchPageRulesForList(const Vector<RuleData>*,
+  void matchPageRulesForList(Vector<CSSPageRule*>& matchedRules,
+                             const Vector<CSSPageRule*>&,
                              bool isLeftPage,
                              bool isFirstPage,
                              const String& pageName);
