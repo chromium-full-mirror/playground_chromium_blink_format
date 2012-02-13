@@ -40,6 +40,8 @@ class HTMLSummaryElement : public HTMLElement {
 
   void createShadowSubtree();
   HTMLDetailsElement* detailsElement() const;
+
+  bool supportsFocus() const OVERRIDE;
 };
 }
 
