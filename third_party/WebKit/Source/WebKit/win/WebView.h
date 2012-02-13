@@ -1078,6 +1078,7 @@ class WebView : public IWebView,
 #endif
 
   bool m_shouldInvertColors;
+  void setShouldInvertColors(bool);
 
  protected:
   static bool registerWebViewWindowClass();
