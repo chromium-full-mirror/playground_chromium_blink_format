@@ -40,6 +40,7 @@ class CSSStyleDeclaration;
 // destruction. however, this is not yet implemented.
 
 class Attr : public ContainerNode {
+  friend class ElementAttributeData;
   friend class NamedNodeMap;
 
  public:

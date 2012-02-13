@@ -44,7 +44,7 @@ class StyledElement : public Element {
     return attributeData() ? attributeData()->inlineStyleDecl() : 0;
   }
   StylePropertySet* ensureInlineStyleDecl() {
-    return ensureAttributeDataWithoutUpdate()->ensureInlineStyleDecl(this);
+    return ensureAttributeData()->ensureInlineStyleDecl(this);
   }
   virtual CSSStyleDeclaration* style() OVERRIDE {
     return ensureInlineStyleDecl()->ensureCSSStyleDeclaration();

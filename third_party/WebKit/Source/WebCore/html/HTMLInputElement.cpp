@@ -538,7 +538,7 @@ void HTMLInputElement::updateType() {
 
   if (didRespectHeightAndWidth !=
       m_inputType->shouldRespectHeightAndWidthAttributes()) {
-    ASSERT(attributeMap());
+    ASSERT(attributeData());
     if (Attribute* height = getAttributeItem(heightAttr))
       attributeChanged(height);
     if (Attribute* width = getAttributeItem(widthAttr))
