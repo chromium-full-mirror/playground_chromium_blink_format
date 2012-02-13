@@ -21,19 +21,15 @@
 #include "config.h"
 #include "ewk_cookies.h"
 
+#include "CookieJarSoup.h"
 #include "ResourceHandle.h"
 #include <Eina.h>
 #include <eina_safety_checks.h>
-#include <wtf/text/CString.h>
-
-#if USE(SOUP)
-#include "CookieJarSoup.h"
 #include <glib.h>
 #include <libsoup/soup.h>
-#endif
+#include <wtf/text/CString.h>
 
 Eina_Bool ewk_cookies_file_set(const char* filename) {
-#if USE(SOUP)
   SoupCookieJar* cookieJar = 0;
   if (filename)
     cookieJar = soup_cookie_jar_text_new(filename, FALSE);
@@ -56,13 +52,9 @@ Eina_Bool ewk_cookies_file_set(const char* filename) {
   soup_session_add_feature(session, SOUP_SESSION_FEATURE(cookieJar));
 
   return true;
-#else
-  return false;
-#endif
 }
 
 void ewk_cookies_clear(void) {
-#if USE(SOUP)
   GSList* list;
   GSList* p;
   SoupCookieJar* cookieJar = WebCore::defaultCookieJar();
@@ -72,12 +64,10 @@ void ewk_cookies_clear(void) {
     soup_cookie_jar_delete_cookie(cookieJar, (SoupCookie*)p->data);
 
   soup_cookies_free(list);
-#endif
 }
 
 Eina_List* ewk_cookies_get_all(void) {
   Eina_List* result = 0;
-#if USE(SOUP)
   GSList* list;
   GSList* p;
   SoupCookieJar* cookieJar = WebCore::defaultCookieJar();
@@ -98,12 +88,11 @@ Eina_List* ewk_cookies_get_all(void) {
   }
 
   soup_cookies_free(list);
-#endif
+
   return result;
 }
 
 void ewk_cookies_cookie_del(Ewk_Cookie* cookie) {
-#if USE(SOUP)
   EINA_SAFETY_ON_NULL_RETURN(cookie);
   GSList* list;
   GSList* p;
@@ -122,22 +111,18 @@ void ewk_cookies_cookie_del(Ewk_Cookie* cookie) {
 
   soup_cookie_free(cookie1);
   soup_cookies_free(list);
-#endif
 }
 
 void ewk_cookies_cookie_free(Ewk_Cookie* cookie) {
-#if USE(SOUP)
   EINA_SAFETY_ON_NULL_RETURN(cookie);
   free(cookie->name);
   free(cookie->value);
   free(cookie->domain);
   free(cookie->path);
   free(cookie);
-#endif
 }
 
 void ewk_cookies_policy_set(Ewk_Cookie_Policy cookiePolicy) {
-#if USE(SOUP)
   SoupCookieJar* cookieJar = WebCore::defaultCookieJar();
   SoupCookieJarAcceptPolicy policy;
 
@@ -155,12 +140,10 @@ void ewk_cookies_policy_set(Ewk_Cookie_Policy cookiePolicy) {
   }
 
   soup_cookie_jar_set_accept_policy(cookieJar, policy);
-#endif
 }
 
 Ewk_Cookie_Policy ewk_cookies_policy_get(void) {
   Ewk_Cookie_Policy ewkPolicy = EWK_COOKIE_JAR_ACCEPT_ALWAYS;
-#if USE(SOUP)
   SoupCookieJar* cookieJar = WebCore::defaultCookieJar();
   SoupCookieJarAcceptPolicy policy;
 
@@ -176,7 +159,6 @@ Ewk_Cookie_Policy ewk_cookies_policy_get(void) {
       ewkPolicy = EWK_COOKIE_JAR_ACCEPT_NO_THIRD_PARTY;
       break;
   }
-#endif
 
   return ewkPolicy;
 }
