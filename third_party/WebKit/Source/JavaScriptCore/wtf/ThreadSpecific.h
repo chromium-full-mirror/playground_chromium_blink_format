@@ -90,7 +90,6 @@ class ThreadSpecific {
   void set(T*);
   void static destroy(void* ptr);
 
-#if USE(PTHREADS) || PLATFORM(QT) || PLATFORM(GTK) || OS(WINDOWS)
   struct Data {
     WTF_MAKE_NONCOPYABLE(Data);
 
@@ -103,7 +102,6 @@ class ThreadSpecific {
     void (*destructor)(void*);
 #endif
   };
-#endif
 
 #if USE(PTHREADS)
   pthread_key_t m_key;
@@ -241,6 +239,7 @@ template <typename T>
 inline T& ThreadSpecific<T>::operator*() {
   return *operator T*();
 }
-}
 
-#endif
+}  // namespace WTF
+
+#endif  // WTF_ThreadSpecific_h
