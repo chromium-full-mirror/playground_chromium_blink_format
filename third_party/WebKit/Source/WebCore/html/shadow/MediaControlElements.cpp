@@ -482,6 +482,7 @@ MediaControlPanelMuteButtonElement::create(Document* document,
 
   RefPtr<MediaControlPanelMuteButtonElement> button =
       adoptRef(new MediaControlPanelMuteButtonElement(document, controls));
+  button->createShadowSubtree();
   button->setType("button");
   return button.release();
 }
@@ -508,6 +509,7 @@ PassRefPtr<MediaControlVolumeSliderMuteButtonElement>
 MediaControlVolumeSliderMuteButtonElement::create(Document* document) {
   RefPtr<MediaControlVolumeSliderMuteButtonElement> button =
       adoptRef(new MediaControlVolumeSliderMuteButtonElement(document));
+  button->createShadowSubtree();
   button->setType("button");
   return button.release();
 }
@@ -529,6 +531,7 @@ PassRefPtr<MediaControlPlayButtonElement> MediaControlPlayButtonElement::create(
     Document* document) {
   RefPtr<MediaControlPlayButtonElement> button =
       adoptRef(new MediaControlPlayButtonElement(document));
+  button->createShadowSubtree();
   button->setType("button");
   return button.release();
 }
@@ -646,6 +649,7 @@ PassRefPtr<MediaControlSeekForwardButtonElement>
 MediaControlSeekForwardButtonElement::create(Document* document) {
   RefPtr<MediaControlSeekForwardButtonElement> button =
       adoptRef(new MediaControlSeekForwardButtonElement(document));
+  button->createShadowSubtree();
   button->setType("button");
   return button.release();
 }
@@ -667,6 +671,7 @@ PassRefPtr<MediaControlSeekBackButtonElement>
 MediaControlSeekBackButtonElement::create(Document* document) {
   RefPtr<MediaControlSeekBackButtonElement> button =
       adoptRef(new MediaControlSeekBackButtonElement(document));
+  button->createShadowSubtree();
   button->setType("button");
   return button.release();
 }
@@ -687,6 +692,7 @@ PassRefPtr<MediaControlRewindButtonElement>
 MediaControlRewindButtonElement::create(Document* document) {
   RefPtr<MediaControlRewindButtonElement> button =
       adoptRef(new MediaControlRewindButtonElement(document));
+  button->createShadowSubtree();
   button->setType("button");
   return button.release();
 }
@@ -717,6 +723,7 @@ PassRefPtr<MediaControlReturnToRealtimeButtonElement>
 MediaControlReturnToRealtimeButtonElement::create(Document* document) {
   RefPtr<MediaControlReturnToRealtimeButtonElement> button =
       adoptRef(new MediaControlReturnToRealtimeButtonElement(document));
+  button->createShadowSubtree();
   button->setType("button");
   button->hide();
   return button.release();
@@ -748,6 +755,7 @@ PassRefPtr<MediaControlToggleClosedCaptionsButtonElement>
 MediaControlToggleClosedCaptionsButtonElement::create(Document* document) {
   RefPtr<MediaControlToggleClosedCaptionsButtonElement> button =
       adoptRef(new MediaControlToggleClosedCaptionsButtonElement(document));
+  button->createShadowSubtree();
   button->setType("button");
   button->hide();
   return button.release();
@@ -793,6 +801,7 @@ PassRefPtr<MediaControlTimelineElement> MediaControlTimelineElement::create(
 
   RefPtr<MediaControlTimelineElement> timeline =
       adoptRef(new MediaControlTimelineElement(document, controls));
+  timeline->createShadowSubtree();
   timeline->setType("range");
   timeline->setAttribute(precisionAttr, "float");
   return timeline.release();
@@ -855,6 +864,7 @@ PassRefPtr<MediaControlVolumeSliderElement>
 MediaControlVolumeSliderElement::create(Document* document) {
   RefPtr<MediaControlVolumeSliderElement> slider =
       adoptRef(new MediaControlVolumeSliderElement(document));
+  slider->createShadowSubtree();
   slider->setType("range");
   slider->setAttribute(precisionAttr, "float");
   slider->setAttribute(maxAttr, "1");
@@ -905,6 +915,7 @@ PassRefPtr<MediaControlFullscreenVolumeSliderElement>
 MediaControlFullscreenVolumeSliderElement::create(Document* document) {
   RefPtr<MediaControlFullscreenVolumeSliderElement> slider =
       adoptRef(new MediaControlFullscreenVolumeSliderElement(document));
+  slider->createShadowSubtree();
   slider->setType("range");
   slider->setAttribute(precisionAttr, "float");
   slider->setAttribute(maxAttr, "1");
@@ -933,6 +944,7 @@ MediaControlFullscreenButtonElement::create(Document* document,
 
   RefPtr<MediaControlFullscreenButtonElement> button =
       adoptRef(new MediaControlFullscreenButtonElement(document, controls));
+  button->createShadowSubtree();
   button->setType("button");
   button->hide();
   return button.release();
@@ -980,6 +992,7 @@ PassRefPtr<MediaControlFullscreenVolumeMinButtonElement>
 MediaControlFullscreenVolumeMinButtonElement::create(Document* document) {
   RefPtr<MediaControlFullscreenVolumeMinButtonElement> button =
       adoptRef(new MediaControlFullscreenVolumeMinButtonElement(document));
+  button->createShadowSubtree();
   button->setType("button");
   return button.release();
 }
@@ -1011,6 +1024,7 @@ PassRefPtr<MediaControlFullscreenVolumeMaxButtonElement>
 MediaControlFullscreenVolumeMaxButtonElement::create(Document* document) {
   RefPtr<MediaControlFullscreenVolumeMaxButtonElement> button =
       adoptRef(new MediaControlFullscreenVolumeMaxButtonElement(document));
+  button->createShadowSubtree();
   button->setType("button");
   return button.release();
 }
