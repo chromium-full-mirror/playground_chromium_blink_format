@@ -985,7 +985,9 @@ void WebPageProxy::handleWheelEvent(const NativeWebWheelEvent& event) {
         Messages::WebPage::WheelEventSyncForTesting::Reply(handled), m_pageID);
     didReceiveEvent(event.type(), handled);
   } else
-    process()->send(Messages::EventDispatcher::WheelEvent(m_pageID, event), 0);
+    process()->send(Messages::EventDispatcher::WheelEvent(
+                        m_pageID, event, canGoBack(), canGoForward()),
+                    0);
 }
 
 void WebPageProxy::handleKeyboardEvent(const NativeWebKeyboardEvent& event) {
@@ -3215,7 +3217,9 @@ void WebPageProxy::didReceiveEvent(uint32_t opaqueType, bool handled) {
 
         process()->responsivenessTimer()->start();
         process()->send(
-            Messages::EventDispatcher::WheelEvent(m_pageID, newWheelEvent), 0);
+            Messages::EventDispatcher::WheelEvent(m_pageID, newWheelEvent,
+                                                  canGoBack(), canGoForward()),
+            0);
       }
 
       break;

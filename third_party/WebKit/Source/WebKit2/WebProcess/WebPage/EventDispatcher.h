@@ -74,7 +74,11 @@ class EventDispatcher : public CoreIPC::Connection::QueueClient {
       bool& didHandleMessage);
 
   // Message handlers
-  void wheelEvent(CoreIPC::Connection*, uint64_t pageID, const WebWheelEvent&);
+  void wheelEvent(CoreIPC::Connection*,
+                  uint64_t pageID,
+                  const WebWheelEvent&,
+                  bool canGoBack,
+                  bool canGoForward);
 #if ENABLE(GESTURE_EVENTS)
   void gestureEvent(CoreIPC::Connection*,
                     uint64_t pageID,
