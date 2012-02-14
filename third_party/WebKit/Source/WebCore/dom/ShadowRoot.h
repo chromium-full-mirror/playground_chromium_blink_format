@@ -90,7 +90,6 @@ class ShadowRoot : public DocumentFragment,
   virtual ~ShadowRoot();
 
   virtual String nodeName() const;
-  virtual NodeType nodeType() const;
   virtual PassRefPtr<Node> cloneNode(bool deep);
   virtual bool childTypeAllowed(NodeType) const;
 
@@ -116,7 +115,7 @@ inline bool ShadowRoot::needsReattachHostChildrenAndShadow() {
 }
 
 inline ShadowRoot* toShadowRoot(Node* node) {
-  ASSERT(!node || node->nodeType() == Node::SHADOW_ROOT_NODE);
+  ASSERT(!node || node->isShadowRoot());
   return static_cast<ShadowRoot*>(node);
 }
 
