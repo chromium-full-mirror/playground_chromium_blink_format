@@ -159,13 +159,21 @@ class InspectorStyle : public RefCounted<InspectorStyle> {
 
 class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
  public:
+  class Listener {
+   public:
+    Listener() {}
+    virtual ~Listener() {}
+    virtual void styleSheetChanged(InspectorStyleSheet*) = 0;
+  };
+
   typedef HashMap<CSSStyleDeclaration*, RefPtr<InspectorStyle>>
       InspectorStyleMap;
   static PassRefPtr<InspectorStyleSheet> create(
       const String& id,
       PassRefPtr<CSSStyleSheet> pageStyleSheet,
       const String& origin,
-      const String& documentURL);
+      const String& documentURL,
+      Listener*);
   static String styleSheetURL(CSSStyleSheet* pageStyleSheet);
 
   virtual ~InspectorStyleSheet();
@@ -199,6 +207,7 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
 
   virtual bool getText(String* result) const;
   virtual CSSStyleDeclaration* styleForId(const InspectorCSSId&) const;
+  void fireStyleSheetChanged();
 
   InspectorCSSId ruleId(CSSStyleRule*) const;
   InspectorCSSId styleId(CSSStyleDeclaration* style) const {
@@ -209,7 +218,8 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   InspectorStyleSheet(const String& id,
                       PassRefPtr<CSSStyleSheet> pageStyleSheet,
                       const String& origin,
-                      const String& documentURL);
+                      const String& documentURL,
+                      Listener*);
 
   bool canBind() const { return m_origin != "userAgent" && m_origin != "user"; }
   InspectorCSSId ruleOrStyleId(CSSStyleDeclaration* style) const;
@@ -252,12 +262,16 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   ParsedStyleSheet* m_parsedStyleSheet;
   InspectorStyleMap m_inspectorStyles;
   mutable Vector<CSSStyleRule*> m_flatRules;
+  Listener* m_listener;
 };
 
 class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
  public:
-  static PassRefPtr<InspectorStyleSheetForInlineStyle>
-  create(const String& id, PassRefPtr<Element>, const String& origin);
+  static PassRefPtr<InspectorStyleSheetForInlineStyle> create(
+      const String& id,
+      PassRefPtr<Element>,
+      const String& origin,
+      Listener*);
 
   void didModifyElementAttribute();
   virtual bool getText(String* result) const;
@@ -269,7 +283,8 @@ class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
  protected:
   InspectorStyleSheetForInlineStyle(const String& id,
                                     PassRefPtr<Element>,
-                                    const String& origin);
+                                    const String& origin,
+                                    Listener*);
 
   virtual Document* ownerDocument() const;
   virtual RefPtr<CSSRuleSourceData> ruleSourceDataFor(

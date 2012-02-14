@@ -59,7 +59,8 @@ class SelectorProfile;
 
 class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
                           public InspectorDOMAgent::DOMListener,
-                          public InspectorBackendDispatcher::CSSCommandHandler {
+                          public InspectorBackendDispatcher::CSSCommandHandler,
+                          public InspectorStyleSheet::Listener {
   WTF_MAKE_NONCOPYABLE(InspectorCSSAgent);
 
  public:
@@ -177,10 +178,13 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   PassRefPtr<InspectorArray> buildArrayForRuleList(CSSRuleList* ruleList);
   PassRefPtr<InspectorObject> buildObjectForAttributesStyle(Element*);
 
-  // InspectorDOMAgent::DOMListener interface
+  // InspectorDOMAgent::DOMListener implementation
   virtual void didRemoveDocument(Document*);
   virtual void didRemoveDOMNode(Node*);
   virtual void didModifyDOMAttr(Element*);
+
+  // InspectorCSSAgent::Listener implementation
+  virtual void styleSheetChanged(InspectorStyleSheet*);
 
   void clearPseudoState(bool recalcStyles);
 

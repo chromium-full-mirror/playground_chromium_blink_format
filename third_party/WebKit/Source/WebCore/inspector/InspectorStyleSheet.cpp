@@ -705,9 +705,10 @@ PassRefPtr<InspectorStyleSheet> InspectorStyleSheet::create(
     const String& id,
     PassRefPtr<CSSStyleSheet> pageStyleSheet,
     const String& origin,
-    const String& documentURL) {
-  return adoptRef(
-      new InspectorStyleSheet(id, pageStyleSheet, origin, documentURL));
+    const String& documentURL,
+    Listener* listener) {
+  return adoptRef(new InspectorStyleSheet(id, pageStyleSheet, origin,
+                                          documentURL, listener));
 }
 
 // static
@@ -721,12 +722,14 @@ InspectorStyleSheet::InspectorStyleSheet(
     const String& id,
     PassRefPtr<CSSStyleSheet> pageStyleSheet,
     const String& origin,
-    const String& documentURL)
+    const String& documentURL,
+    Listener* listener)
     : m_id(id),
       m_pageStyleSheet(pageStyleSheet),
       m_origin(origin),
       m_documentURL(documentURL),
-      m_isRevalidating(false) {
+      m_isRevalidating(false),
+      m_listener(listener) {
   m_parsedStyleSheet = new ParsedStyleSheet();
 }
 
@@ -745,6 +748,7 @@ void InspectorStyleSheet::reparseStyleSheet(const String& text) {
   m_pageStyleSheet->parseString(text, m_pageStyleSheet->useStrictParsing());
   m_pageStyleSheet->styleSheetChanged();
   m_inspectorStyles.clear();
+  fireStyleSheetChanged();
 }
 
 bool InspectorStyleSheet::setText(const String& text) {
@@ -794,6 +798,7 @@ bool InspectorStyleSheet::setRuleSelector(const InspectorCSSId& id,
       sourceData->selectorListRange.end - sourceData->selectorListRange.start,
       selector);
   m_parsedStyleSheet->setText(sheetText);
+  fireStyleSheetChanged();
   return true;
 }
 
@@ -822,6 +827,8 @@ CSSStyleRule* InspectorStyleSheet::addRule(const String& selector,
   styleSheetText += " {}";
   // Using setText() as this operation changes the style sheet rule set.
   setText(styleSheetText);
+
+  fireStyleSheetChanged();
 
   return rule;
 }
@@ -854,6 +861,7 @@ bool InspectorStyleSheet::deleteRule(const InspectorCSSId& id,
                    sourceData->styleSourceData->styleBodyRange.end -
                        sourceData->selectorListRange.start + 1);
   m_parsedStyleSheet->setText(sheetText);
+  fireStyleSheetChanged();
   return true;
 }
 
@@ -984,8 +992,11 @@ bool InspectorStyleSheet::setPropertyText(const InspectorCSSId& id,
     return false;
   }
 
-  return inspectorStyle->setPropertyText(propertyIndex, text, overwrite,
-                                         oldText, ec);
+  bool success = inspectorStyle->setPropertyText(propertyIndex, text, overwrite,
+                                                 oldText, ec);
+  if (success)
+    fireStyleSheetChanged();
+  return success;
 }
 
 bool InspectorStyleSheet::toggleProperty(const InspectorCSSId& id,
@@ -1004,6 +1015,7 @@ bool InspectorStyleSheet::toggleProperty(const InspectorCSSId& id,
       rememberInspectorStyle(inspectorStyle);
     else if (!inspectorStyle->hasDisabledProperties())
       forgetInspectorStyle(inspectorStyle->cssStyle());
+    fireStyleSheetChanged();
   }
   return success;
 }
@@ -1022,6 +1034,11 @@ CSSStyleDeclaration* InspectorStyleSheet::styleForId(
     return 0;
 
   return rule->style();
+}
+
+void InspectorStyleSheet::fireStyleSheetChanged() {
+  if (m_listener)
+    m_listener->styleSheetChanged(this);
 }
 
 PassRefPtr<InspectorStyle> InspectorStyleSheet::inspectorStyleForId(
@@ -1340,15 +1357,18 @@ void InspectorStyleSheet::collectFlatRules(PassRefPtr<CSSRuleList> ruleList,
 PassRefPtr<InspectorStyleSheetForInlineStyle>
 InspectorStyleSheetForInlineStyle::create(const String& id,
                                           PassRefPtr<Element> element,
-                                          const String& origin) {
-  return adoptRef(new InspectorStyleSheetForInlineStyle(id, element, origin));
+                                          const String& origin,
+                                          Listener* listener) {
+  return adoptRef(
+      new InspectorStyleSheetForInlineStyle(id, element, origin, listener));
 }
 
 InspectorStyleSheetForInlineStyle::InspectorStyleSheetForInlineStyle(
     const String& id,
     PassRefPtr<Element> element,
-    const String& origin)
-    : InspectorStyleSheet(id, 0, origin, ""),
+    const String& origin,
+    Listener* listener)
+    : InspectorStyleSheet(id, 0, origin, "", listener),
       m_element(element),
       m_ruleSourceData(0),
       m_isStyleTextValid(false) {
