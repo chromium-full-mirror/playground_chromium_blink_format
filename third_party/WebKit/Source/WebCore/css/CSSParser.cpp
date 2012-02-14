@@ -834,11 +834,7 @@ inline PassRefPtr<CSSPrimitiveValue> CSSParser::createPrimitiveNumericValue(
     CSSParserValue* value) {
   if (m_parsedCalculation) {
     ASSERT(isCalculation(value));
-    // FIXME calc() http://webkit.org/b/16662: create a CSSPrimitiveValue here,
-    // ie
-    // return CSSPrimitiveValue::create(m_parsedCalculation.release());
-    m_parsedCalculation.release();
-    return 0;
+    return CSSPrimitiveValue::create(m_parsedCalculation.release());
   }
 
   ASSERT((value->unit >= CSSPrimitiveValue::CSS_NUMBER &&
@@ -950,10 +946,7 @@ inline PassRefPtr<CSSPrimitiveValue> CSSParser::parseValidPrimitive(
     return CSSPrimitiveValue::createAllowingMarginQuirk(
         value->fValue, CSSPrimitiveValue::CSS_EMS);
   if (isCalculation(value))
-    // FIXME calc()  http://webkit.org/b/16662: create a primitive value here,
-    // ie
-    // return CSSPrimitiveValue::create(m_parsedCalculation.release());
-    m_parsedCalculation.release();
+    return CSSPrimitiveValue::create(m_parsedCalculation.release());
 
   return 0;
 }

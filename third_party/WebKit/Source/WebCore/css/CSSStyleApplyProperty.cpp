@@ -545,7 +545,11 @@ class ApplyPropertyBorderRadius {
     Length radiusHeight;
     if (pair->first()->isPercentage())
       radiusWidth = Length(pair->first()->getDoubleValue(), Percent);
-    else
+    else if (pair->first()->isCalculatedPercentageWithLength()) {
+      // FIXME calc(): http://webkit.org/b/16662
+      // handle this case
+      return;
+    } else
       radiusWidth =
           Length(max(intMinForLength,
                      min(intMaxForLength,
@@ -555,7 +559,11 @@ class ApplyPropertyBorderRadius {
                  Fixed);
     if (pair->second()->isPercentage())
       radiusHeight = Length(pair->second()->getDoubleValue(), Percent);
-    else
+    else if (pair->second()->isCalculatedPercentageWithLength()) {
+      // FIXME calc(): http://webkit.org/b/16662
+      // handle this case
+      return;
+    } else
       radiusHeight =
           Length(max(intMinForLength,
                      min(intMaxForLength,

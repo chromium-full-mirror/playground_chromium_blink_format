@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2011, 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -75,6 +75,14 @@ double CSSCalcValue::doubleValue() const {
   return m_expression->doubleValue();
 }
 
+double CSSCalcValue::computeLengthPx(RenderStyle* currentStyle,
+                                     RenderStyle* rootStyle,
+                                     double multiplier,
+                                     bool computingFontSize) const {
+  return m_expression->computeLengthPx(currentStyle, rootStyle, multiplier,
+                                       computingFontSize);
+}
+
 CSSCalcExpressionNode::~CSSCalcExpressionNode() {}
 
 class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
@@ -92,6 +100,26 @@ class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
       case CalcPercent:
         return m_value->getDoubleValue();
       case CalcLength:
+      case CalcPercentLength:
+      case CalcPercentNumber:
+      case CalcOther:
+        ASSERT_NOT_REACHED();
+        break;
+    }
+    return 0;
+  }
+
+  virtual double computeLengthPx(RenderStyle* currentStyle,
+                                 RenderStyle* rootStyle,
+                                 double multiplier,
+                                 bool computingFontSize) const {
+    switch (m_category) {
+      case CalcLength:
+        return m_value->computeLength<double>(currentStyle, rootStyle,
+                                              multiplier, computingFontSize);
+      case CalcPercent:
+      case CalcNumber:
+        return m_value->getDoubleValue();
       case CalcPercentLength:
       case CalcPercentNumber:
       case CalcOther:
@@ -165,6 +193,17 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
 
   virtual double doubleValue() const {
     return evaluate(m_leftSide->doubleValue(), m_rightSide->doubleValue());
+  }
+
+  virtual double computeLengthPx(RenderStyle* currentStyle,
+                                 RenderStyle* rootStyle,
+                                 double multiplier,
+                                 bool computingFontSize) const {
+    const double leftValue = m_leftSide->computeLengthPx(
+        currentStyle, rootStyle, multiplier, computingFontSize);
+    const double rightValue = m_rightSide->computeLengthPx(
+        currentStyle, rootStyle, multiplier, computingFontSize);
+    return evaluate(leftValue, rightValue);
   }
 
  private:
