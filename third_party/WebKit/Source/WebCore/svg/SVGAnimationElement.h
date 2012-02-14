@@ -102,7 +102,6 @@ class SVGAnimationElement : public SVGSMILElement,
   virtual void updateAnimation(float percent,
                                unsigned repeat,
                                SVGSMILElement* resultElement);
-  virtual void endedActiveInterval();
 
  private:
   virtual void attributeChanged(Attribute*) OVERRIDE;

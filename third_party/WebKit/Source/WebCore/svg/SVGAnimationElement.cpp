@@ -649,7 +649,5 @@ void SVGAnimationElement::updateAnimation(float percent,
 
   calculateAnimatedValue(effectivePercent, repeat, resultElement);
 }
-
-void SVGAnimationElement::endedActiveInterval() {}
 }
 #endif  // ENABLE(SVG)
