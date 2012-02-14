@@ -58,6 +58,7 @@ enum CalculationCategory {
 class CSSCalcExpressionNode : public RefCounted<CSSCalcExpressionNode> {
  public:
   virtual ~CSSCalcExpressionNode() = 0;
+  virtual bool isZero() const = 0;
   virtual double doubleValue() const = 0;
   virtual double computeLengthPx(RenderStyle* currentStyle,
                                  RenderStyle* rootStyle,
@@ -66,7 +67,6 @@ class CSSCalcExpressionNode : public RefCounted<CSSCalcExpressionNode> {
 
   CalculationCategory category() const { return m_category; }
   bool isInteger() const { return m_isInteger; }
-  bool isZero() const { return false; }
 
  protected:
   CSSCalcExpressionNode(CalculationCategory category, bool isInteger)
