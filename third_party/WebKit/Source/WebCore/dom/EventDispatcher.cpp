@@ -142,7 +142,7 @@ static inline bool isShadowRootOrSVGShadowRoot(const Node* node) {
 }
 
 static inline bool isShadowHost(Node* node) {
-  return node->isElementNode() && toElement(node)->shadowRoot();
+  return node->isElementNode() && toElement(node)->hasShadowRoot();
 }
 
 PassRefPtr<EventTarget> EventDispatcher::adjustToShadowBoundaries(
