@@ -206,9 +206,6 @@ class LayoutTestController : public QObject {
   bool pauseTransitionAtTimeOnElementWithId(const QString& propertyName,
                                             double time,
                                             const QString& elementId);
-  bool sampleSVGAnimationForElementAtTime(const QString& animationId,
-                                          double time,
-                                          const QString& elementId);
   bool elementDoesAutoCompleteForElementWithId(const QString& elementId);
 
   unsigned numberOfActiveAnimations() const;

@@ -110,10 +110,6 @@ class DumpRenderTreeSupportGtk {
                               const char* name,
                               double time,
                               const char* element);
-  static bool pauseSVGAnimation(WebKitWebFrame*,
-                                const char* animationId,
-                                double time,
-                                const char* elementId);
   static WTF::CString markerTextForListItem(WebKitWebFrame*,
                                             JSContextRef,
                                             JSValueRef nodeObject);

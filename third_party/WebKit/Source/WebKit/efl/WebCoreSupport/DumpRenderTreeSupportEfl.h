@@ -61,10 +61,6 @@ class EAPI DumpRenderTreeSupportEfl {
                              const char* name,
                              const char* elementId,
                              double time);
-  static bool pauseSVGAnimation(Evas_Object* ewkFrame,
-                                const char* animationId,
-                                const char* elementId,
-                                double time);
   static bool pauseTransition(Evas_Object* ewkFrame,
                               const char* name,
                               const char* elementId,
