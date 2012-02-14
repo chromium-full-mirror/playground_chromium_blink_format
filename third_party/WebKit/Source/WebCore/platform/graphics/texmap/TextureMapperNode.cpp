@@ -109,7 +109,7 @@ void TextureMapperNode::updateBackingStore(TextureMapper* textureMapper,
   if (!m_backingStore)
     m_backingStore = TextureMapperTiledBackingStore::create();
 
-  ASSERT(dynamic_cast<TextuerMapperTiledBackingStore*>(m_backingStore.get()));
+  ASSERT(dynamic_cast<TextureMapperTiledBackingStore*>(m_backingStore.get()));
 
   // Paint the entire dirty rect into an image buffer. This ensures we only
   // paint once.
