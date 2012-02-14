@@ -60,6 +60,7 @@ class CachedFont : public CachedResource {
   void checkNotify();
 
   void beginLoadIfNeeded(CachedResourceLoader* dl);
+  bool stillNeedsLoad() const { return !m_loadInitiated; }
 
   bool ensureCustomFontData();
   FontPlatformData platformDataFromCustomData(
