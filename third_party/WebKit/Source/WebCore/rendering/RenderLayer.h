@@ -294,8 +294,8 @@ class RenderLayer : public ScrollableArea
                            LayoutUnit yDelta,
                            ScrollOffsetClamping = ScrollOffsetUnclamped);
 
-  LayoutSize scrolledContentOffset() const {
-    return scrollOffset() + m_scrollOverflow;
+  IntSize scrolledContentOffset() const {
+    return scrollOffset() + roundedIntSize(m_scrollOverflow);
   }
 
   int scrollXOffset() const {
@@ -351,20 +351,20 @@ class RenderLayer : public ScrollableArea
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize) const;
 
   bool hasOverflowControls() const;
-  bool isPointInResizeControl(const LayoutPoint& absolutePoint) const;
-  bool hitTestOverflowControls(HitTestResult&, const LayoutPoint& localPoint);
-  LayoutSize offsetFromResizeCorner(const LayoutPoint& absolutePoint) const;
+  bool isPointInResizeControl(const IntPoint& absolutePoint) const;
+  bool hitTestOverflowControls(HitTestResult&, const IntPoint& localPoint);
+  IntSize offsetFromResizeCorner(const IntPoint& absolutePoint) const;
 
   void paintOverflowControls(GraphicsContext*,
-                             const LayoutPoint&,
-                             const LayoutRect& damageRect,
+                             const IntPoint&,
+                             const IntRect& damageRect,
                              bool paintingOverlayControls = false);
   void paintScrollCorner(GraphicsContext*,
-                         const LayoutPoint&,
-                         const LayoutRect& damageRect);
+                         const IntPoint&,
+                         const IntRect& damageRect);
   void paintResizer(GraphicsContext*,
-                    const LayoutPoint&,
-                    const LayoutRect& damageRect);
+                    const IntPoint&,
+                    const IntRect& damageRect);
 
   void updateScrollInfoAfterLayout();
 
@@ -471,6 +471,10 @@ class RenderLayer : public ScrollableArea
   }
 #endif
 
+  void convertToPixelSnappedLayerCoords(const RenderLayer* ancestorLayer,
+                                        IntPoint& location) const;
+  void convertToPixelSnappedLayerCoords(const RenderLayer* ancestorLayer,
+                                        IntRect&) const;
   void convertToLayerCoords(const RenderLayer* ancestorLayer,
                             LayoutPoint& location) const;
   void convertToLayerCoords(const RenderLayer* ancestorLayer,
@@ -666,7 +670,7 @@ class RenderLayer : public ScrollableArea
  private:
   void updateZOrderListsSlowCase();
 
-  void computeRepaintRects(IntPoint* offsetFromRoot = 0);
+  void computeRepaintRects(LayoutPoint* offsetFromRoot = 0);
   void clearRepaintRects();
 
   void clipToRect(RenderLayer* rootLayer,
@@ -909,11 +913,11 @@ class RenderLayer : public ScrollableArea
   // into account
   LayoutPoint absoluteToContents(const LayoutPoint&) const;
 
-  void positionOverflowControls(const LayoutSize&);
+  void positionOverflowControls(const IntSize&);
   void updateScrollCornerStyle();
   void updateResizerStyle();
 
-  void drawPlatformResizerImage(GraphicsContext*, LayoutRect resizerCornerRect);
+  void drawPlatformResizerImage(GraphicsContext*, IntRect resizerCornerRect);
 
   void updatePagination();
   bool isPaginated() const { return m_isPaginated; }
@@ -1029,7 +1033,7 @@ class RenderLayer : public ScrollableArea
   LayoutSize m_scrollOverflow;
 
   // The width/height of our scrolled area.
-  IntSize m_scrollSize;
+  LayoutSize m_scrollSize;
 
   // For layers with overflow, we have a pair of scrollbars.
   RefPtr<Scrollbar> m_hBar;
@@ -1056,7 +1060,7 @@ class RenderLayer : public ScrollableArea
   const RenderLayer* m_clipRectsRoot;  // Root layer used to compute clip rects.
 #endif
 
-  LayoutPoint m_cachedOverlayScrollbarOffset;
+  IntPoint m_cachedOverlayScrollbarOffset;
 
   RenderMarquee* m_marquee;  // Used by layers with overflow:marquee
 
