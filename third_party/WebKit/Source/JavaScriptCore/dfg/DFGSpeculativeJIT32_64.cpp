@@ -733,15 +733,12 @@ void SpeculativeJIT::nonSpeculativePeepholeBranchNull(NodeUse operand,
 
   m_jit.loadPtr(JITCompiler::Address(argPayloadGPR, JSCell::structureOffset()),
                 resultGPR);
-  addBranch(
-      m_jit.branchTest8(
-          invert ? JITCompiler::Zero : JITCompiler::NonZero,
-          JITCompiler::Address(resultGPR, Structure::typeInfoFlagsOffset()),
-          JITCompiler::TrustedImm32(MasqueradesAsUndefined)),
-      taken);
+  branchTest8(invert ? JITCompiler::Zero : JITCompiler::NonZero,
+              JITCompiler::Address(resultGPR, Structure::typeInfoFlagsOffset()),
+              JITCompiler::TrustedImm32(MasqueradesAsUndefined), taken);
 
   if (!isKnownCell(operand.index())) {
-    addBranch(m_jit.jump(), notTaken);
+    jump(notTaken, ForceJump);
 
     notCell.link(&m_jit);
     // null or undefined?
@@ -749,14 +746,11 @@ void SpeculativeJIT::nonSpeculativePeepholeBranchNull(NodeUse operand,
                    UndefinedTag_OR_1_EQUALS_NullTag);
     m_jit.move(argTagGPR, resultGPR);
     m_jit.or32(TrustedImm32(1), resultGPR);
-    addBranch(
-        m_jit.branch32(invert ? JITCompiler::NotEqual : JITCompiler::Equal,
-                       resultGPR, JITCompiler::TrustedImm32(JSValue::NullTag)),
-        taken);
+    branch32(invert ? JITCompiler::NotEqual : JITCompiler::Equal, resultGPR,
+             JITCompiler::TrustedImm32(JSValue::NullTag), taken);
   }
 
-  if (notTaken != (m_block + 1))
-    addBranch(m_jit.jump(), notTaken);
+  jump(notTaken);
 }
 
 bool SpeculativeJIT::nonSpeculativeCompareNull(Node& node,
@@ -823,7 +817,7 @@ void SpeculativeJIT::nonSpeculativePeepholeBranch(
     callOperation(helperFunction, resultGPR, arg1TagGPR, arg1PayloadGPR,
                   arg2TagGPR, arg2PayloadGPR);
 
-    addBranch(m_jit.branchTest32(callResultCondition, resultGPR), taken);
+    branchTest32(callResultCondition, resultGPR, taken);
   } else {
     GPRTemporary result(this);
     GPRReg resultGPR = result.gpr();
@@ -840,11 +834,11 @@ void SpeculativeJIT::nonSpeculativePeepholeBranch(
           m_jit.branch32(MacroAssembler::NotEqual, arg2TagGPR,
                          JITCompiler::TrustedImm32(JSValue::Int32Tag)));
 
-    addBranch(m_jit.branch32(cond, arg1PayloadGPR, arg2PayloadGPR), taken);
+    branch32(cond, arg1PayloadGPR, arg2PayloadGPR, taken);
 
     if (!isKnownInteger(node.child1().index()) ||
         !isKnownInteger(node.child2().index())) {
-      addBranch(m_jit.jump(), notTaken);
+      jump(notTaken, ForceJump);
 
       slowPath.link(&m_jit);
 
@@ -853,12 +847,11 @@ void SpeculativeJIT::nonSpeculativePeepholeBranch(
                     arg2TagGPR, arg2PayloadGPR);
       silentFillAllRegisters(resultGPR);
 
-      addBranch(m_jit.branchTest32(callResultCondition, resultGPR), taken);
+      branchTest32(callResultCondition, resultGPR, taken);
     }
   }
 
-  if (notTaken != (m_block + 1))
-    addBranch(m_jit.jump(), notTaken);
+  jump(notTaken);
 }
 
 void SpeculativeJIT::nonSpeculativeNonPeepholeCompare(
@@ -962,19 +955,16 @@ void SpeculativeJIT::nonSpeculativePeepholeStrictEq(Node& node,
     // see if we get lucky: if the arguments are cells and they reference the
     // same
     // cell, then they must be strictly equal.
-    addBranch(
-        m_jit.branchPtr(JITCompiler::Equal, arg1PayloadGPR, arg2PayloadGPR),
-        invert ? notTaken : taken);
+    branchPtr(JITCompiler::Equal, arg1PayloadGPR, arg2PayloadGPR,
+              invert ? notTaken : taken);
 
     silentSpillAllRegisters(resultPayloadGPR);
     callOperation(operationCompareStrictEqCell, resultPayloadGPR, arg1TagGPR,
                   arg1PayloadGPR, arg2TagGPR, arg2PayloadGPR);
     silentFillAllRegisters(resultPayloadGPR);
 
-    addBranch(
-        m_jit.branchTest32(invert ? JITCompiler::Zero : JITCompiler::NonZero,
-                           resultPayloadGPR),
-        taken);
+    branchTest32(invert ? JITCompiler::Zero : JITCompiler::NonZero,
+                 resultPayloadGPR, taken);
   } else {
     // FIXME: Add fast paths for twoCells, number etc.
 
@@ -983,14 +973,11 @@ void SpeculativeJIT::nonSpeculativePeepholeStrictEq(Node& node,
                   arg1PayloadGPR, arg2TagGPR, arg2PayloadGPR);
     silentFillAllRegisters(resultPayloadGPR);
 
-    addBranch(
-        m_jit.branchTest32(invert ? JITCompiler::Zero : JITCompiler::NonZero,
-                           resultPayloadGPR),
-        taken);
+    branchTest32(invert ? JITCompiler::Zero : JITCompiler::NonZero,
+                 resultPayloadGPR, taken);
   }
 
-  if (notTaken != (m_block + 1))
-    addBranch(m_jit.jump(), notTaken);
+  jump(notTaken);
 }
 
 void SpeculativeJIT::nonSpeculativeNonPeepholeStrictEq(Node& node,
@@ -1790,7 +1777,7 @@ void SpeculativeJIT::emitObjectOrOtherBranch(NodeUse nodeUse,
             MacroAssembler::NotEqual,
             MacroAssembler::Address(valuePayloadGPR, JSCell::classInfoOffset()),
             MacroAssembler::TrustedImmPtr(classInfo)));
-  addBranch(m_jit.jump(), taken);
+  jump(taken, ForceJump);
 
   notCell.link(&m_jit);
 
@@ -1805,8 +1792,7 @@ void SpeculativeJIT::emitObjectOrOtherBranch(NodeUse nodeUse,
                                     TrustedImm32(JSValue::NullTag)));
   }
 
-  if (notTaken != (m_block + 1))
-    addBranch(m_jit.jump(), notTaken);
+  jump(notTaken);
 
   noResult(m_compileIndex);
 }
@@ -1826,10 +1812,8 @@ void SpeculativeJIT::emitBranch(Node& node) {
       notTaken = tmp;
     }
 
-    addBranch(m_jit.branchTest32(condition, value.gpr(), TrustedImm32(1)),
-              taken);
-    if (notTaken != (m_block + 1))
-      addBranch(m_jit.jump(), notTaken);
+    branchTest32(condition, value.gpr(), TrustedImm32(1), taken);
+    jump(notTaken);
 
     noResult(m_compileIndex);
   } else if (at(node.child1()).shouldSpeculateFinalObjectOrOther()) {
@@ -1852,18 +1836,15 @@ void SpeculativeJIT::emitBranch(Node& node) {
       }
 
       SpeculateIntegerOperand value(this, node.child1());
-      addBranch(m_jit.branchTest32(
-                    invert ? MacroAssembler::Zero : MacroAssembler::NonZero,
-                    value.gpr()),
-                taken);
+      branchTest32(invert ? MacroAssembler::Zero : MacroAssembler::NonZero,
+                   value.gpr(), taken);
     } else {
       SpeculateDoubleOperand value(this, node.child1());
       FPRTemporary scratch(this);
-      addBranch(m_jit.branchDoubleNonZero(value.fpr(), scratch.fpr()), taken);
+      branchDoubleNonZero(value.fpr(), scratch.fpr(), taken);
     }
 
-    if (notTaken != (m_block + 1))
-      addBranch(m_jit.jump(), notTaken);
+    jump(notTaken);
 
     noResult(m_compileIndex);
   } else {
@@ -1885,8 +1866,8 @@ void SpeculativeJIT::emitBranch(Node& node) {
                        JITCompiler::TrustedImm32(JSValue::BooleanTag));
 
     fastPath.link(&m_jit);
-    addBranch(m_jit.branchTest32(JITCompiler::Zero, valuePayloadGPR), notTaken);
-    addBranch(m_jit.jump(), taken);
+    branchTest32(JITCompiler::Zero, valuePayloadGPR, notTaken);
+    jump(taken, ForceJump);
 
     slowPath.link(&m_jit);
     silentSpillAllRegisters(resultGPR);
@@ -1894,9 +1875,8 @@ void SpeculativeJIT::emitBranch(Node& node) {
                   valuePayloadGPR);
     silentFillAllRegisters(resultGPR);
 
-    addBranch(m_jit.branchTest32(JITCompiler::NonZero, resultGPR), taken);
-    if (notTaken != (m_block + 1))
-      addBranch(m_jit.jump(), notTaken);
+    branchTest32(JITCompiler::NonZero, resultGPR, taken);
+    jump(notTaken);
 
     noResult(m_compileIndex, UseChildrenCalledExplicitly);
   }
@@ -3185,8 +3165,7 @@ void SpeculativeJIT::compile(Node& node) {
 
     case DFG::Jump: {
       BlockIndex taken = node.takenBlockIndex();
-      if (taken != (m_block + 1))
-        addBranch(m_jit.jump(), taken);
+      jump(taken);
       noResult(m_compileIndex);
       break;
     }
@@ -3208,9 +3187,8 @@ void SpeculativeJIT::compile(Node& node) {
           notTaken = tmp;
         }
 
-        addBranch(m_jit.branchTest32(condition, op.gpr()), taken);
-        if (notTaken != (m_block + 1))
-          addBranch(m_jit.jump(), notTaken);
+        branchTest32(condition, op.gpr(), taken);
+        jump(notTaken);
 
         noResult(m_compileIndex);
         break;
