@@ -109,6 +109,7 @@ class MacroAssembler : public MacroAssemblerBase {
         return DoubleGreaterThan;
       default:
         ASSERT_NOT_REACHED();
+        return DoubleEqual;  // make compiler happy
     }
   }
 
