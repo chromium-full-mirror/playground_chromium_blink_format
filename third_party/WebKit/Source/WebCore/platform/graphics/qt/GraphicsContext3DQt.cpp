@@ -80,7 +80,7 @@ class GraphicsContext3DPrivate
                                     const FloatRect& target,
                                     const TransformationMatrix&,
                                     float opacity,
-                                    BitmapTexture* mask) const;
+                                    BitmapTexture* mask);
 #endif
 
   void paint(QPainter*, const QStyleOptionGraphicsItem*, QWidget*);
@@ -152,7 +152,7 @@ void GraphicsContext3DPrivate::paintToTextureMapper(
     const FloatRect& targetRect,
     const TransformationMatrix& matrix,
     float opacity,
-    BitmapTexture* mask) const {
+    BitmapTexture* mask) {
   blitMultisampleFramebufferAndRestoreContext();
 
   if (textureMapper->accelerationMode() == TextureMapper::OpenGLMode) {

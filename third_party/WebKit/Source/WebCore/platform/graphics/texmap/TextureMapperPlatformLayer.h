@@ -20,7 +20,6 @@
 #ifndef TextureMapperPlatformLayer_h
 #define TextureMapperPlatformLayer_h
 
-#include "FloatRect.h"
 #include "TransformationMatrix.h"
 
 namespace WebCore {
@@ -35,7 +34,8 @@ class TextureMapperPlatformLayer {
       const FloatRect&,
       const TransformationMatrix& modelViewMatrix = TransformationMatrix(),
       float opacity = 1.0,
-      BitmapTexture* mask = 0) const = 0;
+      BitmapTexture* mask = 0) = 0;
+  virtual void swapBuffers() {}
 };
 };
 
