@@ -168,6 +168,7 @@ class RenderFlowThread : public RenderBlock {
                                  const RenderRegion* newStartRegion = 0,
                                  const RenderRegion* newEndRegion = 0);
   WebKitNamedFlow* ensureNamedFlow();
+  void computeOverflowStateForRegions(LayoutUnit oldClientAfterEdge);
 
  private:
   virtual const char* renderName() const { return "RenderFlowThread"; }

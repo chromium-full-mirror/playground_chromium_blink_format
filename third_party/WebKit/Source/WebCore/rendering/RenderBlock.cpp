@@ -1735,6 +1735,10 @@ void RenderBlock::computeOverflow(LayoutUnit oldClientAfterEdge,
 
   // Add visual overflow from theme.
   addVisualOverflowFromTheme();
+
+  if (isRenderFlowThread())
+    enclosingRenderFlowThread()->computeOverflowStateForRegions(
+        oldClientAfterEdge);
 }
 
 void RenderBlock::addOverflowFromBlockChildren() {
