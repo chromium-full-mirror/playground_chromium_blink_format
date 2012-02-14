@@ -30,10 +30,6 @@
 #include <wtf/HashMap.h>
 #include <wtf/Vector.h>
 
-#if USE(OPENVG)
-#include <egl.h>
-#endif
-
 #include <pthread.h>
 
 namespace WebCore {
@@ -394,9 +390,6 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   bool m_defersBlit;
   bool m_hasBlitJobs;
 
-#if USE(OPENVG)
-  EGLDisplay m_eglDisplay;
-#endif
   mutable unsigned m_frontState;
   mutable unsigned m_backState;
 
