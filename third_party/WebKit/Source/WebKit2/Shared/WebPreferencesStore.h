@@ -185,7 +185,7 @@ namespace WebKit {
                                                       hixie76WebSocketProtocolEnabled,                            \
                                                       Bool,                                                       \
                                                       bool,                                                       \
-                                                      true)                                                       \
+                                                      false)                                                      \
                                                       macro(                                                      \
                                                           MediaPlaybackRequiresUserGesture,                       \
                                                           mediaPlaybackRequiresUserGesture,                       \

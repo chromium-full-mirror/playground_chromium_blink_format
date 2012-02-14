@@ -379,7 +379,7 @@ void WebPreferences::initializeDefaultSettings() {
                        kCFBooleanTrue);
   CFDictionaryAddValue(
       defaults, CFSTR(WebKitHixie76WebSocketProtocolEnabledPreferenceKey),
-      kCFBooleanTrue);
+      kCFBooleanFalse);
 
   CFDictionaryAddValue(
       defaults, CFSTR(WebKitMediaPlaybackRequiresUserGesturePreferenceKey),
