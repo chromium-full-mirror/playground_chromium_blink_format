@@ -47,6 +47,8 @@ class SkPictureCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
  public:
   virtual ~SkPictureCanvasLayerTextureUpdater();
 
+  virtual void setOpaque(bool);
+
  protected:
   explicit SkPictureCanvasLayerTextureUpdater(PassOwnPtr<LayerPainterChromium>);
 
@@ -57,7 +59,7 @@ class SkPictureCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
                                IntRect* resultingOpaqueRect);
   void drawPicture(SkCanvas*);
 
-  virtual void setOpaque(bool);
+  bool layerIsOpaque() const { return m_layerIsOpaque; }
 
  private:
   // Recording canvas.
