@@ -27,6 +27,8 @@
 #include "CachedResourceClient.h"
 
 namespace WebCore {
+class CachedRawResourceCallback;
+class CachedRawResourceClient;
 
 class CachedRawResource : public CachedResource {
  public:
@@ -42,7 +44,12 @@ class CachedRawResource : public CachedResource {
 
   // FIXME: This is exposed for the InpsectorInstrumentation for preflights in
   // DocumentThreadableLoader. It's also really lame.
-  unsigned long identifier() const;
+  unsigned long identifier() const { return m_identifier; }
+
+  bool canReuse() const;
+  void sendCallbacks(CachedRawResourceClient*);
+
+  virtual void removeClient(CachedResourceClient*);
 
  private:
   virtual void didAddClient(CachedResourceClient*);
@@ -59,7 +66,9 @@ class CachedRawResource : public CachedResource {
   virtual void didDownloadData(int);
 #endif
 
-  size_t m_dataLength;
+  unsigned long m_identifier;
+  HashMap<CachedRawResourceClient*, OwnPtr<CachedRawResourceCallback>>
+      m_clientsAwaitingCallback;
 };
 
 class CachedRawResourceClient : public CachedResourceClient {

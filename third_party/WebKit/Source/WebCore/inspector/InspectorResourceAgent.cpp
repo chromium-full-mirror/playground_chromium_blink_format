@@ -290,7 +290,7 @@ void InspectorResourceAgent::didReceiveResponse(
                  response.url(), loader->frameLoader()->icon()->url()))
       type = InspectorPageAgent::ImageResource;
     else if (equalIgnoringFragmentIdentifier(response.url(), loader->url()) &&
-             type == InspectorPageAgent::OtherResource)
+             !loader->isCommitted())
       type = InspectorPageAgent::DocumentResource;
 
     m_resourcesData->responseReceived(
@@ -608,6 +608,8 @@ void InspectorResourceAgent::clearBrowserCookies(ErrorString*) {
 void InspectorResourceAgent::setCacheDisabled(ErrorString*,
                                               bool cacheDisabled) {
   m_state->setBoolean(ResourceAgentState::cacheDisabled, cacheDisabled);
+  if (cacheDisabled)
+    memoryCache()->evictResources();
 }
 
 void InspectorResourceAgent::mainFrameNavigated(DocumentLoader* loader) {
