@@ -2882,7 +2882,8 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
                          width.availableWidth();
         }
 
-        if (lineBreakIteratorInfo.first != t) {
+        if ((lineBreakIteratorInfo.first != t) ||
+            (lineBreakIteratorInfo.second.string() != t->characters())) {
           lineBreakIteratorInfo.first = t;
           lineBreakIteratorInfo.second.reset(t->characters(), t->textLength(),
                                              style->locale());
