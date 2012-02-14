@@ -79,7 +79,7 @@ void HTMLContentElement::attach() {
   HTMLElement::attach();
 
   if (root) {
-    for (HTMLContentSeleciton* selection = m_selections->first(); selection;
+    for (HTMLContentSelection* selection = m_selections->first(); selection;
          selection = selection->next())
       selection->node()->attach();
   }
