@@ -201,6 +201,7 @@ class FrameView : public ScrollView {
 
   void addFixedObject();
   void removeFixedObject();
+  bool hasFixedObjects() const { return m_fixedObjectCount > 0; }
 
   // Functions for querying the current scrolled position, negating the effects
   // of overhang
@@ -389,8 +390,6 @@ class FrameView : public ScrollView {
   bool useSlowRepaintsIfNotOverlapped() const;
   void updateCanBlitOnScrollRecursively();
   bool contentsInCompositedLayer() const;
-
-  bool hasFixedObjects() const { return m_fixedObjectCount > 0; }
 
   void applyOverflowToViewport(RenderObject*,
                                ScrollbarMode& hMode,
