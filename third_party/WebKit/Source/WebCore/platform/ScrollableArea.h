@@ -42,8 +42,6 @@ class GraphicsLayer;
 
 class ScrollableArea {
  public:
-  enum ZoomAnimationState { ZoomAnimationContinuing, ZoomAnimationFinishing };
-
   bool scroll(ScrollDirection, ScrollGranularity, float multiplier = 1);
   void scrollToOffsetWithoutAnimation(const FloatPoint&);
   void scrollToOffsetWithoutAnimation(ScrollbarOrientation, float offset);
@@ -59,11 +57,6 @@ class ScrollableArea {
   // and instead
   // expect it to happen sometime in the future.
   virtual bool requestScrollPositionUpdate(const IntPoint&) { return false; }
-
-  virtual void zoomAnimatorTransformChanged(float,
-                                            float,
-                                            float,
-                                            ZoomAnimationState);
 
   bool handleWheelEvent(const PlatformWheelEvent&);
 #if ENABLE(GESTURE_EVENTS)
