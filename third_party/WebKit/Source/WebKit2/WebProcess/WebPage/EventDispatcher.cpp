@@ -100,8 +100,12 @@ void EventDispatcher::wheelEvent(CoreIPC::Connection*,
       ScrollingThread::dispatch(bind(&ScrollingTree::updateBackForwardState,
                                      scrollingTree, canGoBack, canGoForward));
 
-    if (scrollingTree->tryToHandleWheelEvent(platformWheelEvent)) {
-      sendDidHandleEvent(pageID, wheelEvent);
+    ScrollingTree::EventResult result =
+        scrollingTree->tryToHandleWheelEvent(platformWheelEvent);
+    if (result == ScrollingTree::DidHandleEvent ||
+        result == ScrollingTree::DidNotHandleEvent) {
+      sendDidReceiveEvent(pageID, wheelEvent,
+                          result == ScrollingTree::DidHandleEvent);
       return;
     }
   }
@@ -149,11 +153,12 @@ void EventDispatcher::dispatchGestureEvent(
 #endif
 
 #if ENABLE(THREADED_SCROLLING)
-void EventDispatcher::sendDidHandleEvent(uint64_t pageID,
-                                         const WebEvent& event) {
+void EventDispatcher::sendDidReceiveEvent(uint64_t pageID,
+                                          const WebEvent& event,
+                                          bool didHandleEvent) {
   WebProcess::shared().connection()->send(
       Messages::WebPageProxy::DidReceiveEvent(
-          static_cast<uint32_t>(event.type()), true),
+          static_cast<uint32_t>(event.type()), didHandleEvent),
       pageID);
 }
 #endif
