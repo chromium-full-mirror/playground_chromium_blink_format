@@ -719,6 +719,7 @@ void InspectorDOMAgent::setNodeValue(ErrorString* errorString,
   }
 
   m_domEditor->replaceWholeText(toText(node), value, errorString);
+  m_history->markUndoableState();
 }
 
 void InspectorDOMAgent::getEventListenersForNode(
@@ -1128,6 +1129,12 @@ void InspectorDOMAgent::setTouchEmulationEnabled(ErrorString* error,
 void InspectorDOMAgent::undo(ErrorString* errorString) {
   ExceptionCode ec = 0;
   m_history->undo(ec);
+  *errorString = InspectorDOMAgent::toErrorString(ec);
+}
+
+void InspectorDOMAgent::redo(ErrorString* errorString) {
+  ExceptionCode ec = 0;
+  m_history->redo(ec);
   *errorString = InspectorDOMAgent::toErrorString(ec);
 }
 

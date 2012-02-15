@@ -202,6 +202,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
                       int* newNodeId);
   virtual void setTouchEmulationEnabled(ErrorString*, bool);
   virtual void undo(ErrorString*);
+  virtual void redo(ErrorString*);
   virtual void markUndoableState(ErrorString*);
 
   Node* highlightedNode() const;

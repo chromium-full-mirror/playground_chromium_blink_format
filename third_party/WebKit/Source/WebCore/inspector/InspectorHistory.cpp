@@ -47,6 +47,8 @@ class UndoableStateMark : public InspectorHistory::Action {
 
   virtual bool undo(ExceptionCode&) { return true; }
 
+  virtual bool redo(ExceptionCode&) { return true; }
+
   virtual bool isUndoableStateMark() { return true; }
 };
 }
@@ -69,7 +71,7 @@ String InspectorHistory::Action::mergeId() {
 
 void InspectorHistory::Action::merge(PassOwnPtr<Action>) {}
 
-InspectorHistory::InspectorHistory() {}
+InspectorHistory::InspectorHistory() : m_afterLastActionIndex(0) {}
 
 InspectorHistory::~InspectorHistory() {}
 
@@ -78,33 +80,56 @@ bool InspectorHistory::perform(PassOwnPtr<Action> action, ExceptionCode& ec) {
     return false;
 
   if (!m_history.isEmpty() && !action->mergeId().isEmpty() &&
-      action->mergeId() == m_history.first()->mergeId())
-    m_history.first()->merge(action);
-  else
-    m_history.prepend(action);
-
+      action->mergeId() == m_history[m_afterLastActionIndex - 1]->mergeId())
+    m_history[m_afterLastActionIndex - 1]->merge(action);
+  else {
+    m_history.resize(m_afterLastActionIndex);
+    m_history.append(action);
+    ++m_afterLastActionIndex;
+  }
   return true;
 }
 
 void InspectorHistory::markUndoableState() {
-  m_history.prepend(adoptPtr(new UndoableStateMark()));
+  ExceptionCode ec;
+  perform(adoptPtr(new UndoableStateMark()), ec);
 }
 
 bool InspectorHistory::undo(ExceptionCode& ec) {
-  while (!m_history.isEmpty() && m_history.first()->isUndoableStateMark())
-    m_history.removeFirst();
+  while (m_afterLastActionIndex > 0 &&
+         m_history[m_afterLastActionIndex - 1]->isUndoableStateMark())
+    --m_afterLastActionIndex;
 
-  while (!m_history.isEmpty()) {
-    OwnPtr<Action> first = m_history.takeFirst();
-    if (!first->undo(ec)) {
+  while (m_afterLastActionIndex > 0) {
+    Action* action = m_history[m_afterLastActionIndex - 1].get();
+    if (!action->undo(ec)) {
       m_history.clear();
+      m_afterLastActionIndex = 0;
       return false;
     }
-
-    if (first->isUndoableStateMark())
+    --m_afterLastActionIndex;
+    if (action->isUndoableStateMark())
       break;
   }
 
+  return true;
+}
+
+bool InspectorHistory::redo(ExceptionCode& ec) {
+  while (m_afterLastActionIndex < m_history.size() &&
+         m_history[m_afterLastActionIndex]->isUndoableStateMark())
+    ++m_afterLastActionIndex;
+
+  while (m_afterLastActionIndex < m_history.size()) {
+    Action* action = m_history[m_afterLastActionIndex].get();
+    if (!action->redo(ec)) {
+      m_history.resize(m_afterLastActionIndex);
+      return false;
+    }
+    ++m_afterLastActionIndex;
+    if (action->isUndoableStateMark())
+      break;
+  }
   return true;
 }
 
