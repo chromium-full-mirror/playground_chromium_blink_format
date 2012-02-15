@@ -227,7 +227,7 @@ bool InjectedScript::canAccessInspectedWindow() const {
 
 ScriptValue InjectedScript::callFunctionWithEvalEnabled(
     ScriptFunctionCall& function,
-    bool& hadException) {
+    bool& hadException) const {
   DOMWindow* domWindow =
       domWindowFromScriptState(m_injectedScriptObject.scriptState());
   InspectorInstrumentationCookie cookie =
