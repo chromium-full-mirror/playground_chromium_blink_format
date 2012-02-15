@@ -110,6 +110,8 @@ class InjectedScript {
   InjectedScript(ScriptObject, InspectedStateAccessCheck);
 
   bool canAccessInspectedWindow() const;
+  ScriptValue callFunctionWithEvalEnabled(ScriptFunctionCall&,
+                                          bool& hadException);
   void makeCall(ScriptFunctionCall&, RefPtr<InspectorValue>* result);
   void makeEvalCall(ErrorString*,
                     ScriptFunctionCall&,

@@ -141,7 +141,7 @@ Node* InjectedScript::nodeForObjectId(const String& objectId) {
   function.appendArgument(objectId);
 
   bool hadException = false;
-  ScriptValue resultValue = function.call(hadException);
+  ScriptValue resultValue = callFunctionWithEvalEnabled(function, hadException);
   ASSERT(!hadException);
 
   return InjectedScriptHost::scriptValueAsNode(resultValue);
@@ -160,7 +160,10 @@ PassRefPtr<InspectorArray> InjectedScript::wrapCallFrames(
   ASSERT(!hasNoValue());
   ScriptFunctionCall function(m_injectedScriptObject, "wrapCallFrames");
   function.appendArgument(callFrames);
-  ScriptValue callFramesValue = function.call();
+  bool hadException = false;
+  ScriptValue callFramesValue =
+      callFunctionWithEvalEnabled(function, hadException);
+  ASSERT(!hadException);
   RefPtr<InspectorValue> result =
       callFramesValue.toInspectorValue(m_injectedScriptObject.scriptState());
   if (result->type() == InspectorValue::TypeArray)
@@ -178,7 +181,7 @@ PassRefPtr<InspectorObject> InjectedScript::wrapObject(
   wrapFunction.appendArgument(groupName);
   wrapFunction.appendArgument(canAccessInspectedWindow());
   bool hadException = false;
-  ScriptValue r = wrapFunction.call(hadException);
+  ScriptValue r = callFunctionWithEvalEnabled(wrapFunction, hadException);
   if (hadException) {
     RefPtr<InspectorObject> result = InspectorObject::create();
     result->setString("description", "<exception>");
@@ -213,20 +216,18 @@ void InjectedScript::releaseObjectGroup(const String& objectGroup) {
   ScriptFunctionCall releaseFunction(m_injectedScriptObject,
                                      "releaseObjectGroup");
   releaseFunction.appendArgument(objectGroup);
-  releaseFunction.call();
+  bool hadException = false;
+  callFunctionWithEvalEnabled(releaseFunction, hadException);
+  ASSERT(!hadException);
 }
 
 bool InjectedScript::canAccessInspectedWindow() const {
   return m_inspectedStateAccessCheck(m_injectedScriptObject.scriptState());
 }
 
-void InjectedScript::makeCall(ScriptFunctionCall& function,
-                              RefPtr<InspectorValue>* result) {
-  if (hasNoValue() || !canAccessInspectedWindow()) {
-    *result = InspectorValue::null();
-    return;
-  }
-
+ScriptValue InjectedScript::callFunctionWithEvalEnabled(
+    ScriptFunctionCall& function,
+    bool& hadException) {
   DOMWindow* domWindow =
       domWindowFromScriptState(m_injectedScriptObject.scriptState());
   InspectorInstrumentationCookie cookie =
@@ -234,7 +235,6 @@ void InjectedScript::makeCall(ScriptFunctionCall& function,
           ? InspectorInstrumentation::willCallFunction(
                 domWindow->frame()->page(), "InjectedScript", 1)
           : InspectorInstrumentationCookie();
-  bool hadException = false;
 
   ScriptState* scriptState = m_injectedScriptObject.scriptState();
   bool evalIsDisabled = false;
@@ -251,6 +251,18 @@ void InjectedScript::makeCall(ScriptFunctionCall& function,
     setEvalEnabled(scriptState, false);
 
   InspectorInstrumentation::didCallFunction(cookie);
+  return resultValue;
+}
+
+void InjectedScript::makeCall(ScriptFunctionCall& function,
+                              RefPtr<InspectorValue>* result) {
+  if (hasNoValue() || !canAccessInspectedWindow()) {
+    *result = InspectorValue::null();
+    return;
+  }
+
+  bool hadException = false;
+  ScriptValue resultValue = callFunctionWithEvalEnabled(function, hadException);
 
   ASSERT(!hadException);
   if (!hadException) {
