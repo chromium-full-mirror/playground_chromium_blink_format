@@ -501,17 +501,6 @@ bool WebPluginContainerImpl::paintCustomOverhangArea(
   return true;
 }
 
-#if ENABLE(GESTURE_EVENTS)
-bool WebPluginContainerImpl::handleGestureEvent(
-    const WebCore::PlatformGestureEvent& gestureEvent) {
-  if (m_scrollbarGroup) {
-    m_scrollbarGroup->handleGestureEvent(gestureEvent);
-    return true;
-  }
-  return false;
-}
-#endif
-
 // Private methods -------------------------------------------------------------
 
 WebPluginContainerImpl::WebPluginContainerImpl(

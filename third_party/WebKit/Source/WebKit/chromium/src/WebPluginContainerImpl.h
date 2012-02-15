@@ -159,10 +159,6 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
                                const WebCore::IntRect&,
                                const WebCore::IntRect&);
 
-#if ENABLE(GESTURE_EVENTS)
-  bool handleGestureEvent(const WebCore::PlatformGestureEvent&);
-#endif
-
  private:
   WebPluginContainerImpl(WebCore::HTMLPlugInElement* element,
                          WebPlugin* webPlugin);
