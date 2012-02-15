@@ -92,8 +92,12 @@ class InjectedScript {
   PassRefPtr<InspectorArray> wrapCallFrames(const ScriptValue&);
 #endif
 
-  PassRefPtr<InspectorObject> wrapObject(ScriptValue, const String& groupName);
+  PassRefPtr<InspectorObject> wrapObject(ScriptValue,
+                                         const String& groupName) const;
   PassRefPtr<InspectorObject> wrapNode(Node*, const String& groupName);
+  PassRefPtr<InspectorObject> wrapSerializedObject(
+      SerializedScriptValue*,
+      const String& groupName) const;
   void inspectNode(Node*);
   void releaseObjectGroup(const String&);
   ScriptState* scriptState() const {
@@ -105,7 +109,7 @@ class InjectedScript {
   typedef bool (*InspectedStateAccessCheck)(ScriptState*);
   InjectedScript(ScriptObject, InspectedStateAccessCheck);
 
-  bool canAccessInspectedWindow();
+  bool canAccessInspectedWindow() const;
   void makeCall(ScriptFunctionCall&, RefPtr<InspectorValue>* result);
   void makeEvalCall(ErrorString*,
                     ScriptFunctionCall&,

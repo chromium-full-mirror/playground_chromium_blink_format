@@ -171,7 +171,7 @@ PassRefPtr<InspectorArray> InjectedScript::wrapCallFrames(
 
 PassRefPtr<InspectorObject> InjectedScript::wrapObject(
     ScriptValue value,
-    const String& groupName) {
+    const String& groupName) const {
   ASSERT(!hasNoValue());
   ScriptFunctionCall wrapFunction(m_injectedScriptObject, "wrapObject");
   wrapFunction.appendArgument(value);
@@ -192,6 +192,14 @@ PassRefPtr<InspectorObject> InjectedScript::wrapNode(Node* node,
   return wrapObject(nodeAsScriptValue(node), groupName);
 }
 
+PassRefPtr<InspectorObject> InjectedScript::wrapSerializedObject(
+    SerializedScriptValue* serializedScriptValue,
+    const String& groupName) const {
+  ScriptValue scriptValue = serializedScriptValue->deserializeForInspector(
+      m_injectedScriptObject.scriptState());
+  return scriptValue.hasNoValue() ? 0 : wrapObject(scriptValue, groupName);
+}
+
 void InjectedScript::inspectNode(Node* node) {
   ASSERT(!hasNoValue());
   ScriptFunctionCall function(m_injectedScriptObject, "inspectNode");
@@ -208,7 +216,7 @@ void InjectedScript::releaseObjectGroup(const String& objectGroup) {
   releaseFunction.call();
 }
 
-bool InjectedScript::canAccessInspectedWindow() {
+bool InjectedScript::canAccessInspectedWindow() const {
   return m_inspectedStateAccessCheck(m_injectedScriptObject.scriptState());
 }
 
