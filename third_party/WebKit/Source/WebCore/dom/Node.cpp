@@ -2475,6 +2475,13 @@ static inline HashSet<SVGElementInstance*> instancesForSVGElement(Node* node) {
 }
 #endif
 
+static inline bool isTouchEventType(const AtomicString& eventType) {
+  return eventType == eventNames().touchstartEvent ||
+         eventType == eventNames().touchmoveEvent ||
+         eventType == eventNames().touchendEvent ||
+         eventType == eventNames().touchcancelEvent;
+}
+
 static inline bool tryAddEventListener(Node* targetNode,
                                        const AtomicString& eventType,
                                        PassRefPtr<EventListener> listener,
@@ -2487,6 +2494,8 @@ static inline bool tryAddEventListener(Node* targetNode,
     document->addListenerTypeIfNeeded(eventType);
     if (eventType == eventNames().mousewheelEvent)
       document->didAddWheelEventHandler();
+    else if (isTouchEventType(eventType))
+      document->didAddTouchEventHandler();
   }
 
   return true;
@@ -2547,6 +2556,8 @@ static inline bool tryRemoveEventListener(Node* targetNode,
   if (Document* document = targetNode->document()) {
     if (eventType == eventNames().mousewheelEvent)
       document->didRemoveWheelEventHandler();
+    else if (isTouchEventType(eventType))
+      document->didRemoveTouchEventHandler();
   }
 
   return true;

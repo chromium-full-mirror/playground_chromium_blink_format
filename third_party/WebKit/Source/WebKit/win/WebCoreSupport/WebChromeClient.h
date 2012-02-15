@@ -210,6 +210,7 @@ class WebChromeClient : public WebCore::ChromeClient {
     return true;
   }
   virtual void numWheelEventHandlersChanged(unsigned) {}
+  virtual void numTouchEventHandlersChanged(unsigned) {}
 
  private:
   COMPtr<IWebUIDelegate> uiDelegate();

@@ -207,6 +207,7 @@ class ChromeClientWinCE : public WebCore::ChromeClient {
     return true;
   }
   virtual void numWheelEventHandlersChanged(unsigned) {}
+  virtual void numTouchEventHandlersChanged(unsigned) {}
 
  private:
   WebView* m_webView;

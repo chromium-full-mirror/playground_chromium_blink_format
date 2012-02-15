@@ -298,6 +298,7 @@ class WebViewClient : virtual public WebWidgetClient {
   virtual void focusedNodeChanged(const WebNode&) {}
 
   virtual void numberOfWheelEventHandlersChanged(unsigned) {}
+  virtual void numberOfTouchEventHandlersChanged(unsigned) {}
 
   // Indicates two things:
   //   1) This view may have a new layout now.

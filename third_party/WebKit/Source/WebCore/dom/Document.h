@@ -1277,6 +1277,10 @@ class Document : public ContainerNode,
   void didAddWheelEventHandler();
   void didRemoveWheelEventHandler();
 
+  unsigned touchEventHandlerCount() const { return m_touchEventHandlerCount; }
+  void didAddTouchEventHandler();
+  void didRemoveTouchEventHandler();
+
   bool visualUpdatesAllowed() const;
 
 #if ENABLE(MICRODATA)
@@ -1653,6 +1657,7 @@ class Document : public ContainerNode,
   unsigned m_writeRecursionDepth;
 
   unsigned m_wheelEventHandlerCount;
+  unsigned m_touchEventHandlerCount;
 
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   RefPtr<ScriptedAnimationController> m_scriptedAnimationController;
