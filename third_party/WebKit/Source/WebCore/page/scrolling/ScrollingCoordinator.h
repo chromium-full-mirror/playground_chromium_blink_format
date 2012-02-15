@@ -86,9 +86,8 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
   // thread.
   void frameViewHasFixedObjectsDidChange(FrameView*);
 
-  // Should be called whenever the scroll layer for the given frame view
-  // changes.
-  void frameViewScrollLayerDidChange(FrameView*, const GraphicsLayer*);
+  // Should be called whenever the root layer for the given frame view changes.
+  void frameViewRootLayerDidChange(FrameView*);
 
   // Should be called whenever the horizontal scrollbar layer for the given
   // frame view changes.
