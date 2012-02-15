@@ -98,6 +98,8 @@ class PageClientQWidget : public QWebPageClient {
 
   virtual QRectF windowRect() const;
 
+  virtual void setWidgetVisible(Widget*, bool visible);
+
   QWidget* view;
   QWebPage* page;
 
@@ -197,6 +199,8 @@ class PageClientQGraphicsWidget : public QWebPageClient {
   virtual bool viewResizesToContentsEnabled() const {
     return viewResizesToContents;
   }
+
+  virtual void setWidgetVisible(Widget*, bool);
 
   void createOrDeleteOverlay();
 
