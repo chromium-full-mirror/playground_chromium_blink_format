@@ -17,8 +17,8 @@
  Boston, MA 02110-1301, USA.
  */
 
-#ifndef TextureMapperNode_h
-#define TextureMapperNode_h
+#ifndef TextureMapperLayer_h
+#define TextureMapperLayer_h
 
 #include "FloatRect.h"
 #include "GraphicsContext.h"
@@ -38,7 +38,7 @@
 namespace WebCore {
 
 class TextureMapperPlatformLayer;
-class TextureMapperNode;
+class TextureMapperLayer;
 class GraphicsLayerTextureMapper;
 
 class TextureMapperPaintOptions {
@@ -52,7 +52,7 @@ class TextureMapperPaintOptions {
   TextureMapperPaintOptions() : opacity(1), textureMapper(0) {}
 };
 
-class TextureMapperNode : public TextureMapperAnimationClient {
+class TextureMapperLayer : public TextureMapperAnimationClient {
  public:
   // This set of flags help us defer which properties of the layer have been
   // modified by the compositor, so we can know what to look for in the next
@@ -90,7 +90,7 @@ class TextureMapperNode : public TextureMapperAnimationClient {
 
   enum SyncOptions { TraverseDescendants = 1, ComputationsOnly = 2 };
 
-  TextureMapperNode()
+  TextureMapperLayer()
       : m_parent(0),
         m_effectTarget(0),
         m_contentsLayer(0),
@@ -99,7 +99,7 @@ class TextureMapperNode : public TextureMapperAnimationClient {
         m_shouldUpdateBackingStoreFromLayer(true),
         m_textureMapper(0) {}
 
-  virtual ~TextureMapperNode();
+  virtual ~TextureMapperLayer();
 
   void syncCompositingState(GraphicsLayerTextureMapper*, int syncOptions = 0);
   void syncCompositingState(GraphicsLayerTextureMapper*,
@@ -126,7 +126,7 @@ class TextureMapperNode : public TextureMapperAnimationClient {
   void clearBackingStoresRecursive();
 
  private:
-  TextureMapperNode* rootLayer();
+  TextureMapperLayer* rootLayer();
   void computeTransformsRecursive();
   void computeOverlapsIfNeeded();
   void computeTiles();
@@ -137,11 +137,10 @@ class TextureMapperNode : public TextureMapperAnimationClient {
                                   const FloatRect& tileRect) const;
   void invalidateViewport(const FloatRect&);
   void notifyChange(ChangeMask);
-  void syncCompositingStateSelf(GraphicsLayerTextureMapper* graphicsLayer,
-                                TextureMapper* textureMapper);
+  void syncCompositingStateSelf(GraphicsLayerTextureMapper*, TextureMapper*);
 
   static int compareGraphicsLayersZValue(const void* a, const void* b);
-  static void sortByZOrder(Vector<TextureMapperNode*>& array,
+  static void sortByZOrder(Vector<TextureMapperLayer*>& array,
                            int first,
                            int last);
 
@@ -165,9 +164,9 @@ class TextureMapperNode : public TextureMapperAnimationClient {
     return FloatRect(FloatPoint::zero(), m_size);
   }
 
-  Vector<TextureMapperNode*> m_children;
-  TextureMapperNode* m_parent;
-  TextureMapperNode* m_effectTarget;
+  Vector<TextureMapperLayer*> m_children;
+  TextureMapperLayer* m_parent;
+  TextureMapperLayer* m_effectTarget;
   RefPtr<TextureMapperBackingStore> m_backingStore;
   TextureMapperPlatformLayer* m_contentsLayer;
   FloatSize m_size;
@@ -186,8 +185,8 @@ class TextureMapperNode : public TextureMapperAnimationClient {
     FloatRect contentsRect;
     FloatRect needsDisplayRect;
     int descendantsWithContent;
-    TextureMapperNode* maskLayer;
-    TextureMapperNode* replicaLayer;
+    TextureMapperLayer* maskLayer;
+    TextureMapperLayer* replicaLayer;
     bool preserves3D : 1;
     bool masksToBounds : 1;
     bool drawsContent : 1;
@@ -217,6 +216,6 @@ class TextureMapperNode : public TextureMapperAnimationClient {
   TextureMapperAnimations m_animations;
 };
 
-TextureMapperNode* toTextureMapperNode(GraphicsLayer*);
+TextureMapperLayer* toTextureMapperLayer(GraphicsLayer*);
 }
-#endif  // TextureMapperNode_h
+#endif  // TextureMapperLayer_h
