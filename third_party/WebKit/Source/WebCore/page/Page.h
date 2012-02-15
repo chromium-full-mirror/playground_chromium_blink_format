@@ -406,7 +406,7 @@ class Page {
   void initGroup();
 
   typedef HashMap<AtomicStringImpl*, OwnPtr<PageSupplement>> PageSupplementMap;
-  PageSupplementMap m_suppliments;
+  PageSupplementMap m_supplements;
 
 #if ASSERT_DISABLED
   void checkFrameCountConsistency() const {}
