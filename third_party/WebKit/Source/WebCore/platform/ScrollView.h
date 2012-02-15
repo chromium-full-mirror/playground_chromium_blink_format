@@ -325,6 +325,9 @@ class ScrollView : public Widget, public ScrollableArea {
   // platforms
   // (like Windows), we need this function in order to do the scroll ourselves.
   bool wheelEvent(const PlatformWheelEvent&);
+#if ENABLE(GESTURE_EVENTS)
+  void gestureEvent(const PlatformGestureEvent&);
+#endif
 
   IntPoint convertChildToSelf(const Widget* child,
                               const IntPoint& point) const {

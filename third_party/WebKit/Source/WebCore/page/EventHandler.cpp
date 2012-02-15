@@ -2591,9 +2591,16 @@ bool EventHandler::handleGestureEvent(
       return true;
     }
     case PlatformEvent::GestureDoubleTap:
-    case PlatformEvent::GestureScrollBegin:
-    case PlatformEvent::GestureScrollEnd:
       break;
+    case PlatformEvent::GestureScrollBegin:
+    case PlatformEvent::GestureScrollEnd: {
+      FrameView* view = m_frame->view();
+      if (!view)
+        return false;
+
+      view->handleGestureEvent(gestureEvent);
+      return true;
+    }
     default:
       ASSERT_NOT_REACHED();
   }
