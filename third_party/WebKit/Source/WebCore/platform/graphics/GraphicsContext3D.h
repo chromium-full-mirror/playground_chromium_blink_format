@@ -934,6 +934,13 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
                      int canvasWidth,
                      int canvasHeight,
                      PlatformContextCairo* context);
+#elif PLATFORM(QT)
+  void paintToCanvas(const unsigned char* imagePixels,
+                     int imageWidth,
+                     int imageHeight,
+                     int canvasWidth,
+                     int canvasHeight,
+                     QPainter* context);
 #endif
 
   void markContextChanged();

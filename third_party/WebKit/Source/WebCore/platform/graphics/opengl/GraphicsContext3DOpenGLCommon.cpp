@@ -114,7 +114,6 @@ bool GraphicsContext3D::isResourceSafe() {
   return false;
 }
 
-#if !PLATFORM(QT)
 void GraphicsContext3D::paintRenderingResultsToCanvas(
     CanvasRenderingContext* context,
     DrawingBuffer*) {
@@ -143,7 +142,6 @@ void GraphicsContext3D::paintRenderingResultsToCanvas(
   paintToCanvas(pixels.get(), m_currentWidth, m_currentHeight, canvas->width(),
                 canvas->height(), imageBuffer->context()->platformContext());
 }
-#endif
 
 bool GraphicsContext3D::paintCompositedResultsToCanvas(
     CanvasRenderingContext*) {
