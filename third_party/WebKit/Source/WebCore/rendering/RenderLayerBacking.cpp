@@ -70,7 +70,7 @@ using namespace HTMLNames;
 static bool hasBoxDecorations(const RenderStyle*);
 static bool hasBoxDecorationsOrBackground(const RenderObject*);
 static bool hasBoxDecorationsOrBackgroundImage(const RenderStyle*);
-static LayoutRect clipBox(RenderBox* renderer);
+static IntRect clipBox(RenderBox* renderer);
 
 static inline bool isAcceleratedCanvas(RenderObject* renderer) {
 #if ENABLE(WEBGL) || ENABLE(ACCELERATED_2D_CANVAS)
@@ -226,7 +226,7 @@ static bool layerOrAncestorIsFullScreen(RenderLayer* layer) {
 #endif
 
 void RenderLayerBacking::updateCompositedBounds() {
-  LayoutRect layerBounds =
+  IntRect layerBounds =
       compositor()->calculateCompositedBounds(m_owningLayer, m_owningLayer);
 
   // Clip to the size of the document or enclosing overflow-scroll layer.
@@ -258,7 +258,7 @@ void RenderLayerBacking::updateCompositedBounds() {
     m_owningLayer->convertToLayerCoords(rootLayer, delta);
     clippingBounds.move(-delta.x(), -delta.y());
 
-    layerBounds.intersect(clippingBounds);
+    layerBounds.intersect(pixelSnappedIntRect(clippingBounds));
   }
 
   // If the element has a transform-origin that has fixed lengths, and the
@@ -395,7 +395,7 @@ bool RenderLayerBacking::updateGraphicsLayerConfiguration() {
   return layerConfigChanged;
 }
 
-static LayoutRect clipBox(RenderBox* renderer) {
+static IntRect clipBox(RenderBox* renderer) {
   LayoutRect result = PaintInfo::infiniteRect();
   if (renderer->hasOverflowClip())
     result = renderer->overflowClipRect(
@@ -405,7 +405,7 @@ static LayoutRect clipBox(RenderBox* renderer) {
     result.intersect(renderer->clipRect(
         LayoutPoint(), 0));  // FIXME: Incorrect for CSS regions.
 
-  return result;
+  return pixelSnappedIntRect(result);
 }
 
 void RenderLayerBacking::updateGraphicsLayerGeometry() {
@@ -461,16 +461,15 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
 
   IntRect relativeCompositingBounds(localCompositingBounds);
   IntPoint delta;
-  m_owningLayer->convertToLayerCoords(compAncestor, delta);
+  m_owningLayer->convertToPixelSnappedLayerCoords(compAncestor, delta);
   relativeCompositingBounds.moveBy(delta);
 
-  LayoutPoint graphicsLayerParentLocation;
+  IntPoint graphicsLayerParentLocation;
   if (compAncestor && compAncestor->backing()->hasClippingLayer()) {
     // If the compositing ancestor has a layer to clip children, we parent in
     // that, and therefore
     // position relative to it.
-    IntRect clippingBox =
-        pixelSnappedIntRect(clipBox(toRenderBox(compAncestor->renderer())));
+    IntRect clippingBox = clipBox(toRenderBox(compAncestor->renderer()));
     graphicsLayerParentLocation = clippingBox.location();
   } else if (compAncestor)
     graphicsLayerParentLocation = ancestorCompositingBounds.location();
@@ -522,13 +521,12 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
   // If we have a layer that clips children, position it.
   IntRect clippingBox;
   if (m_clippingLayer) {
-    clippingBox = pixelSnappedIntRect(clipBox(toRenderBox(renderer())));
+    clippingBox = clipBox(toRenderBox(renderer()));
     m_clippingLayer->setPosition(
         FloatPoint() +
         (clippingBox.location() - localCompositingBounds.location()));
     m_clippingLayer->setSize(clippingBox.size());
-    m_clippingLayer->setOffsetFromRenderer(clippingBox.location() -
-                                           LayoutPoint());
+    m_clippingLayer->setOffsetFromRenderer(clippingBox.location() - IntPoint());
   }
 
   if (m_maskLayer) {
@@ -619,7 +617,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
         (layerBounds.location() - reflectionLayerBounds.location()));
   }
 
-  m_graphicsLayer->setContentsRect(pixelSnappedIntRect(contentsBox()));
+  m_graphicsLayer->setContentsRect(contentsBox());
   updateDrawsContent();
   updateAfterWidgetResize();
 }
@@ -1081,7 +1079,7 @@ void RenderLayerBacking::updateImageContents() {
 }
 
 FloatPoint3D RenderLayerBacking::computeTransformOrigin(
-    const LayoutRect& borderBox) const {
+    const IntRect& borderBox) const {
   RenderStyle* style = renderer()->style();
 
   FloatPoint3D origin;
@@ -1093,7 +1091,7 @@ FloatPoint3D RenderLayerBacking::computeTransformOrigin(
 }
 
 FloatPoint RenderLayerBacking::computePerspectiveOrigin(
-    const LayoutRect& borderBox) const {
+    const IntRect& borderBox) const {
   RenderStyle* style = renderer()->style();
 
   float boxWidth = borderBox.width();
@@ -1108,24 +1106,25 @@ FloatPoint RenderLayerBacking::computePerspectiveOrigin(
 
 // Return the offset from the top-left of this compositing layer at which the
 // renderer's contents are painted.
-LayoutSize RenderLayerBacking::contentOffsetInCompostingLayer() const {
-  return LayoutSize(-m_compositedBounds.x(), -m_compositedBounds.y());
+IntSize RenderLayerBacking::contentOffsetInCompostingLayer() const {
+  return IntSize(-m_compositedBounds.x(), -m_compositedBounds.y());
 }
 
-LayoutRect RenderLayerBacking::contentsBox() const {
+IntRect RenderLayerBacking::contentsBox() const {
   if (!renderer()->isBox())
-    return LayoutRect();
+    return IntRect();
 
-  LayoutRect contentsRect;
+  IntRect contentsRect;
 #if ENABLE(VIDEO)
   if (renderer()->isVideo()) {
     RenderVideo* videoRenderer = toRenderVideo(renderer());
     contentsRect = videoRenderer->videoBox();
   } else
 #endif
-    contentsRect = toRenderBox(renderer())->contentBoxRect();
+    contentsRect =
+        pixelSnappedIntRect(toRenderBox(renderer())->contentBoxRect());
 
-  LayoutSize contentOffset = contentOffsetInCompostingLayer();
+  IntSize contentOffset = contentOffsetInCompostingLayer();
   contentsRect.move(contentOffset);
   return contentsRect;
 }
@@ -1153,21 +1152,21 @@ void RenderLayerBacking::setContentsNeedDisplay() {
 }
 
 // r is in the coordinate space of the layer's render object
-void RenderLayerBacking::setContentsNeedDisplayInRect(const LayoutRect& r) {
+void RenderLayerBacking::setContentsNeedDisplayInRect(const IntRect& r) {
   if (m_graphicsLayer && m_graphicsLayer->drawsContent()) {
-    LayoutRect layerDirtyRect = r;
+    IntRect layerDirtyRect = r;
     layerDirtyRect.move(-m_graphicsLayer->offsetFromRenderer());
     m_graphicsLayer->setNeedsDisplayInRect(layerDirtyRect);
   }
 
   if (m_foregroundLayer && m_foregroundLayer->drawsContent()) {
-    LayoutRect layerDirtyRect = r;
+    IntRect layerDirtyRect = r;
     layerDirtyRect.move(-m_foregroundLayer->offsetFromRenderer());
     m_foregroundLayer->setNeedsDisplayInRect(layerDirtyRect);
   }
 
   if (m_maskLayer && m_maskLayer->drawsContent()) {
-    LayoutRect layerDirtyRect = r;
+    IntRect layerDirtyRect = r;
     layerDirtyRect.move(-m_maskLayer->offsetFromRenderer());
     m_maskLayer->setNeedsDisplayInRect(layerDirtyRect);
   }
@@ -1176,7 +1175,7 @@ void RenderLayerBacking::setContentsNeedDisplayInRect(const LayoutRect& r) {
 void RenderLayerBacking::paintIntoLayer(
     RenderLayer* rootLayer,
     GraphicsContext* context,
-    const LayoutRect& paintDirtyRect,  // In the coords of rootLayer.
+    const IntRect& paintDirtyRect,  // In the coords of rootLayer.
     PaintBehavior paintBehavior,
     GraphicsLayerPaintingPhase paintingPhase,
     RenderObject* paintingRoot) {
@@ -1205,16 +1204,16 @@ void RenderLayerBacking::paintIntoLayer(
 
 static void paintScrollbar(Scrollbar* scrollbar,
                            GraphicsContext& context,
-                           const LayoutRect& clip) {
+                           const IntRect& clip) {
   if (!scrollbar)
     return;
 
   context.save();
-  const LayoutRect& scrollbarRect = scrollbar->frameRect();
+  const IntRect& scrollbarRect = scrollbar->frameRect();
   context.translate(-scrollbarRect.x(), -scrollbarRect.y());
-  LayoutRect transformedClip = clip;
+  IntRect transformedClip = clip;
   transformedClip.moveBy(scrollbarRect.location());
-  scrollbar->paint(&context, pixelSnappedIntRect(transformedClip));
+  scrollbar->paint(&context, transformedClip);
   context.restore();
 }
 
@@ -1222,7 +1221,7 @@ static void paintScrollbar(Scrollbar* scrollbar,
 void RenderLayerBacking::paintContents(const GraphicsLayer* graphicsLayer,
                                        GraphicsContext& context,
                                        GraphicsLayerPaintingPhase paintingPhase,
-                                       const LayoutRect& clip) {
+                                       const IntRect& clip) {
   if (graphicsLayer == m_graphicsLayer.get() ||
       graphicsLayer == m_foregroundLayer.get() ||
       graphicsLayer == m_maskLayer.get()) {
@@ -1230,7 +1229,7 @@ void RenderLayerBacking::paintContents(const GraphicsLayer* graphicsLayer,
         m_owningLayer->renderer()->frame(), clip);
 
     // The dirtyRect is in the coords of the painting root.
-    LayoutRect dirtyRect = compositedBounds();
+    IntRect dirtyRect = compositedBounds();
     dirtyRect.intersect(clip);
 
     // We have to use the same root as for hit testing, because both methods can
@@ -1244,14 +1243,14 @@ void RenderLayerBacking::paintContents(const GraphicsLayer* graphicsLayer,
   } else if (graphicsLayer == layerForVerticalScrollbar()) {
     paintScrollbar(m_owningLayer->verticalScrollbar(), context, clip);
   } else if (graphicsLayer == layerForScrollCorner()) {
-    const LayoutRect& scrollCornerAndResizer =
+    const IntRect& scrollCornerAndResizer =
         m_owningLayer->scrollCornerAndResizerRect();
     context.save();
     context.translate(-scrollCornerAndResizer.x(), -scrollCornerAndResizer.y());
-    LayoutRect transformedClip = clip;
-    transformedClip.moveBy(roundedIntPoint(scrollCornerAndResizer.location()));
-    m_owningLayer->paintScrollCorner(&context, LayoutPoint(), transformedClip);
-    m_owningLayer->paintResizer(&context, LayoutPoint(), transformedClip);
+    IntRect transformedClip = clip;
+    transformedClip.moveBy(scrollCornerAndResizer.location());
+    m_owningLayer->paintScrollCorner(&context, IntPoint(), transformedClip);
+    m_owningLayer->paintResizer(&context, IntPoint(), transformedClip);
     context.restore();
   }
 }
@@ -1339,14 +1338,15 @@ bool RenderLayerBacking::startAnimation(double timeOffset,
 
   if (hasTransform &&
       m_graphicsLayer->addAnimation(
-          transformVector, toRenderBox(renderer())->borderBoxRect().size(),
+          transformVector,
+          pixelSnappedIntRect(toRenderBox(renderer())->borderBoxRect()).size(),
           anim, keyframes.animationName(), timeOffset)) {
     didAnimateTransform = true;
     compositor()->didStartAcceleratedAnimation(CSSPropertyWebkitTransform);
   }
 
   if (hasOpacity &&
-      m_graphicsLayer->addAnimation(opacityVector, LayoutSize(), anim,
+      m_graphicsLayer->addAnimation(opacityVector, IntSize(), anim,
                                     keyframes.animationName(), timeOffset)) {
     didAnimateOpacity = true;
     compositor()->didStartAcceleratedAnimation(CSSPropertyOpacity);
@@ -1354,7 +1354,7 @@ bool RenderLayerBacking::startAnimation(double timeOffset,
 
 #if ENABLE(CSS_FILTERS)
   if (hasFilter &&
-      m_graphicsLayer->addAnimation(filterVector, LayoutSize(), anim,
+      m_graphicsLayer->addAnimation(filterVector, IntSize(), anim,
                                     keyframes.animationName(), timeOffset)) {
     didAnimateFilter = true;
     compositor()->didStartAcceleratedAnimation(CSSPropertyWebkitFilter);
@@ -1401,7 +1401,7 @@ bool RenderLayerBacking::startTransition(double timeOffset,
       // The boxSize param is only used for transform animations (which can only
       // run on RenderBoxes), so we pass an empty size here.
       if (m_graphicsLayer->addAnimation(
-              opacityVector, LayoutSize(), opacityAnim,
+              opacityVector, IntSize(), opacityAnim,
               GraphicsLayer::animationNameForTransition(
                   AnimatedPropertyOpacity),
               timeOffset)) {
@@ -1424,7 +1424,9 @@ bool RenderLayerBacking::startTransition(double timeOffset,
       transformVector.insert(
           new TransformAnimationValue(1, &toStyle->transform()));
       if (m_graphicsLayer->addAnimation(
-              transformVector, toRenderBox(renderer())->borderBoxRect().size(),
+              transformVector,
+              pixelSnappedIntRect(toRenderBox(renderer())->borderBoxRect())
+                  .size(),
               transformAnim, GraphicsLayer::animationNameForTransition(
                                  AnimatedPropertyWebkitTransform),
               timeOffset)) {
@@ -1445,7 +1447,7 @@ bool RenderLayerBacking::startTransition(double timeOffset,
       filterVector.insert(new FilterAnimationValue(0, &fromStyle->filter()));
       filterVector.insert(new FilterAnimationValue(1, &toStyle->filter()));
       if (m_graphicsLayer->addAnimation(
-              filterVector, LayoutSize(), filterAnim,
+              filterVector, IntSize(), filterAnim,
               GraphicsLayer::animationNameForTransition(
                   AnimatedPropertyWebkitFilter),
               timeOffset)) {
@@ -1510,11 +1512,11 @@ void RenderLayerBacking::resumeAnimations() {
   m_graphicsLayer->resumeAnimations();
 }
 
-LayoutRect RenderLayerBacking::compositedBounds() const {
+IntRect RenderLayerBacking::compositedBounds() const {
   return m_compositedBounds;
 }
 
-void RenderLayerBacking::setCompositedBounds(const LayoutRect& bounds) {
+void RenderLayerBacking::setCompositedBounds(const IntRect& bounds) {
   m_compositedBounds = bounds;
 }
 int RenderLayerBacking::graphicsLayerToCSSProperty(

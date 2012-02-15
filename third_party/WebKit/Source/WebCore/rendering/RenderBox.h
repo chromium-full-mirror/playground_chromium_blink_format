@@ -174,6 +174,9 @@ class RenderBox : public RenderBoxModelObject {
   LayoutRect layoutOverflowRect() const {
     return m_overflow ? m_overflow->layoutOverflowRect() : clientBoxRect();
   }
+  IntRect pixelSnappedLayoutOverflowRect() const {
+    return pixelSnappedIntRect(layoutOverflowRect());
+  }
   LayoutUnit minYLayoutOverflow() const {
     return m_overflow ? m_overflow->minYLayoutOverflow() : borderTop();
   }

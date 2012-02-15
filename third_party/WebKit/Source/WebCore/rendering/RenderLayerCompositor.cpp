@@ -487,11 +487,11 @@ void RenderLayerCompositor::repaintOnCompositingChange(RenderLayer* layer) {
 // The bounds of the GraphicsLayer created for a compositing layer is the union
 // of the bounds of all the descendant
 // RenderLayers that are rendered by the composited RenderLayer.
-LayoutRect RenderLayerCompositor::calculateCompositedBounds(
+IntRect RenderLayerCompositor::calculateCompositedBounds(
     const RenderLayer* layer,
     const RenderLayer* ancestorLayer) {
   if (!canBeComposited(layer))
-    return LayoutRect();
+    return IntRect();
 
   LayoutRect boundingBoxRect = layer->localBoundingBox();
   if (layer->renderer()->isRoot()) {
@@ -501,8 +501,8 @@ LayoutRect RenderLayerCompositor::calculateCompositedBounds(
     // the background. This is akin
     // to the code in RenderBox::paintRootBoxFillLayers().
     if (m_renderView->frameView()) {
-      int rw = m_renderView->frameView()->contentsWidth();
-      int rh = m_renderView->frameView()->contentsHeight();
+      LayoutUnit rw = m_renderView->frameView()->contentsWidth();
+      LayoutUnit rh = m_renderView->frameView()->contentsHeight();
 
       boundingBoxRect.setWidth(
           max(boundingBoxRect.width(), rw - boundingBoxRect.x()));
@@ -626,7 +626,7 @@ RenderLayer* RenderLayerCompositor::enclosingNonStackingClippingLayer(
 
 void RenderLayerCompositor::addToOverlapMap(OverlapMap& overlapMap,
                                             RenderLayer* layer,
-                                            LayoutRect& layerBounds,
+                                            IntRect& layerBounds,
                                             bool& boundsComputed) {
   if (layer->isRootLayer())
     return;
@@ -639,12 +639,13 @@ void RenderLayerCompositor::addToOverlapMap(OverlapMap& overlapMap,
     // Empty rects never intersect, but we need them to for the purposes of
     // overlap testing.
     if (layerBounds.isEmpty())
-      layerBounds.setSize(LayoutSize(1, 1));
+      layerBounds.setSize(IntSize(1, 1));
     boundsComputed = true;
   }
 
-  LayoutRect clipRect = layer->backgroundClipRect(rootRenderLayer(), 0, true)
-                            .rect();  // FIXME: Incorrect for CSS regions.
+  IntRect clipRect =
+      pixelSnappedIntRect(layer->backgroundClipRect(rootRenderLayer(), 0, true)
+                              .rect());  // FIXME: Incorrect for CSS regions.
   clipRect.scale(pageScaleFactor());
   clipRect.intersect(layerBounds);
   overlapMap.add(layer, clipRect);
@@ -655,7 +656,7 @@ void RenderLayerCompositor::addToOverlapMapRecursive(OverlapMap& overlapMap,
   if (!canBeComposited(layer) || overlapMap.contains(layer))
     return;
 
-  LayoutRect bounds;
+  IntRect bounds;
   bool haveComputedBounds = false;
   addToOverlapMap(overlapMap, layer, bounds, haveComputedBounds);
 
@@ -691,12 +692,12 @@ void RenderLayerCompositor::addToOverlapMapRecursive(OverlapMap& overlapMap,
 
 bool RenderLayerCompositor::overlapsCompositedLayers(
     OverlapMap& overlapMap,
-    const LayoutRect& layerBounds) {
+    const IntRect& layerBounds) {
   RenderLayerCompositor::OverlapMap::const_iterator end = overlapMap.end();
   for (RenderLayerCompositor::OverlapMap::const_iterator it =
            overlapMap.begin();
        it != end; ++it) {
-    const LayoutRect& bounds = it->second;
+    const IntRect& bounds = it->second;
     if (layerBounds.intersects(bounds))
       return true;
   }
@@ -732,7 +733,7 @@ void RenderLayerCompositor::computeCompositingRequirements(
   bool mustOverlapCompositedLayers = compositingState.m_subtreeIsCompositing;
 
   bool haveComputedBounds = false;
-  LayoutRect absBounds;
+  IntRect absBounds;
   if (overlapMap && !overlapMap->isEmpty()) {
     // If we're testing for overlap, we only need to composite if we overlap
     // something that is already composited.
@@ -742,7 +743,7 @@ void RenderLayerCompositor::computeCompositingRequirements(
     // Empty rects never intersect, but we need them to for the purposes of
     // overlap testing.
     if (absBounds.isEmpty())
-      absBounds.setSize(LayoutSize(1, 1));
+      absBounds.setSize(IntSize(1, 1));
     haveComputedBounds = true;
     mustOverlapCompositedLayers =
         overlapsCompositedLayers(*overlapMap, absBounds);
@@ -1055,7 +1056,7 @@ void RenderLayerCompositor::rebuildCompositingLayerTree(
 }
 
 void RenderLayerCompositor::frameViewDidChangeLocation(
-    const LayoutPoint& contentsOffset) {
+    const IntPoint& contentsOffset) {
   if (m_overflowControlsHostLayer)
     m_overflowControlsHostLayer->setPosition(contentsOffset);
 }
@@ -1078,7 +1079,7 @@ void RenderLayerCompositor::frameViewDidChangeSize() {
 
 void RenderLayerCompositor::frameViewDidScroll() {
   FrameView* frameView = m_renderView->frameView();
-  LayoutPoint scrollPosition = frameView->scrollPosition();
+  IntPoint scrollPosition = frameView->scrollPosition();
 
   if (RenderLayerBacking* backing = rootRenderLayer()->backing())
     backing->graphicsLayer()->visibleRectChanged();
@@ -1250,12 +1251,12 @@ void RenderLayerCompositor::updateCompositingDescendantGeometry(
 }
 
 void RenderLayerCompositor::repaintCompositedLayersAbsoluteRect(
-    const LayoutRect& absRect) {
+    const IntRect& absRect) {
   recursiveRepaintLayerRect(rootRenderLayer(), absRect);
 }
 
 void RenderLayerCompositor::recursiveRepaintLayerRect(RenderLayer* layer,
-                                                      const LayoutRect& rect) {
+                                                      const IntRect& rect) {
   // FIXME: This method does not work correctly with transforms.
   if (layer->isComposited())
     layer->setBackingNeedsRepaintInRect(rect);
@@ -1265,8 +1266,8 @@ void RenderLayerCompositor::recursiveRepaintLayerRect(RenderLayer* layer,
       size_t listSize = negZOrderList->size();
       for (size_t i = 0; i < listSize; ++i) {
         RenderLayer* curLayer = negZOrderList->at(i);
-        LayoutRect childRect(rect);
-        curLayer->convertToLayerCoords(layer, childRect);
+        IntRect childRect(rect);
+        curLayer->convertToPixelSnappedLayerCoords(layer, childRect);
         recursiveRepaintLayerRect(curLayer, childRect);
       }
     }
@@ -1275,8 +1276,8 @@ void RenderLayerCompositor::recursiveRepaintLayerRect(RenderLayer* layer,
       size_t listSize = posZOrderList->size();
       for (size_t i = 0; i < listSize; ++i) {
         RenderLayer* curLayer = posZOrderList->at(i);
-        LayoutRect childRect(rect);
-        curLayer->convertToLayerCoords(layer, childRect);
+        IntRect childRect(rect);
+        curLayer->convertToPixelSnappedLayerCoords(layer, childRect);
         recursiveRepaintLayerRect(curLayer, childRect);
       }
     }
@@ -1285,8 +1286,8 @@ void RenderLayerCompositor::recursiveRepaintLayerRect(RenderLayer* layer,
     size_t listSize = normalFlowList->size();
     for (size_t i = 0; i < listSize; ++i) {
       RenderLayer* curLayer = normalFlowList->at(i);
-      LayoutRect childRect(rect);
-      curLayer->convertToLayerCoords(layer, childRect);
+      IntRect childRect(rect);
+      curLayer->convertToPixelSnappedLayerCoords(layer, childRect);
       recursiveRepaintLayerRect(curLayer, childRect);
     }
   }
@@ -1342,7 +1343,7 @@ void RenderLayerCompositor::clearBackingForAllLayers() {
 
 void RenderLayerCompositor::updateRootLayerPosition() {
   if (m_rootContentLayer) {
-    const LayoutRect& documentRect = m_renderView->documentRect();
+    const IntRect& documentRect = m_renderView->documentRect();
     m_rootContentLayer->setSize(documentRect.size());
     m_rootContentLayer->setPosition(documentRect.location());
   }
@@ -1618,7 +1619,7 @@ bool RenderLayerCompositor::requiresCompositingForPlugin(
            pluginRenderer->layer()->isComposited();
 
   // Don't go into compositing mode if height or width are zero, or size is 1x1.
-  LayoutRect contentBox = pluginRenderer->contentBoxRect();
+  IntRect contentBox = pixelSnappedIntRect(pluginRenderer->contentBoxRect());
   return contentBox.height() * contentBox.width() > 1;
 }
 
@@ -1646,7 +1647,7 @@ bool RenderLayerCompositor::requiresCompositingForFrame(
     return frameRenderer->hasLayer() && frameRenderer->layer()->isComposited();
 
   // Don't go into compositing mode if height or width are zero.
-  LayoutRect contentBox = frameRenderer->contentBoxRect();
+  IntRect contentBox = pixelSnappedIntRect(frameRenderer->contentBoxRect());
   return contentBox.height() * contentBox.width() > 0;
 }
 
@@ -1782,14 +1783,14 @@ bool RenderLayerCompositor::requiresScrollLayer(
 
 static void paintScrollbar(Scrollbar* scrollbar,
                            GraphicsContext& context,
-                           const LayoutRect& clip) {
+                           const IntRect& clip) {
   if (!scrollbar)
     return;
 
   context.save();
-  const LayoutRect& scrollbarRect = scrollbar->frameRect();
+  const IntRect& scrollbarRect = scrollbar->frameRect();
   context.translate(-scrollbarRect.x(), -scrollbarRect.y());
-  LayoutRect transformedClip = clip;
+  IntRect transformedClip = clip;
   transformedClip.moveBy(scrollbarRect.location());
   scrollbar->paint(&context, transformedClip);
   context.restore();
@@ -1798,7 +1799,7 @@ static void paintScrollbar(Scrollbar* scrollbar,
 void RenderLayerCompositor::paintContents(const GraphicsLayer* graphicsLayer,
                                           GraphicsContext& context,
                                           GraphicsLayerPaintingPhase,
-                                          const LayoutRect& clip) {
+                                          const IntRect& clip) {
   if (graphicsLayer == layerForHorizontalScrollbar())
     paintScrollbar(m_renderView->frameView()->horizontalScrollbar(), context,
                    clip);
@@ -1806,12 +1807,11 @@ void RenderLayerCompositor::paintContents(const GraphicsLayer* graphicsLayer,
     paintScrollbar(m_renderView->frameView()->verticalScrollbar(), context,
                    clip);
   else if (graphicsLayer == layerForScrollCorner()) {
-    const LayoutRect& scrollCorner =
-        m_renderView->frameView()->scrollCornerRect();
+    const IntRect& scrollCorner = m_renderView->frameView()->scrollCornerRect();
     context.save();
     context.translate(-scrollCorner.x(), -scrollCorner.y());
-    LayoutRect transformedClip = clip;
-    transformedClip.moveBy(roundedIntPoint(scrollCorner.location()));
+    IntRect transformedClip = clip;
+    transformedClip.moveBy(scrollCorner.location());
     m_renderView->frameView()->paintScrollCorner(&context, transformedClip);
     context.restore();
 #if PLATFORM(CHROMIUM) && ENABLE(RUBBER_BANDING)
@@ -2084,8 +2084,9 @@ void RenderLayerCompositor::ensureRootLayer() {
 #ifndef NDEBUG
     m_rootContentLayer->setName("content root");
 #endif
-    m_rootContentLayer->setSize(FloatSize(m_renderView->maxXLayoutOverflow(),
-                                          m_renderView->maxYLayoutOverflow()));
+    IntRect overflowRect = m_renderView->pixelSnappedLayoutOverflowRect();
+    m_rootContentLayer->setSize(
+        FloatSize(overflowRect.maxX(), overflowRect.maxY()));
     m_rootContentLayer->setPosition(FloatPoint());
 
     // Need to clip to prevent transformed content showing outside this frame
@@ -2166,8 +2167,7 @@ void RenderLayerCompositor::destroyRootLayer() {
             m_renderView->frameView()->verticalScrollbar())
       m_renderView->frameView()->invalidateScrollbar(
           horizontalScrollbar,
-          LayoutRect(LayoutPoint(0, 0),
-                     horizontalScrollbar->frameRect().size()));
+          IntRect(IntPoint(0, 0), horizontalScrollbar->frameRect().size()));
   }
 
   if (m_layerForVerticalScrollbar) {
@@ -2177,7 +2177,7 @@ void RenderLayerCompositor::destroyRootLayer() {
             m_renderView->frameView()->verticalScrollbar())
       m_renderView->frameView()->invalidateScrollbar(
           verticalScrollbar,
-          LayoutRect(LayoutPoint(0, 0), verticalScrollbar->frameRect().size()));
+          IntRect(IntPoint(0, 0), verticalScrollbar->frameRect().size()));
   }
 
   if (m_layerForScrollCorner) {
