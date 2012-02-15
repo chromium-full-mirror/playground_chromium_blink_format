@@ -58,7 +58,7 @@ WorkerThreadableWebSocketChannel::WorkerThreadableWebSocketChannel(
     const String& taskMode)
     : m_workerContext(context),
       m_workerClientWrapper(
-          ThreadableWebSocketChannelClientWrapper::create(client)),
+          ThreadableWebSocketChannelClientWrapper::create(context, client)),
       m_bridge(
           Bridge::create(m_workerClientWrapper, m_workerContext, taskMode)) {}
 

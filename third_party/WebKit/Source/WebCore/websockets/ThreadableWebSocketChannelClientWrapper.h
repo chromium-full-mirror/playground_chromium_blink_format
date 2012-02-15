@@ -31,7 +31,7 @@
 #ifndef ThreadableWebSocketChannelClientWrapper_h
 #define ThreadableWebSocketChannelClientWrapper_h
 
-#if ENABLE(WEB_SOCKETS)
+#if ENABLE(WEB_SOCKETS) && ENABLE(WORKERS)
 
 #include "PlatformString.h"
 #include "ScriptExecutionContext.h"
@@ -44,12 +44,14 @@
 
 namespace WebCore {
 
+class ScriptExecutionContext;
 class WebSocketChannelClient;
 
 class ThreadableWebSocketChannelClientWrapper
     : public ThreadSafeRefCounted<ThreadableWebSocketChannelClientWrapper> {
  public:
   static PassRefPtr<ThreadableWebSocketChannelClientWrapper> create(
+      ScriptExecutionContext*,
       WebSocketChannelClient*);
 
   void clearSyncMethodDone();
@@ -90,10 +92,12 @@ class ThreadableWebSocketChannelClientWrapper
   void suspend();
   void resume();
 
- protected:
-  ThreadableWebSocketChannelClientWrapper(WebSocketChannelClient*);
+ private:
+  ThreadableWebSocketChannelClientWrapper(ScriptExecutionContext*,
+                                          WebSocketChannelClient*);
 
   void processPendingTasks();
+
   static void didConnectCallback(
       ScriptExecutionContext*,
       PassRefPtr<ThreadableWebSocketChannelClientWrapper>);
@@ -119,7 +123,11 @@ class ThreadableWebSocketChannelClientWrapper
       WebSocketChannelClient::ClosingHandshakeCompletionStatus,
       unsigned short code,
       const String& reason);
+  static void processPendingTasksCallback(
+      ScriptExecutionContext*,
+      PassRefPtr<ThreadableWebSocketChannelClientWrapper>);
 
+  ScriptExecutionContext* m_context;
   WebSocketChannelClient* m_client;
   bool m_syncMethodDone;
   bool m_useHixie76Protocol;
