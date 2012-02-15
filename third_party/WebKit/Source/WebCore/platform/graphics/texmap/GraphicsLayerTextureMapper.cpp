@@ -365,4 +365,11 @@ PassOwnPtr<GraphicsLayer> GraphicsLayer::create(GraphicsLayerClient* client) {
     return (*s_graphicsLayerFactory)(client);
   return adoptPtr(new GraphicsLayerTextureMapper(client));
 }
+
+#if ENABLE(CSS_FILTERS)
+bool GraphicsLayerTextureMapper::setFilters(const FilterOperations& filters) {
+  notifyChange(TextureMapperLayer::FilterChange);
+  return GraphicsLayer::setFilters(filters);
+}
+#endif
 }

@@ -50,6 +50,9 @@ class BitmapTextureImageBuffer : public BitmapTexture {
                               const IntRect&,
                               PixelFormat);
   void updateContents(const void* data, const IntRect& targetRect);
+#if ENABLE(CSS_FILTERS)
+  void applyFilters(const BitmapTexture&, const FilterOperations&);
+#endif
 
  private:
   BitmapTextureImageBuffer() {}
