@@ -100,6 +100,8 @@ class InspectorFrontendClientLocal : public InspectorFrontendClient {
 
   void showMainResourceForFrame(Frame*);
 
+  void showResources();
+
  protected:
   virtual void setAttachedWindowHeight(unsigned) = 0;
   void setAttachedWindow(bool);
