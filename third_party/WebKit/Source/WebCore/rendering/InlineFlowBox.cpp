@@ -1493,7 +1493,9 @@ void InlineFlowBox::paintBoxDecorations(PaintInfo& paintInfo,
       (parent() && renderer()->hasBoxDecorations())) {
     LayoutRect paintRect = LayoutRect(adjustedPaintoffset, frameRect.size());
     // Shadow comes first and is behind the background and border.
-    paintBoxShadow(paintInfo, styleToUse, Normal, paintRect);
+    if (!boxModelObject()->boxShadowShouldBeAppliedToBackground(
+            BackgroundBleedNone))
+      paintBoxShadow(paintInfo, styleToUse, Normal, paintRect);
 
     Color c = styleToUse->visitedDependentColor(CSSPropertyBackgroundColor);
     paintFillLayers(paintInfo, c, styleToUse->backgroundLayers(), paintRect);

@@ -682,6 +682,9 @@ class RenderBox : public RenderBoxModelObject {
 
   void paintMaskImages(const PaintInfo&, const LayoutRect&);
 
+  BackgroundBleedAvoidance determineBackgroundBleedAvoidance(
+      GraphicsContext*) const;
+
 #if PLATFORM(MAC)
   void paintCustomHighlight(const LayoutPoint&,
                             const AtomicString& type,
@@ -766,9 +769,6 @@ class RenderBox : public RenderBoxModelObject {
   virtual void computePreferredLogicalWidths() {
     setPreferredLogicalWidthsDirty(false);
   }
-
-  BackgroundBleedAvoidance determineBackgroundBleedAvoidance(
-      GraphicsContext*) const;
 
  private:
   // The width/height of the contents + borders + padding.  The x/y location is

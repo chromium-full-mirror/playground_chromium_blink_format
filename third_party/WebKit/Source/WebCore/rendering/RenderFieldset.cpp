@@ -147,7 +147,9 @@ void RenderFieldset::paintBoxDecorations(PaintInfo& paintInfo,
     paintRect.setX(paintRect.x() + xOff);
   }
 
-  paintBoxShadow(paintInfo, paintRect, style(), Normal);
+  if (!boxShadowShouldBeAppliedToBackground(
+          determineBackgroundBleedAvoidance(paintInfo.context)))
+    paintBoxShadow(paintInfo, paintRect, style(), Normal);
   paintFillLayers(paintInfo,
                   style()->visitedDependentColor(CSSPropertyBackgroundColor),
                   style()->backgroundLayers(), paintRect);
