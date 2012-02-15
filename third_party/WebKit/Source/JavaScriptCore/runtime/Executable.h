@@ -75,7 +75,9 @@ class ExecutableBase : public JSCell {
  public:
   typedef JSCell Base;
 
+#if ENABLE(JIT)
   static void destroy(JSCell*);
+#endif
 
   bool isHostFunction() const {
     ASSERT((m_numParametersForCall == NUM_PARAMETERS_IS_HOST) ==
@@ -214,7 +216,9 @@ class NativeExecutable : public ExecutableBase {
   }
 #endif
 
+#if ENABLE(JIT)
   static void destroy(JSCell*);
+#endif
 
   NativeFunction function() { return m_function; }
   NativeFunction constructor() { return m_constructor; }
@@ -294,7 +298,9 @@ class ScriptExecutable : public ExecutableBase {
         m_source(source),
         m_features(isInStrictContext ? StrictModeFeature : 0) {}
 
+#if ENABLE(JIT)
   static void destroy(JSCell*);
+#endif
 
   const SourceCode& source() { return m_source; }
   intptr_t sourceID() const { return m_source.provider()->asID(); }
