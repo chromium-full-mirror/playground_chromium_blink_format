@@ -48,6 +48,8 @@ class PasteboardStrategy {
                                    const String& pasteboardName) = 0;
   virtual String stringForType(const String& pasteboardType,
                                const String& pasteboardName) = 0;
+  virtual int changeCount(const String& pasteboardName) = 0;
+  virtual String uniqueName() = 0;
 
   virtual void copy(const String& fromPasteboard,
                     const String& toPasteboard) = 0;

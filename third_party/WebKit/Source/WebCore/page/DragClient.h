@@ -71,7 +71,7 @@ class DragClient {
   // NSPasteboard extras in WebKit.
   // This is not abstract as that would require another #if PLATFORM(MAC) for
   // the SVGImage client empty implentation.
-  virtual void declareAndWriteDragImage(NSPasteboard*,
+  virtual void declareAndWriteDragImage(const String&,
                                         DOMElement*,
                                         NSURL*,
                                         NSString*,

@@ -75,6 +75,8 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
                                    const String& pasteboardName) OVERRIDE;
   virtual String stringForType(const String& pasteboardType,
                                const String& pasteboardName) OVERRIDE;
+  virtual int changeCount(const String& pasteboardName) OVERRIDE;
+  virtual String uniqueName() OVERRIDE;
 
   virtual void copy(const String& fromPasteboard,
                     const String& toPasteboard) OVERRIDE;

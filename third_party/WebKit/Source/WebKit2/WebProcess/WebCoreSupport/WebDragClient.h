@@ -60,7 +60,7 @@ class WebDragClient : public WebCore::DragClient {
                          bool linkDrag = false) OVERRIDE;
 
 #if PLATFORM(MAC)
-  virtual void declareAndWriteDragImage(NSPasteboard*,
+  virtual void declareAndWriteDragImage(const String& pasteboardName,
                                         DOMElement*,
                                         NSURL*,
                                         NSString*,

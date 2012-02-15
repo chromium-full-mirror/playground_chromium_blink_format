@@ -46,7 +46,7 @@ class WebDragClient : public WebCore::DragClient {
                          WebCore::Clipboard*,
                          WebCore::Frame*,
                          bool linkDrag) OVERRIDE;
-  virtual void declareAndWriteDragImage(NSPasteboard*,
+  virtual void declareAndWriteDragImage(const String& pasteboardName,
                                         DOMElement*,
                                         NSURL*,
                                         NSString*,
