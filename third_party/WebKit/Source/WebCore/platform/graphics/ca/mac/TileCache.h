@@ -56,6 +56,7 @@ class TileCache {
   void setNeedsDisplay();
   void setNeedsDisplayInRect(const IntRect&);
   void drawLayer(WebTileLayer*, CGContextRef);
+  void setContentsScale(CGFloat);
 
   bool acceleratesDrawing() const { return m_acceleratesDrawing; }
   void setAcceleratesDrawing(bool);
