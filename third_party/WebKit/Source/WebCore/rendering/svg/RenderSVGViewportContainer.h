@@ -40,6 +40,7 @@ class RenderSVGViewportContainer : public RenderSVGContainer {
   bool isLayoutSizeChanged() const { return m_isLayoutSizeChanged; }
 
   virtual void determineIfLayoutSizeChanged();
+  virtual void setNeedsTransformUpdate() { m_needsTransformUpdate = true; }
 
  private:
   virtual bool isSVGContainer() const { return true; }
@@ -49,9 +50,12 @@ class RenderSVGViewportContainer : public RenderSVGContainer {
   }
 
   AffineTransform viewportTransform() const;
-  virtual const AffineTransform& localToParentTransform() const;
+  virtual const AffineTransform& localToParentTransform() const {
+    return m_localToParentTransform;
+  }
 
   virtual void calcViewport();
+  virtual bool calculateLocalTransform();
 
   virtual void applyViewportClip(PaintInfo&);
   virtual bool pointIsInsideViewportClip(const FloatPoint& pointInParent);
@@ -59,6 +63,7 @@ class RenderSVGViewportContainer : public RenderSVGContainer {
   FloatRect m_viewport;
   mutable AffineTransform m_localToParentTransform;
   bool m_isLayoutSizeChanged : 1;
+  bool m_needsTransformUpdate : 1;
 };
 
 inline RenderSVGViewportContainer* toRenderSVGViewportContainer(
