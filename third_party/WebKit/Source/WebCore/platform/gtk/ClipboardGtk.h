@@ -61,7 +61,7 @@ class ClipboardGtk : public Clipboard, public CachedImageClient {
   String getData(const String&, bool&) const;
   bool setData(const String&, const String&);
 
-  virtual HashSet<String> types() const;
+  virtual PassRefPtr<DOMStringList> types() const;
   virtual PassRefPtr<FileList> files() const;
 
   void setDragImage(CachedImage*, const IntPoint&);

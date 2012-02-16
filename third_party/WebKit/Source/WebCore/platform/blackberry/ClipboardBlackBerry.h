@@ -38,7 +38,7 @@ class ClipboardBlackBerry : public Clipboard, public CachedResourceClient {
   bool setData(const String& type, const String& data);
 
   // extensions beyond IE's API
-  virtual HashSet<String> types() const;
+  virtual PassRefPtr<DOMStringList> types() const;
   virtual PassRefPtr<FileList> files() const;
   virtual DragImageRef createDragImage(IntPoint&) const;
   virtual void declareAndWriteDragImage(Element*,

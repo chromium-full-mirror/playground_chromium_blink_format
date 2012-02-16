@@ -68,7 +68,7 @@ class ClipboardChromium : public Clipboard, public CachedImageClient {
   bool platformClipboardChanged() const;
 
   // extensions beyond IE's API
-  virtual HashSet<String> types() const;
+  virtual PassRefPtr<DOMStringList> types() const;
   virtual PassRefPtr<FileList> files() const;
 
   void setDragImage(CachedImage*, const IntPoint&);

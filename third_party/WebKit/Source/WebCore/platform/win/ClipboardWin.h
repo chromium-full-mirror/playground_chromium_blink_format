@@ -71,7 +71,7 @@ class ClipboardWin : public Clipboard, public CachedImageClient {
   bool setData(const String& type, const String& data);
 
   // extensions beyond IE's API
-  virtual HashSet<String> types() const;
+  virtual PassRefPtr<DOMStringList> types() const;
   virtual PassRefPtr<FileList> files() const;
 
   void setDragImage(CachedImage*, const IntPoint&);
