@@ -27,7 +27,9 @@
 #include "ProxyServer.h"
 
 #include "KURL.h"
+#include "Logging.h"
 #include <wtf/RetainPtr.h>
+#include <wtf/text/CString.h>
 
 #if PLATFORM(WIN)
 #include <CFNetwork/CFNetwork.h>
@@ -36,29 +38,80 @@
 namespace WebCore {
 
 #ifndef BUILDING_ON_LEOPARD
-static void addProxyServersForURL(Vector<ProxyServer>& proxyServers,
-                                  const KURL& url) {
-  RetainPtr<CFDictionaryRef> proxySettings(AdoptCF,
-                                           CFNetworkCopySystemProxySettings());
-  if (!proxySettings)
-    return;
 
-  RetainPtr<CFURLRef> cfURL(AdoptCF, url.createCFURL());
-  RetainPtr<CFArrayRef> proxiesForURL(
-      AdoptCF, CFNetworkCopyProxiesForURL(cfURL.get(), proxySettings.get()));
-  if (!proxiesForURL)
-    return;
+static void processProxyServers(Vector<ProxyServer>& proxyServers,
+                                CFArrayRef proxies,
+                                CFURLRef url);
 
-  CFIndex numProxies = CFArrayGetCount(proxiesForURL.get());
+static void proxyAutoConfigurationResultCallback(void* context,
+                                                 CFArrayRef proxies,
+                                                 CFErrorRef error) {
+  // We only expect a single result callback per invocation. Stop our runloop to
+  // unblock our caller.
+  CFRunLoopStop(CFRunLoopGetCurrent());
+
+  Vector<ProxyServer>* proxyServers = (Vector<ProxyServer>*)context;
+  if (!proxies) {
+    ASSERT(error);
+    RetainPtr<CFStringRef> errorDescriptionCF(AdoptCF,
+                                              CFErrorCopyDescription(error));
+    String errorDescription(errorDescriptionCF.get());
+    LOG(Network,
+        "Failed to process proxy auto-configuration file with error: %s",
+        errorDescription.utf8().data());
+    return;
+  }
+
+  processProxyServers(*proxyServers, proxies, 0);
+}
+
+static void processProxyServers(Vector<ProxyServer>& proxyServers,
+                                CFArrayRef proxies,
+                                CFURLRef url) {
+  CFIndex numProxies = CFArrayGetCount(proxies);
   for (CFIndex i = 0; i < numProxies; ++i) {
-    CFDictionaryRef proxyDictionary = static_cast<CFDictionaryRef>(
-        CFArrayGetValueAtIndex(proxiesForURL.get(), i));
+    CFDictionaryRef proxyDictionary =
+        static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(proxies, i));
 
     ProxyServer::Type type = ProxyServer::Direct;
     CFStringRef typeString = static_cast<CFStringRef>(
         CFDictionaryGetValue(proxyDictionary, kCFProxyTypeKey));
+
+    if (!url) {
+      // If we have no URL then we're processing an auto-configuration response.
+      // It isn't sensible to receive another auto-configured proxy in such a
+      // response.
+      ASSERT(!CFEqual(typeString, kCFProxyTypeAutoConfigurationURL));
+    }
+
     if (CFEqual(typeString, kCFProxyTypeAutoConfigurationURL)) {
-      // FIXME: Handle PAC URLs.
+      if (!url)
+        continue;
+
+      // FIXME: We should restructure to allow this to happen asynchronously.
+      CFURLRef scriptURL = static_cast<CFURLRef>(CFDictionaryGetValue(
+          proxyDictionary, kCFProxyAutoConfigurationURLKey));
+      if (!scriptURL || CFGetTypeID(scriptURL) != CFURLGetTypeID())
+        continue;
+
+      CFStreamClientContext context = {0, (void*)&proxyServers, 0, 0, 0};
+      RetainPtr<CFRunLoopSourceRef> runLoopSource(
+          AdoptCF,
+          CFNetworkExecuteProxyAutoConfigurationURL(
+              scriptURL, url, proxyAutoConfigurationResultCallback, &context));
+
+      CFStringRef privateRunLoopMode =
+          CFSTR("com.apple.WebKit.ProxyAutoConfiguration");
+      CFTimeInterval timeout = 5;
+      CFRunLoopAddSource(CFRunLoopGetCurrent(), runLoopSource.get(),
+                         privateRunLoopMode);
+      CFRunLoopRunInMode(privateRunLoopMode, timeout, 0);
+      CFRunLoopRemoveSource(CFRunLoopGetCurrent(), runLoopSource.get(),
+                            privateRunLoopMode);
+      CFRunLoopSourceInvalidate(runLoopSource.get());
+
+      // The proxyAutoConfigurationResultCallback has added any relevant
+      // ProxyServers to proxyServers.
       continue;
     }
 
@@ -87,6 +140,22 @@ static void addProxyServersForURL(Vector<ProxyServer>& proxyServers,
 
     proxyServers.append(ProxyServer(type, host, portValue));
   }
+}
+
+static void addProxyServersForURL(Vector<ProxyServer>& proxyServers,
+                                  const KURL& url) {
+  RetainPtr<CFDictionaryRef> proxySettings(AdoptCF,
+                                           CFNetworkCopySystemProxySettings());
+  if (!proxySettings)
+    return;
+
+  RetainPtr<CFURLRef> cfURL(AdoptCF, url.createCFURL());
+  RetainPtr<CFArrayRef> proxiesForURL(
+      AdoptCF, CFNetworkCopyProxiesForURL(cfURL.get(), proxySettings.get()));
+  if (!proxiesForURL)
+    return;
+
+  processProxyServers(proxyServers, proxiesForURL.get(), cfURL.get());
 }
 
 Vector<ProxyServer> proxyServersForURL(const KURL& url,
