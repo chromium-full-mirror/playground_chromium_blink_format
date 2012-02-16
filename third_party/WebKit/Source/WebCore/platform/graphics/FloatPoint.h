@@ -60,12 +60,15 @@ class AffineTransform;
 class TransformationMatrix;
 class IntPoint;
 class IntSize;
+class FractionalLayoutPoint;
+class FractionalLayoutSize;
 
 class FloatPoint {
  public:
   FloatPoint() : m_x(0), m_y(0) {}
   FloatPoint(float x, float y) : m_x(x), m_y(y) {}
   FloatPoint(const IntPoint&);
+  FloatPoint(const FractionalLayoutPoint&);
 
   static FloatPoint zero() { return FloatPoint(); }
 
@@ -88,6 +91,7 @@ class FloatPoint {
     m_x += a.width();
     m_y += a.height();
   }
+  void move(const FractionalLayoutSize&);
   void move(const FloatSize& a) {
     m_x += a.width();
     m_y += a.height();
@@ -96,6 +100,7 @@ class FloatPoint {
     m_x += a.x();
     m_y += a.y();
   }
+  void moveBy(const FractionalLayoutPoint&);
   void moveBy(const FloatPoint& a) {
     m_x += a.x();
     m_y += a.y();
@@ -115,6 +120,13 @@ class FloatPoint {
   FloatPoint expandedTo(const FloatPoint& other) const {
     return FloatPoint(std::max(m_x, other.m_x), std::max(m_y, other.m_y));
   }
+
+  FloatPoint shrunkTo(const FloatPoint& other) const {
+    return FloatPoint(m_x < other.m_x ? m_x : other.m_x,
+                      m_y < other.m_y ? m_y : other.m_y);
+  }
+
+  void clampNegativeToZero() { *this = expandedTo(zero()); }
 
   FloatPoint transposedPoint() const { return FloatPoint(m_y, m_x); }
 
@@ -205,6 +217,10 @@ inline IntPoint flooredIntPoint(const FloatPoint& p) {
 
 inline IntSize flooredIntSize(const FloatPoint& p) {
   return IntSize(static_cast<int>(p.x()), static_cast<int>(p.y()));
+}
+
+inline FloatPoint toPoint(const FloatSize& size) {
+  return FloatPoint(size.width(), size.height());
 }
 
 float findSlope(const FloatPoint& p1, const FloatPoint& p2, float& c);
