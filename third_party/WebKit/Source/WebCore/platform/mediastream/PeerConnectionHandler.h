@@ -41,7 +41,6 @@
 namespace WebCore {
 
 class PeerConnectionHandlerClient;
-class SecurityOrigin;
 
 #if PLATFORM(CHROMIUM)
 class PeerConnectionHandlerInternal;
@@ -55,7 +54,7 @@ class PeerConnectionHandler {
   static PassOwnPtr<PeerConnectionHandler> create(
       PeerConnectionHandlerClient*,
       const String& serverConfiguration,
-      PassRefPtr<SecurityOrigin>);
+      const String& username);
   ~PeerConnectionHandler();
 
   void produceInitialOffer(
@@ -72,7 +71,7 @@ class PeerConnectionHandler {
  private:
   PeerConnectionHandler(PeerConnectionHandlerClient*,
                         const String& serverConfiguration,
-                        PassRefPtr<SecurityOrigin>);
+                        const String& username);
 
 #if PLATFORM(CHROMIUM)
   OwnPtr<PeerConnectionHandlerInternal> m_private;

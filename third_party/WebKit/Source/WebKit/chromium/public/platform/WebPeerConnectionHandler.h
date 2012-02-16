@@ -53,8 +53,12 @@ class WebPeerConnectionHandler {
  public:
   virtual ~WebPeerConnectionHandler() {}
 
+  // DEPRECATED
   virtual void initialize(const WebString& serverConfiguration,
-                          const WebSecurityOrigin&) = 0;
+                          const WebSecurityOrigin&){};
+
+  virtual void initialize(const WebString& serverConfiguration,
+                          const WebString& username){};
 
   virtual void produceInitialOffer(
       const WebVector<WebMediaStreamDescriptor>& pendingAddStreams) = 0;

@@ -48,14 +48,13 @@ class WebMediaStreamDescriptor;
 namespace WebCore {
 
 class PeerConnectionHandlerClient;
-class SecurityOrigin;
 
 class PeerConnectionHandlerInternal
     : public WebKit::WebPeerConnectionHandlerClient {
  public:
   PeerConnectionHandlerInternal(PeerConnectionHandlerClient*,
                                 const String& serverConfiguration,
-                                PassRefPtr<SecurityOrigin>);
+                                const String& username);
   ~PeerConnectionHandlerInternal();
 
   virtual void produceInitialOffer(

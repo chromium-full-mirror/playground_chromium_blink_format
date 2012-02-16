@@ -36,25 +36,24 @@
 
 #include "PeerConnectionHandlerClient.h"
 #include "PeerConnectionHandlerInternal.h"
-#include "SecurityOrigin.h"
 
 namespace WebCore {
 
 PassOwnPtr<PeerConnectionHandler> PeerConnectionHandler::create(
     PeerConnectionHandlerClient* client,
     const String& serverConfiguration,
-    PassRefPtr<SecurityOrigin> securityOrigin) {
+    const String& username) {
   return adoptPtr(
-      new PeerConnectionHandler(client, serverConfiguration, securityOrigin));
+      new PeerConnectionHandler(client, serverConfiguration, username));
 }
 
 PeerConnectionHandler::PeerConnectionHandler(
     PeerConnectionHandlerClient* client,
     const String& serverConfiguration,
-    PassRefPtr<SecurityOrigin> securityOrigin)
+    const String& username)
     : m_private(adoptPtr(new PeerConnectionHandlerInternal(client,
                                                            serverConfiguration,
-                                                           securityOrigin))) {}
+                                                           username))) {}
 
 PeerConnectionHandler::~PeerConnectionHandler() {}
 
