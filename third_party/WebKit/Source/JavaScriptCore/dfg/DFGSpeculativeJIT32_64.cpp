@@ -1105,7 +1105,7 @@ void SpeculativeJIT::emitCall(Node& node) {
       GPRInfo::callFrameRegister);
 
   CodeOrigin codeOrigin = at(m_compileIndex).codeOrigin;
-  CallBeginToken token = m_jit.nextCallBeginToken(codeOrigin);
+  CallBeginToken token = m_jit.beginJSCall();
   JITCompiler::Call fastCall = m_jit.nearCall();
   m_jit.notifyCall(fastCall, codeOrigin, token);
 
@@ -1117,13 +1117,13 @@ void SpeculativeJIT::emitCall(Node& node) {
       Imm32(m_jit.codeBlock()->m_numCalleeRegisters * sizeof(Register)),
       GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
   m_jit.poke(GPRInfo::argumentGPR0);
-  token = m_jit.beginCall(codeOrigin);
+  token = m_jit.beginCall();
   JITCompiler::Call slowCall = m_jit.appendCall(slowCallFunction);
   m_jit.addFastExceptionCheck(slowCall, codeOrigin, token);
   m_jit.addPtr(
       Imm32(m_jit.codeBlock()->m_numCalleeRegisters * sizeof(Register)),
       GPRInfo::callFrameRegister);
-  token = m_jit.nextCallBeginToken(codeOrigin);
+  token = m_jit.beginJSCall();
   JITCompiler::Call theCall = m_jit.call(GPRInfo::returnValueGPR);
   m_jit.notifyCall(theCall, codeOrigin, token);
 

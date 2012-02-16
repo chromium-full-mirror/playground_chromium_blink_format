@@ -488,10 +488,10 @@ static bool tryBuildGetByIDList(ExecState* exec,
       // place that we made it from. It just so happens to be the place that we
       // are at
       // right now!
-      stubJit.store32(MacroAssembler::TrustedImm32(
-                          exec->codeOriginIndexForDFGWithInlining()),
-                      CCallHelpers::tagFor(static_cast<VirtualRegister>(
-                          RegisterFile::ArgumentCount)));
+      stubJit.store32(
+          MacroAssembler::TrustedImm32(exec->codeOriginIndexForDFG()),
+          CCallHelpers::tagFor(
+              static_cast<VirtualRegister>(RegisterFile::ArgumentCount)));
 
       operationCall = stubJit.call();
 #if USE(JSVALUE64)

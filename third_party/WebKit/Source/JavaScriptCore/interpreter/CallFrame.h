@@ -163,15 +163,21 @@ class ExecState : private Register {
   AbstractPC abstractReturnPC(JSGlobalData& globalData) {
     return AbstractPC(globalData, this);
   }
-  unsigned bytecodeOffsetForBaselineJIT() {
+  unsigned bytecodeOffsetForNonDFGCode() {
+    ASSERT(codeBlock());
     return this[RegisterFile::ArgumentCount].tag();
+  }
+
+  void setBytecodeOffsetForNonDFGCode(unsigned offset) {
+    ASSERT(codeBlock());
+    this[RegisterFile::ArgumentCount].tag() = static_cast<int32_t>(offset);
   }
 
 #if ENABLE(DFG_JIT)
   InlineCallFrame* inlineCallFrame() const {
     return this[RegisterFile::ReturnPC].asInlineCallFrame();
   }
-  unsigned codeOriginIndexForDFGWithInlining() const {
+  unsigned codeOriginIndexForDFG() const {
     return this[RegisterFile::ArgumentCount].tag();
   }
 #else
