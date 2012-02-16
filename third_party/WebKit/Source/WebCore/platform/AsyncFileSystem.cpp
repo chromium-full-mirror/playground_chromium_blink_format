@@ -34,6 +34,7 @@
 #if ENABLE(FILE_SYSTEM)
 
 #include "AsyncFileSystemCallbacks.h"
+#include "ExceptionCode.h"
 #include "FileSystem.h"
 #include "NotImplemented.h"
 
@@ -46,7 +47,7 @@ const char AsyncFileSystem::temporaryPathPrefix[] = "temporary";
 const size_t AsyncFileSystem::temporaryPathPrefixLength =
     sizeof(AsyncFileSystem::temporaryPathPrefix) - 1;
 
-#if !PLATFORM(CHROMIUM)
+#if !PLATFORM(CHROMIUM) && !PLATFORM(GTK)
 bool AsyncFileSystem::isAvailable() {
   notImplemented();
   return false;
@@ -56,9 +57,9 @@ bool AsyncFileSystem::isValidType(Type type) {
   return type == Temporary || type == Persistent;
 }
 
-PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create(Type, const String&) {
+PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create(Type) {
   notImplemented();
-  return 0;
+  return nullptr;
 }
 
 void AsyncFileSystem::openFileSystem(
