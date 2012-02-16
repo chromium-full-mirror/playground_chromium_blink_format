@@ -1124,7 +1124,7 @@ PassRefPtr<ParsedNode> Parser<LexerType>::parse(
     else
       *exception = addErrorInfo(&lexicalGlobalObject->globalData(),
                                 createSyntaxError(lexicalGlobalObject, errMsg),
-                                errLine, *m_source);
+                                errLine, *m_source, Vector<StackFrame>());
   }
 
   if (debugger && !ParsedNode::scopeIsFunction)
