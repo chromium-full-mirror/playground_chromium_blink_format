@@ -215,7 +215,7 @@ void WebKitPlatformWheelEvent::applyDelta(int delta,
 WebKitPlatformWheelEvent::WebKitPlatformWheelEvent(
     QGraphicsSceneWheelEvent* e) {
   m_timestamp = WTF::currentTime();
-  mouseEventModifiersFromQtKeyboardModifiers(e->modifiers(), &m_modifiers);
+  mouseEventModifiersFromQtKeyboardModifiers(e->modifiers(), m_modifiers);
   m_position = e->pos().toPoint();
   m_globalPosition = e->screenPos();
   m_granularity = ScrollByPixelWheelEvent;
@@ -225,7 +225,7 @@ WebKitPlatformWheelEvent::WebKitPlatformWheelEvent(
 
 WebKitPlatformWheelEvent::WebKitPlatformWheelEvent(QWheelEvent* e) {
   m_timestamp = WTF::currentTime();
-  mouseEventModifiersFromQtKeyboardModifiers(e->modifiers(), &m_modifiers);
+  mouseEventModifiersFromQtKeyboardModifiers(e->modifiers(), m_modifiers);
   m_position = e->pos();
   m_globalPosition = e->globalPos();
   m_granularity = ScrollByPixelWheelEvent;
