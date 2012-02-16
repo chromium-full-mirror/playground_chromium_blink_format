@@ -163,7 +163,8 @@ class RenderTableCell : public RenderBlock {
   virtual void paintMask(PaintInfo&, const LayoutPoint&);
 
   virtual bool boxShadowShouldBeAppliedToBackground(
-      BackgroundBleedAvoidance) const OVERRIDE;
+      BackgroundBleedAvoidance,
+      InlineFlowBox*) const OVERRIDE;
 
   virtual LayoutSize offsetFromContainer(RenderObject*,
                                          const LayoutPoint&) const;

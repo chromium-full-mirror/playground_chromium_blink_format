@@ -1407,7 +1407,8 @@ void RenderTableCell::paintMask(PaintInfo& paintInfo,
 }
 
 bool RenderTableCell::boxShadowShouldBeAppliedToBackground(
-    BackgroundBleedAvoidance) const {
+    BackgroundBleedAvoidance,
+    InlineFlowBox*) const {
   return false;
 }
 

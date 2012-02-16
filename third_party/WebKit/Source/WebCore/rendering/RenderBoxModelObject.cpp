@@ -730,7 +730,7 @@ void RenderBoxModelObject::paintFillLayerExtended(
       return;
 
     bool boxShadowShouldBeAppliedToBackground =
-        this->boxShadowShouldBeAppliedToBackground(bleedAvoidance);
+        this->boxShadowShouldBeAppliedToBackground(bleedAvoidance, box);
     GraphicsContextStateSaver shadowStateSaver(
         *context, boxShadowShouldBeAppliedToBackground);
     if (boxShadowShouldBeAppliedToBackground)
@@ -880,7 +880,7 @@ void RenderBoxModelObject::paintFillLayerExtended(
   if (!bgLayer->next()) {
     IntRect backgroundRect(pixelSnappedIntRect(scrolledPaintRect));
     bool boxShadowShouldBeAppliedToBackground =
-        this->boxShadowShouldBeAppliedToBackground(bleedAvoidance);
+        this->boxShadowShouldBeAppliedToBackground(bleedAvoidance, box);
     if (!boxShadowShouldBeAppliedToBackground)
       backgroundRect.intersect(paintInfo.rect);
 
@@ -3109,22 +3109,26 @@ bool RenderBoxModelObject::borderObscuresBackground() const {
 }
 
 bool RenderBoxModelObject::boxShadowShouldBeAppliedToBackground(
-    BackgroundBleedAvoidance bleedAvoidance) const {
+    BackgroundBleedAvoidance bleedAvoidance,
+    InlineFlowBox* inlineFlowBox) const {
   if (bleedAvoidance != BackgroundBleedNone)
     return false;
 
   if (style()->hasAppearance())
     return false;
 
-  const ShadowData* boxShadow = style()->boxShadow();
   bool hasOneNormalBoxShadow = false;
-  for (const ShadowData* currentShadow = boxShadow; currentShadow;
+  for (const ShadowData* currentShadow = style()->boxShadow(); currentShadow;
        currentShadow = currentShadow->next()) {
     if (currentShadow->style() != Normal)
       continue;
+
     if (hasOneNormalBoxShadow)
       return false;
     hasOneNormalBoxShadow = true;
+
+    if (currentShadow->spread())
+      return false;
   }
 
   if (!hasOneNormalBoxShadow)
@@ -3136,10 +3140,18 @@ bool RenderBoxModelObject::boxShadowShouldBeAppliedToBackground(
     return false;
 
   const FillLayer* lastBackgroundLayer = style()->backgroundLayers();
-  for (const FillLayer* next = lastBackgroundLayer->next(); next;)
+  for (const FillLayer* next = lastBackgroundLayer->next(); next;
+       next = lastBackgroundLayer->next())
     lastBackgroundLayer = next;
 
   if (lastBackgroundLayer->clip() != BorderFillBox)
+    return false;
+
+  if (lastBackgroundLayer->image() && style()->hasBorderRadius())
+    return false;
+
+  if (inlineFlowBox &&
+      !inlineFlowBox->boxShadowCanBeAppliedToBackground(*lastBackgroundLayer))
     return false;
 
   if (hasOverflowClip() &&

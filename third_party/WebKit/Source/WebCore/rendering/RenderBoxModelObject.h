@@ -189,8 +189,8 @@ class RenderBoxModelObject : public RenderObject {
                               CompositeOperator = CompositeSourceOver,
                               RenderObject* backgroundObject = 0);
 
-  virtual bool boxShadowShouldBeAppliedToBackground(
-      BackgroundBleedAvoidance) const;
+  virtual bool boxShadowShouldBeAppliedToBackground(BackgroundBleedAvoidance,
+                                                    InlineFlowBox* = 0) const;
 
   // Overridden by subclasses to determine line height and baseline position.
   virtual LayoutUnit lineHeight(

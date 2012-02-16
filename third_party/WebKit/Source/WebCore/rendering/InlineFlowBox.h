@@ -156,6 +156,8 @@ class InlineFlowBox : public InlineBox {
                            LayoutUnit lineTop,
                            LayoutUnit lineBottom);
 
+  bool boxShadowCanBeAppliedToBackground(const FillLayer&) const;
+
   virtual RenderLineBoxList* rendererLineBoxes() const;
 
   // logicalLeft = left in a horizontal line and top in a vertical line.

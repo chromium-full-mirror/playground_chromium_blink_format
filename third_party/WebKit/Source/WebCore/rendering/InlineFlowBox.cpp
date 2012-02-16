@@ -1341,6 +1341,19 @@ void InlineFlowBox::paintFillLayers(const PaintInfo& paintInfo,
   paintFillLayer(paintInfo, c, fillLayer, rect, op);
 }
 
+bool InlineFlowBox::boxShadowCanBeAppliedToBackground(
+    const FillLayer& lastBackgroundLayer) const {
+  // The checks here match how paintFillLayer() decides whether to clip (if it
+  // does, the shadow
+  // would be clipped out, so it has to be drawn separately).
+  StyleImage* image = lastBackgroundLayer.image();
+  bool hasFillImage =
+      image &&
+      image->canRender(renderer(), renderer()->style()->effectiveZoom());
+  return (!hasFillImage && !renderer()->style()->hasBorderRadius()) ||
+         (!prevLineBox() && !nextLineBox()) || !parent();
+}
+
 void InlineFlowBox::paintFillLayer(const PaintInfo& paintInfo,
                                    const Color& c,
                                    const FillLayer* fillLayer,
@@ -1494,7 +1507,7 @@ void InlineFlowBox::paintBoxDecorations(PaintInfo& paintInfo,
     LayoutRect paintRect = LayoutRect(adjustedPaintoffset, frameRect.size());
     // Shadow comes first and is behind the background and border.
     if (!boxModelObject()->boxShadowShouldBeAppliedToBackground(
-            BackgroundBleedNone))
+            BackgroundBleedNone, this))
       paintBoxShadow(paintInfo, styleToUse, Normal, paintRect);
 
     Color c = styleToUse->visitedDependentColor(CSSPropertyBackgroundColor);
