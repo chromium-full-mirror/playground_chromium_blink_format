@@ -204,11 +204,6 @@ class TestShell {
     m_dumpWhenFinished = dumpWhenFinished;
   }
 
-  void setIsDisplayingModalDialog(bool isDisplayingModalDialog) {
-    m_isDisplayingModalDialog = isDisplayingModalDialog;
-  }
-  bool isDisplayingModalDialog() const { return m_isDisplayingModalDialog; }
-
   WebViewHost* createNewWindow(const WebKit::WebURL&);
   void closeWindow(WebViewHost*);
   void closeRemainingWindows();
@@ -280,7 +275,6 @@ class TestShell {
   bool m_stressDeopt;
   std::string m_javaScriptFlags;
   bool m_dumpWhenFinished;
-  bool m_isDisplayingModalDialog;
 
   // List of all windows in this process.
   // The main window should be put into windowList[0].

@@ -115,8 +115,7 @@ TestShell::TestShell(bool testShellMode)
       m_perTilePaintingEnabled(false),
       m_stressOpt(false),
       m_stressDeopt(false),
-      m_dumpWhenFinished(true),
-      m_isDisplayingModalDialog(false) {
+      m_dumpWhenFinished(true) {
   WebRuntimeFeatures::enableDataTransferItems(true);
   WebRuntimeFeatures::enableGeolocation(true);
   WebRuntimeFeatures::enablePointerLock(true);
