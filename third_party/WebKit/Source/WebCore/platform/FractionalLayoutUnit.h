@@ -138,7 +138,7 @@ class FractionalLayoutUnit {
                        kFixedPointDenominator;
   }
   inline bool isInBounds(double value) {
-    return ::abs(value) <
+    return ::fabs(value) <
            std::numeric_limits<int>::max() / kFixedPointDenominator;
   }
 
