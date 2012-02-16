@@ -537,7 +537,6 @@ void InspectorDOMAgent::setAttributeValue(ErrorString* errorString,
     return;
 
   m_domEditor->setAttribute(element, name, value, errorString);
-  m_history->markUndoableState();
 }
 
 void InspectorDOMAgent::setAttributesAsText(ErrorString* errorString,
@@ -572,7 +571,6 @@ void InspectorDOMAgent::setAttributesAsText(ErrorString* errorString,
   Element* childElement = toElement(child);
   if (!childElement->hasAttributes() && name) {
     m_domEditor->removeAttribute(element, *name, errorString);
-    m_history->markUndoableState();
     return;
   }
 
@@ -590,8 +588,6 @@ void InspectorDOMAgent::setAttributesAsText(ErrorString* errorString,
 
   if (!foundOriginalAttribute && name && !name->stripWhiteSpace().isEmpty())
     m_domEditor->removeAttribute(element, *name, errorString);
-
-  m_history->markUndoableState();
 }
 
 void InspectorDOMAgent::removeAttribute(ErrorString* errorString,
@@ -602,7 +598,6 @@ void InspectorDOMAgent::removeAttribute(ErrorString* errorString,
     return;
 
   m_domEditor->removeAttribute(element, name, errorString);
-  m_history->markUndoableState();
 }
 
 void InspectorDOMAgent::removeNode(ErrorString* errorString, int nodeId) {
@@ -617,7 +612,6 @@ void InspectorDOMAgent::removeNode(ErrorString* errorString, int nodeId) {
   }
 
   m_domEditor->removeChild(parentNode, node, errorString);
-  m_history->markUndoableState();
 }
 
 void InspectorDOMAgent::setNodeName(ErrorString* errorString,
@@ -652,7 +646,6 @@ void InspectorDOMAgent::setNodeName(ErrorString* errorString,
     return;
   if (!m_domEditor->removeChild(parent, oldNode, errorString))
     return;
-  m_history->markUndoableState();
 
   *newId = pushNodePathToFrontend(newElem.get());
   if (m_childrenRequested.contains(nodeId))
@@ -692,7 +685,6 @@ void InspectorDOMAgent::setOuterHTML(ErrorString* errorString,
   Node* newNode = 0;
   if (!m_domEditor->setOuterHTML(node, outerHTML, &newNode, errorString))
     return;
-  m_history->markUndoableState();
 
   if (!newNode) {
     // The only child node has been deleted.
@@ -719,7 +711,6 @@ void InspectorDOMAgent::setNodeValue(ErrorString* errorString,
   }
 
   m_domEditor->replaceWholeText(toText(node), value, errorString);
-  m_history->markUndoableState();
 }
 
 void InspectorDOMAgent::getEventListenersForNode(
@@ -1108,7 +1099,6 @@ void InspectorDOMAgent::moveTo(ErrorString* errorString,
 
   if (!m_domEditor->insertBefore(targetElement, node, anchorNode, errorString))
     return;
-  m_history->markUndoableState();
 
   *newNodeId = pushNodePathToFrontend(node);
 }

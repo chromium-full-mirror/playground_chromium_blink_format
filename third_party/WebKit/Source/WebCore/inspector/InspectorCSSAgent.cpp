@@ -754,7 +754,6 @@ void InspectorCSSAgent::toggleProperty(
     result = inspectorStyleSheet->buildObjectForStyle(
         inspectorStyleSheet->styleForId(compoundId));
   *errorString = InspectorDOMAgent::toErrorString(ec);
-  m_domAgent->history()->markUndoableState();
 }
 
 void InspectorCSSAgent::setRuleSelector(
@@ -783,7 +782,6 @@ void InspectorCSSAgent::setRuleSelector(
   if (success)
     result = inspectorStyleSheet->buildObjectForRule(
         inspectorStyleSheet->ruleForId(compoundId));
-  m_domAgent->history()->markUndoableState();
 }
 
 void InspectorCSSAgent::addRule(ErrorString* errorString,
@@ -814,7 +812,6 @@ void InspectorCSSAgent::addRule(ErrorString* errorString,
   InspectorCSSId ruleId = rawAction->newRuleId();
   CSSStyleRule* rule = inspectorStyleSheet->ruleForId(ruleId);
   result = inspectorStyleSheet->buildObjectForRule(rule);
-  m_domAgent->history()->markUndoableState();
 }
 
 void InspectorCSSAgent::getSupportedCSSProperties(
