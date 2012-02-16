@@ -54,7 +54,12 @@ StyleRareInheritedData::StyleRareInheritedData()
       textEmphasisPosition(TextEmphasisPositionOver),
       m_lineBoxContain(RenderStyle::initialLineBoxContain()),
       m_imageRendering(RenderStyle::initialImageRendering()),
-      m_lineSnap(RenderStyle::initialLineSnap()),
+      m_lineSnap(RenderStyle::initialLineSnap())
+#if ENABLE(OVERFLOW_SCROLLING)
+      ,
+      useTouchOverflowScrolling(RenderStyle::initialUseTouchOverflowScrolling())
+#endif
+      ,
       hyphenationLimitBefore(-1),
       hyphenationLimitAfter(-1),
       hyphenationLimitLines(-1),
@@ -100,7 +105,12 @@ StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
       textEmphasisPosition(o.textEmphasisPosition),
       m_lineBoxContain(o.m_lineBoxContain),
       m_imageRendering(o.m_imageRendering),
-      m_lineSnap(o.m_lineSnap),
+      m_lineSnap(o.m_lineSnap)
+#if ENABLE(OVERFLOW_SCROLLING)
+      ,
+      useTouchOverflowScrolling(o.useTouchOverflowScrolling)
+#endif
+      ,
       hyphenationString(o.hyphenationString),
       hyphenationLimitBefore(o.hyphenationLimitBefore),
       hyphenationLimitAfter(o.hyphenationLimitAfter),
@@ -142,8 +152,11 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
          widows == o.widows && orphans == o.orphans &&
          textSecurity == o.textSecurity && userModify == o.userModify &&
          wordBreak == o.wordBreak && wordWrap == o.wordWrap &&
-         nbspMode == o.nbspMode && khtmlLineBreak == o.khtmlLineBreak &&
-         textSizeAdjust == o.textSizeAdjust && resize == o.resize &&
+         nbspMode == o.nbspMode && khtmlLineBreak == o.khtmlLineBreak
+#if ENABLE(OVERFLOW_SCROLLING)
+         && useTouchOverflowScrolling == o.useTouchOverflowScrolling
+#endif
+         && textSizeAdjust == o.textSizeAdjust && resize == o.resize &&
          userSelect == o.userSelect && colorSpace == o.colorSpace &&
          speak == o.speak && hyphens == o.hyphens &&
          hyphenationLimitBefore == o.hyphenationLimitBefore &&

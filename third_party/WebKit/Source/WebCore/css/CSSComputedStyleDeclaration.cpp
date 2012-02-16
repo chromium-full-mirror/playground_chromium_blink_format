@@ -165,9 +165,12 @@ static const int computedProperties[] = {
     CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
     CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
     CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
-    CSSPropertyWebkitNbspMode, CSSPropertyWebkitPerspective,
-    CSSPropertyWebkitPerspectiveOrigin, CSSPropertyWebkitPrintColorAdjust,
-    CSSPropertyWebkitRtlOrdering,
+    CSSPropertyWebkitNbspMode,
+#if ENABLE(OVERFLOW_SCROLLING)
+    CSSPropertyWebkitOverflowScrolling,
+#endif
+    CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
+    CSSPropertyWebkitPrintColorAdjust, CSSPropertyWebkitRtlOrdering,
 #if ENABLE(TOUCH_EVENTS)
     CSSPropertyWebkitTapHighlightColor,
 #endif
@@ -2414,6 +2417,12 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitMarginTopCollapse:
     case CSSPropertyWebkitMarginBeforeCollapse:
       return cssValuePool->createValue(style->marginBeforeCollapse());
+#if ENABLE(OVERFLOW_SCROLLING)
+    case CSSPropertyWebkitOverflowScrolling:
+      if (!style->useTouchOverflowScrolling())
+        return cssValuePool->createIdentifierValue(CSSValueAuto);
+      return cssValuePool->createIdentifierValue(CSSValueTouch);
+#endif
     case CSSPropertyWebkitPerspective:
       if (!style->hasPerspective())
         return cssValuePool->createIdentifierValue(CSSValueNone);
