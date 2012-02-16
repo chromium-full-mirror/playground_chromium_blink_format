@@ -88,7 +88,9 @@ Vector<IntRect> TiledBackingStoreRemoteTile::updateBackBuffer() {
       m_tiledBackingStore->mapToContents(m_dirtyRect));
 
   RefPtr<ShareableBitmap> bitmap = ShareableBitmap::createShareable(
-      m_rect.size(), ShareableBitmap::SupportsAlpha);
+      m_rect.size(), m_tiledBackingStore->supportsAlpha()
+                         ? ShareableBitmap::SupportsAlpha
+                         : 0);
   OwnPtr<GraphicsContext> graphicsContext(bitmap->createGraphicsContext());
   graphicsContext->drawImageBuffer(m_localBuffer.get(), ColorSpaceDeviceRGB,
                                    IntPoint(0, 0));

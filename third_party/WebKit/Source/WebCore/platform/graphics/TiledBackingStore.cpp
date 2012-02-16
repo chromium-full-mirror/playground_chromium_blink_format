@@ -48,7 +48,8 @@ TiledBackingStore::TiledBackingStore(
       m_coverAreaMultiplier(2.0f),
       m_contentsScale(1.f),
       m_pendingScale(0),
-      m_contentsFrozen(false) {}
+      m_contentsFrozen(false),
+      m_supportsAlpha(false) {}
 
 TiledBackingStore::~TiledBackingStore() {
   delete m_tileBufferUpdateTimer;
@@ -520,6 +521,13 @@ void TiledBackingStore::setContentsFrozen(bool freeze) {
     startTileCreationTimer();
     startTileBufferUpdateTimer();
   }
+}
+
+void TiledBackingStore::setSupportsAlpha(bool a) {
+  if (a == supportsAlpha())
+    return;
+  m_supportsAlpha = a;
+  invalidate(contentsRect());
 }
 }
 
