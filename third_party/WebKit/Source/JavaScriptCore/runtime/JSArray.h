@@ -264,6 +264,8 @@ class JSArray : public JSNonFinalObject {
 
   JS_EXPORT_PRIVATE static void visitChildren(JSCell*, SlotVisitor&);
 
+  void enterDictionaryMode(JSGlobalData&);
+
  protected:
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | OverridesVisitChildren |
@@ -301,7 +303,6 @@ class JSArray : public JSNonFinalObject {
                                 unsigned,
                                 PropertyDescriptor&,
                                 bool throwException);
-  void enterDictionaryMode(JSGlobalData&);
   void allocateSparseMap(JSGlobalData&);
   void deallocateSparseMap();
 

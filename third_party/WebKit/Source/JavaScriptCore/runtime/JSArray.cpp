@@ -254,6 +254,9 @@ inline void SparseArrayValueMap::put(ExecState* exec,
                                      JSArray* array,
                                      unsigned i,
                                      JSValue value) {
+  // If the array is not extensible, we shouldn't get here!
+  ASSERT(array->isExtensible());
+
   SparseArrayEntry& entry = add(array, i).first->second;
 
   if (!(entry.attributes & Accessor)) {
@@ -272,7 +275,8 @@ inline void SparseArrayValueMap::put(ExecState* exec,
   JSObject* setter = asGetterSetter(accessor)->setter();
 
   if (!setter) {
-    throwTypeError(exec, "setting a property that has only a getter");
+    // FIXME: should throw if being called from strict mode.
+    // throwTypeError(exec, "setting a property that has only a getter");
     return;
   }
 
@@ -412,7 +416,7 @@ void JSArray::putDescriptor(ExecState* exec,
 
     entryInMap->set(exec->globalData(), this, accessor);
     entryInMap->attributes =
-        descriptor.attributesOverridingCurrent(oldDescriptor) & ~DontDelete;
+        descriptor.attributesOverridingCurrent(oldDescriptor) & ~ReadOnly;
     return;
   }
 
@@ -510,7 +514,7 @@ bool JSArray::defineOwnNumericProperty(ExecState* exec,
   // 7. If the [[Configurable]] field of current is false then
   if (!current.configurable()) {
     // 7.a. Reject, if the [[Configurable]] field of Desc is true.
-    if (descriptor.configurablePresent() && !descriptor.configurable())
+    if (descriptor.configurablePresent() && descriptor.configurable())
       return reject(exec, throwException,
                     "Attempting to change configurable attribute of "
                     "unconfigurable property.");
@@ -921,6 +925,10 @@ NEVER_INLINE void JSArray::putByIndexBeyondVectorLength(ExecState* exec,
 
   // First, handle cases where we don't currently have a sparse map.
   if (LIKELY(!map)) {
+    // If the array is not extensible, we should have entered dictionary mode,
+    // and created the spare map.
+    ASSERT(isExtensible());
+
     // Update m_length if necessary.
     if (i >= storage->m_length)
       storage->m_length = i + 1;
@@ -948,7 +956,7 @@ NEVER_INLINE void JSArray::putByIndexBeyondVectorLength(ExecState* exec,
   unsigned length = storage->m_length;
   if (i >= length) {
     // Prohibit growing the array if length is not writable.
-    if (map->lengthIsReadOnly()) {
+    if (map->lengthIsReadOnly() || !isExtensible()) {
       // FIXME: should throw in strict mode.
       return;
     }
