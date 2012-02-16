@@ -117,10 +117,6 @@ class CSSStyleSelector {
                    bool matchAuthorAndUserStyles);
   ~CSSStyleSelector();
 
-#if ENABLE(STYLE_SCOPED)
-  static Element* determineScopingElement(const CSSStyleSheet*);
-#endif
-
   // Using these during tree walk will allow style selector to optimize child
   // and descendant selector lookups.
   void pushParent(Element* parent);
@@ -372,6 +368,14 @@ class CSSStyleSelector {
     MatchRanges ranges;
     bool isCacheable;
   };
+
+  struct MatchOptions {
+    MatchOptions(bool includeEmptyRules, const Element* scope = 0)
+        : scope(scope), includeEmptyRules(includeEmptyRules) {}
+    const Element* scope;
+    bool includeEmptyRules;
+  };
+
   static void addMatchedProperties(
       MatchResult& matchResult,
       StylePropertySet* properties,
@@ -387,20 +391,20 @@ class CSSStyleSelector {
   void collectMatchingRules(RuleSet*,
                             int& firstRuleIndex,
                             int& lastRuleIndex,
-                            bool includeEmptyRules);
+                            const MatchOptions&);
   void collectMatchingRulesForRegion(RuleSet*,
                                      int& firstRuleIndex,
                                      int& lastRuleIndex,
-                                     bool includeEmptyRules);
+                                     const MatchOptions&);
   void collectMatchingRulesForList(const Vector<RuleData>*,
                                    int& firstRuleIndex,
                                    int& lastRuleIndex,
-                                   bool includeEmptyRules);
+                                   const MatchOptions&);
   bool fastRejectSelector(const RuleData&) const;
   void sortMatchedRules();
   void sortAndTransferMatchedRules(MatchResult&);
 
-  bool checkSelector(const RuleData&);
+  bool checkSelector(const RuleData&, const Element* scope = 0);
   bool checkRegionSelector(CSSSelector* regionSelector, Element* regionElement);
   void applyMatchedProperties(const MatchResult&);
   template <bool firstPass>
@@ -574,6 +578,8 @@ class CSSStyleSelector {
 #endif
 
 #if ENABLE(STYLE_SCOPED)
+  static const Element* determineScopingElement(const CSSStyleSheet*);
+
   typedef HashMap<const Element*, OwnPtr<RuleSet>> ScopedRuleSetMap;
 
   RuleSet* scopedRuleSetForElement(const Element*) const;

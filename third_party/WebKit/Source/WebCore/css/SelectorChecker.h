@@ -64,18 +64,18 @@ class SelectorChecker {
     // Initial selector constructor
     SelectorCheckingContext(CSSSelector* selector,
                             Element* element,
-                            VisitedMatchType visitedMatchType,
-                            RenderStyle* elementStyle = 0,
-                            RenderStyle* elementParentStyle = 0)
+                            VisitedMatchType visitedMatchType)
         : selector(selector),
           element(element),
+          scope(0),
           visitedMatchType(visitedMatchType),
-          elementStyle(elementStyle),
-          elementParentStyle(elementParentStyle),
+          elementStyle(0),
+          elementParentStyle(0),
           isSubSelector(false) {}
 
     CSSSelector* selector;
     Element* element;
+    const Element* scope;
     VisitedMatchType visitedMatchType;
     RenderStyle* elementStyle;
     RenderStyle* elementParentStyle;
