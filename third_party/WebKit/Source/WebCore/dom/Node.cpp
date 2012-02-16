@@ -60,6 +60,7 @@
 #include "EventListener.h"
 #include "EventNames.h"
 #include "ExceptionCode.h"
+#include "FocusEvent.h"
 #include "Frame.h"
 #include "FrameView.h"
 #include "HTMLElement.h"
@@ -2842,7 +2843,8 @@ void Node::dispatchFocusInEvent(const AtomicString& eventType,
   ASSERT(eventType == eventNames().focusinEvent ||
          eventType == eventNames().DOMFocusInEvent);
   dispatchScopedEventDispatchMediator(FocusInEventDispatchMediator::create(
-      UIEvent::create(eventType, true, false, document()->defaultView(), 0),
+      FocusEvent::create(eventType, true, false, document()->defaultView(), 0,
+                         oldFocusedNode),
       oldFocusedNode));
 }
 
@@ -2852,7 +2854,8 @@ void Node::dispatchFocusOutEvent(const AtomicString& eventType,
   ASSERT(eventType == eventNames().focusoutEvent ||
          eventType == eventNames().DOMFocusOutEvent);
   dispatchScopedEventDispatchMediator(FocusOutEventDispatchMediator::create(
-      UIEvent::create(eventType, true, false, document()->defaultView(), 0),
+      FocusEvent::create(eventType, true, false, document()->defaultView(), 0,
+                         newFocusedNode),
       newFocusedNode));
 }
 
