@@ -587,15 +587,15 @@ void RenderFlowThread::repaintRectangleInRegions(const LayoutRect& repaintRect,
         flippedRegionRect);  // Put the region rects into physical coordinates.
     flipForWritingMode(flippedRegionOverflowRect);
 
-    LayoutRect clippedRect(flippedRegionOverflowRect);
-    clippedRect.intersect(repaintRect);
+    LayoutRect clippedRect(repaintRect);
+    clippedRect.intersect(flippedRegionOverflowRect);
     if (clippedRect.isEmpty())
       continue;
 
     // Put the region rect into the region's physical coordinate space.
     clippedRect.setLocation(
         region->contentBoxRect().location() +
-        (repaintRect.location() - flippedRegionRect.location()));
+        (clippedRect.location() - flippedRegionRect.location()));
 
     // Now switch to the region's writing mode coordinate space and let it
     // repaint itself.
