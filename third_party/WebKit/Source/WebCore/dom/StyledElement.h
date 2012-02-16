@@ -46,8 +46,22 @@ class StyledElement : public Element {
   StylePropertySet* ensureInlineStyleDecl() {
     return ensureAttributeData()->ensureInlineStyleDecl(this);
   }
+
+  // Unlike StylePropertySet setters, these implement invalidation.
+  bool setInlineStyleProperty(int propertyID,
+                              int value,
+                              bool important = false);
+  bool setInlineStyleProperty(int propertyID,
+                              double value,
+                              CSSPrimitiveValue::UnitTypes unit,
+                              bool important = false);
+  bool setInlineStyleProperty(int propertyID,
+                              const String& value,
+                              bool important = false);
+  bool removeInlineStyleProperty(int propertyID);
+
   virtual CSSStyleDeclaration* style() OVERRIDE {
-    return ensureInlineStyleDecl()->ensureCSSStyleDeclaration();
+    return ensureInlineStyleDecl()->ensureInlineCSSStyleDeclaration(this);
   }
 
   StylePropertySet* attributeStyle();
@@ -74,14 +88,18 @@ class StyledElement : public Element {
   // svgAttributeChanged (called when element.className.baseValue is set)
   void classAttributeChanged(const AtomicString& newClassString);
 
+  virtual void insertedIntoDocument();
+  virtual void removedFromDocument();
+
  private:
   virtual void updateStyleAttribute() const;
+  void inlineStyleChanged();
 
   void updateAttributeStyle();
 
   void destroyInlineStyleDecl() {
     if (attributeData())
-      attributeData()->destroyInlineStyleDecl();
+      attributeData()->destroyInlineStyleDecl(this);
   }
 };
 

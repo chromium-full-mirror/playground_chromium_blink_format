@@ -328,9 +328,8 @@ PassRefPtr<TrackLimiterElement> TrackLimiterElement::create(
   RefPtr<TrackLimiterElement> element =
       adoptRef(new TrackLimiterElement(document));
 
-  StylePropertySet* style = element->ensureInlineStyleDecl();
-  style->setProperty(CSSPropertyVisibility, CSSValueHidden);
-  style->setProperty(CSSPropertyPosition, CSSValueStatic);
+  element->setInlineStyleProperty(CSSPropertyVisibility, CSSValueHidden);
+  element->setInlineStyleProperty(CSSPropertyPosition, CSSValueStatic);
 
   return element.release();
 }

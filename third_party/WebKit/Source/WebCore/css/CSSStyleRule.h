@@ -44,7 +44,7 @@ class CSSStyleRule : public CSSRule {
   void setSelectorText(const String&);
 
   CSSStyleDeclaration* style() const {
-    return m_style->ensureCSSStyleDeclaration();
+    return m_style->ensureRuleCSSStyleDeclaration(this);
   }
 
   String cssText() const;
@@ -52,10 +52,7 @@ class CSSStyleRule : public CSSRule {
   void adoptSelectorVector(Vector<OwnPtr<CSSParserSelector>>& selectors) {
     m_selectorList.adoptSelectorVector(selectors);
   }
-  void setDeclaration(PassRefPtr<StylePropertySet> style) {
-    ASSERT(style->parentRuleInternal() == this);
-    m_style = style;
-  }
+  void setDeclaration(PassRefPtr<StylePropertySet> style) { m_style = style; }
 
   const CSSSelectorList& selectorList() const { return m_selectorList; }
   StylePropertySet* declaration() const { return m_style.get(); }

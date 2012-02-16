@@ -41,7 +41,7 @@ class CSSFontFaceRule : public CSSRule {
   ~CSSFontFaceRule();
 
   CSSStyleDeclaration* style() const {
-    return m_style->ensureCSSStyleDeclaration();
+    return m_style->ensureRuleCSSStyleDeclaration(this);
   }
 
   String cssText() const;

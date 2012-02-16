@@ -152,7 +152,7 @@ void HTMLTextFormControlElement::updatePlaceholderVisibility(
   if (!placeholder)
     return;
   ExceptionCode ec = 0;
-  placeholder->ensureInlineStyleDecl()->setProperty(
+  placeholder->setInlineStyleProperty(
       CSSPropertyVisibility,
       placeholderShouldBeVisible() ? "visible" : "hidden", ec);
   ASSERT(!ec);

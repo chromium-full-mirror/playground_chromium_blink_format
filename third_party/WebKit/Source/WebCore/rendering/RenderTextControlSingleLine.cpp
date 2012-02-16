@@ -353,7 +353,7 @@ void RenderTextControlSingleLine::styleDidChange(StyleDifference diff,
     containerRenderer->style()->setWidth(Length());
   }
   if (HTMLElement* placeholder = inputElement()->placeholderElement())
-    placeholder->ensureInlineStyleDecl()->setProperty(
+    placeholder->setInlineStyleProperty(
         CSSPropertyTextOverflow,
         textShouldBeTruncated() ? CSSValueEllipsis : CSSValueClip);
   setHasOverflowClip(false);

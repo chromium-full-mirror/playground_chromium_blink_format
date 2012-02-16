@@ -35,7 +35,9 @@ CSSPageRule::CSSPageRule(CSSStyleSheet* parent, int sourceLine)
   setSourceLine(sourceLine);
 }
 
-CSSPageRule::~CSSPageRule() {}
+CSSPageRule::~CSSPageRule() {
+  m_style->clearParentRule(this);
+}
 
 String CSSPageRule::selectorText() const {
   String text = "@page";

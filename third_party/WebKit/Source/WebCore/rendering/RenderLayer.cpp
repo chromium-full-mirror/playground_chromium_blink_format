@@ -1879,18 +1879,17 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
       currentSize;
 
   ASSERT(element->isStyledElement());
-  StylePropertySet* styleDeclaration =
-      static_cast<StyledElement*>(element)->ensureInlineStyleDecl();
+  StyledElement* styledElement = static_cast<StyledElement*>(element);
   bool isBoxSizingBorder = renderer->style()->boxSizing() == BORDER_BOX;
 
   if (resize != RESIZE_VERTICAL && difference.width()) {
     if (element->isFormControlElement()) {
       // Make implicit margins from the theme explicit (see
       // <http://bugs.webkit.org/show_bug.cgi?id=9547>).
-      styleDeclaration->setProperty(
+      styledElement->setInlineStyleProperty(
           CSSPropertyMarginLeft,
           String::number(renderer->marginLeft() / zoomFactor) + "px", false);
-      styleDeclaration->setProperty(
+      styledElement->setInlineStyleProperty(
           CSSPropertyMarginRight,
           String::number(renderer->marginRight() / zoomFactor) + "px", false);
     }
@@ -1899,7 +1898,7 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
                                  ? zeroLayoutUnit
                                  : renderer->borderAndPaddingWidth());
     baseWidth = baseWidth / zoomFactor;
-    styleDeclaration->setProperty(
+    styledElement->setInlineStyleProperty(
         CSSPropertyWidth, String::number(baseWidth + difference.width()) + "px",
         false);
   }
@@ -1908,10 +1907,10 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
     if (element->isFormControlElement()) {
       // Make implicit margins from the theme explicit (see
       // <http://bugs.webkit.org/show_bug.cgi?id=9547>).
-      styleDeclaration->setProperty(
+      styledElement->setInlineStyleProperty(
           CSSPropertyMarginTop,
           String::number(renderer->marginTop() / zoomFactor) + "px", false);
-      styleDeclaration->setProperty(
+      styledElement->setInlineStyleProperty(
           CSSPropertyMarginBottom,
           String::number(renderer->marginBottom() / zoomFactor) + "px", false);
     }
@@ -1920,7 +1919,7 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
                                   ? zeroLayoutUnit
                                   : renderer->borderAndPaddingHeight());
     baseHeight = baseHeight / zoomFactor;
-    styleDeclaration->setProperty(
+    styledElement->setInlineStyleProperty(
         CSSPropertyHeight,
         String::number(baseHeight + difference.height()) + "px", false);
   }

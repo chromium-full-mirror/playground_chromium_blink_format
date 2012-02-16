@@ -419,7 +419,7 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
     RefPtr<CSSValue> value =
         inlineStyleDecl->getPropertyCSSValue(CSSPropertyFontSize);
     if (value) {
-      inlineStyleDecl->removeProperty(CSSPropertyFontSize);
+      element->removeInlineStyleProperty(CSSPropertyFontSize);
       currentFontSize = computedFontSize(node);
     }
     if (currentFontSize != desiredFontSize) {

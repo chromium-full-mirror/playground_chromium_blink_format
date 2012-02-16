@@ -41,7 +41,7 @@ class CSSPageRule : public CSSRule {
   ~CSSPageRule();
 
   CSSStyleDeclaration* style() const {
-    return m_style->ensureCSSStyleDeclaration();
+    return m_style->ensureRuleCSSStyleDeclaration(this);
   }
 
   String selectorText() const;
@@ -55,10 +55,7 @@ class CSSPageRule : public CSSRule {
   void adoptSelectorVector(Vector<OwnPtr<CSSParserSelector>>& selectors) {
     m_selectorList.adoptSelectorVector(selectors);
   }
-  void setDeclaration(PassRefPtr<StylePropertySet> style) {
-    ASSERT(style->parentRuleInternal() == this);
-    m_style = style;
-  }
+  void setDeclaration(PassRefPtr<StylePropertySet> style) { m_style = style; }
 
  private:
   CSSPageRule(CSSStyleSheet* parent, int sourceLine);

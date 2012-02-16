@@ -41,26 +41,19 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   static PassRefPtr<StylePropertySet> create() {
     return adoptRef(new StylePropertySet);
   }
-  static PassRefPtr<StylePropertySet> create(CSSRule* parentRule) {
-    return adoptRef(new StylePropertySet(parentRule));
+  static PassRefPtr<StylePropertySet> create(CSSStyleSheet* contextStyleSheet) {
+    return adoptRef(new StylePropertySet(contextStyleSheet));
   }
   static PassRefPtr<StylePropertySet> create(
-      CSSRule* parentRule,
+      CSSStyleSheet* contextStyleSheet,
       const CSSProperty* const* properties,
       int numProperties) {
     return adoptRef(
-        new StylePropertySet(parentRule, properties, numProperties));
+        new StylePropertySet(contextStyleSheet, properties, numProperties));
   }
   static PassRefPtr<StylePropertySet> create(
       const Vector<CSSProperty>& properties) {
-    return adoptRef(new StylePropertySet(0, properties));
-  }
-  static PassRefPtr<StylePropertySet> createInline(StyledElement* element) {
-    return adoptRef(new StylePropertySet(element, /*isInlineStyle*/ true));
-  }
-  static PassRefPtr<StylePropertySet> createAttributeStyle(
-      StyledElement* element) {
-    return adoptRef(new StylePropertySet(element, /*isInlineStyle*/ false));
+    return adoptRef(new StylePropertySet(properties));
   }
 
   unsigned propertyCount() const { return m_properties.size(); }
@@ -75,26 +68,15 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   int getPropertyShorthand(int propertyID) const;
   bool isPropertyImplicit(int propertyID) const;
 
-  bool setProperty(int propertyID, int value, bool important = false) {
-    return setProperty(propertyID, value, important, true);
-  }
+  bool setProperty(int propertyID, int value, bool important = false);
   bool setProperty(int propertyId,
                    double value,
                    CSSPrimitiveValue::UnitTypes unit,
-                   bool important = false) {
-    return setProperty(propertyId, value, unit, important, true);
-  }
-  bool setProperty(int propertyID,
-                   const String& value,
-                   bool important = false) {
-    return setProperty(propertyID, value, important, true);
-  }
+                   bool important = false);
+  bool setProperty(int propertyID, const String& value, bool important = false);
   void setProperty(const CSSProperty&, CSSProperty* slot = 0);
 
-  void removeProperty(int propertyID) {
-    removeProperty(propertyID, true, false);
-  }
-  String removeProperty(int propertyID, bool notifyChanged, bool returnText);
+  bool removeProperty(int propertyID, String* returnText = 0);
 
   // The following parses an entire new style declaration.
   void parseDeclaration(const String& styleDeclaration);
@@ -108,15 +90,12 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
 
   PassRefPtr<StylePropertySet> copyBlockProperties() const;
   void removeBlockProperties();
-  void removePropertiesInSet(const int* set, unsigned length) {
-    removePropertiesInSet(set, length, true);
-  }
+  bool removePropertiesInSet(const int* set, unsigned length);
 
   void merge(const StylePropertySet*, bool argOverridesOnConflict = true);
 
   void setStrictParsing(bool b) { m_strictParsing = b; }
   bool useStrictParsing() const { return m_strictParsing; }
-  bool isInlineStyleDeclaration() const { return m_isInlineStyleDeclaration; }
 
   void addSubresourceStyleURLs(ListHashSet<KURL>&);
 
@@ -130,37 +109,29 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   PassRefPtr<StylePropertySet> copyPropertiesInSet(const int* set,
                                                    unsigned length) const;
 
-  CSSRule* parentRuleInternal() const {
-    return m_parentIsElement ? 0 : m_parent.rule;
+  CSSStyleSheet* contextStyleSheet() const { return m_contextStyleSheet; }
+  void setContextStyleSheet(CSSStyleSheet* styleSheet) {
+    m_contextStyleSheet = styleSheet;
   }
-  void clearParentRule() {
-    ASSERT(!m_parentIsElement);
-    m_parent.rule = 0;
-  }
-
-  StyledElement* parentElement() const {
-    ASSERT(m_parentIsElement);
-    return m_parent.element;
-  }
-  void clearParentElement() {
-    ASSERT(m_parentIsElement);
-    m_parent.element = 0;
-  }
-
-  CSSStyleSheet* contextStyleSheet() const;
 
   String asText() const;
 
+  void clearParentRule(CSSRule* rule);
+  void clearParentElement(StyledElement* element);
+
   CSSStyleDeclaration* ensureCSSStyleDeclaration() const;
+  CSSStyleDeclaration* ensureRuleCSSStyleDeclaration(
+      const CSSRule* parentRule) const;
+  CSSStyleDeclaration* ensureInlineCSSStyleDeclaration(
+      const StyledElement* parentElement) const;
 
  private:
   StylePropertySet();
-  StylePropertySet(CSSRule* parentRule);
-  StylePropertySet(CSSRule* parentRule, const Vector<CSSProperty>&);
-  StylePropertySet(CSSRule* parentRule,
+  StylePropertySet(const Vector<CSSProperty>&);
+  StylePropertySet(CSSStyleSheet* parentStyleSheet);
+  StylePropertySet(CSSStyleSheet* parentStyleSheet,
                    const CSSProperty* const*,
                    int numProperties);
-  StylePropertySet(StyledElement*, bool isInlineStyle);
 
   void setNeedsStyleRecalc();
 
@@ -186,23 +157,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
     return getLayeredShorthandValue(properties, size);
   }
 
-  bool setProperty(int propertyID,
-                   int value,
-                   bool important,
-                   bool notifyChanged);
-  bool setProperty(int propertyId,
-                   double value,
-                   CSSPrimitiveValue::UnitTypes,
-                   bool important,
-                   bool notifyChanged);
-  bool setProperty(int propertyID,
-                   const String& value,
-                   bool important,
-                   bool notifyChanged);
-  bool removeShorthandProperty(int propertyID, bool notifyChanged);
-  bool removePropertiesInSet(const int* set,
-                             unsigned length,
-                             bool notifyChanged);
+  bool removeShorthandProperty(int propertyID);
   bool propertyMatches(const CSSProperty*) const;
 
   const CSSProperty* findPropertyWithId(int propertyId) const;
@@ -211,16 +166,9 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   Vector<CSSProperty, 4> m_properties;
 
   bool m_strictParsing : 1;
-  bool m_parentIsElement : 1;
-  bool m_isInlineStyleDeclaration : 1;
   mutable bool m_hasCSSOMWrapper : 1;
 
-  union Parent {
-    Parent(CSSRule* rule) : rule(rule) {}
-    Parent(StyledElement* element) : element(element) {}
-    CSSRule* rule;
-    StyledElement* element;
-  } m_parent;
+  CSSStyleSheet* m_contextStyleSheet;
 
   friend class PropertySetCSSStyleDeclaration;
 };
