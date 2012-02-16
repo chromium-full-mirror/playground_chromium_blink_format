@@ -767,11 +767,11 @@ void InlineFlowBox::placeBoxesInBlockDirection(
               (curr->logicalHeight() - rubyBase->logicalBottom()) +
               rubyBase->logicalHeight() -
               (rubyBase->lastRootBox() ? rubyBase->lastRootBox()->lineBottom()
-                                       : 0);
+                                       : zeroLayoutUnit);
           LayoutUnit topRubyBaseLeading =
               rubyBase->logicalTop() +
               (rubyBase->firstRootBox() ? rubyBase->firstRootBox()->lineTop()
-                                        : 0);
+                                        : zeroLayoutUnit);
           newLogicalTop += !renderer()->style()->isFlippedLinesWritingMode()
                                ? topRubyBaseLeading
                                : bottomRubyBaseLeading;
@@ -947,9 +947,9 @@ inline void InlineFlowBox::addBorderOutsetVisualOverflow(
                                               borderOutsetLogicalRight);
 
   LayoutUnit outsetLogicalLeft =
-      includeLogicalLeftEdge() ? borderOutsetLogicalLeft : 0;
+      includeLogicalLeftEdge() ? borderOutsetLogicalLeft : zeroLayoutUnit;
   LayoutUnit outsetLogicalRight =
-      includeLogicalRightEdge() ? borderOutsetLogicalRight : 0;
+      includeLogicalRightEdge() ? borderOutsetLogicalRight : zeroLayoutUnit;
 
   LayoutUnit logicalLeftVisualOverflow = min(
       pixelSnappedLogicalLeft() - outsetLogicalLeft, logicalVisualOverflow.x());
@@ -1394,8 +1394,10 @@ void InlineFlowBox::paintFillLayer(const PaintInfo& paintInfo,
       for (InlineFlowBox* curr = this; curr; curr = curr->prevLineBox())
         totalLogicalWidth += curr->logicalWidth();
     }
-    LayoutUnit stripX = rect.x() - (isHorizontal() ? logicalOffsetOnLine : 0);
-    LayoutUnit stripY = rect.y() - (isHorizontal() ? 0 : logicalOffsetOnLine);
+    LayoutUnit stripX =
+        rect.x() - (isHorizontal() ? logicalOffsetOnLine : zeroLayoutUnit);
+    LayoutUnit stripY =
+        rect.y() - (isHorizontal() ? zeroLayoutUnit : logicalOffsetOnLine);
     LayoutUnit stripWidth = isHorizontal() ? totalLogicalWidth : width();
     LayoutUnit stripHeight = isHorizontal() ? height() : totalLogicalWidth;
 
@@ -1553,10 +1555,12 @@ void InlineFlowBox::paintBoxDecorations(PaintInfo& paintInfo,
         LayoutUnit totalLogicalWidth = logicalOffsetOnLine;
         for (InlineFlowBox* curr = this; curr; curr = curr->nextLineBox())
           totalLogicalWidth += curr->logicalWidth();
-        LayoutUnit stripX = adjustedPaintoffset.x() -
-                            (isHorizontal() ? logicalOffsetOnLine : 0);
-        LayoutUnit stripY = adjustedPaintoffset.y() -
-                            (isHorizontal() ? 0 : logicalOffsetOnLine);
+        LayoutUnit stripX =
+            adjustedPaintoffset.x() -
+            (isHorizontal() ? logicalOffsetOnLine : zeroLayoutUnit);
+        LayoutUnit stripY =
+            adjustedPaintoffset.y() -
+            (isHorizontal() ? zeroLayoutUnit : logicalOffsetOnLine);
         LayoutUnit stripWidth =
             isHorizontal() ? totalLogicalWidth : frameRect.width();
         LayoutUnit stripHeight =
@@ -1641,10 +1645,10 @@ void InlineFlowBox::paintMask(PaintInfo& paintInfo,
     LayoutUnit totalLogicalWidth = logicalOffsetOnLine;
     for (InlineFlowBox* curr = this; curr; curr = curr->nextLineBox())
       totalLogicalWidth += curr->logicalWidth();
-    LayoutUnit stripX =
-        adjustedPaintOffset.x() - (isHorizontal() ? logicalOffsetOnLine : 0);
-    LayoutUnit stripY =
-        adjustedPaintOffset.y() - (isHorizontal() ? 0 : logicalOffsetOnLine);
+    LayoutUnit stripX = adjustedPaintOffset.x() -
+                        (isHorizontal() ? logicalOffsetOnLine : zeroLayoutUnit);
+    LayoutUnit stripY = adjustedPaintOffset.y() -
+                        (isHorizontal() ? zeroLayoutUnit : logicalOffsetOnLine);
     LayoutUnit stripWidth =
         isHorizontal() ? totalLogicalWidth : frameRect.width();
     LayoutUnit stripHeight =
@@ -1757,7 +1761,7 @@ LayoutUnit InlineFlowBox::computeOverAnnotationAdjustment(
         LayoutUnit topOfFirstRubyTextLine =
             rubyText->logicalTop() + (rubyText->firstRootBox()
                                           ? rubyText->firstRootBox()->lineTop()
-                                          : 0);
+                                          : zeroLayoutUnit);
         if (topOfFirstRubyTextLine >= 0)
           continue;
         topOfFirstRubyTextLine += curr->logicalTop();

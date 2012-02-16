@@ -1715,11 +1715,11 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
       top - (lastline.isEmpty() || thisline.x() < lastline.x() ||
                      (lastline.maxX() - 1) <= thisline.x()
                  ? outlineWidth
-                 : 0),
+                 : zeroLayoutUnit),
       left, bottom + (nextline.isEmpty() || thisline.x() <= nextline.x() ||
                               (nextline.maxX() - 1) <= thisline.x()
                           ? outlineWidth
-                          : 0),
+                          : zeroLayoutUnit),
       BSLeft, outlineColor, outlineStyle,
       (lastline.isEmpty() || thisline.x() < lastline.x() ||
                (lastline.maxX() - 1) <= thisline.x()
@@ -1737,12 +1737,12 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
       top - (lastline.isEmpty() || lastline.maxX() < thisline.maxX() ||
                      (thisline.maxX() - 1) <= lastline.x()
                  ? outlineWidth
-                 : 0),
+                 : zeroLayoutUnit),
       right + outlineWidth,
       bottom + (nextline.isEmpty() || nextline.maxX() <= thisline.maxX() ||
                         (thisline.maxX() - 1) <= nextline.x()
                     ? outlineWidth
-                    : 0),
+                    : zeroLayoutUnit),
       BSRight, outlineColor, outlineStyle,
       (lastline.isEmpty() || lastline.maxX() < thisline.maxX() ||
                (thisline.maxX() - 1) <= lastline.x()

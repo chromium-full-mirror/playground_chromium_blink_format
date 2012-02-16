@@ -1895,8 +1895,9 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
           String::number(renderer->marginRight() / zoomFactor) + "px", false);
     }
     LayoutUnit baseWidth =
-        renderer->width() -
-        (isBoxSizingBorder ? 0 : renderer->borderAndPaddingWidth());
+        renderer->width() - (isBoxSizingBorder
+                                 ? zeroLayoutUnit
+                                 : renderer->borderAndPaddingWidth());
     baseWidth = baseWidth / zoomFactor;
     styleDeclaration->setProperty(
         CSSPropertyWidth, String::number(baseWidth + difference.width()) + "px",
@@ -1915,8 +1916,9 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
           String::number(renderer->marginBottom() / zoomFactor) + "px", false);
     }
     LayoutUnit baseHeight =
-        renderer->height() -
-        (isBoxSizingBorder ? 0 : renderer->borderAndPaddingHeight());
+        renderer->height() - (isBoxSizingBorder
+                                  ? zeroLayoutUnit
+                                  : renderer->borderAndPaddingHeight());
     baseHeight = baseHeight / zoomFactor;
     styleDeclaration->setProperty(
         CSSPropertyHeight,

@@ -343,7 +343,7 @@ class RenderBlock : public RenderBox {
   LayoutRect columnRectAt(ColumnInfo*, unsigned) const;
 
   LayoutUnit paginationStrut() const {
-    return m_rareData ? m_rareData->m_paginationStrut : 0;
+    return m_rareData ? m_rareData->m_paginationStrut : zeroLayoutUnit;
   }
   void setPaginationStrut(LayoutUnit);
 
@@ -351,8 +351,8 @@ class RenderBlock : public RenderBox {
   // the page progression
   // direction (so an x-offset in vertical text and a y-offset for horizontal
   // text).
-  int pageLogicalOffset() const {
-    return m_rareData ? m_rareData->m_pageLogicalOffset : 0;
+  LayoutUnit pageLogicalOffset() const {
+    return m_rareData ? m_rareData->m_pageLogicalOffset : zeroLayoutUnit;
   }
   void setPageLogicalOffset(int);
 

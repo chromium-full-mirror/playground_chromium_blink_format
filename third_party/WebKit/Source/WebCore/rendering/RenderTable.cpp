@@ -292,8 +292,9 @@ LayoutUnit RenderTable::convertStyleLogicalWidthToComputedWidth(
   if (isCSSTable && styleLogicalWidth.isFixed() &&
       styleLogicalWidth.isPositive()) {
     recalcBordersInRowDirection();
-    borders = borderStart() + borderEnd() +
-              (collapseBorders() ? 0 : paddingStart() + paddingEnd());
+    borders =
+        borderStart() + borderEnd() +
+        (collapseBorders() ? zeroLayoutUnit : paddingStart() + paddingEnd());
   }
   return styleLogicalWidth.calcMinValue(availableWidth) + borders;
 }
@@ -402,9 +403,9 @@ void RenderTable::layout() {
   }
 
   LayoutUnit borderAndPaddingBefore =
-      borderBefore() + (collapsing ? 0 : paddingBefore());
+      borderBefore() + (collapsing ? zeroLayoutUnit : paddingBefore());
   LayoutUnit borderAndPaddingAfter =
-      borderAfter() + (collapsing ? 0 : paddingAfter());
+      borderAfter() + (collapsing ? zeroLayoutUnit : paddingAfter());
 
   setLogicalHeight(logicalHeight() + borderAndPaddingBefore);
 
@@ -418,7 +419,7 @@ void RenderTable::layout() {
     // do not.
     LayoutUnit borders = node() && node()->hasTagName(tableTag)
                              ? (borderAndPaddingBefore + borderAndPaddingAfter)
-                             : 0;
+                             : zeroLayoutUnit;
     computedLogicalHeight = logicalHeightLength.value() - borders;
   } else if (logicalHeightLength.isPercent())
     computedLogicalHeight = computePercentageLogicalHeight(logicalHeightLength);

@@ -207,13 +207,13 @@ class RenderBox : public RenderBoxModelObject {
     return m_overflow ? m_overflow->visualOverflowRect() : borderBoxRect();
   }
   LayoutUnit minYVisualOverflow() const {
-    return m_overflow ? m_overflow->minYVisualOverflow() : 0;
+    return m_overflow ? m_overflow->minYVisualOverflow() : zeroLayoutUnit;
   }
   LayoutUnit maxYVisualOverflow() const {
     return m_overflow ? m_overflow->maxYVisualOverflow() : height();
   }
   LayoutUnit minXVisualOverflow() const {
-    return m_overflow ? m_overflow->minXVisualOverflow() : 0;
+    return m_overflow ? m_overflow->minXVisualOverflow() : zeroLayoutUnit;
   }
   LayoutUnit maxXVisualOverflow() const {
     return m_overflow ? m_overflow->maxXVisualOverflow() : width();
@@ -437,7 +437,7 @@ class RenderBox : public RenderBoxModelObject {
       RenderBoxRegionInfoFlags = CacheRenderBoxRegionInfo) const;
   void computeLogicalWidthInRegion(
       RenderRegion* = 0,
-      LayoutUnit offsetFromLogicalTopOfFirstPage = 0);
+      LayoutUnit offsetFromLogicalTopOfFirstPage = zeroLayoutUnit);
 
   bool stretchesToViewport() const {
     return document()->inQuirksMode() && style()->logicalHeight().isAuto() &&

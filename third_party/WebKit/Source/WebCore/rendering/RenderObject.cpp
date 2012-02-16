@@ -1575,8 +1575,8 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
     style()->getBoxShadowHorizontalExtent(shadowLeft, shadowRight);
 
     LayoutUnit borderRight =
-        isBox() ? toRenderBox(this)->borderRight() : LayoutUnit(0);
-    LayoutUnit boxWidth = isBox() ? toRenderBox(this)->width() : LayoutUnit(0);
+        isBox() ? toRenderBox(this)->borderRight() : zeroLayoutUnit;
+    LayoutUnit boxWidth = isBox() ? toRenderBox(this)->width() : zeroLayoutUnit;
     LayoutUnit borderWidth =
         max<LayoutUnit>(
             -outlineStyle->outlineOffset(),
@@ -1604,9 +1604,9 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
     style()->getBoxShadowVerticalExtent(shadowTop, shadowBottom);
 
     LayoutUnit borderBottom =
-        isBox() ? toRenderBox(this)->borderBottom() : LayoutUnit(0);
+        isBox() ? toRenderBox(this)->borderBottom() : zeroLayoutUnit;
     LayoutUnit boxHeight =
-        isBox() ? toRenderBox(this)->height() : LayoutUnit(0);
+        isBox() ? toRenderBox(this)->height() : zeroLayoutUnit;
     LayoutUnit borderHeight =
         max<LayoutUnit>(
             -outlineStyle->outlineOffset(),

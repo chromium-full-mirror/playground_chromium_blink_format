@@ -1317,11 +1317,11 @@ class LineLayoutState {
                                  LayoutUnit paginationDelta = 0) {
     m_usesRepaintBounds = true;
     m_repaintLogicalTop =
-        min(m_repaintLogicalTop,
-            box->logicalTopVisualOverflow() + min(paginationDelta, 0));
+        min(m_repaintLogicalTop, box->logicalTopVisualOverflow() +
+                                     min(paginationDelta, zeroLayoutUnit));
     m_repaintLogicalBottom =
-        max(m_repaintLogicalBottom,
-            box->logicalBottomVisualOverflow() + max(paginationDelta, 0));
+        max(m_repaintLogicalBottom, box->logicalBottomVisualOverflow() +
+                                        max(paginationDelta, zeroLayoutUnit));
   }
 
   bool endLineMatched() const { return m_endLineMatched; }
@@ -3268,7 +3268,7 @@ end:
 }
 
 void RenderBlock::addOverflowFromInlineChildren() {
-  LayoutUnit endPadding = hasOverflowClip() ? paddingEnd() : 0;
+  LayoutUnit endPadding = hasOverflowClip() ? paddingEnd() : zeroLayoutUnit;
   // FIXME: Need to find another way to do this, since scrollbars could show
   // when we don't want them to.
   if (hasOverflowClip() && !endPadding && node() &&

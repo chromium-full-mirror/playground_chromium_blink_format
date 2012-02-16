@@ -513,7 +513,7 @@ int RenderListBox::listIndexAtOffset(const LayoutSize& offset) {
       offset.height() > height() - paddingBottom() - borderBottom())
     return -1;
 
-  LayoutUnit scrollbarWidth = m_vBar ? m_vBar->width() : LayoutUnit(0);
+  int scrollbarWidth = m_vBar ? m_vBar->width() : 0;
   if (offset.width() < borderLeft() + paddingLeft() ||
       offset.width() >
           width() - borderRight() - paddingRight() - scrollbarWidth)
@@ -684,8 +684,7 @@ LayoutUnit RenderListBox::itemHeight() const {
 }
 
 int RenderListBox::verticalScrollbarWidth() const {
-  return m_vBar && !m_vBar->isOverlayScrollbar() ? m_vBar->width()
-                                                 : LayoutUnit(0);
+  return m_vBar && !m_vBar->isOverlayScrollbar() ? m_vBar->width() : 0;
 }
 
 // FIXME: We ignore padding in the vertical direction as far as these values are
