@@ -3898,17 +3898,17 @@ MacroAssemblerCodeRef JITThunks::ctiStub(JSGlobalData* globalData,
 NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
                                               NativeFunction function,
                                               NativeFunction constructor) {
-  std::pair<HostFunctionStubMap::iterator, bool> entry =
-      m_hostFunctionStubMap->add(function, Weak<NativeExecutable>());
-  if (!*entry.first->second)
-    entry.first->second.set(
+  std::pair<HostFunctionStubMap::iterator, bool> result =
+      m_hostFunctionStubMap->add(function, PassWeak<NativeExecutable>());
+  if (!result.first->second)
+    result.first->second = PassWeak<NativeExecutable>(
         *globalData,
         NativeExecutable::create(
             *globalData, JIT::compileCTINativeCall(globalData, function),
             function, MacroAssemblerCodeRef::createSelfManagedCodeRef(
                           ctiNativeConstruct()),
             constructor, NoIntrinsic));
-  return entry.first->second.get();
+  return result.first->second.get();
 }
 
 NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
@@ -3916,7 +3916,7 @@ NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
                                               ThunkGenerator generator,
                                               Intrinsic intrinsic) {
   std::pair<HostFunctionStubMap::iterator, bool> entry =
-      m_hostFunctionStubMap->add(function, Weak<NativeExecutable>());
+      m_hostFunctionStubMap->add(function, PassWeak<NativeExecutable>());
   if (!*entry.first->second) {
     MacroAssemblerCodeRef code;
     if (generator) {
@@ -3926,12 +3926,12 @@ NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
         code = MacroAssemblerCodeRef();
     } else
       code = JIT::compileCTINativeCall(globalData, function);
-    entry.first->second.set(*globalData,
-                            NativeExecutable::create(
-                                *globalData, code, function,
-                                MacroAssemblerCodeRef::createSelfManagedCodeRef(
-                                    ctiNativeConstruct()),
-                                callHostFunctionAsConstructor, intrinsic));
+    entry.first->second = PassWeak<NativeExecutable>(
+        *globalData, NativeExecutable::create(
+                         *globalData, code, function,
+                         MacroAssemblerCodeRef::createSelfManagedCodeRef(
+                             ctiNativeConstruct()),
+                         callHostFunctionAsConstructor, intrinsic));
   }
   return entry.first->second.get();
 }

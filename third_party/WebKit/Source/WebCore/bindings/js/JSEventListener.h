@@ -58,7 +58,7 @@ class JSEventListener : public EventListener {
 
   JSC::JSObject* wrapper() const { return m_wrapper.get(); }
   void setWrapper(JSC::JSGlobalData& globalData, JSC::JSObject* wrapper) const {
-    m_wrapper.set(globalData, wrapper, 0);
+    m_wrapper = JSC::PassWeak<JSC::JSObject>(globalData, wrapper, 0);
   }
 
  private:

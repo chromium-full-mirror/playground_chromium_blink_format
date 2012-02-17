@@ -263,7 +263,7 @@ JSObject* OpaqueJSClass::prototype(ExecState* exec) {
 
   if (!jsClassData.cachedPrototype) {
     // Recursive, but should be good enough for our purposes
-    jsClassData.cachedPrototype.set(
+    jsClassData.cachedPrototype = PassWeak<JSObject>(
         exec->globalData(),
         JSCallbackObject<JSNonFinalObject>::create(
             exec, exec->lexicalGlobalObject(),

@@ -55,8 +55,8 @@ JSValue jsStringSlowCase(ExecState* exec,
   JSString* wrapper = jsString(exec, UString(stringImpl));
   stringCache.add(
       stringImpl,
-      Weak<JSString>(exec->globalData(), wrapper,
-                     currentWorld(exec)->stringWrapperOwner(), stringImpl));
+      PassWeak<JSString>(exec->globalData(), wrapper,
+                         currentWorld(exec)->stringWrapperOwner(), stringImpl));
   return wrapper;
 }
 
