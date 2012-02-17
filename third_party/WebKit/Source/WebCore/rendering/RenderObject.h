@@ -988,6 +988,7 @@ class RenderObject : public CachedImageClient {
   // doing unnecessary work.
   bool documentBeingDestroyed() const;
 
+  void destroyAndCleanupAnonymousWrappers();
   virtual void destroy();
 
   // Virtual function helpers for the deprecated Flexible Box Layout (display:
