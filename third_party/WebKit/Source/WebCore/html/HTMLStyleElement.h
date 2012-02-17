@@ -81,7 +81,9 @@ class HTMLStyleElement : public HTMLElement, private StyleElement {
   void registerWithScopingNode();
   void unregisterWithScopingNode();
 
+#if ENABLE(STYLE_SCOPED)
   bool m_isRegisteredWithScopingNode;
+#endif
 };
 
 }  // namespace
