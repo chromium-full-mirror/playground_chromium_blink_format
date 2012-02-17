@@ -90,7 +90,7 @@ void TextureMapperTiledBackingStore::createOrDestroyTilesIfNeeded(
 
   Vector<FloatRect> tileRectsToAdd;
   Vector<int> tileIndicesToRemove;
-  static const int TileEraseThreshold = 6;
+  static const size_t TileEraseThreshold = 6;
 
   // This method recycles tiles. We check which tiles we need to add, which to
   // remove, and use as many
