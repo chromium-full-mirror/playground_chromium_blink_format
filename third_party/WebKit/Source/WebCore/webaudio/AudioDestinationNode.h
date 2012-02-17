@@ -55,8 +55,6 @@ class AudioDestinationNode : public AudioNode, public AudioSourceProvider {
     return currentSampleFrame() / static_cast<double>(sampleRate());
   }
 
-  virtual float sampleRate() const = 0;
-
   virtual unsigned numberOfChannels() const {
     return 2;
   }  // FIXME: update when multi-channel (more than stereo) is supported

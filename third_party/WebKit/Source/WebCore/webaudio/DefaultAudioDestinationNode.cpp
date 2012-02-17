@@ -36,9 +36,7 @@
 namespace WebCore {
 
 DefaultAudioDestinationNode::DefaultAudioDestinationNode(AudioContext* context)
-    : AudioDestinationNode(context, AudioDestination::hardwareSampleRate()) {
-  initialize();
-}
+    : AudioDestinationNode(context, AudioDestination::hardwareSampleRate()) {}
 
 DefaultAudioDestinationNode::~DefaultAudioDestinationNode() {
   uninitialize();

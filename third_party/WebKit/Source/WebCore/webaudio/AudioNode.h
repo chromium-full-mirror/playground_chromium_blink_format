@@ -134,7 +134,7 @@ class AudioNode {
                ExceptionCode&);
   void disconnect(unsigned outputIndex, ExceptionCode&);
 
-  float sampleRate() const { return m_sampleRate; }
+  virtual float sampleRate() const { return m_sampleRate; }
 
   // processIfNecessary() is called by our output(s) when the rendering graph
   // needs this AudioNode to process.
