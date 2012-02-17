@@ -210,10 +210,6 @@ static const HashTableValue JSTestObjTableValues[] = {
          jsTestObjWithScriptArgumentsAndCallStackAttribute),
      (intptr_t)setJSTestObjWithScriptArgumentsAndCallStackAttribute,
      NoIntrinsic},
-    {"scriptStringAttr", DontDelete | ReadOnly,
-     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
-         jsTestObjScriptStringAttr),
-     (intptr_t)0, NoIntrinsic},
 #if ENABLE(Condition1)
     {"conditionalAttr1", DontDelete,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
@@ -1158,16 +1154,6 @@ JSValue jsTestObjWithScriptArgumentsAndCallStackAttribute(ExecState* exec,
   JSValue result = toJS(
       exec, castedThis->globalObject(),
       WTF::getPtr(impl->withScriptArgumentsAndCallStackAttribute(callStack)));
-  return result;
-}
-
-JSValue jsTestObjScriptStringAttr(ExecState* exec,
-                                  JSValue slotBase,
-                                  const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
-  UNUSED_PARAM(exec);
-  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  JSValue result = jsOwnedStringOrNull(exec, impl->scriptStringAttr());
   return result;
 }
 

@@ -1285,14 +1285,6 @@ void webkit_dom_test_obj_set_with_script_execution_context_and_script_state_with
       converted_value);
 }
 
-gchar* webkit_dom_test_obj_get_script_string_attr(WebKitDOMTestObj* self) {
-  g_return_val_if_fail(self, 0);
-  WebCore::JSMainThreadNullState state;
-  WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(item->scriptStringAttr());
-  return res;
-}
-
 glong webkit_dom_test_obj_get_conditional_attr1(WebKitDOMTestObj* self) {
 #if ENABLE(Condition1)
   g_return_val_if_fail(self, 0);
@@ -1514,7 +1506,6 @@ enum {
   PROP_WITH_SCRIPT_EXECUTION_CONTEXT_AND_SCRIPT_STATE_ATTRIBUTE_RAISES,
   PROP_WITH_SCRIPT_EXECUTION_CONTEXT_AND_SCRIPT_STATE_WITH_SPACES_ATTRIBUTE,
   PROP_WITH_SCRIPT_ARGUMENTS_AND_CALL_STACK_ATTRIBUTE,
-  PROP_SCRIPT_STRING_ATTR,
 #if ENABLE(Condition1)
   PROP_CONDITIONAL_ATTR1,
 #endif /* ENABLE(Condition1) */
@@ -1869,11 +1860,6 @@ static void webkit_dom_test_obj_get_property(GObject* object,
       RefPtr<WebCore::TestObj> ptr =
           coreSelf->withScriptArgumentsAndCallStackAttribute();
       g_value_set_object(value, WebKit::kit(ptr.get()));
-      break;
-    }
-    case PROP_SCRIPT_STRING_ATTR: {
-      g_value_take_string(value,
-                          convertToUTF8String(coreSelf->scriptStringAttr()));
       break;
     }
 #if ENABLE(Condition1)
@@ -2364,16 +2350,6 @@ static void webkit_dom_test_obj_class_init(
                                           stuff here */
                           WEBKIT_TYPE_DOM_TEST_OBJ, /* gobject type */
                           WEBKIT_PARAM_READWRITE));
-  g_object_class_install_property(
-      gobjectClass, PROP_SCRIPT_STRING_ATTR,
-      g_param_spec_string(
-          "script-string-attr",          /* name */
-          "test_obj_script-string-attr", /* short description */
-          "read-only  gchar* TestObj.script-string-attr", /* longer - could do
-                                                             with some extra doc
-                                                             stuff here */
-          "",                                             /* default */
-          WEBKIT_PARAM_READABLE));
 #if ENABLE(Condition1)
   g_object_class_install_property(
       gobjectClass, PROP_CONDITIONAL_ATTR1,
