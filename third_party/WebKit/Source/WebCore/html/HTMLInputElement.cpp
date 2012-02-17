@@ -1025,13 +1025,6 @@ void HTMLInputElement::setValue(const String& value,
   if (!valueChanged)
     return;
 
-  if (eventBehavior != DispatchNoEvent)
-    m_inputType->dispatchChangeEventInResponseToSetValue();
-
-  // FIXME: Why do we do this when eventBehavior == DispatchNoEvent
-  if (isTextField() && (!focused() || eventBehavior == DispatchNoEvent))
-    setTextAsOfLastFormControlChangeEvent(value);
-
   notifyFormStateChanged();
 }
 

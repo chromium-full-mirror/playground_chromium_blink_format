@@ -77,7 +77,6 @@ class TextFieldInputType : public InputType {
   virtual void setValue(const String&,
                         bool valueChanged,
                         TextFieldEventBehavior) OVERRIDE;
-  virtual void dispatchChangeEventInResponseToSetValue() OVERRIDE;
   virtual String sanitizeValue(const String&) const OVERRIDE;
   virtual bool shouldRespectListAttribute() OVERRIDE;
   virtual HTMLElement* placeholderElement() const OVERRIDE;

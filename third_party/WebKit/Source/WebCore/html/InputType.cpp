@@ -452,14 +452,12 @@ bool InputType::storesValueSeparateFromAttribute() {
 }
 
 void InputType::setValue(const String& sanitizedValue,
-                         bool,
+                         bool valueChanged,
                          TextFieldEventBehavior eventBehavior) {
   element()->setValueInternal(sanitizedValue, eventBehavior);
   element()->setNeedsStyleRecalc();
-}
-
-void InputType::dispatchChangeEventInResponseToSetValue() {
-  element()->dispatchFormControlChangeEvent();
+  if (valueChanged && eventBehavior != DispatchNoEvent)
+    element()->dispatchFormControlChangeEvent();
 }
 
 bool InputType::canSetValue(const String&) {
