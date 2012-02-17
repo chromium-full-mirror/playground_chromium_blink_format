@@ -347,6 +347,7 @@ void SVGFontFaceElement::insertedIntoDocument() {
 void SVGFontFaceElement::removedFromDocument() {
   removeFromMappedElementSheet();
   SVGElement::removedFromDocument();
+  m_fontFaceRule->declaration()->parseDeclaration(emptyString());
 }
 
 void SVGFontFaceElement::childrenChanged(bool changedByParser,
