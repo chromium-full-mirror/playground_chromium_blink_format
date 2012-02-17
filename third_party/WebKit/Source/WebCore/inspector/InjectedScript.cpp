@@ -43,12 +43,6 @@
 #include "PlatformString.h"
 #include "ScriptFunctionCall.h"
 
-using WebCore::TypeBuilder::Array;
-using WebCore::TypeBuilder::Debugger::CallFrame;
-using WebCore::TypeBuilder::Runtime::PropertyDescriptor;
-using WebCore::TypeBuilder::Debugger::FunctionDetails;
-using WebCore::TypeBuilder::Runtime::RemoteObject;
-
 namespace WebCore {
 
 InjectedScript::InjectedScript() : m_inspectedStateAccessCheck(0) {}
@@ -95,7 +89,7 @@ void InjectedScript::evaluateOnCallFrame(ErrorString* errorString,
                                          const String& objectGroup,
                                          bool includeCommandLineAPI,
                                          bool returnByValue,
-                                         RefPtr<RemoteObject>* result,
+                                         RefPtr<InspectorObject>* result,
                                          bool* wasThrown) {
   ScriptFunctionCall function(m_injectedScriptObject, "evaluateOnCallFrame");
   function.appendArgument(callFrames);
@@ -104,14 +98,12 @@ void InjectedScript::evaluateOnCallFrame(ErrorString* errorString,
   function.appendArgument(objectGroup);
   function.appendArgument(includeCommandLineAPI);
   function.appendArgument(returnByValue);
-  RefPtr<InspectorObject> resultRaw;
-  makeEvalCall(errorString, function, &resultRaw, wasThrown);
-  *result = RemoteObject::runtimeCast(resultRaw);
+  makeEvalCall(errorString, function, result, wasThrown);
 }
 
 void InjectedScript::getFunctionDetails(ErrorString* errorString,
                                         const String& functionId,
-                                        RefPtr<FunctionDetails>* result) {
+                                        RefPtr<InspectorObject>* result) {
   ScriptFunctionCall function(m_injectedScriptObject, "getFunctionDetails");
   function.appendArgument(functionId);
   RefPtr<InspectorValue> resultValue;
@@ -121,7 +113,7 @@ void InjectedScript::getFunctionDetails(ErrorString* errorString,
       *errorString = "Internal error";
     return;
   }
-  *result = FunctionDetails::runtimeCast(resultValue);
+  *result = resultValue->asObject();
 }
 
 void InjectedScript::getProperties(ErrorString* errorString,
@@ -138,7 +130,7 @@ void InjectedScript::getProperties(ErrorString* errorString,
     *errorString = "Internal error";
     return;
   }
-  *properties = Array<PropertyDescriptor>::runtimeCast(result);
+  *properties = result->asArray();
 }
 
 Node* InjectedScript::nodeForObjectId(const String& objectId) {
@@ -163,7 +155,7 @@ void InjectedScript::releaseObject(const String& objectId) {
 }
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-PassRefPtr<Array<CallFrame>> InjectedScript::wrapCallFrames(
+PassRefPtr<InspectorArray> InjectedScript::wrapCallFrames(
     const ScriptValue& callFrames) {
   ASSERT(!hasNoValue());
   ScriptFunctionCall function(m_injectedScriptObject, "wrapCallFrames");
@@ -175,8 +167,8 @@ PassRefPtr<Array<CallFrame>> InjectedScript::wrapCallFrames(
   RefPtr<InspectorValue> result =
       callFramesValue.toInspectorValue(m_injectedScriptObject.scriptState());
   if (result->type() == InspectorValue::TypeArray)
-    return Array<CallFrame>::runtimeCast(result);
-  return Array<CallFrame>::create();
+    return result->asArray();
+  return InspectorArray::create();
 }
 #endif
 
