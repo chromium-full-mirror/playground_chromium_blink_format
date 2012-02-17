@@ -2967,6 +2967,11 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
       ApplyPropertyDefault<LineSnap, &RenderStyle::lineSnap, LineSnap,
                            &RenderStyle::setLineSnap, LineSnap,
                            &RenderStyle::initialLineSnap>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitLineAlign,
+      ApplyPropertyDefault<LineAlign, &RenderStyle::lineAlign, LineAlign,
+                           &RenderStyle::setLineAlign, LineAlign,
+                           &RenderStyle::initialLineAlign>::createHandler());
 
   setPropertyHandler(
       CSSPropertyWebkitTextCombine,

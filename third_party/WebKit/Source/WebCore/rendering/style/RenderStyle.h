@@ -1373,6 +1373,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   LineSnap lineSnap() const {
     return static_cast<LineSnap>(rareInheritedData->m_lineSnap);
   }
+  LineAlign lineAlign() const {
+    return static_cast<LineAlign>(rareInheritedData->m_lineAlign);
+  }
 
   WrapFlow wrapFlow() const {
     return static_cast<WrapFlow>(rareNonInheritedData->m_wrapFlow);
@@ -2188,6 +2191,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setLineSnap(LineSnap lineSnap) {
     SET_VAR(rareInheritedData, m_lineSnap, lineSnap);
   }
+  void setLineAlign(LineAlign lineAlign) {
+    SET_VAR(rareInheritedData, m_lineAlign, lineAlign);
+  }
 
   void setFlowThread(const AtomicString& flowThread) {
     SET_VAR(rareNonInheritedData, m_flowThread, flowThread);
@@ -2666,6 +2672,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   static const AtomicString& initialLineGrid() { return nullAtom; }
   static LineSnap initialLineSnap() { return LineSnapNone; }
+  static LineAlign initialLineAlign() { return LineAlignNone; }
 
   static const AtomicString& initialFlowThread() { return nullAtom; }
   static const AtomicString& initialRegionThread() { return nullAtom; }

@@ -54,7 +54,8 @@ StyleRareInheritedData::StyleRareInheritedData()
       textEmphasisPosition(TextEmphasisPositionOver),
       m_lineBoxContain(RenderStyle::initialLineBoxContain()),
       m_imageRendering(RenderStyle::initialImageRendering()),
-      m_lineSnap(RenderStyle::initialLineSnap())
+      m_lineSnap(RenderStyle::initialLineSnap()),
+      m_lineAlign(RenderStyle::initialLineAlign())
 #if ENABLE(OVERFLOW_SCROLLING)
       ,
       useTouchOverflowScrolling(RenderStyle::initialUseTouchOverflowScrolling())
@@ -105,7 +106,8 @@ StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
       textEmphasisPosition(o.textEmphasisPosition),
       m_lineBoxContain(o.m_lineBoxContain),
       m_imageRendering(o.m_imageRendering),
-      m_lineSnap(o.m_lineSnap)
+      m_lineSnap(o.m_lineSnap),
+      m_lineAlign(o.m_lineAlign)
 #if ENABLE(OVERFLOW_SCROLLING)
       ,
       useTouchOverflowScrolling(o.useTouchOverflowScrolling)
@@ -170,7 +172,7 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
          textEmphasisCustomMark == o.textEmphasisCustomMark &&
          QuotesData::equal(quotes.get(), o.quotes.get()) &&
          m_lineGrid == o.m_lineGrid && m_imageRendering == o.m_imageRendering &&
-         m_lineSnap == o.m_lineSnap;
+         m_lineSnap == o.m_lineSnap && m_lineAlign == o.m_lineAlign;
 }
 
 bool StyleRareInheritedData::shadowDataEquivalent(

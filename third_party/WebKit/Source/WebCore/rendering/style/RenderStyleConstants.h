@@ -552,6 +552,8 @@ enum ColumnAxis { HorizontalColumnAxis, VerticalColumnAxis, AutoColumnAxis };
 
 enum LineSnap { LineSnapNone, LineSnapBaseline, LineSnapContain };
 
+enum LineAlign { LineAlignNone, LineAlignEdges };
+
 enum WrapFlow {
   WrapFlowAuto,
   WrapFlowBoth,

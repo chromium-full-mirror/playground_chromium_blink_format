@@ -152,20 +152,20 @@ static const int computedProperties[] = {
     CSSPropertyWebkitHighlight, CSSPropertyWebkitHyphenateCharacter,
     CSSPropertyWebkitHyphenateLimitAfter, CSSPropertyWebkitHyphenateLimitBefore,
     CSSPropertyWebkitHyphenateLimitLines, CSSPropertyWebkitHyphens,
-    CSSPropertyWebkitLineBoxContain, CSSPropertyWebkitLineBreak,
-    CSSPropertyWebkitLineClamp, CSSPropertyWebkitLineGrid,
-    CSSPropertyWebkitLineSnap, CSSPropertyWebkitLocale,
-    CSSPropertyWebkitMarginBeforeCollapse, CSSPropertyWebkitMarginAfterCollapse,
-    CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
-    CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
-    CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskBoxImage,
-    CSSPropertyWebkitMaskBoxImageOutset, CSSPropertyWebkitMaskBoxImageRepeat,
-    CSSPropertyWebkitMaskBoxImageSlice, CSSPropertyWebkitMaskBoxImageSource,
-    CSSPropertyWebkitMaskBoxImageWidth, CSSPropertyWebkitMaskClip,
-    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
-    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
-    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
-    CSSPropertyWebkitNbspMode,
+    CSSPropertyWebkitLineAlign, CSSPropertyWebkitLineBoxContain,
+    CSSPropertyWebkitLineBreak, CSSPropertyWebkitLineClamp,
+    CSSPropertyWebkitLineGrid, CSSPropertyWebkitLineSnap,
+    CSSPropertyWebkitLocale, CSSPropertyWebkitMarginBeforeCollapse,
+    CSSPropertyWebkitMarginAfterCollapse, CSSPropertyWebkitMarqueeDirection,
+    CSSPropertyWebkitMarqueeIncrement, CSSPropertyWebkitMarqueeRepetition,
+    CSSPropertyWebkitMarqueeStyle, CSSPropertyWebkitMaskAttachment,
+    CSSPropertyWebkitMaskBoxImage, CSSPropertyWebkitMaskBoxImageOutset,
+    CSSPropertyWebkitMaskBoxImageRepeat, CSSPropertyWebkitMaskBoxImageSlice,
+    CSSPropertyWebkitMaskBoxImageSource, CSSPropertyWebkitMaskBoxImageWidth,
+    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
+    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
+    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
+    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
 #if ENABLE(OVERFLOW_SCROLLING)
     CSSPropertyWebkitOverflowScrolling,
 #endif
@@ -2554,6 +2554,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
                                        CSSPrimitiveValue::CSS_STRING);
     case CSSPropertyWebkitLineSnap:
       return CSSPrimitiveValue::create(style->lineSnap());
+    case CSSPropertyWebkitLineAlign:
+      return CSSPrimitiveValue::create(style->lineAlign());
     case CSSPropertyWebkitWritingMode:
       return cssValuePool->createValue(style->writingMode());
     case CSSPropertyWebkitTextCombine:
