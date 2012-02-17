@@ -24,6 +24,7 @@
 
 #include "Event.h"
 #include "Frame.h"
+#include "InspectorCounters.h"
 #include "JSEvent.h"
 #include "JSEventTarget.h"
 #include "JSMainThreadExecState.h"
@@ -49,9 +50,14 @@ JSEventListener::JSEventListener(JSObject* function,
                               function);
   else
     ASSERT(!function);
+  InspectorCounters::incrementCounter(
+      InspectorCounters::JSEventListenerCounter);
 }
 
-JSEventListener::~JSEventListener() {}
+JSEventListener::~JSEventListener() {
+  InspectorCounters::decrementCounter(
+      InspectorCounters::JSEventListenerCounter);
+}
 
 JSObject* JSEventListener::initializeJSFunction(ScriptExecutionContext*) const {
   ASSERT_NOT_REACHED();

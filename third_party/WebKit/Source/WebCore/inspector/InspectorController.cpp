@@ -124,14 +124,10 @@ InspectorController::InspectorController(Page* page,
                                        m_state.get()));
   InspectorDOMStorageAgent* domStorageAgent = domStorageAgentPtr.get();
   m_agents.append(domStorageAgentPtr.release());
-
-  OwnPtr<InspectorMemoryAgent> memoryAgentPtr = InspectorMemoryAgent::create(
-      m_instrumentingAgents.get(), m_state.get(), m_page, m_domAgent);
-  InspectorMemoryAgent* memoryAgent = memoryAgentPtr.get();
-  m_agents.append(memoryAgentPtr.release());
-
+  m_agents.append(InspectorMemoryAgent::create(
+      m_instrumentingAgents.get(), m_state.get(), m_page, m_domAgent));
   m_agents.append(InspectorTimelineAgent::create(m_instrumentingAgents.get(),
-                                                 m_state.get(), memoryAgent));
+                                                 m_state.get()));
   m_agents.append(InspectorApplicationCacheAgent::create(
       m_instrumentingAgents.get(), m_state.get(), pageAgent));
 

@@ -35,6 +35,7 @@
 #include "Document.h"
 #include "Event.h"
 #include "Frame.h"
+#include "InspectorCounters.h"
 #include "V8Binding.h"
 #include "V8Event.h"
 #include "V8EventListenerList.h"
@@ -58,7 +59,10 @@ V8AbstractEventListener::V8AbstractEventListener(
     const WorldContextHandle& worldContext)
     : EventListener(JSEventListenerType),
       m_isAttribute(isAttribute),
-      m_worldContext(worldContext) {}
+      m_worldContext(worldContext) {
+  InspectorCounters::incrementCounter(
+      InspectorCounters::JSEventListenerCounter);
+}
 
 V8AbstractEventListener::~V8AbstractEventListener() {
   if (!m_listener.IsEmpty()) {
@@ -67,6 +71,8 @@ V8AbstractEventListener::~V8AbstractEventListener() {
     V8EventListenerList::clearWrapper(listener, m_isAttribute);
   }
   disposeListenerObject();
+  InspectorCounters::decrementCounter(
+      InspectorCounters::JSEventListenerCounter);
 }
 
 void V8AbstractEventListener::handleEvent(ScriptExecutionContext* context,
