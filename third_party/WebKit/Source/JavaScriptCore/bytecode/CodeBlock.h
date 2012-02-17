@@ -353,7 +353,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   }
 #endif
 
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   unsigned bytecodeOffset(Instruction* returnAddress) {
     return static_cast<Instruction*>(returnAddress) - instructions().begin();
   }
@@ -484,7 +484,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
   void clearEvalCache();
 
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   void addPropertyAccessInstruction(unsigned propertyAccessInstruction) {
     if (!m_globalData->canUseJIT())
       m_propertyAccessInstructions.append(propertyAccessInstruction);
@@ -1207,7 +1207,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   RefPtr<SourceProvider> m_source;
   unsigned m_sourceOffset;
 
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   Vector<unsigned> m_propertyAccessInstructions;
   Vector<unsigned> m_globalResolveInstructions;
 #endif

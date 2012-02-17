@@ -177,7 +177,7 @@ class Interpreter {
 
   Opcode getOpcode(OpcodeID id) {
     ASSERT(m_initialized);
-#if ENABLE(COMPUTED_GOTO_INTERPRETER)
+#if ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)
     return m_opcodeTable[id];
 #else
     return id;
@@ -186,7 +186,7 @@ class Interpreter {
 
   OpcodeID getOpcodeID(Opcode opcode) {
     ASSERT(m_initialized);
-#if ENABLE(COMPUTED_GOTO_INTERPRETER)
+#if ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)
     ASSERT(isOpcode(opcode));
     if (!m_enabled)
       return static_cast<OpcodeID>(bitwise_cast<uintptr_t>(opcode));
@@ -267,7 +267,7 @@ class Interpreter {
   void endRepeatCall(CallFrameClosure&);
   JSValue execute(CallFrameClosure&);
 
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   NEVER_INLINE bool resolve(CallFrame*, Instruction*, JSValue& exceptionValue);
   NEVER_INLINE bool resolveSkip(CallFrame*,
                                 Instruction*,
@@ -301,7 +301,7 @@ class Interpreter {
                        JSValue baseValue,
                        const PutPropertySlot&);
   void uncachePutByID(CodeBlock*, Instruction* vPC);
-#endif  // ENABLE(INTERPRETER)
+#endif  // ENABLE(CLASSIC_INTERPRETER)
 
   NEVER_INLINE bool unwindCallFrame(CallFrame*&,
                                     JSValue,
@@ -335,7 +335,7 @@ class Interpreter {
 
   RegisterFile m_registerFile;
 
-#if ENABLE(COMPUTED_GOTO_INTERPRETER)
+#if ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)
   Opcode m_opcodeTable[numOpcodeIDs];  // Maps OpcodeID => Opcode for compiling
   HashMap<Opcode, OpcodeID>
       m_opcodeIDTable;  // Maps Opcode => OpcodeID for decompiling

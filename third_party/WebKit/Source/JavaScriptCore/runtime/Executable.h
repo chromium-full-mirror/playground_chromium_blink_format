@@ -202,7 +202,7 @@ class NativeExecutable : public ExecutableBase {
   }
 #endif
 
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   static NativeExecutable* create(JSGlobalData& globalData,
                                   NativeFunction function,
                                   NativeFunction constructor) {
@@ -250,7 +250,7 @@ class NativeExecutable : public ExecutableBase {
   }
 #endif
 
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   void finishCreation(JSGlobalData& globalData) {
     ASSERT(!globalData.canUseJIT());
     Base::finishCreation(globalData);

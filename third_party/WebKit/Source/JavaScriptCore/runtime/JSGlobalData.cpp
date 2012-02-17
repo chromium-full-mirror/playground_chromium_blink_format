@@ -220,7 +220,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
 
   wtfThreadData().setCurrentIdentifierTable(existingEntryIdentifierTable);
 
-#if ENABLE(JIT) && ENABLE(INTERPRETER)
+#if ENABLE(JIT) && ENABLE(CLASSIC_INTERPRETER)
 #if USE(CF)
   CFStringRef canUseJITKey = CFStringCreateWithCString(
       0, "JavaScriptCoreUseJIT", kCFStringEncodingMacRoman);
@@ -242,7 +242,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
 #endif
 #endif
 #if ENABLE(JIT)
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   if (m_canUseJIT)
     m_canUseJIT = executableAllocator.isValid();
 #endif
@@ -414,7 +414,7 @@ static ThunkGenerator thunkGeneratorForIntrinsic(Intrinsic intrinsic) {
 
 NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function,
                                                 NativeFunction constructor) {
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   if (!canUseJIT())
     return NativeExecutable::create(*this, function, constructor);
 #endif

@@ -215,7 +215,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
 #if !ENABLE(JIT)
   bool canUseJIT() { return false; }  // interpreter only
-#elif !ENABLE(INTERPRETER)
+#elif !ENABLE(CLASSIC_INTERPRETER)
   bool canUseJIT() { return true; }  // jit only
 #else
   bool canUseJIT() { return m_canUseJIT; }
@@ -348,7 +348,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   JSGlobalData(GlobalDataType, ThreadStackType, HeapSize);
   static JSGlobalData*& sharedInstanceInternal();
   void createNativeThunk();
-#if ENABLE(JIT) && ENABLE(INTERPRETER)
+#if ENABLE(JIT) && ENABLE(CLASSIC_INTERPRETER)
   bool m_canUseJIT;
 #endif
 #if ENABLE(GC_VALIDATION)

@@ -267,7 +267,7 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
 #endif
 
 #if ENABLE(JIT)
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   if (!m_jitCodeForCall)
     Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_evalCodeBlock));
   else
@@ -413,7 +413,7 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
 #endif
 
 #if ENABLE(JIT)
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   if (!m_jitCodeForCall)
     Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_programCodeBlock));
   else
@@ -610,7 +610,7 @@ JSObject* FunctionExecutable::compileForCallInternal(
 #endif
 
 #if ENABLE(JIT)
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   if (!m_jitCodeForCall)
     Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForCall));
   else
@@ -663,7 +663,7 @@ JSObject* FunctionExecutable::compileForConstructInternal(
 #endif
 
 #if ENABLE(JIT)
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   if (!m_jitCodeForConstruct)
     Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForConstruct));
   else

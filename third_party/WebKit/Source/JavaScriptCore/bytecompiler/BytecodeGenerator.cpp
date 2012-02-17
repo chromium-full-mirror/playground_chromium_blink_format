@@ -1350,7 +1350,7 @@ RegisterID* BytecodeGenerator::emitResolve(RegisterID* dst,
 #if ENABLE(JIT)
     m_codeBlock->addGlobalResolveInfo(instructions().size());
 #endif
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
     m_codeBlock->addGlobalResolveInstruction(instructions().size());
 #endif
     bool dynamic = resolveResult.isDynamic() && resolveResult.depth();
@@ -1453,7 +1453,7 @@ RegisterID* BytecodeGenerator::emitResolveWithBase(
 #if ENABLE(JIT)
     m_codeBlock->addGlobalResolveInfo(instructions().size());
 #endif
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
     m_codeBlock->addGlobalResolveInstruction(instructions().size());
 #endif
     ValueProfile* profile = emitProfiledOpcode(op_resolve_global);
@@ -1577,7 +1577,7 @@ void BytecodeGenerator::emitMethodCheck() {
 RegisterID* BytecodeGenerator::emitGetById(RegisterID* dst,
                                            RegisterID* base,
                                            const Identifier& property) {
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   m_codeBlock->addPropertyAccessInstruction(instructions().size());
 #endif
 
@@ -1606,7 +1606,7 @@ RegisterID* BytecodeGenerator::emitGetArgumentsLength(RegisterID* dst,
 RegisterID* BytecodeGenerator::emitPutById(RegisterID* base,
                                            const Identifier& property,
                                            RegisterID* value) {
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   m_codeBlock->addPropertyAccessInstruction(instructions().size());
 #endif
 
@@ -1625,7 +1625,7 @@ RegisterID* BytecodeGenerator::emitPutById(RegisterID* base,
 RegisterID* BytecodeGenerator::emitDirectPutById(RegisterID* base,
                                                  const Identifier& property,
                                                  RegisterID* value) {
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   m_codeBlock->addPropertyAccessInstruction(instructions().size());
 #endif
 
