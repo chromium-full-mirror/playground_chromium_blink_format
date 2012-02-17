@@ -1878,7 +1878,6 @@ class FunctionBodyNode : public ScopeNode {
 
   const Identifier& ident() { return m_ident; }
   void setInferredName(const Identifier& inferredName) {
-    ASSERT(!inferredName.isNull());
     m_inferredName = inferredName;
   }
   const Identifier& inferredName() {
