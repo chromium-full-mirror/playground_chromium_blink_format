@@ -40,7 +40,7 @@ static CFRunLoopRef loaderRunLoopObject = 0;
 
 static void emptyPerform(void*) {}
 
-static void* runLoaderThread(void*) {
+static void runLoaderThread(void*) {
   loaderRunLoopObject = CFRunLoopGetCurrent();
 
   // Must add a source to the run loop to prevent CFRunLoopRun() from exiting.
@@ -55,8 +55,6 @@ static void* runLoaderThread(void*) {
     result = CFRunLoopRunInMode(kCFRunLoopDefaultMode,
                                 std::numeric_limits<double>::max(), true);
   } while (result != kCFRunLoopRunStopped && result != kCFRunLoopRunFinished);
-
-  return 0;
 }
 
 CFRunLoopRef loaderRunLoop() {

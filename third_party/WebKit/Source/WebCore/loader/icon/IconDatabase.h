@@ -196,8 +196,8 @@ class IconDatabase : public IconDatabaseBase {
   virtual bool shouldStopThreadActivity() const;
 
  private:
-  static void* iconDatabaseSyncThreadStart(void*);
-  void* iconDatabaseSyncThread();
+  static void iconDatabaseSyncThreadStart(void*);
+  void iconDatabaseSyncThread();
 
   // The following block of methods are called exclusively by the sync thread to
   // manage i/o to and from the database
@@ -206,7 +206,7 @@ class IconDatabase : public IconDatabaseBase {
   void performOpenInitialization();
   bool checkIntegrity();
   void performURLImport();
-  void* syncThreadMainLoop();
+  void syncThreadMainLoop();
   bool readFromDatabase();
   bool writeToDatabase();
   void pruneUnretainedIcons();

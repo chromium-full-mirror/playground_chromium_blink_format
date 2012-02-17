@@ -36,10 +36,9 @@ using namespace JSC;
 
 namespace WebCore {
 
-static void* collect(void*) {
+static void collect(void*) {
   JSLock lock(SilenceAssertionsOnly);
   JSDOMWindow::commonJSGlobalData()->heap.collectAllGarbage();
-  return 0;
 }
 
 GCController& gcController() {
@@ -69,7 +68,7 @@ void GCController::garbageCollectOnAlternateThreadForDebugging(
   ThreadIdentifier threadID = createThread(collect, 0, "WebCore: GCController");
 
   if (waitUntilDone) {
-    waitForThreadCompletion(threadID, 0);
+    waitForThreadCompletion(threadID);
     return;
   }
 
