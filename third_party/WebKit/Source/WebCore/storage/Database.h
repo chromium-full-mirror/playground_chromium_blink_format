@@ -47,6 +47,7 @@ class SQLTransactionCallback;
 class SQLTransactionClient;
 class SQLTransactionCoordinator;
 class SQLTransactionErrorCallback;
+class SQLTransactionWrapper;
 class VoidCallback;
 
 typedef int ExceptionCode;
@@ -110,6 +111,7 @@ class Database : public AbstractDatabase {
   void runTransaction(PassRefPtr<SQLTransactionCallback>,
                       PassRefPtr<SQLTransactionErrorCallback>,
                       PassRefPtr<VoidCallback> successCallback,
+                      PassRefPtr<SQLTransactionWrapper>,
                       bool readOnly);
 
   bool openAndVerifyVersion(bool setVersionInNewDatabase,
