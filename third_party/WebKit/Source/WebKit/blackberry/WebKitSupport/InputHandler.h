@@ -87,6 +87,11 @@ class InputHandler {
 
   void setInputValue(const WTF::String&);
 
+  void setDelayClientNotificationOfNavigationModeChange(bool value);
+  void processPendingClientNavigationModeChangeNotification();
+
+  void notifyClientOfNavigationModeChange(bool active);
+
   bool isInputMode() const { return isActiveTextEdit(); }
   bool isMultilineInputMode() const {
     return isActiveTextEdit() &&
@@ -134,6 +139,8 @@ class InputHandler {
   bool shouldAcceptInputFocus();
 
  private:
+  enum PendingKeyboardStateChange { NoChange, Visible, NotVisible };
+
   void setElementFocused(WebCore::Element*);
   void setPluginFocused(WebCore::Element*);
   void setElementUnfocused(bool refocusOccuring = false);
@@ -217,6 +224,9 @@ class InputHandler {
 
   int m_composingTextStart;
   int m_composingTextEnd;
+
+  PendingKeyboardStateChange m_pendingKeyboardStateChange;
+  bool m_delayClientNotificationOfNavigationModeChange;
 };
 }
 }
