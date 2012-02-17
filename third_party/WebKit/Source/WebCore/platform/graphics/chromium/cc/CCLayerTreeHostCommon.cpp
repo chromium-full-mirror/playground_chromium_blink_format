@@ -138,7 +138,7 @@ static bool subtreeShouldRenderToSeparateSurface(
     return true;
 
   // If the layer uses a CSS filter.
-  if (layer->filters().size() > 0)
+  if (!layer->filters().isEmpty())
     return true;
 
   // If the layer flattens its subtree (i.e. the layer doesn't preserve-3d), but
@@ -171,6 +171,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
     LayerType* rootLayer,
     const TransformationMatrix& parentMatrix,
     const TransformationMatrix& fullHierarchyMatrix,
+    RenderSurfaceType* nearestAncestorThatMovesPixels,
     Vector<RefPtr<LayerType>>& renderSurfaceLayerList,
     Vector<RefPtr<LayerType>>& layerList,
     LayerSorter* layerSorter,
@@ -388,6 +389,10 @@ static bool calculateDrawTransformsAndVisibilityInternal(
       layer->replicaLayer()->maskLayer()->setTargetRenderSurface(renderSurface);
 
     renderSurface->setFilters(layer->filters());
+    if (renderSurface->filters().hasFilterThatMovesPixels())
+      nearestAncestorThatMovesPixels = renderSurface;
+    renderSurface->setNearestAncestorThatMovesPixels(
+        nearestAncestorThatMovesPixels);
 
     renderSurfaceLayerList.append(layer);
   } else {
@@ -480,7 +485,8 @@ static bool calculateDrawTransformsAndVisibilityInternal(
     bool drawsContent = calculateDrawTransformsAndVisibilityInternal<
         LayerType, RenderSurfaceType, LayerSorter>(
         child, rootLayer, sublayerMatrix, nextHierarchyMatrix,
-        renderSurfaceLayerList, descendants, layerSorter, maxTextureSize);
+        nearestAncestorThatMovesPixels, renderSurfaceLayerList, descendants,
+        layerSorter, maxTextureSize);
 
     if (drawsContent) {
       if (child->renderSurface()) {
@@ -638,7 +644,7 @@ void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
     int maxTextureSize) {
   WebCore::calculateDrawTransformsAndVisibilityInternal<
       LayerChromium, RenderSurfaceChromium, void*>(
-      layer, rootLayer, parentMatrix, fullHierarchyMatrix,
+      layer, rootLayer, parentMatrix, fullHierarchyMatrix, 0,
       renderSurfaceLayerList, layerList, 0, maxTextureSize);
   walkLayersAndCalculateVisibleLayerRects<LayerChromium, RenderSurfaceChromium>(
       renderSurfaceLayerList);
@@ -655,7 +661,7 @@ void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
     int maxTextureSize) {
   calculateDrawTransformsAndVisibilityInternal<CCLayerImpl, CCRenderSurface,
                                                CCLayerSorter>(
-      layer, rootLayer, parentMatrix, fullHierarchyMatrix,
+      layer, rootLayer, parentMatrix, fullHierarchyMatrix, 0,
       renderSurfaceLayerList, layerList, layerSorter, maxTextureSize);
   walkLayersAndCalculateVisibleLayerRects<CCLayerImpl, CCRenderSurface>(
       renderSurfaceLayerList);

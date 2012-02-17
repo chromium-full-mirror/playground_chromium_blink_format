@@ -50,7 +50,8 @@ CCRenderSurface::CCRenderSurface(CCLayerImpl* owningLayer)
       m_maskLayer(0),
       m_skipsDraw(false),
       m_surfacePropertyChanged(false),
-      m_drawOpacity(1) {
+      m_drawOpacity(1),
+      m_nearestAncestorThatMovesPixels(0) {
   m_damageTracker = CCDamageTracker::create();
 }
 
