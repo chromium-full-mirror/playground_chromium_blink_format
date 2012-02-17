@@ -72,6 +72,7 @@ class Internals : public RefCounted<Internals>,
   ShadowRootIfShadowDOMEnabledOrNode* oldestShadowRoot(Element* host,
                                                        ExceptionCode&);
   void removeShadowRoot(Element* host, ExceptionCode&);
+  void setMultipleShadowSubtreesEnabled(bool);
   Element* includerFor(Node*, ExceptionCode&);
   String shadowPseudoId(Element*, ExceptionCode&);
   PassRefPtr<Element> createContentElement(Document*, ExceptionCode&);

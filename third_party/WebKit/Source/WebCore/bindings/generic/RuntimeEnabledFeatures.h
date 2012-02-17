@@ -250,6 +250,13 @@ class RuntimeEnabledFeatures {
   static void setShadowDOMEnabled(bool isEnabled) {
     isShadowDOMEnabled = isEnabled;
   }
+
+  static bool multipleShadowSubtreesEnabled() {
+    return isMultipleShadowSubtreesEnabled;
+  }
+  static void setMultipleShadowSubtreesEnabled(bool isEnabled) {
+    isMultipleShadowSubtreesEnabled = isEnabled;
+  }
 #endif
 
  private:
@@ -311,6 +318,7 @@ class RuntimeEnabledFeatures {
 
 #if ENABLE(SHADOW_DOM)
   static bool isShadowDOMEnabled;
+  static bool isMultipleShadowSubtreesEnabled;
 #endif
 };
 
