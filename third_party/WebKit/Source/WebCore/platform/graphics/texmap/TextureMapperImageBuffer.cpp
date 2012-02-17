@@ -39,6 +39,10 @@ void BitmapTextureImageBuffer::updateContents(const void* data,
 #endif
 }
 
+void BitmapTextureImageBuffer::didReset() {
+  m_image = ImageBuffer::create(contentSize());
+}
+
 void BitmapTextureImageBuffer::updateContents(Image* image,
                                               const IntRect& targetRect,
                                               const IntRect& sourceRect,

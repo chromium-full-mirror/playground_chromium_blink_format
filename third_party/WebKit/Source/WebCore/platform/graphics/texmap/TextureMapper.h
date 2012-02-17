@@ -50,7 +50,11 @@ class TextureMapper;
 class BitmapTexture : public RefCounted<BitmapTexture> {
  public:
   enum PixelFormat { BGRAFormat, RGBAFormat, BGRFormat, RGBFormat };
-  BitmapTexture() : m_isOpaque(true) {}
+  enum Flag { SupportsAlpha = 0x01 };
+
+  typedef unsigned Flags;
+
+  BitmapTexture() : m_flags(0) {}
 
   virtual ~BitmapTexture() {}
   virtual void destroy() {}
@@ -62,11 +66,14 @@ class BitmapTexture : public RefCounted<BitmapTexture> {
                               BitmapTexture::PixelFormat) = 0;
   virtual void updateContents(const void*, const IntRect&) = 0;
   virtual bool isValid() const = 0;
+  inline Flags flags() const { return m_flags; }
 
   virtual int bpp() const { return 32; }
-  virtual void reset(const IntSize& size, bool opaque = false) {
-    m_isOpaque = opaque;
+  virtual void didReset() {}
+  void reset(const IntSize& size, Flags flags = 0) {
+    m_flags = flags;
     m_contentSize = size;
+    didReset();
   }
 
   inline IntSize contentSize() const { return m_contentSize; }
@@ -83,6 +90,9 @@ class BitmapTexture : public RefCounted<BitmapTexture> {
  protected:
   IntSize m_contentSize;
   bool m_isOpaque;
+
+ private:
+  Flags m_flags;
 };
 
 // A "context" class used to encapsulate accelerated texture mapping functions:

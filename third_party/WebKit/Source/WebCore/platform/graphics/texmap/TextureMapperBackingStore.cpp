@@ -43,7 +43,9 @@ void TextureMapperTile::updateContents(TextureMapper* textureMapper,
   targetRect.move(-m_rect.x(), -m_rect.y());
   if (!m_texture) {
     m_texture = textureMapper->createTexture();
-    m_texture->reset(targetRect.size(), /* opaque = */ false);
+    m_texture->reset(targetRect.size(), image->currentFrameHasAlpha()
+                                            ? BitmapTexture::SupportsAlpha
+                                            : 0);
   }
 
   m_texture->updateContents(image, targetRect, sourceRect, format);
@@ -62,7 +64,9 @@ void TextureMapperTiledBackingStore::updateContentsFromImageIfNeeded(
   if (!m_image)
     return;
 
-  updateContents(textureMapper, m_image.get(), BitmapTexture::BGRAFormat);
+  updateContents(textureMapper, m_image.get(), m_image->currentFrameHasAlpha()
+                                                   ? BitmapTexture::BGRAFormat
+                                                   : BitmapTexture::BGRFormat);
   m_image.clear();
 }
 
@@ -82,7 +86,8 @@ void TextureMapperTiledBackingStore::paintToTextureMapper(
 
 void TextureMapperTiledBackingStore::createOrDestroyTilesIfNeeded(
     const FloatSize& size,
-    const IntSize& tileSize) {
+    const IntSize& tileSize,
+    bool hasAlpha) {
   if (size == m_size)
     return;
 
@@ -131,8 +136,10 @@ void TextureMapperTiledBackingStore::createOrDestroyTilesIfNeeded(
       TextureMapperTile& tile = m_tiles[tileIndicesToRemove.last()];
       tileIndicesToRemove.removeLast();
       tile.setRect(tileRectsToAdd[i]);
+
       if (tile.texture())
-        tile.texture()->reset(enclosingIntRect(tile.rect()).size(), false);
+        tile.texture()->reset(enclosingIntRect(tile.rect()).size(),
+                              hasAlpha ? BitmapTexture::SupportsAlpha : 0);
       continue;
     }
 
@@ -153,7 +160,8 @@ void TextureMapperTiledBackingStore::updateContents(
     const FloatSize& totalSize,
     const IntRect& dirtyRect,
     BitmapTexture::PixelFormat format) {
-  createOrDestroyTilesIfNeeded(totalSize, textureMapper->maxTextureSize());
+  createOrDestroyTilesIfNeeded(totalSize, textureMapper->maxTextureSize(),
+                               image->currentFrameHasAlpha());
   for (size_t i = 0; i < m_tiles.size(); ++i)
     m_tiles[i].updateContents(textureMapper, image, dirtyRect, format);
 }

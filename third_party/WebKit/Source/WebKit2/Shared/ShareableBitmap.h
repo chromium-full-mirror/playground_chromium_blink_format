@@ -158,7 +158,6 @@ class ShareableBitmap : public RefCounted<ShareableBitmap> {
   // bitmap won't change.
   QImage createQImage();
   static void releaseSharedMemoryData(void* typelessBitmap);
-  void swizzleRGB();
 #endif
 
  private:
