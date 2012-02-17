@@ -170,6 +170,8 @@ class RenderFlowThread : public RenderBlock {
   WebKitNamedFlow* ensureNamedFlow();
   void computeOverflowStateForRegions(LayoutUnit oldClientAfterEdge);
 
+  bool overflow() const { return m_overflow; }
+
  private:
   virtual const char* renderName() const { return "RenderFlowThread"; }
 
@@ -228,6 +230,7 @@ class RenderFlowThread : public RenderBlock {
   bool m_regionsInvalidated;
   bool m_regionsHaveUniformLogicalWidth;
   bool m_regionsHaveUniformLogicalHeight;
+  bool m_overflow;
   RefPtr<WebKitNamedFlow> m_namedFlow;
 };
 
