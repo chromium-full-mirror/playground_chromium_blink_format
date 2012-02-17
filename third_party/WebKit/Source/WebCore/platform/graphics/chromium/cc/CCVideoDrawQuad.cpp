@@ -32,15 +32,20 @@ namespace WebCore {
 PassOwnPtr<CCVideoDrawQuad> CCVideoDrawQuad::create(
     const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    CCLayerImpl* layer) {
-  return adoptPtr(new CCVideoDrawQuad(sharedQuadState, quadRect, layer));
+    CCVideoLayerImpl::Texture* textures,
+    VideoFrameChromium* frame,
+    GC3Denum format) {
+  return adoptPtr(
+      new CCVideoDrawQuad(sharedQuadState, quadRect, textures, frame, format));
 }
 
 CCVideoDrawQuad::CCVideoDrawQuad(const CCSharedQuadState* sharedQuadState,
                                  const IntRect& quadRect,
-                                 CCLayerImpl* layer)
+                                 CCVideoLayerImpl::Texture* textures,
+                                 VideoFrameChromium* frame,
+                                 GC3Denum format)
     : CCDrawQuad(sharedQuadState, CCDrawQuad::VideoContent, quadRect),
-      m_layer(layer) {
-  ASSERT(m_layer);
-}
+      m_textures(textures),
+      m_frame(frame),
+      m_format(format) {}
 }
