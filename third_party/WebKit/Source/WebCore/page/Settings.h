@@ -722,6 +722,15 @@ class Settings {
   }
   bool notificationsEnabled() const { return m_notificationsEnabled; }
 
+  // Some apps needs isLoadingInAPISense to account for active subresource
+  // loaders.
+  void setNeedsIsLoadingInAPISenseQuirk(bool enabled) {
+    m_needsIsLoadingInAPISenseQuirk = enabled;
+  }
+  bool needsIsLoadingInAPISenseQuirk() const {
+    return m_needsIsLoadingInAPISenseQuirk;
+  }
+
 #if ENABLE(TOUCH_EVENTS)
   void setTouchEventEmulationEnabled(bool enabled) {
     m_touchEventEmulationEnabled = enabled;
@@ -881,6 +890,7 @@ class Settings {
 #endif
 
   bool m_notificationsEnabled : 1;
+  bool m_needsIsLoadingInAPISenseQuirk : 1;
 
 #if ENABLE(TOUCH_EVENTS)
   bool m_touchEventEmulationEnabled : 1;
