@@ -133,26 +133,29 @@ void InjectedBundle::overrideBoolPreferenceForTestRunner(
         acceleratedCompositingEnabled) macro(WebKitCSSCustomFilterEnabled,     \
                                              CSSCustomFilterEnabled,           \
                                              cssCustomFilterEnabled)           \
-      macro(WebKitJavaEnabled, JavaEnabled, javaEnabled) macro(                \
-          WebKitJavaScriptEnabled, ScriptEnabled, javaScriptEnabled)           \
-          macro(WebKitLoadSiteIconsKey,                                        \
-                LoadsSiteIconsIgnoringImageLoadingSetting,                     \
-                loadsSiteIconsIgnoringImageLoadingPreference)                  \
-              macro(WebKitOfflineWebApplicationCacheEnabled,                   \
-                    OfflineWebApplicationCacheEnabled,                         \
-                    offlineWebApplicationCacheEnabled)                         \
-                  macro(WebKitPageCacheSupportsPluginsPreferenceKey,           \
-                        PageCacheSupportsPlugins, pageCacheSupportsPlugins)    \
-                      macro(WebKitPluginsEnabled, PluginsEnabled,              \
-                            pluginsEnabled)                                    \
-                          macro(WebKitUsesPageCachePreferenceKey,              \
-                                UsesPageCache, usesPageCache)                  \
-                              macro(WebKitWebAudioEnabled, WebAudioEnabled,    \
-                                    webAudioEnabled) macro(WebKitWebGLEnabled, \
-                                                           WebGLEnabled,       \
-                                                           webGLEnabled)       \
-                                  macro(WebKitXSSAuditorEnabled,               \
-                                        XSSAuditorEnabled, xssAuditorEnabled)
+      macro(WebKitCSSRegionsEnabled, CSSRegionsEnabled, cssRegionsEnabled)     \
+          macro(WebKitJavaEnabled, JavaEnabled, javaEnabled)                   \
+              macro(WebKitJavaScriptEnabled, ScriptEnabled, javaScriptEnabled) \
+                  macro(WebKitLoadSiteIconsKey,                                \
+                        LoadsSiteIconsIgnoringImageLoadingSetting,             \
+                        loadsSiteIconsIgnoringImageLoadingPreference)          \
+                      macro(WebKitOfflineWebApplicationCacheEnabled,           \
+                            OfflineWebApplicationCacheEnabled,                 \
+                            offlineWebApplicationCacheEnabled)                 \
+                          macro(WebKitPageCacheSupportsPluginsPreferenceKey,   \
+                                PageCacheSupportsPlugins,                      \
+                                pageCacheSupportsPlugins)                      \
+                              macro(WebKitPluginsEnabled, PluginsEnabled,      \
+                                    pluginsEnabled)                            \
+                                  macro(WebKitUsesPageCachePreferenceKey,      \
+                                        UsesPageCache, usesPageCache)          \
+                                      macro(WebKitWebAudioEnabled,             \
+                                            WebAudioEnabled, webAudioEnabled)  \
+                                          macro(WebKitWebGLEnabled,            \
+                                                WebGLEnabled, webGLEnabled)    \
+                                              macro(WebKitXSSAuditorEnabled,   \
+                                                    XSSAuditorEnabled,         \
+                                                    xssAuditorEnabled)
 
   if (preference == "WebKitAcceleratedCompositingEnabled")
     enabled = enabled && LayerTreeHost::supportsAcceleratedCompositing();

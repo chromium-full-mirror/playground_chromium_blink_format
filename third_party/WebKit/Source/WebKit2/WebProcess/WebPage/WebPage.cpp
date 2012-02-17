@@ -2001,6 +2001,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::compositingRepaintCountersVisibleKey()));
   settings->setCSSCustomFilterEnabled(
       store.getBoolValueForKey(WebPreferencesKey::cssCustomFilterEnabledKey()));
+  settings->setCSSRegionsEnabled(
+      store.getBoolValueForKey(WebPreferencesKey::cssRegionsEnabledKey()));
   settings->setWebGLEnabled(
       store.getBoolValueForKey(WebPreferencesKey::webGLEnabledKey()));
   settings->setMediaPlaybackRequiresUserGesture(store.getBoolValueForKey(
