@@ -86,6 +86,7 @@ PassRefPtr<ExecutableMemoryHandle> JIT::privateCompileCTIMachineTrampolines(
   preserveReturnAddressAfterCall(regT3);
   emitPutToCallFrameHeader(regT3, RegisterFile::ReturnPC);
 
+  storePtr(callFrameRegister, &m_globalData->topCallFrame);
   restoreArgumentReference();
   Call callLazyLinkCall = call();
   restoreReturnAddressBeforeReturn(regT3);
@@ -105,6 +106,7 @@ PassRefPtr<ExecutableMemoryHandle> JIT::privateCompileCTIMachineTrampolines(
   preserveReturnAddressAfterCall(regT3);
   emitPutToCallFrameHeader(regT3, RegisterFile::ReturnPC);
 
+  storePtr(callFrameRegister, &m_globalData->topCallFrame);
   restoreArgumentReference();
   Call callLazyLinkConstruct = call();
   restoreReturnAddressBeforeReturn(regT3);
@@ -127,6 +129,7 @@ PassRefPtr<ExecutableMemoryHandle> JIT::privateCompileCTIMachineTrampolines(
               OBJECT_OFFSETOF(FunctionExecutable, m_numParametersForCall)),
       TrustedImm32(0));
   preserveReturnAddressAfterCall(regT3);
+  storePtr(callFrameRegister, &m_globalData->topCallFrame);
   restoreArgumentReference();
   Call callCompileCall = call();
   restoreReturnAddressBeforeReturn(regT3);
@@ -155,6 +158,7 @@ PassRefPtr<ExecutableMemoryHandle> JIT::privateCompileCTIMachineTrampolines(
               OBJECT_OFFSETOF(FunctionExecutable, m_numParametersForConstruct)),
       TrustedImm32(0));
   preserveReturnAddressAfterCall(regT3);
+  storePtr(callFrameRegister, &m_globalData->topCallFrame);
   restoreArgumentReference();
   Call callCompileConstruct = call();
   restoreReturnAddressBeforeReturn(regT3);
