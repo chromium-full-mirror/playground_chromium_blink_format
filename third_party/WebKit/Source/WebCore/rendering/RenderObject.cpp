@@ -270,6 +270,16 @@ static bool isBeforeAfterContentGeneratedByAncestor(
   return false;
 }
 
+RenderTable* RenderObject::createAnonymousTable() const {
+  RefPtr<RenderStyle> newStyle = RenderStyle::createAnonymousStyle(style());
+  newStyle->setDisplay(TABLE);
+
+  RenderTable* table =
+      new (renderArena()) RenderTable(document() /* is anonymous */);
+  table->setStyle(newStyle.release());
+  return table;
+}
+
 void RenderObject::addChild(RenderObject* newChild, RenderObject* beforeChild) {
   RenderObjectChildList* children = virtualChildren();
   ASSERT(children);
@@ -320,11 +330,7 @@ void RenderObject::addChild(RenderObject* newChild, RenderObject* beforeChild) {
         !afterChild->isBeforeContent())
       table = toRenderTable(afterChild);
     else {
-      table = new (renderArena()) RenderTable(document() /* is anonymous */);
-      RefPtr<RenderStyle> newStyle = RenderStyle::create();
-      newStyle->inheritFrom(style());
-      newStyle->setDisplay(TABLE);
-      table->setStyle(newStyle.release());
+      table = createAnonymousTable();
       addChild(table, beforeChild);
     }
     table->addChild(newChild);

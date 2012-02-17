@@ -1214,6 +1214,7 @@ class RenderBlock : public RenderBox {
   void updateScrollInfoAfterLayout();
 
   RenderObject* splitAnonymousBlocksAroundChild(RenderObject* beforeChild);
+  RenderObject* splitTablePartsAroundChild(RenderObject* beforeChild);
   void splitBlocks(RenderBlock* fromBlock,
                    RenderBlock* toBlock,
                    RenderBlock* middleBlock,
