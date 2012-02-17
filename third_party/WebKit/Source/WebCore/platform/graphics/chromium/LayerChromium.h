@@ -105,7 +105,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   virtual void setNeedsDisplayRect(const FloatRect& dirtyRect);
   void setNeedsDisplay() {
-    setNeedsDisplayRect(FloatRect(FloatPoint(), contentBounds()));
+    setNeedsDisplayRect(FloatRect(FloatPoint(), bounds()));
   }
   virtual bool needsDisplay() const { return m_needsDisplay; }
 

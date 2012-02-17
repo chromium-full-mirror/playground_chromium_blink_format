@@ -576,7 +576,19 @@ class LayerChromiumWithContentScaling : public LayerChromium {
 
   virtual bool needsContentsScale() const { return true; }
 
+  virtual void setNeedsDisplayRect(const FloatRect& dirtyRect) {
+    m_lastNeedsDisplayRect = dirtyRect;
+    LayerChromium::setNeedsDisplayRect(dirtyRect);
+  }
+
   void resetNeedsDisplay() { m_needsDisplay = false; }
+
+  const FloatRect& lastNeedsDisplayRect() const {
+    return m_lastNeedsDisplayRect;
+  }
+
+ private:
+  FloatRect m_lastNeedsDisplayRect;
 };
 
 TEST_F(LayerChromiumTest, checkContentsScaleChangeTriggersNeedsDisplay) {
@@ -594,6 +606,8 @@ TEST_F(LayerChromiumTest, checkContentsScaleChangeTriggersNeedsDisplay) {
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
       1, testLayer->setContentsScale(testLayer->contentsScale() + 1.f));
   EXPECT_TRUE(testLayer->needsDisplay());
+  EXPECT_FLOAT_RECT_EQ(FloatRect(0, 0, 320, 240),
+                       testLayer->lastNeedsDisplayRect());
 }
 
 class FakeCCLayerTreeHost : public CCLayerTreeHost {
