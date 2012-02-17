@@ -26,7 +26,13 @@
 
 #include "WebGamepad.h"
 
+#if WEBKIT_IMPLEMENTATION
+#include <wtf/Assertions.h>
+#endif
+
 namespace WebKit {
+
+#pragma pack(push, 1)
 
 // This structure is intentionally POD and fixed size so that it can be stored
 // in shared memory between hardware polling threads and the rest of the
@@ -43,6 +49,12 @@ class WebGamepads {
   // Gamepad data for N separate gamepad devices.
   WebGamepad items[itemsLengthCap];
 };
+
+#if WEBKIT_IMPLEMENTATION
+COMPILE_ASSERT(sizeof(WebGamepads) == 1864, WebGamepads_has_wrong_size);
+#endif
+
+#pragma pack(pop)
 }
 
 #endif  // WebGamepads_h
