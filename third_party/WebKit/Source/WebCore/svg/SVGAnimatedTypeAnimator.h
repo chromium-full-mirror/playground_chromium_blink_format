@@ -56,6 +56,8 @@ class SVGAnimatedTypeAnimator {
     m_contextElement = contextElement;
   }
 
+  AnimatedPropertyType type() const { return m_type; }
+
  protected:
   SVGAnimatedTypeAnimator(AnimatedPropertyType type,
                           SVGAnimationElement* animationElement,

@@ -77,6 +77,8 @@ class SVGAnimateElement : public SVGAnimationElement {
   virtual float calculateDistance(const String& fromString,
                                   const String& toString);
 
+  virtual void targetElementDidChange(SVGElement* targetElement) OVERRIDE;
+
  private:
   SVGAnimatedTypeAnimator* ensureAnimator();
 

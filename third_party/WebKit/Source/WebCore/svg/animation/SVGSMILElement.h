@@ -54,7 +54,7 @@ class SVGSMILElement : public SVGElement {
   SMILTimeContainer* timeContainer() const { return m_timeContainer.get(); }
 
   SVGElement* targetElement();
-  void resetTargetElement() { m_targetElement = 0; }
+  void resetTargetElement();
   const QualifiedName& attributeName() const { return m_attributeName; }
 
   void beginByLinkActivation();
@@ -112,6 +112,9 @@ class SVGSMILElement : public SVGElement {
       SMILTimeWithOrigin::Origin = SMILTimeWithOrigin::ParserOrigin);
 
   void setInactive() { m_activeState = Inactive; }
+
+  // Sub-classes may need to take action when the target is changed.
+  virtual void targetElementDidChange(SVGElement*) {}
 
  private:
   virtual void startedActiveInterval() = 0;
