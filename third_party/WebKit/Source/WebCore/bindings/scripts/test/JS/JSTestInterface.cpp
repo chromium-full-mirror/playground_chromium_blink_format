@@ -120,6 +120,8 @@ void JSTestInterfaceConstructor::finishCreation(
   putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSTestInterfacePrototype::self(exec, globalObject),
             DontDelete | ReadOnly);
+  putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(2),
+            ReadOnly | DontDelete | DontEnum);
 }
 
 bool JSTestInterfaceConstructor::getOwnPropertySlot(

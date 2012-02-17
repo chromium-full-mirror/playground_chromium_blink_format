@@ -77,6 +77,8 @@ void JSTestEventConstructorConstructor::finishCreation(
   putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSTestEventConstructorPrototype::self(exec, globalObject),
             DontDelete | ReadOnly);
+  putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(2),
+            ReadOnly | DontDelete | DontEnum);
 }
 
 bool JSTestEventConstructorConstructor::getOwnPropertySlot(

@@ -91,6 +91,8 @@ void JSTestSerializedScriptValueInterfaceConstructor::finishCreation(
       exec->globalData(), exec->propertyNames().prototype,
       JSTestSerializedScriptValueInterfacePrototype::self(exec, globalObject),
       DontDelete | ReadOnly);
+  putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(2),
+            ReadOnly | DontDelete | DontEnum);
 }
 
 bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertySlot(

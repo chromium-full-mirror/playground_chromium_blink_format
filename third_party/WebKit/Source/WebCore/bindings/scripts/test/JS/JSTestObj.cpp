@@ -397,6 +397,8 @@ void JSTestObjConstructor::finishCreation(ExecState* exec,
   putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSTestObjPrototype::self(exec, globalObject),
             DontDelete | ReadOnly);
+  putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(0),
+            ReadOnly | DontDelete | DontEnum);
 }
 
 bool JSTestObjConstructor::getOwnPropertySlot(JSCell* cell,
