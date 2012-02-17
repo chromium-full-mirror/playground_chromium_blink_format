@@ -145,10 +145,18 @@ float charactersToFloat(const LChar*,
                         size_t,
                         bool* ok = 0,
                         bool* didReadNumber = 0);
+WTF_EXPORT_PRIVATE float charactersToFloatIgnoringJunk(const LChar*,
+                                                       size_t,
+                                                       bool* ok = 0,
+                                                       bool* didReadNumber = 0);
 WTF_EXPORT_PRIVATE float charactersToFloat(const UChar*,
                                            size_t,
                                            bool* ok = 0,
                                            bool* didReadNumber = 0);
+WTF_EXPORT_PRIVATE float charactersToFloatIgnoringJunk(const UChar*,
+                                                       size_t,
+                                                       bool* ok = 0,
+                                                       bool* didReadNumber = 0);
 
 enum FloatConversionFlags {
   ShouldRoundSignificantFigures = 1 << 0,
