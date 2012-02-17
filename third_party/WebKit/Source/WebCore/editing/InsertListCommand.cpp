@@ -166,15 +166,15 @@ void InsertListCommand::doApply() {
         // code is executed.
         // But not using index is hard because there are so many ways we can
         // lose selection inside doApplyForSingleParagraph.
-        Element* scope = 0;
+        RefPtr<Element> scope;
         int indexForEndOfSelection =
-            indexForVisiblePosition(endOfSelection, &scope);
+            indexForVisiblePosition(endOfSelection, scope);
         doApplyForSingleParagraph(forceCreateList, listTag,
                                   currentSelection.get());
         if (endOfSelection.isNull() || endOfSelection.isOrphan() ||
             startOfLastParagraph.isNull() || startOfLastParagraph.isOrphan()) {
           endOfSelection =
-              visiblePositionForIndex(indexForEndOfSelection, scope);
+              visiblePositionForIndex(indexForEndOfSelection, scope.get());
           // If endOfSelection is null, then some contents have been deleted
           // from the document.
           // This should never happen and if it did, exit early immediately
