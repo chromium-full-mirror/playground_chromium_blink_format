@@ -235,7 +235,7 @@ static float numericPrefix(const String& keyString,
         valueString.characters16(), valueString.length(), ok, &didReadNumber);
   if (!*ok) {
     if (!didReadNumber) {
-      ASSERT(isnan(value));
+      ASSERT(isnan(value) || !value);
       reportViewportWarning(document, UnrecognizedViewportArgumentValueError,
                             valueString, keyString);
       return value;
