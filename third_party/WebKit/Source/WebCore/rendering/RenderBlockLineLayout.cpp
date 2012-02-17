@@ -534,6 +534,9 @@ RootInlineBox* RenderBlock::constructLine(BidiRunList<BidiRun>& bidiRuns,
                                                       : bidiRuns.firstRun())
                       ->m_object->isListMarker();
 
+    if (lineInfo.isEmpty())
+      continue;
+
     InlineBox* box = createInlineBoxForRenderer(r->m_object, false, isOnlyRun);
     r->m_box = box;
 
@@ -2227,18 +2230,29 @@ static inline bool shouldCollapseWhiteSpace(
           (!lineInfo.isEmpty() || !lineInfo.previousLineBrokeCleanly()));
 }
 
-static bool inlineFlowRequiresLineBox(RenderInline* flow,
+static bool requiresLineBoxForContent(RenderInline* flow,
                                       const LineInfo& lineInfo) {
+  RenderObject* parent = flow->parent();
+  if (flow->document()->inNoQuirksMode() &&
+      (flow->style(lineInfo.isFirstLine())->lineHeight() !=
+           parent->style(lineInfo.isFirstLine())->lineHeight() ||
+       flow->style()->verticalAlign() != parent->style()->verticalAlign() ||
+       !parent->style()
+            ->font()
+            .fontMetrics()
+            .hasIdenticalAscentDescentAndLineGap(
+                flow->style()->font().fontMetrics())))
+    return true;
+  return false;
+}
+
+static bool alwaysRequiresLineBox(RenderInline* flow,
+                                  const LineInfo& lineInfo) {
   // FIXME: Right now, we only allow line boxes for inlines that are truly
   // empty.
   // We need to fix this, though, because at the very least, inlines containing
   // only
   // ignorable whitespace should should also have line boxes.
-  if (!flow->document()->inQuirksMode() &&
-      flow->style(lineInfo.isFirstLine())->lineHeight() !=
-          flow->parent()->style(lineInfo.isFirstLine())->lineHeight())
-    return true;
-
   return !flow->firstChild() &&
          flow->hasInlineDirectionBordersPaddingOrMargin();
 }
@@ -2251,7 +2265,8 @@ static bool requiresLineBox(
     return false;
 
   if (it.m_obj->isRenderInline() &&
-      !inlineFlowRequiresLineBox(toRenderInline(it.m_obj), lineInfo))
+      !alwaysRequiresLineBox(toRenderInline(it.m_obj), lineInfo) &&
+      !requiresLineBoxForContent(toRenderInline(it.m_obj), lineInfo))
     return false;
 
   if (!shouldCollapseWhiteSpace(it.m_obj->style(), lineInfo,
@@ -2726,8 +2741,14 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
       // If this object is at the start of the line, we need to behave like list
       // markers and
       // start ignoring spaces.
-      if (inlineFlowRequiresLineBox(flowBox, lineInfo)) {
-        lineInfo.setEmpty(false, m_block, &width);
+      bool requiresLineBox = alwaysRequiresLineBox(flowBox, lineInfo);
+      if (requiresLineBox || requiresLineBoxForContent(flowBox, lineInfo)) {
+        // An empty inline that only has line-height, vertical-align or
+        // font-metrics will only get a
+        // line box to affect the height of the line if the rest of the line is
+        // not empty.
+        if (requiresLineBox)
+          lineInfo.setEmpty(false, m_block, &width);
         if (ignoringSpaces) {
           trailingObjects.clear();
           addMidpoint(
