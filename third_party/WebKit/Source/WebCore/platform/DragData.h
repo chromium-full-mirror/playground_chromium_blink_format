@@ -36,6 +36,7 @@
 
 #if PLATFORM(MAC)
 #include <wtf/RetainPtr.h>
+#include <wtf/text/WTFString.h>
 
 #ifdef __OBJC__
 #import <Foundation/Foundation.h>
@@ -140,7 +141,7 @@ class DragData {
   bool containsFiles() const;
   unsigned numberOfFiles() const;
 #if PLATFORM(MAC)
-  NSPasteboard* pasteboard() { return m_pasteboard.get(); }
+  const String& pasteboardName() { return m_pasteboardName; }
 #endif
 
 #if PLATFORM(QT) || PLATFORM(GTK)
@@ -165,7 +166,7 @@ class DragData {
   DragOperation m_draggingSourceOperationMask;
   DragApplicationFlags m_applicationFlags;
 #if PLATFORM(MAC)
-  RetainPtr<NSPasteboard> m_pasteboard;
+  String m_pasteboardName;
 #endif
 #if PLATFORM(WIN)
   DragDataMap m_dragDataMap;

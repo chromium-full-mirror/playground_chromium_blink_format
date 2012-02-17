@@ -35,6 +35,8 @@
 
 namespace WebCore {
 
+class Color;
+
 class PasteboardStrategy {
  public:
 #if PLATFORM(MAC)
@@ -50,6 +52,7 @@ class PasteboardStrategy {
                                const String& pasteboardName) = 0;
   virtual int changeCount(const String& pasteboardName) = 0;
   virtual String uniqueName() = 0;
+  virtual Color color(const String& pasteboardName) = 0;
 
   virtual void copy(const String& fromPasteboard,
                     const String& toPasteboard) = 0;

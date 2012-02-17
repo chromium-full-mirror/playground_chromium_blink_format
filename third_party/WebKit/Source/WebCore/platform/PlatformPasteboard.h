@@ -37,6 +37,8 @@ OBJC_CLASS NSPasteboard;
 
 namespace WebCore {
 
+class Color;
+
 class PlatformPasteboard {
  public:
   PlatformPasteboard(const String& pasteboardName);
@@ -48,6 +50,7 @@ class PlatformPasteboard {
                            const String& pasteboardType);
   String stringForType(const String& pasteboardType);
   int changeCount() const;
+  Color color();
 
   void copy(const String& fromPasteboard);
   void setTypes(const Vector<String>& pasteboardTypes);
