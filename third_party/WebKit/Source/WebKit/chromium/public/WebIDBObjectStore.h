@@ -79,6 +79,12 @@ class WebIDBObjectStore {
                               WebExceptionCode&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
+  virtual void deleteFunction(const WebIDBKeyRange&,
+                              WebIDBCallbacks*,
+                              const WebIDBTransaction&,
+                              WebExceptionCode&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
   virtual void clear(WebIDBCallbacks*,
                      const WebIDBTransaction&,
                      WebExceptionCode&) {
