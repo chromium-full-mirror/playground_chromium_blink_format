@@ -179,6 +179,10 @@ class EditingStyle : public RefCounted<EditingStyle> {
   static PassRefPtr<EditingStyle> styleAtSelectionStart(
       const VisibleSelection&,
       bool shouldUseBackgroundColorInEffect = false);
+  static WritingDirection textDirectionForSelection(
+      const VisibleSelection&,
+      EditingStyle* typingStyle,
+      bool& hasNestedOrMultipleEmbeddings);
 
  private:
   EditingStyle();
