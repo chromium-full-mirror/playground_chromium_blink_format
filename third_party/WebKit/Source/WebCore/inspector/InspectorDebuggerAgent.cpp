@@ -44,6 +44,11 @@
 #include "ScriptObject.h"
 #include <wtf/text/WTFString.h>
 
+using WebCore::TypeBuilder::Array;
+using WebCore::TypeBuilder::Debugger::FunctionDetails;
+using WebCore::TypeBuilder::Runtime::RemoteObject;
+using WebCore::TypeBuilder::Debugger::CallFrame;
+
 namespace WebCore {
 
 namespace DebuggerAgentState {
@@ -220,7 +225,10 @@ void InspectorDebuggerAgent::setBreakpointByUrl(
     const int* const optionalColumnNumber,
     const String* const optionalCondition,
     String* outBreakpointId,
-    RefPtr<InspectorArray>& locations) {
+    RefPtr<InspectorArray>& locationsRaw) {
+  RefPtr<Array<TypeBuilder::Debugger::Location>> locations =
+      Array<TypeBuilder::Debugger::Location>::create();
+  locationsRaw = locations;
   if (!optionalURL == !optionalURLRegex) {
     *errorString = "Either url or urlRegex must be specified.";
     return;
@@ -348,10 +356,10 @@ void InspectorDebuggerAgent::continueToLocation(
   resume(errorString);
 }
 
-PassRefPtr<InspectorObject> InspectorDebuggerAgent::resolveBreakpoint(
-    const String& breakpointId,
-    const String& scriptId,
-    const ScriptBreakpoint& breakpoint) {
+PassRefPtr<TypeBuilder::Debugger::Location>
+InspectorDebuggerAgent::resolveBreakpoint(const String& breakpointId,
+                                          const String& scriptId,
+                                          const ScriptBreakpoint& breakpoint) {
   ScriptsMap::iterator scriptIterator = m_scripts.find(scriptId);
   if (scriptIterator == m_scripts.end())
     return 0;
@@ -446,14 +454,16 @@ void InspectorDebuggerAgent::getScriptSource(ErrorString* error,
 void InspectorDebuggerAgent::getFunctionDetails(
     ErrorString* errorString,
     const String& functionId,
-    RefPtr<InspectorObject>& details) {
+    RefPtr<InspectorObject>& detailsRaw) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(functionId);
   if (injectedScript.hasNoValue()) {
     *errorString = "Inspected frame has gone";
     return;
   }
+  RefPtr<FunctionDetails> details;
   injectedScript.getFunctionDetails(errorString, functionId, &details);
+  detailsRaw = details;
 }
 
 void InspectorDebuggerAgent::schedulePauseOnNextStatement(
@@ -541,7 +551,7 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
     const String* const objectGroup,
     const bool* const includeCommandLineAPI,
     const bool* const returnByValue,
-    RefPtr<InspectorObject>& result,
+    RefPtr<InspectorObject>& resultRaw,
     bool* wasThrown) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(callFrameId);
@@ -549,21 +559,23 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
     *errorString = "Inspected frame has gone";
     return;
   }
+  RefPtr<RemoteObject> result;
   injectedScript.evaluateOnCallFrame(
       errorString, m_currentCallStack, callFrameId, expression,
       objectGroup ? *objectGroup : "",
       includeCommandLineAPI ? *includeCommandLineAPI : false,
       returnByValue ? *returnByValue : false, &result, wasThrown);
+  resultRaw = result;
 }
 
-PassRefPtr<InspectorArray> InspectorDebuggerAgent::currentCallFrames() {
+PassRefPtr<Array<CallFrame>> InspectorDebuggerAgent::currentCallFrames() {
   if (!m_pausedScriptState)
-    return InspectorArray::create();
+    return Array<CallFrame>::create();
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptFor(m_pausedScriptState);
   if (injectedScript.hasNoValue()) {
     ASSERT_NOT_REACHED();
-    return InspectorArray::create();
+    return Array<CallFrame>::create();
   }
   return injectedScript.wrapCallFrames(m_currentCallStack);
 }
@@ -621,7 +633,7 @@ void InspectorDebuggerAgent::didParseSource(const String& scriptId,
     breakpointObject->getNumber("lineNumber", &breakpoint.lineNumber);
     breakpointObject->getNumber("columnNumber", &breakpoint.columnNumber);
     breakpointObject->getString("condition", &breakpoint.condition);
-    RefPtr<InspectorObject> location =
+    RefPtr<TypeBuilder::Debugger::Location> location =
         resolveBreakpoint(it->first, scriptId, breakpoint);
     if (location)
       m_frontend->breakpointResolved(it->first, location);
