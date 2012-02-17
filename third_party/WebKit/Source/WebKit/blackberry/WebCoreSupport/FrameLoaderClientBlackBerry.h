@@ -240,7 +240,7 @@ class FrameLoaderClientBlackBerry : public FrameLoaderClient {
   }
   virtual void transitionToCommittedForNewPage();
   virtual bool canCachePage() const;
-  virtual void didSaveToPageCache() {}
+  virtual void didSaveToPageCache();
   virtual void didRestoreFromPageCache();
   virtual void dispatchDidBecomeFrameset(bool) {}
   virtual void download(ResourceHandle*,
