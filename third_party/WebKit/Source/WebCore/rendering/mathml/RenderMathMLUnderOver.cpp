@@ -51,6 +51,18 @@ RenderMathMLUnderOver::RenderMathMLUnderOver(Element* element)
   }
 }
 
+RenderBoxModelObject* RenderMathMLUnderOver::base() const {
+  RenderObject* baseWrapper = firstChild();
+  if ((m_kind == Over || m_kind == UnderOver) && baseWrapper)
+    baseWrapper = baseWrapper->nextSibling();
+  if (!baseWrapper)
+    return 0;
+  RenderObject* base = baseWrapper->firstChild();
+  if (!base || !base->isBoxModelObject())
+    return 0;
+  return toRenderBoxModelObject(base);
+}
+
 void RenderMathMLUnderOver::addChild(RenderObject* child,
                                      RenderObject* beforeChild) {
   RenderMathMLBlock* row = new (renderArena()) RenderMathMLBlock(node());
@@ -109,6 +121,13 @@ void RenderMathMLUnderOver::addChild(RenderObject* child,
   row->addChild(child);
 }
 
+RenderMathMLOperator* RenderMathMLUnderOver::unembellishedOperator() {
+  RenderBoxModelObject* base = this->base();
+  if (!base || !base->isRenderMathMLBlock())
+    return 0;
+  return toRenderMathMLBlock(base)->unembellishedOperator();
+}
+
 inline int getOffsetHeight(RenderObject* obj) {
   if (obj->isBoxModelObject()) {
     RenderBoxModelObject* box = toRenderBoxModelObject(obj);
@@ -119,20 +138,7 @@ inline int getOffsetHeight(RenderObject* obj) {
 }
 
 void RenderMathMLUnderOver::stretchToHeight(int height) {
-  RenderObject* base = firstChild();
-  if (!base)
-    return;
-
-  // For over or underover, the base is the sibling of the first child
-  if (m_kind != Under)
-    base = base->nextSibling();
-
-  if (!base)
-    return;
-
-  // use the child of the row which is the actual base
-  base = base->firstChild();
-
+  RenderBoxModelObject* base = this->base();
   if (base && base->isRenderMathMLBlock()) {
     RenderMathMLBlock* block = toRenderMathMLBlock(base);
     block->stretchToHeight(height);
