@@ -51,7 +51,6 @@ class Extensions3DChromium;
 class GraphicsContextLostCallbackAdapter;
 class GraphicsContext3DSwapBuffersCompleteCallbackAdapter;
 class GraphicsErrorMessageCallbackAdapter;
-class GraphicsContext3DMemoryAllocationChangedCallbackAdapter;
 
 class GraphicsContext3DPrivate {
  public:
@@ -445,11 +444,6 @@ class GraphicsContext3DPrivate {
   // GL_CHROMIUM_set_visibility
   void setVisibilityCHROMIUM(bool);
 
-  // GL_CHROMIUM_gpu_memory_manager
-  virtual void setGpuMemoryAllocationChangedCallbackCHROMIUM(
-      PassOwnPtr<
-          Extensions3DChromium::GpuMemoryAllocationChangedCallbackCHROMIUM>);
-
   // GL_CHROMIUM_framebuffer_multisample
   void blitFramebufferCHROMIUM(GC3Dint srcX0,
                                GC3Dint srcY0,
@@ -505,8 +499,6 @@ class GraphicsContext3DPrivate {
   OwnPtr<GraphicsErrorMessageCallbackAdapter> m_errorMessageCallbackAdapter;
   OwnPtr<GraphicsContext3DSwapBuffersCompleteCallbackAdapter>
       m_swapBuffersCompleteCallbackAdapter;
-  OwnPtr<GraphicsContext3DMemoryAllocationChangedCallbackAdapter>
-      m_memoryAllocationChangedCallbackAdapter;
   WebKit::WebViewImpl* m_webViewImpl;
   bool m_initializedAvailableExtensions;
   HashSet<String> m_enabledExtensions;
