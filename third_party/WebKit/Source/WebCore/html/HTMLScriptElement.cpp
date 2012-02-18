@@ -66,17 +66,13 @@ void HTMLScriptElement::childrenChanged(bool changedByParser,
                                childCountDelta);
 }
 
-void HTMLScriptElement::attributeChanged(Attribute* attr) {
-  if (attr->name() == asyncAttr)
-    handleAsyncAttribute();
-  HTMLElement::attributeChanged(attr);
-}
-
 void HTMLScriptElement::parseAttribute(Attribute* attr) {
   const QualifiedName& attrName = attr->name();
 
   if (attrName == srcAttr)
     handleSourceAttribute(attr->value());
+  else if (attr->name() == asyncAttr)
+    handleAsyncAttribute();
   else if (attrName == onloadAttr)
     setAttributeEventListener(eventNames().loadEvent,
                               createAttributeEventListener(this, attr));
