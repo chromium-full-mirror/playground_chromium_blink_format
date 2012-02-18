@@ -75,8 +75,8 @@ bool OSRExit::considerAddingAsFrequentExitSiteSlow(
       Options::osrExitProminenceForFrequentExitSite)
     return false;
 
-  return AssemblyHelpers::baselineCodeBlockForOriginAndBaselineCodeBlock(
-             m_codeOrigin, profiledCodeBlock)
+  return baselineCodeBlockForOriginAndBaselineCodeBlock(m_codeOrigin,
+                                                        profiledCodeBlock)
       ->addFrequentExitSite(
           FrequentExitSite(m_codeOrigin.bytecodeIndex, m_kind));
 }

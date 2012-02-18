@@ -29,6 +29,7 @@
 #if ENABLE(DFG_JIT)
 
 #include "CodeBlock.h"
+#include "DFGAssemblyHelpers.h"
 #include "DFGBasicBlock.h"
 #include "DFGNode.h"
 #include "PredictionTracker.h"
@@ -72,6 +73,13 @@ struct ResolveGlobalData {
 // Nodes that are 'dead' remain in the vector with refCount 0.
 class Graph : public Vector<Node, 64> {
  public:
+  Graph(JSGlobalData& globalData, CodeBlock* codeBlock)
+      : m_globalData(globalData),
+        m_codeBlock(codeBlock),
+        m_profiledBlock(codeBlock->alternative()) {
+    ASSERT(m_profiledBlock);
+  }
+
   using Vector<Node, 64>::operator[];
   using Vector<Node, 64>::at;
 
@@ -120,8 +128,8 @@ class Graph : public Vector<Node, 64> {
 
   // CodeBlock is optional, but may allow additional information to be dumped
   // (e.g. Identifier names).
-  void dump(CodeBlock* = 0);
-  void dump(NodeIndex, CodeBlock* = 0);
+  void dump();
+  void dump(NodeIndex);
 
   // Dump the code origin of the given node as a diff from the code origin of
   // the
@@ -139,67 +147,66 @@ class Graph : public Vector<Node, 64> {
     return m_predictions.getGlobalVarPrediction(varNumber);
   }
 
-  PredictedType getJSConstantPrediction(Node& node, CodeBlock* codeBlock) {
-    return predictionFromValue(node.valueOfJSConstant(codeBlock));
+  PredictedType getJSConstantPrediction(Node& node) {
+    return predictionFromValue(node.valueOfJSConstant(m_codeBlock));
   }
 
-  bool addShouldSpeculateInteger(Node& add, CodeBlock* codeBlock) {
+  bool addShouldSpeculateInteger(Node& add) {
     ASSERT(add.op == ValueAdd || add.op == ArithAdd || add.op == ArithSub);
 
     Node& left = at(add.child1());
     Node& right = at(add.child2());
 
     if (left.hasConstant())
-      return addImmediateShouldSpeculateInteger(codeBlock, add, right, left);
+      return addImmediateShouldSpeculateInteger(add, right, left);
     if (right.hasConstant())
-      return addImmediateShouldSpeculateInteger(codeBlock, add, left, right);
+      return addImmediateShouldSpeculateInteger(add, left, right);
 
     return Node::shouldSpeculateInteger(left, right) &&
            add.canSpeculateInteger();
   }
 
-  bool addShouldSpeculateInteger(NodeIndex nodeIndex, CodeBlock* codeBlock) {
-    return addShouldSpeculateInteger(at(nodeIndex), codeBlock);
+  bool addShouldSpeculateInteger(NodeIndex nodeIndex) {
+    return addShouldSpeculateInteger(at(nodeIndex));
   }
 
   // Helper methods to check nodes for constants.
   bool isConstant(NodeIndex nodeIndex) { return at(nodeIndex).hasConstant(); }
   bool isJSConstant(NodeIndex nodeIndex) { return at(nodeIndex).hasConstant(); }
-  bool isInt32Constant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
-    return at(nodeIndex).isInt32Constant(codeBlock);
+  bool isInt32Constant(NodeIndex nodeIndex) {
+    return at(nodeIndex).isInt32Constant(m_codeBlock);
   }
-  bool isDoubleConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
-    return at(nodeIndex).isDoubleConstant(codeBlock);
+  bool isDoubleConstant(NodeIndex nodeIndex) {
+    return at(nodeIndex).isDoubleConstant(m_codeBlock);
   }
-  bool isNumberConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
-    return at(nodeIndex).isNumberConstant(codeBlock);
+  bool isNumberConstant(NodeIndex nodeIndex) {
+    return at(nodeIndex).isNumberConstant(m_codeBlock);
   }
-  bool isBooleanConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
-    return at(nodeIndex).isBooleanConstant(codeBlock);
+  bool isBooleanConstant(NodeIndex nodeIndex) {
+    return at(nodeIndex).isBooleanConstant(m_codeBlock);
   }
-  bool isFunctionConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
+  bool isFunctionConstant(NodeIndex nodeIndex) {
     if (!isJSConstant(nodeIndex))
       return false;
-    if (!getJSFunction(valueOfJSConstant(codeBlock, nodeIndex)))
+    if (!getJSFunction(valueOfJSConstant(nodeIndex)))
       return false;
     return true;
   }
   // Helper methods get constant values from nodes.
-  JSValue valueOfJSConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
-    return at(nodeIndex).valueOfJSConstant(codeBlock);
+  JSValue valueOfJSConstant(NodeIndex nodeIndex) {
+    return at(nodeIndex).valueOfJSConstant(m_codeBlock);
   }
-  int32_t valueOfInt32Constant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
-    return valueOfJSConstant(codeBlock, nodeIndex).asInt32();
+  int32_t valueOfInt32Constant(NodeIndex nodeIndex) {
+    return valueOfJSConstant(nodeIndex).asInt32();
   }
-  double valueOfNumberConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
-    return valueOfJSConstant(codeBlock, nodeIndex).asNumber();
+  double valueOfNumberConstant(NodeIndex nodeIndex) {
+    return valueOfJSConstant(nodeIndex).asNumber();
   }
-  bool valueOfBooleanConstant(CodeBlock* codeBlock, NodeIndex nodeIndex) {
-    return valueOfJSConstant(codeBlock, nodeIndex).asBoolean();
+  bool valueOfBooleanConstant(NodeIndex nodeIndex) {
+    return valueOfJSConstant(nodeIndex).asBoolean();
   }
-  JSFunction* valueOfFunctionConstant(CodeBlock* codeBlock,
-                                      NodeIndex nodeIndex) {
-    JSCell* function = getJSFunction(valueOfJSConstant(codeBlock, nodeIndex));
+  JSFunction* valueOfFunctionConstant(NodeIndex nodeIndex) {
+    JSCell* function = getJSFunction(valueOfJSConstant(nodeIndex));
     ASSERT(function);
     return asFunction(function);
   }
@@ -209,7 +216,7 @@ class Graph : public Vector<Node, 64> {
   // This is O(n), and should only be used for verbose dumps.
   const char* nameOfVariableAccessData(VariableAccessData*);
 
-  void predictArgumentTypes(CodeBlock*);
+  void predictArgumentTypes();
 
   StructureSet* addStructureSet(const StructureSet& structureSet) {
     ASSERT(structureSet.size());
@@ -223,11 +230,17 @@ class Graph : public Vector<Node, 64> {
     return &m_structureTransitionData.last();
   }
 
-  ValueProfile* valueProfileFor(NodeIndex nodeIndex, CodeBlock* profiledBlock) {
+  CodeBlock* baselineCodeBlockFor(const CodeOrigin& codeOrigin) {
+    return baselineCodeBlockForOriginAndBaselineCodeBlock(codeOrigin,
+                                                          m_profiledBlock);
+  }
+
+  ValueProfile* valueProfileFor(NodeIndex nodeIndex) {
     if (nodeIndex == NoNode)
       return 0;
 
     Node& node = at(nodeIndex);
+    CodeBlock* profiledBlock = baselineCodeBlockFor(node.codeOrigin);
 
     if (node.op == GetLocal) {
       if (!operandIsArgument(node.local()))
@@ -246,6 +259,10 @@ class Graph : public Vector<Node, 64> {
     return 0;
   }
 
+  JSGlobalData& m_globalData;
+  CodeBlock* m_codeBlock;
+  CodeBlock* m_profiledBlock;
+
   Vector<OwnPtr<BasicBlock>, 8> m_blocks;
   Vector<NodeUse, 16> m_varArgChildren;
   Vector<StorageAccessData> m_storageAccessData;
@@ -259,13 +276,12 @@ class Graph : public Vector<Node, 64> {
   unsigned m_parameterSlots;
 
  private:
-  bool addImmediateShouldSpeculateInteger(CodeBlock* codeBlock,
-                                          Node& add,
+  bool addImmediateShouldSpeculateInteger(Node& add,
                                           Node& variable,
                                           Node& immediate) {
     ASSERT(immediate.hasConstant());
 
-    JSValue immediateValue = immediate.valueOfJSConstant(codeBlock);
+    JSValue immediateValue = immediate.valueOfJSConstant(m_codeBlock);
     if (!immediateValue.isNumber())
       return false;
 

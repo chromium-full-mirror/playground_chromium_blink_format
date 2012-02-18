@@ -103,7 +103,7 @@ class AbstractState {
     MergeToSuccessors
   };
 
-  AbstractState(CodeBlock*, Graph&);
+  AbstractState(Graph&);
 
   ~AbstractState();
 
