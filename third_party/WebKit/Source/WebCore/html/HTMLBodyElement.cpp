@@ -119,8 +119,7 @@ void HTMLBodyElement::parseAttribute(Attribute* attr) {
       }
     }
 
-    if (attached())
-      document()->recalcStyle(Force);
+    setNeedsStyleRecalc();
   } else if (attr->name() == onloadAttr)
     document()->setWindowAttributeEventListener(
         eventNames().loadEvent,
