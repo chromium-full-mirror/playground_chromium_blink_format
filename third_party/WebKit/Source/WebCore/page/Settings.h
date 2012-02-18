@@ -711,14 +711,12 @@ class Settings {
   void setPartialSwapEnabled(bool enabled) { m_partialSwapEnabled = enabled; }
   bool partialSwapEnabled() const { return m_partialSwapEnabled; }
 
-#if ENABLE(THREADED_SCROLLING)
   void setScrollingCoordinatorEnabled(bool enabled) {
     m_scrollingCoordinatorEnabled = enabled;
   }
   bool scrollingCoordinatorEnabled() const {
     return m_scrollingCoordinatorEnabled;
   }
-#endif
 
   void setNotificationsEnabled(bool enabled) {
     m_notificationsEnabled = enabled;
@@ -889,9 +887,7 @@ class Settings {
   bool m_perTileDrawingEnabled : 1;
   bool m_partialSwapEnabled : 1;
 
-#if ENABLE(THREADED_SCROLLING)
   bool m_scrollingCoordinatorEnabled : 1;
-#endif
 
   bool m_notificationsEnabled : 1;
   bool m_needsIsLoadingInAPISenseQuirk : 1;
