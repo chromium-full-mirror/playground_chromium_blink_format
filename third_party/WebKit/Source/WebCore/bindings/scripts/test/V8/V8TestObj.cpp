@@ -1287,7 +1287,7 @@ static v8::Handle<v8::Value> idbKeyCallback(const v8::Arguments& args) {
   EXCEPTION_BLOCK(RefPtr<IDBKey>, key,
                   createIDBKeyFromValue(
                       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
-  imp->idbKey(key);
+  imp->idbKey(key.get());
   return v8::Handle<v8::Value>();
 }
 

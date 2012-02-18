@@ -1133,8 +1133,7 @@ class CursorImplCommon : public IDBBackingStore::Cursor {
   virtual PassRefPtr<IDBKey> primaryKey() { return m_currentKey; }
   virtual String value() = 0;
   virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
-  objectStoreRecordIdentifier() = 0;  // FIXME: I don't think this is actually
-                                      // used, so drop it.
+  objectStoreRecordIdentifier() = 0;
   virtual int64_t indexDataId() = 0;
   virtual void close() {}
 
@@ -1289,9 +1288,8 @@ class ObjectStoreCursorImpl : public CursorImplCommon {
   // CursorImplCommon
   virtual String value() { return m_currentValue; }
   virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
-  objectStoreRecordIdentifier() {
-    ASSERT_NOT_REACHED();
-    return 0;
+  objectStoreRecordIdentifier() OVERRIDE {
+    return m_identifier;
   }
   virtual int64_t indexDataId() {
     ASSERT_NOT_REACHED();
@@ -1308,6 +1306,7 @@ class ObjectStoreCursorImpl : public CursorImplCommon {
       : CursorImplCommon(other), m_currentValue(other->m_currentValue) {}
 
   String m_currentValue;
+  RefPtr<LevelDBRecordIdentifier> m_identifier;
 };
 
 bool ObjectStoreCursorImpl::loadCurrentRow() {
@@ -1328,7 +1327,10 @@ bool ObjectStoreCursorImpl::loadCurrentRow() {
   ASSERT(q);
   if (!q)
     return false;
-  (void)version;
+
+  // FIXME: This re-encodes what was just decoded; try and optimize.
+  m_identifier =
+      LevelDBRecordIdentifier::create(encodeIDBKey(*m_currentKey), version);
 
   m_currentValue = decodeString(q, m_iterator->value().end());
 

@@ -86,7 +86,11 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
                    ExceptionCode&);
-  virtual void deleteFunction(PassRefPtr<IDBKey> key,
+  virtual void deleteFunction(PassRefPtr<IDBKey>,
+                              PassRefPtr<IDBCallbacks>,
+                              IDBTransactionBackendInterface*,
+                              ExceptionCode&);
+  virtual void deleteFunction(PassRefPtr<IDBKeyRange>,
                               PassRefPtr<IDBCallbacks>,
                               IDBTransactionBackendInterface*,
                               ExceptionCode&);
@@ -152,7 +156,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                           PassRefPtr<IDBTransactionBackendInterface>);
   static void deleteInternal(ScriptExecutionContext*,
                              PassRefPtr<IDBObjectStoreBackendImpl>,
-                             PassRefPtr<IDBKey> key,
+                             PassRefPtr<IDBKeyRange>,
                              PassRefPtr<IDBCallbacks>);
   static void clearInternal(ScriptExecutionContext*,
                             PassRefPtr<IDBObjectStoreBackendImpl>,

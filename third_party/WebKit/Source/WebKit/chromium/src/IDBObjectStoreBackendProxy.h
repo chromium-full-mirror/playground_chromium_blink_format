@@ -62,6 +62,10 @@ class IDBObjectStoreBackendProxy
                               PassRefPtr<WebCore::IDBCallbacks>,
                               WebCore::IDBTransactionBackendInterface*,
                               WebCore::ExceptionCode&);
+  virtual void deleteFunction(PassRefPtr<WebCore::IDBKeyRange>,
+                              PassRefPtr<WebCore::IDBCallbacks>,
+                              WebCore::IDBTransactionBackendInterface*,
+                              WebCore::ExceptionCode&);
   virtual void clear(PassRefPtr<WebCore::IDBCallbacks>,
                      WebCore::IDBTransactionBackendInterface*,
                      WebCore::ExceptionCode&);

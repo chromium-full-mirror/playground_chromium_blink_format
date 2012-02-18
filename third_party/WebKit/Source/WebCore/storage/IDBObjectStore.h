@@ -99,6 +99,9 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                              PassRefPtr<IDBKey>,
                              ExceptionCode&);
   PassRefPtr<IDBRequest> deleteFunction(ScriptExecutionContext*,
+                                        PassRefPtr<IDBKeyRange>,
+                                        ExceptionCode&);
+  PassRefPtr<IDBRequest> deleteFunction(ScriptExecutionContext*,
                                         PassRefPtr<IDBKey> key,
                                         ExceptionCode&);
   PassRefPtr<IDBRequest> clear(ScriptExecutionContext*, ExceptionCode&);
