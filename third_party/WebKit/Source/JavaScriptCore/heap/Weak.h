@@ -136,7 +136,7 @@ struct HashTraits<JSC::Weak<T>> : SimpleClassHashTraits<JSC::Weak<T>> {
   typedef JSC::Weak<T> StorageType;
 
   typedef std::nullptr_t EmptyValueType;
-  static EmptyValueType emptyValue() { return EmptyValueType(); }
+  static EmptyValueType emptyValue() { return nullptr; }
 
   typedef JSC::PassWeak<T> PassInType;
   static void store(PassInType value, StorageType& storage) { storage = value; }
