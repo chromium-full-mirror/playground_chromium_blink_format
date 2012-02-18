@@ -306,13 +306,13 @@ void ScrollingCoordinator::updateShouldUpdateScrollLayerPositionOnMainThread() {
 #if !ENABLE(THREADED_SCROLLING) && !PLATFORM(CHROMIUM)
 void ScrollingCoordinator::frameViewHorizontalScrollbarLayerDidChange(
     FrameView*,
-    GraphicsLayer* horizontalScrollbarLayer) {
+    GraphicsLayer*) {
   ASSERT_NOT_REACHED();
 }
 
 void ScrollingCoordinator::frameViewVerticalScrollbarLayerDidChange(
     FrameView*,
-    GraphicsLayer* verticalScrollbarLayer) {
+    GraphicsLayer*) {
   ASSERT_NOT_REACHED();
 }
 
