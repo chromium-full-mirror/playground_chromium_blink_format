@@ -22,7 +22,6 @@
 #define FontFamilyValue_h
 
 #include "CSSPrimitiveValue.h"
-#include "PlatformString.h"
 
 namespace WebCore {
 
@@ -32,14 +31,10 @@ class FontFamilyValue : public CSSPrimitiveValue {
     return adoptRef(new FontFamilyValue(familyName));
   }
 
-  const String& familyName() const { return m_familyName; }
-
-  String customCssText() const;
+  String familyName() const { return getStringValue(); }
 
  private:
   FontFamilyValue(const String& familyName);
-
-  String m_familyName;
 };
 
 }  // namespace
