@@ -36,6 +36,11 @@ namespace WebCore {
 
 class ResourceResponse : public ResourceResponseBase {
  public:
+  class ExtraData : public RefCounted<ExtraData> {
+   public:
+    virtual ~ExtraData() {}
+  };
+
   ResourceResponse()
       : m_appCacheID(0),
         m_isMultipartPayload(false),
@@ -109,6 +114,12 @@ class ResourceResponse : public ResourceResponseBase {
     m_downloadedFile = downloadedFile;
   }
 
+  // Extra data associated with this response.
+  ExtraData* extraData() const { return m_extraData.get(); }
+  void setExtraData(PassRefPtr<ExtraData> extraData) {
+    m_extraData = extraData;
+  }
+
  private:
   friend class ResourceResponseBase;
 
@@ -161,6 +172,9 @@ class ResourceResponse : public ResourceResponseBase {
 
   // The downloaded file if the load streamed to a file.
   RefPtr<File> m_downloadedFile;
+
+  // ExtraData associated with the response.
+  RefPtr<ExtraData> m_extraData;
 };
 
 struct CrossThreadResourceResponseData
