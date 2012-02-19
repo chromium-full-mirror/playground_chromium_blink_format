@@ -79,6 +79,8 @@
 #undef delete
 #include <wtf/FastMalloc.h>
 
+#include <ciso646>
+
 #endif
 
 // On MSW, wx headers need to be included before windows.h is.
@@ -93,7 +95,7 @@
 // or <glib/gi18n-lib.h>, which in turn include <xlocale/_ctype.h> which uses
 // isacii().
 #if !PLATFORM(QT) && !PLATFORM(WX) && !PLATFORM(CHROMIUM) && \
-    !(OS(DARWIN) && PLATFORM(GTK))
+    !(OS(DARWIN) && PLATFORM(GTK)) && !defined(_LIBCPP_VERSION)
 #include <wtf/DisallowCType.h>
 #endif
 
