@@ -741,8 +741,10 @@ RenderObject* RenderBlock::splitTablePartsAroundChild(
     RenderObject* beforeChild) {
   ASSERT(beforeChild->isTablePart());
 
-  while (beforeChild->parent() != this && !beforeChild->isTable()) {
+  while (beforeChild->parent() != this) {
     RenderObject* tablePartToSplit = beforeChild->parent();
+    if (!tablePartToSplit->isTablePart() && !tablePartToSplit->isTable())
+      break;
     if (tablePartToSplit->firstChild() != beforeChild) {
       // Get our table container.
       RenderObject* curr = tablePartToSplit;
