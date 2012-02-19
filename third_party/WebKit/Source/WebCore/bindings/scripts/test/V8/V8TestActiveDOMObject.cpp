@@ -151,7 +151,7 @@ ConfigureV8TestActiveDOMObjectTemplate(
                  TestActiveDOMObjectInternal::excitingFunctionCallback,
                  v8::Handle<v8::Value>(), excitingFunctionSignature));
 
-  // Function 'postMessage' (ExtAttr: 'DoNotCheckDomainSecurity')
+  // Function 'postMessage' (ExtAttr: 'DoNotCheckSecurity')
   proto->SetAccessor(
       v8::String::New("postMessage"),
       TestActiveDOMObjectInternal::postMessageAttrGetter, 0,
