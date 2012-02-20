@@ -103,8 +103,8 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
       FrameView*,
       GraphicsLayer* horizontalScrollbarLayer);
 
-  // Should be called whenever the horizontal scrollbar layer for the given
-  // frame view changes.
+  // Should be called whenever the vertical scrollbar layer for the given frame
+  // view changes.
   void frameViewVerticalScrollbarLayerDidChange(
       FrameView*,
       GraphicsLayer* verticalScrollbarLayer);
