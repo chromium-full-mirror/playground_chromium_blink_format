@@ -39,7 +39,11 @@ enum TextFieldSelectionDirection {
   SelectionHasForwardDirection,
   SelectionHasBackwardDirection
 };
-enum TextFieldEventBehavior { DispatchNoEvent, DispatchChangeEvent };
+enum TextFieldEventBehavior {
+  DispatchNoEvent,
+  DispatchChangeEvent,
+  DispatchInputAndChangeEvent
+};
 
 class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
  public:
