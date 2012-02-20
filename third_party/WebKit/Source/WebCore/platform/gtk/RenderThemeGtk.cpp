@@ -771,7 +771,7 @@ static bool stringByAdoptingFileSystemRepresentation(gchar* systemFilename,
 String RenderThemeGtk::fileListNameForWidth(const Vector<String>& filenames,
                                             const Font& font,
                                             int width,
-                                            bool multipleFilesAllowed) {
+                                            bool multipleFilesAllowed) const {
   if (width <= 0)
     return String();
 

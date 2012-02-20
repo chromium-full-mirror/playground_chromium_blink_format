@@ -889,7 +889,7 @@ double RenderThemeQt::caretBlinkInterval() const {
 
 String RenderThemeQt::fileListNameForWidth(const Vector<String>& filenames,
                                            const Font& font,
-                                           int width) {
+                                           int width) const {
   if (width <= 0)
     return String();
 

@@ -264,7 +264,7 @@ class RenderThemeGtk : public RenderTheme {
   virtual String fileListNameForWidth(const Vector<String>& filenames,
                                       const Font&,
                                       int width,
-                                      bool multipleFilesAllowed);
+                                      bool multipleFilesAllowed) const;
 
   void platformInit();
   static void setTextInputBorders(RenderStyle*);

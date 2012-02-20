@@ -212,7 +212,7 @@ class RenderThemeQt : public RenderTheme {
 
   virtual String fileListNameForWidth(const Vector<String>& filenames,
                                       const Font&,
-                                      int width);
+                                      int width) const;
 
   virtual QRect inflateButtonRect(const QRect& originalRect) const;
 
