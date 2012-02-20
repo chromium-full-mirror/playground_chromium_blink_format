@@ -37,6 +37,7 @@
 #include "SocketStreamHandleClient.h"
 #include "ThreadableWebSocketChannel.h"
 #include "Timer.h"
+#include "WebSocketFrame.h"
 #include "WebSocketHandshake.h"
 #include <wtf/Deque.h>
 #include <wtf/Forward.h>
@@ -144,43 +145,12 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   void startClosingHandshake(int code, const String& reason);
   void closingTimerFired(Timer<WebSocketChannel>*);
 
-  // Hybi-10 opcodes.
-  typedef unsigned int OpCode;
-  static const OpCode OpCodeContinuation;
-  static const OpCode OpCodeText;
-  static const OpCode OpCodeBinary;
-  static const OpCode OpCodeClose;
-  static const OpCode OpCodePing;
-  static const OpCode OpCodePong;
-
-  static bool isNonControlOpCode(OpCode opCode) {
-    return opCode == OpCodeContinuation || opCode == OpCodeText ||
-           opCode == OpCodeBinary;
-  }
-  static bool isControlOpCode(OpCode opCode) {
-    return opCode == OpCodeClose || opCode == OpCodePing ||
-           opCode == OpCodePong;
-  }
-  static bool isReservedOpCode(OpCode opCode) {
-    return !isNonControlOpCode(opCode) && !isControlOpCode(opCode);
-  }
-
   enum ParseFrameResult { FrameOK, FrameIncomplete, FrameError };
 
-  struct FrameData {
-    OpCode opCode;
-    bool final;
-    bool reserved1;
-    bool reserved2;
-    bool reserved3;
-    bool masked;
-    const char* payload;
-    size_t payloadLength;
-    const char* frameEnd;
-  };
-
-  ParseFrameResult parseFrame(
-      FrameData&);  // May modify part of m_buffer to unmask the frame.
+  ParseFrameResult parseFrame(WebSocketFrame&,
+                              const char*& frameEnd);  // May modify part of
+                                                       // m_buffer to unmask the
+                                                       // frame.
 
   bool processFrame();
   bool processFrameHixie76();
@@ -207,7 +177,7 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
     QueuedFrameTypeBlob
   };
   struct QueuedFrame {
-    OpCode opCode;
+    WebSocketFrame::OpCode opCode;
     QueuedFrameType frameType;
     // Only one of the following items is used, according to the value of
     // frameType.
@@ -216,8 +186,10 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
     RefPtr<Blob> blobData;
   };
   void enqueueTextFrame(const String&);
-  void enqueueRawFrame(OpCode, const char* data, size_t dataLength);
-  void enqueueBlobFrame(OpCode, const Blob&);
+  void enqueueRawFrame(WebSocketFrame::OpCode,
+                       const char* data,
+                       size_t dataLength);
+  void enqueueBlobFrame(WebSocketFrame::OpCode, const Blob&);
 
   void processOutgoingFrameQueue();
   void abortOutgoingFrameQueue();
@@ -240,7 +212,7 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   // If you are going to send a hybi-10 frame, you need to use the outgoing
   // frame queue
   // instead of call sendFrame() directly.
-  bool sendFrame(OpCode, const char* data, size_t dataLength);
+  bool sendFrame(WebSocketFrame::OpCode, const char* data, size_t dataLength);
   bool sendFrameHixie76(const char* data, size_t dataLength);
 
 #if ENABLE(BLOB)
@@ -275,7 +247,7 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
 
   // Private members only for hybi-10 protocol.
   bool m_hasContinuousFrame;
-  OpCode m_continuousFrameOpCode;
+  WebSocketFrame::OpCode m_continuousFrameOpCode;
   Vector<char> m_continuousFrameData;
   unsigned short m_closeEventCode;
   String m_closeEventReason;
