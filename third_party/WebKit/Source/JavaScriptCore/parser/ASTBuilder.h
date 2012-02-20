@@ -376,7 +376,6 @@ class ASTBuilder {
   }
 
   FunctionBodyNode* createFunctionBody(int lineNumber, bool inStrictContext) {
-    usesClosures();
     return FunctionBodyNode::create(m_globalData, lineNumber, inStrictContext);
   }
 
@@ -930,9 +929,7 @@ class ASTBuilder {
   void incConstants() { m_scope.m_numConstants++; }
   void usesThis() { m_scope.m_features |= ThisFeature; }
   void usesCatch() { m_scope.m_features |= CatchFeature; }
-  void usesClosures() { m_scope.m_features |= ClosureFeature; }
   void usesArguments() { m_scope.m_features |= ArgumentsFeature; }
-  void usesAssignment() { m_scope.m_features |= AssignFeature; }
   void usesWith() { m_scope.m_features |= WithFeature; }
   void usesEval() {
     m_evalCount++;
@@ -1325,7 +1322,6 @@ ExpressionNode* ASTBuilder::makeAssignNode(int lineNumber,
                                            int start,
                                            int divot,
                                            int end) {
-  usesAssignment();
   if (!loc->isLocation())
     return new (m_globalData) AssignErrorNode(lineNumber, loc, op, expr, divot,
                                               divot - start, end - divot);
@@ -1383,7 +1379,6 @@ ExpressionNode* ASTBuilder::makePrefixNode(int lineNumber,
                                            int start,
                                            int divot,
                                            int end) {
-  usesAssignment();
   if (!expr->isLocation())
     return new (m_globalData) PrefixErrorNode(lineNumber, expr, op, divot,
                                               divot - start, end - divot);
@@ -1417,7 +1412,6 @@ ExpressionNode* ASTBuilder::makePostfixNode(int lineNumber,
                                             int start,
                                             int divot,
                                             int end) {
-  usesAssignment();
   if (!expr->isLocation())
     return new (m_globalData) PostfixErrorNode(lineNumber, expr, op, divot,
                                                divot - start, end - divot);
