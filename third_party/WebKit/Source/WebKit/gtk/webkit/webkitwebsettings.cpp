@@ -192,8 +192,8 @@ static String chromeUserAgent() {
       const String, staticUA,
       (makeString("Mozilla/5.0 (", webkitPlatform(), webkitOSVersion(),
                   ") AppleWebKit/", uaVersion) +
-       makeString(" (KHTML, like Gecko) Chromium/15.0.874.120 "
-                  "Chrome/15.0.874.120 Safari/",
+       makeString(" (KHTML, like Gecko) Chromium/17.0.963.56 "
+                  "Chrome/17.0.963.56 Safari/",
                   uaVersion)));
 
   return staticUA;
