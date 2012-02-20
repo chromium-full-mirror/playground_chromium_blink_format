@@ -241,6 +241,9 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   Q_PROPERTY(
       QDeclarativeComponent* authenticationDialog READ authenticationDialog
           WRITE setAuthenticationDialog NOTIFY authenticationDialogChanged)
+  Q_PROPERTY(QDeclarativeComponent* proxyAuthenticationDialog READ
+                 proxyAuthenticationDialog WRITE setProxyAuthenticationDialog
+                     NOTIFY proxyAuthenticationDialogChanged)
   Q_PROPERTY(
       QDeclarativeComponent* certificateVerificationDialog READ
           certificateVerificationDialog WRITE setCertificateVerificationDialog
@@ -271,6 +274,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setCertificateVerificationDialog(QDeclarativeComponent*);
   QDeclarativeComponent* itemSelector() const;
   void setItemSelector(QDeclarativeComponent*);
+  QDeclarativeComponent* proxyAuthenticationDialog() const;
+  void setProxyAuthenticationDialog(QDeclarativeComponent*);
 
   QWebViewportInfo* viewportInfo();
 
@@ -329,6 +334,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void downloadRequested(QWebDownloadItem* downloadItem);
   void permissionRequested(QWebPermissionRequest* permission);
   void messageReceived(const QVariantMap& message);
+  void proxyAuthenticationDialogChanged();
 
  private:
   QQuickWebView* q_ptr;

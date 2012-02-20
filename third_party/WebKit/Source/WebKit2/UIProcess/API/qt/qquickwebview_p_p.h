@@ -113,6 +113,12 @@ class QQuickWebViewPrivate {
                                            QString& username,
                                            QString& password);
   bool handleCertificateVerificationRequest(const QString& hostname);
+  void handleProxyAuthenticationRequiredRequest(
+      const QString& hostname,
+      uint16_t port,
+      const QString& prefilledUsername,
+      QString& username,
+      QString& password);
 
   void setRenderToOffscreenBuffer(bool enable) {
     m_renderToOffscreenBuffer = enable;
@@ -158,6 +164,7 @@ class QQuickWebViewPrivate {
   QDeclarativeComponent* authenticationDialog;
   QDeclarativeComponent* certificateVerificationDialog;
   QDeclarativeComponent* itemSelector;
+  QDeclarativeComponent* proxyAuthenticationDialog;
 
   WebCore::ViewportArguments viewportArguments;
   QFileDialog* fileDialog;

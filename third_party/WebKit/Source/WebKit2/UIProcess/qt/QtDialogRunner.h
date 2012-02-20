@@ -53,6 +53,11 @@ class QtDialogRunner : public QEventLoop {
   bool initForCertificateVerification(QDeclarativeComponent*,
                                       QQuickItem*,
                                       const QString& hostname);
+  bool initForProxyAuthentication(QDeclarativeComponent*,
+                                  QQuickItem*,
+                                  const QString& hostname,
+                                  uint16_t port,
+                                  const QString& prefilledUsername);
 
   QQuickItem* dialog() const { return m_dialog.get(); }
 
