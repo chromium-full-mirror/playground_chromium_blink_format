@@ -39,8 +39,6 @@ class RenderMathMLUnderOver : public RenderMathMLBlock {
 
   virtual RenderMathMLOperator* unembellishedOperator();
   virtual void layout();
-  virtual bool hasBase() const { return true; }
-  virtual int nonOperatorHeight() const;
   virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
