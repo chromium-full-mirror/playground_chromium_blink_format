@@ -94,9 +94,16 @@ bool FatFingers::isElementClickable(Element* element) const {
                  "a[href],*:link,*:visited,*[role=button],button,input,select,"
                  "label[for],area[href],textarea,embed,object",
                  ec) ||
-             element->isContentEditable();
+             element->isMediaControlElement() || element->isContentEditable();
     }
     case MadeClickableByTheWebpage:
+
+      // Elements within a shadow DOM can not be 'made clickable by the
+      // webpage', since
+      // they are not accessible.
+      if (element->isInShadowTree())
+        return false;
+
       // FIXME: We fall back to checking for the presence of CSS style "cursor:
       // pointer" to indicate whether the element A
       // can be clicked when A neither registers mouse events handlers nor is a
