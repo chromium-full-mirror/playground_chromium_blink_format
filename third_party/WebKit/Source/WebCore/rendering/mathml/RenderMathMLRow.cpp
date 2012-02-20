@@ -86,7 +86,8 @@ LayoutUnit RenderMathMLRow::baselinePosition(
     bool firstLine,
     LineDirectionMode direction,
     LinePositionMode linePositionMode) const {
-  if (firstChild() && firstChild()->isRenderMathMLBlock()) {
+  if (firstChild() && firstChild()->isRenderMathMLBlock() &&
+      linePositionMode == PositionOnContainingLine) {
     RenderMathMLBlock* block = toRenderMathMLBlock(firstChild());
     if (block->isRenderMathMLOperator())
       return block->y() +
