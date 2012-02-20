@@ -87,7 +87,10 @@ class InspectorInstrumentation {
   static void willInsertDOMNode(Document*, Node*, Node* parent);
   static void didInsertDOMNode(Document*, Node*);
   static void willRemoveDOMNode(Document*, Node*);
-  static void willModifyDOMAttr(Document*, Element*);
+  static void willModifyDOMAttr(Document*,
+                                Element*,
+                                const AtomicString& oldValue,
+                                const AtomicString& newValue);
   static void didModifyDOMAttr(Document*,
                                Element*,
                                const AtomicString& name,
@@ -375,7 +378,10 @@ class InspectorInstrumentation {
   static void didInsertDOMNodeImpl(InstrumentingAgents*, Node*);
   static void willRemoveDOMNodeImpl(InstrumentingAgents*, Node*);
   static void didRemoveDOMNodeImpl(InstrumentingAgents*, Node*);
-  static void willModifyDOMAttrImpl(InstrumentingAgents*, Element*);
+  static void willModifyDOMAttrImpl(InstrumentingAgents*,
+                                    Element*,
+                                    const AtomicString& oldValue,
+                                    const AtomicString& newValue);
   static void didModifyDOMAttrImpl(InstrumentingAgents*,
                                    Element*,
                                    const AtomicString& name,
@@ -726,13 +732,16 @@ inline void InspectorInstrumentation::willRemoveDOMNode(Document* document,
 #endif
 }
 
-inline void InspectorInstrumentation::willModifyDOMAttr(Document* document,
-                                                        Element* element) {
+inline void InspectorInstrumentation::willModifyDOMAttr(
+    Document* document,
+    Element* element,
+    const AtomicString& oldValue,
+    const AtomicString& newValue) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    willModifyDOMAttrImpl(instrumentingAgents, element);
+    willModifyDOMAttrImpl(instrumentingAgents, element, oldValue, newValue);
 #endif
 }
 

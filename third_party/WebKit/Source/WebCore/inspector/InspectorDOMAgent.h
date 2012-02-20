@@ -216,6 +216,9 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
 
   void didInsertDOMNode(Node*);
   void didRemoveDOMNode(Node*);
+  void willModifyDOMAttr(Element*,
+                         const AtomicString& oldValue,
+                         const AtomicString& newValue);
   void didModifyDOMAttr(Element*,
                         const AtomicString& name,
                         const AtomicString& value);
@@ -324,6 +327,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   bool m_searchingForNode;
   OwnPtr<InspectorHistory> m_history;
   OwnPtr<DOMEditor> m_domEditor;
+  bool m_suppressAttributeModifiedEvent;
 };
 
 #endif  // ENABLE(INSPECTOR)

@@ -172,11 +172,15 @@ void InspectorInstrumentation::didRemoveDOMNodeImpl(
 
 void InspectorInstrumentation::willModifyDOMAttrImpl(
     InstrumentingAgents* instrumentingAgents,
-    Element* element) {
+    Element* element,
+    const AtomicString& oldValue,
+    const AtomicString& newValue) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDOMDebuggerAgent* domDebuggerAgent =
           instrumentingAgents->inspectorDOMDebuggerAgent())
     domDebuggerAgent->willModifyDOMAttr(element);
+  if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
+    domAgent->willModifyDOMAttr(element, oldValue, newValue);
 #endif
 }
 

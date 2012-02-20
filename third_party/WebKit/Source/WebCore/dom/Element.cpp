@@ -2051,7 +2051,8 @@ void Element::willModifyAttribute(const QualifiedName& name,
 
 #if ENABLE(INSPECTOR)
   if (!isSynchronizingStyleAttribute())
-    InspectorInstrumentation::willModifyDOMAttr(document(), this);
+    InspectorInstrumentation::willModifyDOMAttr(document(), this, oldValue,
+                                                newValue);
 #endif
 }
 
