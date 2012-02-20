@@ -153,8 +153,8 @@ CallFrame* CallFrame::trueCallerFrame() {
   //    more frames above the true caller due to inlining.
 
   // Am I an inline call frame? If so, we're done.
-  if (isInlineCallFrame())
-    return callerFrame();
+  if (isInlineCallFrame() || !hasReturnPC())
+    return callerFrame()->removeHostCallFrameFlag();
 
   // I am a machine call frame, so the question is: is my caller a machine call
   // frame
@@ -166,9 +166,9 @@ CallFrame* CallFrame::trueCallerFrame() {
 
   // Figure out how we want to get the current code location.
   if (hasHostCallFrameFlag() || returnAddressIsInCtiTrampoline(returnPC()))
-    return machineCaller->trueCallFrameFromVMCode();
+    return machineCaller->trueCallFrameFromVMCode()->removeHostCallFrameFlag();
 
-  return machineCaller->trueCallFrame(returnPC());
+  return machineCaller->trueCallFrame(returnPC())->removeHostCallFrameFlag();
 }
 #endif
 }

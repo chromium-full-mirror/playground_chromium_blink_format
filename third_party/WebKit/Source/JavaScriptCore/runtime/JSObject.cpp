@@ -149,35 +149,21 @@ void JSObject::put(JSCell* cell,
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(thisObject));
   JSGlobalData& globalData = exec->globalData();
 
-  if (propertyName == exec->propertyNames().underscoreProto) {
-    // Setting __proto__ to a non-object, non-null value is silently ignored to
-    // match Mozilla.
-    if (!value.isObject() && !value.isNull())
-      return;
-
-    if (!thisObject->isExtensible()) {
-      if (slot.isStrictMode())
-        throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
-      return;
-    }
-
-    if (!thisObject->setPrototypeWithCycleCheck(globalData, value))
-      throwError(exec, createError(exec, "cyclic __proto__ value"));
-    return;
-  }
-
   // Check if there are any setters or getters in the prototype chain
   JSValue prototype;
-  for (JSObject* obj = thisObject;
-       !obj->structure()->hasGetterSetterProperties();
-       obj = asObject(prototype)) {
-    prototype = obj->prototype();
-    if (prototype.isNull()) {
-      if (!thisObject->putDirectInternal<PutModePut>(
-              globalData, propertyName, value, 0, slot, getJSFunction(value)) &&
-          slot.isStrictMode())
-        throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
-      return;
+  if (propertyName != exec->propertyNames().underscoreProto) {
+    for (JSObject* obj = thisObject;
+         !obj->structure()->hasGetterSetterPropertiesExcludingProto();
+         obj = asObject(prototype)) {
+      prototype = obj->prototype();
+      if (prototype.isNull()) {
+        if (!thisObject->putDirectInternal<PutModePut>(globalData, propertyName,
+                                                       value, 0, slot,
+                                                       getJSFunction(value)) &&
+            slot.isStrictMode())
+          throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
+        return;
+      }
     }
   }
 
@@ -254,12 +240,35 @@ void JSObject::putDirectVirtual(JSObject* object,
       getJSFunction(value));
 }
 
+bool JSObject::setPrototypeWithCycleCheck(JSGlobalData& globalData,
+                                          JSValue prototype) {
+  JSValue checkFor = this;
+  if (this->isGlobalObject())
+    checkFor = static_cast<JSGlobalObject*>(this)->globalExec()->thisValue();
+
+  JSValue nextPrototype = prototype;
+  while (nextPrototype && nextPrototype.isObject()) {
+    if (nextPrototype == checkFor)
+      return false;
+    nextPrototype = asObject(nextPrototype)->prototype();
+  }
+  setPrototype(globalData, prototype);
+  return true;
+}
+
+bool JSObject::allowsAccessFrom(ExecState* exec) {
+  JSGlobalObject* globalObject =
+      isGlobalThis() ? static_cast<JSGlobalThis*>(this)->unwrappedObject()
+                     : this->globalObject();
+  return globalObject->globalObjectMethodTable()->allowsAccessFrom(globalObject,
+                                                                   exec);
+}
+
 void JSObject::putDirectAccessor(JSGlobalData& globalData,
                                  const Identifier& propertyName,
                                  JSValue value,
                                  unsigned attributes) {
   ASSERT(value.isGetterSetter() && (attributes & Accessor));
-  ASSERT(propertyName != globalData.propertyNames->underscoreProto);
 
   PutPropertySlot slot;
   putDirectInternal<PutModeDefineOwnProperty>(
@@ -273,7 +282,8 @@ void JSObject::putDirectAccessor(JSGlobalData& globalData,
                  Structure::attributeChangeTransition(
                      globalData, structure(), propertyName, attributes));
 
-  structure()->setHasGetterSetterProperties(true);
+  structure()->setHasGetterSetterProperties(
+      propertyName == globalData.propertyNames->underscoreProto);
 }
 
 bool JSObject::hasProperty(ExecState* exec,
@@ -731,13 +741,6 @@ bool JSObject::defineOwnProperty(JSObject* object,
                                  const Identifier& propertyName,
                                  PropertyDescriptor& descriptor,
                                  bool throwException) {
-  // __proto__ is magic; we don't currently support setting it as a regular
-  // property.
-  // Silent filter out calls to set __proto__ at an early stage; pretend all is
-  // okay.
-  if (propertyName == exec->propertyNames().underscoreProto)
-    return true;
-
   // If we have a new property we can just put it on normally
   PropertyDescriptor current;
   if (!object->methodTable()->getOwnPropertyDescriptor(object, exec,

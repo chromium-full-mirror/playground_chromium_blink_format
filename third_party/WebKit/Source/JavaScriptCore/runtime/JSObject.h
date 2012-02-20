@@ -124,6 +124,8 @@ class JSObject : public JSCell {
                                                          const Identifier&,
                                                          PropertyDescriptor&);
 
+  bool allowsAccessFrom(ExecState*);
+
   JS_EXPORT_PRIVATE static void put(JSCell*,
                                     ExecState*,
                                     const Identifier& propertyName,
@@ -585,19 +587,6 @@ inline JSValue JSObject::prototype() const {
   return structure()->storedPrototype();
 }
 
-inline bool JSObject::setPrototypeWithCycleCheck(JSGlobalData& globalData,
-                                                 JSValue prototype) {
-  JSValue nextPrototypeValue = prototype;
-  while (nextPrototypeValue && nextPrototypeValue.isObject()) {
-    JSObject* nextPrototype = asObject(nextPrototypeValue)->unwrappedObject();
-    if (nextPrototype == this)
-      return false;
-    nextPrototypeValue = nextPrototype->prototype();
-  }
-  setPrototype(globalData, prototype);
-  return true;
-}
-
 inline void JSObject::setPrototype(JSGlobalData& globalData,
                                    JSValue prototype) {
   ASSERT(prototype);
@@ -645,12 +634,6 @@ ALWAYS_INLINE bool JSObject::inlineGetOwnPropertySlot(
       fillGetterPropertySlot(slot, location);
     else
       slot.setValue(this, location->get(), offsetForLocation(location));
-    return true;
-  }
-
-  // non-standard Netscape extension
-  if (propertyName == exec->propertyNames().underscoreProto) {
-    slot.setValue(prototype());
     return true;
   }
 
@@ -963,8 +946,6 @@ inline JSValue JSValue::get(ExecState* exec,
                             PropertySlot& slot) const {
   if (UNLIKELY(!isCell())) {
     JSObject* prototype = synthesizePrototype(exec);
-    if (propertyName == exec->propertyNames().underscoreProto)
-      return prototype;
     if (!prototype->getPropertySlot(exec, propertyName, slot))
       return jsUndefined();
     return slot.getValue(exec, propertyName);

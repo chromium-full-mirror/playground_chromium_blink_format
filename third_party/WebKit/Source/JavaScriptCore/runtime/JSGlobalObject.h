@@ -56,6 +56,10 @@ struct HashTable;
 typedef Vector<ExecState*, 16> ExecStateStack;
 
 struct GlobalObjectMethodTable {
+  typedef bool (*AllowsAccessFromFunctionPtr)(const JSGlobalObject*,
+                                              ExecState*);
+  AllowsAccessFromFunctionPtr allowsAccessFrom;
+
   typedef bool (*SupportsProfilingFunctionPtr)(const JSGlobalObject*);
   SupportsProfilingFunctionPtr supportsProfiling;
 
@@ -352,6 +356,9 @@ class JSGlobalObject : public JSVariableObject {
     return m_globalObjectMethodTable;
   }
 
+  static bool allowsAccessFrom(const JSGlobalObject*, ExecState*) {
+    return true;
+  }
   static bool supportsProfiling(const JSGlobalObject*) { return false; }
   static bool supportsRichSourceInfo(const JSGlobalObject*) { return true; }
 
