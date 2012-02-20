@@ -269,7 +269,7 @@ RegisterID* PropertyListNode::emitBytecode(BytecodeGenerator& generator,
       if (node->m_type == PropertyNode::Constant)
         continue;
 
-      GetterSetterPair pair(node, 0);
+      GetterSetterPair pair(node, static_cast<PropertyNode*>(0));
       std::pair<GetterSetterMap::iterator, bool> result =
           map.add(node->name().impl(), pair);
       if (!result.second)
