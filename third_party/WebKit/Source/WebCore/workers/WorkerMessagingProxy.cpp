@@ -294,6 +294,8 @@ void WorkerMessagingProxy::startWorkerContext(const KURL& scriptURL,
       m_scriptExecutionContext->contentSecurityPolicy()->headerType());
   workerThreadCreated(thread);
   thread->start();
+  InspectorInstrumentation::didStartWorkerContext(
+      m_scriptExecutionContext.get(), this, scriptURL);
 }
 
 void WorkerMessagingProxy::postMessageToWorkerObject(
