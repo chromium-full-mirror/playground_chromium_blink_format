@@ -98,8 +98,14 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   const String& text() const { return m_content; }
   void setText(const String&);
 
+  int cueIndex();
+  void invalidateCueIndex();
+
   PassRefPtr<DocumentFragment> getCueAsHTML();
   void setCueHTML(PassRefPtr<DocumentFragment>);
+
+  virtual bool dispatchEvent(PassRefPtr<Event>);
+  bool dispatchEvent(PassRefPtr<Event>, ExceptionCode&);
 
   bool isActive();
   void setIsActive(bool);
@@ -141,6 +147,8 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   int m_linePosition;
   int m_textPosition;
   int m_cueSize;
+  int m_cueIndex;
+
   Alignment m_cueAlignment;
   RefPtr<DocumentFragment> m_documentFragment;
   RefPtr<TextTrack> m_track;

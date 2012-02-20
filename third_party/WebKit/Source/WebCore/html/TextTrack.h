@@ -108,14 +108,18 @@ class TextTrack : public TrackBase {
   void addCue(PassRefPtr<TextTrackCue>, ExceptionCode&);
   void removeCue(TextTrackCue*, ExceptionCode&);
 
+  virtual void fireCueChangeEvent(){};
+
   void cueWillChange(TextTrackCue*);
   void cueDidChange(TextTrackCue*);
 
-  virtual void fireCueChangeEvent();
   DEFINE_ATTRIBUTE_EVENT_LISTENER(cuechange);
 
   enum TextTrackType { TrackElement, AddTrack, InBand };
   TextTrackType trackType() const { return m_trackType; }
+
+  int trackIndex();
+  void invalidateTrackIndex();
 
  protected:
   TextTrack(ScriptExecutionContext*,
@@ -138,6 +142,7 @@ class TextTrack : public TrackBase {
   TextTrackType m_trackType;
   ReadinessState m_readinessState;
   bool m_showingByDefault;
+  int m_trackIndex;
 };
 
 }  // namespace WebCore
