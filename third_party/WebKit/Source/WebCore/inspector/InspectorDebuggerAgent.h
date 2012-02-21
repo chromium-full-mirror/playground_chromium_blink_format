@@ -165,7 +165,8 @@ class InspectorDebuggerAgent
   void disable();
   bool enabled();
 
-  PassRefPtr<InspectorArray> currentCallFrames();
+  PassRefPtr<TypeBuilder::Array<TypeBuilder::Debugger::CallFrame>>
+  currentCallFrames();
 
   virtual void didParseSource(const String& scriptId, const Script&);
   virtual void failedToParseSource(const String& url,
@@ -180,9 +181,10 @@ class InspectorDebuggerAgent
 
   void setPauseOnExceptionsImpl(ErrorString*, int);
 
-  PassRefPtr<InspectorObject> resolveBreakpoint(const String& breakpointId,
-                                                const String& scriptId,
-                                                const ScriptBreakpoint&);
+  PassRefPtr<TypeBuilder::Debugger::Location> resolveBreakpoint(
+      const String& breakpointId,
+      const String& scriptId,
+      const ScriptBreakpoint&);
   void clear();
   bool assertPaused(ErrorString*);
   void clearBreakDetails();
