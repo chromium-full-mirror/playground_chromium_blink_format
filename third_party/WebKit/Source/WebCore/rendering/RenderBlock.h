@@ -139,10 +139,10 @@ class RenderBlock : public RenderBox {
   void markPositionedObjectsForLayout();
   virtual void markForPaginationRelayoutIfNeeded();
 
-  bool containsFloats() {
+  bool containsFloats() const {
     return m_floatingObjects && !m_floatingObjects->set().isEmpty();
   }
-  bool containsFloat(RenderBox*);
+  bool containsFloat(RenderBox*) const;
 
   // Versions that can compute line offsets with the region and page offset
   // passed in. Used for speed to avoid having to
@@ -190,6 +190,18 @@ class RenderBlock : public RenderBox {
                      logicalRightOffsetForLine(position, firstLine, region,
                                                offsetFromLogicalTopOfFirstPage);
   }
+  LayoutUnit endOffsetForLine(
+      LayoutUnit position,
+      bool firstLine,
+      RenderRegion* region,
+      LayoutUnit offsetFromLogicalTopOfFirstPage) const {
+    return !style()->isLeftToRightDirection()
+               ? logicalLeftOffsetForLine(position, firstLine, region,
+                                          offsetFromLogicalTopOfFirstPage)
+               : logicalWidth() -
+                     logicalRightOffsetForLine(position, firstLine, region,
+                                               offsetFromLogicalTopOfFirstPage);
+  }
 
   LayoutUnit availableLogicalWidthForLine(LayoutUnit position,
                                           bool firstLine) const {
@@ -209,6 +221,12 @@ class RenderBlock : public RenderBox {
   }
   LayoutUnit startOffsetForLine(LayoutUnit position, bool firstLine) const {
     return style()->isLeftToRightDirection()
+               ? logicalLeftOffsetForLine(position, firstLine)
+               : logicalWidth() -
+                     logicalRightOffsetForLine(position, firstLine);
+  }
+  LayoutUnit endOffsetForLine(LayoutUnit position, bool firstLine) const {
+    return !style()->isLeftToRightDirection()
                ? logicalLeftOffsetForLine(position, firstLine)
                : logicalWidth() -
                      logicalRightOffsetForLine(position, firstLine);
@@ -471,6 +489,15 @@ class RenderBlock : public RenderBox {
                : logicalWidth() - logicalRightOffsetForContent(
                                       region, offsetFromLogicalTopOfFirstPage);
   }
+  LayoutUnit endOffsetForContent(
+      RenderRegion* region,
+      LayoutUnit offsetFromLogicalTopOfFirstPage) const {
+    return !style()->isLeftToRightDirection()
+               ? logicalLeftOffsetForContent(region,
+                                             offsetFromLogicalTopOfFirstPage)
+               : logicalWidth() - logicalRightOffsetForContent(
+                                      region, offsetFromLogicalTopOfFirstPage);
+  }
   LayoutUnit logicalLeftOffsetForContent(LayoutUnit blockOffset) const {
     return logicalLeftOffsetForContent(regionAtBlockOffset(blockOffset),
                                        offsetFromLogicalTopOfFirstPage());
@@ -487,6 +514,10 @@ class RenderBlock : public RenderBox {
     return startOffsetForContent(regionAtBlockOffset(blockOffset),
                                  offsetFromLogicalTopOfFirstPage());
   }
+  LayoutUnit endOffsetForContent(LayoutUnit blockOffset) const {
+    return endOffsetForContent(regionAtBlockOffset(blockOffset),
+                               offsetFromLogicalTopOfFirstPage());
+  }
   LayoutUnit logicalLeftOffsetForContent() const {
     return isHorizontalWritingMode() ? borderLeft() + paddingLeft()
                                      : borderTop() + paddingTop();
@@ -496,6 +527,11 @@ class RenderBlock : public RenderBox {
   }
   LayoutUnit startOffsetForContent() const {
     return style()->isLeftToRightDirection()
+               ? logicalLeftOffsetForContent()
+               : logicalWidth() - logicalRightOffsetForContent();
+  }
+  LayoutUnit endOffsetForContent() const {
+    return !style()->isLeftToRightDirection()
                ? logicalLeftOffsetForContent()
                : logicalWidth() - logicalRightOffsetForContent();
   }
