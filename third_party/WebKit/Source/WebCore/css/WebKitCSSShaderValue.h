@@ -32,8 +32,7 @@
 
 #if ENABLE(CSS_SHADERS)
 
-#include "CachedResourceHandle.h"
-#include "CSSPrimitiveValue.h"
+#include "CSSValue.h"
 
 namespace WebCore {
 
@@ -41,7 +40,7 @@ class CachedResourceLoader;
 class StyleCachedShader;
 class StyleShader;
 
-class WebKitCSSShaderValue : public CSSPrimitiveValue {
+class WebKitCSSShaderValue : public CSSValue {
  public:
   static PassRefPtr<WebKitCSSShaderValue> create(const String& url) {
     return adoptRef(new WebKitCSSShaderValue(url));
@@ -51,9 +50,12 @@ class WebKitCSSShaderValue : public CSSPrimitiveValue {
   StyleCachedShader* cachedShader(CachedResourceLoader*);
   StyleShader* cachedOrPendingShader();
 
+  String customCssText() const;
+
  private:
   WebKitCSSShaderValue(const String& url);
 
+  String m_url;
   RefPtr<StyleShader> m_shader;
   bool m_accessedShader;
 };
