@@ -57,16 +57,17 @@ WorkerDebuggerAgent::WorkerDebuggerAgent(
     : InspectorDebuggerAgent(instrumentingAgents,
                              inspectorState,
                              injectedScriptManager),
+      m_scriptDebugServer(inspectedWorkerContext),
       m_inspectedWorkerContext(inspectedWorkerContext) {}
 
 WorkerDebuggerAgent::~WorkerDebuggerAgent() {}
 
 void WorkerDebuggerAgent::startListeningScriptDebugServer() {
-  scriptDebugServer().addListener(this, m_inspectedWorkerContext);
+  scriptDebugServer().addListener(this);
 }
 
 void WorkerDebuggerAgent::stopListeningScriptDebugServer() {
-  scriptDebugServer().removeListener(this, m_inspectedWorkerContext);
+  scriptDebugServer().removeListener(this);
 }
 
 WorkerScriptDebugServer& WorkerDebuggerAgent::scriptDebugServer() {

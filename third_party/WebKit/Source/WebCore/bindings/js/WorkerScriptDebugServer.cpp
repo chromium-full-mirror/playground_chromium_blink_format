@@ -34,19 +34,16 @@
 
 #include "WorkerScriptDebugServer.h"
 
-#include "WorkerContext.h"
-
 namespace WebCore {
 
 const char* WorkerScriptDebugServer::debuggerTaskMode = "debugger";
 
-WorkerScriptDebugServer::WorkerScriptDebugServer() : ScriptDebugServer() {}
+WorkerScriptDebugServer::WorkerScriptDebugServer(WorkerContext*)
+    : ScriptDebugServer() {}
 
-void WorkerScriptDebugServer::addListener(ScriptDebugListener*,
-                                          WorkerContext*) {}
+void WorkerScriptDebugServer::addListener(ScriptDebugListener*) {}
 
-void WorkerScriptDebugServer::removeListener(ScriptDebugListener*,
-                                             WorkerContext*) {}
+void WorkerScriptDebugServer::removeListener(ScriptDebugListener*) {}
 
 }  // namespace WebCore
 
