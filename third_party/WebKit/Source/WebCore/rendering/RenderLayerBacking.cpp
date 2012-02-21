@@ -1224,7 +1224,7 @@ void RenderLayerBacking::paintContents(const GraphicsLayer* graphicsLayer,
       graphicsLayer == m_foregroundLayer.get() ||
       graphicsLayer == m_maskLayer.get()) {
     InspectorInstrumentationCookie cookie = InspectorInstrumentation::willPaint(
-        m_owningLayer->renderer()->frame(), clip);
+        m_owningLayer->renderer()->frame(), &context, clip);
 
     // The dirtyRect is in the coords of the painting root.
     IntRect dirtyRect = compositedBounds();

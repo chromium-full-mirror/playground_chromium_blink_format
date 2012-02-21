@@ -44,6 +44,7 @@
 #include "ContentSearchUtils.h"
 #include "Cookie.h"
 #include "CookieJar.h"
+#include "DOMNodeHighlighter.h"
 #include "DOMPatchSupport.h"
 #include "Document.h"
 #include "DocumentLoader.h"
@@ -53,6 +54,7 @@
 #include "HTMLNames.h"
 #include "IdentifiersFactory.h"
 #include "InjectedScriptManager.h"
+#include "InspectorClient.h"
 #include "InspectorFrontend.h"
 #include "InspectorInstrumentation.h"
 #include "InspectorState.h"
@@ -83,6 +85,7 @@ static const char pageAgentScreenWidthOverride[] =
     "pageAgentScreenWidthOverride";
 static const char pageAgentScreenHeightOverride[] =
     "pageAgentScreenHeightOverride";
+static const char showPaintRects[] = "showPaintRects";
 }
 
 static bool decodeSharedBuffer(PassRefPtr<SharedBuffer> buffer,
@@ -208,9 +211,10 @@ PassOwnPtr<InspectorPageAgent> InspectorPageAgent::create(
     InstrumentingAgents* instrumentingAgents,
     Page* page,
     InspectorState* state,
-    InjectedScriptManager* injectedScriptManager) {
+    InjectedScriptManager* injectedScriptManager,
+    InspectorClient* client) {
   return adoptPtr(new InspectorPageAgent(instrumentingAgents, page, state,
-                                         injectedScriptManager));
+                                         injectedScriptManager, client));
 }
 
 // static
@@ -302,15 +306,19 @@ InspectorPageAgent::InspectorPageAgent(
     InstrumentingAgents* instrumentingAgents,
     Page* page,
     InspectorState* inspectorState,
-    InjectedScriptManager* injectedScriptManager)
+    InjectedScriptManager* injectedScriptManager,
+    InspectorClient* client)
     : InspectorBaseAgent<InspectorPageAgent>("Page",
                                              instrumentingAgents,
                                              inspectorState),
       m_page(page),
       m_injectedScriptManager(injectedScriptManager),
+      m_client(client),
       m_frontend(0),
       m_lastScriptIdentifier(0),
-      m_originalUseFixedLayout(false) {}
+      m_originalUseFixedLayout(false),
+      m_lastPaintFrame(0),
+      m_lastPaintContext(0) {}
 
 void InspectorPageAgent::setFrontend(InspectorFrontend* frontend) {
   m_frontend = frontend->page();
@@ -704,6 +712,13 @@ void InspectorPageAgent::setScreenSizeOverride(ErrorString* errorString,
   updateFrameViewFixedLayout(width, height);
 }
 
+void InspectorPageAgent::setShowPaintRects(ErrorString* errorString,
+                                           bool show) {
+  m_state->setBoolean(PageAgentState::showPaintRects, show);
+  if (!show)
+    m_page->mainFrame()->view()->invalidate();
+}
+
 void InspectorPageAgent::didClearWindowObjectInWorld(Frame* frame,
                                                      DOMWrapperWorld* world) {
   if (world != mainThreadNormalWorld())
@@ -829,6 +844,35 @@ void InspectorPageAgent::applyScreenHeightOverride(long* height) {
       m_state->getLong(PageAgentState::pageAgentScreenHeightOverride);
   if (heightOverride)
     *height = heightOverride;
+}
+
+void InspectorPageAgent::willPaint(Frame* frame,
+                                   GraphicsContext* context,
+                                   const LayoutRect& rect) {
+  if (m_state->getBoolean(PageAgentState::showPaintRects)) {
+    m_lastPaintFrame = frame;
+    m_lastPaintContext = context;
+    m_lastPaintRect = rect;
+    m_lastPaintRect.inflate(-1);
+  }
+}
+
+void InspectorPageAgent::didPaint() {
+  if (!m_lastPaintFrame || !m_state->getBoolean(PageAgentState::showPaintRects))
+    return;
+
+  static int colorSelector = 0;
+  const Color colors[] = {
+      Color(0xFF, 0, 0, 0x3F), Color(0xFF, 0, 0xFF, 0x3F),
+      Color(0, 0, 0xFF, 0x3F),
+  };
+
+  DOMNodeHighlighter::drawOutline(
+      *m_lastPaintContext, m_lastPaintFrame->view(), m_lastPaintRect,
+      colors[colorSelector++ % WTF_ARRAY_LENGTH(colors)]);
+
+  m_lastPaintFrame = 0;
+  m_lastPaintContext = 0;
 }
 
 PassRefPtr<InspectorObject> InspectorPageAgent::buildObjectForFrame(

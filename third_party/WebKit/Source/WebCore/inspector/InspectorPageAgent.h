@@ -50,6 +50,7 @@ class Frame;
 class Frontend;
 class InjectedScriptManager;
 class InspectorArray;
+class InspectorClient;
 class InspectorObject;
 class InspectorState;
 class InstrumentingAgents;
@@ -80,7 +81,8 @@ class InspectorPageAgent
   static PassOwnPtr<InspectorPageAgent> create(InstrumentingAgents*,
                                                Page*,
                                                InspectorState*,
-                                               InjectedScriptManager*);
+                                               InjectedScriptManager*,
+                                               InspectorClient*);
 
   static bool cachedResourceContent(CachedResource*,
                                     String* result,
@@ -143,6 +145,7 @@ class InspectorPageAgent
                                   const String& frameId,
                                   const String& html);
   virtual void setScreenSizeOverride(ErrorString*, int width, int height);
+  virtual void setShowPaintRects(ErrorString*, bool show);
 
   // InspectorInstrumentation API
   void didClearWindowObjectInWorld(Frame*, DOMWrapperWorld*);
@@ -153,6 +156,8 @@ class InspectorPageAgent
   void loaderDetachedFromFrame(DocumentLoader*);
   void applyScreenWidthOverride(long*);
   void applyScreenHeightOverride(long*);
+  void willPaint(Frame*, GraphicsContext*, const LayoutRect&);
+  void didPaint();
 
   // Inspector Controller API
   virtual void setFrontend(InspectorFrontend*);
@@ -172,7 +177,8 @@ class InspectorPageAgent
   InspectorPageAgent(InstrumentingAgents*,
                      Page*,
                      InspectorState*,
-                     InjectedScriptManager*);
+                     InjectedScriptManager*,
+                     InspectorClient*);
   void updateFrameViewFixedLayout(int, int);
   void setFrameViewFixedLayout(int, int);
   void clearFrameViewFixedLayout();
@@ -181,6 +187,7 @@ class InspectorPageAgent
   PassRefPtr<InspectorObject> buildObjectForFrameTree(Frame*);
   Page* m_page;
   InjectedScriptManager* m_injectedScriptManager;
+  InspectorClient* m_client;
   InspectorFrontend::Page* m_frontend;
   long m_lastScriptIdentifier;
   String m_pendingScriptToEvaluateOnLoadOnce;
@@ -190,6 +197,9 @@ class InspectorPageAgent
   HashMap<DocumentLoader*, String> m_loaderToIdentifier;
   OwnPtr<IntSize> m_originalFixedLayoutSize;
   bool m_originalUseFixedLayout;
+  Frame* m_lastPaintFrame;
+  GraphicsContext* m_lastPaintContext;
+  LayoutRect m_lastPaintRect;
 };
 
 }  // namespace WebCore

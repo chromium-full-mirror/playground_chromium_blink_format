@@ -475,7 +475,12 @@ void InspectorInstrumentation::didLoadXHRImpl(
 
 InspectorInstrumentationCookie InspectorInstrumentation::willPaintImpl(
     InstrumentingAgents* instrumentingAgents,
+    Frame* frame,
+    GraphicsContext* context,
     const LayoutRect& rect) {
+  if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
+    pageAgent->willPaint(frame, context, rect);
+
   int timelineAgentId = 0;
   if (InspectorTimelineAgent* timelineAgent =
           instrumentingAgents->inspectorTimelineAgent()) {
@@ -489,6 +494,9 @@ void InspectorInstrumentation::didPaintImpl(
     const InspectorInstrumentationCookie& cookie) {
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
     timelineAgent->didPaint();
+  if (InspectorPageAgent* pageAgent =
+          cookie.first ? cookie.first->inspectorPageAgent() : 0)
+    pageAgent->didPaint();
 }
 
 InspectorInstrumentationCookie
