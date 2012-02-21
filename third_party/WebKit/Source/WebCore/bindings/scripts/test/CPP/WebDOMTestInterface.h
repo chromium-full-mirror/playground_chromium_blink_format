@@ -33,8 +33,6 @@ namespace WebCore {
 class TestInterface;
 };
 
-class WebDOMTestObj;
-
 class WebDOMTestInterface : public WebDOMObject {
  public:
   WebDOMTestInterface();
@@ -62,8 +60,6 @@ class WebDOMTestInterface : public WebDOMObject {
 #endif
 
   void supplementalMethod1();
-  WebDOMTestObj supplementalMethod2(const WebDOMString& strArg,
-                                    const WebDOMTestObj& objArg);
 
   WebCore::TestInterface* impl() const;
 
