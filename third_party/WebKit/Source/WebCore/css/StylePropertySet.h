@@ -59,6 +59,8 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
     return m_properties[index];
   }
 
+  void shrinkToFit() { m_properties.shrinkToFit(); }
+
   PassRefPtr<CSSValue> getPropertyCSSValue(int propertyID) const;
   String getPropertyValue(int propertyID) const;
   bool propertyIsImportant(int propertyID) const;
