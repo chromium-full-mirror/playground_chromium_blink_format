@@ -101,7 +101,6 @@ class LayerTreeHostProxy : public WebCore::GraphicsLayerClient {
                      WebCore::GraphicsLayerPaintingPhase,
                      const WebCore::IntRect&) {}
 
-  WebCore::RunLoop::Timer<LayerTreeHostProxy> m_animationTimer;
   DrawingAreaProxy* m_drawingAreaProxy;
 
   typedef HashMap<WebLayerID, WebCore::GraphicsLayer*> LayerMap;
@@ -136,6 +135,7 @@ class LayerTreeHostProxy : public WebCore::GraphicsLayerClient {
   void ensureLayer(WebLayerID);
   PassRefPtr<LayerBackingStore> getBackingStore(WebLayerID);
   void swapBuffers();
+  void syncAnimations();
 #endif
 
   OwnPtr<WebCore::GraphicsLayer> m_rootLayer;
@@ -143,11 +143,6 @@ class LayerTreeHostProxy : public WebCore::GraphicsLayerClient {
   HashMap<int64_t, RefPtr<WebCore::TextureMapperBackingStore>>
       m_directlyCompositedImages;
   HashSet<RefPtr<LayerBackingStore>> m_backingStoresWithPendingBuffers;
-
-#if PLATFORM(QT)
-  void didFireViewportUpdateTimer(WebCore::Timer<LayerTreeHostProxy>*);
-  WebCore::Timer<LayerTreeHostProxy> m_viewportUpdateTimer;
-#endif
 
   LayerMap m_layers;
   WebLayerID m_rootLayerID;
