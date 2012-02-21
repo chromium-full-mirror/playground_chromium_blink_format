@@ -453,7 +453,6 @@ class InspectorInstrumentation {
                                                         XMLHttpRequest*);
   static void didLoadXHRImpl(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willPaintImpl(InstrumentingAgents*,
-                                                      Frame*,
                                                       GraphicsContext*,
                                                       const LayoutRect&);
   static void didPaintImpl(const InspectorInstrumentationCookie&);
@@ -1101,7 +1100,7 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willPaint(
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
-    return willPaintImpl(instrumentingAgents, frame, context, rect);
+    return willPaintImpl(instrumentingAgents, context, rect);
 #endif
   return InspectorInstrumentationCookie();
 }

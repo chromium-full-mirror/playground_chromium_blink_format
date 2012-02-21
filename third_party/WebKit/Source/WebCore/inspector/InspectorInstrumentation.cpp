@@ -475,11 +475,10 @@ void InspectorInstrumentation::didLoadXHRImpl(
 
 InspectorInstrumentationCookie InspectorInstrumentation::willPaintImpl(
     InstrumentingAgents* instrumentingAgents,
-    Frame* frame,
     GraphicsContext* context,
     const LayoutRect& rect) {
   if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
-    pageAgent->willPaint(frame, context, rect);
+    pageAgent->willPaint(context, rect);
 
   int timelineAgentId = 0;
   if (InspectorTimelineAgent* timelineAgent =

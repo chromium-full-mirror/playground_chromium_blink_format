@@ -317,7 +317,6 @@ InspectorPageAgent::InspectorPageAgent(
       m_frontend(0),
       m_lastScriptIdentifier(0),
       m_originalUseFixedLayout(false),
-      m_lastPaintFrame(0),
       m_lastPaintContext(0) {}
 
 void InspectorPageAgent::setFrontend(InspectorFrontend* frontend) {
@@ -846,11 +845,9 @@ void InspectorPageAgent::applyScreenHeightOverride(long* height) {
     *height = heightOverride;
 }
 
-void InspectorPageAgent::willPaint(Frame* frame,
-                                   GraphicsContext* context,
+void InspectorPageAgent::willPaint(GraphicsContext* context,
                                    const LayoutRect& rect) {
   if (m_state->getBoolean(PageAgentState::showPaintRects)) {
-    m_lastPaintFrame = frame;
     m_lastPaintContext = context;
     m_lastPaintRect = rect;
     m_lastPaintRect.inflate(-1);
@@ -858,7 +855,8 @@ void InspectorPageAgent::willPaint(Frame* frame,
 }
 
 void InspectorPageAgent::didPaint() {
-  if (!m_lastPaintFrame || !m_state->getBoolean(PageAgentState::showPaintRects))
+  if (!m_lastPaintContext ||
+      !m_state->getBoolean(PageAgentState::showPaintRects))
     return;
 
   static int colorSelector = 0;
@@ -868,10 +866,9 @@ void InspectorPageAgent::didPaint() {
   };
 
   DOMNodeHighlighter::drawOutline(
-      *m_lastPaintContext, m_lastPaintFrame->view(), m_lastPaintRect,
+      *m_lastPaintContext, m_lastPaintRect,
       colors[colorSelector++ % WTF_ARRAY_LENGTH(colors)]);
 
-  m_lastPaintFrame = 0;
   m_lastPaintContext = 0;
 }
 

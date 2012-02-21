@@ -615,7 +615,6 @@ void getHighlight(Document* document,
 }
 
 void drawOutline(GraphicsContext& context,
-                 FrameView* view,
                  const LayoutRect& rect,
                  const Color& color) {
   FloatRect outlineRect = rect;
