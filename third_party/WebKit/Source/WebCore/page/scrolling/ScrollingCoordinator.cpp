@@ -107,9 +107,9 @@ bool ScrollingCoordinator::coordinatesScrollingForFrameView(
   if (!renderView)
     return false;
   return renderView->usesCompositing();
-#endif
-
+#else
   return false;
+#endif
 }
 
 static Region computeNonFastScrollableRegion(FrameView* frameView) {
