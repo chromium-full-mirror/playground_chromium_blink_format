@@ -29,6 +29,7 @@
 #include "BytecodeGenerator.h"
 #include "CodeBlock.h"
 #include "DFGDriver.h"
+#include "ExecutionHarness.h"
 #include "JIT.h"
 #include "JITDriver.h"
 #include "Parser.h"
@@ -86,7 +87,7 @@ Intrinsic NativeExecutable::intrinsic() const {
 // Utility method used for jettisoning code blocks.
 template <typename T>
 static void jettisonCodeBlock(JSGlobalData& globalData, OwnPtr<T>& codeBlock) {
-  ASSERT(codeBlock->getJITType() != JITCode::BaselineJIT);
+  ASSERT(JITCode::isOptimizingJIT(codeBlock->getJITType()));
   ASSERT(codeBlock->alternative());
   OwnPtr<T> codeBlockToJettison = codeBlock.release();
   codeBlock = static_pointer_cast<T>(codeBlockToJettison->releaseAlternative());
@@ -201,12 +202,32 @@ JSObject* EvalExecutable::compileOptimized(ExecState* exec,
   return error;
 }
 
+#if ENABLE(JIT)
+void EvalExecutable::jitCompile(JSGlobalData& globalData) {
+  bool result = jitCompileIfAppropriate(
+      globalData, m_evalCodeBlock, m_jitCodeForCall, JITCode::bottomTierJIT());
+  ASSERT_UNUSED(result, result);
+}
+#endif
+
+inline const char* samplingDescription(JITCode::JITType jitType) {
+  switch (jitType) {
+    case JITCode::InterpreterThunk:
+      return "Interpreter Compilation (TOTAL)";
+    case JITCode::BaselineJIT:
+      return "Baseline Compilation (TOTAL)";
+    case JITCode::DFGJIT:
+      return "DFG Compilation (TOTAL)";
+    default:
+      ASSERT_NOT_REACHED();
+      return 0;
+  }
+}
+
 JSObject* EvalExecutable::compileInternal(ExecState* exec,
                                           ScopeChainNode* scopeChainNode,
                                           JITCode::JITType jitType) {
-  SamplingRegion samplingRegion(jitType == JITCode::BaselineJIT
-                                    ? "Baseline Compilation (TOTAL)"
-                                    : "DFG Compilation (TOTAL)");
+  SamplingRegion samplingRegion(samplingDescription(jitType));
 
 #if !ENABLE(JIT)
   UNUSED_PARAM(jitType);
@@ -261,8 +282,8 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
   }
 
 #if ENABLE(JIT)
-  if (!jitCompileIfAppropriate(*globalData, m_evalCodeBlock, m_jitCodeForCall,
-                               jitType))
+  if (!prepareForExecution(*globalData, m_evalCodeBlock, m_jitCodeForCall,
+                           jitType))
     return 0;
 #endif
 
@@ -348,12 +369,19 @@ JSObject* ProgramExecutable::compileOptimized(ExecState* exec,
   return error;
 }
 
+#if ENABLE(JIT)
+void ProgramExecutable::jitCompile(JSGlobalData& globalData) {
+  bool result =
+      jitCompileIfAppropriate(globalData, m_programCodeBlock, m_jitCodeForCall,
+                              JITCode::bottomTierJIT());
+  ASSERT_UNUSED(result, result);
+}
+#endif
+
 JSObject* ProgramExecutable::compileInternal(ExecState* exec,
                                              ScopeChainNode* scopeChainNode,
                                              JITCode::JITType jitType) {
-  SamplingRegion samplingRegion(jitType == JITCode::BaselineJIT
-                                    ? "Baseline Compilation (TOTAL)"
-                                    : "DFG Compilation (TOTAL)");
+  SamplingRegion samplingRegion(samplingDescription(jitType));
 
 #if !ENABLE(JIT)
   UNUSED_PARAM(jitType);
@@ -407,8 +435,8 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
   }
 
 #if ENABLE(JIT)
-  if (!jitCompileIfAppropriate(*globalData, m_programCodeBlock,
-                               m_jitCodeForCall, jitType))
+  if (!prepareForExecution(*globalData, m_programCodeBlock, m_jitCodeForCall,
+                           jitType))
     return 0;
 #endif
 
@@ -481,7 +509,7 @@ FunctionCodeBlock* FunctionExecutable::baselineCodeBlockFor(
   while (result->alternative())
     result = static_cast<FunctionCodeBlock*>(result->alternative());
   ASSERT(result);
-  ASSERT(result->getJITType() == JITCode::BaselineJIT);
+  ASSERT(JITCode::isBaselineCode(result->getJITType()));
   return result;
 }
 
@@ -512,6 +540,23 @@ JSObject* FunctionExecutable::compileOptimizedForConstruct(
   ASSERT(!!m_codeBlockForConstruct);
   return error;
 }
+
+#if ENABLE(JIT)
+void FunctionExecutable::jitCompileForCall(JSGlobalData& globalData) {
+  bool result = jitCompileFunctionIfAppropriate(
+      globalData, m_codeBlockForCall, m_jitCodeForCall,
+      m_jitCodeForCallWithArityCheck, m_symbolTable, JITCode::bottomTierJIT());
+  ASSERT_UNUSED(result, result);
+}
+
+void FunctionExecutable::jitCompileForConstruct(JSGlobalData& globalData) {
+  bool result = jitCompileFunctionIfAppropriate(
+      globalData, m_codeBlockForConstruct, m_jitCodeForConstruct,
+      m_jitCodeForConstructWithArityCheck, m_symbolTable,
+      JITCode::bottomTierJIT());
+  ASSERT_UNUSED(result, result);
+}
+#endif
 
 FunctionCodeBlock* FunctionExecutable::codeBlockWithBytecodeFor(
     CodeSpecializationKind kind) {
@@ -575,9 +620,7 @@ JSObject* FunctionExecutable::compileForCallInternal(
     ExecState* exec,
     ScopeChainNode* scopeChainNode,
     JITCode::JITType jitType) {
-  SamplingRegion samplingRegion(jitType == JITCode::BaselineJIT
-                                    ? "Baseline Compilation (TOTAL)"
-                                    : "DFG Compilation (TOTAL)");
+  SamplingRegion samplingRegion(samplingDescription(jitType));
 
 #if !ENABLE(JIT)
   UNUSED_PARAM(exec);
@@ -603,9 +646,9 @@ JSObject* FunctionExecutable::compileForCallInternal(
   m_symbolTable = m_codeBlockForCall->sharedSymbolTable();
 
 #if ENABLE(JIT)
-  if (!jitCompileFunctionIfAppropriate(
+  if (!prepareFunctionForExecution(
           exec->globalData(), m_codeBlockForCall, m_jitCodeForCall,
-          m_jitCodeForCallWithArityCheck, m_symbolTable, jitType))
+          m_jitCodeForCallWithArityCheck, m_symbolTable, jitType, CodeForCall))
     return 0;
 #endif
 
@@ -628,9 +671,7 @@ JSObject* FunctionExecutable::compileForConstructInternal(
     ExecState* exec,
     ScopeChainNode* scopeChainNode,
     JITCode::JITType jitType) {
-  SamplingRegion samplingRegion(jitType == JITCode::BaselineJIT
-                                    ? "Baseline Compilation (TOTAL)"
-                                    : "DFG Compilation (TOTAL)");
+  SamplingRegion samplingRegion(samplingDescription(jitType));
 
 #if !ENABLE(JIT)
   UNUSED_PARAM(jitType);
@@ -656,9 +697,10 @@ JSObject* FunctionExecutable::compileForConstructInternal(
   m_symbolTable = m_codeBlockForConstruct->sharedSymbolTable();
 
 #if ENABLE(JIT)
-  if (!jitCompileFunctionIfAppropriate(
-          exec->globalData(), m_codeBlockForConstruct, m_jitCodeForConstruct,
-          m_jitCodeForConstructWithArityCheck, m_symbolTable, jitType))
+  if (!prepareFunctionForExecution(exec->globalData(), m_codeBlockForConstruct,
+                                   m_jitCodeForConstruct,
+                                   m_jitCodeForConstructWithArityCheck,
+                                   m_symbolTable, jitType, CodeForConstruct))
     return 0;
 #endif
 

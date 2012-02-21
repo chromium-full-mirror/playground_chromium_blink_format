@@ -30,6 +30,7 @@ namespace JSC {
 class JSGlobalData;
 class JSGlobalObject;
 class JSObject;
+class LLIntOffsetsExtractor;
 class ScopeChainIterator;
 class SlotVisitor;
 
@@ -108,6 +109,8 @@ class ScopeChainNode : public JSCell {
   static JS_EXPORTDATA const ClassInfo s_info;
 
  private:
+  friend class LLIntOffsetsExtractor;
+
   static const unsigned StructureFlags = OverridesVisitChildren;
 };
 

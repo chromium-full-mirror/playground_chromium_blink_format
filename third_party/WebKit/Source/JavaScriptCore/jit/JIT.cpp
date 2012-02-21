@@ -341,38 +341,40 @@ void JIT::privateCompileMainPass() {
       DEFINE_OP(op_profile_will_call)
       DEFINE_OP(op_push_new_scope)
       DEFINE_OP(op_push_scope)
-      DEFINE_OP(op_put_by_id)
-      DEFINE_OP(op_put_by_index)
-      DEFINE_OP(op_put_by_val)
-      DEFINE_OP(op_put_getter_setter)
-      DEFINE_OP(op_put_global_var)
-      DEFINE_OP(op_put_scoped_var)
-      DEFINE_OP(op_resolve)
-      DEFINE_OP(op_resolve_base)
-      DEFINE_OP(op_ensure_property_exists)
-      DEFINE_OP(op_resolve_global)
-      DEFINE_OP(op_resolve_global_dynamic)
-      DEFINE_OP(op_resolve_skip)
-      DEFINE_OP(op_resolve_with_base)
-      DEFINE_OP(op_resolve_with_this)
-      DEFINE_OP(op_ret)
-      DEFINE_OP(op_call_put_result)
-      DEFINE_OP(op_ret_object_or_this)
-      DEFINE_OP(op_rshift)
-      DEFINE_OP(op_urshift)
-      DEFINE_OP(op_sret)
-      DEFINE_OP(op_strcat)
-      DEFINE_OP(op_stricteq)
-      DEFINE_OP(op_sub)
-      DEFINE_OP(op_switch_char)
-      DEFINE_OP(op_switch_imm)
-      DEFINE_OP(op_switch_string)
-      DEFINE_OP(op_tear_off_activation)
-      DEFINE_OP(op_tear_off_arguments)
-      DEFINE_OP(op_throw)
-      DEFINE_OP(op_throw_reference_error)
-      DEFINE_OP(op_to_jsnumber)
-      DEFINE_OP(op_to_primitive)
+      case op_put_by_id_transition_direct:
+      case op_put_by_id_transition_normal:
+        DEFINE_OP(op_put_by_id)
+        DEFINE_OP(op_put_by_index)
+        DEFINE_OP(op_put_by_val)
+        DEFINE_OP(op_put_getter_setter)
+        DEFINE_OP(op_put_global_var)
+        DEFINE_OP(op_put_scoped_var)
+        DEFINE_OP(op_resolve)
+        DEFINE_OP(op_resolve_base)
+        DEFINE_OP(op_ensure_property_exists)
+        DEFINE_OP(op_resolve_global)
+        DEFINE_OP(op_resolve_global_dynamic)
+        DEFINE_OP(op_resolve_skip)
+        DEFINE_OP(op_resolve_with_base)
+        DEFINE_OP(op_resolve_with_this)
+        DEFINE_OP(op_ret)
+        DEFINE_OP(op_call_put_result)
+        DEFINE_OP(op_ret_object_or_this)
+        DEFINE_OP(op_rshift)
+        DEFINE_OP(op_urshift)
+        DEFINE_OP(op_sret)
+        DEFINE_OP(op_strcat)
+        DEFINE_OP(op_stricteq)
+        DEFINE_OP(op_sub)
+        DEFINE_OP(op_switch_char)
+        DEFINE_OP(op_switch_imm)
+        DEFINE_OP(op_switch_string)
+        DEFINE_OP(op_tear_off_activation)
+        DEFINE_OP(op_tear_off_arguments)
+        DEFINE_OP(op_throw)
+        DEFINE_OP(op_throw_reference_error)
+        DEFINE_OP(op_to_jsnumber)
+        DEFINE_OP(op_to_primitive)
 
       case op_get_array_length:
       case op_get_by_id_chain:
@@ -508,16 +510,18 @@ void JIT::privateCompileSlowCases() {
       DEFINE_SLOWCASE_OP(op_post_inc)
       DEFINE_SLOWCASE_OP(op_pre_dec)
       DEFINE_SLOWCASE_OP(op_pre_inc)
-      DEFINE_SLOWCASE_OP(op_put_by_id)
-      DEFINE_SLOWCASE_OP(op_put_by_val)
-      DEFINE_SLOWCASE_OP(op_resolve_global)
-      DEFINE_SLOWCASE_OP(op_resolve_global_dynamic)
-      DEFINE_SLOWCASE_OP(op_rshift)
-      DEFINE_SLOWCASE_OP(op_urshift)
-      DEFINE_SLOWCASE_OP(op_stricteq)
-      DEFINE_SLOWCASE_OP(op_sub)
-      DEFINE_SLOWCASE_OP(op_to_jsnumber)
-      DEFINE_SLOWCASE_OP(op_to_primitive)
+      case op_put_by_id_transition_direct:
+      case op_put_by_id_transition_normal:
+        DEFINE_SLOWCASE_OP(op_put_by_id)
+        DEFINE_SLOWCASE_OP(op_put_by_val)
+        DEFINE_SLOWCASE_OP(op_resolve_global)
+        DEFINE_SLOWCASE_OP(op_resolve_global_dynamic)
+        DEFINE_SLOWCASE_OP(op_rshift)
+        DEFINE_SLOWCASE_OP(op_urshift)
+        DEFINE_SLOWCASE_OP(op_stricteq)
+        DEFINE_SLOWCASE_OP(op_sub)
+        DEFINE_SLOWCASE_OP(op_to_jsnumber)
+        DEFINE_SLOWCASE_OP(op_to_primitive)
       default:
         ASSERT_NOT_REACHED();
     }
@@ -549,6 +553,10 @@ void JIT::privateCompileSlowCases() {
 }
 
 JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
+#if ENABLE(JIT_VERBOSE_OSR)
+  printf("Compiling JIT code!\n");
+#endif
+
 #if ENABLE(VALUE_PROFILER)
   m_canBeOptimized = m_codeBlock->canCompileWithDFG();
 #endif
@@ -767,8 +775,12 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
             .callReturnLocation;
   }
 
-#if ENABLE(DFG_JIT)
-  if (m_canBeOptimized) {
+#if ENABLE(DFG_JIT) || ENABLE(LLINT)
+  if (m_canBeOptimized
+#if ENABLE(LLINT)
+      || true
+#endif
+      ) {
     CompactJITCodeMap::Encoder jitCodeMapEncoder;
     for (unsigned bytecodeOffset = 0; bytecodeOffset < m_labels.size();
          ++bytecodeOffset) {
