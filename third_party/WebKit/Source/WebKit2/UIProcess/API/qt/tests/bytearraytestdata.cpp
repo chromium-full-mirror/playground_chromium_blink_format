@@ -19,24 +19,26 @@
  */
 #include "bytearraytestdata.h"
 
-ByteArrayTestData::ByteArrayTestData(QObject* parent) : QObject(parent) {
-  QString text = QStringLiteral(
-      "<html><head><title>title with copyright "
-      "%1</title></head><body>content</body></html>");
-  text = text.arg(QChar::fromLatin1(169));
+ByteArrayTestData::ByteArrayTestData(QObject* parent)
+    : QObject(parent)
+{
+    QString text = QStringLiteral("<html><head><title>title with copyright %1</title></head><body>content</body></html>");
+    text = text.arg(QChar::fromLatin1(169));
 
-  m_latin1Data = text.toLatin1();
-  m_utf8Data = text.toUtf8();
+    m_latin1Data = text.toLatin1();
+    m_utf8Data = text.toUtf8();
 
-  Q_ASSERT(m_latin1Data != m_utf8Data);
+    Q_ASSERT(m_latin1Data != m_utf8Data);
 }
 
-QVariant ByteArrayTestData::latin1Data() const {
-  return QVariant(m_latin1Data);
+QVariant ByteArrayTestData::latin1Data() const
+{
+    return QVariant(m_latin1Data);
 }
 
-QVariant ByteArrayTestData::utf8Data() const {
-  return QVariant(m_utf8Data);
+QVariant ByteArrayTestData::utf8Data() const
+{
+    return QVariant(m_utf8Data);
 }
 
 #include "moc_bytearraytestdata.cpp"

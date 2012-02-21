@@ -27,17 +27,16 @@
 #include <qwebnavigationrequest_p.h>
 
 class tst_publicapi : public QObject {
-  Q_OBJECT
- private slots:
-  void publicAPI();
+    Q_OBJECT
+private slots:
+    void publicAPI();
 };
 
-static QList<const QMetaObject*> typesToCheck =
-    QList<const QMetaObject*>() << &QQuickWebView::staticMetaObject
-                                << &QWebNavigationRequest::staticMetaObject;
+static QList<const QMetaObject*> typesToCheck = QList<const QMetaObject*>()
+    << &QQuickWebView::staticMetaObject
+    << &QWebNavigationRequest::staticMetaObject;
 
-static QStringList expectedAPI =
-    QStringList()
+static QStringList expectedAPI = QStringList()
     << "QQuickWebView.AcceptRequest --> NavigationRequestAction"
     << "QQuickWebView.IgnoreRequest --> NavigationRequestAction"
     << "QQuickWebView.InternalErrorDomain --> ErrorDomain"
@@ -55,8 +54,7 @@ static QStringList expectedAPI =
     << "QQuickWebView.titleChanged(QString) --> void"
     << "QQuickWebView.loadStarted() --> void"
     << "QQuickWebView.loadSucceeded() --> void"
-    << "QQuickWebView.loadFailed(QQuickWebView::ErrorDomain,int,QUrl,QString) "
-       "--> void"
+    << "QQuickWebView.loadFailed(QQuickWebView::ErrorDomain,int,QUrl,QString) --> void"
     << "QQuickWebView.loadProgressChanged(int) --> void"
     << "QQuickWebView.urlChanged(QUrl) --> void"
     << "QQuickWebView.iconChanged(QUrl) --> void"
@@ -75,111 +73,96 @@ static QStringList expectedAPI =
     << "QWebNavigationRequest.button --> int"
     << "QWebNavigationRequest.modifiers --> int"
     << "QWebNavigationRequest.action --> int"
-    << "QWebNavigationRequest.actionChanged() --> void";
+    << "QWebNavigationRequest.actionChanged() --> void"
+    ;
 
-static bool isCheckedEnum(const QByteArray& typeName) {
-  QList<QByteArray> tokens = typeName.split(':');
-  if (tokens.size() == 3) {
-    QByteArray& enumClass = tokens[0];
-    QByteArray& enumName = tokens[2];
-    foreach (const QMetaObject* mo, typesToCheck) {
-      if (mo->className() != enumClass)
-        continue;
-      for (int i = mo->enumeratorOffset(); i < mo->enumeratorCount(); ++i)
-        if (mo->enumerator(i).name() == enumName)
-          return true;
+static bool isCheckedEnum(const QByteArray& typeName)
+{
+    QList<QByteArray> tokens = typeName.split(':');
+    if (tokens.size() == 3) {
+        QByteArray& enumClass = tokens[0];
+        QByteArray& enumName = tokens[2];
+        foreach (const QMetaObject* mo, typesToCheck) {
+            if (mo->className() != enumClass)
+                continue;
+            for (int i = mo->enumeratorOffset(); i < mo->enumeratorCount(); ++i)
+                if (mo->enumerator(i).name() == enumName)
+                    return true;
+        }
     }
-  }
-  return false;
+    return false;
 }
 
-static bool isCheckedClass(const QByteArray& typeName) {
-  foreach (const QMetaObject* mo, typesToCheck) {
-    QByteArray moTypeName(mo->className());
-    if (moTypeName == typeName || moTypeName + "*" == typeName)
-      return true;
-  }
-  return false;
+static bool isCheckedClass(const QByteArray& typeName)
+{
+    foreach (const QMetaObject* mo, typesToCheck) {
+        QByteArray moTypeName(mo->className());
+        if (moTypeName == typeName || moTypeName + "*" == typeName)
+            return true;
+    }
+    return false;
 }
 
-static void checkKnownType(const QByteArray& typeName) {
-  if ((typeName != "void" && !QMetaType::type(typeName)) ||
-      QMetaType::type(typeName) >= QMetaType::User) {
-    bool knownEnum = isCheckedEnum(typeName);
-    bool knownClass = isCheckedClass(typeName);
-    QVERIFY2(knownEnum || knownClass,
-             qPrintable(QString("The API uses an unknown type [%1], you might "
-                                "have to add it to the typesToCheck list.")
-                            .arg(typeName.constData())));
-  }
+static void checkKnownType(const QByteArray& typeName)
+{
+    if ((typeName != "void" && !QMetaType::type(typeName)) || QMetaType::type(typeName) >= QMetaType::User) {
+        bool knownEnum = isCheckedEnum(typeName);
+        bool knownClass = isCheckedClass(typeName);
+        QVERIFY2(knownEnum || knownClass, qPrintable(QString("The API uses an unknown type [%1], you might have to add it to the typesToCheck list.").arg(typeName.constData())));
+    }
 }
 
-static void gatherAPI(const QString& prefix,
-                      const QMetaEnum& metaEnum,
-                      QStringList* output) {
-  for (int i = 0; i < metaEnum.keyCount(); ++i)
-    *output << QString::fromLatin1("%1%2 --> %3")
-                   .arg(prefix)
-                   .arg(metaEnum.key(i))
-                   .arg(metaEnum.name());
+static void gatherAPI(const QString& prefix, const QMetaEnum& metaEnum, QStringList* output)
+{
+    for (int i = 0; i < metaEnum.keyCount(); ++i)
+        *output << QString::fromLatin1("%1%2 --> %3").arg(prefix).arg(metaEnum.key(i)).arg(metaEnum.name());
 }
 
-static void gatherAPI(const QString& prefix,
-                      const QMetaProperty& property,
-                      QStringList* output) {
-  *output << QString::fromLatin1("%1%2 --> %3")
-                 .arg(prefix)
-                 .arg(property.name())
-                 .arg(property.typeName());
-  checkKnownType(property.typeName());
+static void gatherAPI(const QString& prefix, const QMetaProperty& property, QStringList* output)
+{
+    *output << QString::fromLatin1("%1%2 --> %3").arg(prefix).arg(property.name()).arg(property.typeName());
+    checkKnownType(property.typeName());
 }
 
-static void gatherAPI(const QString& prefix,
-                      const QMetaMethod& method,
-                      QStringList* output) {
-  if (method.access() != QMetaMethod::Private) {
-    const char* methodTypeName =
-        !!strlen(method.typeName()) ? method.typeName() : "void";
-    *output << QString::fromLatin1("%1%2 --> %3")
-                   .arg(prefix)
-                   .arg(method.signature())
-                   .arg(methodTypeName);
+static void gatherAPI(const QString& prefix, const QMetaMethod& method, QStringList* output)
+{
+    if (method.access() != QMetaMethod::Private) {
+        const char* methodTypeName = !!strlen(method.typeName()) ? method.typeName() : "void";
+        *output << QString::fromLatin1("%1%2 --> %3").arg(prefix).arg(method.signature()).arg(methodTypeName);
 
-    checkKnownType(methodTypeName);
-    foreach (QByteArray paramType, method.parameterTypes())
-      checkKnownType(paramType);
-  }
+        checkKnownType(methodTypeName);
+        foreach (QByteArray paramType, method.parameterTypes())
+            checkKnownType(paramType);
+    }
 }
 
-static void gatherAPI(const QString& prefix,
-                      const QMetaObject* meta,
-                      QStringList* output) {
-  // *Offset points us only at the leaf class members, we don't have inheritance
-  // in our API yet anyway.
-  for (int i = meta->enumeratorOffset(); i < meta->enumeratorCount(); ++i)
-    gatherAPI(prefix, meta->enumerator(i), output);
-  for (int i = meta->propertyOffset(); i < meta->propertyCount(); ++i)
-    gatherAPI(prefix, meta->property(i), output);
-  for (int i = meta->methodOffset(); i < meta->methodCount(); ++i)
-    gatherAPI(prefix, meta->method(i), output);
+static void gatherAPI(const QString& prefix, const QMetaObject* meta, QStringList* output)
+{
+    // *Offset points us only at the leaf class members, we don't have inheritance in our API yet anyway.
+    for (int i = meta->enumeratorOffset(); i < meta->enumeratorCount(); ++i)
+        gatherAPI(prefix, meta->enumerator(i), output);
+    for (int i = meta->propertyOffset(); i < meta->propertyCount(); ++i)
+        gatherAPI(prefix, meta->property(i), output);
+    for (int i = meta->methodOffset(); i < meta->methodCount(); ++i)
+        gatherAPI(prefix, meta->method(i), output);
 }
 
-void tst_publicapi::publicAPI() {
-  QStringList actualAPI;
-  foreach (const QMetaObject* meta, typesToCheck)
-    gatherAPI(QString::fromLatin1(meta->className()) + ".", meta, &actualAPI);
+void tst_publicapi::publicAPI()
+{
+    QStringList actualAPI;
+    foreach (const QMetaObject* meta, typesToCheck)
+        gatherAPI(QString::fromLatin1(meta->className()) + ".", meta, &actualAPI);
 
-  // Uncomment to print the actual API.
-  // foreach(QString actual, actualAPI)
-  //     printf("    << \"%s\"\n", qPrintable(actual));
+    // Uncomment to print the actual API.
+    // foreach(QString actual, actualAPI)
+    //     printf("    << \"%s\"\n", qPrintable(actual));
 
-  // Make sure that nothing slips in the public API unintentionally.
-  foreach (QString actual, actualAPI)
-    QVERIFY2(expectedAPI.contains(actual), qPrintable(actual));
-  // Make sure that the expected list is up-to-date with intentionally added
-  // APIs.
-  foreach (QString expected, expectedAPI)
-    QVERIFY2(actualAPI.contains(expected), qPrintable(expected));
+    // Make sure that nothing slips in the public API unintentionally.
+    foreach (QString actual, actualAPI)
+        QVERIFY2(expectedAPI.contains(actual), qPrintable(actual));
+    // Make sure that the expected list is up-to-date with intentionally added APIs.
+    foreach (QString expected, expectedAPI)
+        QVERIFY2(actualAPI.contains(expected), qPrintable(expected));
 }
 
 QTEST_MAIN(tst_publicapi)

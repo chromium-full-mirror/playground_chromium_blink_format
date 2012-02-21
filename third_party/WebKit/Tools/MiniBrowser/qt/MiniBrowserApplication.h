@@ -33,7 +33,7 @@
 #include <QObject>
 #include <QStringList>
 #include <QtDeclarative>
-#include <QtWidgets/QApplication>
+#include <QGuiApplication>
 #include <QTouchEvent>
 #include <QUrl>
 #include "qwindowsysteminterface_qpa.h"
@@ -82,7 +82,7 @@ class WindowOptions : public QObject {
   QSize m_windowSize;
 };
 
-class MiniBrowserApplication : public QApplication {
+class MiniBrowserApplication : public QGuiApplication {
   Q_OBJECT
 
  public:
@@ -111,6 +111,7 @@ class MiniBrowserApplication : public QApplication {
   QSet<int> m_heldTouchPoints;
 
   WindowOptions m_windowOptions;
+  bool m_holdingControl;
 };
 
 QML_DECLARE_TYPE(WindowOptions);
