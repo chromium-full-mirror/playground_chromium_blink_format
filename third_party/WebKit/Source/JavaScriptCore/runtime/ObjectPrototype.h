@@ -62,6 +62,11 @@ class ObjectPrototype : public JSNonFinalObject {
                   const Identifier&,
                   JSValue,
                   PutPropertySlot&);
+  static bool defineOwnProperty(JSObject*,
+                                ExecState*,
+                                const Identifier& propertyName,
+                                PropertyDescriptor&,
+                                bool shouldThrow);
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,

@@ -84,13 +84,31 @@ void ObjectPrototype::put(JSCell* cell,
                           JSValue value,
                           PutPropertySlot& slot) {
   ObjectPrototype* thisObject = jsCast<ObjectPrototype*>(cell);
-  JSNonFinalObject::put(cell, exec, propertyName, value, slot);
+  Base::put(cell, exec, propertyName, value, slot);
 
   if (thisObject->m_hasNoPropertiesWithUInt32Names) {
     bool isUInt32;
     propertyName.toUInt32(isUInt32);
     thisObject->m_hasNoPropertiesWithUInt32Names = !isUInt32;
   }
+}
+
+bool ObjectPrototype::defineOwnProperty(JSObject* object,
+                                        ExecState* exec,
+                                        const Identifier& propertyName,
+                                        PropertyDescriptor& descriptor,
+                                        bool shouldThrow) {
+  ObjectPrototype* thisObject = jsCast<ObjectPrototype*>(object);
+  bool result = Base::defineOwnProperty(object, exec, propertyName, descriptor,
+                                        shouldThrow);
+
+  if (thisObject->m_hasNoPropertiesWithUInt32Names) {
+    bool isUInt32;
+    propertyName.toUInt32(isUInt32);
+    thisObject->m_hasNoPropertiesWithUInt32Names = !isUInt32;
+  }
+
+  return result;
 }
 
 bool ObjectPrototype::getOwnPropertySlotByIndex(JSCell* cell,
@@ -100,8 +118,7 @@ bool ObjectPrototype::getOwnPropertySlotByIndex(JSCell* cell,
   ObjectPrototype* thisObject = jsCast<ObjectPrototype*>(cell);
   if (thisObject->m_hasNoPropertiesWithUInt32Names)
     return false;
-  return JSNonFinalObject::getOwnPropertySlotByIndex(thisObject, exec,
-                                                     propertyName, slot);
+  return Base::getOwnPropertySlotByIndex(thisObject, exec, propertyName, slot);
 }
 
 bool ObjectPrototype::getOwnPropertySlot(JSCell* cell,
