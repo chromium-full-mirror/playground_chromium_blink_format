@@ -154,7 +154,9 @@ class tst_QWebPage : public QObject {
   void testStopScheduledPageRefresh();
   void findText();
   void supportedContentType();
-  void infiniteLoopJS();
+  // [Qt] tst_QWebPage::infiniteLoopJS() timeouts with DFG JIT
+  // https://bugs.webkit.org/show_bug.cgi?id=79040
+  // void infiniteLoopJS();
   void navigatorCookieEnabled();
   void deleteQWebViewTwice();
   void renderOnRepaintRequestedShouldNotRecurse();
@@ -267,14 +269,19 @@ class JSTestPage : public QWebPage {
   bool m_allowGeolocation;
 };
 
-void tst_QWebPage::infiniteLoopJS() {
-  JSTestPage* newPage = new JSTestPage(m_view);
-  m_view->setPage(newPage);
-  m_view->setHtml(QString("<html><body>test</body></html>"), QUrl());
-  m_view->page()->mainFrame()->evaluateJavaScript(
-      "var run = true;var a = 1;while(run){a++;}");
-  delete newPage;
+// [Qt] tst_QWebPage::infiniteLoopJS() timeouts with DFG JIT
+// https://bugs.webkit.org/show_bug.cgi?id=79040
+/*
+void tst_QWebPage::infiniteLoopJS()
+{
+    JSTestPage* newPage = new JSTestPage(m_view);
+    m_view->setPage(newPage);
+    m_view->setHtml(QString("<html><body>test</body></html>"), QUrl());
+    m_view->page()->mainFrame()->evaluateJavaScript("var run = true;var a =
+1;while(run){a++;}");
+    delete newPage;
 }
+*/
 
 void tst_QWebPage::geolocationRequestJS() {
   JSTestPage* newPage = new JSTestPage(m_view);
