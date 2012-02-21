@@ -51,6 +51,8 @@ class WorkerScriptDebugServer : public ScriptDebugServer {
 
   static const char* debuggerTaskMode;
 
+  void interruptAndRunTask(PassOwnPtr<ScriptDebugServer::Task>);
+
  private:
   virtual void recompileAllJSFunctions(Timer<ScriptDebugServer>*) {}
   virtual ListenerSet* getListenersForGlobalObject(JSC::JSGlobalObject*) {

@@ -292,8 +292,9 @@ ScriptValue ScriptDebugServer::currentCallFrame() {
   return ScriptValue(toV8(currentCallFrame.release()));
 }
 
-void ScriptDebugServer::interruptAndRun(PassOwnPtr<Task> task) {
-  v8::Debug::DebugBreakForCommand(new ClientDataImpl(task));
+void ScriptDebugServer::interruptAndRun(PassOwnPtr<Task> task,
+                                        v8::Isolate* isolate) {
+  v8::Debug::DebugBreakForCommand(new ClientDataImpl(task), isolate);
 }
 
 void ScriptDebugServer::runPendingTasks() {

@@ -463,6 +463,8 @@ void WorkerMessagingProxy::sendMessageToInspector(const String& message) {
   m_workerThread->runLoop().postTaskForMode(
       createCallbackTask(dispatchOnInspectorBackendTask, String(message)),
       WorkerDebuggerAgent::debuggerTaskMode);
+  WorkerDebuggerAgent::interruptAndDispatchInspectorCommands(
+      m_workerThread.get());
 #endif
 }
 #endif

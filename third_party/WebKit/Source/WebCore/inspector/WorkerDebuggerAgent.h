@@ -38,6 +38,7 @@
 namespace WebCore {
 
 class WorkerContext;
+class WorkerThread;
 
 class WorkerDebuggerAgent : public InspectorDebuggerAgent {
   WTF_MAKE_NONCOPYABLE(WorkerDebuggerAgent);
@@ -51,6 +52,7 @@ class WorkerDebuggerAgent : public InspectorDebuggerAgent {
   virtual ~WorkerDebuggerAgent();
 
   static const char* debuggerTaskMode;
+  static void interruptAndDispatchInspectorCommands(WorkerThread*);
 
  private:
   WorkerDebuggerAgent(InstrumentingAgents*,

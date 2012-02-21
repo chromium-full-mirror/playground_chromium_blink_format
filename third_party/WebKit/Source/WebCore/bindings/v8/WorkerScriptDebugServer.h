@@ -35,9 +35,14 @@
 
 #include "ScriptDebugServer.h"
 
+namespace v8 {
+class Isolate;
+}
+
 namespace WebCore {
 
 class WorkerContext;
+class WorkerThread;
 
 class WorkerScriptDebugServer : public ScriptDebugServer {
   WTF_MAKE_NONCOPYABLE(WorkerScriptDebugServer);
@@ -49,6 +54,8 @@ class WorkerScriptDebugServer : public ScriptDebugServer {
   void addListener(ScriptDebugListener*);
   void removeListener(ScriptDebugListener*);
 
+  void interruptAndRunTask(PassOwnPtr<Task>);
+
  private:
   virtual ScriptDebugListener* getDebugListenerForContext(
       v8::Handle<v8::Context>);
@@ -58,6 +65,7 @@ class WorkerScriptDebugServer : public ScriptDebugServer {
   typedef HashMap<WorkerContext*, ScriptDebugListener*> ListenersMap;
   ScriptDebugListener* m_listener;
   WorkerContext* m_workerContext;
+  v8::Isolate* m_isolate;
 };
 
 }  // namespace WebCore
