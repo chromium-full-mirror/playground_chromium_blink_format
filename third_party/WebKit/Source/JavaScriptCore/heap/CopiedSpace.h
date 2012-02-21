@@ -46,7 +46,6 @@ class HeapBlock;
 
 class CopiedSpace {
   friend class SlotVisitor;
-  friend class JIT;
 
  public:
   CopiedSpace(Heap*);
@@ -54,8 +53,6 @@ class CopiedSpace {
 
   CheckedBoolean tryAllocate(size_t, void**);
   CheckedBoolean tryReallocate(void**, size_t, size_t);
-
-  CopiedAllocator& allocator() { return m_allocator; }
 
   void startedCopying();
   void doneCopying();
