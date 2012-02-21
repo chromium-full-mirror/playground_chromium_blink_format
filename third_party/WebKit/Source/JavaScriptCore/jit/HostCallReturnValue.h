@@ -52,7 +52,6 @@ extern "C" EncodedJSValue HOST_CALL_RETURN_VALUE_OPTION
 getHostCallReturnValueWithExecState(ExecState*);
 
 inline void initializeHostCallReturnValue() {
-  getHostCallReturnValue();
   getHostCallReturnValueWithExecState(0);
 }
 }
