@@ -30,16 +30,15 @@
 #define JSGlobalData_h
 
 #include "CachedTranscendentalFunction.h"
+#include "Intrinsic.h"
 #include "DateInstanceCache.h"
 #include "ExecutableAllocator.h"
 #include "Heap.h"
-#include "Intrinsic.h"
+#include "Strong.h"
 #include "JITStubs.h"
 #include "JSValue.h"
-#include "LLIntData.h"
 #include "NumericStrings.h"
 #include "SmallStrings.h"
-#include "Strong.h"
 #include "Terminator.h"
 #include "TimeoutChecker.h"
 #include "WeakRandom.h"
@@ -66,7 +65,6 @@ class Interpreter;
 class JSGlobalObject;
 class JSObject;
 class Keywords;
-class LLIntOffsetsExtractor;
 class NativeExecutable;
 class ParserArena;
 class RegExpCache;
@@ -240,12 +238,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   Heap heap;
 
   JSValue exception;
-
-  const ClassInfo* const jsArrayClassInfo;
-  const ClassInfo* const jsFinalObjectClassInfo;
-
-  LLInt::Data llintData;
-
+#if ENABLE(JIT)
   ReturnAddressPtr exceptionLocation;
   JSValue hostCallReturnValue;
   CallFrame* callFrameForThrow;
@@ -273,6 +266,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
     return scratchBuffers.last();
   }
+#endif
 #endif
 
   HashMap<OpaqueJSClass*, OwnPtr<OpaqueJSClassContextData>> opaqueJSClassData;
@@ -351,8 +345,6 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 #undef registerTypedArrayFunction
 
  private:
-  friend class LLIntOffsetsExtractor;
-
   JSGlobalData(GlobalDataType, ThreadStackType, HeapSize);
   static JSGlobalData*& sharedInstanceInternal();
   void createNativeThunk();

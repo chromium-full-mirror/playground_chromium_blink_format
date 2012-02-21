@@ -35,7 +35,6 @@
 #include "DebuggerActivation.h"
 #include "FunctionConstructor.h"
 #include "GetterSetter.h"
-#include "HostCallReturnValue.h"
 #include "Interpreter.h"
 #include "JSActivation.h"
 #include "JSAPIValueWrapper.h"
@@ -146,9 +145,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       parserArena(adoptPtr(new ParserArena)),
       keywords(adoptPtr(new Keywords(this))),
       interpreter(0),
-      heap(this, heapSize),
-      jsArrayClassInfo(&JSArray::s_info),
-      jsFinalObjectClassInfo(&JSFinalObject::s_info)
+      heap(this, heapSize)
 #if ENABLE(DFG_JIT)
       ,
       sizeOfLastScratchBuffer(0)
@@ -252,14 +249,9 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
   jitStubs = adoptPtr(new JITThunks(this));
 #endif
 
-  interpreter->initialize(&llintData, this->canUseJIT());
-
-  initializeHostCallReturnValue();  // This is needed to convince the linker not
-                                    // to drop host call return support.
+  interpreter->initialize(this->canUseJIT());
 
   heap.notifyIsSafeToCollect();
-
-  llintData.performAssertions(*this);
 }
 
 void JSGlobalData::clearBuiltinStructures() {

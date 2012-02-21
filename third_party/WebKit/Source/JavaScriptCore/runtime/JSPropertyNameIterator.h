@@ -38,7 +38,6 @@ namespace JSC {
 
 class Identifier;
 class JSObject;
-class LLIntOffsetsExtractor;
 
 class JSPropertyNameIterator : public JSCell {
   friend class JIT;
@@ -109,8 +108,6 @@ class JSPropertyNameIterator : public JSCell {
   }
 
  private:
-  friend class LLIntOffsetsExtractor;
-
   JSPropertyNameIterator(ExecState*,
                          PropertyNameArrayData* propertyNameArrayData,
                          size_t numCacheableSlot);

@@ -101,12 +101,10 @@ namespace JSC {
       macro(op_get_by_id_generic, 9)      /* has value profiling */            \
       macro(op_get_array_length, 9)       /* has value profiling */            \
       macro(op_get_string_length, 9)      /* has value profiling */            \
-      macro(op_get_arguments_length, 4) macro(op_put_by_id, 9) macro(          \
-          op_put_by_id_transition, 9) macro(op_put_by_id_transition_direct, 9) \
-          macro(op_put_by_id_transition_normal, 9)                             \
-              macro(op_put_by_id_replace, 9) macro(op_put_by_id_generic, 9)    \
-                  macro(op_del_by_id, 4)                                       \
-                      macro(op_get_by_val, 5) /* has value profiling */        \
+      macro(op_get_arguments_length, 4) macro(op_put_by_id, 9)                 \
+          macro(op_put_by_id_transition, 9) macro(op_put_by_id_replace, 9)     \
+              macro(op_put_by_id_generic, 9) macro(op_del_by_id, 4)            \
+                  macro(op_get_by_val, 5) /* has value profiling */            \
       macro(op_get_argument_by_val,                                            \
             5) /* must be the same size as op_get_by_val */                    \
       macro(op_get_by_pname, 7) macro(op_put_by_val, 4) macro(                 \
@@ -115,9 +113,9 @@ namespace JSC {
                                                                                \
           macro(op_jmp, 2) macro(op_jtrue, 3) macro(op_jfalse, 3) macro(       \
               op_jeq_null, 3) macro(op_jneq_null, 3) macro(op_jneq_ptr, 4)     \
-              macro(op_jless, 4) macro(op_jlesseq, 4) macro(                   \
-                  op_jgreater, 4) macro(op_jgreatereq, 4) macro(op_jnless, 4)  \
-                  macro(op_jnlesseq, 4) macro(op_jngreater, 4)                 \
+              macro(op_jless, 4) macro(op_jlesseq, 4) macro(op_jgreater, 4)    \
+                  macro(op_jgreatereq, 4) macro(op_jnless, 4) macro(           \
+                      op_jnlesseq, 4) macro(op_jngreater, 4)                   \
                       macro(op_jngreatereq, 4) macro(op_jmp_scopes, 3) macro(  \
                           op_loop, 2) macro(op_loop_if_true, 3)                \
                           macro(op_loop_if_false, 3) macro(                    \
@@ -167,7 +165,6 @@ namespace JSC {
 typedef enum { FOR_EACH_OPCODE_ID(OPCODE_ID_ENUM) } OpcodeID;
 #undef OPCODE_ID_ENUM
 
-const int maxOpcodeLength = 9;
 const int numOpcodeIDs = op_end + 1;
 
 #define OPCODE_ID_LENGTHS(id, length) const int id##_length = length;
@@ -186,7 +183,7 @@ const int opcodeLengths[numOpcodeIDs] = {
 FOR_EACH_OPCODE_ID(VERIFY_OPCODE_ID);
 #undef VERIFY_OPCODE_ID
 
-#if ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER) || ENABLE(LLINT)
+#if ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)
 #if COMPILER(RVCT) || COMPILER(INTEL)
 typedef void* Opcode;
 #else
@@ -195,6 +192,9 @@ typedef const void* Opcode;
 #else
 typedef OpcodeID Opcode;
 #endif
+
+#if !defined(NDEBUG) || ENABLE(OPCODE_SAMPLING) || \
+    ENABLE(CODEBLOCK_SAMPLING) || ENABLE(OPCODE_STATS)
 
 #define PADDING_STRING "                                "
 #define PADDING_STRING_LENGTH static_cast<unsigned>(strlen(PADDING_STRING))
@@ -209,6 +209,8 @@ inline const char* padOpcodeName(OpcodeID op, unsigned width) {
 
 #undef PADDING_STRING_LENGTH
 #undef PADDING_STRING
+
+#endif
 
 #if ENABLE(OPCODE_STATS)
 

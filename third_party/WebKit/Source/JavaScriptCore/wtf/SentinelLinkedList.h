@@ -79,8 +79,6 @@ class SentinelLinkedList {
   iterator begin();
   iterator end();
 
-  bool isEmpty() { return begin() == end(); }
-
  private:
   RawNode m_headSentinel;
   RawNode m_tailSentinel;

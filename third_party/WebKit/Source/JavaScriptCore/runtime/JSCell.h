@@ -37,10 +37,9 @@
 namespace JSC {
 
 class JSGlobalObject;
-class LLIntOffsetsExtractor;
+class Structure;
 class PropertyDescriptor;
 class PropertyNameArray;
-class Structure;
 
 enum EnumerationMode { ExcludeDontEnumProperties, IncludeDontEnumProperties };
 
@@ -200,8 +199,6 @@ class JSCell {
                                        PropertyDescriptor&);
 
  private:
-  friend class LLIntOffsetsExtractor;
-
   const ClassInfo* m_classInfo;
   WriteBarrier<Structure> m_structure;
 };

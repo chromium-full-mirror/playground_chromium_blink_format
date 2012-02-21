@@ -52,7 +52,6 @@ namespace JSC {
 class JSCell;
 class Structure;
 class StructureChain;
-struct LLIntCallLinkInfo;
 struct ValueProfile;
 
 #if ENABLE(JIT)
@@ -172,8 +171,6 @@ struct PolymorphicAccessStructureList {
 #endif
 
 struct Instruction {
-  Instruction() { u.jsCell.clear(); }
-
   Instruction(Opcode opcode) {
 #if !ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)
     // We have to initialize one of the pointer members to ensure that
@@ -209,10 +206,6 @@ struct Instruction {
     u.getterFunc = getterFunc;
   }
 
-  Instruction(LLIntCallLinkInfo* callLinkInfo) {
-    u.callLinkInfo = callLinkInfo;
-  }
-
   Instruction(ValueProfile* profile) { u.profile = profile; }
 
   union {
@@ -222,9 +215,7 @@ struct Instruction {
     WriteBarrierBase<StructureChain> structureChain;
     WriteBarrierBase<JSCell> jsCell;
     PropertySlot::GetValueFunc getterFunc;
-    LLIntCallLinkInfo* callLinkInfo;
     ValueProfile* profile;
-    void* pointer;
   } u;
 
  private:

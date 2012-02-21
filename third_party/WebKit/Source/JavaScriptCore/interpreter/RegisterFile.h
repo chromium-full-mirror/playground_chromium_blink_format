@@ -39,7 +39,6 @@ namespace JSC {
 
 class ConservativeRoots;
 class DFGCodeBlocks;
-class LLIntOffsetsExtractor;
 
 class RegisterFile {
   WTF_MAKE_NONCOPYABLE(RegisterFile);
@@ -84,8 +83,6 @@ class RegisterFile {
   Register* const* addressOfEnd() const { return &m_end; }
 
  private:
-  friend class LLIntOffsetsExtractor;
-
   bool growSlowCase(Register*);
   void releaseExcessCapacity();
   void addToCommittedByteCount(long);

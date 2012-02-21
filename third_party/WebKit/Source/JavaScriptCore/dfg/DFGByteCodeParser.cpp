@@ -640,9 +640,11 @@ class ByteCodeParser {
                                             unsigned bytecodeIndex) {
     UNUSED_PARAM(nodeIndex);
 
-    PredictedType prediction =
-        m_inlineStackTop->m_profiledBlock
-            ->valueProfilePredictionForBytecodeOffset(bytecodeIndex);
+    ValueProfile* profile =
+        m_inlineStackTop->m_profiledBlock->valueProfileForBytecodeOffset(
+            bytecodeIndex);
+    ASSERT(profile);
+    PredictedType prediction = profile->computeUpdatedPrediction();
 #if DFG_ENABLE(DEBUG_VERBOSE)
     dataLog("Dynamic [@%u, bc#%u] prediction: %s\n", nodeIndex, bytecodeIndex,
             predictionToString(prediction));
@@ -1139,11 +1141,6 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   // Proceed
   // with parsing the code to get bytecode, so that we can then parse the
   // bytecode.
-  // Note that if LLInt is enabled, the bytecode will always be available. Also
-  // note
-  // that if LLInt is enabled, we may inline a code block that has never been
-  // JITted
-  // before!
   CodeBlock* codeBlock = m_codeBlockCache.get(CodeBlockKey(executable, kind),
                                               expectedFunction->scope());
   if (!codeBlock)
@@ -1974,7 +1971,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
             MethodCallLinkStatus::computeFor(m_inlineStackTop->m_profiledBlock,
                                              m_currentIndex);
 
-        if (methodCallStatus.isSet() && !getByIdStatus.wasSeenInJIT() &&
+        if (methodCallStatus.isSet() && !getByIdStatus.isSet() &&
             !m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex,
                                                          BadCache)) {
           // It's monomorphic as far as we can tell, since the method_check was
@@ -2075,9 +2072,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
         NEXT_OPCODE(op_get_by_id);
       }
-      case op_put_by_id:
-      case op_put_by_id_transition_direct:
-      case op_put_by_id_transition_normal: {
+      case op_put_by_id: {
         NodeIndex value = get(currentInstruction[3].u.operand);
         NodeIndex base = get(currentInstruction[1].u.operand);
         unsigned identifierNumber =

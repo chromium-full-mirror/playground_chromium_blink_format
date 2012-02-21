@@ -37,6 +37,8 @@
 #include "ThunkGenerators.h"
 #include <wtf/HashMap.h>
 
+#if ENABLE(JIT)
+
 namespace JSC {
 
 struct StructureStubInfo;
@@ -278,8 +280,6 @@ struct JITStackFrame {
 #define JITSTACKFRAME_ARGS_INDEX \
   (OBJECT_OFFSETOF(JITStackFrame, args) / sizeof(void*))
 
-#if ENABLE(JIT)
-
 #define STUB_ARGS_DECLARATION void** args
 #define STUB_ARGS (args)
 
@@ -512,8 +512,8 @@ void* JIT_STUB cti_vm_lazyLinkConstruct(STUB_ARGS_DECLARATION);
 void* JIT_STUB cti_vm_throw(STUB_ARGS_DECLARATION);
 }  // extern "C"
 
-#endif  // ENABLE(JIT)
-
 }  // namespace JSC
+
+#endif  // ENABLE(JIT)
 
 #endif  // JITStubs_h

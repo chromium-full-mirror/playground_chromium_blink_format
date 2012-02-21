@@ -48,7 +48,7 @@ class JITCode {
   JITCode() {}
 #endif
  public:
-  enum JITType { None, HostCallThunk, InterpreterThunk, BaselineJIT, DFGJIT };
+  enum JITType { HostCallThunk, BaselineJIT, DFGJIT };
 
   static JITType bottomTierJIT() { return BaselineJIT; }
 
@@ -59,18 +59,11 @@ class JITCode {
     return DFGJIT;
   }
 
-  static bool isOptimizingJIT(JITType jitType) { return jitType == DFGJIT; }
-
-  static bool isBaselineCode(JITType jitType) {
-    return jitType == InterpreterThunk || jitType == BaselineJIT;
-  }
-
 #if ENABLE(JIT)
-  JITCode() : m_jitType(None) {}
+  JITCode() {}
 
-  JITCode(const CodeRef ref, JITType jitType) : m_ref(ref), m_jitType(jitType) {
-    ASSERT(jitType != None);
-  }
+  JITCode(const CodeRef ref, JITType jitType)
+      : m_ref(ref), m_jitType(jitType) {}
 
   bool operator!() const { return !m_ref; }
 

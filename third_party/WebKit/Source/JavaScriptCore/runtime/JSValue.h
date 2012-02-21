@@ -56,9 +56,6 @@ class OSRExitCompiler;
 class SpeculativeJIT;
 }
 #endif
-namespace LLInt {
-class Data;
-}
 
 struct ClassInfo;
 struct Instruction;
@@ -121,7 +118,6 @@ class JSValue {
   friend class DFG::OSRExitCompiler;
   friend class DFG::SpeculativeJIT;
 #endif
-  friend class LLInt::Data;
 
  public:
   static EncodedJSValue encode(JSValue);
