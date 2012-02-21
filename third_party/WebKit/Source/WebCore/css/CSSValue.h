@@ -63,7 +63,6 @@ class CSSValue : public RefCounted<CSSValue> {
     return m_classType == BorderImageSliceClass;
   }
   bool isCursorImageValue() const { return m_classType == CursorImageClass; }
-  bool isFontFamilyValue() const { return m_classType == FontFamilyClass; }
   bool isFontFeatureValue() const { return m_classType == FontFeatureClass; }
   bool isFontValue() const { return m_classType == FontClass; }
   bool isImageGeneratorValue() const {
@@ -114,7 +113,6 @@ class CSSValue : public RefCounted<CSSValue> {
     // Primitive class types must appear before PrimitiveClass.
     ImageClass,
     CursorImageClass,
-    FontFamilyClass,
     PrimitiveClass,
 
     // Image generator classes.

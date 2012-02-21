@@ -29,7 +29,6 @@
 #include "CSSInheritedValue.h"
 #include "CSSInitialValue.h"
 #include "CSSPrimitiveValue.h"
-#include "FontFamilyValue.h"
 #include <wtf/HashMap.h>
 #include <wtf/RefPtr.h>
 
@@ -42,7 +41,7 @@ class CSSValuePool : public RefCounted<CSSValuePool> {
   }
   ~CSSValuePool();
 
-  PassRefPtr<FontFamilyValue> createFontFamilyValue(const String&);
+  PassRefPtr<CSSPrimitiveValue> createFontFamilyValue(const String&);
   PassRefPtr<CSSInheritedValue> createInheritedValue() {
     return m_inheritedValue;
   }
@@ -89,7 +88,7 @@ class CSSValuePool : public RefCounted<CSSValuePool> {
   IntegerValueCache m_percentValueCache;
   IntegerValueCache m_numberValueCache;
 
-  typedef HashMap<String, RefPtr<FontFamilyValue>> FontFamilyValueCache;
+  typedef HashMap<String, RefPtr<CSSPrimitiveValue>> FontFamilyValueCache;
   FontFamilyValueCache m_fontFamilyValueCache;
 };
 }

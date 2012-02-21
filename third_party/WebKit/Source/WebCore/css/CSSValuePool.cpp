@@ -121,12 +121,13 @@ PassRefPtr<CSSPrimitiveValue> CSSValuePool::createValue(
   return entry.first->second;
 }
 
-PassRefPtr<FontFamilyValue> CSSValuePool::createFontFamilyValue(
+PassRefPtr<CSSPrimitiveValue> CSSValuePool::createFontFamilyValue(
     const String& familyName) {
-  RefPtr<FontFamilyValue>& value =
+  RefPtr<CSSPrimitiveValue>& value =
       m_fontFamilyValueCache.add(familyName, 0).first->second;
   if (!value)
-    value = FontFamilyValue::create(familyName);
+    value =
+        CSSPrimitiveValue::create(familyName, CSSPrimitiveValue::CSS_STRING);
   return value;
 }
 }
