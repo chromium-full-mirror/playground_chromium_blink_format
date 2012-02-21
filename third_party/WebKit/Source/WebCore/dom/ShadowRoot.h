@@ -37,6 +37,7 @@ namespace WebCore {
 class Document;
 class HTMLContentElement;
 class HTMLContentSelector;
+class InsertionPoint;
 
 class ShadowRoot : public DocumentFragment,
                    public TreeScope,
@@ -66,7 +67,7 @@ class ShadowRoot : public DocumentFragment,
   void clearNeedsReattachHostChildrenAndShadow();
   bool needsReattachHostChildrenAndShadow();
 
-  HTMLContentElement* insertionPointFor(Node*) const;
+  InsertionPoint* insertionPointFor(Node*) const;
   void hostChildrenChanged();
   bool isSelectorActive() const;
 
