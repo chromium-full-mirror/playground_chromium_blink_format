@@ -206,17 +206,8 @@ void IDBFactoryBackendProxy::openFromWorker(
         0, "The user denied permission to access the database."));
     return;
   }
-  WorkerLoaderProxy* workerLoaderProxy =
-      &context->thread()->workerLoaderProxy();
-  WebWorkerBase* webWorker = static_cast<WebWorkerBase*>(workerLoaderProxy);
-  WebView* webView = webWorker->view();
-  if (!webView) {
-    // Frame is closed, worker is terminaring.
-    return;
-  }
-  WebFrame* webFrame = webView->mainFrame();
   m_webIDBFactory->open(name, new WebIDBCallbacksImpl(callbacks), origin,
-                        webFrame, dataDir);
+                        /*webFrame*/ 0, dataDir);
 #endif
 }
 
