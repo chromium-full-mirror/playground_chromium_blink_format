@@ -60,9 +60,9 @@ void HTMLBRElement::collectStyleForAttribute(Attribute* attr,
     // etc. -dwh
     if (!attr->isEmpty()) {
       if (equalIgnoringCase(attr->value(), "all"))
-        style->setProperty(CSSPropertyClear, "both");
+        addPropertyToAttributeStyle(style, CSSPropertyClear, "both");
       else
-        style->setProperty(CSSPropertyClear, attr->value());
+        addPropertyToAttributeStyle(style, CSSPropertyClear, attr->value());
     }
   } else
     HTMLElement::collectStyleForAttribute(attr, style);

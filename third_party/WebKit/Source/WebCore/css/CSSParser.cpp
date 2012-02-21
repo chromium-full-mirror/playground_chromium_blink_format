@@ -328,7 +328,7 @@ static bool parseColorValue(StylePropertySet* declaration,
                             const String& string,
                             bool important,
                             bool strict,
-                            CSSStyleSheet* contextStyleSheet = 0) {
+                            CSSStyleSheet* contextStyleSheet) {
   if (!string.length())
     return false;
   if (!isColorPropertyID(propertyId))
@@ -349,26 +349,23 @@ static bool parseColorValue(StylePropertySet* declaration,
     validPrimitive = true;
   }
 
-  CSSStyleSheet* styleSheet =
-      contextStyleSheet ? contextStyleSheet : declaration->contextStyleSheet();
-  if (!styleSheet)
-    return false;
-  Document* document = styleSheet->findDocument();
-  if (!document)
-    return false;
+  Document* document = contextStyleSheet->findDocument();
   if (validPrimitive) {
-    CSSProperty property(
-        propertyId, document->cssValuePool()->createIdentifierValue(valueID),
-        important);
-    declaration->addParsedProperty(property);
+    RefPtr<CSSValue> value =
+        document ? document->cssValuePool()->createIdentifierValue(valueID)
+                 : CSSPrimitiveValue::createIdentifier(valueID);
+    declaration->addParsedProperty(
+        CSSProperty(propertyId, value.release(), important));
     return true;
   }
   RGBA32 color;
   if (!CSSParser::fastParseColor(color, string, strict && string[0] != '#'))
     return false;
-  CSSProperty property(
-      propertyId, document->cssValuePool()->createColorValue(color), important);
-  declaration->addParsedProperty(property);
+  RefPtr<CSSValue> value =
+      document ? document->cssValuePool()->createColorValue(color)
+               : CSSPrimitiveValue::createColor(color);
+  declaration->addParsedProperty(
+      CSSProperty(propertyId, value.release(), important));
   return true;
 }
 
@@ -420,7 +417,8 @@ static bool parseSimpleLengthValue(StylePropertySet* declaration,
                                    int propertyId,
                                    const String& string,
                                    bool important,
-                                   bool strict) {
+                                   bool strict,
+                                   CSSStyleSheet* contextStyleSheet) {
   bool acceptsNegativeNumbers;
   unsigned length = string.length();
 
@@ -485,16 +483,12 @@ static bool parseSimpleLengthValue(StylePropertySet* declaration,
   if (number < 0 && !acceptsNegativeNumbers)
     return false;
 
-  CSSStyleSheet* styleSheet = declaration->contextStyleSheet();
-  if (!styleSheet)
-    return false;
-  Document* document = styleSheet->findDocument();
-  if (!document)
-    return false;
-  CSSProperty property(propertyId,
-                       document->cssValuePool()->createValue(number, unit),
-                       important);
-  declaration->addParsedProperty(property);
+  Document* document = contextStyleSheet->findDocument();
+  RefPtr<CSSValue> value =
+      document ? document->cssValuePool()->createValue(number, unit)
+               : CSSPrimitiveValue::create(number, unit);
+  declaration->addParsedProperty(
+      CSSProperty(propertyId, value.release(), important));
   return true;
 }
 
@@ -502,14 +496,17 @@ bool CSSParser::parseValue(StylePropertySet* declaration,
                            int propertyId,
                            const String& string,
                            bool important,
-                           bool strict) {
-  if (parseSimpleLengthValue(declaration, propertyId, string, important,
-                             strict))
+                           bool strict,
+                           CSSStyleSheet* contextStyleSheet) {
+  if (parseSimpleLengthValue(declaration, propertyId, string, important, strict,
+                             contextStyleSheet))
     return true;
-  if (parseColorValue(declaration, propertyId, string, important, strict))
+  if (parseColorValue(declaration, propertyId, string, important, strict,
+                      contextStyleSheet))
     return true;
   CSSParser parser(strict);
-  return parser.parseValue(declaration, propertyId, string, important);
+  return parser.parseValue(declaration, propertyId, string, important,
+                           contextStyleSheet);
 }
 
 bool CSSParser::parseValue(StylePropertySet* declaration,
@@ -517,10 +514,7 @@ bool CSSParser::parseValue(StylePropertySet* declaration,
                            const String& string,
                            bool important,
                            CSSStyleSheet* contextStyleSheet) {
-  if (contextStyleSheet)
-    setStyleSheet(contextStyleSheet);
-  else
-    setStyleSheet(declaration->contextStyleSheet());
+  setStyleSheet(contextStyleSheet);
 
   setupParser("@-webkit-value{", string, "} ");
 
@@ -627,10 +621,8 @@ bool CSSParser::parseDeclaration(StylePropertySet* declaration,
   // Length of the "@-webkit-decls{" prefix.
   static const unsigned prefixLength = 15;
 
-  if (contextStyleSheet)
-    setStyleSheet(contextStyleSheet);
-  else
-    setStyleSheet(declaration->contextStyleSheet());
+  setStyleSheet(contextStyleSheet);
+
   if (styleSourceData) {
     m_currentRuleData = CSSRuleSourceData::create();
     m_currentRuleData->styleSourceData = CSSStyleSourceData::create();
@@ -9340,7 +9332,7 @@ CSSRule* CSSParser::createStyleRule(
     if (m_hasFontFaceOnlyValues)
       deleteFontFaceOnlyValues();
     rule->setDeclaration(StylePropertySet::create(
-        m_styleSheet, m_parsedProperties, m_numParsedProperties));
+        m_parsedProperties, m_numParsedProperties, m_strict));
     result = rule.get();
     m_parsedRules.append(rule.release());
     if (m_ruleRangeMap) {
@@ -9381,7 +9373,7 @@ CSSRule* CSSParser::createFontFaceRule() {
   }
   RefPtr<CSSFontFaceRule> rule = CSSFontFaceRule::create(m_styleSheet);
   rule->setDeclaration(StylePropertySet::create(
-      m_styleSheet, m_parsedProperties, m_numParsedProperties));
+      m_parsedProperties, m_numParsedProperties, m_strict));
   clearProperties();
   CSSFontFaceRule* result = rule.get();
   m_parsedRules.append(rule.release());
@@ -9467,7 +9459,7 @@ CSSRule* CSSParser::createPageRule(PassOwnPtr<CSSParserSelector> pageSelector) {
     selectorVector.append(pageSelector);
     rule->adoptSelectorVector(selectorVector);
     rule->setDeclaration(StylePropertySet::create(
-        m_styleSheet, m_parsedProperties, m_numParsedProperties));
+        m_parsedProperties, m_numParsedProperties, m_strict));
     pageRule = rule.get();
     m_parsedRules.append(rule.release());
   }
@@ -9555,7 +9547,7 @@ WebKitCSSKeyframeRule* CSSParser::createKeyframeRule(CSSParserValueList* keys) {
       WebKitCSSKeyframeRule::create(m_styleSheet);
   keyframe->setKeyText(keyString);
   keyframe->setDeclaration(StylePropertySet::create(
-      m_styleSheet, m_parsedProperties, m_numParsedProperties));
+      m_parsedProperties, m_numParsedProperties, m_strict));
 
   clearProperties();
 

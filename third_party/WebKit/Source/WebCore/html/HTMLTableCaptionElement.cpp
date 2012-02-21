@@ -57,7 +57,7 @@ void HTMLTableCaptionElement::collectStyleForAttribute(
     StylePropertySet* style) {
   if (attr->name() == alignAttr) {
     if (!attr->isEmpty())
-      style->setProperty(CSSPropertyCaptionSide, attr->value());
+      addPropertyToAttributeStyle(style, CSSPropertyCaptionSide, attr->value());
   } else
     HTMLElement::collectStyleForAttribute(attr, style);
 }

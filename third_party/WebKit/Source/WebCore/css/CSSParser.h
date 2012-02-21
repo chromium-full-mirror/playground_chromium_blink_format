@@ -79,15 +79,16 @@ class CSSParser {
                          int propId,
                          const String&,
                          bool important,
-                         bool strict);
+                         bool strict,
+                         CSSStyleSheet* contextStyleSheet);
   static bool parseColor(RGBA32& color, const String&, bool strict = false);
   static bool parseSystemColor(RGBA32& color, const String&, Document*);
   PassRefPtr<CSSPrimitiveValue> parseValidPrimitive(int propId,
                                                     CSSParserValue*);
   bool parseDeclaration(StylePropertySet*,
                         const String&,
-                        RefPtr<CSSStyleSourceData>* = 0,
-                        CSSStyleSheet* contextStyleSheet = 0);
+                        RefPtr<CSSStyleSourceData>*,
+                        CSSStyleSheet* contextStyleSheet);
   bool parseMediaQuery(MediaList*, const String&);
 
   Document* findDocument() const;
@@ -439,7 +440,7 @@ class CSSParser {
                   int propId,
                   const String&,
                   bool important,
-                  CSSStyleSheet* contextStyleSheet = 0);
+                  CSSStyleSheet* contextStyleSheet);
 
   enum SizeParameterType {
     None,
