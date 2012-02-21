@@ -177,6 +177,8 @@ class MediaPlayerClient {
     return "x-media-source-unsupported:";
   }
 #endif
+
+  virtual String mediaPlayerReferrer() const { return String(); }
 };
 
 class MediaPlayer {
@@ -358,6 +360,8 @@ class MediaPlayer {
   void sourceOpened();
   String sourceURL() const;
 #endif
+
+  String referrer() const;
 
  private:
   MediaPlayer(MediaPlayerClient*);
