@@ -1732,7 +1732,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
 
     if (hasOverflowClip()) {
       // Adjust repaint rect for scroll offset
-      repaintRect.move(-layer()->scrolledContentOffset());
+      repaintRect.move(-scrolledContentOffset());
 
       // Don't allow this rect to spill out of our overflow box.
       repaintRect.intersect(LayoutRect(LayoutPoint(), size()));
@@ -3251,7 +3251,7 @@ void RenderBlock::paintObject(PaintInfo& paintInfo,
   // overflow:auto div).
   LayoutPoint scrolledOffset = paintOffset;
   if (hasOverflowClip())
-    scrolledOffset.move(-layer()->scrolledContentOffset());
+    scrolledOffset.move(-scrolledContentOffset());
 
   // 2. paint contents
   if (paintPhase != PaintPhaseSelfOutline) {
@@ -3534,7 +3534,7 @@ GapRects RenderBlock::selectionGapRectsForRepaint(
       roundedLayoutPoint(transformState.mappedPoint());
 
   if (hasOverflowClip())
-    offsetFromRepaintContainer -= layer()->scrolledContentOffset();
+    offsetFromRepaintContainer -= scrolledContentOffset();
 
   LayoutUnit lastTop = 0;
   LayoutUnit lastLeft = logicalLeftSelectionOffset(this, lastTop);
@@ -3564,7 +3564,8 @@ void RenderBlock::paintSelection(PaintInfo& paintInfo,
           gapRectsBounds =
               localToContainerQuad(FloatRect(localBounds), layer->renderer())
                   .enclosingBoundingBox();
-          gapRectsBounds.move(layer->scrolledContentOffset());
+          if (layer->renderer()->hasOverflowClip())
+            gapRectsBounds.move(layer->renderBox()->scrolledContentOffset());
         }
         layer->addBlockSelectionGapsBounds(gapRectsBounds);
       }
@@ -5196,9 +5197,8 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
   if (checkChildren) {
     // Hit test descendants first.
     LayoutSize scrolledOffset(localOffset);
-    if (hasOverflowClip()) {
-      scrolledOffset -= layer()->scrolledContentOffset();
-    }
+    if (hasOverflowClip())
+      scrolledOffset -= scrolledContentOffset();
 
     // Hit test contents if we don't have columns.
     if (!hasColumns()) {
@@ -5625,7 +5625,7 @@ VisiblePosition RenderBlock::positionForPoint(const LayoutPoint& point) {
 
 void RenderBlock::offsetForContents(LayoutPoint& offset) const {
   if (hasOverflowClip())
-    offset += layer()->scrolledContentOffset();
+    offset += scrolledContentOffset();
 
   if (hasColumns())
     adjustPointToColumnContents(offset);

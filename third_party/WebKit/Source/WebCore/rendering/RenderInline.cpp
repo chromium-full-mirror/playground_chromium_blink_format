@@ -1266,8 +1266,7 @@ LayoutRect RenderInline::clippedOverflowRectForRepaint(
     // anyway if its size does change.
     LayoutRect repaintRect(r);
     repaintRect.move(
-        -cb->layer()
-             ->scrolledContentOffset());  // For overflow:auto/scroll/hidden.
+        -cb->scrolledContentOffset());  // For overflow:auto/scroll/hidden.
 
     LayoutRect boxRect(LayoutPoint(), cb->layer()->size());
     r = intersection(repaintRect, boxRect);
@@ -1382,7 +1381,7 @@ void RenderInline::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
     // itself will repaint
     // anyway if its size does change.
     topLeft -=
-        containerBox->layer()
+        containerBox
             ->scrolledContentOffset();  // For overflow:auto/scroll/hidden.
 
     LayoutRect repaintRect(topLeft, rect.size());
@@ -1416,7 +1415,7 @@ LayoutSize RenderInline::offsetFromContainer(RenderObject* container,
   container->adjustForColumns(offset, point);
 
   if (container->hasOverflowClip())
-    offset -= toRenderBox(container)->layer()->scrolledContentOffset();
+    offset -= toRenderBox(container)->scrolledContentOffset();
 
   return offset;
 }

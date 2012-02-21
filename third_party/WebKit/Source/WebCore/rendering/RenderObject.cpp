@@ -1688,7 +1688,7 @@ void RenderObject::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
 
       LayoutRect repaintRect(rect);
       repaintRect.move(
-          -boxParent->layer()
+          -boxParent
                ->scrolledContentOffset());  // For overflow:auto/scroll/hidden.
 
       LayoutRect boxRect(LayoutPoint(), boxParent->layer()->size());
@@ -2248,7 +2248,7 @@ void RenderObject::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
     transformState.move(columnOffset);
 
   if (o->hasOverflowClip())
-    transformState.move(-toRenderBox(o)->layer()->scrolledContentOffset());
+    transformState.move(-toRenderBox(o)->scrolledContentOffset());
 
   o->mapLocalToContainer(repaintContainer, fixed, useTransforms, transformState,
                          wasFixed);
@@ -2262,7 +2262,7 @@ void RenderObject::mapAbsoluteToLocalPoint(
   if (o) {
     o->mapAbsoluteToLocalPoint(fixed, useTransforms, transformState);
     if (o->hasOverflowClip())
-      transformState.move(toRenderBox(o)->layer()->scrolledContentOffset());
+      transformState.move(toRenderBox(o)->scrolledContentOffset());
   }
 }
 
@@ -2338,7 +2338,7 @@ LayoutSize RenderObject::offsetFromContainer(RenderObject* o,
   o->adjustForColumns(offset, point);
 
   if (o->hasOverflowClip())
-    offset -= toRenderBox(o)->layer()->scrolledContentOffset();
+    offset -= toRenderBox(o)->scrolledContentOffset();
 
   return offset;
 }

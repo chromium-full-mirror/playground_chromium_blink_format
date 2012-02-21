@@ -294,10 +294,6 @@ class RenderLayer : public ScrollableArea
                            LayoutUnit yDelta,
                            ScrollOffsetClamping = ScrollOffsetUnclamped);
 
-  IntSize scrolledContentOffset() const {
-    return scrollOffset() + roundedIntSize(m_scrollOverflow);
-  }
-
   int scrollXOffset() const {
     return m_scrollOffset.width() + scrollOrigin().x();
   }
@@ -683,6 +679,11 @@ class RenderLayer : public ScrollableArea
                    const ClipRect&);
 
   bool shouldRepaintAfterLayout() const;
+
+  friend IntSize RenderBox::scrolledContentOffset() const;
+  IntSize scrolledContentOffset() const {
+    return scrollOffset() + m_scrollOverflow;
+  }
 
   // The normal operator new is disallowed on all render objects.
   void* operator new(size_t) throw();

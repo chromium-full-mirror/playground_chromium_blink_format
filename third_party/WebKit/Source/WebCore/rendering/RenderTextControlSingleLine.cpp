@@ -63,7 +63,7 @@ VisiblePosition RenderTextControlInnerBlock::positionForPoint(
     RenderTextControl* renderer =
         toRenderTextControl(node()->shadowAncestorNode()->renderer());
     if (renderer->hasOverflowClip())
-      contentsPoint += renderer->layer()->scrolledContentOffset();
+      contentsPoint += renderer->scrolledContentOffset();
   }
 
   return RenderBlock::positionForPoint(contentsPoint);

@@ -664,6 +664,8 @@ class RenderBox : public RenderBoxModelObject {
       double& /* intrinsicRatio */,
       bool& /* isPercentageIntrinsicSize */) const {}
 
+  IntSize scrolledContentOffset() const;
+
  protected:
   virtual void willBeDestroyed();
 
