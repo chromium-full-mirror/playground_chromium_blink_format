@@ -70,7 +70,7 @@ class BitmapTexture : public RefCounted<BitmapTexture> {
 
   virtual int bpp() const { return 32; }
   virtual void didReset() {}
-  void reset(const IntSize& size, Flags flags = 0) {
+  void reset(const IntSize& size, Flags flags) {
     m_flags = flags;
     m_contentSize = size;
     didReset();
@@ -80,7 +80,7 @@ class BitmapTexture : public RefCounted<BitmapTexture> {
   inline int numberOfBytes() const {
     return size().width() * size().height() * bpp() >> 3;
   }
-  inline bool isOpaque() const { return m_isOpaque; }
+  inline bool isOpaque() const { return !(m_flags & SupportsAlpha); }
 
 #if ENABLE(CSS_FILTERS)
   virtual void applyFilters(const BitmapTexture& contentTexture,
@@ -89,7 +89,6 @@ class BitmapTexture : public RefCounted<BitmapTexture> {
 
  protected:
   IntSize m_contentSize;
-  bool m_isOpaque;
 
  private:
   Flags m_flags;
