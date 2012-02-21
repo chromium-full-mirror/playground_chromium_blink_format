@@ -341,6 +341,11 @@
 #define WTF_OS_FREEBSD 1
 #endif
 
+/* OS(HURD) - GNU/Hurd */
+#ifdef __GNU__
+#define WTF_OS_HURD 1
+#endif
+
 /* OS(LINUX) - Linux */
 #ifdef __linux__
 #define WTF_OS_LINUX 1
@@ -381,9 +386,9 @@
 #define WTF_OS_MAC ERROR "USE MAC_OS_X WITH OS NOT MAC"
 
 /* OS(UNIX) - Any Unix-like system */
-#if OS(AIX) || OS(ANDROID) || OS(DARWIN) || OS(FREEBSD) || OS(LINUX) ||     \
-    OS(NETBSD) || OS(OPENBSD) || OS(QNX) || OS(SOLARIS) || defined(unix) || \
-    defined(__unix) || defined(__unix__)
+#if OS(AIX) || OS(ANDROID) || OS(DARWIN) || OS(FREEBSD) || OS(HURD) ||  \
+    OS(LINUX) || OS(NETBSD) || OS(OPENBSD) || OS(QNX) || OS(SOLARIS) || \
+    defined(unix) || defined(__unix) || defined(__unix__)
 #define WTF_OS_UNIX 1
 #endif
 
