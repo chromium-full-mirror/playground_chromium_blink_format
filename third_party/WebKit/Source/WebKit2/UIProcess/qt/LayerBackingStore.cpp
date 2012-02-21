@@ -97,7 +97,7 @@ PassRefPtr<BitmapTexture> LayerBackingStore::texture() const {
 
 void LayerBackingStore::paintToTextureMapper(
     TextureMapper* textureMapper,
-    const FloatRect&,
+    const FloatRect& targetRect,
     const TransformationMatrix& transform,
     float opacity,
     BitmapTexture* mask) {
@@ -122,8 +122,16 @@ void LayerBackingStore::paintToTextureMapper(
       tilesToPaint.prepend(&tile);
   }
 
+  bool shouldClip = !targetRect.contains(coveredRect);
+
+  if (shouldClip)
+    textureMapper->beginClip(transform, targetRect);
+
   for (size_t i = 0; i < tilesToPaint.size(); ++i)
     tilesToPaint[i]->paint(textureMapper, transform, opacity, mask);
+
+  if (shouldClip)
+    textureMapper->endClip();
 }
 
 void LayerBackingStore::swapBuffers(TextureMapper* textureMapper) {
