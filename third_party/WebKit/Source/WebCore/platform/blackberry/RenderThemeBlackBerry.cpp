@@ -1113,4 +1113,12 @@ bool RenderThemeBlackBerry::paintProgressBar(RenderObject* object,
   return false;
 }
 
+Color RenderThemeBlackBerry::platformActiveTextSearchHighlightColor() const {
+  return Color(255, 150, 50);  // Orange.
+}
+
+Color RenderThemeBlackBerry::platformInactiveTextSearchHighlightColor() const {
+  return Color(255, 255, 0);  // Yellow.
+}
+
 }  // namespace WebCore
