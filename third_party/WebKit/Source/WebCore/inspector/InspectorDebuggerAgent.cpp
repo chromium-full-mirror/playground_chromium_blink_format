@@ -609,9 +609,10 @@ void InspectorDebuggerAgent::didParseSource(const String& scriptId,
   const bool* isContentScript =
       script.isContentScript ? &script.isContentScript : 0;
   String sourceMapURL = sourceMapURLForScript(script);
+  String* sourceMapURLParam = sourceMapURL.isNull() ? 0 : &sourceMapURL;
   m_frontend->scriptParsed(scriptId, script.url, script.startLine,
                            script.startColumn, script.endLine, script.endColumn,
-                           isContentScript, sourceMapURL);
+                           isContentScript, sourceMapURLParam);
 
   m_scripts.set(scriptId, script);
 
