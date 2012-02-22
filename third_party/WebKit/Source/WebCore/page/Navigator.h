@@ -34,7 +34,6 @@ namespace WebCore {
 class DOMMimeTypeArray;
 class DOMPluginArray;
 class Frame;
-class Geolocation;
 class PointerLock;
 class PluginData;
 
@@ -49,8 +48,6 @@ class Navigator : public NavigatorBase,
   }
   virtual ~Navigator();
 
-  void resetGeolocation();
-
   String appVersion() const;
   String language() const;
   DOMPluginArray* plugins() const;
@@ -59,8 +56,6 @@ class Navigator : public NavigatorBase,
   bool javaEnabled() const;
 
   virtual String userAgent() const;
-
-  Geolocation* geolocation() const;
 
 #if ENABLE(POINTER_LOCK)
   PointerLock* webkitPointer() const;
@@ -88,7 +83,6 @@ class Navigator : public NavigatorBase,
 
   mutable RefPtr<DOMPluginArray> m_plugins;
   mutable RefPtr<DOMMimeTypeArray> m_mimeTypes;
-  mutable RefPtr<Geolocation> m_geolocation;
 #if ENABLE(POINTER_LOCK)
   mutable RefPtr<PointerLock> m_pointer;
 #endif

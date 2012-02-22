@@ -98,8 +98,8 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   void addDestructionObserver(FrameDestructionObserver*);
   void removeDestructionObserver(FrameDestructionObserver*);
 
+  void willDetachPage();
   void detachFromPage();
-  void pageDestroyed();
   void disconnectOwnerElement();
 
   Page* page() const;
@@ -358,6 +358,7 @@ inline Page* Frame::page() const {
 }
 
 inline void Frame::detachFromPage() {
+  willDetachPage();
   m_page = 0;
 }
 

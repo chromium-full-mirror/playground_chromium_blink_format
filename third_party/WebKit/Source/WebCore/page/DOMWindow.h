@@ -99,8 +99,6 @@ class DOMWindow : public RefCounted<DOMWindow>,
 
   virtual DOMWindow* toDOMWindow();
 
-  virtual void frameDestroyed() OVERRIDE;
-
   void registerProperty(DOMWindowProperty*);
   void unregisterProperty(DOMWindowProperty*);
 
@@ -264,9 +262,6 @@ class DOMWindow : public RefCounted<DOMWindow>,
 
   void printErrorMessage(const String&);
   String crossDomainAccessErrorMessage(DOMWindow* activeWindow);
-
-  void pageDestroyed();
-  void resetGeolocation();
 
   void postMessage(PassRefPtr<SerializedScriptValue> message,
                    const MessagePortArray*,
@@ -480,6 +475,9 @@ class DOMWindow : public RefCounted<DOMWindow>,
 
  private:
   explicit DOMWindow(Frame*);
+
+  virtual void frameDestroyed() OVERRIDE;
+  virtual void willDetachPage() OVERRIDE;
 
   virtual void refEventTarget() { ref(); }
   virtual void derefEventTarget() { deref(); }

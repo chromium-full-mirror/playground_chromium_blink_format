@@ -236,6 +236,12 @@ JSC::JSValue jsTestInterfaceSupplementalStr3(JSC::ExecState*,
 void setJSTestInterfaceSupplementalStr3(JSC::ExecState*,
                                         JSC::JSObject*,
                                         JSC::JSValue);
+JSC::JSValue jsTestInterfaceSupplementalNode(JSC::ExecState*,
+                                             JSC::JSValue,
+                                             const JSC::Identifier&);
+void setJSTestInterfaceSupplementalNode(JSC::ExecState*,
+                                        JSC::JSObject*,
+                                        JSC::JSValue);
 JSC::JSValue jsTestInterfaceConstructor(JSC::ExecState*,
                                         JSC::JSValue,
                                         const JSC::Identifier&);

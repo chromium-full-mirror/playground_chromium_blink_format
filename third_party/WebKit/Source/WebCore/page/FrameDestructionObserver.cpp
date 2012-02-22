@@ -51,4 +51,8 @@ void FrameDestructionObserver::observeFrame(Frame* frame) {
 void FrameDestructionObserver::frameDestroyed() {
   m_frame = 0;
 }
+
+void FrameDestructionObserver::willDetachPage() {
+  // Subclasses should override this function to handle this notification.
+}
 }
