@@ -1066,13 +1066,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
   EBoxDirection boxDirection() const {
     return static_cast<EBoxDirection>(inherited_flags._box_direction);
   }
-  float boxFlex() {
+  float boxFlex() const {
     return rareNonInheritedData->m_deprecatedFlexibleBox->flex;
   }
   unsigned int boxFlexGroup() const {
     return rareNonInheritedData->m_deprecatedFlexibleBox->flex_group;
   }
-  EBoxLines boxLines() {
+  EBoxLines boxLines() const {
     return static_cast<EBoxLines>(
         rareNonInheritedData->m_deprecatedFlexibleBox->lines);
   }
@@ -2565,8 +2565,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static EBoxOrient initialBoxOrient() { return HORIZONTAL; }
   static EBoxPack initialBoxPack() { return Start; }
   static float initialBoxFlex() { return 0.0f; }
-  static int initialBoxFlexGroup() { return 1; }
-  static int initialBoxOrdinalGroup() { return 1; }
+  static unsigned int initialBoxFlexGroup() { return 1; }
+  static unsigned int initialBoxOrdinalGroup() { return 1; }
   static EBoxSizing initialBoxSizing() { return CONTENT_BOX; }
   static StyleReflection* initialBoxReflect() { return 0; }
   static float initialFlexboxWidthPositiveFlex() { return 0; }

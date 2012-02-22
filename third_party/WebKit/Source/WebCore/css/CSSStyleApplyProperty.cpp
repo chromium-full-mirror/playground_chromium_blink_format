@@ -2840,42 +2840,6 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                            &RenderStyle::initialWordWrap>::createHandler());
 
   setPropertyHandler(
-      CSSPropertyWebkitPerspectiveOriginX,
-      ApplyPropertyLength<
-          &RenderStyle::perspectiveOriginX, &RenderStyle::setPerspectiveOriginX,
-          &RenderStyle::initialPerspectiveOriginX>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitPerspectiveOriginY,
-      ApplyPropertyLength<
-          &RenderStyle::perspectiveOriginY, &RenderStyle::setPerspectiveOriginY,
-          &RenderStyle::initialPerspectiveOriginY>::createHandler());
-  setPropertyHandler(CSSPropertyWebkitPerspectiveOrigin,
-                     ApplyPropertyExpanding<
-                         SuppressValue, CSSPropertyWebkitPerspectiveOriginX,
-                         CSSPropertyWebkitPerspectiveOriginY>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitTransformOriginX,
-      ApplyPropertyLength<
-          &RenderStyle::transformOriginX, &RenderStyle::setTransformOriginX,
-          &RenderStyle::initialTransformOriginX>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitTransformOriginY,
-      ApplyPropertyLength<
-          &RenderStyle::transformOriginY, &RenderStyle::setTransformOriginY,
-          &RenderStyle::initialTransformOriginY>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitTransformOriginZ,
-      ApplyPropertyComputeLength<
-          float, &RenderStyle::transformOriginZ,
-          &RenderStyle::setTransformOriginZ,
-          &RenderStyle::initialTransformOriginZ>::createHandler());
-  setPropertyHandler(CSSPropertyWebkitTransformOrigin,
-                     ApplyPropertyExpanding<
-                         SuppressValue, CSSPropertyWebkitTransformOriginX,
-                         CSSPropertyWebkitTransformOriginY,
-                         CSSPropertyWebkitTransformOriginZ>::createHandler());
-
-  setPropertyHandler(
       CSSPropertyWebkitAnimationDelay,
       ApplyPropertyAnimation<double, &Animation::delay, &Animation::setDelay,
                              &Animation::isDelaySet, &Animation::clearDelay,
@@ -2946,7 +2910,252 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
           &CSSStyleSelector::mapAnimationTimingFunction,
           &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
-
+  setPropertyHandler(
+      CSSPropertyWebkitAppearance,
+      ApplyPropertyDefault<ControlPart, &RenderStyle::appearance, ControlPart,
+                           &RenderStyle::setAppearance, ControlPart,
+                           &RenderStyle::initialAppearance>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitBackfaceVisibility,
+      ApplyPropertyDefault<
+          EBackfaceVisibility, &RenderStyle::backfaceVisibility,
+          EBackfaceVisibility, &RenderStyle::setBackfaceVisibility,
+          EBackfaceVisibility,
+          &RenderStyle::initialBackfaceVisibility>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitBoxAlign,
+      ApplyPropertyDefault<EBoxAlignment, &RenderStyle::boxAlign, EBoxAlignment,
+                           &RenderStyle::setBoxAlign, EBoxAlignment,
+                           &RenderStyle::initialBoxAlign>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitBoxDirection,
+      ApplyPropertyDefault<EBoxDirection, &RenderStyle::boxDirection,
+                           EBoxDirection, &RenderStyle::setBoxDirection,
+                           EBoxDirection,
+                           &RenderStyle::initialBoxDirection>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitBoxFlex,
+      ApplyPropertyDefault<float, &RenderStyle::boxFlex, float,
+                           &RenderStyle::setBoxFlex, float,
+                           &RenderStyle::initialBoxFlex>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitBoxFlexGroup,
+      ApplyPropertyDefault<unsigned int, &RenderStyle::boxFlexGroup,
+                           unsigned int, &RenderStyle::setBoxFlexGroup,
+                           unsigned int,
+                           &RenderStyle::initialBoxFlexGroup>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitBoxLines,
+      ApplyPropertyDefault<EBoxLines, &RenderStyle::boxLines, EBoxLines,
+                           &RenderStyle::setBoxLines, EBoxLines,
+                           &RenderStyle::initialBoxLines>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitBoxOrdinalGroup,
+      ApplyPropertyDefault<
+          unsigned int, &RenderStyle::boxOrdinalGroup, unsigned int,
+          &RenderStyle::setBoxOrdinalGroup, unsigned int,
+          &RenderStyle::initialBoxOrdinalGroup>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitBoxOrient,
+      ApplyPropertyDefault<EBoxOrient, &RenderStyle::boxOrient, EBoxOrient,
+                           &RenderStyle::setBoxOrient, EBoxOrient,
+                           &RenderStyle::initialBoxOrient>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitBoxPack,
+      ApplyPropertyDefault<EBoxPack, &RenderStyle::boxPack, EBoxPack,
+                           &RenderStyle::setBoxPack, EBoxPack,
+                           &RenderStyle::initialBoxPack>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitColumnCount,
+      ApplyPropertyAuto<unsigned short, &RenderStyle::columnCount,
+                        &RenderStyle::setColumnCount,
+                        &RenderStyle::hasAutoColumnCount,
+                        &RenderStyle::setHasAutoColumnCount>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitColumnGap,
+      ApplyPropertyAuto<
+          float, &RenderStyle::columnGap, &RenderStyle::setColumnGap,
+          &RenderStyle::hasNormalColumnGap, &RenderStyle::setHasNormalColumnGap,
+          ComputeLength, CSSValueNormal>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitColumns,
+      ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitColumnWidth,
+                             CSSPropertyWebkitColumnCount>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitColumnSpan,
+      ApplyPropertyDefault<ColumnSpan, &RenderStyle::columnSpan, ColumnSpan,
+                           &RenderStyle::setColumnSpan, ColumnSpan,
+                           &RenderStyle::initialColumnSpan>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitColumnWidth,
+      ApplyPropertyAuto<
+          float, &RenderStyle::columnWidth, &RenderStyle::setColumnWidth,
+          &RenderStyle::hasAutoColumnWidth, &RenderStyle::setHasAutoColumnWidth,
+          ComputeLength>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitFlowFrom,
+      ApplyPropertyString<MapNoneToNull, &RenderStyle::regionThread,
+                          &RenderStyle::setRegionThread,
+                          &RenderStyle::initialRegionThread>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitFlowInto,
+      ApplyPropertyString<MapAutoToNull, &RenderStyle::flowThread,
+                          &RenderStyle::setFlowThread,
+                          &RenderStyle::initialFlowThread>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitHighlight,
+      ApplyPropertyString<MapNoneToNull, &RenderStyle::highlight,
+                          &RenderStyle::setHighlight,
+                          &RenderStyle::initialHighlight>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitHyphenateCharacter,
+      ApplyPropertyString<
+          MapAutoToNull, &RenderStyle::hyphenationString,
+          &RenderStyle::setHyphenationString,
+          &RenderStyle::initialHyphenationString>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitHyphenateLimitAfter,
+      ApplyPropertyNumber<
+          short, &RenderStyle::hyphenationLimitAfter,
+          &RenderStyle::setHyphenationLimitAfter,
+          &RenderStyle::initialHyphenationLimitAfter>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitHyphenateLimitBefore,
+      ApplyPropertyNumber<
+          short, &RenderStyle::hyphenationLimitBefore,
+          &RenderStyle::setHyphenationLimitBefore,
+          &RenderStyle::initialHyphenationLimitBefore>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitHyphenateLimitLines,
+      ApplyPropertyNumber<short, &RenderStyle::hyphenationLimitLines,
+                          &RenderStyle::setHyphenationLimitLines,
+                          &RenderStyle::initialHyphenationLimitLines,
+                          CSSValueNoLimit>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitLineAlign,
+      ApplyPropertyDefault<LineAlign, &RenderStyle::lineAlign, LineAlign,
+                           &RenderStyle::setLineAlign, LineAlign,
+                           &RenderStyle::initialLineAlign>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitLineBreak,
+      ApplyPropertyDefault<
+          EKHTMLLineBreak, &RenderStyle::khtmlLineBreak, EKHTMLLineBreak,
+          &RenderStyle::setKHTMLLineBreak, EKHTMLLineBreak,
+          &RenderStyle::initialKHTMLLineBreak>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitLineGrid,
+      ApplyPropertyString<MapNoneToNull, &RenderStyle::lineGrid,
+                          &RenderStyle::setLineGrid,
+                          &RenderStyle::initialLineGrid>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitLineSnap,
+      ApplyPropertyDefault<LineSnap, &RenderStyle::lineSnap, LineSnap,
+                           &RenderStyle::setLineSnap, LineSnap,
+                           &RenderStyle::initialLineSnap>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitMarqueeDirection,
+      ApplyPropertyDefault<
+          EMarqueeDirection, &RenderStyle::marqueeDirection, EMarqueeDirection,
+          &RenderStyle::setMarqueeDirection, EMarqueeDirection,
+          &RenderStyle::initialMarqueeDirection>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitMarqueeStyle,
+      ApplyPropertyDefault<
+          EMarqueeBehavior, &RenderStyle::marqueeBehavior, EMarqueeBehavior,
+          &RenderStyle::setMarqueeBehavior, EMarqueeBehavior,
+          &RenderStyle::initialMarqueeBehavior>::createHandler());
+  setPropertyHandler(CSSPropertyWebkitMatchNearestMailBlockquoteColor,
+                     ApplyPropertyDefault<
+                         EMatchNearestMailBlockquoteColor,
+                         &RenderStyle::matchNearestMailBlockquoteColor,
+                         EMatchNearestMailBlockquoteColor,
+                         &RenderStyle::setMatchNearestMailBlockquoteColor,
+                         EMatchNearestMailBlockquoteColor,
+                         &RenderStyle::initialMatchNearestMailBlockquoteColor>::
+                         createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitNbspMode,
+      ApplyPropertyDefault<ENBSPMode, &RenderStyle::nbspMode, ENBSPMode,
+                           &RenderStyle::setNBSPMode, ENBSPMode,
+                           &RenderStyle::initialNBSPMode>::createHandler());
+  setPropertyHandler(CSSPropertyWebkitPerspectiveOrigin,
+                     ApplyPropertyExpanding<
+                         SuppressValue, CSSPropertyWebkitPerspectiveOriginX,
+                         CSSPropertyWebkitPerspectiveOriginY>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitPerspectiveOriginX,
+      ApplyPropertyLength<
+          &RenderStyle::perspectiveOriginX, &RenderStyle::setPerspectiveOriginX,
+          &RenderStyle::initialPerspectiveOriginX>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitPerspectiveOriginY,
+      ApplyPropertyLength<
+          &RenderStyle::perspectiveOriginY, &RenderStyle::setPerspectiveOriginY,
+          &RenderStyle::initialPerspectiveOriginY>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitPrintColorAdjust,
+      ApplyPropertyDefault<
+          PrintColorAdjust, &RenderStyle::printColorAdjust, PrintColorAdjust,
+          &RenderStyle::setPrintColorAdjust, PrintColorAdjust,
+          &RenderStyle::initialPrintColorAdjust>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitRegionOverflow,
+      ApplyPropertyDefault<
+          RegionOverflow, &RenderStyle::regionOverflow, RegionOverflow,
+          &RenderStyle::setRegionOverflow, RegionOverflow,
+          &RenderStyle::initialRegionOverflow>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitRtlOrdering,
+      ApplyPropertyDefault<Order, &RenderStyle::rtlOrdering, Order,
+                           &RenderStyle::setRTLOrdering, Order,
+                           &RenderStyle::initialRTLOrdering>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitTextCombine,
+      ApplyPropertyDefault<TextCombine, &RenderStyle::textCombine, TextCombine,
+                           &RenderStyle::setTextCombine, TextCombine,
+                           &RenderStyle::initialTextCombine>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitTextEmphasisPosition,
+      ApplyPropertyDefault<
+          TextEmphasisPosition, &RenderStyle::textEmphasisPosition,
+          TextEmphasisPosition, &RenderStyle::setTextEmphasisPosition,
+          TextEmphasisPosition,
+          &RenderStyle::initialTextEmphasisPosition>::createHandler());
+  setPropertyHandler(CSSPropertyWebkitTextEmphasisStyle,
+                     ApplyPropertyTextEmphasisStyle::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitTextSecurity,
+      ApplyPropertyDefault<ETextSecurity, &RenderStyle::textSecurity,
+                           ETextSecurity, &RenderStyle::setTextSecurity,
+                           ETextSecurity,
+                           &RenderStyle::initialTextSecurity>::createHandler());
+  setPropertyHandler(CSSPropertyWebkitTransformOrigin,
+                     ApplyPropertyExpanding<
+                         SuppressValue, CSSPropertyWebkitTransformOriginX,
+                         CSSPropertyWebkitTransformOriginY,
+                         CSSPropertyWebkitTransformOriginZ>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitTransformOriginX,
+      ApplyPropertyLength<
+          &RenderStyle::transformOriginX, &RenderStyle::setTransformOriginX,
+          &RenderStyle::initialTransformOriginX>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitTransformOriginY,
+      ApplyPropertyLength<
+          &RenderStyle::transformOriginY, &RenderStyle::setTransformOriginY,
+          &RenderStyle::initialTransformOriginY>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitTransformOriginZ,
+      ApplyPropertyComputeLength<
+          float, &RenderStyle::transformOriginZ,
+          &RenderStyle::setTransformOriginZ,
+          &RenderStyle::initialTransformOriginZ>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitTransformStyle,
+      ApplyPropertyDefault<
+          ETransformStyle3D, &RenderStyle::transformStyle3D, ETransformStyle3D,
+          &RenderStyle::setTransformStyle3D, ETransformStyle3D,
+          &RenderStyle::initialTransformStyle3D>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitTransitionDelay,
       ApplyPropertyAnimation<double, &Animation::delay, &Animation::setDelay,
@@ -2983,124 +3192,31 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
           &CSSStyleSelector::mapAnimationTimingFunction,
           &RenderStyle::accessTransitions,
           &RenderStyle::transitions>::createHandler());
-
   setPropertyHandler(
-      CSSPropertyWebkitColumnCount,
-      ApplyPropertyAuto<unsigned short, &RenderStyle::columnCount,
-                        &RenderStyle::setColumnCount,
-                        &RenderStyle::hasAutoColumnCount,
-                        &RenderStyle::setHasAutoColumnCount>::createHandler());
+      CSSPropertyWebkitUserDrag,
+      ApplyPropertyDefault<EUserDrag, &RenderStyle::userDrag, EUserDrag,
+                           &RenderStyle::setUserDrag, EUserDrag,
+                           &RenderStyle::initialUserDrag>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitColumnGap,
-      ApplyPropertyAuto<
-          float, &RenderStyle::columnGap, &RenderStyle::setColumnGap,
-          &RenderStyle::hasNormalColumnGap, &RenderStyle::setHasNormalColumnGap,
-          ComputeLength, CSSValueNormal>::createHandler());
+      CSSPropertyWebkitUserModify,
+      ApplyPropertyDefault<EUserModify, &RenderStyle::userModify, EUserModify,
+                           &RenderStyle::setUserModify, EUserModify,
+                           &RenderStyle::initialUserModify>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitColumnWidth,
-      ApplyPropertyAuto<
-          float, &RenderStyle::columnWidth, &RenderStyle::setColumnWidth,
-          &RenderStyle::hasAutoColumnWidth, &RenderStyle::setHasAutoColumnWidth,
-          ComputeLength>::createHandler());
+      CSSPropertyWebkitUserSelect,
+      ApplyPropertyDefault<EUserSelect, &RenderStyle::userSelect, EUserSelect,
+                           &RenderStyle::setUserSelect, EUserSelect,
+                           &RenderStyle::initialUserSelect>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitColumns,
-      ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitColumnWidth,
-                             CSSPropertyWebkitColumnCount>::createHandler());
-
+      CSSPropertyWebkitWrap,
+      ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitWrapFlow,
+                             CSSPropertyWebkitWrapMargin,
+                             CSSPropertyWebkitWrapPadding>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitFlowInto,
-      ApplyPropertyString<MapAutoToNull, &RenderStyle::flowThread,
-                          &RenderStyle::setFlowThread,
-                          &RenderStyle::initialFlowThread>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitFlowFrom,
-      ApplyPropertyString<MapNoneToNull, &RenderStyle::regionThread,
-                          &RenderStyle::setRegionThread,
-                          &RenderStyle::initialRegionThread>::createHandler());
-
-  setPropertyHandler(
-      CSSPropertyWebkitHighlight,
-      ApplyPropertyString<MapNoneToNull, &RenderStyle::highlight,
-                          &RenderStyle::setHighlight,
-                          &RenderStyle::initialHighlight>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitHyphenateCharacter,
-      ApplyPropertyString<
-          MapAutoToNull, &RenderStyle::hyphenationString,
-          &RenderStyle::setHyphenationString,
-          &RenderStyle::initialHyphenationString>::createHandler());
-
-  setPropertyHandler(
-      CSSPropertyWebkitHyphenateLimitAfter,
-      ApplyPropertyNumber<
-          short, &RenderStyle::hyphenationLimitAfter,
-          &RenderStyle::setHyphenationLimitAfter,
-          &RenderStyle::initialHyphenationLimitAfter>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitHyphenateLimitBefore,
-      ApplyPropertyNumber<
-          short, &RenderStyle::hyphenationLimitBefore,
-          &RenderStyle::setHyphenationLimitBefore,
-          &RenderStyle::initialHyphenationLimitBefore>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitHyphenateLimitLines,
-      ApplyPropertyNumber<short, &RenderStyle::hyphenationLimitLines,
-                          &RenderStyle::setHyphenationLimitLines,
-                          &RenderStyle::initialHyphenationLimitLines,
-                          CSSValueNoLimit>::createHandler());
-
-  setPropertyHandler(
-      CSSPropertyWebkitLineAlign,
-      ApplyPropertyDefault<LineAlign, &RenderStyle::lineAlign, LineAlign,
-                           &RenderStyle::setLineAlign, LineAlign,
-                           &RenderStyle::initialLineAlign>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitLineBreak,
-      ApplyPropertyDefault<
-          EKHTMLLineBreak, &RenderStyle::khtmlLineBreak, EKHTMLLineBreak,
-          &RenderStyle::setKHTMLLineBreak, EKHTMLLineBreak,
-          &RenderStyle::initialKHTMLLineBreak>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitLineGrid,
-      ApplyPropertyString<MapNoneToNull, &RenderStyle::lineGrid,
-                          &RenderStyle::setLineGrid,
-                          &RenderStyle::initialLineGrid>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitLineSnap,
-      ApplyPropertyDefault<LineSnap, &RenderStyle::lineSnap, LineSnap,
-                           &RenderStyle::setLineSnap, LineSnap,
-                           &RenderStyle::initialLineSnap>::createHandler());
-
-  setPropertyHandler(CSSPropertyWebkitMatchNearestMailBlockquoteColor,
-                     ApplyPropertyDefault<
-                         EMatchNearestMailBlockquoteColor,
-                         &RenderStyle::matchNearestMailBlockquoteColor,
-                         EMatchNearestMailBlockquoteColor,
-                         &RenderStyle::setMatchNearestMailBlockquoteColor,
-                         EMatchNearestMailBlockquoteColor,
-                         &RenderStyle::initialMatchNearestMailBlockquoteColor>::
-                         createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitNbspMode,
-      ApplyPropertyDefault<ENBSPMode, &RenderStyle::nbspMode, ENBSPMode,
-                           &RenderStyle::setNBSPMode, ENBSPMode,
-                           &RenderStyle::initialNBSPMode>::createHandler());
-
-  setPropertyHandler(
-      CSSPropertyWebkitTextCombine,
-      ApplyPropertyDefault<TextCombine, &RenderStyle::textCombine, TextCombine,
-                           &RenderStyle::setTextCombine, TextCombine,
-                           &RenderStyle::initialTextCombine>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitTextEmphasisPosition,
-      ApplyPropertyDefault<
-          TextEmphasisPosition, &RenderStyle::textEmphasisPosition,
-          TextEmphasisPosition, &RenderStyle::setTextEmphasisPosition,
-          TextEmphasisPosition,
-          &RenderStyle::initialTextEmphasisPosition>::createHandler());
-  setPropertyHandler(CSSPropertyWebkitTextEmphasisStyle,
-                     ApplyPropertyTextEmphasisStyle::createHandler());
-
+      CSSPropertyWebkitWrapFlow,
+      ApplyPropertyDefault<WrapFlow, &RenderStyle::wrapFlow, WrapFlow,
+                           &RenderStyle::setWrapFlow, WrapFlow,
+                           &RenderStyle::initialWrapFlow>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitWrapMargin,
       ApplyPropertyLength<&RenderStyle::wrapMargin, &RenderStyle::setWrapMargin,
@@ -3111,20 +3227,10 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                           &RenderStyle::setWrapPadding,
                           &RenderStyle::initialWrapPadding>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitWrapFlow,
-      ApplyPropertyDefault<WrapFlow, &RenderStyle::wrapFlow, WrapFlow,
-                           &RenderStyle::setWrapFlow, WrapFlow,
-                           &RenderStyle::initialWrapFlow>::createHandler());
-  setPropertyHandler(
       CSSPropertyWebkitWrapThrough,
       ApplyPropertyDefault<WrapThrough, &RenderStyle::wrapThrough, WrapThrough,
                            &RenderStyle::setWrapThrough, WrapThrough,
                            &RenderStyle::initialWrapThrough>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitWrap,
-      ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitWrapFlow,
-                             CSSPropertyWebkitWrapMargin,
-                             CSSPropertyWebkitWrapPadding>::createHandler());
 
   setPropertyHandler(
       CSSPropertyWidows,
