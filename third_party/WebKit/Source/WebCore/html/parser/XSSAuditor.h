@@ -43,19 +43,17 @@ class XSSAuditor {
   void filterToken(HTMLToken&);
 
  private:
-  enum State {
-    Uninitialized,
-    Initial,
-    AfterScriptStartTag,
-  };
+  static const size_t kMaximumFragmentLengthTarget = 100;
+
+  enum State { Uninitialized, Initialized };
 
   enum AttributeKind { NormalAttribute, SrcLikeAttribute };
 
   void init();
 
-  bool filterTokenInitial(HTMLToken&);
-  bool filterTokenAfterScriptStartTag(HTMLToken&);
-
+  bool filterStartToken(HTMLToken&);
+  void filterEndToken(HTMLToken&);
+  bool filterCharacterToken(HTMLToken&);
   bool filterScriptToken(HTMLToken&);
   bool filterObjectToken(HTMLToken&);
   bool filterParamToken(HTMLToken&);
@@ -91,6 +89,8 @@ class XSSAuditor {
 
   State m_state;
   String m_cachedSnippet;
+  bool m_shouldAllowCDATA;
+  unsigned m_scriptTagNestingLevel;
   bool m_notifiedClient;
 };
 }
