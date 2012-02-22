@@ -30,8 +30,12 @@
 namespace WebCore {
 
 class Element;
-class ImageLoadEventSender;
+class ImageLoader;
 class RenderImageResource;
+
+template <typename T>
+class EventSender;
+typedef EventSender<ImageLoader> ImageEventSender;
 
 class ImageLoader : public CachedImageClient {
  public:
@@ -63,6 +67,8 @@ class ImageLoader : public CachedImageClient {
   bool haveFiredBeforeLoadEvent() const { return m_firedBeforeLoad; }
   bool haveFiredLoadEvent() const { return m_firedLoad; }
 
+  void dispatchPendingEvent(ImageEventSender*);
+
   static void dispatchPendingBeforeLoadEvents();
   static void dispatchPendingLoadEvents();
 
@@ -73,7 +79,6 @@ class ImageLoader : public CachedImageClient {
   virtual void dispatchLoadEvent() = 0;
   virtual String sourceURI(const AtomicString&) const = 0;
 
-  friend class ImageEventSender;
   void dispatchPendingBeforeLoadEvent();
   void dispatchPendingLoadEvent();
 
