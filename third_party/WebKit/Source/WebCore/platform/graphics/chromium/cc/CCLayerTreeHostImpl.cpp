@@ -312,10 +312,9 @@ void CCLayerTreeHostImpl::drawLayers() {
   for (CCLayerIteratorType it =
            CCLayerIteratorType::begin(&renderSurfaceLayerList);
        it != end; ++it) {
-    if (it.representsItself())
+    if (it.representsItself() && !it->visibleLayerRect().isEmpty())
       it->didDraw();
   }
-
   m_layerRenderer->finishDrawingFrame();
 
   ++m_frameNumber;
