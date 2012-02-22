@@ -100,8 +100,7 @@ class TimelineRecordFactory {
       unsigned int length,
       unsigned int startLine);
 
-  static PassRefPtr<InspectorObject> createAnimationFrameCallbackData(
-      int callbackId);
+  static PassRefPtr<InspectorObject> createAnimationFrameData(int callbackId);
 
  private:
   TimelineRecordFactory() {}

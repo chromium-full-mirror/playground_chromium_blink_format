@@ -199,8 +199,8 @@ PassRefPtr<InspectorObject> TimelineRecordFactory::createParseHTMLData(
   return data.release();
 }
 
-PassRefPtr<InspectorObject>
-TimelineRecordFactory::createAnimationFrameCallbackData(int callbackId) {
+PassRefPtr<InspectorObject> TimelineRecordFactory::createAnimationFrameData(
+    int callbackId) {
   RefPtr<InspectorObject> data = InspectorObject::create();
   data->setNumber("id", callbackId);
   return data.release();

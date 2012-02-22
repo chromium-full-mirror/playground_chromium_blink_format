@@ -85,11 +85,9 @@ static const char XHRLoad[] = "XHRLoad";
 static const char FunctionCall[] = "FunctionCall";
 static const char GCEvent[] = "GCEvent";
 
-static const char RegisterAnimationFrameCallback[] =
-    "RegisterAnimationFrameCallback";
-static const char CancelAnimationFrameCallback[] =
-    "CancelAnimationFrameCallback";
-static const char FireAnimationFrameEvent[] = "FireAnimationFrameEvent";
+static const char RequestAnimationFrame[] = "RequestAnimationFrame";
+static const char CancelAnimationFrame[] = "CancelAnimationFrame";
+static const char FireAnimationFrame[] = "FireAnimationFrame";
 }
 
 void InspectorTimelineAgent::pushGCEventRecords() {
@@ -354,26 +352,23 @@ void InspectorTimelineAgent::didCommitLoad() {
   clearRecordStack();
 }
 
-void InspectorTimelineAgent::didRegisterAnimationFrameCallback(int callbackId) {
-  appendRecord(
-      TimelineRecordFactory::createAnimationFrameCallbackData(callbackId),
-      TimelineRecordType::RegisterAnimationFrameCallback, true);
+void InspectorTimelineAgent::didRequestAnimationFrame(int callbackId) {
+  appendRecord(TimelineRecordFactory::createAnimationFrameData(callbackId),
+               TimelineRecordType::RequestAnimationFrame, true);
 }
 
-void InspectorTimelineAgent::didCancelAnimationFrameCallback(int callbackId) {
-  appendRecord(
-      TimelineRecordFactory::createAnimationFrameCallbackData(callbackId),
-      TimelineRecordType::CancelAnimationFrameCallback, true);
+void InspectorTimelineAgent::didCancelAnimationFrame(int callbackId) {
+  appendRecord(TimelineRecordFactory::createAnimationFrameData(callbackId),
+               TimelineRecordType::CancelAnimationFrame, true);
 }
 
-void InspectorTimelineAgent::willFireAnimationFrameEvent(int callbackId) {
-  pushCurrentRecord(
-      TimelineRecordFactory::createAnimationFrameCallbackData(callbackId),
-      TimelineRecordType::FireAnimationFrameEvent, false);
+void InspectorTimelineAgent::willFireAnimationFrame(int callbackId) {
+  pushCurrentRecord(TimelineRecordFactory::createAnimationFrameData(callbackId),
+                    TimelineRecordType::FireAnimationFrame, false);
 }
 
-void InspectorTimelineAgent::didFireAnimationFrameEvent() {
-  didCompleteCurrentRecord(TimelineRecordType::FireAnimationFrameEvent);
+void InspectorTimelineAgent::didFireAnimationFrame() {
+  didCompleteCurrentRecord(TimelineRecordType::FireAnimationFrame);
 }
 
 void InspectorTimelineAgent::addRecordToTimeline(
