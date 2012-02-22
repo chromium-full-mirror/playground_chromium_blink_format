@@ -81,6 +81,7 @@ class QWEBKIT_EXPORT QWebSettings {
     SiteSpecificQuirksEnabled,
     JavascriptCanCloseWindows,
     WebGLEnabled,
+    CSSRegionsEnabled,
     HyperlinkAuditingEnabled
   };
   enum WebGraphic {

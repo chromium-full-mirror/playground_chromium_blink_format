@@ -679,6 +679,8 @@ void LayoutTestController::overridePreference(const QString& name,
     settings->setAttribute(QWebSettings::PluginsEnabled, value.toBool());
   else if (name == "WebKitWebGLEnabled")
     settings->setAttribute(QWebSettings::WebGLEnabled, value.toBool());
+  else if (name == "WebKitCSSRegionsEnabled")
+    settings->setAttribute(QWebSettings::CSSRegionsEnabled, value.toBool());
   else if (name == "WebKitHyperlinkAuditingEnabled")
     settings->setAttribute(QWebSettings::HyperlinkAuditingEnabled,
                            value.toBool());
