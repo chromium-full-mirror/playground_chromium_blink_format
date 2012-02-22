@@ -111,14 +111,6 @@ class Scrollbar : public Widget {
 
   bool mouseDown(const PlatformMouseEvent&);
 
-#if PLATFORM(QT)
-  // For platforms that wish to handle context menu events.
-  // FIXME: This is misplaced.  Normal hit testing should be used to populate a
-  // correct
-  // context menu.  There's no reason why the scrollbar should have to do it.
-  bool contextMenu(const PlatformMouseEvent& event);
-#endif
-
   ScrollbarTheme* theme() const { return m_theme; }
 
   virtual void setParent(ScrollView*);
@@ -137,6 +129,8 @@ class Scrollbar : public Widget {
   virtual IntPoint convertToContainingView(const IntPoint&) const;
   virtual IntPoint convertFromContainingView(const IntPoint&) const;
 
+  void moveThumb(int pos, bool draggingDocument = false);
+
  protected:
   Scrollbar(ScrollableArea*,
             ScrollbarOrientation,
@@ -153,8 +147,6 @@ class Scrollbar : public Widget {
   void autoscrollPressedPart(double delay);
   ScrollDirection pressedPartScrollDirection();
   ScrollGranularity pressedPartScrollGranularity();
-
-  void moveThumb(int pos, bool draggingDocument = false);
 
   ScrollableArea* m_scrollableArea;
   ScrollbarOrientation m_orientation;
