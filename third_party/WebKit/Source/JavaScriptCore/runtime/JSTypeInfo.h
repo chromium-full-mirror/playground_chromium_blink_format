@@ -34,6 +34,8 @@
 
 namespace JSC {
 
+class LLIntOffsetsExtractor;
+
 static const unsigned MasqueradesAsUndefined =
     1;  // WebCore uses MasqueradesAsUndefined to make document.all
         // undetectable.
@@ -101,6 +103,8 @@ class TypeInfo {
   static ptrdiff_t typeOffset() { return OBJECT_OFFSETOF(TypeInfo, m_type); }
 
  private:
+  friend class LLIntOffsetsExtractor;
+
   bool isSetOnFlags1(unsigned flag) const {
     ASSERT(flag <= (1 << 7));
     return m_flags & flag;

@@ -71,8 +71,9 @@ ExceptionHandler jitThrow(JSGlobalData* globalData,
                           ExecState* callFrame,
                           JSValue exceptionValue,
                           ReturnAddressPtr faultLocation) {
-  return genericThrow(globalData, callFrame, exceptionValue,
-                      callFrame->codeBlock()->bytecodeOffset(faultLocation));
+  return genericThrow(
+      globalData, callFrame, exceptionValue,
+      callFrame->codeBlock()->bytecodeOffset(callFrame, faultLocation));
 }
 }
 

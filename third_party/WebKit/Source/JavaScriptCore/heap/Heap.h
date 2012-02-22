@@ -52,6 +52,7 @@ class JSCell;
 class JSGlobalData;
 class JSValue;
 class LiveObjectIterator;
+class LLIntOffsetsExtractor;
 class MarkedArgumentBuffer;
 class RegisterFile;
 class UString;
@@ -99,6 +100,9 @@ class Heap {
   // true if an allocation or collection is in progress
   inline bool isBusy();
 
+  MarkedAllocator& firstAllocatorWithoutDestructors() {
+    return m_objectSpace.firstAllocator();
+  }
   MarkedAllocator& allocatorForObjectWithoutDestructor(size_t bytes) {
     return m_objectSpace.allocatorFor(bytes);
   }
@@ -151,12 +155,13 @@ class Heap {
   void getConservativeRegisterRoots(HashSet<JSCell*>& roots);
 
  private:
+  friend class CodeBlock;
+  friend class LLIntOffsetsExtractor;
   friend class MarkedSpace;
   friend class MarkedAllocator;
   friend class MarkedBlock;
   friend class CopiedSpace;
   friend class SlotVisitor;
-  friend class CodeBlock;
   template <typename T>
   friend void* allocateCell(Heap&);
 
