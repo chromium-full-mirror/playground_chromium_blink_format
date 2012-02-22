@@ -343,8 +343,8 @@ void RenderSVGRoot::buildLocalToBorderBoxTransform() {
   FloatPoint translate = svg->currentTranslate();
   LayoutSize borderAndPadding(borderLeft() + paddingLeft(),
                               borderTop() + paddingTop());
-  m_localToBorderBoxTransform =
-      svg->viewBoxToViewTransform(width() / scale, height() / scale);
+  m_localToBorderBoxTransform = svg->viewBoxToViewTransform(
+      contentWidth() / scale, contentHeight() / scale);
   if (borderAndPadding.isEmpty() && scale == 1 &&
       translate == FloatPoint::zero())
     return;
