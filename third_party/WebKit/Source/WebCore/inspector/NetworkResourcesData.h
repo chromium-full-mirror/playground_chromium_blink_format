@@ -31,6 +31,7 @@
 
 #include "CachedResourceHandle.h"
 #include "InspectorPageAgent.h"
+#include "TextResourceDecoder.h"
 
 #include <wtf/Deque.h>
 #include <wtf/HashMap.h>
@@ -78,8 +79,10 @@ class NetworkResourcesData {
       m_textEncodingName = textEncodingName;
     }
 
-    TextResourceDecoder* decoder() const { return m_decoder.get(); }
-    void createDecoder(const String& mimeType, const String& textEncodingName);
+    PassRefPtr<TextResourceDecoder> decoder() const { return m_decoder; }
+    void setDecoder(PassRefPtr<TextResourceDecoder> decoder) {
+      m_decoder = decoder;
+    }
 
     PassRefPtr<SharedBuffer> buffer() const { return m_buffer; }
     void setBuffer(PassRefPtr<SharedBuffer> buffer) { m_buffer = buffer; }
