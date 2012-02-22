@@ -202,7 +202,7 @@ bool EditorClientBlackBerry::shouldChangeSelectedRange(Range* fromRange,
   return true;
 }
 
-bool EditorClientBlackBerry::shouldApplyStyle(CSSStyleDeclaration*, Range*) {
+bool EditorClientBlackBerry::shouldApplyStyle(StylePropertySet*, Range*) {
   notImplemented();
   return true;
 }

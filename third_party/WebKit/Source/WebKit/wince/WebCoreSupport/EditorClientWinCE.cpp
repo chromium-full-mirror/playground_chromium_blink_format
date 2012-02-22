@@ -93,7 +93,7 @@ bool EditorClientWinCE::shouldChangeSelectedRange(Range*,
   return true;
 }
 
-bool EditorClientWinCE::shouldApplyStyle(WebCore::CSSStyleDeclaration*,
+bool EditorClientWinCE::shouldApplyStyle(WebCore::StylePropertySet*,
                                          WebCore::Range*) {
   notImplemented();
   return true;

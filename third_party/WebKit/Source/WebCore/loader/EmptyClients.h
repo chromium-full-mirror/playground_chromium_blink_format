@@ -650,7 +650,7 @@ class EmptyEditorClient : public EditorClient {
     return false;
   }
 
-  virtual bool shouldApplyStyle(CSSStyleDeclaration*, Range*) { return false; }
+  virtual bool shouldApplyStyle(StylePropertySet*, Range*) { return false; }
   virtual bool shouldMoveRangeAfterDelete(Range*, Range*) { return false; }
 
   virtual void didBeginEditing() {}

@@ -710,7 +710,7 @@ Node* Editor::findEventTargetFromSelection() const {
   return findEventTargetFrom(m_frame->selection()->selection());
 }
 
-void Editor::applyStyle(CSSStyleDeclaration* style, EditAction editingAction) {
+void Editor::applyStyle(StylePropertySet* style, EditAction editingAction) {
   switch (m_frame->selection()->selectionType()) {
     case VisibleSelection::NoSelection:
       // do nothing
@@ -727,11 +727,11 @@ void Editor::applyStyle(CSSStyleDeclaration* style, EditAction editingAction) {
   }
 }
 
-bool Editor::shouldApplyStyle(CSSStyleDeclaration* style, Range* range) {
+bool Editor::shouldApplyStyle(StylePropertySet* style, Range* range) {
   return client()->shouldApplyStyle(style, range);
 }
 
-void Editor::applyParagraphStyle(CSSStyleDeclaration* style,
+void Editor::applyParagraphStyle(StylePropertySet* style,
                                  EditAction editingAction) {
   switch (m_frame->selection()->selectionType()) {
     case VisibleSelection::NoSelection:
@@ -747,9 +747,9 @@ void Editor::applyParagraphStyle(CSSStyleDeclaration* style,
   }
 }
 
-void Editor::applyStyleToSelection(CSSStyleDeclaration* style,
+void Editor::applyStyleToSelection(StylePropertySet* style,
                                    EditAction editingAction) {
-  if (!style || !style->length() || !canEditRichly())
+  if (!style || style->isEmpty() || !canEditRichly())
     return;
 
   if (client() &&
@@ -758,9 +758,9 @@ void Editor::applyStyleToSelection(CSSStyleDeclaration* style,
     applyStyle(style, editingAction);
 }
 
-void Editor::applyParagraphStyleToSelection(CSSStyleDeclaration* style,
+void Editor::applyParagraphStyleToSelection(StylePropertySet* style,
                                             EditAction editingAction) {
-  if (!style || !style->length() || !canEditRichly())
+  if (!style || style->isEmpty() || !canEditRichly())
     return;
 
   if (client() &&
@@ -1298,8 +1298,7 @@ void Editor::setBaseWritingDirection(WritingDirection direction) {
           ? "ltr"
           : direction == RightToLeftWritingDirection ? "rtl" : "inherit",
       false);
-  applyParagraphStyleToSelection(style->ensureCSSStyleDeclaration(),
-                                 EditActionSetWritingDirection);
+  applyParagraphStyleToSelection(style.get(), EditActionSetWritingDirection);
 }
 
 void Editor::selectComposition() {
@@ -2856,9 +2855,9 @@ bool Editor::shouldChangeSelection(const VisibleSelection& oldSelection,
              newSelection.toNormalizedRange().get(), affinity, stillSelecting);
 }
 
-void Editor::computeAndSetTypingStyle(CSSStyleDeclaration* style,
+void Editor::computeAndSetTypingStyle(StylePropertySet* style,
                                       EditAction editingAction) {
-  if (!style || !style->length()) {
+  if (!style || style->isEmpty()) {
     m_frame->selection()->clearTypingStyle();
     return;
   }
@@ -2867,7 +2866,7 @@ void Editor::computeAndSetTypingStyle(CSSStyleDeclaration* style,
   RefPtr<EditingStyle> typingStyle;
   if (m_frame->selection()->typingStyle()) {
     typingStyle = m_frame->selection()->typingStyle()->copy();
-    typingStyle->overrideWithStyle(style->makeMutable().get());
+    typingStyle->overrideWithStyle(style);
   } else
     typingStyle = EditingStyle::create(style);
 

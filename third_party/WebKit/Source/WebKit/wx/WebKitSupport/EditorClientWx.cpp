@@ -204,7 +204,7 @@ bool EditorClientWx::shouldInsertText(const String&,
   return true;
 }
 
-bool EditorClientWx::shouldApplyStyle(CSSStyleDeclaration*, Range*) {
+bool EditorClientWx::shouldApplyStyle(StylePropertySet*, Range*) {
   notImplemented();
   return true;
 }

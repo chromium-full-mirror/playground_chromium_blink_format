@@ -76,7 +76,7 @@ class EditorClientEfl : public EditorClient, public TextCheckerClient {
                                          EAffinity,
                                          bool stillSelecting);
 
-  virtual bool shouldApplyStyle(CSSStyleDeclaration*, Range*);
+  virtual bool shouldApplyStyle(StylePropertySet*, Range*);
 
   virtual bool shouldMoveRangeAfterDelete(Range*, Range*);
 

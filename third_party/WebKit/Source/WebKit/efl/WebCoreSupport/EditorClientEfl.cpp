@@ -98,7 +98,7 @@ bool EditorClientEfl::shouldChangeSelectedRange(Range*,
   return true;
 }
 
-bool EditorClientEfl::shouldApplyStyle(CSSStyleDeclaration*, Range*) {
+bool EditorClientEfl::shouldApplyStyle(StylePropertySet*, Range*) {
   notImplemented();
   return true;
 }

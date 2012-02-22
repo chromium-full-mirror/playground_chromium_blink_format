@@ -74,7 +74,7 @@ class EditorClientImpl : public WebCore::EditorClient,
                                          WebCore::Range* toRange,
                                          WebCore::EAffinity,
                                          bool stillSelecting);
-  virtual bool shouldApplyStyle(WebCore::CSSStyleDeclaration*, WebCore::Range*);
+  virtual bool shouldApplyStyle(WebCore::StylePropertySet*, WebCore::Range*);
   virtual bool shouldMoveRangeAfterDelete(WebCore::Range*, WebCore::Range*);
   virtual void didBeginEditing();
   virtual void respondToChangedContents();

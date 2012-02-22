@@ -62,7 +62,7 @@ class EditorClientWx : public EditorClient, public TextCheckerClient {
   virtual bool shouldEndEditing(Range*);
   virtual bool shouldInsertNode(Node*, Range*, EditorInsertAction);
   virtual bool shouldInsertText(const String&, Range*, EditorInsertAction);
-  virtual bool shouldApplyStyle(CSSStyleDeclaration*, Range*);
+  virtual bool shouldApplyStyle(StylePropertySet*, Range*);
   virtual bool shouldMoveRangeAfterDelete(Range*, Range*);
   virtual bool shouldChangeSelectedRange(Range* fromRange,
                                          Range* toRange,

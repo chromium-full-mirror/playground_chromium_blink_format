@@ -269,7 +269,7 @@ bool WebEditorClient::shouldInsertText(const String& /*str*/,
 // *toProposedRange, SelectionAffinity selectionAffinity, bool stillSelecting)
 //{ notImplemented(); return false; }
 
-bool WebEditorClient::shouldApplyStyle(CSSStyleDeclaration* /*style*/,
+bool WebEditorClient::shouldApplyStyle(StylePropertySet* /*style*/,
                                        Range* /*toElementsInDOMRange*/) {
   notImplemented();
   return true;
@@ -282,8 +282,8 @@ bool WebEditorClient::shouldMoveRangeAfterDelete(Range* /*range*/,
 }
 
 bool WebEditorClient::shouldChangeTypingStyle(
-    CSSStyleDeclaration* /*currentStyle*/,
-    CSSStyleDeclaration* /*toProposedStyle*/) {
+    StylePropertySet* /*currentStyle*/,
+    StylePropertySet* /*toProposedStyle*/) {
   notImplemented();
   return false;
 }

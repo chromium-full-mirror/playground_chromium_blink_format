@@ -64,7 +64,7 @@ class WebEditorClient : public WebCore::EditorClient,
                                          WebCore::EAffinity,
                                          bool stillSelecting) OVERRIDE;
 
-  virtual bool shouldApplyStyle(WebCore::CSSStyleDeclaration*,
+  virtual bool shouldApplyStyle(WebCore::StylePropertySet*,
                                 WebCore::Range*) OVERRIDE;
   virtual bool shouldMoveRangeAfterDelete(WebCore::Range*,
                                           WebCore::Range*) OVERRIDE;
