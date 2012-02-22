@@ -134,7 +134,10 @@ static string descriptionSuitableForTestResult(const string& url) {
 // Adds a file called "DRTFakeFile" to dragData (CF_HDROP). Use to fake
 // dragging a file.
 static void addDRTFakeFileToDataObject(WebDragData* dragData) {
-  dragData->appendToFilenames(WebString::fromUTF8("DRTFakeFile"));
+  WebDragData::Item item;
+  item.storageType = WebDragData::Item::StorageTypeFilename;
+  item.filenameData = WebString::fromUTF8("DRTFakeFile");
+  dragData->addItem(item);
 }
 
 // Get a debugging string from a WebNavigationType.
