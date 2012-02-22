@@ -29,10 +29,13 @@
 #include "CSSInheritedValue.h"
 #include "CSSInitialValue.h"
 #include "CSSPrimitiveValue.h"
+#include <wtf/text/AtomicStringHash.h>
 #include <wtf/HashMap.h>
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
+
+class CSSValueList;
 
 class CSSValuePool : public RefCounted<CSSValuePool> {
  public:
@@ -41,6 +44,9 @@ class CSSValuePool : public RefCounted<CSSValuePool> {
   }
   ~CSSValuePool();
 
+  PassRefPtr<CSSValueList> createFontFaceValue(
+      const AtomicString&,
+      CSSStyleSheet* contextStyleSheet);
   PassRefPtr<CSSPrimitiveValue> createFontFamilyValue(const String&);
   PassRefPtr<CSSInheritedValue> createInheritedValue() {
     return m_inheritedValue;
@@ -87,6 +93,9 @@ class CSSValuePool : public RefCounted<CSSValuePool> {
   IntegerValueCache m_pixelValueCache;
   IntegerValueCache m_percentValueCache;
   IntegerValueCache m_numberValueCache;
+
+  typedef HashMap<AtomicString, RefPtr<CSSValueList>> FontFaceValueCache;
+  FontFaceValueCache m_fontFaceValueCache;
 
   typedef HashMap<String, RefPtr<CSSPrimitiveValue>> FontFamilyValueCache;
   FontFamilyValueCache m_fontFamilyValueCache;

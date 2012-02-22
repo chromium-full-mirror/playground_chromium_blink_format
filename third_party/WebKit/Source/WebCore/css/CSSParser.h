@@ -83,6 +83,9 @@ class CSSParser {
                          CSSStyleSheet* contextStyleSheet);
   static bool parseColor(RGBA32& color, const String&, bool strict = false);
   static bool parseSystemColor(RGBA32& color, const String&, Document*);
+  static PassRefPtr<CSSValueList> parseFontFaceValue(
+      const AtomicString&,
+      CSSStyleSheet* contextStyleSheet);
   PassRefPtr<CSSPrimitiveValue> parseValidPrimitive(int propId,
                                                     CSSParserValue*);
   bool parseDeclaration(StylePropertySet*,
