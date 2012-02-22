@@ -61,12 +61,13 @@ struct WebSocketFrame {
 
   WebSocketFrame(OpCode opCode = OpCodeInvalid,
                  bool final = false,
+                 bool compress = false,
                  bool masked = false,
                  const char* payload = 0,
                  size_t payloadLength = 0)
       : opCode(opCode),
         final(final),
-        reserved1(false),
+        compress(compress),
         reserved2(false),
         reserved3(false),
         masked(masked),
@@ -75,7 +76,7 @@ struct WebSocketFrame {
 
   OpCode opCode;
   bool final;
-  bool reserved1;
+  bool compress;
   bool reserved2;
   bool reserved3;
   bool masked;
