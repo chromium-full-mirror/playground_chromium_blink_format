@@ -58,6 +58,7 @@ class TiledBackingStore {
 
   bool contentsFrozen() const { return m_contentsFrozen; }
   void setContentsFrozen(bool);
+
   void updateTileBuffers();
 
   void invalidate(const IntRect& dirtyRect);
@@ -75,7 +76,9 @@ class TiledBackingStore {
   IntRect tileRectForCoordinate(const Tile::Coordinate&) const;
   Tile::Coordinate tileCoordinateForPoint(const IntPoint&) const;
   double tileDistance(const IntRect& viewport, const Tile::Coordinate&) const;
-  float coverageRatio(const WebCore::IntRect& contentsRect);
+
+  bool visibleAreaIsCovered() const;
+  void removeAllNonVisibleTiles();
 
   void setSupportsAlpha(bool);
   bool supportsAlpha() const { return m_supportsAlpha; }
@@ -103,13 +106,15 @@ class TiledBackingStore {
   void setTile(const Tile::Coordinate& coordinate, PassRefPtr<Tile> tile);
   void removeTile(const Tile::Coordinate& coordinate);
 
-  void adjustForContentsRect(IntRect&) const;
   IntRect contentsRect() const;
+  IntRect visibleContentsRect() const;
+
+  float coverageRatio(const IntRect&) const;
+  void adjustForContentsRect(IntRect&) const;
 
   void paintCheckerPattern(GraphicsContext*,
                            const IntRect&,
                            const Tile::Coordinate&);
-  IntRect visibleContentsRect();
 
  private:
   TiledBackingStoreClient* m_client;
