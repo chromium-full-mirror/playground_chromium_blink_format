@@ -380,7 +380,7 @@ void RenderBoxModelObject::styleDidChange(StyleDifference diff,
   updateBoxModelInfoFromStyle();
 
   if (requiresLayer()) {
-    if (!layer()) {
+    if (!layer() && layerCreationAllowedForSubtree()) {
       if (s_wasFloating && isFloating())
         setChildNeedsLayout(true);
       m_layer = new (renderArena()) RenderLayer(this);
