@@ -384,8 +384,6 @@ class ScrollView : public Widget, public ScrollableArea {
   virtual void repaintContentRectangle(const IntRect&, bool now = false);
   virtual void paintContents(GraphicsContext*, const IntRect& damageRect) = 0;
 
-  void calculateOverhangAreasForPainting(IntRect& horizontalOverhangRect,
-                                         IntRect& verticalOverhangRect);
   virtual void paintOverhangAreas(GraphicsContext*,
                                   const IntRect& horizontalOverhangArea,
                                   const IntRect& verticalOverhangArea,
@@ -494,6 +492,10 @@ class ScrollView : public Widget, public ScrollableArea {
   void platformSetScrollOrigin(const IntPoint&,
                                bool updatePositionAtAll,
                                bool updatePositionSynchronously);
+
+  void calculateOverhangAreasForPainting(IntRect& horizontalOverhangRect,
+                                         IntRect& verticalOverhangRect);
+  void updateOverhangAreas();
 
 #if PLATFORM(MAC) && defined __OBJC__
  public:
