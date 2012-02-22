@@ -23,9 +23,11 @@
 #if ENABLE(VIDEO) && USE(GSTREAMER)
 
 #include "Document.h"
+#include "Frame.h"
 #include "GOwnPtr.h"
 #include "GRefPtr.h"
 #include "GRefPtrGStreamer.h"
+#include "MediaPlayer.h"
 #include "NetworkingContext.h"
 #include "Noncopyable.h"
 #include "NotImplemented.h"
@@ -68,6 +70,7 @@ struct _WebKitWebSrcPrivate {
   gchar* uri;
 
   RefPtr<WebCore::Frame> frame;
+  WebCore::MediaPlayer* player;
 
   StreamingClient* client;
   RefPtr<ResourceHandle> resourceHandle;
@@ -365,7 +368,9 @@ static void webKitWebSrcStop(WebKitWebSrc* src, bool seeking) {
   priv->resourceHandle = 0;
 
   if (priv->frame && !seeking)
-    priv->frame.release();
+    priv->frame.clear();
+
+  priv->player = 0;
 
   GST_OBJECT_LOCK(src);
   if (priv->needDataID)
@@ -426,17 +431,14 @@ static bool webKitWebSrcStart(WebKitWebSrc* src) {
   request.setAllowCookies(true);
 
   NetworkingContext* context = 0;
-  if (priv->frame) {
-    Document* document = priv->frame->document();
-    if (document)
-      request.setHTTPReferrer(document->documentURI());
-
-    FrameLoader* loader = priv->frame->loader();
-    if (loader) {
-      loader->addExtraFieldsToSubresourceRequest(request);
-      context = loader->networkingContext();
-    }
+  FrameLoader* loader = priv->frame ? priv->frame->loader() : 0;
+  if (loader) {
+    loader->addExtraFieldsToSubresourceRequest(request);
+    context = loader->networkingContext();
   }
+
+  if (priv->player)
+    request.setHTTPReferrer(priv->player->referrer());
 
   // Let Apple web servers know we want to access their nice movie trailers.
   if (!g_ascii_strcasecmp("movies.apple.com", url.host().utf8().data()) ||
@@ -753,10 +755,18 @@ static gboolean webKitWebSrcSeekDataCb(GstAppSrc* appsrc,
   return TRUE;
 }
 
-void webKitWebSrcSetFrame(WebKitWebSrc* src, WebCore::Frame* frame) {
+void webKitWebSrcSetMediaPlayer(WebKitWebSrc* src,
+                                WebCore::MediaPlayer* player) {
   WebKitWebSrcPrivate* priv = src->priv;
+  WebCore::Frame* frame = 0;
+
+  WebCore::Document* document =
+      player->mediaPlayerClient()->mediaPlayerOwningDocument();
+  if (document)
+    frame = document->frame();
 
   priv->frame = frame;
+  priv->player = player;
 }
 
 StreamingClient::StreamingClient(WebKitWebSrc* src) : m_src(src) {}
