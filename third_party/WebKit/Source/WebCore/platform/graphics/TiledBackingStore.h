@@ -48,9 +48,11 @@ class TiledBackingStore {
                         TiledBackingStoreBackend::create());
   ~TiledBackingStore();
 
-  void adjustVisibleRect();
-
   TiledBackingStoreClient* client() { return m_client; }
+
+  void coverWithTilesIfNeeded(
+      const FloatPoint& panningTrajectoryVector = FloatPoint());
+
   float contentsScale() { return m_contentsScale; }
   void setContentsScale(float);
 
@@ -66,8 +68,6 @@ class TiledBackingStore {
 
   double tileCreationDelay() const { return m_tileCreationDelay; }
   void setTileCreationDelay(double delay);
-
-  void setVisibleRectTrajectoryVector(const FloatPoint&);
 
   IntRect mapToContents(const IntRect&) const;
   IntRect mapFromContents(const IntRect&) const;

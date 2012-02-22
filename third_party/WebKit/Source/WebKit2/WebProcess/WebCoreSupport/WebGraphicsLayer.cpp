@@ -461,7 +461,7 @@ void WebGraphicsLayer::setRootLayer(bool isRoot) {
 void WebGraphicsLayer::setVisibleContentRectTrajectoryVector(
     const FloatPoint& trajectoryVector) {
   if (m_mainBackingStore)
-    m_mainBackingStore->setVisibleRectTrajectoryVector(trajectoryVector);
+    m_mainBackingStore->coverWithTilesIfNeeded(trajectoryVector);
 }
 
 void WebGraphicsLayer::setContentsScale(float scale) {
@@ -604,7 +604,7 @@ void WebGraphicsLayer::setWebGraphicsLayerClient(
 
 void WebGraphicsLayer::adjustVisibleRect() {
   if (m_mainBackingStore)
-    m_mainBackingStore->adjustVisibleRect();
+    m_mainBackingStore->coverWithTilesIfNeeded();
 }
 
 void WebGraphicsLayer::computeTransformedVisibleRect() {
@@ -619,9 +619,9 @@ void WebGraphicsLayer::computeTransformedVisibleRect() {
       parent()
           ? toWebGraphicsLayer(parent())->m_layerTransform.combinedForChildren()
           : TransformationMatrix());
+
   // The combined transform will be used in tiledBackingStoreVisibleRect.
-  if (m_mainBackingStore)
-    m_mainBackingStore->adjustVisibleRect();
+  adjustVisibleRect();
 }
 #endif
 
