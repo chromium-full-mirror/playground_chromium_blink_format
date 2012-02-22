@@ -2181,6 +2181,14 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                          &RenderStyle::setBackgroundColor,
                          &RenderStyle::setVisitedLinkBackgroundColor,
                          &RenderStyle::invalidColor>::createHandler());
+
+  setPropertyHandler(
+      CSSPropertyBorderCollapse,
+      ApplyPropertyDefault<
+          EBorderCollapse, &RenderStyle::borderCollapse, EBorderCollapse,
+          &RenderStyle::setBorderCollapse, EBorderCollapse,
+          &RenderStyle::initialBorderCollapse>::createHandler());
+
   setPropertyHandler(
       CSSPropertyBorderBottomColor,
       ApplyPropertyColor<NoInheritFromParent, &RenderStyle::borderBottomColor,
@@ -2429,6 +2437,18 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
           &RenderStyle::initialLetterWordSpacing, NormalEnabled,
           ThicknessDisabled, SVGZoomEnabled>::createHandler());
 
+  setPropertyHandler(
+      CSSPropertyCaptionSide,
+      ApplyPropertyDefault<ECaptionSide, &RenderStyle::captionSide,
+                           ECaptionSide, &RenderStyle::setCaptionSide,
+                           ECaptionSide,
+                           &RenderStyle::initialCaptionSide>::createHandler());
+  setPropertyHandler(
+      CSSPropertyClear,
+      ApplyPropertyDefault<EClear, &RenderStyle::clear, EClear,
+                           &RenderStyle::setClear, EClear,
+                           &RenderStyle::initialClear>::createHandler());
+
   setPropertyHandler(CSSPropertyClip, ApplyPropertyClip::createHandler());
 
   setPropertyHandler(CSSPropertyCursor, ApplyPropertyCursor::createHandler());
@@ -2437,6 +2457,12 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                      ApplyPropertyCounter<Increment>::createHandler());
   setPropertyHandler(CSSPropertyCounterReset,
                      ApplyPropertyCounter<Reset>::createHandler());
+
+  setPropertyHandler(
+      CSSPropertyEmptyCells,
+      ApplyPropertyDefault<EEmptyCell, &RenderStyle::emptyCells, EEmptyCell,
+                           &RenderStyle::setEmptyCells, EEmptyCell,
+                           &RenderStyle::initialEmptyCells>::createHandler());
 
   setPropertyHandler(
       CSSPropertyWebkitFlexOrder,
@@ -2473,6 +2499,12 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
       CSSPropertyWebkitFlexFlow,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitFlexDirection,
                              CSSPropertyWebkitFlexWrap>::createHandler());
+
+  setPropertyHandler(
+      CSSPropertyFloat,
+      ApplyPropertyDefault<EFloat, &RenderStyle::floating, EFloat,
+                           &RenderStyle::setFloating, EFloat,
+                           &RenderStyle::initialFloating>::createHandler());
 
   setPropertyHandler(CSSPropertyFontSize,
                      ApplyPropertyFontSize::createHandler());
@@ -2740,12 +2772,72 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                              CSSPropertyPaddingRight, CSSPropertyPaddingBottom,
                              CSSPropertyPaddingLeft>::createHandler());
 
-  setPropertyHandler(CSSPropertyResize, ApplyPropertyResize::createHandler());
+  setPropertyHandler(
+      CSSPropertyPageBreakAfter,
+      ApplyPropertyDefault<EPageBreak, &RenderStyle::pageBreakAfter, EPageBreak,
+                           &RenderStyle::setPageBreakAfter, EPageBreak,
+                           &RenderStyle::initialPageBreak>::createHandler());
+  setPropertyHandler(
+      CSSPropertyPageBreakBefore,
+      ApplyPropertyDefault<EPageBreak, &RenderStyle::pageBreakBefore,
+                           EPageBreak, &RenderStyle::setPageBreakBefore,
+                           EPageBreak,
+                           &RenderStyle::initialPageBreak>::createHandler());
+  setPropertyHandler(
+      CSSPropertyPageBreakInside,
+      ApplyPropertyDefault<EPageBreak, &RenderStyle::pageBreakInside,
+                           EPageBreak, &RenderStyle::setPageBreakInside,
+                           EPageBreak,
+                           &RenderStyle::initialPageBreak>::createHandler());
 
+  setPropertyHandler(
+      CSSPropertyPosition,
+      ApplyPropertyDefault<EPosition, &RenderStyle::position, EPosition,
+                           &RenderStyle::setPosition, EPosition,
+                           &RenderStyle::initialPosition>::createHandler());
+
+  setPropertyHandler(CSSPropertyResize, ApplyPropertyResize::createHandler());
+  setPropertyHandler(CSSPropertySize, ApplyPropertyPageSize::createHandler());
+  setPropertyHandler(
+      CSSPropertyTableLayout,
+      ApplyPropertyDefault<ETableLayout, &RenderStyle::tableLayout,
+                           ETableLayout, &RenderStyle::setTableLayout,
+                           ETableLayout,
+                           &RenderStyle::initialTableLayout>::createHandler());
+  setPropertyHandler(
+      CSSPropertyTextTransform,
+      ApplyPropertyDefault<
+          ETextTransform, &RenderStyle::textTransform, ETextTransform,
+          &RenderStyle::setTextTransform, ETextTransform,
+          &RenderStyle::initialTextTransform>::createHandler());
+  setPropertyHandler(
+      CSSPropertyUnicodeBidi,
+      ApplyPropertyDefault<EUnicodeBidi, &RenderStyle::unicodeBidi,
+                           EUnicodeBidi, &RenderStyle::setUnicodeBidi,
+                           EUnicodeBidi,
+                           &RenderStyle::initialUnicodeBidi>::createHandler());
   setPropertyHandler(CSSPropertyVerticalAlign,
                      ApplyPropertyVerticalAlign::createHandler());
-
-  setPropertyHandler(CSSPropertySize, ApplyPropertyPageSize::createHandler());
+  setPropertyHandler(
+      CSSPropertyVisibility,
+      ApplyPropertyDefault<EVisibility, &RenderStyle::visibility, EVisibility,
+                           &RenderStyle::setVisibility, EVisibility,
+                           &RenderStyle::initialVisibility>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWhiteSpace,
+      ApplyPropertyDefault<EWhiteSpace, &RenderStyle::whiteSpace, EWhiteSpace,
+                           &RenderStyle::setWhiteSpace, EWhiteSpace,
+                           &RenderStyle::initialWhiteSpace>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWordBreak,
+      ApplyPropertyDefault<EWordBreak, &RenderStyle::wordBreak, EWordBreak,
+                           &RenderStyle::setWordBreak, EWordBreak,
+                           &RenderStyle::initialWordBreak>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWordWrap,
+      ApplyPropertyDefault<EWordWrap, &RenderStyle::wordWrap, EWordWrap,
+                           &RenderStyle::setWordWrap, EWordWrap,
+                           &RenderStyle::initialWordWrap>::createHandler());
 
   setPropertyHandler(
       CSSPropertyWebkitPerspectiveOriginX,
@@ -2958,6 +3050,17 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                           CSSValueNoLimit>::createHandler());
 
   setPropertyHandler(
+      CSSPropertyWebkitLineAlign,
+      ApplyPropertyDefault<LineAlign, &RenderStyle::lineAlign, LineAlign,
+                           &RenderStyle::setLineAlign, LineAlign,
+                           &RenderStyle::initialLineAlign>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitLineBreak,
+      ApplyPropertyDefault<
+          EKHTMLLineBreak, &RenderStyle::khtmlLineBreak, EKHTMLLineBreak,
+          &RenderStyle::setKHTMLLineBreak, EKHTMLLineBreak,
+          &RenderStyle::initialKHTMLLineBreak>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitLineGrid,
       ApplyPropertyString<MapNoneToNull, &RenderStyle::lineGrid,
                           &RenderStyle::setLineGrid,
@@ -2967,11 +3070,21 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
       ApplyPropertyDefault<LineSnap, &RenderStyle::lineSnap, LineSnap,
                            &RenderStyle::setLineSnap, LineSnap,
                            &RenderStyle::initialLineSnap>::createHandler());
+
+  setPropertyHandler(CSSPropertyWebkitMatchNearestMailBlockquoteColor,
+                     ApplyPropertyDefault<
+                         EMatchNearestMailBlockquoteColor,
+                         &RenderStyle::matchNearestMailBlockquoteColor,
+                         EMatchNearestMailBlockquoteColor,
+                         &RenderStyle::setMatchNearestMailBlockquoteColor,
+                         EMatchNearestMailBlockquoteColor,
+                         &RenderStyle::initialMatchNearestMailBlockquoteColor>::
+                         createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitLineAlign,
-      ApplyPropertyDefault<LineAlign, &RenderStyle::lineAlign, LineAlign,
-                           &RenderStyle::setLineAlign, LineAlign,
-                           &RenderStyle::initialLineAlign>::createHandler());
+      CSSPropertyWebkitNbspMode,
+      ApplyPropertyDefault<ENBSPMode, &RenderStyle::nbspMode, ENBSPMode,
+                           &RenderStyle::setNBSPMode, ENBSPMode,
+                           &RenderStyle::initialNBSPMode>::createHandler());
 
   setPropertyHandler(
       CSSPropertyWebkitTextCombine,
@@ -3012,6 +3125,17 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
       ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitWrapFlow,
                              CSSPropertyWebkitWrapMargin,
                              CSSPropertyWebkitWrapPadding>::createHandler());
+
+  setPropertyHandler(
+      CSSPropertyWidows,
+      ApplyPropertyDefault<short, &RenderStyle::widows, short,
+                           &RenderStyle::setWidows, short,
+                           &RenderStyle::initialWidows>::createHandler());
+  setPropertyHandler(
+      CSSPropertyOrphans,
+      ApplyPropertyDefault<short, &RenderStyle::orphans, short,
+                           &RenderStyle::setOrphans, short,
+                           &RenderStyle::initialOrphans>::createHandler());
 
   setPropertyHandler(
       CSSPropertyZIndex,
