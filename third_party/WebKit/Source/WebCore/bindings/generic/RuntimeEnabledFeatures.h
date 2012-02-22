@@ -259,6 +259,13 @@ class RuntimeEnabledFeatures {
   }
 #endif
 
+#if ENABLE(STYLE_SCOPED)
+  static bool styleScopedEnabled() { return isStyleScopedEnabled; }
+  static void setStyleScopedEnabled(bool isEnabled) {
+    isStyleScopedEnabled = isEnabled;
+  }
+#endif
+
  private:
   // Never instantiate.
   RuntimeEnabledFeatures() {}
@@ -319,6 +326,10 @@ class RuntimeEnabledFeatures {
 #if ENABLE(SHADOW_DOM)
   static bool isShadowDOMEnabled;
   static bool isMultipleShadowSubtreesEnabled;
+#endif
+
+#if ENABLE(STYLE_SCOPED)
+  static bool isStyleScopedEnabled;
 #endif
 };
 
