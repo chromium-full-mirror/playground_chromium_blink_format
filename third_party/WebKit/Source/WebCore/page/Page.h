@@ -86,7 +86,6 @@ class ScrollingCoordinator;
 class Settings;
 class SpeechInput;
 class SpeechInputClient;
-class UserMediaClient;
 class StorageNamespace;
 #if ENABLE(NOTIFICATIONS)
 class NotificationPresenter;
@@ -124,7 +123,6 @@ class Page {
     RefPtr<BackForwardList> backForwardClient;
     SpeechInputClient* speechInputClient;
     NotificationPresenter* notificationClient;
-    UserMediaClient* userMediaClient;
   };
 
   Page(PageClients&);
@@ -215,9 +213,6 @@ class Page {
 #endif
 #if ENABLE(INPUT_SPEECH)
   SpeechInput* speechInput();
-#endif
-#if ENABLE(MEDIA_STREAM)
-  UserMediaClient* userMediaClient() const { return m_userMediaClient; }
 #endif
   ScrollingCoordinator* scrollingCoordinator();
 
@@ -442,9 +437,6 @@ class Page {
 #if ENABLE(INPUT_SPEECH)
   SpeechInputClient* m_speechInputClient;
   OwnPtr<SpeechInput> m_speechInput;
-#endif
-#if ENABLE(MEDIA_STREAM)
-  UserMediaClient* m_userMediaClient;
 #endif
   RefPtr<ScrollingCoordinator> m_scrollingCoordinator;
 

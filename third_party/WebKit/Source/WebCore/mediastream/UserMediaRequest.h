@@ -44,14 +44,14 @@
 
 namespace WebCore {
 
-class UserMediaClient;
+class UserMediaController;
 
 class UserMediaRequest : public MediaStreamSourcesQueryClient,
                          public ContextDestructionObserver {
  public:
   static PassRefPtr<UserMediaRequest> create(
       ScriptExecutionContext*,
-      UserMediaClient*,
+      UserMediaController*,
       const String& options,
       PassRefPtr<NavigatorUserMediaSuccessCallback>,
       PassRefPtr<NavigatorUserMediaErrorCallback>);
@@ -85,7 +85,7 @@ class UserMediaRequest : public MediaStreamSourcesQueryClient,
 
  private:
   UserMediaRequest(ScriptExecutionContext*,
-                   UserMediaClient*,
+                   UserMediaController*,
                    const String& options,
                    PassRefPtr<NavigatorUserMediaSuccessCallback>,
                    PassRefPtr<NavigatorUserMediaErrorCallback>);
@@ -98,7 +98,7 @@ class UserMediaRequest : public MediaStreamSourcesQueryClient,
   bool m_cameraPreferenceUser;
   bool m_cameraPreferenceEnvironment;
 
-  UserMediaClient* m_client;
+  UserMediaController* m_controller;
 
   RefPtr<NavigatorUserMediaSuccessCallback> m_successCallback;
   RefPtr<NavigatorUserMediaErrorCallback> m_errorCallback;

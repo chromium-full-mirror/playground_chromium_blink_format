@@ -36,18 +36,18 @@
 
 #include "LocalMediaStream.h"
 #include "SpaceSplitString.h"
-#include "UserMediaClient.h"
+#include "UserMediaController.h"
 
 namespace WebCore {
 
 PassRefPtr<UserMediaRequest> UserMediaRequest::create(
     ScriptExecutionContext* context,
-    UserMediaClient* client,
+    UserMediaController* controller,
     const String& options,
     PassRefPtr<NavigatorUserMediaSuccessCallback> successCallback,
     PassRefPtr<NavigatorUserMediaErrorCallback> errorCallback) {
   RefPtr<UserMediaRequest> request = adoptRef(new UserMediaRequest(
-      context, client, options, successCallback, errorCallback));
+      context, controller, options, successCallback, errorCallback));
   if (!request->audio() && !request->video())
     return 0;
 
@@ -56,7 +56,7 @@ PassRefPtr<UserMediaRequest> UserMediaRequest::create(
 
 UserMediaRequest::UserMediaRequest(
     ScriptExecutionContext* context,
-    UserMediaClient* client,
+    UserMediaController* controller,
     const String& options,
     PassRefPtr<NavigatorUserMediaSuccessCallback> successCallback,
     PassRefPtr<NavigatorUserMediaErrorCallback> errorCallback)
@@ -65,7 +65,7 @@ UserMediaRequest::UserMediaRequest(
       m_video(false),
       m_cameraPreferenceUser(false),
       m_cameraPreferenceEnvironment(false),
-      m_client(client),
+      m_controller(controller),
       m_successCallback(successCallback),
       m_errorCallback(errorCallback) {
   parseOptions(options);
@@ -80,8 +80,8 @@ void UserMediaRequest::start() {
 void UserMediaRequest::didCompleteQuery(
     const MediaStreamSourceVector& audioSources,
     const MediaStreamSourceVector& videoSources) {
-  if (m_client)
-    m_client->requestUserMedia(this, audioSources, videoSources);
+  if (m_controller)
+    m_controller->requestUserMedia(this, audioSources, videoSources);
 }
 
 void UserMediaRequest::succeed(const MediaStreamSourceVector& audioSources,
@@ -106,9 +106,9 @@ void UserMediaRequest::fail() {
 }
 
 void UserMediaRequest::contextDestroyed() {
-  if (m_client) {
-    m_client->cancelUserMediaRequest(this);
-    m_client = 0;
+  if (m_controller) {
+    m_controller->cancelUserMediaRequest(this);
+    m_controller = 0;
   }
 
   ContextDestructionObserver::contextDestroyed();

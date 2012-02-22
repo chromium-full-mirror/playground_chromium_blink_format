@@ -84,10 +84,6 @@
 #include "GeolocationController.h"
 #endif
 
-#if ENABLE(MEDIA_STREAM)
-#include "UserMediaClient.h"
-#endif
-
 namespace WebCore {
 
 static HashSet<Page*>* allPages;
@@ -160,10 +156,6 @@ Page::Page(PageClients& pageClients)
       ,
       m_speechInputClient(pageClients.speechInputClient)
 #endif
-#if ENABLE(MEDIA_STREAM)
-      ,
-      m_userMediaClient(pageClients.userMediaClient)
-#endif
       ,
       m_settings(Settings::create(this)),
       m_progress(ProgressTracker::create()),
@@ -225,11 +217,6 @@ Page::~Page() {
 
 #if ENABLE(INSPECTOR)
   m_inspectorController->inspectedPageDestroyed();
-#endif
-
-#if ENABLE(MEDIA_STREAM)
-  if (m_userMediaClient)
-    m_userMediaClient->pageDestroyed();
 #endif
 
   if (m_scrollingCoordinator)
@@ -1102,8 +1089,7 @@ Page::PageClients::PageClients()
       inspectorClient(0),
       geolocationClient(0),
       speechInputClient(0),
-      notificationClient(0),
-      userMediaClient(0) {}
+      notificationClient(0) {}
 
 Page::PageClients::~PageClients() {}
 

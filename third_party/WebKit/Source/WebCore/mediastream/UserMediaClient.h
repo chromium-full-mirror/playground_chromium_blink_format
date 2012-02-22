@@ -38,6 +38,8 @@
 
 namespace WebCore {
 
+class Page;
+
 class UserMediaClient {
  public:
   virtual void pageDestroyed() = 0;
@@ -51,6 +53,8 @@ class UserMediaClient {
  protected:
   virtual ~UserMediaClient() {}
 };
+
+void provideUserMediaTo(Page*, UserMediaClient*);
 
 }  // namespace WebCore
 

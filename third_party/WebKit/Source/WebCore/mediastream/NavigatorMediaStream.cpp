@@ -35,6 +35,7 @@
 #include "NavigatorUserMediaErrorCallback.h"
 #include "NavigatorUserMediaSuccessCallback.h"
 #include "Page.h"
+#include "UserMediaController.h"
 #include "UserMediaRequest.h"
 
 namespace WebCore {
@@ -52,16 +53,15 @@ void NavigatorMediaStream::webkitGetUserMedia(
   if (!successCallback)
     return;
 
-  Frame* frame = navigator->frame();
-  if (!frame)
+  UserMediaController* userMedia =
+      UserMediaController::from(navigator->frame());
+  if (!userMedia) {
+    ec = NOT_SUPPORTED_ERR;
     return;
-
-  Page* page = frame->page();
-  if (!page)
-    return;
+  }
 
   RefPtr<UserMediaRequest> request =
-      UserMediaRequest::create(frame->document(), page->userMediaClient(),
+      UserMediaRequest::create(navigator->frame()->document(), userMedia,
                                options, successCallback, errorCallback);
   if (!request) {
     ec = NOT_SUPPORTED_ERR;
