@@ -806,6 +806,9 @@ void RenderBoxModelObject::paintFillLayerExtended(
   }
 
   GraphicsContextStateSaver backgroundClipStateSaver(*context, false);
+  OwnPtr<ImageBuffer> maskImage;
+  IntRect maskRect;
+
   if (bgLayer->clip() == PaddingFillBox || bgLayer->clip() == ContentFillBox) {
     // Clip to the padding or content boxes as necessary.
     bool includePadding = bgLayer->clip() == ContentFillBox;
@@ -827,12 +830,11 @@ void RenderBoxModelObject::paintFillLayerExtended(
     // what we need
     // to actually render, so we should intersect the dirty rect with the border
     // box of the background.
-    IntRect maskRect = pixelSnappedIntRect(rect);
+    maskRect = pixelSnappedIntRect(rect);
     maskRect.intersect(paintInfo.rect);
 
     // Now create the mask.
-    OwnPtr<ImageBuffer> maskImage =
-        context->createCompatibleBuffer(maskRect.size());
+    maskImage = context->createCompatibleBuffer(maskRect.size());
     if (!maskImage)
       return;
 
@@ -857,7 +859,8 @@ void RenderBoxModelObject::paintFillLayerExtended(
 
     // The mask has been created.  Now we just need to clip to it.
     backgroundClipStateSaver.save();
-    context->clipToImageBuffer(maskImage.get(), maskRect);
+    context->clip(maskRect);
+    context->beginTransparencyLayer(1);
   }
 
   // Only fill with a base color (e.g., white) if we're the root document, since
@@ -954,6 +957,12 @@ void RenderBoxModelObject::paintFillLayerExtended(
                               geometry.tileSize(), compositeOp,
                               useLowQualityScaling);
     }
+  }
+
+  if (bgLayer->clip() == TextFillBox) {
+    context->drawImageBuffer(maskImage.get(), ColorSpaceDeviceRGB, maskRect,
+                             CompositeDestinationIn);
+    context->endTransparencyLayer();
   }
 }
 
