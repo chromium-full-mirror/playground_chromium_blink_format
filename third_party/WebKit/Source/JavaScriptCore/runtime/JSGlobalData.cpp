@@ -173,7 +173,8 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       ,
       m_isInitializingObject(false)
 #endif
-{
+      ,
+      m_inDefineOwnProperty(false) {
   interpreter = new Interpreter;
 
   // Need to be careful to keep everything consistent here
