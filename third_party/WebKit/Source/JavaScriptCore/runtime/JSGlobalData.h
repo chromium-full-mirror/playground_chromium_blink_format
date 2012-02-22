@@ -330,6 +330,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
     m_##type##ArrayDescriptor = descriptor;                                   \
   }                                                                           \
   const TypedArrayDescriptor& type##ArrayDescriptor() const {                 \
+    ASSERT(m_##type##ArrayDescriptor.m_classInfo);                            \
     return m_##type##ArrayDescriptor;                                         \
   }
 
