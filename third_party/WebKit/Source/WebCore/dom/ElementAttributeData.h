@@ -75,6 +75,9 @@ class ElementAttributeData {
   void removeAttribute(const QualifiedName&, Element*);
   void removeAttribute(size_t index, Element*);
 
+  bool hasID() const { return !m_idForStyleResolution.isNull(); }
+  bool hasClass() const { return !m_classNames.isNull(); }
+
  private:
   friend class Element;
   friend class NamedNodeMap;

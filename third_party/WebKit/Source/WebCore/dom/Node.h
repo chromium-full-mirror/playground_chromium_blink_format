@@ -92,7 +92,7 @@ class HTMLPropertiesCollection;
 
 typedef int ExceptionCode;
 
-const int nodeStyleChangeShift = 25;
+const int nodeStyleChangeShift = 23;
 
 // SyntheticStyleChange means that we need to go through the entire style change
 // logic even though
@@ -335,8 +335,9 @@ class Node : public EventTarget,
 
   bool attributeStyleDirty() const { return getFlag(AttributeStyleDirtyFlag); }
   bool hasName() const { return getFlag(HasNameFlag); }
-  bool hasID() const { return getFlag(HasIDFlag); }
-  bool hasClass() const { return getFlag(HasClassFlag); }
+  bool hasID() const;
+  bool hasClass() const;
+
   bool active() const { return getFlag(IsActiveFlag); }
   bool inActiveChain() const { return getFlag(InActiveChainFlag); }
   bool inDetach() const { return getFlag(InDetachFlag); }
@@ -357,8 +358,6 @@ class Node : public EventTarget,
   void clearAttributeStyleDirty() { clearFlag(AttributeStyleDirtyFlag); }
 
   void setHasName(bool f) { setFlag(f, HasNameFlag); }
-  void setHasID(bool f) { setFlag(f, HasIDFlag); }
-  void setHasClass(bool f) { setFlag(f, HasClassFlag); }
   void setChildNeedsStyleRecalc() { setFlag(ChildNeedsStyleRecalcFlag); }
   void clearChildNeedsStyleRecalc() { clearFlag(ChildNeedsStyleRecalcFlag); }
   void setInDocument() { setFlag(InDocumentFlag); }
@@ -748,38 +747,36 @@ class Node : public EventTarget,
     IsStyledElementFlag = 1 << 4,
     IsHTMLFlag = 1 << 5,
     IsSVGFlag = 1 << 6,
-    HasIDFlag = 1 << 7,
-    HasClassFlag = 1 << 8,
-    IsAttachedFlag = 1 << 9,
-    ChildNeedsStyleRecalcFlag = 1 << 10,
-    InDocumentFlag = 1 << 11,
-    IsLinkFlag = 1 << 12,
-    IsActiveFlag = 1 << 13,
-    IsHoveredFlag = 1 << 14,
-    InActiveChainFlag = 1 << 15,
-    InDetachFlag = 1 << 16,
-    HasRareDataFlag = 1 << 17,
-    IsShadowRootOrSVGShadowRootFlag = 1 << 18,
+    IsAttachedFlag = 1 << 7,
+    ChildNeedsStyleRecalcFlag = 1 << 8,
+    InDocumentFlag = 1 << 9,
+    IsLinkFlag = 1 << 10,
+    IsActiveFlag = 1 << 11,
+    IsHoveredFlag = 1 << 12,
+    InActiveChainFlag = 1 << 13,
+    InDetachFlag = 1 << 14,
+    HasRareDataFlag = 1 << 15,
+    IsShadowRootOrSVGShadowRootFlag = 1 << 16,
 
     // These bits are used by derived classes, pulled up here so they can
     // be stored in the same memory word as the Node bits above.
-    IsParsingChildrenFinishedFlag = 1 << 19,      // Element
-    IsStyleAttributeValidFlag = 1 << 20,          // StyledElement
-    IsSynchronizingStyleAttributeFlag = 1 << 21,  // StyledElement
+    IsParsingChildrenFinishedFlag = 1 << 17,      // Element
+    IsStyleAttributeValidFlag = 1 << 18,          // StyledElement
+    IsSynchronizingStyleAttributeFlag = 1 << 19,  // StyledElement
 #if ENABLE(SVG)
-    AreSVGAttributesValidFlag = 1 << 22,         // Element
-    IsSynchronizingSVGAttributesFlag = 1 << 23,  // SVGElement
-    HasSVGRareDataFlag = 1 << 24,                // SVGElement
+    AreSVGAttributesValidFlag = 1 << 20,         // Element
+    IsSynchronizingSVGAttributesFlag = 1 << 21,  // SVGElement
+    HasSVGRareDataFlag = 1 << 22,                // SVGElement
 #endif
 
     StyleChangeMask =
         1 << nodeStyleChangeShift | 1 << (nodeStyleChangeShift + 1),
 
-    SelfOrAncestorHasDirAutoFlag = 1 << 27,
-    HasCustomWillOrDidRecalcStyleFlag = 1 << 28,
-    HasCustomStyleForRendererFlag = 1 << 29,
+    SelfOrAncestorHasDirAutoFlag = 1 << 25,
+    HasCustomWillOrDidRecalcStyleFlag = 1 << 26,
+    HasCustomStyleForRendererFlag = 1 << 27,
 
-    HasNameFlag = 1 << 30,
+    HasNameFlag = 1 << 28,
 
     AttributeStyleDirtyFlag = 1 << 31,
 
@@ -792,7 +789,7 @@ class Node : public EventTarget,
 #endif
   };
 
-  // 1 bit remaining
+  // 3 bits remaining
 
   bool getFlag(NodeFlags mask) const { return m_nodeFlags & mask; }
   void setFlag(bool f, NodeFlags mask) const {
