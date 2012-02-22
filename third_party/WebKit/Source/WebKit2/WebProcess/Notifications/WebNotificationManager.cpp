@@ -114,13 +114,9 @@ bool WebNotificationManager::show(Notification* notification, WebPage* page) {
   m_notificationIDMap.set(notificationID, notification);
 
   NotificationContextMap::iterator it =
-      m_notificationContextMap.find(notification->scriptExecutionContext());
-  if (it == m_notificationContextMap.end()) {
-    pair<NotificationContextMap::iterator, bool> addedPair =
-        m_notificationContextMap.add(notification->scriptExecutionContext(),
-                                     Vector<uint64_t>());
-    it = addedPair.first;
-  }
+      m_notificationContextMap
+          .add(notification->scriptExecutionContext(), Vector<uint64_t>())
+          .first;
   it->second.append(notificationID);
 
   m_process->connection()->send(
