@@ -35,6 +35,7 @@
 #include "IDBKeyRange.h"
 #include "IDBObjectStore.h"
 #include "IDBRequest.h"
+#include "IDBTracing.h"
 #include "IDBTransaction.h"
 
 namespace WebCore {
@@ -58,6 +59,7 @@ PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
                                             PassRefPtr<IDBKeyRange> keyRange,
                                             unsigned short direction,
                                             ExceptionCode& ec) {
+  IDB_TRACE("IDBIndex::openCursor");
   if (direction != IDBCursor::NEXT &&
       direction != IDBCursor::NEXT_NO_DUPLICATE &&
       direction != IDBCursor::PREV &&
@@ -83,6 +85,7 @@ PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
 PassRefPtr<IDBRequest> IDBIndex::count(ScriptExecutionContext* context,
                                        PassRefPtr<IDBKeyRange> keyRange,
                                        ExceptionCode& ec) {
+  IDB_TRACE("IDBIndex::count");
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_backend->count(keyRange, request, m_transaction->backend(), ec);
@@ -97,6 +100,7 @@ PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
                                                PassRefPtr<IDBKeyRange> keyRange,
                                                unsigned short direction,
                                                ExceptionCode& ec) {
+  IDB_TRACE("IDBIndex::openKeyCursor");
   if (direction != IDBCursor::NEXT &&
       direction != IDBCursor::NEXT_NO_DUPLICATE &&
       direction != IDBCursor::PREV &&
@@ -122,6 +126,7 @@ PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
 PassRefPtr<IDBRequest> IDBIndex::get(ScriptExecutionContext* context,
                                      PassRefPtr<IDBKey> key,
                                      ExceptionCode& ec) {
+  IDB_TRACE("IDBIndex::get");
   if (key && (key->type() == IDBKey::InvalidType)) {
     ec = IDBDatabaseException::DATA_ERR;
     return 0;
@@ -140,6 +145,7 @@ PassRefPtr<IDBRequest> IDBIndex::get(ScriptExecutionContext* context,
 PassRefPtr<IDBRequest> IDBIndex::getKey(ScriptExecutionContext* context,
                                         PassRefPtr<IDBKey> key,
                                         ExceptionCode& ec) {
+  IDB_TRACE("IDBIndex::getKey");
   if (key && (key->type() == IDBKey::InvalidType)) {
     ec = IDBDatabaseException::DATA_ERR;
     return 0;

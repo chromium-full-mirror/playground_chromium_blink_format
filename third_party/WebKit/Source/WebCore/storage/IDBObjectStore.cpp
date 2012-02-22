@@ -35,6 +35,7 @@
 #include "IDBKey.h"
 #include "IDBKeyPath.h"
 #include "IDBKeyRange.h"
+#include "IDBTracing.h"
 #include "IDBTransaction.h"
 #include "SerializedScriptValue.h"
 #include <wtf/UnusedParam.h>
@@ -54,24 +55,29 @@ IDBObjectStore::IDBObjectStore(
 }
 
 String IDBObjectStore::name() const {
+  IDB_TRACE("IDBObjectStore::name");
   return m_backend->name();
 }
 
 String IDBObjectStore::keyPath() const {
+  IDB_TRACE("IDBObjectStore::keyPath");
   return m_backend->keyPath();
 }
 
 PassRefPtr<DOMStringList> IDBObjectStore::indexNames() const {
+  IDB_TRACE("IDBObjectStore::indexNames");
   return m_backend->indexNames();
 }
 
 IDBTransaction* IDBObjectStore::transaction() const {
+  IDB_TRACE("IDBObjectStore::transaction");
   return m_transaction.get();
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
                                            PassRefPtr<IDBKey> key,
                                            ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStore::get");
   if (key && (key->type() == IDBKey::InvalidType)) {
     ec = IDBDatabaseException::DATA_ERR;
     return 0;
@@ -92,6 +98,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::add(
     PassRefPtr<SerializedScriptValue> value,
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStore::add");
   if (key && (key->type() == IDBKey::InvalidType)) {
     ec = IDBDatabaseException::DATA_ERR;
     return 0;
@@ -113,6 +120,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
     PassRefPtr<SerializedScriptValue> value,
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStore::put");
   if (key && (key->type() == IDBKey::InvalidType)) {
     ec = IDBDatabaseException::DATA_ERR;
     return 0;
@@ -152,6 +160,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
     ScriptExecutionContext* context,
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStore::delete");
   if (!key || !key->valid()) {
     ec = IDBDatabaseException::DATA_ERR;
     return 0;
@@ -169,6 +178,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
 
 PassRefPtr<IDBRequest> IDBObjectStore::clear(ScriptExecutionContext* context,
                                              ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStore::clear");
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_backend->clear(request, m_transaction->backend(), ec);
@@ -183,6 +193,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
                                                  const String& keyPath,
                                                  const OptionsObject& options,
                                                  ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStore::createIndex");
   if (!IDBIsValidKeyPath(keyPath)) {
     ec = IDBDatabaseException::NON_TRANSIENT_ERR;
     return 0;
@@ -211,6 +222,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
 
 PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
                                            ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStore::index");
   if (m_transaction->finished()) {
     ec = IDBDatabaseException::NOT_ALLOWED_ERR;
     return 0;
@@ -241,6 +253,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
     PassRefPtr<IDBKeyRange> range,
     unsigned short direction,
     ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStore::openCursor");
   if (direction != IDBCursor::NEXT &&
       direction != IDBCursor::NEXT_NO_DUPLICATE &&
       direction != IDBCursor::PREV &&
@@ -266,6 +279,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
 PassRefPtr<IDBRequest> IDBObjectStore::count(ScriptExecutionContext* context,
                                              PassRefPtr<IDBKeyRange> range,
                                              ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStore::count");
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_backend->count(range, request, m_transaction->backend(), ec);

@@ -41,6 +41,7 @@
 #include "IDBKeyPath.h"
 #include "IDBKeyPathBackendImpl.h"
 #include "IDBKeyRange.h"
+#include "IDBTracing.h"
 #include "IDBTransactionBackendInterface.h"
 #include "ScriptExecutionContext.h"
 
@@ -91,6 +92,7 @@ void IDBObjectStoreBackendImpl::get(PassRefPtr<IDBKey> prpKey,
                                     PassRefPtr<IDBCallbacks> prpCallbacks,
                                     IDBTransactionBackendInterface* transaction,
                                     ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::get");
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBKey> key = prpKey;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
@@ -105,6 +107,7 @@ void IDBObjectStoreBackendImpl::getInternal(
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBKey> key,
     PassRefPtr<IDBCallbacks> callbacks) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::getInternal");
   String wireData = objectStore->m_backingStore->getObjectStoreRecord(
       objectStore->m_databaseId, objectStore->id(), *key);
   if (wireData.isNull()) {
@@ -117,6 +120,7 @@ void IDBObjectStoreBackendImpl::getInternal(
 
 static PassRefPtr<IDBKey> fetchKeyFromKeyPath(SerializedScriptValue* value,
                                               const String& keyPath) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::fetchKeyFromKeyPath");
   Vector<RefPtr<SerializedScriptValue>> values;
   values.append(value);
   Vector<RefPtr<IDBKey>> keys;
@@ -132,6 +136,7 @@ static PassRefPtr<SerializedScriptValue> injectKeyIntoKeyPath(
     PassRefPtr<IDBKey> key,
     PassRefPtr<SerializedScriptValue> value,
     const String& keyPath) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::injectKeyIntoKeyPath");
   return IDBKeyPathBackendImpl::injectIDBKeyIntoSerializedValue(key, value,
                                                                 keyPath);
 }
@@ -143,6 +148,7 @@ void IDBObjectStoreBackendImpl::put(
     PassRefPtr<IDBCallbacks> prpCallbacks,
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::put");
   if (transactionPtr->mode() == IDBTransaction::READ_ONLY) {
     ec = IDBDatabaseException::READ_ONLY_ERR;
     return;
@@ -240,6 +246,7 @@ void IDBObjectStoreBackendImpl::putInternal(
     PutMode putMode,
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<IDBTransactionBackendInterface> transaction) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::putInternal");
   RefPtr<SerializedScriptValue> value = prpValue;
   RefPtr<IDBKey> key = prpKey;
 
@@ -414,6 +421,7 @@ void IDBObjectStoreBackendImpl::deleteFunction(
     PassRefPtr<IDBCallbacks> prpCallbacks,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::delete");
   RefPtr<IDBKey> key = prpKey;
   if (!key || !key->valid()) {
     ec = IDBDatabaseException::DATA_ERR;
@@ -432,6 +440,7 @@ void IDBObjectStoreBackendImpl::deleteFunction(
     PassRefPtr<IDBCallbacks> prpCallbacks,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::delete");
   if (transaction->mode() == IDBTransaction::READ_ONLY) {
     ec = IDBDatabaseException::READ_ONLY_ERR;
     return;
@@ -452,6 +461,7 @@ void IDBObjectStoreBackendImpl::deleteInternal(
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBKeyRange> keyRange,
     PassRefPtr<IDBCallbacks> callbacks) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::deleteInternal");
   RefPtr<IDBBackingStore::ObjectStoreRecordIdentifier> recordIdentifier;
 
   RefPtr<IDBBackingStore::Cursor> backingStoreCursor =
@@ -489,6 +499,7 @@ void IDBObjectStoreBackendImpl::clear(
     PassRefPtr<IDBCallbacks> prpCallbacks,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::clear");
   if (transaction->mode() == IDBTransaction::READ_ONLY) {
     ec = IDBDatabaseException::READ_ONLY_ERR;
     return;
@@ -697,6 +708,7 @@ void IDBObjectStoreBackendImpl::openCursor(
     PassRefPtr<IDBCallbacks> prpCallbacks,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::openCursor");
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBKeyRange> range = prpRange;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
@@ -715,6 +727,7 @@ void IDBObjectStoreBackendImpl::openCursorInternal(
     unsigned short tmpDirection,
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<IDBTransactionBackendInterface> transaction) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::openCursorInternal");
   IDBCursor::Direction direction =
       static_cast<IDBCursor::Direction>(tmpDirection);
 
@@ -738,6 +751,7 @@ void IDBObjectStoreBackendImpl::count(
     PassRefPtr<IDBCallbacks> callbacks,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::count");
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBObjectStoreBackendImpl::countInternal, this,
                              range, callbacks, transaction)))
@@ -750,6 +764,7 @@ void IDBObjectStoreBackendImpl::countInternal(
     PassRefPtr<IDBKeyRange> range,
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<IDBTransactionBackendInterface> transaction) {
+  IDB_TRACE("IDBObjectStoreBackendImpl::countInternal");
   uint32_t count = 0;
   RefPtr<IDBBackingStore::Cursor> backingStoreCursor =
       objectStore->m_backingStore->openObjectStoreCursor(
