@@ -290,6 +290,7 @@ void WebSettingsImpl::setEditingBehavior(EditingBehavior behavior) {
 
 void WebSettingsImpl::setAcceleratedCompositingEnabled(bool enabled) {
   m_settings->setAcceleratedCompositingEnabled(enabled);
+  m_settings->setScrollingCoordinatorEnabled(enabled);
 }
 
 void WebSettingsImpl::setForceCompositingMode(bool enabled) {
