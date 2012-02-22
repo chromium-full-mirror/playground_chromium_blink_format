@@ -708,6 +708,7 @@ WebDeviceOrientationClient* WebViewHost::deviceOrientationClient() {
   return deviceOrientationClientMock();
 }
 
+#if ENABLE(MEDIA_STREAM)
 WebUserMediaClient* WebViewHost::userMediaClient() {
   return userMediaClientMock();
 }
@@ -717,6 +718,7 @@ WebUserMediaClientMock* WebViewHost::userMediaClientMock() {
     m_userMediaClientMock = WebUserMediaClientMock::create();
   return m_userMediaClientMock.get();
 }
+#endif
 
 // WebWidgetClient -----------------------------------------------------------
 
@@ -909,8 +911,12 @@ WebPlugin* WebViewHost::createPlugin(WebFrame* frame,
 
 WebMediaPlayer* WebViewHost::createMediaPlayer(WebFrame* frame,
                                                WebMediaPlayerClient* client) {
+#if ENABLE(MEDIA_STREAM)
   return webkit_support::CreateMediaPlayer(frame, client,
                                            testMediaStreamClient());
+#else
+  return webkit_support::CreateMediaPlayer(frame, client);
+#endif
 }
 
 WebApplicationCacheHost* WebViewHost::createApplicationCacheHost(
@@ -1615,6 +1621,7 @@ void WebViewHost::exitFullScreenNow() {
   webView()->didExitFullScreen();
 }
 
+#if ENABLE(MEDIA_STREAM)
 webkit_support::MediaStreamUtil* WebViewHost::mediaStreamUtil() {
   return userMediaClientMock();
 }
@@ -1625,6 +1632,7 @@ webkit_support::TestMediaStreamClient* WebViewHost::testMediaStreamClient() {
         adoptPtr(new webkit_support::TestMediaStreamClient(mediaStreamUtil()));
   return m_testMediaStreamClient.get();
 }
+#endif
 
 // Painting functions ---------------------------------------------------------
 
