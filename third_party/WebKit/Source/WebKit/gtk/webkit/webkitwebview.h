@@ -183,11 +183,11 @@ struct _WebKitWebViewClass {
   void (*undo)(WebKitWebView* web_view);
   void (*redo)(WebKitWebView* web_view);
   gboolean (*should_allow_editing_action)(WebKitWebView* web_view);
+  gboolean (*entering_fullscreen)(WebKitWebView* web_view);
+  gboolean (*leaving_fullscreen)(WebKitWebView* web_view);
 
   /* Padding for future expansion */
   void (*_webkit_reserved0)(void);
-  void (*_webkit_reserved1)(void);
-  void (*_webkit_reserved2)(void);
 };
 
 WEBKIT_API GType webkit_web_view_get_type(void);
