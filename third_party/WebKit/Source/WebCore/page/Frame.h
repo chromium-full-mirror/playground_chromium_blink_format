@@ -358,7 +358,6 @@ inline Page* Frame::page() const {
 }
 
 inline void Frame::detachFromPage() {
-  willDetachPage();
   m_page = 0;
 }
 
