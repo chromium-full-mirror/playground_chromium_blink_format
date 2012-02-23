@@ -53,8 +53,6 @@
 #include "MediaCanStartListener.h"
 #include "Navigator.h"
 #include "NetworkStateNotifier.h"
-#include "NotificationController.h"
-#include "NotificationPresenter.h"
 #include "PageGroup.h"
 #include "PluginData.h"
 #include "PluginView.h"
@@ -72,6 +70,7 @@
 #include "StorageArea.h"
 #include "StorageNamespace.h"
 #include "TextResourceDecoder.h"
+#include "VoidCallback.h"
 #include "Widget.h"
 #include <wtf/HashMap.h>
 #include <wtf/RefCountedLeakCounter.h>
@@ -140,11 +139,6 @@ Page::Page(PageClients& pageClients)
       ,
       m_geolocationController(
           GeolocationController::create(this, pageClients.geolocationClient))
-#endif
-#if ENABLE(NOTIFICATIONS)
-      ,
-      m_notificationController(
-          NotificationController::create(this, pageClients.notificationClient))
 #endif
 #if ENABLE(POINTER_LOCK)
       ,
@@ -1075,8 +1069,7 @@ Page::PageClients::PageClients()
       editorClient(0),
       dragClient(0),
       inspectorClient(0),
-      geolocationClient(0),
-      notificationClient(0) {}
+      geolocationClient(0) {}
 
 Page::PageClients::~PageClients() {}
 

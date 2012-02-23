@@ -71,8 +71,6 @@ class InspectorClient;
 class InspectorController;
 class MediaCanStartListener;
 class Node;
-class NotificationController;
-class NotificationPresenter;
 class PageGroup;
 class PluginData;
 class PointerLockController;
@@ -85,9 +83,6 @@ class ScrollableArea;
 class ScrollingCoordinator;
 class Settings;
 class StorageNamespace;
-#if ENABLE(NOTIFICATIONS)
-class NotificationPresenter;
-#endif
 
 typedef uint64_t LinkHash;
 
@@ -119,7 +114,6 @@ class Page {
     InspectorClient* inspectorClient;
     GeolocationClient* geolocationClient;
     RefPtr<BackForwardList> backForwardClient;
-    NotificationPresenter* notificationClient;
   };
 
   Page(PageClients&);
@@ -196,11 +190,6 @@ class Page {
 #if ENABLE(CLIENT_BASED_GEOLOCATION)
   GeolocationController* geolocationController() const {
     return m_geolocationController.get();
-  }
-#endif
-#if ENABLE(NOTIFICATIONS)
-  NotificationController* notificationController() const {
-    return m_notificationController.get();
   }
 #endif
 #if ENABLE(POINTER_LOCK)
@@ -423,9 +412,6 @@ class Page {
 #if ENABLE(CLIENT_BASED_GEOLOCATION)
   OwnPtr<GeolocationController> m_geolocationController;
 #endif
-#if ENABLE(NOTIFICATIONS)
-  OwnPtr<NotificationController> m_notificationController;
-#endif
 #if ENABLE(POINTER_LOCK)
   OwnPtr<PointerLockController> m_pointerLockController;
 #endif
@@ -478,10 +464,6 @@ class Page {
   bool m_canStartMedia;
 
   RefPtr<StorageNamespace> m_sessionStorage;
-
-#if ENABLE(NOTIFICATIONS)
-  NotificationPresenter* m_notificationPresenter;
-#endif
 
   ViewMode m_viewMode;
 
