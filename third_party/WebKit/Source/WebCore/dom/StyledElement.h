@@ -49,7 +49,7 @@ class StyledElement : public Element {
 
   // Unlike StylePropertySet setters, these implement invalidation.
   bool setInlineStyleProperty(int propertyID,
-                              int value,
+                              int identifier,
                               bool important = false);
   bool setInlineStyleProperty(int propertyID,
                               double value,
@@ -83,7 +83,7 @@ class StyledElement : public Element {
 
   void addPropertyToAttributeStyle(StylePropertySet*,
                                    int propertyID,
-                                   int value);
+                                   int identifier);
   void addPropertyToAttributeStyle(StylePropertySet*,
                                    int propertyID,
                                    double value,
@@ -125,21 +125,6 @@ inline StylePropertySet* StyledElement::attributeStyle() {
   if (attributeStyleDirty())
     updateAttributeStyle();
   return attributeData() ? attributeData()->attributeStyle() : 0;
-}
-
-inline void StyledElement::addPropertyToAttributeStyle(StylePropertySet* style,
-                                                       int propertyID,
-                                                       int value) {
-  style->setProperty(propertyID, value, false, document()->elementSheet());
-}
-
-inline void StyledElement::addPropertyToAttributeStyle(
-    StylePropertySet* style,
-    int propertyID,
-    double value,
-    CSSPrimitiveValue::UnitTypes unit) {
-  style->setProperty(propertyID, value, unit, false,
-                     document()->elementSheet());
 }
 
 inline void StyledElement::addPropertyToAttributeStyle(StylePropertySet* style,

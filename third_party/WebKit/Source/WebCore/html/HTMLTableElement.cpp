@@ -350,14 +350,7 @@ void HTMLTableElement::collectStyleForAttribute(Attribute* attr,
     bool borderLeft;
     if (getBordersFromFrameAttributeValue(attr->value(), borderTop, borderRight,
                                           borderBottom, borderLeft)) {
-      addPropertyToAttributeStyle(style, CSSPropertyBorderTopWidth,
-                                  CSSValueThin);
-      addPropertyToAttributeStyle(style, CSSPropertyBorderBottomWidth,
-                                  CSSValueThin);
-      addPropertyToAttributeStyle(style, CSSPropertyBorderLeftWidth,
-                                  CSSValueThin);
-      addPropertyToAttributeStyle(style, CSSPropertyBorderRightWidth,
-                                  CSSValueThin);
+      addPropertyToAttributeStyle(style, CSSPropertyBorderWidth, CSSValueThin);
       addPropertyToAttributeStyle(style, CSSPropertyBorderTopStyle,
                                   borderTop ? CSSValueSolid : CSSValueHidden);
       addPropertyToAttributeStyle(

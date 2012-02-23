@@ -82,11 +82,6 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
                    int value,
                    bool important = false,
                    CSSStyleSheet* contextStyleSheet = 0);
-  bool setProperty(int propertyID,
-                   double value,
-                   CSSPrimitiveValue::UnitTypes,
-                   bool important = false,
-                   CSSStyleSheet* contextStyleSheet = 0);
   void setProperty(const CSSProperty&, CSSProperty* slot = 0);
 
   bool removeProperty(int propertyID, String* returnText = 0);
