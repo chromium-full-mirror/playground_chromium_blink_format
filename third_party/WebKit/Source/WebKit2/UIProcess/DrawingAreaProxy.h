@@ -105,7 +105,8 @@ class DrawingAreaProxy {
       const WebCore::IntRect& visibleContentsRect,
       float scale) {}
   virtual void setVisibleContentRectTrajectoryVector(
-      const WebCore::FloatPoint&) {}
+      const WebCore::IntRect& visibleContentsRect,
+      const WebCore::FloatPoint& trajectoryVector) {}
   virtual void createTileForLayer(int layerID,
                                   int tileID,
                                   const WebKit::UpdateInfo&) {}

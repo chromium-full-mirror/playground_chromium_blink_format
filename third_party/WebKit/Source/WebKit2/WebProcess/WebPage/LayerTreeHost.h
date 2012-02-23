@@ -85,6 +85,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   virtual void setVisibleContentRectAndScale(const WebCore::IntRect&,
                                              float scale) {}
   virtual void setVisibleContentRectTrajectoryVector(
+      const WebCore::IntRect&,
       const WebCore::FloatPoint&) {}
   virtual void setVisibleContentRectForLayer(int layerID,
                                              const WebCore::IntRect&) {}

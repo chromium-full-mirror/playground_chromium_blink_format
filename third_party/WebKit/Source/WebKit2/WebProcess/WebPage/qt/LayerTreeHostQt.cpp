@@ -426,8 +426,6 @@ WebCore::IntRect LayerTreeHostQt::visibleContentsRect() const {
 
 void LayerTreeHostQt::setVisibleContentRectAndScale(const IntRect& rect,
                                                     float scale) {
-  if (rect == m_visibleContentsRect && scale == m_contentsScale)
-    return;
   m_visibleContentsRect = rect;
   m_contentsScale = scale;
 
@@ -442,9 +440,14 @@ void LayerTreeHostQt::setVisibleContentRectAndScale(const IntRect& rect,
 }
 
 void LayerTreeHostQt::setVisibleContentRectTrajectoryVector(
+    const IntRect& rect,
     const FloatPoint& trajectoryVector) {
+  m_visibleContentsRect = rect;
+
   toWebGraphicsLayer(m_nonCompositedContentLayer.get())
       ->setVisibleContentRectTrajectoryVector(trajectoryVector);
+
+  scheduleLayerFlush();
 }
 
 void LayerTreeHostQt::renderNextFrame() {

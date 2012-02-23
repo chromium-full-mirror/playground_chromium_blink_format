@@ -580,10 +580,11 @@ void LayerTreeHostProxy::destroyDirectlyCompositedImage(int64_t key) {
 }
 
 void LayerTreeHostProxy::setVisibleContentRectTrajectoryVector(
+    const IntRect& rect,
     const FloatPoint& trajectoryVector) {
   m_drawingAreaProxy->page()->process()->send(
       Messages::LayerTreeHost::SetVisibleContentRectTrajectoryVector(
-          trajectoryVector),
+          rect, trajectoryVector),
       m_drawingAreaProxy->page()->pageID());
 }
 

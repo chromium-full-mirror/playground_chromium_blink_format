@@ -90,6 +90,7 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
       const WebCore::IntRect& visibleContentsRect,
       float scale);
   virtual void setVisibleContentRectTrajectoryVector(
+      const WebCore::IntRect& visibleContentsRect,
       const WebCore::FloatPoint&);
   virtual void paintToCurrentGLContext(const WebCore::TransformationMatrix&,
                                        float opacity,

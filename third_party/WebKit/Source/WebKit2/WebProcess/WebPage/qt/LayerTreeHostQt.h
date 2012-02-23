@@ -85,6 +85,7 @@ class LayerTreeHostQt : public LayerTreeHost,
   virtual void setVisibleContentRectAndScale(const WebCore::IntRect&,
                                              float scale);
   virtual void setVisibleContentRectTrajectoryVector(
+      const WebCore::IntRect&,
       const WebCore::FloatPoint&);
   virtual void didSyncCompositingStateForLayer(const WebLayerInfo&);
   virtual void attachLayer(WebCore::WebGraphicsLayer*);

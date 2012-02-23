@@ -113,7 +113,9 @@ class QtViewportInteractionEngine : public QObject {
   // resizing itself.
   void itemSizeChanged();
 
-  void scrollStateChanged();
+  void flickableMovingStateChanged();
+  void flickableMovingPositionUpdate();
+
   void scaleAnimationStateChanged(QAbstractAnimation::State,
                                   QAbstractAnimation::State);
   void scaleAnimationValueChanged(QVariant value) {
@@ -130,6 +132,9 @@ class QtViewportInteractionEngine : public QObject {
 
   qreal innerBoundedCSSScale(qreal);
   qreal outerBoundedCSSScale(qreal);
+
+  void panMoveStarted();  // Called when panning starts.
+  void panMoveEnded();    //   Called when panning (+ kinetic animation) ends.
 
   QRectF computePosRangeForItemAtScale(qreal itemScale) const;
   bool ensureContentWithinViewportBoundary(bool immediate = false);
@@ -158,6 +163,7 @@ class QtViewportInteractionEngine : public QObject {
 
   ScaleAnimation* m_scaleAnimation;
   QPointF m_lastPinchCenterInViewportCoordinates;
+  QPointF m_lastScrollPosition;
   qreal m_pinchStartScale;
 };
 
