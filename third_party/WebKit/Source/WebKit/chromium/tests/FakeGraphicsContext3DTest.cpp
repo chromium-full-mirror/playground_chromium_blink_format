@@ -53,8 +53,9 @@ TEST(FakeGraphicsContext3DTest, CanOverrideManually) {
   GraphicsContext3D::Attributes attrs;
   RefPtr<GraphicsContext3D> context =
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new FrameCountingContext()),
-          GraphicsContext3D::RenderDirectlyToHostWindow);
+          adoptPtr(new FrameCountingContext()), attrs, 0,
+          GraphicsContext3D::RenderDirectlyToHostWindow,
+          GraphicsContext3DPrivate::ForUseOnThisThread);
   FrameCountingContext& mockContext = *static_cast<FrameCountingContext*>(
       GraphicsContext3DPrivate::extractWebGraphicsContext3D(context.get()));
 
@@ -76,8 +77,9 @@ TEST(FakeGraphicsContext3DTest, CanUseGMock) {
   GraphicsContext3D::Attributes attrs;
   RefPtr<GraphicsContext3D> context =
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new GMockContext()),
-          GraphicsContext3D::RenderDirectlyToHostWindow);
+          adoptPtr(new GMockContext()), attrs, 0,
+          GraphicsContext3D::RenderDirectlyToHostWindow,
+          GraphicsContext3DPrivate::ForUseOnThisThread);
   GMockContext& mockContext = *static_cast<GMockContext*>(
       GraphicsContext3DPrivate::extractWebGraphicsContext3D(context.get()));
 
@@ -108,8 +110,9 @@ TEST(FakeGraphicsContext3DTest, ContextForThisThreadShouldNotMakeCurrent) {
   GraphicsContext3D::Attributes attrs;
   RefPtr<GraphicsContext3D> context =
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new ContextThatCountsMakeCurrents()),
-          GraphicsContext3D::RenderDirectlyToHostWindow);
+          adoptPtr(new ContextThatCountsMakeCurrents()), attrs, 0,
+          GraphicsContext3D::RenderDirectlyToHostWindow,
+          GraphicsContext3DPrivate::ForUseOnThisThread);
   EXPECT_TRUE(context);
   ContextThatCountsMakeCurrents& mockContext =
       *static_cast<ContextThatCountsMakeCurrents*>(
@@ -121,8 +124,9 @@ TEST(FakeGraphicsContext3DTest, ContextForAnotherThreadShouldNotMakeCurrent) {
   GraphicsContext3D::Attributes attrs;
   RefPtr<GraphicsContext3D> context =
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new ContextThatCountsMakeCurrents()),
-          GraphicsContext3D::RenderDirectlyToHostWindow);
+          adoptPtr(new ContextThatCountsMakeCurrents()), attrs, 0,
+          GraphicsContext3D::RenderDirectlyToHostWindow,
+          GraphicsContext3DPrivate::ForUseOnAnotherThread);
   EXPECT_TRUE(context);
   ContextThatCountsMakeCurrents& mockContext =
       *static_cast<ContextThatCountsMakeCurrents*>(
