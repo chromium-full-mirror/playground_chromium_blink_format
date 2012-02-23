@@ -81,6 +81,7 @@
 #include "GeolocationController.h"
 #include "HashChangeEvent.h"
 #include "HistogramSupport.h"
+#include "History.h"
 #include "HTMLAllCollection.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLBodyElement.h"
@@ -5101,7 +5102,8 @@ void Document::enqueuePopstateEvent(
     PassRefPtr<SerializedScriptValue> stateObject) {
   // FIXME: https://bugs.webkit.org/show_bug.cgi?id=36202 Popstate event needs
   // to fire asynchronously
-  dispatchWindowEvent(PopStateEvent::create(stateObject));
+  dispatchWindowEvent(PopStateEvent::create(
+      stateObject, domWindow() ? domWindow()->history() : 0));
 }
 
 void Document::addMediaCanStartListener(MediaCanStartListener* listener) {

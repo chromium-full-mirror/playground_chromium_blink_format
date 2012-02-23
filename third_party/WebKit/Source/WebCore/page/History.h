@@ -47,7 +47,6 @@ class History : public RefCounted<History>, public DOMWindowProperty {
 
   unsigned length() const;
   SerializedScriptValue* state();
-  bool stateChanged() const;
   void back();
   void forward();
   void go(int distance);
@@ -55,6 +54,9 @@ class History : public RefCounted<History>, public DOMWindowProperty {
   void back(ScriptExecutionContext*);
   void forward(ScriptExecutionContext*);
   void go(ScriptExecutionContext*, int distance);
+
+  bool stateChanged() const;
+  bool isSameAsCurrentState(SerializedScriptValue*) const;
 
   enum StateObjectType { StateObjectPush, StateObjectReplace };
   void stateObjectAdded(PassRefPtr<SerializedScriptValue>,
