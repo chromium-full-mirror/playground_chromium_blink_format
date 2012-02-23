@@ -41,6 +41,7 @@ class RenderMeter : public RenderBlock {
   virtual const char* renderName() const { return "RenderMeter"; }
   virtual bool isMeter() const { return true; }
   virtual bool requiresForcedStyleRecalcPropagation() const { return true; }
+  virtual bool canHaveChildren() const { return false; }
   virtual void updateFromElement();
 
   double valueRatio() const;

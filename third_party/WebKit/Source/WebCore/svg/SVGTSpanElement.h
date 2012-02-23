@@ -34,7 +34,7 @@ class SVGTSpanElement : public SVGTextPositioningElement {
   SVGTSpanElement(const QualifiedName&, Document*);
 
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  virtual bool childShouldCreateRenderer(const NodeRenderingContext&) const;
+  virtual bool childShouldCreateRenderer(Node*) const;
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
 };
 

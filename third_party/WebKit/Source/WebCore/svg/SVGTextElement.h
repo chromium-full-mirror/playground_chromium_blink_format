@@ -56,7 +56,7 @@ class SVGTextElement : public SVGTextPositioningElement,
   }
 
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  virtual bool childShouldCreateRenderer(const NodeRenderingContext&) const;
+  virtual bool childShouldCreateRenderer(Node*) const;
 
   virtual void svgAttributeChanged(const QualifiedName&);
 
