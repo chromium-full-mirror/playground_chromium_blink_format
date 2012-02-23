@@ -140,6 +140,11 @@ class Arguments : public JSNonFinalObject {
                              ExecState*,
                              const Identifier& propertyName);
   static bool deletePropertyByIndex(JSCell*, ExecState*, unsigned propertyName);
+  static bool defineOwnProperty(JSObject*,
+                                ExecState*,
+                                const Identifier& propertyName,
+                                PropertyDescriptor&,
+                                bool shouldThrow);
   void createStrictModeCallerIfNecessary(ExecState*);
   void createStrictModeCalleeIfNecessary(ExecState*);
 
