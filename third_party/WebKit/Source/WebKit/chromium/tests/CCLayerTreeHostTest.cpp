@@ -29,6 +29,7 @@
 
 #include "cc/CCLayerTreeHost.h"
 
+#include "CCAnimationTestCommon.h"
 #include "CompositorFakeWebGraphicsContext3D.h"
 #include "ContentLayerChromium.h"
 #include "FilterOperations.h"
@@ -38,6 +39,8 @@
 #include "TextureManager.h"
 #include "WebCompositor.h"
 #include "WebKit.h"
+#include "cc/CCActiveAnimation.h"
+#include "cc/CCLayerAnimationController.h"
 #include "cc/CCLayerImpl.h"
 #include "cc/CCLayerTreeHostImpl.h"
 #include "cc/CCScopedThreadProxy.h"
@@ -53,6 +56,7 @@
 
 using namespace WebCore;
 using namespace WebKit;
+using namespace WebKitTests;
 using namespace WTF;
 
 namespace {
@@ -63,6 +67,7 @@ class TestHooks {
   virtual void beginCommitOnCCThread(CCLayerTreeHostImpl*) {}
   virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {}
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl*) {}
+  virtual void animateLayers(CCLayerTreeHostImpl*) {}
   virtual void applyScrollAndScale(const IntSize&, float) {}
   virtual void updateAnimations(double frameBeginTime) {}
   virtual void layout() {}
@@ -93,6 +98,12 @@ class MockLayerTreeHostImpl : public CCLayerTreeHostImpl {
     m_testHooks->drawLayersOnCCThread(this);
   }
 
+ protected:
+  virtual void animateLayers(double frameBeginTimeMs) {
+    CCLayerTreeHostImpl::animateLayers(frameBeginTimeMs);
+    m_testHooks->animateLayers(this);
+  }
+
  private:
   MockLayerTreeHostImpl(TestHooks* testHooks,
                         const CCSettings& settings,
@@ -110,8 +121,12 @@ class MockLayerTreeHost : public CCLayerTreeHost {
       CCLayerTreeHostClient* client,
       PassRefPtr<LayerChromium> rootLayer,
       const CCSettings& settings) {
+    // For these tests, we will enable threaded animations.
+    CCSettings settingsCopy = settings;
+    settingsCopy.threadedAnimationEnabled = true;
+
     RefPtr<MockLayerTreeHost> layerTreeHost =
-        adoptRef(new MockLayerTreeHost(testHooks, client, settings));
+        adoptRef(new MockLayerTreeHost(testHooks, client, settingsCopy));
     bool success = layerTreeHost->initialize();
     EXPECT_TRUE(success);
     layerTreeHost->setRootLayer(rootLayer);
@@ -124,7 +139,10 @@ class MockLayerTreeHost : public CCLayerTreeHost {
 
   virtual PassOwnPtr<CCLayerTreeHostImpl> createLayerTreeHostImpl(
       CCLayerTreeHostImplClient* client) {
-    return MockLayerTreeHostImpl::create(m_testHooks, settings(), client);
+    // For these tests, we will enable threaded animations.
+    CCSettings settings;
+    settings.threadedAnimationEnabled = true;
+    return MockLayerTreeHostImpl::create(m_testHooks, settings, client);
   }
 
  private:
@@ -134,6 +152,32 @@ class MockLayerTreeHost : public CCLayerTreeHost {
       : CCLayerTreeHost(client, settings), m_testHooks(testHooks) {}
 
   TestHooks* m_testHooks;
+};
+
+// Adapts CCLayerAnimationController for test. Adds a dummy implementation of
+// addAnimation that inserts a float animation.
+// FIXME: once CCLayerAnimationController::addAnimation is implemented, that
+// function should be called directly and this
+// class can be removed.
+class MockLayerAnimationController : public CCLayerAnimationController {
+ public:
+  static PassOwnPtr<MockLayerAnimationController> create() {
+    return adoptPtr(new MockLayerAnimationController);
+  }
+
+ private:
+  virtual bool addAnimation(const KeyframeValueList&,
+                            const IntSize& boxSize,
+                            const Animation*,
+                            int animationId,
+                            int groupId,
+                            double timeOffset) {
+    double duration = 0;
+    activeAnimations().append(CCActiveAnimation::create(
+        adoptPtr(new FakeFloatTransition(duration, 1, 0)), animationId, groupId,
+        CCActiveAnimation::Opacity));
+    return true;
+  }
 };
 
 class CompositorFakeWebGraphicsContext3DWithTextureTracking
@@ -255,6 +299,10 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
     callOnMainThread(CCLayerTreeHostTest::dispatchSetNeedsAnimate, this);
   }
 
+  void postAddAnimationToMainThread() {
+    callOnMainThread(CCLayerTreeHostTest::dispatchAddAnimation, this);
+  }
+
   void postSetNeedsCommitToMainThread() {
     callOnMainThread(CCLayerTreeHostTest::dispatchSetNeedsCommit, this);
   }
@@ -300,6 +348,15 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
     ASSERT(test);
     if (test->m_layerTreeHost)
       test->m_layerTreeHost->setNeedsAnimate();
+  }
+
+  static void dispatchAddAnimation(void* self) {
+    ASSERT(isMainThread());
+    CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
+    ASSERT(test);
+    if (test->m_layerTreeHost && test->m_layerTreeHost->rootLayer())
+      test->m_layerTreeHost->rootLayer()->addAnimation(
+          KeyframeValueList(AnimatedPropertyOpacity), IntSize(), 0, 0, 0, 0.0);
   }
 
   static void dispatchSetNeedsAnimateAndCommit(void* self) {
@@ -436,6 +493,8 @@ void CCLayerTreeHostTest::doBeginTest() {
       MockLayerTreeHost::create(this, m_client.get(), rootLayer, m_settings);
   ASSERT_TRUE(m_layerTreeHost);
   rootLayer->setLayerTreeHost(m_layerTreeHost.get());
+  rootLayer->setLayerAnimationController(
+      MockLayerAnimationController::create());
 
   m_beginning = true;
   beginTest();
@@ -697,6 +756,38 @@ class CCLayerTreeHostTestSetNeedsAnimateInsideAnimationCallback
 
 TEST_F(CCLayerTreeHostTestSetNeedsAnimateInsideAnimationCallback,
        runMultiThread) {
+  runTestThreaded();
+}
+
+// Add a layer animation and confirm that CCLayerTreeHostImpl::animateLayers
+// does get
+// called and continues to get called.
+class CCLayerTreeHostTestAddAnimation : public CCLayerTreeHostTestThreadOnly {
+ public:
+  CCLayerTreeHostTestAddAnimation()
+      : m_numAnimates(0), m_layerTreeHostImpl(0) {}
+
+  virtual void beginTest() { postAddAnimationToMainThread(); }
+
+  virtual void animateLayers(CCLayerTreeHostImpl* layerTreeHostImpl) {
+    if (!m_numAnimates) {
+      // The animation had zero duration so layerTreeHostImpl should no
+      // longer need to animate its layers.
+      EXPECT_FALSE(layerTreeHostImpl->needsAnimateLayers());
+      m_numAnimates++;
+      return;
+    }
+    endTest();
+  }
+
+  virtual void afterTest() {}
+
+ private:
+  int m_numAnimates;
+  CCLayerTreeHostImpl* m_layerTreeHostImpl;
+};
+
+TEST_F(CCLayerTreeHostTestAddAnimation, runMultiThread) {
   runTestThreaded();
 }
 

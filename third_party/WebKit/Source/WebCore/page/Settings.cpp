@@ -269,6 +269,7 @@ Settings::Settings(Page* page)
       m_touchEventEmulationEnabled(false)
 #endif
       ,
+      m_threadedAnimationEnabled(false),
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {

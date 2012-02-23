@@ -741,6 +741,11 @@ class Settings {
   }
 #endif
 
+  void setThreadedAnimationEnabled(bool enabled) {
+    m_threadedAnimationEnabled = enabled;
+  }
+  bool threadedAnimationEnabled() const { return m_threadedAnimationEnabled; }
+
  private:
   Settings(Page*);
 
@@ -895,6 +900,7 @@ class Settings {
 #if ENABLE(TOUCH_EVENTS)
   bool m_touchEventEmulationEnabled : 1;
 #endif
+  bool m_threadedAnimationEnabled : 1;
 
   Timer<Settings> m_loadsImagesAutomaticallyTimer;
   void loadsImagesAutomaticallyTimerFired(Timer<Settings>*);

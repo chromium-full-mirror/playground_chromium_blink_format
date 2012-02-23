@@ -51,6 +51,7 @@
 
 namespace WebCore {
 
+class CCLayerAnimationController;
 class CCLayerImpl;
 class CCLayerTreeHost;
 class CCTextureUpdater;
@@ -60,8 +61,6 @@ class Region;
 // Base class for composited layers. Special layer types are derived from
 // this class.
 class LayerChromium : public RefCounted<LayerChromium> {
-  friend class LayerTilerChromium;
-
  public:
   static PassRefPtr<LayerChromium> create();
 
@@ -241,7 +240,28 @@ class LayerChromium : public RefCounted<LayerChromium> {
   }
   bool alwaysReserveTextures() const { return m_alwaysReserveTextures; }
 
+  bool addAnimation(const KeyframeValueList&,
+                    const IntSize& boxSize,
+                    const Animation*,
+                    int animationId,
+                    int groupId,
+                    double timeOffset);
+  void pauseAnimation(int animationId, double timeOffset);
+  void removeAnimation(int animationId);
+
+  void suspendAnimations(double time);
+  void resumeAnimations();
+
+  CCLayerAnimationController* layerAnimationController() {
+    return m_layerAnimationController.get();
+  }
+  void setLayerAnimationController(PassOwnPtr<CCLayerAnimationController>);
+
  protected:
+  friend class CCLayerImpl;
+  friend class LayerTilerChromium;
+  friend class TreeSynchronizer;
+
   LayerChromium();
 
   bool isPaintedAxisAlignedInScreen() const;
@@ -261,8 +281,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   RefPtr<LayerChromium> m_maskLayer;
 
-  friend class TreeSynchronizer;
-  friend class CCLayerImpl;
   // Constructs a CCLayerImpl of the correct runtime type for this LayerChromium
   // type.
   virtual PassRefPtr<CCLayerImpl> createCCLayerImpl();
@@ -284,6 +302,8 @@ class LayerChromium : public RefCounted<LayerChromium> {
   LayerChromium* m_parent;
 
   RefPtr<CCLayerTreeHost> m_layerTreeHost;
+
+  OwnPtr<CCLayerAnimationController> m_layerAnimationController;
 
   // Layer properties.
   IntSize m_bounds;

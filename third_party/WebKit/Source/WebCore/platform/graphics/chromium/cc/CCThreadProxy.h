@@ -28,6 +28,7 @@
 #ifndef CCThreadProxy_h
 #define CCThreadProxy_h
 
+#include "cc/CCAnimationEvents.h"
 #include "cc/CCCompletionEvent.h"
 #include "cc/CCLayerTreeHostImpl.h"
 #include "cc/CCProxy.h"
@@ -78,6 +79,8 @@ class CCThreadProxy : public CCProxy,
   virtual void onSwapBuffersCompleteOnImplThread();
   virtual void setNeedsRedrawOnImplThread();
   virtual void setNeedsCommitOnImplThread();
+  virtual void postAnimationEventsToMainThreadOnImplThread(
+      PassOwnPtr<CCAnimationEventsVector>);
 
   // CCSchedulerClient implementation
   virtual bool canDraw();
@@ -96,6 +99,7 @@ class CCThreadProxy : public CCProxy,
                            PassOwnPtr<CCScrollAndScaleSet>);
   void didCommitAndDrawFrame();
   void didCompleteSwapBuffers();
+  void setAnimationEvents(PassOwnPtr<CCAnimationEventsVector>);
 
   // Called on impl thread
   struct ReadbackRequest {

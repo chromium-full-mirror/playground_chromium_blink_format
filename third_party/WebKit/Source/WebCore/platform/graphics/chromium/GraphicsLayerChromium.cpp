@@ -65,6 +65,10 @@
 
 using namespace std;
 
+namespace {
+static int s_nextGroupId = 0;
+}
+
 namespace WebCore {
 
 PassOwnPtr<GraphicsLayer> GraphicsLayer::create(GraphicsLayerClient* client) {
@@ -372,6 +376,33 @@ void GraphicsLayerChromium::setContentsToCanvas(PlatformLayer* platformLayer) {
     updateChildList();
 }
 
+bool GraphicsLayerChromium::addAnimation(const KeyframeValueList& values,
+                                         const IntSize& boxSize,
+                                         const Animation* animation,
+                                         const String& animationName,
+                                         double timeOffset) {
+  return m_layer->addAnimation(values, boxSize, animation,
+                               mapAnimationNameToId(animationName),
+                               s_nextGroupId++, timeOffset);
+}
+
+void GraphicsLayerChromium::pauseAnimation(const String& animationName,
+                                           double timeOffset) {
+  m_layer->pauseAnimation(mapAnimationNameToId(animationName), timeOffset);
+}
+
+void GraphicsLayerChromium::removeAnimation(const String& animationName) {
+  m_layer->removeAnimation(mapAnimationNameToId(animationName));
+}
+
+void GraphicsLayerChromium::suspendAnimations(double time) {
+  m_layer->suspendAnimations(time);
+}
+
+void GraphicsLayerChromium::resumeAnimations() {
+  m_layer->resumeAnimations();
+}
+
 void GraphicsLayerChromium::setContentsToMedia(PlatformLayer* layer) {
   bool childrenChanged = false;
   if (layer) {
@@ -676,6 +707,11 @@ void GraphicsLayerChromium::deviceOrPageScaleFactorChanged() {
 void GraphicsLayerChromium::paintContents(GraphicsContext& context,
                                           const IntRect& clip) {
   paintGraphicsLayerContents(context, clip);
+}
+
+int GraphicsLayerChromium::mapAnimationNameToId(const String& animationName) {
+  // FIXME: need to maintain a name to id mapping in this class.
+  return 0;
 }
 
 }  // namespace WebCore

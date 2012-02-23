@@ -174,10 +174,13 @@ void CCLayerTreeHost::finishCommitOnImplThread(CCLayerTreeHostImpl* hostImpl) {
   ASSERT(CCProxy::isImplThread());
 
   // Synchronize trees, if one exists at all...
-  if (rootLayer())
+  if (rootLayer()) {
     hostImpl->setRootLayer(
         TreeSynchronizer::synchronizeTrees(rootLayer(), hostImpl->rootLayer()));
-  else
+    // We may have added an animation during the tree sync. This will cause
+    // hostImpl to visit its controllers.
+    hostImpl->setNeedsAnimateLayers();
+  } else
     hostImpl->setRootLayer(0);
 
   hostImpl->setSourceFrameNumber(frameNumber());
@@ -253,6 +256,12 @@ void CCLayerTreeHost::setNeedsRedraw() {
   m_proxy->setNeedsRedraw();
   if (!CCThreadProxy::implThread())
     m_client->scheduleComposite();
+}
+
+void CCLayerTreeHost::setAnimationEvents(
+    PassOwnPtr<CCAnimationEventsVector> events) {
+  ASSERT(CCThreadProxy::isMainThread());
+  // FIXME: need to walk the tree.
 }
 
 void CCLayerTreeHost::setRootLayer(PassRefPtr<LayerChromium> rootLayer) {
@@ -337,10 +346,14 @@ void CCLayerTreeHost::didBecomeInvisibleOnImplThread(
     hostImpl->setRootLayer(0);
     return;
   }
-  if (rootLayer())
+
+  if (rootLayer()) {
     hostImpl->setRootLayer(
         TreeSynchronizer::synchronizeTrees(rootLayer(), hostImpl->rootLayer()));
-  else
+    // We may have added an animation during the tree sync. This will cause
+    // hostImpl to visit its controllers.
+    hostImpl->setNeedsAnimateLayers();
+  } else
     hostImpl->setRootLayer(0);
 }
 

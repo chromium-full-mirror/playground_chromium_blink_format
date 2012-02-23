@@ -28,30 +28,22 @@
 #ifndef CCActiveAnimation_h
 #define CCActiveAnimation_h
 
+#include "cc/CCAnimationCurve.h"
+
+#include <wtf/Noncopyable.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
-
-class CCAnimationCurve;
 
 // A CCActiveAnimation, contains all the state required to play a
 // CCAnimationCurve.
 // Specifically, the affected property, the run state (paused, finished, etc.),
 // loop count, last pause time, and the total time spent paused.
 class CCActiveAnimation {
- public:
-  // Animations that must be run together are called 'grouped' and have the same
-  // GroupID
-  // Grouped animations are guaranteed to start at the same time and no other
-  // animations
-  // may animate any of the group's target properties until all animations in
-  // the
-  // group have finished animating. Note: an active animation's group id and
-  // target
-  // property uniquely identify that animation.
-  typedef int GroupID;
+  WTF_MAKE_NONCOPYABLE(CCActiveAnimation);
 
+ public:
   // Animations begin in one of the 'waiting' states. Animations waiting for the
   // next tick
   // will start the next time the controller animates. Animations waiting for
@@ -81,16 +73,22 @@ class CCActiveAnimation {
 
   enum TargetProperty { Transform = 1, Opacity };
 
-  static PassOwnPtr<CCActiveAnimation> create(
-      PassOwnPtr<CCAnimationCurve> curve,
-      GroupID group,
-      TargetProperty targetProperty) {
-    return adoptPtr(new CCActiveAnimation(curve, group, targetProperty));
-  }
+  struct AnimationSignature {
+    AnimationSignature(int groupId, TargetProperty targetProperty)
+        : groupId(groupId), targetProperty(targetProperty) {}
+    int groupId;
+    TargetProperty targetProperty;
+  };
 
-  virtual ~CCActiveAnimation() {}
+  static PassOwnPtr<CCActiveAnimation> create(PassOwnPtr<CCAnimationCurve>,
+                                              int animationId,
+                                              int groupId,
+                                              TargetProperty);
 
-  GroupID group() const { return m_group; }
+  virtual ~CCActiveAnimation();
+
+  int id() const { return m_id; }
+  int group() const { return m_group; }
   TargetProperty targetProperty() const { return m_targetProperty; }
 
   RunState runState() const { return m_runState; }
@@ -110,6 +108,9 @@ class CCActiveAnimation {
     return m_runState == Finished || m_runState == Aborted;
   }
 
+  bool isWaiting() const;
+  bool isRunningOrHasRun() const;
+
   CCAnimationCurve* animationCurve() { return m_animationCurve.get(); }
   const CCAnimationCurve* animationCurve() const {
     return m_animationCurve.get();
@@ -119,11 +120,36 @@ class CCActiveAnimation {
   // of iterations, returns the relative time in the current iteration.
   double trimTimeToCurrentIteration(double now) const;
 
+  AnimationSignature signature() const {
+    return AnimationSignature(m_group, m_targetProperty);
+  }
+
+  PassOwnPtr<CCActiveAnimation> cloneForImplThread() const;
+
+  void synchronizeProperties(CCActiveAnimation*);
+
  private:
-  CCActiveAnimation(PassOwnPtr<CCAnimationCurve>, GroupID, TargetProperty);
+  CCActiveAnimation(PassOwnPtr<CCAnimationCurve>,
+                    int animationId,
+                    int groupId,
+                    TargetProperty);
 
   OwnPtr<CCAnimationCurve> m_animationCurve;
-  GroupID m_group;
+
+  // IDs are not necessarily unique.
+  int m_id;
+
+  // Animations that must be run together are called 'grouped' and have the same
+  // group id
+  // Grouped animations are guaranteed to start at the same time and no other
+  // animations
+  // may animate any of the group's target properties until all animations in
+  // the
+  // group have finished animating. Note: an active animation's group id and
+  // target
+  // property uniquely identify that animation.
+  int m_group;
+
   TargetProperty m_targetProperty;
   RunState m_runState;
   int m_iterations;
