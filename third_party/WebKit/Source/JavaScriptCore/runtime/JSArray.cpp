@@ -821,7 +821,9 @@ bool JSArray::getOwnPropertyDescriptor(JSObject* object,
   JSArray* thisObject = jsCast<JSArray*>(object);
   if (propertyName == exec->propertyNames().length) {
     descriptor.setDescriptor(jsNumber(thisObject->length()),
-                             DontDelete | DontEnum);
+                             thisObject->isLengthWritable()
+                                 ? DontDelete | DontEnum
+                                 : DontDelete | DontEnum | ReadOnly);
     return true;
   }
 
