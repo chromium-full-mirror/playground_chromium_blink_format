@@ -64,7 +64,7 @@ void webkit_dom_test_interface_supplemental_method1(
   g_return_if_fail(self);
   WebCore::JSMainThreadNullState state;
   WebCore::TestInterface* item = WebKit::core(self);
-  TestSupplemental::supplementalMethod1(item);
+  WebCore::TestSupplemental::supplementalMethod1(item);
 #endif /* ENABLE(Condition11) || ENABLE(Condition12) */
 }
 
@@ -87,8 +87,8 @@ WebKitDOMTestObj* webkit_dom_test_interface_supplemental_method2(
   }
   WebCore::ExceptionCode ec = 0;
   PassRefPtr<WebCore::TestObj> g_res =
-      WTF::getPtr(TestSupplemental::supplementalMethod2(item, converted_str_arg,
-                                                        converted_obj_arg, ec));
+      WTF::getPtr(WebCore::TestSupplemental::supplementalMethod2(
+          item, converted_str_arg, converted_obj_arg, ec));
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
@@ -107,7 +107,8 @@ gchar* webkit_dom_test_interface_get_supplemental_str1(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestInterface* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(TestSupplemental::supplementalStr1(item));
+  gchar* res =
+      convertToUTF8String(WebCore::TestSupplemental::supplementalStr1(item));
   return res;
 #else
   return NULL;
@@ -120,7 +121,8 @@ gchar* webkit_dom_test_interface_get_supplemental_str2(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestInterface* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(TestSupplemental::supplementalStr2(item));
+  gchar* res =
+      convertToUTF8String(WebCore::TestSupplemental::supplementalStr2(item));
   return res;
 #else
   return NULL;
@@ -136,7 +138,7 @@ void webkit_dom_test_interface_set_supplemental_str2(
   WebCore::TestInterface* item = WebKit::core(self);
   g_return_if_fail(value);
   WTF::String converted_value = WTF::String::fromUTF8(value);
-  TestSupplemental::setSupplementalStr2(item, converted_value);
+  WebCore::TestSupplemental::setSupplementalStr2(item, converted_value);
 #endif /* ENABLE(Condition11) || ENABLE(Condition12) */
 }
 
@@ -147,7 +149,7 @@ WebKitDOMNode* webkit_dom_test_interface_get_supplemental_node(
   WebCore::JSMainThreadNullState state;
   WebCore::TestInterface* item = WebKit::core(self);
   PassRefPtr<WebCore::Node> g_res =
-      WTF::getPtr(TestSupplemental::supplementalNode(item));
+      WTF::getPtr(WebCore::TestSupplemental::supplementalNode(item));
   WebKitDOMNode* res = WebKit::kit(g_res.get());
   return res;
 #else
@@ -168,7 +170,7 @@ void webkit_dom_test_interface_set_supplemental_node(
     converted_value = WebKit::core(value);
     g_return_if_fail(converted_value);
   }
-  TestSupplemental::setSupplementalNode(item, converted_value);
+  WebCore::TestSupplemental::setSupplementalNode(item, converted_value);
 #endif /* ENABLE(Condition11) || ENABLE(Condition12) */
 }
 
@@ -228,7 +230,7 @@ static void webkit_dom_test_interface_set_property(GObject* object,
   switch (prop_id) {
 #if ENABLE(Condition11) || ENABLE(Condition12)
     case PROP_SUPPLEMENTAL_STR2: {
-      TestSupplemental::setSupplementalStr2(
+      WebCore::TestSupplemental::setSupplementalStr2(
           coreSelf, WTF::String::fromUTF8(g_value_get_string(value)));
       break;
     }
@@ -250,22 +252,23 @@ static void webkit_dom_test_interface_get_property(GObject* object,
 #if ENABLE(Condition11) || ENABLE(Condition12)
     case PROP_SUPPLEMENTAL_STR1: {
       g_value_take_string(
-          value,
-          convertToUTF8String(TestSupplemental::supplementalStr1(coreSelf)));
+          value, convertToUTF8String(
+                     WebCore::TestSupplemental::supplementalStr1(coreSelf)));
       break;
     }
 #endif /* ENABLE(Condition11) || ENABLE(Condition12) */
 #if ENABLE(Condition11) || ENABLE(Condition12)
     case PROP_SUPPLEMENTAL_STR2: {
       g_value_take_string(
-          value,
-          convertToUTF8String(TestSupplemental::supplementalStr2(coreSelf)));
+          value, convertToUTF8String(
+                     WebCore::TestSupplemental::supplementalStr2(coreSelf)));
       break;
     }
 #endif /* ENABLE(Condition11) || ENABLE(Condition12) */
 #if ENABLE(Condition11) || ENABLE(Condition12)
     case PROP_SUPPLEMENTAL_NODE: {
-      RefPtr<WebCore::Node> ptr = TestSupplemental::supplementalNode(coreSelf);
+      RefPtr<WebCore::Node> ptr =
+          WebCore::TestSupplemental::supplementalNode(coreSelf);
       g_value_set_object(value, WebKit::kit(ptr.get()));
       break;
     }
