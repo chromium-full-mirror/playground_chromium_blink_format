@@ -174,6 +174,7 @@ class ChromeClient : public WebCore::ChromeClient {
   virtual bool supportsFullScreenForElement(const Element*, bool withKeyboard);
   virtual void enterFullScreenForElement(Element*);
   virtual void exitFullScreenForElement(Element*);
+  void cancelFullScreen();
 #endif
 
   virtual bool shouldRubberBandInDirection(ScrollDirection) const {
@@ -207,6 +208,9 @@ class ChromeClient : public WebCore::ChromeClient {
   unsigned int m_repaintSoonSourceId;
 
   void invalidateWidgetRect(const IntRect&);
+#if ENABLE(FULLSCREEN_API)
+  RefPtr<Element> m_fullScreenElement;
+#endif
 };
 }
 
