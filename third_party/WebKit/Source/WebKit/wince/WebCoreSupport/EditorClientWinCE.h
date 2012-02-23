@@ -63,7 +63,7 @@ class EditorClientWinCE : public WebCore::EditorClient,
                                          WebCore::EAffinity,
                                          bool);
 
-  virtual bool shouldApplyStyle(WebCore::CSSStyleDeclaration*, WebCore::Range*);
+  virtual bool shouldApplyStyle(WebCore::StylePropertySet*, WebCore::Range*);
   virtual bool shouldMoveRangeAfterDelete(WebCore::Range*, WebCore::Range*);
 
   virtual void didBeginEditing();
