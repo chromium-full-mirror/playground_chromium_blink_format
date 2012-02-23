@@ -254,9 +254,7 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
     OwnPtr<WebGraphicsContext3D> webContext =
         CompositorFakeWebGraphicsContext3DWithTextureTracking::create(webAttrs);
     return GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-        webContext.release(), attrs, 0,
-        GraphicsContext3D::RenderDirectlyToHostWindow,
-        GraphicsContext3DPrivate::ForUseOnAnotherThread);
+        webContext.release(), GraphicsContext3D::RenderDirectlyToHostWindow);
   }
 
   virtual void didCommitAndDrawFrame() {}

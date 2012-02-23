@@ -94,6 +94,12 @@ class CCLayerTreeHostImplTest : public testing::Test,
   }
 
  protected:
+  PassRefPtr<GraphicsContext3D> createContext() {
+    return GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
+        adoptPtr(new FakeWebGraphicsContext3D()),
+        GraphicsContext3D::RenderDirectlyToHostWindow);
+  }
+
   DebugScopedSetImplThread m_alwaysImplThread;
   OwnPtr<CCLayerTreeHostImpl> m_hostImpl;
   bool m_didRequestCommit;
@@ -325,12 +331,7 @@ class DidDrawCheckLayer : public CCLayerImpl {
 };
 
 TEST_F(CCLayerTreeHostImplTest, didDrawNotCalledOnHiddenLayer) {
-  GraphicsContext3D::Attributes attrs;
-  RefPtr<GraphicsContext3D> context =
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new FakeWebGraphicsContext3D()), attrs, 0,
-          GraphicsContext3D::RenderDirectlyToHostWindow,
-          GraphicsContext3DPrivate::ForUseOnThisThread);
+  RefPtr<GraphicsContext3D> context = createContext();
   m_hostImpl->initializeLayerRenderer(context);
 
   // Ensure visibleLayerRect for root layer is empty
@@ -364,12 +365,7 @@ TEST_F(CCLayerTreeHostImplTest, didDrawNotCalledOnHiddenLayer) {
 }
 
 TEST_F(CCLayerTreeHostImplTest, didDrawCalledOnAllLayers) {
-  GraphicsContext3D::Attributes attrs;
-  RefPtr<GraphicsContext3D> context =
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new FakeWebGraphicsContext3D()), attrs, 0,
-          GraphicsContext3D::RenderDirectlyToHostWindow,
-          GraphicsContext3DPrivate::ForUseOnThisThread);
+  RefPtr<GraphicsContext3D> context = createContext();
   m_hostImpl->initializeLayerRenderer(context);
   m_hostImpl->setViewportSize(IntSize(10, 10));
 
@@ -470,12 +466,7 @@ class BlendStateCheckLayer : public CCLayerImpl {
 
 // https://bugs.webkit.org/show_bug.cgi?id=75783
 TEST_F(CCLayerTreeHostImplTest, blendingOffWhenDrawingOpaqueLayers) {
-  GraphicsContext3D::Attributes attrs;
-  RefPtr<GraphicsContext3D> context =
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new BlendStateTrackerContext()), attrs, 0,
-          GraphicsContext3D::RenderDirectlyToHostWindow,
-          GraphicsContext3DPrivate::ForUseOnThisThread);
+  RefPtr<GraphicsContext3D> context = createContext();
   m_hostImpl->initializeLayerRenderer(context);
   m_hostImpl->setViewportSize(IntSize(10, 10));
 
@@ -642,13 +633,11 @@ class FakeDrawableCCLayerImpl : public CCLayerImpl {
 // can leave the window at the wrong size if we never draw and the proper
 // viewport size is never set.
 TEST_F(CCLayerTreeHostImplTest, reshapeNotCalledUntilDraw) {
-  GraphicsContext3D::Attributes attrs;
   ReshapeTrackerContext* reshapeTracker = new ReshapeTrackerContext();
   RefPtr<GraphicsContext3D> context =
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(reshapeTracker), attrs, 0,
-          GraphicsContext3D::RenderDirectlyToHostWindow,
-          GraphicsContext3DPrivate::ForUseOnThisThread);
+          adoptPtr(reshapeTracker),
+          GraphicsContext3D::RenderDirectlyToHostWindow);
   m_hostImpl->initializeLayerRenderer(context);
   m_hostImpl->setViewportSize(IntSize(10, 10));
 
@@ -689,14 +678,12 @@ class PartialSwapTrackerContext : public FakeWebGraphicsContext3D {
 // Make sure damage tracking propagates all the way to the graphics context,
 // where it should request to swap only the subBuffer that is damaged.
 TEST_F(CCLayerTreeHostImplTest, partialSwapReceivesDamageRect) {
-  GraphicsContext3D::Attributes attrs;
   PartialSwapTrackerContext* partialSwapTracker =
       new PartialSwapTrackerContext();
   RefPtr<GraphicsContext3D> context =
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(partialSwapTracker), attrs, 0,
-          GraphicsContext3D::RenderDirectlyToHostWindow,
-          GraphicsContext3DPrivate::ForUseOnThisThread);
+          adoptPtr(partialSwapTracker),
+          GraphicsContext3D::RenderDirectlyToHostWindow);
 
   // This test creates its own CCLayerTreeHostImpl, so
   // that we can force partial swap enabled.
