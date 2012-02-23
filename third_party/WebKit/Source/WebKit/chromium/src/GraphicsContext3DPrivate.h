@@ -115,7 +115,6 @@ class GraphicsContext3DPrivate {
                                 bool premultiplyAlpha,
                                 ImageBuffer*);
   PassRefPtr<ImageData> paintRenderingResultsToImageData(DrawingBuffer*);
-  bool paintsIntoCanvasBuffer() const;
   bool paintCompositedResultsToCanvas(CanvasRenderingContext*);
 
   void prepareTexture();

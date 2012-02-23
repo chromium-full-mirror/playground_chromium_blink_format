@@ -155,6 +155,8 @@ class HTMLCanvasElement : public HTMLElement {
 
   bool shouldDefer() const;
 
+  bool paintsIntoCanvasBuffer() const;
+
   HashSet<CanvasObserver*> m_observers;
 
   IntSize m_size;
