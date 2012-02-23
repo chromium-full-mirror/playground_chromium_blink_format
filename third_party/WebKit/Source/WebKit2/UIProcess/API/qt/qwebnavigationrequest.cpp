@@ -28,12 +28,14 @@ class QWebNavigationRequestPrivate {
   QWebNavigationRequestPrivate(const QUrl& url,
                                const QUrl& originatingUrl,
                                Qt::MouseButton button,
-                               Qt::KeyboardModifiers modifiers)
+                               Qt::KeyboardModifiers modifiers,
+                               QQuickWebView::NavigationType navigationType)
       : url(url),
         originatingUrl(originatingUrl),
         button(button),
         modifiers(modifiers),
-        action(QQuickWebView::AcceptRequest) {}
+        action(QQuickWebView::AcceptRequest),
+        navigationType(navigationType) {}
 
   ~QWebNavigationRequestPrivate() {}
 
@@ -42,18 +44,22 @@ class QWebNavigationRequestPrivate {
   Qt::MouseButton button;
   Qt::KeyboardModifiers modifiers;
   int action;
+  QQuickWebView::NavigationType navigationType;
 };
 
-QWebNavigationRequest::QWebNavigationRequest(const QUrl& url,
-                                             const QUrl& originatingUrl,
-                                             Qt::MouseButton button,
-                                             Qt::KeyboardModifiers modifiers,
-                                             QObject* parent)
+QWebNavigationRequest::QWebNavigationRequest(
+    const QUrl& url,
+    const QUrl& originatingUrl,
+    Qt::MouseButton button,
+    Qt::KeyboardModifiers modifiers,
+    QQuickWebView::NavigationType navigationType,
+    QObject* parent)
     : QObject(parent),
       d(new QWebNavigationRequestPrivate(url,
                                          originatingUrl,
                                          button,
-                                         modifiers)) {}
+                                         modifiers,
+                                         navigationType)) {}
 
 QWebNavigationRequest::~QWebNavigationRequest() {
   delete d;
@@ -85,4 +91,8 @@ int QWebNavigationRequest::modifiers() const {
 
 int QWebNavigationRequest::action() const {
   return int(d->action);
+}
+
+QQuickWebView::NavigationType QWebNavigationRequest::navigationType() const {
+  return d->navigationType;
 }
