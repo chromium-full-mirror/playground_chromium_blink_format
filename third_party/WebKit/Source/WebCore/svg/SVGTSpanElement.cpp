@@ -23,6 +23,7 @@
 #if ENABLE(SVG)
 #include "SVGTSpanElement.h"
 
+#include "NodeRenderingContext.h"
 #include "RenderInline.h"
 #include "RenderSVGTSpan.h"
 #include "SVGNames.h"
@@ -46,13 +47,15 @@ RenderObject* SVGTSpanElement::createRenderer(RenderArena* arena,
   return new (arena) RenderSVGTSpan(this);
 }
 
-bool SVGTSpanElement::childShouldCreateRenderer(Node* child) const {
-  if (child->isTextNode() || child->hasTagName(SVGNames::aTag)
+bool SVGTSpanElement::childShouldCreateRenderer(
+    const NodeRenderingContext& childContext) const {
+  if (childContext.node()->isTextNode() ||
+      childContext.node()->hasTagName(SVGNames::aTag)
 #if ENABLE(SVG_FONTS)
-      || child->hasTagName(SVGNames::altGlyphTag)
+      || childContext.node()->hasTagName(SVGNames::altGlyphTag)
 #endif
-      || child->hasTagName(SVGNames::trefTag) ||
-      child->hasTagName(SVGNames::tspanTag))
+      || childContext.node()->hasTagName(SVGNames::trefTag) ||
+      childContext.node()->hasTagName(SVGNames::tspanTag))
     return true;
 
   return false;

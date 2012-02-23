@@ -122,7 +122,7 @@ class SVGTextPathElement : public SVGTextContentElement,
   virtual void svgAttributeChanged(const QualifiedName&);
 
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  virtual bool childShouldCreateRenderer(Node*) const;
+  virtual bool childShouldCreateRenderer(const NodeRenderingContext&) const;
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
 
   virtual bool selfHasRelativeLengths() const;
