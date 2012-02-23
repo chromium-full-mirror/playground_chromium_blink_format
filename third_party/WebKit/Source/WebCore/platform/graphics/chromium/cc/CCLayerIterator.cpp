@@ -38,87 +38,87 @@
 
 namespace WebCore {
 
-template <typename LayerType, typename RenderSurfaceType>
+template <typename LayerType, typename RenderSurfaceType, typename ActionType>
 void CCLayerIteratorActions::BackToFront::begin(
-    CCLayerIteratorPosition<LayerType, RenderSurfaceType>& pos) {
-  pos.targetRenderSurfaceLayerIndex = 0;
-  pos.currentLayerIndex =
-      CCLayerIteratorPositionValue::LayerIndexRepresentingTargetRenderSurface;
+    CCLayerIterator<LayerType, RenderSurfaceType, ActionType>& it) {
+  it.m_targetRenderSurfaceLayerIndex = 0;
+  it.m_currentLayerIndex =
+      CCLayerIteratorValue::LayerIndexRepresentingTargetRenderSurface;
 
   m_highestTargetRenderSurfaceLayer = 0;
 }
 
-template <typename LayerType, typename RenderSurfaceType>
+template <typename LayerType, typename RenderSurfaceType, typename ActionType>
 void CCLayerIteratorActions::BackToFront::end(
-    CCLayerIteratorPosition<LayerType, RenderSurfaceType>& pos) {
-  pos.targetRenderSurfaceLayerIndex =
-      CCLayerIteratorPositionValue::InvalidTargetRenderSurfaceLayerIndex;
-  pos.currentLayerIndex = 0;
+    CCLayerIterator<LayerType, RenderSurfaceType, ActionType>& it) {
+  it.m_targetRenderSurfaceLayerIndex =
+      CCLayerIteratorValue::InvalidTargetRenderSurfaceLayerIndex;
+  it.m_currentLayerIndex = 0;
 }
 
-template <typename LayerType, typename RenderSurfaceType>
+template <typename LayerType, typename RenderSurfaceType, typename ActionType>
 void CCLayerIteratorActions::BackToFront::next(
-    CCLayerIteratorPosition<LayerType, RenderSurfaceType>& pos) {
+    CCLayerIterator<LayerType, RenderSurfaceType, ActionType>& it) {
   // If the current layer has a RS, move to its layer list. Otherwise, visit the
   // next layer in the current RS layer list.
-  if (pos.currentLayerRepresentsContributingRenderSurface()) {
+  if (it.currentLayerRepresentsContributingRenderSurface()) {
     // Save our position in the childLayer list for the RenderSurface, then jump
     // to the next RenderSurface. Save where we
     // came from in the next RenderSurface so we can get back to it.
-    pos.targetRenderSurface()->m_currentLayerIndexHistory =
-        pos.currentLayerIndex;
-    int previousTargetRenderSurfaceLayer = pos.targetRenderSurfaceLayerIndex;
+    it.targetRenderSurface()->m_currentLayerIndexHistory =
+        it.m_currentLayerIndex;
+    int previousTargetRenderSurfaceLayer = it.m_targetRenderSurfaceLayerIndex;
 
-    pos.targetRenderSurfaceLayerIndex = ++m_highestTargetRenderSurfaceLayer;
-    pos.currentLayerIndex =
-        CCLayerIteratorPositionValue::LayerIndexRepresentingTargetRenderSurface;
+    it.m_targetRenderSurfaceLayerIndex = ++m_highestTargetRenderSurfaceLayer;
+    it.m_currentLayerIndex =
+        CCLayerIteratorValue::LayerIndexRepresentingTargetRenderSurface;
 
-    pos.targetRenderSurface()->m_targetRenderSurfaceLayerIndexHistory =
+    it.targetRenderSurface()->m_targetRenderSurfaceLayerIndexHistory =
         previousTargetRenderSurfaceLayer;
   } else {
-    ++pos.currentLayerIndex;
+    ++it.m_currentLayerIndex;
 
     int targetRenderSurfaceNumChildren =
-        pos.targetRenderSurfaceChildren().size();
-    while (pos.currentLayerIndex == targetRenderSurfaceNumChildren) {
+        it.targetRenderSurfaceChildren().size();
+    while (it.m_currentLayerIndex == targetRenderSurfaceNumChildren) {
       // Jump back to the previous RenderSurface, and get back the position
       // where we were in that list, and move to the next position there.
-      if (!pos.targetRenderSurfaceLayerIndex) {
+      if (!it.m_targetRenderSurfaceLayerIndex) {
         // End of the list
-        pos.targetRenderSurfaceLayerIndex =
-            CCLayerIteratorPositionValue::InvalidTargetRenderSurfaceLayerIndex;
-        pos.currentLayerIndex = 0;
+        it.m_targetRenderSurfaceLayerIndex =
+            CCLayerIteratorValue::InvalidTargetRenderSurfaceLayerIndex;
+        it.m_currentLayerIndex = 0;
         return;
       }
-      pos.targetRenderSurfaceLayerIndex =
-          pos.targetRenderSurface()->m_targetRenderSurfaceLayerIndexHistory;
-      pos.currentLayerIndex =
-          pos.targetRenderSurface()->m_currentLayerIndexHistory + 1;
+      it.m_targetRenderSurfaceLayerIndex =
+          it.targetRenderSurface()->m_targetRenderSurfaceLayerIndexHistory;
+      it.m_currentLayerIndex =
+          it.targetRenderSurface()->m_currentLayerIndexHistory + 1;
 
-      targetRenderSurfaceNumChildren = pos.targetRenderSurfaceChildren().size();
+      targetRenderSurfaceNumChildren = it.targetRenderSurfaceChildren().size();
     }
   }
 }
 
-template <typename LayerType, typename RenderSurfaceType>
+template <typename LayerType, typename RenderSurfaceType, typename ActionType>
 void CCLayerIteratorActions::FrontToBack::begin(
-    CCLayerIteratorPosition<LayerType, RenderSurfaceType>& pos) {
-  pos.targetRenderSurfaceLayerIndex = 0;
-  pos.currentLayerIndex = pos.targetRenderSurfaceChildren().size() - 1;
-  goToHighestInSubtree(pos);
+    CCLayerIterator<LayerType, RenderSurfaceType, ActionType>& it) {
+  it.m_targetRenderSurfaceLayerIndex = 0;
+  it.m_currentLayerIndex = it.targetRenderSurfaceChildren().size() - 1;
+  goToHighestInSubtree(it);
 }
 
-template <typename LayerType, typename RenderSurfaceType>
+template <typename LayerType, typename RenderSurfaceType, typename ActionType>
 void CCLayerIteratorActions::FrontToBack::end(
-    CCLayerIteratorPosition<LayerType, RenderSurfaceType>& pos) {
-  pos.targetRenderSurfaceLayerIndex =
-      CCLayerIteratorPositionValue::InvalidTargetRenderSurfaceLayerIndex;
-  pos.currentLayerIndex = 0;
+    CCLayerIterator<LayerType, RenderSurfaceType, ActionType>& it) {
+  it.m_targetRenderSurfaceLayerIndex =
+      CCLayerIteratorValue::InvalidTargetRenderSurfaceLayerIndex;
+  it.m_currentLayerIndex = 0;
 }
 
-template <typename LayerType, typename RenderSurfaceType>
+template <typename LayerType, typename RenderSurfaceType, typename ActionType>
 void CCLayerIteratorActions::FrontToBack::next(
-    CCLayerIteratorPosition<LayerType, RenderSurfaceType>& pos) {
+    CCLayerIterator<LayerType, RenderSurfaceType, ActionType>& it) {
   // Moves to the previous layer in the current RS layer list. Then we check if
   // the
   // new current layer has its own RS, in which case there are things in that RS
@@ -128,49 +128,49 @@ void CCLayerIteratorActions::FrontToBack::next(
   // layer list, picking up again where we
   // had previously recursed into the current RS layer list.
 
-  if (!pos.currentLayerRepresentsTargetRenderSurface()) {
+  if (!it.currentLayerRepresentsTargetRenderSurface()) {
     // Subtracting one here will eventually cause the current layer to become
     // that layer
     // representing the target render surface.
-    --pos.currentLayerIndex;
-    goToHighestInSubtree(pos);
+    --it.m_currentLayerIndex;
+    goToHighestInSubtree(it);
   } else {
-    while (pos.currentLayerRepresentsTargetRenderSurface()) {
-      if (!pos.targetRenderSurfaceLayerIndex) {
+    while (it.currentLayerRepresentsTargetRenderSurface()) {
+      if (!it.m_targetRenderSurfaceLayerIndex) {
         // End of the list
-        pos.targetRenderSurfaceLayerIndex =
-            CCLayerIteratorPositionValue::InvalidTargetRenderSurfaceLayerIndex;
-        pos.currentLayerIndex = 0;
+        it.m_targetRenderSurfaceLayerIndex =
+            CCLayerIteratorValue::InvalidTargetRenderSurfaceLayerIndex;
+        it.m_currentLayerIndex = 0;
         return;
       }
-      pos.targetRenderSurfaceLayerIndex =
-          pos.targetRenderSurface()->m_targetRenderSurfaceLayerIndexHistory;
-      pos.currentLayerIndex =
-          pos.targetRenderSurface()->m_currentLayerIndexHistory;
+      it.m_targetRenderSurfaceLayerIndex =
+          it.targetRenderSurface()->m_targetRenderSurfaceLayerIndexHistory;
+      it.m_currentLayerIndex =
+          it.targetRenderSurface()->m_currentLayerIndexHistory;
     }
   }
 }
 
-template <typename LayerType, typename RenderSurfaceType>
+template <typename LayerType, typename RenderSurfaceType, typename ActionType>
 void CCLayerIteratorActions::FrontToBack::goToHighestInSubtree(
-    CCLayerIteratorPosition<LayerType, RenderSurfaceType>& pos) {
-  if (pos.currentLayerRepresentsTargetRenderSurface())
+    CCLayerIterator<LayerType, RenderSurfaceType, ActionType>& it) {
+  if (it.currentLayerRepresentsTargetRenderSurface())
     return;
-  while (pos.currentLayerRepresentsContributingRenderSurface()) {
+  while (it.currentLayerRepresentsContributingRenderSurface()) {
     // Save where we were in the current target surface, move to the next one,
     // and save the target surface that we
     // came from there so we can go back to it.
-    pos.targetRenderSurface()->m_currentLayerIndexHistory =
-        pos.currentLayerIndex;
-    int previousTargetRenderSurfaceLayer = pos.targetRenderSurfaceLayerIndex;
+    it.targetRenderSurface()->m_currentLayerIndexHistory =
+        it.m_currentLayerIndex;
+    int previousTargetRenderSurfaceLayer = it.m_targetRenderSurfaceLayerIndex;
 
-    for (LayerType* layer = pos.currentLayer();
-         pos.targetRenderSurfaceLayer() != layer;
-         ++pos.targetRenderSurfaceLayerIndex) {
+    for (LayerType* layer = it.currentLayer();
+         it.targetRenderSurfaceLayer() != layer;
+         ++it.m_targetRenderSurfaceLayerIndex) {
     }
-    pos.currentLayerIndex = pos.targetRenderSurfaceChildren().size() - 1;
+    it.m_currentLayerIndex = it.targetRenderSurfaceChildren().size() - 1;
 
-    pos.targetRenderSurface()->m_targetRenderSurfaceLayerIndexHistory =
+    it.targetRenderSurface()->m_targetRenderSurfaceLayerIndexHistory =
         previousTargetRenderSurfaceLayer;
   }
 }
@@ -178,36 +178,36 @@ void CCLayerIteratorActions::FrontToBack::goToHighestInSubtree(
 // Declare each of the above functions for LayerChromium and CCLayerImpl classes
 // so that they are linked.
 template void CCLayerIteratorActions::BackToFront::begin(
-    CCLayerIteratorPosition<LayerChromium, RenderSurfaceChromium>&);
+    CCLayerIterator<LayerChromium, RenderSurfaceChromium, BackToFront>&);
 template void CCLayerIteratorActions::BackToFront::end(
-    CCLayerIteratorPosition<LayerChromium, RenderSurfaceChromium>&);
+    CCLayerIterator<LayerChromium, RenderSurfaceChromium, BackToFront>&);
 template void CCLayerIteratorActions::BackToFront::next(
-    CCLayerIteratorPosition<LayerChromium, RenderSurfaceChromium>&);
+    CCLayerIterator<LayerChromium, RenderSurfaceChromium, BackToFront>&);
 
 template void CCLayerIteratorActions::BackToFront::begin(
-    CCLayerIteratorPosition<CCLayerImpl, CCRenderSurface>&);
+    CCLayerIterator<CCLayerImpl, CCRenderSurface, BackToFront>&);
 template void CCLayerIteratorActions::BackToFront::end(
-    CCLayerIteratorPosition<CCLayerImpl, CCRenderSurface>&);
+    CCLayerIterator<CCLayerImpl, CCRenderSurface, BackToFront>&);
 template void CCLayerIteratorActions::BackToFront::next(
-    CCLayerIteratorPosition<CCLayerImpl, CCRenderSurface>&);
+    CCLayerIterator<CCLayerImpl, CCRenderSurface, BackToFront>&);
 
 template void CCLayerIteratorActions::FrontToBack::next(
-    CCLayerIteratorPosition<LayerChromium, RenderSurfaceChromium>&);
+    CCLayerIterator<LayerChromium, RenderSurfaceChromium, FrontToBack>&);
 template void CCLayerIteratorActions::FrontToBack::end(
-    CCLayerIteratorPosition<LayerChromium, RenderSurfaceChromium>&);
+    CCLayerIterator<LayerChromium, RenderSurfaceChromium, FrontToBack>&);
 template void CCLayerIteratorActions::FrontToBack::begin(
-    CCLayerIteratorPosition<LayerChromium, RenderSurfaceChromium>&);
+    CCLayerIterator<LayerChromium, RenderSurfaceChromium, FrontToBack>&);
 template void CCLayerIteratorActions::FrontToBack::goToHighestInSubtree(
-    CCLayerIteratorPosition<LayerChromium, RenderSurfaceChromium>&);
+    CCLayerIterator<LayerChromium, RenderSurfaceChromium, FrontToBack>&);
 
 template void CCLayerIteratorActions::FrontToBack::next(
-    CCLayerIteratorPosition<CCLayerImpl, CCRenderSurface>&);
+    CCLayerIterator<CCLayerImpl, CCRenderSurface, FrontToBack>&);
 template void CCLayerIteratorActions::FrontToBack::end(
-    CCLayerIteratorPosition<CCLayerImpl, CCRenderSurface>&);
+    CCLayerIterator<CCLayerImpl, CCRenderSurface, FrontToBack>&);
 template void CCLayerIteratorActions::FrontToBack::begin(
-    CCLayerIteratorPosition<CCLayerImpl, CCRenderSurface>&);
+    CCLayerIterator<CCLayerImpl, CCRenderSurface, FrontToBack>&);
 template void CCLayerIteratorActions::FrontToBack::goToHighestInSubtree(
-    CCLayerIteratorPosition<CCLayerImpl, CCRenderSurface>&);
+    CCLayerIterator<CCLayerImpl, CCRenderSurface, FrontToBack>&);
 
 }  // namespace WebCore
 
