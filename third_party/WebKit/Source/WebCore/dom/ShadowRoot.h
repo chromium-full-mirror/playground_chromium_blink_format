@@ -69,7 +69,6 @@ class ShadowRoot : public DocumentFragment,
 
   InsertionPoint* insertionPointFor(Node*) const;
   void hostChildrenChanged();
-  bool isSelectorActive() const;
 
   virtual void attach();
   void reattachHostChildrenAndShadow();
@@ -79,11 +78,8 @@ class ShadowRoot : public DocumentFragment,
 
   Element* host() const { return shadowHost(); }
 
-  HTMLContentSelector* selector() const;
-  HTMLContentSelector* ensureSelector();
-
-  ShadowRoot* youngerShadowRoot() const { return prev(); }
-  ShadowRoot* olderShadowRoot() const { return next(); }
+  ShadowRoot* youngerShadowRoot() { return prev(); }
+  ShadowRoot* olderShadowRoot() { return next(); }
 
  private:
   ShadowRoot(Document*);
@@ -99,7 +95,6 @@ class ShadowRoot : public DocumentFragment,
   ShadowRoot* m_next;
   bool m_applyAuthorSheets : 1;
   bool m_needsRecalculateContent : 1;
-  OwnPtr<HTMLContentSelector> m_selector;
 };
 
 inline void ShadowRoot::clearNeedsReattachHostChildrenAndShadow() {
