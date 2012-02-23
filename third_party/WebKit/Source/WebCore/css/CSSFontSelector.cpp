@@ -61,7 +61,8 @@ namespace WebCore {
 
 CSSFontSelector::CSSFontSelector(Document* document)
     : m_document(document),
-      m_beginLoadingTimer(this, &CSSFontSelector::beginLoadTimerFired) {
+      m_beginLoadingTimer(this, &CSSFontSelector::beginLoadTimerFired),
+      m_version(0) {
   // FIXME: An old comment used to say there was no need to hold a reference to
   // m_document
   // because "we are guaranteed to be destroyed before the document". But there
@@ -333,6 +334,8 @@ void CSSFontSelector::addFontFaceRule(const CSSFontFaceRule* fontFaceRule) {
     }
 
     familyFontFaces->append(fontFace);
+
+    ++m_version;
   }
 }
 

@@ -51,6 +51,8 @@ class CSSFontSelector : public FontSelector {
   }
   virtual ~CSSFontSelector();
 
+  virtual unsigned version() const OVERRIDE { return m_version; }
+
   virtual FontData* getFontData(const FontDescription& fontDescription,
                                 const AtomicString& familyName);
 
@@ -90,6 +92,8 @@ class CSSFontSelector : public FontSelector {
 
   Vector<CachedResourceHandle<CachedFont>> m_fontsToBeginLoading;
   Timer<CSSFontSelector> m_beginLoadingTimer;
+
+  unsigned m_version;
 };
 
 }  // namespace WebCore
