@@ -68,6 +68,16 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   int getPropertyShorthand(int propertyID) const;
   bool isPropertyImplicit(int propertyID) const;
 
+  // These expand shorthand properties into multiple properties.
+  bool setProperty(int propertyID,
+                   const String& value,
+                   bool important = false,
+                   CSSStyleSheet* contextStyleSheet = 0);
+  void setProperty(int propertyID,
+                   PassRefPtr<CSSValue>,
+                   bool important = false);
+
+  // These do not. FIXME: This is too messy, we can do better.
   bool setProperty(int propertyID,
                    int value,
                    bool important = false,
@@ -75,10 +85,6 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   bool setProperty(int propertyID,
                    double value,
                    CSSPrimitiveValue::UnitTypes,
-                   bool important = false,
-                   CSSStyleSheet* contextStyleSheet = 0);
-  bool setProperty(int propertyID,
-                   const String& value,
                    bool important = false,
                    CSSStyleSheet* contextStyleSheet = 0);
   void setProperty(const CSSProperty&, CSSProperty* slot = 0);
