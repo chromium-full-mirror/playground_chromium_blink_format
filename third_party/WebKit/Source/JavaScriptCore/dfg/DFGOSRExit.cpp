@@ -36,7 +36,7 @@ namespace DFG {
 
 OSRExit::OSRExit(ExitKind kind,
                  JSValueSource jsValueSource,
-                 ValueProfile* valueProfile,
+                 MethodOfGettingAValueProfile valueProfile,
                  MacroAssembler::Jump check,
                  SpeculativeJIT* jit,
                  unsigned recoveryIndex)

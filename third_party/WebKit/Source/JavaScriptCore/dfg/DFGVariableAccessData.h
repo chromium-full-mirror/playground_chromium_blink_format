@@ -64,6 +64,8 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
     return mergePrediction(find()->m_prediction, prediction);
   }
 
+  PredictedType nonUnifiedPrediction() { return m_prediction; }
+
   PredictedType prediction() { return find()->m_prediction; }
 
   void clearVotes() {

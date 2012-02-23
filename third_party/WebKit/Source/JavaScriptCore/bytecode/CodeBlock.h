@@ -52,6 +52,7 @@
 #include "JSGlobalObject.h"
 #include "JumpTable.h"
 #include "LLIntCallLinkInfo.h"
+#include "LazyOperandValueProfile.h"
 #include "LineInfo.h"
 #include "Nodes.h"
 #include "PredictionTracker.h"
@@ -775,6 +776,10 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   }
 
   DFG::ExitProfile& exitProfile() { return m_exitProfile; }
+
+  CompressedLazyOperandValueProfileHolder& lazyOperandValueProfiles() {
+    return m_lazyOperandValueProfiles;
+  }
 #endif
 
   // Constant Pool
@@ -1304,6 +1309,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   // block
   // for DFG code blocks.
   DFG::ExitProfile m_exitProfile;
+  CompressedLazyOperandValueProfileHolder m_lazyOperandValueProfiles;
 #endif
 #if ENABLE(VALUE_PROFILER)
   Vector<ValueProfile> m_argumentValueProfiles;

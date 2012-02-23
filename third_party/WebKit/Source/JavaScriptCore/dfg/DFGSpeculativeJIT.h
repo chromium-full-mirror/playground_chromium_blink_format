@@ -2083,7 +2083,8 @@ class SpeculativeJIT {
     if (!m_compileOkay)
       return;
     m_jit.codeBlock()->appendOSRExit(
-        OSRExit(kind, jsValueSource, m_jit.graph().valueProfileFor(nodeIndex),
+        OSRExit(kind, jsValueSource,
+                m_jit.graph().methodOfGettingAValueProfileFor(nodeIndex),
                 jumpToFail, this));
   }
   void speculationCheck(ExitKind kind,
@@ -2117,8 +2118,9 @@ class SpeculativeJIT {
       return;
     m_jit.codeBlock()->appendSpeculationRecovery(recovery);
     m_jit.codeBlock()->appendOSRExit(OSRExit(
-        kind, jsValueSource, m_jit.graph().valueProfileFor(nodeIndex),
-        jumpToFail, this, m_jit.codeBlock()->numberOfSpeculationRecoveries()));
+        kind, jsValueSource,
+        m_jit.graph().methodOfGettingAValueProfileFor(nodeIndex), jumpToFail,
+        this, m_jit.codeBlock()->numberOfSpeculationRecoveries()));
   }
   void speculationCheck(ExitKind kind,
                         JSValueSource jsValueSource,

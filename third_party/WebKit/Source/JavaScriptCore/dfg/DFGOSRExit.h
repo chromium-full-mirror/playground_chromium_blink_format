@@ -37,6 +37,7 @@
 #include "DFGGPRInfo.h"
 #include "DFGOperands.h"
 #include "MacroAssembler.h"
+#include "MethodOfGettingAValueProfile.h"
 #include "ValueProfile.h"
 #include "ValueRecovery.h"
 #include <wtf/Vector.h>
@@ -79,7 +80,7 @@ class SpeculationRecovery {
 struct OSRExit {
   OSRExit(ExitKind,
           JSValueSource,
-          ValueProfile*,
+          MethodOfGettingAValueProfile,
           MacroAssembler::Jump,
           SpeculativeJIT*,
           unsigned recoveryIndex = 0);
@@ -87,7 +88,7 @@ struct OSRExit {
   MacroAssemblerCodeRef m_code;
 
   JSValueSource m_jsValueSource;
-  ValueProfile* m_valueProfile;
+  MethodOfGettingAValueProfile m_valueProfile;
 
   CorrectableJumpPoint m_check;
   NodeIndex m_nodeIndex;

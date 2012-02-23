@@ -34,12 +34,11 @@ namespace DFG {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
 void Phase::beginPhase() {
   dataLog("Beginning DFG phase %s.\n", m_name);
-}
-
-void Phase::endPhase() {
-  dataLog("Graph after %s:\n", m_name);
+  dataLog("Graph before %s:\n", m_name);
   m_graph.dump(m_codeBlock);
 }
+
+void Phase::endPhase() {}
 #endif
 }
 }  // namespace JSC::DFG
