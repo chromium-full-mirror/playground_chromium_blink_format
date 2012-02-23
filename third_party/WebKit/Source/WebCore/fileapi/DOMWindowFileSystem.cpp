@@ -117,10 +117,10 @@ void DOMWindowFileSystem::webkitResolveLocalFileSystemURL(
                           successCallback, errorCallback, document, filePath));
 }
 
-COMPILE_ASSERT(static_cast<int>(DOMWindow::TEMPORARY) ==
+COMPILE_ASSERT(static_cast<int>(DOMWindowFileSystem::TEMPORARY) ==
                    static_cast<int>(AsyncFileSystem::Temporary),
                enum_mismatch);
-COMPILE_ASSERT(static_cast<int>(DOMWindow::PERSISTENT) ==
+COMPILE_ASSERT(static_cast<int>(DOMWindowFileSystem::PERSISTENT) ==
                    static_cast<int>(AsyncFileSystem::Persistent),
                enum_mismatch);
 

@@ -50,6 +50,14 @@ class DOMWindowFileSystem {
                                               PassRefPtr<EntryCallback>,
                                               PassRefPtr<ErrorCallback>);
 
+  // They are placed here and in all capital letters so they can be checked
+  // against the constants in the
+  // IDL at compile time.
+  enum FileSystemType {
+    TEMPORARY,
+    PERSISTENT,
+  };
+
  private:
   DOMWindowFileSystem();
   ~DOMWindowFileSystem();
