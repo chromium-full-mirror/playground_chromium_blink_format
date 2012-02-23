@@ -47,5 +47,6 @@ CCVideoDrawQuad::CCVideoDrawQuad(const CCSharedQuadState* sharedQuadState,
     : CCDrawQuad(sharedQuadState, CCDrawQuad::VideoContent, quadRect),
       m_textures(textures),
       m_frame(frame),
-      m_format(format) {}
+      m_format(format),
+      m_matrix(0) {}
 }

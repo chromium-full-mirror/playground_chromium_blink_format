@@ -142,6 +142,7 @@ class LayerRendererChromium {
   const CCVideoLayerImpl::YUVProgram* videoLayerYUVProgram();
   const CCVideoLayerImpl::NativeTextureProgram*
   videoLayerNativeTextureProgram();
+  const CCVideoLayerImpl::StreamTextureProgram* streamTextureLayerProgram();
 
   void getFramebufferPixels(void* pixels, const IntRect&);
 
@@ -197,8 +198,10 @@ class LayerRendererChromium {
   void drawSingleTextureVideoQuad(const CCVideoDrawQuad*,
                                   Program*,
                                   float widthScaleFactor,
-                                  Platform3DObject textureId);
-  void drawNativeTexture(const CCVideoDrawQuad*);
+                                  Platform3DObject textureId,
+                                  GC3Denum target);
+  void drawNativeTexture2D(const CCVideoDrawQuad*);
+  void drawStreamTexture(const CCVideoDrawQuad*);
   void drawRGBA(const CCVideoDrawQuad*);
   void drawYUV(const CCVideoDrawQuad*);
 
@@ -264,6 +267,7 @@ class LayerRendererChromium {
   OwnPtr<CCVideoLayerImpl::YUVProgram> m_videoLayerYUVProgram;
   OwnPtr<CCVideoLayerImpl::NativeTextureProgram>
       m_videoLayerNativeTextureProgram;
+  OwnPtr<CCVideoLayerImpl::StreamTextureProgram> m_streamTextureLayerProgram;
 
   OwnPtr<TextureManager> m_renderSurfaceTextureManager;
   OwnPtr<TrackingTextureAllocator> m_contentsTextureAllocator;
