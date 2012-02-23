@@ -383,7 +383,7 @@ COMPILE_ASSERT(15 == TestObj::CONST_IMPL,
                TestObjEnumCONST_IMPLIsWrongUseDoNotCheckConstants);
 
 const ClassInfo JSTestObjConstructor::s_info = {
-    "TestObjConstructor", &Base::s_info, &JSTestObjConstructorTable, 0,
+    "TestObjectConstructor", &Base::s_info, &JSTestObjConstructorTable, 0,
     CREATE_METHOD_TABLE(JSTestObjConstructor)};
 
 JSTestObjConstructor::JSTestObjConstructor(Structure* structure,
@@ -685,7 +685,7 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
 static const HashTable JSTestObjPrototypeTable = {
     266, 255, JSTestObjPrototypeTableValues, 0};
 const ClassInfo JSTestObjPrototype::s_info = {
-    "TestObjPrototype", &Base::s_info, &JSTestObjPrototypeTable, 0,
+    "TestObjectPrototype", &Base::s_info, &JSTestObjPrototypeTable, 0,
     CREATE_METHOD_TABLE(JSTestObjPrototype)};
 
 JSObject* JSTestObjPrototype::self(ExecState* exec,
@@ -712,8 +712,9 @@ bool JSTestObjPrototype::getOwnPropertyDescriptor(
       exec, &JSTestObjPrototypeTable, thisObject, propertyName, descriptor);
 }
 
-const ClassInfo JSTestObj::s_info = {"TestObj", &Base::s_info, &JSTestObjTable,
-                                     0, CREATE_METHOD_TABLE(JSTestObj)};
+const ClassInfo JSTestObj::s_info = {"TestObject", &Base::s_info,
+                                     &JSTestObjTable, 0,
+                                     CREATE_METHOD_TABLE(JSTestObj)};
 
 JSTestObj::JSTestObj(Structure* structure,
                      JSDOMGlobalObject* globalObject,
