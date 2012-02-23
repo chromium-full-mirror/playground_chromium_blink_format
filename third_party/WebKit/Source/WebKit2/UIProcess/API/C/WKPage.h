@@ -148,6 +148,10 @@ typedef void (*WKPageDidNewFirstVisuallyNonEmptyLayoutCallback)(
     WKPageRef page,
     WKTypeRef userData,
     const void* clientInfo);
+typedef void (*WKPageWillGoToBackForwardListItemCallback)(
+    WKPageRef page,
+    WKBackForwardListItemRef item,
+    const void* clientInfo);
 
 struct WKPageLoaderClient {
   int version;
@@ -196,6 +200,8 @@ struct WKPageLoaderClient {
   // didNewFirstVisuallyNonEmptyLayout should be merged.
   WKPageDidNewFirstVisuallyNonEmptyLayoutCallback
       didNewFirstVisuallyNonEmptyLayout;
+
+  WKPageWillGoToBackForwardListItemCallback willGoToBackForwardListItem;
 };
 typedef struct WKPageLoaderClient WKPageLoaderClient;
 

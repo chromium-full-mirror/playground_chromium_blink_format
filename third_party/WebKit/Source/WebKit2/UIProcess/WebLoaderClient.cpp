@@ -289,11 +289,24 @@ void WebLoaderClient::didChangeBackForwardList(
 bool WebLoaderClient::shouldGoToBackForwardListItem(
     WebPageProxy* page,
     WebBackForwardListItem* item) {
-  if (!m_client.shouldGoToBackForwardListItem)
+  // We should only even considering sending the shouldGoToBackForwardListItem()
+  // client callback
+  // for version 0 clients. Later versioned clients should get
+  // willGoToBackForwardListItem() instead,
+  // but do to XPC race conditions this one might have been called instead.
+  if (m_client.version > 0 || !m_client.shouldGoToBackForwardListItem)
     return true;
 
   return m_client.shouldGoToBackForwardListItem(toAPI(page), toAPI(item),
                                                 m_client.clientInfo);
+}
+
+void WebLoaderClient::willGoToBackForwardListItem(
+    WebPageProxy* page,
+    WebBackForwardListItem* item) {
+  if (m_client.willGoToBackForwardListItem)
+    m_client.willGoToBackForwardListItem(toAPI(page), toAPI(item),
+                                         m_client.clientInfo);
 }
 
 void WebLoaderClient::didFailToInitializePlugin(WebPageProxy* page,
