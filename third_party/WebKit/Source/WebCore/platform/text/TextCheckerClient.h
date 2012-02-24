@@ -37,6 +37,7 @@
 namespace WebCore {
 
 class SpellChecker;
+class TextCheckingRequest;
 
 struct GrammarDetail {
   int location;
@@ -88,9 +89,7 @@ class TextCheckerClient {
                                  const String& context,
                                  Vector<String>& guesses) = 0;
   virtual void requestCheckingOfString(SpellChecker*,
-                                       int,
-                                       TextCheckingTypeMask,
-                                       const String&) = 0;
+                                       const TextCheckingRequest&) = 0;
 };
 }
 

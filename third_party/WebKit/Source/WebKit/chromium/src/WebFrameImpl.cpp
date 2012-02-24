@@ -1233,8 +1233,8 @@ void WebFrameImpl::requestTextChecking(const WebElement& webElem) {
 
   frame()->editor()->spellChecker()->requestCheckingFor(
       SpellCheckRequest::create(
-          TextCheckingTypeSpelling | TextCheckingTypeGrammar, rangeToCheck,
-          rangeToCheck));
+          TextCheckingTypeSpelling | TextCheckingTypeGrammar,
+          TextCheckingProcessBatch, rangeToCheck, rangeToCheck));
 }
 
 bool WebFrameImpl::hasSelection() const {

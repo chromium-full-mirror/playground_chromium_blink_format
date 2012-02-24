@@ -57,9 +57,7 @@ class TextCheckerClientQt : public TextCheckerClient {
                                  const String& context,
                                  Vector<String>& guesses);
   virtual void requestCheckingOfString(SpellChecker*,
-                                       int,
-                                       TextCheckingTypeMask,
-                                       const String&) {}
+                                       const TextCheckingRequest&) {}
 
   virtual bool isContinousSpellCheckingEnabled();
   virtual void toggleContinousSpellChecking();

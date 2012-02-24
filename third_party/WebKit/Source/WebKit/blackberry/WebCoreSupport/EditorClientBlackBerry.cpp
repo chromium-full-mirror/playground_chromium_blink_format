@@ -545,10 +545,9 @@ void EditorClientBlackBerry::checkGrammarOfString(
   notImplemented();
 }
 
-void EditorClientBlackBerry::requestCheckingOfString(SpellChecker*,
-                                                     int,
-                                                     TextCheckingTypeMask,
-                                                     const String&) {
+void EditorClientBlackBerry::requestCheckingOfString(
+    SpellChecker*,
+    const TextCheckingRequest&) {
   notImplemented();
 }
 

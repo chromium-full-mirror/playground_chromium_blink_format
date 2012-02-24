@@ -445,7 +445,7 @@ void Editor::replaceSelectionWithFragment(PassRefPtr<DocumentFragment> fragment,
   m_spellChecker->requestCheckingFor(SpellCheckRequest::create(
       resolveTextCheckingTypeMask(TextCheckingTypeSpelling |
                                   TextCheckingTypeGrammar),
-      rangeToCheck, rangeToCheck));
+      TextCheckingProcessBatch, rangeToCheck, rangeToCheck));
 }
 
 void Editor::replaceSelectionWithText(const String& text,
@@ -2082,6 +2082,7 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
   // In asynchronous mode, we intentionally check paragraph-wide sentence.
   RefPtr<SpellCheckRequest> request = SpellCheckRequest::create(
       resolveTextCheckingTypeMask(textCheckingOptions),
+      TextCheckingProcessIncremental,
       asynchronous ? paragraphRange : rangeToCheck, paragraphRange);
 
   if (asynchronous) {

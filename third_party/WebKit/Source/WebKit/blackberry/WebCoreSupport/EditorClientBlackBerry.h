@@ -91,9 +91,7 @@ class EditorClientBlackBerry : public EditorClient, public TextCheckerClient {
                                     int*);
   virtual void getGuessesForWord(const String&, const String&, Vector<String>&);
   virtual void requestCheckingOfString(SpellChecker*,
-                                       int,
-                                       TextCheckingTypeMask,
-                                       const String&);
+                                       const TextCheckingRequest&);
 
   virtual TextCheckerClient* textChecker();
   virtual void updateSpellingUIWithGrammarString(const String&,

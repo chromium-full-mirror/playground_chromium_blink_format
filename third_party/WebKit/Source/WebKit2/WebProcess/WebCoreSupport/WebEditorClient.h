@@ -170,10 +170,9 @@ class WebEditorClient : public WebCore::EditorClient,
                                  Vector<String>& guesses) OVERRIDE;
   virtual void willSetInputMethodState() OVERRIDE;
   virtual void setInputMethodState(bool enabled) OVERRIDE;
-  virtual void requestCheckingOfString(WebCore::SpellChecker*,
-                                       int,
-                                       WebCore::TextCheckingTypeMask,
-                                       const WTF::String&) OVERRIDE;
+  virtual void requestCheckingOfString(
+      WebCore::SpellChecker*,
+      const WebCore::TextCheckingRequest&) OVERRIDE;
 #if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD)
   virtual void showCorrectionPanel(
       WebCore::CorrectionPanelInfo::PanelType,

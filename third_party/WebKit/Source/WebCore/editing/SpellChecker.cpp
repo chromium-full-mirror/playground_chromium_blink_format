@@ -51,12 +51,14 @@ SpellCheckRequest::SpellCheckRequest(int sequence,
                                      PassRefPtr<Range> checkingRange,
                                      PassRefPtr<Range> paragraphRange,
                                      const String& text,
-                                     TextCheckingTypeMask mask)
+                                     TextCheckingTypeMask mask,
+                                     TextCheckingProcessType processType)
     : m_sequence(sequence),
-      m_checkingRange(checkingRange),
-      m_paragraphRange(paragraphRange),
       m_text(text),
       m_mask(mask),
+      m_processType(processType),
+      m_checkingRange(checkingRange),
+      m_paragraphRange(paragraphRange),
       m_rootEditableElement(
           m_checkingRange->startContainer()->rootEditableElement()) {}
 
@@ -65,6 +67,7 @@ SpellCheckRequest::~SpellCheckRequest() {}
 // static
 PassRefPtr<SpellCheckRequest> SpellCheckRequest::create(
     TextCheckingTypeMask textCheckingOptions,
+    TextCheckingProcessType processType,
     PassRefPtr<Range> checkingRange,
     PassRefPtr<Range> paragraphRange) {
   ASSERT(checkingRange);
@@ -76,7 +79,7 @@ PassRefPtr<SpellCheckRequest> SpellCheckRequest::create(
 
   return adoptRef(new SpellCheckRequest(unrequestedSequence, checkingRange,
                                         paragraphRange, text,
-                                        textCheckingOptions));
+                                        textCheckingOptions, processType));
 }
 
 SpellChecker::SpellChecker(Frame* frame)
@@ -140,9 +143,8 @@ void SpellChecker::invokeRequest(PassRefPtr<SpellCheckRequest> request) {
   ASSERT(!m_processingRequest);
 
   m_processingRequest = request;
-  client()->requestCheckingOfString(this, m_processingRequest->sequence(),
-                                    m_processingRequest->mask(),
-                                    m_processingRequest->text());
+  client()->requestCheckingOfString(this,
+                                    m_processingRequest->textCheckingRequest());
 }
 
 void SpellChecker::enqueueRequest(PassRefPtr<SpellCheckRequest> request) {

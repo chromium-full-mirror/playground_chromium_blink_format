@@ -119,9 +119,7 @@ class EditorClientWinCE : public WebCore::EditorClient,
   virtual void willSetInputMethodState();
   virtual void setInputMethodState(bool);
   virtual void requestCheckingOfString(WebCore::SpellChecker*,
-                                       int,
-                                       WebCore::TextCheckingTypeMask,
-                                       const WTF::String&) {}
+                                       const WebCore::TextCheckingRequest&) {}
   virtual WebCore::TextCheckerClient* textChecker() { return this; }
 
  private:
