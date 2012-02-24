@@ -647,6 +647,8 @@ void HTMLMediaElement::load(ExceptionCode& ec) {
     ec = INVALID_STATE_ERR;
   else {
     m_loadInitiatedByUserGesture = ScriptController::processingUserGesture();
+    if (m_loadInitiatedByUserGesture)
+      removeBehaviorsRestrictionsAfterFirstUserGesture();
     prepareForLoad();
     loadInternal();
   }
@@ -2179,6 +2181,8 @@ void HTMLMediaElement::play() {
   if (userGestureRequiredForRateChange() &&
       !ScriptController::processingUserGesture())
     return;
+  if (ScriptController::processingUserGesture())
+    removeBehaviorsRestrictionsAfterFirstUserGesture();
 
   Settings* settings = document()->settings();
   if (settings && settings->needsSiteSpecificQuirks() &&
@@ -4186,6 +4190,10 @@ String HTMLMediaElement::mediaPlayerReferrer() const {
   return SecurityPolicy::generateReferrerHeader(
       document()->referrerPolicy(), m_currentSrc,
       frame->loader()->outgoingReferrer());
+}
+
+void HTMLMediaElement::removeBehaviorsRestrictionsAfterFirstUserGesture() {
+  m_restrictions = NoRestrictions;
 }
 }
 #endif

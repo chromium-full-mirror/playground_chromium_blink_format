@@ -530,6 +530,8 @@ class HTMLMediaElement : public HTMLElement,
 
   void changeNetworkStateFromLoadingToIdle();
 
+  void removeBehaviorsRestrictionsAfterFirstUserGesture();
+
 #if ENABLE(MICRODATA)
   virtual String itemValueText() const;
   virtual void setItemValueText(const String&, ExceptionCode&);
