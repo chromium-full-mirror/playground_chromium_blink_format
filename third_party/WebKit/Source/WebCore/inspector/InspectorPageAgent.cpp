@@ -152,8 +152,7 @@ PassRefPtr<TextResourceDecoder> InspectorPageAgent::createDecoder(
   else if (DOMImplementation::isXMLMIMEType(mimeType)) {
     decoder = TextResourceDecoder::create("application/xml");
     decoder->useLenientXMLDecoding();
-  } else
-    decoder = TextResourceDecoder::create("text/plain", "UTF-8");
+  }
   return decoder;
 }
 
@@ -198,6 +197,10 @@ bool InspectorPageAgent::cachedResourceContent(CachedResource* cachedResource,
         RefPtr<TextResourceDecoder> decoder = InspectorPageAgent::createDecoder(
             cachedResource->response().mimeType(),
             cachedResource->response().textEncodingName());
+        // We show content for raw resources only for certain mime types (text,
+        // html and xml). Otherwise decoder will be null.
+        if (!decoder)
+          return false;
         String content = decoder->decode(buffer->data(), buffer->size());
         content += decoder->flush();
         *result = content;
