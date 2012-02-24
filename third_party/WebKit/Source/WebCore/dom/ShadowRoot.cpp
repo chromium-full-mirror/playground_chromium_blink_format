@@ -36,7 +36,6 @@
 #include "NodeRareData.h"
 #include "ShadowRootList.h"
 #include "SVGNames.h"
-#include "Text.h"
 
 #if ENABLE(SHADOW_DOM)
 #include "RuntimeEnabledFeatures.h"
@@ -49,8 +48,7 @@ ShadowRoot::ShadowRoot(Document* document)
       TreeScope(this),
       m_prev(0),
       m_next(0),
-      m_applyAuthorSheets(false),
-      m_needsRecalculateContent(false) {
+      m_applyAuthorSheets(false) {
   ASSERT(document);
 
   // Assume document as parent scope.
@@ -159,36 +157,10 @@ bool ShadowRoot::childTypeAllowed(NodeType type) const {
   }
 }
 
-void ShadowRoot::recalcShadowTreeStyle(StyleChange change) {
-  if (needsReattachHostChildrenAndShadow())
-    reattachHostChildrenAndShadow();
-  else {
-    for (Node* n = firstChild(); n; n = n->nextSibling()) {
-      if (n->isElementNode())
-        static_cast<Element*>(n)->recalcStyle(change);
-      else if (n->isTextNode())
-        toText(n)->recalcTextStyle(change);
-    }
-  }
-
-  clearNeedsReattachHostChildrenAndShadow();
-  clearNeedsStyleRecalc();
-  clearChildNeedsStyleRecalc();
-}
-
-void ShadowRoot::setNeedsReattachHostChildrenAndShadow() {
-  m_needsRecalculateContent = true;
-  if (shadowHost())
-    shadowHost()->setNeedsStyleRecalc();
-}
-
-void ShadowRoot::hostChildrenChanged() {
-  if (!hasContentElement())
-    return;
-
-  // This results in forced detaching/attaching of the shadow render tree. See
-  // ShadowRoot::recalcStyle().
-  setNeedsReattachHostChildrenAndShadow();
+ShadowRootList* ShadowRoot::list() const {
+  if (host())
+    return host()->shadowRootList();
+  return 0;
 }
 
 bool ShadowRoot::hasContentElement() const {
@@ -221,25 +193,4 @@ void ShadowRoot::attach() {
   if (HTMLContentSelector* selector = host()->shadowRootList()->selector())
     selector->didSelect();
 }
-
-void ShadowRoot::reattachHostChildrenAndShadow() {
-  Node* hostNode = host();
-  if (!hostNode)
-    return;
-
-  for (Node* child = hostNode->firstChild(); child;
-       child = child->nextSibling()) {
-    if (child->attached())
-      child->detach();
-  }
-
-  reattach();
-
-  for (Node* child = hostNode->firstChild(); child;
-       child = child->nextSibling()) {
-    if (!child->attached())
-      child->attach();
-  }
 }
-
-}  // namespace
