@@ -753,7 +753,7 @@ struct Node {
     m_virtualRegister = virtualRegister;
   }
 
-  bool shouldGenerate() { return m_refCount && op != Phi && op != Flush; }
+  bool shouldGenerate() { return m_refCount; }
 
   unsigned refCount() { return m_refCount; }
 
