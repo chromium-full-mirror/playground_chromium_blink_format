@@ -106,7 +106,7 @@ static JSValue childFrameGetter(ExecState* exec,
                         ->impl()
                         ->frame()
                         ->tree()
-                        ->child(identifierToAtomicString(propertyName))
+                        ->scopedChild(identifierToAtomicString(propertyName))
                         ->domWindow());
 }
 
@@ -115,7 +115,7 @@ static JSValue indexGetter(ExecState* exec, JSValue slotBase, unsigned index) {
                         ->impl()
                         ->frame()
                         ->tree()
-                        ->child(index)
+                        ->scopedChild(index)
                         ->domWindow());
 }
 
@@ -262,7 +262,7 @@ bool JSDOMWindow::getOwnPropertySlot(JSCell* cell,
   // naming frames things that conflict with window properties that
   // are in Moz but not IE. Since we have some of these, we have to do
   // it the Moz way.
-  if (thisObject->impl()->frame()->tree()->child(
+  if (thisObject->impl()->frame()->tree()->scopedChild(
           identifierToAtomicString(propertyName))) {
     slot.setCustom(thisObject, childFrameGetter);
     return true;
@@ -288,7 +288,7 @@ bool JSDOMWindow::getOwnPropertySlot(JSCell* cell,
   // allow window[1] or parent[1] etc. (#56983)
   bool ok;
   unsigned i = propertyName.toArrayIndex(ok);
-  if (ok && i < thisObject->impl()->frame()->tree()->childCount()) {
+  if (ok && i < thisObject->impl()->frame()->tree()->scopedChildCount()) {
     slot.setCustomIndex(thisObject, i, indexGetter);
     return true;
   }
@@ -369,7 +369,7 @@ bool JSDOMWindow::getOwnPropertyDescriptor(JSObject* object,
   // naming frames things that conflict with window properties that
   // are in Moz but not IE. Since we have some of these, we have to do
   // it the Moz way.
-  if (thisObject->impl()->frame()->tree()->child(
+  if (thisObject->impl()->frame()->tree()->scopedChild(
           identifierToAtomicString(propertyName))) {
     PropertySlot slot;
     slot.setCustom(thisObject, childFrameGetter);
@@ -380,7 +380,7 @@ bool JSDOMWindow::getOwnPropertyDescriptor(JSObject* object,
 
   bool ok;
   unsigned i = propertyName.toArrayIndex(ok);
-  if (ok && i < thisObject->impl()->frame()->tree()->childCount()) {
+  if (ok && i < thisObject->impl()->frame()->tree()->scopedChildCount()) {
     PropertySlot slot;
     slot.setCustomIndex(thisObject, i, indexGetter);
     descriptor.setDescriptor(slot.getValue(exec, propertyName),

@@ -75,6 +75,8 @@ class TiledBackingStore;
 class TiledBackingStoreClient {};
 #endif
 
+class TreeScope;
+
 class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
  public:
   static PassRefPtr<Frame> create(Page*,
@@ -135,6 +137,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   void setIsDisconnected(bool);
   bool excludeFromTextSearch() const;
   void setExcludeFromTextSearch(bool);
+  bool inScope(TreeScope*) const;
 
   void injectUserScripts(UserScriptInjectionTime);
 
