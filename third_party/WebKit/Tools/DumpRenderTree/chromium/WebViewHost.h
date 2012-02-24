@@ -37,6 +37,7 @@
 #include "WebAccessibilityNotification.h"
 #include "WebCursorInfo.h"
 #include "WebFrameClient.h"
+#include "WebIntentRequest.h"
 #include "WebSpellCheckClient.h"
 #include "WebViewClient.h"
 #include <wtf/HashMap.h>
@@ -328,6 +329,8 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
       WebKit::WebFrame* source,
       WebKit::WebSecurityOrigin target,
       WebKit::WebDOMMessageEvent);
+  virtual void dispatchIntent(WebKit::WebFrame* source,
+                              const WebKit::WebIntentRequest&);
 
   WebKit::WebDeviceOrientationClientMock* deviceOrientationClientMock();
 
@@ -499,6 +502,9 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
     PointerLockWillFailSync
   } m_pointerLockPlannedResult;
 #endif
+
+  // For web intents: holds the current request, if any.
+  WebKit::WebIntentRequest m_currentRequest;
 };
 
 #endif  // WebViewHost_h
