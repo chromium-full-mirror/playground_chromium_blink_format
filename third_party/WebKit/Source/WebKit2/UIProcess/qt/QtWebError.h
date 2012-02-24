@@ -33,7 +33,7 @@ QT_END_NAMESPACE
 
 class QtWebError {
  public:
-  enum Type { InternalError, NetworkError, HttpError, DownloadError };
+  enum Type { NoError, InternalError, NetworkError, HttpError, DownloadError };
 
   Type type() const;
   QUrl url() const;

@@ -79,6 +79,7 @@ class QQuickWebViewPrivate {
   virtual void didFinishFirstNonEmptyLayout() {}
   virtual void didChangeViewportProperties(
       const WebCore::ViewportArguments& args) {}
+  void didChangeLoadingState(QWebLoadRequest* loadRequest);
   void didChangeBackForwardList();
 
   void setNeedsDisplay();
@@ -176,6 +177,7 @@ class QQuickWebViewPrivate {
   bool userDidOverrideContentHeight;
   bool m_navigatorQtObjectEnabled;
   bool m_renderToOffscreenBuffer;
+  bool m_loadStartedSignalSent;
   QUrl m_iconURL;
 };
 

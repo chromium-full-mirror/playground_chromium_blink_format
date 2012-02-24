@@ -27,6 +27,7 @@
 #include "qquickwebview_p.h"
 #include "qtwebsecurityorigin_p.h"
 #include "qwebiconimageprovider_p.h"
+#include "qwebloadrequest_p.h"
 #include "qwebnavigationrequest_p.h"
 #include "qwebpermissionrequest_p.h"
 #include "qwebpreferences_p.h"
@@ -75,6 +76,9 @@ class WebKitQmlPlugin : public QDeclarativeExtensionPlugin {
     qmlRegisterUncreatableType<QWebNavigationRequest>(
         uri, 3, 0, "NavigationRequest",
         QObject::tr("Cannot create separate instance of NavigationRequest"));
+    qmlRegisterUncreatableType<QWebLoadRequest>(
+        uri, 3, 0, "WebLoadRequest",
+        QObject::tr("Cannot create separate instance of WebLoadRequest"));
     qmlRegisterUncreatableType<QtWebSecurityOrigin>(
         uri, 3, 0, "SecurityOrigin",
         QObject::tr("Cannot create separate instance of SecurityOrigin"));

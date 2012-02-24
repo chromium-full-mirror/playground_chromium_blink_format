@@ -24,6 +24,7 @@
 #include "WKStringQt.h"
 #include "qquickwebview_p.h"
 #include "qquickwebview_p_p.h"
+#include "qwebloadrequest_p.h"
 #include <WKFrame.h>
 
 QtWebPageLoadClient::QtWebPageLoadClient(WKPageRef pageRef,
@@ -51,9 +52,9 @@ QtWebPageLoadClient::QtWebPageLoadClient(WKPageRef pageRef,
   WKPageSetPageLoaderClient(pageRef, &loadClient);
 }
 
-void QtWebPageLoadClient::didStartProvisionalLoadForFrame() {
-  emit m_webView->navigationStateChanged();
-  emit m_webView->loadStarted();
+void QtWebPageLoadClient::didStartProvisionalLoadForFrame(const QUrl& url) {
+  QWebLoadRequest loadRequest(url, QQuickWebView::LoadStartedStatus);
+  m_webView->d_func()->didChangeLoadingState(&loadRequest);
 }
 
 void QtWebPageLoadClient::didCommitLoadForFrame(const QUrl& url) {
@@ -84,18 +85,22 @@ void QtWebPageLoadClient::dispatchLoadSucceeded() {
 }
 
 void QtWebPageLoadClient::dispatchLoadFailed(WKErrorRef error) {
-  emit m_webView->navigationStateChanged();
-
   int errorCode = WKErrorGetErrorCode(error);
   if (toImpl(error)->platformError().isCancellation() ||
       errorCode == kWKErrorCodeFrameLoadInterruptedByPolicyChange ||
-      errorCode == kWKErrorCodePlugInWillHandleLoad)
+      errorCode == kWKErrorCodePlugInWillHandleLoad) {
+    // Make sure that LoadStartedStatus has a counterpart when e.g. requesting a
+    // download.
+    dispatchLoadSucceeded();
     return;
+  }
 
   QtWebError qtError(error);
-  emit m_webView->loadFailed(
+  QWebLoadRequest loadRequest(
+      qtError.url(), QQuickWebView::LoadFailedStatus, qtError.description(),
       static_cast<QQuickWebView::ErrorDomain>(qtError.type()),
-      qtError.errorCode(), qtError.url(), qtError.description());
+      qtError.errorCode());
+  emit m_webView->loadingChanged(&loadRequest);
 }
 
 void QtWebPageLoadClient::setLoadProgress(int loadProgress) {
@@ -115,7 +120,10 @@ void QtWebPageLoadClient::didStartProvisionalLoadForFrame(
     const void* clientInfo) {
   if (!WKFrameIsMainFrame(frame))
     return;
-  toQtWebPageLoadClient(clientInfo)->didStartProvisionalLoadForFrame();
+  WebFrameProxy* wkframe = toImpl(frame);
+  QString urlStr(wkframe->provisionalURL());
+  QUrl qUrl = urlStr;
+  toQtWebPageLoadClient(clientInfo)->didStartProvisionalLoadForFrame(qUrl);
 }
 
 void QtWebPageLoadClient::didFailProvisionalLoadWithErrorForFrame(
