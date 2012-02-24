@@ -184,9 +184,9 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
 
   Q_PRIVATE_SLOT(d_func(), void _q_suspend());
   Q_PRIVATE_SLOT(d_func(), void _q_resume());
-  Q_PRIVATE_SLOT(d_func(),
-                 void _q_viewportTrajectoryVectorChanged(const QPointF&));
-  Q_PRIVATE_SLOT(d_func(), void _q_updateVisibleContentRectAndScale());
+  Q_PRIVATE_SLOT(d_func(), void _q_commitPositionChange(const QPointF&));
+  Q_PRIVATE_SLOT(d_func(), void _q_commitScaleChange());
+
   Q_PRIVATE_SLOT(d_func(), void _q_onOpenPanelFilesSelected());
   Q_PRIVATE_SLOT(d_func(), void _q_onOpenPanelFinished(int result));
   Q_PRIVATE_SLOT(d_func(), void _q_onVisibleChanged());

@@ -101,10 +101,10 @@ class DrawingAreaProxy {
   }
 
 #if USE(TILED_BACKING_STORE)
-  virtual void setVisibleContentsRectAndScale(
+  virtual void setVisibleContentsRectForScaling(
       const WebCore::IntRect& visibleContentsRect,
       float scale) {}
-  virtual void setVisibleContentRectTrajectoryVector(
+  virtual void setVisibleContentsRectForPanning(
       const WebCore::IntRect& visibleContentsRect,
       const WebCore::FloatPoint& trajectoryVector) {}
   virtual void createTileForLayer(int layerID,

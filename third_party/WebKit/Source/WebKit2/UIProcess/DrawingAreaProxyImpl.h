@@ -86,10 +86,10 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
   }
 
 #if USE(TILED_BACKING_STORE)
-  virtual void setVisibleContentsRectAndScale(
+  virtual void setVisibleContentsRectForScaling(
       const WebCore::IntRect& visibleContentsRect,
       float scale);
-  virtual void setVisibleContentRectTrajectoryVector(
+  virtual void setVisibleContentsRectForPanning(
       const WebCore::IntRect& visibleContentsRect,
       const WebCore::FloatPoint&);
   virtual void paintToCurrentGLContext(const WebCore::TransformationMatrix&,

@@ -388,20 +388,20 @@ void DrawingAreaProxyImpl::didReceiveLayerTreeHostProxyMessage(
         connection, messageID, arguments);
 }
 
-void DrawingAreaProxyImpl::setVisibleContentsRectAndScale(
+void DrawingAreaProxyImpl::setVisibleContentsRectForScaling(
     const WebCore::IntRect& visibleContentsRect,
     float scale) {
   if (m_layerTreeHostProxy)
-    m_layerTreeHostProxy->setVisibleContentsRectAndScale(visibleContentsRect,
-                                                         scale);
+    m_layerTreeHostProxy->setVisibleContentsRectForScaling(visibleContentsRect,
+                                                           scale);
 }
 
-void DrawingAreaProxyImpl::setVisibleContentRectTrajectoryVector(
+void DrawingAreaProxyImpl::setVisibleContentsRectForPanning(
     const WebCore::IntRect& visibleContentsRect,
     const WebCore::FloatPoint& trajectoryVector) {
   if (m_layerTreeHostProxy)
-    m_layerTreeHostProxy->setVisibleContentRectTrajectoryVector(
-        visibleContentsRect, trajectoryVector);
+    m_layerTreeHostProxy->setVisibleContentsRectForPanning(visibleContentsRect,
+                                                           trajectoryVector);
 }
 
 void DrawingAreaProxyImpl::paintLayerTree(
