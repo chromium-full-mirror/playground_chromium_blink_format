@@ -1842,7 +1842,7 @@ void RenderBoxModelObject::paintOneBorderSide(
     const RenderStyle* style,
     const RoundedRect& outerBorder,
     const RoundedRect& innerBorder,
-    const LayoutRect& sideRect,
+    const IntRect& sideRect,
     BoxSide side,
     BoxSide adjacentSide1,
     BoxSide adjacentSide2,
@@ -1916,10 +1916,10 @@ void RenderBoxModelObject::paintOneBorderSide(
   }
 }
 
-static LayoutRect calculateSideRect(const RoundedRect& outerBorder,
-                                    const BorderEdge edges[],
-                                    int side) {
-  LayoutRect sideRect = outerBorder.rect();
+static IntRect calculateSideRect(const RoundedRect& outerBorder,
+                                 const BorderEdge edges[],
+                                 int side) {
+  IntRect sideRect = outerBorder.rect();
   int width = edges[side].width;
 
   if (side == BSTop)
@@ -1953,7 +1953,7 @@ void RenderBoxModelObject::paintBorderSides(
     roundedPath.addRoundedRect(outerBorder);
 
   if (edges[BSTop].shouldRender() && includesEdge(edgeSet, BSTop)) {
-    LayoutRect sideRect = outerBorder.rect();
+    IntRect sideRect = outerBorder.rect();
     sideRect.setHeight(edges[BSTop].width);
 
     bool usePath =
@@ -1968,7 +1968,7 @@ void RenderBoxModelObject::paintBorderSides(
   }
 
   if (edges[BSBottom].shouldRender() && includesEdge(edgeSet, BSBottom)) {
-    LayoutRect sideRect = outerBorder.rect();
+    IntRect sideRect = outerBorder.rect();
     sideRect.shiftYEdgeTo(sideRect.maxY() - edges[BSBottom].width);
 
     bool usePath = renderRadii &&
@@ -1983,7 +1983,7 @@ void RenderBoxModelObject::paintBorderSides(
   }
 
   if (edges[BSLeft].shouldRender() && includesEdge(edgeSet, BSLeft)) {
-    LayoutRect sideRect = outerBorder.rect();
+    IntRect sideRect = outerBorder.rect();
     sideRect.setWidth(edges[BSLeft].width);
 
     bool usePath =
@@ -1998,7 +1998,7 @@ void RenderBoxModelObject::paintBorderSides(
   }
 
   if (edges[BSRight].shouldRender() && includesEdge(edgeSet, BSRight)) {
-    LayoutRect sideRect = outerBorder.rect();
+    IntRect sideRect = outerBorder.rect();
     sideRect.shiftXEdgeTo(sideRect.maxX() - edges[BSRight].width);
 
     bool usePath = renderRadii &&
@@ -2155,7 +2155,7 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
       for (int i = BSTop; i <= BSLeft; ++i) {
         const BorderEdge& currEdge = edges[i];
         if (currEdge.shouldRender()) {
-          LayoutRect sideRect = calculateSideRect(outerBorder, edges, i);
+          IntRect sideRect = calculateSideRect(outerBorder, edges, i);
           path.addRect(sideRect);
         }
       }
@@ -2947,11 +2947,10 @@ void RenderBoxModelObject::clipBorderSidePolygon(
   graphicsContext->clipConvexPolygon(4, secondQuad, !secondEdgeMatches);
 }
 
-static LayoutRect calculateSideRectIncludingInner(
-    const RoundedRect& outerBorder,
-    const BorderEdge edges[],
-    BoxSide side) {
-  LayoutRect sideRect = outerBorder.rect();
+static IntRect calculateSideRectIncludingInner(const RoundedRect& outerBorder,
+                                               const BorderEdge edges[],
+                                               BoxSide side) {
+  IntRect sideRect = outerBorder.rect();
   int width;
 
   switch (side) {

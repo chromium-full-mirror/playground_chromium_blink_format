@@ -310,7 +310,7 @@ class RenderBoxModelObject : public RenderObject {
                           const RenderStyle*,
                           const RoundedRect& outerBorder,
                           const RoundedRect& innerBorder,
-                          const LayoutRect& sideRect,
+                          const IntRect& sideRect,
                           BoxSide,
                           BoxSide adjacentSide1,
                           BoxSide adjacentSide2,

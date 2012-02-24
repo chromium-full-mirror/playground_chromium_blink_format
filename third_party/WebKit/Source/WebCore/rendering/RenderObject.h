@@ -1070,10 +1070,10 @@ class RenderObject : public CachedImageClient {
   void propagateStyleToAnonymousChildren(bool blockChildrenOnly = false);
 
   void drawLineForBoxSide(GraphicsContext*,
-                          LayoutUnit x1,
-                          LayoutUnit y1,
-                          LayoutUnit x2,
-                          LayoutUnit y2,
+                          int x1,
+                          int y1,
+                          int x2,
+                          int y2,
                           BoxSide,
                           Color,
                           EBorderStyle,

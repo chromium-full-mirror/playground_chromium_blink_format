@@ -3020,9 +3020,13 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
         LayoutUnit ruleBottom = isHorizontalWritingMode()
                                     ? ruleTop + contentHeight()
                                     : ruleTop + ruleThickness;
-        drawLineForBoxSide(paintInfo.context, ruleLeft, ruleTop, ruleRight,
-                           ruleBottom, boxSide, ruleColor, ruleStyle, 0, 0,
-                           antialias);
+        IntRect pixelSnappedRuleRect = pixelSnappedIntRectFromEdges(
+            ruleLeft, ruleTop, ruleRight, ruleBottom);
+        drawLineForBoxSide(paintInfo.context, pixelSnappedRuleRect.x(),
+                           pixelSnappedRuleRect.y(),
+                           pixelSnappedRuleRect.maxX(),
+                           pixelSnappedRuleRect.maxY(), boxSide, ruleColor,
+                           ruleStyle, 0, 0, antialias);
       }
 
       ruleLogicalLeft = currLogicalLeftOffset;
@@ -3058,8 +3062,10 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
 
     for (unsigned i = 1; i < colCount; i++) {
       ruleRect.move(step);
-      drawLineForBoxSide(paintInfo.context, ruleRect.x(), ruleRect.y(),
-                         ruleRect.maxX(), ruleRect.maxY(), boxSide, ruleColor,
+      IntRect pixelSnappedRuleRect = pixelSnappedIntRect(ruleRect);
+      drawLineForBoxSide(paintInfo.context, pixelSnappedRuleRect.x(),
+                         pixelSnappedRuleRect.y(), pixelSnappedRuleRect.maxX(),
+                         pixelSnappedRuleRect.maxY(), boxSide, ruleColor,
                          ruleStyle, 0, 0, antialias);
     }
   }
