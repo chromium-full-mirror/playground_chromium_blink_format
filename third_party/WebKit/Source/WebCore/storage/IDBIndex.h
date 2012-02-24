@@ -72,10 +72,13 @@ class IDBIndex : public RefCounted<IDBIndex> {
                                     ExceptionCode&);
   PassRefPtr<IDBRequest> count(ScriptExecutionContext* context,
                                ExceptionCode& ec) {
-    return count(context, 0, ec);
+    return count(context, static_cast<IDBKeyRange*>(0), ec);
   }
   PassRefPtr<IDBRequest> count(ScriptExecutionContext*,
                                PassRefPtr<IDBKeyRange>,
+                               ExceptionCode&);
+  PassRefPtr<IDBRequest> count(ScriptExecutionContext*,
+                               PassRefPtr<IDBKey>,
                                ExceptionCode&);
 
   PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext* context,
