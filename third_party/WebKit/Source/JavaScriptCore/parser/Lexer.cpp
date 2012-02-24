@@ -688,14 +688,16 @@ ALWAYS_INLINE bool Lexer<T>::parseString(JSTokenData* tokenData,
         shiftLineTerminator();
       else if (m_current == 'x') {
         shift();
-        if (isASCIIHexDigit(m_current) && isASCIIHexDigit(peek(1))) {
-          int prev = m_current;
-          shift();
-          if (shouldBuildStrings)
-            record8(convertHex(prev, m_current));
-          shift();
-        } else if (shouldBuildStrings)
-          record8('x');
+        if (!isASCIIHexDigit(m_current) || !isASCIIHexDigit(peek(1))) {
+          m_lexErrorMessage =
+              "\\x can only be followed by a hex character sequence";
+          return false;
+        }
+        int prev = m_current;
+        shift();
+        if (shouldBuildStrings)
+          record8(convertHex(prev, m_current));
+        shift();
       } else {
         setOffset(startingOffset);
         setLineNumber(startingLineNumber);
@@ -752,14 +754,16 @@ bool Lexer<T>::parseStringSlowCase(JSTokenData* tokenData, bool strictMode) {
         shiftLineTerminator();
       else if (m_current == 'x') {
         shift();
-        if (isASCIIHexDigit(m_current) && isASCIIHexDigit(peek(1))) {
-          int prev = m_current;
-          shift();
-          if (shouldBuildStrings)
-            record16(convertHex(prev, m_current));
-          shift();
-        } else if (shouldBuildStrings)
-          record16('x');
+        if (!isASCIIHexDigit(m_current) || !isASCIIHexDigit(peek(1))) {
+          m_lexErrorMessage =
+              "\\x can only be followed by a hex character sequence";
+          return false;
+        }
+        int prev = m_current;
+        shift();
+        if (shouldBuildStrings)
+          record16(convertHex(prev, m_current));
+        shift();
       } else if (m_current == 'u') {
         shift();
         int character = getUnicodeCharacter();
