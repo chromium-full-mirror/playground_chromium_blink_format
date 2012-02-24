@@ -435,8 +435,8 @@ bool RenderSVGRoot::nodeAtPoint(const HitTestRequest& request,
   if (!contentBoxRect().contains(pointInBorderBox))
     return false;
 
-  LayoutPoint localPoint =
-      localToParentTransform().inverse().mapPoint(pointInParent);
+  FloatPoint localPoint =
+      localToParentTransform().inverse().mapPoint(FloatPoint(pointInParent));
 
   for (RenderObject* child = lastChild(); child;
        child = child->previousSibling()) {
