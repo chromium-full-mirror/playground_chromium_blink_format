@@ -79,11 +79,13 @@ class CSSCalcExpressionNode : public RefCounted<CSSCalcExpressionNode> {
 class CSSCalcValue : public CSSValue {
  public:
   static PassRefPtr<CSSCalcValue> create(CSSParserString name,
-                                         CSSParserValueList*);
+                                         CSSParserValueList*,
+                                         CalculationPermittedValueRange);
 
   CalculationCategory category() const { return m_expression->category(); }
   bool isInt() const { return m_expression->isInteger(); }
   double doubleValue() const;
+  bool isNegative() const { return m_expression->doubleValue() < 0; }
   double computeLengthPx(RenderStyle* currentStyle,
                          RenderStyle* rootStyle,
                          double multiplier = 1.0,
@@ -92,10 +94,16 @@ class CSSCalcValue : public CSSValue {
   String customCssText() const;
 
  private:
-  CSSCalcValue(PassRefPtr<CSSCalcExpressionNode> expression)
-      : CSSValue(CalculationClass), m_expression(expression) {}
+  CSSCalcValue(PassRefPtr<CSSCalcExpressionNode> expression,
+               CalculationPermittedValueRange range)
+      : CSSValue(CalculationClass),
+        m_expression(expression),
+        m_nonNegative(range == CalculationRangeNonNegative) {}
+
+  double clampToPermittedRange(double) const;
 
   const RefPtr<CSSCalcExpressionNode> m_expression;
+  const bool m_nonNegative;
 };
 
 }  // namespace WebCore
