@@ -944,7 +944,7 @@ static int getLineNumberForCallFrame(CallFrame* callFrame) {
   CodeBlock* codeBlock = callFrame->codeBlock();
   if (!codeBlock)
     return -1;
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
   if (!globalData->canUseJIT())
     return codeBlock->lineNumberForBytecodeOffset(
         callFrame->bytecodeOffsetForNonDFGCode() - 1);
@@ -983,7 +983,7 @@ static CallFrame* getCallerInfo(JSGlobalData* globalData,
   if (callframeIsHost) {
 // Don't need to deal with inline callframes here as by definition we haven't
 // inlined a call with an intervening native call frame.
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
     if (!globalData->canUseJIT()) {
       bytecodeOffset = callerFrame->bytecodeOffsetForNonDFGCode();
       lineNumber =
@@ -1002,7 +1002,7 @@ static CallFrame* getCallerInfo(JSGlobalData* globalData,
       bytecodeOffset = callerFrame->bytecodeOffsetForNonDFGCode();
 #endif
   } else {
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
     if (!globalData->canUseJIT()) {
       bytecodeOffset = callerCodeBlock->bytecodeOffset(callFrame->returnVPC());
       lineNumber =
@@ -1053,7 +1053,7 @@ static CallFrame* getCallerInfo(JSGlobalData* globalData,
 static ALWAYS_INLINE const UString
 getSourceURLFromCallFrame(CallFrame* callFrame) {
   ASSERT(!callFrame->hasHostCallFrameFlag());
-#if ENABLE(INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER)
 #if ENABLE(JIT)
   if (callFrame->globalData().canUseJIT())
     return callFrame->codeBlock()->ownerExecutable()->sourceURL();
