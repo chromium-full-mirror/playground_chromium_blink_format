@@ -803,6 +803,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     child->setChildNeedsLayout(true);
     child->layoutIfNeeded();
 
+    LayoutUnit childCrossAxisExtent;
     if (flexAlignForChild(child) == AlignBaseline) {
       LayoutUnit ascent = marginBoxAscent(child);
       LayoutUnit descent = (crossAxisMarginExtentForChild(child) +
@@ -812,17 +813,14 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
       maxAscent = std::max(maxAscent, ascent);
       maxDescent = std::max(maxDescent, descent);
 
-      if (crossAxisLength().isAuto())
-        setCrossAxisExtent(std::max(crossAxisExtent(),
-                                    crossAxisBorderAndPaddingExtent() +
-                                        crossAxisMarginExtentForChild(child) +
-                                        maxAscent + maxDescent +
-                                        crossAxisScrollbarExtent()));
-    } else if (crossAxisLength().isAuto())
+      childCrossAxisExtent = maxAscent + maxDescent;
+    } else
+      childCrossAxisExtent = crossAxisExtentForChild(child);
+    if (crossAxisLength().isAuto())
       setCrossAxisExtent(
           std::max(crossAxisExtent(), crossAxisBorderAndPaddingExtent() +
                                           crossAxisMarginExtentForChild(child) +
-                                          crossAxisExtentForChild(child) +
+                                          childCrossAxisExtent +
                                           crossAxisScrollbarExtent()));
 
     mainAxisOffset += flowAwareMarginStartForChild(child);
