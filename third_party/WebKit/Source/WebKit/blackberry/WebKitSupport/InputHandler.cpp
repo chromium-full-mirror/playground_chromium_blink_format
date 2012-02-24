@@ -65,24 +65,24 @@
 #define ENABLE_INPUT_LOG 0
 #define ENABLE_FOCUS_LOG 0
 
+static const int MaxLearnTextDataSize = 500;
+
+using namespace BlackBerry::Platform;
+using namespace WebCore;
+
 #if ENABLE_INPUT_LOG
 #define InputLog(severity, format, ...) \
-  BlackBerry::Platform::logAlways(severity, format, ##__VA_ARGS__)
+  logAlways(severity, format, ##__VA_ARGS__)
 #else
 #define InputLog(severity, format, ...)
 #endif  // ENABLE_INPUT_LOG
 
 #if ENABLE_FOCUS_LOG
 #define FocusLog(severity, format, ...) \
-  BlackBerry::Platform::logAlways(severity, format, ##__VA_ARGS__)
+  logAlways(severity, format, ##__VA_ARGS__)
 #else
 #define FocusLog(severity, format, ...)
 #endif  // ENABLE_FOCUS_LOG
-
-static const int MaxLearnTextDataSize = 500;
-
-using namespace BlackBerry::Platform;
-using namespace WebCore;
 
 namespace BlackBerry {
 namespace WebKit {
@@ -309,7 +309,7 @@ static bool convertStringToWchar(const String& string,
                string.characters(), string.length(), &ec);
   if (ec) {
     InputLog(
-        BlackBerry::Platform::LogLevelInfo,
+        LogLevelInfo,
         "InputHandler::convertStringToWchar Error converting string ec (%d).",
         ec);
     destLength = 0;
@@ -327,9 +327,9 @@ static bool convertStringToWcharVector(const String& string,
     return true;
 
   if (!wcharString.tryReserveCapacity(length + 1)) {
-    BlackBerry::Platform::logAlways(BlackBerry::Platform::LogLevelWarn,
-                                    "InputHandler::convertStringToWcharVector "
-                                    "Cannot allocate memory for string.\n");
+    logAlways(LogLevelWarn,
+              "InputHandler::convertStringToWcharVector Cannot allocate memory "
+              "for string.\n");
     return false;
   }
 
@@ -349,10 +349,9 @@ static String convertSpannableStringToString(spannable_string_t* src) {
   WTF::Vector<UChar> dest;
   int destCapacity = (src->length * 2) + 1;
   if (!dest.tryReserveCapacity(destCapacity)) {
-    BlackBerry::Platform::logAlways(BlackBerry::Platform::LogLevelWarn,
-                                    "InputHandler::"
-                                    "convertSpannableStringToString Cannot "
-                                    "allocate memory for string.\n");
+    logAlways(LogLevelWarn,
+              "InputHandler::convertSpannableStringToString Cannot allocate "
+              "memory for string.\n");
     return String();
   }
 
@@ -362,7 +361,7 @@ static String convertSpannableStringToString(spannable_string_t* src) {
   u_strFromUTF32(dest.data(), destCapacity, &destLength,
                  reinterpret_cast<UChar32*>(src->str), src->length, &ec);
   if (ec) {
-    InputLog(BlackBerry::Platform::LogLevelInfo,
+    InputLog(LogLevelInfo,
              "InputHandler::convertSpannableStringToString Error converting "
              "string ec (%d).",
              ec);
@@ -404,15 +403,14 @@ void InputHandler::learnText() {
   if (textInField.isEmpty())
     return;
 
-  InputLog(BlackBerry::Platform::LogLevelInfo, "InputHandler::learnText %s",
+  InputLog(LogLevelInfo, "InputHandler::learnText %s",
            textInField.latin1().data());
   sendLearnTextDetails(textInField);
 }
 
 void InputHandler::setElementUnfocused(bool refocusOccuring) {
   if (isActiveTextEdit()) {
-    FocusLog(BlackBerry::Platform::LogLevelInfo,
-             "InputHandler::setElementUnfocused");
+    FocusLog(LogLevelInfo, "InputHandler::setElementUnfocused");
 
     // Pass any text into the field to IMF to learn.
     learnText();
@@ -438,8 +436,8 @@ bool InputHandler::shouldAcceptInputFocus() {
   if (m_webPage->m_dumpRenderTree)
     return true;
 
-  if (BlackBerry::Platform::Settings::get()->alwaysShowKeyboardOnFocus()) {
-    FocusLog(BlackBerry::Platform::LogLevelInfo,
+  if (Platform::Settings::get()->alwaysShowKeyboardOnFocus()) {
+    FocusLog(LogLevelInfo,
              "InputHandler::shouldAcceptInputFocus alwaysShowKeyboardOnFocus "
              "is active.");
     return true;
@@ -447,7 +445,7 @@ bool InputHandler::shouldAcceptInputFocus() {
 
   Frame* focusedFrame = m_webPage->focusedOrMainFrame();
   if (!focusedFrame) {
-    FocusLog(BlackBerry::Platform::LogLevelInfo,
+    FocusLog(LogLevelInfo,
              "InputHandler::shouldAcceptInputFocus Frame not valid.");
     return false;
   }
@@ -455,26 +453,26 @@ bool InputHandler::shouldAcceptInputFocus() {
   // Any user action should be respected. Mouse will be down when touch is
   // used to focus.
   if (focusedFrame->eventHandler()->mousePressed()) {
-    FocusLog(BlackBerry::Platform::LogLevelInfo,
+    FocusLog(LogLevelInfo,
              "InputHandler::shouldAcceptInputFocus Mouse is pressed focusing.");
     return true;
   }
 
   if (!m_webPage->m_client->hasKeyboardFocus()) {
-    FocusLog(BlackBerry::Platform::LogLevelInfo,
+    FocusLog(LogLevelInfo,
              "InputHandler::shouldAcceptInputFocus Client does not have input "
              "focus.");
     return false;
   }
 
   if (m_webPage->isLoading()) {
-    FocusLog(BlackBerry::Platform::LogLevelInfo,
+    FocusLog(LogLevelInfo,
              "InputHandler::shouldAcceptInputFocus Webpage is loading.");
     return false;
   }
 
   // Make sure the focused frame is not processing load events.
-  FocusLog(BlackBerry::Platform::LogLevelInfo,
+  FocusLog(LogLevelInfo,
            "InputHandler::shouldAcceptInputFocus returning state of "
            "processingLoadEvent (%s).",
            !focusedFrame->document()->processingLoadEvent() ? "true" : "false");
@@ -508,9 +506,8 @@ void InputHandler::setElementFocused(Element* element) {
   BlackBerryInputType type = elementType(element);
   m_currentFocusElementTextEditMask = inputStyle(type, element);
 
-  FocusLog(BlackBerry::Platform::LogLevelInfo,
-           "InputHandler::setElementFocused, Type=%d, Style=%d", type,
-           m_currentFocusElementTextEditMask);
+  FocusLog(LogLevelInfo, "InputHandler::setElementFocused, Type=%d, Style=%d",
+           type, m_currentFocusElementTextEditMask);
 
   m_webPage->m_client->inputFocusGained(
       type, m_currentFocusElementTextEditMask,
@@ -571,7 +568,7 @@ void InputHandler::nodeTextChanged(const Node* node) {
   if (node != m_currentFocusElement)
     return;
 
-  InputLog(BlackBerry::Platform::LogLevelInfo, "InputHandler::nodeTextChanged");
+  InputLog(LogLevelInfo, "InputHandler::nodeTextChanged");
 
   m_webPage->m_client->inputTextChanged();
 
@@ -584,8 +581,7 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
   if (!m_currentFocusElement || !m_currentFocusElement->document())
     return;
 
-  if (!BlackBerry::Platform::Settings::get()
-           ->allowCenterScrollAdjustmentForInputFields() &&
+  if (!Platform::Settings::get()->allowCenterScrollAdjustmentForInputFields() &&
       scrollType != EdgeIfNeeded)
     return;
 
@@ -780,7 +776,7 @@ void InputHandler::frameUnloaded(Frame* frame) {
   if (m_currentFocusElement->document()->frame() != frame)
     return;
 
-  FocusLog(BlackBerry::Platform::LogLevelInfo, "InputHandler::frameUnloaded");
+  FocusLog(LogLevelInfo, "InputHandler::frameUnloaded");
 
   setElementUnfocused(false /*refocusOccuring*/);
 }
@@ -900,7 +896,7 @@ void InputHandler::selectionChanged() {
   int newSelectionStart = selectionStart();
   int newSelectionEnd = selectionEnd();
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
+  InputLog(LogLevelInfo,
            "InputHandler::selectionChanged selectionStart=%u, selectionEnd=%u",
            newSelectionStart, newSelectionEnd);
 
@@ -935,7 +931,7 @@ bool InputHandler::setSelection(int start,
       changeIsPartOfComposition ? 0 : FrameSelection::CloseTyping |
                                           FrameSelection::ClearTypingStyle);
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
+  InputLog(LogLevelInfo,
            "InputHandler::setSelection selectionStart=%u, selectionEnd=%u",
            start, end);
 
@@ -976,9 +972,9 @@ void InputHandler::cancelSelection() {
 }
 
 bool InputHandler::handleKeyboardInput(
-    const BlackBerry::Platform::KeyboardEvent& keyboardEvent,
+    const Platform::KeyboardEvent& keyboardEvent,
     bool changeIsPartOfComposition) {
-  InputLog(BlackBerry::Platform::LogLevelInfo,
+  InputLog(LogLevelInfo,
            "InputHandler::handleKeyboardInput received character=%lc, type=%d",
            keyboardEvent.character(), keyboardEvent.type());
 
@@ -1000,32 +996,30 @@ bool InputHandler::handleKeyboardInput(
   bool keyboardEventHandled = false;
   if (Frame* focusedFrame =
           m_webPage->m_page->focusController()->focusedFrame()) {
-    bool isKeyChar =
-        keyboardEvent.type() == BlackBerry::Platform::KeyboardEvent::KeyChar;
-    BlackBerry::Platform::KeyboardEvent::Type type = keyboardEvent.type();
+    bool isKeyChar = keyboardEvent.type() == Platform::KeyboardEvent::KeyChar;
+    Platform::KeyboardEvent::Type type = keyboardEvent.type();
 
     // If this is a KeyChar type then we handle it as a keydown followed by a
     // key up.
     if (isKeyChar)
-      type = BlackBerry::Platform::KeyboardEvent::KeyDown;
+      type = Platform::KeyboardEvent::KeyDown;
 
-    BlackBerry::Platform::KeyboardEvent adjustedKeyboardEvent(
-        keyboardEvent.character(), type, adjustedModifiers);
+    Platform::KeyboardEvent adjustedKeyboardEvent(keyboardEvent.character(),
+                                                  type, adjustedModifiers);
     keyboardEventHandled = focusedFrame->eventHandler()->keyEvent(
         PlatformKeyboardEvent(adjustedKeyboardEvent));
 
     if (isKeyChar) {
-      type = BlackBerry::Platform::KeyboardEvent::KeyUp;
-      adjustedKeyboardEvent = BlackBerry::Platform::KeyboardEvent(
-          keyboardEvent.character(), type, adjustedModifiers);
+      type = Platform::KeyboardEvent::KeyUp;
+      adjustedKeyboardEvent = Platform::KeyboardEvent(keyboardEvent.character(),
+                                                      type, adjustedModifiers);
       keyboardEventHandled =
           focusedFrame->eventHandler()->keyEvent(
               PlatformKeyboardEvent(adjustedKeyboardEvent)) ||
           keyboardEventHandled;
     }
 
-    if (!changeIsPartOfComposition &&
-        type == BlackBerry::Platform::KeyboardEvent::KeyUp)
+    if (!changeIsPartOfComposition && type == Platform::KeyboardEvent::KeyUp)
       ensureFocusTextElementVisible(EdgeIfNeeded);
   }
   return keyboardEventHandled;
@@ -1345,7 +1339,7 @@ bool InputHandler::deleteTextRelativeToCursor(int leftOffset, int rightOffset) {
 
   ProcessingChangeGuard guard(this);
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
+  InputLog(LogLevelInfo,
            "InputHandler::deleteTextRelativeToCursor left %d right %d",
            leftOffset, rightOffset);
 
@@ -1372,8 +1366,8 @@ bool InputHandler::deleteText(int start, int end) {
   if (!setSelection(start, end, true /*changeIsPartOfComposition*/))
     return false;
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
-           "InputHandler::deleteText start %d end %d", start, end);
+  InputLog(LogLevelInfo, "InputHandler::deleteText start %d end %d", start,
+           end);
 
   return deleteSelection();
 }
@@ -1395,7 +1389,7 @@ spannable_string_t* InputHandler::spannableTextInRange(int start,
   spannable_string_t* pst =
       (spannable_string_t*)malloc(sizeof(spannable_string_t));
   if (!pst) {
-    InputLog(BlackBerry::Platform::LogLevelInfo,
+    InputLog(LogLevelInfo,
              "InputHandler::spannableTextInRange error allocating spannable "
              "string.");
     return 0;
@@ -1403,7 +1397,7 @@ spannable_string_t* InputHandler::spannableTextInRange(int start,
 
   pst->str = (wchar_t*)malloc(sizeof(wchar_t) * (length + 1));
   if (!pst->str) {
-    InputLog(BlackBerry::Platform::LogLevelInfo,
+    InputLog(LogLevelInfo,
              "InputHandler::spannableTextInRange Cannot allocate memory for "
              "string.\n");
     free(pst);
@@ -1549,8 +1543,8 @@ int32_t InputHandler::setComposingRegion(int32_t start, int32_t end) {
   if (compositionActive())
     addAttributedTextMarker(start, end, compositionTextStyle());
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
-           "InputHandler::setComposingRegion start %d end %d", start, end);
+  InputLog(LogLevelInfo, "InputHandler::setComposingRegion start %d end %d",
+           start, end);
 
   return 0;
 }
@@ -1566,8 +1560,7 @@ int32_t InputHandler::finishComposition() {
   // Remove all markers.
   removeAttributedTextMarker();
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
-           "InputHandler::finishComposition completed");
+  InputLog(LogLevelInfo, "InputHandler::finishComposition completed");
 
   return 0;
 }
@@ -1634,9 +1627,8 @@ bool InputHandler::setText(spannable_string_t* spannableString) {
     if (firstSpanInString(spannableString, COMPOSED_TEXT_ATTRIB))
       return editor->command("InsertText").execute(textToInsert.right(1));
     return handleKeyboardInput(
-        BlackBerry::Platform::KeyboardEvent(
-            textToInsert[textLength - 1],
-            BlackBerry::Platform::KeyboardEvent::KeyChar, 0),
+        Platform::KeyboardEvent(textToInsert[textLength - 1],
+                                Platform::KeyboardEvent::KeyChar, 0),
         false /* changeIsPartOfComposition */);
   }
 
@@ -1665,9 +1657,8 @@ bool InputHandler::setText(spannable_string_t* spannableString) {
     return true;
   }
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
-           "setText spannableString is %s, %d \n", textToInsert.latin1().data(),
-           textLength);
+  InputLog(LogLevelInfo, "setText spannableString is %s, %d \n",
+           textToInsert.latin1().data(), textLength);
 
   // Triggering an insert of the text with a space character trailing
   // causes new text to adopt the previous text style.
@@ -1680,7 +1671,7 @@ bool InputHandler::setText(spannable_string_t* spannableString) {
     textToInsert.remove(textLength, 1);
   }
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
+  InputLog(LogLevelInfo,
            "InputHandler::setText Request being processed Text before %s",
            elementText().latin1().data());
 
@@ -1690,32 +1681,30 @@ bool InputHandler::setText(spannable_string_t* spannableString) {
     // triggering of javascript events.
 
     return handleKeyboardInput(
-        BlackBerry::Platform::KeyboardEvent(
-            textToInsert[0], BlackBerry::Platform::KeyboardEvent::KeyChar, 0),
+        Platform::KeyboardEvent(textToInsert[0],
+                                Platform::KeyboardEvent::KeyChar, 0),
         true /* changeIsPartOfComposition */);
   }
 
   // Perform the text change as a single command if there is one.
   if (!textToInsert.isEmpty() &&
       !editor->command("InsertText").execute(textToInsert)) {
-    InputLog(BlackBerry::Platform::LogLevelWarn,
-             "InputHandler::setText Failed to insert text %s",
+    InputLog(LogLevelWarn, "InputHandler::setText Failed to insert text %s",
              textToInsert.latin1().data());
     return false;
   }
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
+  InputLog(LogLevelInfo,
            "InputHandler::setText Request being processed Text after insert %s",
            elementText().latin1().data());
 
   if (requiresSpaceKeyPress)
     handleKeyboardInput(
-        BlackBerry::Platform::KeyboardEvent(
-            32 /* space */, BlackBerry::Platform::KeyboardEvent::KeyChar, 0),
+        Platform::KeyboardEvent(32 /* space */,
+                                Platform::KeyboardEvent::KeyChar, 0),
         true /* changeIsPartOfComposition */);
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
-           "InputHandler::setText Text after %s",
+  InputLog(LogLevelInfo, "InputHandler::setText Text after %s",
            elementText().latin1().data());
 
   return true;
@@ -1741,7 +1730,7 @@ bool InputHandler::setTextAttributes(int insertionPoint,
     // used by IMF. When they add support for on the fly spell checking we can
     // use it to apply spelling markers and disable continuous spell checking.
 
-    InputLog(BlackBerry::Platform::LogLevelInfo,
+    InputLog(LogLevelInfo,
              "InputHandler::setTextAttributes adding marker %d to %d - %d",
              startPosition, endPosition, span->attributes_mask);
     addAttributedTextMarker(startPosition, endPosition,
@@ -1750,8 +1739,7 @@ bool InputHandler::setTextAttributes(int insertionPoint,
     span++;
   }
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
-           "InputHandler::setTextAttributes attribute count %d",
+  InputLog(LogLevelInfo, "InputHandler::setTextAttributes attribute count %d",
            spannableString->spans_count);
 
   return true;
@@ -1784,7 +1772,7 @@ bool InputHandler::setRelativeCursorPosition(int insertionPoint,
   if (cursorPosition < 0 || cursorPosition > (int)elementText().length())
     return false;
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
+  InputLog(LogLevelInfo,
            "InputHandler::setRelativeCursorPosition cursor position %d",
            cursorPosition);
 
@@ -1795,7 +1783,7 @@ bool InputHandler::setSpannableTextAndRelativeCursor(
     spannable_string_t* spannableString,
     int relativeCursorPosition,
     bool markTextAsComposing) {
-  InputLog(BlackBerry::Platform::LogLevelInfo,
+  InputLog(LogLevelInfo,
            "InputHandler::setSpannableTextAndRelativeCursor(%d, %d, %d)\n",
            spannableString->length, relativeCursorPosition,
            markTextAsComposing);
@@ -1833,7 +1821,7 @@ int32_t InputHandler::setComposingText(spannable_string_t* spannableString,
   if (!spannableString)
     return -1;
 
-  InputLog(BlackBerry::Platform::LogLevelInfo,
+  InputLog(LogLevelInfo,
            "InputHandler::setComposingText at relativeCursorPosition: %d",
            relativeCursorPosition);
 
@@ -1852,7 +1840,7 @@ int32_t InputHandler::commitText(spannable_string_t* spannableString,
   if (!spannableString)
     return -1;
 
-  InputLog(BlackBerry::Platform::LogLevelInfo, "InputHandler::commitText");
+  InputLog(LogLevelInfo, "InputHandler::commitText");
 
   return setSpannableTextAndRelativeCursor(spannableString,
                                            relativeCursorPosition,
