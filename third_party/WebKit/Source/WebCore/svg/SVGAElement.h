@@ -61,7 +61,7 @@ class SVGAElement : public SVGStyledTransformableElement,
   virtual bool isKeyboardFocusable(KeyboardEvent*) const;
   virtual bool isFocusable() const;
 
-  virtual bool childShouldCreateRenderer(Node*) const;
+  virtual bool childShouldCreateRenderer(const NodeRenderingContext&) const;
 
   BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGAElement)
   // This declaration used to define a non-virtual "String& target() const"

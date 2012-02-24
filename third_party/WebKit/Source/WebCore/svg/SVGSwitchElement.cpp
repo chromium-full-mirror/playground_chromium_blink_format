@@ -23,6 +23,7 @@
 #if ENABLE(SVG)
 #include "SVGSwitchElement.h"
 
+#include "NodeRenderingContext.h"
 #include "RenderSVGTransformableContainer.h"
 #include "SVGNames.h"
 
@@ -53,7 +54,8 @@ PassRefPtr<SVGSwitchElement> SVGSwitchElement::create(
   return adoptRef(new SVGSwitchElement(tagName, document));
 }
 
-bool SVGSwitchElement::childShouldCreateRenderer(Node* child) const {
+bool SVGSwitchElement::childShouldCreateRenderer(
+    const NodeRenderingContext& childContext) const {
   // FIXME: This function does not do what the comment below implies it does.
   // It will create a renderer for any valid SVG element children, not just the
   // first one.
@@ -66,7 +68,8 @@ bool SVGSwitchElement::childShouldCreateRenderer(Node* child) const {
       continue;
 
     return node ==
-           child;  // Only allow this child if it's the first valid child
+           childContext
+               .node();  // Only allow this child if it's the first valid child
   }
 
   return false;
