@@ -116,8 +116,10 @@ void CSSImportRule::setCSSStyleSheet(const String& href,
 
   m_loading = false;
 
-  if (parent)
+  if (parent) {
+    parent->notifyLoadedSheet(sheet);
     parent->checkLoaded();
+  }
 }
 
 bool CSSImportRule::isLoading() const {

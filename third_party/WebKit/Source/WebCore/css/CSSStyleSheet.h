@@ -30,6 +30,7 @@ namespace WebCore {
 struct CSSNamespace;
 class CSSParser;
 class CSSRule;
+class CachedCSSStyleSheet;
 class CachedResourceLoader;
 class Document;
 
@@ -131,6 +132,8 @@ class CSSStyleSheet : public StyleSheet {
     return index < length() ? m_children.at(index).get() : 0;
   }
 
+  void notifyLoadedSheet(const CachedCSSStyleSheet*);
+
  private:
   CSSStyleSheet(Node* ownerNode,
                 const String& originalURL,
@@ -151,6 +154,7 @@ class CSSStyleSheet : public StyleSheet {
   bool m_strictParsing : 1;
   bool m_isUserStyleSheet : 1;
   bool m_hasSyntacticallyValidCSSHeader : 1;
+  bool m_didLoadErrorOccur : 1;
 };
 
 }  // namespace

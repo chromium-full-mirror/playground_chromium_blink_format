@@ -37,7 +37,12 @@
 
 namespace WebCore {
 
+class HTMLLinkElement;
 class KURL;
+
+template <typename T>
+class EventSender;
+typedef EventSender<HTMLLinkElement> LinkEventSender;
 
 class HTMLLinkElement : public HTMLElement,
                         public CachedStyleSheetClient,
@@ -66,6 +71,9 @@ class HTMLLinkElement : public HTMLElement,
   void setSizes(const String&);
   DOMSettableTokenList* sizes() const;
 
+  void dispatchPendingEvent(LinkEventSender*);
+  static void dispatchPendingLoadEvents();
+
  private:
   virtual void parseAttribute(Attribute*) OVERRIDE;
 
@@ -82,6 +90,7 @@ class HTMLLinkElement : public HTMLElement,
                                 const String& charset,
                                 const CachedCSSStyleSheet* sheet);
   virtual bool sheetLoaded();
+  virtual void notifyLoadedSheetAndAllCriticalSubresources(bool errorOccurred);
   virtual void startLoadingDynamicSheet();
 
   virtual void linkLoaded();
@@ -126,6 +135,8 @@ class HTMLLinkElement : public HTMLElement,
   bool m_loading;
   bool m_createdByParser;
   bool m_isInShadowTree;
+  bool m_firedLoad;
+  bool m_loadedSheet;
 
   PendingSheetType m_pendingSheetType;
 };

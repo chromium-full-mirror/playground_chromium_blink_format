@@ -28,7 +28,12 @@
 
 namespace WebCore {
 
+class HTMLStyleElement;
 class StyleSheet;
+
+template <typename T>
+class EventSender;
+typedef EventSender<HTMLStyleElement> StyleEventSender;
 
 class HTMLStyleElement : public HTMLElement, private StyleElement {
  public:
@@ -50,6 +55,9 @@ class HTMLStyleElement : public HTMLElement, private StyleElement {
   bool disabled() const;
   void setDisabled(bool);
 
+  void dispatchPendingEvent(StyleEventSender*);
+  static void dispatchPendingLoadEvents();
+
  private:
   HTMLStyleElement(const QualifiedName&, Document*, bool createdByParser);
 
@@ -69,6 +77,7 @@ class HTMLStyleElement : public HTMLElement, private StyleElement {
 
   virtual bool isLoading() const { return StyleElement::isLoading(); }
   virtual bool sheetLoaded() { return StyleElement::sheetLoaded(document()); }
+  virtual void notifyLoadedSheetAndAllCriticalSubresources(bool errorOccurred);
   virtual void startLoadingDynamicSheet() {
     StyleElement::startLoadingDynamicSheet(document());
   }
@@ -80,6 +89,9 @@ class HTMLStyleElement : public HTMLElement, private StyleElement {
 
   void registerWithScopingNode();
   void unregisterWithScopingNode();
+
+  bool m_firedLoad;
+  bool m_loadedSheet;
 
 #if ENABLE(STYLE_SCOPED)
   bool m_isRegisteredWithScopingNode;
