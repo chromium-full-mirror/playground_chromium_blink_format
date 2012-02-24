@@ -114,14 +114,14 @@ class Interpreter {
   }
 
   struct ParenthesesDisjunctionContext {
-    ParenthesesDisjunctionContext(int* output, ByteTerm& term) : next(0) {
+    ParenthesesDisjunctionContext(unsigned* output, ByteTerm& term) : next(0) {
       unsigned firstSubpatternId = term.atom.subpatternId;
       unsigned numNestedSubpatterns =
           term.atom.parenthesesDisjunction->m_numSubpatterns;
 
       for (unsigned i = 0; i < (numNestedSubpatterns << 1); ++i) {
         subpatternBackup[i] = output[(firstSubpatternId << 1) + i];
-        output[(firstSubpatternId << 1) + i] = -1;
+        output[(firstSubpatternId << 1) + i] = offsetNoMatch;
       }
 
       new (getDisjunctionContext(term)) DisjunctionContext();
@@ -129,7 +129,7 @@ class Interpreter {
 
     void* operator new(size_t, void* where) { return where; }
 
-    void restoreOutput(int* output,
+    void restoreOutput(unsigned* output,
                        unsigned firstSubpatternId,
                        unsigned numNestedSubpatterns) {
       for (unsigned i = 0; i < (numNestedSubpatterns << 1); ++i)
@@ -143,16 +143,16 @@ class Interpreter {
     }
 
     ParenthesesDisjunctionContext* next;
-    int subpatternBackup[1];
+    unsigned subpatternBackup[1];
   };
 
   ParenthesesDisjunctionContext* allocParenthesesDisjunctionContext(
       ByteDisjunction* disjunction,
-      int* output,
+      unsigned* output,
       ByteTerm& term) {
-    size_t size = sizeof(ParenthesesDisjunctionContext) - sizeof(int) +
+    size_t size = sizeof(ParenthesesDisjunctionContext) - sizeof(unsigned) +
                   (term.atom.parenthesesDisjunction->m_numSubpatterns << 1) *
-                      sizeof(int) +
+                      sizeof(unsigned) +
                   sizeof(DisjunctionContext) - sizeof(uintptr_t) +
                   disjunction->m_frameSize * sizeof(uintptr_t);
     allocatorPool = allocatorPool->ensureCapacity(size);
@@ -225,10 +225,10 @@ class Interpreter {
       return input[pos] | input[pos + 1] << 16;
     }
 
-    int readChecked(int position) {
-      ASSERT(position < 0);
-      ASSERT(static_cast<unsigned>(-position) <= pos);
-      unsigned p = pos + position;
+    int readChecked(unsigned negativePositionOffest) {
+      if (pos < negativePositionOffest)
+        CRASH();
+      unsigned p = pos - negativePositionOffest;
       ASSERT(p < length);
       return input[p];
     }
@@ -255,21 +255,33 @@ class Interpreter {
 
     unsigned end() { return length; }
 
-    bool checkInput(int count) {
-      if ((pos + count) <= length) {
+    bool checkInput(unsigned count) {
+      if (((pos + count) <= length) && ((pos + count) >= pos)) {
         pos += count;
         return true;
       }
       return false;
     }
 
-    void uncheckInput(int count) { pos -= count; }
+    void uncheckInput(unsigned count) {
+      if (pos < count)
+        CRASH();
+      pos -= count;
+    }
 
-    bool atStart(int position) { return (pos + position) == 0; }
+    bool atStart(unsigned negativePositionOffest) {
+      return pos == negativePositionOffest;
+    }
 
-    bool atEnd(int position) { return (pos + position) == length; }
+    bool atEnd(unsigned negativePositionOffest) {
+      if (pos < negativePositionOffest)
+        CRASH();
+      return (pos - negativePositionOffest) == length;
+    }
 
-    bool isNotAvailableInput(int position) { return (pos + position) > length; }
+    bool isAvailableInput(unsigned offset) {
+      return (((pos + offset) <= length) && ((pos + offset) >= pos));
+    }
 
    private:
     CharAccess input;
@@ -299,47 +311,52 @@ class Interpreter {
     return false;
   }
 
-  bool checkCharacter(int testChar, int inputPosition) {
-    return testChar == input.readChecked(inputPosition);
+  bool checkCharacter(int testChar, unsigned negativeInputOffset) {
+    return testChar == input.readChecked(negativeInputOffset);
   }
 
-  bool checkCasedCharacter(int loChar, int hiChar, int inputPosition) {
-    int ch = input.readChecked(inputPosition);
+  bool checkCasedCharacter(int loChar,
+                           int hiChar,
+                           unsigned negativeInputOffset) {
+    int ch = input.readChecked(negativeInputOffset);
     return (loChar == ch) || (hiChar == ch);
   }
 
   bool checkCharacterClass(CharacterClass* characterClass,
                            bool invert,
-                           int inputPosition) {
-    bool match =
-        testCharacterClass(characterClass, input.readChecked(inputPosition));
+                           unsigned negativeInputOffset) {
+    bool match = testCharacterClass(characterClass,
+                                    input.readChecked(negativeInputOffset));
     return invert ? !match : match;
   }
 
-  bool tryConsumeBackReference(int matchBegin, int matchEnd, int inputOffset) {
-    int matchSize = matchEnd - matchBegin;
+  bool tryConsumeBackReference(int matchBegin,
+                               int matchEnd,
+                               unsigned negativeInputOffset) {
+    unsigned matchSize = (unsigned)(matchEnd - matchBegin);
 
     if (!input.checkInput(matchSize))
       return false;
 
     if (pattern->m_ignoreCase) {
-      for (int i = 0; i < matchSize; ++i) {
+      for (unsigned i = 0; i < matchSize; ++i) {
         int ch = input.reread(matchBegin + i);
 
         int lo = Unicode::toLower(ch);
         int hi = Unicode::toUpper(ch);
 
         if ((lo != hi)
-                ? (!checkCasedCharacter(lo, hi, inputOffset - matchSize + i))
-                : (!checkCharacter(ch, inputOffset - matchSize + i))) {
+                ? (!checkCasedCharacter(lo, hi,
+                                        negativeInputOffset + matchSize - i))
+                : (!checkCharacter(ch, negativeInputOffset + matchSize - i))) {
           input.uncheckInput(matchSize);
           return false;
         }
       }
     } else {
-      for (int i = 0; i < matchSize; ++i) {
+      for (unsigned i = 0; i < matchSize; ++i) {
         if (!checkCharacter(input.reread(matchBegin + i),
-                            inputOffset - matchSize + i)) {
+                            negativeInputOffset + matchSize - i)) {
           input.uncheckInput(matchSize);
           return false;
         }
@@ -353,7 +370,7 @@ class Interpreter {
     return (input.atStart(term.inputPosition)) ||
            (pattern->m_multiline &&
             testCharacterClass(pattern->newlineCharacterClass,
-                               input.readChecked(term.inputPosition - 1)));
+                               input.readChecked(term.inputPosition + 1)));
   }
 
   bool matchAssertionEOL(ByteTerm& term) {
@@ -372,7 +389,7 @@ class Interpreter {
     bool prevIsWordchar =
         !input.atStart(term.inputPosition) &&
         testCharacterClass(pattern->wordcharCharacterClass,
-                           input.readChecked(term.inputPosition - 1));
+                           input.readChecked(term.inputPosition + 1));
     bool readIsWordchar;
     if (term.inputPosition)
       readIsWordchar =
@@ -410,7 +427,7 @@ class Interpreter {
             input.checkInput(1)) {
           ++backTrack->matchAmount;
           if (checkCharacter(term.atom.patternCharacter,
-                             term.inputPosition - 1))
+                             term.inputPosition + 1))
             return true;
         }
         input.uncheckInput(backTrack->matchAmount);
@@ -444,7 +461,7 @@ class Interpreter {
           ++backTrack->matchAmount;
           if (checkCasedCharacter(term.atom.casedCharacter.lo,
                                   term.atom.casedCharacter.hi,
-                                  term.inputPosition - 1))
+                                  term.inputPosition + 1))
             return true;
         }
         input.uncheckInput(backTrack->matchAmount);
@@ -465,7 +482,7 @@ class Interpreter {
         for (unsigned matchAmount = 0; matchAmount < term.atom.quantityCount;
              ++matchAmount) {
           if (!checkCharacterClass(term.atom.characterClass, term.invert(),
-                                   term.inputPosition + matchAmount))
+                                   term.inputPosition - matchAmount))
             return false;
         }
         return true;
@@ -475,7 +492,7 @@ class Interpreter {
         unsigned matchAmount = 0;
         while ((matchAmount < term.atom.quantityCount) && input.checkInput(1)) {
           if (!checkCharacterClass(term.atom.characterClass, term.invert(),
-                                   term.inputPosition - 1)) {
+                                   term.inputPosition + 1)) {
             input.uncheckInput(1);
             break;
           }
@@ -518,7 +535,7 @@ class Interpreter {
             input.checkInput(1)) {
           ++backTrack->matchAmount;
           if (checkCharacterClass(term.atom.characterClass, term.invert(),
-                                  term.inputPosition - 1))
+                                  term.inputPosition + 1))
             return true;
         }
         input.uncheckInput(backTrack->matchAmount);
@@ -534,18 +551,18 @@ class Interpreter {
         reinterpret_cast<BackTrackInfoBackReference*>(context->frame +
                                                       term.frameLocation);
 
-    int matchBegin = output[(term.atom.subpatternId << 1)];
-    int matchEnd = output[(term.atom.subpatternId << 1) + 1];
+    unsigned matchBegin = output[(term.atom.subpatternId << 1)];
+    unsigned matchEnd = output[(term.atom.subpatternId << 1) + 1];
 
     // If the end position of the referenced match hasn't set yet then the
     // backreference in the same parentheses where it references to that.
     // In this case the result of match is empty string like when it references
     // to a parentheses with zero-width match.
     // Eg.: /(a\1)/
-    if (matchEnd == -1)
+    if (matchEnd == offsetNoMatch)
       return true;
 
-    if (matchBegin == -1)
+    if (matchBegin == offsetNoMatch)
       return true;
 
     ASSERT(matchBegin <= matchEnd);
@@ -593,10 +610,10 @@ class Interpreter {
         reinterpret_cast<BackTrackInfoBackReference*>(context->frame +
                                                       term.frameLocation);
 
-    int matchBegin = output[(term.atom.subpatternId << 1)];
-    int matchEnd = output[(term.atom.subpatternId << 1) + 1];
+    unsigned matchBegin = output[(term.atom.subpatternId << 1)];
+    unsigned matchEnd = output[(term.atom.subpatternId << 1) + 1];
 
-    if (matchBegin == -1)
+    if (matchBegin == offsetNoMatch)
       return false;
 
     ASSERT(matchBegin <= matchEnd);
@@ -694,7 +711,7 @@ class Interpreter {
 
     if (term.capture()) {
       unsigned subpatternId = term.atom.subpatternId;
-      output[(subpatternId << 1)] = input.getPos() + term.inputPosition;
+      output[(subpatternId << 1)] = input.getPos() - term.inputPosition;
     }
 
     return true;
@@ -729,8 +746,8 @@ class Interpreter {
 
     if (term.capture()) {
       unsigned subpatternId = term.atom.subpatternId;
-      output[(subpatternId << 1)] = -1;
-      output[(subpatternId << 1) + 1] = -1;
+      output[(subpatternId << 1)] = offsetNoMatch;
+      output[(subpatternId << 1) + 1] = offsetNoMatch;
     }
 
     switch (term.atom.quantityType) {
@@ -1249,7 +1266,7 @@ class Interpreter {
         for (unsigned matchAmount = 0;
              matchAmount < currentTerm().atom.quantityCount; ++matchAmount) {
           if (!checkCharacter(currentTerm().atom.patternCharacter,
-                              currentTerm().inputPosition + matchAmount))
+                              currentTerm().inputPosition - matchAmount))
             BACKTRACK();
         }
         MATCH_NEXT();
@@ -1262,7 +1279,7 @@ class Interpreter {
         while ((matchAmount < currentTerm().atom.quantityCount) &&
                input.checkInput(1)) {
           if (!checkCharacter(currentTerm().atom.patternCharacter,
-                              currentTerm().inputPosition - 1)) {
+                              currentTerm().inputPosition + 1)) {
             input.uncheckInput(1);
             break;
           }
@@ -1286,7 +1303,7 @@ class Interpreter {
              matchAmount < currentTerm().atom.quantityCount; ++matchAmount) {
           if (!checkCasedCharacter(currentTerm().atom.casedCharacter.lo,
                                    currentTerm().atom.casedCharacter.hi,
-                                   currentTerm().inputPosition + matchAmount))
+                                   currentTerm().inputPosition - matchAmount))
             BACKTRACK();
         }
         MATCH_NEXT();
@@ -1300,7 +1317,7 @@ class Interpreter {
                input.checkInput(1)) {
           if (!checkCasedCharacter(currentTerm().atom.casedCharacter.lo,
                                    currentTerm().atom.casedCharacter.hi,
-                                   currentTerm().inputPosition - 1)) {
+                                   currentTerm().inputPosition + 1)) {
             input.uncheckInput(1);
             break;
           }
@@ -1524,12 +1541,12 @@ class Interpreter {
     return result;
   }
 
-  int interpret() {
-    if (input.isNotAvailableInput(0))
-      return -1;
+  unsigned interpret() {
+    if (!input.isAvailableInput(0))
+      return offsetNoMatch;
 
     for (unsigned i = 0; i < pattern->m_body->m_numSubpatterns + 1; ++i)
-      output[i << 1] = -1;
+      output[i << 1] = offsetNoMatch;
 
     allocatorPool = pattern->m_allocator->startAllocator();
     if (!allocatorPool)
@@ -1549,12 +1566,12 @@ class Interpreter {
 
     pattern->m_allocator->stopAllocator();
 
-    ASSERT((result == JSRegExpMatch) == (output[0] != -1));
+    ASSERT((result == JSRegExpMatch) == (output[0] != offsetNoMatch));
     return output[0];
   }
 
   Interpreter(BytecodePattern* pattern,
-              int* output,
+              unsigned* output,
               const UString input,
               unsigned start,
               unsigned length)
@@ -1566,7 +1583,7 @@ class Interpreter {
 
  private:
   BytecodePattern* pattern;
-  int* output;
+  unsigned* output;
   InputStream input;
   BumpPointerPool* allocatorPool;
   unsigned remainingMatchCount;
@@ -1607,21 +1624,21 @@ class ByteCompiler {
     m_bodyDisjunction->terms.append(ByteTerm::UncheckInput(count));
   }
 
-  void assertionBOL(int inputPosition) {
+  void assertionBOL(unsigned inputPosition) {
     m_bodyDisjunction->terms.append(ByteTerm::BOL(inputPosition));
   }
 
-  void assertionEOL(int inputPosition) {
+  void assertionEOL(unsigned inputPosition) {
     m_bodyDisjunction->terms.append(ByteTerm::EOL(inputPosition));
   }
 
-  void assertionWordBoundary(bool invert, int inputPosition) {
+  void assertionWordBoundary(bool invert, unsigned inputPosition) {
     m_bodyDisjunction->terms.append(
         ByteTerm::WordBoundary(invert, inputPosition));
   }
 
   void atomPatternCharacter(UChar ch,
-                            int inputPosition,
+                            unsigned inputPosition,
                             unsigned frameLocation,
                             Checked<unsigned> quantityCount,
                             QuantifierType quantityType) {
@@ -1642,7 +1659,7 @@ class ByteCompiler {
 
   void atomCharacterClass(CharacterClass* characterClass,
                           bool invert,
-                          int inputPosition,
+                          unsigned inputPosition,
                           unsigned frameLocation,
                           Checked<unsigned> quantityCount,
                           QuantifierType quantityType) {
@@ -1658,7 +1675,7 @@ class ByteCompiler {
   }
 
   void atomBackReference(unsigned subpatternId,
-                         int inputPosition,
+                         unsigned inputPosition,
                          unsigned frameLocation,
                          Checked<unsigned> quantityCount,
                          QuantifierType quantityType) {
@@ -1677,7 +1694,7 @@ class ByteCompiler {
 
   void atomParenthesesOnceBegin(unsigned subpatternId,
                                 bool capture,
-                                int inputPosition,
+                                unsigned inputPosition,
                                 unsigned frameLocation,
                                 unsigned alternativeFrameLocation) {
     int beginTerm = m_bodyDisjunction->terms.size();
@@ -1698,7 +1715,7 @@ class ByteCompiler {
 
   void atomParenthesesTerminalBegin(unsigned subpatternId,
                                     bool capture,
-                                    int inputPosition,
+                                    unsigned inputPosition,
                                     unsigned frameLocation,
                                     unsigned alternativeFrameLocation) {
     int beginTerm = m_bodyDisjunction->terms.size();
@@ -1719,7 +1736,7 @@ class ByteCompiler {
 
   void atomParenthesesSubpatternBegin(unsigned subpatternId,
                                       bool capture,
-                                      int inputPosition,
+                                      unsigned inputPosition,
                                       unsigned frameLocation,
                                       unsigned alternativeFrameLocation) {
     // Errrk! - this is a little crazy, we initially generate as a
@@ -1764,7 +1781,7 @@ class ByteCompiler {
     m_currentAlternativeIndex = beginTerm + 1;
   }
 
-  void atomParentheticalAssertionEnd(int inputPosition,
+  void atomParentheticalAssertionEnd(unsigned inputPosition,
                                      unsigned frameLocation,
                                      Checked<unsigned> quantityCount,
                                      QuantifierType quantityType) {
@@ -2044,35 +2061,35 @@ class ByteCompiler {
 
         switch (term.type) {
           case PatternTerm::TypeAssertionBOL:
-            assertionBOL(term.inputPosition - currentCountAlreadyChecked);
+            assertionBOL(currentCountAlreadyChecked - term.inputPosition);
             break;
 
           case PatternTerm::TypeAssertionEOL:
-            assertionEOL(term.inputPosition - currentCountAlreadyChecked);
+            assertionEOL(currentCountAlreadyChecked - term.inputPosition);
             break;
 
           case PatternTerm::TypeAssertionWordBoundary:
             assertionWordBoundary(
-                term.invert(), term.inputPosition - currentCountAlreadyChecked);
+                term.invert(), currentCountAlreadyChecked - term.inputPosition);
             break;
 
           case PatternTerm::TypePatternCharacter:
             atomPatternCharacter(
                 term.patternCharacter,
-                term.inputPosition - currentCountAlreadyChecked,
+                currentCountAlreadyChecked - term.inputPosition,
                 term.frameLocation, term.quantityCount, term.quantityType);
             break;
 
           case PatternTerm::TypeCharacterClass:
             atomCharacterClass(term.characterClass, term.invert(),
-                               term.inputPosition - currentCountAlreadyChecked,
+                               currentCountAlreadyChecked - term.inputPosition,
                                term.frameLocation, term.quantityCount,
                                term.quantityType);
             break;
 
           case PatternTerm::TypeBackReference:
             atomBackReference(term.backReferenceSubpatternId,
-                              term.inputPosition - currentCountAlreadyChecked,
+                              currentCountAlreadyChecked - term.inputPosition,
                               term.frameLocation, term.quantityCount,
                               term.quantityType);
             break;
@@ -2096,7 +2113,7 @@ class ByteCompiler {
                   term.inputPosition - currentCountAlreadyChecked;
               atomParenthesesOnceBegin(
                   term.parentheses.subpatternId, term.capture(),
-                  delegateEndInputOffset - disjunctionAlreadyCheckedCount,
+                  disjunctionAlreadyCheckedCount - delegateEndInputOffset,
                   term.frameLocation, alternativeFrameLocation);
               emitDisjunction(term.parentheses.disjunction,
                               currentCountAlreadyChecked,
@@ -2108,7 +2125,7 @@ class ByteCompiler {
                   term.inputPosition - currentCountAlreadyChecked;
               atomParenthesesTerminalBegin(
                   term.parentheses.subpatternId, term.capture(),
-                  delegateEndInputOffset - disjunctionAlreadyCheckedCount,
+                  disjunctionAlreadyCheckedCount - delegateEndInputOffset,
                   term.frameLocation,
                   term.frameLocation +
                       YarrStackSpaceForBackTrackInfoParenthesesOnce);
@@ -2123,7 +2140,7 @@ class ByteCompiler {
                   term.inputPosition - currentCountAlreadyChecked;
               atomParenthesesSubpatternBegin(
                   term.parentheses.subpatternId, term.capture(),
-                  delegateEndInputOffset - disjunctionAlreadyCheckedCount,
+                  disjunctionAlreadyCheckedCount - delegateEndInputOffset,
                   term.frameLocation, 0);
               emitDisjunction(term.parentheses.disjunction,
                               currentCountAlreadyChecked, 0);
@@ -2191,11 +2208,11 @@ PassOwnPtr<BytecodePattern> byteCompile(YarrPattern& pattern,
   return ByteCompiler(pattern).compile(allocator);
 }
 
-int interpret(BytecodePattern* bytecode,
-              const UString& input,
-              unsigned start,
-              unsigned length,
-              int* output) {
+unsigned interpret(BytecodePattern* bytecode,
+                   const UString& input,
+                   unsigned start,
+                   unsigned length,
+                   unsigned* output) {
   return Interpreter(bytecode, output, input, start, length).interpret();
 }
 
