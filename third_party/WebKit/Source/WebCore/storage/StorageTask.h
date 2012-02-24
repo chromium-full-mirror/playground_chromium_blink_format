@@ -23,8 +23,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef LocalStorageTask_h
-#define LocalStorageTask_h
+#ifndef StorageTask_h
+#define StorageTask_h
 
 #include "PlatformString.h"
 #include <wtf/PassOwnPtr.h>
@@ -33,11 +33,10 @@
 namespace WebCore {
 
 class StorageAreaSync;
-class LocalStorageThread;
+class StorageThread;
 
-// FIXME: Rename this class to StorageTask
-class LocalStorageTask {
-  WTF_MAKE_NONCOPYABLE(LocalStorageTask);
+class StorageTask {
+  WTF_MAKE_NONCOPYABLE(StorageTask);
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
@@ -52,57 +51,56 @@ class LocalStorageTask {
     TerminateThread
   };
 
-  ~LocalStorageTask();
+  ~StorageTask();
 
-  static PassOwnPtr<LocalStorageTask> createImport(StorageAreaSync* area) {
-    return adoptPtr(new LocalStorageTask(AreaImport, area));
+  static PassOwnPtr<StorageTask> createImport(StorageAreaSync* area) {
+    return adoptPtr(new StorageTask(AreaImport, area));
   }
-  static PassOwnPtr<LocalStorageTask> createSync(StorageAreaSync* area) {
-    return adoptPtr(new LocalStorageTask(AreaSync, area));
+  static PassOwnPtr<StorageTask> createSync(StorageAreaSync* area) {
+    return adoptPtr(new StorageTask(AreaSync, area));
   }
-  static PassOwnPtr<LocalStorageTask> createDeleteEmptyDatabase(
+  static PassOwnPtr<StorageTask> createDeleteEmptyDatabase(
       StorageAreaSync* area) {
-    return adoptPtr(new LocalStorageTask(DeleteEmptyDatabase, area));
+    return adoptPtr(new StorageTask(DeleteEmptyDatabase, area));
   }
-  static PassOwnPtr<LocalStorageTask> createOriginIdentifiersImport() {
-    return adoptPtr(new LocalStorageTask(ImportOrigins));
+  static PassOwnPtr<StorageTask> createOriginIdentifiersImport() {
+    return adoptPtr(new StorageTask(ImportOrigins));
   }
-  static PassOwnPtr<LocalStorageTask> createSetOriginDetails(
+  static PassOwnPtr<StorageTask> createSetOriginDetails(
       const String& originIdentifier,
       const String& databaseFilename) {
-    return adoptPtr(new LocalStorageTask(SetOriginDetails, originIdentifier,
-                                         databaseFilename));
+    return adoptPtr(
+        new StorageTask(SetOriginDetails, originIdentifier, databaseFilename));
   }
-  static PassOwnPtr<LocalStorageTask> createDeleteOrigin(
+  static PassOwnPtr<StorageTask> createDeleteOrigin(
       const String& originIdentifier) {
-    return adoptPtr(new LocalStorageTask(DeleteOrigin, originIdentifier));
+    return adoptPtr(new StorageTask(DeleteOrigin, originIdentifier));
   }
-  static PassOwnPtr<LocalStorageTask> createDeleteAllOrigins() {
-    return adoptPtr(new LocalStorageTask(DeleteAllOrigins));
+  static PassOwnPtr<StorageTask> createDeleteAllOrigins() {
+    return adoptPtr(new StorageTask(DeleteAllOrigins));
   }
-  static PassOwnPtr<LocalStorageTask> createTerminate(
-      LocalStorageThread* thread) {
-    return adoptPtr(new LocalStorageTask(TerminateThread, thread));
+  static PassOwnPtr<StorageTask> createTerminate(StorageThread* thread) {
+    return adoptPtr(new StorageTask(TerminateThread, thread));
   }
 
   void performTask();
 
  private:
-  LocalStorageTask(Type, StorageAreaSync*);
-  LocalStorageTask(Type, LocalStorageThread*);
-  LocalStorageTask(Type, const String& originIdentifier);
-  LocalStorageTask(Type,
-                   const String& originIdentifier,
-                   const String& databaseFilename);
-  LocalStorageTask(Type);
+  StorageTask(Type, StorageAreaSync*);
+  StorageTask(Type, StorageThread*);
+  StorageTask(Type, const String& originIdentifier);
+  StorageTask(Type,
+              const String& originIdentifier,
+              const String& databaseFilename);
+  StorageTask(Type);
 
   Type m_type;
   StorageAreaSync* m_area;
-  LocalStorageThread* m_thread;
+  StorageThread* m_thread;
   String m_originIdentifier;
   String m_databaseFilename;
 };
 
 }  // namespace WebCore
 
-#endif  // LocalStorageTask_h
+#endif  // StorageTask_h

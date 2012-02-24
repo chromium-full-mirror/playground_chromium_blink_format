@@ -35,8 +35,8 @@
 
 namespace WebCore {
 
-class LocalStorageTask;
-class LocalStorageThread;
+class StorageTask;
+class StorageThread;
 class SecurityOrigin;
 class StorageTrackerClient;
 
@@ -118,7 +118,7 @@ class StorageTracker {
   OriginSet m_originSet;
   OriginSet m_originsBeingDeleted;
 
-  OwnPtr<LocalStorageThread> m_thread;
+  OwnPtr<StorageThread> m_thread;
 
   bool m_isActive;
   bool m_needsInitialization;

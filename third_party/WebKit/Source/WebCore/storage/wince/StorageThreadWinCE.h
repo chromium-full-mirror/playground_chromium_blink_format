@@ -21,8 +21,8 @@
  *  Boston, MA 02110-1301, USA.
  */
 
-#ifndef LocalStorageThreadWinCE_h
-#define LocalStorageThreadWinCE_h
+#ifndef StorageThreadWinCE_h
+#define StorageThreadWinCE_h
 
 #include <wtf/Deque.h>
 #include <wtf/PassRefPtr.h>
@@ -30,15 +30,15 @@
 namespace WebCore {
 
 class StorageAreaSync;
-class LocalStorageTask;
+class StorageTask;
 
-class LocalStorageThread : public RefCounted<LocalStorageThread> {
+class StorageThread : public RefCounted<StorageThread> {
  public:
-  static PassRefPtr<LocalStorageThread> create() {
-    return adoptRef(new LocalStorageThread);
+  static PassRefPtr<StorageThread> create() {
+    return adoptRef(new StorageThread);
   }
 
-  ~LocalStorageThread();
+  ~StorageThread();
   bool start();
   void scheduleImport(PassRefPtr<StorageAreaSync>);
   void scheduleSync(PassRefPtr<StorageAreaSync>);
@@ -46,14 +46,14 @@ class LocalStorageThread : public RefCounted<LocalStorageThread> {
   void performTerminate();
 
  private:
-  LocalStorageThread();
+  StorageThread();
 
-  void timerFired(Timer<LocalStorageThread>*);
+  void timerFired(Timer<StorageThread>*);
 
-  Deque<RefPtr<LocalStorageTask>> m_queue;
-  Timer<LocalStorageThread> m_timer;
+  Deque<RefPtr<StorageTask>> m_queue;
+  Timer<StorageThread> m_timer;
 };
 
 }  // namespace WebCore
 
-#endif  // LocalStorageThreadWinCE_h
+#endif  // StorageThreadWinCE_h

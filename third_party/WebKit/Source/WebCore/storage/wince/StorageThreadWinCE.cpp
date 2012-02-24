@@ -22,25 +22,24 @@
  */
 
 #include "config.h"
-#include "LocalStorageThread.h"
+#include "StorageThread.h"
 
-#include "LocalStorageTask.h"
+#include "StorageTask.h"
 #include "StorageAreaSync.h"
 
 namespace WebCore {
 
-LocalStorageThread::LocalStorageThread()
-    : m_timer(this, &LocalStorageThread::timerFired) {}
+StorageThread::StorageThread() : m_timer(this, &StorageThread::timerFired) {}
 
-LocalStorageThread::~LocalStorageThread() {}
+StorageThread::~StorageThread() {}
 
-bool LocalStorageThread::start() {
+bool StorageThread::start() {
   return true;
 }
 
-void LocalStorageThread::timerFired(Timer<LocalStorageThread>*) {
+void StorageThread::timerFired(Timer<StorageThread>*) {
   if (!m_queue.isEmpty()) {
-    RefPtr<LocalStorageTask> task = m_queue.first();
+    RefPtr<StorageTask> task = m_queue.first();
     task->performTask();
     m_queue.removeFirst();
     if (!m_queue.isEmpty())
@@ -48,24 +47,24 @@ void LocalStorageThread::timerFired(Timer<LocalStorageThread>*) {
   }
 }
 
-void LocalStorageThread::scheduleImport(PassRefPtr<StorageAreaSync> area) {
-  m_queue.append(LocalStorageTask::createImport(area));
+void StorageThread::scheduleImport(PassRefPtr<StorageAreaSync> area) {
+  m_queue.append(StorageTask::createImport(area));
   if (!m_timer.isActive())
     m_timer.startOneShot(0);
 }
 
-void LocalStorageThread::scheduleSync(PassRefPtr<StorageAreaSync> area) {
-  m_queue.append(LocalStorageTask::createSync(area));
+void StorageThread::scheduleSync(PassRefPtr<StorageAreaSync> area) {
+  m_queue.append(StorageTask::createSync(area));
   if (!m_timer.isActive())
     m_timer.startOneShot(0);
 }
 
-void LocalStorageThread::terminate() {
+void StorageThread::terminate() {
   m_queue.clear();
   m_timer.stop();
 }
 
-void LocalStorageThread::performTerminate() {
+void StorageThread::performTerminate() {
   m_queue.clear();
   m_timer.stop();
 }
