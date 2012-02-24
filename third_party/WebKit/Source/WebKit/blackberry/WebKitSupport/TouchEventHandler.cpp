@@ -169,8 +169,7 @@ void TouchEventHandler::touchHoldEvent() {
     handleFatFingerPressed();
 
   // Clear the focus ring indication if tap-and-hold'ing on a link.
-  if (m_lastFatFingersResult.validNode() &&
-      m_lastFatFingersResult.validNode()->isLink())
+  if (m_lastFatFingersResult.node() && m_lastFatFingersResult.node()->isLink())
     m_webPage->clearFocusNode();
 }
 
@@ -191,8 +190,8 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point) {
 
       Element* elementUnderFatFinger = 0;
       if (m_lastFatFingersResult.positionWasAdjusted() &&
-          m_lastFatFingersResult.validNode()) {
-        ASSERT(m_lastFatFingersResult.validNode()->isElementNode());
+          m_lastFatFingersResult.node()) {
+        ASSERT(m_lastFatFingersResult.node()->isElementNode());
         elementUnderFatFinger =
             m_lastFatFingersResult.nodeAsElementIfApplicable();
       }
@@ -201,7 +200,7 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point) {
       Element* possibleTargetNodeForMouseMoveEvents =
           static_cast<Element*>(m_lastFatFingersResult.positionWasAdjusted()
                                     ? elementUnderFatFinger
-                                    : m_lastFatFingersResult.validNode());
+                                    : m_lastFatFingersResult.node());
       m_convertTouchToMouse =
           shouldConvertTouchToMouse(possibleTargetNodeForMouseMoveEvents);
 

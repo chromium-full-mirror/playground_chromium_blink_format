@@ -2388,7 +2388,7 @@ PassRefPtr<Node> WebPagePrivate::contextNode(TargetDetectionStrategy strategy) {
 
   // Check for text input.
   if (isTouching && lastFatFingersResult.isTextInput())
-    return lastFatFingersResult.node(ShadowContentNotAllowed);
+    return lastFatFingersResult.node(FatFingersResult::ShadowContentNotAllowed);
 
   IntPoint contentPos;
   if (isTouching)
@@ -2401,7 +2401,7 @@ PassRefPtr<Node> WebPagePrivate::contextNode(TargetDetectionStrategy strategy) {
         FatFingers(this, lastFatFingersResult.adjustedPosition(),
                    FatFingers::Text)
             .findBestPoint();
-    return result.node(ShadowContentNotAllowed);
+    return result.node(FatFingersResult::ShadowContentNotAllowed);
   }
 
   HitTestResult result = eventHandler->hitTestResultAtPoint(
@@ -3673,7 +3673,7 @@ bool WebPagePrivate::handleMouseEvent(PlatformMouseEvent& mouseEvent) {
         m_touchEventHandler->lastFatFingersResult();
 
     // Fat fingers can deal with shadow content.
-    node = lastFatFingersResult.node(ShadowContentNotAllowed);
+    node = lastFatFingersResult.node(FatFingersResult::ShadowContentNotAllowed);
   }
 
   if (!node) {

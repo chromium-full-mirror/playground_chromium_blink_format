@@ -662,7 +662,8 @@ void SelectionHandler::selectAtPoint(const IntPoint& location) {
       m_webPage->m_touchEventHandler->lastFatFingersResult();
   if (lastFatFingersResult.positionWasAdjusted() &&
       lastFatFingersResult.nodeAsElementIfApplicable()) {
-    targetNode = lastFatFingersResult.validNode();
+    targetNode =
+        lastFatFingersResult.node(FatFingersResult::ShadowContentNotAllowed);
     targetPosition = lastFatFingersResult.adjustedPosition();
   } else {
     FatFingersResult newFatFingersResult =
@@ -671,7 +672,8 @@ void SelectionHandler::selectAtPoint(const IntPoint& location) {
       return;
 
     targetPosition = newFatFingersResult.adjustedPosition();
-    targetNode = newFatFingersResult.validNode();
+    targetNode =
+        newFatFingersResult.node(FatFingersResult::ShadowContentNotAllowed);
   }
 
   ASSERT(targetNode);
