@@ -99,6 +99,12 @@ static const HashTableValue JSTestInterfaceConstructorTableValues[] = {
          jsTestInterfaceSUPPLEMENTALCONSTANT2),
      (intptr_t)0, NoIntrinsic},
 #endif
+#if ENABLE(Condition11) || ENABLE(Condition12)
+    {"supplementalMethod4", DontDelete | JSC::Function,
+     (intptr_t) static_cast<NativeFunction>(
+         jsTestInterfaceConstructorFunctionSupplementalMethod4),
+     (intptr_t)0, NoIntrinsic},
+#endif
     {0, 0, 0, 0, NoIntrinsic}};
 
 static const HashTable JSTestInterfaceConstructorTable = {
@@ -140,7 +146,7 @@ bool JSTestInterfaceConstructor::getOwnPropertySlot(
     ExecState* exec,
     const Identifier& propertyName,
     PropertySlot& slot) {
-  return getStaticValueSlot<JSTestInterfaceConstructor, JSDOMWrapper>(
+  return getStaticPropertySlot<JSTestInterfaceConstructor, JSDOMWrapper>(
       exec, &JSTestInterfaceConstructorTable,
       static_cast<JSTestInterfaceConstructor*>(cell), propertyName, slot);
 }
@@ -150,7 +156,7 @@ bool JSTestInterfaceConstructor::getOwnPropertyDescriptor(
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
-  return getStaticValueDescriptor<JSTestInterfaceConstructor, JSDOMWrapper>(
+  return getStaticPropertyDescriptor<JSTestInterfaceConstructor, JSDOMWrapper>(
       exec, &JSTestInterfaceConstructorTable,
       static_cast<JSTestInterfaceConstructor*>(object), propertyName,
       descriptor);
@@ -504,6 +510,15 @@ jsTestInterfacePrototypeFunctionSupplementalMethod3(ExecState* exec) {
       static_cast<JSTestInterface*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestInterface::s_info);
   return JSValue::encode(castedThis->supplementalMethod3(exec));
+}
+
+#endif
+
+#if ENABLE(Condition11) || ENABLE(Condition12)
+EncodedJSValue JSC_HOST_CALL
+jsTestInterfaceConstructorFunctionSupplementalMethod4(ExecState* exec) {
+  TestSupplemental::supplementalMethod4();
+  return JSValue::encode(jsUndefined());
 }
 
 #endif
