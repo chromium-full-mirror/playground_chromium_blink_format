@@ -222,8 +222,8 @@ namespace WebKit {
                                                                                bool,                                \
                                                                                false)                               \
                                                                   macro(                                            \
-                                                                      SuppressIncrementalRendering,                 \
-                                                                      suppressIncrementalRendering,                 \
+                                                                      SuppressesIncrementalRendering,               \
+                                                                      suppressesIncrementalRendering,               \
                                                                       Bool,                                         \
                                                                       bool,                                         \
                                                                       false) macro(BackspaceKeyNavigationEnabled,   \

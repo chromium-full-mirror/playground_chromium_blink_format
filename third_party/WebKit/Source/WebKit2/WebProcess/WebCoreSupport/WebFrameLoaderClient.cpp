@@ -608,7 +608,7 @@ void WebFrameLoaderClient::dispatchDidFirstLayout() {
       m_frame->frameID(), InjectedBundleUserMessageEncoder(userData.get())));
 
   if (m_frame == m_frame->page()->mainWebFrame() &&
-      !webPage->corePage()->settings()->suppressIncrementalRendering())
+      !webPage->corePage()->settings()->suppressesIncrementalRendering())
     webPage->drawingArea()->setLayerTreeStateIsFrozen(false);
 }
 

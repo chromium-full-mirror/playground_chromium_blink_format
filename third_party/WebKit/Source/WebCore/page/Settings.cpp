@@ -249,7 +249,7 @@ Settings::Settings(Page* page)
       m_mediaPlaybackRequiresUserGesture(false),
       m_mediaPlaybackAllowsInline(true),
       m_passwordEchoEnabled(false),
-      m_suppressIncrementalRendering(false),
+      m_suppressesIncrementalRendering(false),
       m_backspaceKeyNavigationEnabled(true),
       m_visualWordMovementEnabled(false)
 #if ENABLE(VIDEO_TRACK)

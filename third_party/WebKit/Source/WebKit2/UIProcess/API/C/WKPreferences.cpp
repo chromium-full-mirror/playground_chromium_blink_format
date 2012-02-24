@@ -666,15 +666,15 @@ bool WKPreferencesGetApplicationChromeModeEnabled(
   return toImpl(preferencesRef)->applicationChromeMode();
 }
 
-void WKPreferencesSetSuppressIncrementalRendering(
+void WKPreferencesSetSuppressesIncrementalRendering(
     WKPreferencesRef preferencesRef,
     bool enabled) {
-  toImpl(preferencesRef)->setSuppressIncrementalRendering(enabled);
+  toImpl(preferencesRef)->setSuppressesIncrementalRendering(enabled);
 }
 
-bool WKPreferencesGetSuppressIncrementalRendering(
+bool WKPreferencesGetSuppressesIncrementalRendering(
     WKPreferencesRef preferencesRef) {
-  return toImpl(preferencesRef)->suppressIncrementalRendering();
+  return toImpl(preferencesRef)->suppressesIncrementalRendering();
 }
 
 void WKPreferencesSetBackspaceKeyNavigationEnabled(

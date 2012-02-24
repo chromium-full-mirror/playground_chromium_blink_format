@@ -165,6 +165,8 @@
 #define WebKitShouldDisplayTextDescriptionsPreferenceKey \
   @"WebKitShouldDisplayTextDescriptions"
 #define WebKitNotificationsEnabledKey @"WebKitNotificationsEnabled"
+#define WebKitSuppressesIncrementalRenderingKey \
+  @"WebKitSuppressesIncrementalRendering"
 
 // These are private both because callers should be using the cover methods and
 // because the
@@ -184,8 +186,6 @@
   @"WebKitTextDirectionSubmenuInclusionBehaviorPreferenceKey"
 #define WebKitEditingBehaviorPreferenceKey @"WebKitEditingBehavior"
 #define WebKitUsePreHTML5ParserQuirksKey @"WebKitUsePreHTML5ParserQuirks"
-#define WebKitSuppressIncrementalRenderingKey \
-  @"WebKitSuppressIncrementalRendering"
 #define WebKitBackspaceKeyNavigationEnabledKey \
   @"WebKitBackspaceKeyNavigationEnabled"
 

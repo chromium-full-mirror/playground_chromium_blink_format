@@ -254,10 +254,10 @@ WK_EXPORT void WKPreferencesSetWebAudioEnabled(WKPreferencesRef preferencesRef,
 WK_EXPORT bool WKPreferencesGetWebAudioEnabled(WKPreferencesRef preferencesRef);
 
 // Defaults to false
-WK_EXPORT void WKPreferencesSetSuppressIncrementalRendering(
+WK_EXPORT void WKPreferencesSetSuppressesIncrementalRendering(
     WKPreferencesRef preferencesRef,
     bool enabled);
-WK_EXPORT bool WKPreferencesGetSuppressIncrementalRendering(
+WK_EXPORT bool WKPreferencesGetSuppressesIncrementalRendering(
     WKPreferencesRef preferencesRef);
 
 // Defaults to true
