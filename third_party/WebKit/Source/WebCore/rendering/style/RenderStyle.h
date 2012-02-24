@@ -78,6 +78,7 @@
 
 #if ENABLE(CSS_GRID_LAYOUT)
 #include "StyleGridData.h"
+#include "StyleGridItemData.h"
 #endif
 
 #if ENABLE(DASHBOARD_SUPPORT)
@@ -1139,6 +1140,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
   const Vector<Length>& gridRows() const {
     return rareNonInheritedData->m_grid->m_gridRows;
   }
+
+  const Length& gridItemColumn() const {
+    return rareNonInheritedData->m_gridItem->m_gridColumn;
+  }
+  const Length& gridItemRow() const {
+    return rareNonInheritedData->m_gridItem->m_gridRow;
+  }
 #endif
 
   const ShadowData* boxShadow() const {
@@ -2011,6 +2019,14 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setGridRows(const Vector<Length>& lengths) {
     SET_VAR(rareNonInheritedData.access()->m_grid, m_gridRows, lengths);
   }
+
+  void setGridItemColumn(const Length& columnPosition) {
+    SET_VAR(rareNonInheritedData.access()->m_gridItem, m_gridColumn,
+            columnPosition);
+  }
+  void setGridItemRow(const Length& rowPosition) {
+    SET_VAR(rareNonInheritedData.access()->m_gridItem, m_gridRow, rowPosition);
+  }
 #endif
 
   void setMarqueeIncrement(const Length& f) {
@@ -2668,6 +2684,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   static Vector<Length> initialGridColumns() { return initialGridTrackValue(); }
   static Vector<Length> initialGridRows() { return initialGridTrackValue(); }
+
+  // 'auto' is the default.
+  static Length initialGridItemColumn() { return Length(); }
+  static Length initialGridItemRow() { return Length(); }
 #endif
 
   static const AtomicString& initialLineGrid() { return nullAtom; }

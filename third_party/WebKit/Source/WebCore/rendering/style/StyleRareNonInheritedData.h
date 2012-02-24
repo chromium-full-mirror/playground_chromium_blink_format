@@ -48,6 +48,7 @@ class StyleFilterData;
 class StyleFlexibleBoxData;
 #if ENABLE(CSS_GRID_LAYOUT)
 class StyleGridData;
+class StyleGridItemData;
 #endif
 class StyleMarqueeData;
 class StyleMultiColData;
@@ -130,6 +131,7 @@ class StyleRareNonInheritedData : public RefCounted<StyleRareNonInheritedData> {
 
 #if ENABLE(CSS_GRID_LAYOUT)
   DataRef<StyleGridData> m_grid;
+  DataRef<StyleGridItemData> m_gridItem;
 #endif
 
   OwnPtr<ContentData> m_content;

@@ -102,7 +102,8 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
 #endif
 #if ENABLE(CSS_GRID_LAYOUT)
       ,
-      m_grid(o.m_grid)
+      m_grid(o.m_grid),
+      m_gridItem(o.m_gridItem)
 #endif
       ,
       m_content(o.m_content ? o.m_content->clone() : nullptr),
@@ -172,7 +173,7 @@ bool StyleRareNonInheritedData::operator==(
          && m_filter == o.m_filter
 #endif
 #if ENABLE(CSS_GRID_LAYOUT)
-         && m_grid == o.m_grid
+         && m_grid == o.m_grid && m_gridItem == o.m_gridItem
 #endif
          && contentDataEquivalent(o) && counterDataEquivalent(o) &&
          userDrag == o.userDrag && textOverflow == o.textOverflow &&

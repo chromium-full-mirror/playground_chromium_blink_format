@@ -148,6 +148,8 @@ static const int computedProperties[] = {
     CSSPropertyWebkitFontSmoothing, CSSPropertyWebkitFontVariantLigatures,
 #if ENABLE(CSS_GRID_LAYOUT)
     CSSPropertyWebkitGridColumns, CSSPropertyWebkitGridRows,
+
+    CSSPropertyWebkitGridColumn, CSSPropertyWebkitGridRow,
 #endif
     CSSPropertyWebkitHighlight, CSSPropertyWebkitHyphenateCharacter,
     CSSPropertyWebkitHyphenateLimitAfter, CSSPropertyWebkitHyphenateLimitBefore,
@@ -943,6 +945,16 @@ static PassRefPtr<CSSValue> valueForGridTrackList(
     list->append(
         valueForGridTrackBreadth(trackLengths[i], style, cssValuePool));
   return list.release();
+}
+
+static PassRefPtr<CSSValue> valueForGridPosition(const Length& position,
+                                                 CSSValuePool* cssValuePool) {
+  if (position.isAuto())
+    return cssValuePool->createIdentifierValue(CSSValueAuto);
+
+  ASSERT(position.isFixed());
+  return cssValuePool->createValue(position.value(),
+                                   CSSPrimitiveValue::CSS_NUMBER);
 }
 #endif
 
@@ -1841,6 +1853,11 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return valueForGridTrackList(style->gridRows(), style.get(),
                                    cssValuePool);
     }
+
+    case CSSPropertyWebkitGridColumn:
+      return valueForGridPosition(style->gridItemColumn(), cssValuePool);
+    case CSSPropertyWebkitGridRow:
+      return valueForGridPosition(style->gridItemRow(), cssValuePool);
 #endif
     case CSSPropertyHeight:
       if (renderer) {
