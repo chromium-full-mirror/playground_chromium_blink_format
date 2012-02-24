@@ -96,6 +96,9 @@ class SVGRenderSupport {
                                         const RenderStyle*,
                                         const RenderObject*);
 
+  // Determines if any ancestor's transform has changed.
+  static bool transformToRootChanged(RenderObject*);
+
   // FIXME: These methods do not belong here.
   static const RenderSVGRoot* findTreeRootObject(const RenderObject*);
 

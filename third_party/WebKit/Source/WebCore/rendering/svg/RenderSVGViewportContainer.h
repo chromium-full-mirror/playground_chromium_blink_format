@@ -38,6 +38,7 @@ class RenderSVGViewportContainer : public RenderSVGContainer {
   FloatRect viewport() const { return m_viewport; }
 
   bool isLayoutSizeChanged() const { return m_isLayoutSizeChanged; }
+  virtual bool didTransformToRootUpdate() { return m_didTransformToRootUpdate; }
 
   virtual void determineIfLayoutSizeChanged();
   virtual void setNeedsTransformUpdate() { m_needsTransformUpdate = true; }
@@ -62,6 +63,7 @@ class RenderSVGViewportContainer : public RenderSVGContainer {
 
   FloatRect m_viewport;
   mutable AffineTransform m_localToParentTransform;
+  bool m_didTransformToRootUpdate : 1;
   bool m_isLayoutSizeChanged : 1;
   bool m_needsTransformUpdate : 1;
 };

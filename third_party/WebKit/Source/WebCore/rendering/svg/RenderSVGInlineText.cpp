@@ -291,6 +291,9 @@ void RenderSVGInlineText::computeNewScaledFontForStyle(RenderObject* renderer,
   }
 
   FontDescription fontDescription(style->fontDescription());
+
+  // FIXME: We need to better handle the case when we compute very small fonts
+  // below (below 1pt).
   fontDescription.setComputedSize(
       CSSStyleSelector::getComputedSizeFromSpecifiedSize(
           document, scalingFactor, fontDescription.isAbsoluteSize(),

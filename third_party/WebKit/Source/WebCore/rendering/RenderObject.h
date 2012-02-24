@@ -411,6 +411,7 @@ class RenderObject : public CachedImageClient {
   // default implementation.
   virtual bool isSVGRoot() const { return false; }
   virtual bool isSVGContainer() const { return false; }
+  virtual bool isSVGTransformableContainer() const { return false; }
   virtual bool isSVGViewportContainer() const { return false; }
   virtual bool isSVGGradientStop() const { return false; }
   virtual bool isSVGHiddenContainer() const { return false; }

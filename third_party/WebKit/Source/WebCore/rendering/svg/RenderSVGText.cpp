@@ -57,7 +57,8 @@ RenderSVGText::RenderSVGText(SVGTextElement* node)
     : RenderSVGBlock(node),
       m_needsReordering(false),
       m_needsPositioningValuesUpdate(true),
-      m_needsTransformUpdate(true) {}
+      m_needsTransformUpdate(true),
+      m_needsTextMetricsUpdate(true) {}
 
 bool RenderSVGText::isChildAllowed(RenderObject* child, RenderStyle*) const {
   return child->isInline();
@@ -221,11 +222,15 @@ void RenderSVGText::layout() {
   }
 
   // If the root layout size changed (eg. window size changes) or the
-  // positioning values change, recompute the on-screen font size.
-  if (SVGRenderSupport::findTreeRootObject(this)->isLayoutSizeChanged()) {
+  // positioning values change
+  // or the transform to the root context has changed then recompute the
+  // on-screen font size.
+  if (m_needsTextMetricsUpdate ||
+      SVGRenderSupport::findTreeRootObject(this)->isLayoutSizeChanged()) {
     recursiveUpdateScaledFont(this);
     rebuildLayoutAttributes(true);
     updateCachedBoundariesInParents = true;
+    m_needsTextMetricsUpdate = false;
   }
 
   if (m_needsPositioningValuesUpdate) {
