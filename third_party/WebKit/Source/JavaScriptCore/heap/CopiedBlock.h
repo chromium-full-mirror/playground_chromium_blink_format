@@ -61,6 +61,7 @@ class CopiedBlock : public HeapBlock {
   void* m_offset;
   uintptr_t m_isPinned;
   uintptr_t m_padding;
+  uintptr_t m_dummy;
   char m_payload[1];
 };
 
