@@ -366,8 +366,8 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
         printAccessDeniedMessage(url);
         return false;
       }
-      break;
 #endif
+      break;
   }
 
   switch (type) {
