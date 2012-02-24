@@ -44,6 +44,8 @@
 #include "htmlediting.h"
 #include "visible_units.h"
 
+#include <BlackBerryPlatformKeyboardEvent.h>
+
 #include <sys/keycodes.h>
 
 #define SHOWDEBUG_SELECTIONHANDLER 0
@@ -260,9 +262,8 @@ void SelectionHandler::setCaretPosition(const IntPoint& position) {
           visibleCaretPosition.deepEquivalent())) {
     if (unsigned short character =
             directionOfPointRelativeToRect(relativePoint, currentCaretRect))
-      m_webPage->m_inputHandler->handleNavigationMove(
-          character, false /* shiftDown */, false /* altDown */,
-          false /* canExitField */);
+      m_webPage->m_inputHandler->handleKeyboardInput(
+          BlackBerry::Platform::KeyboardEvent(character));
 
     selectionPositionChanged();
     return;
@@ -491,12 +492,14 @@ bool SelectionHandler::updateOrHandleInputSelection(
 
   DEBUG_SELECTION(BlackBerry::Platform::LogLevelInfo,
                   "SelectionHandler::setSelection making selection change "
-                  "attempt using navigation");
+                  "attempt using key event %d",
+                  character);
 
   if (shouldExtendSelectionInDirection(controller->selection(), character))
-    m_webPage->m_inputHandler->handleNavigationMove(
-        character, true /* shiftDown */, false /* altDown */,
-        false /* canExitField */);
+    m_webPage->m_inputHandler->handleKeyboardInput(
+        BlackBerry::Platform::KeyboardEvent(
+            character, BlackBerry::Platform::KeyboardEvent::KeyDown,
+            KEYMOD_SHIFT));
 
   // Must send the selectionPositionChanged every time, sometimes this will
   // duplicate but an accepted
