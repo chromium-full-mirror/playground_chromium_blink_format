@@ -256,6 +256,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
     return m_layerAnimationController.get();
   }
   void setLayerAnimationController(PassOwnPtr<CCLayerAnimationController>);
+  bool hasActiveAnimation() const;
 
  protected:
   friend class CCLayerImpl;

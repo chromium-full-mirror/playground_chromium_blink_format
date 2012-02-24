@@ -67,10 +67,9 @@ class CCLayerAnimationController {
   // controller.
   virtual void synchronizeAnimations(CCLayerAnimationControllerImpl*);
 
-  // This is for testing purposes only.
-  Vector<OwnPtr<CCActiveAnimation>>& activeAnimations() {
-    return m_activeAnimations;
-  }
+  bool hasActiveAnimation() const { return m_activeAnimations.size(); }
+  CCActiveAnimation* getActiveAnimation(int groupId,
+                                        CCActiveAnimation::TargetProperty);
 
  protected:
   CCLayerAnimationController();
@@ -81,8 +80,6 @@ class CCLayerAnimationController {
   void removeAnimationsCompletedOnMainThread(CCLayerAnimationControllerImpl*);
   void pushAnimationProperties(CCLayerAnimationControllerImpl*);
 
-  CCActiveAnimation* getActiveAnimation(int groupId,
-                                        CCActiveAnimation::TargetProperty);
   void remove(int groupId, CCActiveAnimation::TargetProperty);
 
   Vector<OwnPtr<CCActiveAnimation>> m_activeAnimations;

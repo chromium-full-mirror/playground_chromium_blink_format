@@ -34,6 +34,7 @@
 #include <wtf/OwnPtr.h>
 
 namespace WebCore {
+class CCLayerAnimationController;
 class LayerChromium;
 }
 
@@ -103,10 +104,15 @@ class FakeLayerAnimationControllerImplClient
   WebCore::IntSize m_bounds;
 };
 
-void addOpacityTransition(WebCore::LayerChromium&,
-                          double duration,
-                          float startOpacity,
-                          float endOpacity);
+void addOpacityTransitionToController(WebCore::CCLayerAnimationController&,
+                                      double duration,
+                                      float startOpacity,
+                                      float endOpacity);
+
+void addOpacityTransitionToLayer(WebCore::LayerChromium&,
+                                 double duration,
+                                 float startOpacity,
+                                 float endOpacity);
 
 }  // namespace WebKitTests
 

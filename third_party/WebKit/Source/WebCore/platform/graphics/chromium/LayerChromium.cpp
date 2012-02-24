@@ -133,6 +133,10 @@ void LayerChromium::setLayerAnimationController(
   setNeedsCommit();
 }
 
+bool LayerChromium::hasActiveAnimation() const {
+  return m_layerAnimationController->hasActiveAnimation();
+}
+
 void LayerChromium::setIsNonCompositedContent(bool isNonCompositedContent) {
   m_isNonCompositedContent = isNonCompositedContent;
 }
