@@ -240,8 +240,7 @@ TEST(TiledLayerChromiumTest, pushDirtyTiles) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl =
-      adoptPtr(new FakeCCTiledLayerImpl(0));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
@@ -278,8 +277,7 @@ TEST(TiledLayerChromiumTest, pushIdlePaintTiles) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl =
-      adoptPtr(new FakeCCTiledLayerImpl(0));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
@@ -349,8 +347,7 @@ TEST(TiledLayerChromiumTest, idlePaintOutOfMemory) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl =
-      adoptPtr(new FakeCCTiledLayerImpl(0));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
@@ -387,8 +384,7 @@ TEST(TiledLayerChromiumTest, invalidateFromPrepare) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl =
-      adoptPtr(new FakeCCTiledLayerImpl(0));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
@@ -476,8 +472,7 @@ TEST(TiledLayerChromiumTest, verifyInvalidationWhenContentsScaleChanges) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl =
-      adoptPtr(new FakeCCTiledLayerImpl(0));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
