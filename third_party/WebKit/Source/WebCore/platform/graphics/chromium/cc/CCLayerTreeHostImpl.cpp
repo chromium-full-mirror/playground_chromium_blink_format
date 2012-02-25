@@ -55,6 +55,7 @@ CCLayerTreeHostImpl::CCLayerTreeHostImpl(const CCSettings& settings,
     : m_client(client),
       m_sourceFrameNumber(-1),
       m_frameNumber(0),
+      m_scrollLayerImpl(0),
       m_settings(settings),
       m_visible(true),
       m_pageScale(1),
@@ -140,8 +141,7 @@ void CCLayerTreeHostImpl::trackDamageForAllSurfaces(
 
   for (int surfaceIndex = renderSurfaceLayerList.size() - 1; surfaceIndex >= 0;
        --surfaceIndex) {
-    CCLayerImpl* renderSurfaceLayer =
-        renderSurfaceLayerList[surfaceIndex].get();
+    CCLayerImpl* renderSurfaceLayer = renderSurfaceLayerList[surfaceIndex];
     CCRenderSurface* renderSurface = renderSurfaceLayer->renderSurface();
     ASSERT(renderSurface);
     renderSurface->damageTracker()->updateDamageTrackingState(
@@ -221,8 +221,7 @@ void CCLayerTreeHostImpl::calculateRenderPasses(
 
   for (int surfaceIndex = renderSurfaceLayerList.size() - 1; surfaceIndex >= 0;
        --surfaceIndex) {
-    CCLayerImpl* renderSurfaceLayer =
-        renderSurfaceLayerList[surfaceIndex].get();
+    CCLayerImpl* renderSurfaceLayer = renderSurfaceLayerList[surfaceIndex];
     CCRenderSurface* renderSurface = renderSurfaceLayer->renderSurface();
 
     OwnPtr<CCRenderPass> pass = CCRenderPass::create(renderSurface);
@@ -235,7 +234,7 @@ void CCLayerTreeHostImpl::calculateRenderPasses(
 
     const CCLayerList& layerList = renderSurface->layerList();
     for (unsigned layerIndex = 0; layerIndex < layerList.size(); ++layerIndex) {
-      CCLayerImpl* layer = layerList[layerIndex].get();
+      CCLayerImpl* layer = layerList[layerIndex];
       if (layer->visibleLayerRect().isEmpty())
         continue;
 
@@ -327,7 +326,7 @@ void CCLayerTreeHostImpl::drawLayers() {
   for (size_t i = 0; i < passes.size(); ++i)
     m_layerRenderer->drawRenderPass(passes[i].get());
 
-  typedef CCLayerIterator<CCLayerImpl, CCRenderSurface,
+  typedef CCLayerIterator<CCLayerImpl, Vector<CCLayerImpl*>, CCRenderSurface,
                           CCLayerIteratorActions::BackToFront>
       CCLayerIteratorType;
 
@@ -394,7 +393,7 @@ static CCLayerImpl* findScrollLayer(CCLayerImpl* layer) {
   return 0;
 }
 
-void CCLayerTreeHostImpl::setRootLayer(PassRefPtr<CCLayerImpl> layer) {
+void CCLayerTreeHostImpl::setRootLayer(PassOwnPtr<CCLayerImpl> layer) {
   m_rootLayerImpl = layer;
 
   // FIXME: Currently, this only finds the first scrollable layer.

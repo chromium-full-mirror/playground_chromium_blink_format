@@ -165,19 +165,20 @@ static bool subtreeShouldRenderToSeparateSurface(
 // Recursively walks the layer tree starting at the given node and computes all
 // the
 // necessary transformations, clipRects, render surfaces, etc.
-template <typename LayerType, typename RenderSurfaceType, typename LayerSorter>
+template <typename LayerType,
+          typename LayerList,
+          typename RenderSurfaceType,
+          typename LayerSorter>
 static bool calculateDrawTransformsAndVisibilityInternal(
     LayerType* layer,
     LayerType* rootLayer,
     const TransformationMatrix& parentMatrix,
     const TransformationMatrix& fullHierarchyMatrix,
     RenderSurfaceType* nearestAncestorThatMovesPixels,
-    Vector<RefPtr<LayerType>>& renderSurfaceLayerList,
-    Vector<RefPtr<LayerType>>& layerList,
+    LayerList& renderSurfaceLayerList,
+    LayerList& layerList,
     LayerSorter* layerSorter,
     int maxTextureSize) {
-  typedef Vector<RefPtr<LayerType>> LayerList;
-
   // This function computes the new matrix transformations recursively for this
   // layer and all its descendants. It also computes the appropriate render
   // surfaces.
@@ -478,7 +479,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
   for (size_t i = 0; i < layer->children().size(); ++i) {
     LayerType* child = layer->children()[i].get();
     bool drawsContent = calculateDrawTransformsAndVisibilityInternal<
-        LayerType, RenderSurfaceType, LayerSorter>(
+        LayerType, LayerList, RenderSurfaceType, LayerSorter>(
         child, rootLayer, sublayerMatrix, nextHierarchyMatrix,
         nearestAncestorThatMovesPixels, renderSurfaceLayerList, descendants,
         layerSorter, maxTextureSize);
@@ -609,11 +610,11 @@ static bool calculateDrawTransformsAndVisibilityInternal(
 // tree pass, revise calculateVisibleLayerRect() so that this can be done in a
 // single
 // pass inside calculateDrawTransformsAndVisibilityInternal<>().
-template <typename LayerType, typename RenderSurfaceType>
+template <typename LayerType, typename LayerList, typename RenderSurfaceType>
 static void walkLayersAndCalculateVisibleLayerRects(
-    const Vector<RefPtr<LayerType>>& renderSurfaceLayerList) {
+    const LayerList& renderSurfaceLayerList) {
   // Use BackToFront since it's cheap and this isn't order-dependent.
-  typedef CCLayerIterator<LayerType, RenderSurfaceType,
+  typedef CCLayerIterator<LayerType, LayerList, RenderSurfaceType,
                           CCLayerIteratorActions::BackToFront>
       CCLayerIteratorType;
 
@@ -638,10 +639,11 @@ void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
     Vector<RefPtr<LayerChromium>>& layerList,
     int maxTextureSize) {
   WebCore::calculateDrawTransformsAndVisibilityInternal<
-      LayerChromium, RenderSurfaceChromium, void*>(
-      layer, rootLayer, parentMatrix, fullHierarchyMatrix, 0,
-      renderSurfaceLayerList, layerList, 0, maxTextureSize);
-  walkLayersAndCalculateVisibleLayerRects<LayerChromium, RenderSurfaceChromium>(
+      LayerChromium, Vector<RefPtr<LayerChromium>>, RenderSurfaceChromium,
+      void>(layer, rootLayer, parentMatrix, fullHierarchyMatrix, 0,
+            renderSurfaceLayerList, layerList, 0, maxTextureSize);
+  walkLayersAndCalculateVisibleLayerRects<
+      LayerChromium, Vector<RefPtr<LayerChromium>>, RenderSurfaceChromium>(
       renderSurfaceLayerList);
 }
 
@@ -650,15 +652,16 @@ void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
     CCLayerImpl* rootLayer,
     const TransformationMatrix& parentMatrix,
     const TransformationMatrix& fullHierarchyMatrix,
-    Vector<RefPtr<CCLayerImpl>>& renderSurfaceLayerList,
-    Vector<RefPtr<CCLayerImpl>>& layerList,
+    Vector<CCLayerImpl*>& renderSurfaceLayerList,
+    Vector<CCLayerImpl*>& layerList,
     CCLayerSorter* layerSorter,
     int maxTextureSize) {
-  calculateDrawTransformsAndVisibilityInternal<CCLayerImpl, CCRenderSurface,
-                                               CCLayerSorter>(
+  calculateDrawTransformsAndVisibilityInternal<
+      CCLayerImpl, Vector<CCLayerImpl*>, CCRenderSurface, CCLayerSorter>(
       layer, rootLayer, parentMatrix, fullHierarchyMatrix, 0,
       renderSurfaceLayerList, layerList, layerSorter, maxTextureSize);
-  walkLayersAndCalculateVisibleLayerRects<CCLayerImpl, CCRenderSurface>(
+  walkLayersAndCalculateVisibleLayerRects<CCLayerImpl, Vector<CCLayerImpl*>,
+                                          CCRenderSurface>(
       renderSurfaceLayerList);
 }
 

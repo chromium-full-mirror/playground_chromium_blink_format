@@ -35,8 +35,8 @@ namespace WebCore {
 
 class CCPluginLayerImpl : public CCLayerImpl {
  public:
-  static PassRefPtr<CCPluginLayerImpl> create(int id) {
-    return adoptRef(new CCPluginLayerImpl(id));
+  static PassOwnPtr<CCPluginLayerImpl> create(int id) {
+    return adoptPtr(new CCPluginLayerImpl(id));
   }
   virtual ~CCPluginLayerImpl();
 

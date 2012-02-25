@@ -52,7 +52,7 @@ CCDamageTracker::CCDamageTracker() : m_forceFullDamageNextUpdate(false) {
 CCDamageTracker::~CCDamageTracker() {}
 
 void CCDamageTracker::updateDamageTrackingState(
-    const Vector<RefPtr<CCLayerImpl>>& layerList,
+    const Vector<CCLayerImpl*>& layerList,
     int targetSurfaceLayerID,
     CCLayerImpl* targetSurfaceMaskLayer) {
   //
@@ -157,7 +157,7 @@ void CCDamageTracker::updateDamageTrackingState(
   // return early.
   // FIXME: this should go away, or will be cleaner, after refactoring into
   // RenderPass/RenderSchedule.
-  CCLayerImpl* layer = layerList[0].get();
+  CCLayerImpl* layer = layerList[0];
   CCRenderSurface* targetSurface = layer->targetRenderSurface();
 
   if (m_forceFullDamageNextUpdate ||
@@ -191,12 +191,12 @@ void CCDamageTracker::saveRectForNextFrame(int layerID,
 }
 
 FloatRect CCDamageTracker::trackDamageFromActiveLayers(
-    const Vector<RefPtr<CCLayerImpl>>& layerList,
+    const Vector<CCLayerImpl*>& layerList,
     int targetSurfaceLayerID) {
   FloatRect damageRect = FloatRect();
 
   for (unsigned layerIndex = 0; layerIndex < layerList.size(); ++layerIndex) {
-    CCLayerImpl* layer = layerList[layerIndex].get();
+    CCLayerImpl* layer = layerList[layerIndex];
 
     if (CCLayerTreeHostCommon::renderSurfaceContributesToTarget<CCLayerImpl>(
             layer, targetSurfaceLayerID))

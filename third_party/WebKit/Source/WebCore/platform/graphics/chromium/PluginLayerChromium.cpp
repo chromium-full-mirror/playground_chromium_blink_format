@@ -61,7 +61,7 @@ void PluginLayerChromium::updateCompositorResources(
   m_dirtyRect = FloatRect();
 }
 
-PassRefPtr<CCLayerImpl> PluginLayerChromium::createCCLayerImpl() {
+PassOwnPtr<CCLayerImpl> PluginLayerChromium::createCCLayerImpl() {
   return CCPluginLayerImpl::create(m_layerId);
 }
 

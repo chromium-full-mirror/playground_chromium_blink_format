@@ -42,7 +42,7 @@ namespace WebCore {
 
 CanvasLayerChromium::CanvasLayerChromium() : LayerChromium() {}
 
-PassRefPtr<CCLayerImpl> CanvasLayerChromium::createCCLayerImpl() {
+PassOwnPtr<CCLayerImpl> CanvasLayerChromium::createCCLayerImpl() {
   return CCCanvasLayerImpl::create(m_layerId);
 }
 }

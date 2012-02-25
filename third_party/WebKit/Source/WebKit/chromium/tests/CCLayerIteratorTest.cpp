@@ -70,10 +70,12 @@ class TestLayerChromium : public LayerChromium {
   EXPECT_EQ(itself, layer->m_countRepresentingItself);
 
 typedef CCLayerIterator<LayerChromium,
+                        Vector<RefPtr<LayerChromium>>,
                         RenderSurfaceChromium,
                         CCLayerIteratorActions::FrontToBack>
     FrontToBack;
 typedef CCLayerIterator<LayerChromium,
+                        Vector<RefPtr<LayerChromium>>,
                         RenderSurfaceChromium,
                         CCLayerIteratorActions::BackToFront>
     BackToFront;
@@ -147,7 +149,7 @@ TEST(CCLayerIteratorTest, simpleTree) {
 
   Vector<RefPtr<LayerChromium>> renderSurfaceLayerList;
   Vector<RefPtr<LayerChromium>> layerList;
-  renderSurfaceLayerList.append(rootLayer);
+  renderSurfaceLayerList.append(rootLayer.get());
   CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
       rootLayer.get(), rootLayer.get(), TransformationMatrix(),
       TransformationMatrix(), renderSurfaceLayerList, layerList, 256);
@@ -191,7 +193,7 @@ TEST(CCLayerIteratorTest, complexTree) {
 
   Vector<RefPtr<LayerChromium>> renderSurfaceLayerList;
   Vector<RefPtr<LayerChromium>> layerList;
-  renderSurfaceLayerList.append(rootLayer);
+  renderSurfaceLayerList.append(rootLayer.get());
   CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
       rootLayer.get(), rootLayer.get(), TransformationMatrix(),
       TransformationMatrix(), renderSurfaceLayerList, layerList, 256);
@@ -247,7 +249,7 @@ TEST(CCLayerIteratorTest, complexTreeMultiSurface) {
 
   Vector<RefPtr<LayerChromium>> renderSurfaceLayerList;
   Vector<RefPtr<LayerChromium>> layerList;
-  renderSurfaceLayerList.append(rootLayer);
+  renderSurfaceLayerList.append(rootLayer.get());
   CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
       rootLayer.get(), rootLayer.get(), TransformationMatrix(),
       TransformationMatrix(), renderSurfaceLayerList, layerList, 256);

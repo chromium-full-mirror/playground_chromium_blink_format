@@ -61,8 +61,8 @@ class CCLayerTreeHostCommon {
       CCLayerImpl* rootLayer,
       const TransformationMatrix& parentMatrix,
       const TransformationMatrix& fullHierarchyMatrix,
-      Vector<RefPtr<CCLayerImpl>>& renderSurfaceLayerList,
-      Vector<RefPtr<CCLayerImpl>>& layerList,
+      Vector<CCLayerImpl*>& renderSurfaceLayerList,
+      Vector<CCLayerImpl*>& layerList,
       CCLayerSorter*,
       int maxTextureSize);
 

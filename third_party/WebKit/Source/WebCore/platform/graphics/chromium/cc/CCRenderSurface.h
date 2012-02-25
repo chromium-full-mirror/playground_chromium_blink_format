@@ -112,7 +112,7 @@ class CCRenderSurface {
   bool skipsDraw() const { return m_skipsDraw; }
 
   void clearLayerList() { m_layerList.clear(); }
-  Vector<RefPtr<CCLayerImpl>>& layerList() { return m_layerList; }
+  Vector<CCLayerImpl*>& layerList() { return m_layerList; }
 
   void setMaskLayer(CCLayerImpl* maskLayer) { m_maskLayer = maskLayer; }
 
@@ -167,7 +167,7 @@ class CCRenderSurface {
   TransformationMatrix m_originTransform;
   FilterOperations m_filters;
   IntRect m_clipRect;
-  Vector<RefPtr<CCLayerImpl>> m_layerList;
+  Vector<CCLayerImpl*> m_layerList;
 
   // The nearest ancestor target surface that will contain the contents of this
   // surface, and that is going

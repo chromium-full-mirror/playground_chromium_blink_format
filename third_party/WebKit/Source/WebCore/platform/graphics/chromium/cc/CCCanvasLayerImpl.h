@@ -34,8 +34,8 @@ namespace WebCore {
 
 class CCCanvasLayerImpl : public CCLayerImpl {
  public:
-  static PassRefPtr<CCCanvasLayerImpl> create(int id) {
-    return adoptRef(new CCCanvasLayerImpl(id));
+  static PassOwnPtr<CCCanvasLayerImpl> create(int id) {
+    return adoptPtr(new CCCanvasLayerImpl(id));
   }
   virtual ~CCCanvasLayerImpl();
 

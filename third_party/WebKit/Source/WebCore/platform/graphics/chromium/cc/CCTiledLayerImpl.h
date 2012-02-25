@@ -37,8 +37,8 @@ class DrawableTile;
 
 class CCTiledLayerImpl : public CCLayerImpl {
  public:
-  static PassRefPtr<CCTiledLayerImpl> create(int id) {
-    return adoptRef(new CCTiledLayerImpl(id));
+  static PassOwnPtr<CCTiledLayerImpl> create(int id) {
+    return adoptPtr(new CCTiledLayerImpl(id));
   }
   virtual ~CCTiledLayerImpl();
 
