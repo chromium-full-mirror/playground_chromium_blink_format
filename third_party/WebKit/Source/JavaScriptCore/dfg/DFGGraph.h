@@ -281,7 +281,7 @@ class Graph : public Vector<Node, 64> {
 #if DFG_ENABLE(ALL_VARIABLES_CAPTURED)
     return true;
 #else
-    return m_codeBlock->ownerExecutable()->needsActivation() &&
+    return m_codeBlock->needsFullScopeChain() &&
            m_codeBlock->codeType() != GlobalCode;
 #endif
   }

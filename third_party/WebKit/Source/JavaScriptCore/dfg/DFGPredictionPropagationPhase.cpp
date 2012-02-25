@@ -422,6 +422,18 @@ class PredictionPropagationPhase : public Phase {
         break;
       }
 
+      case CreateActivation: {
+        changed |= setPrediction(PredictObjectOther);
+        break;
+      }
+
+      case NewFunction:
+      case NewFunctionNoCheck:
+      case NewFunctionExpression: {
+        changed |= setPrediction(PredictFunction);
+        break;
+      }
+
       case GetArrayLength:
       case GetByteArrayLength:
       case GetInt8ArrayLength:
@@ -464,6 +476,7 @@ class PredictionPropagationPhase : public Phase {
       case CheckFunction:
       case PutStructure:
       case PutByOffset:
+      case TearOffActivation:
         break;
 
       // These gets ignored because it doesn't do anything.

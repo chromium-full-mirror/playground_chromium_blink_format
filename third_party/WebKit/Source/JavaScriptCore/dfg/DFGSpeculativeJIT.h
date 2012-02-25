@@ -1257,6 +1257,12 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(arg1);
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
+  JITCompiler::Call callOperation(C_DFGOperation_EC operation,
+                                  GPRReg result,
+                                  JSCell* cell) {
+    m_jit.setupArgumentsWithExecState(TrustedImmPtr(cell));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
   JITCompiler::Call callOperation(C_DFGOperation_ECC operation,
                                   GPRReg result,
                                   GPRReg arg1,
@@ -1309,6 +1315,10 @@ class SpeculativeJIT {
                                   GPRReg arg2) {
     m_jit.setupArgumentsWithExecState(arg1, arg2);
     return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(V_DFGOperation_EC operation, GPRReg arg1) {
+    m_jit.setupArgumentsWithExecState(arg1);
+    return appendCallWithExceptionCheck(operation);
   }
   JITCompiler::Call callOperation(V_DFGOperation_EJPP operation,
                                   GPRReg arg1,
@@ -1524,6 +1534,12 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(arg1);
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
+  JITCompiler::Call callOperation(C_DFGOperation_EC operation,
+                                  GPRReg result,
+                                  JSCell* cell) {
+    m_jit.setupArgumentsWithExecState(TrustedImmPtr(cell));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
   JITCompiler::Call callOperation(C_DFGOperation_ECC operation,
                                   GPRReg result,
                                   GPRReg arg1,
@@ -1591,6 +1607,10 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(arg1, arg2Payload, arg2Tag);
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
+  }
+  JITCompiler::Call callOperation(V_DFGOperation_EC operation, GPRReg arg1) {
+    m_jit.setupArgumentsWithExecState(arg1);
+    return appendCallWithExceptionCheck(operation);
   }
   JITCompiler::Call callOperation(V_DFGOperation_EJPP operation,
                                   GPRReg arg1Tag,
@@ -2020,6 +2040,8 @@ class SpeculativeJIT {
                                          Node&,
                                          size_t elementSize,
                                          TypedArraySpeculationRequirements);
+  void compileNewFunctionNoCheck(Node& node);
+  void compileNewFunctionExpression(Node& node);
 
   // It is acceptable to have structure be equal to scratch, so long as you're
   // fine
