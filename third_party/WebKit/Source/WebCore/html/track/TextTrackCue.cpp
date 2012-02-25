@@ -46,32 +46,46 @@ namespace WebCore {
 
 static const int invalidCueIndex = -1;
 
-static const AtomicString& startKeyword() {
-  DEFINE_STATIC_LOCAL(const AtomicString, start, ("start"));
+static const String& startKeyword() {
+  DEFINE_STATIC_LOCAL(const String, start, ("start"));
   return start;
 }
 
-static const AtomicString& middleKeyword() {
-  DEFINE_STATIC_LOCAL(const AtomicString, middle, ("middle"));
+static const String& middleKeyword() {
+  DEFINE_STATIC_LOCAL(const String, middle, ("middle"));
   return middle;
 }
 
-static const AtomicString& endKeyword() {
-  DEFINE_STATIC_LOCAL(const AtomicString, end, ("end"));
+static const String& endKeyword() {
+  DEFINE_STATIC_LOCAL(const String, end, ("end"));
   return end;
 }
 
-static const AtomicString& horizontalKeyword() {
-  DEFINE_STATIC_LOCAL(const AtomicString, horizontal, ("horizontal"));
-  return horizontal;
+static const String& horizontalKeyword() {
+  return emptyString();
 }
 
-static const AtomicString& verticalKeyword() {
-  DEFINE_STATIC_LOCAL(const AtomicString, vertical, ("vertical"));
+static const String& verticalGrowingLeftKeyword() {
+  DEFINE_STATIC_LOCAL(const String, vertical, ("rl"));
   return vertical;
 }
-static const AtomicString& verticallrKeyword() {
-  DEFINE_STATIC_LOCAL(const AtomicString, verticallr, ("vertical-lr"));
+
+static const String& verticalGrowingRightKeyword() {
+  DEFINE_STATIC_LOCAL(const String, verticallr, ("lr"));
+  return verticallr;
+}
+
+// FIXME: remove this once https://bugs.webkit.org/show_bug.cgi?id=78706 has
+// been fixed.
+static const String& verticalKeywordOLD() {
+  DEFINE_STATIC_LOCAL(const String, vertical, ("vertical"));
+  return vertical;
+}
+
+// FIXME: remove this once https://bugs.webkit.org/show_bug.cgi?id=78706 has
+// been fixed.
+static const String& verticallrKeywordOLD() {
+  DEFINE_STATIC_LOCAL(const String, verticallr, ("vertical-lr"));
   return verticallr;
 }
 
@@ -86,11 +100,11 @@ TextTrackCue::TextTrackCue(ScriptExecutionContext* context,
       m_startTime(start),
       m_endTime(end),
       m_content(content),
-      m_writingDirection(Horizontal),
       m_linePosition(-1),
       m_textPosition(50),
       m_cueSize(100),
       m_cueIndex(invalidCueIndex),
+      m_writingDirection(Horizontal),
       m_cueAlignment(Middle),
       m_scriptExecutionContext(context),
       m_isActive(false),
@@ -155,22 +169,22 @@ void TextTrackCue::setPauseOnExit(bool value) {
   cueDidChange();
 }
 
-const String& TextTrackCue::direction() const {
+const String& TextTrackCue::vertical() const {
   switch (m_writingDirection) {
     case Horizontal:
       return horizontalKeyword();
     case VerticalGrowingLeft:
-      return verticalKeyword();
+      return verticalGrowingLeftKeyword();
     case VerticalGrowingRight:
-      return verticallrKeyword();
+      return verticalGrowingRightKeyword();
     default:
       ASSERT_NOT_REACHED();
       return emptyString();
   }
 }
 
-void TextTrackCue::setDirection(const String& value, ExceptionCode& ec) {
-  // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-video-element.html#dom-texttrackcue-direction
+void TextTrackCue::setVertical(const String& value, ExceptionCode& ec) {
+  // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-video-element.html#dom-texttrackcue-vertical
   // On setting, the text track cue writing direction must be set to the value
   // given
   // in the first cell of the row in the table above whose second cell is a
@@ -178,12 +192,12 @@ void TextTrackCue::setDirection(const String& value, ExceptionCode& ec) {
   // match, then
   // the user agent must instead throw a SyntaxError exception.
 
-  Direction direction = m_writingDirection;
+  WritingDirection direction = m_writingDirection;
   if (value == horizontalKeyword())
     direction = Horizontal;
-  else if (value == verticalKeyword())
+  else if (value == verticalGrowingLeftKeyword())
     direction = VerticalGrowingLeft;
-  else if (value == verticallrKeyword())
+  else if (value == verticalGrowingRightKeyword())
     direction = VerticalGrowingRight;
   else
     ec = SYNTAX_ERR;
@@ -205,8 +219,8 @@ void TextTrackCue::setSnapToLines(bool value) {
   cueDidChange();
 }
 
-void TextTrackCue::setLinePosition(int position, ExceptionCode& ec) {
-  // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-video-element.html#dom-texttrackcue-lineposition
+void TextTrackCue::setLine(int position, ExceptionCode& ec) {
+  // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-video-element.html#dom-texttrackcue-line
   // On setting, if the text track cue snap-to-lines flag is not set, and the
   // new
   // value is negative or greater than 100, then throw an IndexSizeError
@@ -225,8 +239,8 @@ void TextTrackCue::setLinePosition(int position, ExceptionCode& ec) {
   cueDidChange();
 }
 
-void TextTrackCue::setTextPosition(int position, ExceptionCode& ec) {
-  // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-video-element.html#dom-texttrackcue-lineposition
+void TextTrackCue::setPosition(int position, ExceptionCode& ec) {
+  // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-video-element.html#dom-texttrackcue-position
   // On setting, if the new value is negative or greater than 100, then throw an
   // IndexSizeError exception.
   // Otherwise, set the text track cue text position to the new value.
@@ -263,7 +277,7 @@ void TextTrackCue::setSize(int size, ExceptionCode& ec) {
   cueDidChange();
 }
 
-const String& TextTrackCue::alignment() const {
+const String& TextTrackCue::align() const {
   switch (m_cueAlignment) {
     case Start:
       return startKeyword();
@@ -277,8 +291,8 @@ const String& TextTrackCue::alignment() const {
   }
 }
 
-void TextTrackCue::setAlignment(const String& value, ExceptionCode& ec) {
-  // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-video-element.html#dom-texttrackcue-alignment
+void TextTrackCue::setAlign(const String& value, ExceptionCode& ec) {
+  // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-video-element.html#dom-texttrackcue-align
   // On setting, the text track cue alignment must be set to the value given in
   // the
   // first cell of the row in the table above whose second cell is a
@@ -388,9 +402,9 @@ void TextTrackCue::parseSettings(const String& input) {
         // 1-3 - Collect the next word and set the writing direction
         // accordingly.
         String writingDirection = WebVTTParser::collectWord(input, &position);
-        if (writingDirection == verticalKeyword())
+        if (writingDirection == verticalKeywordOLD())
           m_writingDirection = VerticalGrowingLeft;
-        else if (writingDirection == verticallrKeyword())
+        else if (writingDirection == verticallrKeywordOLD())
           m_writingDirection = VerticalGrowingRight;
       } break;
       case 'L': {
