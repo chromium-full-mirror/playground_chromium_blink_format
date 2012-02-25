@@ -25,6 +25,7 @@
 
 #include "Attribute.h"
 #include "CSSPropertyNames.h"
+#include "CSSValueKeywords.h"
 #include "HTMLNames.h"
 #include "RenderBR.h"
 
@@ -60,7 +61,7 @@ void HTMLBRElement::collectStyleForAttribute(Attribute* attr,
     // etc. -dwh
     if (!attr->isEmpty()) {
       if (equalIgnoringCase(attr->value(), "all"))
-        addPropertyToAttributeStyle(style, CSSPropertyClear, "both");
+        addPropertyToAttributeStyle(style, CSSPropertyClear, CSSValueBoth);
       else
         addPropertyToAttributeStyle(style, CSSPropertyClear, attr->value());
     }
