@@ -70,11 +70,12 @@ class XSSAuditor {
                                 const String& replacementValue = String(),
                                 AttributeKind treatment = NormalAttribute);
 
-  String snippetForRange(const HTMLToken&, int start, int end);
-  String snippetForJavaScript(const String&);
+  String decodedSnippetForToken(const HTMLToken&);
+  String decodedSnippetForName(const HTMLToken&);
   String decodedSnippetForAttribute(const HTMLToken&,
                                     const HTMLToken::Attribute&,
                                     AttributeKind treatment = NormalAttribute);
+  String decodedSnippetForJavaScript(const HTMLToken&);
 
   bool isContainedInRequest(const String&);
   bool isSameOriginResource(const String& url);
@@ -88,7 +89,7 @@ class XSSAuditor {
   OwnPtr<SuffixTree<ASCIICodebook>> m_decodedHTTPBodySuffixTree;
 
   State m_state;
-  String m_cachedSnippet;
+  String m_cachedDecodedSnippet;
   bool m_shouldAllowCDATA;
   unsigned m_scriptTagNestingLevel;
   bool m_notifiedClient;
