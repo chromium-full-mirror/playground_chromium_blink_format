@@ -43,6 +43,7 @@
 #include "V8DOMMap.h"
 #include "V8DedicatedWorkerContext.h"
 #include "V8Proxy.h"
+#include "V8RecursionScope.h"
 #include "V8SharedWorkerContext.h"
 #include "Worker.h"
 #include "WorkerContext.h"
@@ -81,7 +82,7 @@ static void v8MessageHandler(v8::Handle<v8::Message> message,
 
 WorkerContextExecutionProxy::WorkerContextExecutionProxy(
     WorkerContext* workerContext)
-    : m_workerContext(workerContext), m_recursion(0) {
+    : m_workerContext(workerContext) {
   initIsolate();
 }
 
@@ -240,7 +241,7 @@ v8::Local<v8::Value> WorkerContextExecutionProxy::runScript(
     return v8::Local<v8::Value>();
 
   // Compute the source string and prevent against infinite recursion.
-  if (m_recursion >= kMaxRecursionDepth) {
+  if (V8RecursionScope::recursionLevel() >= kMaxRecursionDepth) {
     v8::Local<v8::String> code =
         v8ExternalString("throw RangeError('Recursion too deep')");
     script = V8Proxy::compileScript(code, "", TextPosition::minimumPosition());
@@ -255,9 +256,8 @@ v8::Local<v8::Value> WorkerContextExecutionProxy::runScript(
   // Run the script and keep track of the current recursion depth.
   v8::Local<v8::Value> result;
   {
-    m_recursion++;
+    V8RecursionScope recursionScope(m_workerContext);
     result = script->Run();
-    m_recursion--;
   }
 
   // Handle V8 internal error situation (Out-of-memory).
