@@ -101,13 +101,15 @@
 
 #include <type_traits>
 
+namespace WebCore {
+class TimerHeapReference;
+}
+
 _LIBCPP_BEGIN_NAMESPACE_STD
 
-template <class _Tp>
-inline _LIBCPP_INLINE_VISIBILITY
-    typename enable_if<!is_convertible<_Tp, __rv<_Tp>>::value, const _Tp&>::type
-    move(const _Tp& __t) {
-  return __t;
+inline _LIBCPP_INLINE_VISIBILITY const WebCore::TimerHeapReference& move(
+    const WebCore::TimerHeapReference& t) {
+  return t;
 }
 
 _LIBCPP_END_NAMESPACE_STD
