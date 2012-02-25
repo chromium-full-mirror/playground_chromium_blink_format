@@ -772,6 +772,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   bool m_isDepthStencilSupported;
 
   bool m_synthesizedErrorsToConsole;
+  int m_numGLErrorsToConsoleAllowed;
 
   // Enabled extension objects.
   OwnPtr<OESTextureFloat> m_oesTextureFloat;
@@ -960,6 +961,9 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                     GC3Dfloat parami,
                     GC3Dint paramf,
                     bool isFloat);
+
+  // Helper function to print GL errors to console.
+  void printGLErrorToConsole(const String&);
 
   // Helper function to print warnings to console. Currently
   // used only to warn about use of obsolete functions.

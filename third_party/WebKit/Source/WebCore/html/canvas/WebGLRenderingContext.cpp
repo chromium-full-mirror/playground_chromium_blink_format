@@ -82,6 +82,7 @@
 namespace WebCore {
 
 const double secondsBetweenRestoreAttempts = 1.0;
+const int maxGLErrorsAllowedToConsole = 10;
 
 namespace {
 
@@ -368,7 +369,7 @@ class WebGLRenderingContextErrorMessageCallback
   explicit WebGLRenderingContextErrorMessageCallback(WebGLRenderingContext* cb)
       : m_context(cb) {}
   virtual void onErrorMessage(const String& message, GC3Dint) {
-    m_context->printWarningToConsole(message);
+    m_context->printGLErrorToConsole(message);
   }
   virtual ~WebGLRenderingContextErrorMessageCallback() {}
 
@@ -425,7 +426,8 @@ WebGLRenderingContext::WebGLRenderingContext(
       m_contextLost(false),
       m_contextLostMode(SyntheticLostContext),
       m_attributes(attributes),
-      m_synthesizedErrorsToConsole(false) {
+      m_synthesizedErrorsToConsole(false),
+      m_numGLErrorsToConsoleAllowed(maxGLErrorsAllowedToConsole) {
   ASSERT(m_context);
   m_contextGroup = WebGLContextGroup::create();
   m_contextGroup->addContext(this);
@@ -466,6 +468,7 @@ void WebGLRenderingContext::initializeNewContext() {
   m_stencilFuncMask = 0xFFFFFFFF;
   m_stencilFuncMaskBack = 0xFFFFFFFF;
   m_layerCleared = false;
+  m_numGLErrorsToConsoleAllowed = maxGLErrorsAllowedToConsole;
 
   m_clearColor[0] = m_clearColor[1] = m_clearColor[2] = m_clearColor[3] = 0;
   m_scissorEnabled = false;
@@ -5528,6 +5531,19 @@ bool WebGLRenderingContext::validateStencilFunc(const char* functionName,
   }
 }
 
+void WebGLRenderingContext::printGLErrorToConsole(const String& message) {
+  if (!m_numGLErrorsToConsoleAllowed)
+    return;
+
+  --m_numGLErrorsToConsoleAllowed;
+  printWarningToConsole(message);
+
+  if (!m_numGLErrorsToConsoleAllowed)
+    printWarningToConsole(
+        "WebGL: too many errors, no more errors will be reported to the "
+        "console for this context.");
+}
+
 void WebGLRenderingContext::printWarningToConsole(const String& message) {
   if (!canvas())
     return;
@@ -6093,7 +6109,7 @@ void WebGLRenderingContext::synthesizeGLError(GC3Denum error,
   if (m_synthesizedErrorsToConsole) {
     String str = String("WebGL: ") + GetErrorString(error) + ": " +
                  String(functionName) + ": " + String(description);
-    printWarningToConsole(str);
+    printGLErrorToConsole(str);
   }
   m_context->synthesizeGLError(error);
 }
