@@ -232,6 +232,9 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   void reserveTextures();
   void clearPendingUpdate();
 
+  void setAnimationEventsRecursive(const CCAnimationEventsVector&,
+                                   LayerChromium*);
+
   int m_compositorIdentifier;
 
   bool m_animating;
