@@ -33,6 +33,8 @@ using namespace std;
 
 namespace WebCore {
 
+#if !USE(WTFURL)
+
 typedef Vector<char, 512> CharBuffer;
 
 CFURLRef createCFURLFromBuffer(const CharBuffer&);
@@ -97,4 +99,18 @@ String KURL::fileSystemPath() const {
       .get();
 }
 #endif
+
+#else  // USE(WTFURL)
+
+KURL::KURL(CFURLRef) {
+  // FIXME: Add WTFURL Implementation.
+  invalidate();
+}
+
+CFURLRef KURL::createCFURL() const {
+  // FIXME: Add WTFURL Implementation.
+  return 0;
+}
+
+#endif  // USE(WTFURL)
 }
