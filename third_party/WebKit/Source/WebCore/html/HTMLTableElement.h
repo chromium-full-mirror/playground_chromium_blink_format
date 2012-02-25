@@ -64,8 +64,6 @@ class HTMLTableElement : public HTMLElement {
   String rules() const;
   String summary() const;
 
-  virtual void attach();
-
   StylePropertySet* additionalCellStyle();
   StylePropertySet* additionalGroupStyle(bool rows);
 
