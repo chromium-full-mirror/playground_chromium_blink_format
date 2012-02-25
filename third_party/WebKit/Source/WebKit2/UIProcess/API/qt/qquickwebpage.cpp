@@ -61,17 +61,6 @@ void QQuickWebPagePrivate::initialize(WebKit::WebPageProxy* webPageProxy) {
       new QtWebPageEventHandler(toAPI(webPageProxy), q, viewportItem));
 }
 
-static float computeEffectiveOpacity(const QQuickItem* item) {
-  if (!item)
-    return 1;
-
-  float opacity = item->opacity();
-  if (opacity < 0.01)
-    return 0;
-
-  return opacity * computeEffectiveOpacity(item->parentItem());
-}
-
 void QQuickWebPagePrivate::setDrawingAreaSize(const QSize& size) {
   DrawingAreaProxy* drawingArea = webPageProxy->drawingArea();
   if (!drawingArea)
@@ -84,14 +73,11 @@ void QQuickWebPagePrivate::paint(QPainter* painter) {
     webPageProxy->drawingArea()->paintLayerTree(painter);
 }
 
-void QQuickWebPagePrivate::paintToCurrentGLContext() {
+void QQuickWebPagePrivate::paintToCurrentGLContext(const QTransform& transform,
+                                                   float opacity) {
   if (!q->isVisible())
     return;
 
-  QTransform transform = q->itemTransform(0, 0);
-  transform.scale(contentsScale, contentsScale);
-
-  float opacity = computeEffectiveOpacity(q);
   QRectF clipRect = viewportItem->mapRectToScene(viewportItem->boundingRect());
 
   if (!clipRect.isValid())
@@ -101,20 +87,22 @@ void QQuickWebPagePrivate::paintToCurrentGLContext() {
   if (!drawingArea)
     return;
 
-  drawingArea->paintToCurrentGLContext(transform, opacity, clipRect);
+  drawingArea->paintToCurrentGLContext(
+      QTransform(transform).scale(contentsScale, contentsScale), opacity,
+      clipRect);
 }
 
 struct PageProxyNode : public QSGRenderNode {
   PageProxyNode(QQuickWebPagePrivate* page) : m_pagePrivate(page) {}
 
   virtual StateFlags changedStates() {
-    return StateFlags(DepthState) | StencilState | ScissorState | ColorState |
-           BlendState | CullState | ViewportState;
+    return StateFlags(StencilState) | ColorState | BlendState;
   }
 
   virtual void render(const RenderState&) {
     if (m_pagePrivate)
-      m_pagePrivate->paintToCurrentGLContext();
+      m_pagePrivate->paintToCurrentGLContext(matrix()->toTransform(),
+                                             inheritedOpacity());
   }
 
   ~PageProxyNode() {
