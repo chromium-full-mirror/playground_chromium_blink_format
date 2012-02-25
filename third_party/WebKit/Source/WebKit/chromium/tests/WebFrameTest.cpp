@@ -185,7 +185,7 @@ TEST_F(WebFrameTest, DivAutoZoomParamsTest) {
   EXPECT_EQ(vScroll, scroll.y);
 
   // Test zoom out to overview scale.
-  webViewImpl->applyScrollAndScale(WebCore::IntSize(scroll.x, scroll.y),
+  webViewImpl->applyScrollAndScale(WebSize(scroll.x, scroll.y),
                                    scale / webViewImpl->pageScaleFactor());
   webViewImpl->computeScaleAndScrollForHitRect(
       doubleTapPoint, WebViewImpl::DoubleTap, scale, scroll);
@@ -194,7 +194,7 @@ TEST_F(WebFrameTest, DivAutoZoomParamsTest) {
 
   // Tests for clamped scaling.
   // Test clamp to device scale:
-  webViewImpl->applyScrollAndScale(WebCore::IntSize(scroll.x, scroll.y),
+  webViewImpl->applyScrollAndScale(WebSize(scroll.x, scroll.y),
                                    scale / webViewImpl->pageScaleFactor());
   webViewImpl->setDeviceScaleFactor(2.5);
   webViewImpl->computeScaleAndScrollForHitRect(
@@ -202,7 +202,7 @@ TEST_F(WebFrameTest, DivAutoZoomParamsTest) {
   EXPECT_FLOAT_EQ(2.5, scale);
 
   // Test clamp to minimum scale:
-  webViewImpl->applyScrollAndScale(WebCore::IntSize(scroll.x, scroll.y),
+  webViewImpl->applyScrollAndScale(WebSize(scroll.x, scroll.y),
                                    scale / webViewImpl->pageScaleFactor());
   webViewImpl->setPageScaleFactorLimits(1.5 / webViewImpl->deviceScaleFactor(),
                                         4 / webViewImpl->deviceScaleFactor());
@@ -212,7 +212,7 @@ TEST_F(WebFrameTest, DivAutoZoomParamsTest) {
   EXPECT_EQ(WebPoint(0, 0), scroll);
 
   // Test clamp to maximum scale:
-  webViewImpl->applyScrollAndScale(WebCore::IntSize(scroll.x, scroll.y),
+  webViewImpl->applyScrollAndScale(WebSize(scroll.x, scroll.y),
                                    scale / webViewImpl->pageScaleFactor());
   webViewImpl->setDeviceScaleFactor(4);
   webViewImpl->setPageScaleFactorLimits(0,
