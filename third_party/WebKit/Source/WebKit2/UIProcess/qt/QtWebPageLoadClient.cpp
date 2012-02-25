@@ -57,19 +57,19 @@ void QtWebPageLoadClient::didStartProvisionalLoadForFrame(const QUrl& url) {
   m_webView->d_func()->didChangeLoadingState(&loadRequest);
 }
 
-void QtWebPageLoadClient::didCommitLoadForFrame() {
-  emit m_webView->navigationHistoryChanged();
-  emit m_webView->urlChanged();
+void QtWebPageLoadClient::didCommitLoadForFrame(const QUrl& url) {
+  emit m_webView->navigationStateChanged();
+  emit m_webView->urlChanged(url);
   m_webView->d_func()->loadDidCommit();
 }
 
-void QtWebPageLoadClient::didSameDocumentNavigationForFrame() {
-  emit m_webView->navigationHistoryChanged();
-  emit m_webView->urlChanged();
+void QtWebPageLoadClient::didSameDocumentNavigationForFrame(const QUrl& url) {
+  emit m_webView->navigationStateChanged();
+  emit m_webView->urlChanged(url);
 }
 
-void QtWebPageLoadClient::didReceiveTitleForFrame() {
-  emit m_webView->titleChanged();
+void QtWebPageLoadClient::didReceiveTitleForFrame(const QString& title) {
+  emit m_webView->titleChanged(title);
 }
 
 void QtWebPageLoadClient::didFirstVisuallyNonEmptyLayoutForFrame() {
@@ -105,7 +105,7 @@ void QtWebPageLoadClient::dispatchLoadFailed(WKErrorRef error) {
 
 void QtWebPageLoadClient::setLoadProgress(int loadProgress) {
   m_loadProgress = loadProgress;
-  emit m_webView->loadProgressChanged();
+  emit m_webView->loadProgressChanged(m_loadProgress);
 }
 
 static QtWebPageLoadClient* toQtWebPageLoadClient(const void* clientInfo) {
@@ -143,7 +143,10 @@ void QtWebPageLoadClient::didCommitLoadForFrame(WKPageRef,
                                                 const void* clientInfo) {
   if (!WKFrameIsMainFrame(frame))
     return;
-  toQtWebPageLoadClient(clientInfo)->didCommitLoadForFrame();
+  WebFrameProxy* wkframe = toImpl(frame);
+  QString urlStr(wkframe->url());
+  QUrl qUrl = urlStr;
+  toQtWebPageLoadClient(clientInfo)->didCommitLoadForFrame(qUrl);
 }
 
 void QtWebPageLoadClient::didFinishLoadForFrame(WKPageRef,
@@ -171,7 +174,10 @@ void QtWebPageLoadClient::didSameDocumentNavigationForFrame(
     WKSameDocumentNavigationType type,
     WKTypeRef userData,
     const void* clientInfo) {
-  toQtWebPageLoadClient(clientInfo)->didSameDocumentNavigationForFrame();
+  WebFrameProxy* wkframe = toImpl(frame);
+  QString urlStr(wkframe->url());
+  QUrl qUrl = urlStr;
+  toQtWebPageLoadClient(clientInfo)->didSameDocumentNavigationForFrame(qUrl);
 }
 
 void QtWebPageLoadClient::didReceiveTitleForFrame(WKPageRef,
@@ -181,7 +187,8 @@ void QtWebPageLoadClient::didReceiveTitleForFrame(WKPageRef,
                                                   const void* clientInfo) {
   if (!WKFrameIsMainFrame(frame))
     return;
-  toQtWebPageLoadClient(clientInfo)->didReceiveTitleForFrame();
+  QString qTitle = WKStringCopyQString(title);
+  toQtWebPageLoadClient(clientInfo)->didReceiveTitleForFrame(qTitle);
 }
 
 void QtWebPageLoadClient::didStartProgress(WKPageRef, const void* clientInfo) {

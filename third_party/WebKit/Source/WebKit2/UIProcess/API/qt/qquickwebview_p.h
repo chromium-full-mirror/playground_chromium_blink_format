@@ -70,12 +70,11 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
   Q_PROPERTY(QString title READ title NOTIFY titleChanged)
   Q_PROPERTY(QUrl url READ url NOTIFY urlChanged)
   Q_PROPERTY(QUrl icon READ icon NOTIFY iconChanged FINAL)
-  Q_PROPERTY(
-      bool canGoBack READ canGoBack NOTIFY navigationHistoryChanged FINAL)
-  Q_PROPERTY(
-      bool canGoForward READ canGoForward NOTIFY navigationHistoryChanged FINAL)
   Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged FINAL)
   Q_PROPERTY(int loadProgress READ loadProgress NOTIFY loadProgressChanged)
+  Q_PROPERTY(bool canGoBack READ canGoBack NOTIFY navigationStateChanged FINAL)
+  Q_PROPERTY(
+      bool canGoForward READ canGoForward NOTIFY navigationStateChanged FINAL)
   Q_ENUMS(NavigationRequestAction)
   Q_ENUMS(LoadStatus)
   Q_ENUMS(ErrorDomain)
@@ -141,13 +140,13 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
   void reload();
 
  Q_SIGNALS:
-  void titleChanged();
-  void navigationHistoryChanged();
+  void titleChanged(const QString& title);
+  void loadProgressChanged(int progress);
+  void urlChanged(const QUrl& url);
+  void iconChanged(const QUrl& iconURL);
+  void linkHovered(const QUrl& url, const QString& title);
+  void navigationStateChanged();
   void loadingChanged(QWebLoadRequest* loadRequest);
-  void loadProgressChanged();
-  void urlChanged();
-  void iconChanged();
-  void linkHovered(const QUrl& hoveredUrl, const QString& hoveredTitle);
   void navigationRequested(QWebNavigationRequest* request);
 
  protected:
@@ -187,7 +186,6 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
   Q_PRIVATE_SLOT(d_func(), void _q_onOpenPanelFilesSelected());
   Q_PRIVATE_SLOT(d_func(), void _q_onOpenPanelFinished(int result));
   Q_PRIVATE_SLOT(d_func(), void _q_onVisibleChanged());
-  Q_PRIVATE_SLOT(d_func(), void _q_onUrlChanged());
   Q_PRIVATE_SLOT(d_func(),
                  void _q_onReceivedResponseFromDownload(QWebDownloadItem*));
   Q_PRIVATE_SLOT(d_func(),
