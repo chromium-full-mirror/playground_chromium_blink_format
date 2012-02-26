@@ -1782,7 +1782,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
                               repaintLogicalBottom);
 
   if (isFullLayout)
-    deleteLineBoxTree();
+    lineBoxes()->deleteLineBoxes(renderArena());
 
   // Text truncation only kicks in if your overflow isn't visible and your
   // text-overflow-mode isn't
