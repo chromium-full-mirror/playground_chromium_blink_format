@@ -939,7 +939,9 @@ static void appendSourceToError(CallFrame* callFrame,
                        jsString(globalData, message));
 }
 
-static int getLineNumberForCallFrame(CallFrame* callFrame) {
+static int getLineNumberForCallFrame(JSGlobalData* globalData,
+                                     CallFrame* callFrame) {
+  UNUSED_PARAM(globalData);
   callFrame = callFrame->removeHostCallFrameFlag();
   CodeBlock* codeBlock = callFrame->codeBlock();
   if (!codeBlock)
@@ -1091,7 +1093,7 @@ void Interpreter::getStackTrace(JSGlobalData* globalData,
     return;
 
   if (line == -1)
-    line = getLineNumberForCallFrame(callFrame);
+    line = getLineNumberForCallFrame(globalData, callFrame);
 
   while (callFrame && callFrame != CallFrame::noCaller()) {
     UString sourceURL;
