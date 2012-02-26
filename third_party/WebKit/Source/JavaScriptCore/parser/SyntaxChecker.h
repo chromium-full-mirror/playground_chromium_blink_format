@@ -321,6 +321,24 @@ class SyntaxChecker {
       return Property(type);
     return Property(name, type);
   }
+  template <bool strict>
+  Property createGetterOrSetterProperty(JSGlobalData* globalData,
+                                        int,
+                                        PropertyNode::Type type,
+                                        double name,
+                                        int,
+                                        int,
+                                        int,
+                                        int,
+                                        int,
+                                        int) {
+    if (!strict)
+      return Property(type);
+    return Property(
+        &globalData->parserArena->identifierArena().makeNumericIdentifier(
+            globalData, name),
+        type);
+  }
 
   void appendStatement(int, int) {}
   void addVar(const Identifier*, bool) {}
