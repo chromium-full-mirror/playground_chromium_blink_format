@@ -958,6 +958,8 @@ static int getLineNumberForCallFrame(CallFrame* callFrame) {
 #endif
   return codeBlock->lineNumberForBytecodeOffset(
       callFrame->bytecodeOffsetForNonDFGCode());
+#else
+  return -1;
 #endif
 }
 
