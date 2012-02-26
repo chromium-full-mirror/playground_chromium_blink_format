@@ -135,4 +135,4 @@ void NavigatorRegisterProtocolHandler::registerProtocolHandler(
 
 }  // namespace WebCore
 
-#endif  // ENABLE(WEB_INTENTS)
+#endif  // ENABLE(REGISTER_PROTOCOL_HANDLER)
