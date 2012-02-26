@@ -86,6 +86,8 @@ class RenderTableCell : public RenderBlock {
 
   Length styleOrColLogicalWidth() const;
 
+  LayoutUnit logicalHeightForRowSizing() const;
+
   virtual void computePreferredLogicalWidths();
 
   void updateLogicalWidth(LayoutUnit);
