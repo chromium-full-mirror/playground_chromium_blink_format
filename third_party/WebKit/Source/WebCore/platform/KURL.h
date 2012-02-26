@@ -58,8 +58,6 @@ namespace WebCore {
 class TextEncoding;
 struct KURLHash;
 
-typedef HashMap<String, String> ParsedURLParameters;
-
 enum ParsedURLStringTag { ParsedURLString };
 
 class KURL {
@@ -155,8 +153,6 @@ class KURL {
   String query() const;
   String fragmentIdentifier() const;
   bool hasFragmentIdentifier() const;
-
-  void copyParsedQueryTo(ParsedURLParameters&) const;
 
   String baseAsString() const;
 
