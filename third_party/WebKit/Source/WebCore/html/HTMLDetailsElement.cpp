@@ -31,7 +31,7 @@
 #include "NodeRenderingContext.h"
 #include "RenderDetails.h"
 #include "ShadowRoot.h"
-#include "ShadowRootList.h"
+#include "ShadowTree.h"
 #include "Text.h"
 
 namespace WebCore {
@@ -125,7 +125,7 @@ Element* HTMLDetailsElement::findMainSummary() const {
   }
 
   return static_cast<DetailsSummaryElement*>(
-             shadowRootList()->oldestShadowRoot()->firstChild())
+             shadowTree()->oldestShadowRoot()->firstChild())
       ->fallbackSummary();
 }
 

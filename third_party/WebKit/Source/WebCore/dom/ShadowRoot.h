@@ -38,7 +38,7 @@ class Document;
 class HTMLContentElement;
 class HTMLContentSelector;
 class InsertionPoint;
-class ShadowRootList;
+class ShadowTree;
 
 class ShadowRoot : public DocumentFragment,
                    public TreeScope,
@@ -77,7 +77,7 @@ class ShadowRoot : public DocumentFragment,
   void setApplyAuthorSheets(bool);
 
   Element* host() const { return shadowHost(); }
-  ShadowRootList* list() const;
+  ShadowTree* tree() const;
 
   ShadowRoot* youngerShadowRoot() const { return prev(); }
   ShadowRoot* olderShadowRoot() const { return next(); }

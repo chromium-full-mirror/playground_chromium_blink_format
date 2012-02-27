@@ -42,7 +42,7 @@
 #include "RenderSlider.h"
 #include "RenderTheme.h"
 #include "ShadowRoot.h"
-#include "ShadowRootList.h"
+#include "ShadowTree.h"
 #include "StepRange.h"
 #include <wtf/MathExtras.h>
 
@@ -64,8 +64,7 @@ inline static bool hasVerticalAppearance(HTMLInputElement* input) {
 
 SliderThumbElement* sliderThumbElementOf(Node* node) {
   ASSERT(node);
-  ShadowRoot* shadow =
-      node->toInputElement()->shadowRootList()->oldestShadowRoot();
+  ShadowRoot* shadow = node->toInputElement()->shadowTree()->oldestShadowRoot();
   ASSERT(shadow);
   Node* thumb = shadow->firstChild()->firstChild()->firstChild();
   ASSERT(thumb);
@@ -135,7 +134,7 @@ void RenderSliderContainer::layout() {
   RenderObject* trackRenderer = node()->firstChild()->renderer();
   if (!isVertical && input->renderer()->isSlider() && !inputHeight.isFixed() &&
       !inputHeight.isPercent()) {
-    RenderObject* thumbRenderer = input->shadowRootList()
+    RenderObject* thumbRenderer = input->shadowTree()
                                       ->oldestShadowRoot()
                                       ->firstChild()
                                       ->firstChild()
@@ -347,8 +346,7 @@ const AtomicString& TrackLimiterElement::shadowPseudoId() const {
 TrackLimiterElement* trackLimiterElementOf(Node* node) {
   ASSERT(node);
   ASSERT(node->toInputElement()->hasShadowRoot());
-  ShadowRoot* shadow =
-      node->toInputElement()->shadowRootList()->oldestShadowRoot();
+  ShadowRoot* shadow = node->toInputElement()->shadowTree()->oldestShadowRoot();
   ASSERT(shadow);
   Node* limiter = shadow->firstChild()->lastChild();
   ASSERT(limiter);

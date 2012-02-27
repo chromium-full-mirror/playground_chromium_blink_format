@@ -88,7 +88,7 @@
 #include "ScopedEventQueue.h"
 #include "SelectorQuery.h"
 #include "ShadowRoot.h"
-#include "ShadowRootList.h"
+#include "ShadowTree.h"
 #include "StaticNodeList.h"
 #include "StorageEvent.h"
 #include "TagNodeList.h"
@@ -807,7 +807,7 @@ bool Node::hasNonEmptyBoundingBox() const {
 
 inline static ShadowRoot* oldestShadowRootFor(const Node* node) {
   return node->isElementNode() && toElement(node)->hasShadowRoot()
-             ? toElement(node)->shadowRootList()->oldestShadowRoot()
+             ? toElement(node)->shadowTree()->oldestShadowRoot()
              : 0;
 }
 

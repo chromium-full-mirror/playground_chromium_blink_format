@@ -30,13 +30,13 @@
 #include "Document.h"
 #include "NodeRareData.h"
 #include "ShadowRoot.h"
-#include "ShadowRootList.h"
+#include "ShadowTree.h"
 
 namespace WebCore {
 
 static inline ShadowRoot* shadowRootFor(Node* node) {
   return node->isElementNode() && toElement(node)->hasShadowRoot()
-             ? toElement(node)->shadowRootList()->youngestShadowRoot()
+             ? toElement(node)->shadowTree()->youngestShadowRoot()
              : 0;
 }
 

@@ -37,7 +37,7 @@
 #include "RenderFileUploadControl.h"
 #include "ScriptController.h"
 #include "ShadowRoot.h"
-#include "ShadowRootList.h"
+#include "ShadowTree.h"
 #include <wtf/PassOwnPtr.h>
 #include <wtf/text/StringBuilder.h>
 #include <wtf/text/WTFString.h>
@@ -260,7 +260,7 @@ bool FileInputType::isFileUpload() const {
 void FileInputType::createShadowSubtree() {
   ASSERT(element()->hasShadowRoot());
   ExceptionCode ec = 0;
-  element()->shadowRootList()->oldestShadowRoot()->appendChild(
+  element()->shadowTree()->oldestShadowRoot()->appendChild(
       element()->multiple()
           ? UploadButtonElement::createForMultiple(element()->document())
           : UploadButtonElement::create(element()->document()),
@@ -270,7 +270,7 @@ void FileInputType::createShadowSubtree() {
 void FileInputType::multipleAttributeChanged() {
   ASSERT(element()->hasShadowRoot());
   UploadButtonElement* button = static_cast<UploadButtonElement*>(
-      element()->shadowRootList()->oldestShadowRoot()->firstChild());
+      element()->shadowTree()->oldestShadowRoot()->firstChild());
   if (button)
     button->setValue(element()->multiple()
                          ? fileButtonChooseMultipleFilesLabel()
