@@ -212,12 +212,12 @@ TEST_F(CCLayerTreeHostImplTest, wheelEventHandlers) {
 }
 
 TEST_F(CCLayerTreeHostImplTest, shouldScrollOnMainThread) {
-  RefPtr<CCLayerImpl> root = CCLayerImpl::create(0);
+  OwnPtr<CCLayerImpl> root = CCLayerImpl::create(0);
   root->setScrollable(true);
   root->setScrollPosition(IntPoint(0, 0));
   root->setMaxScrollPosition(IntSize(100, 100));
-  m_hostImpl->setRootLayer(root);
   root->setShouldScrollOnMainThread(true);
+  m_hostImpl->setRootLayer(root.release());
   EXPECT_EQ(
       m_hostImpl->scrollBegin(IntPoint(0, 0), CCInputHandlerClient::Wheel),
       CCInputHandlerClient::ScrollFailed);
@@ -227,12 +227,12 @@ TEST_F(CCLayerTreeHostImplTest, shouldScrollOnMainThread) {
 }
 
 TEST_F(CCLayerTreeHostImplTest, nonFastScrollableRegionBasic) {
-  RefPtr<CCLayerImpl> root = CCLayerImpl::create(0);
+  OwnPtr<CCLayerImpl> root = CCLayerImpl::create(0);
   root->setScrollable(true);
   root->setScrollPosition(IntPoint(0, 0));
   root->setMaxScrollPosition(IntSize(100, 100));
-  m_hostImpl->setRootLayer(root);
   root->setNonFastScrollableRegion(IntRect(0, 0, 50, 50));
+  m_hostImpl->setRootLayer(root.release());
   // All scroll types inside the non-fast scrollable region should fail.
   EXPECT_EQ(
       m_hostImpl->scrollBegin(IntPoint(25, 25), CCInputHandlerClient::Wheel),
@@ -263,13 +263,13 @@ TEST_F(CCLayerTreeHostImplTest, nonFastScrollableRegionWithOffset) {
           GraphicsContext3DPrivate::ForUseOnThisThread);
   m_hostImpl->initializeLayerRenderer(context);
 
-  RefPtr<CCLayerImpl> root = CCLayerImpl::create(0);
+  OwnPtr<CCLayerImpl> root = CCLayerImpl::create(0);
   root->setScrollable(true);
   root->setScrollPosition(IntPoint(0, 0));
   root->setMaxScrollPosition(IntSize(100, 100));
-  m_hostImpl->setRootLayer(root);
   root->setNonFastScrollableRegion(IntRect(0, 0, 50, 50));
   root->setPosition(FloatPoint(-25, 0));
+  m_hostImpl->setRootLayer(root.release());
   m_hostImpl->drawLayers();  // Update draw transforms so we can correctly map
                              // points into layer space.
 
