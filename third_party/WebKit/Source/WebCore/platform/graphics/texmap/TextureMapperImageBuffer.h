@@ -35,7 +35,7 @@ class BitmapTextureImageBuffer : public BitmapTexture {
   }
   ~BitmapTextureImageBuffer() { destroy(); }
   virtual void destroy() { m_image.clear(); }
-  virtual IntSize size() const { return m_image->size(); }
+  virtual IntSize size() const { return m_image->internalSize(); }
   virtual void didReset();
   virtual bool isValid() const { return m_image; }
   inline GraphicsContext* graphicsContext() {

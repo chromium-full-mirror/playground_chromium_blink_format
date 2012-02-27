@@ -65,7 +65,7 @@ bool SVGImageBufferTools::createImageBuffer(
 
   IntSize clampedSize = clampedAbsoluteSize(paintRect.size());
   OwnPtr<ImageBuffer> image =
-      ImageBuffer::create(clampedSize, colorSpace, renderingMode);
+      ImageBuffer::create(clampedSize, 1, colorSpace, renderingMode);
   if (!image)
     return false;
 
@@ -100,7 +100,7 @@ bool SVGImageBufferTools::createImageBufferForPattern(
     return false;
 
   OwnPtr<ImageBuffer> image =
-      ImageBuffer::create(imageSize, colorSpace, renderingMode);
+      ImageBuffer::create(imageSize, 1, colorSpace, renderingMode);
   if (!image)
     return false;
 

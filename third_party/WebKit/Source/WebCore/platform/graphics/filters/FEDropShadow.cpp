@@ -118,7 +118,7 @@ void FEDropShadow::platformApplySoftware() {
                            ColorSpaceDeviceRGB);
 
   // TODO: Direct pixel access to ImageBuffer would avoid copying the ImageData.
-  IntRect shadowArea(IntPoint(), resultImage->size());
+  IntRect shadowArea(IntPoint(), resultImage->internalSize());
   RefPtr<ByteArray> srcPixelArray =
       resultImage->getPremultipliedImageData(shadowArea);
 

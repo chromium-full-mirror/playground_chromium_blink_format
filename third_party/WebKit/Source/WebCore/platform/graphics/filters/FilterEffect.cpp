@@ -118,7 +118,7 @@ ImageBuffer* FilterEffect::asImageBuffer() {
   if (m_imageBufferResult)
     return m_imageBufferResult.get();
   m_imageBufferResult =
-      ImageBuffer::create(m_absolutePaintRect.size(), ColorSpaceLinearRGB,
+      ImageBuffer::create(m_absolutePaintRect.size(), 1, ColorSpaceLinearRGB,
                           m_filter->renderingMode());
   IntRect destinationRect(IntPoint(), m_absolutePaintRect.size());
   if (m_premultipliedImageResult)
@@ -281,7 +281,7 @@ ImageBuffer* FilterEffect::createImageBufferResult() {
   if (m_absolutePaintRect.isEmpty())
     return 0;
   m_imageBufferResult =
-      ImageBuffer::create(m_absolutePaintRect.size(), ColorSpaceLinearRGB,
+      ImageBuffer::create(m_absolutePaintRect.size(), 1, ColorSpaceLinearRGB,
                           m_filter->renderingMode());
   if (!m_imageBufferResult)
     return 0;

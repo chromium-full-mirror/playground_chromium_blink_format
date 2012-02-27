@@ -115,7 +115,10 @@ ImageBuffer::ImageBuffer(const IntSize& size,
                          RenderingMode renderingMode,
                          DeferralMode,
                          bool& success)
-    : m_data(size), m_size(size) {
+    : m_data(size)  // NOTE: The input here isn't important as
+                    // ImageBufferDataCG's constructor just ignores it.
+      ,
+      m_size(size) {
   success = false;  // Make early return mean failure.
   bool accelerateRendering = renderingMode == Accelerated;
   if (size.width() <= 0 || size.height() <= 0)
@@ -126,8 +129,8 @@ ImageBuffer::ImageBuffer(const IntSize& size,
 
   // Prevent integer overflows
   m_data.m_bytesPerRow = 4 * width;
-  Checked<size_t, RecordOverflow> dataSize = height * m_data.m_bytesPerRow;
-  if (dataSize.hasOverflowed())
+  Checked<size_t, RecordOverflow> numBytes = height * m_data.m_bytesPerRow;
+  if (numBytes.hasOverflowed())
     return;
 
 #if USE(IOSURFACE_CANVAS_BACKING_STORE)
@@ -177,7 +180,7 @@ ImageBuffer::ImageBuffer(const IntSize& size,
         m_data.m_bitmapInfo));
     // Create a live image that wraps the data.
     m_data.m_dataProvider.adoptCF(CGDataProviderCreateWithData(
-        0, m_data.m_data, dataSize.unsafeGet(), releaseImageData));
+        0, m_data.m_data, numBytes.unsafeGet(), releaseImageData));
   }
 
   if (!cgContext)
@@ -194,10 +197,6 @@ ImageBuffer::ImageBuffer(const IntSize& size,
 }
 
 ImageBuffer::~ImageBuffer() {}
-
-size_t ImageBuffer::dataSize() const {
-  return m_size.height() * m_data.m_bytesPerRow.unsafeGet();
-}
 
 GraphicsContext* ImageBuffer::context() const {
 #if defined(BUILDING_ON_LION)
@@ -232,11 +231,11 @@ NativeImagePtr ImageBuffer::copyNativeImage(
   if (!m_context->isAcceleratedContext()) {
     switch (copyBehavior) {
       case DontCopyBackingStore:
-        image =
-            CGImageCreate(m_size.width(), m_size.height(), 8, 32,
-                          m_data.m_bytesPerRow.unsafeGet(), m_data.m_colorSpace,
-                          m_data.m_bitmapInfo, m_data.m_dataProvider.get(), 0,
-                          true, kCGRenderingIntentDefault);
+        image = CGImageCreate(internalSize().width(), internalSize().height(),
+                              8, 32, m_data.m_bytesPerRow.unsafeGet(),
+                              m_data.m_colorSpace, m_data.m_bitmapInfo,
+                              m_data.m_dataProvider.get(), 0, true,
+                              kCGRenderingIntentDefault);
         break;
       case CopyBackingStore:
         image = CGBitmapContextCreateImage(context()->platformContext());
@@ -275,8 +274,10 @@ void ImageBuffer::draw(GraphicsContext* destContext,
   else
     image.adoptCF(copyNativeImage(DontCopyBackingStore));
 
-  destContext->drawNativeImage(image.get(), m_size, colorSpace, destRect,
-                               srcRect, op);
+  FloatRect adjustedSrcRect = srcRect;
+  adjustedSrcRect.scale(m_resolutionScale, m_resolutionScale);
+  destContext->drawNativeImage(image.get(), internalSize(), colorSpace,
+                               destRect, adjustedSrcRect, op);
 }
 
 void ImageBuffer::drawPattern(GraphicsContext* destContext,
@@ -286,20 +287,24 @@ void ImageBuffer::drawPattern(GraphicsContext* destContext,
                               ColorSpace styleColorSpace,
                               CompositeOperator op,
                               const FloatRect& destRect) {
+  FloatRect adjustedSrcRect = srcRect;
+  adjustedSrcRect.scale(m_resolutionScale, m_resolutionScale);
+
   if (!m_context->isAcceleratedContext()) {
     if (destContext == m_context || destContext->isAcceleratedContext()) {
       RefPtr<Image> copy = copyImage(
           CopyBackingStore);  // Drawing into our own buffer, need to deep copy.
-      copy->drawPattern(destContext, srcRect, patternTransform, phase,
+      copy->drawPattern(destContext, adjustedSrcRect, patternTransform, phase,
                         styleColorSpace, op, destRect);
     } else {
       RefPtr<Image> imageForRendering = copyImage(DontCopyBackingStore);
-      imageForRendering->drawPattern(destContext, srcRect, patternTransform,
-                                     phase, styleColorSpace, op, destRect);
+      imageForRendering->drawPattern(destContext, adjustedSrcRect,
+                                     patternTransform, phase, styleColorSpace,
+                                     op, destRect);
     }
   } else {
     RefPtr<Image> copy = copyImage(CopyBackingStore);
-    copy->drawPattern(destContext, srcRect, patternTransform, phase,
+    copy->drawPattern(destContext, adjustedSrcRect, patternTransform, phase,
                       styleColorSpace, op, destRect);
   }
 }
@@ -307,6 +312,7 @@ void ImageBuffer::drawPattern(GraphicsContext* destContext,
 void ImageBuffer::clip(GraphicsContext* contextToClip,
                        const FloatRect& rect) const {
   CGContextRef platformContextToClip = contextToClip->platformContext();
+  // FIXME: This image needs to be grayscale to be used as an alpha mask here.
   RetainPtr<CGImageRef> image(AdoptCF, copyNativeImage(DontCopyBackingStore));
   CGContextTranslateCTM(platformContextToClip, rect.x(),
                         rect.y() + rect.height());
@@ -326,7 +332,8 @@ PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
     m_data.m_lastFlushTime = currentTimeMS();
 #endif
   }
-  return m_data.getData(rect, m_size, m_context->isAcceleratedContext(), true);
+  return m_data.getData(rect, internalSize(), m_context->isAcceleratedContext(),
+                        true);
 }
 
 PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
@@ -337,7 +344,8 @@ PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
     m_data.m_lastFlushTime = currentTimeMS();
 #endif
   }
-  return m_data.getData(rect, m_size, m_context->isAcceleratedContext(), false);
+  return m_data.getData(rect, internalSize(), m_context->isAcceleratedContext(),
+                        false);
 }
 
 void ImageBuffer::putByteArray(Multiply multiplied,
@@ -346,7 +354,7 @@ void ImageBuffer::putByteArray(Multiply multiplied,
                                const IntRect& sourceRect,
                                const IntPoint& destPoint) {
   if (!m_context->isAcceleratedContext()) {
-    m_data.putData(source, sourceSize, sourceRect, destPoint, m_size,
+    m_data.putData(source, sourceSize, sourceRect, destPoint, internalSize(),
                    m_context->isAcceleratedContext(),
                    multiplied == Unmultiplied);
     return;
@@ -356,13 +364,14 @@ void ImageBuffer::putByteArray(Multiply multiplied,
   // Make a copy of the source to ensure the bits don't change before being
   // drawn
   IntSize sourceCopySize(sourceRect.width(), sourceRect.height());
-  OwnPtr<ImageBuffer> sourceCopy =
-      ImageBuffer::create(sourceCopySize, ColorSpaceDeviceRGB, Unaccelerated);
+  OwnPtr<ImageBuffer> sourceCopy = ImageBuffer::create(
+      sourceCopySize, 1, ColorSpaceDeviceRGB, Unaccelerated);
   if (!sourceCopy)
     return;
+
   sourceCopy->m_data.putData(source, sourceSize, sourceRect,
                              IntPoint(-sourceRect.x(), -sourceRect.y()),
-                             sourceCopy->size(),
+                             sourceCopy->internalSize(),
                              sourceCopy->context()->isAcceleratedContext(),
                              multiplied == Unmultiplied);
 
@@ -378,9 +387,10 @@ void ImageBuffer::putByteArray(Multiply multiplied,
   CGContextSetShadowWithColor(destContext, CGSizeZero, 0, 0);
 
   // Draw the image in CG coordinate space
-  IntPoint destPointInCGCoords(
-      destPoint.x() + sourceRect.x(),
-      m_size.height() - (destPoint.y() + sourceRect.y()) - sourceRect.height());
+  IntPoint destPointInCGCoords(destPoint.x() + sourceRect.x(),
+                               internalSize().height() -
+                                   (destPoint.y() + sourceRect.y()) -
+                                   sourceRect.height());
   IntRect destRectInCGCoords(destPointInCGCoords, sourceCopySize);
   RetainPtr<CGImageRef> sourceCopyImage(AdoptCF, sourceCopy->copyNativeImage());
   CGContextDrawImage(destContext, destRectInCGCoords, sourceCopyImage.get());
@@ -477,25 +487,26 @@ String ImageBuffer::toDataURL(const String& mimeType,
   if (CFEqual(uti.get(), jpegUTI())) {
     // JPEGs don't have an alpha channel, so we have to manually composite on
     // top of black.
-    arr = getPremultipliedImageData(IntRect(IntPoint(0, 0), m_size));
+    arr = getPremultipliedImageData(IntRect(IntPoint(0, 0), internalSize()));
 
     unsigned char* data = arr->data();
-    for (int i = 0; i < width() * height(); i++)
+    for (int i = 0; i < internalSize().width() * internalSize().height(); i++)
       data[i * 4 + 3] = 255;  // The image is already premultiplied, so we just
                               // need to make it opaque.
 
     RetainPtr<CGDataProviderRef> dataProvider;
 
-    dataProvider.adoptCF(
-        CGDataProviderCreateWithData(0, data, 4 * width() * height(), 0));
+    dataProvider.adoptCF(CGDataProviderCreateWithData(
+        0, data, 4 * internalSize().width() * internalSize().height(), 0));
 
     if (!dataProvider)
       return "data:,";
 
-    image.adoptCF(CGImageCreate(
-        width(), height(), 8, 32, 4 * width(), CGColorSpaceCreateDeviceRGB(),
-        kCGBitmapByteOrderDefault | kCGImageAlphaLast, dataProvider.get(), 0,
-        false, kCGRenderingIntentDefault));
+    image.adoptCF(
+        CGImageCreate(internalSize().width(), internalSize().height(), 8, 32,
+                      4 * internalSize().width(), CGColorSpaceCreateDeviceRGB(),
+                      kCGBitmapByteOrderDefault | kCGImageAlphaLast,
+                      dataProvider.get(), 0, false, kCGRenderingIntentDefault));
   } else
     image.adoptCF(copyNativeImage(CopyBackingStore));
 

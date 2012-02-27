@@ -490,7 +490,7 @@ void GraphicsContext::drawImage(Image* image,
 
 void GraphicsContext::drawTiledImage(Image* image,
                                      ColorSpace styleColorSpace,
-                                     const IntRect& rect,
+                                     const IntRect& destRect,
                                      const IntPoint& srcPoint,
                                      const IntSize& tileSize,
                                      CompositeOperator op,
@@ -502,10 +502,10 @@ void GraphicsContext::drawTiledImage(Image* image,
     InterpolationQuality previousInterpolationQuality =
         imageInterpolationQuality();
     setImageInterpolationQuality(InterpolationLow);
-    image->drawTiled(this, rect, srcPoint, tileSize, styleColorSpace, op);
+    image->drawTiled(this, destRect, srcPoint, tileSize, styleColorSpace, op);
     setImageInterpolationQuality(previousInterpolationQuality);
   } else
-    image->drawTiled(this, rect, srcPoint, tileSize, styleColorSpace, op);
+    image->drawTiled(this, destRect, srcPoint, tileSize, styleColorSpace, op);
 }
 
 void GraphicsContext::drawTiledImage(Image* image,
@@ -588,14 +588,14 @@ void GraphicsContext::drawImageBuffer(ImageBuffer* image,
   float th = dest.height();
 
   if (tsw == -1)
-    tsw = image->width();
+    tsw = image->logicalSize().width();
   if (tsh == -1)
-    tsh = image->height();
+    tsh = image->logicalSize().height();
 
   if (tw == -1)
-    tw = image->width();
+    tw = image->logicalSize().width();
   if (th == -1)
-    th = image->height();
+    th = image->logicalSize().height();
 
   if (useLowQualityScale) {
     InterpolationQuality previousInterpolationQuality =
@@ -799,7 +799,7 @@ PassOwnPtr<ImageBuffer> GraphicsContext::createCompatibleBuffer(
       static_cast<int>(ceil(size.height() * transform.yScale())));
 
   OwnPtr<ImageBuffer> buffer =
-      ImageBuffer::create(scaledSize, ColorSpaceDeviceRGB,
+      ImageBuffer::create(scaledSize, 1, ColorSpaceDeviceRGB,
                           isAcceleratedContext() ? Accelerated : Unaccelerated);
   if (!buffer)
     return nullptr;

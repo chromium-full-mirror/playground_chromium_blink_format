@@ -73,7 +73,7 @@ void ImageBuffer::transformColorSpace(ColorSpace srcColorSpace,
 #endif  // USE(CG)
 
 inline void ImageBuffer::genericConvertToLuminanceMask() {
-  IntRect luminanceRect(IntPoint(), size());
+  IntRect luminanceRect(IntPoint(), internalSize());
   RefPtr<ByteArray> srcPixelArray = getUnmultipliedImageData(luminanceRect);
 
   unsigned pixelArrayLength = srcPixelArray->length();

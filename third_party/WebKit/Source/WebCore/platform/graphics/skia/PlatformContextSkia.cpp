@@ -231,7 +231,7 @@ void PlatformContextSkia::beginLayerClippedToImage(
 
   canvas()->clipRect(bounds);
 
-  if (imageBuffer->size().isEmpty())
+  if (imageBuffer->internalSize().isEmpty())
     return;
 
   canvas()->saveLayerAlpha(

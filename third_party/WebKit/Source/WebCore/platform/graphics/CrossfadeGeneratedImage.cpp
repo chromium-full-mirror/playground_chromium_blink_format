@@ -111,7 +111,7 @@ void CrossfadeGeneratedImage::drawPattern(
     CompositeOperator compositeOp,
     const FloatRect& dstRect) {
   OwnPtr<ImageBuffer> imageBuffer = ImageBuffer::create(
-      m_size, ColorSpaceDeviceRGB,
+      m_size, 1, ColorSpaceDeviceRGB,
       context->isAcceleratedContext() ? Accelerated : Unaccelerated);
   if (!imageBuffer)
     return;

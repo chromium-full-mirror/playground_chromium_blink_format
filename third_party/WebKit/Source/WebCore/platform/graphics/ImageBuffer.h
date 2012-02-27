@@ -31,6 +31,7 @@
 #include "AffineTransform.h"
 #include "ColorSpace.h"
 #include "FloatRect.h"
+#include "GraphicsContext.h"
 #if USE(ACCELERATED_COMPOSITING)
 #include "GraphicsLayer.h"
 #endif
@@ -46,7 +47,6 @@
 
 namespace WebCore {
 
-class GraphicsContext;
 class Image;
 class ImageData;
 class IntPoint;
@@ -76,24 +76,31 @@ class ImageBuffer {
   // Will return a null pointer on allocation failure.
   static PassOwnPtr<ImageBuffer> create(
       const IntSize& size,
+      float resolutionScale = 1,
       ColorSpace colorSpace = ColorSpaceDeviceRGB,
       RenderingMode renderingMode = Unaccelerated,
       DeferralMode deferralMode = NonDeferred) {
     bool success = false;
+    float scaledWidth = ceilf(resolutionScale * size.width());
+    float scaledHeight = ceilf(resolutionScale * size.height());
+    IntSize internalSize(scaledWidth, scaledHeight);
+
     OwnPtr<ImageBuffer> buf = adoptPtr(new ImageBuffer(
-        size, colorSpace, renderingMode, deferralMode, success));
-    if (success)
-      return buf.release();
-    return nullptr;
+        internalSize, colorSpace, renderingMode, deferralMode, success));
+    if (!success)
+      return nullptr;
+
+    buf->m_logicalSize = size;
+    buf->m_resolutionScale = resolutionScale;
+    buf->context()->scale(FloatSize(resolutionScale, resolutionScale));
+    return buf.release();
   }
 
   ~ImageBuffer();
 
-  const IntSize& size() const { return m_size; }
-  int width() const { return m_size.width(); }
-  int height() const { return m_size.height(); }
-
-  size_t dataSize() const;
+  // The actual resolution of the backing store
+  const IntSize& internalSize() const { return m_size; }
+  const IntSize& logicalSize() const { return m_logicalSize; }
 
   GraphicsContext* context() const;
 
@@ -117,7 +124,7 @@ class ImageBuffer {
   void platformTransformColorSpace(const Vector<int>&);
 #else
   AffineTransform baseTransform() const {
-    return AffineTransform(1, 0, 0, -1, 0, m_size.height());
+    return AffineTransform(1, 0, 0, -1, 0, internalSize().height());
   }
 #endif
 #if USE(ACCELERATED_COMPOSITING)
@@ -128,7 +135,6 @@ class ImageBuffer {
 #if USE(CG)
   NativeImagePtr copyNativeImage(BackingStoreCopy = CopyBackingStore) const;
 #endif
-
   void clip(GraphicsContext*, const FloatRect&) const;
 
   void draw(GraphicsContext*,
@@ -154,8 +160,9 @@ class ImageBuffer {
 
  private:
   ImageBufferData m_data;
-
   IntSize m_size;
+  IntSize m_logicalSize;
+  float m_resolutionScale;
   OwnPtr<GraphicsContext> m_context;
 
 #if !USE(CG)

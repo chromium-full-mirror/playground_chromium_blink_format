@@ -531,7 +531,7 @@ void HTMLCanvasElement::createImageBuffer() const {
                                    Unaccelerated;
 #endif
   DeferralMode deferralMode = shouldDefer() ? Deferred : NonDeferred;
-  m_imageBuffer = ImageBuffer::create(bufferSize, ColorSpaceDeviceRGB,
+  m_imageBuffer = ImageBuffer::create(bufferSize, 1, ColorSpaceDeviceRGB,
                                       renderingMode, deferralMode);
   if (!m_imageBuffer)
     return;
@@ -545,8 +545,9 @@ void HTMLCanvasElement::createImageBuffer() const {
 
 #if USE(JSC)
   JSC::JSLock lock(JSC::SilenceAssertionsOnly);
-  scriptExecutionContext()->globalData()->heap.reportExtraMemoryCost(
-      m_imageBuffer->dataSize());
+  size_t numBytes = 4 * m_imageBuffer->internalSize().width() *
+                    m_imageBuffer->internalSize().height();
+  scriptExecutionContext()->globalData()->heap.reportExtraMemoryCost(numBytes);
 #endif
 
 #if USE(IOSURFACE_CANVAS_BACKING_STORE) || \
