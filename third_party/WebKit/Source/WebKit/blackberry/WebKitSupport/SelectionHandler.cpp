@@ -484,8 +484,9 @@ bool SelectionHandler::updateOrHandleInputSelection(
                                                relativeStart, newSelection);
     if (character) {
       // Invert the selection so that the cursor point is at the beginning.
-      controller->setSelection(VisibleSelection(
-          controller->selection().end(), controller->selection().start()));
+      controller->setSelection(VisibleSelection(controller->selection().end(),
+                                                controller->selection().start(),
+                                                true /* isDirectional */));
     }
   } else if (endIsOutsideOfField) {
     character = extendSelectionToFieldBoundary(false /* isStartHandle */,
@@ -493,7 +494,8 @@ bool SelectionHandler::updateOrHandleInputSelection(
     if (character) {
       // Reset the selection so that the end is the edit point.
       controller->setSelection(VisibleSelection(controller->selection().start(),
-                                                controller->selection().end()));
+                                                controller->selection().end(),
+                                                true /* isDirectional */));
     }
   }
 
@@ -548,7 +550,8 @@ void SelectionHandler::setSelection(const WebCore::IntPoint& start,
   // We need the selection to be ordered base then extent.
   if (!controller->selection().isBaseFirst())
     controller->setSelection(VisibleSelection(controller->selection().start(),
-                                              controller->selection().end()));
+                                              controller->selection().end(),
+                                              true /* isDirectional */));
 
   if (startIsValid) {
     relativeStart = DOMSupport::convertPointToFrame(m_webPage->mainFrame(),
@@ -575,6 +578,8 @@ void SelectionHandler::setSelection(const WebCore::IntPoint& start,
     newSelection.setWithoutValidation(controller->selection().start(),
                                       newSelection.extent());
   }
+
+  newSelection.setIsDirectional(true);
 
   if (m_webPage->m_inputHandler->isInputMode()) {
     if (updateOrHandleInputSelection(newSelection, relativeStart, relativeEnd))
