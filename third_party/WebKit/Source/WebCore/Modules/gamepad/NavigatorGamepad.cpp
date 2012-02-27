@@ -42,7 +42,7 @@ NavigatorGamepad::~NavigatorGamepad() {}
 NavigatorGamepad* NavigatorGamepad::from(Navigator* navigator) {
   DEFINE_STATIC_LOCAL(AtomicString, name, ("NavigatorGamepad"));
   NavigatorGamepad* supplement = static_cast<NavigatorGamepad*>(
-      NavigatorSupplement::from(navigator, name));
+      Supplement<Navigator>::from(navigator, name));
   if (!supplement) {
     supplement = new NavigatorGamepad();
     provideTo(navigator, name, adoptPtr(supplement));

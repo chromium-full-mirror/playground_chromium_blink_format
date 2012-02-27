@@ -56,6 +56,7 @@ class MediaQueryList;
 class Navigator;
 class Node;
 class NotificationCenter;
+class Page;
 class Performance;
 class PostMessageTimer;
 class ScheduledAction;
@@ -455,6 +456,8 @@ class DOMWindow : public RefCounted<DOMWindow>,
 
  private:
   explicit DOMWindow(Frame*);
+
+  Page* page();
 
   virtual void frameDestroyed() OVERRIDE;
   virtual void willDetachPage() OVERRIDE;

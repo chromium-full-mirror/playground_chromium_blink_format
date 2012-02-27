@@ -451,6 +451,10 @@ void DOMWindow::setSecurityOrigin(SecurityOrigin* securityOrigin) {
   m_securityOrigin = securityOrigin;
 }
 
+Page* DOMWindow::page() {
+  return frame() ? frame()->page() : 0;
+}
+
 void DOMWindow::frameDestroyed() {
   FrameDestructionObserver::frameDestroyed();
   clear();
@@ -1470,11 +1474,11 @@ bool DOMWindow::addEventListener(const AtomicString& eventType,
 #if ENABLE(DEVICE_ORIENTATION)
   else if (eventType == eventNames().devicemotionEvent) {
     if (DeviceMotionController* controller =
-            DeviceMotionController::from(frame()))
+            DeviceMotionController::from(page()))
       controller->addListener(this);
   } else if (eventType == eventNames().deviceorientationEvent) {
     if (DeviceOrientationController* controller =
-            DeviceOrientationController::from(frame()))
+            DeviceOrientationController::from(page()))
       controller->addListener(this);
   }
 #endif
@@ -1501,11 +1505,11 @@ bool DOMWindow::removeEventListener(const AtomicString& eventType,
 #if ENABLE(DEVICE_ORIENTATION)
   else if (eventType == eventNames().devicemotionEvent) {
     if (DeviceMotionController* controller =
-            DeviceMotionController::from(frame()))
+            DeviceMotionController::from(page()))
       controller->removeListener(this);
   } else if (eventType == eventNames().deviceorientationEvent) {
     if (DeviceOrientationController* controller =
-            DeviceOrientationController::from(frame()))
+            DeviceOrientationController::from(page()))
       controller->removeListener(this);
   }
 #endif
@@ -1564,11 +1568,10 @@ void DOMWindow::removeAllEventListeners() {
   EventTarget::removeAllEventListeners();
 
 #if ENABLE(DEVICE_ORIENTATION)
-  if (DeviceMotionController* controller =
-          DeviceMotionController::from(frame()))
+  if (DeviceMotionController* controller = DeviceMotionController::from(page()))
     controller->removeAllListeners(this);
   if (DeviceOrientationController* controller =
-          DeviceOrientationController::from(frame()))
+          DeviceOrientationController::from(page()))
     controller->removeAllListeners(this);
 #endif
 

@@ -27,7 +27,7 @@
 #define DeviceMotionController_h
 
 #include "DOMWindow.h"
-#include "PageSupplement.h"
+#include "Page.h"
 #include "Timer.h"
 #include <wtf/HashCountedSet.h>
 
@@ -36,7 +36,7 @@ namespace WebCore {
 class DeviceMotionData;
 class DeviceMotionClient;
 
-class DeviceMotionController : public PageSupplement {
+class DeviceMotionController : public Supplement<Page> {
  public:
   ~DeviceMotionController();
 
@@ -54,13 +54,9 @@ class DeviceMotionController : public PageSupplement {
   bool isActive() { return !m_listeners.isEmpty(); }
 
   static const AtomicString& supplementName();
-  static DeviceMotionController* from(Frame* frame) {
-    return static_cast<DeviceMotionController*>(
-        PageSupplement::from(frame, supplementName()));
-  }
   static DeviceMotionController* from(Page* page) {
     return static_cast<DeviceMotionController*>(
-        PageSupplement::from(page, supplementName()));
+        Supplement<Page>::from(page, supplementName()));
   }
   static bool isActiveAt(Page*);
 
