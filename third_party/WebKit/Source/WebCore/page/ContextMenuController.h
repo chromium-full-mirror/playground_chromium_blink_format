@@ -69,6 +69,10 @@ class ContextMenuController {
   }
   const HitTestResult& hitTestResult() { return m_hitTestResult; }
 
+#if USE(ACCESSIBILITY_CONTEXT_MENUS)
+  void showContextMenuAt(Frame*, const IntPoint& clickPoint);
+#endif
+
  private:
   ContextMenuController(Page*, ContextMenuClient*);
 

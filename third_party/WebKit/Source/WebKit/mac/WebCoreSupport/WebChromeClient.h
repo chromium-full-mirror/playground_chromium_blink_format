@@ -227,10 +227,6 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual PassRefPtr<WebCore::SearchPopupMenu> createSearchPopupMenu(
       WebCore::PopupMenuClient*) const OVERRIDE;
 
-#if ENABLE(CONTEXT_MENUS)
-  virtual void showContextMenu() OVERRIDE;
-#endif
-
   virtual void numWheelEventHandlersChanged(unsigned) OVERRIDE {}
   virtual void numTouchEventHandlersChanged(unsigned) OVERRIDE {}
   virtual bool shouldRubberBandInDirection(

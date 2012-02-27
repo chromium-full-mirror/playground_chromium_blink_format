@@ -137,10 +137,6 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual void reachedApplicationCacheOriginQuota(WebCore::SecurityOrigin*,
                                                   int64_t totalSpaceNeeded);
 
-#if ENABLE(CONTEXT_MENUS)
-  virtual void showContextMenu() {}
-#endif
-
   virtual void populateVisitedLinks();
 
   virtual void runOpenPanel(WebCore::Frame*, PassRefPtr<WebCore::FileChooser>);

@@ -60,6 +60,10 @@ class WebContextMenuClient : public WebCore::ContextMenuClient {
   virtual void searchWithSpotlight() OVERRIDE;
 #endif
 
+#if USE(ACCESSIBILITY_CONTEXT_MENUS)
+  void showContextMenu() OVERRIDE;
+#endif
+
   WebPage* m_page;
 };
 

@@ -153,9 +153,6 @@ class ChromeClientQt : public ChromeClient {
   virtual void reachedMaxAppCacheSize(int64_t spaceNeeded);
   virtual void reachedApplicationCacheOriginQuota(SecurityOrigin*,
                                                   int64_t totalSpaceNeeded);
-#if ENABLE(CONTEXT_MENUS)
-  virtual void showContextMenu() {}
-#endif
 
 #if USE(ACCELERATED_COMPOSITING)
   // This is a hook for WebCore to tell us what we need to do with the

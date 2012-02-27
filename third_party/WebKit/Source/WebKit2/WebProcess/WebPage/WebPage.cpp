@@ -1233,28 +1233,29 @@ static bool isContextClick(const PlatformMouseEvent& event) {
 }
 
 static bool handleContextMenuEvent(const PlatformMouseEvent& platformMouseEvent,
-                                   Page* page) {
-  IntPoint point = page->mainFrame()->view()->windowToContents(
+                                   WebPage* page) {
+  IntPoint point = page->corePage()->mainFrame()->view()->windowToContents(
       platformMouseEvent.position());
   HitTestResult result =
-      page->mainFrame()->eventHandler()->hitTestResultAtPoint(point, false);
+      page->corePage()->mainFrame()->eventHandler()->hitTestResultAtPoint(
+          point, false);
 
-  Frame* frame = page->mainFrame();
+  Frame* frame = page->corePage()->mainFrame();
   if (result.innerNonSharedNode())
     frame = result.innerNonSharedNode()->document()->frame();
 
   bool handled =
       frame->eventHandler()->sendContextMenuEvent(platformMouseEvent);
   if (handled)
-    page->chrome()->showContextMenu();
+    page->contextMenu()->show();
 
   return handled;
 }
 
 static bool handleMouseEvent(const WebMouseEvent& mouseEvent,
-                             Page* page,
+                             WebPage* page,
                              bool onlyUpdateScrollbars) {
-  Frame* frame = page->mainFrame();
+  Frame* frame = page->corePage()->mainFrame();
   if (!frame->view())
     return false;
 
@@ -1263,7 +1264,7 @@ static bool handleMouseEvent(const WebMouseEvent& mouseEvent,
   switch (platformMouseEvent.type()) {
     case PlatformEvent::MousePressed: {
       if (isContextClick(platformMouseEvent))
-        page->contextMenuController()->clearContextMenu();
+        page->corePage()->contextMenuController()->clearContextMenu();
 
       bool handled =
           frame->eventHandler()->handleMousePressEvent(platformMouseEvent);
@@ -1315,7 +1316,7 @@ void WebPage::mouseEvent(const WebMouseEvent& mouseEvent) {
     bool onlyUpdateScrollbars =
         !(m_page->focusController()->isActive() ||
           (mouseEvent.button() != WebMouseEvent::NoButton));
-    handled = handleMouseEvent(mouseEvent, m_page.get(), onlyUpdateScrollbars);
+    handled = handleMouseEvent(mouseEvent, this, onlyUpdateScrollbars);
   }
 
   send(Messages::WebPageProxy::DidReceiveEvent(
@@ -1347,7 +1348,7 @@ void WebPage::mouseEventSyncForTesting(const WebMouseEvent& mouseEvent,
     bool onlyUpdateScrollbars =
         !(m_page->focusController()->isActive() ||
           (mouseEvent.button() != WebMouseEvent::NoButton));
-    handled = handleMouseEvent(mouseEvent, m_page.get(), onlyUpdateScrollbars);
+    handled = handleMouseEvent(mouseEvent, this, onlyUpdateScrollbars);
   }
 }
 

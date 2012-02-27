@@ -150,10 +150,6 @@ class ChromeClientWinCE : public WebCore::ChromeClient {
   virtual void reachedApplicationCacheOriginQuota(WebCore::SecurityOrigin*,
                                                   int64_t totalSpaceNeeded);
 
-#if ENABLE(CONTEXT_MENUS)
-  virtual void showContextMenu() {}
-#endif
-
 #if ENABLE(NOTIFICATIONS)
   virtual WebCore::NotificationPresenter* notificationPresenter() const;
 #endif

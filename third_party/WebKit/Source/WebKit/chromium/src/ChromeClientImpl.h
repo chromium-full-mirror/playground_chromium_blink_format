@@ -224,10 +224,6 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium {
   virtual PassRefPtr<WebCore::SearchPopupMenu> createSearchPopupMenu(
       WebCore::PopupMenuClient*) const;
 
-#if ENABLE(CONTEXT_MENUS)
-  virtual void showContextMenu() {}
-#endif
-
   virtual bool shouldRunModalDialogDuringPageDismissal(
       const DialogType&,
       const String& dialogMessage,
