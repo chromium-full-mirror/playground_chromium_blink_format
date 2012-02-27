@@ -417,13 +417,10 @@ inline UnaryPlusNode::UnaryPlusNode(int lineNumber, ExpressionNode* expr)
     : UnaryOpNode(lineNumber, ResultType::numberType(), expr, op_to_jsnumber) {}
 
 inline NegateNode::NegateNode(int lineNumber, ExpressionNode* expr)
-    : UnaryOpNode(lineNumber,
-                  ResultType::numberTypeCanReuse(),
-                  expr,
-                  op_negate) {}
+    : UnaryOpNode(lineNumber, ResultType::numberType(), expr, op_negate) {}
 
 inline BitwiseNotNode::BitwiseNotNode(int lineNumber, ExpressionNode* expr)
-    : UnaryOpNode(lineNumber, ResultType::forBitOp(), expr, op_bitnot) {}
+    : ExpressionNode(lineNumber, ResultType::forBitOp()), m_expr(expr) {}
 
 inline LogicalNotNode::LogicalNotNode(int lineNumber, ExpressionNode* expr)
     : UnaryOpNode(lineNumber, ResultType::booleanType(), expr, op_not) {}
@@ -456,7 +453,7 @@ inline MultNode::MultNode(int lineNumber,
                           ExpressionNode* expr2,
                           bool rightHasAssignments)
     : BinaryOpNode(lineNumber,
-                   ResultType::numberTypeCanReuse(),
+                   ResultType::numberType(),
                    expr1,
                    expr2,
                    op_mul,
@@ -467,7 +464,7 @@ inline DivNode::DivNode(int lineNumber,
                         ExpressionNode* expr2,
                         bool rightHasAssignments)
     : BinaryOpNode(lineNumber,
-                   ResultType::numberTypeCanReuse(),
+                   ResultType::numberType(),
                    expr1,
                    expr2,
                    op_div,
@@ -478,7 +475,7 @@ inline ModNode::ModNode(int lineNumber,
                         ExpressionNode* expr2,
                         bool rightHasAssignments)
     : BinaryOpNode(lineNumber,
-                   ResultType::numberTypeCanReuse(),
+                   ResultType::numberType(),
                    expr1,
                    expr2,
                    op_mod,
@@ -501,7 +498,7 @@ inline SubNode::SubNode(int lineNumber,
                         ExpressionNode* expr2,
                         bool rightHasAssignments)
     : BinaryOpNode(lineNumber,
-                   ResultType::numberTypeCanReuse(),
+                   ResultType::numberType(),
                    expr1,
                    expr2,
                    op_sub,
@@ -534,7 +531,7 @@ inline UnsignedRightShiftNode::UnsignedRightShiftNode(int lineNumber,
                                                       ExpressionNode* expr2,
                                                       bool rightHasAssignments)
     : BinaryOpNode(lineNumber,
-                   ResultType::numberTypeCanReuse(),
+                   ResultType::numberType(),
                    expr1,
                    expr2,
                    op_urshift,

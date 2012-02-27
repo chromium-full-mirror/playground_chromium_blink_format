@@ -32,8 +32,7 @@ struct ResultType {
   friend struct OperandTypes;
 
   typedef char Type;
-  static const Type TypeReusable = 1;
-  static const Type TypeInt32 = 2;
+  static const Type TypeInt32 = 1;
 
   static const Type TypeMaybeNumber = 0x04;
   static const Type TypeMaybeString = 0x08;
@@ -45,8 +44,6 @@ struct ResultType {
                                TypeMaybeNull | TypeMaybeBool | TypeMaybeOther;
 
   explicit ResultType(Type type) : m_type(type) {}
-
-  bool isReusable() { return m_type & TypeReusable; }
 
   bool isInt32() { return m_type & TypeInt32; }
 
@@ -64,16 +61,12 @@ struct ResultType {
 
   static ResultType numberType() { return ResultType(TypeMaybeNumber); }
 
-  static ResultType numberTypeCanReuse() {
-    return ResultType(TypeReusable | TypeMaybeNumber);
+  static ResultType numberTypeIsInt32() {
+    return ResultType(TypeInt32 | TypeMaybeNumber);
   }
 
-  static ResultType numberTypeCanReuseIsInt32() {
-    return ResultType(TypeReusable | TypeInt32 | TypeMaybeNumber);
-  }
-
-  static ResultType stringOrNumberTypeCanReuse() {
-    return ResultType(TypeReusable | TypeMaybeNumber | TypeMaybeString);
+  static ResultType stringOrNumberType() {
+    return ResultType(TypeMaybeNumber | TypeMaybeString);
   }
 
   static ResultType stringType() { return ResultType(TypeMaybeString); }
@@ -82,13 +75,13 @@ struct ResultType {
 
   static ResultType forAdd(ResultType op1, ResultType op2) {
     if (op1.definitelyIsNumber() && op2.definitelyIsNumber())
-      return numberTypeCanReuse();
+      return numberType();
     if (op1.definitelyIsString() || op2.definitelyIsString())
       return stringType();
-    return stringOrNumberTypeCanReuse();
+    return stringOrNumberType();
   }
 
-  static ResultType forBitOp() { return numberTypeCanReuseIsInt32(); }
+  static ResultType forBitOp() { return numberTypeIsInt32(); }
 
  private:
   Type m_type;

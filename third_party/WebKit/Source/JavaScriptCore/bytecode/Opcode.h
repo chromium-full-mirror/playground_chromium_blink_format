@@ -59,10 +59,9 @@ namespace JSC {
                       macro(op_add, 5) macro(op_mul, 5) macro(                 \
                           op_div, 5) macro(op_mod, 4) macro(op_sub, 5)         \
                                                                                \
-                          macro(op_lshift, 4) macro(op_rshift, 4) macro(       \
-                              op_urshift, 4) macro(op_bitand, 5)               \
-                              macro(op_bitxor, 5) macro(op_bitor, 5) macro(    \
-                                  op_bitnot, 3)                                \
+                          macro(op_lshift, 4) macro(op_rshift, 4)              \
+                              macro(op_urshift, 4) macro(op_bitand, 5) macro(  \
+                                  op_bitxor, 5) macro(op_bitor, 5)             \
                                                                                \
                                   macro(op_check_has_instance, 2) macro(       \
                                       op_instanceof, 5) macro(op_typeof, 3)    \

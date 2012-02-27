@@ -194,10 +194,6 @@ class MacroAssemblerSH4 : public AbstractMacroAssembler<SH4Assembler> {
     releaseScratch(scr);
   }
 
-  void not32(RegisterID src, RegisterID dest) {
-    m_assembler.notlReg(src, dest);
-  }
-
   void or32(RegisterID src, RegisterID dest) {
     m_assembler.orlRegReg(src, dest);
   }
@@ -354,6 +350,11 @@ class MacroAssemblerSH4 : public AbstractMacroAssembler<SH4Assembler> {
   }
 
   void xor32(TrustedImm32 imm, RegisterID srcDest) {
+    if (imm.m_value == -1) {
+      m_assembler.notlReg(srcDest, srcDest);
+      return;
+    }
+
     if ((srcDest != SH4Registers::r0) || (imm.m_value > 255) ||
         (imm.m_value < 0)) {
       RegisterID scr = claimScratch();
@@ -1608,8 +1609,6 @@ class MacroAssemblerSH4 : public AbstractMacroAssembler<SH4Assembler> {
   }
 
   void neg32(RegisterID dst) { m_assembler.neg(dst, dst); }
-
-  void not32(RegisterID dst) { m_assembler.notlReg(dst, dst); }
 
   void urshift32(RegisterID shiftamount, RegisterID dest) {
     if (shiftamount == SH4Registers::r0)

@@ -213,12 +213,6 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
     m_assembler.negl_m(srcDest.offset, srcDest.base);
   }
 
-  void not32(RegisterID srcDest) { m_assembler.notl_r(srcDest); }
-
-  void not32(Address srcDest) {
-    m_assembler.notl_m(srcDest.offset, srcDest.base);
-  }
-
   void or32(RegisterID src, RegisterID dest) { m_assembler.orl_rr(src, dest); }
 
   void or32(TrustedImm32 imm, RegisterID dest) {
@@ -348,11 +342,17 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
   }
 
   void xor32(TrustedImm32 imm, Address dest) {
-    m_assembler.xorl_im(imm.m_value, dest.offset, dest.base);
+    if (imm.m_value == -1)
+      m_assembler.notl_m(dest.offset, dest.base);
+    else
+      m_assembler.xorl_im(imm.m_value, dest.offset, dest.base);
   }
 
   void xor32(TrustedImm32 imm, RegisterID dest) {
-    m_assembler.xorl_ir(imm.m_value, dest);
+    if (imm.m_value == -1)
+      m_assembler.notl_r(dest);
+    else
+      m_assembler.xorl_ir(imm.m_value, dest);
   }
 
   void xor32(RegisterID src, Address dest) {

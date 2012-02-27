@@ -1027,6 +1027,20 @@ RegisterID* UnaryOpNode::emitBytecode(BytecodeGenerator& generator,
                                src);
 }
 
+// ------------------------------ BitwiseNotNode
+// -----------------------------------
+
+RegisterID* BitwiseNotNode::emitBytecode(BytecodeGenerator& generator,
+                                         RegisterID* dst) {
+  RefPtr<RegisterID> src2 =
+      generator.emitLoad(generator.newTemporary(), jsNumber(-1));
+  RegisterID* src1 = generator.emitNode(m_expr);
+  return generator.emitBinaryOp(
+      op_bitxor, generator.finalDestination(dst, src1), src1, src2.get(),
+      OperandTypes(m_expr->resultDescriptor(),
+                   ResultType::numberTypeIsInt32()));
+}
+
 // ------------------------------ LogicalNotNode
 // -----------------------------------
 
