@@ -339,7 +339,8 @@ bool elementIdOrNameIndicatesNoAutocomplete(const Element* element) {
 
 IntPoint convertPointToFrame(const Frame* sourceFrame,
                              const Frame* targetFrame,
-                             const IntPoint& point) {
+                             const IntPoint& point,
+                             const bool clampToTargetFrame) {
   ASSERT(sourceFrame && targetFrame);
   if (sourceFrame == targetFrame)
     return point;
@@ -349,6 +350,7 @@ IntPoint convertPointToFrame(const Frame* sourceFrame,
 
   Frame* targetFrameParent = targetFrame->tree()->parent();
   IntRect targetFrameRect = targetFrame->view()->frameRect();
+  IntPoint targetPoint = point;
 
   // Convert the target frame rect to source window content coordinates. This is
   // only required
@@ -360,12 +362,20 @@ IntPoint convertPointToFrame(const Frame* sourceFrame,
         targetFrameParent->view()->contentsToWindow(targetFrameRect));
 
   // Requested point is outside of target frame, return InvalidPoint.
-  if (!targetFrameRect.contains(point))
+  if (clampToTargetFrame && !targetFrameRect.contains(targetPoint))
+    targetPoint =
+        IntPoint(targetPoint.x() < targetFrameRect.x()
+                     ? targetFrameRect.x()
+                     : std::min(targetPoint.x(), targetFrameRect.maxX()),
+                 targetPoint.y() < targetFrameRect.y()
+                     ? targetFrameRect.y()
+                     : std::min(targetPoint.y(), targetFrameRect.maxY()));
+  else if (!targetFrameRect.contains(targetPoint))
     return InvalidPoint;
 
   // Adjust the points to be relative to the target.
   return targetFrame->view()->windowToContents(
-      sourceFrame->view()->contentsToWindow(point));
+      sourceFrame->view()->contentsToWindow(targetPoint));
 }
 
 VisibleSelection visibleSelectionForClosestActualWordStart(

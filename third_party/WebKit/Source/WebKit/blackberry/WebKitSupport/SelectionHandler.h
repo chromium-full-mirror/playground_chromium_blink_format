@@ -89,7 +89,7 @@ class SelectionHandler {
       bool isStartHandle,
       const WebCore::IntPoint& selectionPoint,
       WebCore::VisibleSelection& newSelection);
-  WebCore::IntPoint clipPointToFocusNode(const WebCore::IntPoint&);
+  WebCore::IntPoint clipPointToVisibleContainer(const WebCore::IntPoint&) const;
 
   WebPagePrivate* m_webPage;
 

@@ -77,7 +77,8 @@ bool elementIdOrNameIndicatesNoAutocomplete(const WebCore::Element*);
 
 WebCore::IntPoint convertPointToFrame(const WebCore::Frame* sourceFrame,
                                       const WebCore::Frame* targetFrame,
-                                      const WebCore::IntPoint& sourcePoint);
+                                      const WebCore::IntPoint& sourcePoint,
+                                      const bool clampToTargetFrame = false);
 
 static const WebCore::IntPoint InvalidPoint = WebCore::IntPoint(-1, -1);
 
