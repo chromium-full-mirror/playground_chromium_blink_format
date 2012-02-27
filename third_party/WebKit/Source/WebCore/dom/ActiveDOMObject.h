@@ -27,27 +27,10 @@
 #ifndef ActiveDOMObject_h
 #define ActiveDOMObject_h
 
+#include "ContextDestructionObserver.h"
 #include <wtf/Assertions.h>
 
 namespace WebCore {
-
-class ScriptExecutionContext;
-
-// FIXME: Move this class to it's own file.
-class ContextDestructionObserver {
- public:
-  explicit ContextDestructionObserver(ScriptExecutionContext*);
-  virtual void contextDestroyed();
-
-  ScriptExecutionContext* scriptExecutionContext() const {
-    return m_scriptExecutionContext;
-  }
-
- protected:
-  virtual ~ContextDestructionObserver();
-
-  ScriptExecutionContext* m_scriptExecutionContext;
-};
 
 class ActiveDOMObject : public ContextDestructionObserver {
  public:
