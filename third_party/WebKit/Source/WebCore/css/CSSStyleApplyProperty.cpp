@@ -2999,7 +2999,7 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                           &RenderStyle::initialRegionThread>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitFlowInto,
-      ApplyPropertyString<MapAutoToNull, &RenderStyle::flowThread,
+      ApplyPropertyString<MapNoneToNull, &RenderStyle::flowThread,
                           &RenderStyle::setFlowThread,
                           &RenderStyle::initialFlowThread>::createHandler());
   setPropertyHandler(
