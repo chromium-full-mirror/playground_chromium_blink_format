@@ -839,8 +839,8 @@ void ContainerNode::removedFromTree(bool deep) {
 }
 
 void ContainerNode::childrenChanged(bool changedByParser,
-                                    Node* beforeChange,
-                                    Node* afterChange,
+                                    Node*,
+                                    Node*,
                                     int childCountDelta) {
   if (!changedByParser && childCountDelta)
     document()->updateRangesAfterChildrenChanged(this);
