@@ -74,8 +74,9 @@ void ScrollingCoordinator::setScrollLayer(GraphicsLayer* scrollLayer) {
   m_private->setScrollLayer(scrollLayer ? scrollLayer->platformLayer() : 0);
 }
 
-void ScrollingCoordinator::setNonFastScrollableRegion(const Region&) {
-  // FIXME: Implement!
+void ScrollingCoordinator::setNonFastScrollableRegion(const Region& region) {
+  if (LayerChromium* layer = m_private->scrollLayer())
+    layer->setNonFastScrollableRegion(region);
 }
 
 void ScrollingCoordinator::setScrollParameters(
@@ -96,6 +97,7 @@ void ScrollingCoordinator::setWheelEventHandlerCount(
 
 void ScrollingCoordinator::setShouldUpdateScrollLayerPositionOnMainThread(
     bool should) {
-  // FIXME: Implement!
+  if (LayerChromium* layer = m_private->scrollLayer())
+    layer->setShouldScrollOnMainThread(should);
 }
 }
