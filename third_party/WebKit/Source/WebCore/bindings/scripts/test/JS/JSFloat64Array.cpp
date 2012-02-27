@@ -71,6 +71,8 @@ void JSFloat64ArrayConstructor::finishCreation(
   putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSFloat64ArrayPrototype::self(exec, globalObject),
             DontDelete | ReadOnly);
+  putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(123),
+            ReadOnly | DontDelete | DontEnum);
 }
 
 bool JSFloat64ArrayConstructor::getOwnPropertySlot(
