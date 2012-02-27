@@ -50,7 +50,8 @@ class DynamicsCompressor {
  public:
   enum {
     ParamThreshold,
-    ParamHeadroom,
+    ParamKnee,
+    ParamRatio,
     ParamAttack,
     ParamRelease,
     ParamPreDelay,
@@ -63,6 +64,7 @@ class DynamicsCompressor {
     ParamFilterStageRatio,
     ParamFilterAnchor,
     ParamEffectBlend,
+    ParamReduction,
     ParamLast
   };
 
@@ -74,6 +76,7 @@ class DynamicsCompressor {
   void reset();
   void setNumberOfChannels(unsigned);
 
+  void setParameterValue(unsigned parameterID, float value);
   float parameterValue(unsigned parameterID);
 
   float sampleRate() const { return m_sampleRate; }
