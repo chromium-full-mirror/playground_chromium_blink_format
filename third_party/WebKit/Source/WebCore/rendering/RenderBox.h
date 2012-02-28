@@ -665,6 +665,7 @@ class RenderBox : public RenderBoxModelObject {
       bool& /* isPercentageIntrinsicSize */) const {}
 
   IntSize scrolledContentOffset() const;
+  IntSize cachedSizeForOverflowClip() const;
 
   virtual bool hasRelativeDimensions() const;
 

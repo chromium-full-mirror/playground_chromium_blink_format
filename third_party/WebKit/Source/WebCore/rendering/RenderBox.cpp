@@ -775,6 +775,13 @@ IntSize RenderBox::scrolledContentOffset() const {
   return layer()->scrolledContentOffset();
 }
 
+IntSize RenderBox::cachedSizeForOverflowClip() const {
+  ASSERT(hasOverflowClip());
+  ASSERT(hasLayer());
+
+  return layer()->size();
+}
+
 LayoutUnit RenderBox::minPreferredLogicalWidth() const {
   if (preferredLogicalWidthsDirty())
     const_cast<RenderBox*>(this)->computePreferredLogicalWidths();
@@ -1834,7 +1841,8 @@ void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
             ->scrolledContentOffset();  // For overflow:auto/scroll/hidden.
 
     LayoutRect repaintRect(topLeft, rect.size());
-    LayoutRect boxRect(LayoutPoint(), containerBox->layer()->size());
+    LayoutRect boxRect(LayoutPoint(),
+                       containerBox->cachedSizeForOverflowClip());
     rect = intersection(repaintRect, boxRect);
     if (rect.isEmpty())
       return;

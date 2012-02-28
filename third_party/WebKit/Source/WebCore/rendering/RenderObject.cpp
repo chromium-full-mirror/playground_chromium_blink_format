@@ -1708,7 +1708,7 @@ void RenderObject::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
           -boxParent
                ->scrolledContentOffset());  // For overflow:auto/scroll/hidden.
 
-      LayoutRect boxRect(LayoutPoint(), boxParent->layer()->size());
+      LayoutRect boxRect(LayoutPoint(), boxParent->cachedSizeForOverflowClip());
       rect = intersection(repaintRect, boxRect);
       if (rect.isEmpty())
         return;
