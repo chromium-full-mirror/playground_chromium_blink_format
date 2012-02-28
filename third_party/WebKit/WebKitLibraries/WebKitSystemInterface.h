@@ -330,7 +330,9 @@ typedef enum {
   WKMediaUIPartControlsPanel,
   WKMediaUIPartVolumeSliderContainer,
   WKMediaUIPartVolumeSlider,
-  WKMediaUIPartVolumeSliderThumb
+  WKMediaUIPartVolumeSliderThumb,
+  WKMediaUIPartFullScreenVolumeSlider,
+  WKMediaUIPartFullScreenVolumeSliderThumb,
 } WKMediaUIPart;
 
 typedef enum {
@@ -426,6 +428,8 @@ void WKWindowBounceAnimationContextDestroy(
 void WKWindowBounceAnimationSetAnimationProgress(
     WKWindowBounceAnimationContextRef context,
     double animationProgress);
+
+void WKWindowSetClipRect(NSWindow*, NSRect);
 
 #if defined(__x86_64__)
 #import <mach/mig.h>
@@ -536,6 +540,11 @@ WKSandboxExtensionRef WKSandboxExtensionCreateFromSerializedFormat(
     size_t length);
 
 OSStatus WKEnableSandboxStyleFileQuarantine(void);
+
+bool WKEnterPluginSandbox(const char* profile,
+                          const char* parameters[],
+                          const char* readOnlyPaths[],
+                          const char* readWritePaths[]);
 
 int WKRecommendedScrollerStyle(void);
 
