@@ -344,9 +344,6 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   // Pending task list, Note taht the method is referred from MethodTask class.
   TaskList* taskList() { return &m_taskList; }
 
-  // The current web intents request.
-  WebKit::WebIntentRequest* currentIntentRequest() { return &m_currentRequest; }
-
  private:
   class HostMethodTask : public MethodTask<WebViewHost> {
    public:
