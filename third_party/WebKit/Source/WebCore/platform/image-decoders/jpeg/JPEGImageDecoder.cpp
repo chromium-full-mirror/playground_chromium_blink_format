@@ -254,8 +254,8 @@ class JPEGImageReader {
 #if defined(TURBO_JPEG_RGB_SWIZZLE)
             if (m_info.saw_JFIF_marker)
               break;
-            // FIXME: swizzler incorrectly handles Adobe transform=0 images
-            // so revert to using JSC_RGB in that case.
+            // FIXME: Swizzle decoding does not support Adobe transform=0
+            // images (yet), so revert to using JSC_RGB in that case.
             if (m_info.saw_Adobe_marker && !m_info.Adobe_transform)
               m_info.out_color_space = JCS_RGB;
 #endif
