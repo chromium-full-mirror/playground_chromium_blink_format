@@ -71,8 +71,6 @@ class ShadowRoot : public DocumentFragment,
   InsertionPoint* insertionPointFor(Node*) const;
   void hostChildrenChanged();
 
-  virtual void attach();
-
   virtual bool applyAuthorSheets() const;
   void setApplyAuthorSheets(bool);
 
@@ -81,6 +79,9 @@ class ShadowRoot : public DocumentFragment,
 
   ShadowRoot* youngerShadowRoot() const { return prev(); }
   ShadowRoot* olderShadowRoot() const { return next(); }
+
+  bool isYoungest() const { return !youngerShadowRoot(); }
+  bool isOldest() const { return !olderShadowRoot(); }
 
   bool hasContentElement() const;
 
