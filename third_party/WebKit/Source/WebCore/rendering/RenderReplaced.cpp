@@ -539,9 +539,7 @@ void RenderReplaced::computePreferredLogicalWidths() {
                                                ? borderAndPadding
                                                : zeroLayoutUnit));
 
-  if (style()->width().isPercent() || style()->height().isPercent() ||
-      style()->maxWidth().isPercent() || style()->maxHeight().isPercent() ||
-      style()->minWidth().isPercent() || style()->minHeight().isPercent())
+  if (hasRelativeDimensions())
     m_minPreferredLogicalWidth = 0;
   else
     m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth;

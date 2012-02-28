@@ -666,6 +666,8 @@ class RenderBox : public RenderBoxModelObject {
 
   IntSize scrolledContentOffset() const;
 
+  virtual bool hasRelativeDimensions() const;
+
  protected:
   virtual void willBeDestroyed();
 

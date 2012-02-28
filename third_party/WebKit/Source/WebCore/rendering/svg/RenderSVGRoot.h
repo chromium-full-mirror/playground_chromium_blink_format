@@ -62,6 +62,8 @@ class RenderSVGRoot : public RenderReplaced {
     m_containerSize = containerSize;
   }
 
+  virtual bool hasRelativeDimensions() const;
+
  private:
   virtual RenderObjectChildList* virtualChildren() { return children(); }
   virtual const RenderObjectChildList* virtualChildren() const {
