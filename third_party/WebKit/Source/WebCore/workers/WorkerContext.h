@@ -47,15 +47,10 @@
 namespace WebCore {
 
 class Blob;
-class DOMFileSystemSync;
 class DOMURL;
 class Database;
 class DatabaseCallback;
 class DatabaseSync;
-class EntryCallback;
-class EntrySync;
-class ErrorCallback;
-class FileSystemCallback;
 class IDBFactory;
 class NotificationCenter;
 class ScheduledAction;
@@ -146,25 +141,6 @@ class WorkerContext : public RefCounted<WorkerContext>,
   virtual bool isContextThread() const;
   virtual bool isJSExecutionForbidden() const;
 
-#if ENABLE(FILE_SYSTEM)
-  enum FileSystemType {
-    TEMPORARY,
-    PERSISTENT,
-  };
-  void webkitRequestFileSystem(int type,
-                               long long size,
-                               PassRefPtr<FileSystemCallback> successCallback,
-                               PassRefPtr<ErrorCallback>);
-  PassRefPtr<DOMFileSystemSync> webkitRequestFileSystemSync(int type,
-                                                            long long size,
-                                                            ExceptionCode&);
-  void webkitResolveLocalFileSystemURL(
-      const String& url,
-      PassRefPtr<EntryCallback> successCallback,
-      PassRefPtr<ErrorCallback>);
-  PassRefPtr<EntrySync> webkitResolveLocalFileSystemSyncURL(const String& url,
-                                                            ExceptionCode&);
-#endif
 #if ENABLE(INSPECTOR)
   WorkerInspectorController* workerInspectorController() {
     return m_workerInspectorController.get();
