@@ -90,6 +90,7 @@ void WebKitMutationObserver::observe(
 }
 
 void WebKitMutationObserver::disconnect() {
+  m_records.clear();
   HashSet<MutationObserverRegistration*> registrations(m_registrations);
   for (HashSet<MutationObserverRegistration*>::iterator iter =
            registrations.begin();
@@ -124,6 +125,9 @@ void WebKitMutationObserver::enqueueMutationRecord(
 }
 
 void WebKitMutationObserver::deliver() {
+  if (m_records.isEmpty())
+    return;
+
   MutationRecordArray records;
   records.swap(m_records);
 
