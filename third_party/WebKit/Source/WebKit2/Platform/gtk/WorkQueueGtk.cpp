@@ -101,9 +101,9 @@ class WorkQueue::EventSource {
 static const size_t kVisualStudioThreadNameLimit = 31;
 
 void WorkQueue::platformInitialize(const char* name) {
-  m_eventContext = g_main_context_new();
+  m_eventContext = adoptGRef(g_main_context_new());
   ASSERT(m_eventContext);
-  m_eventLoop = g_main_loop_new(m_eventContext, FALSE);
+  m_eventLoop = adoptGRef(g_main_loop_new(m_eventContext.get(), FALSE));
   ASSERT(m_eventLoop);
 
   // This name can be com.apple.WebKit.ProcessLauncher or
@@ -131,17 +131,12 @@ void WorkQueue::platformInvalidate() {
   MutexLocker locker(m_eventLoopLock);
 
   if (m_eventLoop) {
-    if (g_main_loop_is_running(m_eventLoop))
-      g_main_loop_quit(m_eventLoop);
-
-    g_main_loop_unref(m_eventLoop);
-    m_eventLoop = 0;
+    if (g_main_loop_is_running(m_eventLoop.get()))
+      g_main_loop_quit(m_eventLoop.get());
+    m_eventLoop.clear();
   }
 
-  if (m_eventContext) {
-    g_main_context_unref(m_eventContext);
-    m_eventContext = 0;
-  }
+  m_eventContext.clear();
 }
 
 void WorkQueue::startWorkQueueThread(WorkQueue* workQueue) {
@@ -149,7 +144,7 @@ void WorkQueue::startWorkQueueThread(WorkQueue* workQueue) {
 }
 
 void WorkQueue::workQueueThreadBody() {
-  g_main_loop_run(m_eventLoop);
+  g_main_loop_run(m_eventLoop.get());
 }
 
 void WorkQueue::registerEventSourceHandler(int fileDescriptor,
@@ -183,7 +178,7 @@ void WorkQueue::registerEventSourceHandler(int fileDescriptor,
     m_eventSources.set(fileDescriptor, sources);
   }
 
-  g_source_attach(dispatchSource.get(), m_eventContext);
+  g_source_attach(dispatchSource.get(), m_eventContext.get());
 }
 
 void WorkQueue::unregisterEventSourceHandler(int fileDescriptor) {
@@ -213,7 +208,7 @@ void WorkQueue::dispatchOnSource(GSource* dispatchSource,
                         reinterpret_cast<GDestroyNotify>(
                             &WorkQueue::EventSource::deleteEventSource));
 
-  g_source_attach(dispatchSource, m_eventContext);
+  g_source_attach(dispatchSource, m_eventContext.get());
 }
 
 void WorkQueue::dispatch(const Function<void()>& function) {

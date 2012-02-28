@@ -32,21 +32,16 @@
 namespace WebCore {
 
 RunLoop::RunLoop() {
+  // g_main_context_default() doesn't add an extra reference.
   m_runLoopContext = g_main_context_default();
   ASSERT(m_runLoopContext);
-  m_runLoopMain = g_main_loop_new(m_runLoopContext, FALSE);
+  m_runLoopMain = adoptGRef(g_main_loop_new(m_runLoopContext.get(), FALSE));
   ASSERT(m_runLoopMain);
 }
 
 RunLoop::~RunLoop() {
-  if (m_runLoopMain) {
-    if (g_main_loop_is_running(m_runLoopMain))
-      g_main_loop_quit(m_runLoopMain);
-    g_main_loop_unref(m_runLoopMain);
-  }
-
-  if (m_runLoopContext)
-    g_main_context_unref(m_runLoopContext);
+  if (m_runLoopMain && g_main_loop_is_running(m_runLoopMain.get()))
+    g_main_loop_quit(m_runLoopMain.get());
 }
 
 void RunLoop::run() {
@@ -54,11 +49,11 @@ void RunLoop::run() {
 }
 
 GMainLoop* RunLoop::mainLoop() {
-  return m_runLoopMain;
+  return m_runLoopMain.get();
 }
 
 void RunLoop::stop() {
-  g_main_loop_quit(m_runLoopMain);
+  g_main_loop_quit(m_runLoopMain.get());
 }
 
 gboolean RunLoop::queueWork(RunLoop* runLoop) {
@@ -72,9 +67,9 @@ void RunLoop::wakeUp() {
   g_source_set_callback(source.get(),
                         reinterpret_cast<GSourceFunc>(&RunLoop::queueWork),
                         this, 0);
-  g_source_attach(source.get(), m_runLoopContext);
+  g_source_attach(source.get(), m_runLoopContext.get());
 
-  g_main_context_wakeup(m_runLoopContext);
+  g_main_context_wakeup(m_runLoopContext.get());
 }
 
 RunLoop::TimerBase::TimerBase(RunLoop* runLoop)
@@ -110,7 +105,7 @@ void RunLoop::TimerBase::start(double fireInterval, bool repeat) {
       m_timerSource.get(),
       reinterpret_cast<GSourceFunc>(&RunLoop::TimerBase::timerFiredCallback),
       this, 0);
-  g_source_attach(m_timerSource.get(), m_runLoop->m_runLoopContext);
+  g_source_attach(m_timerSource.get(), m_runLoop->m_runLoopContext.get());
 }
 
 void RunLoop::TimerBase::stop() {
