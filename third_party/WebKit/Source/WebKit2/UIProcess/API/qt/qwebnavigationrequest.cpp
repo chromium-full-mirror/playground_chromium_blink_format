@@ -26,46 +26,42 @@
 class QWebNavigationRequestPrivate {
  public:
   QWebNavigationRequestPrivate(const QUrl& url,
-                               const QUrl& originatingUrl,
-                               Qt::MouseButton button,
-                               Qt::KeyboardModifiers modifiers,
+                               Qt::MouseButton mouseButton,
+                               Qt::KeyboardModifiers keyboardModifiers,
                                QQuickWebView::NavigationType navigationType)
       : url(url),
-        originatingUrl(originatingUrl),
-        button(button),
-        modifiers(modifiers),
+        mouseButton(mouseButton),
+        keyboardModifiers(keyboardModifiers),
         action(QQuickWebView::AcceptRequest),
         navigationType(navigationType) {}
 
   ~QWebNavigationRequestPrivate() {}
 
   QUrl url;
-  QUrl originatingUrl;
-  Qt::MouseButton button;
-  Qt::KeyboardModifiers modifiers;
-  int action;
+  Qt::MouseButton mouseButton;
+  Qt::KeyboardModifiers keyboardModifiers;
+  QQuickWebView::NavigationRequestAction action;
   QQuickWebView::NavigationType navigationType;
 };
 
 QWebNavigationRequest::QWebNavigationRequest(
     const QUrl& url,
-    const QUrl& originatingUrl,
-    Qt::MouseButton button,
-    Qt::KeyboardModifiers modifiers,
+    Qt::MouseButton mouseButton,
+    Qt::KeyboardModifiers keyboardModifiers,
     QQuickWebView::NavigationType navigationType,
     QObject* parent)
     : QObject(parent),
       d(new QWebNavigationRequestPrivate(url,
-                                         originatingUrl,
-                                         button,
-                                         modifiers,
+                                         mouseButton,
+                                         keyboardModifiers,
                                          navigationType)) {}
 
 QWebNavigationRequest::~QWebNavigationRequest() {
   delete d;
 }
 
-void QWebNavigationRequest::setAction(int action) {
+void QWebNavigationRequest::setAction(
+    QQuickWebView::NavigationRequestAction action) {
   if (d->action == action)
     return;
 
@@ -77,20 +73,16 @@ QUrl QWebNavigationRequest::url() const {
   return d->url;
 }
 
-QUrl QWebNavigationRequest::originatingUrl() const {
-  return d->originatingUrl;
+int QWebNavigationRequest::mouseButton() const {
+  return int(d->mouseButton);
 }
 
-int QWebNavigationRequest::button() const {
-  return int(d->button);
+int QWebNavigationRequest::keyboardModifiers() const {
+  return int(d->keyboardModifiers);
 }
 
-int QWebNavigationRequest::modifiers() const {
-  return int(d->modifiers);
-}
-
-int QWebNavigationRequest::action() const {
-  return int(d->action);
+QQuickWebView::NavigationRequestAction QWebNavigationRequest::action() const {
+  return d->action;
 }
 
 QQuickWebView::NavigationType QWebNavigationRequest::navigationType() const {
