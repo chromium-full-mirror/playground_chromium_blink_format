@@ -2014,6 +2014,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::mediaPlaybackAllowsInlineKey()));
   settings->setMockScrollbarsEnabled(
       store.getBoolValueForKey(WebPreferencesKey::mockScrollbarsEnabledKey()));
+  settings->setHyperlinkAuditingEnabled(store.getBoolValueForKey(
+      WebPreferencesKey::hyperlinkAuditingEnabledKey()));
 
 // <rdar://problem/10697417>: It is necessary to force compositing when
 // accelerate drawing
