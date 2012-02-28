@@ -74,7 +74,7 @@ class QQuickWebViewPrivate {
   virtual void updateContentsSize(const QSizeF&) {}
 
   virtual void loadDidSucceed();
-  virtual void onComponentComplete() {}
+  virtual void onComponentComplete();
   virtual void loadDidCommit() {}
   virtual void didFinishFirstNonEmptyLayout() {}
   virtual void didChangeViewportProperties(
@@ -180,6 +180,7 @@ class QQuickWebViewPrivate {
   bool m_renderToOffscreenBuffer;
   bool m_loadStartedSignalSent;
   QUrl m_iconURL;
+  QUrl m_deferedUrlToLoad;
 };
 
 class QQuickWebViewLegacyPrivate : public QQuickWebViewPrivate {
