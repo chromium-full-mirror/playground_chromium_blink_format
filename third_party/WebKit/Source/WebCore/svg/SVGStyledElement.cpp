@@ -88,33 +88,20 @@ String SVGStyledElement::title() const {
   // <svg> elements (those
   // <title> elements are the title of the document, not a tooltip) so we
   // instantly return.
-  if (hasTagName(SVGNames::svgTag)) {
-    const SVGSVGElement* svg = static_cast<const SVGSVGElement*>(this);
-    if (svg->isOutermostSVGSVGElement())
-      return String();
-  }
+  if (isOutermostSVGSVGElement())
+    return String();
 
   // Walk up the tree, to find out whether we're inside a <use> shadow tree, to
   // find the right title.
-  Node* parent = const_cast<SVGStyledElement*>(this);
-  while (parent) {
-    if (!parent->isSVGShadowRoot()) {
-      parent = parent->parentNodeGuaranteedHostFree();
-      continue;
-    }
+  if (isInShadowTree()) {
+    SVGUseElement* useElement =
+        static_cast<SVGUseElement*>(treeScope()->rootNode()->shadowHost());
+    ASSERT(useElement);
 
-    // Get the <use> element.
-    Element* shadowParent = parent->svgShadowHost();
-    if (shadowParent && shadowParent->isSVGElement() &&
-        shadowParent->hasTagName(SVGNames::useTag)) {
-      SVGUseElement* useElement = static_cast<SVGUseElement*>(shadowParent);
-      // If the <use> title is not empty we found the title to use.
-      String useTitle(useElement->title());
-      if (useTitle.isEmpty())
-        break;
+    // If the <use> title is not empty we found the title to use.
+    String useTitle(useElement->title());
+    if (!useTitle.isEmpty())
       return useTitle;
-    }
-    parent = parent->parentNode();
   }
 
   // If we aren't an instance in a <use> or the <use> title was not found, then
@@ -142,7 +129,7 @@ bool SVGStyledElement::rendererIsNeeded(const NodeRenderingContext& context) {
   // with the SVG content. In general, the SVG user agent will include the
   // unknown
   // elements in the DOM but will otherwise ignore unknown elements.
-  if (!parentNode() || parentNode()->isSVGElement())
+  if (!parentOrHostElement() || parentOrHostElement()->isSVGElement())
     return StyledElement::rendererIsNeeded(context);
 
   return false;

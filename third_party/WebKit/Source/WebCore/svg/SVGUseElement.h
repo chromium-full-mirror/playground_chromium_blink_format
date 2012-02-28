@@ -34,7 +34,6 @@
 namespace WebCore {
 
 class SVGElementInstance;
-class SVGShadowTreeRootElement;
 
 class SVGUseElement : public SVGStyledTransformableElement,
                       public SVGTests,
@@ -66,21 +65,12 @@ class SVGUseElement : public SVGStyledTransformableElement,
   virtual void svgAttributeChanged(const QualifiedName&);
 
   virtual bool willRecalcStyle(StyleChange);
-  virtual void didRecalcStyle(StyleChange);
 
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  virtual void attach();
-  virtual void detach();
-
   virtual void toClipPath(Path&);
 
-  static void removeDisallowedElementsFromSubtree(Node* element);
-
-  void setUpdatesBlocked(bool blocked) { m_updatesBlocked = blocked; }
-
-  friend class RenderSVGShadowTreeRootContainer;
-  friend class SVGElement;
-  void buildShadowAndInstanceTree(SVGShadowTreeRootElement*);
+  void clearResourceReferences();
+  void buildShadowAndInstanceTree(SVGElement* target);
   void detachInstance();
 
   virtual bool selfHasRelativeLengths() const;
@@ -94,9 +84,7 @@ class SVGUseElement : public SVGStyledTransformableElement,
                               SVGElement*& newTarget);
 
   // Shadow tree handling
-  void buildShadowTree(SVGShadowTreeRootElement*,
-                       SVGElement* target,
-                       SVGElementInstance* targetInstance);
+  void buildShadowTree(SVGElement* target, SVGElementInstance* targetInstance);
 
   void expandUseElementsInShadowTree(Node* element);
   void expandSymbolElementsInShadowTree(Node* element);
@@ -112,9 +100,6 @@ class SVGUseElement : public SVGStyledTransformableElement,
   void transferUseAttributesToReplacedElement(SVGElement* from,
                                               SVGElement* to) const;
   void transferEventListenersToShadowTree(SVGElementInstance* target);
-
-  void updateContainerOffsets();
-  void updateContainerSizes();
 
   BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGUseElement)
   DECLARE_ANIMATED_LENGTH(X, x)
@@ -136,9 +121,7 @@ class SVGUseElement : public SVGStyledTransformableElement,
     SVGTests::synchronizeSystemLanguage(this);
   }
 
-  bool m_updatesBlocked;
   bool m_needsShadowTreeRecreation;
-  String m_resourceId;
   RefPtr<SVGElementInstance> m_targetElementInstance;
 };
 }

@@ -40,6 +40,7 @@
 #include "NodeRenderingContext.h"
 #include "RegisteredEventListener.h"
 #include "RenderObject.h"
+#include "ShadowRoot.h"
 #include "SVGCursorElement.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementInstance.h"
@@ -109,6 +110,17 @@ SVGElementRareData* SVGElement::ensureRareSVGData() {
 }
 
 bool SVGElement::isOutermostSVGSVGElement() const {
+  if (!hasTagName(SVGNames::svgTag))
+    return false;
+
+  // If we're living in a shadow tree, we're a <svg> element that got created as
+  // replacement
+  // for a <symbol> element or a cloned <svg> element in the referenced tree. In
+  // that case
+  // we're always an inner <svg> element.
+  if (isInShadowTree())
+    return false;
+
   // Element may not be in the document, pretend we're outermost for viewport(),
   // getCTM(), etc.
   if (!parentNode())
@@ -337,14 +349,14 @@ bool SVGElement::haveLoadedRequiredResources() {
   return true;
 }
 
-static bool hasLoadListener(Node* node) {
-  if (node->hasEventListeners(eventNames().loadEvent))
+static bool hasLoadListener(Element* element) {
+  if (element->hasEventListeners(eventNames().loadEvent))
     return true;
 
-  for (node = node->parentNode(); node && node->isElementNode();
-       node = node->parentNode()) {
+  for (element = element->parentOrHostElement(); element;
+       element = element->parentOrHostElement()) {
     const EventListenerVector& entry =
-        node->getEventListeners(eventNames().loadEvent);
+        element->getEventListeners(eventNames().loadEvent);
     for (size_t i = 0; i < entry.size(); ++i) {
       if (entry[i].useCapture)
         return true;
@@ -357,11 +369,12 @@ static bool hasLoadListener(Node* node) {
 void SVGElement::sendSVGLoadEventIfPossible(bool sendParentLoadEvents) {
   RefPtr<SVGElement> currentTarget = this;
   while (currentTarget && currentTarget->haveLoadedRequiredResources()) {
-    RefPtr<Node> parent;
+    RefPtr<Element> parent;
     if (sendParentLoadEvents)
-      parent = currentTarget->parentNode();  // save the next parent to dispatch
-                                             // too incase dispatching the event
-                                             // changes the tree
+      parent = currentTarget->parentOrHostElement();  // save the next parent to
+                                                      // dispatch too incase
+                                                      // dispatching the event
+                                                      // changes the tree
     if (hasLoadListener(currentTarget.get()))
       currentTarget->dispatchEvent(
           Event::create(eventNames().loadEvent, false, false));
@@ -487,14 +500,18 @@ void SVGElement::synchronizeSystemLanguage(void* contextElement) {
 }
 
 PassRefPtr<RenderStyle> SVGElement::customStyleForRenderer() {
-  if (correspondingElement())
+  if (!correspondingElement())
     return document()->styleSelector()->styleForElement(
-        correspondingElement(),
-        parentNode() ? parentNode()->renderer()->style() : 0,
-        false /*allowSharing*/);
+        static_cast<Element*>(this), 0, true);
+
+  RenderStyle* style = 0;
+  if (Element* parent = parentOrHostElement()) {
+    if (RenderObject* renderer = parent->renderer())
+      style = renderer->style();
+  }
 
   return document()->styleSelector()->styleForElement(
-      static_cast<Element*>(this), 0, true);
+      correspondingElement(), style, false /*allowSharing*/);
 }
 
 #ifndef NDEBUG
