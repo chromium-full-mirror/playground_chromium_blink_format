@@ -84,7 +84,7 @@ void MathMLElement::collectStyleForAttribute(Attribute* attr,
   else if (attr->name() == fontfamilyAttr)
     addPropertyToAttributeStyle(style, CSSPropertyFontFamily, attr->value());
   else {
-    ASSERT(!isPresentationAttribute(attr));
+    ASSERT(!isPresentationAttribute(attr->name()));
     StyledElement::collectStyleForAttribute(attr, style);
   }
 }
