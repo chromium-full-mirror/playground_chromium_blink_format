@@ -1373,10 +1373,12 @@ void RenderBlock::removeChild(RenderObject* oldChild) {
     if ((anonBlock->previousSibling() || anonBlock->nextSibling()) &&
         (!anonBlock->previousSibling() ||
          (anonBlock->previousSibling()->style()->styleType() != NOPSEUDO &&
-          anonBlock->previousSibling()->isFloating())) &&
+          anonBlock->previousSibling()->isFloating() &&
+          !anonBlock->previousSibling()->previousSibling())) &&
         (!anonBlock->nextSibling() ||
          (anonBlock->nextSibling()->style()->styleType() != NOPSEUDO &&
-          anonBlock->nextSibling()->isFloating()))) {
+          anonBlock->nextSibling()->isFloating() &&
+          !anonBlock->nextSibling()->nextSibling()))) {
       collapseAnonymousBoxChild(this, anonBlock);
     }
   }
