@@ -693,7 +693,7 @@ class EmptyEditorClient : public EditorClient {
       Vector<RefPtr<ArchiveResource>>&) {
     return 0;
   };
-  virtual void setInsertionPasteboard(NSPasteboard*){};
+  virtual void setInsertionPasteboard(const String&){};
   virtual NSURL* canonicalizeURL(NSURL*) { return 0; }
   virtual NSURL* canonicalizeURLString(NSString*) { return 0; }
 #endif

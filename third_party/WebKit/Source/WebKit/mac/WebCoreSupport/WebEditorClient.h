@@ -85,7 +85,7 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual WebCore::DocumentFragment* documentFragmentFromAttributedString(
       NSAttributedString*,
       Vector<RefPtr<WebCore::ArchiveResource>>&) OVERRIDE;
-  virtual void setInsertionPasteboard(NSPasteboard*) OVERRIDE;
+  virtual void setInsertionPasteboard(const String&) OVERRIDE;
   virtual NSURL* canonicalizeURL(NSURL*) OVERRIDE;
   virtual NSURL* canonicalizeURLString(NSString*) OVERRIDE;
 
