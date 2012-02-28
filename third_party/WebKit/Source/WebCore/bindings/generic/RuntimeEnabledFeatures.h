@@ -254,9 +254,7 @@ class RuntimeEnabledFeatures {
   static bool multipleShadowSubtreesEnabled() {
     return isMultipleShadowSubtreesEnabled;
   }
-  static void setMultipleShadowSubtreesEnabled(bool isEnabled) {
-    isMultipleShadowSubtreesEnabled = isEnabled;
-  }
+  static void setMultipleShadowSubtreesEnabled(bool isEnabled);
 #endif
 
 #if ENABLE(STYLE_SCOPED)
