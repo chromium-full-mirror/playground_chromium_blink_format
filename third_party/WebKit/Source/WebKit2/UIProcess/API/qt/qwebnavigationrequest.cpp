@@ -40,7 +40,7 @@ class QWebNavigationRequestPrivate {
   QUrl url;
   Qt::MouseButton mouseButton;
   Qt::KeyboardModifiers keyboardModifiers;
-  QQuickWebView::NavigationRequestAction action;
+  int action;
   QQuickWebView::NavigationType navigationType;
 };
 
@@ -60,8 +60,7 @@ QWebNavigationRequest::~QWebNavigationRequest() {
   delete d;
 }
 
-void QWebNavigationRequest::setAction(
-    QQuickWebView::NavigationRequestAction action) {
+void QWebNavigationRequest::setAction(int action) {
   if (d->action == action)
     return;
 
@@ -81,7 +80,7 @@ int QWebNavigationRequest::keyboardModifiers() const {
   return int(d->keyboardModifiers);
 }
 
-QQuickWebView::NavigationRequestAction QWebNavigationRequest::action() const {
+int QWebNavigationRequest::action() const {
   return d->action;
 }
 
