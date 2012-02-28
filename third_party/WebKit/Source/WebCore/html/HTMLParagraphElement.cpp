@@ -45,10 +45,11 @@ PassRefPtr<HTMLParagraphElement> HTMLParagraphElement::create(
   return adoptRef(new HTMLParagraphElement(tagName, document));
 }
 
-bool HTMLParagraphElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == alignAttr)
+bool HTMLParagraphElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == alignAttr)
     return true;
-  return HTMLElement::isPresentationAttribute(attr);
+  return HTMLElement::isPresentationAttribute(name);
 }
 
 void HTMLParagraphElement::collectStyleForAttribute(Attribute* attr,

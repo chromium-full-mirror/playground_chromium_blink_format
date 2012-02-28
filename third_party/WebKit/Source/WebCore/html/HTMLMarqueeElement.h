@@ -53,7 +53,7 @@ class HTMLMarqueeElement : public HTMLElement, private ActiveDOMObject {
  private:
   HTMLMarqueeElement(const QualifiedName&, Document*);
 
-  virtual bool isPresentationAttribute(Attribute*) const OVERRIDE;
+  virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
   virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
 
   // ActiveDOMObject

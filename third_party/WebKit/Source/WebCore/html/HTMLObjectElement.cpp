@@ -85,10 +85,11 @@ RenderWidget* HTMLObjectElement::renderWidgetForJSBindings() {
                         // RenderPart.
 }
 
-bool HTMLObjectElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == borderAttr)
+bool HTMLObjectElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == borderAttr)
     return true;
-  return HTMLPlugInImageElement::isPresentationAttribute(attr);
+  return HTMLPlugInImageElement::isPresentationAttribute(name);
 }
 
 void HTMLObjectElement::collectStyleForAttribute(Attribute* attr,

@@ -239,10 +239,11 @@ bool SVGTextContentElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-bool SVGTextContentElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name().matches(XMLNames::spaceAttr))
+bool SVGTextContentElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name.matches(XMLNames::spaceAttr))
     return true;
-  return SVGStyledElement::isPresentationAttribute(attr);
+  return SVGStyledElement::isPresentationAttribute(name);
 }
 
 void SVGTextContentElement::collectStyleForAttribute(Attribute* attr,

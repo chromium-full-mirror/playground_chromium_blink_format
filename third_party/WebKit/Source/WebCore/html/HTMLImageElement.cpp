@@ -83,13 +83,13 @@ PassRefPtr<HTMLImageElement> HTMLImageElement::createForJSConstructor(
   return image.release();
 }
 
-bool HTMLImageElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == widthAttr || attr->name() == heightAttr ||
-      attr->name() == borderAttr || attr->name() == vspaceAttr ||
-      attr->name() == hspaceAttr || attr->name() == alignAttr ||
-      attr->name() == valignAttr)
+bool HTMLImageElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == widthAttr || name == heightAttr || name == borderAttr ||
+      name == vspaceAttr || name == hspaceAttr || name == alignAttr ||
+      name == valignAttr)
     return true;
-  return HTMLElement::isPresentationAttribute(attr);
+  return HTMLElement::isPresentationAttribute(name);
 }
 
 void HTMLImageElement::collectStyleForAttribute(Attribute* attr,

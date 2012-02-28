@@ -46,10 +46,11 @@ PassRefPtr<HTMLTableColElement> HTMLTableColElement::create(
   return adoptRef(new HTMLTableColElement(tagName, document));
 }
 
-bool HTMLTableColElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == widthAttr)
+bool HTMLTableColElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == widthAttr)
     return true;
-  return HTMLTablePartElement::isPresentationAttribute(attr);
+  return HTMLTablePartElement::isPresentationAttribute(name);
 }
 
 void HTMLTableColElement::collectStyleForAttribute(Attribute* attr,

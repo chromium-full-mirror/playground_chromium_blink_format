@@ -81,15 +81,16 @@ const AtomicString& HTMLButtonElement::formControlType() const {
   return emptyAtom;
 }
 
-bool HTMLButtonElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == alignAttr) {
+bool HTMLButtonElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == alignAttr) {
     // Don't map 'align' attribute.  This matches what Firefox and IE do, but
     // not Opera.
     // See http://bugs.webkit.org/show_bug.cgi?id=12071
     return false;
   }
 
-  return HTMLFormControlElement::isPresentationAttribute(attr);
+  return HTMLFormControlElement::isPresentationAttribute(name);
 }
 
 void HTMLButtonElement::parseAttribute(Attribute* attr) {

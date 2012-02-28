@@ -98,11 +98,10 @@ bool SVGImageElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-bool SVGImageElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == SVGNames::widthAttr ||
-      attr->name() == SVGNames::heightAttr)
+bool SVGImageElement::isPresentationAttribute(const QualifiedName& name) const {
+  if (name == SVGNames::widthAttr || name == SVGNames::heightAttr)
     return true;
-  return SVGStyledTransformableElement::isPresentationAttribute(attr);
+  return SVGStyledTransformableElement::isPresentationAttribute(name);
 }
 
 void SVGImageElement::collectStyleForAttribute(Attribute* attr,

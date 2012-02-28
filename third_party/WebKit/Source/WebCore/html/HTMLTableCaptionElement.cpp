@@ -46,10 +46,11 @@ PassRefPtr<HTMLTableCaptionElement> HTMLTableCaptionElement::create(
   return adoptRef(new HTMLTableCaptionElement(tagName, document));
 }
 
-bool HTMLTableCaptionElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == alignAttr)
+bool HTMLTableCaptionElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == alignAttr)
     return true;
-  return HTMLElement::isPresentationAttribute(attr);
+  return HTMLElement::isPresentationAttribute(name);
 }
 
 void HTMLTableCaptionElement::collectStyleForAttribute(

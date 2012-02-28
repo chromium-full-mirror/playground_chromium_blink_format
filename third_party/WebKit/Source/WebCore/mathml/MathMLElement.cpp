@@ -46,14 +46,13 @@ PassRefPtr<MathMLElement> MathMLElement::create(const QualifiedName& tagName,
   return adoptRef(new MathMLElement(tagName, document));
 }
 
-bool MathMLElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == mathbackgroundAttr || attr->name() == mathsizeAttr ||
-      attr->name() == mathcolorAttr || attr->name() == fontsizeAttr ||
-      attr->name() == backgroundAttr || attr->name() == colorAttr ||
-      attr->name() == fontstyleAttr || attr->name() == fontweightAttr ||
-      attr->name() == fontfamilyAttr)
+bool MathMLElement::isPresentationAttribute(const QualifiedName& name) const {
+  if (name == mathbackgroundAttr || name == mathsizeAttr ||
+      name == mathcolorAttr || name == fontsizeAttr || name == backgroundAttr ||
+      name == colorAttr || name == fontstyleAttr || name == fontweightAttr ||
+      name == fontfamilyAttr)
     return true;
-  return StyledElement::isPresentationAttribute(attr);
+  return StyledElement::isPresentationAttribute(name);
 }
 
 void MathMLElement::collectStyleForAttribute(Attribute* attr,

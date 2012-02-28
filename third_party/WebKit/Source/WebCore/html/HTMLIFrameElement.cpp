@@ -49,11 +49,12 @@ PassRefPtr<HTMLIFrameElement> HTMLIFrameElement::create(
   return adoptRef(new HTMLIFrameElement(tagName, document));
 }
 
-bool HTMLIFrameElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == widthAttr || attr->name() == heightAttr ||
-      attr->name() == alignAttr || attr->name() == frameborderAttr)
+bool HTMLIFrameElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == widthAttr || name == heightAttr || name == alignAttr ||
+      name == frameborderAttr)
     return true;
-  return HTMLFrameElementBase::isPresentationAttribute(attr);
+  return HTMLFrameElementBase::isPresentationAttribute(name);
 }
 
 void HTMLIFrameElement::collectStyleForAttribute(Attribute* attr,

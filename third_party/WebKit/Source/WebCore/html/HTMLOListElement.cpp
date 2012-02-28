@@ -54,10 +54,11 @@ PassRefPtr<HTMLOListElement> HTMLOListElement::create(
   return adoptRef(new HTMLOListElement(tagName, document));
 }
 
-bool HTMLOListElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == typeAttr)
+bool HTMLOListElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == typeAttr)
     return true;
-  return HTMLElement::isPresentationAttribute(attr);
+  return HTMLElement::isPresentationAttribute(name);
 }
 
 void HTMLOListElement::collectStyleForAttribute(Attribute* attr,

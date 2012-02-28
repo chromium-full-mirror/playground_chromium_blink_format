@@ -108,10 +108,11 @@ void HTMLVideoElement::collectStyleForAttribute(Attribute* attr,
     HTMLMediaElement::collectStyleForAttribute(attr, style);
 }
 
-bool HTMLVideoElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == widthAttr || attr->name() == heightAttr)
+bool HTMLVideoElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == widthAttr || name == heightAttr)
     return true;
-  return HTMLMediaElement::isPresentationAttribute(attr);
+  return HTMLMediaElement::isPresentationAttribute(name);
 }
 
 void HTMLVideoElement::parseAttribute(Attribute* attr) {

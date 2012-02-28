@@ -47,12 +47,11 @@ PassRefPtr<HTMLHRElement> HTMLHRElement::create(const QualifiedName& tagName,
   return adoptRef(new HTMLHRElement(tagName, document));
 }
 
-bool HTMLHRElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == alignAttr || attr->name() == widthAttr ||
-      attr->name() == colorAttr || attr->name() == noshadeAttr ||
-      attr->name() == sizeAttr)
+bool HTMLHRElement::isPresentationAttribute(const QualifiedName& name) const {
+  if (name == alignAttr || name == widthAttr || name == colorAttr ||
+      name == noshadeAttr || name == sizeAttr)
     return true;
-  return HTMLElement::isPresentationAttribute(attr);
+  return HTMLElement::isPresentationAttribute(name);
 }
 
 void HTMLHRElement::collectStyleForAttribute(Attribute* attr,

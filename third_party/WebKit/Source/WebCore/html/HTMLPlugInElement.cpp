@@ -141,12 +141,12 @@ Widget* HTMLPlugInElement::pluginWidget() {
   return renderWidget->widget();
 }
 
-bool HTMLPlugInElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == widthAttr || attr->name() == heightAttr ||
-      attr->name() == vspaceAttr || attr->name() == hspaceAttr ||
-      attr->name() == alignAttr)
+bool HTMLPlugInElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == widthAttr || name == heightAttr || name == vspaceAttr ||
+      name == hspaceAttr || name == alignAttr)
     return true;
-  return HTMLFrameOwnerElement::isPresentationAttribute(attr);
+  return HTMLFrameOwnerElement::isPresentationAttribute(name);
 }
 
 void HTMLPlugInElement::collectStyleForAttribute(Attribute* attr,

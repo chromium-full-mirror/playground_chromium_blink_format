@@ -47,10 +47,10 @@ PassRefPtr<HTMLBRElement> HTMLBRElement::create(const QualifiedName& tagName,
   return adoptRef(new HTMLBRElement(tagName, document));
 }
 
-bool HTMLBRElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == clearAttr)
+bool HTMLBRElement::isPresentationAttribute(const QualifiedName& name) const {
+  if (name == clearAttr)
     return true;
-  return HTMLElement::isPresentationAttribute(attr);
+  return HTMLElement::isPresentationAttribute(name);
 }
 
 void HTMLBRElement::collectStyleForAttribute(Attribute* attr,

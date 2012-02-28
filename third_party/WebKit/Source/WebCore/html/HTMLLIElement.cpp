@@ -47,10 +47,10 @@ PassRefPtr<HTMLLIElement> HTMLLIElement::create(const QualifiedName& tagName,
   return adoptRef(new HTMLLIElement(tagName, document));
 }
 
-bool HTMLLIElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == typeAttr)
+bool HTMLLIElement::isPresentationAttribute(const QualifiedName& name) const {
+  if (name == typeAttr)
     return true;
-  return HTMLElement::isPresentationAttribute(attr);
+  return HTMLElement::isPresentationAttribute(name);
 }
 
 void HTMLLIElement::collectStyleForAttribute(Attribute* attr,

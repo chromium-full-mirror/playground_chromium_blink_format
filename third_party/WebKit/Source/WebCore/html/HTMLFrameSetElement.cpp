@@ -65,10 +65,11 @@ PassRefPtr<HTMLFrameSetElement> HTMLFrameSetElement::create(
   return adoptRef(new HTMLFrameSetElement(tagName, document));
 }
 
-bool HTMLFrameSetElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == bordercolorAttr)
+bool HTMLFrameSetElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == bordercolorAttr)
     return true;
-  return HTMLElement::isPresentationAttribute(attr);
+  return HTMLElement::isPresentationAttribute(name);
 }
 
 void HTMLFrameSetElement::collectStyleForAttribute(Attribute* attr,

@@ -79,10 +79,11 @@ RenderWidget* HTMLEmbedElement::renderWidgetForJSBindings() {
   return findWidgetRenderer(this);
 }
 
-bool HTMLEmbedElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == hiddenAttr)
+bool HTMLEmbedElement::isPresentationAttribute(
+    const QualifiedName& name) const {
+  if (name == hiddenAttr)
     return true;
-  return HTMLPlugInImageElement::isPresentationAttribute(attr);
+  return HTMLPlugInImageElement::isPresentationAttribute(name);
 }
 
 void HTMLEmbedElement::collectStyleForAttribute(Attribute* attr,

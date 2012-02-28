@@ -46,10 +46,10 @@ PassRefPtr<HTMLDivElement> HTMLDivElement::create(const QualifiedName& tagName,
   return adoptRef(new HTMLDivElement(tagName, document));
 }
 
-bool HTMLDivElement::isPresentationAttribute(Attribute* attr) const {
-  if (attr->name() == alignAttr)
+bool HTMLDivElement::isPresentationAttribute(const QualifiedName& name) const {
+  if (name == alignAttr)
     return true;
-  return HTMLElement::isPresentationAttribute(attr);
+  return HTMLElement::isPresentationAttribute(name);
 }
 
 void HTMLDivElement::collectStyleForAttribute(Attribute* attr,
