@@ -42,7 +42,6 @@
 namespace WebCore {
 
 class CSSRule;
-class CSSStyleRule;
 class CharacterData;
 class DOMFileSystem;
 class DOMWindow;
@@ -66,6 +65,7 @@ class ScriptExecutionContext;
 class ScriptProfile;
 class ShadowRoot;
 class StorageArea;
+class StyleRule;
 class WorkerContext;
 class WorkerContextProxy;
 class XMLHttpRequest;
@@ -160,10 +160,10 @@ class InspectorInstrumentation {
   static void didRecalculateStyle(const InspectorInstrumentationCookie&);
   static void didScheduleStyleRecalculation(Document*);
   static InspectorInstrumentationCookie willMatchRule(Document*,
-                                                      const CSSStyleRule*);
+                                                      const StyleRule*);
   static void didMatchRule(const InspectorInstrumentationCookie&, bool matched);
   static InspectorInstrumentationCookie willProcessRule(Document*,
-                                                        const CSSRule*);
+                                                        const StyleRule*);
   static void didProcessRule(const InspectorInstrumentationCookie&);
 
   static void applyUserAgentOverride(Frame*, String*);
@@ -470,12 +470,12 @@ class InspectorInstrumentation {
   static void didScheduleStyleRecalculationImpl(InstrumentingAgents*,
                                                 Document*);
   static InspectorInstrumentationCookie willMatchRuleImpl(InstrumentingAgents*,
-                                                          const CSSStyleRule*);
+                                                          const StyleRule*);
   static void didMatchRuleImpl(const InspectorInstrumentationCookie&,
                                bool matched);
   static InspectorInstrumentationCookie willProcessRuleImpl(
       InstrumentingAgents*,
-      const CSSRule*);
+      const StyleRule*);
   static void didProcessRuleImpl(const InspectorInstrumentationCookie&);
 
   static void applyUserAgentOverrideImpl(InstrumentingAgents*, String*);
@@ -1172,7 +1172,7 @@ inline void InspectorInstrumentation::didScheduleStyleRecalculation(
 
 inline InspectorInstrumentationCookie InspectorInstrumentation::willMatchRule(
     Document* document,
-    const CSSStyleRule* rule) {
+    const StyleRule* rule) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
@@ -1194,7 +1194,7 @@ inline void InspectorInstrumentation::didMatchRule(
 
 inline InspectorInstrumentationCookie InspectorInstrumentation::willProcessRule(
     Document* document,
-    const CSSRule* rule) {
+    const StyleRule* rule) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (!rule)

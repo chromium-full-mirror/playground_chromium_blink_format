@@ -41,13 +41,13 @@
 namespace WebCore {
 
 class CachedImage;
-class CSSStyleRule;
 class CSSStyleSheet;
 class Document;
 class Frame;
 class Page;
 class RenderObject;
 class StylePropertySet;
+class StyleRule;
 
 // This class is used to serialize a page contents back to text (typically
 // HTML).
@@ -86,8 +86,8 @@ class PageSerializer {
   void serializeCSSStyleSheet(CSSStyleSheet*, const KURL&);
 
   void addImageToResources(CachedImage*, RenderObject*, const KURL&);
-  void retrieveResourcesForCSSDeclaration(StylePropertySet*, Document*);
-  void retrieveResourcesForCSSRule(CSSStyleRule*, Document*);
+  void retrieveResourcesForProperties(StylePropertySet*, Document*);
+  void retrieveResourcesForRule(StyleRule*, Document*);
 
   Vector<Resource>* m_resources;
   ListHashSet<KURL> m_resourceURLs;

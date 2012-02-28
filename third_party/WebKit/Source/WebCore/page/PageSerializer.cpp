@@ -242,7 +242,7 @@ void PageSerializer::serializeFrame(Frame* frame) {
     // We have to process in-line style as it might contain some resources
     // (typically background images).
     if (element->isStyledElement())
-      retrieveResourcesForCSSDeclaration(
+      retrieveResourcesForProperties(
           static_cast<StyledElement*>(element)->inlineStyleDecl(), document);
 
     if (element->hasTagName(HTMLNames::imgTag)) {
@@ -295,7 +295,8 @@ void PageSerializer::serializeCSSStyleSheet(CSSStyleSheet* styleSheet,
       // point if the actual otf/eot file can
       // be retrieved from the CSSFontFaceRule object.
     } else if (rule->isStyleRule())
-      retrieveResourcesForCSSRule(static_cast<CSSStyleRule*>(rule), document);
+      retrieveResourcesForRule(static_cast<CSSStyleRule*>(rule)->styleRule(),
+                               document);
   }
 
   if (url.isValid() && !m_resourceURLs.contains(url)) {
@@ -330,12 +331,12 @@ void PageSerializer::addImageToResources(CachedImage* image,
   m_resourceURLs.add(url);
 }
 
-void PageSerializer::retrieveResourcesForCSSRule(CSSStyleRule* rule,
-                                                 Document* document) {
-  retrieveResourcesForCSSDeclaration(rule->declaration(), document);
+void PageSerializer::retrieveResourcesForRule(StyleRule* rule,
+                                              Document* document) {
+  retrieveResourcesForProperties(rule->properties(), document);
 }
 
-void PageSerializer::retrieveResourcesForCSSDeclaration(
+void PageSerializer::retrieveResourcesForProperties(
     StylePropertySet* styleDeclaration,
     Document* document) {
   if (!styleDeclaration)

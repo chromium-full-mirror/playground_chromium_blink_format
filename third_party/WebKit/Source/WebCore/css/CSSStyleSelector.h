@@ -52,7 +52,6 @@ class CSSImageValue;
 class CSSRuleList;
 class CSSSelector;
 class CSSStyleApplyProperty;
-class CSSStyleRule;
 class CSSStyleSheet;
 class CSSValue;
 class ContainerNode;
@@ -74,6 +73,7 @@ class Settings;
 class StyleImage;
 class StylePendingImage;
 class StylePropertySet;
+class StyleRule;
 class StyleShader;
 class StyleSheet;
 class StyleSheetList;
@@ -301,9 +301,9 @@ class CSSStyleSelector {
 #endif  // ENABLE(CSS_FILTERS)
 
   struct RuleSelectorPair {
-    RuleSelectorPair(CSSStyleRule* rule, CSSSelector* selector)
+    RuleSelectorPair(StyleRule* rule, CSSSelector* selector)
         : rule(rule), selector(selector) {}
-    CSSStyleRule* rule;
+    StyleRule* rule;
     CSSSelector* selector;
   };
   struct Features {
@@ -364,7 +364,7 @@ class CSSStyleSelector {
   struct MatchResult {
     MatchResult() : isCacheable(true) {}
     Vector<MatchedProperties, 64> matchedProperties;
-    Vector<CSSStyleRule*, 64> matchedRules;
+    Vector<StyleRule*, 64> matchedRules;
     MatchRanges ranges;
     bool isCacheable;
   };
@@ -377,9 +377,9 @@ class CSSStyleSelector {
   };
 
   static void addMatchedProperties(
-      MatchResult& matchResult,
+      MatchResult&,
       StylePropertySet* properties,
-      CSSStyleRule* rule = 0,
+      StyleRule* = 0,
       unsigned linkMatchType = SelectorChecker::MatchAll);
 
   void matchAllRules(MatchResult&);
@@ -415,7 +415,7 @@ class CSSStyleSelector {
                               bool inheritedOnly);
   template <bool firstPass>
   void applyProperties(const StylePropertySet* properties,
-                       CSSStyleRule*,
+                       StyleRule*,
                        bool isImportant,
                        bool inheritedOnly);
 

@@ -555,10 +555,10 @@ void InspectorInstrumentation::didScheduleStyleRecalculationImpl(
 
 InspectorInstrumentationCookie InspectorInstrumentation::willMatchRuleImpl(
     InstrumentingAgents* instrumentingAgents,
-    const CSSStyleRule* rule) {
+    const StyleRule* rule) {
   InspectorCSSAgent* cssAgent = instrumentingAgents->inspectorCSSAgent();
   if (cssAgent) {
-    cssAgent->willMatchRule(rule);
+    cssAgent->willMatchRule(rule->ensureCSSStyleRule());
     return InspectorInstrumentationCookie(instrumentingAgents, 1);
   }
 
@@ -575,13 +575,10 @@ void InspectorInstrumentation::didMatchRuleImpl(
 
 InspectorInstrumentationCookie InspectorInstrumentation::willProcessRuleImpl(
     InstrumentingAgents* instrumentingAgents,
-    const CSSRule* rule) {
-  if (!rule->isStyleRule())
-    return InspectorInstrumentationCookie();
-
+    const StyleRule* rule) {
   InspectorCSSAgent* cssAgent = instrumentingAgents->inspectorCSSAgent();
   if (cssAgent) {
-    cssAgent->willProcessRule(static_cast<const CSSStyleRule*>(rule));
+    cssAgent->willProcessRule(rule->ensureCSSStyleRule());
     return InspectorInstrumentationCookie(instrumentingAgents, 1);
   }
 

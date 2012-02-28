@@ -175,13 +175,13 @@ using namespace HTMLNames;
 
 class RuleData {
  public:
-  RuleData(CSSStyleRule*,
+  RuleData(StyleRule*,
            CSSSelector*,
            unsigned position,
            bool canUseFastCheckSelector = true);
 
   unsigned position() const { return m_position; }
-  CSSStyleRule* rule() const { return m_rule; }
+  StyleRule* rule() const { return m_rule; }
   CSSSelector* selector() const { return m_selector; }
 
   bool hasFastCheckableSelector() const { return m_hasFastCheckableSelector; }
@@ -203,7 +203,7 @@ class RuleData {
   }
 
  private:
-  CSSStyleRule* m_rule;
+  StyleRule* m_rule;
   CSSSelector* m_selector;
   unsigned m_specificity;
   // This number was picked fairly arbitrarily. We can probably lower it if we
@@ -243,10 +243,8 @@ class RuleSet {
                          CSSStyleSelector* = 0,
                          const Element* = 0);
 
-  void addStyleRule(CSSStyleRule*, bool canUseFastCheckSelector = true);
-  void addRule(CSSStyleRule*,
-               CSSSelector*,
-               bool canUseFastCheckSelector = true);
+  void addStyleRule(StyleRule*, bool canUseFastCheckSelector = true);
+  void addRule(StyleRule*, CSSSelector*, bool canUseFastCheckSelector = true);
   void addPageRule(CSSPageRule*);
   void addToRuleSet(AtomicStringImpl* key, AtomRuleMap&, const RuleData&);
   void addRegionRule(WebKitCSSRegionRule*);
@@ -833,7 +831,7 @@ static void ensureDefaultStyleSheetsForElement(Element* element) {
 
 void CSSStyleSelector::addMatchedProperties(MatchResult& matchResult,
                                             StylePropertySet* properties,
-                                            CSSStyleRule* rule,
+                                            StyleRule* rule,
                                             unsigned linkMatchType) {
   matchResult.matchedProperties.grow(matchResult.matchedProperties.size() + 1);
   MatchedProperties& newProperties = matchResult.matchedProperties.last();
@@ -915,7 +913,7 @@ void CSSStyleSelector::sortAndTransferMatchedRules(MatchResult& result) {
     if (!m_ruleList)
       m_ruleList = CSSRuleList::create();
     for (unsigned i = 0; i < m_matchedRules.size(); ++i)
-      m_ruleList->append(m_matchedRules[i]->rule());
+      m_ruleList->append(m_matchedRules[i]->rule()->ensureCSSStyleRule());
     return;
   }
 
@@ -933,7 +931,7 @@ void CSSStyleSelector::sortAndTransferMatchedRules(MatchResult& result) {
       linkMatchType = (linkMatchType == SelectorChecker::MatchVisited)
                           ? SelectorChecker::MatchLink
                           : SelectorChecker::MatchVisited;
-    addMatchedProperties(result, m_matchedRules[i]->rule()->declaration(),
+    addMatchedProperties(result, m_matchedRules[i]->rule()->properties(),
                          m_matchedRules[i]->rule(), linkMatchType);
   }
 }
@@ -1069,7 +1067,7 @@ void CSSStyleSelector::collectMatchingRulesForList(
             ruleData.descendantSelectorIdentifierHashes()))
       continue;
 
-    CSSStyleRule* rule = ruleData.rule();
+    StyleRule* rule = ruleData.rule();
     InspectorInstrumentationCookie cookie =
         InspectorInstrumentation::willMatchRule(document(), rule);
 #if ENABLE(STYLE_SCOPED)
@@ -1096,14 +1094,17 @@ void CSSStyleSelector::collectMatchingRulesForList(
       }
       // If the rule has no properties to apply, then ignore it in the non-debug
       // mode.
-      StylePropertySet* decl = rule->declaration();
-      if (!decl || (decl->isEmpty() && !options.includeEmptyRules)) {
+      StylePropertySet* properties = rule->properties();
+      if (!properties ||
+          (properties->isEmpty() && !options.includeEmptyRules)) {
         InspectorInstrumentation::didMatchRule(cookie, false);
         continue;
       }
+      // FIXME: Exposing getMatchedCSSRules as a web facing API is forcing us to
+      // have a way to get the base URL per-rule.
       if (m_sameOriginOnly &&
           !m_checker.document()->securityOrigin()->canRequest(
-              rule->baseURL())) {
+              rule->ensureCSSStyleRule()->baseURL())) {
         InspectorInstrumentation::didMatchRule(cookie, false);
         continue;
       }
@@ -2433,7 +2434,7 @@ bool CSSStyleSelector::determineStylesheetSelectorScopes(
   for (size_t i = 0; i < size; i++) {
     CSSRule* rule = stylesheet->item(i);
     if (rule->isStyleRule()) {
-      CSSStyleRule* styleRule = static_cast<CSSStyleRule*>(rule);
+      StyleRule* styleRule = static_cast<CSSStyleRule*>(rule)->styleRule();
       if (!SelectorChecker::determineSelectorScopes(styleRule->selectorList(),
                                                     idScopes, classScopes))
         return false;
@@ -2515,7 +2516,7 @@ static inline bool containsUncommonAttributeSelector(
   return false;
 }
 
-RuleData::RuleData(CSSStyleRule* rule,
+RuleData::RuleData(StyleRule* rule,
                    CSSSelector* selector,
                    unsigned position,
                    bool canUseFastCheckSelector)
@@ -2598,7 +2599,7 @@ void RuleSet::addToRuleSet(AtomicStringImpl* key,
   rules->append(ruleData);
 }
 
-void RuleSet::addRule(CSSStyleRule* rule,
+void RuleSet::addRule(StyleRule* rule,
                       CSSSelector* selector,
                       bool canUseFastCheckSelector) {
   RuleData ruleData(rule, selector, m_ruleCount++, canUseFastCheckSelector);
@@ -2660,7 +2661,7 @@ void RuleSet::addRegionRule(WebKitCSSRegionRule* rule) {
     CSSRule* regionStylingRule = regionStylingRules->item(i);
     if (regionStylingRule->isStyleRule())
       regionRuleSet->addStyleRule(
-          static_cast<CSSStyleRule*>(regionStylingRule));
+          static_cast<CSSStyleRule*>(regionStylingRule)->styleRule());
   }
 
   m_regionSelectorsAndRuleSets.append(
@@ -2683,7 +2684,7 @@ void RuleSet::addRulesFromSheet(CSSStyleSheet* sheet,
   for (int i = 0; i < len; i++) {
     CSSRule* rule = sheet->item(i);
     if (rule->isStyleRule())
-      addStyleRule(static_cast<CSSStyleRule*>(rule), !scope);
+      addStyleRule(static_cast<CSSStyleRule*>(rule)->styleRule(), !scope);
     else if (rule->isPageRule())
       addPageRule(static_cast<CSSPageRule*>(rule));
     else if (rule->isImportRule()) {
@@ -2700,7 +2701,8 @@ void RuleSet::addRulesFromSheet(CSSStyleSheet* sheet,
         for (unsigned j = 0; j < rules->length(); j++) {
           CSSRule* childItem = rules->item(j);
           if (childItem->isStyleRule())
-            addStyleRule(static_cast<CSSStyleRule*>(childItem), !scope);
+            addStyleRule(static_cast<CSSStyleRule*>(childItem)->styleRule(),
+                         !scope);
           else if (childItem->isPageRule())
             addPageRule(static_cast<CSSPageRule*>(childItem));
           else if (childItem->isFontFaceRule() && styleSelector) {
@@ -2752,7 +2754,7 @@ void RuleSet::addRulesFromSheet(CSSStyleSheet* sheet,
     shrinkToFit();
 }
 
-void RuleSet::addStyleRule(CSSStyleRule* rule, bool canUseFastCheckSelector) {
+void RuleSet::addStyleRule(StyleRule* rule, bool canUseFastCheckSelector) {
   for (CSSSelector* s = rule->selectorList().first(); s;
        s = CSSSelectorList::next(s))
     addRule(rule, s, canUseFastCheckSelector);
@@ -2845,13 +2847,13 @@ static inline bool isInsideRegionRule(CSSRule* rule) {
 
 template <bool applyFirst>
 void CSSStyleSelector::applyProperties(const StylePropertySet* properties,
-                                       CSSStyleRule* rule,
+                                       StyleRule* rule,
                                        bool isImportant,
                                        bool inheritedOnly) {
   InspectorInstrumentationCookie cookie =
       InspectorInstrumentation::willProcessRule(document(), rule);
   bool styleDeclarationInsideRegionRule =
-      m_regionForStyling && isInsideRegionRule(rule);
+      m_regionForStyling && isInsideRegionRule(rule->ensureCSSStyleRule());
 
   unsigned propertyCount = properties->propertyCount();
   for (unsigned i = 0; i < propertyCount; ++i) {

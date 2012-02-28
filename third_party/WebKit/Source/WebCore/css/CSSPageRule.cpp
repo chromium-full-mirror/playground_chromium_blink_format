@@ -30,10 +30,8 @@
 
 namespace WebCore {
 
-CSSPageRule::CSSPageRule(CSSStyleSheet* parent, int sourceLine)
-    : CSSRule(parent, CSSRule::PAGE_RULE) {
-  setSourceLine(sourceLine);
-}
+CSSPageRule::CSSPageRule(CSSStyleSheet* parent)
+    : CSSRule(parent, CSSRule::PAGE_RULE) {}
 
 CSSPageRule::~CSSPageRule() {
   m_style->clearParentRule(this);
