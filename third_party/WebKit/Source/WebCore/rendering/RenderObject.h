@@ -763,12 +763,17 @@ class RenderObject : public CachedImageClient {
                                 bool* wasFixed = 0) const {
     return localToContainerQuad(quad, 0, fixed, wasFixed);
   }
+
   // Convert a local quad into the coordinate system of container, taking
   // transforms into account.
   FloatQuad localToContainerQuad(const FloatQuad&,
                                  RenderBoxModelObject* repaintContainer,
                                  bool fixed = false,
                                  bool* wasFixed = 0) const;
+  FloatPoint localToContainerPoint(const FloatPoint&,
+                                   RenderBoxModelObject* repaintContainer,
+                                   bool fixed = false,
+                                   bool* wasFixed = 0) const;
 
   // Return the offset from the container() renderer (excluding transforms). In
   // multi-column layout,
