@@ -63,7 +63,6 @@ class QtWebContext : public RefCounted<QtWebContext> {
  private:
   explicit QtWebContext(WebContext*);
 
-  void initialize();
   void initializeContextInjectedBundleClient();
 
   static void didReceiveMessageFromInjectedBundle(WKContextRef,
