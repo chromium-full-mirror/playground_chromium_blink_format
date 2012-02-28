@@ -39,11 +39,6 @@ class RenderMathMLSubSup : public RenderMathMLBlock {
 
   virtual RenderMathMLOperator* unembellishedOperator();
   virtual void stretchToHeight(int pixelHeight);
-  virtual LayoutUnit baselinePosition(
-      FontBaseline,
-      bool firstLine,
-      LineDirectionMode,
-      LinePositionMode = PositionOnContainingLine) const;
 
  protected:
   virtual void layout();
