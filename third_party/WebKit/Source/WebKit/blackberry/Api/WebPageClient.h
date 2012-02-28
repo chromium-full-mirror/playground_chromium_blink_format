@@ -69,42 +69,6 @@ class BLACKBERRY_EXPORT WebPageClient {
     FlagWindowDefault = 0xFFFFFFFF,
   };
 
-  enum FocusType {
-    FocusUnknown = 0,
-    FocusNone,
-    FocusCanvas,
-    FocusImage,
-    FocusInputButton,
-    FocusInputCheckBox,
-    FocusInputColor,
-    FocusInputDate,
-    FocusInputDateTime,
-    FocusInputDateTimeLocal,
-    FocusInputEmail,
-    FocusInputFile,
-    FocusInputImage,
-    FocusInputMonth,
-    FocusInputNumber,
-    FocusInputPassword,
-    FocusInputRadio,
-    FocusInputRange,
-    FocusInputReset,
-    FocusInputSearch,
-    FocusInputSubmit,
-    FocusInputTelephone,
-    FocusInputText,
-    FocusInputTime,
-    FocusInputURL,
-    FocusInputWeek,
-    FocusInputUnknown,
-    FocusLink,
-    FocusObject,
-    FocusSelect,
-    FocusSVGElement,
-    FocusTextArea,
-    FocusVideo,
-  };
-
   enum AlertType {
     MediaOK = 0,
     MediaDecodeError,
@@ -220,7 +184,6 @@ class BLACKBERRY_EXPORT WebPageClient {
                                 bool hideAfterScroll) = 0;
   virtual void hideTapHighlight() = 0;
 
-  virtual void focusChanged(FocusType, int elementId) = 0;
   virtual void inputFocusGained(Platform::BlackBerryInputType,
                                 int inputStyle,
                                 bool waitForExplicitKeyboardShowCall) = 0;
