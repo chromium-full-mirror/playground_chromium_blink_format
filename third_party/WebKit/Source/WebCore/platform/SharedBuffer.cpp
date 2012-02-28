@@ -56,10 +56,20 @@ static inline void freeSegment(char* p) {
 SharedBuffer::SharedBuffer() : m_size(0) {}
 
 SharedBuffer::SharedBuffer(const char* data, int size) : m_size(0) {
+  // FIXME: Use unsigned consistently, and check for invalid casts when calling
+  // into SharedBuffer from other code.
+  if (size < 0)
+    CRASH();
+
   append(data, size);
 }
 
 SharedBuffer::SharedBuffer(const unsigned char* data, int size) : m_size(0) {
+  // FIXME: Use unsigned consistently, and check for invalid casts when calling
+  // into SharedBuffer from other code.
+  if (size < 0)
+    CRASH();
+
   append(reinterpret_cast<const char*>(data), size);
 }
 
