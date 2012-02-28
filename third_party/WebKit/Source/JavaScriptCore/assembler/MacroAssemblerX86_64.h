@@ -35,9 +35,6 @@
 namespace JSC {
 
 class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
- protected:
-  static const X86Registers::RegisterID scratchRegister = X86Registers::r11;
-
  public:
   static const Scale ScalePtr = TimesEight;
 
@@ -83,11 +80,6 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
     }
   }
 
-  void loadDouble(const void* address, FPRegisterID dest) {
-    move(TrustedImmPtr(address), scratchRegister);
-    loadDouble(scratchRegister, dest);
-  }
-
   void addDouble(AbsoluteAddress address, FPRegisterID dest) {
     move(TrustedImmPtr(address.m_ptr), scratchRegister);
     m_assembler.addsd_mr(0, scratchRegister, dest);
@@ -96,13 +88,6 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
   void convertInt32ToDouble(TrustedImm32 imm, FPRegisterID dest) {
     move(imm, scratchRegister);
     m_assembler.cvtsi2sd_rr(scratchRegister, dest);
-  }
-
-  void absDouble(FPRegisterID src, FPRegisterID dst) {
-    ASSERT(src != dst);
-    static const double negativeZeroConstant = -0.0;
-    loadDouble(&negativeZeroConstant, dst);
-    m_assembler.andnpd_rr(src, dst);
   }
 
   void store32(TrustedImm32 imm, void* address) {

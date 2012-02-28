@@ -251,9 +251,6 @@ void JIT::privateCompileMainPass() {
       DEFINE_UNARY_OP(op_is_object)
       DEFINE_UNARY_OP(op_is_string)
       DEFINE_UNARY_OP(op_is_undefined)
-#if USE(JSVALUE64)
-      DEFINE_UNARY_OP(op_negate)
-#endif
       DEFINE_UNARY_OP(op_typeof)
 
       DEFINE_OP(op_add)
@@ -317,9 +314,7 @@ void JIT::privateCompileMainPass() {
       DEFINE_OP(op_mod)
       DEFINE_OP(op_mov)
       DEFINE_OP(op_mul)
-#if USE(JSVALUE32_64)
       DEFINE_OP(op_negate)
-#endif
       DEFINE_OP(op_neq)
       DEFINE_OP(op_neq_null)
       DEFINE_OP(op_new_array)
@@ -495,9 +490,7 @@ void JIT::privateCompileSlowCases() {
       DEFINE_SLOWCASE_OP(op_method_check)
       DEFINE_SLOWCASE_OP(op_mod)
       DEFINE_SLOWCASE_OP(op_mul)
-#if USE(JSVALUE32_64)
       DEFINE_SLOWCASE_OP(op_negate)
-#endif
       DEFINE_SLOWCASE_OP(op_neq)
       DEFINE_SLOWCASE_OP(op_new_array)
       DEFINE_SLOWCASE_OP(op_new_object)

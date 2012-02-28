@@ -604,6 +604,7 @@ class CSEPhase : public Phase {
       case BitURShift:
       case ArithAdd:
       case ArithSub:
+      case ArithNegate:
       case ArithMul:
       case ArithMod:
       case ArithDiv:

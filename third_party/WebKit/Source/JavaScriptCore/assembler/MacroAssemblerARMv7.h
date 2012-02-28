@@ -817,6 +817,10 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.vabs(dest, src);
   }
 
+  void negateDouble(FPRegisterID src, FPRegisterID dest) {
+    m_assembler.vneg(dest, src);
+  }
+
   void convertInt32ToDouble(RegisterID src, FPRegisterID dest) {
     m_assembler.vmov(fpTempRegisterAsSingle(), src);
     m_assembler.vcvt_signedToFloatingPoint(dest, fpTempRegisterAsSingle());
@@ -1328,6 +1332,12 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
                    RegisterID dest) {
     move(imm, dataTempRegister);
     return branchMul32(cond, dataTempRegister, src, dest);
+  }
+
+  Jump branchNeg32(ResultCondition cond, RegisterID srcDest) {
+    ARMThumbImmediate zero = ARMThumbImmediate::makeUInt12(0);
+    m_assembler.sub_S(srcDest, zero, srcDest);
+    return Jump(makeBranch(cond));
   }
 
   Jump branchOr32(ResultCondition cond, RegisterID src, RegisterID dest) {
