@@ -133,8 +133,10 @@ QtViewportInteractionEngine::QtViewportInteractionEngine(
           Qt::DirectConnection);
   connect(m_content, SIGNAL(heightChanged()), SLOT(itemSizeChanged()),
           Qt::DirectConnection);
-  connect(m_flickProvider, SIGNAL(movingChanged()),
-          SLOT(flickableMovingStateChanged()), Qt::DirectConnection);
+  connect(m_flickProvider, SIGNAL(movementStarted()),
+          SLOT(flickableMoveStarted()), Qt::DirectConnection);
+  connect(m_flickProvider, SIGNAL(movementEnded()), SLOT(flickableMoveEnded()),
+          Qt::DirectConnection);
 
   connect(m_scaleAnimation, SIGNAL(valueChanged(QVariant)),
           SLOT(scaleAnimationValueChanged(QVariant)), Qt::DirectConnection);
@@ -198,16 +200,8 @@ bool QtViewportInteractionEngine::animateItemRectVisible(
   return true;
 }
 
-void QtViewportInteractionEngine::flickableMovingStateChanged() {
-  if (m_flickProvider->isMoving()) {
-    if (m_scrollUpdateDeferrer)
-      return;  // We get the isMoving() signal multiple times.
-    panMoveStarted();
-  } else
-    panMoveEnded();
-}
-
-void QtViewportInteractionEngine::panMoveStarted() {
+void QtViewportInteractionEngine::flickableMoveStarted() {
+  Q_ASSERT(m_flickProvider->isMoving());
   m_scrollUpdateDeferrer = adoptPtr(new ViewportUpdateDeferrer(this));
 
   m_lastScrollPosition = m_flickProvider->contentPos();
@@ -217,7 +211,8 @@ void QtViewportInteractionEngine::panMoveStarted() {
           SLOT(flickableMovingPositionUpdate()));
 }
 
-void QtViewportInteractionEngine::panMoveEnded() {
+void QtViewportInteractionEngine::flickableMoveEnded() {
+  Q_ASSERT(!m_flickProvider->isMoving());
   // This method is called on the end of the pan or pan kinetic animation.
   m_scrollUpdateDeferrer.clear();
 

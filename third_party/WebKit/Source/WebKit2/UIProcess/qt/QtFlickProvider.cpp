@@ -105,7 +105,9 @@ QtFlickProvider::QtFlickProvider(QQuickWebView* viewItem,
   pageItem->setParentItem(m_contentItem);
 
   // Propagate flickable signals.
-  connect(m_flickable, SIGNAL(movingChanged()), SIGNAL(movingChanged()),
+  connect(m_flickable, SIGNAL(movementStarted()), SIGNAL(movementStarted()),
+          Qt::DirectConnection);
+  connect(m_flickable, SIGNAL(movementEnded()), SIGNAL(movementEnded()),
           Qt::DirectConnection);
   connect(m_flickable, SIGNAL(flickingChanged()), SIGNAL(flickingChanged()),
           Qt::DirectConnection);

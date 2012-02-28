@@ -72,7 +72,8 @@ class QtFlickProvider : public QObject {
   void contentHeightChanged();
   void contentXChanged();
   void contentYChanged();
-  void movingChanged();
+  void movementStarted();
+  void movementEnded();
   void flickingChanged();
   void draggingChanged();
 
