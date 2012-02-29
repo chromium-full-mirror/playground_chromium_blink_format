@@ -210,11 +210,6 @@ void InlineBox::paint(PaintInfo& paintInfo,
        paintInfo.phase != PaintPhaseSelection))
     return;
 
-  if (Frame* frame = renderer()->frame()) {
-    if (Page* page = frame->page())
-      page->addRelevantRepaintedObject(renderer(), paintInfo.rect);
-  }
-
   LayoutPoint childPoint = paintOffset;
   if (parent()
           ->renderer()

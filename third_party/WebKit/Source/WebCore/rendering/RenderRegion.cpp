@@ -151,11 +151,6 @@ void RenderRegion::paintReplaced(PaintInfo& paintInfo,
   if (!m_flowThread || !isValid())
     return;
 
-  if (Frame* frame = this->frame()) {
-    if (Page* page = frame->page())
-      page->addRelevantRepaintedObject(this, paintInfo.rect);
-  }
-
   setRegionBoxesRegionStyle();
   m_flowThread->paintIntoRegion(
       paintInfo, this,
