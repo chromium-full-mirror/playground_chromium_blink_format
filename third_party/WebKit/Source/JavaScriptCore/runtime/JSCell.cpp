@@ -98,6 +98,10 @@ void JSCell::put(JSCell* cell,
                  const Identifier& identifier,
                  JSValue value,
                  PutPropertySlot& slot) {
+  if (cell->isString()) {
+    JSValue(cell).putToPrimitive(exec, identifier, value, slot);
+    return;
+  }
   JSObject* thisObject = cell->toObject(exec, exec->lexicalGlobalObject());
   thisObject->methodTable()->put(thisObject, exec, identifier, value, slot);
 }

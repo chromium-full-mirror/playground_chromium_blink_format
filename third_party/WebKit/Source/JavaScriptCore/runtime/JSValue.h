@@ -226,6 +226,10 @@ class JSValue {
            const Identifier& propertyName,
            JSValue,
            PutPropertySlot&);
+  void putToPrimitive(ExecState*,
+                      const Identifier& propertyName,
+                      JSValue,
+                      PutPropertySlot&);
   void put(ExecState*, unsigned propertyName, JSValue);
 
   JSObject* toThisObject(ExecState*) const;

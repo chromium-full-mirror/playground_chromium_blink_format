@@ -133,11 +133,6 @@ bool JSObject::getOwnPropertySlotByIndex(JSCell* cell,
       thisObject, exec, Identifier::from(exec, propertyName), slot);
 }
 
-static void throwSetterError(ExecState* exec) {
-  throwError(
-      exec, createTypeError(exec, "setting a property that has only a getter"));
-}
-
 // ECMA 8.6.2.2
 void JSObject::put(JSCell* cell,
                    ExecState* exec,
@@ -185,7 +180,9 @@ void JSObject::put(JSCell* cell,
         JSObject* setterFunc = asGetterSetter(gs)->setter();
         if (!setterFunc) {
           if (slot.isStrictMode())
-            throwSetterError(exec);
+            throwError(exec,
+                       createTypeError(
+                           exec, "setting a property that has only a getter"));
           return;
         }
 

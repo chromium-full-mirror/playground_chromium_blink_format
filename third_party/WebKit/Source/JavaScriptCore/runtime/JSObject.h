@@ -997,8 +997,7 @@ inline void JSValue::put(ExecState* exec,
                          JSValue value,
                          PutPropertySlot& slot) {
   if (UNLIKELY(!isCell())) {
-    JSObject* thisObject = synthesizeObject(exec);
-    thisObject->methodTable()->put(thisObject, exec, propertyName, value, slot);
+    putToPrimitive(exec, propertyName, value, slot);
     return;
   }
   asCell()->methodTable()->put(asCell(), exec, propertyName, value, slot);
