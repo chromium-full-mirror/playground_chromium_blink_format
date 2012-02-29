@@ -74,16 +74,15 @@ PassRefPtr<DocumentFragment> fragmentFromCFHTML(Document*,
 
 String getURL(IDataObject*,
               DragData::FilenameConversionPolicy,
-              bool& success,
               String* title = 0);
 String getURL(const DragDataMap*,
               DragData::FilenameConversionPolicy,
               String* title = 0);
-String getPlainText(IDataObject*, bool& success);
+String getPlainText(IDataObject*);
 String getPlainText(const DragDataMap*);
-String getTextHTML(IDataObject*, bool& success);
+String getTextHTML(IDataObject*);
 String getTextHTML(const DragDataMap*);
-String getCFHTML(IDataObject*, bool& success);
+String getCFHTML(IDataObject*);
 String getCFHTML(const DragDataMap*);
 
 void getClipboardData(IDataObject*,

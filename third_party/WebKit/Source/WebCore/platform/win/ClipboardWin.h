@@ -67,7 +67,7 @@ class ClipboardWin : public Clipboard, public CachedImageClient {
 
   void clearData(const String& type);
   void clearAllData();
-  String getData(const String& type, bool& success) const;
+  String getData(const String& type) const;
   bool setData(const String& type, const String& data);
 
   // extensions beyond IE's API

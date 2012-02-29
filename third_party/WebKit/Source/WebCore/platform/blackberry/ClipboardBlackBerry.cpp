@@ -53,8 +53,7 @@ void ClipboardBlackBerry::clearAllData() {
   BlackBerry::Platform::Clipboard::clearClipboard();
 }
 
-String ClipboardBlackBerry::getData(const String& type, bool& success) const {
-  success = true;
+String ClipboardBlackBerry::getData(const String& type) const {
   return String::fromUTF8(
       BlackBerry::Platform::Clipboard::readClipboardByType(type.utf8().data())
           .c_str());

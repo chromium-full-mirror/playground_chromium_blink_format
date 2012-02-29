@@ -103,9 +103,8 @@ void DragData::getDragFileContentData(int size, void* dataBlob) {
 String DragData::asURL(Frame*,
                        FilenameConversionPolicy filenamePolicy,
                        String* title) const {
-  bool success;
   return (m_platformDragData)
-             ? getURL(m_platformDragData, filenamePolicy, success, title)
+             ? getURL(m_platformDragData, filenamePolicy, title)
              : getURL(&m_dragDataMap, filenamePolicy, title);
 }
 
@@ -157,8 +156,7 @@ bool DragData::containsPlainText() const {
 }
 
 String DragData::asPlainText(Frame*) const {
-  bool success;
-  return (m_platformDragData) ? getPlainText(m_platformDragData, success)
+  return (m_platformDragData) ? getPlainText(m_platformDragData)
                               : getPlainText(&m_dragDataMap);
 }
 
