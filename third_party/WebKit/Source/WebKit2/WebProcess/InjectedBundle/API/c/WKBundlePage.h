@@ -158,6 +158,10 @@ typedef void (*WKBundlePageDidFirstVisuallyNonEmptyLayoutForFrameCallback)(
     WKBundleFrameRef frame,
     WKTypeRef* userData,
     const void* clientInfo);
+typedef void (*WKBundlePageDidNewFirstVisuallyNonEmptyLayoutCallback)(
+    WKBundlePageRef page,
+    WKTypeRef* userData,
+    const void* clientInfo);
 typedef void (*WKBundlePageDidLayoutForFrameCallback)(WKBundlePageRef page,
                                                       WKBundleFrameRef frame,
                                                       const void* clientInfo);
@@ -219,6 +223,8 @@ struct WKBundlePageLoaderClient {
 
   // Version 1.
   WKBundlePageDidLayoutForFrameCallback didLayoutForFrame;
+  WKBundlePageDidNewFirstVisuallyNonEmptyLayoutCallback
+      didNewFirstVisuallyNonEmptyLayout;
   WKBundlePageDidDetectXSSForFrameCallback didDetectXSSForFrame;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;

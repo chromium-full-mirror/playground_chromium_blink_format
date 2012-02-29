@@ -247,6 +247,18 @@ void InjectedBundlePageLoaderClient::didLayoutForFrame(WebPage* page,
   m_client.didLayoutForFrame(toAPI(page), toAPI(frame), m_client.clientInfo);
 }
 
+void InjectedBundlePageLoaderClient::didNewFirstVisuallyNonEmptyLayout(
+    WebPage* page,
+    RefPtr<APIObject>& userData) {
+  if (!m_client.didNewFirstVisuallyNonEmptyLayout)
+    return;
+
+  WKTypeRef userDataToPass = 0;
+  m_client.didNewFirstVisuallyNonEmptyLayout(toAPI(page), &userDataToPass,
+                                             m_client.clientInfo);
+  userData = adoptRef(toImpl(userDataToPass));
+}
+
 void InjectedBundlePageLoaderClient::didClearWindowObjectForFrame(
     WebPage* page,
     WebFrame* frame,

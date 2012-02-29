@@ -93,6 +93,8 @@ class InjectedBundlePageLoaderClient
                                               WebFrame*,
                                               RefPtr<APIObject>& userData);
   void didLayoutForFrame(WebPage*, WebFrame*);
+  void didNewFirstVisuallyNonEmptyLayout(WebPage*,
+                                         WTF::RefPtr<APIObject>& userData);
 
   void didClearWindowObjectForFrame(WebPage*,
                                     WebFrame*,
