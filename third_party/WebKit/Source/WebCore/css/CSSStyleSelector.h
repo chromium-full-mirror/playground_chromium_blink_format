@@ -354,7 +354,10 @@ class CSSStyleSelector {
 
     RefPtr<StylePropertySet> properties;
     union {
-      unsigned linkMatchType;
+      struct {
+        unsigned linkMatchType : 2;
+        unsigned isInRegionRule : 1;
+      };
       // Used to make sure all memory is zero-initialized since we compute the
       // hash over the bytes of this object.
       void* possiblyPaddedMember;
@@ -380,7 +383,8 @@ class CSSStyleSelector {
       MatchResult&,
       StylePropertySet* properties,
       StyleRule* = 0,
-      unsigned linkMatchType = SelectorChecker::MatchAll);
+      unsigned linkMatchType = SelectorChecker::MatchAll,
+      bool inRegionRule = false);
 
   void matchAllRules(MatchResult&);
   void matchUARules(MatchResult&);
@@ -417,7 +421,8 @@ class CSSStyleSelector {
   void applyProperties(const StylePropertySet* properties,
                        StyleRule*,
                        bool isImportant,
-                       bool inheritedOnly);
+                       bool inheritedOnly,
+                       bool filterRegionProperties);
 
   static bool isValidRegionStyleProperty(int id);
 
