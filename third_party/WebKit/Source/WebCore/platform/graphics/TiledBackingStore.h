@@ -132,6 +132,8 @@ class TiledBackingStore {
   FloatPoint m_visibleRectTrajectoryVector;
 
   IntRect m_previousVisibleRect;
+  IntSize m_previousContentsSize;
+
   float m_contentsScale;
   float m_pendingScale;
 

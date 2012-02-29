@@ -244,14 +244,20 @@ void TiledBackingStore::createTiles() {
   if (m_contentsFrozen)
     return;
 
-  IntRect visibleRect = visibleContentsRect();
+  const IntRect visibleRect = visibleContentsRect();
   m_previousVisibleRect = visibleRect;
 
   if (visibleRect.isEmpty())
     return;
 
   // Resize tiles on edges in case the contents size has changed.
-  bool didResizeTiles = resizeEdgeTiles();
+  bool didResizeTiles = false;
+  const IntSize contentsSize = contentsRect().size();
+
+  if (contentsSize != m_previousContentsSize) {
+    m_previousContentsSize = contentsSize;
+    didResizeTiles = resizeEdgeTiles();
+  }
 
   IntRect keepRect;
   IntRect coverRect;
