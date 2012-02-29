@@ -119,7 +119,7 @@ class SharedSymbolTable : public SymbolTable,
   }
 
  private:
-  SharedSymbolTable() { deprecatedTurnOffVerifier(); }
+  SharedSymbolTable() { turnOffVerifier(); }
 };
 
 }  // namespace JSC
