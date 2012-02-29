@@ -1155,9 +1155,7 @@ void RenderTableSection::paintObject(PaintInfo& paintInfo,
       localRepaintRect.setX(width() - localRepaintRect.maxX());
   }
 
-  // FIXME: Why do we double the outline size?
-  LayoutUnit outlineSize = 2 * maximalOutlineSize(paintPhase);
-  localRepaintRect.inflate(outlineSize);
+  localRepaintRect.inflate(maximalOutlineSize(paintPhase));
 
   CellSpan dirtiedRows = this->dirtiedRows(localRepaintRect);
   CellSpan dirtiedColumns = this->dirtiedColumns(localRepaintRect);

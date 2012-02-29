@@ -206,12 +206,14 @@ bool RenderReplaced::shouldPaint(PaintInfo& paintInfo,
     bottom = max(selBottom, bottom);
   }
 
-  LayoutUnit os = 2 * maximalOutlineSize(paintInfo.phase);
+  LayoutRect localRepaintRect = paintInfo.rect;
+  localRepaintRect.inflate(maximalOutlineSize(paintInfo.phase));
   if (adjustedPaintOffset.x() + minXVisualOverflow() >=
-          paintInfo.rect.maxX() + os ||
-      adjustedPaintOffset.x() + maxXVisualOverflow() <= paintInfo.rect.x() - os)
+          localRepaintRect.maxX() ||
+      adjustedPaintOffset.x() + maxXVisualOverflow() <= localRepaintRect.x())
     return false;
-  if (top >= paintInfo.rect.maxY() + os || bottom <= paintInfo.rect.y() - os)
+
+  if (top >= localRepaintRect.maxY() || bottom <= localRepaintRect.y())
     return false;
 
   return true;
