@@ -161,6 +161,11 @@ class Path {
   void apply(void* info, PathApplierFunction) const;
   void transform(const AffineTransform&);
 
+  void addPathForRoundedRect(const FloatRect&,
+                             const FloatSize& topLeftRadius,
+                             const FloatSize& topRightRadius,
+                             const FloatSize& bottomLeftRadius,
+                             const FloatSize& bottomRightRadius);
   void addBeziersForRoundedRect(const FloatRect&,
                                 const FloatSize& topLeftRadius,
                                 const FloatSize& topRightRadius,

@@ -113,7 +113,7 @@ void Path::addRoundedRect(const FloatRect& rect,
   if (radius.height() > halfSize.height())
     radius.setHeight(halfSize.height());
 
-  addBeziersForRoundedRect(rect, radius, radius, radius, radius);
+  addPathForRoundedRect(rect, radius, radius, radius, radius);
 }
 
 void Path::addRoundedRect(const FloatRect& rect,
@@ -133,9 +133,20 @@ void Path::addRoundedRect(const FloatRect& rect,
     return;
   }
 
+  addPathForRoundedRect(rect, topLeftRadius, topRightRadius, bottomLeftRadius,
+                        bottomRightRadius);
+}
+
+#if !USE(CG)
+void Path::addPathForRoundedRect(const FloatRect& rect,
+                                 const FloatSize& topLeftRadius,
+                                 const FloatSize& topRightRadius,
+                                 const FloatSize& bottomLeftRadius,
+                                 const FloatSize& bottomRightRadius) {
   addBeziersForRoundedRect(rect, topLeftRadius, topRightRadius,
                            bottomLeftRadius, bottomRightRadius);
 }
+#endif
 
 // Approximation of control point positions on a bezier to simulate a quarter of
 // a circle.
