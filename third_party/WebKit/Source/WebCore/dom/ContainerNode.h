@@ -115,6 +115,14 @@ class ContainerNode : public Node {
                                Node* afterChange = 0,
                                int childCountDelta = 0);
 
+  void attachAsNode();
+  void attachChildren();
+  void attachChildrenIfNeeded();
+  void attachChildrenLazily();
+  void detachAsNode();
+  void detachChildren();
+  void detachChildrenIfNeeded();
+
  protected:
   ContainerNode(Document*, ConstructionType = CreateContainer);
 
@@ -162,6 +170,44 @@ void toContainerNode(const ContainerNode*);
 
 inline ContainerNode::ContainerNode(Document* document, ConstructionType type)
     : Node(document, type), m_firstChild(0), m_lastChild(0) {}
+
+inline void ContainerNode::attachAsNode() {
+  Node::attach();
+}
+
+inline void ContainerNode::attachChildren() {
+  for (Node* child = firstChild(); child; child = child->nextSibling())
+    child->attach();
+}
+
+inline void ContainerNode::attachChildrenIfNeeded() {
+  for (Node* child = firstChild(); child; child = child->nextSibling()) {
+    if (!child->attached())
+      child->attach();
+  }
+}
+
+inline void ContainerNode::attachChildrenLazily() {
+  for (Node* child = firstChild(); child; child = child->nextSibling())
+    if (!child->attached())
+      child->lazyAttach();
+}
+
+inline void ContainerNode::detachAsNode() {
+  Node::detach();
+}
+
+inline void ContainerNode::detachChildrenIfNeeded() {
+  for (Node* child = firstChild(); child; child = child->nextSibling()) {
+    if (child->attached())
+      child->detach();
+  }
+}
+
+inline void ContainerNode::detachChildren() {
+  for (Node* child = firstChild(); child; child = child->nextSibling())
+    child->detach();
+}
 
 inline unsigned Node::childNodeCount() const {
   if (!isContainerNode())
