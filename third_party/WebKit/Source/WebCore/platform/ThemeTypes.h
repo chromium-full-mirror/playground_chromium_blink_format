@@ -60,6 +60,8 @@ enum ControlPart {
   ListboxPart,
   ListItemPart,
   MediaFullscreenButtonPart,
+  MediaFullScreenVolumeSliderPart,
+  MediaFullScreenVolumeSliderThumbPart,
   MediaMuteButtonPart,
   MediaPlayButtonPart,
   MediaSeekBackButtonPart,

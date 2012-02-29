@@ -515,6 +515,16 @@ class RenderTheme : public RefCounted<RenderTheme> {
                                        const IntRect&) {
     return true;
   }
+  virtual bool paintMediaFullScreenVolumeSliderTrack(RenderObject*,
+                                                     const PaintInfo&,
+                                                     const IntRect&) {
+    return true;
+  }
+  virtual bool paintMediaFullScreenVolumeSliderThumb(RenderObject*,
+                                                     const PaintInfo&,
+                                                     const IntRect&) {
+    return true;
+  }
 
  public:
   // Methods for state querying

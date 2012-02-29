@@ -242,6 +242,12 @@ class RenderThemeMac : public RenderTheme {
   virtual bool paintMediaVolumeSliderThumb(RenderObject*,
                                            const PaintInfo&,
                                            const IntRect&);
+  virtual bool paintMediaFullScreenVolumeSliderTrack(RenderObject*,
+                                                     const PaintInfo&,
+                                                     const IntRect&) OVERRIDE;
+  virtual bool paintMediaFullScreenVolumeSliderThumb(RenderObject*,
+                                                     const PaintInfo&,
+                                                     const IntRect&) OVERRIDE;
 
   // Media controls
   virtual String extraMediaControlsStyleSheet();
