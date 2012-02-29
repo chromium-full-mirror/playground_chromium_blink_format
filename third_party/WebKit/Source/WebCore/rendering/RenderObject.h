@@ -293,8 +293,8 @@ class RenderObject : public CachedImageClient {
   virtual bool isBoxModelObject() const { return false; }
   virtual bool isCounter() const { return false; }
   virtual bool isQuote() const { return false; }
+
 #if ENABLE(DETAILS)
-  virtual bool isDetails() const { return false; }
   virtual bool isDetailsMarker() const { return false; }
 #endif
   virtual bool isEmbeddedObject() const { return false; }
@@ -332,9 +332,6 @@ class RenderObject : public CachedImageClient {
 
   virtual bool isSlider() const { return false; }
   virtual bool isSliderThumb() const { return false; }
-#if ENABLE(DETAILS)
-  virtual bool isSummary() const { return false; }
-#endif
   virtual bool isTable() const { return false; }
   virtual bool isTableCell() const { return false; }
   virtual bool isTableCol() const { return false; }
