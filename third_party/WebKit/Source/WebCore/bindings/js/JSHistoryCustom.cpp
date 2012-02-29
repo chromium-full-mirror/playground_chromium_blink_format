@@ -205,7 +205,7 @@ JSValue JSHistory::state(ExecState* exec) const {
 
 JSValue JSHistory::pushState(ExecState* exec) {
   RefPtr<SerializedScriptValue> historyState =
-      SerializedScriptValue::create(exec, exec->argument(0), 0);
+      SerializedScriptValue::create(exec, exec->argument(0), 0, 0);
   if (exec->hadException())
     return jsUndefined();
 
@@ -232,7 +232,7 @@ JSValue JSHistory::pushState(ExecState* exec) {
 
 JSValue JSHistory::replaceState(ExecState* exec) {
   RefPtr<SerializedScriptValue> historyState =
-      SerializedScriptValue::create(exec, exec->argument(0), 0);
+      SerializedScriptValue::create(exec, exec->argument(0), 0, 0);
   if (exec->hadException())
     return jsUndefined();
 

@@ -109,7 +109,7 @@ void JSDictionary::convertValue(ExecState* exec,
 void JSDictionary::convertValue(ExecState* exec,
                                 JSValue value,
                                 RefPtr<SerializedScriptValue>& result) {
-  result = SerializedScriptValue::create(exec, value, 0);
+  result = SerializedScriptValue::create(exec, value, 0, 0);
 }
 
 void JSDictionary::convertValue(ExecState*,
@@ -139,7 +139,8 @@ void JSDictionary::convertValue(ExecState*,
 void JSDictionary::convertValue(ExecState* exec,
                                 JSValue value,
                                 MessagePortArray& result) {
-  fillMessagePortArray(exec, value, result);
+  ArrayBufferArray arrayBuffers;
+  fillMessagePortArray(exec, value, result, arrayBuffers);
 }
 
 #if ENABLE(VIDEO_TRACK)

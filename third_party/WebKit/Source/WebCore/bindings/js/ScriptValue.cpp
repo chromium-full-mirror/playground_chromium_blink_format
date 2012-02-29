@@ -100,7 +100,7 @@ bool ScriptValue::isFunction() const {
 PassRefPtr<SerializedScriptValue> ScriptValue::serialize(
     ScriptState* scriptState,
     SerializationErrorMode throwExceptions) {
-  return SerializedScriptValue::create(scriptState, jsValue(), 0,
+  return SerializedScriptValue::create(scriptState, jsValue(), 0, 0,
                                        throwExceptions);
 }
 

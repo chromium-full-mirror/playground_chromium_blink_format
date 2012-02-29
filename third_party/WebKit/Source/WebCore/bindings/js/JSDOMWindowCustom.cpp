@@ -658,6 +658,7 @@ static JSValue handlePostMessage(DOMWindow* impl,
                                  ExecState* exec,
                                  bool doTransfer) {
   MessagePortArray messagePorts;
+  ArrayBufferArray arrayBuffers;
 
   // This function has variable arguments and can be:
   // Per current spec:
@@ -673,13 +674,14 @@ static JSValue handlePostMessage(DOMWindow* impl,
       transferablesArgIndex = 1;
     }
     fillMessagePortArray(exec, exec->argument(transferablesArgIndex),
-                         messagePorts);
+                         messagePorts, arrayBuffers);
   }
   if (exec->hadException())
     return jsUndefined();
 
   RefPtr<SerializedScriptValue> message = SerializedScriptValue::create(
-      exec, exec->argument(0), doTransfer ? &messagePorts : 0);
+      exec, exec->argument(0), doTransfer ? &messagePorts : 0,
+      doTransfer ? &arrayBuffers : 0);
 
   if (exec->hadException())
     return jsUndefined();
