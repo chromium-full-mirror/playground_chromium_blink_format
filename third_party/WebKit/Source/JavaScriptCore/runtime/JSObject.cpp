@@ -816,7 +816,8 @@ bool JSObject::defineOwnProperty(JSObject* object,
     if (!current.attributesEqual(descriptor)) {
       object->methodTable()->deleteProperty(object, exec, propertyName);
       return putDescriptor(exec, object, propertyName, descriptor,
-                           current.attributesWithOverride(descriptor), current);
+                           descriptor.attributesOverridingCurrent(current),
+                           current);
     }
     return true;
   }
@@ -833,7 +834,8 @@ bool JSObject::defineOwnProperty(JSObject* object,
     }
     object->methodTable()->deleteProperty(object, exec, propertyName);
     return putDescriptor(exec, object, propertyName, descriptor,
-                         current.attributesWithOverride(descriptor), current);
+                         descriptor.attributesOverridingCurrent(current),
+                         current);
   }
 
   // Changing the value and attributes of an existing property
@@ -864,7 +866,8 @@ bool JSObject::defineOwnProperty(JSObject* object,
       return true;
     object->methodTable()->deleteProperty(object, exec, propertyName);
     return putDescriptor(exec, object, propertyName, descriptor,
-                         current.attributesWithOverride(descriptor), current);
+                         descriptor.attributesOverridingCurrent(current),
+                         current);
   }
 
   // Changing the accessor functions of an existing accessor property
