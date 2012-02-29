@@ -41,6 +41,7 @@
 #include "InspectorConsoleAgent.h"
 #include "InspectorFrontend.h"
 #include "InspectorFrontendChannel.h"
+#include "InspectorProfilerAgent.h"
 #include "InspectorState.h"
 #include "InspectorStateClient.h"
 #include "InstrumentingAgents.h"
@@ -95,17 +96,21 @@ WorkerInspectorController::WorkerInspectorController(
       m_state(adoptPtr(new InspectorState(m_stateClient.get()))),
       m_instrumentingAgents(adoptPtr(new InstrumentingAgents())),
       m_injectedScriptManager(InjectedScriptManager::createForWorker()) {
-#if ENABLE(JAVASCRIPT_DEBUGGER)
-  m_debuggerAgent =
-      WorkerDebuggerAgent::create(m_instrumentingAgents.get(), m_state.get(),
-                                  workerContext, m_injectedScriptManager.get());
-#endif
   m_runtimeAgent =
       WorkerRuntimeAgent::create(m_instrumentingAgents.get(), m_state.get(),
                                  m_injectedScriptManager.get(), workerContext);
   m_consoleAgent =
       WorkerConsoleAgent::create(m_instrumentingAgents.get(), m_state.get(),
                                  m_injectedScriptManager.get());
+
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+  m_debuggerAgent =
+      WorkerDebuggerAgent::create(m_instrumentingAgents.get(), m_state.get(),
+                                  workerContext, m_injectedScriptManager.get());
+  m_profilerAgent = InspectorProfilerAgent::create(
+      m_instrumentingAgents.get(), m_consoleAgent.get(), workerContext,
+      m_state.get(), m_injectedScriptManager.get());
+#endif
 
   m_injectedScriptManager->injectedScriptHost()->init(0, 0
 #if ENABLE(SQL_DATABASE)
@@ -134,11 +139,13 @@ void WorkerInspectorController::connectFrontend() {
   m_consoleAgent->registerInDispatcher(m_backendDispatcher.get());
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   m_debuggerAgent->registerInDispatcher(m_backendDispatcher.get());
+  m_profilerAgent->registerInDispatcher(m_backendDispatcher.get());
 #endif
   m_runtimeAgent->registerInDispatcher(m_backendDispatcher.get());
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   m_debuggerAgent->setFrontend(m_frontend.get());
+  m_profilerAgent->setFrontend(m_frontend.get());
 #endif
   m_consoleAgent->setFrontend(m_frontend.get());
 }
@@ -153,6 +160,7 @@ void WorkerInspectorController::disconnectFrontend() {
   m_state->mute();
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   m_debuggerAgent->clearFrontend();
+  m_profilerAgent->clearFrontend();
 #endif
   m_consoleAgent->clearFrontend();
 
@@ -168,6 +176,7 @@ void WorkerInspectorController::restoreInspectorStateFromCookie(
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   m_debuggerAgent->restore();
+  m_profilerAgent->restore();
 #endif
   m_consoleAgent->restore();
 }
