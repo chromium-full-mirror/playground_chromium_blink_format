@@ -33,15 +33,14 @@
 #include "GraphicsContext.h"
 #include "Page.h"
 #include "PlatformMouseEvent.h"
-#include "Scrollbar.h"
-#include "ScrollableArea.h"
+#include "ScrollbarThemeClient.h"
 #include "Settings.h"
 
 using namespace std;
 
 namespace WebCore {
 
-bool ScrollbarThemeComposite::paint(Scrollbar* scrollbar,
+bool ScrollbarThemeComposite::paint(ScrollbarThemeClient* scrollbar,
                                     GraphicsContext* graphicsContext,
                                     const IntRect& damageRect) {
   // Create the ScrollbarControlPartMask based on the damageRect
@@ -126,7 +125,7 @@ bool ScrollbarThemeComposite::paint(Scrollbar* scrollbar,
   return true;
 }
 
-ScrollbarPart ScrollbarThemeComposite::hitTest(Scrollbar* scrollbar,
+ScrollbarPart ScrollbarThemeComposite::hitTest(ScrollbarThemeClient* scrollbar,
                                                const PlatformMouseEvent& evt) {
   ScrollbarPart result = NoPart;
   if (!scrollbar->enabled())
@@ -169,7 +168,7 @@ ScrollbarPart ScrollbarThemeComposite::hitTest(Scrollbar* scrollbar,
   return result;
 }
 
-void ScrollbarThemeComposite::invalidatePart(Scrollbar* scrollbar,
+void ScrollbarThemeComposite::invalidatePart(ScrollbarThemeClient* scrollbar,
                                              ScrollbarPart part) {
   if (part == NoPart)
     return;
@@ -210,7 +209,7 @@ void ScrollbarThemeComposite::invalidatePart(Scrollbar* scrollbar,
   scrollbar->invalidateRect(result);
 }
 
-void ScrollbarThemeComposite::splitTrack(Scrollbar* scrollbar,
+void ScrollbarThemeComposite::splitTrack(ScrollbarThemeClient* scrollbar,
                                          const IntRect& unconstrainedTrackRect,
                                          IntRect& beforeThumbRect,
                                          IntRect& thumbRect,
@@ -248,7 +247,7 @@ void ScrollbarThemeComposite::splitTrack(Scrollbar* scrollbar,
 
 // Returns the size represented by track taking into account scrolling past
 // the end of the document.
-static float usedTotalSize(Scrollbar* scrollbar) {
+static float usedTotalSize(ScrollbarThemeClient* scrollbar) {
   float overhangAtStart = -scrollbar->currentPos();
   float overhangAtEnd = scrollbar->currentPos() + scrollbar->visibleSize() -
                         scrollbar->totalSize();
@@ -256,7 +255,7 @@ static float usedTotalSize(Scrollbar* scrollbar) {
   return scrollbar->totalSize() + overhang;
 }
 
-int ScrollbarThemeComposite::thumbPosition(Scrollbar* scrollbar) {
+int ScrollbarThemeComposite::thumbPosition(ScrollbarThemeClient* scrollbar) {
   if (scrollbar->enabled()) {
     float size = usedTotalSize(scrollbar) - scrollbar->visibleSize();
     // Avoid doing a floating point divide by zero and return 1 when
@@ -270,7 +269,7 @@ int ScrollbarThemeComposite::thumbPosition(Scrollbar* scrollbar) {
   return 0;
 }
 
-int ScrollbarThemeComposite::thumbLength(Scrollbar* scrollbar) {
+int ScrollbarThemeComposite::thumbLength(ScrollbarThemeClient* scrollbar) {
   if (!scrollbar->enabled())
     return 0;
 
@@ -284,11 +283,12 @@ int ScrollbarThemeComposite::thumbLength(Scrollbar* scrollbar) {
   return length;
 }
 
-int ScrollbarThemeComposite::minimumThumbLength(Scrollbar* scrollbar) {
+int ScrollbarThemeComposite::minimumThumbLength(
+    ScrollbarThemeClient* scrollbar) {
   return scrollbarThickness(scrollbar->controlSize());
 }
 
-int ScrollbarThemeComposite::trackPosition(Scrollbar* scrollbar) {
+int ScrollbarThemeComposite::trackPosition(ScrollbarThemeClient* scrollbar) {
   IntRect constrainedTrackRect =
       constrainTrackRectToTrackPieces(scrollbar, trackRect(scrollbar));
   return (scrollbar->orientation() == HorizontalScrollbar)
@@ -296,7 +296,7 @@ int ScrollbarThemeComposite::trackPosition(Scrollbar* scrollbar) {
              : constrainedTrackRect.y() - scrollbar->y();
 }
 
-int ScrollbarThemeComposite::trackLength(Scrollbar* scrollbar) {
+int ScrollbarThemeComposite::trackLength(ScrollbarThemeClient* scrollbar) {
   IntRect constrainedTrackRect =
       constrainTrackRectToTrackPieces(scrollbar, trackRect(scrollbar));
   return (scrollbar->orientation() == HorizontalScrollbar)

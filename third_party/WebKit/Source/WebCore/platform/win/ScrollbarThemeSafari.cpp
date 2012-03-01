@@ -110,7 +110,7 @@ int ScrollbarThemeSafari::scrollbarThickness(ScrollbarControlSize controlSize) {
   return cScrollbarThickness[controlSize];
 }
 
-bool ScrollbarThemeSafari::hasButtons(Scrollbar* scrollbar) {
+bool ScrollbarThemeSafari::hasButtons(ScrollbarThemeClient* scrollbar) {
   return scrollbar->enabled() &&
          (scrollbar->orientation() == HorizontalScrollbar
               ? scrollbar->width()
@@ -119,7 +119,7 @@ bool ScrollbarThemeSafari::hasButtons(Scrollbar* scrollbar) {
                   cButtonHitInset[scrollbar->controlSize()]);
 }
 
-bool ScrollbarThemeSafari::hasThumb(Scrollbar* scrollbar) {
+bool ScrollbarThemeSafari::hasThumb(ScrollbarThemeClient* scrollbar) {
   return scrollbar->enabled() &&
          (scrollbar->orientation() == HorizontalScrollbar
               ? scrollbar->width()
@@ -148,7 +148,7 @@ static IntRect buttonRepaintRect(const IntRect& buttonRect,
   return paintRect;
 }
 
-IntRect ScrollbarThemeSafari::backButtonRect(Scrollbar* scrollbar,
+IntRect ScrollbarThemeSafari::backButtonRect(ScrollbarThemeClient* scrollbar,
                                              ScrollbarPart part,
                                              bool painting) {
   IntRect result;
@@ -170,7 +170,7 @@ IntRect ScrollbarThemeSafari::backButtonRect(Scrollbar* scrollbar,
   return result;
 }
 
-IntRect ScrollbarThemeSafari::forwardButtonRect(Scrollbar* scrollbar,
+IntRect ScrollbarThemeSafari::forwardButtonRect(ScrollbarThemeClient* scrollbar,
                                                 ScrollbarPart part,
                                                 bool painting) {
   IntRect result;
@@ -208,7 +208,8 @@ static IntRect trackRepaintRect(const IntRect& trackRect,
   return paintRect;
 }
 
-IntRect ScrollbarThemeSafari::trackRect(Scrollbar* scrollbar, bool painting) {
+IntRect ScrollbarThemeSafari::trackRect(ScrollbarThemeClient* scrollbar,
+                                        bool painting) {
   if (painting || !hasButtons(scrollbar))
     return scrollbar->frameRect();
 
@@ -226,18 +227,18 @@ IntRect ScrollbarThemeSafari::trackRect(Scrollbar* scrollbar, bool painting) {
       scrollbar->height() - 2 * cButtonLength[scrollbar->controlSize()]);
 }
 
-int ScrollbarThemeSafari::minimumThumbLength(Scrollbar* scrollbar) {
+int ScrollbarThemeSafari::minimumThumbLength(ScrollbarThemeClient* scrollbar) {
   return cThumbMinLength[scrollbar->controlSize()];
 }
 
-bool ScrollbarThemeSafari::shouldCenterOnThumb(Scrollbar*,
+bool ScrollbarThemeSafari::shouldCenterOnThumb(ScrollbarThemeClient*,
                                                const PlatformMouseEvent& evt) {
   return evt.shiftKey() && evt.button() == LeftButton;
 }
 
 void ScrollbarThemeSafari::paintTrackBackground(
     GraphicsContext* graphicsContext,
-    Scrollbar* scrollbar,
+    ScrollbarThemeClient* scrollbar,
     const IntRect& trackRect) {
   if (!SafariThemeLibrary())
     return;
@@ -245,7 +246,7 @@ void ScrollbarThemeSafari::paintTrackBackground(
                            ? NSSmallControlSize
                            : NSRegularControlSize;
   ThemeControlState state = 0;
-  if (scrollbar->scrollableArea()->isActive())
+  if (scrollbar->isScrollableAreaActive())
     state |= ActiveState;
   if (hasButtons(scrollbar))
     state |= EnabledState;
@@ -256,7 +257,7 @@ void ScrollbarThemeSafari::paintTrackBackground(
 }
 
 void ScrollbarThemeSafari::paintButton(GraphicsContext* graphicsContext,
-                                       Scrollbar* scrollbar,
+                                       ScrollbarThemeClient* scrollbar,
                                        const IntRect& buttonRect,
                                        ScrollbarPart part) {
   if (!SafariThemeLibrary())
@@ -265,7 +266,7 @@ void ScrollbarThemeSafari::paintButton(GraphicsContext* graphicsContext,
                            ? NSSmallControlSize
                            : NSRegularControlSize;
   ThemeControlState state = 0;
-  if (scrollbar->scrollableArea()->isActive())
+  if (scrollbar->isScrollableAreaActive())
     state |= ActiveState;
   if (hasButtons(scrollbar))
     state |= EnabledState;
@@ -284,7 +285,7 @@ void ScrollbarThemeSafari::paintButton(GraphicsContext* graphicsContext,
 }
 
 void ScrollbarThemeSafari::paintThumb(GraphicsContext* graphicsContext,
-                                      Scrollbar* scrollbar,
+                                      ScrollbarThemeClient* scrollbar,
                                       const IntRect& thumbRect) {
   if (!SafariThemeLibrary())
     return;
@@ -292,7 +293,7 @@ void ScrollbarThemeSafari::paintThumb(GraphicsContext* graphicsContext,
                            ? NSSmallControlSize
                            : NSRegularControlSize;
   ThemeControlState state = 0;
-  if (scrollbar->scrollableArea()->isActive())
+  if (scrollbar->isScrollableAreaActive())
     state |= ActiveState;
   if (hasThumb(scrollbar))
     state |= EnabledState;

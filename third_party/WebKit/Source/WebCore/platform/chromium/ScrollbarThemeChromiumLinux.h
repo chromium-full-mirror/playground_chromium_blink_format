@@ -40,17 +40,20 @@ class ScrollbarThemeChromiumLinux : public ScrollbarThemeChromium {
 
  protected:
   virtual void paintTrackPiece(GraphicsContext*,
-                               Scrollbar*,
+                               ScrollbarThemeClient*,
                                const IntRect&,
                                ScrollbarPart);
   virtual void paintButton(GraphicsContext*,
-                           Scrollbar*,
+                           ScrollbarThemeClient*,
                            const IntRect&,
                            ScrollbarPart);
-  virtual void paintThumb(GraphicsContext*, Scrollbar*, const IntRect&);
-  virtual bool shouldCenterOnThumb(Scrollbar*, const PlatformMouseEvent&);
-  virtual IntSize buttonSize(Scrollbar*);
-  virtual int minimumThumbLength(Scrollbar*);
+  virtual void paintThumb(GraphicsContext*,
+                          ScrollbarThemeClient*,
+                          const IntRect&);
+  virtual bool shouldCenterOnThumb(ScrollbarThemeClient*,
+                                   const PlatformMouseEvent&);
+  virtual IntSize buttonSize(ScrollbarThemeClient*);
+  virtual int minimumThumbLength(ScrollbarThemeClient*);
 };
 }  // namespace WebCore
 

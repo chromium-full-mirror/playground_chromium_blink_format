@@ -50,10 +50,11 @@ int ScrollbarThemeChromiumLinux::scrollbarThickness(
   return scrollbarSize.width();
 }
 
-void ScrollbarThemeChromiumLinux::paintTrackPiece(GraphicsContext* gc,
-                                                  Scrollbar* scrollbar,
-                                                  const IntRect& rect,
-                                                  ScrollbarPart partType) {
+void ScrollbarThemeChromiumLinux::paintTrackPiece(
+    GraphicsContext* gc,
+    ScrollbarThemeClient* scrollbar,
+    const IntRect& rect,
+    ScrollbarPart partType) {
   PlatformSupport::ThemePaintState state = scrollbar->hoveredPart() == partType
                                                ? PlatformSupport::StateHover
                                                : PlatformSupport::StateNormal;
@@ -71,7 +72,7 @@ void ScrollbarThemeChromiumLinux::paintTrackPiece(GraphicsContext* gc,
 }
 
 void ScrollbarThemeChromiumLinux::paintButton(GraphicsContext* gc,
-                                              Scrollbar* scrollbar,
+                                              ScrollbarThemeClient* scrollbar,
                                               const IntRect& rect,
                                               ScrollbarPart part) {
   PlatformSupport::ThemePart paintPart;
@@ -108,7 +109,7 @@ void ScrollbarThemeChromiumLinux::paintButton(GraphicsContext* gc,
 }
 
 void ScrollbarThemeChromiumLinux::paintThumb(GraphicsContext* gc,
-                                             Scrollbar* scrollbar,
+                                             ScrollbarThemeClient* scrollbar,
                                              const IntRect& rect) {
   PlatformSupport::ThemePaintState state;
 
@@ -126,13 +127,14 @@ void ScrollbarThemeChromiumLinux::paintThumb(GraphicsContext* gc,
 }
 
 bool ScrollbarThemeChromiumLinux::shouldCenterOnThumb(
-    Scrollbar*,
+    ScrollbarThemeClient*,
     const PlatformMouseEvent& evt) {
   return (evt.shiftKey() && evt.button() == LeftButton) ||
          (evt.button() == MiddleButton);
 }
 
-IntSize ScrollbarThemeChromiumLinux::buttonSize(Scrollbar* scrollbar) {
+IntSize ScrollbarThemeChromiumLinux::buttonSize(
+    ScrollbarThemeClient* scrollbar) {
   if (scrollbar->orientation() == VerticalScrollbar) {
     IntSize size = PlatformSupport::getThemePartSize(
         PlatformSupport::PartScrollbarUpArrow);
@@ -149,7 +151,8 @@ IntSize ScrollbarThemeChromiumLinux::buttonSize(Scrollbar* scrollbar) {
                  size.height());
 }
 
-int ScrollbarThemeChromiumLinux::minimumThumbLength(Scrollbar* scrollbar) {
+int ScrollbarThemeChromiumLinux::minimumThumbLength(
+    ScrollbarThemeClient* scrollbar) {
   if (scrollbar->orientation() == VerticalScrollbar) {
     IntSize size = PlatformSupport::getThemePartSize(
         PlatformSupport::PartScrollbarVerticalThumb);

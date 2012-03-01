@@ -39,13 +39,13 @@
 
 namespace WebCore {
 
-bool ScrollbarThemeChromium::hasThumb(Scrollbar* scrollbar) {
+bool ScrollbarThemeChromium::hasThumb(ScrollbarThemeClient* scrollbar) {
   // This method is just called as a paint-time optimization to see if
   // painting the thumb can be skipped.  We don't have to be exact here.
   return thumbLength(scrollbar) > 0;
 }
 
-IntRect ScrollbarThemeChromium::backButtonRect(Scrollbar* scrollbar,
+IntRect ScrollbarThemeChromium::backButtonRect(ScrollbarThemeClient* scrollbar,
                                                ScrollbarPart part,
                                                bool) {
   // Windows and Linux just have single arrows.
@@ -56,9 +56,10 @@ IntRect ScrollbarThemeChromium::backButtonRect(Scrollbar* scrollbar,
   return IntRect(scrollbar->x(), scrollbar->y(), size.width(), size.height());
 }
 
-IntRect ScrollbarThemeChromium::forwardButtonRect(Scrollbar* scrollbar,
-                                                  ScrollbarPart part,
-                                                  bool) {
+IntRect ScrollbarThemeChromium::forwardButtonRect(
+    ScrollbarThemeClient* scrollbar,
+    ScrollbarPart part,
+    bool) {
   // Windows and Linux just have single arrows.
   if (part == ForwardButtonStartPart)
     return IntRect();
@@ -75,7 +76,8 @@ IntRect ScrollbarThemeChromium::forwardButtonRect(Scrollbar* scrollbar,
   return IntRect(x, y, size.width(), size.height());
 }
 
-IntRect ScrollbarThemeChromium::trackRect(Scrollbar* scrollbar, bool) {
+IntRect ScrollbarThemeChromium::trackRect(ScrollbarThemeClient* scrollbar,
+                                          bool) {
   IntSize bs = buttonSize(scrollbar);
   // The buttons at the top and bottom of the scrollbar are square, so the
   // thickness of the scrollbar is also their height.
@@ -94,9 +96,10 @@ IntRect ScrollbarThemeChromium::trackRect(Scrollbar* scrollbar, bool) {
                  scrollbar->height() - 2 * bs.height());
 }
 
-void ScrollbarThemeChromium::paintTrackBackground(GraphicsContext* context,
-                                                  Scrollbar* scrollbar,
-                                                  const IntRect& rect) {
+void ScrollbarThemeChromium::paintTrackBackground(
+    GraphicsContext* context,
+    ScrollbarThemeClient* scrollbar,
+    const IntRect& rect) {
   // Just assume a forward track part.  We only paint the track as a single
   // piece when there is no thumb.
   if (!hasThumb(scrollbar))
@@ -104,7 +107,7 @@ void ScrollbarThemeChromium::paintTrackBackground(GraphicsContext* context,
 }
 
 void ScrollbarThemeChromium::paintTickmarks(GraphicsContext* context,
-                                            Scrollbar* scrollbar,
+                                            ScrollbarThemeClient* scrollbar,
                                             const IntRect& rect) {
   if (scrollbar->orientation() != VerticalScrollbar)
     return;
@@ -114,7 +117,7 @@ void ScrollbarThemeChromium::paintTickmarks(GraphicsContext* context,
 
   // Get the tickmarks for the frameview.
   Vector<IntRect> tickmarks;
-  scrollbar->scrollableArea()->getTickmarks(tickmarks);
+  scrollbar->getTickmarks(tickmarks);
   if (!tickmarks.size())
     return;
 

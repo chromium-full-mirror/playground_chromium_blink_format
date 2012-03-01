@@ -36,8 +36,8 @@ class ScrollbarThemeChromiumMac : public ScrollbarThemeMac {
   ScrollbarThemeChromiumMac();
   virtual ~ScrollbarThemeChromiumMac();
 
-  virtual bool paint(Scrollbar*,
-                     GraphicsContext* context,
+  virtual bool paint(ScrollbarThemeClient*,
+                     GraphicsContext*,
                      const IntRect& damageRect);
 
   virtual void paintOverhangAreas(ScrollView*,
@@ -48,7 +48,7 @@ class ScrollbarThemeChromiumMac : public ScrollbarThemeMac {
 
  private:
   void paintGivenTickmarks(GraphicsContext*,
-                           Scrollbar*,
+                           ScrollbarThemeClient*,
                            const IntRect&,
                            const Vector<IntRect>&);
 

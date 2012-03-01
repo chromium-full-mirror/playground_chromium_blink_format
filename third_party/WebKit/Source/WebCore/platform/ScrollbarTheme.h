@@ -33,7 +33,7 @@
 namespace WebCore {
 
 class PlatformMouseEvent;
-class Scrollbar;
+class ScrollbarThemeClient;
 class ScrollView;
 
 #if USE(ACCELERATED_COMPOSITING) && ENABLE(RUBBER_BANDING)
@@ -48,14 +48,15 @@ class ScrollbarTheme {
   ScrollbarTheme() {}
   virtual ~ScrollbarTheme(){};
 
-  virtual void updateEnabledState(Scrollbar*){};
+  virtual void updateEnabledState(ScrollbarThemeClient*){};
 
-  virtual bool paint(Scrollbar*,
+  virtual bool paint(ScrollbarThemeClient*,
                      GraphicsContext*,
                      const IntRect& /*damageRect*/) {
     return false;
   }
-  virtual ScrollbarPart hitTest(Scrollbar*, const PlatformMouseEvent&) {
+  virtual ScrollbarPart hitTest(ScrollbarThemeClient*,
+                                const PlatformMouseEvent&) {
     return NoPart;
   }
 
@@ -69,13 +70,14 @@ class ScrollbarTheme {
 
   virtual bool supportsControlTints() const { return false; }
   virtual bool usesOverlayScrollbars() const { return false; }
-  virtual void updateScrollbarOverlayStyle(Scrollbar*) {}
+  virtual void updateScrollbarOverlayStyle(ScrollbarThemeClient*) {}
 
   virtual void themeChanged() {}
 
   virtual bool invalidateOnMouseEnterExit() { return false; }
 
-  void invalidateParts(Scrollbar* scrollbar, ScrollbarControlPartMask mask) {
+  void invalidateParts(ScrollbarThemeClient* scrollbar,
+                       ScrollbarControlPartMask mask) {
     if (mask & BackButtonStartPart)
       invalidatePart(scrollbar, BackButtonStartPart);
     if (mask & ForwardButtonStartPart)
@@ -92,7 +94,7 @@ class ScrollbarTheme {
       invalidatePart(scrollbar, ForwardButtonEndPart);
   }
 
-  virtual void invalidatePart(Scrollbar*, ScrollbarPart) {}
+  virtual void invalidatePart(ScrollbarThemeClient*, ScrollbarPart) {}
 
   virtual void paintScrollCorner(ScrollView*,
                                  GraphicsContext* context,
@@ -115,27 +117,28 @@ class ScrollbarTheme {
   virtual void setUpContentShadowLayer(GraphicsLayer*) {}
 #endif
 
-  virtual bool shouldCenterOnThumb(Scrollbar*, const PlatformMouseEvent&) {
+  virtual bool shouldCenterOnThumb(ScrollbarThemeClient*,
+                                   const PlatformMouseEvent&) {
     return false;
   }
-  virtual bool shouldSnapBackToDragOrigin(Scrollbar*,
+  virtual bool shouldSnapBackToDragOrigin(ScrollbarThemeClient*,
                                           const PlatformMouseEvent&) {
     return false;
   }
-  virtual bool shouldDragDocumentInsteadOfThumb(Scrollbar*,
+  virtual bool shouldDragDocumentInsteadOfThumb(ScrollbarThemeClient*,
                                                 const PlatformMouseEvent&) {
     return false;
   }
-  virtual int thumbPosition(Scrollbar*) {
+  virtual int thumbPosition(ScrollbarThemeClient*) {
     return 0;
   }  // The position of the thumb relative to the track.
-  virtual int thumbLength(Scrollbar*) {
+  virtual int thumbLength(ScrollbarThemeClient*) {
     return 0;
   }  // The length of the thumb along the axis of the scrollbar.
-  virtual int trackPosition(Scrollbar*) {
+  virtual int trackPosition(ScrollbarThemeClient*) {
     return 0;
   }  // The position of the track relative to the scrollbar.
-  virtual int trackLength(Scrollbar*) {
+  virtual int trackLength(ScrollbarThemeClient*) {
     return 0;
   }  // The length of the track along the axis of the scrollbar.
 
@@ -146,8 +149,8 @@ class ScrollbarTheme {
   virtual double initialAutoscrollTimerDelay() { return 0.25; }
   virtual double autoscrollTimerDelay() { return 0.05; }
 
-  virtual void registerScrollbar(Scrollbar*) {}
-  virtual void unregisterScrollbar(Scrollbar*) {}
+  virtual void registerScrollbar(ScrollbarThemeClient*) {}
+  virtual void unregisterScrollbar(ScrollbarThemeClient*) {}
 
   virtual bool isMockTheme() const { return false; }
 

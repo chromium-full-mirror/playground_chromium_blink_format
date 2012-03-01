@@ -143,11 +143,11 @@ bool ScrollbarThemeWin::invalidateOnMouseEnterExit() {
   return runningVista;
 }
 
-bool ScrollbarThemeWin::hasThumb(Scrollbar* scrollbar) {
+bool ScrollbarThemeWin::hasThumb(ScrollbarThemeClient* scrollbar) {
   return thumbLength(scrollbar) > 0;
 }
 
-IntRect ScrollbarThemeWin::backButtonRect(Scrollbar* scrollbar,
+IntRect ScrollbarThemeWin::backButtonRect(ScrollbarThemeClient* scrollbar,
                                           ScrollbarPart part,
                                           bool) {
   // Windows just has single arrows.
@@ -170,7 +170,7 @@ IntRect ScrollbarThemeWin::backButtonRect(Scrollbar* scrollbar,
                                                      : thickness);
 }
 
-IntRect ScrollbarThemeWin::forwardButtonRect(Scrollbar* scrollbar,
+IntRect ScrollbarThemeWin::forwardButtonRect(ScrollbarThemeClient* scrollbar,
                                              ScrollbarPart part,
                                              bool) {
   // Windows just has single arrows.
@@ -196,7 +196,7 @@ IntRect ScrollbarThemeWin::forwardButtonRect(Scrollbar* scrollbar,
                  thickness, h);
 }
 
-IntRect ScrollbarThemeWin::trackRect(Scrollbar* scrollbar, bool) {
+IntRect ScrollbarThemeWin::trackRect(ScrollbarThemeClient* scrollbar, bool) {
   int thickness = scrollbarThickness();
   if (scrollbar->orientation() == HorizontalScrollbar) {
     if (scrollbar->width() < 2 * thickness)
@@ -210,13 +210,13 @@ IntRect ScrollbarThemeWin::trackRect(Scrollbar* scrollbar, bool) {
                  scrollbar->height() - 2 * thickness);
 }
 
-bool ScrollbarThemeWin::shouldCenterOnThumb(Scrollbar*,
+bool ScrollbarThemeWin::shouldCenterOnThumb(ScrollbarThemeClient*,
                                             const PlatformMouseEvent& evt) {
   return evt.shiftKey() && evt.button() == LeftButton;
 }
 
 bool ScrollbarThemeWin::shouldSnapBackToDragOrigin(
-    Scrollbar* scrollbar,
+    ScrollbarThemeClient* scrollbar,
     const PlatformMouseEvent& evt) {
   // Find the rect within which we shouldn't snap, by expanding the track rect
   // in both dimensions.
@@ -236,7 +236,7 @@ bool ScrollbarThemeWin::shouldSnapBackToDragOrigin(
 }
 
 void ScrollbarThemeWin::paintTrackBackground(GraphicsContext* context,
-                                             Scrollbar* scrollbar,
+                                             ScrollbarThemeClient* scrollbar,
                                              const IntRect& rect) {
   // Just assume a forward track part.  We only paint the track as a single
   // piece when there is no thumb.
@@ -245,7 +245,7 @@ void ScrollbarThemeWin::paintTrackBackground(GraphicsContext* context,
 }
 
 void ScrollbarThemeWin::paintTrackPiece(GraphicsContext* context,
-                                        Scrollbar* scrollbar,
+                                        ScrollbarThemeClient* scrollbar,
                                         const IntRect& rect,
                                         ScrollbarPart partType) {
   checkAndInitScrollbarTheme();
@@ -309,7 +309,7 @@ void ScrollbarThemeWin::paintTrackPiece(GraphicsContext* context,
 }
 
 void ScrollbarThemeWin::paintButton(GraphicsContext* context,
-                                    Scrollbar* scrollbar,
+                                    ScrollbarThemeClient* scrollbar,
                                     const IntRect& rect,
                                     ScrollbarPart part) {
   checkAndInitScrollbarTheme();
@@ -375,7 +375,9 @@ static IntRect gripperRect(int thickness, const IntRect& thumbRect) {
                  gripperThickness, gripperThickness);
 }
 
-static void paintGripper(Scrollbar* scrollbar, HDC hdc, const IntRect& rect) {
+static void paintGripper(ScrollbarThemeClient* scrollbar,
+                         HDC hdc,
+                         const IntRect& rect) {
   if (!scrollbarTheme)
     return;  // Classic look has no gripper.
 
@@ -398,7 +400,7 @@ static void paintGripper(Scrollbar* scrollbar, HDC hdc, const IntRect& rect) {
 }
 
 void ScrollbarThemeWin::paintThumb(GraphicsContext* context,
-                                   Scrollbar* scrollbar,
+                                   ScrollbarThemeClient* scrollbar,
                                    const IntRect& rect) {
   checkAndInitScrollbarTheme();
 

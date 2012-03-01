@@ -39,11 +39,11 @@ class ScrollbarThemeMac : public ScrollbarThemeComposite {
 
   void preferencesChanged();
 
-  virtual void updateEnabledState(Scrollbar*);
+  virtual void updateEnabledState(ScrollbarThemeClient*);
 
 #if !PLATFORM(CHROMIUM)
-  virtual bool paint(Scrollbar*,
-                     GraphicsContext* context,
+  virtual bool paint(ScrollbarThemeClient*,
+                     GraphicsContext*,
                      const IntRect& damageRect);
 #endif
 
@@ -51,40 +51,41 @@ class ScrollbarThemeMac : public ScrollbarThemeComposite {
 
   virtual bool supportsControlTints() const { return true; }
   virtual bool usesOverlayScrollbars() const;
-  virtual void updateScrollbarOverlayStyle(Scrollbar*);
+  virtual void updateScrollbarOverlayStyle(ScrollbarThemeClient*);
 
   virtual double initialAutoscrollTimerDelay();
   virtual double autoscrollTimerDelay();
 
   virtual ScrollbarButtonsPlacement buttonsPlacement() const;
 
-  virtual void registerScrollbar(Scrollbar*);
-  virtual void unregisterScrollbar(Scrollbar*);
+  virtual void registerScrollbar(ScrollbarThemeClient*);
+  virtual void unregisterScrollbar(ScrollbarThemeClient*);
 
-  void setNewPainterForScrollbar(Scrollbar*, ScrollbarPainter);
-  ScrollbarPainter painterForScrollbar(Scrollbar*);
+  void setNewPainterForScrollbar(ScrollbarThemeClient*, ScrollbarPainter);
+  ScrollbarPainter painterForScrollbar(ScrollbarThemeClient*);
 
   static bool isCurrentlyDrawingIntoLayer();
   static void setIsCurrentlyDrawingIntoLayer(bool);
 
  protected:
-  virtual bool hasButtons(Scrollbar*);
-  virtual bool hasThumb(Scrollbar*);
+  virtual bool hasButtons(ScrollbarThemeClient*);
+  virtual bool hasThumb(ScrollbarThemeClient*);
 
-  virtual IntRect backButtonRect(Scrollbar*,
+  virtual IntRect backButtonRect(ScrollbarThemeClient*,
                                  ScrollbarPart,
                                  bool painting = false);
-  virtual IntRect forwardButtonRect(Scrollbar*,
+  virtual IntRect forwardButtonRect(ScrollbarThemeClient*,
                                     ScrollbarPart,
                                     bool painting = false);
-  virtual IntRect trackRect(Scrollbar*, bool painting = false);
+  virtual IntRect trackRect(ScrollbarThemeClient*, bool painting = false);
 
   virtual int maxOverlapBetweenPages() { return 40; }
 
-  virtual int minimumThumbLength(Scrollbar*);
+  virtual int minimumThumbLength(ScrollbarThemeClient*);
 
-  virtual bool shouldCenterOnThumb(Scrollbar*, const PlatformMouseEvent&);
-  virtual bool shouldDragDocumentInsteadOfThumb(Scrollbar*,
+  virtual bool shouldCenterOnThumb(ScrollbarThemeClient*,
+                                   const PlatformMouseEvent&);
+  virtual bool shouldDragDocumentInsteadOfThumb(ScrollbarThemeClient*,
                                                 const PlatformMouseEvent&);
   int scrollbarPartToHIPressedState(ScrollbarPart);
 

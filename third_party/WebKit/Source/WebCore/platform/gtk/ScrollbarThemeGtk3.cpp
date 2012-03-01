@@ -73,7 +73,7 @@ static void applyScrollbarStyleContextClasses(
 }
 
 void ScrollbarThemeGtk::paintTrackBackground(GraphicsContext* context,
-                                             Scrollbar* scrollbar,
+                                             ScrollbarThemeClient* scrollbar,
                                              const IntRect& rect) {
   // Paint the track background. If the trough-under-steppers property is true,
   // this
@@ -100,8 +100,9 @@ void ScrollbarThemeGtk::paintTrackBackground(GraphicsContext* context,
   gtk_style_context_restore(m_context);
 }
 
-void ScrollbarThemeGtk::paintScrollbarBackground(GraphicsContext* context,
-                                                 Scrollbar* scrollbar) {
+void ScrollbarThemeGtk::paintScrollbarBackground(
+    GraphicsContext* context,
+    ScrollbarThemeClient* scrollbar) {
   gtk_style_context_save(m_context);
 
   applyScrollbarStyleContextClasses(m_context, scrollbar->orientation());
@@ -113,7 +114,7 @@ void ScrollbarThemeGtk::paintScrollbarBackground(GraphicsContext* context,
 }
 
 void ScrollbarThemeGtk::paintThumb(GraphicsContext* context,
-                                   Scrollbar* scrollbar,
+                                   ScrollbarThemeClient* scrollbar,
                                    const IntRect& rect) {
   gtk_style_context_save(m_context);
 
@@ -138,7 +139,7 @@ void ScrollbarThemeGtk::paintThumb(GraphicsContext* context,
 }
 
 void ScrollbarThemeGtk::paintButton(GraphicsContext* context,
-                                    Scrollbar* scrollbar,
+                                    ScrollbarThemeClient* scrollbar,
                                     const IntRect& rect,
                                     ScrollbarPart part) {
   gtk_style_context_save(m_context);

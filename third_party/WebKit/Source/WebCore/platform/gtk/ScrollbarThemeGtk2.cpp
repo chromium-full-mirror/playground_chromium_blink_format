@@ -68,7 +68,7 @@ void ScrollbarThemeGtk::updateThemeProperties() {
   updateScrollbarsFrameThickness();
 }
 
-static GtkWidget* getWidgetForScrollbar(Scrollbar* scrollbar) {
+static GtkWidget* getWidgetForScrollbar(ScrollbarThemeClient* scrollbar) {
   RenderThemeGtk* theme =
       static_cast<RenderThemeGtk*>(RenderTheme::defaultTheme().get());
   return scrollbar->orientation() == VerticalScrollbar ? theme->gtkVScrollbar()
@@ -76,7 +76,7 @@ static GtkWidget* getWidgetForScrollbar(Scrollbar* scrollbar) {
 }
 
 void ScrollbarThemeGtk::paintTrackBackground(GraphicsContext* context,
-                                             Scrollbar* scrollbar,
+                                             ScrollbarThemeClient* scrollbar,
                                              const IntRect& rect) {
   // Paint the track background. If the trough-under-steppers property is true,
   // this
@@ -94,8 +94,9 @@ void ScrollbarThemeGtk::paintTrackBackground(GraphicsContext* context,
                             GTK_STATE_ACTIVE, GTK_SHADOW_IN, "trough");
 }
 
-void ScrollbarThemeGtk::paintScrollbarBackground(GraphicsContext* context,
-                                                 Scrollbar* scrollbar) {
+void ScrollbarThemeGtk::paintScrollbarBackground(
+    GraphicsContext* context,
+    ScrollbarThemeClient* scrollbar) {
   IntRect fullScrollbarRect = IntRect(scrollbar->x(), scrollbar->y(),
                                       scrollbar->width(), scrollbar->height());
 
@@ -105,7 +106,7 @@ void ScrollbarThemeGtk::paintScrollbarBackground(GraphicsContext* context,
 }
 
 void ScrollbarThemeGtk::paintThumb(GraphicsContext* context,
-                                   Scrollbar* scrollbar,
+                                   ScrollbarThemeClient* scrollbar,
                                    const IntRect& rect) {
   GtkWidget* widget = getWidgetForScrollbar(scrollbar);
   gboolean activateSlider;
@@ -142,7 +143,7 @@ void ScrollbarThemeGtk::paintThumb(GraphicsContext* context,
 }
 
 void ScrollbarThemeGtk::paintButton(GraphicsContext* context,
-                                    Scrollbar* scrollbar,
+                                    ScrollbarThemeClient* scrollbar,
                                     const IntRect& rect,
                                     ScrollbarPart part) {
   // The buttons will be disabled if the thumb is as the appropriate extreme.

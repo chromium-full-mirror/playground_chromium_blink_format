@@ -72,7 +72,7 @@ bool ScrollbarThemeChromiumWin::invalidateOnMouseEnterExit() {
 }
 
 bool ScrollbarThemeChromiumWin::shouldSnapBackToDragOrigin(
-    Scrollbar* scrollbar,
+    ScrollbarThemeClient* scrollbar,
     const PlatformMouseEvent& evt) {
   // Find the rect within which we shouldn't snap, by expanding the track rect
   // in both dimensions.
@@ -92,7 +92,7 @@ bool ScrollbarThemeChromiumWin::shouldSnapBackToDragOrigin(
 }
 
 void ScrollbarThemeChromiumWin::paintTrackPiece(GraphicsContext* gc,
-                                                Scrollbar* scrollbar,
+                                                ScrollbarThemeClient* scrollbar,
                                                 const IntRect& rect,
                                                 ScrollbarPart partType) {
   bool horz = scrollbar->orientation() == HorizontalScrollbar;
@@ -112,7 +112,7 @@ void ScrollbarThemeChromiumWin::paintTrackPiece(GraphicsContext* gc,
 }
 
 void ScrollbarThemeChromiumWin::paintButton(GraphicsContext* gc,
-                                            Scrollbar* scrollbar,
+                                            ScrollbarThemeClient* scrollbar,
                                             const IntRect& rect,
                                             ScrollbarPart part) {
   bool horz = scrollbar->orientation() == HorizontalScrollbar;
@@ -130,7 +130,7 @@ void ScrollbarThemeChromiumWin::paintButton(GraphicsContext* gc,
 }
 
 void ScrollbarThemeChromiumWin::paintThumb(GraphicsContext* gc,
-                                           Scrollbar* scrollbar,
+                                           ScrollbarThemeClient* scrollbar,
                                            const IntRect& rect) {
   bool horz = scrollbar->orientation() == HorizontalScrollbar;
 
@@ -147,7 +147,7 @@ void ScrollbarThemeChromiumWin::paintThumb(GraphicsContext* gc,
       getClassicThemeState(scrollbar, ThumbPart), rect);
 }
 
-int ScrollbarThemeChromiumWin::getThemeState(Scrollbar* scrollbar,
+int ScrollbarThemeChromiumWin::getThemeState(ScrollbarThemeClient* scrollbar,
                                              ScrollbarPart part) const {
   // When dragging the thumb, draw thumb pressed and other segments normal
   // regardless of where the cursor actually is.  See also four places in
@@ -170,8 +170,9 @@ int ScrollbarThemeChromiumWin::getThemeState(Scrollbar* scrollbar,
   return (scrollbar->pressedPart() == part) ? SCRBS_PRESSED : SCRBS_NORMAL;
 }
 
-int ScrollbarThemeChromiumWin::getThemeArrowState(Scrollbar* scrollbar,
-                                                  ScrollbarPart part) const {
+int ScrollbarThemeChromiumWin::getThemeArrowState(
+    ScrollbarThemeClient* scrollbar,
+    ScrollbarPart part) const {
   // We could take advantage of knowing the values in the state enum to write
   // some simpler code, but treating the state enum as a black box seems
   // clearer and more future-proof.
@@ -235,8 +236,9 @@ int ScrollbarThemeChromiumWin::getThemeArrowState(Scrollbar* scrollbar,
   return (scrollbar->pressedPart() == part) ? ABS_DOWNPRESSED : ABS_DOWNNORMAL;
 }
 
-int ScrollbarThemeChromiumWin::getClassicThemeState(Scrollbar* scrollbar,
-                                                    ScrollbarPart part) const {
+int ScrollbarThemeChromiumWin::getClassicThemeState(
+    ScrollbarThemeClient* scrollbar,
+    ScrollbarPart part) const {
   // When dragging the thumb, draw the buttons normal even when hovered.
   if (scrollbar->pressedPart() == ThumbPart)
     return 0;
@@ -251,12 +253,12 @@ int ScrollbarThemeChromiumWin::getClassicThemeState(Scrollbar* scrollbar,
 }
 
 bool ScrollbarThemeChromiumWin::shouldCenterOnThumb(
-    Scrollbar*,
+    ScrollbarThemeClient*,
     const PlatformMouseEvent& evt) {
   return evt.shiftKey() && evt.button() == LeftButton;
 }
 
-IntSize ScrollbarThemeChromiumWin::buttonSize(Scrollbar* scrollbar) {
+IntSize ScrollbarThemeChromiumWin::buttonSize(ScrollbarThemeClient* scrollbar) {
   // Our desired rect is essentially thickness by thickness.
 
   // Our actual rect will shrink to half the available space when we have < 2

@@ -67,17 +67,17 @@ int ScrollbarThemeWx::scrollbarThickness(ScrollbarControlSize size) {
   return thickness;
 }
 
-bool ScrollbarThemeWx::hasThumb(Scrollbar* scrollbar) {
+bool ScrollbarThemeWx::hasThumb(ScrollbarThemeClient* scrollbar) {
   // This method is just called as a paint-time optimization to see if
   // painting the thumb can be skipped.  We don't have to be exact here.
   return thumbLength(scrollbar) > 0;
 }
 
-int ScrollbarThemeWx::minimumThumbLength(Scrollbar* scrollbar) {
+int ScrollbarThemeWx::minimumThumbLength(ScrollbarThemeClient* scrollbar) {
   return 20;
 }
 
-IntSize ScrollbarThemeWx::buttonSize(Scrollbar*) {
+IntSize ScrollbarThemeWx::buttonSize(ScrollbarThemeClient*) {
 #ifdef __WXMAC__
   return IntSize(20, 20);
 #else
@@ -85,7 +85,7 @@ IntSize ScrollbarThemeWx::buttonSize(Scrollbar*) {
 #endif
 }
 
-void ScrollbarThemeWx::splitTrack(Scrollbar* scrollbar,
+void ScrollbarThemeWx::splitTrack(ScrollbarThemeClient* scrollbar,
                                   const IntRect& unconstrainedTrackRect,
                                   IntRect& beforeThumbRect,
                                   IntRect& thumbRect,
@@ -107,7 +107,7 @@ void ScrollbarThemeWx::splitTrack(Scrollbar* scrollbar,
 #endif
 }
 
-IntRect ScrollbarThemeWx::backButtonRect(Scrollbar* scrollbar,
+IntRect ScrollbarThemeWx::backButtonRect(ScrollbarThemeClient* scrollbar,
                                          ScrollbarPart part,
                                          bool) {
   // FIXME: Handling this case is needed when there are two sets of arrow
@@ -130,7 +130,7 @@ IntRect ScrollbarThemeWx::backButtonRect(Scrollbar* scrollbar,
   return IntRect(x, y, size.width(), size.height());
 }
 
-IntRect ScrollbarThemeWx::forwardButtonRect(Scrollbar* scrollbar,
+IntRect ScrollbarThemeWx::forwardButtonRect(ScrollbarThemeClient* scrollbar,
                                             ScrollbarPart part,
                                             bool) {
   // FIXME: Handling this case is needed when there are two sets of arrow
@@ -157,7 +157,7 @@ IntRect ScrollbarThemeWx::forwardButtonRect(Scrollbar* scrollbar,
   return IntRect(x, y, size.width(), size.height());
 }
 
-IntRect ScrollbarThemeWx::trackRect(Scrollbar* scrollbar, bool) {
+IntRect ScrollbarThemeWx::trackRect(ScrollbarThemeClient* scrollbar, bool) {
   IntSize bs = buttonSize(scrollbar);
   int trackStart = 0;
   if (scrollbar->orientation() == HorizontalScrollbar)
@@ -182,14 +182,14 @@ IntRect ScrollbarThemeWx::trackRect(Scrollbar* scrollbar, bool) {
                  scrollbar->height() - 2 * bs.height());
 }
 
-bool ScrollbarThemeWx::paint(Scrollbar* scrollbar,
+bool ScrollbarThemeWx::paint(ScrollbarThemeClient* scrollbar,
                              GraphicsContext* context,
                              const IntRect& rect) {
   wxOrientation orientation = (scrollbar->orientation() == HorizontalScrollbar)
                                   ? wxHORIZONTAL
                                   : wxVERTICAL;
   int flags = 0;
-  if (scrollbar->scrollableArea()->isActive())
+  if (scrollbar->isScrollableAreaActive())
     flags |= wxCONTROL_FOCUSED;
 
   if (!scrollbar->enabled())
