@@ -606,14 +606,17 @@ void Element::setAttribute(const AtomicString& name,
 }
 
 void Element::setAttribute(const QualifiedName& name,
-                           const AtomicString& value) {
+                           const AtomicString& value,
+                           bool notifyChanged) {
   setAttributeInternal(
-      ensureUpdatedAttributeData()->getAttributeItemIndex(name), name, value);
+      ensureUpdatedAttributeData()->getAttributeItemIndex(name), name, value,
+      notifyChanged);
 }
 
 inline void Element::setAttributeInternal(size_t index,
                                           const QualifiedName& name,
-                                          const AtomicString& value) {
+                                          const AtomicString& value,
+                                          bool notifyChanged) {
   ElementAttributeData* attributeData = &m_attributeMap->m_attributeData;
   Attribute* old = index != notFound ? attributeData->attributeItem(index) : 0;
   if (value.isNull()) {
@@ -627,14 +630,16 @@ inline void Element::setAttributeInternal(size_t index,
     return;
   }
 
-  willModifyAttribute(name, old ? old->value() : nullAtom, value);
+  if (notifyChanged)
+    willModifyAttribute(name, old ? old->value() : nullAtom, value);
 
   if (Attr* attrNode = old->attr())
     attrNode->setValue(value);
   else
     old->setValue(value);
 
-  didModifyAttribute(old);
+  if (notifyChanged)
+    didModifyAttribute(old);
 }
 
 void Element::attributeChanged(Attribute* attr) {
@@ -1979,30 +1984,25 @@ void Element::willModifyAttribute(const QualifiedName& name,
     updateName(oldValue, newValue);
 
 #if ENABLE(MUTATION_OBSERVERS)
-  if (!isSynchronizingStyleAttribute()) {
-    if (OwnPtr<MutationObserverInterestGroup> recipients =
-            MutationObserverInterestGroup::createForAttributesMutation(this,
-                                                                       name))
-      recipients->enqueueMutationRecord(
-          MutationRecord::createAttributes(this, name, oldValue));
-  }
+  if (OwnPtr<MutationObserverInterestGroup> recipients =
+          MutationObserverInterestGroup::createForAttributesMutation(this,
+                                                                     name))
+    recipients->enqueueMutationRecord(
+        MutationRecord::createAttributes(this, name, oldValue));
 #endif
 
 #if ENABLE(INSPECTOR)
-  if (!isSynchronizingStyleAttribute())
-    InspectorInstrumentation::willModifyDOMAttr(document(), this, oldValue,
-                                                newValue);
+  InspectorInstrumentation::willModifyDOMAttr(document(), this, oldValue,
+                                              newValue);
 #endif
 }
 
 void Element::didModifyAttribute(Attribute* attr) {
   attributeChanged(attr);
 
-  if (!isSynchronizingStyleAttribute()) {
-    InspectorInstrumentation::didModifyDOMAttr(
-        document(), this, attr->name().localName(), attr->value());
-    dispatchSubtreeModifiedEvent();
-  }
+  InspectorInstrumentation::didModifyDOMAttr(
+      document(), this, attr->name().localName(), attr->value());
+  dispatchSubtreeModifiedEvent();
 }
 
 void Element::didRemoveAttribute(Attribute* attr) {
@@ -2014,11 +2014,9 @@ void Element::didRemoveAttribute(Attribute* attr) {
   attributeChanged(attr);
   attr->setValue(savedValue);
 
-  if (!isSynchronizingStyleAttribute()) {
-    InspectorInstrumentation::didRemoveDOMAttr(document(), this,
-                                               attr->name().localName());
-    dispatchSubtreeModifiedEvent();
-  }
+  InspectorInstrumentation::didRemoveDOMAttr(document(), this,
+                                             attr->name().localName());
+  dispatchSubtreeModifiedEvent();
 }
 
 void Element::updateNamedItemRegistration(const AtomicString& oldName,
