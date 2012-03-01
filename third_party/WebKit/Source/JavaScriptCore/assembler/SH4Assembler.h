@@ -31,6 +31,7 @@
 
 #include "AssemblerBuffer.h"
 #include "AssemblerBufferWithConstantPool.h"
+#include "JITCompilationEffort.h"
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -1386,9 +1387,11 @@ class SH4Assembler {
         readPCrelativeAddress((*instructionPtr & 0xff), instructionPtr));
   }
 
-  PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData& globalData,
-                                                    void* ownerUID) {
-    return m_buffer.executableCopy(globalData, ownerUID);
+  PassRefPtr<ExecutableMemoryHandle> executableCopy(
+      JSGlobalData& globalData,
+      void* ownerUID,
+      JITCompilationEffort effort) {
+    return m_buffer.executableCopy(globalData, ownerUID, effort);
   }
 
   void prefix(uint16_t pre) { m_buffer.putByte(pre); }

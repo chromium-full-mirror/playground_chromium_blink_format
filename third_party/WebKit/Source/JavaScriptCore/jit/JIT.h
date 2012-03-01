@@ -202,8 +202,10 @@ class JIT : private JSInterfaceJIT {
  public:
   static JITCode compile(JSGlobalData* globalData,
                          CodeBlock* codeBlock,
+                         JITCompilationEffort effort,
                          CodePtr* functionEntryArityCheck = 0) {
-    return JIT(globalData, codeBlock).privateCompile(functionEntryArityCheck);
+    return JIT(globalData, codeBlock)
+        .privateCompile(functionEntryArityCheck, effort);
   }
 
   static void compileGetByIdProto(JSGlobalData* globalData,
@@ -378,7 +380,8 @@ class JIT : private JSInterfaceJIT {
   void privateCompileMainPass();
   void privateCompileLinkPass();
   void privateCompileSlowCases();
-  JITCode privateCompile(CodePtr* functionEntryArityCheck);
+  JITCode privateCompile(CodePtr* functionEntryArityCheck,
+                         JITCompilationEffort);
   void privateCompileGetByIdProto(StructureStubInfo*,
                                   Structure*,
                                   Structure* prototypeStructure,

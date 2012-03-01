@@ -218,8 +218,8 @@ class JITCompiler : public CCallHelpers {
         m_graph(dfg),
         m_currentCodeOriginIndex(0) {}
 
-  void compile(JITCode& entry);
-  void compileFunction(JITCode& entry,
+  bool compile(JITCode& entry);
+  bool compileFunction(JITCode& entry,
                        MacroAssemblerCodePtr& entryWithArityCheck);
 
   // Accessors for properties.

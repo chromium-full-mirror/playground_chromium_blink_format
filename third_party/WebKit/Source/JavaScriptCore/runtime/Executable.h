@@ -368,7 +368,7 @@ class EvalExecutable : public ScriptExecutable {
 
 #if ENABLE(JIT)
   void jettisonOptimizedCode(JSGlobalData&);
-  void jitCompile(JSGlobalData&);
+  bool jitCompile(JSGlobalData&);
 #endif
 
   EvalCodeBlock& generatedBytecode() {
@@ -447,7 +447,7 @@ class ProgramExecutable : public ScriptExecutable {
 
 #if ENABLE(JIT)
   void jettisonOptimizedCode(JSGlobalData&);
-  void jitCompile(JSGlobalData&);
+  bool jitCompile(JSGlobalData&);
 #endif
 
   ProgramCodeBlock& generatedBytecode() {
@@ -568,7 +568,7 @@ class FunctionExecutable : public ScriptExecutable {
 
 #if ENABLE(JIT)
   void jettisonOptimizedCodeForCall(JSGlobalData&);
-  void jitCompileForCall(JSGlobalData&);
+  bool jitCompileForCall(JSGlobalData&);
 #endif
 
   bool isGeneratedForCall() const { return m_codeBlockForCall; }
@@ -593,7 +593,7 @@ class FunctionExecutable : public ScriptExecutable {
 
 #if ENABLE(JIT)
   void jettisonOptimizedCodeForConstruct(JSGlobalData&);
-  void jitCompileForConstruct(JSGlobalData&);
+  bool jitCompileForConstruct(JSGlobalData&);
 #endif
 
   bool isGeneratedForConstruct() const { return m_codeBlockForConstruct; }
@@ -640,13 +640,11 @@ class FunctionExecutable : public ScriptExecutable {
     }
   }
 
-  void jitCompileFor(JSGlobalData& globalData, CodeSpecializationKind kind) {
-    if (kind == CodeForCall) {
-      jitCompileForCall(globalData);
-      return;
-    }
+  bool jitCompileFor(JSGlobalData& globalData, CodeSpecializationKind kind) {
+    if (kind == CodeForCall)
+      return jitCompileForCall(globalData);
     ASSERT(kind == CodeForConstruct);
-    jitCompileForConstruct(globalData);
+    return jitCompileForConstruct(globalData);
   }
 #endif
 

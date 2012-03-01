@@ -349,14 +349,15 @@ void ARMAssembler::doubleTransfer(bool isLoad,
 
 PassRefPtr<ExecutableMemoryHandle> ARMAssembler::executableCopy(
     JSGlobalData& globalData,
-    void* ownerUID) {
+    void* ownerUID,
+    JITCompilationEffort effort) {
   // 64-bit alignment is required for next constant pool and JIT code as well
   m_buffer.flushWithoutBarrier(true);
   if (!m_buffer.isAligned(8))
     bkpt(0);
 
   RefPtr<ExecutableMemoryHandle> result =
-      m_buffer.executableCopy(globalData, ownerUID);
+      m_buffer.executableCopy(globalData, ownerUID, effort);
   char* data = reinterpret_cast<char*>(result->start());
 
   for (Jumps::Iterator iter = m_jumps.begin(); iter != m_jumps.end(); ++iter) {

@@ -30,6 +30,7 @@
 #if ENABLE(ASSEMBLER) && CPU(ARM_TRADITIONAL)
 
 #include "AssemblerBufferWithConstantPool.h"
+#include "JITCompilationEffort.h"
 #include <wtf/Assertions.h>
 namespace JSC {
 
@@ -627,7 +628,8 @@ class ARMAssembler {
   }
 
   PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData&,
-                                                    void* ownerUID);
+                                                    void* ownerUID,
+                                                    JITCompilationEffort);
 
   unsigned debugOffset() { return m_buffer.debugOffset(); }
 

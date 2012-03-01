@@ -41,7 +41,8 @@ template <typename CodeBlockType>
 inline bool jitCompileIfAppropriate(JSGlobalData& globalData,
                                     OwnPtr<CodeBlockType>& codeBlock,
                                     JITCode& jitCode,
-                                    JITCode::JITType jitType) {
+                                    JITCode::JITType jitType,
+                                    JITCompilationEffort effort) {
   if (jitType == codeBlock->getJITType())
     return true;
 
@@ -49,6 +50,8 @@ inline bool jitCompileIfAppropriate(JSGlobalData& globalData,
     return true;
 
   codeBlock->unlinkIncomingCalls();
+
+  JITCode oldJITCode = jitCode;
 
   bool dfgCompiled = false;
   if (jitType == JITCode::DFGJIT)
@@ -60,9 +63,14 @@ inline bool jitCompileIfAppropriate(JSGlobalData& globalData,
     if (codeBlock->alternative()) {
       codeBlock =
           static_pointer_cast<CodeBlockType>(codeBlock->releaseAlternative());
+      jitCode = oldJITCode;
       return false;
     }
-    jitCode = JIT::compile(&globalData, codeBlock.get());
+    jitCode = JIT::compile(&globalData, codeBlock.get(), effort);
+    if (!jitCode) {
+      jitCode = oldJITCode;
+      return false;
+    }
   }
   codeBlock->setJITCode(jitCode, MacroAssemblerCodePtr());
 
@@ -75,7 +83,8 @@ inline bool jitCompileFunctionIfAppropriate(
     JITCode& jitCode,
     MacroAssemblerCodePtr& jitCodeWithArityCheck,
     SharedSymbolTable*& symbolTable,
-    JITCode::JITType jitType) {
+    JITCode::JITType jitType,
+    JITCompilationEffort effort) {
   if (jitType == codeBlock->getJITType())
     return true;
 
@@ -83,6 +92,9 @@ inline bool jitCompileFunctionIfAppropriate(
     return true;
 
   codeBlock->unlinkIncomingCalls();
+
+  JITCode oldJITCode = jitCode;
+  MacroAssemblerCodePtr oldJITCodeWithArityCheck = jitCodeWithArityCheck;
 
   bool dfgCompiled = false;
   if (jitType == JITCode::DFGJIT)
@@ -96,10 +108,17 @@ inline bool jitCompileFunctionIfAppropriate(
       codeBlock = static_pointer_cast<FunctionCodeBlock>(
           codeBlock->releaseAlternative());
       symbolTable = codeBlock->sharedSymbolTable();
+      jitCode = oldJITCode;
+      jitCodeWithArityCheck = oldJITCodeWithArityCheck;
       return false;
     }
-    jitCode =
-        JIT::compile(&globalData, codeBlock.get(), &jitCodeWithArityCheck);
+    jitCode = JIT::compile(&globalData, codeBlock.get(), effort,
+                           &jitCodeWithArityCheck);
+    if (!jitCode) {
+      jitCode = oldJITCode;
+      jitCodeWithArityCheck = oldJITCodeWithArityCheck;
+      return false;
+    }
   }
   codeBlock->setJITCode(jitCode, jitCodeWithArityCheck);
 

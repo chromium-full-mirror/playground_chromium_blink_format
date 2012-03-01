@@ -29,6 +29,7 @@
 #if ENABLE(ASSEMBLER) && (CPU(X86) || CPU(X86_64))
 
 #include "AssemblerBuffer.h"
+#include "JITCompilationEffort.h"
 #include <stdint.h>
 #include <wtf/Assertions.h>
 #include <wtf/Vector.h>
@@ -1639,9 +1640,11 @@ class X86Assembler {
     return b.m_offset - a.m_offset;
   }
 
-  PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData& globalData,
-                                                    void* ownerUID) {
-    return m_formatter.executableCopy(globalData, ownerUID);
+  PassRefPtr<ExecutableMemoryHandle> executableCopy(
+      JSGlobalData& globalData,
+      void* ownerUID,
+      JITCompilationEffort effort) {
+    return m_formatter.executableCopy(globalData, ownerUID, effort);
   }
 
   unsigned debugOffset() { return m_formatter.debugOffset(); }
@@ -2010,9 +2013,11 @@ class X86Assembler {
     }
     void* data() const { return m_buffer.data(); }
 
-    PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData& globalData,
-                                                      void* ownerUID) {
-      return m_buffer.executableCopy(globalData, ownerUID);
+    PassRefPtr<ExecutableMemoryHandle> executableCopy(
+        JSGlobalData& globalData,
+        void* ownerUID,
+        JITCompilationEffort effort) {
+      return m_buffer.executableCopy(globalData, ownerUID, effort);
     }
 
     unsigned debugOffset() { return m_buffer.debugOffset(); }

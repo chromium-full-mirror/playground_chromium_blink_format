@@ -48,7 +48,10 @@ inline bool prepareForExecution(JSGlobalData& globalData,
     return true;
   }
 #endif  // ENABLE(LLINT)
-  return jitCompileIfAppropriate(globalData, codeBlock, jitCode, jitType);
+  return jitCompileIfAppropriate(globalData, codeBlock, jitCode, jitType,
+                                 JITCode::isBaselineCode(jitType)
+                                     ? JITCompilationMustSucceed
+                                     : JITCompilationCanFail);
 }
 
 inline bool prepareFunctionForExecution(
@@ -70,9 +73,10 @@ inline bool prepareFunctionForExecution(
 #else
   UNUSED_PARAM(kind);
 #endif  // ENABLE(LLINT)
-  return jitCompileFunctionIfAppropriate(globalData, codeBlock, jitCode,
-                                         jitCodeWithArityCheck, symbolTable,
-                                         jitType);
+  return jitCompileFunctionIfAppropriate(
+      globalData, codeBlock, jitCode, jitCodeWithArityCheck, symbolTable,
+      jitType, JITCode::isBaselineCode(jitType) ? JITCompilationMustSucceed
+                                                : JITCompilationCanFail);
 }
 
 }  // namespace JSC

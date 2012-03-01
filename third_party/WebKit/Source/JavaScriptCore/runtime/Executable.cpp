@@ -203,10 +203,10 @@ JSObject* EvalExecutable::compileOptimized(ExecState* exec,
 }
 
 #if ENABLE(JIT)
-void EvalExecutable::jitCompile(JSGlobalData& globalData) {
-  bool result = jitCompileIfAppropriate(
-      globalData, m_evalCodeBlock, m_jitCodeForCall, JITCode::bottomTierJIT());
-  ASSERT_UNUSED(result, result);
+bool EvalExecutable::jitCompile(JSGlobalData& globalData) {
+  return jitCompileIfAppropriate(globalData, m_evalCodeBlock, m_jitCodeForCall,
+                                 JITCode::bottomTierJIT(),
+                                 JITCompilationCanFail);
 }
 #endif
 
@@ -369,11 +369,10 @@ JSObject* ProgramExecutable::compileOptimized(ExecState* exec,
 }
 
 #if ENABLE(JIT)
-void ProgramExecutable::jitCompile(JSGlobalData& globalData) {
-  bool result =
-      jitCompileIfAppropriate(globalData, m_programCodeBlock, m_jitCodeForCall,
-                              JITCode::bottomTierJIT());
-  ASSERT_UNUSED(result, result);
+bool ProgramExecutable::jitCompile(JSGlobalData& globalData) {
+  return jitCompileIfAppropriate(globalData, m_programCodeBlock,
+                                 m_jitCodeForCall, JITCode::bottomTierJIT(),
+                                 JITCompilationCanFail);
 }
 #endif
 
@@ -539,19 +538,18 @@ JSObject* FunctionExecutable::compileOptimizedForConstruct(
 }
 
 #if ENABLE(JIT)
-void FunctionExecutable::jitCompileForCall(JSGlobalData& globalData) {
-  bool result = jitCompileFunctionIfAppropriate(
+bool FunctionExecutable::jitCompileForCall(JSGlobalData& globalData) {
+  return jitCompileFunctionIfAppropriate(
       globalData, m_codeBlockForCall, m_jitCodeForCall,
-      m_jitCodeForCallWithArityCheck, m_symbolTable, JITCode::bottomTierJIT());
-  ASSERT_UNUSED(result, result);
+      m_jitCodeForCallWithArityCheck, m_symbolTable, JITCode::bottomTierJIT(),
+      JITCompilationCanFail);
 }
 
-void FunctionExecutable::jitCompileForConstruct(JSGlobalData& globalData) {
-  bool result = jitCompileFunctionIfAppropriate(
+bool FunctionExecutable::jitCompileForConstruct(JSGlobalData& globalData) {
+  return jitCompileFunctionIfAppropriate(
       globalData, m_codeBlockForConstruct, m_jitCodeForConstruct,
       m_jitCodeForConstructWithArityCheck, m_symbolTable,
-      JITCode::bottomTierJIT());
-  ASSERT_UNUSED(result, result);
+      JITCode::bottomTierJIT(), JITCompilationCanFail);
 }
 #endif
 

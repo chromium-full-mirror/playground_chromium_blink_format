@@ -34,6 +34,7 @@
 #define GLOBAL_THUNK_ID reinterpret_cast<void*>(static_cast<intptr_t>(-1))
 #define REGEXP_CODE_ID reinterpret_cast<void*>(static_cast<intptr_t>(-2))
 
+#include "JITCompilationEffort.h"
 #include "MacroAssembler.h"
 #include <wtf/DataLog.h>
 #include <wtf/Noncopyable.h>
@@ -77,7 +78,10 @@ class LinkBuffer {
 #endif
 
  public:
-  LinkBuffer(JSGlobalData& globalData, MacroAssembler* masm, void* ownerUID)
+  LinkBuffer(JSGlobalData& globalData,
+             MacroAssembler* masm,
+             void* ownerUID,
+             JITCompilationEffort effort = JITCompilationMustSucceed)
       : m_size(0)
 #if ENABLE(BRANCH_COMPACTION)
         ,
@@ -89,13 +93,21 @@ class LinkBuffer {
         m_globalData(&globalData)
 #ifndef NDEBUG
         ,
-        m_completed(false)
+        m_completed(false),
+        m_effort(effort)
 #endif
   {
-    linkCode(ownerUID);
+    linkCode(ownerUID, effort);
   }
 
-  ~LinkBuffer() { ASSERT(m_completed); }
+  ~LinkBuffer() {
+    ASSERT(m_completed ||
+           (!m_executableMemory && m_effort == JITCompilationCanFail));
+  }
+
+  bool didFailToAllocate() const { return !m_executableMemory; }
+
+  bool isValid() const { return !didFailToAllocate(); }
 
   // These methods are used to link or set values at code generation time.
 
@@ -206,11 +218,11 @@ class LinkBuffer {
   // via finalizeCode().
   void* code() { return m_code; }
 
-  void linkCode(void* ownerUID) {
+  void linkCode(void* ownerUID, JITCompilationEffort effort) {
     ASSERT(!m_code);
 #if !ENABLE(BRANCH_COMPACTION)
-    m_executableMemory =
-        m_assembler->m_assembler.executableCopy(*m_globalData, ownerUID);
+    m_executableMemory = m_assembler->m_assembler.executableCopy(
+        *m_globalData, ownerUID, effort);
     if (!m_executableMemory)
       return;
     m_code = m_executableMemory->start();
@@ -219,7 +231,7 @@ class LinkBuffer {
 #else
     m_initialSize = m_assembler->m_assembler.codeSize();
     m_executableMemory = m_globalData->executableAllocator.allocate(
-        *m_globalData, m_initialSize, ownerUID);
+        *m_globalData, m_initialSize, ownerUID, effort);
     if (!m_executableMemory)
       return;
     m_code = (uint8_t*)m_executableMemory->start();
@@ -302,6 +314,7 @@ class LinkBuffer {
   void performFinalization() {
 #ifndef NDEBUG
     ASSERT(!m_completed);
+    ASSERT(isValid());
     m_completed = true;
 #endif
 
@@ -374,6 +387,7 @@ class LinkBuffer {
   JSGlobalData* m_globalData;
 #ifndef NDEBUG
   bool m_completed;
+  JITCompilationEffort m_effort;
 #endif
 };
 
