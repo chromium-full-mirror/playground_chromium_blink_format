@@ -36,8 +36,7 @@ Boston, MA 02110-1301, USA.
 #include <WebCore/RunLoop.h>
 #include <wtf/text/StringHash.h>
 
-#if USE(ACCELERATED_COMPOSITING)
-
+#if USE(UI_SIDE_COMPOSITING)
 namespace WebCore {
 class WebGraphicsLayer;
 }
@@ -63,13 +62,9 @@ class WebGraphicsLayerClient {
 
 namespace WebCore {
 
-class WebGraphicsLayer : public WebCore::GraphicsLayer
-#if USE(TILED_BACKING_STORE)
-                         ,
+class WebGraphicsLayer : public WebCore::GraphicsLayer,
                          public TiledBackingStoreClient,
-                         public WebKit::TiledBackingStoreRemoteTileClient
-#endif
-{
+                         public WebKit::TiledBackingStoreRemoteTileClient {
  public:
   WebGraphicsLayer(GraphicsLayerClient*);
   virtual ~WebGraphicsLayer();

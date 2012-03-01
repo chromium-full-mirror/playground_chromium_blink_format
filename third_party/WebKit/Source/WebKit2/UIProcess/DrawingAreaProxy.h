@@ -85,7 +85,7 @@ class DrawingAreaProxy {
 
   virtual void pageCustomRepresentationChanged() {}
 
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(UI_SIDE_COMPOSITING)
   virtual void updateViewport();
   virtual WebCore::IntRect viewportVisibleRect() const {
     return contentsRect();
@@ -99,8 +99,6 @@ class DrawingAreaProxy {
   LayerTreeHostProxy* layerTreeHostProxy() const {
     return m_layerTreeHostProxy.get();
   }
-
-#if USE(TILED_BACKING_STORE)
   virtual void setVisibleContentsRectForScaling(
       const WebCore::IntRect& visibleContentsRect,
       float scale) {}
@@ -120,7 +118,6 @@ class DrawingAreaProxy {
 
   WebPageProxy* page() { return m_webPageProxy; }
 #endif
-#endif
  protected:
   explicit DrawingAreaProxy(DrawingAreaType, WebPageProxy*);
 
@@ -130,7 +127,7 @@ class DrawingAreaProxy {
   WebCore::IntSize m_size;
   WebCore::IntSize m_scrollOffset;
 
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(UI_SIDE_COMPOSITING)
   OwnPtr<LayerTreeHostProxy> m_layerTreeHostProxy;
 #endif
 

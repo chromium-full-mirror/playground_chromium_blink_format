@@ -20,6 +20,7 @@
 #ifndef LayerBackingStore_h
 #define LayerBackingStore_h
 
+#if USE(UI_SIDE_COMPOSITING)
 #include "HashMap.h"
 #include "ShareableBitmap.h"
 #include "TextureMapper.h"
@@ -70,4 +71,6 @@ class LayerBackingStore : public WebCore::TextureMapperBackingStore {
   float m_scale;
 };
 }
+#endif
+
 #endif  // LayerBackingStore_h

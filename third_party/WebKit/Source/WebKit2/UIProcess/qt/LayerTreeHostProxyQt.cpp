@@ -19,7 +19,6 @@
 
 #include "config.h"
 
-#if USE(ACCELERATED_COMPOSITING)
 #include "LayerTreeHostProxy.h"
 
 #include "GraphicsLayerTextureMapper.h"
@@ -427,4 +426,3 @@ void LayerTreeHostProxy::purgeGLResources() {
       m_drawingAreaProxy->page()->pageID());
 }
 }
-#endif

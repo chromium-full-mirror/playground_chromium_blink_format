@@ -33,12 +33,8 @@ class UpdateInfo;
 class WebPage;
 
 class LayerTreeHostQt : public LayerTreeHost,
-                        WebCore::GraphicsLayerClient
-#if USE(TILED_BACKING_STORE)
-                        ,
-                        public WebGraphicsLayerClient
-#endif
-{
+                        WebCore::GraphicsLayerClient,
+                        public WebGraphicsLayerClient {
  public:
   static PassRefPtr<LayerTreeHostQt> create(WebPage*);
   virtual ~LayerTreeHostQt();
@@ -74,7 +70,6 @@ class LayerTreeHostQt : public LayerTreeHost,
   virtual int64_t adoptImageBackingStore(WebCore::Image*);
   virtual void releaseImageBackingStore(int64_t);
 
-#if USE(TILED_BACKING_STORE)
   virtual void createTile(WebLayerID, int tileID, const UpdateInfo&);
   virtual void updateTile(WebLayerID, int tileID, const UpdateInfo&);
   virtual void removeTile(WebLayerID, int tileID);
@@ -89,7 +84,6 @@ class LayerTreeHostQt : public LayerTreeHost,
   virtual void didSyncCompositingStateForLayer(const WebLayerInfo&);
   virtual void attachLayer(WebCore::WebGraphicsLayer*);
   virtual void detachLayer(WebCore::WebGraphicsLayer*);
-#endif
 
  protected:
   explicit LayerTreeHostQt(WebPage*);
@@ -127,12 +121,12 @@ class LayerTreeHostQt : public LayerTreeHost,
 
   bool m_notifyAfterScheduledLayerFlush;
   bool m_isValid;
-#if USE(TILED_BACKING_STORE)
+
   bool m_waitingForUIProcess;
   bool m_isSuspended;
   WebCore::IntRect m_visibleContentsRect;
   float m_contentsScale;
-#endif
+
   LayerTreeContext m_layerTreeContext;
   bool m_shouldSyncFrame;
   bool m_shouldSyncRootLayer;

@@ -20,9 +20,13 @@
 #ifndef LayerTreeHostProxy_h
 #define LayerTreeHostProxy_h
 
+#if USE(UI_SIDE_COMPOSITING)
+
 #include "BackingStore.h"
 #include "DrawingAreaProxy.h"
 #include "Region.h"
+#include "TextureMapper.h"
+#include "TextureMapperBackingStore.h"
 #include "WebLayerTreeInfo.h"
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/GraphicsLayer.h>
@@ -32,11 +36,6 @@
 #include <WebCore/Timer.h>
 #include <wtf/Functional.h>
 #include <wtf/HashSet.h>
-
-#if USE(TEXTURE_MAPPER)
-#include "TextureMapper.h"
-#include "TextureMapperBackingStore.h"
-#endif
 
 namespace WebKit {
 
@@ -62,7 +61,6 @@ class LayerTreeHostProxy : public WebCore::GraphicsLayerClient {
   void setVisibleContentsRectForScaling(const WebCore::IntRect&, float);
   void setVisibleContentsRectForPanning(const WebCore::IntRect&,
                                         const WebCore::FloatPoint&);
-#if USE(TILED_BACKING_STORE)
   void syncRemoteContent();
   void swapContentBuffers();
   void didRenderFrame();
@@ -76,7 +74,6 @@ class LayerTreeHostProxy : public WebCore::GraphicsLayerClient {
                                            CoreIPC::MessageID,
                                            CoreIPC::ArgumentDecoder*);
   void updateViewport();
-#endif
 
  protected:
   PassOwnPtr<WebCore::GraphicsLayer> createLayer(WebLayerID);
@@ -111,9 +108,12 @@ class LayerTreeHostProxy : public WebCore::GraphicsLayerClient {
 
 #if USE(TEXTURE_MAPPER)
   OwnPtr<WebCore::TextureMapper> m_textureMapper;
+  PassRefPtr<LayerBackingStore> getBackingStore(WebLayerID);
+  HashMap<int64_t, RefPtr<WebCore::TextureMapperBackingStore>>
+      m_directlyCompositedImages;
+  HashSet<RefPtr<LayerBackingStore>> m_backingStoresWithPendingBuffers;
 #endif
 
-#if PLATFORM(QT)
   void scheduleWebViewUpdate();
   void synchronizeViewport();
   void deleteLayer(WebLayerID);
@@ -132,21 +132,18 @@ class LayerTreeHostProxy : public WebCore::GraphicsLayerClient {
   void flushLayerChanges();
   void ensureRootLayer();
   void ensureLayer(WebLayerID);
-  PassRefPtr<LayerBackingStore> getBackingStore(WebLayerID);
   void swapBuffers();
   void syncAnimations();
-#endif
 
   OwnPtr<WebCore::GraphicsLayer> m_rootLayer;
   Vector<WebLayerID> m_layersToDelete;
-  HashMap<int64_t, RefPtr<WebCore::TextureMapperBackingStore>>
-      m_directlyCompositedImages;
-  HashSet<RefPtr<LayerBackingStore>> m_backingStoresWithPendingBuffers;
 
   LayerMap m_layers;
   WebLayerID m_rootLayerID;
   int m_id;
 };
 }
+
+#endif
 
 #endif  // LayerTreeHostProxy_h

@@ -85,7 +85,7 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
     return !m_layerTreeContext.isEmpty();
   }
 
-#if USE(TILED_BACKING_STORE)
+#if USE(UI_SIDE_COMPOSITING)
   virtual void setVisibleContentsRectForScaling(
       const WebCore::IntRect& visibleContentsRect,
       float scale);
