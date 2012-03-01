@@ -42,6 +42,7 @@
 namespace WebCore {
 
 class DatabaseAuthorizer;
+class DatabaseContext;
 class ScriptExecutionContext;
 class SecurityOrigin;
 
@@ -85,6 +86,8 @@ class AbstractDatabase : public ThreadSafeRefCounted<AbstractDatabase> {
 
   virtual void markAsDeletedAndClose() = 0;
   virtual void closeImmediately() = 0;
+
+  DatabaseContext* databaseContext() const { return m_databaseContext; }
 
  protected:
   friend class ChangeVersionWrapper;
@@ -138,8 +141,9 @@ class AbstractDatabase : public ThreadSafeRefCounted<AbstractDatabase> {
 
   static const char* databaseInfoTableName();
 
-  RefPtr<ScriptExecutionContext> m_scriptExecutionContext;
   RefPtr<SecurityOrigin> m_contextThreadSecurityOrigin;
+  RefPtr<ScriptExecutionContext> m_scriptExecutionContext;
+  DatabaseContext* m_databaseContext;  // Owned by m_scriptExecutionContext.
 
   String m_name;
   String m_expectedVersion;

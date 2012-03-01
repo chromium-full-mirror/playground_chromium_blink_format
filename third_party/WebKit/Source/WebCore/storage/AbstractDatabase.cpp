@@ -32,6 +32,7 @@
 #if ENABLE(SQL_DATABASE)
 
 #include "DatabaseAuthorizer.h"
+#include "DatabaseContext.h"
 #include "DatabaseTracker.h"
 #include "ExceptionCode.h"
 #include "Logging.h"
@@ -196,6 +197,7 @@ AbstractDatabase::AbstractDatabase(ScriptExecutionContext* context,
                                    unsigned long estimatedSize,
                                    DatabaseType databaseType)
     : m_scriptExecutionContext(context),
+      m_databaseContext(DatabaseContext::from(context)),
       m_name(name.isolatedCopy()),
       m_expectedVersion(expectedVersion.isolatedCopy()),
       m_displayName(displayName.isolatedCopy()),

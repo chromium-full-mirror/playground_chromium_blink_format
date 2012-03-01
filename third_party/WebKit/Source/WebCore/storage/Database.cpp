@@ -34,6 +34,7 @@
 #include "ChangeVersionWrapper.h"
 #include "CrossThreadTask.h"
 #include "DatabaseCallback.h"
+#include "DatabaseContext.h"
 #include "DatabaseTask.h"
 #include "DatabaseThread.h"
 #include "DatabaseTracker.h"
@@ -116,7 +117,7 @@ PassRefPtr<Database> Database::openDatabase(
   DatabaseTracker::tracker().setDatabaseDetails(context->securityOrigin(), name,
                                                 displayName, estimatedSize);
 
-  context->setHasOpenDatabases();
+  DatabaseContext::from(context)->setHasOpenDatabases();
 
   InspectorInstrumentation::didOpenDatabase(context, database,
                                             context->securityOrigin()->host(),
@@ -150,7 +151,7 @@ Database::Database(ScriptExecutionContext* context,
       m_contextThreadSecurityOrigin->isolatedCopy();
 
   ScriptController::initializeThreading();
-  ASSERT(m_scriptExecutionContext->databaseThread());
+  ASSERT(databaseContext()->databaseThread());
 }
 
 class DerefContextTask : public ScriptExecutionContext::Task {
@@ -200,23 +201,21 @@ bool Database::openAndVerifyVersion(bool setVersionInNewDatabase,
                                     ExceptionCode& e,
                                     String& errorMessage) {
   DatabaseTaskSynchronizer synchronizer;
-  if (!m_scriptExecutionContext->databaseThread() ||
-      m_scriptExecutionContext->databaseThread()->terminationRequested(
-          &synchronizer))
+  if (!databaseContext()->databaseThread() ||
+      databaseContext()->databaseThread()->terminationRequested(&synchronizer))
     return false;
 
   bool success = false;
   OwnPtr<DatabaseOpenTask> task = DatabaseOpenTask::create(
       this, setVersionInNewDatabase, &synchronizer, e, errorMessage, success);
-  m_scriptExecutionContext->databaseThread()->scheduleImmediateTask(
-      task.release());
+  databaseContext()->databaseThread()->scheduleImmediateTask(task.release());
   synchronizer.waitForTaskCompletion();
 
   return success;
 }
 
 void Database::markAsDeletedAndClose() {
-  if (m_deleted || !m_scriptExecutionContext->databaseThread())
+  if (m_deleted || !databaseContext()->databaseThread())
     return;
 
   LOG(StorageAPI, "Marking %s (%p) as deleted",
@@ -224,7 +223,7 @@ void Database::markAsDeletedAndClose() {
   m_deleted = true;
 
   DatabaseTaskSynchronizer synchronizer;
-  if (m_scriptExecutionContext->databaseThread()->terminationRequested(
+  if (databaseContext()->databaseThread()->terminationRequested(
           &synchronizer)) {
     LOG(StorageAPI,
         "Database handle %p is on a terminated DatabaseThread, cannot be "
@@ -235,15 +234,13 @@ void Database::markAsDeletedAndClose() {
 
   OwnPtr<DatabaseCloseTask> task =
       DatabaseCloseTask::create(this, &synchronizer);
-  m_scriptExecutionContext->databaseThread()->scheduleImmediateTask(
-      task.release());
+  databaseContext()->databaseThread()->scheduleImmediateTask(task.release());
   synchronizer.waitForTaskCompletion();
 }
 
 void Database::close() {
-  ASSERT(m_scriptExecutionContext->databaseThread());
-  ASSERT(currentThread() ==
-         m_scriptExecutionContext->databaseThread()->getThreadID());
+  ASSERT(databaseContext()->databaseThread());
+  ASSERT(currentThread() == databaseContext()->databaseThread()->getThreadID());
 
   {
     MutexLocker locker(m_transactionInProgressMutex);
@@ -256,14 +253,14 @@ void Database::close() {
 
   // Must ref() before calling databaseThread()->recordDatabaseClosed().
   RefPtr<Database> protect = this;
-  m_scriptExecutionContext->databaseThread()->recordDatabaseClosed(this);
-  m_scriptExecutionContext->databaseThread()->unscheduleDatabaseTasks(this);
+  databaseContext()->databaseThread()->recordDatabaseClosed(this);
+  databaseContext()->databaseThread()->unscheduleDatabaseTasks(this);
   DatabaseTracker::tracker().removeOpenDatabase(this);
 }
 
 void Database::closeImmediately() {
   ASSERT(m_scriptExecutionContext->isContextThread());
-  DatabaseThread* databaseThread = scriptExecutionContext()->databaseThread();
+  DatabaseThread* databaseThread = databaseContext()->databaseThread();
   if (databaseThread && !databaseThread->terminationRequested() && opened()) {
     logErrorMessage("forcibly closing database");
     databaseThread->scheduleImmediateTask(DatabaseCloseTask::create(this, 0));
@@ -279,8 +276,8 @@ bool Database::performOpenAndVerify(bool setVersionInNewDatabase,
                                     String& errorMessage) {
   if (AbstractDatabase::performOpenAndVerify(setVersionInNewDatabase, e,
                                              errorMessage)) {
-    if (m_scriptExecutionContext->databaseThread())
-      m_scriptExecutionContext->databaseThread()->recordDatabaseOpen(this);
+    if (databaseContext()->databaseThread())
+      databaseContext()->databaseThread()->recordDatabaseOpen(this);
 
     return true;
   }
@@ -355,21 +352,21 @@ void Database::scheduleTransaction() {
   if (m_isTransactionQueueEnabled && !m_transactionQueue.isEmpty())
     transaction = m_transactionQueue.takeFirst();
 
-  if (transaction && m_scriptExecutionContext->databaseThread()) {
+  if (transaction && databaseContext()->databaseThread()) {
     OwnPtr<DatabaseTransactionTask> task =
         DatabaseTransactionTask::create(transaction);
     LOG(StorageAPI,
         "Scheduling DatabaseTransactionTask %p for transaction %p\n",
         task.get(), task->transaction());
     m_transactionInProgress = true;
-    m_scriptExecutionContext->databaseThread()->scheduleTask(task.release());
+    databaseContext()->databaseThread()->scheduleTask(task.release());
   } else
     m_transactionInProgress = false;
 }
 
 void Database::scheduleTransactionStep(SQLTransaction* transaction,
                                        bool immediately) {
-  if (!m_scriptExecutionContext->databaseThread())
+  if (!databaseContext()->databaseThread())
     return;
 
   OwnPtr<DatabaseTransactionTask> task =
@@ -378,10 +375,9 @@ void Database::scheduleTransactionStep(SQLTransaction* transaction,
       "Scheduling DatabaseTransactionTask %p for the transaction step\n",
       task.get());
   if (immediately)
-    m_scriptExecutionContext->databaseThread()->scheduleImmediateTask(
-        task.release());
+    databaseContext()->databaseThread()->scheduleImmediateTask(task.release());
   else
-    m_scriptExecutionContext->databaseThread()->scheduleTask(task.release());
+    databaseContext()->databaseThread()->scheduleTask(task.release());
 }
 
 class DeliverPendingCallbackTask : public ScriptExecutionContext::Task {
@@ -439,11 +435,11 @@ Vector<String> Database::performGetTableNames() {
 }
 
 SQLTransactionClient* Database::transactionClient() const {
-  return m_scriptExecutionContext->databaseThread()->transactionClient();
+  return databaseContext()->databaseThread()->transactionClient();
 }
 
 SQLTransactionCoordinator* Database::transactionCoordinator() const {
-  return m_scriptExecutionContext->databaseThread()->transactionCoordinator();
+  return databaseContext()->databaseThread()->transactionCoordinator();
 }
 
 Vector<String> Database::tableNames() {
@@ -453,15 +449,13 @@ Vector<String> Database::tableNames() {
   // anymore.
   Vector<String> result;
   DatabaseTaskSynchronizer synchronizer;
-  if (!m_scriptExecutionContext->databaseThread() ||
-      m_scriptExecutionContext->databaseThread()->terminationRequested(
-          &synchronizer))
+  if (!databaseContext()->databaseThread() ||
+      databaseContext()->databaseThread()->terminationRequested(&synchronizer))
     return result;
 
   OwnPtr<DatabaseTableNamesTask> task =
       DatabaseTableNamesTask::create(this, &synchronizer, result);
-  m_scriptExecutionContext->databaseThread()->scheduleImmediateTask(
-      task.release());
+  databaseContext()->databaseThread()->scheduleImmediateTask(task.release());
   synchronizer.waitForTaskCompletion();
 
   return result;
@@ -470,8 +464,7 @@ Vector<String> Database::tableNames() {
 SecurityOrigin* Database::securityOrigin() const {
   if (m_scriptExecutionContext->isContextThread())
     return m_contextThreadSecurityOrigin.get();
-  if (currentThread() ==
-      m_scriptExecutionContext->databaseThread()->getThreadID())
+  if (currentThread() == databaseContext()->databaseThread()->getThreadID())
     return m_databaseThreadSecurityOrigin.get();
   return 0;
 }
