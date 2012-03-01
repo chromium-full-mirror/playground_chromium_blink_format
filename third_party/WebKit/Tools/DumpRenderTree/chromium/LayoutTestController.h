@@ -245,6 +245,7 @@ class LayoutTestController : public CppBoundClass {
   void elementDoesAutoCompleteForElementWithId(const CppArgumentList&,
                                                CppVariant*);
   void enableAutoResizeMode(const CppArgumentList&, CppVariant*);
+  void disableAutoResizeMode(const CppArgumentList&, CppVariant*);
   void numberOfActiveAnimations(const CppArgumentList&, CppVariant*);
   void suspendAnimations(const CppArgumentList&, CppVariant*);
   void resumeAnimations(const CppArgumentList&, CppVariant*);

@@ -3090,11 +3090,15 @@ void FrameView::enableAutoSizeMode(bool enable,
   m_minAutoSize = minSize;
   m_maxAutoSize = maxSize;
 
-  if (!m_shouldAutoSize)
-    return;
-
   setNeedsLayout();
   scheduleRelayout();
+  if (m_shouldAutoSize)
+    return;
+
+  // Since autosize mode forces the scrollbar mode, change them to being auto.
+  setVerticalScrollbarLock(false);
+  setHorizontalScrollbarLock(false);
+  setScrollbarModes(ScrollbarAuto, ScrollbarAuto);
 }
 
 void FrameView::forceLayout(bool allowSubtree) {
