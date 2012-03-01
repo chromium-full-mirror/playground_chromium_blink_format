@@ -2288,6 +2288,12 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                           IntrinsicEnabled, MinIntrinsicEnabled, NoneDisabled,
                           UndefinedDisabled, FlexHeight>::createHandler());
   setPropertyHandler(
+      CSSPropertyImageRendering,
+      ApplyPropertyDefault<
+          EImageRendering, &RenderStyle::imageRendering, EImageRendering,
+          &RenderStyle::setImageRendering, EImageRendering,
+          &RenderStyle::initialImageRendering>::createHandler());
+  setPropertyHandler(
       CSSPropertyLeft,
       ApplyPropertyLength<&RenderStyle::left, &RenderStyle::setLeft,
                           &RenderStyle::initialOffset,
