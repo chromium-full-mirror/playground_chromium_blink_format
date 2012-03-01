@@ -40,6 +40,7 @@ class Node;
 class Element;
 class HTMLContentSelector;
 class InsertionPoint;
+class TreeScope;
 
 class ShadowTree {
  public:
@@ -60,6 +61,8 @@ class ShadowTree {
   void insertedIntoTree(bool deep);
   void removedFromTree(bool deep);
   void willRemove();
+
+  void setParentTreeScope(TreeScope*);
 
   void attach();
   void detach();
