@@ -84,8 +84,8 @@ class RenderBoxModelObject : public RenderObject {
   RenderLayer* layer() const { return m_layer; }
   virtual bool requiresLayer() const {
     return isRoot() || isPositioned() || isRelPositioned() || isTransparent() ||
-           hasTransform() || hasMask() || hasReflection() || hasFilter() ||
-           style()->specifiesColumns();
+           hasOverflowClip() || hasTransform() || hasMask() ||
+           hasReflection() || hasFilter() || style()->specifiesColumns();
   }
 
   // This will work on inlines to return the bounding box of all of the lines'
@@ -278,8 +278,6 @@ class RenderBoxModelObject : public RenderObject {
   // FIRST_LETTER, this tracks their remaining text fragments
   RenderObject* firstLetterRemainingText() const;
   void setFirstLetterRemainingText(RenderObject*);
-
-  void ensureLayer();
 
  private:
   virtual bool isBoxModelObject() const { return true; }

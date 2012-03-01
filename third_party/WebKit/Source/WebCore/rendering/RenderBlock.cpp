@@ -1485,18 +1485,12 @@ void RenderBlock::finishDelayUpdateScrollInfo() {
 }
 
 void RenderBlock::updateScrollInfoAfterLayout() {
-  if (!hasOverflowClip())
-    return;
-
-  if (!hasLayer()) {
-    updateCachedSizeForOverflowClip();
-    return;
+  if (hasOverflowClip()) {
+    if (gDelayUpdateScrollInfo)
+      gDelayedUpdateScrollInfoSet->add(this);
+    else
+      layer()->updateScrollInfoAfterLayout();
   }
-
-  if (gDelayUpdateScrollInfo)
-    gDelayedUpdateScrollInfoSet->add(this);
-  else
-    layer()->updateScrollInfoAfterLayout();
 }
 
 void RenderBlock::layout() {
@@ -1772,7 +1766,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
 
     repaintRect.inflate(maximalOutlineSize(PaintPhaseOutline));
 
-    if (hasOverflowClipWithLayer()) {
+    if (hasOverflowClip()) {
       // Adjust repaint rect for scroll offset
       repaintRect.move(-scrolledContentOffset());
 
@@ -2982,7 +2976,7 @@ void RenderBlock::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
   // z-index.  We paint after we painted the background/border, so that the
   // scrollbars will
   // sit above the background/border.
-  if (hasOverflowClipWithLayer() && style()->visibility() == VISIBLE &&
+  if (hasOverflowClip() && style()->visibility() == VISIBLE &&
       (phase == PaintPhaseBlockBackground ||
        phase == PaintPhaseChildBlockBackground) &&
       paintInfo.shouldPaintWithinRoot(this))
@@ -5287,7 +5281,7 @@ bool RenderBlock::isPointInOverflowControl(
     HitTestResult& result,
     const LayoutPoint& pointInContainer,
     const LayoutPoint& accumulatedOffset) {
-  if (!scrollsOverflow() || !hasLayer())
+  if (!scrollsOverflow())
     return false;
 
   return layer()->hitTestOverflowControls(

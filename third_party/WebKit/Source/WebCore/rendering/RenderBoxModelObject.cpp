@@ -374,15 +374,6 @@ void RenderBoxModelObject::styleWillChange(StyleDifference diff,
   RenderObject::styleWillChange(diff, newStyle);
 }
 
-void RenderBoxModelObject::ensureLayer() {
-  if (m_layer)
-    return;
-
-  m_layer = new (renderArena()) RenderLayer(this);
-  setHasLayer(true);
-  m_layer->insertOnlyThisLayer();
-}
-
 void RenderBoxModelObject::styleDidChange(StyleDifference diff,
                                           const RenderStyle* oldStyle) {
   RenderObject::styleDidChange(diff, oldStyle);
@@ -392,9 +383,9 @@ void RenderBoxModelObject::styleDidChange(StyleDifference diff,
     if (!layer() && layerCreationAllowedForSubtree()) {
       if (s_wasFloating && isFloating())
         setChildNeedsLayout(true);
-
-      ensureLayer();
-
+      m_layer = new (renderArena()) RenderLayer(this);
+      setHasLayer(true);
+      m_layer->insertOnlyThisLayer();
       if (parent() && !needsLayout() && containingBlock()) {
         m_layer->setRepaintStatus(NeedsFullRepaint);
         // There is only one layer to update, it is not worth using
@@ -412,8 +403,6 @@ void RenderBoxModelObject::styleDidChange(StyleDifference diff,
         ->removeOnlyThisLayer();  // calls destroyLayer() which clears m_layer
     if (s_wasFloating && isFloating())
       setChildNeedsLayout(true);
-    if (hasOverflowClip())
-      toRenderBox(this)->updateCachedSizeForOverflowClip();
   }
 
   if (layer()) {
