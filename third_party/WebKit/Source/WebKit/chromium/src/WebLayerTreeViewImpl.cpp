@@ -77,8 +77,7 @@ void WebLayerTreeViewImpl::applyScrollAndScale(
     m_client->applyScrollAndScale(WebSize(scrollDelta), pageScale);
 }
 
-PassRefPtr<GraphicsContext3D>
-WebLayerTreeViewImpl::createLayerTreeHostContext3D() {
+PassRefPtr<GraphicsContext3D> WebLayerTreeViewImpl::createContext() {
   if (!m_client)
     return 0;
   OwnPtr<WebGraphicsContext3D> webContext =
@@ -91,7 +90,7 @@ WebLayerTreeViewImpl::createLayerTreeHostContext3D() {
       false /* preserveDrawingBuffer */);
 }
 
-void WebLayerTreeViewImpl::didRecreateGraphicsContext(bool success) {
+void WebLayerTreeViewImpl::didRecreateContext(bool success) {
   if (m_client)
     m_client->didRebindGraphicsContext(success);
 }

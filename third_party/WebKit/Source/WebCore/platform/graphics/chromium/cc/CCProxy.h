@@ -80,6 +80,11 @@ class CCProxy {
   // isn't usable for compositing.
   virtual bool initializeLayerRenderer() = 0;
 
+  // Attempts to recreate the context and layer renderer after a context lost.
+  // Returns false if the renderer couldn't be
+  // reinitialized.
+  virtual bool recreateContext() = 0;
+
   virtual int compositorIdentifier() const = 0;
 
   virtual const LayerRendererCapabilities& layerRendererCapabilities()
@@ -107,7 +112,7 @@ class CCProxy {
   virtual GraphicsContext3D* context() = 0;
 
   // Testing hooks
-  virtual void loseCompositorContext(int numTimes) = 0;
+  virtual void loseContext() = 0;
 
 #ifndef NDEBUG
   static void setCurrentThreadIsImplThread(bool);

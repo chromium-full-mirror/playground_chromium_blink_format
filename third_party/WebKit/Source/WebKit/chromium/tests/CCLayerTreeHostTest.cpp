@@ -227,7 +227,7 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
     m_testHooks->applyScrollAndScale(scrollDelta, scale);
   }
 
-  virtual PassRefPtr<GraphicsContext3D> createLayerTreeHostContext3D() {
+  virtual PassRefPtr<GraphicsContext3D> createContext() {
     GraphicsContext3D::Attributes attrs;
     WebGraphicsContext3D::Attributes webAttrs;
     webAttrs.alpha = attrs.alpha;
@@ -242,7 +242,7 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
 
   virtual void didCompleteSwapBuffers() {}
 
-  virtual void didRecreateGraphicsContext(bool) {}
+  virtual void didRecreateContext(bool) {}
 
   virtual void scheduleComposite() {}
 
