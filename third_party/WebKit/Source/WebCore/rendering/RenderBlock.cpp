@@ -7905,7 +7905,8 @@ LayoutUnit RenderBlock::pageLogicalTopForOffset(LayoutUnit offset) const {
     if (!pageLogicalHeight)
       return 0;
     return cumulativeOffset -
-           (cumulativeOffset - firstPageLogicalTop) % pageLogicalHeight;
+           roundToInt(cumulativeOffset - firstPageLogicalTop) %
+               roundToInt(pageLogicalHeight);
   }
   return enclosingRenderFlowThread()->regionLogicalTopForLine(cumulativeOffset);
 }

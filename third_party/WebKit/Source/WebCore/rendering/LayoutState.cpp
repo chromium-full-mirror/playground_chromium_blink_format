@@ -317,7 +317,8 @@ void LayoutState::computeLineGridPaginationOrigin(RenderBox* renderer) {
       // between this new value and the page logical top as the pagination
       // origin.
       LayoutUnit remainder =
-          (pageLogicalTop - firstLineTopWithLeading) % gridLineHeight;
+          roundToInt(pageLogicalTop - firstLineTopWithLeading) %
+          roundToInt(gridLineHeight);
       LayoutUnit paginationDelta = gridLineHeight - remainder;
       if (isHorizontalWritingMode)
         m_lineGridPaginationOrigin.setHeight(paginationDelta);

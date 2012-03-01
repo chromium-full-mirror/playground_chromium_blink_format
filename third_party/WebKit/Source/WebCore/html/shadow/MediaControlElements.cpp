@@ -1209,7 +1209,8 @@ void MediaControlTextTrackContainerElement::updateSizes() {
       (m_videoDisplaySize.height() * trackBottomMultiplier));
   if (bottom != m_bottom) {
     m_bottom = bottom;
-    setInlineStyleProperty(CSSPropertyBottom, String::number(bottom) + "px");
+    setInlineStyleProperty(CSSPropertyBottom,
+                           String::number(roundToInt(bottom)) + "px");
   }
 }
 

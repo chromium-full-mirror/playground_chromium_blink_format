@@ -242,8 +242,8 @@ class RenderBlock : public RenderBox {
 
   int pixelSnappedLogicalLeftOffsetForLine(LayoutUnit position,
                                            bool firstLine) const {
-    return logicalLeftOffsetForLine(
-        position, logicalLeftOffsetForContent(position), firstLine, 0);
+    return roundToInt(logicalLeftOffsetForLine(
+        position, logicalLeftOffsetForContent(position), firstLine, 0));
   }
 
   LayoutUnit startAlignedOffsetForLine(RenderBox* child,
@@ -940,19 +940,25 @@ class RenderBlock : public RenderBox {
     return isHorizontalWritingMode() ? child->width() : child->height();
   }
 
-  // FIXME: The implementation for these functions will change once we move to
-  // subpixel layout. See bug 60318.
   int pixelSnappedLogicalTopForFloat(const FloatingObject* child) const {
-    return logicalTopForFloat(child);
+    return isHorizontalWritingMode() ? child->pixelSnappedY()
+                                     : child->pixelSnappedX();
   }
   int pixelSnappedLogicalBottomForFloat(const FloatingObject* child) const {
-    return logicalBottomForFloat(child);
+    return isHorizontalWritingMode() ? child->pixelSnappedMaxY()
+                                     : child->pixelSnappedMaxX();
   }
   int pixelSnappedLogicalLeftForFloat(const FloatingObject* child) const {
-    return logicalLeftForFloat(child);
+    return isHorizontalWritingMode() ? child->pixelSnappedX()
+                                     : child->pixelSnappedY();
   }
   int pixelSnappedLogicalRightForFloat(const FloatingObject* child) const {
-    return logicalRightForFloat(child);
+    return isHorizontalWritingMode() ? child->pixelSnappedMaxX()
+                                     : child->pixelSnappedMaxY();
+  }
+  int pixelSnappedLogicalWidthForFloat(const FloatingObject* child) const {
+    return isHorizontalWritingMode() ? child->pixelSnappedWidth()
+                                     : child->pixelSnappedHeight();
   }
 
   void setLogicalTopForFloat(FloatingObject* child, LayoutUnit logicalTop) {
