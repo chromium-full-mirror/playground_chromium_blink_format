@@ -874,7 +874,7 @@ void ScrollView::setFrameRect(const IntRect& newRect) {
 
   updateScrollbars(scrollOffset());
 
-  if (!m_useFixedLayout)
+  if (!m_useFixedLayout && oldRect.size() != newRect.size())
     contentsResized();
 }
 
