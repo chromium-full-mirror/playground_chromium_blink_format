@@ -80,7 +80,8 @@ void TiledBackingStore::coverWithTilesIfNeeded(
 }
 
 void TiledBackingStore::invalidate(const IntRect& contentsDirtyRect) {
-  IntRect dirtyRect(mapFromContents(contentsDirtyRect));
+  IntRect dirtyRect(
+      intersection(mapFromContents(contentsDirtyRect), m_keepRect));
 
   Tile::Coordinate topLeft = tileCoordinateForPoint(dirtyRect.location());
   Tile::Coordinate bottomRight =
@@ -191,7 +192,7 @@ void TiledBackingStore::commitScaleChange() {
   m_contentsScale = m_pendingScale;
   m_pendingScale = 0;
   m_tiles.clear();
-  createTiles();
+  coverWithTilesIfNeeded();
 }
 
 double TiledBackingStore::tileDistance(
@@ -225,8 +226,7 @@ float TiledBackingStore::coverageRatio(
     for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
          ++xCoordinate) {
       Tile::Coordinate currentCoordinate(xCoordinate, yCoordinate);
-      RefPtr<Tile> currentTile =
-          tileAt(Tile::Coordinate(xCoordinate, yCoordinate));
+      RefPtr<Tile> currentTile = tileAt(currentCoordinate);
       if (currentTile && currentTile->isReadyToPaint()) {
         IntRect coverRect = intersection(dirtyRect, currentTile->rect());
         coverArea += coverRect.width() * coverRect.height();
@@ -241,8 +241,11 @@ bool TiledBackingStore::visibleAreaIsCovered() const {
 }
 
 void TiledBackingStore::createTiles() {
-  if (m_contentsFrozen)
-    return;
+  ASSERT(!m_contentsFrozen);
+
+  // Update our backing store geometry.
+  const IntRect previousRect = m_rect;
+  m_rect = mapFromContents(m_client->tiledBackingStoreContentsRect());
 
   const IntRect visibleRect = visibleContentsRect();
   m_previousVisibleRect = visibleRect;
@@ -250,20 +253,18 @@ void TiledBackingStore::createTiles() {
   if (visibleRect.isEmpty())
     return;
 
-  // Resize tiles on edges in case the contents size has changed.
-  bool didResizeTiles = false;
-  const IntSize contentsSize = contentsRect().size();
-
-  if (contentsSize != m_previousContentsSize) {
-    m_previousContentsSize = contentsSize;
-    didResizeTiles = resizeEdgeTiles();
-  }
-
   IntRect keepRect;
   IntRect coverRect;
   computeCoverAndKeepRect(visibleRect, coverRect, keepRect);
 
-  dropTilesOutsideRect(keepRect);
+  setKeepRect(keepRect);
+
+  // Resize tiles at the edge in case the contents size has changed, but only do
+  // so
+  // after having dropped tiles outside the keep rect.
+  bool didResizeTiles = false;
+  if (previousRect != m_rect)
+    didResizeTiles = resizeEdgeTiles();
 
   // Search for the tile position closest to the viewport center that does not
   // yet contain a tile.
@@ -315,7 +316,7 @@ void TiledBackingStore::createTiles() {
 }
 
 void TiledBackingStore::adjustForContentsRect(IntRect& rect) const {
-  IntRect bounds = contentsRect();
+  IntRect bounds = m_rect;
   IntSize candidateSize = rect.size();
 
   // We will try to keep the cover and keep rect the same size at all time,
@@ -405,7 +406,6 @@ void TiledBackingStore::computeCoverAndKeepRect(const IntRect& visibleRect,
 
 bool TiledBackingStore::resizeEdgeTiles() {
   bool wasResized = false;
-
   Vector<Tile::Coordinate> tilesToRemove;
   TileMap::iterator end = m_tiles.end();
   for (TileMap::iterator it = m_tiles.begin(); it != end; ++it) {
@@ -425,7 +425,9 @@ bool TiledBackingStore::resizeEdgeTiles() {
   return wasResized;
 }
 
-void TiledBackingStore::dropTilesOutsideRect(const IntRect& keepRect) {
+void TiledBackingStore::setKeepRect(const IntRect& keepRect) {
+  // Drop tiles outside the new keepRect.
+
   FloatRect keepRectF = keepRect;
 
   Vector<Tile::Coordinate> toRemove;
@@ -439,10 +441,12 @@ void TiledBackingStore::dropTilesOutsideRect(const IntRect& keepRect) {
   unsigned removeCount = toRemove.size();
   for (unsigned n = 0; n < removeCount; ++n)
     removeTile(toRemove[n]);
+
+  m_keepRect = keepRect;
 }
 
 void TiledBackingStore::removeAllNonVisibleTiles() {
-  dropTilesOutsideRect(visibleContentsRect());
+  setKeepRect(visibleContentsRect());
 }
 
 PassRefPtr<Tile> TiledBackingStore::tileAt(
@@ -471,17 +475,13 @@ IntRect TiledBackingStore::mapFromContents(const IntRect& rect) const {
       rect.width() * m_contentsScale, rect.height() * m_contentsScale));
 }
 
-IntRect TiledBackingStore::contentsRect() const {
-  return mapFromContents(m_client->tiledBackingStoreContentsRect());
-}
-
 IntRect TiledBackingStore::tileRectForCoordinate(
     const Tile::Coordinate& coordinate) const {
   IntRect rect(coordinate.x() * m_tileSize.width(),
                coordinate.y() * m_tileSize.height(), m_tileSize.width(),
                m_tileSize.height());
 
-  rect.intersect(contentsRect());
+  rect.intersect(m_rect);
   return rect;
 }
 
@@ -536,7 +536,7 @@ void TiledBackingStore::setSupportsAlpha(bool a) {
   if (a == supportsAlpha())
     return;
   m_supportsAlpha = a;
-  invalidate(contentsRect());
+  invalidate(m_rect);
 }
 }
 
