@@ -2674,6 +2674,11 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                            &RenderStyle::setBoxPack, EBoxPack,
                            &RenderStyle::initialBoxPack>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitColumnAxis,
+      ApplyPropertyDefault<ColumnAxis, &RenderStyle::columnAxis, ColumnAxis,
+                           &RenderStyle::setColumnAxis, ColumnAxis,
+                           &RenderStyle::initialColumnAxis>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitColumnCount,
       ApplyPropertyAuto<unsigned short, &RenderStyle::columnCount,
                         &RenderStyle::setColumnCount,
