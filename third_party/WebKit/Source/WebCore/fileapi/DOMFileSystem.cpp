@@ -161,7 +161,7 @@ class GetPathCallback : public FileSystemCallbacksBase {
 void DOMFileSystem::createFile(const FileEntry* fileEntry,
                                PassRefPtr<FileCallback> successCallback,
                                PassRefPtr<ErrorCallback> errorCallback) {
-  m_asyncFileSystem->readMetadata(
+  m_asyncFileSystem->createSnapshotFileAndReadMetadata(
       fileEntry->fullPath(),
       GetPathCallback::create(this, fileEntry->name(), successCallback,
                               errorCallback));

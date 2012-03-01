@@ -92,6 +92,9 @@ class WorkerAsyncFileSystemChromium : public AsyncFileSystemChromium {
   virtual void createWriter(AsyncFileWriterClient* client,
                             const String& path,
                             PassOwnPtr<AsyncFileSystemCallbacks>);
+  virtual void createSnapshotFileAndReadMetadata(
+      const String& path,
+      PassOwnPtr<AsyncFileSystemCallbacks>);
 
  private:
   WorkerAsyncFileSystemChromium(ScriptExecutionContext*,

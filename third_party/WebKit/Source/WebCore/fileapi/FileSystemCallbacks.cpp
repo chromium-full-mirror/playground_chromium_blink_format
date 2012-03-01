@@ -62,38 +62,6 @@ FileSystemCallbacksBase::FileSystemCallbacksBase(
 
 FileSystemCallbacksBase::~FileSystemCallbacksBase() {}
 
-void FileSystemCallbacksBase::didSucceed() {
-  // Each subclass must implement an appropriate one.
-  ASSERT_NOT_REACHED();
-}
-
-void FileSystemCallbacksBase::didOpenFileSystem(const String&,
-                                                PassOwnPtr<AsyncFileSystem>) {
-  // Each subclass must implement an appropriate one.
-  ASSERT_NOT_REACHED();
-}
-
-void FileSystemCallbacksBase::didReadMetadata(const FileMetadata&) {
-  // Each subclass must implement an appropriate one.
-  ASSERT_NOT_REACHED();
-}
-
-void FileSystemCallbacksBase::didReadDirectoryEntries(bool) {
-  // Each subclass must implement an appropriate one.
-  ASSERT_NOT_REACHED();
-}
-
-void FileSystemCallbacksBase::didReadDirectoryEntry(const String&, bool) {
-  // Each subclass must implement an appropriate one.
-  ASSERT_NOT_REACHED();
-}
-
-void FileSystemCallbacksBase::didCreateFileWriter(PassOwnPtr<AsyncFileWriter>,
-                                                  long long) {
-  // Each subclass must implement an appropriate one.
-  ASSERT_NOT_REACHED();
-}
-
 void FileSystemCallbacksBase::didFail(int code) {
   if (m_errorCallback) {
     m_errorCallback->handleEvent(
