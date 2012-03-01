@@ -566,6 +566,15 @@ unsigned Internals::lengthFromRange(Element* scope,
   return length;
 }
 
+String Internals::rangeAsText(const Range* range, ExceptionCode& ec) {
+  if (!range) {
+    ec = INVALID_ACCESS_ERR;
+    return String();
+  }
+
+  return range->text();
+}
+
 int Internals::lastSpellCheckRequestSequence(Document* document,
                                              ExceptionCode& ec) {
   SpellChecker* checker = spellchecker(document);

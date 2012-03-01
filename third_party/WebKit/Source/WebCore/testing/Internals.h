@@ -127,6 +127,7 @@ class Internals : public RefCounted<Internals>,
                                                ExceptionCode&);
   unsigned locationFromRange(Element* scope, const Range*, ExceptionCode&);
   unsigned lengthFromRange(Element* scope, const Range*, ExceptionCode&);
+  String rangeAsText(const Range*, ExceptionCode&);
 
   int lastSpellCheckRequestSequence(Document*, ExceptionCode&);
   int lastSpellCheckProcessedSequence(Document*, ExceptionCode&);
