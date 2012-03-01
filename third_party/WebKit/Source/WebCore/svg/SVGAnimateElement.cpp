@@ -42,6 +42,7 @@ SVGAnimateElement::SVGAnimateElement(const QualifiedName& tagName,
                                      Document* document)
     : SVGAnimationElement(tagName, document),
       m_animatedPropertyType(AnimatedString),
+      m_aboutToStopAnimation(false),
       m_fromPropertyValueType(RegularPropertyValue),
       m_toPropertyValueType(RegularPropertyValue) {
   ASSERT(hasTagName(SVGNames::animateTag) || hasTagName(SVGNames::setTag) ||
@@ -241,6 +242,12 @@ void SVGAnimateElement::applyResultsToTarget() {
   ASSERT(m_animatedPropertyType != AnimatedUnknown);
   ASSERT(m_animatedType);
 
+  if (m_aboutToStopAnimation) {
+    m_aboutToStopAnimation = false;
+    resetAnimationState(m_animatedType->valueAsString());
+    return;
+  }
+
   setTargetAttributeAnimatedValue(m_animatedType->valueAsString());
 }
 
@@ -271,6 +278,11 @@ SVGAnimatedTypeAnimator* SVGAnimateElement::ensureAnimator() {
                                             m_animatedPropertyType);
   ASSERT(m_animatedPropertyType == m_animator->type());
   return m_animator.get();
+}
+
+void SVGAnimateElement::endedActiveInterval() {
+  SVGAnimationElement::endedActiveInterval();
+  m_aboutToStopAnimation = true;
 }
 }
 #endif  // ENABLE(SVG)

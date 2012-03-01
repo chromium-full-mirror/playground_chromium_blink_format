@@ -385,6 +385,9 @@ class CSSStyleSelector {
       StyleRule* = 0,
       unsigned linkMatchType = SelectorChecker::MatchAll,
       bool inRegionRule = false);
+  void addElementStyleProperties(MatchResult&,
+                                 StylePropertySet*,
+                                 bool isCacheable = true);
 
   void matchAllRules(MatchResult&);
   void matchUARules(MatchResult&);

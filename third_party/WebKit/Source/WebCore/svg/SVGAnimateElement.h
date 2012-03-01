@@ -77,6 +77,7 @@ class SVGAnimateElement : public SVGAnimationElement {
   virtual float calculateDistance(const String& fromString,
                                   const String& toString);
 
+  virtual void endedActiveInterval();
   virtual void targetElementDidChange(SVGElement* targetElement) OVERRIDE;
 
  private:
@@ -84,6 +85,7 @@ class SVGAnimateElement : public SVGAnimationElement {
 
   virtual bool hasValidAttributeType();
   AnimatedPropertyType m_animatedPropertyType;
+  bool m_aboutToStopAnimation;
 
   AnimatedPropertyValueType m_fromPropertyValueType;
   AnimatedPropertyValueType m_toPropertyValueType;

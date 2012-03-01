@@ -103,6 +103,8 @@ class SVGAnimationElement : public SVGSMILElement,
                                unsigned repeat,
                                SVGSMILElement* resultElement);
 
+  void resetAnimationState(const String& baseValue);
+
  private:
   virtual void attributeChanged(Attribute*) OVERRIDE;
 
@@ -132,6 +134,15 @@ class SVGAnimationElement : public SVGSMILElement,
   float calculatePercentForSpline(float percent, unsigned splineIndex) const;
   float calculatePercentForFromTo(float percent) const;
   unsigned calculateKeyTimesIndex(float percent) const;
+
+  enum ShouldApplyAnimation {
+    DontApplyAnimation,
+    ApplyCSSAnimation,
+    ApplyXMLAnimation
+  };
+
+  ShouldApplyAnimation shouldApplyAnimation(SVGElement* targetElement,
+                                            const QualifiedName& attributeName);
 
   BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGAnimationElement)
   DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)

@@ -110,6 +110,9 @@ class SVGElement : public StyledElement {
   static bool isAnimatableAttribute(const QualifiedName&);
 #endif
 
+  StylePropertySet* animatedSMILStyleProperties() const;
+  StylePropertySet* ensureAnimatedSMILStyleProperties();
+
  protected:
   SVGElement(const QualifiedName&,
              Document*,
