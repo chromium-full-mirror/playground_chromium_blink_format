@@ -2810,6 +2810,11 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                           &RenderStyle::initialHyphenationLimitLines,
                           CSSValueNoLimit>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitHyphens,
+      ApplyPropertyDefault<Hyphens, &RenderStyle::hyphens, Hyphens,
+                           &RenderStyle::setHyphens, Hyphens,
+                           &RenderStyle::initialHyphens>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitLineAlign,
       ApplyPropertyDefault<LineAlign, &RenderStyle::lineAlign, LineAlign,
                            &RenderStyle::setLineAlign, LineAlign,
