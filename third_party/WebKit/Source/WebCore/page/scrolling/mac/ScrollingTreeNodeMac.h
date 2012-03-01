@@ -78,6 +78,7 @@ class ScrollingTreeNodeMac : public ScrollingTreeNode,
   RetainPtr<CFRunLoopTimerRef> m_snapRubberbandTimer;
 
   RetainPtr<CALayer> m_scrollLayer;
+  IntPoint m_probableMainThreadScrollPosition;
 };
 
 }  // namespace WebCore
