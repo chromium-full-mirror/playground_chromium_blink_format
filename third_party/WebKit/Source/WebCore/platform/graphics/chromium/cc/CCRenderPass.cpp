@@ -67,7 +67,9 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(CCLayerImpl* layer) {
 }
 
 void CCRenderPass::optimizeQuads(bool haveDamageRect,
-                                 const FloatRect& damageRect) {
-  CCQuadCuller::cullOccludedQuads(m_quadList, haveDamageRect, damageRect);
+                                 const FloatRect& damageRect,
+                                 CCOverdrawCounts* overdraw) {
+  CCQuadCuller::cullOccludedQuads(m_quadList, haveDamageRect, damageRect,
+                                  overdraw);
 }
 }
