@@ -1224,6 +1224,9 @@ static void checkForSiblingStyleChanges(Element* e,
                                         Node* beforeChange,
                                         Node* afterChange,
                                         int childCountDelta) {
+  // :empty selector.
+  checkForEmptyStyleChange(e, style);
+
   if (!style ||
       (e->needsStyleRecalc() && style->childrenAffectedByPositionalRules()))
     return;
@@ -1331,9 +1334,6 @@ static void checkForSiblingStyleChanges(Element* e,
   if ((style->childrenAffectedByForwardPositionalRules() && afterChange) ||
       (style->childrenAffectedByBackwardPositionalRules() && beforeChange))
     e->setNeedsStyleRecalc();
-
-  // :empty selector.
-  checkForEmptyStyleChange(e, style);
 }
 
 void Element::childrenChanged(bool changedByParser,
