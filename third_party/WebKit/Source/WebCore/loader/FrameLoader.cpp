@@ -261,7 +261,6 @@ void FrameLoader::changeLocation(SecurityOrigin* securityOrigin,
                                  bool lockHistory,
                                  bool lockBackForwardList,
                                  bool refresh) {
-  RefPtr<Frame> protect(m_frame);
   urlSelected(
       FrameLoadRequest(
           securityOrigin,
@@ -297,6 +296,7 @@ void FrameLoader::urlSelected(
     ShouldReplaceDocumentIfJavaScriptURL shouldReplaceDocumentIfJavaScriptURL) {
   ASSERT(!m_suppressOpenerInNewFrame);
 
+  RefPtr<Frame> protect(m_frame);
   FrameLoadRequest frameRequest(passedRequest);
 
   if (m_frame->script()->executeIfJavaScriptURL(
