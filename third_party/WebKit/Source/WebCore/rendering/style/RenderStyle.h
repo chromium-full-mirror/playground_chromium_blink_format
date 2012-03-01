@@ -1495,7 +1495,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<EImageRendering>(rareInheritedData->m_imageRendering);
   }
 
-  ESpeak speak() { return static_cast<ESpeak>(rareInheritedData->speak); }
+  ESpeak speak() const { return static_cast<ESpeak>(rareInheritedData->speak); }
 
 #if ENABLE(CSS_FILTERS)
   FilterOperations& filter() {

@@ -2470,6 +2470,11 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                           AutoEnabled>::createHandler());
   setPropertyHandler(CSSPropertySize, ApplyPropertyPageSize::createHandler());
   setPropertyHandler(
+      CSSPropertySpeak,
+      ApplyPropertyDefault<ESpeak, &RenderStyle::speak, ESpeak,
+                           &RenderStyle::setSpeak, ESpeak,
+                           &RenderStyle::initialSpeak>::createHandler());
+  setPropertyHandler(
       CSSPropertyTableLayout,
       ApplyPropertyDefault<ETableLayout, &RenderStyle::tableLayout,
                            ETableLayout, &RenderStyle::setTableLayout,
