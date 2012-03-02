@@ -59,7 +59,8 @@ class ActiveDOMObject : public ContextDestructionObserver {
   enum ReasonForSuspension {
     JavaScriptDebuggerPaused,
     WillShowDialog,
-    DocumentWillBecomeInactive
+    DocumentWillBecomeInactive,
+    PageWillBeSuspended
   };
   virtual bool canSuspend() const;
   virtual void suspend(ReasonForSuspension);

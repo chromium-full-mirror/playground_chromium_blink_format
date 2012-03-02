@@ -221,6 +221,11 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
                              NSRect* elementRect) const;
   NSImage* imageFromRect(NSRect) const;
 #endif
+  void suspendActiveDOMObjectsAndAnimations();
+  void resumeActiveDOMObjectsAndAnimations();
+  bool activeDOMObjectsAndAnimationsSuspended() const {
+    return m_activeDOMObjectsAndAnimationsSuspendedCount > 0;
+  }
 
   // Should only be called on the main frame of a page.
   void notifyChromeClientWheelEventHandlerCountChanged() const;
@@ -286,6 +291,8 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
 
   OwnPtr<TiledBackingStore> m_tiledBackingStore;
 #endif
+
+  int m_activeDOMObjectsAndAnimationsSuspendedCount;
 };
 
 inline void Frame::init() {

@@ -381,6 +381,9 @@ class Page : public Supplementable<Page> {
   void addRelevantUnpaintedObject(RenderObject*,
                                   const IntRect& objectPaintRect);
 
+  void suspendActiveDOMObjectsAndAnimations();
+  void resumeActiveDOMObjectsAndAnimations();
+
  private:
   void initGroup();
 

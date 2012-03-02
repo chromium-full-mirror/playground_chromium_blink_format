@@ -1108,6 +1108,16 @@ void Page::addRelevantUnpaintedObject(RenderObject* object,
   m_relevantUnpaintedRegion.unite(objectPaintRect);
 }
 
+void Page::suspendActiveDOMObjectsAndAnimations() {
+  for (Frame* frame = mainFrame(); frame; frame = frame->tree()->traverseNext())
+    frame->suspendActiveDOMObjectsAndAnimations();
+}
+
+void Page::resumeActiveDOMObjectsAndAnimations() {
+  for (Frame* frame = mainFrame(); frame; frame = frame->tree()->traverseNext())
+    frame->resumeActiveDOMObjectsAndAnimations();
+}
+
 Page::PageClients::PageClients()
     : chromeClient(0),
       contextMenuClient(0),

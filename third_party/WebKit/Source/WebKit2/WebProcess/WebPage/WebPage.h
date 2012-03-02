@@ -763,6 +763,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                 uint64_t downloadID);
   void setUserAgent(const String&);
   void setCustomTextEncodingName(const String&);
+  void suspendActiveDOMObjectsAndAnimations();
+  void resumeActiveDOMObjectsAndAnimations();
 
 #if PLATFORM(MAC)
   void performDictionaryLookupAtLocation(const WebCore::FloatPoint&);
