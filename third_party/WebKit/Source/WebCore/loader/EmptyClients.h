@@ -178,6 +178,12 @@ class EmptyChromeClient : public ChromeClient {
       PopupMenuClient*) const {
     return adoptRef(new EmptySearchPopupMenu());
   }
+#if ENABLE(PAGE_POPUP)
+  virtual PagePopup* openPagePopup(PagePopupClient*, const IntRect&) OVERRIDE {
+    return 0;
+  }
+  virtual void closePagePopup(PagePopup*) OVERRIDE {}
+#endif
 
 #if ENABLE(REGISTER_PROTOCOL_HANDLER)
   virtual void registerProtocolHandler(const String&,
