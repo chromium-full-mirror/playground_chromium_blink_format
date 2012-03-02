@@ -2695,6 +2695,11 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                            &RenderStyle::setBoxPack, EBoxPack,
                            &RenderStyle::initialBoxPack>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitColorCorrection,
+      ApplyPropertyDefault<ColorSpace, &RenderStyle::colorSpace, ColorSpace,
+                           &RenderStyle::setColorSpace, ColorSpace,
+                           &RenderStyle::initialColorSpace>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitColumnAxis,
       ApplyPropertyDefault<ColumnAxis, &RenderStyle::columnAxis, ColumnAxis,
                            &RenderStyle::setColumnAxis, ColumnAxis,
