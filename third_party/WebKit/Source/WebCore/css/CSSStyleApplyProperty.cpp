@@ -2739,6 +2739,12 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                            &RenderStyle::setColumnSpan, ColumnSpan,
                            &RenderStyle::initialColumnSpan>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitColumnRuleStyle,
+      ApplyPropertyDefault<EBorderStyle, &RenderStyle::columnRuleStyle,
+                           EBorderStyle, &RenderStyle::setColumnRuleStyle,
+                           EBorderStyle,
+                           &RenderStyle::initialBorderStyle>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitColumnWidth,
       ApplyPropertyAuto<
           float, &RenderStyle::columnWidth, &RenderStyle::setColumnWidth,
