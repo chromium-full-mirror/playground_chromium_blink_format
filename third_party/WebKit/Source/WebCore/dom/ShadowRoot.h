@@ -88,6 +88,8 @@ class ShadowRoot : public DocumentFragment,
 
   bool hasInsertionPoint() const;
 
+  virtual void attach();
+
  private:
   ShadowRoot(Document*);
   virtual ~ShadowRoot();
