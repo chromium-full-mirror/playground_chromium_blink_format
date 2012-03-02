@@ -94,10 +94,10 @@ BrowserWindow* BrowserWindow::newWindow(const QString& url) {
 }
 
 void BrowserWindow::updateVisualMockTouchPoints(
-    const QList<QWindowSystemInterface::TouchPoint>& touchPoints) {
-  foreach (const QWindowSystemInterface::TouchPoint& touchPoint, touchPoints) {
+    const QList<QTouchEvent::TouchPoint>& touchPoints) {
+  foreach (const QTouchEvent::TouchPoint& touchPoint, touchPoints) {
     QString mockTouchPointIdentifier =
-        QString("mockTouchPoint%1").arg(touchPoint.id);
+        QString("mockTouchPoint%1").arg(touchPoint.id());
     QQuickItem* mockTouchPointItem = rootObject()->findChild<QQuickItem*>(
         mockTouchPointIdentifier, Qt::FindDirectChildrenOnly);
 
@@ -107,21 +107,18 @@ void BrowserWindow::updateVisualMockTouchPoints(
       mockTouchPointItem =
           qobject_cast<QQuickItem*>(touchMockPointComponent.create());
       mockTouchPointItem->setObjectName(mockTouchPointIdentifier);
-      mockTouchPointItem->setProperty("pointId", QVariant(touchPoint.id));
+      mockTouchPointItem->setProperty("pointId", QVariant(touchPoint.id()));
       mockTouchPointItem->setParent(rootObject());
       mockTouchPointItem->setParentItem(rootObject());
     }
 
-    QPointF position = touchPoint.area.center();
-    position.rx() -= geometry().x();
-    position.ry() -= geometry().y();
-
-    mockTouchPointItem->setX(position.x());
-    mockTouchPointItem->setY(position.y());
-    mockTouchPointItem->setWidth(touchPoint.area.width());
-    mockTouchPointItem->setHeight(touchPoint.area.height());
+    QRectF touchRect = touchPoint.rect();
+    mockTouchPointItem->setX(touchRect.center().x());
+    mockTouchPointItem->setY(touchRect.center().y());
+    mockTouchPointItem->setWidth(touchRect.width());
+    mockTouchPointItem->setHeight(touchRect.height());
     mockTouchPointItem->setProperty(
-        "pressed", QVariant(touchPoint.state != Qt::TouchPointReleased));
+        "pressed", QVariant(touchPoint.state() != Qt::TouchPointReleased));
   }
 }
 

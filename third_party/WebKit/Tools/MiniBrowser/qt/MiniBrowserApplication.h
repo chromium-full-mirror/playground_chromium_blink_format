@@ -96,7 +96,7 @@ class MiniBrowserApplication : public QGuiApplication {
   virtual bool notify(QObject*, QEvent*);
 
  private:
-  void sendTouchEvent(BrowserWindow*);
+  bool sendTouchEvent(BrowserWindow*, QEvent::Type, ulong timestamp);
   void handleUserOptions();
 
  private:
@@ -107,7 +107,10 @@ class MiniBrowserApplication : public QGuiApplication {
   int m_robotExtraTimeSeconds;
   QStringList m_urls;
 
-  QHash<int, QWindowSystemInterface::TouchPoint> m_touchPoints;
+  QPointF m_lastPos;
+  QPointF m_lastScreenPos;
+
+  QHash<int, QTouchEvent::TouchPoint> m_touchPoints;
   QSet<int> m_heldTouchPoints;
 
   WindowOptions m_windowOptions;

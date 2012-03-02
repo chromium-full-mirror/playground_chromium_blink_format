@@ -47,7 +47,7 @@ class BrowserWindow : public QQuickView {
   QQuickWebView* webView() const;
 
   void updateVisualMockTouchPoints(
-      const QList<QWindowSystemInterface::TouchPoint>& touchPoints);
+      const QList<QTouchEvent::TouchPoint>& touchPoints);
 
  public slots:
   BrowserWindow* newWindow(const QString& url = "about:blank");
