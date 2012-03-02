@@ -3114,8 +3114,6 @@ void Document::styleSelectorChanged(StyleSelectorUpdateFlag updateFlag) {
 
   bool stylesheetChangeRequiresStyleRecalc =
       updateActiveStylesheets(updateFlag);
-  if (!stylesheetChangeRequiresStyleRecalc)
-    return;
 
   if (updateFlag == DeferRecalcStyle) {
     scheduleForcedStyleRecalc();
@@ -3127,6 +3125,9 @@ void Document::styleSelectorChanged(StyleSelectorUpdateFlag updateFlag) {
     if (renderer())
       renderer()->repaint();
   }
+
+  if (!stylesheetChangeRequiresStyleRecalc)
+    return;
 
   // This recalcStyle initiates a new recalc cycle. We need to bracket it to
   // make sure animations get the correct update time
