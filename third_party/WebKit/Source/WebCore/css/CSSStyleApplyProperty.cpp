@@ -2230,6 +2230,11 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                           &RenderStyle::initialOffset,
                           AutoEnabled>::createHandler());
   setPropertyHandler(
+      CSSPropertyBoxSizing,
+      ApplyPropertyDefault<EBoxSizing, &RenderStyle::boxSizing, EBoxSizing,
+                           &RenderStyle::setBoxSizing, EBoxSizing,
+                           &RenderStyle::initialBoxSizing>::createHandler());
+  setPropertyHandler(
       CSSPropertyCaptionSide,
       ApplyPropertyDefault<ECaptionSide, &RenderStyle::captionSide,
                            ECaptionSide, &RenderStyle::setCaptionSide,
