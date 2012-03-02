@@ -151,16 +151,9 @@ inline int atomicDecrement(int volatile* addend) {
 
 #endif
 
-#if COMPILER(GCC) && !COMPILER(CLANG)  // Work around a gcc bug
-inline bool weakCompareAndSwap(volatile unsigned* location,
-                               unsigned expected,
-                               unsigned newValue)
-#else
 inline bool weakCompareAndSwap(unsigned* location,
                                unsigned expected,
-                               unsigned newValue)
-#endif
-{
+                               unsigned newValue) {
 #if ENABLE(COMPARE_AND_SWAP)
   bool result;
 #if CPU(X86) || CPU(X86_64)
