@@ -109,6 +109,7 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
                                 bool notifyNeeded,
                                 void* notifyData);
   virtual void zoomLevelChanged(double zoomLevel);
+  virtual void setOpaque(bool);
   virtual bool isRectTopmost(const WebRect&);
 
   // This cannot be null.
