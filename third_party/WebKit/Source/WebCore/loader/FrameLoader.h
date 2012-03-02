@@ -149,6 +149,9 @@ class FrameLoader {
 
   void open(CachedFrameBase&);
   void loadItem(HistoryItem*, FrameLoadType);
+  HistoryItem* requestedHistoryItem() const {
+    return m_requestedHistoryItem.get();
+  }
 
   static void reportLocalLoadFailed(Frame*, const String& url);
 
@@ -547,6 +550,7 @@ class FrameLoader {
 #endif
 
   KURL m_previousUrl;
+  RefPtr<HistoryItem> m_requestedHistoryItem;
 };
 
 // This function is called by createWindow() in JSDOMWindowBase.cpp, for
