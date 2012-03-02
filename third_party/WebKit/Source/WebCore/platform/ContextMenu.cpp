@@ -37,7 +37,7 @@ static const ContextMenuItem* findItemWithAction(
     const Vector<ContextMenuItem>& items) {
   for (size_t i = 0; i < items.size(); ++i) {
     const ContextMenuItem& item = items[i];
-    if (item.action() == action)
+    if (item.action() == static_cast<ContextMenuAction>(action))
       return &item;
     if (item.type() != SubmenuType)
       continue;
