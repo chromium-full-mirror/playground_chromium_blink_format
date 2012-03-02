@@ -89,6 +89,7 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   bool commitIfNeeded();
   void doCommit();
   bool doComposite();
+  void didSwapFrame();
 
   // Accessed on main thread only.
   CCLayerTreeHost* m_layerTreeHost;
