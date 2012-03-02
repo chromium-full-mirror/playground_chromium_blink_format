@@ -861,8 +861,6 @@ class RenderLayer : public ScrollableArea
 
   IntSize scrollbarOffset(const Scrollbar*) const;
 
-  void updateOverflowStatus(bool horizontalOverflow, bool verticalOverflow);
-
   void childVisibilityChanged(bool newVisibility);
   void dirtyVisibleDescendantStatus();
   void updateVisibilityStatus();
@@ -983,9 +981,6 @@ class RenderLayer : public ScrollableArea
   bool m_inOverflowRelayout : 1;
   unsigned m_repaintStatus : 2;  // RepaintStatus
 
-  bool m_overflowStatusDirty : 1;
-  bool m_horizontalOverflow : 1;
-  bool m_verticalOverflow : 1;
   bool m_visibleContentStatusDirty : 1;
   bool m_hasVisibleContent : 1;
   bool m_visibleDescendantStatusDirty : 1;
