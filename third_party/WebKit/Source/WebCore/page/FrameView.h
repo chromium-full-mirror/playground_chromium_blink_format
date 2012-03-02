@@ -243,6 +243,9 @@ class FrameView : public ScrollView {
                                   const IntRect& verticalOverhangArea,
                                   const IntRect& dirtyRect);
   virtual void paintScrollCorner(GraphicsContext*, const IntRect& cornerRect);
+  virtual void paintScrollbar(GraphicsContext*,
+                              Scrollbar*,
+                              const IntRect&) OVERRIDE;
 
   Color documentBackgroundColor() const;
 
