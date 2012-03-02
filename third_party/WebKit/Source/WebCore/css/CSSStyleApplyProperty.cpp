@@ -2629,6 +2629,11 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
   setPropertyHandler(CSSPropertyWebkitBackgroundSize,
                      CSSPropertyBackgroundSize);
   setPropertyHandler(
+      CSSPropertyWebkitBorderFit,
+      ApplyPropertyDefault<EBorderFit, &RenderStyle::borderFit, EBorderFit,
+                           &RenderStyle::setBorderFit, EBorderFit,
+                           &RenderStyle::initialBorderFit>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitBorderHorizontalSpacing,
       ApplyPropertyComputeLength<
           short, &RenderStyle::horizontalBorderSpacing,
