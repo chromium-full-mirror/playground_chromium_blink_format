@@ -83,6 +83,10 @@ enum EditorCommandSource {
   CommandFromDOM,
   CommandFromDOMWithUserInterface
 };
+enum EditorParagraphSeparator {
+  EditorParagraphSeparatorIsDiv,
+  EditorParagraphSeparatorIsP
+};
 
 class Editor {
  public:
@@ -459,6 +463,13 @@ class Editor {
 
   void deviceScaleFactorChanged();
 
+  EditorParagraphSeparator defaultParagraphSeparator() const {
+    return m_defaultParagraphSeparator;
+  }
+  void setDefaultParagraphSeparator(EditorParagraphSeparator separator) {
+    m_defaultParagraphSeparator = separator;
+  }
+
  private:
   Frame* m_frame;
   OwnPtr<DeleteButtonController> m_deleteButtonController;
@@ -476,6 +487,7 @@ class Editor {
   OwnPtr<SpellingCorrectionController> m_spellingCorrector;
   VisibleSelection m_mark;
   bool m_areMarkedTextMatchesHighlighted;
+  EditorParagraphSeparator m_defaultParagraphSeparator;
 
   bool canDeleteRange(Range*) const;
   bool canSmartReplaceWithPasteboard(Pasteboard*);

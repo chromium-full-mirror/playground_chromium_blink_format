@@ -364,6 +364,19 @@ static bool executeCut(Frame* frame,
   return true;
 }
 
+static bool executeDefaultParagraphSeparator(Frame* frame,
+                                             Event*,
+                                             EditorCommandSource,
+                                             const String& value) {
+  if (equalIgnoringCase(value, "div"))
+    frame->editor()->setDefaultParagraphSeparator(
+        EditorParagraphSeparatorIsDiv);
+  else if (equalIgnoringCase(value, "p"))
+    frame->editor()->setDefaultParagraphSeparator(EditorParagraphSeparatorIsP);
+
+  return true;
+}
+
 static bool executeDelete(Frame* frame,
                           Event*,
                           EditorCommandSource source,
@@ -1806,6 +1819,18 @@ static String valueBackColor(Frame* frame, Event*) {
   return valueStyle(frame, CSSPropertyBackgroundColor);
 }
 
+static String valueDefaultParagraphSeparator(Frame* frame, Event*) {
+  switch (frame->editor()->defaultParagraphSeparator()) {
+    case EditorParagraphSeparatorIsDiv:
+      return divTag.localName();
+    case EditorParagraphSeparatorIsP:
+      return pTag.localName();
+  }
+
+  ASSERT_NOT_REACHED();
+  return String();
+}
+
 static String valueFontName(Frame* frame, Event*) {
   return valueStyle(frame, CSSPropertyFontFamily);
 }
@@ -1879,6 +1904,10 @@ static const CommandMap& createCommandMap() {
     {"Cut",
      {executeCut, supportedCopyCut, enabledCut, stateNone, valueNull,
       notTextInsertion, allowExecutionWhenDisabled}},
+    {"DefaultParagraphSeparator",
+     {executeDefaultParagraphSeparator, supported, enabled, stateNone,
+      valueDefaultParagraphSeparator, notTextInsertion,
+      doNotAllowExecutionWhenDisabled}},
     {"Delete",
      {executeDelete, supported, enabledDelete, stateNone, valueNull,
       notTextInsertion, doNotAllowExecutionWhenDisabled}},

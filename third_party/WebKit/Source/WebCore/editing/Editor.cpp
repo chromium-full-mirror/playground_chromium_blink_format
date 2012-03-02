@@ -895,7 +895,8 @@ Editor::Editor(Frame* frame)
       m_killRing(adoptPtr(new KillRing)),
       m_spellChecker(adoptPtr(new SpellChecker(frame))),
       m_spellingCorrector(adoptPtr(new SpellingCorrectionController(frame))),
-      m_areMarkedTextMatchesHighlighted(false) {}
+      m_areMarkedTextMatchesHighlighted(false),
+      m_defaultParagraphSeparator(EditorParagraphSeparatorIsDiv) {}
 
 Editor::~Editor() {}
 
