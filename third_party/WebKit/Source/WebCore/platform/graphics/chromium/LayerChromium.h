@@ -99,9 +99,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
   void setMasksToBounds(bool);
   bool masksToBounds() const { return m_masksToBounds; }
 
-  void setName(const String&);
-  const String& name() const { return m_name; }
-
   void setMaskLayer(LayerChromium*);
   LayerChromium* maskLayer() const { return m_maskLayer.get(); }
 
@@ -183,6 +180,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   void setDebugBorderColor(const Color&);
   void setDebugBorderWidth(float);
+  void setDebugName(const String&);
 
   virtual void pushPropertiesTo(CCLayerImpl*);
 
@@ -333,6 +331,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   bool m_backgroundCoversViewport;
   Color m_debugBorderColor;
   float m_debugBorderWidth;
+  String m_debugName;
   float m_opacity;
   FilterOperations m_filters;
   float m_anchorPointZ;
@@ -361,7 +360,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   IntRect m_drawableContentRect;
   float m_contentsScale;
 
-  String m_name;
+  bool m_pageScaleDirty;
 
   CCLayerAnimationDelegate* m_layerAnimationDelegate;
 };

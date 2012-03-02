@@ -506,8 +506,6 @@ TEST_F(LayerChromiumTest, checkPropertyChangeCausesCorrectBehavior) {
   // Test properties that should not call needsDisplay and needsCommit when
   // changed.
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
-      0, testLayer->setName("Test Layer"));
-  EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
       0, testLayer->setVisibleLayerRect(IntRect(0, 0, 40, 50)));
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
       0, testLayer->setUsesLayerClipping(true));
@@ -566,6 +564,8 @@ TEST_F(LayerChromiumTest, checkPropertyChangeCausesCorrectBehavior) {
       1, testLayer->setTransform(TransformationMatrix(0, 0, 0, 0, 0, 0)));
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
       1, testLayer->setDoubleSided(false));
+  EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
+      1, testLayer->setDebugName("Test Layer"));
 
   // The above tests should not have caused a change to the needsDisplay flag.
   EXPECT_FALSE(testLayer->needsDisplay());
