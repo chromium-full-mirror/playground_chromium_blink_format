@@ -177,7 +177,7 @@ class HTMLTreeBuilder {
   inline void processCharacterBufferForInBody(ExternalCharacterTokenBuffer&);
 
   void processFakeStartTag(const QualifiedName&,
-                           PassOwnPtr<NamedNodeMap> attributes = nullptr);
+                           PassOwnPtr<AttributeVector> attributes = nullptr);
   void processFakeEndTag(const QualifiedName&);
   void processFakeCharacters(const String&);
   void processFakePEndTagIfPInButtonScope();
@@ -198,7 +198,7 @@ class HTMLTreeBuilder {
   inline bool shouldProcessTokenInForeignContent(AtomicHTMLToken&);
   void processTokenInForeignContent(AtomicHTMLToken&);
 
-  PassOwnPtr<NamedNodeMap> attributesForIsindexInput(AtomicHTMLToken&);
+  PassOwnPtr<AttributeVector> attributesForIsindexInput(AtomicHTMLToken&);
 
   HTMLElementStack::ElementRecord* furthestBlockForFormattingElement(Element*);
   void callTheAdoptionAgency(AtomicHTMLToken&);
