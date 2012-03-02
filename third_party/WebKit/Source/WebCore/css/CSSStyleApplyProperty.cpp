@@ -3039,6 +3039,24 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
           &RenderStyle::setPrintColorAdjust, PrintColorAdjust,
           &RenderStyle::initialPrintColorAdjust>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitRegionBreakAfter,
+      ApplyPropertyDefault<EPageBreak, &RenderStyle::regionBreakAfter,
+                           EPageBreak, &RenderStyle::setRegionBreakAfter,
+                           EPageBreak,
+                           &RenderStyle::initialPageBreak>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitRegionBreakBefore,
+      ApplyPropertyDefault<EPageBreak, &RenderStyle::regionBreakBefore,
+                           EPageBreak, &RenderStyle::setRegionBreakBefore,
+                           EPageBreak,
+                           &RenderStyle::initialPageBreak>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitRegionBreakInside,
+      ApplyPropertyDefault<EPageBreak, &RenderStyle::regionBreakInside,
+                           EPageBreak, &RenderStyle::setRegionBreakInside,
+                           EPageBreak,
+                           &RenderStyle::initialPageBreak>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitRegionOverflow,
       ApplyPropertyDefault<
           RegionOverflow, &RenderStyle::regionOverflow, RegionOverflow,
