@@ -145,7 +145,7 @@ static inline bool paintIsOpaque(const SkPaint& paint,
   return true;
 }
 
-void OpaqueRegionSkia::didDrawRect(const PlatformContextSkia* context,
+void OpaqueRegionSkia::didDrawRect(PlatformContextSkia* context,
                                    const AffineTransform& transform,
                                    const SkRect& fillRect,
                                    const SkPaint& paint,
@@ -170,7 +170,7 @@ void OpaqueRegionSkia::didDrawRect(const PlatformContextSkia* context,
   didDraw(context, transform, fillRect, paint, opaque, fillsBounds);
 }
 
-void OpaqueRegionSkia::didDrawPath(const PlatformContextSkia* context,
+void OpaqueRegionSkia::didDrawPath(PlatformContextSkia* context,
                                    const AffineTransform& transform,
                                    const SkPath& path,
                                    const SkPaint& paint) {
@@ -191,7 +191,7 @@ void OpaqueRegionSkia::didDrawPath(const PlatformContextSkia* context,
   }
 }
 
-void OpaqueRegionSkia::didDrawPoints(const PlatformContextSkia* context,
+void OpaqueRegionSkia::didDrawPoints(PlatformContextSkia* context,
                                      const AffineTransform& transform,
                                      SkCanvas::PointMode mode,
                                      int numPoints,
@@ -224,7 +224,7 @@ void OpaqueRegionSkia::didDrawPoints(const PlatformContextSkia* context,
   }
 }
 
-void OpaqueRegionSkia::didDrawBounded(const PlatformContextSkia* context,
+void OpaqueRegionSkia::didDrawBounded(PlatformContextSkia* context,
                                       const AffineTransform& transform,
                                       const SkRect& bounds,
                                       const SkPaint& paint) {
@@ -240,13 +240,16 @@ void OpaqueRegionSkia::didDrawBounded(const PlatformContextSkia* context,
   }
 }
 
-void OpaqueRegionSkia::didDraw(const PlatformContextSkia* context,
+void OpaqueRegionSkia::didDraw(PlatformContextSkia* context,
                                const AffineTransform& transform,
                                const SkRect& rect,
                                const SkPaint& paint,
                                bool drawsOpaque,
                                bool fillsBounds) {
   SkRect targetRect = rect;
+
+  bool xfersOpaque = xfermodeIsOpaque(paint, drawsOpaque);
+  bool preservesOpaque = xfermodePreservesOpaque(paint, drawsOpaque);
 
   // Apply the transform to device coordinate space.
   SkMatrix canvasTransform = context->canvas()->getTotalMatrix();
@@ -265,18 +268,38 @@ void OpaqueRegionSkia::didDraw(const PlatformContextSkia* context,
                               SkIntToScalar(deviceClip.fBottom)))
       return;
   }
-  if (!context->clippedToImage().isOpaque())
-    fillsBounds = false;
+
+  // Apply any layers that we are drawing into.
+  for (SkCanvas::LayerIter it(context->canvas(), false); !it.done();
+       it.next()) {
+    // Apply the layer's clip (which is in device space)
+    const SkRegion& deviceLayerClip = it.clip();
+    if (deviceLayerClip.isEmpty() || !deviceLayerClip.isRect())
+      fillsBounds = false;
+    else {
+      SkIRect clipBounds = it.clip().getBounds();
+      if (!targetRect.intersect(SkIntToScalar(clipBounds.fLeft),
+                                SkIntToScalar(clipBounds.fTop),
+                                SkIntToScalar(clipBounds.fRight),
+                                SkIntToScalar(clipBounds.fBottom)))
+        return;
+    }
+
+    // Make sure the paint stays opaque through the layer.
+    bool drawsOpaque = paintIsOpaque(it.paint());
+    xfersOpaque = xfersOpaque && xfermodeIsOpaque(it.paint(), drawsOpaque);
+    preservesOpaque =
+        preservesOpaque && xfermodePreservesOpaque(it.paint(), drawsOpaque);
+  }
 
   // Apply the transform to the tracking space.
   SkMatrix canvasToTargetTransform = transform;
   if (!canvasToTargetTransform.mapRect(&targetRect))
     fillsBounds = false;
 
-  if (fillsBounds && xfermodeIsOpaque(paint, drawsOpaque))
+  if (fillsBounds && xfersOpaque)
     markRectAsOpaque(targetRect);
-  else if (SkRect::Intersects(targetRect, m_opaqueRect) &&
-           !xfermodePreservesOpaque(paint, drawsOpaque))
+  else if (SkRect::Intersects(targetRect, m_opaqueRect) && !preservesOpaque)
     markRectAsNonOpaque(targetRect);
 }
 
