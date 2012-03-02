@@ -187,10 +187,12 @@ class AssemblerBufferWithConstantPool : public AssemblerBuffer {
     putIntegralUnchecked(value.low);
   }
 
-  PassRefPtr<ExecutableMemoryHandle> executableCopy(JSGlobalData& globalData,
-                                                    void* ownerUID) {
+  PassRefPtr<ExecutableMemoryHandle> executableCopy(
+      JSGlobalData& globalData,
+      void* ownerUID,
+      JITCompilationEffort effort) {
     flushConstantPool(false);
-    return AssemblerBuffer::executableCopy(globalData, ownerUID);
+    return AssemblerBuffer::executableCopy(globalData, ownerUID, effort);
   }
 
   void putShortWithConstantInt(uint16_t insn,
