@@ -887,7 +887,7 @@ ObjectContentType FrameLoaderClientBlackBerry::objectContentType(
 }
 
 void FrameLoaderClientBlackBerry::dispatchWillClose() {
-  m_webPagePrivate->m_inputHandler->frameUnloaded(m_frame);
+  m_webPagePrivate->frameUnloaded(m_frame);
 }
 
 void FrameLoaderClientBlackBerry::setMainDocumentError(
@@ -1033,7 +1033,7 @@ void FrameLoaderClientBlackBerry::detachedFromParent2() {
   if (m_frame->document())
     m_webPagePrivate->clearDocumentData(m_frame->document());
 
-  m_webPagePrivate->m_inputHandler->frameUnloaded(m_frame);
+  m_webPagePrivate->frameUnloaded(m_frame);
   m_webPagePrivate->m_client->notifyFrameDetached(m_frame);
 }
 
