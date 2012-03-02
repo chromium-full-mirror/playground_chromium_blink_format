@@ -44,6 +44,7 @@
 #include "InspectorProfilerAgent.h"
 #include "InspectorState.h"
 #include "InspectorStateClient.h"
+#include "InspectorTimelineAgent.h"
 #include "InstrumentingAgents.h"
 #include "WorkerConsoleAgent.h"
 #include "WorkerContext.h"
@@ -111,6 +112,8 @@ WorkerInspectorController::WorkerInspectorController(
       m_instrumentingAgents.get(), m_consoleAgent.get(), workerContext,
       m_state.get(), m_injectedScriptManager.get());
 #endif
+  m_timelineAgent = InspectorTimelineAgent::create(m_instrumentingAgents.get(),
+                                                   m_state.get());
 
   m_injectedScriptManager->injectedScriptHost()->init(0, 0
 #if ENABLE(SQL_DATABASE)
@@ -137,6 +140,7 @@ void WorkerInspectorController::connectFrontend() {
   m_backendDispatcher =
       InspectorBackendDispatcher::create(m_frontendChannel.get());
   m_consoleAgent->registerInDispatcher(m_backendDispatcher.get());
+  m_timelineAgent->registerInDispatcher(m_backendDispatcher.get());
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   m_debuggerAgent->registerInDispatcher(m_backendDispatcher.get());
   m_profilerAgent->registerInDispatcher(m_backendDispatcher.get());
@@ -148,6 +152,7 @@ void WorkerInspectorController::connectFrontend() {
   m_profilerAgent->setFrontend(m_frontend.get());
 #endif
   m_consoleAgent->setFrontend(m_frontend.get());
+  m_timelineAgent->setFrontend(m_frontend.get());
 }
 
 void WorkerInspectorController::disconnectFrontend() {
@@ -163,6 +168,7 @@ void WorkerInspectorController::disconnectFrontend() {
   m_profilerAgent->clearFrontend();
 #endif
   m_consoleAgent->clearFrontend();
+  m_timelineAgent->clearFrontend();
 
   m_frontend.clear();
   m_frontendChannel.clear();
@@ -179,6 +185,7 @@ void WorkerInspectorController::restoreInspectorStateFromCookie(
   m_profilerAgent->restore();
 #endif
   m_consoleAgent->restore();
+  m_timelineAgent->restore();
 }
 
 void WorkerInspectorController::dispatchMessageFromFrontend(

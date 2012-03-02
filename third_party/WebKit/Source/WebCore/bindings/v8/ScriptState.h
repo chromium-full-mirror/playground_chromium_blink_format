@@ -42,6 +42,7 @@ class DOMWrapperWorld;
 class Frame;
 class Node;
 class Page;
+class ScriptExecutionContext;
 class WorkerContext;
 
 class ScriptState {
@@ -57,6 +58,7 @@ class ScriptState {
   }
 
   DOMWindow* domWindow() const;
+  ScriptExecutionContext* scriptExecutionContext() const;
 
   static ScriptState* forContext(v8::Local<v8::Context>);
   static ScriptState* current();
@@ -108,6 +110,7 @@ class ScriptStateProtectedPtr {
 };
 
 DOMWindow* domWindowFromScriptState(ScriptState*);
+ScriptExecutionContext* scriptExecutionContextFromScriptState(ScriptState*);
 
 bool evalEnabled(ScriptState*);
 void setEvalEnabled(ScriptState*, bool);

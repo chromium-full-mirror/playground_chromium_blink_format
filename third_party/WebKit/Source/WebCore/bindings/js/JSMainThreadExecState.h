@@ -36,7 +36,7 @@
 
 namespace WebCore {
 
-class Page;
+class ScriptExecutionContext;
 
 class JSMainThreadExecState {
   WTF_MAKE_NONCOPYABLE(JSMainThreadExecState);
@@ -60,7 +60,7 @@ class JSMainThreadExecState {
     return JSC::call(exec, functionObject, callType, callData, thisValue, args);
   };
 
-  static JSC::JSValue instrumentedCall(Page* page,
+  static JSC::JSValue instrumentedCall(ScriptExecutionContext* context,
                                        JSC::ExecState* exec,
                                        JSC::JSValue functionObject,
                                        JSC::CallType callType,
@@ -79,7 +79,7 @@ class JSMainThreadExecState {
       } else
         resourceName = "undefined";
 
-      cookie = InspectorInstrumentation::willCallFunction(page, resourceName,
+      cookie = InspectorInstrumentation::willCallFunction(context, resourceName,
                                                           lineNumber);
     }
 
