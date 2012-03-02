@@ -987,6 +987,15 @@ static CallFrame* getCallerInfo(JSGlobalData* globalData,
 
   CodeBlock* callerCodeBlock = callerFrame->codeBlock();
 
+#if ENABLE(JIT)
+  if (!callFrame->hasReturnPC())
+    callframeIsHost = true;
+#endif
+#if ENABLE(DFG_JIT)
+  if (callFrame->isInlineCallFrame())
+    callframeIsHost = false;
+#endif
+
   if (callframeIsHost) {
 // Don't need to deal with inline callframes here as by definition we haven't
 // inlined a call with an intervening native call frame.
@@ -1000,11 +1009,11 @@ static CallFrame* getCallerInfo(JSGlobalData* globalData,
 #endif
 #if ENABLE(JIT)
 #if ENABLE(DFG_JIT)
-    if (callerCodeBlock && callerCodeBlock->getJITType() == JITCode::DFGJIT)
+    if (callerCodeBlock && callerCodeBlock->getJITType() == JITCode::DFGJIT) {
+      unsigned codeOriginIndex = callerFrame->codeOriginIndexForDFG();
       bytecodeOffset =
-          callerCodeBlock->codeOrigin(callerFrame->codeOriginIndexForDFG())
-              .bytecodeIndex;
-    else
+          callerCodeBlock->codeOrigin(codeOriginIndex).bytecodeIndex;
+    } else
 #endif
       bytecodeOffset = callerFrame->bytecodeOffsetForNonDFGCode();
 #endif
