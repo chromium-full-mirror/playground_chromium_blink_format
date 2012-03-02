@@ -23,8 +23,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ScrollbarThemeQt_h
-#define ScrollbarThemeQt_h
+#ifndef ScrollbarThemeQStyle_h
+#define ScrollbarThemeQStyle_h
 
 #include "ScrollbarTheme.h"
 
@@ -36,13 +36,13 @@ QT_END_NAMESPACE
 
 namespace WebCore {
 
-class ScrollbarThemeQt : public ScrollbarTheme {
+class ScrollbarThemeQStyle : public ScrollbarTheme {
  public:
-  virtual ~ScrollbarThemeQt();
+  virtual ~ScrollbarThemeQStyle();
 
   virtual bool paint(ScrollbarThemeClient*,
                      GraphicsContext*,
-                     const IntRect& damageRect);
+                     const IntRect& dirtyRect);
   virtual void paintScrollCorner(ScrollView*,
                                  GraphicsContext*,
                                  const IntRect& cornerRect);

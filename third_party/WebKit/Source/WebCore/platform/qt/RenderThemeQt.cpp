@@ -54,6 +54,7 @@
 #include "RenderProgress.h"
 #endif
 #include "RenderTheme.h"
+#include "RenderThemeQtMobile.h"
 #include "ScrollbarTheme.h"
 #include "TimeRanges.h"
 #include "UserAgentStyleSheets.h"
@@ -82,16 +83,34 @@ static const float minSearchFieldResultsDecorationSize = 9;
 static const float maxSearchFieldResultsDecorationSize = 30;
 static const float defaultSearchFieldResultsButtonWidth = 18;
 
+static QtThemeFactoryFunction themeFactory;
+static ScrollbarTheme* scrollbarTheme;
+
 RenderThemeQt::RenderThemeQt(Page* page) : RenderTheme(), m_page(page) {
   m_buttonFontFamily = QGuiApplication::font().family();
 }
 
-bool RenderThemeQt::useMobileTheme() {
-#if HAVE(QSTYLE)
-  return !qgetenv("QT_WEBKIT_USE_MOBILE_THEME").isNull();
-#else
-  return true;
-#endif
+void RenderThemeQt::setCustomTheme(QtThemeFactoryFunction factory,
+                                   ScrollbarTheme* customScrollbarTheme) {
+  themeFactory = factory;
+  scrollbarTheme = customScrollbarTheme;
+}
+
+ScrollbarTheme* RenderThemeQt::customScrollbarTheme() {
+  return scrollbarTheme;
+}
+
+static PassRefPtr<RenderTheme> createTheme(Page* page) {
+  if (themeFactory)
+    return themeFactory(page);
+  return RenderThemeQtMobile::create(page);
+}
+
+PassRefPtr<RenderTheme> RenderTheme::themeForPage(Page* page) {
+  if (page)
+    return createTheme(page);
+  static RenderTheme* fallback = createTheme(0).leakRef();
+  return fallback;
 }
 
 // Remove this when SearchFieldPart is style-able in
@@ -114,7 +133,10 @@ bool RenderThemeQt::isControlStyled(const RenderStyle* style,
 String RenderThemeQt::extraDefaultStyleSheet() {
   StringBuilder result;
   result.append(RenderTheme::extraDefaultStyleSheet());
-  if (useMobileTheme()) {
+  // When no theme factory is provided we default to using our platform
+  // independent "Mobile Qt" theme,
+  // which requires the following stylesheets.
+  if (!themeFactory) {
     result.append(String(themeQtNoListboxesUserAgentStyleSheet,
                          sizeof(themeQtNoListboxesUserAgentStyleSheet)));
     result.append(String(mobileThemeQtUserAgentStyleSheet,
