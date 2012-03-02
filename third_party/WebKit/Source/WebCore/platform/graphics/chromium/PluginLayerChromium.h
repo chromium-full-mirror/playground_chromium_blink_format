@@ -36,7 +36,6 @@ namespace WebCore {
 class PluginLayerChromium : public LayerChromium {
  public:
   static PassRefPtr<PluginLayerChromium> create();
-  virtual void updateCompositorResources(GraphicsContext3D*, CCTextureUpdater&);
 
   virtual PassOwnPtr<CCLayerImpl> createCCLayerImpl();
 
@@ -54,8 +53,6 @@ class PluginLayerChromium : public LayerChromium {
 
   virtual void pushPropertiesTo(CCLayerImpl*);
 
-  void invalidateRect(const FloatRect& dirtyRect);
-
  protected:
   PluginLayerChromium();
 
@@ -66,7 +63,6 @@ class PluginLayerChromium : public LayerChromium {
   int m_ioSurfaceWidth;
   int m_ioSurfaceHeight;
   uint32_t m_ioSurfaceId;
-  FloatRect m_dirtyRect;
 };
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

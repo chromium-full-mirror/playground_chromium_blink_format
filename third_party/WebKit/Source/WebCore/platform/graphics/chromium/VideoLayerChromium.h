@@ -48,8 +48,6 @@ class VideoLayerChromium : public LayerChromium {
 
   virtual PassOwnPtr<CCLayerImpl> createCCLayerImpl();
 
-  void contentChanged();
-
  private:
   explicit VideoLayerChromium(VideoFrameProvider*);
 
