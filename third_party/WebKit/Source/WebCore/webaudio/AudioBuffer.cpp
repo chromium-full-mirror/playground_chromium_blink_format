@@ -33,6 +33,7 @@
 #include "AudioBuffer.h"
 
 #include "AudioBus.h"
+#include "AudioContext.h"
 #include "AudioFileReader.h"
 #include "ExceptionCode.h"
 #include <wtf/OwnPtr.h>
@@ -42,8 +43,8 @@ namespace WebCore {
 PassRefPtr<AudioBuffer> AudioBuffer::create(unsigned numberOfChannels,
                                             size_t numberOfFrames,
                                             float sampleRate) {
-  if (sampleRate < 22050 || sampleRate > 96000 || numberOfChannels > 10 ||
-      !numberOfFrames)
+  if (sampleRate < 22050 || sampleRate > 96000 ||
+      numberOfChannels > AudioContext::maxNumberOfChannels() || !numberOfFrames)
     return 0;
 
   return adoptRef(
