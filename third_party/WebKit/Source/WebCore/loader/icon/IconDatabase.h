@@ -64,7 +64,12 @@ class SQLTransaction;
 // of IconDatabaseBase. Which does nothing.
 class IconDatabase : public IconDatabaseBase {
  public:
+  static PassOwnPtr<IconDatabase> create() {
+    return adoptPtr(new IconDatabase);
+  }
   static void delayDatabaseCleanup() {}
+  static void allowDatabaseCleanup() {}
+  static void checkIntegrityBeforeOpening() {}
   static String defaultDatabaseFilename() { return "WebpageIcons.db"; }
 };
 #else
