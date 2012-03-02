@@ -29,6 +29,7 @@
 #include <wtf/HashSet.h>
 #include <wtf/Noncopyable.h>
 #include "LinkHash.h"
+#include "Supplementable.h"
 #include "UserScript.h"
 #include "UserStyleSheet.h"
 #include <wtf/text/StringHash.h>
@@ -42,7 +43,7 @@ class Page;
 class SecurityOrigin;
 class StorageNamespace;
 
-class PageGroup {
+class PageGroup : public Supplementable<PageGroup> {
   WTF_MAKE_NONCOPYABLE(PageGroup);
   WTF_MAKE_FAST_ALLOCATED;
 
@@ -82,11 +83,6 @@ class PageGroup {
 
   StorageNamespace* localStorage();
   bool hasLocalStorage() { return m_localStorage; }
-
-#if ENABLE(INDEXED_DATABASE)
-  IDBFactoryBackendInterface* idbFactory();
-  bool hasIDBFactory() { return m_factoryBackend; }
-#endif
 
   void addUserScriptToWorld(DOMWrapperWorld*,
                             const String& source,
@@ -134,9 +130,6 @@ class PageGroup {
 
   unsigned m_identifier;
   RefPtr<StorageNamespace> m_localStorage;
-#if ENABLE(INDEXED_DATABASE)
-  RefPtr<IDBFactoryBackendInterface> m_factoryBackend;
-#endif
 
   OwnPtr<UserScriptMap> m_userScripts;
   OwnPtr<UserStyleSheetMap> m_userStyleSheets;
