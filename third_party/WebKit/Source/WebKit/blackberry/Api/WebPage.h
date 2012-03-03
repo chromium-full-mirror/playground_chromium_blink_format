@@ -351,6 +351,7 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
 
   void enableWebInspector();
   void disableWebInspector();
+  bool isWebInspectorEnabled();
   void enablePasswordEcho();
   void disablePasswordEcho();
   void dispatchInspectorMessage(const std::string& message);
