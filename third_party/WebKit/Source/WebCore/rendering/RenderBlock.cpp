@@ -197,7 +197,8 @@ RenderBlock::RenderBlock(Node* node)
     : RenderBox(node),
       m_lineHeight(-1),
       m_beingDestroyed(false),
-      m_hasPositionedFloats(false) {
+      m_hasPositionedFloats(false),
+      m_hasMarkupTruncation(false) {
   setChildrenInline(true);
 }
 
