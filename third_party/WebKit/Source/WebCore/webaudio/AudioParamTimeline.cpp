@@ -294,9 +294,9 @@ float AudioParamTimeline::valuesForTimeRangeImpl(float startTime,
           // Exponential approach to target value with given time constant.
           float targetValue = event.value();
           float timeConstant = event.timeConstant();
-          float discreteTimeConstant =
+          float discreteTimeConstant = static_cast<float>(
               AudioUtilities::discreteTimeConstantForSampleRate(timeConstant,
-                                                                controlRate);
+                                                                controlRate));
 
           for (; writeIndex < fillToFrame; ++writeIndex) {
             values[writeIndex] = value;
