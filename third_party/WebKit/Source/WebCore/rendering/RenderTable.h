@@ -53,33 +53,33 @@ class RenderTable : public RenderBlock {
 
   bool collapseBorders() const { return style()->borderCollapse(); }
 
-  LayoutUnit borderStart() const { return m_borderStart; }
-  LayoutUnit borderEnd() const { return m_borderEnd; }
-  LayoutUnit borderBefore() const;
-  LayoutUnit borderAfter() const;
+  int borderStart() const { return m_borderStart; }
+  int borderEnd() const { return m_borderEnd; }
+  int borderBefore() const;
+  int borderAfter() const;
 
-  LayoutUnit borderLeft() const {
+  int borderLeft() const {
     if (style()->isHorizontalWritingMode())
       return style()->isLeftToRightDirection() ? borderStart() : borderEnd();
     return style()->isFlippedBlocksWritingMode() ? borderAfter()
                                                  : borderBefore();
   }
 
-  LayoutUnit borderRight() const {
+  int borderRight() const {
     if (style()->isHorizontalWritingMode())
       return style()->isLeftToRightDirection() ? borderEnd() : borderStart();
     return style()->isFlippedBlocksWritingMode() ? borderBefore()
                                                  : borderAfter();
   }
 
-  LayoutUnit borderTop() const {
+  int borderTop() const {
     if (style()->isHorizontalWritingMode())
       return style()->isFlippedBlocksWritingMode() ? borderAfter()
                                                    : borderBefore();
     return style()->isLeftToRightDirection() ? borderStart() : borderEnd();
   }
 
-  LayoutUnit borderBottom() const {
+  int borderBottom() const {
     if (style()->isHorizontalWritingMode())
       return style()->isFlippedBlocksWritingMode() ? borderBefore()
                                                    : borderAfter();
@@ -90,12 +90,12 @@ class RenderTable : public RenderBlock {
     return style()->visitedDependentColor(CSSPropertyBackgroundColor);
   }
 
-  LayoutUnit outerBorderBefore() const;
-  LayoutUnit outerBorderAfter() const;
-  LayoutUnit outerBorderStart() const;
-  LayoutUnit outerBorderEnd() const;
+  int outerBorderBefore() const;
+  int outerBorderAfter() const;
+  int outerBorderStart() const;
+  int outerBorderEnd() const;
 
-  LayoutUnit outerBorderLeft() const {
+  int outerBorderLeft() const {
     if (style()->isHorizontalWritingMode())
       return style()->isLeftToRightDirection() ? outerBorderStart()
                                                : outerBorderEnd();
@@ -103,7 +103,7 @@ class RenderTable : public RenderBlock {
                                                  : outerBorderBefore();
   }
 
-  LayoutUnit outerBorderRight() const {
+  int outerBorderRight() const {
     if (style()->isHorizontalWritingMode())
       return style()->isLeftToRightDirection() ? outerBorderEnd()
                                                : outerBorderStart();
@@ -111,7 +111,7 @@ class RenderTable : public RenderBlock {
                                                  : outerBorderAfter();
   }
 
-  LayoutUnit outerBorderTop() const {
+  int outerBorderTop() const {
     if (style()->isHorizontalWritingMode())
       return style()->isFlippedBlocksWritingMode() ? outerBorderAfter()
                                                    : outerBorderBefore();
@@ -119,7 +119,7 @@ class RenderTable : public RenderBlock {
                                              : outerBorderEnd();
   }
 
-  LayoutUnit outerBorderBottom() const {
+  int outerBorderBottom() const {
     if (style()->isHorizontalWritingMode())
       return style()->isFlippedBlocksWritingMode() ? outerBorderBefore()
                                                    : outerBorderAfter();
@@ -127,8 +127,8 @@ class RenderTable : public RenderBlock {
                                              : outerBorderStart();
   }
 
-  LayoutUnit calcBorderStart() const;
-  LayoutUnit calcBorderEnd() const;
+  int calcBorderStart() const;
+  int calcBorderEnd() const;
   void recalcBordersInRowDirection();
 
   virtual void addChild(RenderObject* child, RenderObject* beforeChild = 0);
@@ -292,8 +292,8 @@ class RenderTable : public RenderBlock {
 
   short m_hSpacing;
   short m_vSpacing;
-  LayoutUnit m_borderStart;
-  LayoutUnit m_borderEnd;
+  int m_borderStart;
+  int m_borderEnd;
 };
 
 inline RenderTableSection* RenderTable::topSection() const {

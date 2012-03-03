@@ -293,14 +293,13 @@ LayoutUnit RenderTable::convertStyleLogicalWidthToComputedWidth(
     LayoutUnit availableWidth) {
   // HTML tables' width styles already include borders and paddings, but CSS
   // tables' width styles do not.
-  LayoutUnit borders = 0;
+  int borders = 0;
   bool isCSSTable = !node() || !node()->hasTagName(tableTag);
   if (isCSSTable && styleLogicalWidth.isFixed() &&
       styleLogicalWidth.isPositive()) {
     recalcBordersInRowDirection();
-    borders =
-        borderStart() + borderEnd() +
-        (collapseBorders() ? zeroLayoutUnit : paddingStart() + paddingEnd());
+    borders = borderStart() + borderEnd() +
+              (collapseBorders() ? 0 : paddingStart() + paddingEnd());
   }
   return styleLogicalWidth.calcMinValue(availableWidth) + borders;
 }
@@ -927,14 +926,14 @@ void RenderTable::recalcSections() const {
   m_needsSectionRecalc = false;
 }
 
-LayoutUnit RenderTable::calcBorderStart() const {
+int RenderTable::calcBorderStart() const {
   if (collapseBorders()) {
     // Determined by the first cell of the first row. See the CSS 2.1 spec,
     // section 17.6.2.
     if (!numEffCols())
       return 0;
 
-    LayoutUnit borderWidth = 0;
+    unsigned borderWidth = 0;
 
     const BorderValue& tb = style()->borderStart();
     if (tb.style() == BHIDDEN)
@@ -947,7 +946,7 @@ LayoutUnit RenderTable::calcBorderStart() const {
       if (gb.style() == BHIDDEN)
         return 0;
       if (gb.style() > BHIDDEN)
-        borderWidth = max<LayoutUnit>(borderWidth, gb.width());
+        borderWidth = max(borderWidth, gb.width());
     }
 
     if (const RenderTableSection* topNonEmptySection =
@@ -957,7 +956,7 @@ LayoutUnit RenderTable::calcBorderStart() const {
         return 0;
 
       if (sb.style() > BHIDDEN)
-        borderWidth = max<LayoutUnit>(borderWidth, sb.width());
+        borderWidth = max(borderWidth, sb.width());
 
       const RenderTableSection::CellStruct& cs =
           topNonEmptySection->cellAt(0, 0);
@@ -976,9 +975,9 @@ LayoutUnit RenderTable::calcBorderStart() const {
           return 0;
 
         if (cb.style() > BHIDDEN)
-          borderWidth = max<LayoutUnit>(borderWidth, cb.width());
+          borderWidth = max(borderWidth, cb.width());
         if (rb.style() > BHIDDEN)
-          borderWidth = max<LayoutUnit>(borderWidth, rb.width());
+          borderWidth = max(borderWidth, rb.width());
       }
     }
     return (borderWidth + (style()->isLeftToRightDirection() ? 0 : 1)) / 2;
@@ -986,14 +985,14 @@ LayoutUnit RenderTable::calcBorderStart() const {
   return RenderBlock::borderStart();
 }
 
-LayoutUnit RenderTable::calcBorderEnd() const {
+int RenderTable::calcBorderEnd() const {
   if (collapseBorders()) {
     // Determined by the last cell of the first row. See the CSS 2.1 spec,
     // section 17.6.2.
     if (!numEffCols())
       return 0;
 
-    LayoutUnit borderWidth = 0;
+    unsigned borderWidth = 0;
 
     const BorderValue& tb = style()->borderEnd();
     if (tb.style() == BHIDDEN)
@@ -1007,7 +1006,7 @@ LayoutUnit RenderTable::calcBorderEnd() const {
       if (gb.style() == BHIDDEN)
         return 0;
       if (gb.style() > BHIDDEN)
-        borderWidth = max<LayoutUnit>(borderWidth, gb.width());
+        borderWidth = max(borderWidth, gb.width());
     }
 
     if (const RenderTableSection* topNonEmptySection =
@@ -1017,7 +1016,7 @@ LayoutUnit RenderTable::calcBorderEnd() const {
         return 0;
 
       if (sb.style() > BHIDDEN)
-        borderWidth = max<LayoutUnit>(borderWidth, sb.width());
+        borderWidth = max(borderWidth, sb.width());
 
       const RenderTableSection::CellStruct& cs =
           topNonEmptySection->cellAt(0, endColumn);
@@ -1036,9 +1035,9 @@ LayoutUnit RenderTable::calcBorderEnd() const {
           return 0;
 
         if (cb.style() > BHIDDEN)
-          borderWidth = max<LayoutUnit>(borderWidth, cb.width());
+          borderWidth = max(borderWidth, cb.width());
         if (rb.style() > BHIDDEN)
-          borderWidth = max<LayoutUnit>(borderWidth, rb.width());
+          borderWidth = max(borderWidth, rb.width());
       }
     }
     return (borderWidth + (style()->isLeftToRightDirection() ? 1 : 0)) / 2;
@@ -1051,7 +1050,7 @@ void RenderTable::recalcBordersInRowDirection() {
   m_borderEnd = calcBorderEnd();
 }
 
-LayoutUnit RenderTable::borderBefore() const {
+int RenderTable::borderBefore() const {
   if (collapseBorders()) {
     recalcSectionsIfNeeded();
     return outerBorderBefore();
@@ -1059,7 +1058,7 @@ LayoutUnit RenderTable::borderBefore() const {
   return RenderBlock::borderBefore();
 }
 
-LayoutUnit RenderTable::borderAfter() const {
+int RenderTable::borderAfter() const {
   if (collapseBorders()) {
     recalcSectionsIfNeeded();
     return outerBorderAfter();
@@ -1067,10 +1066,10 @@ LayoutUnit RenderTable::borderAfter() const {
   return RenderBlock::borderAfter();
 }
 
-LayoutUnit RenderTable::outerBorderBefore() const {
+int RenderTable::outerBorderBefore() const {
   if (!collapseBorders())
     return 0;
-  LayoutUnit borderWidth = 0;
+  int borderWidth = 0;
   if (RenderTableSection* topSection = this->topSection()) {
     borderWidth = topSection->outerBorderBefore();
     if (borderWidth < 0)
@@ -1080,14 +1079,14 @@ LayoutUnit RenderTable::outerBorderBefore() const {
   if (tb.style() == BHIDDEN)
     return 0;
   if (tb.style() > BHIDDEN)
-    borderWidth = max<LayoutUnit>(borderWidth, tb.width() / 2);
+    borderWidth = max<int>(borderWidth, tb.width() / 2);
   return borderWidth;
 }
 
-LayoutUnit RenderTable::outerBorderAfter() const {
+int RenderTable::outerBorderAfter() const {
   if (!collapseBorders())
     return 0;
-  LayoutUnit borderWidth = 0;
+  int borderWidth = 0;
   RenderTableSection* bottomSection;
   if (m_foot)
     bottomSection = m_foot;
@@ -1107,15 +1106,15 @@ LayoutUnit RenderTable::outerBorderAfter() const {
   if (tb.style() == BHIDDEN)
     return 0;
   if (tb.style() > BHIDDEN)
-    borderWidth = max<LayoutUnit>(borderWidth, (tb.width() + 1) / 2);
+    borderWidth = max<int>(borderWidth, (tb.width() + 1) / 2);
   return borderWidth;
 }
 
-LayoutUnit RenderTable::outerBorderStart() const {
+int RenderTable::outerBorderStart() const {
   if (!collapseBorders())
     return 0;
 
-  LayoutUnit borderWidth = 0;
+  int borderWidth = 0;
 
   const BorderValue& tb = style()->borderStart();
   if (tb.style() == BHIDDEN)
@@ -1129,7 +1128,7 @@ LayoutUnit RenderTable::outerBorderStart() const {
        child = child->nextSibling()) {
     if (!child->isTableSection())
       continue;
-    LayoutUnit sw = toRenderTableSection(child)->outerBorderStart();
+    int sw = toRenderTableSection(child)->outerBorderStart();
     if (sw < 0)
       continue;
     allHidden = false;
@@ -1141,11 +1140,11 @@ LayoutUnit RenderTable::outerBorderStart() const {
   return borderWidth;
 }
 
-LayoutUnit RenderTable::outerBorderEnd() const {
+int RenderTable::outerBorderEnd() const {
   if (!collapseBorders())
     return 0;
 
-  LayoutUnit borderWidth = 0;
+  int borderWidth = 0;
 
   const BorderValue& tb = style()->borderEnd();
   if (tb.style() == BHIDDEN)
@@ -1159,7 +1158,7 @@ LayoutUnit RenderTable::outerBorderEnd() const {
        child = child->nextSibling()) {
     if (!child->isTableSection())
       continue;
-    LayoutUnit sw = toRenderTableSection(child)->outerBorderEnd();
+    int sw = toRenderTableSection(child)->outerBorderEnd();
     if (sw < 0)
       continue;
     allHidden = false;
