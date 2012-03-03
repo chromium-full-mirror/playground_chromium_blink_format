@@ -513,7 +513,7 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
     return mainAxisExtent - mainAxisBorderAndPaddingExtentForChild(child) -
            mainAxisScrollbarExtentForChild(child);
   }
-  return mainAxisLength.calcMinValue(mainAxisContentExtent());
+  return mainAxisLength.calcMinValue(mainAxisContentExtent(), viewportSize());
 }
 
 void RenderFlexibleBox::layoutFlexItems(bool relayoutChildren) {
@@ -576,6 +576,7 @@ void RenderFlexibleBox::computeMainAxisPreferredSizes(
     bool relayoutChildren,
     FlexOrderHashSet& flexOrderValues) {
   LayoutUnit flexboxAvailableContentExtent = mainAxisContentExtent();
+  IntSize viewSize = viewportSize();
   for (RenderBox* child = firstChildBox(); child;
        child = child->nextSiblingBox()) {
     flexOrderValues.add(child->style()->flexOrder());
@@ -595,14 +596,14 @@ void RenderFlexibleBox::computeMainAxisPreferredSizes(
     // computes the start/end margins.
     if (isHorizontalFlow()) {
       child->setMarginLeft(child->style()->marginLeft().calcMinValue(
-          flexboxAvailableContentExtent));
+          flexboxAvailableContentExtent, viewSize));
       child->setMarginRight(child->style()->marginRight().calcMinValue(
-          flexboxAvailableContentExtent));
+          flexboxAvailableContentExtent, viewSize));
     } else {
       child->setMarginTop(child->style()->marginTop().calcMinValue(
-          flexboxAvailableContentExtent));
+          flexboxAvailableContentExtent, viewSize));
       child->setMarginBottom(child->style()->marginBottom().calcMinValue(
-          flexboxAvailableContentExtent));
+          flexboxAvailableContentExtent, viewSize));
     }
   }
 }
@@ -645,7 +646,7 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithm(
     InflexibleFlexItemSize& inflexibleItems,
     WTF::Vector<LayoutUnit>& childSizes) {
   childSizes.clear();
-
+  IntSize viewSize = viewportSize();
   LayoutUnit flexboxAvailableContentExtent = mainAxisContentExtent();
   for (size_t i = 0; i < children.size(); ++i) {
     RenderBox* child = children[i];
@@ -669,10 +670,10 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithm(
                                           : child->style()->maxHeight();
         if (!childLogicalMaxWidth.isUndefined() &&
             childLogicalMaxWidth.isSpecified() &&
-            childPreferredSize >
-                childLogicalMaxWidth.calcValue(flexboxAvailableContentExtent)) {
-          childPreferredSize =
-              childLogicalMaxWidth.calcValue(flexboxAvailableContentExtent);
+            childPreferredSize > childLogicalMaxWidth.calcValue(
+                                     flexboxAvailableContentExtent, viewSize)) {
+          childPreferredSize = childLogicalMaxWidth.calcValue(
+              flexboxAvailableContentExtent, viewSize);
           availableFreeSpace -= childPreferredSize -
                                 preferredMainAxisContentExtentForChild(child);
           totalPositiveFlexibility -= positiveFlexForChild(child);
@@ -690,10 +691,10 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithm(
                                           : child->style()->minHeight();
         if (!childLogicalMinWidth.isUndefined() &&
             childLogicalMinWidth.isSpecified() &&
-            childPreferredSize <
-                childLogicalMinWidth.calcValue(flexboxAvailableContentExtent)) {
-          childPreferredSize =
-              childLogicalMinWidth.calcValue(flexboxAvailableContentExtent);
+            childPreferredSize < childLogicalMinWidth.calcValue(
+                                     flexboxAvailableContentExtent, viewSize)) {
+          childPreferredSize = childLogicalMinWidth.calcValue(
+              flexboxAvailableContentExtent, viewSize);
           availableFreeSpace += preferredMainAxisContentExtentForChild(child) -
                                 childPreferredSize;
           totalNegativeFlexibility -= negativeFlexForChild(child);

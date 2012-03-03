@@ -1593,6 +1593,8 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
   RenderStyle* outlineStyle = outlineStyleForRepaint();
   LayoutUnit ow = outlineStyle->outlineSize();
   LayoutUnit width = abs(newOutlineBox.width() - oldOutlineBox.width());
+  IntSize viewSize = viewportSize();
+
   if (width) {
     LayoutUnit shadowLeft;
     LayoutUnit shadowRight;
@@ -1606,9 +1608,10 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
             -outlineStyle->outlineOffset(),
             max(borderRight,
                 max<LayoutUnit>(
-                    style()->borderTopRightRadius().width().calcValue(boxWidth),
+                    style()->borderTopRightRadius().width().calcValue(boxWidth,
+                                                                      viewSize),
                     style()->borderBottomRightRadius().width().calcValue(
-                        boxWidth)))) +
+                        boxWidth, viewSize)))) +
         max(ow, shadowRight);
     LayoutRect rightRect(newOutlineBox.x() +
                              min(newOutlineBox.width(), oldOutlineBox.width()) -
@@ -1637,9 +1640,9 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
             max(borderBottom,
                 max<LayoutUnit>(
                     style()->borderBottomLeftRadius().height().calcValue(
-                        boxHeight),
+                        boxHeight, viewSize),
                     style()->borderBottomRightRadius().height().calcValue(
-                        boxHeight)))) +
+                        boxHeight, viewSize)))) +
         max(ow, shadowBottom);
     LayoutRect bottomRect(
         newOutlineBox.x(),

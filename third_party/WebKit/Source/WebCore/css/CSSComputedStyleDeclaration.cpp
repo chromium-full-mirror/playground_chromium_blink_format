@@ -441,9 +441,11 @@ static PassRefPtr<CSSValue> valueForReflection(
       valueForNinePieceImage(reflection->mask(), cssValuePool));
 }
 
-static PassRefPtr<CSSValue> getPositionOffsetValue(RenderStyle* style,
-                                                   int propertyID,
-                                                   CSSValuePool* cssValuePool) {
+static PassRefPtr<CSSValue> getPositionOffsetValue(
+    RenderStyle* style,
+    int propertyID,
+    CSSValuePool* cssValuePool,
+    const IntSize& viewportSize) {
   if (!style)
     return 0;
 
@@ -469,6 +471,9 @@ static PassRefPtr<CSSValue> getPositionOffsetValue(RenderStyle* style,
       style->position() == FixedPosition) {
     if (l.type() == WebCore::Fixed)
       return zoomAdjustedPixelValue(l.value(), style, cssValuePool);
+    else if (l.isViewportRelative())
+      return zoomAdjustedPixelValue(l.calcValue(0, viewportSize), style,
+                                    cssValuePool);
     return cssValuePool->createValue(l);
   }
 
@@ -498,39 +503,43 @@ CSSComputedStyleDeclaration::currentColorOrValidColor(
 static PassRefPtr<CSSValueList> getBorderRadiusCornerValues(
     LengthSize radius,
     const RenderStyle* style,
-    CSSValuePool* cssValuePool) {
+    CSSValuePool* cssValuePool,
+    const IntSize& viewportSize) {
   RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
   if (radius.width().type() == Percent)
     list->append(cssValuePool->createValue(radius.width().percent(),
                                            CSSPrimitiveValue::CSS_PERCENTAGE));
   else
-    list->append(
-        zoomAdjustedPixelValue(radius.width().value(), style, cssValuePool));
+    list->append(zoomAdjustedPixelValue(
+        radius.width().calcValue(0, viewportSize), style, cssValuePool));
   if (radius.height().type() == Percent)
     list->append(cssValuePool->createValue(radius.height().percent(),
                                            CSSPrimitiveValue::CSS_PERCENTAGE));
   else
-    list->append(
-        zoomAdjustedPixelValue(radius.height().value(), style, cssValuePool));
+    list->append(zoomAdjustedPixelValue(
+        radius.height().calcValue(0, viewportSize), style, cssValuePool));
   return list.release();
 }
 
 static PassRefPtr<CSSValue> getBorderRadiusCornerValue(
     LengthSize radius,
     const RenderStyle* style,
-    CSSValuePool* cssValuePool) {
+    CSSValuePool* cssValuePool,
+    const IntSize& viewportSize) {
   if (radius.width() == radius.height()) {
     if (radius.width().type() == Percent)
       return cssValuePool->createValue(radius.width().percent(),
                                        CSSPrimitiveValue::CSS_PERCENTAGE);
-    return zoomAdjustedPixelValue(radius.width().value(), style, cssValuePool);
+    return zoomAdjustedPixelValue(radius.width().calcValue(0, viewportSize),
+                                  style, cssValuePool);
   }
-  return getBorderRadiusCornerValues(radius, style, cssValuePool);
+  return getBorderRadiusCornerValues(radius, style, cssValuePool, viewportSize);
 }
 
 static PassRefPtr<CSSValueList> getBorderRadiusShorthandValue(
     const RenderStyle* style,
-    CSSValuePool* cssValuePool) {
+    CSSValuePool* cssValuePool,
+    const IntSize& viewportSize) {
   RefPtr<CSSValueList> list = CSSValueList::createSlashSeparated();
   bool showHorizontalBottomLeft = style->borderTopRightRadius().width() !=
                                   style->borderBottomLeftRadius().width();
@@ -551,13 +560,13 @@ static PassRefPtr<CSSValueList> getBorderRadiusShorthandValue(
                               style->borderTopLeftRadius().height());
 
   RefPtr<CSSValueList> topLeftRadius = getBorderRadiusCornerValues(
-      style->borderTopLeftRadius(), style, cssValuePool);
+      style->borderTopLeftRadius(), style, cssValuePool, viewportSize);
   RefPtr<CSSValueList> topRightRadius = getBorderRadiusCornerValues(
-      style->borderTopRightRadius(), style, cssValuePool);
+      style->borderTopRightRadius(), style, cssValuePool, viewportSize);
   RefPtr<CSSValueList> bottomRightRadius = getBorderRadiusCornerValues(
-      style->borderBottomRightRadius(), style, cssValuePool);
+      style->borderBottomRightRadius(), style, cssValuePool, viewportSize);
   RefPtr<CSSValueList> bottomLeftRadius = getBorderRadiusCornerValues(
-      style->borderBottomLeftRadius(), style, cssValuePool);
+      style->borderBottomLeftRadius(), style, cssValuePool, viewportSize);
 
   RefPtr<CSSValueList> horizontalRadii = CSSValueList::createSpaceSeparated();
   horizontalRadii->append(topLeftRadius->item(0));
@@ -1313,7 +1322,8 @@ static PassRefPtr<CSSValueList> fontFamilyFromStyle(
 
 static PassRefPtr<CSSPrimitiveValue> lineHeightFromStyle(
     RenderStyle* style,
-    CSSValuePool* cssValuePool) {
+    CSSValuePool* cssValuePool,
+    const IntSize& viewportSize) {
   Length length = style->lineHeight();
   if (length.isNegative())
     return cssValuePool->createIdentifierValue(CSSValueNormal);
@@ -1330,7 +1340,8 @@ static PassRefPtr<CSSPrimitiveValue> lineHeightFromStyle(
                          style->fontDescription().specifiedSize()) /
             100,
         style, cssValuePool);
-  return zoomAdjustedPixelValue(length.value(), style, cssValuePool);
+  return zoomAdjustedPixelValue(length.calcValue(0, viewportSize), style,
+                                cssValuePool);
 }
 
 static PassRefPtr<CSSPrimitiveValue> fontSizeFromStyle(
@@ -1674,7 +1685,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
                                     cssValuePool);
     case CSSPropertyBottom:
       return getPositionOffsetValue(style.get(), CSSPropertyBottom,
-                                    cssValuePool);
+                                    cssValuePool,
+                                    m_node->document()->viewportSize());
     case CSSPropertyWebkitBoxAlign:
       return cssValuePool->createValue(style->boxAlign());
     case CSSPropertyWebkitBoxDirection:
@@ -1808,7 +1820,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       computedFont->variant = fontVariantFromStyle(style.get(), cssValuePool);
       computedFont->weight = fontWeightFromStyle(style.get(), cssValuePool);
       computedFont->size = fontSizeFromStyle(style.get(), cssValuePool);
-      computedFont->lineHeight = lineHeightFromStyle(style.get(), cssValuePool);
+      computedFont->lineHeight = lineHeightFromStyle(
+          style.get(), cssValuePool, m_node->document()->viewportSize());
       computedFont->family = fontFamilyFromStyle(style.get(), cssValuePool);
       return computedFont.release();
     }
@@ -1906,7 +1919,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyImageRendering:
       return CSSPrimitiveValue::create(style->imageRendering());
     case CSSPropertyLeft:
-      return getPositionOffsetValue(style.get(), CSSPropertyLeft, cssValuePool);
+      return getPositionOffsetValue(style.get(), CSSPropertyLeft, cssValuePool,
+                                    m_node->document()->viewportSize());
     case CSSPropertyLetterSpacing:
       if (!style->letterSpacing())
         return cssValuePool->createIdentifierValue(CSSValueNormal);
@@ -1920,7 +1934,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
                                            ? CSSPrimitiveValue::CSS_PERCENTAGE
                                            : CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyLineHeight:
-      return lineHeightFromStyle(style.get(), cssValuePool);
+      return lineHeightFromStyle(style.get(), cssValuePool,
+                                 m_node->document()->viewportSize());
     case CSSPropertyListStyleImage:
       if (style->listStyleImage())
         return style->listStyleImage()->cssValue();
@@ -1948,7 +1963,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
         return zoomAdjustedPixelValueForLength(marginRight, style.get(),
                                                cssValuePool);
       int value;
-      if (marginRight.isPercent())
+      if (marginRight.isPercent() || marginRight.isViewportRelative())
         // RenderBox gives a marginRight() that is the distance between the
         // right-edge of the child box
         // and the right-edge of the containing box, when display == BLOCK.
@@ -1956,7 +1971,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
         // value of the specified margin-right % instead of relying on
         // RenderBox's marginRight() value.
         value = marginRight.calcMinValue(
-            toRenderBox(renderer)->containingBlockLogicalWidthForContent());
+            toRenderBox(renderer)->containingBlockLogicalWidthForContent(),
+            m_node->document()->viewportSize());
       else
         value = toRenderBox(renderer)->marginRight();
       return zoomAdjustedPixelValue(value, style.get(), cssValuePool);
@@ -2079,8 +2095,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyPosition:
       return cssValuePool->createValue(style->position());
     case CSSPropertyRight:
-      return getPositionOffsetValue(style.get(), CSSPropertyRight,
-                                    cssValuePool);
+      return getPositionOffsetValue(style.get(), CSSPropertyRight, cssValuePool,
+                                    m_node->document()->viewportSize());
     case CSSPropertyTableLayout:
       return cssValuePool->createValue(style->tableLayout());
     case CSSPropertyTextAlign:
@@ -2144,7 +2160,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyTextTransform:
       return cssValuePool->createValue(style->textTransform());
     case CSSPropertyTop:
-      return getPositionOffsetValue(style.get(), CSSPropertyTop, cssValuePool);
+      return getPositionOffsetValue(style.get(), CSSPropertyTop, cssValuePool,
+                                    m_node->document()->viewportSize());
     case CSSPropertyUnicodeBidi:
       return cssValuePool->createValue(style->unicodeBidi());
     case CSSPropertyVerticalAlign:
@@ -2449,12 +2466,14 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
       if (renderer) {
         LayoutRect box = sizingBox(renderer);
+        IntSize viewportSize = m_node->document()->viewportSize();
         list->append(zoomAdjustedPixelValue(
-            style->perspectiveOriginX().calcMinValue(box.width()), style.get(),
-            cssValuePool));
-        list->append(zoomAdjustedPixelValue(
-            style->perspectiveOriginY().calcMinValue(box.height()), style.get(),
-            cssValuePool));
+            style->perspectiveOriginX().calcMinValue(box.width(), viewportSize),
+            style.get(), cssValuePool));
+        list->append(
+            zoomAdjustedPixelValue(style->perspectiveOriginY().calcMinValue(
+                                       box.height(), viewportSize),
+                                   style.get(), cssValuePool));
       } else {
         list->append(zoomAdjustedPixelValueForLength(
             style->perspectiveOriginX(), style.get(), cssValuePool));
@@ -2476,16 +2495,20 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return cssValuePool->createValue(style->userSelect());
     case CSSPropertyBorderBottomLeftRadius:
       return getBorderRadiusCornerValue(style->borderBottomLeftRadius(),
-                                        style.get(), cssValuePool);
+                                        style.get(), cssValuePool,
+                                        m_node->document()->viewportSize());
     case CSSPropertyBorderBottomRightRadius:
       return getBorderRadiusCornerValue(style->borderBottomRightRadius(),
-                                        style.get(), cssValuePool);
+                                        style.get(), cssValuePool,
+                                        m_node->document()->viewportSize());
     case CSSPropertyBorderTopLeftRadius:
       return getBorderRadiusCornerValue(style->borderTopLeftRadius(),
-                                        style.get(), cssValuePool);
+                                        style.get(), cssValuePool,
+                                        m_node->document()->viewportSize());
     case CSSPropertyBorderTopRightRadius:
       return getBorderRadiusCornerValue(style->borderTopRightRadius(),
-                                        style.get(), cssValuePool);
+                                        style.get(), cssValuePool,
+                                        m_node->document()->viewportSize());
     case CSSPropertyClip: {
       if (!style->hasClip())
         return cssValuePool->createIdentifierValue(CSSValueAuto);
@@ -2508,12 +2531,13 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
       if (renderer) {
         IntRect box = sizingBox(renderer);
+        IntSize viewportSize = m_node->document()->viewportSize();
         list->append(zoomAdjustedPixelValue(
-            style->transformOriginX().calcMinValue(box.width()), style.get(),
-            cssValuePool));
+            style->transformOriginX().calcMinValue(box.width(), viewportSize),
+            style.get(), cssValuePool));
         list->append(zoomAdjustedPixelValue(
-            style->transformOriginY().calcMinValue(box.height()), style.get(),
-            cssValuePool));
+            style->transformOriginY().calcMinValue(box.height(), viewportSize),
+            style.get(), cssValuePool));
         if (style->transformOriginZ() != 0)
           list->append(zoomAdjustedPixelValue(style->transformOriginZ(),
                                               style.get(), cssValuePool));
@@ -2664,7 +2688,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyBorderImage:
       return valueForNinePieceImage(style->borderImage(), cssValuePool);
     case CSSPropertyBorderRadius:
-      return getBorderRadiusShorthandValue(style.get(), cssValuePool);
+      return getBorderRadiusShorthandValue(style.get(), cssValuePool,
+                                           m_node->document()->viewportSize());
     case CSSPropertyBorderRight: {
       const int properties[3] = {CSSPropertyBorderRightWidth,
                                  CSSPropertyBorderRightStyle,

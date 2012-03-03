@@ -1032,7 +1032,8 @@ LayoutUnit RootInlineBox::verticalPositionForBox(
           renderer->baselinePosition(baselineType(), firstLine, lineDirection);
     else if (verticalAlign == LENGTH)
       verticalPosition -= renderer->style()->verticalAlignLength().calcValue(
-          renderer->lineHeight(firstLine, lineDirection));
+          renderer->lineHeight(firstLine, lineDirection),
+          renderer->viewportSize());
   }
 
   // Store the cached value.

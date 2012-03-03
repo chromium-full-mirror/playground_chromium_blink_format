@@ -176,7 +176,8 @@ void RenderMenuList::updateOptionsWidth() {
       // for now.
       float optionWidth = 0;
       if (RenderStyle* optionStyle = element->renderStyle())
-        optionWidth += optionStyle->textIndent().calcMinValue(0);
+        optionWidth +=
+            optionStyle->textIndent().calcMinValue(0, viewportSize());
       if (!text.isEmpty())
         optionWidth += style()->font().width(text);
       maxOptionWidth = max(maxOptionWidth, optionWidth);

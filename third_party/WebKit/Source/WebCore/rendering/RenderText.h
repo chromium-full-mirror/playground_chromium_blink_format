@@ -135,10 +135,10 @@ class RenderText : public RenderObject {
                                     LayoutUnit* extraWidthToEndOfLine = 0);
 
   virtual LayoutUnit marginLeft() const {
-    return style()->marginLeft().calcMinValue(0);
+    return style()->marginLeft().calcMinValue(0, viewportSize());
   }
   virtual LayoutUnit marginRight() const {
-    return style()->marginRight().calcMinValue(0);
+    return style()->marginRight().calcMinValue(0, viewportSize());
   }
 
   virtual LayoutRect clippedOverflowRectForRepaint(

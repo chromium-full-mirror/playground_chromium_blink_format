@@ -477,6 +477,8 @@ class ApplyPropertyLength {
       } else if (primitiveValue->isPercentage())
         setValue(selector->style(),
                  Length(primitiveValue->getDoubleValue(), Percent));
+      else if (primitiveValue->isViewportRelativeLength())
+        setValue(selector->style(), primitiveValue->viewportRelativeLength());
     }
   }
 
@@ -545,6 +547,8 @@ class ApplyPropertyBorderRadius {
     Length radiusHeight;
     if (pair->first()->isPercentage())
       radiusWidth = Length(pair->first()->getDoubleValue(), Percent);
+    else if (pair->first()->isViewportRelativeLength())
+      radiusWidth = pair->first()->viewportRelativeLength();
     else if (pair->first()->isCalculatedPercentageWithLength()) {
       // FIXME calc(): http://webkit.org/b/16662
       // handle this case
@@ -559,6 +563,8 @@ class ApplyPropertyBorderRadius {
                  Fixed);
     if (pair->second()->isPercentage())
       radiusHeight = Length(pair->second()->getDoubleValue(), Percent);
+    else if (pair->second()->isViewportRelativeLength())
+      radiusHeight = pair->second()->viewportRelativeLength();
     else if (pair->second()->isCalculatedPercentageWithLength()) {
       // FIXME calc(): http://webkit.org/b/16662
       // handle this case
@@ -882,6 +888,9 @@ class ApplyPropertyFontSize {
             selector->parentStyle(), selector->rootElementStyle(), 1.0, true);
       else if (primitiveValue->isPercentage())
         size = (primitiveValue->getFloatValue() * parentSize) / 100.0f;
+      else if (primitiveValue->isViewportRelativeLength())
+        size = primitiveValue->viewportRelativeLength().calcValue(
+            0, selector->document()->viewportSize());
       else
         return;
     }
@@ -1375,6 +1384,8 @@ class ApplyPropertyLineHeight {
       // FIXME: number and percentage values should produce the same type of
       // Length (ie. Fixed or Percent).
       lineHeight = Length(primitiveValue->getDoubleValue() * 100.0, Percent);
+    } else if (primitiveValue->isViewportRelativeLength()) {
+      lineHeight = primitiveValue->viewportRelativeLength();
     } else
       return;
     selector->style()->setLineHeight(lineHeight);
@@ -1798,6 +1809,8 @@ class ApplyPropertyVerticalAlign {
           selector->style()->effectiveZoom());
     else if (primitiveValue->isPercentage())
       length = Length(primitiveValue->getDoubleValue(), Percent);
+    else if (primitiveValue->isViewportRelativeLength())
+      length = primitiveValue->viewportRelativeLength();
 
     selector->style()->setVerticalAlignLength(length);
   }
