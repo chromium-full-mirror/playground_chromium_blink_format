@@ -91,6 +91,9 @@ class WebRuntimeFeatures {
   WEBKIT_EXPORT static void enableSpeechInput(bool);
   WEBKIT_EXPORT static bool isSpeechInputEnabled();
 
+  WEBKIT_EXPORT static void enableScriptedSpeech(bool);
+  WEBKIT_EXPORT static bool isScriptedSpeechEnabled();
+
   WEBKIT_EXPORT static void enableXHRResponseBlob(bool);
   WEBKIT_EXPORT static bool isXHRResponseBlobEnabled();
 
