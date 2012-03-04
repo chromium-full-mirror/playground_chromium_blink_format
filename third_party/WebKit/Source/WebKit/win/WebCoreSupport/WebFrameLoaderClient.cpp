@@ -907,7 +907,7 @@ void WebFrameLoaderClient::dispatchDidFailToStartPlugin(
   if (!pluginView->pluginsPage().isNull()) {
     KURL pluginPageURL = frame->document()->completeURL(
         stripLeadingAndTrailingHTMLSpaces(pluginView->pluginsPage()));
-    if (pluginPageURL.protocolInHTTPFamily()) {
+    if (pluginPageURL.protocolIsInHTTPFamily()) {
       static CFStringRef key = MarshallingHelpers::LPCOLESTRToCFStringRef(
           WebKitErrorPlugInPageURLStringKey);
       RetainPtr<CFStringRef> str(AdoptCF,

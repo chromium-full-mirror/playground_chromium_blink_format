@@ -770,7 +770,7 @@ void WebHistory::visitedURL(const KURL& url,
   entryPrivate->setLastVisitWasFailure(wasFailure);
   if (!httpMethod.isEmpty())
     entryPrivate->setLastVisitWasHTTPNonGet(
-        !equalIgnoringCase(httpMethod, "GET") && url.protocolInHTTPFamily());
+        !equalIgnoringCase(httpMethod, "GET") && url.protocolIsInHTTPFamily());
 
   COMPtr<WebHistoryItem> item(Query, entry);
   item->historyItem()->setRedirectURLs(nullptr);

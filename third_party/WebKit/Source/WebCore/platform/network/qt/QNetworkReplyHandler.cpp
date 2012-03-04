@@ -494,7 +494,7 @@ void QNetworkReplyHandler::sendResponseIfNeeded() {
                        ->attribute(QNetworkRequest::HttpStatusCodeAttribute)
                        .toInt();
 
-  if (url.protocolInHTTPFamily()) {
+  if (url.protocolIsInHTTPFamily()) {
     String suggestedFilename =
         filenameFromHTTPContentDisposition(QString::fromLatin1(
             m_replyWrapper->reply()->rawHeader("Content-Disposition")));
