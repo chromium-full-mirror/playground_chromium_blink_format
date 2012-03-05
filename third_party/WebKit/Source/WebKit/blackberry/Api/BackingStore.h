@@ -41,6 +41,7 @@ namespace WebKit {
 
 class WebPage;
 class WebPagePrivate;
+class WebPageCompositor;
 class BackingStorePrivate;
 class BackingStoreClient;
 
@@ -87,6 +88,7 @@ class BLACKBERRY_EXPORT BackingStore {
                                                     // our internals to
                                                     // WebPagePrivate. See PR
                                                     // #120301.
+  friend class BlackBerry::WebKit::WebPageCompositor;
   friend class WebCore::ChromeClientBlackBerry;
   friend class WebCore::FrameLoaderClientBlackBerry;
   friend class WebCore::GLES2Context;
