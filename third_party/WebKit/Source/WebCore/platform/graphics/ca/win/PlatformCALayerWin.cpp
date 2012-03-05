@@ -577,7 +577,7 @@ float PlatformCALayer::contentsScale() const {
 
 void PlatformCALayer::setContentsScale(float) {}
 
-void PlatformCALayer::visibleRectChanged() {}
+void PlatformCALayer::visibleRectChanged(const IntRect&) {}
 
 #ifndef NDEBUG
 static void printIndent(int indent) {

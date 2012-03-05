@@ -936,8 +936,8 @@ void GraphicsLayerCA::syncCompositingStateForThisLayerOnly() {
   commitLayerChangesAfterSublayers();
 }
 
-void GraphicsLayerCA::visibleRectChanged() {
-  m_layer->visibleRectChanged();
+void GraphicsLayerCA::visibleRectChanged(const IntRect& visibleRect) {
+  m_layer->visibleRectChanged(visibleRect);
 }
 
 void GraphicsLayerCA::recursiveCommitChanges(

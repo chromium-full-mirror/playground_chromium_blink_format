@@ -63,7 +63,7 @@ class TileCache {
   void setAcceleratesDrawing(bool);
 
   CALayer* tileContainerLayer() const { return m_tileContainerLayer.get(); }
-  void visibleRectChanged();
+  void visibleRectChanged(const IntRect&);
 
   float tileDebugBorderWidth() const { return m_tileDebugBorderWidth; }
   void setTileDebugBorderWidth(float);
@@ -78,7 +78,6 @@ class TileCache {
 
   TileCache(WebTileCacheLayer*, const IntSize& tileSize);
 
-  FloatRect visibleRect() const;
   IntRect bounds() const;
 
   IntRect rectForTileIndex(const TileIndex&) const;
@@ -98,6 +97,7 @@ class TileCache {
   WebTileCacheLayer* m_tileCacheLayer;
   RetainPtr<CALayer> m_tileContainerLayer;
   const IntSize m_tileSize;
+  IntRect m_visibleRect;
 
   typedef HashMap<TileIndex, RetainPtr<WebTileLayer>> TileMap;
   TileMap m_tiles;
