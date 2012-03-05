@@ -62,7 +62,10 @@ class RenderFlexibleBox::FlexOrderIterator {
         m_orderValuesIterator(0) {
     copyToVector(flexOrderValues, m_orderValues);
     std::sort(m_orderValues.begin(), m_orderValues.end());
+    first();
   }
+
+  RenderBox* currentChild() { return m_currentChild; }
 
   RenderBox* first() {
     reset();
@@ -301,6 +304,10 @@ bool RenderFlexibleBox::isLeftToRightFlow() const {
          (style()->flexDirection() == FlowRowReverse);
 }
 
+bool RenderFlexibleBox::isMultiline() const {
+  return style()->flexWrap() != FlexWrapNone;
+}
+
 Length RenderFlexibleBox::mainAxisLengthForChild(RenderBox* child) const {
   return isHorizontalFlow() ? child->style()->width()
                             : child->style()->height();
@@ -525,21 +532,27 @@ void RenderFlexibleBox::layoutFlexItems(bool relayoutChildren) {
   float totalPositiveFlexibility;
   float totalNegativeFlexibility;
   FlexOrderIterator flexIterator(this, flexOrderValues);
-  computeFlexOrder(flexIterator, orderedChildren, preferredMainAxisExtent,
-                   totalPositiveFlexibility, totalNegativeFlexibility);
 
-  LayoutUnit availableFreeSpace =
-      mainAxisContentExtent() - preferredMainAxisExtent;
-  InflexibleFlexItemSize inflexibleItems;
-  WTF::Vector<LayoutUnit> childSizes;
-  while (!runFreeSpaceAllocationAlgorithm(
-      orderedChildren, availableFreeSpace, totalPositiveFlexibility,
-      totalNegativeFlexibility, inflexibleItems, childSizes)) {
-    ASSERT(totalPositiveFlexibility >= 0 && totalNegativeFlexibility >= 0);
-    ASSERT(inflexibleItems.size() > 0);
+  LayoutUnit crossAxisOffset =
+      flowAwareBorderBefore() + flowAwarePaddingBefore();
+  LayoutUnit mainAxisFlexibleSpace = mainAxisContentExtent();
+  while (computeNextFlexLine(flexIterator, orderedChildren,
+                             preferredMainAxisExtent, totalPositiveFlexibility,
+                             totalNegativeFlexibility)) {
+    LayoutUnit availableFreeSpace =
+        mainAxisFlexibleSpace - preferredMainAxisExtent;
+    InflexibleFlexItemSize inflexibleItems;
+    WTF::Vector<LayoutUnit> childSizes;
+    while (!runFreeSpaceAllocationAlgorithm(
+        orderedChildren, availableFreeSpace, totalPositiveFlexibility,
+        totalNegativeFlexibility, inflexibleItems, childSizes)) {
+      ASSERT(totalPositiveFlexibility >= 0 && totalNegativeFlexibility >= 0);
+      ASSERT(inflexibleItems.size() > 0);
+    }
+
+    layoutAndPlaceChildren(crossAxisOffset, orderedChildren, childSizes,
+                           availableFreeSpace);
   }
-
-  layoutAndPlaceChildren(orderedChildren, childSizes, availableFreeSpace);
 
   // direction:rtl + flex-direction:column means the cross-axis direction is
   // flipped.
@@ -557,11 +570,11 @@ float RenderFlexibleBox::negativeFlexForChild(RenderBox* child) const {
 }
 
 LayoutUnit RenderFlexibleBox::availableAlignmentSpaceForChild(
+    LayoutUnit lineCrossAxisExtent,
     RenderBox* child) {
-  LayoutUnit crossContentExtent = crossAxisContentExtent();
   LayoutUnit childCrossExtent =
       crossAxisMarginExtentForChild(child) + crossAxisExtentForChild(child);
-  return crossContentExtent - childCrossExtent;
+  return lineCrossAxisExtent - childCrossExtent;
 }
 
 LayoutUnit RenderFlexibleBox::marginBoxAscent(RenderBox* child) {
@@ -607,18 +620,25 @@ void RenderFlexibleBox::computeMainAxisPreferredSizes(
   }
 }
 
-void RenderFlexibleBox::computeFlexOrder(FlexOrderIterator& iterator,
-                                         OrderedFlexItemList& orderedChildren,
-                                         LayoutUnit& preferredMainAxisExtent,
-                                         float& totalPositiveFlexibility,
-                                         float& totalNegativeFlexibility) {
+bool RenderFlexibleBox::computeNextFlexLine(
+    FlexOrderIterator& iterator,
+    OrderedFlexItemList& orderedChildren,
+    LayoutUnit& preferredMainAxisExtent,
+    float& totalPositiveFlexibility,
+    float& totalNegativeFlexibility) {
   orderedChildren.clear();
   preferredMainAxisExtent = 0;
   totalPositiveFlexibility = totalNegativeFlexibility = 0;
-  for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
-    orderedChildren.append(child);
-    if (child->isPositioned())
+
+  if (!iterator.currentChild())
+    return false;
+
+  for (RenderBox* child = iterator.currentChild(); child;
+       child = iterator.next()) {
+    if (child->isPositioned()) {
+      orderedChildren.append(child);
       continue;
+    }
 
     LayoutUnit childMainAxisExtent =
         mainAxisBorderAndPaddingExtentForChild(child) +
@@ -628,12 +648,17 @@ void RenderFlexibleBox::computeFlexOrder(FlexOrderIterator& iterator,
     else
       childMainAxisExtent += child->marginTop() + child->marginBottom();
 
-    // FIXME: When implementing multiline, we would return here if adding
-    // the child's main axis extent would cause us to overflow.
+    if (isMultiline() &&
+        preferredMainAxisExtent + childMainAxisExtent >
+            mainAxisContentExtent() &&
+        orderedChildren.size() > 0)
+      break;
+    orderedChildren.append(child);
     preferredMainAxisExtent += childMainAxisExtent;
     totalPositiveFlexibility += positiveFlexForChild(child);
     totalNegativeFlexibility += negativeFlexForChild(child);
   }
+  return true;
 }
 
 // Returns true if we successfully ran the algorithm and sized the flex items.
@@ -778,6 +803,7 @@ static EFlexAlign flexAlignForChild(RenderBox* child) {
 }
 
 void RenderFlexibleBox::layoutAndPlaceChildren(
+    LayoutUnit& crossAxisOffset,
     const OrderedFlexItemList& children,
     const WTF::Vector<LayoutUnit>& childSizes,
     LayoutUnit availableFreeSpace) {
@@ -788,10 +814,9 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     mainAxisOffset += isHorizontalFlow() ? verticalScrollbarWidth()
                                          : horizontalScrollbarHeight();
 
-  LayoutUnit crossAxisOffset =
-      flowAwareBorderBefore() + flowAwarePaddingBefore();
   LayoutUnit totalMainExtent = mainAxisExtent();
   LayoutUnit maxAscent = 0, maxDescent = 0;  // Used when flex-align: baseline.
+  LayoutUnit maxChildCrossAxisExtent = 0;
   bool shouldFlipMainAxis = !isColumnFlow() && !isLeftToRightFlow();
   for (size_t i = 0; i < children.size(); ++i) {
     RenderBox* child = children[i];
@@ -821,11 +846,15 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     } else
       childCrossAxisExtent = crossAxisExtentForChild(child);
     if (crossAxisLength().isAuto())
-      setCrossAxisExtent(
-          std::max(crossAxisExtent(), crossAxisBorderAndPaddingExtent() +
-                                          crossAxisMarginExtentForChild(child) +
-                                          childCrossAxisExtent +
-                                          crossAxisScrollbarExtent()));
+      setCrossAxisExtent(std::max(
+          crossAxisExtent(),
+          crossAxisOffset - flowAwareBorderBefore() - flowAwarePaddingBefore() +
+              crossAxisBorderAndPaddingExtent() +
+              crossAxisMarginExtentForChild(child) + childCrossAxisExtent +
+              crossAxisScrollbarExtent()));
+    maxChildCrossAxisExtent =
+        std::max(maxChildCrossAxisExtent,
+                 childCrossAxisExtent + crossAxisMarginExtentForChild(child));
 
     mainAxisOffset += flowAwareMarginStartForChild(child);
 
@@ -853,15 +882,21 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     // on the height of the flexbox, which we only know after we've positioned
     // all the flex items.
     computeLogicalHeight();
-    layoutColumnReverse(children, childSizes, availableFreeSpace);
+    layoutColumnReverse(children, childSizes, crossAxisOffset,
+                        availableFreeSpace);
   }
 
-  alignChildren(children, maxAscent);
+  LayoutUnit lineCrossAxisExtent =
+      isMultiline() ? maxChildCrossAxisExtent : crossAxisContentExtent();
+  alignChildren(children, lineCrossAxisExtent, maxAscent);
+
+  crossAxisOffset += lineCrossAxisExtent;
 }
 
 void RenderFlexibleBox::layoutColumnReverse(
     const OrderedFlexItemList& children,
     const WTF::Vector<LayoutUnit>& childSizes,
+    LayoutUnit crossAxisOffset,
     LayoutUnit availableFreeSpace) {
   // This is similar to the logic in layoutAndPlaceChildren, except we place the
   // children
@@ -875,8 +910,6 @@ void RenderFlexibleBox::layoutColumnReverse(
   mainAxisOffset -= isHorizontalFlow() ? verticalScrollbarWidth()
                                        : horizontalScrollbarHeight();
 
-  LayoutUnit crossAxisOffset =
-      flowAwareBorderBefore() + flowAwarePaddingBefore();
   for (size_t i = 0; i < children.size(); ++i) {
     RenderBox* child = children[i];
     if (child->isPositioned()) {
@@ -919,6 +952,7 @@ void RenderFlexibleBox::adjustAlignmentForChild(RenderBox* child,
 }
 
 void RenderFlexibleBox::alignChildren(const OrderedFlexItemList& children,
+                                      LayoutUnit lineCrossAxisExtent,
                                       LayoutUnit maxAscent) {
   for (size_t i = 0; i < children.size(); ++i) {
     RenderBox* child = children[i];
@@ -931,7 +965,7 @@ void RenderFlexibleBox::alignChildren(const OrderedFlexItemList& children,
           LayoutUnit logicalHeightBefore = child->logicalHeight();
           LayoutUnit stretchedLogicalHeight =
               child->logicalHeight() +
-              RenderFlexibleBox::availableAlignmentSpaceForChild(child);
+              availableAlignmentSpaceForChild(lineCrossAxisExtent, child);
           child->setLogicalHeight(stretchedLogicalHeight);
           child->computeLogicalHeight();
 
@@ -941,6 +975,14 @@ void RenderFlexibleBox::alignChildren(const OrderedFlexItemList& children,
             child->setChildNeedsLayout(true);
             child->layoutIfNeeded();
           }
+        } else if (isColumnFlow() && child->style()->logicalWidth().isAuto() &&
+                   isMultiline()) {
+          // FIXME: Handle min-width and max-width.
+          LayoutUnit childWidth =
+              lineCrossAxisExtent - crossAxisMarginExtentForChild(child);
+          child->setOverrideWidth(std::max(0, childWidth));
+          child->setChildNeedsLayout(true);
+          child->layoutIfNeeded();
         }
         break;
       }
@@ -948,12 +990,12 @@ void RenderFlexibleBox::alignChildren(const OrderedFlexItemList& children,
         break;
       case AlignEnd:
         adjustAlignmentForChild(
-            child, RenderFlexibleBox::availableAlignmentSpaceForChild(child));
+            child, availableAlignmentSpaceForChild(lineCrossAxisExtent, child));
         break;
       case AlignCenter:
         adjustAlignmentForChild(
             child,
-            RenderFlexibleBox::availableAlignmentSpaceForChild(child) / 2);
+            availableAlignmentSpaceForChild(lineCrossAxisExtent, child) / 2);
         break;
       case AlignBaseline: {
         LayoutUnit ascent = marginBoxAscent(child);
