@@ -67,6 +67,8 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
   bool allowMediaFromSource(const KURL&) const;
   bool allowConnectFromSource(const KURL&) const;
 
+  void setOverrideAllowInlineStyle(bool);
+
  private:
   explicit ContentSecurityPolicy(ScriptExecutionContext*);
 
@@ -113,6 +115,7 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
   OwnPtr<CSPDirective> m_mediaSrc;
   OwnPtr<CSPDirective> m_connectSrc;
   bool m_haveSandboxPolicy;
+  bool m_overrideInlineStyleAllowed;
   Vector<KURL> m_reportURLs;
 };
 }

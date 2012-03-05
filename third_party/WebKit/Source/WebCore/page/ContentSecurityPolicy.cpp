@@ -492,7 +492,8 @@ ContentSecurityPolicy::ContentSecurityPolicy(
     : m_havePolicy(false),
       m_scriptExecutionContext(scriptExecutionContext),
       m_reportOnly(false),
-      m_haveSandboxPolicy(false) {}
+      m_haveSandboxPolicy(false),
+      m_overrideInlineStyleAllowed(false) {}
 
 ContentSecurityPolicy::~ContentSecurityPolicy() {}
 
@@ -641,7 +642,8 @@ bool ContentSecurityPolicy::allowInlineStyle() const {
   DEFINE_STATIC_LOCAL(
       String, consoleMessage,
       ("Refused to apply inline style because of Content-Security-Policy.\n"));
-  return checkInlineAndReportViolation(operativeDirective(m_styleSrc.get()),
+  return m_overrideInlineStyleAllowed ||
+         checkInlineAndReportViolation(operativeDirective(m_styleSrc.get()),
                                        consoleMessage);
 }
 
@@ -699,6 +701,10 @@ bool ContentSecurityPolicy::allowConnectFromSource(const KURL& url) const {
   DEFINE_STATIC_LOCAL(String, type, ("connect"));
   return checkSourceAndReportViolation(operativeDirective(m_connectSrc.get()),
                                        url, type);
+}
+
+void ContentSecurityPolicy::setOverrideAllowInlineStyle(bool value) {
+  m_overrideInlineStyleAllowed = value;
 }
 
 // policy            = directive-list
