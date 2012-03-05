@@ -49,7 +49,7 @@ class DetailsContentElement : public HTMLContentElement {
 
  private:
   DetailsContentElement(Document* document)
-      : HTMLContentElement(HTMLNames::divTag, document) {}
+      : HTMLContentElement(HTMLNames::webkitShadowContentTag, document) {}
 };
 
 PassRefPtr<DetailsContentElement> DetailsContentElement::create(
@@ -68,7 +68,7 @@ class DetailsSummaryElement : public HTMLContentElement {
 
  private:
   DetailsSummaryElement(Document* document)
-      : HTMLContentElement(HTMLNames::divTag, document) {
+      : HTMLContentElement(HTMLNames::webkitShadowContentTag, document) {
     setSelect(summaryQuerySelector());
   }
 };
