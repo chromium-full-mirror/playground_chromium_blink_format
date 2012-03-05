@@ -88,6 +88,18 @@ typedef WTF::HashSet<RenderBlock*> DelayedUpdateScrollInfoSet;
 static int gDelayUpdateScrollInfo = 0;
 static DelayedUpdateScrollInfoSet* gDelayedUpdateScrollInfoSet = 0;
 
+// We only create "generated" renderers like one for first-letter and
+// before/after pseudo elements if:
+// - the firstLetterBlock can have children in the DOM and
+// - the block doesn't have any special assumption on its text children.
+// This correctly prevents form controls from having such renderers.
+static inline bool canHaveGeneratedChildren(RenderObject* renderer) {
+  return (renderer->canHaveChildren() &&
+          (!renderer->isDeprecatedFlexibleBox() ||
+           static_cast<RenderDeprecatedFlexibleBox*>(renderer)
+               ->canHaveGeneratedChildren()));
+}
+
 bool RenderBlock::s_canPropagateFloatIntoSibling = false;
 
 // This class helps dispatching the 'overflow' event on layout change. overflow
@@ -351,7 +363,7 @@ void RenderBlock::styleDidChange(StyleDifference diff,
 
   // Update pseudos for :before and :after now.
   if (!isAnonymous() && document()->usesBeforeAfterRules() &&
-      canHaveChildren()) {
+      canHaveGeneratedChildren(this)) {
     updateBeforeAfterContent(BEFORE);
     updateBeforeAfterContent(AFTER);
   }
@@ -7101,22 +7113,12 @@ static inline bool shouldSkipForFirstLetter(UChar c) {
          isPunctuationForFirstLetter(c);
 }
 
-// We only honor first-letter if
-// - the firstLetterBlock can have children in the DOM and
-// - the block doesn't have any special assumption on its text children.
-// This correctly prevents form controls from honoring first-letter.
-static inline bool isSafeToCreateFirstLetterRendererOn(RenderObject* renderer) {
-  return (renderer->canHaveChildren() &&
-          !(renderer->isDeprecatedFlexibleBox() &&
-            static_cast<RenderDeprecatedFlexibleBox*>(renderer)->buttonText()));
-}
-
 static inline RenderObject* findFirstLetterBlock(RenderBlock* start) {
   RenderObject* firstLetterBlock = start;
   while (true) {
     bool canHaveFirstLetterRenderer =
         firstLetterBlock->style()->hasPseudoStyle(FIRST_LETTER) &&
-        isSafeToCreateFirstLetterRendererOn(firstLetterBlock);
+        canHaveGeneratedChildren(firstLetterBlock);
     if (canHaveFirstLetterRenderer)
       return firstLetterBlock;
 
@@ -7163,7 +7165,7 @@ void RenderBlock::updateFirstLetter() {
                currChild->isMenuList())
       break;
     else if (currChild->style()->hasPseudoStyle(FIRST_LETTER) &&
-             currChild->canHaveChildren()) {
+             canHaveGeneratedChildren(currChild)) {
       // We found a lower-level node with first-letter, which supersedes the
       // higher-level style
       firstLetterBlock = currChild;
