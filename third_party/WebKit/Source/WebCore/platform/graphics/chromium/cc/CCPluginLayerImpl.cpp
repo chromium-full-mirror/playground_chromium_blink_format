@@ -50,7 +50,10 @@ CCPluginLayerImpl::CCPluginLayerImpl(int id)
       m_ioSurfaceTextureId(0) {}
 
 CCPluginLayerImpl::~CCPluginLayerImpl() {
-  cleanupResources();
+  // FIXME: it seems there is no layer renderer / GraphicsContext3D available
+  // here. Ideally we
+  // would like to delete m_ioSurfaceTextureId.
+  m_ioSurfaceTextureId = 0;
 }
 
 void CCPluginLayerImpl::willDraw(LayerRendererChromium* layerRenderer) {
@@ -120,13 +123,6 @@ void CCPluginLayerImpl::setIOSurfaceProperties(int width,
   m_ioSurfaceWidth = width;
   m_ioSurfaceHeight = height;
   m_ioSurfaceId = ioSurfaceId;
-}
-
-void CCPluginLayerImpl::cleanupResources() {
-  // FIXME: it seems there is no layer renderer / GraphicsContext3D available
-  // here. Ideally we
-  // would like to delete m_ioSurfaceTextureId.
-  m_ioSurfaceTextureId = 0;
 }
 
 }  // namespace WebCore

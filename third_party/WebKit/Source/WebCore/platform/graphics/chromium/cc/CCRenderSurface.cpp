@@ -55,16 +55,7 @@ CCRenderSurface::CCRenderSurface(CCLayerImpl* owningLayer)
   m_damageTracker = CCDamageTracker::create();
 }
 
-CCRenderSurface::~CCRenderSurface() {
-  cleanupResources();
-}
-
-void CCRenderSurface::cleanupResources() {
-  if (!m_contentsTexture)
-    return;
-
-  m_contentsTexture.clear();
-}
+CCRenderSurface::~CCRenderSurface() {}
 
 FloatRect CCRenderSurface::drawableContentRect() const {
   FloatRect localContentRect(-0.5 * m_contentRect.width(),
