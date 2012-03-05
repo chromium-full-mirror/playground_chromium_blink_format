@@ -28,7 +28,6 @@
 
 #include "APIObject.h"
 #include "Connection.h"
-#include "ContextMenuState.h"
 #include "DragControllerAction.h"
 #include "DrawingAreaProxy.h"
 #include "EditorState.h"
@@ -46,6 +45,7 @@
 #include "WKBase.h"
 #include "WKPagePrivate.h"
 #include "WebContextMenuItemData.h"
+#include "WebCoreArgumentCoders.h"
 #include "WebFindClient.h"
 #include "WebFormClient.h"
 #include "WebFrameProxy.h"
@@ -1018,11 +1018,11 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   // Context Menu.
   void showContextMenu(const WebCore::IntPoint& menuLocation,
-                       const ContextMenuState&,
+                       const WebHitTestResult::Data&,
                        const Vector<WebContextMenuItemData>&,
                        CoreIPC::ArgumentDecoder*);
   void internalShowContextMenu(const WebCore::IntPoint& menuLocation,
-                               const ContextMenuState&,
+                               const WebHitTestResult::Data&,
                                const Vector<WebContextMenuItemData>&,
                                CoreIPC::ArgumentDecoder*);
 
@@ -1190,7 +1190,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   RefPtr<WebPopupMenuProxy> m_activePopupMenu;
   RefPtr<WebContextMenuProxy> m_activeContextMenu;
-  ContextMenuState m_activeContextMenuState;
+  WebHitTestResult::Data m_activeContextMenuHitTestResultData;
   RefPtr<WebOpenPanelResultListenerProxy> m_openPanelResultListener;
   GeolocationPermissionRequestManagerProxy
       m_geolocationPermissionRequestManager;

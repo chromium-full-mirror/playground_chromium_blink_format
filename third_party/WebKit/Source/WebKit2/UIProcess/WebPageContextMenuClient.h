@@ -27,6 +27,7 @@
 #define WebPageContextMenuClient_h
 
 #include "APIClient.h"
+#include "WebHitTestResult.h"
 #include "WKPage.h"
 #include <wtf/Vector.h>
 
@@ -44,6 +45,7 @@ class WebPageContextMenuClient
       WebPageProxy*,
       const Vector<WebContextMenuItemData>& proposedMenu,
       Vector<WebContextMenuItemData>& customMenu,
+      const WebHitTestResult::Data&,
       APIObject* userData);
   void customContextMenuItemSelected(WebPageProxy*,
                                      const WebContextMenuItemData&);

@@ -540,18 +540,8 @@ void WebChromeClient::mouseDidMoveOverElement(
       m_page, hitTestResult, static_cast<WebEvent::Modifiers>(modifierFlags),
       userData);
 
-  WebHitTestResult::Data webHitTestResultData;
-  webHitTestResultData.absoluteImageURL =
-      hitTestResult.absoluteImageURL().string();
-  webHitTestResultData.absolutePDFURL = hitTestResult.absolutePDFURL().string();
-  webHitTestResultData.absoluteLinkURL =
-      hitTestResult.absoluteLinkURL().string();
-  webHitTestResultData.absoluteMediaURL =
-      hitTestResult.absoluteMediaURL().string();
-  webHitTestResultData.linkLabel = hitTestResult.textContent();
-  webHitTestResultData.linkTitle = hitTestResult.titleDisplayString();
-
   // Notify the UIProcess.
+  WebHitTestResult::Data webHitTestResultData(hitTestResult);
   m_page->send(Messages::WebPageProxy::MouseDidMoveOverElement(
       webHitTestResultData, modifierFlags,
       InjectedBundleUserMessageEncoder(userData.get())));
