@@ -29,6 +29,7 @@
 
 #include "BackingStore.h"
 #include "DrawingAreaInfo.h"
+#include "LayerTreeHostProxy.h"
 #include <WebCore/IntRect.h>
 #include <WebCore/IntSize.h>
 #include <stdint.h>
@@ -54,7 +55,6 @@ class TransformationMatrix;
 namespace WebKit {
 
 class LayerTreeContext;
-class LayerTreeHostProxy;
 class UpdateInfo;
 class WebLayerTreeInfo;
 class WebLayerUpdateInfo;
@@ -96,8 +96,8 @@ class DrawingAreaProxy {
                                        float,
                                        const WebCore::FloatRect&) {}
   virtual void paintLayerTree(BackingStore::PlatformGraphicsContext) {}
-  LayerTreeHostProxy* layerTreeHostProxy() const {
-    return m_layerTreeHostProxy.get();
+  PassRefPtr<LayerTreeHostProxy> layerTreeHostProxy() const {
+    return m_layerTreeHostProxy;
   }
   virtual void setVisibleContentsRectForScaling(
       const WebCore::IntRect& visibleContentsRect,
@@ -128,7 +128,7 @@ class DrawingAreaProxy {
   WebCore::IntSize m_scrollOffset;
 
 #if USE(UI_SIDE_COMPOSITING)
-  OwnPtr<LayerTreeHostProxy> m_layerTreeHostProxy;
+  RefPtr<LayerTreeHostProxy> m_layerTreeHostProxy;
 #endif
 
  private:
