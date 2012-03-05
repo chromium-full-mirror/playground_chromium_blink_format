@@ -235,7 +235,8 @@ static string textAffinityDescription(WebTextAffinity affinity) {
 WebView* WebViewHost::createView(WebFrame*,
                                  const WebURLRequest& request,
                                  const WebWindowFeatures&,
-                                 const WebString&) {
+                                 const WebString&,
+                                 WebNavigationPolicy) {
   if (!layoutTestController()->canOpenWindows())
     return 0;
   if (layoutTestController()->shouldDumpCreateView())

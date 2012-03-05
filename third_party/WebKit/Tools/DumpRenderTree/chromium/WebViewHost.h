@@ -148,7 +148,8 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   virtual WebKit::WebView* createView(WebKit::WebFrame*,
                                       const WebKit::WebURLRequest&,
                                       const WebKit::WebWindowFeatures&,
-                                      const WebKit::WebString&);
+                                      const WebKit::WebString&,
+                                      WebKit::WebNavigationPolicy);
   virtual WebKit::WebWidget* createPopupMenu(WebKit::WebPopupType);
   virtual WebKit::WebWidget* createPopupMenu(const WebKit::WebPopupMenuInfo&);
   virtual WebKit::WebStorageNamespace* createSessionStorageNamespace(

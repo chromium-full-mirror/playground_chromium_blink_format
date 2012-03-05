@@ -135,7 +135,8 @@ ChromeClientImpl::ChromeClientImpl(WebViewImpl* webView)
       m_statusbarVisible(true),
       m_scrollbarsVisible(true),
       m_menubarVisible(true),
-      m_resizable(true) {}
+      m_resizable(true),
+      m_nextNewWindowNavigationPolicy(WebNavigationPolicyIgnore) {}
 
 ChromeClientImpl::~ChromeClientImpl() {}
 
@@ -223,14 +224,24 @@ Page* ChromeClientImpl::createWindow(Frame* frame,
   if (!m_webView->client())
     return 0;
 
+  // FrameLoaderClientImpl may have given us a policy to use for the next new
+  // window navigation. If not, determine the policy using the same logic as
+  // show().
+  WebNavigationPolicy policy;
+  if (m_nextNewWindowNavigationPolicy != WebNavigationPolicyIgnore) {
+    policy = m_nextNewWindowNavigationPolicy;
+    m_nextNewWindowNavigationPolicy = WebNavigationPolicyIgnore;
+  } else
+    policy = getNavigationPolicy();
+
   WrappedResourceRequest request;
   if (!r.resourceRequest().isEmpty())
     request.bind(r.resourceRequest());
   else if (!action.resourceRequest().isEmpty())
     request.bind(action.resourceRequest());
-  WebViewImpl* newView =
-      static_cast<WebViewImpl*>(m_webView->client()->createView(
-          WebFrameImpl::fromFrame(frame), request, features, r.frameName()));
+  WebViewImpl* newView = static_cast<WebViewImpl*>(
+      m_webView->client()->createView(WebFrameImpl::fromFrame(frame), request,
+                                      features, r.frameName(), policy));
   if (!newView)
     return 0;
 
@@ -275,10 +286,7 @@ static inline bool currentEventShouldCauseBackgroundTab(
   return policy == WebNavigationPolicyNewBackgroundTab;
 }
 
-void ChromeClientImpl::show() {
-  if (!m_webView->client())
-    return;
-
+WebNavigationPolicy ChromeClientImpl::getNavigationPolicy() {
   // If our default configuration was modified by a script or wasn't
   // created by a user gesture, then show as a popup. Else, let this
   // new window be opened as a toplevel window.
@@ -290,8 +298,14 @@ void ChromeClientImpl::show() {
     policy = WebNavigationPolicyNewPopup;
   if (currentEventShouldCauseBackgroundTab(WebViewImpl::currentInputEvent()))
     policy = WebNavigationPolicyNewBackgroundTab;
+  return policy;
+}
 
-  m_webView->client()->show(policy);
+void ChromeClientImpl::show() {
+  if (!m_webView->client())
+    return;
+
+  m_webView->client()->show(getNavigationPolicy());
 }
 
 bool ChromeClientImpl::canRunModal() {
@@ -757,6 +771,11 @@ void ChromeClientImpl::setCursor(const WebCursorInfo& cursor) {
 
 void ChromeClientImpl::setCursorForPlugin(const WebCursorInfo& cursor) {
   setCursor(cursor);
+}
+
+void ChromeClientImpl::setNewWindowNavigationPolicy(
+    WebNavigationPolicy policy) {
+  m_nextNewWindowNavigationPolicy = policy;
 }
 
 void ChromeClientImpl::formStateDidChange(const Node* node) {
