@@ -263,6 +263,18 @@ static bool paintMediaTimelineContainer(RenderObject* object,
   return true;
 }
 
+static bool paintMediaFullscreenButton(RenderObject* object,
+                                       const PaintInfo& paintInfo,
+                                       const IntRect& rect) {
+  HTMLMediaElement* mediaElement = toParentMediaElement(object);
+  if (!mediaElement)
+    return false;
+
+  DEFINE_STATIC_LOCAL(Image*, mediaFullscreen,
+                      (platformResource("mediaFullscreen")));
+  return paintMediaButton(paintInfo.context, rect, mediaFullscreen);
+}
+
 bool RenderMediaControlsChromium::paintMediaControlsPart(
     MediaControlElementType part,
     RenderObject* object,
@@ -285,8 +297,9 @@ bool RenderMediaControlsChromium::paintMediaControlsPart(
       return paintMediaVolumeSliderThumb(object, paintInfo, rect);
     case MediaTimelineContainer:
       return paintMediaTimelineContainer(object, paintInfo, rect);
-    case MediaVolumeSliderMuteButton:
     case MediaFullscreenButton:
+      return paintMediaFullscreenButton(object, paintInfo, rect);
+    case MediaVolumeSliderMuteButton:
     case MediaSeekBackButton:
     case MediaSeekForwardButton:
     case MediaVolumeSliderContainer:
