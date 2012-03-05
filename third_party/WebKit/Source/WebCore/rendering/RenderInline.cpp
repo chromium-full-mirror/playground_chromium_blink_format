@@ -870,8 +870,6 @@ static LayoutUnit computeMargin(const RenderInline* renderer,
   if (margin.isPercent())
     return margin.calcMinValue(max<LayoutUnit>(
         0, renderer->containingBlock()->availableLogicalWidth()));
-  if (margin.isViewportRelative())
-    return margin.calcValue(0, renderer->viewportSize());
   return 0;
 }
 
@@ -1581,10 +1579,10 @@ LayoutUnit RenderInline::lineHeight(
   if (firstLine && document()->usesFirstLineRules()) {
     RenderStyle* s = style(firstLine);
     if (s != style())
-      return s->computedLineHeight(viewportSize());
+      return s->computedLineHeight();
   }
 
-  return style()->computedLineHeight(viewportSize());
+  return style()->computedLineHeight();
 }
 
 LayoutUnit RenderInline::baselinePosition(

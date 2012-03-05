@@ -1056,8 +1056,6 @@ class RenderObject : public CachedImageClient {
   // true.
   RenderObject* rendererForRootBackground();
 
-  IntSize viewportSize() const { return document()->viewportSize(); }
-
  protected:
   inline bool layerCreationAllowedForSubtree() const;
 
