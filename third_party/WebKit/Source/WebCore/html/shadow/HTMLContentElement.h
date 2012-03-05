@@ -45,8 +45,6 @@ class HTMLContentElement : public InsertionPoint {
   static PassRefPtr<HTMLContentElement> create(Document*);
 
   virtual ~HTMLContentElement();
-  virtual void attach();
-  virtual void detach();
 
   const AtomicString& select() const;
 
