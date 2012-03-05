@@ -300,8 +300,8 @@ String HTMLOptionElement::textIndentedToRespectGroupLabel() const {
 
 bool HTMLOptionElement::disabled() const {
   return ownElementDisabled() ||
-         (parentNode() &&
-          static_cast<HTMLFormControlElement*>(parentNode())->disabled());
+         (parentNode() && parentNode()->isHTMLElement() &&
+          static_cast<HTMLElement*>(parentNode())->disabled());
 }
 
 void HTMLOptionElement::insertedIntoTree(bool deep) {
