@@ -2103,6 +2103,7 @@ DEFINE_STUB_FUNCTION(void, optimize_from_loop) {
 
   CallFrame* callFrame = stackFrame.callFrame;
   CodeBlock* codeBlock = callFrame->codeBlock();
+
   unsigned bytecodeIndex = stackFrame.args[0].int32();
 
 #if ENABLE(JIT_VERBOSE_OSR)
@@ -2113,6 +2114,9 @@ DEFINE_STUB_FUNCTION(void, optimize_from_loop) {
       codeBlock->reoptimizationRetryCounter(),
       codeBlock->optimizationDelayCounter());
 #endif
+
+  if (!codeBlock->checkIfOptimizationThresholdReached())
+    return;
 
   if (codeBlock->hasOptimizedReplacement()) {
 #if ENABLE(JIT_VERBOSE_OSR)
@@ -2239,6 +2243,9 @@ DEFINE_STUB_FUNCTION(void, optimize_from_ret) {
       codeBlock->jitExecuteCounter(), codeBlock->reoptimizationRetryCounter(),
       codeBlock->optimizationDelayCounter());
 #endif
+
+  if (!codeBlock->checkIfOptimizationThresholdReached())
+    return;
 
   if (codeBlock->hasOptimizedReplacement()) {
 #if ENABLE(JIT_VERBOSE_OSR)
