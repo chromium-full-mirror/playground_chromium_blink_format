@@ -42,7 +42,7 @@ class DataReference;
 
 namespace WebKit {
 
-class RemoteLayerClient;
+class LayerHostingContext;
 class ShareableBitmap;
 class WebProcessConnection;
 struct PluginCreationParameters;
@@ -236,7 +236,7 @@ class PluginControllerProxy : PluginController {
 
   // For CA plug-ins, this holds the information needed to export the layer
   // hierarchy to the UI process.
-  OwnPtr<RemoteLayerClient> m_remoteLayerClient;
+  OwnPtr<LayerHostingContext> m_layerHostingContext;
 #endif
 
   // The contents scale factor of this plug-in.

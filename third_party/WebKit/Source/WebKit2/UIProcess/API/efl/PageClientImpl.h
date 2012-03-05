@@ -87,6 +87,7 @@ class PageClientImpl : public PageClient {
 #if USE(ACCELERATED_COMPOSITING)
   virtual void enterAcceleratedCompositingMode(const LayerTreeContext&);
   virtual void exitAcceleratedCompositingMode();
+  virtual void updateAcceleratedCompositingMode(const LayerTreeContext&);
 #endif
 
   virtual void didChangeScrollbarsForMainFrame() const;

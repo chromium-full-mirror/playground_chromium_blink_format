@@ -171,6 +171,7 @@ WebPageProxy::WebPageProxy(PageClient* pageClient,
       m_pageScaleFactor(1),
       m_intrinsicDeviceScaleFactor(1),
       m_customDeviceScaleFactor(0),
+      m_layerHostingMode(LayerHostingModeDefault),
       m_drawsBackground(true),
       m_drawsTransparentBackground(false),
       m_areMemoryCacheClientCallsEnabled(true),
@@ -774,6 +775,12 @@ void WebPageProxy::viewStateDidChange(ViewStateFlags flags) {
     if (m_isInWindow != isInWindow) {
       m_isInWindow = isInWindow;
       process()->send(Messages::WebPage::SetIsInWindow(isInWindow), m_pageID);
+    }
+
+    LayerHostingMode layerHostingMode = m_pageClient->viewLayerHostingMode();
+    if (m_layerHostingMode != layerHostingMode) {
+      m_layerHostingMode = layerHostingMode;
+      m_drawingArea->layerHostingModeDidChange();
     }
   }
 
@@ -3597,6 +3604,11 @@ void WebPageProxy::enterAcceleratedCompositingMode(
 
 void WebPageProxy::exitAcceleratedCompositingMode() {
   m_pageClient->exitAcceleratedCompositingMode();
+}
+
+void WebPageProxy::updateAcceleratedCompositingMode(
+    const LayerTreeContext& layerTreeContext) {
+  m_pageClient->updateAcceleratedCompositingMode(layerTreeContext);
 }
 #endif  // USE(ACCELERATED_COMPOSITING)
 

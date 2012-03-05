@@ -24,54 +24,59 @@
  */
 
 #import "config.h"
-#import "RemoteLayerClient.h"
+#import "LayerHostingContext.h"
 
 #import <wtf/PassOwnPtr.h>
-
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
-#import <QuartzCore/CARemoteLayerClient.h>
-#else
 #import <WebKitSystemInterface.h>
-#endif
 
 namespace WebKit {
 
-PassOwnPtr<RemoteLayerClient> RemoteLayerClient::create(mach_port_t serverPort, CALayer *rootLayer)
+PassOwnPtr<LayerHostingContext> LayerHostingContext::createForPort(mach_port_t serverPort)
 {
-    return adoptPtr(new RemoteLayerClient(serverPort, rootLayer));
+    return adoptPtr(new LayerHostingContext(serverPort));
 }
 
-RemoteLayerClient::RemoteLayerClient(mach_port_t serverPort, CALayer *rootLayer)
+LayerHostingContext::LayerHostingContext(mach_port_t serverPort)
 {
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
-    m_platformClient = adoptNS([[CARemoteLayerClient alloc] initWithServerPort:serverPort]);
-    m_platformClient.get().layer = rootLayer;
-#else
-    m_platformClient = WKCARemoteLayerClientMakeWithServerPort(serverPort);
-    WKCARemoteLayerClientSetLayer(m_platformClient.get(), rootLayer);
+    m_layerHostingMode = LayerHostingModeDefault;
+    m_context = WKCAContextMakeRemoteWithServerPort(serverPort);
+}
+
+#if HAVE(LAYER_HOSTING_IN_WINDOW_SERVER)
+PassOwnPtr<LayerHostingContext> LayerHostingContext::createForWindowServer()
+{
+    return adoptPtr(new LayerHostingContext);
+}
+
+LayerHostingContext::LayerHostingContext()
+{
+    m_layerHostingMode = LayerHostingModeInWindowServer;
+    m_context = WKCAContextMakeRemoteForWindowServer();
+}
 #endif
-}
 
-RemoteLayerClient::~RemoteLayerClient()
+LayerHostingContext::~LayerHostingContext()
 {
 }
 
-uint32_t RemoteLayerClient::clientID() const
+void LayerHostingContext::setRootLayer(CALayer *rootLayer)
 {
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
-    return m_platformClient.get().clientId;
-#else
-    return WKCARemoteLayerClientGetClientId(m_platformClient.get());
-#endif
+    WKCAContextSetLayer(m_context.get(), rootLayer);
 }
 
-void RemoteLayerClient::invalidate()
+CALayer *LayerHostingContext::rootLayer() const
 {
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
-    [m_platformClient.get() invalidate];
-#else
-    WKCARemoteLayerClientInvalidate(m_platformClient.get());
-#endif
+    return WKCAContextGetLayer(m_context.get());
+}
+
+uint32_t LayerHostingContext::contextID() const
+{
+    return WKCAContextGetContextId(m_context.get());
+}
+
+void LayerHostingContext::invalidate()
+{
+    WKCAContextInvalidate(m_context.get());
 }
 
 } // namespace WebKit

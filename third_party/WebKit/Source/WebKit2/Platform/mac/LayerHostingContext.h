@@ -23,42 +23,47 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef RemoteLayerClient_h
-#define RemoteLayerClient_h
+#ifndef LayerHostingContext_h
+#define LayerHostingContext_h
 
+#include "LayerTreeContext.h"
 #include <wtf/Forward.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/RetainPtr.h>
 
 OBJC_CLASS CALayer;
-
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
-OBJC_CLASS CARemoteLayerClient;
-typedef CARemoteLayerClient* PlatformRemoteLayerClient;
-#else
-typedef struct __WKCARemoteLayerClientRef* WKCARemoteLayerClientRef;
-typedef WKCARemoteLayerClientRef PlatformRemoteLayerClient;
-#endif
+typedef struct __WKCAContextRef* WKCAContextRef;
 
 namespace WebKit {
 
-class RemoteLayerClient {
-  WTF_MAKE_NONCOPYABLE(RemoteLayerClient);
+class LayerHostingContext {
+  WTF_MAKE_NONCOPYABLE(LayerHostingContext);
 
  public:
-  static PassOwnPtr<RemoteLayerClient> create(mach_port_t serverPort,
-                                              CALayer* rootLayer);
-  ~RemoteLayerClient();
+  static PassOwnPtr<LayerHostingContext> createForPort(mach_port_t serverPort);
+#if HAVE(LAYER_HOSTING_IN_WINDOW_SERVER)
+  static PassOwnPtr<LayerHostingContext> createForWindowServer();
+#endif
+  ~LayerHostingContext();
 
-  uint32_t clientID() const;
+  void setRootLayer(CALayer*);
+  CALayer* rootLayer() const;
+
+  uint32_t contextID() const;
   void invalidate();
 
- private:
-  RemoteLayerClient(mach_port_t serverPort, CALayer* rootLayer);
+  LayerHostingMode layerHostingMode() { return m_layerHostingMode; }
 
-  RetainPtr<PlatformRemoteLayerClient> m_platformClient;
+ private:
+  LayerHostingContext(mach_port_t serverPort);
+#if HAVE(LAYER_HOSTING_IN_WINDOW_SERVER)
+  LayerHostingContext();
+#endif
+
+  LayerHostingMode m_layerHostingMode;
+  RetainPtr<WKCAContextRef> m_context;
 };
 
 }  // namespace WebKit
 
-#endif  // RemoteLayerClient_h
+#endif  // LayerHostingContext_h

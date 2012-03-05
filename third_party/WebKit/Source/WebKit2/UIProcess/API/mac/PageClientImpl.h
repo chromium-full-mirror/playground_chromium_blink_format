@@ -56,6 +56,7 @@ class PageClientImpl : public PageClient {
   virtual bool isViewFocused();
   virtual bool isViewVisible();
   virtual bool isViewInWindow();
+  virtual LayerHostingMode layerHostingMode();
 
   virtual void processDidCrash();
   virtual void pageClosed();
@@ -99,6 +100,7 @@ class PageClientImpl : public PageClient {
 
   virtual void enterAcceleratedCompositingMode(const LayerTreeContext&);
   virtual void exitAcceleratedCompositingMode();
+  virtual void updateAcceleratedCompositingMode(const LayerTreeContext&);
 
   virtual void accessibilityWebProcessTokenReceived(
       const CoreIPC::DataReference&);

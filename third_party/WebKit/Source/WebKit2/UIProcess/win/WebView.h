@@ -258,6 +258,7 @@ class WebView : public APIObject,
 #if USE(ACCELERATED_COMPOSITING)
   virtual void enterAcceleratedCompositingMode(const LayerTreeContext&);
   virtual void exitAcceleratedCompositingMode();
+  virtual void updateAcceleratedCompositingMode(const LayerTreeContext&);
 #endif
 
   void didCommitLoadForMainFrame(bool useCustomRepresentation);

@@ -76,6 +76,8 @@ class DrawingAreaProxy {
 
   // FIXME: These should be pure virtual.
   virtual void visibilityDidChange() {}
+  virtual void layerHostingModeDidChange() {}
+
   virtual void setBackingStoreIsDiscardable(bool) {}
 
   virtual void waitForBackingStoreUpdateOnNextPaint() {}
@@ -145,6 +147,8 @@ class DrawingAreaProxy {
                                                const LayerTreeContext&) {}
   virtual void exitAcceleratedCompositingMode(uint64_t backingStoreStateID,
                                               const UpdateInfo&) {}
+  virtual void updateAcceleratedCompositingMode(uint64_t backingStoreStateID,
+                                                const LayerTreeContext&) {}
 #endif
 #if PLATFORM(MAC)
   virtual void didUpdateGeometry() {}
