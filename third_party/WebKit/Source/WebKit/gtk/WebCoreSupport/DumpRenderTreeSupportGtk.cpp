@@ -982,6 +982,12 @@ void DumpRenderTreeSupportGtk::setHixie76WebSocketProtocolEnabled(
 #endif
 }
 
+void DumpRenderTreeSupportGtk::setPageCacheSupportsPlugins(
+    WebKitWebView* webView,
+    bool enabled) {
+  core(webView)->settings()->setPageCacheSupportsPlugins(enabled);
+}
+
 bool DumpRenderTreeSupportGtk::elementDoesAutoCompleteForElementWithId(
     WebKitWebFrame* frame,
     JSStringRef id) {
