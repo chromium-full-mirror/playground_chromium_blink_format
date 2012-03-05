@@ -33,6 +33,7 @@
 #include "CSSImportRule.h"
 #include "CSSMediaRule.h"
 #include "CSSParser.h"
+#include "CSSPropertyNames.h"
 #include "CSSPropertySourceData.h"
 #include "CSSRule.h"
 #include "CSSRuleList.h"
@@ -524,8 +525,14 @@ void InspectorStyle::populateObjectWithStyleProperties(
         // property overrides
         // previous non-parsed property with the same name (if any).
         bool shouldInactivate = false;
+        CSSPropertyID propertyId =
+            static_cast<CSSPropertyID>(cssPropertyID(name));
+        // Canonicalize property names to treat non-prefixed and vendor-prefixed
+        // property names the same (opacity vs. -webkit-opacity).
+        String canonicalPropertyName =
+            propertyId ? String(getPropertyName(propertyId)) : name;
         HashMap<String, RefPtr<InspectorObject>>::iterator activeIt =
-            propertyNameToPreviousActiveProperty.find(name);
+            propertyNameToPreviousActiveProperty.find(canonicalPropertyName);
         if (activeIt != propertyNameToPreviousActiveProperty.end()) {
           if (propertyEntry.parsedOk)
             shouldInactivate = true;
@@ -537,12 +544,14 @@ void InspectorStyle::populateObjectWithStyleProperties(
               shouldInactivate = true;
           }
         } else
-          propertyNameToPreviousActiveProperty.set(name, property);
+          propertyNameToPreviousActiveProperty.set(canonicalPropertyName,
+                                                   property);
 
         if (shouldInactivate) {
           activeIt->second->setString("status", "inactive");
           activeIt->second->remove("shorthandName");
-          propertyNameToPreviousActiveProperty.set(name, property);
+          propertyNameToPreviousActiveProperty.set(canonicalPropertyName,
+                                                   property);
         }
       } else {
         bool implicit = m_style->isPropertyImplicit(name);
