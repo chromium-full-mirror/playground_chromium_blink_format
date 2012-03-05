@@ -284,7 +284,14 @@ void ScrollingCoordinator::updateMainFrameScrollPosition(
 void ScrollingCoordinator::updateMainFrameScrollPositionAndScrollLayerPosition(
     const IntPoint& scrollPosition) {
 #if USE(ACCELERATED_COMPOSITING)
+  ASSERT(isMainThread());
+
+  if (!m_page)
+    return;
+
   FrameView* frameView = m_page->mainFrame()->view();
+  if (!frameView)
+    return;
 
   // Make sure to update the main frame scroll position before changing the
   // scroll layer position,
