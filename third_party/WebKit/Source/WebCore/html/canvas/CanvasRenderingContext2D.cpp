@@ -2217,7 +2217,7 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
   TextDirection direction = computedStyle ? computedStyle->direction() : LTR;
   bool isRTL = direction == RTL;
   bool override =
-      computedStyle ? computedStyle->unicodeBidi() == Override : false;
+      computedStyle ? isOverride(computedStyle->unicodeBidi()) : false;
 
   unsigned length = text.length();
   const UChar* string = text.characters();

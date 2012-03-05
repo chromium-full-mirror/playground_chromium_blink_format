@@ -479,7 +479,7 @@ PopupMenuStyle RenderMenuList::itemStyle(unsigned listIndex) const {
                                 style->visibility() == VISIBLE,
                                 style->display() == NONE, style->textIndent(),
                                 style->direction(),
-                                style->unicodeBidi() == Override)
+                                isOverride(style->unicodeBidi()))
                : menuStyle();
 }
 
@@ -517,7 +517,7 @@ PopupMenuStyle RenderMenuList::menuStyle() const {
       s->visitedDependentColor(CSSPropertyColor),
       s->visitedDependentColor(CSSPropertyBackgroundColor), s->font(),
       s->visibility() == VISIBLE, s->display() == NONE, s->textIndent(),
-      style()->direction(), style()->unicodeBidi() == Override);
+      style()->direction(), isOverride(style()->unicodeBidi()));
 }
 
 HostWindow* RenderMenuList::hostWindow() const {

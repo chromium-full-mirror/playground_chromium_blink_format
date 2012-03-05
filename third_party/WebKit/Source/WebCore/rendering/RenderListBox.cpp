@@ -435,7 +435,7 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
   unsigned length = itemText.length();
   const UChar* string = itemText.characters();
   TextRun textRun(string, length, false, 0, 0, TextRun::AllowTrailingExpansion,
-                  itemStyle->direction(), itemStyle->unicodeBidi() == Override,
+                  itemStyle->direction(), isOverride(itemStyle->unicodeBidi()),
                   TextRun::NoRounding);
   Font itemFont = style()->font();
   LayoutRect r = itemBoundingBoxRect(paintOffset, listIndex);

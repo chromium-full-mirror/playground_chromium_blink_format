@@ -649,7 +649,7 @@ PopupMenuStyle RenderTextControlSingleLine::menuStyle() const {
       style()->visitedDependentColor(CSSPropertyBackgroundColor),
       style()->font(), style()->visibility() == VISIBLE,
       style()->display() == NONE, style()->textIndent(), style()->direction(),
-      style()->unicodeBidi() == Override);
+      isOverride(style()->unicodeBidi()));
 }
 
 int RenderTextControlSingleLine::clientInsetLeft() const {

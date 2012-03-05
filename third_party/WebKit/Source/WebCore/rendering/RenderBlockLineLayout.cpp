@@ -1137,11 +1137,12 @@ void RenderBlock::appendFloatingObjectToLastLine(
 }
 
 // FIXME: This should be a BidiStatus constructor or create method.
-static inline BidiStatus statusWithDirection(TextDirection textDirection) {
+static inline BidiStatus statusWithDirection(TextDirection textDirection,
+                                             bool isOverride) {
   WTF::Unicode::Direction direction =
       textDirection == LTR ? LeftToRight : RightToLeft;
   RefPtr<BidiContext> context = BidiContext::create(
-      textDirection == LTR ? 0 : 1, direction, false, FromStyleOrDOM);
+      textDirection == LTR ? 0 : 1, direction, isOverride, FromStyleOrDOM);
 
   // This copies BidiStatus and may churn the ref on BidiContext. I doubt it
   // matters.
@@ -1187,10 +1188,11 @@ static inline void constructBidiRuns(InlineBidiResolver& topResolver,
       determineDirectionality(
           direction, InlineIterator(isolatedInline, isolatedRun->object(), 0));
     else {
-      ASSERT(unicodeBidi == Isolate);
+      ASSERT(unicodeBidi == Isolate || unicodeBidi == OverrideIsolate);
       direction = isolatedInline->style()->direction();
     }
-    isolatedResolver.setStatus(statusWithDirection(direction));
+    isolatedResolver.setStatus(
+        statusWithDirection(direction, isOverride(unicodeBidi)));
 
     // FIXME: The fact that we have to construct an Iterator here
     // currently prevents this code from moving into BidiResolver.
@@ -1550,7 +1552,7 @@ void RenderBlock::layoutRunsAndFloatsInRange(
         TextDirection direction = styleToUse->direction();
         determineDirectionality(direction, resolver.position());
         resolver.setStatus(
-            BidiStatus(direction, styleToUse->unicodeBidi() == Override));
+            BidiStatus(direction, isOverride(styleToUse->unicodeBidi())));
       }
       // FIXME: This ownership is reversed. We should own the BidiRunList and
       // pass it to createBidiRunsForLine.
@@ -2050,7 +2052,7 @@ RootInlineBox* RenderBlock::determineStartPosition(
           direction,
           InlineIterator(this, bidiFirstSkippingEmptyInlines(this), 0));
     resolver.setStatus(
-        BidiStatus(direction, style()->unicodeBidi() == Override));
+        BidiStatus(direction, isOverride(style()->unicodeBidi())));
     InlineIterator iter =
         InlineIterator(this, bidiFirstSkippingEmptyInlines(this, &resolver), 0);
     resolver.setPosition(iter, numberOfIsolateAncestors(iter));
