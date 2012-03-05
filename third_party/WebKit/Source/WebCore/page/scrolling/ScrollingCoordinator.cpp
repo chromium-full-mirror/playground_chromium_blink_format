@@ -52,7 +52,8 @@
 namespace WebCore {
 
 ScrollingCoordinator::ScrollingCoordinator(Page* page)
-    : m_page(page)
+    : m_page(page),
+      m_forceMainThreadScrollLayerPositionUpdates(false)
 #if ENABLE(THREADED_SCROLLING)
       ,
       m_scrollingTreeState(ScrollingTreeState::create()),
@@ -338,7 +339,19 @@ void ScrollingCoordinator::updateShouldUpdateScrollLayerPositionOnMainThread() {
 
   // FIXME: Having fixed objects on the page should not trigger the slow path.
   setShouldUpdateScrollLayerPositionOnMainThread(
+      m_forceMainThreadScrollLayerPositionUpdates ||
       frameView->hasSlowRepaintObjects() || frameView->hasFixedObjects());
+}
+
+void ScrollingCoordinator::setForceMainThreadScrollLayerPositionUpdates(
+    bool forceMainThreadScrollLayerPositionUpdates) {
+  if (m_forceMainThreadScrollLayerPositionUpdates ==
+      forceMainThreadScrollLayerPositionUpdates)
+    return;
+
+  m_forceMainThreadScrollLayerPositionUpdates =
+      forceMainThreadScrollLayerPositionUpdates;
+  updateShouldUpdateScrollLayerPositionOnMainThread();
 }
 
 #if ENABLE(THREADED_SCROLLING)
