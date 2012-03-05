@@ -57,12 +57,8 @@ void AccessibilityController::setLogAccessibilityEvents(bool) {
   notImplemented();
 }
 
-void AccessibilityController::addNotificationListener(PlatformUIElement,
-                                                      JSObjectRef) {
-  notImplemented();
+bool AccessibilityController::addNotificationListener(JSObjectRef) {
+  return false;
 }
 
-void AccessibilityController::notificationReceived(PlatformUIElement,
-                                                   const std::string&) {
-  notImplemented();
-}
+void AccessibilityController::removeNotificationListener() {}
