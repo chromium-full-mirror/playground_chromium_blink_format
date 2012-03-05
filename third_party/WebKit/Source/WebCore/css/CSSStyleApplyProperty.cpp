@@ -2718,6 +2718,24 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                            &RenderStyle::setColumnAxis, ColumnAxis,
                            &RenderStyle::initialColumnAxis>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitColumnBreakAfter,
+      ApplyPropertyDefault<EPageBreak, &RenderStyle::columnBreakAfter,
+                           EPageBreak, &RenderStyle::setColumnBreakAfter,
+                           EPageBreak,
+                           &RenderStyle::initialPageBreak>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitColumnBreakBefore,
+      ApplyPropertyDefault<EPageBreak, &RenderStyle::columnBreakBefore,
+                           EPageBreak, &RenderStyle::setColumnBreakBefore,
+                           EPageBreak,
+                           &RenderStyle::initialPageBreak>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitColumnBreakInside,
+      ApplyPropertyDefault<EPageBreak, &RenderStyle::columnBreakInside,
+                           EPageBreak, &RenderStyle::setColumnBreakInside,
+                           EPageBreak,
+                           &RenderStyle::initialPageBreak>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitColumnCount,
       ApplyPropertyAuto<unsigned short, &RenderStyle::columnCount,
                         &RenderStyle::setColumnCount,
