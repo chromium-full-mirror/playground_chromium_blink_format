@@ -36,6 +36,7 @@ class WebGLExtension {
   // objects.
   enum ExtensionName {
     WebKitWebGLLoseContextName,  // WEBKIT_ prefix until extension is official
+    EXTTextureFilterAnisotropicName,
     OESTextureFloatName,
     OESStandardDerivativesName,
     OESVertexArrayObjectName,
