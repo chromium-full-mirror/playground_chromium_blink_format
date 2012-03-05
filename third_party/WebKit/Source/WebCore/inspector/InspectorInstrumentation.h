@@ -149,6 +149,7 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie willFireTimer(ScriptExecutionContext*,
                                                       int timerId);
   static void didFireTimer(const InspectorInstrumentationCookie&);
+  static void didBeginFrame(Page*);
   static InspectorInstrumentationCookie willLayout(Frame*);
   static void didLayout(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willLoadXHR(ScriptExecutionContext*,
@@ -457,6 +458,7 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie willFireTimerImpl(InstrumentingAgents*,
                                                           int timerId);
   static void didFireTimerImpl(const InspectorInstrumentationCookie&);
+  static void didBeginFrameImpl(InstrumentingAgents*);
   static InspectorInstrumentationCookie willLayoutImpl(InstrumentingAgents*);
   static void didLayoutImpl(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willLoadXHRImpl(InstrumentingAgents*,
@@ -1078,6 +1080,15 @@ inline void InspectorInstrumentation::didFireTimer(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didFireTimerImpl(cookie);
+#endif
+}
+
+inline void InspectorInstrumentation::didBeginFrame(Page* page) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(void());
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForPage(page))
+    didBeginFrameImpl(instrumentingAgents);
 #endif
 }
 

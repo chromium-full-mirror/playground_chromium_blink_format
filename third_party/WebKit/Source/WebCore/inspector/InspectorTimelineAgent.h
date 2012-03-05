@@ -87,6 +87,8 @@ class InspectorTimelineAgent
   void willDispatchEvent(const Event&);
   void didDispatchEvent();
 
+  void didBeginFrame();
+
   void willLayout();
   void didLayout();
 

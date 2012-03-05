@@ -458,6 +458,13 @@ void InspectorInstrumentation::didFireTimerImpl(
     timelineAgent->didFireTimer();
 }
 
+void InspectorInstrumentation::didBeginFrameImpl(
+    InstrumentingAgents* instrumentingAgents) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent())
+    timelineAgent->didBeginFrame();
+}
+
 InspectorInstrumentationCookie InspectorInstrumentation::willLayoutImpl(
     InstrumentingAgents* instrumentingAgents) {
   int timelineAgentId = 0;
