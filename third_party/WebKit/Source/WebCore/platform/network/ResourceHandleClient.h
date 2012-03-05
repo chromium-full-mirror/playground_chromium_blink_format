@@ -136,6 +136,9 @@ class ResourceHandleClient {
     return 0;
   }
 #endif
+#if USE(SOUP)
+  virtual bool isSynchronousClient() { return false; }
+#endif
 };
 }
 
