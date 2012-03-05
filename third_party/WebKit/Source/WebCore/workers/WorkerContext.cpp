@@ -343,15 +343,6 @@ PassRefPtr<Database> WorkerContext::openDatabase(
                                 creationCallback, ec);
 }
 
-void WorkerContext::databaseExceededQuota(const String&) {
-#if !PLATFORM(CHROMIUM)
-  // FIXME: This needs a real implementation; this is a temporary solution for
-  // testing.
-  const unsigned long long defaultQuota = 5 * 1024 * 1024;
-  DatabaseTracker::tracker().setQuota(securityOrigin(), defaultQuota);
-#endif
-}
-
 PassRefPtr<DatabaseSync> WorkerContext::openDatabaseSync(
     const String& name,
     const String& version,

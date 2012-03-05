@@ -131,11 +131,6 @@ class WorkerContext : public RefCounted<WorkerContext>,
       unsigned long estimatedSize,
       PassRefPtr<DatabaseCallback> creationCallback,
       ExceptionCode&);
-
-  // Not implemented yet.
-  virtual bool allowDatabaseAccess() const { return true; }
-  // Not implemented for real yet.
-  virtual void databaseExceededQuota(const String&);
 #endif
   virtual bool isContextThread() const;
   virtual bool isJSExecutionForbidden() const;
