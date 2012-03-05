@@ -2812,7 +2812,7 @@ bool RenderBlock::simplifiedLayout() {
       normalChildNeedsLayout() || selfNeedsLayout())
     return false;
 
-  LayoutStateMaintainer statePusher(view(), this, IntSize(x(), y()),
+  LayoutStateMaintainer statePusher(view(), this, locationOffset(),
                                     hasColumns() || hasTransform() ||
                                         hasReflection() ||
                                         style()->isFlippedBlocksWritingMode());

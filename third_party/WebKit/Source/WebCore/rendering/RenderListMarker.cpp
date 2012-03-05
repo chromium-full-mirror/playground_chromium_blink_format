@@ -1082,7 +1082,7 @@ bool RenderListMarker::isImage() const {
 IntRect RenderListMarker::localSelectionRect() {
   InlineBox* box = inlineBoxWrapper();
   if (!box)
-    return IntRect(0, 0, width(), height());
+    return IntRect(IntPoint(), size());
   RootInlineBox* root = m_inlineBoxWrapper->root();
   int newLogicalTop =
       root->block()->style()->isFlippedBlocksWritingMode()

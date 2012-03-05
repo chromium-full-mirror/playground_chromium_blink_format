@@ -236,7 +236,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(bool relayoutChildren,
     return;
 
   LayoutRepainter repainter(*this, checkForRepaintDuringLayout());
-  LayoutStateMaintainer statePusher(view(), this, LayoutSize(x(), y()),
+  LayoutStateMaintainer statePusher(view(), this, locationOffset(),
                                     hasTransform() || hasReflection() ||
                                         style()->isFlippedBlocksWritingMode());
 
