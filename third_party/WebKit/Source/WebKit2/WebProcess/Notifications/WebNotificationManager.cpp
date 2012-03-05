@@ -122,7 +122,7 @@ bool WebNotificationManager::show(Notification* notification, WebPage* page) {
   m_process->connection()->send(
       Messages::WebPageProxy::ShowNotification(
           notification->contents().title, notification->contents().body,
-          notification->iconURL().string(),
+          notification->iconURL().string(), notification->replaceId(),
           notification->scriptExecutionContext()->securityOrigin()->toString(),
           notificationID),
       page->pageID());

@@ -84,13 +84,14 @@ void WebNotificationManagerProxy::show(WebPageProxy* page,
                                        const String& title,
                                        const String& body,
                                        const String& iconURL,
+                                       const String& replaceID,
                                        const String& originString,
                                        uint64_t notificationID) {
   if (!isNotificationIDValid(notificationID))
     return;
 
   RefPtr<WebNotification> notification = WebNotification::create(
-      title, body, iconURL, originString, notificationID);
+      title, body, iconURL, replaceID, originString, notificationID);
   m_notifications.set(notificationID, notification);
   m_provider.show(page, notification.get());
 }
