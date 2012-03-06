@@ -76,7 +76,7 @@ bool WebOptionElement::isEnabled() const {
 }
 
 WebOptionElement::WebOptionElement(const PassRefPtr<HTMLOptionElement>& elem)
-    : WebFormControlElement(elem) {}
+    : WebElement(elem) {}
 
 WebOptionElement& WebOptionElement::operator=(
     const PassRefPtr<HTMLOptionElement>& elem) {
