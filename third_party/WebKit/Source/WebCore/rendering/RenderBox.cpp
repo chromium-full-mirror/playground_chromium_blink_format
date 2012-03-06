@@ -500,11 +500,11 @@ LayoutUnit RenderBox::clientHeight() const {
 }
 
 int RenderBox::pixelSnappedClientWidth() const {
-  return clientWidth();
+  return snapSizeToPixel(clientWidth(), clientLeft());
 }
 
 int RenderBox::pixelSnappedClientHeight() const {
-  return clientHeight();
+  return snapSizeToPixel(clientHeight(), clientTop());
 }
 
 int RenderBox::scrollWidth() const {
@@ -545,7 +545,7 @@ void RenderBox::setScrollTop(int newTop) {
 
 void RenderBox::absoluteRects(Vector<IntRect>& rects,
                               const LayoutPoint& accumulatedOffset) const {
-  rects.append(LayoutRect(accumulatedOffset, size()));
+  rects.append(pixelSnappedIntRect(accumulatedOffset, size()));
 }
 
 void RenderBox::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) const {
@@ -595,10 +595,10 @@ LayoutRect RenderBox::outlineBoundsForRepaint(
   return box;
 }
 
-void RenderBox::addFocusRingRects(Vector<LayoutRect>& rects,
+void RenderBox::addFocusRingRects(Vector<IntRect>& rects,
                                   const LayoutPoint& additionalOffset) {
   if (!size().isEmpty())
-    rects.append(LayoutRect(additionalOffset, size()));
+    rects.append(pixelSnappedIntRect(additionalOffset, size()));
 }
 
 LayoutRect RenderBox::reflectionBox() const {
@@ -1141,7 +1141,7 @@ void RenderBox::paintFillLayer(const PaintInfo& paintInfo,
                                CompositeOperator op,
                                RenderObject* backgroundObject) {
   paintFillLayerExtended(paintInfo, c, fillLayer, rect, bleedAvoidance, 0,
-                         IntSize(), op, backgroundObject);
+                         LayoutSize(), op, backgroundObject);
 }
 
 #if USE(ACCELERATED_COMPOSITING)
@@ -1390,7 +1390,7 @@ LayoutUnit RenderBox::shrinkLogicalWidthToAvoidFloats(
         region
             ? region->offsetFromLogicalTopOfFirstPage() -
                   offsetFromLogicalTopOfFirstPage
-            : 0;
+            : zeroLayoutUnit;
     logicalTopPosition = max(logicalTopPosition,
                              logicalTopPosition + offsetFromLogicalTopOfRegion);
     containingBlockRegion = cb->clampToStartAndEndRegions(region);
@@ -1643,7 +1643,8 @@ void RenderBox::positionLineBox(InlineBox* box) {
       // the inlines.
       RootInlineBox* root = box->root();
       root->block()->setStaticInlinePositionForChild(
-          this, root->lineTopWithLeading(), lroundf(box->logicalLeft()));
+          this, root->lineTopWithLeading(),
+          roundedLayoutUnit(box->logicalLeft()));
       if (style()->hasStaticInlinePosition(box->isHorizontal()))
         setChildNeedsLayout(true, false);  // Just go ahead and mark the
                                            // positioned object as needing
@@ -4623,7 +4624,7 @@ LayoutPoint RenderBox::flipForWritingModeForChild(
                      point.y());
 }
 
-void RenderBox::flipForWritingMode(IntRect& rect) const {
+void RenderBox::flipForWritingMode(LayoutRect& rect) const {
   if (!style()->isFlippedBlocksWritingMode())
     return;
 
@@ -4633,18 +4634,18 @@ void RenderBox::flipForWritingMode(IntRect& rect) const {
     rect.setX(width() - rect.maxX());
 }
 
-int RenderBox::flipForWritingMode(int position) const {
+LayoutUnit RenderBox::flipForWritingMode(LayoutUnit position) const {
   if (!style()->isFlippedBlocksWritingMode())
     return position;
   return logicalHeight() - position;
 }
 
-IntPoint RenderBox::flipForWritingMode(const IntPoint& position) const {
+LayoutPoint RenderBox::flipForWritingMode(const LayoutPoint& position) const {
   if (!style()->isFlippedBlocksWritingMode())
     return position;
   return isHorizontalWritingMode()
-             ? IntPoint(position.x(), height() - position.y())
-             : IntPoint(width() - position.x(), position.y());
+             ? LayoutPoint(position.x(), height() - position.y())
+             : LayoutPoint(width() - position.x(), position.y());
 }
 
 LayoutPoint RenderBox::flipForWritingModeIncludingColumns(
@@ -4654,12 +4655,12 @@ LayoutPoint RenderBox::flipForWritingModeIncludingColumns(
   return toRenderBlock(this)->flipForWritingModeIncludingColumns(point);
 }
 
-IntSize RenderBox::flipForWritingMode(const IntSize& offset) const {
+LayoutSize RenderBox::flipForWritingMode(const LayoutSize& offset) const {
   if (!style()->isFlippedBlocksWritingMode())
     return offset;
   return isHorizontalWritingMode()
-             ? IntSize(offset.width(), height() - offset.height())
-             : IntSize(width() - offset.width(), offset.height());
+             ? LayoutSize(offset.width(), height() - offset.height())
+             : LayoutSize(width() - offset.width(), offset.height());
 }
 
 FloatPoint RenderBox::flipForWritingMode(const FloatPoint& position) const {

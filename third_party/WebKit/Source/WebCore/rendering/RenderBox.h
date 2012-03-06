@@ -137,8 +137,16 @@ class RenderBox : public RenderBoxModelObject {
   LayoutRect frameRect() const { return m_frameRect; }
   void setFrameRect(const LayoutRect& rect) { m_frameRect = rect; }
 
+  // FIXME: We shouldn't be returning this as a LayoutRect, since it loses its
+  // position and won't properly pixel snap.
   LayoutRect borderBoxRect() const { return LayoutRect(LayoutPoint(), size()); }
-  virtual LayoutRect borderBoundingBox() const { return borderBoxRect(); }
+  IntRect pixelSnappedBorderBoxRect() const {
+    return IntRect(IntPoint(), IntSize(m_frameRect.pixelSnappedWidth(),
+                                       m_frameRect.pixelSnappedHeight()));
+  }
+  virtual IntRect borderBoundingBox() const {
+    return pixelSnappedBorderBoxRect();
+  }
 
   // The content area of the box (excludes padding and border).
   LayoutRect contentBoxRect(
@@ -158,7 +166,7 @@ class RenderBox : public RenderBoxModelObject {
   virtual LayoutRect outlineBoundsForRepaint(
       RenderBoxModelObject* /*repaintContainer*/,
       LayoutPoint* cachedOffsetToRepaintContainer) const;
-  virtual void addFocusRingRects(Vector<LayoutRect>&, const LayoutPoint&);
+  virtual void addFocusRingRects(Vector<IntRect>&, const LayoutPoint&);
 
   // Use this with caution! No type checking is done!
   RenderBox* previousSiblingBox() const;
@@ -345,7 +353,7 @@ class RenderBox : public RenderBoxModelObject {
   virtual LayoutUnit collapsedMarginBefore() const { return marginBefore(); }
   virtual LayoutUnit collapsedMarginAfter() const { return marginAfter(); }
 
-  virtual void absoluteRects(Vector<LayoutRect>&,
+  virtual void absoluteRects(Vector<IntRect>&,
                              const LayoutPoint& accumulatedOffset) const;
   virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
@@ -451,7 +459,7 @@ class RenderBox : public RenderBoxModelObject {
            !isFloatingOrPositioned() && (isRoot() || isBody());
   }
 
-  virtual LayoutSize intrinsicSize() const { return LayoutSize(); }
+  virtual IntSize intrinsicSize() const { return IntSize(); }
   LayoutUnit intrinsicLogicalWidth() const {
     return style()->isHorizontalWritingMode() ? intrinsicSize().width()
                                               : intrinsicSize().height();
@@ -637,14 +645,17 @@ class RenderBox : public RenderBoxModelObject {
 
   LayoutPoint flipForWritingModeForChild(const RenderBox* child,
                                          const LayoutPoint&) const;
-  int flipForWritingMode(int position) const;  // The offset is in the block
-                                               // direction (y for horizontal
-                                               // writing modes, x for vertical
-                                               // writing modes).
-  IntPoint flipForWritingMode(const IntPoint&) const;
+  LayoutUnit flipForWritingMode(LayoutUnit position) const;  // The offset is in
+                                                             // the block
+                                                             // direction (y for
+                                                             // horizontal
+                                                             // writing modes, x
+                                                             // for vertical
+                                                             // writing modes).
+  LayoutPoint flipForWritingMode(const LayoutPoint&) const;
   LayoutPoint flipForWritingModeIncludingColumns(const LayoutPoint&) const;
-  IntSize flipForWritingMode(const IntSize&) const;
-  void flipForWritingMode(IntRect&) const;
+  LayoutSize flipForWritingMode(const LayoutSize&) const;
+  void flipForWritingMode(LayoutRect&) const;
   FloatPoint flipForWritingMode(const FloatPoint&) const;
   void flipForWritingMode(FloatRect&) const;
   // These represent your location relative to your container as a physical
