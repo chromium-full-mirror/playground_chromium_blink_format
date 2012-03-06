@@ -48,7 +48,7 @@ ThreadableWebSocketChannelClientWrapper::
       m_client(client),
       m_syncMethodDone(true),
       m_useHixie76Protocol(true),
-      m_sendRequestResult(ThreadableWebSocketChannel::SendFail),
+      m_sendRequestResult(false),
       m_bufferedAmount(0),
       m_suspended(false) {}
 
@@ -110,13 +110,12 @@ void ThreadableWebSocketChannelClientWrapper::setExtensions(
            sizeof(UChar) * length);
 }
 
-ThreadableWebSocketChannel::SendResult
-ThreadableWebSocketChannelClientWrapper::sendRequestResult() const {
+bool ThreadableWebSocketChannelClientWrapper::sendRequestResult() const {
   return m_sendRequestResult;
 }
 
 void ThreadableWebSocketChannelClientWrapper::setSendRequestResult(
-    ThreadableWebSocketChannel::SendResult sendRequestResult) {
+    bool sendRequestResult) {
   m_sendRequestResult = sendRequestResult;
   m_syncMethodDone = true;
 }

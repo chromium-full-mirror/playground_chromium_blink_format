@@ -88,24 +88,21 @@ String WorkerThreadableWebSocketChannel::extensions() {
   return m_workerClientWrapper->extensions();
 }
 
-ThreadableWebSocketChannel::SendResult WorkerThreadableWebSocketChannel::send(
-    const String& message) {
+bool WorkerThreadableWebSocketChannel::send(const String& message) {
   if (!m_bridge)
-    return ThreadableWebSocketChannel::SendFail;
+    return false;
   return m_bridge->send(message);
 }
 
-ThreadableWebSocketChannel::SendResult WorkerThreadableWebSocketChannel::send(
-    const ArrayBuffer& binaryData) {
+bool WorkerThreadableWebSocketChannel::send(const ArrayBuffer& binaryData) {
   if (!m_bridge)
-    return ThreadableWebSocketChannel::SendFail;
+    return false;
   return m_bridge->send(binaryData);
 }
 
-ThreadableWebSocketChannel::SendResult WorkerThreadableWebSocketChannel::send(
-    const Blob& binaryData) {
+bool WorkerThreadableWebSocketChannel::send(const Blob& binaryData) {
   if (!m_bridge)
-    return ThreadableWebSocketChannel::SendFail;
+    return false;
   return m_bridge->send(binaryData);
 }
 
@@ -178,7 +175,7 @@ void WorkerThreadableWebSocketChannel::Peer::connect(const KURL& url,
 static void workerContextDidSend(
     ScriptExecutionContext* context,
     PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
-    ThreadableWebSocketChannel::SendResult sendRequestResult) {
+    bool sendRequestResult) {
   ASSERT_UNUSED(context, context->isWorkerContext());
   workerClientWrapper->setSendRequestResult(sendRequestResult);
 }
@@ -187,8 +184,7 @@ void WorkerThreadableWebSocketChannel::Peer::send(const String& message) {
   ASSERT(isMainThread());
   if (!m_mainWebSocketChannel || !m_workerClientWrapper)
     return;
-  ThreadableWebSocketChannel::SendResult sendRequestResult =
-      m_mainWebSocketChannel->send(message);
+  bool sendRequestResult = m_mainWebSocketChannel->send(message);
   m_loaderProxy.postTaskForModeToWorkerContext(
       createCallbackTask(&workerContextDidSend, m_workerClientWrapper,
                          sendRequestResult),
@@ -200,8 +196,7 @@ void WorkerThreadableWebSocketChannel::Peer::send(
   ASSERT(isMainThread());
   if (!m_mainWebSocketChannel || !m_workerClientWrapper)
     return;
-  ThreadableWebSocketChannel::SendResult sendRequestResult =
-      m_mainWebSocketChannel->send(binaryData);
+  bool sendRequestResult = m_mainWebSocketChannel->send(binaryData);
   m_loaderProxy.postTaskForModeToWorkerContext(
       createCallbackTask(&workerContextDidSend, m_workerClientWrapper,
                          sendRequestResult),
@@ -212,8 +207,7 @@ void WorkerThreadableWebSocketChannel::Peer::send(const Blob& binaryData) {
   ASSERT(isMainThread());
   if (!m_mainWebSocketChannel || !m_workerClientWrapper)
     return;
-  ThreadableWebSocketChannel::SendResult sendRequestResult =
-      m_mainWebSocketChannel->send(binaryData);
+  bool sendRequestResult = m_mainWebSocketChannel->send(binaryData);
   m_loaderProxy.postTaskForModeToWorkerContext(
       createCallbackTask(&workerContextDidSend, m_workerClientWrapper,
                          sendRequestResult),
@@ -503,10 +497,9 @@ void WorkerThreadableWebSocketChannel::mainThreadSendBlob(
   peer->send(*blob);
 }
 
-ThreadableWebSocketChannel::SendResult
-WorkerThreadableWebSocketChannel::Bridge::send(const String& message) {
+bool WorkerThreadableWebSocketChannel::Bridge::send(const String& message) {
   if (!m_workerClientWrapper)
-    return ThreadableWebSocketChannel::SendFail;
+    return false;
   ASSERT(m_peer);
   setMethodNotCompleted();
   m_loaderProxy.postTaskToLoader(
@@ -516,15 +509,13 @@ WorkerThreadableWebSocketChannel::Bridge::send(const String& message) {
   waitForMethodCompletion();
   ThreadableWebSocketChannelClientWrapper* clientWrapper =
       m_workerClientWrapper.get();
-  if (!clientWrapper)
-    return ThreadableWebSocketChannel::SendFail;
-  return clientWrapper->sendRequestResult();
+  return clientWrapper && clientWrapper->sendRequestResult();
 }
 
-ThreadableWebSocketChannel::SendResult
-WorkerThreadableWebSocketChannel::Bridge::send(const ArrayBuffer& binaryData) {
+bool WorkerThreadableWebSocketChannel::Bridge::send(
+    const ArrayBuffer& binaryData) {
   if (!m_workerClientWrapper)
-    return ThreadableWebSocketChannel::SendFail;
+    return false;
   ASSERT(m_peer);
   // ArrayBuffer isn't thread-safe, hence the content of ArrayBuffer is copied
   // into Vector<char>.
@@ -540,15 +531,12 @@ WorkerThreadableWebSocketChannel::Bridge::send(const ArrayBuffer& binaryData) {
   waitForMethodCompletion();
   ThreadableWebSocketChannelClientWrapper* clientWrapper =
       m_workerClientWrapper.get();
-  if (!clientWrapper)
-    return ThreadableWebSocketChannel::SendFail;
-  return clientWrapper->sendRequestResult();
+  return clientWrapper && clientWrapper->sendRequestResult();
 }
 
-ThreadableWebSocketChannel::SendResult
-WorkerThreadableWebSocketChannel::Bridge::send(const Blob& binaryData) {
+bool WorkerThreadableWebSocketChannel::Bridge::send(const Blob& binaryData) {
   if (!m_workerClientWrapper)
-    return ThreadableWebSocketChannel::SendFail;
+    return false;
   ASSERT(m_peer);
   setMethodNotCompleted();
   m_loaderProxy.postTaskToLoader(
@@ -559,9 +547,7 @@ WorkerThreadableWebSocketChannel::Bridge::send(const Blob& binaryData) {
   waitForMethodCompletion();
   ThreadableWebSocketChannelClientWrapper* clientWrapper =
       m_workerClientWrapper.get();
-  if (!clientWrapper)
-    return ThreadableWebSocketChannel::SendFail;
-  return clientWrapper->sendRequestResult();
+  return clientWrapper && clientWrapper->sendRequestResult();
 }
 
 void WorkerThreadableWebSocketChannel::mainThreadBufferedAmount(
