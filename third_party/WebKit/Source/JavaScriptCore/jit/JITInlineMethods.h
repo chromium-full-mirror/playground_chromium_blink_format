@@ -283,7 +283,7 @@ ALWAYS_INLINE void JIT::updateTopCallFrame() {
                            m_bytecodeOffset + 1),
              intTagFor(RegisterFile::ArgumentCount));
 #else
-    store32(Imm32(m_bytecodeOffset + 1),
+    store32(TrustedImm32(m_bytecodeOffset + 1),
             intTagFor(RegisterFile::ArgumentCount));
 #endif
   }
@@ -641,7 +641,7 @@ inline void JIT::emitValueProfilingSite(ValueProfile* valueProfile) {
   }
 
   if (m_randomGenerator.getUint32() & 1)
-    add32(Imm32(1), bucketCounterRegister);
+    add32(TrustedImm32(1), bucketCounterRegister);
   else
     add32(Imm32(3), bucketCounterRegister);
   and32(Imm32(ValueProfile::bucketIndexMask), bucketCounterRegister);

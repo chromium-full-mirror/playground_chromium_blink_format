@@ -1211,8 +1211,8 @@ class SpeculativeJIT {
                                   GPRReg result,
                                   int startConstant,
                                   int numConstants) {
-    m_jit.setupArgumentsWithExecState(Imm32(startConstant),
-                                      Imm32(numConstants));
+    m_jit.setupArgumentsWithExecState(TrustedImm32(startConstant),
+                                      TrustedImm32(numConstants));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(J_DFGOperation_EPP operation,
@@ -1295,7 +1295,7 @@ class SpeculativeJIT {
   JITCompiler::Call callOperation(J_DFGOperation_EJJ operation,
                                   GPRReg result,
                                   GPRReg arg1,
-                                  MacroAssembler::Imm32 imm) {
+                                  MacroAssembler::TrustedImm32 imm) {
     m_jit.setupArgumentsWithExecState(
         arg1, MacroAssembler::ImmPtr(static_cast<const void*>(
                   JSValue::encode(jsNumber(imm.m_value)))));
@@ -1303,7 +1303,7 @@ class SpeculativeJIT {
   }
   JITCompiler::Call callOperation(J_DFGOperation_EJJ operation,
                                   GPRReg result,
-                                  MacroAssembler::Imm32 imm,
+                                  MacroAssembler::TrustedImm32 imm,
                                   GPRReg arg2) {
     m_jit.setupArgumentsWithExecState(
         MacroAssembler::ImmPtr(
@@ -1583,7 +1583,7 @@ class SpeculativeJIT {
                                   GPRReg resultPayload,
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload,
-                                  MacroAssembler::Imm32 imm) {
+                                  MacroAssembler::TrustedImm32 imm) {
     m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag, imm,
                                       TrustedImm32(JSValue::Int32Tag));
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
@@ -1592,7 +1592,7 @@ class SpeculativeJIT {
   JITCompiler::Call callOperation(J_DFGOperation_EJJ operation,
                                   GPRReg resultTag,
                                   GPRReg resultPayload,
-                                  MacroAssembler::Imm32 imm,
+                                  MacroAssembler::TrustedImm32 imm,
                                   GPRReg arg2Tag,
                                   GPRReg arg2Payload) {
     m_jit.setupArgumentsWithExecState(imm, TrustedImm32(JSValue::Int32Tag),

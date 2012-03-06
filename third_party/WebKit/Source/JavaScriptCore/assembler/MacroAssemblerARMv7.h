@@ -55,10 +55,6 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   // a LDR_imm_T2 encoding
   static const int MaximumCompactPtrAlignedAddressOffset = 124;
 
-  MacroAssemblerARMv7() : m_inUninterruptedSequence(false) {}
-
-  void beginUninterruptedSequence() { m_inUninterruptedSequence = true; }
-  void endUninterruptedSequence() { m_inUninterruptedSequence = false; }
   Vector<LinkRecord>& jumpsToLink() { return m_assembler.jumpsToLink(); }
   void* unlinkedCode() { return m_assembler.unlinkedCode(); }
   bool canCompact(JumpType jumpType) {
@@ -505,6 +501,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   void load8Signed(ArmAddress, RegisterID) { unreachableForPlatform(); }
 
+ protected:
   void store32(RegisterID src, ArmAddress address) {
     if (address.type == ArmAddress::HasIndex)
       m_assembler.str(src, address.base, address.u.index, address.u.scale);
@@ -519,6 +516,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     }
   }
 
+ private:
   void store8(RegisterID src, ArmAddress address) {
     if (address.type == ArmAddress::HasIndex)
       m_assembler.strb(src, address.base, address.u.index, address.u.scale);
@@ -675,6 +673,24 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   void store16(RegisterID src, BaseIndex address) {
     store16(src, setupArmAddress(address));
+  }
+
+  static RegisterID scratchRegisterForBlinding() { return dataTempRegister; }
+  static bool shouldBlindForSpecificArch(uint32_t value) {
+    ARMThumbImmediate immediate = ARMThumbImmediate::makeEncodedImm(value);
+
+    // Couldn't be encoded as an immediate, so assume it's untrusted.
+    if (!immediate.isValid())
+      return true;
+
+    // If we can encode the immediate, we have less than 16 attacker
+    // controlled bits.
+    if (immediate.isEncodedImm())
+      return false;
+
+    // Don't let any more than 12 bits of an instruction word
+    // be controlled by an attacker.
+    return !immediate.isUInt12();
   }
 
   // Floating-point operations:
@@ -894,7 +910,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     // clamped to 0x80000000, so 2x dest is zero in this case. In the case of
     // overflow the result will be equal to -2.
     Jump underflow = branchAdd32(Zero, dest, dest, dataTempRegister);
-    Jump noOverflow = branch32(NotEqual, dataTempRegister, Imm32(-2));
+    Jump noOverflow = branch32(NotEqual, dataTempRegister, TrustedImm32(-2));
 
     // For BranchIfTruncateSuccessful, we branch if 'noOverflow' jumps.
     underflow.link(this);
@@ -1528,8 +1544,6 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   }
 
  protected:
-  bool inUninterruptedSequence() { return m_inUninterruptedSequence; }
-
   ALWAYS_INLINE Jump jump() {
     moveFixedWidthEncoding(TrustedImm32(0), dataTempRegister);
     return Jump(m_assembler.bx(dataTempRegister),
@@ -1641,8 +1655,6 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     ARMv7Assembler::relinkCall(call.dataLocation(),
                                destination.executableAddress());
   }
-
-  bool m_inUninterruptedSequence;
 };
 
 }  // namespace JSC

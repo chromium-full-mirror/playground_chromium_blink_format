@@ -525,7 +525,7 @@ void JIT::privateCompileSlowCases() {
 
 #if ENABLE(VALUE_PROFILER)
     if (m_canBeOptimized)
-      add32(Imm32(1), AbsoluteAddress(&rareCaseProfile->m_counter));
+      add32(TrustedImm32(1), AbsoluteAddress(&rareCaseProfile->m_counter));
 #endif
 
     emitJumpSlowToHot(jump(), 0);
@@ -606,7 +606,7 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck,
     }
 #endif
 
-    addPtr(Imm32(m_codeBlock->m_numCalleeRegisters * sizeof(Register)),
+    addPtr(TrustedImm32(m_codeBlock->m_numCalleeRegisters * sizeof(Register)),
            callFrameRegister, regT1);
     registerFileCheck = branchPtr(
         Below, AbsoluteAddress(
@@ -618,7 +618,8 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck,
 
 #if ENABLE(VALUE_PROFILER)
   if (m_canBeOptimized)
-    add32(Imm32(1), AbsoluteAddress(&m_codeBlock->m_executionEntryCount));
+    add32(TrustedImm32(1),
+          AbsoluteAddress(&m_codeBlock->m_executionEntryCount));
 #endif
 
   privateCompileMainPass();

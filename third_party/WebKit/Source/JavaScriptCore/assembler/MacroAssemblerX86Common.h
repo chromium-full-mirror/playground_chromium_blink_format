@@ -102,6 +102,10 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
 
   static const RegisterID stackPointerRegister = X86Registers::esp;
 
+  static bool shouldBlindForSpecificArch(uint32_t value) {
+    return value >= 0x00ffffff;
+  }
+
   // Integer arithmetic operations:
   //
   // Operations are typically two operand - operation(source, srcDst)
