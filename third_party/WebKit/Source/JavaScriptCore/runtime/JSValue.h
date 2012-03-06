@@ -230,7 +230,7 @@ class JSValue {
                       const Identifier& propertyName,
                       JSValue,
                       PutPropertySlot&);
-  void put(ExecState*, unsigned propertyName, JSValue);
+  void putByIndex(ExecState*, unsigned propertyName, JSValue, bool shouldThrow);
 
   JSObject* toThisObject(ExecState*) const;
 
@@ -264,8 +264,6 @@ class JSValue {
   JS_EXPORT_PRIVATE JSObject* toObjectSlowCase(ExecState*,
                                                JSGlobalObject*) const;
   JS_EXPORT_PRIVATE JSObject* toThisObjectSlowCase(ExecState*) const;
-
-  JSObject* synthesizeObject(ExecState*) const;
 
 #if USE(JSVALUE32_64)
   /*
