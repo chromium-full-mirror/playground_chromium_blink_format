@@ -1118,8 +1118,6 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
             return true;
         }
         break;
-      case CSSSelector::PseudoScope:
-        return element == context.scope;
       case CSSSelector::PseudoTarget:
         if (element == element->document()->cssTarget())
           return true;
@@ -1266,6 +1264,10 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
           return true;
         break;
       }
+      case CSSSelector::PseudoScope:
+        if (context.scope)
+          return element == context.scope;
+      // If there is no scope, :scope should behave as :root -> fall through
       case CSSSelector::PseudoRoot:
         if (element == element->document()->documentElement())
           return true;
