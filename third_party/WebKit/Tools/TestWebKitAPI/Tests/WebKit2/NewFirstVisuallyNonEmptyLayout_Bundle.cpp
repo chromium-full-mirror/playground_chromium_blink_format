@@ -38,8 +38,8 @@ class NewFirstVisuallyNonEmptyLayoutTest : public InjectedBundleTest {
       : InjectedBundleTest(identifier) {}
 
   virtual void didCreatePage(WKBundleRef bundle, WKBundlePageRef page) {
-    // Set the painted objects counter to something low that should definintely
-    // cause didNewFirstVisuallyNonEmptyLayout to fire.
+    // Setting the painted objects counter is necessary at this time to opt into
+    // the didNewFirstVisuallyNonEmptyLayout heuristic.
     WKBundlePageSetPaintedObjectsCounterThreshold(page, 1);
   }
 };
