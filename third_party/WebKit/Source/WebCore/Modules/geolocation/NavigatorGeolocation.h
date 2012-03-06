@@ -20,6 +20,8 @@
 #ifndef NavigatorGeolocation_h
 #define NavigatorGeolocation_h
 
+#if ENABLE(GEOLOCATION)
+
 #include "DOMWindowProperty.h"
 #include "Supplementable.h"
 
@@ -45,5 +47,7 @@ class NavigatorGeolocation : public Supplement<Navigator>,
 };
 
 }  // namespace WebCore
+
+#endif  // ENABLE(GEOLOCATION)
 
 #endif  // NavigatorGeolocation_h
