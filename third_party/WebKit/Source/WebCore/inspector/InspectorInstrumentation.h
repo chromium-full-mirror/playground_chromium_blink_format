@@ -120,6 +120,8 @@ class InspectorInstrumentation {
                               bool singleShot);
   static void didRemoveTimer(ScriptExecutionContext*, int timerId);
 
+  static void didResizeMainFrame(Frame*);
+
   static InspectorInstrumentationCookie willCallFunction(
       ScriptExecutionContext*,
       const String& scriptName,
@@ -425,6 +427,8 @@ class InspectorInstrumentation {
                                   int timeout,
                                   bool singleShot);
   static void didRemoveTimerImpl(InstrumentingAgents*, int timerId);
+
+  static void didResizeMainFrameImpl(Frame*);
 
   static InspectorInstrumentationCookie willCallFunctionImpl(
       InstrumentingAgents*,
@@ -924,6 +928,13 @@ inline void InspectorInstrumentation::didRemoveTimer(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     didRemoveTimerImpl(instrumentingAgents, timerId);
+#endif
+}
+
+inline void InspectorInstrumentation::didResizeMainFrame(Frame* frame) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(void());
+  didResizeMainFrameImpl(frame);
 #endif
 }
 

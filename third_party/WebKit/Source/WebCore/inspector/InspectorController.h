@@ -107,6 +107,8 @@ class InspectorController {
   void resume();
 #endif
 
+  void updateDockingAvailability();
+
   void setResourcesDataSizeLimitsFromInternals(
       int maximumResourcesContentSize,
       int maximumSingleResourceContentSize);

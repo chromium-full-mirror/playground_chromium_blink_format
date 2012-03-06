@@ -376,8 +376,11 @@ void InspectorController::resume() {
     m_debuggerAgent->resume(&error);
   }
 }
-
 #endif
+
+void InspectorController::updateDockingAvailability() {
+  m_inspectorClient->updateDockingAvailability();
+}
 
 void InspectorController::setResourcesDataSizeLimitsFromInternals(
     int maximumResourcesContentSize,
