@@ -122,6 +122,7 @@ class WebWorkerClientImpl : public WebCore::WorkerContextProxy,
                               long long size,
                               bool create,
                               WebFileSystemCallbacks*);
+  virtual bool allowIndexedDB(const WebString& name);
 
   // WebCommentWorkerBase methods:
   virtual WebCommonWorkerClient* commonClient() { return this; }
