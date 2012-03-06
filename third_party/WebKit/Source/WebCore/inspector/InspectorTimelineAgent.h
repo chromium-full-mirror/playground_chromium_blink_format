@@ -60,10 +60,13 @@ class InspectorTimelineAgent
   WTF_MAKE_NONCOPYABLE(InspectorTimelineAgent);
 
  public:
+  enum InspectorType { PageInspector, WorkerInspector };
   static PassOwnPtr<InspectorTimelineAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state) {
-    return adoptPtr(new InspectorTimelineAgent(instrumentingAgents, state));
+      InspectorState* state,
+      InspectorType type) {
+    return adoptPtr(
+        new InspectorTimelineAgent(instrumentingAgents, state, type));
   }
 
   ~InspectorTimelineAgent();
@@ -148,7 +151,7 @@ class InspectorTimelineAgent
     String type;
   };
 
-  InspectorTimelineAgent(InstrumentingAgents*, InspectorState*);
+  InspectorTimelineAgent(InstrumentingAgents*, InspectorState*, InspectorType);
 
   void pushCurrentRecord(PassRefPtr<InspectorObject>,
                          const String& type,
@@ -182,6 +185,7 @@ class InspectorTimelineAgent
   typedef Vector<GCEvent> GCEvents;
   GCEvents m_gcEvents;
   int m_maxCallStackDepth;
+  InspectorType m_inspectorType;
 };
 
 }  // namespace WebCore

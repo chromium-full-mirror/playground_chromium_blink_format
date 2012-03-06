@@ -112,8 +112,9 @@ WorkerInspectorController::WorkerInspectorController(
       m_instrumentingAgents.get(), m_consoleAgent.get(), workerContext,
       m_state.get(), m_injectedScriptManager.get());
 #endif
-  m_timelineAgent = InspectorTimelineAgent::create(m_instrumentingAgents.get(),
-                                                   m_state.get());
+  m_timelineAgent =
+      InspectorTimelineAgent::create(m_instrumentingAgents.get(), m_state.get(),
+                                     InspectorTimelineAgent::WorkerInspector);
 
   m_injectedScriptManager->injectedScriptHost()->init(0, 0
 #if ENABLE(SQL_DATABASE)

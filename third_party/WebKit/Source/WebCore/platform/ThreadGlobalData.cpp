@@ -29,6 +29,7 @@
 
 #include "DOMImplementation.h"
 #include "EventNames.h"
+#include "InspectorCounters.h"
 #include "ThreadTimers.h"
 #include <wtf/MainThread.h>
 #include <wtf/UnusedParam.h>
@@ -73,6 +74,10 @@ ThreadGlobalData::ThreadGlobalData()
       ,
       m_cachedConverterTEC(adoptPtr(new TECConverterWrapper))
 #endif
+#if ENABLE(INSPECTOR)
+      ,
+      m_inspectorCounters(adoptPtr(new ThreadLocalInspectorCounters()))
+#endif
 {
   // This constructor will have been called on the main thread before being
   // called on
@@ -94,6 +99,10 @@ void ThreadGlobalData::destroy() {
 
 #if USE(ICU_UNICODE)
   m_cachedConverterICU.clear();
+#endif
+
+#if ENABLE(INSPECTOR)
+  m_inspectorCounters.clear();
 #endif
 
   m_eventNames.clear();
