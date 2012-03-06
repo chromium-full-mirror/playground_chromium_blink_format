@@ -64,12 +64,19 @@ class FEComposite : public FilterEffect {
   float k4() const;
   bool setK4(float);
 
+  virtual void correctFilterResultIfNeeded() OVERRIDE;
+
   virtual void platformApplySoftware();
   virtual void dump();
 
   virtual void determineAbsolutePaintRect();
 
   virtual TextStream& externalRepresentation(TextStream&, int indention) const;
+
+ protected:
+  virtual bool requiresValidPreMultipliedPixels() OVERRIDE {
+    return m_type != FECOMPOSITE_OPERATOR_ARITHMETIC;
+  }
 
  private:
   FEComposite(Filter*,
