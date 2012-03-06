@@ -501,6 +501,8 @@ void CCLayerImpl::setDoubleSided(bool doubleSided) {
   m_doubleSided = doubleSided;
   noteLayerPropertyChangedForSubtree();
 }
+
+void CCLayerImpl::didLoseAndRecreateGraphicsContext() {}
 }
 
 #endif  // USE(ACCELERATED_COMPOSITING)
