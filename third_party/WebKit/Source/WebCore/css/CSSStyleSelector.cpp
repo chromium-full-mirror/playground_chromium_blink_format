@@ -620,7 +620,8 @@ void CSSStyleSelector::popScope(const ContainerNode* scope) {
 #endif
 
 void CSSStyleSelector::pushParentElement(Element* parent) {
-  const ContainerNode* parentsParent = parent->parentOrHostNode();
+  const ContainerNode* parentsParent = parent->parentOrHostElement();
+
   // We are not always invoked consistently. For example, script execution can
   // cause us to enter
   // style recalc in the middle of tree building. We may also be invoked from
@@ -631,7 +632,9 @@ void CSSStyleSelector::pushParentElement(Element* parent) {
     m_checker.setupParentStack(parent);
   else
     m_checker.pushParent(parent);
-  pushScope(parent, parentsParent);
+
+  // Note: We mustn't skip ShadowRoot nodes for the scope stack.
+  pushScope(parent, parent->parentOrHostNode());
 }
 
 void CSSStyleSelector::popParentElement(Element* parent) {
