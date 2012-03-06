@@ -72,8 +72,6 @@ namespace JSC {
 
 class MacroAssembler : public MacroAssemblerBase {
  public:
-  using MacroAssemblerBase::add32;
-  using MacroAssemblerBase::and32;
   using MacroAssemblerBase::pop;
   using MacroAssemblerBase::jump;
   using MacroAssemblerBase::branch32;
@@ -81,6 +79,10 @@ class MacroAssembler : public MacroAssemblerBase {
   using MacroAssemblerBase::branchPtr;
   using MacroAssemblerBase::branchTestPtr;
 #endif
+
+#if ENABLE(JIT_CONSTANT_BLINDING)
+  using MacroAssemblerBase::add32;
+  using MacroAssemblerBase::and32;
   using MacroAssemblerBase::branchAdd32;
   using MacroAssemblerBase::branchMul32;
   using MacroAssemblerBase::branchSub32;
@@ -92,6 +94,7 @@ class MacroAssembler : public MacroAssemblerBase {
   using MacroAssemblerBase::sub32;
   using MacroAssemblerBase::urshift32;
   using MacroAssemblerBase::xor32;
+#endif
 
 // Utilities used by the DFG JIT.
 #if ENABLE(DFG_JIT)
@@ -427,6 +430,7 @@ class MacroAssembler : public MacroAssemblerBase {
   }
 #else
 
+#if ENABLE(JIT_CONSTANT_BLINDING)
   using MacroAssemblerBase::addPtr;
   using MacroAssemblerBase::andPtr;
   using MacroAssemblerBase::branchSubPtr;
@@ -442,9 +446,11 @@ class MacroAssembler : public MacroAssemblerBase {
     } else
       convertInt32ToDouble(imm.asTrustedImm32(), dest);
   }
+#endif
 
 #endif  // !CPU(X86_64)
 
+#if ENABLE(JIT_CONSTANT_BLINDING)
   bool shouldBlind(Imm32 imm) {
     ASSERT(!inUninterruptedSequence());
 #if !defined(NDEBUG)
@@ -768,6 +774,7 @@ class MacroAssembler : public MacroAssemblerBase {
   void urshift32(RegisterID src, Imm32 amount, RegisterID dest) {
     urshift32(src, trustedImm32ForShift(amount), dest);
   }
+#endif
 };
 
 }  // namespace JSC
