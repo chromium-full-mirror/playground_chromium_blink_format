@@ -81,10 +81,11 @@ bool CCSingleThreadProxy::compositeAndReadback(void* pixels,
 
   m_layerTreeHostImpl->readback(pixels, rect);
 
-  didSwapFrame();
-
   if (m_layerTreeHostImpl->isContextLost())
     return false;
+
+  m_layerTreeHostImpl->swapBuffers();
+  didSwapFrame();
 
   return true;
 }
