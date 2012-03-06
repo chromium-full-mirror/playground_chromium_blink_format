@@ -19,7 +19,7 @@
 
 #ifndef GStreamerGWorld_h
 #define GStreamerGWorld_h
-#if ENABLE(VIDEO) && USE(GSTREAMER)
+#if ENABLE(VIDEO) && USE(GSTREAMER) && !defined(GST_API_VERSION_1)
 
 #include "GOwnPtr.h"
 #include "PlatformVideoWindow.h"
@@ -69,5 +69,5 @@ class GStreamerGWorld : public RefCounted<GStreamerGWorld> {
   GOwnPtr<gchar> m_dynamicPadName;
 };
 }
-#endif  // USE(GSTREAMER)
+#endif  // ENABLE(VIDEO) && USE(GSTREAMER) && !defined(GST_API_VERSION_1)
 #endif

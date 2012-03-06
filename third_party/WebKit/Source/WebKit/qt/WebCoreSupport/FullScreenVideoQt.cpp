@@ -47,7 +47,7 @@
 
 namespace WebCore {
 
-#if USE(GSTREAMER)
+#if USE(GSTREAMER) && !defined(GST_API_VERSION_1)
 GStreamerFullScreenVideoHandler::GStreamerFullScreenVideoHandler()
     : m_videoElement(0), m_fullScreenWidget(0) {}
 
@@ -143,7 +143,7 @@ FullScreenVideoQt::FullScreenVideoQt(ChromeClientQt* chromeClient)
             SLOT(aboutToClose()));
 #endif
 
-#if USE(GSTREAMER)
+#if USE(GSTREAMER) && !defined(GST_API_VERSION_1)
   m_FullScreenVideoHandlerGStreamer = new GStreamerFullScreenVideoHandler;
 #endif
 
@@ -156,7 +156,7 @@ FullScreenVideoQt::~FullScreenVideoQt() {
 #if USE(QT_MULTIMEDIA)
   delete m_FullScreenVideoHandler;
 #endif
-#if USE(GSTREAMER)
+#if USE(GSTREAMER) && !defined(GST_API_VERSION_1)
   delete m_FullScreenVideoHandlerGStreamer;
 #endif
 #if USE(QTKIT)
@@ -185,7 +185,7 @@ void FullScreenVideoQt::enterFullScreenForNode(Node* node) {
   m_FullScreenVideoHandler->enterFullScreen(mediaPlayerQt->mediaPlayer());
 #endif
 
-#if USE(GSTREAMER)
+#if USE(GSTREAMER) && !defined(GST_API_VERSION_1)
   m_FullScreenVideoHandlerGStreamer->setVideoElement(m_videoElement);
   m_FullScreenVideoHandlerGStreamer->enterFullScreen();
 #endif
@@ -215,7 +215,7 @@ void FullScreenVideoQt::exitFullScreenForNode(Node* node) {
   MediaPlayerPrivateQt* mediaPlayerQt = mediaPlayer();
   mediaPlayerQt->restoreVideoItem();
 #endif
-#if USE(GSTREAMER)
+#if USE(GSTREAMER) && !defined(GST_API_VERSION_1)
   m_FullScreenVideoHandlerGStreamer->exitFullScreen();
 #endif
 
@@ -251,7 +251,7 @@ bool FullScreenVideoQt::isValid() const {
 #if USE(QT_MULTIMEDIA)
   return m_FullScreenVideoHandler;
 #endif
-#if USE(GSTREAMER)
+#if USE(GSTREAMER) && !defined(GST_API_VERSION_1)
   return m_FullScreenVideoHandlerGStreamer;
 #elif USE(QTKIT)
   return m_FullScreenVideoHandlerQTKit;
