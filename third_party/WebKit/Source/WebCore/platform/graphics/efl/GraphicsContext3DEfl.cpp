@@ -591,8 +591,8 @@ void GraphicsContext3D::uniform1f(GC3Dint location, GC3Dfloat x) {
 }
 
 void GraphicsContext3D::uniform1fv(GC3Dint location,
-                                   GC3Dfloat* v,
-                                   GC3Dsizei size) {
+                                   GGC3Dsizei size,
+                                   C3Dfloat* v) {
   m_private->uniform1fv(location, size, v);
 }
 
@@ -601,8 +601,8 @@ void GraphicsContext3D::uniform1i(GC3Dint location, GC3Dint x) {
 }
 
 void GraphicsContext3D::uniform1iv(GC3Dint location,
-                                   GC3Dint* v,
-                                   GC3Dsizei size) {
+                                   GGC3Dsizei size,
+                                   C3Dint* v) {
   m_private->uniform1iv(location, size, v);
 }
 
@@ -611,8 +611,8 @@ void GraphicsContext3D::uniform2f(GC3Dint location, GC3Dfloat x, float y) {
 }
 
 void GraphicsContext3D::uniform2fv(GC3Dint location,
-                                   GC3Dfloat* v,
-                                   GC3Dsizei size) {
+                                   GC3Dsizei size,
+                                   GC3Dfloat* v) {
   m_private->uniform2fv(location, size, v);
 }
 
@@ -621,8 +621,8 @@ void GraphicsContext3D::uniform2i(GC3Dint location, GC3Dint x, GC3Dint y) {
 }
 
 void GraphicsContext3D::uniform2iv(GC3Dint location,
-                                   GC3Dint* v,
-                                   GC3Dsizei size) {
+                                   GC3Dsizei size,
+                                   GC3Dint* v) {
   m_private->uniform2iv(location, size, v);
 }
 
@@ -634,8 +634,8 @@ void GraphicsContext3D::uniform3f(GC3Dint location,
 }
 
 void GraphicsContext3D::uniform3fv(GC3Dint location,
-                                   GC3Dfloat* v,
-                                   GC3Dsizei size) {
+                                   GC3Dsizei size,
+                                   GC3Dfloat* v) {
   m_private->uniform3fv(location, size, v);
 }
 
@@ -647,8 +647,8 @@ void GraphicsContext3D::uniform3i(GC3Dint location,
 }
 
 void GraphicsContext3D::uniform3iv(GC3Dint location,
-                                   GC3Dint* v,
-                                   GC3Dsizei size) {
+                                   GC3Dsizei size,
+                                   GC3Dint* v) {
   m_private->uniform3iv(location, size, v);
 }
 
@@ -661,8 +661,8 @@ void GraphicsContext3D::uniform4f(GC3Dint location,
 }
 
 void GraphicsContext3D::uniform4fv(GC3Dint location,
-                                   GC3Dfloat* v,
-                                   GC3Dsizei size) {
+                                   GC3Dsizei size,
+                                   GC3Dfloat* v) {
   m_private->uniform4fv(location, size, v);
 }
 
@@ -675,29 +675,29 @@ void GraphicsContext3D::uniform4i(GC3Dint location,
 }
 
 void GraphicsContext3D::uniform4iv(GC3Dint location,
-                                   GC3Dint* v,
-                                   GC3Dsizei size) {
+                                   GC3Dsizei size,
+                                   GC3Dint* v) {
   m_private->uniform4iv(location, size, v);
 }
 
 void GraphicsContext3D::uniformMatrix2fv(GC3Dint location,
+                                         GC3Dsizei size,
                                          GC3Dboolean transpose,
-                                         GC3Dfloat* value,
-                                         GC3Dsizei size) {
+                                         GC3Dfloat* value) {
   m_private->uniformMatrix2fv(location, size, transpose, value);
 }
 
 void GraphicsContext3D::uniformMatrix3fv(GC3Dint location,
+                                         GC3Dsizei size,
                                          GC3Dboolean transpose,
-                                         GC3Dfloat* value,
-                                         GC3Dsizei size) {
+                                         GC3Dfloat* value) {
   m_private->uniformMatrix3fv(location, size, transpose, value);
 }
 
 void GraphicsContext3D::uniformMatrix4fv(GC3Dint location,
+                                         GC3Dsizei size,
                                          GC3Dboolean transpose,
-                                         GC3Dfloat* value,
-                                         GC3Dsizei size) {
+                                         GC3Dfloat* value) {
   m_private->uniformMatrix4fv(location, size, transpose, value);
 }
 
