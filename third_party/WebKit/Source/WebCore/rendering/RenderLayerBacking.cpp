@@ -238,7 +238,7 @@ void RenderLayerBacking::updateCompositedBounds() {
   // be asked to
   // display outside of the viewport bounds.
   if (compositor()->compositingConsultsOverlap() &&
-      !layerOrAncestorIsTransformed(m_owningLayer)
+      (!layerOrAncestorIsTransformed(m_owningLayer) || m_usingTiledCacheLayer)
 #if ENABLE(FULLSCREEN_API)
       && !layerOrAncestorIsFullScreen(m_owningLayer)
 #endif
