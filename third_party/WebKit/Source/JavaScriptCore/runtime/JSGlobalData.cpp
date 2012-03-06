@@ -224,7 +224,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
 
   wtfThreadData().setCurrentIdentifierTable(existingEntryIdentifierTable);
 
-#if ENABLE(JIT) && ENABLE(CLASSIC_INTERPRETER)
+#if ENABLE(JIT) && (ENABLE(CLASSIC_INTERPRETER) || ENABLE(LLINT))
 #if USE(CF)
   CFStringRef canUseJITKey = CFStringCreateWithCString(
       0, "JavaScriptCoreUseJIT", kCFStringEncodingMacRoman);
@@ -246,9 +246,12 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
 #endif
 #endif
 #if ENABLE(JIT)
-#if ENABLE(CLASSIC_INTERPRETER)
+#if ENABLE(CLASSIC_INTERPRETER) || ENABLE(LLINT)
   if (m_canUseJIT)
     m_canUseJIT = executableAllocator.isValid();
+
+  if (!Options::useJIT)
+    m_canUseJIT = false;
 #endif
   jitStubs = adoptPtr(new JITThunks(this));
 #endif

@@ -32,6 +32,7 @@
 
 #include "CallData.h"
 #include "Intrinsic.h"
+#include "LowLevelInterpreter.h"
 #include "MacroAssemblerCodeRef.h"
 #include "Register.h"
 #include "ThunkGenerators.h"
@@ -351,9 +352,19 @@ class JITThunks {
     return m_trampolineStructure.ctiVirtualConstruct;
   }
   MacroAssemblerCodePtr ctiNativeCall() {
+#if ENABLE(LLINT)
+    if (!m_executableMemory)
+      return MacroAssemblerCodePtr::createLLIntCodePtr(
+          llint_native_call_trampoline);
+#endif
     return m_trampolineStructure.ctiNativeCall;
   }
   MacroAssemblerCodePtr ctiNativeConstruct() {
+#if ENABLE(LLINT)
+    if (!m_executableMemory)
+      return MacroAssemblerCodePtr::createLLIntCodePtr(
+          llint_native_construct_trampoline);
+#endif
     return m_trampolineStructure.ctiNativeConstruct;
   }
   MacroAssemblerCodePtr ctiSoftModulo() {

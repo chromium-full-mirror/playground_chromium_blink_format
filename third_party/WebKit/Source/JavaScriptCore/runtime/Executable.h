@@ -172,6 +172,7 @@ class ExecutableBase : public JSCell {
 
 class NativeExecutable : public ExecutableBase {
   friend class JIT;
+  friend class LLIntOffsetsExtractor;
 
  public:
   typedef ExecutableBase Base;
@@ -183,7 +184,7 @@ class NativeExecutable : public ExecutableBase {
                                   MacroAssemblerCodeRef constructThunk,
                                   NativeFunction constructor,
                                   Intrinsic intrinsic) {
-    ASSERT(globalData.canUseJIT());
+    ASSERT(!globalData.interpreter->classicEnabled());
     NativeExecutable* executable;
     if (!callThunk) {
       executable =
@@ -241,7 +242,7 @@ class NativeExecutable : public ExecutableBase {
                       JITCode callThunk,
                       JITCode constructThunk,
                       Intrinsic intrinsic) {
-    ASSERT(globalData.canUseJIT());
+    ASSERT(!globalData.interpreter->classicEnabled());
     Base::finishCreation(globalData);
     m_jitCodeForCall = callThunk;
     m_jitCodeForConstruct = constructThunk;
