@@ -126,8 +126,8 @@ JSAudioContextConstructor::constructJSAudioContext(ExecState* exec) {
     return throwVMError(
         exec, createReferenceError(exec, "Error creating AudioContext"));
 
-  return JSValue::encode(
-      asObject(toJS(exec, jsConstructor->globalObject(), audioContext.get())));
+  return JSValue::encode(CREATE_DOM_WRAPPER(exec, jsConstructor->globalObject(),
+                                            AudioContext, audioContext.get()));
 }
 
 }  // namespace WebCore
