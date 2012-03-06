@@ -207,10 +207,15 @@ operationPutByValCellNonStrict(ExecState*,
                                EncodedJSValue encodedProperty,
                                EncodedJSValue encodedValue);
 void DFG_OPERATION
-operationPutByValBeyondArrayBounds(ExecState*,
-                                   JSArray*,
-                                   int32_t index,
-                                   EncodedJSValue encodedValue);
+operationPutByValBeyondArrayBoundsStrict(ExecState*,
+                                         JSArray*,
+                                         int32_t index,
+                                         EncodedJSValue encodedValue);
+void DFG_OPERATION
+operationPutByValBeyondArrayBoundsNonStrict(ExecState*,
+                                            JSArray*,
+                                            int32_t index,
+                                            EncodedJSValue encodedValue);
 EncodedJSValue DFG_OPERATION operationArrayPush(ExecState*,
                                                 EncodedJSValue encodedValue,
                                                 JSArray*);

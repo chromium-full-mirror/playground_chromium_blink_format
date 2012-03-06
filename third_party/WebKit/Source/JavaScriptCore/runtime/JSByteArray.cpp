@@ -117,7 +117,8 @@ void JSByteArray::put(JSCell* cell,
 void JSByteArray::putByIndex(JSCell* cell,
                              ExecState* exec,
                              unsigned propertyName,
-                             JSValue value) {
+                             JSValue value,
+                             bool) {
   jsCast<JSByteArray*>(cell)->setIndex(exec, propertyName, value);
 }
 

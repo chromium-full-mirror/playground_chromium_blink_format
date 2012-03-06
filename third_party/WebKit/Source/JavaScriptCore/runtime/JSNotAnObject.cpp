@@ -80,7 +80,11 @@ void JSNotAnObject::put(JSCell*,
   ASSERT_UNUSED(exec, exec->hadException());
 }
 
-void JSNotAnObject::putByIndex(JSCell*, ExecState* exec, unsigned, JSValue) {
+void JSNotAnObject::putByIndex(JSCell*,
+                               ExecState* exec,
+                               unsigned,
+                               JSValue,
+                               bool) {
   ASSERT_UNUSED(exec, exec->hadException());
 }
 

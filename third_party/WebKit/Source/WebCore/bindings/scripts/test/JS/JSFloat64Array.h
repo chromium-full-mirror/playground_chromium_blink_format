@@ -63,7 +63,8 @@ class JSFloat64Array : public JSArrayBufferView {
   static void putByIndex(JSC::JSCell*,
                          JSC::ExecState*,
                          unsigned propertyName,
-                         JSC::JSValue);
+                         JSC::JSValue,
+                         bool shouldThrow);
   static const JSC::ClassInfo s_info;
 
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,

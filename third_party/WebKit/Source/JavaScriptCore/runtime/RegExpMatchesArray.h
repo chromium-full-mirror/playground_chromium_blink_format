@@ -102,11 +102,12 @@ class RegExpMatchesArray : public JSArray {
   static void putByIndex(JSCell* cell,
                          ExecState* exec,
                          unsigned propertyName,
-                         JSValue v) {
+                         JSValue v,
+                         bool shouldThrow) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
     if (!thisObject->m_didFillArrayInstance)
       thisObject->fillArrayInstance(exec);
-    JSArray::putByIndex(thisObject, exec, propertyName, v);
+    JSArray::putByIndex(thisObject, exec, propertyName, v, shouldThrow);
   }
 
   static bool deleteProperty(JSCell* cell,

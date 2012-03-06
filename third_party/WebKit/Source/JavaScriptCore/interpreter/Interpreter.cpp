@@ -4223,7 +4223,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
             jsArray->setIndex(*globalData, i, callFrame->r(value).jsValue());
           else
             jsArray->JSArray::putByIndex(jsArray, callFrame, i,
-                                         callFrame->r(value).jsValue());
+                                         callFrame->r(value).jsValue(),
+                                         codeBlock->isStrictMode());
         } else if (isJSByteArray(baseValue) &&
                    asByteArray(baseValue)->canAccessIndex(i)) {
           JSByteArray* jsByteArray = asByteArray(baseValue);

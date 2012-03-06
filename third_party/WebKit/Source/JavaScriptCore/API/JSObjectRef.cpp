@@ -357,7 +357,8 @@ void JSObjectSetPropertyAtIndex(JSContextRef ctx,
   JSObject* jsObject = toJS(object);
   JSValue jsValue = toJS(exec, value);
 
-  jsObject->methodTable()->putByIndex(jsObject, exec, propertyIndex, jsValue);
+  jsObject->methodTable()->putByIndex(jsObject, exec, propertyIndex, jsValue,
+                                      false);
   if (exec->hadException()) {
     if (exception)
       *exception = toRef(exec, exec->exception());

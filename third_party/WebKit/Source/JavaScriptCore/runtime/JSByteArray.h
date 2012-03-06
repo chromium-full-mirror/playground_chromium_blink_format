@@ -112,7 +112,8 @@ class JSByteArray : public JSNonFinalObject {
   JS_EXPORT_PRIVATE static void putByIndex(JSC::JSCell*,
                                            JSC::ExecState*,
                                            unsigned propertyName,
-                                           JSC::JSValue);
+                                           JSC::JSValue,
+                                           bool shouldThrow);
 
   JS_EXPORT_PRIVATE static void getOwnPropertyNames(JSC::JSObject*,
                                                     JSC::ExecState*,

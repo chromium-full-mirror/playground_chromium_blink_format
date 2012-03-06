@@ -135,7 +135,8 @@ class JSObject : public JSCell {
   JS_EXPORT_PRIVATE static void putByIndex(JSCell*,
                                            ExecState*,
                                            unsigned propertyName,
-                                           JSValue);
+                                           JSValue,
+                                           bool shouldThrow);
 
   // putDirect is effectively an unchecked vesion of 'defineOwnProperty':
   //  - the prototype chain is not consulted
@@ -1012,7 +1013,8 @@ inline void JSValue::putByIndex(ExecState* exec,
     putToPrimitive(exec, Identifier::from(exec, propertyName), value, slot);
     return;
   }
-  asCell()->methodTable()->putByIndex(asCell(), exec, propertyName, value);
+  asCell()->methodTable()->putByIndex(asCell(), exec, propertyName, value,
+                                      shouldThrow);
 }
 
 // --- JSValue inlines ----------------------------

@@ -173,7 +173,8 @@ void RuntimeArray::put(JSCell* cell,
 void RuntimeArray::putByIndex(JSCell* cell,
                               ExecState* exec,
                               unsigned index,
-                              JSValue value) {
+                              JSValue value,
+                              bool) {
   RuntimeArray* thisObject = jsCast<RuntimeArray*>(cell);
   if (index >= thisObject->getLength()) {
     throwError(exec, createRangeError(exec, "Range error"));

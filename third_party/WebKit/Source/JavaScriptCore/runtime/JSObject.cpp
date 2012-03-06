@@ -219,8 +219,9 @@ void JSObject::put(JSCell* cell,
 void JSObject::putByIndex(JSCell* cell,
                           ExecState* exec,
                           unsigned propertyName,
-                          JSValue value) {
-  PutPropertySlot slot;
+                          JSValue value,
+                          bool shouldThrow) {
+  PutPropertySlot slot(shouldThrow);
   JSObject* thisObject = jsCast<JSObject*>(cell);
   thisObject->methodTable()->put(
       thisObject, exec, Identifier::from(exec, propertyName), value, slot);

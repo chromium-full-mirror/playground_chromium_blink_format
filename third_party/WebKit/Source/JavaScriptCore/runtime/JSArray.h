@@ -76,7 +76,7 @@ class SparseArrayValueMap {
   }
 
   // These methods may mutate the contents of the map
-  void put(ExecState*, JSArray*, unsigned, JSValue);
+  void put(ExecState*, JSArray*, unsigned, JSValue, bool shouldThrow);
   bool putDirect(ExecState*, JSArray*, unsigned, JSValue, bool shouldThrow);
   std::pair<iterator, bool> add(JSArray*, unsigned);
   iterator find(unsigned i) { return m_map.find(i); }
@@ -188,7 +188,11 @@ class JSArray : public JSNonFinalObject {
                                        ExecState*,
                                        const Identifier&,
                                        PropertyDescriptor&);
-  static void putByIndex(JSCell*, ExecState*, unsigned propertyName, JSValue);
+  static void putByIndex(JSCell*,
+                         ExecState*,
+                         unsigned propertyName,
+                         JSValue,
+                         bool shouldThrow);
   // This is similar to the JSObject::putDirect* methods:
   //  - the prototype chain is not consulted
   //  - accessors are not called.
@@ -346,11 +350,14 @@ class JSArray : public JSNonFinalObject {
   bool getOwnPropertySlotSlowCase(ExecState*,
                                   unsigned propertyName,
                                   PropertySlot&);
-  void putByIndexBeyondVectorLength(ExecState*, unsigned propertyName, JSValue);
-  bool putDirectIndexBeyondVectorLength(ExecState*,
-                                        unsigned propertyName,
-                                        JSValue,
-                                        bool shouldThrow);
+  void putByIndexBeyondVectorLength(ExecState*,
+                                    unsigned propertyName,
+                                    JSValue,
+                                    bool shouldThrow);
+  JS_EXPORT_PRIVATE bool putDirectIndexBeyondVectorLength(ExecState*,
+                                                          unsigned propertyName,
+                                                          JSValue,
+                                                          bool shouldThrow);
 
   unsigned getNewVectorLength(unsigned desiredLength);
   bool increaseVectorLength(JSGlobalData&, unsigned newLength);

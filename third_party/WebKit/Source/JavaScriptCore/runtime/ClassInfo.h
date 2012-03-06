@@ -56,7 +56,8 @@ struct MethodTable {
   typedef void (*PutByIndexFunctionPtr)(JSCell*,
                                         ExecState*,
                                         unsigned propertyName,
-                                        JSValue);
+                                        JSValue,
+                                        bool shouldThrow);
   PutByIndexFunctionPtr putByIndex;
 
   typedef bool (*DeletePropertyFunctionPtr)(JSCell*,

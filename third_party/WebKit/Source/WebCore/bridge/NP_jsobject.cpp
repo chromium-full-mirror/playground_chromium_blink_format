@@ -363,7 +363,7 @@ bool _NPN_SetProperty(NPP,
     } else
       obj->imp->methodTable()->putByIndex(
           obj->imp, exec, i->number(),
-          convertNPVariantToValue(exec, variant, rootObject));
+          convertNPVariantToValue(exec, variant, rootObject), false);
     exec->clearException();
     return true;
   }

@@ -135,7 +135,11 @@ class Arguments : public JSNonFinalObject {
                   const Identifier& propertyName,
                   JSValue,
                   PutPropertySlot&);
-  static void putByIndex(JSCell*, ExecState*, unsigned propertyName, JSValue);
+  static void putByIndex(JSCell*,
+                         ExecState*,
+                         unsigned propertyName,
+                         JSValue,
+                         bool shouldThrow);
   static bool deleteProperty(JSCell*,
                              ExecState*,
                              const Identifier& propertyName);

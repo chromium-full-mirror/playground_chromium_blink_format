@@ -228,7 +228,8 @@ void Arguments::getOwnPropertyNames(JSObject* object,
 void Arguments::putByIndex(JSCell* cell,
                            ExecState* exec,
                            unsigned i,
-                           JSValue value) {
+                           JSValue value,
+                           bool shouldThrow) {
   Arguments* thisObject = jsCast<Arguments*>(cell);
   if (i < static_cast<unsigned>(thisObject->d->numArguments) &&
       (!thisObject->d->deletedArguments ||
@@ -237,7 +238,7 @@ void Arguments::putByIndex(JSCell* cell,
     return;
   }
 
-  PutPropertySlot slot;
+  PutPropertySlot slot(shouldThrow);
   JSObject::put(thisObject, exec, Identifier(exec, UString::number(i)), value,
                 slot);
 }
