@@ -566,7 +566,7 @@ int RenderBoxModelObject::pixelSnappedOffsetHeight() const {
   return offsetHeight();
 }
 
-LayoutUnit RenderBoxModelObject::paddingTop(bool) const {
+LayoutUnit RenderBoxModelObject::paddingTop(PaddingOptions) const {
   LayoutUnit w = 0;
   Length padding = style()->paddingTop();
   if (padding.isPercent())
@@ -574,7 +574,7 @@ LayoutUnit RenderBoxModelObject::paddingTop(bool) const {
   return padding.calcMinValue(w);
 }
 
-LayoutUnit RenderBoxModelObject::paddingBottom(bool) const {
+LayoutUnit RenderBoxModelObject::paddingBottom(PaddingOptions) const {
   LayoutUnit w = 0;
   Length padding = style()->paddingBottom();
   if (padding.isPercent())
@@ -582,7 +582,7 @@ LayoutUnit RenderBoxModelObject::paddingBottom(bool) const {
   return padding.calcMinValue(w);
 }
 
-LayoutUnit RenderBoxModelObject::paddingLeft(bool) const {
+LayoutUnit RenderBoxModelObject::paddingLeft(PaddingOptions) const {
   LayoutUnit w = 0;
   Length padding = style()->paddingLeft();
   if (padding.isPercent())
@@ -590,7 +590,7 @@ LayoutUnit RenderBoxModelObject::paddingLeft(bool) const {
   return padding.calcMinValue(w);
 }
 
-LayoutUnit RenderBoxModelObject::paddingRight(bool) const {
+LayoutUnit RenderBoxModelObject::paddingRight(PaddingOptions) const {
   LayoutUnit w = 0;
   Length padding = style()->paddingRight();
   if (padding.isPercent())
@@ -598,7 +598,7 @@ LayoutUnit RenderBoxModelObject::paddingRight(bool) const {
   return padding.calcMinValue(w);
 }
 
-LayoutUnit RenderBoxModelObject::paddingBefore(bool) const {
+LayoutUnit RenderBoxModelObject::paddingBefore(PaddingOptions) const {
   LayoutUnit w = 0;
   Length padding = style()->paddingBefore();
   if (padding.isPercent())
@@ -606,7 +606,7 @@ LayoutUnit RenderBoxModelObject::paddingBefore(bool) const {
   return padding.calcMinValue(w);
 }
 
-LayoutUnit RenderBoxModelObject::paddingAfter(bool) const {
+LayoutUnit RenderBoxModelObject::paddingAfter(PaddingOptions) const {
   LayoutUnit w = 0;
   Length padding = style()->paddingAfter();
   if (padding.isPercent())
@@ -614,7 +614,7 @@ LayoutUnit RenderBoxModelObject::paddingAfter(bool) const {
   return padding.calcMinValue(w);
 }
 
-LayoutUnit RenderBoxModelObject::paddingStart(bool) const {
+LayoutUnit RenderBoxModelObject::paddingStart(PaddingOptions) const {
   LayoutUnit w = 0;
   Length padding = style()->paddingStart();
   if (padding.isPercent())
@@ -622,7 +622,7 @@ LayoutUnit RenderBoxModelObject::paddingStart(bool) const {
   return padding.calcMinValue(w);
 }
 
-LayoutUnit RenderBoxModelObject::paddingEnd(bool) const {
+LayoutUnit RenderBoxModelObject::paddingEnd(PaddingOptions) const {
   LayoutUnit w = 0;
   Length padding = style()->paddingEnd();
   if (padding.isPercent())
