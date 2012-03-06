@@ -97,6 +97,9 @@ class TiledBackingStore {
                                IntRect& coverRect,
                                IntRect& keepRect) const;
 
+  bool isBackingStoreUpdatesSuspended() const;
+  bool isTileBufferUpdatesSuspended() const;
+
   void commitScaleChange();
 
   bool resizeEdgeTiles();
