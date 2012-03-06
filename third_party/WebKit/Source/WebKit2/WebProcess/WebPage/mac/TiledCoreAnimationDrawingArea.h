@@ -92,6 +92,8 @@ class TiledCoreAnimationDrawingArea : public DrawingArea,
   void createPageOverlayLayer();
   void destroyPageOverlayLayer();
 
+  bool shouldRepaintPageOverlayLayer();
+
   bool m_layerTreeStateIsFrozen;
   WebCore::LayerFlushScheduler m_layerFlushScheduler;
 
@@ -102,6 +104,7 @@ class TiledCoreAnimationDrawingArea : public DrawingArea,
   RetainPtr<CALayer> m_pendingRootCompositingLayer;
 
   OwnPtr<WebCore::GraphicsLayer> m_pageOverlayLayer;
+  WebCore::FloatPoint m_mainFrameScrollLayerPosition;
 };
 
 }  // namespace WebKit

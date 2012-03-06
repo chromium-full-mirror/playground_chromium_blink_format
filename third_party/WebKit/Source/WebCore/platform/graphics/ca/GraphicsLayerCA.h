@@ -106,6 +106,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
 
   virtual void setNeedsDisplay();
   virtual void setNeedsDisplayInRect(const FloatRect&);
+  virtual bool needsDisplay() const OVERRIDE { return !m_dirtyRects.isEmpty(); }
   virtual void setContentsNeedsDisplay();
 
   virtual void setContentsRect(const IntRect&);
