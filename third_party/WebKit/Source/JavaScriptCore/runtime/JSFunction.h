@@ -157,6 +157,11 @@ class JSFunction : public JSNonFinalObject {
                                   ExecState*,
                                   PropertyNameArray&,
                                   EnumerationMode = ExcludeDontEnumProperties);
+  static bool defineOwnProperty(JSObject*,
+                                ExecState*,
+                                const Identifier& propertyName,
+                                PropertyDescriptor&,
+                                bool shouldThrow);
 
   static void put(JSCell*,
                   ExecState*,
