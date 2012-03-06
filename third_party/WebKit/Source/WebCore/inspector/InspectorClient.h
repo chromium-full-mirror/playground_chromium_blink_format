@@ -34,7 +34,7 @@
 namespace WebCore {
 
 class InspectorController;
-class Node;
+class Frame;
 class Page;
 
 class InspectorClient : public InspectorFrontendChannel,
@@ -47,6 +47,7 @@ class InspectorClient : public InspectorFrontendChannel,
   virtual void openInspectorFrontend(InspectorController*) = 0;
   virtual void closeInspectorFrontend() = 0;
   virtual void bringFrontendToFront() = 0;
+  virtual void didResizeMainFrame(Frame*) {}
 
   virtual void highlight() = 0;
   virtual void hideHighlight() = 0;

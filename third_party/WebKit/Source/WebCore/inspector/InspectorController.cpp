@@ -377,7 +377,6 @@ void InspectorController::resume() {
     m_debuggerAgent->resume(&error);
   }
 }
-
 #endif
 
 void InspectorController::setResourcesDataSizeLimitsFromInternals(

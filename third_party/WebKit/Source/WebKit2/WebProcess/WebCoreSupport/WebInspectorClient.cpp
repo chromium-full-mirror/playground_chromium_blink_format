@@ -56,6 +56,10 @@ void WebInspectorClient::bringFrontendToFront() {
   m_page->inspector()->bringToFront();
 }
 
+void WebInspectorClient::didResizeMainFrame(Frame*) {
+  m_page->inspector()->updateDockingAvailability();
+}
+
 void WebInspectorClient::highlight() {
   if (!m_highlightOverlay) {
     RefPtr<PageOverlay> highlightOverlay = PageOverlay::create(this);
