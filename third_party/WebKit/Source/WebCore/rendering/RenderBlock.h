@@ -561,6 +561,8 @@ class RenderBlock : public RenderBox {
  protected:
   virtual void willBeDestroyed();
 
+  void updateScrollInfoAfterLayout();
+
   // These functions are only used internally to manipulate the render tree
   // structure via remove/insert/appendChildNode.
   // Since they are typically called only to move objects around within
@@ -1255,8 +1257,6 @@ class RenderBlock : public RenderBox {
                                          RenderObject* newChild);
 
   bool expandsToEncloseOverhangingFloats() const;
-
-  void updateScrollInfoAfterLayout();
 
   RenderObject* splitAnonymousBlocksAroundChild(RenderObject* beforeChild);
   RenderObject* splitTablePartsAroundChild(RenderObject* beforeChild);
