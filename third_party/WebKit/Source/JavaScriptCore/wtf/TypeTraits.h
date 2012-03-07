@@ -22,7 +22,7 @@
 #ifndef TypeTraits_h
 #define TypeTraits_h
 
-#include "Platform.h"
+#include <wtf/Platform.h>
 
 #if (defined(__GLIBCXX__) && (__GLIBCXX__ >= 20070724) && \
      defined(__GXX_EXPERIMENTAL_CXX0X__)) ||              \
