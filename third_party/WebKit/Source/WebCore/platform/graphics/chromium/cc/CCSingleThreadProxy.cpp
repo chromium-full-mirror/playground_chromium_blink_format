@@ -165,7 +165,6 @@ bool CCSingleThreadProxy::recreateContext() {
     if (initialized) {
       m_layerRendererCapabilitiesForMainThread =
           m_layerTreeHostImpl->layerRendererCapabilities();
-      m_layerTreeHostImpl->sendContextLostAndRestoredNotification();
     }
   }
 

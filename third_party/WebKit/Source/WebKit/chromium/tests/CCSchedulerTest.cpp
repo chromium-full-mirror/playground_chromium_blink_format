@@ -71,6 +71,9 @@ class FakeCCSchedulerClient : public CCSchedulerClient {
   virtual void scheduledActionCommit() {
     m_actions.push_back("scheduledActionCommit");
   }
+  virtual void scheduledActionBeginContextRecreation() {
+    m_actions.push_back("scheduledActionBeginContextRecreation");
+  }
 
  protected:
   bool m_hasMoreResourceUpdates;
@@ -167,6 +170,7 @@ class SchedulerClientThatSetNeedsDrawInsideDraw : public CCSchedulerClient {
 
   virtual void scheduledActionUpdateMoreResources() {}
   virtual void scheduledActionCommit() {}
+  virtual void scheduledActionBeginContextRecreation() {}
 
  protected:
   int m_numDraws;
@@ -222,6 +226,7 @@ class SchedulerClientThatSetNeedsCommitInsideDraw : public CCSchedulerClient {
 
   virtual void scheduledActionUpdateMoreResources() {}
   virtual void scheduledActionCommit() {}
+  virtual void scheduledActionBeginContextRecreation() {}
 
  protected:
   int m_numDraws;

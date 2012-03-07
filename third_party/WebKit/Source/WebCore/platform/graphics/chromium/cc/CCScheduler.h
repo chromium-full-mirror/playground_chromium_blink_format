@@ -47,6 +47,7 @@ class CCSchedulerClient {
   virtual void scheduledActionDrawAndSwap() = 0;
   virtual void scheduledActionUpdateMoreResources() = 0;
   virtual void scheduledActionCommit() = 0;
+  virtual void scheduledActionBeginContextRecreation() = 0;
 
  protected:
   virtual ~CCSchedulerClient() {}
@@ -77,7 +78,9 @@ class CCScheduler : CCFrameRateControllerClient {
 
   void setMaxFramesPending(int);
   void didSwapBuffersComplete();
-  void didSwapBuffersAbort();
+
+  void didLoseContext();
+  void didRecreateContext();
 
   bool commitPending() const { return m_stateMachine.commitPending(); }
   bool redrawPending() const { return m_stateMachine.redrawPending(); }
