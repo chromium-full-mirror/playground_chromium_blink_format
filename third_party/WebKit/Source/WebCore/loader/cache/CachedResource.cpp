@@ -92,7 +92,7 @@ static ResourceLoadPriority defaultPriorityForResourceType(
   return ResourceLoadPriorityLow;
 }
 
-#if PLATFORM(CHROMIUM)
+#if PLATFORM(CHROMIUM) || PLATFORM(BLACKBERRY)
 static ResourceRequest::TargetType cachedResourceTypeToTargetType(
     CachedResource::Type type) {
   switch (type) {
@@ -197,7 +197,7 @@ void CachedResource::load(CachedResourceLoader* cachedResourceLoader,
   m_options = options;
   m_loading = true;
 
-#if PLATFORM(CHROMIUM)
+#if PLATFORM(CHROMIUM) || PLATFORM(BLACKBERRY)
   if (m_resourceRequest.targetType() == ResourceRequest::TargetIsUnspecified)
     m_resourceRequest.setTargetType(cachedResourceTypeToTargetType(type()));
 #endif
