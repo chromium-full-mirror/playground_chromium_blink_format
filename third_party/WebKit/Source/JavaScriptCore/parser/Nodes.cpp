@@ -71,23 +71,6 @@ StatementNode* SourceElements::singleStatement() const {
   return size == 1 ? m_statements[0] : 0;
 }
 
-// -----------------------------ScopeNodeData ---------------------------
-
-ScopeNodeData::ScopeNodeData(ParserArena& arena,
-                             SourceElements* statements,
-                             VarStack* varStack,
-                             FunctionStack* funcStack,
-                             IdentifierSet& capturedVariables,
-                             int numConstants)
-    : m_numConstants(numConstants), m_statements(statements) {
-  m_arena.swap(arena);
-  if (varStack)
-    m_varStack.swap(*varStack);
-  if (funcStack)
-    m_functionStack.swap(*funcStack);
-  m_capturedVariables.swap(capturedVariables);
-}
-
 // ------------------------------ ScopeNode -----------------------------
 
 ScopeNode::ScopeNode(JSGlobalData* globalData,
@@ -95,7 +78,9 @@ ScopeNode::ScopeNode(JSGlobalData* globalData,
                      bool inStrictContext)
     : StatementNode(lineNumber),
       ParserArenaRefCounted(globalData),
-      m_features(inStrictContext ? StrictModeFeature : NoFeatures) {}
+      m_features(inStrictContext ? StrictModeFeature : NoFeatures),
+      m_numConstants(0),
+      m_statements(0) {}
 
 ScopeNode::ScopeNode(JSGlobalData* globalData,
                      int lineNumber,
@@ -108,17 +93,20 @@ ScopeNode::ScopeNode(JSGlobalData* globalData,
                      int numConstants)
     : StatementNode(lineNumber),
       ParserArenaRefCounted(globalData),
-      m_data(adoptPtr(new ScopeNodeData(*globalData->parserArena,
-                                        children,
-                                        varStack,
-                                        funcStack,
-                                        capturedVariables,
-                                        numConstants))),
       m_features(features),
-      m_source(source) {}
+      m_source(source),
+      m_numConstants(numConstants),
+      m_statements(children) {
+  m_arena.swap(*globalData->parserArena);
+  if (varStack)
+    m_varStack.swap(*varStack);
+  if (funcStack)
+    m_functionStack.swap(*funcStack);
+  m_capturedVariables.swap(capturedVariables);
+}
 
 StatementNode* ScopeNode::singleStatement() const {
-  return m_data->m_statements ? m_data->m_statements->singleStatement() : 0;
+  return m_statements ? m_statements->singleStatement() : 0;
 }
 
 // ------------------------------ ProgramNode -----------------------------
@@ -155,9 +143,9 @@ PassRefPtr<ProgramNode> ProgramNode::create(JSGlobalData* globalData,
       new ProgramNode(globalData, lineNumber, children, varStack, funcStack,
                       capturedVariables, source, features, numConstants);
 
-  ASSERT(node->data()->m_arena.last() == node);
-  node->data()->m_arena.removeLast();
-  ASSERT(!node->data()->m_arena.contains(node.get()));
+  ASSERT(node->m_arena.last() == node);
+  node->m_arena.removeLast();
+  ASSERT(!node->m_arena.contains(node.get()));
 
   return node.release();
 }
@@ -196,9 +184,9 @@ PassRefPtr<EvalNode> EvalNode::create(JSGlobalData* globalData,
       new EvalNode(globalData, lineNumber, children, varStack, funcStack,
                    capturedVariables, source, features, numConstants);
 
-  ASSERT(node->data()->m_arena.last() == node);
-  node->data()->m_arena.removeLast();
-  ASSERT(!node->data()->m_arena.contains(node.get()));
+  ASSERT(node->m_arena.last() == node);
+  node->m_arena.removeLast();
+  ASSERT(!node->m_arena.contains(node.get()));
 
   return node.release();
 }
@@ -269,9 +257,9 @@ PassRefPtr<FunctionBodyNode> FunctionBodyNode::create(
       globalData, lineNumber, children, varStack, funcStack, capturedVariables,
       sourceCode, features, numConstants);
 
-  ASSERT(node->data()->m_arena.last() == node);
-  node->data()->m_arena.removeLast();
-  ASSERT(!node->data()->m_arena.contains(node.get()));
+  ASSERT(node->m_arena.last() == node);
+  node->m_arena.removeLast();
+  ASSERT(!node->m_arena.contains(node.get()));
 
   return node.release();
 }
