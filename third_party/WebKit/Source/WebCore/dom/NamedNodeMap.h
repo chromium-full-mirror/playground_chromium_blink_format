@@ -57,7 +57,6 @@ class NamedNodeMap {
                                      const String& localName,
                                      ExceptionCode&);
 
-  PassRefPtr<Node> getNamedItem(const QualifiedName& name) const;
   PassRefPtr<Node> removeNamedItem(const QualifiedName& name, ExceptionCode&);
   PassRefPtr<Node> setNamedItem(Node*, ExceptionCode&);
   PassRefPtr<Node> setNamedItemNS(Node*, ExceptionCode&);
