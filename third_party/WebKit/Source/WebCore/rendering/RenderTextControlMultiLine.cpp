@@ -74,10 +74,11 @@ LayoutUnit RenderTextControlMultiLine::preferredContentWidth(
          scrollbarThickness();
 }
 
-void RenderTextControlMultiLine::adjustControlHeightBasedOnLineHeight(
-    LayoutUnit lineHeight) {
-  setHeight(height() +
-            lineHeight * static_cast<HTMLTextAreaElement*>(node())->rows());
+LayoutUnit RenderTextControlMultiLine::computeControlHeight(
+    LayoutUnit lineHeight,
+    LayoutUnit nonContentHeight) const {
+  return lineHeight * static_cast<HTMLTextAreaElement*>(node())->rows() +
+         nonContentHeight;
 }
 
 LayoutUnit RenderTextControlMultiLine::baselinePosition(
