@@ -126,7 +126,7 @@ static EvasMouseButton translateMouseButtonNumber(int eventSenderButtonNumber) {
   return EvasMouseButtonLeft;
 }
 
-static bool sendMouseEvent(Evas* evas,
+static void sendMouseEvent(Evas* evas,
                            EvasMouseEvent event,
                            int buttonNumber,
                            EvasKeyModifier modifiers) {
@@ -162,14 +162,12 @@ static bool sendMouseEvent(Evas* evas,
         evas, 1, (event & EvasMouseEventScrollLeft) ? 10 : -10, timeStamp, 0);
 
   setEvasModifiers(evas, EvasKeyModifierNone);
-
-  return true;
 }
 
 static Eina_Bool sendClick(void*) {
-  return !!sendMouseEvent(evas_object_evas_get(browser->mainFrame()),
-                          EvasMouseEventClick, EvasMouseButtonLeft,
-                          EvasKeyModifierNone);
+  sendMouseEvent(evas_object_evas_get(browser->mainFrame()),
+                 EvasMouseEventClick, EvasMouseButtonLeft, EvasKeyModifierNone);
+  return ECORE_CALLBACK_CANCEL;
 }
 
 static JSValueRef scheduleAsynchronousClickCallback(
@@ -257,9 +255,8 @@ static JSValueRef mouseDownCallback(JSContextRef context,
   EvasKeyModifier modifiers = argumentCount >= 2
                                   ? modifiersFromJSValue(context, arguments[1])
                                   : EvasKeyModifierNone;
-  if (!sendMouseEvent(evas_object_evas_get(browser->mainFrame()),
-                      EvasMouseEventDown, button, modifiers))
-    return JSValueMakeUndefined(context);
+  sendMouseEvent(evas_object_evas_get(browser->mainFrame()), EvasMouseEventDown,
+                 button, modifiers);
 
   gButtonCurrentlyDown = button;
   return JSValueMakeUndefined(context);
