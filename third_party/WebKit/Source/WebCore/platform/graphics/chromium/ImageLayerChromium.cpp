@@ -154,7 +154,7 @@ void ImageLayerChromium::setContents(Image* contents) {
 }
 
 void ImageLayerChromium::paintContentsIfDirty(
-    const Region& /* occludedScreenSpace */) {
+    const Region& occludedScreenSpace) {
   createTextureUpdaterIfNeeded();
   if (m_needsDisplay) {
     m_textureUpdater->updateFromImage(m_contents->nativeImageForCurrentFrame());
@@ -163,7 +163,7 @@ void ImageLayerChromium::paintContentsIfDirty(
     m_needsDisplay = false;
   }
 
-  prepareToUpdate(visibleLayerRect());
+  prepareToUpdate(visibleLayerRect(), occludedScreenSpace);
 }
 
 void ImageLayerChromium::createTextureUpdaterIfNeeded() {

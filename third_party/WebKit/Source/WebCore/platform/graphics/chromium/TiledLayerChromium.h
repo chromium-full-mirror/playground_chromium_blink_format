@@ -66,8 +66,6 @@ class TiledLayerChromium : public LayerChromium {
 
   virtual void reserveTextures();
 
-  virtual void addSelfToOccludedScreenSpace(Region& occludedScreenSpace);
-
  protected:
   TiledLayerChromium();
 
@@ -95,11 +93,13 @@ class TiledLayerChromium : public LayerChromium {
   void resetUpdateState();
 
   // Prepare data needed to update textures that intersect with layerRect.
-  void prepareToUpdate(const IntRect& layerRect);
+  void prepareToUpdate(const IntRect& layerRect,
+                       const Region& occludedTargetSpace);
 
   // Same as above, but this will try to paint additional surrounding content if
   // idle.
-  void prepareToUpdateIdle(const IntRect& layerRect);
+  void prepareToUpdateIdle(const IntRect& layerRect,
+                           const Region& occludedTargetSpace);
 
   // After preparing an update, returns true if more pre-painting is needed.
   bool needsIdlePaint(const IntRect& layerRect);
@@ -123,7 +123,8 @@ class TiledLayerChromium : public LayerChromium {
                             int left,
                             int top,
                             int right,
-                            int bottom);
+                            int bottom,
+                            const Region& occludedTargetSpace);
   IntRect idlePaintRect(const IntRect& visibleLayerRect);
 
   UpdatableTile* tileAt(int, int) const;

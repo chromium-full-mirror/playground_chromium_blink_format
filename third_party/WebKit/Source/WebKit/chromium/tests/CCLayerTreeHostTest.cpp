@@ -1046,8 +1046,8 @@ class ContentLayerChromiumWithUpdateTracking : public ContentLayerChromium {
     m_paintContentsCount++;
   }
 
-  virtual void idlePaintContentsIfDirty() {
-    ContentLayerChromium::idlePaintContentsIfDirty();
+  virtual void idlePaintContentsIfDirty(const Region& occluded) {
+    ContentLayerChromium::idlePaintContentsIfDirty(occluded);
     m_idlePaintContentsCount++;
   }
 
