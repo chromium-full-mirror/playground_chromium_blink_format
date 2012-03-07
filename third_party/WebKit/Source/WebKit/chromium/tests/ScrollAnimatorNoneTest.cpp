@@ -252,7 +252,8 @@ bool ScrollAnimatorNoneTest::updateDataFromParameters(
     float scrollableSize,
     double currentTime,
     ScrollAnimatorNone::Parameters* parameters) {
-  m_scrollingDown = (step * multiplier > 0);
+  if (step * multiplier)
+    m_scrollingDown = (step * multiplier > 0);
 
   double oldVelocity = m_data->m_currentVelocity;
   double oldDesiredVelocity = m_data->m_desiredVelocity;
@@ -273,21 +274,23 @@ bool ScrollAnimatorNoneTest::updateDataFromParameters(
 
   // If we're getting near the finish, the desired velocity can decrease since
   // the time left gets increased.
-  double allowedVelocityDecreaseFactor = 0.99 * oldTimeLeft / timeLeft;
-  allowedVelocityDecreaseFactor *= allowedVelocityDecreaseFactor;
-  if (m_scrollingDown)
-    EXPECT_LE(oldDesiredVelocity * allowedVelocityDecreaseFactor,
-              m_data->m_desiredVelocity);
-  else
-    EXPECT_GE(oldDesiredVelocity * allowedVelocityDecreaseFactor,
-              m_data->m_desiredVelocity);
+  if (step * multiplier) {
+    double allowedVelocityDecreaseFactor = 0.99 * oldTimeLeft / timeLeft;
+    allowedVelocityDecreaseFactor *= allowedVelocityDecreaseFactor;
+    if (m_scrollingDown)
+      EXPECT_LE(oldDesiredVelocity * allowedVelocityDecreaseFactor,
+                m_data->m_desiredVelocity);
+    else
+      EXPECT_GE(oldDesiredVelocity * allowedVelocityDecreaseFactor,
+                m_data->m_desiredVelocity);
 
-  double startPosition =
-      attackTimeLeft ? m_data->m_attackPosition : m_currentPosition;
-  double expectedReleasePosition =
-      startPosition + sustainTimeLeft * m_data->m_desiredVelocity;
-  EXPECT_NEAR(expectedReleasePosition, m_data->m_releasePosition,
-              result ? .0001 : 1);
+    double startPosition =
+        attackTimeLeft ? m_data->m_attackPosition : m_currentPosition;
+    double expectedReleasePosition =
+        startPosition + sustainTimeLeft * m_data->m_desiredVelocity;
+    EXPECT_NEAR(expectedReleasePosition, m_data->m_releasePosition,
+                result ? .0001 : 1);
+  }
 
   return result;
 }
@@ -465,7 +468,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollOnceLinear) {
       true, 7 * kTickTime, 0, ScrollAnimatorNone::Linear, 3 * kTickTime,
       ScrollAnimatorNone::Linear, 3 * kTickTime, ScrollAnimatorNone::Linear, 0);
 
-  updateDataFromParameters(1, 40, 1000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
   bool result = true;
   for (double t = kStartTime; result && t < kEndTime; t += kAnimationTime)
     result = animateScroll(t);
@@ -477,7 +480,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollOnceQuadratic) {
       ScrollAnimatorNone::Quadratic, 3 * kTickTime, ScrollAnimatorNone::Linear,
       0);
 
-  updateDataFromParameters(1, 40, 1000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
   bool result = true;
   for (double t = kStartTime; result && t < kEndTime; t += kAnimationTime)
     result = animateScroll(t);
@@ -489,7 +492,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollLongQuadratic) {
       ScrollAnimatorNone::Quadratic, 3 * kTickTime, ScrollAnimatorNone::Linear,
       0);
 
-  updateDataFromParameters(1, 40, 1000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
   bool result = true;
   for (double t = kStartTime; result && t < kEndTime; t += kAnimationTime)
     result = animateScroll(t);
@@ -501,7 +504,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollQuadraticNoSustain) {
       ScrollAnimatorNone::Quadratic, 4 * kTickTime, ScrollAnimatorNone::Linear,
       0);
 
-  updateDataFromParameters(1, 40, 1000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
   bool result = true;
   for (double t = kStartTime; result && t < kEndTime; t += kAnimationTime)
     result = animateScroll(t);
@@ -513,7 +516,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollQuadraticSmoothed) {
       4 * kTickTime, ScrollAnimatorNone::Quadratic, 4 * kTickTime,
       ScrollAnimatorNone::Linear, 0);
 
-  updateDataFromParameters(1, 40, 1000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
   bool result = true;
   for (double t = kStartTime; result && t < kEndTime; t += kAnimationTime)
     result = animateScroll(t);
@@ -524,7 +527,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollOnceCubic) {
       true, 7 * kTickTime, 0, ScrollAnimatorNone::Cubic, 3 * kTickTime,
       ScrollAnimatorNone::Cubic, 3 * kTickTime, ScrollAnimatorNone::Linear, 0);
 
-  updateDataFromParameters(1, 40, 1000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
   bool result = true;
   for (double t = kStartTime; result && t < kEndTime; t += kAnimationTime)
     result = animateScroll(t);
@@ -536,7 +539,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollOnceQuartic) {
       ScrollAnimatorNone::Quartic, 3 * kTickTime, ScrollAnimatorNone::Linear,
       0);
 
-  updateDataFromParameters(1, 40, 1000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
   bool result = true;
   for (double t = kStartTime; result && t < kEndTime; t += kAnimationTime)
     result = animateScroll(t);
@@ -547,7 +550,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollOnceShort) {
       true, 7 * kTickTime, 0, ScrollAnimatorNone::Cubic, 3 * kTickTime,
       ScrollAnimatorNone::Cubic, 3 * kTickTime, ScrollAnimatorNone::Linear, 0);
 
-  updateDataFromParameters(1, 40, 1000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
   bool result = true;
   for (double t = kStartTime; result && t < kEndTime; t += kTickTime)
     result = animateScroll(t);
@@ -559,7 +562,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollTwiceQuadratic) {
       ScrollAnimatorNone::Quadratic, 3 * kTickTime, ScrollAnimatorNone::Linear,
       0);
 
-  updateDataFromParameters(1, 40, 1000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
   bool result = true;
   double t;
   for (t = kStartTime; result && t < kStartTime + 1.5 * kTickTime;
@@ -593,7 +596,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollLotsQuadratic) {
       ScrollAnimatorNone::Quadratic, 3 * kTickTime, ScrollAnimatorNone::Linear,
       0);
 
-  updateDataFromParameters(1, 40, 10000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 10000, kStartTime, &parameters));
   bool result = true;
   double t;
   for (t = kStartTime; result && t < kStartTime + 1.5 * kTickTime;
@@ -617,7 +620,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollLotsQuadraticSmoothed) {
       3 * kTickTime, ScrollAnimatorNone::Quadratic, 3 * kTickTime,
       ScrollAnimatorNone::Linear, 0);
 
-  updateDataFromParameters(1, 40, 10000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 10000, kStartTime, &parameters));
   bool result = true;
   double t;
   for (t = kStartTime; result && t < kStartTime + 1.5 * kTickTime;
@@ -640,7 +643,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollTwiceCubic) {
       true, 7 * kTickTime, 0, ScrollAnimatorNone::Cubic, 3 * kTickTime,
       ScrollAnimatorNone::Cubic, 3 * kTickTime, ScrollAnimatorNone::Linear, 0);
 
-  updateDataFromParameters(1, 40, 1000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
   bool result = true;
   double t;
   for (t = kStartTime; result && t < kStartTime + 1.5 * kTickTime;
@@ -673,7 +676,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollLotsCubic) {
       true, 7 * kTickTime, 0, ScrollAnimatorNone::Cubic, 3 * kTickTime,
       ScrollAnimatorNone::Cubic, 3 * kTickTime, ScrollAnimatorNone::Linear, 0);
 
-  updateDataFromParameters(1, 40, 10000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 10000, kStartTime, &parameters));
   bool result = true;
   double t;
   for (t = kStartTime; result && t < kStartTime + 1.5 * kTickTime;
@@ -697,7 +700,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollLotsCubicSmoothed) {
       3 * kTickTime, ScrollAnimatorNone::Cubic, 3 * kTickTime,
       ScrollAnimatorNone::Linear, 0);
 
-  updateDataFromParameters(1, 40, 10000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 10000, kStartTime, &parameters));
   bool result = true;
   double t;
   for (t = kStartTime; result && t < kStartTime + 1.5 * kTickTime;
@@ -867,7 +870,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollDownToBumper) {
       3 * kTickTime, ScrollAnimatorNone::Cubic, 3 * kTickTime,
       ScrollAnimatorNone::Linear, 0);
 
-  updateDataFromParameters(1, 20, 200, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 20, 200, kStartTime, &parameters));
   bool result = true;
   double t = kStartTime;
   for (int i = 0; i < 10; ++i) {
@@ -889,7 +892,7 @@ TEST_F(ScrollAnimatorNoneTest, ScrollUpToBumper) {
       3 * kTickTime, ScrollAnimatorNone::Cubic, 3 * kTickTime,
       ScrollAnimatorNone::Linear, 0);
 
-  updateDataFromParameters(1, -20, 200, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, -20, 200, kStartTime, &parameters));
   bool result = true;
   double t = kStartTime;
   for (int i = 0; i < 10; ++i) {
@@ -912,7 +915,8 @@ TEST_F(ScrollAnimatorNoneTest, ScrollUpToBumperCoast) {
       ScrollAnimatorNone::Linear, 1);
 
   m_currentPosition = 40000;
-  updateDataFromParameters(1, -10000, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(
+      updateDataFromParameters(1, -10000, 50000, kStartTime, &parameters));
   bool result = true;
   double t = kStartTime;
   for (int i = 0; i < 10; ++i) {
@@ -935,7 +939,8 @@ TEST_F(ScrollAnimatorNoneTest, ScrollDownToBumperCoast) {
       ScrollAnimatorNone::Linear, 1);
 
   m_currentPosition = 10000;
-  updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters));
   bool result = true;
   double t = kStartTime;
   for (int i = 0; i < 10; ++i) {
@@ -958,27 +963,27 @@ TEST_F(ScrollAnimatorNoneTest, VaryingInputsEquivalency) {
       ScrollAnimatorNone::Linear, 0);
 
   reset();
-  updateDataFromParameters(1, 300, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 300, 50000, kStartTime, &parameters));
   SavePerAxisData dataSingle(*m_data);
 
   reset();
-  updateDataFromParameters(1, 150, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 150, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 150, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(updateDataFromParameters(1, 150, 50000, kStartTime, &parameters));
   SavePerAxisData dataDouble(*m_data);
 
   reset();
-  updateDataFromParameters(1, 100, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 100, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 100, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 100, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(updateDataFromParameters(1, 100, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(updateDataFromParameters(1, 100, 50000, kStartTime, &parameters));
   SavePerAxisData dataTriple(*m_data);
 
   reset();
-  updateDataFromParameters(1, 50, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 50, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 50, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 50, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 50, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 50, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(updateDataFromParameters(1, 50, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(updateDataFromParameters(1, 50, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(updateDataFromParameters(1, 50, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(updateDataFromParameters(1, 50, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(updateDataFromParameters(1, 50, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(updateDataFromParameters(1, 50, 50000, kStartTime, &parameters));
   SavePerAxisData dataMany(*m_data);
 
   EXPECT_EQ(dataSingle, dataDouble);
@@ -1028,27 +1033,39 @@ TEST_F(ScrollAnimatorNoneTest, VaryingInputsEquivalencyCoastLarge) {
       ScrollAnimatorNone::Linear, 1);
 
   reset();
-  updateDataFromParameters(1, 30000, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 30000, 50000, kStartTime, &parameters));
   SavePerAxisData dataSingle(*m_data);
 
   reset();
-  updateDataFromParameters(1, 15000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 15000, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 15000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 15000, 50000, kStartTime, &parameters));
   SavePerAxisData dataDouble(*m_data);
 
   reset();
-  updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters));
   SavePerAxisData dataTriple(*m_data);
 
   reset();
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
   SavePerAxisData dataMany(*m_data);
 
   EXPECT_EQ(dataSingle, dataDouble);
@@ -1063,32 +1080,94 @@ TEST_F(ScrollAnimatorNoneTest, VaryingInputsEquivalencyCoastSteep) {
       ScrollAnimatorNone::Quadratic, 1);
 
   reset();
-  updateDataFromParameters(1, 30000, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 30000, 50000, kStartTime, &parameters));
   SavePerAxisData dataSingle(*m_data);
 
   reset();
-  updateDataFromParameters(1, 15000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 15000, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 15000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 15000, 50000, kStartTime, &parameters));
   SavePerAxisData dataDouble(*m_data);
 
   reset();
-  updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 10000, 50000, kStartTime, &parameters));
   SavePerAxisData dataTriple(*m_data);
 
   reset();
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
-  updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters);
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
+  EXPECT_TRUE(
+      updateDataFromParameters(1, 5000, 50000, kStartTime, &parameters));
   SavePerAxisData dataMany(*m_data);
 
   EXPECT_EQ(dataSingle, dataDouble);
   EXPECT_EQ(dataSingle, dataTriple);
   EXPECT_EQ(dataSingle, dataMany);
+}
+
+TEST_F(ScrollAnimatorNoneTest, ScrollStopInMiddle) {
+  ScrollAnimatorNone::Parameters parameters(
+      true, 7 * kTickTime, 0, ScrollAnimatorNone::Cubic, 3 * kTickTime,
+      ScrollAnimatorNone::Cubic, 3 * kTickTime, ScrollAnimatorNone::Linear, 0);
+
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
+  bool result = true;
+  double t;
+  for (t = kStartTime; result && t < kStartTime + 1.5 * kTickTime;
+       t += kAnimationTime)
+    result = animateScroll(t);
+
+  result = result && animateScroll(t);
+  EXPECT_TRUE(result);
+  double before = m_currentPosition;
+  result = result && updateDataFromParameters(0, 0, 1000, t, &parameters);
+  EXPECT_FALSE(result);
+  result = result && animateScroll(t);
+  double after = m_currentPosition;
+  EXPECT_EQ(before, after);
+  checkDesiredPosition(after);
+}
+
+TEST_F(ScrollAnimatorNoneTest, ReverseInMiddle) {
+  ScrollAnimatorNone::Parameters parameters(
+      true, 7 * kTickTime, 0, ScrollAnimatorNone::Cubic, 3 * kTickTime,
+      ScrollAnimatorNone::Cubic, 3 * kTickTime, ScrollAnimatorNone::Linear, 0);
+
+  EXPECT_TRUE(updateDataFromParameters(1, 40, 1000, kStartTime, &parameters));
+  bool result = true;
+  double t;
+  for (t = kStartTime; result && t < kStartTime + 1.5 * kTickTime;
+       t += kAnimationTime)
+    result = animateScroll(t);
+
+  result = result && animateScroll(t);
+  EXPECT_TRUE(result);
+  double before = m_currentPosition;
+  result = result && updateDataFromParameters(1, -10, 1000, t, &parameters);
+  EXPECT_TRUE(result);
+  result = result && animateScroll(t);
+  double after = m_currentPosition;
+  EXPECT_GE(before, after);
+
+  t += kAnimationTime;
+  for (; result && t < kEndTime; t += kAnimationTime)
+    result = result && animateScroll(t);
+  EXPECT_GE(before, m_currentPosition);
 }
 
 #endif  // ENABLE(SMOOTH_SCROLLING)
