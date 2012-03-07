@@ -47,8 +47,8 @@ PlatformKeyboardEvent::PlatformKeyboardEvent(const Evas_Event_Key_Down* event)
                     evas_key_modifier_is_set(event->modifiers, "Alt"),
                     evas_key_modifier_is_set(event->modifiers, "Meta"),
                     currentTime()),
-      m_text(String::fromUTF8(event->string)),
-      m_unmodifiedText(String::fromUTF8(event->string)) {
+      m_text(singleCharacterString(String::fromUTF8(event->string))),
+      m_unmodifiedText(singleCharacterString(String::fromUTF8(event->string))) {
   String keyName = String(event->key);
   m_keyIdentifier = keyIdentifierForEvasKeyName(keyName);
   m_windowsVirtualKeyCode = windowsKeyCodeForEvasKeyName(keyName);
@@ -65,7 +65,7 @@ PlatformKeyboardEvent::PlatformKeyboardEvent(const Evas_Event_Key_Up* event)
                     evas_key_modifier_is_set(event->modifiers, "Alt"),
                     evas_key_modifier_is_set(event->modifiers, "Meta"),
                     currentTime()),
-      m_text(String::fromUTF8(event->string)) {
+      m_text(singleCharacterString(String::fromUTF8(event->string))) {
   String keyName = String(event->key);
   m_keyIdentifier = keyIdentifierForEvasKeyName(keyName);
   m_windowsVirtualKeyCode = windowsKeyCodeForEvasKeyName(keyName);
