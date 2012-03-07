@@ -132,7 +132,7 @@ RenderedPosition RenderedPosition::leftBoundaryOfBidiRun(
 
   InlineBox* box = m_inlineBox;
   do {
-    InlineBox* prev = box->prevLeafChild();
+    InlineBox* prev = box->prevLeafChildIgnoringLineBreak();
     if (!prev || prev->bidiLevel() < bidiLevelOfRun)
       return RenderedPosition(box->renderer(), box, box->caretLeftmostOffset());
     box = prev;
@@ -149,7 +149,7 @@ RenderedPosition RenderedPosition::rightBoundaryOfBidiRun(
 
   InlineBox* box = m_inlineBox;
   do {
-    InlineBox* next = box->nextLeafChild();
+    InlineBox* next = box->nextLeafChildIgnoringLineBreak();
     if (!next || next->bidiLevel() < bidiLevelOfRun)
       return RenderedPosition(box->renderer(), box,
                               box->caretRightmostOffset());
