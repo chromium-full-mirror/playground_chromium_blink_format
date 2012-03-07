@@ -26,7 +26,7 @@
 #define HTMLFormControlElement_h
 
 #include "FormAssociatedElement.h"
-#include "HTMLElement.h"
+#include "LabelableElement.h"
 
 namespace WebCore {
 
@@ -39,7 +39,7 @@ class ValidityState;
 // FormAssociatedElement,
 // and form-associated element implementations should use HTMLFormControlElement
 // unless there is a special reason.
-class HTMLFormControlElement : public HTMLElement,
+class HTMLFormControlElement : public LabelableElement,
                                public FormAssociatedElement {
  public:
   virtual ~HTMLFormControlElement();
@@ -109,9 +109,6 @@ class HTMLFormControlElement : public HTMLElement,
   // changed.
   void setNeedsValidityCheck();
   void setCustomValidity(const String&);
-
-  bool isLabelable() const;
-  PassRefPtr<NodeList> labels();
 
   bool readOnly() const { return m_readOnly; }
 
