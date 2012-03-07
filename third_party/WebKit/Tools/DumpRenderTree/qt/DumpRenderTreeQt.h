@@ -60,7 +60,6 @@ class DumpRenderTreeSupportQt;
 class EventSender;
 class TextInputController;
 class GCController;
-class PlainTextController;
 
 namespace WebCore {
 
@@ -163,7 +162,6 @@ class DumpRenderTree : public QObject {
   EventSender* m_eventSender;
   TextInputController* m_textInputController;
   GCController* m_gcController;
-  PlainTextController* m_plainTextController;
   NetworkAccessManager* m_networkAccessManager;
 
   QFile* m_stdin;

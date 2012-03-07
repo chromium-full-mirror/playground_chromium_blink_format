@@ -1026,14 +1026,6 @@ void DumpRenderTreeSupportQt::simulateDesktopNotificationClick(
 #endif
 }
 
-QString DumpRenderTreeSupportQt::plainText(const QVariant& range) {
-  QMap<QString, QVariant> map = range.toMap();
-  QVariant startContainer = map.value(QLatin1String("startContainer"));
-  map = startContainer.toMap();
-
-  return map.value(QLatin1String("innerText")).toString();
-}
-
 QVariantList DumpRenderTreeSupportQt::nodesFromRect(const QWebElement& document,
                                                     int x,
                                                     int y,

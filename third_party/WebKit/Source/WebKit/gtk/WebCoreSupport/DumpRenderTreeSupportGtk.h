@@ -24,7 +24,6 @@
 #include <atk/atk.h>
 #include <glib.h>
 #include <webkit/webkitdefines.h>
-#include <webkit/webkitdomdefines.h>
 #include <wtf/text/CString.h>
 
 namespace WebKit {
@@ -70,8 +69,6 @@ class DumpRenderTreeSupportGtk {
                                            gint availableHeight);
 
   static void clearOpener(WebKitWebFrame*);
-
-  static WebKitDOMRange* jsValueToDOMRange(JSContextRef, JSValueRef);
 
   // FIXME: Move these to webkitwebframe.h once their API has been discussed.
   static GSList* getFrameChildren(WebKitWebFrame*);
