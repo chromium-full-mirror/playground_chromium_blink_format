@@ -102,7 +102,7 @@ void checkKeyPathNumberValue(SerializedScriptValue* value,
 }
 
 TEST(IDBKeyFromValueAndKeyPathTest, TopLevelPropertyStringValue) {
-  V8LocalContext v8context;
+  V8AuxiliaryContext v8context;
   v8::Local<v8::Object> object = v8::Object::New();
   object->Set(v8::String::New("foo"), v8::String::New("zoo"));
 
@@ -114,7 +114,7 @@ TEST(IDBKeyFromValueAndKeyPathTest, TopLevelPropertyStringValue) {
 }
 
 TEST(IDBKeyFromValueAndKeyPathTest, TopLevelPropertyNumberValue) {
-  V8LocalContext v8context;
+  V8AuxiliaryContext v8context;
   v8::Local<v8::Object> object = v8::Object::New();
   object->Set(v8::String::New("foo"), v8::Number::New(456));
 
@@ -126,7 +126,7 @@ TEST(IDBKeyFromValueAndKeyPathTest, TopLevelPropertyNumberValue) {
 }
 
 TEST(IDBKeyFromValueAndKeyPathTest, SubProperty) {
-  V8LocalContext v8context;
+  V8AuxiliaryContext v8context;
   v8::Local<v8::Object> object = v8::Object::New();
   v8::Local<v8::Object> subProperty = v8::Object::New();
   subProperty->Set(v8::String::New("bar"), v8::String::New("zee"));
@@ -140,7 +140,7 @@ TEST(IDBKeyFromValueAndKeyPathTest, SubProperty) {
 }
 
 TEST(InjectIDBKeyTest, TopLevelPropertyStringValue) {
-  V8LocalContext v8context;
+  V8AuxiliaryContext v8context;
   v8::Local<v8::Object> object = v8::Object::New();
   object->Set(v8::String::New("foo"), v8::String::New("zoo"));
 
@@ -154,7 +154,7 @@ TEST(InjectIDBKeyTest, TopLevelPropertyStringValue) {
 }
 
 TEST(InjectIDBKeyTest, SubProperty) {
-  V8LocalContext v8context;
+  V8AuxiliaryContext v8context;
   v8::Local<v8::Object> object = v8::Object::New();
   v8::Local<v8::Object> subProperty = v8::Object::New();
   subProperty->Set(v8::String::New("bar"), v8::String::New("zee"));
