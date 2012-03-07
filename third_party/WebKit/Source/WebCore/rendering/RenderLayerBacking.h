@@ -236,6 +236,8 @@ class RenderLayerBacking : public GraphicsLayerClient {
   bool containsNonEmptyRenderers() const;
   bool hasVisibleNonCompositingDescendantLayers() const;
 
+  bool shouldClipCompositedBounds() const;
+
   void paintIntoLayer(RenderLayer* rootLayer,
                       GraphicsContext*,
                       const IntRect& paintDirtyRect,
