@@ -4197,6 +4197,14 @@ String HTMLMediaElement::mediaPlayerReferrer() const {
       frame->loader()->outgoingReferrer());
 }
 
+String HTMLMediaElement::mediaPlayerUserAgent() const {
+  Frame* frame = document()->frame();
+  if (!frame)
+    return String();
+
+  return frame->loader()->userAgent(m_currentSrc);
+}
+
 void HTMLMediaElement::removeBehaviorsRestrictionsAfterFirstUserGesture() {
   m_restrictions = NoRestrictions;
 }

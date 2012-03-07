@@ -179,6 +179,7 @@ class MediaPlayerClient {
 #endif
 
   virtual String mediaPlayerReferrer() const { return String(); }
+  virtual String mediaPlayerUserAgent() const { return String(); }
 };
 
 class MediaPlayer {
@@ -362,6 +363,7 @@ class MediaPlayer {
 #endif
 
   String referrer() const;
+  String userAgent() const;
 
  private:
   MediaPlayer(MediaPlayerClient*);
