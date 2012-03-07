@@ -48,15 +48,14 @@ PlatformKeyboardEvent::PlatformKeyboardEvent(const Evas_Event_Key_Down* event)
                     evas_key_modifier_is_set(event->modifiers, "Meta"),
                     currentTime()),
       m_text(singleCharacterString(String::fromUTF8(event->string))),
-      m_unmodifiedText(singleCharacterString(String::fromUTF8(event->string))) {
-  String keyName = String(event->key);
-  m_keyIdentifier = keyIdentifierForEvasKeyName(keyName);
-  m_windowsVirtualKeyCode = windowsKeyCodeForEvasKeyName(keyName);
-
-  // FIXME:
-  m_isKeypad = false;
-  m_autoRepeat = false;
-}
+      m_unmodifiedText(singleCharacterString(String::fromUTF8(event->string))),
+      m_keyIdentifier(keyIdentifierForEvasKeyName(String(event->key))),
+      m_windowsVirtualKeyCode(windowsKeyCodeForEvasKeyName(String(event->key))),
+      m_nativeVirtualKeyCode(0),
+      m_macCharCode(0),
+      m_autoRepeat(false),
+      m_isKeypad(false),
+      m_isSystemKey(false) {}
 
 PlatformKeyboardEvent::PlatformKeyboardEvent(const Evas_Event_Key_Up* event)
     : PlatformEvent(PlatformEvent::KeyUp,
@@ -65,15 +64,15 @@ PlatformKeyboardEvent::PlatformKeyboardEvent(const Evas_Event_Key_Up* event)
                     evas_key_modifier_is_set(event->modifiers, "Alt"),
                     evas_key_modifier_is_set(event->modifiers, "Meta"),
                     currentTime()),
-      m_text(singleCharacterString(String::fromUTF8(event->string))) {
-  String keyName = String(event->key);
-  m_keyIdentifier = keyIdentifierForEvasKeyName(keyName);
-  m_windowsVirtualKeyCode = windowsKeyCodeForEvasKeyName(keyName);
-
-  // FIXME:
-  m_isKeypad = false;
-  m_autoRepeat = false;
-}
+      m_text(singleCharacterString(String::fromUTF8(event->string))),
+      m_unmodifiedText(singleCharacterString(String::fromUTF8(event->string))),
+      m_keyIdentifier(keyIdentifierForEvasKeyName(String(event->key))),
+      m_windowsVirtualKeyCode(windowsKeyCodeForEvasKeyName(String(event->key))),
+      m_nativeVirtualKeyCode(0),
+      m_macCharCode(0),
+      m_autoRepeat(false),
+      m_isKeypad(false),
+      m_isSystemKey(false) {}
 
 void PlatformKeyboardEvent::disambiguateKeyDownEvent(Type type, bool) {
   ASSERT(m_type == KeyDown);
