@@ -109,6 +109,11 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     add32(ARMRegisters::S1, dest);
   }
 
+  void add32(RegisterID src, TrustedImm32 imm, RegisterID dest) {
+    m_assembler.adds_r(dest, src,
+                       m_assembler.getImm(imm.m_value, ARMRegisters::S0));
+  }
+
   void and32(RegisterID src, RegisterID dest) {
     m_assembler.ands_r(dest, dest, src);
   }
@@ -217,6 +222,11 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   void sub32(Address src, RegisterID dest) {
     load32(src, ARMRegisters::S1);
     sub32(ARMRegisters::S1, dest);
+  }
+
+  void sub32(RegisterID src, TrustedImm32 imm, RegisterID dest) {
+    m_assembler.subs_r(dest, src,
+                       m_assembler.getImm(imm.m_value, ARMRegisters::S0));
   }
 
   void xor32(RegisterID src, RegisterID dest) {
@@ -513,6 +523,16 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
+  Jump branchAdd32(ResultCondition cond,
+                   RegisterID src,
+                   TrustedImm32 imm,
+                   RegisterID dest) {
+    ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
+           (cond == NonZero));
+    add32(src, imm, dest);
+    return Jump(m_assembler.jmp(ARMCondition(cond)));
+  }
+
   void mull32(RegisterID src1, RegisterID src2, RegisterID dest) {
     if (src1 == dest) {
       move(src1, ARMRegisters::S0);
@@ -559,6 +579,16 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     sub32(imm, dest);
+    return Jump(m_assembler.jmp(ARMCondition(cond)));
+  }
+
+  Jump branchSub32(ResultCondition cond,
+                   RegisterID src,
+                   TrustedImm32 imm,
+                   RegisterID dest) {
+    ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
+           (cond == NonZero));
+    sub32(src, imm, dest);
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
