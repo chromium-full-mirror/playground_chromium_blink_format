@@ -117,7 +117,7 @@ static inline bool isReachableFromDOM(JSNode* jsNode,
     }
 #if ENABLE(VIDEO)
     else if (node->hasTagName(audioTag)) {
-      if (!static_cast<HTMLAudioElement*>(node)->paused())
+      if (!static_cast<HTMLAudioElement*>(node)->hasPendingActivity())
         return true;
     }
 #endif
