@@ -157,13 +157,16 @@ String WebSocketChannel::extensions() {
   return extensions;
 }
 
-bool WebSocketChannel::send(const String& message) {
+ThreadableWebSocketChannel::SendResult WebSocketChannel::send(
+    const String& message) {
   LOG(Network, "WebSocketChannel %p send %s", this, message.utf8().data());
+  CString utf8 = message.utf8();
   if (m_useHixie76Protocol) {
-    CString utf8 = message.utf8();
-    return sendFrameHixie76(utf8.data(), utf8.length());
+    return sendFrameHixie76(utf8.data(), utf8.length())
+               ? ThreadableWebSocketChannel::SendSuccess
+               : ThreadableWebSocketChannel::SendFail;
   }
-  enqueueTextFrame(message);
+  enqueueTextFrame(utf8);
   // According to WebSocket API specification, WebSocket.send() should return
   // void instead
   // of boolean. However, our implementation still returns boolean due to
@@ -174,24 +177,26 @@ bool WebSocketChannel::send(const String& message) {
   // the message has been sent to the socket successfully. In this case, we have
   // no choice
   // but to return true.
-  return true;
+  return ThreadableWebSocketChannel::SendSuccess;
 }
 
-bool WebSocketChannel::send(const ArrayBuffer& binaryData) {
+ThreadableWebSocketChannel::SendResult WebSocketChannel::send(
+    const ArrayBuffer& binaryData) {
   LOG(Network, "WebSocketChannel %p send arraybuffer %p", this, &binaryData);
   ASSERT(!m_useHixie76Protocol);
   enqueueRawFrame(WebSocketFrame::OpCodeBinary,
                   static_cast<const char*>(binaryData.data()),
                   binaryData.byteLength());
-  return true;
+  return ThreadableWebSocketChannel::SendSuccess;
 }
 
-bool WebSocketChannel::send(const Blob& binaryData) {
+ThreadableWebSocketChannel::SendResult WebSocketChannel::send(
+    const Blob& binaryData) {
   LOG(Network, "WebSocketChannel %p send blob %s", this,
       binaryData.url().string().utf8().data());
   ASSERT(!m_useHixie76Protocol);
   enqueueBlobFrame(WebSocketFrame::OpCodeBinary, binaryData);
-  return true;
+  return ThreadableWebSocketChannel::SendSuccess;
 }
 
 bool WebSocketChannel::send(const char* data, int length) {
@@ -892,7 +897,7 @@ bool WebSocketChannel::processFrameHixie76() {
   return false;
 }
 
-void WebSocketChannel::enqueueTextFrame(const String& string) {
+void WebSocketChannel::enqueueTextFrame(const CString& string) {
   ASSERT(!m_useHixie76Protocol);
   ASSERT(m_outgoingFrameQueueStatus == OutgoingFrameQueueOpen);
   OwnPtr<QueuedFrame> frame = adoptPtr(new QueuedFrame);
@@ -939,8 +944,8 @@ void WebSocketChannel::processOutgoingFrameQueue() {
     OwnPtr<QueuedFrame> frame = m_outgoingFrameQueue.takeFirst();
     switch (frame->frameType) {
       case QueuedFrameTypeString: {
-        CString utf8 = frame->stringData.utf8();
-        if (!sendFrame(frame->opCode, utf8.data(), utf8.length()))
+        if (!sendFrame(frame->opCode, frame->stringData.data(),
+                       frame->stringData.length()))
           fail("Failed to send WebSocket frame.");
         break;
       }

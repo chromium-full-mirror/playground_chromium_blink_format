@@ -44,6 +44,7 @@
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
+#include <wtf/text/CString.h>
 
 namespace WebCore {
 
@@ -78,9 +79,11 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   virtual void connect(const KURL&, const String& protocol) OVERRIDE;
   virtual String subprotocol() OVERRIDE;
   virtual String extensions() OVERRIDE;
-  virtual bool send(const String& message) OVERRIDE;
-  virtual bool send(const ArrayBuffer&) OVERRIDE;
-  virtual bool send(const Blob&) OVERRIDE;
+  virtual ThreadableWebSocketChannel::SendResult send(
+      const String& message) OVERRIDE;
+  virtual ThreadableWebSocketChannel::SendResult send(
+      const ArrayBuffer&) OVERRIDE;
+  virtual ThreadableWebSocketChannel::SendResult send(const Blob&) OVERRIDE;
   virtual unsigned long bufferedAmount() const OVERRIDE;
   virtual void close(int code, const String& reason)
       OVERRIDE;  // Start closing handshake.
@@ -182,11 +185,11 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
     QueuedFrameType frameType;
     // Only one of the following items is used, according to the value of
     // frameType.
-    String stringData;
+    CString stringData;
     Vector<char> vectorData;
     RefPtr<Blob> blobData;
   };
-  void enqueueTextFrame(const String&);
+  void enqueueTextFrame(const CString&);
   void enqueueRawFrame(WebSocketFrame::OpCode,
                        const char* data,
                        size_t dataLength);
