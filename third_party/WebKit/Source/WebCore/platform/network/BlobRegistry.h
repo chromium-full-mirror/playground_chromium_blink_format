@@ -60,9 +60,6 @@ class BlobRegistry {
   virtual void registerBlobURL(const KURL&, const KURL& srcURL) = 0;
 
   virtual void unregisterBlobURL(const KURL&) = 0;
-  virtual PassRefPtr<ResourceHandle> createResourceHandle(
-      const ResourceRequest&,
-      ResourceHandleClient*) = 0;
   virtual bool loadResourceSynchronously(const ResourceRequest&,
                                          ResourceError&,
                                          ResourceResponse&,
