@@ -300,6 +300,9 @@ void Graph::dump() {
     dataLog("Block #%u (bc#%u): %s%s\n", (int)b, block->bytecodeBegin,
             block->isReachable ? "" : " (skipped)",
             block->isOSRTarget ? " (OSR target)" : "");
+    dataLog("  Phi Nodes:\n");
+    for (size_t i = 0; i < block->phis.size(); ++i)
+      dump(block->phis[i]);
     dataLog("  vars before: ");
     if (block->cfaHasVisited)
       dumpOperands(block->valuesAtHead, WTF::dataFile());

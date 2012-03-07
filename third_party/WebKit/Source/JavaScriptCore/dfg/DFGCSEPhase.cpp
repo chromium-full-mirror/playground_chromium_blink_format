@@ -82,8 +82,7 @@ class CSEPhase : public Phase {
     NodeIndex child2 = canonicalize(node.child2());
     NodeIndex child3 = canonicalize(node.child3());
 
-    for (unsigned i = endIndexForPureCSE();
-         i-- > m_currentBlock->startExcludingPhis;) {
+    for (unsigned i = endIndexForPureCSE(); i--;) {
       NodeIndex index = m_currentBlock->at(i);
       if (index == child1 || index == child2 || index == child3)
         break;
@@ -169,8 +168,7 @@ class CSEPhase : public Phase {
     NodeIndex child2 = canonicalize(node.child2());
     NodeIndex child3 = canonicalize(node.child3());
 
-    for (unsigned i = m_indexInBlock;
-         i-- > m_currentBlock->startExcludingPhis;) {
+    for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       if (index == child1 || index == child2 || index == child3)
         break;
@@ -203,8 +201,7 @@ class CSEPhase : public Phase {
 
   NodeIndex globalVarLoadElimination(unsigned varNumber,
                                      JSGlobalObject* globalObject) {
-    for (unsigned i = m_indexInBlock;
-         i-- > m_currentBlock->startExcludingPhis;) {
+    for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
       switch (node.op) {
@@ -228,8 +225,7 @@ class CSEPhase : public Phase {
   }
 
   NodeIndex getByValLoadElimination(NodeIndex child1, NodeIndex child2) {
-    for (unsigned i = m_indexInBlock;
-         i-- > m_currentBlock->startExcludingPhis;) {
+    for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       if (index == child1 || index == canonicalize(child2))
         break;
@@ -277,8 +273,7 @@ class CSEPhase : public Phase {
   }
 
   bool checkFunctionElimination(JSFunction* function, NodeIndex child1) {
-    for (unsigned i = endIndexForPureCSE();
-         i-- > m_currentBlock->startExcludingPhis;) {
+    for (unsigned i = endIndexForPureCSE(); i--;) {
       NodeIndex index = m_currentBlock->at(i);
       if (index == child1)
         break;
@@ -293,8 +288,7 @@ class CSEPhase : public Phase {
 
   bool checkStructureLoadElimination(const StructureSet& structureSet,
                                      NodeIndex child1) {
-    for (unsigned i = m_indexInBlock;
-         i-- > m_currentBlock->startExcludingPhis;) {
+    for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       if (index == child1)
         break;
@@ -342,8 +336,7 @@ class CSEPhase : public Phase {
 
   NodeIndex getByOffsetLoadElimination(unsigned identifierNumber,
                                        NodeIndex child1) {
-    for (unsigned i = m_indexInBlock;
-         i-- > m_currentBlock->startExcludingPhis;) {
+    for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       if (index == child1)
         break;
@@ -390,8 +383,7 @@ class CSEPhase : public Phase {
   }
 
   NodeIndex getPropertyStorageLoadElimination(NodeIndex child1) {
-    for (unsigned i = m_indexInBlock;
-         i-- > m_currentBlock->startExcludingPhis;) {
+    for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       if (index == child1)
         break;
@@ -431,8 +423,7 @@ class CSEPhase : public Phase {
   NodeIndex getIndexedPropertyStorageLoadElimination(
       NodeIndex child1,
       bool hasIntegerIndexPrediction) {
-    for (unsigned i = m_indexInBlock;
-         i-- > m_currentBlock->startExcludingPhis;) {
+    for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       if (index == child1)
         break;
@@ -476,8 +467,7 @@ class CSEPhase : public Phase {
   }
 
   NodeIndex getScopeChainLoadElimination(unsigned depth) {
-    for (unsigned i = endIndexForPureCSE();
-         i-- > m_currentBlock->startExcludingPhis;) {
+    for (unsigned i = endIndexForPureCSE(); i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
       if (node.op == GetScopeChain && node.scopeChainDepth() == depth)
@@ -710,8 +700,7 @@ class CSEPhase : public Phase {
     for (unsigned i = 0; i < LastNodeId; ++i)
       m_lastSeen[i] = UINT_MAX;
 
-    for (m_indexInBlock = block.startExcludingPhis;
-         m_indexInBlock < block.size(); ++m_indexInBlock) {
+    for (m_indexInBlock = 0; m_indexInBlock < block.size(); ++m_indexInBlock) {
       m_compileIndex = block[m_indexInBlock];
       performNodeCSE(m_graph[m_compileIndex]);
     }
