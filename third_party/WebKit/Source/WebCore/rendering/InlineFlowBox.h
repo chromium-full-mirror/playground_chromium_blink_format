@@ -161,10 +161,10 @@ class InlineFlowBox : public InlineBox {
   virtual RenderLineBoxList* rendererLineBoxes() const;
 
   // logicalLeft = left in a horizontal line and top in a vertical line.
-  int marginBorderPaddingLogicalLeft() const {
+  LayoutUnit marginBorderPaddingLogicalLeft() const {
     return marginLogicalLeft() + borderLogicalLeft() + paddingLogicalLeft();
   }
-  int marginBorderPaddingLogicalRight() const {
+  LayoutUnit marginBorderPaddingLogicalRight() const {
     return marginLogicalRight() + borderLogicalRight() + paddingLogicalRight();
   }
   LayoutUnit marginLogicalLeft() const {
@@ -215,7 +215,7 @@ class InlineFlowBox : public InlineBox {
   void determineSpacingForFlowBoxes(bool lastLine,
                                     bool isLogicallyLastRunWrapped,
                                     RenderObject* logicallyLastRunRenderer);
-  int getFlowSpacingLogicalWidth();
+  LayoutUnit getFlowSpacingLogicalWidth();
   float placeBoxesInInlineDirection(float logicalLeft,
                                     bool& needsWordSpacing,
                                     GlyphOverflowAndFallbackFontsMap&);
@@ -297,12 +297,12 @@ class InlineFlowBox : public InlineBox {
   LayoutUnit logicalLeftLayoutOverflow() const {
     return m_overflow ? (isHorizontal() ? m_overflow->minXLayoutOverflow()
                                         : m_overflow->minYLayoutOverflow())
-                      : logicalLeft();
+                      : static_cast<LayoutUnit>(logicalLeft());
   }
   LayoutUnit logicalRightLayoutOverflow() const {
     return m_overflow ? (isHorizontal() ? m_overflow->maxXLayoutOverflow()
                                         : m_overflow->maxYLayoutOverflow())
-                      : ceilf(logicalRight());
+                      : static_cast<LayoutUnit>(ceilf(logicalRight()));
   }
   LayoutUnit logicalTopLayoutOverflow(LayoutUnit lineTop) const {
     if (m_overflow)
@@ -333,12 +333,12 @@ class InlineFlowBox : public InlineBox {
   LayoutUnit logicalLeftVisualOverflow() const {
     return m_overflow ? (isHorizontal() ? m_overflow->minXVisualOverflow()
                                         : m_overflow->minYVisualOverflow())
-                      : logicalLeft();
+                      : static_cast<LayoutUnit>(logicalLeft());
   }
   LayoutUnit logicalRightVisualOverflow() const {
     return m_overflow ? (isHorizontal() ? m_overflow->maxXVisualOverflow()
                                         : m_overflow->maxYVisualOverflow())
-                      : ceilf(logicalRight());
+                      : static_cast<LayoutUnit>(ceilf(logicalRight()));
   }
   LayoutUnit logicalTopVisualOverflow(LayoutUnit lineTop) const {
     if (m_overflow)
