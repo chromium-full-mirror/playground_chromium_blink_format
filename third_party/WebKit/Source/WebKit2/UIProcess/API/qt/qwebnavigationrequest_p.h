@@ -33,7 +33,8 @@ class QWEBKIT_EXPORT QWebNavigationRequest : public QObject {
   Q_PROPERTY(QUrl url READ url CONSTANT FINAL)
   Q_PROPERTY(int mouseButton READ mouseButton CONSTANT FINAL)
   Q_PROPERTY(int keyboardModifiers READ keyboardModifiers CONSTANT FINAL)
-  Q_PROPERTY(int action READ action WRITE setAction NOTIFY actionChanged FINAL)
+  Q_PROPERTY(QQuickWebView::NavigationRequestAction action READ action WRITE
+                 setAction NOTIFY actionChanged FINAL)
   Q_PROPERTY(QQuickWebView::NavigationType navigationType READ navigationType
                  CONSTANT FINAL)
 
@@ -48,9 +49,9 @@ class QWEBKIT_EXPORT QWebNavigationRequest : public QObject {
   QUrl url() const;
   int mouseButton() const;
   int keyboardModifiers() const;
-  int action() const;
+  QQuickWebView::NavigationRequestAction action() const;
 
-  void setAction(int action);
+  void setAction(QQuickWebView::NavigationRequestAction action);
   QQuickWebView::NavigationType navigationType() const;
 
  Q_SIGNALS:

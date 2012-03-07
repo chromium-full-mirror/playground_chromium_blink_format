@@ -82,7 +82,12 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickItem {
   Q_ENUMS(NavigationType)
 
  public:
-  enum NavigationRequestAction { AcceptRequest, IgnoreRequest };
+  enum NavigationRequestAction {
+    AcceptRequest,
+    // Make room in the valid range of the enum for extra actions exposed in
+    // Experimental.
+    IgnoreRequest = 0xFF
+  };
   enum LoadStatus { LoadStartedStatus, LoadSucceededStatus, LoadFailedStatus };
   enum ErrorDomain {
     NoErrorDomain,
@@ -263,10 +268,12 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   Q_PROPERTY(QWebViewportInfo* viewportInfo READ viewportInfo CONSTANT FINAL)
   Q_PROPERTY(QDeclarativeListProperty<QQuickUrlSchemeDelegate>
                  urlSchemeDelegates READ schemeDelegates)
-  Q_ENUMS(NavigationRequestAction)
+  Q_ENUMS(NavigationRequestActionExperimental)
 
  public:
-  enum NavigationRequestAction { DownloadRequest = 2 };
+  enum NavigationRequestActionExperimental {
+    DownloadRequest = QQuickWebView::IgnoreRequest - 1
+  };
 
   QQuickWebViewExperimental(QQuickWebView* webView);
   virtual ~QQuickWebViewExperimental();
