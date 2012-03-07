@@ -394,9 +394,19 @@ LayoutUnit RenderFlexibleBox::flowAwareBorderBefore() const {
   return borderTop();
 }
 
-LayoutUnit RenderFlexibleBox::crossAxisBorderAndPaddingExtent() const {
-  return isHorizontalFlow() ? borderAndPaddingHeight()
-                            : borderAndPaddingWidth();
+LayoutUnit RenderFlexibleBox::flowAwareBorderAfter() const {
+  switch (transformedWritingMode()) {
+    case TopToBottomWritingMode:
+      return borderBottom();
+    case BottomToTopWritingMode:
+      return borderTop();
+    case LeftToRightWritingMode:
+      return borderRight();
+    case RightToLeftWritingMode:
+      return borderLeft();
+  }
+  ASSERT_NOT_REACHED();
+  return borderTop();
 }
 
 LayoutUnit RenderFlexibleBox::flowAwarePaddingStart() const {
@@ -421,6 +431,21 @@ LayoutUnit RenderFlexibleBox::flowAwarePaddingBefore() const {
       return paddingLeft();
     case RightToLeftWritingMode:
       return paddingRight();
+  }
+  ASSERT_NOT_REACHED();
+  return paddingTop();
+}
+
+LayoutUnit RenderFlexibleBox::flowAwarePaddingAfter() const {
+  switch (transformedWritingMode()) {
+    case TopToBottomWritingMode:
+      return paddingBottom();
+    case BottomToTopWritingMode:
+      return paddingTop();
+    case LeftToRightWritingMode:
+      return paddingRight();
+    case RightToLeftWritingMode:
+      return paddingLeft();
   }
   ASSERT_NOT_REACHED();
   return paddingTop();
@@ -577,7 +602,7 @@ LayoutUnit RenderFlexibleBox::availableAlignmentSpaceForChild(
   return lineCrossAxisExtent - childCrossExtent;
 }
 
-LayoutUnit RenderFlexibleBox::marginBoxAscent(RenderBox* child) {
+LayoutUnit RenderFlexibleBox::marginBoxAscentForChild(RenderBox* child) {
   LayoutUnit ascent = child->firstLineBoxBaseline();
   if (ascent == -1)
     ascent =
@@ -834,7 +859,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
 
     LayoutUnit childCrossAxisExtent;
     if (flexAlignForChild(child) == AlignBaseline) {
-      LayoutUnit ascent = marginBoxAscent(child);
+      LayoutUnit ascent = marginBoxAscentForChild(child);
       LayoutUnit descent = (crossAxisMarginExtentForChild(child) +
                             crossAxisExtentForChild(child)) -
                            ascent;
@@ -848,8 +873,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     if (crossAxisLength().isAuto())
       setCrossAxisExtent(std::max(
           crossAxisExtent(),
-          crossAxisOffset - flowAwareBorderBefore() - flowAwarePaddingBefore() +
-              crossAxisBorderAndPaddingExtent() +
+          crossAxisOffset + flowAwareBorderAfter() + flowAwarePaddingAfter() +
               crossAxisMarginExtentForChild(child) + childCrossAxisExtent +
               crossAxisScrollbarExtent()));
     maxChildCrossAxisExtent =
@@ -998,7 +1022,7 @@ void RenderFlexibleBox::alignChildren(const OrderedFlexItemList& children,
             availableAlignmentSpaceForChild(lineCrossAxisExtent, child) / 2);
         break;
       case AlignBaseline: {
-        LayoutUnit ascent = marginBoxAscent(child);
+        LayoutUnit ascent = marginBoxAscentForChild(child);
         adjustAlignmentForChild(child, maxAscent - ascent);
         break;
       }
