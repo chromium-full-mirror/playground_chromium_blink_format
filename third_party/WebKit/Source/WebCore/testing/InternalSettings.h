@@ -44,6 +44,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
                          public FrameDestructionObserver {
  public:
   static PassRefPtr<InternalSettings> create(Frame*);
+
   virtual ~InternalSettings();
 
   void setInspectorResourcesDataSizeLimits(int maximumResourcesContentSize,
@@ -64,6 +65,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
   void setPageScaleFactor(float scaleFactor, int x, int y, ExceptionCode&);
   void setPerTileDrawingEnabled(bool enabled, ExceptionCode&);
   void setTouchEventEmulationEnabled(bool enabled, ExceptionCode&);
+  void setShadowDOMEnabled(bool enabled, ExceptionCode&);
 
   void restoreTo(Settings*);
 
@@ -76,6 +78,9 @@ class InternalSettings : public RefCounted<InternalSettings>,
 
   double m_originalPasswordEchoDurationInSeconds;
   bool m_originalPasswordEchoEnabled;
+#if ENABLE(SHADOW_DOM)
+  bool m_originalShadowDOMEnabled;
+#endif
 };
 
 }  // namespace WebCore
