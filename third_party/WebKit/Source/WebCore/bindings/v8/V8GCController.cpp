@@ -214,7 +214,7 @@ class UnspecifiedGroup : public RetainedObjectInfo {
                    ->GetEquivalenceClass() == this->GetEquivalenceClass();
   }
 
-  virtual intptr_t GetHash() { return reinterpret_cast<intptr_t>(m_object); }
+  virtual intptr_t GetHash() { return PtrHash<void*>::hash(m_object); }
 
   virtual const char* GetLabel() { return "Object group"; }
 
