@@ -317,6 +317,9 @@ inline bool MarkedBlock::isLiveCell(const void* p) {
   if ((atomNumber - firstAtom) %
       m_atomsPerCell)  // Filters pointers into cell middles.
     return false;
+  if (atomNumber >=
+      m_endAtom)  // Filters pointers into invalid cells out of the range.
+    return false;
 
   return isLive(static_cast<const JSCell*>(p));
 }
