@@ -489,11 +489,9 @@ class ProgramExecutable : public ScriptExecutable {
   OwnPtr<ProgramCodeBlock> m_programCodeBlock;
 };
 
-class FunctionExecutable : public ScriptExecutable,
-                           public DoublyLinkedListNode<FunctionExecutable> {
+class FunctionExecutable : public ScriptExecutable {
   friend class JIT;
   friend class LLIntOffsetsExtractor;
-  friend class DoublyLinkedListNode<FunctionExecutable>;
 
  public:
   typedef ScriptExecutable Base;
@@ -512,7 +510,6 @@ class FunctionExecutable : public ScriptExecutable,
         FunctionExecutable(exec, name, inferredName, source, forceUsesArguments,
                            parameters, isInStrictContext);
     executable->finishCreation(exec->globalData(), name, firstLine, lastLine);
-    exec->globalData().heap.addFunctionExecutable(executable);
     exec->globalData().heap.addFinalizer(executable, &finalize);
     return executable;
   }
@@ -531,7 +528,6 @@ class FunctionExecutable : public ScriptExecutable,
         FunctionExecutable(globalData, name, inferredName, source,
                            forceUsesArguments, parameters, isInStrictContext);
     executable->finishCreation(globalData, name, firstLine, lastLine);
-    globalData.heap.addFunctionExecutable(executable);
     globalData.heap.addFinalizer(executable, &finalize);
     return executable;
   }
@@ -758,8 +754,6 @@ class FunctionExecutable : public ScriptExecutable,
   Identifier m_inferredName;
   WriteBarrier<JSString> m_nameValue;
   SharedSymbolTable* m_symbolTable;
-  FunctionExecutable* m_next;
-  FunctionExecutable* m_prev;
 };
 
 inline FunctionExecutable* JSFunction::jsExecutable() const {

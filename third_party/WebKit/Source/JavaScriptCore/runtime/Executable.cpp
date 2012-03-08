@@ -163,9 +163,7 @@ FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
       m_inferredName(inferredName.isNull()
                          ? globalData.propertyNames->emptyIdentifier
                          : inferredName),
-      m_symbolTable(0),
-      m_next(0),
-      m_prev(0) {}
+      m_symbolTable(0) {}
 
 FunctionExecutable::FunctionExecutable(ExecState* exec,
                                        const Identifier& name,
@@ -185,9 +183,7 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
       m_inferredName(inferredName.isNull()
                          ? exec->globalData().propertyNames->emptyIdentifier
                          : inferredName),
-      m_symbolTable(0),
-      m_next(0),
-      m_prev(0) {}
+      m_symbolTable(0) {}
 
 void FunctionExecutable::destroy(JSCell* cell) {
   jsCast<FunctionExecutable*>(cell)->FunctionExecutable::~FunctionExecutable();
@@ -759,9 +755,7 @@ void FunctionExecutable::discardCode() {
 }
 
 void FunctionExecutable::finalize(JSCell* cell) {
-  FunctionExecutable* executable = jsCast<FunctionExecutable*>(cell);
-  Heap::heap(executable)->removeFunctionExecutable(executable);
-  executable->clearCode();
+  jsCast<FunctionExecutable*>(cell)->clearCode();
 }
 
 inline void FunctionExecutable::clearCode() {
