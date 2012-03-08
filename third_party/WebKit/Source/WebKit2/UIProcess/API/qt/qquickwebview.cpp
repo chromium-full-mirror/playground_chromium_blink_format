@@ -23,7 +23,6 @@
 
 #include "DownloadProxy.h"
 #include "DrawingAreaProxyImpl.h"
-#include "QtDialogRunner.h"
 #include "QtDownloadManager.h"
 #include "QtWebContext.h"
 #include "QtWebIconDatabaseClient.h"
@@ -270,14 +269,8 @@ void QQuickWebViewPrivate::runJavaScriptAlert(const QString& alertText) {
   QtDialogRunner dialogRunner;
   if (!dialogRunner.initForAlert(alertDialog, q, alertText))
     return;
-  setViewInAttachedProperties(dialogRunner.dialog());
 
-  disableMouseEvents();
-  m_dialogRunnerActive = true;
-
-  dialogRunner.exec();
-  m_dialogRunnerActive = false;
-  enableMouseEvents();
+  execDialogRunner(dialogRunner);
 }
 
 bool QQuickWebViewPrivate::runJavaScriptConfirm(const QString& message) {
@@ -288,14 +281,8 @@ bool QQuickWebViewPrivate::runJavaScriptConfirm(const QString& message) {
   QtDialogRunner dialogRunner;
   if (!dialogRunner.initForConfirm(confirmDialog, q, message))
     return true;
-  setViewInAttachedProperties(dialogRunner.dialog());
 
-  disableMouseEvents();
-  m_dialogRunnerActive = true;
-
-  dialogRunner.exec();
-  m_dialogRunnerActive = false;
-  enableMouseEvents();
+  execDialogRunner(dialogRunner);
 
   return dialogRunner.wasAccepted();
 }
@@ -314,14 +301,8 @@ QString QQuickWebViewPrivate::runJavaScriptPrompt(const QString& message,
     ok = true;
     return defaultValue;
   }
-  setViewInAttachedProperties(dialogRunner.dialog());
 
-  disableMouseEvents();
-  m_dialogRunnerActive = true;
-
-  dialogRunner.exec();
-  m_dialogRunnerActive = false;
-  enableMouseEvents();
+  execDialogRunner(dialogRunner);
 
   ok = dialogRunner.wasAccepted();
   return dialogRunner.result();
@@ -342,14 +323,7 @@ void QQuickWebViewPrivate::handleAuthenticationRequiredRequest(
                                           realm, prefilledUsername))
     return;
 
-  setViewInAttachedProperties(dialogRunner.dialog());
-
-  disableMouseEvents();
-  m_dialogRunnerActive = true;
-
-  dialogRunner.exec();
-  m_dialogRunnerActive = false;
-  enableMouseEvents();
+  execDialogRunner(dialogRunner);
 
   username = dialogRunner.username();
   password = dialogRunner.password();
@@ -370,13 +344,7 @@ void QQuickWebViewPrivate::handleProxyAuthenticationRequiredRequest(
           proxyAuthenticationDialog, q, hostname, port, prefilledUsername))
     return;
 
-  setViewInAttachedProperties(dialogRunner.dialog());
-  disableMouseEvents();
-  m_dialogRunnerActive = true;
-
-  dialogRunner.exec();
-  m_dialogRunnerActive = false;
-  enableMouseEvents();
+  execDialogRunner(dialogRunner);
 
   username = dialogRunner.username();
   password = dialogRunner.password();
@@ -393,6 +361,12 @@ bool QQuickWebViewPrivate::handleCertificateVerificationRequest(
           certificateVerificationDialog, q, hostname))
     return false;
 
+  execDialogRunner(dialogRunner);
+
+  return dialogRunner.wasAccepted();
+}
+
+void QQuickWebViewPrivate::execDialogRunner(QtDialogRunner& dialogRunner) {
   setViewInAttachedProperties(dialogRunner.dialog());
 
   disableMouseEvents();
@@ -401,8 +375,6 @@ bool QQuickWebViewPrivate::handleCertificateVerificationRequest(
   dialogRunner.exec();
   m_dialogRunnerActive = false;
   enableMouseEvents();
-
-  return dialogRunner.wasAccepted();
 }
 
 void QQuickWebViewPrivate::chooseFiles(

@@ -22,6 +22,7 @@
 #define qquickwebview_p_p_h
 
 #include "DrawingAreaProxy.h"
+#include "QtDialogRunner.h"
 #include "QtFlickProvider.h"
 #include "QtPageClient.h"
 #include "QtViewportInteractionEngine.h"
@@ -123,6 +124,8 @@ class QQuickWebViewPrivate {
       const QString& prefilledUsername,
       QString& username,
       QString& password);
+
+  void execDialogRunner(QtDialogRunner&);
 
   void setRenderToOffscreenBuffer(bool enable) {
     m_renderToOffscreenBuffer = enable;
