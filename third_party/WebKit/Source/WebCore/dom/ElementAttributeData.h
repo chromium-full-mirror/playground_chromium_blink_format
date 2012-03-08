@@ -82,6 +82,10 @@ inline void AttributeVector::insertAttribute(
 
 class ElementAttributeData {
  public:
+  static PassOwnPtr<ElementAttributeData> create() {
+    return adoptPtr(new ElementAttributeData);
+  }
+
   ~ElementAttributeData();
 
   void clearClass() { m_classNames.clear(); }
@@ -122,6 +126,8 @@ class ElementAttributeData {
   size_t getAttributeItemIndex(const QualifiedName& name) const {
     return m_attributes.getAttributeItemIndex(name);
   }
+  size_t getAttributeItemIndex(const String& name,
+                               bool shouldIgnoreAttributeCase) const;
 
   // These functions do no error checking.
   void addAttribute(PassRefPtr<Attribute>, Element*);
@@ -136,7 +142,6 @@ class ElementAttributeData {
 
  private:
   friend class Element;
-  friend class NamedNodeMap;
 
   ElementAttributeData() {}
 
@@ -144,8 +149,6 @@ class ElementAttributeData {
   void copyAttributesToVector(Vector<RefPtr<Attribute>>&);
   Attribute* getAttributeItem(const String& name,
                               bool shouldIgnoreAttributeCase) const;
-  size_t getAttributeItemIndex(const String& name,
-                               bool shouldIgnoreAttributeCase) const;
   size_t getAttributeItemIndexSlowCase(const String& name,
                                        bool shouldIgnoreAttributeCase) const;
   void setAttributes(const ElementAttributeData& other, Element*);
