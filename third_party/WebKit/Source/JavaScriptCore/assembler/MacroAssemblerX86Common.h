@@ -105,6 +105,9 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
   static bool shouldBlindForSpecificArch(uint32_t value) {
     return value >= 0x00ffffff;
   }
+  static bool shouldBlindForSpecificArch(uintptr_t value) {
+    return value >= 0x00ffffff;
+  }
 
   // Integer arithmetic operations:
   //
