@@ -488,10 +488,8 @@ static void getOrDrawNodeHighlight(GraphicsContext* context,
                                  renderBox->borderBottom());
       marginBox = LayoutRect(borderBox.x() - renderBox->marginLeft(),
                              borderBox.y() - renderBox->marginTop(),
-                             borderBox.width() + renderBox->marginLeft() +
-                                 renderBox->marginRight(),
-                             borderBox.height() + renderBox->marginTop() +
-                                 renderBox->marginBottom());
+                             borderBox.width() + renderBox->marginWidth(),
+                             borderBox.height() + renderBox->marginHeight());
     } else {
       RenderInline* renderInline = toRenderInline(renderer);
 
@@ -511,11 +509,9 @@ static void getOrDrawNodeHighlight(GraphicsContext* context,
                               paddingBox.height() - renderInline->paddingTop() -
                                   renderInline->paddingBottom());
       // Ignore marginTop and marginBottom for inlines.
-      marginBox =
-          LayoutRect(borderBox.x() - renderInline->marginLeft(), borderBox.y(),
-                     borderBox.width() + renderInline->marginLeft() +
-                         renderInline->marginRight(),
-                     borderBox.height());
+      marginBox = LayoutRect(
+          borderBox.x() - renderInline->marginLeft(), borderBox.y(),
+          borderBox.width() + renderInline->marginWidth(), borderBox.height());
     }
 
     FloatQuad absContentQuad =

@@ -1260,13 +1260,11 @@ bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image,
           }
           rendererRect = LayoutRect(
               -layerRenderer->marginLeft(), -layerRenderer->marginTop(),
-              max(layerRenderer->width() + layerRenderer->marginLeft() +
-                      layerRenderer->marginRight() +
+              max(layerRenderer->width() + layerRenderer->marginWidth() +
                       layerRenderer->borderLeft() +
                       layerRenderer->borderRight(),
                   rw),
-              max(layerRenderer->height() + layerRenderer->marginTop() +
-                      layerRenderer->marginBottom() +
+              max(layerRenderer->height() + layerRenderer->marginHeight() +
                       layerRenderer->borderTop() +
                       layerRenderer->borderBottom(),
                   rh));

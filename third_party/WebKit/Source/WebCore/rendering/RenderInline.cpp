@@ -621,19 +621,17 @@ void RenderInline::culledInlineAbsoluteRects(const RenderInline* container,
                                 .height();
         FloatRect result;
         if (isHorizontal)
-          result = FloatRect(
-              offset.width() + currBox->inlineBoxWrapper()->x() -
-                  currBox->marginLeft(),
-              offset.height() + logicalTop,
-              currBox->width() + currBox->marginLeft() + currBox->marginRight(),
-              logicalHeight);
+          result = FloatRect(offset.width() + currBox->inlineBoxWrapper()->x() -
+                                 currBox->marginLeft(),
+                             offset.height() + logicalTop,
+                             currBox->width() + currBox->marginWidth(),
+                             logicalHeight);
         else
           result = FloatRect(
               offset.width() + logicalTop,
               offset.height() + currBox->inlineBoxWrapper()->y() -
                   currBox->marginTop(),
-              logicalHeight, currBox->height() + currBox->marginTop() +
-                                 currBox->marginBottom());
+              logicalHeight, currBox->height() + currBox->marginHeight());
         rects.append(enclosingIntRect(result));
       }
     } else if (curr->isRenderInline()) {
@@ -765,15 +763,13 @@ void RenderInline::culledInlineAbsoluteQuads(const RenderInline* container,
         if (isHorizontal)
           result = FloatRect(
               currBox->inlineBoxWrapper()->x() - currBox->marginLeft(),
-              logicalTop,
-              currBox->width() + currBox->marginLeft() + currBox->marginRight(),
+              logicalTop, currBox->width() + currBox->marginWidth(),
               logicalHeight);
         else
           result = FloatRect(
               logicalTop,
               currBox->inlineBoxWrapper()->y() - currBox->marginTop(),
-              logicalHeight, currBox->height() + currBox->marginTop() +
-                                 currBox->marginBottom());
+              logicalHeight, currBox->height() + currBox->marginHeight());
         quads.append(localToAbsoluteQuad(result));
       }
     } else if (curr->isRenderInline()) {
@@ -1024,15 +1020,13 @@ FloatRect RenderInline::culledInlineBoundingBox(
         if (isHorizontal)
           result.uniteIfNonZero(FloatRect(
               currBox->inlineBoxWrapper()->x() - currBox->marginLeft(),
-              logicalTop,
-              currBox->width() + currBox->marginLeft() + currBox->marginRight(),
+              logicalTop, currBox->width() + currBox->marginWidth(),
               logicalHeight));
         else
           result.uniteIfNonZero(FloatRect(
               logicalTop,
               currBox->inlineBoxWrapper()->y() - currBox->marginTop(),
-              logicalHeight, currBox->height() + currBox->marginTop() +
-                                 currBox->marginBottom()));
+              logicalHeight, currBox->height() + currBox->marginHeight()));
       }
     } else if (curr->isRenderInline()) {
       // If the child doesn't need line boxes either, then we can recur.

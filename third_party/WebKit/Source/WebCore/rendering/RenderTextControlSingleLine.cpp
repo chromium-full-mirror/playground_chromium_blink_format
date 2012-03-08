@@ -457,8 +457,7 @@ LayoutUnit RenderTextControlSingleLine::computeControlHeight(
     resultsRenderer->computeLogicalHeight();
     nonContentHeight =
         max(nonContentHeight, resultsRenderer->borderAndPaddingHeight() +
-                                  resultsRenderer->marginTop() +
-                                  resultsRenderer->marginBottom());
+                                  resultsRenderer->marginHeight());
     lineHeight = max(lineHeight, resultsRenderer->height());
   }
   HTMLElement* cancelButton = cancelButtonElement();
@@ -467,8 +466,7 @@ LayoutUnit RenderTextControlSingleLine::computeControlHeight(
     cancelRenderer->computeLogicalHeight();
     nonContentHeight =
         max(nonContentHeight, cancelRenderer->borderAndPaddingHeight() +
-                                  cancelRenderer->marginTop() +
-                                  cancelRenderer->marginBottom());
+                                  cancelRenderer->marginHeight());
     lineHeight = max(lineHeight, cancelRenderer->height());
   }
 

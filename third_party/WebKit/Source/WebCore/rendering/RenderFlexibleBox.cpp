@@ -498,8 +498,7 @@ LayoutUnit RenderFlexibleBox::flowAwareMarginAfterForChild(
 
 LayoutUnit RenderFlexibleBox::crossAxisMarginExtentForChild(
     RenderBox* child) const {
-  return isHorizontalFlow() ? child->marginTop() + child->marginBottom()
-                            : child->marginLeft() + child->marginRight();
+  return isHorizontalFlow() ? child->marginHeight() : child->marginWidth();
 }
 
 LayoutUnit RenderFlexibleBox::crossAxisScrollbarExtent() const {
@@ -668,9 +667,9 @@ bool RenderFlexibleBox::computeNextFlexLine(
         mainAxisBorderAndPaddingExtentForChild(child) +
         preferredMainAxisContentExtentForChild(child);
     if (isHorizontalFlow())
-      childMainAxisExtent += child->marginLeft() + child->marginRight();
+      childMainAxisExtent += child->marginWidth();
     else
-      childMainAxisExtent += child->marginTop() + child->marginBottom();
+      childMainAxisExtent += child->marginHeight();
 
     if (isMultiline() &&
         preferredMainAxisExtent + childMainAxisExtent >

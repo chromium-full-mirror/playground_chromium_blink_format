@@ -140,9 +140,8 @@ void RenderTextControl::computeLogicalHeight() {
   HTMLElement* innerText = innerTextElement();
   ASSERT(innerText);
   RenderBox* innerTextBox = innerText->renderBox();
-  LayoutUnit nonContentHeight = innerTextBox->borderAndPaddingHeight() +
-                                innerTextBox->marginTop() +
-                                innerTextBox->marginBottom();
+  LayoutUnit nonContentHeight =
+      innerTextBox->borderAndPaddingHeight() + innerTextBox->marginHeight();
   setHeight(computeControlHeight(
                 innerTextBox->lineHeight(true, HorizontalLine,
                                          PositionOfInteriorLineBoxes),

@@ -784,8 +784,8 @@ class RenderBlock : public RenderBox {
         : object(f),
           rect(LayoutRect(f->x() - f->marginLeft(),
                           f->y() - f->marginTop(),
-                          f->width() + f->marginLeft() + f->marginRight(),
-                          f->height() + f->marginTop() + f->marginBottom())),
+                          f->width() + f->marginWidth(),
+                          f->height() + f->marginHeight())),
           everHadLayout(f->everHadLayout()) {}
 
     RenderBox* object;
