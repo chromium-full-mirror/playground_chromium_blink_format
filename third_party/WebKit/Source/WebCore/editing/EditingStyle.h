@@ -206,7 +206,7 @@ class EditingStyle : public RefCounted<EditingStyle> {
   void mergeInlineAndImplicitStyleOfElement(StyledElement*,
                                             CSSPropertyOverrideMode,
                                             PropertiesToInclude);
-  void mergeStyle(StylePropertySet*, CSSPropertyOverrideMode);
+  void mergeStyle(const StylePropertySet*, CSSPropertyOverrideMode);
 
   RefPtr<StylePropertySet> m_mutableStyle;
   bool m_shouldUseFixedDefaultFontSize;

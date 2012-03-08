@@ -526,7 +526,7 @@ void ReplaceSelectionCommand::removeRedundantStylesAndKeepStyleSpanInline(
 
     StyledElement* element = static_cast<StyledElement*>(node.get());
 
-    StylePropertySet* inlineStyle = element->inlineStyleDecl();
+    const StylePropertySet* inlineStyle = element->inlineStyle();
     RefPtr<EditingStyle> newInlineStyle = EditingStyle::create(inlineStyle);
     if (inlineStyle) {
       ContainerNode* context = element->parentNode();
@@ -793,7 +793,7 @@ void ReplaceSelectionCommand::handleStyleSpans(InsertedNodes& insertedNodes) {
     return;
 
   RefPtr<EditingStyle> style =
-      EditingStyle::create(wrappingStyleSpan->ensureInlineStyleDecl());
+      EditingStyle::create(wrappingStyleSpan->ensureInlineStyle());
   ContainerNode* context = wrappingStyleSpan->parentNode();
 
   // If Mail wraps the fragment with a Paste as Quotation blockquote, or if

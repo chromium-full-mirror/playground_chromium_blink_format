@@ -125,6 +125,8 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   CSSStyleDeclaration* ensureInlineCSSStyleDeclaration(
       const StyledElement* parentElement) const;
 
+  bool hasCSSOMWrapper() const { return m_hasCSSOMWrapper; }
+
  private:
   StylePropertySet();
   StylePropertySet(const Vector<CSSProperty>&);

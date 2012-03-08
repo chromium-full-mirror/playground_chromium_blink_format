@@ -348,9 +348,9 @@ void StyledMarkupAccumulator::appendElement(
       newInlineStyle = EditingStyle::create();
 
     if (element->isStyledElement() &&
-        static_cast<StyledElement*>(element)->inlineStyleDecl())
+        static_cast<StyledElement*>(element)->inlineStyle())
       newInlineStyle->overrideWithStyle(
-          static_cast<StyledElement*>(element)->inlineStyleDecl());
+          static_cast<StyledElement*>(element)->inlineStyle());
 
     if (shouldAnnotateOrForceInline) {
       if (shouldAnnotate())
@@ -554,7 +554,7 @@ static PassRefPtr<EditingStyle> styleFromMatchedRulesAndInlineDecl(
   // the non-const-ness of styleFromMatchedRulesForElement.
   HTMLElement* element =
       const_cast<HTMLElement*>(static_cast<const HTMLElement*>(node));
-  RefPtr<EditingStyle> style = EditingStyle::create(element->inlineStyleDecl());
+  RefPtr<EditingStyle> style = EditingStyle::create(element->inlineStyle());
   style->mergeStyleFromRules(element);
   return style.release();
 }

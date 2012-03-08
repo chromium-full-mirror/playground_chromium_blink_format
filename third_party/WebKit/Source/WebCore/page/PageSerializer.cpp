@@ -244,7 +244,7 @@ void PageSerializer::serializeFrame(Frame* frame) {
     // (typically background images).
     if (element->isStyledElement())
       retrieveResourcesForProperties(
-          static_cast<StyledElement*>(element)->inlineStyleDecl(), document);
+          static_cast<StyledElement*>(element)->inlineStyle(), document);
 
     if (element->hasTagName(HTMLNames::imgTag)) {
       HTMLImageElement* imageElement = static_cast<HTMLImageElement*>(element);
@@ -338,7 +338,7 @@ void PageSerializer::retrieveResourcesForRule(StyleRule* rule,
 }
 
 void PageSerializer::retrieveResourcesForProperties(
-    StylePropertySet* styleDeclaration,
+    const StylePropertySet* styleDeclaration,
     Document* document) {
   if (!styleDeclaration)
     return;

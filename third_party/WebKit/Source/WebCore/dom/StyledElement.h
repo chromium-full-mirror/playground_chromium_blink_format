@@ -40,11 +40,11 @@ class StyledElement : public Element {
   virtual StylePropertySet* additionalAttributeStyle() { return 0; }
   void invalidateStyleAttribute();
 
-  StylePropertySet* inlineStyleDecl() const {
-    return attributeData() ? attributeData()->inlineStyleDecl() : 0;
+  const StylePropertySet* inlineStyle() const {
+    return attributeData() ? attributeData()->inlineStyle() : 0;
   }
-  StylePropertySet* ensureInlineStyleDecl() {
-    return ensureAttributeData()->ensureInlineStyleDecl(this);
+  const StylePropertySet* ensureInlineStyle() {
+    return ensureAttributeData()->ensureInlineStyle(this);
   }
 
   // Unlike StylePropertySet setters, these implement invalidation.
@@ -60,9 +60,7 @@ class StyledElement : public Element {
                               bool important = false);
   bool removeInlineStyleProperty(int propertyID);
 
-  virtual CSSStyleDeclaration* style() OVERRIDE {
-    return ensureInlineStyleDecl()->ensureInlineCSSStyleDeclaration(this);
-  }
+  virtual CSSStyleDeclaration* style() OVERRIDE;
 
   StylePropertySet* attributeStyle();
 
@@ -107,9 +105,9 @@ class StyledElement : public Element {
 
   void updateAttributeStyle();
 
-  void destroyInlineStyleDecl() {
+  void destroyInlineStyle() {
     if (attributeData())
-      attributeData()->destroyInlineStyleDecl(this);
+      attributeData()->destroyInlineStyle(this);
   }
 };
 
