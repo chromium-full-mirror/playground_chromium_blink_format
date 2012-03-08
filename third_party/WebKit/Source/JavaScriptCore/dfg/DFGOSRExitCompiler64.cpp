@@ -248,7 +248,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
           break;
 
         case AlreadyInRegisterFileAsUnboxedInt32:
-          m_jit.store32(AssemblyHelpers::Imm32(
+          m_jit.store32(AssemblyHelpers::TrustedImm32(
                             static_cast<uint32_t>(TagTypeNumber >> 32)),
                         AssemblyHelpers::tagFor(static_cast<VirtualRegister>(
                             exit.operandForIndex(index))));
@@ -757,10 +757,10 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
   }
 
   if (exit.m_codeOrigin.inlineCallFrame)
-    m_jit.addPtr(
-        AssemblyHelpers::Imm32(exit.m_codeOrigin.inlineCallFrame->stackOffset *
-                               sizeof(EncodedJSValue)),
-        GPRInfo::callFrameRegister);
+    m_jit.addPtr(AssemblyHelpers::TrustedImm32(
+                     exit.m_codeOrigin.inlineCallFrame->stackOffset *
+                     sizeof(EncodedJSValue)),
+                 GPRInfo::callFrameRegister);
 
   // 16) Jump into the corresponding baseline JIT code.
 

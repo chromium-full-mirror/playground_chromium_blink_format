@@ -116,7 +116,7 @@ void JIT::emitOptimizationCheck(OptimizationCheckKind kind) {
                                  ? cti_optimize_from_loop
                                  : cti_optimize_from_ret);
   if (kind == LoopOptimizationCheck)
-    stubCall.addArgument(Imm32(m_bytecodeOffset));
+    stubCall.addArgument(TrustedImm32(m_bytecodeOffset));
   stubCall.call();
   skipOptimize.link(this);
 }

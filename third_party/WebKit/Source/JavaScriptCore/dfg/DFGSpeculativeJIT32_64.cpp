@@ -3093,7 +3093,7 @@ void SpeculativeJIT::compile(Node& node) {
           TrustedImm32(1),
           MacroAssembler::Address(
               storageGPR, OBJECT_OFFSETOF(ArrayStorage, m_numValuesInVector)));
-      m_jit.move(Imm32(JSValue::Int32Tag), storageGPR);
+      m_jit.move(TrustedImm32(JSValue::Int32Tag), storageGPR);
 
       MacroAssembler::Jump done = m_jit.jump();
 
@@ -3183,8 +3183,9 @@ void SpeculativeJIT::compile(Node& node) {
 
       holeCase.link(&m_jit);
       emptyArrayCase.link(&m_jit);
-      m_jit.move(MacroAssembler::Imm32(jsUndefined().tag()), valueTagGPR);
-      m_jit.move(MacroAssembler::Imm32(jsUndefined().payload()),
+      m_jit.move(MacroAssembler::TrustedImm32(jsUndefined().tag()),
+                 valueTagGPR);
+      m_jit.move(MacroAssembler::TrustedImm32(jsUndefined().payload()),
                  valuePayloadGPR);
       done.append(m_jit.jump());
 

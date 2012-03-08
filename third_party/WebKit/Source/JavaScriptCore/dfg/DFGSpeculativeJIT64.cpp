@@ -58,7 +58,8 @@ GPRReg SpeculativeJIT::fillInteger(NodeIndex nodeIndex,
       } else {
         ASSERT(isJSConstant(nodeIndex));
         JSValue jsValue = valueOfJSConstant(nodeIndex);
-        m_jit.move(MacroAssembler::ImmPtr(JSValue::encode(jsValue)), gpr);
+        m_jit.move(MacroAssembler::TrustedImmPtr(JSValue::encode(jsValue)),
+                   gpr);
       }
     } else if (info.spillFormat() == DataFormatInteger) {
       m_gprs.retain(gpr, virtualRegister, SpillOrderSpilled);
@@ -146,7 +147,8 @@ FPRReg SpeculativeJIT::fillDouble(NodeIndex nodeIndex) {
         // FIXME: should not be reachable?
         ASSERT(isJSConstant(nodeIndex));
         JSValue jsValue = valueOfJSConstant(nodeIndex);
-        m_jit.move(MacroAssembler::ImmPtr(JSValue::encode(jsValue)), gpr);
+        m_jit.move(MacroAssembler::TrustedImmPtr(JSValue::encode(jsValue)),
+                   gpr);
         m_gprs.retain(gpr, virtualRegister, SpillOrderConstant);
         info.fillJSValue(gpr, DataFormatJS);
         unlock(gpr);
@@ -292,7 +294,8 @@ GPRReg SpeculativeJIT::fillJSValue(NodeIndex nodeIndex) {
         } else {
           ASSERT(isJSConstant(nodeIndex));
           JSValue jsValue = valueOfJSConstant(nodeIndex);
-          m_jit.move(MacroAssembler::ImmPtr(JSValue::encode(jsValue)), gpr);
+          m_jit.move(MacroAssembler::TrustedImmPtr(JSValue::encode(jsValue)),
+                     gpr);
           info.fillJSValue(gpr, DataFormatJS);
         }
 
@@ -1083,7 +1086,7 @@ void SpeculativeJIT::emitCall(Node& node) {
   m_jit.storePtr(resultGPR, callFrameSlot(RegisterFile::ScopeChain));
 
   m_jit.addPtr(
-      Imm32(m_jit.codeBlock()->m_numCalleeRegisters * sizeof(Register)),
+      TrustedImm32(m_jit.codeBlock()->m_numCalleeRegisters * sizeof(Register)),
       GPRInfo::callFrameRegister);
 
   CodeOrigin codeOrigin = at(m_compileIndex).codeOrigin;
@@ -1102,7 +1105,7 @@ void SpeculativeJIT::emitCall(Node& node) {
   JITCompiler::Call slowCall = m_jit.appendCall(slowCallFunction);
   m_jit.addFastExceptionCheck(slowCall, codeOrigin, token);
   m_jit.addPtr(
-      Imm32(m_jit.codeBlock()->m_numCalleeRegisters * sizeof(Register)),
+      TrustedImm32(m_jit.codeBlock()->m_numCalleeRegisters * sizeof(Register)),
       GPRInfo::callFrameRegister);
   token = m_jit.beginJSCall();
   JITCompiler::Call theCall = m_jit.call(GPRInfo::returnValueGPR);
@@ -1644,10 +1647,10 @@ void SpeculativeJIT::compileObjectEquality(Node& node,
 
   MacroAssembler::Jump falseCase =
       m_jit.branchPtr(MacroAssembler::NotEqual, op1GPR, op2GPR);
-  m_jit.move(Imm32(ValueTrue), resultGPR);
+  m_jit.move(TrustedImm32(ValueTrue), resultGPR);
   MacroAssembler::Jump done = m_jit.jump();
   falseCase.link(&m_jit);
-  m_jit.move(Imm32(ValueFalse), resultGPR);
+  m_jit.move(TrustedImm32(ValueFalse), resultGPR);
   done.link(&m_jit);
 
   jsValueResult(resultGPR, m_compileIndex, DataFormatJSBoolean);
@@ -1777,7 +1780,7 @@ void SpeculativeJIT::compileLogicalNot(Node& node) {
     m_jit.move(TrustedImm32(ValueFalse), result.gpr());
     MacroAssembler::Jump nonZero =
         m_jit.branchDoubleNonZero(value.fpr(), scratch.fpr());
-    m_jit.xor32(Imm32(true), result.gpr());
+    m_jit.xor32(TrustedImm32(true), result.gpr());
     nonZero.link(&m_jit);
     jsValueResult(result.gpr(), m_compileIndex, DataFormatJSBoolean);
     return;
@@ -1922,11 +1925,12 @@ void SpeculativeJIT::emitBranch(Node& node) {
         isBooleanPrediction(m_jit.getPrediction(node.child1()));
 
     if (predictBoolean) {
+      branchPtr(
+          MacroAssembler::Equal, valueGPR,
+          MacroAssembler::TrustedImmPtr(JSValue::encode(jsBoolean(false))),
+          notTaken);
       branchPtr(MacroAssembler::Equal, valueGPR,
-                MacroAssembler::ImmPtr(JSValue::encode(jsBoolean(false))),
-                notTaken);
-      branchPtr(MacroAssembler::Equal, valueGPR,
-                MacroAssembler::ImmPtr(JSValue::encode(jsBoolean(true))),
+                MacroAssembler::TrustedImmPtr(JSValue::encode(jsBoolean(true))),
                 taken);
 
       speculationCheck(BadType, JSValueRegs(valueGPR), node.child1(),
@@ -1934,17 +1938,20 @@ void SpeculativeJIT::emitBranch(Node& node) {
       value.use();
     } else {
       branchPtr(MacroAssembler::Equal, valueGPR,
-                MacroAssembler::ImmPtr(JSValue::encode(jsNumber(0))), notTaken);
+                MacroAssembler::TrustedImmPtr(JSValue::encode(jsNumber(0))),
+                notTaken);
       branchPtr(MacroAssembler::AboveOrEqual, valueGPR,
                 GPRInfo::tagTypeNumberRegister, taken);
 
       if (!predictBoolean) {
-        branchPtr(MacroAssembler::Equal, valueGPR,
-                  MacroAssembler::ImmPtr(JSValue::encode(jsBoolean(false))),
-                  notTaken);
-        branchPtr(MacroAssembler::Equal, valueGPR,
-                  MacroAssembler::ImmPtr(JSValue::encode(jsBoolean(true))),
-                  taken);
+        branchPtr(
+            MacroAssembler::Equal, valueGPR,
+            MacroAssembler::TrustedImmPtr(JSValue::encode(jsBoolean(false))),
+            notTaken);
+        branchPtr(
+            MacroAssembler::Equal, valueGPR,
+            MacroAssembler::TrustedImmPtr(JSValue::encode(jsBoolean(true))),
+            taken);
       }
 
       value.use();

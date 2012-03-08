@@ -191,6 +191,10 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
     orPtr(imm, dest);
   }
 
+  void rotateRightPtr(TrustedImm32 imm, RegisterID srcDst) {
+    m_assembler.rorq_i8r(imm.m_value, srcDst);
+  }
+
   void subPtr(RegisterID src, RegisterID dest) {
     m_assembler.subq_rr(src, dest);
   }
@@ -206,6 +210,10 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
 
   void xorPtr(RegisterID src, RegisterID dest) {
     m_assembler.xorq_rr(src, dest);
+  }
+
+  void xorPtr(RegisterID src, Address dest) {
+    m_assembler.xorq_rm(src, dest.offset, dest.base);
   }
 
   void xorPtr(TrustedImm32 imm, RegisterID srcDest) {
