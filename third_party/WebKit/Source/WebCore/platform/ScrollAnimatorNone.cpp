@@ -419,7 +419,7 @@ ScrollAnimatorNone::ScrollAnimatorNone(ScrollableArea* scrollableArea)
     : ScrollAnimator(scrollableArea),
       m_horizontalData(this, &m_currentPosX, scrollableArea->visibleWidth()),
       m_verticalData(this, &m_currentPosY, scrollableArea->visibleHeight()),
-      m_animationTimer(this, &ScrollAnimatorNone::animationTimerFired) {}
+      m_animationActive(false) {}
 
 ScrollAnimatorNone::~ScrollAnimatorNone() {
   stopAnimationTimerIfNeeded();
@@ -476,9 +476,9 @@ bool ScrollAnimatorNone::scroll(ScrollbarOrientation orientation,
   bool needToScroll = data.updateDataFromParameters(
       step, multiplier, scrollableSize, WTF::monotonicallyIncreasingTime(),
       &parameters);
-  if (needToScroll && !m_animationTimer.isActive()) {
+  if (needToScroll && !animationTimerActive()) {
     m_startTime = data.m_startTime;
-    animationTimerFired(&m_animationTimer);
+    animationTimerFired();
   }
   return needToScroll;
 }
@@ -498,6 +498,15 @@ void ScrollAnimatorNone::scrollToOffsetWithoutAnimation(
   notifyPositionChanged();
 }
 
+void ScrollAnimatorNone::cancelAnimations() {
+  m_animationActive = false;
+}
+
+void ScrollAnimatorNone::serviceScrollAnimations() {
+  if (m_animationActive)
+    animationTimerFired();
+}
+
 void ScrollAnimatorNone::willEndLiveResize() {
   updateVisibleLengths();
 }
@@ -515,7 +524,7 @@ void ScrollAnimatorNone::updateVisibleLengths() {
   m_verticalData.updateVisibleLength(scrollableArea()->visibleHeight());
 }
 
-void ScrollAnimatorNone::animationTimerFired(Timer<ScrollAnimatorNone>* timer) {
+void ScrollAnimatorNone::animationTimerFired() {
 #if PLATFORM(CHROMIUM)
   TRACE_EVENT("ScrollAnimatorNone::animationTimerFired", this, 0);
 #endif
@@ -524,19 +533,19 @@ void ScrollAnimatorNone::animationTimerFired(Timer<ScrollAnimatorNone>* timer) {
   double deltaToNextFrame =
       ceil((currentTime - m_startTime) * kFrameRate) / kFrameRate -
       (currentTime - m_startTime);
+  currentTime += deltaToNextFrame;
 
   bool continueAnimation = false;
   if (m_horizontalData.m_startTime &&
-      m_horizontalData.animateScroll(currentTime + deltaToNextFrame))
+      m_horizontalData.animateScroll(currentTime))
     continueAnimation = true;
-  if (m_verticalData.m_startTime &&
-      m_verticalData.animateScroll(currentTime + deltaToNextFrame))
+  if (m_verticalData.m_startTime && m_verticalData.animateScroll(currentTime))
     continueAnimation = true;
 
-  if (continueAnimation) {
-    double nextTimerInterval = max(kMinimumTimerInterval, deltaToNextFrame);
-    timer->startOneShot(nextTimerInterval);
-  }
+  if (continueAnimation)
+    startNextTimer();
+  else
+    m_animationActive = false;
 
 #if PLATFORM(CHROMIUM)
   TRACE_EVENT("ScrollAnimatorNone::notifyPositionChanged", this, 0);
@@ -544,9 +553,18 @@ void ScrollAnimatorNone::animationTimerFired(Timer<ScrollAnimatorNone>* timer) {
   notifyPositionChanged();
 }
 
+void ScrollAnimatorNone::startNextTimer() {
+  if (scrollableArea()->scheduleAnimation())
+    m_animationActive = true;
+}
+
+bool ScrollAnimatorNone::animationTimerActive() {
+  return m_animationActive;
+}
+
 void ScrollAnimatorNone::stopAnimationTimerIfNeeded() {
-  if (m_animationTimer.isActive())
-    m_animationTimer.stop();
+  if (animationTimerActive())
+    m_animationActive = false;
 }
 
 }  // namespace WebCore
