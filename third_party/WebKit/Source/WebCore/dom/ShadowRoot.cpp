@@ -51,7 +51,8 @@ ShadowRoot::ShadowRoot(Document* document)
       TreeScope(this),
       m_prev(0),
       m_next(0),
-      m_applyAuthorSheets(false) {
+      m_applyAuthorSheets(false),
+      m_insertionPointAssignedTo(0) {
   ASSERT(document);
 
   // Assume document as parent scope.

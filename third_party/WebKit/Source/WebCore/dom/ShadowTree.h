@@ -84,8 +84,6 @@ class ShadowTree {
   HTMLContentSelector* selector() const;
   HTMLContentSelector* ensureSelector();
 
-  bool isSelectorActive() const;
-
  private:
   Element* host() const;
 
