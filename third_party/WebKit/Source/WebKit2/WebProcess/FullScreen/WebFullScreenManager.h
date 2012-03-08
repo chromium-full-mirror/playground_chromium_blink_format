@@ -70,11 +70,14 @@ class WebFullScreenManager : public RefCounted<WebFullScreenManager> {
  protected:
   WebFullScreenManager(WebPage*);
 
+  void setAnimatingFullScreen(bool);
+
   void didReceiveWebFullScreenManagerMessage(CoreIPC::Connection*,
                                              CoreIPC::MessageID,
                                              CoreIPC::ArgumentDecoder*);
 
   WebCore::IntRect m_initialFrame;
+  WebCore::IntRect m_finalFrame;
   RefPtr<WebPage> m_page;
   RefPtr<WebCore::Element> m_element;
 };
