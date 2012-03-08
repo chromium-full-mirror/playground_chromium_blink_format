@@ -280,18 +280,16 @@ class RenderLayer : public ScrollableArea
 
   LayoutRect rect() const { return LayoutRect(location(), size()); }
 
-  LayoutUnit scrollWidth();
-  LayoutUnit scrollHeight();
-  int pixelSnappedScrollWidth();
-  int pixelSnappedScrollHeight();
+  int scrollWidth();
+  int scrollHeight();
 
   void panScrollFromPoint(const LayoutPoint&);
 
   enum ScrollOffsetClamping { ScrollOffsetUnclamped, ScrollOffsetClamped };
 
   // Scrolling methods for layers that can scroll their overflow.
-  void scrollByRecursively(LayoutUnit xDelta,
-                           LayoutUnit yDelta,
+  void scrollByRecursively(int xDelta,
+                           int yDelta,
                            ScrollOffsetClamping = ScrollOffsetUnclamped);
 
   int scrollXOffset() const {
@@ -304,14 +302,12 @@ class RenderLayer : public ScrollableArea
     return IntSize(scrollXOffset(), scrollYOffset());
   }
 
-  void scrollToOffset(LayoutUnit,
-                      LayoutUnit,
-                      ScrollOffsetClamping = ScrollOffsetUnclamped);
-  void scrollToXOffset(LayoutUnit x,
+  void scrollToOffset(int, int, ScrollOffsetClamping = ScrollOffsetUnclamped);
+  void scrollToXOffset(int x,
                        ScrollOffsetClamping clamp = ScrollOffsetUnclamped) {
     scrollToOffset(x, scrollYOffset(), clamp);
   }
-  void scrollToYOffset(LayoutUnit y,
+  void scrollToYOffset(int y,
                        ScrollOffsetClamping clamp = ScrollOffsetUnclamped) {
     scrollToOffset(scrollXOffset(), y, clamp);
   }
@@ -1029,7 +1025,7 @@ class RenderLayer : public ScrollableArea
   // Our scroll offsets if the view is scrolled.
   IntSize m_scrollOffset;
 
-  LayoutSize m_scrollOverflow;
+  IntSize m_scrollOverflow;
 
   // The width/height of our scrolled area.
   LayoutSize m_scrollSize;

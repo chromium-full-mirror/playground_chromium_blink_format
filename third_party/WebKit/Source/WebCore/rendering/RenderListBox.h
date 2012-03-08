@@ -114,9 +114,9 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
                            HitTestAction);
 
   // ScrollableArea interface.
-  virtual LayoutUnit scrollSize(ScrollbarOrientation) const;
-  virtual LayoutUnit scrollPosition(Scrollbar*) const;
-  virtual void setScrollOffset(const LayoutPoint&);
+  virtual int scrollSize(ScrollbarOrientation) const;
+  virtual int scrollPosition(Scrollbar*) const;
+  virtual void setScrollOffset(const IntPoint&);
   virtual void invalidateScrollbarRect(Scrollbar*, const IntRect&);
   virtual bool isActive() const;
   virtual bool isScrollCornerVisible() const {
