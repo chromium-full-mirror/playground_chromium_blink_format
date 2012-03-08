@@ -486,15 +486,6 @@ class CSSStyleSelector {
     return m_applyPropertyToVisitedLinkStyle;
   }
 
-  static Length convertToIntLength(CSSPrimitiveValue*,
-                                   RenderStyle*,
-                                   RenderStyle* rootStyle,
-                                   double multiplier = 1);
-  static Length convertToFloatLength(CSSPrimitiveValue*,
-                                     RenderStyle*,
-                                     RenderStyle* rootStyle,
-                                     double multiplier = 1);
-
  private:
   static RenderStyle* s_styleNotYetAvailable;
 
