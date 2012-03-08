@@ -45,7 +45,7 @@ class SummaryContentElement : public HTMLContentElement {
 
  private:
   SummaryContentElement(Document* document)
-      : HTMLContentElement(HTMLNames::divTag, document) {}
+      : HTMLContentElement(HTMLNames::webkitShadowContentTag, document) {}
 };
 
 PassRefPtr<SummaryContentElement> SummaryContentElement::create(

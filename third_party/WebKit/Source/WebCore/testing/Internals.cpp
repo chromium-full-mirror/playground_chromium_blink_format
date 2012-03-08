@@ -147,14 +147,14 @@ Element* Internals::getElementByIdInShadowRoot(Node* shadowRoot,
   return toShadowRoot(shadowRoot)->getElementById(id);
 }
 
-bool Internals::isValidContentSelect(Element* contentElement,
+bool Internals::isValidContentSelect(Element* insertionPoint,
                                      ExceptionCode& ec) {
-  if (!contentElement || !contentElement->isContentElement()) {
+  if (!insertionPoint || !isInsertionPoint(insertionPoint)) {
     ec = INVALID_ACCESS_ERR;
     return false;
   }
 
-  return toHTMLContentElement(contentElement)->isSelectValid();
+  return toInsertionPoint(insertionPoint)->isSelectValid();
 }
 
 bool Internals::attached(Node* node, ExceptionCode& ec) {

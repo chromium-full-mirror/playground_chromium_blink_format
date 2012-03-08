@@ -85,7 +85,7 @@ class Internals : public RefCounted<Internals>,
   Element* getElementByIdInShadowRoot(Node* shadowRoot,
                                       const String& id,
                                       ExceptionCode&);
-  bool isValidContentSelect(Element* contentElement, ExceptionCode&);
+  bool isValidContentSelect(Element* insertionPoint, ExceptionCode&);
 
   bool attached(Node*, ExceptionCode&);
 
