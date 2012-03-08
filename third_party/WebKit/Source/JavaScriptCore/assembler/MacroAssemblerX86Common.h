@@ -102,12 +102,14 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
 
   static const RegisterID stackPointerRegister = X86Registers::esp;
 
+#if ENABLE(JIT_CONSTANT_BLINDING)
   static bool shouldBlindForSpecificArch(uint32_t value) {
     return value >= 0x00ffffff;
   }
-  static bool shouldBlindForSpecificArch(uintptr_t value) {
+  static bool shouldBlindForSpecificArch(uint64_t value) {
     return value >= 0x00ffffff;
   }
+#endif
 
   // Integer arithmetic operations:
   //

@@ -675,6 +675,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     store16(src, setupArmAddress(address));
   }
 
+#if ENABLE(JIT_CONSTANT_BLINDING)
   static RegisterID scratchRegisterForBlinding() { return dataTempRegister; }
   static bool shouldBlindForSpecificArch(uint32_t value) {
     ARMThumbImmediate immediate = ARMThumbImmediate::makeEncodedImm(value);
@@ -692,6 +693,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     // be controlled by an attacker.
     return !immediate.isUInt12();
   }
+#endif
 
   // Floating-point operations:
 
