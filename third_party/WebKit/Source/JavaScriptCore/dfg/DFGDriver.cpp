@@ -34,6 +34,7 @@
 #include "DFGCSEPhase.h"
 #include "DFGJITCompiler.h"
 #include "DFGPredictionPropagationPhase.h"
+#include "DFGRedundantPhiEliminationPhase.h"
 #include "DFGVirtualRegisterAllocationPhase.h"
 
 namespace JSC {
@@ -63,6 +64,7 @@ inline bool compile(CompileMode compileMode,
   if (compileMode == CompileFunction)
     dfg.predictArgumentTypes();
 
+  performRedundantPhiElimination(dfg);
   performArithNodeFlagsInference(dfg);
   performPredictionPropagation(dfg);
   performCSE(dfg);
