@@ -63,7 +63,7 @@ class InputHandler {
   };
   enum CaretScrollType { CenterAlways, CenterIfNeeded, EdgeIfNeeded };
 
-  void nodeFocused(WebCore::Node*);
+  void focusedNodeChanged();
   void nodeTextChanged(const WebCore::Node*);
   void selectionChanged();
   void frameUnloaded(const WebCore::Frame*);

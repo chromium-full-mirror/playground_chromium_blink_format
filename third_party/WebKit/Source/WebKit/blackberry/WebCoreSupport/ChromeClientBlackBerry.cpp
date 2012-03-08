@@ -194,8 +194,8 @@ void ChromeClientBlackBerry::takeFocus(FocusDirection) {
   notImplemented();
 }
 
-void ChromeClientBlackBerry::focusedNodeChanged(Node* node) {
-  m_webPagePrivate->m_inputHandler->nodeFocused(node);
+void ChromeClientBlackBerry::focusedNodeChanged(Node*) {
+  m_webPagePrivate->m_inputHandler->focusedNodeChanged();
 }
 
 void ChromeClientBlackBerry::focusedFrameChanged(Frame*) {
