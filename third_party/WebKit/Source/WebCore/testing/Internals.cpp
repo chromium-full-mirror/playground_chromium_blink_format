@@ -332,6 +332,7 @@ PassRefPtr<ClientRect> Internals::boundingBox(Element* element,
       renderer->absoluteBoundingBoxRectIgnoringTransforms());
 }
 
+#if ENABLE(INSPECTOR)
 PassRefPtr<ClientRectList> Internals::inspectorHighlightRects(
     Document* document,
     ExceptionCode& ec) {
@@ -345,6 +346,7 @@ PassRefPtr<ClientRectList> Internals::inspectorHighlightRects(
   document->page()->inspectorController()->getHighlight(&highlight);
   return ClientRectList::create(highlight.quads);
 }
+#endif
 
 unsigned Internals::markerCountForNode(Node* node,
                                        const String& markerType,
