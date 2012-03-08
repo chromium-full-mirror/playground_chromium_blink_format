@@ -444,7 +444,8 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
           canRecoverFromContextLoss(true),
           preserveDrawingBuffer(false),
           noExtensions(false),
-          shareResources(true) {}
+          shareResources(true),
+          preferDiscreteGPU(false) {}
 
     bool alpha;
     bool depth;
@@ -455,6 +456,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
     bool preserveDrawingBuffer;
     bool noExtensions;
     bool shareResources;
+    bool preferDiscreteGPU;
   };
 
   enum RenderStyle { RenderOffscreen, RenderDirectlyToHostWindow };

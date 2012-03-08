@@ -94,7 +94,7 @@ class WebGraphicsContext3D : public WebNonCopyable {
           canRecoverFromContextLoss(true),
           noExtensions(false),
           shareResources(true),
-          forUseOnAnotherThread(false) {}
+          preferDiscreteGPU(false) {}
 
     bool alpha;
     bool depth;
@@ -104,7 +104,7 @@ class WebGraphicsContext3D : public WebNonCopyable {
     bool canRecoverFromContextLoss;
     bool noExtensions;
     bool shareResources;
-    bool forUseOnAnotherThread;
+    bool preferDiscreteGPU;
   };
 
   class WebGraphicsContextLostCallback {
