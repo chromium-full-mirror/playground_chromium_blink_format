@@ -781,11 +781,11 @@ class RenderObject : public CachedImageClient {
   // none of the intermediate objects have transforms.
   LayoutSize offsetFromAncestorContainer(RenderObject*) const;
 
-  virtual void absoluteRects(Vector<LayoutRect>&, const LayoutPoint&) const {}
+  virtual void absoluteRects(Vector<IntRect>&, const LayoutPoint&) const {}
 
   // FIXME: useTransforms should go away eventually
-  LayoutRect absoluteBoundingBoxRect(bool useTransform = true) const;
-  LayoutRect absoluteBoundingBoxRectIgnoringTransforms() const {
+  IntRect absoluteBoundingBoxRect(bool useTransform = true) const;
+  IntRect absoluteBoundingBoxRectIgnoringTransforms() const {
     return absoluteBoundingBoxRect(false);
   }
 
@@ -1045,7 +1045,7 @@ class RenderObject : public CachedImageClient {
                                  const LayoutSize& offsetInContainer,
                                  TransformationMatrix&) const;
 
-  virtual void addFocusRingRects(Vector<LayoutRect>&, const LayoutPoint&){};
+  virtual void addFocusRingRects(Vector<IntRect>&, const LayoutPoint&){};
 
   LayoutRect absoluteOutlineBounds() const {
     return outlineBoundsForRepaint(0);

@@ -85,10 +85,10 @@ LayoutRect RenderSVGModelObject::outlineBoundsForRepaint(
 }
 
 void RenderSVGModelObject::absoluteRects(
-    Vector<LayoutRect>& rects,
+    Vector<IntRect>& rects,
     const LayoutPoint& accumulatedOffset) const {
-  LayoutRect rect = enclosingLayoutRect(strokeBoundingBox());
-  rect.moveBy(accumulatedOffset);
+  IntRect rect = enclosingIntRect(strokeBoundingBox());
+  rect.moveBy(roundedIntPoint(accumulatedOffset));
   rects.append(rect);
 }
 

@@ -561,16 +561,16 @@ void RenderInline::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
   m_lineBoxes.paint(this, paintInfo, paintOffset);
 }
 
-void RenderInline::absoluteRects(Vector<LayoutRect>& rects,
+void RenderInline::absoluteRects(Vector<IntRect>& rects,
                                  const LayoutPoint& accumulatedOffset) const {
   if (!alwaysCreateLineBoxes())
     culledInlineAbsoluteRects(this, rects, toLayoutSize(accumulatedOffset));
   else if (InlineFlowBox* curr = firstLineBox()) {
     for (; curr; curr = curr->nextLineBox())
-      rects.append(enclosingLayoutRect(
+      rects.append(enclosingIntRect(
           FloatRect(accumulatedOffset + curr->topLeft(), curr->size())));
   } else
-    rects.append(LayoutRect(accumulatedOffset, LayoutSize()));
+    rects.append(IntRect(roundedIntPoint(accumulatedOffset), IntSize()));
 
   if (continuation()) {
     if (continuation()->isBox()) {
@@ -586,7 +586,7 @@ void RenderInline::absoluteRects(Vector<LayoutRect>& rects,
 }
 
 void RenderInline::culledInlineAbsoluteRects(const RenderInline* container,
-                                             Vector<LayoutRect>& rects,
+                                             Vector<IntRect>& rects,
                                              const LayoutSize& offset) const {
   if (!culledInlineFirstLineBox()) {
     rects.append(IntRect(offset.width(), offset.height(), 0, 0));
@@ -1650,15 +1650,15 @@ void RenderInline::imageChanged(WrappedImagePtr, const IntRect*) {
   repaint();
 }
 
-void RenderInline::addFocusRingRects(Vector<LayoutRect>& rects,
+void RenderInline::addFocusRingRects(Vector<IntRect>& rects,
                                      const LayoutPoint& additionalOffset) {
   if (!alwaysCreateLineBoxes())
     culledInlineAbsoluteRects(this, rects, toLayoutSize(additionalOffset));
   else {
     for (InlineFlowBox* curr = firstLineBox(); curr; curr = curr->nextLineBox())
-      rects.append(enclosingLayoutRect(FloatRect(
-          additionalOffset.x() + curr->x(), additionalOffset.y() + curr->y(),
-          curr->width(), curr->height())));
+      rects.append(enclosingIntRect(FloatRect(additionalOffset.x() + curr->x(),
+                                              additionalOffset.y() + curr->y(),
+                                              curr->width(), curr->height())));
   }
 
   for (RenderObject* curr = firstChild(); curr; curr = curr->nextSibling()) {

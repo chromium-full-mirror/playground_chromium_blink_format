@@ -697,7 +697,7 @@ class RenderBlock : public RenderBox {
   void addOverflowFromInlineChildren();
   void addVisualOverflowFromTheme();
 
-  virtual void addFocusRingRects(Vector<LayoutRect>&, const LayoutPoint&);
+  virtual void addFocusRingRects(Vector<IntRect>&, const LayoutPoint&);
 
 #if ENABLE(SVG)
   // Only used by RenderSVGText, which explicitely overrides
@@ -1219,7 +1219,7 @@ class RenderBlock : public RenderBox {
   LayoutUnit logicalRightSelectionOffset(RenderBlock* rootBlock,
                                          LayoutUnit position);
 
-  virtual void absoluteRects(Vector<LayoutRect>&,
+  virtual void absoluteRects(Vector<IntRect>&,
                              const LayoutPoint& accumulatedOffset) const;
   virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 

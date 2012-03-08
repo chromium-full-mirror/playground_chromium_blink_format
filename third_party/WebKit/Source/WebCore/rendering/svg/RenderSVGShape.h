@@ -120,7 +120,7 @@ class RenderSVGShape : public RenderSVGModelObject {
 
   virtual void layout();
   virtual void paint(PaintInfo&, const LayoutPoint&);
-  virtual void addFocusRingRects(Vector<LayoutRect>&, const LayoutPoint&);
+  virtual void addFocusRingRects(Vector<IntRect>&, const LayoutPoint&);
 
   virtual bool nodeAtFloatPoint(const HitTestRequest&,
                                 HitTestResult&,

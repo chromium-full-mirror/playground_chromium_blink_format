@@ -38,7 +38,7 @@ class RenderSVGBlock : public RenderBlock {
   virtual void setStyle(PassRefPtr<RenderStyle>);
   virtual void updateBoxModelInfoFromStyle();
 
-  virtual void absoluteRects(Vector<LayoutRect>&,
+  virtual void absoluteRects(Vector<IntRect>&,
                              const LayoutPoint& accumulatedOffset) const;
 
   virtual void willBeDestroyed();

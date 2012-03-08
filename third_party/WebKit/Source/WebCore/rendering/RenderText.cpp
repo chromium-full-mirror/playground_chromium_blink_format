@@ -302,10 +302,10 @@ PassRefPtr<StringImpl> RenderText::originalText() const {
   return (e && e->isTextNode()) ? toText(e)->dataImpl() : 0;
 }
 
-void RenderText::absoluteRects(Vector<LayoutRect>& rects,
+void RenderText::absoluteRects(Vector<IntRect>& rects,
                                const LayoutPoint& accumulatedOffset) const {
   for (InlineTextBox* box = firstTextBox(); box; box = box->nextTextBox())
-    rects.append(enclosingLayoutRect(
+    rects.append(enclosingIntRect(
         FloatRect(accumulatedOffset + box->topLeft(), box->size())));
 }
 
@@ -332,7 +332,7 @@ static FloatRect localQuadForTextBox(InlineTextBox* box,
   return FloatRect();
 }
 
-void RenderText::absoluteRectsForRange(Vector<LayoutRect>& rects,
+void RenderText::absoluteRectsForRange(Vector<IntRect>& rects,
                                        unsigned start,
                                        unsigned end,
                                        bool useSelectionHeight,
@@ -358,8 +358,6 @@ void RenderText::absoluteRectsForRange(Vector<LayoutRect>& rects,
     if (start <= box->start() && box->end() < end) {
       FloatRect r = box->calculateBoundaries();
       if (useSelectionHeight) {
-        // FIXME: localSelectionRect should switch to return FloatRect soon with
-        // the subpixellayout branch.
         IntRect selectionRect = box->localSelectionRect(start, end);
         if (box->isHorizontal()) {
           r.setHeight(selectionRect.height());
