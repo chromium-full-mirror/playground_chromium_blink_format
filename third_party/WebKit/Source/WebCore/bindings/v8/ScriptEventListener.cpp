@@ -42,6 +42,12 @@
 
 namespace WebCore {
 
+static const String& eventParameterName(bool isSVGEvent) {
+  DEFINE_STATIC_LOCAL(const String, eventString, ("event"));
+  DEFINE_STATIC_LOCAL(const String, evtString, ("evt"));
+  return isSVGEvent ? evtString : eventString;
+}
+
 PassRefPtr<V8LazyEventListener> createAttributeEventListener(Node* node,
                                                              Attribute* attr) {
   ASSERT(node);
@@ -58,14 +64,14 @@ PassRefPtr<V8LazyEventListener> createAttributeEventListener(Node* node,
     ScriptController* scriptController = frame->script();
     if (!scriptController->canExecuteScripts(AboutToExecuteScript))
       return 0;
-
     position = scriptController->eventHandlerPosition();
     sourceURL = node->document()->url().string();
   }
 
-  return V8LazyEventListener::create(
-      attr->localName().string(), node->isSVGElement(), attr->value(),
-      sourceURL, position, WorldContextHandle(UseMainWorld));
+  return V8LazyEventListener::create(attr->localName().string(),
+                                     eventParameterName(node->isSVGElement()),
+                                     attr->value(), sourceURL, position, node,
+                                     WorldContextHandle(UseMainWorld));
 }
 
 PassRefPtr<V8LazyEventListener> createAttributeEventListener(Frame* frame,
@@ -83,9 +89,11 @@ PassRefPtr<V8LazyEventListener> createAttributeEventListener(Frame* frame,
 
   TextPosition position = scriptController->eventHandlerPosition();
   String sourceURL = frame->document()->url().string();
+
   return V8LazyEventListener::create(
-      attr->localName().string(), frame->document()->isSVGDocument(),
-      attr->value(), sourceURL, position, WorldContextHandle(UseMainWorld));
+      attr->localName().string(),
+      eventParameterName(frame->document()->isSVGDocument()), attr->value(),
+      sourceURL, position, 0, WorldContextHandle(UseMainWorld));
 }
 
 String eventListenerHandlerBody(Document* document, EventListener* listener) {
