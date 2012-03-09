@@ -50,8 +50,13 @@ class SVGRenderingContext {
       : m_renderingFlags(0),
         m_object(0),
         m_paintInfo(0),
-        m_savedContext(0),
-        m_filter(0) {}
+        m_savedContext(0)
+#if ENABLE(FILTERS)
+        ,
+        m_filter(0)
+#endif
+  {
+  }
 
   SVGRenderingContext(RenderObject* object,
                       PaintInfo& paintinfo,
@@ -60,8 +65,12 @@ class SVGRenderingContext {
       : m_renderingFlags(0),
         m_object(0),
         m_paintInfo(0),
-        m_savedContext(0),
-        m_filter(0) {
+        m_savedContext(0)
+#if ENABLE(FILTERS)
+        ,
+        m_filter(0)
+#endif
+  {
     prepareToRenderSVGContent(object, paintinfo, needsGraphicsContextSave);
   }
 
