@@ -243,6 +243,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
       qreal contentY READ contentY WRITE setContentY NOTIFY contentYChanged)
   Q_PROPERTY(QQuickItem* contentItem READ contentItem CONSTANT)
   Q_PROPERTY(QDeclarativeListProperty<QObject> flickableData READ flickableData)
+  Q_PROPERTY(bool transparentBackground WRITE setTransparentBackground READ
+                 transparentBackground)
 
   Q_PROPERTY(QWebNavigationHistory* navigationHistory READ navigationHistory
                  CONSTANT FINAL)
@@ -324,6 +326,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setContentX(qreal);
   qreal contentY() const;
   void setContentY(qreal);
+  bool transparentBackground() const;
+  void setTransparentBackground(bool);
 
   // C++ only
   bool renderToOffscreenBuffer() const;
