@@ -933,6 +933,8 @@ class RenderObject : public CachedImageClient {
   virtual void setSelectionState(SelectionState state) {
     m_bitfields.setSelectionState(state);
   }
+  inline void setSelectionStateIfNeeded(SelectionState);
+  bool canUpdateSelectionOnRootLineBoxes();
 
   // A single rectangle that encompasses all of the selected objects within this
   // object.  Used to determine the tightest
@@ -1342,6 +1344,13 @@ inline bool RenderObject::layerCreationAllowedForSubtree() const {
 #endif
 
   return true;
+}
+
+inline void RenderObject::setSelectionStateIfNeeded(SelectionState state) {
+  if (selectionState() == state)
+    return;
+
+  setSelectionState(state);
 }
 
 inline void makeMatrixRenderable(TransformationMatrix& matrix,
