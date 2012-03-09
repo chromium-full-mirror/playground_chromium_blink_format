@@ -344,7 +344,7 @@ void SVGTextContentElement::childrenChanged(bool changedByParser,
   // Invalidate the TextPosition cache in SVGTextLayoutAttributesBuilder as it
   // may now point
   // to no-longer existing SVGTextPositioningElements and thus needs to be
-  // rebuild.
+  // rebuilt.
   if (RenderSVGText* textRenderer =
           RenderSVGText::locateRenderSVGTextAncestor(renderer()))
     textRenderer->textDOMChanged();
