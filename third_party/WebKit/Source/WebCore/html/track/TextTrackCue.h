@@ -99,7 +99,6 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   void invalidateCueIndex();
 
   PassRefPtr<DocumentFragment> getCueAsHTML();
-  void setCueHTML(PassRefPtr<DocumentFragment>);
 
   virtual bool dispatchEvent(PassRefPtr<Event>);
   bool dispatchEvent(PassRefPtr<Event>, ExceptionCode&);
