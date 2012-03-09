@@ -26,7 +26,6 @@
 #include "config.h"
 
 #if USE(ACCELERATED_COMPOSITING)
-#if USE(SKIA)
 
 #include "BitmapSkPictureCanvasLayerTextureUpdater.h"
 
@@ -131,5 +130,4 @@ void BitmapSkPictureCanvasLayerTextureUpdater::updateTextureRect(
 }
 
 }  // namespace WebCore
-#endif  // USE(SKIA)
 #endif  // USE(ACCELERATED_COMPOSITING)

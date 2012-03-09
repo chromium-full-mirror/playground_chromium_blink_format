@@ -27,7 +27,6 @@
 #define FrameBufferSkPictureCanvasLayerTextureUpdater_h
 
 #if USE(ACCELERATED_COMPOSITING)
-#if USE(SKIA)
 
 #include "SkPictureCanvasLayerTextureUpdater.h"
 
@@ -77,6 +76,5 @@ class FrameBufferSkPictureCanvasLayerTextureUpdater
       PassOwnPtr<LayerPainterChromium>);
 };
 }  // namespace WebCore
-#endif  // USE(SKIA)
 #endif  // USE(ACCELERATED_COMPOSITING)
 #endif  // FrameBufferSkPictureCanvasLayerTextureUpdater_h
