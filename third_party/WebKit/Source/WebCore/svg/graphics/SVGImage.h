@@ -34,7 +34,6 @@
 
 namespace WebCore {
 
-class FrameView;
 class ImageBuffer;
 class Page;
 class RenderBox;
@@ -53,7 +52,6 @@ class SVGImage : public Image {
                             float zoom,
                             ShouldClearBuffer);
   RenderBox* embeddedContentBox() const;
-  FrameView* frameView() const;
 
   virtual bool isSVGImage() const { return true; }
   virtual IntSize size() const;
