@@ -28,7 +28,7 @@
 
 #include "config.h"
 
-#if ENABLE(BLOB) || ENABLE(FILE_SYSTEM)
+#if ENABLE(BLOB)
 
 #include "FileException.h"
 
@@ -90,4 +90,4 @@ bool FileException::initializeDescription(
 
 }  // namespace WebCore
 
-#endif  // ENABLE(BLOB) || ENABLE(FILE_SYSTEM)
+#endif  // ENABLE(BLOB)

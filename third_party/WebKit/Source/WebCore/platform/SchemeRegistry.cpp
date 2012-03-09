@@ -93,16 +93,14 @@ static HashSet<String>& schemesForbiddenFromDomainRelaxation() {
 static URLSchemesMap& canDisplayOnlyIfCanRequestSchemes() {
   DEFINE_STATIC_LOCAL(URLSchemesMap, canDisplayOnlyIfCanRequestSchemes, ());
 
-#if ENABLE(BLOB) || ENABLE(FILE_SYSTEM)
-  if (canDisplayOnlyIfCanRequestSchemes.isEmpty()) {
 #if ENABLE(BLOB)
+  if (canDisplayOnlyIfCanRequestSchemes.isEmpty()) {
     canDisplayOnlyIfCanRequestSchemes.add("blob");
-#endif
 #if ENABLE(FILE_SYSTEM)
     canDisplayOnlyIfCanRequestSchemes.add("filesystem");
 #endif
   }
-#endif  // ENABLE(BLOB) || ENABLE(FILE_SYSTEM)
+#endif  // ENABLE(BLOB)
 
   return canDisplayOnlyIfCanRequestSchemes;
 }
