@@ -35,7 +35,6 @@
 namespace WebCore {
 
 class ClientRect;
-class ClientRectList;
 class Document;
 class DocumentMarker;
 class Element;
@@ -95,10 +94,6 @@ class Internals : public RefCounted<Internals>,
 #endif
 
   PassRefPtr<ClientRect> boundingBox(Element*, ExceptionCode&);
-
-#if ENABLE(INSPECTOR)
-  PassRefPtr<ClientRectList> inspectorHighlightRects(Document*, ExceptionCode&);
-#endif
 
   unsigned markerCountForNode(Node*, const String&, ExceptionCode&);
   PassRefPtr<Range> markerRangeForNode(Node*,
