@@ -31,7 +31,7 @@
 #include "RenderSVGResource.h"
 #include "RenderSVGResourceFilter.h"
 #include "RenderView.h"
-#include "SVGRenderSupport.h"
+#include "SVGRenderingContext.h"
 #include "SVGResources.h"
 #include "SVGResourcesCache.h"
 #include "SVGStyledElement.h"
@@ -111,10 +111,12 @@ void RenderSVGContainer::paint(PaintInfo& paintInfo, const LayoutPoint&) {
 
     childPaintInfo.applyTransform(localToParentTransform());
 
+    SVGRenderingContext renderingContext;
     bool continueRendering = true;
-    if (childPaintInfo.phase == PaintPhaseForeground)
-      continueRendering =
-          SVGRenderSupport::prepareToRenderSVGContent(this, childPaintInfo);
+    if (childPaintInfo.phase == PaintPhaseForeground) {
+      renderingContext.prepareToRenderSVGContent(this, childPaintInfo);
+      continueRendering = renderingContext.isRenderingPrepared();
+    }
 
     if (continueRendering) {
       childPaintInfo.updatePaintingRootForChildren(this);
@@ -122,10 +124,6 @@ void RenderSVGContainer::paint(PaintInfo& paintInfo, const LayoutPoint&) {
            child = child->nextSibling())
         child->paint(childPaintInfo, IntPoint());
     }
-
-    if (paintInfo.phase == PaintPhaseForeground)
-      SVGRenderSupport::finishRenderSVGContent(this, childPaintInfo,
-                                               paintInfo.context);
   }
 
   // FIXME: This really should be drawn from local coordinates, but currently we
