@@ -99,6 +99,7 @@ class GraphicsLayerChromium : public GraphicsLayer,
   virtual void setContentsToImage(Image*);
   virtual void setContentsToMedia(PlatformLayer*);
   virtual void setContentsToCanvas(PlatformLayer*);
+  virtual bool hasContentsLayer() const { return m_contentsLayer; }
 
   virtual bool addAnimation(const KeyframeValueList&,
                             const IntSize& boxSize,
