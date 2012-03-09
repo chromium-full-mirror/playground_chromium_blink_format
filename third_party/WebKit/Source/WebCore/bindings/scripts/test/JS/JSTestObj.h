@@ -80,6 +80,7 @@ class JSTestObj : public JSDOMWrapper {
   // Custom functions
   JSC::JSValue customMethod(JSC::ExecState*);
   JSC::JSValue customMethodWithArgs(JSC::ExecState*);
+  static JSC::JSValue classMethod2(JSC::ExecState*);
   TestObj* impl() const { return m_impl; }
   void releaseImpl() {
     m_impl->deref();
@@ -300,6 +301,8 @@ JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjConstructorFunctionClassMethod(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjConstructorFunctionClassMethodWithOptional(JSC::ExecState*);
+JSC::EncodedJSValue JSC_HOST_CALL
+jsTestObjConstructorFunctionClassMethod2(JSC::ExecState*);
 #if ENABLE(Condition1)
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjConstructorFunctionOverloadedMethod1(JSC::ExecState*);

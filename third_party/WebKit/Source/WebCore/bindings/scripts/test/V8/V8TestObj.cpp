@@ -2586,6 +2586,10 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
             v8::FunctionTemplate::New(
                 TestObjInternal::classMethodWithOptionalCallback,
                 v8::Handle<v8::Value>(), v8::Local<v8::Signature>()));
+  desc->Set(v8::String::New("classMethod2"),
+            v8::FunctionTemplate::New(V8TestObj::classMethod2Callback,
+                                      v8::Handle<v8::Value>(),
+                                      v8::Local<v8::Signature>()));
 #if ENABLE(Condition1)
   desc->Set(v8::String::New("overloadedMethod1"),
             v8::FunctionTemplate::New(

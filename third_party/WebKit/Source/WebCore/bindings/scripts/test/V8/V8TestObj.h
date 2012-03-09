@@ -46,6 +46,7 @@ class V8TestObj {
   static v8::Handle<v8::Value> customMethodCallback(const v8::Arguments&);
   static v8::Handle<v8::Value> customMethodWithArgsCallback(
       const v8::Arguments&);
+  static v8::Handle<v8::Value> classMethod2Callback(const v8::Arguments&);
   static v8::Handle<v8::Value> constructorCallback(const v8::Arguments&);
   static v8::Handle<v8::Value> customAttrAccessorGetter(
       v8::Local<v8::String> name,

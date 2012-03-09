@@ -342,6 +342,10 @@ static const HashTableValue JSTestObjConstructorTableValues[] = {
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjConstructorFunctionClassMethodWithOptional),
      (intptr_t)1, NoIntrinsic},
+    {"classMethod2", DontDelete | JSC::Function,
+     (intptr_t) static_cast<NativeFunction>(
+         jsTestObjConstructorFunctionClassMethod2),
+     (intptr_t)1, NoIntrinsic},
 #if ENABLE(Condition1)
     {"overloadedMethod1", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
@@ -2705,6 +2709,13 @@ jsTestObjConstructorFunctionClassMethodWithOptional(ExecState* exec) {
 
   JSC::JSValue result = jsNumber(TestObj::classMethodWithOptional(arg));
   return JSValue::encode(result);
+}
+
+EncodedJSValue JSC_HOST_CALL
+jsTestObjConstructorFunctionClassMethod2(ExecState* exec) {
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+  return JSValue::encode(JSTestObj::classMethod2(exec));
 }
 
 #if ENABLE(Condition1)
