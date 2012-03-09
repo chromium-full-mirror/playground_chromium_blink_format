@@ -32,6 +32,7 @@
 namespace WebCore {
 
 class Attribute;
+struct PresentationAttributeCacheKey;
 
 class StyledElement : public Element {
  public:
@@ -103,6 +104,7 @@ class StyledElement : public Element {
   virtual void updateStyleAttribute() const;
   void inlineStyleChanged();
 
+  void makePresentationAttributeCacheKey(PresentationAttributeCacheKey&) const;
   void updateAttributeStyle();
 
   void destroyInlineStyle() {
