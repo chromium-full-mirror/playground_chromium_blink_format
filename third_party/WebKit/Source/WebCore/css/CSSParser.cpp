@@ -170,18 +170,11 @@ inline void CSSParser::ensureCSSValuePool() {
     m_cssValuePool = CSSValuePool::create();
 }
 
-// FIXME: Can m_parsedProperties just be a Vector?
-
 CSSParser::CSSParser(bool strictParsing)
     : m_strict(strictParsing),
       m_important(false),
       m_id(0),
       m_styleSheet(0),
-      m_parsedProperties(
-          static_cast<CSSProperty**>(fastMalloc(32 * sizeof(CSSProperty*)))),
-      m_numParsedProperties(0),
-      m_maxParsedProperties(32),
-      m_numParsedPropertiesBeforeMarginBox(INVALID_NUM_PARSED_PROPERTIES),
       m_inParseShorthand(0),
       m_currentShorthand(0),
       m_implicitShorthand(false),
@@ -209,7 +202,6 @@ CSSParser::CSSParser(bool strictParsing)
 
 CSSParser::~CSSParser() {
   clearProperties();
-  fastFree(m_parsedProperties);
 
   fastDeleteAllValues(m_floatingSelectors);
   deleteAllValues(m_floatingSelectorVectors);
@@ -545,9 +537,10 @@ bool CSSParser::parseValue(StylePropertySet* declaration,
   bool ok = false;
   if (m_hasFontFaceOnlyValues)
     deleteFontFaceOnlyValues();
-  if (m_numParsedProperties) {
+  if (!m_parsedProperties.isEmpty()) {
     ok = true;
-    declaration->addParsedProperties(m_parsedProperties, m_numParsedProperties);
+    declaration->addParsedProperties(m_parsedProperties.data(),
+                                     m_parsedProperties.size());
     clearProperties();
   }
 
@@ -569,7 +562,7 @@ bool CSSParser::parseColor(RGBA32& color, const String& string, bool strict) {
   if (!parser.parseColor(string))
     return false;
 
-  CSSValue* value = parser.m_parsedProperties[0]->value();
+  CSSValue* value = parser.m_parsedProperties.first().value();
   if (!value->isPrimitiveValue())
     return false;
 
@@ -591,8 +584,8 @@ bool CSSParser::parseColor(const String& string) {
   cssyyparse(this);
   m_rule = 0;
 
-  return (m_numParsedProperties &&
-          m_parsedProperties[0]->m_id == CSSPropertyColor);
+  return !m_parsedProperties.isEmpty() &&
+         m_parsedProperties.first().id() == CSSPropertyColor;
 }
 
 bool CSSParser::parseSystemColor(RGBA32& color,
@@ -653,9 +646,10 @@ bool CSSParser::parseDeclaration(StylePropertySet* declaration,
   bool ok = false;
   if (m_hasFontFaceOnlyValues)
     deleteFontFaceOnlyValues();
-  if (m_numParsedProperties) {
+  if (!m_parsedProperties.isEmpty()) {
     ok = true;
-    declaration->addParsedProperties(m_parsedProperties, m_numParsedProperties);
+    declaration->addParsedProperties(m_parsedProperties.data(),
+                                     m_parsedProperties.size());
     clearProperties();
   }
 
@@ -704,31 +698,19 @@ void CSSParser::addProperty(int propId,
                             PassRefPtr<CSSValue> value,
                             bool important,
                             bool implicit) {
-  OwnPtr<CSSProperty> prop(
-      adoptPtr(new CSSProperty(propId, value, important, m_currentShorthand,
-                               m_implicitShorthand || implicit)));
-  if (m_numParsedProperties >= m_maxParsedProperties) {
-    if (m_numParsedProperties > (UINT_MAX / sizeof(CSSProperty*)) - 32)
-      CRASH();  // Avoid inconsistencies with rollbackLastProperties.
-    m_maxParsedProperties += 32;
-    m_parsedProperties = static_cast<CSSProperty**>(fastRealloc(
-        m_parsedProperties, m_maxParsedProperties * sizeof(CSSProperty*)));
-  }
-  m_parsedProperties[m_numParsedProperties++] = prop.leakPtr();
+  m_parsedProperties.append(CSSProperty(propId, value, important,
+                                        m_currentShorthand,
+                                        m_implicitShorthand || implicit));
 }
 
 void CSSParser::rollbackLastProperties(int num) {
   ASSERT(num >= 0);
-  ASSERT(m_numParsedProperties >= static_cast<unsigned>(num));
-
-  for (int i = 0; i < num; ++i)
-    delete m_parsedProperties[--m_numParsedProperties];
+  ASSERT(m_parsedProperties.size() >= static_cast<unsigned>(num));
+  m_parsedProperties.shrink(m_parsedProperties.size() - num);
 }
 
 void CSSParser::clearProperties() {
-  for (unsigned i = 0; i < m_numParsedProperties; i++)
-    delete m_parsedProperties[i];
-  m_numParsedProperties = 0;
+  m_parsedProperties.clear();
   m_numParsedPropertiesBeforeMarginBox = INVALID_NUM_PARSED_PROPERTIES;
   m_hasFontFaceOnlyValues = false;
 }
@@ -1126,7 +1108,7 @@ bool CSSParser::parseValue(int propId, bool important) {
       ShorthandScope scope(this, propId);
       if (num != 1 || !parseValue(CSSPropertyOverflowX, important))
         return false;
-      CSSValue* value = m_parsedProperties[m_numParsedProperties - 1]->value();
+      CSSValue* value = m_parsedProperties.last().value();
       addProperty(CSSPropertyOverflowY, value, important);
       return true;
     }
@@ -1238,8 +1220,7 @@ bool CSSParser::parseValue(int propId, bool important) {
         ShorthandScope scope(this, CSSPropertyBorderSpacing);
         if (!parseValue(properties[0], important))
           return false;
-        CSSValue* value =
-            m_parsedProperties[m_numParsedProperties - 1]->value();
+        CSSValue* value = m_parsedProperties.last().value();
         addProperty(properties[1], value, important);
         return true;
       } else if (num == 2) {
@@ -2053,8 +2034,7 @@ bool CSSParser::parseValue(int propId, bool important) {
         ShorthandScope scope(this, CSSPropertyWebkitMarginCollapse);
         if (!parseValue(properties[0], important))
           return false;
-        CSSValue* value =
-            m_parsedProperties[m_numParsedProperties - 1]->value();
+        CSSValue* value = m_parsedProperties.last().value();
         addProperty(properties[1], value, important);
         return true;
       } else if (num == 2) {
@@ -3001,7 +2981,7 @@ bool CSSParser::parse4Values(int propId,
     case 1: {
       if (!parseValue(properties[0], important))
         return false;
-      CSSValue* value = m_parsedProperties[m_numParsedProperties - 1]->value();
+      CSSValue* value = m_parsedProperties.last().value();
       ImplicitScope implicitScope(this, PropertyImplicit);
       addProperty(properties[1], value, important);
       addProperty(properties[2], value, important);
@@ -3012,10 +2992,11 @@ bool CSSParser::parse4Values(int propId,
       if (!parseValue(properties[0], important) ||
           !parseValue(properties[1], important))
         return false;
-      CSSValue* value = m_parsedProperties[m_numParsedProperties - 2]->value();
+      CSSValue* value =
+          m_parsedProperties[m_parsedProperties.size() - 2].value();
       ImplicitScope implicitScope(this, PropertyImplicit);
       addProperty(properties[2], value, important);
-      value = m_parsedProperties[m_numParsedProperties - 2]->value();
+      value = m_parsedProperties[m_parsedProperties.size() - 2].value();
       addProperty(properties[3], value, important);
       break;
     }
@@ -3024,7 +3005,8 @@ bool CSSParser::parse4Values(int propId,
           !parseValue(properties[1], important) ||
           !parseValue(properties[2], important))
         return false;
-      CSSValue* value = m_parsedProperties[m_numParsedProperties - 2]->value();
+      CSSValue* value =
+          m_parsedProperties[m_parsedProperties.size() - 2].value();
       ImplicitScope implicitScope(this, PropertyImplicit);
       addProperty(properties[3], value, important);
       break;
@@ -7577,8 +7559,8 @@ bool CSSParser::parseFlowThread(const String& flowName, Document* doc) {
 
   m_rule = 0;
 
-  return ((m_numParsedProperties == 1) &&
-          (m_parsedProperties[0]->m_id == CSSPropertyWebkitFlowInto));
+  return ((m_parsedProperties.size() == 1) &&
+          (m_parsedProperties.first().id() == CSSPropertyWebkitFlowInto));
 }
 
 // none | <ident>
@@ -9390,7 +9372,7 @@ CSSRule* CSSParser::createStyleRule(
     if (m_hasFontFaceOnlyValues)
       deleteFontFaceOnlyValues();
     rule->styleRule()->setProperties(StylePropertySet::create(
-        m_parsedProperties, m_numParsedProperties, m_strict));
+        m_parsedProperties.data(), m_parsedProperties.size(), m_strict));
     result = rule.get();
     m_parsedRules.append(rule.release());
     if (m_ruleRangeMap) {
@@ -9411,16 +9393,16 @@ CSSRule* CSSParser::createStyleRule(
 
 CSSRule* CSSParser::createFontFaceRule() {
   m_allowImportRules = m_allowNamespaceDeclarations = false;
-  for (unsigned i = 0; i < m_numParsedProperties; ++i) {
-    CSSProperty* property = m_parsedProperties[i];
-    int id = property->id();
-    if (id == CSSPropertyFontVariant && property->value()->isPrimitiveValue()) {
-      RefPtr<CSSValue> value = property->m_value.release();
-      property->m_value = CSSValueList::createCommaSeparated();
-      static_cast<CSSValueList*>(property->value())->append(value.release());
-    } else if (id == CSSPropertyFontFamily &&
-               (!property->value()->isValueList() ||
-                static_cast<CSSValueList*>(property->value())->length() != 1)) {
+  for (unsigned i = 0; i < m_parsedProperties.size(); ++i) {
+    CSSProperty& property = m_parsedProperties[i];
+    if (property.id() == CSSPropertyFontVariant &&
+        property.value()->isPrimitiveValue()) {
+      RefPtr<CSSValue> value = property.m_value.release();
+      property.m_value = CSSValueList::createCommaSeparated();
+      static_cast<CSSValueList*>(property.value())->append(value.release());
+    } else if (property.id() == CSSPropertyFontFamily &&
+               (!property.value()->isValueList() ||
+                static_cast<CSSValueList*>(property.value())->length() != 1)) {
       // Unlike font-family property, font-family descriptor in @font-face rule
       // has to be a value list with exactly one family name. It cannot have a
       // have 'initial' value and cannot 'inherit' from parent.
@@ -9431,7 +9413,7 @@ CSSRule* CSSParser::createFontFaceRule() {
   }
   RefPtr<CSSFontFaceRule> rule = CSSFontFaceRule::create(m_styleSheet);
   rule->setDeclaration(StylePropertySet::create(
-      m_parsedProperties, m_numParsedProperties, m_strict));
+      m_parsedProperties.data(), m_parsedProperties.size(), m_strict));
   clearProperties();
   CSSFontFaceRule* result = rule.get();
   m_parsedRules.append(rule.release());
@@ -9516,7 +9498,7 @@ CSSRule* CSSParser::createPageRule(PassOwnPtr<CSSParserSelector> pageSelector) {
     selectorVector.append(pageSelector);
     rule->adoptSelectorVector(selectorVector);
     rule->setDeclaration(StylePropertySet::create(
-        m_parsedProperties, m_numParsedProperties, m_strict));
+        m_parsedProperties.data(), m_parsedProperties.size(), m_strict));
     pageRule = rule.get();
     m_parsedRules.append(rule.release());
   }
@@ -9552,8 +9534,8 @@ CSSRule* CSSParser::createMarginAtRule(
   // FIXME: Implement margin at-rule here, using:
   //        - marginBox: margin box
   //        - m_parsedProperties: properties at
-  //        [m_numParsedPropertiesBeforeMarginBox, m_numParsedProperties) are
-  //        for this at-rule.
+  //        [m_numParsedPropertiesBeforeMarginBox, m_parsedProperties.size()]
+  //        are for this at-rule.
   // Don't forget to also update the action for page symbol in CSSGrammar.y such
   // that margin at-rule data is cleared if page_selector is invalid.
 
@@ -9562,31 +9544,26 @@ CSSRule* CSSParser::createMarginAtRule(
 }
 
 void CSSParser::startDeclarationsForMarginBox() {
-  m_numParsedPropertiesBeforeMarginBox = m_numParsedProperties;
+  m_numParsedPropertiesBeforeMarginBox = m_parsedProperties.size();
 }
 
 void CSSParser::endDeclarationsForMarginBox() {
-  ASSERT(m_numParsedPropertiesBeforeMarginBox != INVALID_NUM_PARSED_PROPERTIES);
-  rollbackLastProperties(m_numParsedProperties -
+  rollbackLastProperties(m_parsedProperties.size() -
                          m_numParsedPropertiesBeforeMarginBox);
   m_numParsedPropertiesBeforeMarginBox = INVALID_NUM_PARSED_PROPERTIES;
 }
 
 void CSSParser::deleteFontFaceOnlyValues() {
   ASSERT(m_hasFontFaceOnlyValues);
-  int deletedProperties = 0;
-
-  for (unsigned i = 0; i < m_numParsedProperties; ++i) {
-    CSSProperty* property = m_parsedProperties[i];
-    int id = property->id();
-    if (id == CSSPropertyFontVariant && property->value()->isValueList()) {
-      delete property;
-      deletedProperties++;
-    } else if (deletedProperties)
-      m_parsedProperties[i - deletedProperties] = m_parsedProperties[i];
+  for (unsigned i = 0; i < m_parsedProperties.size();) {
+    CSSProperty& property = m_parsedProperties[i];
+    if (property.id() == CSSPropertyFontVariant &&
+        property.value()->isValueList()) {
+      m_parsedProperties.remove(i);
+      continue;
+    }
+    ++i;
   }
-
-  m_numParsedProperties -= deletedProperties;
 }
 
 WebKitCSSKeyframeRule* CSSParser::createKeyframeRule(CSSParserValueList* keys) {
@@ -9604,7 +9581,7 @@ WebKitCSSKeyframeRule* CSSParser::createKeyframeRule(CSSParserValueList* keys) {
       WebKitCSSKeyframeRule::create(m_styleSheet);
   keyframe->setKeyText(keyString);
   keyframe->setDeclaration(StylePropertySet::create(
-      m_parsedProperties, m_numParsedProperties, m_strict));
+      m_parsedProperties.data(), m_parsedProperties.size(), m_strict));
 
   clearProperties();
 

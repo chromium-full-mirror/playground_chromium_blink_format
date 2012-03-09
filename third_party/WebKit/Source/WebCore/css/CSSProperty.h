@@ -30,8 +30,6 @@
 namespace WebCore {
 
 class CSSProperty {
-  WTF_MAKE_FAST_ALLOCATED;
-
  public:
   CSSProperty(unsigned propID,
               PassRefPtr<CSSValue> value,

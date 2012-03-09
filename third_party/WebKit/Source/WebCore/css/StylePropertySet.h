@@ -42,10 +42,9 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   static PassRefPtr<StylePropertySet> create() {
     return adoptRef(new StylePropertySet);
   }
-  static PassRefPtr<StylePropertySet> create(
-      const CSSProperty* const* properties,
-      int numProperties,
-      bool useStrictParsing) {
+  static PassRefPtr<StylePropertySet> create(const CSSProperty* properties,
+                                             int numProperties,
+                                             bool useStrictParsing) {
     return adoptRef(
         new StylePropertySet(properties, numProperties, useStrictParsing));
   }
@@ -89,7 +88,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   void parseDeclaration(const String& styleDeclaration,
                         CSSStyleSheet* contextStyleSheet);
 
-  void addParsedProperties(const CSSProperty* const*, int numProperties);
+  void addParsedProperties(const CSSProperty*, int numProperties);
   void addParsedProperty(const CSSProperty&);
 
   PassRefPtr<StylePropertySet> copyBlockProperties() const;
@@ -130,7 +129,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
  private:
   StylePropertySet();
   StylePropertySet(const Vector<CSSProperty>&);
-  StylePropertySet(const CSSProperty* const*,
+  StylePropertySet(const CSSProperty*,
                    int numProperties,
                    bool useStrictParsing);
 
