@@ -5507,7 +5507,6 @@ void Document::removeCachedMicroDataItemList(MicroDataItemList* list,
                                              const String& typeNames) {
   ASSERT(rareData());
   ASSERT(rareData()->nodeLists());
-  ASSERT_UNUSED(list, list->hasOwnCaches());
 
   NodeListsNodeData* data = rareData()->nodeLists();
 
