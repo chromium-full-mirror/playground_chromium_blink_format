@@ -30,6 +30,7 @@
 #include "FloatPoint.h"
 #include "FloatQuad.h"
 #include "IntSize.h"
+#include "LayoutTypes.h"
 #include "TransformationMatrix.h"
 #include <wtf/OwnPtr.h>
 
@@ -73,12 +74,14 @@ class TransformState {
 
   void setQuad(const FloatQuad& quad) { m_lastPlanarQuad = quad; }
 
-  void move(const IntSize& s,
+  void move(const LayoutSize& s,
             TransformAccumulation accumulate = FlattenTransform) {
     move(s.width(), s.height(), accumulate);
   }
 
-  void move(int x, int y, TransformAccumulation = FlattenTransform);
+  void move(LayoutUnit x,
+            LayoutUnit y,
+            TransformAccumulation = FlattenTransform);
   void applyTransform(const AffineTransform& transformFromContainer,
                       TransformAccumulation = FlattenTransform);
   void applyTransform(const TransformationMatrix& transformFromContainer,
