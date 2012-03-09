@@ -42,14 +42,20 @@ template <typename LayerType, typename RenderSurfaceType>
 CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::CCOcclusionTrackerBase(
     IntRect scissorRectInScreenSpace)
     : m_scissorRectInScreenSpace(scissorRectInScreenSpace),
-      m_surfaceDamageClient(0) {}
+      m_surfaceDamageClient(0),
+      m_usePaintTracking(true)  // FIXME: Remove this when paint tracking is on
+                                // for paint culling.
+{}
 
 template <typename LayerType, typename RenderSurfaceType>
 CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::CCOcclusionTrackerBase(
     IntRect scissorRectInScreenSpace,
     const DamageClientType* surfaceDamageClient)
     : m_scissorRectInScreenSpace(scissorRectInScreenSpace),
-      m_surfaceDamageClient(surfaceDamageClient) {}
+      m_surfaceDamageClient(surfaceDamageClient),
+      m_usePaintTracking(true)  // FIXME: Remove this when paint tracking is on
+                                // for paint culling.
+{}
 
 template <typename LayerType, typename RenderSurfaceType>
 void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
@@ -223,10 +229,12 @@ static inline TransformationMatrix contentToTargetSurfaceTransform(
   return transform;
 }
 
+// FIXME: Remove usePaintTracking when paint tracking is on for paint culling.
 template <typename LayerType>
 static inline Region computeOcclusionBehindLayer(
     const LayerType* layer,
-    const TransformationMatrix& transform) {
+    const TransformationMatrix& transform,
+    bool usePaintTracking) {
   Region opaqueRegion;
 
   FloatQuad unoccludedQuad =
@@ -237,8 +245,15 @@ static inline Region computeOcclusionBehindLayer(
 
   if (layer->opaque())
     opaqueRegion = enclosedIntRect(unoccludedQuad.boundingBox());
-  // FIXME: Capture opaque paints: else opaqueRegion =
-  // layer->opaqueContentsRegion(transform);
+  else if (usePaintTracking && transform.isIdentity())
+    opaqueRegion = layer->opaqueContentsRegion();
+  else if (usePaintTracking) {
+    Region contentRegion = layer->opaqueContentsRegion();
+    Vector<IntRect> contentRects = contentRegion.rects();
+    for (size_t i = 0; i < contentRects.size(); ++i)
+      opaqueRegion.unite(
+          enclosedIntRect(transform.mapRect(FloatRect(contentRects[i]))));
+  }
   return opaqueRegion;
 }
 
@@ -258,10 +273,12 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
   TransformationMatrix contentToTargetSurface =
       contentToTargetSurfaceTransform<LayerType>(layer);
 
-  m_stack.last().occlusionInScreen.unite(
-      computeOcclusionBehindLayer<LayerType>(layer, contentToScreenSpace));
-  m_stack.last().occlusionInTarget.unite(
-      computeOcclusionBehindLayer<LayerType>(layer, contentToTargetSurface));
+  // FIXME: Remove m_usePaintTracking when paint tracking is on for paint
+  // culling.
+  m_stack.last().occlusionInScreen.unite(computeOcclusionBehindLayer<LayerType>(
+      layer, contentToScreenSpace, m_usePaintTracking));
+  m_stack.last().occlusionInTarget.unite(computeOcclusionBehindLayer<LayerType>(
+      layer, contentToTargetSurface, m_usePaintTracking));
 }
 
 static inline bool testContentRectOccluded(

@@ -569,6 +569,8 @@ void CCLayerTreeHost::paintLayerContents(
       CCLayerIteratorType;
 
   CCOcclusionTracker occlusionTracker(IntRect(IntPoint(), viewportSize()));
+  occlusionTracker.setUsePaintTracking(
+      false);  // FIXME: Remove this to turn on paint tracking for paint culling
 
   CCLayerIteratorType end = CCLayerIteratorType::end(&renderSurfaceLayerList);
   for (CCLayerIteratorType it =

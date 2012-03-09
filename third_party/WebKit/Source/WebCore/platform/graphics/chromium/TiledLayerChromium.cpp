@@ -74,7 +74,6 @@ class UpdatableTile : public CCLayerTilingData::Tile {
 
   IntRect m_dirtyRect;
   IntRect m_updateRect;
-  IntRect m_opaqueRect;
   bool m_partialUpdate;
 
  private:
@@ -273,7 +272,7 @@ void TiledLayerChromium::pushPropertiesTo(CCLayerImpl* layer) {
       continue;
 
     tiledLayer->pushTileProperties(i, j, tile->managedTexture()->textureId(),
-                                   tile->m_opaqueRect);
+                                   tile->opaqueRect());
   }
   for (Vector<UpdatableTile*>::const_iterator iter = invalidTiles.begin();
        iter != invalidTiles.end(); ++iter)
@@ -541,16 +540,16 @@ void TiledLayerChromium::prepareToUpdateTiles(
       IntRect tilePaintedOpaqueRect = intersection(tileRect, paintedOpaqueRect);
       if (!tilePaintedRect.isEmpty()) {
         IntRect paintInsideTileOpaqueRect =
-            intersection(tile->m_opaqueRect, tilePaintedRect);
+            intersection(tile->opaqueRect(), tilePaintedRect);
         bool paintInsideTileOpaqueRectIsNonOpaque =
             !tilePaintedOpaqueRect.contains(paintInsideTileOpaqueRect);
         bool opaquePaintNotInsideTileOpaqueRect =
             !tilePaintedOpaqueRect.isEmpty() &&
-            !tile->m_opaqueRect.contains(tilePaintedOpaqueRect);
+            !tile->opaqueRect().contains(tilePaintedOpaqueRect);
 
         if (paintInsideTileOpaqueRectIsNonOpaque ||
             opaquePaintNotInsideTileOpaqueRect)
-          tile->m_opaqueRect = tilePaintedOpaqueRect;
+          tile->setOpaqueRect(tilePaintedOpaqueRect);
       }
 
       // sourceRect starts as a full-sized tile with border texels included.
@@ -595,6 +594,13 @@ void TiledLayerChromium::reserveTextures() {
         return;
     }
   }
+}
+
+Region TiledLayerChromium::opaqueContentsRegion() const {
+  if (m_skipsDraw)
+    return Region();
+
+  return m_tiler->opaqueRegionInLayerRect(visibleLayerRect());
 }
 
 void TiledLayerChromium::resetUpdateState() {
