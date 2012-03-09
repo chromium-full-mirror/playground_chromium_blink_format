@@ -955,7 +955,8 @@ void Node::invalidateNodeListsCacheAfterAttributeChanged(
   // This list should be sync'ed with NodeListsNodeData.
   if (attrName != classAttr
 #if ENABLE(MICRODATA)
-      && attrName != itemscopeAttr && attrName != itempropAttr
+      && attrName != itemscopeAttr && attrName != itempropAttr &&
+      attrName != itemtypeAttr
 #endif
       && attrName != nameAttr)
     return;
@@ -2194,22 +2195,6 @@ FloatPoint Node::convertFromPage(const FloatPoint& p) const {
   return p;
 }
 
-#if ENABLE(MICRODATA)
-void Node::itemTypeAttributeChanged() {
-  Node* rootNode = document();
-
-  if (!rootNode->hasRareData())
-    return;
-
-  NodeRareData* data = rootNode->rareData();
-
-  if (!data->nodeLists())
-    return;
-
-  data->nodeLists()->invalidateMicrodataItemListCaches();
-}
-#endif
-
 #ifndef NDEBUG
 
 static void appendAttributeDesc(const Node* node,
@@ -2377,19 +2362,13 @@ void NodeListsNodeData::invalidateCachesThatDependOnAttributes() {
     m_labelsNodeListCache->invalidateCache();
 
 #if ENABLE(MICRODATA)
-  invalidateMicrodataItemListCaches();
-#endif
-}
-
-#if ENABLE(MICRODATA)
-void NodeListsNodeData::invalidateMicrodataItemListCaches() {
   MicroDataItemListCache::iterator itemListCacheEnd =
       m_microDataItemListCache.end();
   for (MicroDataItemListCache::iterator it = m_microDataItemListCache.begin();
        it != itemListCacheEnd; ++it)
     it->second->invalidateCache();
-}
 #endif
+}
 
 bool NodeListsNodeData::isEmpty() const {
   if (!m_listsWithCaches.isEmpty())

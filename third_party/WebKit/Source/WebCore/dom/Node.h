@@ -686,8 +686,6 @@ class Node : public EventTarget,
   virtual EventTargetData* ensureEventTargetData();
 
 #if ENABLE(MICRODATA)
-  void itemTypeAttributeChanged();
-
   DOMSettableTokenList* itemProp();
   DOMSettableTokenList* itemRef();
   DOMSettableTokenList* itemType();
