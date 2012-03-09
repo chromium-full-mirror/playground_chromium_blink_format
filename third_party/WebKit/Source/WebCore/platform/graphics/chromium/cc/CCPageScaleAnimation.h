@@ -46,7 +46,7 @@ class CCPageScaleAnimation {
                                                  float pageScaleStart,
                                                  const IntSize& windowSize,
                                                  const IntSize& contentSize,
-                                                 double startTimeMs);
+                                                 double startTime);
 
   // The following methods initialize the animation. Call one of them
   // immediately after construction to set the final scroll and page scale.
@@ -55,26 +55,26 @@ class CCPageScaleAnimation {
   // scroll offset is in finalPageScale coordinates.
   void zoomTo(const IntSize& finalScroll,
               float finalPageScale,
-              double durationMs);
+              double duration);
 
   // Zoom based on a specified onscreen anchor, which will remain at the same
   // position on the screen throughout the animation. The anchor is in local
   // space relative to scrollStart.
   void zoomWithAnchor(const IntSize& anchor,
                       float finalPageScale,
-                      double durationMs);
+                      double duration);
 
   // Call these functions while the animation is in progress to output the
   // current state.
-  IntSize scrollOffsetAtTime(double timeMs) const;
-  float pageScaleAtTime(double timeMs) const;
-  bool isAnimationCompleteAtTime(double timeMs) const;
+  IntSize scrollOffsetAtTime(double time) const;
+  float pageScaleAtTime(double time) const;
+  bool isAnimationCompleteAtTime(double time) const;
 
   // The following methods return state which is invariant throughout the
   // course of the animation.
-  double startTimeMs() const { return m_startTimeMs; }
-  double durationMs() const { return m_durationMs; }
-  double endTimeMs() const { return m_startTimeMs + m_durationMs; }
+  double startTime() const { return m_startTime; }
+  double duration() const { return m_duration; }
+  double endTime() const { return m_startTime + m_duration; }
   const IntSize& finalScrollOffset() const { return m_scrollEnd; }
   float finalPageScale() const { return m_pageScaleEnd; }
 
@@ -83,10 +83,10 @@ class CCPageScaleAnimation {
                        float pageScaleStart,
                        const IntSize& windowSize,
                        const IntSize& contentSize,
-                       double startTimeMs);
+                       double startTime);
 
  private:
-  float progressRatioForTime(double timeMs) const;
+  float progressRatioForTime(double time) const;
   IntSize scrollOffsetAtRatio(float ratio) const;
   float pageScaleAtRatio(float ratio) const;
 
@@ -100,8 +100,8 @@ class CCPageScaleAnimation {
   IntSize m_scrollEnd;
   float m_pageScaleEnd;
 
-  double m_startTimeMs;
-  double m_durationMs;
+  double m_startTime;
+  double m_duration;
 };
 
 }  // namespace WebCore

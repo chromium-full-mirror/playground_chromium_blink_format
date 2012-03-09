@@ -50,13 +50,12 @@ const CCAnimationFinishedEvent* CCAnimationEvent::toAnimationFinishedEvent()
 }
 
 PassOwnPtr<CCAnimationStartedEvent> CCAnimationStartedEvent::create(
-    int layerId,
-    double startTime) {
-  return adoptPtr(new CCAnimationStartedEvent(layerId, startTime));
+    int layerId) {
+  return adoptPtr(new CCAnimationStartedEvent(layerId));
 }
 
-CCAnimationStartedEvent::CCAnimationStartedEvent(int layerId, double startTime)
-    : CCAnimationEvent(layerId), m_startTime(startTime) {}
+CCAnimationStartedEvent::CCAnimationStartedEvent(int layerId)
+    : CCAnimationEvent(layerId) {}
 
 CCAnimationStartedEvent::~CCAnimationStartedEvent() {}
 

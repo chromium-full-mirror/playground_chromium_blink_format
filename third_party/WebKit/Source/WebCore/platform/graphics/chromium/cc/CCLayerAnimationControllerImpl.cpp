@@ -51,15 +51,15 @@ CCLayerAnimationControllerImpl::CCLayerAnimationControllerImpl(
 
 CCLayerAnimationControllerImpl::~CCLayerAnimationControllerImpl() {}
 
-void CCLayerAnimationControllerImpl::animate(double frameBeginTimeSecs,
+void CCLayerAnimationControllerImpl::animate(double monotonicTime,
                                              CCAnimationEventsVector& events) {
-  startAnimationsWaitingForNextTick(frameBeginTimeSecs, events);
-  startAnimationsWaitingForStartTime(frameBeginTimeSecs, events);
-  startAnimationsWaitingForTargetAvailability(frameBeginTimeSecs, events);
-  resolveConflicts(frameBeginTimeSecs);
-  tickAnimations(frameBeginTimeSecs);
+  startAnimationsWaitingForNextTick(monotonicTime, events);
+  startAnimationsWaitingForStartTime(monotonicTime, events);
+  startAnimationsWaitingForTargetAvailability(monotonicTime, events);
+  resolveConflicts(monotonicTime);
+  tickAnimations(monotonicTime);
   purgeFinishedAnimations(events);
-  startAnimationsWaitingForTargetAvailability(frameBeginTimeSecs, events);
+  startAnimationsWaitingForTargetAvailability(monotonicTime, events);
 }
 
 void CCLayerAnimationControllerImpl::add(PassOwnPtr<CCActiveAnimation> anim) {
@@ -87,34 +87,36 @@ bool CCLayerAnimationControllerImpl::hasActiveAnimation() const {
 }
 
 void CCLayerAnimationControllerImpl::startAnimationsWaitingForNextTick(
-    double now,
+    double monotonicTime,
     CCAnimationEventsVector& events) {
   for (size_t i = 0; i < m_activeAnimations.size(); ++i) {
     if (m_activeAnimations[i]->runState() ==
         CCActiveAnimation::WaitingForNextTick) {
-      m_activeAnimations[i]->setRunState(CCActiveAnimation::Running, now);
-      m_activeAnimations[i]->setStartTime(now);
-      events.append(CCAnimationStartedEvent::create(m_client->id(), now));
+      m_activeAnimations[i]->setRunState(CCActiveAnimation::Running,
+                                         monotonicTime);
+      m_activeAnimations[i]->setStartTime(monotonicTime);
+      events.append(CCAnimationStartedEvent::create(m_client->id()));
     }
   }
 }
 
 void CCLayerAnimationControllerImpl::startAnimationsWaitingForStartTime(
-    double now,
+    double monotonicTime,
     CCAnimationEventsVector& events) {
   for (size_t i = 0; i < m_activeAnimations.size(); ++i) {
     if (m_activeAnimations[i]->runState() ==
             CCActiveAnimation::WaitingForStartTime &&
-        m_activeAnimations[i]->startTime() <= now) {
-      m_activeAnimations[i]->setRunState(CCActiveAnimation::Running, now);
-      events.append(CCAnimationStartedEvent::create(m_client->id(), now));
+        m_activeAnimations[i]->startTime() <= monotonicTime) {
+      m_activeAnimations[i]->setRunState(CCActiveAnimation::Running,
+                                         monotonicTime);
+      events.append(CCAnimationStartedEvent::create(m_client->id()));
     }
   }
 }
 
 void CCLayerAnimationControllerImpl::
     startAnimationsWaitingForTargetAvailability(
-        double now,
+        double monotonicTime,
         CCAnimationEventsVector& events) {
   // First collect running properties.
   TargetProperties blockedProperties;
@@ -151,14 +153,16 @@ void CCLayerAnimationControllerImpl::
       // If the intersection is null, then we are free to start the animations
       // in the group.
       if (nullIntersection) {
-        m_activeAnimations[i]->setRunState(CCActiveAnimation::Running, now);
-        m_activeAnimations[i]->setStartTime(now);
-        events.append(CCAnimationStartedEvent::create(m_client->id(), now));
+        m_activeAnimations[i]->setRunState(CCActiveAnimation::Running,
+                                           monotonicTime);
+        m_activeAnimations[i]->setStartTime(monotonicTime);
+        events.append(CCAnimationStartedEvent::create(m_client->id()));
         for (size_t j = i + 1; j < m_activeAnimations.size(); ++j) {
           if (m_activeAnimations[i]->group() ==
               m_activeAnimations[j]->group()) {
-            m_activeAnimations[j]->setRunState(CCActiveAnimation::Running, now);
-            m_activeAnimations[j]->setStartTime(now);
+            m_activeAnimations[j]->setRunState(CCActiveAnimation::Running,
+                                               monotonicTime);
+            m_activeAnimations[j]->setStartTime(monotonicTime);
           }
         }
       }
@@ -166,7 +170,7 @@ void CCLayerAnimationControllerImpl::
   }
 }
 
-void CCLayerAnimationControllerImpl::resolveConflicts(double now) {
+void CCLayerAnimationControllerImpl::resolveConflicts(double monotonicTime) {
   // Find any animations that are animating the same property and resolve the
   // confict. We could eventually blend, but for now we'll just abort the
   // previous animation (where 'previous' means: (1) has a prior start time or
@@ -180,9 +184,11 @@ void CCLayerAnimationControllerImpl::resolveConflicts(double now) {
                 m_activeAnimations[j]->targetProperty()) {
           if (m_activeAnimations[i]->startTime() >
               m_activeAnimations[j]->startTime())
-            m_activeAnimations[j]->setRunState(CCActiveAnimation::Aborted, now);
+            m_activeAnimations[j]->setRunState(CCActiveAnimation::Aborted,
+                                               monotonicTime);
           else
-            m_activeAnimations[i]->setRunState(CCActiveAnimation::Aborted, now);
+            m_activeAnimations[i]->setRunState(CCActiveAnimation::Aborted,
+                                               monotonicTime);
         }
       }
     }
@@ -216,10 +222,11 @@ void CCLayerAnimationControllerImpl::purgeFinishedAnimations(
   }
 }
 
-void CCLayerAnimationControllerImpl::tickAnimations(double now) {
+void CCLayerAnimationControllerImpl::tickAnimations(double monotonicTime) {
   for (size_t i = 0; i < m_activeAnimations.size(); ++i) {
     if (m_activeAnimations[i]->runState() == CCActiveAnimation::Running) {
-      double trimmed = m_activeAnimations[i]->trimTimeToCurrentIteration(now);
+      double trimmed =
+          m_activeAnimations[i]->trimTimeToCurrentIteration(monotonicTime);
 
       switch (m_activeAnimations[i]->targetProperty()) {
         case CCActiveAnimation::Transform: {
@@ -227,9 +234,9 @@ void CCLayerAnimationControllerImpl::tickAnimations(double now) {
               m_activeAnimations[i]->curve()->toTransformAnimationCurve();
           const TransformationMatrix matrix =
               transformAnimationCurve->getValue(trimmed, m_client->bounds());
-          if (m_activeAnimations[i]->isFinishedAt(now))
+          if (m_activeAnimations[i]->isFinishedAt(monotonicTime))
             m_activeAnimations[i]->setRunState(CCActiveAnimation::Finished,
-                                               now);
+                                               monotonicTime);
 
           m_client->setTransform(matrix);
           break;
@@ -239,9 +246,9 @@ void CCLayerAnimationControllerImpl::tickAnimations(double now) {
           const CCFloatAnimationCurve* floatAnimationCurve =
               m_activeAnimations[i]->curve()->toFloatAnimationCurve();
           const float opacity = floatAnimationCurve->getValue(trimmed);
-          if (m_activeAnimations[i]->isFinishedAt(now))
+          if (m_activeAnimations[i]->isFinishedAt(monotonicTime))
             m_activeAnimations[i]->setRunState(CCActiveAnimation::Finished,
-                                               now);
+                                               monotonicTime);
 
           m_client->setOpacity(opacity);
           break;

@@ -41,16 +41,16 @@ PassOwnPtr<CCPageScaleAnimation> CCPageScaleAnimation::create(
     float pageScaleStart,
     const IntSize& windowSize,
     const IntSize& contentSize,
-    double startTimeMs) {
-  return adoptPtr(new CCPageScaleAnimation(
-      scrollStart, pageScaleStart, windowSize, contentSize, startTimeMs));
+    double startTime) {
+  return adoptPtr(new CCPageScaleAnimation(scrollStart, pageScaleStart,
+                                           windowSize, contentSize, startTime));
 }
 
 CCPageScaleAnimation::CCPageScaleAnimation(const IntSize& scrollStart,
                                            float pageScaleStart,
                                            const IntSize& windowSize,
                                            const IntSize& contentSize,
-                                           double startTimeMs)
+                                           double startTime)
     : m_scrollStart(scrollStart),
       m_pageScaleStart(pageScaleStart),
       m_windowSize(windowSize),
@@ -58,11 +58,11 @@ CCPageScaleAnimation::CCPageScaleAnimation(const IntSize& scrollStart,
       m_anchorMode(false),
       m_scrollEnd(scrollStart),
       m_pageScaleEnd(pageScaleStart),
-      m_startTimeMs(startTimeMs) {}
+      m_startTime(startTime) {}
 
 void CCPageScaleAnimation::zoomTo(const IntSize& finalScroll,
                                   float finalPageScale,
-                                  double durationMs) {
+                                  double duration) {
   if (m_pageScaleStart != finalPageScale) {
     // For uniform-looking zooming, infer the anchor (point that remains in
     // place throughout the zoom) from the start and end rects.
@@ -88,20 +88,20 @@ void CCPageScaleAnimation::zoomTo(const IntSize& finalScroll,
 
     IntSize anchor(m_windowSize.width() * ratioX,
                    m_windowSize.height() * ratioY);
-    zoomWithAnchor(anchor, finalPageScale, durationMs);
+    zoomWithAnchor(anchor, finalPageScale, duration);
   } else {
     // If this is a pure translation, then there exists no anchor. Linearly
     // interpolate the scroll offset instead.
     m_scrollEnd = finalScroll;
     m_pageScaleEnd = finalPageScale;
-    m_durationMs = durationMs;
+    m_duration = duration;
     m_anchorMode = false;
   }
 }
 
 void CCPageScaleAnimation::zoomWithAnchor(const IntSize& anchor,
                                           float finalPageScale,
-                                          double durationMs) {
+                                          double duration) {
   m_scrollEnd = m_scrollStart + anchor;
   m_scrollEnd.scale(finalPageScale / m_pageScaleStart);
   m_scrollEnd -= anchor;
@@ -114,27 +114,27 @@ void CCPageScaleAnimation::zoomWithAnchor(const IntSize& anchor,
 
   m_anchor = anchor;
   m_pageScaleEnd = finalPageScale;
-  m_durationMs = durationMs;
+  m_duration = duration;
   m_anchorMode = true;
 }
 
-IntSize CCPageScaleAnimation::scrollOffsetAtTime(double timeMs) const {
-  return scrollOffsetAtRatio(progressRatioForTime(timeMs));
+IntSize CCPageScaleAnimation::scrollOffsetAtTime(double time) const {
+  return scrollOffsetAtRatio(progressRatioForTime(time));
 }
 
-float CCPageScaleAnimation::pageScaleAtTime(double timeMs) const {
-  return pageScaleAtRatio(progressRatioForTime(timeMs));
+float CCPageScaleAnimation::pageScaleAtTime(double time) const {
+  return pageScaleAtRatio(progressRatioForTime(time));
 }
 
-bool CCPageScaleAnimation::isAnimationCompleteAtTime(double timeMs) const {
-  return timeMs >= endTimeMs();
+bool CCPageScaleAnimation::isAnimationCompleteAtTime(double time) const {
+  return time >= endTime();
 }
 
-float CCPageScaleAnimation::progressRatioForTime(double timeMs) const {
-  if (isAnimationCompleteAtTime(timeMs))
+float CCPageScaleAnimation::progressRatioForTime(double time) const {
+  if (isAnimationCompleteAtTime(time))
     return 1;
 
-  return (timeMs - m_startTimeMs) / m_durationMs;
+  return (time - m_startTime) / m_duration;
 }
 
 IntSize CCPageScaleAnimation::scrollOffsetAtRatio(float ratio) const {

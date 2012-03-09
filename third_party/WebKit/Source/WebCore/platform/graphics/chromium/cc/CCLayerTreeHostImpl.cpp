@@ -65,7 +65,7 @@ class CCLayerTreeHostImplTimeSourceAdapter : public CCTimeSourceClient {
   }
 
   virtual void onTimerTick() {
-    m_layerTreeHostImpl->animate(monotonicallyIncreasingTime() * 1000.0);
+    m_layerTreeHostImpl->animate(monotonicallyIncreasingTime(), currentTime());
   }
 
   void setActive(bool active) {
@@ -140,16 +140,16 @@ GraphicsContext3D* CCLayerTreeHostImpl::context() {
   return m_layerRenderer ? m_layerRenderer->context() : 0;
 }
 
-void CCLayerTreeHostImpl::animate(double frameBeginTimeMs) {
-  animatePageScale(frameBeginTimeMs);
-  animateLayers(frameBeginTimeMs);
+void CCLayerTreeHostImpl::animate(double monotonicTime, double wallClockTime) {
+  animatePageScale(monotonicTime);
+  animateLayers(monotonicTime, wallClockTime);
 }
 
 void CCLayerTreeHostImpl::startPageScaleAnimation(const IntSize& targetPosition,
                                                   bool anchorPoint,
                                                   float pageScale,
-                                                  double startTimeMs,
-                                                  double durationMs) {
+                                                  double startTime,
+                                                  double duration) {
   if (!m_scrollLayerImpl)
     return;
 
@@ -161,15 +161,15 @@ void CCLayerTreeHostImpl::startPageScaleAnimation(const IntSize& targetPosition,
   scaledContentSize.scale(m_pageScaleDelta);
 
   m_pageScaleAnimation = CCPageScaleAnimation::create(
-      scrollTotal, scaleTotal, m_viewportSize, scaledContentSize, startTimeMs);
+      scrollTotal, scaleTotal, m_viewportSize, scaledContentSize, startTime);
 
   if (anchorPoint) {
     IntSize windowAnchor(targetPosition);
     windowAnchor.scale(scaleTotal / pageScale);
     windowAnchor -= scrollTotal;
-    m_pageScaleAnimation->zoomWithAnchor(windowAnchor, pageScale, durationMs);
+    m_pageScaleAnimation->zoomWithAnchor(windowAnchor, pageScale, duration);
   } else
-    m_pageScaleAnimation->zoomTo(targetPosition, pageScale, durationMs);
+    m_pageScaleAnimation->zoomTo(targetPosition, pageScale, duration);
 
   m_client->setNeedsRedrawOnImplThread();
   m_client->setNeedsCommitOnImplThread();
@@ -328,7 +328,8 @@ void CCLayerTreeHostImpl::optimizeRenderPasses(CCRenderPassList& passes) {
 
 void CCLayerTreeHostImpl::animateLayersRecursive(
     CCLayerImpl* current,
-    double frameBeginTimeSecs,
+    double monotonicTime,
+    double wallClockTime,
     CCAnimationEventsVector& events,
     bool& didAnimate,
     bool& needsAnimateLayers) {
@@ -338,7 +339,7 @@ void CCLayerTreeHostImpl::animateLayersRecursive(
       current->layerAnimationController();
 
   bool hadActiveAnimation = currentController->hasActiveAnimation();
-  currentController->animate(frameBeginTimeSecs, events);
+  currentController->animate(monotonicTime, events);
   bool startedAnimation = events.size() > 0;
 
   // We animated if we either ticked a running animation, or started a new
@@ -353,8 +354,9 @@ void CCLayerTreeHostImpl::animateLayersRecursive(
 
   for (size_t i = 0; i < current->children().size(); ++i) {
     bool childNeedsAnimateLayers = false;
-    animateLayersRecursive(current->children()[i].get(), frameBeginTimeSecs,
-                           events, didAnimate, childNeedsAnimateLayers);
+    animateLayersRecursive(current->children()[i].get(), monotonicTime,
+                           wallClockTime, events, didAnimate,
+                           childNeedsAnimateLayers);
     if (childNeedsAnimateLayers)
       subtreeNeedsAnimateLayers = true;
   }
@@ -768,28 +770,28 @@ void CCLayerTreeHostImpl::setFullRootLayerDamage() {
   }
 }
 
-void CCLayerTreeHostImpl::animatePageScale(double frameBeginTimeMs) {
+void CCLayerTreeHostImpl::animatePageScale(double monotonicTime) {
   if (!m_pageScaleAnimation)
     return;
 
   IntSize scrollTotal = toSize(m_scrollLayerImpl->scrollPosition() +
                                m_scrollLayerImpl->scrollDelta());
 
-  setPageScaleDelta(m_pageScaleAnimation->pageScaleAtTime(frameBeginTimeMs) /
+  setPageScaleDelta(m_pageScaleAnimation->pageScaleAtTime(monotonicTime) /
                     m_pageScale);
-  IntSize nextScroll =
-      m_pageScaleAnimation->scrollOffsetAtTime(frameBeginTimeMs);
+  IntSize nextScroll = m_pageScaleAnimation->scrollOffsetAtTime(monotonicTime);
   nextScroll.scale(1 / m_pageScaleDelta);
   m_scrollLayerImpl->scrollBy(nextScroll - scrollTotal);
   m_client->setNeedsRedrawOnImplThread();
 
-  if (m_pageScaleAnimation->isAnimationCompleteAtTime(frameBeginTimeMs)) {
+  if (m_pageScaleAnimation->isAnimationCompleteAtTime(monotonicTime)) {
     m_pageScaleAnimation.clear();
     m_client->setNeedsCommitOnImplThread();
   }
 }
 
-void CCLayerTreeHostImpl::animateLayers(double frameBeginTimeMs) {
+void CCLayerTreeHostImpl::animateLayers(double monotonicTime,
+                                        double wallClockTime) {
   if (!m_settings.threadedAnimationEnabled || !m_needsAnimateLayers ||
       !m_rootLayerImpl)
     return;
@@ -799,11 +801,12 @@ void CCLayerTreeHostImpl::animateLayers(double frameBeginTimeMs) {
   OwnPtr<CCAnimationEventsVector> events(adoptPtr(new CCAnimationEventsVector));
 
   bool didAnimate = false;
-  animateLayersRecursive(m_rootLayerImpl.get(), frameBeginTimeMs / 1000,
+  animateLayersRecursive(m_rootLayerImpl.get(), monotonicTime, wallClockTime,
                          *events, didAnimate, m_needsAnimateLayers);
 
   if (!events->isEmpty())
-    m_client->postAnimationEventsToMainThreadOnImplThread(events.release());
+    m_client->postAnimationEventsToMainThreadOnImplThread(events.release(),
+                                                          wallClockTime);
 
   if (didAnimate)
     m_client->setNeedsRedrawOnImplThread();

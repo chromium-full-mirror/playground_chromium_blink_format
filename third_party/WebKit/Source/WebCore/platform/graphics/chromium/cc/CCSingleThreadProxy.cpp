@@ -93,10 +93,10 @@ bool CCSingleThreadProxy::compositeAndReadback(void* pixels,
 void CCSingleThreadProxy::startPageScaleAnimation(const IntSize& targetPosition,
                                                   bool useAnchor,
                                                   float scale,
-                                                  double durationSec) {
-  m_layerTreeHostImpl->startPageScaleAnimation(
-      targetPosition, useAnchor, scale, monotonicallyIncreasingTime() * 1000.0,
-      durationSec * 1000.0);
+                                                  double duration) {
+  m_layerTreeHostImpl->startPageScaleAnimation(targetPosition, useAnchor, scale,
+                                               monotonicallyIncreasingTime(),
+                                               duration);
 }
 
 GraphicsContext3D* CCSingleThreadProxy::context() {
@@ -260,10 +260,11 @@ void CCSingleThreadProxy::stop() {
 }
 
 void CCSingleThreadProxy::postAnimationEventsToMainThreadOnImplThread(
-    PassOwnPtr<CCAnimationEventsVector> events) {
+    PassOwnPtr<CCAnimationEventsVector> events,
+    double wallClockTime) {
   ASSERT(CCProxy::isImplThread());
   DebugScopedSetMainThread main;
-  m_layerTreeHost->setAnimationEvents(events);
+  m_layerTreeHost->setAnimationEvents(events, wallClockTime);
 }
 
 // Called by the legacy scheduling path (e.g. where render_widget does the
@@ -292,8 +293,10 @@ bool CCSingleThreadProxy::doComposite() {
   ASSERT(!m_contextLost);
   {
     DebugScopedSetImplThread impl;
-    double frameDisplayTimeMs = monotonicallyIncreasingTime() * 1000.0;
-    m_layerTreeHostImpl->animate(frameDisplayTimeMs);
+    double monotonicTime = monotonicallyIncreasingTime();
+    double wallClockTime = currentTime();
+
+    m_layerTreeHostImpl->animate(monotonicTime, wallClockTime);
     m_layerTreeHostImpl->drawLayers();
   }
 

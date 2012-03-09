@@ -49,7 +49,7 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   virtual void startPageScaleAnimation(const IntSize& targetPosition,
                                        bool useAnchor,
                                        float scale,
-                                       double durationSec);
+                                       double duration);
   virtual GraphicsContext3D* context();
   virtual void finishAllRendering();
   virtual bool isStarted() const;
@@ -79,7 +79,8 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
     m_layerTreeHost->setNeedsCommit();
   }
   virtual void postAnimationEventsToMainThreadOnImplThread(
-      PassOwnPtr<CCAnimationEventsVector>);
+      PassOwnPtr<CCAnimationEventsVector>,
+      double wallClockTime);
 
   // Called by the legacy path where RenderWidget does the scheduling.
   void compositeImmediately();

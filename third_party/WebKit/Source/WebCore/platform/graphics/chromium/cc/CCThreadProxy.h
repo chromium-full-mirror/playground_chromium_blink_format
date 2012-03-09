@@ -60,7 +60,7 @@ class CCThreadProxy : public CCProxy,
   virtual void startPageScaleAnimation(const IntSize& targetPosition,
                                        bool useAnchor,
                                        float scale,
-                                       double durationSec);
+                                       double duration);
   virtual GraphicsContext3D* context();
   virtual void finishAllRendering();
   virtual bool isStarted() const;
@@ -84,7 +84,8 @@ class CCThreadProxy : public CCProxy,
   virtual void setNeedsRedrawOnImplThread();
   virtual void setNeedsCommitOnImplThread();
   virtual void postAnimationEventsToMainThreadOnImplThread(
-      PassOwnPtr<CCAnimationEventsVector>);
+      PassOwnPtr<CCAnimationEventsVector>,
+      double wallClockTime);
 
   // CCSchedulerClient implementation
   virtual bool canDraw();
@@ -105,7 +106,8 @@ class CCThreadProxy : public CCProxy,
                            PassOwnPtr<CCScrollAndScaleSet>);
   void didCommitAndDrawFrame();
   void didCompleteSwapBuffers();
-  void setAnimationEvents(PassOwnPtr<CCAnimationEventsVector>);
+  void setAnimationEvents(PassOwnPtr<CCAnimationEventsVector>,
+                          double wallClockTime);
   void beginContextRecreation();
   void tryToRecreateContext();
 

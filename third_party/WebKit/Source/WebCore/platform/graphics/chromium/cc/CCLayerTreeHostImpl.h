@@ -57,7 +57,8 @@ class CCLayerTreeHostImplClient {
   virtual void setNeedsRedrawOnImplThread() = 0;
   virtual void setNeedsCommitOnImplThread() = 0;
   virtual void postAnimationEventsToMainThreadOnImplThread(
-      PassOwnPtr<CCAnimationEventsVector>) = 0;
+      PassOwnPtr<CCAnimationEventsVector>,
+      double wallClockTime) = 0;
 };
 
 // CCLayerTreeHostImpl owns the CCLayerImpl tree as well as associated rendering
@@ -84,13 +85,13 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   virtual void startPageScaleAnimation(const IntSize& targetPosition,
                                        bool anchorPoint,
                                        float pageScale,
-                                       double startTimeMs,
-                                       double durationMs);
+                                       double startTime,
+                                       double duration);
 
   // Virtual for testing.
   virtual void beginCommit();
   virtual void commitComplete();
-  virtual void animate(double frameDisplayTimeMs);
+  virtual void animate(double monotonicTime, double wallClockTime);
   virtual void drawLayers();
 
   // LayerRendererChromiumClient implementation
@@ -159,10 +160,10 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
  protected:
   CCLayerTreeHostImpl(const CCSettings&, CCLayerTreeHostImplClient*);
 
-  void animatePageScale(double frameBeginTimeMs);
+  void animatePageScale(double monotonicTime);
 
   // Virtual for testing.
-  virtual void animateLayers(double frameBeginTimeMs);
+  virtual void animateLayers(double monotonicTime, double wallClockTime);
 
   CCLayerTreeHostImplClient* m_client;
   int m_sourceFrameNumber;
@@ -187,7 +188,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
                              CCLayerList& renderSurfaceLayerList);
   void optimizeRenderPasses(CCRenderPassList&);
   void animateLayersRecursive(CCLayerImpl*,
-                              double frameBeginTimeSecs,
+                              double monotonicTime,
+                              double wallClockTime,
                               CCAnimationEventsVector&,
                               bool& didAnimate,
                               bool& needsAnimateLayers);

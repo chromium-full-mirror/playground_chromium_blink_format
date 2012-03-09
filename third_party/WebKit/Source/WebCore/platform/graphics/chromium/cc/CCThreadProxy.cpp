@@ -140,23 +140,23 @@ void CCThreadProxy::requestReadbackOnImplThread(ReadbackRequest* request) {
 void CCThreadProxy::startPageScaleAnimation(const IntSize& targetPosition,
                                             bool useAnchor,
                                             float scale,
-                                            double durationSec) {
+                                            double duration) {
   ASSERT(CCProxy::isMainThread());
   CCProxy::implThread()->postTask(createCCThreadTask(
       this, &CCThreadProxy::requestStartPageScaleAnimationOnImplThread,
-      targetPosition, useAnchor, scale, durationSec));
+      targetPosition, useAnchor, scale, duration));
 }
 
 void CCThreadProxy::requestStartPageScaleAnimationOnImplThread(
     IntSize targetPosition,
     bool useAnchor,
     float scale,
-    double durationSec) {
+    double duration) {
   ASSERT(CCProxy::isImplThread());
   if (m_layerTreeHostImpl)
     m_layerTreeHostImpl->startPageScaleAnimation(
-        targetPosition, useAnchor, scale,
-        monotonicallyIncreasingTime() * 1000.0, durationSec * 1000.0);
+        targetPosition, useAnchor, scale, monotonicallyIncreasingTime(),
+        duration);
 }
 
 GraphicsContext3D* CCThreadProxy::context() {
@@ -310,12 +310,13 @@ void CCThreadProxy::setNeedsCommitOnImplThread() {
 }
 
 void CCThreadProxy::postAnimationEventsToMainThreadOnImplThread(
-    PassOwnPtr<CCAnimationEventsVector> events) {
+    PassOwnPtr<CCAnimationEventsVector> events,
+    double wallClockTime) {
   ASSERT(isImplThread());
   TRACE_EVENT("CCThreadProxy::postAnimationEventsToMainThreadOnImplThread",
               this, 0);
-  m_mainThreadProxy->postTask(
-      createCCThreadTask(this, &CCThreadProxy::setAnimationEvents, events));
+  m_mainThreadProxy->postTask(createCCThreadTask(
+      this, &CCThreadProxy::setAnimationEvents, events, wallClockTime));
 }
 
 void CCThreadProxy::setNeedsRedraw() {
@@ -592,10 +593,11 @@ void CCThreadProxy::scheduledActionDrawAndSwap() {
     return;
 
   // FIXME: compute the frame display time more intelligently
-  double frameDisplayTimeMs = monotonicallyIncreasingTime() * 1000.0;
+  double monotonicTime = monotonicallyIncreasingTime();
+  double wallClockTime = currentTime();
 
-  m_inputHandlerOnImplThread->willDraw(frameDisplayTimeMs);
-  m_layerTreeHostImpl->animate(frameDisplayTimeMs);
+  m_inputHandlerOnImplThread->willDraw(monotonicTime);
+  m_layerTreeHostImpl->animate(monotonicTime, wallClockTime);
   m_layerTreeHostImpl->drawLayers();
 
   // Check for a pending compositeAndReadback.
@@ -640,12 +642,13 @@ void CCThreadProxy::didCompleteSwapBuffers() {
 }
 
 void CCThreadProxy::setAnimationEvents(
-    PassOwnPtr<CCAnimationEventsVector> events) {
+    PassOwnPtr<CCAnimationEventsVector> events,
+    double wallClockTime) {
   TRACE_EVENT0("cc", "CCThreadProxy::setAnimationEvents");
   ASSERT(isMainThread());
   if (!m_layerTreeHost)
     return;
-  m_layerTreeHost->setAnimationEvents(events);
+  m_layerTreeHost->setAnimationEvents(events, wallClockTime);
 }
 
 class CCThreadProxyContextRecreationTimer : public CCTimer, CCTimerClient {

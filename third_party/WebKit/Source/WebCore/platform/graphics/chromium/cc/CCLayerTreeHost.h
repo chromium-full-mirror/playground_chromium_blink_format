@@ -183,7 +183,8 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   virtual void setNeedsCommit();
   void setNeedsRedraw();
 
-  void setAnimationEvents(PassOwnPtr<CCAnimationEventsVector>);
+  void setAnimationEvents(PassOwnPtr<CCAnimationEventsVector>,
+                          double wallClockTime);
 
   LayerChromium* rootLayer() { return m_rootLayer.get(); }
   const LayerChromium* rootLayer() const { return m_rootLayer.get(); }
@@ -240,7 +241,8 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   void clearPendingUpdate();
 
   void setAnimationEventsRecursive(const CCAnimationEventsVector&,
-                                   LayerChromium*);
+                                   LayerChromium*,
+                                   double wallClockTime);
 
   int m_compositorIdentifier;
 

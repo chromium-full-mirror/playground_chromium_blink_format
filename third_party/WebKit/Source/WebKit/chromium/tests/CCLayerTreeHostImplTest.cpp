@@ -56,7 +56,8 @@ class CCLayerTreeHostImplTest : public testing::Test,
   virtual void setNeedsRedrawOnImplThread() { m_didRequestRedraw = true; }
   virtual void setNeedsCommitOnImplThread() { m_didRequestCommit = true; }
   virtual void postAnimationEventsToMainThreadOnImplThread(
-      PassOwnPtr<CCAnimationEventsVector>) {}
+      PassOwnPtr<CCAnimationEventsVector>,
+      double wallClockTime) {}
 
   static void expectClearedScrollDeltasRecursive(CCLayerImpl* layer) {
     ASSERT_EQ(layer->scrollDelta(), IntSize());
@@ -369,8 +370,10 @@ TEST_F(CCLayerTreeHostImplTest, pageScaleAnimation) {
   ASSERT(scrollLayer);
 
   const float minPageScale = 0.5, maxPageScale = 4;
-  const double startTimeMs = 1000;
-  const double durationMs = 100;
+  const double startTime = 1;
+  const double duration = 0.1;
+  const double halfwayThroughAnimation = startTime + duration / 2;
+  const double endTime = startTime + duration;
 
   // Non-anchor zoom-in
   {
@@ -378,11 +381,11 @@ TEST_F(CCLayerTreeHostImplTest, pageScaleAnimation) {
     scrollLayer->setPageScaleDelta(1);
     scrollLayer->setScrollPosition(IntPoint(50, 50));
 
-    m_hostImpl->startPageScaleAnimation(IntSize(0, 0), false, 2, startTimeMs,
-                                        durationMs);
-    m_hostImpl->animate(startTimeMs + durationMs / 2);
+    m_hostImpl->startPageScaleAnimation(IntSize(0, 0), false, 2, startTime,
+                                        duration);
+    m_hostImpl->animate(halfwayThroughAnimation, halfwayThroughAnimation);
     EXPECT_TRUE(m_didRequestRedraw);
-    m_hostImpl->animate(startTimeMs + durationMs);
+    m_hostImpl->animate(endTime, endTime);
     EXPECT_TRUE(m_didRequestCommit);
 
     OwnPtr<CCScrollAndScaleSet> scrollInfo = m_hostImpl->processScrollDeltas();
@@ -397,8 +400,8 @@ TEST_F(CCLayerTreeHostImplTest, pageScaleAnimation) {
     scrollLayer->setScrollPosition(IntPoint(50, 50));
 
     m_hostImpl->startPageScaleAnimation(IntSize(25, 25), true, minPageScale,
-                                        startTimeMs, durationMs);
-    m_hostImpl->animate(startTimeMs + durationMs);
+                                        startTime, duration);
+    m_hostImpl->animate(endTime, endTime);
     EXPECT_TRUE(m_didRequestRedraw);
     EXPECT_TRUE(m_didRequestCommit);
 
