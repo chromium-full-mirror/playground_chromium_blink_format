@@ -395,7 +395,6 @@ static void willRemoveChild(Node* child) {
   // update auxiliary doc info (e.g. iterators) to note that node is being
   // removed
   child->document()->nodeWillBeRemoved(child);
-  child->document()->incDOMTreeVersion();
 
   // fire removed from document mutation events.
   dispatchChildRemovalEvents(child);
@@ -404,7 +403,6 @@ static void willRemoveChild(Node* child) {
 
 static void willRemoveChildren(ContainerNode* container) {
   container->document()->nodeChildrenWillBeRemoved(container);
-  container->document()->incDOMTreeVersion();
 
   NodeVector children;
   collectNodes(container, children);
@@ -702,7 +700,6 @@ void ContainerNode::parserAddChild(PassRefPtr<Node> newChild) {
   allowEventDispatch();
 
   // FIXME: Why doesn't this use notifyChildInserted(newChild) instead?
-  document()->incDOMTreeVersion();
   if (inDocument())
     newChild->insertedIntoDocument();
   childrenChanged(true, last, 0, 1);
@@ -850,6 +847,7 @@ void ContainerNode::childrenChanged(bool changedByParser,
                                     Node*,
                                     Node*,
                                     int childCountDelta) {
+  document()->incDOMTreeVersion();
   if (!changedByParser && childCountDelta)
     document()->updateRangesAfterChildrenChanged(this);
   invalidateNodeListsCacheAfterChildrenChanged();
@@ -1114,8 +1112,6 @@ static void notifyChildInserted(Node* child) {
     c->insertedIntoDocument();
   else if (c->isContainerNode())
     toContainerNode(c.get())->insertedIntoTree(true);
-
-  document->incDOMTreeVersion();
 }
 
 static void dispatchChildInsertionEvents(Node* child) {
