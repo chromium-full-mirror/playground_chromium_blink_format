@@ -288,7 +288,7 @@ class ScriptExecutable : public ExecutableBase {
                    bool isInStrictContext)
       : ExecutableBase(globalData, structure, NUM_PARAMETERS_NOT_COMPILED),
         m_source(source),
-        m_features(isInStrictContext ? StrictModeFeature : 0) {}
+        m_scopeFlags(isInStrictContext ? StrictModeFlag : NoScopeFlags) {}
 
   ScriptExecutable(Structure* structure,
                    ExecState* exec,
@@ -298,7 +298,7 @@ class ScriptExecutable : public ExecutableBase {
                        structure,
                        NUM_PARAMETERS_NOT_COMPILED),
         m_source(source),
-        m_features(isInStrictContext ? StrictModeFeature : 0) {}
+        m_scopeFlags(isInStrictContext ? StrictModeFlag : NoScopeFlags) {}
 
 #if ENABLE(JIT)
   static void destroy(JSCell*);
@@ -310,13 +310,13 @@ class ScriptExecutable : public ExecutableBase {
   int lineNo() const { return m_firstLine; }
   int lastLine() const { return m_lastLine; }
 
-  bool usesEval() const { return m_features & EvalFeature; }
-  bool usesArguments() const { return m_features & ArgumentsFeature; }
+  bool usesEval() const { return m_scopeFlags & UsesEvalFlag; }
+  bool usesArguments() const { return m_scopeFlags & UsesArgumentsFlag; }
   bool needsActivation() const {
     return m_hasCapturedVariables ||
-           m_features & (EvalFeature | WithFeature | CatchFeature);
+           m_scopeFlags & (UsesEvalFlag | UsesWithFlag | UsesCatchFlag);
   }
-  bool isStrictMode() const { return m_features & StrictModeFeature; }
+  bool isStrictMode() const { return m_scopeFlags & StrictModeFlag; }
 
   void unlinkCalls();
 
@@ -331,18 +331,18 @@ class ScriptExecutable : public ExecutableBase {
 #endif
   }
 
-  void recordParse(CodeFeatures features,
+  void recordParse(ScopeFlags scopeFlags,
                    bool hasCapturedVariables,
                    int firstLine,
                    int lastLine) {
-    m_features = features;
+    m_scopeFlags = scopeFlags;
     m_hasCapturedVariables = hasCapturedVariables;
     m_firstLine = firstLine;
     m_lastLine = lastLine;
   }
 
   SourceCode m_source;
-  CodeFeatures m_features;
+  ScopeFlags m_scopeFlags;
   bool m_hasCapturedVariables;
   int m_firstLine;
   int m_lastLine;

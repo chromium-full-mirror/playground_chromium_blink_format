@@ -66,11 +66,12 @@ Parser<LexerType>::Parser(JSGlobalData* globalData,
   m_lexer->setCode(source, m_arena);
 
   m_functionCache = source.provider()->cache();
-  ScopeRef scope = pushScope();
-  if (parserMode == JSParseFunctionCode)
-    scope->setIsFunction();
+  ScopeFlags scopeFlags = NoScopeFlags;
   if (strictness == JSParseStrict)
-    scope->setStrictMode();
+    scopeFlags |= StrictModeFlag;
+  if (parserMode == JSParseFunctionCode)
+    scopeFlags |= FunctionModeFlag;
+  ScopeRef scope = pushScope(scopeFlags);
   if (parameters) {
     for (unsigned i = 0; i < parameters->size(); i++)
       scope->declareParameter(&parameters->at(i));
@@ -100,11 +101,7 @@ UString Parser<LexerType>::parseInner() {
 
   IdentifierSet capturedVariables;
   scope->getCapturedVariables(capturedVariables);
-  CodeFeatures features = context.features();
-  if (scope->strictMode())
-    features |= StrictModeFeature;
-  if (scope->shadowsArguments())
-    features |= ShadowsArgumentsFeature;
+  ScopeFlags scopeFlags = scope->modeFlags() | scope->usesFlags();
   unsigned functionCacheSize =
       m_functionCache ? m_functionCache->byteSize() : 0;
   if (functionCacheSize != oldFunctionCacheSize)
@@ -112,7 +109,7 @@ UString Parser<LexerType>::parseInner() {
                                                       oldFunctionCacheSize);
 
   didFinishParsing(sourceElements, context.varDeclarations(),
-                   context.funcDeclarations(), features, m_lastLine,
+                   context.funcDeclarations(), scopeFlags, m_lastLine,
                    context.numConstants(), capturedVariables);
 
   return parseError;
@@ -123,7 +120,7 @@ void Parser<LexerType>::didFinishParsing(
     SourceElements* sourceElements,
     ParserArenaData<DeclarationStacks::VarStack>* varStack,
     ParserArenaData<DeclarationStacks::FunctionStack>* funcStack,
-    CodeFeatures features,
+    ScopeFlags scopeFlags,
     int lastLine,
     int numConstants,
     IdentifierSet& capturedVars) {
@@ -131,7 +128,7 @@ void Parser<LexerType>::didFinishParsing(
   m_varDeclarations = varStack;
   m_funcDeclarations = funcStack;
   m_capturedVariables.swap(capturedVars);
-  m_features = features;
+  m_scopeFlags = scopeFlags;
   m_lastLine = lastLine;
   m_numConstants = numConstants;
 }
@@ -163,7 +160,7 @@ TreeSourceElements Parser<LexerType>::parseSourceElements(
         if (!hasSetStrict &&
             directiveLiteralLength == lengthOfUseStrictLiteral &&
             m_globalData->propertyNames->useStrictIdentifier == *directive) {
-          setStrictMode();
+          currentScope()->setFlags(StrictModeFlag);
           hasSetStrict = true;
           failIfFalse(isValidStrictMode());
           m_lexer->setOffset(startOffset);
@@ -285,6 +282,8 @@ TreeExpression Parser<LexerType>::parseVarDeclarationList(
     failIfFalseIfStrictWithNameAndMessage(declareVariable(name),
                                           "Cannot declare a variable named",
                                           name->impl(), "in strict mode.");
+    if (m_globalData->propertyNames->arguments == *name)
+      currentScope()->setFlags(UsesArgumentsFlag);
     context.addVar(name, (hasInitializer || (!m_allowsIn && match(INTOKEN)))
                              ? DeclarationStacks::HasInitializer
                              : 0);
@@ -326,6 +325,8 @@ TreeConstDeclList Parser<LexerType>::parseConstDeclarationList(
     next();
     bool hasInitializer = match(EQUAL);
     declareVariable(name);
+    if (m_globalData->propertyNames->arguments == *name)
+      currentScope()->setFlags(UsesArgumentsFlag);
     context.addVar(
         name, DeclarationStacks::IsConstant |
                   (hasInitializer ? DeclarationStacks::HasInitializer : 0));
@@ -574,7 +575,7 @@ TreeStatement Parser<LexerType>::parseWithStatement(TreeBuilder& context) {
   ASSERT(match(WITH));
   failIfTrueWithMessage(strictMode(),
                         "'with' statements are not valid in strict mode");
-  currentScope()->setNeedsFullActivation();
+  currentScope()->setFlags(UsesWithFlag);
   int startLine = tokenLine();
   next();
   consumeOrFail(OPENPAREN);
@@ -589,6 +590,7 @@ TreeStatement Parser<LexerType>::parseWithStatement(TreeBuilder& context) {
   TreeStatement statement = parseStatement(context, unused);
   failIfFalse(statement);
 
+  currentScope()->setFlags(UsesWithFlag);
   return context.createWithStatement(m_lexer->lastLineNumber(), expr, statement,
                                      start, end, startLine, endLine);
 }
@@ -682,17 +684,17 @@ TreeStatement Parser<LexerType>::parseTryStatement(TreeBuilder& context) {
   int lastLine = m_lastLine;
 
   if (match(CATCH)) {
-    currentScope()->setNeedsFullActivation();
+    currentScope()->setFlags(UsesCatchFlag);
     next();
     consumeOrFail(OPENPAREN);
     matchOrFail(IDENT);
     ident = m_token.m_data.ident;
     next();
-    AutoPopScopeRef catchScope(this, pushScope());
+    AutoPopScopeRef catchScope(this, pushScope(currentScope()->modeFlags()));
     failIfFalseIfStrictWithNameAndMessage(declareVariable(ident),
                                           "Cannot declare a variable named",
                                           ident->impl(), "in strict mode");
-    catchScope->preventNewDecls();
+    currentScope()->setFlags(BlockScopeFlag | UsesCatchFlag);
     consumeOrFail(CLOSEPAREN);
     matchOrFail(OPENBRACE);
     catchBlock = parseBlockStatement(context);
@@ -848,7 +850,8 @@ template <typename LexerType>
 template <class TreeBuilder>
 TreeFunctionBody Parser<LexerType>::parseFunctionBody(TreeBuilder& context) {
   if (match(CLOSEBRACE))
-    return context.createFunctionBody(m_lexer->lastLineNumber(), strictMode());
+    return context.createFunctionBody(m_lexer->lastLineNumber(),
+                                      currentScope()->modeFlags());
   DepthManager statementDepth(&m_statementDepth);
   m_statementDepth = 0;
   typename TreeBuilder::FunctionBodyBuilder bodyBuilder(
@@ -868,8 +871,8 @@ bool Parser<LexerType>::parseFunctionInfo(TreeBuilder& context,
                                           int& openBracePos,
                                           int& closeBracePos,
                                           int& bodyStartLine) {
-  AutoPopScopeRef functionScope(this, pushScope());
-  functionScope->setIsFunction();
+  AutoPopScopeRef functionScope(
+      this, pushScope(currentScope()->modeFlags() | FunctionModeFlag));
   if (match(IDENT)) {
     name = m_token.m_data.ident;
     next();
@@ -896,9 +899,9 @@ bool Parser<LexerType>::parseFunctionInfo(TreeBuilder& context,
               : 0) {
     // If we're in a strict context, the cached function info must say it was
     // strict too.
-    ASSERT(!strictMode() || cachedInfo->strictMode);
+    ASSERT(!strictMode() || (cachedInfo->scopeFlags & StrictModeFlag));
     body = context.createFunctionBody(m_lexer->lastLineNumber(),
-                                      cachedInfo->strictMode);
+                                      cachedInfo->scopeFlags);
 
     functionScope->restoreFunctionInfo(cachedInfo);
     failIfFalse(popScope(functionScope, TreeBuilder::NeedsFreeVariableInfo));
@@ -968,6 +971,8 @@ TreeStatement Parser<LexerType>::parseFunctionDeclaration(
       bodyStartLine)));
   failIfFalse(name);
   failIfFalseIfStrict(declareVariable(name));
+  if (*name == m_globalData->propertyNames->arguments)
+    currentScope()->setFlags(UsesArgumentsFlag);
   return context.createFuncDeclStatement(
       m_lexer->lastLineNumber(), name, body, parameters, openBracePos,
       closeBracePos, bodyStartLine, m_lastLine);
@@ -1591,14 +1596,18 @@ TreeExpression Parser<LexerType>::parsePrimaryExpression(TreeBuilder& context) {
     }
     case THISTOKEN: {
       next();
+      currentScope()->setFlags(UsesThisFlag);
       return context.thisExpr(m_lexer->lastLineNumber());
     }
     case IDENT: {
       int start = tokenStart();
       const Identifier* ident = m_token.m_data.ident;
       next();
-      currentScope()->useVariable(ident,
-                                  m_globalData->propertyNames->eval == *ident);
+      if (m_globalData->propertyNames->eval == *ident)
+        currentScope()->setFlags(UsesEvalFlag);
+      else if (m_globalData->propertyNames->arguments == *ident)
+        currentScope()->setFlags(UsesArgumentsFlag);
+      currentScope()->useVariable(ident);
       m_lastIdentifier = ident;
       return context.createResolve(m_lexer->lastLineNumber(), ident, start);
     }

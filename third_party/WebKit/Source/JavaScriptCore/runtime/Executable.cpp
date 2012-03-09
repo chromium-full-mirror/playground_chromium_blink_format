@@ -254,7 +254,7 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
       ASSERT(exception);
       return exception;
     }
-    recordParse(evalNode->features(), evalNode->hasCapturedVariables(),
+    recordParse(evalNode->scopeFlags(), evalNode->hasCapturedVariables(),
                 evalNode->lineNo(), evalNode->lastLine());
 
     JSGlobalObject* globalObject = scopeChainNode->globalObject.get();
@@ -404,7 +404,7 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
       ASSERT(exception);
       return exception;
     }
-    recordParse(programNode->features(), programNode->hasCapturedVariables(),
+    recordParse(programNode->scopeFlags(), programNode->hasCapturedVariables(),
                 programNode->lineNo(), programNode->lastLine());
 
     JSGlobalObject* globalObject = scopeChainNode->globalObject.get();
@@ -584,7 +584,7 @@ PassOwnPtr<FunctionCodeBlock> FunctionExecutable::produceCodeBlockFor(
   if (m_forceUsesArguments)
     body->setUsesArguments();
   body->finishParsing(m_parameters, m_name);
-  recordParse(body->features(), body->hasCapturedVariables(), body->lineNo(),
+  recordParse(body->scopeFlags(), body->hasCapturedVariables(), body->lineNo(),
               body->lastLine());
 
   OwnPtr<FunctionCodeBlock> result;
