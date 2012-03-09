@@ -37,14 +37,16 @@ RenderTextFragment::RenderTextFragment(Node* node,
                      : PassRefPtr<StringImpl>(0)),
       m_start(startOffset),
       m_end(length),
-      m_firstLetter(0) {}
+      m_firstLetter(0),
+      m_allowFragmentReset(true) {}
 
 RenderTextFragment::RenderTextFragment(Node* node, StringImpl* str)
     : RenderText(node, str),
       m_start(0),
       m_end(str ? str->length() : 0),
       m_contentString(str),
-      m_firstLetter(0) {}
+      m_firstLetter(0),
+      m_allowFragmentReset(true) {}
 
 RenderTextFragment::~RenderTextFragment() {}
 
@@ -59,7 +61,9 @@ PassRefPtr<StringImpl> RenderTextFragment::originalText() const {
 
 void RenderTextFragment::styleDidChange(StyleDifference diff,
                                         const RenderStyle* oldStyle) {
+  m_allowFragmentReset = false;
   RenderText::styleDidChange(diff, oldStyle);
+  m_allowFragmentReset = true;
 
   if (RenderBlock* block = blockForAccompanyingFirstLetter()) {
     block->style()->removeCachedPseudoStyle(FIRST_LETTER);
@@ -75,15 +79,18 @@ void RenderTextFragment::willBeDestroyed() {
 
 void RenderTextFragment::setTextInternal(PassRefPtr<StringImpl> text) {
   RenderText::setTextInternal(text);
-  if (m_firstLetter) {
-    ASSERT(!m_contentString);
-    m_firstLetter->destroy();
-    m_firstLetter = 0;
+
+  if (m_allowFragmentReset) {
     m_start = 0;
     m_end = textLength();
-    if (Node* t = node()) {
-      ASSERT(!t->renderer());
-      t->setRenderer(this);
+    if (m_firstLetter) {
+      ASSERT(!m_contentString);
+      m_firstLetter->destroy();
+      m_firstLetter = 0;
+      if (Node* t = node()) {
+        ASSERT(!t->renderer());
+        t->setRenderer(this);
+      }
     }
   }
 }
