@@ -68,6 +68,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   void setValue(const String&);
 
   HTMLOptionsCollection* options();
+  HTMLCollection* selectedOptions();
 
   void optionElementChildrenChanged();
 
@@ -189,6 +190,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
                                int childCountDelta = 0);
 
   OwnPtr<HTMLOptionsCollection> m_optionsCollection;
+  OwnPtr<HTMLCollection> m_selectedOptionsCollection;
 
   // m_listItems contains HTMLOptionElement, HTMLOptGroupElement, and
   // HTMLHRElement objects.
