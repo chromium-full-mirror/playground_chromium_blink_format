@@ -39,7 +39,7 @@
 namespace WebCore {
 
 class KURL;
-class NotificationPresenter;
+class NotificationClient;
 class WorkerContext;
 class WorkerLoaderProxy;
 class WorkerReportingProxy;
@@ -68,11 +68,9 @@ class WorkerThread : public RefCounted<WorkerThread> {
   static unsigned workerThreadCount();
 
 #if ENABLE(NOTIFICATIONS)
-  NotificationPresenter* getNotificationPresenter() {
-    return m_notificationPresenter;
-  }
-  void setNotificationPresenter(NotificationPresenter* presenter) {
-    m_notificationPresenter = presenter;
+  NotificationClient* getNotificationClient() { return m_notificationClient; }
+  void setNotificationClient(NotificationClient* client) {
+    m_notificationClient = client;
   }
 #endif
 
@@ -116,7 +114,7 @@ class WorkerThread : public RefCounted<WorkerThread> {
   OwnPtr<WorkerThreadStartupData> m_startupData;
 
 #if ENABLE(NOTIFICATIONS)
-  NotificationPresenter* m_notificationPresenter;
+  NotificationClient* m_notificationClient;
 #endif
 
   // Track the number of WorkerThread instances for use in layout tests.

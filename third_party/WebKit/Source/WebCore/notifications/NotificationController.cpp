@@ -28,13 +28,13 @@
 
 #if ENABLE(NOTIFICATIONS)
 
-#include "NotificationPresenter.h"
+#include "NotificationClient.h"
 #include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
 NotificationController::NotificationController(Page* page,
-                                               NotificationPresenter* client)
+                                               NotificationClient* client)
     : m_page(page), m_client(client) {}
 
 NotificationController::~NotificationController() {
@@ -44,11 +44,11 @@ NotificationController::~NotificationController() {
 
 PassOwnPtr<NotificationController> NotificationController::create(
     Page* page,
-    NotificationPresenter* client) {
+    NotificationClient* client) {
   return adoptPtr(new NotificationController(page, client));
 }
 
-NotificationPresenter* NotificationController::clientFrom(Page* page) {
+NotificationClient* NotificationController::clientFrom(Page* page) {
   if (NotificationController* controller = NotificationController::from(page))
     return controller->client();
   return 0;
@@ -59,7 +59,7 @@ const AtomicString& NotificationController::supplementName() {
   return name;
 }
 
-void provideNotification(Page* page, NotificationPresenter* client) {
+void provideNotification(Page* page, NotificationClient* client) {
   NotificationController::provideTo(
       page, NotificationController::supplementName(),
       NotificationController::create(page, client));

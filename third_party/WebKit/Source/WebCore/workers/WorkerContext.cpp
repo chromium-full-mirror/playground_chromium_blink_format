@@ -315,7 +315,7 @@ void WorkerContext::addMessageToWorkerConsole(
 NotificationCenter* WorkerContext::webkitNotifications() const {
   if (!m_notifications)
     m_notifications = NotificationCenter::create(
-        scriptExecutionContext(), m_thread->getNotificationPresenter());
+        scriptExecutionContext(), m_thread->getNotificationClient());
   return m_notifications.get();
 }
 #endif

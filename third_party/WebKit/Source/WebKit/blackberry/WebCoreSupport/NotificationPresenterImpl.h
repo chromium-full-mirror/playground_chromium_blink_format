@@ -21,7 +21,7 @@
 
 #if ENABLE(NOTIFICATIONS)
 #include <NotificationAckListener.h>
-#include <NotificationPresenter.h>
+#include <NotificationClient.h>
 #include <NotificationPresenterBlackBerry.h>
 #include <string>
 #include <wtf/HashMap.h>
@@ -32,10 +32,10 @@
 namespace WebCore {
 
 class NotificationPresenterImpl
-    : public WebCore::NotificationPresenter,
+    : public WebCore::NotificationClient,
       public BlackBerry::Platform::NotificationAckListener {
  public:
-  static NotificationPresenter* instance();
+  static NotificationClient* instance();
   virtual ~NotificationPresenterImpl();
 
   // Requests that a notification be shown.

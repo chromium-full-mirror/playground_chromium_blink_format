@@ -45,18 +45,18 @@
 
 namespace WebCore {
 
-class NotificationPresenter;
+class NotificationClient;
 class VoidCallback;
 
 class NotificationCenter : public RefCounted<NotificationCenter>,
                            public ActiveDOMObject {
  public:
   static PassRefPtr<NotificationCenter> create(ScriptExecutionContext*,
-                                               NotificationPresenter*);
+                                               NotificationClient*);
 
   PassRefPtr<Notification> createHTMLNotification(const String& URI,
                                                   ExceptionCode& ec) {
-    if (!presenter()) {
+    if (!client()) {
       ec = INVALID_STATE_ERR;
       return 0;
     }
@@ -72,7 +72,7 @@ class NotificationCenter : public RefCounted<NotificationCenter>,
                                               const String& title,
                                               const String& body,
                                               ExceptionCode& ec) {
-    if (!presenter()) {
+    if (!client()) {
       ec = INVALID_STATE_ERR;
       return 0;
     }
@@ -83,7 +83,7 @@ class NotificationCenter : public RefCounted<NotificationCenter>,
     return Notification::create(contents, scriptExecutionContext(), ec, this);
   }
 
-  NotificationPresenter* presenter() const { return m_notificationPresenter; }
+  NotificationClient* client() const { return m_client; }
 
   int checkPermission();
   void requestPermission(PassRefPtr<VoidCallback>);
@@ -91,9 +91,9 @@ class NotificationCenter : public RefCounted<NotificationCenter>,
   void disconnectFrame();
 
  private:
-  NotificationCenter(ScriptExecutionContext*, NotificationPresenter*);
+  NotificationCenter(ScriptExecutionContext*, NotificationClient*);
 
-  NotificationPresenter* m_notificationPresenter;
+  NotificationClient* m_client;
 };
 
 }  // namespace WebCore

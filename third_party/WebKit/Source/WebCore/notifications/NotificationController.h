@@ -34,7 +34,7 @@
 
 namespace WebCore {
 
-class NotificationPresenter;
+class NotificationClient;
 
 class NotificationController : public Supplement<Page> {
   WTF_MAKE_NONCOPYABLE(NotificationController);
@@ -42,22 +42,21 @@ class NotificationController : public Supplement<Page> {
  public:
   ~NotificationController();
 
-  static PassOwnPtr<NotificationController> create(Page*,
-                                                   NotificationPresenter*);
+  static PassOwnPtr<NotificationController> create(Page*, NotificationClient*);
   static const AtomicString& supplementName();
   static NotificationController* from(Page* page) {
     return static_cast<NotificationController*>(
         Supplement<Page>::from(page, supplementName()));
   }
-  static NotificationPresenter* clientFrom(Page*);
+  static NotificationClient* clientFrom(Page*);
 
-  NotificationPresenter* client() { return m_client; }
+  NotificationClient* client() { return m_client; }
 
  private:
-  NotificationController(Page*, NotificationPresenter*);
+  NotificationController(Page*, NotificationClient*);
 
   Page* m_page;
-  NotificationPresenter* m_client;
+  NotificationClient* m_client;
 };
 
 }  // namespace WebCore

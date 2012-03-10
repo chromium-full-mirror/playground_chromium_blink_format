@@ -181,8 +181,8 @@ class WebChromeClient : public WebCore::ChromeClient {
 #endif
 
 #if ENABLE(NOTIFICATIONS)
-  virtual WebCore::NotificationPresenter* notificationPresenter() const {
-    return reinterpret_cast<WebCore::NotificationPresenter*>(
+  virtual WebCore::NotificationClient* notificationPresenter() const {
+    return reinterpret_cast<WebCore::NotificationClient*>(
         m_notificationsDelegate.get());
   }
 #endif

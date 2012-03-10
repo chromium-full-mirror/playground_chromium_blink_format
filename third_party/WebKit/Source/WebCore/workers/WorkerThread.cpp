@@ -129,7 +129,7 @@ WorkerThread::WorkerThread(
                                                     contentSecurityPolicyType))
 #if ENABLE(NOTIFICATIONS)
       ,
-      m_notificationPresenter(0)
+      m_notificationClient(0)
 #endif
 {
   MutexLocker lock(threadCountMutex());

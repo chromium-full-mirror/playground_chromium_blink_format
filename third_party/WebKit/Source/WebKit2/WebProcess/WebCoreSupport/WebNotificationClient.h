@@ -28,7 +28,7 @@
 
 #if ENABLE(NOTIFICATIONS)
 
-#include <WebCore/NotificationPresenter.h>
+#include <WebCore/NotificationClient.h>
 
 namespace WebCore {
 class ScriptExecutionContext;
@@ -39,7 +39,7 @@ namespace WebKit {
 
 class WebPage;
 
-class WebNotificationClient : public WebCore::NotificationPresenter {
+class WebNotificationClient : public WebCore::NotificationClient {
  public:
   WebNotificationClient(WebPage*);
   virtual ~WebNotificationClient();
@@ -54,7 +54,7 @@ class WebNotificationClient : public WebCore::NotificationPresenter {
                                  PassRefPtr<WebCore::VoidCallback>) OVERRIDE;
   virtual void cancelRequestsForPermission(
       WebCore::ScriptExecutionContext*) OVERRIDE;
-  virtual NotificationPresenter::Permission checkPermission(
+  virtual NotificationClient::Permission checkPermission(
       WebCore::ScriptExecutionContext*) OVERRIDE;
 
   WebPage* m_page;

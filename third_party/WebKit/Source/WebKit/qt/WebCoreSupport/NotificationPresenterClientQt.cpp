@@ -350,11 +350,10 @@ void NotificationPresenterClientQt::requestPermission(
   }
 }
 
-NotificationPresenter::Permission
-NotificationPresenterClientQt::checkPermission(
+NotificationClient::Permission NotificationPresenterClientQt::checkPermission(
     ScriptExecutionContext* context) {
   return m_cachedPermissions.value(context,
-                                   NotificationPresenter::PermissionNotAllowed);
+                                   NotificationClient::PermissionNotAllowed);
 }
 
 void NotificationPresenterClientQt::cancelRequestsForPermission(
@@ -384,7 +383,7 @@ void NotificationPresenterClientQt::cancelRequestsForPermission(
 
 void NotificationPresenterClientQt::allowNotificationForFrame(Frame* frame) {
   m_cachedPermissions.insert(frame->document(),
-                             NotificationPresenter::PermissionAllowed);
+                             NotificationClient::PermissionAllowed);
 
   QHash<ScriptExecutionContext*, CallbacksInfo>::iterator iter =
       m_pendingPermissionRequests.begin();

@@ -27,7 +27,7 @@
 #define WebNotificationManager_h
 
 #include "MessageID.h"
-#include <WebCore/NotificationPresenter.h>
+#include <WebCore/NotificationClient.h>
 #include <wtf/HashMap.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/RefPtr.h>
@@ -69,7 +69,7 @@ class WebNotificationManager {
                          CoreIPC::ArgumentDecoder*);
 
   // Looks in local cache for permission. If not found, returns DefaultDenied.
-  WebCore::NotificationPresenter::Permission policyForOrigin(
+  WebCore::NotificationClient::Permission policyForOrigin(
       WebCore::SecurityOrigin*) const;
 
  private:
