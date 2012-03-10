@@ -137,9 +137,27 @@ void TestInvocation::invoke() {
 
   WKRetainPtr<WKStringRef> messageName =
       adoptWK(WKStringCreateWithUTF8CString("BeginTest"));
-  WKRetainPtr<WKBooleanRef> dumpPixels = adoptWK(WKBooleanCreate(m_dumpPixels));
+  WKRetainPtr<WKMutableDictionaryRef> beginTestMessageBody =
+      adoptWK(WKMutableDictionaryCreate());
+
+  WKRetainPtr<WKStringRef> dumpPixelsKey =
+      adoptWK(WKStringCreateWithUTF8CString("DumpPixels"));
+  WKRetainPtr<WKBooleanRef> dumpPixelsValue =
+      adoptWK(WKBooleanCreate(m_dumpPixels));
+  WKDictionaryAddItem(beginTestMessageBody.get(), dumpPixelsKey.get(),
+                      dumpPixelsValue.get());
+
+  WKRetainPtr<WKStringRef> useWaitToDumpWatchdogTimerKey =
+      adoptWK(WKStringCreateWithUTF8CString("UseWaitToDumpWatchdogTimer"));
+  WKRetainPtr<WKBooleanRef> useWaitToDumpWatchdogTimerValue = adoptWK(
+      WKBooleanCreate(TestController::shared().useWaitToDumpWatchdogTimer()));
+  WKDictionaryAddItem(beginTestMessageBody.get(),
+                      useWaitToDumpWatchdogTimerKey.get(),
+                      useWaitToDumpWatchdogTimerValue.get());
+
   WKContextPostMessageToInjectedBundle(TestController::shared().context(),
-                                       messageName.get(), dumpPixels.get());
+                                       messageName.get(),
+                                       beginTestMessageBody.get());
 
   TestController::shared().runUntil(m_gotInitialResponse,
                                     TestController::ShortTimeout);
@@ -158,8 +176,10 @@ void TestInvocation::invoke() {
 
   WKPageLoadURL(TestController::shared().mainWebView()->page(), m_url.get());
 
-  TestController::shared().runUntil(m_gotFinalMessage,
-                                    TestController::LongTimeout);
+  TestController::shared().runUntil(
+      m_gotFinalMessage, TestController::shared().useWaitToDumpWatchdogTimer()
+                             ? TestController::LongTimeout
+                             : TestController::NoTimeout);
   if (!m_gotFinalMessage)
     dump("Timed out waiting for final message from web process\n");
   else if (m_error)
