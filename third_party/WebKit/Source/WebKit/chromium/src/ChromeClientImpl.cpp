@@ -576,7 +576,7 @@ void ChromeClientImpl::mouseDidMoveOverElement(const HitTestResult& result,
       if (widget && widget->isPluginContainer()) {
         WebPluginContainerImpl* plugin =
             static_cast<WebPluginContainerImpl*>(widget);
-        url = plugin->plugin()->linkAtPosition(result.point());
+        url = plugin->plugin()->linkAtPosition(result.roundedPoint());
       }
     }
   }
