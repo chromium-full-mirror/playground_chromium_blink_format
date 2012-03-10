@@ -1129,6 +1129,7 @@ QQuickWebView::QQuickWebView(WKContextRef contextRef,
       m_experimental(new QQuickWebViewExperimental(this)) {
   Q_D(QQuickWebView);
   d->initialize(contextRef, pageGroupRef);
+  setClip(true);
 }
 
 QQuickWebView::~QQuickWebView() {}
