@@ -31,6 +31,7 @@
 #include "FocusDirection.h"
 #include "HitTestRequest.h"
 #include "PlatformMouseEvent.h"
+#include "PlatformWheelEvent.h"
 #include "ScrollTypes.h"
 #include "TextEventInputType.h"
 #include "TextGranularity.h"
@@ -394,6 +395,12 @@ class EventHandler {
   bool isKeyEventAllowedInFullScreen(const PlatformKeyboardEvent&) const;
 #endif
 
+#if ENABLE(GESTURE_EVENTS)
+  bool handleGestureScrollCore(const PlatformGestureEvent&,
+                               PlatformWheelEventGranularity,
+                               bool latchedWheel);
+#endif
+
   Frame* m_frame;
 
   bool m_mousePressed;
@@ -483,6 +490,7 @@ class EventHandler {
   bool m_touchPressed;
 #endif
   double m_maxMouseMovedDuration;
+  PlatformEvent::Type m_baseEventType;
 };
 
 }  // namespace WebCore

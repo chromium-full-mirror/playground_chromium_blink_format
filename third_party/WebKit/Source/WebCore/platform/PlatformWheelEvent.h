@@ -69,7 +69,8 @@ class FloatSize;
 // scrollbar track to page up or page down).
 enum PlatformWheelEventGranularity {
   ScrollByPageWheelEvent,
-  ScrollByPixelWheelEvent
+  ScrollByPixelWheelEvent,
+  ScrollByPixelVelocityWheelEvent
 };
 
 #if PLATFORM(MAC) || (PLATFORM(CHROMIUM) && OS(DARWIN))
