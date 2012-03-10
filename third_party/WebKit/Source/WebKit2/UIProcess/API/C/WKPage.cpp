@@ -659,6 +659,10 @@ void WKPageDrawPagesToPDF(WKPageRef page,
                                printInfoFromWKPrintInfo(printInfo), first,
                                count, DataCallback::create(context, callback));
 }
+
+void WKPageEndPrinting(WKPageRef page) {
+  toImpl(page)->endPrinting();
+}
 #endif
 
 WKImageRef WKPageCreateSnapshotOfVisibleContent(WKPageRef) {

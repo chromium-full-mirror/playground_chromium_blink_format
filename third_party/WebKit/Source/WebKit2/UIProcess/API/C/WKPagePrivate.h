@@ -114,6 +114,7 @@ WK_EXPORT void WKPageDrawPagesToPDF(WKPageRef page,
                                     uint32_t count,
                                     WKPageDrawToPDFFunction callback,
                                     void* context);
+WK_EXPORT void WKPageEndPrinting(WKPageRef page);
 
 // FIXME https://bugs.webkit.org/show_bug.cgi?id=66979: Remove this sync call.
 WK_EXPORT WKImageRef WKPageCreateSnapshotOfVisibleContent(WKPageRef page);
