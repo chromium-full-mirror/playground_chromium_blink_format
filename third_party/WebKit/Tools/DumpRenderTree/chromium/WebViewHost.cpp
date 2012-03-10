@@ -269,11 +269,10 @@ WebStorageNamespace* WebViewHost::createSessionStorageNamespace(
 }
 
 WebKit::WebGraphicsContext3D* WebViewHost::createGraphicsContext3D(
-    const WebKit::WebGraphicsContext3D::Attributes& attributes,
-    bool direct) {
+    const WebKit::WebGraphicsContext3D::Attributes& attributes) {
   if (!webView())
     return 0;
-  return webkit_support::CreateGraphicsContext3D(attributes, webView(), direct);
+  return webkit_support::CreateGraphicsContext3D(attributes, webView(), true);
 }
 
 void WebViewHost::didAddMessageToConsole(const WebConsoleMessage& message,

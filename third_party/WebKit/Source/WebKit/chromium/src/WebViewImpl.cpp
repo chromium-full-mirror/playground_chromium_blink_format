@@ -3196,8 +3196,7 @@ WebViewImpl::createCompositorGraphicsContext3D() {
   attributes.shareResources = true;
 
   OwnPtr<WebGraphicsContext3D> webContext =
-      adoptPtr(client()->createGraphicsContext3D(
-          attributes, true /* renderDirectlyToHostWindow */));
+      adoptPtr(client()->createGraphicsContext3D(attributes));
   if (!webContext)
     return nullptr;
 

@@ -58,7 +58,6 @@ class WebClipboard;
 class WebCookieJar;
 class WebFileSystem;
 class WebFileUtilities;
-class WebGraphicsContext3D;
 class WebIDBFactory;  // FIXME: Does this belong in platform?
 class WebIDBKey;      // FIXME: Does this belong in platform?
 class WebMediaStreamCenter;
@@ -443,8 +442,6 @@ class WebKitPlatformSupport {
       const WebGraphicsContext3D::Attributes&) {
     return 0;
   }
-  // Deprecated.
-  virtual WebGraphicsContext3D* createGraphicsContext3D() { return 0; }
 
   // Audio --------------------------------------------------------------
 
