@@ -85,9 +85,6 @@ class InspectorPageAgent
                                                InjectedScriptManager*,
                                                InspectorClient*);
 
-  static PassRefPtr<TextResourceDecoder> createDecoder(
-      const String& mimeType,
-      const String& textEncodingName);
   static bool cachedResourceContent(CachedResource*,
                                     String* result,
                                     bool* base64Encoded);
