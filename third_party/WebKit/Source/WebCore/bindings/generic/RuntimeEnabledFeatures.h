@@ -198,6 +198,9 @@ class RuntimeEnabledFeatures {
   static bool webkitSpeechRecognitionErrorEnabled() {
     return isScriptedSpeechEnabled;
   }
+  static bool webkitSpeechRecognitionEventEnabled() {
+    return isScriptedSpeechEnabled;
+  }
   static bool webkitSpeechGrammarEnabled() { return isScriptedSpeechEnabled; }
   static bool webkitSpeechGrammarListEnabled() {
     return isScriptedSpeechEnabled;
