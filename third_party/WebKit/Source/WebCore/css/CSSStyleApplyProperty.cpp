@@ -283,7 +283,7 @@ class ApplyPropertyClip {
  private:
   static Length convertToLength(CSSStyleSelector* selector,
                                 CSSPrimitiveValue* value) {
-    return value->convertToLength<FixedConversion | PercentConversion |
+    return value->convertToLength<FixedIntegerConversion | PercentConversion |
                                   FractionConversion | AutoConversion>(
         selector->style(), selector->rootElementStyle(),
         selector->style()->effectiveZoom());
