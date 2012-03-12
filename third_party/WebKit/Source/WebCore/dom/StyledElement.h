@@ -67,6 +67,8 @@ class StyledElement : public Element {
 
   const SpaceSplitString& classNames() const;
 
+  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) {}
+
  protected:
   StyledElement(const QualifiedName& name,
                 Document* document,
@@ -80,7 +82,6 @@ class StyledElement : public Element {
   virtual bool isPresentationAttribute(const QualifiedName&) const {
     return false;
   }
-  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) {}
 
   void addPropertyToAttributeStyle(StylePropertySet*,
                                    int propertyID,
