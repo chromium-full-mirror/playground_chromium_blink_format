@@ -226,6 +226,13 @@ WK_EXPORT void WKPreferencesSetApplicationChromeModeEnabled(
 WK_EXPORT bool WKPreferencesGetApplicationChromeModeEnabled(
     WKPreferencesRef preferencesRef);
 
+// Defaults to false.
+WK_EXPORT void WKPreferencesSetInspectorUsesWebKitUserInterface(
+    WKPreferencesRef preferencesRef,
+    bool enabled);
+WK_EXPORT bool WKPreferencesGetInspectorUsesWebKitUserInterface(
+    WKPreferencesRef preferencesRef);
+
 WK_EXPORT void WKPreferencesResetTestRunnerOverrides(
     WKPreferencesRef preferencesRef);
 
