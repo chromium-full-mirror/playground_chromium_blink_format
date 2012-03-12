@@ -117,7 +117,7 @@ class Element : public ContainerNode {
   const AtomicString& getAttribute(const QualifiedName&) const;
   void setAttribute(const QualifiedName&,
                     const AtomicString& value,
-                    bool notifyChanged = true);
+                    EInUpdateStyleAttribute = NotInUpdateStyleAttribute);
   void removeAttribute(const QualifiedName&);
 
   // Typed getters and setters for language bindings.
@@ -465,7 +465,7 @@ class Element : public ContainerNode {
   void setAttributeInternal(size_t index,
                             const QualifiedName&,
                             const AtomicString& value,
-                            bool notifyChanged = true);
+                            EInUpdateStyleAttribute);
 
 #ifndef NDEBUG
   virtual void formatForDebugger(char* buffer, unsigned length) const;

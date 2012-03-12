@@ -80,7 +80,7 @@ void StyledElement::updateStyleAttribute() const {
   setIsStyleAttributeValid();
   if (const StylePropertySet* inlineStyle = this->inlineStyle())
     const_cast<StyledElement*>(this)->setAttribute(
-        styleAttr, inlineStyle->asText(), /*notifyChanged*/ false);
+        styleAttr, inlineStyle->asText(), InUpdateStyleAttribute);
 }
 
 StyledElement::~StyledElement() {
