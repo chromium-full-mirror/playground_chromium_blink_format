@@ -3787,7 +3787,8 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
                                        ArrayBufferView* pixels,
                                        ExceptionCode& ec) {
   if (isContextLost() ||
-      !validateTexFuncData("texImage2D", width, height, format, type, pixels))
+      !validateTexFuncData("texImage2D", width, height, format, type, pixels,
+                           NullAllowed))
     return;
   void* data = pixels ? pixels->baseAddress() : 0;
   Vector<uint8_t> tempData;
@@ -4068,10 +4069,10 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
                                           ArrayBufferView* pixels,
                                           ExceptionCode& ec) {
   if (isContextLost() ||
-      !validateTexFuncData("texSubImage2D", width, height, format, type,
-                           pixels))
+      !validateTexFuncData("texSubImage2D", width, height, format, type, pixels,
+                           NullNotAllowed))
     return;
-  void* data = pixels ? pixels->baseAddress() : 0;
+  void* data = pixels->baseAddress();
   Vector<uint8_t> tempData;
   bool changeUnpackAlignment = false;
   if (data && (m_unpackFlipY || m_unpackPremultiplyAlpha)) {
@@ -5342,9 +5343,15 @@ bool WebGLRenderingContext::validateTexFuncData(const char* functionName,
                                                 GC3Dsizei height,
                                                 GC3Denum format,
                                                 GC3Denum type,
-                                                ArrayBufferView* pixels) {
-  if (!pixels)
-    return true;
+                                                ArrayBufferView* pixels,
+                                                NullDisposition disposition) {
+  if (!pixels) {
+    if (disposition == NullAllowed)
+      return true;
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, functionName,
+                      "no pixels");
+    return false;
+  }
 
   if (!validateTexFuncFormatAndType(functionName, format, type))
     return false;
