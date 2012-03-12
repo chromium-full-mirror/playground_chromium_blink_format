@@ -3309,7 +3309,7 @@ WebGraphicsContext3D* WebViewImpl::sharedGraphicsContext3D() {
     return 0;
 
   return GraphicsContext3DPrivate::extractWebGraphicsContext3D(
-      SharedGraphicsContext3D::get());
+      SharedGraphicsContext3D::get().get());
 }
 
 void WebViewImpl::setVisibilityState(WebPageVisibilityState visibilityState,

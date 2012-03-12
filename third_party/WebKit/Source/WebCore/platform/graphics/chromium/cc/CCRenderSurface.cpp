@@ -264,7 +264,7 @@ SkBitmap CCRenderSurface::applyFilters(LayerRendererChromium* layerRenderer) {
   layerRenderer->context()->flush();
   return CCRenderSurfaceFilters::apply(
       m_filters, m_contentsTexture->textureId(), m_contentRect.size(),
-      SharedGraphicsContext3D::get());
+      SharedGraphicsContext3D::get().get());
 }
 
 String CCRenderSurface::name() const {
