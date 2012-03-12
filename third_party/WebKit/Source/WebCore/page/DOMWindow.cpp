@@ -1450,6 +1450,8 @@ bool DOMWindow::addEventListener(const AtomicString& eventType,
     document->addListenerTypeIfNeeded(eventType);
     if (eventType == eventNames().mousewheelEvent)
       document->didAddWheelEventHandler();
+    else if (eventNames().isTouchEventType(eventType))
+      document->didAddTouchEventHandler();
   }
 
   if (eventType == eventNames().unloadEvent)
@@ -1481,6 +1483,8 @@ bool DOMWindow::removeEventListener(const AtomicString& eventType,
   if (Document* document = this->document()) {
     if (eventType == eventNames().mousewheelEvent)
       document->didRemoveWheelEventHandler();
+    else if (eventNames().isTouchEventType(eventType))
+      document->didRemoveTouchEventHandler();
   }
 
   if (eventType == eventNames().unloadEvent)
