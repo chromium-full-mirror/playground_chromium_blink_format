@@ -43,6 +43,7 @@ namespace WebCore {
 class DocumentFragment;
 class ScriptExecutionContext;
 class TextTrack;
+class HTMLDivElement;
 
 class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
  public:
@@ -106,6 +107,8 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   bool isActive();
   void setIsActive(bool);
 
+  PassRefPtr<HTMLDivElement> getDisplayTree();
+
   virtual const AtomicString& interfaceName() const;
   virtual ScriptExecutionContext* scriptExecutionContext() const;
 
@@ -129,6 +132,8 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
                bool pauseOnExit);
 
   void parseSettings(const String&);
+  void determineDisplayParameters();
+
   void cueWillChange();
   void cueDidChange();
 
@@ -163,6 +168,9 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   bool m_isActive;
   bool m_pauseOnExit;
   bool m_snapToLines;
+
+  bool m_displayTreeShouldChange;
+  RefPtr<HTMLDivElement> m_displayTree;
 };
 
 }  // namespace WebCore

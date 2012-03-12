@@ -73,8 +73,7 @@ MediaControlRootElement::MediaControlRootElement(Document* document)
       m_panel(0)
 #if ENABLE(VIDEO_TRACK)
       ,
-      m_textDisplayContainer(0),
-      m_textTrackDisplay(0)
+      m_textDisplayContainer(0)
 #endif
       ,
       m_hideFullscreenControlsTimer(
@@ -304,8 +303,6 @@ void MediaControlRootElement::setMediaController(
 #if ENABLE(VIDEO_TRACK)
   if (m_textDisplayContainer)
     m_textDisplayContainer->setMediaController(controller);
-  if (m_textTrackDisplay)
-    m_textTrackDisplay->setMediaController(controller);
 #endif
   reset();
 }
@@ -623,18 +620,9 @@ void MediaControlRootElement::createTextTrackDisplay() {
       MediaControlTextTrackContainerElement::create(document());
   m_textDisplayContainer = textDisplayContainer.get();
 
-  RefPtr<MediaControlTextTrackDisplayElement> textDisplay =
-      MediaControlTextTrackDisplayElement::create(document());
-  m_textDisplayContainer->hide();
-  m_textTrackDisplay = textDisplay.get();
-
-  ExceptionCode ec;
-  textDisplayContainer->appendChild(textDisplay.release(), ec, true);
-  if (ec)
-    return;
-
   // Insert it before the first controller element so it always displays behind
   // the controls.
+  ExceptionCode ec;
   insertBefore(textDisplayContainer.release(), m_panel, ec, true);
 }
 
@@ -654,32 +642,7 @@ void MediaControlRootElement::updateTextTrackDisplay() {
   if (!m_textDisplayContainer)
     createTextTrackDisplay();
 
-  CueList activeCues =
-      toParentMediaElement(m_textDisplayContainer)->currentlyActiveCues();
-  m_textTrackDisplay->removeChildren();
-  bool nothingToDisplay = true;
-  for (size_t i = 0; i < activeCues.size(); ++i) {
-    TextTrackCue* cue = activeCues[i].data();
-    ASSERT(cue->isActive());
-    if (!cue->track() || cue->track()->mode() != TextTrack::SHOWING)
-      continue;
-
-    String cueText = cue->text();
-    if (!cueText.isEmpty()) {
-      if (!nothingToDisplay)
-        m_textTrackDisplay->appendChild(
-            document()->createElement(HTMLNames::brTag, false),
-            ASSERT_NO_EXCEPTION);
-      m_textTrackDisplay->appendChild(document()->createTextNode(cueText),
-                                      ASSERT_NO_EXCEPTION);
-      nothingToDisplay = false;
-    }
-  }
-
-  if (!nothingToDisplay)
-    m_textDisplayContainer->show();
-  else
-    m_textDisplayContainer->hide();
+  m_textDisplayContainer->updateDisplay();
 }
 #endif
 
