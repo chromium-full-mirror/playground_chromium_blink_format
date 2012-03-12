@@ -59,11 +59,6 @@ class PopupMenuChromium : public PopupMenu {
     s_minimumRowHeight = minimumRowHeight;
   }
 
-  static int optionPaddingForTouch() { return s_optionPaddingForTouch; }
-  static void setOptionPaddingForTouch(int optionPaddingForTouch) {
-    s_optionPaddingForTouch = optionPaddingForTouch;
-  }
-
  private:
   PopupMenuClient* client() const { return m_popupClient; }
 
@@ -71,7 +66,6 @@ class PopupMenuChromium : public PopupMenu {
   PopupMenuPrivate p;
 
   static int s_minimumRowHeight;
-  static int s_optionPaddingForTouch;
 };
 
 }  // namespace WebCore
