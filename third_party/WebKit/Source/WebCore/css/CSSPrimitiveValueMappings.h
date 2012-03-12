@@ -3723,8 +3723,7 @@ Length CSSPrimitiveValue::convertToLength(RenderStyle* style,
                                           RenderStyle* rootStyle,
                                           double multiplier,
                                           bool computingFontSize) {
-  if (((supported & FixedIntegerConversion) ||
-       (supported & FixedFloatConversion)) &&
+  if ((supported & (FixedIntegerConversion | FixedFloatConversion)) &&
       isFontRelativeLength() && (!style || !rootStyle))
     return Length(Undefined);
   if ((supported & FixedIntegerConversion) && isLength())
