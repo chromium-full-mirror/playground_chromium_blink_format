@@ -135,8 +135,9 @@ void GraphicsContext3DPrivate::paintToTextureMapper(
     TextureMapperGL::Flags flags =
         TextureMapperGL::ShouldFlipTexture |
         (m_context->m_attrs.alpha ? TextureMapperGL::SupportsBlending : 0);
-    texmapGL->drawTexture(m_context->m_texture, flags, targetRect, matrix,
-                          opacity, mask);
+    IntSize textureSize(m_context->m_currentWidth, m_context->m_currentHeight);
+    texmapGL->drawTexture(m_context->m_texture, flags, textureSize, targetRect,
+                          matrix, opacity, mask);
     return;
   }
 
