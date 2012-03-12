@@ -60,6 +60,7 @@ typedef const struct OpaqueWKPage* WKPageRef;
 QT_BEGIN_NAMESPACE
 class QPainter;
 class QUrl;
+class QQuickFlickable;
 QT_END_NAMESPACE
 
 // Instantiating the WebView in C++ is only possible by creating
@@ -241,6 +242,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
       qreal contentX READ contentX WRITE setContentX NOTIFY contentXChanged)
   Q_PROPERTY(
       qreal contentY READ contentY WRITE setContentY NOTIFY contentYChanged)
+  Q_PROPERTY(QQuickFlickable* flickable READ flickable NOTIFY flickableChanged)
   Q_PROPERTY(QQuickItem* contentItem READ contentItem CONSTANT)
   Q_PROPERTY(QDeclarativeListProperty<QObject> flickableData READ flickableData)
   Q_PROPERTY(bool transparentBackground WRITE setTransparentBackground READ
@@ -317,6 +319,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
       WTF::PassRefPtr<WebKit::QtRefCountedNetworkRequestData>);
   void sendApplicationSchemeReply(QQuickNetworkReply*);
 
+  QQuickFlickable* flickable();
   QQuickItem* contentItem();
   qreal contentWidth() const;
   void setContentWidth(qreal);
@@ -341,6 +344,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void postMessage(const QString&);
 
  Q_SIGNALS:
+  void flickableChanged();
   void contentWidthChanged();
   void contentHeightChanged();
   void contentXChanged();
