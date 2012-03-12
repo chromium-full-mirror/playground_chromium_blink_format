@@ -153,7 +153,8 @@ class Graph : public Vector<Node, 64> {
   }
 
   bool addShouldSpeculateInteger(Node& add) {
-    ASSERT(add.op == ValueAdd || add.op == ArithAdd || add.op == ArithSub);
+    ASSERT(add.op() == ValueAdd || add.op() == ArithAdd ||
+           add.op() == ArithSub);
 
     Node& left = at(add.child1());
     Node& right = at(add.child2());
@@ -168,7 +169,7 @@ class Graph : public Vector<Node, 64> {
   }
 
   bool negateShouldSpeculateInteger(Node& negate) {
-    ASSERT(negate.op == ArithNegate);
+    ASSERT(negate.op() == ArithNegate);
     return at(negate.child1()).shouldSpeculateInteger() &&
            negate.canSpeculateInteger();
   }
@@ -274,7 +275,7 @@ class Graph : public Vector<Node, 64> {
     Node& node = at(nodeIndex);
     CodeBlock* profiledBlock = baselineCodeBlockFor(node.codeOrigin);
 
-    if (node.op == GetLocal) {
+    if (node.op() == GetLocal) {
       return MethodOfGettingAValueProfile::fromLazyOperand(
           profiledBlock, LazyOperandValueProfileKey(
                              node.codeOrigin.bytecodeIndex, node.local()));

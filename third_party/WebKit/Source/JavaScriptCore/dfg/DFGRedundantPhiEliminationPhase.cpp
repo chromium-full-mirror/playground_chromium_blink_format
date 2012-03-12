@@ -53,7 +53,7 @@ class RedundantPhiEliminationPhase : public Phase {
       if (!node.shouldGenerate())
         continue;
 
-      switch (node.op) {
+      switch (node.op()) {
         case GetLocal:
           replacePhiChild(node, 0);
           break;
@@ -90,7 +90,7 @@ class RedundantPhiEliminationPhase : public Phase {
 
     bool replaced = false;
     NodeIndex child = node.children.child(childIndex).indexUnchecked();
-    if (child != NoNode && m_graph[child].op == Phi) {
+    if (child != NoNode && m_graph[child].op() == Phi) {
       NodeIndex childReplacement = getRedundantReplacement(child);
       if (childReplacement != NoNode) {
         node.children.child(childIndex).setIndex(childReplacement);
@@ -133,7 +133,7 @@ class RedundantPhiEliminationPhase : public Phase {
       for (size_t arg = 0;
            arg < basicBlock->variablesAtHead.numberOfArguments(); ++arg) {
         NodeIndex nodeIndex = basicBlock->variablesAtHead.argument(arg);
-        if (nodeIndex != NoNode && m_graph[nodeIndex].op == Phi &&
+        if (nodeIndex != NoNode && m_graph[nodeIndex].op() == Phi &&
             !m_graph[nodeIndex].refCount()) {
           NodeIndex replacement = getRedundantReplacement(nodeIndex);
           if (replacement != NoNode) {
@@ -148,7 +148,7 @@ class RedundantPhiEliminationPhase : public Phase {
       for (size_t local = 0;
            local < basicBlock->variablesAtHead.numberOfLocals(); ++local) {
         NodeIndex nodeIndex = basicBlock->variablesAtHead.local(local);
-        if (nodeIndex != NoNode && m_graph[nodeIndex].op == Phi &&
+        if (nodeIndex != NoNode && m_graph[nodeIndex].op() == Phi &&
             !m_graph[nodeIndex].refCount()) {
           NodeIndex replacement = getRedundantReplacement(nodeIndex);
           if (replacement != NoNode) {

@@ -75,8 +75,8 @@ class ArithNodeFlagsInferencePhase : public Phase {
     if (!node.shouldGenerate())
       return;
 
-    NodeType op = static_cast<NodeType>(node.op);
-    NodeFlags flags = node.flags;
+    NodeType op = node.op();
+    NodeFlags flags = node.flags();
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
     dataLog("   %s @%u: %s ", Graph::opName(op), m_compileIndex,
@@ -178,7 +178,7 @@ class ArithNodeFlagsInferencePhase : public Phase {
 
       default:
         flags |= NodeUsedAsNumber | NodeNeedsNegZero;
-        if (node.flags & NodeHasVarArgs) {
+        if (node.flags() & NodeHasVarArgs) {
           for (unsigned childIdx = node.firstChild();
                childIdx < node.firstChild() + node.numChildren(); childIdx++)
             changed |=
