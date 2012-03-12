@@ -40,19 +40,31 @@
 #include "MutationObserverRegistration.h"
 #include "MutationRecord.h"
 #include "Node.h"
-#include <wtf/ListHashSet.h>
+#include <algorithm>
+#include <wtf/HashSet.h>
 #include <wtf/MainThread.h>
+#include <wtf/Vector.h>
 
 namespace WebCore {
 
+static unsigned s_observerPriority = 0;
+
+struct WebKitMutationObserver::ObserverLessThan {
+  bool operator()(const RefPtr<WebKitMutationObserver>& lhs,
+                  const RefPtr<WebKitMutationObserver>& rhs) {
+    return lhs->m_priority < rhs->m_priority;
+  }
+};
+
 PassRefPtr<WebKitMutationObserver> WebKitMutationObserver::create(
     PassRefPtr<MutationCallback> callback) {
+  ASSERT(isMainThread());
   return adoptRef(new WebKitMutationObserver(callback));
 }
 
 WebKitMutationObserver::WebKitMutationObserver(
     PassRefPtr<MutationCallback> callback)
-    : m_callback(callback) {}
+    : m_callback(callback), m_priority(s_observerPriority++) {}
 
 WebKitMutationObserver::~WebKitMutationObserver() {
   ASSERT(m_registrations.isEmpty());
@@ -110,7 +122,7 @@ void WebKitMutationObserver::observationEnded(
   m_registrations.remove(registration);
 }
 
-typedef ListHashSet<RefPtr<WebKitMutationObserver>> MutationObserverSet;
+typedef HashSet<RefPtr<WebKitMutationObserver>> MutationObserverSet;
 
 static MutationObserverSet& activeMutationObservers() {
   DEFINE_STATIC_LOCAL(MutationObserverSet, activeObservers, ());
@@ -147,10 +159,12 @@ void WebKitMutationObserver::deliverAllMutations() {
   deliveryInProgress = true;
 
   while (!activeMutationObservers().isEmpty()) {
-    MutationObserverSet::iterator iter = activeMutationObservers().begin();
-    RefPtr<WebKitMutationObserver> observer = *iter;
-    activeMutationObservers().remove(iter);
-    observer->deliver();
+    Vector<RefPtr<WebKitMutationObserver>> observers;
+    copyToVector(activeMutationObservers(), observers);
+    activeMutationObservers().clear();
+    std::sort(observers.begin(), observers.end(), ObserverLessThan());
+    for (size_t i = 0; i < observers.size(); ++i)
+      observers[i]->deliver();
   }
 
   deliveryInProgress = false;

@@ -86,6 +86,8 @@ class WebKitMutationObserver : public RefCounted<WebKitMutationObserver> {
   void enqueueMutationRecord(PassRefPtr<MutationRecord>);
 
  private:
+  struct ObserverLessThan;
+
   WebKitMutationObserver(PassRefPtr<MutationCallback>);
   void deliver();
 
@@ -94,6 +96,7 @@ class WebKitMutationObserver : public RefCounted<WebKitMutationObserver> {
   RefPtr<MutationCallback> m_callback;
   Vector<RefPtr<MutationRecord>> m_records;
   HashSet<MutationObserverRegistration*> m_registrations;
+  unsigned m_priority;
 };
 }
 
