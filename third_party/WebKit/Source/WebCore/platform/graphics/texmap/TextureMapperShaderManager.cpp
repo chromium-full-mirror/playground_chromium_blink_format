@@ -50,15 +50,14 @@ static const char* fragmentShaderSourceOpacityAndMask = FRAGMENT_SHADER(
       gl_FragColor = vec4(color.rgb * fragmentAlpha, color.a * fragmentAlpha);
     });
 
-static const char* vertexShaderSourceOpacityAndMask =
-    VERTEX_SHADER(uniform mat4 InMatrix, InSourceMatrix, InMaskMatrix;
-                  attribute vec4 InVertex;
-                  varying highp vec2 OutTexCoordSource, OutTexCoordMask;
-                  void main(void) {
-                    OutTexCoordSource = vec2(InSourceMatrix * InVertex);
-                    OutTexCoordMask = vec2(InMaskMatrix * InVertex);
-                    gl_Position = InMatrix * InVertex;
-                  });
+static const char* vertexShaderSourceOpacityAndMask = VERTEX_SHADER(
+    uniform mat4 InMatrix, InSourceMatrix; attribute vec4 InVertex;
+    varying highp vec2 OutTexCoordSource, OutTexCoordMask;
+    void main(void) {
+      OutTexCoordSource = vec2(InSourceMatrix * InVertex);
+      OutTexCoordMask = vec2(InVertex);
+      gl_Position = InMatrix * InVertex;
+    });
 
 static const char* fragmentShaderSourceSimple = FRAGMENT_SHADER(
     uniform sampler2D SourceTexture; uniform lowp float Opacity;
@@ -151,7 +150,6 @@ TextureMapperShaderProgramOpacityAndMask::
   initializeProgram();
   getUniformLocation(m_matrixVariable, "InMatrix");
   getUniformLocation(m_sourceMatrixVariable, "InSourceMatrix");
-  getUniformLocation(m_maskMatrixVariable, "InMaskMatrix");
   getUniformLocation(m_sourceTextureVariable, "SourceTexture");
   getUniformLocation(m_maskTextureVariable, "MaskTexture");
   getUniformLocation(m_opacityVariable, "Opacity");
@@ -178,23 +176,6 @@ void TextureMapperShaderProgramOpacityAndMask::prepare(
       static_cast<const BitmapTextureGL*>(maskTexture);
   glActiveTexture(GL_TEXTURE1);
   glBindTexture(GL_TEXTURE_2D, maskTextureGL->id());
-  const GLfloat m4mask[] = {maskTextureGL->relativeSize().width(),
-                            0,
-                            0,
-                            0,
-                            0,
-                            maskTextureGL->relativeSize().height(),
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1};
-  glUniformMatrix4fv(m_maskMatrixVariable, 1, GL_FALSE, m4mask);
   glUniform1i(m_maskTextureVariable, 1);
   glActiveTexture(GL_TEXTURE0);
 }
