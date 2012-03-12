@@ -41,7 +41,7 @@ static const char* dfgOpNames[] = {
 };
 
 const char* Graph::opName(NodeType op) {
-  return dfgOpNames[op & NodeIdMask];
+  return dfgOpNames[op];
 }
 
 const char* Graph::nameOfVariableAccessData(
@@ -124,7 +124,7 @@ void Graph::dumpCodeOrigin(NodeIndex nodeIndex) {
 
 void Graph::dump(NodeIndex nodeIndex) {
   Node& node = at(nodeIndex);
-  NodeType op = node.op;
+  NodeType op = static_cast<NodeType>(node.op);
 
   unsigned refCount = node.refCount();
   bool skipped = !refCount;
@@ -167,7 +167,7 @@ void Graph::dump(NodeIndex nodeIndex) {
     dataLog("-");
   dataLog(">\t%s(", opName(op));
   bool hasPrinted = false;
-  if (op & NodeHasVarArgs) {
+  if (node.flags & NodeHasVarArgs) {
     for (unsigned childIdx = node.firstChild();
          childIdx < node.firstChild() + node.numChildren(); childIdx++) {
       if (hasPrinted)
@@ -186,9 +186,9 @@ void Graph::dump(NodeIndex nodeIndex) {
     hasPrinted = !!node.child1();
   }
 
-  if (node.hasArithNodeFlags()) {
+  if (node.arithNodeFlags()) {
     dataLog("%s%s", hasPrinted ? ", " : "",
-            arithNodeFlagsAsString(node.rawArithNodeFlags()));
+            arithNodeFlagsAsString(node.arithNodeFlags()));
     hasPrinted = true;
   }
   if (node.hasVarNumber()) {
@@ -330,7 +330,7 @@ void Graph::dump() {
 #define DO_TO_CHILDREN(node, thingToDo)                                       \
   do {                                                                        \
     Node& _node = (node);                                                     \
-    if (_node.op & NodeHasVarArgs) {                                          \
+    if (_node.flags & NodeHasVarArgs) {                                       \
       for (unsigned _childIdx = _node.firstChild();                           \
            _childIdx < _node.firstChild() + _node.numChildren(); _childIdx++) \
         thingToDo(m_varArgChildren[_childIdx]);                               \
