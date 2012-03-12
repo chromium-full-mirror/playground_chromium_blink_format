@@ -430,7 +430,8 @@ bool RenderLayerCompositor::updateBacking(
       // target
       // repaintContainer may have changed after becoming a composited layer.
       // https://bugs.webkit.org/show_bug.cgi?id=80641
-      layer->computeRepaintRects();
+      if (layer->parent())
+        layer->computeRepaintRects();
 
 #if PLATFORM(MAC) && USE(CA)
       Settings* settings = m_renderView->document()->settings();
