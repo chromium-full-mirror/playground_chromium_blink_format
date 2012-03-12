@@ -28,11 +28,6 @@
 
 #include <WebCore/DragClient.h>
 
-#if PLATFORM(MAC)
-OBJC_CLASS WKPasteboardFilePromiseOwner;
-OBJC_CLASS WKPasteboardOwner;
-#endif
-
 namespace WebKit {
 
 class WebPage;
@@ -67,16 +62,9 @@ class WebDragClient : public WebCore::DragClient {
                                         WebCore::Frame*) OVERRIDE;
 #endif
 
-  virtual void dragEnded() OVERRIDE;
-
   virtual void dragControllerDestroyed() OVERRIDE;
 
   WebPage* m_page;
-
-#if PLATFORM(MAC)
-  RetainPtr<WKPasteboardFilePromiseOwner> m_filePromiseOwner;
-  RetainPtr<WKPasteboardOwner> m_pasteboardOwner;
-#endif
 };
 
 }  // namespace WebKit

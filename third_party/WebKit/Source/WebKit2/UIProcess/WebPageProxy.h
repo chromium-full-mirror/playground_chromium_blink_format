@@ -596,6 +596,16 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void setDragImage(const WebCore::IntPoint& clientPosition,
                     const ShareableBitmap::Handle& dragImageHandle,
                     bool isLinkDrag);
+  void setPromisedData(const String& pasteboardName,
+                       const SharedMemory::Handle& imageHandle,
+                       uint64_t imageSize,
+                       const String& filename,
+                       const String& extension,
+                       const String& title,
+                       const String& url,
+                       const String& visibleURL,
+                       const SharedMemory::Handle& archiveHandle,
+                       uint64_t archiveSize);
 #endif
 #if PLATFORM(WIN)
   void startDragDrop(const WebCore::IntPoint& imagePoint,

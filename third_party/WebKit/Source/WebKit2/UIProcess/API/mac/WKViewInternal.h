@@ -35,6 +35,8 @@ class DataReference;
 
 namespace WebCore {
 struct KeypressCommand;
+class Image;
+class SharedBuffer;
 }
 
 namespace WebKit {
@@ -102,6 +104,14 @@ _didFinishLoadingDataForCustomRepresentationWithSuggestedFilename:
 - (void)_setDragImage:(NSImage*)image
                    at:(NSPoint)clientPoint
              linkDrag:(BOOL)linkDrag;
+- (void)_setPromisedData:(WebCore::Image*)image
+            withFileName:(NSString*)filename
+           withExtension:(NSString*)extension
+               withTitle:(NSString*)title
+                 withURL:(NSString*)url
+          withVisibleURL:(NSString*)visibleUrl
+             withArchive:(WebCore::SharedBuffer*)archiveBuffer
+           forPasteboard:(NSString*)pasteboardName;
 - (void)_updateSecureInputState;
 - (void)_updateTextInputStateIncludingSecureInputState:
     (BOOL)updateSecureInputState;
