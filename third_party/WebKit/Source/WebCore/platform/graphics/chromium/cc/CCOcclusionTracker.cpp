@@ -302,6 +302,8 @@ bool CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::occluded(
   ASSERT(!m_stack.isEmpty());
   if (m_stack.isEmpty())
     return false;
+  if (contentRect.isEmpty())
+    return true;
 
   ASSERT(layer->targetRenderSurface() == m_stack.last().surface);
 
@@ -359,6 +361,8 @@ CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::unoccludedContentRect(
     const IntRect& contentRect) const {
   ASSERT(!m_stack.isEmpty());
   if (m_stack.isEmpty())
+    return contentRect;
+  if (contentRect.isEmpty())
     return contentRect;
 
   // We want to return a rect that contains all the visible parts of
