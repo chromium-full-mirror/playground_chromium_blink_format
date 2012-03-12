@@ -43,13 +43,13 @@ class FakeCCFrameRateControllerClient
  public:
   FakeCCFrameRateControllerClient() { reset(); }
 
-  void reset() { m_frameBegun = false; }
-  bool frameBegun() const { return m_frameBegun; }
+  void reset() { m_vsyncTicked = false; }
+  bool vsyncTicked() const { return m_vsyncTicked; }
 
-  virtual void beginFrame() { m_frameBegun = true; }
+  virtual void vsyncTick() { m_vsyncTicked = true; }
 
  protected:
-  bool m_frameBegun;
+  bool m_vsyncTicked;
 };
 
 TEST(CCFrameRateControllerTest, TestFrameThrottling_ImmediateAck) {
@@ -68,7 +68,7 @@ TEST(CCFrameRateControllerTest, TestFrameThrottling_ImmediateAck) {
   elapsed += thread.pendingDelay();
   timeSource->setMonotonicallyIncreasingTimeMs(elapsed);
   thread.runPendingTask();
-  EXPECT_TRUE(client.frameBegun());
+  EXPECT_TRUE(client.vsyncTicked());
   client.reset();
 
   // Tell the controller we drew
@@ -88,7 +88,7 @@ TEST(CCFrameRateControllerTest, TestFrameThrottling_ImmediateAck) {
                                                              // time backward.
   timeSource->setMonotonicallyIncreasingTimeMs(elapsed);
   thread.runPendingTask();
-  EXPECT_TRUE(client.frameBegun());
+  EXPECT_TRUE(client.vsyncTicked());
 }
 
 TEST(CCFrameRateControllerTest, TestFrameThrottling_TwoFramesInFlight) {
@@ -108,7 +108,7 @@ TEST(CCFrameRateControllerTest, TestFrameThrottling_TwoFramesInFlight) {
   elapsed += thread.pendingDelay();
   timeSource->setMonotonicallyIncreasingTimeMs(elapsed);
   thread.runPendingTask();
-  EXPECT_TRUE(client.frameBegun());
+  EXPECT_TRUE(client.vsyncTicked());
   client.reset();
 
   // Tell the controller we drew
@@ -123,7 +123,7 @@ TEST(CCFrameRateControllerTest, TestFrameThrottling_TwoFramesInFlight) {
                                                              // time backward.
   timeSource->setMonotonicallyIncreasingTimeMs(elapsed);
   thread.runPendingTask();
-  EXPECT_TRUE(client.frameBegun());
+  EXPECT_TRUE(client.vsyncTicked());
   client.reset();
 
   // Tell the controller we drew, again.
@@ -138,7 +138,7 @@ TEST(CCFrameRateControllerTest, TestFrameThrottling_TwoFramesInFlight) {
                                                              // time backward.
   timeSource->setMonotonicallyIncreasingTimeMs(elapsed);
   thread.runPendingTask();
-  EXPECT_FALSE(client.frameBegun());
+  EXPECT_FALSE(client.vsyncTicked());
 
   // Tell the controller the first frame ended 5ms later
   timeSource->setMonotonicallyIncreasingTimeMs(
@@ -146,7 +146,7 @@ TEST(CCFrameRateControllerTest, TestFrameThrottling_TwoFramesInFlight) {
   controller.didFinishFrame();
 
   // Tick should not have been called
-  EXPECT_FALSE(client.frameBegun());
+  EXPECT_FALSE(client.vsyncTicked());
 
   // Trigger yet another frame. Since one frames is pending, another vsync
   // callback should run.
@@ -158,6 +158,6 @@ TEST(CCFrameRateControllerTest, TestFrameThrottling_TwoFramesInFlight) {
                                                              // time backward.
   timeSource->setMonotonicallyIncreasingTimeMs(elapsed);
   thread.runPendingTask();
-  EXPECT_TRUE(client.frameBegun());
+  EXPECT_TRUE(client.vsyncTicked());
 }
 }

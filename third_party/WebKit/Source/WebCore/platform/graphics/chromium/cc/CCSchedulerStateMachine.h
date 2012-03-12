@@ -62,6 +62,7 @@ class CCSchedulerStateMachine {
     CONTEXT_LOST,
     CONTEXT_RECREATING,
   };
+
   bool commitPending() const { return m_commitState != COMMIT_STATE_IDLE; }
 
   bool redrawPending() const { return m_needsRedraw; }
@@ -102,6 +103,11 @@ class CCSchedulerStateMachine {
   // thread to main.
   void setNeedsCommit();
 
+  // As setNeedsCommit(), but ensures the beginFrame will definitely happen even
+  // if
+  // we are not visible.
+  void setNeedsForcedCommit();
+
   // Call this only in response to receiving an ACTION_BEGIN_FRAME
   // from nextState. Indicates that all painting is complete and that
   // updating of compositor resources can begin.
@@ -130,6 +136,7 @@ class CCSchedulerStateMachine {
   bool m_needsRedraw;
   bool m_needsForcedRedraw;
   bool m_needsCommit;
+  bool m_needsForcedCommit;
   bool m_updateMoreResourcesPending;
   bool m_insideVSync;
   bool m_visible;
