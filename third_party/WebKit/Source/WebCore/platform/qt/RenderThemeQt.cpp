@@ -926,7 +926,7 @@ String RenderThemeQt::fileListNameForWidth(const Vector<String>& filenames,
     int n = filenames.size();
     string = QCoreApplication::translate("QWebPage", "%n file(s)",
                                          "number of chosen file",
-                                         QCoreApplication::CodecForTr, n);
+                                         QCoreApplication::DefaultCodec, n);
   }
 
   return string;
