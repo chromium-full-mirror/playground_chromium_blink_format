@@ -103,19 +103,6 @@ JSValueRef LayoutTestController::computedStyleIncludingVisitedInfo(
   return JSValueMakeUndefined(context);
 }
 
-JSValueRef LayoutTestController::nodesFromRect(JSContextRef context,
-                                               JSValueRef,
-                                               int,
-                                               int,
-                                               unsigned,
-                                               unsigned,
-                                               unsigned,
-                                               unsigned,
-                                               bool) {
-  notImplemented();
-  return JSValueMakeUndefined(context);
-}
-
 JSRetainPtr<JSStringRef> LayoutTestController::layerTreeAsText() const {
   notImplemented();
   return JSRetainPtr<JSStringRef>(Adopt, JSStringCreateWithUTF8CString(""));
