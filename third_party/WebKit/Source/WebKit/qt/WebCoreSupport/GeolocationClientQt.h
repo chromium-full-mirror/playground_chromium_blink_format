@@ -26,6 +26,8 @@
 #ifndef GeolocationClientQt_h
 #define GeolocationClientQt_h
 
+#if ENABLE(GEOLOCATION)
+
 #include "GeolocationClient.h"
 
 #include <QObject>
@@ -74,5 +76,7 @@ class GeolocationClientQt : public QObject, public GeolocationClient {
 };
 
 }  // namespace WebCore
+
+#endif  // ENABLE(GEOLOCATION)
 
 #endif  // GeolocationClientQt_h
