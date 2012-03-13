@@ -67,6 +67,8 @@ class SVGInlineTextBox : public InlineTextBox {
     return m_textFragments;
   }
 
+  void dirtyLineBoxes() OVERRIDE;
+
   bool startsNewTextChunk() const { return m_startsNewTextChunk; }
   void setStartsNewTextChunk(bool newTextChunk) {
     m_startsNewTextChunk = newTextChunk;
