@@ -41,6 +41,8 @@ enum AnimatedPropertyValueType {
   InheritValue
 };
 
+class SVGAnimatedProperty;
+
 class SVGAnimateElement : public SVGAnimationElement {
  public:
   static PassRefPtr<SVGAnimateElement> create(const QualifiedName&, Document*);
@@ -93,6 +95,7 @@ class SVGAnimateElement : public SVGAnimationElement {
   OwnPtr<SVGAnimatedType> m_toType;
   OwnPtr<SVGAnimatedType> m_animatedType;
 
+  SVGAnimatedProperty* m_animatedProperty;
   OwnPtr<SVGAnimatedTypeAnimator> m_animator;
 };
 
