@@ -256,6 +256,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                const String& baseURL,
                                const String& unreachableURL);
   void loadPlainTextString(const String& string);
+  void loadWebArchiveData(const WebData*);
 
   void stopLoading();
   void reload(bool reloadFromOrigin);
