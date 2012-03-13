@@ -230,6 +230,7 @@ inline bool isEmptyPrediction(PredictedType value) {
 }
 
 const char* predictionToString(PredictedType value);
+const char* predictionToAbbreviatedString(PredictedType value);
 
 // Merge two predictions. Note that currently this just does left | right. It
 // may

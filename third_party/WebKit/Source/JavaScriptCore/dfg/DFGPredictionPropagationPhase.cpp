@@ -417,8 +417,7 @@ class PredictionPropagationPhase : public Phase {
         break;
 
       case GetByVal: {
-        if (m_graph[node.child1()].shouldSpeculateUint32Array() ||
-            m_graph[node.child1()].shouldSpeculateFloat32Array() ||
+        if (m_graph[node.child1()].shouldSpeculateFloat32Array() ||
             m_graph[node.child1()].shouldSpeculateFloat64Array())
           changed |= mergePrediction(PredictDouble);
         else if (node.getHeapPrediction())
