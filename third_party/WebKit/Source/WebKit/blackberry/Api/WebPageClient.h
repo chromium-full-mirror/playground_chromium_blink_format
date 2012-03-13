@@ -185,8 +185,7 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual void hideTapHighlight() = 0;
 
   virtual void inputFocusGained(Platform::BlackBerryInputType,
-                                int inputStyle,
-                                bool waitForExplicitKeyboardShowCall) = 0;
+                                int inputStyle) = 0;
   virtual void inputFocusLost() = 0;
   virtual void inputTextChanged() = 0;
   virtual void inputSelectionChanged(unsigned selectionStart,

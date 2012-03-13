@@ -63,6 +63,8 @@ class InputHandler {
   };
   enum CaretScrollType { CenterAlways, CenterIfNeeded, EdgeIfNeeded };
 
+  void enableInputMode(bool inputModeAllowed = true);
+
   void focusedNodeChanged();
   void nodeTextChanged(const WebCore::Node*);
   void selectionChanged();
@@ -129,8 +131,6 @@ class InputHandler {
   int32_t finishComposition();
   int32_t setComposingText(spannable_string_t*, int32_t relativeCursorPosition);
   int32_t commitText(spannable_string_t*, int32_t relativeCursorPosition);
-
-  bool shouldAcceptInputFocus();
 
  private:
   enum PendingKeyboardStateChange { NoChange, Visible, NotVisible };
@@ -208,6 +208,7 @@ class InputHandler {
   WebPagePrivate* m_webPage;
 
   RefPtr<WebCore::Element> m_currentFocusElement;
+  bool m_inputModeEnabled;
 
   bool m_processingChange;
   bool m_changingFocus;

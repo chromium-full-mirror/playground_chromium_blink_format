@@ -148,7 +148,7 @@ bool EditorClientBlackBerry::shouldBeginEditing(Range* range) {
     return m_webPagePrivate->m_dumpRenderTree->shouldBeginEditingInDOMRange(
         range);
 
-  return m_webPagePrivate->m_inputHandler->shouldAcceptInputFocus();
+  return true;
 }
 
 bool EditorClientBlackBerry::shouldEndEditing(Range* range) {
