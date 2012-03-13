@@ -162,7 +162,7 @@ class ApplicationCacheHost {
                                       ResourceResponse&,
                                       Vector<char>& data);
 
-  bool canCacheInPageCache() const;
+  bool canCacheInPageCache();
 
   Status status() const;
   bool update();

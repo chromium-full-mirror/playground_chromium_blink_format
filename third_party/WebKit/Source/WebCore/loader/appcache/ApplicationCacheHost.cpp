@@ -262,7 +262,7 @@ void ApplicationCacheHost::maybeLoadFallbackSynchronously(
   }
 }
 
-bool ApplicationCacheHost::canCacheInPageCache() const {
+bool ApplicationCacheHost::canCacheInPageCache() {
   return !applicationCache() && !candidateApplicationCacheGroup();
 }
 
