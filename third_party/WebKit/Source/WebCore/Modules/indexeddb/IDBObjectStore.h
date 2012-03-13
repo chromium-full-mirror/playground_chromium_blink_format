@@ -26,6 +26,7 @@
 #ifndef IDBObjectStore_h
 #define IDBObjectStore_h
 
+#include "Dictionary.h"
 #include "IDBCursor.h"
 #include "IDBIndex.h"
 #include "IDBKey.h"
@@ -33,7 +34,6 @@
 #include "IDBObjectStoreBackendInterface.h"
 #include "IDBRequest.h"
 #include "IDBTransaction.h"
-#include "OptionsObject.h"
 #include "PlatformString.h"
 #include "SerializedScriptValue.h"
 #include <wtf/PassRefPtr.h>
@@ -75,7 +75,7 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   PassRefPtr<IDBIndex> createIndex(const String& name,
                                    const String& keyPath,
                                    ExceptionCode& ec) {
-    return createIndex(name, keyPath, OptionsObject(), ec);
+    return createIndex(name, keyPath, Dictionary(), ec);
   }
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,
                                     ExceptionCode& ec) {
@@ -108,7 +108,7 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
 
   PassRefPtr<IDBIndex> createIndex(const String& name,
                                    const String& keyPath,
-                                   const OptionsObject&,
+                                   const Dictionary&,
                                    ExceptionCode&);
   PassRefPtr<IDBIndex> index(const String& name, ExceptionCode&);
   void deleteIndex(const String& name, ExceptionCode&);

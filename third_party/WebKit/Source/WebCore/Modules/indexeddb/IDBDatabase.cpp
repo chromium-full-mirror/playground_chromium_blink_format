@@ -85,7 +85,7 @@ void IDBDatabase::clearVersionChangeTransaction(IDBTransaction* transaction) {
 
 PassRefPtr<IDBObjectStore> IDBDatabase::createObjectStore(
     const String& name,
-    const OptionsObject& options,
+    const Dictionary& options,
     ExceptionCode& ec) {
   if (!m_versionChangeTransaction) {
     ec = IDBDatabaseException::NOT_ALLOWED_ERR;

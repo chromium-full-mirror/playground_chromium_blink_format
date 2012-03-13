@@ -192,7 +192,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::clear(ScriptExecutionContext* context,
 
 PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
                                                  const String& keyPath,
-                                                 const OptionsObject& options,
+                                                 const Dictionary& options,
                                                  ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::createIndex");
   if (!IDBIsValidKeyPath(keyPath)) {

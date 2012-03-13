@@ -47,9 +47,9 @@ PassRefPtr<IDBKey> createIDBKeyFromValue(JSC::ExecState* exec,
   return 0;
 }
 
-OptionsObject createOptionsObjectFromValue(JSC::ExecState*, JSC::JSValue) {
+Dictionary createDictionaryFromValue(JSC::ExecState*, JSC::JSValue) {
   // FIXME: Implement Database Options.
-  return OptionsObject();
+  return Dictionary();
 }
 
 }  // namespace WebCore
