@@ -31,6 +31,8 @@
 #ifndef GeolocationPermissionClientQt_h
 #define GeolocationPermissionClientQt_h
 
+#if ENABLE(GEOLOCATION)
+
 #include "Geolocation.h"
 #include "qwebpage.h"
 
@@ -56,5 +58,7 @@ class GeolocationPermissionClientQt {
   QHash<QWebFrame*, Geolocation*> m_pendingPermissionRequests;
 };
 }
+
+#endif  // ENABLE(GEOLOCATION)
 
 #endif
