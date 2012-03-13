@@ -32,42 +32,45 @@
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "PeerConnectionHandler.h"
+#include "DeprecatedPeerConnectionHandler.h"
 
-#include "PeerConnectionHandlerClient.h"
+#include "DeprecatedPeerConnectionHandlerClient.h"
 
 namespace WebCore {
 
-PassOwnPtr<PeerConnectionHandler> PeerConnectionHandler::create(
-    PeerConnectionHandlerClient* client,
+PassOwnPtr<DeprecatedPeerConnectionHandler>
+DeprecatedPeerConnectionHandler::create(
+    DeprecatedPeerConnectionHandlerClient* client,
     const String& serverConfiguration,
     const String& username) {
-  return adoptPtr(
-      new PeerConnectionHandler(client, serverConfiguration, username));
+  return adoptPtr(new DeprecatedPeerConnectionHandler(
+      client, serverConfiguration, username));
 }
 
 // Empty implementations for ports that build with MEDIA_STREAM enabled by
 // default.
-PeerConnectionHandler::PeerConnectionHandler(PeerConnectionHandlerClient*,
-                                             const String&,
-                                             const String&) {}
+DeprecatedPeerConnectionHandler::DeprecatedPeerConnectionHandler(
+    DeprecatedPeerConnectionHandlerClient*,
+    const String&,
+    const String&) {}
 
-PeerConnectionHandler::~PeerConnectionHandler() {}
+DeprecatedPeerConnectionHandler::~DeprecatedPeerConnectionHandler() {}
 
-void PeerConnectionHandler::produceInitialOffer(
+void DeprecatedPeerConnectionHandler::produceInitialOffer(
     const MediaStreamDescriptorVector&) {}
 
-void PeerConnectionHandler::handleInitialOffer(const String&) {}
+void DeprecatedPeerConnectionHandler::handleInitialOffer(const String&) {}
 
-void PeerConnectionHandler::processSDP(const String&) {}
+void DeprecatedPeerConnectionHandler::processSDP(const String&) {}
 
-void PeerConnectionHandler::processPendingStreams(
+void DeprecatedPeerConnectionHandler::processPendingStreams(
     const MediaStreamDescriptorVector&,
     const MediaStreamDescriptorVector&) {}
 
-void PeerConnectionHandler::sendDataStreamMessage(const char*, size_t) {}
+void DeprecatedPeerConnectionHandler::sendDataStreamMessage(const char*,
+                                                            size_t) {}
 
-void PeerConnectionHandler::stop() {}
+void DeprecatedPeerConnectionHandler::stop() {}
 
 }  // namespace WebCore
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Ericsson AB. All rights reserved.
+ * Copyright (C) 2011 Google AB. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -28,60 +28,36 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef PeerConnectionHandler_h
-#define PeerConnectionHandler_h
+#ifndef DeprecatedPeerConnectionHandlerClient_h
+#define DeprecatedPeerConnectionHandlerClient_h
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "MediaStreamDescriptor.h"
-#include <wtf/OwnPtr.h>
-#include <wtf/PassOwnPtr.h>
 #include <wtf/PassRefPtr.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
-class PeerConnectionHandlerClient;
+class MediaStreamDescriptor;
 
-#if PLATFORM(CHROMIUM)
-class PeerConnectionHandlerInternal;
-#endif
-
-class PeerConnectionHandler {
-  WTF_MAKE_NONCOPYABLE(PeerConnectionHandler);
-  WTF_MAKE_FAST_ALLOCATED;
-
+class DeprecatedPeerConnectionHandlerClient {
  public:
-  static PassOwnPtr<PeerConnectionHandler> create(
-      PeerConnectionHandlerClient*,
-      const String& serverConfiguration,
-      const String& username);
-  ~PeerConnectionHandler();
+  // Name and values of the enum must match the corressponding constants in the
+  // PeerConnection.idl file.
+  enum ReadyState { NEW = 0, NEGOTIATING = 1, ACTIVE = 2, CLOSED = 3 };
 
-  void produceInitialOffer(
-      const MediaStreamDescriptorVector& pendingAddStreams);
-  void handleInitialOffer(const String& sdp);
-  void processSDP(const String& sdp);
-  void processPendingStreams(
-      const MediaStreamDescriptorVector& pendingAddStreams,
-      const MediaStreamDescriptorVector& pendingRemoveStreams);
-  void sendDataStreamMessage(const char* data, size_t length);
+  virtual ~DeprecatedPeerConnectionHandlerClient() {}
 
-  void stop();
-
- private:
-  PeerConnectionHandler(PeerConnectionHandlerClient*,
-                        const String& serverConfiguration,
-                        const String& username);
-
-#if PLATFORM(CHROMIUM)
-  OwnPtr<PeerConnectionHandlerInternal> m_private;
-#elif USE(GSTREAMER)
-  PeerConnectionHandlerClient* m_client;
-#endif
+  virtual void didCompleteICEProcessing() = 0;
+  virtual void didGenerateSDP(const String& sdp) = 0;
+  virtual void didReceiveDataStreamMessage(const char* data, size_t length) = 0;
+  virtual void didAddRemoteStream(PassRefPtr<MediaStreamDescriptor>) = 0;
+  virtual void didRemoveRemoteStream(MediaStreamDescriptor*) = 0;
+  virtual void didChangeState(ReadyState) = 0;
 };
 
 }  // namespace WebCore
 
 #endif  // ENABLE(MEDIA_STREAM)
 
-#endif  // PeerConnectionHandler_h
+#endif  // DeprecatedPeerConnectionHandlerClient_h

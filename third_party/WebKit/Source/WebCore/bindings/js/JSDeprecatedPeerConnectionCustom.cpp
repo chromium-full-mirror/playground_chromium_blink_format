@@ -30,11 +30,11 @@
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "JSPeerConnection.h"
+#include "JSDeprecatedPeerConnection.h"
 
 #include "CallbackFunction.h"
+#include "DeprecatedPeerConnection.h"
 #include "JSSignalingCallback.h"
-#include "PeerConnection.h"
 #include <runtime/Error.h>
 
 using namespace JSC;
@@ -42,16 +42,16 @@ using namespace JSC;
 namespace WebCore {
 
 EncodedJSValue JSC_HOST_CALL
-JSPeerConnectionConstructor::constructJSPeerConnection(ExecState* exec) {
-  JSPeerConnectionConstructor* jsConstructor =
-      static_cast<JSPeerConnectionConstructor*>(exec->callee());
+JSDeprecatedPeerConnectionConstructor::constructJSDeprecatedPeerConnection(
+    ExecState* exec) {
+  JSDeprecatedPeerConnectionConstructor* jsConstructor =
+      static_cast<JSDeprecatedPeerConnectionConstructor*>(exec->callee());
   ScriptExecutionContext* context = jsConstructor->scriptExecutionContext();
   if (!context)
     return throwVMError(
-        exec,
-        createReferenceError(
-            exec,
-            "PeerConnection constructor associated document is unavailable"));
+        exec, createReferenceError(exec,
+                                   "DeprecatedPeerConnection constructor "
+                                   "associated document is unavailable"));
 
   if (exec->argumentCount() < 2)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
@@ -68,10 +68,11 @@ JSPeerConnectionConstructor::constructJSPeerConnection(ExecState* exec) {
   if (exec->hadException())
     return JSValue::encode(JSValue());
 
-  RefPtr<PeerConnection> peerConnection = PeerConnection::create(
-      context, serverConfiguration, signalingCallback.release());
+  RefPtr<DeprecatedPeerConnection> peerConnection =
+      DeprecatedPeerConnection::create(context, serverConfiguration,
+                                       signalingCallback.release());
   return JSValue::encode(CREATE_DOM_WRAPPER(exec, jsConstructor->globalObject(),
-                                            PeerConnection,
+                                            DeprecatedPeerConnection,
                                             peerConnection.get()));
 }
 
