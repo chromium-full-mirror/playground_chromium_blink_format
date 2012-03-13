@@ -31,8 +31,6 @@
 #ifndef GeolocationClientMock_h
 #define GeolocationClientMock_h
 
-#if ENABLE(CLIENT_BASED_GEOLOCATION)
-
 #include "GeolocationClient.h"
 #include "PlatformString.h"
 #include "Timer.h"
@@ -93,7 +91,5 @@ class GeolocationClientMock : public GeolocationClient {
   GeolocationSet m_pendingPermission;
 };
 }
-
-#endif  // ENABLE(CLIENT_BASED_GEOLOCATION)
 
 #endif

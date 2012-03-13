@@ -148,10 +148,6 @@ class ChromeClientWx : public ChromeClient {
 
   virtual void scrollRectIntoView(const IntRect&) const {}
 
-  virtual void requestGeolocationPermissionForFrame(Frame*, Geolocation*);
-  virtual void cancelGeolocationPermissionRequestForFrame(Frame*,
-                                                          Geolocation*) {}
-
   virtual bool selectItemWritingDirectionIsNatural();
   virtual bool selectItemAlignmentFollowsMenuWritingDirection();
   virtual PassRefPtr<PopupMenu> createPopupMenu(PopupMenuClient*) const;

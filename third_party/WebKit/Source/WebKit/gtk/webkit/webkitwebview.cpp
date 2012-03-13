@@ -3514,8 +3514,7 @@ static void webkit_web_view_init(WebKitWebView* webView) {
   pageClients.editorClient = new WebKit::EditorClient(webView);
   pageClients.dragClient = new WebKit::DragClient(webView);
   pageClients.inspectorClient = new WebKit::InspectorClient(webView);
-
-#if ENABLE(CLIENT_BASED_GEOLOCATION)
+#if ENABLE(GEOLOCATION)
   if (DumpRenderTreeSupportGtk::dumpRenderTreeModeEnabled())
     pageClients.geolocationClient = new GeolocationClientMock;
   else
@@ -3530,11 +3529,9 @@ static void webkit_web_view_init(WebKitWebView* webView) {
                                       new DeviceOrientationClientGtk);
 #endif
 
-#if ENABLE(CLIENT_BASED_GEOLOCATION)
   if (DumpRenderTreeSupportGtk::dumpRenderTreeModeEnabled())
     static_cast<GeolocationClientMock*>(pageClients.geolocationClient)
         ->setController(priv->corePage->geolocationController());
-#endif
 
   // Pages within a same session need to be linked together otherwise some
   // functionalities such

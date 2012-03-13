@@ -189,10 +189,6 @@ class ChromeClientQt : public ChromeClient {
 
   virtual void scrollRectIntoView(const IntRect&) const {}
 
-  virtual void requestGeolocationPermissionForFrame(Frame*, Geolocation*) {}
-  virtual void cancelGeolocationPermissionRequestForFrame(Frame*,
-                                                          Geolocation*) {}
-
   virtual bool selectItemWritingDirectionIsNatural();
   virtual bool selectItemAlignmentFollowsMenuWritingDirection();
   virtual bool hasOpenedPopup() const;

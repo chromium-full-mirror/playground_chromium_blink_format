@@ -29,14 +29,11 @@
 #include "WebGeolocationManagerProxyMessages.h"
 #include "WebPage.h"
 #include "WebProcess.h"
-
-#if ENABLE(CLIENT_BASED_GEOLOCATION)
 #include <WebCore/Geolocation.h>
 #include <WebCore/GeolocationController.h>
 #include <WebCore/GeolocationError.h>
 #include <WebCore/GeolocationPosition.h>
 #include <WebCore/Page.h>
-#endif
 
 using namespace WebCore;
 
@@ -55,7 +52,6 @@ void WebGeolocationManager::didReceiveMessage(
 }
 
 void WebGeolocationManager::registerWebPage(WebPage* page) {
-#if ENABLE(CLIENT_BASED_GEOLOCATION)
   bool wasEmpty = m_pageSet.isEmpty();
 
   m_pageSet.add(page);
@@ -63,22 +59,19 @@ void WebGeolocationManager::registerWebPage(WebPage* page) {
   if (wasEmpty)
     m_process->connection()->send(
         Messages::WebGeolocationManagerProxy::StartUpdating(), 0);
-#endif
 }
 
 void WebGeolocationManager::unregisterWebPage(WebPage* page) {
-#if ENABLE(CLIENT_BASED_GEOLOCATION)
   m_pageSet.remove(page);
 
   if (m_pageSet.isEmpty())
     m_process->connection()->send(
         Messages::WebGeolocationManagerProxy::StopUpdating(), 0);
-#endif
 }
 
 void WebGeolocationManager::didChangePosition(
     const WebGeolocationPosition::Data& data) {
-#if ENABLE(CLIENT_BASED_GEOLOCATION)
+#if ENABLE(GEOLOCATION)
   RefPtr<GeolocationPosition> position = GeolocationPosition::create(
       data.timestamp, data.latitude, data.longitude, data.accuracy);
 
@@ -90,11 +83,11 @@ void WebGeolocationManager::didChangePosition(
       page->corePage()->geolocationController()->positionChanged(
           position.get());
   }
-#endif
+#endif  // ENABLE(GEOLOCATION)
 }
 
 void WebGeolocationManager::didFailToDeterminePosition() {
-#if ENABLE(CLIENT_BASED_GEOLOCATION)
+#if ENABLE(GEOLOCATION)
   // FIXME: Add localized error string.
   RefPtr<GeolocationError> error =
       GeolocationError::create(GeolocationError::PositionUnavailable,
@@ -107,7 +100,7 @@ void WebGeolocationManager::didFailToDeterminePosition() {
     if (page->corePage())
       page->corePage()->geolocationController()->errorOccurred(error.get());
   }
-#endif
+#endif  // ENABLE(GEOLOCATION)
 }
 
 }  // namespace WebKit

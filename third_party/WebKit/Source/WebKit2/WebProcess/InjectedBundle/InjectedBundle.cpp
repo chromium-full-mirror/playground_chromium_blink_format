@@ -230,7 +230,7 @@ void InjectedBundle::setFrameFlatteningEnabled(WebPageGroupProxy* pageGroup,
 
 void InjectedBundle::setGeoLocationPermission(WebPageGroupProxy* pageGroup,
                                               bool enabled) {
-#if ENABLE(CLIENT_BASED_GEOLOCATION)
+#if ENABLE(GEOLOCATION)
   const HashSet<Page*>& pages =
       PageGroup::pageGroup(pageGroup->identifier())->pages();
   for (HashSet<Page*>::iterator iter = pages.begin(); iter != pages.end();
@@ -238,7 +238,7 @@ void InjectedBundle::setGeoLocationPermission(WebPageGroupProxy* pageGroup,
     static_cast<GeolocationClientMock*>(
         (*iter)->geolocationController()->client())
         ->setPermission(enabled);
-#endif
+#endif  // ENABLE(GEOLOCATION)
 }
 
 void InjectedBundle::setJavaScriptCanAccessClipboard(
