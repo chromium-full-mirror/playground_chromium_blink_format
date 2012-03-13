@@ -2549,6 +2549,12 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
       ApplyPropertyLength<&RenderStyle::textIndent, &RenderStyle::setTextIndent,
                           &RenderStyle::initialTextIndent>::createHandler());
   setPropertyHandler(
+      CSSPropertyTextOverflow,
+      ApplyPropertyDefault<TextOverflow, &RenderStyle::textOverflow,
+                           TextOverflow, &RenderStyle::setTextOverflow,
+                           TextOverflow,
+                           &RenderStyle::initialTextOverflow>::createHandler());
+  setPropertyHandler(
       CSSPropertyTextRendering,
       ApplyPropertyFont<TextRenderingMode, &FontDescription::textRenderingMode,
                         &FontDescription::setTextRenderingMode,
