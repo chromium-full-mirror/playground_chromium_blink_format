@@ -583,7 +583,7 @@ bool CompositeAnimation::pauseAnimationAtTime(const AtomicString& name,
   if (!keyframeAnim || !keyframeAnim->running())
     return false;
 
-  int count = keyframeAnim->m_animation->iterationCount();
+  double count = keyframeAnim->m_animation->iterationCount();
   if ((t >= 0.0) && ((count == Animation::IterationCountInfinite) ||
                      (t <= count * keyframeAnim->duration()))) {
     keyframeAnim->freezeAtTime(t);

@@ -110,7 +110,7 @@ class Animation : public RefCounted<Animation> {
   double duration() const { return m_duration; }
 
   enum { IterationCountInfinite = -1 };
-  int iterationCount() const { return m_iterationCount; }
+  double iterationCount() const { return m_iterationCount; }
   const String& name() const { return m_name; }
   EAnimPlayState playState() const {
     return static_cast<EAnimPlayState>(m_playState);
@@ -137,7 +137,7 @@ class Animation : public RefCounted<Animation> {
     m_fillMode = f;
     m_fillModeSet = true;
   }
-  void setIterationCount(int c) {
+  void setIterationCount(double c) {
     m_iterationCount = c;
     m_iterationCountSet = true;
   }
@@ -184,7 +184,7 @@ class Animation : public RefCounted<Animation> {
 
   String m_name;
   int m_property;
-  int m_iterationCount;
+  double m_iterationCount;
   double m_delay;
   double m_duration;
   RefPtr<TimingFunction> m_timingFunction;
@@ -212,7 +212,7 @@ class Animation : public RefCounted<Animation> {
   }
   static double initialAnimationDuration() { return 0; }
   static unsigned initialAnimationFillMode() { return AnimationFillModeNone; }
-  static int initialAnimationIterationCount() { return 1; }
+  static double initialAnimationIterationCount() { return 1.0; }
   static const String& initialAnimationName();
   static EAnimPlayState initialAnimationPlayState() {
     return AnimPlayStatePlaying;

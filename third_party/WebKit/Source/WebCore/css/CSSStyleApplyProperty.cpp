@@ -2617,7 +2617,7 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
   setPropertyHandler(
       CSSPropertyWebkitAnimationIterationCount,
       ApplyPropertyAnimation<
-          int, &Animation::iterationCount, &Animation::setIterationCount,
+          double, &Animation::iterationCount, &Animation::setIterationCount,
           &Animation::isIterationCountSet, &Animation::clearIterationCount,
           &Animation::initialAnimationIterationCount,
           &CSSStyleSelector::mapAnimationIterationCount,
