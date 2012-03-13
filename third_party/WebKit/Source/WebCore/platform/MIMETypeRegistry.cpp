@@ -140,7 +140,6 @@ static const TypeExtensionPair commonMediaTypes[] = {
     // ADPCM
     {"audio/x-wav", "wav"}};
 
-#if ENABLE(FILE_SYSTEM)
 static const char textPlain[] = "text/plain";
 static const char textHtml[] = "text/html";
 static const char imageJpeg[] = "image/jpeg";
@@ -182,7 +181,6 @@ static const TypeExtensionPair wellKnownMimeTypes[] = {
     {"application/rdf+xml", "rdf"},
     {"application/x-shockwave-flash", "swf"},
 };
-#endif
 
 static HashSet<String>* supportedImageResourceMIMETypes;
 static HashSet<String>* supportedImageMIMETypes;
@@ -478,7 +476,6 @@ static void initializeMIMETypeRegistry() {
   initializeUnsupportedTextMIMETypes();
 }
 
-#if ENABLE(FILE_SYSTEM)
 static String findMimeType(const TypeExtensionPair* pairs,
                            unsigned numPairs,
                            const String& extension) {
@@ -503,7 +500,6 @@ String MIMETypeRegistry::getWellKnownMIMETypeForExtension(
                       sizeof(commonMediaTypes) / sizeof(commonMediaTypes[0]),
                       extension);
 }
-#endif
 
 String MIMETypeRegistry::getMIMETypeForPath(const String& path) {
   size_t pos = path.reverseFind('.');
