@@ -1354,6 +1354,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void applyTransform(TransformationMatrix&,
                       const LayoutSize& borderBoxSize,
                       ApplyTransformOrigin = IncludeTransformOrigin) const;
+  void applyTransform(TransformationMatrix&,
+                      const FloatRect& boundingBox,
+                      ApplyTransformOrigin = IncludeTransformOrigin) const;
   void setPageScaleTransform(float);
 
   bool hasMask() const {
