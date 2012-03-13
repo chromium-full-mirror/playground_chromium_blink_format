@@ -69,8 +69,7 @@
 
 namespace WebCore {
 
-static ALWAYS_INLINE v8::Handle<v8::Object> getExistingWrapperInline(
-    Node* node) {
+static ALWAYS_INLINE v8::Handle<v8::Object> getCachedWrapperInline(Node* node) {
   V8IsolatedContext* context = V8IsolatedContext::getEntered();
   if (LIKELY(!context)) {
     v8::Persistent<v8::Object>* wrapper = node->wrapper();
@@ -319,12 +318,8 @@ bool V8DOMWrapper::isWrapperOfType(v8::Handle<v8::Value> value,
   return typeInfo == type;
 }
 
-v8::Handle<v8::Object> V8DOMWrapper::getExistingWrapperSlow(Node* node) {
-  return getExistingWrapperInline(node);
-}
-
-v8::Handle<v8::Value> V8DOMWrapper::getWrapperSlow(Node* node) {
-  return getExistingWrapperInline(node);
+v8::Handle<v8::Object> V8DOMWrapper::getCachedWrapperSlow(Node* node) {
+  return getCachedWrapperInline(node);
 }
 
 #define TRY_TO_WRAP_WITH_INTERFACE(interfaceName)                   \
