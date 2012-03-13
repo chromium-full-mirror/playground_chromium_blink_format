@@ -168,7 +168,7 @@ void IDBIndexBackendImpl::countInternal(
     PassRefPtr<IDBIndexBackendImpl> index,
     PassRefPtr<IDBKeyRange> range,
     PassRefPtr<IDBCallbacks> callbacks,
-    PassRefPtr<IDBTransactionBackendInterface> transaction) {
+    PassRefPtr<IDBTransactionBackendInterface>) {
   IDB_TRACE("IDBIndexBackendImpl::countInternal");
   uint32_t count = 0;
 

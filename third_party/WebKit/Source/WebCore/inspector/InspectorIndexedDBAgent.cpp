@@ -112,9 +112,9 @@ class InspectorIDBCallback : public IDBCallbacks {
   virtual void onSuccess(PassRefPtr<SerializedScriptValue>) {}
   virtual void onSuccessWithContinuation() {}
   virtual void onSuccessWithPrefetch(
-      const Vector<RefPtr<IDBKey>>& keys,
-      const Vector<RefPtr<IDBKey>>& primaryKeys,
-      const Vector<RefPtr<SerializedScriptValue>>& values) {}
+      const Vector<RefPtr<IDBKey>>&,
+      const Vector<RefPtr<IDBKey>>&,
+      const Vector<RefPtr<SerializedScriptValue>>&) {}
   virtual void onBlocked() {}
 };
 

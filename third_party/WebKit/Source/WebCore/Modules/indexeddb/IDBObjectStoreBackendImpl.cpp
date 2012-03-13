@@ -764,7 +764,7 @@ void IDBObjectStoreBackendImpl::countInternal(
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBKeyRange> range,
     PassRefPtr<IDBCallbacks> callbacks,
-    PassRefPtr<IDBTransactionBackendInterface> transaction) {
+    PassRefPtr<IDBTransactionBackendInterface>) {
   IDB_TRACE("IDBObjectStoreBackendImpl::countInternal");
   uint32_t count = 0;
   RefPtr<IDBBackingStore::Cursor> backingStoreCursor =
