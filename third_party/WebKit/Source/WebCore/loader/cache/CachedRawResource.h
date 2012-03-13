@@ -46,7 +46,7 @@ class CachedRawResource : public CachedResource {
   // DocumentThreadableLoader. It's also really lame.
   unsigned long identifier() const { return m_identifier; }
 
-  bool canReuse() const;
+  bool canReuse(const ResourceRequest&) const;
 
  private:
   virtual void didAddClient(CachedResourceClient*);

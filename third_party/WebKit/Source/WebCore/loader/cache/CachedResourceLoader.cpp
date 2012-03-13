@@ -603,7 +603,7 @@ CachedResourceLoader::determineRevalidationPolicy(
   }
 
   if (existingResource->type() == CachedResource::RawResource &&
-      !static_cast<CachedRawResource*>(existingResource)->canReuse())
+      !static_cast<CachedRawResource*>(existingResource)->canReuse(request))
     return Reload;
 
   // Certain requests (e.g., XHRs) might have manually set headers that require
@@ -613,13 +613,6 @@ CachedResourceLoader::determineRevalidationPolicy(
   // of things about how revalidation works that manual headers violate, so punt
   // to Reload instead.
   if (request.isConditional())
-    return Reload;
-
-  // Re-using resources in the case of a Range header is very simple if the
-  // headers are identical and
-  // much tougher if they aren't.
-  if (existingResource->resourceRequest().httpHeaderField("Range") !=
-      request.httpHeaderField("Range"))
     return Reload;
 
   // Don't reload resources while pasting.
