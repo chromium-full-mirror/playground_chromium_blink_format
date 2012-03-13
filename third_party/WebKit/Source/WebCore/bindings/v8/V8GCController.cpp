@@ -337,11 +337,7 @@ class GrouperVisitor : public DOMWrapperMap<Node>::Visitor,
 
   void visitDOMWrapper(DOMDataStore* store,
                        void* object,
-                       v8::Persistent<v8::Object> wrapper) {
-    WrapperTypeInfo* info = V8DOMWrapper::domWrapperType(wrapper);
-    if (info->domWrapperVisitorFunction)
-      info->domWrapperVisitorFunction(store, object, wrapper);
-  }
+                       v8::Persistent<v8::Object> wrapper) {}
 
   void applyGrouping() {
     // Group by sorting by the group id.
