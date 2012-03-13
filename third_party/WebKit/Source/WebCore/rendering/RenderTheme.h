@@ -36,6 +36,7 @@
 namespace WebCore {
 
 class Element;
+class FileList;
 class HTMLInputElement;
 class PopupMenu;
 class RenderMenuList;
@@ -259,7 +260,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
   virtual bool popsMenuBySpaceOrReturn() const { return false; }
 
   virtual String fileListDefaultLabel(bool multipleFilesAllowed) const;
-  virtual String fileListNameForWidth(const Vector<String>& filenames,
+  virtual String fileListNameForWidth(const FileList*,
                                       const Font&,
                                       int width,
                                       bool multipleFilesAllowed) const;

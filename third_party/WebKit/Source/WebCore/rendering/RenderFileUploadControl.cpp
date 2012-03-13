@@ -260,7 +260,7 @@ String RenderFileUploadControl::buttonValue() {
 String RenderFileUploadControl::fileTextValue() const {
   HTMLInputElement* input = static_cast<HTMLInputElement*>(node());
   ASSERT(input->files());
-  return theme()->fileListNameForWidth(input->files()->paths(), style()->font(),
+  return theme()->fileListNameForWidth(input->files(), style()->font(),
                                        maxFilenameWidth(), input->multiple());
 }
 

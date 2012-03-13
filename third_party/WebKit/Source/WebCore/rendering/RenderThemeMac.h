@@ -267,10 +267,10 @@ class RenderThemeMac : public RenderTheme {
   virtual bool shouldShowPlaceholderWhenFocused() const;
 
  private:
-  virtual String fileListNameForWidth(const Vector<String>& filenames,
+  virtual String fileListNameForWidth(const FileList*,
                                       const Font&,
                                       int width,
-                                      bool multipleFilesAllowed) const;
+                                      bool multipleFilesAllowed) const OVERRIDE;
 
   LayoutRect inflateRect(const LayoutRect&,
                          const IntSize&,
