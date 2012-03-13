@@ -314,7 +314,9 @@ QWebPagePrivate::QWebPagePrivate(QWebPage* qq)
       inspector(0),
       inspectorIsInternalOnly(false),
       m_lastDropAction(Qt::IgnoreAction) {
+#if ENABLE(GEOLOCATION) || ENABLE(DEVICE_ORIENTATION)
   bool useMock = QWebPagePrivate::drtRun;
+#endif
 
   WebCore::initializeWebCoreQt();
 
