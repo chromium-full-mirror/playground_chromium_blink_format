@@ -35,6 +35,7 @@
 #include "cc/CCDebugBorderDrawQuad.h"
 #include "cc/CCLayerAnimationControllerImpl.h"
 #include "cc/CCLayerSorter.h"
+#include "cc/CCQuadCuller.h"
 #include "cc/CCSolidColorDrawQuad.h"
 #include <wtf/text/WTFString.h>
 
@@ -127,12 +128,12 @@ PassOwnPtr<CCSharedQuadState> CCLayerImpl::createSharedQuadState() const {
                                    drawOpacity(), opaque());
 }
 
-void CCLayerImpl::appendQuads(CCQuadList& quadList,
+void CCLayerImpl::appendQuads(CCQuadCuller& quadList,
                               const CCSharedQuadState* sharedQuadState) {
   appendGutterQuads(quadList, sharedQuadState);
 }
 
-void CCLayerImpl::appendGutterQuads(CCQuadList& quadList,
+void CCLayerImpl::appendGutterQuads(CCQuadCuller& quadList,
                                     const CCSharedQuadState* sharedQuadState) {
   if (!backgroundCoversViewport() || !backgroundColor().isValid())
     return;
@@ -167,7 +168,7 @@ void CCLayerImpl::appendGutterQuads(CCQuadList& quadList,
 }
 
 void CCLayerImpl::appendDebugBorderQuad(
-    CCQuadList& quadList,
+    CCQuadCuller& quadList,
     const CCSharedQuadState* sharedQuadState) const {
   if (!hasDebugBorders())
     return;

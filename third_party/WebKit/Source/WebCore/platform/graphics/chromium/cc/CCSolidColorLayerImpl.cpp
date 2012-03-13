@@ -30,6 +30,7 @@
 #include "cc/CCSolidColorLayerImpl.h"
 
 #include "LayerRendererChromium.h"
+#include "cc/CCQuadCuller.h"
 #include "cc/CCSolidColorDrawQuad.h"
 #include <wtf/MathExtras.h>
 #include <wtf/text/WTFString.h>
@@ -52,7 +53,7 @@ TransformationMatrix CCSolidColorLayerImpl::quadTransform() const {
 }
 
 void CCSolidColorLayerImpl::appendQuads(
-    CCQuadList& quadList,
+    CCQuadCuller& quadList,
     const CCSharedQuadState* sharedQuadState) {
   // We create a series of smaller quads instead of just one large one so that
   // the

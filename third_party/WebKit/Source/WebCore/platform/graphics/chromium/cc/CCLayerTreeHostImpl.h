@@ -186,7 +186,6 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
                                  const CCLayerList& renderSurfaceLayerList);
   void calculateRenderPasses(CCRenderPassList&,
                              CCLayerList& renderSurfaceLayerList);
-  void optimizeRenderPasses(CCRenderPassList&);
   void animateLayersRecursive(CCLayerImpl*,
                               double monotonicTime,
                               double wallClockTime,

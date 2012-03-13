@@ -34,6 +34,7 @@
 #include "LayerRendererChromium.h"
 #include "cc/CCPluginDrawQuad.h"
 #include "cc/CCProxy.h"
+#include "cc/CCQuadCuller.h"
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
@@ -100,7 +101,7 @@ void CCPluginLayerImpl::willDraw(LayerRendererChromium* layerRenderer) {
   }
 }
 
-void CCPluginLayerImpl::appendQuads(CCQuadList& quadList,
+void CCPluginLayerImpl::appendQuads(CCQuadCuller& quadList,
                                     const CCSharedQuadState* sharedQuadState) {
   IntRect quadRect(IntPoint(), bounds());
   quadList.append(CCPluginDrawQuad::create(

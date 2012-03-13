@@ -435,8 +435,9 @@ void LayerRendererChromium::drawRenderPass(const CCRenderPass* renderPass) {
                      renderPass->surfaceDamageRect());
 
   const CCQuadList& quadList = renderPass->quadList();
-  for (size_t i = 0; i < quadList.size(); ++i)
-    drawQuad(quadList[i].get(), renderPass->surfaceDamageRect());
+  for (CCQuadList::constBackToFrontIterator it = quadList.backToFrontBegin();
+       it != quadList.backToFrontEnd(); ++it)
+    drawQuad(it->get(), renderPass->surfaceDamageRect());
 }
 
 void LayerRendererChromium::drawQuad(const CCDrawQuad* quad,

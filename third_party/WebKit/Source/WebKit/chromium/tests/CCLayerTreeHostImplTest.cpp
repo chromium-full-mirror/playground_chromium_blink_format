@@ -530,7 +530,7 @@ class BlendStateCheckLayer : public CCLayerImpl {
     return adoptPtr(new BlendStateCheckLayer(id));
   }
 
-  virtual void appendQuads(CCQuadList& quadList,
+  virtual void appendQuads(CCQuadCuller& quadList,
                            const CCSharedQuadState* sharedQuadState) {
     m_quadsAppended = true;
 

@@ -33,6 +33,7 @@
 #include "LayerRendererChromium.h"
 #include "cc/CCCanvasDrawQuad.h"
 #include "cc/CCProxy.h"
+#include "cc/CCQuadCuller.h"
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
@@ -45,7 +46,7 @@ CCCanvasLayerImpl::CCCanvasLayerImpl(int id)
 
 CCCanvasLayerImpl::~CCCanvasLayerImpl() {}
 
-void CCCanvasLayerImpl::appendQuads(CCQuadList& quadList,
+void CCCanvasLayerImpl::appendQuads(CCQuadCuller& quadList,
                                     const CCSharedQuadState* sharedQuadState) {
   IntRect quadRect(IntPoint(), bounds());
   quadList.append(CCCanvasDrawQuad::create(sharedQuadState, quadRect,
