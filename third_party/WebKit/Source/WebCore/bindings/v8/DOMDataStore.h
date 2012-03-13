@@ -32,7 +32,6 @@
 #define DOMDataStore_h
 
 #include "V8DOMMap.h"
-#include "V8Node.h"
 
 #include <v8.h>
 #include <wtf/HashMap.h>
