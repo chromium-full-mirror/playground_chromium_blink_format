@@ -177,6 +177,9 @@ CachedFrame::CachedFrame(Frame* frame) : CachedFrameBase(frame) {
       ActiveDOMObject::DocumentWillBecomeInactive);
   m_cachedFrameScriptData = adoptPtr(new ScriptCachedFrameData(frame));
 
+  if (DOMWindow* domWindow = m_cachedFrameScriptData->domWindow())
+    domWindow->suspendForPageCache();
+
   frame->loader()->client()->savePlatformDataToCachedFrame(this);
 
 #if USE(ACCELERATED_COMPOSITING)

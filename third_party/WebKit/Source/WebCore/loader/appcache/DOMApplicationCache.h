@@ -52,6 +52,7 @@ class DOMApplicationCache : public RefCounted<DOMApplicationCache>,
   ~DOMApplicationCache() { ASSERT(!m_frame); }
 
   virtual void disconnectFrame() OVERRIDE;
+  virtual void reconnectFrame(Frame*) OVERRIDE;
 
   unsigned short status() const;
   void update(ExceptionCode&);
