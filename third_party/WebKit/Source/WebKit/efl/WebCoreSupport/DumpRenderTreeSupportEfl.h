@@ -101,6 +101,8 @@ class EAPI DumpRenderTreeSupportEfl {
       int deviceDPI,
       const WebCore::IntSize& deviceSize,
       const WebCore::IntSize& availableSize);
+
+  static void deliverAllMutationsIfNecessary();
 };
 
 #endif  // DumpRenderTreeSupportEfl_h

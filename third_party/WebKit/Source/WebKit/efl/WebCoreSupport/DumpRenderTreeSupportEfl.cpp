@@ -37,6 +37,7 @@
 #include <PrintContext.h>
 #include <RenderTreeAsText.h>
 #include <Settings.h>
+#include <WebKitMutationObserver.h>
 #include <bindings/js/GCController.h>
 #include <history/HistoryItem.h>
 #include <workers/WorkerThread.h>
@@ -423,4 +424,10 @@ void DumpRenderTreeSupportEfl::dumpConfigurationForViewport(
       attributes.layoutSize.width(), attributes.layoutSize.height(),
       attributes.initialScale, attributes.minimumScale, attributes.maximumScale,
       attributes.userScalable);
+}
+
+void DumpRenderTreeSupportEfl::deliverAllMutationsIfNecessary() {
+#if ENABLE(MUTATION_OBSERVERS)
+  WebCore::WebKitMutationObserver::deliverAllMutations();
+#endif
 }
