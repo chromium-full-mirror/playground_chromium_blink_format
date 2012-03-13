@@ -37,6 +37,10 @@ class AudioSourceNode : public AudioNode {
  public:
   AudioSourceNode(AudioContext* context, float sampleRate)
       : AudioNode(context, sampleRate) {}
+
+ protected:
+  virtual double tailTime() const OVERRIDE { return 0; }
+  virtual double latencyTime() const OVERRIDE { return 0; }
 };
 
 }  // namespace WebCore

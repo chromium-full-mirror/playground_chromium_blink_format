@@ -52,6 +52,9 @@ class DelayDSPKernel : public AudioDSPKernel {
     m_desiredDelayFrames = numberOfFrames;
   }
 
+  virtual double tailTime() const OVERRIDE;
+  virtual double latencyTime() const OVERRIDE;
+
  private:
   AudioFloatArray m_buffer;
   double m_maxDelayTime;

@@ -57,7 +57,8 @@ class Reverb {
                size_t framesToProcess);
   void reset();
 
-  unsigned impulseResponseLength() const { return m_impulseResponseLength; }
+  size_t impulseResponseLength() const { return m_impulseResponseLength; }
+  size_t latencyFrames() const;
 
  private:
   void initialize(AudioBus* impulseResponseBuffer,

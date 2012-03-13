@@ -56,6 +56,9 @@ class BiquadDSPKernel : public AudioDSPKernel {
                             float* magResponse,
                             float* phaseResponse);
 
+  virtual double tailTime() const OVERRIDE;
+  virtual double latencyTime() const OVERRIDE;
+
  protected:
   Biquad m_biquad;
   BiquadProcessor* biquadProcessor() {

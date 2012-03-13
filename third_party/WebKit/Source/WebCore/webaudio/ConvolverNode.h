@@ -63,6 +63,9 @@ class ConvolverNode : public AudioNode {
  private:
   ConvolverNode(AudioContext*, float sampleRate);
 
+  virtual double tailTime() const OVERRIDE;
+  virtual double latencyTime() const OVERRIDE;
+
   OwnPtr<Reverb> m_reverb;
   RefPtr<AudioBuffer> m_buffer;
 

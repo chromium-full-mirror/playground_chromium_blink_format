@@ -94,6 +94,9 @@ class JavaScriptAudioNode : public AudioNode, public EventTarget {
   using AudioNode::deref;
 
  private:
+  virtual double tailTime() const OVERRIDE;
+  virtual double latencyTime() const OVERRIDE;
+
   JavaScriptAudioNode(AudioContext*,
                       float sampleRate,
                       size_t bufferSize,
