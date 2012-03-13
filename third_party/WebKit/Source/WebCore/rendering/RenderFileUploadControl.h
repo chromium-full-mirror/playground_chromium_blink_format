@@ -57,6 +57,8 @@ class RenderFileUploadControl : public RenderBlock {
   virtual VisiblePosition positionForPoint(const LayoutPoint&);
 
   HTMLInputElement* uploadButton() const;
+
+  bool m_canReceiveDroppedFiles;
 };
 
 inline RenderFileUploadControl* toRenderFileUploadControl(
