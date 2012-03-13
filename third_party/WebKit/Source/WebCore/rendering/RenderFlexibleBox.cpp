@@ -189,13 +189,24 @@ void RenderFlexibleBox::computePreferredLogicalWidths() {
       minPreferredLogicalWidth += margin;
       maxPreferredLogicalWidth += margin;
       if (!isColumnFlow()) {
-        m_minPreferredLogicalWidth += minPreferredLogicalWidth;
         m_maxPreferredLogicalWidth += maxPreferredLogicalWidth;
+        if (isMultiline()) {
+          // For multiline, the min preferred width is if you put a break
+          // between each item.
+          m_minPreferredLogicalWidth =
+              std::max(m_minPreferredLogicalWidth, minPreferredLogicalWidth);
+        } else
+          m_minPreferredLogicalWidth += minPreferredLogicalWidth;
       } else {
         m_minPreferredLogicalWidth =
             std::max(minPreferredLogicalWidth, m_minPreferredLogicalWidth);
-        m_maxPreferredLogicalWidth =
-            std::max(maxPreferredLogicalWidth, m_maxPreferredLogicalWidth);
+        if (isMultiline()) {
+          // For multiline, the max preferred width is if you put a break
+          // between each item.
+          m_maxPreferredLogicalWidth += maxPreferredLogicalWidth;
+        } else
+          m_maxPreferredLogicalWidth =
+              std::max(maxPreferredLogicalWidth, m_maxPreferredLogicalWidth);
       }
     }
 
@@ -714,6 +725,11 @@ bool RenderFlexibleBox::computeNextFlexLine(
     else
       childMainAxisExtent += child->marginHeight();
 
+    // FIXME: For auto sized column flexbox, mainAxisContentExtent (the height)
+    // hasn't been computed yet so we break
+    // after the first child. If the height is auto, we need to look at
+    // max-height to determine the line breaks.
+    // https://bugs.webkit.org/show_bug.cgi?id=80929
     if (isMultiline() &&
         preferredMainAxisExtent + childMainAxisExtent >
             mainAxisContentExtent() &&
@@ -920,9 +936,9 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     } else
       childCrossAxisMarginBoxExtent =
           crossAxisExtentForChild(child) + crossAxisMarginExtentForChild(child);
-    if (crossAxisLength().isAuto())
-      setCrossAxisExtent(std::max(
-          crossAxisExtent(),
+    if (!isColumnFlow() && style()->logicalHeight().isAuto())
+      setLogicalHeight(std::max(
+          logicalHeight(),
           crossAxisOffset + flowAwareBorderAfter() + flowAwarePaddingAfter() +
               childCrossAxisMarginBoxExtent + crossAxisScrollbarExtent()));
     maxChildCrossAxisExtent =
