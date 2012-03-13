@@ -1234,6 +1234,8 @@ LayoutRect RenderInline::clippedOverflowRectForRepaint(
   // Now invalidate a rectangle.
   LayoutUnit ow = style() ? style()->outlineSize() : 0;
 
+  bool hitRepaintContainer = false;
+
   // We need to add in the relative position offsets of any inlines (including
   // us) up to our
   // containing block.
@@ -1241,6 +1243,10 @@ LayoutRect RenderInline::clippedOverflowRectForRepaint(
   for (const RenderObject* inlineFlow = this;
        inlineFlow && inlineFlow->isRenderInline() && inlineFlow != cb;
        inlineFlow = inlineFlow->parent()) {
+    if (inlineFlow == repaintContainer) {
+      hitRepaintContainer = true;
+      break;
+    }
     if (inlineFlow->style()->position() == RelativePosition &&
         inlineFlow->hasLayer())
       toRenderInline(inlineFlow)->layer()->relativePositionOffset(left, top);
@@ -1248,6 +1254,9 @@ LayoutRect RenderInline::clippedOverflowRectForRepaint(
 
   LayoutRect r(-ow + left, -ow + top, boundingBox.width() + ow * 2,
                boundingBox.height() + ow * 2);
+
+  if (hitRepaintContainer)
+    return r;
 
   if (cb->hasColumns())
     cb->adjustRectForColumns(r);
@@ -1266,11 +1275,7 @@ LayoutRect RenderInline::clippedOverflowRectForRepaint(
     r = intersection(repaintRect, boxRect);
   }
 
-  // FIXME: need to ensure that we compute the correct repaint rect when the
-  // repaint container
-  // is an inline.
-  if (repaintContainer != this)
-    cb->computeRectForRepaint(repaintContainer, r);
+  cb->computeRectForRepaint(repaintContainer, r);
 
   if (ow) {
     for (RenderObject* curr = firstChild(); curr; curr = curr->nextSibling()) {
