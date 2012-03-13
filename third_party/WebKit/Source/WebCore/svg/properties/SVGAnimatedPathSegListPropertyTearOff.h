@@ -57,18 +57,22 @@ class SVGAnimatedPathSegListPropertyTearOff
   static PassRefPtr<SVGAnimatedPathSegListPropertyTearOff> create(
       SVGElement* contextElement,
       const QualifiedName& attributeName,
+      AnimatedPropertyType animatedPropertyType,
       SVGPathSegList& values) {
     ASSERT(contextElement);
     return adoptRef(new SVGAnimatedPathSegListPropertyTearOff(
-        contextElement, attributeName, values));
+        contextElement, attributeName, animatedPropertyType, values));
   }
 
  private:
-  SVGAnimatedPathSegListPropertyTearOff(SVGElement* contextElement,
-                                        const QualifiedName& attributeName,
-                                        SVGPathSegList& values)
+  SVGAnimatedPathSegListPropertyTearOff(
+      SVGElement* contextElement,
+      const QualifiedName& attributeName,
+      AnimatedPropertyType animatedPropertyType,
+      SVGPathSegList& values)
       : SVGAnimatedListPropertyTearOff<SVGPathSegList>(contextElement,
                                                        attributeName,
+                                                       animatedPropertyType,
                                                        values) {}
 };
 }

@@ -41,6 +41,7 @@ typedef SVGAnimatedPropertyTearOff<SVGLength> SVGAnimatedLength;
                            LowerProperty)
 
 class SVGAnimationElement;
+class SVGGenericAnimatedType;
 
 class SVGAnimatedLengthAnimator : public SVGAnimatedTypeAnimator {
  public:
@@ -48,6 +49,8 @@ class SVGAnimatedLengthAnimator : public SVGAnimatedTypeAnimator {
   virtual ~SVGAnimatedLengthAnimator() {}
 
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&);
+  virtual PassOwnPtr<SVGAnimatedType> constructFromCopy(
+      SVGGenericAnimatedType*);
 
   virtual void calculateFromAndToValues(OwnPtr<SVGAnimatedType>& fromValue,
                                         OwnPtr<SVGAnimatedType>& toValue,

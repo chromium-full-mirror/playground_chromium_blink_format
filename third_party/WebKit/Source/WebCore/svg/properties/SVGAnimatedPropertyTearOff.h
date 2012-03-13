@@ -22,6 +22,7 @@
 
 #if ENABLE(SVG)
 #include "SVGAnimatedProperty.h"
+#include "SVGAnimatedType.h"
 #include "SVGPropertyTearOff.h"
 
 namespace WebCore {
@@ -46,10 +47,11 @@ class SVGAnimatedPropertyTearOff : public SVGAnimatedProperty {
   static PassRefPtr<SVGAnimatedPropertyTearOff<PropertyType>> create(
       SVGElement* contextElement,
       const QualifiedName& attributeName,
+      AnimatedPropertyType animatedPropertyType,
       PropertyType& property) {
     ASSERT(contextElement);
     return adoptRef(new SVGAnimatedPropertyTearOff<PropertyType>(
-        contextElement, attributeName, property));
+        contextElement, attributeName, animatedPropertyType, property));
   }
 
   bool isAnimating() const { return m_isAnimating; }
@@ -61,26 +63,50 @@ class SVGAnimatedPropertyTearOff : public SVGAnimatedProperty {
         ->propertyReference();
   }
 
-  virtual void updateAnimVal(void* value) {
-    if (value) {
-      static_cast<SVGPropertyTearOff<PropertyType>*>(animVal())->updateAnimVal(
-          reinterpret_cast<PropertyType*>(value));
-      m_isAnimating = true;
-      return;
-    }
+  virtual SVGGenericAnimatedType* currentBaseValue(
+      AnimatedPropertyType expectedPropertyType) const {
+    ASSERT_UNUSED(expectedPropertyType,
+                  animatedPropertyType() == expectedPropertyType);
+    return reinterpret_cast<SVGGenericAnimatedType*>(&m_property);
+  }
 
-    static_cast<SVGPropertyTearOff<PropertyType>*>(animVal())->updateAnimVal(
-        &m_property);
+  virtual void animationStarted(SVGAnimatedType* animatedType) {
+    ASSERT(animatedType);
+    ASSERT(animatedType->type() == animatedPropertyType());
+    static_cast<SVGPropertyTearOff<PropertyType>*>(animVal())->setValue(
+        *reinterpret_cast<PropertyType*>(animatedType->variantValue()));
+    m_isAnimating = true;
+  }
+
+  virtual void animationEnded() {
+    ASSERT(m_isAnimating);
+    static_cast<SVGPropertyTearOff<PropertyType>*>(animVal())->setValue(
+        m_property);
     m_isAnimating = false;
+
+    ASSERT(contextElement());
+    contextElement()->svgAttributeChanged(attributeName());
+  }
+
+  virtual void animationValueChanged() {
+    ASSERT(contextElement());
+    contextElement()->svgAttributeChanged(attributeName());
   }
 
  private:
   SVGAnimatedPropertyTearOff(SVGElement* contextElement,
                              const QualifiedName& attributeName,
+                             AnimatedPropertyType animatedPropertyType,
                              PropertyType& property)
-      : SVGAnimatedProperty(contextElement, attributeName),
+      : SVGAnimatedProperty(contextElement,
+                            attributeName,
+                            animatedPropertyType),
         m_property(property),
         m_isAnimating(false) {}
+
+#ifndef NDEBUG
+  virtual ~SVGAnimatedPropertyTearOff() { ASSERT(!m_isAnimating); }
+#endif
 
   PropertyType& m_property;
   bool m_isAnimating;

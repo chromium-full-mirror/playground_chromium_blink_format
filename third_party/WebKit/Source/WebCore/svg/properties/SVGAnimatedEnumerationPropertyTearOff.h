@@ -45,10 +45,12 @@ class SVGAnimatedEnumerationPropertyTearOff
   static PassRefPtr<SVGAnimatedEnumerationPropertyTearOff<EnumType>> create(
       SVGElement* contextElement,
       const QualifiedName& attributeName,
+      AnimatedPropertyType animatedPropertyType,
       EnumType& property) {
     ASSERT(contextElement);
     return adoptRef(new SVGAnimatedEnumerationPropertyTearOff<EnumType>(
-        contextElement, attributeName, reinterpret_cast<int&>(property)));
+        contextElement, attributeName, animatedPropertyType,
+        reinterpret_cast<int&>(property)));
   }
 
   EnumType& currentAnimatedValue() {
@@ -57,11 +59,14 @@ class SVGAnimatedEnumerationPropertyTearOff
   }
 
  private:
-  SVGAnimatedEnumerationPropertyTearOff(SVGElement* contextElement,
-                                        const QualifiedName& attributeName,
-                                        int& property)
+  SVGAnimatedEnumerationPropertyTearOff(
+      SVGElement* contextElement,
+      const QualifiedName& attributeName,
+      AnimatedPropertyType animatedPropertyType,
+      int& property)
       : SVGAnimatedStaticPropertyTearOff<int>(contextElement,
                                               attributeName,
+                                              animatedPropertyType,
                                               property) {}
 };
 }

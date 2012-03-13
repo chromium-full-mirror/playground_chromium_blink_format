@@ -47,17 +47,21 @@ class SVGAnimatedStaticPropertyTearOff : public SVGAnimatedProperty {
   static PassRefPtr<SVGAnimatedStaticPropertyTearOff<PropertyType>> create(
       SVGElement* contextElement,
       const QualifiedName& attributeName,
+      AnimatedPropertyType animatedPropertyType,
       PropertyType& property) {
     ASSERT(contextElement);
     return adoptRef(new SVGAnimatedStaticPropertyTearOff<PropertyType>(
-        contextElement, attributeName, property));
+        contextElement, attributeName, animatedPropertyType, property));
   }
 
  protected:
   SVGAnimatedStaticPropertyTearOff(SVGElement* contextElement,
                                    const QualifiedName& attributeName,
+                                   AnimatedPropertyType animatedPropertyType,
                                    PropertyType& property)
-      : SVGAnimatedProperty(contextElement, attributeName),
+      : SVGAnimatedProperty(contextElement,
+                            attributeName,
+                            animatedPropertyType),
         m_property(property) {}
 
   virtual ~SVGAnimatedStaticPropertyTearOff() {}

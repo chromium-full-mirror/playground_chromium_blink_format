@@ -28,12 +28,17 @@
 
 namespace WebCore {
 
+class SVGAnimatedType;
 class SVGElement;
+class SVGGenericAnimatedType;
 
 class SVGAnimatedProperty : public RefCounted<SVGAnimatedProperty> {
  public:
   SVGElement* contextElement() const { return m_contextElement.get(); }
   const QualifiedName& attributeName() const { return m_attributeName; }
+  AnimatedPropertyType animatedPropertyType() const {
+    return m_animatedPropertyType;
+  }
 
   void commitChange() {
     ASSERT(m_contextElement);
@@ -42,7 +47,14 @@ class SVGAnimatedProperty : public RefCounted<SVGAnimatedProperty> {
   }
 
   virtual bool isAnimatedListTearOff() const { return false; }
-  virtual void updateAnimVal(void*) { ASSERT_NOT_REACHED(); }
+
+  virtual void animationStarted(SVGAnimatedType*) { ASSERT_NOT_REACHED(); }
+  virtual void animationEnded() { ASSERT_NOT_REACHED(); }
+  virtual void animationValueChanged() { ASSERT_NOT_REACHED(); }
+  virtual SVGGenericAnimatedType* currentBaseValue(AnimatedPropertyType) const {
+    ASSERT_NOT_REACHED();
+    return 0;
+  }
 
   // Caching facilities.
   typedef HashMap<SVGAnimatedPropertyDescription,
@@ -89,7 +101,8 @@ class SVGAnimatedProperty : public RefCounted<SVGAnimatedProperty> {
       SVGAnimatedPropertyDescription key(element, info->propertyIdentifier);
       RefPtr<SVGAnimatedProperty> wrapper = animatedPropertyCache()->get(key);
       if (!wrapper) {
-        wrapper = TearOffType::create(element, info->attributeName, property);
+        wrapper = TearOffType::create(element, info->attributeName,
+                                      info->animatedPropertyType, property);
         animatedPropertyCache()->set(key, wrapper);
       }
       return static_pointer_cast<TearOffType>(wrapper).release();
@@ -144,8 +157,11 @@ class SVGAnimatedProperty : public RefCounted<SVGAnimatedProperty> {
 
  protected:
   SVGAnimatedProperty(SVGElement* contextElement,
-                      const QualifiedName& attributeName)
-      : m_contextElement(contextElement), m_attributeName(attributeName) {}
+                      const QualifiedName& attributeName,
+                      AnimatedPropertyType animatedPropertyType)
+      : m_contextElement(contextElement),
+        m_attributeName(attributeName),
+        m_animatedPropertyType(animatedPropertyType) {}
 
  private:
   static Cache* animatedPropertyCache() {
@@ -155,6 +171,7 @@ class SVGAnimatedProperty : public RefCounted<SVGAnimatedProperty> {
 
   RefPtr<SVGElement> m_contextElement;
   const QualifiedName& m_attributeName;
+  AnimatedPropertyType m_animatedPropertyType;
 };
 }
 

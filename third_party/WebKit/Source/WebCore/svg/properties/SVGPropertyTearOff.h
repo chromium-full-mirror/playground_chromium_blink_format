@@ -53,7 +53,6 @@ class SVGPropertyTearOff : public SVGProperty {
     return m_animatedProperty.get();
   }
 
-  // Used only by the list tear offs!
   void setValue(PropertyType& value) {
     if (m_valueIsCopy)
       delete m_value;
@@ -96,12 +95,6 @@ class SVGPropertyTearOff : public SVGProperty {
   }
 
   virtual SVGPropertyRole role() const { return m_role; }
-
-  void updateAnimVal(PropertyType* value) {
-    ASSERT(!m_valueIsCopy);
-    ASSERT(m_role == AnimValRole);
-    m_value = value;
-  }
 
  protected:
   SVGPropertyTearOff(SVGAnimatedProperty* animatedProperty,

@@ -44,12 +44,14 @@ class SVGSMILElement : public SVGElement {
 
   static bool isSMILElement(Node*);
 
+  bool isSupportedAttribute(const QualifiedName&);
   virtual void parseAttribute(Attribute*) OVERRIDE;
-  virtual void attributeChanged(Attribute*) OVERRIDE;
+  virtual void svgAttributeChanged(const QualifiedName&) OVERRIDE;
   virtual void insertedIntoDocument();
   virtual void removedFromDocument();
 
   virtual bool hasValidAttributeType() = 0;
+  virtual void animationAttributeChanged() = 0;
 
   SMILTimeContainer* timeContainer() const { return m_timeContainer.get(); }
 
@@ -66,8 +68,6 @@ class SVGSMILElement : public SVGElement {
   enum FillMode { FillRemove, FillFreeze };
 
   FillMode fill() const;
-
-  String xlinkHref() const;
 
   SMILTime dur() const;
   SMILTime repeatDur() const;
@@ -114,7 +114,8 @@ class SVGSMILElement : public SVGElement {
   void setInactive() { m_activeState = Inactive; }
 
   // Sub-classes may need to take action when the target is changed.
-  virtual void targetElementDidChange(SVGElement*) {}
+  virtual void targetElementWillChange(SVGElement* currentTarget,
+                                       SVGElement* newTarget);
   virtual void endedActiveInterval();
 
  private:

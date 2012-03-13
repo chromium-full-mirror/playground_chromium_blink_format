@@ -45,18 +45,22 @@ class SVGAnimatedTransformListPropertyTearOff
   static PassRefPtr<SVGAnimatedTransformListPropertyTearOff> create(
       SVGElement* contextElement,
       const QualifiedName& attributeName,
+      AnimatedPropertyType animatedPropertyType,
       SVGTransformList& values) {
     ASSERT(contextElement);
     return adoptRef(new SVGAnimatedTransformListPropertyTearOff(
-        contextElement, attributeName, values));
+        contextElement, attributeName, animatedPropertyType, values));
   }
 
  private:
-  SVGAnimatedTransformListPropertyTearOff(SVGElement* contextElement,
-                                          const QualifiedName& attributeName,
-                                          SVGTransformList& values)
+  SVGAnimatedTransformListPropertyTearOff(
+      SVGElement* contextElement,
+      const QualifiedName& attributeName,
+      AnimatedPropertyType animatedPropertyType,
+      SVGTransformList& values)
       : SVGAnimatedListPropertyTearOff<SVGTransformList>(contextElement,
                                                          attributeName,
+                                                         animatedPropertyType,
                                                          values) {}
 };
 }
