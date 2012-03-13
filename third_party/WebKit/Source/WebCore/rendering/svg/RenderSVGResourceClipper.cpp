@@ -177,7 +177,8 @@ bool RenderSVGResourceClipper::applyClippingToContext(
     const FloatRect& objectBoundingBox,
     const FloatRect& repaintRect,
     GraphicsContext* context) {
-  if (!m_clipper.contains(object))
+  bool missingClipperData = !m_clipper.contains(object);
+  if (missingClipperData)
     m_clipper.set(object, new ClipperData);
 
   bool shouldCreateClipData = false;
@@ -230,7 +231,8 @@ bool RenderSVGResourceClipper::applyClippingToContext(
     return false;
 
   SVGImageBufferTools::clipToImageBuffer(
-      context, absoluteTransform, repaintRect, clipperData->clipMaskImage);
+      context, absoluteTransform, repaintRect, clipperData->clipMaskImage,
+      missingClipperData);
   return true;
 }
 

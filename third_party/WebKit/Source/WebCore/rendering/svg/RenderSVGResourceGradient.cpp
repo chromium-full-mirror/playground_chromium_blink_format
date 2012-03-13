@@ -110,7 +110,7 @@ static inline AffineTransform clipToTextMask(
 
   targetRect = textRootBlock->repaintRectInLocalCoordinates();
   SVGImageBufferTools::clipToImageBuffer(context, absoluteTransform, targetRect,
-                                         imageBuffer);
+                                         imageBuffer, false);
 
   AffineTransform matrix;
   if (boundingBoxMode) {

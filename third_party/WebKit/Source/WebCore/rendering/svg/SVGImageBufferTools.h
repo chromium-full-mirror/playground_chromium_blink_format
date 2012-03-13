@@ -56,7 +56,8 @@ class SVGImageBufferTools {
   static void clipToImageBuffer(GraphicsContext*,
                                 const AffineTransform& absoluteTransform,
                                 const FloatRect& targetRect,
-                                OwnPtr<ImageBuffer>&);
+                                OwnPtr<ImageBuffer>&,
+                                bool safeToClear);
 
   static void calculateTransformationToOutermostSVGCoordinateSystem(
       const RenderObject*,
