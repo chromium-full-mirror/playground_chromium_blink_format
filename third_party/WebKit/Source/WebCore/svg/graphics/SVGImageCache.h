@@ -63,7 +63,6 @@ class SVGImageCache {
 
  private:
   SVGImageCache(SVGImage*);
-  void redraw();
   void redrawTimerFired(Timer<SVGImageCache>*);
 
   struct ImageData {
