@@ -4479,8 +4479,8 @@ LayoutRect RenderLayer::boundingBox(const RenderLayer* ancestorLayer) const {
   return result;
 }
 
-LayoutRect RenderLayer::absoluteBoundingBox() const {
-  return boundingBox(root());
+IntRect RenderLayer::absoluteBoundingBox() const {
+  return pixelSnappedIntRect(boundingBox(root()));
 }
 
 void RenderLayer::clearClipRectsIncludingDescendants() {

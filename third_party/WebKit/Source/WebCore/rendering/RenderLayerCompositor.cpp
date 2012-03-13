@@ -1762,9 +1762,9 @@ bool RenderLayerCompositor::requiresCompositingForPosition(
   FrameView* frameView = m_renderView->frameView();
   if (frameView &&
       !layer->absoluteBoundingBox().intersects(
-          LayoutRect(frameView->scrollXForFixedPosition(),
-                     frameView->scrollYForFixedPosition(),
-                     frameView->layoutWidth(), frameView->layoutHeight())))
+          IntRect(frameView->scrollXForFixedPosition(),
+                  frameView->scrollYForFixedPosition(),
+                  frameView->layoutWidth(), frameView->layoutHeight())))
     return false;
 
   return true;
