@@ -97,12 +97,14 @@ typedef HANDLE PlatformThread;
 typedef pthread_t PlatformThread;
 static const int SigThreadSuspendResume = SIGUSR2;
 
+#if defined(SA_RESTART)
 static void pthreadSignalHandlerSuspendResume(int signo) {
   sigset_t signalSet;
   sigemptyset(&signalSet);
   sigaddset(&signalSet, SigThreadSuspendResume);
   sigsuspend(&signalSet);
 }
+#endif
 #endif
 
 class MachineThreads::Thread {
