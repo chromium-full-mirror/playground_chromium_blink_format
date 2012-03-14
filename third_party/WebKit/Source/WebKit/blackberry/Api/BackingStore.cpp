@@ -38,6 +38,7 @@
 
 #include <BlackBerryPlatformExecutableMessage.h>
 #include <BlackBerryPlatformIntRectRegion.h>
+#include <BlackBerryPlatformLog.h>
 #include <BlackBerryPlatformMessage.h>
 #include <BlackBerryPlatformMessageClient.h>
 #include <BlackBerryPlatformWindow.h>
@@ -2421,7 +2422,7 @@ void BackingStorePrivate::renderContents(
       WebCore::IntPoint scrollPosition =
           m_client->frame()->view()->scrollPosition();
       graphicsContext.translate(scrollPosition.x(), scrollPosition.y());
-      m_webPage->d->m_page->inspectorController()->drawNodeHighlight(
+      m_webPage->d->m_page->inspectorController()->drawHighlight(
           graphicsContext);
     }
 #endif
@@ -2802,7 +2803,7 @@ void BackingStorePrivate::drawAndBlendLayersForDirectRendering(
 
 bool BackingStorePrivate::isActive() const {
   return BackingStorePrivate::s_currentBackingStoreOwner == m_webPage &&
-         !SurfacePool::globalSurfacePool()->isEmpty();
+         SurfacePool::globalSurfacePool()->isActive();
 }
 
 BackingStore::BackingStore(WebPage* webPage, BackingStoreClient* client)
@@ -2881,6 +2882,14 @@ void BackingStore::renderOnIdle() {
 bool BackingStore::isDirectRenderingToWindow() const {
   BackingStoreMutexLocker locker(d);
   return d->shouldDirectRenderingToWindow();
+}
+
+void BackingStore::createBackingStoreMemory() {
+  SurfacePool::globalSurfacePool()->createBuffers();
+}
+
+void BackingStore::releaseBackingStoreMemory() {
+  SurfacePool::globalSurfacePool()->releaseBuffers();
 }
 
 bool BackingStore::defersBlit() const {

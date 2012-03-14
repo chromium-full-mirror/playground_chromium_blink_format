@@ -20,12 +20,10 @@
 #ifndef WebPage_h
 #define WebPage_h
 
+#include "ActiveNodeContext.h"
 #include "BlackBerryGlobal.h"
-#include "WebString.h"
-
 #include <BlackBerryPlatformGuardedPointer.h>
 #include <BlackBerryPlatformInputEvents.h>
-#include <BlackBerryPlatformWebContext.h>
 #include <imf/input_data.h>
 #include <network/NetworkRequest.h>
 
@@ -309,7 +307,7 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
 
   WebString textHasAttribute(const WebString& query) const;
 
-  Platform::WebContext webContext(TargetDetectionStrategy) const;
+  ActiveNodeContext activeNodeContext(TargetDetectionStrategy) const;
 
   typedef intptr_t BackForwardId;
   struct BackForwardEntry {
