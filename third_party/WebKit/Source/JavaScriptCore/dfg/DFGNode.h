@@ -573,6 +573,8 @@ struct Node {
 
   bool shouldNotSpeculateInteger() { return !!(prediction() & PredictDouble); }
 
+  bool shouldSpeculateBoolean() { return isBooleanPrediction(prediction()); }
+
   bool shouldSpeculateFinalObject() {
     return isFinalObjectPrediction(prediction());
   }
