@@ -197,6 +197,7 @@ PassRefPtr<FormSubmission> FormSubmission::create(
       DOMFormData::create(dataEncoding.encodingForFormSubmission());
   Vector<pair<String, String>> formValues;
 
+  bool containsPasswordData = false;
   for (unsigned i = 0; i < form->associatedElements().size(); ++i) {
     FormAssociatedElement* control = form->associatedElements()[i];
     HTMLElement* element = toHTMLElement(control);
@@ -210,6 +211,8 @@ PassRefPtr<FormSubmission> FormSubmission::create(
         if (input->isSearchField())
           input->addSearchResult();
       }
+      if (input->isPasswordField() && !input->value().isEmpty())
+        containsPasswordData = true;
     }
   }
 
@@ -236,6 +239,7 @@ PassRefPtr<FormSubmission> FormSubmission::create(
   }
 
   formData->setIdentifier(generateFormDataIdentifier());
+  formData->setContainsPasswordData(containsPasswordData);
   String targetOrBaseTarget = copiedAttributes.target().isEmpty()
                                   ? document->baseTarget()
                                   : copiedAttributes.target();
