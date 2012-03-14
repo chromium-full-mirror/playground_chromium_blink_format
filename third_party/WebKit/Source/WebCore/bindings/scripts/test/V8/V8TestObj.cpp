@@ -1043,7 +1043,7 @@ static v8::Handle<v8::Value> contentDocumentAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   if (!V8BindingSecurity::shouldAllowAccessToNode(V8BindingState::Only(),
                                                   imp->contentDocument()))
-    return v8::Handle<v8::Value>();
+    return v8::Handle<v8::Value>(v8::Null());
 
   return toV8(imp->contentDocument());
 }
@@ -1913,7 +1913,7 @@ static v8::Handle<v8::Value> getSVGDocumentCallback(const v8::Arguments& args) {
   {
     if (!V8BindingSecurity::shouldAllowAccessToNode(V8BindingState::Only(),
                                                     imp->getSVGDocument(ec)))
-      return v8::Handle<v8::Value>();
+      return v8::Handle<v8::Value>(v8::Null());
     RefPtr<SVGDocument> result = imp->getSVGDocument(ec);
     if (UNLIKELY(ec))
       goto fail;

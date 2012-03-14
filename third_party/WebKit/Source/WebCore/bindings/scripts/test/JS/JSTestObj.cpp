@@ -1273,7 +1273,7 @@ JSValue jsTestObjContentDocument(ExecState* exec,
   return shouldAllowAccessToNode(exec, impl->contentDocument())
              ? toJS(exec, castedThis->globalObject(),
                     WTF::getPtr(impl->contentDocument()))
-             : jsUndefined();
+             : jsNull();
 }
 
 JSValue jsTestObjMutablePoint(ExecState* exec,
@@ -2791,7 +2791,7 @@ jsTestObjPrototypeFunctionGetSVGDocument(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
   if (!shouldAllowAccessToNode(exec, impl->getSVGDocument(ec)))
-    return JSValue::encode(jsUndefined());
+    return JSValue::encode(jsNull());
 
   JSC::JSValue result = toJS(exec, castedThis->globalObject(),
                              WTF::getPtr(impl->getSVGDocument(ec)));
