@@ -111,12 +111,9 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
   }
 #endif
 
-  TypeBuilder::OptOutput<bool> wasThrownOpt;
-  injectedScript.evaluate(errorString, expression,
-                          objectGroup ? *objectGroup : "",
-                          asBool(includeCommandLineAPI), asBool(returnByValue),
-                          &result, &wasThrownOpt);
-  *wasThrown = wasThrownOpt.isAssigned() ? wasThrownOpt.getValue() : false;
+  injectedScript.evaluate(
+      errorString, expression, objectGroup ? *objectGroup : "",
+      asBool(includeCommandLineAPI), asBool(returnByValue), &result, wasThrown);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (pauseStateChanged)
@@ -141,11 +138,8 @@ void InspectorRuntimeAgent::callFunctionOn(
   String arguments;
   if (optionalArguments)
     arguments = (*optionalArguments)->toJSONString();
-
-  TypeBuilder::OptOutput<bool> wasThrownOpt;
   injectedScript.callFunctionOn(errorString, objectId, expression, arguments,
-                                asBool(returnByValue), &result, &wasThrownOpt);
-  *wasThrown = wasThrownOpt.isAssigned() ? wasThrownOpt.getValue() : false;
+                                asBool(returnByValue), &result, wasThrown);
 }
 
 void InspectorRuntimeAgent::getProperties(ErrorString* errorString,

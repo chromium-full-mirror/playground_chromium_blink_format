@@ -223,9 +223,11 @@ void InspectorDebuggerAgent::setBreakpointByUrl(
     const String* const optionalURLRegex,
     const int* const optionalColumnNumber,
     const String* const optionalCondition,
-    TypeBuilder::Debugger::BreakpointId* outBreakpointId,
-    RefPtr<TypeBuilder::Array<TypeBuilder::Debugger::Location>>& locations) {
-  locations = Array<TypeBuilder::Debugger::Location>::create();
+    String* outBreakpointId,
+    RefPtr<InspectorArray>& locationsRaw) {
+  RefPtr<Array<TypeBuilder::Debugger::Location>> locations =
+      Array<TypeBuilder::Debugger::Location>::create();
+  locationsRaw = locations;
   if (!optionalURL == !optionalURLRegex) {
     *errorString = "Either url or urlRegex must be specified.";
     return;
@@ -285,8 +287,8 @@ void InspectorDebuggerAgent::setBreakpoint(
     ErrorString* errorString,
     const RefPtr<InspectorObject>& location,
     const String* const optionalCondition,
-    TypeBuilder::Debugger::BreakpointId* outBreakpointId,
-    RefPtr<TypeBuilder::Debugger::Location>& actualLocation) {
+    String* outBreakpointId,
+    RefPtr<InspectorObject>& actualLocation) {
   String scriptId;
   int lineNumber;
   int columnNumber;
@@ -407,7 +409,7 @@ void InspectorDebuggerAgent::searchInContent(
     const String& query,
     const bool* const optionalCaseSensitive,
     const bool* const optionalIsRegex,
-    RefPtr<Array<WebCore::TypeBuilder::Page::SearchMatch>>& results) {
+    RefPtr<InspectorArray>& results) {
   bool isRegex = optionalIsRegex ? *optionalIsRegex : false;
   bool caseSensitive = optionalCaseSensitive ? *optionalCaseSensitive : false;
 
@@ -424,7 +426,7 @@ void InspectorDebuggerAgent::setScriptSource(
     const String& scriptId,
     const String& newContent,
     const bool* const preview,
-    RefPtr<Array<TypeBuilder::Debugger::CallFrame>>& newCallFrames,
+    RefPtr<InspectorArray>& newCallFrames,
     RefPtr<InspectorObject>& result) {
   bool previewOnly = preview && *preview;
   ScriptObject resultObject;
@@ -451,18 +453,20 @@ void InspectorDebuggerAgent::getScriptSource(ErrorString* error,
 void InspectorDebuggerAgent::getFunctionDetails(
     ErrorString* errorString,
     const String& functionId,
-    RefPtr<TypeBuilder::Debugger::FunctionDetails>& details) {
+    RefPtr<InspectorObject>& detailsRaw) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(functionId);
   if (injectedScript.hasNoValue()) {
     *errorString = "Inspected frame has gone";
     return;
   }
+  RefPtr<FunctionDetails> details;
   injectedScript.getFunctionDetails(errorString, functionId, &details);
+  detailsRaw = details;
 }
 
 void InspectorDebuggerAgent::schedulePauseOnNextStatement(
-    InspectorFrontend::Debugger::Reason::Enum breakReason,
+    const String& breakReason,
     PassRefPtr<InspectorObject> data) {
   if (m_javaScriptPauseScheduled)
     return;
@@ -546,19 +550,21 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
     const String* const objectGroup,
     const bool* const includeCommandLineAPI,
     const bool* const returnByValue,
-    RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
-    TypeBuilder::OptOutput<bool>* wasThrown) {
+    RefPtr<InspectorObject>& resultRaw,
+    bool* wasThrown) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(callFrameId);
   if (injectedScript.hasNoValue()) {
     *errorString = "Inspected frame has gone";
     return;
   }
+  RefPtr<RemoteObject> result;
   injectedScript.evaluateOnCallFrame(
       errorString, m_currentCallStack, callFrameId, expression,
       objectGroup ? *objectGroup : "",
       includeCommandLineAPI ? *includeCommandLineAPI : false,
       returnByValue ? *returnByValue : false, &result, wasThrown);
+  resultRaw = result;
 }
 
 PassRefPtr<Array<TypeBuilder::Debugger::CallFrame>>
@@ -655,7 +661,7 @@ void InspectorDebuggerAgent::didPause(ScriptState* scriptState,
     InjectedScript injectedScript =
         m_injectedScriptManager->injectedScriptFor(scriptState);
     if (!injectedScript.hasNoValue()) {
-      m_breakReason = InspectorFrontend::Debugger::Reason::Exception;
+      m_breakReason = "exception";
       m_breakAuxData = injectedScript.wrapObject(exception, "backtrace");
     }
   }
@@ -676,9 +682,8 @@ void InspectorDebuggerAgent::didContinue() {
   m_frontend->resumed();
 }
 
-void InspectorDebuggerAgent::breakProgram(
-    InspectorFrontend::Debugger::Reason::Enum breakReason,
-    PassRefPtr<InspectorObject> data) {
+void InspectorDebuggerAgent::breakProgram(const String& breakReason,
+                                          PassRefPtr<InspectorObject> data) {
   m_breakReason = breakReason;
   m_breakAuxData = data;
   scriptDebugServer().breakProgram();
@@ -703,7 +708,7 @@ bool InspectorDebuggerAgent::assertPaused(ErrorString* errorString) {
 }
 
 void InspectorDebuggerAgent::clearBreakDetails() {
-  m_breakReason = InspectorFrontend::Debugger::Reason::Other;
+  m_breakReason = "other";
   m_breakAuxData = 0;
 }
 

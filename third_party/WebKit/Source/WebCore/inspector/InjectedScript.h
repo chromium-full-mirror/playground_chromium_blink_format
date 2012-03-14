@@ -64,14 +64,14 @@ class InjectedScript {
                 bool includeCommandLineAPI,
                 bool returnByValue,
                 RefPtr<InspectorObject>* result,
-                TypeBuilder::OptOutput<bool>* wasThrown);
+                bool* wasThrown);
   void callFunctionOn(ErrorString*,
                       const String& objectId,
                       const String& expression,
                       const String& arguments,
                       bool returnByValue,
                       RefPtr<InspectorObject>* result,
-                      TypeBuilder::OptOutput<bool>* wasThrown);
+                      bool* wasThrown);
   void evaluateOnCallFrame(ErrorString*,
                            const ScriptValue& callFrames,
                            const String& callFrameId,
@@ -80,7 +80,7 @@ class InjectedScript {
                            bool includeCommandLineAPI,
                            bool returnByValue,
                            RefPtr<TypeBuilder::Runtime::RemoteObject>* result,
-                           TypeBuilder::OptOutput<bool>* wasThrown);
+                           bool* wasThrown);
   void getFunctionDetails(
       ErrorString*,
       const String& functionId,
@@ -121,7 +121,7 @@ class InjectedScript {
   void makeEvalCall(ErrorString*,
                     ScriptFunctionCall&,
                     RefPtr<InspectorObject>* result,
-                    TypeBuilder::OptOutput<bool>* wasThrown);
+                    bool* wasThrown);
   ScriptValue nodeAsScriptValue(Node*);
 
   ScriptObject m_injectedScriptObject;
