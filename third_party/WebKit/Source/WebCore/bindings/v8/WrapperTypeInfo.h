@@ -36,7 +36,6 @@
 namespace WebCore {
 
 class ActiveDOMObject;
-class DOMDataStore;
 
 static const int v8DOMWrapperTypeIndex = 0;
 static const int v8DOMWrapperObjectIndex = 1;
@@ -47,9 +46,6 @@ static const uint16_t v8DOMSubtreeClassId = 1;
 typedef v8::Persistent<v8::FunctionTemplate> (*GetTemplateFunction)();
 typedef void (*DerefObjectFunction)(void*);
 typedef ActiveDOMObject* (*ToActiveDOMObjectFunction)(v8::Handle<v8::Object>);
-typedef void (*DOMWrapperVisitorFunction)(DOMDataStore*,
-                                          void*,
-                                          v8::Persistent<v8::Object>);
 
 // This struct provides a way to store a bunch of information that is helpful
 // when unwrapping
@@ -92,7 +88,6 @@ struct WrapperTypeInfo {
   const GetTemplateFunction getTemplateFunction;
   const DerefObjectFunction derefObjectFunction;
   const ToActiveDOMObjectFunction toActiveDOMObjectFunction;
-  const DOMWrapperVisitorFunction domWrapperVisitorFunction;
   const WrapperTypeInfo* parentClass;
 };
 }

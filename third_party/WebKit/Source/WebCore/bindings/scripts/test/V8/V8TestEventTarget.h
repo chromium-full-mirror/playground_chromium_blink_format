@@ -42,7 +42,6 @@ class V8TestEventTarget {
   }
   inline static v8::Handle<v8::Object> wrap(TestEventTarget*);
   static void derefObject(void*);
-  static void visitDOMWrapper(DOMDataStore*, void*, v8::Persistent<v8::Object>);
   static WrapperTypeInfo info;
   static v8::Handle<v8::Value> indexedPropertyGetter(uint32_t,
                                                      const v8::AccessorInfo&);
