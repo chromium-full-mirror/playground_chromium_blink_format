@@ -124,15 +124,6 @@ class WebViewClient : virtual public WebWidgetClient {
     return 0;
   }
 
-  // Deprecated, use the first version of this function. If you want an
-  // offscreen context, use
-  // WebKitPlatformSupport::createOffscreenGraphicsContext3D().
-  virtual WebGraphicsContext3D* createGraphicsContext3D(
-      const WebGraphicsContext3D::Attributes&,
-      bool renderDirectlyToWebView) {
-    return 0;
-  }
-
   // Misc ----------------------------------------------------------------
 
   // A new message was added to the console.
