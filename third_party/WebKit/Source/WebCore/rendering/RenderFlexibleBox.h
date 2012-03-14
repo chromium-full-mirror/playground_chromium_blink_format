@@ -113,6 +113,7 @@ class RenderFlexibleBox : public RenderBlock {
                            LayoutUnit& preferredMainAxisExtent,
                            float& totalPositiveFlexibility,
                            float& totalNegativeFlexibility);
+  LayoutUnit computeAvailableFreeSpace(LayoutUnit preferredMainAxisExtent);
   bool runFreeSpaceAllocationAlgorithm(const OrderedFlexItemList&,
                                        LayoutUnit& availableFreeSpace,
                                        float& totalPositiveFlexibility,

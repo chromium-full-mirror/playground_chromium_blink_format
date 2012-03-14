@@ -588,6 +588,32 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
   return mainAxisLength.calcMinValue(mainAxisContentExtent());
 }
 
+LayoutUnit RenderFlexibleBox::computeAvailableFreeSpace(
+    LayoutUnit preferredMainAxisExtent) {
+  if (!isColumnFlow())
+    return mainAxisContentExtent() - preferredMainAxisExtent;
+
+  if (hasOverrideHeight())
+    return overrideHeight();
+
+  LayoutUnit heightResult =
+      computeContentLogicalHeightUsing(style()->logicalHeight());
+  if (heightResult == -1)
+    heightResult = preferredMainAxisExtent;
+  LayoutUnit minHeight = computeContentLogicalHeightUsing(
+      style()->logicalMinHeight());  // Leave as -1 if unset.
+  LayoutUnit maxHeight =
+      style()->logicalMaxHeight().isUndefined()
+          ? heightResult
+          : computeContentLogicalHeightUsing(style()->logicalMaxHeight());
+  if (maxHeight == -1)
+    maxHeight = heightResult;
+  heightResult = std::min(maxHeight, heightResult);
+  heightResult = std::max(minHeight, heightResult);
+
+  return heightResult - preferredMainAxisExtent;
+}
+
 void RenderFlexibleBox::layoutFlexItems(bool relayoutChildren) {
   FlexOrderHashSet flexOrderValues;
   computeMainAxisPreferredSizes(relayoutChildren, flexOrderValues);
@@ -605,12 +631,11 @@ void RenderFlexibleBox::layoutFlexItems(bool relayoutChildren) {
 
   LayoutUnit crossAxisOffset =
       flowAwareBorderBefore() + flowAwarePaddingBefore();
-  LayoutUnit mainAxisFlexibleSpace = mainAxisContentExtent();
   while (computeNextFlexLine(flexIterator, orderedChildren,
                              preferredMainAxisExtent, totalPositiveFlexibility,
                              totalNegativeFlexibility)) {
     LayoutUnit availableFreeSpace =
-        mainAxisFlexibleSpace - preferredMainAxisExtent;
+        computeAvailableFreeSpace(preferredMainAxisExtent);
     InflexibleFlexItemSize inflexibleItems;
     WTF::Vector<LayoutUnit> childSizes;
     while (!runFreeSpaceAllocationAlgorithm(
@@ -785,8 +810,7 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithm(
         Length childLogicalMaxWidth = isHorizontalFlow()
                                           ? child->style()->maxWidth()
                                           : child->style()->maxHeight();
-        if (!childLogicalMaxWidth.isUndefined() &&
-            childLogicalMaxWidth.isSpecified() &&
+        if (childLogicalMaxWidth.isSpecified() &&
             childPreferredSize >
                 childLogicalMaxWidth.calcValue(flexboxAvailableContentExtent)) {
           childPreferredSize =
@@ -806,8 +830,7 @@ bool RenderFlexibleBox::runFreeSpaceAllocationAlgorithm(
         Length childLogicalMinWidth = isHorizontalFlow()
                                           ? child->style()->minWidth()
                                           : child->style()->minHeight();
-        if (!childLogicalMinWidth.isUndefined() &&
-            childLogicalMinWidth.isSpecified() &&
+        if (childLogicalMinWidth.isSpecified() &&
             childPreferredSize <
                 childLogicalMinWidth.calcValue(flexboxAvailableContentExtent)) {
           childPreferredSize =
