@@ -52,10 +52,11 @@ class WebPluginSiteDataManager;
 class WebProcessProxy;
 struct PluginProcessCreationParameters;
 
-class PluginProcessProxy : CoreIPC::Connection::Client,
+class PluginProcessProxy : public RefCounted<PluginProcessProxy>,
+                           CoreIPC::Connection::Client,
                            ProcessLauncher::Client {
  public:
-  static PassOwnPtr<PluginProcessProxy> create(PluginProcessManager*,
+  static PassRefPtr<PluginProcessProxy> create(PluginProcessManager*,
                                                const PluginModuleInfo&);
   ~PluginProcessProxy();
 

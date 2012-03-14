@@ -47,10 +47,10 @@ using namespace WebCore;
 
 namespace WebKit {
 
-PassOwnPtr<PluginProcessProxy> PluginProcessProxy::create(
+PassRefPtr<PluginProcessProxy> PluginProcessProxy::create(
     PluginProcessManager* PluginProcessManager,
     const PluginModuleInfo& pluginInfo) {
-  return adoptPtr(new PluginProcessProxy(PluginProcessManager, pluginInfo));
+  return adoptRef(new PluginProcessProxy(PluginProcessManager, pluginInfo));
 }
 
 PluginProcessProxy::PluginProcessProxy(
@@ -170,9 +170,8 @@ void PluginProcessProxy::pluginProcessCrashedOrFailedToLaunch() {
     didClearSiteData(m_pendingClearSiteDataReplies.begin()->first);
 
   // Tell the plug-in process manager to forget about this plug-in process
-  // proxy.
+  // proxy. This may cause us to be deleted.
   m_pluginProcessManager->removePluginProcessProxy(this);
-  delete this;
 }
 
 void PluginProcessProxy::didReceiveMessage(

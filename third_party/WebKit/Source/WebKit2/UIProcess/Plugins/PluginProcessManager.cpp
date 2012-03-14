@@ -96,8 +96,9 @@ PluginProcessProxy* PluginProcessManager::pluginProcessWithPath(
     const String& pluginPath) {
   for (size_t i = 0; i < m_pluginProcesses.size(); ++i) {
     if (m_pluginProcesses[i]->pluginInfo().path == pluginPath)
-      return m_pluginProcesses[i];
+      return m_pluginProcesses[i].get();
   }
+
   return 0;
 }
 
@@ -106,11 +107,13 @@ PluginProcessProxy* PluginProcessManager::getOrCreatePluginProcess(
   if (PluginProcessProxy* pluginProcess = pluginProcessWithPath(plugin.path))
     return pluginProcess;
 
-  PluginProcessProxy* pluginProcess =
-      PluginProcessProxy::create(this, plugin).leakPtr();
-  m_pluginProcesses.append(pluginProcess);
+  RefPtr<PluginProcessProxy> pluginProcess =
+      PluginProcessProxy::create(this, plugin);
+  PluginProcessProxy* pluginProcessPtr = pluginProcess.get();
 
-  return pluginProcess;
+  m_pluginProcesses.append(pluginProcess.release());
+
+  return pluginProcessPtr;
 }
 
 }  // namespace WebKit
