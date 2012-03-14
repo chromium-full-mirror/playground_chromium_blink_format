@@ -405,6 +405,9 @@ void WebPageProxy::close() {
   m_loadDependentStringCallbackIDs.clear();
   invalidateCallbackMap(m_scriptValueCallbacks);
   invalidateCallbackMap(m_computedPagesCallbacks);
+#if PLATFORM(GTK)
+  invalidateCallbackMap(m_printFinishedCallbacks);
+#endif
 
   Vector<WebEditCommandProxy*> editCommandVector;
   copyToVector(m_editCommandSet, editCommandVector);
@@ -3425,6 +3428,21 @@ void WebPageProxy::validateCommandCallback(const String& commandName,
                                            state);
 }
 
+#if PLATFORM(GTK)
+void WebPageProxy::printFinishedCallback(const ResourceError& printError,
+                                         uint64_t callbackID) {
+  RefPtr<PrintFinishedCallback> callback =
+      m_printFinishedCallbacks.take(callbackID);
+  if (!callback) {
+    // FIXME: Log error or assert.
+    return;
+  }
+
+  RefPtr<WebError> error = WebError::create(printError);
+  callback->performCallbackWithReturnValue(error.get());
+}
+#endif
+
 void WebPageProxy::focusedFrameChanged(uint64_t frameID) {
   if (!frameID) {
     m_focusedFrame = 0;
@@ -3523,6 +3541,9 @@ void WebPageProxy::processDidCrash() {
   invalidateCallbackMap(m_scriptValueCallbacks);
   invalidateCallbackMap(m_computedPagesCallbacks);
   invalidateCallbackMap(m_validateCommandCallbacks);
+#if PLATFORM(GTK)
+  invalidateCallbackMap(m_printFinishedCallbacks);
+#endif
 
   Vector<WebEditCommandProxy*> editCommandVector;
   copyToVector(m_editCommandSet, editCommandVector);
@@ -3900,15 +3921,15 @@ void WebPageProxy::drawPagesToPDF(WebFrameProxy* frame,
 void WebPageProxy::drawPagesForPrinting(
     WebFrameProxy* frame,
     const PrintInfo& printInfo,
-    PassRefPtr<VoidCallback> didPrintCallback) {
-  RefPtr<VoidCallback> callback = didPrintCallback;
+    PassRefPtr<PrintFinishedCallback> didPrintCallback) {
+  RefPtr<PrintFinishedCallback> callback = didPrintCallback;
   if (!isValid()) {
     callback->invalidate();
     return;
   }
 
   uint64_t callbackID = callback->callbackID();
-  m_voidCallbacks.set(callbackID, callback.get());
+  m_printFinishedCallbacks.set(callbackID, callback.get());
   m_isInPrintingMode = true;
   process()->send(Messages::WebPage::DrawPagesForPrinting(
                       frame->frameID(), printInfo, callbackID),

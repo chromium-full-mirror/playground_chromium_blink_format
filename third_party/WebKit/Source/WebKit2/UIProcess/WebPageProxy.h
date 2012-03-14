@@ -155,6 +155,10 @@ typedef GenericCallback<WKStringRef, StringImpl*> StringCallback;
 typedef GenericCallback<WKSerializedScriptValueRef, WebSerializedScriptValue*>
     ScriptValueCallback;
 
+#if PLATFORM(GTK)
+typedef GenericCallback<WKErrorRef> PrintFinishedCallback;
+#endif
+
 #if ENABLE(TOUCH_EVENTS)
 struct QueuedTouchEvents {
   QueuedTouchEvents(const NativeWebTouchEvent& event) : forwardedEvent(event) {}
@@ -717,7 +721,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 #elif PLATFORM(GTK)
   void drawPagesForPrinting(WebFrameProxy*,
                             const PrintInfo&,
-                            PassRefPtr<VoidCallback>);
+                            PassRefPtr<PrintFinishedCallback>);
 #endif
 
   const String& pendingAPIRequestURL() const { return m_pendingAPIRequestURL; }
@@ -1100,6 +1104,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                              double totalScaleFactorForPrinting,
                              uint64_t);
   void validateCommandCallback(const String&, bool, int, uint64_t);
+#if PLATFORM(GTK)
+  void printFinishedCallback(const WebCore::ResourceError&, uint64_t);
+#endif
 
   void focusedFrameChanged(uint64_t frameID);
   void frameSetLargestFrameChanged(uint64_t frameID);
@@ -1201,6 +1208,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   HashMap<uint64_t, RefPtr<ScriptValueCallback>> m_scriptValueCallbacks;
   HashMap<uint64_t, RefPtr<ComputedPagesCallback>> m_computedPagesCallbacks;
   HashMap<uint64_t, RefPtr<ValidateCommandCallback>> m_validateCommandCallbacks;
+#if PLATFORM(GTK)
+  HashMap<uint64_t, RefPtr<PrintFinishedCallback>> m_printFinishedCallbacks;
+#endif
 
   HashSet<WebEditCommandProxy*> m_editCommandSet;
 
