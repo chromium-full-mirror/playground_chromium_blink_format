@@ -113,7 +113,6 @@ class ResourceHandle : public RefCounted<ResourceHandle>
                                         ResourceResponse&,
                                         Vector<char>& data);
 
-  static void prepareForURL(const KURL&);
   static bool willLoadFromCache(ResourceRequest&, Frame*);
   static void cacheMetadata(const ResourceResponse&, const Vector<char>&);
 #if PLATFORM(MAC)
