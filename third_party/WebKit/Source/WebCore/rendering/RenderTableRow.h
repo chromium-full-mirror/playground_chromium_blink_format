@@ -70,7 +70,7 @@ class RenderTableRow : public RenderBox {
   // RenderTableSection::paintObject does not push rows' clips.
   virtual bool requiresLayer() const OVERRIDE {
     return isTransparent() || hasOverflowClip() || hasTransform() ||
-           hasMask() || hasFilter();
+           hasHiddenBackface() || hasMask() || hasFilter();
   }
 
   virtual void paint(PaintInfo&, const LayoutPoint&);

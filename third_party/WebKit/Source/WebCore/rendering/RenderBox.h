@@ -47,8 +47,9 @@ class RenderBox : public RenderBoxModelObject {
 
   virtual bool requiresLayer() const OVERRIDE {
     return isRoot() || isPositioned() || isRelPositioned() || isTransparent() ||
-           requiresLayerForOverflowClip() || hasTransform() || hasMask() ||
-           hasReflection() || hasFilter() || style()->specifiesColumns();
+           requiresLayerForOverflowClip() || hasTransform() ||
+           hasHiddenBackface() || hasMask() || hasReflection() || hasFilter() ||
+           style()->specifiesColumns();
   }
   bool requiresLayerForOverflowClip() const;
 
