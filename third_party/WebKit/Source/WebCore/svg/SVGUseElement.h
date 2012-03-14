@@ -23,6 +23,7 @@
 #define SVGUseElement_h
 
 #if ENABLE(SVG)
+#include "CachedSVGDocument.h"
 #include "SVGAnimatedBoolean.h"
 #include "SVGAnimatedLength.h"
 #include "SVGExternalResourcesRequired.h"
@@ -33,15 +34,18 @@
 
 namespace WebCore {
 
+class CachedSVGDocument;
 class SVGElementInstance;
 
 class SVGUseElement : public SVGStyledTransformableElement,
                       public SVGTests,
                       public SVGLangSpace,
                       public SVGExternalResourcesRequired,
-                      public SVGURIReference {
+                      public SVGURIReference,
+                      public CachedSVGDocumentClient {
  public:
   static PassRefPtr<SVGUseElement> create(const QualifiedName&, Document*);
+  virtual ~SVGUseElement();
 
   SVGElementInstance* instanceRoot();
   SVGElementInstance* animatedInstanceRoot() const;
@@ -110,6 +114,12 @@ class SVGUseElement : public SVGStyledTransformableElement,
   DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
   END_DECLARE_ANIMATED_PROPERTIES
 
+  bool cachedDocumentIsStillLoading();
+  Document* externalDocument() const;
+  bool instanceTreeIsLoading(SVGElementInstance*);
+  virtual void notifyFinished(CachedResource*);
+  Document* referencedDocument() const;
+
   // SVGTests
   virtual void synchronizeRequiredFeatures() {
     SVGTests::synchronizeRequiredFeatures(this);
@@ -123,6 +133,7 @@ class SVGUseElement : public SVGStyledTransformableElement,
 
   bool m_needsShadowTreeRecreation;
   RefPtr<SVGElementInstance> m_targetElementInstance;
+  CachedResourceHandle<CachedSVGDocument> m_cachedDocument;
 };
 }
 
