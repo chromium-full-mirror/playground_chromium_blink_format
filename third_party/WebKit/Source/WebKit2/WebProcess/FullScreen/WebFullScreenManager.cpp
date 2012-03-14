@@ -110,8 +110,8 @@ void WebFullScreenManager::willEnterFullScreen() {
   m_element->document()->updateLayout();
   m_page->forceRepaintWithoutCallback();
   m_finalFrame = screenRectOfContents(m_element.get());
-  m_page->send(Messages::WebFullScreenManagerProxy::BeganEnterFullScreen(
-      m_initialFrame, m_finalFrame));
+  m_page->injectedBundleFullScreenClient().beganEnterFullScreen(
+      m_page.get(), m_initialFrame, m_finalFrame);
 }
 
 void WebFullScreenManager::didEnterFullScreen() {
@@ -123,8 +123,8 @@ void WebFullScreenManager::willExitFullScreen() {
   ASSERT(m_element);
   m_finalFrame = screenRectOfContents(m_element.get());
   m_element->document()->webkitWillExitFullScreenForElement(m_element.get());
-  m_page->send(Messages::WebFullScreenManagerProxy::BeganExitFullScreen(
-      m_finalFrame, m_initialFrame));
+  m_page->injectedBundleFullScreenClient().beganExitFullScreen(
+      m_page.get(), m_finalFrame, m_initialFrame);
 }
 
 void WebFullScreenManager::didExitFullScreen() {

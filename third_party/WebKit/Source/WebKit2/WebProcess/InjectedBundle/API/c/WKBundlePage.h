@@ -583,17 +583,29 @@ typedef void (*WKBundlePageEnterFullScreenForElement)(
 typedef void (*WKBundlePageExitFullScreenForElement)(
     WKBundlePageRef page,
     WKBundleNodeHandleRef element);
+typedef void (*WKBundlePageBeganEnterFullScreen)(WKBundlePageRef page,
+                                                 WKRect initialFrame,
+                                                 WKRect finalFrame);
+typedef void (*WKBundlePageBeganExitFullScreen)(WKBundlePageRef page,
+                                                WKRect initialFrame,
+                                                WKRect finalFrame);
 
 struct WKBundlePageFullScreenClient {
   int version;
   const void* clientInfo;
+
+  // Version 0:
   WKBundlePageSupportsFullScreen supportsFullScreen;
   WKBundlePageEnterFullScreenForElement enterFullScreenForElement;
   WKBundlePageExitFullScreenForElement exitFullScreenForElement;
+
+  // Version 1:
+  WKBundlePageBeganEnterFullScreen beganEnterFullScreen;
+  WKBundlePageBeganExitFullScreen beganExitFullScreen;
 };
 typedef struct WKBundlePageFullScreenClient WKBundlePageFullScreenClient;
 
-enum { kWKBundlePageFullScreenClientCurrentVersion = 0 };
+enum { kWKBundlePageFullScreenClientCurrentVersion = 1 };
 
 WK_EXPORT void WKBundlePageWillEnterFullScreen(WKBundlePageRef page);
 WK_EXPORT void WKBundlePageDidEnterFullScreen(WKBundlePageRef page);

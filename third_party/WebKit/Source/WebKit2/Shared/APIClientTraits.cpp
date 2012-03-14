@@ -41,6 +41,11 @@ const size_t APIClientTraits<
     sizeof(WKBundlePageResourceLoadClient)};
 
 const size_t
+    APIClientTraits<WKBundlePageFullScreenClient>::interfaceSizesByVersion[] = {
+        offsetof(WKBundlePageFullScreenClient, beganEnterFullScreen),
+        sizeof(WKBundlePageFullScreenClient)};
+
+const size_t
     APIClientTraits<WKPageContextMenuClient>::interfaceSizesByVersion[] = {
         offsetof(WKPageContextMenuClient, contextMenuDismissed),
         sizeof(WKPageContextMenuClient)};

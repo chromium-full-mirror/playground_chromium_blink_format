@@ -50,6 +50,11 @@ struct APIClientTraits<WKBundlePageResourceLoadClient> {
 };
 
 template <>
+struct APIClientTraits<WKBundlePageFullScreenClient> {
+  static const size_t interfaceSizesByVersion[2];
+};
+
+template <>
 struct APIClientTraits<WKPageContextMenuClient> {
   static const size_t interfaceSizesByVersion[3];
 };
