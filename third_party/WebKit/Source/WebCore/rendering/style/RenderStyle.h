@@ -1953,7 +1953,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setColorSpace(ColorSpace space) {
     SET_VAR(rareInheritedData, colorSpace, space)
   }
-  void setOpacity(float f) { SET_VAR(rareNonInheritedData, opacity, f); }
+  void setOpacity(float f) {
+    float v = clampTo<float>(f, 0, 1);
+    SET_VAR(rareNonInheritedData, opacity, v);
+  }
   void setAppearance(ControlPart a) {
     SET_VAR(rareNonInheritedData, m_appearance, a);
   }
