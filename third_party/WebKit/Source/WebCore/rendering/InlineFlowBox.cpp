@@ -1535,8 +1535,9 @@ void InlineFlowBox::paintBoxDecorations(PaintInfo& paintInfo,
       // cases only a single call to draw is required.
       if (!hasBorderImage || (!prevLineBox() && !nextLineBox()))
         boxModelObject()->paintBorder(
-            paintInfo, paintRect, renderer()->style(), BackgroundBleedNone,
-            includeLogicalLeftEdge(), includeLogicalRightEdge());
+            paintInfo, paintRect, renderer()->style(isFirstLineStyle()),
+            BackgroundBleedNone, includeLogicalLeftEdge(),
+            includeLogicalRightEdge());
       else {
         // We have a border image that spans multiple lines.
         // We need to adjust tx and ty by the width of all previous lines.
@@ -1574,7 +1575,7 @@ void InlineFlowBox::paintBoxDecorations(PaintInfo& paintInfo,
         context->clip(clipRect);
         boxModelObject()->paintBorder(
             paintInfo, LayoutRect(stripX, stripY, stripWidth, stripHeight),
-            renderer()->style());
+            renderer()->style(isFirstLineStyle()));
       }
     }
   }

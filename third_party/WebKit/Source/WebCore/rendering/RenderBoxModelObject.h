@@ -264,6 +264,7 @@ class RenderBoxModelObject : public RenderObject {
                                         const LayoutRect& paintRect,
                                         BackgroundImageGeometry&);
   void getBorderEdgeInfo(class BorderEdge[],
+                         const RenderStyle*,
                          bool includeLogicalLeftEdge = true,
                          bool includeLogicalRightEdge = true) const;
   bool borderObscuresBackgroundEdge(const FloatSize& contextScale) const;
