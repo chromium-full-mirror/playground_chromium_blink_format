@@ -144,7 +144,8 @@ class StylePainterMobile : public StylePainter {
   void drawProgress(const QRect&,
                     double progress,
                     bool leftToRight = true,
-                    bool animated = false) const;
+                    bool animated = false,
+                    bool vertical = false) const;
   void drawSliderThumb(const QRect&, bool pressed) const;
 
  private:
