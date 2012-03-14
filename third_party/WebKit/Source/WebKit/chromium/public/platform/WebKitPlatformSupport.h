@@ -443,6 +443,8 @@ class WebKitPlatformSupport {
     return 0;
   }
 
+  virtual bool canAccelerate2dCanvas() { return false; }
+
   // Audio --------------------------------------------------------------
 
   virtual double audioHardwareSampleRate() { return 0; }
