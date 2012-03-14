@@ -34,6 +34,8 @@ class RenderIFrame : public RenderFrameBase {
  public:
   explicit RenderIFrame(Element*);
 
+  bool flattenFrame();
+
  private:
   virtual void computeLogicalHeight();
   virtual void computeLogicalWidth();
@@ -45,8 +47,6 @@ class RenderIFrame : public RenderFrameBase {
   virtual const char* renderName() const {
     return "RenderPartObject";
   }  // Lying for now to avoid breaking tests
-
-  bool flattenFrame();
 };
 
 inline RenderIFrame* toRenderIFrame(RenderObject* object) {
