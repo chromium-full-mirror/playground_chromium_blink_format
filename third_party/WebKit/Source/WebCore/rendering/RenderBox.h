@@ -502,6 +502,7 @@ class RenderBox : public RenderBoxModelObject {
       RenderRegion*,
       LayoutUnit offsetFromLogicalTopOfFirstPage);
   LayoutUnit computeLogicalHeightUsing(const Length& height);
+  LayoutUnit computeContentLogicalHeightUsing(const Length& height);
   LayoutUnit computeReplacedLogicalWidthUsing(Length width) const;
   LayoutUnit computeReplacedLogicalWidthRespectingMinMaxWidth(
       LayoutUnit logicalWidth,

@@ -107,6 +107,7 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit marginBoxAscentForChild(RenderBox*);
 
   void computeMainAxisPreferredSizes(bool relayoutChildren, FlexOrderHashSet&);
+  LayoutUnit lineBreakLength();
   bool computeNextFlexLine(FlexOrderIterator&,
                            OrderedFlexItemList& orderedChildren,
                            LayoutUnit& preferredMainAxisExtent,
