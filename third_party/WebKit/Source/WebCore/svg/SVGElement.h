@@ -113,6 +113,8 @@ class SVGElement : public StyledElement {
   StylePropertySet* animatedSMILStyleProperties() const;
   StylePropertySet* ensureAnimatedSMILStyleProperties();
 
+  virtual bool haveLoadedRequiredResources();
+
  protected:
   SVGElement(const QualifiedName&,
              Document*,
@@ -140,8 +142,6 @@ class SVGElement : public StyledElement {
 
   void mapInstanceToElement(SVGElementInstance*);
   void removeInstanceMapping(SVGElementInstance*);
-
-  virtual bool haveLoadedRequiredResources();
 };
 
 struct SVGAttributeHashTranslator {

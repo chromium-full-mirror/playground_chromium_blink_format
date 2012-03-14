@@ -45,7 +45,7 @@ class SVGTests {
   bool isKnownAttribute(const QualifiedName&);
 
   void addSupportedAttributes(HashSet<QualifiedName>&);
-  bool handleAttributeChange(const SVGElement*, const QualifiedName&);
+  bool handleAttributeChange(SVGElement*, const QualifiedName&);
 
   static SVGAttributeToPropertyMap& attributeToPropertyMap();
 

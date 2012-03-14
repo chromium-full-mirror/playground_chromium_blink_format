@@ -151,7 +151,7 @@ bool SVGTextPathElement::rendererIsNeeded(const NodeRenderingContext& context) {
 }
 
 void SVGTextPathElement::insertedIntoDocument() {
-  SVGTextContentElement::insertedIntoDocument();
+  SVGStyledElement::insertedIntoDocument();
 
   String id;
   Element* targetElement =
