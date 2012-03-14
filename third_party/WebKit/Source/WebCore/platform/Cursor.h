@@ -43,6 +43,8 @@ typedef HICON HCURSOR;
 #include <QCursor>
 #elif PLATFORM(CHROMIUM)
 #include "PlatformCursor.h"
+#elif PLATFORM(BLACKBERRY)
+#include <BlackBerryPlatformCursor.h>
 #endif
 
 #if PLATFORM(MAC) && !PLATFORM(IOS)
@@ -95,6 +97,8 @@ typedef QCursor* PlatformCursor;
 typedef wxCursor* PlatformCursor;
 #elif PLATFORM(CHROMIUM)
 // See PlatformCursor.h
+#elif PLATFORM(BLACKBERRY)
+typedef BlackBerry::Platform::BlackBerryCursor PlatformCursor;
 #else
 typedef void* PlatformCursor;
 #endif
@@ -151,7 +155,7 @@ class Cursor {
   static const Cursor& fromType(Cursor::Type);
 
   Cursor()
-#if !PLATFORM(IOS)
+#if !PLATFORM(IOS) && !PLATFORM(BLACKBERRY)
       : m_platformCursor(0)
 #endif
   {
