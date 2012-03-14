@@ -44,7 +44,7 @@ using namespace JSC;
 
 namespace WebCore {
 
-ScriptCachedFrameData::ScriptCachedFrameData(Frame* frame) : m_domWindow(0) {
+ScriptCachedFrameData::ScriptCachedFrameData(Frame* frame) {
   JSLock lock(SilenceAssertionsOnly);
 
   ScriptController* scriptController = frame->script();
@@ -56,14 +56,9 @@ ScriptCachedFrameData::ScriptCachedFrameData(Frame* frame) : m_domWindow(0) {
     JSDOMWindow* window = iter->second->window();
     m_windows.add(iter->first.get(),
                   Strong<JSDOMWindow>(window->globalData(), window));
-    m_domWindow = window->impl();
   }
 
   scriptController->attachDebugger(0);
-}
-
-DOMWindow* ScriptCachedFrameData::domWindow() const {
-  return m_domWindow;
 }
 
 ScriptCachedFrameData::~ScriptCachedFrameData() {
