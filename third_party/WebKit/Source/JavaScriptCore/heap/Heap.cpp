@@ -356,6 +356,7 @@ void Heap::destroy() {
   m_handleHeap.finalizeWeakHandles();
   m_globalData->smallStrings.finalizeSmallStrings();
   shrink();
+  m_storageSpace.destroy();
   ASSERT(!size());
 
 #if ENABLE(SIMPLE_HEAP_PROFILING)
