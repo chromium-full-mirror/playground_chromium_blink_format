@@ -1152,7 +1152,6 @@ PassRefPtr<GraphicsContext3D> GraphicsContext3D::create(
   webAttributes.stencil = attrs.stencil;
   webAttributes.antialias = attrs.antialias;
   webAttributes.premultipliedAlpha = attrs.premultipliedAlpha;
-  webAttributes.canRecoverFromContextLoss = attrs.canRecoverFromContextLoss;
   webAttributes.noExtensions = attrs.noExtensions;
   webAttributes.shareResources = attrs.shareResources;
   webAttributes.preferDiscreteGPU = attrs.preferDiscreteGPU;
