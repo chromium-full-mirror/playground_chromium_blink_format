@@ -54,6 +54,10 @@ void MediaStreamCenter::endLocalMediaStream(
     streamDescriptor->setEnded();
 }
 
+String MediaStreamCenter::constructSdp(IceCandidateDescriptor*) {
+  return "";
+}
+
 #if !PLATFORM(CHROMIUM)
 
 // Empty implementations for ports that build with MEDIA_STREAM enabled by
