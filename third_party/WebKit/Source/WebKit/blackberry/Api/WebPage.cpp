@@ -146,6 +146,10 @@
 #include "GrContext.h"
 #endif
 
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+#include "PlatformScreen.h"
+#endif
+
 #define DEBUG_BLOCK_ZOOM 0
 #define DEBUG_TOUCH_EVENTS 0
 #define DEBUG_WEBPAGE_LOAD 0
@@ -521,6 +525,10 @@ void WebPagePrivate::init(const WebString& pageGroupName) {
                                                  // measurement.
 
   m_page->settings()->setDelegateSelectionPaint(true);
+
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+  m_page->windowScreenDidChange((PlatformDisplayID)0);
+#endif
 }
 
 void WebPagePrivate::load(const char* url,

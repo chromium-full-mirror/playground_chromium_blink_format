@@ -57,6 +57,10 @@ DisplayRefreshMonitor::DisplayRefreshMonitor(PlatformDisplayID displayID)
       ,
       m_displayLink(0)
 #endif
+#if PLATFORM(BLACKBERRY)
+      ,
+      m_animationClient(0)
+#endif
 {
 }
 
