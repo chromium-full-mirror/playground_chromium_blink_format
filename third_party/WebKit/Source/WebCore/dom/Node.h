@@ -644,6 +644,8 @@ class Node : public EventTarget,
 
   virtual void handleLocalEvents(Event*);
 
+  void dispatchRegionLayoutUpdateEvent();
+
   void dispatchSubtreeModifiedEvent();
   void dispatchDOMActivateEvent(int detail, PassRefPtr<Event> underlyingEvent);
   void dispatchFocusInEvent(const AtomicString& eventType,

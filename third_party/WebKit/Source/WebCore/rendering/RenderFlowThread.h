@@ -181,6 +181,7 @@ class RenderFlowThread : public RenderBlock {
   void checkInvalidRegions();
 
   bool shouldRepaint(const LayoutRect&) const;
+  void regionLayoutUpdateEventTimerFired(Timer<RenderFlowThread>*);
 
   typedef ListHashSet<RenderObject*> FlowThreadChildList;
   FlowThreadChildList m_flowThreadChildList;
@@ -232,6 +233,7 @@ class RenderFlowThread : public RenderBlock {
   bool m_regionsHaveUniformLogicalHeight;
   bool m_overflow;
   RefPtr<WebKitNamedFlow> m_namedFlow;
+  Timer<RenderFlowThread> m_regionLayoutUpdateEventTimer;
 };
 
 inline RenderFlowThread* toRenderFlowThread(RenderObject* object) {
