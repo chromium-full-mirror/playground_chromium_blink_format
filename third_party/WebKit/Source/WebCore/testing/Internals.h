@@ -162,6 +162,9 @@ class Internals : public RefCounted<Internals>,
                                      bool ignoreClipping,
                                      ExceptionCode&) const;
 
+  void emitInspectorDidBeginFrame();
+  void emitInspectorDidCancelFrame();
+
   static const char* internalsId;
 
   InternalSettings* settings() const { return m_settings.get(); }
