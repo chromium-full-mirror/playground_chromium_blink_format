@@ -59,7 +59,7 @@
 #include <wtf/RefPtr.h>
 #include <wtf/UnusedParam.h>
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
 #include "NotificationCenter.h"
 #endif
 
@@ -108,7 +108,7 @@ WorkerContext::WorkerContext(
 
 WorkerContext::~WorkerContext() {
   ASSERT(currentThread() == thread()->threadID());
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   m_notifications.clear();
 #endif
 
@@ -311,7 +311,7 @@ void WorkerContext::addMessageToWorkerConsole(
         this, source, type, level, message, sourceURL, lineNumber);
 }
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
 NotificationCenter* WorkerContext::webkitNotifications() const {
   if (!m_notifications)
     m_notifications = NotificationCenter::create(

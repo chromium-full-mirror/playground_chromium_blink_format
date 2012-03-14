@@ -143,7 +143,7 @@ WebProcess::WebProcess()
       ,
       m_textCheckerState(),
       m_geolocationManager(this)
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
       ,
       m_notificationManager(this)
 #endif
@@ -676,7 +676,7 @@ void WebProcess::didReceiveMessage(CoreIPC::Connection* connection,
     return;
   }
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   if (messageID.is<CoreIPC::MessageClassWebNotificationManager>()) {
     m_notificationManager.didReceiveMessage(connection, messageID, arguments);
     return;

@@ -48,7 +48,7 @@
 class QNetworkAccessManager;
 #endif
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
 #include "WebNotificationManager.h"
 #endif
 
@@ -143,7 +143,7 @@ class WebProcess : public ChildProcess,
   // Geolocation
   WebGeolocationManager& geolocationManager() { return m_geolocationManager; }
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   WebNotificationManager& notificationManager() {
     return m_notificationManager;
   }
@@ -324,7 +324,7 @@ class WebProcess : public ChildProcess,
 
   TextCheckerState m_textCheckerState;
   WebGeolocationManager m_geolocationManager;
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   WebNotificationManager m_notificationManager;
 #endif
   WebIconDatabaseProxy m_iconDatabaseProxy;

@@ -101,7 +101,7 @@ void WebProcessCreationParameters::encode(
   encoder->encode(cookieStorageDirectory);
 #endif
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   encoder->encode(notificationPermissions);
 #endif
 }
@@ -199,7 +199,7 @@ bool WebProcessCreationParameters::decode(
     return false;
 #endif
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   if (!decoder->decode(parameters.notificationPermissions))
     return false;
 #endif

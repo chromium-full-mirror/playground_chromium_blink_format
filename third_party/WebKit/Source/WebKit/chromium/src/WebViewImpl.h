@@ -377,7 +377,7 @@ class WebViewImpl : public WebView,
 
   void autofillPopupDidHide() { m_autofillPopupShowing = false; }
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   // Returns the provider of desktop notifications.
   NotificationPresenterImpl* notificationPresenterImpl();
 #endif
@@ -646,7 +646,7 @@ class WebViewImpl : public WebView,
   OwnPtr<SettingsMap> m_inspectorSettingsMap;
   OwnPtr<DragScrollTimer> m_dragScrollTimer;
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   // The provider of desktop notifications;
   NotificationPresenterImpl m_notificationPresenter;
 #endif

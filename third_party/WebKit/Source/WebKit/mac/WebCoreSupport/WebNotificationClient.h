@@ -25,7 +25,7 @@
 
 #import <WebCore/NotificationClient.h>
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
 #import <WebCore/Notification.h>
 #import <wtf/HashMap.h>
 #import <wtf/RefPtr.h>
@@ -60,7 +60,7 @@ class WebNotificationClient : public WebCore::NotificationClient {
       WebCore::ScriptExecutionContext*) OVERRIDE;
 
   WebView* m_webView;
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   HashMap<RefPtr<WebCore::Notification>, RetainPtr<WebNotification>>
       m_notificationMap;
 

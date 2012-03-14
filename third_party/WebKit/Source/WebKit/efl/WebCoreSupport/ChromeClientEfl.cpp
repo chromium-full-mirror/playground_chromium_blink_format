@@ -55,7 +55,7 @@
 #include <Evas.h>
 #include <wtf/text/CString.h>
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
 #include "NotificationPresenterClientEfl.h"
 #endif
 
@@ -387,7 +387,7 @@ void ChromeClientEfl::exceededDatabaseQuota(Frame* frame,
 }
 #endif
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
 NotificationClient* ChromeClientEfl::notificationPresenter() const {
   notImplemented();
   return 0;

@@ -127,7 +127,7 @@ WorkerThread::WorkerThread(
                                                     startMode,
                                                     contentSecurityPolicy,
                                                     contentSecurityPolicyType))
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
       ,
       m_notificationClient(0)
 #endif

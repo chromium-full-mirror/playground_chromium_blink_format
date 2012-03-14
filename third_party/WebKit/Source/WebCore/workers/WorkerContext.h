@@ -108,7 +108,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
   // ScriptExecutionContext
   virtual WorkerEventQueue* eventQueue() const;
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   NotificationCenter* webkitNotifications() const;
 #endif
 
@@ -200,7 +200,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
   OwnPtr<WorkerScriptController> m_script;
   WorkerThread* m_thread;
 
-#if ENABLE_NOTIFICATIONS
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   mutable RefPtr<NotificationCenter> m_notifications;
 #endif
 #if ENABLE(BLOB)

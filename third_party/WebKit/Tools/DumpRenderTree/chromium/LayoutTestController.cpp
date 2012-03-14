@@ -1316,7 +1316,7 @@ void LayoutTestController::grantDesktopNotificationPermission(
     result->set(false);
     return;
   }
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   m_shell->notificationPresenter()->grantPermission(
       cppVariantToWebString(arguments[0]));
 #endif
@@ -1330,7 +1330,7 @@ void LayoutTestController::simulateDesktopNotificationClick(
     result->set(false);
     return;
   }
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   if (m_shell->notificationPresenter()->simulateClick(
           cppVariantToWebString(arguments[0])))
     result->set(true);

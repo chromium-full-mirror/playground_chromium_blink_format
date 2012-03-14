@@ -19,7 +19,7 @@
 #ifndef NotificationPresenterImpl_h
 #define NotificationPresenterImpl_h
 
-#if ENABLE(NOTIFICATIONS)
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
 #include <NotificationAckListener.h>
 #include <NotificationClient.h>
 #include <NotificationPresenterBlackBerry.h>
@@ -88,5 +88,5 @@ class NotificationPresenterImpl
 
 }  // namespace WebKit
 
-#endif  // ENABLE(NOTIFICATIONS)
+#endif  // ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
 #endif  // NotificationPresenterImpl_h
