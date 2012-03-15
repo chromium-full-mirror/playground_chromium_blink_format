@@ -84,6 +84,9 @@ class DynamicSubtreeNodeList : public DynamicNodeList {
   DynamicSubtreeNodeList(PassRefPtr<Node> rootNode);
 
  private:
+  using DynamicNodeList::invalidateCache;
+  friend class NodeListsNodeData;
+
   Node* itemForwardsFromCurrent(Node* start,
                                 unsigned offset,
                                 int remainingOffset) const;

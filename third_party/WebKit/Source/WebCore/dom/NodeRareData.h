@@ -53,7 +53,7 @@ struct NodeListsNodeData {
 
  public:
   typedef HashSet<DynamicSubtreeNodeList*> NodeListSet;
-  NodeListSet m_listsWithCaches;
+  NodeListSet m_listsInvalidatedAtDocument;
 
   typedef HashMap<String, ClassNodeList*> ClassNodeListCache;
   ClassNodeListCache m_classNodeListCache;

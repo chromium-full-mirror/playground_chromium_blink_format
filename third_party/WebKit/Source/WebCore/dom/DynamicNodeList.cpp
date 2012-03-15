@@ -29,13 +29,9 @@
 namespace WebCore {
 
 DynamicSubtreeNodeList::DynamicSubtreeNodeList(PassRefPtr<Node> node)
-    : DynamicNodeList(node) {
-  rootNode()->registerDynamicSubtreeNodeList(this);
-}
+    : DynamicNodeList(node) {}
 
-DynamicSubtreeNodeList::~DynamicSubtreeNodeList() {
-  rootNode()->unregisterDynamicSubtreeNodeList(this);
-}
+DynamicSubtreeNodeList::~DynamicSubtreeNodeList() {}
 
 unsigned DynamicSubtreeNodeList::length() const {
   if (m_caches.isLengthCacheValid)
