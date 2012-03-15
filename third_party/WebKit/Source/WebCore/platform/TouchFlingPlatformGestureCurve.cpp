@@ -85,7 +85,7 @@ bool TouchFlingPlatformGestureCurve::apply(double time,
   m_cumulativeScroll = scroll;
 
   if (time < 1.5 || scrollIncrement != IntPoint::zero()) {
-    target->setScrollIncrement(scrollIncrement);
+    target->scrollBy(scrollIncrement);
     return true;
   }
 

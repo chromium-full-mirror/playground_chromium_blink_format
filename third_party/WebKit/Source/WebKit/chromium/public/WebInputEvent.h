@@ -176,7 +176,7 @@ class WebInputEvent {
   static bool isScrollGestureEventType(int type) {
     return type == GestureScrollBegin || type == GestureScrollEnd ||
            type == GestureScrollUpdate || type == GestureFlingStart ||
-           type == GestureFlingCancel ||
+           type == GestureFlingCancel || type == GestureTapDown ||
            type == GestureTap;  // FIXME: Why is GestureTap on this list?
   }
 };

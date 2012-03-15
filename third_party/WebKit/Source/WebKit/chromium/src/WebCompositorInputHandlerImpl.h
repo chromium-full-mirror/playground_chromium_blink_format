@@ -28,6 +28,8 @@
 
 #include "WebCompositor.h"
 #include "WebCompositorInputHandler.h"
+#include "WebInputEvent.h"
+#include "cc/CCGestureCurve.h"
 #include "cc/CCInputHandler.h"
 #include <wtf/HashSet.h>
 #include <wtf/Noncopyable.h>
@@ -38,6 +40,7 @@ class Mutex;
 }
 
 namespace WebCore {
+class CCGestureCurveTarget;
 class CCInputHandlerClient;
 class CCThread;
 }
@@ -48,7 +51,8 @@ class WebCompositorInputHandlerClient;
 
 // Temporarily subclassing from WebCompositor while downstream changes land.
 class WebCompositorInputHandlerImpl : public WebCompositor,
-                                      public WebCore::CCInputHandler {
+                                      public WebCore::CCInputHandler,
+                                      public WebCore::CCGestureCurveTarget {
   WTF_MAKE_NONCOPYABLE(WebCompositorInputHandlerImpl);
 
  public:
@@ -66,8 +70,13 @@ class WebCompositorInputHandlerImpl : public WebCompositor,
   virtual int identifier() const;
   virtual void willDraw(double monotonicTime);
 
+  // WebCore::CCGestureCurveTarget implementation.
+  virtual void scrollBy(const WebCore::IntPoint&);
+
  private:
   explicit WebCompositorInputHandlerImpl(WebCore::CCInputHandlerClient*);
+
+  bool handleGestureFling(const WebGestureEvent&);
 
   WebCompositorInputHandlerClient* m_client;
   int m_identifier;
