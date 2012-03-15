@@ -63,7 +63,7 @@ class SVGAnimatedNumberAnimator : public SVGAnimatedTypeAnimator {
                                       float toNumber);
 
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&);
-  virtual PassOwnPtr<SVGAnimatedType> constructFromCopy(
+  virtual PassOwnPtr<SVGAnimatedType> constructFromVariant(
       SVGGenericAnimatedType*);
 
   virtual void calculateFromAndToValues(OwnPtr<SVGAnimatedType>& fromValue,

@@ -49,7 +49,7 @@ class SVGAnimatedLengthAnimator : public SVGAnimatedTypeAnimator {
   virtual ~SVGAnimatedLengthAnimator() {}
 
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&);
-  virtual PassOwnPtr<SVGAnimatedType> constructFromCopy(
+  virtual PassOwnPtr<SVGAnimatedType> constructFromVariant(
       SVGGenericAnimatedType*);
 
   virtual void calculateFromAndToValues(OwnPtr<SVGAnimatedType>& fromValue,

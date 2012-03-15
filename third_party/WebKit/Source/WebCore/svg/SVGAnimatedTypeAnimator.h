@@ -37,7 +37,7 @@ class SVGAnimatedTypeAnimator {
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&) = 0;
   // FIXME: Make this pure once all types implement this. Its needed for
   // animVal, and currently only SVGLengthAnimator implements this.
-  virtual PassOwnPtr<SVGAnimatedType> constructFromCopy(
+  virtual PassOwnPtr<SVGAnimatedType> constructFromVariant(
       SVGGenericAnimatedType*) {
     return PassOwnPtr<SVGAnimatedType>();
   }

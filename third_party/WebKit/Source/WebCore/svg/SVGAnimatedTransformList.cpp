@@ -53,7 +53,8 @@ SVGAnimatedTransformListAnimator::constructFromString(const String& string) {
   return animatedType.release();
 }
 
-PassOwnPtr<SVGAnimatedType> SVGAnimatedTransformListAnimator::constructFromCopy(
+PassOwnPtr<SVGAnimatedType>
+SVGAnimatedTransformListAnimator::constructFromVariant(
     SVGGenericAnimatedType* animatedType) {
   ASSERT(animatedType);
   return SVGAnimatedType::createTransformList(

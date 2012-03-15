@@ -53,7 +53,7 @@ class SVGAnimatedProperty : public RefCounted<SVGAnimatedProperty> {
   virtual void animationEnded() = 0;
   virtual void animationValueWillChange() = 0;
   virtual void animationValueDidChange() = 0;
-  virtual SVGGenericAnimatedType* currentBaseValue(
+  virtual SVGGenericAnimatedType* currentBaseValueVariant(
       AnimatedPropertyType) const = 0;
 
   // Caching facilities.

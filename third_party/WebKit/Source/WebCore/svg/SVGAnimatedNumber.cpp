@@ -46,7 +46,7 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedNumberAnimator::constructFromString(
   return animtedType.release();
 }
 
-PassOwnPtr<SVGAnimatedType> SVGAnimatedNumberAnimator::constructFromCopy(
+PassOwnPtr<SVGAnimatedType> SVGAnimatedNumberAnimator::constructFromVariant(
     SVGGenericAnimatedType* animatedType) {
   ASSERT(animatedType);
   return SVGAnimatedType::createNumber(

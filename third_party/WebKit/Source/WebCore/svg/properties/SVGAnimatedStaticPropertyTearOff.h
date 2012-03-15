@@ -58,7 +58,7 @@ class SVGAnimatedStaticPropertyTearOff : public SVGAnimatedProperty {
     return *m_animatedProperty;
   }
 
-  virtual SVGGenericAnimatedType* currentBaseValue(
+  virtual SVGGenericAnimatedType* currentBaseValueVariant(
       AnimatedPropertyType expectedPropertyType) const {
     ASSERT_UNUSED(expectedPropertyType,
                   animatedPropertyType() == expectedPropertyType);

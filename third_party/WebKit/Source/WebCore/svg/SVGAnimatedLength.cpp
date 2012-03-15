@@ -48,7 +48,7 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthAnimator::constructFromString(
   return SVGAnimatedType::createLength(new SVGLength(m_lengthMode, string));
 }
 
-PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthAnimator::constructFromCopy(
+PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthAnimator::constructFromVariant(
     SVGGenericAnimatedType* animatedType) {
   ASSERT(animatedType);
   return SVGAnimatedType::createLength(

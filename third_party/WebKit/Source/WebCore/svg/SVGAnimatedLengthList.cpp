@@ -44,7 +44,7 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthListAnimator::constructFromString(
   return animateType.release();
 }
 
-PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthListAnimator::constructFromCopy(
+PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthListAnimator::constructFromVariant(
     SVGGenericAnimatedType* animatedType) {
   ASSERT(animatedType);
   return SVGAnimatedType::createLengthList(
