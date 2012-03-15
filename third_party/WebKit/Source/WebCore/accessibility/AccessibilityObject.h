@@ -560,7 +560,7 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   virtual void updateChildrenIfNecessary();
   virtual void setNeedsToUpdateChildren() {}
   virtual void clearChildren();
-  virtual void detachFromParent() {}
+  virtual void detachFromParent();
 
   virtual void selectedChildren(AccessibilityChildrenVector&) {}
   virtual void visibleChildren(AccessibilityChildrenVector&) {}
@@ -710,6 +710,12 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   AccessibilityObjectWrapper* wrapper() const { return m_wrapper.get(); }
   void setWrapper(AccessibilityObjectWrapper* wrapper) { m_wrapper = wrapper; }
 #endif
+#endif
+
+#if PLATFORM(MAC)
+  void overrideAttachmentParent(AccessibilityObject* parent);
+#else
+  void overrideAttachmentParent(AccessibilityObject*) {}
 #endif
 
 #if HAVE(ACCESSIBILITY)
