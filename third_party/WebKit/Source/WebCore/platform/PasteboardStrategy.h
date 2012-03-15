@@ -56,6 +56,8 @@ class PasteboardStrategy {
 
   virtual void copy(const String& fromPasteboard,
                     const String& toPasteboard) = 0;
+  virtual void addTypes(const Vector<String>& pasteboardTypes,
+                        const String& pasteboardName) = 0;
   virtual void setTypes(const Vector<String>& pasteboardTypes,
                         const String& pasteboardName) = 0;
   virtual void setBufferForType(PassRefPtr<SharedBuffer>,
