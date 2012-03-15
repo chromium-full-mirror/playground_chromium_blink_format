@@ -839,21 +839,21 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   }
 
   void convertInt32ToDouble(RegisterID src, FPRegisterID dest) {
-    m_assembler.vmov(fpTempRegisterAsSingle(), src);
+    m_assembler.vmov(fpTempRegister, src, src);
     m_assembler.vcvt_signedToFloatingPoint(dest, fpTempRegisterAsSingle());
   }
 
   void convertInt32ToDouble(Address address, FPRegisterID dest) {
     // Fixme: load directly into the fpr!
     load32(address, dataTempRegister);
-    m_assembler.vmov(fpTempRegisterAsSingle(), dataTempRegister);
+    m_assembler.vmov(fpTempRegister, dataTempRegister, dataTempRegister);
     m_assembler.vcvt_signedToFloatingPoint(dest, fpTempRegisterAsSingle());
   }
 
   void convertInt32ToDouble(AbsoluteAddress address, FPRegisterID dest) {
     // Fixme: load directly into the fpr!
     load32(address.m_ptr, dataTempRegister);
-    m_assembler.vmov(fpTempRegisterAsSingle(), dataTempRegister);
+    m_assembler.vmov(fpTempRegister, dataTempRegister, dataTempRegister);
     m_assembler.vcvt_signedToFloatingPoint(dest, fpTempRegisterAsSingle());
   }
 
