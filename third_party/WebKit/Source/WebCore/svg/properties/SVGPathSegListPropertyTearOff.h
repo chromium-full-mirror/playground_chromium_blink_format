@@ -39,23 +39,24 @@ class SVGPathSegListPropertyTearOff : public SVGListProperty<SVGPathSegList> {
   static PassRefPtr<SVGPathSegListPropertyTearOff> create(
       AnimatedListPropertyTearOff* animatedProperty,
       SVGPropertyRole role,
-      SVGPathSegRole pathSegRole) {
+      SVGPathSegRole pathSegRole,
+      SVGPathSegList& values,
+      ListWrapperCache& wrappers) {
     ASSERT(animatedProperty);
-    return adoptRef(
-        new SVGPathSegListPropertyTearOff(animatedProperty, role, pathSegRole));
+    return adoptRef(new SVGPathSegListPropertyTearOff(
+        animatedProperty, role, pathSegRole, values, wrappers));
   }
 
   int removeItemFromList(const ListItemType& removeItem,
                          bool shouldSynchronizeWrappers) {
-    SVGPathSegList& values = m_animatedProperty->values();
-
-    unsigned size = values.size();
+    ASSERT(m_values);
+    unsigned size = m_values->size();
     for (unsigned i = 0; i < size; ++i) {
-      ListItemType& item = values.at(i);
+      ListItemType& item = m_values->at(i);
       if (item != removeItem)
         continue;
 
-      values.remove(i);
+      m_values->remove(i);
 
       if (shouldSynchronizeWrappers)
         commitChange();
@@ -69,11 +70,6 @@ class SVGPathSegListPropertyTearOff : public SVGListProperty<SVGPathSegList> {
   // SVGList API
   void clear(ExceptionCode&);
 
-  unsigned numberOfItems() const {
-    SVGPathSegList& values = m_animatedProperty->values();
-    return Base::numberOfItemsValues(values);
-  }
-
   PassListItemType initialize(PassListItemType passNewItem, ExceptionCode& ec) {
     // Not specified, but FF/Opera do it this way, and it's just sane.
     if (!passNewItem) {
@@ -82,8 +78,7 @@ class SVGPathSegListPropertyTearOff : public SVGListProperty<SVGPathSegList> {
     }
 
     ListItemType newItem = passNewItem;
-    SVGPathSegList& values = m_animatedProperty->values();
-    return Base::initializeValues(values, newItem, ec);
+    return Base::initializeValues(newItem, ec);
   }
 
   PassListItemType getItem(unsigned index, ExceptionCode&);
@@ -98,8 +93,7 @@ class SVGPathSegListPropertyTearOff : public SVGListProperty<SVGPathSegList> {
     }
 
     ListItemType newItem = passNewItem;
-    SVGPathSegList& values = m_animatedProperty->values();
-    return Base::insertItemBeforeValues(values, newItem, index, ec);
+    return Base::insertItemBeforeValues(newItem, index, ec);
   }
 
   PassListItemType replaceItem(PassListItemType passNewItem,
@@ -112,8 +106,7 @@ class SVGPathSegListPropertyTearOff : public SVGListProperty<SVGPathSegList> {
     }
 
     ListItemType newItem = passNewItem;
-    SVGPathSegList& values = m_animatedProperty->values();
-    return Base::replaceItemValues(values, newItem, index, ec);
+    return Base::replaceItemValues(newItem, index, ec);
   }
 
   PassListItemType removeItem(unsigned index, ExceptionCode&);
@@ -126,23 +119,24 @@ class SVGPathSegListPropertyTearOff : public SVGListProperty<SVGPathSegList> {
     }
 
     ListItemType newItem = passNewItem;
-    SVGPathSegList& values = m_animatedProperty->values();
-    return Base::appendItemValues(values, newItem, ec);
+    return Base::appendItemValues(newItem, ec);
   }
 
  private:
   SVGPathSegListPropertyTearOff(AnimatedListPropertyTearOff* animatedProperty,
                                 SVGPropertyRole role,
-                                SVGPathSegRole pathSegRole)
-      : SVGListProperty<SVGPathSegList>(role),
+                                SVGPathSegRole pathSegRole,
+                                SVGPathSegList& values,
+                                ListWrapperCache& wrappers)
+      : SVGListProperty<SVGPathSegList>(role, values, &wrappers),
         m_animatedProperty(animatedProperty),
         m_pathSegRole(pathSegRole) {}
 
   SVGPathElement* contextElement() const;
 
   virtual void commitChange() {
-    SVGPathSegList& values = m_animatedProperty->values();
-    values.commitChange(m_animatedProperty->contextElement());
+    ASSERT(m_values);
+    m_values->commitChange(m_animatedProperty->contextElement());
   }
 
   virtual void processIncomingListItemValue(const ListItemType& newItem,

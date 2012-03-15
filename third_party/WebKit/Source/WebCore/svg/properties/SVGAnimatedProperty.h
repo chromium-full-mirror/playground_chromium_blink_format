@@ -39,6 +39,7 @@ class SVGAnimatedProperty : public RefCounted<SVGAnimatedProperty> {
   AnimatedPropertyType animatedPropertyType() const {
     return m_animatedPropertyType;
   }
+  bool isAnimating() const { return m_isAnimating; }
 
   void commitChange() {
     ASSERT(m_contextElement);
@@ -48,9 +49,12 @@ class SVGAnimatedProperty : public RefCounted<SVGAnimatedProperty> {
 
   virtual bool isAnimatedListTearOff() const { return false; }
 
+  // FIXME: Make these pure once SVGAnimatedStaticPropertyTearOff supports
+  // animVal as well.
   virtual void animationStarted(SVGAnimatedType*) { ASSERT_NOT_REACHED(); }
   virtual void animationEnded() { ASSERT_NOT_REACHED(); }
-  virtual void animationValueChanged() { ASSERT_NOT_REACHED(); }
+  virtual void animationValueWillChange() { ASSERT_NOT_REACHED(); }
+  virtual void animationValueDidChange() { ASSERT_NOT_REACHED(); }
   virtual SVGGenericAnimatedType* currentBaseValue(AnimatedPropertyType) const {
     ASSERT_NOT_REACHED();
     return 0;
@@ -73,6 +77,10 @@ class SVGAnimatedProperty : public RefCounted<SVGAnimatedProperty> {
         break;
       }
     }
+
+    // Assure that animationEnded() was called, if animationStarted() was called
+    // before.
+    ASSERT(!m_isAnimating);
   }
 
   // lookupOrCreateWrapper & helper methods.
@@ -161,7 +169,8 @@ class SVGAnimatedProperty : public RefCounted<SVGAnimatedProperty> {
                       AnimatedPropertyType animatedPropertyType)
       : m_contextElement(contextElement),
         m_attributeName(attributeName),
-        m_animatedPropertyType(animatedPropertyType) {}
+        m_animatedPropertyType(animatedPropertyType),
+        m_isAnimating(false) {}
 
  private:
   static Cache* animatedPropertyCache() {
@@ -172,6 +181,9 @@ class SVGAnimatedProperty : public RefCounted<SVGAnimatedProperty> {
   RefPtr<SVGElement> m_contextElement;
   const QualifiedName& m_attributeName;
   AnimatedPropertyType m_animatedPropertyType;
+
+ protected:
+  bool m_isAnimating;
 };
 }
 
