@@ -94,6 +94,7 @@ class QtViewportInteractionEngine : public QObject {
       qreal totalScaleFactor);
   void pinchGestureEnded();
 
+  bool ensureContentWithinViewportBoundary(bool immediate = false);
   void zoomToAreaGestureEnded(const QPointF& touchPoint,
                               const QRectF& targetArea);
   void focusEditableArea(const QRectF& caretArea, const QRectF& targetArea);
@@ -140,7 +141,6 @@ class QtViewportInteractionEngine : public QObject {
   qreal outerBoundedCSSScale(qreal);
 
   QRectF computePosRangeForItemAtScale(qreal itemScale) const;
-  bool ensureContentWithinViewportBoundary(bool immediate = false);
 
   void scaleContent(const QPointF& centerInCSSCoordinates, qreal cssScale);
 
