@@ -157,7 +157,7 @@ CFErrorRef ResourceError::cfError() const {
       CFDictionarySetValue(userInfo.get(), failingURLStringKey,
                            failingURLString.get());
       RetainPtr<CFURLRef> url(
-          AdoptCF, KURL(ParsedURLString, m_failingURL).createCFURL());
+          AdoptCF, CFURLCreateWithString(0, failingURLString.get(), 0));
       CFDictionarySetValue(userInfo.get(), failingURLKey, url.get());
     }
 
