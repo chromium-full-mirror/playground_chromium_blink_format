@@ -217,7 +217,8 @@ class RenderThemeQt : public RenderTheme {
 
   virtual String fileListNameForWidth(const FileList*,
                                       const Font&,
-                                      int width) const OVERRIDE;
+                                      int width,
+                                      bool multipleFilesAllowed) const OVERRIDE;
 
   virtual QRect inflateButtonRect(const QRect& originalRect) const;
 
