@@ -3332,7 +3332,8 @@ static bool pageContainsAnyHorizontalScrollbars(Frame* mainFrame) {
              end = scrollableAreas->end();
          it != end; ++it) {
       ScrollableArea* scrollableArea = *it;
-      ASSERT(scrollableArea->isOnActivePage());
+      if (!scrollableArea->isOnActivePage())
+        continue;
 
       if (hasEnabledHorizontalScrollbar(scrollableArea))
         return true;
