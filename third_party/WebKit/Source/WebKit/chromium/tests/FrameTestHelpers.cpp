@@ -48,6 +48,10 @@ namespace FrameTestHelpers {
 
 void registerMockedURLLoad(const std::string& base,
                            const std::string& fileName) {
+  registerMockedURLLoad(GURL(base + fileName), fileName);
+}
+
+void registerMockedURLLoad(GURL url, const std::string& fileName) {
   WebURLResponse response;
   response.initialize();
   response.setMIMEType("text/html");
@@ -56,7 +60,7 @@ void registerMockedURLLoad(const std::string& base,
   filePath += "/Source/WebKit/chromium/tests/data/";
   filePath += fileName;
 
-  webkit_support::RegisterMockedURL(GURL(base + fileName), response,
+  webkit_support::RegisterMockedURL(url, response,
                                     WebString::fromUTF8(filePath));
 }
 

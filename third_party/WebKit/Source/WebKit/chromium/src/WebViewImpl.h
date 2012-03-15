@@ -194,9 +194,6 @@ class WebViewImpl : public WebView,
   virtual void enableAutoResizeMode(const WebSize& minSize,
                                     const WebSize& maxSize);
   virtual void disableAutoResizeMode();
-  virtual void enableAutoResizeMode(bool enable,
-                                    const WebSize& minSize,
-                                    const WebSize& maxSize);
   virtual void performMediaPlayerAction(const WebMediaPlayerAction& action,
                                         const WebPoint& location);
   virtual void performPluginAction(const WebPluginAction&, const WebPoint&);
