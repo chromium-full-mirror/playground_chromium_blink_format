@@ -34,7 +34,7 @@ namespace JSC {
 
 class NumericStrings {
  public:
-  UString add(double d) {
+  ALWAYS_INLINE UString add(double d) {
     CacheEntry<double>& entry = lookup(d);
     if (d == entry.key && !entry.value.isNull())
       return entry.value;
@@ -43,7 +43,7 @@ class NumericStrings {
     return entry.value;
   }
 
-  UString add(int i) {
+  ALWAYS_INLINE UString add(int i) {
     if (static_cast<unsigned>(i) < cacheSize)
       return lookupSmallString(static_cast<unsigned>(i));
     CacheEntry<int>& entry = lookup(i);
@@ -54,7 +54,7 @@ class NumericStrings {
     return entry.value;
   }
 
-  UString add(unsigned i) {
+  ALWAYS_INLINE UString add(unsigned i) {
     if (i < cacheSize)
       return lookupSmallString(static_cast<unsigned>(i));
     CacheEntry<unsigned>& entry = lookup(i);
@@ -83,7 +83,7 @@ class NumericStrings {
   CacheEntry<unsigned>& lookup(unsigned i) {
     return unsignedCache[WTF::IntHash<unsigned>::hash(i) & (cacheSize - 1)];
   }
-  const UString& lookupSmallString(unsigned i) {
+  ALWAYS_INLINE const UString& lookupSmallString(unsigned i) {
     ASSERT(i < cacheSize);
     if (smallIntCache[i].isNull())
       smallIntCache[i] = UString::number(i);
