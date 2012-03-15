@@ -85,7 +85,7 @@ class DynamicSubtreeNodeList : public DynamicNodeList {
 
  private:
   using DynamicNodeList::invalidateCache;
-  friend class NodeListsNodeData;
+  friend struct NodeListsNodeData;
 
   Node* itemForwardsFromCurrent(Node* start,
                                 unsigned offset,
