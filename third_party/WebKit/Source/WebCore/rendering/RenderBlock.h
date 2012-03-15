@@ -779,6 +779,11 @@ class RenderBlock : public RenderBox {
     return 0;
   }
 
+  void createFirstLetterRenderer(RenderObject* firstLetterBlock,
+                                 RenderObject* currentChild);
+  void updateFirstLetterStyle(RenderObject* firstLetterBlock,
+                              RenderObject* firstLetterContainer);
+
   struct FloatWithRect {
     FloatWithRect(RenderBox* f)
         : object(f),
