@@ -463,6 +463,7 @@ bool TestController::resetStateToConsistentValues() {
   WKPreferencesSetFontSmoothingLevel(
       preferences, kWKFontSmoothingLevelNoSubpixelAntiAliasing);
   WKPreferencesSetXSSAuditorEnabled(preferences, false);
+  WKPreferencesSetWebAudioEnabled(preferences, true);
   WKPreferencesSetDeveloperExtrasEnabled(preferences, true);
   WKPreferencesSetJavaScriptCanOpenWindowsAutomatically(preferences, true);
   WKPreferencesSetJavaScriptCanAccessClipboard(preferences, true);
