@@ -88,25 +88,12 @@ inline CSSPrimitiveValue::operator unsigned short() const {
 }
 
 template <>
-inline CSSPrimitiveValue::CSSPrimitiveValue(int i) : CSSValue(PrimitiveClass) {
-  m_primitiveUnitType = CSS_NUMBER;
-  m_value.num = static_cast<double>(i);
-}
-
-template <>
 inline CSSPrimitiveValue::operator int() const {
   if (m_primitiveUnitType == CSS_NUMBER)
     return clampTo<int>(m_value.num);
 
   ASSERT_NOT_REACHED();
   return 0;
-}
-
-template <>
-inline CSSPrimitiveValue::CSSPrimitiveValue(unsigned i)
-    : CSSValue(PrimitiveClass) {
-  m_primitiveUnitType = CSS_NUMBER;
-  m_value.num = static_cast<double>(i);
 }
 
 template <>
