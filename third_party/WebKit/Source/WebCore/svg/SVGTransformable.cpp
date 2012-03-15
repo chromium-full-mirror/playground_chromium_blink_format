@@ -187,10 +187,12 @@ static inline bool parseAndSkipType(const UChar*& currTransform,
   return true;
 }
 
-bool SVGTransformable::parseTransformAttribute(SVGTransformList& list,
-                                               const AtomicString& transform) {
-  const UChar* start = transform.characters();
-  return parseTransformAttribute(list, start, start + transform.length());
+SVGTransform::SVGTransformType SVGTransformable::parseTransformType(
+    const String& typeString) {
+  unsigned short type = SVGTransform::SVG_TRANSFORM_UNKNOWN;
+  const UChar* characters = typeString.characters();
+  parseAndSkipType(characters, characters + typeString.length(), type);
+  return static_cast<SVGTransform::SVGTransformType>(type);
 }
 
 bool SVGTransformable::parseTransformAttribute(SVGTransformList& list,

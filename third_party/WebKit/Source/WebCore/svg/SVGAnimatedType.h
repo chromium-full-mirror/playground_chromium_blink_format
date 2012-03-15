@@ -35,6 +35,7 @@ class SVGNumberList;
 class SVGPathByteStream;
 class SVGPointList;
 class SVGPreserveAspectRatio;
+class SVGTransformList;
 
 class SVGAnimatedType {
   WTF_MAKE_FAST_ALLOCATED;
@@ -58,6 +59,7 @@ class SVGAnimatedType {
       SVGPreserveAspectRatio*);
   static PassOwnPtr<SVGAnimatedType> createRect(FloatRect*);
   static PassOwnPtr<SVGAnimatedType> createString(String*);
+  static PassOwnPtr<SVGAnimatedType> createTransformList(SVGTransformList*);
   static bool supportsAnimVal(AnimatedPropertyType);
 
   AnimatedPropertyType type() const { return m_type; }
@@ -76,6 +78,7 @@ class SVGAnimatedType {
   SVGPreserveAspectRatio& preserveAspectRatio();
   FloatRect& rect();
   String& string();
+  SVGTransformList& transformList();
 
   // Use with care, the actual type of the generic animated object has to be
   // equal to our type().
@@ -110,6 +113,7 @@ class SVGAnimatedType {
     SVGPointList* pointList;
     FloatRect* rect;
     String* string;
+    SVGTransformList* transformList;
     SVGGenericAnimatedType* variant;
   } m_data;
 };

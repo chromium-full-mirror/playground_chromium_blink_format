@@ -39,6 +39,7 @@ class SVGTransformList : public Vector<SVGTransform> {
   bool concatenate(AffineTransform& result) const;
 
   String valueAsString() const;
+  void parse(const String&);
 };
 
 template <>

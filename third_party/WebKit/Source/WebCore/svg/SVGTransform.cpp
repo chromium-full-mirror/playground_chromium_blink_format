@@ -109,14 +109,49 @@ void SVGTransform::setSkewY(float angle) {
   m_matrix.skewY(angle);
 }
 
-String SVGTransform::valueAsString() const {
-  switch (m_type) {
+const String& SVGTransform::transformTypePrefixForParsing(
+    SVGTransformType type) {
+  switch (type) {
     case SVG_TRANSFORM_UNKNOWN:
-      return String();
+      return emptyString();
     case SVG_TRANSFORM_MATRIX: {
       DEFINE_STATIC_LOCAL(String, matrixString, ("matrix("));
+      return matrixString;
+    }
+    case SVG_TRANSFORM_TRANSLATE: {
+      DEFINE_STATIC_LOCAL(String, translateString, ("translate("));
+      return translateString;
+    }
+    case SVG_TRANSFORM_SCALE: {
+      DEFINE_STATIC_LOCAL(String, scaleString, ("scale("));
+      return scaleString;
+    }
+    case SVG_TRANSFORM_ROTATE: {
+      DEFINE_STATIC_LOCAL(String, rotateString, ("rotate("));
+      return rotateString;
+    }
+    case SVG_TRANSFORM_SKEWX: {
+      DEFINE_STATIC_LOCAL(String, skewXString, ("skewX("));
+      return skewXString;
+    }
+    case SVG_TRANSFORM_SKEWY: {
+      DEFINE_STATIC_LOCAL(String, skewYString, ("skewY("));
+      return skewYString;
+    }
+  }
+
+  ASSERT_NOT_REACHED();
+  return emptyString();
+}
+
+String SVGTransform::valueAsString() const {
+  const String& prefix = transformTypePrefixForParsing(m_type);
+  switch (m_type) {
+    case SVG_TRANSFORM_UNKNOWN:
+      return prefix;
+    case SVG_TRANSFORM_MATRIX: {
       StringBuilder builder;
-      builder.append(matrixString + String::number(m_matrix.a()) + ' ' +
+      builder.append(prefix + String::number(m_matrix.a()) + ' ' +
                      String::number(m_matrix.b()) + ' ' +
                      String::number(m_matrix.c()) + ' ' +
                      String::number(m_matrix.d()) + ' ' +
@@ -124,18 +159,13 @@ String SVGTransform::valueAsString() const {
                      String::number(m_matrix.f()) + ')');
       return builder.toString();
     }
-    case SVG_TRANSFORM_TRANSLATE: {
-      DEFINE_STATIC_LOCAL(String, translateString, ("translate("));
-      return translateString + String::number(m_matrix.e()) + ' ' +
+    case SVG_TRANSFORM_TRANSLATE:
+      return prefix + String::number(m_matrix.e()) + ' ' +
              String::number(m_matrix.f()) + ')';
-    }
-    case SVG_TRANSFORM_SCALE: {
-      DEFINE_STATIC_LOCAL(String, scaleString, ("scale("));
-      return scaleString + String::number(m_matrix.xScale()) + ' ' +
+    case SVG_TRANSFORM_SCALE:
+      return prefix + String::number(m_matrix.xScale()) + ' ' +
              String::number(m_matrix.yScale()) + ')';
-    }
     case SVG_TRANSFORM_ROTATE: {
-      DEFINE_STATIC_LOCAL(String, rotateString, ("rotate("));
       double angleInRad = deg2rad(m_angle);
       double cosAngle = cos(angleInRad);
       double sinAngle = sin(angleInRad);
@@ -149,22 +179,18 @@ String SVGTransform::valueAsString() const {
               ? (m_matrix.e() * sinAngle / (1 - cosAngle) + m_matrix.f()) / 2
               : 0);
       if (cx || cy)
-        return rotateString + String::number(m_angle) + ' ' +
-               String::number(cx) + ' ' + String::number(cy) + ')';
-      return rotateString + String::number(m_angle) + ')';
+        return prefix + String::number(m_angle) + ' ' + String::number(cx) +
+               ' ' + String::number(cy) + ')';
+      return prefix + String::number(m_angle) + ')';
     }
-    case SVG_TRANSFORM_SKEWX: {
-      DEFINE_STATIC_LOCAL(String, skewXString, ("skewX("));
-      return skewXString + String::number(m_angle) + ')';
-    }
-    case SVG_TRANSFORM_SKEWY: {
-      DEFINE_STATIC_LOCAL(String, skewYString, ("skewY("));
-      return skewYString + String::number(m_angle) + ')';
-    }
+    case SVG_TRANSFORM_SKEWX:
+      return prefix + String::number(m_angle) + ')';
+    case SVG_TRANSFORM_SKEWY:
+      return prefix + String::number(m_angle) + ')';
   }
 
   ASSERT_NOT_REACHED();
-  return String();
+  return emptyString();
 }
 
 }  // namespace WebCore
