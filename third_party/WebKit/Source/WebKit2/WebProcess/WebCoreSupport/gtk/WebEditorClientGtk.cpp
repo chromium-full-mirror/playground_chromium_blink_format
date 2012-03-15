@@ -201,4 +201,8 @@ void WebEditorClient::setSelectionPrimaryClipboardIfNeeded(Frame* frame) {
   frameSettingClipboard = 0;
 #endif
 }
+
+bool WebEditorClient::shouldShowUnicodeMenu() {
+  return true;
+}
 }

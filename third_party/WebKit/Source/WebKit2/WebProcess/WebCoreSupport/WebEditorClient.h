@@ -189,6 +189,9 @@ class WebEditorClient : public WebCore::EditorClient,
       const String& replacedString,
       const String& replacementString) OVERRIDE;
 #endif
+#if PLATFORM(GTK)
+  virtual bool shouldShowUnicodeMenu() OVERRIDE;
+#endif
   WebPage* m_page;
 };
 
