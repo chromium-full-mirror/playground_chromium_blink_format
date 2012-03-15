@@ -213,7 +213,6 @@ class ExecutableAllocator {
       currentPage += pageSize();
     } while (lastPage >= currentPage);
   }
-}
 #elif OS(WINCE)
   static void cacheFlush(void* code, size_t size) {
     CacheRangeFlush(code, size, CACHE_SYNC_ALL);
