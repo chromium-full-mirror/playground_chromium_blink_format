@@ -2022,6 +2022,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getBoolValueForKey(WebPreferencesKey::cssCustomFilterEnabledKey()));
   settings->setCSSRegionsEnabled(
       store.getBoolValueForKey(WebPreferencesKey::cssRegionsEnabledKey()));
+  settings->setRegionBasedColumnsEnabled(store.getBoolValueForKey(
+      WebPreferencesKey::regionBasedColumnsEnabledKey()));
   settings->setWebGLEnabled(
       store.getBoolValueForKey(WebPreferencesKey::webGLEnabledKey()));
   settings->setMediaPlaybackRequiresUserGesture(store.getBoolValueForKey(

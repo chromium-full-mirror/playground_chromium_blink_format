@@ -100,54 +100,54 @@ namespace WebKit {
                                                  compositingBordersVisible,                                                                \
                                                  Bool,                                                                                     \
                                                  bool,                                                                                     \
-                                                 false) macro(CompositingRepaintCountersVisible,                                           \
-                                                              compositingRepaintCountersVisible, Bool, bool, false)                        \
-                      macro(CSSCustomFilterEnabled, cssCustomFilterEnabled, Bool, bool, true) macro(                                       \
-                          WebGLEnabled,                                                                                                    \
-                          webGLEnabled,                                                                                                    \
-                          Bool,                                                                                                            \
-                          bool,                                                                                                            \
-                          false) macro(CSSRegionsEnabled, cssRegionsEnabled,                                                               \
-                                       Bool,                                                                                               \
-                                       bool,                                                                                               \
-                                       true) macro(ForceFTPDirectoryListings,                                                              \
-                                                   forceFTPDirectoryListings,                                                              \
-                                                   Bool,                                                                                   \
-                                                   bool,                                                                                   \
-                                                   false)                                                                                  \
-                          macro(TabsToLinks, tabsToLinks, Bool, bool, DEFAULT_WEBKIT_TABSTOLINKS_ENABLED) macro(                           \
-                              DNSPrefetchingEnabled,                                                                                       \
-                              dnsPrefetchingEnabled, Bool, bool,                                                                           \
-                              false) macro(WebArchiveDebugModeEnabled,                                                                     \
-                                           webArchiveDebugModeEnabled,                                                                     \
-                                           Bool,                                                                                           \
-                                           bool,                                                                                           \
-                                           false)                                                                                          \
-                              macro(                                                                                                       \
-                                  LocalFileContentSniffingEnabled,                                                                         \
-                                  localFileContentSniffingEnabled,                                                                         \
-                                  Bool,                                                                                                    \
-                                  bool,                                                                                                    \
-                                  false) macro(UsesPageCache, usesPageCache,                                                               \
-                                               Bool,                                                                                       \
-                                               bool,                                                                                       \
-                                               true) macro(PageCacheSupportsPlugins,                                                       \
-                                                           pageCacheSupportsPlugins,                                                       \
-                                                           Bool,                                                                           \
-                                                           bool,                                                                           \
-                                                           true) macro(AuthorAndUserStylesEnabled,                                         \
-                                                                       authorAndUserStylesEnabled,                                         \
-                                                                       Bool,                                                               \
-                                                                       bool,                                                               \
-                                                                       true)                                                               \
-                                  macro(PaginateDuringLayoutEnabled,                                                                       \
-                                        paginateDuringLayoutEnabled, Bool,                                                                 \
-                                        bool,                                                                                              \
-                                        false) macro(DOMPasteAllowed,                                                                      \
-                                                     domPasteAllowed, Bool,                                                                \
+                                                 false)                                                                                    \
+                      macro(CompositingRepaintCountersVisible,                                                                             \
+                            compositingRepaintCountersVisible, Bool, bool,                                                                 \
+                            false) macro(CSSCustomFilterEnabled,                                                                           \
+                                         cssCustomFilterEnabled,                                                                           \
+                                         Bool,                                                                                             \
+                                         bool,                                                                                             \
+                                         true) macro(WebGLEnabled,                                                                         \
+                                                     webGLEnabled,                                                                         \
+                                                     Bool,                                                                                 \
                                                      bool,                                                                                 \
                                                      false)                                                                                \
-                                      macro(                                                                                               \
+                          macro(CSSRegionsEnabled, cssRegionsEnabled, Bool, bool, true) macro(                                             \
+                              RegionBasedColumnsEnabled,                                                                                   \
+                              regionBasedColumnsEnabled,                                                                                   \
+                              Bool,                                                                                                        \
+                              bool,                                                                                                        \
+                              false) macro(ForceFTPDirectoryListings,                                                                      \
+                                           forceFTPDirectoryListings, Bool,                                                                \
+                                           bool,                                                                                           \
+                                           false)                                                                                          \
+                              macro(TabsToLinks, tabsToLinks, Bool, bool, DEFAULT_WEBKIT_TABSTOLINKS_ENABLED) macro(                       \
+                                  DNSPrefetchingEnabled,                                                                                   \
+                                  dnsPrefetchingEnabled, Bool, bool,                                                                       \
+                                  false) macro(WebArchiveDebugModeEnabled,                                                                 \
+                                               webArchiveDebugModeEnabled,                                                                 \
+                                               Bool,                                                                                       \
+                                               bool,                                                                                       \
+                                               false)                                                                                      \
+                                  macro(LocalFileContentSniffingEnabled,                                                                   \
+                                        localFileContentSniffingEnabled,                                                                   \
+                                        Bool,                                                                                              \
+                                        bool,                                                                                              \
+                                        false) macro(UsesPageCache,                                                                        \
+                                                     usesPageCache,                                                                        \
+                                                     Bool,                                                                                 \
+                                                     bool,                                                                                 \
+                                                     true) macro(PageCacheSupportsPlugins,                                                 \
+                                                                 pageCacheSupportsPlugins,                                                 \
+                                                                 Bool,                                                                     \
+                                                                 bool,                                                                     \
+                                                                 true) macro(AuthorAndUserStylesEnabled,                                   \
+                                                                             authorAndUserStylesEnabled,                                   \
+                                                                             Bool,                                                         \
+                                                                             bool,                                                         \
+                                                                             true) macro(PaginateDuringLayoutEnabled,                      \
+                                                                                         paginateDuringLayoutEnabled, Bool, bool, false)   \
+                                      macro(DOMPasteAllowed, domPasteAllowed, Bool, bool, false) macro(                                    \
                                           JavaScriptCanAccessClipboard,                                                                    \
                                           javaScriptCanAccessClipboard,                                                                    \
                                           Bool,                                                                                            \
