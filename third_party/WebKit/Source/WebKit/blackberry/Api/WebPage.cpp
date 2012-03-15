@@ -2071,6 +2071,10 @@ void WebPagePrivate::didPluginEnterFullScreen(PluginView* plugin,
                                               const char* windowUniquePrefix) {
   m_fullScreenPluginView = plugin;
   m_client->didPluginEnterFullScreen();
+
+  if (!m_client->window())
+    return;
+
   Platform::Graphics::Window::setTransparencyDiscardFilter(windowUniquePrefix);
   m_client->window()->setSensitivityFullscreenOverride(true);
 }
@@ -2079,6 +2083,10 @@ void WebPagePrivate::didPluginExitFullScreen(PluginView* plugin,
                                              const char* windowUniquePrefix) {
   m_fullScreenPluginView = 0;
   m_client->didPluginExitFullScreen();
+
+  if (!m_client->window())
+    return;
+
   Platform::Graphics::Window::setTransparencyDiscardFilter(0);
   m_client->window()->setSensitivityFullscreenOverride(false);
 }
@@ -5329,8 +5337,7 @@ void WebPagePrivate::drawLayersOnCommit() {
     return;
   }
 
-  if (m_client->window()->windowUsage() ==
-      Platform::Graphics::Window::GLES2Usage) {
+  if (m_backingStore->d->isOpenGLCompositing()) {
     m_backingStore->d->blitVisibleContents();
     return;  // blitVisibleContents() includes drawSubLayers() in this case.
   }
@@ -5361,9 +5368,8 @@ bool WebPagePrivate::drawSubLayers(const IntRect& dstRect,
     return false;
 
   if (m_compositor) {
-    m_compositor->setCompositingOntoMainWindow(
-        m_client->window()->windowUsage() ==
-        Platform::Graphics::Window::GLES2Usage);
+    m_compositor->setBackingStoreUsesOpenGL(
+        m_backingStore->d->isOpenGLCompositing());
     return m_compositor->drawLayers(dstRect, contents);
   }
 
@@ -5490,8 +5496,7 @@ void WebPagePrivate::rootLayerCommitTimerFired(Timer<WebPagePrivate>*) {
 
   bool isSingleTargetWindow =
       SurfacePool::globalSurfacePool()->compositingSurface() ||
-      m_client->window()->windowUsage() ==
-          Platform::Graphics::Window::GLES2Usage;
+      m_backingStore->d->isOpenGLCompositing();
 
   // If we are doing direct rendering and have a single rendering target,
   // committing is equivalent to a one shot drawing synchronization.

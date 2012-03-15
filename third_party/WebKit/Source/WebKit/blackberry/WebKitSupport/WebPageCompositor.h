@@ -48,7 +48,7 @@ class WebPageCompositor {
 
   void setRootLayer(WebCore::LayerCompositingThread*);
 
-  void setCompositingOntoMainWindow(bool);
+  void setBackingStoreUsesOpenGL(bool);
 
   void commit(WebCore::LayerWebKitThread* rootLayerProxy);
 
@@ -92,7 +92,7 @@ class WebPageCompositor {
   int m_compositedGeneration;
   WebCore::IntRect m_compositedDstRect;
   WebCore::FloatRect m_compositedContentsRect;
-  bool m_compositingOntoMainWindow;
+  bool m_backingStoreUsesOpenGL;
   BlackBerry::Platform::Timer<WebPageCompositor> m_animationTimer;
   BlackBerry::Platform::TimerClient* m_timerClient;
 };
