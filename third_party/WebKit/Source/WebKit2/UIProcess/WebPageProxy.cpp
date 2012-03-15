@@ -1920,6 +1920,14 @@ void WebPageProxy::didCommitLoadForFrame(
 
   if (frame->isMainFrame()) {
     m_mainFrameHasCustomRepresentation = frameHasCustomRepresentation;
+
+    if (m_mainFrameHasCustomRepresentation) {
+      // Always assume that the main frame is pinned here, since the custom
+      // representation view will handle
+      // any wheel events and dispatch them to the WKView when necessary.
+      m_mainFrameIsPinnedToLeftSide = true;
+      m_mainFrameIsPinnedToRightSide = true;
+    }
     m_pageClient->didCommitLoadForMainFrame(frameHasCustomRepresentation);
   }
 
