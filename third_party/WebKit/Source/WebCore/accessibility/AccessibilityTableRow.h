@@ -58,6 +58,8 @@ class AccessibilityTableRow : public AccessibilityRenderObject {
 
  private:
   int m_rowIndex;
+
+  virtual AccessibilityObject* observableObject() const;
 };
 
 }  // namespace WebCore

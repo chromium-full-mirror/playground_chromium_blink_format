@@ -440,6 +440,20 @@ static JSValueRef selectedRowAtIndexCallback(JSContextRef context,
       context, toAXElement(thisObject)->selectedRowAtIndex(indexNumber));
 }
 
+static JSValueRef rowAtIndexCallback(JSContextRef context,
+                                     JSObjectRef function,
+                                     JSObjectRef thisObject,
+                                     size_t argumentCount,
+                                     const JSValueRef arguments[],
+                                     JSValueRef* exception) {
+  int indexNumber = 0;
+  if (argumentCount == 1)
+    indexNumber = JSValueToNumber(context, arguments[0], exception);
+
+  return AccessibilityUIElement::makeJSAccessibilityUIElement(
+      context, toAXElement(thisObject)->rowAtIndex(indexNumber));
+}
+
 static JSValueRef isEqualCallback(JSContextRef context,
                                   JSObjectRef function,
                                   JSObjectRef thisObject,
@@ -1664,6 +1678,8 @@ JSClassRef AccessibilityUIElement::getJSClass() {
       {"ariaFlowToElementAtIndex", ariaFlowToElementAtIndexCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"selectedRowAtIndex", selectedRowAtIndexCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"rowAtIndex", rowAtIndexCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"isEqual", isEqualCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
