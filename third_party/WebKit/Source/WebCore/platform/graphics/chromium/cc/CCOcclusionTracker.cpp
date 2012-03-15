@@ -70,8 +70,7 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
   const RenderSurfaceType* newAncestorThatMovesPixels =
       newTarget->nearestAncestorThatMovesPixels();
 
-  m_stack.append(StackObject());
-  m_stack.last().surface = newTarget;
+  m_stack.append(StackObject(newTarget));
 
   // We copy the screen occlusion into the new RenderSurface subtree, but we
   // never copy in the
@@ -391,6 +390,8 @@ CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::unoccludedContentRect(
     return contentRect;
   if (contentRect.isEmpty())
     return contentRect;
+
+  ASSERT(layer->targetRenderSurface() == m_stack.last().surface);
 
   // We want to return a rect that contains all the visible parts of
   // |contentRect| in both screen space and in the target surface.
