@@ -48,6 +48,7 @@ typedef SVGAnimatedStaticPropertyTearOff<float> SVGAnimatedNumber;
                            UpperProperty, LowerProperty)
 
 class SVGAnimationElement;
+class SVGGenericAnimatedType;
 
 class SVGAnimatedNumberAnimator : public SVGAnimatedTypeAnimator {
  public:
@@ -62,6 +63,8 @@ class SVGAnimatedNumberAnimator : public SVGAnimatedTypeAnimator {
                                       float toNumber);
 
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&);
+  virtual PassOwnPtr<SVGAnimatedType> constructFromCopy(
+      SVGGenericAnimatedType*);
 
   virtual void calculateFromAndToValues(OwnPtr<SVGAnimatedType>& fromValue,
                                         OwnPtr<SVGAnimatedType>& toValue,
