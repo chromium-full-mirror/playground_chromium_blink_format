@@ -34,8 +34,10 @@
 
 #include "MediaStreamCenter.h"
 
+#include "IceCandidateDescriptor.h"
 #include "MainThread.h"
 #include "MediaStreamDescriptor.h"
+#include "SessionDescriptionDescriptor.h"
 
 namespace WebCore {
 
@@ -55,6 +57,10 @@ void MediaStreamCenter::endLocalMediaStream(
 }
 
 String MediaStreamCenter::constructSdp(IceCandidateDescriptor*) {
+  return "";
+}
+
+String MediaStreamCenter::constructSdp(SessionDescriptionDescriptor*) {
   return "";
 }
 
