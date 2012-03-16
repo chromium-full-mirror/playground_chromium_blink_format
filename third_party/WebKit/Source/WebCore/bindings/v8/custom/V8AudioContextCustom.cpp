@@ -70,7 +70,10 @@ v8::Handle<v8::Value> V8AudioContext::constructorCallback(
 
   if (!args.Length()) {
     // Constructor for default AudioContext which talks to audio hardware.
-    audioContext = AudioContext::create(document);
+    ExceptionCode ec = 0;
+    audioContext = AudioContext::create(document, ec);
+    if (ec)
+      return throwError(ec);
     if (!audioContext.get())
       return throwError(
           "audio resources unavailable for AudioContext construction",
