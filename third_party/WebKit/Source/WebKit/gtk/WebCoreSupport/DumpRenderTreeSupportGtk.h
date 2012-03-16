@@ -113,6 +113,7 @@ class DumpRenderTreeSupportGtk {
   static bool shouldClose(WebKitWebFrame*);
   static bool elementDoesAutoCompleteForElementWithId(WebKitWebFrame*,
                                                       JSStringRef);
+  static JSValueRef computedStyleIncludingVisitedInfo(JSContextRef, JSValueRef);
 
   // WebKitWebView
   static void executeCoreCommandByName(WebKitWebView*,
