@@ -1714,6 +1714,7 @@ IntPoint QWebPagePrivate::TouchAdjuster::findCandidatePointForTouch(
    was reached and the text was not found.
    \value HighlightAllOccurrences Highlights all existing occurrences of a
    specific string.
+       (This value was introduced in 4.6.)
 */
 
 /*!
