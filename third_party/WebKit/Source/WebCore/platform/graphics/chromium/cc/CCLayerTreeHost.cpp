@@ -591,6 +591,8 @@ void CCLayerTreeHost::paintLayerContents(
       occlusionTracker.leaveToTargetRenderSurface(
           it.targetRenderSurfaceLayer()->renderSurface());
   }
+
+  occlusionTracker.overdrawMetrics().recordMetrics(this);
 }
 
 void CCLayerTreeHost::updateCompositorResources(GraphicsContext3D* context,
