@@ -87,45 +87,52 @@ class InspectorDebuggerAgent
   // Part of the protocol.
   virtual void setBreakpointsActive(ErrorString*, bool active);
 
-  virtual void setBreakpointByUrl(ErrorString*,
-                                  int lineNumber,
-                                  const String* optionalURL,
-                                  const String* optionalURLRegex,
-                                  const int* optionalColumnNumber,
-                                  const String* optionalCondition,
-                                  String* breakpointId,
-                                  RefPtr<InspectorArray>& locations);
-  virtual void setBreakpoint(ErrorString*,
-                             const RefPtr<InspectorObject>& location,
-                             const String* optionalCondition,
-                             String* breakpointId,
-                             RefPtr<InspectorObject>& actualLocation);
+  virtual void setBreakpointByUrl(
+      ErrorString*,
+      int lineNumber,
+      const String* optionalURL,
+      const String* optionalURLRegex,
+      const int* optionalColumnNumber,
+      const String* optionalCondition,
+      TypeBuilder::Debugger::BreakpointId*,
+      RefPtr<TypeBuilder::Array<TypeBuilder::Debugger::Location>>& locations);
+  virtual void setBreakpoint(
+      ErrorString*,
+      const RefPtr<InspectorObject>& location,
+      const String* optionalCondition,
+      TypeBuilder::Debugger::BreakpointId*,
+      RefPtr<TypeBuilder::Debugger::Location>& actualLocation);
   virtual void removeBreakpoint(ErrorString*, const String& breakpointId);
   virtual void continueToLocation(ErrorString*,
                                   const RefPtr<InspectorObject>& location);
 
-  virtual void searchInContent(ErrorString*,
-                               const String& scriptId,
-                               const String& query,
-                               const bool* optionalCaseSensitive,
-                               const bool* optionalIsRegex,
-                               RefPtr<InspectorArray>&);
-  virtual void setScriptSource(ErrorString*,
-                               const String& scriptId,
-                               const String& newContent,
-                               const bool* preview,
-                               RefPtr<InspectorArray>& newCallFrames,
-                               RefPtr<InspectorObject>& result);
+  virtual void searchInContent(
+      ErrorString*,
+      const String& scriptId,
+      const String& query,
+      const bool* optionalCaseSensitive,
+      const bool* optionalIsRegex,
+      RefPtr<TypeBuilder::Array<TypeBuilder::Page::SearchMatch>>&);
+  virtual void setScriptSource(
+      ErrorString*,
+      const String& scriptId,
+      const String& newContent,
+      const bool* preview,
+      RefPtr<TypeBuilder::Array<TypeBuilder::Debugger::CallFrame>>&
+          newCallFrames,
+      RefPtr<InspectorObject>& result);
   virtual void getScriptSource(ErrorString*,
                                const String& scriptId,
                                String* scriptSource);
-  virtual void getFunctionDetails(ErrorString*,
-                                  const String& functionId,
-                                  RefPtr<InspectorObject>& details);
-  void schedulePauseOnNextStatement(const String& breakReason,
-                                    PassRefPtr<InspectorObject> data);
+  virtual void getFunctionDetails(
+      ErrorString*,
+      const String& functionId,
+      RefPtr<TypeBuilder::Debugger::FunctionDetails>&);
+  void schedulePauseOnNextStatement(
+      InspectorFrontend::Debugger::Reason::Enum breakReason,
+      PassRefPtr<InspectorObject> data);
   void cancelPauseOnNextStatement();
-  void breakProgram(const String& breakReason,
+  void breakProgram(InspectorFrontend::Debugger::Reason::Enum breakReason,
                     PassRefPtr<InspectorObject> data);
   virtual void pause(ErrorString*);
   virtual void resume(ErrorString*);
@@ -133,14 +140,15 @@ class InspectorDebuggerAgent
   virtual void stepInto(ErrorString*);
   virtual void stepOut(ErrorString*);
   virtual void setPauseOnExceptions(ErrorString*, const String& pauseState);
-  virtual void evaluateOnCallFrame(ErrorString*,
-                                   const String& callFrameId,
-                                   const String& expression,
-                                   const String* objectGroup,
-                                   const bool* includeCommandLineAPI,
-                                   const bool* returnByValue,
-                                   RefPtr<InspectorObject>& result,
-                                   bool* wasThrown);
+  virtual void evaluateOnCallFrame(
+      ErrorString*,
+      const String& callFrameId,
+      const String& expression,
+      const String* objectGroup,
+      const bool* includeCommandLineAPI,
+      const bool* returnByValue,
+      RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
+      TypeBuilder::OptOutput<bool>* wasThrown);
 
   class Listener {
    public:
@@ -203,7 +211,7 @@ class InspectorDebuggerAgent
   BreakpointIdToDebugServerBreakpointIdsMap
       m_breakpointIdToDebugServerBreakpointIds;
   String m_continueToLocationBreakpointId;
-  String m_breakReason;
+  InspectorFrontend::Debugger::Reason::Enum m_breakReason;
   RefPtr<InspectorObject> m_breakAuxData;
   bool m_javaScriptPauseScheduled;
   Listener* m_listener;

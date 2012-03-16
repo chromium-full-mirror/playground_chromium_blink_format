@@ -65,7 +65,7 @@ void InjectedScript::evaluate(ErrorString* errorString,
                               bool includeCommandLineAPI,
                               bool returnByValue,
                               RefPtr<InspectorObject>* result,
-                              bool* wasThrown) {
+                              TypeBuilder::OptOutput<bool>* wasThrown) {
   ScriptFunctionCall function(m_injectedScriptObject, "evaluate");
   function.appendArgument(expression);
   function.appendArgument(objectGroup);
@@ -80,7 +80,7 @@ void InjectedScript::callFunctionOn(ErrorString* errorString,
                                     const String& arguments,
                                     bool returnByValue,
                                     RefPtr<InspectorObject>* result,
-                                    bool* wasThrown) {
+                                    TypeBuilder::OptOutput<bool>* wasThrown) {
   ScriptFunctionCall function(m_injectedScriptObject, "callFunctionOn");
   function.appendArgument(objectId);
   function.appendArgument(expression);
@@ -89,15 +89,16 @@ void InjectedScript::callFunctionOn(ErrorString* errorString,
   makeEvalCall(errorString, function, result, wasThrown);
 }
 
-void InjectedScript::evaluateOnCallFrame(ErrorString* errorString,
-                                         const ScriptValue& callFrames,
-                                         const String& callFrameId,
-                                         const String& expression,
-                                         const String& objectGroup,
-                                         bool includeCommandLineAPI,
-                                         bool returnByValue,
-                                         RefPtr<RemoteObject>* result,
-                                         bool* wasThrown) {
+void InjectedScript::evaluateOnCallFrame(
+    ErrorString* errorString,
+    const ScriptValue& callFrames,
+    const String& callFrameId,
+    const String& expression,
+    const String& objectGroup,
+    bool includeCommandLineAPI,
+    bool returnByValue,
+    RefPtr<RemoteObject>* result,
+    TypeBuilder::OptOutput<bool>* wasThrown) {
   ScriptFunctionCall function(m_injectedScriptObject, "evaluateOnCallFrame");
   function.appendArgument(callFrames);
   function.appendArgument(callFrameId);
@@ -287,7 +288,7 @@ void InjectedScript::makeCall(ScriptFunctionCall& function,
 void InjectedScript::makeEvalCall(ErrorString* errorString,
                                   ScriptFunctionCall& function,
                                   RefPtr<InspectorObject>* objectResult,
-                                  bool* wasThrown) {
+                                  TypeBuilder::OptOutput<bool>* wasThrown) {
   RefPtr<InspectorValue> result;
   makeCall(function, &result);
   if (!result) {
