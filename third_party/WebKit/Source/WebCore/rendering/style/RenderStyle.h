@@ -99,6 +99,10 @@ inline bool compareEqual(const T& t, const U& u) {
   if (!compareEqual(group->variable, value)) \
     group.access()->variable = value;
 
+#define SET_BORDERVALUE_COLOR(group, variable, value) \
+  if (!compareEqual(group->variable.color(), value))  \
+    group.access()->variable.setColor(value);
+
 namespace WebCore {
 
 using std::max;
@@ -1684,7 +1688,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(surround, border.m_left.m_style, v)
   }
   void setBorderLeftColor(const Color& v) {
-    SET_VAR(surround, border.m_left.m_color, v)
+    SET_BORDERVALUE_COLOR(surround, border.m_left, v)
   }
   void setBorderRightWidth(unsigned v) {
     SET_VAR(surround, border.m_right.m_width, v)
@@ -1693,7 +1697,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(surround, border.m_right.m_style, v)
   }
   void setBorderRightColor(const Color& v) {
-    SET_VAR(surround, border.m_right.m_color, v)
+    SET_BORDERVALUE_COLOR(surround, border.m_right, v)
   }
   void setBorderTopWidth(unsigned v) {
     SET_VAR(surround, border.m_top.m_width, v)
@@ -1702,7 +1706,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(surround, border.m_top.m_style, v)
   }
   void setBorderTopColor(const Color& v) {
-    SET_VAR(surround, border.m_top.m_color, v)
+    SET_BORDERVALUE_COLOR(surround, border.m_top, v)
   }
   void setBorderBottomWidth(unsigned v) {
     SET_VAR(surround, border.m_bottom.m_width, v)
@@ -1711,7 +1715,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(surround, border.m_bottom.m_style, v)
   }
   void setBorderBottomColor(const Color& v) {
-    SET_VAR(surround, border.m_bottom.m_color, v)
+    SET_BORDERVALUE_COLOR(surround, border.m_bottom, v)
   }
 
   void setOutlineWidth(unsigned short v) {
@@ -1724,7 +1728,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(m_background, m_outline.m_style, v)
   }
   void setOutlineColor(const Color& v) {
-    SET_VAR(m_background, m_outline.m_color, v)
+    SET_BORDERVALUE_COLOR(m_background, m_outline, v)
   }
 
   void setOverflowX(EOverflow v) { noninherited_flags._overflowX = v; }
@@ -2135,7 +2139,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_gap, 0);
   }
   void setColumnRuleColor(const Color& c) {
-    SET_VAR(rareNonInheritedData.access()->m_multiCol, m_rule.m_color, c);
+    SET_BORDERVALUE_COLOR(rareNonInheritedData.access()->m_multiCol, m_rule, c);
   }
   void setColumnRuleStyle(EBorderStyle b) {
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_rule.m_style, b);
