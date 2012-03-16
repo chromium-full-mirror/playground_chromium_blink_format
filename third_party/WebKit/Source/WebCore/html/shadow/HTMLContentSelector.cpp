@@ -90,7 +90,7 @@ void HTMLContentSelectionList::append(PassRefPtr<HTMLContentSelection> child) {
   m_last = m_last->next();
 }
 
-HTMLContentSelector::HTMLContentSelector() {}
+HTMLContentSelector::HTMLContentSelector() : m_phase(SelectionPrevented) {}
 
 HTMLContentSelector::~HTMLContentSelector() {
   ASSERT(m_candidates.isEmpty());
@@ -98,6 +98,7 @@ HTMLContentSelector::~HTMLContentSelector() {
 
 void HTMLContentSelector::select(InsertionPoint* insertionPoint,
                                  HTMLContentSelectionList* selections) {
+  ASSERT(m_phase == HostChildrenPopulated);
   ASSERT(selections->isEmpty());
 
   ContentSelectorQuery query(insertionPoint);
@@ -129,14 +130,25 @@ HTMLContentSelection* HTMLContentSelector::findFor(Node* key) const {
   return m_selectionSet.find(key);
 }
 
+void HTMLContentSelector::willSelect() {
+  m_phase = SelectionStarted;
+}
+
 void HTMLContentSelector::didSelect() {
+  ASSERT(m_phase != SelectionPrevented);
+  m_phase = SelectionPrevented;
   m_candidates.clear();
 }
 
-void HTMLContentSelector::willSelectOver(Element* shadowHost) {
-  if (!m_candidates.isEmpty())
+void HTMLContentSelector::populateIfNecessary(Element* shadowHost) {
+  if (hasPopulated())
     return;
+
+  ASSERT(m_candidates.isEmpty());
   ASSERT(shadowHost);
+  ASSERT(m_phase == SelectionStarted);
+
+  m_phase = HostChildrenPopulated;
   for (Node* node = shadowHost->firstChild(); node; node = node->nextSibling())
     m_candidates.append(node);
 }
