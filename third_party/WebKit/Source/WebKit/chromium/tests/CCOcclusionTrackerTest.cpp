@@ -1027,26 +1027,26 @@ class CCOcclusionTrackerTestSurfaceRotatedOffAxis
 
     EXPECT_TRUE(occlusion.occluded(child, clippedLayerInChild));
     EXPECT_TRUE(
-        occlusion.unoccludedContentRect(parent, clippedLayerInChild).isEmpty());
+        occlusion.unoccludedContentRect(child, clippedLayerInChild).isEmpty());
     clippedLayerInChild.move(-1, 0);
     EXPECT_FALSE(occlusion.occluded(child, clippedLayerInChild));
     EXPECT_FALSE(
-        occlusion.unoccludedContentRect(parent, clippedLayerInChild).isEmpty());
+        occlusion.unoccludedContentRect(child, clippedLayerInChild).isEmpty());
     clippedLayerInChild.move(1, 0);
     clippedLayerInChild.move(1, 0);
     EXPECT_FALSE(occlusion.occluded(child, clippedLayerInChild));
     EXPECT_FALSE(
-        occlusion.unoccludedContentRect(parent, clippedLayerInChild).isEmpty());
+        occlusion.unoccludedContentRect(child, clippedLayerInChild).isEmpty());
     clippedLayerInChild.move(-1, 0);
     clippedLayerInChild.move(0, -1);
     EXPECT_FALSE(occlusion.occluded(child, clippedLayerInChild));
     EXPECT_FALSE(
-        occlusion.unoccludedContentRect(parent, clippedLayerInChild).isEmpty());
+        occlusion.unoccludedContentRect(child, clippedLayerInChild).isEmpty());
     clippedLayerInChild.move(0, 1);
     clippedLayerInChild.move(0, 1);
     EXPECT_FALSE(occlusion.occluded(child, clippedLayerInChild));
     EXPECT_FALSE(
-        occlusion.unoccludedContentRect(parent, clippedLayerInChild).isEmpty());
+        occlusion.unoccludedContentRect(child, clippedLayerInChild).isEmpty());
     clippedLayerInChild.move(0, -1);
 
     occlusion.markOccludedBehindLayer(child);
@@ -1644,7 +1644,7 @@ class CCOcclusionTrackerTestDamageRectOutsideChild
 
     occlusion.enterTargetRenderSurface(layer->renderSurface());
 
-    EXPECT_TRUE(occlusion.unoccludedContentRect(parent, IntRect(0, 0, 200, 200))
+    EXPECT_TRUE(occlusion.unoccludedContentRect(layer, IntRect(0, 0, 200, 200))
                     .isEmpty());
 
     occlusion.markOccludedBehindLayer(layer);
@@ -2228,7 +2228,7 @@ class CCOcclusionTrackerTest3dTransform
         this->identityMatrix, FloatPoint(0, 0), IntSize(300, 300));
     typename Types::LayerType* container = this->createLayer(
         parent, this->identityMatrix, FloatPoint(0, 0), IntSize(300, 300));
-    typename Types::ContentLayerType* layer = this->createDrawingSurface(
+    typename Types::ContentLayerType* layer = this->createDrawingLayer(
         container, transform, FloatPoint(100, 100), IntSize(200, 200), true);
     this->calcDrawEtc(parent);
 
@@ -2260,7 +2260,7 @@ class CCOcclusionTrackerTestPerspectiveTransform
         this->identityMatrix, FloatPoint(0, 0), IntSize(300, 300));
     typename Types::LayerType* container = this->createLayer(
         parent, this->identityMatrix, FloatPoint(0, 0), IntSize(300, 300));
-    typename Types::ContentLayerType* layer = this->createDrawingSurface(
+    typename Types::ContentLayerType* layer = this->createDrawingLayer(
         container, transform, FloatPoint(100, 100), IntSize(200, 200), true);
     container->setPreserves3D(true);
     this->calcDrawEtc(parent);
