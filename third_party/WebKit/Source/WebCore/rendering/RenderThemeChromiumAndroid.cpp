@@ -92,7 +92,7 @@ bool RenderThemeChromiumAndroid::paintMediaFullscreenButton(
     const IntRect& rect) {
 #if ENABLE(VIDEO)
   return RenderMediaControlsChromium::paintMediaControlsPart(
-      MediaFullscreenButton, object, paintInfo, rect);
+      MediaEnterFullscreenButton, object, paintInfo, rect);
 #else
   UNUSED_PARAM(object);
   UNUSED_PARAM(paintInfo);

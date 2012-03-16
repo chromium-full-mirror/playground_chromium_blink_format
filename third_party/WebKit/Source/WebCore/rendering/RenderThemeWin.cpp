@@ -1168,8 +1168,8 @@ bool RenderThemeWin::supportsClosedCaptioning() const {
 bool RenderThemeWin::paintMediaFullscreenButton(RenderObject* o,
                                                 const PaintInfo& paintInfo,
                                                 const IntRect& r) {
-  return RenderMediaControls::paintMediaControlsPart(MediaFullscreenButton, o,
-                                                     paintInfo, r);
+  return RenderMediaControls::paintMediaControlsPart(MediaEnterFullscreenButton,
+                                                     o, paintInfo, r);
 }
 
 bool RenderThemeWin::paintMediaMuteButton(RenderObject* o,

@@ -129,10 +129,16 @@ bool RenderMediaControls::paintMediaControlsPart(MediaControlElementType part,
   GraphicsContextStateSaver stateSaver(*paintInfo.context);
 
   switch (part) {
-    case MediaFullscreenButton:
-      wkDrawMediaUIPart(WKMediaUIPartFullscreenButton, themeStyle,
-                        paintInfo.context->platformContext(), r,
-                        determineState(o));
+    case MediaEnterFullscreenButton:
+    case MediaExitFullscreenButton:
+      if (MediaControlFullscreenButtonElement* btn =
+              static_cast<MediaControlFullscreenButtonElement*>(o->node())) {
+        bool enterButton = btn->displayType() == MediaEnterFullscreenButton;
+        wkDrawMediaUIPart(enterButton ? WKMediaUIPartFullscreenButton
+                                      : WKMediaUIPartExitFullscreenButton,
+                          themeStyle, paintInfo.context->platformContext(), r,
+                          determineState(o));
+      }
       break;
     case MediaShowClosedCaptionsButton:
     case MediaHideClosedCaptionsButton:

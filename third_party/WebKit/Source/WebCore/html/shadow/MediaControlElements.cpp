@@ -966,7 +966,7 @@ const AtomicString& MediaControlFullscreenVolumeSliderElement::shadowPseudoId()
 inline MediaControlFullscreenButtonElement::MediaControlFullscreenButtonElement(
     Document* document,
     MediaControls* controls)
-    : MediaControlInputElement(document, MediaFullscreenButton),
+    : MediaControlInputElement(document, MediaEnterFullscreenButton),
       m_controls(controls) {}
 
 PassRefPtr<MediaControlFullscreenButtonElement>
@@ -1012,6 +1012,11 @@ const AtomicString& MediaControlFullscreenButtonElement::shadowPseudoId()
   DEFINE_STATIC_LOCAL(AtomicString, id,
                       ("-webkit-media-controls-fullscreen-button"));
   return id;
+}
+
+void MediaControlFullscreenButtonElement::setIsFullscreen(bool isFullscreen) {
+  setDisplayType(isFullscreen ? MediaExitFullscreenButton
+                              : MediaEnterFullscreenButton);
 }
 
 // ----------------------------

@@ -1280,8 +1280,8 @@ bool RenderThemeSafari::paintSearchFieldResultsButton(
 bool RenderThemeSafari::paintMediaFullscreenButton(RenderObject* o,
                                                    const PaintInfo& paintInfo,
                                                    const IntRect& r) {
-  return RenderMediaControls::paintMediaControlsPart(MediaFullscreenButton, o,
-                                                     paintInfo, r);
+  return RenderMediaControls::paintMediaControlsPart(MediaEnterFullscreenButton,
+                                                     o, paintInfo, r);
 }
 
 bool RenderThemeSafari::paintMediaMuteButton(RenderObject* o,
