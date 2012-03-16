@@ -101,11 +101,9 @@ class DrawingAreaProxy {
   LayerTreeHostProxy* layerTreeHostProxy() const {
     return m_layerTreeHostProxy.get();
   }
-  virtual void setVisibleContentsRectForScaling(
+  virtual void setVisibleContentsRect(
       const WebCore::IntRect& visibleContentsRect,
-      float scale) {}
-  virtual void setVisibleContentsRectForPanning(
-      const WebCore::IntRect& visibleContentsRect,
+      float scale,
       const WebCore::FloatPoint& trajectoryVector) {}
   virtual void createTileForLayer(int layerID,
                                   int tileID,

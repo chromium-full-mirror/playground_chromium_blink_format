@@ -86,12 +86,10 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
   }
 
 #if USE(UI_SIDE_COMPOSITING)
-  virtual void setVisibleContentsRectForScaling(
+  virtual void setVisibleContentsRect(
       const WebCore::IntRect& visibleContentsRect,
-      float scale);
-  virtual void setVisibleContentsRectForPanning(
-      const WebCore::IntRect& visibleContentsRect,
-      const WebCore::FloatPoint&);
+      float scale,
+      const WebCore::FloatPoint& trajectory);
   virtual void paintToCurrentGLContext(const WebCore::TransformationMatrix&,
                                        float opacity,
                                        const WebCore::FloatRect&);

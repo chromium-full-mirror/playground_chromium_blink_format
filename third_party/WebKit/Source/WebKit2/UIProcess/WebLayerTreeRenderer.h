@@ -54,7 +54,7 @@ class WebLayerTreeRenderer : public ThreadSafeRefCounted<WebLayerTreeRenderer>,
                                const WebCore::FloatRect&);
   void paintToGraphicsContext(BackingStore::PlatformGraphicsContext);
   void syncRemoteContent();
-  void setVisibleContentsRectForScaling(const WebCore::IntRect&, float);
+  void setVisibleContentsRect(const WebCore::IntRect&, float scale);
 
   void detach();
   void appendUpdate(const Function<void()>&);

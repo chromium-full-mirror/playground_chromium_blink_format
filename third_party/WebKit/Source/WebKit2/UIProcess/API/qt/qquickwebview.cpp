@@ -519,8 +519,8 @@ void QQuickWebViewLegacyPrivate::updateViewportSize() {
   // whether its fixed or not. We still need to tell the drawing area which part
   // of it
   // has to be rendered on tiles, and in desktop mode it's all of it.
-  webPageProxy->drawingArea()->setVisibleContentsRectForScaling(
-      IntRect(IntPoint(), viewportSize), 1);
+  webPageProxy->drawingArea()->setVisibleContentsRect(
+      IntRect(IntPoint(), viewportSize), 1, FloatPoint());
 }
 
 QQuickWebViewFlickablePrivate::QQuickWebViewFlickablePrivate(
@@ -674,7 +674,7 @@ void QQuickWebViewFlickablePrivate::_q_commitScaleChange() {
   const QRect visibleRect(visibleContentsRect());
   float scale = pageView->contentsScale();
 
-  drawingArea->setVisibleContentsRectForScaling(visibleRect, scale);
+  drawingArea->setVisibleContentsRect(visibleRect, scale, FloatPoint());
   webPageProxy->setFixedVisibleContentRect(visibleRect);
 }
 
@@ -685,11 +685,9 @@ void QQuickWebViewPrivate::_q_commitPositionChange(
     return;
 
   const QRect visibleRect(visibleContentsRect());
-  drawingArea->setVisibleContentsRectForPanning(visibleRect, trajectoryVector);
+  float scale = pageView->contentsScale();
 
-  if (!trajectoryVector.isNull())
-    return;
-
+  drawingArea->setVisibleContentsRect(visibleRect, scale, trajectoryVector);
   webPageProxy->setFixedVisibleContentRect(visibleRect);
 }
 
