@@ -70,7 +70,9 @@ class QtWebPageEventHandler : public QObject {
                            const WebCore::IntRect& area);
   void updateTextInputState();
   void doneWithGestureEvent(const WebGestureEvent& event, bool wasEventHandled);
+#if ENABLE(TOUCH_EVENTS)
   void doneWithTouchEvent(const NativeWebTouchEvent&, bool wasEventHandled);
+#endif
   void resetGestureRecognizers();
 
   QtViewportInteractionEngine* interactionEngine() {

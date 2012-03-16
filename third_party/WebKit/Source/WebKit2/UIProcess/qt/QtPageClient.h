@@ -126,8 +126,10 @@ class QtPageClient : public WebKit::PageClient {
   virtual void updateTextInputState();
   virtual void doneWithGestureEvent(const WebGestureEvent&,
                                     bool wasEventHandled);
+#if ENABLE(TOUCH_EVENTS)
   virtual void doneWithTouchEvent(const NativeWebTouchEvent&,
                                   bool wasEventHandled);
+#endif
 
  private:
   QQuickWebView* m_webView;

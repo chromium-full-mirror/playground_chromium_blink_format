@@ -202,9 +202,11 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
                               this,
                               &WebPage::setCanStartMediaTimerFired),
       m_findController(this)
+#if ENABLE(TOUCH_EVENTS)
 #if PLATFORM(QT)
       ,
       m_tapHighlightController(this)
+#endif
 #endif
 #if ENABLE(GEOLOCATION)
       ,
