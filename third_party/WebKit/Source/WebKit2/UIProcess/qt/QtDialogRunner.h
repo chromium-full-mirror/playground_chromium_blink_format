@@ -22,6 +22,7 @@
 #define QtDialogRunner_h
 
 #include <QtCore/QEventLoop>
+#include <QtCore/QStringList>
 #include <wtf/OwnPtr.h>
 
 class QDeclarativeComponent;
@@ -58,6 +59,9 @@ class QtDialogRunner : public QEventLoop {
                                   const QString& hostname,
                                   uint16_t port,
                                   const QString& prefilledUsername);
+  bool initForFilePicker(QDeclarativeComponent*,
+                         QQuickItem*,
+                         const QStringList& selectedFiles);
 
   QQuickItem* dialog() const { return m_dialog.get(); }
 
@@ -66,6 +70,8 @@ class QtDialogRunner : public QEventLoop {
 
   QString username() const { return m_username; }
   QString password() const { return m_password; }
+
+  QStringList filePaths() const { return m_filepaths; }
 
  public slots:
   void onAccepted(const QString& result = QString()) {
@@ -77,6 +83,11 @@ class QtDialogRunner : public QEventLoop {
                                 const QString& password) {
     m_username = username;
     m_password = password;
+  }
+
+  void onFileSelected(const QStringList& filePaths) {
+    m_wasAccepted = true;
+    m_filepaths = filePaths;
   }
 
  private:
@@ -91,6 +102,7 @@ class QtDialogRunner : public QEventLoop {
 
   QString m_username;
   QString m_password;
+  QStringList m_filepaths;
 };
 
 #endif  // QtDialogRunner_h
