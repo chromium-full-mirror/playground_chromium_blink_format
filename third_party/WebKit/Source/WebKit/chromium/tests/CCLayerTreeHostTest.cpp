@@ -35,6 +35,7 @@
 #include "FilterOperations.h"
 #include "GraphicsContext3DPrivate.h"
 #include "LayerChromium.h"
+#include "Region.h"
 #include "TextureManager.h"
 #include "WebCompositor.h"
 #include "WebKit.h"
@@ -1125,13 +1126,13 @@ class ContentLayerChromiumWithUpdateTracking : public ContentLayerChromium {
   int updateCount() { return m_updateCount; }
   void resetUpdateCount() { m_updateCount = 0; }
 
-  virtual void paintContentsIfDirty(const CCOcclusionTracker* occlusion) {
-    ContentLayerChromium::paintContentsIfDirty(occlusion);
+  virtual void paintContentsIfDirty(const Region& occludedScreenSpace) {
+    ContentLayerChromium::paintContentsIfDirty(occludedScreenSpace);
     m_paintContentsCount++;
   }
 
-  virtual void idlePaintContentsIfDirty(const CCOcclusionTracker* occlusion) {
-    ContentLayerChromium::idlePaintContentsIfDirty(occlusion);
+  virtual void idlePaintContentsIfDirty(const Region& occluded) {
+    ContentLayerChromium::idlePaintContentsIfDirty(occluded);
     m_idlePaintContentsCount++;
   }
 
@@ -1475,9 +1476,8 @@ class TestLayerChromium : public LayerChromium {
     return adoptRef(new TestLayerChromium());
   }
 
-  virtual void paintContentsIfDirty(const CCOcclusionTracker* occlusion) {
-    m_occludedScreenSpace =
-        occlusion ? occlusion->currentOcclusionInScreenSpace() : Region();
+  virtual void paintContentsIfDirty(const Region& occludedScreenSpace) {
+    m_occludedScreenSpace = occludedScreenSpace;
   }
 
   virtual bool drawsContent() const { return true; }

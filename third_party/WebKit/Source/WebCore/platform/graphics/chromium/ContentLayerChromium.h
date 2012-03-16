@@ -40,6 +40,7 @@ namespace WebCore {
 
 class LayerTilerChromium;
 class LayerTextureUpdater;
+class Region;
 
 class ContentLayerDelegate {
  public:
@@ -57,8 +58,8 @@ class ContentLayerChromium : public TiledLayerChromium {
   void clearDelegate() { m_delegate = 0; }
 
   virtual bool drawsContent() const;
-  virtual void paintContentsIfDirty(const CCOcclusionTracker*);
-  virtual void idlePaintContentsIfDirty(const CCOcclusionTracker*);
+  virtual void paintContentsIfDirty(const Region& occludedScreenSpace);
+  virtual void idlePaintContentsIfDirty(const Region& occludedScreenSpace);
 
   virtual void setOpaque(bool);
 

@@ -515,16 +515,15 @@ void CCLayerTreeHost::reserveTextures() {
 }
 
 // static
-void CCLayerTreeHost::paintContentsIfDirty(
-    LayerChromium* layer,
-    PaintType paintType,
-    const CCOcclusionTracker* occlusion) {
+void CCLayerTreeHost::paintContentsIfDirty(LayerChromium* layer,
+                                           PaintType paintType,
+                                           const Region& occludedScreenSpace) {
   ASSERT(layer);
   ASSERT(PaintVisible == paintType || PaintIdle == paintType);
   if (PaintVisible == paintType)
-    layer->paintContentsIfDirty(occlusion);
+    layer->paintContentsIfDirty(occludedScreenSpace);
   else
-    layer->idlePaintContentsIfDirty(occlusion);
+    layer->idlePaintContentsIfDirty(occludedScreenSpace);
 }
 
 void CCLayerTreeHost::paintMaskAndReplicaForRenderSurface(
@@ -538,21 +537,23 @@ void CCLayerTreeHost::paintMaskAndReplicaForRenderSurface(
 
   // FIXME: If the surface has a replica, it should be painted with occlusion
   // that excludes the current target surface subtree.
+  Region noOcclusion;
 
   if (renderSurfaceLayer->maskLayer()) {
     renderSurfaceLayer->maskLayer()->setVisibleLayerRect(
         IntRect(IntPoint(), renderSurfaceLayer->contentBounds()));
-    paintContentsIfDirty(renderSurfaceLayer->maskLayer(), paintType, 0);
+    paintContentsIfDirty(renderSurfaceLayer->maskLayer(), paintType,
+                         noOcclusion);
   }
 
   LayerChromium* replicaLayer = renderSurfaceLayer->replicaLayer();
   if (replicaLayer) {
-    paintContentsIfDirty(replicaLayer, paintType, 0);
+    paintContentsIfDirty(replicaLayer, paintType, noOcclusion);
 
     if (replicaLayer->maskLayer()) {
       replicaLayer->maskLayer()->setVisibleLayerRect(
           IntRect(IntPoint(), replicaLayer->maskLayer()->contentBounds()));
-      paintContentsIfDirty(replicaLayer->maskLayer(), paintType, 0);
+      paintContentsIfDirty(replicaLayer->maskLayer(), paintType, noOcclusion);
     }
   }
 }
@@ -584,7 +585,8 @@ void CCLayerTreeHost::paintLayerContents(
       ASSERT(!it->bounds().isEmpty());
 
       occlusionTracker.enterTargetRenderSurface(it->targetRenderSurface());
-      paintContentsIfDirty(*it, paintType, &occlusionTracker);
+      paintContentsIfDirty(*it, paintType,
+                           occlusionTracker.currentOcclusionInScreenSpace());
       occlusionTracker.markOccludedBehindLayer(*it);
     } else
       occlusionTracker.leaveToTargetRenderSurface(

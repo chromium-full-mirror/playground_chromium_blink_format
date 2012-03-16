@@ -95,7 +95,7 @@ void Canvas2DLayerChromium::setCanvas(SkCanvas* canvas) {
 }
 
 void Canvas2DLayerChromium::paintContentsIfDirty(
-    const CCOcclusionTracker* /* occlusion */) {
+    const Region& /* occludedScreenSpace */) {
   TRACE_EVENT("Canvas2DLayerChromium::paintContentsIfDirty", this, 0);
   if (!drawsContent())
     return;

@@ -402,14 +402,35 @@ bool TiledLayerChromium::tileNeedsBufferedUpdate(UpdatableTile* tile) {
   return true;
 }
 
+// FIXME: This gets rolled into CCOcclusionTracker when we stop passing around
+// Region objects.
+static inline TransformationMatrix contentToLayerTransform(
+    const IntSize& boundsInLayerSpace,
+    const IntSize& boundsInContentSpace) {
+  TransformationMatrix transform;
+  // Scale from content space to layer space
+  transform.scaleNonUniform(
+      boundsInLayerSpace.width() /
+          static_cast<double>(boundsInContentSpace.width()),
+      boundsInLayerSpace.height() /
+          static_cast<double>(boundsInContentSpace.height()));
+  return transform;
+}
+
 void TiledLayerChromium::prepareToUpdateTiles(
     bool idle,
     int left,
     int top,
     int right,
     int bottom,
-    const CCOcclusionTracker* occlusion) {
+    const Region& occludedScreenSpace) {
   createTextureUpdaterIfNeeded();
+
+  // Tiles are in the layer's content space, the occluded region is in screen
+  // space.
+  TransformationMatrix contentToScreenSpace =
+      screenSpaceTransform() *
+      contentToLayerTransform(bounds(), contentBounds());
 
   // Create tiles as needed, expanding a dirty rect to contain all
   // the dirty regions currently being drawn. All dirty tiles that are to be
@@ -429,10 +450,11 @@ void TiledLayerChromium::prepareToUpdateTiles(
       // If any part of the tile is visible, then we need to paint it so the
       // tile is pushed to the impl thread.
       // This will also avoid painting the tile in the next loop, below.
-      if (!idle && occlusion) {
+      if (!idle) {
         IntRect visibleTileRect =
             intersection(m_tiler->tileBounds(i, j), visibleLayerRect());
-        if (occlusion->occluded(this, visibleTileRect))
+        if (occludedScreenSpace.contains(
+                contentToScreenSpace.mapRect(visibleTileRect)))
           continue;
       }
 
@@ -594,7 +616,7 @@ void TiledLayerChromium::resetUpdateState() {
 }
 
 void TiledLayerChromium::prepareToUpdate(const IntRect& layerRect,
-                                         const CCOcclusionTracker* occlusion) {
+                                         const Region& occludedScreenSpace) {
   m_skipsDraw = false;
   m_skipsIdlePaint = false;
   m_requestedUpdateTilesRect = IntRect();
@@ -610,12 +632,12 @@ void TiledLayerChromium::prepareToUpdate(const IntRect& layerRect,
   int left, top, right, bottom;
   m_tiler->layerRectToTileIndices(layerRect, left, top, right, bottom);
 
-  prepareToUpdateTiles(false, left, top, right, bottom, occlusion);
+  prepareToUpdateTiles(false, left, top, right, bottom, occludedScreenSpace);
 }
 
 void TiledLayerChromium::prepareToUpdateIdle(
     const IntRect& layerRect,
-    const CCOcclusionTracker* occlusion) {
+    const Region& occludedScreenSpace) {
   // Abort if we have already prepared a paint or run out of memory.
   if (m_skipsIdlePaint || !m_paintRect.isEmpty())
     return;
@@ -636,7 +658,7 @@ void TiledLayerChromium::prepareToUpdateIdle(
   m_tiler->layerRectToTileIndices(layerRect, left, top, right, bottom);
 
   // Prepaint anything that was occluded but inside the layer's visible region.
-  prepareToUpdateTiles(true, left, top, right, bottom, 0);
+  prepareToUpdateTiles(true, left, top, right, bottom, occludedScreenSpace);
   if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
     return;
 
@@ -649,25 +671,27 @@ void TiledLayerChromium::prepareToUpdateIdle(
           bottom < prepaintBottom)) {
     if (bottom < prepaintBottom) {
       ++bottom;
-      prepareToUpdateTiles(true, left, bottom, right, bottom, 0);
+      prepareToUpdateTiles(true, left, bottom, right, bottom,
+                           occludedScreenSpace);
       if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
         break;
     }
     if (top > prepaintTop) {
       --top;
-      prepareToUpdateTiles(true, left, top, right, top, 0);
+      prepareToUpdateTiles(true, left, top, right, top, occludedScreenSpace);
       if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
         break;
     }
     if (left > prepaintLeft) {
       --left;
-      prepareToUpdateTiles(true, left, top, left, bottom, 0);
+      prepareToUpdateTiles(true, left, top, left, bottom, occludedScreenSpace);
       if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
         break;
     }
     if (right < prepaintRight) {
       ++right;
-      prepareToUpdateTiles(true, right, top, right, bottom, 0);
+      prepareToUpdateTiles(true, right, top, right, bottom,
+                           occludedScreenSpace);
       if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
         break;
     }

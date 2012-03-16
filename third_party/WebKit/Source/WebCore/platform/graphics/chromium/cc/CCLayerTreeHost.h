@@ -231,7 +231,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   enum PaintType { PaintVisible, PaintIdle };
   static void paintContentsIfDirty(LayerChromium*,
                                    PaintType,
-                                   const CCOcclusionTracker*);
+                                   const Region& occludedScreenSpace);
   void paintLayerContents(const LayerList&, PaintType);
   void paintMaskAndReplicaForRenderSurface(LayerChromium*, PaintType);
 
