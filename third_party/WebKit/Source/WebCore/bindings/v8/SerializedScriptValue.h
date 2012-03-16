@@ -86,6 +86,8 @@ class SerializedScriptValue
   ScriptValue deserializeForInspector(ScriptState*);
 #endif
 
+  const Vector<String>& blobURLs() const { return m_blobURLs; }
+
  private:
   enum StringDataMode { StringValue, WireData };
   typedef Vector<WTF::ArrayBufferContents, 1> ArrayBufferContentsArray;
@@ -103,6 +105,7 @@ class SerializedScriptValue
 
   String m_data;
   OwnPtr<ArrayBufferContentsArray> m_arrayBufferContentsArray;
+  Vector<String> m_blobURLs;
 };
 
 }  // namespace WebCore

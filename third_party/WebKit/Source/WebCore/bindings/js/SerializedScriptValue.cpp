@@ -326,8 +326,9 @@ class CloneSerializer : CloneBase {
                                            JSValue value,
                                            MessagePortArray* messagePorts,
                                            ArrayBufferArray* arrayBuffers,
+                                           Vector<String>& blobURLs,
                                            Vector<uint8_t>& out) {
-    CloneSerializer serializer(exec, messagePorts, arrayBuffers, out);
+    CloneSerializer serializer(exec, messagePorts, arrayBuffers, blobURLs, out);
     return serializer.serialize(value);
   }
 
@@ -358,9 +359,11 @@ class CloneSerializer : CloneBase {
   CloneSerializer(ExecState* exec,
                   MessagePortArray* messagePorts,
                   ArrayBufferArray* arrayBuffers,
+                  Vector<String>& blobURLs,
                   Vector<uint8_t>& out)
       : CloneBase(exec),
         m_buffer(out),
+        m_blobURLs(blobURLs),
         m_emptyIdentifier(exec, UString("", 0)) {
     write(CurrentVersion);
     fillTransferMap(messagePorts, m_transferredMessagePorts);
@@ -582,6 +585,7 @@ class CloneSerializer : CloneBase {
       if (obj->inherits(&JSBlob::s_info)) {
         write(BlobTag);
         Blob* blob = toBlob(obj);
+        m_blobURLs.append(blob->url());
         write(blob->url());
         write(blob->type());
         write(blob->size());
@@ -745,6 +749,7 @@ class CloneSerializer : CloneBase {
   }
 
   void write(const File* file) {
+    m_blobURLs.append(file->url());
     write(file->path());
     write(file->url());
     write(file->type());
@@ -755,6 +760,7 @@ class CloneSerializer : CloneBase {
   }
 
   Vector<uint8_t>& m_buffer;
+  Vector<String>& m_blobURLs;
   ObjectPool m_objectPool;
   ObjectPool m_transferredMessagePorts;
   ObjectPool m_transferredArrayBuffers;
@@ -1635,11 +1641,19 @@ SerializedScriptValue::SerializedScriptValue(Vector<uint8_t>& buffer) {
   m_data.swap(buffer);
 }
 
+SerializedScriptValue::SerializedScriptValue(Vector<uint8_t>& buffer,
+                                             Vector<String>& blobURLs) {
+  m_data.swap(buffer);
+  m_blobURLs.swap(blobURLs);
+}
+
 SerializedScriptValue::SerializedScriptValue(
     Vector<uint8_t>& buffer,
+    Vector<String>& blobURLs,
     PassOwnPtr<ArrayBufferContentsArray> arrayBufferContentsArray)
     : m_arrayBufferContentsArray(arrayBufferContentsArray) {
   m_data.swap(buffer);
+  m_blobURLs.swap(blobURLs);
 }
 
 PassOwnPtr<SerializedScriptValue::ArrayBufferContentsArray>
@@ -1679,8 +1693,9 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
     ArrayBufferArray* arrayBuffers,
     SerializationErrorMode throwExceptions) {
   Vector<uint8_t> buffer;
+  Vector<String> blobURLs;
   SerializationReturnCode code = CloneSerializer::serialize(
-      exec, value, messagePorts, arrayBuffers, buffer);
+      exec, value, messagePorts, arrayBuffers, blobURLs, buffer);
 
   OwnPtr<ArrayBufferContentsArray> arrayBufferContentsArray;
 
@@ -1693,8 +1708,8 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
   if (!serializationDidCompleteSuccessfully(code))
     return 0;
 
-  return adoptRef(
-      new SerializedScriptValue(buffer, arrayBufferContentsArray.release()));
+  return adoptRef(new SerializedScriptValue(
+      buffer, blobURLs, arrayBufferContentsArray.release()));
 }
 
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::create() {
