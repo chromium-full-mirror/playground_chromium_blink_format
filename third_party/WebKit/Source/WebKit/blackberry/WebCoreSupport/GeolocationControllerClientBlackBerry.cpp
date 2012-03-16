@@ -61,8 +61,9 @@ void GeolocationControllerClientBlackBerry::requestPermission(
   Frame* frame = location->frame();
   if (!frame)
     return;
-  m_webPagePrivate->m_page->chrome()->requestGeolocationPermissionForFrame(
-      frame, location);
+  m_webPagePrivate->m_page->chrome()
+      ->client()
+      ->requestGeolocationPermissionForFrame(frame, location);
 }
 
 void GeolocationControllerClientBlackBerry::cancelPermissionRequest(
@@ -71,6 +72,7 @@ void GeolocationControllerClientBlackBerry::cancelPermissionRequest(
   if (!frame)
     return;
   m_webPagePrivate->m_page->chrome()
+      ->client()
       ->cancelGeolocationPermissionRequestForFrame(frame, location);
 }
 
