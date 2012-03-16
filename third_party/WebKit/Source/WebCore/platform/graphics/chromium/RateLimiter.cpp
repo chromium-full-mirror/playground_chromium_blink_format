@@ -47,6 +47,8 @@ RateLimiter::RateLimiter(GraphicsContext3D* context)
       "GL_CHROMIUM_rate_limit_offscreen_context");
 }
 
+RateLimiter::~RateLimiter() {}
+
 void RateLimiter::start() {
   if (m_contextSupportsRateLimitingExtension && !m_timer.isActive())
     m_timer.startOneShot(0);
