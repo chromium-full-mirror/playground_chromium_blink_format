@@ -559,7 +559,7 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
   LayoutUnit paintStart =
       isHorizontal() ? paintInfo.rect.x() : paintInfo.rect.y();
 
-  LayoutPoint adjustedPaintOffset = paintOffset;
+  LayoutPoint adjustedPaintOffset = roundedIntPoint(paintOffset);
 
   if (logicalStart >= paintEnd || logicalStart + logicalExtent <= paintStart)
     return;
