@@ -1409,6 +1409,7 @@ spannable_string_t* InputHandler::spannableTextInRange(int start,
   pst->length = stringLength;
   pst->spans_count = 0;
   pst->spans = 0;
+
   return pst;
 }
 

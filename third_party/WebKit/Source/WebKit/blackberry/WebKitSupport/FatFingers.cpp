@@ -119,7 +119,7 @@ bool FatFingers::isElementClickable(Element* element) const {
       // be clicked. Suppose B specified the CSS property "cursor: pointer".
       // Then, B will be considered as clickable.
       return hasMousePressListener(element) ||
-             computedStyle(element)->getPropertyValue(
+             CSSComputedStyleDeclaration::create(element)->getPropertyValue(
                  cssPropertyID("cursor")) == "pointer";
     default:
       ASSERT_NOT_REACHED();

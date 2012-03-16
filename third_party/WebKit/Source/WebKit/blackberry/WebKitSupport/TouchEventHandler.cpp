@@ -250,7 +250,7 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point) {
             m_lastFatFingersResult.adjustedPosition());
 
       PlatformMouseEvent mouseEvent(adjustedPoint, m_lastScreenPoint,
-                                    MouseEventReleased, 1, LeftButton,
+                                    PlatformEvent::MouseReleased, 1, LeftButton,
                                     TouchScreen);
       m_webPage->handleMouseEvent(mouseEvent);
       m_lastFatFingersResult.reset();  // Reset the fat finger result as its no
@@ -268,7 +268,7 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point) {
     case Platform::TouchPoint::TouchMoved:
       if (m_convertTouchToMouse) {
         PlatformMouseEvent mouseEvent(point.m_pos, m_lastScreenPoint,
-                                      MouseEventMoved, 1, LeftButton,
+                                      PlatformEvent::MouseMoved, 1, LeftButton,
                                       TouchScreen);
         m_lastScreenPoint = point.m_screenPos;
         if (!m_webPage->handleMouseEvent(mouseEvent)) {
@@ -320,14 +320,16 @@ void TouchEventHandler::handleFatFingerPressed() {
     PlatformMouseEvent mouseMoveEvent(
         m_webPage->mapFromContentsToViewport(
             m_lastFatFingersResult.adjustedPosition()),
-        m_lastScreenPoint, MouseEventMoved, 0, LeftButton, TouchScreen);
+        m_lastScreenPoint, PlatformEvent::MouseMoved, 0, LeftButton,
+        TouchScreen);
     m_webPage->handleMouseEvent(mouseMoveEvent);
 
     // Then send the MousePressed event.
     PlatformMouseEvent mousePressedEvent(
         m_webPage->mapFromContentsToViewport(
             m_lastFatFingersResult.adjustedPosition()),
-        m_lastScreenPoint, MouseEventPressed, 1, LeftButton, TouchScreen);
+        m_lastScreenPoint, PlatformEvent::MousePressed, 1, LeftButton,
+        TouchScreen);
     m_webPage->handleMouseEvent(mousePressedEvent);
   }
 }
