@@ -112,6 +112,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   void setOpacity(float);
   float opacity() const { return m_opacity; }
+  bool opacityIsAnimating() const;
 
   void setFilters(const FilterOperations&);
   const FilterOperations& filters() const { return m_filters; }
@@ -129,6 +130,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   void setTransform(const TransformationMatrix&);
   const TransformationMatrix& transform() const { return m_transform; }
+  bool transformIsAnimating() const;
 
   const IntRect& visibleLayerRect() const { return m_visibleLayerRect; }
   void setVisibleLayerRect(const IntRect& visibleLayerRect) {
@@ -198,6 +200,12 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   float drawOpacity() const { return m_drawOpacity; }
   void setDrawOpacity(float opacity) { m_drawOpacity = opacity; }
+
+  bool drawOpacityIsAnimating() const { return m_drawOpacityIsAnimating; }
+  void setDrawOpacityIsAnimating(bool drawOpacityIsAnimating) {
+    m_drawOpacityIsAnimating = drawOpacityIsAnimating;
+  }
+
   const IntRect& clipRect() const { return m_clipRect; }
   void setClipRect(const IntRect& clipRect) { m_clipRect = clipRect; }
   RenderSurfaceChromium* targetRenderSurface() const {
@@ -353,6 +361,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   // Transient properties.
   OwnPtr<RenderSurfaceChromium> m_renderSurface;
   float m_drawOpacity;
+  bool m_drawOpacityIsAnimating;
   IntRect m_clipRect;
   RenderSurfaceChromium* m_targetRenderSurface;
   TransformationMatrix m_drawTransform;

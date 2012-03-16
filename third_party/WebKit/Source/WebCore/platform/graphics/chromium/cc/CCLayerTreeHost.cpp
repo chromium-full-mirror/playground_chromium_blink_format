@@ -576,7 +576,8 @@ void CCLayerTreeHost::paintLayerContents(
            CCLayerIteratorType::begin(&renderSurfaceLayerList);
        it != end; ++it) {
     if (it.representsTargetRenderSurface()) {
-      ASSERT(it->renderSurface()->drawOpacity());
+      ASSERT(it->renderSurface()->drawOpacity() ||
+             it->drawOpacityIsAnimating());
 
       occlusionTracker.finishedTargetRenderSurface(*it, it->renderSurface());
       paintMaskAndReplicaForRenderSurface(*it, paintType);
@@ -604,7 +605,8 @@ void CCLayerTreeHost::updateCompositorResources(GraphicsContext3D* context,
   for (CCLayerIteratorType it = CCLayerIteratorType::begin(&m_updateList);
        it != end; ++it) {
     if (it.representsTargetRenderSurface()) {
-      ASSERT(it->renderSurface()->drawOpacity());
+      ASSERT(it->renderSurface()->drawOpacity() ||
+             it->drawOpacityIsAnimating());
       if (it->maskLayer())
         it->maskLayer()->updateCompositorResources(context, updater);
 

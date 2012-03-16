@@ -80,6 +80,8 @@ class CCLayerAnimationControllerImpl {
   // aborted.
   bool hasActiveAnimation() const;
 
+  bool isAnimatingProperty(CCActiveAnimation::TargetProperty) const;
+
  private:
   friend class CCLayerAnimationController;
 
