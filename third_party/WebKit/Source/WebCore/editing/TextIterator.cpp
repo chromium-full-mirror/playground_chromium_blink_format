@@ -401,7 +401,9 @@ void TextIterator::advance() {
                     static_cast<Element*>(renderer->node())
                         ->hasTagName(legendTag) ||
                     static_cast<Element*>(renderer->node())
-                        ->hasTagName(meterTag)))))
+                        ->hasTagName(meterTag) ||
+                    static_cast<Element*>(renderer->node())
+                        ->hasTagName(progressTag)))))
           m_handledNode = handleReplacedElement();
         else
           m_handledNode = handleNonTextNode();

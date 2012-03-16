@@ -1248,7 +1248,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
         break;
       }
       case CSSSelector::PseudoIndeterminate: {
-        if (!element || !element->isFormControlElement())
+        if (!element)
           break;
 #if ENABLE(PROGRESS_TAG)
         if (element->hasTagName(progressTag)) {
