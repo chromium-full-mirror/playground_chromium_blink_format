@@ -42,6 +42,7 @@
 #include "RenderSurfaceChromium.h"
 #include "ShaderChromium.h"
 #include "TransformationMatrix.h"
+#include "cc/CCOcclusionTracker.h"
 
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -169,9 +170,10 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   // These methods typically need to be overwritten by derived classes.
   virtual bool drawsContent() const { return m_isDrawable; }
-  virtual void paintContentsIfDirty(const Region& /* occludedScreenSpace */) {}
+  virtual void paintContentsIfDirty(const CCOcclusionTracker* /* occlusion */) {
+  }
   virtual void idlePaintContentsIfDirty(
-      const Region& /* occludedScreenSpace */) {}
+      const CCOcclusionTracker* /* occlusion */) {}
   virtual void updateCompositorResources(GraphicsContext3D*,
                                          CCTextureUpdater&) {}
   virtual void setIsMask(bool) {}
