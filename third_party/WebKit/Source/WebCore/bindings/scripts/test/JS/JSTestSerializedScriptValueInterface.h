@@ -149,6 +149,14 @@ class JSTestSerializedScriptValueInterfacePrototype
   }
 
   static const JSC::ClassInfo s_info;
+  static bool getOwnPropertySlot(JSC::JSCell*,
+                                 JSC::ExecState*,
+                                 const JSC::Identifier&,
+                                 JSC::PropertySlot&);
+  static bool getOwnPropertyDescriptor(JSC::JSObject*,
+                                       JSC::ExecState*,
+                                       const JSC::Identifier&,
+                                       JSC::PropertyDescriptor&);
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,
                                          JSC::JSValue prototype) {
@@ -164,8 +172,9 @@ class JSTestSerializedScriptValueInterfacePrototype
       : JSC::JSNonFinalObject(globalData, structure) {}
 
  protected:
-  static const unsigned StructureFlags =
-      JSC::OverridesVisitChildren | Base::StructureFlags;
+  static const unsigned StructureFlags = JSC::OverridesGetOwnPropertySlot |
+                                         JSC::OverridesVisitChildren |
+                                         Base::StructureFlags;
 };
 
 class JSTestSerializedScriptValueInterfaceConstructor
@@ -217,6 +226,14 @@ class JSTestSerializedScriptValueInterfaceConstructor
   static JSC::ConstructType getConstructData(JSC::JSCell*, JSC::ConstructData&);
 };
 
+// Functions
+
+JSC::EncodedJSValue JSC_HOST_CALL
+jsTestSerializedScriptValueInterfacePrototypeFunctionAcceptTransferList(
+    JSC::ExecState*);
+JSC::EncodedJSValue JSC_HOST_CALL
+jsTestSerializedScriptValueInterfacePrototypeFunctionMultiTransferList(
+    JSC::ExecState*);
 // Attributes
 
 JSC::JSValue jsTestSerializedScriptValueInterfaceValue(JSC::ExecState*,
