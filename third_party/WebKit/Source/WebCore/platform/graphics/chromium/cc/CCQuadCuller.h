@@ -30,6 +30,7 @@
 
 namespace WebCore {
 class CCLayerImpl;
+class CCOverdrawMetrics;
 
 class CCQuadCuller {
  public:
@@ -38,7 +39,7 @@ class CCQuadCuller {
   CCQuadCuller(CCQuadList&,
                CCLayerImpl*,
                CCOcclusionTrackerImpl*,
-               CCOverdrawCounts*);
+               CCOverdrawMetrics*);
 
   virtual void append(PassOwnPtr<CCDrawQuad> passDrawQuad);
 
@@ -46,7 +47,7 @@ class CCQuadCuller {
   CCQuadList& m_quadList;
   CCLayerImpl* m_layer;
   CCOcclusionTrackerImpl* m_occlusionTracker;
-  CCOverdrawCounts* m_overdrawCounts;
+  CCOverdrawMetrics* m_overdrawMetrics;
 };
 }
 #endif  // CCQuadCuller_h

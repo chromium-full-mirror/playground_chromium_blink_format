@@ -46,8 +46,8 @@ CCRenderPass::CCRenderPass(CCRenderSurface* targetSurface)
 
 void CCRenderPass::appendQuadsForLayer(CCLayerImpl* layer,
                                        CCOcclusionTrackerImpl* occlusionTracker,
-                                       CCOverdrawCounts* overdrawCounts) {
-  CCQuadCuller quadCuller(m_quadList, layer, occlusionTracker, overdrawCounts);
+                                       CCOverdrawMetrics* overdrawMetrics) {
+  CCQuadCuller quadCuller(m_quadList, layer, occlusionTracker, overdrawMetrics);
 
   OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState();
   layer->appendQuads(quadCuller, sharedQuadState.get());
