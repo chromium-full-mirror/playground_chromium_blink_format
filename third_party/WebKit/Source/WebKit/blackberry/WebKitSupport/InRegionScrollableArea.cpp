@@ -56,8 +56,10 @@ InRegionScrollableArea::InRegionScrollableArea(WebPagePrivate* webPage,
 
     m_scrollPosition = m_webPage->mapToTransformed(view->scrollPosition());
     m_contentsSize = m_webPage->mapToTransformed(view->contentsSize());
-    m_viewportRect = m_webPage->mapToTransformed(
-        view->visibleContentRect(false /*includeScrollbars*/));
+    m_viewportSize = m_webPage
+                         ->mapToTransformed(view->visibleContentRect(
+                             false /*includeScrollbars*/))
+                         .size();
 
     m_visibleWindowRect = m_webPage->mapToTransformed(
         m_webPage->getRecursiveVisibleWindowRect(view));
@@ -88,8 +90,10 @@ InRegionScrollableArea::InRegionScrollableArea(WebPagePrivate* webPage,
         m_webPage->mapToTransformed(scrollableArea->scrollPosition());
     m_contentsSize =
         m_webPage->mapToTransformed(scrollableArea->contentsSize());
-    m_viewportRect = m_webPage->mapToTransformed(
-        scrollableArea->visibleContentRect(false /*includeScrollbars*/));
+    m_viewportSize = m_webPage
+                         ->mapToTransformed(scrollableArea->visibleContentRect(
+                             false /*includeScrollbars*/))
+                         .size();
 
     m_visibleWindowRect = m_layer->renderer()->absoluteClippedOverflowRect();
     m_visibleWindowRect =
