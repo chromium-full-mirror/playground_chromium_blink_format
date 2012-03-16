@@ -146,7 +146,7 @@ static void webkit_web_resource_class_init(
    */
   webkit_web_resource_signals[LOAD_FAILED] = g_signal_new(
       "load-failed", G_TYPE_FROM_CLASS(webResourceClass), G_SIGNAL_RUN_LAST, 0,
-      0, 0, g_cclosure_marshal_VOID__OBJECT, G_TYPE_NONE, 1, G_TYPE_POINTER);
+      0, 0, g_cclosure_marshal_VOID__POINTER, G_TYPE_NONE, 1, G_TYPE_POINTER);
 
   /**
    * WebKitWebResource::load-finished:
