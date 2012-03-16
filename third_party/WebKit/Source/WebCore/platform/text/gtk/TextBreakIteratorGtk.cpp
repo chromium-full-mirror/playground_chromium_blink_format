@@ -388,4 +388,8 @@ bool isTextBreak(TextBreakIterator* iterator, int offset) {
   textBreakNext(iterator);
   return iterator->m_charIterator.getIndex() == index;
 }
+
+bool isWordTextBreak(TextBreakIterator*) {
+  return true;
+}
 }

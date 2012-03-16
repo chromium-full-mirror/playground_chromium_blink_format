@@ -151,4 +151,8 @@ int textBreakCurrent(TextBreakIterator* bi) {
 bool isTextBreak(TextBreakIterator*, int) {
   return true;
 }
+
+bool isWordTextBreak(TextBreakIterator*) {
+  return true;
+}
 }

@@ -694,6 +694,9 @@ VisiblePosition FrameSelection::modifyMovingRight(TextGranularity granularity) {
                   .right(true);
       break;
     case WordGranularity:
+#if !OS(WINCE)
+      // Visual word movement relies on isWordTextBreak which is not implemented
+      // in WinCE.
       if (visualWordMovementEnabled() ||
           (m_frame &&
            m_frame->editor()
@@ -703,6 +706,7 @@ VisiblePosition FrameSelection::modifyMovingRight(TextGranularity granularity) {
             VisiblePosition(m_selection.extent(), m_selection.affinity()));
         break;
       }
+#endif
     case SentenceGranularity:
     case LineGranularity:
     case ParagraphGranularity:
@@ -880,6 +884,7 @@ VisiblePosition FrameSelection::modifyMovingLeft(TextGranularity granularity) {
                   .left(true);
       break;
     case WordGranularity:
+#if !OS(WINCE)
       if (visualWordMovementEnabled() ||
           (m_frame &&
            m_frame->editor()
@@ -889,6 +894,7 @@ VisiblePosition FrameSelection::modifyMovingLeft(TextGranularity granularity) {
             VisiblePosition(m_selection.extent(), m_selection.affinity()));
         break;
       }
+#endif
     case SentenceGranularity:
     case LineGranularity:
     case ParagraphGranularity:
