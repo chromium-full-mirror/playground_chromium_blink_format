@@ -42,6 +42,8 @@
 #include "JSd.h"
 #include "JSe.h"
 #include "JSint.h"
+#include "JSsequence.h"
+#include "JSsequence<ScriptProfile>.h"
 #include "KURL.h"
 #include "SVGDocument.h"
 #include "SVGStaticPropertyTearOff.h"
@@ -51,6 +53,7 @@
 #include "SerializedScriptValue.h"
 #include "TestObj.h"
 #include "bool.h"
+#include "sequence<ScriptProfile>.h"
 #include <runtime/Error.h>
 #include <runtime/JSString.h>
 #include <wtf/GetPtr.h>
@@ -110,6 +113,9 @@ static const HashTableValue JSTestObjTableValues[] = {
     {"testObjAttr", DontDelete,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjTestObjAttr),
      (intptr_t)setJSTestObjTestObjAttr, NoIntrinsic},
+    {"sequenceAttr", DontDelete,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjSequenceAttr),
+     (intptr_t)setJSTestObjSequenceAttr, NoIntrinsic},
     {"XMLObjAttr", DontDelete,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjXMLObjAttr),
      (intptr_t)setJSTestObjXMLObjAttr, NoIntrinsic},
@@ -515,6 +521,14 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionObjMethodWithArgs),
      (intptr_t)3, NoIntrinsic},
+    {"methodWithSequenceArg", DontDelete | JSC::Function,
+     (intptr_t) static_cast<NativeFunction>(
+         jsTestObjPrototypeFunctionMethodWithSequenceArg),
+     (intptr_t)1, NoIntrinsic},
+    {"methodReturningSequence", DontDelete | JSC::Function,
+     (intptr_t) static_cast<NativeFunction>(
+         jsTestObjPrototypeFunctionMethodReturningSequence),
+     (intptr_t)1, NoIntrinsic},
     {"methodThatRequiresAllArgsAndThrows", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionMethodThatRequiresAllArgsAndThrows),
@@ -865,6 +879,17 @@ JSValue jsTestObjTestObjAttr(ExecState* exec,
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result =
       toJS(exec, castedThis->globalObject(), WTF::getPtr(impl->testObjAttr()));
+  return result;
+}
+
+JSValue jsTestObjSequenceAttr(ExecState* exec,
+                              JSValue slotBase,
+                              const Identifier&) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  UNUSED_PARAM(exec);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  JSValue result =
+      toJS(exec, castedThis->globalObject(), WTF::getPtr(impl->sequenceAttr()));
   return result;
 }
 
@@ -1411,6 +1436,14 @@ void setJSTestObjTestObjAttr(ExecState* exec,
   impl->setTestObjAttr(toTestObj(value));
 }
 
+void setJSTestObjSequenceAttr(ExecState* exec,
+                              JSObject* thisObject,
+                              JSValue value) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  impl->setSequenceAttr(tosequence<ScriptProfile>(value));
+}
+
 void setJSTestObjXMLObjAttr(ExecState* exec,
                             JSObject* thisObject,
                             JSValue value) {
@@ -1899,6 +1932,44 @@ jsTestObjPrototypeFunctionObjMethodWithArgs(ExecState* exec) {
   JSC::JSValue result =
       toJS(exec, castedThis->globalObject(),
            WTF::getPtr(impl->objMethodWithArgs(intArg, strArg, objArg)));
+  return JSValue::encode(result);
+}
+
+EncodedJSValue JSC_HOST_CALL
+jsTestObjPrototypeFunctionMethodWithSequenceArg(ExecState* exec) {
+  JSValue thisValue = exec->hostThisValue();
+  if (!thisValue.inherits(&JSTestObj::s_info))
+    return throwVMTypeError(exec);
+  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+  sequence*(tosequence(MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
+  if (exec->hadException())
+    return JSValue::encode(jsUndefined());
+  impl->methodWithSequenceArg();
+  return JSValue::encode(jsUndefined());
+}
+
+EncodedJSValue JSC_HOST_CALL
+jsTestObjPrototypeFunctionMethodReturningSequence(ExecState* exec) {
+  JSValue thisValue = exec->hostThisValue();
+  if (!thisValue.inherits(&JSTestObj::s_info))
+    return throwVMTypeError(exec);
+  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+  int intArg(
+      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInt32(exec));
+  if (exec->hadException())
+    return JSValue::encode(jsUndefined());
+
+  JSC::JSValue result =
+      toJS(exec, castedThis->globalObject(),
+           WTF::getPtr(impl->methodReturningSequence(intArg)));
   return JSValue::encode(result);
 }
 
