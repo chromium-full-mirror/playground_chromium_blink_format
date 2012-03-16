@@ -40,9 +40,8 @@ namespace WebCore {
 using namespace HTMLNames;
 
 HTMLMeterElement::HTMLMeterElement(const QualifiedName& tagName,
-                                   Document* document,
-                                   HTMLFormElement* form)
-    : HTMLFormControlElement(tagName, document, form) {
+                                   Document* document)
+    : LabelableElement(tagName, document) {
   ASSERT(hasTagName(meterTag));
 }
 
@@ -50,10 +49,9 @@ HTMLMeterElement::~HTMLMeterElement() {}
 
 PassRefPtr<HTMLMeterElement> HTMLMeterElement::create(
     const QualifiedName& tagName,
-    Document* document,
-    HTMLFormElement* form) {
+    Document* document) {
   RefPtr<HTMLMeterElement> meter =
-      adoptRef(new HTMLMeterElement(tagName, document, form));
+      adoptRef(new HTMLMeterElement(tagName, document));
   meter->createShadowSubtree();
   return meter;
 }
@@ -69,11 +67,6 @@ bool HTMLMeterElement::childShouldCreateRenderer(
          HTMLElement::childShouldCreateRenderer(childContext);
 }
 
-const AtomicString& HTMLMeterElement::formControlType() const {
-  DEFINE_STATIC_LOCAL(const AtomicString, meter, ("meter"));
-  return meter;
-}
-
 bool HTMLMeterElement::supportsFocus() const {
   return Node::supportsFocus() && !disabled();
 }
@@ -84,11 +77,11 @@ void HTMLMeterElement::parseAttribute(Attribute* attribute) {
       attribute->name() == highAttr || attribute->name() == optimumAttr)
     didElementStateChange();
   else
-    HTMLFormControlElement::parseAttribute(attribute);
+    LabelableElement::parseAttribute(attribute);
 }
 
 void HTMLMeterElement::attach() {
-  HTMLFormControlElement::attach();
+  LabelableElement::attach();
   didElementStateChange();
 }
 

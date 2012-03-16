@@ -1719,8 +1719,8 @@ bool HTMLInputElement::isEnumeratable() const {
   return m_inputType->isEnumeratable();
 }
 
-bool HTMLInputElement::isLabelable() const {
-  return m_inputType->isLabelable();
+bool HTMLInputElement::supportLabels() const {
+  return m_inputType->supportLabels();
 }
 
 bool HTMLInputElement::shouldAppearChecked() const {

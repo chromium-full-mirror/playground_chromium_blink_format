@@ -126,7 +126,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   virtual bool canStartSelection() const { return false; }
 
   virtual bool isEnumeratable() const { return true; }
-  virtual bool isLabelable() const OVERRIDE { return true; }
+  virtual bool supportLabels() const OVERRIDE { return true; }
 
   virtual bool saveFormControlState(String& value) const;
   virtual void restoreFormControlState(const String&);
