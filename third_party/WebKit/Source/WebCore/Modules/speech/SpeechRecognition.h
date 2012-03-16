@@ -49,6 +49,7 @@ class SpeechRecognition : public RefCounted<SpeechRecognition>,
                           public EventTarget {
  public:
   static PassRefPtr<SpeechRecognition> create(ScriptExecutionContext*);
+  ~SpeechRecognition();
 
   PassRefPtr<SpeechGrammarList> grammars() { return m_grammars; }
   void setGrammars(PassRefPtr<SpeechGrammarList> grammars) {
@@ -107,7 +108,6 @@ class SpeechRecognition : public RefCounted<SpeechRecognition>,
   friend class RefCounted<SpeechRecognition>;
 
   SpeechRecognition(ScriptExecutionContext*);
-  ~SpeechRecognition();
 
   // EventTarget
   virtual void refEventTarget() OVERRIDE { ref(); }
