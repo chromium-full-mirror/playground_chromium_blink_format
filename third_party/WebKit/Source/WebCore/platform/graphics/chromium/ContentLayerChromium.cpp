@@ -92,7 +92,7 @@ bool ContentLayerChromium::drawsContent() const {
 }
 
 void ContentLayerChromium::paintContentsIfDirty(
-    const Region& occludedScreenSpace) {
+    const CCOcclusionTracker* occlusion) {
   updateTileSizeAndTilingOption();
   createTextureUpdaterIfNeeded();
 
@@ -103,12 +103,12 @@ void ContentLayerChromium::paintContentsIfDirty(
   if (drawsContent())
     layerRect = visibleLayerRect();
 
-  prepareToUpdate(layerRect, occludedScreenSpace);
+  prepareToUpdate(layerRect, occlusion);
   m_needsDisplay = false;
 }
 
 void ContentLayerChromium::idlePaintContentsIfDirty(
-    const Region& occludedScreenSpace) {
+    const CCOcclusionTracker* occlusion) {
   if (!drawsContent())
     return;
 
@@ -116,7 +116,7 @@ void ContentLayerChromium::idlePaintContentsIfDirty(
   if (layerRect.isEmpty())
     return;
 
-  prepareToUpdateIdle(layerRect, occludedScreenSpace);
+  prepareToUpdateIdle(layerRect, occlusion);
   if (needsIdlePaint(layerRect))
     setNeedsCommit();
 }

@@ -51,6 +51,29 @@ using namespace WTF;
 
 namespace {
 
+class TestCCOcclusionTracker : public CCOcclusionTracker {
+ public:
+  TestCCOcclusionTracker()
+      : CCOcclusionTracker(IntRect(0, 0, 1000, 1000)),
+        m_scissorRectInScreen(IntRect(0, 0, 1000, 1000)) {
+    // Pretend we have visited a render surface.
+    m_stack.append(StackObject());
+  }
+
+  void setOcclusion(const Region& occlusion) {
+    m_stack.last().occlusionInScreen = occlusion;
+  }
+
+ protected:
+  virtual IntRect layerScissorRectInTargetSurface(
+      const LayerChromium* layer) const {
+    return m_scissorRectInScreen;
+  }
+
+ private:
+  IntRect m_scissorRectInScreen;
+};
+
 class FakeTextureAllocator : public TextureAllocator {
  public:
   virtual unsigned createTexture(const IntSize&, GC3Denum) { return 0; }
@@ -159,12 +182,14 @@ class FakeTiledLayerChromium : public TiledLayerChromium {
     TiledLayerChromium::invalidateRect(rect);
   }
 
-  void prepareToUpdate(const IntRect& rect, const Region& occluded) {
-    TiledLayerChromium::prepareToUpdate(rect, occluded);
+  void prepareToUpdate(const IntRect& rect,
+                       const CCOcclusionTracker* occlusion) {
+    TiledLayerChromium::prepareToUpdate(rect, occlusion);
   }
 
-  void prepareToUpdateIdle(const IntRect& rect, const Region& occluded) {
-    TiledLayerChromium::prepareToUpdateIdle(rect, occluded);
+  void prepareToUpdateIdle(const IntRect& rect,
+                           const CCOcclusionTracker* occlusion) {
+    TiledLayerChromium::prepareToUpdateIdle(rect, occlusion);
   }
 
   bool needsIdlePaint(const IntRect& rect) {
@@ -188,8 +213,8 @@ class FakeTiledLayerChromium : public TiledLayerChromium {
 
   virtual TextureManager* textureManager() const { return m_textureManager; }
 
-  virtual void paintContentsIfDirty(const Region& occludedScreenSpace) {
-    prepareToUpdate(visibleLayerRect(), occludedScreenSpace);
+  virtual void paintContentsIfDirty(const CCOcclusionTracker* occlusion) {
+    prepareToUpdate(visibleLayerRect(), occlusion);
   }
 
  private:
@@ -249,7 +274,6 @@ TEST(TiledLayerChromiumTest, pushDirtyTiles) {
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
   OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
-  Region noOcclusion;
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
@@ -257,7 +281,7 @@ TEST(TiledLayerChromiumTest, pushDirtyTiles) {
   // The tile size is 100x100, so this invalidates and then paints two tiles.
   layer->setBounds(IntSize(100, 200));
   layer->invalidateRect(IntRect(0, 0, 100, 200));
-  layer->prepareToUpdate(IntRect(0, 0, 100, 200), noOcclusion);
+  layer->prepareToUpdate(IntRect(0, 0, 100, 200), 0);
   layer->updateCompositorResources(0, updater);
   layer->pushPropertiesTo(layerImpl.get());
 
@@ -270,7 +294,7 @@ TEST(TiledLayerChromiumTest, pushDirtyTiles) {
   // Invalidates both tiles...
   layer->invalidateRect(IntRect(0, 0, 100, 200));
   // ....but then only update one of them.
-  layer->prepareToUpdate(IntRect(0, 0, 100, 100), noOcclusion);
+  layer->prepareToUpdate(IntRect(0, 0, 100, 100), 0);
   layer->updateCompositorResources(0, updater);
   layer->pushPropertiesTo(layerImpl.get());
 
@@ -287,15 +311,19 @@ TEST(TiledLayerChromiumTest, pushOccludedDirtyTiles) {
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
   OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
-  Region noOcclusion;
+  TestCCOcclusionTracker occluded;
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
 
   // The tile size is 100x100, so this invalidates and then paints two tiles.
   layer->setBounds(IntSize(100, 200));
+  layer->setDrawTransform(TransformationMatrix(1, 0, 0, 1,
+                                               layer->bounds().width() / 2.0,
+                                               layer->bounds().height() / 2.0));
+  layer->setVisibleLayerRect(IntRect(0, 0, 100, 200));
   layer->invalidateRect(IntRect(0, 0, 100, 200));
-  layer->prepareToUpdate(IntRect(0, 0, 100, 200), noOcclusion);
+  layer->prepareToUpdate(IntRect(0, 0, 100, 200), &occluded);
   layer->updateCompositorResources(0, updater);
   layer->pushPropertiesTo(layerImpl.get());
 
@@ -308,8 +336,8 @@ TEST(TiledLayerChromiumTest, pushOccludedDirtyTiles) {
   // Invalidates part of the top tile...
   layer->invalidateRect(IntRect(0, 0, 50, 50));
   // ....but the area is occluded.
-  Region occlusion(IntRect(0, 0, 50, 50));
-  layer->prepareToUpdate(IntRect(0, 0, 100, 100), occlusion);
+  occluded.setOcclusion(IntRect(0, 0, 50, 50));
+  layer->prepareToUpdate(IntRect(0, 0, 100, 100), &occluded);
   layer->updateCompositorResources(0, updater);
   layer->pushPropertiesTo(layerImpl.get());
 
@@ -335,13 +363,12 @@ TEST(TiledLayerChromiumTest, pushIdlePaintTiles) {
   IntSize contentBounds(500, 500);
   IntRect contentRect(IntPoint::zero(), contentBounds);
   IntRect visibleRect(200, 200, 100, 100);
-  Region noOcclusion;
 
   // This invalidates 25 tiles and then paints one visible tile.
   layer->setBounds(contentBounds);
   layer->setVisibleLayerRect(visibleRect);
   layer->invalidateRect(contentRect);
-  layer->prepareToUpdate(visibleRect, noOcclusion);
+  layer->prepareToUpdate(visibleRect, 0);
 
   // We should need idle-painting for 3x3 tiles in the center.
   EXPECT_TRUE(layer->needsIdlePaint(visibleRect));
@@ -356,9 +383,9 @@ TEST(TiledLayerChromiumTest, pushIdlePaintTiles) {
 
   // For the next four updates, we should detect we still need idle painting.
   for (int i = 0; i < 4; i++) {
-    layer->prepareToUpdate(visibleRect, noOcclusion);
+    layer->prepareToUpdate(visibleRect, 0);
     EXPECT_TRUE(layer->needsIdlePaint(visibleRect));
-    layer->prepareToUpdateIdle(visibleRect, noOcclusion);
+    layer->prepareToUpdateIdle(visibleRect, 0);
     layer->updateCompositorResources(0, updater);
     layer->pushPropertiesTo(layerImpl.get());
     textureManager->unprotectAllTextures();
@@ -390,7 +417,6 @@ TEST(TiledLayerChromiumTest, pushTilesMarkedDirtyDuringPaint) {
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
-  Region noOcclusion;
 
   // The tile size is 100x100, so this invalidates and then paints two tiles.
   // However, during the paint, we invalidate one of the tiles. This should
@@ -399,7 +425,7 @@ TEST(TiledLayerChromiumTest, pushTilesMarkedDirtyDuringPaint) {
   layer->invalidateRect(IntRect(0, 0, 100, 200));
   layer->fakeLayerTextureUpdater()->setRectToInvalidate(IntRect(0, 50, 100, 50),
                                                         layer.get());
-  layer->prepareToUpdate(IntRect(0, 0, 100, 200), noOcclusion);
+  layer->prepareToUpdate(IntRect(0, 0, 100, 200), 0);
   layer->updateCompositorResources(0, updater);
   layer->pushPropertiesTo(layerImpl.get());
 
@@ -423,19 +449,18 @@ TEST(TiledLayerChromiumTest, pushTilesLayerMarkedDirtyDuringPaintOnNextLayer) {
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
-  Region noOcclusion;
 
   layer1->setBounds(IntSize(100, 200));
   layer1->invalidateRect(IntRect(0, 0, 100, 200));
   layer2->setBounds(IntSize(100, 200));
   layer2->invalidateRect(IntRect(0, 0, 100, 200));
 
-  layer1->prepareToUpdate(IntRect(0, 0, 100, 200), noOcclusion);
+  layer1->prepareToUpdate(IntRect(0, 0, 100, 200), 0);
 
   // Invalidate a tile on layer1
   layer2->fakeLayerTextureUpdater()->setRectToInvalidate(
       IntRect(0, 50, 100, 50), layer1.get());
-  layer2->prepareToUpdate(IntRect(0, 0, 100, 200), noOcclusion);
+  layer2->prepareToUpdate(IntRect(0, 0, 100, 200), 0);
 
   layer1->updateCompositorResources(0, updater);
   layer2->updateCompositorResources(0, updater);
@@ -466,7 +491,6 @@ TEST(TiledLayerChromiumTest,
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
-  Region noOcclusion;
 
   layer1->setBounds(IntSize(100, 200));
   layer1->invalidateRect(IntRect(0, 0, 100, 200));
@@ -476,9 +500,9 @@ TEST(TiledLayerChromiumTest,
   // Invalidate a tile on layer2
   layer1->fakeLayerTextureUpdater()->setRectToInvalidate(
       IntRect(0, 50, 100, 50), layer2.get());
-  layer1->prepareToUpdate(IntRect(0, 0, 100, 200), noOcclusion);
+  layer1->prepareToUpdate(IntRect(0, 0, 100, 200), 0);
 
-  layer2->prepareToUpdate(IntRect(0, 0, 100, 200), noOcclusion);
+  layer2->prepareToUpdate(IntRect(0, 0, 100, 200), 0);
 
   layer1->updateCompositorResources(0, updater);
   layer2->updateCompositorResources(0, updater);
@@ -499,7 +523,6 @@ TEST(TiledLayerChromiumTest, idlePaintOutOfMemory) {
   IntSize contentBounds(300, 300);
   IntRect contentRect(IntPoint::zero(), contentBounds);
   IntRect visibleRect(100, 100, 100, 100);
-  Region noOcclusion;
 
   // We have enough memory for only the visible rect, so we will run out of
   // memory in first idle paint.
@@ -519,7 +542,7 @@ TEST(TiledLayerChromiumTest, idlePaintOutOfMemory) {
   layer->setBounds(contentBounds);
   layer->setVisibleLayerRect(visibleRect);
   layer->invalidateRect(contentRect);
-  layer->prepareToUpdate(visibleRect, noOcclusion);
+  layer->prepareToUpdate(visibleRect, 0);
 
   // We should need idle-painting for 3x3 tiles surounding visible tile.
   EXPECT_TRUE(layer->needsIdlePaint(visibleRect));
@@ -531,8 +554,8 @@ TEST(TiledLayerChromiumTest, idlePaintOutOfMemory) {
   EXPECT_TRUE(layerImpl->hasTileAt(1, 1));
 
   textureManager->unprotectAllTextures();
-  layer->prepareToUpdate(visibleRect, noOcclusion);
-  layer->prepareToUpdateIdle(visibleRect, noOcclusion);
+  layer->prepareToUpdate(visibleRect, 0);
+  layer->prepareToUpdateIdle(visibleRect, 0);
 
   // We shouldn't signal we need another idle paint after we run out of memory.
   EXPECT_FALSE(layer->needsIdlePaint(visibleRect));
@@ -548,7 +571,6 @@ TEST(TiledLayerChromiumTest, invalidateFromPrepare) {
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
   OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
-  Region noOcclusion;
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
@@ -556,7 +578,7 @@ TEST(TiledLayerChromiumTest, invalidateFromPrepare) {
   // The tile size is 100x100, so this invalidates and then paints two tiles.
   layer->setBounds(IntSize(100, 200));
   layer->invalidateRect(IntRect(0, 0, 100, 200));
-  layer->prepareToUpdate(IntRect(0, 0, 100, 200), noOcclusion);
+  layer->prepareToUpdate(IntRect(0, 0, 100, 200), 0);
   layer->updateCompositorResources(0, updater);
   layer->pushPropertiesTo(layerImpl.get());
 
@@ -570,7 +592,7 @@ TEST(TiledLayerChromiumTest, invalidateFromPrepare) {
   // Invoke prepareToUpdate again. As the layer is valid prepareToUpdate
   // shouldn't be invoked on
   // the LayerTextureUpdater.
-  layer->prepareToUpdate(IntRect(0, 0, 100, 200), noOcclusion);
+  layer->prepareToUpdate(IntRect(0, 0, 100, 200), 0);
   EXPECT_EQ(0, layer->fakeLayerTextureUpdater()->prepareCount());
 
   layer->invalidateRect(IntRect(0, 0, 50, 50));
@@ -579,11 +601,11 @@ TEST(TiledLayerChromiumTest, invalidateFromPrepare) {
   layer->fakeLayerTextureUpdater()->setRectToInvalidate(IntRect(25, 25, 50, 50),
                                                         layer.get());
   layer->fakeLayerTextureUpdater()->clearPrepareCount();
-  layer->prepareToUpdate(IntRect(0, 0, 100, 200), noOcclusion);
+  layer->prepareToUpdate(IntRect(0, 0, 100, 200), 0);
   EXPECT_EQ(1, layer->fakeLayerTextureUpdater()->prepareCount());
   layer->fakeLayerTextureUpdater()->clearPrepareCount();
   // The layer should still be invalid as prepareToUpdate invoked invalidate.
-  layer->prepareToUpdate(IntRect(0, 0, 100, 200), noOcclusion);
+  layer->prepareToUpdate(IntRect(0, 0, 100, 200), 0);
   EXPECT_EQ(1, layer->fakeLayerTextureUpdater()->prepareCount());
 }
 
@@ -595,7 +617,6 @@ TEST(TiledLayerChromiumTest, verifyUpdateRectWhenContentBoundsAreScaled) {
       TextureManager::create(4 * 1024 * 1024, 2 * 1024 * 1024, 1024);
   RefPtr<FakeTiledLayerWithScaledBounds> layer =
       adoptRef(new FakeTiledLayerWithScaledBounds(textureManager.get()));
-  Region noOcclusion;
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
@@ -611,14 +632,14 @@ TEST(TiledLayerChromiumTest, verifyUpdateRectWhenContentBoundsAreScaled) {
   // boundaries of the layer.
   // However, it should still be in layer space, not content space.
   layer->invalidateRect(contentBounds);
-  layer->prepareToUpdate(contentBounds, noOcclusion);
+  layer->prepareToUpdate(contentBounds, 0);
   layer->updateCompositorResources(0, updater);
   EXPECT_FLOAT_RECT_EQ(FloatRect(0, 0, 300, 300 * 0.8), layer->updateRect());
 
   // After the tiles are updated once, another invalidate only needs to update
   // the bounds of the layer.
   layer->invalidateRect(contentBounds);
-  layer->prepareToUpdate(contentBounds, noOcclusion);
+  layer->prepareToUpdate(contentBounds, 0);
   layer->updateCompositorResources(0, updater);
   EXPECT_FLOAT_RECT_EQ(FloatRect(layerBounds), layer->updateRect());
 
@@ -626,7 +647,7 @@ TEST(TiledLayerChromiumTest, verifyUpdateRectWhenContentBoundsAreScaled) {
   // space, not content space.
   IntRect partialDamage(30, 100, 10, 10);
   layer->invalidateRect(partialDamage);
-  layer->prepareToUpdate(contentBounds, noOcclusion);
+  layer->prepareToUpdate(contentBounds, 0);
   layer->updateCompositorResources(0, updater);
   EXPECT_FLOAT_RECT_EQ(FloatRect(45, 80, 15, 8), layer->updateRect());
 }
@@ -641,7 +662,6 @@ TEST(TiledLayerChromiumTest, verifyInvalidationWhenContentsScaleChanges) {
 
   FakeTextureAllocator textureAllocator;
   CCTextureUpdater updater(&textureAllocator);
-  Region noOcclusion;
 
   // Create a layer with one tile.
   layer->setBounds(IntSize(100, 100));
@@ -652,7 +672,7 @@ TEST(TiledLayerChromiumTest, verifyInvalidationWhenContentsScaleChanges) {
                        layer->lastNeedsDisplayRect());
 
   // Push the tiles to the impl side and check that there is exactly one.
-  layer->prepareToUpdate(IntRect(0, 0, 100, 100), noOcclusion);
+  layer->prepareToUpdate(IntRect(0, 0, 100, 100), 0);
   layer->updateCompositorResources(0, updater);
   layer->pushPropertiesTo(layerImpl.get());
   EXPECT_TRUE(layerImpl->hasTileAt(0, 0));
@@ -668,7 +688,7 @@ TEST(TiledLayerChromiumTest, verifyInvalidationWhenContentsScaleChanges) {
                        layer->lastNeedsDisplayRect());
 
   // The impl side should get 2x2 tiles now.
-  layer->prepareToUpdate(IntRect(0, 0, 200, 200), noOcclusion);
+  layer->prepareToUpdate(IntRect(0, 0, 200, 200), 0);
   layer->updateCompositorResources(0, updater);
   layer->pushPropertiesTo(layerImpl.get());
   EXPECT_TRUE(layerImpl->hasTileAt(0, 0));
@@ -680,7 +700,7 @@ TEST(TiledLayerChromiumTest, verifyInvalidationWhenContentsScaleChanges) {
   // gone now from the
   // impl side.
   layer->setNeedsDisplay();
-  layer->prepareToUpdate(IntRect(0, 0, 0, 0), noOcclusion);
+  layer->prepareToUpdate(IntRect(1, 0, 0, 1), 0);
   layer->updateCompositorResources(0, updater);
   layer->pushPropertiesTo(layerImpl.get());
   EXPECT_FALSE(layerImpl->hasTileAt(0, 0));
@@ -754,11 +774,10 @@ TEST(TiledLayerChromiumTest, resizeToSmaller) {
       TextureManager::create(60 * 1024 * 1024, 60 * 1024 * 1024, 1024);
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
-  Region noOcclusion;
 
   layer->setBounds(IntSize(700, 700));
   layer->invalidateRect(IntRect(0, 0, 700, 700));
-  layer->prepareToUpdate(IntRect(0, 0, 700, 700), noOcclusion);
+  layer->prepareToUpdate(IntRect(0, 0, 700, 700), 0);
 
   layer->setBounds(IntSize(200, 200));
   layer->invalidateRect(IntRect(0, 0, 200, 200));
@@ -845,13 +864,12 @@ TEST(TiledLayerChromiumTest, tilesPaintedWithoutOcclusion) {
       TextureManager::create(4 * 1024 * 1024, 2 * 1024 * 1024, 1024);
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
-  Region occluded;
 
   // The tile size is 100x100, so this invalidates and then paints two tiles.
   layer->setBounds(IntSize(100, 200));
 
   layer->invalidateRect(IntRect(0, 0, 100, 200));
-  layer->prepareToUpdate(IntRect(0, 0, 100, 200), occluded);
+  layer->prepareToUpdate(IntRect(0, 0, 100, 200), 0);
   EXPECT_EQ(2, layer->fakeLayerTextureUpdater()->prepareRectCount());
 }
 
@@ -860,30 +878,33 @@ TEST(TiledLayerChromiumTest, tilesPaintedWithOcclusion) {
       TextureManager::create(4 * 1024 * 1024, 2 * 1024 * 1024, 1024);
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
-  Region occluded;
+  TestCCOcclusionTracker occluded;
 
   // The tile size is 100x100.
 
   layer->setBounds(IntSize(600, 600));
+  layer->setDrawTransform(TransformationMatrix(1, 0, 0, 1,
+                                               layer->bounds().width() / 2.0,
+                                               layer->bounds().height() / 2.0));
 
-  occluded = IntRect(200, 200, 300, 100);
+  occluded.setOcclusion(IntRect(200, 200, 300, 100));
   layer->setVisibleLayerRect(IntRect(IntPoint(), layer->bounds()));
   layer->invalidateRect(IntRect(0, 0, 600, 600));
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
   EXPECT_EQ(36 - 3, layer->fakeLayerTextureUpdater()->prepareRectCount());
 
   layer->fakeLayerTextureUpdater()->clearPrepareRectCount();
 
-  occluded = IntRect(250, 200, 300, 100);
+  occluded.setOcclusion(IntRect(250, 200, 300, 100));
   layer->invalidateRect(IntRect(0, 0, 600, 600));
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
   EXPECT_EQ(36 - 2, layer->fakeLayerTextureUpdater()->prepareRectCount());
 
   layer->fakeLayerTextureUpdater()->clearPrepareRectCount();
 
-  occluded = IntRect(250, 250, 300, 100);
+  occluded.setOcclusion(IntRect(250, 250, 300, 100));
   layer->invalidateRect(IntRect(0, 0, 600, 600));
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
   EXPECT_EQ(36, layer->fakeLayerTextureUpdater()->prepareRectCount());
 }
 
@@ -892,39 +913,42 @@ TEST(TiledLayerChromiumTest, tilesPaintedWithOcclusionAndVisiblityConstraints) {
       TextureManager::create(4 * 1024 * 1024, 2 * 1024 * 1024, 1024);
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
-  Region occluded;
+  TestCCOcclusionTracker occluded;
 
   // The tile size is 100x100.
 
   layer->setBounds(IntSize(600, 600));
+  layer->setDrawTransform(TransformationMatrix(1, 0, 0, 1,
+                                               layer->bounds().width() / 2.0,
+                                               layer->bounds().height() / 2.0));
 
   // The partially occluded tiles (by the 150 occlusion height) are visible
   // beyond the occlusion, so not culled.
-  occluded = IntRect(200, 200, 300, 150);
+  occluded.setOcclusion(IntRect(200, 200, 300, 150));
   layer->setVisibleLayerRect(IntRect(0, 0, 600, 360));
   layer->invalidateRect(IntRect(0, 0, 600, 600));
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
-  EXPECT_EQ(36 - 3, layer->fakeLayerTextureUpdater()->prepareRectCount());
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
+  EXPECT_EQ(24 - 3, layer->fakeLayerTextureUpdater()->prepareRectCount());
 
   layer->fakeLayerTextureUpdater()->clearPrepareRectCount();
 
   // Now the visible region stops at the edge of the occlusion so the partly
   // visible tiles become fully occluded.
-  occluded = IntRect(200, 200, 300, 150);
+  occluded.setOcclusion(IntRect(200, 200, 300, 150));
   layer->setVisibleLayerRect(IntRect(0, 0, 600, 350));
   layer->invalidateRect(IntRect(0, 0, 600, 600));
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
-  EXPECT_EQ(36 - 6, layer->fakeLayerTextureUpdater()->prepareRectCount());
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
+  EXPECT_EQ(24 - 6, layer->fakeLayerTextureUpdater()->prepareRectCount());
 
   layer->fakeLayerTextureUpdater()->clearPrepareRectCount();
 
   // Now the visible region is even smaller than the occlusion, it should have
   // the same result.
-  occluded = IntRect(200, 200, 300, 150);
+  occluded.setOcclusion(IntRect(200, 200, 300, 150));
   layer->setVisibleLayerRect(IntRect(0, 0, 600, 340));
   layer->invalidateRect(IntRect(0, 0, 600, 600));
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
-  EXPECT_EQ(36 - 6, layer->fakeLayerTextureUpdater()->prepareRectCount());
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
+  EXPECT_EQ(24 - 6, layer->fakeLayerTextureUpdater()->prepareRectCount());
 }
 
 TEST(TiledLayerChromiumTest, tilesNotPaintedWithoutInvalidation) {
@@ -932,22 +956,25 @@ TEST(TiledLayerChromiumTest, tilesNotPaintedWithoutInvalidation) {
       TextureManager::create(4 * 1024 * 1024, 2 * 1024 * 1024, 1024);
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
-  Region occluded;
+  TestCCOcclusionTracker occluded;
 
   // The tile size is 100x100.
 
   layer->setBounds(IntSize(600, 600));
+  layer->setDrawTransform(TransformationMatrix(1, 0, 0, 1,
+                                               layer->bounds().width() / 2.0,
+                                               layer->bounds().height() / 2.0));
 
-  occluded = IntRect(200, 200, 300, 100);
+  occluded.setOcclusion(IntRect(200, 200, 300, 100));
   layer->setVisibleLayerRect(IntRect(0, 0, 600, 600));
   layer->invalidateRect(IntRect(0, 0, 600, 600));
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
   EXPECT_EQ(36 - 3, layer->fakeLayerTextureUpdater()->prepareRectCount());
 
   layer->fakeLayerTextureUpdater()->clearPrepareRectCount();
 
   // Repaint without marking it dirty.
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
   EXPECT_EQ(0, layer->fakeLayerTextureUpdater()->prepareRectCount());
 }
 
@@ -956,7 +983,7 @@ TEST(TiledLayerChromiumTest, tilesPaintedWithOcclusionAndTransforms) {
       TextureManager::create(4 * 1024 * 1024, 2 * 1024 * 1024, 1024);
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
-  Region occluded;
+  TestCCOcclusionTracker occluded;
 
   // The tile size is 100x100.
 
@@ -967,11 +994,15 @@ TEST(TiledLayerChromiumTest, tilesPaintedWithOcclusionAndTransforms) {
   TransformationMatrix screenTransform;
   screenTransform.scale(0.5);
   layer->setScreenSpaceTransform(screenTransform);
+  layer->setDrawTransform(screenTransform *
+                          TransformationMatrix(1, 0, 0, 1,
+                                               layer->bounds().width() / 2.0,
+                                               layer->bounds().height() / 2.0));
 
-  occluded = IntRect(100, 100, 150, 50);
+  occluded.setOcclusion(IntRect(100, 100, 150, 50));
   layer->setVisibleLayerRect(IntRect(IntPoint(), layer->bounds()));
   layer->invalidateRect(IntRect(0, 0, 600, 600));
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
   EXPECT_EQ(36 - 3, layer->fakeLayerTextureUpdater()->prepareRectCount());
 }
 
@@ -980,7 +1011,7 @@ TEST(TiledLayerChromiumTest, tilesPaintedWithOcclusionAndScaling) {
       TextureManager::create(4 * 1024 * 1024, 2 * 1024 * 1024, 1024);
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
-  Region occluded;
+  TestCCOcclusionTracker occluded;
 
   // The tile size is 100x100.
 
@@ -989,11 +1020,14 @@ TEST(TiledLayerChromiumTest, tilesPaintedWithOcclusionAndScaling) {
   // pixels, which means none should be occluded.
   layer->setContentsScale(0.5);
   layer->setBounds(IntSize(600, 600));
+  layer->setDrawTransform(TransformationMatrix(1, 0, 0, 1,
+                                               layer->bounds().width() / 2.0,
+                                               layer->bounds().height() / 2.0));
 
-  occluded = IntRect(200, 200, 300, 100);
+  occluded.setOcclusion(IntRect(200, 200, 300, 100));
   layer->setVisibleLayerRect(IntRect(IntPoint(), layer->bounds()));
   layer->invalidateRect(IntRect(0, 0, 600, 600));
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
   // The content is half the size of the layer (so the number of tiles is
   // fewer).
   // In this case, the content is 300x300, and since the tile size is 100, the
@@ -1005,10 +1039,10 @@ TEST(TiledLayerChromiumTest, tilesPaintedWithOcclusionAndScaling) {
   // This makes sure the painting works when the content space is scaled to
   // a different layer space. In this case the occluded region catches the
   // blown up tiles.
-  occluded = IntRect(200, 200, 300, 200);
+  occluded.setOcclusion(IntRect(200, 200, 300, 200));
   layer->setVisibleLayerRect(IntRect(IntPoint(), layer->bounds()));
   layer->invalidateRect(IntRect(0, 0, 600, 600));
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
   EXPECT_EQ(9 - 1, layer->fakeLayerTextureUpdater()->prepareRectCount());
 
   layer->fakeLayerTextureUpdater()->clearPrepareRectCount();
@@ -1017,11 +1051,15 @@ TEST(TiledLayerChromiumTest, tilesPaintedWithOcclusionAndScaling) {
   TransformationMatrix screenTransform;
   screenTransform.scale(0.5);
   layer->setScreenSpaceTransform(screenTransform);
+  layer->setDrawTransform(screenTransform *
+                          TransformationMatrix(1, 0, 0, 1,
+                                               layer->bounds().width() / 2.0,
+                                               layer->bounds().height() / 2.0));
 
-  occluded = IntRect(100, 100, 150, 100);
+  occluded.setOcclusion(IntRect(100, 100, 150, 100));
   layer->setVisibleLayerRect(IntRect(IntPoint(), layer->bounds()));
   layer->invalidateRect(IntRect(0, 0, 600, 600));
-  layer->prepareToUpdate(IntRect(0, 0, 600, 600), occluded);
+  layer->prepareToUpdate(IntRect(0, 0, 600, 600), &occluded);
   EXPECT_EQ(9 - 1, layer->fakeLayerTextureUpdater()->prepareRectCount());
 }
 
@@ -1036,7 +1074,6 @@ TEST(TiledLayerChromiumTest, opaqueContentsRegion) {
 
   IntRect opaquePaintRect;
   Region opaqueContents;
-  Region noOcclusion;
 
   IntRect contentBounds = IntRect(0, 0, 100, 200);
   IntRect visibleBounds = IntRect(0, 0, 100, 150);
@@ -1049,7 +1086,7 @@ TEST(TiledLayerChromiumTest, opaqueContentsRegion) {
   // should be empty.
   layer->fakeLayerTextureUpdater()->setOpaquePaintRect(opaquePaintRect);
   layer->invalidateRect(contentBounds);
-  layer->prepareToUpdate(contentBounds, noOcclusion);
+  layer->prepareToUpdate(contentBounds, 0);
   opaqueContents = layer->opaqueContentsRegion();
   EXPECT_TRUE(opaqueContents.isEmpty());
 
@@ -1058,7 +1095,7 @@ TEST(TiledLayerChromiumTest, opaqueContentsRegion) {
   opaquePaintRect = IntRect(10, 10, 90, 190);
   layer->fakeLayerTextureUpdater()->setOpaquePaintRect(opaquePaintRect);
   layer->invalidateRect(contentBounds);
-  layer->prepareToUpdate(contentBounds, noOcclusion);
+  layer->prepareToUpdate(contentBounds, 0);
   opaqueContents = layer->opaqueContentsRegion();
   EXPECT_EQ_RECT(intersection(opaquePaintRect, visibleBounds),
                  opaqueContents.bounds());
@@ -1066,7 +1103,7 @@ TEST(TiledLayerChromiumTest, opaqueContentsRegion) {
 
   // If we paint again without invalidating, the same stuff should be opaque.
   layer->fakeLayerTextureUpdater()->setOpaquePaintRect(IntRect());
-  layer->prepareToUpdate(contentBounds, noOcclusion);
+  layer->prepareToUpdate(contentBounds, 0);
   opaqueContents = layer->opaqueContentsRegion();
   EXPECT_EQ_RECT(intersection(opaquePaintRect, visibleBounds),
                  opaqueContents.bounds());
@@ -1077,7 +1114,7 @@ TEST(TiledLayerChromiumTest, opaqueContentsRegion) {
   // not be affected.
   layer->fakeLayerTextureUpdater()->setOpaquePaintRect(IntRect());
   layer->invalidateRect(IntRect(0, 0, 1, 1));
-  layer->prepareToUpdate(contentBounds, noOcclusion);
+  layer->prepareToUpdate(contentBounds, 0);
   opaqueContents = layer->opaqueContentsRegion();
   EXPECT_EQ_RECT(intersection(opaquePaintRect, visibleBounds),
                  opaqueContents.bounds());
@@ -1088,7 +1125,7 @@ TEST(TiledLayerChromiumTest, opaqueContentsRegion) {
   // not be affected.
   layer->fakeLayerTextureUpdater()->setOpaquePaintRect(IntRect());
   layer->invalidateRect(IntRect(10, 10, 1, 1));
-  layer->prepareToUpdate(contentBounds, noOcclusion);
+  layer->prepareToUpdate(contentBounds, 0);
   opaqueContents = layer->opaqueContentsRegion();
   EXPECT_EQ_RECT(intersection(IntRect(10, 100, 90, 100), visibleBounds),
                  opaqueContents.bounds());
