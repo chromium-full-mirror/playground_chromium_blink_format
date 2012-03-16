@@ -329,7 +329,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
 #if ENABLE(GC_VALIDATION)
   bool isInitializingObject() const;
-  void setInitializingObject(bool);
+  void setInitializingObjectClass(const ClassInfo*);
 #endif
 
 #if CPU(X86) && ENABLE(JIT)
@@ -369,7 +369,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   bool m_canUseJIT;
 #endif
 #if ENABLE(GC_VALIDATION)
-  bool m_isInitializingObject;
+  const ClassInfo* m_initializingObjectClass;
 #endif
   bool m_inDefineOwnProperty;
 
@@ -386,11 +386,12 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
 #if ENABLE(GC_VALIDATION)
 inline bool JSGlobalData::isInitializingObject() const {
-  return m_isInitializingObject;
+  return !!m_initializingObjectClass;
 }
 
-inline void JSGlobalData::setInitializingObject(bool initializingObject) {
-  m_isInitializingObject = initializingObject;
+inline void JSGlobalData::setInitializingObjectClass(
+    const ClassInfo* initializingObjectClass) {
+  m_initializingObjectClass = initializingObjectClass;
 }
 #endif
 

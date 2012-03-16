@@ -471,7 +471,7 @@ inline void JSCell::finishCreation(JSGlobalData& globalData,
                                    CreatingEarlyCellTag) {
 #if ENABLE(GC_VALIDATION)
   ASSERT(globalData.isInitializingObject());
-  globalData.setInitializingObject(false);
+  globalData.setInitializingObjectClass(0);
   if (structure)
 #endif
     m_structure.setEarlyValue(globalData, this, structure);
