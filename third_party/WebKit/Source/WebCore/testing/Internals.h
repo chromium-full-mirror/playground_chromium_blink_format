@@ -169,6 +169,14 @@ class Internals : public RefCounted<Internals>,
 
   InternalSettings* settings() const { return m_settings.get(); }
 
+  void setBatteryStatus(Document*,
+                        const String& eventType,
+                        bool charging,
+                        double chargingTime,
+                        double dischargingTime,
+                        double level,
+                        ExceptionCode&);
+
  private:
   explicit Internals(Document*);
   DocumentMarker* markerAt(Node*,
