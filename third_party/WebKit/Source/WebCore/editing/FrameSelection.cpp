@@ -1431,7 +1431,10 @@ bool FrameSelection::recomputeCaretRect() {
   if (oldAbsCaretBounds == m_absCaretBounds)
     return false;
 
+#if ENABLE(TEXT_CARET)
   LayoutRect oldAbsoluteCaretRepaintBounds = m_absoluteCaretRepaintBounds;
+#endif
+
   // We believe that we need to inflate the local rect before transforming it to
   // obtain the repaint bounds.
   m_absoluteCaretRepaintBounds =
