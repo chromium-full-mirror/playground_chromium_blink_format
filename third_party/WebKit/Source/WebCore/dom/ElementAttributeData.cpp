@@ -112,7 +112,7 @@ void ElementAttributeData::addAttribute(
     attr->m_element = element;
 
   if (element && inUpdateStyleAttribute == NotInUpdateStyleAttribute)
-    element->didModifyAttribute(attribute.get());
+    element->didAddAttribute(attribute.get());
 }
 
 void ElementAttributeData::removeAttribute(
