@@ -1497,6 +1497,10 @@ void RenderObject::repaintRectangle(const LayoutRect& r, bool immediate) {
                         immediate);
 }
 
+IntRect RenderObject::pixelSnappedAbsoluteClippedOverflowRect() const {
+  return pixelSnappedIntRect(absoluteClippedOverflowRect());
+}
+
 bool RenderObject::repaintAfterLayoutIfNeeded(
     RenderBoxModelObject* repaintContainer,
     const LayoutRect& oldBounds,
@@ -1602,24 +1606,24 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
     LayoutUnit shadowRight;
     style()->getBoxShadowHorizontalExtent(shadowLeft, shadowRight);
 
-    LayoutUnit borderRight =
-        isBox() ? toRenderBox(this)->borderRight() : zeroLayoutUnit;
+    int borderRight = isBox() ? toRenderBox(this)->borderRight() : 0;
     LayoutUnit boxWidth = isBox() ? toRenderBox(this)->width() : zeroLayoutUnit;
     LayoutUnit borderWidth =
         max<LayoutUnit>(
             -outlineStyle->outlineOffset(),
-            max(borderRight,
+            max<LayoutUnit>(
+                borderRight,
                 max<LayoutUnit>(
                     style()->borderTopRightRadius().width().calcValue(boxWidth),
                     style()->borderBottomRightRadius().width().calcValue(
                         boxWidth)))) +
-        max(ow, shadowRight);
+        max<LayoutUnit>(ow, shadowRight);
     LayoutRect rightRect(newOutlineBox.x() +
                              min(newOutlineBox.width(), oldOutlineBox.width()) -
                              borderWidth,
                          newOutlineBox.y(), width + borderWidth,
                          max(newOutlineBox.height(), oldOutlineBox.height()));
-    LayoutUnit right = min(newBounds.maxX(), oldBounds.maxX());
+    LayoutUnit right = min<LayoutUnit>(newBounds.maxX(), oldBounds.maxX());
     if (rightRect.x() < right) {
       rightRect.setWidth(min(rightRect.width(), right - rightRect.x()));
       repaintUsingContainer(repaintContainer, rightRect);
@@ -1631,20 +1635,20 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
     LayoutUnit shadowBottom;
     style()->getBoxShadowVerticalExtent(shadowTop, shadowBottom);
 
-    LayoutUnit borderBottom =
-        isBox() ? toRenderBox(this)->borderBottom() : zeroLayoutUnit;
+    int borderBottom = isBox() ? toRenderBox(this)->borderBottom() : 0;
     LayoutUnit boxHeight =
         isBox() ? toRenderBox(this)->height() : zeroLayoutUnit;
     LayoutUnit borderHeight =
         max<LayoutUnit>(
             -outlineStyle->outlineOffset(),
-            max(borderBottom,
+            max<LayoutUnit>(
+                borderBottom,
                 max<LayoutUnit>(
                     style()->borderBottomLeftRadius().height().calcValue(
                         boxHeight),
                     style()->borderBottomRightRadius().height().calcValue(
                         boxHeight)))) +
-        max(ow, shadowBottom);
+        max<LayoutUnit>(ow, shadowBottom);
     LayoutRect bottomRect(
         newOutlineBox.x(),
         min(newOutlineBox.maxY(), oldOutlineBox.maxY()) - borderHeight,
@@ -2991,7 +2995,7 @@ int RenderObject::nextOffset(int current) const {
 }
 
 void RenderObject::adjustRectForOutlineAndShadow(LayoutRect& rect) const {
-  LayoutUnit outlineSize = outlineStyleForRepaint()->outlineSize();
+  int outlineSize = outlineStyleForRepaint()->outlineSize();
   if (const ShadowData* boxShadow = style()->boxShadow()) {
     boxShadow->adjustRectForShadow(rect, outlineSize);
     return;

@@ -30,6 +30,7 @@
 #include "CachedImage.h"
 #include "Document.h"
 #include "Element.h"
+#include "FractionalLayoutUnit.h"
 #include "FloatQuad.h"
 #include "LayoutTypes.h"
 #include "PaintPhase.h"
@@ -875,6 +876,7 @@ class RenderObject : public CachedImageClient {
   LayoutRect absoluteClippedOverflowRect() const {
     return clippedOverflowRectForRepaint(0);
   }
+  IntRect pixelSnappedAbsoluteClippedOverflowRect() const;
   virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;
   virtual LayoutRect rectWithOutlineForRepaint(
@@ -1369,6 +1371,11 @@ inline void makeMatrixRenderable(TransformationMatrix& matrix,
 
 inline int adjustForAbsoluteZoom(int value, RenderObject* renderer) {
   return adjustForAbsoluteZoom(value, renderer->style());
+}
+
+inline int adjustForAbsoluteZoom(FractionalLayoutUnit value,
+                                 RenderObject* renderer) {
+  return adjustForAbsoluteZoom(value.floor(), renderer->style());
 }
 
 inline void adjustFloatQuadForAbsoluteZoom(FloatQuad& quad,
