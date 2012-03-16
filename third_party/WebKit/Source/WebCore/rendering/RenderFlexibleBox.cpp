@@ -582,8 +582,7 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
     LayoutUnit mainAxisExtent = hasOrthogonalFlow(child)
                                     ? child->logicalHeight()
                                     : child->maxPreferredLogicalWidth();
-    return mainAxisExtent - mainAxisBorderAndPaddingExtentForChild(child) -
-           mainAxisScrollbarExtentForChild(child);
+    return mainAxisExtent - mainAxisBorderAndPaddingExtentForChild(child);
   }
   return mainAxisLength.calcMinValue(mainAxisContentExtent());
 }
