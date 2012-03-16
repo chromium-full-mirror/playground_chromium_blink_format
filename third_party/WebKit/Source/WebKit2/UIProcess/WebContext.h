@@ -288,6 +288,7 @@ class WebContext : public APIObject {
                                 uint64_t& changeCount);
   void getPasteboardUniqueName(String& pasteboardName);
   void getPasteboardColor(const String& pasteboardName, WebCore::Color&);
+  void getPasteboardURL(const String& pasteboardName, WTF::String&);
   void addPasteboardTypes(const String& pasteboardName,
                           const Vector<String>& pasteboardTypes);
   void setPasteboardTypes(const String& pasteboardName,

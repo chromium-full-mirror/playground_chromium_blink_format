@@ -84,6 +84,7 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
   virtual int changeCount(const String& pasteboardName) OVERRIDE;
   virtual String uniqueName() OVERRIDE;
   virtual WebCore::Color color(const String& pasteboardName) OVERRIDE;
+  virtual WebCore::KURL url(const String& pasteboardName) OVERRIDE;
 
   virtual void copy(const String& fromPasteboard,
                     const String& toPasteboard) OVERRIDE;
