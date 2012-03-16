@@ -543,9 +543,9 @@ void RenderObjectChildList::updateBeforeAfterContent(
   // identical to the new content data we want to build render objects for, then
   // we nuke all
   // of the old generated content.
-  if (oldContentPresent &&
-      (!newContentWanted ||
-       Node::diff(child->style(), pseudoElementStyle) == Node::Detach)) {
+  if (oldContentPresent && (!newContentWanted ||
+                            Node::diff(child->style(), pseudoElementStyle,
+                                       owner->document()) == Node::Detach)) {
     // Nuke the child.
     if (child->style()->styleType() == type) {
       oldContentPresent = false;
