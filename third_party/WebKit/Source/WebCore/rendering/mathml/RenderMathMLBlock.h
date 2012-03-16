@@ -64,6 +64,11 @@ class RenderMathMLBlock : public RenderBlock {
   virtual void paint(PaintInfo&, const LayoutPoint&);
 #endif
 
+  // Create a new RenderBlock, with a new style inheriting from this->style().
+  // FIXME: Create a true anonymous block, like
+  // RenderBlock::createAnonymousBlock().
+  RenderMathMLBlock* createAlmostAnonymousBlock(EDisplay = BLOCK);
+
  protected:
   static LayoutUnit getBoxModelObjectHeight(const RenderObject* object) {
     if (object && object->isBoxModelObject()) {
@@ -81,7 +86,6 @@ class RenderMathMLBlock : public RenderBlock {
 
     return 0;
   }
-  virtual PassRefPtr<RenderStyle> createBlockStyle();
 
  private:
   virtual const char* renderName() const {

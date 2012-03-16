@@ -53,7 +53,7 @@ class RenderMathMLSubSup : public RenderMathMLBlock {
 
   enum SubSupType { Sub, Sup, SubSup };
   SubSupType m_kind;
-  RenderBlock* m_scripts;
+  RenderMathMLBlock* m_scripts;
 };
 }
 
