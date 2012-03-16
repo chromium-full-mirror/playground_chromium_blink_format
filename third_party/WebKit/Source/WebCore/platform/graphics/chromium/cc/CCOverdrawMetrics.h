@@ -28,18 +28,25 @@
 #ifndef CCOverdrawMetrics_h
 #define CCOverdrawMetrics_h
 
+#include <wtf/PassOwnPtr.h>
+
 namespace WebCore {
 class IntRect;
 class TransformationMatrix;
 class CCLayerTreeHost;
 class CCLayerTreeHostImpl;
 
+// FIXME: compute overdraw metrics only occasionally, not every frame.
 class CCOverdrawMetrics {
  public:
-  CCOverdrawMetrics();
+  static PassOwnPtr<CCOverdrawMetrics> create() {
+    return adoptPtr(new CCOverdrawMetrics());
+  }
 
-  void didDraw(const TransformationMatrix& transformToTarget,
+  void didCull(const TransformationMatrix& transformToTarget,
                const IntRect& beforeCullRect,
+               const IntRect& afterCullRect);
+  void didDraw(const TransformationMatrix& transformToTarget,
                const IntRect& afterCullRect,
                const IntRect& opaqueRect);
 
@@ -52,7 +59,9 @@ class CCOverdrawMetrics {
   float pixelsCulled() const { return m_pixelsCulled; }
 
  private:
-  enum MetricsType { DRAWING, PAINTING };
+  CCOverdrawMetrics();
+
+  enum MetricsType { DRAWING, UPLOADING };
 
   template <typename LayerTreeHostType>
   void recordMetricsInternal(MetricsType, const LayerTreeHostType*) const;

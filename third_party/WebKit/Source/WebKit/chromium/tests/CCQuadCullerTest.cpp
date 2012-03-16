@@ -93,9 +93,8 @@ static PassOwnPtr<CCTiledLayerImpl> makeLayer(
 
 static void appendQuads(CCQuadList& quadList,
                         CCTiledLayerImpl* layer,
-                        CCOcclusionTrackerImpl& occlusionTracker,
-                        CCOverdrawMetrics& overdraw) {
-  CCQuadCuller quadCuller(quadList, layer, &occlusionTracker, &overdraw);
+                        CCOcclusionTrackerImpl& occlusionTracker) {
+  CCQuadCuller quadCuller(quadList, layer, &occlusionTracker);
   OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState();
   layer->appendQuads(quadCuller, sharedQuadState.get());
 }
@@ -103,7 +102,6 @@ static void appendQuads(CCQuadList& quadList,
 #define DECLARE_AND_INITIALIZE_TEST_QUADS           \
   DebugScopedSetImplThread impl;                    \
   CCQuadList quadList;                              \
-  CCOverdrawMetrics overdraw;                       \
   TransformationMatrix childTransform;              \
   IntSize rootSize = IntSize(300, 300);             \
   IntRect rootRect = IntRect(IntPoint(), rootSize); \
@@ -119,12 +117,14 @@ TEST(CCQuadCullerTest, verifyNoCulling) {
       makeLayer(TransformationMatrix(), childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 13u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 130000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 0, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 130000,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 0, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullChildLinesUpTopLeft) {
@@ -136,13 +136,14 @@ TEST(CCQuadCullerTest, verifyCullChildLinesUpTopLeft) {
       makeLayer(TransformationMatrix(), childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 9u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 90000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 40000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 90000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 40000, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullWhenChildOpacityNotOne) {
@@ -154,13 +155,14 @@ TEST(CCQuadCullerTest, verifyCullWhenChildOpacityNotOne) {
       makeLayer(childTransform, childRect, 0.9, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 13u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 90000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 40000, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 0, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 90000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(),
+              40000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 0, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullWhenChildOpaqueFlagFalse) {
@@ -172,13 +174,14 @@ TEST(CCQuadCullerTest, verifyCullWhenChildOpaqueFlagFalse) {
       makeLayer(childTransform, childRect, 1.0, false, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 13u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 90000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 40000, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 0, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 90000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(),
+              40000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 0, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullCenterTileOnly) {
@@ -192,9 +195,9 @@ TEST(CCQuadCullerTest, verifyCullCenterTileOnly) {
       makeLayer(childTransform, childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 12u);
 
   IntRect quadVisibleRect1 = quadList[5].get()->quadVisibleRect();
@@ -212,9 +215,11 @@ TEST(CCQuadCullerTest, verifyCullCenterTileOnly) {
   EXPECT_EQ(quadVisibleRect6.height(), 50);
   EXPECT_EQ(quadVisibleRect6.y(), 250);
 
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 100000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 30000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 100000,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 30000, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullCenterTileNonIntegralSize1) {
@@ -237,14 +242,15 @@ TEST(CCQuadCullerTest, verifyCullCenterTileNonIntegralSize1) {
       makeLayer(childTransform, childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 2u);
 
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 20363, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 0, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 20363, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 0, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullCenterTileNonIntegralSize2) {
@@ -268,14 +274,15 @@ TEST(CCQuadCullerTest, verifyCullCenterTileNonIntegralSize2) {
       makeLayer(childTransform, childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 2u);
 
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 19643, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 0, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 19643, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 0, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullChildLinesUpBottomRight) {
@@ -289,13 +296,14 @@ TEST(CCQuadCullerTest, verifyCullChildLinesUpBottomRight) {
       makeLayer(childTransform, childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 9u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 90000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 40000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 90000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 40000, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullSubRegion) {
@@ -312,13 +320,14 @@ TEST(CCQuadCullerTest, verifyCullSubRegion) {
       makeLayer(childTransform, childRect, 1.0, false, childOpaqueRect);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 12u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 90000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 30000, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 10000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 90000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(),
+              30000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 10000, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullSubRegion2) {
@@ -335,13 +344,14 @@ TEST(CCQuadCullerTest, verifyCullSubRegion2) {
       makeLayer(childTransform, childRect, 1.0, false, childOpaqueRect);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 12u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 90000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 25000, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 15000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 90000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(),
+              25000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 15000, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullSubRegionCheckOvercull) {
@@ -358,13 +368,14 @@ TEST(CCQuadCullerTest, verifyCullSubRegionCheckOvercull) {
       makeLayer(childTransform, childRect, 1.0, false, childOpaqueRect);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 13u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 90000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 30000, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 10000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 90000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(),
+              30000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 10000, 1);
 }
 
 TEST(CCQuadCullerTest, verifyNonAxisAlignedQuadsDontOcclude) {
@@ -379,13 +390,15 @@ TEST(CCQuadCullerTest, verifyNonAxisAlignedQuadsDontOcclude) {
       makeLayer(childTransform, childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 13u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 130000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 0, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 130000,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 0, 1);
 }
 
 // This test requires some explanation: here we are rotating the quads to be
@@ -409,13 +422,15 @@ TEST(CCQuadCullerTest, verifyNonAxisAlignedQuadsSafelyCulled) {
       makeLayer(TransformationMatrix(), childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 12u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 100600, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 29400, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 100600,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 29400, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullOutsideScissorOverTile) {
@@ -427,13 +442,14 @@ TEST(CCQuadCullerTest, verifyCullOutsideScissorOverTile) {
       makeLayer(TransformationMatrix(), childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(200, 100, 100, 100));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 1u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 10000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 120000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 10000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 120000, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullOutsideScissorOverCulledTile) {
@@ -445,13 +461,14 @@ TEST(CCQuadCullerTest, verifyCullOutsideScissorOverCulledTile) {
       makeLayer(TransformationMatrix(), childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(100, 100, 100, 100));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 1u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 10000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 120000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 10000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 120000, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullOutsideScissorOverPartialTiles) {
@@ -463,13 +480,14 @@ TEST(CCQuadCullerTest, verifyCullOutsideScissorOverPartialTiles) {
       makeLayer(TransformationMatrix(), childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(50, 50, 200, 200));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 9u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 40000, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 90000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 40000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 90000, 1);
 }
 
 TEST(CCQuadCullerTest, verifyCullOutsideScissorOverNoTiles) {
@@ -481,13 +499,14 @@ TEST(CCQuadCullerTest, verifyCullOutsideScissorOverNoTiles) {
       makeLayer(TransformationMatrix(), childRect, 1.0, true, IntRect());
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(500, 500, 100, 100));
 
-  appendQuads(quadList, childLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, childLayer.get(), occlusionTracker);
   occlusionTracker.markOccludedBehindLayer(childLayer.get());
-  appendQuads(quadList, rootLayer.get(), occlusionTracker, overdraw);
+  appendQuads(quadList, rootLayer.get(), occlusionTracker);
   EXPECT_EQ(quadList.size(), 0u);
-  EXPECT_NEAR(overdraw.pixelsDrawnOpaque(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsDrawnTranslucent(), 0, 1);
-  EXPECT_NEAR(overdraw.pixelsCulled(), 130000, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnOpaque(), 0, 1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsDrawnTranslucent(), 0,
+              1);
+  EXPECT_NEAR(occlusionTracker.overdrawMetrics().pixelsCulled(), 130000, 1);
 }
 
 }  // namespace
