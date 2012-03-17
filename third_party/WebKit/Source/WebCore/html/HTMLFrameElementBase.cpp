@@ -203,7 +203,8 @@ void HTMLFrameElementBase::insertedIntoDocument() {
 
   if (m_remainsAliveOnRemovalFromTree) {
     updateOnReparenting();
-    setRemainsAliveOnRemovalFromTree(false);
+    m_remainsAliveOnRemovalFromTree = false;
+    m_checkInDocumentTimer.stop();
     return;
   }
   // DocumentFragments don't kick of any loads.
@@ -301,8 +302,10 @@ void HTMLFrameElementBase::setRemainsAliveOnRemovalFromTree(bool value) {
   // stopped and fires, it'll unload the frame.
   if (value)
     m_checkInDocumentTimer.startOneShot(0);
-  else
+  else {
     m_checkInDocumentTimer.stop();
+    willRemove();
+  }
 }
 
 void HTMLFrameElementBase::checkInDocumentTimerFired(
