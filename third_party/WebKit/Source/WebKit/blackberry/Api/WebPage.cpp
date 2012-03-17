@@ -531,6 +531,10 @@ void WebPagePrivate::init(const WebString& pageGroupName) {
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   m_page->windowScreenDidChange((PlatformDisplayID)0);
 #endif
+
+#if ENABLE(WEB_TIMING)
+  m_page->settings()->setMemoryInfoEnabled(true);
+#endif
 }
 
 void WebPagePrivate::load(const char* url,
