@@ -43,6 +43,7 @@ class RenderTableCol : public RenderBox {
 
   unsigned span() const { return m_span; }
   void setSpan(unsigned span) { m_span = span; }
+  bool isTableColGroup() { return firstChild() ? true : false; }
 
  private:
   virtual RenderObjectChildList* virtualChildren() { return children(); }
