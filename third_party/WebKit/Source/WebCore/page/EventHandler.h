@@ -399,6 +399,7 @@ class EventHandler {
   bool handleGestureScrollCore(const PlatformGestureEvent&,
                                PlatformWheelEventGranularity,
                                bool latchedWheel);
+  bool handleGestureTapDown();
 #endif
 
   Frame* m_frame;

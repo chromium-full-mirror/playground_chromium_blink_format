@@ -2567,6 +2567,24 @@ void EventHandler::defaultWheelEventHandler(Node* startNode,
 }
 
 #if ENABLE(GESTURE_EVENTS)
+bool EventHandler::handleGestureTapDown() {
+  FrameView* view = m_frame->view();
+  if (!view)
+    return false;
+  view->scrollAnimator()->cancelAnimations();
+  const FrameView::ScrollableAreaSet* areas = view->scrollableAreas();
+  if (!areas)
+    return false;
+  for (FrameView::ScrollableAreaSet::const_iterator it = areas->begin();
+       it != areas->end(); ++it) {
+    ScrollableArea* sa = *it;
+    ScrollAnimator* animator = sa->scrollAnimator();
+    if (animator)
+      animator->cancelAnimations();
+  }
+  return false;
+}
+
 bool EventHandler::handleGestureEvent(
     const PlatformGestureEvent& gestureEvent) {
   // FIXME: A more general scroll system
@@ -2577,8 +2595,7 @@ bool EventHandler::handleGestureEvent(
 
   switch (gestureEvent.type()) {
     case PlatformEvent::GestureTapDown:
-      // FIXME: Stop animation here.
-      break;
+      return handleGestureTapDown();
     case PlatformEvent::GestureTap:
       return handleGestureTap(gestureEvent);
     case PlatformEvent::GestureScrollUpdate:
