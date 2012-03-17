@@ -1614,9 +1614,10 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
             max<LayoutUnit>(
                 borderRight,
                 max<LayoutUnit>(
-                    style()->borderTopRightRadius().width().calcValue(boxWidth),
-                    style()->borderBottomRightRadius().width().calcValue(
-                        boxWidth)))) +
+                    valueForLength(style()->borderTopRightRadius().width(),
+                                   boxWidth),
+                    valueForLength(style()->borderBottomRightRadius().width(),
+                                   boxWidth)))) +
         max<LayoutUnit>(ow, shadowRight);
     LayoutRect rightRect(newOutlineBox.x() +
                              min(newOutlineBox.width(), oldOutlineBox.width()) -
@@ -1644,10 +1645,10 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
             max<LayoutUnit>(
                 borderBottom,
                 max<LayoutUnit>(
-                    style()->borderBottomLeftRadius().height().calcValue(
-                        boxHeight),
-                    style()->borderBottomRightRadius().height().calcValue(
-                        boxHeight)))) +
+                    valueForLength(style()->borderBottomLeftRadius().height(),
+                                   boxHeight),
+                    valueForLength(style()->borderBottomRightRadius().height(),
+                                   boxHeight)))) +
         max<LayoutUnit>(ow, shadowBottom);
     LayoutRect bottomRect(
         newOutlineBox.x(),

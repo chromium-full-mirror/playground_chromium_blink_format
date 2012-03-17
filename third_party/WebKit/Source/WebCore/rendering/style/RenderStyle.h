@@ -40,6 +40,7 @@
 #include "GraphicsTypes.h"
 #include "Length.h"
 #include "LengthBox.h"
+#include "LengthFunctions.h"
 #include "LengthSize.h"
 #include "LineClampValue.h"
 #include "NinePieceImage.h"
@@ -801,7 +802,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
       return fontMetrics().lineSpacing();
 
     if (lh.isPercent())
-      return lh.calcMinValue(fontSize());
+      return miminumValueForLength(lh, fontSize());
 
     return lh.value();
   }

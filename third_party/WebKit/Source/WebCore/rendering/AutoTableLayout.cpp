@@ -645,7 +645,7 @@ void AutoTableLayout::layout() {
       if (logicalWidth.isPercent()) {
         int cellLogicalWidth =
             max<int>(m_layoutStruct[i].effectiveMinLogicalWidth,
-                     logicalWidth.calcMinValue(tableLogicalWidth));
+                     miminumValueForLength(logicalWidth, tableLogicalWidth));
         available += m_layoutStruct[i].computedLogicalWidth - cellLogicalWidth;
         m_layoutStruct[i].computedLogicalWidth = cellLogicalWidth;
       }

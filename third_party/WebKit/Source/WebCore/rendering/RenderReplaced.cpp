@@ -399,8 +399,9 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
 
         // This solves above equation for 'width' (== logicalWidth).
         LayoutUnit marginStart =
-            style()->marginStart().calcMinValue(logicalWidth);
-        LayoutUnit marginEnd = style()->marginEnd().calcMinValue(logicalWidth);
+            miminumValueForLength(style()->marginStart(), logicalWidth);
+        LayoutUnit marginEnd =
+            miminumValueForLength(style()->marginEnd(), logicalWidth);
         logicalWidth = max(0, logicalWidth - (marginStart + marginEnd +
                                               (width() - clientWidth())));
         if (isPercentageIntrinsicSize)

@@ -77,7 +77,7 @@ void RenderScrollbarPart::layoutVerticalPart() {
 static int calcScrollbarThicknessUsing(const Length& l, int containingLength) {
   if (l.isIntrinsicOrAuto())
     return ScrollbarTheme::theme()->scrollbarThickness();
-  return l.calcMinValue(containingLength);
+  return miminumValueForLength(l, containingLength);
 }
 
 void RenderScrollbarPart::computeScrollbarWidth() {
@@ -96,8 +96,8 @@ void RenderScrollbarPart::computeScrollbarWidth() {
 
   // Buttons and track pieces can all have margins along the axis of the
   // scrollbar.
-  m_marginLeft = style()->marginLeft().calcMinValue(visibleSize);
-  m_marginRight = style()->marginRight().calcMinValue(visibleSize);
+  m_marginLeft = miminumValueForLength(style()->marginLeft(), visibleSize);
+  m_marginRight = miminumValueForLength(style()->marginRight(), visibleSize);
 }
 
 void RenderScrollbarPart::computeScrollbarHeight() {
@@ -117,8 +117,8 @@ void RenderScrollbarPart::computeScrollbarHeight() {
 
   // Buttons and track pieces can all have margins along the axis of the
   // scrollbar.
-  m_marginTop = style()->marginTop().calcMinValue(visibleSize);
-  m_marginBottom = style()->marginBottom().calcMinValue(visibleSize);
+  m_marginTop = miminumValueForLength(style()->marginTop(), visibleSize);
+  m_marginBottom = miminumValueForLength(style()->marginBottom(), visibleSize);
 }
 
 void RenderScrollbarPart::computePreferredLogicalWidths() {

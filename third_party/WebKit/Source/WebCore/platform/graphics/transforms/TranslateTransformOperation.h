@@ -26,6 +26,7 @@
 #define TranslateTransformOperation_h
 
 #include "Length.h"
+#include "LengthFunctions.h"
 #include "TransformOperation.h"
 
 namespace WebCore {
@@ -47,12 +48,12 @@ class TranslateTransformOperation : public TransformOperation {
   }
 
   double x(const FloatSize& borderBoxSize) const {
-    return m_x.calcFloatValue(borderBoxSize.width());
+    return floatValueForLength(m_x, borderBoxSize.width());
   }
   double y(const FloatSize& borderBoxSize) const {
-    return m_y.calcFloatValue(borderBoxSize.height());
+    return floatValueForLength(m_y, borderBoxSize.height());
   }
-  double z(const FloatSize&) const { return m_z.calcFloatValue(1); }
+  double z(const FloatSize&) const { return floatValueForLength(m_z, 1); }
 
   Length x() const { return m_x; }
   Length y() const { return m_y; }
@@ -60,8 +61,8 @@ class TranslateTransformOperation : public TransformOperation {
 
  private:
   virtual bool isIdentity() const {
-    return m_x.calcFloatValue(1) == 0 && m_y.calcFloatValue(1) == 0 &&
-           m_z.calcFloatValue(1) == 0;
+    return !floatValueForLength(m_x, 1) && !floatValueForLength(m_y, 1) &&
+           !floatValueForLength(m_z, 1);
   }
 
   virtual OperationType getOperationType() const { return m_type; }

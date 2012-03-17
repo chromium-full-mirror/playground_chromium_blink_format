@@ -29,6 +29,7 @@
 #include "PlatformPopupMenuData.h"
 #include <WebCore/Font.h>
 #include <WebCore/GraphicsContext.h>
+#include <WebCore/LengthFunctions.h>
 #include <WebCore/TextRun.h>
 #include <WebCore/PopupMenuClient.h>
 #include <WebCore/PopupMenuStyle.h>
@@ -165,7 +166,8 @@ void WebPopupMenu::setUpPlatformData(const WebCore::IntRect& pageCoordinates,
           std::max(0, data.m_clientPaddingLeft - data.m_clientInsetLeft);
       if (RenderTheme::defaultTheme()->popupOptionSupportsTextIndent() &&
           itemStyle.textDirection() == LTR)
-        textX += itemStyle.textIndent().calcMinValue(itemRect.width());
+        textX +=
+            miminumValueForLength(itemStyle.textIndent(), itemRect.width());
       int textY = itemRect.y() + itemFont.fontMetrics().ascent() +
                   (itemRect.height() - itemFont.fontMetrics().height()) / 2;
 

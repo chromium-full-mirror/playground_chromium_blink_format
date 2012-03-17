@@ -636,8 +636,10 @@ int RenderBox::reflectionOffset() const {
     return 0;
   if (style()->boxReflect()->direction() == ReflectionLeft ||
       style()->boxReflect()->direction() == ReflectionRight)
-    return style()->boxReflect()->offset().calcValue(borderBoxRect().width());
-  return style()->boxReflect()->offset().calcValue(borderBoxRect().height());
+    return valueForLength(style()->boxReflect()->offset(),
+                          borderBoxRect().width());
+  return valueForLength(style()->boxReflect()->offset(),
+                        borderBoxRect().height());
 }
 
 LayoutRect RenderBox::reflectedRect(const LayoutRect& r) const {
@@ -1393,7 +1395,7 @@ LayoutRect RenderBox::clipRect(const LayoutPoint& location,
       LayoutRect(borderBoxRect.location() + location, borderBoxRect.size());
 
   if (!style()->clipLeft().isAuto()) {
-    LayoutUnit c = style()->clipLeft().calcValue(borderBoxRect.width());
+    LayoutUnit c = valueForLength(style()->clipLeft(), borderBoxRect.width());
     clipRect.move(c, 0);
     clipRect.contract(c, 0);
   }
@@ -1404,16 +1406,18 @@ LayoutRect RenderBox::clipRect(const LayoutPoint& location,
   // smaller widths and heights.
 
   if (!style()->clipRight().isAuto())
-    clipRect.contract(width() - style()->clipRight().calcValue(width()), 0);
+    clipRect.contract(width() - valueForLength(style()->clipRight(), width()),
+                      0);
 
   if (!style()->clipTop().isAuto()) {
-    LayoutUnit c = style()->clipTop().calcValue(borderBoxRect.height());
+    LayoutUnit c = valueForLength(style()->clipTop(), borderBoxRect.height());
     clipRect.move(0, c);
     clipRect.contract(0, c);
   }
 
   if (!style()->clipBottom().isAuto())
-    clipRect.contract(0, height() - style()->clipBottom().calcValue(height()));
+    clipRect.contract(
+        0, height() - valueForLength(style()->clipBottom(), height()));
 
   return clipRect;
 }
@@ -1980,13 +1984,15 @@ void RenderBox::computeLogicalWidthInRegion(
 
   if (isInline() && !isInlineBlockOrInlineTable()) {
     // just calculate margins
-    setMarginStart(
-        styleToUse->marginStart().calcMinValue(containerLogicalWidth));
-    setMarginEnd(styleToUse->marginEnd().calcMinValue(containerLogicalWidth));
+    setMarginStart(miminumValueForLength(styleToUse->marginStart(),
+                                         containerLogicalWidth));
+    setMarginEnd(
+        miminumValueForLength(styleToUse->marginEnd(), containerLogicalWidth));
     if (treatAsReplaced)
-      setLogicalWidth(max<LayoutUnit>(
-          logicalWidthLength.calcFloatValue(0) + borderAndPaddingLogicalWidth(),
-          minPreferredLogicalWidth()));
+      setLogicalWidth(
+          max<LayoutUnit>(floatValueForLength(logicalWidthLength, 0) +
+                              borderAndPaddingLogicalWidth(),
+                          minPreferredLogicalWidth()));
     return;
   }
 
@@ -2030,9 +2036,10 @@ void RenderBox::computeLogicalWidthInRegion(
 
   // Margin calculations.
   if (logicalWidthLength.isAuto() || hasPerpendicularContainingBlock) {
-    setMarginStart(
-        styleToUse->marginStart().calcMinValue(containerLogicalWidth));
-    setMarginEnd(styleToUse->marginEnd().calcMinValue(containerLogicalWidth));
+    setMarginStart(miminumValueForLength(styleToUse->marginStart(),
+                                         containerLogicalWidth));
+    setMarginEnd(
+        miminumValueForLength(styleToUse->marginEnd(), containerLogicalWidth));
   } else
     computeInlineDirectionMargins(cb, containerLogicalWidth, logicalWidth());
 
@@ -2061,9 +2068,9 @@ LayoutUnit RenderBox::computeLogicalWidthInRegionUsing(
 
   if (logicalWidth.isIntrinsicOrAuto()) {
     LayoutUnit marginStart =
-        styleToUse->marginStart().calcMinValue(availableLogicalWidth);
+        miminumValueForLength(styleToUse->marginStart(), availableLogicalWidth);
     LayoutUnit marginEnd =
-        styleToUse->marginEnd().calcMinValue(availableLogicalWidth);
+        miminumValueForLength(styleToUse->marginEnd(), availableLogicalWidth);
     logicalWidthResult = availableLogicalWidth - marginStart - marginEnd;
 
     if (shrinkToAvoidFloats() && cb->containsFloats())
@@ -2077,7 +2084,7 @@ LayoutUnit RenderBox::computeLogicalWidthInRegionUsing(
   } else  // FIXME: If the containing block flow is perpendicular to our
           // direction we need to use the available logical height instead.
     logicalWidthResult = computeBorderBoxLogicalWidth(
-        logicalWidth.calcValue(availableLogicalWidth));
+        valueForLength(logicalWidth, availableLogicalWidth));
 
   return logicalWidthResult;
 }
@@ -2171,9 +2178,9 @@ void RenderBox::computeInlineDirectionMargins(RenderBlock* containingBlock,
   if (isFloating() || isInline()) {
     // Inline blocks/tables and floats don't have their margins increased.
     containingBlock->setMarginStartForChild(
-        this, marginStartLength.calcMinValue(containerWidth));
+        this, miminumValueForLength(marginStartLength, containerWidth));
     containingBlock->setMarginEndForChild(
-        this, marginEndLength.calcMinValue(containerWidth));
+        this, miminumValueForLength(marginEndLength, containerWidth));
     return;
   }
 
@@ -2195,7 +2202,7 @@ void RenderBox::computeInlineDirectionMargins(RenderBlock* containingBlock,
   // available logical width.
   if (marginEndLength.isAuto() && childWidth < containerWidth) {
     containingBlock->setMarginStartForChild(
-        this, marginStartLength.calcValue(containerWidth));
+        this, valueForLength(marginStartLength, containerWidth));
     containingBlock->setMarginEndForChild(
         this, containerWidth - childWidth -
                   containingBlock->marginStartForChild(this));
@@ -2213,7 +2220,7 @@ void RenderBox::computeInlineDirectionMargins(RenderBlock* containingBlock,
   if ((marginStartLength.isAuto() && childWidth < containerWidth) ||
       pushToEndFromTextAlign) {
     containingBlock->setMarginEndForChild(
-        this, marginEndLength.calcValue(containerWidth));
+        this, valueForLength(marginEndLength, containerWidth));
     containingBlock->setMarginStartForChild(
         this,
         containerWidth - childWidth - containingBlock->marginEndForChild(this));
@@ -2224,9 +2231,9 @@ void RenderBox::computeInlineDirectionMargins(RenderBlock* containingBlock,
   // (css2.1, 10.3.3).  In that case
   // auto margins will just turn into 0.
   containingBlock->setMarginStartForChild(
-      this, marginStartLength.calcMinValue(containerWidth));
+      this, miminumValueForLength(marginStartLength, containerWidth));
   containingBlock->setMarginEndForChild(
-      this, marginEndLength.calcMinValue(containerWidth));
+      this, miminumValueForLength(marginEndLength, containerWidth));
 }
 
 RenderBoxRegionInfo* RenderBox::renderBoxRegionInfo(
@@ -2593,7 +2600,7 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(const Length& height) {
     result = cb->computeContentBoxLogicalHeight(cb->availableLogicalHeight());
 
   if (result != -1) {
-    result = height.calcValue(result);
+    result = valueForLength(height, result);
     if (includeBorderPadding) {
       // It is necessary to use the border-box to match WinIE's broken
       // box model.  This is essential for sizing inside
@@ -2638,7 +2645,8 @@ LayoutUnit RenderBox::computeReplacedLogicalWidthUsing(
                                       toRenderBoxModelObject(container()))
                                 : containingBlockLogicalWidthForContent();
       if (cw > 0)
-        return computeContentBoxLogicalWidth(logicalWidth.calcMinValue(cw));
+        return computeContentBoxLogicalWidth(
+            miminumValueForLength(logicalWidth, cw));
     }
     // fall through
     default:
@@ -2687,7 +2695,7 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
             block->computeContentBoxLogicalHeight(block->contentHeight());
         block->setHeight(oldHeight);
         return computeContentBoxLogicalHeight(
-            logicalHeight.calcValue(newHeight));
+            valueForLength(logicalHeight, newHeight));
       }
 
       // FIXME: availableLogicalHeight() is wrong if the replaced element's
@@ -2713,8 +2721,9 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
             // Don't let table cells squeeze percent-height replaced elements
             // <http://bugs.webkit.org/show_bug.cgi?id=15359>
             availableHeight = max(availableHeight, intrinsicLogicalHeight());
-            return logicalHeight.calcValue(availableHeight -
-                                           borderAndPaddingLogicalHeight());
+            return valueForLength(
+                logicalHeight,
+                availableHeight - borderAndPaddingLogicalHeight());
           }
           cb = cb->containingBlock();
           toRenderBlock(cb)->addPercentHeightDescendant(
@@ -2722,7 +2731,7 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
         }
       }
       return computeContentBoxLogicalHeight(
-          logicalHeight.calcValue(availableHeight));
+          valueForLength(logicalHeight, availableHeight));
     }
     default:
       return intrinsicLogicalHeight();
@@ -2762,7 +2771,7 @@ LayoutUnit RenderBox::availableLogicalHeightUsing(const Length& h) const {
           containingBlockLogicalHeightForPositioned(containingBlock());
     else
       availableHeight = containingBlock()->availableLogicalHeight();
-    return computeContentBoxLogicalHeight(h.calcValue(availableHeight));
+    return computeContentBoxLogicalHeight(valueForLength(h, availableHeight));
   }
 
   // FIXME: We can't just check top/bottom here.
@@ -2797,9 +2806,11 @@ void RenderBox::computeBlockDirectionMargins(RenderBlock* containingBlock) {
 
   RenderStyle* containingBlockStyle = containingBlock->style();
   containingBlock->setMarginBeforeForChild(
-      this, style()->marginBeforeUsing(containingBlockStyle).calcMinValue(cw));
+      this, miminumValueForLength(
+                style()->marginBeforeUsing(containingBlockStyle), cw));
   containingBlock->setMarginAfterForChild(
-      this, style()->marginAfterUsing(containingBlockStyle).calcMinValue(cw));
+      this, miminumValueForLength(
+                style()->marginAfterUsing(containingBlockStyle), cw));
 }
 
 LayoutUnit RenderBox::containingBlockLogicalWidthForPositioned(
@@ -3233,14 +3244,15 @@ void RenderBox::computePositionedLogicalWidthUsing(
     // NOTE:  It is not necessary to solve for 'right' in the over constrained
     // case because the value is not used for any further calculations.
 
-    logicalLeftValue = logicalLeft.calcValue(containerLogicalWidth);
+    logicalLeftValue = valueForLength(logicalLeft, containerLogicalWidth);
     logicalWidthValue = computeContentBoxLogicalWidth(
-        logicalWidth.calcValue(containerLogicalWidth));
+        valueForLength(logicalWidth, containerLogicalWidth));
 
     const LayoutUnit availableSpace =
         containerLogicalWidth -
         (logicalLeftValue + logicalWidthValue +
-         logicalRight.calcValue(containerLogicalWidth) + bordersPlusPadding);
+         valueForLength(logicalRight, containerLogicalWidth) +
+         bordersPlusPadding);
 
     // Margins are now the only unknown
     if (marginLogicalLeft.isAuto() && marginLogicalRight.isAuto()) {
@@ -3264,19 +3276,19 @@ void RenderBox::computePositionedLogicalWidthUsing(
     } else if (marginLogicalLeft.isAuto()) {
       // Solve for left margin
       marginLogicalRightValue =
-          marginLogicalRight.calcValue(containerLogicalWidth);
+          valueForLength(marginLogicalRight, containerLogicalWidth);
       marginLogicalLeftValue = availableSpace - marginLogicalRightValue;
     } else if (marginLogicalRight.isAuto()) {
       // Solve for right margin
       marginLogicalLeftValue =
-          marginLogicalLeft.calcValue(containerLogicalWidth);
+          valueForLength(marginLogicalLeft, containerLogicalWidth);
       marginLogicalRightValue = availableSpace - marginLogicalLeftValue;
     } else {
       // Over-constrained, solve for left if direction is RTL
       marginLogicalLeftValue =
-          marginLogicalLeft.calcValue(containerLogicalWidth);
+          valueForLength(marginLogicalLeft, containerLogicalWidth);
       marginLogicalRightValue =
-          marginLogicalRight.calcValue(containerLogicalWidth);
+          valueForLength(marginLogicalRight, containerLogicalWidth);
 
       // Use the containing block's direction rather than the parent block's
       // per CSS 2.1 reference test abspos-non-replaced-width-margin-000.
@@ -3328,9 +3340,9 @@ void RenderBox::computePositionedLogicalWidthUsing(
 
     // Calculate margins, 'auto' margins are ignored.
     marginLogicalLeftValue =
-        marginLogicalLeft.calcMinValue(containerLogicalWidth);
+        miminumValueForLength(marginLogicalLeft, containerLogicalWidth);
     marginLogicalRightValue =
-        marginLogicalRight.calcMinValue(containerLogicalWidth);
+        miminumValueForLength(marginLogicalRight, containerLogicalWidth);
 
     const LayoutUnit availableSpace =
         containerLogicalWidth -
@@ -3341,7 +3353,7 @@ void RenderBox::computePositionedLogicalWidthUsing(
     if (logicalLeftIsAuto && logicalWidthIsAuto && !logicalRightIsAuto) {
       // RULE 1: (use shrink-to-fit for width, and solve of left)
       LayoutUnit logicalRightValue =
-          logicalRight.calcValue(containerLogicalWidth);
+          valueForLength(logicalRight, containerLogicalWidth);
 
       // FIXME: would it be better to have shrink-to-fit in one step?
       LayoutUnit preferredWidth =
@@ -3355,7 +3367,7 @@ void RenderBox::computePositionedLogicalWidthUsing(
           availableSpace - (logicalWidthValue + logicalRightValue);
     } else if (!logicalLeftIsAuto && logicalWidthIsAuto && logicalRightIsAuto) {
       // RULE 3: (use shrink-to-fit for width, and no need solve of right)
-      logicalLeftValue = logicalLeft.calcValue(containerLogicalWidth);
+      logicalLeftValue = valueForLength(logicalLeft, containerLogicalWidth);
 
       // FIXME: would it be better to have shrink-to-fit in one step?
       LayoutUnit preferredWidth =
@@ -3369,23 +3381,23 @@ void RenderBox::computePositionedLogicalWidthUsing(
                !logicalRightIsAuto) {
       // RULE 4: (solve for left)
       logicalWidthValue = computeContentBoxLogicalWidth(
-          logicalWidth.calcValue(containerLogicalWidth));
-      logicalLeftValue =
-          availableSpace -
-          (logicalWidthValue + logicalRight.calcValue(containerLogicalWidth));
+          valueForLength(logicalWidth, containerLogicalWidth));
+      logicalLeftValue = availableSpace -
+                         (logicalWidthValue +
+                          valueForLength(logicalRight, containerLogicalWidth));
     } else if (!logicalLeftIsAuto && logicalWidthIsAuto &&
                !logicalRightIsAuto) {
       // RULE 5: (solve for width)
-      logicalLeftValue = logicalLeft.calcValue(containerLogicalWidth);
-      logicalWidthValue =
-          availableSpace -
-          (logicalLeftValue + logicalRight.calcValue(containerLogicalWidth));
+      logicalLeftValue = valueForLength(logicalLeft, containerLogicalWidth);
+      logicalWidthValue = availableSpace -
+                          (logicalLeftValue +
+                           valueForLength(logicalRight, containerLogicalWidth));
     } else if (!logicalLeftIsAuto && !logicalWidthIsAuto &&
                logicalRightIsAuto) {
       // RULE 6: (no need solve for right)
-      logicalLeftValue = logicalLeft.calcValue(containerLogicalWidth);
+      logicalLeftValue = valueForLength(logicalLeft, containerLogicalWidth);
       logicalWidthValue = computeContentBoxLogicalWidth(
-          logicalWidth.calcValue(containerLogicalWidth));
+          valueForLength(logicalWidth, containerLogicalWidth));
     }
   }
 
@@ -3651,13 +3663,14 @@ void RenderBox::computePositionedLogicalHeightUsing(
     // case because the value is not used for any further calculations.
 
     logicalHeightValue = computeContentBoxLogicalHeight(
-        logicalHeightLength.calcValue(containerLogicalHeight));
-    logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
+        valueForLength(logicalHeightLength, containerLogicalHeight));
+    logicalTopValue = valueForLength(logicalTop, containerLogicalHeight);
 
     const LayoutUnit availableSpace =
         containerLogicalHeight -
         (logicalTopValue + logicalHeightValue +
-         logicalBottom.calcValue(containerLogicalHeight) + bordersPlusPadding);
+         valueForLength(logicalBottom, containerLogicalHeight) +
+         bordersPlusPadding);
 
     // Margins are now the only unknown
     if (marginBefore.isAuto() && marginAfter.isAuto()) {
@@ -3669,16 +3682,16 @@ void RenderBox::computePositionedLogicalHeightUsing(
           marginBeforeValue;  // account for odd valued differences
     } else if (marginBefore.isAuto()) {
       // Solve for top margin
-      marginAfterValue = marginAfter.calcValue(containerLogicalHeight);
+      marginAfterValue = valueForLength(marginAfter, containerLogicalHeight);
       marginBeforeValue = availableSpace - marginAfterValue;
     } else if (marginAfter.isAuto()) {
       // Solve for bottom margin
-      marginBeforeValue = marginBefore.calcValue(containerLogicalHeight);
+      marginBeforeValue = valueForLength(marginBefore, containerLogicalHeight);
       marginAfterValue = availableSpace - marginBeforeValue;
     } else {
       // Over-constrained, (no need solve for bottom)
-      marginBeforeValue = marginBefore.calcValue(containerLogicalHeight);
-      marginAfterValue = marginAfter.calcValue(containerLogicalHeight);
+      marginBeforeValue = valueForLength(marginBefore, containerLogicalHeight);
+      marginAfterValue = valueForLength(marginAfter, containerLogicalHeight);
     }
   } else {
     /*--------------------------------------------------------------------*\
@@ -3707,8 +3720,10 @@ void RenderBox::computePositionedLogicalHeightUsing(
     // because the value is not used for any further calculations.
 
     // Calculate margins, 'auto' margins are ignored.
-    marginBeforeValue = marginBefore.calcMinValue(containerLogicalHeight);
-    marginAfterValue = marginAfter.calcMinValue(containerLogicalHeight);
+    marginBeforeValue =
+        miminumValueForLength(marginBefore, containerLogicalHeight);
+    marginAfterValue =
+        miminumValueForLength(marginAfter, containerLogicalHeight);
 
     const LayoutUnit availableSpace =
         containerLogicalHeight -
@@ -3718,36 +3733,36 @@ void RenderBox::computePositionedLogicalHeightUsing(
     if (logicalTopIsAuto && logicalHeightIsAuto && !logicalBottomIsAuto) {
       // RULE 1: (height is content based, solve of top)
       logicalHeightValue = contentLogicalHeight;
-      logicalTopValue =
-          availableSpace - (logicalHeightValue +
-                            logicalBottom.calcValue(containerLogicalHeight));
+      logicalTopValue = availableSpace -
+                        (logicalHeightValue +
+                         valueForLength(logicalBottom, containerLogicalHeight));
     } else if (!logicalTopIsAuto && logicalHeightIsAuto &&
                logicalBottomIsAuto) {
       // RULE 3: (height is content based, no need solve of bottom)
-      logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
+      logicalTopValue = valueForLength(logicalTop, containerLogicalHeight);
       logicalHeightValue = contentLogicalHeight;
     } else if (logicalTopIsAuto && !logicalHeightIsAuto &&
                !logicalBottomIsAuto) {
       // RULE 4: (solve of top)
       logicalHeightValue = computeContentBoxLogicalHeight(
-          logicalHeightLength.calcValue(containerLogicalHeight));
-      logicalTopValue =
-          availableSpace - (logicalHeightValue +
-                            logicalBottom.calcValue(containerLogicalHeight));
+          valueForLength(logicalHeightLength, containerLogicalHeight));
+      logicalTopValue = availableSpace -
+                        (logicalHeightValue +
+                         valueForLength(logicalBottom, containerLogicalHeight));
     } else if (!logicalTopIsAuto && logicalHeightIsAuto &&
                !logicalBottomIsAuto) {
       // RULE 5: (solve of height)
-      logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
+      logicalTopValue = valueForLength(logicalTop, containerLogicalHeight);
       logicalHeightValue = max<LayoutUnit>(
-          0,
-          availableSpace - (logicalTopValue +
-                            logicalBottom.calcValue(containerLogicalHeight)));
+          0, availableSpace -
+                 (logicalTopValue +
+                  valueForLength(logicalBottom, containerLogicalHeight)));
     } else if (!logicalTopIsAuto && !logicalHeightIsAuto &&
                logicalBottomIsAuto) {
       // RULE 6: (no need solve of bottom)
       logicalHeightValue = computeContentBoxLogicalHeight(
-          logicalHeightLength.calcValue(containerLogicalHeight));
-      logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
+          valueForLength(logicalHeightLength, containerLogicalHeight));
+      logicalTopValue = valueForLength(logicalTop, containerLogicalHeight);
     }
   }
 
@@ -3838,8 +3853,8 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
     // 'left' and 'right' cannot be 'auto' due to step 3
     ASSERT(!(logicalLeft.isAuto() && logicalRight.isAuto()));
 
-    logicalLeftValue = logicalLeft.calcValue(containerLogicalWidth);
-    logicalRightValue = logicalRight.calcValue(containerLogicalWidth);
+    logicalLeftValue = valueForLength(logicalLeft, containerLogicalWidth);
+    logicalRightValue = valueForLength(logicalRight, containerLogicalWidth);
 
     LayoutUnit difference =
         availableSpace - (logicalLeftValue + logicalRightValue);
@@ -3865,20 +3880,22 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
      *    that value.
     \*-----------------------------------------------------------------------*/
   } else if (logicalLeft.isAuto()) {
-    marginLogicalLeftAlias = marginLogicalLeft.calcValue(containerLogicalWidth);
+    marginLogicalLeftAlias =
+        valueForLength(marginLogicalLeft, containerLogicalWidth);
     marginLogicalRightAlias =
-        marginLogicalRight.calcValue(containerLogicalWidth);
-    logicalRightValue = logicalRight.calcValue(containerLogicalWidth);
+        valueForLength(marginLogicalRight, containerLogicalWidth);
+    logicalRightValue = valueForLength(logicalRight, containerLogicalWidth);
 
     // Solve for 'left'
     logicalLeftValue =
         availableSpace -
         (logicalRightValue + marginLogicalLeftAlias + marginLogicalRightAlias);
   } else if (logicalRight.isAuto()) {
-    marginLogicalLeftAlias = marginLogicalLeft.calcValue(containerLogicalWidth);
+    marginLogicalLeftAlias =
+        valueForLength(marginLogicalLeft, containerLogicalWidth);
     marginLogicalRightAlias =
-        marginLogicalRight.calcValue(containerLogicalWidth);
-    logicalLeftValue = logicalLeft.calcValue(containerLogicalWidth);
+        valueForLength(marginLogicalRight, containerLogicalWidth);
+    logicalLeftValue = valueForLength(logicalLeft, containerLogicalWidth);
 
     // Solve for 'right'
     logicalRightValue =
@@ -3886,18 +3903,19 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
         (logicalLeftValue + marginLogicalLeftAlias + marginLogicalRightAlias);
   } else if (marginLogicalLeft.isAuto()) {
     marginLogicalRightAlias =
-        marginLogicalRight.calcValue(containerLogicalWidth);
-    logicalLeftValue = logicalLeft.calcValue(containerLogicalWidth);
-    logicalRightValue = logicalRight.calcValue(containerLogicalWidth);
+        valueForLength(marginLogicalRight, containerLogicalWidth);
+    logicalLeftValue = valueForLength(logicalLeft, containerLogicalWidth);
+    logicalRightValue = valueForLength(logicalRight, containerLogicalWidth);
 
     // Solve for 'margin-left'
     marginLogicalLeftAlias =
         availableSpace -
         (logicalLeftValue + logicalRightValue + marginLogicalRightAlias);
   } else if (marginLogicalRight.isAuto()) {
-    marginLogicalLeftAlias = marginLogicalLeft.calcValue(containerLogicalWidth);
-    logicalLeftValue = logicalLeft.calcValue(containerLogicalWidth);
-    logicalRightValue = logicalRight.calcValue(containerLogicalWidth);
+    marginLogicalLeftAlias =
+        valueForLength(marginLogicalLeft, containerLogicalWidth);
+    logicalLeftValue = valueForLength(logicalLeft, containerLogicalWidth);
+    logicalRightValue = valueForLength(logicalRight, containerLogicalWidth);
 
     // Solve for 'margin-right'
     marginLogicalRightAlias =
@@ -3905,11 +3923,12 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
         (logicalLeftValue + logicalRightValue + marginLogicalLeftAlias);
   } else {
     // Nothing is 'auto', just calculate the values.
-    marginLogicalLeftAlias = marginLogicalLeft.calcValue(containerLogicalWidth);
+    marginLogicalLeftAlias =
+        valueForLength(marginLogicalLeft, containerLogicalWidth);
     marginLogicalRightAlias =
-        marginLogicalRight.calcValue(containerLogicalWidth);
-    logicalRightValue = logicalRight.calcValue(containerLogicalWidth);
-    logicalLeftValue = logicalLeft.calcValue(containerLogicalWidth);
+        valueForLength(marginLogicalRight, containerLogicalWidth);
+    logicalRightValue = valueForLength(logicalRight, containerLogicalWidth);
+    logicalLeftValue = valueForLength(logicalLeft, containerLogicalWidth);
     // If the containing block is right-to-left, then push the left position as
     // far to the right as possible
     if (containerDirection == RTL) {
@@ -4035,8 +4054,8 @@ void RenderBox::computePositionedLogicalHeightReplaced() {
     // 'top' and 'bottom' cannot be 'auto' due to step 2 and 3 combined.
     ASSERT(!(logicalTop.isAuto() || logicalBottom.isAuto()));
 
-    logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
-    logicalBottomValue = logicalBottom.calcValue(containerLogicalHeight);
+    logicalTopValue = valueForLength(logicalTop, containerLogicalHeight);
+    logicalBottomValue = valueForLength(logicalBottom, containerLogicalHeight);
 
     LayoutUnit difference =
         availableSpace - (logicalTopValue + logicalBottomValue);
@@ -4050,42 +4069,42 @@ void RenderBox::computePositionedLogicalHeightReplaced() {
      *    for that value.
     \*-----------------------------------------------------------------------*/
   } else if (logicalTop.isAuto()) {
-    marginBeforeAlias = marginBefore.calcValue(containerLogicalHeight);
-    marginAfterAlias = marginAfter.calcValue(containerLogicalHeight);
-    logicalBottomValue = logicalBottom.calcValue(containerLogicalHeight);
+    marginBeforeAlias = valueForLength(marginBefore, containerLogicalHeight);
+    marginAfterAlias = valueForLength(marginAfter, containerLogicalHeight);
+    logicalBottomValue = valueForLength(logicalBottom, containerLogicalHeight);
 
     // Solve for 'top'
     logicalTopValue = availableSpace - (logicalBottomValue + marginBeforeAlias +
                                         marginAfterAlias);
   } else if (logicalBottom.isAuto()) {
-    marginBeforeAlias = marginBefore.calcValue(containerLogicalHeight);
-    marginAfterAlias = marginAfter.calcValue(containerLogicalHeight);
-    logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
+    marginBeforeAlias = valueForLength(marginBefore, containerLogicalHeight);
+    marginAfterAlias = valueForLength(marginAfter, containerLogicalHeight);
+    logicalTopValue = valueForLength(logicalTop, containerLogicalHeight);
 
     // Solve for 'bottom'
     // NOTE: It is not necessary to solve for 'bottom' because we don't ever
     // use the value.
   } else if (marginBefore.isAuto()) {
-    marginAfterAlias = marginAfter.calcValue(containerLogicalHeight);
-    logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
-    logicalBottomValue = logicalBottom.calcValue(containerLogicalHeight);
+    marginAfterAlias = valueForLength(marginAfter, containerLogicalHeight);
+    logicalTopValue = valueForLength(logicalTop, containerLogicalHeight);
+    logicalBottomValue = valueForLength(logicalBottom, containerLogicalHeight);
 
     // Solve for 'margin-top'
     marginBeforeAlias = availableSpace - (logicalTopValue + logicalBottomValue +
                                           marginAfterAlias);
   } else if (marginAfter.isAuto()) {
-    marginBeforeAlias = marginBefore.calcValue(containerLogicalHeight);
-    logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
-    logicalBottomValue = logicalBottom.calcValue(containerLogicalHeight);
+    marginBeforeAlias = valueForLength(marginBefore, containerLogicalHeight);
+    logicalTopValue = valueForLength(logicalTop, containerLogicalHeight);
+    logicalBottomValue = valueForLength(logicalBottom, containerLogicalHeight);
 
     // Solve for 'margin-bottom'
     marginAfterAlias = availableSpace - (logicalTopValue + logicalBottomValue +
                                          marginBeforeAlias);
   } else {
     // Nothing is 'auto', just calculate the values.
-    marginBeforeAlias = marginBefore.calcValue(containerLogicalHeight);
-    marginAfterAlias = marginAfter.calcValue(containerLogicalHeight);
-    logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
+    marginBeforeAlias = valueForLength(marginBefore, containerLogicalHeight);
+    marginAfterAlias = valueForLength(marginAfter, containerLogicalHeight);
+    logicalTopValue = valueForLength(logicalTop, containerLogicalHeight);
     // NOTE: It is not necessary to solve for 'bottom' because we don't ever
     // use the value.
   }

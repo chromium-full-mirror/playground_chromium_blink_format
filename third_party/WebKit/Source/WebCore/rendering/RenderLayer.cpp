@@ -856,9 +856,9 @@ TransformationMatrix RenderLayer::perspectiveTransform() const {
   const float boxHeight = borderBox.height();
 
   float perspectiveOriginX =
-      style->perspectiveOriginX().calcFloatValue(boxWidth);
+      floatValueForLength(style->perspectiveOriginX(), boxWidth);
   float perspectiveOriginY =
-      style->perspectiveOriginY().calcFloatValue(boxHeight);
+      floatValueForLength(style->perspectiveOriginY(), boxHeight);
 
   // A perspective origin of 0,0 makes the vanishing point in the center of the
   // element.
@@ -882,8 +882,8 @@ FloatPoint RenderLayer::perspectiveOrigin() const {
   RenderStyle* style = renderer()->style();
 
   return FloatPoint(
-      style->perspectiveOriginX().calcFloatValue(borderBox.width()),
-      style->perspectiveOriginY().calcFloatValue(borderBox.height()));
+      floatValueForLength(style->perspectiveOriginX(), borderBox.width()),
+      floatValueForLength(style->perspectiveOriginY(), borderBox.height()));
 }
 
 RenderLayer* RenderLayer::stackingContext() const {

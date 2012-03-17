@@ -900,8 +900,8 @@ void RenderStyle::applyTransform(TransformationMatrix& transform,
 
   if (applyTransformOrigin)
     transform.translate3d(
-        transformOriginX().calcFloatValue(borderBoxSize.width()),
-        transformOriginY().calcFloatValue(borderBoxSize.height()),
+        floatValueForLength(transformOriginX(), borderBoxSize.width()),
+        floatValueForLength(transformOriginY(), borderBoxSize.height()),
         transformOriginZ());
 
   unsigned size = transformOperations.size();
@@ -910,8 +910,8 @@ void RenderStyle::applyTransform(TransformationMatrix& transform,
 
   if (applyTransformOrigin)
     transform.translate3d(
-        -transformOriginX().calcFloatValue(borderBoxSize.width()),
-        -transformOriginY().calcFloatValue(borderBoxSize.height()),
+        -floatValueForLength(transformOriginX(), borderBoxSize.width()),
+        -floatValueForLength(transformOriginY(), borderBoxSize.height()),
         -transformOriginZ());
 }
 
@@ -928,8 +928,8 @@ void RenderStyle::applyTransform(TransformationMatrix& transform,
 
   if (applyTransformOrigin) {
     transform.translate3d(
-        transformOriginX().calcFloatValue(boundingBox.width()) + offsetX,
-        transformOriginY().calcFloatValue(boundingBox.height()) + offsetY,
+        floatValueForLength(transformOriginX(), boundingBox.width()) + offsetX,
+        floatValueForLength(transformOriginY(), boundingBox.height()) + offsetY,
         transformOriginZ());
   }
 
@@ -939,8 +939,9 @@ void RenderStyle::applyTransform(TransformationMatrix& transform,
 
   if (applyTransformOrigin) {
     transform.translate3d(
-        -transformOriginX().calcFloatValue(boundingBox.width()) - offsetX,
-        -transformOriginY().calcFloatValue(boundingBox.height()) - offsetY,
+        -floatValueForLength(transformOriginX(), boundingBox.width()) - offsetX,
+        -floatValueForLength(transformOriginY(), boundingBox.height()) -
+            offsetY,
         -transformOriginZ());
   }
 }
@@ -984,14 +985,14 @@ void RenderStyle::setBoxShadow(PassOwnPtr<ShadowData> shadowData, bool add) {
 static RoundedRect::Radii calcRadiiFor(const BorderData& border,
                                        LayoutSize size) {
   return RoundedRect::Radii(
-      IntSize(border.topLeft().width().calcValue(size.width()),
-              border.topLeft().height().calcValue(size.height())),
-      IntSize(border.topRight().width().calcValue(size.width()),
-              border.topRight().height().calcValue(size.height())),
-      IntSize(border.bottomLeft().width().calcValue(size.width()),
-              border.bottomLeft().height().calcValue(size.height())),
-      IntSize(border.bottomRight().width().calcValue(size.width()),
-              border.bottomRight().height().calcValue(size.height())));
+      IntSize(valueForLength(border.topLeft().width(), size.width()),
+              valueForLength(border.topLeft().height(), size.height())),
+      IntSize(valueForLength(border.topRight().width(), size.width()),
+              valueForLength(border.topRight().height(), size.height())),
+      IntSize(valueForLength(border.bottomLeft().width(), size.width()),
+              valueForLength(border.bottomLeft().height(), size.height())),
+      IntSize(valueForLength(border.bottomRight().width(), size.width()),
+              valueForLength(border.bottomRight().height(), size.height())));
 }
 
 static float calcConstraintScaleFor(const IntRect& rect,

@@ -1987,7 +1987,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
         // Let's calculate the absolute
         // value of the specified margin-right % instead of relying on
         // RenderBox's marginRight() value.
-        value = marginRight.calcMinValue(
+        value = miminumValueForLength(
+            marginRight,
             toRenderBox(renderer)->containingBlockLogicalWidthForContent());
       else
         value = toRenderBox(renderer)->marginRight();
@@ -2485,11 +2486,11 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       if (renderer) {
         LayoutRect box = sizingBox(renderer);
         list->append(zoomAdjustedPixelValue(
-            style->perspectiveOriginX().calcMinValue(box.width()), style.get(),
-            cssValuePool));
+            miminumValueForLength(style->perspectiveOriginX(), box.width()),
+            style.get(), cssValuePool));
         list->append(zoomAdjustedPixelValue(
-            style->perspectiveOriginY().calcMinValue(box.height()), style.get(),
-            cssValuePool));
+            miminumValueForLength(style->perspectiveOriginY(), box.height()),
+            style.get(), cssValuePool));
       } else {
         list->append(zoomAdjustedPixelValueForLength(
             style->perspectiveOriginX(), style.get(), cssValuePool));
@@ -2544,11 +2545,11 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       if (renderer) {
         IntRect box = sizingBox(renderer);
         list->append(zoomAdjustedPixelValue(
-            style->transformOriginX().calcMinValue(box.width()), style.get(),
-            cssValuePool));
+            miminumValueForLength(style->transformOriginX(), box.width()),
+            style.get(), cssValuePool));
         list->append(zoomAdjustedPixelValue(
-            style->transformOriginY().calcMinValue(box.height()), style.get(),
-            cssValuePool));
+            miminumValueForLength(style->transformOriginY(), box.height()),
+            style.get(), cssValuePool));
         if (style->transformOriginZ() != 0)
           list->append(zoomAdjustedPixelValue(style->transformOriginZ(),
                                               style.get(), cssValuePool));
