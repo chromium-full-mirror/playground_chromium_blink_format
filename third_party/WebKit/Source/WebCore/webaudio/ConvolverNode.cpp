@@ -139,6 +139,8 @@ void ConvolverNode::setBuffer(AudioBuffer* buffer) {
     bufferBus.setChannelMemory(i, buffer->getChannelData(i)->data(),
                                bufferLength);
 
+  bufferBus.setSampleRate(buffer->sampleRate());
+
   // Create the reverb with the given impulse response.
   bool useBackgroundThreads = !context()->isOfflineContext();
   OwnPtr<Reverb> reverb =

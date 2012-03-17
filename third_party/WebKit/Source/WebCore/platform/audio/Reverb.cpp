@@ -52,6 +52,7 @@ using namespace VectorMath;
 // Empirical gain calibration tested across many impulse responses to ensure
 // perceived volume is same as dry (unprocessed) signal
 const float GainCalibration = -58;
+const float GainCalibrationSampleRate = 44100;
 
 // A minimum power value to when normalizing a silent (or very quiet) impulse
 // response
@@ -81,6 +82,10 @@ static float calculateNormalizationScale(AudioBus* response) {
   scale *= powf(
       10, GainCalibration *
               0.05f);  // calibrate to make perceived volume same as unprocessed
+
+  // Scale depends on sample-rate.
+  if (response->sampleRate())
+    scale *= GainCalibrationSampleRate / response->sampleRate();
 
   // True-stereo compensation
   if (response->numberOfChannels() == 4)
