@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,8 +23,8 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef CCCanvasLayerImpl_h
-#define CCCanvasLayerImpl_h
+#ifndef CCTextureLayerImpl_h
+#define CCTextureLayerImpl_h
 
 #include "ProgramBinding.h"
 #include "ShaderChromium.h"
@@ -32,17 +32,31 @@
 
 namespace WebCore {
 
-class CCCanvasLayerImpl : public CCLayerImpl {
+class CCTextureLayerImpl : public CCLayerImpl {
  public:
-  static PassOwnPtr<CCCanvasLayerImpl> create(int id) {
-    return adoptPtr(new CCCanvasLayerImpl(id));
+  static PassOwnPtr<CCTextureLayerImpl> create(int id) {
+    return adoptPtr(new CCTextureLayerImpl(id));
   }
-  virtual ~CCCanvasLayerImpl();
+  virtual ~CCTextureLayerImpl();
 
   virtual void appendQuads(CCQuadCuller&, const CCSharedQuadState*);
 
   typedef ProgramBinding<VertexShaderPosTex, FragmentShaderRGBATexFlipAlpha>
-      Program;
+      ProgramFlip;
+  typedef ProgramBinding<VertexShaderPosTexStretch, FragmentShaderRGBATexAlpha>
+      ProgramStretch;
+  typedef ProgramBinding<VertexShaderPosTexStretch,
+                         FragmentShaderRGBATexFlipAlpha>
+      ProgramStretchFlip;
+  typedef ProgramBinding<VertexShaderPosTexTransform,
+                         FragmentShaderRGBATexRectAlpha>
+      TexRectProgram;
+  typedef ProgramBinding<VertexShaderPosTexTransform,
+                         FragmentShaderRGBATexRectFlipAlpha>
+      TexRectProgramFlip;
+
+  virtual void willDraw(LayerRendererChromium*);
+  virtual void didLoseContext();
 
   virtual void dumpLayerProperties(TextStream&, int indent) const;
 
@@ -52,16 +66,27 @@ class CCCanvasLayerImpl : public CCLayerImpl {
   void setPremultipliedAlpha(bool premultipliedAlpha) {
     m_premultipliedAlpha = premultipliedAlpha;
   }
+  void setFlipped(bool flipped) { m_flipped = flipped; }
+  void setUVRect(const FloatRect& rect) { m_uvRect = rect; }
+  void setIOSurfaceProperties(const IntSize&, unsigned ioSurfaceId);
 
  private:
-  explicit CCCanvasLayerImpl(int);
+  explicit CCTextureLayerImpl(int);
 
-  virtual const char* layerTypeAsString() const { return "CanvasLayer"; }
+  virtual const char* layerTypeAsString() const { return "TextureLayer"; }
 
   unsigned m_textureId;
   bool m_hasAlpha;
   bool m_premultipliedAlpha;
+  bool m_flipped;
+  FloatRect m_uvRect;
+
+  // Internals for IOSurface-backed textures.
+  unsigned m_ioSurfaceId;
+  IntSize m_ioSurfaceSize;
+  bool m_ioSurfaceChanged;
+  unsigned m_ioSurfaceTextureId;
 };
 }
 
-#endif  // CCCanvasLayerImpl_h
+#endif  // CCTextureLayerImpl_h

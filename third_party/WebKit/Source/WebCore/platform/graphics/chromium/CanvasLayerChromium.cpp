@@ -34,16 +34,14 @@
 
 #include "CanvasLayerChromium.h"
 
-#include "cc/CCLayerImpl.h"
-#include "GraphicsContext3D.h"
-#include "LayerRendererChromium.h"
+#include "cc/CCTextureLayerImpl.h"
 
 namespace WebCore {
 
 CanvasLayerChromium::CanvasLayerChromium() : LayerChromium() {}
 
 PassOwnPtr<CCLayerImpl> CanvasLayerChromium::createCCLayerImpl() {
-  return CCCanvasLayerImpl::create(m_layerId);
+  return CCTextureLayerImpl::create(m_layerId);
 }
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

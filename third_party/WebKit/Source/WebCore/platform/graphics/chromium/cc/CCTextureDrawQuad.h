@@ -23,8 +23,8 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef CCCanvasDrawQuad_h
-#define CCCanvasDrawQuad_h
+#ifndef CCTextureDrawQuad_h
+#define CCTextureDrawQuad_h
 
 #include "cc/CCDrawQuad.h"
 #include <wtf/PassOwnPtr.h>
@@ -32,30 +32,47 @@
 namespace WebCore {
 
 class CCLayerImpl;
-class CCCanvasDrawQuad : public CCDrawQuad {
-  WTF_MAKE_NONCOPYABLE(CCCanvasDrawQuad);
+class CCTextureDrawQuad : public CCDrawQuad {
+  WTF_MAKE_NONCOPYABLE(CCTextureDrawQuad);
 
  public:
-  static PassOwnPtr<CCCanvasDrawQuad> create(const CCSharedQuadState*,
-                                             const IntRect&,
-                                             unsigned texture_id,
-                                             bool hasAlpha,
-                                             bool premultipliedAlpha);
+  static PassOwnPtr<CCTextureDrawQuad> create(const CCSharedQuadState*,
+                                              const IntRect&,
+                                              unsigned textureId,
+                                              bool hasAlpha,
+                                              bool premultipliedAlpha,
+                                              const FloatRect& uvRect,
+                                              bool flipped,
+                                              const IntSize& ioSurfaceSize,
+                                              unsigned ioSurfaceTextureId);
 
   unsigned textureId() const { return m_textureId; }
   bool hasAlpha() const { return m_hasAlpha; }
   bool premultipliedAlpha() const { return m_premultipliedAlpha; }
+  FloatRect uvRect() const { return m_uvRect; }
+  bool flipped() const { return m_flipped; }
+
+  const IntSize& ioSurfaceSize() const { return m_ioSurfaceSize; }
+  unsigned ioSurfaceTextureId() const { return m_ioSurfaceTextureId; }
 
  private:
-  CCCanvasDrawQuad(const CCSharedQuadState*,
-                   const IntRect&,
-                   unsigned texture_id,
-                   bool hasAlpha,
-                   bool premultipliedAlpha);
+  CCTextureDrawQuad(const CCSharedQuadState*,
+                    const IntRect&,
+                    unsigned texture_id,
+                    bool hasAlpha,
+                    bool premultipliedAlpha,
+                    const FloatRect& uvRect,
+                    bool flipped,
+                    const IntSize& ioSurfaceSize,
+                    unsigned ioSurfaceTextureId);
 
   unsigned m_textureId;
   bool m_hasAlpha;
   bool m_premultipliedAlpha;
+  FloatRect m_uvRect;
+  bool m_flipped;
+  IntSize m_ioSurfaceSize;
+  unsigned m_ioSurfaceTextureId;
 };
 }
 

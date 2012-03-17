@@ -25,37 +25,40 @@
 
 #include "config.h"
 
-#include "cc/CCPluginDrawQuad.h"
+#include "cc/CCTextureDrawQuad.h"
 
 namespace WebCore {
 
-PassOwnPtr<CCPluginDrawQuad> CCPluginDrawQuad::create(
+PassOwnPtr<CCTextureDrawQuad> CCTextureDrawQuad::create(
     const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    const FloatRect& uvRect,
     unsigned textureId,
+    bool hasAlpha,
+    bool premultipliedAlpha,
+    const FloatRect& uvRect,
     bool flipped,
-    int ioSurfaceWidth,
-    int ioSurfaceHeight,
+    const IntSize& ioSurfaceSize,
     unsigned ioSurfaceTextureId) {
-  return adoptPtr(new CCPluginDrawQuad(sharedQuadState, quadRect, uvRect,
-                                       textureId, flipped, ioSurfaceWidth,
-                                       ioSurfaceHeight, ioSurfaceTextureId));
+  return adoptPtr(new CCTextureDrawQuad(
+      sharedQuadState, quadRect, textureId, hasAlpha, premultipliedAlpha,
+      uvRect, flipped, ioSurfaceSize, ioSurfaceTextureId));
 }
 
-CCPluginDrawQuad::CCPluginDrawQuad(const CCSharedQuadState* sharedQuadState,
-                                   const IntRect& quadRect,
-                                   const FloatRect& uvRect,
-                                   unsigned textureId,
-                                   bool flipped,
-                                   int ioSurfaceWidth,
-                                   int ioSurfaceHeight,
-                                   unsigned ioSurfaceTextureId)
-    : CCDrawQuad(sharedQuadState, CCDrawQuad::PluginContent, quadRect),
-      m_uvRect(uvRect),
+CCTextureDrawQuad::CCTextureDrawQuad(const CCSharedQuadState* sharedQuadState,
+                                     const IntRect& quadRect,
+                                     unsigned textureId,
+                                     bool hasAlpha,
+                                     bool premultipliedAlpha,
+                                     const FloatRect& uvRect,
+                                     bool flipped,
+                                     const IntSize& ioSurfaceSize,
+                                     unsigned ioSurfaceTextureId)
+    : CCDrawQuad(sharedQuadState, CCDrawQuad::TextureContent, quadRect),
       m_textureId(textureId),
+      m_hasAlpha(hasAlpha),
+      m_premultipliedAlpha(premultipliedAlpha),
+      m_uvRect(uvRect),
       m_flipped(flipped),
-      m_ioSurfaceWidth(ioSurfaceWidth),
-      m_ioSurfaceHeight(ioSurfaceHeight),
+      m_ioSurfaceSize(ioSurfaceSize),
       m_ioSurfaceTextureId(ioSurfaceTextureId) {}
 }
