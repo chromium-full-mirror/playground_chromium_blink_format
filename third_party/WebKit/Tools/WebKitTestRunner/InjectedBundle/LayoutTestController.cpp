@@ -43,6 +43,7 @@
 #include <WebKit2/WKRetainPtr.h>
 #include <WebKit2/WebKit2.h>
 #include <wtf/HashMap.h>
+#include <wtf/text/StringBuilder.h>
 
 namespace WTR {
 
@@ -158,7 +159,8 @@ void LayoutTestController::waitUntilDone() {
 void LayoutTestController::waitToDumpWatchdogTimerFired() {
   invalidateWaitToDumpWatchdogTimer();
   const char* message = "FAIL: Timed out waiting for notifyDone to be called\n";
-  InjectedBundle::shared().os() << message << "\n";
+  InjectedBundle::shared().stringBuilder()->append(message);
+  InjectedBundle::shared().stringBuilder()->append("\n");
   InjectedBundle::shared().done();
 }
 
@@ -615,10 +617,10 @@ void LayoutTestController::dumpConfigurationForViewport(int deviceDPI,
                                                         int deviceHeight,
                                                         int availableWidth,
                                                         int availableHeight) {
-  InjectedBundle::shared().os()
-      << toSTD(adoptWK(WKBundlePageViewportConfigurationAsText(
+  InjectedBundle::shared().stringBuilder()->append(
+      toWTFString(adoptWK(WKBundlePageViewportConfigurationAsText(
           InjectedBundle::shared().page()->page(), deviceDPI, deviceWidth,
-          deviceHeight, availableWidth, availableHeight)));
+          deviceHeight, availableWidth, availableHeight))));
 }
 
 typedef WTF::HashMap<unsigned, JSValueRef> CallbackMap;

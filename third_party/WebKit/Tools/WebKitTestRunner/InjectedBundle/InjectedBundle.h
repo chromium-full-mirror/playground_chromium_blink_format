@@ -39,6 +39,10 @@
 
 #include <sstream>
 
+namespace WTF {
+class StringBuilder;
+}
+
 namespace WTR {
 
 class InjectedBundlePage;
@@ -74,7 +78,7 @@ class InjectedBundle {
   void dumpBackForwardListsForAllPages();
 
   void done();
-  std::ostringstream& os() { return m_outputStream; }
+  WTF::StringBuilder* stringBuilder() { return m_stringBuilder.get(); }
   void setPixelResult(WKImageRef image) { m_pixelResult = image; }
   void setRepaintRects(WKArrayRef rects) { m_repaintRects = rects; }
 
@@ -135,7 +139,7 @@ class InjectedBundle {
 
   WKBundleFrameRef m_topLoadingFrame;
 
-  std::ostringstream m_outputStream;
+  OwnPtr<WTF::StringBuilder> m_stringBuilder;
 
   enum State { Idle, Testing, Stopping };
   State m_state;

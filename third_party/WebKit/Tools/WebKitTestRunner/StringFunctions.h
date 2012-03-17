@@ -38,6 +38,7 @@
 #include <wtf/OwnArrayPtr.h>
 #include <wtf/PassOwnArrayPtr.h>
 #include <wtf/Platform.h>
+#include <wtf/text/WTFString.h>
 #include <wtf/Vector.h>
 
 namespace WTR {
@@ -72,30 +73,17 @@ inline std::string toSTD(const WKRetainPtr<WKStringRef>& string) {
   return toSTD(string.get());
 }
 
-// Streaming functions
-
-inline std::ostream& operator<<(std::ostream& out, WKStringRef stringRef) {
-  if (!stringRef)
-    return out;
-
-  return out << toSTD(stringRef);
+inline WTF::String toWTFString(WKStringRef string) {
+  size_t bufferSize = WKStringGetMaximumUTF8CStringSize(string);
+  OwnArrayPtr<char> buffer = adoptArrayPtr(new char[bufferSize]);
+  size_t stringLength =
+      WKStringGetUTF8CString(string, buffer.get(), bufferSize);
+  return WTF::String::fromUTF8WithLatin1Fallback(buffer.get(),
+                                                 stringLength - 1);
 }
 
-inline std::ostream& operator<<(std::ostream& out,
-                                const WKRetainPtr<WKStringRef>& stringRef) {
-  return out << stringRef.get();
-}
-
-inline std::ostream& operator<<(std::ostream& out, WKURLRef urlRef) {
-  if (!urlRef)
-    return out;
-
-  return out << toSTD(adoptWK(WKURLCopyString(urlRef)));
-}
-
-inline std::ostream& operator<<(std::ostream& out,
-                                const WKRetainPtr<WKURLRef>& urlRef) {
-  return out << urlRef.get();
+inline WTF::String toWTFString(const WKRetainPtr<WKStringRef>& string) {
+  return toWTFString(string.get());
 }
 
 }  // namespace WTR
