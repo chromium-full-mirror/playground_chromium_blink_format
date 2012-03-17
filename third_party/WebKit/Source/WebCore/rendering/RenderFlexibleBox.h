@@ -135,7 +135,6 @@ class RenderFlexibleBox : public RenderBlock {
   void alignChildren(const OrderedFlexItemList&,
                      LayoutUnit lineCrossAxisExtent,
                      LayoutUnit maxAscent);
-  void applyStretchAlignmentToChild(RenderBox*, LayoutUnit lineCrossAxisExtent);
   void flipForRightToLeftColumn(FlexOrderIterator&);
   void flipForWrapReverse(FlexOrderIterator&, const WrapReverseContext&);
 };
