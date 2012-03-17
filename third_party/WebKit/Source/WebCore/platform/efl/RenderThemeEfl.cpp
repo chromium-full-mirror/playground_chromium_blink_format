@@ -1253,7 +1253,7 @@ bool RenderThemeEfl::emitMediaButtonSignal(
     edje_object_signal_emit(entry->o, "seekforward", "");
   else if (mediaElementType == MediaSeekBackButton)
     edje_object_signal_emit(entry->o, "seekbackward", "");
-  else if (mediaElementType == MediaFullscreenButton)
+  else if (mediaElementType == MediaEnterFullscreenButton)
     edje_object_signal_emit(entry->o, "fullscreen", "");
   else
     return false;
@@ -1279,7 +1279,8 @@ bool RenderThemeEfl::paintMediaFullscreenButton(RenderObject* object,
   if (!mediaNode || (!mediaNode->hasTagName(videoTag)))
     return false;
 
-  if (!emitMediaButtonSignal(FullScreenButton, MediaFullscreenButton, rect))
+  if (!emitMediaButtonSignal(FullScreenButton, MediaEnterFullscreenButton,
+                             rect))
     return false;
 
   return paintThemePart(object, FullScreenButton, info, rect);
