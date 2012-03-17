@@ -52,6 +52,21 @@ SVGAnimatedNumberOptionalNumberAnimator::constructFromString(
   return animtedType.release();
 }
 
+PassOwnPtr<SVGAnimatedType>
+SVGAnimatedNumberOptionalNumberAnimator::constructFromBaseValue(
+    const Vector<SVGAnimatedProperty*>& properties,
+    Vector<SVGGenericAnimatedType*>& types) {
+  return SVGAnimatedType::createNumberOptionalNumber(
+      constructFromTwoBaseValues<pair<float, float>, float>(properties, types));
+}
+
+void SVGAnimatedNumberOptionalNumberAnimator::resetAnimatedTypeToBaseValue(
+    const Vector<SVGAnimatedProperty*>& properties,
+    SVGAnimatedType* type) {
+  resetAnimatedTypeFromTwoBaseValues<pair<float, float>, float>(
+      properties, type, &SVGAnimatedType::numberOptionalNumber);
+}
+
 void SVGAnimatedNumberOptionalNumberAnimator::calculateFromAndToValues(
     OwnPtr<SVGAnimatedType>& from,
     OwnPtr<SVGAnimatedType>& to,

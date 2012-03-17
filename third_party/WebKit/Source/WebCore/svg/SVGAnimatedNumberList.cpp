@@ -42,11 +42,19 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedNumberListAnimator::constructFromString(
   return animtedType.release();
 }
 
-PassOwnPtr<SVGAnimatedType> SVGAnimatedNumberListAnimator::constructFromVariant(
-    SVGGenericAnimatedType* animatedType) {
-  ASSERT(animatedType);
+PassOwnPtr<SVGAnimatedType>
+SVGAnimatedNumberListAnimator::constructFromBaseValue(
+    const Vector<SVGAnimatedProperty*>& properties,
+    Vector<SVGGenericAnimatedType*>& types) {
   return SVGAnimatedType::createNumberList(
-      new SVGNumberList(*reinterpret_cast<SVGNumberList*>(animatedType)));
+      constructFromOneBaseValue<SVGNumberList>(properties, types));
+}
+
+void SVGAnimatedNumberListAnimator::resetAnimatedTypeToBaseValue(
+    const Vector<SVGAnimatedProperty*>& properties,
+    SVGAnimatedType* type) {
+  resetAnimatedTypeFromOneBaseValue<SVGNumberList>(
+      properties, type, &SVGAnimatedType::numberList);
 }
 
 void SVGAnimatedNumberListAnimator::calculateFromAndToValues(

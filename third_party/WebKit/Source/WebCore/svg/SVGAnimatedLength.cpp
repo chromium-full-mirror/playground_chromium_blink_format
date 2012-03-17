@@ -48,11 +48,18 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthAnimator::constructFromString(
   return SVGAnimatedType::createLength(new SVGLength(m_lengthMode, string));
 }
 
-PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthAnimator::constructFromVariant(
-    SVGGenericAnimatedType* animatedType) {
-  ASSERT(animatedType);
+PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthAnimator::constructFromBaseValue(
+    const Vector<SVGAnimatedProperty*>& properties,
+    Vector<SVGGenericAnimatedType*>& types) {
   return SVGAnimatedType::createLength(
-      new SVGLength(*reinterpret_cast<SVGLength*>(animatedType)));
+      constructFromOneBaseValue<SVGLength>(properties, types));
+}
+
+void SVGAnimatedLengthAnimator::resetAnimatedTypeToBaseValue(
+    const Vector<SVGAnimatedProperty*>& properties,
+    SVGAnimatedType* type) {
+  resetAnimatedTypeFromOneBaseValue<SVGLength>(properties, type,
+                                               &SVGAnimatedType::length);
 }
 
 void SVGAnimatedLengthAnimator::calculateFromAndToValues(

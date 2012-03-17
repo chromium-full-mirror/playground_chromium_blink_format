@@ -46,11 +46,18 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedNumberAnimator::constructFromString(
   return animtedType.release();
 }
 
-PassOwnPtr<SVGAnimatedType> SVGAnimatedNumberAnimator::constructFromVariant(
-    SVGGenericAnimatedType* animatedType) {
-  ASSERT(animatedType);
+PassOwnPtr<SVGAnimatedType> SVGAnimatedNumberAnimator::constructFromBaseValue(
+    const Vector<SVGAnimatedProperty*>& properties,
+    Vector<SVGGenericAnimatedType*>& types) {
   return SVGAnimatedType::createNumber(
-      new float(*reinterpret_cast<float*>(animatedType)));
+      constructFromOneBaseValue<float>(properties, types));
+}
+
+void SVGAnimatedNumberAnimator::resetAnimatedTypeToBaseValue(
+    const Vector<SVGAnimatedProperty*>& properties,
+    SVGAnimatedType* type) {
+  resetAnimatedTypeFromOneBaseValue<float>(properties, type,
+                                           &SVGAnimatedType::number);
 }
 
 void SVGAnimatedNumberAnimator::calculateFromAndToValues(

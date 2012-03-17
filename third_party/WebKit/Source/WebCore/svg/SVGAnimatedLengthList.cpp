@@ -44,11 +44,19 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthListAnimator::constructFromString(
   return animateType.release();
 }
 
-PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthListAnimator::constructFromVariant(
-    SVGGenericAnimatedType* animatedType) {
-  ASSERT(animatedType);
+PassOwnPtr<SVGAnimatedType>
+SVGAnimatedLengthListAnimator::constructFromBaseValue(
+    const Vector<SVGAnimatedProperty*>& properties,
+    Vector<SVGGenericAnimatedType*>& types) {
   return SVGAnimatedType::createLengthList(
-      new SVGLengthList(*reinterpret_cast<SVGLengthList*>(animatedType)));
+      constructFromOneBaseValue<SVGLengthList>(properties, types));
+}
+
+void SVGAnimatedLengthListAnimator::resetAnimatedTypeToBaseValue(
+    const Vector<SVGAnimatedProperty*>& properties,
+    SVGAnimatedType* type) {
+  resetAnimatedTypeFromOneBaseValue<SVGLengthList>(
+      properties, type, &SVGAnimatedType::lengthList);
 }
 
 void SVGAnimatedLengthListAnimator::calculateFromAndToValues(

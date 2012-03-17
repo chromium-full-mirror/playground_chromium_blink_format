@@ -22,7 +22,6 @@
 
 #if ENABLE(SVG)
 #include "SVGAnimatedProperty.h"
-#include "SVGAnimatedType.h"
 #include "SVGListPropertyTearOff.h"
 #include "SVGStaticListPropertyTearOff.h"
 
@@ -78,24 +77,19 @@ class SVGAnimatedListPropertyTearOff : public SVGAnimatedProperty {
     return animVal()->values();
   }
 
-  virtual SVGGenericAnimatedType* currentBaseValueVariant(
-      AnimatedPropertyType expectedPropertyType) const {
-    ASSERT_UNUSED(expectedPropertyType,
-                  animatedPropertyType() == expectedPropertyType);
+  virtual SVGGenericAnimatedType* currentBaseValueVariant() const {
     return reinterpret_cast<SVGGenericAnimatedType*>(&m_values);
   }
 
-  virtual void animationStarted(SVGAnimatedType* animatedType) {
+  virtual void animationStarted(SVGGenericAnimatedType* animatedType) {
     ASSERT(!m_isAnimating);
     ASSERT(animatedType);
-    ASSERT(animatedType->type() == animatedPropertyType());
     ASSERT(m_values.size() == m_wrappers.size());
     ASSERT(m_animatedWrappers.isEmpty());
 
     // Switch to new passed in value type & new wrappers list. The new wrappers
     // list must be created for the new value.
-    PropertyType* newAnimVal =
-        reinterpret_cast<PropertyType*>(animatedType->variantValue());
+    PropertyType* newAnimVal = reinterpret_cast<PropertyType*>(animatedType);
     if (!newAnimVal->isEmpty())
       m_animatedWrappers.fill(0, newAnimVal->size());
 
