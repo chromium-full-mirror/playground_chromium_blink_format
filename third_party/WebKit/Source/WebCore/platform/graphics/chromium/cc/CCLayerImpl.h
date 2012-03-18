@@ -243,6 +243,18 @@ class CCLayerImpl : public CCLayerAnimationControllerImplClient {
   void setScreenSpaceTransform(const TransformationMatrix& matrix) {
     m_screenSpaceTransform = matrix;
   }
+
+  bool drawTransformIsAnimating() const { return m_drawTransformIsAnimating; }
+  void setDrawTransformIsAnimating(bool animating) {
+    m_drawTransformIsAnimating = animating;
+  }
+  bool screenSpaceTransformIsAnimating() const {
+    return m_screenSpaceTransformIsAnimating;
+  }
+  void setScreenSpaceTransformIsAnimating(bool animating) {
+    m_screenSpaceTransformIsAnimating = animating;
+  }
+
   const IntRect& drawableContentRect() const { return m_drawableContentRect; }
   void setDrawableContentRect(const IntRect& rect) {
     m_drawableContentRect = rect;
@@ -370,6 +382,8 @@ class CCLayerImpl : public CCLayerAnimationControllerImplClient {
 
   TransformationMatrix m_drawTransform;
   TransformationMatrix m_screenSpaceTransform;
+  bool m_drawTransformIsAnimating;
+  bool m_screenSpaceTransformIsAnimating;
 
   // The rect that contributes to the scissor when this layer is drawn.
   // Inherited by the parent layer and further restricted if this layer masks

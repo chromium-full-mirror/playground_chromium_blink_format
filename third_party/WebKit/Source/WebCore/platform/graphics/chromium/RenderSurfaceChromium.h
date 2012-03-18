@@ -95,6 +95,19 @@ class RenderSurfaceChromium {
     m_replicaDrawTransform = replicaDrawTransform;
   }
 
+  bool targetSurfaceTransformsAreAnimating() const {
+    return m_targetSurfaceTransformsAreAnimating;
+  }
+  void setTargetSurfaceTransformsAreAnimating(bool animating) {
+    m_targetSurfaceTransformsAreAnimating = animating;
+  }
+  bool screenSpaceTransformsAreAnimating() const {
+    return m_screenSpaceTransformsAreAnimating;
+  }
+  void setScreenSpaceTransformsAreAnimating(bool animating) {
+    m_screenSpaceTransformsAreAnimating = animating;
+  }
+
   const IntRect& clipRect() const { return m_clipRect; }
   void setClipRect(const IntRect& clipRect) { m_clipRect = clipRect; }
 
@@ -128,6 +141,8 @@ class RenderSurfaceChromium {
   TransformationMatrix m_drawTransform;
   TransformationMatrix m_replicaDrawTransform;
   TransformationMatrix m_originTransform;
+  bool m_targetSurfaceTransformsAreAnimating;
+  bool m_screenSpaceTransformsAreAnimating;
   FilterOperations m_filters;
   IntRect m_clipRect;
   Vector<RefPtr<LayerChromium>> m_layerList;
