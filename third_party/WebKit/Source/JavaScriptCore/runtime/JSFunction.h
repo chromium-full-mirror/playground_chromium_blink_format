@@ -61,12 +61,8 @@ class JSFunction : public JSNonFinalObject {
       int length,
       const Identifier& name,
       NativeFunction nativeFunction,
+      Intrinsic = NoIntrinsic,
       NativeFunction nativeConstructor = callHostFunctionAsConstructor);
-  static JSFunction* create(ExecState*,
-                            JSGlobalObject*,
-                            int length,
-                            const Identifier& name,
-                            NativeExecutable* nativeExecutable);
 
   static JSFunction* create(ExecState* exec,
                             FunctionExecutable* executable,

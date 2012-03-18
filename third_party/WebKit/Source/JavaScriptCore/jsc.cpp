@@ -236,7 +236,7 @@ class GlobalObject : public JSGlobalObject {
     Identifier identifier(globalExec(), name);
     putDirect(globalData, identifier,
               JSFunction::create(globalExec(), this, arguments, identifier,
-                                 function, function));
+                                 function, NoIntrinsic, function));
   }
 };
 COMPILE_ASSERT(!IsInteger<GlobalObject>::value,

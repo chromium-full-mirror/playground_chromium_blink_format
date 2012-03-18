@@ -61,80 +61,86 @@ extern "C" {
     I: Identifier*
     G: GlobalResolveInfo*
 */
-typedef int32_t DFG_OPERATION (*Z_DFGOperation_D)(double);
-typedef JSCell* DFG_OPERATION (*C_DFGOperation_E)(ExecState*);
-typedef JSCell* DFG_OPERATION (*C_DFGOperation_EC)(ExecState*, JSCell*);
-typedef JSCell* DFG_OPERATION (*C_DFGOperation_ECC)(ExecState*,
-                                                    JSCell*,
-                                                    JSCell*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EA)(ExecState*, JSArray*);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJA)(ExecState*,
-                                                           EncodedJSValue,
-                                                           JSArray*);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ECJ)(ExecState*,
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ECC)(ExecState*,
                                                            JSCell*,
-                                                           EncodedJSValue);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJJ)(ExecState*,
-                                                           EncodedJSValue,
-                                                           EncodedJSValue);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJ)(ExecState*,
-                                                          EncodedJSValue);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJP)(ExecState*,
-                                                           EncodedJSValue,
-                                                           void*);
+                                                           JSCell*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ECI)(ExecState*,
                                                            JSCell*,
                                                            Identifier*);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ECJ)(ExecState*,
+                                                           JSCell*,
+                                                           EncodedJSValue);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EGI)(ExecState*,
+                                                           GlobalResolveInfo*,
+                                                           Identifier*);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EI)(ExecState*,
+                                                          Identifier*);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJ)(ExecState*,
+                                                          EncodedJSValue);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJA)(ExecState*,
+                                                           EncodedJSValue,
+                                                           JSArray*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJI)(ExecState*,
                                                            EncodedJSValue,
                                                            Identifier*);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJJ)(ExecState*,
+                                                           EncodedJSValue,
+                                                           EncodedJSValue);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJP)(ExecState*,
+                                                           EncodedJSValue,
+                                                           void*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EP)(ExecState*, void*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EPP)(ExecState*,
                                                            void*,
                                                            void*);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EGI)(ExecState*,
-                                                           GlobalResolveInfo*,
-                                                           Identifier*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EPS)(ExecState*,
                                                            void*,
                                                            size_t);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ESS)(ExecState*,
                                                            size_t,
                                                            size_t);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EI)(ExecState*,
-                                                          Identifier*);
+typedef JSCell* DFG_OPERATION (*C_DFGOperation_E)(ExecState*);
+typedef JSCell* DFG_OPERATION (*C_DFGOperation_EC)(ExecState*, JSCell*);
+typedef JSCell* DFG_OPERATION (*C_DFGOperation_ECC)(ExecState*,
+                                                    JSCell*,
+                                                    JSCell*);
+typedef double DFG_OPERATION (*D_DFGOperation_DD)(double, double);
+typedef double DFG_OPERATION (*D_DFGOperation_EJ)(ExecState*, EncodedJSValue);
+typedef int32_t DFG_OPERATION (*Z_DFGOperation_D)(double);
+typedef size_t DFG_OPERATION (*S_DFGOperation_ECC)(ExecState*,
+                                                   JSCell*,
+                                                   JSCell*);
 typedef size_t DFG_OPERATION (*S_DFGOperation_EJ)(ExecState*, EncodedJSValue);
 typedef size_t DFG_OPERATION (*S_DFGOperation_EJJ)(ExecState*,
                                                    EncodedJSValue,
                                                    EncodedJSValue);
-typedef void DFG_OPERATION (*V_DFGOperation_EJJJ)(ExecState*,
-                                                  EncodedJSValue,
-                                                  EncodedJSValue,
+typedef void DFG_OPERATION (*V_DFGOperation_EAZJ)(ExecState*,
+                                                  JSArray*,
+                                                  int32_t,
                                                   EncodedJSValue);
 typedef void DFG_OPERATION (*V_DFGOperation_ECJJ)(ExecState*,
                                                   JSCell*,
+                                                  EncodedJSValue,
+                                                  EncodedJSValue);
+typedef void DFG_OPERATION (*V_DFGOperation_EJCI)(ExecState*,
+                                                  EncodedJSValue,
+                                                  JSCell*,
+                                                  Identifier*);
+typedef void DFG_OPERATION (*V_DFGOperation_EJJJ)(ExecState*,
+                                                  EncodedJSValue,
                                                   EncodedJSValue,
                                                   EncodedJSValue);
 typedef void DFG_OPERATION (*V_DFGOperation_EJPP)(ExecState*,
                                                   EncodedJSValue,
                                                   EncodedJSValue,
                                                   void*);
-typedef void DFG_OPERATION (*V_DFGOperation_EJCI)(ExecState*,
-                                                  EncodedJSValue,
-                                                  JSCell*,
-                                                  Identifier*);
 typedef void DFG_OPERATION (*V_DFGOperation_EPZJ)(ExecState*,
                                                   void*,
                                                   int32_t,
                                                   EncodedJSValue);
-typedef void DFG_OPERATION (*V_DFGOperation_EAZJ)(ExecState*,
-                                                  JSArray*,
-                                                  int32_t,
-                                                  EncodedJSValue);
-typedef double DFG_OPERATION (*D_DFGOperation_DD)(double, double);
-typedef double DFG_OPERATION (*D_DFGOperation_EJ)(ExecState*, EncodedJSValue);
-typedef void* DFG_OPERATION (*P_DFGOperation_E)(ExecState*);
 typedef void DFG_OPERATION(V_DFGOperation_EC)(ExecState*, JSCell*);
+typedef void* DFG_OPERATION (*P_DFGOperation_E)(ExecState*);
 
 // These routines are provide callbacks out to C++ implementations of operations
 // too complex to JIT.
@@ -220,6 +226,7 @@ EncodedJSValue DFG_OPERATION operationArrayPush(ExecState*,
                                                 EncodedJSValue encodedValue,
                                                 JSArray*);
 EncodedJSValue DFG_OPERATION operationArrayPop(ExecState*, JSArray*);
+EncodedJSValue DFG_OPERATION operationRegExpExec(ExecState*, JSCell*, JSCell*);
 void DFG_OPERATION operationPutByIdStrict(ExecState*,
                                           EncodedJSValue encodedValue,
                                           JSCell* base,
@@ -276,6 +283,7 @@ operationPutByIdDirectNonStrictBuildList(ExecState*,
                                          Identifier*);
 // These comparisons return a boolean within a size_t such that the value is
 // zero extended to fill the register.
+size_t DFG_OPERATION operationRegExpTest(ExecState*, JSCell*, JSCell*);
 size_t DFG_OPERATION operationCompareLess(ExecState*,
                                           EncodedJSValue encodedOp1,
                                           EncodedJSValue encodedOp2);

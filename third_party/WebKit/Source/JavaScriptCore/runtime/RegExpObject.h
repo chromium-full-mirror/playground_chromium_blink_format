@@ -73,8 +73,8 @@ class RegExpObject : public JSNonFinalObject {
   }
   JSValue getLastIndex() const { return m_lastIndex.get(); }
 
-  JSValue test(ExecState*);
-  JSValue exec(ExecState*);
+  bool match(ExecState*, JSString* string);
+  JSValue exec(ExecState*, JSString* string);
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
@@ -128,8 +128,6 @@ class RegExpObject : public JSNonFinalObject {
       bool shouldThrow);
 
  private:
-  bool match(ExecState*);
-
   WriteBarrier<RegExp> m_regExp;
   WriteBarrier<Unknown> m_lastIndex;
   bool m_lastIndexIsWritable;

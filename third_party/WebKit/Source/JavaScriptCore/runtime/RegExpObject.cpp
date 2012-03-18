@@ -317,22 +317,18 @@ void RegExpObject::put(JSCell* cell,
                                     jsCast<RegExpObject*>(cell), slot);
 }
 
-JSValue RegExpObject::test(ExecState* exec) {
-  return jsBoolean(match(exec));
-}
-
-JSValue RegExpObject::exec(ExecState* exec) {
-  if (match(exec))
+JSValue RegExpObject::exec(ExecState* exec, JSString* string) {
+  if (match(exec, string))
     return exec->lexicalGlobalObject()->regExpConstructor()->arrayOfMatches(
         exec);
   return jsNull();
 }
 
 // Shared implementation used by test and exec.
-bool RegExpObject::match(ExecState* exec) {
+bool RegExpObject::match(ExecState* exec, JSString* string) {
   RegExpConstructor* regExpConstructor =
       exec->lexicalGlobalObject()->regExpConstructor();
-  UString input = exec->argument(0).toString(exec)->value(exec);
+  UString input = string->value(exec);
   JSGlobalData* globalData = &exec->globalData();
   if (!regExp()->global()) {
     int position;
