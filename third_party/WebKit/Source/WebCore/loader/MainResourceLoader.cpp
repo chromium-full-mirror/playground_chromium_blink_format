@@ -63,6 +63,11 @@
 
 namespace WebCore {
 
+static bool shouldLoadAsEmptyDocument(const KURL& url) {
+  return url.isEmpty() ||
+         SchemeRegistry::shouldLoadURLSchemeAsEmptyDocument(url.protocol());
+}
+
 MainResourceLoader::MainResourceLoader(Frame* frame)
     : ResourceLoader(frame,
                      ResourceLoaderOptions(SendCallbacks,
@@ -266,16 +271,6 @@ void MainResourceLoader::willSendRequest(
     frameLoader()->policyChecker()->checkNavigationPolicy(
         newRequest, callContinueAfterNavigationPolicy, this);
   }
-}
-
-static bool shouldLoadAsEmptyDocument(const KURL& url) {
-#if PLATFORM(TORCHMOBILE)
-  return url.isEmpty() ||
-         (url.protocolIs("about") && equalIgnoringRef(url, blankURL()));
-#else
-  return url.isEmpty() ||
-         SchemeRegistry::shouldLoadURLSchemeAsEmptyDocument(url.protocol());
-#endif
 }
 
 void MainResourceLoader::continueAfterContentPolicy(PolicyAction contentPolicy,
