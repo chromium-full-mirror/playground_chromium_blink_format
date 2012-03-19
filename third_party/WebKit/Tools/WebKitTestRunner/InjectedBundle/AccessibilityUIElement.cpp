@@ -306,6 +306,10 @@ PassRefPtr<AccessibilityUIElement> AccessibilityUIElement::disclosedRowAtIndex(
     unsigned) {
   return 0;
 }
+PassRefPtr<AccessibilityUIElement> AccessibilityUIElement::rowAtIndex(
+    unsigned) {
+  return 0;
+}
 PassRefPtr<AccessibilityUIElement>
 AccessibilityUIElement::ariaOwnsElementAtIndex(unsigned) {
   return 0;
