@@ -185,12 +185,13 @@ class GrMemoryAllocationChangedCallback
   GrMemoryAllocationChangedCallback(GraphicsContext3DPrivate* context)
       : m_context(context) {}
 
-  virtual void onGpuMemoryAllocationChanged(size_t gpuResourceSizeInBytes) {
+  virtual void onGpuMemoryAllocationChanged(
+      Extensions3DChromium::GpuMemoryAllocationCHROMIUM allocation) {
     GrContext* context = m_context->grContext();
     if (!context)
       return;
 
-    if (!gpuResourceSizeInBytes) {
+    if (!allocation.gpuResourceSizeInBytes) {
       context->freeGpuResources();
       context->setTextureCacheLimits(0, 0);
     } else
@@ -1679,9 +1680,19 @@ class GraphicsContext3DMemoryAllocationChangedCallbackAdapter
   virtual ~GraphicsContext3DMemoryAllocationChangedCallbackAdapter() {}
 
   virtual void onMemoryAllocationChanged(size_t gpuResourceSizeInBytes) {
+    // FIXME: Remove this once clients start using WebGraphicsMemoryAllocation
+    // exclusively.
+    onMemoryAllocationChanged(
+        WebKit::WebGraphicsMemoryAllocation(gpuResourceSizeInBytes, true));
+  }
+
+  virtual void onMemoryAllocationChanged(
+      WebKit::WebGraphicsMemoryAllocation allocation) {
     if (m_memoryAllocationChangedCallback)
       m_memoryAllocationChangedCallback->onGpuMemoryAllocationChanged(
-          gpuResourceSizeInBytes);
+          Extensions3DChromium::GpuMemoryAllocationCHROMIUM(
+              allocation.gpuResourceSizeInBytes,
+              allocation.suggestHaveBackbuffer));
   }
 
  private:
