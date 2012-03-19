@@ -186,6 +186,10 @@ class JSCallbackObject : public Parent {
 
   static void destroy(JSCell*);
 
+  static JSValue defaultValue(const JSObject*,
+                              ExecState*,
+                              PreferredPrimitiveType);
+
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
                                  const Identifier&,

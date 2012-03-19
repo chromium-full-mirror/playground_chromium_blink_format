@@ -61,19 +61,6 @@ class JSCallbackFunction : public InternalFunction {
                              TypeInfo(ObjectType, StructureFlags), &s_info);
   }
 
-  static JSValueRef toStringCallback(JSContextRef ctx,
-                                     JSObjectRef function,
-                                     JSObjectRef thisObject,
-                                     size_t argumentCount,
-                                     const JSValueRef arguments[],
-                                     JSValueRef* exception);
-  static JSValueRef valueOfCallback(JSContextRef ctx,
-                                    JSObjectRef function,
-                                    JSObjectRef thisObject,
-                                    size_t argumentCount,
-                                    const JSValueRef arguments[],
-                                    JSValueRef* exception);
-
  private:
   static CallType getCallData(JSCell*, CallData&);
 
