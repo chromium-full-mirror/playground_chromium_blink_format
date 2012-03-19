@@ -272,6 +272,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   Q_PROPERTY(QWebViewportInfo* viewportInfo READ viewportInfo CONSTANT FINAL)
   Q_PROPERTY(QDeclarativeListProperty<QQuickUrlSchemeDelegate>
                  urlSchemeDelegates READ schemeDelegates)
+  Q_PROPERTY(QString userAgent READ userAgent WRITE setUserAgent NOTIFY
+                 userAgentChanged)
   Q_ENUMS(NavigationRequestActionExperimental)
 
  public:
@@ -298,6 +300,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setProxyAuthenticationDialog(QDeclarativeComponent*);
   QDeclarativeComponent* filePicker() const;
   void setFilePicker(QDeclarativeComponent*);
+  QString userAgent() const;
+  void setUserAgent(const QString& userAgent);
 
   QWebViewportInfo* viewportInfo();
 
@@ -362,6 +366,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void permissionRequested(QWebPermissionRequest* permission);
   void messageReceived(const QVariantMap& message);
   void proxyAuthenticationDialogChanged();
+  void userAgentChanged();
 
  private:
   QQuickWebView* q_ptr;
