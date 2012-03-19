@@ -100,6 +100,10 @@ class IntSize {
 
   void clampNegativeToZero() { *this = expandedTo(IntSize()); }
 
+  int diagonalLengthSquared() const {
+    return m_width * m_width + m_height * m_height;
+  }
+
   IntSize transposedSize() const { return IntSize(m_height, m_width); }
 
 #if USE(CG) || USE(SKIA_ON_MAC_CHROMIUM)

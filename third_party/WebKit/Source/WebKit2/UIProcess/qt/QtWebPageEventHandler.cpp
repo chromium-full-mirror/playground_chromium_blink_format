@@ -239,7 +239,8 @@ void QtWebPageEventHandler::handlePotentialSingleTapEvent(
 #if ENABLE(TOUCH_EVENTS)
   QTransform fromItemTransform = m_webPage->transformFromItem();
   m_webPageProxy->handlePotentialActivation(
-      fromItemTransform.map(point.pos()).toPoint());
+      fromItemTransform.map(point.pos()).toPoint(),
+      IntSize(point.rect().size().toSize()));
 #else
   Q_UNUSED(point);
 #endif

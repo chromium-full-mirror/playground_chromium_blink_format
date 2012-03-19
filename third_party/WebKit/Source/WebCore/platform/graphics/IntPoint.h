@@ -111,6 +111,8 @@ class IntPoint {
                     m_y < other.m_y ? m_y : other.m_y);
   }
 
+  int distanceSquaredToPoint(const IntPoint&) const;
+
   void clampNegativeToZero() { *this = expandedTo(zero()); }
 
   IntPoint transposedPoint() const { return IntPoint(m_y, m_x); }
@@ -206,6 +208,10 @@ inline IntPoint toPoint(const IntSize& size) {
 
 inline IntSize toSize(const IntPoint& a) {
   return IntSize(a.x(), a.y());
+}
+
+inline int IntPoint::distanceSquaredToPoint(const IntPoint& point) const {
+  return ((*this) - point).diagonalLengthSquared();
 }
 
 #if PLATFORM(QT)

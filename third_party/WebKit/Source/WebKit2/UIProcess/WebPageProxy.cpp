@@ -1061,9 +1061,11 @@ void WebPageProxy::handleGestureEvent(const WebGestureEvent& event) {
 
 #if ENABLE(TOUCH_EVENTS)
 #if PLATFORM(QT)
-void WebPageProxy::handlePotentialActivation(const IntPoint& layoutPoint) {
-  process()->send(Messages::WebPage::HighlightPotentialActivation(layoutPoint),
-                  m_pageID);
+void WebPageProxy::handlePotentialActivation(const IntPoint& touchPoint,
+                                             const IntSize& touchArea) {
+  process()->send(
+      Messages::WebPage::HighlightPotentialActivation(touchPoint, touchArea),
+      m_pageID);
 }
 #endif
 
