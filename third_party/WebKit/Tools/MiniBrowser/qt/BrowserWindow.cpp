@@ -124,6 +124,4 @@ void BrowserWindow::updateVisualMockTouchPoints(
 
 void BrowserWindow::screenshot() {}
 
-void BrowserWindow::updateUserAgentList() {}
-
 BrowserWindow::~BrowserWindow() {}
