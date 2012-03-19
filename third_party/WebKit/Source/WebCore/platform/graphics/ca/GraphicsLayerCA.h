@@ -183,6 +183,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
     return layerDidDisplay(layer);
   }
   virtual void platformCALayerDidCreateTiles() OVERRIDE;
+  virtual float platformCALayerDeviceScaleFactor() OVERRIDE;
 
   void updateOpacityOnLayer();
 

@@ -101,6 +101,7 @@ class TileCache {
   IntRect m_tileCoverageRect;
 
   CGFloat m_scale;
+  CGFloat m_deviceScaleFactor;
 
   bool m_acceleratesDrawing;
 
