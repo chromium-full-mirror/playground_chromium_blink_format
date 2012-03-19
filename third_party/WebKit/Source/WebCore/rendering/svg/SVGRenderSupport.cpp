@@ -83,8 +83,19 @@ void SVGRenderSupport::mapLocalToContainer(
     TransformState& transformState,
     bool* wasFixed) {
   transformState.applyTransform(object->localToParentTransform());
-  object->parent()->mapLocalToContainer(repaintContainer, false, true,
-                                        transformState, wasFixed);
+
+  RenderObject* parent = object->parent();
+
+  // At the SVG/HTML boundary (aka RenderSVGRoot), we apply the
+  // localToBorderBoxTransform
+  // to map an element from SVG viewport coordinates to CSS box coordinates.
+  // RenderSVGRoot's mapLocalToContainer method expects CSS box coordinates.
+  if (parent->isSVGRoot())
+    transformState.applyTransform(
+        toRenderSVGRoot(parent)->localToBorderBoxTransform());
+
+  parent->mapLocalToContainer(repaintContainer, false, true, transformState,
+                              wasFixed);
 }
 
 void SVGRenderSupport::computeContainerBoundingBoxes(
