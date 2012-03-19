@@ -436,7 +436,7 @@ static inline PlatformKeyboardEvent::Type toWebCorePlatformKeyboardEventType(
 }
 
 PlatformKeyboardEvent::PlatformKeyboardEvent(
-    BlackBerry::Platform::KeyboardEvent event)
+    const BlackBerry::Platform::KeyboardEvent& event)
     : PlatformEvent(
           toWebCorePlatformKeyboardEventType(event.type()),
           event.shiftActive() || (event.character() == KEYCODE_BACK_TAB),
