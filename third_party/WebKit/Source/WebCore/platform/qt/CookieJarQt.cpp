@@ -192,6 +192,9 @@ void SharedCookieJarQt::getHostnamesWithCookies(HashSet<String>& hostnames) {
 }
 
 void SharedCookieJarQt::deleteCookiesForHostname(const String& hostname) {
+  if (!m_database.isOpen())
+    return;
+
   QList<QNetworkCookie> cookies = allCookies();
   QList<QNetworkCookie>::Iterator it = cookies.begin();
   QList<QNetworkCookie>::Iterator end = cookies.end();
@@ -211,6 +214,9 @@ void SharedCookieJarQt::deleteCookiesForHostname(const String& hostname) {
 }
 
 void SharedCookieJarQt::deleteAllCookies() {
+  if (!m_database.isOpen())
+    return;
+
   QSqlQuery sqlQuery(m_database);
   sqlQuery.prepare(QLatin1String("DELETE * FROM cookies"));
   sqlQuery.exec();
@@ -235,6 +241,10 @@ bool SharedCookieJarQt::setCookiesFromUrl(
     const QUrl& url) {
   if (!QNetworkCookieJar::setCookiesFromUrl(cookieList, url))
     return false;
+
+  if (!m_database.isOpen())
+    return false;
+
   QSqlQuery sqlQuery(m_database);
   sqlQuery.prepare(
       QLatin1String("INSERT OR REPLACE INTO cookies (cookieId, cookie) VALUES "
@@ -266,6 +276,9 @@ void SharedCookieJarQt::ensureDatabaseTable() {
 }
 
 void SharedCookieJarQt::loadCookies() {
+  if (!m_database.isOpen())
+    return;
+
   QList<QNetworkCookie> cookies;
   QSqlQuery sqlQuery(m_database);
   sqlQuery.prepare(QLatin1String("SELECT cookie FROM cookies"));
