@@ -71,7 +71,7 @@ class DOMFilePath {
     return path[path.length() - 1] == DOMFilePath::separator;
   }
 
-  // Evaluates all "../" and "./" segments.  Note that "/../" expands to "/", so
+  // Evaluates all "../" and "./" segments. Note that "/../" expands to "/", so
   // you can't ever refer to anything above the root directory.
   static String removeExtraParentReferences(const String& path);
 
