@@ -2186,7 +2186,8 @@ static int addTransformAnimationToLayer(LayerType* layer, double duration) {
 
   TransformOperations operations1;
   operations1.operations().append(TranslateTransformOperation::create(
-      Length(2, Fixed), Length(0, Fixed), TransformOperation::TRANSLATE_X));
+      Length(2, WebCore::Fixed), Length(0, WebCore::Fixed),
+      TransformOperation::TRANSLATE_X));
   values.insert(new TransformAnimationValue(0, &operations1));
 
   RefPtr<Animation> animation = Animation::create();
