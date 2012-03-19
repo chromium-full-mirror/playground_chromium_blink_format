@@ -377,9 +377,9 @@ class Page : public Supplementable<Page> {
   void startCountingRelevantRepaintedObjects();
   void resetRelevantPaintedObjectCounter();
   void addRelevantRepaintedObject(RenderObject*,
-                                  const IntRect& objectPaintRect);
+                                  const LayoutRect& objectPaintRect);
   void addRelevantUnpaintedObject(RenderObject*,
-                                  const IntRect& objectPaintRect);
+                                  const LayoutRect& objectPaintRect);
 
   void suspendActiveDOMObjectsAndAnimations();
   void resumeActiveDOMObjectsAndAnimations();

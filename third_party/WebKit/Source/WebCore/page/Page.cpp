@@ -1047,7 +1047,7 @@ void Page::resetRelevantPaintedObjectCounter() {
 }
 
 void Page::addRelevantRepaintedObject(RenderObject* object,
-                                      const IntRect& objectPaintRect) {
+                                      const LayoutRect& objectPaintRect) {
   if (!isCountingRelevantRepaintedObjects())
     return;
 
@@ -1058,16 +1058,18 @@ void Page::addRelevantRepaintedObject(RenderObject* object,
       return;
   }
 
+  IntRect snappedPaintRect = pixelSnappedIntRect(objectPaintRect);
+
   // If this object was previously counted as an unpainted object, remove it
   // from that HashSet
   // and corresponding Region. FIXME: This doesn't do the right thing if the
   // objects overlap.
   if (m_relevantUnpaintedRenderObjects.contains(object)) {
     m_relevantUnpaintedRenderObjects.remove(object);
-    m_relevantUnpaintedRegion.subtract(objectPaintRect);
+    m_relevantUnpaintedRegion.subtract(snappedPaintRect);
   }
 
-  m_relevantPaintedRegion.unite(objectPaintRect);
+  m_relevantPaintedRegion.unite(snappedPaintRect);
 
   RenderView* view = object->view();
   if (!view)
@@ -1089,7 +1091,7 @@ void Page::addRelevantRepaintedObject(RenderObject* object,
 }
 
 void Page::addRelevantUnpaintedObject(RenderObject* object,
-                                      const IntRect& objectPaintRect) {
+                                      const LayoutRect& objectPaintRect) {
   if (!isCountingRelevantRepaintedObjects())
     return;
 
@@ -1101,7 +1103,7 @@ void Page::addRelevantUnpaintedObject(RenderObject* object,
   }
 
   m_relevantUnpaintedRenderObjects.add(object);
-  m_relevantUnpaintedRegion.unite(objectPaintRect);
+  m_relevantUnpaintedRegion.unite(pixelSnappedIntRect(objectPaintRect));
 }
 
 void Page::suspendActiveDOMObjectsAndAnimations() {
