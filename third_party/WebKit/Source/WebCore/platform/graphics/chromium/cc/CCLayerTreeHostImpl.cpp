@@ -186,6 +186,10 @@ void CCLayerTreeHostImpl::setActiveGestureAnimation(
     m_client->setNeedsRedrawOnImplThread();
 }
 
+void CCLayerTreeHostImpl::scheduleAnimation() {
+  m_client->setNeedsRedrawOnImplThread();
+}
+
 void CCLayerTreeHostImpl::trackDamageForAllSurfaces(
     CCLayerImpl* rootDrawLayer,
     const CCLayerList& renderSurfaceLayerList) {

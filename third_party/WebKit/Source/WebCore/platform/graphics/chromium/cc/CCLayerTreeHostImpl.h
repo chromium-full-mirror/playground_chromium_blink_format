@@ -74,7 +74,6 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   virtual ~CCLayerTreeHostImpl();
 
   // CCInputHandlerClient implementation
-  virtual void setNeedsRedraw();
   virtual CCInputHandlerClient::ScrollStatus scrollBegin(
       const IntPoint&,
       CCInputHandlerClient::ScrollInputType);
@@ -93,6 +92,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   }
   // To clear an active animation, pass nullptr.
   virtual void setActiveGestureAnimation(PassOwnPtr<CCActiveGestureAnimation>);
+  virtual void scheduleAnimation();
 
   // Virtual for testing.
   virtual void beginCommit();
@@ -162,6 +162,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
 
   bool needsAnimateLayers() const { return m_needsAnimateLayers; }
   void setNeedsAnimateLayers() { m_needsAnimateLayers = true; }
+
+  void setNeedsRedraw();
 
  protected:
   CCLayerTreeHostImpl(const CCSettings&, CCLayerTreeHostImplClient*);
