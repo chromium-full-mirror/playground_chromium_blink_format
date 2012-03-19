@@ -2046,7 +2046,7 @@ void CodeBlock::finalizeUnconditionally() {
   // interpreter->classicEnabled() returns true if the old C++ interpreter is
   // enabled. If that's enabled
   // then we're not using LLInt.
-  if (!interpreter->classicEnabled()) {
+  if (!interpreter->classicEnabled() && !!numberOfInstructions()) {
     for (size_t size = m_propertyAccessInstructions.size(), i = 0; i < size;
          ++i) {
       Instruction* curInstruction =
