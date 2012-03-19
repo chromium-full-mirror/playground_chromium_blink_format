@@ -1398,6 +1398,9 @@ PassRefPtr<Frame> WebFrameLoaderClient::createFrame(
                                                         coreSubframe);
 
   // The frame's onload handler may have removed it from the document.
+  if (!subframe->coreFrame())
+    return 0;
+  ASSERT(subframe->coreFrame() == coreSubframe);
   if (!coreSubframe->tree()->parent())
     return 0;
 
