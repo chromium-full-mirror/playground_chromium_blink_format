@@ -106,8 +106,7 @@ class QtViewportInteractionEngine : public QObject {
   void contentSuspendRequested();
   void contentResumeRequested();
 
-  void contentWasMoved(const QPointF& trajectoryVector);
-  void contentWasScaled();
+  void contentViewportChanged(const QPointF& trajectory = QPointF());
 
   void viewportTrajectoryVectorChanged(const QPointF&);
   void visibleContentRectAndScaleChanged();

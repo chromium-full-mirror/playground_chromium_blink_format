@@ -96,7 +96,7 @@ class ViewportUpdateDeferrer {
     }
 
     // Make sure that tiles all around the viewport will be requested.
-    emit engine->contentWasMoved(QPointF());
+    emit engine->contentViewportChanged(QPointF());
   }
 
  private:
@@ -239,7 +239,7 @@ void QtViewportInteractionEngine::flickableMoveEnded() {
 void QtViewportInteractionEngine::flickableMovingPositionUpdate() {
   QPointF newPosition = m_flickProvider->contentPos();
 
-  emit contentWasMoved(m_lastScrollPosition - newPosition);
+  emit contentViewportChanged(m_lastScrollPosition - newPosition);
 
   m_lastScrollPosition = newPosition;
 }
@@ -300,7 +300,7 @@ void QtViewportInteractionEngine::wheelEvent(QWheelEvent* ev) {
       -boundPosition(endPosRange.topLeft(), newPos, endPosRange.bottomRight());
   m_flickProvider->setContentPos(newPosition);
 
-  emit contentWasMoved(currentPosition - newPosition);
+  emit contentViewportChanged(currentPosition - newPosition);
 }
 
 void QtViewportInteractionEngine::pagePositionRequest(
@@ -567,7 +567,7 @@ void QtViewportInteractionEngine::pinchGestureStarted(
 
   // Reset the tiling look-ahead vector so that tiles all around the viewport
   // will be requested on pinch-end.
-  emit contentWasMoved(QPointF());
+  emit contentViewportChanged(QPointF());
 }
 
 void QtViewportInteractionEngine::pinchGestureRequestUpdate(
