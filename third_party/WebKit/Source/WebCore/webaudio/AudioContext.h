@@ -111,6 +111,12 @@ class AudioContext : public ActiveDOMObject,
   }
   double currentTime() { return m_destinationNode->currentTime(); }
   float sampleRate() { return m_destinationNode->sampleRate(); }
+  unsigned long activeSourceCount() {
+    return static_cast<unsigned long>(m_activeSourceCount);
+  }
+
+  void incrementActiveSourceCount();
+  void decrementActiveSourceCount();
 
   PassRefPtr<AudioBuffer> createBuffer(unsigned numberOfChannels,
                                        size_t numberOfFrames,
@@ -359,6 +365,9 @@ class AudioContext : public ActiveDOMObject,
   // This is considering 32 is large enough for multiple channels audio.
   // It is somewhat arbitrary and could be increased if necessary.
   enum { MaxNumberOfChannels = 32 };
+
+  // Number of AudioBufferSourceNodes that are active (playing).
+  int m_activeSourceCount;
 };
 
 }  // WebCore

@@ -72,6 +72,7 @@
 #endif
 
 #include <wtf/ArrayBuffer.h>
+#include <wtf/Atomics.h>
 #include <wtf/MainThread.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -148,7 +149,8 @@ AudioContext::AudioContext(Document* document)
       m_connectionCount(0),
       m_audioThread(0),
       m_graphOwnerThread(UndefinedThreadIdentifier),
-      m_isOfflineContext(false) {
+      m_isOfflineContext(false),
+      m_activeSourceCount(0) {
   constructCommon();
 
   m_destinationNode = DefaultAudioDestinationNode::create(this);
@@ -176,7 +178,8 @@ AudioContext::AudioContext(Document* document,
       m_connectionCount(0),
       m_audioThread(0),
       m_graphOwnerThread(UndefinedThreadIdentifier),
-      m_isOfflineContext(true) {
+      m_isOfflineContext(true),
+      m_activeSourceCount(0) {
   constructCommon();
 
   // FIXME: the passed in sampleRate MUST match the hardware sample-rate since
@@ -789,6 +792,14 @@ void AudioContext::fireCompletionEvent() {
     // Call the offline rendering completion event listener.
     dispatchEvent(OfflineAudioCompletionEvent::create(renderedBuffer));
   }
+}
+
+void AudioContext::incrementActiveSourceCount() {
+  atomicIncrement(&m_activeSourceCount);
+}
+
+void AudioContext::decrementActiveSourceCount() {
+  atomicDecrement(&m_activeSourceCount);
 }
 
 }  // namespace WebCore
