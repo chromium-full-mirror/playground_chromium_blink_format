@@ -109,7 +109,7 @@ class AbstractState {
 
   AbstractValue& forNode(NodeIndex nodeIndex) { return m_nodes[nodeIndex]; }
 
-  AbstractValue& forNode(NodeUse nodeUse) { return forNode(nodeUse.index()); }
+  AbstractValue& forNode(Edge nodeUse) { return forNode(nodeUse.index()); }
 
   // Call this before beginning CFA to initialize the abstract values of
   // arguments, and to indicate which blocks should be listed for CFA

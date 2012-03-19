@@ -593,7 +593,7 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
                                    GPRReg basePayloadGPR,
                                    GPRReg valueTagGPR,
                                    GPRReg valuePayloadGPR,
-                                   NodeUse valueUse,
+                                   Edge valueUse,
                                    GPRReg scratchGPR,
                                    unsigned identifierNumber,
                                    PutKind putKind,
@@ -664,7 +664,7 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
       safeCast<int8_t>(scratchGPR)));
 }
 
-void SpeculativeJIT::nonSpeculativeNonPeepholeCompareNull(NodeUse operand,
+void SpeculativeJIT::nonSpeculativeNonPeepholeCompareNull(Edge operand,
                                                           bool invert) {
   JSValueOperand arg(this, operand);
   GPRReg argTagGPR = arg.tagGPR();
@@ -704,7 +704,7 @@ void SpeculativeJIT::nonSpeculativeNonPeepholeCompareNull(NodeUse operand,
   booleanResult(resultPayloadGPR, m_compileIndex);
 }
 
-void SpeculativeJIT::nonSpeculativePeepholeBranchNull(NodeUse operand,
+void SpeculativeJIT::nonSpeculativePeepholeBranchNull(Edge operand,
                                                       NodeIndex branchNodeIndex,
                                                       bool invert) {
   Node& branchNode = at(branchNodeIndex);
@@ -754,7 +754,7 @@ void SpeculativeJIT::nonSpeculativePeepholeBranchNull(NodeUse operand,
 }
 
 bool SpeculativeJIT::nonSpeculativeCompareNull(Node& node,
-                                               NodeUse operand,
+                                               Edge operand,
                                                bool invert) {
   unsigned branchIndexInBlock = detectPeepHoleBranch();
   if (branchIndexInBlock != UINT_MAX) {
@@ -1051,11 +1051,11 @@ void SpeculativeJIT::emitCall(Node& node) {
   CallLinkInfo::CallType callType =
       node.op() == Call ? CallLinkInfo::Call : CallLinkInfo::Construct;
 
-  NodeUse calleeNodeUse = m_jit.graph().m_varArgChildren[node.firstChild()];
-  JSValueOperand callee(this, calleeNodeUse);
+  Edge calleeEdge = m_jit.graph().m_varArgChildren[node.firstChild()];
+  JSValueOperand callee(this, calleeEdge);
   GPRReg calleeTagGPR = callee.tagGPR();
   GPRReg calleePayloadGPR = callee.payloadGPR();
-  use(calleeNodeUse);
+  use(calleeEdge);
 
   // The call instruction's first child is either the function (normal call) or
   // the
@@ -1070,12 +1070,11 @@ void SpeculativeJIT::emitCall(Node& node) {
   m_jit.store32(calleeTagGPR, callFrameTagSlot(RegisterFile::Callee));
 
   for (int i = 0; i < numPassedArgs; i++) {
-    NodeUse argNodeUse =
-        m_jit.graph().m_varArgChildren[node.firstChild() + 1 + i];
-    JSValueOperand arg(this, argNodeUse);
+    Edge argEdge = m_jit.graph().m_varArgChildren[node.firstChild() + 1 + i];
+    JSValueOperand arg(this, argEdge);
     GPRReg argTagGPR = arg.tagGPR();
     GPRReg argPayloadGPR = arg.payloadGPR();
-    use(argNodeUse);
+    use(argEdge);
 
     m_jit.store32(argTagGPR, argumentTagSlot(i + dummyThisArgument));
     m_jit.store32(argPayloadGPR, argumentPayloadSlot(i + dummyThisArgument));
@@ -1654,7 +1653,7 @@ void SpeculativeJIT::compileValueAdd(Node& node) {
   jsValueResult(resultTag.gpr(), resultPayload.gpr(), m_compileIndex);
 }
 
-void SpeculativeJIT::compileObjectOrOtherLogicalNot(NodeUse nodeUse,
+void SpeculativeJIT::compileObjectOrOtherLogicalNot(Edge nodeUse,
                                                     const ClassInfo* classInfo,
                                                     bool needSpeculationCheck) {
   JSValueOperand value(this, nodeUse);
@@ -1761,7 +1760,7 @@ void SpeculativeJIT::compileLogicalNot(Node& node) {
   booleanResult(resultPayloadGPR, m_compileIndex, UseChildrenCalledExplicitly);
 }
 
-void SpeculativeJIT::emitObjectOrOtherBranch(NodeUse nodeUse,
+void SpeculativeJIT::emitObjectOrOtherBranch(Edge nodeUse,
                                              BlockIndex taken,
                                              BlockIndex notTaken,
                                              const ClassInfo* classInfo,

@@ -86,21 +86,21 @@ void SpeculativeJIT::useChildren(Node& node) {
          childIdx < node.firstChild() + node.numChildren(); childIdx++)
       use(m_jit.graph().m_varArgChildren[childIdx]);
   } else {
-    NodeUse child1 = node.child1();
+    Edge child1 = node.child1();
     if (!child1) {
       ASSERT(!node.child2() && !node.child3());
       return;
     }
     use(child1);
 
-    NodeUse child2 = node.child2();
+    Edge child2 = node.child2();
     if (!child2) {
       ASSERT(!node.child3());
       return;
     }
     use(child2);
 
-    NodeUse child3 = node.child3();
+    Edge child3 = node.child3();
     if (!child3)
       return;
     use(child3);
@@ -253,7 +253,7 @@ void SpeculativeJIT::markCellCard(MacroAssembler& jit,
 
 void SpeculativeJIT::writeBarrier(GPRReg ownerGPR,
                                   GPRReg valueGPR,
-                                  NodeUse valueUse,
+                                  Edge valueUse,
                                   WriteBarrierUseKind useKind,
                                   GPRReg scratch1,
                                   GPRReg scratch2) {
@@ -337,7 +337,7 @@ void SpeculativeJIT::writeBarrier(GPRReg ownerGPR,
 
 void SpeculativeJIT::writeBarrier(JSCell* owner,
                                   GPRReg valueGPR,
-                                  NodeUse valueUse,
+                                  Edge valueUse,
                                   WriteBarrierUseKind useKind,
                                   GPRReg scratch) {
   UNUSED_PARAM(owner);
@@ -1889,8 +1889,8 @@ static void compileClampDoubleToByte(JITCompiler& jit,
 void SpeculativeJIT::compilePutByValForByteArray(GPRReg base,
                                                  GPRReg property,
                                                  Node& node) {
-  NodeUse baseUse = node.child1();
-  NodeUse valueUse = node.child3();
+  Edge baseUse = node.child1();
+  Edge valueUse = node.child3();
 
   if (!isByteArrayPrediction(m_state.forNode(baseUse).m_type))
     speculationCheck(
@@ -2102,8 +2102,8 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
     TypedArraySpeculationRequirements speculationRequirements,
     TypedArraySignedness signedness,
     TypedArrayRounding rounding) {
-  NodeUse baseUse = node.child1();
-  NodeUse valueUse = node.child3();
+  Edge baseUse = node.child1();
+  Edge valueUse = node.child3();
 
   if (speculationRequirements != NoTypedArrayTypeSpecCheck)
     speculationCheck(
@@ -2280,8 +2280,8 @@ void SpeculativeJIT::compilePutByValForFloatTypedArray(
     Node& node,
     size_t elementSize,
     TypedArraySpeculationRequirements speculationRequirements) {
-  NodeUse baseUse = node.child1();
-  NodeUse valueUse = node.child3();
+  Edge baseUse = node.child1();
+  Edge valueUse = node.child3();
 
   SpeculateDoubleOperand valueOp(this, valueUse);
 
@@ -2928,7 +2928,7 @@ bool SpeculativeJIT::compare(Node& node,
 }
 
 bool SpeculativeJIT::compileStrictEqForConstant(Node& node,
-                                                NodeUse value,
+                                                Edge value,
                                                 JSValue constant) {
   JSValueOperand op1(this, value);
 

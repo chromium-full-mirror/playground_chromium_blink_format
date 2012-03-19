@@ -124,7 +124,7 @@ class PredictionPropagationPhase : public Phase {
             arithNodeFlagsAsString(flags));
 #endif
 
-    flags &= NodeUsedAsMask;
+    flags &= EdgedAsMask;
 
     bool changed = false;
 
@@ -158,7 +158,7 @@ class PredictionPropagationPhase : public Phase {
       case Flush: {
         // Make sure that the analysis knows that flushed locals escape.
         VariableAccessData* variableAccessData = node.variableAccessData();
-        variableAccessData->mergeFlags(NodeUsedAsNumber | NodeNeedsNegZero);
+        variableAccessData->mergeFlags(EdgedAsNumber | NodeNeedsNegZero);
         break;
       }
 
@@ -317,7 +317,7 @@ class PredictionPropagationPhase : public Phase {
             changed |= mergePrediction(PredictDouble);
         }
 
-        flags |= NodeUsedAsNumber;
+        flags |= EdgedAsNumber;
         changed |= m_graph[node.child1()].mergeArithNodeFlags(flags);
         changed |= m_graph[node.child2()].mergeArithNodeFlags(flags);
         break;
@@ -341,7 +341,7 @@ class PredictionPropagationPhase : public Phase {
         // can change the outcome. So, ArithMul always checks for overflow
         // no matter what, and always forces its inputs to check as well.
 
-        flags |= NodeUsedAsNumber | NodeNeedsNegZero;
+        flags |= EdgedAsNumber | NodeNeedsNegZero;
         changed |= m_graph[node.child1()].mergeArithNodeFlags(flags);
         changed |= m_graph[node.child2()].mergeArithNodeFlags(flags);
         break;
@@ -432,9 +432,9 @@ class PredictionPropagationPhase : public Phase {
           changed |= mergePrediction(node.getHeapPrediction());
 
         changed |= m_graph[node.child1()].mergeArithNodeFlags(
-            flags | NodeUsedAsNumber | NodeNeedsNegZero);
-        changed |= m_graph[node.child2()].mergeArithNodeFlags(flags |
-                                                              NodeUsedAsNumber);
+            flags | EdgedAsNumber | NodeNeedsNegZero);
+        changed |=
+            m_graph[node.child2()].mergeArithNodeFlags(flags | EdgedAsNumber);
         break;
       }
 
@@ -593,11 +593,11 @@ class PredictionPropagationPhase : public Phase {
 
       case PutByVal:
         changed |= m_graph[node.child1()].mergeArithNodeFlags(
-            flags | NodeUsedAsNumber | NodeNeedsNegZero);
-        changed |= m_graph[node.child2()].mergeArithNodeFlags(flags |
-                                                              NodeUsedAsNumber);
+            flags | EdgedAsNumber | NodeNeedsNegZero);
+        changed |=
+            m_graph[node.child2()].mergeArithNodeFlags(flags | EdgedAsNumber);
         changed |= m_graph[node.child3()].mergeArithNodeFlags(
-            flags | NodeUsedAsNumber | NodeNeedsNegZero);
+            flags | EdgedAsNumber | NodeNeedsNegZero);
         break;
 
 #ifndef NDEBUG
@@ -649,7 +649,7 @@ class PredictionPropagationPhase : public Phase {
 
   bool mergeDefaultArithFlags(Node& node, NodeFlags flags) {
     bool changed = false;
-    flags |= NodeUsedAsNumber | NodeNeedsNegZero;
+    flags |= EdgedAsNumber | NodeNeedsNegZero;
     if (node.flags() & NodeHasVarArgs) {
       for (unsigned childIdx = node.firstChild();
            childIdx < node.firstChild() + node.numChildren(); childIdx++)
@@ -686,7 +686,7 @@ class PredictionPropagationPhase : public Phase {
       propagate(m_graph[m_compileIndex]);
   }
 
-  void vote(NodeUse nodeUse, VariableAccessData::Ballot ballot) {
+  void vote(Edge nodeUse, VariableAccessData::Ballot ballot) {
     switch (m_graph[nodeUse].op()) {
       case ValueToInt32:
       case UInt32ToNumber:
@@ -902,7 +902,7 @@ class PredictionPropagationPhase : public Phase {
       case StringCharAt:
       case StringCharCodeAt: {
         if (!!node.child3() && m_graph[node.child3()].op() == Nop)
-          node.children.child3() = NodeUse();
+          node.children.child3() = Edge();
         break;
       }
       default:

@@ -281,7 +281,7 @@ class JITCompiler : public CCallHelpers {
   PredictedType getPrediction(NodeIndex nodeIndex) {
     return getPrediction(graph()[nodeIndex]);
   }
-  PredictedType getPrediction(NodeUse nodeUse) {
+  PredictedType getPrediction(Edge nodeUse) {
     return getPrediction(nodeUse.index());
   }
 

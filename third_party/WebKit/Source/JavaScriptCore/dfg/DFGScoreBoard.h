@@ -121,7 +121,7 @@ class ScoreBoard {
       m_free.append(index);
     }
   }
-  void use(NodeUse child) { use(child.indexUnchecked()); }
+  void use(Edge child) { use(child.indexUnchecked()); }
 
   unsigned highWatermark() { return m_highWatermark; }
 
