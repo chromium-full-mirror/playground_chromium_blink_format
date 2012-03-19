@@ -52,17 +52,25 @@ ReverbConvolverStage::ReverbConvolverStage(
     size_t fftSize,
     size_t renderPhase,
     size_t renderSliceSize,
-    ReverbAccumulationBuffer* accumulationBuffer)
-    : m_fftKernel(fftSize),
-      m_accumulationBuffer(accumulationBuffer),
+    ReverbAccumulationBuffer* accumulationBuffer,
+    bool directMode)
+    : m_accumulationBuffer(accumulationBuffer),
       m_accumulationReadIndex(0),
       m_inputReadIndex(0),
-      m_impulseResponseLength(responseLength) {
+      m_impulseResponseLength(responseLength),
+      m_directMode(directMode) {
   ASSERT(impulseResponse);
   ASSERT(accumulationBuffer);
 
-  m_fftKernel.doPaddedFFT(impulseResponse + stageOffset, stageLength);
-  m_convolver = adoptPtr(new FFTConvolver(fftSize));
+  if (!m_directMode) {
+    m_fftKernel = adoptPtr(new FFTFrame(fftSize));
+    m_fftKernel->doPaddedFFT(impulseResponse + stageOffset, stageLength);
+    m_fftConvolver = adoptPtr(new FFTConvolver(fftSize));
+  } else {
+    m_directKernel = adoptPtr(new AudioFloatArray(fftSize / 2));
+    m_directKernel->copyToRange(impulseResponse + stageOffset, 0, fftSize / 2);
+    m_directConvolver = adoptPtr(new DirectConvolver(renderSliceSize));
+  }
   m_temporaryBuffer.allocate(renderSliceSize);
 
   // The convolution stage at offset stageOffset needs to have a corresponding
@@ -89,8 +97,11 @@ ReverbConvolverStage::ReverbConvolverStage(
   m_preReadWriteIndex = 0;
   m_framesProcessed = 0;  // total frames processed so far
 
-  m_preDelayBuffer.allocate(m_preDelayLength < fftSize ? fftSize
-                                                       : m_preDelayLength);
+  size_t delayBufferSize =
+      m_preDelayLength < fftSize ? fftSize : m_preDelayLength;
+  delayBufferSize =
+      delayBufferSize < renderSliceSize ? renderSliceSize : delayBufferSize;
+  m_preDelayBuffer.allocate(delayBufferSize);
 }
 
 void ReverbConvolverStage::processInBackground(ReverbConvolver* convolver,
@@ -150,8 +161,12 @@ void ReverbConvolverStage::process(const float* source,
     // Now, run the convolution (into the delay buffer).
     // An expensive FFT will happen every fftSize / 2 frames.
     // We process in-place here...
-    m_convolver->process(&m_fftKernel, preDelayedSource, temporaryBuffer,
-                         framesToProcess);
+    if (!m_directMode)
+      m_fftConvolver->process(m_fftKernel.get(), preDelayedSource,
+                              temporaryBuffer, framesToProcess);
+    else
+      m_directConvolver->process(m_directKernel.get(), preDelayedSource,
+                                 temporaryBuffer, framesToProcess);
 
     // Now accumulate into reverb's accumulation buffer.
     m_accumulationBuffer->accumulate(temporaryBuffer, framesToProcess,
@@ -173,7 +188,10 @@ void ReverbConvolverStage::process(const float* source,
 }
 
 void ReverbConvolverStage::reset() {
-  m_convolver->reset();
+  if (!m_directMode)
+    m_fftConvolver->reset();
+  else
+    m_directConvolver->reset();
   m_preDelayBuffer.zero();
   m_accumulationReadIndex = 0;
   m_inputReadIndex = 0;

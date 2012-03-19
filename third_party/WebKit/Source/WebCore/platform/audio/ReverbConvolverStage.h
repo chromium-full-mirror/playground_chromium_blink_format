@@ -38,6 +38,7 @@ namespace WebCore {
 class ReverbAccumulationBuffer;
 class ReverbConvolver;
 class FFTConvolver;
+class DirectConvolver;
 
 // A ReverbConvolverStage represents the convolution associated with a
 // sub-section of a large impulse response.
@@ -57,7 +58,8 @@ class ReverbConvolverStage {
                        size_t fftSize,
                        size_t renderPhase,
                        size_t renderSliceSize,
-                       ReverbAccumulationBuffer* accumulationBuffer);
+                       ReverbAccumulationBuffer*,
+                       bool directMode = false);
 
   // WARNING: framesToProcess must be such that it evenly divides the delay
   // buffer size (stage_offset).
@@ -71,8 +73,8 @@ class ReverbConvolverStage {
   int inputReadIndex() const { return m_inputReadIndex; }
 
  private:
-  FFTFrame m_fftKernel;
-  OwnPtr<FFTConvolver> m_convolver;
+  OwnPtr<FFTFrame> m_fftKernel;
+  OwnPtr<FFTConvolver> m_fftConvolver;
 
   AudioFloatArray m_preDelayBuffer;
 
@@ -88,6 +90,10 @@ class ReverbConvolverStage {
   AudioFloatArray m_temporaryBuffer;
 
   size_t m_impulseResponseLength;
+
+  bool m_directMode;
+  OwnPtr<AudioFloatArray> m_directKernel;
+  OwnPtr<DirectConvolver> m_directConvolver;
 };
 
 }  // namespace WebCore
