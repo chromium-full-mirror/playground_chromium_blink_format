@@ -569,7 +569,11 @@ CachedResource* CachedResourceLoader::loadResource(
     resource->setInCache(true);
 
   resource->setLoadPriority(priority);
+
+  bool wasPruneEnabled = memoryCache()->pruneEnabled();
+  memoryCache()->setPruneEnabled(false);
   resource->load(this, options);
+  memoryCache()->setPruneEnabled(wasPruneEnabled);
 
   if (!inCache) {
     resource->setOwningCachedResourceLoader(this);
