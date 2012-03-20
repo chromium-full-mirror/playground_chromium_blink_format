@@ -247,8 +247,6 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
 
   void subresourceLoaderFinishedLoadingOnePart(ResourceLoader*);
 
-  void transferLoadingResourcesFromPage(Page*);
-
   void maybeFinishLoadingMultipartContent();
 
   void setDeferMainResourceDataLoad(bool defer) {

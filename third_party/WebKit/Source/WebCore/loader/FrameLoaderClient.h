@@ -316,10 +316,6 @@ class FrameLoaderClient {
                                         bool allowsScrolling,
                                         int marginWidth,
                                         int marginHeight) = 0;
-  virtual void didTransferChildFrameToNewDocument(Page* oldPage) = 0;
-  virtual void transferLoadingResourceFromPage(ResourceLoader*,
-                                               const ResourceRequest&,
-                                               Page* oldPage) = 0;
   virtual PassRefPtr<Widget> createPlugin(const IntSize&,
                                           HTMLPlugInElement*,
                                           const KURL&,

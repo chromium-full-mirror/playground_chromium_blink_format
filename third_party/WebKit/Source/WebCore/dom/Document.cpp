@@ -974,6 +974,7 @@ PassRefPtr<Node> Document::adoptNode(PassRefPtr<Node> source,
       break;
     }
     default:
+      // FIXME: What about <frame> and <object>?
       if (source->hasTagName(iframeTag)) {
         HTMLIFrameElement* iframe =
             static_cast<HTMLIFrameElement*>(source.get());
@@ -982,11 +983,7 @@ PassRefPtr<Node> Document::adoptNode(PassRefPtr<Node> source,
           ec = HIERARCHY_REQUEST_ERR;
           return 0;
         }
-        iframe->setRemainsAliveOnRemovalFromTree(
-            attached() && source->attached() &&
-            iframe->canRemainAliveOnRemovalFromTree());
       }
-
       if (source->parentNode())
         source->parentNode()->removeChild(source.get(), ec);
   }

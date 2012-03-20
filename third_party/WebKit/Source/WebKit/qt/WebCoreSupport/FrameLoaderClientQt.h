@@ -254,10 +254,6 @@ class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
                                         bool allowsScrolling,
                                         int marginWidth,
                                         int marginHeight);
-  virtual void didTransferChildFrameToNewDocument(WebCore::Page*);
-  virtual void transferLoadingResourceFromPage(WebCore::ResourceLoader*,
-                                               const WebCore::ResourceRequest&,
-                                               WebCore::Page*);
   virtual PassRefPtr<Widget> createPlugin(const IntSize&,
                                           HTMLPlugInElement*,
                                           const KURL&,

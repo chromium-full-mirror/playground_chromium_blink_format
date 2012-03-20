@@ -276,11 +276,6 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
       bool allowsScrolling,
       int marginWidth,
       int marginHeight) OVERRIDE;
-  virtual void didTransferChildFrameToNewDocument(
-      WebCore::Page* oldPage) OVERRIDE;
-  virtual void transferLoadingResourceFromPage(WebCore::ResourceLoader*,
-                                               const WebCore::ResourceRequest&,
-                                               WebCore::Page* oldPage);
   virtual PassRefPtr<WebCore::Widget> createPlugin(const WebCore::IntSize&,
                                                    WebCore::HTMLPlugInElement*,
                                                    const WebCore::KURL&,

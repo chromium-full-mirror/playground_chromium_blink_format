@@ -174,10 +174,6 @@ class FrameLoaderClientEfl : public FrameLoaderClient {
                                         bool allowsScrolling,
                                         int marginWidth,
                                         int marginHeight);
-  virtual void didTransferChildFrameToNewDocument(Page*);
-  virtual void transferLoadingResourceFromPage(WebCore::ResourceLoader*,
-                                               const ResourceRequest&,
-                                               WebCore::Page*);
 
   virtual PassRefPtr<Widget> createPlugin(const IntSize&,
                                           HTMLPlugInElement*,

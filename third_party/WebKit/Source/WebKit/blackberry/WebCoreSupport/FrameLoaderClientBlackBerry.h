@@ -254,7 +254,6 @@ class FrameLoaderClientBlackBerry : public FrameLoaderClient {
                                         bool,
                                         int,
                                         int);
-  virtual void didTransferChildFrameToNewDocument(Page*);
   virtual PassRefPtr<Widget> createPlugin(const IntSize&,
                                           HTMLPlugInElement*,
                                           const KURL&,
@@ -291,10 +290,6 @@ class FrameLoaderClientBlackBerry : public FrameLoaderClient {
                                   const String& iconUrl);
 
   virtual void didDetectXSS(const KURL&, bool) {}
-  virtual void transferLoadingResourceFromPage(ResourceLoader*,
-                                               const ResourceRequest&,
-                                               Page*);
-  virtual void didTransferChildFrameToNewDocument() { notImplemented(); };
   virtual void dispatchDidChangeIcons(IconType) { notImplemented(); };
   virtual void dispatchWillSendSubmitEvent(HTMLFormElement*) {
     notImplemented();

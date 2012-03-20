@@ -200,13 +200,6 @@ PassRefPtr<Frame> FrameLoaderClientWinCE::createFrame(
                                 allowsScrolling, marginWidth, marginHeight);
 }
 
-void FrameLoaderClientWinCE::didTransferChildFrameToNewDocument(Page*) {}
-
-void FrameLoaderClientWinCE::transferLoadingResourceFromPage(
-    ResourceLoader*,
-    const WebCore::ResourceRequest&,
-    Page*) {}
-
 void FrameLoaderClientWinCE::redirectDataToPlugin(Widget* pluginWidget) {
   ASSERT(!m_pluginView);
   m_pluginView = static_cast<PluginView*>(pluginWidget);

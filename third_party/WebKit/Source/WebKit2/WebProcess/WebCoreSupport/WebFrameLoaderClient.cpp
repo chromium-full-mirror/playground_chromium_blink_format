@@ -1407,17 +1407,6 @@ PassRefPtr<Frame> WebFrameLoaderClient::createFrame(
   return coreSubframe;
 }
 
-void WebFrameLoaderClient::didTransferChildFrameToNewDocument(Page*) {
-  notImplemented();
-}
-
-void WebFrameLoaderClient::transferLoadingResourceFromPage(
-    ResourceLoader*,
-    const ResourceRequest&,
-    Page*) {
-  notImplemented();
-}
-
 PassRefPtr<Widget> WebFrameLoaderClient::createPlugin(
     const IntSize&,
     HTMLPlugInElement* pluginElement,

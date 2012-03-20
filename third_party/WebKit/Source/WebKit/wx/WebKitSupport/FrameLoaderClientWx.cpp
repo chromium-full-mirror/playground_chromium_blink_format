@@ -823,13 +823,6 @@ PassRefPtr<Frame> FrameLoaderClientWx::createFrame(
   return childFrame.release();
 }
 
-void FrameLoaderClientWx::didTransferChildFrameToNewDocument(Page*) {}
-
-void FrameLoaderClientWx::transferLoadingResourceFromPage(
-    ResourceLoader*,
-    const ResourceRequest&,
-    Page*) {}
-
 ObjectContentType FrameLoaderClientWx::objectContentType(
     const KURL& url,
     const String& mimeType,

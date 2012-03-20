@@ -177,17 +177,6 @@ void ResourceLoadNotifier::dispatchDidFinishLoading(DocumentLoader* loader,
                                              finishTime);
 }
 
-void ResourceLoadNotifier::dispatchTransferLoadingResourceFromPage(
-    ResourceLoader* loader,
-    const ResourceRequest& request,
-    Page* oldPage) {
-  ASSERT(oldPage != m_frame->page());
-  m_frame->loader()->client()->transferLoadingResourceFromPage(loader, request,
-                                                               oldPage);
-
-  oldPage->progress()->completeProgress(loader->identifier());
-}
-
 void ResourceLoadNotifier::sendRemainingDelegateMessages(
     DocumentLoader* loader,
     unsigned long identifier,
