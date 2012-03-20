@@ -2600,11 +2600,8 @@ void RenderBlock::layoutBlockChildren(bool relayoutChildren,
     // their percentage isn't going to be turned into
     // an auto value.  Add a method to determine this, so that we can avoid the
     // relayout.
-    RenderStyle* childStyle = child->style();
-    if (relayoutChildren || ((childStyle->logicalHeight().isPercent() ||
-                              childStyle->logicalMinHeight().isPercent() ||
-                              childStyle->logicalMaxHeight().isPercent()) &&
-                             !isRenderView()))
+    if (relayoutChildren ||
+        (child->hasRelativeLogicalHeight() && !isRenderView()))
       child->setChildNeedsLayout(true, false);
 
     // If relayoutChildren is set and the child has percentage padding or an

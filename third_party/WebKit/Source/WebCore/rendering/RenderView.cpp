@@ -114,7 +114,8 @@ void RenderView::layout() {
     setChildNeedsLayout(true, false);
     for (RenderObject* child = firstChild(); child;
          child = child->nextSibling()) {
-      if (child->style()->logicalHeight().isPercent() ||
+      if ((child->isBox() && toRenderBox(child)->hasRelativeLogicalHeight()) ||
+          child->style()->logicalHeight().isPercent() ||
           child->style()->logicalMinHeight().isPercent() ||
           child->style()->logicalMaxHeight().isPercent())
         child->setChildNeedsLayout(true, false);

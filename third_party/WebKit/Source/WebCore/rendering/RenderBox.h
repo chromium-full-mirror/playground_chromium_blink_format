@@ -701,6 +701,7 @@ class RenderBox : public RenderBoxModelObject {
   void clearCachedSizeForOverflowClip();
 
   virtual bool hasRelativeDimensions() const;
+  virtual bool hasRelativeLogicalHeight() const;
 
   bool hasHorizontalLayoutOverflow() const {
     if (RenderOverflow* overflow = hasRenderOverflow()) {
