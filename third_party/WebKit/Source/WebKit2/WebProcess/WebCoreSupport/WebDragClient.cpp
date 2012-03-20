@@ -37,6 +37,8 @@ void WebDragClient::willPerformDragDestinationAction(
     DragData*) {
   if (action == DragDestinationActionLoad)
     m_page->willPerformLoadDragDestinationAction();
+  else if (action == DragDestinationActionUpload)
+    m_page->performUploadDragDestinationAction();
 }
 
 void WebDragClient::willPerformDragSourceAction(DragSourceAction,

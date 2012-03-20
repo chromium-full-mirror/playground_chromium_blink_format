@@ -226,7 +226,9 @@ void QtWebPageEventHandler::handleDropEvent(QDropEvent* ev) {
                     QCursor::pos(),
                     dropActionToDragOperation(ev->possibleActions()));
   SandboxExtension::Handle handle;
-  m_webPageProxy->performDrag(&dragData, String(), handle);
+  SandboxExtension::HandleArray sandboxExtensionForUpload;
+  m_webPageProxy->performDrag(&dragData, String(), handle,
+                              sandboxExtensionForUpload);
   ev->setDropAction(
       dragOperationToDropAction(m_webPageProxy->dragSession().operation));
   ev->accept();

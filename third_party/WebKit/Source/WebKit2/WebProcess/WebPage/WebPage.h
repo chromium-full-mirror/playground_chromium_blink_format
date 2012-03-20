@@ -546,13 +546,15 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                    uint64_t draggingSourceOperationMask,
                                    const WTF::String& dragStorageName,
                                    uint32_t flags,
-                                   const SandboxExtension::Handle&);
+                                   const SandboxExtension::Handle&,
+                                   const SandboxExtension::HandleArray&);
 #endif
   void dragEnded(WebCore::IntPoint clientPosition,
                  WebCore::IntPoint globalPosition,
                  uint64_t operation);
 
   void willPerformLoadDragDestinationAction();
+  void performUploadDragDestinationAction();
 
   void beginPrinting(uint64_t frameID, const PrintInfo&);
   void endPrinting();
@@ -944,6 +946,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   uint64_t m_pageID;
 
   RefPtr<SandboxExtension> m_pendingDropSandboxExtension;
+  Vector<RefPtr<SandboxExtension>> m_pendingDropExtensionsForFileUpload;
 
   bool m_canRunBeforeUnloadConfirmPanel;
 

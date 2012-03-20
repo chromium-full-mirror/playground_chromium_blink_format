@@ -2269,7 +2269,8 @@ void WebPage::performDragControllerAction(
     uint64_t draggingSourceOperationMask,
     const String& dragStorageName,
     uint32_t flags,
-    const SandboxExtension::Handle& sandboxExtensionHandle) {
+    const SandboxExtension::Handle& sandboxExtensionHandle,
+    const SandboxExtension::HandleArray& sandboxExtensionsHandleArray) {
   if (!m_page) {
     send(Messages::WebPageProxy::DidPerformDragControllerAction(
         WebCore::DragSession()));
@@ -2299,6 +2300,9 @@ void WebPage::performDragControllerAction(
 
       m_pendingDropSandboxExtension =
           SandboxExtension::create(sandboxExtensionHandle);
+      for (size_t i = 0; i < sandboxExtensionsHandleArray.size(); i++)
+        m_pendingDropExtensionsForFileUpload.append(
+            SandboxExtension::create(sandboxExtensionsHandleArray[i]));
 
       m_page->dragController()->performDrag(&dragData);
 
@@ -2310,7 +2314,10 @@ void WebPage::performDragControllerAction(
         m_pendingDropSandboxExtension->invalidate();
         m_pendingDropSandboxExtension = nullptr;
       }
+      for (size_t i = 0; i < m_pendingDropExtensionsForFileUpload.size(); i++)
+        m_pendingDropExtensionsForFileUpload[i]->invalidate();
 
+      m_pendingDropExtensionsForFileUpload.clear();
       break;
     }
 
@@ -2346,6 +2353,12 @@ void WebPage::dragEnded(WebCore::IntPoint clientPosition,
 void WebPage::willPerformLoadDragDestinationAction() {
   m_sandboxExtensionTracker.willPerformLoadDragDestinationAction(
       m_pendingDropSandboxExtension.release());
+}
+
+void WebPage::performUploadDragDestinationAction() {
+  for (size_t i = 0; i < m_pendingDropExtensionsForFileUpload.size(); i++)
+    m_pendingDropExtensionsForFileUpload[i]->consumePermanently();
+  m_pendingDropExtensionsForFileUpload.clear();
 }
 
 WebUndoStep* WebPage::webUndoStep(uint64_t stepID) {
