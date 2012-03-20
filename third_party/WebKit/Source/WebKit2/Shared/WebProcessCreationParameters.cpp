@@ -72,7 +72,7 @@ void WebProcessCreationParameters::encode(
   encoder->encode(textCheckerState);
   encoder->encode(fullKeyboardAccessEnabled);
   encoder->encode(defaultRequestTimeoutInterval);
-#if USE(CFURLSTORAGESESSIONS)
+#if PLATFORM(MAC) || USE(CFURLSTORAGESESSIONS)
   encoder->encode(uiProcessBundleIdentifier);
 #endif
 #if PLATFORM(MAC)
@@ -151,7 +151,7 @@ bool WebProcessCreationParameters::decode(
     return false;
   if (!decoder->decode(parameters.defaultRequestTimeoutInterval))
     return false;
-#if USE(CFURLSTORAGESESSIONS)
+#if PLATFORM(MAC) || USE(CFURLSTORAGESESSIONS)
   if (!decoder->decode(parameters.uiProcessBundleIdentifier))
     return false;
 #endif
