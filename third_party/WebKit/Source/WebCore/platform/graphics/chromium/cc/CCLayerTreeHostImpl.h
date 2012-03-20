@@ -198,7 +198,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   void animateLayersRecursive(CCLayerImpl*,
                               double monotonicTime,
                               double wallClockTime,
-                              CCAnimationEventsVector&,
+                              CCAnimationEventsVector*,
                               bool& didAnimate,
                               bool& needsAnimateLayers);
   IntSize contentSize() const;

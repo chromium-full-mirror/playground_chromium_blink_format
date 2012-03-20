@@ -33,7 +33,10 @@
 
 namespace WebCore {
 
-CCAnimationEvent::CCAnimationEvent(int layerId) : m_layerId(layerId) {}
+CCAnimationEvent::CCAnimationEvent(
+    int layerId,
+    CCActiveAnimation::TargetProperty targetProperty)
+    : m_layerId(layerId), m_targetProperty(targetProperty) {}
 
 CCAnimationEvent::~CCAnimationEvent() {}
 
@@ -43,19 +46,28 @@ const CCAnimationStartedEvent* CCAnimationEvent::toAnimationStartedEvent()
   return static_cast<const CCAnimationStartedEvent*>(this);
 }
 
-const CCAnimationFinishedEvent* CCAnimationEvent::toAnimationFinishedEvent()
-    const {
-  ASSERT(type() == Finished);
-  return static_cast<const CCAnimationFinishedEvent*>(this);
+const CCFloatAnimationFinishedEvent*
+CCAnimationEvent::toFloatAnimationFinishedEvent() const {
+  ASSERT(type() == FinishedFloatAnimation);
+  return static_cast<const CCFloatAnimationFinishedEvent*>(this);
+}
+
+const CCTransformAnimationFinishedEvent*
+CCAnimationEvent::toTransformAnimationFinishedEvent() const {
+  ASSERT(type() == FinishedTransformAnimation);
+  return static_cast<const CCTransformAnimationFinishedEvent*>(this);
 }
 
 PassOwnPtr<CCAnimationStartedEvent> CCAnimationStartedEvent::create(
-    int layerId) {
-  return adoptPtr(new CCAnimationStartedEvent(layerId));
+    int layerId,
+    CCActiveAnimation::TargetProperty targetProperty) {
+  return adoptPtr(new CCAnimationStartedEvent(layerId, targetProperty));
 }
 
-CCAnimationStartedEvent::CCAnimationStartedEvent(int layerId)
-    : CCAnimationEvent(layerId) {}
+CCAnimationStartedEvent::CCAnimationStartedEvent(
+    int layerId,
+    CCActiveAnimation::TargetProperty targetProperty)
+    : CCAnimationEvent(layerId, targetProperty) {}
 
 CCAnimationStartedEvent::~CCAnimationStartedEvent() {}
 
@@ -63,19 +75,45 @@ CCAnimationEvent::Type CCAnimationStartedEvent::type() const {
   return Started;
 }
 
-PassOwnPtr<CCAnimationFinishedEvent> CCAnimationFinishedEvent::create(
+PassOwnPtr<CCFloatAnimationFinishedEvent> CCFloatAnimationFinishedEvent::create(
     int layerId,
-    int animationId) {
-  return adoptPtr(new CCAnimationFinishedEvent(layerId, animationId));
+    CCActiveAnimation::TargetProperty targetProperty,
+    float finalValue) {
+  return adoptPtr(
+      new CCFloatAnimationFinishedEvent(layerId, targetProperty, finalValue));
 }
 
-CCAnimationFinishedEvent::CCAnimationFinishedEvent(int layerId, int animationId)
-    : CCAnimationEvent(layerId), m_animationId(animationId) {}
+CCFloatAnimationFinishedEvent::CCFloatAnimationFinishedEvent(
+    int layerId,
+    CCActiveAnimation::TargetProperty targetProperty,
+    float finalValue)
+    : CCAnimationEvent(layerId, targetProperty), m_finalValue(finalValue) {}
 
-CCAnimationFinishedEvent::~CCAnimationFinishedEvent() {}
+CCFloatAnimationFinishedEvent::~CCFloatAnimationFinishedEvent() {}
 
-CCAnimationEvent::Type CCAnimationFinishedEvent::type() const {
-  return Finished;
+CCAnimationEvent::Type CCFloatAnimationFinishedEvent::type() const {
+  return FinishedFloatAnimation;
+}
+
+PassOwnPtr<CCTransformAnimationFinishedEvent>
+CCTransformAnimationFinishedEvent::create(
+    int layerId,
+    CCActiveAnimation::TargetProperty targetProperty,
+    const TransformationMatrix& finalValue) {
+  return adoptPtr(new CCTransformAnimationFinishedEvent(layerId, targetProperty,
+                                                        finalValue));
+}
+
+CCTransformAnimationFinishedEvent::CCTransformAnimationFinishedEvent(
+    int layerId,
+    CCActiveAnimation::TargetProperty targetProperty,
+    const TransformationMatrix& finalValue)
+    : CCAnimationEvent(layerId, targetProperty), m_finalValue(finalValue) {}
+
+CCTransformAnimationFinishedEvent::~CCTransformAnimationFinishedEvent() {}
+
+CCAnimationEvent::Type CCTransformAnimationFinishedEvent::type() const {
+  return FinishedTransformAnimation;
 }
 
 }  // namespace WebCore

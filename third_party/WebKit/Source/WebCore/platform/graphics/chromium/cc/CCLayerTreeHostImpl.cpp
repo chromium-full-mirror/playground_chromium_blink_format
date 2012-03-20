@@ -352,17 +352,17 @@ void CCLayerTreeHostImpl::animateLayersRecursive(
     CCLayerImpl* current,
     double monotonicTime,
     double wallClockTime,
-    CCAnimationEventsVector& events,
+    CCAnimationEventsVector* events,
     bool& didAnimate,
     bool& needsAnimateLayers) {
   bool subtreeNeedsAnimateLayers = false;
 
-  CCLayerAnimationControllerImpl* currentController =
+  CCLayerAnimationController* currentController =
       current->layerAnimationController();
 
   bool hadActiveAnimation = currentController->hasActiveAnimation();
   currentController->animate(monotonicTime, events);
-  bool startedAnimation = events.size() > 0;
+  bool startedAnimation = events->size() > 0;
 
   // We animated if we either ticked a running animation, or started a new
   // animation.
@@ -826,7 +826,7 @@ void CCLayerTreeHostImpl::animateLayers(double monotonicTime,
 
   bool didAnimate = false;
   animateLayersRecursive(m_rootLayerImpl.get(), monotonicTime, wallClockTime,
-                         *events, didAnimate, m_needsAnimateLayers);
+                         events.get(), didAnimate, m_needsAnimateLayers);
 
   if (!events->isEmpty())
     m_client->postAnimationEventsToMainThreadOnImplThread(events.release(),

@@ -92,18 +92,21 @@ class MockLayerChromium : public LayerChromium {
 
 class FakeLayerAnimationController : public CCLayerAnimationController {
  public:
-  static PassOwnPtr<FakeLayerAnimationController> create() {
-    return adoptPtr(new FakeLayerAnimationController);
+  static PassOwnPtr<FakeLayerAnimationController> create(
+      CCLayerAnimationControllerClient* client) {
+    return adoptPtr(new FakeLayerAnimationController(client));
   }
 
   bool synchronizedAnimations() const { return m_synchronizedAnimations; }
 
  private:
-  FakeLayerAnimationController() : m_synchronizedAnimations(false) {}
+  explicit FakeLayerAnimationController(
+      CCLayerAnimationControllerClient* client)
+      : CCLayerAnimationController(client), m_synchronizedAnimations(false) {}
 
-  virtual void synchronizeAnimations(
-      CCLayerAnimationControllerImpl* controllerImpl) {
-    CCLayerAnimationController::synchronizeAnimations(controllerImpl);
+  virtual void pushAnimationUpdatesTo(
+      CCLayerAnimationController* controllerImpl) {
+    CCLayerAnimationController::pushAnimationUpdatesTo(controllerImpl);
     m_synchronizedAnimations = true;
   }
 
@@ -360,8 +363,9 @@ TEST(TreeSynchronizerTest, synchronizeAnimations) {
   DebugScopedSetImplThread impl;
   RefPtr<LayerChromium> layerTreeRoot = LayerChromium::create();
 
+  FakeLayerAnimationControllerClient dummy;
   layerTreeRoot->setLayerAnimationController(
-      FakeLayerAnimationController::create());
+      FakeLayerAnimationController::create(&dummy));
 
   EXPECT_FALSE(static_cast<FakeLayerAnimationController*>(
                    layerTreeRoot->layerAnimationController())
