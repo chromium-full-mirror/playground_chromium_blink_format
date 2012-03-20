@@ -84,6 +84,11 @@ class FakeWebGraphicsContext3D : public WebGraphicsContext3D {
 
   virtual void setVisibilityCHROMIUM(bool visible) {}
 
+  virtual void discardFramebufferEXT(WGC3Denum target,
+                                     WGC3Dsizei numAttachments,
+                                     const WGC3Denum* attachments) {}
+  virtual void ensureFramebufferCHROMIUM() {}
+
   virtual void setMemoryAllocationChangedCallbackCHROMIUM(
       WebGraphicsMemoryAllocationChangedCallbackCHROMIUM* callback) {}
 
