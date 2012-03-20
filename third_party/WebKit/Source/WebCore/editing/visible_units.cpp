@@ -105,6 +105,10 @@ static const RootInlineBox* previousRootInlineBox(
     const VisiblePosition& visiblePosition) {
   Node* highestRoot =
       highestEditableRoot(visiblePosition.deepEquivalent(), ContentIsEditable);
+
+  if (!box->renderer() || !box->renderer()->node())
+    return 0;
+
   Node* node = box->renderer()->node();
   Node* enclosingBlockNode = enclosingNodeWithNonInlineRenderer(node);
   Node* previousNode = previousLeafWithSameEditability(node, ContentIsEditable);
@@ -142,6 +146,10 @@ static const RootInlineBox* nextRootInlineBox(
     const VisiblePosition& visiblePosition) {
   Node* highestRoot =
       highestEditableRoot(visiblePosition.deepEquivalent(), ContentIsEditable);
+
+  if (!box->renderer() || !box->renderer()->node())
+    return 0;
+
   Node* node = box->renderer()->node();
   Node* enclosingBlockNode = enclosingNodeWithNonInlineRenderer(node);
   Node* nextNode = nextLeafWithSameEditability(node, ContentIsEditable);
