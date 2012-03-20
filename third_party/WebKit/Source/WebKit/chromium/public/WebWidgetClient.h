@@ -56,14 +56,15 @@ class WebWidgetClient {
   virtual void didAutoResize(const WebSize& newSize) {}
 
   // Called when the compositor is enabled or disabled.
-  // The WebCompositor identifier can be used on the compositor thread to get
+  // The inputHandlerIdentifier can be used on the compositor thread to get
   // access
-  // to the WebCompositor instance associated with this WebWidget.
-  // If there is no WebCompositor associated with this WebWidget (for example if
+  // to the WebCompositorInputHandler instance associated with this WebWidget.
+  // If there is no WebCompositorInputHandler associated with this WebWidget
+  // (for example if
   // threaded compositing is not enabled) then calling
-  // WebCompositor::fromIdentifier()
+  // WebCompositorInputHandler::fromIdentifier()
   // for the specified identifier will return 0.
-  virtual void didActivateCompositor(int compositorIdentifier) {}
+  virtual void didActivateCompositor(int inputHandlerIdentifier) {}
   virtual void didDeactivateCompositor() {}
 
   // Called for compositing mode when the draw commands for a WebKit-side

@@ -50,8 +50,7 @@ namespace WebKit {
 
 class WebCompositorInputHandlerClient;
 
-// Temporarily subclassing from WebCompositor while downstream changes land.
-class WebCompositorInputHandlerImpl : public WebCompositor,
+class WebCompositorInputHandlerImpl : public WebCompositorInputHandler,
                                       public WebCore::CCInputHandler,
                                       public WebCore::CCGestureCurveTarget {
   WTF_MAKE_NONCOPYABLE(WebCompositorInputHandlerImpl);
@@ -63,11 +62,11 @@ class WebCompositorInputHandlerImpl : public WebCompositor,
 
   virtual ~WebCompositorInputHandlerImpl();
 
-  // WebCompositor implementation
+  // WebCompositorInputHandler implementation.
   virtual void setClient(WebCompositorInputHandlerClient*);
   virtual void handleInputEvent(const WebInputEvent&);
 
-  // WebCore::CCInputHandler implementation
+  // WebCore::CCInputHandler implementation.
   virtual int identifier() const;
   virtual void animate(double monotonicTime);
 
