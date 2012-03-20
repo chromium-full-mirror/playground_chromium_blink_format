@@ -3423,8 +3423,13 @@ void RenderBlock::paintObject(PaintInfo& paintInfo,
   if ((paintPhase == PaintPhaseOutline ||
        paintPhase == PaintPhaseChildOutlines)) {
     RenderInline* inlineCont = inlineElementContinuation();
+    // FIXME: For now, do not add continuations for outline painting by our
+    // containing block if we are a relative positioned
+    // anonymous block (i.e. have our own layer). This is because a block
+    // depends on renderers in its continuation table being
+    // in the same layer.
     if (inlineCont && inlineCont->hasOutline() &&
-        inlineCont->style()->visibility() == VISIBLE) {
+        inlineCont->style()->visibility() == VISIBLE && !hasLayer()) {
       RenderInline* inlineRenderer =
           toRenderInline(inlineCont->node()->renderer());
       RenderBlock* cb = containingBlock();
