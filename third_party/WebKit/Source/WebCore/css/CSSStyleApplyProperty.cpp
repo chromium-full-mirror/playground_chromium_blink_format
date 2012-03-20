@@ -2832,6 +2832,12 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                          &RenderStyle::setFlexItemAlign, EFlexAlign,
                          &RenderStyle::initialFlexItemAlign>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitFlexLinePack,
+      ApplyPropertyDefault<EFlexLinePack, &RenderStyle::flexLinePack,
+                           EFlexLinePack, &RenderStyle::setFlexLinePack,
+                           EFlexLinePack,
+                           &RenderStyle::initialFlexLinePack>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitFlexOrder,
       ApplyPropertyDefault<int, &RenderStyle::flexOrder, int,
                            &RenderStyle::setFlexOrder, int,
