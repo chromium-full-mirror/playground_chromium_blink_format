@@ -187,6 +187,7 @@ class LayerClient : public PlatformCALayerClient {
   virtual bool platformCALayerDrawsContent() const { return false; }
   virtual void platformCALayerLayerDidDisplay(PlatformLayer*) {}
   virtual void platformCALayerDidCreateTiles() {}
+  virtual float platformCALayerDeviceScaleFactor() { return 1; }
 
   AVFWrapper* m_parent;
 };
