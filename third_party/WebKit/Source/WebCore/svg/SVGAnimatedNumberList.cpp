@@ -43,18 +43,34 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedNumberListAnimator::constructFromString(
 }
 
 PassOwnPtr<SVGAnimatedType>
-SVGAnimatedNumberListAnimator::constructFromBaseValue(
-    const Vector<SVGAnimatedProperty*>& properties,
-    Vector<SVGGenericAnimatedType*>& types) {
+SVGAnimatedNumberListAnimator::startAnimValAnimation(
+    const Vector<SVGAnimatedProperty*>& properties) {
   return SVGAnimatedType::createNumberList(
-      constructFromOneBaseValue<SVGNumberList>(properties, types));
+      constructFromOneBaseValue<SVGNumberList, SVGAnimatedNumberList>(
+          properties));
 }
 
-void SVGAnimatedNumberListAnimator::resetAnimatedTypeToBaseValue(
+void SVGAnimatedNumberListAnimator::stopAnimValAnimation(
+    const Vector<SVGAnimatedProperty*>& properties) {
+  SVGAnimatedTypeAnimator::stopAnimValAnimationForType<SVGAnimatedNumberList>(
+      properties);
+}
+
+void SVGAnimatedNumberListAnimator::resetAnimValToBaseVal(
     const Vector<SVGAnimatedProperty*>& properties,
     SVGAnimatedType* type) {
-  resetAnimatedTypeFromOneBaseValue<SVGNumberList>(
+  resetFromOneBaseValue<SVGNumberList, SVGAnimatedNumberList>(
       properties, type, &SVGAnimatedType::numberList);
+}
+
+void SVGAnimatedNumberListAnimator::animValWillChange(
+    const Vector<SVGAnimatedProperty*>& properties) {
+  animValWillChangeForType<SVGAnimatedNumberList>(properties);
+}
+
+void SVGAnimatedNumberListAnimator::animValDidChange(
+    const Vector<SVGAnimatedProperty*>& properties) {
+  animValDidChangeForType<SVGAnimatedNumberList>(properties);
 }
 
 void SVGAnimatedNumberListAnimator::calculateFromAndToValues(

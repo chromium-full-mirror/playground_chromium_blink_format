@@ -41,7 +41,6 @@ typedef SVGAnimatedTransformListPropertyTearOff SVGAnimatedTransformList;
 
 class SVGAnimationElement;
 class SVGAnimateTransformElement;
-class SVGGenericAnimatedType;
 
 class SVGAnimatedTransformListAnimator : public SVGAnimatedTypeAnimator {
  public:
@@ -49,11 +48,13 @@ class SVGAnimatedTransformListAnimator : public SVGAnimatedTypeAnimator {
   virtual ~SVGAnimatedTransformListAnimator() {}
 
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&);
-  virtual PassOwnPtr<SVGAnimatedType> constructFromBaseValue(
-      const Vector<SVGAnimatedProperty*>&,
-      Vector<SVGGenericAnimatedType*>&);
-  virtual void resetAnimatedTypeToBaseValue(const Vector<SVGAnimatedProperty*>&,
-                                            SVGAnimatedType*);
+  virtual PassOwnPtr<SVGAnimatedType> startAnimValAnimation(
+      const Vector<SVGAnimatedProperty*>&);
+  virtual void stopAnimValAnimation(const Vector<SVGAnimatedProperty*>&);
+  virtual void resetAnimValToBaseVal(const Vector<SVGAnimatedProperty*>&,
+                                     SVGAnimatedType*);
+  virtual void animValWillChange(const Vector<SVGAnimatedProperty*>&);
+  virtual void animValDidChange(const Vector<SVGAnimatedProperty*>&);
 
   virtual void calculateFromAndToValues(OwnPtr<SVGAnimatedType>& fromValue,
                                         OwnPtr<SVGAnimatedType>& toValue,
