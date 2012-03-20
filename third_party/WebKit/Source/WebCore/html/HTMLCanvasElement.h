@@ -150,6 +150,7 @@ class HTMLCanvasElement : public HTMLElement {
   void reset();
 
   void createImageBuffer() const;
+  void clearImageBuffer() const;
 
   void setSurfaceSize(const IntSize&);
 
@@ -174,6 +175,7 @@ class HTMLCanvasElement : public HTMLElement {
   // m_createdImageBuffer means we tried to malloc the buffer.  We didn't
   // necessarily get it.
   mutable bool m_hasCreatedImageBuffer;
+  mutable bool m_didClearImageBuffer;
   mutable OwnPtr<ImageBuffer> m_imageBuffer;
 
   mutable RefPtr<Image> m_presentedImage;
