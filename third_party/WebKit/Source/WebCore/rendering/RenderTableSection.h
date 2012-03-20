@@ -64,7 +64,7 @@ class RenderTableSection : public RenderBox {
 
   void setCellLogicalWidths();
   int calcRowLogicalHeight();
-  int layoutRows(int logicalHeight);
+  void layoutRows();
 
   RenderTable* table() const { return toRenderTable(parent()); }
 
@@ -145,6 +145,12 @@ class RenderTableSection : public RenderBox {
   CollapsedBorderValue& cachedCollapsedBorder(const RenderTableCell*,
                                               CollapsedBorderSide);
 
+  // distributeExtraLogicalHeight* methods return the remaining extra logical
+  // height.
+  // FIXME: We may want to introduce a structure holding the in-flux layout
+  // information.
+  int distributeExtraLogicalHeightToRows(int extraLogicalHeight);
+
  protected:
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
@@ -181,10 +187,6 @@ class RenderTableSection : public RenderBox {
 
   void ensureRows(unsigned);
 
-  // Those methods return the remaining extra logical height.
-  // FIXME: We may want to introduce a structure holding the in-flux layout
-  // information.
-  int distributeExtraLogicalHeightToRows(int extraLogicalHeight);
   int distributeExtraLogicalHeightToPercentRows(int extraLogicalHeight,
                                                 int totalPercent);
   int distributeExtraLogicalHeightToAutoRows(int extraLogicalHeight,
