@@ -576,7 +576,10 @@ void CCLayerTreeHost::paintLayerContents(
                           CCLayerIteratorActions::FrontToBack>
       CCLayerIteratorType;
 
-  CCOcclusionTracker occlusionTracker(IntRect(IntPoint(), viewportSize()));
+  bool recordMetricsForFrame =
+      true;  // FIXME: In the future, disable this when about:tracing is off.
+  CCOcclusionTracker occlusionTracker(IntRect(IntPoint(), viewportSize()),
+                                      recordMetricsForFrame);
   occlusionTracker.setUsePaintTracking(
       true);  // FIXME: Remove this after m19 branch.
 

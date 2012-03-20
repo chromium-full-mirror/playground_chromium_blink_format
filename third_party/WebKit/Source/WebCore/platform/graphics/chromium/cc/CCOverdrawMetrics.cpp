@@ -40,8 +40,11 @@
 
 namespace WebCore {
 
-CCOverdrawMetrics::CCOverdrawMetrics()
-    : m_pixelsDrawnOpaque(0), m_pixelsDrawnTranslucent(0), m_pixelsCulled(0) {}
+CCOverdrawMetrics::CCOverdrawMetrics(bool recordMetricsForFrame)
+    : m_recordMetricsForFrame(recordMetricsForFrame),
+      m_pixelsDrawnOpaque(0),
+      m_pixelsDrawnTranslucent(0),
+      m_pixelsCulled(0) {}
 
 static inline float wedgeProduct(const FloatPoint& p1, const FloatPoint& p2) {
   return p1.x() * p2.y() - p1.y() * p2.x();
@@ -59,6 +62,9 @@ static inline float quadArea(const FloatQuad& quad) {
 void CCOverdrawMetrics::didCull(const TransformationMatrix& transformToTarget,
                                 const IntRect& beforeCullRect,
                                 const IntRect& afterCullRect) {
+  if (!m_recordMetricsForFrame)
+    return;
+
   float beforeCullArea =
       quadArea(transformToTarget.mapQuad(FloatQuad(beforeCullRect)));
   float afterCullArea =
@@ -70,6 +76,9 @@ void CCOverdrawMetrics::didCull(const TransformationMatrix& transformToTarget,
 void CCOverdrawMetrics::didDraw(const TransformationMatrix& transformToTarget,
                                 const IntRect& afterCullRect,
                                 const IntRect& opaqueRect) {
+  if (!m_recordMetricsForFrame)
+    return;
+
   float afterCullArea =
       quadArea(transformToTarget.mapQuad(FloatQuad(afterCullRect)));
   float afterCullOpaqueArea = quadArea(transformToTarget.mapQuad(
@@ -81,12 +90,14 @@ void CCOverdrawMetrics::didDraw(const TransformationMatrix& transformToTarget,
 
 void CCOverdrawMetrics::recordMetrics(
     const CCLayerTreeHost* layerTreeHost) const {
-  recordMetricsInternal<CCLayerTreeHost>(UPLOADING, layerTreeHost);
+  if (m_recordMetricsForFrame)
+    recordMetricsInternal<CCLayerTreeHost>(UPLOADING, layerTreeHost);
 }
 
 void CCOverdrawMetrics::recordMetrics(
     const CCLayerTreeHostImpl* layerTreeHost) const {
-  recordMetricsInternal<CCLayerTreeHostImpl>(DRAWING, layerTreeHost);
+  if (m_recordMetricsForFrame)
+    recordMetricsInternal<CCLayerTreeHostImpl>(DRAWING, layerTreeHost);
 }
 
 template <typename LayerTreeHostType>

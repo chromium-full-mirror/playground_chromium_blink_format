@@ -40,9 +40,10 @@ namespace WebCore {
 
 template <typename LayerType, typename RenderSurfaceType>
 CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::CCOcclusionTrackerBase(
-    IntRect scissorRectInScreenSpace)
+    IntRect scissorRectInScreenSpace,
+    bool recordMetricsForFrame)
     : m_scissorRectInScreenSpace(scissorRectInScreenSpace),
-      m_overdrawMetrics(CCOverdrawMetrics::create()),
+      m_overdrawMetrics(CCOverdrawMetrics::create(recordMetricsForFrame)),
       m_usePaintTracking(true)  // FIXME: Remove this when paint tracking is on
                                 // for paint culling.
 {}
@@ -488,7 +489,8 @@ const Region& CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
 
 // Declare the possible functions here for the linker.
 template CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
-    CCOcclusionTrackerBase(IntRect scissorRectInScreenSpace);
+    CCOcclusionTrackerBase(IntRect scissorRectInScreenSpace,
+                           bool recordMetricsForFrame);
 template void CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
     enterTargetRenderSurface(const RenderSurfaceChromium* newTarget);
 template void CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
@@ -515,7 +517,8 @@ template IntRect CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
     layerScissorRectInTargetSurface(const LayerChromium*) const;
 
 template CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::
-    CCOcclusionTrackerBase(IntRect scissorRectInScreenSpace);
+    CCOcclusionTrackerBase(IntRect scissorRectInScreenSpace,
+                           bool recordMetricsForFrame);
 template void
 CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::enterTargetRenderSurface(
     const CCRenderSurface* newTarget);

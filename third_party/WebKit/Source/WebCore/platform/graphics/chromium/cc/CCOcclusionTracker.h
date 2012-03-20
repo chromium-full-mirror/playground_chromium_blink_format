@@ -53,7 +53,8 @@ class CCOcclusionTrackerBase {
   WTF_MAKE_NONCOPYABLE(CCOcclusionTrackerBase);
 
  public:
-  CCOcclusionTrackerBase(IntRect scissorRectInScreenSpace);
+  CCOcclusionTrackerBase(IntRect scissorRectInScreenSpace,
+                         bool recordMetricsForFrame);
 
   // Called when visiting a layer representing itself. If the target was not
   // already current, then this indicates we have entered a new surface subtree.

@@ -39,8 +39,8 @@ class CCLayerTreeHostImpl;
 // FIXME: compute overdraw metrics only occasionally, not every frame.
 class CCOverdrawMetrics {
  public:
-  static PassOwnPtr<CCOverdrawMetrics> create() {
-    return adoptPtr(new CCOverdrawMetrics());
+  static PassOwnPtr<CCOverdrawMetrics> create(bool recordMetricsForFrame) {
+    return adoptPtr(new CCOverdrawMetrics(recordMetricsForFrame));
   }
 
   void didCull(const TransformationMatrix& transformToTarget,
@@ -59,13 +59,15 @@ class CCOverdrawMetrics {
   float pixelsCulled() const { return m_pixelsCulled; }
 
  private:
-  CCOverdrawMetrics();
+  explicit CCOverdrawMetrics(bool recordMetricsForFrame);
 
   enum MetricsType { DRAWING, UPLOADING };
 
   template <typename LayerTreeHostType>
   void recordMetricsInternal(MetricsType, const LayerTreeHostType*) const;
 
+  // When false this class is a giant no-op.
+  bool m_recordMetricsForFrame;
   // Count of pixels that are opaque (and thus occlude). Ideally this is no more
   // than wiewport width x height.
   float m_pixelsDrawnOpaque;
