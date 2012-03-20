@@ -118,7 +118,9 @@ class ResourceRequest : public ResourceRequestBase {
   bool mustHandleInternally() const { return m_mustHandleInternally; }
 
   void initializePlatformRequest(BlackBerry::Platform::NetworkRequest&,
-                                 bool isInitial = false) const;
+                                 bool cookiesEnabled,
+                                 bool isInitial = false,
+                                 bool isRedirect = false) const;
   void setForceDownload(bool forceDownload) { m_forceDownload = true; }
   bool forceDownload() const { return m_forceDownload; }
 
