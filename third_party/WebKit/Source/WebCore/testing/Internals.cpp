@@ -807,4 +807,15 @@ void Internals::setBatteryStatus(Document* document,
   UNUSED_PARAM(level);
 #endif
 }
+
+bool Internals::hasSpellingMarker(Document* document,
+                                  int from,
+                                  int length,
+                                  ExceptionCode&) {
+  if (!document || !document->frame())
+    return 0;
+
+  return document->frame()->editor()->selectionStartHasMarkerFor(
+      DocumentMarker::Spelling, from, length);
+}
 }
