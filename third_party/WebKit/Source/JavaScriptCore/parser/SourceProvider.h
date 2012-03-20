@@ -91,7 +91,7 @@ class UStringSourceProvider : public SourceProvider {
     return adoptRef(new UStringSourceProvider(source, url, startPosition));
   }
 
-  UString getRange(int start, int end) const {
+  virtual UString getRange(int start, int end) const OVERRIDE {
     return m_source.substringSharingImpl(start, end - start);
   }
   const StringImpl* data() const { return m_source.impl(); }
