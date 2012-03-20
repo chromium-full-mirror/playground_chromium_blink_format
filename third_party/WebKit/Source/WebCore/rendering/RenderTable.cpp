@@ -339,7 +339,7 @@ void RenderTable::distributeExtraLogicalHeight(int extraLogicalHeight) {
   // FIXME: Distribute the extra logical height between all table sections
   // instead of giving it all to the first one.
   if (RenderTableSection* section = topSection())
-    extraLogicalHeight =
+    extraLogicalHeight -=
         section->distributeExtraLogicalHeightToRows(extraLogicalHeight);
 
   // FIXME: We really would like to enable this ASSERT to ensure that all the
