@@ -213,7 +213,8 @@ void ResourceRequest::initializePlatformRequest(NetworkRequest& platformRequest,
     // If there aren't cookies in the header list, we need trying to add
     // cookies.
     if (cookiesEnabled &&
-        (isRedirect || !httpHeaderFields().contains("Cookie"))) {
+        (isRedirect || !httpHeaderFields().contains("Cookie")) &&
+        !url().isNull()) {
       // Prepare a cookie header if there are cookies related to this url.
       String cookiePairs =
           cookieManager().getCookie(url(), WithHttpOnlyCookies);
