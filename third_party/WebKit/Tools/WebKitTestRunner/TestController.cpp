@@ -38,6 +38,10 @@
 #include <cstdio>
 #include <wtf/PassOwnPtr.h>
 
+#if PLATFORM(MAC)
+#include <WebKit2/WKPagePrivateMac.h>
+#endif
+
 #if PLATFORM(MAC) || PLATFORM(QT) || PLATFORM(GTK)
 #include "EventSenderProxy.h"
 #endif
@@ -523,7 +527,13 @@ bool TestController::resetStateToConsistentValues() {
 
 bool TestController::runTest(const char* test) {
   if (!resetStateToConsistentValues()) {
+#if PLATFORM(MAC)
+    pid_t pid = WKPageGetProcessIdentifier(m_mainWebView->page());
+    fprintf(stderr, "#CRASHED - WebProcess (pid %ld)\n",
+            static_cast<long>(pid));
+#else
     fputs("#CRASHED - WebProcess\n", stderr);
+#endif
     fflush(stderr);
     return false;
   }
@@ -898,7 +908,13 @@ void TestController::processDidCrash() {
   // on Windows, so
   // ensure we only print the crashed message once.
   if (!m_didPrintWebProcessCrashedMessage) {
+#if PLATFORM(MAC)
+    pid_t pid = WKPageGetProcessIdentifier(m_mainWebView->page());
+    fprintf(stderr, "#CRASHED - WebProcess (pid %ld)\n",
+            static_cast<long>(pid));
+#else
     fputs("#CRASHED - WebProcess\n", stderr);
+#endif
     fflush(stderr);
     m_didPrintWebProcessCrashedMessage = true;
   }
