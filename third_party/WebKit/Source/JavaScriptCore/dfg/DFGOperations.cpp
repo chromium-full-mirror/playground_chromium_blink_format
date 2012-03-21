@@ -1209,6 +1209,10 @@ operationNewFunctionExpression(ExecState* exec,
   return function;
 }
 
+double operationFModOnInts(int32_t a, int32_t b) {
+  return fmod(a, b);
+}
+
 DFGHandlerEncoded DFG_OPERATION lookupExceptionHandler(ExecState* exec,
                                                        uint32_t callIndex) {
   JSGlobalData* globalData = &exec->globalData();
