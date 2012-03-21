@@ -77,7 +77,7 @@ void TiledBackingStore::coverWithTilesIfNeeded(
   m_trajectoryVector = normalizedVector;
   m_visibleRect = visibleRect;
 
-  startBackingStoreUpdateTimer();
+  createTiles();
 }
 
 void TiledBackingStore::invalidate(const IntRect& contentsDirtyRect) {
