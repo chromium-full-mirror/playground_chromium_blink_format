@@ -38,7 +38,6 @@ class EventListener : public RefCounted<EventListener> {
   enum Type {
     JSEventListenerType,
     ImageEventListenerType,
-    InspectorDOMAgentType,
     InspectorDOMStorageResourceType,
     ObjCEventListenerType,
     CPPEventListenerType,
