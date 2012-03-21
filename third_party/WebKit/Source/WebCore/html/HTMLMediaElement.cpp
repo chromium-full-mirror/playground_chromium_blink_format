@@ -2602,7 +2602,7 @@ HTMLTrackElement* HTMLMediaElement::showingTrackWithSameKind(
   return 0;
 }
 
-void HTMLMediaElement::trackWasAdded(HTMLTrackElement* trackElement) {
+void HTMLMediaElement::didAddTrack(HTMLTrackElement* trackElement) {
   ASSERT(trackElement->hasTagName(trackTag));
 
   if (!RuntimeEnabledFeatures::webkitVideoTrackEnabled())
@@ -2628,7 +2628,7 @@ void HTMLMediaElement::trackWasAdded(HTMLTrackElement* trackElement) {
     scheduleLoad(TextTrackResource);
 }
 
-void HTMLMediaElement::trackWasRemoved(HTMLTrackElement* trackElement) {
+void HTMLMediaElement::willRemoveTrack(HTMLTrackElement* trackElement) {
   ASSERT(trackElement->hasTagName(trackTag));
 
   if (!RuntimeEnabledFeatures::webkitVideoTrackEnabled())
@@ -2637,7 +2637,7 @@ void HTMLMediaElement::trackWasRemoved(HTMLTrackElement* trackElement) {
 #if !LOG_DISABLED
   if (trackElement->hasTagName(trackTag)) {
     KURL url = trackElement->getNonEmptyURLAttribute(srcAttr);
-    LOG(Media, "HTMLMediaElement::trackWasRemoved - 'src' is %s",
+    LOG(Media, "HTMLMediaElement::willRemoveTrack - 'src' is %s",
         urlForLogging(url).utf8().data());
   }
 #endif

@@ -70,18 +70,18 @@ PassRefPtr<HTMLTrackElement> HTMLTrackElement::create(
   return adoptRef(new HTMLTrackElement(tagName, document));
 }
 
-void HTMLTrackElement::insertedIntoDocument() {
-  HTMLElement::insertedIntoDocument();
+void HTMLTrackElement::insertedIntoTree(bool deep) {
+  HTMLElement::insertedIntoTree(deep);
 
   if (HTMLMediaElement* parent = mediaElement())
-    parent->trackWasAdded(this);
+    parent->didAddTrack(this);
 }
 
-void HTMLTrackElement::removedFromDocument() {
+void HTMLTrackElement::willRemove() {
   if (HTMLMediaElement* parent = mediaElement())
-    parent->trackWasRemoved(this);
+    parent->willRemoveTrack(this);
 
-  HTMLElement::removedFromDocument();
+  HTMLElement::willRemove();
 }
 
 void HTMLTrackElement::parseAttribute(Attribute* attribute) {
