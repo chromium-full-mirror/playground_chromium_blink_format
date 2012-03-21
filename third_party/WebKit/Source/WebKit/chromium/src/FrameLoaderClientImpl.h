@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2009 Google Inc. All rights reserved.
+ * Copyright (C) 2009, 2012 Google Inc. All rights reserved.
  * Copyright (C) 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -281,6 +281,9 @@ class FrameLoaderClientImpl : public WebCore::FrameLoaderClient {
 #if ENABLE(WEB_INTENTS)
   virtual void dispatchIntent(PassRefPtr<WebCore::IntentRequest>) OVERRIDE;
 #endif
+
+  virtual void dispatchWillOpenSocketStream(
+      WebCore::SocketStreamHandle*) OVERRIDE;
 
  private:
   void makeDocumentView();
