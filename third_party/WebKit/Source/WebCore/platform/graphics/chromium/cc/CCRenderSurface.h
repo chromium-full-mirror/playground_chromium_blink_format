@@ -72,16 +72,6 @@ class CCRenderSurface {
   float drawOpacity() const { return m_drawOpacity; }
   void setDrawOpacity(float opacity) { m_drawOpacity = opacity; }
 
-  bool drawOpacityIsAnimating() const { return m_drawOpacityIsAnimating; }
-  void setDrawOpacityIsAnimating(bool drawOpacityIsAnimating) {
-    m_drawOpacityIsAnimating = drawOpacityIsAnimating;
-  }
-
-  void setDrawTransform(const TransformationMatrix& drawTransform) {
-    m_drawTransform = drawTransform;
-  }
-  const TransformationMatrix& drawTransform() const { return m_drawTransform; }
-
   void setFilters(const FilterOperations& filters) { m_filters = filters; }
   const FilterOperations& filters() const { return m_filters; }
   SkBitmap applyFilters(LayerRendererChromium*);
@@ -93,6 +83,31 @@ class CCRenderSurface {
     return m_nearestAncestorThatMovesPixels;
   }
 
+  bool drawOpacityIsAnimating() const { return m_drawOpacityIsAnimating; }
+  void setDrawOpacityIsAnimating(bool drawOpacityIsAnimating) {
+    m_drawOpacityIsAnimating = drawOpacityIsAnimating;
+  }
+
+  void setDrawTransform(const TransformationMatrix& drawTransform) {
+    m_drawTransform = drawTransform;
+  }
+  const TransformationMatrix& drawTransform() const { return m_drawTransform; }
+
+  void setOriginTransform(const TransformationMatrix& originTransform) {
+    m_originTransform = originTransform;
+  }
+  const TransformationMatrix& originTransform() const {
+    return m_originTransform;
+  }
+
+  void setScreenSpaceTransform(
+      const TransformationMatrix& screenSpaceTransform) {
+    m_screenSpaceTransform = screenSpaceTransform;
+  }
+  const TransformationMatrix& screenSpaceTransform() const {
+    return m_screenSpaceTransform;
+  }
+
   void setReplicaDrawTransform(
       const TransformationMatrix& replicaDrawTransform) {
     m_replicaDrawTransform = replicaDrawTransform;
@@ -101,11 +116,20 @@ class CCRenderSurface {
     return m_replicaDrawTransform;
   }
 
-  void setOriginTransform(const TransformationMatrix& originTransform) {
-    m_originTransform = originTransform;
+  void setReplicaOriginTransform(
+      const TransformationMatrix& replicaOriginTransform) {
+    m_replicaOriginTransform = replicaOriginTransform;
   }
-  const TransformationMatrix& originTransform() const {
-    return m_originTransform;
+  const TransformationMatrix& replicaOriginTransform() const {
+    return m_replicaOriginTransform;
+  }
+
+  void setReplicaScreenSpaceTransform(
+      const TransformationMatrix& replicaScreenSpaceTransform) {
+    m_replicaScreenSpaceTransform = replicaScreenSpaceTransform;
+  }
+  const TransformationMatrix& replicaScreenSpaceTransform() const {
+    return m_replicaScreenSpaceTransform;
   }
 
   bool targetSurfaceTransformsAreAnimating() const {
@@ -185,8 +209,11 @@ class CCRenderSurface {
   float m_drawOpacity;
   bool m_drawOpacityIsAnimating;
   TransformationMatrix m_drawTransform;
-  TransformationMatrix m_replicaDrawTransform;
   TransformationMatrix m_originTransform;
+  TransformationMatrix m_screenSpaceTransform;
+  TransformationMatrix m_replicaDrawTransform;
+  TransformationMatrix m_replicaOriginTransform;
+  TransformationMatrix m_replicaScreenSpaceTransform;
   bool m_targetSurfaceTransformsAreAnimating;
   bool m_screenSpaceTransformsAreAnimating;
   FilterOperations m_filters;
