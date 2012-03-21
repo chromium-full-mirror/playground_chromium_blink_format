@@ -131,6 +131,8 @@ class FrameView : public ScrollView {
   // with
   // content rendered via the normal painting path.
   void setNeedsOneShotDrawingSynchronization();
+
+  virtual TiledBacking* tiledBacking() OVERRIDE;
 #endif
 
   bool hasCompositedContent() const;

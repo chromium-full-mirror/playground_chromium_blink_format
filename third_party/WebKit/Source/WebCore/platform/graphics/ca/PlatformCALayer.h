@@ -218,7 +218,7 @@ class PlatformCALayer : public RefCounted<PlatformCALayer> {
   float contentsScale() const;
   void setContentsScale(float);
 
-  void visibleRectChanged(const IntRect&);
+  TiledBacking* tiledBacking();
 
 #if PLATFORM(WIN)
   HashMap<String, RefPtr<PlatformCAAnimation>>& animations() {

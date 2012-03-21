@@ -950,8 +950,8 @@ void GraphicsLayerCA::syncCompositingStateForThisLayerOnly() {
   commitLayerChangesAfterSublayers();
 }
 
-void GraphicsLayerCA::visibleRectChanged(const IntRect& visibleRect) {
-  m_layer->visibleRectChanged(visibleRect);
+TiledBacking* GraphicsLayerCA::tiledBacking() {
+  return m_layer->tiledBacking();
 }
 
 void GraphicsLayerCA::recursiveCommitChanges(
