@@ -42,6 +42,7 @@
 #include "PopupMenu.h"
 #include "PopupMenuClient.h"
 #include "PopupMenuChromium.h"
+#include "RuntimeEnabledFeatures.h"
 #include "WebDocument.h"
 #include "WebElement.h"
 #include "WebFrame.h"
@@ -190,6 +191,10 @@ class SelectPopupMenuTest : public testing::Test {
 
  protected:
   virtual void SetUp() {
+    // When touch is enabled, padding is added to option elements
+    // In these tests, we'll assume touch is disabled.
+    m_touchWasEnabled = RuntimeEnabledFeatures::touchEnabled();
+    RuntimeEnabledFeatures::setTouchEnabled(false);
     m_webView = static_cast<WebViewImpl*>(WebView::create(&m_webviewClient));
     m_webView->initializeMainFrame(&m_webFrameClient);
     m_popupMenu = adoptRef(new PopupMenuChromium(&m_popupMenuClient));
@@ -199,6 +204,7 @@ class SelectPopupMenuTest : public testing::Test {
     m_popupMenu = 0;
     m_webView->close();
     webkit_support::UnregisterAllMockedURLs();
+    RuntimeEnabledFeatures::setTouchEnabled(m_touchWasEnabled);
   }
 
   // Returns true if there currently is a select popup in the WebView.
@@ -279,6 +285,7 @@ class SelectPopupMenuTest : public testing::Test {
   TestWebFrameClient m_webFrameClient;
   TestPopupMenuClient m_popupMenuClient;
   RefPtr<PopupMenu> m_popupMenu;
+  bool m_touchWasEnabled;
   std::string baseURL;
 };
 
