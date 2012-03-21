@@ -122,7 +122,7 @@ WorkerInspectorController::WorkerInspectorController(
                                                       0
 #endif
                                                       ,
-                                                      0);
+                                                      0, 0);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   m_runtimeAgent->setScriptDebugServer(&m_debuggerAgent->scriptDebugServer());

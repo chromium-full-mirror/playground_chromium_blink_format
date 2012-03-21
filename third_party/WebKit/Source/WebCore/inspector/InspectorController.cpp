@@ -176,14 +176,14 @@ InspectorController::InspectorController(Page* page,
 #endif
 
   ASSERT_ARG(inspectorClient, inspectorClient);
-  m_injectedScriptManager->injectedScriptHost()->init(m_inspectorAgent,
-                                                      consoleAgent
+  m_injectedScriptManager->injectedScriptHost()->init(
+      m_inspectorAgent, consoleAgent
 #if ENABLE(SQL_DATABASE)
-                                                      ,
-                                                      databaseAgent
+      ,
+      databaseAgent
 #endif
-                                                      ,
-                                                      domStorageAgent);
+      ,
+      domStorageAgent, m_domAgent);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   runtimeAgent->setScriptDebugServer(&m_debuggerAgent->scriptDebugServer());

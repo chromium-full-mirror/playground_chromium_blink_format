@@ -42,6 +42,7 @@
 #include "InspectorAgent.h"
 #include "InspectorClient.h"
 #include "InspectorConsoleAgent.h"
+#include "InspectorDOMAgent.h"
 #include "InspectorDOMStorageAgent.h"
 #include "InspectorDatabaseAgent.h"
 #include "InspectorFrontend.h"
@@ -75,6 +76,7 @@ InjectedScriptHost::InjectedScriptHost()
 #endif
       ,
       m_domStorageAgent(0),
+      m_domAgent(0),
       m_lastWorkerId(1 << 31)  // Distinguish ids of fake workers from real
                                // ones, to minimize the chances they overlap.
 {
@@ -90,12 +92,20 @@ void InjectedScriptHost::disconnect() {
   m_databaseAgent = 0;
 #endif
   m_domStorageAgent = 0;
+  m_domAgent = 0;
 }
 
 void InjectedScriptHost::inspectImpl(PassRefPtr<InspectorValue> object,
                                      PassRefPtr<InspectorValue> hints) {
   if (m_inspectorAgent)
     m_inspectorAgent->inspect(object->asObject(), hints->asObject());
+}
+
+void InjectedScriptHost::getEventListenersImpl(
+    Node* node,
+    Vector<EventListenerInfo>& listenersArray) {
+  if (m_domAgent)
+    m_domAgent->getEventListeners(node, listenersArray, false);
 }
 
 void InjectedScriptHost::clearConsoleMessages() {

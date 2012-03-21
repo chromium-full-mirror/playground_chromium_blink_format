@@ -39,9 +39,11 @@
 namespace WebCore {
 
 class Database;
+class EventListenerInfo;
 class InjectedScript;
 class InspectorAgent;
 class InspectorConsoleAgent;
+class InspectorDOMAgent;
 class InspectorDOMStorageAgent;
 class InspectorDatabaseAgent;
 class InspectorFrontend;
@@ -64,13 +66,15 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
             InspectorDatabaseAgent* databaseAgent
 #endif
             ,
-            InspectorDOMStorageAgent* domStorageAgent) {
+            InspectorDOMStorageAgent* domStorageAgent,
+            InspectorDOMAgent* domAgent) {
     m_inspectorAgent = inspectorAgent;
     m_consoleAgent = consoleAgent;
 #if ENABLE(SQL_DATABASE)
     m_databaseAgent = databaseAgent;
 #endif
     m_domStorageAgent = domStorageAgent;
+    m_domAgent = domAgent;
   }
 
   static Node* scriptValueAsNode(ScriptValue);
@@ -89,6 +93,8 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
 
   void inspectImpl(PassRefPtr<InspectorValue> objectToInspect,
                    PassRefPtr<InspectorValue> hints);
+  void getEventListenersImpl(Node*, Vector<EventListenerInfo>& listenersArray);
+
   void clearConsoleMessages();
   void copyText(const String& text);
 #if ENABLE(SQL_DATABASE)
@@ -110,6 +116,7 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
   InspectorDatabaseAgent* m_databaseAgent;
 #endif
   InspectorDOMStorageAgent* m_domStorageAgent;
+  InspectorDOMAgent* m_domAgent;
   long m_lastWorkerId;
   Vector<OwnPtr<InspectableObject>> m_inspectedObjects;
   OwnPtr<InspectableObject> m_defaultInspectableObject;
