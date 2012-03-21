@@ -1202,7 +1202,8 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
       case CSSSelector::PseudoDefault:
         return element && element->isDefaultButtonForForm();
       case CSSSelector::PseudoDisabled:
-        if (element && element->isFormControlElement())
+        if (element &&
+            (element->isFormControlElement() || element->hasTagName(optionTag)))
           return !element->isEnabledFormControl();
         break;
       case CSSSelector::PseudoReadOnly:
@@ -1231,7 +1232,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
                 !element->isValidFormControlElement()) ||
                element->hasUnacceptableValue();
       case CSSSelector::PseudoChecked: {
-        if (!element || !element->isFormControlElement())
+        if (!element)
           break;
         // Even though WinIE allows checked and indeterminate to co-exist, the
         // CSS selector spec says that
