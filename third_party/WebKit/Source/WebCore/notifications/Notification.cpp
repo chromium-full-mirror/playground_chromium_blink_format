@@ -57,8 +57,7 @@ Notification::Notification(const KURL& url,
       m_isHTML(true),
       m_state(Idle),
       m_notificationCenter(provider) {
-  ASSERT(m_notificationCenter->client());
-  if (m_notificationCenter->client()->checkPermission(context) !=
+  if (m_notificationCenter->checkPermission() !=
       NotificationClient::PermissionAllowed) {
     ec = SECURITY_ERR;
     return;
@@ -84,8 +83,7 @@ Notification::Notification(const String& title,
       m_body(body),
       m_state(Idle),
       m_notificationCenter(provider) {
-  ASSERT(m_notificationCenter->client());
-  if (m_notificationCenter->client()->checkPermission(context) !=
+  if (m_notificationCenter->checkPermission() !=
       NotificationClient::PermissionAllowed) {
     ec = SECURITY_ERR;
     return;
