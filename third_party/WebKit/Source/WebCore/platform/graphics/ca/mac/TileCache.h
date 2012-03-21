@@ -84,7 +84,9 @@ class TileCache : public TiledBacking {
                                 TileIndex& topLeft,
                                 TileIndex& bottomRight);
 
-  void scheduleTileRevalidation();
+  IntRect tileCoverageRect() const;
+
+  void scheduleTileRevalidation(double interval);
   void tileRevalidationTimerFired(Timer<TileCache>*);
   void revalidateTiles();
 
