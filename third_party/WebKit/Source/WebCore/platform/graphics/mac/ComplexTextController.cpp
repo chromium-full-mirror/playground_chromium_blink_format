@@ -606,8 +606,7 @@ void ComplexTextController::adjustGlyphsAndAdvances() {
         advance.width =
             tabWidth -
             fmodf(m_run.xPos() + m_totalWidth + widthSinceLastCommit, tabWidth);
-      } else if (ch == zeroWidthSpace ||
-                 (Font::treatAsZeroWidthSpace(ch) && !treatAsSpace)) {
+      } else if (Font::treatAsZeroWidthSpace(ch) && !treatAsSpace) {
         advance.width = 0;
         glyph = fontData->spaceGlyph();
       }
