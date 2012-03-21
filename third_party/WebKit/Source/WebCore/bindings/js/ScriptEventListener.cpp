@@ -103,6 +103,7 @@ PassRefPtr<JSLazyEventListener> createAttributeEventListener(Frame* frame,
 String eventListenerHandlerBody(Document* document,
                                 EventListener* eventListener) {
   const JSEventListener* jsListener = JSEventListener::cast(eventListener);
+  ASSERT(jsListener);
   if (!jsListener)
     return "";
   JSLock lock(SilenceAssertionsOnly);
@@ -119,6 +120,7 @@ bool eventListenerHandlerLocation(Document* document,
                                   String& sourceName,
                                   int& lineNumber) {
   const JSEventListener* jsListener = JSEventListener::cast(eventListener);
+  ASSERT(jsListener);
   if (!jsListener)
     return false;
   JSC::JSObject* jsObject = jsListener->jsFunction(document);
