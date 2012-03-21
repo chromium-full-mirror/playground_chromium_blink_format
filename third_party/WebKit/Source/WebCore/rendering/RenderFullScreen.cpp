@@ -137,7 +137,7 @@ void RenderFullScreen::setPlaceholder(RenderBlock* placeholder) {
 }
 
 void RenderFullScreen::createPlaceholder(PassRefPtr<RenderStyle> style,
-                                         const IntRect& frameRect) {
+                                         const LayoutRect& frameRect) {
   if (style->width().isAuto())
     style->setWidth(Length(frameRect.width(), Fixed));
   if (style->height().isAuto())

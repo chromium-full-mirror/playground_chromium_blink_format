@@ -178,7 +178,7 @@ void RenderImage::imageChanged(WrappedImagePtr newImage, const IntRect* rect) {
   imageDimensionsChanged(imageSizeChanged, rect);
 }
 
-bool RenderImage::updateIntrinsicSizeIfNeeded(const LayoutSize& newSize,
+bool RenderImage::updateIntrinsicSizeIfNeeded(const IntSize& newSize,
                                               bool imageSizeChanged) {
   if (newSize == intrinsicSize() && !imageSizeChanged)
     return false;
@@ -443,11 +443,13 @@ void RenderImage::areaElementFocusChanged(HTMLAreaElement* element) {
 
 void RenderImage::paintIntoRect(GraphicsContext* context,
                                 const LayoutRect& rect) {
+  IntRect alignedRect = pixelSnappedIntRect(rect);
   if (!m_imageResource->hasImage() || m_imageResource->errorOccurred() ||
-      rect.width() <= 0 || rect.height() <= 0)
+      alignedRect.width() <= 0 || alignedRect.height() <= 0)
     return;
 
-  RefPtr<Image> img = m_imageResource->image(rect.width(), rect.height());
+  RefPtr<Image> img =
+      m_imageResource->image(alignedRect.width(), alignedRect.height());
   if (!img || img->isNull())
     return;
 
@@ -458,10 +460,11 @@ void RenderImage::paintIntoRect(GraphicsContext* context,
       imageElt ? imageElt->compositeOperator() : CompositeSourceOver;
   Image* image = m_imageResource->image().get();
   bool useLowQualityScaling =
-      shouldPaintAtLowQuality(context, image, image, rect.size());
-  context->drawImage(m_imageResource->image(rect.width(), rect.height()).get(),
-                     style()->colorSpace(), rect, compositeOperator,
-                     useLowQualityScaling);
+      shouldPaintAtLowQuality(context, image, image, alignedRect.size());
+  context->drawImage(
+      m_imageResource->image(alignedRect.width(), alignedRect.height()).get(),
+      style()->colorSpace(), alignedRect, compositeOperator,
+      useLowQualityScaling);
 }
 
 bool RenderImage::backgroundIsObscured() const {
@@ -580,10 +583,10 @@ LayoutUnit RenderImage::computeReplacedLogicalWidth(
       containerSize = cachedImage->image()->size();
       // FIXME: Remove unnecessary rounding when layout is off ints:
       // webkit.org/b/63656
-      containerSize.setWidth(static_cast<LayoutUnit>(containerSize.width() *
-                                                     style()->effectiveZoom()));
-      containerSize.setHeight(static_cast<LayoutUnit>(
-          containerSize.height() * style()->effectiveZoom()));
+      containerSize.setWidth(
+          roundToInt(containerSize.width() * style()->effectiveZoom()));
+      containerSize.setHeight(
+          roundToInt(containerSize.height() * style()->effectiveZoom()));
     }
   }
 

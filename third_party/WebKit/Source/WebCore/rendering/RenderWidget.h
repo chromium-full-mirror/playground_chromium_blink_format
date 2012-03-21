@@ -77,7 +77,7 @@ class RenderWidget : public RenderReplaced, private OverlapTestRequestClient {
   virtual void setSelectionState(SelectionState);
   virtual void setOverlapTestResult(bool);
 
-  bool setWidgetGeometry(const IntRect&);
+  bool setWidgetGeometry(const LayoutRect&);
   bool updateWidgetGeometry();
 
   RefPtr<Widget> m_widget;
