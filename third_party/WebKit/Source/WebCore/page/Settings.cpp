@@ -252,7 +252,7 @@ Settings::Settings(Page* page)
 #endif
 #if ENABLE(WEB_SOCKETS)
       ,
-      m_useHixie76WebSocketProtocol(true)
+      m_useHixie76WebSocketProtocol(false)
 #endif
       ,
       m_mediaPlaybackRequiresUserGesture(false),
