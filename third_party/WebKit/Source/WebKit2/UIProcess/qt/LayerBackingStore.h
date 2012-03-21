@@ -57,7 +57,7 @@ class LayerBackingStore : public WebCore::TextureMapperBackingStore {
   static PassRefPtr<LayerBackingStore> create() {
     return adoptRef(new LayerBackingStore);
   }
-  void swapBuffers(WebCore::TextureMapper*);
+  void commitTileOperations(WebCore::TextureMapper*);
   PassRefPtr<WebCore::BitmapTexture> texture() const;
   virtual void paintToTextureMapper(WebCore::TextureMapper*,
                                     const WebCore::FloatRect&,
@@ -68,6 +68,7 @@ class LayerBackingStore : public WebCore::TextureMapperBackingStore {
  private:
   LayerBackingStore() : m_scale(1.) {}
   HashMap<int, LayerBackingStoreTile> m_tiles;
+  Vector<int> m_tilesToRemove;
   float m_scale;
 };
 }
