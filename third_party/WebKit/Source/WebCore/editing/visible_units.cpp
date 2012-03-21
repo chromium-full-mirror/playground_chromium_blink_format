@@ -312,7 +312,8 @@ static TextBreakIterator* wordBreakIteratorForMinOffsetBoundary(
     const VisiblePosition& visiblePosition,
     const InlineTextBox* textBox,
     int& previousBoxLength,
-    bool& previousBoxInDifferentBlock) {
+    bool& previousBoxInDifferentBlock,
+    Vector<UChar, 1024>& string) {
   previousBoxInDifferentBlock = false;
 
   // FIXME: Handle the case when we don't have an inline text box.
@@ -320,7 +321,7 @@ static TextBreakIterator* wordBreakIteratorForMinOffsetBoundary(
       visiblePosition, textBox, previousBoxInDifferentBlock);
 
   int len = 0;
-  Vector<UChar, 1024> string;
+  string.clear();
   if (previousBox) {
     previousBoxLength = previousBox->len();
     string.append(previousBox->textRenderer()->text()->characters() +
@@ -339,7 +340,8 @@ static TextBreakIterator* wordBreakIteratorForMinOffsetBoundary(
 static TextBreakIterator* wordBreakIteratorForMaxOffsetBoundary(
     const VisiblePosition& visiblePosition,
     const InlineTextBox* textBox,
-    bool& nextBoxInDifferentBlock) {
+    bool& nextBoxInDifferentBlock,
+    Vector<UChar, 1024>& string) {
   nextBoxInDifferentBlock = false;
 
   // FIXME: Handle the case when we don't have an inline text box.
@@ -347,7 +349,7 @@ static TextBreakIterator* wordBreakIteratorForMaxOffsetBoundary(
       logicallyNextBox(visiblePosition, textBox, nextBoxInDifferentBlock);
 
   int len = 0;
-  Vector<UChar, 1024> string;
+  string.clear();
   string.append(
       textBox->textRenderer()->text()->characters() + textBox->start(),
       textBox->len());
@@ -421,19 +423,23 @@ static VisiblePosition visualWordPosition(
     bool nextBoxInDifferentBlock = false;
     bool movingIntoNewBox = previouslyVisitedBox != box;
 
+    Vector<UChar, 1024> string;
     if (offsetInBox == box->caretMinOffset())
-      iter = wordBreakIteratorForMinOffsetBoundary(visiblePosition, textBox,
-                                                   previousBoxLength,
-                                                   previousBoxInDifferentBlock);
+      iter = wordBreakIteratorForMinOffsetBoundary(
+          visiblePosition, textBox, previousBoxLength,
+          previousBoxInDifferentBlock, string);
     else if (offsetInBox == box->caretMaxOffset())
-      iter = wordBreakIteratorForMaxOffsetBoundary(visiblePosition, textBox,
-                                                   nextBoxInDifferentBlock);
+      iter = wordBreakIteratorForMaxOffsetBoundary(
+          visiblePosition, textBox, nextBoxInDifferentBlock, string);
     else if (movingIntoNewBox) {
       iter = wordBreakIterator(
           textBox->textRenderer()->text()->characters() + textBox->start(),
           textBox->len());
       previouslyVisitedBox = box;
     }
+
+    if (!iter)
+      break;
 
     textBreakFirst(iter);
     int offsetInIterator = offsetInBox - textBox->start() + previousBoxLength;
