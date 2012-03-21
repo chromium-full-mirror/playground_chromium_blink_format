@@ -345,7 +345,7 @@ RenderObject* HTMLSelectElement::createRenderer(RenderArena* arena,
 
 bool HTMLSelectElement::childShouldCreateRenderer(
     const NodeRenderingContext& childContext) const {
-  return childContext.isOnEncapsulationBoundary() &&
+  return childContext.isOnUpperEncapsulationBoundary() &&
          HTMLFormControlElementWithState::childShouldCreateRenderer(
              childContext);
 }

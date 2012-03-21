@@ -65,7 +65,7 @@ RenderObject* HTMLProgressElement::createRenderer(RenderArena* arena,
 
 bool HTMLProgressElement::childShouldCreateRenderer(
     const NodeRenderingContext& childContext) const {
-  return childContext.isOnEncapsulationBoundary() &&
+  return childContext.isOnUpperEncapsulationBoundary() &&
          HTMLElement::childShouldCreateRenderer(childContext);
 }
 

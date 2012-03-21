@@ -63,7 +63,7 @@ RenderObject* HTMLMeterElement::createRenderer(RenderArena* arena,
 
 bool HTMLMeterElement::childShouldCreateRenderer(
     const NodeRenderingContext& childContext) const {
-  return childContext.isOnEncapsulationBoundary() &&
+  return childContext.isOnUpperEncapsulationBoundary() &&
          HTMLElement::childShouldCreateRenderer(childContext);
 }
 
