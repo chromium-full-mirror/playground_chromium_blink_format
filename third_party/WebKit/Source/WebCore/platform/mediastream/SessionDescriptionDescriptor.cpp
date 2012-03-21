@@ -45,7 +45,7 @@ PassRefPtr<SessionDescriptionDescriptor> SessionDescriptionDescriptor::create(
 }
 
 SessionDescriptionDescriptor::SessionDescriptionDescriptor(const String& sdp)
-    : m_initialSdp(sdp) {}
+    : m_initialSDP(sdp) {}
 
 SessionDescriptionDescriptor::~SessionDescriptionDescriptor() {}
 
@@ -54,8 +54,8 @@ void SessionDescriptionDescriptor::addCandidate(
   m_candidates.append(candidate);
 }
 
-String SessionDescriptionDescriptor::toSdp() {
-  return MediaStreamCenter::instance().constructSdp(this);
+String SessionDescriptionDescriptor::toSDP() {
+  return MediaStreamCenter::instance().constructSDP(this);
 }
 
 size_t SessionDescriptionDescriptor::numberOfAddedCandidates() const {
@@ -67,8 +67,8 @@ IceCandidateDescriptor* SessionDescriptionDescriptor::candidate(
   return m_candidates[index].get();
 }
 
-const String& SessionDescriptionDescriptor::initialSdp() {
-  return m_initialSdp;
+const String& SessionDescriptionDescriptor::initialSDP() {
+  return m_initialSDP;
 }
 
 }  // namespace WebCore

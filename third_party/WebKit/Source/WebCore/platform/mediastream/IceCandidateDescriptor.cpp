@@ -50,8 +50,8 @@ IceCandidateDescriptor::IceCandidateDescriptor(const String& label,
 
 IceCandidateDescriptor::~IceCandidateDescriptor() {}
 
-String IceCandidateDescriptor::toSdp() {
-  return MediaStreamCenter::instance().constructSdp(this);
+String IceCandidateDescriptor::toSDP() {
+  return MediaStreamCenter::instance().constructSDP(this);
 }
 
 }  // namespace WebCore
