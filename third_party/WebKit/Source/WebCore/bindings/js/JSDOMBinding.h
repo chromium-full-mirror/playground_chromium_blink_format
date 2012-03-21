@@ -349,7 +349,7 @@ JSC::JSValue jsArray(JSC::ExecState* exec,
        ++iter)
     list.append(toJS(exec, globalObject, WTF::getPtr(*iter)));
 
-  return JSC::constructArray(exec, list);
+  return JSC::constructArray(exec, globalObject, list);
 }
 
 template <class T>
