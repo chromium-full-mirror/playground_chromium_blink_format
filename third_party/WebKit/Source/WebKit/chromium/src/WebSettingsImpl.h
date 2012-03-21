@@ -96,6 +96,7 @@ class WebSettingsImpl : public WebSettings {
   virtual void setWebAudioEnabled(bool);
   virtual void setExperimentalWebGLEnabled(bool);
   virtual void setExperimentalCSSRegionsEnabled(bool);
+  virtual void setExperimentalCSSCustomFilterEnabled(bool);
   virtual void setOpenGLMultisamplingEnabled(bool);
   virtual void setPrivilegedWebGLExtensionsEnabled(bool);
   virtual void setWebGLErrorsToConsoleEnabled(bool);

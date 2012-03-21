@@ -107,6 +107,7 @@ class WebSettings {
   virtual void setWebAudioEnabled(bool) = 0;
   virtual void setExperimentalWebGLEnabled(bool) = 0;
   virtual void setExperimentalCSSRegionsEnabled(bool) = 0;
+  virtual void setExperimentalCSSCustomFilterEnabled(bool) = 0;
   virtual void setOpenGLMultisamplingEnabled(bool) = 0;
   virtual void setPrivilegedWebGLExtensionsEnabled(bool) = 0;
   virtual void setWebGLErrorsToConsoleEnabled(bool) = 0;

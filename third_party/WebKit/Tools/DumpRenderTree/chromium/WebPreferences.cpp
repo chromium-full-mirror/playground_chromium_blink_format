@@ -118,6 +118,7 @@ void WebPreferences::reset() {
   hixie76WebSocketProtocolEnabled = true;
   perTilePaintingEnabled = false;
   mockScrollbarsEnabled = false;
+  cssCustomFilterEnabled = false;
 }
 
 static void setStandardFontFamilyWrapper(WebSettings* settings,
@@ -203,6 +204,7 @@ void WebPreferences::applyTo(WebView* webView) {
   settings->setDeveloperExtrasEnabled(developerExtrasEnabled);
   settings->setExperimentalWebGLEnabled(experimentalWebGLEnabled);
   settings->setExperimentalCSSRegionsEnabled(experimentalCSSRegionsEnabled);
+  settings->setExperimentalCSSCustomFilterEnabled(cssCustomFilterEnabled);
   settings->setJavaEnabled(javaEnabled);
   settings->setJavaScriptCanAccessClipboard(javaScriptCanAccessClipboard);
   settings->setJavaScriptCanOpenWindowsAutomatically(

@@ -48,16 +48,16 @@ class CustomFilterMesh;
 class CustomFilterNumberParameter;
 class CustomFilterProgram;
 class CustomFilterShader;
-class Document;
 class DrawingBuffer;
 class GraphicsContext3D;
+class HostWindow;
 class IntSize;
 class Texture;
 
 class FECustomFilter : public FilterEffect {
  public:
   static PassRefPtr<FECustomFilter> create(Filter*,
-                                           Document*,
+                                           HostWindow*,
                                            PassRefPtr<CustomFilterProgram>,
                                            const CustomFilterParameterList&,
                                            unsigned meshRows,
@@ -72,7 +72,7 @@ class FECustomFilter : public FilterEffect {
 
  private:
   FECustomFilter(Filter*,
-                 Document*,
+                 HostWindow*,
                  PassRefPtr<CustomFilterProgram>,
                  const CustomFilterParameterList&,
                  unsigned meshRows,
@@ -90,7 +90,7 @@ class FECustomFilter : public FilterEffect {
   void bindProgramParameters();
   void bindProgramAndBuffers(ByteArray* srcPixelArray);
 
-  Document* m_document;
+  HostWindow* m_hostWindow;
 
   RefPtr<GraphicsContext3D> m_context;
   RefPtr<DrawingBuffer> m_drawingBuffer;
