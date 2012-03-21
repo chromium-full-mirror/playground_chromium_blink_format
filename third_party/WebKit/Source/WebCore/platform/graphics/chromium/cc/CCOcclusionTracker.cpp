@@ -162,28 +162,17 @@ static inline Region transformSurfaceOpaqueRegion(
   // apply |transform| to each rect within |region| in order to transform the
   // entire Region.
 
-  IntRect bounds = region.bounds();
-  FloatRect centeredBounds(-bounds.width() / 2.0, -bounds.height() / 2.0,
-                           bounds.width(), bounds.height());
   FloatQuad transformedBoundsQuad =
-      transform.mapQuad(FloatQuad(centeredBounds));
+      transform.mapQuad(FloatQuad(region.bounds()));
   if (!transformedBoundsQuad.isRectilinear())
     return Region();
 
   Region transformedRegion;
 
-  IntRect surfaceBounds = surface->contentRect();
   Vector<IntRect> rects = region.rects();
-  Vector<IntRect>::const_iterator end = rects.end();
-  for (Vector<IntRect>::const_iterator i = rects.begin(); i != end; ++i) {
-    FloatRect centeredOriginRect(
-        -i->width() / 2.0 + i->x() - surfaceBounds.x(),
-        -i->height() / 2.0 + i->y() - surfaceBounds.y(), i->width(),
-        i->height());
-    FloatRect transformedRect =
-        transform.mapRect(FloatRect(centeredOriginRect));
-    transformedRegion.unite(enclosedIntRect(transformedRect));
-  }
+  for (size_t i = 0; i < rects.size(); ++i)
+    transformedRegion.unite(
+        enclosedIntRect(transform.mapRect(FloatRect(rects[i]))));
   return transformedRegion;
 }
 
@@ -203,7 +192,7 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
   Region oldTargetOcclusionInNewTarget =
       transformSurfaceOpaqueRegion<RenderSurfaceType>(
           oldTarget, m_stack[lastIndex].occlusionInTarget,
-          oldTarget->drawTransform());
+          oldTarget->originTransform());
 
   if (surfaceWillBeAtTopAfterPop) {
     // Merge the top of the stack down.
