@@ -64,6 +64,9 @@ class JSCallbackData {
 
   JSC::JSValue invokeCallback(JSC::MarkedArgumentBuffer&,
                               bool* raisedException = 0);
+  JSC::JSValue invokeCallback(JSC::JSValue thisValue,
+                              JSC::MarkedArgumentBuffer&,
+                              bool* raisedException = 0);
 
  private:
   JSC::Strong<JSC::JSObject> m_callback;

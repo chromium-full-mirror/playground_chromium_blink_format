@@ -44,6 +44,13 @@ void JSCallbackData::deleteData(void* context) {
 JSValue JSCallbackData::invokeCallback(MarkedArgumentBuffer& args,
                                        bool* raisedException) {
   ASSERT(callback());
+  return invokeCallback(callback(), args, raisedException);
+}
+
+JSValue JSCallbackData::invokeCallback(JSValue thisValue,
+                                       MarkedArgumentBuffer& args,
+                                       bool* raisedException) {
+  ASSERT(callback());
   ASSERT(globalObject());
 
   ExecState* exec = globalObject()->globalExec();
@@ -73,8 +80,8 @@ JSValue JSCallbackData::invokeCallback(MarkedArgumentBuffer& args,
   JSValue result =
       contextIsDocument
           ? JSMainThreadExecState::call(exec, function, callType, callData,
-                                        callback(), args)
-          : JSC::call(exec, function, callType, callData, callback(), args);
+                                        thisValue, args)
+          : JSC::call(exec, function, callType, callData, thisValue, args);
 
   InspectorInstrumentation::didCallFunction(cookie);
   globalObject()->globalData().timeoutChecker.stop();
