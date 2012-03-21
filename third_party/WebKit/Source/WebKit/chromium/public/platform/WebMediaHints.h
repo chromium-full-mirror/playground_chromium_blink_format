@@ -45,6 +45,7 @@ class WebString;
 
 class WebMediaHints {
  public:
+  WebMediaHints() {}
   WebMediaHints(const WebMediaHints& other) { assign(other); }
   ~WebMediaHints() { reset(); }
 
@@ -55,6 +56,7 @@ class WebMediaHints {
 
   WEBKIT_EXPORT void assign(const WebMediaHints&);
 
+  WEBKIT_EXPORT void initialize(bool audio, bool video);
   WEBKIT_EXPORT void reset();
   bool isNull() const { return m_private.isNull(); }
 
@@ -66,8 +68,6 @@ class WebMediaHints {
 #endif
 
  private:
-  WebMediaHints() {}
-
   WebPrivatePtr<WebCore::MediaHints> m_private;
 };
 
