@@ -51,6 +51,11 @@ class RenderFlexibleBox : public RenderBlock {
   bool isHorizontalFlow() const;
 
  private:
+  enum FlexSign {
+    PositiveFlexibility,
+    NegativeFlexibility,
+  };
+
   struct FlexOrderHashTraits;
   typedef HashSet<int, DefaultHash<int>::Hash, FlexOrderHashTraits>
       FlexOrderHashSet;
@@ -112,14 +117,16 @@ class RenderFlexibleBox : public RenderBlock {
                            OrderedFlexItemList& orderedChildren,
                            LayoutUnit& preferredMainAxisExtent,
                            float& totalPositiveFlexibility,
-                           float& totalNegativeFlexibility);
+                           float& totalNegativeFlexibility,
+                           LayoutUnit& minMaxAppliedMainAxisExtent);
   LayoutUnit computeAvailableFreeSpace(LayoutUnit preferredMainAxisExtent);
-  bool runFreeSpaceAllocationAlgorithm(const OrderedFlexItemList&,
-                                       LayoutUnit& availableFreeSpace,
-                                       float& totalPositiveFlexibility,
-                                       float& totalNegativeFlexibility,
-                                       InflexibleFlexItemSize&,
-                                       WTF::Vector<LayoutUnit>& childSizes);
+  bool resolveFlexibleLengths(FlexSign,
+                              const OrderedFlexItemList&,
+                              LayoutUnit& availableFreeSpace,
+                              float& totalPositiveFlexibility,
+                              float& totalNegativeFlexibility,
+                              InflexibleFlexItemSize&,
+                              WTF::Vector<LayoutUnit>& childSizes);
   void setLogicalOverrideSize(RenderBox* child, LayoutUnit childPreferredSize);
   void prepareChildForPositionedLayout(RenderBox* child,
                                        LayoutUnit mainAxisOffset,
