@@ -80,6 +80,12 @@ class BLACKBERRY_EXPORT WebPageClient {
     MediaInvalidError,
   };
 
+  enum SaveCredentialType {
+    SaveCredentialNeverForThisSite = 0,
+    SaveCredentialNotNow,
+    SaveCredentialYes
+  };
+
   virtual int getInstanceId() const = 0;
 
   virtual void notifyLoadStarted() = 0;
@@ -332,6 +338,7 @@ class BLACKBERRY_EXPORT WebPageClient {
                                        unsigned int realmLength,
                                        WebString& username,
                                        WebString& password) = 0;
+  virtual SaveCredentialType notifyShouldSaveCredential(bool isNew) = 0;
 
   virtual bool shouldPluginEnterFullScreen() = 0;
   virtual void didPluginEnterFullScreen() = 0;
