@@ -41,7 +41,8 @@ template <class Target>
 void addOpacityTransition(Target& target,
                           double duration,
                           float startOpacity,
-                          float endOpacity) {
+                          float endOpacity,
+                          bool useTimingFunction) {
   WebCore::KeyframeValueList values(AnimatedPropertyOpacity);
   if (duration > 0)
     values.insert(new FloatAnimationValue(0, startOpacity));
@@ -49,6 +50,9 @@ void addOpacityTransition(Target& target,
 
   RefPtr<Animation> animation = Animation::create();
   animation->setDuration(duration);
+
+  if (useTimingFunction)
+    animation->setTimingFunction(LinearTimingFunction::create());
 
   IntSize boxSize;
 
@@ -107,15 +111,19 @@ void addOpacityTransitionToController(
     WebCore::CCLayerAnimationController& controller,
     double duration,
     float startOpacity,
-    float endOpacity) {
-  addOpacityTransition(controller, duration, startOpacity, endOpacity);
+    float endOpacity,
+    bool useTimingFunction) {
+  addOpacityTransition(controller, duration, startOpacity, endOpacity,
+                       useTimingFunction);
 }
 
 void addOpacityTransitionToLayer(WebCore::LayerChromium& layer,
                                  double duration,
                                  float startOpacity,
-                                 float endOpacity) {
-  addOpacityTransition(layer, duration, startOpacity, endOpacity);
+                                 float endOpacity,
+                                 bool useTimingFunction) {
+  addOpacityTransition(layer, duration, startOpacity, endOpacity,
+                       useTimingFunction);
 }
 
 }  // namespace WebKitTests

@@ -108,12 +108,14 @@ class FakeLayerAnimationControllerClient
 void addOpacityTransitionToController(WebCore::CCLayerAnimationController&,
                                       double duration,
                                       float startOpacity,
-                                      float endOpacity);
+                                      float endOpacity,
+                                      bool useTimingFunction);
 
 void addOpacityTransitionToLayer(WebCore::LayerChromium&,
                                  double duration,
                                  float startOpacity,
-                                 float endOpacity);
+                                 float endOpacity,
+                                 bool useTimingFunction);
 
 }  // namespace WebKitTests
 
