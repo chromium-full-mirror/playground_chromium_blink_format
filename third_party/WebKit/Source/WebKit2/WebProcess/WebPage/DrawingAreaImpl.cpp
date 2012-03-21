@@ -338,7 +338,9 @@ void DrawingAreaImpl::updateBackingStoreState(
 
     if (m_layerTreeHost) {
       m_layerTreeHost->deviceScaleFactorDidChange();
-      m_layerTreeHost->sizeDidChange(size);
+      // Use the previously set page size instead of the argument.
+      // It gets adjusted properly when using the fixed layout mode.
+      m_layerTreeHost->sizeDidChange(m_webPage->size());
     } else
       m_dirtyRegion = m_webPage->bounds();
   } else {

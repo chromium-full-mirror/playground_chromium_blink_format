@@ -44,6 +44,7 @@ class GraphicsLayer;
 
 namespace WebKit {
 
+class LayerTreeHost;
 class WebPage;
 struct WebPageCreationParameters;
 
@@ -73,6 +74,7 @@ class DrawingArea {
   virtual bool forceRepaintAsync(uint64_t callbackID) { return false; }
   virtual void setLayerTreeStateIsFrozen(bool) {}
   virtual bool layerTreeStateIsFrozen() const { return false; }
+  virtual LayerTreeHost* layerTreeHost() const { return 0; }
 
   virtual void didInstallPageOverlay() {}
   virtual void didUninstallPageOverlay() {}
