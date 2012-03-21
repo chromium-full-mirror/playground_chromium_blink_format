@@ -141,6 +141,7 @@ FrameView::FrameView(Frame* frame)
       m_wasScrolledByUser(false),
       m_inProgrammaticScroll(false),
       m_deferredRepaintTimer(this, &FrameView::deferredRepaintTimerFired),
+      m_disableRepaints(0),
       m_isTrackingRepaints(false),
       m_shouldUpdateWhileOffscreen(true),
       m_deferSetNeedsLayouts(0),
@@ -244,6 +245,7 @@ void FrameView::reset() {
   m_isVisuallyNonEmpty = false;
   m_firstVisuallyNonEmptyLayoutCallbackPending = true;
   m_maintainScrollPositionAnchor = 0;
+  m_disableRepaints = 0;
 }
 
 bool FrameView::isFrameView() const {
@@ -1849,8 +1851,9 @@ void FrameView::repaintContentRectangle(const IntRect& r, bool immediate) {
       m_repaintRects[0].unite(paintRect);
     m_repaintCount++;
 
-    if (!m_deferringRepaints && !m_deferredRepaintTimer.isActive())
-      m_deferredRepaintTimer.startOneShot(delay);
+    if (!m_deferringRepaints)
+      startDeferredRepaintTimer(delay);
+
     return;
   }
 
@@ -1916,11 +1919,21 @@ void FrameView::endDeferredRepaints() {
     return;
 
   if (double delay = adjustedDeferredRepaintDelay()) {
-    m_deferredRepaintTimer.startOneShot(delay);
+    startDeferredRepaintTimer(delay);
     return;
   }
 
   doDeferredRepaints();
+}
+
+void FrameView::startDeferredRepaintTimer(double delay) {
+  if (m_deferredRepaintTimer.isActive())
+    return;
+
+  if (m_disableRepaints)
+    return;
+
+  m_deferredRepaintTimer.startOneShot(delay);
 }
 
 void FrameView::checkStopDelayingDeferredRepaints() {
@@ -1938,6 +1951,9 @@ void FrameView::checkStopDelayingDeferredRepaints() {
 }
 
 void FrameView::doDeferredRepaints() {
+  if (m_disableRepaints)
+    return;
+
   ASSERT(!m_deferringRepaints);
   if (!shouldUpdate()) {
     m_repaintRects.clear();
@@ -1995,6 +2011,15 @@ double FrameView::adjustedDeferredRepaintDelay() const {
 
 void FrameView::deferredRepaintTimerFired(Timer<FrameView>*) {
   doDeferredRepaints();
+}
+
+void FrameView::beginDisableRepaints() {
+  m_disableRepaints++;
+}
+
+void FrameView::endDisableRepaints() {
+  ASSERT(m_disableRepaints > 0);
+  m_disableRepaints--;
 }
 
 void FrameView::layoutTimerFired(Timer<FrameView>*) {
