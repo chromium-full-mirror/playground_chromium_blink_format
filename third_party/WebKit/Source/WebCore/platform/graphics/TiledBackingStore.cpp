@@ -238,7 +238,7 @@ float TiledBackingStore::coverageRatio(
 }
 
 bool TiledBackingStore::visibleAreaIsCovered() const {
-  return coverageRatio(visibleRect()) == 1.0f;
+  return coverageRatio(m_client->tiledBackingStoreVisibleRect()) == 1.0f;
 }
 
 void TiledBackingStore::createTiles() {
