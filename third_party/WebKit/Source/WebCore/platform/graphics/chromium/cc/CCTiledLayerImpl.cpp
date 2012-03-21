@@ -119,7 +119,8 @@ TransformationMatrix CCTiledLayerImpl::quadTransform() const {
 }
 
 void CCTiledLayerImpl::appendQuads(CCQuadCuller& quadList,
-                                   const CCSharedQuadState* sharedQuadState) {
+                                   const CCSharedQuadState* sharedQuadState,
+                                   bool& usedCheckerboard) {
   const IntRect& layerRect = visibleLayerRect();
 
   if (m_skipsDraw)
@@ -144,8 +145,8 @@ void CCTiledLayerImpl::appendQuads(CCQuadCuller& quadList,
         continue;
 
       if (!tile || !tile->textureId()) {
-        quadList.append(CCSolidColorDrawQuad::create(sharedQuadState, tileRect,
-                                                     backgroundColor()));
+        usedCheckerboard |= quadList.append(CCSolidColorDrawQuad::create(
+            sharedQuadState, tileRect, backgroundColor()));
         continue;
       }
 

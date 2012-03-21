@@ -66,6 +66,7 @@ class TestHooks : public CCLayerAnimationDelegate {
  public:
   virtual void beginCommitOnCCThread(CCLayerTreeHostImpl*) {}
   virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {}
+  virtual void prepareToDrawOnCCThread(CCLayerTreeHostImpl*) {}
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl*) {}
   virtual void animateLayers(CCLayerTreeHostImpl*, double monotonicTime) {}
   virtual void applyScrollAndScale(const IntSize&, float) {}
@@ -98,8 +99,14 @@ class MockLayerTreeHostImpl : public CCLayerTreeHostImpl {
     m_testHooks->commitCompleteOnCCThread(this);
   }
 
-  virtual void drawLayers() {
-    CCLayerTreeHostImpl::drawLayers();
+  virtual bool prepareToDraw(FrameData& frame) {
+    bool result = CCLayerTreeHostImpl::prepareToDraw(frame);
+    m_testHooks->prepareToDrawOnCCThread(this);
+    return result;
+  }
+
+  virtual void drawLayers(const FrameData& frame) {
+    CCLayerTreeHostImpl::drawLayers(frame);
     m_testHooks->drawLayersOnCCThread(this);
   }
 

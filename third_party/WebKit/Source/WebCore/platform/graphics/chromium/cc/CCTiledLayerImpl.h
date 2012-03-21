@@ -42,7 +42,9 @@ class CCTiledLayerImpl : public CCLayerImpl {
   }
   virtual ~CCTiledLayerImpl();
 
-  virtual void appendQuads(CCQuadCuller&, const CCSharedQuadState*);
+  virtual void appendQuads(CCQuadCuller&,
+                           const CCSharedQuadState*,
+                           bool& usedCheckerboard);
 
   virtual void bindContentsTexture(LayerRendererChromium*);
 

@@ -34,6 +34,7 @@
 #include <wtf/OwnPtr.h>
 
 namespace WebCore {
+class CCLayerImpl;
 class LayerChromium;
 }
 
@@ -116,6 +117,20 @@ void addOpacityTransitionToLayer(WebCore::LayerChromium&,
                                  float startOpacity,
                                  float endOpacity,
                                  bool useTimingFunction);
+void addOpacityTransitionToLayer(WebCore::CCLayerImpl&,
+                                 double duration,
+                                 float startOpacity,
+                                 float endOpacity,
+                                 bool useTimingFunction);
+
+void addAnimatedTransformToLayer(WebCore::LayerChromium&,
+                                 double duration,
+                                 int deltaX,
+                                 int deltaY);
+void addAnimatedTransformToLayer(WebCore::CCLayerImpl&,
+                                 double duration,
+                                 int deltaX,
+                                 int deltaY);
 
 }  // namespace WebKitTests
 

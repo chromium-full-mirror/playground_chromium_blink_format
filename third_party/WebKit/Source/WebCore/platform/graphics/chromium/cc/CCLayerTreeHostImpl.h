@@ -67,6 +67,7 @@ class CCLayerTreeHostImplClient {
 class CCLayerTreeHostImpl : public CCInputHandlerClient,
                             LayerRendererChromiumClient {
   WTF_MAKE_NONCOPYABLE(CCLayerTreeHostImpl);
+  typedef Vector<CCLayerImpl*> CCLayerList;
 
  public:
   static PassOwnPtr<CCLayerTreeHostImpl> create(const CCSettings&,
@@ -94,11 +95,17 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   virtual void setActiveGestureAnimation(PassOwnPtr<CCActiveGestureAnimation>);
   virtual void scheduleAnimation();
 
+  struct FrameData {
+    CCRenderPassList renderPasses;
+    CCLayerList renderSurfaceLayerList;
+  };
+
   // Virtual for testing.
   virtual void beginCommit();
   virtual void commitComplete();
   virtual void animate(double monotonicTime, double wallClockTime);
-  virtual void drawLayers();
+  virtual bool prepareToDraw(FrameData&);
+  virtual void drawLayers(const FrameData&);
 
   // LayerRendererChromiumClient implementation
   virtual const IntSize& viewportSize() const { return m_viewportSize; }
@@ -179,8 +186,6 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   int m_frameNumber;
 
  private:
-  typedef Vector<CCLayerImpl*> CCLayerList;
-
   void computeDoubleTapZoomDeltas(CCScrollAndScaleSet* scrollInfo);
   void computePinchZoomDeltas(CCScrollAndScaleSet* scrollInfo);
   void makeScrollAndScaleSet(CCScrollAndScaleSet* scrollInfo,
@@ -193,7 +198,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   void updateMaxScrollPosition();
   void trackDamageForAllSurfaces(CCLayerImpl* rootDrawLayer,
                                  const CCLayerList& renderSurfaceLayerList);
-  void calculateRenderPasses(CCRenderPassList&,
+  // Returns false if the frame should not be displayed.
+  bool calculateRenderPasses(CCRenderPassList&,
                              CCLayerList& renderSurfaceLayerList);
   void animateLayersRecursive(CCLayerImpl*,
                               double monotonicTime,
