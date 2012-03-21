@@ -239,6 +239,8 @@ LayoutUnit RenderSVGRoot::computeReplacedLogicalHeight() const {
 void RenderSVGRoot::layout() {
   ASSERT(needsLayout());
 
+  m_resourcesNeedingToInvalidateClients.clear();
+
   // Arbitrary affine transforms are incompatible with LayoutState.
   LayoutStateDisabler layoutStateDisabler(view());
 
@@ -256,6 +258,19 @@ void RenderSVGRoot::layout() {
       needsLayout || (svg->hasRelativeLengths() && oldSize != size());
   SVGRenderSupport::layoutChildren(
       this, needsLayout || SVGRenderSupport::filtersForceContainerLayout(this));
+
+  if (!m_resourcesNeedingToInvalidateClients.isEmpty()) {
+    // Invalidate resource clients, which may mark some nodes for layout.
+    HashSet<RenderSVGResourceContainer*>::iterator end =
+        m_resourcesNeedingToInvalidateClients.end();
+    for (HashSet<RenderSVGResourceContainer*>::iterator it =
+             m_resourcesNeedingToInvalidateClients.begin();
+         it != end; ++it)
+      (*it)->removeAllClientsFromCache();
+
+    m_isLayoutSizeChanged = false;
+    SVGRenderSupport::layoutChildren(this, false);
+  }
 
   // At this point LayoutRepainter already grabbed the old bounds,
   // recalculate them now so repaintAfterLayout() uses the new bounds.
@@ -502,6 +517,17 @@ bool RenderSVGRoot::hasRelativeLogicalHeight() const {
   ASSERT(svg);
 
   return svg->intrinsicHeight(SVGSVGElement::IgnoreCSSProperties).isPercent();
+}
+
+void RenderSVGRoot::addResourceForClientInvalidation(
+    RenderSVGResourceContainer* resource) {
+  RenderObject* svgRoot = resource->parent();
+  while (svgRoot && !svgRoot->isSVGRoot())
+    svgRoot = svgRoot->parent();
+  if (!svgRoot)
+    return;
+  static_cast<RenderSVGRoot*>(svgRoot)
+      ->m_resourcesNeedingToInvalidateClients.add(resource);
 }
 }
 

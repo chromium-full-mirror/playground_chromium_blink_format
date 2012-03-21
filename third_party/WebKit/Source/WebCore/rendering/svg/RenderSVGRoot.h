@@ -71,6 +71,11 @@ class RenderSVGRoot : public RenderReplaced {
     return m_localToBorderBoxTransform;
   }
 
+  // The flag is cleared at the beginning of each layout() pass. Elements then
+  // call this
+  // method during layout when they are invalidated by a filter.
+  static void addResourceForClientInvalidation(RenderSVGResourceContainer*);
+
  private:
   virtual RenderObjectChildList* virtualChildren() { return children(); }
   virtual const RenderObjectChildList* virtualChildren() const {
@@ -133,6 +138,7 @@ class RenderSVGRoot : public RenderReplaced {
   FloatRect m_repaintBoundingBox;
   mutable AffineTransform m_localToParentTransform;
   AffineTransform m_localToBorderBoxTransform;
+  HashSet<RenderSVGResourceContainer*> m_resourcesNeedingToInvalidateClients;
   bool m_isLayoutSizeChanged : 1;
   bool m_needsBoundariesOrTransformUpdate : 1;
 };
