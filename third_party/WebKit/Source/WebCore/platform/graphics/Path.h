@@ -146,12 +146,18 @@ class Path {
               bool anticlockwise);
   void addRect(const FloatRect&);
   void addEllipse(const FloatRect&);
-  void addRoundedRect(const FloatRect&, const FloatSize& roundingRadii);
+
+  enum RoundedRectStrategy { PreferNativeRoundedRect, PreferBezierRoundedRect };
+
+  void addRoundedRect(const FloatRect&,
+                      const FloatSize& roundingRadii,
+                      RoundedRectStrategy = PreferNativeRoundedRect);
   void addRoundedRect(const FloatRect&,
                       const FloatSize& topLeftRadius,
                       const FloatSize& topRightRadius,
                       const FloatSize& bottomLeftRadius,
-                      const FloatSize& bottomRightRadius);
+                      const FloatSize& bottomRightRadius,
+                      RoundedRectStrategy = PreferNativeRoundedRect);
   void addRoundedRect(const RoundedRect&);
 
   void translate(const FloatSize&);
@@ -161,11 +167,25 @@ class Path {
   void apply(void* info, PathApplierFunction) const;
   void transform(const AffineTransform&);
 
+  void addPathForRoundedRect(const FloatRect&,
+                             const FloatSize& topLeftRadius,
+                             const FloatSize& topRightRadius,
+                             const FloatSize& bottomLeftRadius,
+                             const FloatSize& bottomRightRadius,
+                             RoundedRectStrategy = PreferNativeRoundedRect);
   void addBeziersForRoundedRect(const FloatRect&,
                                 const FloatSize& topLeftRadius,
                                 const FloatSize& topRightRadius,
                                 const FloatSize& bottomLeftRadius,
                                 const FloatSize& bottomRightRadius);
+
+#if USE(CG)
+  void platformAddPathForRoundedRect(const FloatRect&,
+                                     const FloatSize& topLeftRadius,
+                                     const FloatSize& topRightRadius,
+                                     const FloatSize& bottomLeftRadius,
+                                     const FloatSize& bottomRightRadius);
+#endif
 
  private:
   PlatformPathPtr m_path;
