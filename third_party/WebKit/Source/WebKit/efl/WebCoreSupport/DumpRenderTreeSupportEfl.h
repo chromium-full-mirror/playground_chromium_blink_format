@@ -103,6 +103,8 @@ class EAPI DumpRenderTreeSupportEfl {
       const WebCore::IntSize& availableSize);
 
   static void deliverAllMutationsIfNecessary();
+  static void setEditingBehavior(Evas_Object* ewkView,
+                                 const char* editingBehavior);
 };
 
 #endif  // DumpRenderTreeSupportEfl_h

@@ -680,8 +680,9 @@ void LayoutTestController::authenticateSession(JSStringRef,
   notImplemented();
 }
 
-void LayoutTestController::setEditingBehavior(const char*) {
-  notImplemented();
+void LayoutTestController::setEditingBehavior(const char* editingBehavior) {
+  DumpRenderTreeSupportEfl::setEditingBehavior(browser->mainView(),
+                                               editingBehavior);
 }
 
 void LayoutTestController::abortModal() {
