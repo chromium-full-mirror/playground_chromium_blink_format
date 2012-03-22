@@ -147,7 +147,7 @@ bool GraphicsContext3DPrivate::createSurface(PageClientEfl* pageClient,
     // Create and specially set up a evas_object which act as the render targer
     // surface.
     if (!pageClient->createEvasObjectForAcceleratedCompositing(
-            &nativeSurface, x, y, width, height))
+            &nativeSurface, IntRect(x, y, width, height)))
       return false;
   }
 #endif
