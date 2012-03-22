@@ -182,7 +182,8 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   virtual void platformCALayerLayerDidDisplay(PlatformLayer* layer) {
     return layerDidDisplay(layer);
   }
-  virtual void platformCALayerDidCreateTiles() OVERRIDE;
+  virtual void platformCALayerDidCreateTiles(
+      const Vector<FloatRect>& dirtyRects) OVERRIDE;
   virtual float platformCALayerDeviceScaleFactor() OVERRIDE;
 
   void updateOpacityOnLayer();
